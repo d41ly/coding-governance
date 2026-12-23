@@ -1,6 +1,6 @@
 # TOOL-dSteadyBar-10 — the census bounds its ps read with the shell alone, on every host
 
-**Status:** SPECCED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 10 · closes TOOL-dLinkedLibrary-131
+**Status:** SPECCED · rev-3 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 10 · closes TOOL-dLinkedLibrary-131 · ratified 2026-12-23
 
 <!-- gen:spec-records -->
 
@@ -10,6 +10,9 @@
 | [2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md) | research | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-11 |
 | [2026-12-23-prompt-TOOL-dSteadyBar-10-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-10-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dSteadyBar-10-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-10-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dSteadyBar-10-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-10-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dSteadyBar-10-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-10-4-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dSteadyBar-10-revision-2.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-10-revision-2.md) | research | — |
 | [2026-12-23-prompt-TOOL-dSteadyBar-10-revision.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-10-revision.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -38,12 +41,12 @@ runner moves the tree it grades and exits 3.
 - **S5** — The comment above `measure_foreign` and the census paragraph of `tools/run-gates/README.md`
   state the bound without the `timeout -k` condition. Observed by AC6.
 - **S6** — The selection program of `GATE_SELFTESTS=changed`, in `tools/run-gates/run-gates.sh`, starts its
-  `govkit.py shipped` child with `-B`, so the child writes no bytecode into the tree the bar grades. It is
-  one argument in that subprocess argv. Observed by AC7.
+  `govkit.py shipped` child with `PYTHONDONTWRITEBYTECODE` set to 1 in that child's environment, in place
+  of the `-B` rev-2 named. Whatever the child starts inherits it, so neither writes bytecode into the tree
+  the bar grades. No leg inherits it. Observed by AC7.
 - **S7** — The exit 3 paragraph of `tools/run-gates/README.md` says the runner writes no bytecode into the
-  tree from its start fingerprint on. With S6 that holds in every mode for each program the runner starts
-  itself. What `govkit.py` starts in its turn is F1's. Under F1's option (a) the sentence is left as it is.
-  Under (b), and while F1 is open, it is tightened to name that exception. Observed by AC7.
+  tree from its start fingerprint on. With S6 that sentence holds as it stands in every mode. It is left
+  unedited, and it names no exception. Observed by AC7.
 
 ## 3. Non-goals (OUT)
 
@@ -151,24 +154,33 @@ suite are committed, and neither moved it. The AC3 loop and the V3 arm read ther
 ### Why one spec holds both changes
 
 The bytecode gap is TOOL-dSteadyBar-1's, and that unit is CLOSED, so its spec takes no new work. Both
-changes edit the runner and its README, and this unit already edits both. The second is one argument, so
-a unit of its own would cost a second landing of the runner for one flag.
+changes concern the runner and its README, and this unit already edits both. The second is one
+subprocess call, so a unit of its own would cost a second landing of the runner for one variable.
 
 ### The bytecode child
 
 | Fact | Where |
 |---|---|
-| The selection program starts the child with no `-B` | `tools/run-gates/run-gates.sh@ceb769591f:3519` |
+| The selection program starts the child with no `-B` and no `env` | `tools/run-gates/run-gates.sh@ceb769591f:3519` |
 | It starts it twice, once with `--epoch`, from one argv | `tools/run-gates/run-gates.sh@ceb769591f:3518` |
+| It imports `subprocess` and `sys`, and not `os` | `tools/run-gates/run-gates.sh@ceb769591f:3491` |
 | The README sentence S7 names | `tools/run-gates/README.md`, under its exit code table |
 
 ```python
-        p = subprocess.run([sys.executable, "-B", gk, "shipped", *extra], capture_output=True, text=True,
+import os, subprocess, sys
+...
+        p = subprocess.run([sys.executable, gk, "shipped", *extra], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace",
+                           env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
 ```
 
-`-B` binds the interpreter it is given to, and no program that interpreter starts. The real
-`govkit.py shipped` starts one: `resolve_skill_home` in `tools/govkit/upgrade_steps.py` runs
-`tools/runtime/harness.py`, which imports its siblings. F1 asks what to do about that one.
+- **Why the variable and not `-B`.** `-B` binds the interpreter it is given to, and no program that
+  interpreter starts. The real `govkit.py shipped` starts one: `resolve_skill_home` in
+  `tools/govkit/upgrade_steps.py` runs `tools/runtime/harness.py`, which imports its siblings. The
+  variable is in the environment that program inherits. F1 holds the owner's pick.
+- **Why no leg sees it.** `env` is a copy handed to this one call. The runner's shell does not export
+  the variable, so a leg that writes bytecode still moves the tree, as the README says.
+- **The quoting.** The program is a single-quoted shell string, so the edit adds no apostrophe.
 
 The probe below ran on node d, Python 3.15.2 (PINNED 2026-12-23). The last column is the real
 `govkit.py shipped` of this repository, its cache sent to a scratch folder by `PYTHONPYCACHEPREFIX`, and
@@ -178,17 +190,19 @@ counts the bytecode files of repository modules.
 |---|---|---|---|
 | nothing, the runner at `5f93fab650` | exit 3, `sib` untracked | exit 3, `sib` and `far` untracked | 8 files (PINNED) |
 | `-B` | exit 0, tree clean | exit 3, `far` untracked | 7 files (PINNED), all under `tools/runtime/` |
-| the variable in its `env` | exit 0, tree clean | exit 0, tree clean | none |
+| the variable in its `env`, this unit | exit 0, tree clean | exit 0, tree clean | none |
 
 ### The bytecode probe
 
 Saved to a scratch file and run from the repository root in Git Bash, with `RUNNER` the path of the runner to
-grade. `GRAND=1` makes the stub start a second program that imports a module of its own.
+grade. `GRAND=1` makes the stub start a second program that imports a module of its own. The one leg
+passes only where `PYTHONDONTWRITEBYTECODE` did not reach it.
 
 ```bash
 R=$(cygpath -u "$TEMP")/sb10c; rm -rf "$R"; K=$R/tools; mkdir -p "$K/run-gates" "$K/govkit" "$R/fx"
 cp tools/run-gates/gate-profiles.txt tools/run-gates/gate-fingerprint.sh "$K/run-gates/"; cp "$RUNNER" "$K/run-gates/run-gates.sh"
-printf 'import sib\n' > "$K/govkit/govkit.py"; printf 'X = 1\n' > "$K/govkit/sib.py"; printf 'exit 0\n' > "$R/fx/ok.sh"
+printf 'import sib\n' > "$K/govkit/govkit.py"; printf 'X = 1\n' > "$K/govkit/sib.py"
+printf '[ -z "${PYTHONDONTWRITEBYTECODE:-}" ]\n' > "$R/fx/ok.sh"
 [ -z "${GRAND:-}" ] || { printf 'import subprocess, sys\nsubprocess.run([sys.executable, __file__.replace("govkit.py", "kid.py")])\n' >> "$K/govkit/govkit.py"
   printf 'import far\n' > "$K/govkit/kid.py"; printf 'X = 1\n' > "$K/govkit/far.py"; }
 printf '[{"name": "ok", "argv": ["bash", "fx/ok.sh"]}]\n' > "$K/gate-legs.json"
@@ -206,7 +220,8 @@ This unit mints no function, file or knob. `sleep-notimeout` is a value of the l
 
 ### Files touched (estimate)
 
-- `tools/run-gates/run-gates.sh`
+- `tools/run-gates/run-gates.sh`, the census function and its comment, and `PYTHONDONTWRITEBYTECODE` in the
+  environment of the selection's govkit child, in place of the `-B` rev-2 named
 - `tools/run-gates/run-gates.evidence.test.sh`
 - `tools/run-gates/README.md`
 - `memory/guides/SESSION-KICKOFF.md`, its `last-audit` re-stamp: the manifest watches the runner
@@ -232,7 +247,8 @@ One commit and no knob. A host whose `timeout -k` runs keeps its readings and it
 - security — no new write path. A `ps -ef` row can carry a credential, so the snapshot stays in the run's
   private `$WORK` file, truncated on both paths, and the new pipe carries a pid and an exit code.
 - perf / scale — one spawn fewer per sample where `timeout` ran, and one more fork. The period is unchanged.
-  With S6 the `govkit.py` child reads a warm cache and never warms one, in the `changed` mode alone.
+  With S6 the `govkit.py` child and what it starts read a warm cache and never warm one, in the `changed`
+  mode alone.
 - error / empty / loading states — a failed `ps`, a breach and a substitution that never starts all read
   `unknown`, never `0`.
 - observability — the first sample's `NOTE` and the legs' `foreign` field, both unchanged.
@@ -265,10 +281,12 @@ One commit and no knob. A host whose `timeout -k` runs keeps its readings and it
   census's bound with no `timeout -k` condition, and `grep -c 'three where ceilings are live' tools/run-gates/run-gates.sh`
   prints 0.
   Red when: either text is left as BASE has it.
-- **AC7** — When the §4 bytecode probe runs with this unit's runner as `RUNNER` and `GRAND` empty, it prints
-  `rc=0`, the `slot point.flow.version · filled` line, `gates GREEN`, and no `.pyc` row.
+- **AC7** — When the §4 bytecode probe runs with this unit's runner as `RUNNER`, once with `GRAND` empty and
+  once with `GRAND=1`, it prints `rc=0`, the `slot point.flow.version · filled` line, `gates GREEN`, and no
+  `.pyc` row both times.
   Red when: `RUNNER` is the runner at `5f93fab650`; it prints `rc=3`, `gates TREE MOVED` and one
-  untracked `.pyc` row naming `sib`.
+  untracked `.pyc` row naming `sib`, and with `GRAND=1` a second naming `far`. A child given `-B` alone
+  reds the `GRAND=1` run, and a variable exported to the legs prints `rc=1` and `gates RED`.
   - fixture: `govkit` is a stub importing one sibling, and no ignore file exists. The probe unsets
     `PYTHONDONTWRITEBYTECODE`, since a session that exports it reads green over any runner.
 
@@ -288,7 +306,8 @@ are owed until the owner's typed opt-in.
 - **F1 — Does the selection's child also stop the bytecode of the program it starts in its turn?**
   With `-B` alone, the real `govkit.py shipped` still leaves bytecode under `tools/runtime/`, as §4 reads,
   so in a tree that holds govkit and that kit and ignores no `__pycache__/`, the mode still exits 3. S6 and
-  AC7 hold under either option, and the build brief names `-B`, so the pick is the owner's.
+  AC7 as rev-2 wrote them held under either option, and the build brief names `-B`, so the pick was the
+  owner's.
   - (a) Give the child `env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}` in place of `-B`. The program
     then imports `os` too. Whatever the child starts inherits it, no leg does, and the README sentence
     holds as it stands. AC7 is then also run with `GRAND=1` and reads the same.
@@ -296,8 +315,9 @@ are owed until the owner's typed opt-in.
     ignores `__pycache__/`, so its own bar is not hit.
   - (c) Add `-B` to the spawn in `tools/govkit/upgrade_steps.py`. It edits a second kit, and the next
     program govkit starts reopens the gap.
-  - Recommendation: (a). It closes the gap the deviation records, at the size of (b). Until the owner
-    answers, S6 is built as written, with the tightened README sentence.
+  - Recommendation: (a). It closes the gap the deviation records, at the size of (b).
+
+  RESOLVED (owner, 2026-12-23): (a), the environment variable. S6, S7 and AC7 say what it builds.
 
 ## 9. Revision log
 
@@ -307,6 +327,11 @@ are owed until the owner's typed opt-in.
   `2026-12-23-build-TOOL-dSteadyBar-1-deviation-2`: the `govkit.py` child of the changed selection starts with
   `-B`. The evidence suite's figures are re-read at `5f93fab650`. F1 is new: the child starts a program
   `-B` does not reach. No earlier label or criterion moves.
+- rev-3 · 2026-12-23 · S6 · S7 · §4 · §5 · AC7 · §8 F1 · §10 · under the revision record
+  `2026-12-23-prompt-TOOL-dSteadyBar-10-revision-2`, F1 is resolved by the owner to option (a): the
+  `govkit.py` child takes `PYTHONDONTWRITEBYTECODE` in its environment in place of `-B`, the README sentence
+  stands, and AC7 is observed with `GRAND` empty and with `GRAND=1`. The probe's leg now fails where the
+  variable reaches it. No label or number moves.
 
 ## 10. Reuse audit
 
@@ -320,8 +345,9 @@ The recall query's first hits are the ask and TOOL-aNamedWedge-2, whose spec put
 of its scope in so many words. `gotchas.py --for-paths` selects `bounded-through-a-pipe-is-unbounded`: the
 rows go to a file, and the pipe that remains is read under `read -t`, never by a command substitution.
 
-For S6 the seam extended is the `-B` spelling TOOL-dSteadyBar-1 gave the runner's other spawns, and the
-fixture shape of the canary's section 13. A grep of `tools/` and `skills/` finds no second caller that
-spells this argv. The class `inherited-env-retargets-a-check` applies: AC7's probe unsets the variable.
+For S6 the seam extended is the selection program's own subprocess call, with the child environment
+`tools/run-gates/py_reads.py@e32ab18666:926` already spells for its spawns, and the fixture shape of the
+canary's section 13. A grep of `tools/` and `skills/` finds no second caller that spells this argv. The class
+`inherited-env-retargets-a-check` applies: AC7's probe unsets the variable.
 
 Recall terms used: measure_foreign CEILINGS_LIVE census ps wedged timeout unknown policy presets budgets fixture kit-copy reader-refused
