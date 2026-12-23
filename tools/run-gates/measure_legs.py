@@ -20,10 +20,12 @@ WHAT EACH READING COMES FROM.
     I/O exactly, short-lived processes included.
   * Per-process rows: the process-monitor census, polled every `--census-every` seconds. A leg's tree
     is the walk from its root joined with the job's process list, because a process whose parents have
-    exited after an `exec` is in the job and on no walk. A list that cannot be read leaves the walk
-    alone and prints `JOB LIST UNREAD` once for that leg. A process that starts and ends between two
-    scans is invisible to the census, and the job's exact count minus the census rows is recorded as
-    `unseen`.
+    exited after an `exec` is in the job and on no walk. That list is read just before and just after
+    each scan, and either read's ids count, so a process that ends or starts while the scan runs is
+    still the leg's (TOOL-dSteadyBar-12). One an earlier scan put in the tree stays in it while its
+    start time holds. A list that cannot be read prints `JOB LIST UNREAD` once for that leg. A process
+    that starts and ends between two scans is invisible to the census, and the job's exact count minus
+    the census rows is recorded as `unseen`.
   * The cost of one spawn: the runner's own `measure_spawn_cost`, run from its source every census
     tick. The host's CPU and memory load: `GetSystemTimes` and `GlobalMemoryStatusEx` every second,
     neither of which spawns.
@@ -1208,16 +1210,33 @@ def scan_leg_trees(pm, rows, roots, members):
     return trees
 
 
-def scan_census_tick(pm, bash, env, spawn_fn, ts_dir):
-    """One census tick, run on the worker thread: the scan, one spawn-cost sample, the turnstile read.
-    A refusal of any of the three is recorded on the tick, never raised."""
+def read_tick_members(tick, api, legs):
+    """Joins each admitted leg's job list, read now, into `tick["members"]`; a refused read is named in
+    `tick["unread"]` by leg index and never raised, so one leg's job cannot refuse the tick."""
+    for lg in legs:
+        if lg.get("job") is None or (lg.get("end_m") is not None and lg["end_m"] < tick["m0"]):
+            continue
+        try:
+            tick["members"].setdefault(lg["i"], set()).update(read_job_pids(api, lg["job"]))
+        except OSError as exc:
+            tick["unread"][lg["i"]] = str(exc)
+
+
+def scan_census_tick(pm, bash, env, spawn_fn, ts_dir, api, legs):
+    """One census tick, run on the worker thread: the scan, with each leg's job list read just before
+    and just after it, one spawn-cost sample, the turnstile read. A refusal of any of them is recorded
+    on the tick, never raised. The first list read holds a process that ends during the scan; the
+    second holds one that starts during it, and a leg admitted during it, so `legs` is the run's live
+    list and never a copy (TOOL-dSteadyBar-12)."""
     tick = {"t": time.time(), "m0": time.monotonic(), "rows": None, "refused": "",
-            "spawn_us": None, "ts": None, "ts_refused": ""}
+            "spawn_us": None, "ts": None, "ts_refused": "", "members": {}, "unread": {}}
+    read_tick_members(tick, api, legs)
     try:
         tick["rows"], counts = pm.census.scan_processes()
         tick["backend"] = counts.get("backend")
     except pm.census.CensusRefused as exc:
         tick["refused"] = str(exc)
+    read_tick_members(tick, api, legs)
     tick["scan_s"] = round(time.monotonic() - tick["m0"], 3)
     tick["spawn_us"] = measure_spawn_us(bash, env, spawn_fn)
     try:
@@ -1437,7 +1456,12 @@ def derive_tick_readings(tick, legs, ctx):
     holders and its own waiting tickets. Per leg still running: one stall window. The foreign
     census is the runner's predicate over this scan, this profiler's own ancestors and descendants
     and every leg's tree excluded; a scan that cannot see this process reads `unknown`, as the
-    runner's does. A leg whose job list cannot be read is named once, and its tree is the walk alone.
+    runner's does.
+
+    A leg's members are the job lists the tick read beside its scan, and none is read here. An id an
+    earlier tick put in the tree joins too, while its row's start is the one recorded for it: the two
+    are stamped at a tick's start and read later in it, so they differ by up to one scan, and a
+    recycled id starts later than that (TOOL-dSteadyBar-12). A leg with a refused list is named once.
     """
     pm, opts = ctx["pm"], ctx["opts"]
     tick["k"] = len(ctx["ticks"])
@@ -1451,15 +1475,14 @@ def derive_tick_readings(tick, legs, ctx):
         return
     by_win = {r["winpid"]: r for r in rows}
     members = {}
+    slack = max(tk["scan_s"] for tk in ctx["ticks"]) + 1.0
     for lg in overlap:
-        if lg["job"] is None:  # a leg whose launch failed holds no job
-            continue
-        try:
-            members[lg["i"]] = read_job_pids(ctx["api"], lg["job"])
-        except OSError as exc:
-            if not lg.get("job_list_unread"):
-                lg["job_list_unread"] = True
-                print("measure-legs: JOB LIST UNREAD  %s  (%s)" % (lg["name"], exc), flush=True)
+        members[lg["i"]] = tick["members"].get(lg["i"], set()) | {
+            w for w, p in lg["procs"].items()
+            if w in by_win and abs(t0 - by_win[w]["age_s"] - p["start"]) <= slack}
+        if lg["i"] in tick["unread"] and not lg.get("job_list_unread"):
+            lg["job_list_unread"] = True
+            print("measure-legs: JOB LIST UNREAD  %s  (%s)" % (lg["name"], tick["unread"][lg["i"]]), flush=True)
     trees = scan_leg_trees(pm, rows, {lg["i"]: lg["pid"] for lg in overlap}, members)
     for lg in overlap:
         tree = trees[lg["i"]]
@@ -2114,7 +2137,7 @@ def run_profile(opts):
     box, worker = {}, None
     raw_kept = envelope["raw_kept"]
     try:
-        first = scan_census_tick(pm, bash, leg_env, fns["measure_spawn_cost"], ts_dir)
+        first = scan_census_tick(pm, bash, leg_env, fns["measure_spawn_cost"], ts_dir, api, legs)
         envelope["census_backend"] = first.get("backend")
         derive_tick_readings(first, legs, ctx)
         next_census = time.monotonic() + opts.census_every
@@ -2151,7 +2174,8 @@ def run_profile(opts):
                 derive_tick_readings(box.pop("tick"), legs, ctx)
             if worker is None and (pending or running) and now >= next_census:
                 worker = threading.Thread(target=run_census_worker, daemon=True,
-                                          args=(box, pm, bash, leg_env, fns["measure_spawn_cost"], ts_dir))
+                                          args=(box, pm, bash, leg_env, fns["measure_spawn_cost"], ts_dir,
+                                                api, legs))
                 worker.start()
                 state["worker_m0"] = time.monotonic()
                 next_census = state["worker_m0"] + opts.census_every
@@ -2637,6 +2661,116 @@ def test_leg_trees(_tmp):
     except OSError as exc:
         code = exc.errno
     check_arm("AC1 ...and any other failure raises", code == ERROR_INVALID_PARAMETER, repr(code))
+
+
+def test_tick_members(tmp):
+    """TOOL-dSteadyBar-12's AC1, AC7 and AC9: the worker and `derive_tick_readings`, driven over planted
+    rows and planted job lists. Leg A's root has one child, and an orphan no walk reaches runs the
+    runner, so a leg that loses it reads `foreign` 1. The orphan joins from the list read before the
+    scan or the one after it, for a leg admitted mid-scan too, and from an earlier tick's row whose
+    start still holds. A list neither read returns leaves the walk alone, refuses no tick and no other
+    leg, and is named once over two ticks. Red when either read, the known ids, their start test, the
+    print, its latch or the per-leg catch is taken out. It does NOT check a real process that ends
+    during a real scan: the rows are planted."""
+    real = load_process_monitor()
+    root_a, child_a, orphan_a, root_b, orphan_b = 9000100, 9000101, 9000102, 9000200, 9000202
+    bar = "bash tools/run-gates/run-gates.sh"
+    run_dir = os.path.join(tmp, "tick-members")
+    os.mkdir(run_dir)
+
+    def run_ticks(before, after, unread=(), ticks=1, admit_mid=False, known=None, two=False):
+        """(foreign per tick, refusals, each leg's process ids, the printed lines) of `ticks` ticks.
+        `before` and `after` map a job to the ids its two reads return, `unread` holds the (job, half)
+        pairs refused, and `known` is leg A's process rows from earlier ticks."""
+        now = time.monotonic
+        legs = [{"i": i, "name": name, "pid": root, "job": i + 1, "admit_m": now(), "end_m": None,
+                 "procs": {}, "mem": [], "census": [], "stall_windows": [], "stalls": [], "episode": None,
+                 "ts_holder_pids": set(), "ts_sightings": {}, "ts_stamps": {}, "capture": "none"}
+                for i, (name, root) in enumerate([("legA", root_a), ("legB", root_b)][:2 if two else 1])]
+        leg_a, state = legs[0], {"scanned": False}
+        leg_a["procs"].update(known or {})
+        if admit_mid:
+            leg_a.update(job=None, admit_m=None)
+
+        def scan_planted_rows():
+            """The planted scan: leg A is admitted during it, or ends during it."""
+            state["scanned"] = True
+            if admit_mid:
+                leg_a.update(job=1, admit_m=now())
+            else:
+                leg_a["end_m"] = now()
+            planted = [(os.getpid(), 1, 99.0, "me"), (root_a, 8999999, 10.0, "bash a.sh"),
+                       (child_a, root_a, 9.0, "sleep 5"), (orphan_a, 8999999, 1.0, bar)]
+            if two:
+                planted += [(root_b, 8999999, 10.0, "bash b.sh"), (orphan_b, 8999999, 1.0, bar)]
+            return [{"winpid": w, "win_ppid": pp, "msys_pid": None, "msys_ppid": None, "kind": "native",
+                     "age_s": age, "cpu_s": 0.0, "command": cmd, "backend": "fixture"}
+                    for w, pp, age, cmd in planted], {"backend": "fixture"}
+
+        def write_id_list(job, _kind, ref, _size, _back):
+            """Answers a process-list query from the planted lists, and refuses any other query."""
+            found, half = ref._obj, "after" if state["scanned"] else "before"
+            if (job, half) in unread or not hasattr(found, "ProcessIdList"):
+                ctypes.set_last_error(ERROR_INVALID_PARAMETER)
+                return 0
+            held = (after if state["scanned"] else before).get(job, [])
+            found.NumberOfAssignedProcesses = found.NumberOfProcessIdsInList = len(held)
+            found.ProcessIdList[:len(held)] = held
+            return 1
+
+        api = SimpleNamespace(QueryInformationJobObject=write_id_list)
+        pm = SimpleNamespace(census=SimpleNamespace(scan_processes=scan_planted_rows,
+                                                    CensusRefused=real.census.CensusRefused),
+                             reap=real.reap, scope=real.scope)
+        ctx = {"api": api, "pm": pm, "opts": SimpleNamespace(stall_window=8, stall_cpu=0.5), "run_dir": run_dir,
+               "ticks": [], "tokens": ["tools/run-gates/run-gates.sh"], "census_every": 5}
+        out, foreign, refused = io.StringIO(), [], []
+        real_spawn = globals()["measure_spawn_us"]
+        globals()["measure_spawn_us"] = lambda *_a: None
+        try:
+            with contextlib.redirect_stdout(out):
+                for _tick in range(ticks):
+                    state["scanned"], leg_a["end_m"], box = False, None, {}
+                    run_census_worker(box, pm, "bash", {}, "", "", api, legs)
+                    derive_tick_readings(box["tick"], legs, ctx)
+                    foreign.append(box["tick"]["foreign"])
+                    refused.append(box["tick"]["refused"])
+        finally:
+            globals()["measure_spawn_us"] = real_spawn
+        return foreign, refused, [sorted(lg["procs"]) for lg in legs], out.getvalue().splitlines()
+
+    def build_known(ago):
+        """Leg A's row for the orphan as an earlier tick wrote it, its start `ago` seconds back."""
+        at = round(time.time() - ago, 3)
+        return {orphan_a: {"winpid": orphan_a, "start": at, "first_seen": at, "last_seen": at, "peak_mem_b": None}}
+
+    whole, walk, both = [root_a, child_a, orphan_a], [root_a, child_a], {(1, "before"), (1, "after")}
+    got = run_ticks({1: [orphan_a]}, {})
+    check_arm("AC1 a process that ends during the scan is the leg's, by the list read before it",
+              got == ([0], [""], [whole], []), repr(got))
+    got = run_ticks({}, {1: [orphan_a]})
+    check_arm("AC1 ...and one that starts during it, by the list read after it",
+              got == ([0], [""], [whole], []), repr(got))
+    got = run_ticks({}, {1: [orphan_a]}, admit_mid=True)
+    check_arm("AC1 ...and so is one of a leg admitted during it", got == ([0], [""], [whole], []), repr(got))
+    got = run_ticks({}, {})
+    check_arm("AC1 control: a process in neither list is foreign", got == ([1], [""], [walk], []), repr(got))
+    got = run_ticks({}, {}, unread=both, known=build_known(1.0))
+    check_arm("AC9 a process an earlier tick knew stays the leg's while its start holds",
+              got[:3] == ([0], [""], [whole]), repr(got))
+    got = run_ticks({}, {}, unread=both, known=build_known(500.0))
+    check_arm("AC9 ...and a recycled id, whose start does not hold, is foreign", got[0] == [1], repr(got))
+    foreign, refused, procs, lines = run_ticks({}, {}, unread=both, ticks=2)
+    check_arm("AC7 a leg whose list is unread is its walk alone, and no tick is refused",
+              (foreign, refused, procs) == ([1, 1], ["", ""], [walk]), repr((foreign, refused, procs)))
+    check_arm("AC7 ...and it is named once over two ticks",
+              len(lines) == 1 and lines[0].startswith("measure-legs: JOB LIST UNREAD  legA  ("), repr(lines))
+    got = run_ticks({}, {1: [orphan_a]}, unread={(1, "before")})
+    check_arm("AC7 one refused read names the leg and the other read's list still joins",
+              got[:3] == ([0], [""], [whole]) and len(got[3]) == 1, repr(got))
+    got = run_ticks({2: [orphan_b]}, {2: [orphan_b]}, unread=both, two=True)
+    check_arm("AC7 a leg whose list reads keeps its members beside one whose list does not",
+              got[:3] == ([1], [""], [walk, [root_b, orphan_b]]) and len(got[3]) == 1, repr(got))
 
 
 def test_foreign_parity(tmp):
@@ -4333,7 +4467,7 @@ def cmd_selftest():
         with set_environ({"TMPDIR": resolve_msys_dir(tmp)}):
             for arm in (test_platform_refusal, test_check_admit, test_scrub_derivation, test_extract_refuses,
                         test_long_script,
-                        test_app_alias, test_leg_trees, test_foreign_parity, test_serial_run,
+                        test_app_alias, test_leg_trees, test_tick_members, test_foreign_parity, test_serial_run,
                         test_resolution_disabled,
                         test_concurrent_run, test_stall_run, test_turnstile_run, test_turnstile_key,
                         test_hold_beacon, test_redact_parity, test_no_bare_bash_argv, test_fork_count,

@@ -368,7 +368,10 @@ bad=0
 # two helpers every arm routes through -- so it can never drift from the arms the way a hardcoded
 # literal does. That drift is the recorded failure this leg exists for: a suite printed a fixed
 # `PASS (130 assertions)` for its whole life with no counter behind it.
-FLOOR_ASSERTIONS=412
+FLOOR_ASSERTIONS=418
+# RAISED 412 -> 418 by TOOL-dSteadyBar-12 on 2026-12-24: the AC3 loop's `failrows` case, one, the check
+# that a breached `ps` is gone in its two sleep cases, and the three stopped callers. Counted one per
+# executed `ok … || nope` pair; this pass runs no suite.
 # RAISED 410 -> 412 by TOOL-dSteadyBar-10 on 2026-12-24: the AC3 loop's `sleep-notimeout` case, its
 # shared assertion and its wall-seconds bound. Counted one per executed `ok … || nope` pair; this pass
 # runs no suite.
@@ -1224,6 +1227,18 @@ read_foreign_field() { awk -F'\t' 'NR == 1 { print $8 }' "$1" 2>/dev/null; }
 # scratch dir (`C:/...`, which `mktemp` returns under a Windows-spelled TMPDIR) would split the stub
 # dir in two and put no stub first.
 cn_pd=$(cygpath -u "$tmp" 2>/dev/null) || cn_pd=$tmp
+# check_ps_gone <pid log> — rc 0 when the log names a stub ps and none is alive, polled for up to 5 s.
+# CN_LEFT says what was found otherwise: the live pids, or that none was logged.
+check_ps_gone() {
+  local p i=0
+  CN_LEFT="none was logged"; [ -s "$1" ] || return 1
+  while :; do
+    CN_LEFT=""; while read -r p; do kill -0 "$p" 2>/dev/null && CN_LEFT="$CN_LEFT $p"; done < "$1"
+    [ -n "$CN_LEFT" ] || return 0
+    [ "$i" -lt 50 ] || return 1
+    sleep 0.1; i=$((i + 1))
+  done
+}
 
 # --- AC1: an outside run of the leg's own script, alive beside the bar, is a foreign root ----------
 # STARTED THROUGH `exec`, so the pid the arm holds is the process the census sees: a subshell that
@@ -1278,20 +1293,28 @@ cn_v0=$(grep '^gates ' "$REC_OUT")
 [ "$(grep -c . "$REC_GD/gate-ledger.tsv" 2>/dev/null)" = 2 ] && [ -z "$(awk -F'\t' 'NF != 9' "$REC_GD/gate-ledger.tsv" 2>/dev/null)" ] \
   && ok "AC6 every gate-ledger row stays nine fields, so no key absorbed the eighth" \
   || { nope "AC6 the ledger lost its nine-field shape"; cat -A "$REC_GD/gate-ledger.tsv" 2>/dev/null | sed 's/^/      /'; }
-mkdir -p "$tmp/ps-fail" "$tmp/ps-nocol" "$tmp/ps-noself" "$tmp/ps-sleep" "$tmp/ps-sleep-notimeout"
+mkdir -p "$tmp/ps-fail" "$tmp/ps-failrows" "$tmp/ps-nocol" "$tmp/ps-noself" "$tmp/ps-sleep" "$tmp/ps-sleep-notimeout"
 printf '#!/bin/sh\nexit 1\n' > "$tmp/ps-fail/ps"
+# TOOL-dSteadyBar-12 M3: a `ps` that prints this host's rows, this runner's among them, and THEN fails.
+# `ps-fail` prints nothing, so awk answers `unknown` over it whether or not the exit code is read; over
+# these rows a function that ignores the code prints a number.
+printf '#!/bin/sh\n"%s" "$@"\nexit 1\n' "$(command -v ps)" > "$tmp/ps-failrows/ps"
 # TOOL-aNamedWedge-2: a `ps -ef` that never answers, its `sleep` child holding the descriptor the way a
 # killed `ps`'s child does. Every pid it starts is logged, and killed after the run. It prints a header
 # and one row first, so a `census.ps` the `unknown` path does not truncate is non-empty, which V3 reads.
-printf '#!/bin/sh\ncase "$1" in -ef) echo "  UID   PID  PPID  TTY  STIME COMMAND"; echo "  u       7     1  ?    10:00 bash fx/a.sh"\n  sleep 300 & echo $! >> "%s/ps-sleep.pids"; wait ;; *) exit 1 ;; esac\n' "$cn_pd" > "$tmp/ps-sleep/ps"
+# TOOL-dSteadyBar-12: it logs its OWN pid before that, to CN_PS_SELF where an arm names one, so an arm
+# can ask whether the breach killed it. CN_PS_DEAF makes it ignore TERM, and its `sleep` inherits that,
+# which is why every cleanup kill of `ps-sleep.pids` is a `kill -9`.
+printf '#!/bin/sh\ncase "$1" in -ef) [ -z "${CN_PS_DEAF:-}" ] || trap "" TERM\n  echo $$ >> "${CN_PS_SELF:-%s/ps-sleep.self}"\n  echo "  UID   PID  PPID  TTY  STIME COMMAND"; echo "  u       7     1  ?    10:00 bash fx/a.sh"\n  sleep 300 & echo $! >> "%s/ps-sleep.pids"; wait ;; *) exit 1 ;; esac\n' "$cn_pd" "$cn_pd" > "$tmp/ps-sleep/ps"
 printf '#!/bin/sh\necho "  UID  TTY  STIME COMMAND"\necho "  u    ?    10:00 bash fx/a.sh"\n' > "$tmp/ps-nocol/ps"
 printf '#!/bin/sh\necho "  UID   PID  PPID  TTY  STIME COMMAND"\necho "  u       7     1  ?    10:00 bash fx/a.sh"\n' > "$tmp/ps-noself/ps"
 # TOOL-dSteadyBar-10: the same `ps` on a host whose `timeout` does not run, the one place a bound
 # spelled through `timeout -k` is off. The runner's own probe of it reads the stub's 127.
 cp "$tmp/ps-sleep/ps" "$tmp/ps-sleep-notimeout/ps"
 printf '#!/bin/sh\nexit 127\n' > "$tmp/ps-sleep-notimeout/timeout"
-chmod +x "$tmp/ps-fail/ps" "$tmp/ps-nocol/ps" "$tmp/ps-noself/ps" "$tmp/ps-sleep/ps" "$tmp/ps-sleep-notimeout"/*
-for cn_s in fail nocol noself sleep sleep-notimeout; do
+chmod +x "$tmp/ps-fail/ps" "$tmp/ps-failrows/ps" "$tmp/ps-nocol/ps" "$tmp/ps-noself/ps" "$tmp/ps-sleep/ps" "$tmp/ps-sleep-notimeout"/*
+for cn_s in fail failrows nocol noself sleep sleep-notimeout; do
+  rm -f "$tmp/ps-sleep.self"
   cn_t0=$(date +%s)
   rc=$(rec_run GATE_FULL=1 PATH="$cn_pd/ps-$cn_s:$PATH")
   cn_took=$(( $(date +%s) - cn_t0 ))
@@ -1309,7 +1332,12 @@ for cn_s in fail nocol noself sleep sleep-notimeout; do
     [ "$cn_took" -lt 120 ] \
       && ok "AC3 with a ps that never answers ($cn_s), the run took ${cn_took}s, under 120, so the census's bound held it" \
       || nope "AC3 with a ps that never answers ($cn_s) the run took ${cn_took}s, so the census's ps held the bar"
-    [ -s "$tmp/ps-sleep.pids" ] && kill $(<"$tmp/ps-sleep.pids") 2>/dev/null
+    # TOOL-dSteadyBar-12 M4: the bound is a KILL, not a caller that stopped waiting. Asked before the
+    # cleanup below, which would end a `ps` the runner left behind.
+    check_ps_gone "$tmp/ps-sleep.self" \
+      && ok "AC3 with a ps that never answers ($cn_s), the breached ps was logged and none is left" \
+      || nope "AC3 with a ps that never answers ($cn_s) the breach left its ps running: $CN_LEFT"
+    [ -s "$tmp/ps-sleep.pids" ] && kill -9 $(<"$tmp/ps-sleep.pids") 2>/dev/null
   fi
 done
 rec_done
@@ -1451,11 +1479,39 @@ for cn_s in real sleep; do
   rm -f "$tmp/cn-work/census.ps"
   cn_got=$( WORK="$tmp/cn-work"; CENSUS_TOKENS="$tmp/cn-work/tokens"
     [ "$cn_s" = sleep ] && PATH="$cn_pd/ps-sleep:$PATH"; . "$tmp/cn-measure.sh"; measure_foreign )
-  [ "$cn_s" = sleep ] && [ -s "$tmp/ps-sleep.pids" ] && kill $(<"$tmp/ps-sleep.pids") 2>/dev/null
+  [ "$cn_s" = sleep ] && [ -s "$tmp/ps-sleep.pids" ] && kill -9 $(<"$tmp/ps-sleep.pids") 2>/dev/null
   [ -f "$tmp/cn-work/census.ps" ] && [ ! -s "$tmp/cn-work/census.ps" ] \
     && ok "V3 with a ps that is $cn_s, measure_foreign leaves census.ps present and empty" \
     || nope "V3 with a ps that is $cn_s, census.ps after the read is '$(wc -c < "$tmp/cn-work/census.ps" 2>&1)' bytes, its line '$cn_got'"
 done
+# TOOL-dSteadyBar-12 M2: the bound on `ps` outlives the shell that waits on it. Three callers at once,
+# each stopped inside the bound: TERM and KILL to its pid alone, as `remove_census_watcher` and an
+# operator stop one, and TERM to its whole group, as `timeout` stops a bar. The group case's stub
+# ignores TERM, since the signal would otherwise end the stub itself and the arm would pass over a
+# function that lost its `trap` line. Each caller must have died of its signal while its `ps` lived.
+for cn_s in TERM KILL group; do
+  mkdir -p "$tmp/cn-stop-$cn_s"
+  cn_deaf=""; [ "$cn_s" = group ] && { cn_deaf=1; set -m; }
+  env WORK="$tmp/cn-stop-$cn_s" CENSUS_TOKENS="$tmp/cn-work/tokens" CN_PS_SELF="$cn_pd/cn-stop-$cn_s/self" CN_PS_DEAF="$cn_deaf" PATH="$cn_pd/ps-sleep:$PATH" \
+    bash -c '. "$1"; measure_foreign' _ "$tmp/cn-measure.sh" >/dev/null 2>&1 &
+  printf '%s\n' "$!" > "$tmp/cn-stop-$cn_s/caller"
+  set +m
+done
+for cn_s in TERM KILL group; do
+  i=0; while [ ! -s "$tmp/cn-stop-$cn_s/self" ] && [ "$i" -lt 80 ]; do sleep 0.1; i=$((i + 1)); done
+  cn_p=$(<"$tmp/cn-stop-$cn_s/caller")
+  kill -0 "$(<"$tmp/cn-stop-$cn_s/self")" 2>/dev/null && : > "$tmp/cn-stop-$cn_s/was-alive"
+  case "$cn_s" in group) kill -TERM -- "-$cn_p" ;; *) kill "-$cn_s" "$cn_p" ;; esac 2>/dev/null
+  wait "$cn_p" 2>/dev/null; printf '%s\n' "$?" > "$tmp/cn-stop-$cn_s/rc"
+done
+sleep 11
+for cn_s in TERM KILL group; do
+  cn_rc=$(<"$tmp/cn-stop-$cn_s/rc")
+  [ "$cn_rc" -gt 128 ] && [ -f "$tmp/cn-stop-$cn_s/was-alive" ] && check_ps_gone "$tmp/cn-stop-$cn_s/self" \
+    && ok "the census's ps is gone after its bound though its caller was stopped ($cn_s)" \
+    || nope "the census's ps outlived a caller stopped inside the bound ($cn_s, rc=$cn_rc): $CN_LEFT"
+done
+[ -s "$tmp/ps-sleep.pids" ] && kill -9 $(<"$tmp/ps-sleep.pids") 2>/dev/null
 
 # --- AC14: neither the turnstile ticker nor the census sampler outlives the bar --------------------
 # The DEFAULT TTL on purpose: its ticker sleeps a sixth of it, so a ticker the exit does not stop is

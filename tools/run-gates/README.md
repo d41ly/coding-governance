@@ -945,9 +945,11 @@ Object, so the kernel counts every process the leg starts, with its CPU, peak co
 short-lived processes included. The process-monitor census is polled every `--census-every` seconds
 (default 5) for per-process rows. A leg's tree is the census walk from its root joined with the job's
 process list, so a process whose parents have exited after an `exec` still counts as the leg's and
-never as foreign gate work. When that list cannot be read, the tree is the walk alone and the run
-prints `measure-legs: JOB LIST UNREAD  <leg>  (<error>)` once for the leg. The job's count minus the
-census rows is recorded as `unseen`.
+never as foreign gate work. The list is read just before and just after each scan and either read's
+ids count, so a process that ends or starts during the scan is the leg's too, and one an earlier scan
+put in the tree stays in it while its start time holds. When either read is refused, the run prints
+`measure-legs: JOB LIST UNREAD  <leg>  (<error>)` once for the leg and uses what the other read
+returned. The job's count minus the census rows is recorded as `unseen`.
 The runner's own `measure_spawn_cost` is sampled at each census tick. Host CPU and memory are read
 every second with calls that spawn nothing. The runner's foreign-census predicate counts gate work
 beside a leg, and the host turnstile's queue and slot beacons are read but never written.
@@ -1057,7 +1059,8 @@ before the first leg dispatches, then one every 60 s, which `GATE_CENSUS_EVERY` 
 positive integer; the header records the period as `census_every`. Each sample's `ps -ef` is written
 to `census.ps` in the run's private work directory, bounded at 10 s by the shell itself on every host,
 read by awk and truncated after it, so a `ps` that hangs or fails records `unknown` instead of holding
-the bar.
+the bar. The shell that starts the `ps` holds that bound and does the kill, so a hung `ps` is gone when
+the bound has passed, however its caller is stopped: the sampler at the bar's exit, or the whole bar.
 A first sample reading `unknown` prints one `run-gates: NOTE` line on stderr.
 
 **What the census counts, and what it cannot see.** One `ps -ef` snapshot per sample: a row is gate

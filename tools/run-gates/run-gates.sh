@@ -4981,19 +4981,27 @@ remove_wall_watcher() {
 # later column. `$$` is the RUNNER's pid in the detached sampler too, which is the point. Two spawns,
 # `ps` and `awk`. `ps -ef` is written to `$WORK/census.ps`, never a pipe, because a killed `ps` whose
 # child holds the pipe holds the bar with it (TOOL-aNamedWedge-2). THE BOUND IS THE SHELL'S OWN, one
-# path on every host, whether or not `timeout -k` runs there (TOOL-dSteadyBar-10): a process
-# substitution reports the pid of `ps` and then its exit code, two short lines, and each is awaited
-# with `read -t 10`, which returns at its bound whoever still holds the pipe. An empty code is a
-# breach: the `ps` and the shell waiting on it are killed, and neither is waited for. A breach and any
-# non-zero exit read `unknown`. The file is truncated by a builtin on both paths, since a command line
-# can carry a credential, and `cleanup` removes it with `$WORK`.
+# path on every host, whether or not `timeout -k` runs there (TOOL-dSteadyBar-10). THE SHELL THAT
+# STARTS `ps` HOLDS THE BOUND, so a hung `ps` ends however its caller is stopped (TOOL-dSteadyBar-12):
+# the outer process substitution awaits the pid of `ps` and then its exit code, each with `read -t 10`,
+# which returns at its bound whoever still holds the pipe, and on a breach kills the `ps` and the shell
+# waiting on it, waiting for neither. A signal to the caller alone does not reach that shell, and it
+# ignores HUP, INT and TERM because `timeout` and a closing terminal stop the whole process group it is
+# in. The `ps` inherits that, so it ends by itself or by the `kill -9`, at the bound at the latest. The
+# caller's own read is 5 s longer, so on a breach it hears after the kill, and it returns whatever the
+# shell inside does. An empty code is a breach, and a breach and any non-zero exit read `unknown`. The
+# file is truncated by a builtin on both paths, since a command line can carry a credential, and
+# `cleanup` removes it with `$WORK`.
 measure_foreign() {
   local snap="$WORK/census.ps" ts=$EPOCHSECONDS bound=10 pid="" rc=""
   [ -n "${CENSUS_TOKENS:-}" ] || { printf '%s\tunknown\t\n' "$ts"; return 0; }
-  { read -rt "$bound" pid && read -rt "$bound" rc; } \
-    < <(ps -ef > "$snap" 2>/dev/null & printf '%s\n' "$!"; wait "$!"; printf '%s\n' "$?")
-  if [ "$rc" != 0 ]; then
+  read -rt $((bound + 5)) rc < <(
+    trap '' HUP INT TERM
+    { read -rt "$bound" pid && read -rt "$bound" rc; } \
+      < <(ps -ef > "$snap" 2>/dev/null & printf '%s\n' "$!"; wait "$!"; printf '%s\n' "$?")
     [ -n "$rc" ] || kill -9 "$!" ${pid:+"$pid"} 2>/dev/null
+    printf '%s\n' "$rc")
+  if [ "$rc" != 0 ]; then
     printf '%s\tunknown\t\n' "$ts"; : > "$snap" 2>/dev/null; return 0
   fi
   awk -v me="$$" -v ts="$ts" '

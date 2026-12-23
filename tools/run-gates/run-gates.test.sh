@@ -409,7 +409,9 @@ fail=0
 # over the one-process warn scan, AC3's three and AC4's four. Not gated. Counted by reading at blob 1d91126b;
 # this pass runs no suite.
 # MERGED 604 / 626 -> 630 at dWellOiledMachine's reconcile with origin/main d840c6fe: both sides' arms over base 600.
-FLOOR_ASSERTIONS=630
+# 630 -> 635, TOOL-dSteadyBar-12: 13b's bytecode assertion, one; section 17's four, its two scope-probe
+# checks counted on a host whose `ps` has no `-W` as well. Counted by reading; this pass runs no suite.
+FLOOR_ASSERTIONS=635
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -5004,11 +5006,17 @@ GK_DIR=$(resolve_kit_dir "$_rkd_py" govkit govkit.py "$HERE") || exit 2
 GK="${GK_DIR##*/}"
 SCR="$SC/r"; mkdir -p "$SCR/$KIT_REL" "$SCR/${KIT_REL%/*}/$GK" "$SCR/kx" "$SCR/ky" "$SCR/uz" "$SCR/fx"
 cp "$KITDIR/run-gates.sh" "$KITDIR/gate-profiles.txt" "$KITDIR/gate-fingerprint.sh" "$SCR/$KIT_REL/" 2>/dev/null
+#    The stub imports a sibling and starts `kid.py`, which imports one of its own, so a run whose child
+#    may write bytecode leaves `sib` or `far` untracked in a tree with no ignore file. 13b reads that.
 printf '%s\n' 'import os, sys' 'if os.environ.get("GOVKIT_STUB_OFF"):' '    sys.exit(1)' \
+  'import subprocess, sib' \
+  'subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "kid.py")], check=True)' \
   'rows = [r.split(chr(9)) for r in open(os.path.join("fx", "shipped.tsv")).read().splitlines() if r]' \
   'keep = ("engine", "seed", "rendered", "merged") if sys.argv[2:] == ["--epoch"] else None' \
   'sys.stdout.write("".join(chr(9).join(r) + chr(10) for r in rows if keep is None or r[1] in keep))' \
   > "$SCR/${KIT_REL%/*}/$GK/govkit.py"
+for f in sib far; do printf 'X = 1\n' > "$SCR/${KIT_REL%/*}/$GK/$f.py"; done
+printf '%s\n' 'import os, far' 'open(os.path.join(".git", "kid-ran"), "w").close()' > "$SCR/${KIT_REL%/*}/$GK/kid.py"
 printf 'kx\tengine\tkx/engine.sh\nkx\tengine\tkx/x.test.sh\nkx\tproject-owned\tkx/notes.txt\nky\tengine\tky/engine.sh\nky\tengine\tky/y.test.sh\n' > "$SCR/fx/shipped.tsv"
 for f in kx/engine.sh ky/engine.sh ky/y.test.sh uz/z.test.sh fx/ok.sh; do printf '#!/usr/bin/env bash\nexit 0\n' > "$SCR/$f"; done
 printf '#!/usr/bin/env bash\n[ -n "${KX_RED:-}" ] && { echo "FAIL kx asked to red"; exit 1; }\nexit 0\n' > "$SCR/kx/x.test.sh"
@@ -5018,10 +5026,11 @@ write_sc_legs() { # extra JSON fields for the uz row
 }
 write_sc_legs ""
 ( cd "$SCR" && git init -q --template= -b main . && git add -A && git commit -qm base ) >/dev/null 2>&1
-run_sc_bar() { # VAR=value… -> SC_OUT
-  SC_OUT=$( cd "$SCR" && env GATE_FULL=1 GATE_BASE= GATE_REUSE= GATE_WALL= GATE_ATTRIBUTE= GATE_VERDICT_BLOCKS= \
+run_sc_bar() { # VAR=value… -> SC_OUT and SC_RC; the two variables that would hide a written .pyc are unset
+  SC_OUT=$( cd "$SCR" && env -u PYTHONDONTWRITEBYTECODE -u PYTHONPYCACHEPREFIX \
+      GATE_FULL=1 GATE_BASE= GATE_REUSE= GATE_WALL= GATE_ATTRIBUTE= GATE_VERDICT_BLOCKS= \
       GATE_INHERITED_RED_MAX_AGE= GATE_RUN_ID= GATE_PROFILES= GATE_JOBS=4 GATE_PROFILE=minimal GATE_TURNSTILE=0 \
-      GATE_SELFTESTS_MAX_LAG= GATE_LEGS="$SC/legs.json" "$@" bash $KIT_REL/run-gates.sh 2>&1 )
+      GATE_SELFTESTS_MAX_LAG= GATE_LEGS="$SC/legs.json" "$@" bash $KIT_REL/run-gates.sh 2>&1 ); SC_RC=$?
 }
 write_sc_commit() { ( cd "$SCR" && git add -A && git commit -q --allow-empty -m "$1" ) >/dev/null 2>&1; }
 check_sc_line() { # label · ERE one whole line of SC_OUT must match
@@ -5043,6 +5052,10 @@ check_sc_value "S4 a full run writes a record per held leg" "$(ls "$SCREC" 2>/de
 # 13b. AC1 — only kx's engine moved: kx executes, ky is held naming its sha, and the fallback names uz.
 printf '#!/usr/bin/env bash\n# moved\nexit 0\n' > "$SCR/kx/engine.sh"; write_sc_commit "kx engine moves"
 run_sc_bar GATE_SELFTESTS=changed
+#      TOOL-dSteadyBar-12 M5: the child and the program it starts wrote no bytecode, so the tree did not
+#      move under the bar. `-B` on the child alone would leave `far`, since a flag is not inherited.
+check_sc_value "M5 the bar is green, kid.py ran, and the govkit.py shipped child left the tree clean" \
+  "$SC_RC $([ -f "$SCR/.git/kid-ran" ] && echo ran) $(cd "$SCR" && git status --porcelain --untracked-files=all)" "0 ran "
 check_sc_line "AC1 kx executes when its engine moved" '^run-gates: selftests changed: kx suite runs \(kx/engine.sh moved since [0-9a-f]{8}\)$'
 check_sc_line "AC1 ...and reports ok" '^GATE ok    kx suite$'
 check_sc_line "AC1 ky is held unchanged" '^GATE held  ky suite  \(kit, unchanged since [0-9a-f]{8}\)$'
@@ -5483,6 +5496,40 @@ run_wr >/dev/null
 check_hv_value "AC8 a dir holding both names moves nothing" \
   "$(<"$WR/c/health.log") $(cmp -s "$WR/orig" "$WR/c/runlog/health.v0.log" && echo same)" "newer same"
 rm -rf "$WR" 2>/dev/null || true
+
+# ---- 17. THE PROCESS-MONITOR SPAWNS WRITE NO BYTECODE. TOOL-dSteadyBar-12 M5 --------------------------
+#    A scratch repository with no ignore file, carrying a `.process-monitor.conf` and a stub kit whose
+#    `scope.py` and `reap.py` each import a sibling. The bar's own scope probe is read off a whole run; the
+#    two reap calls, bounded and not, off `run_leg_reap` sliced out of the runner and driven at a live
+#    process. Each half starts with no `.pyc` in the tree, so a lost `-B` reds its own line. The two
+#    variables that would hide one are taken out of this shell: this is the suite's last section.
+PM=$(mktemp -d) || { echo "canary: cannot create a scratch dir for the process-monitor arm"; exit 2; }
+unset PYTHONDONTWRITEBYTECODE PYTHONPYCACHEPREFIX
+build_hv_repo "$PM/r"; PMK="$PM/r/${PFX}process-monitor"; mkdir -p "$PMK"
+printf '# fixture\n' > "$PM/r/.process-monitor.conf"
+for f in scope reap; do printf 'import %s_sib\nprint("IN SCOPE, the %s stub ran")\n' "$f" "$f" > "$PMK/$f.py"; printf 'X = 1\n' > "$PMK/${f}_sib.py"; done
+printf '[{"name": "ok", "argv": ["bash", "fx/ok.sh"]}]\n' > "$PM/legs.json"
+( cd "$PM/r" && git add -A && git commit -qm kit ) >/dev/null 2>&1
+# scan_pm_bytecode — the .pyc files in the stub kit, each name and a space, and the cache dir removed.
+scan_pm_bytecode() { local f; for f in "$PMK"/__pycache__/*.pyc; do [ -e "$f" ] && printf '%s ' "${f##*/}"; done; rm -rf "$PMK/__pycache__"; }
+if ps -W >/dev/null 2>&1; then
+  run_hv_bar "$PM/r" "$PM/legs.json" GATE_FULL=1
+  check_hv_line "M5 the bar's scope probe ran the fixture's stub" '^run-gates: process-monitor: delegating tree kills to process-monitor$'
+  check_hv_value "M5 ...and left the tree unmoved, with no bytecode" "$HV_RC $(scan_pm_bytecode)" "0 "
+else
+  echo "canary: SKIP the process-monitor scope probe — this host's ps has no -W, so the runner never spawns it"; n=$((n+2))
+fi
+awk '/^scan_descendants\(\) \{/,/^}/; /^remove_descendants\(\) \{/,/^}/; /^run_leg_reap\(\) \{/,/^}/' "$KITDIR/run-gates.sh" > "$PM/reap.sh"
+for _pml in 1 0; do
+  sleep 60 & _pmp=$!
+  _pmo=$( PROCMON_OK=1; CEILINGS_LIVE=$_pml; ROOT="$PM/r"; PROCMON_REAP="$PMK/reap.py"
+          [ "$_pml" = 0 ] || command -v timeout >/dev/null 2>&1 || timeout() { shift 3; "$@"; }
+          . "$PM/reap.sh"; run_leg_reap "$_pmp" 2>&1 )
+  wait "$_pmp" 2>/dev/null; _pmr=silent; [[ $_pmo == *"the reap stub ran"* ]] && _pmr=ran
+  check_hv_value "M5 run_leg_reap at CEILINGS_LIVE=$_pml ran the reap stub and left no bytecode" \
+    "$_pmr $(scan_pm_bytecode)" "ran "
+done
+rm -rf "$PM" 2>/dev/null || true
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "canary: executed $n assertions, below the pinned floor $FLOOR_ASSERTIONS"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

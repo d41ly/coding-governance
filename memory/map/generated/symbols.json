@@ -11898,6 +11898,11 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "check_ps_gone",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
       "id": "check_publish",
       "kind": "function",
       "file": "tools/runtime/secret_scan.py"
@@ -40413,6 +40418,11 @@
       "file": "tools/runtime/secret_scan.py"
     },
     {
+      "id": "read_tick_members",
+      "kind": "function",
+      "file": "tools/run-gates/measure_legs.py"
+    },
+    {
       "id": "read_tick_registration",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -58668,6 +58678,11 @@
       "file": "tools/runtime/secret_scan.py"
     },
     {
+      "id": "scan_pm_bytecode",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "scan_practices",
       "kind": "function",
       "file": "tools/memory-tree/adopt_program.py"
@@ -63208,6 +63223,11 @@
       "file": "tools/memory-recall/selftest.py"
     },
     {
+      "id": "test_tick_members",
+      "kind": "function",
+      "file": "tools/run-gates/measure_legs.py"
+    },
+    {
       "id": "test_tick_prune",
       "kind": "function",
       "file": "tools/runtime/selftest.py"
@@ -63401,6 +63421,11 @@
       "id": "three_way",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "timeout",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
     },
     {
       "id": "topLevelArgs",

@@ -61,7 +61,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 12 unit(s) · node d · opened 2026-12-23 · streams tooling
+**Build status:** CLOSED · 12 unit(s) · node d · opened 2026-12-23 · streams tooling
 ids TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 TOOL-dSteadyBar-12
 
 <!-- gen:build-units -->
@@ -78,10 +78,10 @@ ids TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL
 | [TOOL-dSteadyBar-9 — the line-length suite copies the whole policy reader into its fixture](spec/2026-12-23-spec-TOOL-dSteadyBar-9.md) | 9 | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dSteadyBar-10 — the census bounds its ps read with the shell alone, on every host](spec/2026-12-23-spec-TOOL-dSteadyBar-10.md) | 10 | 2 | CLOSED | rev-3 | 2026-12-24 |
 | [TOOL-dSteadyBar-11 — the merge-loss check is armed on the three accept cases of its ask](spec/2026-12-23-spec-TOOL-dSteadyBar-11.md) | 11 | 2 | CLOSED | rev-1 | 2026-12-24 |
-| [TOOL-dSteadyBar-12 — the census's ps dies on its bound whoever is stopped, the profiler reads a leg's job beside its scan, and the arms both lacked](spec/2026-12-24-spec-TOOL-dSteadyBar-12.md) | 12 | 2 | INPROGRESS | rev-1 | 2026-12-24 |
+| [TOOL-dSteadyBar-12 — the census's ps dies on its bound whoever is stopped, the profiler reads a leg's job beside its scan, and the arms both lacked](spec/2026-12-24-spec-TOOL-dSteadyBar-12.md) | 12 | 2 | CLOSED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 68 bound to this build, across 4 record folder(s).
+Records: 71 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -122,9 +122,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-24-prompt-TOOL-dSteadyBar-7-fold.md`, `2026-12-24-prompt-TOOL-dSteadyBar-7-1-prompt-writer.md` and 30 more under prompts/ |
 | reviews | `2026-12-24-review-TOOL-dSteadyBar-1-closing-diff-round1.md` (CLEAN WITH FIXES) |
-| deviation | `2026-12-24-build-TOOL-dSteadyBar-10-deviation-16.md`, `2026-12-23-build-TOOL-dSteadyBar-8-deviation-15.md` and 14 more under build/ |
+| deviation | `2026-12-24-build-TOOL-dSteadyBar-12-deviation-17.md`, `2026-12-24-build-TOOL-dSteadyBar-10-deviation-16.md` and 15 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-dSteadyBar-8-red-fix-2.md`, `2026-12-23-build-TOOL-dSteadyBar-5-red-fix-1.md` |
-| widen | `2026-12-24-build-TOOL-dSteadyBar-10-widen-5.md`, `2026-12-23-build-TOOL-dSteadyBar-8-widen-4.md` and 3 more under build/ |
-| logs | `2026-12-24-build-TOOL-dSteadyBar-11-acceptance-ledger.md`, `2026-12-24-build-TOOL-dSteadyBar-10-acceptance-ledger.md` and 10 more under build/ |
+| widen | `2026-12-24-build-TOOL-dSteadyBar-12-widen-6.md`, `2026-12-24-build-TOOL-dSteadyBar-10-widen-5.md` and 4 more under build/ |
+| logs | `2026-12-24-build-TOOL-dSteadyBar-12-acceptance-ledger.md`, `2026-12-24-build-TOOL-dSteadyBar-11-acceptance-ledger.md` and 11 more under build/ |
 | card ref | `refs/gov/builds/dSteadyBar/card` |
 <!-- /gen:build-routes -->
