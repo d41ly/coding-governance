@@ -175,7 +175,6 @@ Cite ids, never line numbers.
 | [TOOL-aLevelledCopy-12](../builds/aLevelledCopy/BACKLOG.md) | OPEN | HIGH | — | 2026-10-09 | held red: suite corpus-ids selftest red at 40a8b8c3 on the daily held… |
 | [TOOL-aLevelledCopy-13](../builds/aLevelledCopy/BACKLOG.md) | OPEN | HIGH | — | 2026-10-09 | held red: suite lexicon selftest red at 40a8b8c3 on the daily held job,… |
 | [TOOL-aLevelledCopy-14](../builds/aLevelledCopy/BACKLOG.md) | OPEN | HIGH | — | 2026-10-09 | held red: suite govkit selftest red at 40a8b8c3 on the daily held job,… |
-| [TOOL-aLevelledCopy-15](../builds/aLevelledCopy/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dSteadyBar-8 | 2026-10-09 | held red: suite python resolver (behaviour + inline parity + idiom ban)… |
 | [TOOL-aLevelledCopy-16](../builds/aLevelledCopy/BACKLOG.md) | OPEN | HIGH | — | 2026-10-09 | held red: suite runlog selftest red at 40a8b8c3 on the daily held job,… |
 | [TOOL-aLevelledCopy-19](../builds/aLevelledCopy/BACKLOG.md) | OPEN | HIGH | — | 2026-10-09 | held red: suite run-gates run-log line red at 40a8b8c3 on the daily… |
 | [TOOL-aLevelledCopy-20](../builds/aLevelledCopy/BACKLOG.md) | OPEN | HIGH | — | 2026-10-09 | held red: suite unattended driver selftest shard 2/8 red at 40a8b8c3 on… |

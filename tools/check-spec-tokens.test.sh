@@ -1307,12 +1307,12 @@ else echo "arm FAIL  parity: graded $popn + exempt $skipn != the manifest's $leg
 #      of the flag and a glued variable prefix. The `bash -c` entry is the arm of the flat read.
 WRAPPER_SPELLINGS=(
   '"$PY" t/over.py --selftest'
-  'cd t && python over.py --selftest'
+  'cd t && python over.py --selftest'   # gov:literal-python — a spelling the checker grades, never run
   'python ./over.py --selftest'
   'python t/over.py --selftest>x.log'
-  'x=$(python t/over.py --selftest)'
-  '(cd t && python over.py --selftest)'
-  '`python t/over.py --selftest`'
+  'x=$(python t/over.py --selftest)'   # gov:literal-python — a spelling the checker grades, never run
+  '(cd t && python over.py --selftest)'   # gov:literal-python — a spelling the checker grades, never run
+  '`python t/over.py --selftest`'   # gov:literal-python — a spelling the checker grades, never run
   'python t/over.py --selftest & wait'
   'python "t/over.py" --selftest'
   'bash -c "python t/over.py --selftest"'
@@ -1370,7 +1370,7 @@ else echo "arm FAIL  direct-check: the option pair did not read hit, miss, miss:
 d=$base/slow; scratch "$d"
 mkdir -p "$d/${PFX}x"; : > "$d/${PFX}x/slow.py"
 printf 'SPEC_DIRECT_CUTOFF="2026-09-01"\n' > "$d/.memory-tree.conf"
-sed -i 's|`'"${PFX}gate-legs.json"'` exists|`python '"${PFX}x/slow.py"' --selftest` answers|' "$d/memory/builds/tOne/spec/2026-09-02-spec-TOOL-tOne-1.md"
+sed -i 's|`'"${PFX}gate-legs.json"'` exists|`python '"${PFX}x/slow.py"' --selftest` answers|' "$d/memory/builds/tOne/spec/2026-09-02-spec-TOOL-tOne-1.md"   # gov:literal-python — a fixture TOKEN the checker grades, never run
 printf '[{"name":"real leg"},\n {"name":"slow suite","chunk":"selftests","ceiling":%s,"argv":["python","{prefix}/x/slow.py","--selftest"]}]\n' 301 > "$d/${PFX}gate-legs.json"
 git -C "$d" add -A >/dev/null
 arm "a §6 bullet spelling a manifest leg above the bound REDS as [bar], naming the leg and its ceiling" 1 "$d" 'this spells the manifest leg `slow suite`, a suite by its declared ceiling of 301 s'

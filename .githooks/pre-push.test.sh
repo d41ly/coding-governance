@@ -1955,7 +1955,7 @@ read_ir_policy() { # <repo> <sha> -> "<value> <bound>" as the sliced hook reader
     && read_policy_at "$2" && printf '%s %s' "$PP_POLICY" "$PP_MAX_AGE" )
 }
 _ir_want=$( cd "$SRC" || exit 1
-  _p=$(python "$KIT_REL/$PK/policy.py" get verdict.blocks --rev HEAD 2>/dev/null) || _p=every-red
+  _p=$("$_rkd_py" "$KIT_REL/$PK/policy.py" get verdict.blocks --rev HEAD 2>/dev/null) || _p=every-red
   _p=${_p%$'\r'}
   case "$_p" in own-only|own-mixed-contended|every-red) ;; *) _p=every-red ;; esac
   if _b=$(git show HEAD:.githooks/gate-env.sh 2>/dev/null); then

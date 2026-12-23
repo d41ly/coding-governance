@@ -132,7 +132,8 @@ if [ "${BASH_SOURCE[0]}" = "$0" ]; then
       _rws_ux="${_rws_lib%lib/}unattended"
       _rws_excl="$_rws_ux/lib-unattended.sh|sourced by members, and each of its calls sits behind \`declare -F resolve_python\`
 $_rws_ux/pass-tree.sh|sources $_rws_ux/unattended.sh, an inline member that refuses as it is sourced, before its call
-$_rws_ux/pass-tree.test.sh|sources $_rws_ux/unattended.sh, an inline member that refuses as it is sourced, before its call"
+$_rws_ux/pass-tree.test.sh|sources $_rws_ux/unattended.sh, an inline member that refuses as it is sourced, before its call
+${_rws_lib}history-store.sh|only ever sourced, by a file that defines resolve_python and refuses before it calls init_hs"
       _rws_pop=$(derive_rws_population "$_rws_root" "${_rws_lib}resolve-python.sh")
       _rws_out=$(
         cd "$_rws_root" && unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE || exit 2

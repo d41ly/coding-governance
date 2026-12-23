@@ -19318,6 +19318,11 @@
       "file": "tools/memory-tree/annotations.py"
     },
     {
+      "id": "derive_long_dir",
+      "kind": "function",
+      "file": "tools/lib/resolve-python.test.sh"
+    },
+    {
       "id": "derive_low_waters",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
@@ -41680,6 +41685,11 @@
     {
       "id": "refuse_wrong_shell",
       "kind": "function",
+      "file": "skills/session-kickoff/card-store.fixture.sh"
+    },
+    {
+      "id": "refuse_wrong_shell",
+      "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
@@ -42010,6 +42020,11 @@
     {
       "id": "refuse_wrong_shell",
       "kind": "function",
+      "file": "tools/runtime/driver.sh"
+    },
+    {
+      "id": "refuse_wrong_shell",
+      "kind": "function",
       "file": "tools/runtime/gate-guard.test.sh"
     },
     {
@@ -42075,6 +42090,11 @@
     {
       "id": "refuse_wrong_shell",
       "kind": "function",
+      "file": "tools/unattended/resume-tick.sh"
+    },
+    {
+      "id": "refuse_wrong_shell",
+      "kind": "function",
       "file": "tools/unattended/run-unattended-gates.sh"
     },
     {
@@ -42096,11 +42116,6 @@
       "id": "refuse_wrong_shell",
       "kind": "function",
       "file": "tools/workflows/check-protocol-parity.test.sh"
-    },
-    {
-      "id": "refuse_wrong_shell",
-      "kind": "function",
-      "file": "tools/workflows/check-review-join.sh"
     },
     {
       "id": "refuse_wrong_shell",
@@ -48346,11 +48361,6 @@
       "id": "resolve_practices",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
-    },
-    {
-      "id": "resolve_prefix",
-      "kind": "function",
-      "file": "tools/memory-tree/record_kinds.py"
     },
     {
       "id": "resolve_prefix_sh",
@@ -67810,6 +67820,11 @@
     {
       "id": "wrong_shell_at",
       "kind": "function",
+      "file": "skills/session-kickoff/card-store.fixture.sh"
+    },
+    {
+      "id": "wrong_shell_at",
+      "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
@@ -68230,6 +68245,11 @@
     {
       "id": "wrong_shell_at",
       "kind": "function",
+      "file": "tools/runtime/driver.sh"
+    },
+    {
+      "id": "wrong_shell_at",
+      "kind": "function",
       "file": "tools/runtime/gate-guard.test.sh"
     },
     {
@@ -68310,6 +68330,11 @@
     {
       "id": "wrong_shell_at",
       "kind": "function",
+      "file": "tools/unattended/resume-tick.sh"
+    },
+    {
+      "id": "wrong_shell_at",
+      "kind": "function",
       "file": "tools/unattended/run-unattended-gates.sh"
     },
     {
@@ -68331,11 +68356,6 @@
       "id": "wrong_shell_at",
       "kind": "function",
       "file": "tools/workflows/check-protocol-parity.test.sh"
-    },
-    {
-      "id": "wrong_shell_at",
-      "kind": "function",
-      "file": "tools/workflows/check-review-join.sh"
     },
     {
       "id": "wrong_shell_at",
