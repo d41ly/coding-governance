@@ -1239,7 +1239,9 @@ def derive_attended(root, session=None, build=None, since=None, transcripts=None
     whole seconds, so a turn of the second `since` names falls before it. A line whose time does not parse is skipped,
     and the source ends ` (<n> unparsed)`. Turns that cannot be read are away here, source `away: unread since <since>:
     <why>` (TOOL-dFurnishedOrders-28): inside a run a held question has no reader and no deadline, so the hold is the
-    stall. A posture that cannot be read still attends.
+    stall. A posture that cannot be read leaves the turns to decide (TOOL-dFurnishedOrders-33): an owner turn after
+    `since` attends as above, and anything else is away, source `away: unread since <since>: <why>`, `<why>` the
+    posture's cause, then `; ` and the turns' own where they cannot be read either.
 
     `transcripts` is the projects folder the turns are read under in place of Claude Code's own
     (TOOL-dFurnishedOrders-29 S29), so a fixture reads the transcripts it planted and no live session's.
@@ -1268,7 +1270,10 @@ def derive_attended(root, session=None, build=None, since=None, transcripts=None
             raise RolesError("%s: %s" % (script, (err or out or ["exit %d" % p.returncode])[-1]))
         return out
 
-    unread = None
+    def render_cause(exc):   # a caller writes the source into a committed record: no remote URL or machine path in it
+        return re.sub(r"\S*(?:@|:[\\/])\S*|(?<![\w.])/\S+", "<path>", " ".join(str(exc).split()))
+
+    causes = []   # why the posture, then the turns, could not be read
     try:
         value = None
         if build:
@@ -1288,23 +1293,24 @@ def derive_attended(root, session=None, build=None, since=None, transcripts=None
         if ASK_LIVE in adds:
             return True, "attendance=%s" % value
     except (RolesError, LookupError, ImportError, ValueError) as exc:   # the loop kit's LoopError is a ValueError
-        unread = True, "unread: %s" % exc
-    if not unread:
-        try:
-            if not session:
-                raise RolesError("no session id names a transcript")
-            start = None if since is None else datetime.datetime.fromisoformat(since)
-            if start and start.tzinfo is None:
-                raise RolesError("the run's start %s names no zone" % since)
-            turns = run_posture_reader(TURNS_BOUND, "runlog", "runlog.py", "turns", "--session=%s" % session,
-                                       *(["--transcripts=%s" % transcripts] if transcripts else ()))
-            if not all(re.fullmatch(r"\S+ (?:owner \S+|keepalive)", line) for line in turns):
-                raise RolesError("runlog.py turns printed a line outside its grammar")
-        except (RolesError, LookupError, ValueError) as exc:
-            unread = (True, "unread: %s" % exc) if since is None else (False, "away: unread since %s: %s" % (since, exc))
-    if unread:
-        # a caller writes the source into a committed record, so no remote URL or machine path travels in it
-        return unread[0], re.sub(r"\S*(?:@|:[\\/])\S*|(?<![\w.])/\S+", "<path>", " ".join(unread[1].split()))
+        causes.append(render_cause(exc))
+        if since is None:
+            return True, "unread: %s" % causes[0]
+    try:
+        if not session:
+            raise RolesError("no session id names a transcript")
+        start = None if since is None else datetime.datetime.fromisoformat(since)
+        if start and start.tzinfo is None:
+            raise RolesError("the run's start %s names no zone" % since)
+        turns = run_posture_reader(TURNS_BOUND, "runlog", "runlog.py", "turns", "--session=%s" % session,
+                                   *(["--transcripts=%s" % transcripts] if transcripts else ()))
+        if not all(re.fullmatch(r"\S+ (?:owner \S+|keepalive)", line) for line in turns):
+            raise RolesError("runlog.py turns printed a line outside its grammar")
+    except (RolesError, LookupError, ValueError) as exc:
+        causes.append(render_cause(exc))
+        if since is None:
+            return True, "unread: %s" % causes[0]
+        return False, "away: unread since %s: %s" % (since, "; ".join(causes))
     if start:
         newest, unparsed = (start, None), 0
         for utc, _sep, who in (line.partition(" ") for line in turns):
@@ -1314,7 +1320,8 @@ def derive_attended(root, session=None, build=None, since=None, transcripts=None
                     newest = at, "owner-turn %s at %s" % (who[len("owner "):], utc)
             except (ValueError, TypeError):   # a time with no zone does not compare
                 unparsed += 1
-        source = newest[1] or "away: attendance=%s, no owner turn since %s" % (value, since)
+        source = newest[1] or ("away: unread since %s: %s" % (since, causes[0]) if causes else
+                               "away: attendance=%s, no owner turn since %s" % (value, since))
         return newest[1] is not None, source + (" (%d unparsed)" % unparsed if unparsed else "")
     _utc, _sep, who = "".join(turns[-1:]).partition(" ")
     if who.startswith("owner "):
