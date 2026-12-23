@@ -1,12 +1,15 @@
 # TOOL-dSteadyHold-4 — the spec-tokens self-test green: paths handed between bash and python are native, and the PG1 arms exit 0
 
-**Status:** OPEN · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-dTrueNorth-103
+**Status:** OPEN · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-dTrueNorth-103
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-dSteadyHold-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dSteadyHold-1-agent-ledger.md) | log | TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-5 TOOL-dSteadyHold-6 TOOL-dSteadyHold-7 TOOL-dSteadyHold-8 TOOL-dSteadyHold-9 TOOL-dSteadyHold-10 |
+| [2026-12-23-prompt-TOOL-dSteadyHold-4-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-4-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dSteadyHold-4-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-4-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dSteadyHold-4-revision.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-4-revision.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -43,7 +46,8 @@ writing time. It prints each arm's exit code and never the checker's hit rows, s
 ## 3. Non-goals (OUT)
 
 - The 300 arms the log prints `arm ok`, a count PINNED to that log, and its skip lines for legs under
-  the 300 s bound, which are the suite's design.
+  the 300 s bound, declared at tools/check-spec-tokens.test.sh@e72c8f2346e9:1257, which are the suite's
+  design.
 - The checker's joins and their grammar, beyond the defect S1's rows name.
 
 ### Edges
@@ -117,6 +121,8 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft, from the held-step log of run 51049694464 and the code at e0f261ed.
+- rev-2 · 2026-12-23 · section 3's suite bound pinned on its line to the suite line declaring it,
+  per 2026-12-23-prompt-TOOL-dSteadyHold-4-revision; no criterion changes.
 
 ## 10. Reuse audit
 
