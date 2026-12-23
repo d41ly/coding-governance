@@ -153,7 +153,7 @@ tag-shaped word that is not a citation, quote it another way, with doubled backt
   copy matches its source, and a copy of a
   record the repository does not hold, such as the orientation card's (`record:card/<session id>`),
   is graded nowhere. A citation the handoff itself writes, outside every handed block, is graded.
-  To check your own files before you commit, name them: `python tools/playbook/positional.py check <file>...`
+  To check your own files before you commit, name them: `python tools/playbook/positional.py check <file>...` <!-- usage: script:tools/playbook/positional.py#check c4964c7b -->
   reads those files alone, a file git does not track yet too, and prints for them what the whole run prints.
   A name that is no file git lists, a directory or an ignored file, exits 2. `python tools/playbook/writing_practice.py check
   pinned-facts <file>...` does the same for unpinned figures.
