@@ -12,7 +12,7 @@
 skills/session-kickoff/card-compaction.fixture.sh	48	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 skills/session-kickoff/card-store.fixture.sh	1021	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 skills/session-kickoff/manifest-check.sh	3244	7403c14b23c190270ffa72f00619b56515ba11c2	widened:2026-12-23-build-TOOL-dFurnishedOrders-30-widen-43
-skills/session-kickoff/manifest-check.test.sh	2204	7403c14b23c190270ffa72f00619b56515ba11c2	widened:2026-12-23-build-TOOL-dFurnishedOrders-30-widen-44
+skills/session-kickoff/manifest-check.test.sh	2205	4384168b69174601f43ad9817463ac948c155000	widened:2026-12-23-build-TOOL-dFurnishedOrders-30-widen-48
 tools/branch-reconcile/adopt-branch-reconcile.sh	106	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/chain-packet.test.sh	531	bc426086d646ba75b49d6a8bd58c715d1f1fb559	widened:2026-12-22-build-TOOL-dClosedLoop-1-widen-2
 tools/check-agent-cap-restatement.sh	78	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
@@ -171,4 +171,4 @@ tools/runtime/driver.sh	189	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:202
 tools/runtime/pyrun.sh	161	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/runtime/resume-tick.sh	723	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/runtime/session-binding.sh	160	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
-tools/roles/answered-calls.test.sh	352	6140bddc3a52bbc1cfa4c26cfa791dca360d4400	widened:2026-12-23-build-TOOL-dFurnishedOrders-29-widen-42
+tools/roles/answered-calls.test.sh	353	4384168b69174601f43ad9817463ac948c155000	widened:2026-12-23-build-TOOL-dFurnishedOrders-29-widen-49
