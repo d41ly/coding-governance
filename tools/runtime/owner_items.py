@@ -47,8 +47,9 @@ A kind of `PUSHED_WHILE_PRESENT` is pushed whatever `check_owner_present` answer
 `turn-end-only`.
 
 A STOPPED SESSION, `run_stopped` (TOOL-aNarrowedTick-2), asked by `resume-tick.sh` of each run it reads LIVE or STALE:
-`read_session_stop` reads the last STOP_TAIL_BYTES of the run's transcript, and a stop is a newest main-chain
-`assistant` record that is an API error of a class in `STOP_ERRORS`. It prints `session stop — <build> · <error> ·
+`read_session_stop` reads the last STOP_TAIL_BYTES of the run's transcript, and further back only for the first error
+of a stop that fills them, and a stop is a newest main-chain `assistant` record that is an API error of a class in
+`STOP_ERRORS`. It prints `session stop — <build> · <error> ·
 since <utc>[ · resets <utc>]` and raises the item `session-stopped`, offering `resume` and `withdraw`, `resume`
 recommended, keyed by the stamp of the first error of the unbroken run of them, so a later tick over the same stop is a
 duplicate. No stop prints nothing; a transcript that shows neither prints `session stop — <build> · not read · <why>`,
@@ -63,8 +64,8 @@ Exit 0 done; 1 a driver verb's own exit 1 passed on; 2 a refusal, printed on one
 
 WHAT IT DOES NOT CHECK: that the owner read a pushed item; a raiser's clock offset from the deciding node's, which
 moves an item's expiry by that offset; a reminder lost between a push and the park's ack, which a later tick
-sends again; and, of a stopped session, one that began and ended between two ticks, one inside a sub-agent, and an
-episode longer than STOP_TAIL_BYTES, whose key changes and raises a second item.
+sends again; and, of a stopped session, one that began and ended between two ticks, one inside a sub-agent, and one
+with over STOP_TAIL_BYTES of other records behind its newest error, which reads `not read`.
 """
 from __future__ import annotations
 
@@ -250,7 +251,7 @@ def check_push_due(repo, kind=None, park=False):
 
 
 def check_push_text(text, repo):
-    """None where `secret_scan.py payload adapter` passes `text`, else the line it printed."""
+    """None where `secret_scan.py payload adapter` passes `text`, else the line it printed, or one naming its timeout."""
     fd, path = tempfile.mkstemp(prefix="owner-item-", suffix=".txt")
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
@@ -258,6 +259,8 @@ def check_push_text(text, repo):
         p = subprocess.run([sys.executable, str(HERE / "secret_scan.py"), "payload", "adapter", path], cwd=str(repo),
                            capture_output=True, encoding="utf-8", errors="replace", timeout=READ_TIMEOUT_S,
                            stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired:
+        return f"scan — refused · adapter · no answer within {READ_TIMEOUT_S} s"
     finally:
         os.unlink(path)
     return None if p.returncode == 0 else read_last_line(p.stdout, f"scan — refused · adapter · exit {p.returncode}")
@@ -284,11 +287,11 @@ def print_no_channel(rule):
         print(f"notify — terminal · {rule}: no push channel registered at {NOTIFY_POINT}")
 
 
-def push_owner_item(item, repo):
-    """Push the text `item` through the channel (S7): the adapter scan first, a refusal pushing nothing and printing
-    its line; then each row `read_channel_rows` returns, its `run` argv given the text on stdin. -> how many rows
+def push_owner_item(item, repo, scanned=False):
+    """Push the text `item` through the channel (S7): the adapter scan first, unless the caller `scanned` this text, a
+    refusal pushing nothing and printing its line; then each row `read_channel_rows` returns, its `run` argv given the text on stdin. -> how many rows
     took it."""
-    why = check_push_text(item, repo)
+    why = None if scanned else check_push_text(item, repo)
     if why is not None:
         print(why)
         return 0
@@ -349,8 +352,7 @@ def raise_owner_item(kind, build, options, recommended, change=None, flow_change
     if due:
         why = check_push_text(text, repo)
         if why is not None:
-            print(why)
-            raise Refused("the item's text holds a token shape, so it is neither pushed nor posted")
+            raise Refused(f"the item is neither pushed nor posted · {why}")
     path = write_body_file(body)
     try:
         rc, out = run_driver(repo, "--mail", "post", build, "--to", "project", "--kind", "question", "--subject",
@@ -369,40 +371,48 @@ def raise_owner_item(kind, build, options, recommended, change=None, flow_change
     print(posted[0])
     print(line)
     if due:
-        push_owner_item(text, repo)
+        push_owner_item(text, repo, scanned=True)
     return 0
 
 
 def read_session_stop(path):
     """(stop, why) of the transcript at `path` (TOOL-aNarrowedTick-2): `stop` is `(error, since, resets or None)` where
     the newest main-chain assistant record in the last STOP_TAIL_BYTES is an API error of a class in STOP_ERRORS, else
-    None; `why` says what kept the file from showing either. User, queue and untimed records decide nothing, since an
+    None; `why` says what kept the file from showing either. Where that window holds errors and no normal reply, it reads
+    further back, to the reply or the file's start, since `since` is the item's key and may not move. User, queue and untimed records decide nothing, since an
     idle wake keeps writing them behind the error. Refused where the first error of the episode carries no UTC stamp,
     since no key could then tell two episodes apart."""
-    try:
-        with open(path, "rb") as fh:
-            start = max(0, fh.seek(0, os.SEEK_END) - STOP_TAIL_BYTES)
-            fh.seek(start)
-            lines = fh.read(STOP_TAIL_BYTES).split(b"\n")
-    except OSError as exc:
-        return None, f"the transcript does not read: {exc.strerror}"
-    newest = oldest = None
-    for raw in reversed(lines[1:] if start else lines):   # a cut window opens on a fragment
+    size = STOP_TAIL_BYTES
+    while True:
         try:
-            rec = json.loads(raw)
-        except (ValueError, RecursionError):
-            continue
-        if not isinstance(rec, dict) or rec.get("type") != "assistant" or rec.get("isSidechain"):
-            continue
-        if rec.get("isApiErrorMessage") is not True:
+            with open(path, "rb") as fh:
+                start = max(0, fh.seek(0, os.SEEK_END) - size)
+                fh.seek(start)
+                lines = fh.read(size).split(b"\n")
+        except OSError as exc:
+            return None, f"the transcript does not read: {exc.strerror}"
+        newest = oldest = None
+        for raw in reversed(lines[1:] if start else lines):   # a cut window opens on a fragment
+            try:
+                rec = json.loads(raw)
+            except (ValueError, RecursionError):
+                continue
+            if not isinstance(rec, dict) or rec.get("type") != "assistant" or rec.get("isSidechain"):
+                continue
+            if rec.get("isApiErrorMessage") is not True:
+                if newest is None:
+                    return None, None
+                break
             if newest is None:
-                return None, None
-            break
-        if newest is None:
-            if rec.get("error") not in STOP_ERRORS:
-                return None, None
-            newest = rec
-        oldest = rec
+                if rec.get("error") not in STOP_ERRORS:
+                    return None, None
+                newest = rec
+            oldest = rec
+        else:
+            if newest is not None and start:   # errors alone up to the cut: the first of them may lie before it
+                size *= 2
+                continue
+        break
     if newest is None:
         return None, f"no assistant record in its last {STOP_TAIL_BYTES} bytes"
     since = re.sub(r"\.[0-9]+Z$", "Z", str(oldest.get("timestamp")))

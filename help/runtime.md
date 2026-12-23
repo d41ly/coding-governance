@@ -1841,11 +1841,11 @@ that went on by itself leaves its item open. Past the deadline the silence table
 item, so under `remind-then-park` and `wait` an unanswered one parks its build.
 
 A post that is refused prints `resume-tick: <slug> · session stop — exited <n>` on standard error and leaves a
-`session-stop-unreported` line in the health log. `python owner_items.py stopped <build> <transcript> [--dry-run]` is
-the tick's own call. A transcript it cannot judge prints `session stop — <build> · not read · <why>` and raises
-nothing. It sees no stop that began and ended between two ticks and none inside a sub-agent, and a stop with over
-1 MiB of records behind it can raise a second item or read as `not read`. A `HELD` run is not reported: it already
-waits on a recorded reason.
+`session-stop-unreported` line in the health log, which holds that exit alone; the reason is in the tick's own output.
+`python owner_items.py stopped <build> <transcript> [--dry-run]` is the tick's own call. A transcript it cannot
+judge prints `session stop — <build> · not read · <why>` and raises nothing. It sees no stop that began and ended
+between two ticks and none inside a sub-agent, and a stop with over 1 MiB of other records behind its last error
+reads as `not read`. A `HELD` run is not reported: it already waits on a recorded reason.
 
 **No push channel.** No channel row ships. `python owner_items.py channel` prints `notify — <channel> · <value>`.
 When the value pushes and no row is registered, it also prints this and exits 0:

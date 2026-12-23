@@ -893,8 +893,9 @@ run_owner_items() {
 # tick no session id and the driver refuses a post without one, so this one call names `absent`, the driver's word
 # for a write with no session, which the record door judges as the node writer. The output goes to a scratch file,
 # for the reason `scan_worktrees` gives, and is then printed. A newly posted item leaves the health event
-# `session-stopped`, a failed call `session-stop-unreported` and ONE line on stderr, a duplicate neither. `--dry-run`
-# passes on and leaves no event. Every path returns 0: the decision and the tick's exit are unchanged.
+# `session-stopped`, whatever the call's exit; a failed call prints ONE line on stderr, and with nothing posted leaves
+# `session-stop-unreported`, its exit and none of its text, which can hold the remote's URL; a duplicate leaves
+# neither. `--dry-run` passes on and leaves no event. Every path returns 0: the decision and the tick's exit are unchanged.
 run_session_stop() { # slug
   local f rc said="" why="" args=(stopped "$1" "$RL_TRANSCRIPT")
   case "$RL_TRANSCRIPT" in ""|absent) why="the driver names no transcript of its session on this node" ;; esac
@@ -909,15 +910,12 @@ run_session_stop() { # slug
   [ "$rc" = 0 ] || echo "resume-tick: $1 · session stop — exited $rc; the decision and the tick's exit are unchanged" >&2
   [ "$DRY_RUN" != 1 ] || return 0
   TICK_HEALTH_LOG=${TICK_HEALTH_LOG:-$(resolve_health_log "$ROOT")}
-  said=${said%$'\n'}
-  if [ "$rc" != 0 ]; then
-    add_health_event "$TICK_HEALTH_LOG" resume-tick session-stop-unreported "$1 · ${said##*$'\n'}"
-  else
-    case $'\n'"$said" in *$'\n'"mail — posted "*)
+  case $'\n'"$said" in
+    *$'\n'"mail — posted "*)
       said=${said#*"session stop — "}
       add_health_event "$TICK_HEALTH_LOG" resume-tick session-stopped "${said%%$'\n'*}" ;;
-    esac
-  fi
+    *) [ "$rc" = 0 ] || add_health_event "$TICK_HEALTH_LOG" resume-tick session-stop-unreported "$1 · exited $rc" ;;
+  esac
   return 0
 }
 

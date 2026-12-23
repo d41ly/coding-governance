@@ -9,6 +9,9 @@
 | [2026-12-23-build-TOOL-aNarrowedTick-2-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aNarrowedTick-2-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-aNarrowedTick-2-deviation-1.md](../build/2026-12-23-build-TOOL-aNarrowedTick-2-deviation-1.md) | deviation | — |
 | [2026-12-23-build-TOOL-aNarrowedTick-2-deviation-2.md](../build/2026-12-23-build-TOOL-aNarrowedTick-2-deviation-2.md) | deviation | — |
+| [2026-12-23-build-TOOL-aNarrowedTick-2-deviation-3.md](../build/2026-12-23-build-TOOL-aNarrowedTick-2-deviation-3.md) | deviation | — |
+| [2026-12-23-build-TOOL-aNarrowedTick-2-deviation-4.md](../build/2026-12-23-build-TOOL-aNarrowedTick-2-deviation-4.md) | deviation | — |
+| [2026-12-23-build-TOOL-aNarrowedTick-2-deviation-5.md](../build/2026-12-23-build-TOOL-aNarrowedTick-2-deviation-5.md) | deviation | — |
 | [2026-12-23-build-TOOL-aNarrowedTick-2-research-login-stop.md](../build/2026-12-23-build-TOOL-aNarrowedTick-2-research-login-stop.md) | research | — |
 | [2026-12-23-build-TOOL-aNarrowedTick-2-widen-1.md](../build/2026-12-23-build-TOOL-aNarrowedTick-2-widen-1.md) | widen | — |
 | [2026-12-23-build-TOOL-aNarrowedTick-2-widen-2.md](../build/2026-12-23-build-TOOL-aNarrowedTick-2-widen-2.md) | widen | — |

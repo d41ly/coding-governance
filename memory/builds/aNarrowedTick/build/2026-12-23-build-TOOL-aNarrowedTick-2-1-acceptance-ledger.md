@@ -73,3 +73,58 @@ ceiling is the close's to judge, from the leg's own first run.
 `runtime owner fixtures`, `runtime session-binding fixtures`, `runtime workspace fixtures`, `memory hygiene`, `docs`,
 `python resolver (behaviour + inline parity + idiom ban)`, `commit-keys selftest`, `recall floor` and
 `recall floor arms` did not run.
+
+**The fix pass over round 1 of the closing review**, 2026-12-23, node a, by the same rules: every case below ran by
+`--case` over a scratch world, every break stood in a scratch copy of `tools/`, and the worktree gave the green. Where
+this section and one above it differ, this one is the later. Deviations 3, 4 and 5 hold the departures from the spec.
+
+| Item | What the code does now | Its check |
+|---|---|---|
+| H1 | `session-stop-unreported` holds the slug and `exited <rc>`, no text of the verb | `stopped-refused`: the remote is a URL that cannot resolve, holding a marker word as its password; the verb printed the marker and `health.log` holds none |
+| M2 | a scan that times out is a refusal naming the timeout; a raise scans its text once; a line `mail — posted` leaves `session-stopped` whatever the exit | `stopped-cleared`, two rows; `stopped-tick`, where the verb of `fxLim` dies after its post and push |
+| M1 | a window of errors with no normal reply is read further back, to the reply or the file's start | `stopped-cleared`: one stop of four errors, 600 wake records behind each, one key at every step and `already open` at the last |
+| M3 | the owner's transcript is dated an hour ahead, and the owner is asserted present when the first tick ends | `stopped-tick` |
+| L3 | unchanged; the run `fxNone`, with no transcript, stands in the tick `stopped-refused` already ran | `stopped-refused`: one `not read` line on standard error, none on standard output, its `beat` row |
+| L5 | `World.read_rows` raises where `--mail read` fails | every caller of it |
+| `install-prefix` | `World.build_install` names each kit's copy by its resolved directory, and the runtime kit's by the fixture's own | `stopped-tick`, `stopped-dry` and `stopped-refused` ran their ticks from that copy |
+
+- seen-red — `runtime owner fixtures` — red `89f7917d05` — green `89f7917d05` — H1, the verb's last line back in the event: `stopped-refused` red on the credential row, the marker in `health.log`
+- seen-red — `runtime owner fixtures` — red `89f7917d05` — green `89f7917d05` — L3, `absent` taken out of the case pattern, in the same run: `stopped-refused` red on the `fxNone` row, the line printed by the verb on standard output
+- seen-red — `runtime owner fixtures` — red `89f7917d05` — green `89f7917d05` — M1, the read held to its window: `stopped-cleared` red on the grown stop, two items for one stop
+- seen-red — `runtime owner fixtures` — red `89f7917d05` — green `89f7917d05` — M2, in that same run, the second scan put back and the fixed token-shape sentence put back: `stopped-cleared` red on the scan-once row and on the timeout row
+- seen-red — `runtime owner fixtures` — red `89f7917d05` — green `89f7917d05` — M2, the timeout left uncaught: `stopped-cleared` red, the case ended by `TimeoutExpired`
+- seen-red — `runtime owner fixtures` — red `89f7917d05` — green `89f7917d05` — L5, `--mail read` made to exit 2: `stopped-dry` red, `--mail read project exited 2`
+- seen-red — `runtime owner fixtures` — red `89f7917d05` — green `89f7917d05` — AC9 as it stands now, a push for every kind and above the `turn-end-only` test: `stopped-turn-end` red on the stop under `turn-end-only` and on the fork
+- seen-red — `runtime owner fixtures` — red `89f7917d05` — green `89f7917d05` — M2, the exit read before the `mail — posted` line, as it stood: `stopped-tick` red on the row of the verb that dies after its post, `fxLim` logged as `session-stop-unreported`
+- seen-red — `runtime owner fixtures` — red `89f7917d05` — green `89f7917d05` — M3, in that same run, the owner's transcript not dated ahead and the presence bound cut to 1 s: `stopped-tick` red on the presence row
+- seen-red — `runtime owner fixtures` — red `89f7917d05` — green `89f7917d05` — M3, `PUSHED_WHILE_PRESENT` emptied with that bound at 1 s, so the tick outlasts it: `stopped-tick` red on the push rows of AC1 and AC2
+- seen-red — `runtime owner fixtures` — red `89f7917d05` — green `89f7917d05` — AC3 over one build, in that same run, the key made the newest error's stamp: `stopped-tick` red on the second tick, which raises again
+
+The presence bound of 1 s stands in for a tick slower than the shipped bound, so no run had to wait that long. The two
+copies that staged a break of `stopped-tick` ran under a longer tick bound, and the first of them ran one tick, not three.
+
+**Not built.** The arm of L3 for an install without `owner_items.py`: a kit resolves once for the whole install, so no
+tick a case already runs can hold it, and it would add a whole tick. That branch prints through the same line as the one
+now checked. Not staged: `World.build_install` with a kit directory of another name.
+
+**The times against the ceiling.** The node was at full load throughout, with other sessions' work and two to five of
+these cases at once:
+
+- PINNED 2026-12-23: `stopped-tick` 1853 s, `stopped-cleared` 169 s, `stopped-dry` 239 s, `stopped-turn-end` 450 s, `stopped-refused` 379 s.
+- PINNED 2026-12-23: their sum is 3090 s against the leg's 1200 s; the section above summed 1873 s at another load.
+- PINNED 2026-12-23: `push-turn-end-only`, whose work is unchanged, took 334 s here and 186 s there.
+- PINNED 2026-12-23: the first tick of `stopped-tick` ended about 870 s in, against its bound of 900 s; at five cases at once it outlasted that bound twice.
+
+So the times do not show the saving, and the leg cannot hold its ceiling at this load. What was taken out: the second
+tick of `stopped-tick` walks one build where it walked four, `stopped-cleared` posts one item where it posted three, and
+`stopped-turn-end` raises one fork where it raised two. `stopped-refused` gained a second build and one verb call, and no
+case gained a tick. The ceiling stays as it was, and is the close's to judge.
+
+**Existing cases over the changed push path and mailbox read**, run by `--case` and green: `push-push-when-away`,
+`push-turn-end-only`, `push-push-items-and-parks`, `push-token`, `notify-dependents`, `project-expired`,
+`project-recipient`, `answer-no-tty`, `silence-remind-then-park`, `silence-apply-recommendation`, `question-no-policy`
+and `core-only`. `owner-deadline` was red on two rows of AC13 at this load: its planted deadline of 108 s
+(PINNED 2026-12-23) had passed before the decide that must come first. The same code in a scratch copy with that deadline
+at 720 s (PINNED 2026-12-23) was green on every row, so the red is the load's.
+
+**Owed.** As above, and the leg `install-prefix (shipped surface)`, whose two sites are gone.
