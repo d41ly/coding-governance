@@ -1,6 +1,6 @@
-# TOOL-dFurnishedOrders-56 — the guard arm returns the row that covered each required path, so a criterion over a scratch manifest proves the copy's own spelling was graded and reds when another manifest was read
+# TOOL-dFurnishedOrders-56 — the guard arm's cases show which guard was graded: each landed case cuts one row of the list it hands over and names the one path lost, so no map from path to covering row is returned
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node d · Tier-2 · base 5647189e · streams tooling · order 30 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-3 · 2026-12-23 · node d · Tier-2 · base 5647189e · streams tooling · order 30 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -23,166 +23,161 @@ The spec audit of the round-6 promotions
 confirmed finding **id 25 at HIGH**, report item **H1**. Item H1 merges ids 3, 18 and 25. Each takes
 its own unit: id 3 is `TOOL-dFurnishedOrders-54` and id 18 is `TOOL-dFurnishedOrders-55`.
 
-`TOOL-dFurnishedOrders-52` AC6 grades the arm by its verdict alone: "it reports no path under
-`tools/process-monitor/` as uncovered". The real manifest and a slashless copy give that same
-verdict, so the criterion cannot tell which one the arm read. The finding is that it certifies a
-rule it never exercises. The fix asks that the criterion assert the copy's rows reached the checker,
-with a staged break that reds when the arm reads gov's manifest instead.
+As audited, `TOOL-dFurnishedOrders-52` AC6 graded the arm over a guard copy whose process-monitor row has no
+trailing slash. The real guard and that copy give the same verdict, so the criterion could not tell which one was
+read. The fix asks for an observation that the copy's rows were graded, and a staged break that reds when gov's
+own guard is read instead.
 
-This unit makes the arm's answer carry its source. It repairs unit 52 and builds one step after it
-(order 30).
+The code at `27ef06cc6e` gives both. `derive_guard_misses` of `tools/govkit/selftest.py` takes the guard as an
+argument, and the arm's landed cases hand it copies whose answer differs from the real guard's. This unit, one
+step after unit 52 (order 30), observes that, and settles that no returned map is needed.
 
 ## 2. Scope (IN)
 
-- **S1** — The arm returns what covered each path. `check_selftest_guard_coverage` returns a dict
-  from each required path, spelled as the required set spells it, to the guard row that covered it,
-  or `None` when none did. The row is the `guard` field of the first tuple
-  `derive_tripped_legs` returns for that path (`tools/check-spec-tokens.py:621-630`), as
-  `TOOL-dFurnishedOrders-54` S1 calls it, so it is the copy's own spelling. Observed by AC1.
-- **S2** — The verdict is unchanged. The arm's printed lines and its pass or fail stay as units 48,
-  53, 54 and 55 leave them. Its one production caller ignores the return value. Observed by AC2.
-- **S3** — The staged break reds. With the arm's rows read from gov's own `tools/gate-legs.json`
-  instead of `legs`, AC1's slashless case returns `tools/process-monitor/`, with its slash, for a
-  path under it. AC1 then reds. That break is the one §7's `New arm:` line stages. Observed by AC1.
+Each item is read against `27ef06cc6e`, where unit 52 is landed. "Held" means the item stands there, so the
+pass owes its observation alone. S1 is settled with no code, S2 and S3 are held, and nothing is left to build.
+
+- **S1** — No map from path to covering row is returned. Settled with no code (§8 F1). The `[dFO-48 AC6]` case
+  over the guard without the process-monitor home's row names `tools/process-monitor/` alone. The slashless case of
+  `[dFO-52 AC6]` differs from it by one row, `{prefix}/process-monitor`, and names nothing. So that row is what
+  covered the home, in the copy's own spelling, which is all the map would have said. The pass owes that
+  observation alone. Observed by AC1.
+- **S2** — The arm's verdict and output are unchanged. Held; the pass owes its observation alone, since it writes
+  no code. `check_selftest_guard_inputs` returns nothing, and its one caller, `main`, reads nothing. Observed by
+  AC2.
+- **S3** — The staged break reds. Held; the pass owes its observation alone. With `derive_guard_misses` made to
+  read gov's own row instead of its argument, each case that cuts a row the real guard holds answers nothing and
+  fails. The slashless case stays green under that break, which is the finding, and the cases beside it are what
+  red. Observed by AC1.
 
 ## 3. Non-goals (OUT)
 
-- Printing a line per required path. The return value serves the criterion, and the bar's output
-  keeps unit 48 S16's one coverage line.
-- The route itself: `TOOL-dFurnishedOrders-54` (id 3). The glob rows: `TOOL-dFurnishedOrders-55`
+- Printing a line per required path. The bar's output keeps unit 48 S16's one coverage line.
+- The list the match grades: `TOOL-dFurnishedOrders-54` (id 3). The glob rows: `TOOL-dFurnishedOrders-55`
   (id 18). The one-way rule: `TOOL-dFurnishedOrders-53` (id 11).
 - The report's left-shift gate (a spec-lint on fixtures "passed as arguments"): no clause of this
   build names it.
-- Where a landed criterion of unit 52 cannot hold as written, its ledger answers it AMENDED, naming
-  this unit.
+- An answer in unit 52's ledger. Its AC6 was answered as written, with the guards passed as arguments.
 
 ### Edges
 
-- **consumes-from** `TOOL-dFurnishedOrders-52` — AC6's slashless case, whose verdict alone S1 and S3 replace with the covering row the arm returns (id 25)
-- **consumes-from** `TOOL-dFurnishedOrders-54` — S1's per-path answer from `derive_tripped_legs`, whose `guard` field S1 returns (ids 3 and 25)
-- **hands-off** `TOOL-dFurnishedOrders-59` — S1's returned dict, which unit 59 S3 reads to show the planted `tools/roles/kit.toml` row was graded (id 19 of the eighth audit)
-- **hands-off** `TOOL-dFurnishedOrders-60` — S1's returned dict, which unit 60 S1 reads for the `scratch-kit` path (id 7 of the eighth audit)
+- **consumes-from** `TOOL-dFurnishedOrders-52` — AC6's slashless case, which S1 reads beside the case that takes the same row out, and S3's break (id 25)
+- **consumes-from** `TOOL-dFurnishedOrders-54` — S1's answer over the guard argument, from which S1 settles that no map is returned (ids 3 and 25)
+- **hands-off** `TOOL-dFurnishedOrders-59` — S1 as settled, the named misses in place of a returned dict, by which unit 59 S3 shows its planted row was graded (id 19 of the eighth audit)
+- **hands-off** `TOOL-dFurnishedOrders-60` — S1 as settled, the named misses in place of a returned dict, which unit 60 S1 reads for the scratch-kit path (id 7 of the eighth audit)
 
 ## 4. Design
 
-### The arm's return, after this unit
+### What each landed case shows
 
-```
-for p in required:
-    hits := cst.derive_tripped_legs(p_probe, rows)     unit 54 S1 (p_probe: unit 53 S1's spelling)
-    out[p] := hits[0].guard if hits else None          S1
-return out                                             S2: prints and verdict unchanged
-```
+| guard handed to `derive_guard_misses` | the answer, as landed | under the staged break |
+|---|---|---|
+| gov's row, as read | empty | empty |
+| without the process-monitor home's row | `tools/process-monitor/` | empty, so the case fails |
+| without the row of the flat source `check-wiring.sh` | `tools/check-wiring.sh` | empty, so the case fails |
+| the home's row spelled as a glob | `tools/process-monitor/` | empty, so the case fails |
+| the home's row with no trailing slash | empty | empty |
 
-| case | `out["tools/process-monitor/"]` |
-|---|---|
-| slashless copy, read from `legs` | `tools/process-monitor` |
-| slashless copy, rows read from gov's manifest (the staged break) | `tools/process-monitor/` |
-| row deleted from the copy | `None` |
-
-The key is unit 48 S17's required home directory for the process-monitor kit, which unit 50 S1
-keeps. Its descriptor key may map to its own exact-file row (unit 48 S14), so no criterion reads it.
+A probe over a scratch clone on 2026-12-23 read both columns, the break being a `derive_guard_misses` that takes
+gov's row whatever it is handed. The older `[dBR-4 S10]` case, which cuts two inputs' rows, failed with them.
 
 ### What it does not check
 
-- That the returned row is the most specific one. It is the first literal row in manifest order that
-  trips the path, which is `derive_tripped_legs`' own rule.
-- Required paths outside the arm's set. Only those are keys.
+- Which of several rows covers a path. No criterion of this build asks it.
+- That a function reads its argument in one call and not in another. One function body serves every case.
 
 ### Inventory
 
-Minted: nothing named. The function's return value changes from `None` to the dict S1 states.
+None: no name, id, row or record is minted.
 
 ### Migration
 
-None: the arm lands at unit 48's pass in the same build run.
+None: no row and no code moves.
 
 ### Rollout
 
-Live at landing, at order 30, after unit 54's pass in the same group, since S1 reads unit 54's answer
-and `--dispatch` sequences units whose write sets meet (BUILD-METHOD M6, clauses 1 and 2). Before the
-first code pass, M2's cross-read (`memory/guides/BUILD-METHOD.md:66-71`) holds unit 52 AC6 to S1.
-govkit's version moves for the kit epoch leg where its shipped bytes move.
+Live already at `27ef06cc6e`. The pass runs at order 30 and writes its own ledger and this spec alone, so it
+shares no path with units 53 to 55 and can run beside them.
 
 ### Files touched (estimate)
 
-- `tools/govkit/selftest.py`
-- `memory/map/generated/symbols.json` (regenerated by `python tools/codebase-map/gen_map.py --write`
-  when the staged `.py` edit moves it)
+- `memory/builds/dFurnishedOrders/build/2026-12-23-build-TOOL-dFurnishedOrders-56-1-acceptance-ledger.md`
 
 ### Alternatives rejected
 
-- **A canary row only the copy carries.** It proves the copy was read once, but a row that covers no
-  required path says nothing about the rows that did.
-- **A printed trace line per required path.** It puts dozens of lines in every bar run for a fact
-  only a criterion reads.
-- **Grade AC6 by its verdict, with a staged break alone.** The verdict is the same on both manifests
-  in the slashless case, so the break cannot red it.
+- **A canary row only the copy carries.** It proves the copy was read, but says nothing of the rows that decided.
+- **A printed trace line per required path.** It floods every bar run for a fact only a criterion reads.
+- **Grade the slashless case by its verdict alone.** Both guards give that verdict, which is the finding. S1 reads
+  it beside the case that takes the row out.
 
 ## 5. Production-readiness checklist
 
-- security — N/A — a self-test arm's return value; no surface moves.
-- perf / scale — one dict entry per required path.
-- error / empty / loading states — an uncovered path maps to `None`. An empty required set is still
-  unit 48 S16's DEAD PROBE.
-- observability — the return names each path's covering row.
-- risks — none beyond the arm's: S2 keeps its verdict and output.
-- testing — AC1 and AC2 by probes over scratch copies; the arm of §7 at the close.
+- security — N/A — no code moves.
+- perf / scale — none: nothing is added to a run.
+- error / empty / loading states — an empty required set is the arm's DEAD PROBE, landed by unit 48.
+- observability — a failing case prints the misses it got.
+- risks — none: S2 keeps the verdict and the output.
+- testing — AC1 and AC2 by probes over a scratch clone; no new suite arm.
 - migration — none.
-- user docs — none: a self-test arm.
+- user docs — none: no user-facing step changes.
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `python -B -c` calls `check_selftest_guard_coverage` with a scratch legs copy whose
-  `govkit selftest` row spells `{prefix}/process-monitor` with no trailing slash, the returned dict
-  maps `tools/process-monitor/` to `tools/process-monitor`. With that row deleted from a second copy,
-  it maps `tools/process-monitor/` to `None`.
-  Red when: the arm returns a row the copy does not spell, so another manifest was read.
-  fixture: two parsed copies of `tools/gate-legs.json` under `%TEMP%`, each passed as `legs`.
-- **AC2** — When the probe captures the arm's stdout over the unedited manifest, with and without
-  this unit's change, the printed lines are identical and both runs pass.
-  Red when: the return value changes the arm's verdict or its output.
-  fixture: the pass's parent and tip, each run in a scratch clone under `%TEMP%`.
+- **AC1** — When `python -B -c` imports the suite of a scratch clone of the pass tip and calls
+  `derive_guard_misses` over the set of `derive_apply_inputs` and a copy of the `govkit selftest` guard whose
+  `{prefix}/process-monitor/` row is spelled with no trailing slash, the answer is empty. Over the same copy without
+  that row it is `tools/process-monitor/` alone. With the function in the clone made to read gov's own row instead
+  of its argument, `check_selftest_guard_inputs` called alone prints `FAIL` for the `[dFO-48 AC6]` cases without a
+  kit's home row and without a flat source's row.
+  Red when: the arm grades a guard other than the copy and every case stays green. It observes S1 and S3, held at
+  `27ef06cc6e`.
+  fixture: a scratch clone under `%TEMP%`, run-gates' `regen.py` loaded before the arm.
+- **AC2** — When `check_selftest_guard_inputs` is called alone over the clone as cloned, it returns `None` and prints
+  no `FAIL` line, and `git diff --name-only` over the pass's own commit names no path outside `memory/`.
+  Red when: the pass changes the arm's verdict or its output. It observes S2, held at `27ef06cc6e`.
+  fixture: the AC1 clone.
 
 ## 7. Gates
 
-`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map coverage + freshness` · `codebase-map adopter e2e` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`spec tokens (a spec's own names resolve)` · `recall floor` · `recall floor arms` · `memory hygiene`
 
-New arm: tools/govkit/selftest.py · covers AC1 · the guard arm's returned covering rows over a slashless copy and a copy with the row deleted, staged by reading the rows from gov's own manifest instead of `legs` after deleting `tools/govkit/__pycache__` and running Python with `-B` · none
+No arm is added or moved. The close's `govkit selftest` leg re-runs the landed cases of §4.
 
 ## 8. Open questions
 
-- **F1 — How does a criterion show the copy's rows reached the checker?** Options: (a) the arm
-  returns each path's covering row; (b) a canary row only the copy carries; (c) a trace line per path.
-  (b) proves a read but not the rows that decided the verdict. (c) floods the bar's output. (a)
-  names the deciding row in the copy's own spelling at no output cost. RESOLVED (agent, 2026-10-27,
-  delegated): (a), rung 3, the skeptic-judged fix of id 25 ("assert that both rows reached the
-  checker ... the scratch row reds when the arm reads gov's manifest instead"). widens: none ·
-  relaxes: none
+- **F1 — How does a criterion show the copy's rows were graded (S1)?** Options: (a) by the misses alone, two copies
+  that differ by one row; (b) a map from each required path to its covering row, returned by the arm; (c) a canary
+  row; (d) a trace line per path. (b) was the fix when the arm read a manifest of its own choosing. Now the guard is
+  an argument, and (b) says nothing the pair in (a) does not, at the cost of a second return of one rule's answer.
+  RESOLVED (agent, 2026-12-23, delegated): (a), rung 3, the survivor, which meets the skeptic-judged fix of id 25
+  ("reds when the arm reads gov's manifest instead") with no code. options: (a) > (b) > (c) > (d) · pick: (a) ·
+  admitted-by: principle.p18. widens: none · relaxes: none
 - **F2 — Which binding line does a unit the spec audit promoted carry?** RESOLVED (agent,
   2026-10-27, delegated): `**Derived:**` naming `PLAY-dClosedLoop-2`, rung 3, the precedent
   `TOOL-dBoundRoles-39` §8 F1 records. widens: none · relaxes: none
-- **F3 — The unit this one repairs is unbuilt.** `TOOL-dFurnishedOrders-52` and the arm of
-  `TOOL-dFurnishedOrders-48` are specced and unbuilt at `5647189e`. RESOLVED (agent, 2026-10-27,
-  delegated): the build run re-grounds on them at the pass and records any item a landed unit
-  already left in S1's end state, rung 1, the brief's rule. widens: none · relaxes: none
+- **F3 — How does this unit meet the units it lands on?** Units 48, 50 and 52 are built. RESOLVED (agent,
+  2026-10-27, delegated): each item is re-grounded on them and records what a landed unit already closed, rung 1,
+  the brief's rule, as §2 does over `27ef06cc6e`. widens: none · relaxes: none
 
 ## 9. Revision log
 
 - rev-1 · 2026-10-27 · initial draft, promoted from the spec audit of the round-6 promotions, id 25
   (HIGH, item H1, shared with ids 3 and 18).
 - rev-2 · 2026-10-27 · §3 · the Edges block gains the **hands-off** bullets mirroring TOOL-dFurnishedOrders-59, TOOL-dFurnishedOrders-60, promoted from the spec audit of the round-7 promotions (`memory/builds/dFurnishedOrders/reviews/2026-10-27-review-TOOL-dFurnishedOrders-53-spec-audit-round1.md`); nothing else moved.
+- rev-3 · 2026-12-23 · title, §1 to §8, §10 · re-grounded on unit 52 at `27ef06cc6e`: the guard is an argument, and two landed cases that differ by one row show what a returned map would have said, so S1 is settled with no code (F1); S2 and S3 read held, and a probe saw the cut cases fail under S3's break; the pass writes its ledger alone and the leg line shrinks to what a record trips; by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-53-landed-guard.
 
 ## 10. Reuse audit
 
-The seam extended is `derive_tripped_legs` (`tools/check-spec-tokens.py:621-630`), whose tuples
-already carry the tripping guard, through unit 54's call. Nothing new is derived.
+The seams read, at `27ef06cc6e`; the unit extends none:
 
-`python tools/codebase-map/reuse_lookup.py "decide whether a manifest guard row covers a required
-directory path"` ranked `rows`, `row`, `manifest` and `covers`, name-token neighbours none of which
-reports a covering row. The recall probe returned this report's H1, unit 52 S16 and AC6, and
-TOOL-aMendedFleet-87's `--legs-for` spec, which prints the same `<leg> <- <guard>` pair this unit
-returns. None disagrees with source.
+- `derive_guard_misses` and the `[dFO-48 AC6]`, `[dFO-52 AC6]` and `[dBR-4 S10]` cases of
+  `check_selftest_guard_inputs`, for S1 and S3.
+- `tools/check-spec-tokens.py#derive_tripped_legs`, whose tuples carry a tripping guard, read and left: the arm does
+  not load the checker (unit 52 §8 F5).
+
+For a reader of the covering row no existing seam fits the runner's match, which answers yes or no, and none is
+built. The recall probe of 2026-10-27 returned this report's H1, unit 52 S16 and AC6, and TOOL-aMendedFleet-87's
+`--legs-for` spec. None disagrees with source.
 
 Recall terms used: `python tools/memory-recall/query.py "how does a coverage arm decide a guard
 covers a directory without the symmetric trip" --terms "guard coverage check_guard_trips one-way

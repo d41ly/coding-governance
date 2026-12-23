@@ -1,6 +1,6 @@
-# TOOL-dFurnishedOrders-54 — the guard arm's trip answer is computed over the `legs` it is handed: the spec-token checker's own per-path join, loaded by path and run in process, so a scratch manifest is the manifest graded
+# TOOL-dFurnishedOrders-54 — the guard arm's answer is computed over the guard it is handed: the runner's own match, run in process over a list passed as an argument, so an edited copy is the guard graded, held as landed and observed here
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node d · Tier-2 · base 5647189e · streams tooling · order 30 · advances TOOL-dFurnishedOrders-21
+**Status:** INPROGRESS · rev-3 · 2026-12-23 · node d · Tier-2 · base 5647189e · streams tooling · order 30 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -23,194 +23,181 @@ The spec audit of the round-6 promotions
 confirmed finding **id 3 at HIGH**, report item **H1**. Item H1 merges ids 3, 18 and 25. Each takes
 its own unit: id 18 is `TOOL-dFurnishedOrders-55` and id 25 is `TOOL-dFurnishedOrders-56`.
 
-`TOOL-dFurnishedOrders-52` S16 has `check_selftest_guard_coverage` ask
-`check-spec-tokens.py --legs-for -` through `read_legs_for` (`tools/policy/check_policy.py:3902-3921`).
-`print_legs_for` takes no manifest. It reads `derive_legs_path(root)`, the `gate-legs.json` beside the
-checker when the checker sits in the root (`tools/check-spec-tokens.py:300-311`, `:642`), so in gov
-it reads the real manifest. It also refuses when no given path is tracked at HEAD (`:656-660`). Unit
-52 AC6 hands the arm "scratch copies of `tools/gate-legs.json`, passed as arguments". Built as written,
-its slashless case grades the real manifest's slashed row and passes whatever the copy says.
+As audited, `TOOL-dFurnishedOrders-52` S16 was to ask the spec-token checker's `--legs-for`, which takes no
+manifest and reads gov's own. Its AC6 handed the arm edited copies, so each case would have graded the real
+guard and passed whatever the copy said.
 
-This unit makes the trip answer come from the `legs` the arm is handed. It repairs unit 52 and builds
-one step after it (order 30).
+Unit 52 landed no such route (its §8 F5). `derive_guard_misses(inputs, guard)` of `tools/govkit/selftest.py`
+takes the guard as an argument and decides coverage with `derive_trigger` and `check_guard_trips` of
+`tools/run-gates/precommit.py`. So the finding is closed in the tree at `27ef06cc6e`. This unit, one step after
+unit 52 (order 30), observes that the list handed is the list graded.
 
 ## 2. Scope (IN)
 
-- **S1** — The checker's join, run over the arm's own rows. `check_selftest_guard_coverage(gov_root,
-  legs, reg)` loads `{prefix}/check-spec-tokens.py` from `gov_root` by path with
-  `importlib.util.spec_from_file_location`, as the suite already loads sibling kit modules
-  (`tools/govkit/selftest.py:769-772`, `:820-823`). It resolves the guard rows of `legs`' own
-  `govkit selftest` row with `resolve_prefix_token`, and asks the loaded module's
-  `derive_tripped_legs(path, rows)` (`tools/check-spec-tokens.py:621-630`) whether that row trips
-  each required path. That function is the per-path join `--legs-for` prints, so the trip rule stays
-  the checker's. Observed by AC1.
-- **S2** — No subprocess and no derived manifest. The arm calls neither `read_legs_for` nor
-  `--legs-for`. A manifest the arm is handed is the only manifest it reads, and a required path is
-  graded whether or not HEAD tracks it. Observed by AC1 and AC2.
-- **S3** — A checker that does not load is named. Where `{prefix}/check-spec-tokens.py` is absent or
-  raises on load, the arm fails as `DEAD PROBE: spec-token checker did not load: <reason>`, never as a
-  pass. Observed by AC3.
+Each item is read against `27ef06cc6e`, where unit 52 is landed. "Held" means the item stands there, so the
+pass owes its observation alone. S1 and S2 are held, S3 is settled with no code, and nothing is left to build.
+
+- **S1** — The runner's match, run over the list handed. Held; the pass owes its observation alone.
+  `derive_guard_misses` resolves the rows of its `guard` argument with `derive_trigger` and tests each input with
+  `check_guard_trips`. `check_selftest_guard_inputs` reads gov's `govkit selftest` row once, hands it over, and
+  hands edited copies of it in the arm's other cases. Observed by AC1.
+- **S2** — No subprocess, no derived manifest, and no question to git. Held; the pass owes its observation alone.
+  An input is graded when it names a file or directory under gov's root, whether or not HEAD tracks it. An input
+  that names nothing there is skipped, by the function's own docstring, since a literal join of the suite may
+  spell a scratch destination. Observed by AC1 and AC2.
+- **S3** — No checker is loaded, so no load of one can fail. Settled with no code (§8 F4). The arm's one load for
+  the match is `precommit.py`, through `load_catalog_module`, which raises a `LookupError` naming the file when it
+  is absent or will not load. So a missing match ends the run and never reads as full coverage. The pass owes that
+  observation alone. Observed by AC3.
 
 ## 3. Non-goals (OUT)
 
 - The one-way rule for a required directory: `TOOL-dFurnishedOrders-53` (id 11).
-- Reporting glob rows: `TOOL-dFurnishedOrders-55` (id 18), over the module S1 loads.
-- The arm's record of which rows it graded: `TOOL-dFurnishedOrders-56` (id 25), over S1's answer.
-- A manifest argument on `--legs-for`. The checker and `policy fixtures`' reads of it stay as they
-  are.
-- The guard row that makes an edit to `tools/check-spec-tokens.py` select `govkit selftest`: the
-  minors batch `TOOL-dFurnishedOrders-58` (id 24).
+- Glob rows: `TOOL-dFurnishedOrders-55` (id 18), over the same list.
+- What shows the list was read: `TOOL-dFurnishedOrders-56` (id 25), over S1's answer.
+- A load of `tools/check-spec-tokens.py` in the suite, or a manifest argument on its `--legs-for`. The checker
+  and `policy fixtures`' reads of it stay as they are.
+- A miss for a required path gov does not hold. `check_selftest_guard_inputs` states it as unchecked.
 - The report's left-shift gate (a spec-lint on fixtures "passed as arguments"): no clause of this
   build names it.
-- Where a landed criterion of unit 52 cannot hold as written, its ledger answers it AMENDED, naming
-  this unit.
+- An answer in unit 52's ledger. Its AC6 was written on the landed match and answered as written.
 
 ### Edges
 
-- **consumes-from** `TOOL-dFurnishedOrders-52` — S16's `--legs-for` route and AC6's scratch legs copy, whose trip answer S1 and S2 move onto the `legs` argument (id 3)
-- **hands-off** `TOOL-dFurnishedOrders-55` — the checker module S1 loads, whose `GLOB_MAGIC` unit 55 reads over the same `legs` rows (ids 3 and 18)
-- **hands-off** `TOOL-dFurnishedOrders-56` — S1's per-path answer from `derive_tripped_legs`, whose tripping guard unit 56 records per required path (ids 3 and 25)
-- **hands-off** `TOOL-dFurnishedOrders-58` — the in-process checker route, which unit 58 S16 records in unit 52's ledger and whose loaded module unit 58 S17 puts under the `govkit selftest` guard (ids 3, 12 and 24)
-- **hands-off** `TOOL-dFurnishedOrders-60` — S3, AC2 and AC3, the checker load and its failure messages, which unit 60 S1 to S3 settle (ids 7, 10 and 26 of the eighth audit)
+- **consumes-from** `TOOL-dFurnishedOrders-52` — S16's match of each required path and AC6's edited guards, which S1 and S2 read as graded over the list handed (id 3)
+- **hands-off** `TOOL-dFurnishedOrders-55` — S1's guard argument, the one list whose glob rows unit 55 S1 reads (ids 3 and 18)
+- **hands-off** `TOOL-dFurnishedOrders-56` — S1's answer over the list handed, from which unit 56 S1 settles what a returned map would add (ids 3 and 25)
+- **hands-off** `TOOL-dFurnishedOrders-58` — S1 and S3 as landed, the runner's match in process and no checker loaded, which unit 58 S16 and S17 read (ids 3, 12 and 24)
+- **hands-off** `TOOL-dFurnishedOrders-60` — S3, AC2 and AC3, a match that will not load and an untracked path that is graded, which unit 60 S1 to S3 read (ids 7, 10 and 26 of the eighth audit)
 
 ## 4. Design
 
-### The trip answer, after this unit
+### The answer, as landed
 
 ```
-cst   := module loaded by path from gov_root/{prefix}/check-spec-tokens.py     S1 (S3 on failure)
-rows  := [{name: "govkit selftest", guard: [resolve_prefix_token(g, troot) for g in
-           legs["govkit selftest"].guard]}]                                     S1
-hit(p):= cst.derive_tripped_legs(p, rows)  -> [(name, guard, chunk, subject)]   S1
-covered(p) := hit(p) is non-empty          (p already in unit 53's file-shaped spelling)
+pc      := load_catalog_module(gov root, "{prefix}/run-gates/precommit.py")    S3: LookupError on failure
+guards  := pc.derive_trigger({guard: the argument}, tool root)                  S1
+misses  := sorted p of inputs with (gov root / p) on disk                       S2
+           and no g of guards with pc.check_guard_trips(p, g)                   S1
 ```
 
-Only the `govkit selftest` row is passed, so `derive_tripped_legs` answers for that leg alone and no
-other leg's row is read.
+### The routes the report offered, and the landed one
 
-### The routes the report offered
-
-| route | the manifest graded | glob rows | cost |
-|---|---|---|---|
-| (a) a scratch git repo with the copy at its tool root | the copy, through `derive_legs_path`'s depth search | dropped by `read_legs_for` | a repo per case |
-| (b) a manifest argument on `--legs-for` | the copy | dropped by `read_legs_for` | a second contract on the checker |
-| (c) the checker's join in process, over `legs` (this unit) | the copy | from the same rows (unit 55) | one module load |
+| route | the guard graded | why it was left, or taken |
+|---|---|---|
+| (a) a scratch git repo with the copy at its tool root, read by `--legs-for` | the copy | the checker's match is symmetric for a directory |
+| (b) a manifest argument on `--legs-for` | the copy | the same match, and a second contract on the checker |
+| (c) the checker's `derive_tripped_legs` in process | the copy | the same match, and the checker becomes an input the guard owes a row |
+| the runner's match in process, over an argument | the copy | landed by unit 52 |
 
 ### What it does not check
 
-- The checker's other callers. `policy fixtures` keeps `read_legs_for`, and nothing here moves it.
-- That `legs` is gov's manifest in production. Unit 48 S16 passes the parsed `tools/gate-legs.json`,
-  and unit 56 makes the rows graded visible.
+- That gov's own row is what the arm reads first. It is read through `read_manifest` of the same `precommit.py`,
+  and a LIVENESS check of the arm requires the row to be there.
+- A required path gov does not hold (S2).
 
 ### Inventory
 
-Minted: the printed token `DEAD PROBE: spec-token checker did not load`. No function, flag or file.
+None: no name, id, row or record is minted.
 
 ### Migration
 
-None: the arm lands at unit 48's pass in the same build run.
+None: no row and no code moves.
 
 ### Rollout
 
-Live at landing, at order 30, beside units 53, 55 and 56, which edit the same function. `--dispatch`
-sequences them, since their write sets meet (BUILD-METHOD M6, clause 1), and units 55 and 56 read
-S1's module and answer. Before the first code pass, M2's cross-read
-(`memory/guides/BUILD-METHOD.md:66-71`) holds unit 52 S16 to S1; where unit 52's pass already left
-S1's end state, this unit's pass records that in its ledger. govkit's version moves for the kit
-epoch leg where its shipped bytes move.
+Live already at `27ef06cc6e`. The pass runs at order 30 and writes its own ledger and this spec alone, so it
+shares no path with units 53, 55 and 56 and can run beside them.
 
 ### Files touched (estimate)
 
-- `tools/govkit/selftest.py`
-- `memory/map/generated/symbols.json` (regenerated by `python tools/codebase-map/gen_map.py --write`
-  when the staged `.py` edit moves it)
+- `memory/builds/dFurnishedOrders/build/2026-12-23-build-TOOL-dFurnishedOrders-54-1-acceptance-ledger.md`
 
 ### Alternatives rejected
 
-- **Route (a), a scratch git repository per case.** It reaches the copy, but every fixture case
-  pays a repository, and `read_legs_for` still drops the glob rows, so a second reader is needed
-  anyway.
-- **Route (b), a manifest argument on `--legs-for`.** It adds a contract to a checker three legs
-  read, to serve one arm that can call the join directly.
-- **`design_lib.check_guard_trips` called directly.** It is one call below `derive_tripped_legs`,
-  so the arm would re-spell the join's glob skip and its per-leg first-hit rule.
+- **Load the checker so that S3 has a failure to name.** It adds the dependency in order to guard it, and unit 52
+  §8 F6 keeps that file out of the suite's inputs.
+- **Ask git which inputs are tracked.** A skip would drop a kit directory not yet added from the grade, unnamed.
 
 ## 5. Production-readiness checklist
 
-- security — N/A — the module is gov's own tracked file, loaded from the arm's `gov_root`.
-- perf / scale — one module load per run replaces one `--legs-for` subprocess.
-- error / empty / loading states — S3 names a checker that does not load. An empty required set is
-  still unit 48 S16's DEAD PROBE.
-- observability — S3's reason names the load failure.
-- risks — the arm now runs the checker's module code in process, so a checker that raises at import
-  fails this arm by name (S3) rather than a subprocess exit.
-- testing — AC1 to AC3 by probes over scratch copies; the arm of §7 at the close.
+- security — N/A — no code moves.
+- perf / scale — none: nothing is added to a run.
+- error / empty / loading states — S3: a match that will not load raises by name. An empty required set is the
+  arm's DEAD PROBE, landed by unit 48.
+- observability — the `LookupError` names the file and the reason.
+- risks — a registry entry whose file is missing is skipped by the match, as S2 says.
+- testing — AC1 to AC3 by probes over a scratch clone; no new suite arm.
 - migration — none.
-- user docs — none: a self-test arm.
+- user docs — none: no user-facing step changes.
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `python -B -c` calls `check_selftest_guard_coverage` with a scratch legs copy whose
-  `govkit selftest` row spells `{prefix}/process-monitor` with no trailing slash, it names no path
-  under `tools/process-monitor/` as uncovered. With that row deleted from a second copy, it names
-  `tools/process-monitor/` as uncovered.
-  Red when: the arm grades a manifest other than the `legs` it was handed.
-  fixture: two parsed copies of `tools/gate-legs.json` under `%TEMP%`, each passed as `legs`.
-- **AC2** — When the same probe adds a required path under a scratch `scratch-kit` directory that
-  HEAD does not track, and the copy's row covers it, the arm grades it as covered and prints no
-  refusal.
-  Red when: an untracked required path is refused or skipped instead of graded.
-  fixture: a parsed registry copy gaining the `scratch-kit` entry, as unit 48 AC6's third case.
-- **AC3** — When the probe runs with `gov_root` pointing at a scratch directory holding no
-  `check-spec-tokens.py` under its prefix, the arm prints `DEAD PROBE: spec-token checker did not load`
-  and fails.
-  Red when: a missing checker reads as full coverage.
-  fixture: an empty scratch directory under `%TEMP%`.
+- **AC1** — When `python -B -c` imports the suite of a scratch clone of the pass tip and calls
+  `derive_guard_misses` over the set of `derive_apply_inputs` and a copy of the `govkit selftest` guard whose
+  `{prefix}/process-monitor/` row is spelled with no trailing slash, the answer is empty. Over a copy without that
+  row the answer is `tools/process-monitor/` alone, while the clone's `tools/gate-legs.json` still holds the row.
+  Red when: the function grades a guard other than the one it was handed. It observes S1 and S2, held at
+  `27ef06cc6e`.
+  fixture: copies of the guard in memory, passed as arguments.
+- **AC2** — When the same probe adds a file under `tools/scratch-kit/` in the clone, untracked, and hands
+  `derive_guard_misses` that directory and one that does not exist, the answer over the landed guard is
+  `tools/scratch-kit/` alone. With a `{prefix}/scratch-kit/` row added to the copy the answer is empty.
+  `git grep -n -E "legs-for|read_legs_for" -- tools/govkit/selftest.py` prints nothing.
+  Red when: an untracked path that exists is refused or skipped instead of graded. It observes S2, held at
+  `27ef06cc6e`.
+  fixture: a scratch clone under `%TEMP%`; the tree holds no `scratch-kit` directory.
+- **AC3** — When the probe runs with `tools/run-gates/precommit.py` taken out of the scratch clone,
+  `derive_guard_misses` raises `LookupError` naming that file and returns no list.
+  Red when: a missing match reads as full coverage. It observes S3, held at `27ef06cc6e`.
+  fixture: the AC2 clone.
 
 ## 7. Gates
 
-`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map coverage + freshness` · `codebase-map adopter e2e` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`spec tokens (a spec's own names resolve)` · `recall floor` · `recall floor arms` · `memory hygiene`
 
-New arm: tools/govkit/selftest.py · covers AC1 AC2 AC3 · the guard arm over a slashless copy, a copy with the row deleted, an untracked required path and a missing checker, staged by pointing the arm's rows at gov's own manifest instead of its `legs` argument after deleting `tools/govkit/__pycache__` and running Python with `-B` · none
+No arm is added or moved. The close's `govkit selftest` leg re-runs the landed cases over edited guards.
 
 ## 8. Open questions
 
-- **F1 — Which route carries the arm's trip answer?** Options: (a) a scratch git repository per case,
-  read through `read_legs_for`; (b) a manifest argument added to `--legs-for`; (c) the checker's
-  `derive_tripped_legs` loaded in process over the `legs` argument. (a) and (b) still lose the glob
-  rows `read_legs_for` drops, and (b) widens a shared checker's contract. (c) reaches the copy, keeps
-  the checker's rule, and serves unit 55's glob rows from the same parse. RESOLVED (agent,
-  2026-10-27, delegated): (c), rung 3, route (c) of the skeptic-judged fix of id 3, extended from
-  `check_guard_trips` to its join for the reason §4 "Alternatives rejected" gives. widens: none ·
+- **F1 — Which route carries the arm's answer?** Options: (a) the runner's match over the guard argument, as unit
+  52 landed it; (b) the checker's `derive_tripped_legs`, loaded in process; (c) `--legs-for` over a scratch
+  repository or a manifest argument. (b) and (c) end in the checker's symmetric match, the defect of id 11.
+  RESOLVED (agent, 2026-12-23, delegated): (a), rung 3, the survivor, which yields to unit 52 §8 F5 and grades the
+  copy as the fix of id 3 asks. options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18. widens: none ·
   relaxes: none
 - **F2 — Which binding line does a unit the spec audit promoted carry?** RESOLVED (agent,
   2026-10-27, delegated): `**Derived:**` naming `PLAY-dClosedLoop-2`, rung 3, the precedent
   `TOOL-dBoundRoles-39` §8 F1 records. widens: none · relaxes: none
-- **F3 — The unit this one repairs is unbuilt.** `TOOL-dFurnishedOrders-52` and the arm of
-  `TOOL-dFurnishedOrders-48` are specced and unbuilt at `5647189e`. RESOLVED (agent, 2026-10-27,
-  delegated): the build run re-grounds on them at the pass and records any item a landed unit
-  already left in S1's end state, rung 1, the brief's rule. widens: none · relaxes: none
+- **F3 — How does this unit meet the units it lands on?** Units 48, 50 and 52 are built. RESOLVED (agent,
+  2026-10-27, delegated): each item is re-grounded on them and records what a landed unit already closed, rung 1,
+  the brief's rule, as §2 does over `27ef06cc6e`. widens: none · relaxes: none
+- **F4 — Does S3 build a failure line of its own?** Options: (a) none, since `load_catalog_module` already raises
+  by name; (b) a caught load that prints a DEAD PROBE line and fails one check. Every arm of the suite that loads
+  a sibling through that function stops the same way, so (b) would make this arm the exception and tell the reader
+  nothing more. RESOLVED (agent, 2026-12-23, delegated): (a), rung 3, the survivor. options: (a) > (b) · pick: (a)
+  · admitted-by: principle.p18. widens: none · relaxes: none
 
 ## 9. Revision log
 
 - rev-1 · 2026-10-27 · initial draft, promoted from the spec audit of the round-6 promotions, id 3
   (HIGH, item H1, shared with ids 18 and 25).
 - rev-2 · 2026-10-27 · §3 · the Edges block gains the **hands-off** bullet mirroring TOOL-dFurnishedOrders-60, promoted from the spec audit of the round-7 promotions (`memory/builds/dFurnishedOrders/reviews/2026-10-27-review-TOOL-dFurnishedOrders-53-spec-audit-round1.md`); nothing else moved.
+- rev-3 · 2026-12-23 · title, §1 to §8, §10 · re-grounded on unit 52 at `27ef06cc6e`: `derive_guard_misses` takes the guard as an argument and runs the runner's match, so S1 and S2 read held; S2 says which untracked path is graded and which input is skipped, and AC2 keeps its subject; S3 is settled with no code, since no checker is loaded and the one load raises by name (F4); the pass writes its ledger alone and the leg line shrinks to what a record trips; by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-53-landed-guard.
 
 ## 10. Reuse audit
 
-The seams extended:
+The seams read, at `27ef06cc6e`; the unit extends none:
 
-- `derive_tripped_legs` and `resolve_prefix_token` (`tools/check-spec-tokens.py:621-630`, `:228`),
-  the per-path join `--legs-for` prints, for S1.
-- The suite's by-path module loads (`tools/govkit/selftest.py:769-772`, `:820-823`), for S1.
-- `read_legs_for` (`tools/policy/check_policy.py:3902-3921`) was read and is not extended: it takes no
-  manifest and drops the glob rows.
+- `derive_guard_misses`, `check_selftest_guard_inputs` and `load_catalog_module` of `tools/govkit/selftest.py`,
+  for S1 to S3.
+- `tools/run-gates/precommit.py#derive_trigger` and `tools/run-gates/precommit.py#check_guard_trips`, for S1.
+- `tools/check-spec-tokens.py#derive_tripped_legs` and `tools/policy/check_policy.py#read_legs_for`, read and
+  left, for F1.
 
-`python tools/codebase-map/reuse_lookup.py "decide whether a manifest guard row covers a required
-directory path"` ranked `rows`, `row`, `manifest` and `covers`, name-token neighbours none of which
-grades a manifest it is handed. The recall probe returned this report's H1, unit 52 S16, and
-TOOL-aMendedFleet-87's `--legs-for` spec, whose glob-guard UNEVALUATED rule agrees with source.
+For a second grader of a handed guard no existing seam fits better than the landed one, and none is built. The
+recall probe of 2026-10-27 returned this report's H1, unit 52 S16, and TOOL-aMendedFleet-87's `--legs-for` spec.
+None disagrees with source.
 
 Recall terms used: `python tools/memory-recall/query.py "how does a coverage arm decide a guard
 covers a directory without the symmetric trip" --terms "guard coverage check_guard_trips one-way

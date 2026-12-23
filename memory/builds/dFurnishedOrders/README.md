@@ -81,7 +81,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 61 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** INPROGRESS · 61 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12
 ids TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-21 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23
 ids TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34
@@ -145,18 +145,18 @@ ids TOOL-dFurnishedOrders-68 TOOL-dFurnishedOrders-69
 | [TOOL-dFurnishedOrders-51 — unit 49's interrupt probe reads the pid its kill path targets: a Python stub writing `os.getpid()`, that pid read live before the interrupt in the kill's own namespace, and a no-op tree kill that reds the arm](spec/2026-10-27-spec-TOOL-dFurnishedOrders-51.md) | 28 | 2 | CLOSED | rev-4 | 2026-12-23 |
 | [TOOL-dFurnishedOrders-52 — the sixth spec audit's 26 minors: a `govkit selftest` row priced for the runs units 48 and 50 added, apply's problems read by their total, one strict receipt needle, a glob guard row named, every path token that reaches a home refused when malformed, an interrupt case that grades the whole kill, and the ledgers of units 43 and 47 to 49 read as they landed](spec/2026-10-27-spec-TOOL-dFurnishedOrders-52.md) | 29 | 2 | CLOSED | rev-5 | 2026-12-23 |
 | [TOOL-dFurnishedOrders-57 — unit 50's reach read from the spec-token checker itself: the `govkit selftest <- ` tokens its `[guards]` rows print over the whole resolved guard, and every waiver row keyed to one of them](spec/2026-10-27-spec-TOOL-dFurnishedOrders-57.md) | 29 | 2 | CLOSED | rev-5 | 2026-12-23 |
-| [TOOL-dFurnishedOrders-53 — the guard arm's covered rule is one-way for a required directory: each required path meets the trip rule without its trailing slash, so a home's own `kit.toml` row never covers the home](spec/2026-10-27-spec-TOOL-dFurnishedOrders-53.md) | 30 | 2 | DEFERRED | rev-2 | 2026-10-27 |
-| [TOOL-dFurnishedOrders-54 — the guard arm's trip answer is computed over the `legs` it is handed: the spec-token checker's own per-path join, loaded by path and run in process, so a scratch manifest is the manifest graded](spec/2026-10-27-spec-TOOL-dFurnishedOrders-54.md) | 30 | 2 | DEFERRED | rev-2 | 2026-10-27 |
-| [TOOL-dFurnishedOrders-55 — the guard arm's glob rows read from the `legs` it is handed: each `govkit selftest` row carrying the checker's `GLOB_MAGIC` printed as unevaluated, never as covering, missing or dropped](spec/2026-10-27-spec-TOOL-dFurnishedOrders-55.md) | 30 | 2 | DEFERRED | rev-1 | 2026-10-27 |
-| [TOOL-dFurnishedOrders-56 — the guard arm returns the row that covered each required path, so a criterion over a scratch manifest proves the copy's own spelling was graded and reds when another manifest was read](spec/2026-10-27-spec-TOOL-dFurnishedOrders-56.md) | 30 | 2 | DEFERRED | rev-2 | 2026-10-27 |
-| [TOOL-dFurnishedOrders-58 — the seventh spec audit's 27 minors: an interrupt probe whose every branch has a fixture and whose kill spares a reused pid, budget and roles readings that count only what ran, criteria that read the ledgers they claim, guard rows that land with their reach, every deploy table refused by shape, and one receipt needle](spec/2026-10-27-spec-TOOL-dFurnishedOrders-58.md) | 31 | 2 | DEFERRED | rev-5 | 2026-12-22 |
-| [TOOL-dFurnishedOrders-59 — unit 53's one-way case planted: the guard fixture holds a `kit.toml` row below the home it drops, asserts the old rule would read that home covered, and shows the arm graded the planted row](spec/2026-10-27-spec-TOOL-dFurnishedOrders-59.md) | 31 | 2 | DEFERRED | rev-2 | 2026-10-27 |
-| [TOOL-dFurnishedOrders-60 — the eighth spec audit's 24 minors: a guard arm that grades the population it claims and names every checker failure, a reach read on the checker's own separators, waiver rows that name what they waive, one pass predicate, an interrupt cleanup on the held child, every deploy key refused by shape, and criteria that read the line they claim](spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md) | 32 | 2 | DEFERRED | rev-2 | 2026-10-27 |
-| [TOOL-dFurnishedOrders-61 — the ninth spec audit's 27 minors: a reach and a landing rule read over the population and range they claim, one frozen parse compared, a guard fixture graded through the trip rule's own object, a registry-less root named, an empty prefix documented as `tools`, and every deploy key and row field refused at one check](spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md) | 33 | 2 | DEFERRED | rev-1 | 2026-10-27 |
-| [TOOL-dFurnishedOrders-63 — the commit hook's python loader defined ahead of its first refusing exit, so a commit the driver refuses reaches the refusal journal](spec/2026-12-22-spec-TOOL-dFurnishedOrders-63.md) | 34 | 1 | OPEN | rev-1 | 2026-12-22 |
+| [TOOL-dFurnishedOrders-53 — the guard arm's covered rule is one-way for a required directory: the runner's own match never lets a guard row below a kit's home cover the home, held as landed and observed here](spec/2026-10-27-spec-TOOL-dFurnishedOrders-53.md) | 30 | 2 | INPROGRESS | rev-3 | 2026-12-23 |
+| [TOOL-dFurnishedOrders-54 — the guard arm's answer is computed over the guard it is handed: the runner's own match, run in process over a list passed as an argument, so an edited copy is the guard graded, held as landed and observed here](spec/2026-10-27-spec-TOOL-dFurnishedOrders-54.md) | 30 | 2 | INPROGRESS | rev-3 | 2026-12-23 |
+| [TOOL-dFurnishedOrders-55 — a glob row of the `govkit selftest` guard is printed as unevaluated and is never a verdict: the two landed cases that count glob rows start from the guard without its own](spec/2026-10-27-spec-TOOL-dFurnishedOrders-55.md) | 30 | 2 | DEFERRED | rev-2 | 2026-12-23 |
+| [TOOL-dFurnishedOrders-56 — the guard arm's cases show which guard was graded: each landed case cuts one row of the list it hands over and names the one path lost, so no map from path to covering row is returned](spec/2026-10-27-spec-TOOL-dFurnishedOrders-56.md) | 30 | 2 | DEFERRED | rev-3 | 2026-12-23 |
+| [TOOL-dFurnishedOrders-58 — the seventh spec audit's 27 minors: the interrupt stub started on the base interpreter, a roles reading that counts only the rows that passed, and the other 25 observed as units 47 to 57 left them](spec/2026-10-27-spec-TOOL-dFurnishedOrders-58.md) | 31 | 2 | DEFERRED | rev-6 | 2026-12-23 |
+| [TOOL-dFurnishedOrders-59 — unit 53's one-way case planted: the guard arm grades a copy whose roles home row is replaced by a row for the `kit.toml` below it, and the home is the one path it names](spec/2026-10-27-spec-TOOL-dFurnishedOrders-59.md) | 31 | 2 | DEFERRED | rev-3 | 2026-12-23 |
+| [TOOL-dFurnishedOrders-60 — the eighth spec audit's 24 minors: the deploy keys no boundary reads yet refused by shape at the one load, and the other 23 observed as units 47 to 57 left them](spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md) | 32 | 2 | DEFERRED | rev-3 | 2026-12-23 |
+| [TOOL-dFurnishedOrders-61 — the ninth spec audit's 27 minors: each field of a `[[decline]]` row refused by shape at the one load, an empty deploy prefix documented and tested as `tools`, and the other 25 observed as units 47 to 60 leave them](spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md) | 33 | 2 | DEFERRED | rev-2 | 2026-12-23 |
+| [TOOL-dFurnishedOrders-63 — the commit hook's python loader defined ahead of its first refusing exit, so a commit the driver refuses reaches the refusal journal](spec/2026-12-22-spec-TOOL-dFurnishedOrders-63.md) | 34 | 1 | OPEN | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 756 bound to this build, across 4 record folder(s).
+Records: 767 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -167,7 +167,8 @@ TOOL-dFurnishedOrders-17@rev-1 TOOL-dFurnishedOrders-18@rev-1 TOOL-dFurnishedOrd
 TOOL-dFurnishedOrders-26@rev-1 TOOL-dFurnishedOrders-27@rev-1 TOOL-dFurnishedOrders-28@rev-1 TOOL-dFurnishedOrders-29@rev-1 TOOL-dFurnishedOrders-3@rev-1 TOOL-dFurnishedOrders-30@rev-1 TOOL-dFurnishedOrders-31@rev-1 TOOL-dFurnishedOrders-32@rev-1 TOOL-dFurnishedOrders-33@rev-1
 TOOL-dFurnishedOrders-34@rev-1 TOOL-dFurnishedOrders-35@rev-1 TOOL-dFurnishedOrders-36@rev-1 TOOL-dFurnishedOrders-37@rev-1 TOOL-dFurnishedOrders-4@rev-1 TOOL-dFurnishedOrders-5@rev-1 TOOL-dFurnishedOrders-6@rev-1 TOOL-dFurnishedOrders-7@rev-1 TOOL-dFurnishedOrders-8@rev-1
 TOOL-dFurnishedOrders-9@rev-1 TOOL-dFurnishedOrders-38@rev-1 TOOL-dFurnishedOrders-39@rev-1 TOOL-dFurnishedOrders-40@rev-1 TOOL-dFurnishedOrders-41@rev-1 TOOL-dFurnishedOrders-42@rev-1 TOOL-dFurnishedOrders-43@rev-1 TOOL-dFurnishedOrders-44@rev-1 TOOL-dFurnishedOrders-45@rev-1
-TOOL-dFurnishedOrders-46@rev-1 TOOL-dFurnishedOrders-47@rev-1 TOOL-dFurnishedOrders-48@rev-1 TOOL-dFurnishedOrders-49@rev-1 TOOL-dFurnishedOrders-50@rev-1 TOOL-dFurnishedOrders-51@rev-1 TOOL-dFurnishedOrders-52@rev-1 TOOL-dFurnishedOrders-57@rev-1 TOOL-dFurnishedOrders-58@rev-1.
+TOOL-dFurnishedOrders-46@rev-1 TOOL-dFurnishedOrders-47@rev-1 TOOL-dFurnishedOrders-48@rev-1 TOOL-dFurnishedOrders-49@rev-1 TOOL-dFurnishedOrders-50@rev-1 TOOL-dFurnishedOrders-51@rev-1 TOOL-dFurnishedOrders-52@rev-1 TOOL-dFurnishedOrders-53@rev-1 TOOL-dFurnishedOrders-54@rev-1
+TOOL-dFurnishedOrders-55@rev-1 TOOL-dFurnishedOrders-56@rev-1 TOOL-dFurnishedOrders-57@rev-1 TOOL-dFurnishedOrders-58@rev-1 TOOL-dFurnishedOrders-59@rev-1 TOOL-dFurnishedOrders-60@rev-1.
 <!-- /gen:build-index -->
 
 <!-- gen:build-coverage -->
@@ -229,7 +230,7 @@ Coverage of dFurnishedOrders's 20 clause(s) and 14 owned node(s), over 61 spec(s
 | 28 | `TOOL-dFurnishedOrders-50`, `TOOL-dFurnishedOrders-51` | yes |
 | 29 | `TOOL-dFurnishedOrders-52`, `TOOL-dFurnishedOrders-57` | yes |
 | 30 | `TOOL-dFurnishedOrders-53`, `TOOL-dFurnishedOrders-54`, `TOOL-dFurnishedOrders-55`, `TOOL-dFurnishedOrders-56` | no |
-| 31 | `TOOL-dFurnishedOrders-58`, `TOOL-dFurnishedOrders-59` | no |
+| 31 | `TOOL-dFurnishedOrders-58`, `TOOL-dFurnishedOrders-59` | yes |
 | 32 | `TOOL-dFurnishedOrders-60` | no |
 | 33 | `TOOL-dFurnishedOrders-61` | no |
 | 34 | `TOOL-dFurnishedOrders-63` | no |
@@ -249,9 +250,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-dFurnishedOrders-58-landed-minors.md`, `2026-12-23-prompt-TOOL-dFurnishedOrders-53-landed-guard.md` and 244 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-dFurnishedOrders-58-landed-minors.md`, `2026-12-23-prompt-TOOL-dFurnishedOrders-58-2-spec-writer.md` and 249 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dFurnishedOrders-59-spec-audit-round1.md` (CLEAN WITH FIXES), `2026-10-27-review-TOOL-dFurnishedOrders-53-spec-audit-round1.md` (BLOCKED) and 7 more under reviews/ |
-| deviation | `2026-12-23-build-TOOL-dFurnishedOrders-57-deviation-864.md`, `2026-12-23-build-TOOL-dFurnishedOrders-57-deviation-863.md` and 333 more under build/ |
+| deviation | `2026-12-23-build-TOOL-dFurnishedOrders-57-deviation-864.md`, `2026-12-23-build-TOOL-dFurnishedOrders-57-deviation-863.md` and 339 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-dFurnishedOrders-48-red-fix-31.md`, `2026-12-23-build-TOOL-dFurnishedOrders-45-red-fix-30.md` and 29 more under build/ |
 | widen | `2026-12-23-build-TOOL-dFurnishedOrders-52-widen-65.md`, `2026-12-23-build-TOOL-dFurnishedOrders-51-widen-64.md` and 63 more under build/ |
 | research | `2026-12-04-build-TOOL-dFurnishedOrders-1-askfold.md`, `2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck.md` and 14 more under build/ |
