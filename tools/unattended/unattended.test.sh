@@ -22003,6 +22003,46 @@ fi   # ---- region 8 continues below, past a seam of its own for the block above
 if in_shard 8; then
 
 # ==================================================================================================
+# TOOL-dMendedMail-10 — THE ACT IS A MESSAGE ID'S NINTH FIELD. One subshell sources the tracked driver, as
+# the block above does, and prints three lines: the id with GOV_ACT unset, with it empty, and
+# `derive_gov_id` over the eight fields, each the PINNED id the driver before this unit printed (AC1);
+# an act's id not the no-act one, one under two sessions, equal to `derive_gov_id` with the act ninth, and
+# not another act's (AC2); and, for each of eight malformed values, rc 2, nothing on stdout and one
+# refusal line on stderr (AC3). The same three lines then run over that earlier function, planted, which
+# reads no act: AC2's and AC3's are its RED cases, and AC1's holds. WHAT THIS BLOCK DOES NOT CHECK: the
+# shape against the runtime kit's `ACT_RE`, the callers' own refusals, and that an act is live.
+# ==================================================================================================
+nf_d=$(mktemp -d)
+nf_out=$( set +u; . "$SCRIPT" >/dev/null 2>&1
+  cd "$nf_d" || exit 1
+  unset GOV_ACT; nf_f=(fx none 1 question I16 none build:fz none) nf_a=act-0123456789ab
+  for nf_w in tracked planted; do
+    if [ "$nf_w" = planted ]; then
+      derive_message_id() { derive_gov_id "${1:-none}" "${2:-none}" "${3:-none}" "${4:-none}" "${5:-none}" "${6:-none}" "${7:-none}" "${8:-none}"; }
+    fi
+    nf_n=$(derive_message_id "${nf_f[@]}")
+    printf '%s %s %s\n' "$nf_n" "$(GOV_ACT= derive_message_id "${nf_f[@]}")" "$(derive_gov_id "${nf_f[@]}")"
+    nf_i=$(GOV_ACT=$nf_a CLAUDE_CODE_SESSION_ID=s1 derive_message_id "${nf_f[@]}")
+    printf '%s %s %s %s\n' "$([[ $nf_i =~ ^[0-9a-f]{12}$ ]] && [ "$nf_i" != "$nf_n" ] && echo moved || echo still)" \
+      "$([ "$(GOV_ACT=$nf_a CLAUDE_CODE_SESSION_ID=s2 derive_message_id "${nf_f[@]}")" = "$nf_i" ] && echo one || echo two)" \
+      "$([ "$(derive_gov_id "${nf_f[@]}" "$nf_a")" = "$nf_i" ] && echo ninth || echo unlike)" \
+      "$([ "$(GOV_ACT=act-0123456789ac derive_message_id "${nf_f[@]}")" != "$nf_i" ] && echo other || echo same)"
+    for nf_v in act-0123456789AB act-0123456789a act-0123456789abc none act- "x$nf_a" "$nf_a"$'\n' " $nf_a"; do
+      nf_i=$(GOV_ACT=$nf_v derive_message_id "${nf_f[@]}" 2>err); printf '%s[%s]%s ' "$?" "$nf_i" "$(grep -c '^mail — refused · GOV_ACT ' err)"
+    done; echo
+  done )
+same "DMM10 AC1 a post outside any act, GOV_ACT unset or empty, keeps its eight-field id" \
+  "$(sed -n 1p <<<"$nf_out")" "408379eedd8f 408379eedd8f 408379eedd8f"
+same "DMM10 AC2 an act moves the id, one id under two sessions, the act ninth, another act another id" "$(sed -n 2p <<<"$nf_out")" "moved one ninth other"
+same "DMM10 AC3 each of eight malformed GOV_ACT values is rc 2, nothing on stdout, one refusal line" \
+  "$(sed -n 3p <<<"$nf_out")" "2[]1 2[]1 2[]1 2[]1 2[]1 2[]1 2[]1 2[]1 "
+same "DMM10 AC2 RED: the planted earlier function ignores the act" "$(sed -n 5p <<<"$nf_out")" "still one unlike same"
+same "DMM10 AC3 RED: the planted earlier function derives an id under a malformed act" "$(sed -n 6p <<<"$nf_out" | cut -c1-17)" "0[408379eedd8f]0 "
+rm -rf "$nf_d"
+fi   # ---- region 8 continues below, past a seam of its own for the block above
+if in_shard 8; then
+
+# ==================================================================================================
 # KICK-dKeptSession-31 — TWO LEGITIMATE NOTICES NEVER SHARE ONE ID. One subshell sources the tracked
 # driver, as the block above does, and prints one line per criterion: one `confirmed` notice of one
 # Design exit to `build:dA` and to `build:dB` carries two ids, and to `build:dA` under the content keys
@@ -26861,7 +26901,9 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # carry and the verdict pair, each unconditional inside the checker's block, so FLOOR_SHARD_3 carries the same
 # +2. Counted off the block's own lines; no suite ran, and its RED-first observation is the close's.
 # MERGED with dLightToll (8a93c836): its +2 over 4538 adds to this branch's 4523: 4525.
-FLOOR_ASSERTIONS=4525
+# RAISED 4525 -> 4530 by TOOL-dMendedMail-10: its act block's 5 region-eight assertions, each unconditional.
+# Counted by reading; no suite ran, and the arm's RED-first observation is the close's.
+FLOOR_ASSERTIONS=4530
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27194,7 +27236,8 @@ FLOOR_SHARD_7=296
 # RAISED 1540 -> 1568 by TOOL-dSettledFork-4: the same 28 region-eight held-leg assertions, see FLOOR_ASSERTIONS.
 # RAISED 1568 -> 1599 by TOOL-dSettledFork-5: the same 31 region-eight `--pay-leg` assertions, see FLOOR_ASSERTIONS.
 # RAISED 1599 -> 1601 by TOOL-dSettledFork-8: the same 2 region-eight legacy-veto assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_8=1601
+# RAISED 1601 -> 1606 by TOOL-dMendedMail-10: the same 5 region-eight act-field assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_8=1606
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.
