@@ -8,6 +8,8 @@
 |---|---|---|
 | [2026-12-23-build-TOOL-dPinnedCorpus-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dPinnedCorpus-1-agent-ledger.md) | log | TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-3 |
 | [2026-12-23-build-TOOL-dPinnedCorpus-2-baseline-probe.md](../build/2026-12-23-build-TOOL-dPinnedCorpus-2-baseline-probe.md) | research | TOOL-dPinnedCorpus-1 |
+| [2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-1.md](../build/2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-1.md) | deviation | — |
+| [2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-2.md](../build/2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-2.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-1-brief.md) | research | TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-3 |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-2-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-2-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-2-2-spec-writer.md) | log | — |
