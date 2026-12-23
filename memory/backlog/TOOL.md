@@ -50,7 +50,7 @@ Cite ids, never line numbers.
 | [TOOL-aBriskDeclaration-4](../builds/aBriskDeclaration/BACKLOG.md) | OPEN | LOW | — | 2026-11-14 | NO PLANT FOR AN UNTERMINATED LAST LINE. order_verb_of's read loop sees… |
 | [TOOL-aBriskPreflight-8](../builds/aBriskPreflight/BACKLOG.md) | OPEN | MED | — | 2026-10-11 | owner call: a read-only selector on tools/check-wiring.sh that skips… |
 | [TOOL-aBriskPreflight-9](../builds/aBriskPreflight/BACKLOG.md) | OPEN | MED | — | 2026-10-11 | owner call: preflight reads the unattended kit's own hook wiring before… |
-| [TOOL-aBriskPreflight-13](../builds/aBriskPreflight/BACKLOG.md) | SPECCED | HIGH | TOOL-dSteadyBar-6 | 2026-10-12 | held red: suite push-main self-test red at 9b743831 on the daily held… |
+| [TOOL-aBriskPreflight-13](../builds/aBriskPreflight/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dSteadyBar-6 | 2026-10-12 | held red: suite push-main self-test red at 9b743831 on the daily held… |
 | [TOOL-aBriskPreflight-15](../builds/aBriskPreflight/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite memory-hygiene self-test red at 9b743831 on the daily… |
 | [TOOL-aBriskPreflight-16](../builds/aBriskPreflight/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite unattended driver selftest shard 5/8 red at 9b743831 on… |
 | [TOOL-aBriskPreflight-17](../builds/aBriskPreflight/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite unattended driver selftest shard 7/8 red at 9b743831 on… |
@@ -219,7 +219,7 @@ Cite ids, never line numbers.
 | [TOOL-aPacedTurnstile-13](../builds/aPacedTurnstile/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-18 | the fingerprint helper TOOL-aPacedTurnstile-5 S5 specifies is… |
 | [TOOL-aPacedTurnstile-15](../builds/aPacedTurnstile/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-18 | the unattended kit has no check that the PRIMARY tree is landable, and… |
 | [TOOL-aPairedSlots-10](../builds/aPairedSlots/BACKLOG.md) | OPEN | LOW | — | 2026-10-11 | the health log's trim is a tail-and-mv copy-and-replace in the… |
-| [TOOL-aPairedSlots-16](../builds/aPairedSlots/BACKLOG.md) | SPECCED | HIGH | TOOL-dSteadyBar-6 | 2026-10-12 | held red: suite push-main self-test red at 9b743831 on the daily held… |
+| [TOOL-aPairedSlots-16](../builds/aPairedSlots/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dSteadyBar-6 | 2026-10-12 | held red: suite push-main self-test red at 9b743831 on the daily held… |
 | [TOOL-aPairedSlots-18](../builds/aPairedSlots/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite memory-hygiene self-test red at 9b743831 on the daily… |
 | [TOOL-aPairedSlots-19](../builds/aPairedSlots/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite unattended driver selftest shard 5/8 red at 9b743831 on… |
 | [TOOL-aPairedSlots-20](../builds/aPairedSlots/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite unattended driver selftest shard 7/8 red at 9b743831 on… |
@@ -227,7 +227,7 @@ Cite ids, never line numbers.
 | [TOOL-aPooledSweep-5](../builds/aPooledSweep/BACKLOG.md) | OPEN | — | — | 2026-09-07 | THE WHOLE-POPULATION SWEEP IS UNMEASURED, and the 4.0x figure this… |
 | [TOOL-aPooledSweep-6](../builds/aPooledSweep/BACKLOG.md) | OPEN | — | — | 2026-09-07 | THE PEAK-CONCURRENCY ARM DOES NOT DISCRIMINATE THE COMPARISON IT EXISTS… |
 | [TOOL-aPooledSweep-7](../builds/aPooledSweep/BACKLOG.md) | OPEN | — | — | 2026-09-07 | THE PORT PROGRAMME TOOL-aQuenchedHarness-6 OPENED IS SUPERSEDED FOR… |
-| [TOOL-aPrimedIndex-11](../builds/aPrimedIndex/BACKLOG.md) | SPECCED | HIGH | TOOL-dSteadyBar-6 | 2026-10-12 | held red: suite push-main self-test red at 9b743831 on the daily held… |
+| [TOOL-aPrimedIndex-11](../builds/aPrimedIndex/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dSteadyBar-6 | 2026-10-12 | held red: suite push-main self-test red at 9b743831 on the daily held… |
 | [TOOL-aPrimedIndex-13](../builds/aPrimedIndex/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite memory-hygiene self-test red at 9b743831 on the daily… |
 | [TOOL-aPrimedIndex-14](../builds/aPrimedIndex/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite unattended driver selftest shard 5/8 red at 9b743831 on… |
 | [TOOL-aPrimedIndex-15](../builds/aPrimedIndex/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite unattended driver selftest shard 7/8 red at 9b743831 on… |

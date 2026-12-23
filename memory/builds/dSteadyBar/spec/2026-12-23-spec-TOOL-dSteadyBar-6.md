@@ -1,6 +1,6 @@
 # TOOL-dSteadyBar-6 — the push-main self-test's stale arms meet the lander and the receipt as they stand
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 6 · closes TOOL-aBriskPreflight-13 TOOL-aPairedSlots-16 TOOL-aPrimedIndex-11
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 6 · closes TOOL-aBriskPreflight-13 TOOL-aPairedSlots-16 TOOL-aPrimedIndex-11
 
 <!-- gen:spec-records -->
 

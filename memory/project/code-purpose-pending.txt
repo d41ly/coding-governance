@@ -44,6 +44,7 @@
 .githooks/pre-push.test.sh::read_ir_policy.check_reviewed_file	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre-push.test.sh::read_lin_reused	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre-push.test.sh::read_lin_token	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+.githooks/pre-push.test.sh::read_native_dir	none	1	7fcb017d00a7e958ef02546217ac34de5b50689d	seeded
 .githooks/pre-push.test.sh::read_pm_sums	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre-push.test.sh::read_rp_line	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre-push.test.sh::read_sg_tip	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -84,6 +85,7 @@
 .githooks/pre-push.test.sh::write_ir_policy	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre-push.test.sh::write_ir_stamp	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre-push.test.sh::write_pm_red	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+.githooks/pre-push.test.sh::write_policy_kit	none	1	7fcb017d00a7e958ef02546217ac34de5b50689d	seeded
 .githooks/pre_push_bar_selftest.py::Fixture.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre_push_bar_selftest.py::Fixture.read_tip	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre_push_bar_selftest.py::check_end	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
