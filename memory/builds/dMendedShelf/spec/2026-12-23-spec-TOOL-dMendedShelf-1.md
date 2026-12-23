@@ -1,6 +1,6 @@
 # TOOL-dMendedShelf-1 — the shell-write scan reads comments, escapes and here-strings before it pairs quotes
 
-**Status:** CLOSED · rev-3 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-dBoundRoles-94
+**Status:** INPROGRESS · rev-3 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-dBoundRoles-94
 
 <!-- gen:spec-records -->
 
