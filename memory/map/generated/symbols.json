@@ -14503,6 +14503,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "check_unarmed_only",
+      "kind": "function",
+      "file": "tools/check-wiring.test.sh"
+    },
+    {
       "id": "check_unattended_dissolve_steps",
       "kind": "function",
       "file": "tools/govkit/selftest.py"

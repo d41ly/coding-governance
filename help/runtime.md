@@ -742,6 +742,11 @@ the table, sets those rows and re-renders every entry from the whole table. Each
 `fragment` path, and the table lists each event's packs by that path, then by name, so the same
 fragments render the same table whatever order they were wired in.
 
+`check-wiring.sh` reads each fragment's keys through `settings-merge.py --resolve-pack`. A fragment
+missing a pack key reads `UNWIRED <arm> — <fragment> declares no marker/matcher/event/hook_path`;
+with no merger installed, or no python to run it, the fragment is not read at all, and the line says
+`was not read` and names the merger to install at the install's own prefix.
+
 The dispatcher runs the packs whose matcher takes the call, in fragment-path order. The first refusal from a
 `refuse` pack ends the run and is the answer; the contexts the packs add are joined. On `UserPromptSubmit` a
 refusal is emitted as the pack gave it, and its context joined; `PostToolUse` packs record and add context
