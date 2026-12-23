@@ -1,6 +1,6 @@
 # TOOL-dSteadyHold-5 — the branch-reconcile selftest green: one path spelling under an 8.3 TEMP
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-dTrueNorth-102
+**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-dTrueNorth-102
 
 <!-- gen:spec-records -->
 
@@ -11,6 +11,7 @@
 | [2026-12-23-build-TOOL-dSteadyHold-5-deviation-16.md](../build/2026-12-23-build-TOOL-dSteadyHold-5-deviation-16.md) | deviation | — |
 | [2026-12-23-build-TOOL-dSteadyHold-5-deviation-17.md](../build/2026-12-23-build-TOOL-dSteadyHold-5-deviation-17.md) | deviation | — |
 | [2026-12-23-build-TOOL-dSteadyHold-5-deviation-18.md](../build/2026-12-23-build-TOOL-dSteadyHold-5-deviation-18.md) | deviation | — |
+| [2026-12-23-prompt-TOOL-dSteadyHold-5-fold.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-5-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -73,6 +74,11 @@ that arm's evidence, printed on stderr ahead of the buffered stdout.
 ### Files touched (estimate)
 
 - `tools/branch-reconcile/selftest.py`
+- `memory/builds/dSteadyHold/build/2026-12-23-build-TOOL-dSteadyHold-5-1-acceptance-ledger.md`, the
+  acceptance ledger that evidences a closed unit's criteria
+- the unit's deviation records, beside that ledger
+- the generated index files the commit hooks read: `memory/LIVE.md`, `memory/backlog/TOOL.md` and
+  `memory/builds/dSteadyHold/README.md`
 
 ### Alternatives rejected
 
@@ -89,7 +95,8 @@ that arm's evidence, printed on stderr ahead of the buffered stdout.
 - observability — the floor line, `executed N assertions, under its floor`, reads the count S2 restores.
 - risks — a host whose temp root is a symlink resolves to its target; git records the resolved path
   there too, so the two still agree.
-- testing — AC1 to AC3 are direct runs of the suite's arm functions under a short-form `TEMP`.
+- testing — AC1 to AC3 are observed by a scratch probe over the suite's module-level helpers under a
+  short-form `TEMP`. It calls no arm function; the arms run in the held suite.
 - migration — N/A: no stored shape changes.
 - user docs — N/A: no adopter-facing behaviour changes.
 
@@ -98,22 +105,29 @@ that arm's evidence, printed on stderr ahead of the buffered stdout.
 - **AC1** — When `build_dir()` runs with `tempfile.tempdir` set to the 8.3 spelling of a writable
   directory, the path it returns holds no `~` component.
   Red when: `build_dir` returns the unresolved `mkdtemp` path.
-  fixture: a writable directory with a long name on a volume that keeps 8.3 names, which
-  `fsutil 8dot3name query` reports; its short spelling is read back from `cmd`.
-- **AC2** — When `arm_census()` runs in a process whose `TEMP` and `TMP` are that 8.3 spelling, it
-  raises nothing and its row check reads equal.
+  fixture: a long-named directory under `D:/tmp`, the only place fixtures may go, with the short name
+  `RUNNER~1` set by `fsutil file setshortname` and read back from `cmd`. `fsutil 8dot3name query` reports
+  creation disabled on that volume, which governs automatic short names and not one set by hand.
+- **AC2** — When a scratch probe, in a process whose `TEMP` and `TMP` are that 8.3 spelling, rebuilds the
+  reads of `arm_census` from the suite's module-level helpers, it raises nothing and each worktree row
+  equals the one spelled from `build_dir`.
   Red when: S1 is reverted.
-- **AC3** — When each `arm_` function of the suite file that holds a failing check is called alone,
-  under that `TEMP` and after `init_owned_tempdir`, each prints no `FAIL` line.
-  Red when: an arm keeps a key spelled from an unresolved path.
-  permission: the whole selftest is a held suite, the owner's `slow suites:`; one arm function at a time is the pass's probe.
+  permission: the probe calls no arm function, because the pass may run no slice of a suite. The green of
+  `arm_census` itself, and the floor S2 names, are owed to the held suite's run.
+- **AC3** — When the same probe rebuilds the failing `write:` reads over `seed_write_fixture`, with one
+  removal staged to fail by its key, `--write` exits 1 and prints `failed — worktree`, and the manifest
+  sits under the git common dir and names both worktrees.
+  Red when: a key is spelled from an unresolved path, so the staged failure matches no row.
+  permission: the other failing arms look a row up by the same key and are not rebuilt. Every arm's own
+  green is owed to the held suite's run, the owner's `slow suites:`.
 
 ## 7. Gates
 
-`branch-reconcile selftest` · `memory hygiene` · `lexicon naming predicates`
+`branch-reconcile selftest` · `memory hygiene` · `lexicon naming predicates` · `recall floor` · `recall floor arms`
 
-The close runs the bar once. The branch-reconcile selftest is a held suite: it runs only on the owner's
-typed `slow suites:`, and until then it is named owed. No arm is new, so no `New arm:` line is owed.
+The close runs the bar once. The records in §4's files touched trip the guards of the last two legs. The
+branch-reconcile selftest is a held suite: it runs only on the owner's typed `slow suites:`, and until
+then it is named owed. No arm is new, so no `New arm:` line is owed.
 
 ## 8. Open questions
 
@@ -122,6 +136,13 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft, from the held-step log of run 51049694464 and the code at e0f261ed.
+- rev-2 · 2026-12-23 · §4 · §5 · §6 · §7 · the fold of `2026-12-23-prompt-TOOL-dSteadyHold-5-fold`, folding
+  `2026-12-23-build-TOOL-dSteadyHold-5-deviation-16` (AC2 and AC3, and §5's testing row with them: a
+  scratch probe rebuilds the arms' reads and calls no arm function),
+  `2026-12-23-build-TOOL-dSteadyHold-5-deviation-17` (AC1's fixture: a short name set by hand under
+  `D:/tmp`) and `2026-12-23-build-TOOL-dSteadyHold-5-deviation-18` (§4: the acceptance ledger, the
+  deviation records and the generated index files join Files touched). §7 names the two recall-floor legs
+  those paths trip.
 
 ## 10. Reuse audit
 
