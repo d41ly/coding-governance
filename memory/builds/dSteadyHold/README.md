@@ -2,8 +2,7 @@
 slug: dSteadyHold
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-23
-ids: TOOL-dSteadyHold-1
-status: OPEN
+ids: TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 TOOL-dSteadyHold-5 TOOL-dSteadyHold-6 TOOL-dSteadyHold-7 TOOL-dSteadyHold-8 TOOL-dSteadyHold-9 TOOL-dSteadyHold-10
 authorized-by: slug
 asks: TOOL-aBriskPreflight-15 TOOL-aLevelledCopy-16 TOOL-aNamedWedge-3 TOOL-aPairedSlots-18 TOOL-aPrimedIndex-13 TOOL-aTetheredBrood-26 TOOL-dBoundRoles-103 TOOL-dCalibratedLens-51 TOOL-dQuietDisk-48 TOOL-dTotalRecall-101 TOOL-dTrueNorth-100 TOOL-dTrueNorth-102..103
 caused-by: ff670271-3cfd-461e-b240-30c5214fc803
@@ -49,20 +48,31 @@ Run 51049694464, the daily held job at dcfa9270, reds ten self-test suites of th
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node d · opened 2026-12-23 · streams tooling
-ids TOOL-dSteadyHold-1
+**Build status:** OPEN · 10 unit(s) · node d · opened 2026-12-23 · streams tooling
+ids TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 TOOL-dSteadyHold-5 TOOL-dSteadyHold-6 TOOL-dSteadyHold-7 TOOL-dSteadyHold-8 TOOL-dSteadyHold-9 TOOL-dSteadyHold-10
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-dSteadyHold-1 — the memory-hygiene self-test green: its arms match the kit's current conf keys, scaffold render and check 20](spec/2026-12-23-spec-TOOL-dSteadyHold-1.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |
+| [TOOL-dSteadyHold-10 — the instruction units selftest green: the fixture declares its families and holds its work order's reuse slot fixed](spec/2026-12-23-spec-TOOL-dSteadyHold-10.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |
+| [TOOL-dSteadyHold-2 — the build-index selftest green: its arms match the renders gen_build_index.py now writes](spec/2026-12-23-spec-TOOL-dSteadyHold-2.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |
+| [TOOL-dSteadyHold-3 — a build scaffold's `status:` key never wedges `--write` once a spec is staged, placed or new](spec/2026-12-23-spec-TOOL-dSteadyHold-3.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |
+| [TOOL-dSteadyHold-4 — the spec-tokens self-test green: paths handed between bash and python are native, and the PG1 arms exit 0](spec/2026-12-23-spec-TOOL-dSteadyHold-4.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |
+| [TOOL-dSteadyHold-5 — the branch-reconcile selftest green: one path spelling under an 8.3 TEMP](spec/2026-12-23-spec-TOOL-dSteadyHold-5.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |
+| [TOOL-dSteadyHold-6 — the runlog selftest green: every shaped class it renders is declared, the time classes included](spec/2026-12-23-spec-TOOL-dSteadyHold-6.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |
+| [TOOL-dSteadyHold-7 — the drift-audit selftest green: the gate-health fixture copies every module build_records.py imports](spec/2026-12-23-spec-TOOL-dSteadyHold-7.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |
+| [TOOL-dSteadyHold-8 — the manifest-check self-test green: its arms match the card verbs and cells the checker now prints](spec/2026-12-23-spec-TOOL-dSteadyHold-8.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |
+| [TOOL-dSteadyHold-9 — the policy fixtures green: the guard-mirror cases seed a census row and commit only what they staged](spec/2026-12-23-spec-TOOL-dSteadyHold-9.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 1 bound to this build, across 1 record folder(s).
+Records: 1 bound to this build, across 2 record folder(s).
 
-Ids no record names: none — every unit id is named by a record.
+Ids no record names: TOOL-dSteadyHold-10 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 TOOL-dSteadyHold-5 TOOL-dSteadyHold-6 TOOL-dSteadyHold-7 TOOL-dSteadyHold-8 TOOL-dSteadyHold-9.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-dSteadyHold-1 TOOL-dSteadyHold-10 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 TOOL-dSteadyHold-5 TOOL-dSteadyHold-6 TOOL-dSteadyHold-7 TOOL-dSteadyHold-8 TOOL-dSteadyHold-9.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 10 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -79,6 +89,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
+| the units | the units table above |
 | briefs | `2026-12-23-prompt-TOOL-dSteadyHold-1-brief.md` |
 | card ref | `refs/gov/builds/dSteadyHold/card` |
 <!-- /gen:build-routes -->

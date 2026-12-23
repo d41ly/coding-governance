@@ -340,6 +340,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | widen | `2026-11-26-build-TOOL-dTotalRecall-125-widen-42.md`, `2026-11-26-build-TOOL-dTotalRecall-125-widen-41.md` and 39 more under build/ |
 | research | `2026-11-26-build-TOOL-dTotalRecall-123-map-replay-verdict.md`, `2026-11-26-build-TOOL-dTotalRecall-123-map-replay-manifest.json` and 114 more under build/ |
 | logs | `2026-11-26-build-TOOL-dTotalRecall-125-1-builder-return.md`, `2026-11-26-build-TOOL-dTotalRecall-125-1-acceptance-ledger.md` and 207 more under build/ |
-| open asks | `BACKLOG.md`, 13 open |
+| open asks | `BACKLOG.md`, 12 open |
 | card ref | `refs/gov/builds/dTotalRecall/card` |
 <!-- /gen:build-routes -->

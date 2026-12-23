@@ -67,6 +67,6 @@ Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry
 | override | `2026-12-16-build-TOOL-aNamedWedge-2-override-2.md`, `2026-12-16-build-TOOL-aNamedWedge-1-override-1.md` |
 | widen | `2026-12-16-build-TOOL-aNamedWedge-2-widen-1.md` |
 | logs | `2026-12-16-build-TOOL-aNamedWedge-2-1-acceptance-ledger.md`, `2026-12-16-build-TOOL-aNamedWedge-1-1-acceptance-ledger.md` |
-| open asks | `BACKLOG.md`, 2 open |
+| open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/aNamedWedge/card` |
 <!-- /gen:build-routes -->
