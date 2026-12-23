@@ -378,7 +378,6 @@ Cite ids, never line numbers.
 | [TOOL-aTetheredBrood-17](../builds/aTetheredBrood/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE VIEW LINES READ A FROZEN ORACLE. TOOL-aTetheredBrood-13's 20 view… |
 | [TOOL-aTetheredBrood-19](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-26 | THE GIT BASH READER DIES OF SIGHUP ON THIS NODE, AND THE LEAK SHAPES… |
 | [TOOL-aTetheredBrood-25](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-27 | THE MAP'S ANCHOR CHECK READS HEAD WHILE A MERGE IS CONCLUDED.… |
-| [TOOL-aTetheredBrood-26](../builds/aTetheredBrood/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dSteadyHold-10 | 2026-11-27 | held red: suite instruction units selftest red at a9dcf939 on the daily… |
 | [TOOL-aTetheredBrood-27](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite loop transition record red at a9dcf939 on the daily… |
 | [TOOL-aTetheredBrood-28](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite loop placement fixtures red at a9dcf939 on the daily… |
 | [TOOL-aTetheredBrood-29](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite loop probe fixtures red at a9dcf939 on the daily held… |
@@ -497,7 +496,6 @@ Cite ids, never line numbers.
 | [TOOL-dBoundRoles-100](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite loop probe fixtures red at 9dcc07a9 on the daily held… |
 | [TOOL-dBoundRoles-101](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite loop placement fixtures red at 9dcc07a9 on the daily… |
 | [TOOL-dBoundRoles-102](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite loop position fixtures red at 9dcc07a9 on the daily… |
-| [TOOL-dBoundRoles-103](../builds/dBoundRoles/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dSteadyHold-10 | 2026-11-29 | held red: suite instruction units selftest red at 9dcc07a9 on the daily… |
 | [TOOL-dBoundRoles-104](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite tags bundle selftest red at 9dcc07a9 on the daily held… |
 | [TOOL-dBoundRoles-105](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite tier2-review self-test red at 9dcc07a9 on the daily… |
 | [TOOL-dBoundRoles-106](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite unattended resume-tick selftest red at 9dcc07a9 on the… |
