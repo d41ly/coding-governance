@@ -25,7 +25,11 @@ counts them as live.
 - Two inherited BLOCKERs that are green keep being re-attributed at every close.
 - The held-red backlog keeps 23 asks whose suites pass, hiding the 78 that do not.
 
-## Out of scope, on the record
+## Build-level rules
+- Scaffolded from the `asks:` key above; the owner's commit of this folder IS the authorization a run asserts.
+- This README carries no grant key, so it grants nothing that a spec does not.
+
+## Parked decisions
 - The 89 asks that still apply belong to six hand-off builds started on 2026-12-23.
 - TOOL-aDietedBar-3 and -4 are units of the open build aDietedBar, so that build closes them.
 - TOOL-aTetheredBrood-34..36, TOOL-dBoundRoles-106..108 and TOOL-dTrueNorth-105 stay open. Their suites
@@ -35,12 +39,6 @@ counts them as live.
   witnesses are on `origin/main`. Each build's lease is held under `refs/gov/leases/<slug>/build`.
   `--settle dWellOiledMachine` refused at check 101 because liveness reads ELSEWHERE, and the
   dTotalRecall settle could not write its claim across sessions. Node a works dTotalRecall.
-
-## Build-level rules
-- Scaffolded from the `asks:` key above; the owner's commit of this folder IS the authorization a run asserts.
-- This README carries no grant key, so it grants nothing that a spec does not.
-
-## Parked decisions
 
 <!-- roster:units -->
 <!-- /roster:units -->
