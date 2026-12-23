@@ -19,6 +19,7 @@
 | [2026-12-23-prompt-TOOL-dMendedShelf-9-fold.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-9-fold.md) | research | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-9-revision.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-9-revision.md) | research | — |
 | [2026-12-23-review-TOOL-dMendedShelf-1-closing-diff-round1.md](../reviews/2026-12-23-review-TOOL-dMendedShelf-1-closing-diff-round1.md) | diff-review | TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11 |
+| [2026-12-24-review-TOOL-dMendedShelf-1-closing-diff-round2.md](../reviews/2026-12-24-review-TOOL-dMendedShelf-1-closing-diff-round2.md) | diff-review | TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11 |
 
 <!-- /gen:spec-records -->
 
