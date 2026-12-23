@@ -73,7 +73,6 @@ Cite ids, never line numbers.
 | [TOOL-aCountedHours-6](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | ONE RECORDS COMMIT PER UNIT. L made 5.7 commits per unit and W 2.9,… |
 | [TOOL-aCountedHours-7](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | LET --dispatch WRITE THE ORIENTATION CARD for the unit it admits |
 | [TOOL-aCountedHours-8](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | RENEW THE CLAIM INSIDE --wake when the claim is the only reason a tick… |
-| [TOOL-aCountedHours-9](../builds/aCountedHours/BACKLOG.md) | INPROGRESS | MED | TOOL-aScopedCheck-1 | 2026-12-22 | RUN THE TEXT CHECKS OVER THE PASS'S OWN FILES BEFORE THE COMMIT.… |
 | [TOOL-aCountedHours-11](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | CHECK THE RED-FIX LIMITS BEFORE THE COMMIT IS PUSHED, and give the… |
 | [TOOL-aCountedHours-12](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | SETTLE A RUN ON ITS PRODUCT MERGE, grade a new policy key at its own… |
 | [TOOL-aCountedHours-13](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | OWNER DECISION. LET A RUN END A PARENTLESS PROCESS THAT RUNS THIS… |
@@ -86,7 +85,7 @@ Cite ids, never line numbers.
 | [TOOL-aCountedHours-20](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | SMALL TEXT AND GUARD FIXES. The JSON answer in each role's Return… |
 | [TOOL-aCountedHours-21](../builds/aCountedHours/BACKLOG.md) | SPECCED | LOW | TOOL-aScopedCheck-3 | 2026-12-22 | ONE COMMAND FOR THE FOUR SPEC CHECKS a spec writer runs |
 | [TOOL-aCountedHours-22](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | TELL THE OWNER WHEN A RUN'S LAST EVENT IS A LOGIN OR LIMIT ERROR, from… |
-| [TOOL-aCountedHours-24](../builds/aCountedHours/BACKLOG.md) | SPECCED | LOW | TOOL-aScopedCheck-2 | 2026-12-22 | OWNER DECISION. DROP THE PROMPT-WRITER STEP through prompts.author, and… |
+| [TOOL-aCountedHours-24](../builds/aCountedHours/BACKLOG.md) | INPROGRESS | LOW | TOOL-aScopedCheck-2 | 2026-12-22 | OWNER DECISION. DROP THE PROMPT-WRITER STEP through prompts.author, and… |
 | [TOOL-aCountedHours-28](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | STARTING ONE BUILD MUST NOT WALK OR DRIVE THE OTHERS. run.py runs the… |
 | [TOOL-aCountedHours-32](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | THE ROLE GATE READS A POWERSHELL ASSIGNMENT AS A COMMAND NAME. A role… |
 | [TOOL-aCountedHours-34](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | TWO PROMPT WRITERS AT ONCE MUST NOT WRITE ONE FILE. derive_prompt_name… |
@@ -776,7 +775,7 @@ Cite ids, never line numbers.
 | [TOOL-dReboundCard-2](../builds/dReboundCard/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | handoff.py render --framed-by and placement.py place --agent read the… |
 | [TOOL-dReboundCard-3](../builds/dReboundCard/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | handoff.py render --for <role> with --read <key> writes the reads: list… |
 | [TOOL-dReboundCard-4](../builds/dReboundCard/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | scratch-guard's tree deny, renderOrientationDeny, names cd <tree> &&… |
-| [TOOL-dReboundCard-5](../builds/dReboundCard/BACKLOG.md) | SPECCED | LOW | TOOL-aScopedCheck-2 | 2026-12-14 | a rendered handoff copies its brief's and its question's figures, such… |
+| [TOOL-dReboundCard-5](../builds/dReboundCard/BACKLOG.md) | INPROGRESS | LOW | TOOL-aScopedCheck-2 | 2026-12-14 | a rendered handoff copies its brief's and its question's figures, such… |
 | [TOOL-dReboundCard-6](../builds/dReboundCard/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | the manifest-check self-test's budget row in… |
 | [TOOL-dReboundCard-7](../builds/dReboundCard/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | tools/check-testsuite-counts.sh passes a range that adds ok rows to a… |
 | [TOOL-dReboundCard-8](../builds/dReboundCard/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | tools/memory-tree/check-memory-hygiene.sh check 23, the… |

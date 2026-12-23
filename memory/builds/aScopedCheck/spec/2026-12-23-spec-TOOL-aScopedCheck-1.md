@@ -1,6 +1,6 @@
 # TOOL-aScopedCheck-1 — the citation check and the number arm read the files they are handed
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-9
+**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-9
 
 <!-- gen:spec-records -->
 

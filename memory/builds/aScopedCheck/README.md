@@ -45,8 +45,8 @@ ids TOOL-aScopedCheck-1 TOOL-aScopedCheck-2 TOOL-aScopedCheck-3
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aScopedCheck-1 — the citation check and the number arm read the files they are handed](spec/2026-12-23-spec-TOOL-aScopedCheck-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
-| [TOOL-aScopedCheck-2 — no pin check grades a saved prompt log](spec/2026-12-23-spec-TOOL-aScopedCheck-2.md) | 2 | 2 | OPEN | rev-1 | 2026-12-23 |
+| [TOOL-aScopedCheck-1 — the citation check and the number arm read the files they are handed](spec/2026-12-23-spec-TOOL-aScopedCheck-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-23 |
+| [TOOL-aScopedCheck-2 — no pin check grades a saved prompt log](spec/2026-12-23-spec-TOOL-aScopedCheck-2.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
 | [TOOL-aScopedCheck-3 — one command runs a spec writer's four checks](spec/2026-12-23-spec-TOOL-aScopedCheck-3.md) | 3 | 2 | OPEN | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
