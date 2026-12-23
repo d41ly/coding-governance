@@ -44,8 +44,8 @@ report every one in one divergence.
 
 How you build:
 
-- Write only the paths your unit declared, and stage them by name: other units' work may share the
-  worktree.
+- Write the paths your unit declared, another only if needed and held by no other open unit. Stage
+  by name.
 - Reuse before you add: extend the seam the spec's reuse audit names. Ask the repository's naming
   lexicon before you name a new function.
 - Verify with a fixture or a probe of the code you changed: a `python -c` or `node -e` call, or your

@@ -75,11 +75,13 @@ export const meta = {
 // are main-loop acts by construction: the scheduling store is in-memory and session-scoped, and
 // `--close` and `--landed` run after this returns.
 //
-// DISPATCH IS STRICTLY SEQUENTIAL, including within a shared `order` value. `TOOL-cBriefedPilot-21`
-// ratified `parallelism route: none`; the Workflow-sidechain route is that hunt's R2, which cleared
-// E1 and E2 and FAILED E3 and E4 — E4 being that two passes can commit without racing one index.
-// `TOOL-cBriefedPilot-28` is open and names those two experiments as never run. A shared order value
-// is therefore RECORDED and not acted on, which keeps the declaration for whoever re-opens it.
+// AT MOST TWO UNITS BUILD AT ONCE, AND THE `start:` LINE OF `--plan <slug> --paths` NAMES THEM
+// (TOOL-aCountedHours-39). It reads two declared facts, no shared declared file and no consumes-from
+// edge either way; a shared `order` value does not decide it. `TOOL-cBriefedPilot-21` ratified
+// `parallelism route: none` because two passes could not commit without racing one index. They no
+// longer do: each commits on a branch of its own, in a worktree of its own, and the main loop merges
+// them one at a time. This program still starts no builder: the caller makes one call for each unit,
+// told how by the hand-out's `dispatch.startGroup`, which attended mode, with no run-state file, lacks.
 //
 // ---------------------------------------------------------------------------------------------
 // TWO SHAPES HERE ARE FORCED RATHER THAN CHOSEN, and both come from one denial.
@@ -90,7 +92,7 @@ export const meta = {
 // stage order is structural either way, and a convergence loop's iteration count is data-dependent,
 // so it has no bounded receiver to name and the marker cannot reach it. The shapes it admitted were
 // a bounded
-// PARALLEL fan — which the ratified verdict above forbids — and a SINGLE call. Measured by running
+// PARALLEL fan — which the ratified verdict above forbade for passes that commit — and a SINGLE call. Measured by running
 // the hook's own predicate over two earlier drafts of this file; it denied every loop site, calling
 // a strictly sequential `await agent(...)` "a loop-built thunk array". The conflict is PARKED for
 // the owner rather than worked around, because restructuring a call into a helper the loop invokes
@@ -1710,8 +1712,9 @@ const GROUND = renderHarnessPrompt('harness.unattended-build.ground', {
 // `TOOL-cBriefedPilot-21` ratified `parallelism route: none` on and `TOOL-cBriefedPilot-28`
 // records as never actually run. Authoring-only keeps this stage clear of that verdict instead of
 // contradicting it unremarked: the ONE commit is the commit stage's below, after the fan has
-// returned, when no writer is left to contend with it (TOOL-aGraftedHelix-15). PER-UNIT DISPATCH IS STRICTLY SEQUENTIAL and is the caller's, made
-// one main-loop `Workflow` call at a time off the roster this program returns.
+// returned, when no writer is left to contend with it (TOOL-aGraftedHelix-15). PER-UNIT DISPATCH is the caller's, one
+// main-loop `Workflow` call for each unit of the roster this program returns, at most two at once and
+// each of two in a worktree of its own, as the `start:` line names them.
 //
 // SLICES COME FROM THE CALLER, grouped by the declared `order` verb — this runtime has no
 // filesystem and cannot derive a grouping. The caller's slice count bounds NOTHING, so the slices
@@ -3430,8 +3433,11 @@ if (!specAudit) {
                 renderChainStep(renderChainRecord(subject, auditedIds, [], []) +
                   ' --finding <id>/<severity>/<nature>/<spec>[,<spec>]/<unit>/<rev>') +
                 'One `--finding` per finding you disposed, and one `--sibling <unit>@rev-<n>` per sibling edit. ' +
-                renderChainRoute('dispatch every unit `' + DRIVER + ' --plan ' + slug + ' --paths` lists as READY, ' +
-                  'one main-loop Workflow call each')
+                // This return carries no `dispatch`, so the start rule stands whole. An attended run has no `start:` line.
+                renderChainRoute(attended
+                  ? 'dispatch every unit `' + DRIVER + ' --plan ' + slug + ' --paths` lists as READY, one main-loop Workflow call each'
+                  : 'before each start, run `' + DRIVER + ' --plan ' + slug + ' --paths` and start only the units its ' +
+                    '`start:` line names, at most two in flight, one main-loop Workflow call each')
               : ' — and dispatch from `' + DRIVER + ' --plan ' + slug + ' --paths`, the resume route.')
           : ''),
     }
@@ -3601,6 +3607,9 @@ if (attended && !buildUnits.length) {
 // resolves those. A run that dispatches straight off this array hands such a child an empty spec path.
 // `specCommit` rides the audit-OFF hand-out only: on the audit route the spec commit's checklist items
 // went to the audit, which is the pass M6 says acts on them, and its by-design block was left out.
+// `nextAction` dispatches the roster below, and `dispatch.startGroup` rules its order and number (closing review M7).
+// Attended mode carries no such key, so its sentence names none.
+const startOrder = attended ? '' : ' in the order and number `dispatch.startGroup` says'
 const handOut = {
   identity: identity,
   slug: slug,
@@ -3636,16 +3645,16 @@ const handOut = {
   siblingEdits: siblingEdits,
   ...(chainRecord ? { chainRecord: chainRecord } : {}),
   nextAction: chainRecord
-    ? renderChainAction('dispatch the roster below, one main-loop Workflow call per unit')
+    ? renderChainAction('dispatch the roster below' + startOrder + ', one main-loop Workflow call per unit')
     : promotedIds.length
     ? 'AUDIT the promoted specs before any of them is dispatched: re-invoke this harness with round: ' +
       (roundNo + 1) + ', auditIds: ' + JSON.stringify(promotedIds) + ' and no subjectRound and no ' +
       '`subjects`, so they take a fresh subject and the resolver scopes to them; dispatch the roster ' +
-      'below for every unit that is not one of them.'
+      'below' + (startOrder && startOrder + ',') + ' for every unit that is not one of them.'
     : (!specAudit && specCommit && specCommit.checklist
         ? 'ACT on `specCommit.checklist`, the bug-class checklist over the spec commit ' + specCommit.sha +
           ', before the first --dispatch; then '
-        : '') + 'dispatch the roster below, one main-loop Workflow call per unit',
+        : '') + 'dispatch the roster below' + startOrder + ', one main-loop Workflow call per unit',
   roster: buildUnits.map(function (u) {
     return { id: u.id, order: u.order, specPath: u.specPath || '', briefPath: u.briefPath || '' }
   }),
@@ -3687,8 +3696,30 @@ const handOut = {
     ...(mode === 'unattended' ? {
       declare: "Before each unit's Workflow call, run `" + DRIVER + ' --dispatch ' + slug +
         ' --pass <unitId> --writes <path>` with one --writes per backticked path under that unit ' +
-        "spec's `### Files touched (estimate)`, in the foreground with the tool's timeout at 600000 ms. " +
+        "spec's `### Files touched (estimate)` and per suite its `New arm:` lines name, the build's own " +
+        "README left out even where the spec names it, in the foreground with the tool's timeout at 600000 ms. " +
         'A refusal is binding: make no Workflow call for that unit, and act on what the refusal names.',
+      // TOOL-aCountedHours-39 S3 - WHICH UNITS START, read from the driver before each start. It stands in
+      // unattended mode alone, as `declare` does: the line needs a run-state file, and so does the merge back.
+      startGroup: 'Before each start, run `' + DRIVER + ' --plan ' + slug + ' --paths` and start every unit its ' +
+        '`start:` line names, at most two in flight. Where it names two, or names one while another is in flight, ' +
+        'build each in a worktree of its own: `declare` and `--brief` for each, one records commit ending ' +
+        "`Pass: none`, then one Workflow call per unit carrying that commit as `passBase` and the paths declared " +
+        'for it, space-separated, as `writes`. A unit named alone with none in flight may be built in the run\'s own tree instead, ' +
+        "and then nothing starts beside it. A pass does not declare the build's own README. A unit that consumes " +
+        'from a unit still under check, or shares a declared file with it, waits for that verdict, which the line ' +
+        'cannot see. When a call returns, bring its worktree back with `bash tools/unattended/pass-tree.sh --merge`, or take ' +
+        'it away with `--remove`, start its pass legs, and read the line again. `start: none` with none in ' +
+        'flight means `next:` says what is owed. In flight means dispatched with no pass commit on the run\'s branch yet, so ' +
+        'wait only for a unit with a running call in this session. For any other unit in flight, look at its pass ' +
+        'branch first: where it holds a commit, bring it back with `--merge`, then start its pass legs in the background with `' +
+        PASS_LEGS + ' --base <its fork point> --at <that commit>`, since no return carries them; where it holds none, take ' +
+        'it away with `--remove`; where there is no branch, because the pass was built in the run\'s own tree or never ' +
+        'started, read that tree and settle what it left. Once it is taken away or settled, then dispatch the unit again or ' +
+        'defer it with `--rescope --act defer`. For every pass commit already on the run\'s branch, one built in the run\'s ' +
+        'own tree included, where this session cannot show a verdict, because its check was never started or left none, start its ' +
+        'pass legs with `' + PASS_LEGS + ' --base <the commit the pass started from> --at <the pass commit>`, before any unit ' +
+        'that consumes from it or shares a declared file with it.',
     } : {}),
     // TOOL-dBoundRoles-13 S6 - THE CUT IS THE UNIT'S ACT LAUNCH: run immediately before each call, after
     // `declare`'s --dispatch where it applies, so the brief and the spec are handed as they stand then.
@@ -3767,8 +3798,7 @@ if (cleanRound && !attended) {
     const s = subjects.find(function (x) { return x.path === u.specPath })
     return id + '@rev-' + s.rev
   }).join(' ')
-  const cleanDispatch = 'dispatch every unit `' + DRIVER + ' --plan ' + slug + ' --paths` lists as READY, ' +
-    'one main-loop Workflow call each, with `dispatch` below'
+  const cleanDispatch = 'start the units as `dispatch.startGroup` says, one main-loop Workflow call each, with `dispatch` below'
   handOut.roster = []
   handOut.nextAction =
     'WRITE the spec-audit record this clean round left unwritten, BEFORE any unit is dispatched: the ' +

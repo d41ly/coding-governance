@@ -1,0 +1,141 @@
+# Parallel passes
+
+**What it is.** An unattended build runs its units in passes, and two passes may be open at once. Before
+a pass starts, the main loop declares the paths it will write with `--dispatch`. This page says how
+a run picks two units to build at once, and what happens to a path a pass turns out to need and nobody
+declared for it.
+
+## How a run starts two units
+
+`unattended.sh --plan <slug> --paths` prints one `start:` line for a build with a live run. It names the
+units that may start now, at most two in flight:
+
+| Line | What the run does |
+|---|---|
+| `start: A B · in flight: none` | starts both, each in a worktree of its own |
+| `start: A · in flight: B` | starts A in a worktree of its own, beside B |
+| `start: A · in flight: none` | starts A, in a worktree or in the run's own tree. Beside a pass in the run's own tree nothing else starts, because a merge needs that tree clean |
+| `start: none · in flight: A B` | waits for a return, where a call for A or B is running in this session |
+| `start: none · in flight: none` | reads `next:`, which says what is owed |
+| `start: none · unreadable: <why>` | goes on one unit at a time by `next:` |
+
+`held:` at the end of the line names the first ready unit that was kept out, and why:
+
+| Reason | Meaning |
+|---|---|
+| `after A` | A stands earlier in the build order and has not been dispatched |
+| `consumes A` | the unit's spec consumes from A, which is not finished |
+| `declares no path` | the spec names no file, so nothing shows that the two are apart |
+| `A declares no path` | the same, of the unit it would start beside |
+| `shares <path> with A` | both specs name that file, or one names a directory that holds it |
+| `<path> is the generator of <index>, which A declares` | one unit would change a generator while the other renders its output |
+
+For each unit in a worktree of its own the run calls `--dispatch` and `--brief`, makes one records commit,
+and then calls the unit harness with that commit as `passBase` and the declared paths as `writes`. Each
+pass comes back through `pass-tree.sh --merge` when it returns, or is taken away with `--remove`. Then
+the run reads the line again.
+
+**In flight** means dispatched with no pass commit on the run's branch yet. A pass that died, or came back
+with no commit, still counts, and so does one that committed on its own branch and was never merged. So the
+run waits only for a unit with a running call in this session. For any other unit in flight, a resumed
+run's included, it looks at the unit's pass branch first:
+
+| The pass branch | What the run does |
+|---|---|
+| holds a commit | brings it back with `pass-tree.sh --merge`, then starts its pass legs in the background with `pass-legs.sh --base <its fork point> --at <that commit>`, since no return carries them |
+| holds none | takes it away with `pass-tree.sh --remove`, then dispatches the unit again or defers it with `--rescope --act defer` |
+| does not exist, because the pass was built in the run's own tree or never started | reads that tree and settles what it left, then dispatches the unit again or defers it with `--rescope --act defer` |
+
+A pass commit can also be on the run's branch already with no check behind it, one built in the run's own
+tree included. Where this session cannot show a verdict for it, because its check was never started or left
+none, the run starts its pass legs with
+`pass-legs.sh --base <the commit the pass started from> --at <the pass commit>`, before any unit that
+consumes from it or shares a declared file with it. [The pass legs](pass-legs.md) says what that check runs.
+
+A pass does not declare the build's own README, even where its spec names it. It changes that file only
+inside the generated regions, which need no declaration.
+
+The line names and does not decide. `--dispatch` still refuses what it refused before. The line cannot see
+a check that still runs over a finished pass, so a unit that depends on that pass waits for the verdict.
+
+**A supervised build** reads `next:` and launches one unit at a time. It passes over the `start:` line. An
+attended build has no run-state file, so it gets no such line.
+
+## What a pass may write
+
+A pass may write the paths it declared, and any other path that nothing holds. A path is held by:
+
+| Holder | What is held |
+|---|---|
+| A shared record | every path under `SHARED_RECORDS` in `.unattended.conf`, such as the decision log, for every pass |
+| Another open pass | each path it declared, a file inside a directory it declared, and a directory holding one |
+| A generated index another open pass declared | the script that generates the index |
+
+A pass stops holding its paths once it has committed, once its unit's spec reads CLOSED or WONTDO, or
+once its unit is deferred, until that unit is dispatched again. CLOSED and WONTDO count for a unit
+dispatched again too. All of it is read as the pass commit itself holds it, or for a pass built in a
+worktree of its own, where its merge joins the run's own line. So a deferral staged into the pass commit
+counts, and a deferred unit dispatched again after that write does not hold it. A shared record is always
+held. Generated outputs, the run-state file, the unit's own brief and the unit's own deviation records need
+no declaration at all.
+
+One function in the unattended kit's library, `check_path_held`, gives the answer in all three places
+below, so a write that the commit admits is not counted against the run at its close. Where git ignores
+letter case, as on Windows, `Tools/x.sh` and `tools/x.sh` are one path to it.
+
+A declaration must use git's own spelling. `--dispatch` refuses a `--writes` path with a backslash, and one
+that matches a tracked file or directory only when letter case is ignored, and it names the right spelling.
+
+## What you see
+
+**At the commit.** The `commit-msg` hook asks `--check-commit`. A path nothing holds goes through, and
+one line names it:
+
+```
+unattended: --check-commit admitted path(s) TOOL-x-1 did not declare, held by no other open pass: src/b.py
+```
+
+A held path blocks the commit, and the message names the path and its holder. Take the path out of the
+commit, or commit it after the holder has closed. No second `--dispatch` is needed for a path you may
+write. Where git cannot list the staged paths the commit is blocked too, and committing again is the
+remedy. Two refusals are separate and stay: a fix pass may not write the files of the check it is fixing,
+and an amend of a pass commit may not add an undeclared path.
+
+**At the merge of a pass built in a worktree of its own.** `pass-tree.sh --merge` asks the same question
+before it merges, and prints one `REFUSING` line for a held path, with nothing written. It also refuses
+an undeclared path that the run's branch changed since the pass's fork point, because both sides then
+wrote the file unseen. Once the holder has closed, rebase the pass's branch on the run's branch and
+merge again with the new fork point as `--from`. The rebase makes a new commit, so start the check of the
+finished pass again too, with `--base <new fork point> --at <rebased commit>`, and disregard the verdict on
+the old commit, red or green. Where git cannot list what either side changed, the merge is refused as well,
+and running it again is the remedy.
+
+**At the close.** Check 23 of the unattended leg reads each pass commit again:
+
+| Line | Meaning |
+|---|---|
+| `SOLO` | no other pass was open beside it, so the write is reported and not counted |
+| `UNHELD` | another pass was open and did not hold the path, so the write is reported and not counted |
+| `FAILED` | the path was held as the commit landed, and the run is over `UNDECLARED_WRITE_BUDGET` |
+
+A path shown with `(history could not be read)` counts as held, because git could not say. Run the check
+again once git can read the repository. The answer is the same on the run's branch and on the merge that
+`push-main.sh --prepare` makes of it.
+
+This is where a commit made with `--no-verify`, which skips the hook, is caught.
+
+## When two passes wait for each other
+
+Two passes built side by side can each write a path the other declared, and then neither merges first.
+Defer one unit with `--rescope --act defer`, which frees its paths. Merge the other, then dispatch the
+first again.
+
+## What it does not check
+
+- Whether the write was a good idea. A spec that missed a path still owes its deviation record.
+- A file that one pass reads while another changes it. No verb sees that; the unit order is the guard.
+- Whether two units that the `start:` line names depend on each other in a way neither spec declares. The
+  pass legs, the merge and the closing bar meet such a pair.
+- A commit marked `Pass: none`, which is taken at its word.
+- A run whose base commit cannot be found. No holder can be placed in time there, so check 23 counts every
+  undeclared write.

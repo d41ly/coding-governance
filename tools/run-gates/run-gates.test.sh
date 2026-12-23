@@ -409,7 +409,13 @@ fail=0
 # over the one-process warn scan, AC3's three and AC4's four. Not gated. Counted by reading at blob 1d91126b;
 # this pass runs no suite.
 # MERGED 604 / 626 -> 630 at dWellOiledMachine's reconcile with origin/main d840c6fe: both sides' arms over base 600.
-FLOOR_ASSERTIONS=630
+# 630 -> 650, TOOL-aCountedHours-37: arm 14h3's nineteen, a commit checked in a copy through `--at`, and arm
+# 14j's one, counted where no policy kit resolves too. None gated. The arm, cut from here, ran over a stub child.
+# 650 -> 654, TOOL-aCountedHours-37's fix pass: arm 14h3's four, a late red under a newer green, the two copies
+# whose owner line is another's or absent, and a copy under the run's own process id. None gated.
+# 654 -> 657, TOOL-aCountedHours-37's second fix pass: arm 14h3's three, the fields of the owner line, the killed
+# run's copy met under another host name, and a copy of our own whose process lives. None gated.
+FLOOR_ASSERTIONS=657
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -3017,7 +3023,8 @@ check_attr_line "$a1out" "absent" "DEAD PROBE · R's argv file" "AC3 an argv fil
 check_attr_line "$a1out" "empty" "DEAD PROBE" "AC3 an empty L output with a non-zero exit"
 # AC14 — every classifier branch.
 check_attr_line "$a1out" "newrow" "OWN · no row in R's manifest" "AC14 a leg absent from R's manifest"
-check_attr_line "$a1out" "greenr" "OWN · green at R" "AC14 a leg green at R"
+check_attr_line "$a1out" "greenr" "OWN · green at R; the tracked tree differs from HEAD" \
+  "AC14 a leg green at R, from a tree whose staged edits no commit holds (TOOL-cFencedWalk-1 AC1)"
 check_attr_line "$a1out" "kill0" "INHERITED" "AC14 a bound-0 rc-137 kill falls through to rule 5"
 if [ "$HAVE_TIMEOUT" = 1 ]; then
   check_attr_line "$a1out" "timed" "CONTENDED · timed out after 2s; not re-run at R" "AC14 rc 124 under a positive bound"
@@ -3036,7 +3043,7 @@ _a1sha=$(git -C "$A1" rev-parse HEAD)
 _a1red=$(printf '%s\n' "$a1out" | grep -c '^GATE FAIL  ')
 if [ -f "${_a1rec}attribution" ]; then
   awk -F'\t' -v sha="$_a1sha" -v m="$_a1red" '
-    NF != 10 || $5 != sha || $2 !~ /^(OWN|INHERITED|MIXED|CONTENDED|DEAD PROBE)$/ || $9 != "block" { bad = 1 }
+    NF != 10 || $5 != sha || $2 !~ /^(OWN|INHERITED|ENVIRONMENT|MIXED|CONTENDED|DEAD PROBE)$/ || $9 != "block" { bad = 1 }
     END { exit (bad || NR != m) }' "${_a1rec}attribution" \
     || { echo "canary: attribution — AC3 the run record's attribution file is not one leg·verdict·inherited·own·R-sha·age·owner·owner-id·blocks·reason row per red leg, blocks reading block"; head -3 "${_a1rec}attribution" | sed 's/^/    /'; fail=1; }
 else
@@ -3075,6 +3082,63 @@ a3out=$(run_attr_bar "$A3" GATE_ATTRIBUTE=HEAD)
 n=$((n+1))
 printf '%s\n' "$a3out" | grep -qE '^attributed 0 of 1 red legs against [0-9a-f]{8} · DEAD PROBE 1 · verdict.blocks every-red, none handed · 1 blocking$' \
   || { echo "canary: attribution — AC3 a leg that cannot run at R did not read \`attributed 0 of 1 red legs\`"; printf '%s\n' "$a3out" | grep -E '^(GATE attr|attributed)' | sed 's/^/    /'; fail=1; }
+
+# TOOL-cFencedWalk-1 — THE CONTROL AT L'S OWN COMMIT. A leg green at R used to read OWN, which is
+# wrong where only content the commit does not hold reds it: R and the control both run in a clean
+# checkout. `env leg` reds while an ignored, untracked `junk/x` exists; `own leg` reds once `own/z`
+# is committed at L, so its control is red. The second leg also proves the worktree went back to R
+# after the first one's control: graded at L's commit instead of R, it would read INHERITED.
+build_env_fixture() { # dir -> sets ENV_R; L is one commit past R, with junk/x on disk
+  local d=$1
+  mkdir -p "$d/$KIT_REL" "$d/fe" "$d/fo"
+  cp "$KITDIR/run-gates.sh" "$KITDIR/lib-attribute.sh" "$KITDIR/lib-verdict.sh" "$KITDIR/gate-profiles.txt" "$d/$KIT_REL/" 2>/dev/null
+  cp "$KITDIR/gate-fingerprint.sh" "$d/$KIT_REL/" 2>/dev/null || true
+  ( cd "$d" && git init -q --template= -b main . && git config user.email a@t.invalid && git config user.name a \
+      && git config core.autocrlf false ) >/dev/null 2>&1
+  printf '#!/usr/bin/env bash\nif [ -e junk/x ]; then echo "FAIL junk"; exit 1; fi\nexit 0\n' > "$d/fe/u.sh"
+  printf '#!/usr/bin/env bash\nif [ -e own/z ]; then echo "FAIL own"; exit 1; fi\nexit 0\n' > "$d/fo/o.sh"
+  printf '[\n  {"name": "env leg", "argv": ["bash", "fe/u.sh"]},\n  {"name": "own leg", "argv": ["bash", "fo/o.sh"]}\n]\n' > "$d/$ATL"
+  printf 'junk/\n' > "$d/.gitignore"
+  ( cd "$d" && git add -A && git commit -qm R ) >/dev/null 2>&1
+  ENV_R=$(git -C "$d" rev-parse HEAD)
+  mkdir -p "$d/own" "$d/junk"; printf 'z\n' > "$d/own/z"
+  ( cd "$d" && git add -A && git commit -qm "L, past R" ) >/dev/null 2>&1
+  printf 'x\n' > "$d/junk/x"
+}
+AE="$AT/ae"; build_env_fixture "$AE"
+_ae_l=$(git -C "$AE" rev-parse HEAD)
+aeout=$(run_attr_bar "$AE" GATE_ATTRIBUTE="$ENV_R")
+check_attr_line "$aeout" "env leg" "ENVIRONMENT · green at R and at its own commit ${_ae_l:0:8} in a clean checkout" \
+  "TOOL-cFencedWalk-1 AC1 a red only an untracked file causes reads ENVIRONMENT"
+check_attr_line "$aeout" "own leg" "OWN · green at R and red at its own commit ${_ae_l:0:8}" \
+  "TOOL-cFencedWalk-1 AC1/AC2 a red the commit holds reads OWN, graded at R after the first leg's control"
+n=$((n+1))
+[[ $aeout == *'run-gates: a red leg green at R runs once more at its own commit, under its R ceiling'* ]] \
+  || { echo "canary: attribution — TOOL-cFencedWalk-8 AC4 the prologue does not print the control's cost"; fail=1; }
+n=$((n+1))
+[ "$(git -C "$AE" worktree list | grep -c .)" = 1 ] \
+  || { echo "canary: attribution — TOOL-cFencedWalk-1 AC2 the R worktree outlived a run whose control moved it"; fail=1; }
+aehout=$(run_attr_bar "$AE" GATE_ATTRIBUTE=HEAD)
+check_attr_line "$aehout" "env leg" "ENVIRONMENT · green at R and at its own commit" \
+  "TOOL-cFencedWalk-1 AC1 with R at HEAD the control still runs, on the branch"
+# TOOL-cFencedWalk-10 AC5 — THE OUTRUN WARNING COUNTS THE CONTROL. One red leg of a 1000 s ceiling under
+# a 1600 s wall: once it fits with 600 s to spare, twice it does not, so only the doubled sum warns.
+AO="$AT/ao"; build_env_fixture "$AO"
+printf '[\n  {"name": "env leg", "argv": ["bash", "fe/u.sh"], "ceiling": 1000}\n]\n' > "$AO/$ATL"
+( cd "$AO" && git add -A && git commit -qm "a ceiling" ) >/dev/null 2>&1
+aoout=$(run_attr_bar "$AO" GATE_ATTRIBUTE=HEAD GATE_WALL=1600)
+n=$((n+1))
+[[ $aoout == *'bound 1000s, the sum of their R ceilings — it can outrun the '* ]] \
+  || { echo "canary: attribution — TOOL-cFencedWalk-10 AC5 a wall between one and two times the bound printed no outrun warning"; grep -F 'attributing red legs' <<<"$aoout" | sed 's/^/    /'; fail=1; }
+# AC3 — only the ENVIRONMENT leg red, on a tree whose porcelain is empty (junk/ is ignored): under
+# own-only the inherited-green stamp is written and names it.
+( cd "$AE" && git rm -q own/z && git commit -qm "L drops own/z" ) >/dev/null 2>&1
+aesout=$(run_attr_bar "$AE" GATE_ATTRIBUTE=HEAD~1 GATE_VERDICT_BLOCKS=own-only)
+check_attr_line "$aesout" "env leg" "ENVIRONMENT" "TOOL-cFencedWalk-1 AC3 the lone red leg"
+n=$((n+1))
+{ [ -f "$AE/.git/gate-inherited-green" ] \
+    && [ "$(awk -F'\t' '$1=="legs"{print $2}' "$AE/.git/gate-inherited-green")" = "env leg" ]; } \
+  || { echo "canary: attribution — TOOL-cFencedWalk-1 AC3 an ENVIRONMENT-only red under own-only wrote no gate-inherited-green naming the leg"; printf '%s\n' "$aesout" | grep -E '^(GATE attr|run-gates: inherited)' | sed 's/^/    /'; fail=1; }
 
 # AC9 — THE TWO REDS THIS UNIT EXISTS TO CLOSE, replayed from the pairs their records MEASURED rather
 # than from the sentences that claimed them away. The leg reads `<offenders> <graded> <pin>` and reds
@@ -3174,7 +3238,7 @@ n=$((n+1))
 rm -rf "$AP"/.git/gate-run/*/
 add_cache_b "$AP"
 apout=$(run_attr_bar "$AP" GATE_ATTRIBUTE="$CF_A")
-check_attr_line "$apout" "branch only" "OWN · green at R" "TOOL-dEarlyRed-9 AC7 an entry whose run record is gone misses and the leg runs at R"
+check_attr_line "$apout" "branch only" "OWN · green at R and red at its own commit" "TOOL-dEarlyRed-9 AC7 an entry whose run record is gone misses and the leg runs at R; TOOL-cFencedWalk-1 its control runs on L's branch, so a leg green on any detached HEAD stays OWN"
 n=$((n+1))
 case "$apout" in
   *"R worktree"*) : ;;
@@ -3213,7 +3277,8 @@ check_attr_line "$CC_OUT" "two exits" "INHERITED" "TOOL-dEarlyRed-13 AC8 one out
 check_cache_wt "$CC_OUT" none "TOOL-dEarlyRed-13 AC8 ...answered from the cache"
 run_cache_case "$AT/ck" "cached ok" '0\n' '1\nbad\n'
 check_attr_line "$CC_OUT" "cached ok" "OWN · green at R, cached from run" "TOOL-dEarlyRed-13 AC8 a leg the bar at R kept green reads OWN from the cache"
-check_cache_wt "$CC_OUT" none "TOOL-dEarlyRed-13 AC8 ...with no R worktree"
+check_cache_wt "$CC_OUT" one "TOOL-cFencedWalk-1 ...and one worktree, the control's at its own commit"
+check_attr_line "$CC_OUT" "cached ok" "and red at its own commit" "TOOL-cFencedWalk-1 a cached green at R still takes the control"
 run_cache_case "$AT/cm" "cached mixed" '1\nx\ny\n' '1\nx\nz\n'
 check_attr_line "$CC_OUT" "cached mixed" "MIXED · inherited 1 · own 1" "TOOL-dEarlyRed-13 AC8 a cached MIXED counts the header-free bodies"
 check_attr_line "$CC_OUT" "cached mixed" "from R's cached run" "TOOL-dEarlyRed-13 AC8 ...and names the cached run"
@@ -5076,14 +5141,14 @@ write_pl_figures() { # budget · limit -> the fixture's own copy of the declarat
     "$KITDIR/pass_legs.py" > "$PLR/$KIT_REL/pass_legs.py"
 }
 write_pl_commit() { ( cd "$PLR" && git add -A && git commit -q --allow-empty -m "$1" ) >/dev/null 2>&1; }
+PL_ENV=(GATE_LEGS= GATE_REUSE= GATE_WALL= GATE_ATTRIBUTE= GATE_VERDICT_BLOCKS= GATE_INHERITED_RED_MAX_AGE=
+  GATE_RUN_ID= GATE_PROFILES= GATE_DOCS_BASE= GATE_JOBS=4 GATE_PROFILE=minimal GATE_TURNSTILE_DIR="$PL/ts")
 run_pl_legs() { # VAR=value… -- the adapter's arguments -> PL_OUT (stdout and stderr), PL_RC; markers cleared first
   local _pl_env=()
   while [ "$#" -gt 0 ] && [ "$1" != -- ]; do _pl_env+=("$1"); shift; done
   shift
   rm -f "$PL/marks"/* 2>/dev/null
-  PL_OUT=$( cd "$PLR" && env GATE_LEGS= GATE_REUSE= GATE_WALL= GATE_ATTRIBUTE= GATE_VERDICT_BLOCKS= \
-      GATE_INHERITED_RED_MAX_AGE= GATE_RUN_ID= GATE_PROFILES= GATE_DOCS_BASE= GATE_JOBS=4 GATE_PROFILE=minimal \
-      GATE_TURNSTILE_DIR="$PL/ts" ${_pl_env[@]+"${_pl_env[@]}"} bash $KIT_REL/pass-legs.sh "$@" 2>&1 ); PL_RC=$?
+  PL_OUT=$( cd "$PLR" && env "${PL_ENV[@]}" ${_pl_env[@]+"${_pl_env[@]}"} bash $KIT_REL/pass-legs.sh "$@" 2>&1 ); PL_RC=$?
 }
 read_pl_marks() { ls "$PL/marks" 2>/dev/null | tr '\n' ' '; }
 read_pl_key() { awk -F'\t' -v k="$1" '$1 == k { print $2 }' "$PLR/.git/gate-pass-legs.txt" 2>/dev/null; }
@@ -5268,6 +5333,104 @@ else
   echo "canary: 14h2 SKIPPED — the gate-lint kit's sh_hygiene.py does not resolve beside this kit, so the pass's shell scan was not run"
   n=$((n+22))
 fi
+# 14h3. TOOL-aCountedHours-37 AC1 AC2 AC3 AC4 AC5 AC6 — `--at`, a finished commit checked in a copy of its own.
+#      One declared leg, `kappa`, whose verdict is the tracked file `fx/verdict` of the tree it runs in. It leaves
+#      its process id as its marker, writes a red into the file FX_TURN names, sleeps, and only then reads its own
+#      file. FX_TURN names the CALLER'S file, so a child started in the calling tree reads that red. Each ledger
+#      read is of the caller's ledger. The kill arms wait for the marker, so a leg is running when the signal
+#      lands. WHAT THIS DOES NOT CHECK: `readOpenReds`, which reads the row this arm reads and is the hooks kit's;
+#      and a live process of another shell install, whose copy the owner arms stand in for with a line of their own.
+cp "$KITDIR/lib-attribute.sh" "$PLR/$KIT_REL/" 2>/dev/null
+printf '#!/usr/bin/env bash\necho $$ > "%s/kappa"\n[ -z "${FX_TURN:-}" ] || echo 1 > "$FX_TURN"\nsleep "${FX_SLEEP:-0}"\nread -r v < fx/verdict\nexit "$v"\n' "$PL/marks" > "$PLR/fx/at.sh"
+write_pl_verdict() { printf '%s\n' "$1" > "$PLR/fx/verdict"; write_pl_commit "the verdict reads $1"; PL_SHA=$(git -C "$PLR" rev-parse HEAD); }
+read_pl_row() { awk -F'\t' '$1 == "kappa" { print $3, $9 }' "$PLR/.git/gate-ledger.tsv" 2>/dev/null; }
+read_pl_copies() { git -C "$PLR" worktree list | grep -c 'gate-pass\.'; }
+run_pl_killed() { # signal · seconds the leg sleeps -> PL_RC, PL_PID, PL_LEG (the leg's own process id)
+  local _i
+  rm -f "$PL/marks"/* 2>/dev/null
+  ( cd "$PLR" && exec env "${PL_ENV[@]}" FX_SLEEP="$2" bash $KIT_REL/pass-legs.sh --base HEAD~1 --at HEAD ) > "$PL/at.out" 2>&1 &
+  PL_PID=$!; PL_LEG=""
+  for ((_i = 0; _i < 300; _i++)); do [ -s "$PL/marks/kappa" ] && break; sleep 0.2; done
+  read -r PL_LEG < "$PL/marks/kappa"
+  kill -"$1" "$PL_PID"; wait "$PL_PID" 2>/dev/null; PL_RC=$?
+  PL_OUT=$(<"$PL/at.out")
+}
+printf '[{"name": "kappa", "pass_leg": true, "argv": ["bash", "fx/at.sh"]}]\n' > "$PLR/${PFX}gate-legs.json"
+write_pl_verdict 0
+run_pl_legs FX_TURN="$PLR/fx/verdict" -- --base HEAD~1 --at HEAD
+check_pl_value "CH37 AC1 a caller's tree turned red under the leg leaves the verdict green" "$PL_RC $(read_pl_leg kappa)" "0 ok"
+check_pl_value "CH37 AC1 ...where the leg did turn it red" "$(<"$PLR/fx/verdict")" 1
+check_pl_value "CH37 AC1 ...and the record's head is the checked commit" "$(read_pl_key head)" "$PL_SHA"
+check_pl_value "CH37 AC4 no copy is left after a green" "$(read_pl_copies)" 0
+git -C "$PLR" checkout -q -- fx/verdict
+write_pl_verdict 1; _pl_red=$PL_SHA
+run_pl_legs -- --base HEAD~1 --at HEAD
+check_pl_value "CH37 AC2 a planted red exits 1 and its row is in the caller's ledger" "$PL_RC $(read_pl_row)" "1 fail $_pl_red"
+check_pl_value "CH37 AC2 ...and so is the run directory its record names" "$([ -f "$PLR/.git/gate-run/$(read_pl_key run_id)/verdict" ] && echo yes)" yes
+check_pl_value "CH37 AC4 no copy is left after a red" "$(read_pl_copies)" 0
+( cd "$PLR" && git checkout -q -b pl-other HEAD~1 && git commit -q --allow-empty -m other && git checkout -q main ) >/dev/null 2>&1
+run_pl_legs -- --base HEAD~1 --at pl-other
+check_pl_value "CH37 AC3 a green of a branch without the red closes nothing" "$PL_RC $(read_pl_row)" "0 fail $_pl_red"
+write_pl_verdict 0
+run_pl_legs -- --base HEAD~1 --at HEAD
+check_pl_value "CH37 AC3 a green at the fix closes the red" "$PL_RC $(read_pl_row)" "0 ok $PL_SHA"
+#      Checks run in the background, so an older one can return last. Red with the red branch's `take = True`.
+run_pl_legs -- --base "$_pl_red~1" --at "$_pl_red"
+check_pl_value "CH37 AC3 a late red of the older commit leaves the newer green" "$PL_RC $(read_pl_row)" "1 ok $PL_SHA"
+for _k in "--base HEAD~1 --at no-such-rev" "--base HEAD~1 --at -x" "--base HEAD~1 --at" "--at HEAD --base HEAD~1"; do
+  run_pl_legs -- $_k
+  check_pl_value "CH37 AC6 '$_k' exits 2 with no leg run and no copy left" "$PL_RC $(read_pl_marks)$(read_pl_copies)" "2 0"
+done
+run_pl_legs -- --base HEAD~1 --at ""
+check_pl_value "CH37 AC6 an empty --at exits 2 with no leg run and no copy left" "$PL_RC $(read_pl_marks)$(read_pl_copies)" "2 0"
+( cd "$PLR" && git checkout -q -b pl-bare && git rm -q --cached "$KIT_REL/pass-legs.sh" && git commit -qm bare && git checkout -qf main ) >/dev/null 2>&1
+run_pl_legs -- --base HEAD~1 --at pl-bare
+check_pl_value "CH37 AC6 a commit that holds no pass-legs.sh is refused" "$PL_RC $(read_pl_marks)$(read_pl_copies)" "2 0"
+run_pl_killed TERM 60
+check_pl_value "CH37 AC4 a TERM under a running leg exits 143 and leaves no copy" "$PL_RC $(read_pl_copies)" "143 0"
+check_pl_value "CH37 AC4 ...and no leg" "${PL_LEG:+seen} $(kill -0 "${PL_LEG:-$$}" 2>/dev/null && echo alive)" "seen "
+#      The killed run's own child goes on, so the next run waits for the record that child writes last.
+run_pl_killed KILL 2
+check_pl_value "CH37 AC4 a KILL leaves its copy" "$PL_RC $(read_pl_copies)" "137 1"
+for ((_k = 0; _k < 300; _k++)); do [ -s "$PLR/.git/worktrees/gate-pass.$PL_PID/gate-pass-legs.txt" ] && break; sleep 0.2; done
+sleep 1
+#      `kill -0` fails for that dead process as it does for a live one of another shell install, container or
+#      user, so only the owner line tells them apart. A copy with another's line, or with none, stays and is named.
+_pl_own="$PLR/.git/worktrees/gate-pass.$PL_PID/gate-owner"; _pl_line=""
+{ IFS= read -r _pl_line < "$_pl_own"; } 2>/dev/null
+#      What that line is made of, each field read here and not from the script: two shell installs on one machine
+#      differ in the mount alone, and two users in the id. A host with no /proc/mounts has no mount to compare.
+_pl_want=""
+[ ! -r /proc/mounts ] || while IFS= read -r _pl_want; do [[ $_pl_want != *" / "* ]] || break; done < /proc/mounts
+check_pl_value "CH37 M5 the owner line holds the host, the system, the user and the root mount" "$_pl_line" "$HOSTNAME $OSTYPE $EUID $_pl_want"
+#      The first of the three leaves the killed run's copy untouched, and starts the next run under another host name.
+for _k in "another host's owner" "another owner" "no owner"; do
+  _pl_host=$HOSTNAME
+  case "$_k" in
+    "another host's owner") _pl_host=elsewhere ;;
+    "another owner") printf '%s\n' "x$_pl_line" > "$_pl_own" ;;
+    *) rm -f "$_pl_own" ;;
+  esac
+  run_pl_legs HOSTNAME="$_pl_host" -- --base HEAD~1 --at HEAD
+  _pl_hit=0; [[ $PL_OUT == *"pass-legs: NOTE the copy at "*"/gate-pass.$PL_PID is kept: "* ]] && _pl_hit=1
+  check_pl_value "CH37 M1 a copy with $_k line is kept and named" "$PL_RC $(read_pl_copies) $_pl_hit" "0 1 1"
+done
+printf '%s\n' "$_pl_line" > "$_pl_own"
+run_pl_legs -- --base HEAD~1 --at HEAD
+check_pl_value "CH37 AC4 ...which the next run removes" "$PL_RC $(read_pl_copies)" "0 0"
+#      The other half of the sweep: a copy with the run's own owner line whose process lives, here this suite's.
+#      It stays with no NOTE, which is how the process id and not the owner line is seen to have kept it.
+git -C "$PLR" worktree add -q --detach ".git/gate-pass.$$" >/dev/null 2>&1
+printf '%s\n' "$_pl_line" > "$PLR/.git/worktrees/gate-pass.$$/gate-owner"
+run_pl_legs -- --base HEAD~1 --at HEAD
+_pl_hit=0; [[ $PL_OUT == *"/gate-pass.$$ is kept: "* ]] && _pl_hit=1
+check_pl_value "CH37 M5 a copy of our own whose process lives is kept" "$PL_RC $(read_pl_copies) $_pl_hit" "0 1 0"
+git -C "$PLR" worktree remove --force ".git/gate-pass.$$" >/dev/null 2>&1
+#      Two shell installs can hand out one process id. `exec` keeps the id, so the copy planted under it is
+#      in the run's own place, and the run neither removes it nor lets its trap do so.
+PL_OUT=$( cd "$PLR" && env "${PL_ENV[@]}" bash -c 'git worktree add -q --detach ".git/gate-pass.$$" && exec bash "$0" --base HEAD~1 --at HEAD' "$KIT_REL/pass-legs.sh" 2>&1 ); PL_RC=$?
+check_pl_value "CH37 M1 another's copy under this run's own process id is refused and left" "$PL_RC $(read_pl_copies)" "2 1"
+for _k in "$PLR"/.git/gate-pass.*; do git -C "$PLR" worktree remove --force "$_k" >/dev/null 2>&1; done
 # 14i. TOOL-aNimbleMend-15 S6 S10 — the adapter THROUGH the runner's freshness preflight. Every arm
 #      above runs with no `regen.py` beside the runner, so its preflight prints `NOT checked`. Here the
 #      fixture kit gains `regen.py` and the kit's own descriptor, whose staged row runs
@@ -5310,9 +5473,11 @@ if POL_DIR=$(resolve_kit_dir "$_rkd_py" policy policy.py "$HERE" 2>/dev/null); t
   check_pl_value "S11 ...under the reader's own line, with no NOTE that the kit is absent" \
     "$(printf '%s\n' "$PL_OUT" | grep -c '^policy: refused · .* names no commit in this repository') $(printf '%s\n' "$PL_OUT" | grep -c '^pass-legs: NOTE')" "1 0"
   check_pl_value "S11 ...with no leg run and the run record unmoved" "$(read_pl_marks)$([ "$(cksum < "$PLR/.git/gate-pass-legs.txt" 2>/dev/null)" = "$_pl_rec" ] && echo same)" same
+  run_pl_legs GOV_DEFAULT_BRANCH=no-such-branch -- --base HEAD~1 --at HEAD
+  check_pl_value "CH37 AC6 ...and with --at the key is asked before any copy is made" "$PL_RC $(read_pl_copies) $(grep -c '^pass-legs: ' <<< "$PL_OUT")" "0 0 0"
 else
   echo "canary: 14j SKIPPED — no policy kit resolves beside this kit, so the adapter's refused key read was not run"
-  n=$((n+3))
+  n=$((n+4))
 fi
 rm -rf "$PL" 2>/dev/null || true
 

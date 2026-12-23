@@ -829,6 +829,12 @@ harness's reserved untyped literal; an untyped stage is spelled by leaving its k
   harness's hand-out names the read in `dispatch.readDivergence`, beside `cutFacts`, only where it
   carries a builder role. It does not check whether a builder recorded every mismatch it met, nor
   whether a record's `Risk` class is honest.
+- **The start order** (TOOL-aCountedHours-39). In unattended mode the build harness's hand-out carries
+  `dispatch.startGroup` beside `declare`: read `--plan <slug> --paths` before each start, start every unit
+  its `start:` line names, at most two in flight, and build each of two in a worktree of its own through
+  `passBase` and `writes`. Both keys say that a pass does not declare the build's own README. Attended
+  mode carries neither, since it has no run-state file. The harness starts no builder itself, and it does not check that
+  the caller read the line.
 - **The fold order** (TOOL-dFreeFlow-3). On every committed return whose `sha` passes the commit
   shape and whose `specPath` lies in a build folder of its slug, the unit harness returns `fold`: a sentence
   ordering the main loop to list the deviation records the pass added, with `git diff --name-only

@@ -747,20 +747,17 @@ has "the refused units are NAMED, not merely counted" "$o" "A-tBFix-2"
 # the pre-unit-3 design. `TOOL-cBriefedPilot-21`'s ratified `parallelism route: none` is about
 # BUILD DISPATCH: it failed on E4, two passes COMMITTING without racing one index, and the spec
 # writers author and never commit. What must still hold is that any fan-out is MARKED and BOUNDED,
-# which the hook below judges, and that BUILD dispatch stays sequential, which the next arm asserts.
+# which the hook below judges, and that this file starts no builder, whose calls are the caller's.
 n=$((n+1)); if grep -q "out.push(...(await parallel(" "$F"; then
   echo "ok   the only fan-out primitive is the marked slice inside boundedParallel"
 else
   echo "FAIL a fan-out primitive is called outside the bounded helper"; st=1
 fi
-# RE-POINTED AT TOOL-aHoistedPass-6. The claim used to live in the BUILD prompt, which is deleted;
-# the file's own header still carries it, and the roster's per-entry `order` is what a caller
-# dispatches on. Pointing the arm at the surviving carrier is not the same as deleting it.
-n=$((n+1)); if grep -q "DISPATCH IS STRICTLY SEQUENTIAL" "$F"; then
-  echo "ok   dispatch is still declared strictly sequential"
-else
-  echo "FAIL the file no longer declares per-unit dispatch sequential"; st=1
-fi
+# TURNED ROUND AT TOOL-aCountedHours-39. Two units may build at once, each on a branch of its own, so the
+# old sentence is false wherever it stands, and the header states what replaced it. RED-first: the
+# template at dcfa9270 carries the sentence twice and the new one nowhere.
+same "CH39 AC5 the harness no longer calls dispatch strictly sequential" "$(grep -c "STRICTLY SEQUENTIAL" "$F")" "0"
+same "CH39 AC5 ...and its header says who names the units that build at once" "$(grep -c 'AT MOST TWO UNITS BUILD AT ONCE, AND THE `start:` LINE' "$F")" "1"
 if [ -f "$ROOT/${ROLES_DIR}/spawn-guard.js" ]; then
   # `roles` in `args` (TOOL-aOrientedCast-7 S11): where a role index exists, the roles kit's spawn guard admits
   # a harness call only when it hands the harness a known role. TOOL-dBoundRoles-25 S3 answers first where the
@@ -798,6 +795,45 @@ has  "default mode: hands out a roster" "$o" '"roster":[{'
 # it so in `dispatch.declare`, and the attended one, with no run-state file to record against, carries
 # no such key. Staged break: the mode test on the field dropped, which reds the attended arm below.
 has  "LL3 AC1 default mode: the hand-out carries dispatch.declare" "$o" '"declare":"Before each unit'"'"'s Workflow call, run `'
+# TOOL-aCountedHours-39 AC5: the unattended hand-out orders the units `start:` names, and both of its
+# instructions leave the build's own README undeclared. The attended one carries no such key, since the line
+# and the merge back both need a run-state file. Staged breaks: the key cut, or its mode test dropped.
+case "$o" in *'"startGroup":"'*) ch39_sg=${o#*'"startGroup":"'}; ch39_sg=${ch39_sg%%'"'*} ;; *) ch39_sg="(no startGroup)" ;; esac
+has  "CH39 AC5 default mode: startGroup reads the plan" "$ch39_sg" '--plan tBFix --paths`'
+has  "CH39 AC5 ...and starts what its line names" "$ch39_sg" 'start every unit its `start:` line names'
+has  "CH39 AC5 ...with the records commit as passBase" "$ch39_sg" 'as `passBase`'
+has  "CH39 AC5 ...and the declared paths as writes" "$ch39_sg" 'as `writes`'
+has  "CH39 AC5 ...and leaves the build README undeclared" "$ch39_sg" "A pass does not declare the build's own README"
+has  "CH39 AC5 declare leaves the build README out too" "$o" "the build's own README left out even where the spec names it"
+# The closing review's H4: a pass that ended with no commit stays in flight on the line, so the text says what
+# in flight means, whom the run waits for, and that the pass branch is read before the unit is built again.
+has  "CH39 H4 ...and startGroup says what in flight means" "$ch39_sg" 'dispatched with no pass commit on the run'"'"'s branch yet'
+has  "CH39 H4 ...and waits only for a running call" "$ch39_sg" 'wait only for a unit with a running call in this session'
+has  "CH39 H4 ...and reads the pass branch of any other first" "$ch39_sg" 'look at its pass branch first: where it holds a commit, bring it back with `--merge`, then start its pass legs'
+has  "CH39 H4 ...and only then dispatches or defers it" "$ch39_sg" 'then dispatch the unit again or defer it with `--rescope --act defer`'
+# Round 2 of that review, M2 and M3: a pass built in the run's own tree has no branch to look at, and neither a
+# recovered commit nor one merged before the session died has a return that starts its check.
+has  "CH39 H4 M2 ...and names the run's own tree where there is no branch" "$ch39_sg" 'where it holds none, take it away with `--remove`; where there is no branch, because the pass was built in the run'"'"'s own tree or never started, read that tree and settle what it left'
+has  "CH39 H4 M3 ...and starts the legs of a recovered commit" "$ch39_sg" 'pass-legs.sh --base <its fork point> --at <that commit>`, since no return carries them'
+has  "CH39 H4 M3 ...and of a pass commit already on the run's branch with no verdict" "$ch39_sg" 'pass-legs.sh --base <the commit the pass started from> --at <the pass commit>`, before any unit that consumes from it or shares a declared file with it'
+# ONE RULE IN FOUR TEXTS: the three written ones, line wraps joined, hold the same cases as `startGroup`. The help
+# page is this repository's own, so an install without it is said and not counted.
+check_ch39_recovery() { # <name> <text>
+  local _t _k _miss=""
+  _t=$(printf '%s' "$2" | tr -s ' \n' ' ')
+  for _k in 'pass-legs.sh --base <its fork point> --at <that commit>`, since no return carries them' \
+            'the pass was built in the run'"'"'s own tree or never started' \
+            'cannot show a verdict' \
+            'pass-legs.sh --base <the commit the pass started from> --at <the pass commit>`, before any unit that consumes from it or shares a declared file with it'; do
+    case "$_t" in *"$_k"*) ;; *) _miss="$_miss [$_k]" ;; esac
+  done
+  same "CH39 H4 M2 M3 $1 states the same recovery" "$_miss" ""
+}
+ch39_v="$ROOT/${UNATTENDED_DIR}/VERBS.template.md"
+check_ch39_recovery "the between-dispatches bullet" "$(sed -n '/\*\*Between dispatches re-read/,/^- /p' "$ch39_v")"
+check_ch39_recovery "Resume step 7" "$(sed -n '/^7\. \*\*Then settle each unit in flight/,/^### /p' "$ch39_v")"
+if [ -f "$ROOT/help/parallel-passes.md" ]; then check_ch39_recovery "the help page" "$(<"$ROOT/help/parallel-passes.md")"
+else echo "SKIP CH39 H4 M2 M3 the help page — no help/parallel-passes.md here, so its row was NOT exercised"; fi
 
 # ---- AC1: attended mode reaches BUILD and spawns NO recorder agent.
 A_UNITS='{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s","specAudit":"2026-09-20","base":"5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed","mode":"attended","subjects":[{"path":"s1","blob":"abc1234","id":"A-tBFix-1","rev":1}],"units":[{"id":"A-tBFix-1","order":1,"specPath":"s1","briefPath":"b1","planState":"READY"}]}'
@@ -806,6 +842,8 @@ has   "attended: hands out a roster" "$o" '"roster":[{'
 hasnt_ "attended: no round is recorded through the driver" "$o" "agent:record"
 has   "attended: it SAYS the round was not recorded" "$o" "no round was recorded"
 hasnt_ "LL3 AC1 attended: the hand-out carries no dispatch.declare" "$o" '"declare"'
+hasnt_ "CH39 AC5 attended: the hand-out carries no dispatch.startGroup" "$o" '"startGroup"'
+has   "CH39 M7 attended: ...and nextAction names no such key" "$o" '"nextAction":"dispatch the roster below, one main-loop Workflow call per unit"'
 
 # ---- AC8: the BUILD prompt drops the verbs that refuse without a run-state file — AND still carries
 # ---- the surrounding instruction. The paired positive is the point: an absence assertion passes just
@@ -1401,7 +1439,12 @@ has "F2 the UNATTENDED child prompt orders --dispatch" "$childU" "--dispatch tBF
 has "F2 the UNATTENDED child prompt orders --brief" "$childU" "--brief tBFix"
 has "F2 the UNATTENDED child prompt still says a refusal is BINDING" "$childU" "A REFUSAL FROM IT IS BINDING"
 # TOOL-aLightenedLoop-3 AC2: the main loop ran the first --dispatch before the spawn, so the child is
-# told its write set is declared and to declare only the paths it adds, never to declare it first.
+# told its write set is declared. TOOL-aCountedHours-38 AC7: and to declare nothing for a path it adds,
+# since the commit check admits one nothing holds and names the holder of any other. Against the texts
+# at dcfa9270 the three CH38 rows here red.
+has    "CH38 AC7 the UNATTENDED child prompt says what the commit check does with an added path" "$childU" "names such a path and admits it, or refuses it naming its holder"
+has    "CH38 AC7 ...and that a held path is handed back with its holder" "$childU" "naming each such path and its holder"
+hasnt_ "CH38 AC7 ...and orders no declaration for it" "$childU" "naming only the paths you add"
 has "LL3 AC2 the UNATTENDED child prompt says the main loop declared its write set" "$childU" "The main loop declared this unit's write set"
 hasnt_ "LL3 AC2 the UNATTENDED child prompt no longer orders the first declaration" "$childU" "Declare the write set with"
 has "F2 the ATTENDED child prompt says the recording verbs are unavailable" "$childA" "recording verbs are unavailable"
@@ -1462,9 +1505,11 @@ CHILD_PL='{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s","unitId":"A-tBFix-1
 PL_OK='{"build":{"committed":true,"sha":"abc1234","base":"def5678","why":"","summary":"s"}}'
 read_next_action() { printf '%s\n' "$1" | sed -n 's/^RESULT .*"nextAction":"\([^"]*\)".*/\1/p'; }
 o=$(run_wf "$(printf "$CHILD_PL" '"PL"')" "$PL_OK" "$C")
-has "passLegs: the return's nextAction names the command in backticks, with the builder's base" "$o" '"nextAction":"Run `PL --base def5678` at the main loop before the next dispatch'
+has "passLegs: the return's nextAction names the command in backticks, with the builder's base" "$o" '"nextAction":"Run `PL --base def5678 --at abc1234` in the background at the main loop'
 hasnt_ "passLegs: ...and no relative rev" "$(read_next_action "$o")" 'HEAD~'
-has "passLegs: ...and the pass commit's sha" "$o" 'The pass commit is abc1234, which is HEAD'
+hasnt_ "passLegs: ...and orders no wait before the next dispatch (CH37 AC7)" "$(read_next_action "$o")" 'before the next dispatch'
+has "passLegs: ...but the wait of a dependent unit (CH37 AC7)" "$(read_next_action "$o")" 'A unit that consumes from this one, or declares a file this one declared, waits for the verdict'
+has "passLegs: ...and a red waits for a pass being built in the run's own tree (CH37 M5)" "$(read_next_action "$o")" "While a pass is being built in the run's own tree, a red is fixed after that pass returns."
 has "passLegs: the log names the unit and the command" "$o" 'log:unit A-tBFix-1: pass legs `PL`'
 has "passLegs: the builder is asked for the commit it started from — unattended" "$o" 'return what it prints as `base`'
 printf -v _wfj "$CHILD_ARGS" unattended; pl_none=$(run_wf "$_wfj" "$PL_OK" "$C")
@@ -1476,9 +1521,9 @@ printf -v _wfj "$CHILD_ARGS" attended
 has "passLegs: the builder is asked for the commit it started from — attended" "$(run_wf "$_wfj" "$PL_OK" "$C")" 'return what it prints as `base`'
 # No base, a base that IS the pass commit (one a prefix of the other) and an ill-shaped base all fall
 # back to one sentence, which hands the main loop the rev it read before the dispatch.
-PL_FALLBACK='Run `PL --base <rev>`, where the builder returned no usable base, so `<rev>` is the commit HEAD named before the dispatch, at the main loop'
+PL_FALLBACK=', where the builder returned no usable base, so `<rev>` is the commit HEAD named before the dispatch, in the background at the main loop'
 o=$(run_wf "$(printf "$CHILD_PL" '"PL"')" '{"build":{"committed":true,"sha":"abc1234","why":"","summary":"s"}}' "$C")
-has "passLegs: a return with no base spells the fallback sentence" "$o" "$PL_FALLBACK"
+has "passLegs: a return with no base spells the fallback sentence" "$o" "Run \`PL --base <rev> --at abc1234\`$PL_FALLBACK"
 o=$(run_wf "$(printf "$CHILD_PL" '"PL"')" '{"build":{"committed":true,"sha":"abc1234ff","base":"abc1234","why":"","summary":"s"}}' "$C")
 has "passLegs: a base that is the pass commit itself is not used" "$o" "$PL_FALLBACK"
 o=$(run_wf "$(printf "$CHILD_PL" '"PL"')" '{"build":{"committed":true,"sha":"abc1234","base":"HEAD~1 x","why":"","summary":"s"}}' "$C")
@@ -1487,7 +1532,7 @@ hasnt_ "passLegs: ...and never reaches nextAction" "$(read_next_action "$o")" 'H
 # AC1 — a sha holding a space and a backtick names no commit in nextAction; the return's own field keeps it.
 o=$(run_wf "$(printf "$CHILD_PL" '"PL"')" '{"build":{"committed":true,"sha":"a b`c","base":"def5678","why":"","summary":"s"}}' "$C")
 hasnt_ "passLegs: an ill-shaped sha is absent from nextAction" "$(read_next_action "$o")" 'a b`c'
-has "passLegs: ...which says the pass commit is HEAD" "$(read_next_action "$o")" 'commit, where that file exists. The pass commit is HEAD when the command runs.'
+has "passLegs: ...which says the sha is unusable (CH37 AC7)" "$(read_next_action "$o")" 'Run `PL --base def5678 --at <commit>`, where `<commit>` is the pass commit, whose sha the builder returned unusable, in the background'
 has "passLegs: ...and the return's own sha field keeps the raw value" "$o" '"sha":"a b`c"'
 o=$(run_wf "$(printf "$CHILD_PL" '"PL"')" '{"build":{"committed":false,"sha":"","why":"w","summary":"s"}}' "$C")
 hasnt_ "passLegs: a pass that committed nothing returns no nextAction" "$o" '"nextAction"'
@@ -1550,14 +1595,14 @@ has    "FF3 AC7 ...once the pass's worktree is merged back" "$(read_fold "$o")" 
 # did before the share: the builder's base, the fallback for none and for one prefixing the pass
 # commit, and passBase.
 o=$(run_wf "$(printf "$CHILD_FF3" "$FF3_SPEC" ',"passLegs":"PL"')" "$PL_OK" "$C")
-has    "FF3 AC8 nextAction opens at the builder's usable base" "$(read_next_action "$o")" 'Run `PL --base def5678` at the main loop before the next dispatch'
+has    "FF3 AC8 nextAction opens at the builder's usable base" "$(read_next_action "$o")" 'Run `PL --base def5678 --at abc1234` in the background at the main loop'
 o=$(run_wf "$(printf "$CHILD_FF3" "$FF3_SPEC" ',"passLegs":"PL"')" '{"build":{"committed":true,"sha":"abc1234","why":"","summary":"s"}}' "$C")
 has    "FF3 AC8 ...the fallback for no base" "$o" "$PL_FALLBACK"
 has    "FF3 AC8 ...which the fold's range names too" "$(read_fold "$o")" '--diff-filter=A <rev> abc1234 -- '
 o=$(run_wf "$(printf "$CHILD_FF3" "$FF3_SPEC" ',"passLegs":"PL"')" '{"build":{"committed":true,"sha":"abc1234ff","base":"abc1234","why":"","summary":"s"}}' "$C")
 has    "FF3 AC8 ...the fallback for a base prefixing the pass commit" "$o" "$PL_FALLBACK"
 o=$(run_wf "$(printf "$CHILD_FF3" "$FF3_SPEC" ',"passLegs":"PL","passBase":"fedcba9","writes":"w"')" "$FF3_OK" "$C")
-has    "FF3 AC8 ...and passBase where it travels" "$(read_next_action "$o")" 'Run `PL --base fedcba9` at the main loop with its working directory at '
+has    "FF3 AC8 ...and passBase where it travels" "$(read_next_action "$o")" "Run \`PL --base fedcba9 --at $FF3_SHA\` in the background at the main loop"
 
 # TOOL-aTwinnedPass-1 — `passBase` IS OPTIONAL: the commit a pass starts from. With it the one spawn
 # asks for a runtime-cut worktree, the prompt's first order is the hard reset to it, the unattended
@@ -1605,16 +1650,19 @@ for m in childU childA; do
   hasnt_ "TP1 T3 $m has no worktree paragraph" "${!m}" 'THIS PASS BUILDS IN A WORKTREE OF ITS OWN'
   hasnt_ "TP1 T3 $m returns no branch" "${!m}" '"branch"'
 done
-# T4 — the nextAction takes its base from passBase and runs in the returned worktree.
+# T4 — the nextAction takes its base from passBase, names no worktree path and merges back without
+# waiting (TOOL-aCountedHours-37 AC7).
 o=$(run_wf "${TP_U%\}}"',"passLegs":"PL"}' "$TP_OK" "$C")
-has "TP1 T4 nextAction runs from passBase in the returned worktree" "$(read_next_action "$o")" 'Run `PL --base fedcba9` at the main loop with its working directory at `/w/.claude/worktrees/agent-x1`, before that worktree is merged back'
-has "TP1 T4 ...where the pass commit is HEAD there" "$(read_next_action "$o")" 'which is HEAD there when the command runs'
+has "TP1 T4 nextAction runs from passBase in the background" "$(read_next_action "$o")" 'Run `PL --base fedcba9 --at abc1234` in the background at the main loop'
+has "TP1 T4 ...and a red waits for a pass being built in the run's own tree (CH37 M5)" "$(read_next_action "$o")" "While a pass is being built in the run's own tree, a red is fixed after that pass returns."
+has "TP1 T4 ...and merges the worktree back without waiting" "$(read_next_action "$o")" "Merge the pass's worktree back without waiting for it."
+hasnt_ "TP1 T4 ...naming no worktree path" "$(read_next_action "$o")" '.claude/worktrees'
 hasnt_ "TP1 T4 ...and never the builder's base" "$(read_next_action "$o")" 'def5678'
 # T5 — an ill-shaped branch and worktree reach neither the return nor the nextAction.
 o=$(run_wf "${TP_U%\}}"',"passLegs":"PL"}' '{"build":{"committed":true,"sha":"abc1234","base":"def5678","why":"","summary":"s","branch":"a b","worktree":"rel/w"}}' "$C")
 has "TP1 T5 an ill-shaped branch returns empty" "$(printf '%s\n' "$o" | grep '^RESULT')" '"branch":""'
 has "TP1 T5 an ill-shaped worktree returns empty" "$(printf '%s\n' "$o" | grep '^RESULT')" '"worktree":""'
-has "TP1 T5 ...and nextAction names the path unusable" "$(read_next_action "$o")" 'whose path the builder returned unusable'
+hasnt_ "TP1 T5 ...and nextAction carries neither" "$(read_next_action "$o")" 'rel/w'
 # T6 — the refusals, each before any spawn, and the full sha as the positive control.
 for v in 7 '""' '"abc"' '"ABC1234"' '"fedcba9`"'; do
   o=$(run_wf "$(printf "$TP_PB" "$v")" "$TP_OK" "$C")
@@ -1659,7 +1707,7 @@ for ((i = 0; i < ${#tp4_hostile[@]}; i += 3)); do
   has "TP4 a ${tp4_hostile[i]} branch returns empty (AC2)" "$tp_rs" '"branch":""'
   has "TP4 a ${tp4_hostile[i]} worktree returns empty (AC2)" "$tp_rs" '"worktree":""'
   hasnt_ "TP4 ...and the ${tp4_hostile[i]} worktree reaches no part of the result (AC2)" "$tp_rs" 'worktrees/agent-x1'
-  has "TP4 ...and nextAction names the ${tp4_hostile[i]} path unusable (AC2)" "$(read_next_action "$o")" 'whose path the builder returned unusable'
+  has "TP4 ...and nextAction still orders the check under the ${tp4_hostile[i]} path (AC2)" "$(read_next_action "$o")" 'Run `PL --base fedcba9 --at abc1234` in the background'
 done
 tp_rs=$(run_wf "$TP4_ARGS" "$(render_pass_returns 'agent-x1' '/w/agent-x1')" "$C" | grep '^RESULT')
 has "TP4 the old branch spelling returns empty (AC2)" "$tp_rs" '"branch":""'
@@ -1677,13 +1725,13 @@ o=$(run_wf "$TP4_ARGS" "$(render_pass_returns 'worktree-wf_0d688c69-edb-1' '/w/.
 tp_rs=$(printf '%s\n' "$o" | grep '^RESULT')
 has "TP11 the wf_ branch is carried unchanged (AC2)" "$tp_rs" '"branch":"worktree-wf_0d688c69-edb-1"'
 has "TP11 the wf_ worktree is carried unchanged (AC2)" "$tp_rs" '"worktree":"/w/.claude/worktrees/wf_0d688c69-edb-1"'
-has "TP11 ...and nextAction runs in the wf_ worktree (AC2)" "$(read_next_action "$o")" 'with its working directory at `/w/.claude/worktrees/wf_0d688c69-edb-1`, before that worktree is merged back'
+hasnt_ "TP11 ...and nextAction names no wf_ path (AC2)" "$(read_next_action "$o")" 'wf_0d688c69-edb-1'
 o=$(run_wf "$TP4_ARGS" "$(render_pass_returns 'worktree-wf_0d688c69-edb-1$(id)' '/w/.claude/worktrees/wf_0d688c69-edb-1;id')" "$C")
 tp_rs=$(printf '%s\n' "$o" | grep '^RESULT')
 has "TP11 a hostile wf_ tail's branch returns empty (AC2)" "$tp_rs" '"branch":""'
 has "TP11 a hostile wf_ tail's worktree returns empty (AC2)" "$tp_rs" '"worktree":""'
 hasnt_ "TP11 ...and the hostile wf_ name reaches no part of the result (AC2)" "$tp_rs" 'wf_0d688c69-edb-1'
-has "TP11 ...and nextAction names the hostile wf_ path unusable (AC2)" "$(read_next_action "$o")" 'whose path the builder returned unusable'
+has "TP11 ...and nextAction still orders the check (AC2)" "$(read_next_action "$o")" 'Run `PL --base fedcba9 --at abc1234` in the background'
 tp_rs=$(run_wf "$TP4_ARGS" "$(render_pass_returns 'worktree-wf_x' '/w/.claude/worktrees/wf_x')" "$C" | grep '^RESULT')
 has "TP11 a wf_ branch off the runtime's structure returns empty (AC2)" "$tp_rs" '"branch":""'
 has "TP11 a wf_ worktree off the runtime's structure returns empty (AC2)" "$tp_rs" '"worktree":""'
@@ -1977,7 +2025,8 @@ has    "D ...and the uncovered unit is named as owing a later audit" "$o" 'NOT c
 # hand-out prescribes the callee's own opening order so the file it demands is one the bar accepts.
 has    "D ...and the demanded record carries the Verdict heading check 22 reads" "$o" '## Verdict: CLEAN'
 has    "D ...and the record path at the subject round" "$o" 'memory/builds/tBFix/reviews/<date>-review-A-tBFix-1-spec-audit-round1.md'
-has    "D ...and the resume route" "$o" 'dispatch every unit `bash '"${PFX}${UNATTENDED}/unattended.sh"' --plan tBFix --paths` lists as READY'
+has    "D ...and the resume route" "$o" 'Commit the record, then start the units as `dispatch.startGroup` says, one main-loop Workflow call each, with `dispatch` below. '
+hasnt_ "CH39 M7 ...and nextAction names no unit by its READY grade" "$(printf '%s\n' "$o" | sed -n 's/^RESULT .*"nextAction":"\([^"]*\)".*/\1/p')" 'lists as READY'
 has    "D ...and the note opens HELD" "$o" '"note":"HELD AT HAND-OUT — a clean round with no tracked spec-audit record'
 has    "D ...and dispatch still travels, for the resume route" "$o" '"dispatch":{"scriptPath":"'"${PFX}${KIT}/unattended-unit.js"'"'
 has    "D ...and the withholding is logged" "$o" "hand-out: WITHHELD"
@@ -3563,8 +3612,9 @@ has    "BR13 AC5 a facts cut from another spec throws naming both specs" "$o" "t
 hasnt_ "BR13 AC5 ...before any spawn" "$o" "agent:"
 # ---- TOOL-dFreeFlow-2 AC2-AC5: `divergence` SELECTS THE TYPED BUILDER'S RULE. Under proceed-recorded the
 # ---- prompt orders the record-and-build rule and not the hand-back; under hand-back the prompt, the schema
-# ---- and the spawn options are the base harness's, blob 763faf6e, byte for byte, the text
-# ---- TOOL-dWellOiledMachine-972 left before the divergence rule joined it; a typed call with no
+# ---- and the spawn options are the base harness's, blob 763faf6e, line for line outside the write-set rule
+# ---- TOOL-aCountedHours-38 rewrote, the text TOOL-dWellOiledMachine-972 left before the divergence rule
+# ---- joined it; a typed call with no
 # ---- value, an unknown value and an untyped call with one each throw before any spawn; and the return's
 # ---- `deviations` holds only the unit's own record paths in its own build. Against the typed branch with
 # ---- the base sentence restored, AC2's hand-back row reds; each refusal cut, its AC4 rows; the shape test
@@ -3580,9 +3630,13 @@ hasnt_ "FF2 AC2 ...and not the hand-back sentence" "$_p" "The caller has the spe
 has    "FF2 AC2 ...and the log names the value" "$o" "log:unit A-tBFix-1: divergence proceed-recorded — build.divergence"
 _ff2b=$(mktemp); git -C "$ROOT" cat-file -p 763faf6e4244cd3295c724076fc75358601a125e > "$_ff2b" 2>/dev/null
 _ff2n=${OC_CT/'"divergence":"hand-back",'/}
+# a trace's prompt and options, one prompt line each, without the write-set rule's lines and blank ones
+read_outside_write_rule() { grep -E '^(promptjson|type|isolation):' | sed 's/\\n/\n/g' \
+  | sed -E 's/^(The main loop declared this pass.*The declared write set is `P1`\.).*/\1/' \
+  | grep -vE '^(Before you write a path outside|Write a path outside|Where a path you need is held|$)'; }
 o=$(run_wf "$OC_CT" '{}' "$C"); _b=$(run_wf "$_ff2n" '{}' "$_ff2b")
 has    "FF2 AC3 the base harness 763faf6e is read and spawns" "$(printf '%s\n' "$_b" | grep '^prompt:')" "\`This\` stage runs as the gov-builder agent type"
-same   "FF2 AC3 hand-back: the prompt is the base harness's, byte for byte" "$(printf '%s\n' "$o" | grep '^promptjson:')" "$(printf '%s\n' "$_b" | grep '^promptjson:')"
+same   "FF2 AC3 hand-back: the prompt is the base harness's outside the write-set rule" "$(printf '%s\n' "$o" | read_outside_write_rule)" "$(printf '%s\n' "$_b" | read_outside_write_rule)"
 # the schema reached through the strict double: a return lacking `deviations` survives under both
 _ff2r='{"build":{"committed":true,"sha":"abc1234","why":"","summary":"s"}}'
 same   "FF2 AC3 ...and so are the spawn options and the schema the return is shaped by" \
@@ -3590,16 +3644,22 @@ same   "FF2 AC3 ...and so are the spawn options and the schema the return is sha
   "$(RUN_WF_SCHEMA=strict run_wf "$_ff2n" "$_ff2r" "$_ff2b" | grep -E '^(type|effort|isolation):|^RESULT')"
 _ff2pb='"slug":"tBFix","passBase":"abc1234","writes":"P1",'
 same   "FF2 AC3 ...and with passBase, prompt and options too" \
-  "$(run_wf "${OC_CT/'"slug":"tBFix",'/$_ff2pb}" '{}' "$C" | grep -E '^(promptjson|type|isolation):')" \
-  "$(run_wf "${_ff2n/'"slug":"tBFix",'/$_ff2pb}" '{}' "$_ff2b" | grep -E '^(promptjson|type|isolation):')"
+  "$(run_wf "${OC_CT/'"slug":"tBFix",'/$_ff2pb}" '{}' "$C" | read_outside_write_rule)" \
+  "$(run_wf "${_ff2n/'"slug":"tBFix",'/$_ff2pb}" '{}' "$_ff2b" | read_outside_write_rule)"
 rm -f "$_ff2b"
 # TOOL-dFreeFlow-14 AC15 - the passBase paragraph's proceed-recorded value, the row the hand-back one above
 # lacked a twin of: the prompt admits the unit's own deviation records under the fixture build's build/
 # folder. RED with the ternary collapsed to the hand-back text.
 _p=$(run_wf "${FF2_PR/'"slug":"tBFix",'/$_ff2pb}" '{}' "$C" | grep '^prompt:')
 has    "FF14 AC15 proceed-recorded with passBase: the prompt admits the unit's own deviation records" "$_p" \
-  "Write no path outside it but this unit's own deviation records, \`mem/builds/tBFix/build/<date>-build-A-tBFix-1-deviation-<n>.md\`."
-hasnt_ "FF14 AC15 ...and not the hand-back sentence" "$_p" "Write no path outside it. Where"
+  "This unit's own deviation records, \`mem/builds/tBFix/build/<date>-build-A-tBFix-1-deviation-<n>.md\`, need no declaration."
+# TOOL-aCountedHours-38 AC7 - in a tree of its own no commit check runs, so both worktree prompts name the
+# run-state file whose rows say what other units hold, and neither hands every undeclared path back.
+has    "CH38 AC7 proceed-recorded with passBase: the prompt reads the holders off the build's run-state file" "$_p" "\`mem/builds/tBFix/RUN.md\` in this tree"
+hasnt_ "CH38 AC7 ...and no longer hands every undeclared path back" "$_p" "Write no path outside it"
+_p=$(run_wf "${FF2_PR/'"divergence":"proceed-recorded"'/$'"divergence":"hand-back","passBase":"abc1234","writes":"P1"'}" '{}' "$C" | grep '^prompt:')
+has    "CH38 AC7 hand-back with passBase: the prompt reads the holders off the same file" "$_p" "\`mem/builds/tBFix/RUN.md\` in this tree"
+hasnt_ "CH38 AC7 ...and names no deviation record as undeclared" "$_p" "need no declaration."
 # TOOL-dFreeFlow-14 AC16 - ONE BUILD FOLDER: a spec path opening at `builds/`, with no memory-root prefix, is read
 # inside its build folder as the record prefix reads it, so the fold is ordered over that folder. RED with
 # `buildDir` derived from `indexOf('/builds/')`, under which no fold is returned and the log says the path lies
@@ -4068,11 +4128,11 @@ o=$(run_strict_fa3 "$FA3_NAT" "$_rec"); r=$(read_result_fa5)
 for fa5 in '"chainRecord":"' '--record-round tBFix ' '--subject tBFix-spec-set-r1 ' '--audited \"A-tBFix-1 A-tBFix-2\" ' \
   '--blockers 0 --highs 1' '--finding 7/HIGH/local/A-tBFix-1/A-tBFix-1/2' 'RECORD this round: commit the disposal' \
   '--chain-verdict tBFix' 'CONTINUE: re-invoke this harness with round: 2, auditIds: the ids it names' \
-  'STOP: dispatch the roster below, one main-loop Workflow call per unit; any units its line names after `override specs-audited`' \
+  'STOP: dispatch the roster below in the order and number `dispatch.startGroup` says, one main-loop Workflow call per unit; any units its line names after `override specs-audited`' \
   'HOLD: run the recipe it prints'; do
   has  "FA5 AC11 the hand-out carries: $fa5" "$r" "$fa5"
 done
-hasnt_ "FA5 AC11 ...and dispatches nothing ahead of the verdict" "$r" "dispatch the roster below for every unit that is not one of them"
+hasnt_ "FA5 AC11 ...and dispatches nothing ahead of the verdict" "$r" "for every unit that is not one of them"
 hasnt_ "FA5 AC11 ...and renders no flag it has no row for" "$r" "--sibling"
 build_review_fa3 0 1 1 '[{"id":7}]' "$FA3_A7N"; build_dispose_fa3 0 1 '["A-tBFix-4"]' "[$FA3_P4]" "[$FA3_N7]" '[{"unit":"A-tBFix-2","rev":3}]'
 o=$(run_strict_fa3 "$FA3_NAT" "$_rec"); r=$(read_result_fa5)
@@ -4090,17 +4150,17 @@ o=$(run_strict_fa3 "$FA3_NAT" "$_rec"); r=$(read_result_fa5)
 has    "FA5 S5 the clean round orders its record first" "$r" "WRITE the spec-audit record"
 has    "FA5 S5 ...then the two commands" "$r" "Commit the record, then run \`bash "
 has    "FA5 S5 ...then the verdict" "$r" "--chain-verdict tBFix"
-has    "FA5 S5 ...its own dispatch clause under STOP" "$r" "STOP: dispatch every unit \`"
+has    "FA5 S5 ...its own dispatch clause under STOP" "$r" 'STOP: start the units as `dispatch.startGroup` says'
 
 # AC12: no `disposal` keeps today's hand-out, a promoted case and a no-promotion case, spelled whole.
 build_review_fa3 1 1 0 '[{"id":3}]'; build_dispose_fa3 0 1 '["A-tBFix-4"]' "[$FA3_P4]"; rec BOUNDED >/dev/null
 o=$(run_strict_fa3 "$UNITS" "$_rec"); r=$(read_result_fa5)
 hasnt_ "FA5 AC12 undeclared, promoted: no command" "$r" "chainRecord"
-has    "FA5 AC12 ...and today's sentence" "$r" '"nextAction":"AUDIT the promoted specs before any of them is dispatched: re-invoke this harness with round: 2, auditIds: [\"A-tBFix-4\"] and no subjectRound and no `subjects`, so they take a fresh subject and the resolver scopes to them; dispatch the roster below for every unit that is not one of them."'
+has    "FA5 AC12 ...and today's sentence" "$r" '"nextAction":"AUDIT the promoted specs before any of them is dispatched: re-invoke this harness with round: 2, auditIds: [\"A-tBFix-4\"] and no subjectRound and no `subjects`, so they take a fresh subject and the resolver scopes to them; dispatch the roster below in the order and number `dispatch.startGroup` says, for every unit that is not one of them."'
 build_review_fa3 0 0 0 '[]'; _fa3_d=null; rec CONVERGED >/dev/null
 o=$(run_strict_fa3 "$UNITS" "$_rec"); r=$(read_result_fa5)
 hasnt_ "FA5 AC12 undeclared, no promotion: no command" "$r" "chainRecord"
-has    "FA5 AC12 ...and today's sentence" "$r" '"nextAction":"dispatch the roster below, one main-loop Workflow call per unit"'
+has    "FA5 AC12 ...and today's sentence" "$r" '"nextAction":"dispatch the roster below in the order and number `dispatch.startGroup` says, one main-loop Workflow call per unit"'
 
 # AC13: row 17 holds a retyped address to the review's, and row 18 refuses what would reach a shell. Each
 # RESULT is the helper's, so the `hasnt_` reads the run that helper just made.
@@ -4153,7 +4213,8 @@ has    "FA12 AC1 a dead stage at a held exit is named" "$o" "disposal: NOT done"
 hasnt_ "FA12 AC1 ...and the run returns" $'\n'"$o" $'\nTHROW '
 for fa12 in '--record-round tBFix --subject tBFix-spec-set-r1 --audited "A-tBFix-1 A-tBFix-2"' '--blockers 1 --highs 0' \
   '--chain-verdict tBFix' '--finding <id>/<severity>/<nature>/<spec>[,<spec>]/<unit>/<rev>' \
-  'CONTINUE: re-invoke this harness with round: 2' 'STOP: dispatch every unit' 'HOLD: run the recipe it prints'; do
+  'CONTINUE: re-invoke this harness with round: 2' \
+  '--plan tBFix --paths` and start only the units its `start:` line names, at most two in flight' 'HOLD: run the recipe it prints'; do
   has  "FA12 AC1 the note carries: $fa12" "$r" "$fa12"
 done
 check_order_fa12 "FA12 AC3 the note orders" "$r" "commit the disposal's folds and specs" '--record-round' \
@@ -4224,6 +4285,10 @@ o=$(run_attended_fa15 "${A_UNITS/'"planState":"READY"'/'"planState":"DONE"'}"); 
 has    "FA15 AC9 the undeclared return is that return" "$r" '"roster":[]'
 hasnt_ "FA15 AC9 ...and keeps its keys" "$r" '"nextAction"'
 hasnt_ "FA15 AC9 ...with no command" "$r" '"chainRecord"'
+# The by-hand route of a dead stage carries no `dispatch`. An attended run has no `start:` line, so it keeps the grade.
+build_review_fa3 0 1 1 '[{"id":7}]' "$FA3_A7"; _fa3_d=null
+o=$(run_attended_fa15 "$FA15_A")
+has    "CH39 M7 attended: the by-hand route reads the plan's READY grade" "$(read_field_fa12 note)" '--plan tBFix --paths` lists as READY, one main-loop Workflow call each'
 # AC10's half here: the callee learns the declaration, and an undeclared call holds no key.
 rec CONVERGED >/dev/null
 build_review_fa3 0 1 1 '[{"id":7}]' "$FA3_A7"; build_dispose_fa3 1 0 '[]' '[]' "[$FA3_L7]"
@@ -4581,7 +4646,24 @@ hasnt_ "TW1 AC5 ...and hands out no roster" "$o" '"roster":[{'
 # Counted by reading, not measured by a run: the pass that wrote it runs no suite.
 # RAISED 1141 -> 1144 by TOOL-dQuickFold-5: its 6 `QF5` rows, AC6's one and AC7's five, in place of the three QF2
 # AC2 rows. Counted by reading, not measured by a run: the pass that wrote it runs no suite.
-FLOOR_ASSERTIONS=1144
+# RAISED 1144 -> 1146 by TOOL-aCountedHours-37: its `CH37` rows on the return's `nextAction`, one more on the
+# child's committed pass and one more on T4; every other row it moved keeps its count. Counted by reading, not
+# measured by a run: the pass that wrote it runs no suite.
+# RAISED 1146 -> 1152 by TOOL-aCountedHours-38: its 7 `CH38` rows, three on the shared prompt and four on the two
+# worktree prompts, less the FF14 row whose sentence is gone. Counted by reading, not measured by a run: the
+# pass that wrote it runs no suite.
+# RAISED 1152 -> 1160 by TOOL-aCountedHours-39: its 9 `CH39` rows, seven on the hand-out and two on the file's
+# header, in place of the one row that held the retired sentence. Counted by reading, not measured by a run:
+# the pass that wrote it runs no suite.
+# RAISED 1160 -> 1162 by TOOL-aCountedHours-37's fix pass: its 2 `CH37 M5` rows, one with `passBase` and one
+# without. Counted by reading, not measured by a run: the pass that wrote it runs no suite.
+# RAISED 1162 -> 1169 by TOOL-aCountedHours-39's fix pass: its 4 `CH39 H4` rows on `startGroup` and 3 `CH39 M7`
+# rows, the READY absence and the two attended sentences; six older rows changed their text and keep their count.
+# Counted by reading, not measured by a run: the pass that wrote it runs no suite.
+# RAISED 1169 -> 1174 by TOOL-aCountedHours-39's second fix pass: its `CH39 H4 M2` and `M3` rows, three on
+# `startGroup` and two on the verbs guide; the help page's row is not counted, since an install may lack the page.
+# Counted by reading, not measured by a run: the pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=1174
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

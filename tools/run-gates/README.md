@@ -1,6 +1,6 @@
 # run-gates kit
 
-`gov:kit run-gates@1.78` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
+`gov:kit run-gates@1.79` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
 `run-gates.sh` and asserted EQUAL by `<prefix>/check-kit-versions.sh`. Presence of a marker is not
 agreement between a marker and a constant, and this repo has twice had a half-bumped pair pass a
 presence-only check.
@@ -262,7 +262,7 @@ file that had one, byte-identically, under the markers `<prefix>/lib/resolve-pyt
 | `windows-only-legs.txt` | gov's declaration of the held legs that run natively, one `<leg> TAB <reason>` row each; withheld from the payload |
 | `regen.py` | the generated-output verb behind `--regen`, `--regen-check` and `--regen-list`: it reads the staged `[[generated]]` and `[[regenerate]]` rows of every tracked kit descriptor and regenerates them in stage order, or proves each fresh without writing; see "Generated outputs" below |
 | `pass_legs.py` | the pass-leg declaration: derives which legs a unit pass runs from recorded reds per evidenced second and writes `pass_leg` onto their manifest rows; see "The pass legs" below |
-| `pass-legs.sh` | the pass-leg runner: runs the declared pass legs over one pass's diff through `run-gates.sh`, writes a run record and prints an overrun or a held leg as a finding; see "The pass-leg runner" below |
+| `pass-legs.sh` | the pass-leg runner: runs the declared pass legs over one pass's diff through `run-gates.sh`, in this tree or with `--at` in a copy of a finished commit, writes a run record and prints an overrun or a held leg as a finding; see "The pass-leg runner" below |
 | `pass-leg-evidence.txt` | gov's recorded reds per leg, written by `pass_legs.py --write`; withheld from the payload |
 | `scope-cases.json` | gov's authored cases per `scope_of` child, what `pass_legs.py --scope-prove` plants and expects; withheld from the payload |
 | `scope-proof.txt` | gov's proven `scope_of` pairs, one row per pair with its digest, written by `pass_legs.py --scope-prove`; withheld from the payload |
@@ -732,10 +732,17 @@ and this script pays the one full bar afterwards, in place of the boundary's.
 
 It makes a detached scratch worktree of `<sha>` at `<common-dir>/gate-pm.<pid>`, reads the bar that
 `<sha>` declares (`GOV_GATE_CMD` in `.githooks/gate-env.sh` as committed there, never sourced, else
-`bash <kit>/run-gates.sh`) and runs it with `GATE_FULL=1` through this kit's own
+the `GATE_CMD` `.unattended.conf` declares there when it is not this kit's runner, the pre-push
+hook's default since `TOOL-cFencedWalk-2`, else `bash <kit>/run-gates.sh`) and runs it with `GATE_FULL=1` through this kit's own
 `run-gates.sh --hold`, so it queues on the host turnstile like any other bar. Only three keys of that
 file apply: `GOV_GATE_CMD`, `GATE_SELFTESTS` and `GOV_PYTHON`, and a line naming `GOV_GATE_CMD` in
-any other shape, such as `export GOV_GATE_CMD=…`, is a refusal. Every knob `PM_SCRUB` in
+any other shape, such as `export GOV_GATE_CMD=…`, is a refusal. The `.unattended.conf` declaration
+is read by the hook's own parser, `read_declared_gate_cmd`, carried here byte-identical and never
+sourcing the file (`TOOL-cFencedWalk-7`). Every line there that is neither blank nor a comment must be
+one plain `NAME=value` at column 0, the value double-quoted with no `$`, backtick or backslash inside,
+single-quoted, or one bare word. Any other line, whatever key it sets, refuses on both sides
+(`TOOL-cFencedWalk-10`). A conf that must compute a value names this kit's runner as `GOV_GATE_CMD` in
+`gate-env.sh`, the one bar that needs no declaration. Every knob `PM_SCRUB` in
 `post-merge.sh` lists is dropped and named on one `post-merge: not honoured from the environment:`
 line: the caller's `GIT_DIR` family, interpreter knobs, arm seams, the reuse modes, `GATE_RUN_ID`,
 `GATE_TURNSTILE_HOLDER`, and every knob the pre-push hook scrubs or clears for a bar, which the gov
@@ -1679,7 +1686,7 @@ What the gate does not check: a cost row is the worst reading on record on one n
 never re-measured can sit under its true cost. The sum is the legs run one after another, and a leg
 its guard skips counts in full.
 
-## The pass-leg runner — `pass-legs.sh --base <rev>`
+## The pass-leg runner — `pass-legs.sh --base <rev> [--at <rev>]`
 
 `bash <prefix>/run-gates/pass-legs.sh --base <rev>` runs the declared pass legs over one pass's
 diff (TOOL-aNimbleMend-5). It holds no leg command and no verdict logic: it filters the manifest to
@@ -1752,6 +1759,49 @@ the runner call, so it includes the runner's own start, which no cost row holds.
 What it does not check: whether the declared list is the rule's own output or inside its budget,
 which are `pass_legs.py --check` and `--budget`, and whether a skipped leg's guard is too narrow. It
 scrubs no runner knob beyond the two flags above.
+
+### A finished commit, checked in a copy — `--at <rev>`
+
+`pass-legs.sh --base <rev> --at <rev>` checks a commit in a tree of its own, so the next unit is built in
+this one meanwhile (TOOL-aCountedHours-37). The order of the two is fixed. After the policy switch it:
+
+1. resolves the commit, and exits 2 with nothing run where it names none, or where its tree holds no
+   `pass-legs.sh` at this kit's path;
+2. removes the copies of dead runs, each `<git common dir>/gate-pass.<pid>` whose owner line is this
+   shell's and whose process is gone;
+3. cuts its own copy there, a detached worktree, writes its owner line, and exits 2 where that fails or
+   where a copy it did not make already stands under its process id;
+4. starts the COPY'S `pass-legs.sh --base <base>` with `GATE_LEGS` unset, so the legs, the manifest and
+   the kits are the checked commit's, and passes its output through;
+5. brings the records back, removes the copy and exits with that run's code.
+
+**What comes back** to the caller's git dir, each by a temporary name and a rename: `gate-pass-legs.txt`
+whole, its `head` the checked commit; the run directory its `run_id` names; and this run's ledger rows by
+this rule. A run that wrote no record leaves the caller's as it was and says so.
+
+| The copy's row | Written over the caller's row for that leg |
+|---|---|
+| `fail` or `timeout` | when there is none, or it is at the checked commit, or not at a descendant of it |
+| `ok` or `retried` | only when it is red, at the checked commit or an ancestor of it |
+
+So a red closes when its fix is seen green in a later copy, and a green of one pass branch closes no red of
+another. `gate-last-failure.txt` and the `gate-full-green` stamp are the copy's and go with it.
+
+**The copy is removed** after a green, a red, and an INT, TERM or HUP: the run in it is its own process
+group, which gets TERM and ten seconds to empty. A KILL runs no trap, so step 2 of the next `--at` run
+removes that copy. One that git cannot remove is a `pass-legs: NOTE` line and moves no exit code.
+
+**The owner line** is the file `gate-owner` in the copy's git dir: the host, the system, the user and the
+mount at `/`, which tells one Windows shell install or container from another. A failed `kill -0` also
+means a live process this shell cannot see, so step 2 compares that line before it asks the process id. A
+copy with another line, or with none, stays and is named in a `pass-legs: NOTE` line.
+
+What `--at` does not check: a file the commit does not hold, since an ignored or untracked file of the
+caller's tree is absent from the copy; two checks that end at the same moment, where the later rename wins
+and one ledger row can be lost until the closing bar; a dead run whose process id another process took,
+whose copy stays until that one ends; whether the check in a copy kept for its owner line is over; two
+shells with one owner line that cannot see each other's processes, as two process namespaces with one host
+name, user and root mount, where the process id alone decides; and that a unit depending on the checked one waited.
 
 ### The shell scans — `pass_shell.py --base <rev>`
 
@@ -1831,13 +1881,15 @@ red leg in manifest order, then a summary:
 GATE attr  <leg>  INHERITED · offenders <n> · at <R8> · passes
 GATE attr  <leg>  MIXED · inherited <i> · own <o> · at <R8> · blocks
 GATE attr  <leg>  OWN · <reason> · blocks
+GATE attr  <leg>  ENVIRONMENT · <reason> · passes
 GATE attr  <leg>  CONTENDED · timed out after <n>s; not re-run at R · blocks
 GATE attr  <leg>  DEAD PROBE · <reason> · blocks
 attributed <N> of <M> red legs against <R8>[ · DEAD PROBE <k>] · verdict.blocks <value>[, none handed] · <b> blocking[ · <c> from the cache]
 ```
 
 An INHERITED or MIXED line whose verdict the attribution cache answered adds `· from R's cached run
-<run id>` before its `passes` or `blocks`, and an OWN one reads `green at R, cached from run <run id>`.
+<run id>` before its `passes` or `blocks`, and an OWN one reads `green at R, cached from run <run id>`
+and then what the control found.
 
 The same rows land in the run record as `attribution`, TAB-separated: leg, verdict, inherited, own,
 the full `R` sha, age, owner sha8, owner id, blocks, reason — the reason LAST, the three age columns
@@ -1850,7 +1902,13 @@ names — a run that edited its grader cannot vouch for any verdict. **CONTENDED
 ceiling fired (124 under a positive bound, or 137 under one whose seconds reached it); it is not
 re-run. **OWN** when `R` has no row for the leg, its argv differs from `R`'s, the diff touches its
 COMPARATOR — every tracked file under the directory of a tracked file in its argv or in `R`'s
-`signature`, plus each tracked root-level file those files' bytes name — or it is green at `R`.
+`signature`, plus each tracked root-level file those files' bytes name — or it is green at `R` and
+the CONTROL does not clear it. The control runs the leg once more at L's own commit, on L's
+own branch where it has one, in the `R` worktree moved there and cleaned: green there too is
+**ENVIRONMENT**, a red only content the commit does not hold causes (an adopter's nested worktrees, a
+generated file), and it lands wherever an INHERITED red lands. It runs only when the tracked tree equals `HEAD`; a dirty one, a control red
+or past its ceiling stays OWN and says which. A comparator hit reads OWN before any control runs,
+which is the safe direction and deliberate.
 **DEAD PROBE** when `R` cannot answer, including an `R` run the whole-run wall cuts, or when the
 leg's own output at L normalises to nothing. Otherwise **INHERITED** or **MIXED**, by the rule below.
 
@@ -1880,7 +1938,8 @@ id found at `<common dir>/gate-run/<run>` or a linked worktree's `<common dir>/w
 never a path the entry spells; that record's `header` names the sha, `tree_clean yes` and the entry's
 `root`; its leg row at `index` holds the entry's status and rc; and its output copy, and a failed
 entry's `<key>.out`, hash to the entry's `digest`. Anything else, a version-1 entry without the two
-fields included, is a miss. So a planted entry alone no longer answers. `ok` reads OWN, `fail` is rule 5,
+fields included, is a miss. So a planted entry alone no longer answers. `ok` goes to rule 3's
+control, OWN or ENVIRONMENT (TOOL-cFencedWalk-1), `fail` is rule 5,
 guards included, over L's run-record output and the cached one (TOOL-dEarlyRed-8): each copy is read
 past its `# run-gates | leg NAME | exit RC` header line and normalised over its own bar's root, a
 cached body that normalises to nothing reads DEAD PROBE naming R's exit and the cached run, then an
@@ -1913,7 +1972,8 @@ durations and trailing whitespace, and nothing else: an unknown variation reads 
 WHAT IT DOES NOT CHECK: the comparator reads each grader's own directory and the root files its
 bytes name, so a module imported from ANOTHER directory, or a conf named only at run time, is outside
 it; an edit there that hides the run's own offender can read INHERITED. An untracked file is
-invisible to the diff. A repository at a very deep path on Windows may fail to make the worktree,
+invisible to the diff; the control shows the commit green without it and never names it. A leg that
+passes once in a clean checkout reads ENVIRONMENT and lands, flaky or not. A repository at a very deep path on Windows may fail to make the worktree,
 which reads every red DEAD PROBE rather than guessing.
 
 ### The age of an INHERITED red — `GATE_INHERITED_RED_MAX_AGE=<n>`
@@ -1944,6 +2004,7 @@ does `GATE_ATTRIBUTE`. Each attributed red's class is joined to `block` or `pass
 | MIXED | pass | block | block |
 | CONTENDED | pass | block | block |
 | INHERITED | pass | pass | block |
+| ENVIRONMENT | pass | pass | block |
 | DEAD PROBE | block | block | block |
 | no row, or an unknown class | block | block | block |
 
@@ -1955,8 +2016,8 @@ list, so a diff that edits the table reads every red OWN.
 `python verdict_flow.py route --run <run dir>` joins each red to one route by its class and writes the
 routing record `<run dir>/routing` (leg, class, blocks, route, judgment, next): a red whose same-tree
 re-run reads `ok` routes `flakes`, ahead of every other row; a passing red routes
-`ask`; a blocking OWN or MIXED red `attribute`, the tester's; CONTENDED `quiet-rerun`; DEAD PROBE, or a
-red the attribution omits, `probe-repair`; INHERITED `fix-unit`. The unattended driver's `gates-green`
+`ask`; a blocking OWN or MIXED red `attribute`, the tester's; CONTENDED `quiet-rerun`; DEAD PROBE, a
+blocking ENVIRONMENT, or a red the attribution omits, `probe-repair`; INHERITED `fix-unit`. The unattended driver's `gates-green`
 runs it on every red bar it reads. `verdict_flow.py judge --run <run dir> --leg <name> --judgment
 <word>` records the tester's `code-miss` or `spec-wrong` on an `attribute` row and fills `next` by
 `verdict.red-route`; it reads the judgments through the loop kit's `loop_lib.py items --tag`, the verb

@@ -153,7 +153,7 @@
         "lexicon naming predicates"
       ],
       "layer": "layer.roles",
-      "role-sha": "c9d6e4213e6b",
+      "role-sha": "139f33462dfd",
       "shapes": [
         "per-unit"
       ],
@@ -189,7 +189,7 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "81a167fd33da",
+      "role-sha": "cf772fe5a147",
       "shapes": [
         "single"
       ],

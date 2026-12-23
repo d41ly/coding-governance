@@ -40,7 +40,7 @@
 #   unattended.sh --record-round <slug> --subject <s> --audited "<ids>" --blockers <b> --highs <h> [--finding <row>]... [--sibling <unit>@rev-<n>]...   # append one spec-audit round, no run-state file needed
 #   unattended.sh --record-round <slug> --owner-stop <path>        # append the owner's stop, citing a tracked record under the build's prompts/ folder
 #   unattended.sh --chain-verdict <slug>                           # CONTINUE, STOP or HOLD, derived from that record and the roster; writes nothing
-#   unattended.sh --check-commit <message file>                    # from commit-msg: refuse an open pass's undeclared staged path
+#   unattended.sh --check-commit <message file>                    # from commit-msg: refuse an open pass's staged path another open pass holds
 #   unattended.sh --check-specs <slug> <unit> [<unit> ...]   # --dispatch's spec-file refusals, before the spec commit
 #   unattended.sh --claims [--with-key]                            # every run claim and lease on the remote: name, node or fleet tag, status, beat-age-s, verdict[, key]
 #   unattended.sh --lease acquire|renew|release|take-over|offer <kind> <name> [<sub>] [--witness <sha>] [--as <status>] [--for draw] [--to <fleet tag>[/<session>]]   # one lease of a build, unit, cadence run or request, by compare-and-swap; one line
@@ -106,7 +106,7 @@ set -u
 if [ -n "${EPOCHREALTIME:-}" ]; then DRIVER_T0_US=${EPOCHREALTIME//[!0-9]/}
 else printf -v DRIVER_T0_US '%(%s)T' -1; DRIVER_T0_US="${DRIVER_T0_US}000000"; fi
 readonly DRIVER_T0_US
-KIT_UNATTENDED_VERSION=1.155 # gov:kit unattended@1.155 — kit identity; set HERE, never from .unattended.conf
+KIT_UNATTENDED_VERSION=1.156 # gov:kit unattended@1.156 — kit identity; set HERE, never from .unattended.conf
 
 # ------------------------------------------------------------------------------ the dereference pin
 # A sha is a NAME, and turning a name into bytes or into ancestry happens in the run's own object
@@ -10121,6 +10121,145 @@ check_owner_disposition() { # slug -> 0 where the ending line's disposed field r
   _od_why="the owner's disposition reads ${_ex_disp:-unrecorded}"
   return 1
 }
+# TOOL-aCountedHours-39 - THE UNITS A RUN MAY START NOW, printed by `--plan --paths` as one `start:` line.
+# At most START_LANES units are in flight, the open passes counted. A READY unit joins in build order unless a
+# unit of an earlier order still blocks it, a producer of its build is unfinished, it declares no path beside
+# another unit, or `check_path_held` finds one of its paths held. `held:` names the first unit kept out.
+# THE LINE NAMES AND DOES NOT DECIDE: `--dispatch` runs every refusal of its own for each unit.
+# EVERY open key holds its paths, as `--dispatch` compares them, while a unit is IN FLIGHT by its current key
+# alone. The build's own README is left out on both sides, since a pass changes only its generated regions.
+# The generator pairing is asked both ways round, since `check_path_held` reads the index in its rows alone.
+# WHAT IT DOES NOT SEE: a check still running over a committed pass, a file one unit reads while the other
+# changes it with no edge declared, and the refusals `--dispatch` makes of an ask's hold or an edge's shape.
+# Nor whether a unit in flight still has a running call: a pass that ended with no commit, or whose commit waits
+# on its own branch, keeps its lane and its paths until it is merged, dispatched again and committed, or deferred.
+START_LANES=2
+read_start_writes() { # spec path... -> `<spec>` TAB its declared words, each in backticks, one line per spec; 1 with the reason last
+  local _py _d
+  if ! _py=$(resolve_python 2>/dev/null) || [ -z "$_py" ] \
+     || ! _d=$(resolve_kit_dir "$_py" memory-tree design_lib.py "$KIT_DIR" 2>/dev/null) || [ -z "$_d" ]; then
+    echo "no memory-tree kit's design_lib.py resolves beside this kit"
+    return 1
+  fi
+  printf '%s\n' "$@" | "$_py" -B -c 'import pathlib, sys
+here = pathlib.Path(sys.argv[1])
+top = next((d for d in (here, *here.parents) if (d / ".git").exists()), here)
+sys.path.insert(0, str(top / sys.argv[2]))
+import design_lib
+rows = []
+for rel in sys.stdin.buffer.read().decode("utf-8").splitlines():
+    try:
+        text = pathlib.Path(sys.argv[3], rel).read_text(encoding="utf-8")
+    except (OSError, ValueError) as exc:
+        sys.exit("%s does not read: %s" % (rel, exc))
+    rows.append(rel + "\t" + " ".join("`%s`" % w for w in design_lib.extract_spec_head(text)["writes"] or []) + "\n")
+sys.stdout.buffer.write("".join(rows).encode("utf-8"))' \
+    "$KIT_DIR" "$_d" "$ROOT" 2>&1
+}
+# `check_path_held` reads an index pair only where its index half overlaps a declared path of its rows, so it
+# answers the same over this shorter list, at one walk of the pairs per call here and not one per path asked.
+derive_touched_pairs() { # paths · index pairs -> the pairs whose index half overlaps one of the paths, left in _tp
+  local _tp_g _tp_p
+  _tp=""
+  for _tp_g in $2; do
+    for _tp_p in $1; do overlaps "${_tp_g%%:*}" "$_tp_p" && { _tp="$_tp $_tp_g"; break; }; done
+  done
+}
+print_start_line() { # run-state file · the table as `unit` TAB id TAB state lines -> the `start:` line, or nothing without a live run
+  local rel="$1" table="$2" rdme cur line id st spec held="" flight="" group="" taken="" free
+  local known=" " open="" cands="" ask="" out others own u q p r
+  local -a rows=()
+  local -A ords=() block=() eats=() words=()
+  [ -f "$rel" ] || return 0
+  read_recorded_phase "$rel" >/dev/null
+  case "$_fact" in LANDED|ABORTED) return 0 ;; esac
+  normpath "${rel%/RUN.md}/README.md" >/dev/null; rdme=$_np
+  [ -r "$rel" ] || { echo "start: none · unreadable: $rel"; return 0; }
+  # `cur` holds each unit's last key, so an open row found in it is a unit in flight, and an id found in
+  # it has a dispatch row. `taken` is `<unit> <paths>` per open key, then per unit of the group.
+  cur=$'\n'$(read_pass_declarations "$rel" current)$'\n'
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    u=${line#* dispatch · item }; u=${u%% · reason *}; u=${u#* }
+    own=""
+    for p in ${line#* · reason }; do normpath "$p" >/dev/null; [ "$_np" = "$rdme" ] || own="$own $_np"; done
+    taken="$taken$u ${own# }"$'\n'
+    case "$cur" in *$'\n'"$line"$'\n'*) case " $flight " in *" $u "*) ;; *) flight="${flight:+$flight }$u" ;; esac ;; esac
+  done < <(read_open_passes "$rel" 2>/dev/null)
+  set -- $flight; free=$((START_LANES - $#))
+  [ "$free" -gt 0 ] || { echo "start: none · in flight: $flight"; return 0; }
+  while IFS= read -r line; do
+    case "$line" in unit$'\t'*) id=${line#*$'\t'}; st=${id#*$'\t'}; id=${id%%$'\t'*} ;; *) continue ;; esac
+    known="$known$id "
+    spec=${SPEC_PATH[$id]:-}; [ -n "$spec" ] || continue
+    case "${SPEC_ST[$spec]:-}" in CLOSED|WONTDO) continue ;; esac
+    check_unit_deferred "$rel" "$id" "${SPEC_ST[$spec]:-}" && continue
+    order_verb_of "$spec" >/dev/null
+    case "$_order_verb" in MALFORMED\ *) echo "start: none · unreadable: $spec spells [${_order_verb#MALFORMED }] as its order"; return 0 ;; esac
+    ords[$id]=$_order_verb
+    case "$cur" in *" $id · reason "*) ;; *) [ -z "$_order_verb" ] || open="$open $id" ;; esac
+    case "$st: $flight " in READY:*" $id "*) ;; READY:*) cands="$cands $id" ;; esac
+  done <<<"$table"
+  # The first `free` blockers are enough: the group is never that large while a unit is asked.
+  for id in $cands; do
+    [ -z "${ords[$id]}" ] || for u in $open; do
+      [ "${ords[$u]}" -lt "${ords[$id]}" ] || continue
+      block[$id]="${block[$id]:-} $u"
+      set -- ${block[$id]}; [ $# -lt "$free" ] || break
+    done
+    set -- ${block[$id]:-}; [ $# -ge "$free" ] || ask="$ask ${SPEC_PATH[$id]}"
+  done
+  if [ -n "$ask" ]; then
+    while IFS= read -r line; do spec=${line%%$'\t'*}; u=${line#*$'\t'}
+      [ -n "$u" ] && [ -z "${eats[$spec]:-}" ] || continue
+      case "$known" in *" $u "*) ;; *) continue ;; esac
+      p=${SPEC_PATH[$u]:-}
+      case "${p:+${SPEC_ST[$p]:-}}" in CLOSED|WONTDO) ;; *) eats[$spec]=$u ;; esac
+    done < <(read_consumes_from --scan $ask)
+    own=""; for spec in $ask; do [ -n "${eats[$spec]:-}" ] || own="$own $spec"; done
+    if [ -n "$own" ]; then
+      if ! out=$(read_start_writes $own); then echo "start: none · unreadable: ${out##*$'\n'}"; return 0; fi
+      mapfile -t rows <<<"${out//$'\r'/}"
+      for line in "${rows[@]}"; do case "$line" in *$'\t'*) words[${line%%$'\t'*}]=${line#*$'\t'} ;; esac; done
+    fi
+  fi
+  for id in $cands; do
+    set -- $group; [ $# -lt "$free" ] || break
+    spec=${SPEC_PATH[$id]}; r=""
+    for u in ${block[$id]:-}; do case " $group " in *" $u "*) ;; *) r="after $u"; break ;; esac; done
+    [ -n "$r" ] || [ -z "${eats[$spec]:-}" ] || r="consumes ${eats[$spec]}"
+    if [ -z "$r" ]; then
+      own=""
+      for p in $(read_path_tokens <<<"${words[$spec]:-}"); do normpath "$p" >/dev/null; [ "$_np" = "$rdme" ] || own="$own $_np"; done
+      own=${own# }; others=""
+      while IFS= read -r line; do case "$line" in ""|"$id "*) ;; *) others="$others$line"$'\n' ;; esac; done <<<"$taken"
+      if [ -n "$others" ] && [ -z "$own" ]; then r="declares no path"
+      elif [ -n "$others" ]; then
+        derive_touched_pairs "$others" "$GENERATED_INDEXES"
+        for p in $own; do
+          check_generated_output "$p" "$GENERATED_INDEXES" && continue
+          check_path_held "$p" "${others%$'\n'}" "" "$_tp" || continue
+          case "$_ph" in "declared by "*) r="shares $p with ${_ph#declared by }" ;; *) r="$p is $_ph" ;; esac
+          break
+        done
+        derive_touched_pairs "$own" "$GENERATED_INDEXES"
+        [ -n "$r" ] || while IFS= read -r line; do
+          u=${line%% *}
+          # A unit of the group that declares no path proves nothing, so none starts beside it.
+          [ -n "${line#* }" ] || { r="$u declares no path"; break; }
+          [ -n "$_tp" ] || continue
+          for q in ${line#* }; do
+            check_generated_output "$q" "$GENERATED_INDEXES" && continue
+            check_path_held "$q" "$id $own" "" "$_tp" && { r="$q of $u is $_ph"; break 2; }
+          done
+        done <<<"${others%$'\n'}"
+      fi
+    fi
+    if [ -n "$r" ]; then [ -n "$held" ] || held="$id ($r)"; continue; fi
+    group="${group:+$group }$id"; taken="$taken$id $own"$'\n'
+  done
+  echo "start: ${group:-none} · in flight: ${flight:-none}${held:+ · held: $held}"
+}
 verb_plan() { # slug
   local slug="$1" dir specs spec id st state miss nmiss=0 _ar_id _ar_sum _rev
   # THE ENGINE'S HAND-OVER (TOOL-dDeclaredLoop-7), collected by the loops below and read ONCE at the
@@ -10342,6 +10481,9 @@ ASKROWS
     printf '%s' "$_ho"
     return 0
   fi
+  # THE UNITS A RUN MAY START NOW, under `--paths` alone for `spec-disposal:`'s reason, and below the return
+  # above, so the engine's own call never pays for it (TOOL-aCountedHours-39).
+  [ -z "$PLAN_PATHS" ] || print_start_line "$_runmd" "$_ho"
   # ONE ENGINE CALL. Its `invalid-input` exits 2 and still prints its line, so the status is not read.
   # TOOL-dDeclaredLoop-14 S5 - its SECOND line is the frontier, the stand-in for `next` returning it,
   # printed beneath `next:` as `frontier:` with the tags space-separated or `none`. An engine that does
@@ -11019,7 +11161,8 @@ verb_abort() { # slug · reason · code
     return 1
   fi
   # TOOL-dDerivedDocket-24 S7 - "the red is outside the mandate" is the same claim an override on
-  # `gates-green` makes, and it is backed by the same record or refused: every red leg INHERITED, on
+  # `gates-green` makes, and it is backed by the same record or refused: every red leg INHERITED or
+  # ENVIRONMENT, on
   # a bar that ran at HEAD over a clean tree that did not move.
   if [ "$code" = gate-red-out-of-scope ]; then
     check_inherited_override "$rel" "--abort --code gate-red-out-of-scope" || return 1
@@ -11182,7 +11325,7 @@ run_hold() { # slug · code · until · reason · reaped · unreachable · pendi
   fi
   # TOOL-dDeclaredLoop-17 S5 - THE RED ATTRIBUTION JOINED TO THE HOLD. `inherited-red` is a claim about
   # the bar, so the runner's attribution decides it and never the code the run types: the record the
-  # `gates-run` fact names must read every red leg INHERITED, under the `record-only` tie, because the
+  # `gates-run` fact names must read every red leg INHERITED or ENVIRONMENT, under the `record-only` tie, because the
   # hold line the close prints has the run commit its staged records before it holds.
   if [ "$code" = inherited-red ]; then
     check_inherited_override "$rel" "--hold --code inherited-red" record-only || return 1
@@ -14168,7 +14311,7 @@ run_verdict_route() { # run dir · slug
 #   the verdict reads tree_moved yes                  moved   UNMET, naming the move
 #   no usable record (see below)                      none    UNMET exactly as before this unit
 #   every row's `blocks` reads pass, at any age        land    MET, a gates-inherited fact
-#   every red INHERITED, one reading block             hold    UNMET, the hold line
+#   every red INHERITED or ENVIRONMENT, one blocking   hold    UNMET, the hold line
 #   anything else                                      other   UNMET, the attribution lines
 #
 # A USABLE RECORD is a RED verdict with no wall breach and `tree_moved no`, beside an attribution
@@ -14177,11 +14320,13 @@ run_verdict_route() { # run dir · slug
 # `verdict.blocks` value this driver handed it (TOOL-dWitnessedBar-3 S5); anything but `pass` blocks.
 # THE AGE DECIDES NO ROW (TOOL-dUnstuckLanding-16 S3): an aged leg, and one whose age is unproven,
 # land like any other. GR_AGED names the legs whose age reads `aged` — never an unproven one, since
-# nothing proves it aged — for the BLOCKER escalation and the MET line.
-GR_STATE=none; GR_LEGS=""; GR_WHY=""; GR_AGED=""
-read_gates_record() { # run dir · policy -> GR_STATE, GR_LEGS and GR_AGED (comma-joined) and GR_WHY
+# nothing proves it aged — for the BLOCKER escalation and the MET line. GR_ENV names the ENVIRONMENT
+# legs, green at R and at their own commit in a clean checkout (TOOL-cFencedWalk-1), for the same line;
+# `write_inherited_asks` files none for them, because no commit at R owns one.
+GR_STATE=none; GR_LEGS=""; GR_WHY=""; GR_AGED=""; GR_ENV=""
+read_gates_record() { # run dir · policy -> GR_STATE, GR_LEGS, GR_AGED and GR_ENV (comma-joined) and GR_WHY
   local d=$1 pol=$2 v tm fl wb n=0 inh=0 pass=0 leg ver age blk
-  GR_STATE=none; GR_LEGS=""; GR_WHY=""; GR_AGED=""
+  GR_STATE=none; GR_LEGS=""; GR_WHY=""; GR_AGED=""; GR_ENV=""
   if [ -z "$d" ] || [ ! -f "$d/verdict" ]; then
     GR_WHY="the bar left no run record under the id this driver pinned"; return 0
   fi
@@ -14202,7 +14347,10 @@ read_gates_record() { # run dir · policy -> GR_STATE, GR_LEGS and GR_AGED (comm
     n=$((n + 1)); GR_LEGS="$GR_LEGS${GR_LEGS:+,}$leg"
     [ "$blk" = pass ] && pass=$((pass + 1))
     [ "$age" = aged ] && GR_AGED="$GR_AGED${GR_AGED:+,}$leg"
-    [ "$ver" = INHERITED ] && inh=$((inh + 1))
+    case "$ver" in
+      INHERITED)   inh=$((inh + 1)) ;;
+      ENVIRONMENT) inh=$((inh + 1)); GR_ENV="$GR_ENV${GR_ENV:+,}$leg" ;;
+    esac
   done < "$d/attribution"
   if [ "$n" = 0 ] || [ "$n" != "${fl:-}" ]; then
     GR_WHY="the attribution names $n red leg(s) and the verdict counts ${fl:-none} failed"; return 0
@@ -14210,7 +14358,7 @@ read_gates_record() { # run dir · policy -> GR_STATE, GR_LEGS and GR_AGED (comm
   if [ "$pass" = "$n" ]; then GR_STATE=land; return 0; fi
   if [ "$inh" = "$n" ]; then GR_STATE=hold; return 0; fi
   GR_STATE=other
-  GR_WHY="a red leg blocks under verdict.blocks ${pol:-every-red} and not every red is INHERITED, so this red is the run's to fix"
+  GR_WHY="a red leg blocks under verdict.blocks ${pol:-every-red} and not every red is INHERITED or ENVIRONMENT, so this red is the run's to fix"
   return 0
 }
 
@@ -14283,7 +14431,7 @@ print_gate_backstop() { # where the bound came from -> the line, from GB_SUM and
 }
 
 # ---- THE AUTO-FILE, DARK UNTIL `ASKS_CMD` IS DECLARED. S10.
-# Every INHERITED leg gets an OWNER ON THE RECORD: one ask in the build's own `BACKLOG.md`, a SEV row
+# Every leg that passes but an ENVIRONMENT one gets an OWNER ON THE RECORD: one ask in the build's own `BACKLOG.md`, a SEV row
 # and a KEEP row, in the grammar the memory-tree kit's parser reads. This driver is shell and has no
 # declared route to that kit's Python renderers, so it writes the rows in their grammar and has the
 # parser, reached through `ASKS_CMD` in call shape 1 with no `--at` (the rows are staged and exist at
@@ -14690,6 +14838,7 @@ write_inherited_asks() { # slug · R · run dir
   # has an owner on the record. Its text names the class, `inherited red` for an INHERITED one.
   while IFS=$'\t' read -r leg ver _ _ _ age own8 ownid blk _; do
     [ "$blk" = pass ] || continue
+    [ "$ver" != ENVIRONMENT ] || continue   # no commit at R owns it (TOOL-cFencedWalk-1)
     cls=${ver,,}
     # THE SEV OWED: BLOCKER for an aged leg, HIGH for every other one, an unproven age included.
     sev=HIGH; [ "$age" = aged ] && sev=BLOCKER
@@ -15055,7 +15204,7 @@ write_pin_ask() { # slug · R -> at most one line: the slot's state, or the ask 
 # ---- S7: THE TWO ESCAPE ROUTES, BACKED BY THE ATTRIBUTION OR REFUSED.
 # `--close --override gates-green` and `--abort --code gate-red-out-of-scope` are the two ways a run
 # can say "that red is not mine" without the bar agreeing. Both are refused unless the attribution
-# record the `gates-run` fact names reads EVERY red leg INHERITED, and it counts only when its header
+# record the `gates-run` fact names reads EVERY red leg INHERITED or ENVIRONMENT, and it counts only when its header
 # shows `head` equal to HEAD and `tree_clean yes` and its verdict shows `tree_moved no`. An override
 # runs no bar — the item is skipped — so the record is always an EARLIER one, and those three fields
 # are what tie it to the tree being closed: an all-INHERITED record from before the run committed its
@@ -15093,13 +15242,13 @@ check_inherited_override() { # run-state file · the verb as the refusal names i
       while IFS=$'\t' read -r leg ver _; do
         [ -n "$leg" ] || continue
         n=$((n + 1))
-        [ "$ver" = INHERITED ] || { why="its attribution reads $leg $ver"; break; }
+        case "$ver" in INHERITED|ENVIRONMENT) : ;; *) why="its attribution reads $leg $ver"; break ;; esac
       done < "$d/attribution"
       [ -n "$why" ] || [ "$n" -gt 0 ] || why="its attribution record names no red leg"
     fi
   fi
   [ -z "$why" ] && return 0
-  fail 83 "$verb is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED on the tree being closed, so gates-green must run on HEAD first; the condition that failed: $why"
+  fail 83 "$verb is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED or ENVIRONMENT on the tree being closed, so gates-green must run on HEAD first; the condition that failed: $why"
   return 1
 }
 
@@ -15236,7 +15385,7 @@ write_gates_staged() { # the bar's run record dir · paths staged beside the rec
 # TOOL-dUnstuckLanding-13 S3 - THE ATTRIBUTION GUARD ON `owner-landing`. "Only the landing remains"
 # is a claim about the bar, so it is backed by the bar's own record: a GREEN verdict tied to this
 # tree is admitted here, and anything else - a red, an untied or dirty bar, no bar at all - goes to
-# `check_inherited_override`, whose fail 83 admits only an all-INHERITED red. An OWN red is the
+# `check_inherited_override`, whose fail 83 admits only a red whose every leg is INHERITED or ENVIRONMENT. An OWN red is the
 # run's to fix, never a finished landing waiting for an owner. WHAT IT DOES NOT BUY is what that function's header states: the run
 # writes both records under its own uid.
 check_handoff_bar() { # run-state file -> 0 when owner-landing is admitted; 1 after fail 83
@@ -16632,7 +16781,7 @@ dod_met() { # slug · run-state file · item · checker
           # TOOL-dDerivedDocket-24 S6 - THE DECISION TABLE over this bar's own record;
           # `read_gates_record` states it, first matching row wins. Every red row reading `pass`, at
           # any age, is MET (TOOL-dWitnessedBar-3 S5, TOOL-dUnstuckLanding-16); every red INHERITED
-          # and one blocking is UNMET and prints the hold line the Skill acts on; anything else is
+          # or ENVIRONMENT and one blocking is UNMET and prints the hold line the Skill acts on; anything else is
           # UNMET with the attribution lines. The MET line names the aged legs, whose asks are BLOCKER.
           # TOOL-dWitnessedBar-3 S6 - every red bar read here is ROUTED first, its routing record
           # written beside the attribution, each route printed.
@@ -16669,9 +16818,10 @@ dod_met() { # slug · run-state file · item · checker
             land|hold|other)
               # S10 - an owner on the record for every red that passes, on every path whose record is usable.
               write_inherited_asks "$slug" "$_gr" "$_gdir"
+              _grenv=""; [ -z "$GR_ENV" ] || _grenv="ENVIRONMENT, green at its own commit in a clean checkout: $GR_ENV"
               if [ "$GR_STATE" = land ]; then
                 GG_RUN_FACT="$_gid ${_gh:0:8}"
-                GG_INH_FACT="${_gr:0:8} $GR_LEGS"
+                GG_INH_FACT="${_gr:0:8} $GR_LEGS${GR_ENV:+ · ENVIRONMENT $GR_ENV}"
                 write_gates_staged "$_gdir" "$WI_STAGED"
                 if [ -z "$GP_MAX_AGE" ]; then
                   _gesc="no age bound is declared, so no leg is aged and nothing is escalated"
@@ -16680,14 +16830,14 @@ dod_met() { # slug · run-state file · item · checker
                 else
                   _gesc="none aged past the ${GP_MAX_AGE}-landing age bound"
                 fi
-                DOD_OUT="gates-green MET over a red every row of which passes under verdict.blocks $GP_POLICY: $GR_LEGS red at ${_gr:0:8}; $_gesc"
+                DOD_OUT="gates-green MET over a red every row of which passes under verdict.blocks $GP_POLICY: $GR_LEGS red at ${_gr:0:8}${_grenv:+; $_grenv}; $_gesc"
                 check_red_fixes_seen "$slug" "$rel" || return 1
                 return 0
               fi
               if [ "$GR_STATE" = hold ]; then
                 # TOOL-dDeclaredLoop-17 S6: the hold's join reads this set, as the hand-off's does.
                 write_gates_staged "$_gdir" "$WI_STAGED"
-                _hold="$GR_LEGS red at ${_gr:0:8}, INHERITED; verdict.blocks=$GP_POLICY"
+                _hold="$GR_LEGS red at ${_gr:0:8}, INHERITED${_grenv:+ or $_grenv}; verdict.blocks=$GP_POLICY"
                 DOD_OUT="hold · inherited-red · until probe gate · $_hold"
                 [ -z "$GR_WHY" ] || DOD_OUT="$DOD_OUT"$'\n'"  $GR_WHY"
                 DOD_OUT="$DOD_OUT"$'\n'"  commit the staged records, push the branch, reap the keepalive, then: bash $DRIVER_ARGV0 --hold $slug --code inherited-red --until \"probe gate\" --reason \"$_hold\" --reaped <the keepalive id you deleted>"
@@ -19870,31 +20020,31 @@ RESCOPED
 # `Pass:` trailer landed. `check_unit_deferred`, the order gate's one predicate, decides it, and every
 # key of the unit goes, older anchors included; a dispatch row after the defer row makes the
 # predicate false, so a unit dispatched again re-takes every key it declared.
-# Openness is asked first, so each key a status skip RELEASES is named on stderr and none silently.
+# STATUS IS ASKED FIRST, openness last (TOOL-aCountedHours-36): `check_pass_open` walks the history once
+# per key, a status skip runs no git, and a row needs all three tests, so the order changes the cost and
+# never the rows. One stderr line counts the keys the two skips left out, not whether they were open.
 # The maps are the CALLER's: each verb's load is a probe with its own failure handling, and a unit
 # with no status read is not terminal, so a failed read keeps every open key reserved.
 # WHAT IT DOES NOT SEE: a follow-up pass dispatched for a unit already terminal reserves nothing from
 # its declaration on (`--dispatch` says so), and a spec flipped before its pass commit releases the
 # pass early, because status is read from the working tree, as the order gate and the guard read it.
 read_open_passes() { # run-state file · [current] -> the open keys of units neither terminal nor deferred
-  local _r _i _g _u _decl _sp _st
-  read_pass_declarations "$1" ${2:+"$2"} | while IFS= read -r _r; do
+  local _r _i _g _u _decl _sp _st _nt=0 _nd=0
+  # THE GROUP holds the loop and its line together: both run in the pipe's subshell, where the counts live.
+  read_pass_declarations "$1" ${2:+"$2"} | {
+    while IFS= read -r _r; do
       [ -n "$_r" ] || continue
       _i=${_r#* dispatch · item }; _i=${_i%% · reason *}
       _g=${_i%% *}; _u=${_i#* }
       _decl=${_r#* · reason }
-      check_pass_open "$_g" "$_u" "$1" "$_decl" || continue
       _st=""; _sp="${SPEC_PATH[$_u]:-}"; [ -z "$_sp" ] || _st="${SPEC_ST[$_sp]:-}"
-      case "$_st" in CLOSED|WONTDO)
-        printf 'unattended: %s %s left out as terminal (%s), so its declared paths reserve nothing: %s\n' "$_g" "$_u" "$_st" "$_decl" >&2
-        continue ;;
-      esac
-      if check_unit_deferred "$1" "$_u" "$_st"; then
-        printf 'unattended: %s %s left out as deferred, so its declared paths reserve nothing until it is dispatched again: %s\n' "$_g" "$_u" "$_decl" >&2
-        continue
-      fi
+      case "$_st" in CLOSED|WONTDO) _nt=$((_nt+1)); continue ;; esac
+      if check_unit_deferred "$1" "$_u" "$_st"; then _nd=$((_nd+1)); continue; fi
+      check_pass_open "$_g" "$_u" "$1" "$_decl" || continue
       printf '%s\n' "$_r"
     done
+    [ "$((_nt+_nd))" = 0 ] || printf 'unattended: open passes: left out %s terminal and %s deferred declaration(s), which reserve nothing\n' "$_nt" "$_nd" >&2
+  }
 }
 
 # IS THIS DISPATCHED PASS STILL OPEN. 0 = open, 1 = closed. The body of `verb_dispatch`'s sibling
@@ -19934,21 +20084,51 @@ check_pass_open() { # grp · unit · run-state file · declared set (space-separ
 # `check_unit_deferred` USED TO BE DEFINED HERE, and moved to `lib-unattended.sh` (TOOL-aSwiftRefusal-4)
 # so check 23 asks the release question the order gate and `read_open_passes` ask, from one definition.
 
+# THE OPEN PASSES OF EVERY OTHER UNIT, as the rows `check_path_held` reads (TOOL-aCountedHours-38). The
+# commit check and `pass-tree.sh --merge` both ask it. Run in a `$(...)`, so the caller's maps stay its
+# own. A FAILED READ OF THE SPEC FACTS EMPTIES THE MAPS: a unit with no status read is not terminal, so
+# every open declaration then holds its paths, the strict direction.
+read_sibling_declarations() { # run-state file · unit -> `<unit> <declared paths>` per open pass of another unit
+  load_spec_facts $(GIT ls-files -- "${1%/RUN.md}/spec/*.md" 2>/dev/null) >/dev/null 2>&1 || { SPEC_ST=(); SPEC_PATH=(); }
+  read_open_passes "$1" | awk -v u="$2" '
+    { k = $0; sub(/^.* dispatch · item [^ ]* /, "", k); sub(/ · reason .*$/, "", k)
+      p = $0; sub(/^.* · reason /, "", p); if (k != u) print k " " p }'
+}
+
+# WHICH OF THESE PATHS DID THE UNIT NOT DECLARE (TOOL-aCountedHours-38). The one walk of the commit check
+# and of the merge, told apart by the two object prefixes: `HEAD:` and `:` at the commit, the fork point
+# and the pass's branch at the merge. It leaves out what check 23 leaves out: the run-state file, the
+# unit's brief rows, its own deviation records, its declared paths, the generated outputs and a change
+# confined to gen regions. Check 23 keeps its own walk, since it reports each exclusion by name.
+read_undeclared_paths() { # unit · run-state file · declared paths · before prefix · after prefix; stdin: paths, one per line -> the undeclared ones
+  local p q briefs
+  briefs=$'\n'"$(read_brief_paths "${5%:}" "$1" "$2")"$'\n'
+  while IFS= read -r p; do
+    [ -n "$p" ] && [ "$p" != "$2" ] || continue
+    case "$briefs" in *$'\n'"$p"$'\n'*) continue ;; esac
+    # TOOL-dFreeFlow-2 S5 - the pass's own deviation records, forgiven as check 23 and `pass_commit` forgive them.
+    check_deviation_path "$p" "$1" "$2" && continue
+    for q in $3; do covers "$q" "$p" && continue 2; done
+    check_generated_output "$p" "${GENERATED_INDEXES:-}" && continue
+    check_gen_region_only "$4$p" "$5$p" && continue
+    printf '%s\n' "$p"
+  done
+}
+
 # --check-commit (TOOL-aWindowedPass-3): CHECK 23 AT THE ONE MOMENT ITS FINDING IS STILL REPAIRABLE.
-# A pass may widen its declaration with `--dispatch` until it commits and never after, so a close that
-# finds an undeclared write hours later can only count it. Run from the `commit-msg` hook, this reads
-# the message the commit is about to carry and the INDEX it is about to record, and refuses an open
-# pass's commit that stages a path its declarations do not cover, printing the `--dispatch` that
-# widens them. The run is the one whose branch THIS worktree has checked out (`resolve_holder_worktree`);
-# no such run is no question, exit 0 and silent. Beside code 49, not under a new one: it is the
-# declaration's own question, asked before the commit instead of after.
-# The subtractions are check 23's own: the run-state file, the unit's brief rows (`read_brief_paths`
-# over the index, which is what an empty commit argument reads), the effective generated outputs, and
-# a change confined to gen regions (`check_gen_region_only`, HEAD against the index).
+# A close that finds an undeclared write hours later can only count it. Run from the `commit-msg` hook,
+# this reads the message the commit is about to carry and the INDEX it is about to record. A path the
+# pass's declarations do not cover is ADMITTED WITH A LINE NAMING IT where nothing holds it, and refused
+# naming its holder where `check_path_held` finds one (TOOL-aCountedHours-38). The run is the one whose
+# branch THIS worktree has checked out (`resolve_holder_worktree`); no such run is no question, exit 0 and
+# silent. Beside code 49, not under a new one: it is the declaration's own question, asked before the
+# commit instead of after.
+# The subtractions are check 23's own, made by `read_undeclared_paths` over HEAD and the index, whose
+# empty commit argument is what `read_brief_paths` reads the index by.
 # WHAT IT DOES NOT CHECK: a `--no-verify` commit never reaches it, and `Pass: none` is taken at its
 # word. Check 23 still grades both at the close.
 check_commit_message() { # commit message file
-  local msg="$1" f rel="" ref slug trl subj rows r d o u decl graded st p q ok uncov uncovl briefs cmd kd head py _fk_re _fk_a _at _arc _ae
+  local msg="$1" f rel="" ref slug trl subj rows r d o u decl graded st p uncov held sibs kd head py _fk_re _fk_a _at _arc _ae
   local -a _fk_st=()
   [ -f "$msg" ] || { fail 49 "--check-commit was given no readable commit message file: ${msg:-(none)}"; return 1; }
   # It runs on EVERY commit, so the candidates are narrowed by one grep for this branch's ref before
@@ -20063,7 +20243,10 @@ check_commit_message() { # commit message file
   # destination alone, where check 23's `diff-tree` lists the deleted source too.
   # ...and NOT C-QUOTED: by default a non-ASCII path prints as `"docs/caf\303\251.md"`, which no
   # declaration covers and no printed repair can name (closing review r2, M4).
-  st=$(git -c core.quotePath=false diff --cached --no-renames --name-only -z 2>/dev/null | tr '\0' '\n')
+  # ...and a list git could not give is a refusal: an empty one would admit whatever is staged.
+  git -c core.quotePath=false diff --cached --no-renames --name-only -z >"$CC_TMP" 2>/dev/null || {
+    fail 49 "--check-commit could not read the staged paths, so nothing says which of them the pass declared or whether another pass holds one; run the commit again"; return 1; }
+  st=$(tr '\0' '\n' <"$CC_TMP")
   # Repo-relative by the library's logical walk: KIT_DIR is the shell's spelling and ROOT is git's, and
   # on MSYS the two differ by drive form, so stripping one from the other leaves an absolute path in
   # the command. Not git either: under this hook a linked worktree's GIT_DIR empties git's answer
@@ -20079,9 +20262,9 @@ check_commit_message() { # commit message file
       return 1
     fi
     # TOOL-dWitnessedBar-21 S4 - A FIX PASS'S KEEPS, before the walk's undeclared-path refusal, so a
-    # staged kept file meets the route and never a widening command the keeps would refuse. Only a
-    # key holding a `fix-of` row loads the spec facts and spawns the module; any other commit asks git
-    # nothing more than this one grep.
+    # staged kept file meets the route and is never admitted as a path nobody holds. Only a
+    # key holding a `fix-of` row loads the spec facts and spawns the module here; any other commit asks
+    # git nothing more than this one grep.
     _fk_re=$'\n''o '"$u"' ([0-9a-f]+) '
     if [[ $'\n'"$rows" =~ $_fk_re ]]; then
       _fk_a=${BASH_REMATCH[1]}
@@ -20091,41 +20274,28 @@ check_commit_message() { # commit message file
         check_fix_keeps --check-commit "$rel" "$_fk_a $u" "" "" "${SPEC_PATH[$u]:-}" "${_fk_st[@]}" || return 1
       fi
     fi
-    briefs=$'\n'"$(read_brief_paths "" "$u" "$rel")"$'\n'
-    uncov=""; uncovl=""
     printf '%s\n' "$st" > "$CC_TMP"
-    while IFS= read -r p; do
-      [ -n "$p" ] || continue
-      [ "$p" = "$rel" ] && continue
-      case "$briefs" in *$'\n'"$p"$'\n'*) continue ;; esac
-      # TOOL-dFreeFlow-2 S5 - the pass's own deviation records, forgiven as check 23 and `pass_commit` forgive them.
-      check_deviation_path "$p" "$u" "$rel" && continue
-      ok=0
-      for q in $decl; do covers "$q" "$p" && { ok=1; break; }; done
-      for q in ${GENERATED_INDEXES:-}; do [ "$ok" = 1 ] && break; covers "${q%%:*}" "$p" && ok=1; done
-      [ "$ok" = 1 ] && continue
-      check_gen_region_only "HEAD:$p" ":$p" && continue
-      uncov="$uncov $p"; uncovl="$uncovl$p"$'\n'
-    done < "$CC_TMP"
+    uncov=$(read_undeclared_paths "$u" "$rel" "$decl" "HEAD:" ":" < "$CC_TMP")
+    [ -n "$uncov" ] || continue
     # A UNIT WHOSE ROWS ARE ALL REOPENED (`O`) HAS COMMITTED: HEAD is its pass commit and this is an amend
     # of it (TOOL-aWindowedPass-6). A widening `--dispatch` would anchor at the commit the amend
     # replaces, a row check 23 never grades, so no widening is offered - only the repairs it honours.
-    if [ -n "$uncov" ] && [ -z "$(printf '%s\n' "$rows" | awk -v u="$u" '$1 == "o" && $2 == u { print "y"; exit }')" ]; then
-      fail 49 "--check-commit: pass $u has committed - HEAD is its pass commit, so this is an amend - and it stages paths outside the set it declared before dispatch:$uncov; $graded. An amend cannot widen a committed pass: unstage those paths, or commit them as a new commit after a fresh --dispatch for them"
+    if [ -z "$(printf '%s\n' "$rows" | awk -v u="$u" '$1 == "o" && $2 == u { print "y"; exit }')" ]; then
+      fail 49 "--check-commit: pass $u has committed - HEAD is its pass commit, so this is an amend - and it stages paths outside the set it declared before dispatch: ${uncov//$'\n'/ }; $graded. An amend cannot widen a committed pass: unstage those paths, or commit them as a new commit after a fresh --dispatch for them"
       return 1
     fi
-    if [ -n "$uncov" ]; then
-      # SHELL-QUOTED, so the printed command runs as the argv it names (closing review r1, L1).
-      printf -v cmd 'bash %q --dispatch %q --pass %q' "$kd/unattended.sh" "$slug" "$u"
-      # ONE PATH PER LINE, never word-split or globbed: a staged `app/[id]/x` must not expand to a file it
-      # happens to match (closing review r2, L2). The recorded declaration holds no glob character.
-      { printf '%s\n' $decl; printf '%s' "$uncovl"; } | awk 'NF && !s[$0]++' > "$CC_TMP"
-      while IFS= read -r q; do
-        [ -n "$q" ] && printf -v cmd '%s --writes %q' "$cmd" "$q"
-      done < "$CC_TMP"
-      fail 49 "--check-commit: pass $u stages paths outside the set it declared before dispatch, and the declaration can still be widened because the pass has not committed:$uncov; $graded — widen it, then commit again: $cmd"
+    # HELD OR FREE (TOOL-aCountedHours-38). The open passes are read here, once, and only for a commit that
+    # stages an undeclared path. No `--dispatch` is offered: a free path needs none, and a held one must wait.
+    sibs=$(read_sibling_declarations "$rel" "$u"); held=""
+    printf '%s\n' "$uncov" > "$CC_TMP"
+    while IFS= read -r p; do
+      check_path_held "$p" "$sibs" "${SHARED_RECORDS:-}" "${GENERATED_INDEXES:-}" && held="$held $p ($_ph)"
+    done < "$CC_TMP"
+    if [ -n "$held" ]; then
+      fail 49 "--check-commit: pass $u stages paths outside the set it declared before dispatch, and each of these is held:$held; $graded. Take the path out of this commit, or commit it after its holder has closed"
       return 1
     fi
+    echo "unattended: --check-commit admitted path(s) $u did not declare, held by no other open pass: ${uncov//$'\n'/ }"
   done
   # THE COMMIT CHECK'S WITNESS (TOOL-dWitnessedBar-2 S4), on its one admitting path for a commit whose
   # Pass: trailer names an open dispatched pass: the message gains `Commit-Checked:
@@ -20613,6 +20783,27 @@ check_fix_keeps() { # verb · run-state file · key · given (1 or empty) · red
   return 0
 }
 
+# A PATH GIT SPELLS ANOTHER WAY (TOOL-aCountedHours-38, closing review H1): with backslashes, or matching a
+# tracked file or directory only when letter case is ignored. The check is made whatever `core.ignorecase`
+# says, since another clone of the same build may ignore case. A list git cannot give is a finding too.
+# WHAT IT DOES NOT CHECK: two untracked spellings of one new file, which `check_path_held` folds instead.
+scan_path_spelling() { # paths, none holding whitespace -> the first misspelled one with its remedy, or nothing
+  local p; local -a _sp=()
+  for p in "$@"; do
+    case "$p" in *\\*) printf '%s\n' "$p, which git spells ${p//\\//}"; return 0 ;; esac
+    normpath "$p" >/dev/null; _sp+=("$_np")
+  done
+  ( set -o pipefail
+    { printf '%s\n' "${_sp[@]}" ""; git -C "$ROOT" -c core.quotePath=false ls-files 2>/dev/null; } | awk '
+      !tracked { if ($0 == "") tracked = 1; else want[++n] = $0; next }
+      { for (d = $0; !(d in have); ) { have[d]; f = tolower(d); if (!(f in as)) as[f] = d; if (!sub(/\/[^\/]*$/, "", d)) break } }
+      END { for (i = 1; i <= n; i++) for (d = want[i]; ; ) {
+              if (d in have) break
+              if (tolower(d) in as) { print want[i] ", which git spells " as[tolower(d)] substr(want[i], length(d) + 1); exit }
+              if (!sub(/\/[^\/]*$/, "", d)) break } }'
+  ) || printf '%s\n' "git could not list the tracked files to compare $* with"
+}
+
 verb_dispatch() { # slug · unit · writes...
   local slug="$1" unit="$2"; shift 2
   local rel shaped grp p q sib sibpaths want cur curpaths gen idx pair _dk _c1_own _c1_gen
@@ -20846,17 +21037,13 @@ verb_dispatch() { # slug · unit · writes...
   for p in "$@"; do
     case "$p" in
       "") fail 49 "--dispatch was given an empty --writes path, and an empty declaration is not a narrow one: $unit"; return 1 ;;
-      /*|?:[/\\]*) fail 49 "--dispatch was given an absolute --writes path, and a declaration is repo-relative or it names a file no comparison can find: $p"; return 1 ;;
-      *..*) fail 49 "--dispatch was given a --writes path that escapes the repository, which no pass may declare and no comparison can bound: $p"; return 1 ;;
+      /*|?:[/\\]*|*..*) fail 49 "--dispatch was given a --writes path outside the repository, absolute or through '..', which no pass may declare and no comparison can bound: $p"; return 1 ;;
     esac
     if is_repo_root "$p"; then
       fail 49 "--dispatch declares the repository root, which covers every path and sits under none, so no containment test can express it and a pass declaring it is disjoint from nothing: $p"; return 1
     fi
     case "$p" in
-      *'*'*|*'?'*|*'['*|*']'*) fail 49 "--dispatch was given a --writes path carrying a glob metacharacter, and both readers of the recorded row expand it unquoted, so the declared set would differ from the compared one: $p"; return 1 ;;
-    esac
-    case "$p" in
-      *[[:space:]]*) fail 49 "--dispatch was given a --writes path containing whitespace, which the declaration's own field separator cannot carry, so the leg would split it into paths nobody declared: $p"; return 1 ;;
+      *'*'*|*'?'*|*'['*|*']'*|*[[:space:]]*) fail 49 "--dispatch was given a --writes path carrying a glob metacharacter or whitespace, and both readers of the recorded row expand it unquoted, so the declared set would differ from the compared one: $p"; return 1 ;;
     esac
     # NO SEPARATE NEWLINE OR SEPARATOR BRANCH. Both are subsumed by the whitespace refusal above — a
     # newline IS whitespace and the record's ` · ` separator contains spaces — so a branch for either
@@ -20866,6 +21053,8 @@ verb_dispatch() { # slug · unit · writes...
       fail 49 "--dispatch was given a --writes path spelling the declared bypass flag, and the gate greps this file whole for it: $BYPASS_BAN"; return 1
     fi
   done
+  q=$(scan_path_spelling "$@")
+  [ -z "$q" ] || { fail 49 "--dispatch takes a --writes path only in git's own spelling, since two spellings of one file read as two files to every comparison of a declaration: $q"; return 1; }
   refuse_if_terminal "$rel" --dispatch || return 1
   remove_run_state_writes "$rel" "$@"
   if [ -n "$_rw_removed" ]; then
@@ -20922,8 +21111,8 @@ verb_dispatch() { # slug · unit · writes...
   # key's union. So a pass's earlier same-anchor paths stay reserved against a sibling until it
   # commits inside the union, and are released then. The per-ROW reading this replaced let a
   # re-declaration naming only its added paths free the earlier ones while the pass was still open.
-  # A unit whose spec is CLOSED or WONTDO reserves nothing, each released key named on stderr
-  # (TOOL-dGroundRules-66): the reader's own comment says why.
+  # A unit whose spec is CLOSED or WONTDO reserves nothing (TOOL-dGroundRules-66), and one stderr line
+  # counts the declarations left out (TOOL-aCountedHours-36): the reader's own comment says why.
   #
   # THE SPEC-TOKEN CHECKER STARTS HERE, BESIDE THE OPEN-PASS READER (TOOL-aBriskDeclaration-1 S5), and
   # is read where it always ran, after condition 1. Neither reads the other, so the declaration costs
@@ -20954,21 +21143,6 @@ verb_dispatch() { # slug · unit · writes...
   if [ -z "$_sibothers" ]; then
     echo "unattended: dispatch — no sibling pass is open, so condition 1 is a proof over an empty set for $unit" >&2
   fi
-  # THE GENERATOR KEYS BY WHERE IT IS, as well as by how it is spelled (TOOL-aRepatriatedFork-24 S4,
-  # the owner's F2 (a)). A conf seeded before the adopter stamped paths names the AUTHORING repo's
-  # prefix, and it is adopter-owned after that first write. At any other prefix that spelling names no
-  # file, the real generator never matched it, and this refusal could not fire. When the declared path
-  # names nothing, the ONE tracked file ending in its `<dir>/<file>` keys too. The declared spelling
-  # still keys, so nothing that refused before can stop refusing; two tracked candidates key neither.
-  resolve_generator() { # declared generator -> its spelling, then the tracked file it resolves to when that differs
-    local _g _t _hit
-    normpath "$1" >/dev/null; _g=$_np; printf '%s\n' "$_g"
-    [ -e "$ROOT/$_g" ] && return 0
-    case "$_g" in */*) _t=${_g%/*}; _t="${_t##*/}/${_g##*/}" ;; *) return 0 ;; esac
-    _hit=$(git -C "$ROOT" ls-files -- "$_t" "*/$_t" 2>/dev/null)
-    case "$_hit" in *"
-"*|"") ;; *) printf '%s\n' "$_hit" ;; esac
-  }
   for pair in ${GENERATED_INDEXES:-}; do
     idx=${pair%%:*}; gen=${pair#*:}
     [ "$idx" = "$pair" ] && continue

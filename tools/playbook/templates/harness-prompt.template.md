@@ -1772,6 +1772,7 @@
 <!-- units: message.harness.unattended-unit.steps-own -->
 <!-- slot: pass-base -->
 <!-- slot: writes -->
+<!-- slot: build-folder -->
 
 ## harness.unattended-unit.steps-own-recorded
 <!-- units: message.harness.unattended-unit.steps-own-recorded -->
@@ -1779,6 +1780,7 @@
 <!-- slot: writes -->
 <!-- slot: record-prefix -->
 <!-- slot: unit-id -->
+<!-- slot: build-folder -->
 
 ## harness.unattended-unit.steps-recorded
 <!-- units: message.harness.unattended-unit.steps-recorded -->

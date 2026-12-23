@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-30 — the drift block reaches the builder's framing alone, and the review's renderer texts and rows are repaired
 
-**Status:** CLOSED · rev-2 · 2026-12-22 · node a · Tier-2 · base dcfa9270 · streams tooling · order 5 · closes TOOL-aCountedHours-30
+**Status:** CLOSED · rev-3 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 5 · closes TOOL-aCountedHours-30
 
 <!-- gen:spec-records -->
 
@@ -10,10 +10,12 @@
 | [2026-12-22-build-TOOL-aCountedHours-30-deviation-14.md](../build/2026-12-22-build-TOOL-aCountedHours-30-deviation-14.md) | deviation | — |
 | [2026-12-22-build-TOOL-aCountedHours-30-deviation-15.md](../build/2026-12-22-build-TOOL-aCountedHours-30-deviation-15.md) | deviation | — |
 | [2026-12-22-build-TOOL-aCountedHours-30-deviation-16.md](../build/2026-12-22-build-TOOL-aCountedHours-30-deviation-16.md) | deviation | — |
+| [2026-12-22-build-TOOL-aCountedHours-30-deviation-21.md](../build/2026-12-22-build-TOOL-aCountedHours-30-deviation-21.md) | deviation | — |
 | [2026-12-22-build-TOOL-aCountedHours-30-widen-5.md](../build/2026-12-22-build-TOOL-aCountedHours-30-widen-5.md) | widen | — |
 | [2026-12-22-build-TOOL-aCountedHours-30-widen-6.md](../build/2026-12-22-build-TOOL-aCountedHours-30-widen-6.md) | widen | — |
 | [2026-12-22-prompt-TOOL-aCountedHours-29-brief.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-29-brief.md) | research | TOOL-aCountedHours-29 |
 | [2026-12-22-prompt-TOOL-aCountedHours-33-fold.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-33-fold.md) | research | TOOL-aCountedHours-25 TOOL-aCountedHours-26 TOOL-aCountedHours-27 TOOL-aCountedHours-29 TOOL-aCountedHours-31 TOOL-aCountedHours-33 |
+| [2026-12-23-prompt-TOOL-aCountedHours-39-fold.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-39-fold.md) | research | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-38 TOOL-aCountedHours-39 |
 | [2026-12-22-review-TOOL-aCountedHours-29-diff-review-round2.md](../reviews/2026-12-22-review-TOOL-aCountedHours-29-diff-review-round2.md) | diff-review | TOOL-aCountedHours-29 |
 
 <!-- /gen:spec-records -->
@@ -129,11 +131,14 @@ gone by this unit's own commits: 1
 One bullet of `tools/roles/agents/gov-prompt-writer.agent.md` changes, to these words:
 
 ```
-- Judge `input:spec-drift`, where handed: what moved under the spec. Where a path it cites is gone,
-  or a commit changed what it describes, refuse before `frame`: `actor` `producer`, `remedy` naming
-  the spec, what no longer holds, and the commit or path. A commit that moved nothing it cites is no
-  refusal, nor are `this unit's own commits`.
+- `input:spec-drift` handed: if a path the spec cites is gone, or a commit changed what it
+  describes, refuse before `frame`: `actor` `producer`, `remedy` naming the spec, what fails, the
+  commit or path. One that moved nothing it cites is no refusal, nor are `this unit's own commits`.
+  Not handed: frame a stale spec too; note it in `added`.
 ```
+
+The refusal stands under the handed block alone. With no block, the framed role may be the one that repairs
+the spec, so the writer frames a stale spec too and notes it in `added`.
 
 It adds 37 bytes to a static block of 6102, so 6139 of the 6144 the role's `budget` grants, PINNED
 2026-12-22 by `render_static_block` and the two bullets' byte counts.
@@ -371,6 +376,9 @@ none
   `2026-12-22-build-TOOL-aCountedHours-30-deviation-14` (the card case hands its inputs as content),
   `2026-12-22-build-TOOL-aCountedHours-30-deviation-15` (one helper renders by both routes),
   `2026-12-22-build-TOOL-aCountedHours-30-deviation-16` (the records in the commit).
+- rev-3 · 2026-12-23 · §4 The role text · folds one deviation record, with no design change:
+  `2026-12-22-build-TOOL-aCountedHours-30-deviation-21` (a stale spec is refused only where the drift block
+  was handed).
 
 ## 10. Reuse audit
 

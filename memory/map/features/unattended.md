@@ -18,6 +18,8 @@ workflow-scripts = ["unattended-build.js", "unattended-unit.js", "unit-harness-p
 skill-engines = ["session-kickoff"]
 rendered-skills = ["unattended"]
 gotcha-classes = ["reflowed-prompt-string-reads-as-a-deleted-stop.md", "text-mode-read-eats-a-bare-cr.md",
+  "path-identity-compared-by-its-spelling.md", "remedy-rewrites-the-sha-a-record-is-keyed-on.md",
+  "new-record-overwrites-the-one-of-its-name.md",
   "assertion-between-two-derived-values.md", "second-implementation-is-not-a-second-opinion.md",
   "inputs-inside-the-subjects-reach.md", "fixture-inherits-ambient-machine-state.md",
   "borrowed-seed-inherits-its-head-state.md", "bounded-through-a-pipe-is-unbounded.md",

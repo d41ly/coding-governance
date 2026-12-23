@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.155 -->
+<!-- gov:kit unattended@1.156 -->
 [memory/guides/UNATTENDED-VERBS.md · Level 3 · Binding with the unattended protocol, the verbs a run calls; yields to levels 0 to 2]
 # Unattended runs — the verbs
 
@@ -116,7 +116,10 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   skips any line with fewer than four fields. The `roster:` and `next:` lines are unchanged, which is
   what makes one `--paths` invocation the resume path's single source for both "which unit is next" and
   "where is its spec". A `spec-disposal:` line sits between those two, carries no TAB and holds the value
-  a caller copies as `disposal`. The `next:` line is the loop kit's position engine's, `position.py
+  a caller copies as `disposal`. A build with a live run gets one more line there, above `next:`, with no
+  TAB either: `start:` names the units a run may start now, at most two in flight, then the ones in
+  flight, then `held:`, the first ready unit kept out and why. It names and does not decide: `--dispatch`
+  runs every refusal of its own. The `next:` line is the loop kit's position engine's, `position.py
   <slug> --next-line`, handed this verb's rows, the first undecided ask, each `parents:` or `depends-on:`
   build's derived phase, `RESUME_STALE_BOUND` and the owed park sets in `GOV_POSITION_STATES`. It names the
   LEAST-ADVANCED unit, a unit's step read from witnesses — its pass commit and acceptance record, the
@@ -309,6 +312,7 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   REFUSES is overlap with a SIBLING pass still open, the disjointness question it exists for and the
   one thing here that is unchanged; a unit's own rows are never siblings of each other.
   A declared path that an effective generated output covers, a kit's `[[generated]]` row or a `GENERATED_INDEXES` pair, is left out of that comparison on either side, because every pass may rewrite one and `--check-commit` admits it undeclared; the call names its own such paths in one stderr note, and its row still records them and the generator pairing still reads them.
+  A `--writes` path in a spelling git does not use, with a backslash or differing from a tracked path in letter case alone, is refused with git's spelling named.
   A pass of a unit whose spec is CLOSED or WONTDO is not a sibling: it reserves nothing, and a later pass for such a unit reserves its paths only once its spec is set back to INPROGRESS. A pass of a deferred unit, whose spec reads DEFERRED and whose latest rescope defer row follows every dispatch row naming it, is not a sibling either, until the unit is dispatched again.
   A pass's COMMIT is the one whose `Pass: <unit-id>` trailer names it; a commit with no trailer falls back to
   its subject, and `Pass: none` names no unit. After every cheap refusal and before the claim read it runs the DECLARED spec-token checker, `SPEC_TOKENS_CLI`, over the
@@ -538,13 +542,16 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
 - `--check-commit` — `--check-commit <message file>`, run by the `commit-msg` hook on EVERY commit.
   It binds the run whose branch this worktree has checked out and is silent when there is none. A
   `Pass: <unit-id>` trailer must name an open dispatched pass, and the staged paths, less the
-  run-state file, the unit's brief rows, the generated outputs and gen-region-only changes, must sit
-  inside that pass's declarations; otherwise it refuses, naming each path and printing the
-  `--dispatch` that widens the declaration while widening is still legal. No trailer on a subject
+  run-state file, the unit's brief rows, the generated outputs and gen-region-only changes, are read
+  against that pass's declarations. A path outside them that nothing holds is ADMITTED, with one line
+  naming it. A HELD one is refused, naming its holder: a shared record, a path another open pass
+  declared, or the generator of an index another open pass declared. Leave it out of the commit, or
+  commit it once its holder has closed. `pass-tree.sh --merge` asks the same of a pass's branch, and
+  refuses too an undeclared path the run's branch changed since the fork. No trailer on a subject
   naming an open pass is refused too, asking for `Pass: <unit-id>` or `Pass: none`. It also refuses a
   `Decided:` line outside the message's final trailer block, where git reads no trailer. It writes
   nothing; a `--no-verify` commit skips it, and check 23 still grades that pass at the close. An
-  AMEND of a pass commit is graded too, but an undeclared path in it is refused with no widening:
+  AMEND of a pass commit is graded too, and every undeclared path in it is refused, held or not:
   a `--dispatch` would anchor at the commit the amend replaces, which check 23 never grades.
 - `--claims` — every run claim and lease on the remote, one TAB-separated row each: name, node or
   fleet tag, status, beat age in seconds and verdict, `live`, `stale`, `held`, `terminal` or
@@ -998,7 +1005,7 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   because a job still firing into a held run re-dispatches its units at the next tick, and a
   process the slug's driver recorded still alive once its orphans are reaped. `--code inherited-red`
   is the red attribution's to decide, never the run's: it is refused, check 83, unless the attribution
-  record of the bar the `gates-run` fact names reads every red leg INHERITED on this tree, the
+  record of the bar the `gates-run` fact names reads every red leg INHERITED or ENVIRONMENT on this tree, the
   run-state file and the paths that close staged excepted, as `--handoff --code owner-landing` is. One
   exception to the published-tip clause: under `--code platform-unavailable`, and only when the
   remote does not ANSWER, it accepts the unpublished tip and records it as `hold-unpushed`. In the
@@ -1016,7 +1023,8 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   `owner`, so every refusal a hold makes applies and no durable restart is owed, and it is the only
   producer of the two hand-off codes, which `--hold` refuses. It adds the landing recipe as a
   `handoff` row the owner is shown, and `units-at-landing` and `asks-at-landing` as `--close` writes
-  them. `owner-landing` is refused over a bar that is not GREEN unless every red leg reads INHERITED;
+  them. `owner-landing` is refused over a bar that is not GREEN unless every red leg reads INHERITED
+  or ENVIRONMENT;
   `owner-decision` is refused, check 91, over a record whose every decision row is picked or answered: it
   needs one still OPEN, withheld or legacy, or a pick the owner overruled. The contract is `UNATTENDED-STOPS.md` §2 and §4.
   The recipe's last command is `--settle`, through this kit's own repo-relative path. After its
@@ -1436,13 +1444,16 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   WITH its generator is refused. A `--writes` naming the run's own run-state file is removed from
   the declaration with a note, because every pass commit carries that file, and a path containing it
   is still refused. Whether a file is a contract the sibling reads is a judgement no verb makes. A
-  pass needing another file declares again BEFORE the commit, naming only the paths it adds: every
-  row at one anchor stands and the pass may write their union, which `--dispatch` prints
-  as `dispatch effective`. A narrower row is accepted and frees nothing, and a row at a LATER anchor
-  is a new pass, graded on its own. **End the pass commit's message with a `Pass: <unit-id>` trailer**,
+  path the pass finds it needs while building takes no second declaration: `--check-commit` decides
+  it. Declaring again BEFORE the commit still reserves a path against a sibling: every row at one
+  anchor stands and the pass may write their union, which `--dispatch` prints as `dispatch effective`.
+  A narrower row is accepted and frees nothing, and a row at a LATER anchor is a new pass, graded on
+  its own. **End the pass commit's message with a `Pass: <unit-id>` trailer**,
   and a commit naming a unit but no pass with `Pass: none`. Where the `commit-msg` hook runs
-  `--check-commit`, a pass commit staging an undeclared path is refused with the `--dispatch` that
-  widens it: run it, then commit again.
+  `--check-commit`, a pass commit staging an undeclared path another open pass holds is refused, naming
+  the holder, and any other undeclared path goes through with a line naming it. Two passes in trees of
+  their own that hold each other's paths would both wait: defer one with `--rescope --act defer`, which
+  frees its paths, merge the other, then dispatch the first again.
 - **Drive the build as ONE program** (M6 `passes-harnessed`, protocol §12): the build harness runs
   SPEC, then — only where the build or its project declares the audit — AUDIT and DISPOSAL, and hands
   back the ordered roster on a terminal `--review` verdict, or at SPEC completion when the audit is
@@ -1458,11 +1469,15 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   `by-nature` every `units[]` entry also carries its `planState` and `rev` from
   `--plan <slug> --paths`, because a disposal naming a unit with no `planState` is refused and its
   hand-out carries no roster, and a fold into a unit no audit read compares against that `rev`.
-  The unit harness then builds ONE unit per call from its brief and its spec. A group the build order
-  marks parallel may build at once, each pass on a branch of its own: `--dispatch` and `--brief` for
+  The unit harness then builds ONE unit per call from its brief and its spec. The units the `start:` line
+  names build at once, at most two, each pass on a branch of its own: `--dispatch` and `--brief` for
   each unit, one records commit, then one harness call per unit carrying that commit as `passBase`
-  and `writes`, run concurrently, then `pass-tree.sh --merge` per committed pass in turn and
-  `--remove` per uncommitted one, as that tool's header states. Every call is made by
+  and `writes`, and `pass-tree.sh --merge` for each committed pass when it returns, or `--remove` for an
+  uncommitted one, as that tool's header states. The second may start while the first runs. A unit named
+  alone with none in flight may be built in the run's own tree, and then nothing starts beside it, since
+  the merge needs that tree clean. A pass does not declare the build's own README, even where its spec
+  names it. A supervised build passes over the `start:` line and launches the one unit `next:` names.
+  Every call is made by
   `scriptPath`, never by `name`: the fan-out guard's read-window narrowing is conditional on
   `scriptPath`. **Every harness call also carries `roles`**: the JSON the roles kit's
   `handoff.py harness-args <harness>` prints, `<harness>` being `unattended-build`, `unattended-unit`
@@ -1500,7 +1515,22 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
     on a second `deferred-platform`, hold — `--code platform-limit --until "after <reset UTC>"` when
     the Workflow result names a usage or session limit, `--code platform-unavailable --until "probe
     api"` otherwise — each with `--pending-run <runId>`.
-  - **Between dispatches re-read `--plan <slug> --paths`** and branch on every shape:
+  - **Between dispatches re-read `--plan <slug> --paths`**, start what its `start:` line names, and branch
+    on every shape: `start: <id> <id> · in flight: none` starts both; `start: <id> · in flight: <id>` starts
+    the first beside the second; `start: none` with none in flight means `next:` says what is owed;
+    `start: none · unreadable: <why>` goes on one unit at a time by `next:`, which can name a unit already in
+    flight. `held: <id> (<why>)` is told, not acted on. In flight means dispatched with no pass commit on the
+    run's branch yet, so wait only for a unit with a running call in this session. For any other unit in
+    flight, look at its pass branch first: where it holds a commit, bring it back with `pass-tree.sh --merge`,
+    then start its pass legs in the background with `pass-legs.sh --base <its fork point> --at <that commit>`,
+    since no return carries them; where it holds none, take it away with `--remove`; where there is no
+    branch, because the pass was built in the run's own tree or never started, read that tree and settle what
+    it left. Once it is taken away or settled, then dispatch the unit again or defer it with
+    `--rescope --act defer`. For every pass commit already on the run's branch, one built in the run's own
+    tree included, where this session cannot show a verdict, because its check was never started or left
+    none, start its pass legs with
+    `pass-legs.sh --base <the commit the pass started from> --at <the pass commit>`, before any unit that
+    consumes from it or shares a declared file with it. Then
     `next: <id> (READY - build it)` dispatches; `(MISSING - spec it first)`, `(THIN)` and `(FORKED)`
     do NOT; `(UNDECIDED - plan a unit that closes it, or dispose it)` is oriented, never dispatched
     (`UNATTENDED-ASKS.md` §3); `next: none - every tracked spec is terminal` ends the loop;
@@ -1508,7 +1538,12 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
     verb still exits 0. A child returning `diverged: true` stopped before its code on the spec
     section its `why` names: have that spec revised by the spec-writer role through a rendered
     handoff, as the `/build` Skill's stage 5 does, then dispatch the unit again.
-    A child return carrying `nextAction` is acted on first, before that re-read and the next dispatch.
+    A child return carrying `nextAction` is started first, in the background, and not waited for: the next
+    dispatch, and the merge back of a pass worktree, go on beside it. A unit that consumes from the unit
+    under check, or declares a file that unit declared, waits for the verdict, and a red is fixed before it
+    starts. That wait is an instruction and no refusal, because a check killed half way must never wedge a
+    run. While a pass is being built in the run's own tree, a red is fixed after that pass returns. Start a
+    check that returned no verdict again; every one has returned before `--close`.
     A child returning `exit: 'deferred-platform'` returned nothing, its builder dead or limited: dispatch
     it again ONCE with identical args, and on a second `deferred-platform` hold as a deferred review
     holds above.
@@ -1632,6 +1667,19 @@ Read the run-state file before anything else (`UNATTENDED-STOPS.md` §8 and §9 
 6. **Then `/session-kickoff`, if the project ships it**, after a `--resume` that neither refused nor
    printed `still held`, before the first pass: a resumed session has no card, or a replay-written
    one, and its first commit would otherwise be a durable act nobody oriented.
+7. **Then settle each unit in flight, before any dispatch**: the ones the `start:` line of
+   `--plan <slug> --paths` names after `in flight:`. In flight means dispatched with no pass commit on the
+   run's branch yet, and only a unit with a running call in this session is waited for, so after a session
+   death none is. Look at the unit's pass branch first, in `git worktree list`: where it holds a commit,
+   bring it back with `pass-tree.sh --merge`, since dispatching again would rebuild finished work, then start
+   its pass legs in the background with `pass-legs.sh --base <its fork point> --at <that commit>`, since no
+   return carries them. Where it holds none, take it away with `--remove`. Where there is no branch, because
+   the pass was built in the run's own tree or never started, read that tree and settle what it left. Once
+   it is taken away or settled, then dispatch the unit again or defer it with `--rescope --act defer`.
+   **Then give every pass commit already on the run's branch its check**, one built in the run's own tree
+   included: where this session cannot show a verdict, because its check was never started or left none,
+   start its pass legs with `pass-legs.sh --base <the commit the pass started from> --at <the pass commit>`,
+   before any unit that consumes from it or shares a declared file with it.
 
 ### Close
 
@@ -1677,10 +1725,10 @@ Read the run-state file before anything else (`UNATTENDED-STOPS.md` §8 and §9 
    each; it never refuses for them, and the staged asks ride the close's records commit.
 6. **A bar exiting 3, TREE MOVED, is re-run once by the item**; a second is unmet and yours to find.
 7. **An INHERITED red is not yours to override.** Under `land`, the kit default, an inherited-only
-   red is met at any age, and a leg older than the age bound has its ask filed BLOCKER; under a
+   red is met at any age, an ENVIRONMENT leg counting as inherited and getting no ask, and a leg older than the age bound has its ask filed BLOCKER; under a
    declared `park` the item prints the inherited-red hold, and the Skill's hold routing applies.
    `--override gates-green` and `--abort --code gate-red-out-of-scope` are refused unless every red
-   leg reads INHERITED at HEAD. You may instead ABSORB the red on
+   leg reads INHERITED or ENVIRONMENT at HEAD. You may instead ABSORB the red on
    `UNATTENDED-STOPS.md` §13's four conditions, in a commit of its own.
 8. **An override names its item and a reason, one pair per unmet item**:
    `--close <slug> --override <item> --reason "<why>"`, repeated. A `--override` without its own
@@ -1772,7 +1820,7 @@ and the one step left is the owner's: the landing itself, from a node that may n
 order only the owner sets, or an act that list withholds and the landing needs. `ABORTED` means
 DISCARD, and a run whose work then lands anyway leaves a record that contradicts git for good.
 `owner-landing` means nothing to decide, and is refused unless the last bar the record names reads
-GREEN on this tree or every red leg reads INHERITED: an OWN red is yours to fix. `owner-decision`
+GREEN on this tree or every red leg reads INHERITED or ENVIRONMENT: an OWN red is yours to fix. `owner-decision`
 means an open decision stands first, the withheld act the landing needs or a `policy` row holding the
 whole build, and it is refused over a record holding none open; a unit an open row holds is deferred
 and the rest landed instead. A hand-off is a hold with the condition fixed at `owner`, so everything

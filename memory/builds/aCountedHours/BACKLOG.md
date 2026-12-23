@@ -34,6 +34,14 @@
 - TOOL-aCountedHours-31 · filed 2026-12-22 · unit · THE FRAME GUARD WALKS A QUOTED WORD ONLY WHERE SOMETHING RUNS IT, and settles comments, escapes and quotes in one pass. Unit 29 walked every quoted word but those of a few readers, so it refuses ordinary searches, and an apostrophe in a comment still hides a call · accept each search, comparison and record command round 2 lists is admitted, each launch form stays refused, and an apostrophe before a call no longer hides it → tools/hooks/scratch-guard.js#scanHandoffCalls
 - TOOL-aCountedHours-32 · filed 2026-12-22 · THE ROLE GATE READS A POWERSHELL ASSIGNMENT AS A COMMAND NAME. A role agent that saves the bar's output in a variable runs a bar the gate refuses it · accept $o = bash tools/run-gates/run-gates.sh is refused to a role agent in PowerShell as the bare command is → tools/hooks/scratch-guard.js#checkRoleGate
 - TOOL-aCountedHours-33 · filed 2026-12-22 · unit · THE FRAME GUARD REFUSES WHERE ANY READING OF AN UNCLEAR COMMAND HOLDS A CALL, and a runner's name counts only where a command can stand. Unit 31's one reading takes a hash inside a word for a comment and misses a parenthesised runner, so a call still passes · accept each form round 3 lists as hidden is refused, each it lists as refused in error is admitted, and the replay of recorded commands gains no refusal → tools/hooks/scratch-guard.js#buildLexedView
+- TOOL-aCountedHours-34 · filed 2026-12-22 · TWO PROMPT WRITERS AT ONCE MUST NOT WRITE ONE FILE. derive_prompt_name takes the highest number in the folder plus one and the write that follows overwrites, so two frames in the same moment share a name and one prompt is lost · accept two renders started together leave two files, each holding its own task → tools/roles/handoff.py#derive_prompt_name
+- TOOL-aCountedHours-35 · filed 2026-12-22 · THE LEG MANIFEST IS DECLARED GENERATED AND IS NOT ADMITTED AS SUCH. Its row resolves to tools/run-gates/../gate-legs.json and normpath keeps the dots, so covers never matches the real path · accept a pass that stages tools/gate-legs.json undeclared is admitted as every other generated output is → tools/unattended/lib-unattended.sh#resolve_generated_indexes
+- TOOL-aCountedHours-36 · filed 2026-12-23 · unit · READ A UNIT'S STATUS BEFORE ITS HISTORY. The open-pass reader walks the history once per dispatched unit and only then drops the finished ones, so every dispatch and audit slows as a build grows · accept the audit prints the same units as before at the replayed points of both builds, and its time no longer grows with the finished units → tools/unattended/unattended.sh#read_open_passes
+- TOOL-aCountedHours-37 · filed 2026-12-23 · unit · CHECK A FINISHED UNIT IN A COPY OF ITS OWN, so the next unit starts at once. A check run in the run's own tree reads the next unit's half-written work as a failure of the finished one · accept a pass-leg run over a named commit gives the verdicts of a quiet run while the calling tree changes, and a red found there is an open red in the calling tree → tools/run-gates/pass-legs.sh
+- TOOL-aCountedHours-38 · filed 2026-12-23 · unit · A BUILDER ADDS A FILE ITS UNIT DID NOT DECLARE, refused only where another open unit holds it. Finished work was handed back over a path nobody else wanted · accept a pass commit with an undeclared path is admitted where no other open unit declares it and refused where one does, at the commit, at the merge of a pass tree and at the close → tools/unattended/unattended.sh#check_commit_message
+- TOOL-aCountedHours-39 · filed 2026-12-23 · unit · START TWO UNITS AT ONCE where they share no declared file and neither consumes the other. The tools to run and merge them exist and the harness text says dispatch is strictly sequential · accept --plan names two such ready units of a fixture build and no pair that shares a file or an edge, and the method, the verbs and the harness tell a run to start both → tools/unattended/unattended.sh#verb_plan
+- TOOL-aCountedHours-40 · filed 2026-12-23 · THE QUICK CHECK'S FORK COUNT READS LOW. It scans the touched shell files alone, so a function a file takes from a library it sources is not seen, and its remedy says to lower a row the full scan then fails on · accept the quick check and the bar count the same sites of tools/unattended/unattended.sh whether or not its library was touched → tools/run-gates/pass_shell.py#run_scan
+- TOOL-aCountedHours-41 · filed 2026-12-23 · A NEW BUG CLASS CAN OVERWRITE AN OLD ONE. The review compares a `new:` class name only with the names handed to that run, so a class that exists and was not handed passes as new, and the record written from it replaces the old text · accept a review whose `new:` name already has a file under memory/gotchas/ is refused and told to add an instance to that file → tools/workflows/tier2-review.js#checkDisposition
 
 ## Dispositions
 - SEV · TOOL-aCountedHours-1 · MED · the next large build repeats the cost
@@ -72,9 +80,9 @@
 - SEV · TOOL-aCountedHours-27 · MED · one wrong spec line sent a whole unit back in 31 h of W and 17 h of L
 - SEV · TOOL-aCountedHours-28 · HIGH · a dry run on 2026-12-22 would have started drivers for four builds, one of them being built by another session
 - KEEP · TOOL-aCountedHours-1 · still open when the build's three units closed; no unit of it answers this ask
-- KEEP · TOOL-aCountedHours-2 · still open when the build's three units closed; no unit of it answers this ask
-- KEEP · TOOL-aCountedHours-3 · still open when the build's three units closed; no unit of it answers this ask
-- KEEP · TOOL-aCountedHours-4 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-2 · answered by TOOL-aCountedHours-36, built on 2026-12-23; it waits for the merge
+- KEEP · TOOL-aCountedHours-3 · answered by TOOL-aCountedHours-37, built on 2026-12-23; it waits for the merge
+- KEEP · TOOL-aCountedHours-4 · answered by TOOL-aCountedHours-38, built on 2026-12-23; it waits for the merge
 - KEEP · TOOL-aCountedHours-5 · still open when the build's three units closed; no unit of it answers this ask
 - KEEP · TOOL-aCountedHours-6 · still open when the build's three units closed; no unit of it answers this ask
 - KEEP · TOOL-aCountedHours-7 · still open when the build's three units closed; no unit of it answers this ask
@@ -92,7 +100,7 @@
 - KEEP · TOOL-aCountedHours-20 · still open when the build's three units closed; no unit of it answers this ask
 - KEEP · TOOL-aCountedHours-21 · still open when the build's three units closed; no unit of it answers this ask
 - KEEP · TOOL-aCountedHours-22 · still open when the build's three units closed; no unit of it answers this ask
-- KEEP · TOOL-aCountedHours-23 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-23 · answered by TOOL-aCountedHours-39, built on 2026-12-23; it waits for the merge
 - KEEP · TOOL-aCountedHours-24 · units 25 to 27 build its prompt-writer half, and no unit answers its other half, the pins of frozen prompt logs
 - KEEP · TOOL-aCountedHours-28 · still open when the build's three units closed; no unit of it answers this ask
 - SEV · TOOL-aCountedHours-29 · HIGH · review round 1, H1 H2 M1 M5 L3
@@ -105,3 +113,19 @@
 - KEEP · TOOL-aCountedHours-32 · found by a probe while unit 29 was specced; outside this build's fix
 - SEV · TOOL-aCountedHours-33 · HIGH · review round 3, H1 H2 M1 to M5 L1 to L3
 - KEEP · TOOL-aCountedHours-33 · its spec is being written; it closes the third review round
+- SEV · TOOL-aCountedHours-34 · MED · seen once on 2026-12-22, when two skeptics were framed together
+- KEEP · TOOL-aCountedHours-34 · found by the concept tests; the owner has opened no build for it
+- SEV · TOOL-aCountedHours-35 · MED · found by the missing-files test and confirmed by its skeptic
+- KEEP · TOOL-aCountedHours-35 · answered by TOOL-aCountedHours-38, built on 2026-12-23; it waits for the merge
+- SEV · TOOL-aCountedHours-36 · HIGH · the audit fell from 190 to 7 s in the replay, PINNED 2026-12-22
+- SEV · TOOL-aCountedHours-37 · HIGH · the wait on the quick checks held W for 40 h and L for 16 h, PINNED 2026-12-22
+- SEV · TOOL-aCountedHours-38 · HIGH · 89 of 255 units needed a path outside their first declaration, PINNED 2026-12-22
+- SEV · TOOL-aCountedHours-39 · HIGH · the replay ran up to 1.31x faster on W and 1.42x on L, PINNED 2026-12-22
+- KEEP · TOOL-aCountedHours-36 · built on 2026-12-23 and answers ask 2; it waits for the merge
+- KEEP · TOOL-aCountedHours-37 · built on 2026-12-23 and answers ask 3; it waits for the merge
+- KEEP · TOOL-aCountedHours-38 · built on 2026-12-23 and answers asks 4 and 35; it waits for the merge
+- KEEP · TOOL-aCountedHours-39 · built on 2026-12-23 and answers ask 23; it waits for the merge
+- SEV · TOOL-aCountedHours-40 · MED · it said 41 where the bar counts 42, and commit 025d7c1caa followed it
+- KEEP · TOOL-aCountedHours-40 · found while unit 38 was built; the owner has opened no build for it
+- SEV · TOOL-aCountedHours-41 · MED · commit da96a93f02 replaced two records, and two files stopped selecting their classes
+- KEEP · TOOL-aCountedHours-41 · found by round 3 of the closing review; the owner has opened no build for it

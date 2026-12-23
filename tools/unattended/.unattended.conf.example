@@ -362,8 +362,8 @@ HOLD_FLOOR="7"
 # outside their declarations more times than this budget admits. Undeclared or malformed is a
 # refusal, not a defaulted value, for the reason the floor above gives.
 #
-# 0 is the value a repo adopting this kit wants, and it means what it says: a pass that writes
-# outside its declaration while a sibling ran beside it reds its own build's close. Other builds'
+# 0 is the value a repo adopting this kit wants, and it means what it says: a pass that writes a path
+# another open pass holds, outside its own declaration, reds its own build's close. Other builds'
 # records never count against it: their counts are printed, their total on a `check 23 fleet` line
 # that never fails a run, and the drift report's `fleet_over_budget` signal lists the builds over
 # budget. When the remote's tip resolves and the run has commits it lacks, a pass already on that

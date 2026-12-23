@@ -45,6 +45,7 @@ import argparse
 import ast
 import atexit
 import collections
+import concurrent.futures
 import contextlib
 import ctypes
 import json
@@ -253,6 +254,9 @@ NT = os.name == "nt"
 SCRUBBED = ("CLAUDE", "GIT_", "GATE_", "GOV_", "PROCMON_")
 KEPT_NAMES = ("GOV_BASH", "GOV_PYTHON")
 SETUP_AT_ONCE = 8
+# Workers alive at once, three a core: every shape together starved a 4-core node's Git Bash reads past
+# their bound, so members it should have ended read as survivors (TOOL-cFencedWalk-10).
+LIVE_AT_ONCE = 3 * (os.cpu_count() or 4)
 SETTLE_BOUND_S = 30
 SETTLE_TICK_S = 0.5
 SHELL_STEMS = ("bash", "sh")
@@ -1581,11 +1585,8 @@ def run_pool(jobs, cleanup, loud):
     wall = threading.Timer(RUN_WALL_S, set_stopped)
     wall.daemon = True
     wall.start()
-    threads = [threading.Thread(target=run_one, args=(job,)) for job in jobs]
-    for one in threads:
-        one.start()
-    for one in threads:
-        one.join()
+    with concurrent.futures.ThreadPoolExecutor(LIVE_AT_ONCE) as pool:
+        list(pool.map(run_one, jobs))
     wall.cancel()
     return out
 

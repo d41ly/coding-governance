@@ -1,4 +1,4 @@
-<!-- gov:kit memory-tree@2.204 -->
+<!-- gov:kit memory-tree@2.205 -->
 [memory/guides/BUILD-METHOD.md · Level 3 · Read whole before a build of more than one pass; yields to levels 0 to 2]
 # The build method — how a multi-pass build runs
 
@@ -199,12 +199,16 @@ python tools/memory-tree/gotchas.py --for-diff HEAD~1..HEAD
 **A pass runs no merge bar, no self-test suite and no gate beyond its role's allowlist**, which a
 hook enforces on every role agent. An agent pass verifies with a fixture or a probe of its own code
 and returns any need for a gate or suite verdict to the main loop; a new arm's RED-first observation
-is the main loop's, at the close (M8). After a unit pass's commit the main loop runs the pass legs,
-and a red leg may be fixed inline: protocol §12. The
+is the main loop's, at the close (M8). After a unit pass's commit the main loop starts the pass legs over
+it in the background, in the run's own tree, and goes on; a pass worktree is merged back unwaited. A unit
+that consumes from the checked one, or declares a file it declared, waits for the verdict: an instruction,
+no refusal, since a killed check must never wedge a run. One with no verdict is started again; all return
+before the closing bar. A red leg may be fixed inline: protocol §12. While a pass is being built in the
+run's own tree, a red is fixed after that pass returns. The
 bar runs ONCE, after the last unit is terminal: at the close under a mandate, at the push boundary
 otherwise. Where a pass touched files a leg guards and the MAIN LOOP judges a bar necessary, the
 plain bar with no flag is the scoped form, never in a child. A pass whose check
-is red is not followed by another: fix it, or defer its unit against an ask. A pass that produced no
+is red is not followed by one that depends on it: fix it, or defer its unit against an ask. A pass that produced no
 change commits nothing and says so.
 
 **Parking, at any point.** Write the *question*, the *reason* and the *pick*, or the class that withholds it, into the
@@ -212,13 +216,13 @@ build's authored record, and go on. A unit an open row still holds is deferred a
 rest lands. M9 is where the owner reads every pick.
 
 **`parallel-when-disjoint`: two DELEGATED passes MUST run concurrently (an inline author may
-sequence its own and says so in the unit's brief) when, and only when: (1) their WRITE sets —
-actual paths, written down before dispatch — do
-not intersect; (2) neither writes a file the other reads as a contract (conf, template, interface, generator
-input) or as an acceptance input, and neither depends on the other's output either way; (3) neither touches a
+sequence its own and says so in the unit's brief) when the two facts `--plan`'s `start:` line reads hold: (1)
+their WRITE sets, actual paths, do not intersect; (2) no `consumes-from` edge either way, owed where one
+reads the other's file as a contract (conf, template, interface, generator input) or an acceptance input,
+or needs its output. (3) Neither touches a
 shared mutable record — `memory/DECISIONS.md`, an authored backlog shard, the run-state file, or a generated index
-TOGETHER WITH its generator. If you cannot write both path lists down, the work is not known to be disjoint —
-sequence it. Both lists are RECORDED, not merely written: the unattended kit's `--dispatch`.
+TOGETHER WITH its generator. If you cannot write both path lists down, the work is not known
+to be disjoint: sequence it. Both lists are RECORDED, not merely written: the unattended kit's `--dispatch`.
 
 The fan-out and concurrency CEILINGS are the review protocol's; this is about WHICH work is parallel, never HOW
 MUCH. Why clause 3 is worded as it is, and the vacuous form it replaced, is in the memory-tree README.

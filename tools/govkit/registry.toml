@@ -306,6 +306,13 @@ surfaces = [
   "record-kind-schema:shape-run.High", "record-kind-schema:shape-run.Medium", "record-kind-schema:shape-run.Low",
 ]
 
+# TOOL-aCountedHours-38: two scopes of the unit harness held one text in two units. The unit
+# `unit.harness.unattended-unit.steps-own.p1` now names both scopes, and the rendered prompt keeps the text.
+[[retired]]
+id = "workflows/steps-own-recorded-text"
+successor = "none"
+surfaces = ["unit:unit.harness.unattended-unit.steps-own-recorded.p1"]
+
 # ------------------------------------------------------------------------------------- exemptions
 # Each carries a non-empty reason. `selfcheck` reds on an exemption whose path no longer exists, so
 # a stale exemption cannot quietly widen the surface.

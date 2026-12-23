@@ -2852,6 +2852,25 @@ n=$((n+1))
 for p in MEMORY.md IN-FLIGHT.md README.md in-flight journal; do
   [ -e "$A/memory/project/$p" ] && { echo "FAIL adopt-memory-tree.sh still scaffolds memory/project/$p, which check 3 now rejects"; st=1; }
 done
+# TOOL-cFencedWalk-3 — A NESTED CHECKOUT SEEDS NO ROW. The scaffold runs before the first commit, so
+# its seeds fall back to a walk of the disk, and an adopter that parks linked worktrees inside its
+# tree got carrier rows for another checkout's copy. The root's own copy is the control: a filter
+# that dropped every path would pass the absence half alone.
+n=$((n+1))
+W=$TMP/scaffold-nested
+mkdir -p "$W"
+( cd "$W" && git init -q . && git config user.email t@t.test && git config user.name t && git config core.autocrlf false
+  printf 'points at memory/guides/BUILD-METHOD.md\n' > notes.md
+  git add notes.md && git commit -q -m notes --no-verify &&
+  git worktree add -q .claude/worktrees/x >/dev/null 2>&1 &&
+  printf 'MEMORY_ROOT=memory\nDISCIPLINES="architecture"\nFAMILIES="architecture:ARCH"\nREADINESS_ROWS="security|risks|testing"\n' > .memory-tree.conf &&
+  bash "$HERE/adopt-memory-tree.sh" --scaffold >/dev/null 2>&1 ) || { echo "FAIL the nested-checkout scaffold fixture did not complete"; st=1; }
+_mc="$W/memory/project/method-carriers.txt"
+grep -q $'^notes\\.md\t' "$_mc" 2>/dev/null \
+  || { echo "FAIL adopt --scaffold seeded no carrier row for the root's own notes.md, so the nested-checkout arm proves nothing"; st=1; }
+if grep -q '^\.claude/worktrees/' "$_mc" 2>/dev/null; then
+  echo "FAIL adopt --scaffold seeded a carrier row for a file inside a linked worktree: $(grep '^\.claude/worktrees/' "$_mc" | head -1)"; st=1
+fi
 # ...and all THREE registries, not two. They are NAMED by gates and were created by nothing;
 # "absent" and "present and empty" read identically to every consumer, which is what hid it.
 n=$((n+1))

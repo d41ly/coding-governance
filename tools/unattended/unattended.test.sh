@@ -810,6 +810,13 @@ run_driver() { # argv... -> the driver's output and status, in process or as a p
   fi
 }
 run() { run_main_at_head run_driver "$@" 2>&1; }
+run_failing_git() { # a run of git's arguments · the driver's arguments -> `run`, where git exits 128 on each call holding it
+  local _fg_d _fg_rc; _fg_d=$(mktemp -d)
+  printf '#!/bin/sh\ncase " $* " in *"%s"*) exit 128 ;; esac\nexec "%s" "$@"\n' "$1" "$(command -v git)" > "$_fg_d/git"
+  chmod +x "$_fg_d/git"
+  PATH="$_fg_d:$PATH" run "${@:2}"; _fg_rc=$?
+  rm -rf "$_fg_d"; return "$_fg_rc"
+}
 run_proc() { printf . >>"$DRV_PROC_TALLY"; run_main_at_head bash "$SCRIPT" "$@" 2>&1; }
 
 # ---- EVERY `--dispatch` ARM NEEDS A COMMITTED, READY SPEC for the unit it names. The driver refuses
@@ -825,7 +832,7 @@ build_specced_tree() {
   reset_tree
   mkdir -p memory/builds/tRun/spec
   for _u in 1 2 3 4; do
-    printf '# ARCH-tRun-%s — u\n\n**Status:** SPECCED · rev-1 · 2026-08-20 · node a · Tier-2 · base 0123abcd\n\n## 2. Scope (IN)\n\n- s\n\n## 6. Acceptance criteria\n\n- AC1 observable.\n\n## 7. Gates\n\n- g\n' "$_u" > "memory/builds/tRun/spec/u$_u.md"
+    printf '# ARCH-tRun-%s — u\n\n**Status:** SPECCED · rev-1 · 2026-08-20 · node a · Tier-2 · base 0123abcd\n\n## 2. Scope (IN)\n\n- s\n\n## 6. Acceptance criteria\n\n- AC1 observable.\n\n## 7. Gates\n\n- g\n\n## 8. Open questions\n\nnone\n' "$_u" > "memory/builds/tRun/spec/u$_u.md"
   done
   git add -A >/dev/null && git commit -q -m "fixture: READY specs for the dispatch units" --no-verify
 }
@@ -8156,11 +8163,11 @@ if [ -f "$STC" ]; then
   o=$( ( load_driver_conf && run_spec_token_check tRun ) 2>&1 )
   hit "$o" "spec-token check skipped: its inputs match the check last admitted for tRun"
   miss "$o" "spec-tokens: "
-  hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes "${PFX}*.sh")" "--dispatch was given a --writes path carrying a glob metacharacter"
+  hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes "${PFX}*.sh")" "--dispatch was given a --writes path carrying a glob metacharacter or whitespace"
   o=$( ( load_driver_conf && run_spec_token_check tRun ) 2>&1 )
   hit "$o" "spec-token check skipped: its inputs match the check last admitted for tRun"
   miss "$o" "spec-tokens: "
-  hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes "${PFX}*.sh")" "--dispatch was given a --writes path carrying a glob metacharacter"
+  hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes "${PFX}*.sh")" "--dispatch was given a --writes path carrying a glob metacharacter or whitespace"
   # TOOL-aSmoothedDispatch-8 AC4 step b, INVERTED by TOOL-aLightenedLoop-3 AC8: an edited tracked file
   # the checker never reads moves the fingerprint and not the key, which is a digest over what the
   # checker's last admitted run read, so the call SKIPS and the checker prints nothing.
@@ -10066,13 +10073,15 @@ same "read_conf_value keeps a blank MAP_ROOT rather than defaulting it" "$(read_
 rc=0"
 rm -rf "$_rcv_d"
 
-# ---- --check-commit (TOOL-aWindowedPass-3): check 23 asked at COMMIT time, while the declaration can
-# ---- still be widened. The fixture run is bound to this worktree's branch by preflight's run-branch.
+# ---- --check-commit (TOOL-aWindowedPass-3): check 23 asked at COMMIT time. A HELD path is refused and
+# ---- any other undeclared one admitted by name (TOOL-aCountedHours-38), so a second pass holds the
+# ---- strays the refusing arms stage. The run is bound to this worktree's branch by its run-branch.
 build_specced_tree
 printf '\nGENERATED_INDEXES="memory/LIVE.md:gen.py"\n' >> .unattended.conf
 fixture   # COMMITTED, or preflight refuses the dirty tree and writes no run-branch to bind
 run --preflight tRun --keepalive-id k1 >/dev/null
 run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh >/dev/null
+run --dispatch tRun --pass ARCH-tRun-3 --writes ${PFX}stray.sh >/dev/null
 git add -A >/dev/null && git commit -q -m "records: declare ARCH-tRun-1" --no-verify
 CCM=$(mktemp)
 [ -z "$PFX" ] || mkdir -p "$PFX"
@@ -10080,9 +10089,9 @@ CCM=$(mktemp)
 printf 'a\n' > ${PFX}a.sh; printf 'b\n' > ${PFX}stray.sh; git add -A >/dev/null
 printf 'ARCH-tRun-1 builds its lane\n\nPass: ARCH-tRun-1\n' > "$CCM"
 out=$(run --check-commit "$CCM"); rc=$?
-same "--check-commit refuses an undeclared staged path, exit code" "$rc" "1"
-hit  "$out" "pass ARCH-tRun-1 stages paths outside the set it declared before dispatch, and the declaration can still be widened because the pass has not committed: ${PFX}stray.sh"
-hit  "$out" "--dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh --writes ${PFX}stray.sh"
+same "--check-commit refuses an undeclared staged path another pass holds, exit code" "$rc" "1"
+hit  "$out" "pass ARCH-tRun-1 stages paths outside the set it declared before dispatch, and each of these is held: ${PFX}stray.sh (declared by ARCH-tRun-3)"
+miss "$out" "--dispatch tRun"
 # AC3: the run-state file and a declared generated output are not the pass's writes
 git rm -q --cached ${PFX}stray.sh; rm -f ${PFX}stray.sh
 # a REAL run-state line: a bare trailing newline is already forgiven by the gen-region compare, so it
@@ -10091,6 +10100,7 @@ printf 'live\n' >> memory/LIVE.md; printf 'note: staged by the run\n' >> memory/
 out=$(run --check-commit "$CCM"); rc=$?
 same "--check-commit subtracts the run-state file and a generated output, exit code" "$rc" "0"
 miss "$out" "FAILED"
+miss "$out" "did not declare"   # exit 0 alone also admits a path that fell through the subtraction
 # AC4: a subject naming the open pass with no trailer is refused; Pass: none passes
 printf 'ARCH-tRun-1 builds its lane\n' > "$CCM"
 out=$(run --check-commit "$CCM"); rc=$?
@@ -10120,7 +10130,8 @@ rm -f "$CCM"
 
 # ---- --check-commit, closing review r1: the shapes round 1 found graded differently at commit time
 # ---- and at the close, and the subtractions and the hook that had no arm. One setup per arm group:
-# ---- a bound run, ARCH-tRun-1 dispatched open on `a.sh`, and three committed files the arms move.
+# ---- a bound run, ARCH-tRun-1 dispatched open on `a.sh`, ARCH-tRun-3 open on the strays the refusing
+# ---- arms stage and on one generated index, and three committed files the arms move.
 build_check_commit_fixture() {
   build_specced_tree
   printf '\nGENERATED_INDEXES="memory/LIVE.md:gen.py"\n' >> .unattended.conf
@@ -10130,6 +10141,7 @@ build_check_commit_fixture() {
   fixture
   run --preflight tRun --keepalive-id k1 >/dev/null
   run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh >/dev/null
+  run --dispatch tRun --pass ARCH-tRun-3 --writes ${PFX}stray.sh --writes ${PFX}old.sh --writes memory/LIVE.md >/dev/null
   git add -A >/dev/null && git commit -q -m "records: declare ARCH-tRun-1" --no-verify
 }
 CCM=$(mktemp)
@@ -10157,19 +10169,77 @@ printf 'records\n\nPass: none\nPass: ARCH-tRun-1\n' > "$CCM"
 out=$(run --check-commit "$CCM"); rc=$?
 same "--check-commit takes Pass: none beside an id as none, exit code" "$rc" "0"
 git reset -q --hard; rm -f ${PFX}stray.sh
-# closing review r2, M4: a non-ASCII staged path is named as written, never C-quoted
+# closing review r2, M4: a non-ASCII staged path is named as written, never C-quoted, here on the line
+# that admits it, since nothing holds it
 printf 'n\n' > "${PFX}café.sh"; git add -A >/dev/null
 printf 'ARCH-tRun-1 builds its lane\n\nPass: ARCH-tRun-1\n' > "$CCM"
 out=$(run --check-commit "$CCM"); rc=$?
-same "--check-commit names a non-ASCII stray path, exit code" "$rc" "1"
+same "--check-commit names a non-ASCII stray path, exit code" "$rc" "0"
 hit  "$out" "${PFX}café.sh"
-miss "$out" "\"${PFX}caf"   # git's C-quoted form; the %q of the printed command is a separate, valid spelling
+miss "$out" "\"${PFX}caf"   # git's C-quoted form
 git reset -q --hard; rm -f "${PFX}café.sh"
-# closing review r2, L2: the printed repair quotes a path holding a shell metacharacter
-printf 'b\n' > "${PFX}stray(1).sh"; git add -A >/dev/null
+# TOOL-aCountedHours-38 AC2: a path nothing holds is admitted, named on one line, with no --dispatch to
+# run; each other holder refuses, naming itself; and a closed holder holds nothing. RED-first: with a
+# test of `check_path_held` cut, that holder's arm exits 0; with the sibling reader answering no rows,
+# the two holder arms do. WHAT IT DOES NOT CHECK: the merge and the close, which their own suites grade.
+printf 'b\n' > ${PFX}free.sh; git add -A >/dev/null
 out=$(run --check-commit "$CCM"); rc=$?
-hit  "$out" "--writes ${PFX}stray\\(1\\).sh"
-git reset -q --hard; rm -f "${PFX}stray(1).sh"
+same "CH38 --check-commit admits an undeclared path nothing holds, exit code" "$rc" "0"
+hit  "$out" "unattended: --check-commit admitted path(s) ARCH-tRun-1 did not declare, held by no other open pass: ${PFX}free.sh"
+miss "$out" "--dispatch tRun"
+git reset -q --hard; rm -f ${PFX}free.sh
+printf 'd\n' >> memory/DECISIONS.md; git add -A >/dev/null
+out=$(run --check-commit "$CCM"); rc=$?
+same "CH38 --check-commit refuses an undeclared shared record, exit code" "$rc" "1"
+hit  "$out" "memory/DECISIONS.md (a shared record)"
+git reset -q --hard
+printf 'g\n' > gen.py; git add -A >/dev/null
+out=$(run --check-commit "$CCM"); rc=$?
+same "CH38 --check-commit refuses the generator of an index another pass declared, exit code" "$rc" "1"
+hit  "$out" "gen.py (the generator of memory/LIVE.md, which ARCH-tRun-3 declares)"
+git reset -q --hard; rm -f gen.py
+sed -i 's/^\*\*Status:\*\* SPECCED/**Status:** CLOSED/' memory/builds/tRun/spec/u3.md
+git add -A >/dev/null && git commit -q -m "records: the holder closed" --no-verify
+printf 'b\n' > ${PFX}stray.sh; git add -A >/dev/null
+out=$(run --check-commit "$CCM"); rc=$?
+same "CH38 --check-commit admits a path whose holder has closed, exit code" "$rc" "0"
+hit  "$out" "held by no other open pass: ${PFX}stray.sh"
+git reset -q --hard HEAD~1; rm -f ${PFX}stray.sh
+# the staged list is the question's own input, so one git cannot read refuses. RED-first against the piped
+# read, whose empty list admits the held path below in silence
+printf 'b\n' > ${PFX}stray.sh; git add -A >/dev/null
+out=$(run_failing_git " diff --cached --no-renames --name-only -z " --check-commit "$CCM"); rc=$?
+same "CH38 --check-commit refuses where the staged paths cannot be read, exit code" "$rc" "1"
+hit  "$out" "--check-commit could not read the staged paths, so nothing says which of them the pass declared or whether another pass holds one; run the commit again"
+git reset -q --hard; rm -f ${PFX}stray.sh
+# ONE FILE, ONE SPELLING (closing review H1). --dispatch refuses a path git spells another way, in its slashes or
+# in the letter case of a tracked file or directory. For a file git does not track yet, the predicate folds case
+# where `core.ignorecase` is true, and only there. RED-first against the byte compare, where each dispatch is
+# taken and the staged path is admitted. WHAT IT DOES NOT CHECK: case outside the shell's locale.
+hit "$(run --dispatch tRun --pass ARCH-tRun-2 --writes 'memory\README.md')" "--dispatch takes a --writes path only in git's own spelling, since two spellings of one file read as two files to every comparison of a declaration: memory\README.md, which git spells memory/README.md"
+hit "$(run --dispatch tRun --pass ARCH-tRun-2 --writes memory/readme.md)" "memory/readme.md, which git spells memory/README.md"
+hit "$(run --dispatch tRun --pass ARCH-tRun-2 --writes ./Memory/new.md)" "Memory/new.md, which git spells memory/new.md"
+# ...a tracked list git cannot give refuses a well-spelled path too. RED-first with `set -o pipefail` cut from
+# `scan_path_spelling`, where the failed list reads as an empty one and the dispatch is taken
+hit "$(run_failing_git " -c core.quotePath=false ls-files " --dispatch tRun --pass ARCH-tRun-2 --writes ${PFX}New.sh)" "--dispatch takes a --writes path only in git's own spelling, since two spellings of one file read as two files to every comparison of a declaration: git could not list the tracked files to compare ${PFX}New.sh with"
+hit "$(run --dispatch tRun --pass ARCH-tRun-2 --writes ${PFX}New.sh)" "dispatch declared"
+git add -A >/dev/null && git commit -q -m "records: declare ARCH-tRun-2" --no-verify
+_h38_ic=$(git config --get core.ignorecase)
+printf 'b\n' > ${PFX}new.sh; git add -A >/dev/null
+git config core.ignorecase true
+out=$(run --check-commit "$CCM"); rc=$?
+same "CH38 --check-commit refuses a path declared in another letter case where the clone ignores case, exit code" "$rc" "1"
+hit  "$out" "${PFX}new.sh (declared by ARCH-tRun-2)"
+git config core.ignorecase false
+out=$(run --check-commit "$CCM"); rc=$?
+same "CH38 --check-commit admits it where the clone tells the two apart, exit code" "$rc" "0"
+# ...and a setting git cannot read folds, since holding a path is the safe side. RED-first with that read's
+# status taken for `unset`, where the path is admitted
+out=$(run_failing_git " config --type=bool --get core.ignorecase " --check-commit "$CCM"); rc=$?
+same "CH38 --check-commit refuses it where the setting cannot be read, exit code" "$rc" "1"
+hit  "$out" "${PFX}new.sh (declared by ARCH-tRun-2)"
+if [ -n "$_h38_ic" ]; then git config core.ignorecase "$_h38_ic"; else git config --unset core.ignorecase; fi
+git reset -q --hard HEAD~1; rm -f ${PFX}new.sh
 # closing review r2, M5: a CRLF message whose BODY names the open pass and whose subject does not
 printf 'lane work\r\n\r\nmentions ARCH-tRun-1 in the body\r\n' > "$CCM"
 out=$(run --check-commit "$CCM"); rc=$?
@@ -10184,11 +10254,12 @@ printf 'a\n' > ${PFX}a.sh; git add -A >/dev/null
 printf 'ARCH-tRun-1 builds its lane\n\nPass: ARCH-tRun-1\n' > "$CCM"
 out=$(run --check-commit "$CCM"); rc=$?
 same "--check-commit subtracts a brief, a gen-region change and a run-state line, exit code" "$rc" "0"
+miss "$out" "did not declare"
 # ...and the authored-line control: the same README edited outside its gen region is the pass's write
 sed -i 's/^prose$/edited prose/' memory/README.md; git add -A >/dev/null
 out=$(run --check-commit "$CCM"); rc=$?
-same "--check-commit counts an authored README line, exit code" "$rc" "1"
-hit  "$out" "memory/README.md"
+same "--check-commit reads an authored README line as the pass's write, exit code" "$rc" "0"
+hit  "$out" "held by no other open pass: memory/README.md"
 git reset -q --hard
 # M4: amending the pass commit with its trailer is not refused as a closed pass
 printf 'a\n' > ${PFX}a.sh; git add -A >/dev/null
@@ -10210,8 +10281,9 @@ miss "$out" "--dispatch tRun"
 git reset -q --hard; rm -f ${PFX}stray.sh
 # TOOL-dFreeFlow-2 AC7: the open pass's OWN deviation record, staged undeclared, is admitted by the predicate
 # check 23 and `pass_commit` ask too; another unit's record and a stray file in the same `build/` folder are
-# still refused, naming the path. Against `check_deviation_path` cut from `check_commit_message`, the first
-# row reds. WHAT IT DOES NOT CHECK: whether the record is well formed, which hygiene and the join grade.
+# the pass's writes still, so each is named on the line that admits a path nothing holds. Against `check_deviation_path` cut from `read_undeclared_paths`, the
+# record is admitted by that same line at exit 0, so the first row's `miss` reds and its exit code does not. WHAT IT
+# DOES NOT CHECK: whether the record is well formed, which hygiene and the join grade.
 build_check_commit_fixture
 FF2_OWN=memory/builds/tRun/build/2026-12-14-build-ARCH-tRun-1-deviation-1.md
 mkdir -p memory/builds/tRun/build
@@ -10219,13 +10291,14 @@ printf 'a\n' > ${PFX}a.sh; printf '# d\n' > "$FF2_OWN"; git add -A >/dev/null
 printf 'ARCH-tRun-1 builds its lane\n\nPass: ARCH-tRun-1\n' > "$CCM"
 out=$(run --check-commit "$CCM"); rc=$?
 same "FF2 AC7 --check-commit admits the pass's own deviation record undeclared, exit code" "$rc" "0"
+miss "$out" "did not declare"
 git reset -q --hard
 for FF2_P in memory/builds/tRun/build/2026-12-14-build-ARCH-tRun-2-deviation-1.md memory/builds/tRun/build/notes.md; do
   mkdir -p memory/builds/tRun/build
   printf 'a\n' > ${PFX}a.sh; printf '# d\n' > "$FF2_P"; git add -A >/dev/null
   out=$(run --check-commit "$CCM"); rc=$?
-  same "FF2 AC7 --check-commit refuses $FF2_P, exit code" "$rc" "1"
-  hit  "$out" "pass ARCH-tRun-1 stages paths outside the set it declared before dispatch, and the declaration can still be widened because the pass has not committed: $FF2_P"
+  same "FF2 AC7 --check-commit counts $FF2_P as undeclared and held by nothing, exit code" "$rc" "0"
+  hit  "$out" "admitted path(s) ARCH-tRun-1 did not declare, held by no other open pass: $FF2_P"
   git reset -q --hard
 done
 # M5: THE HOOK, run as git runs it - before its merge-only exit, blocking on 1 alone
@@ -10356,7 +10429,7 @@ rm -f "$CCM"
 # ---- anchor stands and the pass may write their union; a row at a later anchor is a new pass. The
 # ---- kit library's `read_pass_declarations` answers it for `--dispatch`, `--check-commit`, `--audit`
 # ---- and check 23 alike. Against the parent: (a) exits 1 naming a.sh, (b) prints no effective line,
-# ---- (c) accepts the sibling while the pass is open, and (d) exits 0.
+# ---- (c) accepts the sibling while the pass is open, and (d) names no undeclared path.
 GH39M=$(mktemp)
 build_specced_tree; run --preflight tRun --keepalive-id k1 >/dev/null
 [ -z "$PFX" ] || mkdir -p "$PFX"
@@ -10385,17 +10458,18 @@ run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh --writes ${PFX}b.sh >
 printf 'a\n' > ${PFX}a.sh; git add -A >/dev/null
 git commit -q -m "ARCH-tRun-1 builds its lane" -m "Pass: ARCH-tRun-1" --no-verify
 run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}c.sh >/dev/null
-GH39G=$(git rev-parse --short=8 HEAD)
 printf 'b\n' > ${PFX}b.sh; git add ${PFX}b.sh
 out=$(run --check-commit "$GH39M"); rc=$?
-same "GH39 (d) --check-commit grades a later anchor's row alone, exit code" "$rc" "1"
-hit  "$out" "stages paths outside the set it declared before dispatch, and the declaration can still be widened because the pass has not committed: ${PFX}b.sh; graded against the pass at $GH39G, which declares: ${PFX}c.sh — widen it"
+same "GH39 (d) --check-commit admits a path no other pass holds, exit code" "$rc" "0"
+hit  "$out" "admitted path(s) ARCH-tRun-1 did not declare, held by no other open pass: ${PFX}b.sh"
 git reset -q --hard; rm -f "$GH39M"
 # (e): ONE derivation, in the shared library, called by every reader and defined by none of them
 same "read_pass_declarations is defined exactly once, in the shared library" \
   "$(grep -c '^read_pass_declarations()' "$HERE/lib-unattended.sh")" "1"
-same "the driver's five readers call it or read_open_passes rather than parsing the rows their own way" \
-  "$(grep -v '^[[:space:]]*#' "$HERE/unattended.sh" | awk '/^read_open_passes\(\)/{s=1} !s; s&&/^}/{s=0}' | grep -cE 'read_(pass_declarations|open_passes) ')" "5"
+# One name per calling line, so a new reader, or a second call in a known one, reds with its function's name.
+same "the driver's readers call it or read_open_passes rather than parsing the rows their own way, one name per call" \
+  "$(grep -v '^[[:space:]]*#' "$HERE/unattended.sh" | awk '/^[A-Za-z_][A-Za-z0-9_]*\(\)/{f=$1; sub(/\(.*/,"",f)} /read_(pass_declarations|open_passes) / && f!="read_open_passes"{print (f==""?"(top level)":f)} /^}/{f=""}' | LC_ALL=C sort | paste -sd' ' -)" \
+  "check_commit_message derive_refreshed_at print_audit print_start_line print_start_line read_sibling_declarations verb_dispatch verb_dispatch"
 same "and read_open_passes itself calls it, so the two readers it serves reach the same derivation" \
   "$(grep -v '^[[:space:]]*#' "$HERE/unattended.sh" | awk '/^read_open_passes\(\)/{s=1} s; s&&/^}/{s=0}' | grep -c 'read_pass_declarations ')" "1"
 same "and so does check 23" \
@@ -10440,11 +10514,11 @@ hit  "$hk_files" "$HK_KIT/gen.sh"
 same "the fixture's commit-msg hook ran" "$([ -f "$HK_D/saw" ] && echo ran)" "ran"
 [ "$(cat "$HK_D/saw" 2>/dev/null)" = set ] \
   || echo "  (TOOL-aGraftedHelix-27 hook arm: PRECONDITION UNMET - git exported no GIT_DIR into the linked worktree's commit-msg hook, so the commit above did not exercise the environment this arm is about)"
-# ...and the printed remedy names the driver as a shell prints it, never by an absolute path
+# ...and a path the fixture's other open pass holds is refused through the hook, naming the holder
 printf 'b\n' > "$HK_WT/${PFX}stray.sh"; git -C "$HK_WT" add -A >/dev/null
 out=$(cd "$HK_WT" && git commit -q -m "ARCH-tRun-1 builds its lane" -m "Pass: ARCH-tRun-1" 2>&1); rc=$?
-same "a commit staging an undeclared path through the hook is refused" "$([ "$rc" != 0 ] && echo refused)" "refused"
-hit  "$out" "widen it, then commit again: bash ${KIT_REL}/unattended.sh --dispatch tRun --pass ARCH-tRun-1"
+same "a commit staging a held path through the hook is refused" "$([ "$rc" != 0 ] && echo refused)" "refused"
+hit  "$out" "${PFX}stray.sh (declared by ARCH-tRun-3)"
 git config --unset core.hooksPath
 git worktree remove --force "$HK_WT"; git worktree prune
 git checkout -q unit
@@ -10465,6 +10539,14 @@ jr_plain=$(cd "$JR/w1" && bash -c "$JR_CALL" _ "$JR/w1/kits/drvkit" "$JR/w1" 2>/
 jr_hook=$(cd "$JR/w1" && GIT_DIR="$JR_GD" bash -c "$JR_CALL" _ "$JR/w1/kits/drvkit" "$JR/w1" 2>/dev/null)
 same "the resolver in a linked worktree prints the fixture kit's row" "$jr_plain" "memory/ONE.md:kits/onegen/g.sh"
 same "the resolver with the worktree's GIT_DIR exported prints the same bytes" "$jr_hook" "$jr_plain"
+# TOOL-aCountedHours-38 S4: a row's `<segment>/..` is folded, and a `..` that leaves the repository is
+# kept, so no path comparison meets a spelling git never prints. RED-first: with the fold cut, both red.
+printf '[[generated]]\npath = "{memory_root}/ONE.md"\ngenerator = "../sh/g.sh"\n' > "$JR/w1/kits/onegen/kit.toml"
+same "CH38 the resolver folds a parent segment inside a row's path" \
+  "$(cd "$JR/w1" && bash -c "$JR_CALL" _ "$JR/w1/kits/drvkit" "$JR/w1" 2>/dev/null)" "memory/ONE.md:kits/sh/g.sh"
+printf '[[generated]]\npath = "{memory_root}/ONE.md"\ngenerator = "../../../x/g.sh"\n' > "$JR/w1/kits/onegen/kit.toml"
+same "CH38 the resolver keeps a parent segment that leaves the repository" \
+  "$(cd "$JR/w1" && bash -c "$JR_CALL" _ "$JR/w1/kits/drvkit" "$JR/w1" 2>/dev/null)" "memory/ONE.md:../x/g.sh"
 mkdir -p "$JR/two/other/twogen"
 printf '[[generated]]\npath = "{memory_root}/TWO.md"\ngenerator = "g2.sh"\n' > "$JR/two/other/twogen/kit.toml"
 ( cd "$JR/two" && git init -q . && git config user.email t@t.test && git config user.name t \
@@ -10605,7 +10687,7 @@ miss "$(run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}alpha.sh)" "$RELF_
 
 # ---- A GLOB METACHARACTER in a declared path is refused (M1): both readers of the recorded row
 # ---- expand it unquoted, so the declared set and the compared set would differ by construction.
-hit "$(run --dispatch tRun --pass ARCH-tRun-2 --writes ''"${PFX}"'*.sh')" "--dispatch was given a --writes path carrying a glob metacharacter, and both readers of the recorded row expand it unquoted, so the declared set would differ from the compared one:"
+hit "$(run --dispatch tRun --pass ARCH-tRun-2 --writes ''"${PFX}"'*.sh')" "--dispatch was given a --writes path carrying a glob metacharacter or whitespace, and both readers of the recorded row expand it unquoted, so the declared set would differ from the compared one:"
 
 # ---- THE SIBLING INTERSECTION USES OVERLAP, not string equality (H6). A pass declaring a directory
 # ---- and a sibling declaring a file inside it collide on every write, and equality called them
@@ -10752,7 +10834,7 @@ grep -q ' dispatch · item .* ARCH-tRun-1 · reason work/sub work/other$' memory
 # ---- TOOL-dGroundRules-66: A TERMINAL UNIT RESERVES NOTHING. The first unit declares the index of a
 # ---- pair and its spec closes in a commit naming no unit, so `pass_commit` never closes its key. The
 # ---- base driver then refused the second unit's generator forever; this one leaves the key out and
-# ---- names it. Reopened, the key reserves again; and the closed unit's own dispatch says it reserves
+# ---- counts it (TOOL-aCountedHours-36). Reopened, the key reserves again; and the closed unit's own dispatch says it reserves
 # ---- nothing. Nine assertions, the three `mutate`s included.
 build_specced_tree; run --preflight tRun --keepalive-id k1 >/dev/null
 printf '\nGENERATED_INDEXES="work/idx.md:work/gen"\n' >> .unattended.conf
@@ -10761,11 +10843,11 @@ mutate memory/builds/tRun/spec/u1.md 's/^\*\*Status:\*\* SPECCED/**Status:** CLO
 git add -A && git commit -q -m "chore: close the first spec" --no-verify
 out=$(run --dispatch tRun --pass ARCH-tRun-2 --writes work/gen)
 hit "$out" "dispatch declared"
-hit "$out" "ARCH-tRun-1 left out as terminal (CLOSED), so its declared paths reserve nothing: work/idx.md"
+hit "$out" "unattended: open passes: left out 1 terminal and 0 deferred declaration(s), which reserve nothing"
 mutate memory/builds/tRun/spec/u1.md 's/^\*\*Status:\*\* CLOSED/**Status:** INPROGRESS/'
 out=$(run --dispatch tRun --pass ARCH-tRun-2 --writes work/gen)
 hit  "$out" "--dispatch declares a generated index together with its generator"
-miss "$out" "left out as terminal"
+miss "$out" "unattended: open passes:"
 mutate memory/builds/tRun/spec/u1.md 's/^\*\*Status:\*\* INPROGRESS/**Status:** CLOSED/'
 out=$(run --dispatch tRun --pass ARCH-tRun-1 --writes work/other)
 hit "$out" "ARCH-tRun-1 is CLOSED, so this declaration reserves nothing against a sibling"
@@ -10773,7 +10855,7 @@ hit "$out" "dispatch declared"
 
 # ---- TOOL-aSwiftRefusal-3: A DEFERRED UNIT RESERVES NOTHING. The first unit declares a path, gets a
 # ---- `rescope · item defer` row in `park`'s grammar and a DEFERRED spec, and the second unit's claim
-# ---- on the same path is admitted with the released key named. RED-first: the driver at ae6735c1
+# ---- on the same path is admitted with the key left out counted (TOOL-aCountedHours-36). RED-first: the driver at ae6735c1
 # ---- refused it under condition 1. The defer row alone does not release it (INPROGRESS), and a
 # ---- dispatch after the defer row re-takes the unit's OLDER key too. Ten assertions, three `mutate`s.
 build_specced_tree; run --preflight tRun --keepalive-id k1 >/dev/null
@@ -10783,16 +10865,16 @@ mutate memory/builds/tRun/spec/u1.md 's/^\*\*Status:\*\* SPECCED/**Status:** DEF
 git add -A && git commit -q -m "chore: defer the first spec" --no-verify
 out=$(run --dispatch tRun --pass ARCH-tRun-2 --writes work/held)
 hit "$out" "dispatch declared"
-hit "$out" "ARCH-tRun-1 left out as deferred, so its declared paths reserve nothing until it is dispatched again: work/held"
+hit "$out" "unattended: open passes: left out 0 terminal and 1 deferred declaration(s), which reserve nothing"
 mutate memory/builds/tRun/spec/u1.md 's/^\*\*Status:\*\* DEFERRED/**Status:** INPROGRESS/'
 out=$(run --dispatch tRun --pass ARCH-tRun-2 --writes work/held)
 hit  "$out" "two passes claiming one file are not disjoint: work/held also in"
-miss "$out" "left out as deferred"
+miss "$out" "unattended: open passes:"
 mutate memory/builds/tRun/spec/u1.md 's/^\*\*Status:\*\* INPROGRESS/**Status:** DEFERRED/'
 hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes work/other)" "dispatch declared"
 out=$(run --dispatch tRun --pass ARCH-tRun-2 --writes work/held)
 hit  "$out" "two passes claiming one file are not disjoint: work/held also in"
-miss "$out" "left out as deferred"
+miss "$out" "unattended: open passes:"
 # ---- TOOL-aSwiftRefusal-4 M1: A SAME-REASON RE-DEFER AFTER A RE-DISPATCH IS A NEW DEFERRAL. On the
 # ---- state above, ARCH-tRun-1 re-took its keys after its defer row, so the same `--reason` appends a
 # ---- row and the unit reads deferred again; a second call while it is in force is the idempotent
@@ -10803,7 +10885,117 @@ miss "$out" "already recorded"
 hit "$(run --rescope tRun --act defer --item ARCH-tRun-1 --reason "set aside")" "amendment already recorded, unchanged — defer ARCH-tRun-1"
 out=$(run --dispatch tRun --pass ARCH-tRun-2 --writes work/held)
 hit "$out" "dispatch declared"
-hit "$out" "ARCH-tRun-1 left out as deferred"
+hit "$out" "unattended: open passes: left out 0 terminal and 2 deferred declaration(s), which reserve nothing"
+# ---- TOOL-aCountedHours-36: STATUS BEFORE HISTORY. One open unit, one deferred and three CLOSED, read in
+# ---- process with a `check_pass_open`, the reader's one way to `pass_commit`, that logs its unit and
+# ---- answers "open". The log holds the open unit alone, its row is the one printed, and stderr is the one
+# ---- counting line; over the open unit's row alone stderr is empty. Staged break: the call moved back
+# ---- above the two skips logs all five units. Four assertions, all unconditional, files in `$TMP/.git/`.
+mkdir -p "$TMP/.git/op"
+for _u in 1 2 3 4 5; do
+  printf '2026-11-10T00:00:0%sZ dispatch · item aaaaaaa%s ARCH-tRun-%s · reason work/%s\n' "$_u" "$_u" "$_u" "$_u"
+done > "$TMP/.git/op/run"
+head -n 1 "$TMP/.git/op/run" > "$TMP/.git/op/run-open"
+printf '2026-11-10T00:00:09Z rescope · item defer ARCH-tRun-2 · reason set aside\n' >> "$TMP/.git/op/run"
+: > "$TMP/.git/op/log"
+out=$(
+  check_pass_open() { printf '%s\n' "$2" >> "$TMP/.git/op/log"; }   # the history walk, logged and never run
+  SPEC_PATH=([ARCH-tRun-1]=s1 [ARCH-tRun-2]=s2 [ARCH-tRun-3]=s3 [ARCH-tRun-4]=s4 [ARCH-tRun-5]=s5)
+  SPEC_ST=([s1]=INPROGRESS [s2]=DEFERRED [s3]=CLOSED [s4]=CLOSED [s5]=CLOSED)
+  read_open_passes "$TMP/.git/op/run" 2>"$TMP/.git/op/err"
+  read_open_passes "$TMP/.git/op/run-open" >/dev/null 2>"$TMP/.git/op/err-open" )
+same "a finished or deferred unit's key asks the history nothing" "$(sort -u "$TMP/.git/op/log")" "ARCH-tRun-1"
+same "and the open unit's row is the one printed" "$out" "$(cat "$TMP/.git/op/run-open")"
+same "and stderr is the one line counting both skips" "$(cat "$TMP/.git/op/err")" "unattended: open passes: left out 3 terminal and 1 deferred declaration(s), which reserve nothing"
+same "and with nothing left out it is empty" "$(cat "$TMP/.git/op/err-open")" ""
+
+# ---- TOOL-aCountedHours-39: THE `start:` LINE OF `--plan --paths`. A build with a live record and two READY
+# ---- units, each with an order, a path of its own and no edge. AC1 names both, then the second beside the
+# ---- first in flight. AC2 is one row per test of the walk, and AC3 the lane count and the two exemptions. The
+# ---- next four are what `--dispatch` would refuse and the walk must see: the generator pairing both ways round,
+# ---- a path an older open key holds, and a first unit with no path. AC4 is where the line is not printed.
+# ---- Staged breaks: each test of `print_start_line` cut in turn reds its own row, START_LANES at 3 reds "two
+# ---- open", the `$rdme` test cut reds both README rows, and the call moved above the hand-over return or out of
+# ---- its PLAN_PATHS test reds AC4. Twenty-nine assertions, two `mutate`s included, all unconditional. NOT CHECKED: the refusals
+# ---- `--dispatch` makes of a pair this line names, which its own arms hold.
+ST_B=memory/builds/tStart
+write_start_unit() { # n · order · status, or THIN · paths, or - · consumed unit's n · a `New arm:` suite -> that unit's spec
+  local _sf _ss=$3 _sa="- AC1 observable."
+  [ "$_ss" != THIN ] || { _ss=SPECCED; _sa=""; }
+  { printf '# ARCH-tStart-%s — u\n\n**Status:** %s · rev-1 · 2026-08-20 · node a · Tier-2 · base 0123abcd · order %s\n\n## 2. Scope (IN)\n\n- s\n\n## 3. Non-goals (OUT)\n\n- n\n\n### Edges\n\n' "$1" "$_ss" "$2"
+    [ -z "${5:-}" ] || printf -- '- **consumes-from** `ARCH-tStart-%s` — c\n\n' "$5"
+    printf '## 4. Design\n\nd\n\n'
+    [ "$4" = - ] || { printf '### Files touched\n\n'; for _sf in $4; do printf -- '- `%s`\n' "$_sf"; done; }
+    printf '\n## 6. Acceptance criteria\n\n%s\n\n## 7. Gates\n\n- g\n\n' "$_sa"
+    [ -z "${6:-}" ] || printf 'New arm: %s · covers AC1 · x\n' "$6"
+    printf '\n## 8. Open questions\n\nnone\n'; } > "$ST_B/spec/2026-08-20-spec-ARCH-tStart-$1.md"
+}
+write_start_tree() { # unit numbers in build order -> the base fixture, committed, with a row and a spec for each unit past the second
+  local _si
+  reset_tree; mkdir -p "$ST_B/spec"
+  printf '\nGENERATED_INDEXES="gen/idx:gen/mk"\n' >> .unattended.conf
+  { printf -- '---\nslug: tStart\nopened: 2026-08-01\nids: ARCH-tStart-1\n---\n\n# tStart\n\n<!-- gen:build-units -->\n| Unit | Status | Rev | Last change |\n|---|---|---|---|\n'
+    for _si in "$@"; do printf '| [ARCH-tStart-%s — u](spec/2026-08-20-spec-ARCH-tStart-%s.md) | SPECCED | rev-1 | 2026-08-20 |\n' "$_si" "$_si"; done
+    printf '<!-- /gen:build-units -->\n'; } > "$ST_B/README.md"
+  for _si in "$@"; do write_start_unit "$_si" "$_si" SPECCED "work/u$_si"; done
+  printf '# tStart\n\n## Run facts\nphase: RUNNING\nwitness: abc\n\n## Parked\n\n' > "$ST_B/RUN.md"
+  fixture
+}
+write_start_row() { # n · declared paths -> one dispatch row at HEAD
+  printf '2026-11-10T00:00:0%sZ dispatch · item %s ARCH-tStart-%s · reason %s\n' "$1" "$(git rev-parse --short=8 HEAD)" "$1" "$2" >> "$ST_B/RUN.md"
+}
+read_start_line() { run --plan tStart --paths | sed -n 's/^start: //p' | sed 's/ARCH-tStart-/#/g'; }   # -> the line's value, each id cut to `#<n>`
+write_start_tree 1 2
+same "CH39 AC1 both free units are named" "$(read_start_line)" "#1 #2 · in flight: none"
+out=$(run --plan tStart --paths)
+same "CH39 AC4 the line stands between spec-disposal: and next:" "$(cut -d: -f1 <<<"$out" | grep -A1 -B1 '^start$' | tr '\n' ' ')" "spec-disposal start next "
+same "CH39 AC4 the line carries no TAB" "$(grep '^start: ' <<<"$out" | grep -c "$(printf '\t')")" "0"
+same "CH39 AC4 the plain table prints no line" "$(run --plan tStart | grep -c '^start: ')" "0"
+same "CH39 AC4 the framed table prints no line" "$(run --plan tStart --framed | grep -c '^start: ')" "0"
+same "CH39 AC4 the engine's own call prints no line" "$(export GOV_POSITION_STATES=; run --plan tStart --paths | grep -c '^start: ')" "0"
+write_start_row 1 work/u1
+same "CH39 AC1 with the first dispatched the second is named beside it" "$(read_start_line)" "#2 · in flight: #1"
+write_start_tree 1 2; write_start_unit 2 2 SPECCED "work/u2 work/u1"
+same "CH39 AC2 a shared file holds the second" "$(read_start_line)" "#1 · in flight: none · held: #2 (shares work/u1 with #1)"
+write_start_unit 2 2 SPECCED work/
+same "CH39 AC2 a directory holding the other's file holds it" "$(read_start_line)" "#1 · in flight: none · held: #2 (shares work with #1)"
+write_start_unit 1 1 SPECCED work/u1 "" work/x.test.sh; write_start_unit 2 2 SPECCED work/x.test.sh
+same "CH39 AC2 the suite of an arm line is a declared path" "$(read_start_line)" "#1 · in flight: none · held: #2 (shares work/x.test.sh with #1)"
+write_start_unit 2 2 SPECCED work/u2 1
+same "CH39 AC2 a consumer waits for its producer" "$(read_start_line)" "#1 · in flight: none · held: #2 (consumes #1)"
+write_start_unit 1 1 SPECCED work/u1 2; write_start_unit 2 1 SPECCED work/u2
+same "CH39 AC2 the edge the other way holds the first" "$(read_start_line)" "#2 · in flight: none · held: #1 (consumes #2)"
+write_start_tree 1 2; write_start_unit 2 2 SPECCED -
+same "CH39 AC2 a unit that declares no path waits" "$(read_start_line)" "#1 · in flight: none · held: #2 (declares no path)"
+write_start_unit 1 1 SPECCED -; write_start_unit 2 2 SPECCED work/u2
+same "CH39 and none starts beside a unit that declares none" "$(read_start_line)" "#1 · in flight: none · held: #2 (#1 declares no path)"
+write_start_tree 1 3 2; write_start_unit 3 2 THIN work/u3; write_start_unit 2 3 SPECCED work/u2
+same "CH39 AC2 a THIN unit between them holds the second" "$(read_start_line)" "#1 · in flight: none · held: #2 (after #3)"
+write_start_tree 1 2 3; write_start_unit 1 1 CLOSED work/u1; write_start_row 3 work/u2
+same "CH39 AC2 an open pass of a third unit holds a file" "$(read_start_line)" "none · in flight: #3 · held: #2 (shares work/u2 with #3)"
+write_start_tree 1 2 3; write_start_row 1 work/u1; write_start_row 2 work/u2
+same "CH39 AC3 two open passes fill the lanes" "$(read_start_line)" "none · in flight: #1 #2"
+write_start_tree 1 2; write_start_unit 1 1 SPECCED "work/u1 gen/idx"; write_start_unit 2 2 SPECCED "work/u2 gen/idx"
+same "CH39 AC3 a shared generated output keeps nobody out" "$(read_start_line)" "#1 #2 · in flight: none"
+write_start_unit 2 2 SPECCED gen/mk
+same "CH39 the generator of an index the first declares holds the second" "$(read_start_line)" "#1 · in flight: none · held: #2 (gen/mk is the generator of gen/idx, which #1 declares)"
+write_start_unit 1 1 SPECCED gen/mk; write_start_unit 2 2 SPECCED gen/idx
+same "CH39 ...and the index holds it where the first declares the generator" "$(read_start_line)" "#1 · in flight: none · held: #2 (gen/mk of #1 is the generator of gen/idx, which #2 declares)"
+write_start_tree 1 2; write_start_unit 1 1 SPECCED "work/u1 $ST_B/README.md"; write_start_unit 2 2 SPECCED "work/u2 $ST_B/README.md"
+same "CH39 AC3 the build's own README keeps nobody out" "$(read_start_line)" "#1 #2 · in flight: none"
+write_start_row 1 "work/u1 $ST_B/README.md"
+same "CH39 AC3 ...nor on the row of the unit in flight" "$(read_start_line)" "#2 · in flight: #1"
+write_start_tree 1 2; write_start_row 1 work/u2; git commit -q --allow-empty -m x --no-verify; write_start_row 1 work/u1
+same "CH39 a path an older open key holds is held" "$(read_start_line)" "none · in flight: #1 · held: #2 (shares work/u2 with #1)"
+write_start_tree 1 2; printf '\377\n' >> "$ST_B/spec/2026-08-20-spec-ARCH-tStart-2.md"
+same "CH39 a spec that does not read names no unit" "$(read_start_line | cut -d' ' -f1-4)" "none · unreadable: $ST_B/spec/2026-08-20-spec-#2.md"
+write_start_tree 1 2; mutate "$ST_B/spec/2026-08-20-spec-ARCH-tStart-1.md" 's/ SPECCED / DEFERRED /'
+printf '2026-11-10T00:00:09Z rescope · item defer ARCH-tStart-1 · reason set aside\n' >> "$ST_B/RUN.md"
+same "CH39 a deferred unit is neither named nor waited for" "$(read_start_line)" "#2 · in flight: none"
+write_start_tree 1 2; mutate "$ST_B/RUN.md" 's/^phase: RUNNING/phase: LANDED/'
+same "CH39 AC4 a landed run gets no line" "$(run --plan tStart --paths | grep -c '^start: ')" "0"
+git rm -qf "$ST_B/RUN.md"
+same "CH39 AC4 a build with no run-state file gets no line" "$(run --plan tStart --paths | grep -c '^start: ')" "0"
 
 # ---- M1: the generated-index/generator pairing, armed. The `covers` to `overlaps` change at this
 # ---- site reverted with the whole suite still green, which is a repair nothing was holding.
@@ -10868,8 +11060,8 @@ n=$((n+1)); [ "$_rc" = 2 ] || { echo "FAIL the missing-library refusal did not e
 rm -rf "$_nolib"
 
 hit "$(run --dispatch tRun --pass notanid --writes ${PFX}a.sh)" "--dispatch was given a --pass value that is not id-shaped by the driver's own spelling, and the leg joins a declaration to a commit through that id:"
-hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes /etc/passwd)" "--dispatch was given an absolute --writes path, and a declaration is repo-relative or it names a file no comparison can find:"
-hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes ../outside.sh)" "--dispatch was given a --writes path that escapes the repository, which no pass may declare and no comparison can bound:"
+hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes /etc/passwd)" "--dispatch was given a --writes path outside the repository, absolute or through '..', which no pass may declare and no comparison can bound: /etc/passwd"
+hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes ../outside.sh)" "--dispatch was given a --writes path outside the repository, absolute or through '..', which no pass may declare and no comparison can bound: ../outside.sh"
 hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes '')" "--dispatch was given an empty --writes path, and an empty declaration is not a narrow one:"
 # TOOL-aSmoothedDispatch-8 S5: a --writes with no field is one empty path wherever it stands, and a carriage
 # return inside a path is not a separator.
@@ -10879,7 +11071,7 @@ hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes '  ' --writes ${PFX}a.sh)
 # The carriage returns ride variables: spelled as `$'\r'` inside the `$(run ...)` substitution, this
 # node's bash drops the byte, and the verb would declare `twowords/x.sh` (TOOL-aSmoothedDispatch-9).
 _cr_sep=$'spells\r·\rseparator.sh'; _cr_two=$'two\rwords/x.sh'
-hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes "$_cr_sep")" "--dispatch was given a --writes path containing whitespace"  # TOOL-aSmoothedDispatch-8 AC5 carriage return · TOOL-aSmoothedDispatch-9 AC3
+hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes "$_cr_sep")" "--dispatch was given a --writes path carrying a glob metacharacter or whitespace"  # TOOL-aSmoothedDispatch-8 AC5 carriage return · TOOL-aSmoothedDispatch-9 AC3
 # ---- TOOL-aSmoothedDispatch-1: one --writes takes every path up to the next flag, and splits a
 # ---- whitespace-joined value; a carriage return is not split and still meets the refusal.
 build_specced_tree; run --preflight tRun --keepalive-id k1 >/dev/null
@@ -10888,8 +11080,8 @@ hit  "$out" "ARCH-tRun-1 · work/one work/two work/three"
 miss "$out" "unknown argument"
 out=$(run --dispatch tRun --pass ARCH-tRun-1 --writes "work/four work/five")
 hit  "$out" "ARCH-tRun-1 · work/four work/five"
-miss "$out" "containing whitespace"
-hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes "$_cr_two")" "--dispatch was given a --writes path containing whitespace, which the declaration's own field separator cannot carry, so the leg would split it into paths nobody declared:"  # TOOL-aSmoothedDispatch-9 AC3
+miss "$out" "metacharacter or whitespace"
+hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes "$_cr_two")" "--dispatch was given a --writes path carrying a glob metacharacter or whitespace, and both readers of the recorded row expand it unquoted, so the declared set would differ from the compared one:"  # TOOL-aSmoothedDispatch-9 AC3
 
 # ...and the HEAD branch, which is reachable ONLY in a repo with no commits — the one place a
 # hand-made run-state file can exist while `rev-parse HEAD` has nothing to answer with. Armed rather
@@ -13462,9 +13654,12 @@ same "AC3 a refused code wrote nothing" "$(sum)" "$before"
 # ---- all-INHERITED red is admitted; a record naming no bar is refused through fail 83's own branch.
 build_hold_fixture; seed_handoff_bar RED OWN; before=$(sum)
 out=$(run --handoff tRun --code owner-landing --reason r --reaped k1)
-hit  "$out" "--handoff --code owner-landing is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED on the tree being closed, so gates-green must run on HEAD first; the condition that failed: its attribution reads x OWN"
+hit  "$out" "--handoff --code owner-landing is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED or ENVIRONMENT on the tree being closed, so gates-green must run on HEAD first; the condition that failed: its attribution reads x OWN"
 same "AC4 an OWN red wrote nothing" "$(sum)" "$before"
 build_hold_fixture; seed_handoff_bar RED INHERITED
+hit  "$(run --handoff tRun --code owner-landing --reason r --reaped k1)" "phase HELD · code owner-landing"
+# TOOL-cFencedWalk-8 AC2: an all-ENVIRONMENT red is admitted exactly as an all-INHERITED one.
+build_hold_fixture; seed_handoff_bar RED ENVIRONMENT
 hit  "$(run --handoff tRun --code owner-landing --reason r --reaped k1)" "phase HELD · code owner-landing"
 build_hold_fixture; before=$(sum)
 out=$(run --handoff tRun --code owner-landing --reason r --reaped k1)
@@ -13481,9 +13676,9 @@ hit  "$out" "the condition that failed: the bar it names ran at"
 same "AC5 a HEAD that moved past the record wrote nothing" "$(sum)" "$before"
 build_hold_fixture; seed_handoff_bar RED INHERITED
 out=$(run --close tRun --override gates-green --reason r)
-hit  "$out" "--close --override gates-green is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED on the tree being closed, so gates-green must run on HEAD first; the condition that failed: the bar it names ran at"
+hit  "$out" "--close --override gates-green is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED or ENVIRONMENT on the tree being closed, so gates-green must run on HEAD first; the condition that failed: the bar it names ran at"
 out=$(run --abort tRun --code gate-red-out-of-scope --reason r)
-hit  "$out" "--abort --code gate-red-out-of-scope is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED on the tree being closed, so gates-green must run on HEAD first; the condition that failed: the bar it names ran at"
+hit  "$out" "--abort --code gate-red-out-of-scope is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED or ENVIRONMENT on the tree being closed, so gates-green must run on HEAD first; the condition that failed: the bar it names ran at"
 
 # ---- AC6 and AC8: owner-decision needs an OPEN decision and is NOT guarded, so it is admitted over
 # ---- an OWN red once one stands; under primary the recipe merges the run branch and names LANDER.
@@ -17103,6 +17298,13 @@ build_ih_policy "$IH_LAND"
 out=$(IH_AGE=aged run_ih --close tRun $IHOVR)
 hit  "$out" "gates-green MET over a red every row of which passes under verdict.blocks own-mixed-contended: x leg red at ${IH_R:0:8}; aged past the 10-landing age bound, so each ask is BLOCKER: x leg"
 miss "$out" "hold · "
+# TOOL-cFencedWalk-1 AC5: an ENVIRONMENT row, green at R and at its own commit in a clean checkout,
+# is MET under land like an INHERITED one, names itself, and gets no ask: no commit at R owns it.
+build_ih_policy "$IH_LAND"
+out=$(IH_VERDICT=ENVIRONMENT run_ih --close tRun $IHOVR)
+hit  "$out" "gates-green MET over a red every row of which passes under verdict.blocks own-mixed-contended: x leg red at ${IH_R:0:8}; ENVIRONMENT, green at its own commit in a clean checkout: x leg; none aged past the 10-landing age bound"
+miss "$out" "red: leg x leg red at"
+hit  "$(read_ih_facts)" "gates-inherited: ${IH_R:0:8} x leg · ENVIRONMENT x leg"
 for _b in "" 0 ten; do
   build_ih_policy "own-mixed-contended|INHERITED_RED_MAX_AGE=$_b\n"
   out=$(run_ih --close tRun $IHOVR)
@@ -17230,18 +17432,25 @@ IH_STAGED="One leg red and it is not this build's: 'lexicon naming predicates' r
 build_ih_policy "$IH_PARK"
 IH_VERDICT=OWN run_ih --close tRun $IHOVR >/dev/null
 out=$(run_ih --close tRun $IHOVR --override gates-green --reason "$IH_STAGED")
-hit  "$out" "--close --override gates-green is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED on the tree being closed, so gates-green must run on HEAD first; the condition that failed: its attribution reads x leg OWN"
+hit  "$out" "--close --override gates-green is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED or ENVIRONMENT on the tree being closed, so gates-green must run on HEAD first; the condition that failed: its attribution reads x leg OWN"
 miss "$(read_ih_facts)" "override · item gates-green"
 run_ih --close tRun $IHOVR >/dev/null
 out=$(run_ih --close tRun $IHOVR --override gates-green --reason "$IH_STAGED")
 hit  "$out" "override recorded for 'gates-green'"
 hit  "$(read_ih_facts)" "override · item gates-green · reason One leg red and it is not this build's"
+# TOOL-cFencedWalk-8 AC2: over an all-ENVIRONMENT record under every-red, the hold line names the
+# ENVIRONMENT legs, and the gates-green override is admitted as over an all-INHERITED one.
+build_ih_policy "$IH_PARK"
+out=$(IH_VERDICT=ENVIRONMENT run_ih --close tRun $IHOVR)
+hit  "$out" "hold · inherited-red · until probe gate · x leg red at ${IH_R:0:8}, INHERITED or ENVIRONMENT, green at its own commit in a clean checkout: x leg; verdict.blocks=every-red"
+out=$(run_ih --close tRun $IHOVR --override gates-green --reason "$IH_STAGED")
+hit  "$out" "override recorded for 'gates-green'"
 
 # AC7: the out-of-scope abort over a MIXED attribution refuses; over an inherited-only one it proceeds.
 build_ih_policy "$IH_PARK"
 IH_VERDICT=MIXED run_ih --close tRun $IHOVR >/dev/null
 out=$(run_ih --abort tRun --reason "the red is not ours" --code gate-red-out-of-scope)
-hit  "$out" "--abort --code gate-red-out-of-scope is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED on the tree being closed, so gates-green must run on HEAD first; the condition that failed: its attribution reads x leg MIXED"
+hit  "$out" "--abort --code gate-red-out-of-scope is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED or ENVIRONMENT on the tree being closed, so gates-green must run on HEAD first; the condition that failed: its attribution reads x leg MIXED"
 run_ih --close tRun $IHOVR >/dev/null
 out=$(run_ih --abort tRun --reason "the red is not ours" --code gate-red-out-of-scope)
 hit  "$out" "phase ABORTED"
@@ -25941,7 +26150,7 @@ printf '\nedited after the bar\n' >> "$ln_root/repo/memory/builds/tLn/spec/one.m
 run_ln_git add -A >/dev/null && run_ln_git commit -q -m "records(tLn): the bar's facts, and a spec edit" --no-verify
 ln_sf=$(resolve_ln_staged); cp "$ln_sf" "$ln_sf.honest"
 out=$(run_ln "$LN_NB" --handoff tLn --code owner-landing --reason "an owner lands it" --reaped k1)
-hit  "$out" "--handoff --code owner-landing is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED on the tree being closed, so gates-green must run on HEAD first; the condition that failed: the bar it names ran at"
+hit  "$out" "--handoff --code owner-landing is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED or ENVIRONMENT on the tree being closed, so gates-green must run on HEAD first; the condition that failed: the bar it names ran at"
 miss "$out" "phase HELD"
 for ln_e in memory memory/builds/tLn; do
   { cat "$ln_sf.honest"; printf '%s@-\n' "$ln_e"; } > "$ln_sf"
@@ -26844,7 +27053,23 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # carry and the verdict pair, each unconditional inside the checker's block, so FLOOR_SHARD_3 carries the same
 # +2. Counted off the block's own lines; no suite ran, and its RED-first observation is the close's.
 # MERGED with dLightToll (8a93c836): its +2 over 4538 adds to this branch's 4523: 4525.
-FLOOR_ASSERTIONS=4525
+# RAISED 4525 -> 4529 by TOOL-aCountedHours-36: its 4 region-four `same`, the status-before-history arm, each
+# unconditional, so FLOOR_SHARD_4 carries the same +4. Counted off the block's own lines; no suite ran, and its
+# RED-first observation is the close's.
+# RAISED 4529 -> 4539 by TOOL-aCountedHours-38: its 11 `CH38` region-four assertions, 9 on `--check-commit` and
+# 2 on the resolver's fold, less the one arm on the `--dispatch` command that check no longer prints, each
+# unconditional, so FLOOR_SHARD_4 carries the same +10. Counted off the diff's own lines; no suite ran, and
+# their RED-first observation is the close's.
+# RAISED 4539 -> 4568 by TOOL-aCountedHours-39: its 29 region-four assertions on the `start:` line, 27 `same` and
+# two `mutate`, each unconditional, so FLOOR_SHARD_4 carries the same +29. Counted off the block's own lines; no
+# suite ran, and their RED-first observation is the close's.
+# RAISED 4568 -> 4580 by TOOL-aCountedHours-38's fix pass: 12 region-four assertions in the closing-review block,
+# M3's three `miss`, M2's `same` and `hit`, and H1's five `hit` and two `same`, each unconditional, so FLOOR_SHARD_4
+# carries the same +12. The block ran alone, cut from this file, and each was seen red on the code before its fix.
+# RAISED 4580 -> 4583 by TOOL-aCountedHours-38's second fix pass: 3 region-four assertions in the closing-review
+# block, two `hit` and one `same` on the two git reads that fail, each unconditional, so FLOOR_SHARD_4 carries the
+# same +3. The block ran alone, cut from this file, and each was seen red on its staged break.
+FLOOR_ASSERTIONS=4583
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27097,7 +27322,12 @@ FLOOR_SHARD_3=505
 # RAISED 445 -> 447 by TOOL-dTotalRecall-125: the same 2 region-four decision loop passes, see FLOOR_ASSERTIONS.
 # RECONCILED 453 and 447 -> 464 at dBoundRoles' merge of origin/main f0320427d: 436 plus the branch's 17 and main's 11.
 # RAISED 464 -> 470 by TOOL-dSettledFork-8: the same 6 region-four park-clause assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_4=470
+# RAISED 470 -> 474 by TOOL-aCountedHours-36: the same 4 region-four assertions, see FLOOR_ASSERTIONS.
+# RAISED 474 -> 484 by TOOL-aCountedHours-38: the same net 10 region-four assertions, see FLOOR_ASSERTIONS.
+# RAISED 484 -> 513 by TOOL-aCountedHours-39: the same 29 region-four assertions, see FLOOR_ASSERTIONS.
+# RAISED 513 -> 525 by TOOL-aCountedHours-38's fix pass: the same 12 region-four assertions, see FLOOR_ASSERTIONS.
+# RAISED 525 -> 528 by TOOL-aCountedHours-38's second fix pass: the same 3 region-four assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_4=528
 FLOOR_SHARD_5=293
 # RAISED 127 -> 130 by TOOL-dPlacedRequest-16: the same 3 region-six settle-over-a-tombstone assertions, see FLOOR_ASSERTIONS.
 # RAISED 130 -> 144 by TOOL-dSettledFork-8: the same 14 region-six open-decision reader assertions, see FLOOR_ASSERTIONS.
