@@ -3,7 +3,6 @@ slug: aBusyIdler
 opened: 2026-12-23
 ids: TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 TOOL-aBusyIdler-6
 authorized-by: prompt
-status: OPEN
 ---
 
 # aBusyIdler — an unattended build spends its time on work, not on waiting
@@ -18,7 +17,7 @@ request and its figures are under `prompts/`.
 
 - Each item carries a before figure measured by one instrument, and an after figure once built.
 - A unit with nothing left to build closes on its observed acceptance ledger without a builder.
-- The guard, the wake, the dispatch and the merge start fewer processes for the same refusals.
+- The guard, the wake and the dispatch start fewer processes for the same refusals.
 
 ## Detriments if this is not built
 
@@ -32,43 +31,56 @@ request and its figures are under `prompts/`.
 - Units touching `tools/unattended/`, `tools/roles/`, `tools/workflows/` or `tools/hooks/` build only on a main that holds `dFurnishedOrders`.
 - No budget is raised, no timeout passes, and no refusal or rule is dropped.
 - Slow self-test suites are named owed: the owner has not typed `slow suites:`.
+- Items 5 and 6 of the request get no unit: their research, bound to TOOL-aBusyIdler-5 and TOOL-aBusyIdler-6, found nothing worth building.
+- Unit 2 waits for TOOL-aSharedAnswer-1, which built the larger half of it on another branch.
+- The spec audit is not declared. It is the owner's to declare before a build starts.
 
 ## Parked decisions
 
-- which units to build, for the owner, once the stage-1 report ranks them
+- which of units 1, 4 and 2 to build, for the owner; the stage-1 report under `build/` ranks them
 
 <!-- roster:units -->
 
 | # | Unit | Mechanism |
 |---|---|---|
-| 1 | `TOOL-aBusyIdler-1` | remaining specs are triaged against landed code before any rewrite or builder |
-| 2 | `TOOL-aBusyIdler-2` | the spawn guard reads each fact once per call |
-| 3 | `TOOL-aBusyIdler-3` | a wake over an aged claim with work in flight renews by beat |
-| 4 | `TOOL-aBusyIdler-4` | one dispatch call declares several units over one whole-tree read |
-| 5 | `TOOL-aBusyIdler-5` | disjoint sibling pass trees merge under one run of the hooks |
-| 6 | `TOOL-aBusyIdler-6` | heavy gate runs queue across sessions by processor load |
+| 1 | `TOOL-aBusyIdler-1` | the remaining specs are compared with one commit, and a unit already satisfied there closes in a records commit of its own |
+| 2 | `TOOL-aBusyIdler-3` | retired unbuilt: TOOL-aPunctualDriver-1 built the same renewal on its own branch |
+| 3 | `TOOL-aBusyIdler-4` | the first-commit reader starts its rename walk at the oldest touch, not at HEAD |
+| 4 | `TOOL-aBusyIdler-2` | the policy reader keeps each successful read for the life of its process |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node a · opened 2026-12-23 · streams tooling
+**Build status:** OPEN · 4 unit(s) · node a · opened 2026-12-23 · streams tooling
 ids TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 TOOL-aBusyIdler-6
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-aBusyIdler-1 — the remaining specs are compared with one commit, and a satisfied unit closes in a records commit](spec/2026-12-24-spec-TOOL-aBusyIdler-1.md) | 1 | 2 | OPEN | rev-1 | 2026-12-24 |
+| [TOOL-aBusyIdler-3 — a wake renews its own aged claim last, where every other check passed](spec/2026-12-24-spec-TOOL-aBusyIdler-3.md) | 2 | 2 | WONTDO | rev-2 | 2026-12-24 |
+| [TOOL-aBusyIdler-4 — the first-commit reader starts its rename walk at the oldest touch, not at HEAD](spec/2026-12-24-spec-TOOL-aBusyIdler-4.md) | 3 | 1 | OPEN | rev-1 | 2026-12-24 |
+| [TOOL-aBusyIdler-2 — the policy reader keeps each successful read for the life of its process](spec/2026-12-24-spec-TOOL-aBusyIdler-2.md) | 4 | 1 | OPEN | rev-2 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 8 bound to this build, across 2 record folder(s).
+Records: 22 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 4 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
 
-*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+| Step | Units | Parallel |
+|---|---|---|
+| 1 | `TOOL-aBusyIdler-1` | no |
+| 2 | `TOOL-aBusyIdler-3` | no |
+| 3 | `TOOL-aBusyIdler-4` | no |
+| 4 | `TOOL-aBusyIdler-2` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
@@ -80,6 +92,8 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
-| briefs | `2026-12-23-prompt-TOOL-aBusyIdler-5-1-prompt-writer.md`, `2026-12-23-prompt-TOOL-aBusyIdler-3-2-researcher.md` and 6 more under prompts/ |
+| the units | the units table above |
+| briefs | `2026-12-24-prompt-TOOL-aBusyIdler-4-2-spec-writer.md`, `2026-12-24-prompt-TOOL-aBusyIdler-4-1-prompt-writer.md` and 15 more under prompts/ |
+| research | `2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md`, `2026-12-23-build-TOOL-aBusyIdler-5-research-merges-and-load.md` and 3 more under build/ |
 | card ref | `refs/gov/builds/aBusyIdler/card` |
 <!-- /gen:build-routes -->
