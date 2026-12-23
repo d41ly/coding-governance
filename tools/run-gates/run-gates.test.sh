@@ -409,7 +409,9 @@ fail=0
 # over the one-process warn scan, AC3's three and AC4's four. Not gated. Counted by reading at blob 1d91126b;
 # this pass runs no suite.
 # MERGED 604 / 626 -> 630 at dWellOiledMachine's reconcile with origin/main d840c6fe: both sides' arms over base 600.
-FLOOR_ASSERTIONS=630
+# 630 -> 635, TOOL-dPlumbTally-1: arm 14h2's spawn-row sub-case, five `check_pl_value` calls, its skip
+# counting 22 + 5 = 27. Not gated. Counted by reading; this pass runs no suite.
+FLOOR_ASSERTIONS=635
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -5297,6 +5299,31 @@ if GL_DIR=$(resolve_kit_dir "$_rkd_py" gate-lint sh_hygiene.py "$HERE" 2>/dev/nu
   _pl_hit=0; [[ $PL_OUT == *"pass-legs: FINDING shell: shell hygiene (a fork spent on builtin work): fx/s.test.sh: 1 "*"printf-subst"* ]] && _pl_hit=1
   check_pl_value "dEarlyRed-13 a suite's forking printf substitution is one spawn-idiom finding" "$_pl_hit" 1
   check_pl_value "dEarlyRed-13 ...the run exits 1 and the record's shell reads red" "$PL_RC $(read_pl_key shell)" "1 red"
+  # 14h2, THE SPAWN ROW OVER THE BAR'S POPULATION. TOOL-dPlumbTally-1. `fx/use.sh` sources `fx/lib.sh`
+  #      and its one site calls that library's function, at its right row. The first commit touches
+  #      `fx/use.sh` and NOT the library, or a scan narrowed to the touched paths would load it: read
+  #      over the touched paths alone, the site is not counted and its row reads as one to delete. The
+  #      second commit is the first's liveness: one site past the row reds with the bar's figure. The
+  #      third touches only a dotless text file, which the row grades nowhere, and must read as no
+  #      source and never as clean.
+  printf 'pure() { printf %%s "$1"; }\n' > "$PLR/fx/lib.sh"
+  printf '#!/usr/bin/env bash\n. fx/lib.sh\na=\044(pure a)\necho "$a"\n' > "$PLR/fx/use.sh"
+  printf 'fx/use.sh\tpure-fn-subst\t1\t00000000\tseeded\n' >> "$PLR/fx/spawn-sites.txt"
+  write_pl_commit "a file whose one site calls a sourced library's function, at its row"
+  printf 'echo more\n' >> "$PLR/fx/use.sh"; write_pl_commit "fx/use.sh gains a line and no site"
+  run_pl_legs -- --base HEAD~1
+  _pl_hit=0; [[ $PL_OUT == *"FINDING shell"* ]] && _pl_hit=1
+  check_pl_value "dPlumbTally-1 a touched file at its row prints no finding where its library is untouched" "$_pl_hit" 0
+  check_pl_value "dPlumbTally-1 ...and the run exits 0" "$PL_RC" 0
+  printf 'b=\044(pure b)\n' >> "$PLR/fx/use.sh"; write_pl_commit "fx/use.sh gains a second site"
+  run_pl_legs -- --base HEAD~1
+  _pl_hit=0; [[ $PL_OUT == *"pass-legs: FINDING shell: "*"fx/use.sh: "*"declares 1 site(s)"*"the scan measures 2"* ]] && _pl_hit=1
+  check_pl_value "dPlumbTally-1 one site past the row is one finding with the bar's figure" "$_pl_hit" 1
+  check_pl_value "dPlumbTally-1 ...the run exits 1 and the record's shell reads red" "$PL_RC $(read_pl_key shell)" "1 red"
+  printf 'plain words\n' > "$PLR/fx/NOTES"; write_pl_commit "a dotless file of plain words"
+  run_pl_legs -- --base HEAD~1
+  _pl_hit=0; [[ $PL_OUT == *"no shell source among the touched paths"* ]] && _pl_hit=1
+  check_pl_value "dPlumbTally-1 a pass touching only a dotless text file prints the no-source NOTE" "$_pl_hit" 1
   write_pl_scan_row "{prefix}/gate-lint/sh_hygiene.py" fx/no-ledger.txt 60
   printf ': two\n' >> "$PLR/fx/grow.sh"; write_pl_commit "the shell-role row names no ledger"
   run_pl_legs -- --base HEAD~1
@@ -5316,7 +5343,8 @@ if GL_DIR=$(resolve_kit_dir "$_rkd_py" gate-lint sh_hygiene.py "$HERE" 2>/dev/nu
   run_pl_legs -- --base HEAD~1
   check_pl_refused "a kit copied without precommit.py" "No module named"
   mv "$PL/precommit.py.hidden" "$PLR/$KIT_REL/precommit.py"
-  rm -rf "$PLR/$GL_DIR" "$PLR/fx/grow.sh" "$PLR/fx/shell-role.txt" "$PLR/fx/spawn-sites.txt" "$PLR/fx/s.test.sh" "$PLR/fx/stub"
+  rm -rf "$PLR/$GL_DIR" "$PLR/fx/grow.sh" "$PLR/fx/shell-role.txt" "$PLR/fx/spawn-sites.txt" "$PLR/fx/s.test.sh" "$PLR/fx/stub" \
+    "$PLR/fx/lib.sh" "$PLR/fx/use.sh" "$PLR/fx/NOTES"
   write_pl_legs '"pass_leg": true, ' ''; write_pl_commit "the shell-role row, its scanner and its ledger gone"
 elif git -C "$ROOT" ls-files --error-unmatch -- ':(glob)**/sh_hygiene.py' >/dev/null 2>&1; then
   # TOOL-dEarlyRed-13 AC10: a skip is honest only where the layout lacks the kit. Here the source
@@ -5325,7 +5353,7 @@ elif git -C "$ROOT" ls-files --error-unmatch -- ':(glob)**/sh_hygiene.py' >/dev/
   echo "canary: 14h2 FAILED — the gate-lint kit is tracked here and resolve_kit_dir did not find it"; fail=1
 else
   echo "canary: 14h2 SKIPPED — the gate-lint kit's sh_hygiene.py does not resolve beside this kit, so the pass's shell scan was not run"
-  n=$((n+22))
+  n=$((n+27))
 fi
 # 14i. TOOL-aNimbleMend-15 S6 S10 — the adapter THROUGH the runner's freshness preflight. Every arm
 #      above runs with no `regen.py` beside the runner, so its preflight prints `NOT checked`. Here the

@@ -1764,19 +1764,26 @@ scrubs no runner knob beyond the two flags above.
 
 After the runner, and whether or not a leg was declared, the adapter runs
 `pass_shell.py --base <base>` beside it once (TOOL-dEarlyRed-1). It runs the shell-role leg
-(`sh_hygiene.py --shell-role`) and the spawn-idiom leg (`sh_hygiene.py --spawn-idioms`) over only the
-shell files the diff from the base adds or changes: a `*.sh`, or a file whose basename holds no dot.
+(`sh_hygiene.py --shell-role`) and the spawn-idiom leg (`sh_hygiene.py --spawn-idioms`), and keeps the
+findings on the touched files, the shell files the diff from the base adds or changes: a `*.sh`, or a
+file whose basename holds no dot. The shell-role leg runs over only those files. The spawn-idiom leg is
+measured over the bar's own population, so its figure is the one the bar will print.
 Both stay bar legs with their names, guards and ceilings, and neither carries `pass_leg`.
 
 1. **The rows.** Each is found in the manifest by its argv, the word after `sh_hygiene.py`, never
    by its name, and read from the manifest beside the kit or the one `.governance/deploy.toml`
    declares, never from `GATE_LEGS`, which under this adapter is the filtered list.
-2. **The run.** The row's own argv, its first word this interpreter, with the touched paths
-   appended, under the row's `ceiling`. The row's `:!` exclusions still apply. The spawn scan adds
-   the tracked suites to its population only behind a product source, so a pass touching only a
-   `*.test.sh` runs that row once more over the bar's own population, a few seconds.
-3. **The filter.** A scan with pathspecs still compares against every ledger row, so each untouched
-   row would read `unmeasured row`. Only a finding that opens with a touched path is kept.
+2. **The run.** The row's own argv, its first word this interpreter, each run under the row's
+   `ceiling`. The shell-role row counts one file at a time, so it runs once with the touched paths
+   appended, and its `:!` exclusions still apply. The spawn-idiom row's verdict is its argv with no
+   path appended, a few seconds: the scan counts a `$(f …)` whose `f` lives in a sourced library only
+   where it read that library, and a run over the touched files alone would miscount it
+   (TOOL-dPlumbTally-1). Where no touched path is a `*.test.sh`, that row runs first with the touched
+   paths appended, only to learn whether it grades any of them. When it grades none, the scan prints
+   its NOTE and stops; otherwise that run's findings are never printed.
+3. **The filter.** The shell-role run still compares against every ledger row, so each untouched
+   row would read `unmeasured row`, and the spawn-idiom run grades every file the bar does. Only a
+   finding that opens with a touched path is kept.
 
 Each kept finding is one line in the scanner's own words and figures, then its remedy:
 

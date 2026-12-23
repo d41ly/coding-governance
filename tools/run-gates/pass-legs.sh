@@ -10,14 +10,16 @@
 #
 # THE SHELL SCANS (TOOL-dEarlyRed-1). After the runner, whether or not a leg was declared, it runs
 # `pass_shell.py --base <base>` beside it ONCE: the shell-role and spawn-idiom legs' own manifest rows,
-# over only the shell files the diff from the base touches, each finding on a touched file one
-# `pass-legs: FINDING shell:` line in the scanner's own words and figures, followed by its
-# `pass-legs: remedy:` line: for growth, raise the row through the ratchet's widen door to the measured
+# the shell-role row over only the shell files the diff from the base touches, the spawn-idiom row over
+# the bar's own population, so the libraries a touched file sources are read (TOOL-dPlumbTally-1). Only
+# a finding on a touched file is kept, as one `pass-legs: FINDING shell:` line in the scanner's own
+# words and figures, followed by its `pass-legs: remedy:` line: for growth, raise the row through the ratchet's widen door to the measured
 # figure and record growth the unit's spec does not name as a deviation record of risk `additive`; for
 # a shrink, lower or delete the row (TOOL-dEarlyRed-13). A scan that crashed reads refused. Those two legs
 # stay bar legs with their ceilings; neither carries `pass_leg`. No module beside the kit is a NOTE and
-# reads unarmed. The scans do not check growth in a file the pass did not touch, a deleted file whose
-# row stays, a raised row's deviation record, or any other scanner mode: the bar does.
+# reads unarmed. The scans do not check growth in a file the pass did not touch, a touched library's
+# effect on an untouched file that sources it, a deleted file whose row stays, a raised row's deviation
+# record, or any other scanner mode: the bar does.
 #
 # WHAT IT DOES. It holds no leg command and no verdict logic. It filters the leg manifest to the
 # rows whose `pass_leg` is true (`pass_legs.py` derives that field), writes them to

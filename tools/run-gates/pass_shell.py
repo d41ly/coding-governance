@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""pass_shell.py — the shell-role and spawn-idiom scans over ONE pass's own shell files. TOOL-dEarlyRed-1.
+"""pass_shell.py — the shell-role and spawn-idiom findings on ONE pass's own shell files. TOOL-dEarlyRed-1.
 
     python <this kit>/pass_shell.py --base <rev> [--verdict-exit]
 
@@ -15,11 +15,15 @@ shell-role row, or adds a spawn idiom past its registry count, reds at the pass 
    which carries neither row. A row is found by its argv, the word after the `sh_hygiene.py` word being
    `--shell-role` or `--spawn-idioms`, never by its name. A mode with no row is a NOTE, unarmed.
 3. THE RUN (`run_scan`). The row's own argv, `{prefix}` resolved against the tool root, its first word
-   this interpreter (the manifest's `python3` may be the Microsoft Store stub), and the touched paths
-   appended, so a positive pathspec narrows the population while the row's own `:!` exclusions still
-   apply. It runs in the root under the row's `ceiling`. The spawn scan adds the tracked suites to its
-   population only behind a product source, so where the touched paths hold a `*.test.sh` and grade
-   NOTHING, the row runs once more over the bar's own population, a few seconds, and is filtered alike.
+   this interpreter (the manifest's `python3` may be the Microsoft Store stub), in the root, each run
+   under the row's `ceiling`. The shell-role row counts one file at a time, so it runs once with the
+   touched paths appended: a positive pathspec narrows the population while the row's own `:!`
+   exclusions still apply. The spawn-idiom row is measured over the bar's own population, its argv with
+   no path appended, a few seconds: the scan counts a `$(f …)` whose `f` lives in a sourced library only
+   where it read that library, so a narrowed scan miscounts a touched file (TOOL-dPlumbTally-1). Where no
+   touched path is a `*.test.sh`, that row runs first with the touched paths appended, only to learn
+   whether it grades any of them: a run that graded NOTHING ends there as `none`, and its findings are
+   never printed. A touched suite needs no such question, since the scan always adds the tracked suites.
 4. THE FILTER. A finding is a line two spaces in under the scanner's `sh-hygiene: <n> ... finding(s).`
    header, and is kept only when it opens with a touched path and `:`. Each kept one prints
    `pass-legs: FINDING shell: <leg name>: <finding>`, the scanner's own words and figures, then one
@@ -36,7 +40,9 @@ shell-role row, or adds a spawn idiom past its registry count, reds at the pass 
    red, 12 refused, 13 unarmed, 14 none. None of them is 1, the exit of an uncaught traceback.
 
 WHAT IT DOES NOT CHECK. A deleted shell file whose row stays, which the bar's `unmeasured row` finding
-still catches. Growth in a shell file the pass did not touch. A malformed ledger row, which names a
+still catches. Growth in a shell file the pass did not touch, a touched library's effect included: a
+library function that turned pure, or stopped being pure, moves the spawn-idiom count of each untouched
+file that sources it, and that finding names the untouched file. A malformed ledger row, which names a
 line and no file. A raised row's matching deviation record. Any scanner mode but the two. A pathspec
 the scanner does not resolve as git does, which reads as no source and a NOTE.
 """
@@ -117,9 +123,11 @@ def run_scan(leg: dict, mode: str, touched: list, troot: str) -> tuple:
         else pass_legs.PASS_LEG_CAP_SECONDS
     # A path git could read as an option is spelled from the root; git lists it bare either way.
     paths = ["./" + p if p.startswith("-") else p for p in touched]
+    # The spawn row's verdict is the run with no path appended, the bar's own: a narrowed scan loads no
+    # library outside the touched paths. The narrowed run before it only asks whether the row grades one.
     tries = [paths]
-    if mode == "--spawn-idioms" and any(p.endswith(".test.sh") for p in touched):
-        tries.append([])
+    if mode == "--spawn-idioms":
+        tries = [[]] if any(p.endswith(".test.sh") for p in touched) else [paths, []]
     for extra in tries:
         try:
             done = subprocess.run(argv + extra, capture_output=True, text=True, encoding="utf-8",
@@ -128,9 +136,9 @@ def run_scan(leg: dict, mode: str, touched: list, troot: str) -> tuple:
             return "refused", ["%s: FINDING shell refused: %s: ran past its ceiling of %ss" % (SAY, name, bound)]
         except OSError as e:
             return "refused", ["%s: FINDING shell refused: %s: %s" % (SAY, name, e)]
-        if not (done.returncode == 2 and GRADED_NOTHING in done.stderr):
+        if done.returncode not in (0, 1):
             break
-    else:
+    if done.returncode == 2 and GRADED_NOTHING in done.stderr:
         return "none", ["%s: NOTE shell scan — %s: no shell source among the touched paths" % (SAY, name)]
     if done.returncode not in (0, 1):
         said = [l for l in (done.stderr or done.stdout).splitlines() if l.strip()]

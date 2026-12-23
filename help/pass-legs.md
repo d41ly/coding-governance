@@ -73,10 +73,13 @@ waits for the full bar at the close.
 
 After the bar runner, and whether or not a leg was declared, the adapter runs
 `<prefix>/run-gates/pass_shell.py` once. It runs two bar legs from their own manifest rows,
-`portability (shell lines only shrink)` and `shell hygiene (a fork spent on builtin work)`. It runs them
-over only the shell files the pass's diff from `--base` adds or changes: a `*.sh`, or a file whose
-name holds no dot. Both stay bar legs, unchanged, and the full bar still runs them over the whole
-tree at the close. Each finding on a file the pass touched is two lines:
+`portability (shell lines only shrink)` and `shell hygiene (a fork spent on builtin work)`. A touched
+file is one the pass's diff from `--base` adds or changes: a `*.sh`, or a file whose name holds no dot.
+The first leg runs over only the touched files. The second, the spawn-idiom scan, is measured over the
+bar's own population, because its count for a file depends on the libraries that file sources. Only its
+findings on touched files are kept, so the figure you read is the one the bar will measure, and
+following its remedy is safe. Both stay bar legs, unchanged, and the full bar still runs them over the
+whole tree at the close. Each finding on a file the pass touched is two lines:
 
 ```text
 pass-legs: FINDING shell: portability (shell lines only shrink): tools/run-gates/lib-attribute.sh: 31 code line(s), above its row's 28 — …
@@ -111,6 +114,7 @@ the widen door for a shrink.
 | Line | What it means |
 |---|---|
 | `pass-legs: NOTE shell scan — no shell file touched since <base>` | the pass touched no shell file, so nothing was scanned |
+| `pass-legs: NOTE shell scan — <leg>: no shell source among the touched paths` | that leg grades none of the touched files, such as a dotless text file |
 | `pass-legs: NOTE shell scan unarmed — the manifest holds no <mode> row` | the leg manifest has no row for that scan |
 | `pass-legs: NOTE shell scan unarmed — no pass_shell.py beside the kit` | the scan module is not installed beside the runner |
 | `pass-legs: FINDING shell refused: <leg>: <why>` | a scan ran past its row's ceiling or refused, and the run exits 1 |
@@ -270,7 +274,8 @@ cat "$(git rev-parse --absolute-git-dir)/gate-pass-legs.txt"
 
 ## What it does not check
 
-- For the shell scans: growth in a shell file the pass did not touch, a deleted shell file whose row
+- For the shell scans: growth in a shell file the pass did not touch, even where the pass changed a
+  library that file sources and so moved its spawn-idiom count, a deleted shell file whose row
   stays, a malformed ledger row, whether a raised row has its deviation record, and every other
   shell-hygiene check. The full bar checks all of these.
 - Whether the declared list is the rule's own output or inside its budget. Those are
