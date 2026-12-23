@@ -52,7 +52,7 @@ ids TOOL-aScopedCheck-1 TOOL-aScopedCheck-2 TOOL-aScopedCheck-3
 | [TOOL-aScopedCheck-3 — one command runs a spec writer's four checks](spec/2026-12-23-spec-TOOL-aScopedCheck-3.md) | 3 | 2 | CLOSED | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 22 bound to this build, across 4 record folder(s).
+Records: 26 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -82,12 +82,12 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-aScopedCheck-3-2-builder.md`, `2026-12-23-prompt-TOOL-aScopedCheck-3-1-prompt-writer.md` and 10 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-aScopedCheck-3-2-builder.md`, `2026-12-23-prompt-TOOL-aScopedCheck-3-1-prompt-writer.md` and 12 more under prompts/ |
 | reviews | `2026-12-23-review-TOOL-aScopedCheck-1-closing-diff-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-23-build-TOOL-aScopedCheck-1-deviation-3.md`, `2026-12-23-build-TOOL-aScopedCheck-1-deviation-2.md` and 1 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-aScopedCheck-1-red-fix-1.md` |
-| widen | `2026-12-23-build-TOOL-aScopedCheck-3-widen-1.md` |
+| widen | `2026-12-23-build-TOOL-aScopedCheck-3-widen-1.md`, `2026-12-23-build-TOOL-aScopedCheck-1-widen-2.md` |
 | research | `2026-12-23-build-TOOL-aScopedCheck-1-research-concept-tests.md` |
-| logs | `2026-12-23-build-TOOL-aScopedCheck-3-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-aScopedCheck-2-1-acceptance-ledger.md` and 1 more under build/ |
+| logs | `2026-12-23-build-TOOL-aScopedCheck-3-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-aScopedCheck-2-1-acceptance-ledger.md` and 2 more under build/ |
 | card ref | `refs/gov/builds/aScopedCheck/card` |
 <!-- /gen:build-routes -->

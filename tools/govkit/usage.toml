@@ -1149,3 +1149,10 @@ shape = "verb"
 entry = "{prefix}/playbook/positional.py"
 verb = "check"
 flags = []
+
+[[usage]]
+id = "script:{prefix}/playbook/writing_practice.py#check"
+shape = "verb"
+entry = "{prefix}/playbook/writing_practice.py"
+verb = "check"
+flags = ["--explain", "--seed", "--shrink", "--list"]

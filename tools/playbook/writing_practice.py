@@ -629,12 +629,27 @@ def run_plant(root, plant) -> int:
     import gov_tag
     arm, files = PLANTS[plant]
     opts = argparse.Namespace(explain=False, seed=False, shrink=False)
+
+    def run_named(*names):
+        """(the arm's exit over `names`, or over the whole tree with none, its lines), the output echoed."""
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            rc = run_check(root, arm, argparse.Namespace(**vars(opts), files=[root / n for n in names]))
+        print(out.getvalue(), end="")
+        return rc, out.getvalue().split("\n")
     if files == "oid":
         oid = gov_tag.run_git(root, "rev-parse", "HEAD").strip()
         gov_tag.write_commit(root, {"memory/guides/BETA.md": f"# Beta\n\n{FACT} at {oid}\n"}, "the plant")
     if files == "log":  # TOOL-aScopedCheck-2: one figure in a saved prompt log, the files beside it, a spec and a record
-        gov_tag.write_commit(root, {**gov_tag.derive_handoff_files(FACT), "memory/builds/x/spec/s.md": f"{FACT}\n",
-                                    "memory/builds/x/build/r.md": f"{FACT}\n"}, "the plant")
+        texts = {**gov_tag.derive_handoff_files(FACT), "memory/builds/x/spec/s.md": f"{FACT}\n",
+                 "memory/builds/x/build/r.md": f"{FACT}\n"}
+        gov_tag.write_commit(root, texts, "the plant")
+        rc, lines = run_named()
+        red = sorted(ln.split(" · ")[1] for ln in lines if ln.startswith("pinned-facts: red · "))
+        only = red == sorted(set(texts) - {gov_tag.LOG_PATH})
+        counted = any(ln.endswith(", 1 saved prompt logs passed over") for ln in lines)
+        print(f"writing-practice: plant {plant} · rc={rc}, the red files {'are' if only else 'are NOT'} the {len(texts) - 1} "
+              f"beside the log, the log {'counted' if counted else 'NOT counted'} as passed over")
+        return 0 if rc == 1 and only and counted else 1
     if files == "seed-twice":
         gov_tag.write_commit(root, {FX_FACTS: None,
                                     "memory/guides/BETA.md": f"# Beta\n\n{FACT}\n"}, "no list, one fact")
@@ -649,13 +664,6 @@ def run_plant(root, plant) -> int:
             FX_FACTS: positional.derive_fixture_list("unpinned-facts", [f"{p}\t9 files" for p in (first, second)])},
             "an unpinned figure and a stale row for each of two records")
         gov_tag.write_files(root, {fresh: f"# New\n\n{FACT}\n"})
-
-        def run_named(*names):
-            """(the arm's exit over `names`, or over the whole tree with none, its lines), the output echoed."""
-            with contextlib.redirect_stdout(io.StringIO()) as out:
-                rc = run_check(root, arm, argparse.Namespace(**vars(opts), files=[root / n for n in names]))
-            print(out.getvalue(), end="")
-            return rc, out.getvalue().split("\n")
         whole = [ln for ln in run_named()[1] if first in ln]
         rc1, lines = run_named(first)
         got, other = [ln for ln in lines if first in ln], sum(second in ln for ln in lines)

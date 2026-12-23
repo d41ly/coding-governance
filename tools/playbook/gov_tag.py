@@ -2501,16 +2501,19 @@ def run_positional_plant(root, top, plant, say, check) -> int:
             say(f"the section reader refused: {exc}")
         return check()
     if plant == "positional-files":  # TOOL-aScopedCheck-1: a run over named files prints for them what the whole run does
-        second, fresh = "memory/guides/BETA.md", "memory/builds/x/build/new.md"
+        # both files sit under a producer pathspec, so the producers limb reads them too
+        first, second, fresh = "skills/ONE.md", "skills/TWO.md", "memory/builds/x/build/new.md"
+        role, directive = "skills/NEW.md", "- cite it by file:line\n"
         faults = (f"\nsee {derive_cite(2)}, per BUILD-METHOD M9\n\nand {derive_cite(1, '0' * 8)}\n\n"
-                  "and `tools/corekit/mod.py#ghost`\n")
-        stale = pos.derive_fixture_list("positional-refs", [f"{p}\t{derive_cite(3)}" for p in (guide, second)])
-        # the check is landed, so an untracked record reaches blame; the first file matches an ignore rule and is
-        # tracked, which `git grep --untracked` alone passes over
-        write_commit(root, dict(POS_SYMBOLS, **{
-            f"{kit}/positional.py": "# the check\n", POS_CODE: POS_MOD, guide: GUIDE + faults,
-            second: "# Beta\n" + faults, "memory/project/positional-refs.txt": stale, ".gitignore": "ALPHA.md\n"}),
-            "five faults in each of two files")
+                  "and `tools/corekit/mod.py#ghost`\n\n" + directive)
+        stale = {f"memory/project/{name}.txt": pos.derive_fixture_list(name, [f"{p}\t{gone}" for p in (first, second)])
+                 for name, gone in (("positional-refs", derive_cite(3)), ("positional-producers", "- a line it lost"))}
+        # the check is landed, so an untracked record reaches blame
+        write_commit(root, dict(POS_SYMBOLS, **stale, **{
+            f"{kit}/positional.py": "# the check\n", POS_CODE: POS_MOD, first: "# One\n" + faults,
+            second: "# Two\n" + faults}), "seven faults in each of two files")
+        # the first file now matches an ignore rule and is tracked, which `git grep --untracked` alone passes over
+        write_files(root, {".gitignore": "ONE.md\n"})
 
         def run_named(*names):
             """(the arm's exit over `names`, or over the whole tree with none, its lines), the output echoed."""
@@ -2519,20 +2522,32 @@ def run_positional_plant(root, top, plant, say, check) -> int:
                 rc = pos.run_check(root, kit, {"tags.positional": "shrink-only"}, files)
             print(out.getvalue(), end="")
             return rc, out.getvalue().split("\n")
-        whole = [ln for ln in run_named()[1] if guide in ln]
-        rc1, lines = run_named(guide)
-        got, other = [ln for ln in lines if guide in ln], sum(second in ln for ln in lines)
+        whole = [ln for ln in run_named()[1] if first in ln]
+        rc1, lines = run_named(first)
+        got, other = [ln for ln in lines if first in ln], sum(second in ln for ln in lines)
         say(f"the named run: rc={rc1}, " + (f"the red lines the whole run gives that file, {len(got)} of {len(whole)}"
                                             if got == whole else f"its lines DIFFER from the whole run's: {got}")
             + f"; the second file named in {other}")
-        write_files(root, {fresh: f"see {derive_cite(1)}\n"})
-        rc2, lines = run_named(fresh)
-        unlisted = f"tags: positional · unlisted · {fresh} · {derive_cite(1)}"
-        read = any(ln.startswith(unlisted) for ln in lines)
-        say(f"the untracked record: rc={rc2}, its citation {'unlisted' if read else 'NOT unlisted'}")
+        write_files(root, {fresh: f"see {derive_cite(1)}\n", role: f"# New\n\n{directive}"})
+        rc2, lines = run_named(fresh, role)
+        read, told = (any(ln.startswith(f"tags: positional · {red}") for ln in lines) for red in (
+            f"unlisted · {fresh} · {derive_cite(1)}", f"producer · {role}:3 · {directive.strip()}"))
+        say(f"the untracked files: rc={rc2}, the record's citation {'unlisted' if read else 'NOT unlisted'}, "
+            f"the producer line {'red' if told else 'NOT red'}")
         rc3, _lines = run_named(POS_CODE)  # no Markdown is named, so the section reader is given no path
         say(f"the code file alone: rc={rc3}")
-        return 0 if (rc1, rc2, rc3, other, len(got)) == (1, 1, 0, 0, 5) and got == whole and read else 1
+        # each name is one the resolver must refuse; the deleted file, still tracked, is caught by `is_file` alone
+        ignored, outside, accepted = "memory/ONE.md", top / "outside.md", []
+        write_files(root, {ignored: "ignored\n", outside: "outside\n", second: None})
+        names = ("no-such.md", "skills", ignored, outside, second)
+        for name in names:
+            with contextlib.suppress(ti.TagError):
+                pos.resolve_named_files(root, [root / name])
+                accepted.append(str(name))
+        say(f"the bad names refused: {len(names) - len(accepted)} of {len(names)}" + "".join(
+            f"; ACCEPTED {name}" for name in accepted))
+        return 0 if (rc1, rc2, rc3, other, len(got)) == (1, 1, 0, 0, 7) and got == whole and read and told \
+            and not accepted else 1
     if plant == "positional-bulk-move":  # PLAY-dOrderedCharter-55 S25: three records moved, a line edited in each
         filler = "".join(f"a line of record {{n}} that the move keeps, the {w}\n" for w in
                          ("first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"))

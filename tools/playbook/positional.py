@@ -871,9 +871,10 @@ positional-forked-return|0|positional — grandfathered: memory/builds/x/build/r
 positional-grep-fails|2|the section reader refused: git grep failed:
 positional-grep-fails|2|tags: refused · git grep failed:
 positional-files|0|tags: positional · 1 named file(s) read, and no other
-positional-files|0|the named run: rc=1, the red lines the whole run gives that file, 5 of 5; the second file named in 0
-positional-files|0|the untracked record: rc=1, its citation unlisted
+positional-files|0|the named run: rc=1, the red lines the whole run gives that file, 7 of 7; the second file named in 0
+positional-files|0|the untracked files: rc=1, the record's citation unlisted, the producer line red
 positional-files|0|the code file alone: rc=0
+positional-files|0|the bad names refused: 5 of 5
 """
 
 

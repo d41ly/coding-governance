@@ -267,7 +267,8 @@ init_plant_rows
 
 # THE SIBLING KITS EACH PLANT BLOCK REACHES (PLAY-dOrderedCharter-77 S11). A block's arms reach a kit this
 # one does not carry: the layer and tag blocks `memory-tree`, the edge block `roles`, the load-set block
-# `roles` and `policy`, the policy-namespace block `memory-tree` and `policy`. Where one does not resolve, as at a `playbook-render` install without it, the
+# `roles` and `policy`, the policy-namespace block `memory-tree` and `policy`, the number-arm block
+# `memory-tree`, `roles` and `govkit`. Where one does not resolve, as at a `playbook-render` install without it, the
 # block prints `UNARMED — the <block> plants: no <home> kit in this install` and runs none of its arms;
 # at gov every kit resolves and every arm runs. What this does not check: a block whose arms reach a kit
 # only on some plants is unarmed whole where that kit is absent.
@@ -483,6 +484,23 @@ policy-family $_tk|1|\`policy.review.build.nope\` is cited and undeclared in pol
 PLANTS
 if [ "$_tf" != 0 ]; then echo "FAIL — $_tf policy-namespace arm(s) failed"; exit 1; fi
 echo "PASS — the policy namespace's plants"
+fi
+
+# THE NUMBER ARM'S ARMS (TOOL-aScopedCheck-1, its closing review's M3). Two plants of `writing_practice.py`, each
+# its own judge: a run over named files, and one figure beside and inside a saved prompt log. Their fixture reads
+# gov's `[[ledger]]` tables, so an install without the deployer runs neither. What this does not check: the
+# module's other plants, which no row runs.
+_uk=; check_sibling_kit memory-tree tree_lib.py || _uk=memory-tree
+check_sibling_kit roles roles_lib.py || _uk=${_uk:-roles}
+check_sibling_kit govkit registry.toml || _uk=${_uk:-govkit}
+if [ -n "$_uk" ]; then echo "UNARMED — the number arm's plants: no $_uk kit in this install"; else
+_tf=0
+run_plant_rows writing-practice "$HERE/writing_practice.py" <<'PLANTS'
+named-files|0|the untracked record: rc=1, its figure red
+log-fact|0|the red files are the 5 beside the log, the log counted as passed over
+PLANTS
+if [ "$_tf" != 0 ]; then echo "FAIL — $_tf number-arm arm(s) failed"; exit 1; fi
+echo "PASS — the number arm's plants"
 fi
 
 # THE ROLE AND FIELD NAMESPACES' ARMS (TOOL-dBoundRoles-14 S8). Three tag-resolver plants that reach the roles

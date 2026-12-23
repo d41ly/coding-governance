@@ -152,8 +152,9 @@ tag-shaped word that is not a citation, quote it another way, with doubled backt
   its place and its marker, not by who wrote it. A repository that holds a log and no roles kit is refused, exit 2.
   To check your own files before you commit, name them: `python tools/playbook/positional.py check <file>...` <!-- usage: script:tools/playbook/positional.py#check c4964c7b -->
   reads those files alone, a file git does not track yet too, and prints for them what the whole run prints.
-  A name that is no file git lists, a directory or an ignored file, exits 2. `python tools/playbook/writing_practice.py check
-  pinned-facts <file>...` does the same for unpinned figures.
+  A name that is no file git lists, a directory or an ignored file, exits 2.
+  `python tools/playbook/writing_practice.py check pinned-facts <file>...` <!-- usage: script:tools/playbook/writing_practice.py#check 6b7b6154 -->
+  does the same for unpinned figures.
   A run over a named file does not see a citation in another file that your change breaks, such as one of a symbol you renamed: the whole run does.
 - **unclosed fence** — a Markdown file that opens a code fence and never closes it, printed as
   `<path>:<line> · unclosed fence ·` at the line the fence opens. Every line after it is inside the

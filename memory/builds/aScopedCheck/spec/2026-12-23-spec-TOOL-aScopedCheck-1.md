@@ -7,17 +7,21 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-aScopedCheck-1-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aScopedCheck-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-aScopedCheck-1-2-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aScopedCheck-1-2-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-aScopedCheck-1-deviation-1.md](../build/2026-12-23-build-TOOL-aScopedCheck-1-deviation-1.md) | deviation | — |
 | [2026-12-23-build-TOOL-aScopedCheck-1-deviation-2.md](../build/2026-12-23-build-TOOL-aScopedCheck-1-deviation-2.md) | deviation | — |
 | [2026-12-23-build-TOOL-aScopedCheck-1-deviation-3.md](../build/2026-12-23-build-TOOL-aScopedCheck-1-deviation-3.md) | deviation | — |
 | [2026-12-23-build-TOOL-aScopedCheck-1-red-fix-1.md](../build/2026-12-23-build-TOOL-aScopedCheck-1-red-fix-1.md) | red-fix | — |
 | [2026-12-23-build-TOOL-aScopedCheck-1-research-concept-tests.md](../build/2026-12-23-build-TOOL-aScopedCheck-1-research-concept-tests.md) | research | TOOL-aScopedCheck-2 TOOL-aScopedCheck-3 |
+| [2026-12-23-build-TOOL-aScopedCheck-1-widen-2.md](../build/2026-12-23-build-TOOL-aScopedCheck-1-widen-2.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aScopedCheck-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aScopedCheck-1-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aScopedCheck-1-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aScopedCheck-1-4-builder.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-4-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aScopedCheck-1-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-5-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aScopedCheck-1-6-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-6-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aScopedCheck-1-7-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-7-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aScopedCheck-1-8-builder.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-8-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aScopedCheck-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-brief.md) | research | TOOL-aScopedCheck-2 TOOL-aScopedCheck-3 |
 | [2026-12-23-prompt-TOOL-aScopedCheck-1-fix-brief.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-fix-brief.md) | research | — |
 | [2026-12-23-review-TOOL-aScopedCheck-1-closing-diff-round1.md](../reviews/2026-12-23-review-TOOL-aScopedCheck-1-closing-diff-round1.md) | diff-review | TOOL-aScopedCheck-2 TOOL-aScopedCheck-3 |
