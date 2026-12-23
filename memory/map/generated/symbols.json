@@ -36360,6 +36360,11 @@
     {
       "id": "read_native_dir",
       "kind": "function",
+      "file": ".githooks/pre-push.test.sh"
+    },
+    {
+      "id": "read_native_dir",
+      "kind": "function",
       "file": "tools/hooks/annotations-read.test.sh"
     },
     {
@@ -66446,6 +66451,11 @@
       "id": "write_policy_key",
       "kind": "function",
       "file": "tools/loop/factories.py"
+    },
+    {
+      "id": "write_policy_kit",
+      "kind": "function",
+      "file": ".githooks/pre-push.test.sh"
     },
     {
       "id": "write_policy_plant",
