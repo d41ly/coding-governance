@@ -78,7 +78,7 @@ ids TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL
 | [TOOL-dSteadyBar-11 — the merge-loss check is armed on the three accept cases of its ask](spec/2026-12-23-spec-TOOL-dSteadyBar-11.md) | 11 | 2 | CLOSED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 48 bound to this build, across 3 record folder(s).
+Records: 55 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -116,7 +116,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-dSteadyBar-8-fold.md`, `2026-12-23-prompt-TOOL-dSteadyBar-8-3-spec-writer.md` and 11 more under prompts/ |
+| briefs | `2026-12-24-prompt-TOOL-dSteadyBar-7-fold.md`, `2026-12-24-prompt-TOOL-dSteadyBar-6-fold.md` and 18 more under prompts/ |
 | deviation | `2026-12-24-build-TOOL-dSteadyBar-10-deviation-16.md`, `2026-12-23-build-TOOL-dSteadyBar-8-deviation-15.md` and 14 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-dSteadyBar-8-red-fix-2.md`, `2026-12-23-build-TOOL-dSteadyBar-5-red-fix-1.md` |
 | widen | `2026-12-24-build-TOOL-dSteadyBar-10-widen-5.md`, `2026-12-23-build-TOOL-dSteadyBar-8-widen-4.md` and 3 more under build/ |

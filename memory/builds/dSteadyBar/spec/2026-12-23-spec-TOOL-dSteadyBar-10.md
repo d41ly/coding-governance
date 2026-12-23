@@ -17,6 +17,7 @@
 | [2026-12-23-prompt-TOOL-dSteadyBar-10-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-10-4-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dSteadyBar-10-revision-2.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-10-revision-2.md) | research | — |
 | [2026-12-23-prompt-TOOL-dSteadyBar-10-revision.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-10-revision.md) | research | — |
+| [2026-12-24-prompt-TOOL-dSteadyBar-10-fold.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-10-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 

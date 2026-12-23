@@ -12,6 +12,7 @@
 | [2026-12-23-build-TOOL-dSteadyBar-5-red-fix-1.md](../build/2026-12-23-build-TOOL-dSteadyBar-5-red-fix-1.md) | red-fix | — |
 | [2026-12-23-build-TOOL-dSteadyBar-5-widen-1.md](../build/2026-12-23-build-TOOL-dSteadyBar-5-widen-1.md) | widen | — |
 | [2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md) | research | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 |
+| [2026-12-24-prompt-TOOL-dSteadyBar-5-fold.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-5-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
