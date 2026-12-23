@@ -1,6 +1,6 @@
 # TOOL-dMendedShelf-11 — the foreign-prefix parity suite declares every row that runs whole
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · advances TOOL-aLevelledCopy-11
+**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · advances TOOL-aLevelledCopy-11
 
 <!-- gen:spec-records -->
 
@@ -11,6 +11,9 @@
 | [2026-12-23-build-TOOL-dMendedShelf-11-deviation-6.md](../build/2026-12-23-build-TOOL-dMendedShelf-11-deviation-6.md) | deviation | — |
 | [2026-12-23-build-TOOL-dMendedShelf-11-widen-3.md](../build/2026-12-23-build-TOOL-dMendedShelf-11-widen-3.md) | widen | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md) | research | TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 |
+| [2026-12-23-prompt-TOOL-dMendedShelf-11-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-11-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-11-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-11-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-11-fold.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-11-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -37,7 +40,9 @@ unit or build owns.
 ## 3. Non-goals (OUT)
 
 - Adding a probe site to any of the 26 suites. 21 of them are in `tools/loop/` and `tools/runtime/`,
-  which sibling builds own, and the rest are `--selftest` modes the array's own reason covers.
+  which sibling builds own. The rest are modes of a shipped engine the array's own reason covers:
+  `ratchet selftest` runs `ratchet.py --fixture`, so its entry reads a `--fixture` mode, and the
+  four others read a `--selftest` mode.
 - Fixing any inherited red. Each belongs to its own suite, several of them this build's other units.
 - Deriving the whole-run kind from argv instead of declaring it. The suite's header records that the
   rows are DECLARED (§8 F4 (b) of the unit that built it).
@@ -75,6 +80,8 @@ pool as the probes, so the suite's cost grows by these rows' whole runs.
 ### Files touched (estimate)
 
 - `tools/run-gates/foreign-prefix.gov.test.sh`
+- `memory/builds/dMendedShelf/build/2026-12-23-build-TOOL-dMendedShelf-11-1-acceptance-ledger.md` —
+  names each inherited red by its suite and its owner, the record S3 and AC3 read
 
 ## 5. Production-readiness checklist
 
@@ -108,7 +115,7 @@ pool as the probes, so the suite's cost grows by these rows' whole runs.
 
 ## 7. Gates
 
-`foreign-prefix parity (every self-test at three prefixes)` · `memory hygiene` · `writing practice (records and units)`
+`foreign-prefix parity (every self-test at three prefixes)` · `memory hygiene` · `writing practice (records and units)` · `recall floor` · `recall floor arms`
 
 New arm: tools/run-gates/foreign-prefix.gov.test.sh · covers AC1 · the BASE array, under which each held row reds as undeclared · none
 
@@ -119,6 +126,9 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-23 · §3 · §4 Files touched · §7 · folds `2026-12-23-build-TOOL-dMendedShelf-11-deviation-5`
+  and `2026-12-23-build-TOOL-dMendedShelf-11-deviation-6`; §7 gains the two recall-floor legs whose
+  `memory/` guard the ledger path trips.
 
 ## 10. Reuse audit
 
