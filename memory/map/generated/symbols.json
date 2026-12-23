@@ -4623,6 +4623,11 @@
       "file": "tools/process-monitor/selftest.py"
     },
     {
+      "id": "build_ih_laps",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "build_ih_policy",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -4836,6 +4841,11 @@
       "id": "build_limit_repo",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "build_limit_root",
+      "kind": "function",
+      "file": "tools/loop/termination.py"
     },
     {
       "id": "build_limit_world",
@@ -8526,6 +8536,11 @@
       "id": "check_conservation",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "check_constant_used",
+      "kind": "function",
+      "file": "tools/loop/termination.py"
     },
     {
       "id": "check_contained",
@@ -17400,7 +17415,7 @@
     {
       "id": "derive_comparator",
       "kind": "function",
-      "file": "tools/run-gates/run-gates.sh"
+      "file": "tools/run-gates/lib-attribute.sh"
     },
     {
       "id": "derive_composed_declaration",
@@ -18393,6 +18408,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "derive_grader_change",
+      "kind": "function",
+      "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
       "id": "derive_grammar_epoch",
       "kind": "function",
       "file": "tools/memory-tree/id_grammar.py"
@@ -19101,6 +19121,16 @@
       "id": "derive_language",
       "kind": "function",
       "file": "tools/playbook/code_record.py"
+    },
+    {
+      "id": "derive_lap_base",
+      "kind": "function",
+      "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
+      "id": "derive_lap_count",
+      "kind": "function",
+      "file": "tools/run-gates/verdict_flow.py"
     },
     {
       "id": "derive_lap_legs",

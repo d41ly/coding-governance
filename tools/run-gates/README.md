@@ -235,7 +235,7 @@ file that had one, byte-identically, under the markers `<prefix>/lib/resolve-pyt
 |---|---|
 | `run-gates.sh` | the runner. Legs run through a bounded pool, at the width `gate-profiles.txt` declares for the detected hardware; `GATE_JOBS` overrides the width alone |
 | `gate-profiles.txt` | the DECLARED knob table: rows of name, minimum cores, minimum RAM MB, knobs, most-capable-first with a zero-threshold catch-all last. `GATE_PROFILE=<row>` selects one by name and skips detection; `GATE_PROFILES=<path>` reads a different table, and an absent path falls back to the built-in formula — which is the rollback. `GATE_CORES` / `GATE_RAM_MB` replace the detected readings and bypass detection, and `GATE_CGROUP_ROOT` relocates the cgroup files the RAM chain reads |
-| `lib-attribute.sh` | the attribution's two shared halves, SOURCED and never run: the normaliser (`write_normaliser`) and the detached scratch worktree at a base (`add_scratch_worktree` / `remove_scratch_worktree`). The runner sources it only when `GATE_ATTRIBUTE` is set and a leg is red, and `run-selftests.sh` only under `--attribute`, so a copy of either runner without it still runs every other mode |
+| `lib-attribute.sh` | the attribution's three shared parts, SOURCED and never run: the normaliser (`write_normaliser`), the detached scratch worktree at a base (`add_scratch_worktree` / `remove_scratch_worktree`) and the comparator (`derive_comparator`), the file set that is a leg's own grader. The runner sources it only when `GATE_ATTRIBUTE` is set and a leg is red, `run-selftests.sh` only under `--attribute`, and `verdict_flow.py laps` only past its limit, so a copy of either runner without it still runs every other mode |
 | `attr_cache.py` | the attribution cache: `write` keeps each leg's verdict and redacted output a clean bar measured at its `HEAD` under `<common dir>/gate-attr-cache/`, and `read` answers an attributed bar's red leg from it before any re-run at `R`; a runner copied without it writes and reads nothing. See "The attribution cache" |
 | `lib-verdict.sh` | the block table, SOURCED and never run: `derive_red_blocks <value> <class>` prints `block` or `pass` for one attributed red under a `verdict.blocks` value. The runner sources it beside `lib-attribute.sh`, and it is in KF3's list; see "Which red blocks" |
 | `verdict_flow.py` | a red bar's reds routed (`route --run <run dir>`, the routing record) and the tester's judgment of an `attribute` route recorded (`judge`), see "Which red blocks"; and the selection record a bar holds legs by, written at R (`select --rev <R> --out <path>`) and re-derived there (`select --check --run <run dir> --rev <R>`, or `--selection <path>` for a per-tree verdict's rebuilt rows), see "Held by policy"; and a red bar's `flake` record with the holds it justifies (`flakes --run <run dir> --build <slug> --unit <id>`, and `flakes --check`), see "Which red blocks" |
@@ -2001,9 +2001,13 @@ verdict_flow.py laps --rev <R> --records <memory root> [--held=<fact>]` counts t
 the build's newest commit off R that is no merge and touches a path outside the memory root, against
 `flow.route-backs` read at R. It prints `laps  <n> of <limit>  <state>` and exits 0 where another bar may run,
 3 with one `spent  <leg>` line per leg of the last lap once the count passes the limit, and 2 where it
-cannot count. With `--run <run dir>` it prints the fact that bar leaves, `laps  fact <state> <n> <run id> ·
-<leg> · <leg>`, or `laps  none`. It stores nothing: the unattended driver keeps the fact in the run's
-`RUN.md`, so an attended push has no such limit.
+cannot count. With `--run <run dir>` it prints the fact that bar leaves, `laps  fact <state> <n> <run
+id>@<base>/<restarts> · <leg> · <leg>`, or `laps  none`. `<base>` is the newest commit of the default branch
+that HEAD held. Past the limit the count restarts where the grader of every spent leg, its manifest row or
+the file set `derive_comparator` gives, changed between that base and today's, at most `flow.route-backs`
+times on one product state (TOOL-dMendedMail-16): `laps` then prints a count of 0, one `restart  <k> of
+<limit>  <leg>  <what changed>` line per leg, and exits 0. It stores nothing: the unattended driver keeps
+the fact in the run's `RUN.md`, so an attended push has no such limit.
 
 `python verdict_flow.py flakes --run <run dir> --build <slug> --unit <id>` is `test.flakes`
 (TOOL-dWitnessedBar-8), and acts as `verdict.flakes` reads: under `retry-only` it writes nothing; under

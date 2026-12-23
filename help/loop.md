@@ -143,8 +143,9 @@ item with `waits`, or with an owner actor, declares both `deadline` and `on-dead
 
 Use `limits` for a route that repeats through no fault of the build, such as a re-run after a flaky
 test: it draws nothing on the rework budget. A limit is `policy.<key>`, naming a policy key that bounds a
-loop, or `{prefix}/<file>#<NAME>`, naming a constant in a script your kits ship. An item with `limits`
-also declares `on-limit`, an outcome outside `limits` and `waits`.
+loop, or `{prefix}/<file>#<NAME>`, naming a constant a script your kits ship uses in its code: the script
+must set or read it, and a comment naming it does not count. An item with `limits` also declares
+`on-limit`, an outcome outside `limits` and `waits`.
 
 ## Witness classes
 
@@ -2349,8 +2350,16 @@ parallel draws apart: their rows differ by the id, so the merge keeps both.
 
 Contention draws nothing: a verdict staled by another build's landing, a merge conflicted by another
 build's landing, a wait on a lease another build holds and an unreachable remote are re-run in their
-turn and spend none of this build's budget. `flow.route-backs`, default 3, counts one item's draws:
-past it, that item's loop is non-converging, though a spec subject's review rounds never end its loop.
+turn and spend none of this build's budget. `flow.route-backs`, default 3, limits two things. It counts one
+item's draws: past it, that item's loop is non-converging, though a spec subject's review rounds never end
+its loop. It also counts an unattended close's merge bars that only flaked or contended legs blocked, per
+product state, the build's newest commit outside the memory root. Past the limit the close starts no bar,
+names the legs and files one ask per leg. Then these are the ways out: a commit on the run's branch outside
+the memory root, which starts a new count; a change on the default branch, merged in, to the grader of every
+leg named, which starts a new count at most `flow.route-backs` times; the owner raising `flow.route-backs` on
+the default branch; or the run's own abort. A leg's grader is its manifest row, the directory of a script it
+runs, and each root file that script names: a fix merged from the default branch outside them starts no new
+count.
 
 **Before a build exists, a request has a budget of its own**, keyed to its content key, so a request
 that loops at entry stops too. Its total is the base of `flow.rework-budget`, 4 by default (PINNED): a
@@ -2516,7 +2525,10 @@ the definition's check refuses is refused the same way.
 
 - **See it on a fixture:** `python tools/loop/termination.py --fixture --plant <case>` runs one planted <!-- usage: script:tools/loop/termination.py e4ce3401 -->
   break and prints `held` or `MISSED`: `stage-self-loop`, `stage-self-loop-drawn`, `limit-declared`,
-  `limit-unread` (a limit naming a policy key that does not exist), `dead-end`,
+  `limit-unread` (a limit naming a policy key that does not exist), `limit-comment-only` (a constant its
+  script names only in a comment), `limit-no-name`, `limit-no-file`, `limit-no-on-limit`,
+  `limit-on-limit-limited`, `limit-on-limit-waits`, `limit-no-outcome`, `limit-wrong-type`, `limit-no-table`,
+  `limit-bad-form`, `limit-build-form` (a missing script over a build's own flow, which is not looked up), `dead-end`,
   `unit-dead-end` (a unit state no row leaves), `orphan-item`, `empty-states`, `wait-no-deadline`, `wait-declared`, `wait-stale`, `stale-build`,
   `raise-unattended`, `raise-released`, `raise-held` and `decline` in memory, and `deadline-patch` and
   `boundary` each in a scratch repository.

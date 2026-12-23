@@ -14182,7 +14182,8 @@ run_verdict_route() { # run dir · slug
 # `flow.route-backs` read at R. This asks it before a bar starts: past the limit no bar starts, and each
 # leg of the last lap is filed as a HIGH ask through `write_leg_ask`, reused while one is OPEN. A count
 # that does not read starts no bar either, naming the refusal, since it is never a count of zero. With no
-# run-gates kit there is no routing record and so no lap, and the bar runs, announced.
+# run-gates kit there is no routing record and so no lap, and the bar runs, announced. The verb restarts
+# a spent count itself, over a merged grader change, and its `restart` lines are printed with the rest.
 check_gate_laps() { # slug · run-state file · R -> 0 a bar may start, 1 none does, DOD_OUT saying why
   local slug=$1 rel=$2 r=$3 py k out rc=0 line leg legs=""
   if ! py=$(resolve_python 2>/dev/null) || [ -z "$py" ] \
@@ -14210,7 +14211,11 @@ check_gate_laps() { # slug · run-state file · R -> 0 a bar may start, 1 none d
   done <<<"$out"
   DOD_OUT="no bar was started: contention alone blocked more bars on this product state than flow.route-backs allows: ${out%%$'\n'*}"
   DOD_OUT="$DOD_OUT"$'\n'"  the last one was blocked by: $legs"
-  DOD_OUT="$DOD_OUT"$'\n'"  the ways out: a commit that fixes the leg, which starts a new count; the owner raising flow.route-backs on the default branch; or this run's own abort"
+  DOD_OUT="$DOD_OUT"$'\n'"  the ways out: a commit on the run's branch outside the memory root, which starts a new count;
+  a change on the default branch, merged in, to the grader of every leg named, which starts a new count
+  at most flow.route-backs times; the owner raising flow.route-backs on the default branch; or the run's own abort.
+  A leg's grader is its manifest row, the directory of a script it runs, and each root file that script
+  names: a fix merged from the default branch outside them starts no new count"
   return 1
 }
 
@@ -16773,8 +16778,9 @@ dod_met() { # slug · run-state file · item · checker
                 DOD_OUT="$DOD_OUT"$'\n'"  commit the staged records, push the branch, reap the keepalive, then: bash $DRIVER_ARGV0 --hold $slug --code inherited-red --until \"probe gate\" --reason \"$_hold\" --reaped <the keepalive id you deleted>"
                 DOD_OUT="$DOD_OUT"$'\n'"$_gout"
               fi
-              # TOOL-dMendedMail-15 S5 - the run's own red, which is a lap where contention alone blocked it.
-              [ "$GR_STATE" != other ] || write_gate_laps "$rel" "$_gr" "$_gdir" ;;
+              # TOOL-dMendedMail-16 S1 - a hold is asked too: under `every-red` a flake may class INHERITED
+              # or ENVIRONMENT, and the verb alone decides what a lap is, so a real hold prints `laps  none`.
+              case "$GR_STATE" in other|hold) write_gate_laps "$rel" "$_gr" "$_gdir" ;; esac ;;
           esac ;;
       esac
       return 1 ;;

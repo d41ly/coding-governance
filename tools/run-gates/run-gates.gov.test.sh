@@ -242,8 +242,9 @@ PYBIN=$(resolve_python) || { echo "gov-canary: no usable python"; exit 2; }
 fail=0
 a=0                          # executed assertions, printed at the end against the pinned floor
 # Raised to 80 by TOOL-dWitnessedBar-90, counting every arm built through order 47; stated ABSOLUTELY.
-FLOOR_ASSERTIONS=81
+FLOOR_ASSERTIONS=98
 # RAISED 80 -> 81 by TOOL-dWitnessedBar-107: the peer-stale-slot plant's loop case.
+# RAISED 81 -> 98 by TOOL-dMendedMail-16: one for each of the 17 entries of verdict_flow.py's `FIXTURES`.
 
 # The manifest, derived the same way run-gates.sh derives it. GATE_LEGS still outranks it, which is
 # what lets the fixture arms below drive this file without touching the real bar.
@@ -795,6 +796,19 @@ for vb_case in registry:2 unregistered:0 undeclared:0 local-green:1 reused-cache
     *) echo "gov-canary: verdict_backends.py --fixture --plant $vb_plant exited $vb_rc, owed ${vb_case#*:} with every scenario held:"
        printf '%s\n' "$vb_out" | grep -E 'MISSED|not run|Traceback' | sed 's/^/  /'; fail=1 ;;
   esac
+done
+
+# ---- THE VERDICT FLOW'S FIXTURES (TOOL-dMendedMail-16 AC7) ----------------------------------------
+# Each entry of `FIXTURES` in `verdict_flow.py`, its names read from the module and never typed here, so a
+# fixture added there runs here with no edit: the routing, the selection, the quarantine and the lap limit of
+# every bar, which no other suite runs. An entry that disappears drops the count under FLOOR_ASSERTIONS.
+vf_names=$("$PYBIN" -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import verdict_flow; print(*verdict_flow.FIXTURES)' "$KITDIR") || vf_names=""
+[ -n "$vf_names" ] || { echo "gov-canary: verdict_flow.py names no fixture, so none ran"; fail=1; }
+for vf_name in ${vf_names//$'\r'/}; do
+  a=$((a+1))
+  vf_out=$("$PYBIN" "$KITDIR/verdict_flow.py" --fixture "$vf_name" 2>&1) && continue
+  echo "gov-canary: verdict_flow.py --fixture $vf_name failed:"
+  grep -E 'FAILED|Error' <<<"$vf_out" | sed 's/^/  /'; fail=1
 done
 
 # ---- THE CLEAN PLANT'S RECORD, ITS CRLF AND REPEATED KEYS, READ BY THE HOOK AND BY LOCAL-HOOK (TOOL-dWitnessedBar-65 AC12, S15) ----

@@ -1,14 +1,20 @@
 # TOOL-dMendedMail-16 — the lap limit counts every contended bar, restarts on a merged grader fix, and has each of its rules planted
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base 826766e1 · streams tooling · order 6 · ratified 2026-12-23
+**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base 826766e1 · streams tooling · order 6 · ratified 2026-12-23
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-dMendedMail-16-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dMendedMail-16-acceptance-ledger.md) | journal | — |
+| [2026-12-23-build-TOOL-dMendedMail-16-deviation-13.md](../build/2026-12-23-build-TOOL-dMendedMail-16-deviation-13.md) | deviation | — |
+| [2026-12-23-build-TOOL-dMendedMail-16-deviation-14.md](../build/2026-12-23-build-TOOL-dMendedMail-16-deviation-14.md) | deviation | — |
+| [2026-12-23-build-TOOL-dMendedMail-16-widen-3.md](../build/2026-12-23-build-TOOL-dMendedMail-16-widen-3.md) | widen | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-1-brief.md) | research | TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 TOOL-dMendedMail-15 |
 | [2026-12-23-prompt-TOOL-dMendedMail-16-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-16-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-16-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-16-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedMail-16-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-16-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedMail-16-4-builder.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-16-4-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 
