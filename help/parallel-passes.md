@@ -73,9 +73,11 @@ A pass may write the paths it declared, and any other path that nothing holds. A
 
 A pass stops holding its paths once it has committed, once its unit's spec reads CLOSED or WONTDO, or
 once its unit is deferred, until that unit is dispatched again. CLOSED and WONTDO count for a unit
-dispatched again too. All of it is read where the write joins the run's own line, so a deferred unit
-dispatched again after that write does not hold it. A shared record is always held. Generated outputs, the run-state file, the
-unit's own brief and the unit's own deviation records need no declaration at all.
+dispatched again too. All of it is read as the pass commit itself holds it, or for a pass built in a
+worktree of its own, where its merge joins the run's own line. So a deferral staged into the pass commit
+counts, and a deferred unit dispatched again after that write does not hold it. A shared record is always
+held. Generated outputs, the run-state file, the unit's own brief and the unit's own deviation records need
+no declaration at all.
 
 One function in the unattended kit's library, `check_path_held`, gives the answer in all three places
 below, so a write that the commit admits is not counted against the run at its close. Where git ignores

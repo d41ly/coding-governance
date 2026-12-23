@@ -4555,12 +4555,16 @@ check_generated_render() { # commit · path -> 0, printing what generated it, wh
 # ---- LANDING, where the pass commit joined the run's own line, and P, its first parent, which
 # ---- `resolve_landing_parent` finds. Then:
 # ----   - the siblings still open are the rows whose window end is not in P's history and which the status rule of
-# ----     the commit check's `read_open_passes`, asked at P, keeps: the spec reads neither CLOSED nor WONTDO, and
-# ----     `check_unit_deferred` over the run-state file at P does not release the unit;
+# ----     `read_open_passes` keeps: the spec reads neither CLOSED nor WONTDO, and `check_unit_deferred` over the
+# ----     run-state file does not release the unit. Both files are read at ONE commit, the content the first check
+# ----     read: the pass commit itself where it was made on the run's own line, since the commit check reads what
+# ----     that commit is about to record, and P where the pass came in from a tree of its own;
 # ----   - `check_path_held`, the predicate the other two ask, answers over those rows;
 # ----   - a path P's side changed since the two lines forked was written side by side, which the merge refuses.
 # ---- A READ GIT CANNOT ANSWER HOLDS EVERY PATH: an empty answer taken for a failed one would call each free.
-# ---- WHAT THIS DOES NOT SEE: a status the commit check read from an uncommitted spec.
+# ---- WHAT THIS DOES NOT SEE: a spec status or a run-state row that was on disk at the commit and not staged. And
+# ---- of two specs of one unit it reads the first by path, as the commit check does, but the release lookup that
+# ---- ends a sibling's window reads any row of the README's units region, so the second spec's row can end it.
 
 # The commit is on the run's own line, or on a tree merged into it, or below merges the run did not make.
 # So the walk follows first parents from HEAD through the pass commit's descendants to the first commit whose
@@ -4570,9 +4574,9 @@ check_generated_render() { # commit · path -> 0, printing what generated it, wh
 # file. The advertised tip can be unread here, and the dispatch anchor can be the fork point, which both hold.
 # WHAT IT DOES NOT SEE: a default branch that took the dispatch row, and not the pass, from an earlier landing
 # of the same run; it reads as the run's line.
-resolve_landing_parent() { # pass commit · dispatch anchor · unit · run-state file -> P in _lp · 1 a git read failed
+resolve_landing_parent() { # pass commit · dispatch anchor · unit · run-state file -> P in _lp, the commit to read the siblings' state at in _ls · 1 a git read failed
   local _at="" _r _list; local -a _ln=(); local -A _up=()
-  _lp="$1^"
+  _lp="$1^"; _ls=$1
   _list=$(GIT rev-list --ancestry-path --parents "$1..HEAD" 2>/dev/null) || return 1
   [ -n "$_list" ] || return 0
   mapfile -t _ln <<<"$_list"
@@ -4584,7 +4588,7 @@ resolve_landing_parent() { # pass commit · dispatch anchor · unit · run-state
     [ "$_r" != "$1" ] || return 0
     # 1 is no such row, a tree with no such file included; anything above it is a read that failed.
     GIT grep -qF -e " dispatch · item $2 $3 · reason " "$_r" -- "$4" 2>/dev/null
-    case $? in 0) _lp=$_r; return 0 ;; 1) ;; *) return 1 ;; esac
+    case $? in 0) _lp=$_r; _ls=$_r; return 0 ;; 1) ;; *) return 1 ;; esac
     for _r in ${_up[$_at]#* }; do
       [ "$_r" != "$1" ] || return 0
       [ -z "${_up[$_r]:-}" ] || { _at=$_r; continue 2; }
@@ -4592,21 +4596,22 @@ resolve_landing_parent() { # pass commit · dispatch anchor · unit · run-state
     return 1
   done
 }
-# The patterns are the driver's `spec_facts`' own, and check 30 refuses a driver that moves from them.
-read_unit_statuses() { # commit · run-state file -> `<unit>=<status>` for each spec of that build there, a space after each · 1 the read failed
+# The patterns are the driver's `spec_facts`' own, and check 30 refuses a driver that moves from them. A unit is printed
+# once, from its first spec by path, as `load_spec_facts` takes it, with an empty status where that spec has none.
+read_unit_statuses() { # commit · run-state file -> `<unit>=<status>` for each unit of that build there, a space after each · 1 the read failed
   local _list
   _list=$(GIT -c color.ui=false grep --heading --no-line-number -E '^# [A-Za-z0-9][A-Za-z0-9-]* |^\*\*Status:\*\* [A-Z]+ ' "$1" -- "${2%/RUN.md}/spec/*.md" 2>/dev/null)
   case $? in 0|1) ;; *) return 1 ;; esac
   awk '/^# / { if (id == "") id = $2; next }
        /^\*\*Status:\*\* / { if (st == "") st = $2; next }
-       { if (st != "") printf "%s=%s ", id, st; id = ""; st = "" }
-       END { if (st != "") printf "%s=%s ", id, st }' <<<"$_list"
+       { if (id != "" && !seen[id]++) printf "%s=%s ", id, st; id = ""; st = "" }
+       END { if (id != "" && !seen[id]++) printf "%s=%s ", id, st }' <<<"$_list"
 }
 scan_held_writes() { # pass commit · range base · rows `<window end> <unit> <declared paths>` · paths · dispatch anchor · run-state file · unit -> _sh_held, each path with its holder, and _sh_free
   local _p _r _u _open="" _hist _side _st _run=""
   _sh_held=""; _sh_free=""
-  if ! resolve_landing_parent "$1" "$5" "$7" "$6" || ! _hist=$(GIT rev-list "$2..$_lp" 2>/dev/null) || ! _st=$(read_unit_statuses "$_lp" "$6") \
-     || { [[ $_st == *"=DEFERRED "* ]] && ! _run=$(GIT show "$_lp:$6" 2>/dev/null); } \
+  if ! resolve_landing_parent "$1" "$5" "$7" "$6" || ! _hist=$(GIT rev-list "$2..$_lp" 2>/dev/null) || ! _st=$(read_unit_statuses "$_ls" "$6") \
+     || { [[ $_st == *"=DEFERRED "* ]] && ! _run=$(GIT show "$_ls:$6" 2>/dev/null); } \
      || ! _side=$(GIT -c core.quotePath=false diff --name-only --no-renames "$1...$_lp" 2>/dev/null); then
     for _p in $4; do _sh_held="$_sh_held $_p (history could not be read)"; done
     return 0

@@ -4671,9 +4671,40 @@ out=$(run_prepared_leg "$G")
 hit  "$out" "check 23 UNHELD ARCH-tRun-1 at "
 miss "$out" "check 23 FAILED"
 # ...a run-state file git cannot read there counts the write as held
-out=$(run_failing_git " show $_h38_p^:memory/builds/tRun/RUN.md ")
+out=$(run_failing_git " show $_h38_p:memory/builds/tRun/RUN.md ")
 hit  "$out" "check 23 FAILED"
 hit  "$out" "wrote work/stray.txt (history could not be read) in memory/builds/tRun/RUN.md"
+# ...and the defer row only staged as the write is committed, so the pass commit is the first to hold it. RED-first
+# against the two reads at the pass commit's parent, where check 23 counts the write as declared by ARCH-tRun-2
+reset_tree; write_run_branch
+gdrows ARCH-tRun-1 "work/one.txt" ARCH-tRun-2 "work/stray.txt"
+write_unit_status ARCH-tRun-2 DEFERRED
+printf '\n2026-08-22T00:00:00Z rescope · item defer ARCH-tRun-2 · reason set aside\n' >> memory/builds/tRun/RUN.md
+mkdir -p work && printf 'a\n' > work/one.txt && printf 'b\n' > work/stray.txt; git add -A
+out=$(drive --check-commit "$H38M"); rc=$?
+same "the commit check admits a path of a unit whose defer row is only staged, exit code" "$rc" "0"
+hit  "$out" "admitted path(s) ARCH-tRun-1 did not declare, held by no other open pass: work/stray.txt"
+git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
+out=$(run)
+hit  "$out" "check 23 UNHELD ARCH-tRun-1 at "
+miss "$out" "check 23 FAILED"
+out=$(run_prepared_leg "$G")
+hit  "$out" "check 23 UNHELD ARCH-tRun-1 at "
+miss "$out" "check 23 FAILED"
+# two specs of one unit: both checks take the status of the first by path, so a READY one holds what a CLOSED second
+# would release. RED-first against a status read from every spec, where check 23 prints UNHELD
+reset_tree; write_run_branch
+gdrows ARCH-tRun-1 "work/one.txt" ARCH-tRun-2 "work/stray.txt"
+write_unit_status ARCH-tRun-2 CLOSED; mv memory/builds/tRun/spec/ARCH-tRun-2.md memory/builds/tRun/spec/second.md
+write_unit_status ARCH-tRun-2 READY
+mkdir -p work && printf 'a\n' > work/one.txt && printf 'b\n' > work/stray.txt; git add -A
+out=$(drive --check-commit "$H38M"); rc=$?
+same "the commit check holds a path of a unit whose first spec is open and second is closed, exit code" "$rc" "1"
+hit  "$out" "pass ARCH-tRun-1 stages paths outside the set it declared before dispatch, and each of these is held: work/stray.txt (declared by ARCH-tRun-2)"
+git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
+out=$(run)
+hit  "$out" "check 23 FAILED"
+hit  "$out" "wrote work/stray.txt (declared by ARCH-tRun-2) in memory/builds/tRun/RUN.md"
 rm -f "$H38M"
 # a DEFERRED status with no defer row is a hand edit, which releases nothing at the commit or here
 reset_tree; write_run_branch
@@ -4722,6 +4753,23 @@ hit  "$out" "check 23 UNHELD ARCH-tRun-1 at "
 hit  "$out" "wrote work/stray.txt (changed on the run's branch while the pass ran) in memory/builds/tRun/RUN.md"
 miss "$out" "check 23 UNHELD ARCH-tRun-2 at "
 git branch -q -D ch38-one ch38-two
+# a pass in a tree of its own, whose sibling closed on the run's branch meanwhile: its status is read where the merge
+# joins that branch, as the merge read it. RED-first against the read at the pass commit, where check 23 counts it
+reset_tree; write_run_branch
+write_unit_status ARCH-tRun-2 INPROGRESS
+gdrows ARCH-tRun-1 "work/one.txt" ARCH-tRun-2 "work/stray.txt"
+git checkout -q -b ch38-one
+mkdir -p work && printf 'a\n' > work/one.txt && printf 'b\n' > work/stray.txt
+git add -A && git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
+git checkout -q "$CH38_RUN"; write_unit_status ARCH-tRun-2 CLOSED
+git merge -q --no-ff --no-verify -m "merge the tree" ch38-one
+out=$(run)
+hit  "$out" "check 23 UNHELD ARCH-tRun-1 at "
+miss "$out" "check 23 FAILED"
+out=$(run_prepared_leg "$G")
+hit  "$out" "check 23 UNHELD ARCH-tRun-1 at "
+miss "$out" "check 23 FAILED"
+git branch -q -D ch38-one
 
 # ---- ABSORB (TOOL-dDerivedDocket-24 S9, AC8). The pass declared one path; a commit of its own, whose
 # ---- subject is the absorb grammar and names no unit id, fixed an inherited red at another path. It
@@ -4959,7 +5007,8 @@ mkdir -p work && printf 'a\n' > work/one.txt
 git add -A && git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
 hit "$(GOV_UNATTENDED_REPORT=1 bash "$SCRIPT" 2>&1)" "ARCH-tRun-1 at"
 # ...and the build-commit pick reads the same attribution: a `Pass: none` commit naming the unit in
-# its subject is passed over for the commit whose trailer names it
+# its subject is passed over for the commit whose trailer names it. These three arms source the driver, as FF14 AC12
+# does: the library alone declares no `resolve_python`, so its trailer reader attributes no commit
 reset_tree
 _bc_base=$(git rev-parse HEAD)
 mkdir -p work && printf 'r\n' > work/rec.txt
@@ -4967,7 +5016,7 @@ git add -A && git commit -q -m "ARCH-tRun-1 records" -m "Pass: none" --no-verify
 printf 'a\n' > work/one.txt
 git add -A && git commit -q -m "lane" -m "Pass: ARCH-tRun-1" --no-verify
 _bc_want=$(git rev-parse HEAD)
-_bc_got=$(cd "$TMP" && . "$TMP/$KIT_REL/lib-unattended.sh" && build_commit "$_bc_base..HEAD" ARCH-tRun-1 memory/builds/tRun "" "")
+_bc_got=$(cd "$TMP" && . "$HERE/unattended.sh" && build_commit "$_bc_base..HEAD" ARCH-tRun-1 memory/builds/tRun "" "")
 same "build_commit takes the commit whose Pass: trailer names the unit" "$_bc_got" "$_bc_want"
 # ...and a `none` BESIDE the unit's id attributes that commit to nothing here too (closing review r2, M8)
 reset_tree
@@ -4977,7 +5026,7 @@ git add -A && git commit -q -m "lane prep" -m "$(printf 'Pass: none\nPass: ARCH-
 printf 'a\n' > work/one.txt
 git add -A && git commit -q -m "lane" -m "Pass: ARCH-tRun-1" --no-verify
 _bc_want=$(git rev-parse HEAD)
-_bc_got=$(cd "$TMP" && . "$TMP/$KIT_REL/lib-unattended.sh" && build_commit "$_bc_base..HEAD" ARCH-tRun-1 memory/builds/tRun "" "")
+_bc_got=$(cd "$TMP" && . "$HERE/unattended.sh" && build_commit "$_bc_base..HEAD" ARCH-tRun-1 memory/builds/tRun "" "")
 same "build_commit passes over a commit whose trailer pairs none with the unit" "$_bc_got" "$_bc_want"
 # ...and the WALK MEMO (TOOL-aSparedSpawn-11 S5, AC7). With `_BC_MEMO` declared, a second call over one
 # range answers from the memo and starts no second `rev-list`; a third call over ANOTHER range starts
@@ -4996,7 +5045,7 @@ rm -f "$TMP/bc-revlist.log"; mkdir -p "$TMP/bc-bin"
 printf '#!/usr/bin/env bash\ncase " $* " in *" rev-list "*) echo r >> "%s" ;; esac\nexec "%s" "$@"\n' \
   "$TMP/bc-revlist.log" "$(command -v git)" > "$TMP/bc-bin/git"
 chmod +x "$TMP/bc-bin/git"
-_bc_got=$(cd "$TMP" && . "$TMP/$KIT_REL/lib-unattended.sh" && {
+_bc_got=$(cd "$TMP" && . "$HERE/unattended.sh" && {
   PATH="$TMP/bc-bin:$PATH"
   build_commit "$_bc_base..HEAD" ARCH-tRun-1 memory/builds/tRun "" "" >/dev/null; _u1=$_BC_OUT
   build_commit "$_bc_base..HEAD" ARCH-tRun-1 memory/builds/tRun "" "" >/dev/null; _u2=$_BC_OUT
@@ -7741,7 +7790,9 @@ fi   # ---- end of the region-8 span, re-cut across the eight regions by TOOL-aG
 # ---- RAISED 1181 -> 1201 by exactly the arms, TOOL-aCountedHours-38's second fix pass: the HELD block's 20 more, in
 # ---- region 8, so FLOOR_SHARD_8 carries the same +20 and the other seven are untouched. COUNTED by running that
 # ---- block alone, cut from this file, over check 23 cut from the leg.
-FLOOR_ASSERTIONS=1201
+# ---- RAISED 1201 -> 1215 by exactly the arms, TOOL-aCountedHours-38's third fix pass: the HELD block's 14 more, in
+# ---- region 8, so FLOOR_SHARD_8 carries the same +14 and the other seven are untouched. COUNTED as the pass before.
+FLOOR_ASSERTIONS=1215
 # THE FLOOR IS MODE-SELECTED, or every shard leg reds forever against the unsharded floor. The
 # per-shard floors carry the SAME proportional discount the unsharded pin does rather than pinning
 # at 100 % of observation, which would red on the first arm anyone legitimately removes. The
@@ -7753,7 +7804,7 @@ FLOOR_SHARD_4=101
 FLOOR_SHARD_5=133
 FLOOR_SHARD_6=147
 FLOOR_SHARD_7=301
-FLOOR_SHARD_8=287
+FLOOR_SHARD_8=301
 case "$SH_I" in
   0) FLOOR=$FLOOR_ASSERTIONS; MODE="unsharded" ;;
   *) _fv="FLOOR_SHARD_$SH_I"; FLOOR=${!_fv}; MODE="shard $SH_I/$SHARD_ARITY" ;;
