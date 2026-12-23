@@ -15,6 +15,7 @@
 | [2026-12-23-build-TOOL-dFurnishedOrders-57-deviation-863.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-57-deviation-863.md) | deviation | — |
 | [2026-12-23-build-TOOL-dFurnishedOrders-57-deviation-864.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-57-deviation-864.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-52-landed-minors.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-52-landed-minors.md) | research | TOOL-dFurnishedOrders-52 |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-57-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-57-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-57-closing-folds.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-57-closing-folds.md) | research | — |
 | [2026-10-27-review-TOOL-dFurnishedOrders-53-spec-audit-round1.md](../reviews/2026-10-27-review-TOOL-dFurnishedOrders-53-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 |
 
