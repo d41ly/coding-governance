@@ -6324,9 +6324,9 @@ with build_scratch_dir() as _td:
             _git("checkout", "-q", "--detach", _ml_later)
             _git("merge", "-q", "--no-ff", "-m", "merge B again", "sideB2")
             _ml_moved = _ml_later != _ml_m   # a removal that did not commit would pass `later` for nothing
-            for _tag, _tip in (("later", _ml_later), ("again", _git("rev-parse", "HEAD").stdout.strip())):
-                _ml_runs[_tag] = subprocess.run(
-                    [sys.executable, str(KIT / "lexicon.py"), "--merge-losses", f"{_ml_a}..{_tip}"],
+            for _ml_tag, _ml_tip in (("later", _ml_later), ("again", _git("rev-parse", "HEAD").stdout.strip())):
+                _ml_runs[_ml_tag] = subprocess.run(
+                    [sys.executable, str(KIT / "lexicon.py"), "--merge-losses", f"{_ml_a}..{_ml_tip}"],
                     cwd=_r, capture_output=True, text=True, encoding="utf-8")
         _ml_runs[_case] = subprocess.run(
             [sys.executable, str(KIT / "lexicon.py"), "--merge-losses", f"{_ml_a}..{_ml_m}"],
