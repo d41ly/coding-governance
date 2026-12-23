@@ -5890,6 +5890,13 @@ tools/workflows/unattended-build.test.sh::run_spec_commit_block	none	1	a052fc6b1
 tools/workflows/unattended-build.test.sh::same	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.test.sh::seed_unattended_kit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.test.sh::write_python_stubs	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/workflows/unattended-unit.js::checkRowsSchema.checkObject	none	1	7403c14b23c190270ffa72f00619b56515ba11c2	seeded
+tools/workflows/unattended-unit.js::checkRowsSchema.checkOwn	none	1	7403c14b23c190270ffa72f00619b56515ba11c2	seeded
+tools/workflows/unattended-unit.js::checkRowsSchema.scanFaults	none	1	7403c14b23c190270ffa72f00619b56515ba11c2	seeded
+tools/workflows/unattended-unit.js::checkRowsSchema.scanFaults.checkSame	none	1	7403c14b23c190270ffa72f00619b56515ba11c2	seeded
+tools/workflows/unattended-unit.js::checkRowsSchema.scanFaults.some	none	1	7403c14b23c190270ffa72f00619b56515ba11c2	seeded
+tools/workflows/unattended-unit.js::checkRowsSchema.scanKeywords	none	1	7403c14b23c190270ffa72f00619b56515ba11c2	seeded
+tools/workflows/unattended-unit.js::checkRowsSchema.string	none	1	7403c14b23c190270ffa72f00619b56515ba11c2	seeded
 tools/workflows/unattended-unit.js::readKeptReturn	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/workflows/unattended-unit.js::renderKeptLabel	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/workflows/unit-harness-probe.js::renderKeyed	none	1	28a27ffd4feead89be278b8990316407640819a7	seeded

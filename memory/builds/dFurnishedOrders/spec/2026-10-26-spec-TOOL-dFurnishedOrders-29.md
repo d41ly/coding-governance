@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-29 — the round-1 audit's 35 roles, hooks and runlog minors: one reader per value, bounded slot readers, the verifier hooks' failure paths and registries, and fixtures that read only what they plant
 
-**Status:** CLOSED · rev-11 · 2026-12-23 · node d · Tier-2 · base 5ff43572 · streams tooling · order 22 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-12 · 2026-12-23 · node d · Tier-2 · base 5ff43572 · streams tooling · order 22 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -18,6 +18,7 @@
 | [2026-12-23-build-TOOL-dFurnishedOrders-29-deviation-849.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-29-deviation-849.md) | deviation | — |
 | [2026-12-23-build-TOOL-dFurnishedOrders-29-deviation-850.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-29-deviation-850.md) | deviation | — |
 | [2026-12-23-build-TOOL-dFurnishedOrders-29-deviation-851.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-29-deviation-851.md) | deviation | — |
+| [2026-12-23-build-TOOL-dFurnishedOrders-29-red-fix-26.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-29-red-fix-26.md) | red-fix | — |
 | [2026-12-23-build-TOOL-dFurnishedOrders-29-widen-41.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-29-widen-41.md) | widen | — |
 | [2026-12-23-build-TOOL-dFurnishedOrders-29-widen-42.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-29-widen-42.md) | widen | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-22-round1-fix-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-22-round1-fix-brief.md) | research | TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-30 |
@@ -28,6 +29,7 @@
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-29-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-29-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-29-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-29-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-29-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-29-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-29-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-29-4-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-29-fold.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-29-fold.md) | research | — |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-29-landed-minors.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-29-landed-minors.md) | research | TOOL-dFurnishedOrders-30 |
 | [2026-10-26-review-TOOL-dFurnishedOrders-22-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-22-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-30 |
@@ -94,9 +96,10 @@ carries the item, so the pass owes its observation alone; "Left" names what is s
   broken index denies. Observed by AC3.
 - **S4** — id 25. The labelled guard form. Left, whole: `derive_notices` of `tools/runlog/extract.py`
   reads a notice only at the head of a result. Each line of a Workflow result's logs that opens
-  `[<stage>:<label>] [harness: ` goes to `derive_notices` with the label stripped, cut at `RESULT_LEAD` of
-  its own; the event's `src` names `<stage>:<label>`, and `build_notice_rows` admits it as it admits an
-  agent's result. Observed by AC4.
+  `[<label>] [harness: `, whatever that label's spelling, goes to `derive_notices` with the label stripped,
+  cut at `RESULT_LEAD` of its own; the event's `src` is the label where `_derive_label` keeps it, such as
+  `verify:ids-1`, else `workflow`, as for a label holding a space; and `build_notice_rows` admits it as it
+  admits an agent's result. Observed by AC4.
 - **S5** — id 58. A cut pattern list. Left, whole: a list with no terminating `.` inside `RESULT_LEAD`
   keeps its last name as cut. `derive_notices` leaves that name out and adds the label `truncated`, and
   the comment above `NOTICE_RE` that owes this goes. Observed by AC4.
@@ -290,6 +293,9 @@ found it, and the lander mints every move at the landing.
 - `tools/roles/adopt-roles.test.sh`
 - `tools/roles/README.md`
 - `tools/roles/spawn-guard.js` (S23)
+- `tools/roles/render_agents.py` (S15): its self-test's resolver stub answers `show` rows
+- `tools/roles/role-schema.toml` (S15): the comment on `slices` names the `show` verb
+- `tools/hooks/README.md` (S23): its fact grammar states the unchecked mark
 - `tools/runlog/extract.py`, `tools/runlog/selftest.py` and `tools/runlog/README.md`
 - `tools/playbook/gov_tag.py`
 - `help/roles.md` (S13, S23, S25)
@@ -408,7 +414,8 @@ A criterion whose items all read held in §2 holds at `02ecf7d9f0`; one held in 
   Red when: a reader that never ran renders `searched-empty`.
 - **AC18** — When `memory.project-map` is `structural-roles` and `instructions.exclude` names
   `gov-planner`, `handoff.py render` for `gov-builder` and `gov-architect` succeeds with one note naming
-  `gov-planner`; with no exclusion, `check_roles.py` names it.
+  `gov-planner` where no loop row acts as that role; with the shipped rows, which seat it, the item matrix
+  refuses the render first, naming a row to move; with no exclusion, `check_roles.py` names it.
   Red when: one missing structural role refuses every render.
 - **AC19** — When `python -c` counts `instructions` in `roles_lib.ORDER_SLOTS` it prints 1; and unit 2's
   render with five units over a limit of four, or with no `--item`, exits 1 naming
@@ -506,6 +513,7 @@ New arm: tools/runlog/selftest.py · covers AC4 · a labelled log line and a lis
 - rev-9 · 2026-12-22 · §7 · the leg line gains `answered-calls self-test`, whose guard the Files touched path `tools/roles/answered-calls.js` trips; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-23-leg-line.
 - rev-10 · 2026-12-22 · §2 S30, §3 Edges, §6 AC21 · `establishes` is a field and no arm, by `2026-12-22-build-TOOL-dFurnishedOrders-19-deviation-696`: S30 names the functions that render it and what the pass finds present, the edges on units 19 and 31 say the same, and AC21 reads the two shapes a role file renders, those of `TOOL-dFurnishedOrders-31` AC2; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-10-built-parents.
 - rev-11 · 2026-12-23 · §2 to §8, §10 · re-grounded on the parents at `02ecf7d9f0`: each item reads held or left, `run_slot_reader` keeps its callers' bounds, a symbol anchor stays refused, S31's two rows are the landed ones, and no version line is a pass's to move, by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-29-landed-minors.
+- rev-12 · 2026-12-23 · §2 S4, §4 Files touched, §6 AC18 · folds the deviation records of the built unit: `2026-12-23-build-TOOL-dFurnishedOrders-29-deviation-849` (any bracketed label ahead of a notice is admitted), `2026-12-23-build-TOOL-dFurnishedOrders-29-deviation-850` (the files S15 and S23 also changed) and `2026-12-23-build-TOOL-dFurnishedOrders-29-deviation-851` (the shipped loop rows refuse the exclusion first); no other criterion moved, by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-29-fold.
 
 ## 10. Reuse audit
 
