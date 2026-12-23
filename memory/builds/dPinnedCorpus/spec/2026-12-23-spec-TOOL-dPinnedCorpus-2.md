@@ -1,6 +1,6 @@
 # TOOL-dPinnedCorpus-2 — the floor arms extract their base corpus at one pinned revision, not from the moving tree
 
-**Status:** INPROGRESS · rev-2 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · closes TOOL-dEasedEffort-3 TOOL-dGroundRules-100
+**Status:** CLOSED · rev-3 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · closes TOOL-dEasedEffort-3 · advances TOOL-dGroundRules-100
 
 <!-- gen:spec-records -->
 
@@ -11,6 +11,7 @@
 | [2026-12-23-build-TOOL-dPinnedCorpus-2-baseline-probe.md](../build/2026-12-23-build-TOOL-dPinnedCorpus-2-baseline-probe.md) | research | TOOL-dPinnedCorpus-1 |
 | [2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-1.md](../build/2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-1.md) | deviation | — |
 | [2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-2.md](../build/2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-2.md) | deviation | — |
+| [2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-4.md](../build/2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-4.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-1-brief.md) | research | TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-3 |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-2-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-2-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-2-2-spec-writer.md) | log | — |
@@ -18,6 +19,8 @@
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-2-4-builder.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-2-4-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-2-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-2-5-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-2-6-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-2-6-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dPinnedCorpus-2-7-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-2-7-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dPinnedCorpus-2-8-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-2-8-spec-writer.md) | log | — |
 | [2026-12-23-review-TOOL-dPinnedCorpus-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-dPinnedCorpus-1-diff-review-round1.md) | diff-review | TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-3 |
 
 <!-- /gen:spec-records -->
@@ -223,6 +226,9 @@ none. The brief decides the sha, the constant and the input, and the code decide
   (the literal count reads the AC1 comment line, so it prints 1 and 0 with comments dropped) and
   2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-2 (the unit commit's listing carries the two
   records and the build-index render beside the one product path).
+- rev-3 · 2026-12-23 · status header (§1 header line) · folded deviation record 2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-4
+  (the tail advances TOOL-dGroundRules-100 rather than closing it, by the owner's ruling, so the ask
+  stays open until its accept line is observed).
 
 ## 9. Reuse audit
 

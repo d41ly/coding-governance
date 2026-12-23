@@ -1,6 +1,6 @@
 # TOOL-dPinnedCorpus-3 — the memory-recall selftest declares the three arms it runs, and its pin moves 81 -> 83
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · closes TOOL-dCalibratedLens-50
+**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · advances TOOL-dCalibratedLens-50
 
 <!-- gen:spec-records -->
 
@@ -8,11 +8,14 @@
 |---|---|---|
 | [2026-12-23-build-TOOL-dPinnedCorpus-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dPinnedCorpus-1-agent-ledger.md) | log | TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 TOOL-dPinnedCorpus-4 |
 | [2026-12-23-build-TOOL-dPinnedCorpus-3-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dPinnedCorpus-3-1-acceptance-ledger.md) | journal | — |
+| [2026-12-23-build-TOOL-dPinnedCorpus-3-deviation-5.md](../build/2026-12-23-build-TOOL-dPinnedCorpus-3-deviation-5.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-1-brief.md) | research | TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-3-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-3-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-3-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-3-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-3-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-3-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-3-4-builder.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-3-4-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-dPinnedCorpus-3-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-3-5-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dPinnedCorpus-3-6-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-3-6-spec-writer.md) | log | — |
 | [2026-12-23-review-TOOL-dPinnedCorpus-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-dPinnedCorpus-1-diff-review-round1.md) | diff-review | TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 |
 
 <!-- /gen:spec-records -->
@@ -161,6 +164,10 @@ none. The population, the pin value and the line's form are fixed by the brief's
 ## 8. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-23 · the status header above §1 · folds
+  `2026-12-23-build-TOOL-dPinnedCorpus-3-deviation-5`: the tail advances TOOL-dCalibratedLens-50
+  rather than closing it, by the owner's ruling, so the ask stays open until its accept line is
+  observed after landing.
 
 ## 9. Reuse audit
 

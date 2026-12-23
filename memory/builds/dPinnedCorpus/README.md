@@ -35,19 +35,19 @@ The three asks were filed on earlier reds than the ones this build fixes. TOOL-d
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 4 unit(s) · node d · opened 2026-12-23 · streams tooling
+**Build status:** CLOSED · 4 unit(s) · node d · opened 2026-12-23 · streams tooling
 ids TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 TOOL-dPinnedCorpus-3 TOOL-dPinnedCorpus-4 TOOL-dPinnedCorpus-5
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dPinnedCorpus-1 — extract.py reads every corpus blob of a revision through one held-open cat-file process](spec/2026-12-23-spec-TOOL-dPinnedCorpus-1.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-23 |
-| [TOOL-dPinnedCorpus-2 — the floor arms extract their base corpus at one pinned revision, not from the moving tree](spec/2026-12-23-spec-TOOL-dPinnedCorpus-2.md) | — | 1 | INPROGRESS | rev-2 | 2026-12-23 |
-| [TOOL-dPinnedCorpus-3 — the memory-recall selftest declares the three arms it runs, and its pin moves 81 -> 83](spec/2026-12-23-spec-TOOL-dPinnedCorpus-3.md) | — | 1 | INPROGRESS | rev-1 | 2026-12-23 |
-| [TOOL-dPinnedCorpus-4 — the round-1 diff review's two minors: the docstring's stale arm count, and the three asks' filed reds attributed](spec/2026-12-23-spec-TOOL-dPinnedCorpus-4.md) | — | 1 | INPROGRESS | rev-2 | 2026-12-23 |
+| [TOOL-dPinnedCorpus-1 — extract.py reads every corpus blob of a revision through one held-open cat-file process](spec/2026-12-23-spec-TOOL-dPinnedCorpus-1.md) | — | 2 | CLOSED | rev-1 | 2026-12-23 |
+| [TOOL-dPinnedCorpus-2 — the floor arms extract their base corpus at one pinned revision, not from the moving tree](spec/2026-12-23-spec-TOOL-dPinnedCorpus-2.md) | — | 1 | CLOSED | rev-3 | 2026-12-23 |
+| [TOOL-dPinnedCorpus-3 — the memory-recall selftest declares the three arms it runs, and its pin moves 81 -> 83](spec/2026-12-23-spec-TOOL-dPinnedCorpus-3.md) | — | 1 | CLOSED | rev-2 | 2026-12-23 |
+| [TOOL-dPinnedCorpus-4 — the round-1 diff review's two minors: the docstring's stale arm count, and the three asks' filed reds attributed](spec/2026-12-23-spec-TOOL-dPinnedCorpus-4.md) | — | 1 | CLOSED | rev-2 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 31 bound to this build, across 4 record folder(s).
+Records: 37 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -71,9 +71,9 @@ Ids whose spec moved past its audited revision: none — 0 of 4 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-dPinnedCorpus-4-6-spec-writer.md`, `2026-12-23-prompt-TOOL-dPinnedCorpus-4-5-prompt-writer.md` and 19 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-dPinnedCorpus-4-6-spec-writer.md`, `2026-12-23-prompt-TOOL-dPinnedCorpus-4-5-prompt-writer.md` and 23 more under prompts/ |
 | reviews | `2026-12-23-review-TOOL-dPinnedCorpus-1-diff-review-round1.md` (CLEAN WITH FIXES) |
-| deviation | `2026-12-23-build-TOOL-dPinnedCorpus-4-deviation-3.md`, `2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-2.md` and 1 more under build/ |
+| deviation | `2026-12-23-build-TOOL-dPinnedCorpus-4-deviation-3.md`, `2026-12-23-build-TOOL-dPinnedCorpus-3-deviation-5.md` and 3 more under build/ |
 | research | `2026-12-23-build-TOOL-dPinnedCorpus-2-baseline-probe.md` |
 | logs | `2026-12-23-build-TOOL-dPinnedCorpus-4-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-dPinnedCorpus-3-1-acceptance-ledger.md` and 3 more under build/ |
 | open asks | `BACKLOG.md`, 1 open |

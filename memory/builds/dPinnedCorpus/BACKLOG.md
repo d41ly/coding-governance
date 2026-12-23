@@ -5,3 +5,4 @@
 
 ## Dispositions
 - SEV · TOOL-dPinnedCorpus-5 · MED · dPinnedCorpus had to add a SCOPE row per ask before its build-readme scaffold would accept the mandate, and every other build carrying such an ask meets the same refusal
+- KEEP · TOOL-dPinnedCorpus-5 · open for a memory-tree build: this build fixes the recall floor, and the R4 locator fix belongs to backlog.derive_ready

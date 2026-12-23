@@ -1,6 +1,6 @@
 # TOOL-dPinnedCorpus-1 — extract.py reads every corpus blob of a revision through one held-open cat-file process
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling
+**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling
 
 <!-- gen:spec-records -->
 
