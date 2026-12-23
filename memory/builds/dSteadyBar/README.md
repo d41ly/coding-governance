@@ -59,13 +59,13 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 11 unit(s) · node d · opened 2026-12-23 · streams tooling
+**Build status:** SPECCED · 11 unit(s) · node d · opened 2026-12-23 · streams tooling
 ids TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dSteadyBar-1 — the bar runner writes no bytecode into the tree it grades](spec/2026-12-23-spec-TOOL-dSteadyBar-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
+| [TOOL-dSteadyBar-1 — the bar runner writes no bytecode into the tree it grades](spec/2026-12-23-spec-TOOL-dSteadyBar-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dSteadyBar-2 — three legs name the feature they test, and the verdict plants' fixture holds the whole policy reader](spec/2026-12-23-spec-TOOL-dSteadyBar-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-23 |
 | [TOOL-dSteadyBar-3 — the evidence suite's GATE_CAUSE arm reads its leg's line, not the whole output file](spec/2026-12-23-spec-TOOL-dSteadyBar-3.md) | 3 | 2 | SPECCED | rev-1 | 2026-12-23 |
 | [TOOL-dSteadyBar-4 — the gate profiler reads a leg's tree from its job, and its selftest's four reds are mended](spec/2026-12-23-spec-TOOL-dSteadyBar-4.md) | 4 | 2 | SPECCED | rev-1 | 2026-12-23 |
@@ -78,7 +78,7 @@ ids TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL
 | [TOOL-dSteadyBar-11 — the merge-loss check is armed on the three accept cases of its ask](spec/2026-12-23-spec-TOOL-dSteadyBar-11.md) | 11 | 2 | SPECCED | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 2 bound to this build, across 3 record folder(s).
+Records: 4 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -117,6 +117,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md` |
-| logs | `2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md` |
+| deviation | `2026-12-23-build-TOOL-dSteadyBar-1-deviation-1.md` |
+| logs | `2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md`, `2026-12-23-build-TOOL-dSteadyBar-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/dSteadyBar/card` |
 <!-- /gen:build-routes -->

@@ -5135,12 +5135,15 @@ write_pl_figures() { # budget · limit -> the fixture's own copy of the declarat
     "$KITDIR/pass_legs.py" > "$PLR/$KIT_REL/pass_legs.py"
 }
 write_pl_commit() { ( cd "$PLR" && git add -A && git commit -q --allow-empty -m "$1" ) >/dev/null 2>&1; }
+# `PYTHONDONTWRITEBYTECODE` is taken out of the adapter's environment (TOOL-dSteadyBar-1): this fixture
+# ignores no `__pycache__/`, so the exit arms red when a program of the runner writes there, and a host
+# exporting that variable would green them over a runner that does.
 run_pl_legs() { # VAR=value… -- the adapter's arguments -> PL_OUT (stdout and stderr), PL_RC; markers cleared first
   local _pl_env=()
   while [ "$#" -gt 0 ] && [ "$1" != -- ]; do _pl_env+=("$1"); shift; done
   shift
   rm -f "$PL/marks"/* 2>/dev/null
-  PL_OUT=$( cd "$PLR" && env GATE_LEGS= GATE_REUSE= GATE_WALL= GATE_ATTRIBUTE= GATE_VERDICT_BLOCKS= \
+  PL_OUT=$( cd "$PLR" && env -u PYTHONDONTWRITEBYTECODE GATE_LEGS= GATE_REUSE= GATE_WALL= GATE_ATTRIBUTE= GATE_VERDICT_BLOCKS= \
       GATE_INHERITED_RED_MAX_AGE= GATE_RUN_ID= GATE_PROFILES= GATE_DOCS_BASE= GATE_JOBS=4 GATE_PROFILE=minimal \
       GATE_TURNSTILE_DIR="$PL/ts" ${_pl_env[@]+"${_pl_env[@]}"} bash $KIT_REL/pass-legs.sh "$@" 2>&1 ); PL_RC=$?
 }
@@ -5396,8 +5399,8 @@ SOR="$SO/r"; mkdir -p "$SO/marks"
 build_hv_repo "$SOR"
 cp "$KITDIR/pass_legs.py" "$KITDIR/held_halves.py" "$KITDIR/measure_legs.py" "$KITDIR/profile_bar.py" "$KITDIR/regen.py" "$SOR/$KIT_REL/" 2>/dev/null
 mkdir -p "$SOR/watched"; printf 'w\n' > "$SOR/watched/w.txt"
-#    The runner's manifest program imports the proof module, and its bytecode must not dirty the tree
-#    arm 15a needs clean for the stamp.
+#    The proving verb run below imports its siblings, and the bytecode it writes beside them must not
+#    dirty the tree arm 15a needs clean for the stamp.
 printf '__pycache__/\n' > "$SOR/.gitignore"
 printf '#!/usr/bin/env bash\nrc=0\nfor f in bad/*; do [ -e "$f" ] && { echo "ROW ${f##*/}"; rc=1; }; done\nexit $rc\n' > "$SOR/fx/big.sh"
 printf '#!/usr/bin/env bash\n[ -d "%s" ] && echo ran > "%s/kid"\n[ -e bad/one ] && { echo "ROW one"; exit 1; }\nexit 0\n' "$SO/marks" "$SO/marks" > "$SOR/fx/kid.sh"

@@ -1506,7 +1506,7 @@ ru_repo() {   # -> RU_T, RU_GD, RU_E (an empty-tree base), RU_C2 (a second base 
   printf '#!/usr/bin/env bash\necho a\nexit 0\n' > "$RU_T/fx/a.sh"
   printf '#!/usr/bin/env bash\necho b\nexit 0\n' > "$RU_T/fx/b.sh"
   echo x > "$RU_T/ga/f"; echo y > "$RU_T/gb/f"; echo o > "$RU_T/other"
-  printf '__pycache__/\n' > "$RU_T/.gitignore"   # the bar imports pass_legs.py, and its bytecode is no dirt
+  printf '__pycache__/\n' > "$RU_T/.gitignore"   # the proof verbs some arms run here write bytecode, which is no dirt
   printf '%s\n' '[' \
     '  {"name": "pa", "argv": ["bash", "fx/a.sh"], "guard": ["ga/"]},' \
     '  {"name": "pb", "argv": ["bash", "fx/b.sh"], "guard": ["gb/"]}' \

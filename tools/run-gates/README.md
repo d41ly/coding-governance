@@ -34,7 +34,9 @@ moved exits 1, and its RED line ends `(the tree moved while the bar ran)`. A mov
 the `gate-full-green` stamp, and its run record says `verdict TREE MOVED`. Every caller that reads
 any non-zero exit as "not green" — the pre-push hook is one — reads exit 3 correctly without
 learning it. What to do about a moved tree, such as re-running once on a tree that has stopped
-moving, is the caller's decision and not the runner's.
+moving, is the caller's decision and not the runner's. From its start fingerprint on, the runner writes
+no bytecode into the tree, so a repository that does not ignore `__pycache__/` gets no exit 3 from it.
+A leg that writes bytecode, or any other file git does not ignore, still moves the tree.
 
 ## A leg killed by its own ceiling gets one serial retry
 

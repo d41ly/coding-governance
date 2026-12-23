@@ -2569,10 +2569,10 @@ run_leg_reap() {
     # it does not -- the same CEILINGS_LIVE gate every other ceiling in this file respects,
     # rather than a second opinion about the host.
     if [ "${CEILINGS_LIVE:-0}" = 1 ]; then
-      _rlt_out=$(PROCMON_ROOT="$ROOT" timeout -k 5s 60 "$PYBIN" "$PROCMON_REAP" \
+      _rlt_out=$(PROCMON_ROOT="$ROOT" timeout -k 5s 60 "$PYBIN" -B "$PROCMON_REAP" \
                    --kill-msys "$_rlt_pid" 2>&1) || true
     else
-      _rlt_out=$(PROCMON_ROOT="$ROOT" "$PYBIN" "$PROCMON_REAP" --kill-msys "$_rlt_pid" 2>&1) || true
+      _rlt_out=$(PROCMON_ROOT="$ROOT" "$PYBIN" -B "$PROCMON_REAP" --kill-msys "$_rlt_pid" 2>&1) || true
     fi
     printf '%s\n' "$_rlt_out" | sed 's/^/run-gates: /' >&2
   fi
@@ -3006,9 +3006,14 @@ RUN_TREE=-
 # exists it takes three more arguments and prints ONE LEADING LINE before line 1: `0`, RS and the kit
 # dir, or `1`, RS and the resolver refusal. The reader strips that line before anything below reads
 # line 1, so the dispatch order and every row keep their bytes (TOOL-aSparedSpawn-4 S10).
+# IT STARTS WITH `-B` (TOOL-dSteadyBar-1): it imports modules of this kit after the start fingerprint is
+# taken, and the bytecode Python would write beside them is an untracked file where `__pycache__/` is not
+# ignored, so the runner would move the tree it grades and exit 3. The process-monitor spawns take it for
+# the same reason. Not an exported variable: each leg would inherit that, and a leg's own write is a move
+# the fingerprint must still see.
 _pm_args=()
 [ "$PROCMON_CONF" = 1 ] && _pm_args=(process-monitor reap.py "$KITDIR")
-legs=$("$PYBIN" -c "$RKD_PROGRAM"'
+legs=$("$PYBIN" -B -c "$RKD_PROGRAM"'
 import hashlib, json, os, statistics, sys
 # THE DECLARATIVE KEYS the row hash leaves out (TOOL-dWitnessedBar-51 S48), imported from the sibling
 # held_halves.py in the kit dir argv[4] sits in, as measure_legs.py imports it: one tuple, one home.
@@ -3358,7 +3363,7 @@ if [ -f "$PROCMON_REAP" ] && [ -f "$PROCMON_SCOPE" ]; then
   _pm_win=$(ps -W 2>/dev/null | awk -v p="$$" '$1==p {print $4}')
   if [ -z "$_pm_win" ]; then
     PROCMON_WHY="installed, but this runner has no resolvable winpid; tree kills fall back"
-  elif PROCMON_ROOT="$ROOT" "$PYBIN" "$PROCMON_SCOPE" --explain "$_pm_win" 2>/dev/null \
+  elif PROCMON_ROOT="$ROOT" "$PYBIN" -B "$PROCMON_SCOPE" --explain "$_pm_win" 2>/dev/null \
        | grep -q "IN SCOPE"; then
     PROCMON_OK=1
     PROCMON_WHY="delegating tree kills to process-monitor"
