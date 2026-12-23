@@ -10206,7 +10206,7 @@ printf '#!/bin/sh\ncase " $* " in *" diff --cached --no-renames --name-only -z "
   "$(command -v git)" > "$_h38_bin/git"; chmod +x "$_h38_bin/git"
 out=$(PATH="$_h38_bin:$PATH" run --check-commit "$CCM"); rc=$?
 same "CH38 --check-commit refuses where the staged paths cannot be read, exit code" "$rc" "1"
-hit  "$out" "--check-commit could not read the staged paths, so nothing says which of them the pass declared or whether another pass holds one"
+hit  "$out" "--check-commit could not read the staged paths, so nothing says which of them the pass declared or whether another pass holds one; run the commit again"
 git reset -q --hard; rm -rf ${PFX}stray.sh "$_h38_bin"
 # ONE FILE, ONE SPELLING (closing review H1). --dispatch refuses a path git spells another way, in its slashes or
 # in the letter case of a tracked file or directory. For a file git does not track yet, the predicate folds case
