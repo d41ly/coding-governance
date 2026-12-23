@@ -1,6 +1,6 @@
 # TOOL-dMendedMail-17 — the placement leg's ceiling rises to 524 over a 206.1 second reading, and the suite takes the opt-in block that ceiling owes
 
-**Status:** INPROGRESS · rev-1 · 2026-12-24 · node d · Tier-1 · base 1142b3cb · streams tooling · order 7 · ratified 2026-12-24
+**Status:** CLOSED · rev-1 · 2026-12-24 · node d · Tier-1 · base 1142b3cb · streams tooling · order 7 · ratified 2026-12-24
 
 <!-- gen:spec-records -->
 

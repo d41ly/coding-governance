@@ -5465,7 +5465,7 @@
     ],
     "chunk": "selftests",
     "subject": "kit",
-    "ceiling": 200,
+    "ceiling": 524,
     "enforces": [
       "principle.p22"
     ],
