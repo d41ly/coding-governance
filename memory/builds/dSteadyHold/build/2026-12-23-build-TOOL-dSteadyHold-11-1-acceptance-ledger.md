@@ -43,3 +43,7 @@ recorded, 45.
 - AC9 — `manifest-check.sh --card --check` — six lines planted above `recent —` gave one `UNVERIFIED —` line, for
   `nope/live.md`. Red with each of `cli`, `worktrees`, `drift`, `memory` and `health` dropped from
   `CARD_OUTSIDE_CELLS` in turn: that word's own path was named beside it.
+- seen-red — `drift-audit selftest` — red `0b8eff072508` — green `0b8eff072508` — the six file entries put back in the guard, then the parse branch and the search by bytes each removed, the two arms called alone in a scratch clone
+- seen-red — `runlog selftest` — red `0b8eff072508` — green `0b8eff072508` — the wall clause removed, the arm called alone in a scratch clone
+- seen-red — `build-index selftest` — red `0b8eff072508` — green `0b8eff072508` — the match on `status:` restored, then the refusal removed, then the exit-1 reading restored, the arms' own text run alone in a scratch clone
+- seen-red — `manifest-check self-test` — red `0b8eff072508` — green `0b8eff072508` — the checker of 7b72fc79c7 restored, then each of the five words dropped in turn, the arms' own rows run alone in a scratch clone
