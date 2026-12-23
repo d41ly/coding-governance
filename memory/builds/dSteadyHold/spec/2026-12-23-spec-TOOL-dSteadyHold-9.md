@@ -1,12 +1,22 @@
 # TOOL-dSteadyHold-9 — the policy fixtures green: the guard-mirror cases seed a census row and commit only what they staged
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-dTotalRecall-101
+**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-dTotalRecall-101
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-dSteadyHold-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dSteadyHold-1-agent-ledger.md) | log | TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 TOOL-dSteadyHold-5 TOOL-dSteadyHold-6 TOOL-dSteadyHold-7 TOOL-dSteadyHold-8 TOOL-dSteadyHold-10 |
+| [2026-12-23-build-TOOL-dSteadyHold-9-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dSteadyHold-9-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-dSteadyHold-9-deviation-33.md](../build/2026-12-23-build-TOOL-dSteadyHold-9-deviation-33.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-9-deviation-34.md](../build/2026-12-23-build-TOOL-dSteadyHold-9-deviation-34.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-9-deviation-35.md](../build/2026-12-23-build-TOOL-dSteadyHold-9-deviation-35.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-9-deviation-36.md](../build/2026-12-23-build-TOOL-dSteadyHold-9-deviation-36.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-9-deviation-37.md](../build/2026-12-23-build-TOOL-dSteadyHold-9-deviation-37.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-9-deviation-38.md](../build/2026-12-23-build-TOOL-dSteadyHold-9-deviation-38.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-9-deviation-39.md](../build/2026-12-23-build-TOOL-dSteadyHold-9-deviation-39.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-9-deviation-40.md](../build/2026-12-23-build-TOOL-dSteadyHold-9-deviation-40.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-9-deviation-41.md](../build/2026-12-23-build-TOOL-dSteadyHold-9-deviation-41.md) | deviation | — |
 
 <!-- /gen:spec-records -->
 

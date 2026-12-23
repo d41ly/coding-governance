@@ -22068,6 +22068,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "derive_tree_files",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
       "id": "derive_tree_holds",
       "kind": "function",
       "file": "tools/runlog/model.py"
@@ -40703,6 +40708,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "read_tree_modules",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
       "id": "read_tree_of",
       "kind": "function",
       "file": "tools/run-gates/verdict_backends.py"
@@ -44771,6 +44781,11 @@
       "id": "render_limit_policy",
       "kind": "function",
       "file": "tools/runtime/limits_fixture.py"
+    },
+    {
+      "id": "render_limit_seen",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
     },
     {
       "id": "render_line",
