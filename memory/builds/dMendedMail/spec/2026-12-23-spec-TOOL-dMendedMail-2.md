@@ -1,6 +1,6 @@
 # TOOL-dMendedMail-2 — the transition fixture renders its parent's edge region through one complete build dict
 
-**Status:** OPEN · rev-2 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 2 · ratified 2026-12-23
+**Status:** INPROGRESS · rev-2 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 2 · ratified 2026-12-23
 
 <!-- gen:spec-records -->
 

@@ -1,6 +1,6 @@
 # TOOL-dMendedMail-9 — the node tick posts mail as this node, under a sender it declares
 
-**Status:** OPEN · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes KICK-dKeptSession-92
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes KICK-dKeptSession-92
 
 <!-- gen:spec-records -->
 
