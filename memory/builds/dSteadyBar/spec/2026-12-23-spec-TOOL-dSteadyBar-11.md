@@ -1,12 +1,13 @@
 # TOOL-dSteadyBar-11 — the merge-loss check is armed on the three accept cases of its ask
 
-**Status:** INPROGRESS · rev-1 · 2026-12-24 · node d · Tier-2 · base e0f261ed · streams tooling · order 11 · closes TOOL-dUnstuckLanding-26
+**Status:** CLOSED · rev-1 · 2026-12-24 · node d · Tier-2 · base e0f261ed · streams tooling · order 11 · closes TOOL-dUnstuckLanding-26
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md) | log | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 |
+| [2026-12-24-build-TOOL-dSteadyBar-11-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dSteadyBar-11-acceptance-ledger.md) | log | — |
 | [2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md) | research | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 |
 
 <!-- /gen:spec-records -->
