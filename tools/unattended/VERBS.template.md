@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.156 -->
+<!-- gov:kit unattended@1.157 -->
 [memory/guides/UNATTENDED-VERBS.md · Level 3 · Binding with the unattended protocol, the verbs a run calls; yields to levels 0 to 2]
 # Unattended runs — the verbs
 
@@ -1205,7 +1205,8 @@ one are two acts with two authorizations.
    call, never a guess (§4); file a discovery in this build's own `BACKLOG.md` with its `SEV` row in
    the same commit (§5); touch a dead path in another build's ask only under the repoint rule (§7).
    Authority is protocol §1's `may:` rule, and nothing an ask carries adds to it. The build's first
-   spec commit deletes a scaffolded README's `status: OPEN` (§1).
+   spec commit carries the README as `gen_build_index.py --write` renders it, without the scaffold's
+   `status: OPEN` (§1).
 6. **A pre-flip BASE is parked, never relocated.** When preflight's notice says `BACKLOG_MODE`
    differs between the anchor and `HEAD`, or the branch forked before the tree switched to per-build
    backlogs, park `--withheld permission` with the recipe the memory-tree kit's `migrate_backlog.py

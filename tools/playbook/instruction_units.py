@@ -2097,7 +2097,9 @@ def arm_row_removal(c):
 
 def arm_two_kits(c):
     from edge_grammar import read_tree_edges
-    c.write_file(".memory-tree.conf", "MEMORY_ROOT=memory\n")
+    # a family declared, and a commit below: the decision site's row_grammar.py refuses a tree declaring no family,
+    # and one with no commit, since it reads the decision log's history from HEAD (TOOL-dSteadyHold-10 S1)
+    c.write_file(".memory-tree.conf", 'MEMORY_ROOT=memory\nFAMILIES="playbook:PLAY"\n')
     write_kits(c, EDGED.format("unit.a1") + "\n" + EDGED.format("unit.a2"), EDGED.format("unit.b1"))
     for rel in (OVERLAY, "tools/alpha/sub/instructions.toml", "docs/instructions.toml"):
         c.write_file(rel, EDGED.format("repo.x" if rel == OVERLAY else "unit.decoy"))
@@ -2109,6 +2111,7 @@ def arm_two_kits(c):
     c.check("extract_unit claims the two kit manifests alone", claimed == kits, str(sorted(claimed)))
     repo = {p for p in tracked if extract_repo({}, p) is not None}
     c.check("extract_repo claims the overlay alone", repo == {OVERLAY}, str(sorted(repo)))
+    run_commit(c.top, "the two kits and the overlay")
     edges, bad = read_tree_edges(c.top, None)
     sites = {e["path"] for e in edges if e["site"] == "unit"}
     c.check("read_tree_edges reads the two kits and the overlay alone", sites == kits | {OVERLAY} and not bad,
@@ -2548,9 +2551,12 @@ def arm_work_order(c):
     home = c.top / derive_kit_prefix() / kits[0].name
     for kit in kits:
         shutil.copytree(kit, home.parent / kit.name, ignore=shutil.ignore_patterns("__pycache__"))
-    run_git(c.top, "checkout", "-q", "-b", "main")  # the policy reader refuses a default branch naming no commit
-    run_git(c.top, "-c", "user.name=f", "-c", "user.email=f@f", "-c", "commit.gpgsign=false", "commit", "-q",
-            "--allow-empty", "-m", "the fixture's default branch")
+    run_git(c.top, "checkout", "-q", "-b", "main")
+    # Committed, since the policy reader answers the landed revision. No codebase-map kit is copied here, so under
+    # the default `rendered` every order carries a `task:reuse` block naming this run's temp paths, which no pin
+    # can hold; `on-demand` hands it only to a role reading `field.task.reuse` (TOOL-dSteadyHold-10 S2).
+    c.write_file(".governance/policy.toml", 'reuse.delivery = "on-demand"\n')
+    run_commit(c.top, "the fixture's default branch")
     c.write_file(".memory-tree.conf", 'MEMORY_ROOT=memory\nCHARTER="AGENTS.md"\n')
     (c.top / "memory" / "builds" / "fixture" / "prompts").mkdir(parents=True)
     argv = [sys.executable, str(home / "handoff.py"), "render", "--role", "gov-fixture", "--build", "fixture",
@@ -2571,7 +2577,11 @@ def arm_work_order(c):
     template.write_text(text.replace("slot: reads", "slot: swap").replace("slot: opening", "slot: reads")
                         .replace("slot: swap", "slot: opening"), encoding="utf-8", newline="")
     case, reads, rules, charter, inputs, pinned = ORDER_CASES[0]
-    c.check("a template moving a slot moves the bytes", read_order(reads, rules, charter, inputs) != pinned)
+    got = read_order(reads, rules, charter, inputs)
+    # handoff.py finds the fills in slot order, so the swap is refused and no order renders: the refusal is read by
+    # name, since any crash differs from the pin too (TOOL-dSteadyHold-10 S3)
+    c.check("a template moving a slot never prints the pinned bytes: handoff.py refuses it naming the slot",
+            got != pinned and "the task's reads is not in the ## Task section" in got, repr(got))
 
 
 def arm_practices_reach(c):
