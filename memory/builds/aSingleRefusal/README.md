@@ -24,8 +24,9 @@ override, because the push graded its own pushed fixes by a rule the close had n
 
 ## Build-level rules
 
-- Two units, built one after the other: TOOL-aSingleRefusal-1, then TOOL-aSingleRefusal-2.
-- The owner declared no spec audit. One closing diff review covers both units.
+- The units are built one after the other, in number order. TOOL-aSingleRefusal-3 and TOOL-aSingleRefusal-4 are what the
+  closing review of the first two promoted.
+- The owner declared no spec audit. One closing diff review covers the first two units.
 - The build is attended. It does not merge and does not push: the owner decides the landing.
 - No change here may weaken what a hook refuses.
 
@@ -38,6 +39,8 @@ none
 |---|---|---|
 | `TOOL-aSingleRefusal-1` | 2 | `.githooks/pre-commit` ends a refusal with one list of every fault, and renders the map and the index into the commit whatever its form; closes TOOL-aCountedHours-5 |
 | `TOOL-aSingleRefusal-2` | 2 | the red-fix limits are graded at the commit and at every push, and the close's bar receives the push base; closes TOOL-aCountedHours-11 |
+| `TOOL-aSingleRefusal-3` | 2 | the index generator and its readers list the index git handed the hook, so a commit's rendered index names only what the commit holds; answers H1 of the closing review |
+| `TOOL-aSingleRefusal-4` | 2 | a crashed limits check no longer reads as a breach, and the arms and texts of the closing review's other nine findings; answers M1 to M5 and L1 to L5 |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
@@ -51,7 +54,7 @@ ids TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2
 | [TOOL-aSingleRefusal-2 — the red-fix limits are graded at the commit and at every push, and the close's bar is given the push base](spec/2026-12-23-spec-TOOL-aSingleRefusal-2.md) | 2 | 2 | INPROGRESS | rev-2 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 16 bound to this build, across 3 record folder(s).
+Records: 17 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -81,6 +84,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-23-prompt-TOOL-aSingleRefusal-2-3-builder.md`, `2026-12-23-prompt-TOOL-aSingleRefusal-2-2-builder.md` and 6 more under prompts/ |
+| reviews | `2026-12-24-review-TOOL-aSingleRefusal-1-closing-diff-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-23-build-TOOL-aSingleRefusal-2-deviation-2.md`, `2026-12-23-build-TOOL-aSingleRefusal-2-deviation-1.md` and 2 more under build/ |
 | widen | `2026-12-23-build-TOOL-aSingleRefusal-2-widen-2.md`, `2026-12-23-build-TOOL-aSingleRefusal-1-widen-1.md` |
 | research | `2026-12-23-build-TOOL-aSingleRefusal-1-research-concept-tests.md`, `2026-12-23-build-TOOL-aSingleRefusal-1-concept-tests-instruments.md` |
