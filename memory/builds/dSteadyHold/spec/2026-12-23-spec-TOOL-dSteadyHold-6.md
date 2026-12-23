@@ -1,6 +1,6 @@
 # TOOL-dSteadyHold-6 — the runlog selftest green: every shaped class it renders is declared, the time classes included
 
-**Status:** OPEN · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-aLevelledCopy-16
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-aLevelledCopy-16
 
 <!-- gen:spec-records -->
 
