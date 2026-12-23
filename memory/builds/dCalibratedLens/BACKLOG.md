@@ -20,6 +20,7 @@
 - KEEP · TOOL-dCalibratedLens-49 · filed by an unattended run for the owning build; outside this build's goal
 - SEV · TOOL-dCalibratedLens-50 · HIGH · a held self-test is red on the default branch's daily job
 - KEEP · TOOL-dCalibratedLens-50 · filed by an unattended run for the owning build; outside this build's goal
+- SCOPE · TOOL-dCalibratedLens-50 · seen `tools/memory-recall/selftest.py`@e0f261ed run `python3 tools/memory-recall/selftest.py`
 - SEV · TOOL-dCalibratedLens-51 · HIGH · a held self-test is red on the default branch's daily job
 - KEEP · TOOL-dCalibratedLens-51 · filed by an unattended run for the owning build; outside this build's goal
 - SEV · TOOL-dCalibratedLens-52 · HIGH · a held self-test is red on the default branch's daily job

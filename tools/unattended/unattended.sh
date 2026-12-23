@@ -106,7 +106,7 @@ set -u
 if [ -n "${EPOCHREALTIME:-}" ]; then DRIVER_T0_US=${EPOCHREALTIME//[!0-9]/}
 else printf -v DRIVER_T0_US '%(%s)T' -1; DRIVER_T0_US="${DRIVER_T0_US}000000"; fi
 readonly DRIVER_T0_US
-KIT_UNATTENDED_VERSION=1.156 # gov:kit unattended@1.156 — kit identity; set HERE, never from .unattended.conf
+KIT_UNATTENDED_VERSION=1.157 # gov:kit unattended@1.157 — kit identity; set HERE, never from .unattended.conf
 
 # ------------------------------------------------------------------------------ the dereference pin
 # A sha is a NAME, and turning a name into bytes or into ancestry happens in the run's own object
@@ -3500,10 +3500,18 @@ check_mail_addressed() { # to · who -> 0 when <to> addresses <who>, 1 otherwise
 # content key, in that order, each absent one written `none`. No session and no time is a field, so a
 # post retried from the same session or a new one carries the id of the post it retries; two answers
 # to two messages carry two ids, and so do one notice to two recipients and one recipient's two keys.
-# An act, once dWellOiledMachine's Runtime mints one, is appended as the ninth field, after the
-# recipient and the content key (KICK-dKeptSession-51).
-derive_message_id() { # build · item · pass · kind · subject · answers · to · content-key -> the first 12 hex digits; rc 1 when git cannot hash
-  derive_gov_id "${1:-none}" "${2:-none}" "${3:-none}" "${4:-none}" "${5:-none}" "${6:-none}" "${7:-none}" "${8:-none}"
+# THE ACT (TOOL-dMendedMail-10) is the ninth field, after the recipient and the content key, read from
+# GOV_ACT, which the runtime kit's act.py exports to an act's process. Outside an act, GOV_ACT unset or
+# empty, no ninth field is hashed, so such a post keeps its eight-field id. A GOV_ACT outside act.py's
+# ACT_RE is refused on stderr, rc 2. So a retry is refused within one act, or outside every act; another
+# act saying the same is a new message. WHAT THIS DOES NOT CHECK: that the act named is live.
+derive_message_id() { # build · item · pass · kind · subject · answers · to · content-key -> the first 12 hex digits; rc 1 when git cannot hash, 2 when GOV_ACT is no act id
+  local LC_ALL=C act="${GOV_ACT:-}"
+  if [ -n "$act" ] && ! [[ $act =~ ^act-[0-9a-f]{12}$ ]]; then
+    printf 'mail — refused · GOV_ACT %q is no act id, act- and twelve lower-case hex digits\n' "${act:0:40}" >&2
+    return 2
+  fi
+  derive_gov_id "${1:-none}" "${2:-none}" "${3:-none}" "${4:-none}" "${5:-none}" "${6:-none}" "${7:-none}" "${8:-none}" ${act:+"$act"}
 }
 
 # A RETRIED POST (KICK-dKeptSession-22 S3): every ref this node's cache holds under
@@ -3612,9 +3620,12 @@ read_mail_kinds() { # -> 0 with one kind per line; 2 with the cause
 }
 
 # --mail post, ONE MESSAGE ON THIS SESSION'S OWN MAIL REF (KICK-dKeptSession-5 S5), in this order: the
-# switch (`mail — off`, exit 2, nothing read or written); the slug; the session and this node's fleet
-# tag, which name the ref; the kind, one of the loop kit's closed `[mail]` set as its `--mail-kinds`
-# prints it; the default (KICK-dKeptSession-24 S2), the tenth argument, absent from a `question` or a
+# switch (`mail — off`, exit 2, nothing read or written); the slug; the sender (TOOL-dMendedMail-9 S1),
+# the session, or with none, unset, empty or `absent`, this node where GOV_MAIL_SENDER is `node`, its
+# `from-session` and the ref's last segment then `absent`, any other sessionless post refused; and this
+# node's fleet tag, which with the sender names the ref; the kind, one of the loop kit's closed
+# `[mail]` set as its `--mail-kinds` prints it; the default (KICK-dKeptSession-24 S2),
+# the tenth argument, absent from a `question` or a
 # `confirm-request` refused and on any other kind `ack`; `check_mail_recipient`; the body and the
 # values, the default among them, built by `build_gov_message` and held to the record factory's field
 # shapes (§8 F7), so a disposal can never be refused by a line of the body; the deadline, the hours
@@ -3658,6 +3669,8 @@ write_mail_post() { # slug · to · kind · subject · item · pass · answers �
   MAIL_DUPLICATE=""
   [ "$RUN_CLAIMS" = on ] || { echo "mail — off"; return 2; }
   check_slug_shape "$slug" || { echo "mail — not written · the build is no build-folder name: $slug"; return 2; }
+  [ "$sid" != absent ] || sid=""
+  [ -n "$sid" ] || [ "${GOV_MAIL_SENDER:-}" != node ] || sid=absent
   [ -n "$sid" ] || { echo "mail — not written: no session id"; return 2; }
   tag=$(resolve_fleet_tag) || { echo "mail — not written: $tag"; return 2; }
   derive_mail_ref "$slug" "$tag" "$sid" >/dev/null || { echo "mail — not written: $MAIL_WHY"; return 2; }
@@ -14305,6 +14318,67 @@ run_verdict_route() { # run dir · slug
   return 0
 }
 
+# THE LAP LIMIT (TOOL-dMendedMail-15 S5). A bar red by contention alone, a flake or a contended leg, sends
+# nothing back to building, so nothing charged to the build ends its re-runs. The run-gates kit's
+# `verdict_flow.py laps` counts such bars on one product state, off the `gate-laps` fact, against
+# `flow.route-backs` read at R. This asks it before a bar starts: past the limit no bar starts, and each
+# leg of the last lap is filed as a HIGH ask through `write_leg_ask`, reused while one is OPEN. A count
+# that does not read starts no bar either, naming the refusal, since it is never a count of zero. With no
+# run-gates kit there is no routing record and so no lap, and the bar runs, announced. The verb restarts
+# a spent count itself, over a merged grader change, and its `restart` lines are printed with the rest.
+check_gate_laps() { # slug · run-state file · R -> 0 a bar may start, 1 none does, DOD_OUT saying why
+  local slug=$1 rel=$2 r=$3 py k out rc=0 line leg legs=""
+  if ! py=$(resolve_python 2>/dev/null) || [ -z "$py" ] \
+     || ! k=$(resolve_kit_dir "$py" run-gates verdict_flow.py "$KIT_DIR" 2>/dev/null) || [ -z "$k" ]; then
+    echo "unattended: gates-green — no run-gates kit holding verdict_flow.py resolves beside this kit, so no contention lap is counted and the bar runs"
+    return 0
+  fi
+  [ -f "$k/verdict_flow.py" ] || k="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$k"
+  fact "$rel" gate-laps >/dev/null
+  out=$("$py" "$k/verdict_flow.py" laps --rev "$r" --records "$M" --held="$_fact" 2>&1) || rc=$?
+  out=${out//$'\r'/}
+  [ -z "$out" ] || printf '%s\n' "$out" | sed 's/^/unattended: gates-green — /'
+  [ "$rc" != 0 ] || return 0
+  if [ "$rc" != 3 ]; then
+    DOD_OUT="no bar was started: verdict_flow.py laps exited $rc, so the contention laps of this run cannot be counted, and a count that does not read is not a count of zero: $out"
+    return 1
+  fi
+  while IFS= read -r line; do
+    case "$line" in "spent  "*) ;; *) continue ;; esac
+    leg=${line#spent  }; legs="$legs${legs:+ · }$leg"
+    write_leg_ask "$slug" "$leg" "contention laps spent: leg" \
+      "past flow.route-backs · ${out%%$'\n'*} · accept the leg is green on the merge bar, its flake or its contention fixed" \
+      HIGH "contention alone kept this leg from a green bar until the build's re-runs were spent" \
+      "filed by an unattended run whose merge bar no longer starts over this leg; outside this build's goal" || :
+  done <<<"$out"
+  DOD_OUT="no bar was started: contention alone blocked more bars on this product state than flow.route-backs allows: ${out%%$'\n'*}"
+  DOD_OUT="$DOD_OUT"$'\n'"  the last one was blocked by: $legs"
+  DOD_OUT="$DOD_OUT"$'\n'"  the ways out: a commit on the run's branch outside the memory root, which starts a new count;
+  a change on the default branch, merged in, to the grader of every leg named, which starts a new count
+  at most flow.route-backs times; the owner raising flow.route-backs on the default branch; or the run's own abort.
+  A leg's grader is its manifest row, the directory of a script it runs, and each root file that script
+  names: a fix merged from the default branch outside them starts no new count"
+  return 1
+}
+
+# THE LAP A RED BAR LEAVES (TOOL-dMendedMail-15 S5): the fact `laps --run` prints, stored and staged, since
+# the runner keeps only its newest run records. A bar that was no lap, or a read that fails, stores nothing.
+write_gate_laps() { # run-state file · R · run dir -> 0 always
+  local rel=$1 r=$2 d=$3 py k out
+  if ! py=$(resolve_python 2>/dev/null) || [ -z "$py" ] \
+     || ! k=$(resolve_kit_dir "$py" run-gates verdict_flow.py "$KIT_DIR" 2>/dev/null) || [ -z "$k" ]; then
+    return 0   # `run_verdict_route` has already named the kit that does not resolve
+  fi
+  [ -f "$k/verdict_flow.py" ] || k="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$k"
+  fact "$rel" gate-laps >/dev/null
+  out=$("$py" "$k/verdict_flow.py" laps --rev "$r" --records "$M" --held="$_fact" --run "$d" 2>&1) \
+    || { echo "unattended: gates-green — no contention lap is recorded: $out"; return 0; }
+  out=${out//$'\r'/}
+  echo "unattended: gates-green — $out"
+  case "$out" in "laps  fact "*) set_fact "$rel" gate-laps "${out#laps  fact }" && stage_or_fail "$rel" ;; esac
+  return 0
+}
+
 # THE RECORD OF ONE BAR, read by the decision table `gates-green` applies to a red exit. The first
 # matching row decides, in this order:
 #
@@ -16659,6 +16733,8 @@ dod_met() { # slug · run-state file · item · checker
               *) echo "unattended: gates-green — GATE_POST_MERGE at ${_gr:0:8} is '$GP_POST_MERGE', outside 'local ci', so it reads undeclared and the bar runs with GATE_FULL=1" ;;
             esac
           fi
+          # TOOL-dMendedMail-15 S5 - THE LAP LIMIT, asked once per close and never where no bar runs.
+          if [ "$_gtry" = 1 ] && [ "$_gdec" != covered ]; then check_gate_laps "$slug" "$rel" "$_gr" || return 1; fi
           RB_BOUND=$_gbound
           # shellcheck disable=SC2086
           # TOOL-dWitnessedBar-40 S2 - a `-` full base is an inherited green, which the runner cannot
@@ -16672,6 +16748,7 @@ dod_met() { # slug · run-state file · item · checker
           RB_BOUND=""
         else
           run_orphan_reap "$slug"
+          if [ "$_gtry" = 1 ]; then check_gate_laps "$slug" "$rel" "$_gr" || return 1; fi
           # BOUNDED. TOOL-aBoundedCeiling-6. $GATE_CMD is deliberately unquoted here, as it always
           # was: the project declares a command line, not a path.
           RB_BOUND=$_gbound
@@ -16842,7 +16919,10 @@ dod_met() { # slug · run-state file · item · checker
                 [ -z "$GR_WHY" ] || DOD_OUT="$DOD_OUT"$'\n'"  $GR_WHY"
                 DOD_OUT="$DOD_OUT"$'\n'"  commit the staged records, push the branch, reap the keepalive, then: bash $DRIVER_ARGV0 --hold $slug --code inherited-red --until \"probe gate\" --reason \"$_hold\" --reaped <the keepalive id you deleted>"
                 DOD_OUT="$DOD_OUT"$'\n'"$_gout"
-              fi ;;
+              fi
+              # TOOL-dMendedMail-16 S1 - a hold is asked too: under `every-red` a flake may class INHERITED
+              # or ENVIRONMENT, and the verb alone decides what a lap is, so a real hold prints `laps  none`.
+              case "$GR_STATE" in other|hold) write_gate_laps "$rel" "$_gr" "$_gdir" ;; esac ;;
           esac ;;
       esac
       return 1 ;;

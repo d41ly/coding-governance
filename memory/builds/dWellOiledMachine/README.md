@@ -536,6 +536,6 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | flake | `2026-12-21-build-TOOL-dWellOiledMachine-1-flake-4.md`, `2026-12-21-build-TOOL-dWellOiledMachine-1-flake-3.md` and 2 more under build/ |
 | research | `2026-12-19-build-TOOL-dWellOiledMachine-1-dossier-runtime.md`, `2026-12-15-build-TOOL-dWellOiledMachine-46-progress-replay.md` and 12 more under build/ |
 | logs | `2026-12-21-build-TOOL-dWellOiledMachine-1-departures-build.md`, `2026-12-20-build-TOOL-dWellOiledMachine-1015-seen-red.md` and 174 more under build/ |
-| open asks | `BACKLOG.md`, 16 open |
+| open asks | `BACKLOG.md`, 13 open |
 | card ref | `refs/gov/builds/dWellOiledMachine/card` |
 <!-- /gen:build-routes -->
