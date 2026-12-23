@@ -1,11 +1,13 @@
 # TOOL-aUntrackedPacket-1 — the chain packet is rendered where it is read, and a re-pin is judged by its output
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-18
+**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-18
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-aUntrackedPacket-1-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aUntrackedPacket-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-aUntrackedPacket-1-agent-ledger.md](../build/2026-12-23-build-TOOL-aUntrackedPacket-1-agent-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-aUntrackedPacket-1-deviation-1.md](../build/2026-12-23-build-TOOL-aUntrackedPacket-1-deviation-1.md) | deviation | — |
 | [2026-12-23-build-TOOL-aUntrackedPacket-1-deviation-2.md](../build/2026-12-23-build-TOOL-aUntrackedPacket-1-deviation-2.md) | deviation | — |
 | [2026-12-23-build-TOOL-aUntrackedPacket-1-deviation-3.md](../build/2026-12-23-build-TOOL-aUntrackedPacket-1-deviation-3.md) | deviation | — |
@@ -19,6 +21,8 @@
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-4-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-5-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-6-builder.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-6-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-aUntrackedPacket-1-7-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-7-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aUntrackedPacket-1-8-builder.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-8-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-brief.md) | research | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-fix-brief.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-fix-brief.md) | research | — |
 | [2026-12-23-review-TOOL-aUntrackedPacket-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aUntrackedPacket-1-diff-review-round1.md) | diff-review | — |
