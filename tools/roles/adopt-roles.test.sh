@@ -6090,8 +6090,8 @@ with (fx / "planted" / "p" / (sid + ".jsonl")).open("a", encoding="utf-8", newli
 got = [lib.derive_attended(fx, sid, since=since, transcripts=fx / root) for root in ("planted", "nowhere")]
 say("untimed", got[0] == (True, "owner-turn typed at 2026-01-01T00:02:00Z (1 unparsed)")
     and got[1][0] is False and "no transcript" in got[1][1], got)
-put(scripts[0].parent.parent / "runlog/runlog.py", HUNG)
-put(scripts[0].parent.parent / "codebase-map/map_diff.py", HUNG)
+for d, n in zip(sys.argv[8:], ("runlog.py", "map_diff.py")):
+    put(pathlib.Path(d).resolve() / n, HUNG)
 lib.TURNS_BOUND, notes, key = 1, [], "record:%s@%s" % (spec, "0" * 12)
 got = [lib.derive_attended(fx, sid, since=since, transcripts=fx / "planted"), handoff.read_stale_records(fx, [key], notes), notes]
 say("hung", got[0][0] is False and "runlog.py passed its 1 s bound" in got[0][1] and got[1] == {key: lib.FACT_UNCHECKED}
@@ -6104,7 +6104,7 @@ for path in sorted(kit.glob("*.py")):
                 and c.func.attr in ("run", "Popen", "call", "check_call", "check_output") and "timeout" not in [k.arg for k in c.keywords]]
 say("bounded", bool(got) and {n for _p, n in got} <= {"check_return_arm", "check_no_spawn_arm", "check_framing_arm", "check_frame_arm",
                                                       "run_role_act_fixture"}, got)
-' "$FX" "$FX/$FXK" "$MR" "$TMP_ROOT" "$_k74/memory-tree" "$_k74/loop" "$_k74/playbook" 2>&1); A74=${A74//$'\r'/}
+' "$FX" "$FX/$FXK" "$MR" "$TMP_ROOT" "$_k74/memory-tree" "$_k74/loop" "$_k74/playbook" "$_k74/runlog" "$_k74/codebase-map" 2>&1); A74=${A74//$'\r'/}
 check_arm "arm 74 AC17 a silent or a hung reader is named with its exit or its bound, and fills no slot" \
    "$([ "$_rc74" = 0 ] && [[ $A74 == *'silent 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 74 AC11 a slice is the section row the tag resolver prints, and a symbol anchor is refused" \
