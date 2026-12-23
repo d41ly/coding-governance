@@ -41,14 +41,14 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 3 unit(s) · node a · opened 2026-12-23 · streams tooling
+**Build status:** INPROGRESS · 3 unit(s) · node a · opened 2026-12-23 · streams tooling
 ids TOOL-aSharpLatch-1 TOOL-aSharpLatch-2 TOOL-aSharpLatch-3
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-aSharpLatch-1 — the role gate reads the command a PowerShell assignment runs](spec/2026-12-23-spec-TOOL-aSharpLatch-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-23 |
-| [TOOL-aSharpLatch-2 — two renders at one moment write two prompt files](spec/2026-12-23-spec-TOOL-aSharpLatch-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-aSharpLatch-2 — two renders at one moment write two prompt files](spec/2026-12-23-spec-TOOL-aSharpLatch-2.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
 | [TOOL-aSharpLatch-3 — a review cannot name an existing bug class as new](spec/2026-12-23-spec-TOOL-aSharpLatch-3.md) | 3 | 2 | SPECCED | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 

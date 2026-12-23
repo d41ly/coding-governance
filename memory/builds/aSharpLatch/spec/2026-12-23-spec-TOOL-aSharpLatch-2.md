@@ -1,6 +1,6 @@
 # TOOL-aSharpLatch-2 — two renders at one moment write two prompt files
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 2 · closes TOOL-aCountedHours-34
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 2 · closes TOOL-aCountedHours-34
 
 <!-- gen:spec-records -->
 
