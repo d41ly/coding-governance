@@ -5543,6 +5543,7 @@ tools/unattended/unattended.test.sh::read_ll_starts	none	1	30ea1d197e7f168ce35fb
 tools/unattended/unattended.test.sh::read_ln_fact	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_mail_refs	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_offer_tip	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::read_owner_lines	none	1	68bdc6b03e10ba5ba8dac8dd0f8c92f935008858	seeded
 tools/unattended/unattended.test.sh::read_pf_at	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_pf_pid	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_pf_rows	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
