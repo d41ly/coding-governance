@@ -1136,7 +1136,8 @@ def read_framing(root, slug, agent_id):
     `key: value` return left out of every field (TOOL-dUncutBrief-2 S3), and no framing field holding a line
     `lib.check_authored_lines` refuses (TOOL-dBoundRoles-43 S36), a continuation line included. `fields` is the
     return object, read under the template and `answers`, so a line naming a refusal-arm field stays in the framing
-    field it follows; a return that is not `framed` is read again beside the arm's fields, for its `remedy`;
+    field it follows; a return that is not `framed` is read again beside the arm's fields, its optional ones and
+    `answers`, for its `remedy`, so a line naming any of them ends it (TOOL-dUncutBrief-3 S4);
     `framed_by` the `<prompt path> task-sha=<12hex>` of that marker, and the third item the agent transcript's
     path, where a bounded population's full list stays (TOOL-dBoundRoles-23 S3). RolesError naming each failed
     condition."""
@@ -1177,7 +1178,8 @@ def read_framing(root, slug, agent_id):
         # template's and a refusal is named by its `remedy`
         arm = lib.load_refusal_arm()
         fields, _why = lib.extract_return_object(last, [t for t in template if t[0] not in arm["fields"]]
-                                                 + [(f, "text", True) for f in arm["fields"]])
+                                                 + [(f, "text", True) for f in arm["fields"]]
+                                                 + arm["optional"] + [("answers", "text", True)])
         raise lib.RolesError("--framed-by %s: the prompt writer returned outcome %s, not framed: %s"
                              % (agent_id, fields.get("outcome"), fields.get("remedy") or "it gave no remedy"))
     if left:

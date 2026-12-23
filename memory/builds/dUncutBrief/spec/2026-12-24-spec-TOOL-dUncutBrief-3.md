@@ -1,11 +1,12 @@
 # TOOL-dUncutBrief-3 — committed plants hold the return reader's `answers` and refusal reads, and a refusal prints its remedy alone
 
-**Status:** SPECCED · rev-1 · 2026-12-24 · node d · Tier-2 · base 55f16d93 · streams tooling · order 3
+**Status:** CLOSED · rev-1 · 2026-12-24 · node d · Tier-2 · base 55f16d93 · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-dUncutBrief-3-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dUncutBrief-3-1-acceptance-ledger.md) | log | — |
 | [2026-12-24-prompt-TOOL-dUncutBrief-3-brief.md](../prompts/2026-12-24-prompt-TOOL-dUncutBrief-3-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
