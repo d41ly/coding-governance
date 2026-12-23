@@ -1,12 +1,16 @@
 # TOOL-dSteadyHold-4 — the spec-tokens self-test green: paths handed between bash and python are native, and the PG1 arms exit 0
 
-**Status:** INPROGRESS · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-dTrueNorth-103
+**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-dTrueNorth-103
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-dSteadyHold-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dSteadyHold-1-agent-ledger.md) | log | TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-5 TOOL-dSteadyHold-6 TOOL-dSteadyHold-7 TOOL-dSteadyHold-8 TOOL-dSteadyHold-9 TOOL-dSteadyHold-10 |
+| [2026-12-23-build-TOOL-dSteadyHold-4-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dSteadyHold-4-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-dSteadyHold-4-deviation-13.md](../build/2026-12-23-build-TOOL-dSteadyHold-4-deviation-13.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-4-deviation-14.md](../build/2026-12-23-build-TOOL-dSteadyHold-4-deviation-14.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-4-deviation-15.md](../build/2026-12-23-build-TOOL-dSteadyHold-4-deviation-15.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dSteadyHold-4-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-4-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dSteadyHold-4-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-4-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dSteadyHold-4-revision.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-4-revision.md) | research | — |
