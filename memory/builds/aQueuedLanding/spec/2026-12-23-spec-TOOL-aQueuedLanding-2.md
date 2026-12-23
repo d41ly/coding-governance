@@ -17,6 +17,7 @@
 | [2026-12-23-prompt-TOOL-aQueuedLanding-2-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-2-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aQueuedLanding-2-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-2-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aQueuedLanding-2-4-builder.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-2-4-builder.md) | log | — |
+| [2026-12-23-review-TOOL-aQueuedLanding-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aQueuedLanding-1-diff-review-round1.md) | diff-review | TOOL-aQueuedLanding-1 TOOL-aQueuedLanding-3 |
 
 <!-- /gen:spec-records -->
 
