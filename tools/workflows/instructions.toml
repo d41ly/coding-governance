@@ -321,9 +321,20 @@ level = 6
 type = "constraint"
 scope = ["message.harness.tier2-review.probe-rest"]
 budget = "block"
-text = "5. Whatever steps 3 and 4 found, Read {repo}/{manifest}, the leg manifest. When it parses as JSON whose top level is an array, return legs: the name field of every object in that array, in file order, and legCount: the number of elements of that array. When it is absent, does not parse, or its top level is not an array, leave both out.\nReturn JSON {commonDir, {shape}finds:[...], verifies:[...], skipped:[...], legs:[...], legCount}."
+text = "5. Whatever steps 3 and 4 found, Read {repo}/{manifest}, the leg manifest. When it parses as JSON whose top level is an array, return legs: the name field of every object in that array, in file order, and legCount: the number of elements of that array. When it is absent, does not parse, or its top level is not an array, leave both out."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "The leg names are what later lets a finding be assigned to a real gate, so they are read once from the manifest and never from memory."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.harness.tier2-review.probe-rest.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.probe-rest"]
+budget = "block"
+text = "6. Read the MEMORY_ROOT value in {repo}/.memory-tree.conf, without its quotes, and run `git -C \"{repo}\" ls-files -- \"<that value>/gotchas/\"`. Return classes: the file name without `.md` of every line ending in .md but INDEX.md, in order, and classCount: the number of those lines. No such line is classes: [] and classCount: 0. When the file or the value is missing, or the command fails, leave both out.\nReturn JSON {commonDir, {shape}finds:[...], verifies:[...], skipped:[...], legs:[...], legCount, classes:[...], classCount}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "A review told only the classes it was handed would name an existing one as new, and the record written from it would replace the old one."
 owner = "dWellOiledMachine"
 
 [[unit]]
@@ -2163,6 +2174,17 @@ budget = "line"
 text = "`dispositions`: unclassed {unclassed}; {slugs} class slug(s) handed; no leg manifest was read from {manifest}, so every gate: disposition is refused."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "Without a manifest no gate can be named, and the writer would otherwise keep offering ones that are refused."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-classes-none.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-classes-none"]
+budget = "line"
+text = "`Bug-class` records: the list of names on file did not arrive whole, so every new: disposition is refused."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "Without the names on file nobody can tell a new class from an old one, so the writer is told the form is closed for this run."
 owner = "dWellOiledMachine"
 
 [[unit]]

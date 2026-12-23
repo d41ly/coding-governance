@@ -993,6 +993,9 @@
 <!-- slot: slugs -->
 <!-- slot: manifest -->
 
+## harness.tier2-review.synth-classes-none
+<!-- units: message.harness.tier2-review.synth-classes-none -->
+
 ## harness.tier2-review.synth-dispositions
 <!-- units: message.harness.tier2-review.synth-dispositions -->
 <!-- slot: unclassed-line -->
