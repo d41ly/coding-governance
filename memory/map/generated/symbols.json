@@ -33818,6 +33818,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "read_fleet_row",
+      "kind": "function",
+      "file": "tools/loop/placement.py"
+    },
+    {
       "id": "read_fleet_tag",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -64951,6 +64956,11 @@
       "id": "write_fixture_act",
       "kind": "function",
       "file": "tools/runtime/spend.py"
+    },
+    {
+      "id": "write_fixture_binding",
+      "kind": "function",
+      "file": "tools/loop/placement.py"
     },
     {
       "id": "write_fixture_card",

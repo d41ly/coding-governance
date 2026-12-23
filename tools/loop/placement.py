@@ -1264,15 +1264,33 @@ def write_fixture_gov_ref(root, ref, msg, remote=FIXTURE_REMOTE, parent=None):
     return sha
 
 
-def read_fleet_user():
-    """The user of the first node row of the playbook kit's fleet registry, whom a pre-claim draw plant runs
-    as, so the driver resolves a fleet tag for the request record it creates. LookupError where the kit or a
-    row naming a user does not resolve."""
+def read_fleet_row():
+    """The first node row of the playbook kit's fleet registry, the one read a fixture's user and its node tag
+    both come from. LookupError where the kit or a row naming a user does not resolve."""
     path = resolve_kit_dir(PLAYBOOK_HOME, "fleet.toml", KIT) / "fleet.toml"
     rows = tomllib.loads(path.read_text(encoding="utf-8")).get("node", [])
     if not rows or not isinstance(rows[0].get("user"), str) or not rows[0]["user"]:
         raise LookupError("%s holds no node row naming a user" % path.as_posix())
-    return rows[0]["user"]
+    return rows[0]
+
+
+def read_fleet_user():
+    """The user of `read_fleet_row`'s row, whom a pre-claim draw plant runs as, so the driver resolves a fleet
+    tag for the request record it creates. LookupError as that read raises it."""
+    return read_fleet_row()["user"]
+
+
+def write_fixture_binding(root, env):
+    """The session `env` names in CLAUDE_CODE_SESSION_ID bound in the clone at `root`, as a real session is
+    before it runs the driver, so the record door reads a writer for it: `node` the tag of `read_fleet_row`'s
+    row, which the driver stamps for `read_fleet_user`, and `owner` machine, whose text is never published.
+    Written by the runtime kit's `session_binding.py set`, the record's one writer, run in `root` under `env`.
+    LookupError where that kit does not resolve; CalledProcessError where the binder refuses."""
+    binder = resolve_kit_dir("runtime", "session_binding.py", KIT) / "session_binding.py"
+    for field, value in (("node", read_fleet_row()["tag"]), ("owner", "machine")):
+        subprocess.run([sys.executable, str(binder), "set", env["CLAUDE_CODE_SESSION_ID"], field, value], cwd=str(root),
+                       env=env, check=True, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       timeout=120)
 
 
 def write_typed_request(root, store, text, typed=True):
