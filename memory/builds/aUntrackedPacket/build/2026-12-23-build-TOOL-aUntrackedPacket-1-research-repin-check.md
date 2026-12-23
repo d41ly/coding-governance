@@ -17,15 +17,15 @@ Each old blob was written over its instrument in a throwaway worktree, and its g
 
 | move | output compared | answer |
 |---|---|---|
-| a blob against itself | schedule table, carries `--report`, deviations `--report` (254121 bytes) | same |
+| a blob against itself | schedule table, carries `--report`, deviations `--report` (254121 bytes, PINNED by the replay) | same |
 | schedule 9720474e to 6184e571, comment only | schedule table | same |
 | asbuilt fea6291c to 97c8f8fb | `--check` | different |
 | bare-ids 50d0385f to ea671312 | roster, 1219 against 1214 units | different |
 | carries 0b5fab9c to 2c306f2b, speed only | `--report` and `--build --exit`, both live builds | the old blob passed 2400 s, no answer |
 | deviations 30a1f15b to 47182f20, speed only | `--report`, both live builds | the old blob passed 2400 s, no answer |
 
-HEAD's instruments took 6 to 8 s (carries `--report`), 146 s (`--build --exit`) and 192 to 233 s (deviations) under the
-load of eight other sessions. A worktree took 32 to 92 s to add.
+HEAD's instruments took 6 to 8 s (carries `--report`), 146 s (`--build --exit`) and 192 to 233 s (deviations), PINNED by the replay under the
+load of eight other sessions. A worktree took 32 to 92 s to add, PINNED by the same replay.
 
 So byte equality is a sound check, and it has a third answer. A speed fix can replace a version too slow to run, so a
 limit of any useful length leaves that pair unmeasured, and unmeasured must never read as the same.
@@ -42,7 +42,7 @@ limit of any useful length leaves that pair unmeasured, and unmeasured must neve
 3. **`--repin <instrument>` inside a live run, from any shell.** In one throwaway detached worktree of HEAD, run the
    graded commands with HEAD's blob, write the pinned blob over the instrument, run them again, remove the worktree.
    Compare exit code, stdout, stderr and the packet's text, for each live build. One worktree and not two, so any path
-   printed is equal. Commands run side by side within a phase, each at most 600 s.
+   printed is equal. Commands run side by side within a phase, each at most 600 s (PINNED: this design's first limit).
    - SAME: the pin moves, and the record names both blobs, HEAD, the outputs compared and the live runs.
    - DIFFERENT, or UNMEASURED (a timeout, a traceback, a nonzero exit with empty stdout, a worktree that will not add):
      refused, naming what differed first or why it was not measured, and naming `--reason`.
@@ -73,7 +73,7 @@ hold the worktree open.
   reader breaks them.
 - `tools/govkit/registry.toml`, the self-test row's prose naming "the tracked packets", then
   `python tools/run-gates/leg_factory.py --write`.
-- Rows that go stale once 22 files leave: `gen_build_index.py --write` for the rendered links, and the shrinks of
+- Rows that go stale once 22 files leave (DERIVED: `git ls-files` at 2199c446a0): `gen_build_index.py --write` for the rendered links, and the shrinks of
   `positional-refs.txt`, `unpinned-facts.txt` and `record-kinds-legacy.txt` by their own tools. `check-dead-paths.sh`
   meets four test lines that name packet paths.
 - No program reads a packet at a git ref. No hook, skill, guide or help page names one.

@@ -14,7 +14,11 @@
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-2-researcher.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-2-researcher.md) | log | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-4-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aUntrackedPacket-1-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-5-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aUntrackedPacket-1-6-builder.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-6-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-brief.md) | research | — |
+| [2026-12-23-prompt-TOOL-aUntrackedPacket-1-fix-brief.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-fix-brief.md) | research | — |
+| [2026-12-23-review-TOOL-aUntrackedPacket-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aUntrackedPacket-1-diff-review-round1.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 
