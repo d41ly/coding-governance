@@ -104,8 +104,8 @@ Not a run: the record verbs, slug `-`, `--records-root <root>`.
 
 ## While it runs
 
-- **A process not in the ledger is never killed**, whatever its command line says: it is reported
-  and left to a person, never killed by name, age or spin rate (`UNATTENDED-STOPS.md` §14).
+- **A process not in the ledger is never killed** by name, age or spin rate: it is reported and left
+  to a person. The one exception, the bar's own leftover, is `UNATTENDED-STOPS.md` §14's.
 - No merge bar or self-test suite in a pass.
 
 ```bash

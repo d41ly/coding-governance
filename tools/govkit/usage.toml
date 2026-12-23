@@ -1092,6 +1092,13 @@ verb = "status"
 flags = ["--check-conf", "--root="]
 
 [[usage]]
+id = "script:{prefix}/process-monitor/tether.py#residue"
+shape = "verb"
+entry = "{prefix}/process-monitor/tether.py"
+verb = "residue"
+flags = ["--cause=", "--root="]
+
+[[usage]]
 id = "script:{prefix}/process-monitor/wait.py"
 shape = "verb"
 entry = "{prefix}/process-monitor/wait.py"

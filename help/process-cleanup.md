@@ -54,6 +54,30 @@ for that bound and then exits.
 Each end goes through one handle that pins the process, so a reused process number is never ended in
 its place, and each is logged in `sweeps.log` of the registry under the git common directory.
 
+### A bar's own wedged leftover
+
+A process that hangs so hard that nobody can read what it inherited is no watcher's to end. A merge bar
+ends such a process at its start when it can prove that the process is this same run's own. All four of
+these must hold: it has no living parent, it runs a script of this repository, it is past the time limit
+of the leg that started it, and the start record of that leg names this session or this unattended run.
+<!-- usage: script:tools/process-monitor/tether.py#residue 91d43e1a -->
+
+The bar prints one line for each such process, and goes on whatever the answer is:
+
+```text
+tether: residue ended <winpid> <script> group <group>
+tether: residue left <winpid> <script>: <the condition that did not hold>
+tether: residue: <n> candidate(s), <n> ended, <n> left
+```
+
+A process of another run is left alone, and so is one whose starter cannot be proved. `report` and `off`
+of `PROCMON_OWNER_MODE` hold here too. To see what a bar would end, set the mode to `report` and run:
+
+<!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
+```bash
+python tools/process-monitor/tether.py residue
+```
+
 ## What is only reported
 
 - **Under `report`**, nothing is ended: leftovers are counted and named.

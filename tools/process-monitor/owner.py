@@ -444,6 +444,25 @@ def read_windows_identity(pid, start):
         K32.CloseHandle(handle)
 
 
+def read_command(pid, start):
+    """The Windows command line of the process `pid` that began at `start`, or "". It is the caller's to
+    judge and never to print. A wedged process gives it up, where it gives no environment."""
+    handle = K32.OpenProcess(QUERY_LIMITED, False, pid)
+    if not handle:
+        return ""
+    try:
+        # ProcessCommandLineInformation: a UNICODE_STRING, whose length is two bytes, then its text.
+        buf = ctypes.create_string_buffer(16 + 0x10000)
+        if start is None or read_start(handle) != start \
+                or NT.NtQueryInformationProcess(handle, 60, buf, len(buf), None):
+            return ""
+        size, at = (int.from_bytes(buf.raw[a:b], "little") for a, b in ((0, 2), (8, 16)))
+        at -= ctypes.addressof(buf)
+        return buf.raw[at:at + size].decode("utf-16-le", "replace")
+    finally:
+        K32.CloseHandle(handle)
+
+
 # One shell, builtins for every file and one `find` for the descriptors, since no builtin reads a link.
 # Each variable is emptied before each row: a row whose files vanish otherwise repeats the row before
 # it. The three names are matched to their shapes BEFORE anything is printed. `!` is a chain that did

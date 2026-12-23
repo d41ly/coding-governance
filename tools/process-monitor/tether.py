@@ -10,6 +10,7 @@ Contract: memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-
     python <this kit>/tether.py sweep [--dry-run] [--session <id>]
     python <this kit>/tether.py watch (--session <id> | --launcher <kind>-<pid>-<start>)
     python <this kit>/tether.py status [--check-conf]
+    python <this kit>/tether.py residue [--cause <cause>]   # a bar's own leftover, asked at a bar's start
 
 Every verb takes `--root <dir>`, by default `PROCMON_ROOT` and then the current directory. EXIT 0 or 1.
 
@@ -28,6 +29,16 @@ A FAILED READ IS BLIND: nothing is ended, the figures are null and not zero, and
 
 Every module is imported when this one starts, so a running watcher survives the loss of its worktree.
 
+`residue` JUDGES ANOTHER WAY (TOOL-aLeashedReaper-1), since a wedged process gives up no environment. It ends
+a Git Bash process only when all four hold: no live parent; it runs a script of this repository; it is past
+its leg's limit; and the start records the bars write prove that this same run started it. It names each
+candidate it leaves, and it does not reach:
+- a wedge of another run, which still stands and can still slow this bar;
+- a process that a killed bar's leg started after that bar's last write;
+- a leftover started through `bash -c`, and one that left the leg's group;
+- a run whose session id is not the earlier bar's, unless both have the same `run:<slug>` cause;
+- an interpreter image other than `bash`, `sh`, `python` and `node`, `python3` among them.
+
 LIMITS.
 - A process one harness walk of Windows parents can reach is not this kit's to keep alive: the watcher's
   own parent has ended, and whether a harness job ends a watcher that could not leave it is UNVERIFIED.
@@ -37,6 +48,7 @@ LIMITS.
 import argparse
 import ctypes
 import datetime
+import glob
 import json
 import os
 import re
@@ -907,12 +919,169 @@ def cmd_status(args):
     return code
 
 
+# ------------------------------------------------------------------ a bar's own leftover
+
+MSYS_ROWS = r"""
+trap '' HUP
+for d in /proc/[0-9]*; do
+  p= g= w=
+  read -r p <"$d/ppid"; read -r g <"$d/pgid"; read -r w <"$d/winpid"
+  printf '%s %s %s %s\n' "${d#/proc/}" "$p" "$g" "$w"
+done 2>/dev/null
+echo end
+"""
+
+
+def read_msys_rows():
+    """winpid -> `{"msys_pid", "msys_ppid", "group"}` for each Git Bash process, by builtins that open no
+    environment. Raises when the read is not whole."""
+    bash, refusal = owner.resolve_shell()
+    if not bash:
+        raise owner.OwnerRefused(refusal)
+    lines = [line.split() for line in owner.run_shell([bash, "-c", MSYS_ROWS], owner.SHELL_BOUND_S).splitlines()]
+    if not lines or lines[-1] != ["end"]:
+        raise owner.OwnerRefused("the shell's process rows have no end line")
+    return {int(w): {"msys_pid": int(p), "msys_ppid": int(pp), "group": int(g)}
+            for p, pp, g, w in (line for line in lines if len(line) == 4)}
+
+
+def read_script(row):
+    """`(common dir, path in its worktree)` of the script the process `row` runs, or None. The first word
+    after the image that is no option must name a file; `-c`, `-m` or `-e` ahead of it means no script."""
+    words = re.findall(r'(?:[^\s"]|"[^"]*")+', owner.read_command(row["winpid"], row["start"]))
+    word = next((w for w in words[1:] if not w.startswith("-") or re.match("-[^-]*[cme]", w)), "-")
+    word = word.replace('"', "")
+    if word.startswith("-"):
+        return None
+    path = re.sub("^/([A-Za-z])/", r"\1:/", word)
+    if not os.path.isabs(path):
+        cwd = owner.read_windows_identity(row["winpid"], row["start"])[2]
+        path = os.path.join(cwd, path) if cwd else ""
+    if not os.path.isfile(path):
+        return None
+    top = path = os.path.abspath(path)
+    while not os.path.lexists(os.path.join(top, ".git")):
+        if top == os.path.dirname(top):
+            return None
+        top = os.path.dirname(top)
+    return owner.derive_repo_common(path), os.path.relpath(path, top).replace("\\", "/")
+
+
+def read_start_records(common):
+    """Every start record under `common`, of the main worktree and each linked one: its group, start, limit,
+    session, cause and `window`. A line that is not five fields with three numbers is no record."""
+    out = []
+    for path in glob.glob(os.path.join(glob.escape(common), "gate-run", "*", "*.start")) \
+            + glob.glob(os.path.join(glob.escape(common), "worktrees", "*", "gate-run", "*", "*.start")):
+        try:
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                field = fh.read().rstrip("\r\n").split("\t")
+            if len(field) != 5 or not all(re.fullmatch("[0-9]{1,12}", f) for f in field[:3]):
+                continue
+            group, start, limit = map(int, field[:3])
+            out.append({"group": group, "start": start, "limit": limit, "session": field[3],
+                        "cause": field[4], "window": derive_leg_window(path, start, limit)})
+        except OSError:
+            continue  # pruned under the read, and what is not proved is left alone
+    return out
+
+
+def derive_leg_window(path, start, limit):
+    """`(from, to)` in epoch seconds: when a process of the leg whose start record is `path` can have begun.
+    With no `.leg` row the bar was killed or still runs, and its last write is the last sign that it held
+    the group id."""
+    try:
+        with open(path[:-len("start")] + "leg", encoding="utf-8", errors="replace") as fh:
+            return start, int(fh.read().split("\t")[5]) / 1e9
+    except (OSError, ValueError, IndexError):
+        last = max(entry.stat().st_mtime for entry in os.scandir(os.path.dirname(path)))
+        return start, min(last, start + limit)
+
+
+def check_own_record(record, session, cause):
+    """Did the run that asks write this record?"""
+    return record["session"] == session != "-" or record["cause"] == cause and cause.startswith("run:")
+
+
+def derive_residue_fault(group, born, records, session, cause, now):
+    """The condition a candidate does not meet, or "". `born` is its start in epoch seconds. EVERY record
+    that fits must be this run's, which asks nothing of the order of two runs."""
+    fit = [r for r in records if r["group"] == group and r["window"][0] <= born <= r["window"][1]]
+    if not fit:
+        return "no start record holds its group and its start"
+    if not all(check_own_record(r, session, cause) for r in fit):
+        return "a start record of another run fits it"
+    if not all(r["limit"] for r in fit):
+        return "its leg has no limit"
+    return "" if all(now > r["start"] + r["limit"] for r in fit) else "its limit has not passed"
+
+
+def run_residue_end(winpid, start):
+    """End one process through a handle that pins it: the outcome's word, and whether an end was sent."""
+    pin = WindowsPin(winpid)
+    try:
+        if pin.failure:
+            return pin.failure, False
+        if start is None or pin.read_start() != start:
+            return "reused", False
+        if not pin.run_terminate():
+            return ("already gone" if pin.check_exited() else "denied"), False
+        return ("ended" if pin.check_exited(reap.SETTLE_S) else "survivor"), True
+    finally:
+        pin.remove()
+
+
+def cmd_residue(args):
+    if os.name != "nt":
+        print("tether: residue: nothing to do on this host, only on Windows")
+        return 0
+    conf, common = read_owner_conf(args.root), owner.derive_repo_common(args.root)
+    if not common:
+        raise TetherRefused("%s is in no git repository" % args.root)
+    if conf["mode"] == "off":
+        print("tether: residue: PROCMON_OWNER_MODE is off, so nothing was read or ended")
+        return 0
+    session = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    session = session if re.fullmatch("[A-Za-z0-9._-]+", session) else "-"
+    if session == "-" and not args.cause.startswith("run:"):
+        print("tether: residue: no session and no run cause, so no process can be proved this run's")
+        return 0
+    msys, rows = read_msys_rows(), owner.read_process_table()
+    edges = owner.build_owner_edges(rows, msys)
+    chain, found = {os.getpid(), *owner.scan_kin(os.getpid(), edges)}, []
+    for row in rows:
+        if row["winpid"] in msys and row["winpid"] not in chain and not edges[row["winpid"]] \
+                and re.fullmatch(r"(bash|sh|python|node)(\.exe)?", row["image"].lower()):
+            script = read_script(row)
+            if script and script[0] == common:
+                found.append((row, script[1]))
+    records, ended = read_start_records(common) if found else [], 0
+    for row, script in found:
+        winpid, group = row["winpid"], msys[row["winpid"]]["group"]
+        born = row["start"] / 1e7 - 11644473600  # a FILETIME counts from 1601
+        why = derive_residue_fault(group, born, records, session, args.cause, time.time())
+        if not why and row["image"].lower() in {name.lower() for name in conf["keep"]}:
+            why = "PROCMON_KEEP names its image"
+        if not why and conf["mode"] == "report":
+            why = "report mode, else it would be ended"
+        if not why:
+            why, sent = run_residue_end(winpid, row["start"])
+            if sent:
+                reap.add_health_event(reap.derive_health_log(common), "tether", "tree-killed",
+                                      "residue winpid %d group %d %s" % (winpid, group, why))
+        ended += why == "ended"
+        print("tether: residue ended %d %s group %d" % (winpid, script, group) if why == "ended"
+              else "tether: residue left %d %s: %s" % (winpid, script, why))
+    print("tether: residue: %d candidate(s), %d ended, %d left" % (len(found), ended, len(found) - ended))
+    return 0
+
+
 def main(argv):
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="replace", newline="\n")
     parser = argparse.ArgumentParser(prog="tether.py", description="end what an ended owner left behind")
     verbs = parser.add_subparsers(dest="verb", required=True)
-    parts = {name: verbs.add_parser(name) for name in ("register", "sweep", "watch", "status")}
+    parts = {name: verbs.add_parser(name) for name in ("register", "sweep", "watch", "status", "residue")}
     for part in parts.values():
         part.add_argument("--root", default=os.environ.get("PROCMON_ROOT") or os.getcwd())
     for name in ("register", "sweep", "watch"):
@@ -924,6 +1093,7 @@ def main(argv):
         parts[name].add_argument("--launcher")
     parts["sweep"].add_argument("--dry-run", action="store_true")
     parts["status"].add_argument("--check-conf", action="store_true")
+    parts["residue"].add_argument("--cause", default="")
     try:
         args = parser.parse_args(argv)
     except SystemExit as exc:
@@ -931,7 +1101,7 @@ def main(argv):
     args.root = os.path.abspath(args.root)
     try:
         return {"register": cmd_register, "sweep": cmd_sweep, "watch": cmd_watch,
-                "status": cmd_status}[args.verb](args)
+                "status": cmd_status, "residue": cmd_residue}[args.verb](args)
     except (TetherRefused, owner.OwnerRefused, OSError) as exc:
         sys.stderr.write("tether: REFUSED: %s\n" % exc)
         return 1

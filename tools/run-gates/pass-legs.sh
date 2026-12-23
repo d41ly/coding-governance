@@ -4,8 +4,9 @@
 #
 #   bash <this kit>/pass-legs.sh --base <rev> [--at <rev>]
 #
-# Exit: the runner's own code where it is red. Where the runner is green or did not start, 1 when the
-# shell scans below found or refused, else 0. 0 too when `pass.fast-legs` is off or cannot be read.
+# Exit: the runner's own code where it is red, and 1 where no leg started in time, below. Where the runner
+# is green or did not start, 1 when the shell scans below found or refused, else 0. 0 too when
+# `pass.fast-legs` is off or cannot be read. 130, 143 or 129 on INT, TERM or HUP, its runner ended first.
 # 2 when --base is absent or resolves to no commit, with nothing run; with `--at`, also when that value
 # names no commit, its tree holds no copy of this script at this path, or no copy of it could be made.
 #
@@ -53,6 +54,13 @@
 # the wall time around the runner call went over `PASS_LIMIT_SECONDS`, and the runner held a
 # declared leg. Over `PASS_BUDGET_SECONDS` and inside the limit is a `pass-legs: NOTE` line. Both
 # figures are constants of `pass_legs.py`, read from it at each run and typed nowhere here.
+#
+# A THIRD FINDING FAILS THE RUN (TOOL-aLeashedReaper-1): no leg started within `PASS_START_LIMIT_SECONDS` of
+# the runner's start. The runner runs in the background and this script watches for the first `*.start` file
+# of its run directory. At the limit it names the innermost process the runner waits on, ends the runner and
+# that tree, records the verdict `NOT-STARTED` and exits 1. A runner that ends by itself with no leg started
+# keeps its own code and verdict. A process of another run that is wedged is not ended, and can slow the
+# runner to that limit; the finding then says what it waited on.
 #
 # WHAT IT DOES NOT CHECK. Whether the declared list is the rule's own output or inside its budget:
 # those are `pass_legs.py --check` and `--budget`. Which legs a guard skipped for a good reason. And
@@ -519,7 +527,41 @@ fi
 # rewrite this file. Nothing below it is read.
 if [ -n "$PL_AT" ]; then run_copy_check; exit; fi
 
-# ---- 4. the list and the two figures, one python call --------------------------------------------
+# remove_unstarted_run — names what the runner waits on, the deepest of its descendants, and ends the runner
+# and them. TERM goes to the runner first, then KILL to the descendants, the deepest first, so its trap runs
+# once nothing holds it. `/proc` is read by builtins; `ps`, where `/proc` has no `ppid` file, is bounded, and
+# through a file.
+remove_unstarted_run() {
+  local d p n i left="" stop tree=("$PL_RUNNER")
+  local -a par=() name=()
+  if [ -r "/proc/$$/ppid" ]; then
+    for d in /proc/[0-9]*; do
+      n=""; { read -r p < "$d/ppid" || continue; IFS= read -r n < "$d/exename"; } 2>/dev/null  # no newline ends it
+      par[${d#/proc/}]=$p; name[${d#/proc/}]=${n##*[/\\]}
+    done
+  else
+    timeout -k 1 10 ps -e -o pid= -o ppid= -o comm= > "$PL_GD/gate-pass-legs.ps" 2>/dev/null
+    while read -r d p n; do par[d]=$p; name[d]=${n##*/}; done < "$PL_GD/gate-pass-legs.ps"
+    rm -f "$PL_GD/gate-pass-legs.ps"
+  fi
+  unset "par[PL_RUNNER]"
+  for ((i=0; i<${#tree[@]}; i++)); do
+    for p in "${!par[@]}"; do
+      [ "${par[p]}" != "${tree[i]}" ] || { tree+=("$p"); unset "par[p]"; }
+    done
+  done
+  p=${tree[-1]}
+  echo "pass-legs: FINDING no leg started: $((SECONDS - _pl_t0))s passed and the runner waits on ${name[p]:-a process} (pid $p), so the run was ended"
+  kill -TERM "$PL_RUNNER" 2>/dev/null
+  for ((i=${#tree[@]}-1; i>0; i--)); do kill -9 "${tree[i]}" 2>/dev/null; done
+  stop=$((SECONDS + 10))
+  while kill -0 "$PL_RUNNER" 2>/dev/null && [ "$SECONDS" -lt "$stop" ]; do sleep 0.2; done
+  ! kill -9 "$PL_RUNNER" 2>/dev/null || sleep 1
+  for p in "${tree[@]}"; do ! kill -0 "$p" 2>/dev/null || left="$left $p"; done
+  [ -z "$left" ] || echo "pass-legs: NOTE still running after the run was ended:$left"
+}
+
+# ---- 4. the list and the three figures, one python call --------------------------------------------
 # `read_manifest` is the declaration module's own reader, so `GATE_LEGS` outranks the kit dir's
 # sibling here exactly as it does there. Each selected row is copied in manifest order with its
 # `argv` behind the leg shim (TOOL-aNimbleMend-13): the runner exports `GATE_LEGS` to every leg, and
@@ -543,23 +585,38 @@ with open(tmp, "w", encoding="utf-8", newline="\n") as f:
     f.write("\n")
 os.replace(tmp, sys.argv[2])
 sys.stdout.reconfigure(newline="\n")
-print("%d %d %d" % (len(rows), pass_legs.PASS_BUDGET_SECONDS, pass_legs.PASS_LIMIT_SECONDS))
+print("%d %d %d %d" % (len(rows), pass_legs.PASS_BUDGET_SECONDS, pass_legs.PASS_LIMIT_SECONDS,
+                       pass_legs.PASS_START_LIMIT_SECONDS))
 ' "$KITDIR" "$PL_GD/gate-pass-legs.json") || exit 2
-read -r PL_DECLARED PL_BUDGET PL_LIMIT <<<"${PL_FIGURES%$'\r'}"
-case "$PL_DECLARED:$PL_BUDGET:$PL_LIMIT" in
-  *[!0-9:]*|:*|*::*|*:) echo "pass-legs: the declaration module answered '$PL_FIGURES', which is not three integers, so nothing ran" >&2; exit 2 ;;
+read -r PL_DECLARED PL_BUDGET PL_LIMIT PL_START <<<"${PL_FIGURES%$'\r'}"
+case "$PL_DECLARED:$PL_BUDGET:$PL_LIMIT:$PL_START" in
+  *[!0-9:]*|:*|*::*|*:) echo "pass-legs: the declaration module answered '$PL_FIGURES', which is not four integers, so nothing ran" >&2; exit 2 ;;
 esac
 
 # ---- 5 to 7. the runner, once, timed by the shell's own clock ------------------------------------
 TZ=UTC0 printf -v PL_STARTED '%(%Y-%m-%dT%H:%M:%SZ)T' -1
-PL_RUN="-"; PL_RC="-"; PL_WALL=0
+PL_RUN="-"; PL_RC="-"; PL_WALL=0; PL_RUNNER=""; PL_VERDICT=""
 if [ "$PL_DECLARED" -gt 0 ]; then
   TZ=UTC0 printf -v PL_RUN 'pass-%(%Y%m%dT%H%M%SZ)T-%s' -1 "$$"
+  # A background child ignores INT, so whatever ends this script is passed to the runner as TERM.
+  _pl_end='trap "" INT TERM HUP; kill -TERM "$PL_RUNNER" 2>/dev/null; wait "$PL_RUNNER" 2>/dev/null; exit'
+  trap "$_pl_end 130" INT; trap "$_pl_end 143" TERM; trap "$_pl_end 129" HUP
   _pl_t0=$SECONDS
   # `GATE_CAUSE` names this pass's head in the runner's verdict (TOOL-dWitnessedBar-25 S2).
   GATE_LEGS="$PL_GD/gate-pass-legs.json" GATE_BASE="$PL_BASE" GATE_RUN_ID="$PL_RUN" GATE_CAUSE="pass:$PL_HEAD" \
-    GATE_FULL= GATE_SELFTESTS= GATE_TURNSTILE=0 "${BASH:-bash}" "$KITDIR/run-gates.sh"
-  PL_RC=$?
+    GATE_FULL= GATE_SELFTESTS= GATE_TURNSTILE=0 "${BASH:-bash}" "$KITDIR/run-gates.sh" &
+  PL_RUNNER=$!
+  while kill -0 "$PL_RUNNER" 2>/dev/null; do
+    for _pl_f in "$PL_GD/gate-run/$PL_RUN"/*.start; do [ ! -e "$_pl_f" ] || break 2; done
+    if [ $((SECONDS - _pl_t0)) -ge "$PL_START" ]; then
+      remove_unstarted_run
+      PL_RC=1; PL_VERDICT=NOT-STARTED
+      break
+    fi
+    sleep 1
+  done
+  [ -n "$PL_VERDICT" ] || { wait "$PL_RUNNER"; PL_RC=$?; }
+  trap - INT TERM HUP
   PL_WALL=$((SECONDS - _pl_t0))
 fi
 
@@ -606,7 +663,7 @@ for fn in sorted(os.listdir(run) if os.path.isdir(run) else [], key=lambda n: n.
     if len(fields) >= 4:
         rows[fields[0]] = (fields[1], fields[3])
 held = keys.get("held", "0")
-verdict = "EMPTY" if not names else keys.get("verdict") or "NO-VERDICT"
+verdict = sys.argv[11] or ("EMPTY" if not names else keys.get("verdict") or "NO-VERDICT")
 over = "limit" if wall > limit else "tolerance" if wall > budget else "none"
 out = [("run_id", run_id), ("base", base), ("head", head), ("started", started), ("exit", rc),
        ("verdict", verdict), ("declared", len(names)), ("wall_s", wall), ("budget_s", budget),
@@ -629,7 +686,7 @@ elif over == "tolerance":
 if held.isdigit() and int(held) > 0:
     print("pass-legs: FINDING held: %s declared leg(s) did not run, held as a self-test or a kit-subject leg" % held)
 ' "$PL_GD" "$PL_RUN" "$PL_BASE" "$PL_HEAD" "$PL_STARTED" "$PL_RC" "$PL_WALL" "$PL_BUDGET" "$PL_LIMIT" \
-  "$PL_SHELL" || echo "pass-legs: the run record at $PL_GD/gate-pass-legs.txt was not written" >&2
+  "$PL_SHELL" "$PL_VERDICT" || echo "pass-legs: the run record at $PL_GD/gate-pass-legs.txt was not written" >&2
 
 # A red runner keeps its own code; a green or absent runner with a red or refused scan exits 1.
 case "$PL_RC" in -|0) ;; *) exit "$PL_RC" ;; esac

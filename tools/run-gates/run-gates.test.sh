@@ -415,7 +415,10 @@ fail=0
 # whose owner line is another's or absent, and a copy under the run's own process id. None gated.
 # 654 -> 657, TOOL-aCountedHours-37's second fix pass: arm 14h3's three, the fields of the owner line, the killed
 # run's copy met under another host name, and a copy of our own whose process lives. None gated.
-FLOOR_ASSERTIONS=657
+# 657 -> 664, TOOL-aLeashedReaper-1: arm 9e1's two, a group member no signal ends, its skip counted the same, and
+# arm 14h4's five, a pass-leg run that starts no leg and two that end by themselves. None gated. Counted off
+# the `check_hv_value` and `check_pl_value` calls; this pass runs no suite.
+FLOOR_ASSERTIONS=664
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -2852,7 +2855,7 @@ n=$((n+1))
   # PYBIN is inherited from the enclosing suite scope.
   WORK="$_tdw"
   # shellcheck disable=SC1090
-  eval "$(sed -n '/^scan_descendants() {/,/^}/p;/^remove_descendants() {/,/^}/p;/^run_leg_reap() {/,/^}/p;/^GATE_REAP_BOUND=/p;/^run_outstanding_reap() {/,/^}/p' "$KITDIR/run-gates.sh")"
+  eval "$(sed -n '/^print_process_rows() {/,/^}/p;/^scan_descendants() {/,/^}/p;/^remove_descendants() {/,/^}/p;/^run_leg_reap() {/,/^}/p;/^GATE_REAP_BOUND=/p;/^run_outstanding_reap() {/,/^}/p' "$KITDIR/run-gates.sh")"
   bash -c "bash -c 'sleep 300 # $_tdm-gc' & sleep 300 # $_tdm-leg" &
   _tdleg=$!
   sleep 2
@@ -4089,7 +4092,7 @@ check_hv_value "S18 an unmeasurable key is named once on a reusing bar" \
 # 9e. AC11's second arm — THE WALK DIES ON A DEAD ROOT. `run_leg_reap`, sliced out of the runner, run
 #     against a root that has ALREADY exited leaves its orphan ALIVE; the same reap against a LIVE root
 #     reaches it. This is the measurement that rules out placing the reap after the pool drains.
-awk '/^scan_descendants\(\) \{/,/^}/; /^remove_descendants\(\) \{/,/^}/; /^run_leg_reap\(\) \{/,/^}/' \
+awk '/^(print_process_rows|scan_descendants|remove_descendants|run_leg_reap)\(\) \{/,/^}/' \
   "$KITDIR/run-gates.sh" > "$HV/reap.sh"
 bash -c '( trap "" TERM; while :; do sleep 1; done ) & echo $! > "$1"; exit 0' _ "$HV/gc.dead" &
 _hvroot=$!; wait "$_hvroot" 2>/dev/null
@@ -4106,6 +4109,26 @@ _hvgc=$(cat "$HV/gc.live" 2>/dev/null)
 wait "$_hvroot" 2>/dev/null
 check_hv_value "AC11 the same reap rooted at a LIVE pid reaches it" "$(kill -0 "$_hvgc" 2>/dev/null && echo alive || echo dead)" dead
 [ -n "$_hvgc" ] && kill -9 "$_hvgc" 2>/dev/null
+
+# 9e1. TOOL-aLeashedReaper-1 AC3 — A GROUP MEMBER THAT OUTLIVES `kill -9` IS ENDED BY ITS WINDOWS ID, AND LOGGED.
+#      `remove_group_residue` and runleg's own log line, sliced out, with `kill` a function that does nothing.
+#      Red when the `taskkill` line is cut. A host with no Windows id has no second end: a counted skip.
+if [ -r "/proc/$$/winpid" ] && [ "$HAVE_TIMEOUT" = 1 ]; then
+  awk '/^(print_process_rows|scan_group|remove_group_residue|add_health_event)\(\) \{/,/^}/; /^HEALTH_LOG_CAP_LINES=/' "$KITDIR/run-gates.sh" > "$HV/residue.sh"
+  sed -n '/^    \[ "\$RESIDUE_ENDED" = 0 \]/,/RESIDUE_LEFT/p' "$KITDIR/run-gates.sh" > "$HV/residue-log.sh"
+  timeout 120 bash -c 'trap "" TERM; echo $$ > "$1"; while :; do sleep 1; done' _ "$HV/residue.pid" & _hvroot=$!
+  _i=0; while [ ! -s "$HV/residue.pid" ] && [ "$_i" -lt 100 ]; do sleep 0.1; _i=$((_i + 1)); done
+  read -r _hvgc < "$HV/residue.pid"
+  ( . "$HV/residue.sh"; kill() { :; }; i=0; tpid=$_hvroot; RG_HEALTH_LOG="$HV/residue-log/health.log"
+    remove_group_residue "$tpid"; . "$HV/residue-log.sh"; [ "$RESIDUE_ENDED" -gt 0 ] ); _hvrc=$?
+  check_hv_value "aLR1 AC3 a member no signal ends is ended by its Windows id" "$_hvrc $(kill -0 "$_hvgc" 2>/dev/null && echo alive || echo dead)" "0 dead"
+  check_hv_value "aLR1 AC3 ...and is one tree-killed line of run-gates" \
+    "$(grep -c "class=tree-killed.source=run-gates.*detail=leg 0 group $_hvroot ended " "$HV/residue-log/health.log" 2>/dev/null)" 1
+  [ -n "$_hvgc" ] && kill -9 "$_hvgc" "$_hvroot" 2>/dev/null; wait "$_hvroot" 2>/dev/null
+else
+  echo "canary: 9e1 SKIPPED — no Windows id or no runnable timeout here, so the second end of a group member was not run"
+  n=$((n+2))
+fi
 
 # 9e2. TOOL-dRedressedBar-24 S9 — A LINK PLANTED IN THE SCRATCH DIR IS NEVER WRITTEN THROUGH. The bar's
 #      scratch dir sits in the shared temp dir, and its leg derives it from the TMPDIR the runner hands
@@ -5431,6 +5454,29 @@ git -C "$PLR" worktree remove --force ".git/gate-pass.$$" >/dev/null 2>&1
 PL_OUT=$( cd "$PLR" && env "${PL_ENV[@]}" bash -c 'git worktree add -q --detach ".git/gate-pass.$$" && exec bash "$0" --base HEAD~1 --at HEAD' "$KIT_REL/pass-legs.sh" 2>&1 ); PL_RC=$?
 check_pl_value "CH37 M1 another's copy under this run's own process id is refused and left" "$PL_RC $(read_pl_copies)" "2 1"
 for _k in "$PLR"/.git/gate-pass.*; do git -C "$PLR" worktree remove --force "$_k" >/dev/null 2>&1; done
+# 14h4. TOOL-aLeashedReaper-1 AC7 AC8 — A RUN THAT STARTS NO LEG SAYS SO. The fixture's runner is a stub that waits on
+#      a sleeping child and writes no start record, and the fixture's own declaration sets the start limit to
+#      3 s. Then two runs that end with no leg started keep their own code: a stub that exits 5, and the REAL
+#      runner over one leg its guard skips. Red when the watch is cut: the first run then waits out the stub.
+write_pl_legs '"pass_leg": true, ' ''
+sed 's/^PASS_START_LIMIT_SECONDS = .*/PASS_START_LIMIT_SECONDS = 3/' "$KITDIR/pass_legs.py" > "$PLR/$KIT_REL/pass_legs.py"
+printf '#!/usr/bin/env bash\ntrap "exit 143" TERM\n( echo "$$ $BASHPID" > "%s/stub"; exec sleep 60 )\n' "$PL" > "$PLR/$KIT_REL/run-gates.sh"
+write_pl_commit "a runner that starts no leg"
+run_pl_legs -- --base HEAD~1
+_pl_hit=0; [[ $PL_OUT == *"pass-legs: FINDING no leg started: "*"s passed and the runner waits on sleep (pid "* ]] && _pl_hit=1
+check_pl_value "aLR1 AC7 a run that starts no leg is one finding naming the process it waits on" "$_pl_hit" 1
+check_pl_value "aLR1 AC7 ...it exits 1 and its record reads NOT-STARTED" "$PL_RC $(read_pl_key verdict)" "1 NOT-STARTED"
+_pl_hit=""; read -r _pl_run _pl_kid < "$PL/stub"
+for _k in "$_pl_run" "$_pl_kid"; do kill -0 "$_k" 2>/dev/null && { _pl_hit="$_pl_hit $_k"; kill -9 "$_k"; }; done
+check_pl_value "aLR1 AC7 ...and neither the runner nor its child is left" "${_pl_kid:+seen}$_pl_hit" seen
+printf '#!/usr/bin/env bash\nexit 5\n' > "$PLR/$KIT_REL/run-gates.sh"
+run_pl_legs -- --base HEAD~1
+check_pl_value "aLR1 AC8 a runner that ends by itself with no leg started keeps its code and verdict" "$PL_RC $(read_pl_key verdict)" "5 NO-VERDICT"
+cp "$KITDIR/run-gates.sh" "$PLR/$KIT_REL/run-gates.sh"
+write_pl_legs '' ''; write_pl_commit "only the guarded row is declared"; printf 'o4\n' > "$PLR/fx/other.txt"; write_pl_commit "nothing watched moves"
+run_pl_legs -- --base HEAD~1
+_pl_hit=0; [[ $PL_OUT == *"FINDING no leg started"* ]] && _pl_hit=1
+check_pl_value "aLR1 AC8 a run whose every leg is skipped is not failed" "$PL_RC $(read_pl_leg beta) $_pl_hit" "0 not-run 0"
 # 14i. TOOL-aNimbleMend-15 S6 S10 — the adapter THROUGH the runner's freshness preflight. Every arm
 #      above runs with no `regen.py` beside the runner, so its preflight prints `NOT checked`. Here the
 #      fixture kit gains `regen.py` and the kit's own descriptor, whose staged row runs

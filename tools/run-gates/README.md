@@ -1040,6 +1040,15 @@ row and one redacted `<i>.out` copy land per leg; the `verdict` is written last,
 the crash signal. `GATE_RUN_KEEP` run directories are kept, swept after the verdict and never before
 dispatch, so a crashed run's record survives the next few ordinary runs.
 
+A leg's start leaves `<i>.start`, or `<i>.retry.start` for a retry, one line of five TAB-separated
+fields: the process group its `timeout` leads or `-`, the start in whole epoch seconds, its bound in
+seconds or `0`, the session id or `-`, and the run cause. It is written before an unbounded leg starts
+and right after a bounded one does. With the process-monitor kit adopted, a bar's start hands these to
+`tether.py residue`, which ends a leftover they prove is this run's own, for at most 30 s. A refusal or a
+timeout there is one `run-gates: NOTE` line and moves no verdict. A timed-out leg's group is ended when
+its ceiling fires, by signal and then by Windows process id, and each group that needed it is one
+`tree-killed` line of source `run-gates` in the health log.
+
 A `<i>.leg` row, and a `<i>.retry.leg` row beside it for a leg retried alone, holds eight TAB-separated
 fields: `name · status · rc · seconds · started · ended · key · foreign`. `started` and `ended` are
 epoch nanoseconds. `foreign` is the run's census of foreign gate work over that attempt: the largest
@@ -1705,7 +1714,9 @@ empty and runs every leg.
 | `GATE_TURNSTILE=0` | the run starts beside a queued bar: one that waits out another worktree's bar cannot be held to a budget |
 
 The exit code is the runner's where it is red; a green or absent runner exits 1 when the shell scans
-below find or refuse. The runner's output is passed through and never captured.
+below find or refuse. A run that starts no leg in time exits 1, below. On INT, TERM or HUP the adapter
+passes TERM to the runner, waits for it and exits 130, 143 or 129. The runner's output is passed through
+and never captured.
 Before it starts anything the adapter asks the policy key `pass.fast-legs` once, under the policy
 kit's ask contract: `off`, a refused read and a value outside the pair each end the run with exit 0,
 no runner and no file, and where no policy kit resolves it runs under one NOTE line on stderr. When
@@ -1721,7 +1732,7 @@ that got as far as reading the manifest:
 | `base`, `head` | the resolved base and `HEAD` when the run started, full shas |
 | `started` | UTC, to the second |
 | `exit` | the runner's exit code, or `-` when no runner started |
-| `verdict` | the runner's own verdict, `EMPTY` when no row carries the field, `NO-VERDICT` when the runner wrote none |
+| `verdict` | the runner's own verdict, `EMPTY` when no row carries the field, `NO-VERDICT` when the runner wrote none, `NOT-STARTED` when no leg started in time |
 | `declared` | how many rows carried the field |
 | `wall_s`, `budget_s`, `limit_s` | whole seconds around the runner call, and the two declared figures |
 | `over` | `none`, `tolerance` or `limit` |
@@ -1743,6 +1754,16 @@ held it. `head` is what tells a record earned at another commit from one earned 
 
 Both figures are read from `pass_legs.py` at each run. The wall time is the shell's clock around
 the runner call, so it includes the runner's own start, which no cost row holds.
+
+**A third finding fails the run** (TOOL-aLeashedReaper-1). The runner runs in the background and the
+adapter looks once a second for the first `*.start` file of its run directory, "The run record" above.
+With none `PASS_START_LIMIT_SECONDS` after the runner's start, a constant of `pass_legs.py`, it prints
+`pass-legs: FINDING no leg started: <n>s passed and the runner waits on <name> (pid <pid>), so the run was ended`,
+naming the deepest process under the runner. It sends TERM to the runner and KILL to its descendants,
+gives the runner ten seconds, records the verdict `NOT-STARTED` and exits 1. A pid that is still there is
+named in a `pass-legs: NOTE` line. A runner that ends by itself with no leg started keeps its own code
+and verdict. A wedged process of another run is not ended here and can slow a run to this limit; the
+finding then says what it waited on.
 
 **What a pass-leg run costs the bar's records**, each because it runs through the bar runner:
 

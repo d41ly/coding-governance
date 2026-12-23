@@ -2754,6 +2754,96 @@ def test_tether_starts_its_watcher_detached():
           (0, False, "windows", True, (None, None, []), False))
 
 
+def test_residue_needs_every_condition():
+    """TOOL-aLeashedReaper-1 AC5: one record that fits ends the wait for proof, and each change of one thing
+    names its own condition."""
+    def judge(born=105, now=200, cause="attended", session=SA, more=(), **change):
+        record = dict({"group": 7, "start": 100, "limit": 10, "session": SA, "cause": "attended",
+                       "window": (100, 110)}, **change)
+        return tether.derive_residue_fault(7, born, [record, *more], session, cause, now)
+
+    other = {"group": 7, "start": 90, "limit": 30, "session": SG, "cause": "attended", "window": (90, 120)}
+    unproved, foreign = "no start record holds its group and its start", "a start record of another run fits it"
+    got = [judge(), judge(session=SG, cause="run:a"), judge(group=8), judge(born=111),
+           judge(born=99), judge(more=(other,)), judge(more=(dict(other, window=(90, 104)),)), judge(now=110),
+           judge(limit=0), judge(session="-", more=(dict(other, session="-"),))]
+    check("test_residue_needs_every_condition", got,
+          ["", foreign, unproved, unproved, unproved, foreign, "", "its limit has not passed",
+           "its leg has no limit", foreign])
+    mine = {"session": SG, "cause": "run:a"}
+    check("test_residue_owner_is_a_session_or_a_run",
+          [tether.check_own_record(mine, SA, "run:a"), tether.check_own_record(mine, SA, "run:b"),
+           tether.check_own_record(dict(mine, cause="attended"), SA, "attended"),
+           tether.check_own_record(dict(mine, session="-", cause="x"), "-", "attended")],
+          [True, False, False, False])
+
+
+def test_residue_reads_the_start_records():
+    """TOOL-aLeashedReaper-1 AC5: the window closes at the leg's end where a `.leg` row says it, else at the
+    earlier of the limit and the run's last write; a line that is no record is none, in either worktree."""
+    with build_scratch_dir() as tmp:
+        runs = [os.path.join(tmp, *part, "gate-run", "r") for part in ((), ("worktrees", "x"))]
+        rows = {(0, "0.start"): "7\t100\t10\tse\tattended\n", (0, "0.leg"): "n\ttimeout\t124\t2\t0\t104500000000\t-\t0\n",
+                (0, "0.retry.start"): "8\t100\t10\tse\tattended\n", (0, "1.start"): "-\t100\t0\tse\tattended\n",
+                (0, "2.start"): "9\t100\t10\tse\n", (1, "0.start"): "10\t100\t0\t-\trun:a\n"}
+        for (at, name), text in rows.items():
+            os.makedirs(runs[at], exist_ok=True)
+            with open(os.path.join(runs[at], name), "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(text)
+            os.utime(os.path.join(runs[at], name), (107, 107))
+        got = sorted((r["group"], r["window"], r["cause"]) for r in tether.read_start_records(tmp))
+        os.utime(os.path.join(runs[0], "2.start"), (500, 500))
+        late = sorted((r["group"], r["window"][1]) for r in tether.read_start_records(tmp))
+    check("test_residue_reads_the_start_records", (got, late),
+          ([(7, (100, 104.5), "attended"), (8, (100, 107.0), "attended"), (10, (100, 100), "run:a")],
+           [(7, 104.5), (8, 110), (10, 100)]))
+
+
+def test_residue_ends_its_own_leftover():
+    """TOOL-aLeashedReaper-1 AC4, live: a leg under a short `timeout` leaves a child that ignores TERM. A
+    record of another session leaves it, naming the condition; the run's own record ends it, once in the output
+    and once in the health log. Red when the verb asks the process's environment for its owner: it has none."""
+    bash = owner.resolve_shell()[0] if os.name == "nt" else ""
+    if not bash:
+        print("  SKIP test_residue_ends_its_own_leftover (Windows with Git Bash only)")
+        return
+    job, got = build_kill_job(), []
+    try:
+        with build_scratch_dir() as tmp:
+            repo = build_tether_repo(os.path.join(tmp, "r"))
+            run = os.path.join(repo, ".git", "gate-run", "r")
+            os.makedirs(run)
+            for name, text in (("wedge.sh", "trap '' TERM\ncat /proc/$$/winpid > pid\nwhile :; do sleep 1; done\n"),
+                               ("leg.sh", "bash wedge.sh &\nwait\n")):
+                with open(os.path.join(repo, name), "w", encoding="utf-8", newline="\n") as fh:
+                    fh.write(text)
+            start = int(time.time())
+            leg = run_gated(job, "import subprocess\nsubprocess.run([%r, '-c', 'timeout 3 bash leg.sh & "
+                                 "echo $! > group; wait'])" % bash, cwd=repo, env=derive_scrubbed_env())
+            leg.wait(60)
+            group, pid = (int(open(os.path.join(repo, n), encoding="utf-8").read()) for n in ("group", "pid"))
+            born = {r["winpid"]: r["start"] for r in owner.read_process_table()}.get(pid)
+            with open(os.path.join(run, "0.leg"), "w", encoding="utf-8", newline="\n") as fh:
+                fh.write("n\ttimeout\t124\t3\t0\t%d\t-\t0\n" % time.time_ns())
+            for session in (SG, SA):
+                with open(os.path.join(run, "0.start"), "w", encoding="utf-8", newline="\n") as fh:
+                    fh.write("%d\t%d\t1\t%s\tattended\n" % (group, start, session))
+                verb = run_tether(job, repo, "residue", "--cause", "attended", stdout=subprocess.PIPE,
+                                  env=derive_scrubbed_env(CLAUDE_CODE_SESSION_ID=SA))
+                out = verb.communicate(timeout=60)[0].decode("utf-8", "replace").splitlines()
+                got.append((verb.returncode, [line.replace(str(pid), "P").replace(str(group), "G") for line in out],
+                            check_listed(pid, born)))
+            with open(os.path.join(repo, ".git", "runlog", "health.log"), encoding="utf-8") as fh:
+                log = [line for line in fh if "class=tree-killed\tsource=tether" in line]
+    finally:
+        owner.K32.CloseHandle(job)
+    check("test_residue_ends_its_own_leftover", (born is not None, got, len(log)),
+          (True, [(0, ["tether: residue left P wedge.sh: a start record of another run fits it",
+                       "tether: residue: 1 candidate(s), 0 ended, 1 left"], True),
+                  (0, ["tether: residue ended P wedge.sh group G",
+                       "tether: residue: 1 candidate(s), 1 ended, 0 left"], False)], 1))
+
+
 def test_tether_logs_what_it_ended():
     """Unit 3 AC13: one sweep line per target, one health line per owner, no command line, the cap, and
     a verifying read that raises."""

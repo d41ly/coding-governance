@@ -37,7 +37,8 @@ and never the filtered list.
 
 - **Exit code:** the bar runner's own where it is red. Where the runner is green or did not start,
   1 when the shell scans below found a shell file grown past its row or refused, else 0. It is 0 too
-  when the switch below is `off`.
+  when the switch below is `off`. It is 1 when no leg started in time, and 130, 143 or 129 when you
+  interrupt, terminate or hang up the run, which ends its bar runner first.
 - **Exit 2, nothing run:** `--base` is absent or names no commit. The bar runner reads an
   unresolvable base as empty and runs every leg, so the adapter stops first. With `--at`, also when that
   value names no commit, when its tree holds no `pass-legs.sh`, or when no copy could be made.
@@ -50,7 +51,7 @@ and never the filtered list.
 | `base`, `head` | the resolved base, and `HEAD` when the run started, as full shas |
 | `started` | UTC, to the second |
 | `exit` | the runner's exit code, or `-` when no runner started |
-| `verdict` | the runner's verdict; `EMPTY` when no row is declared; `NO-VERDICT` when it wrote none |
+| `verdict` | the runner's verdict; `EMPTY` when no row is declared; `NO-VERDICT` when it wrote none; `NOT-STARTED` when no leg started in time |
 | `declared` | how many rows carried the field |
 | `wall_s`, `budget_s`, `limit_s` | whole seconds around the runner call, and the two declared figures |
 | `over` | `none`, `tolerance` or `limit` |
@@ -88,17 +89,24 @@ names a copy git cannot remove. Remove either by hand, once no check runs in it.
 ## What it prints
 
 The bar runner's output passes through uncaptured. Besides the shell scans' lines below, the
-adapter adds at most these lines, and none of them moves the exit code:
+adapter adds at most these lines. Only the first moves the exit code:
 
 ```text
+pass-legs: FINDING no leg started: <n>s passed and the runner waits on <name> (pid <pid>), so the run was ended
 pass-legs: FINDING overrun: the run took <wall>s, over the <limit>s limit (budget <budget>s)
 pass-legs: FINDING held: <n> declared leg(s) did not run, held as a self-test or a kit-subject leg
 pass-legs: NOTE the run took <wall>s, inside the tolerance above the <budget>s budget
 pass-legs: 0 legs declared, nothing ran
 ```
 
-The first two are findings to act on. The `NOTE` line is a run over the budget and inside the
+The first three are findings to act on. The `NOTE` line is a run over the budget and inside the
 limit, which is no finding. The last line is a manifest in which no row carries the field.
+
+**No leg started.** A run whose first leg has not started two minutes after its bar runner did is
+stuck, on a wedged process or on a host too slow to use. The adapter then names the innermost process
+the runner waits on, ends the runner and everything under it, and exits 1 with the verdict
+`NOT-STARTED`. Look at the named process before you run the check again. A process that would not end is
+named in a `NOTE` line. A run whose every leg is skipped by its guard ends by itself and is not failed.
 
 ## The shell scans
 
@@ -173,7 +181,8 @@ The field is re-applied at every landing, and each bar's preflight proves it fre
 
 ## The budget
 
-The declared list is held to three figures, which are constants of `pass_legs.py`.
+The declared list is held to three figures, which are constants of `pass_legs.py`. A fourth constant
+there, `PASS_START_LIMIT_SECONDS`, is the two minutes a run has to start its first leg.
 `python tools/run-gates/pass_legs.py --figures` prints them as budget, limit and cap, in seconds:
 
 ```text

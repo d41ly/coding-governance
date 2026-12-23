@@ -11253,6 +11253,11 @@
       "file": "tools/memory-tree/reuse_entries.py"
     },
     {
+      "id": "check_own_record",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "check_owned",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
@@ -15703,6 +15708,11 @@
       "file": "tools/run-gates/pass_legs.py"
     },
     {
+      "id": "cmd_residue",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "cmd_route",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
@@ -19288,6 +19298,11 @@
       "file": "tools/memory-tree/tree_lib.py"
     },
     {
+      "id": "derive_leg_window",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "derive_legacy_home",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -20826,6 +20841,11 @@
       "id": "derive_reservation",
       "kind": "function",
       "file": "tools/runtime/admission.py"
+    },
+    {
+      "id": "derive_residue_fault",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "derive_resolve_sites",
@@ -24441,6 +24461,11 @@
       "id": "kick_engine",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
+    },
+    {
+      "id": "kill",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
     },
     {
       "id": "kinds_re",
@@ -29853,6 +29878,11 @@
       "file": "tools/gate-lint/sh_hygiene.py"
     },
     {
+      "id": "print_process_rows",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.sh"
+    },
+    {
       "id": "print_progress",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -32651,6 +32681,11 @@
       "id": "read_code_slot",
       "kind": "function",
       "file": "tools/playbook/load_sets.py"
+    },
+    {
+      "id": "read_command",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
     },
     {
       "id": "read_command_members",
@@ -36433,6 +36468,11 @@
       "file": "tools/process-monitor/owner.py"
     },
     {
+      "id": "read_msys_rows",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "read_named_call",
       "kind": "function",
       "file": "tools/runtime/act_binding.py"
@@ -39253,6 +39293,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "read_script",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "read_seam_finding",
       "kind": "function",
       "file": "tools/memory-tree/reuse_entries.py"
@@ -40106,6 +40151,11 @@
       "id": "read_start_line",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "read_start_records",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "read_start_writes",
@@ -43071,6 +43121,11 @@
       "id": "remove_unit_row",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "remove_unstarted_run",
+      "kind": "function",
+      "file": "tools/run-gates/pass-legs.sh"
     },
     {
       "id": "remove_waiting_row",
@@ -56153,6 +56208,11 @@
       "file": "tools/loop/loop_witness.py"
     },
     {
+      "id": "run_residue_end",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "run_resolution_order",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -62903,6 +62963,21 @@
       "file": "tools/codebase-map/selftest.py"
     },
     {
+      "id": "test_residue_ends_its_own_leftover",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_residue_needs_every_condition",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_residue_reads_the_start_records",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "test_resolution_disabled",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -67761,6 +67836,11 @@
       "id": "write_stale_journal",
       "kind": "function",
       "file": "tools/playbook/pins.py"
+    },
+    {
+      "id": "write_start_record",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.sh"
     },
     {
       "id": "write_start_row",
