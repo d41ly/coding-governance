@@ -135,7 +135,7 @@ if str(KIT) not in sys.path:
     sys.path.insert(0, str(KIT))
 from floor import read_floor, read_policy_modules  # noqa: E402
 from loop_lib import LoopError, read_definition, read_memory_tree, resolve_kit_dir, run_selftest_cases  # noqa: E402
-from loop_witness import read_clean_env, read_git, remove_tree, run_fixture_git, write_fixture_files  # noqa: E402
+from loop_witness import read_clean_env, read_fixture_git, read_git, remove_tree, run_fixture_git, write_fixture_files  # noqa: E402
 
 SAY = "loop-guard"
 TRAILER_KEY = "Gov-Policy"
@@ -920,7 +920,7 @@ def run_guard_plant(case, top):
             write_staged(top, {mguard.POLICY: add_text(text)})
             run_fixture_git(top, "commit", "-q", "-m", "review rounds on %s" % branch)
         run_fixture_git(top, "checkout", "-q", FX_BRANCH)
-        rc, _said = read_git(top, "merge", "--no-ff", "--no-commit", "main")
+        rc, _said = read_fixture_git(top, "merge", "--no-ff", "--no-commit", "main")
         if rc != 1:
             raise OSError("the live run's conflicted merge exited %d, not 1" % rc)
         run_fixture_git(top, "checkout", "--theirs", "--", mguard.POLICY)
@@ -1102,7 +1102,7 @@ def run_guard_plant(case, top):
             write_staged(top, {"fx-both.txt": lambda t: "the run's line\n"})
             run_fixture_git(top, "commit", "-q", "-m", "the run's own line")
             for name, recorded in (("with its trailer and record", True), ("with neither", False)):
-                rc, _said = read_git(top, "merge", "--no-ff", "--no-commit", "main")
+                rc, _said = read_fixture_git(top, "merge", "--no-ff", "--no-commit", "main")
                 if rc != 1:
                     raise OSError("the conflict-elsewhere merge exited %d, not 1" % rc)
                 write_staged(top, {"fx-both.txt": lambda t: "both lines\n"})
@@ -1161,7 +1161,7 @@ def run_guard_plant(case, top):
             if case == "push-merge-resurrect-deleted-policy-conflict-elsewhere":
                 # TOOL-dDeclaredLoop-82 S4: git stops on fx-run.txt alone and the run takes its own side, so the
                 # clean re-merge exits 1 with a tree lacking the policy file, read `absent`
-                rc, _said = read_git(top, "merge", "--no-ff", "--no-commit", "main")
+                rc, _said = read_fixture_git(top, "merge", "--no-ff", "--no-commit", "main")
                 if rc != 1:
                     raise OSError("the deleted-policy conflict-elsewhere merge exited %d, not 1" % rc)
                 run_fixture_git(top, "checkout", "--ours", "--", "fx-run.txt")
@@ -1183,7 +1183,7 @@ def run_guard_plant(case, top):
             write_key_commit(FX_BUILD, *cap)
             write_key_commit(FX_BUILD, *derive_rounds(5))
             mine = run_fixture_git(top, "show", "HEAD:%s" % mguard.POLICY) + "\n"
-            rc, _out = read_git(top, "merge", "--no-ff", "--no-commit", "side")
+            rc, _out = read_fixture_git(top, "merge", "--no-ff", "--no-commit", "side")
             if rc != 1:
                 raise OSError("the conflict pick's merge exited %d, not 1" % rc)
             write_fixture_files(top, {mguard.POLICY: mine.replace("max-rounds = 5\n", "max-rounds = 4\n")})
@@ -1295,7 +1295,7 @@ def run_guard_plant(case, top):
             run_fixture_git(top, "commit", "-q", "-m", "the orphan run")
             run_fixture_git(top, "checkout", "-q", "main")
             for name, recorded in (("with its trailer and record", True), ("with neither", False)):
-                rc, _out = read_git(top, "merge", "--no-ff", "--no-commit", "--allow-unrelated-histories", "run")
+                rc, _out = read_fixture_git(top, "merge", "--no-ff", "--no-commit", "--allow-unrelated-histories", "run")
                 if rc != 1:
                     raise OSError("the unrelated-history merge exited %d, not 1" % rc)
                 run_fixture_git(top, "checkout", "run", "--", mguard.POLICY)
