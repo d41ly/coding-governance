@@ -2,8 +2,7 @@
 slug: dPinnedCorpus
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-23
-ids:
-status: OPEN
+ids: TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 TOOL-dPinnedCorpus-3
 authorized-by: slug
 asks: TOOL-dCalibratedLens-50 TOOL-dEasedEffort-3 TOOL-dGroundRules-100
 caused-by: d5b2070e-2545-46b6-b812-bb982e695a94
@@ -34,19 +33,24 @@ caused-by: d5b2070e-2545-46b6-b812-bb982e695a94
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node d · opened 2026-12-23 · streams tooling
+**Build status:** SPECCED · 3 unit(s) · node d · opened 2026-12-23 · streams tooling
+ids TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 TOOL-dPinnedCorpus-3
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-dPinnedCorpus-1 — extract.py reads every corpus blob of a revision through one held-open cat-file process](spec/2026-12-23-spec-TOOL-dPinnedCorpus-1.md) | — | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-dPinnedCorpus-2 — the floor arms extract their base corpus at one pinned revision, not from the moving tree](spec/2026-12-23-spec-TOOL-dPinnedCorpus-2.md) | — | 1 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-dPinnedCorpus-3 — the memory-recall selftest declares the three arms it runs, and its pin moves 81 -> 83](spec/2026-12-23-spec-TOOL-dPinnedCorpus-3.md) | — | 1 | SPECCED | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 0 bound to this build, across 0 record folder(s).
+Records: 9 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 TOOL-dPinnedCorpus-3.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -63,5 +67,9 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
+| the units | the units table above |
+| briefs | `2026-12-23-prompt-TOOL-dPinnedCorpus-3-2-spec-writer.md`, `2026-12-23-prompt-TOOL-dPinnedCorpus-3-1-prompt-writer.md` and 5 more under prompts/ |
+| research | `2026-12-23-build-TOOL-dPinnedCorpus-2-baseline-probe.md` |
+| logs | `2026-12-23-build-TOOL-dPinnedCorpus-1-agent-ledger.md` |
 | card ref | `refs/gov/builds/dPinnedCorpus/card` |
 <!-- /gen:build-routes -->

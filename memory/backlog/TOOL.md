@@ -514,7 +514,7 @@ Cite ids, never line numbers.
 | [TOOL-dBriefedPass-7](../builds/dBriefedPass/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-01 | tools/workflows/unattended-build.test.sh is a 21-arm suite registered… |
 | [TOOL-dCalibratedLens-18](../builds/dCalibratedLens/BACKLOG.md) | DEFERRED | MED | TOOL-dCalibratedLens-1 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dCalibratedLens-49](../builds/dCalibratedLens/BACKLOG.md) | OPEN | HIGH | — | 2026-11-03 | held red: suite line-length gate selftest red at 84acebdc on the daily… |
-| [TOOL-dCalibratedLens-50](../builds/dCalibratedLens/BACKLOG.md) | OPEN | HIGH | — | 2026-11-03 | held red: suite memory-recall kit selftest red at 84acebdc on the daily… |
+| [TOOL-dCalibratedLens-50](../builds/dCalibratedLens/BACKLOG.md) | SPECCED | HIGH | TOOL-dPinnedCorpus-3 | 2026-11-03 | held red: suite memory-recall kit selftest red at 84acebdc on the daily… |
 | [TOOL-dCalibratedLens-51](../builds/dCalibratedLens/BACKLOG.md) | OPEN | HIGH | — | 2026-11-03 | held red: suite manifest-check self-test red at 84acebdc on the daily… |
 | [TOOL-dCalibratedLens-52](../builds/dCalibratedLens/BACKLOG.md) | OPEN | HIGH | — | 2026-11-03 | held red: suite upgrade-walk red at 84acebdc on the daily held job, run… |
 | [TOOL-dCalibratedLens-53](../builds/dCalibratedLens/BACKLOG.md) | OPEN | MED | — | 2026-11-03 | CHECK 24 READS A SPEC TITLE'S FOREIGN ID AS A ROSTER UNIT. The… |
@@ -570,7 +570,7 @@ Cite ids, never line numbers.
 | [TOOL-dEarlyVerdict-9](../builds/dEarlyVerdict/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | the attended lander, tools/push-main.sh, writes Gov-Mint: <full sha of… |
 | [TOOL-dEarlyVerdict-11](../builds/dEarlyVerdict/BACKLOG.md) | OPEN | LOW | — | 2026-12-19 | THE FROZEN-SPEC CHECK REPEATS FOUR PIECES THIS HOUSE ALREADY HAS.… |
 | [TOOL-dEarlyVerdict-13](../builds/dEarlyVerdict/BACKLOG.md) | OPEN | LOW | — | 2026-12-20 | THE CODE-REPLAY CORPUS PLANT NEEDS A MAIN BRANCH IT NEVER MAKES.… |
-| [TOOL-dEasedEffort-3](../builds/dEasedEffort/BACKLOG.md) | OPEN | BLOCKER | — | 2026-11-02 | inherited red: leg recall floor arms red at 529b98a4, older than the… |
+| [TOOL-dEasedEffort-3](../builds/dEasedEffort/BACKLOG.md) | SPECCED | BLOCKER | TOOL-dPinnedCorpus-2 | 2026-11-02 | inherited red: leg recall floor arms red at 529b98a4, older than the… |
 | [TOOL-dFairHearing-41](../builds/dFairHearing/BACKLOG.md) | OPEN | LOW | — | 2026-11-03 | A LIVE SPEC OF ANOTHER BUILD CITES tools/hooks/agent-cap.js BY LINES… |
 | [TOOL-dFairHearing-42](../builds/dFairHearing/BACKLOG.md) | OPEN | MED | — | 2026-11-04 | REPLAY 1 MISSED ITS BAR IN BOTH RUNS, SO R-1 IS REOPENED WITH ITS… |
 | [TOOL-dFairHearing-49](../builds/dFairHearing/BACKLOG.md) | OPEN | LOW | — | 2026-11-05 | A LIVE SPEC OF ANOTHER BUILD OWES A LEG ITS FILES NOW TRIP.… |
@@ -613,7 +613,7 @@ Cite ids, never line numbers.
 | [TOOL-dGradedGrowth-18](../builds/dGradedGrowth/BACKLOG.md) | OPEN | LOW | — | 2026-12-20 | ARM 36'S FACT COUNT REDS ON MAIN. The roles suite's check that the spec… |
 | [TOOL-dGradedGrowth-19](../builds/dGradedGrowth/BACKLOG.md) | OPEN | MED | — | 2026-12-21 | THE CLOSE'S LEG-TAIL RECORDS QUOTE BARE path:line CITATIONS, SO THE… |
 | [TOOL-dGroundRules-13](../builds/dGroundRules/BACKLOG.md) | OPEN | MED | — | 2026-10-23 | let the minimal guard of cl-dClosedLoop-0012 admit the agent write a… |
-| [TOOL-dGroundRules-100](../builds/dGroundRules/BACKLOG.md) | OPEN | HIGH | — | 2026-10-23 | held red: suite recall floor arms red at ce13efbe on the daily held… |
+| [TOOL-dGroundRules-100](../builds/dGroundRules/BACKLOG.md) | SPECCED | HIGH | TOOL-dPinnedCorpus-2 | 2026-10-23 | held red: suite recall floor arms red at ce13efbe on the daily held… |
 | [TOOL-dGroundRules-101](../builds/dGroundRules/BACKLOG.md) | OPEN | HIGH | — | 2026-10-23 | held red: suite run-gates turnstile red at ce13efbe on the daily held… |
 | [TOOL-dGroundRules-102](../builds/dGroundRules/BACKLOG.md) | OPEN | HIGH | — | 2026-10-23 | held red: suite unattended gate selftest shard 7/8 red at ce13efbe on… |
 | [TOOL-dGroundRules-103](../builds/dGroundRules/BACKLOG.md) | OPEN | HIGH | — | 2026-10-23 | held red: suite unattended gate selftest shard 3/8 red at ce13efbe on… |
