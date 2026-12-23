@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-39 — the roles kit's one bounded runner writes its child's output to files, never a pipe, so a descendant holding stdout cannot outlive the bound, from one canonical block the run-gates kit already proves
 
-**Status:** CLOSED · rev-5 · 2026-12-23 · node d · Tier-2 · base 08e30fef · streams tooling · order 24 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-6 · 2026-12-23 · node d · Tier-2 · base 08e30fef · streams tooling · order 24 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -19,6 +19,9 @@
 | [2026-10-27-prompt-TOOL-dFurnishedOrders-38-round3-fix-brief.md](../prompts/2026-10-27-prompt-TOOL-dFurnishedOrders-38-round3-fix-brief.md) | research | TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-38-landed-runner.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-38-landed-runner.md) | research | TOOL-dFurnishedOrders-38 |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-39-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-39-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-39-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-39-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-39-fold.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-39-fold.md) | research | — |
 | [2026-10-27-review-TOOL-dFurnishedOrders-38-spec-audit-round1.md](../reviews/2026-10-27-review-TOOL-dFurnishedOrders-38-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 |
 
 <!-- /gen:spec-records -->
@@ -118,6 +121,10 @@ names what is still to build.
 ```python
 # >>> run_bounded_py -- canonical copy: run_bounded.py in the gov lib dir (byte-identical; gated)
 def run_bounded(argv, cwd, bound, env=None, merge=False, stdin=None, text=True):
+    """`(status, out, err)` of `argv` run in `cwd` for at most `bound` seconds: status the exit code, or
+    'TIMEOUT' for a run cut off, its tree killed. Output goes to files, so a descendant holding it never
+    holds the call. `merge` puts stderr in `out`, `stdin` is a text to hand over, `text=False` gives bytes.
+    A start that fails raises OSError."""
     with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err, tempfile.TemporaryFile() as sent:
         if stdin is not None:
             sent.write(stdin.encode("utf-8", "replace"))
@@ -277,6 +284,7 @@ as it found them, and the lander mints both moves.
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · the walk of the kit's pipe reads, a stub that leaves a sleeper holding stdout and exits, one that sleeps past the bound beside it and one that copies its stdin, staged by restoring `capture_output` in `run_slot_reader` · none
 New arm: tools/lib/resolve-python.test.sh · covers AC3 · the `run_bounded_py` parity row over the canonical and its two copies, staged by editing one copy's decode line · none
+New arm: tools/roles/adopt-roles.test.sh · covers none · arm 74, moved: its `bounded` case, which reds a `subprocess` call of the kit with no `timeout` keyword, also admits `run_bounded`, whose `Popen` takes none and whose `wait` holds the bound, staged by leaving `run_bounded` out of the names it admits · none
 
 ## 8. Open questions
 
@@ -322,6 +330,7 @@ New arm: tools/lib/resolve-python.test.sh · covers AC3 · the `run_bounded_py` 
 - rev-3 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test` and `unattended-build self-test`, legs whose guard a Files touched path trips, as the spec-token checker named them at 7c685cecc; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief, no row of the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck naming this spec.
 - rev-4 · 2026-12-22 · §7 · the leg line gains `govkit selftest`, whose guard the Files touched path `tools/run-gates/regen.py` trips; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.
 - rev-5 · 2026-12-23 · §1 to §8, §10 · re-grounded on the parents at `507b3cf9a6` and on unit 37 rev-8: `run_tree_kill` stays the block it is and the new one calls it; the block takes a text and gives bytes; S3 keeps the landed answers and names what rests on unit 37; each call that unit leaves in place meets the bound or is named out, which AC1's walk observes; §4 names which runners convert; the posture read is `lifecycle.py attendance`; AC3 binds the resolved bash; a pass moves no version line; F4 to F6 are new; by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-38-landed-runner.
+- rev-6 · 2026-12-23 · §4 The block, §7 · folds two deviation records of the built unit, read at `8706d5083e`: `2026-12-23-build-TOOL-dFurnishedOrders-39-deviation-856` (the block opens on a docstring, in the canonical and both copies), `2026-12-23-build-TOOL-dFurnishedOrders-39-deviation-857` (the `bounded` case of arm 74 also admits `run_bounded`); nothing else moved, by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-39-fold.
 
 ## 10. Reuse audit
 

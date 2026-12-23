@@ -408,3 +408,7 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-23T05:42:01Z dispatch · item 2ec6aa27 TOOL-dFurnishedOrders-39 · reason tools/lib/run_bounded.py tools/lib/resolve-python.test.sh tools/run-gates/regen.py tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/check_roles.py tools/roles/adopt-roles.test.sh memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-39.md memory/builds/dFurnishedOrders/build/2026-12-23-build-TOOL-dFurnishedOrders-39-1-acceptance-ledger.md
 
 2026-12-23T05:42:04Z brief · item TOOL-dFurnishedOrders-39 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+
+2026-12-23T06:26:35Z dispatch · item 7a90153d TOOL-dFurnishedOrders-42 · reason tools/roles/roles_lib.py tools/roles/check_roles.py tools/roles/handoff.py tools/roles/README.md tools/roles/adopt-roles.test.sh tools/runlog/selftest.py tools/unattended/unattended.test.sh memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-42.md memory/builds/dFurnishedOrders/build/2026-12-23-build-TOOL-dFurnishedOrders-16-1-acceptance-ledger.md memory/builds/dFurnishedOrders/build/2026-12-23-build-TOOL-dFurnishedOrders-42-1-acceptance-ledger.md
+
+2026-12-23T06:26:38Z brief · item TOOL-dFurnishedOrders-42 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
