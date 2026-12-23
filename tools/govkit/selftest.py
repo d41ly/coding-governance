@@ -2708,7 +2708,7 @@ def check_selftest_guard_inputs() -> None:
     row = "{prefix}/" + home[len(PFX):]
     for why, spelled, misses, globs in (("a glob", f"{row}*.py", [home], [f"{row}*.py"]),
                                         ("no trailing slash", row.rstrip("/"), [], [])):
-        rows = [spelled if g == row else g for g in guard]
+        rows = [spelled if g == row else g for g in guard if g not in derive_glob_rows(guard)]
         got = derive_guard_misses(required, rows), derive_glob_rows(rows)
         check(f"[dFO-52 AC6] a kit's home row spelled with {why} answers its misses, and the rows it leaves unevaluated",
               row in guard and got == (misses, globs), str(got))
