@@ -1474,6 +1474,11 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   `by-nature` every `units[]` entry also carries its `planState` and `rev` from
   `--plan <slug> --paths`, because a disposal naming a unit with no `planState` is refused and its
   hand-out carries no roster, and a fold into a unit no audit read compares against that `rev`.
+  The harness writes a spec only for a unit that is DUE: each of its parents is terminal or in flight. A
+  unit's parents are the ids its scope row names, passed as `units[].parents`, else every unit of a lower
+  order. Pass `inFlight`, the ids after `in flight:` on the `start:` line. The hand-out's `later` names
+  each unit held back and what it waits for. Call the harness again, fresh, once a unit is dispatched or
+  terminal and nothing is being built in the run's own tree.
   The unit harness then builds ONE unit per call from its brief and its spec. The units the `start:` line
   names build at once, at most two, each pass on a branch of its own: `--dispatch` and `--brief` for
   each unit, one records commit, then one harness call per unit carrying that commit as `passBase`
@@ -1537,7 +1542,8 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
     `pass-legs.sh --base <the commit the pass started from> --at <the pass commit>`, before any unit that
     consumes from it or shares a declared file with it. Then
     `next: <id> (READY - build it)` dispatches; `(MISSING - spec it first)`, `(THIN)` and `(FORKED)`
-    do NOT; `(UNDECIDED - plan a unit that closes it, or dispose it)` is oriented, never dispatched
+    do NOT. `(MISSING - spec it first)` on a unit of `later` that is not due yet waits: go on with what
+    `start:` names. `(UNDECIDED - plan a unit that closes it, or dispose it)` is oriented, never dispatched
     (`UNATTENDED-ASKS.md` §3); `next: none - every tracked spec is terminal` ends the loop;
     `next: none - no tracked spec grades as a unit` does NOT — halt and read the NOT A UNIT rows, the
     verb still exits 0. A child returning `diverged: true` stopped before its code on the spec

@@ -394,9 +394,9 @@ run_wf() { # args-expr · returns-expr · [script] -> prints the trace, then RES
       // `label:` line before its `agent:` line; every other line and the returns lookup key on the
       // stage after its last ` · `, so a read names the stage and the `label:` line tells two spawns of
       // one stage apart. A returns key spelling a whole label answers that one spawn, before any prefix.
-      // TOOL-dWellOiledMachine-74 - every spawn label ends in ` #<input print>`; the trace keys on the label
-      // the print joins, so every read of a `label:` or `agent:` line reads what it read before.
-      const full = ((opts && opts.label) || "(unlabelled)").replace(/ #[0-9a-f]{8}$/, "")
+      // TOOL-dWellOiledMachine-74, -90 - a spawn label carries ` · #<input print>` before its stage; the trace keys
+      // on the label without it, so every read of a `label:` or `agent:` line reads what it read before.
+      const full = ((opts && opts.label) || "(unlabelled)").replace(/ · #[0-9a-f]{8}(?= · )/, "")
       const label = full.split(" · ").pop()
       trace.push("label:" + full)
       trace.push("agent:" + label)
@@ -2436,7 +2436,7 @@ has    "EL5-AC7 ...and nextAction names both as the args to copy back" "$o" "cop
 o=$(run_wf "$UNITS" "$(returns CONVERGING 3)")
 has    "EL5-AC7 a callee return with no confirmedFindings is announced" "$o" 'log:WARNING: the review returned no `confirmedFindings` array'
 hasnt_ "EL5-AC7 ...and priorFindings is omitted, never handed back as []" "$(printf '%s\n' "$o" | grep '^RESULT ')" '"priorFindings":'
-o=$(run_wf "$(printf '%s' "$UNITS" | sed 's#"specPath":"s3"#"specPath":""#; s#}]}$#},{"id":"A-tBFix-4","order":3,"briefPath":"b4"}]}#')" "$(returns CONVERGED 0)")
+o=$(run_wf "$(printf '%s' "$UNITS" | sed 's#"specPath":"s3"#"specPath":"","parents":[]#; s#}]}$#},{"id":"A-tBFix-4","order":3,"briefPath":"b4","parents":[]}]}#')" "$(returns CONVERGED 0)")
 has    "EL5-AC9 an empty or absent specPath never reaches specs" "$(printf '%s\n' "$o" | grep '^wargs:')" '"specs":["memory/TEMPLATE-SPEC.md"]'
 hasnt_ "EL5-AC9 ...and the audit proceeds" "$o" 'THROW'
 for el5 in 's#"scratch":"/tmp/s"#"scratch":"/tmp/s\\nX"#' 's#"scratch":"/tmp/s"#"scratch":"/tmp/r/sub"#' \
@@ -3322,7 +3322,8 @@ run_gh33() { # args · writer doubles · commit specs-json -> the run, its commi
     "$2" "$CSHA" "$3" "$_review_out" "$_rec" "$DISPOSE_OK")"
 }
 # AC1 - an id, an absolute path and two relative paths reach ONE commit naming all four, and four roster paths.
-GH33_U4='[{"id":"A-tBFix-1","order":1},{"id":"A-tBFix-2","order":2},{"id":"A-tBFix-3","order":3},{"id":"A-tBFix-4","order":4}]'
+# The empty `parents` makes each pathless unit due at once (TOOL-aLighterUnit-2), so one call holds several writers.
+GH33_U4='[{"id":"A-tBFix-1","order":1},{"id":"A-tBFix-2","order":2,"parents":[]},{"id":"A-tBFix-3","order":3,"parents":[]},{"id":"A-tBFix-4","order":4,"parents":[]}]'
 GH33_S4='[{"id":"A-tBFix-1","path":"'$GH33_SF'/2026-10-06-spec-A-tBFix-1.md"},{"id":"A-tBFix-2","path":"'$GH33_SF'/2026-10-06-spec-A-tBFix-2.md"},{"id":"A-tBFix-3","path":"'$GH33_SF'/2026-10-06-spec-A-tBFix-3.md"},{"id":"A-tBFix-4","path":"'$GH33_SF'/2026-10-06-spec-A-tBFix-4.md"}]'
 o=$(run_gh33 "$(build_gh33_args "$GH33_U4")" "$(build_gh33_writer A-tBFix-1 '["A-tBFix-1"]'),$(build_gh33_writer A-tBFix-2 '["C:/w/r/'$GH33_SF'/2026-10-06-spec-A-tBFix-2.md"]'),$(build_gh33_writer A-tBFix-3 '["'$GH33_SF'/2026-10-06-spec-A-tBFix-3.md"]'),$(build_gh33_writer A-tBFix-4 '["'$GH33_SF'/2026-10-06-spec-A-tBFix-4.md"]')" "$GH33_S4")
 same   "GH33 four spellings reach ONE commit stage" "$(printf '%s\n' "$o" | grep -c '^agent:commit$')" "1"
@@ -3334,7 +3335,7 @@ hasnt_ "GH33 ...and no roster row is pathless" "$o" '"specPath":""'
 has    "GH33 ...the absolute entry's unit carries its repo-relative path" "$o" '"id":"A-tBFix-2","order":2,"specPath":"'$GH33_SF'/2026-10-06-spec-A-tBFix-2.md"'
 same   "GH33 every writer is asked for ids, never paths" "$(printf '%s\n' "$o" | grep '^prompt:spec-write:' | grep -c 'by its unit id, exactly as this roster spells it, never by a path')" "4"
 # AC2 - five more spellings, each placed: backslashes, the MSYS drive form, no family, a tail, the caller's path.
-GH33_U5='[{"id":"A-tBFix-1","order":1},{"id":"A-tBFix-2","order":2},{"id":"A-tBFix-3","order":3},{"id":"A-tBFix-4","order":4},{"id":"A-tBFix-5","order":5,"specPath":"'$GH33_SF'/notes-five.md"}]'
+GH33_U5='[{"id":"A-tBFix-1","order":1},{"id":"A-tBFix-2","order":2,"parents":[]},{"id":"A-tBFix-3","order":3,"parents":[]},{"id":"A-tBFix-4","order":4,"parents":[]},{"id":"A-tBFix-5","order":5,"specPath":"'$GH33_SF'/notes-five.md"}]'
 GH33_S5='[{"id":"A-tBFix-1","path":"'$GH33_SF'/2026-10-06-spec-A-tBFix-1.md"},{"id":"A-tBFix-2","path":"'$GH33_SF'/2026-10-06-spec-A-tBFix-2.md"},{"id":"A-tBFix-3","path":"'$GH33_SF'/2026-10-06-spec-tBFix-3.md"},{"id":"A-tBFix-4","path":"'$GH33_SF'/2026-10-06-spec-A-tBFix-4-u6-indexed-join.md"},{"id":"A-tBFix-5","path":"'$GH33_SF'/notes-five.md"}]'
 o=$(run_gh33 "$(build_gh33_args "$GH33_U5")" "$(build_gh33_writer A-tBFix-1 '["C:\\w\\r\\memory\\builds\\tBFix\\spec\\2026-10-06-spec-A-tBFix-1.md"]'),$(build_gh33_writer A-tBFix-2 '["/c/w/r/'$GH33_SF'/2026-10-06-spec-A-tBFix-2.md"]'),$(build_gh33_writer A-tBFix-3 '["'$GH33_SF'/2026-10-06-spec-tBFix-3.md"]'),$(build_gh33_writer A-tBFix-4 '["'$GH33_SF'/2026-10-06-spec-A-tBFix-4-u6-indexed-join.md"]'),$(build_gh33_writer A-tBFix-5 '["'$GH33_SF'/notes-five.md"]')" "$GH33_S5")
 same   "GH33 five more spellings: nothing refuses" "$(printf '%s\n' "$o" | grep -c '^THROW')" "0"
@@ -3347,7 +3348,7 @@ for c in "A-tBFix-9|$GH33_U1" \
          "$GH33_SF/../spec/2026-10-06-spec-A-tBFix-1.md|$GH33_U1" \
          "D:/elsewhere/$GH33_SF/2026-10-06-spec-A-tBFix-1.md|$GH33_U1" \
          "C:/w/rx/$GH33_SF/2026-10-06-spec-A-tBFix-1.md|$GH33_U1" \
-         "$GH33_SF/2026-10-06-spec-tBFix-1.md|"'[{"id":"A-tBFix-1","order":1},{"id":"B-tBFix-1","order":2}]'; do
+         "$GH33_SF/2026-10-06-spec-tBFix-1.md|"'[{"id":"A-tBFix-1","order":1},{"id":"B-tBFix-1","order":2,"parents":[]}]'; do
   e=${c%%|*}
   o=$(run_gh33 "$(build_gh33_args "${c#*|}")" "$(build_gh33_writer A-tBFix-1 '["'"$e"'"]'),$(build_gh33_writer B-tBFix-1 '[]')" '[]')
   t=$(printf '%s\n' "$o" | grep '^THROW')
@@ -3356,7 +3357,7 @@ for c in "A-tBFix-9|$GH33_U1" \
   hasnt_ "GH33 unplaceable [$e]: ...before any commit stage" "$o" "agent:commit"
 done
 # AC4 - a path routed to a unit whose committed spec, found by its H1, is another file THROWS after the commit.
-o=$(run_gh33 "$(build_gh33_args '[{"id":"A-tBFix-1","order":1},{"id":"A-tBFix-2","order":2}]')" "$(build_gh33_writer A-tBFix-1 '["A-tBFix-1"]'),$(build_gh33_writer A-tBFix-2 '["'$GH33_SF'/2026-10-06-spec-A-tBFix-2.md"]')" \
+o=$(run_gh33 "$(build_gh33_args '[{"id":"A-tBFix-1","order":1},{"id":"A-tBFix-2","order":2,"parents":[]}]')" "$(build_gh33_writer A-tBFix-1 '["A-tBFix-1"]'),$(build_gh33_writer A-tBFix-2 '["'$GH33_SF'/2026-10-06-spec-A-tBFix-2.md"]')" \
   '[{"id":"A-tBFix-1","path":"'$GH33_SF'/2026-10-06-spec-A-tBFix-1.md"},{"id":"A-tBFix-2","path":"'$GH33_SF'/2026-10-05-spec-A-tBFix-2-other.md"}]')
 t=$(printf '%s\n' "$o" | grep '^THROW')
 has    "GH33 H1 disagreement: THROWS naming the H1" "$t" "the spec whose H1 defines A-tBFix-2"
@@ -4473,6 +4474,76 @@ o=$(run_wf "$OFF_UNITS" "$tw1_in")
 has    "TW1 AC5 a commit double refused by --check-specs THROWS naming its output" "$(grep '^THROW' <<<"$o")" 'the spec commit stage did not commit: "UNATTENDED check 49 FAILED — spec THIN: A-tBFix-2"'
 hasnt_ "TW1 AC5 ...and hands out no roster" "$o" '"roster":[{'
 
+# ================================ TOOL-aLighterUnit-2 — A SPEC IS WRITTEN WHEN ITS UNIT IS DUE
+# Three units of orders 1, 2 and 3, and a writer double that authors nothing, so what is graded is which
+# units the spec stage orders, what `later` holds and what the hand-out says. Staged by `deriveLaterUnits`
+# returning no held unit, and for AC5 by `skippedDone` read in attended mode alone.
+build_args_lu2() { # top-level keys, comma-terminated · extra keys of unit 1 · of unit 2 · of unit 3, each comma-led
+  printf '{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s",%s"units":[{"id":"A-tBFix-1","order":1%s},{"id":"A-tBFix-2","order":2%s},{"id":"A-tBFix-3","order":3%s}]}' "$1" "$2" "$3" "$4"
+}
+LU2_R='{"spec-write":{"authored":[],"alreadyPresent":[],"refused":[],"summary":"s"}}'
+read_writers_lu2() { printf '%s\n' "$1" | sed -n 's/^label:tBFix · \(.*\) · spec-write$/\1/p' | tr '\n' ' '; }
+LU2_S1=',"specPath":"s1"'; LU2_S2=',"specPath":"s2"'; LU2_S3=',"specPath":"s3"'
+LU2_BASE='"nextAction":"dispatch the roster below in the order and number `dispatch.startGroup` says, one main-loop Workflow call per unit"'
+# AC1: nothing is started, so the unit of order 1 alone is ordered and the others say what they wait for.
+o=$(run_wf "$(build_args_lu2 '' '' '' '')" "$LU2_R")
+same   "LU2 AC1 only the unit of order 1 gets a writer" "$(read_writers_lu2 "$o")" "A-tBFix-1 "
+has    "LU2 AC1 the hand-out names each held unit and what it waits for" "$o" '"later":[{"id":"A-tBFix-2","order":2,"waitsFor":["A-tBFix-1"]},{"id":"A-tBFix-3","order":3,"waitsFor":["A-tBFix-1","A-tBFix-2"]}]'
+has    "LU2 AC1 ...and so does one log line" "$o" 'log:later: 2 unit(s) held back with no spec yet — A-tBFix-2 waits for A-tBFix-1; A-tBFix-3 waits for A-tBFix-1, A-tBFix-2'
+has    "LU2 AC4 nextAction says to call again with inFlight" "$o" 'one main-loop Workflow call per unit. Then, each time a unit is dispatched or becomes terminal and nothing is being built in the run'"'"'s own tree, read'
+has    "LU2 AC4 ...naming the argument" "$o" 'call this harness fresh with `inFlight`, so the units of `later` that are due get their specs."'
+# AC2: a parent in flight, then a parent DONE beside one in flight.
+o=$(run_wf "$(build_args_lu2 '"inFlight":["A-tBFix-1"],' "$LU2_S1" '' '')" "$LU2_R")
+same   "LU2 AC2 a unit whose parent is in flight gets a writer" "$(read_writers_lu2 "$o")" "A-tBFix-1 A-tBFix-2 "
+has    "LU2 AC2 ...and the next one waits for it alone" "$o" '"later":[{"id":"A-tBFix-3","order":3,"waitsFor":["A-tBFix-2"]}]'
+has    "LU2 AC2 ...and the unit with its spec stands in the roster" "$o" '"roster":[{"id":"A-tBFix-1","order":1,"specPath":"s1"'
+o=$(run_wf "$(build_args_lu2 '"inFlight":["A-tBFix-2"],' "$LU2_S1"',"planState":"DONE"' "$LU2_S2" '')" "$LU2_R")
+has    "LU2 AC2 one parent DONE and one in flight: the third unit is ordered" " $(read_writers_lu2 "$o")" " A-tBFix-3 "
+has    "LU2 AC2 ...and nothing is held" "$o" '"later":[]'
+has    "LU2 AC5 unattended, a DONE unit is skipped" "$o" '"skippedTerminal":["A-tBFix-1"]'
+has    "LU2 AC5 ...and the roster opens past it" "$o" '"roster":[{"id":"A-tBFix-2"'
+o=$(run_wf "$(build_args_lu2 '' "$LU2_S1" "$LU2_S2" ',"planState":"DONE (THIN)"')" "$LU2_R")
+has    "LU2 AC5 a DONE unit passed with no spec path is skipped, never held" "$o" '"skippedTerminal":["A-tBFix-3"],"later":[]'
+o=$(run_wf "$(build_args_lu2 '' "$LU2_S1"',"planState":"DONE"' "$LU2_S2"',"planState":"DONE"' "$LU2_S3"',"planState":"DONE"')" "$LU2_R")
+has    "LU2 AC5 unattended, every unit DONE: the note names the mode it ran in" "$o" 'complete for UNATTENDED mode'
+has    "LU2 AC5 ...over an empty roster" "$o" '"roster":[]'
+# AC3: a stated parent outranks the order, and each bad argument refuses before any agent.
+o=$(run_wf "$(build_args_lu2 '"inFlight":["A-tBFix-1"],' "$LU2_S1" '' ',"parents":["A-tBFix-1"]')" "$LU2_R")
+same   "LU2 AC3 a stated parent in flight: the third unit is ordered beside an unstarted second" "$(read_writers_lu2 "$o")" "A-tBFix-1 A-tBFix-2 A-tBFix-3 "
+check_refused_lu2() { # args · arm name · the refusal's own words
+  o=$(run_wf "$1" "$LU2_R")
+  has    "LU2 AC3 $2: refuses" "$(printf '%s\n' "$o" | grep '^THROW')" "$3"
+  hasnt_ "LU2 AC3 $2: ...before any agent" "$o" "agent:"
+}
+check_refused_lu2 "$(build_args_lu2 '"inFlight":"A-tBFix-1",' '' '' '')" 'inFlight as a string' '`inFlight` must be an array of unit ids'
+check_refused_lu2 "$(build_args_lu2 '"inFlight":["A-tBFix-9"],' '' '' '')" 'inFlight naming a stray' '`inFlight` names A-tBFix-9, which `units` does not carry'
+check_refused_lu2 "$(build_args_lu2 '' '' '' ',"parents":"A-tBFix-1"')" 'parents as a string' 'the `parents` of A-tBFix-3 must be an array of unit ids'
+check_refused_lu2 "$(build_args_lu2 '' '' '' ',"parents":["A-tBFix-9"]')" 'parents naming a stray' 'the `parents` of A-tBFix-3 names A-tBFix-9, which `units` does not carry'
+check_refused_lu2 "$(build_args_lu2 '' ',"parents":["A-tBFix-2"]' ',"parents":["A-tBFix-1"]' '')" 'a cycle that leaves no unit due' 'A-tBFix-1, A-tBFix-2, A-tBFix-3 can never be due'
+check_refused_lu2 "$(build_args_lu2 '' '' ',"parents":["A-tBFix-3"]' ',"parents":["A-tBFix-2"]')" 'a cycle beside a due unit' 'A-tBFix-2, A-tBFix-3 can never be due'
+check_refused_lu2 "$(build_args_lu2 '"specAudit":"2026-09-20","base":"'"$FIX_B"'","round":2,"auditIds":["A-tBFix-3"],' '' '' '')" 'auditIds naming a held unit' '`auditIds` names A-tBFix-3, held back with no spec to audit'
+# AC4: a full roster gets the base's sentence and an empty `later`.
+o=$(run_wf "$(build_args_lu2 '' "$LU2_S1" "$LU2_S2" "$LU2_S3")" "$LU2_R")
+has    "LU2 AC4 every unit specced: nothing is held" "$o" '"later":[]'
+has    "LU2 AC4 ...and nextAction is the sentence it was" "$o" "$LU2_BASE"
+# The audit route over a held third unit: the roster a CONVERGING round hands out beside the review skips a
+# DONE unit and says to call again, and a repair may not take the order the held unit has.
+LU2_AUD='"specAudit":"2026-09-20","base":"'"$FIX_B"'","subjects":[{"path":"s2","blob":"abc1234","id":"A-tBFix-2","rev":1}],'
+LU2_NO='"reviewPolicy":{"findings":"blocker-high-own","unverified":"ask","leftShift":"second-occurrence","blocks":"no"},'
+rec CONVERGING >/dev/null
+o=$(run_wf "$(build_args_lu2 "$LU2_AUD$LU2_NO" "$LU2_S1"',"planState":"DONE"' "$LU2_S2" '')" "$(printf '{%s,"workflow":%s,"record":%s}' "${LU2_R:1:${#LU2_R}-2}" "$DL20_CONV" "$_rec")")
+has    "LU2 AC5 the roster beside a running review skips a DONE unit" "$o" '"roster":[{"id":"A-tBFix-2"'
+has    "LU2 AC1 ...names the held unit" "$o" '"later":[{"id":"A-tBFix-3","order":3,"waitsFor":["A-tBFix-2"]}]'
+has    "LU2 AC4 ...and says to call again" "$o" 'while the fold and its rounds go on. Then, each time a unit is dispatched'
+review_out 0 1 1 >/dev/null; rec CONVERGED >/dev/null
+o=$(run_wf "$(build_args_lu2 "$LU2_AUD" "$LU2_S1"',"planState":"DONE"' "$LU2_S2" '')" "$(printf '{%s,"workflow":%s,"record":%s,"dispose":%s}' "${LU2_R:1:${#LU2_R}-2}" "$_review_out" "$_rec" \
+  '{"disposed":true,"standing":[],"promoted":1,"folded":0,"promotedIds":["A-tBFix-4"],"edges":[],"placements":[{"unit":"A-tBFix-4","repairs":"none","order":3}],"summary":"d"}')")
+has    "LU2 AC1 a repair of none may not sit on a held unit's order" "$o" 'was not placed beside the unit it repairs: A-tBFix-4 at order 3'
+# Every unit DONE under an audit that promoted one: the act still owed is handed out, not the empty return.
+o=$(run_wf "$(build_args_lu2 "$LU2_AUD" "$LU2_S1"',"planState":"DONE"' "$LU2_S2"',"planState":"DONE"' "$LU2_S3"',"planState":"DONE"')" "$(printf '{%s,"workflow":%s,"record":%s,"dispose":%s}' "${LU2_R:1:${#LU2_R}-2}" "$_review_out" "$_rec" \
+  '{"disposed":true,"standing":[],"promoted":1,"folded":0,"promotedIds":["A-tBFix-4"],"edges":[],"placements":[{"unit":"A-tBFix-4","repairs":"none","order":4}],"summary":"d"}')")
+has    "LU2 AC5 unattended, every unit DONE and one promoted: its audit is still ordered" "$o" '"nextAction":"AUDIT the promoted specs'
+
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count, not on the written one. Authored from a
 # static count of the `same`/`has`/`hasnt_` sites in this file — `grep -cE '^\s*(same|has|hasnt_) '`
 # over it, 326 at 1d8530e7 (TOOL-aWokenSentinel-21) — at ~10 % headroom, rounded down, because the
@@ -4663,7 +4734,9 @@ hasnt_ "TW1 AC5 ...and hands out no roster" "$o" '"roster":[{'
 # RAISED 1169 -> 1174 by TOOL-aCountedHours-39's second fix pass: its `CH39 H4 M2` and `M3` rows, three on
 # `startGroup` and two on the verbs guide; the help page's row is not counted, since an install may lack the page.
 # Counted by reading, not measured by a run: the pass that wrote it runs no suite.
-FLOOR_ASSERTIONS=1174
+# RAISED 1174 -> 1211 by TOOL-aLighterUnit-2: the 37 its `LU2` group executes, measured by running that group
+# alone against the render. The whole suite was not run: the pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=1211
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

@@ -61,6 +61,30 @@ a check that still runs over a finished pass, so a unit that depends on that pas
 **A supervised build** reads `next:` and launches one unit at a time. It passes over the `start:` line. An
 attended build has no run-state file, so it gets no such line.
 
+## When a unit's spec is written
+
+A build does not write every spec before its first line of code, because the later ones would go stale. A
+unit's spec is written once the unit is due: each of its parents is finished or being built. Until then the
+unit is one row of scope in the authored table of the build's README, between the `roster:units` markers:
+
+```
+| Order | Unit | Parents | Scope |
+|---|---|---|---|
+| 3 | TOOL-x-3 | TOOL-x-1 | the report reads the new field |
+```
+
+The build harness holds back a unit that is not due. Two optional arguments tell it what is:
+
+| Argument | What to pass |
+|---|---|
+| `inFlight` | the ids after `in flight:` on the `start:` line. In an attended build, the units whose spec reads INPROGRESS |
+| `units[].parents` | the ids in the unit's `Parents` cell. Left out, every unit of a lower order is a parent. An empty list makes the unit due at once |
+
+What the harness returns names each unit it held in `later`, with the units it waits for. Call the harness
+again, fresh, once a unit is dispatched or finished and nothing is being built in the run's own tree. Until
+then `next:` can show such a unit as `(MISSING - spec it first)`. That is no reason to stop: go on with what
+`start:` names. A held unit is not forgotten, because a run cannot close while a planned unit has no spec.
+
 ## What a pass may write
 
 A pass may write the paths it declared, and any other path that nothing holds. A path is held by:

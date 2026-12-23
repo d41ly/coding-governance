@@ -351,6 +351,21 @@ the run, and a unit placed by path whose committed spec, found by its H1, is ano
 after the commit. Every refusal that asks for a commit names a fresh
 re-invoke, never a `resumeFromRunId` resume, because a resume replays the cached answer that refused.
 
+It writes a spec only for a unit that is DUE (TOOL-aLighterUnit-2). A unit with a spec is never held back;
+one without is due once each of its parents is started, that is, its `planState` opens with `DONE` or its
+id stands in `inFlight`. Two optional arguments say so:
+
+| Argument | What it is | Absent |
+|---|---|---|
+| `inFlight` | the ids of the units being built: the `in flight:` part of the `start:` line, or in attended mode the units whose status is INPROGRESS | no unit is in flight, so a unit may be held longer than needed |
+| `units[].parents` | the ids the unit's scope row in the build README names; an empty list makes it due at once | every unit of a lower integer `order`, and none for a unit with no `order` |
+
+The hand-out's `later` holds one `{ id, order, waitsFor }` per held unit, and `nextAction` then ends on when
+to call again. Under a declared audit that call passes the next `round` and the new ids as `auditIds`. A list
+of another shape, an id the roster lacks, an `auditIds` entry naming a held unit, and parents that form a
+cycle are each refused by name before any agent. A unit whose `planState` opens with `DONE` stands in
+`skippedTerminal` and never in `roster`, in either mode.
+
 Under a declared `disposal`, every hand-out past the disposal carries `chainRecord`, the one command
 that records the round through the driver's `--record-round`. The harness renders it and never runs
 it, because the round is recorded after the caller commits the folds it joins to. A dead disposal

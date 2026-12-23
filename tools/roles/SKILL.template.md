@@ -130,7 +130,8 @@ READY line's; `roles` from `handoff.py harness-args unattended-build`; `efforts`
 `handoff.py stage-efforts spec-write --model <id>`;
 beside `efforts`, `retries` from `policy.py get roles.retries`; `specAudit` only where the build
 README declares `spec-audit:`; `disposal` beside it, the value on that read's
-`spec-disposal:` line, omitted on `absent`. Act on its `nextAction`. Its AUDIT stage is the spec
+`spec-disposal:` line, omitted on `absent`; `inFlight` is the units whose spec reads INPROGRESS; call
+the harness again as the hand-out's `later` says. Act on its `nextAction`. Its AUDIT stage is the spec
 review, and runs only where `specAudit` was passed (M4).
 
 ### Hosted build

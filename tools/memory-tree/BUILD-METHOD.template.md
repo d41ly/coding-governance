@@ -24,11 +24,10 @@ line figure does, so part of that figure is headroom the bytes do not grant.
 stated anywhere else in this repo — every generic obligation is POINTED AT via M11, and a rule appearing both here
 and in an M11 carrier is a defect HERE. Drift resolves by deletion, not adjudication.
 
-**The loop.** Decompose and classify the spec set (M2) → ground it with the two probes (M5) → author MISSING,
-thicken THIN, resolve every fork (M2, M3) → audit the set when `spec-audit:` is declared (M4) → build in passes, committing and
-regrounding at each boundary (M6, M7) → review the cumulative diff (M8) → derive the wrap-up (M9). Everything
-before "build in passes" precedes the first line of code, and a reground never re-runs it: re-running re-opens
-closed forks.
+**The loop.** Decompose and classify the spec set (M2) → ground it with the two probes (M5) → author each DUE unit,
+thicken THIN, resolve its forks (M2, M3) → audit what was authored when `spec-audit:` is declared (M4) → build in passes, committing and
+regrounding at each boundary (M6, M7) → review the cumulative diff (M8) → derive the wrap-up (M9). A unit's
+steps before "build in passes" precede its first code; a reground re-runs none: that re-opens closed forks.
 
 ## M2 — The spec set — decompose, detect, classify, act
 
@@ -49,22 +48,22 @@ answers "which ids exist", never "which units are planned", and a planned unit c
 3. **FORKED** — Open questions carries an unresolved item.
 4. **READY** — none of the above, and §10 Reuse audit is filled where the format requires it.
 
-**Act.** **MISSING → author the spec, then re-classify.** *Authoring a spec is allowed:* the rule that a run may not
+**Act.** **MISSING → author the spec once the unit is DUE, its parents built or being built, then re-classify;** until
+then it is a scope row of the roster naming its parents. *Authoring a spec is allowed:* the rule that a run may not
 write its own mandate is about AUTHORIZATION — the mandate authorizes, the spec is the WORK. Write it at the tier
-{{MANIFEST_PATH}} assigns, same slug and folder; a spec you wrote this run is unreviewed by definition.
+{{MANIFEST_PATH}} assigns, same slug and folder.
 **THIN → fill it as a `rev-N` bump on the existing file** with its §9 line, never a second file for a unit that has
-one — that is how a spec set stops agreeing with itself. **FORKED → M3.** **READY → build what it says**; to
+one. **FORKED → M3.** **READY → build what it says**; to
 diverge, change the spec first (rev bump + §9 line), then code. **AMEND → RETIRE (status `WONTDO`), SUPERSEDE
 (replacement authored, original retired) or ADD**, when building uncovers what speccing could not; each owes a
 recorded amendment. An id in the units region at the pinned BASE may never LEAVE it, so retiring is a status
 flip.
 
-**Hard floor.** Never build a MISSING or THIN unit; "I will spec it afterwards" is the same act with the record
-written last. When ACCEPTANCE or GATES cannot be *derived* from the goal, the code or the prior records, the
+**Hard floor.** Never build a MISSING or THIN unit, nor spec it afterwards. When ACCEPTANCE or GATES cannot be *derived* from the goal, the code or the prior records, the
 disposition is the unattended protocol's §13 exit 5 — read it there. This file does not restate it and must not
 contradict it.
 
-**Sub-specs must AGREE with the main spec** — the `sub-specced` directive's rule, and it is here. Before the first code pass, cross-read on four axes: **scope** (nothing
+**Sub-specs must AGREE with the main spec** — the `sub-specced` directive's rule, and it is here. Before a unit's first code pass, cross-read on four axes: **scope** (nothing
 a sub-spec puts IN is OUT in the overview or a sibling) · **interface** (any name, path, signature or config key
 spelled twice is spelled identically) · **ordering** (no sub-spec depends on a unit sequenced after it) ·
 **acceptance** (the overview's is implied by the union of the sub-specs'). A disagreement is a defect in exactly ONE
@@ -73,8 +72,8 @@ code arbitrate between two specs; a disagreement that is a choice rather than an
 
 ## M3 — Forks — the decision rule, and the limit of your authority
 
-Sweep §8 across the whole set before any code, including forks M2 just created; `forks-resolved` is
-that sweep and it is discharged here or not at all. Resolved mid-build is a rewrite;
+Sweep §8 of every authored spec before its unit's code, forks M2 just created included; `forks-resolved` is
+that sweep, discharged here or not at all. Resolved mid-build is a rewrite;
 resolved before it, a decision.
 
 **What is delegated.** A standing mandate delegates the owner's resolver authority for the named build only —
