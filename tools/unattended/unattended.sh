@@ -11648,8 +11648,10 @@ run_handoff() { # slug · code · reason · reaped · unreachable
 # TOOL-dUnstuckLanding-14 S5 and S6 - `--settle` WRITES WHAT GIT PROVES, and nothing else. Three
 # branches, selected by the RECORDED phase, and a fourth that writes nothing:
 #
-#   handed     HELD under a hand-off code, deriving LANDED: phase LANDED, witness the landing commit,
-#              `landed-derived` and `landed-by: attended`; `units-at-landing` is the hand-off's
+#   handed     HELD under a hand-off code, and deriving LANDED or, where the record's own commit is not
+#              on the tip, with its product read there by `check_handoff_product`: phase LANDED, witness
+#              the landing commit or in the second case the record's own witness, `landed-derived` and
+#              `landed-by: attended`; `units-at-landing` is the hand-off's
 #   legacy     ABORTED, first committed before HANDOFF_CUTOFF, whose work the content predicate reads
 #              landed: `work-landed-at: <witness> <tip>` and nothing else - the one write a terminal
 #              record admits (protocol section 3)
@@ -11686,6 +11688,35 @@ write_settle_claim() { # slug · run-state file · status to write · first|retr
   elif [ "$?" != 3 ]; then
     echo "unattended: the settle's claim write did not complete; re-run --settle $slug to retry it"
   fi
+  return 0
+}
+
+# IS A HAND-OFF'S PRODUCT ON THE TIP, though the commit carrying its record is not
+# (TOOL-aPunctualDriver-5)? Asked by `run_settle` alone, after `read_advertised_tip` answered, and three
+# tests hold, the cheap ones first: the witness is on the tip, which check 15 of the leg asks of the
+# record this writes; no commit HEAD holds and the tip lacks changes a path outside the build folder; and
+# `check_work_landed` reads the run's own commits there, none reverted. A git read that fails refuses.
+# CALLED AS A PLAIN COMMAND, since it answers through globals. It never calls `fail`.
+# WHAT IT DOES NOT CHECK: a change nobody committed, or whether every unit of the build is closed.
+check_handoff_product() { # record file -> 0 with DP_LANDING and DP_TIP set · 1 with the reason in WL_WHY
+  local _hp_d="${1%/*}" _hp_w _hp_cs _hp_ps
+  fact "$1" witness >/dev/null
+  _hp_w=$(GIT rev-parse --verify --quiet "${_fact:-none}^{commit}" 2>/dev/null) \
+    || { WL_WHY="its witness ${_fact:-none} does not resolve in this clone"; return 1; }
+  GIT merge-base --is-ancestor "$_hp_w" "$ADVQ_SHA" 2>/dev/null \
+    || { WL_WHY="its witness ${_hp_w:0:8} is not on $ADVQ_REF at ${ADVQ_SHA:0:8}"; return 1; }
+  _hp_cs=$(GIT rev-list HEAD "^$ADVQ_SHA" 2>/dev/null) \
+    || { WL_WHY="the commits HEAD holds and the tip ${ADVQ_SHA:0:8} does not cannot be read"; return 1; }
+  # `-c` names a merge's path only where it differs from every parent, so a merge of main adds nothing, and
+  # `--root` lists a commit with no parent, which prints nothing without it.
+  _hp_ps=$(printf '%s\n' "$_hp_cs" | GIT -c core.quotePath=false diff-tree --stdin --root -r -c --name-only --no-renames \
+             --format='commit %H' -- ':(top)' ":(top,exclude,literal)$_hp_d/" 2>/dev/null) \
+    || { WL_WHY="the paths changed by the commits the tip ${ADVQ_SHA:0:8} does not hold cannot be read"; return 1; }
+  # The first path and its commit. A merge prints its `commit` line even where no path follows it.
+  _hp_ps=$(printf '%s\n' "$_hp_ps" | awk '/^commit [0-9a-f]+$/ { c = substr($2, 1, 8); next } NF && !f { f = 1; print c ", which the tip does not hold, changes " $0 }')
+  [ -z "$_hp_ps" ] || { WL_WHY="its commit $_hp_ps, outside $_hp_d/"; return 1; }
+  check_work_landed "$1" "$ADVQ_SHA" || return 1
+  DP_LANDING="$_hp_w"; DP_TIP="$ADVQ_SHA"
   return 0
 }
 
@@ -11752,8 +11783,8 @@ run_settle() { # slug
   case "$br" in
     handed)
       read_derived_phase "$rel"
-      if [ "$DP_BY" != attended ]; then
-        fail 100 "this hand-off does not derive LANDED: its owner has not landed it on the advertised tip, so there is nothing to settle yet; nothing was written - ${DP_REASON:-no landing commit}"
+      if [ "$DP_BY" != attended ] && ! check_handoff_product "$rel"; then
+        fail 100 "this hand-off does not derive LANDED: its owner has not landed it on the advertised tip, so there is nothing to settle yet; nothing was written - ${DP_REASON:-no landing commit}; and its product is not read there either: $WL_WHY"
         return 1
       fi ;;
     *)

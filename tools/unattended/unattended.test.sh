@@ -14269,6 +14269,72 @@ sed -i 's/^phase: .*/phase: LANDING/' "$su_dir/$SU_R"
 run_su_git add -A >/dev/null && run_su_git commit -q -m "records(tRun): close" --no-verify
 hit "$(run_su --settle tRun)" "--settle does not write over a recorded LANDING: a LANDING is completed by --landed, and a derived LANDED is written and retired by the next --preflight of its slug; nothing was written"
 
+# ---- TOOL-aPunctualDriver-5: A HAND-OFF WHOSE PRODUCT IS ON MAIN, though the commit carrying its record
+# ---- is not. The product is a file outside the build folder, landed by a --no-ff merge of all but the
+# ---- hand-off commit, so the witness, the hand-off commit and the tip are three commits. AC1: it settles
+# ---- under the record's own witness, and the leg's check 15 reds nothing (AC4). `merged` has main go on
+# ---- and be merged back after the hand-off, which leaves nothing of the run behind. RED against a driver
+# ---- asking for the record's own commit alone, and `merged` against a read of merges by one parent.
+# ---- One hand-off serves every case, each starting from `init_su_split`.
+init_su_split() { # the branch at the hand-off commit SU_C, and main at the merge SU_L that lacks it
+  run_su_git checkout -qf unit; run_su_git reset -q --hard "$SU_C"
+  run_su_git push -q -f origin "$SU_L":main; SU_T=$SU_L
+}
+su_unit0=$su_unit
+run_su_git checkout -qf --detach "$su_unit"; mkdir -p "$su_dir/src"; printf 'one\n' > "$su_dir/src/product.txt"
+run_su_git add -A >/dev/null && run_su_git commit -q -m "work(tRun): the product" --no-verify
+su_unit=$(run_su_git rev-parse HEAD)
+write_su_handoff owner-landing
+SU_W=$(read_su_fact "$SU_R" witness)
+run_su_git checkout -q --detach "$su_base"
+run_su_git -c core.hooksPath=/dev/null merge -q --no-ff --no-edit -m "land the tRun product" "$SU_C^" >/dev/null 2>&1
+SU_L=$(run_su_git rev-parse HEAD)
+for su_case in alone merged; do
+  init_su_split
+  if [ "$su_case" = merged ]; then
+    run_su_git checkout -q --detach "$SU_T"; printf 'main\n' > "$su_dir/src/other.txt"
+    run_su_git add -A >/dev/null && run_su_git commit -q -m "another build's work" --no-verify
+    SU_T=$(run_su_git rev-parse HEAD); run_su_git push -q origin HEAD:main; run_su_git checkout -q unit
+    run_su_git -c core.hooksPath=/dev/null merge -q --no-ff --no-edit "$SU_T" >/dev/null 2>&1
+  fi
+  su_h=$(run_su_git rev-parse HEAD)
+  out=$(run_su --settle tRun); su_rc=$?
+  same "PD5 AC1 $su_case: the settle exits 0" "$su_rc" "0"
+  hit  "$out" "as a landed hand-off - phase LANDED · landed-by attended · landed-derived ${SU_W:0:8} ${SU_T:0:8}"
+  same "PD5 AC1 $su_case: the facts name the record's own witness and the tip" \
+    "$(for su_s in phase witness landed-derived landed-by; do read_su_fact "$SU_R" "$su_s"; done)" "$(printf 'LANDED\n%s\n%s %s\nattended' "$SU_W" "$SU_W" "$SU_T")"
+  same "PD5 AC1 $su_case: the record is staged and HEAD unmoved" "$(run_su_git diff --cached --name-only) $(run_su_git rev-parse HEAD)" "$SU_R $su_h"
+done
+out=$(run_su_leg)
+hit  "$out" "attended LANDED 1"
+same "PD5 AC4 the leg reds no check 15 on the settled record" \
+  "$(printf '%s\n' "$out" | grep -F "$SU_R" | grep -c 'UNATTENDED check 15 FAILED' || true)" "0"
+# ---- AC2: each test of the rule alone. The product not on main, a product commit made after the
+# ---- hand-off, the product's merge reverted, and a witness that is the base each refuse at check 100
+# ---- with their own reason and leave the tree clean. Each was seen red with its test cut.
+for su_case in unlanded left reverted empty; do
+  init_su_split
+  case "$su_case" in
+    unlanded) run_su_git push -q -f origin "$su_base":main
+      su_why="its witness ${SU_W:0:8} is not on refs/heads/main at ${su_base:0:8}" ;;
+    left) printf 'two\n' > "$su_dir/src/late.txt"
+      run_su_git add -A >/dev/null && run_su_git commit -q -m "work(tRun): after the hand-off" --no-verify
+      su_h=$(run_su_git rev-parse HEAD); su_why="its commit ${su_h:0:8}, which the tip does not hold, changes src/late.txt, outside memory/builds/tRun/" ;;
+    reverted) run_su_git checkout -q --detach "$SU_T"
+      run_su_git -c core.hooksPath=/dev/null revert -m 1 --no-edit HEAD >/dev/null 2>&1
+      run_su_git push -q origin HEAD:main; run_su_git checkout -q unit
+      su_why="a commit on the tip's first-parent line reverts the merge ${SU_T:0:8}" ;;
+    empty) sed -i "s/^witness: .*/witness: $su_base/" "$su_dir/$SU_R"
+      run_su_git commit -qam "records(tRun): a witness at the base" --no-verify
+      su_why="its witness ${su_base:0:8} is its base ${su_base:0:8} or an ancestor of it" ;;
+  esac
+  out=$(run_su --settle tRun)
+  hit  "$out" "UNATTENDED check 100 FAILED"
+  hit  "$out" "; and its product is not read there either: $su_why"
+  same "PD5 AC2 $su_case: the refused settle left the tree clean" "$(run_su_git status --porcelain)" ""
+done
+su_unit=$su_unit0
+
 # ---- AC4: the content predicate over the population it acts on. A witness equal to its base, a
 # ---- witness from another build, and work merged then reverted each read NOT landed and gain nothing;
 # ---- work merged and kept gains `work-landed-at: <witness> <tip>`. With its base removed it is
@@ -27283,7 +27349,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # and 6 `same`, each unconditional, so FLOOR_SHARD_4 carries the same +7. The arms ran alone over a fixture of their
 # own, and were seen red with the status filter cut, with the one read given the first spec alone, with the DEFERRED
 # units left out where none is live and with a list that moves the exit status.
-FLOOR_ASSERTIONS=4640
+# RAISED 4640 -> 4662 by TOOL-aPunctualDriver-5: its 22 region-six assertions on a hand-off whose product is on main, 11
+# `hit` and 11 `same`, each unconditional, so FLOOR_SHARD_6 carries the same +22. The arms ran alone over the settle
+# block's own fixture, and were seen red with each test of `check_handoff_product` cut in turn.
+FLOOR_ASSERTIONS=4662
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27549,7 +27618,8 @@ FLOOR_SHARD_4=563
 FLOOR_SHARD_5=315
 # RAISED 127 -> 130 by TOOL-dPlacedRequest-16: the same 3 region-six settle-over-a-tombstone assertions, see FLOOR_ASSERTIONS.
 # RAISED 130 -> 144 by TOOL-dSettledFork-8: the same 14 region-six open-decision reader assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_6=144
+# RAISED 144 -> 166 by TOOL-aPunctualDriver-5: the same 22 region-six assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_6=166
 # LOWERED 311 -> 296 by TOOL-dWellOiledMachine-28: the same 15, all in region 7
 FLOOR_SHARD_7=296
 # LOWERED 646 -> 638 by TOOL-dPlacedRequest-11: the same 8 region-eight lock assertions, see FLOOR_ASSERTIONS.

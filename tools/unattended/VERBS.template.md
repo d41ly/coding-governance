@@ -1038,7 +1038,9 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   last refusal it makes `--park`'s refresh and records `refreshed-at` with its writes.
 - `--settle` — writes what git proves onto a slug's live record. `--settle <slug>`. A hand-off its
   owner landed, which every deriving reader already reads `LANDED (attended)`, becomes `phase:
-  LANDED` with `landed-by: attended` and `landed-derived`. An `ABORTED` record first committed before
+  LANDED` with `landed-by: attended` and `landed-derived`. So does one whose own commit is not on the
+  advertised tip while its product is, by the test `UNATTENDED-STOPS.md` §12 states.
+  An `ABORTED` record first committed before
   `HANDOFF_CUTOFF`, and a working record whose `--liveness` verdict is `STALE` or `UNBOUND`, gain
   `work-landed-at: <witness> <tip>` when the content predicate reads the run's own commits on the
   advertised tip and none reverted; the working one gains `abandoned` too and keeps its phase. It
