@@ -1205,8 +1205,11 @@ OWNER_ENDINGS = OWNER_QUESTION_ANSWERS[1:4]
 
 
 #: TOOL-dFurnishedOrders-16 S1: the policy key of the owner's posture, the member a value adds that says the owner is
-#: asked live, and the bound on each of the two reads, a sibling kit's verb run as a process.
+#: asked live, and the bound in seconds on the posture read, a sibling kit's verb run as a process.
 ATTENDANCE_KEY, ASK_LIVE, ATTENDANCE_BOUND = "attendance", "ask-live", 120
+#: TOOL-dFurnishedOrders-28 S3: the bound in seconds on the turn read. PINNED 2026-12-23 by its spec's fork F2, and
+#: revisited by the hung read of arm 41 of `adopt-roles.test.sh`.
+TURNS_BOUND = 10
 
 
 def derive_attended(root, session=None, build=None, since=None):
@@ -1218,13 +1221,16 @@ def derive_attended(root, session=None, build=None, since=None):
     `CLAUDE_CODE_SESSION_ID` of this process for None, decides, read through the runlog kit's `runlog.py turns`: an owner
     turn attends, source `owner-turn <via>`; a keepalive fire, or no turn, is away, source `away: attendance=<value>,
     last turn keepalive`. A posture or a turn that cannot be read attends, source `unread: <why>`: holding an
-    item decides nothing for the owner, and reading him away would.
+    item decides nothing for the owner, and reading him away would. A printed line that is neither `<utc> owner <via>`
+    nor `<utc> keepalive` leaves the turns unread.
 
     `since`, a UTC stamp, is the start of the run that asks (TOOL-dFurnishedOrders-26): every turn printed is read, and
     only an owner turn after it attends, source `owner-turn <via> at <utc>` of the newest, so the prompt that launched
     the run never does; none is away, source `away: attendance=<value>, no owner turn since <since>`. The verb prints
     whole seconds, so a turn of the second `since` names falls before it. A line whose time does not parse is skipped,
-    and the source ends ` (<n> unparsed)`.
+    and the source ends ` (<n> unparsed)`. Turns that cannot be read are away here, source `away: unread since <since>:
+    <why>` (TOOL-dFurnishedOrders-28): inside a run a held question has no reader and no deadline, so the hold is the
+    stall. A posture that cannot be read still attends.
 
     WHAT THIS DOES NOT CHECK: that the owner still sits at the session his newest turn opened, however old it is; and,
     with no `since`, that the turn is not the prompt that launched an unattended run."""
@@ -1234,15 +1240,15 @@ def derive_attended(root, session=None, build=None, since=None):
     here = pathlib.Path(__file__).absolute().parent
     session = session or os.environ.get("CLAUDE_CODE_SESSION_ID", "")
 
-    def run_posture_reader(home, script, *argv):   # -> its stdout lines; RolesError where it did not answer
+    def run_posture_reader(bound, home, script, *argv):   # -> its stdout lines; RolesError where it did not answer
         path = resolve_kit_dir(home, script, here) / script
         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         env.update(PYTHONIOENCODING="utf-8", CLAUDE_CODE_SESSION_ID=session)
         try:
             p = subprocess.run([sys.executable, str(path), *argv], cwd=str(root), env=env, capture_output=True, encoding="utf-8",
-                               errors="replace", stdin=subprocess.DEVNULL, timeout=ATTENDANCE_BOUND)
+                               errors="replace", stdin=subprocess.DEVNULL, timeout=bound)
         except subprocess.TimeoutExpired:
-            raise RolesError("%s passed its %d s bound" % (script, ATTENDANCE_BOUND)) from None
+            raise RolesError("%s passed its %d s bound" % (script, bound)) from None
         except OSError as exc:
             raise RolesError("%s did not run: %s" % (script, exc)) from None
         out, err = ([ln.strip() for ln in text.splitlines() if ln.strip()] for text in (p.stdout, p.stderr))
@@ -1250,11 +1256,13 @@ def derive_attended(root, session=None, build=None, since=None):
             raise RolesError("%s: %s" % (script, (err or out or ["exit %d" % p.returncode])[-1]))
         return out
 
+    unread = None
     try:
         value = None
         if build:
             try:
-                value = "".join(run_posture_reader("runtime", "lifecycle.py", "attendance", "--build=%s" % build)[-1:])
+                value = "".join(run_posture_reader(ATTENDANCE_BOUND, "runtime", "lifecycle.py", "attendance",
+                                                   "--build=%s" % build)[-1:])
             except LookupError:
                 pass   # no runtime kit, so no override can stand: the policy value
         if value is None:
@@ -1267,15 +1275,23 @@ def derive_attended(root, session=None, build=None, since=None):
             raise RolesError("no [[attendance]] row of the loop definition declares %s" % value)
         if ASK_LIVE in adds:
             return True, "attendance=%s" % value
-        if not session:
-            raise RolesError("no session id names a transcript")
-        start = None if since is None else datetime.datetime.fromisoformat(since)
-        if start and start.tzinfo is None:
-            raise RolesError("the run's start %s names no zone" % since)
-        turns = run_posture_reader("runlog", "runlog.py", "turns", "--session=%s" % session)
     except (RolesError, LookupError, ImportError, ValueError) as exc:   # the loop kit's LoopError is a ValueError
+        unread = True, "unread: %s" % exc
+    if not unread:
+        try:
+            if not session:
+                raise RolesError("no session id names a transcript")
+            start = None if since is None else datetime.datetime.fromisoformat(since)
+            if start and start.tzinfo is None:
+                raise RolesError("the run's start %s names no zone" % since)
+            turns = run_posture_reader(TURNS_BOUND, "runlog", "runlog.py", "turns", "--session=%s" % session)
+            if not all(re.fullmatch(r"\S+ (?:owner \S+|keepalive)", line) for line in turns):
+                raise RolesError("runlog.py turns printed a line outside its grammar")
+        except (RolesError, LookupError, ValueError) as exc:
+            unread = (True, "unread: %s" % exc) if since is None else (False, "away: unread since %s: %s" % (since, exc))
+    if unread:
         # a caller writes the source into a committed record, so no remote URL or machine path travels in it
-        return True, "unread: %s" % re.sub(r"\S*(?:@|:[\\/])\S*|(?<![\w.])/\S+", "<path>", " ".join(str(exc).split()))
+        return unread[0], re.sub(r"\S*(?:@|:[\\/])\S*|(?<![\w.])/\S+", "<path>", " ".join(unread[1].split()))
     if start:
         newest, unparsed = (start, None), 0
         for utc, _sep, who in (line.partition(" ") for line in turns):

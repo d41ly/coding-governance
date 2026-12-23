@@ -2580,7 +2580,14 @@ check_arm "arm 40 AC2 the orienter's typed question planting an anchor the order
 # ----             is counted, the run-log kit a stub there; and a value that is no UTC stamp exits 2 naming the flag.
 # ----             Its failing case, owed at the close over the suite: `if start:` read as `if False:` in
 # ----             `roles_lib.py`, under which window prints 0
-# ---- Its failing case, owed at the close over the suite: `return True, "unread: ` read as `return False, "unread: ` in
+# ----   blind     TOOL-dFurnishedOrders-28 AC1 AC2: a transcript, or a run-log kit, that is not there, and a stub of
+# ----             its verb that hangs, exits 2 or prints a line outside its grammar, each read away with `--since` and
+# ----             attended without it, the source naming the cause and no path; a posture that adds `ask-live` attends
+# ----             inside the window over the same blind read. One hang waits the real bound, the other a bound of 1 s.
+# ----             nopolicy asks inside a window too, where an unread posture still attends. Its failing case, owed at
+# ----             the close over the suite: `if since is None else (False,` read as `if since is None else (True,` in
+# ----             `roles_lib.py`, under which blind prints 0
+# ---- Its failing case, owed at the close over the suite: each `True, "unread: ` read as `False, "unread: ` in
 # ---- `roles_lib.py`, under which turns, override and nopolicy print 0. WHAT IT DOES NOT CHECK: a policy read that
 # ---- refuses for an away question, a RolesError the door prints and exits 2 on.
 build_fixture; _rc41=$?
@@ -2675,11 +2682,32 @@ roles_lib._POLICY_ANSWERS.clear()   # this process read the announce posture abo
 half = "2026-01-01T00:02:00.000Z"
 got.append(((0, "%s · %s" % roles_lib.derive_attended(fx, sid, since=half)), "False · away: attendance=unattended, " + late + half))
 bad = [door(*fork, "--since", v) for v in ("yesterday", "", "2026-1-1T00:01:30Z", half)]
-(policy.with_name("runlog") / "runlog.py").write_text("print(\"not-a-time owner typed\\n2026-01-01T00:02:00Z keepalive\")\n", encoding="utf-8")
+verb = policy.with_name("runlog") / "runlog.py"
+real = verb.read_bytes()
+verb.write_text("print(\"not-a-time owner typed\\n2026-01-01T00:02:00Z keepalive\")\n", encoding="utf-8")
 got.append((door(*fork, "--since", T1), gone + " (1 unparsed)"))
 say("window", *got, ((int(any(rc != 2 or out or "--since" not in err for rc, out, err in bad)), "refused"), "refused"))
+def blind(why):   # the door inside the window, then outside it, over one unread cause
+    return [(door(*fork, "--since", T1), "resolve · away: unread since " + T1 + ": " + why), (door(*fork), unread + " " + why)]
+verb.write_bytes(real)
+path.unlink()
+got = blind("runlog.py: runlog: session " + sid + " has no transcript on this machine")
+verb.unlink()
+got += blind("no runlog kit holding runlog.py in this install: looked in <path> <path> and <path>")
+verb.write_text("import sys\nprint(\"stub - refused\", file=sys.stderr)\nsys.exit(2)\n", encoding="utf-8")
+got += blind("runlog.py: stub - refused")
+verb.write_text("print(\"2026-01-01T00:02:00Z owner typed\\n2026-01-01T00:03:00Z visitor\")\n", encoding="utf-8")
+got += blind("runlog.py turns printed a line outside its grammar")
+commit("attendance = \"announce\"")
+got.append((door(*fork, "--since", T1), "owner · attendance=announce"))
+commit()
+verb.write_text("import time\ntime.sleep(60)\n", encoding="utf-8")
+got.append((door(*fork, "--since", T1), "resolve · away: unread since " + T1 + ": runlog.py passed its 10 s bound"))
+roles_lib.TURNS_BOUND = 1
+got.append(((0, "%s · %s" % roles_lib.derive_attended(fx, sid)), "True · unread: runlog.py passed its 1 s bound"))
+say("blind", *got)
 policy.rename(policy.with_name("away"))
-say("nopolicy", (door(*fork), unread))
+say("nopolicy", (door(*fork), unread), (door(*fork, "--since", T1), unread))
 rc, out, err = door(*fork, "--attended")
 print("flag %d" % int(rc == 2 and out == "" and "--attended" in err))
 ' "$FX" "$FX/$KREL" "$FX/$_pk" "$FX/${_pk%policy}runtime" 2>&1)
@@ -2700,11 +2728,13 @@ check_arm "arm 41 attendance AC1 a build's override is the value in force, and a
    "$([[ $A41 == *'override 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 41 attendance window AC1 AC2 AC3 AC4 only an owner turn after --since attends, and a bad stamp exits 2" \
    "$([[ $A41 == *'window 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 41 attendance blind AC1 AC2 turns nobody can read are away inside a run, attended outside, each cause named" \
+   "$([[ $A41 == *'blind 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 41 attendance AC1 with no policy kit the posture is unread, so the owner attends" \
    "$([[ $A41 == *'nopolicy 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 41 attendance AC3 --attended is no flag of the door" \
    "$([[ $A41 == *'flag 1'* ]] && echo 1 || echo 0)"
-[ "$A41" = $'default 1\nvalue 1\nowner 1\nunknown 1\nturns 1\nposture 1\noverride 1\nwindow 1\nnopolicy 1\nflag 1' ] || printf '    %s\n' "${A41//$'\n'/$'\n'    }"
+[ "$A41" = $'default 1\nvalue 1\nowner 1\nunknown 1\nturns 1\nposture 1\noverride 1\nwindow 1\nblind 1\nnopolicy 1\nflag 1' ] || printf '    %s\n' "${A41//$'\n'/$'\n'    }"
 
 # ---- arm 42 (TOOL-dBoundRoles-47 AC1): one criterion across the fence, the strip and the graded text. One backticked
 # ---- `record:` span the order does not hand, planted in a typed `--input question=` and in the prose of the scratch
