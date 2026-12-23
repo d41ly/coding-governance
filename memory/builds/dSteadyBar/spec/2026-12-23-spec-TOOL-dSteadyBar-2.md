@@ -10,7 +10,9 @@
 | [2026-12-23-build-TOOL-dSteadyBar-2-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dSteadyBar-2-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-dSteadyBar-2-deviation-3.md](../build/2026-12-23-build-TOOL-dSteadyBar-2-deviation-3.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md) | research | TOOL-dSteadyBar-1 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 |
+| [2026-12-24-prompt-TOOL-dSteadyBar-2-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-2-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dSteadyBar-2-fold.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-2-fold.md) | research | — |
+| [2026-12-24-review-TOOL-dSteadyBar-1-closing-diff-round1.md](../reviews/2026-12-24-review-TOOL-dSteadyBar-1-closing-diff-round1.md) | diff-review | TOOL-dSteadyBar-1 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 |
 
 <!-- /gen:spec-records -->
 

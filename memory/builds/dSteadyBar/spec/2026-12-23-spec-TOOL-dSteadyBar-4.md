@@ -1,6 +1,6 @@
 # TOOL-dSteadyBar-4 — the gate profiler reads a leg's tree from its job, and its selftest's four reds are mended
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 4 · closes TOOL-dTrueNorth-101
+**Status:** CLOSED · rev-2 · 2026-12-24 · node d · Tier-2 · base e0f261ed · streams tooling · order 4 · closes TOOL-dTrueNorth-101
 
 <!-- gen:spec-records -->
 
@@ -13,7 +13,10 @@
 | [2026-12-23-build-TOOL-dSteadyBar-4-deviation-7.md](../build/2026-12-23-build-TOOL-dSteadyBar-4-deviation-7.md) | deviation | — |
 | [2026-12-23-build-TOOL-dSteadyBar-4-deviation-8.md](../build/2026-12-23-build-TOOL-dSteadyBar-4-deviation-8.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md) | research | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 |
+| [2026-12-24-prompt-TOOL-dSteadyBar-4-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-4-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dSteadyBar-4-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-4-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dSteadyBar-4-fold.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-4-fold.md) | research | — |
+| [2026-12-24-review-TOOL-dSteadyBar-1-closing-diff-round1.md](../reviews/2026-12-24-review-TOOL-dSteadyBar-1-closing-diff-round1.md) | diff-review | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 |
 
 <!-- /gen:spec-records -->
 
@@ -35,8 +38,8 @@ to a stranger. This unit fixes that defect and mends the other three arms, all f
 
 **The arms:**
 
-- **S3** — The turnstile arm's holder keeps the slot until the leg's ticket is in the queue, then 20
-  seconds more, in place of 20 seconds from its own start. Observed by AC2.
+- **S3** — The turnstile arm's holder keeps the slot until the leg's ticket is in the queue, then
+  20 seconds more, in place of 20 seconds from its own start (PINNED, 2026-12-23). Observed by AC2.
 - **S4** — The fixture `churn.py` spawns children at a paced rate, each burning a fixed amount of CPU
   time, so the parent's own spawn cost stays small on a fast host. Observed by AC3.
 - **S5** — The `AC7 the job veto` arm prints its windows when the veto went unexercised. Observed by AC3.
@@ -133,13 +136,15 @@ turned the arm green. The change to `own` was not prototyped, and AC2 is its fir
 
 The holder's command becomes `<bash> -c <script>`, with `<bash>` the one `resolve_bash` found. The
 script is one line, held in the constant `HOLD_UNTIL_TICKET`. It polls the queue directory under the
-turnstile key every half second, for at most 120 seconds. At the first ticket it sleeps 20 seconds and
-exits. The arm's `HOME` is its own, so any ticket there is the leg's. A ticket that never comes ends
-the holder by itself, and the arm fails on its reading.
+turnstile key every half second, for at most 120 seconds (PINNED, that constant, 2026-12-23). At the
+first ticket it sleeps 20 seconds (PINNED, that constant, 2026-12-23) and exits. The arm's `HOME` is its
+own, so any ticket there is the leg's. A ticket that never comes ends the holder by itself, and the arm
+fails on its reading.
 
-Twenty seconds is a declared bound. A probe with 8 seconds read a wait of 1.6 seconds, because one
-census tick took 7 seconds on a busy host and a wait ends at its last sighting. Two probes with 20
-seconds read 18.7 and 19.6 against the arm's floor of 5 (PINNED, node d, 2026-12-23).
+Twenty seconds is a declared bound. A probe with 8 seconds (PINNED, node d, 2026-12-23) read a wait of
+1.6 seconds, because one census tick took 7 seconds (PINNED, node d, 2026-12-23) on a busy host and a
+wait ends at its last sighting. Two probes with 20 seconds (PINNED, node d, 2026-12-23) read 18.7 and
+19.6 against the arm's floor of 5.
 
 ### The churn fixture
 
@@ -165,12 +170,26 @@ true, which needs all of these:
   `tempfile.mkdtemp(…)` in the same function.
 - The destination is written `os.path.join(<d>, …)` over the same `<d>`.
 - Every `open` or `os.open` in the function opens that temp name.
+- The function binds the temp name and `<d>` exactly once each, and neither is a parameter of it.
+- Each part joined onto `<d>` opens with literal text and spells no separator, drive or parent step.
 
 Such a directory has an unpredictable name and is its owner's alone, so nobody can plant a link at a
-name inside it. That is the property the `mkstemp` form buys, reached another way. The arm then grades
-a small table of planted sources as well as the kit: a fixed name beside the destination, a temp
-outside the made directory, a destination outside it, and a second `open`. A prototype refused all four
-and admitted the four carried copies. The message opens with the fault count and is not cut.
+name inside it. That is the property the `mkstemp` form buys, reached another way. Without the last two
+conditions, a join with a parent step or a rebound directory name would leave the made directory and
+still pass.
+
+The arm then grades a small table of planted sources as well as the kit. One is safe and admitted. Six
+are refused:
+
+- a fixed name beside the destination;
+- a temp outside the made directory;
+- a destination outside it;
+- a second `open`;
+- a join that climbs out of the made directory;
+- a made directory's name bound again.
+
+A prototype of the first three conditions refused the first four and admitted the four carried copies.
+The message opens with the fault count and is not cut.
 
 ### The two writers
 
@@ -206,6 +225,8 @@ Each new function carries a docstring whose first sentence is its purpose.
 - `tools/run-gates/verdict_flow.py`
 - `tools/run-gates/fixtures/measure-legs/churn.py`
 - `tools/run-gates/README.md`
+- `help/measure-legs.md`, the profiler's user page
+- `memory/map/generated/symbols.json`, generated, which lists the new functions
 
 ### Alternatives rejected
 
@@ -226,7 +247,7 @@ Each new function carries a docstring whose first sentence is its purpose.
 ## 5. Production-readiness checklist
 
 - security — two fixed temp names go, and both records are created owner-only. The rename rule widens
-  by one form, and four planted sources hold it.
+  by one form, and six planted sources hold it.
 - perf / scale — one extra kernel call per leg per census tick, and no spawn. The turnstile arm runs
   about ten seconds longer than at BASE, well inside the leg's ceiling.
 - error / empty / loading states — an unreadable job list falls back to the walk and says so once.
@@ -235,7 +256,9 @@ Each new function carries a docstring whose first sentence is its purpose.
 - testing — the arms in section 7, each probed alone.
 - migration — none. The record's fields keep their names; `ts_queued`, `ts_wait_s` and `foreign` read
   truer.
-- user docs — the profiler section of `tools/run-gates/README.md`. No page under `help/` covers it.
+- user docs — the profiler section of `tools/run-gates/README.md`, and `help/measure-legs.md`, the
+  profiler's user page. That page says how a leg's processes are found and what the printed
+  `JOB LIST UNREAD` line means.
 
 ## 6. Acceptance criteria
 
@@ -248,22 +271,23 @@ probe calls `cmd_selftest`.
   `test_leg_trees` runs over planted rows, a listed id with no row and one older than the root are both
   left out.
   Red when: the tree is the parent walk alone, or a listed id is added without the two tests.
-- **AC2** — When a driver calls `test_turnstile_run`, its four checks print `ok`. In that run's
-  `census.tsv` the ticket cell ends in the leg's index and never `foreign`, and at the ticks that show
-  the ticket the `roots` cell names no process of the leg.
-  Red when: the job list is dropped, where the wait reads `0.0`, or the trees are left out of `own`.
-  cost: about 45 seconds.
+- **AC2** — When a driver calls `test_turnstile_run`, its five checks print `ok`. The fifth reads the
+  run's `census.tsv`: at the ticks that show the leg's ticket, the `roots` cell names no process of the
+  leg. In that file the ticket cell ends in the leg's index and never `foreign`.
+  Red when: the job list is dropped, where the wait reads `0.0`, or the trees are left out of `own`,
+  where the fifth check fails and the other four pass.
+  cost: about 45 seconds (PINNED, 2026-12-23).
 - **AC3** — When a driver calls `test_stall_run`, `AC7 the job veto` prints `ok`, and at least one
   window of the churn leg reads a tree delta under 0.5 and a job delta over 0.5. With the churn leg
   replaced by `steady.py`, the arm fails and its message holds `tree_delta`.
   Red when: the unexercised message names no window, or the churn parent's CPU carries the delta.
-  cost: about 60 seconds a run.
+  cost: about 60 seconds a run (PINNED, 2026-12-23).
 - **AC4** — When a driver calls `test_turnstile_key`, every check prints `ok` with
   `profile_bar.resolve_bash` answering the bash launcher under Git's own `bin` folder.
   Red when: the arm empties `PATH` instead, or `resolve_turnstile_dir` keeps a spelling it could not
   convert.
-- **AC5** — When a driver calls `read_rename_faults` over the four planted sources of section 4, each
-  returns at least one fault, and over `init_owned_tempdir` it returns none.
+- **AC5** — When a driver calls `read_rename_faults` over the six planted sources section 4 lists as
+  refused, each returns at least one fault, and over `init_owned_tempdir` it returns none.
   Red when: the private form admits a temp or a destination outside the made directory.
 - **AC6** — When a driver calls `test_write_atomic_temp`, every check prints `ok`. With one
   `os.replace` of `verdict_flow.py` put back on a fixed name in a scratch copy of the kit, the rename
@@ -279,7 +303,7 @@ probe calls `cmd_selftest`.
 
 ## 7. Gates
 
-`measure-legs selftest` · `process-monitor census selftest` · `profile-bar selftest` · `lexicon naming predicates`
+`measure-legs selftest` · `process-monitor census selftest` · `profile-bar selftest` · `lexicon naming predicates` · `recall floor` · `recall floor arms`
 
 New arm: tools/run-gates/measure_legs.py --selftest · covers AC1 · `test_leg_trees`, planted rows and a planted id list; staged by returning the walk alone · none
 New arm: tools/run-gates/measure_legs.py --selftest · covers AC2 · `test_turnstile_run` with the ticket-bound holder; staged by an empty `members` map · none
@@ -297,6 +321,15 @@ none
 
 - rev-1 · 2026-12-23 · initial draft, from the build's brief, item 4, the held job's log and the probes
   section 4 names.
+- rev-2 · 2026-12-24 · §4 · §5 · §6 AC2 AC5 · §7 · under the fold record
+  `2026-12-24-prompt-TOOL-dSteadyBar-4-fold`, folds
+  `2026-12-23-build-TOOL-dSteadyBar-4-deviation-5` (additive): the profiler's help page is touched, in §5 and in
+  Files touched; `2026-12-23-build-TOOL-dSteadyBar-4-deviation-6` (additive): AC2's arm has a fifth check, on the
+  `roots` cell; `2026-12-23-build-TOOL-dSteadyBar-4-deviation-7` (stricter): the private rename form needs names bound
+  once and plain joined parts, and two more planted sources hold it, which §5 and AC5 count; and
+  `2026-12-23-build-TOOL-dSteadyBar-4-deviation-8` (additive): Files touched gains the generated symbol list,
+  and §7 the two legs that path trips. The figures the pinned-facts arm named, in §2, §4, §6 and §10, carry PINNED
+  on their lines, and none changes. No criterion's label or number moves.
 
 ## 10. Reuse audit
 
@@ -308,6 +341,7 @@ list no existing seam fits: no file under `tools/` reads `JobObjectBasicProcessI
 
 `gotchas.py --for-paths` over the four files selects `subprocess-resolves-a-different-shell`, which is
 the AC11 cause, and `fixture-passes-by-finding-nothing`, which the planted cases and staged breaks
-answer. The recall query timed out on node d after 100 seconds, so its hits are not recorded.
+answer. The recall query timed out on node d after 100 seconds (PINNED, 2026-12-23), so its hits are not
+recorded.
 
 Recall terms used: measure_legs turnstile ticket holder scan_leg_trees build_walk job-object exec msys_ppid ts_wait_s
