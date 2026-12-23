@@ -45,7 +45,10 @@ reference; this page is the short version.
 4. **The handoff renderer joins them.** `handoff.py render` writes one prompt file under the build's
    `prompts/` folder, with `## Role` and then `## Task`, filled from the card, the build's brief and
    any `--input` values. A spec writer's task also carries the brief's `## The prompt`, the owner's
-   own words, as its `brief:prompt` block. A role reading `upstream:rows?` is handed, beside any
+   own words, as its `brief:prompt` block. Every shipped role that reads the brief is also handed its
+   `### Limitations`, word for word, as its `brief:limitations` block. When the brief has none, or
+   still holds the skeleton's placeholder there, the task names `brief:limitations` as not supplied
+   and renders all the same. A role reading `upstream:rows?` is handed, beside any
    `--input`, the rows file `--upstream` names: the commitments its upstream items established, which
    the loop kit's `upstream.py rows` prints, then the line telling the agent to answer each row
    `used`, `bypassed` or `not-applicable` in its return. Without `--upstream` the task names the key as

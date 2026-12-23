@@ -7,7 +7,7 @@ workflow: research
 layer: layer.roles
 acts-as: item
 shapes: single, twin
-reads: field.input.question, field.brief.goal?, field.brief.non-goals?
+reads: field.input.question, field.brief.goal?, field.brief.non-goals?, field.brief.limitations?
 writes: none
 rules: reuse, verify, class, memory
 mandatory: no — when no seam decides a design

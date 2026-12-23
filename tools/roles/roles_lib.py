@@ -47,7 +47,7 @@ KIT_ROLES_VERSION = "1.34"
 #: committed blob, so it stays one literal.
 READ_FAMILIES = {"task": ("title", "goal", "in", "out", "todo", "reuse", "acceptance", "gates"),
                  "card": ("route", "records", "classes", "read", "open", "reuse"),
-                 "brief": ("prompt", "goal", "items", "acceptance", "gates", "non-goals"),
+                 "brief": ("prompt", "goal", "items", "acceptance", "gates", "non-goals", "limitations"),
                  # `work-order`, the destination's resolved work order, is filled only by `handoff.py render
                  # --for <role>`, never by an `--input` (TOOL-dBoundRoles-4 S1)
                  "input": ("spec", "diff", "question", "prompt", "work-order"),

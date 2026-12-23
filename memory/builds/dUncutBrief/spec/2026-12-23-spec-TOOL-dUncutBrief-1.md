@@ -1,11 +1,14 @@
 # TOOL-dUncutBrief-1 — a brief's limitations join the `reads` vocabulary, and each role that reads a brief is handed them
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node d · Tier-2 · base de682d1f · streams tooling · order 1
+**Status:** CLOSED · rev-1 · 2026-12-24 · node d · Tier-2 · base de682d1f · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-dUncutBrief-1-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dUncutBrief-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-24-build-TOOL-dUncutBrief-1-deviation-1.md](../build/2026-12-24-build-TOOL-dUncutBrief-1-deviation-1.md) | deviation | — |
+| [2026-12-24-build-TOOL-dUncutBrief-1-widen-1.md](../build/2026-12-24-build-TOOL-dUncutBrief-1-widen-1.md) | widen | — |
 | [2026-12-23-prompt-TOOL-dUncutBrief-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dUncutBrief-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dUncutBrief-1-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dUncutBrief-1-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dUncutBrief-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dUncutBrief-1-brief.md) | research | TOOL-dUncutBrief-2 |

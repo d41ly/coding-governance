@@ -50,11 +50,11 @@ ids TOOL-dUncutBrief-1 TOOL-dUncutBrief-2
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dUncutBrief-1 — a brief's limitations join the `reads` vocabulary, and each role that reads a brief is handed them](spec/2026-12-23-spec-TOOL-dUncutBrief-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-dUncutBrief-1 — a brief's limitations join the `reads` vocabulary, and each role that reads a brief is handed them](spec/2026-12-23-spec-TOOL-dUncutBrief-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-24 |
 | [TOOL-dUncutBrief-2 — a `text` field of a `key: value` return is read with every line it was written with](spec/2026-12-23-spec-TOOL-dUncutBrief-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 5 bound to this build, across 2 record folder(s).
+Records: 8 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -84,5 +84,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-23-prompt-TOOL-dUncutBrief-2-2-spec-writer.md`, `2026-12-23-prompt-TOOL-dUncutBrief-2-1-prompt-writer.md` and 3 more under prompts/ |
+| deviation | `2026-12-24-build-TOOL-dUncutBrief-1-deviation-1.md` |
+| widen | `2026-12-24-build-TOOL-dUncutBrief-1-widen-1.md` |
+| logs | `2026-12-24-build-TOOL-dUncutBrief-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/dUncutBrief/card` |
 <!-- /gen:build-routes -->
