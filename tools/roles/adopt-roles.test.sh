@@ -2574,6 +2574,12 @@ check_arm "arm 40 AC2 the orienter's typed question planting an anchor the order
 # ----             `--build` it is not asked. The runtime kit is a stub `lifecycle.py` here, whose verb is its own kit's
 # ----   nopolicy  with no policy kit beside the roles kit the posture is unread
 # ----   flag      `--attended` is no flag of the door
+# ----   window    TOOL-dFurnishedOrders-26 AC1 to AC4: with `--since`, a launching turn before it reads away, though it
+# ----             attends without the flag; a later owner turn attends, naming its time; later keepalive fires, and an
+# ----             owner turn half a second after a start spelled `.000Z`, read away; a line whose time does not parse
+# ----             is counted, the run-log kit a stub there; and a value that is no UTC stamp exits 2 naming the flag.
+# ----             Its failing case, owed at the close over the suite: `if start:` read as `if False:` in
+# ----             `roles_lib.py`, under which window prints 0
 # ---- Its failing case, owed at the close over the suite: `return True, "unread: ` read as `return False, "unread: ` in
 # ---- `roles_lib.py`, under which turns, override and nopolicy print 0. WHAT IT DOES NOT CHECK: a policy read that
 # ---- refuses for an away question, a RolesError the door prints and exits 2 on.
@@ -2654,6 +2660,24 @@ life.write_text(stub + "print(\"announce\")\n", encoding="utf-8")
 got = [(door(*fork, "--build", "tFix"), "owner · attendance=announce"), (door(*fork), away)]
 life.write_text(stub + "print(\"life - refused\")\nsys.exit(2)\n", encoding="utf-8")
 say("override", *got, (door(*fork, "--build", "tFix"), unread))
+T1 = "2026-01-01T00:01:30Z"
+late = "no owner turn since "
+gone = "resolve · away: attendance=unattended, " + late + T1
+turns("go")
+got = [(door(*fork, "--since", T1), gone), (door(*fork), "owner · owner-turn typed")]
+turns("go", "hold on")
+got.append((door(*fork, "--since", T1), "owner · owner-turn typed at 2026-01-01T00:02:00Z"))
+turns("go", "wake", "wake")
+got.append((door(*fork, "--since", T1), gone))
+path = turns("go", "hold on")
+path.write_text(path.read_text(encoding="utf-8").replace("00:02:00.000Z", "00:02:00.500Z"), encoding="utf-8")
+roles_lib._POLICY_ANSWERS.clear()   # this process read the announce posture above
+half = "2026-01-01T00:02:00.000Z"
+got.append(((0, "%s · %s" % roles_lib.derive_attended(fx, sid, since=half)), "False · away: attendance=unattended, " + late + half))
+bad = [door(*fork, "--since", v) for v in ("yesterday", "", "2026-1-1T00:01:30Z", half)]
+(policy.with_name("runlog") / "runlog.py").write_text("print(\"not-a-time owner typed\\n2026-01-01T00:02:00Z keepalive\")\n", encoding="utf-8")
+got.append((door(*fork, "--since", T1), gone + " (1 unparsed)"))
+say("window", *got, ((int(any(rc != 2 or out or "--since" not in err for rc, out, err in bad)), "refused"), "refused"))
 policy.rename(policy.with_name("away"))
 say("nopolicy", (door(*fork), unread))
 rc, out, err = door(*fork, "--attended")
@@ -2674,11 +2698,13 @@ check_arm "arm 41 attendance AC1 AC3 a value adding ask-live attends over a keep
    "$([[ $A41 == *'posture 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 41 attendance AC1 a build's override is the value in force, and a refused read attends" \
    "$([[ $A41 == *'override 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 41 attendance window AC1 AC2 AC3 AC4 only an owner turn after --since attends, and a bad stamp exits 2" \
+   "$([[ $A41 == *'window 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 41 attendance AC1 with no policy kit the posture is unread, so the owner attends" \
    "$([[ $A41 == *'nopolicy 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 41 attendance AC3 --attended is no flag of the door" \
    "$([[ $A41 == *'flag 1'* ]] && echo 1 || echo 0)"
-[ "$A41" = $'default 1\nvalue 1\nowner 1\nunknown 1\nturns 1\nposture 1\noverride 1\nnopolicy 1\nflag 1' ] || printf '    %s\n' "${A41//$'\n'/$'\n'    }"
+[ "$A41" = $'default 1\nvalue 1\nowner 1\nunknown 1\nturns 1\nposture 1\noverride 1\nwindow 1\nnopolicy 1\nflag 1' ] || printf '    %s\n' "${A41//$'\n'/$'\n'    }"
 
 # ---- arm 42 (TOOL-dBoundRoles-47 AC1): one criterion across the fence, the strip and the graded text. One backticked
 # ---- `record:` span the order does not hand, planted in a typed `--input question=` and in the prose of the scratch

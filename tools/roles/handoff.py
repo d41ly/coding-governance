@@ -22,7 +22,7 @@
     python handoff.py check-return < <SubagentStop hook payload>
     python handoff.py check-return-file --role <slot> --file <return file> [--object]
     python handoff.py return-schema --role <slot> [--upstream <rows file>] [--part rows]
-    python handoff.py owner-question --kind <fork|owner-gate|ratification|owner-write|refusal> [--build <slug>] [--session <sid>]
+    python handoff.py owner-question --kind <fork|owner-gate|ratification|owner-write|refusal> [--build <slug>] [--session <sid>] [--since <utc>]
     python handoff.py route-refusal --return <return file> [--budget-spent]
     python handoff.py route-repair --return <return file> --build <slug> [--row <n> [--asks <file>] [--id <ask id> --filed <date>]]
     python handoff.py agent-return --agent <agent id> [--session <file>]
@@ -4007,7 +4007,8 @@ def main(argv):
     oq = sub.add_parser("owner-question")
     oq.add_argument("--kind", required=True)
     oq.add_argument("--build", help="the build whose attendance override is read; the policy value without it")
-    oq.add_argument("--session", help="the session whose newest turn is read, default this one")
+    oq.add_argument("--session", help="the session whose turns are read, default this one")
+    oq.add_argument("--since", help="the run's start, YYYY-MM-DDTHH:MM:SSZ: only an owner turn after it attends")
     rr = sub.add_parser("route-refusal")
     rr.add_argument("--return", dest="return_file", required=True)
     rr.add_argument("--budget-spent", action="store_true")
@@ -4065,6 +4066,13 @@ def main(argv):
             sent[name] = value
         if "question" not in sent:
             ap.error("send takes --input question=<file>")
+    if a.verb == "owner-question" and a.since is not None:
+        try:
+            since = datetime.datetime.strptime(a.since, "%Y-%m-%dT%H:%M:%SZ").isoformat() + "Z"
+        except ValueError:
+            since = None
+        if since != a.since:   # strptime takes an unpadded field, which the round trip refuses
+            ap.error("--since '%s' is not a UTC stamp, YYYY-MM-DDTHH:MM:SSZ" % a.since)
     if a.verb == "route-repair":
         if not SLUG_RE.match(a.build):
             ap.error("--build '%s' is not a slug of letters" % a.build)
@@ -4226,7 +4234,7 @@ def main(argv):
         # source `derive_attended`'s, and holding no rule of its own; a refusal, an unknown kind included, exits 2
         # naming it. No flag says whether the owner attends (TOOL-dFurnishedOrders-16 S3).
         try:
-            attended, source = lib.derive_attended(root, a.session, a.build)
+            attended, source = lib.derive_attended(root, a.session, a.build, a.since)
             answer = lib.resolve_owner_question(a.kind, attended, root)
             sys.stdout.buffer.write(("%s · %s\n" % (answer, source)).encode("utf-8"))
         except lib.RolesError as e:

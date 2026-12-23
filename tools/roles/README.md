@@ -1109,6 +1109,13 @@ followed by a `### repair:<ask id>` block. The block's fact line is keyed by the
 every spawn. The carry ends when the ask is CLOSED or WONTDO. A verb that does not answer carries nothing and
 leaves one `repairs unread:` note. `facts`, and so the unit harness that takes its output, carries no repair.
 
+## Who answers an owner question
+
+`python handoff.py owner-question --kind <kind> [--build <slug>] [--session <sid>] [--since <utc>]` prints `<answer> ·
+<source>`: `run.on-owner-question`'s answer while the owner is away, `owner` while he attends, `roles_lib.derive_attended`'s
+reading. With `--since`, the run's start as `YYYY-MM-DDTHH:MM:SSZ`, he attends only by a turn after the run started, never by
+the prompt that launched it, unless the `attendance` value in force adds `ask-live`; a value of another shape exits 2.
+
 ## The `/build` Skill
 
 `bash adopt-roles.sh --scaffold | --check` renders `SKILL.template.md` into
