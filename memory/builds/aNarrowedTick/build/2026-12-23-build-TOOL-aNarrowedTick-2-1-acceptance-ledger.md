@@ -96,11 +96,11 @@ this section and one above it differ, this one is the later. Deviations 3, 4 and
 - seen-red — `runtime owner fixtures` — red `89f7917d05` — green `89f7917d05` — L5, `--mail read` made to exit 2: `stopped-dry` red, `--mail read project exited 2`
 - seen-red — `runtime owner fixtures` — red `89f7917d05` — green `89f7917d05` — AC9 as it stands now, a push for every kind and above the `turn-end-only` test: `stopped-turn-end` red on the stop under `turn-end-only` and on the fork
 - seen-red — `runtime owner fixtures` — red `89f7917d05` — green `89f7917d05` — M2, the exit read before the `mail — posted` line, as it stood: `stopped-tick` red on the row of the verb that dies after its post, `fxLim` logged as `session-stop-unreported`
-- seen-red — `runtime owner fixtures` — red `89f7917d05` — green `89f7917d05` — M3, in that same run, the owner's transcript not dated ahead and the presence bound cut to 1 s: `stopped-tick` red on the presence row
-- seen-red — `runtime owner fixtures` — red `89f7917d05` — green `89f7917d05` — M3, `PUSHED_WHILE_PRESENT` emptied with that bound at 1 s, so the tick outlasts it: `stopped-tick` red on the push rows of AC1 and AC2
+- seen-red — `runtime owner fixtures` — red `89f7917d05` — green `89f7917d05` — M3, in that same run, the owner's transcript not dated ahead and the presence bound cut to one second: `stopped-tick` red on the presence row
+- seen-red — `runtime owner fixtures` — red `89f7917d05` — green `89f7917d05` — M3, `PUSHED_WHILE_PRESENT` emptied with that bound at one second, so the tick outlasts it: `stopped-tick` red on the push rows of AC1 and AC2
 - seen-red — `runtime owner fixtures` — red `89f7917d05` — green `89f7917d05` — AC3 over one build, in that same run, the key made the newest error's stamp: `stopped-tick` red on the second tick, which raises again
 
-The presence bound of 1 s stands in for a tick slower than the shipped bound, so no run had to wait that long. The two
+The presence bound of one second stands in for a tick slower than the shipped bound, so no run had to wait that long. The two
 copies that staged a break of `stopped-tick` ran under a longer tick bound, and the first of them ran one tick, not three.
 
 **Not built.** The arm of L3 for an install without `owner_items.py`: a kit resolves once for the whole install, so no
@@ -123,8 +123,8 @@ case gained a tick. The ceiling stays as it was, and is the close's to judge.
 **Existing cases over the changed push path and mailbox read**, run by `--case` and green: `push-push-when-away`,
 `push-turn-end-only`, `push-push-items-and-parks`, `push-token`, `notify-dependents`, `project-expired`,
 `project-recipient`, `answer-no-tty`, `silence-remind-then-park`, `silence-apply-recommendation`, `question-no-policy`
-and `core-only`. `owner-deadline` was red on two rows of AC13 at this load: its planted deadline of 108 s
-(PINNED 2026-12-23) had passed before the decide that must come first. The same code in a scratch copy with that deadline
+and `core-only`. `owner-deadline` was red on two rows of AC13 at this load: its planted
+deadline of 108 s (PINNED 2026-12-23) had passed before the decide that must come first. The same code in a scratch copy with that deadline
 at 720 s (PINNED 2026-12-23) was green on every row, so the red is the load's.
 
 **Owed.** As above, and the leg `install-prefix (shipped surface)`, whose two sites are gone.

@@ -1,6 +1,6 @@
 # TOOL-aNarrowedTick-1 — the node tick takes a build to serve, and `run.py` passes the one it was given
 
-**Status:** SPECCED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446a025 · streams tooling · order 1 · closes TOOL-aCountedHours-28
+**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446a025 · streams tooling · order 1 · closes TOOL-aCountedHours-28
 
 <!-- gen:spec-records -->
 
@@ -15,6 +15,8 @@
 | [2026-12-23-prompt-TOOL-aNarrowedTick-1-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-1-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-1-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-1-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-1-4-builder.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-1-4-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-aNarrowedTick-1-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-1-5-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aNarrowedTick-1-6-builder.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-1-6-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-1-brief.md) | research | TOOL-aNarrowedTick-2 |
 | [2026-12-23-review-TOOL-aNarrowedTick-1-closing-diff-round1.md](../reviews/2026-12-23-review-TOOL-aNarrowedTick-1-closing-diff-round1.md) | diff-review | TOOL-aNarrowedTick-2 |
 

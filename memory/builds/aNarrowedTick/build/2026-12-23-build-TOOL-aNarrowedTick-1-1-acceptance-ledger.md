@@ -53,7 +53,11 @@ gave the green on every row.
   supervisor's own goes to `run_fence`, which ends its acts and the supervisor. A driver that logged its calls saw one
   read, `--lease status build fx`, under `--build fx`, and `--claims` and then one status read a lease with no
   `--build`. A read that failed printed `not checked` and started nothing. AC7's count of four lease reads a start
-  predates this, and AC7 was not timed again. Deviation 2 records the departure from the spec.
+  predates this. The departure from the spec is deviation 2.
+- AC7, timed again by the driver after both fix passes — four dry runs at full machine load took
+  71, 69, 64 and 61 s (PINNED 2026-12-23), so its bound of 60 s (PINNED 2026-12-23) is MISSED at this load. Each printed the one
+  line about dFurnishedOrders and started nothing. A trace puts 49 s of the 61 (PINNED 2026-12-23) in the driver's one lease
+  read, dozens of process starts, while a bare `git rev-parse` took 859 ms (PINNED 2026-12-23) here. TOOL-aNarrowedTick-3 carries the rest.
 - Existing cases whose path changed, run again and green: `whole-tick`, `start`, `spike-failed`, `follow`, `two-drivers`
   and `hosted-act` of `run.py`, and `stopped-tick` and `stopped-dry` of `owner_fixture.py`. The real driver answered the one
   read in two scratch worlds: with no lease the tick printed the no-lease line, and with a live one `would start (dry-run)`.

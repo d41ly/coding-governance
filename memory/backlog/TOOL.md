@@ -85,9 +85,7 @@ Cite ids, never line numbers.
 | [TOOL-aCountedHours-19](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | SHOW WHAT MAIN CHANGED UNDER A RUNNING BUILD'S OWN FOLDER on each full… |
 | [TOOL-aCountedHours-20](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | SMALL TEXT AND GUARD FIXES. The JSON answer in each role's Return… |
 | [TOOL-aCountedHours-21](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | ONE COMMAND FOR THE FOUR SPEC CHECKS a spec writer runs |
-| [TOOL-aCountedHours-22](../builds/aCountedHours/BACKLOG.md) | SPECCED | LOW | TOOL-aNarrowedTick-2 | 2026-12-22 | TELL THE OWNER WHEN A RUN'S LAST EVENT IS A LOGIN OR LIMIT ERROR, from… |
 | [TOOL-aCountedHours-24](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | OWNER DECISION. DROP THE PROMPT-WRITER STEP through prompts.author, and… |
-| [TOOL-aCountedHours-28](../builds/aCountedHours/BACKLOG.md) | SPECCED | HIGH | TOOL-aNarrowedTick-1 | 2026-12-22 | STARTING ONE BUILD MUST NOT WALK OR DRIVE THE OTHERS. run.py runs the… |
 | [TOOL-aCountedHours-32](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | THE ROLE GATE READS A POWERSHELL ASSIGNMENT AS A COMMAND NAME. A role… |
 | [TOOL-aCountedHours-34](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | TWO PROMPT WRITERS AT ONCE MUST NOT WRITE ONE FILE. derive_prompt_name… |
 | [TOOL-aCountedHours-40](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-23 | THE QUICK CHECK'S FORK COUNT READS LOW. It scans the touched shell… |
@@ -236,6 +234,11 @@ Cite ids, never line numbers.
 | [TOOL-aNamedGesture-2](../builds/aNamedGesture/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | the kickoff manifest's last-audit stamp read 2026-08-26T10:10:00+03:00… |
 | [TOOL-aNamedWedge-3](../builds/aNamedWedge/BACKLOG.md) | OPEN | HIGH | — | 2026-12-16 | A PLACED BUILD DEADLOCKS ITS OWN SESSION ONCE A ROUTE IS APPENDED.… |
 | [TOOL-aNamedWedge-4](../builds/aNamedWedge/BACKLOG.md) | OPEN | MED | — | 2026-12-16 | THE AWK-LISTING SCALAR PARSER IS AN OPEN GRAMMAR. Three review rounds… |
+| [TOOL-aNarrowedTick-3](../builds/aNarrowedTick/BACKLOG.md) | OPEN | MED | — | 2026-12-23 | A SCOPED START STILL TAKES ABOUT A MINUTE ON A LOADED NODE. run.py… |
+| [TOOL-aNarrowedTick-4](../builds/aNarrowedTick/BACKLOG.md) | OPEN | HIGH | — | 2026-12-23 | THE TICK OWN RAISES CARRY NO SESSION ID. resume-tick.sh runs… |
+| [TOOL-aNarrowedTick-5](../builds/aNarrowedTick/BACKLOG.md) | OPEN | LOW | — | 2026-12-23 | THE FLEET TAG IS READ FROM THE WORKING FOLDER FIRST. resolve_fleet_tag… |
+| [TOOL-aNarrowedTick-6](../builds/aNarrowedTick/BACKLOG.md) | OPEN | MED | — | 2026-12-23 | THE DRIVER PRINTS THE REMOTE URL WITH ITS CREDENTIAL. A failed fetch… |
+| [TOOL-aNarrowedTick-7](../builds/aNarrowedTick/BACKLOG.md) | OPEN | MED | — | 2026-12-23 | THE OWNER FIXTURES CANNOT HOLD THEIR CEILING ON A LOADED NODE. The five… |
 | [TOOL-aNimbleMend-22](../builds/aNimbleMend/BACKLOG.md) | DEFERRED | LOW | TOOL-aClearedLedger-10 | 2026-11-13 | FOUR SUITES RAN PAST THEIR DECLARED COST BUDGETS AT THIS BUILD'S CLOSE.… |
 | [TOOL-aNimbleMend-28](../builds/aNimbleMend/BACKLOG.md) | OPEN | LOW | — | 2026-11-13 | THREE SUITES' FORK-IDIOM ROWS WERE RE-DECLARED UPWARD, NOT DRAINED.… |
 | [TOOL-aNumeralWarden-2](../builds/aNumeralWarden/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-10 | agent-cap's enclosing-opener walk is defeated by two nested wrappers or… |

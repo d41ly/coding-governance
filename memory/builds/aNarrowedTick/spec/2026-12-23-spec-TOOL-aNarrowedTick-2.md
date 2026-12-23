@@ -1,6 +1,6 @@
 # TOOL-aNarrowedTick-2 — the node tick reports a run stopped by a login or usage-limit error as one owner item
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a025 · streams tooling · order 2 · closes TOOL-aCountedHours-22 · ratified 2026-12-23
+**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a025 · streams tooling · order 2 · closes TOOL-aCountedHours-22 · ratified 2026-12-23
 
 <!-- gen:spec-records -->
 
@@ -17,12 +17,15 @@
 | [2026-12-23-build-TOOL-aNarrowedTick-2-widen-2.md](../build/2026-12-23-build-TOOL-aNarrowedTick-2-widen-2.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-1-brief.md) | research | TOOL-aNarrowedTick-1 |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aNarrowedTick-2-10-builder.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-10-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-2-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-2-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-3-researcher.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-3-researcher.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-4-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-4-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-5-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-5-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-6-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-6-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-7-builder.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-7-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-aNarrowedTick-2-8-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-8-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aNarrowedTick-2-9-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-9-prompt-writer.md) | log | — |
 | [2026-12-23-review-TOOL-aNarrowedTick-1-closing-diff-round1.md](../reviews/2026-12-23-review-TOOL-aNarrowedTick-1-closing-diff-round1.md) | diff-review | TOOL-aNarrowedTick-1 |
 
 <!-- /gen:spec-records -->
