@@ -1,12 +1,16 @@
 # TOOL-aSharpLatch-2 — two renders at one moment write two prompt files
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 2 · closes TOOL-aCountedHours-34
+**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 2 · closes TOOL-aCountedHours-34
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-aSharpLatch-2-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aSharpLatch-2-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-aSharpLatch-2-deviation-2.md](../build/2026-12-23-build-TOOL-aSharpLatch-2-deviation-2.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-aSharpLatch-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-brief.md) | research | TOOL-aSharpLatch-1 TOOL-aSharpLatch-3 |
+| [2026-12-23-prompt-TOOL-aSharpLatch-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-2-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aSharpLatch-2-2-builder.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-2-2-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 
