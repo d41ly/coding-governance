@@ -1,6 +1,6 @@
 # TOOL-dMendedShelf-7 — the playbook pins fixture spells its kit paths through the derived prefix
 
-**Status:** SPECCED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · advances TOOL-aCarriedStop-6
+**Status:** INPROGRESS · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · advances TOOL-aCarriedStop-6
 
 <!-- gen:spec-records -->
 
