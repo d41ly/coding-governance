@@ -15775,6 +15775,11 @@
     {
       "id": "cmd_up",
       "kind": "function",
+      "file": "tools/govkit/steps/conf_pins_home_dir.py"
+    },
+    {
+      "id": "cmd_up",
+      "kind": "function",
       "file": "tools/govkit/steps/conf_pins_to_ledger.py"
     },
     {
@@ -25003,6 +25008,11 @@
       "file": "tools/govkit/steps/adopter_rules_witness.py"
     },
     {
+      "id": "load_predecessor",
+      "kind": "function",
+      "file": "tools/govkit/steps/conf_pins_home_dir.py"
+    },
+    {
       "id": "load_preset",
       "kind": "function",
       "file": "tools/policy/presets.py"
@@ -25581,6 +25591,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/govkit/steps/adopter_rules_witness.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/govkit/steps/conf_pins_home_dir.py"
     },
     {
       "id": "main",

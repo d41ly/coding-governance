@@ -1,12 +1,15 @@
 # TOOL-dMendedShelf-5 — a counted pin's upgrade step makes the home directory its seed needs
 
-**Status:** INPROGRESS · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-dCalibratedLens-52
+**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-dCalibratedLens-52
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-dMendedShelf-5-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dMendedShelf-5-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-dMendedShelf-5-deviation-28.md](../build/2026-12-23-build-TOOL-dMendedShelf-5-deviation-28.md) | deviation | — |
+| [2026-12-23-build-TOOL-dMendedShelf-5-deviation-29.md](../build/2026-12-23-build-TOOL-dMendedShelf-5-deviation-29.md) | deviation | — |
+| [2026-12-23-build-TOOL-dMendedShelf-5-deviation-30.md](../build/2026-12-23-build-TOOL-dMendedShelf-5-deviation-30.md) | deviation | — |
 | [2026-12-23-build-TOOL-dMendedShelf-5-deviation-9.md](../build/2026-12-23-build-TOOL-dMendedShelf-5-deviation-9.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md) | research | TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11 |
 | [2026-12-23-prompt-TOOL-dMendedShelf-5-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-5-1-prompt-writer.md) | log | — |

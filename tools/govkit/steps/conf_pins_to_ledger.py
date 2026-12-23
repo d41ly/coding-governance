@@ -13,10 +13,7 @@ home and its seed are read through the ledger factory, so no shape is typed here
 THE UP. No conf, or no `<KEY>` line in it: exit 0, nothing written. Otherwise the before-image of the
 conf, `conf-scalar-pins.txt` and the population's home is written through `write_before_image`, then:
   * a COUNTED pin's population is seeded at the target's HEAD by memory-tree's `legacy_ledger.py seed
-    --population <name>`, run from gov's copy with the target as its working directory. The up first
-    creates the home's parent directory where it is absent, since the seed refuses a home with no
-    directory and never makes one; a down, or a refused up, leaves that directory empty, which git
-    does not track and a tree compare over files does not read (TOOL-dMendedShelf-5). A seed that
+    --population <name>`, run from gov's copy with the target as its working directory. A seed that
     does not print `armed` or `present` refuses the up, restoring the home, so the key and its row stay
     in place and the bound is never lost (exit 1, nothing written);
   * a FOLDED pin's home is removed where the conf assigns the key blank, so its checks stay off as the
@@ -186,10 +183,6 @@ def cmd_up(cr, target, key):
                 after[pins_rel] = drained
         home = target / reg.home
         if how == COUNTED:
-            # The seed refuses a home whose directory is absent (`check_home_admitted`'s `no directory`
-            # arm) and never creates one, and `write_after`'s sibling temp file needs it too: a target
-            # from a release older than that directory has none (TOOL-dMendedShelf-5 S1).
-            home.parent.mkdir(parents=True, exist_ok=True)
             armed = cr.LL.read_home_state(home) == "armed"
             after[reg.home] = home.read_bytes() if before is not None and armed else derive_seeded_home(cr, target, reg)
         elif how == FOLDED and read_conf_blank(conf_was, key) and (before is not None and reg.home in before

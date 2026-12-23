@@ -6098,7 +6098,8 @@ STEP_RUN_EXEMPT = tuple((prog, verb, _UNRUN, "2026-12-14", "TOOL-dLinkedLibrary-
     ("kickoff_facts_to_overlay.py", "up"), ("kickoff_facts_to_overlay.py", "down"),
     ("kickoff_facts_to_overlay.py", "witness"),
     ("python_floor.py", "down"),
-))
+)) + (("conf_pins_home_dir.py", "up", "its counted pins' `-2` up runs the frozen conf_pins_to_ledger.py up, which "
+       "no arm of this suite spawns; the upgrade walk's up case runs it", "2026-12-23", "TOOL-dMendedShelf-5"),)
 
 
 def derive_unrun_steps(phases, seen, exempt) -> list[str]:
