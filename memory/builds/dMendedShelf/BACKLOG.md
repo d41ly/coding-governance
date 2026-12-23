@@ -7,3 +7,5 @@
 ## Dispositions
 - SEV · TOOL-dMendedShelf-13 · HIGH · TOOL-aCarriedStop-6 stays open on this ask: the held job kills the suite at the default prefix until the row is re-priced
 - SEV · TOOL-dMendedShelf-14 · HIGH · TOOL-dQuietDisk-49 stays open on this ask: the held job kills the suite at its 566s bound (DERIVED from run 51049694464's held log line) until the row is re-priced
+- KEEP · TOOL-dMendedShelf-13 · awaiting the owner of tools/run-gates/
+- KEEP · TOOL-dMendedShelf-14 · awaiting the owner of tools/run-gates/
