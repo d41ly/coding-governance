@@ -6,7 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md) | log | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 |
+| [2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md) | log | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 TOOL-dSteadyBar-12 |
 | [2026-12-23-build-TOOL-dSteadyBar-8-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dSteadyBar-8-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-dSteadyBar-8-deviation-12.md](../build/2026-12-23-build-TOOL-dSteadyBar-8-deviation-12.md) | deviation | — |
 | [2026-12-23-build-TOOL-dSteadyBar-8-deviation-13.md](../build/2026-12-23-build-TOOL-dSteadyBar-8-deviation-13.md) | deviation | — |

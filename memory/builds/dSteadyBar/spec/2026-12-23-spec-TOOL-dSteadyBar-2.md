@@ -1,16 +1,17 @@
 # TOOL-dSteadyBar-2 — three legs name the feature they test, and the verdict plants' fixture holds the whole policy reader
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 2 · closes TOOL-aLevelledCopy-17
+**Status:** CLOSED · rev-2 · 2026-12-24 · node d · Tier-2 · base e0f261ed · streams tooling · order 2 · closes TOOL-aLevelledCopy-17
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md) | log | TOOL-dSteadyBar-1 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 |
+| [2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md) | log | TOOL-dSteadyBar-1 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 TOOL-dSteadyBar-12 |
 | [2026-12-23-build-TOOL-dSteadyBar-2-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dSteadyBar-2-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-dSteadyBar-2-deviation-3.md](../build/2026-12-23-build-TOOL-dSteadyBar-2-deviation-3.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md) | research | TOOL-dSteadyBar-1 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 |
 | [2026-12-24-prompt-TOOL-dSteadyBar-2-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-2-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dSteadyBar-2-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-2-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dSteadyBar-2-fold.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-2-fold.md) | research | — |
 | [2026-12-24-review-TOOL-dSteadyBar-1-closing-diff-round1.md](../reviews/2026-12-24-review-TOOL-dSteadyBar-1-closing-diff-round1.md) | diff-review | TOOL-dSteadyBar-1 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 |
 
@@ -117,6 +118,10 @@ This unit mints no identifier. `feature.memory-tree-hygiene` is a tag other rows
 - `tools/gate-legs.json`, rendered
 - `tools/run-gates/verdict_backends.py`
 - `memory/guides/SESSION-KICKOFF.md`, its `last-audit` re-stamp: the manifest watches the leg manifest
+- `memory/builds/dSteadyBar/build/2026-12-23-build-TOOL-dSteadyBar-2-acceptance-ledger.md`, the unit's
+  acceptance ledger: hygiene check 23 refuses the closing commit without it
+- `memory/LIVE.md`, `memory/backlog/TOOL.md` and `memory/builds/dSteadyBar/README.md`, as the index
+  generator renders them on the status flip
 
 ### Rollout
 
@@ -129,18 +134,20 @@ One commit, before TOOL-dSteadyBar-6 is built.
 - **Adding `presets.py` to the list by name.** It greens the plants today and breaks them at the next
   import, as this one did.
 - **Copying every `.toml` file too.** Probed: with `kit.toml` present the fixture lander ran the kit's
-  generated-output rows and failed there, or outlived a 60 s bound.
+  generated-output rows and failed there, or outlived a 60 s bound (PINNED 2026-12-23).
 - **An ignore file in the fixture tree.** Not probed. It commits one more file into the fixture to say what
   one environment key says for every process the fixture starts.
 
 ## 5. Production-readiness checklist
 
 - security — N/A: no product write path changes. `verdict_backends.py` moves only in its `--fixture` half.
-- perf / scale — each mended plant now runs the lander to its verdict read. The four took 8 to 17 s each
-  (PINNED 2026-12-23). The logged suite step took 95 s of its 180 s bound (PINNED 2026-12-22).
+- perf / scale — each mended plant now runs the lander to its verdict read.
+  The four took 8 to 17 s each (PINNED 2026-12-23).
+  The logged suite step took 95 s of its 180 s bound (PINNED 2026-12-22).
 - error / empty / loading states — a policy kit that does not resolve still raises before any plant runs.
 - observability — a missed scenario still prints its exit, the exit owed and the names it lacked.
-- risks — the held bound: the two plants add a few seconds to a step with 85 s to spare.
+- risks — the held bound: the two plants add a few seconds to a step
+  with 85 s to spare (DERIVED: the step's bound less its logged time, both under perf / scale).
 - testing — §6 by direct runs of the module and the compare; the suite's own run is owed on the opt-in.
 - migration — N/A: no stored shape moves.
 - user docs — N/A: no user-facing behaviour changes.
@@ -178,6 +185,10 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft, grounded at `e0f261ed`, each red reproduced by probe.
+- rev-2 · 2026-12-24 · §4 · §5 · under the fold record `2026-12-24-prompt-TOOL-dSteadyBar-2-fold`, folds
+  `2026-12-23-build-TOOL-dSteadyBar-2-deviation-3` (additive): Files touched gains the acceptance ledger and
+  the three index renders. Three figures of §4 and §5 gain a pin on their own line, none changed. No scope
+  item or criterion moves.
 
 ## 10. Reuse audit
 

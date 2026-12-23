@@ -46,29 +46,29 @@ none
 
 | # | Unit | Status | Mechanism |
 |---|---|---|---|
-| 1 | `TOOL-dSteadyBar-1` | SPECCED | run-gates canary: the pass-legs arms' fixture bar reads TREE MOVED (closes TOOL-aLevelledCopy-18) |
-| 2 | `TOOL-dSteadyBar-2` | SPECCED | gov canary: the dossier leg claims and the verdict-backends plants (closes TOOL-aLevelledCopy-17) |
-| 3 | `TOOL-dSteadyBar-3` | SPECCED | run-gates evidence: the AC2 GATE_CAUSE arm (closes TOOL-dQuietDisk-52) |
-| 4 | `TOOL-dSteadyBar-4` | SPECCED | measure-legs selftest: AC6, AC7, AC11, AC15 (closes TOOL-dTrueNorth-101) |
-| 5 | `TOOL-dSteadyBar-5` | SPECCED | pre-push self-test: fixtures copy the whole policy reader, `presets.py` included (closes TOOL-aBriskPreflight-14, TOOL-aPairedSlots-17, TOOL-aPrimedIndex-12) |
-| 6 | `TOOL-dSteadyBar-6` | SPECCED | push-main self-test: arms 34, 37, 39, 40, 42, 43, 44, 58 (closes TOOL-aBriskPreflight-13, TOOL-aPairedSlots-16, TOOL-aPrimedIndex-11) |
-| 7 | `TOOL-dSteadyBar-7` | SPECCED | pre-push run-log line: the exit table and the bypass arms (closes TOOL-dTrackedAtlas-13) |
-| 8 | `TOOL-dSteadyBar-8` | SPECCED | python resolver: free names, refuse_wrong_shell coverage, the 2j bash scan (closes TOOL-aLevelledCopy-15) |
-| 9 | `TOOL-dSteadyBar-9` | SPECCED | line-length gate selftest: the budgets.enforce warn arm (closes TOOL-dCalibratedLens-49) |
-| 10 | `TOOL-dSteadyBar-10` | SPECCED | the census bounds its ps read in every mode (closes TOOL-dLinkedLibrary-131) |
-| 11 | `TOOL-dSteadyBar-11` | SPECCED | the shipped merge-loss check is armed on the ask's three accept cases (closes TOOL-dUnstuckLanding-26) |
-| 12 | `TOOL-dSteadyBar-12` | MISSING | the closing review's five mediums and two lows: the profiler's job list, the census kill, and the arms they lack |
+| 1 | `TOOL-dSteadyBar-1` | CLOSED | run-gates canary: the pass-legs arms' fixture bar reads TREE MOVED (closes TOOL-aLevelledCopy-18) |
+| 2 | `TOOL-dSteadyBar-2` | CLOSED | gov canary: the dossier leg claims and the verdict-backends plants (closes TOOL-aLevelledCopy-17) |
+| 3 | `TOOL-dSteadyBar-3` | CLOSED | run-gates evidence: the AC2 GATE_CAUSE arm (closes TOOL-dQuietDisk-52) |
+| 4 | `TOOL-dSteadyBar-4` | CLOSED | measure-legs selftest: AC6, AC7, AC11, AC15 (closes TOOL-dTrueNorth-101) |
+| 5 | `TOOL-dSteadyBar-5` | CLOSED | pre-push self-test: fixtures copy the whole policy reader, `presets.py` included (closes TOOL-aBriskPreflight-14, TOOL-aPairedSlots-17, TOOL-aPrimedIndex-12) |
+| 6 | `TOOL-dSteadyBar-6` | CLOSED | push-main self-test: arms 34, 37, 39, 40, 42, 43, 44, 58 (closes TOOL-aBriskPreflight-13, TOOL-aPairedSlots-16, TOOL-aPrimedIndex-11) |
+| 7 | `TOOL-dSteadyBar-7` | CLOSED | pre-push run-log line: the exit table and the bypass arms (closes TOOL-dTrackedAtlas-13) |
+| 8 | `TOOL-dSteadyBar-8` | CLOSED | python resolver: free names, refuse_wrong_shell coverage, the 2j bash scan (closes TOOL-aLevelledCopy-15) |
+| 9 | `TOOL-dSteadyBar-9` | CLOSED | line-length gate selftest: the budgets.enforce warn arm (closes TOOL-dCalibratedLens-49) |
+| 10 | `TOOL-dSteadyBar-10` | CLOSED | the census bounds its ps read in every mode (closes TOOL-dLinkedLibrary-131) |
+| 11 | `TOOL-dSteadyBar-11` | CLOSED | the shipped merge-loss check is armed on the ask's three accept cases (closes TOOL-dUnstuckLanding-26) |
+| 12 | `TOOL-dSteadyBar-12` | SPECCED | the closing review's five mediums and two lows: the profiler's job list, the census kill, and the arms they lack |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 11 unit(s) · node d · opened 2026-12-23 · streams tooling
+**Build status:** SPECCED · 12 unit(s) · node d · opened 2026-12-23 · streams tooling
 ids TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 TOOL-dSteadyBar-12
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-dSteadyBar-1 — the bar runner writes no bytecode into the tree it grades](spec/2026-12-23-spec-TOOL-dSteadyBar-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
-| [TOOL-dSteadyBar-2 — three legs name the feature they test, and the verdict plants' fixture holds the whole policy reader](spec/2026-12-23-spec-TOOL-dSteadyBar-2.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-23 |
+| [TOOL-dSteadyBar-2 — three legs name the feature they test, and the verdict plants' fixture holds the whole policy reader](spec/2026-12-23-spec-TOOL-dSteadyBar-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-24 |
 | [TOOL-dSteadyBar-3 — the evidence suite's GATE_CAUSE arm reads its leg's line, not the whole output file](spec/2026-12-23-spec-TOOL-dSteadyBar-3.md) | 3 | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dSteadyBar-4 — the gate profiler reads a leg's tree from its job, and its selftest's four reds are mended](spec/2026-12-23-spec-TOOL-dSteadyBar-4.md) | 4 | 2 | CLOSED | rev-2 | 2026-12-24 |
 | [TOOL-dSteadyBar-5 — the pre-push self-test copies the whole policy reader into its fixtures, and its three other reds follow](spec/2026-12-23-spec-TOOL-dSteadyBar-5.md) | 5 | 2 | CLOSED | rev-2 | 2026-12-24 |
@@ -78,15 +78,16 @@ ids TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL
 | [TOOL-dSteadyBar-9 — the line-length suite copies the whole policy reader into its fixture](spec/2026-12-23-spec-TOOL-dSteadyBar-9.md) | 9 | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dSteadyBar-10 — the census bounds its ps read with the shell alone, on every host](spec/2026-12-23-spec-TOOL-dSteadyBar-10.md) | 10 | 2 | CLOSED | rev-3 | 2026-12-24 |
 | [TOOL-dSteadyBar-11 — the merge-loss check is armed on the three accept cases of its ask](spec/2026-12-23-spec-TOOL-dSteadyBar-11.md) | 11 | 2 | CLOSED | rev-1 | 2026-12-24 |
+| [TOOL-dSteadyBar-12 — the census's ps dies on its bound whoever is stopped, the profiler reads a leg's job beside its scan, and the arms both lacked](spec/2026-12-24-spec-TOOL-dSteadyBar-12.md) | 12 | 2 | SPECCED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 62 bound to this build, across 4 record folder(s).
+Records: 68 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-dSteadyBar-1 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9.
+Ids no `spec-audit` record has ever named: TOOL-dSteadyBar-1 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-12.
 
-Ids whose spec moved past its audited revision: none — 0 of 11 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 12 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -104,6 +105,7 @@ Ids whose spec moved past its audited revision: none — 0 of 11 unit id(s) carr
 | 9 | `TOOL-dSteadyBar-9` | no |
 | 10 | `TOOL-dSteadyBar-10` | no |
 | 11 | `TOOL-dSteadyBar-11` | no |
+| 12 | `TOOL-dSteadyBar-12` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
@@ -118,7 +120,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-dSteadyBar-7-fold.md`, `2026-12-24-prompt-TOOL-dSteadyBar-6-fold.md` and 24 more under prompts/ |
+| briefs | `2026-12-24-prompt-TOOL-dSteadyBar-7-fold.md`, `2026-12-24-prompt-TOOL-dSteadyBar-7-1-prompt-writer.md` and 30 more under prompts/ |
 | reviews | `2026-12-24-review-TOOL-dSteadyBar-1-closing-diff-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-24-build-TOOL-dSteadyBar-10-deviation-16.md`, `2026-12-23-build-TOOL-dSteadyBar-8-deviation-15.md` and 14 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-dSteadyBar-8-red-fix-2.md`, `2026-12-23-build-TOOL-dSteadyBar-5-red-fix-1.md` |
