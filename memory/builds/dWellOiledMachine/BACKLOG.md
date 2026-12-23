@@ -78,3 +78,5 @@
 - KEEP · TOOL-dLinkedLibrary-33 · carried open past its build's close: its DEFERRED hold on TOOL-dLinkedLibrary-16 released when that target went terminal, and no unit closes it (TOOL-dWellOiledMachine-997)
 - KEEP · TOOL-dLinkedLibrary-34 · carried open past its build's close: its DEFERRED hold on TOOL-dLinkedLibrary-20 released when that target went terminal, and no unit closes it (TOOL-dWellOiledMachine-997)
 - KEEP · TOOL-dLinkedLibrary-36 · carried open past its build's close: its DEFERRED hold on TOOL-dLinkedLibrary-24 released when that target went terminal, and no unit closes it (TOOL-dWellOiledMachine-997)
+- SCOPE · TOOL-dWellOiledMachine-1018 · seen `tools/loop/position.py` matching `def check_mail_plant` run `python tools/loop/position.py --fixture --plant mail-amendments`
+- SCOPE · TOOL-dWellOiledMachine-131 · seen `tools/unattended/unattended.sh` matching `derive_message_id() {`

@@ -126,3 +126,4 @@
 - KEEP · TOOL-dPlacedRequest-112 · filed by an unattended run for the owning build; outside this build's goal
 - SEV · TOOL-dPlacedRequest-113 · MED · TOOL-dWellOiledMachine-4's prompt-submit pack cannot key the owner's prompt without writing it to disk
 - KEEP · TOOL-dPlacedRequest-113 · filed by an unattended run for the owning build; outside this build's goal
+- SCOPE · TOOL-dPlacedRequest-110 · seen `tools/loop/termination-pending.txt` matching `SHRINK-ONLY` run `python tools/loop/termination.py check`

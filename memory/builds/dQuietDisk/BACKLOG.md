@@ -92,3 +92,5 @@
 - KEEP · TOOL-dQuietDisk-51 · filed by an unattended run for the owning build; outside this build's goal
 - SEV · TOOL-dQuietDisk-52 · HIGH · a held self-test is red on the default branch's daily job
 - KEEP · TOOL-dQuietDisk-52 · filed by an unattended run for the owning build; outside this build's goal
+- SCOPE · TOOL-dQuietDisk-46 · seen `tools/loop/budget.py` matching `def check_suite_grant` run `python tools/loop/budget.py --fixture --plant driver-exhausted-by`
+- SCOPE · TOOL-dQuietDisk-45 · seen `tools/loop/loop_items.py` matching `python loop_items.py check` run `python tools/loop/loop_items.py --fixture --plant repo-input-produced`

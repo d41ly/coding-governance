@@ -73,3 +73,4 @@
 - CLOSED · KICK-dKeptSession-91 · by TOOL-dWellOiledMachine-48 · `--mail post --deadline <utc>` built by TOOL-dWellOiledMachine-48 at 810fb819a under F6's grant PLAY-dClosedLoop-3, its spec rev-9 resolving the hand-back by doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority
 - SEV · KICK-dKeptSession-92 · HIGH · TOOL-dWellOiledMachine-48's owner items are never decided, held or answered at a real node tick
 - KEEP · KICK-dKeptSession-92 · filed by an unattended run for the owning build; awaiting the owner
+- SCOPE · KICK-dKeptSession-92 · seen `tools/unattended/unattended.sh` matching `write_mail_post() {`

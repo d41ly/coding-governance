@@ -35,3 +35,4 @@
 - WONTDO · TOOL-dTrackedAtlas-19 · the owner, 2026-11-19: "remove the ask TOOL-dTrackedAtlas-19" — the flagged bar is waived for this build, and no run owes it
 - SEV · TOOL-dTrackedAtlas-23 · MED · main's full bar reads red on a whole-history leg no push bar grades
 - KEEP · TOOL-dTrackedAtlas-23 · filed for the owning builds on the owner's choice; outside this build's goal, and dPardonedBriefs is opened against it
+- SCOPE · TOOL-dTrackedAtlas-14 · seen `tools/loop/guard.py` matching `python guard.py --selftest` run `python tools/loop/guard.py --fixture --plant owner-only-live`

@@ -121,3 +121,7 @@
 - KEEP · TOOL-dBoundRoles-115 · filed by an unattended run for the owning build; outside this build's goal
 - SEV · TOOL-dBoundRoles-116 · MED · TOOL-dWellOiledMachine-26's `step —` announcement cannot print a line without it
 - KEEP · TOOL-dBoundRoles-116 · filed by an unattended run for the owning build; outside this build's goal
+- SCOPE · TOOL-dBoundRoles-99 · seen `tools/loop/claim.py` matching `python claim.py --fixture` run `python tools/loop/claim.py --fixture --plant first-record`
+- SCOPE · TOOL-dBoundRoles-101 · seen `tools/loop/placement.py` matching `python placement.py --fixture` run `python tools/loop/placement.py --fixture --plant owner-places`
+- SCOPE · TOOL-dBoundRoles-102 · seen `tools/loop/position.py` matching `def check_mail_plant` run `python tools/loop/position.py --fixture --plant mail-forged`
+- SCOPE · TOOL-dBoundRoles-98 · seen `tools/loop/loop_transition.py` matching `def render_fixture_mail` run `python tools/loop/loop_transition.py --fixture --plant acks-landed`
