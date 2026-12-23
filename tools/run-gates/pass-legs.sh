@@ -58,12 +58,14 @@
 # those are `pass_legs.py --check` and `--budget`. Which legs a guard skipped for a good reason. And
 # it scrubs no runner knob beyond the two named above: an inherited `GATE_DOCS_BASE` or `GATE_REUSE`
 # reaches the runner as the caller set it. A caller's own `GATE_LEGS` is the manifest filtered, and
-# its legs still grade the one beside the kit. With `--at`, five more things:
+# its legs still grade the one beside the kit. With `--at`, six more things:
 #   - files the commit does not hold: an ignored or untracked file of the caller's tree is absent there;
 #   - two checks that end at the same moment: each replaces the ledger whole, so the later rename wins
 #     and one row can be lost, and the closing bar grades that leg again;
 #   - a process id used again by another process: the dead run's copy stays until that process ends;
 #   - whether the run of a copy it keeps for its owner line is over: a person removes that copy by hand;
+#   - two shells that share host, system, user and root mount and still cannot see each other's processes, as
+#     two process namespaces of one container host can: their owner lines are equal, so only `kill -0` decides;
 #   - that a unit depending on the checked one waited: that is an instruction, and nothing refuses it.
 #
 # WHAT A RUN COSTS THE BAR'S RECORDS is in this kit's README, under the pass-leg runner.

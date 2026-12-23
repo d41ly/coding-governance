@@ -322,6 +322,6 @@ cat "$(git rev-parse --absolute-git-dir)/gate-pass-legs.txt"
 - With `--at`: a file the commit does not hold, since an ignored or untracked file of your tree is absent
   from the copy; two checks that end at the same moment, where one ledger row can be lost until the closing
   bar grades that leg again; a dead run whose process id another process took, whose copy stays until that
-  process ends; whether the check in a copy it keeps for its owner line is over; and that a dependent unit
-  waited.
+  process ends; whether the check in a copy it keeps for its owner line is over; two shells with the same
+  owner line that cannot see each other's processes; and that a dependent unit waited.
 - Anything the bar checks and the list leaves out. A green pass-leg run is not a green bar.

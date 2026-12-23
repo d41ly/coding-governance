@@ -1792,8 +1792,9 @@ copy with another line, or with none, stays and is named in a `pass-legs: NOTE` 
 What `--at` does not check: a file the commit does not hold, since an ignored or untracked file of the
 caller's tree is absent from the copy; two checks that end at the same moment, where the later rename wins
 and one ledger row can be lost until the closing bar; a dead run whose process id another process took,
-whose copy stays until that one ends; whether the check in a copy kept for its owner line is over; and
-that a unit depending on the checked one waited.
+whose copy stays until that one ends; whether the check in a copy kept for its owner line is over; two
+shells with one owner line that cannot see each other's processes, as two process namespaces with one host
+name, user and root mount, where the process id alone decides; and that a unit depending on the checked one waited.
 
 ### The shell scans — `pass_shell.py --base <rev>`
 
