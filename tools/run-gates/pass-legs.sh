@@ -556,7 +556,7 @@ remove_runner_tree() {
   kill -TERM "$PL_RUNNER" 2>/dev/null
   for ((i=${#tree[@]}-1; i>0; i--)); do kill -9 "${tree[i]}" 2>/dev/null; done
   stop=$((SECONDS + 10))
-  while kill -0 "$PL_RUNNER" 2>/dev/null && [ "$SECONDS" -lt "$stop" ]; do sleep 0.2; done
+  while kill -0 "${tree[@]}" 2>/dev/null && [ "$SECONDS" -lt "$stop" ]; do sleep 0.2; done
   ! kill -9 "$PL_RUNNER" 2>/dev/null || sleep 1
   for p in "${tree[@]}"; do ! kill -0 "$p" 2>/dev/null || left="$left $p"; done
   [ -z "$left" ] || echo "pass-legs: NOTE still running after the run was ended:$left"

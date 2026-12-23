@@ -33,8 +33,9 @@ leftover was ended and logged and the bar read GREEN, the two others lived, and 
 - AC7 — `NOT-STARTED` — exit 1 and one FINDING line naming `sleep` and its pid; the runner and its child were gone and a sleeper beside
   them was alive. The main loop saw the same from the whole wrapper over the whole runner, stuck before its first leg.
 - AC8 — `NOT-STARTED` — absent where the runner ended by itself, whose own code stood, and where a leg started in time and ran past the
-  limit. TERM to the wrapper, whose runner waited on a child of 40 s, gave exit 143 after 1 s with neither left, and after 12 s where the
-  runner ignored TERM; with the unbounded wait put back it took 40 s.
+  limit. TERM to the wrapper, whose runner waited on a long child, gave exit 143 with neither left.
+  It took 1 s, 12 s where the runner ignored TERM, and 40 s with the unbounded wait put back (PINNED 2026-12-23).
+  In the main loop's rerun a healthy run at the shipped limit read `gates GREEN` with exit 0.
 - AC9 — `grep -c "One exception: at its start a bar"` — 1 in the template and 1 in the live copy. The diff under `tools/unattended` names
   the two templates alone.
 - AC10 — `grep -c "NOT-STARTED"` — 2 and 2; `residue` 5, 3 and 2; the old sentence on the exit code is gone.

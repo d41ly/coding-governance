@@ -7,6 +7,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-aLeashedReaper-1-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aLeashedReaper-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-aLeashedReaper-1-agent-ledger.md](../build/2026-12-23-build-TOOL-aLeashedReaper-1-agent-ledger.md) | log | TOOL-aLeashedReaper-2 |
 | [2026-12-23-build-TOOL-aLeashedReaper-1-deviation-1.md](../build/2026-12-23-build-TOOL-aLeashedReaper-1-deviation-1.md) | deviation | — |
 | [2026-12-23-build-TOOL-aLeashedReaper-1-deviation-2.md](../build/2026-12-23-build-TOOL-aLeashedReaper-1-deviation-2.md) | deviation | — |
 | [2026-12-23-build-TOOL-aLeashedReaper-1-deviation-4.md](../build/2026-12-23-build-TOOL-aLeashedReaper-1-deviation-4.md) | deviation | — |
@@ -16,6 +17,8 @@
 | [2026-12-23-build-TOOL-aLeashedReaper-1-research-concept-tests.md](../build/2026-12-23-build-TOOL-aLeashedReaper-1-research-concept-tests.md) | research | TOOL-aLeashedReaper-2 |
 | [2026-12-23-build-TOOL-aLeashedReaper-1-widen-1.md](../build/2026-12-23-build-TOOL-aLeashedReaper-1-widen-1.md) | widen | — |
 | [2026-12-23-build-TOOL-aLeashedReaper-1-widen-3.md](../build/2026-12-23-build-TOOL-aLeashedReaper-1-widen-3.md) | widen | — |
+| [2026-12-23-build-TOOL-aLeashedReaper-1-widen-4.md](../build/2026-12-23-build-TOOL-aLeashedReaper-1-widen-4.md) | widen | — |
+| [2026-12-23-build-TOOL-aLeashedReaper-1-widen-5.md](../build/2026-12-23-build-TOOL-aLeashedReaper-1-widen-5.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aLeashedReaper-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLeashedReaper-1-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-1-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLeashedReaper-1-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-1-3-prompt-writer.md) | log | — |
