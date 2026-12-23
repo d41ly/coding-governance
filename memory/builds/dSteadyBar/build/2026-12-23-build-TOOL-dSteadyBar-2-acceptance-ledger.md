@@ -12,7 +12,7 @@ tree at `835dee92cc`, read with the same commands before the first edit.
 - AC1 — `tools/gate-legs.json` — arm G11's inline program, cut from the text of the gov canary, exited 0 and
   printed nothing over it and the dossiers. At the base it exited 1 naming the three legs and no other
   (PINNED 2026-12-23).
-- AC2 — `python tools/run-gates/leg_factory.py --check` — printed `fresh` over 258 legs and exited 0. With the
+- AC2 — `python tools/run-gates/leg_factory.py --check` — printed `fresh` over 258 legs (PINNED, 989ab3f088) and exited 0. With the
   descriptor edited and the manifest not yet rendered it exited 1 naming the three legs (PINNED 2026-12-23).
 - AC3 — `python tools/run-gates/verdict_backends.py --fixture --plant undeclared` — exited 0, its last line
   ending `3 of 3 scenario(s) held · all held`. At the base it exited 3 with 1 of 3 held, `read` naming the
@@ -24,6 +24,6 @@ tree at `835dee92cc`, read with the same commands before the first edit.
   held, each printing `all held`. At the base they held 0 of 2 and 2 of 3, the lander saying the verdict does
   not read (PINNED 2026-12-23).
 
-Owed to the close: no arm is new, so the section 7 legs at the bar are what stands. The whole runs of the
+Owed to the close: no arm is new, so the legs of section 7 at the bar are what stands. The whole runs of the
 `run-gates gov canary`, `run-gates canary` and `measure-legs selftest` suites wait for the owner's typed
 opt-in. S4, the daily held job's green, is read after the landing.

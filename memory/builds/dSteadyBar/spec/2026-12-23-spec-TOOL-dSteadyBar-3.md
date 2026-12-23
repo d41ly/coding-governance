@@ -1,6 +1,6 @@
 # TOOL-dSteadyBar-3 — the evidence suite's GATE_CAUSE arm reads its leg's line, not the whole output file
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 3 · closes TOOL-dQuietDisk-52
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 3 · closes TOOL-dQuietDisk-52
 
 <!-- gen:spec-records -->
 

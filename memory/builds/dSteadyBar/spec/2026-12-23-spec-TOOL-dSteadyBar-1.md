@@ -1,6 +1,6 @@
 # TOOL-dSteadyBar-1 — the bar runner writes no bytecode into the tree it grades
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aLevelledCopy-18
+**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aLevelledCopy-18
 
 <!-- gen:spec-records -->
 
@@ -10,6 +10,8 @@
 | [2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md) | log | TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 |
 | [2026-12-23-build-TOOL-dSteadyBar-1-deviation-1.md](../build/2026-12-23-build-TOOL-dSteadyBar-1-deviation-1.md) | deviation | — |
 | [2026-12-23-build-TOOL-dSteadyBar-1-deviation-2.md](../build/2026-12-23-build-TOOL-dSteadyBar-1-deviation-2.md) | deviation | — |
+| [2026-12-23-prompt-TOOL-dSteadyBar-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-1-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dSteadyBar-1-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-1-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md) | research | TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 |
 | [2026-12-23-prompt-TOOL-dSteadyBar-1-fold.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-1-fold.md) | research | — |
 
@@ -20,7 +22,9 @@
 The run-gates canary is red on the daily held job because the bar runner imports modules of its own
 kit after it fingerprints the tree, and Python writes their bytecode beside them. In a repository
 that does not ignore `__pycache__/`, the runner so moves the tree itself and exits 3, TREE MOVED. This
-unit starts those interpreters with `-B`, so the runner no longer moves the tree it grades.
+unit starts the four interpreters of S1 and S2 with `-B`, so none of them moves the tree the runner
+grades. One mode still does: under `GATE_SELFTESTS=changed` the runner starts `govkit.py` as a child with
+no `-B`, which section 3 leaves out.
 
 ## 2. Scope (IN)
 
@@ -45,7 +49,11 @@ unit starts those interpreters with `-B`, so the runner no longer moves the tree
 - The bytecode a LEG writes. A leg that changes the tree is what TREE MOVED reports.
 - The freshness preflight, `regen.py --check`. It ends before the start fingerprint is taken, so what its
   children write cannot move the tree during the bar.
-- The runner's other inline programs. They import the standard library alone.
+- The runner's other inline programs. They import the standard library alone, and one of them starts a
+  child that does not: the selection program of `GATE_SELFTESTS=changed` runs `govkit.py shipped` with no
+  `-B` (`tools/run-gates/run-gates.sh@ceb769591f:3519`). In a tree that holds govkit and does not ignore
+  `__pycache__/`, that mode still exits 3, and the sentence S4 puts in the kit README is too wide for it.
+  The fix is a `-B` in that child's argv. It was found after this unit closed, so this unit does not make it.
 - Removing the ignore lines other fixtures carry. The proof verbs those arms run write bytecode too.
 - `tools/run-gates/gate-fingerprint.sh`, whose over-sensitivity is its design.
 - `measure_foreign`, which is TOOL-dSteadyBar-10's.
@@ -119,6 +127,10 @@ This unit mints no identifier.
 - `tools/run-gates/run-gates.evidence.test.sh`, one trailing comment
 - `tools/run-gates/README.md`
 - `memory/guides/SESSION-KICKOFF.md`, its `last-audit` re-stamp: the manifest watches the runner
+- `memory/builds/dSteadyBar/build/2026-12-23-build-TOOL-dSteadyBar-1-1-acceptance-ledger.md`, the unit's
+  acceptance ledger: hygiene check 23 refuses the closing commit without it
+- `memory/LIVE.md`, `memory/backlog/TOOL.md` and `memory/builds/dSteadyBar/README.md`, as the index
+  generator renders them on the status flip
 
 ### Rollout
 
@@ -195,6 +207,10 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft, grounded at `e0f261ed`, the red reproduced by probe.
+- rev-2 · 2026-12-23 · §1 · §3 · §4 · under the fold record `2026-12-23-prompt-TOOL-dSteadyBar-1-fold`, folds
+  `2026-12-23-build-TOOL-dSteadyBar-1-deviation-1` (additive): Files touched gains the acceptance ledger and
+  the three index renders; and `2026-12-23-build-TOOL-dSteadyBar-1-deviation-2` (loosening): the Goal and the
+  Non-goals name the `govkit.py` child of the changed selection, which still writes bytecode. No criterion moves.
 
 ## 10. Reuse audit
 
