@@ -7848,6 +7848,11 @@
       "file": "tools/check-spec-tokens.py"
     },
     {
+      "id": "check_bar_judged",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
+    },
+    {
       "id": "check_bar_scrub_parity",
       "kind": "function",
       "file": "tools/run-gates/run-gates.gov.test.sh"
@@ -34236,6 +34241,11 @@
       "id": "read_git_dirs",
       "kind": "function",
       "file": "tools/run-gates/keep_tails.py"
+    },
+    {
+      "id": "read_git_file",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
     },
     {
       "id": "read_git_grep",

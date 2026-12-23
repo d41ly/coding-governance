@@ -140,6 +140,7 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [off-switch-leaves-new-output-standing](off-switch-leaves-new-output-standing.md) | class | 3 |  | a mechanism ships behind a key, and with the key off some of its parts still print new lines and still grade, while the page that documents the switch lists only the parts the key stops |
 | [one-crlf-line-sets-the-whole-file-ending](one-crlf-line-sets-the-whole-file-ending.md) | class | 2 |  | a writer that detects CRLF anywhere in a file and rewrites every line with it turns a mixed-ending file into a whole-file rewrite while promising to touch two lines |
 | [one-raising-case-ends-the-whole-run](one-raising-case-ends-the-whole-run.md) | class | 2 |  | a run-all loop names the exception types it survives, so the first case to raise any other type ends the run in a traceback, and the cases after it and the count line never print |
+| [one-row-of-a-partial-run-read-as-the-whole-run](one-row-of-a-partial-run-read-as-the-whole-run.md) | class | 3 |  | a reader proves that a whole run covered a commit from one row that run left at it, so a scoped, dirty, moved or cut run reads as a full one and its missing parts go unsaid |
 | [one-run-claim-recorded-as-agreed](one-run-claim-recorded-as-agreed.md) | class | 6 |  | a comparison of two independent runs records a claim only one run made as what both found, so a single measurement carries the weight of agreement |
 | [one-value-field-records-a-mixed-outcome](one-value-field-records-a-mixed-outcome.md) | class | 1 |  | a per-subject field holding ONE value has to record an outcome that was mixed — take the value that DEMANDS something, never the one that demands nothing |
 | [orchestrator-hand-off-owed-a-disposition](orchestrator-hand-off-owed-a-disposition.md) | class | 2 |  | a spec that hands a discovery to "this run's orchestrator" names a recipient the run tracks nowhere, so the discovery is dropped silently unless the close checks every such line resolves to a unit or a parked row |
@@ -226,6 +227,6 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [worktree-crlf-outside-the-gated-population](worktree-crlf-outside-the-gated-population.md) | class | 3 |  | a worktree checkout lands CRLF on eol-pinned files, no wiring gate sees it, and the reader that breaks is a consumer no gate byte-compares |
 | [zero-witness-over-an-unnamed-population](zero-witness-over-an-unnamed-population.md) | class | 5 |  | a scan whose zero is the witness names no population, so a skipped scan and a scan over less than the guarded boundary publishes both read as clean |
 
-210 record(s): 207 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
+211 record(s): 208 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
 
 <!-- END GENERATED -->

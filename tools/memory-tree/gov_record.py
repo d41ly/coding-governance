@@ -51,6 +51,7 @@ it would write by `asks.acceptance` before any mint (TOOL-dTotalRecall-41), then
 into the build's `BACKLOG.md` under an id the `--family` counter mints (TOOL-dTotalRecall-7), and under
 `--keep <why>` a `KEEP` row after them, so a finished build may hold the ask (TOOL-aQueuedLanding-2), printing
 `wrote <path> <id> key <key>` or `exists <path> <id> key <key>`, and `graded: not ready (R5)` under `grade`;
+an ask already filed whose rows lack the `--sev` or the `--keep` supplied is refused, never `exists`;
 `shape-run` takes exactly one of two forms: `--review <path>` alone, a tracked review record whose one
 `review-shape` line `shape_run.py` parses, its fields written through `write_new_record` (TOOL-dTotalRecall-11);
 or `--act <act id> --build <slug> --unit <anchor unit id>` with the act form's `--field`s, `Kind` `act`, `Act`
@@ -118,7 +119,8 @@ def run_spec(root, argv):
 def derive_ask_key(text, unit, pointer, clauses):
     """The content key of one ask: `build_records.derive_content_key("ask", …)` over its text, its `unit`
     marker (`unit` or empty), its pointer and each clause pair in written order. Its id, filed date and
-    `SEV` and `KEEP` rows are not keyed, so a replayed filing derives the key the filed row re-derives."""
+    `SEV` and `KEEP` rows are not keyed, so a replayed filing derives the key the filed row re-derives, and
+    `write_new_ask` compares those rows itself before it answers `exists`."""
     fields = [("text", text), ("unit", "unit" if unit else ""), ("pointer", pointer or "")]
     return build_records.derive_content_key("ask", fields + [(label, value) for label, value in clauses])
 
@@ -188,7 +190,8 @@ def write_new_ask(root, argv):
     asks for (`check_rows_added`); that
     parsed ask's clauses, through `derive_clauses`, graded by `backlog.check_ask_acceptable`, a false grade
     under `refuse` the refusal, before any listing, mint or write; the listing of the before-parse, an ask of
-    the content key `exists`; the counter mint `build_records.write_seq_mint`; both rows rendered under the
+    the content key `exists` where its rows in this file hold the `--sev` and any `--keep` supplied, and a
+    refusal naming the ask and each row not written where they do not; the counter mint `build_records.write_seq_mint`; both rows rendered under the
     minted id, written by compare-and-swap (TOOL-dTotalRecall-53 S40): the file re-read just before the
     write, a refusal where its bytes moved since the parse, then `legacy_ledger._write_atomic`'s temp file
     and `os.replace`; staged and parsed back to the same count, the file put back as it was where git will
@@ -197,7 +200,8 @@ def write_new_ask(root, argv):
     `build_records.write_prior_bytes`, which leaves a file another writer moved as it stands and says so
     (TOOL-dTotalRecall-122 S1). ValueError for every other refusal, exit 2; a refusal after the mint leaves
     the minted id unused.
-    WHAT IT DOES NOT CHECK: an ask of the same key filed on another branch, which the counter hands the
+    WHAT IT DOES NOT CHECK: a SEV or KEEP row for a filed ask in another build's file, which a replay reads as
+    missing; an ask of the same key filed on another branch, which the counter hands the
     same id; an ask of the same text whose clauses differ, which is another key; the rows rendered under the
     minted id, which are counted and keyed, never graded; an ask the file already holds under the
     provisional id, which the offline mint never hands out and whose clauses would merge into the grade."""
@@ -285,6 +289,13 @@ def write_new_ask(root, argv):
                          f"each a --clause")
     for ask in before.asks if before is not None else ():
         if derive_ask_key(ask.text, ask.unit, ask.pointer, ask.clauses) == key:
+            rows = {(r.verb, r.value, r.why) for r in before.rows if r.target == ask.id}
+            lost = [r.raw.replace(provisional, ask.id, 1) for r in would.rows
+                    if r.target == provisional and (r.verb, r.value, r.why) not in rows]
+            if lost:   # the key leaves these out, so `exists` alone would drop them unsaid
+                raise ValueError(f"{rel} already holds this ask as {ask.id}, and its rows there lack what this call "
+                                 f"supplies, so write by hand, under {backlog.H_DISPOSITIONS}, what was not written: "
+                                 f"{' and '.join(lost)}")
             print(f"exists {rel} {ask.id} key {key}")
             return 0
 
