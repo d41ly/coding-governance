@@ -6185,7 +6185,7 @@ def check_retired_args_step(tmp: pathlib.Path,
           w.returncode == 1 and "Traceback" not in w.stderr and ", 2 unreadable;" in w.stdout
           and "big.js" not in w.stdout, w.stdout + w.stderr)
 
-    outer = t
+    outer = t.resolve()  # as the step and git spell it, whatever short or linked name the temp root has
     t = outer / "scripts"
     w = run_step("witness", "checklist")
     check("[dFO-41 AC2] a subdirectory is no target: exit 1 naming it and its repository's top level, no scan line",
