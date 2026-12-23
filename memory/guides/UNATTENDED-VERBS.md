@@ -316,6 +316,11 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   A declared path that an effective generated output covers, a kit's `[[generated]]` row or a `GENERATED_INDEXES` pair, is left out of that comparison on either side, because every pass may rewrite one and `--check-commit` admits it undeclared; the call names its own such paths in one stderr note, and its row still records them and the generator pairing still reads them.
   A `--writes` path in a spelling git does not use, with a backslash or differing from a tracked path in letter case alone, is refused with git's spelling named.
   A pass of a unit whose spec is CLOSED or WONTDO is not a sibling: it reserves nothing, and a later pass for such a unit reserves its paths only once its spec is set back to INPROGRESS. A pass of a deferred unit, whose spec reads DEFERRED and whose latest rescope defer row follows every dispatch row naming it, is not a sibling either, until the unit is dispatched again.
+  Once its row is staged it gives the orientation card this build's route, once for each build: where this
+  session's card does not route the build, it runs the kickoff check script's `--card --append` with this unit,
+  its spec and the build's README as the brief. A route that cannot be written costs one stderr line with the
+  reason, and the dispatch stands. A later unit is admitted by its dispatch row and needs no append, except where
+  a spawn's marker names an `item=` tag, whose unit must stand on the card.
   A pass's COMMIT is the one whose `Pass: <unit-id>` trailer names it; a commit with no trailer falls back to
   its subject, and `Pass: none` names no unit. After every cheap refusal and before the claim read it runs the DECLARED spec-token checker, `SPEC_TOKENS_CLI`, over the
   live tree: the checker's bar join grades LIVE specs, an unattended build closes each unit spec in its

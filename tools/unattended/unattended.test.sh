@@ -740,6 +740,15 @@ export GOV_DEFAULT_BRANCH=main
 # pid is above anything a Linux box hands out and past any Windows box on this fleet.
 export CLAUDE_CODE_SESSION_ID=fixture-session
 export CLAUDE_PID=999999999
+# THE ORIENTATION CARD of that session, routing tRun, so a dispatch over it appends no route, starts no path
+# resolver and prints no card line (TOOL-aPunctualDriver-2). Ignored, so it dirties no tree and `git clean` keeps it.
+write_fixture_card() { # route line... -> the fixture session's card file, a kicked-off one, holding those lines
+  mkdir -p .claude
+  printf '%s\n' "orientation — fixture-session" "card-owner — fixture-session · absent" "" "$@" \
+    "READY — fixture · base 0123abcd" > .claude/orientation-card.md
+}
+printf '/.claude/orientation-card.md\n' >> .git/info/exclude
+write_fixture_card "## route" "- build: tRun" "- unit: ARCH-tRun-1 · spec memory/builds/tRun/spec/u1.md"
 
 # Back to the pristine unit-branch tree. A HARD reset, not a checkout: several arms COMMIT their
 # fixture (they have to — preflight refuses a dirty tree, so an uncommitted fixture would be
@@ -10424,6 +10433,54 @@ same "--check-commit admits a message under a charter with no fact line, exit co
 hit  "$out" "unattended: --check-commit did not check attribution: the charter"
 hit  "$out" "holds no line opening"
 rm -f "$CCM"
+
+fi   # ---- region 4 continues below, past a seam of its own for the block above
+if in_shard 4; then
+
+# ---- TOOL-aPunctualDriver-2: A DISPATCH ROUTES THE CARD TO ITS BUILD ONCE. A tracked stub stands for the
+# ---- kickoff checker, found by the one-tracked rung, and logs its arguments and its standard input. RED
+# ---- against the driver at the base, which appends nothing, and, on the other build's card, with the build
+# ---- comparison cut; the failure half is RED where a failure sets the driver's `status`, or prints nothing.
+CR_LOG="$ORIGIN_DIR/cr-append.log"; CR_CK=skills/session-kickoff/manifest-check.sh
+build_card_run() { # -> the stub tracked, tRun preflighted, the log emptied
+  build_specced_tree; mkdir -p "${CR_CK%/*}"
+  printf '%s\n' '#!/usr/bin/env bash' "{ printf '%s\\n' \"\$*\"; cat; } >> '$CR_LOG'" 'echo "a line before it"' \
+    '[ -z "${CR_WHY:-}" ] || { echo "MANIFEST $CR_WHY"; exit 1; }' > "$CR_CK"
+  git add -A >/dev/null && git commit -q -m "fixture: a stub checker" --no-verify
+  run --preflight tRun --keepalive-id k1 >/dev/null; : > "$CR_LOG"
+}
+render_card_append() { # unit number -> what the stub logs for the one append that names it
+  printf '%s\n' "--card --append --session fixture-session" "## route" "- build: tRun" \
+    "- unit: ARCH-tRun-$1 · spec memory/builds/tRun/spec/u$1.md" "- brief: memory/builds/tRun/README.md"
+}
+CR_NOT="unattended: dispatch — the orientation card was not given a route to tRun, so the write gate may refuse this unit's product writes: "
+build_card_run; write_fixture_card "## task" "- build: tRun"
+hit  "$(run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh)" "unattended: dispatch — the orientation card now routes tRun, by ARCH-tRun-1"
+same "card: a card with no route is given this build's, once" "$(cat "$CR_LOG")" "$(render_card_append 1)"
+: > "$CR_LOG"; write_fixture_card "## route" "- build: tOther" "- unit: ARCH-tOther-1 · spec memory/builds/tOther/spec/u1.md"
+hit  "$(run --dispatch tRun --pass ARCH-tRun-2 --writes ${PFX}b.sh)" "unattended: dispatch — the orientation card now routes tRun, by ARCH-tRun-2"
+same "card: a card routing another build is given this one's route" "$(cat "$CR_LOG")" "$(render_card_append 2)"
+: > "$CR_LOG"; write_fixture_card "## route" "- build: tRun" "- unit: ARCH-tRun-1 · spec memory/builds/tRun/spec/u1.md"
+cr_h=$(git hash-object .claude/orientation-card.md); out=$(run --dispatch tRun --pass ARCH-tRun-3 --writes ${PFX}c.sh)
+hit  "$out" "unattended: dispatch declared"
+miss "$out" "orientation card"
+same "card: a card routing this build starts no append" "$(cat "$CR_LOG")" ""
+same "card: and keeps its bytes" "$(git hash-object .claude/orientation-card.md)" "$cr_h"
+# The failures: each one line with its own reason, beside a row that stands at exit 0.
+build_card_run; write_fixture_card "## task"; cr_h=$(git hash-object .claude/orientation-card.md)
+out=$(env -u CLAUDE_CODE_SESSION_ID bash "$SCRIPT" --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh 2>&1); rc=$?
+same "card: no session id, the dispatch stands" "$rc" "0"
+hit  "$out" "${CR_NOT}no session id, since CLAUDE_CODE_SESSION_ID is unset, empty or absent"
+out=$(CR_WHY="route R6 REFUSED — none yet" run --dispatch tRun --pass ARCH-tRun-2 --writes ${PFX}b.sh); rc=$?
+same "card: a refused append, the dispatch stands" "$rc" "0"
+hit  "$out" "${CR_NOT}MANIFEST route R6 REFUSED — none yet"
+git rm -qf --cached "$CR_CK"; rm -f "$CR_CK"
+out=$(run --dispatch tRun --pass ARCH-tRun-3 --writes ${PFX}c.sh); rc=$?
+same "card: no checker in the tree, the dispatch stands" "$rc" "0"
+hit  "$out" "${CR_NOT}no single kickoff checker resolves: "
+same "card: the three rows are staged" "$(git show :memory/builds/tRun/RUN.md | grep -c ' dispatch · item ')" "3"
+same "card: no failure moved the card" "$(git hash-object .claude/orientation-card.md)" "$cr_h"
+write_fixture_card "## route" "- build: tRun" "- unit: ARCH-tRun-1 · spec memory/builds/tRun/spec/u1.md"
 
 # ---- TOOL-aGraftedHelix-39: ONE DERIVATION OF THE PATHS A DISPATCHED PASS MAY WRITE. Every row at one
 # ---- anchor stands and the pass may write their union; a row at a later anchor is a new pass. The
@@ -27098,7 +27155,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # `hit` beside a fresh task, and `check_wake_full`'s pair with one `same` over a stalled task and over an idle tree,
 # each unconditional, so FLOOR_SHARD_4 carries the same +12. The arms ran alone, cut from this file, and they
 # were seen red on the base driver, on a wake that beats too early and on one that trusts the beat's exit status.
-FLOOR_ASSERTIONS=4595
+# RAISED 4595 -> 4611 by TOOL-aPunctualDriver-2: its 16 region-four assertions on the card's route, 6 `hit`, 1 `miss`
+# and 9 `same`, each unconditional, so FLOOR_SHARD_4 carries the same +16. The arms ran alone over a fixture of
+# their own, and were seen red on the base driver, with the build comparison cut, and with a failure that sets `status`.
+FLOOR_ASSERTIONS=4611
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27357,7 +27417,8 @@ FLOOR_SHARD_3=505
 # RAISED 513 -> 525 by TOOL-aCountedHours-38's fix pass: the same 12 region-four assertions, see FLOOR_ASSERTIONS.
 # RAISED 525 -> 528 by TOOL-aCountedHours-38's second fix pass: the same 3 region-four assertions, see FLOOR_ASSERTIONS.
 # RAISED 528 -> 540 by TOOL-aPunctualDriver-1: the same 12 region-four assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_4=540
+# RAISED 540 -> 556 by TOOL-aPunctualDriver-2: the same 16 region-four assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_4=556
 FLOOR_SHARD_5=293
 # RAISED 127 -> 130 by TOOL-dPlacedRequest-16: the same 3 region-six settle-over-a-tombstone assertions, see FLOOR_ASSERTIONS.
 # RAISED 130 -> 144 by TOOL-dSettledFork-8: the same 14 region-six open-decision reader assertions, see FLOOR_ASSERTIONS.

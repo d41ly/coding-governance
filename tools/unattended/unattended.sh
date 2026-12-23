@@ -20810,6 +20810,50 @@ scan_path_spelling() { # paths, none holding whitespace -> the first misspelled 
   ) || printf '%s\n' "git could not list the tracked files to compare $* with"
 }
 
+# TOOL-aPunctualDriver-2 - THE CARD ROUTES THE BUILD ONCE, NOT EACH UNIT. The write gate admits a unit with a
+# dispatch row where the orientation card routes its build by any unit, so this appends a route only where
+# this session's card holds none for the build, through the kickoff checker, the card's one writer. The build
+# README stands as the brief, because the unit's own brief usually comes after its dispatch. ALWAYS 0: the row
+# is staged already, so a route that cannot be written costs one stderr line and the next dispatch tries again.
+write_card_route() { # slug · unit · spec -> 0 always; one stderr line where a write was tried or could not be
+  local sid=${CLAUDE_CODE_SESSION_ID:-absent} why="" ck="" body="" l n=0 in="" b="" u="" rc
+  if [ "$sid" = absent ]; then
+    why="no session id, since CLAUDE_CODE_SESSION_ID is unset, empty or absent"
+  else
+    if [ -f "$ROOT/.claude/orientation-card.md" ]; then
+      while IFS= read -r l || [ -n "$l" ]; do
+        l=${l%$'\r'}; n=$((n + 1))
+        if [ "$n" = 2 ]; then case "$l" in "card-owner — $sid"|"card-owner — $sid · "*) ;; *) break ;; esac; fi
+        case "$l" in
+          "## route") in=1 ;;
+          "## "*|"READY — "*|"- READY — "*) in="" ;;
+          "- build: $1") b=$in ;;
+          "- unit: "?*) u=$in ;;
+        esac
+        [ -z "$b" ] || [ -z "$u" ] || return 0
+      done < "$ROOT/.claude/orientation-card.md"
+    fi
+    if ! ck=$(resolve_kickoff_checker); then why=$ck
+    elif ! body=$(mktemp); then why="no temporary file could be created for the route"
+    else
+      readme_of "$1" >/dev/null
+      printf '## route\n- build: %s\n- unit: %s · spec %s\n- brief: %s\n' "$1" "$2" "$3" "$_readme" > "$body"
+      # `run_bounded` closes standard input, so the child opens the body itself.
+      RB_BOUND=120 run_bounded "${BASH:-bash}" -c 'exec "$0" "$1" --card --append --session "$2" < "$3"' \
+        "${BASH:-bash}" "$ck" "$sid" "$body"; rc=$?
+      rm -f "$body"
+      if [ "$rc" = 0 ]; then
+        echo "unattended: dispatch — the orientation card now routes $1, by $2" >&2; return 0
+      fi
+      while IFS= read -r l; do case "$l" in "MANIFEST "*) why=${l%$'\r'}; break ;; esac; done <<<"$RB_OUT"
+      if { [ "$rc" = 124 ] || [ "$rc" = 137 ]; } && [ "$GATE_BOUND_LIVE" = 1 ]; then why="$ck passed its 120s bound"
+      elif [ -z "$why" ]; then why="$ck exited $rc"; fi
+    fi
+  fi
+  echo "unattended: dispatch — the orientation card was not given a route to $1, so the write gate may refuse this unit's product writes: $why" >&2
+  return 0
+}
+
 verb_dispatch() { # slug · unit · writes...
   local slug="$1" unit="$2"; shift 2
   local rel shaped grp p q sib sibpaths want cur curpaths gen idx pair _dk _c1_own _c1_gen
@@ -21276,6 +21320,7 @@ SIBS
   _eff=$(read_pass_declarations "$rel" current | grep -F -- " $unit · reason ")
   _eff=${_eff#* dispatch · item }
   echo "unattended: dispatch effective — ${_eff%% · reason *} · ${_eff#* · reason }"
+  write_card_route "$slug" "$unit" "$_d_spec"
   return 0
 }
 

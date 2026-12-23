@@ -3828,6 +3828,11 @@
       "file": "tools/runtime/session_binding.py"
     },
     {
+      "id": "build_card_run",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "build_carried_repo",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -44183,6 +44188,11 @@
       "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
+      "id": "render_card_append",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "render_card_block",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -64468,6 +64478,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "write_card_route",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "write_card_snapshot",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -65291,6 +65306,11 @@
       "id": "write_fixture_card",
       "kind": "function",
       "file": "tools/hooks/actions-free.fixture.sh"
+    },
+    {
+      "id": "write_fixture_card",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "write_fixture_claim",

@@ -35,6 +35,12 @@ and then calls the unit harness with that commit as `passBase` and the declared 
 pass comes back through `pass-tree.sh --merge` when it returns, or is taken away with `--remove`. Then
 the run reads the line again.
 
+The first `--dispatch` of a build also writes the build's route on the orientation card, which the write
+gate reads. It does that once for each build, where the session's card does not route it yet. If the route
+cannot be written, the dispatch still stands and one line says why. No append by hand is needed for a later
+unit, because the gate admits it by its dispatch row. A spawn whose marker names an `item=` tag still needs
+its unit on the card. An attended build has no run-state file, so it still appends for each unit.
+
 **In flight** means dispatched with no pass commit on the run's branch yet. A pass that died, or came back
 with no commit, still counts, and so does one that committed on its own branch and was never merged. So the
 run waits only for a unit with a running call in this session. For any other unit in flight, a resumed
