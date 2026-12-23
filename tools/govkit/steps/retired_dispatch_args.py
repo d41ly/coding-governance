@@ -16,39 +16,49 @@ root, less every `*.md`, less its kits' own suites, and less its kit files, in t
 driver's first (TOOL-dFurnishedOrders-37 S9): the `MEMORY_ROOT` of the target's `.unattended.conf` where that file
 is there, else the one of its `.memory-tree.conf`, and `memory` where the conf that decides leaves the key unset. A
 trailing `/` is dropped. One that is blank or `.`, opens with `/`, holds a backslash or a `:`, or carries a `..` segment
-refuses before any scan, and so do two confs naming two roots.
+refuses before any scan, and so do two confs naming two roots. So does a target that is not its repository's
+top level (TOOL-dFurnishedOrders-41 S2), after the memory root is read.
 
 THE KIT FILES (TOOL-dFurnishedOrders-35) follow the first rule that holds, which the scan line names:
-gov's own kit source, everything under the tool root govkit's `derive_tool_root` answers; a receipt, the
-`files` rows of `.governance/install.json`; else everything under each directory holding a tracked
-`kit.toml`, the target's own root excepted, since a `kit.toml` there would empty the scan.
+gov's own kit source, where the target's index lists one copy of govkit: every directory under that tool root
+holding a tracked `kit.toml`, and govkit's own, so a file at the tool root itself is scanned
+(TOOL-dFurnishedOrders-41 S4 S5), and two copies refuse; a receipt, the `files` rows of
+`.governance/install.json`, the line then naming each kit of it gov has no descriptor for; else everything under
+each TREE HOME, a directory below the target's root whose tracked `kit.toml` spells the `id` and the `home` of a
+kit gov ships (`derive_tree_homes`). A `kit.toml` that does not parse or names no gov kit takes nothing out.
 
 THE KIT SUITES (TOOL-dFurnishedOrders-36) spell the retired keys on purpose, and `apply` withholds them, so
-no receipt row names one. Under a kit home, every `*.test.sh` and every name gov's descriptor of that kit
-lists as `project-owned` leaves the scan. A kit home is a directory holding a tracked `kit.toml` or, on a
+no receipt row names one. Under a kit home every `*.test.sh` leaves the scan. A kit home is a tree home or, on a
 target read by its receipt, each directory `apply` lands that kit's gov home at, read through the kit's own
 destination rules (`derive_receipt_homes`, TOOL-dFurnishedOrders-43). Where a row landed is no home: a
 merged block or a seed lands at the root. Nor is the target's own root or a kit's prefix, since either would
-hide every suite the adopter wrote there.
+hide every suite the adopter wrote there. The `project-owned` rows of each such kit, a flat one the receipt names
+included, leave it too where their file is named as a suite is (`SUITE_NAMES`), each at the same place under every
+home of its kit, or at its own path where gov keeps it outside the kit's home (TOOL-dFurnishedOrders-41 S8 S9).
+Any other `project-owned` file is adopter code and is scanned.
 
 A FILE HITS when it names `unattended-unit.js` and spells the key as an object key, quoted or not, or,
 for `checklist`, when it spells the per-pass command, `gotchas.py --for-diff HEAD~1..HEAD`. A comment is no call
 site (TOOL-dFurnishedOrders-37 S5): a line opening with `//`, `#`, `/*` or `*` is skipped, and any other is read up to
 a `//` or a `#` after a space. Nor is a `case` label or a key whose value opens an object, as a schema property's
-does, since a hand-out passes a scalar or a name. A submodule and a file whose first 8 KiB holds a NUL are skipped; a
-tracked file that is not in the work tree, or does not read, is counted `unreadable` and ends nothing.
+does, since a hand-out passes a scalar or a name. A submodule, a symbolic link and a file whose first 8 KiB holds a NUL
+are skipped; a tracked file that is not in the work tree, does not read, or is longer than `READ_CAP` is counted
+`unreadable` and ends nothing.
 
-Exit 0 no hit or a down, 1 a hit, a refused memory root or kit prefix, or a target or a kit descriptor that
-cannot be read, 2 a usage error.
+Exit 0 no hit or a down, 1 a hit, a refused memory root, kit prefix or target directory, two copies of govkit, or a
+target or a kit descriptor that cannot be read, 2 a usage error.
 WHAT IT DOES NOT CHECK: a key passed through a variable, a file the target does not track, an adopter's
 markdown that tells a run to use the per-pass command, an unrelated object key spelled as a key this step names, with a
 scalar value, in a file naming `unattended-unit.js`, which hits though it hands nothing out, a schema property whose
 brace opens on the next line, which hits too, a key after a ` #` or a ` //` inside a string on its line, which is
 missed, a call an adopter wrote inside a kit's directory,
-which on a target read by its receipt is only one in a `*.test.sh` or under a withheld name, or the suites
-of a receipt kit gov has no descriptor for, which are scanned.
+which on a target read by its receipt is only one in a `*.test.sh` or under a withheld suite's name, the suites
+of a receipt kit gov has no descriptor for, which are scanned, a suite an adopter renamed away from `SUITE_NAMES`,
+a copy of govkit deeper than two directories, which is read as none, gov's own flat files at its tool root, which are
+scanned, or a tracked file the work tree replaced with a link, since the mode is the index's.
 """
 
+import fnmatch
 import functools
 import importlib.util
 import json
@@ -58,6 +68,7 @@ import posixpath
 import re
 import subprocess
 import sys
+import tomllib
 
 SAY = "retired_dispatch_args"
 GOV = pathlib.Path(__file__).resolve().parents[1]
@@ -65,6 +76,12 @@ GOV = pathlib.Path(__file__).resolve().parents[1]
 CONFS = (".unattended.conf", ".memory-tree.conf")
 HARNESS = "unattended-unit.js"
 PASS_COMMAND = "gotchas.py --for-diff HEAD~1..HEAD"
+#: The most bytes read of one file; a longer call site is counted unreadable.
+READ_CAP = 4 * 1024 * 1024
+#: The index modes never opened: a symbolic link, which may lead out of the target, and a submodule.
+LINK_MODES = ("120000", "160000")
+#: What a suite's file is named: a `project-owned` row leaves the scan only under one of these.
+SUITE_NAMES = ("*.test.sh", "selftest.py", "test_*.py")
 #: Each retired key: what the reader is told to do with a file that still passes it.
 REMEDIES = {
     "checklist": "drop the key and the per-pass command; the unit's spec names its bug classes under `### Bug classes`",
@@ -111,6 +128,12 @@ def read_memory_root(target):
     return driver
 
 
+def read_head(path):
+    """The file's first `READ_CAP` bytes and one more, so a caller can tell a longer file."""
+    with open(path, "rb") as fh:
+        return fh.read(READ_CAP + 1)
+
+
 def read_kit_files(receipt):
     """An adopter's installed kit files, the paths its receipt's `files` rows name; then the receipt itself."""
     doc = json.loads(receipt.read_text(encoding="utf-8"))
@@ -141,44 +164,93 @@ def derive_receipt_homes(gov_root, target, receipt, deploy):
     return homes
 
 
+def derive_tree_homes(govkit, gov_root, target, manifests, descs):
+    """`{kit id: {home, ...}}`: the directories of the target whose `kit.toml`, one of `manifests`, spells the `id` and
+    the `home` of a kit of `descs` that is not flat, both homes joined to gov's tool root. The directory's own name
+    decides nothing; a `kit.toml` that does not parse or names no such kit answers none (TOOL-dFurnishedOrders-41 S6)."""
+    tool_root, homes = govkit.derive_tool_root(gov_root), {}
+    for rel in manifests:
+        try:
+            doc = tomllib.loads(read_head(target / rel).decode("utf-8"))
+        except (OSError, ValueError, RecursionError):
+            continue
+        eid = doc.get("id")
+        desc = descs[eid][0] if isinstance(eid, str) and eid in descs else {"kind": "flat"}
+        # the two keys alone: the rest of a foreign table may hold any shape
+        spelled = govkit.resolve_descriptor_paths({k: doc.get(k) for k in ("home", "home_root_relative")}, tool_root)
+        if desc.get("kind") != "flat" and spelled["home"] == desc["home"]:
+            homes.setdefault(eid, set()).add(posixpath.dirname(rel))
+    return homes
+
+
+def derive_withheld_suites(govkit, gov_root, homes, descs):
+    """The target's paths of the suites `apply` withholds: each `project-owned` row of each kit of `homes`, as `govkit.py
+    shipped` derives them, whose file is named by `SUITE_NAMES`. One under gov's home of the kit maps to the same place
+    under each of the kit's homes here, any other to its own path (TOOL-dFurnishedOrders-41 S8 S9)."""
+    withheld = set()
+    for eid in sorted(set(homes) & set(descs)):
+        desc = descs[eid][0]
+        under = (desc.get("home") or "") + "/"
+        for row in govkit.resolve_entry(gov_root, desc, govkit.canonical_ctx(eid))["survivors"]:
+            src = row["src"] or ""
+            if row["role"] != "project-owned" or not any(
+                    fnmatch.fnmatchcase(posixpath.basename(src), name) for name in SUITE_NAMES):
+                continue
+            withheld |= {f"{home}/{src[len(under):]}" for home in homes[eid]} if src.startswith(under) else {src}
+    return withheld
+
+
 def derive_call_sites(target, memory_root):
     """`(call sites, tracked, under the memory root, markdown, kit suites, kit files, rule)`: the target's tracked
-    files that may hold a call, sorted, a submodule left out by its mode, then how many files it tracks, how many each
-    subtraction took, and the rule that named the kit files. A file is counted once, by the first subtraction in that
-    order that takes it."""
+    files that may hold a call, sorted, a link and a submodule left out by their mode, then how many files it tracks, how
+    many each subtraction took, and the rule that named the kit files. A file is counted once, by the first subtraction
+    in that order that takes it. ValueError where the target is not its repository's top level."""
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-    out = subprocess.run(["git", "ls-files", "-s", "-z"], cwd=str(target), env=env, capture_output=True, timeout=60)
-    if out.returncode != 0:
-        raise OSError("git ls-files exited %d: %s" % (out.returncode, out.stderr.decode("utf-8", "replace").strip()))
-    rows = [row.split("\t", 1) for row in out.stdout.decode("utf-8", "surrogateescape").split("\0") if row]
+
+    def run_git(*args):
+        """One git read of the target, its stdout as text; OSError carrying git's own words where it fails."""
+        out = subprocess.run(["git", *args], cwd=str(target), env=env, capture_output=True, timeout=60)
+        if out.returncode != 0:
+            raise OSError("git %s exited %d: %s" % (args[0], out.returncode, out.stderr.decode("utf-8", "replace").strip()))
+        return out.stdout.decode("utf-8", "surrogateescape")
+
+    top = run_git("rev-parse", "--show-toplevel").removesuffix("\n")
+    if not os.path.samefile(top, target):
+        raise ValueError("%s is not the top level of its repository, %s is; name that one" % (target.as_posix(), top))
+    rows = [row.split("\t", 1) for row in run_git("ls-files", "-s", "-z").split("\0") if row]
     modes = {path: entry.split(" ", 1)[0] for entry, path in rows}   # a conflicted path has a row per stage
     tracked = sorted(modes)
     # gov's own module, never the target's; one that does not load raises, so no scan runs on a guess
     govkit = load_module("gov_govkit", GOV / "govkit.py")
-    receipt, kit_files, doc = target / ".governance" / "install.json", set(), {}
-    # each kit home with that kit's directory in gov; a root `kit.toml` homes nothing
-    kit_homes = {(p[:-len("kit.toml")], GOV.parent / p.split("/")[-2]) for p in tracked if p.endswith("/kit.toml")}
+    receipt, kit_files, homes, descs, withheld = target / ".governance" / "install.json", set(), {}, {}, set()
+    manifests = [p for p in tracked if p.endswith("/kit.toml")]  # a root `kit.toml` homes nothing
     try:
-        tool_root = govkit.derive_tool_root(target)
-        homes, rule = (tool_root + "/" if tool_root else "",), "kit source %s/" % (tool_root or ".")
-    except govkit.Refusal:
-        if receipt.is_file():
-            homes, (kit_files, doc), rule = (), read_kit_files(receipt), "receipt"
-        else:
-            homes, rule = tuple(home for home, _ in kit_homes), "kit.toml homes"
-    try:
-        if kit_files:
+        tool_root = govkit.derive_tool_root(target, tracked=True)
+        by_receipt = tool_root is None and receipt.is_file()
+        if by_receipt:
+            kit_files, doc = read_kit_files(receipt)
+        if kit_files or manifests:  # a target holding neither never needs gov's registry to resolve
             gov_root = govkit.repo_root()
-            answers = (target / ".governance" / "deploy.toml").is_file()
-            deploy = govkit.load_deploy(target) if answers else {"prefix": doc.get("prefix")}
             descs = govkit.read_shipped_descriptors(gov_root)
-            kit_homes |= {(home + "/", gov_root / descs[eid][0]["home"])
-                          for eid, found in derive_receipt_homes(gov_root, target, doc, deploy).items() for home in found}
-        withheld = {home + n for home, gov_kit in kit_homes if (gov_kit / "kit.toml").is_file()
-                    for n in govkit.derive_withheld_names(gov_kit) if n}
+            homes = derive_tree_homes(govkit, gov_root, target, [p for p in manifests if modes[p] not in LINK_MODES], descs)
+            if kit_files:
+                answers = (target / ".governance" / "deploy.toml").is_file()
+                deploy = govkit.load_deploy(target) if answers else {"prefix": doc.get("prefix")}
+                for eid, found in derive_receipt_homes(gov_root, target, doc, deploy).items():
+                    homes.setdefault(eid, set()).update(found)
+            withheld = derive_withheld_suites(govkit, gov_root, homes, descs)
     except govkit.Refusal as e:
         raise ValueError(e) from e
-    suite_homes = tuple(home for home, _ in kit_homes)
+    suite_homes = tuple(sorted(home + "/" for found in homes.values() for home in found))
+    if tool_root is not None:
+        base = tool_root + "/" if tool_root else ""
+        kit_dirs = (base + GOV.name + "/", *(p[:-len("kit.toml")] for p in manifests
+                                             if p.startswith(base) and p != base + "kit.toml"))
+        rule = "kit source %s/" % (tool_root or ".")
+    elif by_receipt:
+        kit_dirs, rule = (), "receipt" + "".join("; no gov descriptor: " + eid for eid in sorted(set(homes) - set(descs)))
+    else:
+        kit_dirs, rule = suite_homes, "kit.toml homes"
     sites, records, markdown, suites, kits = [], 0, 0, 0, 0
     for rel in tracked:
         if rel.startswith(memory_root + "/"):
@@ -187,26 +259,29 @@ def derive_call_sites(target, memory_root):
             markdown += 1
         elif rel in withheld or rel.endswith(".test.sh") and rel.startswith(suite_homes):
             suites += 1
-        elif rel in kit_files or rel.startswith(homes):
+        elif rel in kit_files or rel.startswith(kit_dirs):
             kits += 1
-        elif modes[rel] != "160000":
+        elif modes[rel] not in LINK_MODES:
             sites.append(rel)
     return sites, len(tracked), records, markdown, suites, kits, rule
 
 
 def scan_retired_args(target, key, sites):
     """`(hits, unreadable)`: `(path, line number, why)` of the first hit of each of the target's call sites, and how many of
-    them are not in the work tree or do not read. The module docstring says what is no hit."""
+    them are not in the work tree, do not read or run past `READ_CAP`. The module docstring says what is no hit."""
     spelled = r"[\"']?%s[\"']?\s*:" % re.escape(key)
     label, passes = re.compile(r"\bcase\s+" + spelled), re.compile(r"(?:^|[^A-Za-z0-9_$])" + spelled + r"(?!\s*\{)")
     hits, unreadable = [], 0
     for rel in sites:
         try:
-            data = (target / rel).read_bytes()
+            data = read_head(target / rel)
         except OSError:
             unreadable += 1
             continue
         if b"\0" in data[:8192]:
+            continue
+        if len(data) > READ_CAP:
+            unreadable += 1
             continue
         text = data.decode("utf-8", "replace")
         named = HARNESS in text

@@ -6069,6 +6069,10 @@ def check_retired_args_step(tmp: pathlib.Path,
     TOOL-dFurnishedOrders-37 AC4 AC5 AC6: a comment, a `case` label and a schema property are no call site, the memory
     root is the driver's conf's first, and a file that does not read is counted. The failing case: the key's regex
     matched over the raw text of each line.
+    TOOL-dFurnishedOrders-41 AC2 to AC7: a subdirectory refuses; kit source is the kit homes under the tool root, read
+    from the target's index; a kit home's `kit.toml` names a gov kit; only suites leave by a `project-owned` row; a
+    link is never opened and a long file never read whole. The failing case: the whole tool root subtracted and
+    the withheld names read off gov's `kit.toml` by the directory's name.
     WHAT IT DOES NOT CHECK: a call the target does not track, or the walk over gov's own tree."""
     shipped = step_py
     command ="gotchas.py --for-diff HEAD~1..HEAD"
@@ -6166,9 +6170,94 @@ def check_retired_args_step(tmp: pathlib.Path,
           "counts the one it could not read, and names the call under a non-ASCII path alone",
           w.returncode == 1 and "Traceback" not in w.stderr and ", 1 unreadable;" in w.stdout
           and "1 file(s) still pass it" in w.stdout and "scripts/run-" in w.stdout, w.stdout + w.stderr)
+    (tmp / "ra-link").write_text(str(tmp / "ra-outside.js"), encoding="utf-8", newline="")
+    (tmp / "ra-outside.js").write_text(call, encoding="utf-8", newline="\n")
+    blob = run_gov_git(t, "hash-object", "-w", "--no-filters", str(tmp / "ra-link"))
+    run_gov_git(t, "update-index", "--add", "--cacheinfo", f"120000,{blob},scripts/link.js")
+    counts, linked = _re.compile(r"scanned (\d+) .* (\d+) unreadable"), run_step("witness", "checklist")
+    check("[dFO-41 AC7] a tracked link is left out by its mode: the scanned and unreadable counts are the ones before it",
+          "scripts/link.js" in run_gov_git(t, "ls-files") and linked.returncode == 1
+          and counts.search(linked.stdout).groups() == counts.search(w.stdout).groups(), linked.stdout + linked.stderr)
+    (t / "scripts/big.js").write_text(call + "// pad\n" * (5 * 1024 * 1024 // 7 + 1), encoding="utf-8", newline="\n")
+    run_gov_git(t, "add", "scripts/big.js")
+    w = run_step("witness", "checklist")
+    check("[dFO-41 AC7] a text file past the read cap is counted unreadable and never named, though it passes the key",
+          w.returncode == 1 and "Traceback" not in w.stderr and ", 2 unreadable;" in w.stdout
+          and "big.js" not in w.stdout, w.stdout + w.stderr)
+
+    outer = t
+    t = outer / "scripts"
+    w = run_step("witness", "checklist")
+    check("[dFO-41 AC2] a subdirectory is no target: exit 1 naming it and its repository's top level, no scan line",
+          w.returncode == 1 and t.as_posix() in w.stderr and w.stderr.count(outer.as_posix()) == 2
+          and "scanned" not in w.stdout, w.stdout + w.stderr)
+
+    gov_kit = (KIT_DIRS["memory-recall"] / "kit.toml").read_text(encoding="utf-8")
+    registry = f"{HERE.name}/registry.toml"
+    foreign = 'id = "%s"\nhome = "%s"\n'
+    for ac, files, hit, said in (
+            ("copied-govkit", {f"scripts/{registry}": "", "scripts/run.js": call}, "scripts/run.js", "kit source scripts/"),
+            ("root-kit-toml", {"kit.toml": gov_kit, "run.js": call}, "run.js", "0 kit file(s) by kit.toml homes"),
+            ("foreign-id", {"vendor/x/kit.toml": foreign % ("no-such-kit", "x"), "vendor/x/run.js": call},
+             "vendor/x/run.js", "0 kit file(s) by kit.toml homes"),
+            ("foreign-home", {"vendor/x/kit.toml": foreign % ("memory-recall", "x"), "vendor/x/run.js": call},
+             "vendor/x/run.js", "0 kit file(s) by kit.toml homes"),
+            ("flat-id", {"vendor/x/kit.toml": foreign % ("check-wiring", "."), "vendor/x/run.js": call},
+             "vendor/x/run.js", "0 kit file(s) by kit.toml homes"),
+            ("odd-shape", {"vendor/x/kit.toml": 'id = ["a"]\nfiles = "x"\n', "vendor/x/run.js": call},
+             "vendor/x/run.js", "0 kit file(s) by kit.toml homes"),
+            ("no-toml", {f"vendor/{KIT_NAMES['memory-recall']}/kit.toml": "id =\n",
+                         f"vendor/{KIT_NAMES['memory-recall']}/run.js": call},
+             f"vendor/{KIT_NAMES['memory-recall']}/run.js", "0 kit file(s) by kit.toml homes"),
+            ("renamed", {"scripts/recall/kit.toml": gov_kit, "scripts/recall/x.test.sh": call}, "", "1 kit suite(s)"),
+            ("other-prefix", {f"scripts/gov/{KIT_NAMES['workflows']}/kit.toml":
+                              (KIT_DIRS["workflows"] / "kit.toml").read_text(encoding="utf-8"),
+                              f"scripts/gov/{KIT_NAMES['workflows']}/unattended-build.test.sh":
+                              '// unattended-unit.js\n{"checklist": "CK"}\n'}, "", "1 kit suite(s)")):
+        t = build_target(tmp, None, f"ra-tree-{ac}", files)
+        w = run_step("witness", "checklist")
+        check(f"[dFO-41 {'AC6' if ac == 'other-prefix' else 'AC3'}] {ac}: " + (
+              "the adopter's script is named, and it alone" if hit else "the kit's suite leaves the scan"),
+              w.returncode == bool(hit) and said in w.stdout and f"{int(bool(hit))} file(s) still pass it" in w.stdout
+              and (not hit or f"{hit}:2 " in w.stdout), w.stdout + w.stderr)
+
+    t = build_target(tmp, None, "ra-nested", {f"tools/{registry}": "", ".gitignore": "nested/\n"})
+    nested = t / "nested" / HERE.name
+    shutil.copytree(HERE, nested, ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copy2(step_py, nested / "steps" / step_py.name)
+    step_py = nested / "steps" / step_py.name
+    w = run_step("witness", "checklist")
+    check("[dFO-41 AC4] the tool root is the one the target's index lists, never the untracked checkout the step sits in",
+          w.returncode == 0 and "by kit source tools/" in w.stdout, w.stdout + w.stderr)
+    step_py = shipped
+    write_tracked(f"scripts/{registry}", "")
+    w = run_step("witness", "checklist")
+    check("[dFO-41 AC4] two tracked copies of govkit refuse, counted, and nothing is scanned",
+          w.returncode == 1 and f"2 {registry} candidate(s)" in w.stderr and "scanned" not in w.stdout,
+          w.stdout + w.stderr)
+
+    audit, lander_suite = f"scripts/{KIT_NAMES['drift-audit']}", ".githooks/pre-push.runlog.test.sh"
+    held_rows = [{"path": "scripts/check-wiring.sh", "role": "engine", "kit": "check-wiring"},
+                 {"path": f"{audit}/drift_report.py", "role": "engine", "kit": "drift-audit"},
+                 {"path": "scripts/push-main.sh", "role": "engine", "kit": "push-main"}]
+    mine, filled = "scripts/mine.test.sh", f"{audit}/drift_signals.py"
+    t = build_target(tmp, None, "ra-owned", {
+        **{r["path"]: "" for r in held_rows}, mine: call, filled: call, f"{audit}/selftest.py": call, lander_suite: call,
+        ".governance/install.json": json.dumps({"prefix": "scripts", "files": held_rows})})
+    w = run_step("witness", "checklist")
+    check("[dFO-41 AC5] an adopter's suite beside a flat entry and an adopter-filled `project-owned` file are named, and "
+          "the two suites gov withholds are not, one of them kept outside its kit's home",
+          w.returncode == 1 and f"{mine}:2 " in w.stdout and f"{filled}:2 " in w.stdout
+          and "2 file(s) still pass it" in w.stdout and "2 kit suite(s)" in w.stdout, w.stdout + w.stderr)
+    write_tracked(".governance/install.json", json.dumps(
+        {"prefix": "scripts", "files": [*held_rows, {"path": "scripts/gone.sh", "role": "engine", "kit": "no-such-kit"}]}))
+    w = run_step("witness", "checklist")
+    check("[dFO-41 AC6] a receipt kit gov has no descriptor for is named on the scan line, and changes no exit",
+          w.returncode == 1 and "by receipt; no gov descriptor: no-such-kit\n" in w.stdout
+          and "2 file(s) still pass it" in w.stdout, w.stdout + w.stderr)
 
     kit, script = f"{PFX}demo", "scripts/run.js"
-    t = build_target(tmp, None, "ra-copied", {f"{kit}/kit.toml": "", f"{kit}/build.js": call})
+    t = build_target(tmp, None, "ra-copied", {f"{kit}/kit.toml": gov_kit, f"{kit}/build.js": call})
     w = run_step("witness", "checklist")
     check("[dFO-35 AC1] a copied kit's own file is no call site on a target with no receipt, and the scan line "
           "names the rule", w.returncode == 0 and "2 kit file(s) by kit.toml homes" in w.stdout, w.stdout + w.stderr)
@@ -6199,6 +6288,8 @@ def check_retired_args_step(tmp: pathlib.Path,
     broken = lone / pathlib.PurePosixPath(kit).name / "kit.toml"
     broken.parent.mkdir()
     broken.write_text("id =\n", encoding="utf-8", newline="\n")
+    (lone / registry).write_text(f'[[entry]]\nid = "demo"\ndescriptor = "{{prefix}}/{broken.parent.name}/kit.toml"\n',
+                                 encoding="utf-8", newline="\n")
     w = run_step("witness", "checklist")
     check("[dFO-36 S1] a kit descriptor of gov's that does not parse refuses the step, naming it, before any scan",
           w.returncode == 1 and broken.as_posix() in w.stderr and "scanned" not in w.stdout, w.stdout + w.stderr)
@@ -6225,10 +6316,10 @@ def check_retired_args_step(tmp: pathlib.Path,
     own = "scripts/own.test.sh"
     write_tracked(own, suite_call)
     w = run_step("witness", "checklist")
-    check("[dFO-36 S1] a name the kit's descriptor withholds leaves the scan too, and an adopter's suite outside "
-          "every kit home stays, though a receipt row landed at the target's root",
-          "2 kit suite(s)" in w.stdout and f"{own}:2 " in w.stdout
-          and "2 file(s) still pass it" in w.stdout, w.stdout + w.stderr)
+    check("[dFO-36 S1] [dFO-41 AC5] a withheld name that is no suite is named, and so is an adopter's suite outside "
+          "every kit home, though a receipt row landed at the target's root",
+          "1 kit suite(s)" in w.stdout and f"{own}:2 " in w.stdout and f"{kit}/{held}:2 " in w.stdout
+          and "3 file(s) still pass it" in w.stdout, w.stdout + w.stderr)
 
     landed = [rows[0], {"path": "pyproject.toml", "role": "merged", "kit": "pytest-parallel-guardrails"},
               {"path": ".process-monitor.conf", "role": "seed", "kit": "process-monitor"}]
