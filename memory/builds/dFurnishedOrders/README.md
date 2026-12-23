@@ -155,7 +155,7 @@ ids TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 T
 | [TOOL-dFurnishedOrders-63 — the commit hook's python loader defined ahead of its first refusing exit, so a commit the driver refuses reaches the refusal journal](spec/2026-12-22-spec-TOOL-dFurnishedOrders-63.md) | 34 | 1 | OPEN | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 715 bound to this build, across 4 record folder(s).
+Records: 717 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -252,7 +252,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | reviews | `2026-10-27-review-TOOL-dFurnishedOrders-59-spec-audit-round1.md` (CLEAN WITH FIXES), `2026-10-27-review-TOOL-dFurnishedOrders-53-spec-audit-round1.md` (BLOCKED) and 7 more under reviews/ |
 | deviation | `2026-12-23-build-TOOL-dFurnishedOrders-42-deviation-860.md`, `2026-12-23-build-TOOL-dFurnishedOrders-42-deviation-859.md` and 329 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-dFurnishedOrders-37-red-fix-29.md`, `2026-12-23-build-TOOL-dFurnishedOrders-30-red-fix-28.md` and 27 more under build/ |
-| widen | `2026-12-23-build-TOOL-dFurnishedOrders-39-widen-57.md`, `2026-12-23-build-TOOL-dFurnishedOrders-39-widen-56.md` and 56 more under build/ |
+| widen | `2026-12-23-build-TOOL-dFurnishedOrders-42-widen-60.md`, `2026-12-23-build-TOOL-dFurnishedOrders-42-widen-59.md` and 58 more under build/ |
 | research | `2026-12-04-build-TOOL-dFurnishedOrders-1-askfold.md`, `2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck.md` and 14 more under build/ |
 | logs | `2026-12-23-build-TOOL-dFurnishedOrders-42-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-dFurnishedOrders-41-1-acceptance-ledger.md` and 44 more under build/ |
 | open asks | `BACKLOG.md`, 4 open |
