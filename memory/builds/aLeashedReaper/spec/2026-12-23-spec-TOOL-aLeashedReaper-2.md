@@ -1,6 +1,6 @@
 # TOOL-aLeashedReaper-2 — the quick check counts fork sites over the bar's own files
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 2 · closes TOOL-aCountedHours-40
+**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 2 · closes TOOL-aCountedHours-40
 
 <!-- gen:spec-records -->
 
@@ -12,6 +12,7 @@
 | [2026-12-23-build-TOOL-aLeashedReaper-2-deviation-3.md](../build/2026-12-23-build-TOOL-aLeashedReaper-2-deviation-3.md) | deviation | — |
 | [2026-12-23-build-TOOL-aLeashedReaper-2-widen-2.md](../build/2026-12-23-build-TOOL-aLeashedReaper-2-widen-2.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aLeashedReaper-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-1-brief.md) | research | TOOL-aLeashedReaper-1 |
+| [2026-12-23-prompt-TOOL-aLeashedReaper-1-fold.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-1-fold.md) | research | TOOL-aLeashedReaper-1 |
 | [2026-12-23-prompt-TOOL-aLeashedReaper-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-2-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLeashedReaper-2-2-builder.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-2-2-builder.md) | log | — |
 | [2026-12-23-review-TOOL-aLeashedReaper-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aLeashedReaper-1-diff-review-round1.md) | diff-review | TOOL-aLeashedReaper-1 |
@@ -163,6 +164,10 @@ The legs the touched files trip run through the pass-leg runner. The bar runs on
 
 New arm: tools/run-gates/run-gates.test.sh · covers AC1 AC2 AC4 · in the shell-scan section: a touched file that sources an untouched library, and a ledger row that does not parse; staged by the touched paths appended again, and by the NOTE cut · FLOOR_ASSERTIONS up by the arms' assertions, with the section's skip count
 
+Two older assertions of `TOOL-dEarlyRed` in that section, arm 14h2, are narrowed, because they read the whole output and the
+NOTE of S3 now stands in it. The one that wants no line naming `fx/gone.sh` looks at FINDING lines alone, since the NOTE
+quotes that row as its first finding. The one that wants no widen text after a shrink stops reading at the NOTE.
+
 The suite starts only on the owner's typed opt-in, so its arms are written here and owed.
 
 ## 8. Open questions
@@ -176,6 +181,8 @@ The suite starts only on the owner's typed opt-in, so its arms are written here 
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft, from `2026-12-23-prompt-TOOL-aLeashedReaper-1-brief`.
+- rev-2 · 2026-12-23 · §7 · folds `2026-12-23-build-TOOL-aLeashedReaper-2-deviation-3`: two older assertions of the suite's
+  shell-scan section are narrowed, since the NOTE of S3 stands in the output they read.
 
 ## 10. Reuse audit
 

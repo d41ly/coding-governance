@@ -1,6 +1,6 @@
 # TOOL-aLeashedReaper-1 — a run ends its own wedged leftover and goes on, and a pass-leg run that starts no leg says so
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-13
+**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-13
 
 <!-- gen:spec-records -->
 
@@ -25,8 +25,11 @@
 | [2026-12-23-prompt-TOOL-aLeashedReaper-1-4-builder.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-1-4-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLeashedReaper-1-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-1-5-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLeashedReaper-1-6-builder.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-1-6-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-aLeashedReaper-1-7-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-1-7-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aLeashedReaper-1-8-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-1-8-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLeashedReaper-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-1-brief.md) | research | TOOL-aLeashedReaper-2 |
 | [2026-12-23-prompt-TOOL-aLeashedReaper-1-fix-brief.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-1-fix-brief.md) | research | — |
+| [2026-12-23-prompt-TOOL-aLeashedReaper-1-fold.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-1-fold.md) | research | TOOL-aLeashedReaper-2 |
 | [2026-12-23-review-TOOL-aLeashedReaper-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aLeashedReaper-1-diff-review-round1.md) | diff-review | TOOL-aLeashedReaper-2 |
 
 <!-- /gen:spec-records -->
@@ -35,7 +38,7 @@
 
 One wedged process held a build for hours, because every process listing hung with it and no rule let the run end it.
 After this unit a run ends a leftover that it can prove is its own, logs it and goes on. A pass-leg run that starts no leg
-within two minutes fails and names what it waits on.
+within five minutes fails and names what it waits on.
 
 ## 2. Scope (IN)
 
@@ -43,14 +46,16 @@ within two minutes fails and names what it waits on.
   on. Observed by AC1.
 - **S2** — Each leg start writes one start record in the run directory: group id, start second, limit, session and cause.
   Observed by AC2.
-- **S3** — A member of a timed-out leg's group that outlives the first kill round is ended by its Windows process id, and a
-  group that needed ending is logged. Observed by AC3.
+- **S3** — A timed-out leg's group gets up to three rounds of `kill -9`, and a group that needed ending is logged. Where a
+  member is left, the runner asks the verb of S4 once more. The runner itself ends nothing by a Windows process id. Observed
+  by AC3.
 - **S4** — `tether.py` gains the verb `residue`. It ends an msys process only when the four conditions of the ruling all
   hold, logs each end, and names each candidate it leaves alone. Observed by AC4 and AC5.
-- **S5** — The runner calls that verb once, before its scope probe, its census and its legs. The call is bounded, and the
-  bar goes on whatever it answers. Observed by AC6.
-- **S6** — A pass-leg run in which no leg starts within the start limit names the innermost process it waits on, ends its own
-  runner, records `NOT-STARTED` and exits 1. Observed by AC7 and AC8.
+- **S5** — The runner calls that verb at its start, before its scope probe, its census and its legs, and again in the case
+  of S3. One function makes both calls. Each is bounded, and the bar goes on whatever it answers. Observed by AC3 and AC6.
+- **S6** — A pass-leg run in which no leg starts within the start limit names the innermost process it waits on, ends its
+  own runner, records `NOT-STARTED` and exits 1. An interrupted run ends its runner by the same bounded steps. Observed by
+  AC7 and AC8.
 - **S7** — The protocol states the exception with its four conditions, and the Skill points at it. Observed by AC9.
 - **S8** — The help pages, the two kit READMEs and the usage row describe all of this. Observed by AC10.
 
@@ -88,15 +93,16 @@ none
 
 ### The bounds
 
-Each figure is a choice of this spec, but the start limit, which the owner ruled as two minutes. The text below uses the names.
+Each figure is a choice of this spec, but the start limit, which is the owner's. The ruling of 2026-12-22 said two minutes.
+The owner's answer of 2026-12-23 made it five, because 3 of that day's 8 healthy runs would have been ended as stuck. They
+needed 121 to 162 s to their first leg (PINNED 2026-12-23, node a). The text below uses the names.
 
 | Name | Figure | Where it is written |
 |---|---|---|
-| start limit | 120 s (PINNED 2026-12-23) | `PASS_START_LIMIT_SECONDS` in `pass_legs.py` |
-| call bound | 30 s, then a KILL 5 s later (PINNED 2026-12-23) | the call in `run-gates.sh` |
+| start limit | 300 s (PINNED 2026-12-23) | `PASS_START_LIMIT_SECONDS` in `pass_legs.py` |
+| call bound | 30 s, then a KILL 5 s later (PINNED 2026-12-23) | `run_own_residue` in `run-gates.sh` |
 | shell bound | 20 s (PINNED 2026-12-23) | `SHELL_BOUND_S` of `owner.py`, as it is |
-| Windows end bound | 10 s (PINNED 2026-12-23) | the `taskkill` call in `run-gates.sh` |
-| grace of the runner | 10 s (PINNED 2026-12-23) | `remove_unstarted_run` in `pass-legs.sh` |
+| grace of the runner | 10 s (PINNED 2026-12-23) | `remove_runner_tree` in `pass-legs.sh` |
 
 ### 1. The process table
 
@@ -133,18 +139,25 @@ TAB-separated fields:
 It is written under a temporary name and renamed, as the `.leg` row beside it is, so a reader sees a whole line or no file.
 That is the remedy of `memory/gotchas/beacon-published-before-it-is-complete.md`. `runleg` writes it right after it learns
 the `timeout`'s pid. In the branch with no `timeout` it writes it before the leg starts, because that call is in the
-foreground. A run killed between the start and the record leaves a leg that nothing proves, and so nothing ends.
+foreground. A run killed between the start and the record leaves a leg that nothing proves, and so nothing ends. Part 3
+writes the record of a timed-out leg a second time, unchanged.
 
 **Pruning needs no change.** The sweep keeps the five newest run directories and runs at a run's end. So a record is there
 for at least the next four bars of its tree. Once it is pruned, its leftover can no longer be proved and is left alone.
 
 ### 3. What a timed-out leg leaves
 
-`remove_group_residue` keeps its three rounds. From the second round on, a pid that is still in the group also gets
-`timeout 10 taskkill //F //PID <winpid>`. The Windows id is read from `/proc/<pid>/winpid`, and the group is read again from
-`/proc/<pid>/pgid` right before the call. Bash turns the doubled slashes into single ones. The function sets
-`RESIDUE_ENDED` to the number of processes it sent an end to. `runleg` then writes one health line when that is above zero:
-source `run-gates`, event `tree-killed`, with the leg's index, the group, the count and what is left.
+`remove_group_residue` keeps its three rounds of `kill -9` and sends no other end. A bare Windows id can name another process
+by the time a tool opens it, so the runner ends nothing by one. The function sets `RESIDUE_ENDED` to the number of processes
+it sent an end to. It sets `RESIDUE_LEFT` to the pids still there after the last round, or to `unscannable` where the group
+cannot be read. `runleg` then writes one health line when the first is above zero: source `run-gates`, event `tree-killed`,
+with the leg's index, the group, the count and what is left.
+
+Where `RESIDUE_LEFT` is not empty, `runleg` does two more things, in this order:
+
+1. It writes the leg's start record again, unchanged. Only the file's fresh time matters. The leg's `.leg` row does not exist
+   yet, so the run's last write is what shows that the run still held the group. The window of part 4 reads it.
+2. It calls `run_own_residue`, the function of part 5. The verb pins the process and asks all four proofs of it.
 
 ### 4. The verb
 
@@ -152,20 +165,23 @@ source `run-gates`, event `tree-killed`, with the leg's index, the group, the co
 no `census.py` and no `ps`. In order:
 
 1. Off Windows it prints that it does nothing there, and exits 0.
-2. It reads `PROCMON_OWNER_MODE` and `PROCMON_KEEP` through `read_owner_conf`. A conf it cannot read is a refusal, exit 1.
-   Under `off` it says so and exits 0. Under `report` it names what it would end, and ends nothing. An image the keep list
-   names is left alone.
+2. It reads `PROCMON_OWNER_MODE` and `PROCMON_KEEP` through `read_owner_conf`. A conf that assigns no `PROCMON_OWNER_` key
+   is older than the owner cleanup. `read_owner_conf` raises `OwnerUndeclared` for it, and the verb prints one line and
+   exits 0. A partial conf, or any other it cannot read, is a refusal, exit 1. Under `off` it says so and exits 0. Under
+   `report` it names what it would end, and ends nothing. An image the keep list names is left alone.
 3. With no session and no `run:<slug>` cause it can prove nothing. It says so and exits 0.
-4. It reads the msys pid, parent, group and Windows id of each `/proc` entry by builtins, through `owner.run_shell`, which
-   bounds the shell in a job by the shell bound. It reads the Windows table through `owner.read_process_table`.
+4. It finds Git Bash through `owner.resolve_shell`, which probes each `bash` on the path once and runs one
+   `git --exec-path`. It reads the msys pid, parent, group and Windows id of each `/proc` entry by builtins, through
+   `owner.run_shell`, which bounds the shell in a job by the shell bound. The pid of an entry whose row is partial is kept as
+   listed. It reads the Windows table through `owner.read_process_table`.
 5. It judges each msys process by the table below, in that order. The first two conditions pick the candidates. With no
    candidate it reads no record, which is the common case.
 6. It ends each proved process and prints one line for each candidate.
 
 | Condition of the ruling | How it is proved |
 |---|---|
-| (a) no parent | `owner.build_owner_edges` finds no live msys parent and no live Windows parent. The caller's own chain, by `owner.scan_kin`, is never a candidate |
-| (b) this repository's own script | The image is `bash`, `sh`, `python` or `node`. On its Windows command line, the first word after the image that does not open with `-` names a file that exists, resolved against the process's directory when relative and with `/c/` read as a drive. `owner.derive_repo_common` of that file equals this repository's. A `-c`, `-m` or `-e` before that word means no script |
+| (a) no parent | `owner.build_owner_edges` finds no live msys parent and no live Windows parent, and the msys parent id names no msys process listed in the same read. A listed parent is a live one whatever its age, one with a partial row included: a parent that called `exec` is younger than its child, and the edges drop it. A parent id of 1 is msys's word for none. The caller's own chain, by `owner.scan_kin`, is never a candidate |
+| (b) this repository's own script | The image is `bash`, `sh`, `python`, `python3` or `node`. On its Windows command line, the first word after the image that does not open with `-` names a file that exists, resolved against the process's directory when relative and with `/c/` read as a drive. `owner.derive_repo_common` of that file equals this repository's. A file that is gone still counts where its path is `<git common dir>/<name>.<digits>/` and more, a scratch copy that a pass-leg run at a commit makes and removes. A `-c`, `-m` or `-e` before that word means no script |
 | (c) past its limit | Now is later than the record's start plus its limit. A limit of `0` never passes |
 | (d) started by this run | At least one start record of any worktree of this repository has the process's group id and a window that holds its start time. Every such record is this run's: the same session, neither being `-`, or the same cause where that cause is `run:<slug>` |
 
@@ -197,11 +213,12 @@ tether: residue: <n> candidate(s), <n> ended, <n> left
 
 Exit 0 when it ran to its end, 1 on a refusal.
 
-### 5. The call at the bar's start
+### 5. The call
 
-It stands in the block PROCESS-MONITOR DELEGATION, after the kit directory resolves and before the line that reads the
-Windows id. By then the run cause is known, and no census and no leg has started. It runs only where the kit is adopted and
-`tether.py` is in its directory:
+`run_own_residue` makes it, at the bar's start and where part 3 finds a member left. The first call stands in the block
+PROCESS-MONITOR DELEGATION, after the kit directory resolves and before the line that reads the Windows id. By then the run
+cause is known, and no census and no leg has started. The function does nothing where the kit is not adopted or `tether.py`
+is not in its directory. Else:
 
 - `timeout -k 5s 30 "$PYBIN" <kit>/tether.py residue --root "$ROOT" --cause "$RUN_CAUSE"`, with its output in a file under
   `$WORK`, which is then printed. It is never read through `$(…)`. A bound on a captured call is no bound
@@ -211,34 +228,36 @@ Windows id. By then the run cause is known, and no census and no leg has started
 
 ### 6. The start limit
 
-`PASS_START_LIMIT_SECONDS = 120` stands beside the other figures in `pass_legs.py`. The wrapper reads it as a fourth
+`PASS_START_LIMIT_SECONDS = 300` stands beside the other figures in `pass_legs.py`. The wrapper reads it as a fourth
 integer in the python call that reads the others. `--figures` prints what it prints today.
 
 The wrapper starts the runner in the background and is itself the watcher, so no watcher can outlive it:
 
 1. Once a second, by `sleep 1`, it looks for any `*.start` file in the run directory of its own run id, and for the end of
    the runner. Either one ends the watch, and it waits for the runner as before.
-2. At the limit with neither, `remove_unstarted_run` walks the runner's descendants. It reads `ppid` and `exename` from
+2. At the limit with neither, `remove_runner_tree` walks the runner's descendants. It reads `ppid` and `exename` from
    `/proc` by builtins, or takes a `ps` table under a `timeout` of the same grace where `/proc/$$/ppid` is absent. The deepest one found is
    what the run waits on.
 3. It prints `pass-legs: FINDING no leg started: <n>s passed and the runner waits on <name> (pid <pid>), so the run was ended`.
 4. It sends TERM to the runner, then `kill -9` to the descendants it listed, the deepest first. The runner's own trap can
-   then run, and it releases what the runner held. After the runner's grace it gets `kill -9` too. A pid that is still there is
-   named in a NOTE.
+   then run, and it releases what the runner held. It waits up to the grace of the runner for the runner and all of those
+   descendants to go. A runner that is still there then gets `kill -9` too. A pid that is still there is named in a NOTE.
 5. `PL_RC` becomes 1 and the record's `verdict` reads `NOT-STARTED`. The shell scans and the record follow as today.
 
 A runner that ends by itself with no leg started, because each leg's guard skipped it, keeps its own code and verdict.
 
 A shell starts a background child with INT ignored, and it holds a trap until a foreground child ends. So the wrapper traps
-INT, TERM and HUP while the runner lives. It passes TERM to the runner, waits for it, and exits 130, 143 or 129.
+INT, TERM and HUP while the runner lives. The trap calls `remove_runner_tree` too, with no FINDING line. So it takes the
+same bounded steps, which wait for the children as well as the runner, and then exits 130, 143 or 129.
 
 ### 7. The rule's text
 
 In `tools/unattended/STOPS.template.md` section 14, right after the sentence that ends "and left to a person.":
 
 > One exception: at its start a bar ends a process that has no live parent, runs a script of this repository, is past its
-> declared limit, and was started by this same run, which the start record of its leg proves. Each end is logged, and a
-> process that fails one of the four conditions, or whose starter cannot be proved, is left alone.
+> declared limit, and was started by this same run, which the start record of its leg proves. It asks once more, by the
+> same proof, where a timed-out leg left a process behind. Each end is logged, and a process that fails one of the four
+> conditions, or whose starter cannot be proved, is left alone.
 
 In `tools/unattended/SKILL.template.md` the bullet becomes:
 
@@ -258,16 +277,21 @@ These lines join the headers of the verb and of `pass-legs.sh`:
 - A process that a killed bar's leg started after that bar's last write is left alone.
 - A leftover started through `bash -c`, and one that left the leg's group.
 - A run whose session id is not the one of the earlier bar, unless both have the same `run:<slug>` cause.
+- A script that was deleted, unless it ran in a scratch copy `<git common dir>/<name>.<digits>/`.
+- A Windows `python`, `python3` or `node` that Git Bash started, while the `bash.exe` it was forked from stands. Msys lists
+  no such process, and it is a live Windows parent.
 
 ### Inventory
 
 | Name | Kind | Cell | Lexicon answer |
 |---|---|---|---|
 | `print_process_rows` | function in `tools/run-gates/run-gates.sh` | `sh.function` | OK |
+| `run_own_residue` | function in `tools/run-gates/run-gates.sh` | `sh.function` | OK |
 | `write_start_record` | function in `tools/run-gates/run-gates.sh` | `sh.function` | OK |
-| `remove_unstarted_run` | function in `tools/run-gates/pass-legs.sh` | `sh.function` | OK |
+| `remove_runner_tree` | function in `tools/run-gates/pass-legs.sh` | `sh.function` | OK |
 | `read_command` | function in `tools/process-monitor/owner.py` | `py.function` | OK |
 | `read_msys_rows`, `read_script`, `read_start_records`, `derive_leg_window`, `check_own_record`, `cmd_residue` | functions in `tools/process-monitor/tether.py` | `py.function` | OK |
+| `OwnerUndeclared` | class in `tools/process-monitor/tether.py` | `py.type` | OK |
 | `PASS_START_LIMIT_SECONDS` | constant in `tools/run-gates/pass_legs.py` | none declared | not graded |
 | `residue`, `--cause` | verb and flag | none declared | not graded |
 
@@ -315,16 +339,19 @@ unit's own. The pass commit also carries the unit's records and the indexes the 
 
 ## 5. Production-readiness checklist
 
-- security — An end needs all four proofs and goes through a handle that pins the process. No command line or environment
-  value is printed or logged. A session id outside its characters is written as `-`, which proves nothing.
-- perf / scale — A bar pays one python start and one shell start, both under the call bound. A leg start pays one rename.
-  Records are read only when a candidate stands.
+- security — An end by a Windows process id needs all four proofs and goes through a handle that pins the process. No
+  command line or environment value is printed or logged. A session id outside its characters is written as `-`, which
+  proves nothing.
+- perf / scale — A bar pays one python start, one shell start, and what `owner.resolve_shell` starts to find Git Bash: one
+  probe of each `bash` on the path and one `git --exec-path`. All of it is under the call bound. The whole verb took 1.3 s
+  with one candidate (PINNED 2026-12-23, node a). A timed-out leg that leaves a member pays the same once more. A leg start
+  pays one rename. Records are read only when a candidate stands.
 - error / empty / loading states — A refusal, a crash or a timeout of the verb is a NOTE, and the bar goes on. A record cut
   short or pruned proves nothing, and its process is left alone.
 - observability — One health line for each end, one output line for each candidate, a FINDING line and a `NOT-STARTED`
   verdict for the pass-leg run.
-- risks — Ending the wrong process. The pinned handle, the start read again, the window and the every-record rule each
-  close one way to it. What is not proved is left alone.
+- risks — Ending the wrong process. The pinned handle, the start read again, the listed-parent rule, the window and the
+  every-record rule each close one way to it. What is not proved is left alone.
 - testing — A probe over a scratch repository with processes the probe started. New arms are written and owed.
 - migration — N/A: the start record is a new file. A run directory without one proves nothing.
 - user docs — `help/pass-legs.md`, `help/process-cleanup.md` and the two kit READMEs.
@@ -349,10 +376,11 @@ the path ends it, logs it and stays green.
   with none, each `.start` file holds five fields. The first has the group id that `/proc/<child>/pgid` shows for the
   leg's child, and a start no later than the child's. The second has `-` and `0`, and is there while the leg still runs.
   Red when: the record is written after the leg ends, or its start is read after the leg started.
-- **AC3** — When a probe runs `remove_group_residue` over a planted group whose child ignores TERM, with `kill` replaced by
-  a function that does nothing, the child is gone and `RESIDUE_ENDED` is above 0. The caller's lines then leave one
-  `tree-killed` line of source `run-gates` in the scratch health log.
-  Red when: the Windows end is cut, or the log line is.
+- **AC3** — When a probe runs `remove_group_residue` over a planted group whose child ignores TERM, with each `kill -9` made
+  a no-op, `RESIDUE_LEFT` names the child and `RESIDUE_ENDED` is above 0. The caller's lines then leave one `tree-killed`
+  line of source `run-gates` in the scratch health log, write the start record again and call `run_own_residue` once. That
+  call ends the child when the record is this run's, and leaves it and names the condition when it is another session's.
+  Red when: the second call is cut, the record is not written again before it, or the log line is cut.
 - **AC4** — When a leg under a short `timeout` has left a child that ignores TERM, and
   `python tools/process-monitor/tether.py residue --root <scratch> --cause attended` runs from its scratch copy with the
   record's session, the child's Windows id is gone from the process table. The output has one `residue ended` line, and the
@@ -363,21 +391,25 @@ the path ends it, logs it and stays green.
 - **AC5** — When the same plant differs in one thing, it is alive after the call and its `residue left` line names the
   condition. The cases: a record of another session, no record, a second fitting record of another session, a limit not yet
   passed, a limit of `0`, a start after the leg's end, no `.leg` row with a last write before the start, and mode `report`.
-  A plant with a live parent, and one whose script lies in another repository, are alive too and are no candidates.
+  A plant with a live parent, and one whose script lies in another repository, are alive too and are no candidates. The
+  same holds where that live parent has called `exec` since. A plant whose script went with its removed scratch copy is
+  ended with a matching record, and is named in a `residue left` line without one.
   Red when: any one condition is taken out of the verb.
-- **AC6** — When a probe runs the call block, cut from the built runner, with a stub `tether.py` that sleeps
-  past a bound lowered in the cut copy, exits 1, or is absent, the block returns 0 within the lowered bound and its KILL delay. The first
-  two print one `run-gates: NOTE` line, and the third prints nothing about it.
+- **AC6** — When a probe runs `run_own_residue`, cut from the built runner, with a stub `tether.py` that sleeps past a bound
+  lowered in the cut copy, exits 1, or is absent, it returns 0 within the lowered bound and its KILL delay. The first two
+  print one `run-gates: NOTE` line, and the third prints nothing about it.
   Red when: the output is read through `$(…)` while a child of the stub holds the pipe.
-- **AC7** — When a probe runs sections 4 to 8 cut from `tools/run-gates/pass-legs.sh`, with a stub runner that waits on a
-  sleeping child and writes no start record, and with the limit set to 3 in the scratch `pass_legs.py`, the exit is 1.
-  The FINDING line names `sleep`. The record's `verdict` reads `NOT-STARTED`. The runner and its child are gone, and a
-  second sleeper the probe started beside them is alive.
+- **AC7** — When a probe runs `remove_runner_tree` and sections 4 to 8, cut from `tools/run-gates/pass-legs.sh`, with a stub
+  runner that waits on a sleeping child and writes no start record, and with the limit set to 3 in the scratch
+  `pass_legs.py`, the exit is 1. The FINDING line names `sleep`. The record's `verdict` reads `NOT-STARTED`. The runner and
+  its child are gone, and a second sleeper the probe started beside them is alive.
   Red when: the watch is cut, or the end reaches past the runner's descendants.
 - **AC8** — When the stub runner of AC7 ends at once with no start record, its own exit code stands and the verdict is not
   `NOT-STARTED`. When it writes a start record in the second second and runs on past the limit, it is left to finish. When
-  the wrapper gets TERM meanwhile, it exits 143 and the runner is gone.
-  Red when: a run with every leg skipped is failed, or the runner outlives its wrapper.
+  the wrapper gets TERM while its runner waits on a long child, it exits 143 within the grace of the runner, and neither the
+  runner nor that child is left.
+  Red when: a run with every leg skipped is failed, the runner or its child outlives the wrapper, or the trap waits with no
+  bound.
 - **AC9** — When `grep -c "One exception: at its start a bar"` runs over `tools/unattended/STOPS.template.md` and
   `memory/guides/UNATTENDED-STOPS.md`, each prints 1. `git diff --stat 2199c446 -- tools/unattended` names the two
   templates and no other file.
@@ -394,7 +426,7 @@ The legs the touched files trip run through the pass-leg runner. The bar runs on
 `memory hygiene` · `lexicon naming predicates` · `check-wiring self-test` · `recall floor` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `process-monitor census selftest` · `shell hygiene (a fork spent on builtin work)` · `portability (shell lines only shrink)` · `spawn budget (forks per hot entrypoint)` · `kit/dogfood doc parity` · `unattended kit gate` · `unattended skill size` · `docs` · `run-gates canary` · `run-gates evidence`
 
 New arm: tools/run-gates/run-gates.evidence.test.sh · covers AC1 AC2 AC6 · a bar over a `ps` that never returns, the fields of the start record, and a verb that hangs; staged by one listing put back on `ps`, by the record written after the leg, and by the bound cut · FLOOR_ASSERTIONS up by the arms' assertions
-New arm: tools/run-gates/run-gates.test.sh · covers AC3 AC7 AC8 · a group member that outlives `kill -9`, a runner that starts no leg, and one whose legs are all skipped; staged by the Windows end cut and by the watch cut. The two arms that cut the reap functions out of the runner take `print_process_rows` too · FLOOR_ASSERTIONS up by the arms' assertions
+New arm: tools/run-gates/run-gates.test.sh · covers AC3 AC7 AC8 · a group member that no signal ends, handed to the verb, a runner that starts no leg, one whose legs are all skipped, and TERM to a wrapper whose runner waits on a long child; staged by the second call cut, by the watch cut and by the trap's bound cut. The two arms that cut the reap functions out of the runner take `print_process_rows` too · FLOOR_ASSERTIONS up by the arms' assertions
 New arm: tools/process-monitor/selftest.py · covers AC4 AC5 · each condition of the verb over rows and records, and one real end of a self-started process; staged by taking out one condition at a time · none
 
 The held suites start only on the owner's typed opt-in, so their arms are written here and owed.
@@ -424,6 +456,13 @@ The held suites start only on the owner's typed opt-in, so their arms are writte
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft, from `2026-12-23-prompt-TOOL-aLeashedReaper-1-brief`.
+- rev-2 · 2026-12-23 · §1 §2 S3 S5 S6 §4 §5 §6 AC3 AC5 AC6 AC7 AC8 §7 · folds
+  `2026-12-23-build-TOOL-aLeashedReaper-1-deviation-1`, `2026-12-23-build-TOOL-aLeashedReaper-1-deviation-2`,
+  `2026-12-23-build-TOOL-aLeashedReaper-1-deviation-4`, `2026-12-23-build-TOOL-aLeashedReaper-1-deviation-5`,
+  `2026-12-23-build-TOOL-aLeashedReaper-1-deviation-6` and `2026-12-23-build-TOOL-aLeashedReaper-1-deviation-7`, which
+  replaces deviation 2. The runner ends nothing by a Windows id and asks the verb a second time, the start limit is five
+  minutes, and `python3` and a removed scratch copy are in the verb's reach. The listed parent, the conf with no owner key
+  and the bounded trap are items 2, 7 and 5 of `2026-12-23-prompt-TOOL-aLeashedReaper-1-fix-brief`.
 
 ## 10. Reuse audit
 

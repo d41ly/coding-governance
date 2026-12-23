@@ -1,6 +1,7 @@
 # Brief — aLeashedReaper: a run ends its own wedged process, and the quick check counts what the bar counts
 
 **Serves:** research TOOL-aLeashedReaper-1 TOOL-aLeashedReaper-2
+**Caused-by:** TOOL-aLeashedReaper-1
 
 ## The prompt
 

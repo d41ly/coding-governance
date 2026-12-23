@@ -47,11 +47,11 @@ ids TOOL-aLeashedReaper-1 TOOL-aLeashedReaper-2
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aLeashedReaper-1 — a run ends its own wedged leftover and goes on, and a pass-leg run that starts no leg says so](spec/2026-12-23-spec-TOOL-aLeashedReaper-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-23 |
-| [TOOL-aLeashedReaper-2 — the quick check counts fork sites over the bar's own files](spec/2026-12-23-spec-TOOL-aLeashedReaper-2.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-23 |
+| [TOOL-aLeashedReaper-1 — a run ends its own wedged leftover and goes on, and a pass-leg run that starts no leg says so](spec/2026-12-23-spec-TOOL-aLeashedReaper-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
+| [TOOL-aLeashedReaper-2 — the quick check counts fork sites over the bar's own files](spec/2026-12-23-spec-TOOL-aLeashedReaper-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 27 bound to this build, across 4 record folder(s).
+Records: 30 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -80,7 +80,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-aLeashedReaper-2-2-builder.md`, `2026-12-23-prompt-TOOL-aLeashedReaper-2-1-prompt-writer.md` and 8 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-aLeashedReaper-2-2-builder.md`, `2026-12-23-prompt-TOOL-aLeashedReaper-2-1-prompt-writer.md` and 11 more under prompts/ |
 | reviews | `2026-12-23-review-TOOL-aLeashedReaper-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-23-build-TOOL-aLeashedReaper-2-deviation-3.md`, `2026-12-23-build-TOOL-aLeashedReaper-1-deviation-7.md` and 5 more under build/ |
 | widen | `2026-12-23-build-TOOL-aLeashedReaper-2-widen-2.md`, `2026-12-23-build-TOOL-aLeashedReaper-1-widen-5.md` and 3 more under build/ |
