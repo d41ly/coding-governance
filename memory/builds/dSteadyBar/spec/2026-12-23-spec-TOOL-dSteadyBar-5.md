@@ -1,6 +1,6 @@
 # TOOL-dSteadyBar-5 — the pre-push self-test copies the whole policy reader into its fixtures, and its three other reds follow
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 5 · closes TOOL-aBriskPreflight-14 TOOL-aPairedSlots-17 TOOL-aPrimedIndex-12
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 5 · closes TOOL-aBriskPreflight-14 TOOL-aPairedSlots-17 TOOL-aPrimedIndex-12
 
 <!-- gen:spec-records -->
 
