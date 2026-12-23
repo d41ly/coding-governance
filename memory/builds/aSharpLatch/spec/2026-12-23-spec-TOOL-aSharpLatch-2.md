@@ -10,6 +10,7 @@
 | [2026-12-23-build-TOOL-aSharpLatch-2-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aSharpLatch-2-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-aSharpLatch-2-deviation-2.md](../build/2026-12-23-build-TOOL-aSharpLatch-2-deviation-2.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-aSharpLatch-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-brief.md) | research | TOOL-aSharpLatch-1 TOOL-aSharpLatch-3 |
+| [2026-12-23-prompt-TOOL-aSharpLatch-1-fold.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-fold.md) | research | TOOL-aSharpLatch-1 TOOL-aSharpLatch-3 |
 | [2026-12-23-prompt-TOOL-aSharpLatch-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-2-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aSharpLatch-2-2-builder.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-2-2-builder.md) | log | — |
 | [2026-12-23-review-TOOL-aSharpLatch-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aSharpLatch-1-diff-review-round1.md) | diff-review | TOOL-aSharpLatch-1 TOOL-aSharpLatch-3 |

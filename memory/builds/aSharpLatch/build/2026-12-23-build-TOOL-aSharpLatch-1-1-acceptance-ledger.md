@@ -10,8 +10,8 @@ on the final pattern, after the fixes of the closing review's round 1. Deviation
 **Evidences:** TOOL-aSharpLatch-1
 - AC1 — `checkRoleGate` — a `deny` for each of the 15 refused forms, on the row the bare command gets: G2 for the bar, G3
   for the suite, P3 for `sleep 30`. The old hook admitted 13 of them and refused `& BAR` and `$(BAR)`. The suite holds 11
-  forms more, the review's left sides and `3rd/BAR`, each a `deny` too. With `assigned` cut from the scan 23 rows
-  (PINNED 2026-12-23) of the suite's table red, and cut from the `checkPollWait` call the `sleep` row does.
+  forms more, the review's left sides and `3rd/BAR`, each a `deny` too. With `assigned` cut from the scan
+  23 rows (PINNED 2026-12-23) of the suite's table red, and cut from the `checkPollWait` call the `sleep` row does.
 - AC2 — `checkRoleGate` — no `deny` for the seven admitted forms, nor for the suite's 11 more, the values that open with a
   variable or another opener. With the last lookahead cut from `ASSIGN_LEAD` the 16 rows (PINNED 2026-12-23) that hold a
   stored path red.
