@@ -185,10 +185,9 @@
  * keyword spelled in a comment. Of PowerShell's blocks (TOOL-dBoundRoles-93) no arm reads as a block a brace
  * with no partner, a block inside quotes, or one a here-string holds. In PowerShell every row reads the command a
  * leading assignment runs, `$o = <command>`, stepped under `opts.assigned` (TOOL-aSharpLatch-1), and not where the
- * value opens with a quote, a text that runs nothing. Not stepped, so admitted: a left side holding a parenthesis,
- * `$h[(Get-X)] = ...`, or opening with no `$`, `[Console]::Title = ...`. Refused in error, as before:
- * `$p="<gate path>"` with no space around the `=`; and, new with the step, a gate's path glued to a variable that
- * opens the value, `$p = $r+"/<gate path>"` or `$p = $r,"<gate path>"`. It stops forgetting, not evasion, and
+ * value opens with a quote or a `$`, an expression that runs nothing. Not stepped, so admitted: a left side holding a
+ * parenthesis, `$h[(Get-X)] = ...`, or opening with no `$`, `[Console]::Title = ...`. Refused in error, as before:
+ * `$p="<gate path>"` with no space around the `=`. It stops forgetting, not evasion, and
  * the push-boundary bar is still the guarantee. Directly after this arm, on a Bash payload of any
  * caller, `leak-rows.js` beside this file refuses the two idioms that must leave a process behind
  * them, and a fault in that check admits (TOOL-aTetheredBrood-4).
@@ -2848,13 +2847,12 @@ const POLL_SLEEP_FLOOR_S = 5
 /**
  * The leading assignments scanCommandHeads steps under `opts.assigned` (TOOL-aSharpLatch-1): one or a chain, each a
  * list of targets, a target being a run of casts, the variable, then any index and property. Not stepped where the
- * value opens with a quote, past a cast or a unary comma: that is a text and runs nothing. A run of casts is one
- * character class and a name holds no dot, so a text matches one way and a long one does not backtrack.
+ * last value opens with a quote or a `$`, past a cast or a unary comma: that is an expression, and PowerShell runs no
+ * command there. A run of casts is one character class and a name holds no dot, so a text matches one way and a long
+ * one does not backtrack.
  */
-const ASSIGN_LEAD = (() => {
-  const one = String.raw`(?:\[[\w.[\]\s]*\]\s*)?\$(?:\{[^}]*\}|[\w:]+)(?:\[[^\]]*\]|\.\w+)*`
-  return new RegExp(String.raw`^(?:\s*${one}(?:\s*,\s*${one})*\s*[-+*/%?]*=(?!=)(?!\s*(?:\[[\w.[\]\s]*\]\s*)?,?["']))+`)
-})()
+const ASSIGN_TARGET = String.raw`(?:\[[\w.[\]\s]*\]\s*)?\$(?:\{[^}]*\}|[\w:]+)(?:\[[^\]]*\]|\.\w+)*`
+const ASSIGN_LEAD = new RegExp(String.raw`^(?:\s*${ASSIGN_TARGET}(?:\s*,\s*${ASSIGN_TARGET})*\s*[-+*/%?]*=(?!=))+(?!\s*(?:\[[\w.[\]\s]*\]\s*)?,?["'$])`)
 
 /** The last segment of a word, either slash, lower-cased, `.exe` dropped. */
 function buildBaseName(w) {

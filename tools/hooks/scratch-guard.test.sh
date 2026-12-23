@@ -1706,7 +1706,7 @@ for sg1_form in '$o = %BAR%' '$o=%BAR%' '$o += %BAR%' '[string]$o = %BAR%' '[str
 done
 run_role_bash "SL1-AC1 PowerShell: a suite's output assigned -> deny naming G3" 2 "any;;G3 suite" gov-builder PowerShell "\$o = bash kit/$SG_K_HOOKS/format-guard.test.sh"
 run_role_bash "SL1-AC1 PowerShell: sleep 30 assigned -> deny naming P3" 2 "any;;P3 sleep at or over 5 s" gov-builder PowerShell '$o = sleep 30'
-for sg1_form in '$p = "%PATH%"' "[string]\$p = '%PATH%'" '$p = [string]"%PATH%"' '$p = ,"%PATH%"' '$a = $b = "%PATH%"' '$o = git status'; do
+for sg1_form in '$p = "%PATH%"' "[string]\$p = '%PATH%'" '$p = [string]"%PATH%"' '$p = ,"%PATH%"' '$a = $b = "%PATH%"' '$p = $r+"/%PATH%"' '$p = $r,"%PATH%"' '$o = git status'; do
   run_role_bash "SL1-AC2 PowerShell: $sg1_form -> allow, stderr EMPTY" 0 empty gov-builder PowerShell "${sg1_form/\%PATH\%/${sg1_bar#bash }}"
 done
 run_role_bash "SL1-AC2 Bash: \$o = <the bar>, no assignment there -> allow, stderr EMPTY" 0 empty gov-builder Bash "\$o = $sg1_bar"
@@ -3795,10 +3795,10 @@ n=$((pass+fail))
 # the same rule.
 # 1341 = 1202 + 139: TOOL-aCountedHours-33's rows, 13 launch forms by 3 callers, 23 near-misses by 2 and 18 quoting
 # forms by 3, counted by hand under the same rule.
-# 1363 = 1341 + 22: TOOL-aSharpLatch-1's run_role_bash rows (15 for AC1 and 7 for AC2), counted by hand under the same
+# 1365 = 1341 + 24: TOOL-aSharpLatch-1's run_role_bash rows (15 for AC1 and 9 for AC2), counted by hand under the same
 # rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=1363
+FLOOR_ASSERTIONS=1365
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"
