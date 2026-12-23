@@ -413,7 +413,9 @@ fail=0
 # 14j's one, counted where no policy kit resolves too. None gated. The arm, cut from here, ran over a stub child.
 # 650 -> 654, TOOL-aCountedHours-37's fix pass: arm 14h3's four, a late red under a newer green, the two copies
 # whose owner line is another's or absent, and a copy under the run's own process id. None gated.
-FLOOR_ASSERTIONS=654
+# 654 -> 657, TOOL-aCountedHours-37's second fix pass: arm 14h3's three, the fields of the owner line, the killed
+# run's copy met under another host name, and a copy of our own whose process lives. None gated.
+FLOOR_ASSERTIONS=657
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -5337,15 +5339,34 @@ sleep 1
 #      user, so only the owner line tells them apart. A copy with another's line, or with none, stays and is named.
 _pl_own="$PLR/.git/worktrees/gate-pass.$PL_PID/gate-owner"; _pl_line=""
 { IFS= read -r _pl_line < "$_pl_own"; } 2>/dev/null
-for _k in "another owner" "no owner"; do
-  rm -f "$_pl_own"; [ "$_k" = "no owner" ] || printf '%s\n' "x$_pl_line" > "$_pl_own"
-  run_pl_legs -- --base HEAD~1 --at HEAD
+#      What that line is made of, each field read here and not from the script: two shell installs on one machine
+#      differ in the mount alone, and two users in the id. A host with no /proc/mounts has no mount to compare.
+_pl_want=""
+[ ! -r /proc/mounts ] || while IFS= read -r _pl_want; do [[ $_pl_want != *" / "* ]] || break; done < /proc/mounts
+check_pl_value "CH37 M5 the owner line holds the host, the system, the user and the root mount" "$_pl_line" "$HOSTNAME $OSTYPE $EUID $_pl_want"
+#      The first of the three leaves the killed run's copy untouched, and starts the next run under another host name.
+for _k in "another host's owner" "another owner" "no owner"; do
+  _pl_host=$HOSTNAME
+  case "$_k" in
+    "another host's owner") _pl_host=elsewhere ;;
+    "another owner") printf '%s\n' "x$_pl_line" > "$_pl_own" ;;
+    *) rm -f "$_pl_own" ;;
+  esac
+  run_pl_legs HOSTNAME="$_pl_host" -- --base HEAD~1 --at HEAD
   _pl_hit=0; [[ $PL_OUT == *"pass-legs: NOTE the copy at "*"/gate-pass.$PL_PID is kept: "* ]] && _pl_hit=1
   check_pl_value "CH37 M1 a copy with $_k line is kept and named" "$PL_RC $(read_pl_copies) $_pl_hit" "0 1 1"
 done
 printf '%s\n' "$_pl_line" > "$_pl_own"
 run_pl_legs -- --base HEAD~1 --at HEAD
 check_pl_value "CH37 AC4 ...which the next run removes" "$PL_RC $(read_pl_copies)" "0 0"
+#      The other half of the sweep: a copy with the run's own owner line whose process lives, here this suite's.
+#      It stays with no NOTE, which is how the process id and not the owner line is seen to have kept it.
+git -C "$PLR" worktree add -q --detach ".git/gate-pass.$$" >/dev/null 2>&1
+printf '%s\n' "$_pl_line" > "$PLR/.git/worktrees/gate-pass.$$/gate-owner"
+run_pl_legs -- --base HEAD~1 --at HEAD
+_pl_hit=0; [[ $PL_OUT == *"/gate-pass.$$ is kept: "* ]] && _pl_hit=1
+check_pl_value "CH37 M5 a copy of our own whose process lives is kept" "$PL_RC $(read_pl_copies) $_pl_hit" "0 1 0"
+git -C "$PLR" worktree remove --force ".git/gate-pass.$$" >/dev/null 2>&1
 #      Two shell installs can hand out one process id. `exec` keeps the id, so the copy planted under it is
 #      in the run's own place, and the run neither removes it nor lets its trap do so.
 PL_OUT=$( cd "$PLR" && env "${PL_ENV[@]}" bash -c 'git worktree add -q --detach ".git/gate-pass.$$" && exec bash "$0" --base HEAD~1 --at HEAD' "$KIT_REL/pass-legs.sh" 2>&1 ); PL_RC=$?
