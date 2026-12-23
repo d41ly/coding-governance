@@ -121,7 +121,7 @@ no ref under `refs/gov/mail/tFix/` on the remote, since the acks follow the comp
 (KICK-dKeptSession-79 AC3); and `chain-two-dependents` a parent writing to tFix and
 tTwo, its take-over's first `after` naming the row to tTwo: each dependent's move acks both its rows over
 the chain read of every row the parent wrote, its chain line telling that read from tFix's rows alone,
-then that sent read's four rows read `acked` and `build:fy`'s sent read refused.
+then that sent read's four rows read `acked` and the sent read of the sender's `build:` address refused.
 
 THE NOTICES (KICK-dKeptSession-7 S4, S9). On a move from designing to building, after the card follow,
 `write_dependency_notices` posts the build's frozen interfaces to each dependent `dependents --build <slug>`
@@ -143,8 +143,8 @@ listing, posting that exit's notice again, its pass the exit's ordinal, only whe
 interface is never posted to again. `--fixture --plant deps-notices` holds both notices' keys over a two-build
 scratch, `notices-two-dependents` six posts to two dependents over three Design exits, their passes 1, 2
 and 3, `notices-refused` the refused post's line under a move that still records, and `notices-reposted` a
-Design exit's post to dA refused exit 2, then a later move posting it again to dA alone, both dependents
-then holding a `confirmed` of pass 1.
+Design exit's post to the first dependent refused exit 2, then a later move posting it again to it alone, both
+dependents then holding a `confirmed` of pass 1.
 
 THE PROGRESS (KICK-dKeptSession-11). The policy key `notify.owner`, read in process at HEAD through
 `read_policy_value`, the read `read_record_channels` makes of its own key, selects the events an owner
@@ -203,7 +203,8 @@ from loop_lib import read_definition, read_memory_tree, resolve_memory_root, run
 from loop_parents import read_policy_kit  # noqa: E402
 from loop_table import (TransitionRefused, derive_direction, derive_move, read_stand_ins,  # noqa: E402
                         read_transition_rows)
-from loop_witness import FIXTURE_REMOTE, read_git, remove_tree, resolve_commit, run_fixture_git, write_fixture_files  # noqa: E402
+from loop_witness import (FIXTURE_REMOTE, read_clean_env, read_git, remove_tree, resolve_commit, run_fixture_git,  # noqa: E402
+                          write_fixture_files)
 
 SAY = "loop"
 KEY = "transitions.record"
@@ -265,6 +266,20 @@ STATUS_HEADER = re.compile(r"^\*\*Status:\*\* ([A-Z]+)", re.M)
 #: That header's tier, the digits of its `Tier-<n>` (TOOL-dDeclaredLoop-19).
 TIER_HEADER = re.compile(r"^\*\*Status:\*\* .*?\bTier-(\d+)", re.M)
 FENCE =("<!-- microformats -->", "<!-- /microformats -->")
+FX_BUILD = "tFix"
+FX_UNIT = "TOOL-tFix-1"
+FX_SPEC = "memory/builds/tFix/spec/2026-01-01-spec-%s.md" % FX_UNIT
+#: The mail plants' foreign builds, the sender and the second sender (TOOL-dMendedMail-1), each a slug the
+#: driver's mailbox reader keeps a ref of. `position.py` and `claim.py` import them, so each is spelled here alone.
+FX_SENDER = "fYew"
+FX_SECOND_SENDER = "fZed"
+#: The `deps-notices` plant's dependent, whose README names `FX_BUILD` in `parents:` (KICK-dKeptSession-7 AC7),
+#: and the session its posts run as. `FX_BUILD`'s README then holds the region `render_edges` renders over
+#: its dependents (KICK-dKeptSession-44 S20).
+FX_DEPENDENT = "tDep"
+FX_SESSION = "s-notice"
+#: The two dependents of the `notices-` plants (KICK-dKeptSession-35 AC1, AC3), each README naming `FX_BUILD`.
+FX_DEPENDENTS = ("dAnt", "dBee")
 PLANTS = {"default": "the default set, one B4 move with its witness",
           "subset-trailer-line": "the set [\"trailer\", \"micro-format\"], one B4 move",
           "subset-log": "the set [\"log\"], one B4 move",
@@ -279,8 +294,8 @@ PLANTS = {"default": "the default set, one B4 move with its witness",
           "skip-backward": "the six moves of backward-rows, then the newest record, B6's, deleted",
           "descope-spent": "flow.rework-budget = 0: B4, B5 and B7 forward, B13 back refused as spent, then "
                            "@any's descope from testing",
-          "mail-open": "the driver's conf with RUN_CLAIMS on and a bare remote holding fy's question to build:tFix: "
-                       "B4 refused naming it, no commit",
+          "mail-open": "the driver's conf with RUN_CLAIMS on and a bare remote holding %s's question to build:tFix: "
+                       "B4 refused naming it, no commit" % FX_SENDER,
           "mail-disposed": "the same question and tFix's ack of it: B4 disposes it in one commit, its record read, "
                            "then B5 disposes nothing",
           "mail-expired": "the same question with deadline: 30 and default: no, first sighted 31 hours ago and "
@@ -295,50 +310,53 @@ PLANTS = {"default": "the default set, one B4 move with its witness",
           "deps-notices": "the driver's conf with RUN_CLAIMS on, a bare remote and tDep naming tFix in parents: B5 at "
                           "an older --witness posts one confirmed to build:tDep keyed over tFix's spec listing at the "
                           "transition commit; B8 back and B5 again post changed with another key, no second confirmed",
-          "notices-two-dependents": "the driver's conf with RUN_CLAIMS on, a bare remote and dA and dB naming tFix in "
+          "notices-two-dependents": "the driver's conf with RUN_CLAIMS on, a bare remote and %s and %s naming tFix in "
                                     "parents: B5, B21 back, B5, B21 back and B5, each exit over a new spec, post one "
-                                    "confirmed and two changed to each, passes 1, 2 and 3, every post posted",
-          "notices-refused": "the same two dependents and the post to dA answering 1: B5 records, printing "
-                             "notice — not posted confirmed to build:dA · rc 1, and dB's post is posted",
-          "notices-repeat-key": "the driver's conf with RUN_CLAIMS on, a bare remote and dA alone naming tFix in "
+                                    "confirmed and two changed to each, passes 1, 2 and 3, every post posted" % FX_DEPENDENTS,
+          "notices-refused": "the same two dependents and the post to %s answering 1: B5 records, printing "
+                             "notice — not posted confirmed to build:%s · rc 1, and %s's post is posted" % (
+                                 FX_DEPENDENTS[0], *FX_DEPENDENTS),
+          "notices-repeat-key": "the driver's conf with RUN_CLAIMS on, a bare remote and %s alone naming tFix in "
                                 "parents: B4, then B5, B21, B5, B21 and B5, the spec edited after the first B21 "
                                 "alone, so the listings read A, B and B: one confirmed and two changed of one key, "
-                                "passes 1, 2 and 3, every post posted",
-          "notices-reposted": "the two dependents and B5's post to dA answering 2, launching nothing, then B7: "
-                              "B7 posts the exit's notice again to dA alone, each dependent then holding one "
-                              "confirmed of pass 1",
-          "acks-landed": "the driver's conf with RUN_CLAIMS on and a bare remote holding fy's landed to build:tFix: "
-                         "B4 acknowledges it and records, the read after it reading the row acked",
-          "acks-confirmed": "fy's spec committed, its lease witnessing that commit and fy's confirmed keyed over its "
-                            "listing there: B4 acknowledges it over the real chain and records, the row read acked",
-          "acks-superseded": "the interfaces check stood in: fy's confirmed sighted, then fy's changed it names "
-                             "current, B4 acking both; then fz's pair under an unconfirmed check, B5 refused",
+                                "passes 1, 2 and 3, every post posted" % FX_DEPENDENTS[0],
+          "notices-reposted": "the two dependents and B5's post to %s answering 2, launching nothing, then B7: "
+                              "B7 posts the exit's notice again to %s alone, each dependent then holding one "
+                              "confirmed of pass 1" % (FX_DEPENDENTS[0], FX_DEPENDENTS[0]),
+          "acks-landed": "the driver's conf with RUN_CLAIMS on and a bare remote holding %s's landed to build:tFix: "
+                         "B4 acknowledges it and records, the read after it reading the row acked" % FX_SENDER,
+          "acks-confirmed": "%s's spec committed, its lease witnessing that commit and %s's confirmed keyed over its "
+                            "listing there: B4 acknowledges it over the real chain and records, the row read acked" % (
+                                FX_SENDER, FX_SENDER),
+          "acks-superseded": "the interfaces check stood in: %s's confirmed sighted, then %s's changed it names "
+                             "current, B4 acking both; then %s's pair under an unconfirmed check, B5 refused" % (
+                                 FX_SENDER, FX_SENDER, FX_SECOND_SENDER),
           "acks-failed": "one landed, B4 acking it and B5 posting nothing; then a landed whose ack exits 1, B7 "
                          "refused naming it, and beside it one whose ack raises LookupError, both in one call, B7 "
                          "refused again naming both, each failure on stderr",
-          "acks-takeover": "fy's spec and lease as acks-confirmed stages them: the take-over's changed b, seq 1 after "
+          "acks-takeover": "%s's spec and lease as acks-confirmed stages them: the take-over's changed b, seq 1 after "
                            "a, keyed over the listing and sighted first, then the predecessor's confirmed a: B4 acks "
-                           "both over the real chain, the chain read with first-seen as read and swapped",
+                           "both over the real chain, the chain read with first-seen as read and swapped" % FX_SENDER,
           "acks-later-key": "a, b after a, then c pushed onto b's ref as seq 2, the interfaces check stood in naming "
                             "b current and each ack answered posted: c unconsumed, B4 acks none and is refused "
                             "naming a, b and c",
-          "acks-withdrawn": "the driver's conf with RUN_CLAIMS on and a bare remote holding fy's withdrawn to "
-                            "build:tFix alone: B4 acknowledges it, printing its mail — acked line, and records",
-          "acks-withdrawn-question": "fy's withdrawn and fz's question to build:tFix: B4 acks neither and is refused "
-                                     "naming both, the read after it reading the withdrawn open",
+          "acks-withdrawn": "the driver's conf with RUN_CLAIMS on and a bare remote holding %s's withdrawn to "
+                            "build:tFix alone: B4 acknowledges it, printing its mail — acked line, and records" % FX_SENDER,
+          "acks-withdrawn-question": "%s's withdrawn and %s's question to build:tFix: B4 acks neither and is refused "
+                                     "naming both, the read after it reading the withdrawn open" % (FX_SENDER, FX_SECOND_SENDER),
           "acks-no-session": "acks-landed's landed with CLAUDE_CODE_SESSION_ID unset: B4's real ack refused, B4 "
                              "refused naming mail ack not posted and no session id, the row read open",
-          "acks-refused-witness": "fy's landed to build:tFix, then B4 with --witness deadbeef: refused naming the "
-                                  "witness, no ack called, the row read open and no ref under refs/gov/mail/tFix/",
+          "acks-refused-witness": "%s's landed to build:tFix, then B4 with --witness deadbeef: refused naming the "
+                                  "witness, no ack called, the row read open and no ref under refs/gov/mail/tFix/" % FX_SENDER,
           "acks-refused-field": "the same landed, then B4 with --field composition=3f9c2a71: refused as derived, no "
                                 "ack called, the row read open and no ref under refs/gov/mail/tFix/",
           "acks-refused-scenario": "the same landed, then B4 with scenario.derive_move_scenarios raising "
                                    "ScenarioConflict: refused naming it, no ack called, the row read open and no "
                                    "ref under refs/gov/mail/tFix/",
-          "chain-two-dependents": "fy's session s-1 posting a1 confirmed to tFix and b1 to tTwo, the take-over s-2 "
+          "chain-two-dependents": "%s's session s-1 posting a1 confirmed to tFix and b1 to tTwo, the take-over s-2 "
                                   "a2 changed to tFix after b1 and b2 to tTwo: tFix's and tTwo's B4 each ack both "
-                                  "over the chain read of every row fy wrote, then that sent read and build:fy's "
-                                  "refused",
+                                  "over the chain read of every row %s wrote, then that sent read and build:%s's "
+                                  "refused" % (FX_SENDER, FX_SENDER, FX_SENDER),
           "notify-micro": "no policy file, so notify.owner reads its default: B4, then progress park and landing, "
                           "no progress line",
           "notify-park-landing": "notify.owner = park-and-landing: B4, then progress park and landing, two lines",
@@ -351,8 +369,10 @@ PLANTS = {"default": "the default set, one B4 move with its witness",
 #: The mail plants' messages, each `(ref, build, id, to, kind, subject, answers)`, put straight on the fixture's
 #: remote; `mail-disposed` adds the ack. `mail-expired` writes the question with `FX_DEADLINE`'s two keys and
 #: its first sighting `FX_SIGHTED_HOURS` back in the fixture's feed, past the 30-hour deadline.
-FX_QUESTION = ("refs/gov/mail/fy/z/s-other", "fy", "a1b2c3d4e5f6", "build:tFix", "question", "the fixture's question", "none")
-FX_ACK = ("refs/gov/mail/tFix/z/s-fx", "tFix", "0f1e2d3c4b5a", "build:fy", "ack", "the fixture's question", "a1b2c3d4e5f6")
+FX_QUESTION = ("refs/gov/mail/%s/z/s-other" % FX_SENDER, FX_SENDER, "a1b2c3d4e5f6", "build:tFix", "question",
+               "the fixture's question", "none")
+FX_ACK = ("refs/gov/mail/tFix/z/s-fx", "tFix", "0f1e2d3c4b5a", "build:%s" % FX_SENDER, "ack", "the fixture's question",
+          "a1b2c3d4e5f6")
 FX_DEADLINE = {"deadline": "30", "default": "no"}
 FX_SIGHTED_HOURS = 31
 #: The moves the backward plants record in order, each an argv tail for `record` before its witness.
@@ -370,16 +390,6 @@ NOTIFY_SETS = {"notify-park-landing": "park-and-landing", "notify-every": "every
                "notify-park-only": "park-only", "notify-composition-unread": "every-transition"}
 #: The `notify-composition-unread` plant's stand-in compose cause (KICK-dKeptSession-79 AC6).
 FX_COMPOSE_UNREAD = "the fixture's compose answered 1"
-FX_BUILD = "tFix"
-FX_UNIT = "TOOL-tFix-1"
-FX_SPEC = "memory/builds/tFix/spec/2026-01-01-spec-%s.md" % FX_UNIT
-#: The `deps-notices` plant's dependent, whose README names `FX_BUILD` in `parents:` (KICK-dKeptSession-7 AC7),
-#: and the session its posts run as. `FX_BUILD`'s README then holds the region `render_edges` renders over
-#: its dependents (KICK-dKeptSession-44 S20).
-FX_DEPENDENT = "tDep"
-FX_SESSION = "s-notice"
-#: The two dependents of the `notices-` plants (KICK-dKeptSession-35 AC1, AC3), each README naming `FX_BUILD`.
-FX_DEPENDENTS = ("dA", "dB")
 
 
 # ------------------------------------------------------------------------------------------ the grammar
@@ -787,6 +797,15 @@ def derive_interface_listing(root, build, commit):
     return p.stdout
 
 
+def render_child_edges(children):
+    """The `<!-- gen:build-edges -->` region the memory-tree kit's `render_edges` writes for a build with no
+    relations whose child builds are `children`. LookupError where the memory-tree kit does not resolve."""
+    read_memory_tree("gen_build_index.py")
+    from gen_build_index import render_edges
+    # TOOL-dTotalRecall-6 made `render_edges` read `relations` and `relation_types` too (TOOL-dWellOiledMachine-58)
+    return render_edges({"children": list(children), "relations": [], "relation_types": []})
+
+
 def read_dependents(root, build):
     """Every build `build`'s own README names in its rendered `<!-- gen:build-edges -->` region
     (KICK-dKeptSession-44 S20): the link texts of the "Child builds" line the memory-tree kit's `render_edges`
@@ -796,11 +815,9 @@ def read_dependents(root, build):
     An absent README, region or line lists none. ValueError on a README that does not read; LookupError
     where the memory-tree kit does not resolve."""
     read_memory_tree("gen_build_index.py")
-    from gen_build_index import GEN_REGIONS, render_edges
+    from gen_build_index import GEN_REGIONS
     mo, mc = next((o, c) for n, o, c in GEN_REGIONS if n == "build-edges")
-    # TOOL-dTotalRecall-6 made `render_edges` read `relations` and `relation_types` too (TOOL-dWellOiledMachine-58)
-    lead = next(ln for ln in render_edges({"parents": [], "children": ["x"], "relations": [],
-                                           "relation_types": []}).split("\n") if "[x]" in ln)
+    lead = next(ln for ln in render_child_edges(["x"]).split("\n") if "[x]" in ln)
     lead = lead[:lead.index("[x]")]
     readme = pathlib.Path(root) / resolve_memory_root(root) / "builds" / build / "README.md"
     try:
@@ -1440,9 +1457,9 @@ def write_transition_plant(top, case):
     notices = case == "deps-notices" or case.startswith("notices-")
     acks = case.startswith("acks-") or case == "chain-two-dependents"
     if case in ("acks-confirmed", "acks-takeover", "chain-two-dependents"):   # KICK-dKeptSession-42 AC2,
-        # KICK-dKeptSession-53 AC1, KICK-dKeptSession-61 AC1: the parent fy's spec, its lease's witness this commit
-        files["memory/builds/fy/spec/2026-01-01-spec-TOOL-fy-1.md"] = (
-            "# TOOL-fy-1 — a unit\n\n**Status:** INPROGRESS · rev-1 · 2026-01-01\n")
+        # KICK-dKeptSession-53 AC1, KICK-dKeptSession-61 AC1: the sender's spec, its lease's witness this commit
+        files["memory/builds/%s/spec/2026-01-01-spec-TOOL-%s-1.md" % (FX_SENDER, FX_SENDER)] = (
+            "# TOOL-%s-1 — a unit\n\n**Status:** INPROGRESS · rev-1 · 2026-01-01\n" % FX_SENDER)
     if case == "chain-two-dependents":   # KICK-dKeptSession-61 AC1: the second dependent, staged as FX_BUILD is
         files["memory/builds/tTwo/README.md"] = "# tTwo\n"
         files["memory/builds/tTwo/spec/2026-01-01-spec-TOOL-tTwo-1.md"] = (
@@ -1454,7 +1471,7 @@ def write_transition_plant(top, case):
         files[".unattended.conf"] = (src / ".unattended.conf").read_text(encoding="utf-8") + \
             '\nSPEC_TOKENS_CLI=""\nRUN_CLAIMS="on"\n'
     # KICK-dKeptSession-7 AC7: the second build, its README naming tFix a parent; KICK-dKeptSession-35 AC1, AC3: two;
-    # KICK-dKeptSession-52 S1: dA alone, since the id carries the recipient and a second one decides nothing
+    # KICK-dKeptSession-52 S1: the first alone, since the id carries the recipient and a second one decides nothing
     dependents = ((FX_DEPENDENT,) if case == "deps-notices" else FX_DEPENDENTS[:1] if case == "notices-repeat-key"
                   else FX_DEPENDENTS if notices else ())
     for dependent in dependents:
@@ -1462,19 +1479,19 @@ def write_transition_plant(top, case):
             "---\nslug: %s\nnode: a\nopened: 2026-01-01\nstreams: tooling\nroster: TOOL\nids: TOOL-%s-1\nparents: %s\n"
             "---\n# %s\n" % (dependent, dependent, FX_BUILD, dependent))
     if dependents:   # KICK-dKeptSession-44 S20: the parent's README holds the region the index renders, by its renderer
-        read_memory_tree("gen_build_index.py")
-        from gen_build_index import render_edges
         files["memory/builds/%s/README.md" % FX_BUILD] = "# %s\n\n%s\n" % (
-            FX_BUILD, render_edges({"parents": [], "children": sorted(dependents)}))
+            FX_BUILD, render_child_edges(sorted(dependents)))
     write_fixture_files(top, files)
     run_fixture_git(top, "add", "-A")
     run_fixture_git(top, "commit", "-q", "-m", "fixture")
     if case in ("mail-open", "mail-disposed", "mail-expired") or notices or acks:   # a bare remote inside the git dir, so the scratch's removal takes it too
-        from placement import write_fixture_gov_ref
+        from placement import read_fleet_user, write_fixture_binding, write_fixture_gov_ref
         origin = top / ".git" / "fx-origin.git"
         run_fixture_git(top, "init", "-q", "--bare", "--template=", str(origin))
         run_fixture_git(top, "remote", "add", FIXTURE_REMOTE, str(origin))
         run_fixture_git(top, "push", "-q", FIXTURE_REMOTE, "main")
+        if notices or acks:   # their real posts and acks write mail refs through the record door as FX_SESSION
+            write_fixture_binding(top, read_clean_env(USERNAME=read_fleet_user(), CLAUDE_CODE_SESSION_ID=FX_SESSION))
         for ref, *mail in () if notices or acks else (FX_QUESTION, FX_ACK) if case == "mail-disposed" else (FX_QUESTION,):
             write_fixture_gov_ref(top, ref, render_fixture_mail(*mail, **(FX_DEADLINE if case == "mail-expired" else {})))
         if case == "mail-expired":
@@ -1615,7 +1632,7 @@ def run_transition_fixture(case):
 
             def run_recorded_post(repo, script, *rest, **kw):
                 """The landed launcher, each post's argv, exit and output recorded; under `notices-refused` the
-                first post to dA answers 1, under `notices-reposted` 2, launching nothing."""
+                first post to the first dependent answers 1, under `notices-reposted` 2, launching nothing."""
                 if "--mail post" not in script:
                     return real(repo, script, *rest, **kw)
                 argv = [str(a) for a in kw.get("args", ())]
@@ -1643,7 +1660,7 @@ def run_transition_fixture(case):
                                                                "2026-01-02\n" % FX_UNIT})
                             write_commit("the spec of %s edited" % FX_UNIT)
                         exits.append(run_verb(b5))
-                    try:   # the one read of dA's mailbox, its rows' pass and key read off their commits below
+                    try:   # the one read of the first dependent's mailbox, its rows' pass and key read off their commits below
                         notes, unread = read_mail_rows(top, FX_DEPENDENTS[0])
                     except ValueError as e:
                         unread = str(e)
@@ -1712,7 +1729,7 @@ def run_transition_fixture(case):
                           (all(said.get(d) == owed for d in FX_DEPENDENTS), "the rows read %s, owed %s to each"
                            % (said, owed)))
             elif case == "notices-reposted":   # KICK-dKeptSession-56 AC28: the refused notice posted again by B7
-                # to dA alone, dB holding the current interface and posted nothing
+                # to the first dependent alone, the second holding the current interface and posted nothing
                 later = [(p[0][1], p[1]) for p in posts[mark:]]
                 checks = ((exits == [0, 0], "the two moves exited %s" % exits),
                           ([p[0][1] for p in posts[:mark] if p[1] == 2] == [refused], "B5's posts refused exit 2 are %s, "
@@ -1741,9 +1758,9 @@ def run_transition_fixture(case):
             from placement import read_fleet_user, write_fixture_gov_ref, write_foreign_lease
             real_run, real_check = breakpoints.run_sourced, globals()["check_parent_interfaces"]
             ids = {"landed": "a1a2a3a4a5a6", "confirmed": "c1c2c3c4c5c6", "changed": "d1d2d3d4d5d6",
-                   "fz confirmed": "e1e2e3e4e5e6", "fz changed": "f1f2f3f4f5f6", "lost": "b1b2b3b4b5b6",
+                   "second confirmed": "e1e2e3e4e5e6", "second changed": "f1f2f3f4f5f6", "lost": "b1b2b3b4b5b6",
                    "raised": "b7b8b9b0b1b2", "a confirmed": "aa11aa11aa11", "b changed": "bb22bb22bb22",
-                   "c changed": "cc33cc33cc33", "withdrawn": "9a9b9c9d9e9f", "fz question": "8a8b8c8d8e8f",
+                   "c changed": "cc33cc33cc33", "withdrawn": "9a9b9c9d9e9f", "second question": "8a8b8c8d8e8f",
                    "a1 confirmed": "a1a1a1a1a1a1", "b1 confirmed": "b1b1b1b1b1b1", "a2 changed": "a2a2a2a2a2a2",
                    "b2 changed": "b2b2b2b2b2b2"}
             acked, checked, failing, exits, refused = [], [], {}, [], []
@@ -1788,10 +1805,10 @@ def run_transition_fixture(case):
                 return got
 
             def check_stood_in(root, slug, parent):
-                """The interfaces check stood in, each parent recorded: fy's `changed` current, `b` under
+                """The interfaces check stood in, each parent recorded: the sender's `changed` current, `b` under
                 acks-later-key, any other unconfirmed."""
                 checked.append(parent)
-                if parent == "fy":
+                if parent == FX_SENDER:
                     return 0, "interface — current %s · changed · key 0123456789ab" % ids[
                         "b changed" if case == "acks-later-key" else "changed"]
                 return 1, "interface — unconfirmed · key 0123456789ab"
@@ -1824,7 +1841,7 @@ def run_transition_fixture(case):
             try:
                 with contextlib.redirect_stderr(err):
                     if case == "acks-landed":   # AC1
-                        write_notice(1, "fy", "landed")
+                        write_notice(1, FX_SENDER, "landed")
                         run_held_verb(b4)
                         states = [read_row_state("landed")]
                         checks = ((acked == [(ids["landed"], 0)], "the acks are %s" % acked),)
@@ -1840,7 +1857,7 @@ def run_transition_fixture(case):
                                        "acks-refused-field": (b4 + ["--field", "composition=3f9c2a71"],
                                                               "composition is derived"),
                                        "acks-refused-scenario": (b4, "the fixture's scenario conflict")}[case]
-                        write_notice(1, "fy", "landed")
+                        write_notice(1, FX_SENDER, "landed")
                         out = io.StringIO()
                         if case == "acks-refused-scenario":
                             scenario.derive_move_scenarios = derive_conflicting_scenarios
@@ -1859,7 +1876,7 @@ def run_transition_fixture(case):
                                   (not posted, "the remote holds %s under refs/gov/mail/%s/" % (posted, FX_BUILD)))
                     elif case == "acks-no-session":   # KICK-dKeptSession-56 AC27: the real ack refused for no
                         # session id, the move refused naming that cause and never `mail open`
-                        write_notice(1, "fy", "landed")
+                        write_notice(1, FX_SENDER, "landed")
                         run_held_verb(b4)
                         states = [read_row_state("landed")]
                         checks = (([a[0] for a in acked if a[1] != 0] == [ids["landed"]],
@@ -1868,45 +1885,45 @@ def run_transition_fixture(case):
                                    and "no session id" in refused[0] and "mail open" not in refused[0],
                                    "B4's refusal read %s, owed the ack's no session id" % refused))
                     elif case in ("acks-confirmed", "acks-takeover", "chain-two-dependents"):   # AC2: the real
-                        # chain, its key the driver's over fy's listing
-                        write_foreign_lease(top, "fy", fields=(("witness", witness),))
-                        listing = top / ".git" / "fx-listing-fy"
-                        listing.write_bytes(derive_interface_listing(top, "fy", witness))
+                        # chain, its key the driver's over the sender's listing
+                        write_foreign_lease(top, FX_SENDER, fields=(("witness", witness),))
+                        listing = top / ".git" / ("fx-listing-%s" % FX_SENDER)
+                        listing.write_bytes(derive_interface_listing(top, FX_SENDER, witness))
                         rc, out = real_run(top, 'load_driver_conf && derive_gov_id --file "$2"', args=(listing.as_posix(),),
                                            timeout=MAIL_GUARD_SECONDS)
                         key = (out.strip().splitlines() or ["unkeyed"])[-1].strip() if rc == 0 else "unkeyed"
                         print("%s: fixture · key %s" % (SAY, key))
                         if case == "acks-confirmed":
-                            write_notice(1, "fy", "confirmed", key)
+                            write_notice(1, FX_SENDER, "confirmed", key)
                             run_held_verb(b4)
                             states = [read_row_state("confirmed")]
                             checks = ((acked == [(ids["confirmed"], 0)], "the acks are %s" % acked),)
                         elif case == "chain-two-dependents":   # KICK-dKeptSession-61 AC1 to AC3: s-1 posts a1 then
                             # b1, both confirmed K1, to tFix then tTwo; the take-over s-2 posts a2 after b1, then b2,
                             # both changed K2 over the listing, to the same two. tFix's rows never hold b1, so only
-                            # the chain read over every row fy wrote places a1 before a2
+                            # the chain read over every row the sender wrote places a1 before a2
                             names = ("a1 confirmed", "b1 confirmed", "a2 changed", "b2 changed")
-                            tip = write_notice(1, "fy", names[0], "0123456789ab", seq="1", after="none")
-                            write_notice(1, "fy", names[1], "0123456789ab", tip=tip, to="tTwo", seq="2", after="none")
-                            tip = write_notice(2, "fy", names[2], key, seq="1", after=ids[names[1]])
-                            write_notice(2, "fy", names[3], key, tip=tip, to="tTwo", seq="2", after="none")
+                            tip = write_notice(1, FX_SENDER, names[0], "0123456789ab", seq="1", after="none")
+                            write_notice(1, FX_SENDER, names[1], "0123456789ab", tip=tip, to="tTwo", seq="2", after="none")
+                            tip = write_notice(2, FX_SENDER, names[2], key, seq="1", after=ids[names[1]])
+                            write_notice(2, FX_SENDER, names[3], key, tip=tip, to="tTwo", seq="2", after="none")
                             run_held_verb(b4)
                             run_held_verb([b4[0], "--build", "tTwo", *b4[3:]])
-                            mine = [r for r in read_mail_rows(top, FX_BUILD)[0] if r.get("from-build") == "fy"]
-                            sent = read_mail_rows(top, "fy", sent=True)[0]   # fetched, so it holds every ack
+                            mine = [r for r in read_mail_rows(top, FX_BUILD)[0] if r.get("from-build") == FX_SENDER]
+                            sent = read_mail_rows(top, FX_SENDER, sent=True)[0]   # fetched, so it holds every ack
                             pair = (ids[names[0]], ids[names[2]])
                             chained = ["yes" if pair in derive_mail_chain(mine, held) else "no" for held in (sent, mine)]
                             print("%s: fixture · chain tFix · %s precedes %s · sent %s · filtered %s" % (SAY, *pair,
                                                                                                        *chained))
                             ordered = sum((r.get("seq") or "-") != "-" and (r.get("after") or "-") != "-" for r in sent)
-                            print("%s: fixture · sent fy · %d row(s) · seq and after on %d" % (SAY, len(sent), ordered))
+                            print("%s: fixture · sent %s · %d row(s) · seq and after on %d" % (SAY, FX_SENDER, len(sent), ordered))
                             states = [read_row_state(n, sent) for n in names]
                             try:
-                                why = "read %d row(s)" % len(read_mail_rows(top, "build:fy", sent=True)[0])
+                                why = "read %d row(s)" % len(read_mail_rows(top, "build:%s" % FX_SENDER, sent=True)[0])
                                 said = "read"
                             except ValueError as e:
                                 why, said = str(e), "refused"
-                            print("%s: fixture · sent build:fy · %s · %s" % (SAY, said, why))
+                            print("%s: fixture · sent build:%s · %s · %s" % (SAY, FX_SENDER, said, why))
                             checks = ((sorted(acked) == sorted((ids[n], 0) for n in names),
                                        "the acks are %s, owed the four rows', each exit 0" % acked),
                                       (chained == ["yes", "no"], "the chain read %s, owed yes over the sent read and "
@@ -1914,15 +1931,15 @@ def run_transition_fixture(case):
                                       ((len(sent), ordered) == (4, 4), "the sent read held %d row(s), %d ordered, owed 4 "
                                        "and 4" % (len(sent), ordered)),
                                       (said == "refused" and "exited 2" in why and "is no build's slug" in why,
-                                       "the sent read of build:fy %s: %s" % (said, why)))
+                                       "the sent read of build:%s %s: %s" % (FX_SENDER, said, why)))
                         else:   # KICK-dKeptSession-53 AC1, AC2: the take-over's changed b, keyed over the listing,
                             # sighted by one read before its predecessor's confirmed a, keyed by no listing, lands
                             pair = (ids["a confirmed"], ids["b changed"])
-                            write_notice(2, "fy", "b changed", key, seq="1", after=pair[0])
+                            write_notice(2, FX_SENDER, "b changed", key, seq="1", after=pair[0])
                             read_mail_rows(top, FX_BUILD)
-                            write_notice(1, "fy", "a confirmed", "0123456789ab", seq="1")
+                            write_notice(1, FX_SENDER, "a confirmed", "0123456789ab", seq="1")
                             run_held_verb(b4)
-                            seen = [r for r in read_mail_rows(top, FX_BUILD)[0] if r.get("from-build") == "fy"]
+                            seen = [r for r in read_mail_rows(top, FX_BUILD)[0] if r.get("from-build") == FX_SENDER]
                             states = [read_row_state(n, seen) for n in ("a confirmed", "b changed")]
                             stamps = {r.get("id"): r.get("first-seen") for r in seen}
                             swapped = [dict(r, **{"first-seen": stamps.get(pair[1 - pair.index(r["id"])])})
@@ -1936,9 +1953,9 @@ def run_transition_fixture(case):
                     elif case == "acks-later-key":   # KICK-dKeptSession-53 AC3: c pushed onto b's ref over b, seq 2,
                         # a later key the chain places after the current b; KICK-dKeptSession-55 S2: c unconsumed,
                         # so no ack posts and the refusal names every open row
-                        write_notice(1, "fy", "a confirmed", "111111111111", seq="1")
-                        tip = write_notice(2, "fy", "b changed", "222222222222", seq="1", after=ids["a confirmed"])
-                        write_notice(2, "fy", "c changed", "333333333333", tip=tip, seq="2")
+                        write_notice(1, FX_SENDER, "a confirmed", "111111111111", seq="1")
+                        tip = write_notice(2, FX_SENDER, "b changed", "222222222222", seq="1", after=ids["a confirmed"])
+                        write_notice(2, FX_SENDER, "c changed", "333333333333", tip=tip, seq="2")
                         run_held_verb(b4)
                         states = []
                         named = refused[0].split(" · ")[1].split()[2:] if len(refused) == 1 else []
@@ -1947,48 +1964,49 @@ def run_transition_fixture(case):
                                    "B4's refusal read %s, owed a, b and c" % refused))
                     elif case in ("acks-withdrawn", "acks-withdrawn-question"):   # KICK-dKeptSession-55 AC1, AC2: a
                         # lone withdrawn acked and printed; beside an open question, neither acked and both named
-                        write_notice(1, "fy", "withdrawn")
+                        write_notice(1, FX_SENDER, "withdrawn")
                         if case == "acks-withdrawn":
                             run_held_verb(b4)
                             states = []
                             checks = ((acked == [(ids["withdrawn"], 0)], "the acks are %s, owed the withdrawn's" % acked),
-                                      ("mail — acked withdrawn %s from build:fy" % ids["withdrawn"] in err.getvalue(),
+                                      ("mail — acked withdrawn %s from build:%s" % (ids["withdrawn"], FX_SENDER) in err.getvalue(),
                                        "stderr read %r, owed the withdrawn's mail — acked line" % err.getvalue()))
                         else:
-                            write_notice(2, "fz", "fz question")
+                            write_notice(2, FX_SECOND_SENDER, "second question")
                             run_held_verb(b4)
                             seen = read_mail_rows(top, FX_BUILD)[0]   # one read after the refusal, each row printed
-                            states = [read_row_state(n, seen) for n in ("withdrawn", "fz question")]
+                            states = [read_row_state(n, seen) for n in ("withdrawn", "second question")]
                             named = refused[0].split(" · ")[1].split()[2:] if len(refused) == 1 else []
                             checks = ((acked == [], "the acks are %s, owed none beside the open question" % acked),
-                                      (sorted(named) == sorted(ids[n] for n in ("withdrawn", "fz question")),
+                                      (sorted(named) == sorted(ids[n] for n in ("withdrawn", "second question")),
                                        "B4's refusal read %s, owed the withdrawn and the question" % refused),
                                       ("mail — acked" not in err.getvalue(), "stderr read %r, owed no mail — acked line"
                                        % err.getvalue()))
                     elif case == "acks-superseded":   # AC3: the confirmed sighted a second before the changed
-                        write_notice(1, "fy", "confirmed")
+                        write_notice(1, FX_SENDER, "confirmed")
                         read_mail_rows(top, FX_BUILD)
                         time.sleep(1.1)   # a sighting is stamped to the second, and a tie is never earlier
-                        write_notice(2, "fy", "changed")
+                        write_notice(2, FX_SENDER, "changed")
                         run_held_verb(b4)
-                        write_notice(3, "fz", "fz confirmed")
-                        write_notice(4, "fz", "fz changed")
+                        write_notice(3, FX_SECOND_SENDER, "second confirmed")
+                        write_notice(4, FX_SECOND_SENDER, "second changed")
                         run_held_verb(b5)
-                        states = [read_row_state(n) for n in ("confirmed", "changed", "fz changed")]
+                        states = [read_row_state(n) for n in ("confirmed", "changed", "second changed")]
                         checks = ((sorted(acked) == sorted([(ids["confirmed"], 0), (ids["changed"], 0)]),
-                                   "the acks are %s, owed fy's confirmed and changed, each exit 0" % acked),
+                                   "the acks are %s, owed the sender's confirmed and changed, each exit 0" % acked),
                                   (len(refused) == 1 and refused[0].startswith("refused — %s · mail open " % FX_BUILD)
-                                   and ids["fz changed"] in refused[0].split(" · ")[1], "B5's refusal read %s" % refused),
-                                  (checked == ["fy", "fz"], "the check ran for %s, owed fy then fz" % checked))
+                                   and ids["second changed"] in refused[0].split(" · ")[1], "B5's refusal read %s" % refused),
+                                  (checked == [FX_SENDER, FX_SECOND_SENDER], "the check ran for %s, owed %s then %s" % (
+                                      checked, FX_SENDER, FX_SECOND_SENDER)))
                     else:   # AC4: one ack across B4 and B5, then a lost ack holding B7, and beside it a
                         # raising one, both in one call (KICK-dKeptSession-62 S15), holding B7 again
-                        write_notice(1, "fy", "landed")
+                        write_notice(1, FX_SENDER, "landed")
                         run_held_verb(b4)
                         run_held_verb(b5)
                         failing.update({ids["lost"]: "lost", ids["raised"]: "raise"})
-                        write_notice(2, "fy", "lost")
+                        write_notice(2, FX_SENDER, "lost")
                         run_held_verb(b7)
-                        write_notice(3, "fz", "raised")
+                        write_notice(3, FX_SECOND_SENDER, "raised")
                         run_held_verb(b7)
                         states = [read_row_state(n) for n in ("landed", "lost", "raised")]
                         said = err.getvalue()
@@ -2347,7 +2365,7 @@ def run_selftest():
              ("acks-withdrawn", fx("acks-withdrawn"), 0, "%s: fixture · acks-withdrawn · held" % SAY, ""),
              ("acks-withdrawn record", fx("acks-withdrawn"), 0, "%s: fixture · record · exit 0" % SAY, ""),
              ("acks-withdrawn line", fx("acks-withdrawn"), 0, "%s: fixture · stderr · mail — acked withdrawn " % SAY,
-              " from build:fy"),
+              " from build:%s" % FX_SENDER),
              ("acks-withdrawn-question", fx("acks-withdrawn-question"), 0,
               "%s: fixture · acks-withdrawn-question · held" % SAY, ""),
              ("acks-withdrawn-question record", fx("acks-withdrawn-question"), 0, "%s: fixture · record · exit 1" % SAY,
@@ -2367,11 +2385,11 @@ def run_selftest():
                 % (SAY, mid), "") for mid in ("a1a1a1a1a1a1", "b1b1b1b1b1b1", "a2a2a2a2a2a2", "b2b2b2b2b2b2")),
              ("chain-two-dependents chain", fx("chain-two-dependents"), 0, "%s: fixture · chain tFix · a1a1a1a1a1a1 "
               "precedes a2a2a2a2a2a2 · sent yes · filtered no" % SAY, ""),
-             ("chain-two-dependents sent", fx("chain-two-dependents"), 0, "%s: fixture · sent fy · 4 row(s) · seq and "
-              "after on 4" % SAY, ""),
-             ("chain-two-dependents refused", fx("chain-two-dependents"), 0, "%s: fixture · sent build:fy · refused · "
-              % SAY, "exited 2: mail — not read · --sent reads one build's own mail refs, and 'build:fy' is no build's "
-              "slug"),
+             ("chain-two-dependents sent", fx("chain-two-dependents"), 0, "%s: fixture · sent %s · 4 row(s) · seq and "
+              "after on 4" % (SAY, FX_SENDER), ""),
+             ("chain-two-dependents refused", fx("chain-two-dependents"), 0, "%s: fixture · sent build:%s · refused · "
+              % (SAY, FX_SENDER), "exited 2: mail — not read · --sent reads one build's own mail refs, and "
+              "'build:%s' is no build's slug" % FX_SENDER),
              ("notify-micro", fx("notify-micro"), 0, "%s: fixture · progress 0" % SAY, ""),
              ("notify-every", fx("notify-every"), 0, "%s: fixture · progress 3" % SAY, ""),
              ("notify-every transition", fx("notify-every"), 0, render_progress_line(

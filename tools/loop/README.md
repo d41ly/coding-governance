@@ -1,4 +1,4 @@
-<!-- gov:kit loop@1.21 -->
+<!-- gov:kit loop@1.22 -->
 # loop — the loop's definition: the gov steps, and where each workflow sits in them
 
 A governed build runs one loop: Plan, Design, Build, Test, Deploy. This kit is where that loop is
@@ -597,7 +597,7 @@ posting a `confirmed` to `tFix` and then to `tTwo`, and its take-over a `changed
 naming in `after` the message to `tTwo`, so `tFix`'s own rows cannot place its `confirmed`: `tFix`'s and
 `tTwo`'s B4 each acknowledge both their rows over the chain read of every message the parent wrote, its
 chain line printing that read and `tFix`'s rows alone apart, then that sent read's four rows, each
-`acked`, and `build:fy`'s sent read refused; and the six over `notify.owner`: `notify-micro`,
+`acked`, and the sent read of the sender's `build:` address refused; and the six over `notify.owner`: `notify-micro`,
 `notify-park-landing`, `notify-every` and `notify-park-only`, B4 under that value, `NOTIFY_SETS`
 committing it and `notify-micro` none, then a park and a landing run through `progress`, each printing
 `loop: fixture · progress <n>`, the progress lines the three printed, `notify-shape`, an `AGENTS.md`
@@ -1034,11 +1034,15 @@ definition's own rows and the builds the policy kit's `derive_landed_owners` rea
 at its pin, its items through `position.py`'s `read_build_items`, the one composition reader the position
 engine shares, its stages with its scenarios' and its applied stage changes, and its flow rows.
 `check_termination(composition)` runs `check_terminal`, `check_reachable`, `check_counted`, `check_wait`,
-`check_raise` and `check_decline`, each returning `(rule, subject, why)` findings. The counted rule builds
+`check_limit`, `check_raise` and `check_decline`, each returning `(rule, subject, why)` findings. The counted rule builds
 the build table's and the item routes' graphs with every set-aside edge left out, a counted backward row,
 an item route whose outcome its `draws` maps to one of `budget.py`'s `CAUSES`, an ending, a dynamic return,
-an owner edge and an item's declared wait on itself, and hands each to `scan_cycles`. The four item
-fields `draws`, `waits`, `deadline` and `on-deadline` are fixed in `item-schema.toml`, so no overlay or flow
+an owner edge, an item's declared wait on itself and a route whose `limits` entry resolves, and hands each
+to `scan_cycles`. `limits` maps an outcome to the limit on taking its route, `policy.<key>` of a loop bound
+type or `{prefix}/<file>#<NAME>` in a shipped script, which must use the constant outside its comment lines
+(`check_constant_used`), and `on-limit` is the outcome taken past it; the route draws nothing. `derive_passed_limits` grades both for `check_limit` and for the counted rule, so a limit that
+does not resolve gives a `limit` finding and leaves its cycle `counted`. The six item fields `draws`, `waits`,
+`deadline`, `on-deadline`, `limits` and `on-limit` are fixed in `item-schema.toml`, so no overlay or flow
 change patches gov's bound. `termination-pending.txt`, shrink-only, lists the waits and cycles whose bound
 a build not yet landed declares; `check` without `--build` reds a row that build's landing, its item's
 own deadline or a vanished cycle makes stale, and every other composition reads the list only to excuse.

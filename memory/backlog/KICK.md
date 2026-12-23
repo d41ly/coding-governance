@@ -50,7 +50,6 @@ Cite ids, never line numbers.
 | [KICK-dKeptSession-85](../builds/dKeptSession/BACKLOG.md) | OPEN | LOW | — | 2026-11-24 | THE TEXT DEBTS OF UNITS 21 AND 53 AND THE WRAPPED SPANS.… |
 | [KICK-dKeptSession-86](../builds/dKeptSession/BACKLOG.md) | OPEN | LOW | — | 2026-11-24 | THE ARMS NOT SEEN RED AT THE CLOSE.… |
 | [KICK-dKeptSession-88](../builds/dKeptSession/BACKLOG.md) | OPEN | LOW | — | 2026-11-24 | THE PINNED CLI READING AND UNIT 56'S AC24. Units 44 S7 and 56 AC16 owe… |
-| [KICK-dKeptSession-92](../builds/dKeptSession/BACKLOG.md) | OPEN | HIGH | — | 2026-12-15 | A NODE TICK CANNOT POST MAIL. unattended.sh#write_mail_post reads its… |
 | [KICK-dReboundCard-6](../builds/dReboundCard/BACKLOG.md) | OPEN | LOW | — | 2026-12-19 | the rebind-door plant's comment in the card-store fixture says that… |
 | [KICK-dReboundCard-7](../builds/dReboundCard/BACKLOG.md) | OPEN | LOW | — | 2026-12-19 | KICK-dReboundCard-2's spec section 4 says the card door's body arm is… |
 | [KICK-dReboundCard-8](../builds/dReboundCard/BACKLOG.md) | OPEN | LOW | — | 2026-12-19 | write_card_rebind in manifest-check.sh carries its own case… |
