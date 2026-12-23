@@ -1995,6 +1995,16 @@ within <h> h`, writing `rerun owner`. A state other than `waiting` is final and 
 unattended driver runs it after `route` on every red bar it reads and files each `owner` line as a HIGH
 `contended red, no quiet host: leg <leg>` ask through `write_leg_ask`, once per leg while it is OPEN.
 
+THE LAP LIMIT (TOOL-dMendedMail-15). A lap is a red bar that only contention blocked: every blocking row
+routes `flakes` or `quiet-rerun`, and one at least is a flake or a quiet re-run in a final state. `python
+verdict_flow.py laps --rev <R> --records <memory root> [--held=<fact>]` counts the laps of one product state,
+the build's newest commit off R that is no merge and touches a path outside the memory root, against
+`flow.route-backs` read at R. It prints `laps  <n> of <limit>  <state>` and exits 0 where another bar may run,
+3 with one `spent  <leg>` line per leg of the last lap once the count passes the limit, and 2 where it
+cannot count. With `--run <run dir>` it prints the fact that bar leaves, `laps  fact <state> <n> <run id> ·
+<leg> · <leg>`, or `laps  none`. It stores nothing: the unattended driver keeps the fact in the run's
+`RUN.md`, so an attended push has no such limit.
+
 `python verdict_flow.py flakes --run <run dir> --build <slug> --unit <id>` is `test.flakes`
 (TOOL-dWitnessedBar-8), and acts as `verdict.flakes` reads: under `retry-only` it writes nothing; under
 `record` and `quarantine` it writes one `flake` record through the memory-tree factory's

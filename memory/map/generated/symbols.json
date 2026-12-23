@@ -9473,6 +9473,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "check_gate_laps",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "check_gate_names",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -10471,6 +10476,11 @@
       "id": "check_light_profile",
       "kind": "function",
       "file": "tools/unattended/fix_keeps.py"
+    },
+    {
+      "id": "check_limit",
+      "kind": "function",
+      "file": "tools/loop/termination.py"
     },
     {
       "id": "check_lin_control",
@@ -15378,6 +15388,11 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "cmd_laps",
+      "kind": "function",
+      "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
       "id": "cmd_latest_records",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -19088,6 +19103,16 @@
       "file": "tools/playbook/code_record.py"
     },
     {
+      "id": "derive_lap_legs",
+      "kind": "function",
+      "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
+      "id": "derive_lap_state",
+      "kind": "function",
+      "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
       "id": "derive_last_move",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -19861,6 +19886,11 @@
       "id": "derive_pass_legs",
       "kind": "function",
       "file": "tools/run-gates/pass_legs.py"
+    },
+    {
+      "id": "derive_passed_limits",
+      "kind": "function",
+      "file": "tools/loop/termination.py"
     },
     {
       "id": "derive_past_pin_ids",
@@ -31693,6 +31723,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "read_bound_keys",
+      "kind": "function",
+      "file": "tools/loop/termination.py"
+    },
+    {
       "id": "read_bounded",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -32831,11 +32866,6 @@
       "id": "read_dead_pid",
       "kind": "function",
       "file": "tools/runtime/slots.py"
-    },
-    {
-      "id": "read_deadline_keys",
-      "kind": "function",
-      "file": "tools/loop/termination.py"
     },
     {
       "id": "read_deadline_keys",
@@ -35251,6 +35281,11 @@
       "id": "read_lang_modes",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "read_lap_answer",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "read_last_announce",
@@ -52543,6 +52578,11 @@
       "file": "tools/run-gates/verdict_flow.py"
     },
     {
+      "id": "run_fixture_laps",
+      "kind": "function",
+      "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
       "id": "run_fixture_measured_check",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
@@ -65318,6 +65358,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "write_gate_laps",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "write_gate_legs",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -65841,6 +65886,11 @@
       "id": "write_leg_ask",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_leg_ask",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "write_leg_capture",

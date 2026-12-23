@@ -1034,11 +1034,15 @@ definition's own rows and the builds the policy kit's `derive_landed_owners` rea
 at its pin, its items through `position.py`'s `read_build_items`, the one composition reader the position
 engine shares, its stages with its scenarios' and its applied stage changes, and its flow rows.
 `check_termination(composition)` runs `check_terminal`, `check_reachable`, `check_counted`, `check_wait`,
-`check_raise` and `check_decline`, each returning `(rule, subject, why)` findings. The counted rule builds
+`check_limit`, `check_raise` and `check_decline`, each returning `(rule, subject, why)` findings. The counted rule builds
 the build table's and the item routes' graphs with every set-aside edge left out, a counted backward row,
 an item route whose outcome its `draws` maps to one of `budget.py`'s `CAUSES`, an ending, a dynamic return,
-an owner edge and an item's declared wait on itself, and hands each to `scan_cycles`. The four item
-fields `draws`, `waits`, `deadline` and `on-deadline` are fixed in `item-schema.toml`, so no overlay or flow
+an owner edge, an item's declared wait on itself and a route whose `limits` entry resolves, and hands each
+to `scan_cycles`. `limits` maps an outcome to the limit on taking its route, `policy.<key>` of a loop bound
+type or `{prefix}/<file>#<NAME>` in a shipped script, and `on-limit` is the outcome taken past it; the route
+draws nothing. `derive_passed_limits` grades both for `check_limit` and for the counted rule, so a limit that
+does not resolve gives a `limit` finding and leaves its cycle `counted`. The six item fields `draws`, `waits`,
+`deadline`, `on-deadline`, `limits` and `on-limit` are fixed in `item-schema.toml`, so no overlay or flow
 change patches gov's bound. `termination-pending.txt`, shrink-only, lists the waits and cycles whose bound
 a build not yet landed declares; `check` without `--build` reds a row that build's landing, its item's
 own deadline or a vanished cycle makes stale, and every other composition reads the list only to excuse.

@@ -729,6 +729,16 @@ beside the bar's attribution.
 - **Any other blocking red, or a moved tree:** UNMET with the attribution lines. That red is the
   run's, and so is every red on a bar whose diff edited its own grader (KF3).
 
+**A red that contention alone blocked is counted, and the count ends.** Such a bar, blocked only by legs
+that flaked or found no quiet host, is a lap (`TOOL-dMendedMail-15`). After one the record holds
+`gate-laps: <state> <n> <run id> · <leg> · <leg>`, the state the build's newest product commit. Before
+each bar the item runs the run-gates kit's `verdict_flow.py laps`, which reads the limit,
+`flow.route-backs`, at R and prints `laps  <n> of <limit>  <state>`. Once the laps pass the limit no bar
+starts: the item is UNMET, names the legs and files one HIGH ask per leg, `contention laps spent: leg
+<leg>`. A count that does not read starts no bar either. The ways out are a commit that fixes the leg,
+which starts a new count; the owner raising `flow.route-backs` on the default branch; or `--abort`. A
+records commit or a merge prepared again starts no new count.
+
 **Every red that passes gets an owner on the record, and its age escalates it.** Once `ASKS_CMD` is
 declared, the item files one ask per red reading `pass`, an ENVIRONMENT one excepted because no commit at R
 owns it, its text naming the class, in the closing build's `BACKLOG.md`: a `seen`

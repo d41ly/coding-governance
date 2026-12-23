@@ -147,7 +147,13 @@
 #              actor waits on the owner. Such an item declares both of:
 #   deadline     whole hours, or "policy.<key>" naming a catalogue row of a deadline type
 #   on-deadline  the outcome outside `waits` whose route it takes past the deadline
-#              termination.py beside this file grades the four, and a wait or cycle whose bound a build
+#   limits     optional, an inline table from an outcome to the limit on taking its route, one the code
+#              enforces: "policy.<key>" naming a catalogue row of a loop bound type, or
+#              "{prefix}/<file>#<NAME>", a constant a shipped script holds. The route may repeat and is
+#              set aside only while its limit resolves; it draws nothing (TOOL-dMendedMail-15)
+#   on-limit   the outcome outside `limits` and `waits` it takes once a limit is passed; an item with
+#              `limits` declares it
+#              termination.py beside this file grades the six, and a wait or cycle whose bound a build
 #              not yet landed declares stands on its termination-pending.txt.
 
 [[step]]
@@ -1975,10 +1981,12 @@ needs = ["item.test.select"]
 inputs = ["layer.flow:the selected legs"]
 allowance = "the verdict record for the tree"
 returns = "record-kind.verdict"
-outcomes = ["green", "red", "stale"]
+outcomes = ["green", "red", "stale", "overtaken"]
 witness = { class = "history", by = "the runner-written verdict per tree hash, each red classed" }
 owner = "dWitnessedBar"
-routes = { green = "item.test.seen-red", red = "item.test.route", stale = "item.test.merge" }
+routes = { green = "item.test.seen-red", red = "item.test.route", stale = "item.test.merge", overtaken = "stand-in:{prefix}/memory-tree/backlog.py" }
+limits = { stale = "{prefix}/push-main.sh#GOV_PUSH_MAIN_MAX_RETRIES" }
+on-limit = "overtaken"
 
 [[item]]
 tag = "item.test.route"
@@ -1988,10 +1996,13 @@ needs = ["item.test.verdict"]
 inputs = ["layer.flow:each red leg and its re-run on the same tree"]
 allowance = "the routing record"
 returns = "record-kind.routing"
-outcomes = ["nondeterministic", "own", "contended", "dead-probe", "inherited", "non-blocking"]
+outcomes = ["nondeterministic", "own", "contended", "no-quiet-host", "dead-probe", "inherited", "non-blocking"]
 witness = { class = "history", by = "every red joined to one route, with its re-run's verdict" }
 owner = "dWitnessedBar"
-routes = { nondeterministic = "item.test.flakes", own = "item.test.attribute", contended = "item.test.verdict", dead-probe = "stand-in:{prefix}/memory-tree/build_records.py", inherited = "transition", non-blocking = "stand-in:{prefix}/memory-tree/backlog.py" }
+routes = { nondeterministic = "item.test.flakes", own = "item.test.attribute", contended = "item.test.route", no-quiet-host = "stand-in:{prefix}/memory-tree/backlog.py", dead-probe = "stand-in:{prefix}/memory-tree/build_records.py", inherited = "transition", non-blocking = "stand-in:{prefix}/memory-tree/backlog.py" }
+waits = ["contended"]
+deadline = "policy.flow.wait-ceiling"
+on-deadline = "no-quiet-host"
 
 [[item]]
 tag = "item.test.attribute"
@@ -2012,10 +2023,12 @@ needs = ["item.test.route"]
 inputs = ["layer.flow:the nondeterministic legs and their window of verdicts"]
 allowance = "the flake record"
 returns = "record-kind.flake"
-outcomes = ["held", "recorded", "retried"]
+outcomes = ["held", "recorded", "retried", "non-converging"]
 witness = { class = "history", by = "the flake record, or under retry-only the re-entry's routing record" }
 owner = "dWitnessedBar"
-routes = { held = "item.test.select", recorded = "item.test.verdict", retried = "item.test.verdict" }
+routes = { held = "item.test.select", recorded = "item.test.verdict", retried = "item.test.verdict", non-converging = "stand-in:{prefix}/memory-tree/backlog.py" }
+limits = { held = "policy.flow.route-backs", recorded = "policy.flow.route-backs", retried = "policy.flow.route-backs" }
+on-limit = "non-converging"
 
 [[item]]
 tag = "item.test.seen-red"
