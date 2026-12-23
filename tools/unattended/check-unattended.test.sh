@@ -4569,9 +4569,9 @@ out=$(run_prepared_leg "$G" stray.txt)
 hit  "$out" "check 23 UNHELD ARCH-tRun-1 at "
 miss "$out" "check 23 FAILED"
 # a read of the history that git cannot answer counts the same write as held, never as free. RED-first against
-# the two reads with no status test, where each prints UNHELD
+# each read with no status test, where it prints UNHELD
 _h38_git=$(command -v git); mkdir -p "$TMPBIN"
-for _h38_read in " rev-list --ancestry-path --parents " " diff --name-only --no-renames "; do
+for _h38_read in " rev-list --ancestry-path --parents " " diff --name-only --no-renames " " rev-list $(sed -n 's/^base: //p' memory/builds/tRun/RUN.md)..$(git rev-parse HEAD)^ " " grep --heading "; do
   printf '#!/bin/sh\ncase " $* " in *"%s"*) exit 128 ;; esac\nexec "%s" "$@"\n' "$_h38_read" "$_h38_git" > "$TMPBIN/git"
   chmod +x "$TMPBIN/git"
   out=$(PATH="$TMPBIN:$PATH" run)
@@ -7675,10 +7675,10 @@ fi   # ---- end of the region-8 span, re-cut across the eight regions by TOOL-aG
 # ---- HELD block's ten after it, seven `hit` and three `miss`, in region 8, so FLOOR_SHARD_8 carries the same +11
 # ---- and the other seven are untouched. COUNTED off the block's own lines; this pass runs no suite, and their
 # ---- RED-first observation is the close's.
-# ---- RAISED 1154 -> 1177 by exactly the arms, TOOL-aCountedHours-38's fix pass: the HELD block's 23 more, in region
-# ---- 8, so FLOOR_SHARD_8 carries the same +23 and the other seven are untouched. COUNTED by running that block
+# ---- RAISED 1154 -> 1181 by exactly the arms, TOOL-aCountedHours-38's fix pass: the HELD block's 27 more, in region
+# ---- 8, so FLOOR_SHARD_8 carries the same +27 and the other seven are untouched. COUNTED by running that block
 # ---- alone, cut from this file, over check 23 cut from the leg.
-FLOOR_ASSERTIONS=1177
+FLOOR_ASSERTIONS=1181
 # THE FLOOR IS MODE-SELECTED, or every shard leg reds forever against the unsharded floor. The
 # per-shard floors carry the SAME proportional discount the unsharded pin does rather than pinning
 # at 100 % of observation, which would red on the first arm anyone legitimately removes. The
@@ -7690,7 +7690,7 @@ FLOOR_SHARD_4=101
 FLOOR_SHARD_5=133
 FLOOR_SHARD_6=147
 FLOOR_SHARD_7=301
-FLOOR_SHARD_8=263
+FLOOR_SHARD_8=267
 case "$SH_I" in
   0) FLOOR=$FLOOR_ASSERTIONS; MODE="unsharded" ;;
   *) _fv="FLOOR_SHARD_$SH_I"; FLOOR=${!_fv}; MODE="shard $SH_I/$SHARD_ARITY" ;;
