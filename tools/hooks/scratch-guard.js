@@ -209,7 +209,8 @@
  * view of readCommandWalk, the one left-to-right reading in the tool's own order (TOOL-dMendedShelf-1):
  * a comment, an escape and a here-string are read where they stand, before quotes pair, so a comment's
  * apostrophe, `\'`, a PowerShell backtick, `<# #>` or `@' '@`, and an arithmetic `1<<k` hide no later
- * write. WHAT STILL ESCAPES:
+ * write; a Bash `$( )` or backtick pair inside a `"` run is read by the same walk to its closer, so a
+ * heredoc there hides none either, and one left open fails closed for a role agent. WHAT STILL ESCAPES:
  * a write from inside a script file the command runs; a target computed at run time (a variable,
  * `os.path.join`, a template literal); a heredoc fed to an interpreter the list does not name; a
  * `sed`, `perl`, `git` or interpreter that does not head its simple command (`xargs sed -i`,
@@ -418,111 +419,133 @@ const HEREDOC_OPENER = /<<(-?)[ \t]*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\2/y
  * the line, a `<#` one to the next `#>`; and a `@'` or `@"` ending its line opens a here-string whose
  * body runs to a line opening `'@` or `"@`. A quote, a block comment or a here-string left open takes
  * the rest. An escaped quote reads as `_` in the view, so no later reader pairs it either.
+ * A Bash `$(` or backtick inside a `"` run is read by the same walk to its own closer, so a heredoc,
+ * a comment, a here-string and an escape inside it are read as bash reads them, and a `"` they hold
+ * closes nothing outside (TOOL-dMendedShelf-1, the closing review's B1). The whole run is still
+ * blanked, and a heredoc opened inside one is no entry of `bodies`. `unread` is true when such a
+ * substitution, or the `"` run holding one, is left open at the end of the text: the walk could not
+ * read where it ends, and checkShellWrites fails closed on it for a role agent.
  */
 function readCommandWalk(cmd, tool) {
   const ps = tool === 'PowerShell'
   const v = cmd.split('')
   const bodies = []
-  const pending = []
+  let unread = false
   const buildBlankedRun = (from, to) => { for (let k = from; k < to; k++) v[k] = ' ' }
   const readLineEnd = (k) => { const e = cmd.indexOf('\n', k); return e === -1 ? cmd.length : e }
   const checkWordStart = (k) => k === 0 || /[\s;&|()<>]/.test(cmd[k - 1])
-  let arith = -1
-  let escapedTo = -1
-  let i = 0
-  while (i < cmd.length) {
-    const ch = cmd[i]
-    if (ch === '\n' && pending.length) {
-      let start = i
-      let resume = i + 1
-      for (const h of pending) {
-        if (start === -1) break
-        const end = cmd.slice(start).search(new RegExp('\\n[ \\t]*' + h.tag + '[ \\t]*(?:\\n|$)'))
-        const to = end === -1 ? cmd.length : start + end
-        bodies.push({ open: h.open, from: start + 1, to, quoted: h.quoted })
-        buildBlankedRun(start + 1, to)
-        resume = to
-        start = to >= cmd.length ? -1 : cmd.indexOf('\n', to + 1)
-      }
-      pending.length = 0
-      i = Math.max(resume, i + 1)
-      continue
-    }
-    if (ch === (ps ? '`' : '\\')) {
-      const nl = ps && /^`\r?\n/.exec(cmd.slice(i, i + 3))
-      if (nl) buildBlankedRun(i, i + nl[0].length)
-      else if (cmd[i + 1] === "'" || cmd[i + 1] === '"') v[i + 1] = '_'
-      i += nl ? nl[0].length : 2
-      escapedTo = i
-      continue
-    }
-    if (ch === "'" || ch === '"') {
-      // a Bash `$'` run is ANSI-C quoting, where a `\` escapes inside, a `\'` among them
-      const ansi = !ps && ch === "'" && cmd[i - 1] === '$' && escapedTo !== i
-      let j = i + 1
-      while (j < cmd.length) {
-        if (ps && ch === '"' && cmd[j] === '`') j += 2
-        else if (!ps && (ch === '"' || ansi) && cmd[j] === '\\') j += 2
-        else if (cmd[j] !== ch) j++
-        else if (ps && cmd[j + 1] === ch) j += 2
-        else break
-      }
-      const close = Math.min(j, cmd.length)
-      buildBlankedRun(i + 1, close)
-      i = close + 1
-      continue
-    }
-    if (ps) {
-      if (ch === '<' && cmd[i + 1] === '#') {
-        const e = cmd.indexOf('#>', i + 2)
-        const to = e === -1 ? cmd.length : e + 2
-        buildBlankedRun(i, to)
-        i = to
+  // readSpan <from> <stop> — walks from <from>; <stop> '' to the end, `)` or a backtick to the closer of
+  // a substitution inside a `"` run, whose index it returns, cmd.length when there is none
+  const readSpan = (from, stop) => {
+    const pending = []
+    let arith = -1
+    let escapedTo = -1
+    let depth = 0
+    let i = from
+    while (i < cmd.length) {
+      const ch = cmd[i]
+      if (ch === '\n' && pending.length) {
+        let start = i
+        let resume = i + 1
+        for (const h of pending) {
+          if (start === -1) break
+          const end = cmd.slice(start).search(new RegExp('\\n[ \\t]*' + h.tag + '[ \\t]*(?:\\n|$)'))
+          const to = end === -1 ? cmd.length : start + end
+          if (!stop) bodies.push({ open: h.open, from: start + 1, to, quoted: h.quoted })
+          buildBlankedRun(start + 1, to)
+          resume = to
+          start = to >= cmd.length ? -1 : cmd.indexOf('\n', to + 1)
+        }
+        pending.length = 0
+        i = Math.max(resume, i + 1)
         continue
       }
-      if (ch === '@' && (cmd[i + 1] === "'" || cmd[i + 1] === '"') && /^[ \t\r]*$/.test(cmd.slice(i + 2, readLineEnd(i + 2))) && readLineEnd(i + 2) < cmd.length) {
-        const e = cmd.indexOf('\n' + cmd[i + 1] + '@', readLineEnd(i + 2))
-        buildBlankedRun(i + 2, e === -1 ? cmd.length : e + 1)
-        i = e === -1 ? cmd.length : e + 3
+      if (ch === (ps ? '`' : '\\')) {
+        const nl = ps && /^`\r?\n/.exec(cmd.slice(i, i + 3))
+        if (nl) buildBlankedRun(i, i + nl[0].length)
+        else if (cmd[i + 1] === "'" || cmd[i + 1] === '"') v[i + 1] = '_'
+        i += nl ? nl[0].length : 2
+        escapedTo = i
         continue
       }
-    } else if (arith >= 0) {
-      if (ch === '(') arith++
-      else if (ch === ')' && arith > 0) arith--
-      else if (ch === ')') {
-        arith = -1
-        if (cmd[i + 1] === ')') i++
+      if (stop === '`' && ch === '`') return i
+      if (ch === "'" || ch === '"') {
+        // a Bash `$'` run is ANSI-C quoting, where a `\` escapes inside, a `\'` among them
+        const ansi = !ps && ch === "'" && cmd[i - 1] === '$' && escapedTo !== i
+        let held = false
+        let j = i + 1
+        while (j < cmd.length) {
+          if (ps && ch === '"' && cmd[j] === '`') j += 2
+          else if (!ps && (ch === '"' || ansi) && cmd[j] === '\\') j += 2
+          else if (!ps && ch === '"' && cmd.startsWith('$(', j) && cmd[j + 2] !== '(') { held = true; j = readSpan(j + 2, ')') + 1 }
+          else if (!ps && ch === '"' && cmd[j] === '`') { held = true; j = readSpan(j + 1, '`') + 1 }
+          else if (cmd[j] !== ch) j++
+          else if (ps && cmd[j + 1] === ch) j += 2
+          else break
+        }
+        if (held && j >= cmd.length) unread = true
+        const close = Math.min(j, cmd.length)
+        buildBlankedRun(i + 1, close)
+        i = close + 1
+        continue
       }
+      if (ps) {
+        if (ch === '<' && cmd[i + 1] === '#') {
+          const e = cmd.indexOf('#>', i + 2)
+          const to = e === -1 ? cmd.length : e + 2
+          buildBlankedRun(i, to)
+          i = to
+          continue
+        }
+        if (ch === '@' && (cmd[i + 1] === "'" || cmd[i + 1] === '"') && /^[ \t\r]*$/.test(cmd.slice(i + 2, readLineEnd(i + 2))) && readLineEnd(i + 2) < cmd.length) {
+          const e = cmd.indexOf('\n' + cmd[i + 1] + '@', readLineEnd(i + 2))
+          buildBlankedRun(i + 2, e === -1 ? cmd.length : e + 1)
+          i = e === -1 ? cmd.length : e + 3
+          continue
+        }
+      } else if (arith >= 0) {
+        if (ch === '(') arith++
+        else if (ch === ')' && arith > 0) arith--
+        else if (ch === ')') {
+          arith = -1
+          if (cmd[i + 1] === ')') i++
+        }
+        i++
+        continue
+      } else if (ch === '$' && cmd.startsWith('$((', i)) {
+        arith = 0
+        i += 3
+        continue
+      } else if (ch === '(' && cmd[i + 1] === '(' && !(i > 0 && '<>'.includes(cmd[i - 1]))) {
+        arith = 0
+        i += 2
+        continue
+      } else if (cmd.startsWith('<<<', i)) {
+        i += 3
+        continue
+      } else if (cmd.startsWith('<<', i)) {
+        HEREDOC_OPENER.lastIndex = i
+        const m = HEREDOC_OPENER.exec(cmd)
+        if (m) pending.push({ open: i, tag: m[3], quoted: m[2] !== '' })
+        // the tag is walked as a word, so a quoted one is blanked as any quoted run is
+        i += 2 + (m ? m[1].length : 0)
+        continue
+      }
+      if (ch === '#' && checkWordStart(i)) {
+        const e = readLineEnd(i)
+        buildBlankedRun(i, e)
+        i = e
+        continue
+      }
+      if (stop === ')' && ch === '(') depth++
+      else if (stop === ')' && ch === ')' && depth-- === 0) return i
       i++
-      continue
-    } else if (ch === '$' && cmd.startsWith('$((', i)) {
-      arith = 0
-      i += 3
-      continue
-    } else if (ch === '(' && cmd[i + 1] === '(' && !(i > 0 && '<>'.includes(cmd[i - 1]))) {
-      arith = 0
-      i += 2
-      continue
-    } else if (cmd.startsWith('<<<', i)) {
-      i += 3
-      continue
-    } else if (cmd.startsWith('<<', i)) {
-      HEREDOC_OPENER.lastIndex = i
-      const m = HEREDOC_OPENER.exec(cmd)
-      if (m) pending.push({ open: i, tag: m[3], quoted: m[2] !== '' })
-      // the tag is walked as a word, so a quoted one is blanked as any quoted run is
-      i += 2 + (m ? m[1].length : 0)
-      continue
     }
-    if (ch === '#' && checkWordStart(i)) {
-      const e = readLineEnd(i)
-      buildBlankedRun(i, e)
-      i = e
-      continue
-    }
-    i++
+    if (stop) unread = true
+    return cmd.length
   }
-  return { view: v.join(''), bodies }
+  readSpan(0, '')
+  return { view: v.join(''), bodies, unread }
 }
 
 /**
@@ -2598,6 +2621,8 @@ function readWorkOrderAllowance(data) {
  * THE ONE EVALUATION ORDER of the shell-write arm (TOOL-dBoundRoles-7). Returns null to admit,
  * `{ witness }` to admit with one stderr line, `{ deny }` to refuse.
  *  1. `agent_type` absent or empty → null (the main loop meets checkCommand and checkOriented alone)
+ *  1a. readCommandWalk reads a substitution inside a quoted run left open (`unread`) → a throw, which
+ *     main refuses for a role agent: the walk cannot read where that run ends (TOOL-dMendedShelf-1)
  *  2. scanWriteTargets(cmd, cwd, tool_name) finds no target but a temp-root assignment → null, with no
  *     file read
  *  3. each target, with `~` and `$HOME` expanded; one still holding `$` or a backtick (a computed
@@ -2625,6 +2650,7 @@ function checkShellWrites(cmd, data, env) {
   if (!type) return null
   const cwd = typeof data.cwd === 'string' ? data.cwd : ''
   const tool = typeof data.tool_name === 'string' ? data.tool_name : 'Bash'
+  if (readCommandWalk(cmd, tool).unread) throw new Error('a substitution inside a quoted run is left open, so the walk cannot read where it ends')
   const targets = scanWriteTargets(cmd, cwd, tool).filter((t) => t.why !== 'temp-root assignment')
   if (targets.length === 0) return null
   const sessionStart = env.CLAUDE_PROJECT_DIR || cwd

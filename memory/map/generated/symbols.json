@@ -30713,6 +30713,11 @@
       "file": "tools/runtime/visual-capture.js"
     },
     {
+      "id": "readSpan",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "readSpanEnd",
       "kind": "function",
       "file": "tools/runtime/gate-guard.js"

@@ -1,6 +1,6 @@
 # TOOL-dMendedShelf-1 — the shell-write scan reads comments, escapes and here-strings before it pairs quotes
 
-**Status:** INPROGRESS · rev-3 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-dBoundRoles-94
+**Status:** CLOSED · rev-3 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-dBoundRoles-94
 
 <!-- gen:spec-records -->
 
@@ -9,6 +9,8 @@
 | [2026-12-23-build-TOOL-dMendedShelf-1-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-1-acceptance-ledger.md) | journal | — |
 | [2026-12-23-build-TOOL-dMendedShelf-1-deviation-1.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-deviation-1.md) | deviation | — |
 | [2026-12-23-build-TOOL-dMendedShelf-1-deviation-2.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-deviation-2.md) | deviation | — |
+| [2026-12-23-build-TOOL-dMendedShelf-1-deviation-24.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-deviation-24.md) | deviation | — |
+| [2026-12-23-build-TOOL-dMendedShelf-1-deviation-25.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-deviation-25.md) | deviation | — |
 | [2026-12-23-build-TOOL-dMendedShelf-1-deviation-3.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-deviation-3.md) | deviation | — |
 | [2026-12-23-build-TOOL-dMendedShelf-1-deviation-4.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-deviation-4.md) | deviation | — |
 | [2026-12-23-build-TOOL-dMendedShelf-1-widen-1.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-widen-1.md) | widen | — |

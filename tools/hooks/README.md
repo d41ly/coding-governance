@@ -879,6 +879,9 @@ The command is read in one left-to-right walk in the tool's own order, `readComm
 apostrophe in a `#` or `<# #>` comment, a Bash `\'`, a PowerShell backtick, a `@' '@` here-string and an
 arithmetic `(( 1<<k ))` hide no later write, an escaped quote opens none, and a heredoc opens only outside
 quotes, comments and an arithmetic span; a Bash `$'` run is ANSI-C quoting, so its `\'` closes nothing.
+A `$( )` or backtick pair inside a `"` run is read by the same walk to its own closer, so a heredoc, a
+comment, a here-string or an escape inside `x="$(cat <<EOF ...)"` hides no later write either; where
+such a substitution is left open, a role agent's call is refused, since the walk cannot read where it ends.
 PowerShell's own rules are a backtick escape and a doubled quote.
 It reads, beside the shapes the write-target guard below always read:
 

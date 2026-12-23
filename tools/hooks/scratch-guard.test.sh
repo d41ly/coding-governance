@@ -2064,6 +2064,11 @@ scan_shell_spellings
 # ---- finding 4's here-string reads none, the heads row reads no head, and the arithmetic, comment and quoted -
 # ---- opener rows read a body; the real heredoc row is BASE's own answer, pinned. Not checked: a spelling ----
 # ---- the table does not name, and the main loop, which checkShellWrites never judges. ----------------------
+# ---- The B1 rows (the closing review of dMendedShelf, round 1): a heredoc, a comment, a here-string and an --
+# ---- escape nested inside `"$( )"` and inside a quoted backtick pair, each then a redirect, which bash ------
+# ---- writes. Against the pass commit 6a242d2483 every heredoc, comment and here-string row reads none; the -
+# ---- escape rows read the target there too, and guard the escape rule of the nested walk. The unread row -
+# ---- is a substitution left open, on which checkShellWrites throws for a role agent and main refuses. -----
 scan_walk_spellings() {
   cat > "$TMP/sw94.js" <<'SW94'
 const [hook, top, product] = process.argv.slice(2)
@@ -2082,6 +2087,14 @@ const rows = [
   ['SW94 finding 4: a here-string, then cp', 'Bash', 'grep -q a <<<word\ncp a TGT'],
   ['SW94 finding 4: an arithmetic shift, then cp', 'Bash', '(( n = 1<<k ))\ncp a TGT'],
   ['SW94 finding 5 and 9: a PowerShell path ending in a backslash, then a WriteAllText call', 'PowerShell', 'ls "C:\\x\\"; [IO.File]::WriteAllText(\'TGT\',\'x\')'],
+  ['SW94 B1: the record\'s heredoc holding a quote inside x="$( )", then a redirect', 'Bash', 'x="$(cat <<EOF\nsay "hi\nEOF\n)"; echo x > TGT'],
+  ['SW94 B1: a comment holding quotes inside "$( )", then a redirect', 'Bash', 'x="$(echo a # it\'s "\n)"; echo x > TGT'],
+  ['SW94 B1: a here-string holding a quote inside "$( )", then a redirect', 'Bash', 'x="$(cat <<<\'it"s\')"; echo x > TGT'],
+  ['SW94 B1: an escaped apostrophe inside "$( )", then a redirect', 'Bash', 'x="$(echo it\\\'s "a")"; echo x > TGT'],
+  ['SW94 B1: a heredoc holding a quote inside quoted backticks, then a redirect', 'Bash', 'x="`cat <<EOF\nsay "hi\nEOF\n`"; echo x > TGT'],
+  ['SW94 B1: a comment holding quotes inside quoted backticks, then a redirect', 'Bash', 'x="`echo a # it\'s "\n`"; echo x > TGT'],
+  ['SW94 B1: a here-string holding a quote inside quoted backticks, then a redirect', 'Bash', 'x="`cat <<<\'it"s\'`"; echo x > TGT'],
+  ['SW94 B1: an escaped apostrophe inside quoted backticks, then a redirect', 'Bash', 'x="`echo it\\\'s "a"`"; echo x > TGT'],
 ]
 const target = `${product}/sw94.py`
 let n = 0
@@ -2095,6 +2108,12 @@ for (const [name, tool, spelling] of rows) {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${tool}): gov-researcher is denied naming the target${ok ? '' : ` (read ${JSON.stringify(got)})`}`)
   n += 2
 }
+const open = `x="$(cat <<EOF\nsay hi\n"; echo x > ${target}`
+let unread
+try { g.checkShellWrites(open, { tool_name: 'Bash', cwd: top, agent_type: 'gov-researcher', session_id: 'sgtest-o1' }, {}); unread = 'no throw' } catch (e) { unread = String(e.message) }
+const shut = unread.includes('left open')
+console.log(`${shut ? 'ok  ' : 'FAIL'} SW94 B1 unread: a substitution in a quoted run left open throws for gov-researcher, which main refuses${shut ? '' : ` (read ${unread})`}`)
+n += 1
 const heads = g.scanCommandHeads(`# don't\nbash ${product}/run-gates.sh`, 0, { reserved: true }).map((c) => c.head)
 const runner = heads.some((h) => h.split('/').pop() === 'run-gates.sh')
 console.log(`${runner ? 'ok  ' : 'FAIL'} SW94 finding 8: the bar runner behind a comment apostrophe is read as a head${runner ? '' : ` (read ${JSON.stringify(heads)})`}`)
@@ -2102,6 +2121,7 @@ const bodies = [
   ['SW94 body: an arithmetic shift opens none', '(( n = 1<<k ))\ncp a b', '[]'],
   ['SW94 body: an opener inside quotes opens none', 'echo "<<EOF"\nx\nEOF', '[]'],
   ['SW94 body: an opener inside a comment opens none', '# cat <<EOF\nx\nEOF', '[]'],
+  ['SW94 body: a heredoc inside "$( )" is blanked with its run, and no entry', 'x="$(cat <<EOF\nq\nEOF\n)"', '[]'],
   ['SW94 body: a real heredoc keeps the BASE shape', "cat <<EOF\nbody 'q\nEOF\ncp a b", '[{"open":4,"from":10,"to":17,"quoted":false}]'],
 ]
 for (const [name, cmd, want] of bodies) {
@@ -2972,11 +2992,11 @@ misses.push("echo 'x <<EOF'\ncat <<'E'\nx=\"$(tail -f y)\"\nE")
 hits.push(["echo 'x <<EOF'\ncat <<E\n$(tail -f y)\nE", 'R2'])
 const both = 'tail -f x; read < <(sleep 5)'
 const renderVerdict = (ok, name, why) => console.log(`${ok ? 'ok  ' : 'FAIL'} TOOL-aTetheredBrood-4 ${name}${ok ? '' : ': ' + why}`)
-const scanWrong = (m) => {
+const scanWrong = (m, s = sg) => {
   const out = []
-  for (const [c, row] of hits) { const g = m.checkLeak(c, sg); if (!g || g.row !== row) out.push(`${c} -> ${g && g.row}`) }
-  for (const c of misses) { const g = m.checkLeak(c, sg); if (g) out.push(`${c} -> ${g.row}`) }
-  const g = m.checkLeak(both, sg)
+  for (const [c, row] of hits) { const g = m.checkLeak(c, s); if (!g || g.row !== row) out.push(`${c} -> ${g && g.row}`) }
+  for (const c of misses) { const g = m.checkLeak(c, s); if (g) out.push(`${c} -> ${g.row}`) }
+  const g = m.checkLeak(both, s)
   if (!g || g.row !== 'R1') out.push(`both rows -> ${g && g.row}`)
   return out
 }
@@ -2995,8 +3015,7 @@ const steps = {
   'the expansion scan': ['for (const e of scanExpansions(text, sg))', 'for (const e of [])'],
   'the coproc step': ['(coproc|setsid)$', '(coprocX|setsid)$'],
   'the -c recursion': ['const bodies = depth < 2 ?', 'const bodies = depth < 0 ?'],
-  'the quoted-text view': ['return sg.buildCommandView(text).replace(', 'return text.replace('],
-  'the comment cut': [".replace(/(^|[\\s;&|()<>])#[^\\n]*/g, (w, p) => p + ' '.repeat(w.length - p.length))", ''],
+  'the quoted-text view': ['return sg.buildCommandView(text)', 'return text'],
   'the R2 test at depth 0': ['(depth === 0 || unread || bodies.length)', '(unread || bodies.length)'],
   'the R2 test of an unread body': ['(depth === 0 || unread || bodies.length)', '(depth === 0 || bodies.length)'],
   'the R2 test of a segment holding a body': ['(depth === 0 || unread || bodies.length)', '(depth === 0 || unread)'],
@@ -3034,14 +3053,30 @@ for (const [name, [from, to]] of Object.entries(steps)) {
   const wrong = n === 1 ? scanWrong(require(copy)) : []
   renderVerdict(wrong.length > 0, `AC1-AC3 red twin: with ${name} removed a table answers wrong`, n === 1 ? 'every row still answers right' : `the step's text stands ${n} times`)
 }
+// The comment cut lives in scratch-guard.js since TOOL-dMendedShelf-1: readCommandWalk's `#` rule is cut
+// in a copy of the hook, and the real leak-rows.js reading that copy must answer the comment-led misses wrong.
+const sgText = fs.readFileSync(path.join(hooks, 'scratch-guard.js'), 'utf8')
+const cutFrom = "if (ch === '#' && checkWordStart(i)) {"
+const nCut = sgText.split(cutFrom).length - 1
+const sgCut = path.join(breaks, 'sg-comment-cut.js')
+fs.writeFileSync(sgCut, sgText.replace(cutFrom, () => 'if (false) {'), 'utf8')
+const wrongCut = nCut === 1 ? scanWrong(real, require(sgCut)) : []
+renderVerdict(wrongCut.length > 0, 'AC1-AC3 red twin: with the comment cut of the walk removed a table answers wrong', nCut === 1 ? 'every row still answers right' : `the step's text stands ${nCut} times`)
 // TOOL-aTetheredBrood-13 AC8: each command of the cross reads the same view as at the base 0a8c6151.
-// A history without that commit throws here, and the count check then prints FAIL.
+// A history without that commit throws here, and the count check then prints FAIL. The comment-led
+// idles are no longer compared with that base: the walk blanks a `#` comment by design since
+// TOOL-dMendedShelf-1, so each is held to its comment span blanked whole instead. WHAT THIS DOES NOT
+// CHECK: that the view of a comment-led idle before its `#` is the base's beyond that comment span.
 const baseSg = path.join(breaks, 'sg-base.js')
 fs.writeFileSync(baseSg, require('child_process').execFileSync('git', ['-C', hooks, 'show', '0a8c6151:./scratch-guard.js']))
 const old = require(baseSg)
 for (const [idiom] of idioms) {
   for (const c of [...runs, ...idles].map((f) => f(idiom))) {
-    renderVerdict(sg.buildCommandView(c) === old.buildCommandView(c), `L1 the view of ${JSON.stringify(c)} is the base's`, 'it differs')
+    const hash = c.startsWith('ls # ') ? c.indexOf('#') : -1
+    if (hash >= 0) {
+      const want = c.slice(0, hash) + ' '.repeat(c.length - hash)
+      renderVerdict(sg.buildCommandView(c) === want, `L1 the view of ${JSON.stringify(c)} blanks its comment span whole`, 'it differs')
+    } else renderVerdict(sg.buildCommandView(c) === old.buildCommandView(c), `L1 the view of ${JSON.stringify(c)} is the base's`, 'it differs')
   }
 }
 // TOOL-aTetheredBrood-11 AC4-AC6: every recursive walk of leak-rows.js has a cost row, each timed in a
@@ -3470,8 +3505,10 @@ n=$((pass+fail))
 # arms (1 for AC3, 1 for AC5, 2 for AC6), counted by hand under the same rule.
 # MERGED 902 / 947 -> 960 at dWellOiledMachine's reconcile with origin/main 7ed4584d: dSettledFork's 947 and this
 # branch's 13 over 889 (964's 8, 38's 5), counted by reading; no suite ran.
+# 978 = 960 + 18: TOOL-dMendedShelf-1's closing fix, the 8 B1 rows of the SW94 program at 2 verdicts each,
+# its unread row and its body row; the leak table's 150 moves none. Counted by hand; no suite ran.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=960
+FLOOR_ASSERTIONS=978
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"
