@@ -117,7 +117,7 @@ Not supplied, optional: `input:spec`, `input:code`.
 
 ### framing:job
 
-Write the spec of `TOOL-dUncutBrief-2` alone, which is item 2 of `brief:items`. Scaffold it with `python tools/memory-tree/gov_record.py new spec TOOL-dUncutBrief-2 --tier 2 --order 2 --base de682d1fd09700229b22b59c4d6bcc3cd567607b`, then author it to the spec format. It designs the change to `extract_return_object` (tools/roles/roles_lib.py:1844), whose `key: value` path today keeps one line per field and drops the rest in silence. Verify the facts handed under the added details against the code and build on them. Name every reader of that function and say what each sees after the change. Settle the listed forks in the open-questions section, each with a recommendation, and resolve each by the decision principles, since the owner delegated the build's spec to you.
+Write the spec of `TOOL-dUncutBrief-2` alone, which is item 2 of `brief:items`. Scaffold it with `python tools/memory-tree/gov_record.py new spec TOOL-dUncutBrief-2 --tier 2 --order 2 --base de682d1fd09700229b22b59c4d6bcc3cd567607b`, then author it to the spec format. It designs the change to `extract_return_object` (tools/roles/roles_lib.py@3dadfa6d:1844), whose `key: value` path today keeps one line per field and drops the rest in silence. Verify the facts handed under the added details against the code and build on them. Name every reader of that function and say what each sees after the change. Settle the listed forks in the open-questions section, each with a recommendation, and resolve each by the decision principles, since the owner delegated the build's spec to you.
 
 Framed by: memory/builds/dUncutBrief/prompts/2026-12-23-prompt-TOOL-dUncutBrief-2-1-prompt-writer.md task-sha=d7b02370e2c3
 

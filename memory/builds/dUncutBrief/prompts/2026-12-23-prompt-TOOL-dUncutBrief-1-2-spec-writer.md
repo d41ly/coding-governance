@@ -187,7 +187,7 @@ build dUncutBrief · unit TOOL-dUncutBrief-1 · spec -
 
 ### framing:added
 
-Verify these facts in the code and build on them. READ_FAMILIES at tools/roles/roles_lib.py:50 is the closed vocabulary, and `extract_brief_section` in tools/roles/handoff.py reads any sub-head by its lowercase name, so no renderer code should be needed. The renderer hands an absent optional key on its `Not supplied, optional:` line. The generated renders are .claude/agents/ and .claude/roles.json, by `render_agents.py --write`. tools/memory-tree/record-kinds.toml:131 lists the brief's readers.
+Verify these facts in the code and build on them. READ_FAMILIES at tools/roles/roles_lib.py@3dadfa6d:50 is the closed vocabulary, and `extract_brief_section` in tools/roles/handoff.py reads any sub-head by its lowercase name, so no renderer code should be needed. The renderer hands an absent optional key on its `Not supplied, optional:` line. The generated renders are .claude/agents/ and .claude/roles.json, by `render_agents.py --write`. tools/memory-tree/record-kinds.toml@0a78d13d:131 lists the brief's readers.
 
 The spec places the key after `non-goals` everywhere, as the brief skeleton orders the sub-heads, and states whether an unfilled skeleton placeholder under the section reads as not supplied.
 
