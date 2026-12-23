@@ -1,0 +1,87 @@
+---
+slug: dRedeemedHarness
+slug-grammar: words=1-3 style=humorous date=none
+opened: 2026-12-23
+ids: TOOL-dRedeemedHarness-1
+status: OPEN
+authorized-by: slug
+asks: TOOL-aBriskPreflight-16..17 TOOL-aLevelledCopy-20..23 TOOL-aMeasuredDrag-13 TOOL-aPairedSlots-19..20 TOOL-aPrimedIndex-14..15 TOOL-dCalibratedLens-54..55 TOOL-dGroundRules-102..107 TOOL-dHomedResolver-6..7 TOOL-dTrackedAtlas-15..17 TOOL-dTrueNorth-104 TOOL-dTrueNorth-106 TOOL-dWitnessedBar-1000
+caused-by: 013270d9-531d-479d-9712-b423297b7552
+---
+
+# dRedeemedHarness — the 27 filed ask(s) this build carries
+
+## The problem this build exists to solve
+Read at the working tree, each ask below is filed and live in the build that raised it, and no build's roster claims it. This build is the one that answers them: TOOL-aBriskPreflight-16 TOOL-aBriskPreflight-17 TOOL-aLevelledCopy-20 TOOL-aLevelledCopy-21 TOOL-aLevelledCopy-22 TOOL-aLevelledCopy-23
+TOOL-aMeasuredDrag-13 TOOL-aPairedSlots-19 TOOL-aPairedSlots-20 TOOL-aPrimedIndex-14 TOOL-aPrimedIndex-15 TOOL-dCalibratedLens-54 TOOL-dCalibratedLens-55 TOOL-dGroundRules-102 TOOL-dGroundRules-103 TOOL-dGroundRules-104 TOOL-dGroundRules-105 TOOL-dGroundRules-106 TOOL-dGroundRules-107
+TOOL-dHomedResolver-6 TOOL-dHomedResolver-7 TOOL-dTrackedAtlas-15 TOOL-dTrackedAtlas-16 TOOL-dTrackedAtlas-17 TOOL-dTrueNorth-104 TOOL-dTrueNorth-106 TOOL-dWitnessedBar-1000.
+
+## Expected improvements
+- Every ask named above has ONE build answering it, so no second build claims one.
+- What done means for each is read off its own clauses and is never re-decided here.
+
+## Detriments if this is not built
+- Each ask stays live in its home build with nothing carrying it to done.
+- The next run pointed at this mandate grades it and stops, because no build claims it.
+
+## Build-level rules
+- Scaffolded from the `asks:` key above; the owner's commit of this folder IS the authorization a run asserts.
+- This README carries no grant key, so it grants nothing that a spec does not.
+- **Triage (M2)**: every suite is OWN code; the causes C1-C8 and the asks per suite are `prompts/2026-12-23-prompt-TOOL-dRedeemedHarness-1-brief.md`.
+- **Classification (M2)**: every unit below is MISSING at open, specced by the spec-writer role and built by the builder role.
+- Every unit edits a shipped kit (unattended, workflows), so each is Tier-2.
+- No spec audit: none is declared, and a run may not opt itself in.
+- An ask closes on its own accept line, the suite green on the daily held job at the default branch's tip; the suites run at the close only where a grant covers them, and are warned owed otherwise.
+- Stay out of the mail fixes in `tools/unattended/unattended.sh` (`write_mail_post`, `derive_message_id`), which a sibling session builds; reconcile with it at landing.
+
+## Parked decisions
+
+- none
+
+<!-- roster:units -->
+
+| # | Unit | Mechanism |
+|---|---|---|
+| 1 | `TOOL-dRedeemedHarness-1` | a fixture tree resolves the sibling kits the driver now reads (the memory-tree slug grammar, the loop kit's review bounds), so no fixture run refuses a legal slug (C1, C2) |
+| 2 | `TOOL-dRedeemedHarness-2` | the shipped kit passes its own gate: the verb carriers, the replace-ref pins, the phase-reader allow-list, the claim-mode arm and the DoD table agree with the driver (C3) |
+| 3 | `TOOL-dRedeemedHarness-3` | the records the kit gate reds on over the real tree are repaired at their cause (C4) |
+| 4 | `TOOL-dRedeemedHarness-4` | the run-log writer's census arms agree with the driver's exit sites and execs (C5) |
+| 5 | `TOOL-dRedeemedHarness-5` | the pass-tree merge fixture merges a conflicting pass and leaves a clean tree (C6) |
+| 6 | `TOOL-dRedeemedHarness-6` | the build harness's prompts carry the scratch clauses and the dead-writer report its suite grades (C7) |
+| 7 | `TOOL-dRedeemedHarness-7` | the driver suite's own residue: the shard 8/8 eval syntax error and the arms whose expected text moved (C8) |
+<!-- /roster:units -->
+
+<!-- gen:build-index -->
+**Build status:** OPEN · 0 unit(s) · node d · opened 2026-12-23 · streams tooling
+ids TOOL-dRedeemedHarness-1
+
+<!-- gen:build-units -->
+*No spec under this build carries a status header; the status above is declared in the front matter.*
+<!-- /gen:build-units -->
+
+Records: 1 bound to this build, across 1 record folder(s).
+
+Ids no record names: none — every unit id is named by a record.
+
+Ids no `spec-audit` record has ever named: none — every unit id has one.
+
+Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+<!-- /gen:build-index -->
+
+<!-- gen:build-order -->
+
+*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+<!-- /gen:build-order -->
+
+<!-- gen:build-edges -->
+
+*This build declares no parent and no build declares it as one.*
+<!-- /gen:build-edges -->
+
+<!-- gen:build-routes -->
+
+| Purpose | Read |
+|---|---|
+| briefs | `2026-12-23-prompt-TOOL-dRedeemedHarness-1-brief.md` |
+| card ref | `refs/gov/builds/dRedeemedHarness/card` |
+<!-- /gen:build-routes -->
