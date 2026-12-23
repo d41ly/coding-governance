@@ -117,7 +117,7 @@ Not supplied, optional: `input:code`.
 
 ### framing:job
 
-Write the Tier 1 spec for unit TOOL-dMendedMail-1 at the path card:route names, building on the file input:spec hands you. Read that file whole first. If it already holds every section its format requires and covers what this task adds, count the unit under alreadyPresent. Otherwise author it to that standard. Its one mechanism is renaming the mail fixtures' foreign build `fy` to a slug the grammar accepts, so that `read_mailbox` keeps those refs. The fix covers the item 1 files that brief:items names.
+Write the Tier 1 spec for unit TOOL-dMendedMail-1 at the path card:route names, building on the file input:spec hands you. Read that file whole first. If it already holds every section its format requires and covers what this task adds, count the unit under alreadyPresent. Otherwise author it to that standard. Its one mechanism is renaming the mail fixtures' foreign build `fy` to a slug the grammar accepts, so that `read_mailbox` keeps those refs. The fix covers the files item 1 of brief:items names.
 
 Framed by: memory/builds/dMendedMail/prompts/2026-12-23-prompt-TOOL-dMendedMail-1-1-prompt-writer.md task-sha=974877563c6e
 
@@ -164,7 +164,7 @@ and fix three mail-path defects, each re-observed at `e0f261ed`.
    `termination.py check` exits 1 after a green self-test. Closes TOOL-dPlacedRequest-110.
 7. TOOL-dMendedMail-7 — the guard fixtures' merges need a git identity the CI runner lacks (exit 128);
    the fixture pins its own. Closes TOOL-dTrackedAtlas-14.
-8. TOOL-dMendedMail-8 — the placement suite is killed at its 284s bound on the runner with no output:
+8. TOOL-dMendedMail-8 — the placement suite is killed at its 284s bound (run 51049694464) with no output:
    its kill made attributable, its ceiling repriced from a reading. Closes TOOL-aTetheredBrood-28,
    TOOL-dBoundRoles-101.
 9. TOOL-dMendedMail-9 — `write_mail_post` refuses a post with no `CLAUDE_CODE_SESSION_ID`, so the node

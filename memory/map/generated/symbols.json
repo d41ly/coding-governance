@@ -33703,6 +33703,11 @@
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
+      "id": "read_fixture_git",
+      "kind": "function",
+      "file": "tools/loop/loop_witness.py"
+    },
+    {
       "id": "read_fixture_keys",
       "kind": "function",
       "file": "tools/playbook/adopt_instructions.py"

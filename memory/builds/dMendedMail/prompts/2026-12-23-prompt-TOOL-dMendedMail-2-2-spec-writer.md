@@ -164,7 +164,7 @@ and fix three mail-path defects, each re-observed at `e0f261ed`.
    `termination.py check` exits 1 after a green self-test. Closes TOOL-dPlacedRequest-110.
 7. TOOL-dMendedMail-7 — the guard fixtures' merges need a git identity the CI runner lacks (exit 128);
    the fixture pins its own. Closes TOOL-dTrackedAtlas-14.
-8. TOOL-dMendedMail-8 — the placement suite is killed at its 284s bound on the runner with no output:
+8. TOOL-dMendedMail-8 — the placement suite is killed at its 284s bound (run 51049694464) with no output:
    its kill made attributable, its ceiling repriced from a reading. Closes TOOL-aTetheredBrood-28,
    TOOL-dBoundRoles-101.
 9. TOOL-dMendedMail-9 — `write_mail_post` refuses a post with no `CLAUDE_CODE_SESSION_ID`, so the node
@@ -240,7 +240,7 @@ Per member of the population, in its order, one row: `<member id> · <evidence o
 
 ### framing:added
 
-The failing call is near line 1466 of tools/loop/loop_transition.py and passes `gen_build_index.render_edges` a literal dict holding only `parents` and `children`. Since TOOL-dTotalRecall-6 S7, `render_edges` (tools/memory-tree/gen_build_index.py:2757) also reads `relations` and `relation_types`, so the call raises KeyError 'relations'. This was observed at e0f261ed. The same file already builds a complete dict for the lead-line reader near line 802, the site TOOL-dWellOiledMachine-58 fixed. The design forms the fixture build dict once and has both call sites use it. A second hand-typed key set would give two answers to one question. The spec states what this does not check. The renderer in tools/memory-tree/ is not changed. Units 1 and 11 also advance TOOL-aTetheredBrood-27 and TOOL-dBoundRoles-98. There are two acceptance criteria. First, each of the five plants, re-run alone with `python tools/loop/loop_transition.py --fixture --plant <case>`, prints the result it owes. Second, a grep shows no `render_edges` call in the file is built from a literal dict that lacks `relations`.
+The failing call is near line 1466 of tools/loop/loop_transition.py and passes `gen_build_index.render_edges` a literal dict holding only `parents` and `children`. Since TOOL-dTotalRecall-6 S7, `render_edges` (tools/memory-tree/gen_build_index.py@e4d9ed8c:2757) also reads `relations` and `relation_types`, so the call raises KeyError 'relations'. This was observed at e0f261ed. The same file already builds a complete dict for the lead-line reader near line 802, the site TOOL-dWellOiledMachine-58 fixed. The design forms the fixture build dict once and has both call sites use it. A second hand-typed key set would give two answers to one question. The spec states what this does not check. The renderer in tools/memory-tree/ is not changed. Units 1 and 11 also advance TOOL-aTetheredBrood-27 and TOOL-dBoundRoles-98. There are two acceptance criteria. First, each of the five plants, re-run alone with `python tools/loop/loop_transition.py --fixture --plant <case>`, prints the result it owes. Second, a grep shows no `render_edges` call in the file is built from a literal dict that lacks `relations`.
 
 ### framing:no-stop
 

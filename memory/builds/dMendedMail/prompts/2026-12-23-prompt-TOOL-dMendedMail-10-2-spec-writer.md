@@ -254,7 +254,7 @@ The function's own comment says "An act, once dWellOiledMachine's Runtime mints 
 
 ### framing:no-stop
 
-Keep on until the spec holds every section its format requires, states the `GOV_ACT` read and its refusal, the ninth position and the disjoint seam with unit 9, records the compatibility fork with its options, the callers and readers found and a recommendation, gives each acceptance criterion a direct probe, and has every finding of your four gates fixed. Then return TOOL-dMendedMail-10 in the shape `return` names.
+Keep on until the spec holds every section its format requires, states the `GOV_ACT` read and its refusal, the ninth position and the disjoint seam with unit 9, and records the compatibility fork with its options, the callers and readers found and a recommendation, gives each acceptance criterion a direct probe, and has every finding of your four gates fixed. Then return TOOL-dMendedMail-10 in the shape `return` names.
 
 Incomplete means a member of the population, its full list included, left with no row: the task is not done while one is left.
 [/memory/builds/dMendedMail/prompts/2026-12-23-prompt-TOOL-dMendedMail-10-2-spec-writer.md]
