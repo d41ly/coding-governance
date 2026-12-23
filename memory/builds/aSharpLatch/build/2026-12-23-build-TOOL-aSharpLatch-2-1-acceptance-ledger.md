@@ -22,7 +22,8 @@ edited `tools/roles/handoff.py`, so no stray prompt was left here. One deviation
 
 **The arm.** `check_framing_arm` alone, in process, with the policy reader stubbed as the self-test stubs it: 35
 assertions, none failed (PINNED 2026-12-23). The row `rival-case` reds with the letter-case flag of
-`derive_prompt_name` cut, on Windows only.
+`derive_prompt_name` cut, on any platform since the closing review's fix, and with its listing put back to a `glob` that
+minds the letter case, as on Linux and macOS. That second break was staged on Windows by `case_sensitive=True`.
 
 What this does not check: that the two processes of AC1 met at the open, since they may have missed each other by a
 moment; the planted rival of AC2 is what holds that case. The whole self-test of `tools/roles/render_agents.py` is owed

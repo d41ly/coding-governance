@@ -894,9 +894,10 @@ def derive_prompt_name(prompts_dir, date, unit_id, role, tail=""):
     and id already use under the folder, by any role. Two renders at one moment derive one name, so it is
     `write_prompt_file`'s exclusive open that keeps a file from being overwritten, not this number."""
     stem = "%s-prompt-%s-" % (date, unit_id)
-    # in any letter case, as a Windows folder matches: a taken name left uncounted would be derived again for ever
+    # in any letter case, as a Windows or macOS folder matches: a taken name left uncounted would be derived again for
+    # ever. The folder is listed whole, since `glob` minds the case on macOS
     seq_re = re.compile(re.escape(stem) + r"([0-9]+)-", re.IGNORECASE)
-    used =[int(m.group(1)) for p in prompts_dir.glob(stem + "*") if (m := seq_re.match(p.name))]
+    used = [int(m.group(1)) for p in (prompts_dir.iterdir() if prompts_dir.is_dir() else ()) if (m := seq_re.match(p.name))]
     return "%s%d-%s%s.md" % (stem, max(used, default=0) + 1,
                              role[4:] if role.startswith("gov-") else role, tail)
 

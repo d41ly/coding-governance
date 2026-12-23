@@ -1032,9 +1032,10 @@ def check_frame_cases(state, handoff, root, sub):
     holding `spawn` and `description` alone is refused by `--framed-by`, naming `job` and `nostop`. TOOL-aSharpLatch-2:
     `rival-name`: a file planted at the first name derived keeps its bytes, and `render` and `frame` each write the next
     number; opening with `w` in place of `x` at either caller reds that caller's row. `rival-case`: a name
-    taken under another letter case is not derived again, which a case-sensitive folder cannot red. `out-overwrites`:
+    taken under another letter case counts, so the next number is derived; listing with `glob` reds it where that minds
+    the case, on Linux and macOS and not on Windows. `out-overwrites`:
     `--out` twice leaves the second task. NOT CHECKED: two processes at once, which the plant stands in for."""
-    prompts = root /"mem" / "builds" / "fxFix" / "prompts"
+    prompts = root / "mem" / "builds" / "fxFix" / "prompts"
     rc, rel, said = run_handoff_render(handoff, ("--role", handoff.PROMPT_WRITER, "--for", "gov-builder", "--input",
                                                  "question=q", "--input", "spec=spec.md"))
     writer = root / rel.strip()
@@ -1156,12 +1157,13 @@ def check_frame_cases(state, handoff, root, sub):
                   and rivals[0].read_bytes() == b"rival\n" and said.count("handoff: description — ") == 1,
                   "rival-name (%s) exited %d with %r, wrote %r beside the rival and check exited %s, not one file under "
                   "the next number, the rival's bytes kept and one description" % (plant, rc, said, made, checked))
-    # an id in another letter case names the same file on Windows, so its number counts too, or the retry never ends
+    # an id in another letter case names the same file on Windows and macOS, so its number counts, or the retry never ends
     folder = root / "case"
     folder.mkdir()
     (folder / own_name(folder, "2026-01-01", "PLAY-fxFix-1", "gov-builder")).write_text("x", encoding="utf-8")
     name = own_name(folder, "2026-01-01", "PLAY-fxfix-1", "gov-builder")
-    check_arm(state, 24, not (folder / name).exists(), "rival-case derived %s, a name already taken" % name)
+    check_arm(state, 24, name == "2026-01-01-prompt-PLAY-fxfix-1-2-builder.md",
+              "rival-case derived %s, not number 2, the first being taken in another letter case" % name)
     # TOOL-aSharpLatch-2 AC3: `--out` overwrites, its render bounded at one, since `x` there would never end
     out_rel = "mem/builds/fxFix/prompts/named.md"
     specs = ("asked-1.md", "asked-2.md")

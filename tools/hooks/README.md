@@ -811,9 +811,11 @@ exit notification is the wait. A gate row refusing the same command wins. In Pow
 block is read as a command of its own (`TOOL-dBoundRoles-93`), so a gate or a `sleep` in a glued
 `{...}` is seen, and a loop is told by `while`, `until`, `for` or `foreach` before a parenthesis, in
 any case. There too a leading assignment is stepped (`TOOL-aSharpLatch-1`), so `$o = bash <suite>` is
-read as `bash <suite>`: with any type cast, `$env:X`, `${x}`, a compound operator such as `+=`, an index or
-a property, a list `$a, $b =` and a chain `$a = $b =`. It is not stepped where the value opens with a quote
-or a `$`, past a cast or a comma, so `$p = "<gate path>"`, an expression that runs nothing, is admitted.
+read as `bash <suite>`: past type casts, generic and array ones among them, with `$env:X`, `${x}`, a compound
+operator such as `+=`, an index up to three brackets deep, a property that is a word, a `$name` or a quoted
+text, a list `$a, $b =` and a chain `$a = $b =`. It is not stepped where the value opens as an expression,
+which runs nothing: past any casts, with a quote, `$`, `,`, `!`, `+`, `-`, `@{` or a number and a comma. So
+`$p = "<gate path>"` and `$p = 1,"<gate path>"` are admitted.
 `checkRoleGate` reads the role index at the checkout root of three starts in turn: the payload `cwd`,
 `CLAUDE_PROJECT_DIR`, then the directory of each candidate's launched script resolved against the
 payload `cwd` (`TOOL-dBoundRoles-8`), so a gate run by absolute path from outside every checkout reads the
@@ -847,9 +849,14 @@ alias, a `sleep` under 5 s in a Bash `for` loop, a `sleep` under a shorter `time
 duration), a file named like a follow option without `--`, or PowerShell's own wait cmdlets; they do
 not read `run_in_background`, so a backgrounded poll is refused too, and a PowerShell loop keyword
 spelled in a comment refuses a short `sleep` beside it. No PowerShell brace without a partner, block inside
-quotes or block a here-string holds is read as a block. A PowerShell assignment whose left side holds a
-parenthesis, `$h[(Get-X)] = ...`, or opens with no `$`, `[Console]::Title = ...`, is not stepped, so what it runs
-is admitted; `$p="<gate path>"` with no space around the `=` is refused in error. It stops forgetting, not evasion, and the push-boundary bar
+quotes or block a here-string holds is read as a block. Some PowerShell assignments are not stepped, so what
+they run is admitted: a left side holding a parenthesis, `$h[(Get-X)] = ...`, or opening with no `$`,
+`[Console]::Title = ...` and the key of `@{ k = ... }`; an index over three brackets deep or holding an escaped
+quote or bracket; a property that is a block, `$h.{k}`, a braced variable, `$h.${k}`, or stands after a space or
+a `?`; a `::` after a property, an index or `${x}`; and a name with a letter outside ASCII. Some values that run
+nothing are refused in error: `$p="<gate path>"` with no space around the `=`, `@("<gate path>")`, and a gate
+path glued by an operator to a number, `1+"<gate path>"`, or to a type's member, `[T]::P+"<gate path>"`. It
+stops forgetting, not evasion, and the push-boundary bar
 is still the guarantee. The main loop, which carries no `agent_type`, is never refused by this arm.
 
 **What the field measurement found** (`TOOL-dBoundRoles-8`, gap-orient-09). A field count of typed

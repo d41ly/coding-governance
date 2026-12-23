@@ -23,8 +23,10 @@ that one function over the rendered harness, with stubbed agents. One deviation 
 - seen-red — `tier2-review self-test` — red `da19299f3a` — green `da19299f3a` — the on-file test cut from `checkDisposition`, then the names cut from `classSlugs`
 - seen-red — `tier2-review self-test` — red `da19299f3a` — green `da19299f3a` — `readWholeList` answering its list unread, an empty list read as null, then a literal root in step 6
 
-**The arms.** `runDispositionArms` alone: 43 assertions, none failed, 9 of them new (PINNED 2026-12-23). Over the render
-of the parent commit 8 of the 9 new rows red (PINNED 2026-12-23). The ninth, the empty whole list, is a control that its
+**The arms.** `runDispositionArms` alone: 45 assertions, none failed, 11 of them new (PINNED 2026-12-23). The closing
+review's fix added the last two: a run with no checklist states 0 class slugs handed, red with the joined list counted,
+and a name holding a newline stays on its line, red with the fold cut. Over the render
+of the parent commit 8 of the first 9 rows red (PINNED 2026-12-23). The ninth, the empty whole list, is a control that its
 own break reds.
 
 What this does not check: a live probe agent, which may copy the names wrongly. The whole of

@@ -185,9 +185,13 @@
  * keyword spelled in a comment. Of PowerShell's blocks (TOOL-dBoundRoles-93) no arm reads as a block a brace
  * with no partner, a block inside quotes, or one a here-string holds. In PowerShell every row reads the command a
  * leading assignment runs, `$o = <command>`, stepped under `opts.assigned` (TOOL-aSharpLatch-1), and not where the
- * value opens with a quote or a `$`, an expression that runs nothing. Not stepped, so admitted: a left side holding a
- * parenthesis, `$h[(Get-X)] = ...`, or opening with no `$`, `[Console]::Title = ...`. Refused in error, as before:
- * `$p="<gate path>"` with no space around the `=`. It stops forgetting, not evasion, and
+ * value opens as an expression, which runs nothing: with a quote, `$`, `,`, `!`, `+`, `-`, `@{` or a number and a comma.
+ * Not stepped, so admitted: a left side holding a parenthesis, `$h[(Get-X)] = ...`, or opening with no `$`,
+ * `[Console]::Title = ...` and the key of `@{ k = ... }`; an index over three brackets deep or holding an escaped quote
+ * or bracket; a property that is a block, `$h.{k}`, a braced variable, `$h.${k}`, or stands after a space or a `?`; a
+ * `::` after a property, an index or `${x}`; and a name with a letter outside ASCII. Refused in error: `$p="<gate path>"`
+ * with no space around the `=`, as before, `@("<gate path>")`, as before, and a gate path glued by an operator to a
+ * number, `1+"<gate path>"`, or to a type's member, `[T]::P+"<gate path>"`. It stops forgetting, not evasion, and
  * the push-boundary bar is still the guarantee. Directly after this arm, on a Bash payload of any
  * caller, `leak-rows.js` beside this file refuses the two idioms that must leave a process behind
  * them, and a fault in that check admits (TOOL-aTetheredBrood-4).
@@ -2846,13 +2850,18 @@ const NAMED_COPROC = ['{', 'if', 'while', 'until']
 const POLL_SLEEP_FLOOR_S = 5
 /**
  * The leading assignments scanCommandHeads steps under `opts.assigned` (TOOL-aSharpLatch-1): one or a chain, each a
- * list of targets, a target being a run of casts, the variable, then any index and property. Not stepped where the
- * last value opens with a quote or a `$`, past a cast or a unary comma: that is an expression, and PowerShell runs no
- * command there. A run of casts is one character class and a name holds no dot, so a text matches one way and a long
- * one does not backtrack.
+ * list of targets, a target being a run of casts, the variable, then any index, three brackets deep at most, and any
+ * property, a word, a `$name` or a quoted text. Not stepped where the last value opens, past a run of casts, with a
+ * quote, `$`, `,`, `!`, `+`, `-`, `@{` or a number and a comma: that is an expression, and PowerShell runs no command
+ * there. A number alone is no such opener, since `3rd/<script>` runs. A run of casts is one character class and a name
+ * holds no dot, so a text matches one way and a long one does not backtrack. The header names the forms this misses.
  */
-const ASSIGN_TARGET = String.raw`(?:\[[\w.[\]\s]*\]\s*)?\$(?:\{[^}]*\}|[\w:]+)(?:\[[^\]]*\]|\.\w+)*`
-const ASSIGN_LEAD = new RegExp(String.raw`^(?:\s*${ASSIGN_TARGET}(?:\s*,\s*${ASSIGN_TARGET})*\s*[-+*/%?]*=(?!=))+(?!\s*(?:\[[\w.[\]\s]*\]\s*)?,?["'$])`)
+const ASSIGN_CASTS = String.raw`(?:\[[\w.,+\x60[\]\s]*\]\s*)?`
+const ASSIGN_QUOTED = String.raw`'[^']*'|"[^"]*"`
+const ASSIGN_INNER = String.raw`${ASSIGN_QUOTED}|[^\[\]'"]`
+const ASSIGN_INDEX = String.raw`\[(?:${ASSIGN_INNER}|\[(?:${ASSIGN_INNER}|\[(?:${ASSIGN_INNER})*\])*\])*\]`
+const ASSIGN_TARGET = String.raw`${ASSIGN_CASTS}\$(?:\{[^}]*\}|[\w:]+)(?:${ASSIGN_INDEX}|\.(?:\$?\w+|${ASSIGN_QUOTED}))*`
+const ASSIGN_LEAD = new RegExp(String.raw`^(?:\s*${ASSIGN_TARGET}(?:\s*,\s*${ASSIGN_TARGET})*\s*[-+*/%?]*=(?!=))+(?!\s*${ASSIGN_CASTS}(?:[-+!,"'$]|@\{|\.?\d[\w.]*\s*,))`)
 
 /** The last segment of a word, either slash, lower-cased, `.exe` dropped. */
 function buildBaseName(w) {

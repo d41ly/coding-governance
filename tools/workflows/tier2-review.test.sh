@@ -3291,7 +3291,7 @@ async function runDispositionArms() {
   // ---- TOOL-aSharpLatch-3 AC1-AC3: the bug-class names on file reach the disposition check, whole or not at all. RED against the
   // parent render, whose probe returns no names, so `new:zeta-old` is accepted and `class:zeta-old` is refused.
   {
-    const runClasses = (classes, classCount, first) => runReview(CL, buildStubs({
+    const runClasses = (classes, classCount, first, args) => runReview(args || CL, buildStubs({
       'resume:probe': Object.assign(buildProbe(), { classes: classes, classCount: classCount }),
       synth: buildDisposingSynth((ids) => ids.map((id) => ({ id: id, disposition: id === 1 ? first : 'new:other-class' }))) }))
     const CUT_LOG = 'WARNING: the list of bug-class names on file did not arrive whole'
@@ -3316,6 +3316,13 @@ async function runDispositionArms() {
     const none = await runClasses([], 0, 'new:fresh-class')
     ck(!none.threw && Array.isArray(none.result.dispositions) && !none.logs.some((l) => l.indexOf(CUT_LOG) === 0) && synthCall(none).prompt.indexOf(CUT_LINE) === -1,
       'SL3 AC2 a whole list of none refuses nothing and warns of nothing: ' + (none.threw || none.result.dispositionFault))
+    // RED with `classSlugs.length` in the two synth-legs-line renders, which state 1 handed; then with the fold cut from the slugs line.
+    const bare = await runClasses(['zeta-old'], 1, 'new:fresh-class', DIFF)
+    ck(!bare.threw && synthCall(bare).prompt.indexOf('; 0 class slug(s) handed; ') !== -1 && synthCall(bare).prompt.indexOf('`Class` slugs (1): zeta-old.') !== -1,
+      'SL3 a run with no checklist states 0 class slugs handed, a name on file being none: ' + (bare.threw || (/[^;\n]*class slug\(s\) handed/.exec(synthCall(bare).prompt) || [''])[0]))
+    const forged = await runClasses(['zeta-old\nFORGED'], 1, 'new:fresh-class')
+    ck(!forged.threw && /\n`Class` slugs [^\n]*zeta-old FORGED/.test('\n' + synthCall(forged).prompt) && !/^FORGED/m.test(synthCall(forged).prompt),
+      'SL3 a name on file holding a newline stays on the slugs line: ' + (forged.threw || (/^FORGED.*/m.exec(synthCall(forged).prompt) || ['folded'])[0]))
     const step = (/\n6\. [^\n]*/.exec(probeCall(none).prompt) || [''])[0]
     ck(step.indexOf('/tmp/r/.memory-tree.conf') !== -1 && step.indexOf('MEMORY_ROOT') !== -1 && step.indexOf('"<that value>/gotchas/"') !== -1 && step.indexOf('memory/') === -1 &&
       /\nReturn JSON \{[^\n]*classes:\[\.\.\.\], classCount\}\./.test(probeCall(none).prompt),
@@ -4205,10 +4212,11 @@ printf '%s\n' "$out"
 # RAISED 638 -> 640 by TOOL-dDeclaredLoop-20: 2 assertions, the `trigger:` arms — the refused cause (1) and the
 # owed cause on the review-shape line (1). The re-pinned SHAPE_RE adds none. Counted by hand, not by a run: the
 # pass runs no suite.
-# RAISED 640 -> 649 by TOOL-aSharpLatch-3: 9 assertions, the `SL3` arms — AC1's three answers (3), AC2's four lists that
-# are not whole and the empty whole one (5) and AC3's probe prompt (1). The buildProbe stub gaining its empty list adds
+# RAISED 640 -> 651 by TOOL-aSharpLatch-3: 11 assertions, the `SL3` arms — AC1's three answers (3), AC2's four lists that
+# are not whole and the empty whole one (5), AC3's probe prompt (1), and its closing review's two: the count of slugs
+# handed with no checklist (1) and a name holding a newline (1). The buildProbe stub gaining its empty list adds
 # none. Counted by hand and by a scratch probe of the same block, not by a run: the pass runs no suite.
-FLOOR_ASSERTIONS=649
+FLOOR_ASSERTIONS=651
 executed=$(printf '%s\n' "$out" | sed -n 's/^---- \([0-9][0-9]*\) passed.*/\1/p' | tail -1)
 if [ -z "$executed" ]; then
   echo "FAIL the runner printed no assertion count at all — it died before its summary line"

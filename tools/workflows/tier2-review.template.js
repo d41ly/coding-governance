@@ -3899,8 +3899,9 @@ function extractFindingClasses(claim, items) {
   return names
 }
 // The class slugs the disposition check hands over: each slug-led item's in item order, then every bug-class name on file
-// (TOOL-aSharpLatch-3 S3), each once. A `C<n>` is no class.
-const classSlugs = CHECKLIST_ITEMS.map(extractItemSlug).concat(classesOnFile || []).filter((s, i, all) => s && all.indexOf(s) === i)
+// (TOOL-aSharpLatch-3 S3), each once. A `C<n>` is no class. RUN INTEGRITY counts the first group alone as handed.
+const handedSlugs = CHECKLIST_ITEMS.map(extractItemSlug).filter((s, i, all) => s && all.indexOf(s) === i)
+const classSlugs = handedSlugs.concat((classesOnFile || []).filter((s) => handedSlugs.indexOf(s) === -1))
 
 // TOOL-aSightedSkeptic-8 S3 - THE LEDGER, every finding and its verdict in id order, refuted ones
 // included: the only place a refuted finding reaches a record. Read through verdictById by the
@@ -4182,8 +4183,8 @@ const facts = [
     // TOOL-dFairHearing-7 S3 - what the twin blocks held, so a run that flagged nothing is told from one handed nothing.
     addressTwins === 'shown' ? renderHarnessPrompt('harness.tier2-review.synth-shown', { refuted: refuted.length, pairs: twinPairs.length }) : null,
     // TOOL-dFairHearing-8 S4-S6 - what the disposition check below is handed, on every run.
-    legs ? renderHarnessPrompt('harness.tier2-review.synth-legs-line', { unclassed: unclassed, slugs: classSlugs.length, legs: legs.length, manifest: gateManifest })
-      : renderHarnessPrompt('harness.tier2-review.synth-legs-line-none', { unclassed: unclassed, slugs: classSlugs.length, manifest: gateManifest }),
+    legs ? renderHarnessPrompt('harness.tier2-review.synth-legs-line', { unclassed: unclassed, slugs: handedSlugs.length, legs: legs.length, manifest: gateManifest })
+      : renderHarnessPrompt('harness.tier2-review.synth-legs-line-none', { unclassed: unclassed, slugs: handedSlugs.length, manifest: gateManifest }),
     // TOOL-aSharpLatch-3 S5 - no whole list of names on file, so no `new:` is legal.
     classesOnFile ? null : renderHarnessPrompt('harness.tier2-review.synth-classes-none', {}),
     // TOOL-dFairHearing-8 S6 - THE DISPOSITIONS, `review.report`'s grammar, the report step's to assign (spec section 8

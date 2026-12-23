@@ -52,7 +52,7 @@ ids TOOL-aSharpLatch-1 TOOL-aSharpLatch-2 TOOL-aSharpLatch-3
 | [TOOL-aSharpLatch-3 — a review cannot name an existing bug class as new](spec/2026-12-23-spec-TOOL-aSharpLatch-3.md) | 3 | 2 | CLOSED | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 24 bound to this build, across 4 record folder(s).
+Records: 28 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -82,11 +82,11 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-aSharpLatch-3-2-builder.md`, `2026-12-23-prompt-TOOL-aSharpLatch-3-1-prompt-writer.md` and 8 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-aSharpLatch-3-2-builder.md`, `2026-12-23-prompt-TOOL-aSharpLatch-3-1-prompt-writer.md` and 9 more under prompts/ |
 | reviews | `2026-12-23-review-TOOL-aSharpLatch-1-diff-review-round1.md` (CLEAN WITH FIXES) |
-| deviation | `2026-12-23-build-TOOL-aSharpLatch-3-deviation-3.md`, `2026-12-23-build-TOOL-aSharpLatch-2-deviation-2.md` and 1 more under build/ |
+| deviation | `2026-12-23-build-TOOL-aSharpLatch-3-deviation-3.md`, `2026-12-23-build-TOOL-aSharpLatch-2-deviation-2.md` and 2 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-aSharpLatch-1-red-fix-4.md`, `2026-12-23-build-TOOL-aSharpLatch-1-red-fix-3.md` and 2 more under build/ |
-| widen | `2026-12-23-build-TOOL-aSharpLatch-3-widen-2.md`, `2026-12-23-build-TOOL-aSharpLatch-1-widen-1.md` |
+| widen | `2026-12-23-build-TOOL-aSharpLatch-3-widen-4.md`, `2026-12-23-build-TOOL-aSharpLatch-3-widen-2.md` and 2 more under build/ |
 | logs | `2026-12-23-build-TOOL-aSharpLatch-3-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-aSharpLatch-2-1-acceptance-ledger.md` and 2 more under build/ |
 | card ref | `refs/gov/builds/aSharpLatch/card` |
 <!-- /gen:build-routes -->
