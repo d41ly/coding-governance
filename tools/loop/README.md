@@ -1039,8 +1039,8 @@ the build table's and the item routes' graphs with every set-aside edge left out
 an item route whose outcome its `draws` maps to one of `budget.py`'s `CAUSES`, an ending, a dynamic return,
 an owner edge, an item's declared wait on itself and a route whose `limits` entry resolves, and hands each
 to `scan_cycles`. `limits` maps an outcome to the limit on taking its route, `policy.<key>` of a loop bound
-type or `{prefix}/<file>#<NAME>` in a shipped script, and `on-limit` is the outcome taken past it; the route
-draws nothing. `derive_passed_limits` grades both for `check_limit` and for the counted rule, so a limit that
+type or `{prefix}/<file>#<NAME>` in a shipped script, which must use the constant outside its comment lines
+(`check_constant_used`), and `on-limit` is the outcome taken past it; the route draws nothing. `derive_passed_limits` grades both for `check_limit` and for the counted rule, so a limit that
 does not resolve gives a `limit` finding and leaves its cycle `counted`. The six item fields `draws`, `waits`,
 `deadline`, `on-deadline`, `limits` and `on-limit` are fixed in `item-schema.toml`, so no overlay or flow
 change patches gov's bound. `termination-pending.txt`, shrink-only, lists the waits and cycles whose bound

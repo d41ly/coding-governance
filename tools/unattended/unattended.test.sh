@@ -15203,6 +15203,21 @@ init_declared_merge "GATE_POST_MERGE=yes"
 out=$(FT9_DECISION="covered x" STUB_PREPARED=0 STUB_CARRY=0 iprun --close tRun $IPOVR)
 same "TOOL-aFrugalTurnstile-9 AC7 a value outside the set never asks the hook" "$([ -e "$ip_out/argv.txt" ] && echo asked || echo absent)" "absent"
 hit "$out" "GATE_POST_MERGE at ${ip_base:0:8} is 'yes', outside 'local ci'"
+# ---- TOOL-dMendedMail-16 AC8: THE IN-PLACE CALL OF THE LAP LIMIT. With a spent count in the record, a
+# ---- boundary answering `full` starts no bar and names the count, and one answering `covered`, where no
+# ---- bar runs, never asks. RED for the first with the in-place `check_gate_laps` call deleted, and for
+# ---- the second with its `covered` guard gone. The state is `-`: this branch commits records alone.
+for ft9_d in "full stale" "covered gate-bar-green@1234abcd"; do
+  init_declared_merge "GATE_POST_MERGE=local"
+  add_facts "$ip_dir/memory/builds/tRun/RUN.md" "gate-laps: - 4 planted · x leg"
+  ipgit add -A >/dev/null && ipgit commit -q -m "a spent lap count" --no-verify
+  out=$(FT9_DECISION="$ft9_d$ft9_b" STUB_PREPARED=0 STUB_CARRY=0 iprun --close tRun $IPOVR)
+  same "TOOL-dMendedMail-16 AC8 a [${ft9_d%% *}] answer over a spent lap count starts no bar" "$([ -e "$ip_out/barenv.txt" ] && echo ran || echo absent)" "absent"
+  case "$ft9_d" in
+    full*)    hit  "$out" "laps  4 of 3  -"; hit "$out" "a machine-checked DoD item is unmet, so --close blocks: gates-green" ;;
+    covered*) miss "$out" "laps  "; hit "$out" "met without a bar: the boundary reads this tree as covered by gate-bar-green@1234abcd" ;;
+  esac
+done
 ipgit config --unset core.hooksPath; ip_base=$ft9_base0; ipreset
 
 cd "$TMP" || exit 2
@@ -17110,9 +17125,12 @@ hit  "$out" "hold · inherited-red · until probe gate · x leg red at ${IH_R:0:
 # stub bar writes barenv.txt whenever it runs. RED with the `check_gate_laps` calls removed, whose bar runs.
 # The two kits the route reads are copied into the fixture, where the driver looks for them, repo-relative.
 # NOT CHECKED HERE: that the leg's ask is filed, since this fixture's build names no roster family.
-build_ih_policy "$IH_PARK"; cp -R "$HERE/../$IH_RGK" "$HERE/../policy" "$ih_dir/$TOOL_REL/"; run_ih_repo add -A >/dev/null
-run_ih_repo commit -q -m "the kits the route reads" --no-verify
-lap_s=$(run_ih_repo rev-list -n1 --no-merges HEAD "^$IH_R" -- . ':(exclude)memory')
+build_ih_laps() { # -> lap_s, the product state of a fresh unit branch under every-red holding both kits
+  build_ih_policy "$IH_PARK"; cp -R "$HERE/../$IH_RGK" "$HERE/../policy" "$ih_dir/$TOOL_REL/"; run_ih_repo add -A >/dev/null
+  run_ih_repo commit -q -m "the kits the route reads" --no-verify
+  lap_s=$(run_ih_repo rev-list -n1 --no-merges HEAD "^$IH_R" -- . ':(exclude)memory')
+}
+build_ih_laps
 out=$(IH_VERDICT=OWN IH_FLAKE=1 run_ih --close tRun $IHOVR)
 hit  "$out" "unattended: gates-green — laps  0 of 3  $lap_s"
 hit  "$(read_ih_facts)" "gate-laps: $lap_s 1 unattended-"
@@ -17150,7 +17168,19 @@ same "AC7 a count that does not read starts no bar" "${out%%$'\n'*}" "returned 1
 hit  "$out" "verdict_flow.py laps exited 2"
 same "AC7 within the limit a bar starts" "$(read_lap_answer 0)" "returned 0 · asks 0"
 same "AC7 with no run-gates kit a bar starts" "$(read_lap_answer none)" "returned 0 · asks 0"
-unset -f read_lap_answer
+# TOOL-dMendedMail-16 AC1 - A HOLD IS ASKED TOO. Under every-red a real INHERITED red is a hold and no
+# lap, so its close prints `laps  none` and stores no fact; a flake classed ENVIRONMENT prints the same
+# hold line and IS a lap. RED for the second with the lap written for the state `other` alone.
+build_ih_laps
+out=$(IH_VERDICT=INHERITED run_ih --close tRun $IHOVR)
+hit  "$out" "hold · inherited-red · until probe gate · x leg red at ${IH_R:0:8}"
+hit  "$out" "unattended: gates-green — laps  none"
+miss "$(read_ih_facts)" "gate-laps:"
+run_ih_repo add -A >/dev/null; run_ih_repo commit -q -m "the held close's records" --no-verify
+out=$(IH_VERDICT=ENVIRONMENT IH_FLAKE=1 run_ih --close tRun $IHOVR)
+hit  "$out" "hold · inherited-red · until probe gate · x leg red at ${IH_R:0:8}"
+hit  "$(read_ih_facts)" "gate-laps: $lap_s 1 unattended-"
+unset -f read_lap_answer build_ih_laps
 
 # AC17, FLIPPED by TOOL-dUnstuckLanding-16 (ruling TOOL-dUnstuckLanding-22): an aged row that passes is
 # MET and names itself aged, with no hold line; a blank, zero or non-numeric bound reads NO bound,
@@ -26958,7 +26988,9 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # Counted by reading; no suite ran, and the arm's RED-first observation is the close's.
 # RAISED 4530 -> 4544 by TOOL-dMendedMail-15: its lap-limit block's 14 region-eight assertions, each unconditional.
 # Counted by reading; no suite ran, and the arm's observation inside the suite is the close's.
-FLOOR_ASSERTIONS=4544
+# RAISED 4544 -> 4555 by TOOL-dMendedMail-16: its hold-lap block's 5 region-eight assertions and its in-place
+# lap block's 6 region-seven ones, each unconditional. Counted on each block cut out and run alone.
+FLOOR_ASSERTIONS=4555
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27217,7 +27249,8 @@ FLOOR_SHARD_5=293
 # RAISED 130 -> 144 by TOOL-dSettledFork-8: the same 14 region-six open-decision reader assertions, see FLOOR_ASSERTIONS.
 FLOOR_SHARD_6=144
 # LOWERED 311 -> 296 by TOOL-dWellOiledMachine-28: the same 15, all in region 7
-FLOOR_SHARD_7=296
+# RAISED 296 -> 302 by TOOL-dMendedMail-16: the same 6 region-seven in-place lap assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_7=302
 # LOWERED 646 -> 638 by TOOL-dPlacedRequest-11: the same 8 region-eight lock assertions, see FLOOR_ASSERTIONS.
 # RAISED 638 -> 668 by TOOL-dPlacedRequest-13: the same 30 region-eight change feed assertions, see FLOOR_ASSERTIONS.
 # RAISED 668 -> 673 by TOOL-dPlacedRequest-13: the same 5 region-eight `--feed` refusal assertions, see FLOOR_ASSERTIONS.
@@ -27293,7 +27326,8 @@ FLOOR_SHARD_7=296
 # RAISED 1599 -> 1601 by TOOL-dSettledFork-8: the same 2 region-eight legacy-veto assertions, see FLOOR_ASSERTIONS.
 # RAISED 1601 -> 1606 by TOOL-dMendedMail-10: the same 5 region-eight act-field assertions, see FLOOR_ASSERTIONS.
 # RAISED 1606 -> 1620 by TOOL-dMendedMail-15: the same 14 region-eight lap-limit assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_8=1620
+# RAISED 1620 -> 1625 by TOOL-dMendedMail-16: the same 5 region-eight hold-lap assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_8=1625
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.

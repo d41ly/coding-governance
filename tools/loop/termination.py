@@ -38,9 +38,10 @@ THE RULES. `check_termination(composition)` runs one function per rule and retur
                no longer holds in gov's counted graph.
     limit      an item with `limits` maps each outcome it names, one of its own set, to a limit that
                resolves: `policy.<key>` naming a catalogue row of a `LOOP_BOUND_TYPES` type, or
-               `{prefix}/<file>#<NAME>`, whose file, over gov's composition alone, exists and holds
-               `<NAME>` as a whole word. Its `on-limit` is an outcome outside `limits` and `waits`; an
-               item whose `on-limit` is not passes no entry (TOOL-dMendedMail-15).
+               `{prefix}/<file>#<NAME>`, whose file, over gov's composition alone, exists and whose code
+               uses the constant: outside its comment lines it holds `NAME=`, `NAME+=`, `$NAME` or
+               `${NAME`, the name whole (TOOL-dMendedMail-16). Its `on-limit` is an outcome outside
+               `limits` and `waits`; an item whose `on-limit` is not passes no entry (TOOL-dMendedMail-15).
     raise     a build's state row reading `applied · class loosening` names a disposition.
     decline    a build's state row reading `held · class loosening` recommends `decline`.
 
@@ -65,7 +66,8 @@ finding or a refused read, cutting `RUN.md` back to its length.
 
 WHAT THIS DOES NOT CHECK: that a `draws` or `waits` mark is true, which the acceptance ledger's per-cycle
 line answers; that the code a `limits` entry names counts the right thing, only that the limit is declared
-and resolves; the scenario successor chains, `scenario.py`'s `check_scenarios`; the code-level waits outside the
+and resolves; that a constant is used by code, where a trailing comment or a printed string alone names it,
+which still resolves; the scenario successor chains, `scenario.py`'s `check_scenarios`; the code-level waits outside the
 composition, which the kit's README lists; a raise of a policy bound, the policy guard's; a run-time
 stall, which no static check sees.
 """
@@ -77,6 +79,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 
 sys.dont_write_bytecode = True
 KIT = pathlib.Path(__file__).absolute().parent
@@ -103,14 +106,47 @@ SEP = " · "
 RULES = ("terminal", "reachable", "counted", "wait", "limit", "raise", "decline")
 #: A limit naming a constant of a shipped script, its path under the tool root.
 LIMIT_CONSTANT = re.compile(r"\{prefix\}/([^#\s]+)#([A-Za-z_][A-Za-z0-9_]*)")
+#: The tool root `{prefix}` stands for, read at each lookup: two plants point it at a scratch directory.
+TOOL_ROOT = KIT.parent
 #: The stage the stage plants splice between testing and deploying, and its two items.
 FX_STAGE = {"tag": "step.adopter.lint", "after": "step.test", "before": "step.deploy", "exit": "item.adopter.lint.exit"}
 FX_RUN, FX_EXIT = "item.adopter.lint.run", "item.adopter.lint.exit"
 FX_LOOP = "item.build.adopter.spin"
+#: What each limit plant changes in its exit item, whose base is a `retry` limit that resolves with `spent`
+#: as its `on-limit`: the fields it sets, None one it drops. The first three set `gov`, where alone a
+#: script is looked up, and FX_SCRIPTS holds the script two of them write as `planted.sh`.
+FX_LIMIT = "policy.flow.route-backs"
+FX_LIMITS = {"limit-declared": {},
+             "limit-unread": {"limits": {"retry": "policy.flow.no-such-bound"}},
+             "limit-comment-only": {"limits": {"retry": "{prefix}/planted.sh#PLANT_MAX"}},
+             "limit-no-name": {"limits": {"retry": "{prefix}/planted.sh#PLANT_MAX"}},
+             "limit-no-file": {"limits": {"retry": "{prefix}/no-such-script.sh#PLANT_MAX"}},
+             "limit-no-on-limit": {"on-limit": None},
+             "limit-on-limit-limited": {"limits": {"retry": FX_LIMIT, "spent": FX_LIMIT}},
+             "limit-on-limit-waits": {"waits": ["spent"], "deadline": "policy.flow.wait-ceiling", "on-deadline": "pass"},
+             "limit-no-outcome": {"limits": {"nonesuch": FX_LIMIT}},
+             "limit-wrong-type": {"limits": {"retry": "policy.flow.wait-ceiling"}},
+             "limit-no-table": {"limits": FX_LIMIT},
+             "limit-bad-form": {"limits": {"retry": "three laps"}},
+             "limit-build-form": {"limits": {"retry": "{prefix}/no-such-script.sh#PLANT_MAX"}}}
+FX_GOV_LIMITS = ("limit-comment-only", "limit-no-name", "limit-no-file")
+FX_SCRIPTS = {"limit-comment-only": "# PLANT_MAX=3 ends the loop\n  # ${PLANT_MAX:-3} attempts\nexit 0\n",
+              "limit-no-name": "OTHER_PLANT_MAX=3\nexit 0\n"}
 PLANTS = {"stage-self-loop": "a repository stage whose exit routes pass to transition and retry back to its first item",
           "stage-self-loop-drawn": "the same stage, its retry route under draws = { retry = \"route-back\" }",
           "limit-declared": "the same stage, its retry route under limits naming policy.flow.route-backs, with an on-limit",
           "limit-unread": "the same stage, its limits naming a policy key the catalogue lacks",
+          "limit-comment-only": "the same stage, its limit a constant its script names in a comment alone, over gov",
+          "limit-no-name": "the same stage, its limit a constant its script does not name, over gov",
+          "limit-no-file": "the same stage, its limit in a script that does not exist, over gov",
+          "limit-no-on-limit": "the same stage, declaring limits and no on-limit",
+          "limit-on-limit-limited": "the same stage, its on-limit an outcome limits holds too",
+          "limit-on-limit-waits": "the same stage, its on-limit an outcome it waits on",
+          "limit-no-outcome": "the same stage, its limits naming no outcome of the item",
+          "limit-wrong-type": "the same stage, its limits naming policy.flow.wait-ceiling, which bounds no loop",
+          "limit-no-table": "the same stage, its limits a string",
+          "limit-bad-form": "the same stage, its limit in neither form",
+          "limit-build-form": "a limit in a script that does not exist, over a build's composition, gov unset",
           "dead-end": "a build state stuck one row enters, each @open row narrowed to the other open states",
           "unit-dead-end": "a unit state reviewed one row from built enters, and no row leaves",
           "orphan-item": "a build item needing item.test.merge that no route names",
@@ -271,11 +307,18 @@ def derive_row_class(row, state, composition, items):
     return None
 
 
+def check_constant_used(text, name):
+    """Whether a script's `text` sets or reads the shell variable `name`: with each line whose first
+    non-blank character is `#` left out, it holds `NAME=`, `NAME+=`, `$NAME` or `${NAME`, the name whole."""
+    code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+    return re.search(r"(?<!\w)%s\+?=|\$\{?%s(?!\w)" % (name, name), code) is not None
+
+
 def derive_passed_limits(row, gov):
     """`(passed, faults)` of one item's `limits`: the outcomes whose entry names a limit that resolves, and
     why each other one does not, with the fault of an `on-limit` that is no outcome outside `limits` and
     `waits`, which passes no entry. `gov` is true over gov's composition, where a `{prefix}/<file>#<NAME>`
-    limit's file must exist under the tool root and hold `<NAME>` as a whole word."""
+    limit's file must exist under the tool root and its code use `<NAME>`, by `check_constant_used`."""
     limits, outcomes = row.get("limits"), row.get("outcomes") or []
     if limits is None:
         return set(), []
@@ -296,13 +339,13 @@ def derive_passed_limits(row, gov):
             faults.append("the limit %r on %s is neither policy.<key> nor {prefix}/<file>#<NAME>" % (limit, outcome))
         else:
             rel, name = constant.groups()
-            path = KIT.parent / rel
-            if not gov or (path.is_file() and re.search(
-                    r"\b%s\b" % name, path.read_text(encoding="utf-8", errors="replace"))):
+            path = TOOL_ROOT / rel
+            if not gov or (path.is_file() and check_constant_used(
+                    path.read_text(encoding="utf-8", errors="replace"), name)):
                 passed.add(outcome)
             else:
                 faults.append("the limit %r on %s does not resolve: %s" % (
-                    limit, outcome, "the file holds no %s" % name if path.is_file() else "no such file"))
+                    limit, outcome, "the file's code uses no %s" % name if path.is_file() else "no such file"))
     after = row.get("on-limit")
     if after not in outcomes or after in limits or after in (row.get("waits") or []):
         faults.append("on-limit %r is no outcome of its set outside limits and waits" % (after,))
@@ -609,10 +652,23 @@ def run_boundary_plant(misses):
         remove_tree(top)
 
 
+def build_limit_root(items, text):
+    """A scratch tool root holding `text` as `planted.sh` beside a copy of each script the limits of the
+    definition's own `items` name, so the plant's limit is the only one whose script is planted."""
+    root = pathlib.Path(tempfile.mkdtemp(prefix="termination-"))
+    named = [LIMIT_CONSTANT.fullmatch(v) for r in items if isinstance(r.get("limits"), dict)
+             for v in r["limits"].values()]
+    files = {m.group(1): KIT.parent / m.group(1) for m in named if m}
+    write_fixture_files(root, {"planted.sh": text, **{
+        rel: path.read_text(encoding="utf-8") for rel, path in files.items() if path.is_file()}})
+    return root
+
+
 def run_termination_plant(case):
     """One plant: -> 0 held, 1 missed, 2 where it could not be built."""
+    global TOOL_ROOT
     print("%s: fixture · plant %s · %s" % (SAY, case, PLANTS[case]))
-    misses = []
+    misses, scratch = [], None
     try:
         if case == "deadline-patch":
             run_deadline_patch(misses)
@@ -630,11 +686,15 @@ def run_termination_plant(case):
                            "outcomes": ["pass", "retry"], "routes": {"pass": "transition", "retry": FX_RUN}}]
                 if case.endswith("-drawn"):
                     items[-1]["draws"] = {"retry": "route-back"}
-                if case.startswith("limit-"):
+                if case in FX_LIMITS:
                     items[-1]["outcomes"].append("spent")
                     items[-1]["routes"]["spent"] = "transition"
-                    items[-1].update({"on-limit": "spent", "limits": {"retry": "policy.flow.%s" % (
-                        "route-backs" if case == "limit-declared" else "no-such-bound")}})
+                    items[-1].update({"on-limit": "spent", "limits": {"retry": FX_LIMIT}}, **FX_LIMITS[case])
+                    items[-1] = {k: v for k, v in items[-1].items() if v is not None}
+                if case in FX_SCRIPTS:
+                    TOOL_ROOT = scratch = build_limit_root(items, FX_SCRIPTS[case])
+                if case == "limit-build-form":
+                    label = "tPlant@0123abcd"
             elif case == "orphan-item":
                 items.append({"tag": "item.build.orphan", "step": "step.build", "actor": "command:orphan",
                               "needs": ["item.test.merge"], "outcomes": ["done"], "routes": {"done": "transition"}})
@@ -656,6 +716,8 @@ def run_termination_plant(case):
                         "raise-released": derive_plant_state("applied", "loosening", None, "2026-01-01-disposition"),
                         "raise-held": derive_plant_state("held", "loosening", "decline")}.get(case, [])
             comp = derive_termination_composition(label, data, where, items, stages, flow, pending, gov)
+            if case in FX_GOV_LIMITS:
+                comp["gov"] = {"items": comp["items"], "rows": list(data.get("transition", [])), "landed": set()}
             if case == "dead-end":
                 comp["states"]["build"].append("stuck")
                 for row in comp["rows"]:
@@ -682,6 +744,10 @@ def run_termination_plant(case):
         print("%s: fixture · %s · UNARMED · the plant could not be built: %s %s" % (
             SAY, case, exc, (getattr(exc, "stderr", "") or "").strip()[:300]))
         return 2
+    finally:
+        TOOL_ROOT = KIT.parent
+        if scratch is not None:
+            remove_tree(scratch)
     print("%s: fixture · %s · %s" % (SAY, case, "held" if not misses else "MISSED " + "; ".join(misses)))
     return 1 if misses else 0
 
@@ -691,11 +757,13 @@ def check_plant_found(case, found, misses):
     what its criterion owes."""
     first = found[0]
     rules = [f[0] for f in first]
+    refused = [("counted", render_cycle((FX_EXIT, FX_RUN))), ("limit", FX_EXIT)]   # the cycle and one fault
     owed = {
+        **{c: [f[:2] for f in first] == refused for c in FX_LIMITS},
         "stage-self-loop": rules == ["counted"] and first[0][1] == render_cycle((FX_EXIT, FX_RUN)),
         "stage-self-loop-drawn": not first,
         "limit-declared": not first,
-        "limit-unread": [f[:2] for f in first] == [("counted", render_cycle((FX_EXIT, FX_RUN))), ("limit", FX_EXIT)],
+        "limit-build-form": not first,
         "dead-end": [f[:2] for f in first if f[0] == "terminal"] == [("terminal", "build stuck")],
         "unit-dead-end": [f[:2] for f in first if f[0] == "terminal"] == [("terminal", "unit reviewed")],
         "orphan-item": [f[:2] for f in first if f[0] == "reachable"] == [("reachable", "item.build.orphan")],
