@@ -1423,8 +1423,11 @@ version, so after a bump an input still pinned at the old version is refused unt
 - **See a refusal:** `--fixture --plant <case>` builds a scratch repository holding a copy of the kits <!-- usage: script:tools/loop/loop_items.py 461a5b05 -->
   `check` reaches, commits one plant there, runs `check` and relays its output and exit. The cases:
   `factory` (the register's factory adds an item, `check` reads it, and the same add again exits 2),
-  `repo-cycle`, `repo-unresolved-need`, `repo-input-unproduced`, `repo-input-produced`,
-  `version-unbumped`, `version-bumped`, `version-stale-input`, `patch-witness`, `patch-outcomes`,
+  `repo-cycle`, `repo-unresolved-need`, `repo-input-unproduced`,
+  `repo-input-produced` and `repo-input-produced-gov-row` (the same repository row, alone and beside a gov
+  item that joins too: each prints the joined count with and without the repository row, and exits 1 unless
+  the row adds exactly one), `version-unbumped`, `version-bumped`,
+  `version-stale-input`, `patch-witness`, `patch-outcomes`,
   `patch-actor-repo`, `patch-actor-gov`, `patch-allowance`, `supersede-floor`, `supersede-exit`, `exclude-needed`, `exclude-breakpoint`, `patch-remove-need`,
   `patch-add-need`, `patch-routes`, `amended-cycle` (an `amends` whose added need closes a cycle the
   overlay text does not hold), `exit-unfixed`, `schema-absent` and `definition-uncommitted` (a
