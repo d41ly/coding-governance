@@ -22,6 +22,10 @@ the tick nor `run.py` ran against this repository, dry run included.
 - AC6 — `grep -c -e "--build <slug>"` — 8 in `help/runtime.md`, 1 in `tools/runtime/README.md`, 3 in
   `tools/runtime/resume-tick.sh` and 2 in `tools/runtime/run.py` (PINNED 2026-12-23); the search for the old sentence
   printed nothing.
+- AC7 — `--dry-run --build` — the driver's run on this node, which holds a live lease of dFurnishedOrders: the one line
+  `supervisor — dFurnishedOrders · would start (dry-run)`, exit 0, nothing started. It took
+  59, 30, 44 and 45 seconds (PINNED 2026-12-23) with the machine at full load, most of it the driver's one read of the leases. A whole start reads
+  them four times, and no real start ran, so its time on this node is not shown to stay under a minute.
 - seen-red — `runtime selftest` — red `81f4a60f45` — green `81f4a60f45` — `run_tick` without `--build`: the plant `one-build` red on AC1, four `gx.` files beside `fx`
 - seen-red — `runtime selftest` — red `81f4a60f45` — green `81f4a60f45` — the early exit taken out: `one-build` red on both AC2 rows and on the one-line row of AC4
 - seen-red — `runtime selftest` — red `81f4a60f45` — green `81f4a60f45` — the value test replaced by a count of words: `one-build` red on AC4, the empty value starting both builds
@@ -32,5 +36,4 @@ the tick nor `run.py` ran against this repository, dry run included.
 Both SHAs of each line are the commit the uncommitted change stood on. Each break was staged in a copy of `tools/` under
 the scratchpad, and the unbroken worktree gave the green. The leg itself did not run.
 
-**Owed.** AC7, the dry run on this node, is the driver's, so it has no answer here yet. The suite
-`tools/runtime/resume-tick.test.sh` and the leg `runtime selftest` did not run.
+**Owed.** The suite `tools/runtime/resume-tick.test.sh` and the leg `runtime selftest` did not run.

@@ -16,7 +16,7 @@ User, queue and untimed records do not, because the idle wake keeps writing thos
 | Candidate | Test it could lose | Result |
 |---|---|---|
 | The last `stall` line of the runtime journal | It holds a line for the outage, and stops naming it once the run recovers | Lost both. The journal holds no stall line, so it finds 0 of 4 stops, and a line has no recovered state. |
-| The transcript's tail | It finds the outage, with no alarm on a run that went on by itself or had finished | Survived. 4 of 4 stops, 0 false alarms, worst delay 567 s at a ten-minute tick. |
+| The transcript's tail | It finds the outage, with no alarm on a run that went on by itself or had finished | Survived. 4 of 4 stops, 0 false alarms, worst delay 567 s (PINNED 2026-12-23) at a ten-minute tick. |
 | `claude auth status`, the tick's login probe | It reads logged in while sessions work, and shows a limit | Lost both. It answered logged out while a session was being served, and no key of its answer is a limit. |
 
 The replay covered the 8 bound sessions whose transcript is on this node. The other 81 sessions ever bound have none here.
@@ -37,7 +37,7 @@ Over 5,024 transcripts the `error` values are `rate_limit` 83, every one with `q
 
 - `--liveness` prints `transcript:`, `session:`, `phase:` and `verdict:`, and `read_liveness` in `tools/runtime/resume-tick.sh`
   already receives them. No new finder is needed.
-- About 295 KB separated an error from the next good reply in two sessions, so a 256 KiB tail can miss it.
+- About 295 KB (PINNED 2026-12-23) separated an error from the next good reply in two sessions, so a 256 KiB tail can miss it.
 - An owner item is addressed to `project`, and no card or hook shows that mailbox. No push channel is registered here.
   The session card does show the health events of the last 24 hours.
 - The supervisor holds a headless act's launches on a limit and raises `hold-ceiling` after six hours by default.

@@ -47,22 +47,23 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 1 unit(s) · node a · opened 2026-12-23 · streams tooling
+**Build status:** SPECCED · 2 unit(s) · node a · opened 2026-12-23 · streams tooling
 ids TOOL-aNarrowedTick-1 TOOL-aNarrowedTick-2
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-aNarrowedTick-1 — the node tick takes a build to serve, and `run.py` passes the one it was given](spec/2026-12-23-spec-TOOL-aNarrowedTick-1.md) | 1 | 2 | SPECCED | rev-2 | 2026-12-23 |
+| [TOOL-aNarrowedTick-2 — the node tick reports a run stopped by a login or usage-limit error as one owner item](spec/2026-12-23-spec-TOOL-aNarrowedTick-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 12 bound to this build, across 3 record folder(s).
+Records: 14 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-aNarrowedTick-1.
+Ids no `spec-audit` record has ever named: TOOL-aNarrowedTick-1 TOOL-aNarrowedTick-2.
 
-Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -70,6 +71,7 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 | Step | Units | Parallel |
 |---|---|---|
 | 1 | `TOOL-aNarrowedTick-1` | no |
+| 2 | `TOOL-aNarrowedTick-2` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
@@ -84,7 +86,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-aNarrowedTick-2-5-spec-writer.md`, `2026-12-23-prompt-TOOL-aNarrowedTick-2-4-prompt-writer.md` and 6 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-aNarrowedTick-2-5-spec-writer.md`, `2026-12-23-prompt-TOOL-aNarrowedTick-2-4-prompt-writer.md` and 8 more under prompts/ |
 | deviation | `2026-12-23-build-TOOL-aNarrowedTick-1-deviation-1.md` |
 | widen | `2026-12-23-build-TOOL-aNarrowedTick-1-widen-1.md` |
 | research | `2026-12-23-build-TOOL-aNarrowedTick-2-research-login-stop.md` |
