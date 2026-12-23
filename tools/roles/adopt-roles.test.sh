@@ -208,7 +208,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +1 for arm 69's lost member and +4 for arm 74 (TOOL-dFurnishedOrders-29).
 # +1 for arm 41's noloop case (TOOL-dFurnishedOrders-33).
 # +2 for arm 57's `?` cases, +1 for arm 63's check_return case and +3 for arm 74's runner cases (TOOL-dFurnishedOrders-37).
-FLOOR_ASSERTIONS=422
+# +5 for arm 75 (TOOL-dFurnishedOrders-39).
+FLOOR_ASSERTIONS=427
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -5999,6 +6000,7 @@ check_arm "arm 73 AC4 a forged line in one entry refuses the render of either un
 # ----   hung      (TOOL-dFurnishedOrders-37 AC8) a turns verb past a lowered bound is away naming it, and a map reader past
 # ----             one marks the claimed record unchecked and notes why
 # ----   bounded   ...and every `subprocess` call of the kit's Python passes a `timeout`, its self-test functions' excepted
+# ----             and `run_bounded`'s start, whose wait holds the bound (TOOL-dFurnishedOrders-39)
 # ---- The failing cases, owed at the close over the suite, each in the kit's `roles_lib.py`: `run_slot_reader` answering
 # ---- `exit <n>` for a silent run, under which silent prints 0; `check_slices` cutting the text by `parse_sections`, under
 # ---- which section does; the README test of `derive_repair_producer` dropped, under which producer does; and `--transcripts`
@@ -6103,7 +6105,7 @@ for path in sorted(kit.glob("*.py")):
                 and isinstance(c.func, ast.Attribute) and getattr(c.func.value, "id", "") == "subprocess"
                 and c.func.attr in ("run", "Popen", "call", "check_call", "check_output") and "timeout" not in [k.arg for k in c.keywords]]
 say("bounded", bool(got) and {n for _p, n in got} <= {"check_return_arm", "check_no_spawn_arm", "check_framing_arm", "check_frame_arm",
-                                                      "run_role_act_fixture"}, got)
+                                                      "run_role_act_fixture", "run_bounded"}, got)
 ' "$FX" "$FX/$FXK" "$MR" "$TMP_ROOT" "$_k74/memory-tree" "$_k74/loop" "$_k74/playbook" "$_k74/runlog" "$_k74/codebase-map" 2>&1); A74=${A74//$'\r'/}
 check_arm "arm 74 AC17 a silent or a hung reader is named with its exit or its bound, and fills no slot" \
    "$([ "$_rc74" = 0 ] && [[ $A74 == *'silent 1'* ]] && echo 1 || echo 0)"
@@ -6120,6 +6122,74 @@ check_arm "arm 74 37 AC8 a turns verb and a map reader past their bounds are eac
 check_arm "arm 74 37 AC8 no subprocess call of the kit outside its self-test runs without a bound" \
    "$([[ $A74 == *'bounded 1'* ]] && echo 1 || echo 0)"
 [ "$A74" = $'silent 1\nsection 1\nproducer 1\nturns 1\nuntimed 1\nhung 1\nbounded 1' ] || printf '    %s\n' "${A74//$'\n'/$'\n'    }"
+
+# ---- arm 75 (TOOL-dFurnishedOrders-39 AC1 AC2): no read of the kit rests on a pipe a descendant can hold. The slice
+# ---- prints `<case> <0|1>`:
+# ----   pipes     each call of the kit's Python that takes its output through a pipe stands in `scan_bash` or in a
+# ----             self-test function
+# ----   blob      `read_base_source` hands over a committed source holding a lone CR and a byte that is no UTF-8 unchanged
+# ----   lingers   a reader that prints and exits, leaving a sleeper on its stdout, returns at its own exit
+# ----   cut       one that leaves the same sleeper and then sleeps itself returns naming its bound
+# ----   handed    a non-ASCII text handed on stdin reaches the reader unchanged
+# ---- The failing case, owed at the close: `run_slot_reader` of the kit's `roles_lib.py` given back a `subprocess.run`
+# ---- with `capture_output`, under which pipes, lingers and cut print 0. WHAT IT DOES NOT CHECK: that the sleeper of
+# ---- `lingers` is ended; it outlives the arm by its own sleep, its working directory outside the fixture.
+build_fixture; _rc75=$?
+A75=$("$PY" -B -c 'import ast, os, pathlib, subprocess, sys, time
+fx, kit, rel = pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2]).resolve(), sys.argv[3]
+for k in [k for k in os.environ if k.startswith("GIT_")]:
+    del os.environ[k]
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+sys.path.insert(0, str(kit))
+import check_roles
+import roles_lib as lib
+def say(case, ok, got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % str(got)[-1500:])
+def is_piped(c):
+    held = [n for a in [*c.args, *(k.value for k in c.keywords)] for n in ast.walk(a)]
+    return "capture_output" in [k.arg for k in c.keywords] or "PIPE" in [getattr(n, "attr", "") for n in held] \
+        or getattr(c.func, "attr", "") in ("communicate", "check_output")
+got = {(path.name, getattr(top, "name", "")) for path in kit.glob("*.py") for top in ast.parse(path.read_text(encoding="utf-8")).body
+       for c in ast.walk(top) if isinstance(c, ast.Call) and is_piped(c)}
+say("pipes", bool(got) and got <= {("handoff.py", "scan_bash"), ("roles_lib.py", "run_role_act_fixture")} | {("render_agents.py", n) for n in (
+    "check_return_arm", "check_no_spawn_arm", "check_framing_arm", "check_frame_arm")}, got)
+
+path, data = rel + "/agents/planted.agent.md", b"one\rtwo \xff\n"
+(fx / path).write_bytes(data)
+for args in (["add", "-A"], ["-c", "user.name=fx", "-c", "user.email=fx@fx", "commit", "-q", "--no-verify", "-m", "plant"]):
+    subprocess.run(["git", *args], cwd=str(fx), capture_output=True)
+got = check_roles.read_base_source(fx, path, rel, "HEAD")
+say("blob", got == data, got)
+
+LEAVE = "import pathlib, subprocess, sys, time\nsubprocess.Popen([sys.executable, \"-c\", \"import time; time.sleep(30)\"], cwd=str(pathlib.Path(sys.executable).parent))\n"
+stubs = {"lingers.py": LEAVE + "print(\"x\")\n", "cut.py": LEAVE + "time.sleep(30)\n",
+         "handed.py": "import sys\nsys.stdout.buffer.write(sys.stdin.buffer.read())\n"}
+for name, text in stubs.items():
+    (fx / name).write_text(text, encoding="utf-8", newline="\n")
+def measure(name, **more):
+    t0 = time.monotonic()
+    return lib.run_slot_reader([fx / name], fx, 2, **more), time.monotonic() - t0
+got = measure("lingers.py")
+say("lingers", got[0] == ("x\n", None) and got[1] < 20, got)
+got = measure("cut.py")
+say("cut", got[0] == ("", "cut.py passed its 2 s bound") and got[1] < 20, got)
+text = "premi\u00e8re ligne\n\u4e8c \u0442\u0435\u0441\u0442\n"
+got = lib.run_slot_reader([fx / "handed.py"], fx, 60, stdin=text)
+say("handed", got == (text, None), got)
+' "$FX" "$FX/$FXK" "$FXK" 2>&1); A75=${A75//$'\r'/}
+check_arm "arm 75 AC1 no read of the kit but scan_bash's and a self-test's takes its output through a pipe" \
+   "$([ "$_rc75" = 0 ] && [[ $A75 == *'pipes 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 75 AC1 a role source at the base is its blob's bytes" \
+   "$([[ $A75 == *'blob 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 75 AC2 a reader that exits leaving a sleeper on its stdout returns with its text" \
+   "$([[ $A75 == *'lingers 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 75 AC2 a reader past its bound beside such a sleeper is named with the bound" \
+   "$([[ $A75 == *'cut 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 75 AC2 a non-ASCII text on stdin reaches the reader unchanged" \
+   "$([[ $A75 == *'handed 1'* ]] && echo 1 || echo 0)"
+[ "$A75" = $'pipes 1\nblob 1\nlingers 1\ncut 1\nhanded 1' ] || printf '    %s\n' "${A75//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

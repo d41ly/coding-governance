@@ -233,7 +233,6 @@ import json
 import os
 import pathlib
 import re
-import subprocess
 import sys
 import tomllib
 
@@ -353,15 +352,14 @@ def read_base_source(top, rel, kit_rel, base):
     absence, since `git show` fails alike for an absent path and a lost object (TOOL-dGradedGrowth-1 S2). Git runs
     without the inherited `GIT_` variables, so `top` names the repository read (TOOL-dGradedGrowth-11 S2)."""
     def run_git(verb, *args):
-        try:
-            g = subprocess.run(["git", "-C", str(top), verb, *args], capture_output=True, stdin=subprocess.DEVNULL,
-                               env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")}, timeout=lib.CODE_BOUND_S)
-        except subprocess.TimeoutExpired:
-            raise ValueError("git %s passed its %s s bound at the base" % (verb, lib.CODE_BOUND_S)) from None
-        if g.returncode:
-            said = g.stderr.decode("utf-8", "replace").strip().split("\n")[0].strip()
-            raise ValueError("git %s failed at the base: %s" % (verb, said or "exit %d" % g.returncode))
-        return g.stdout
+        status, out, err = lib.run_bounded(["git", "-C", str(top), verb, *args], None, lib.CODE_BOUND_S, text=False,
+                                           env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
+        if status == "TIMEOUT":
+            raise ValueError("git %s passed its %s s bound at the base" % (verb, lib.CODE_BOUND_S))
+        if status:
+            said = err.decode("utf-8", "replace").strip().split("\n")[0].strip()
+            raise ValueError("git %s failed at the base: %s" % (verb, said or "exit %d" % status))
+        return out
 
     anchor = pathlib.PurePosixPath(kit_rel, "roles_lib.py").as_posix()
     held = run_git("ls-tree", "--full-tree", "-z", "--name-only", base, "--", rel, anchor).split(b"\0")

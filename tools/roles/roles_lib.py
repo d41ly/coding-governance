@@ -38,8 +38,12 @@ import datetime
 import functools
 import hashlib
 import json
+import os
 import pathlib
 import re
+import signal
+import subprocess
+import tempfile
 import tomllib
 
 KIT_ROLES_VERSION = "1.34"
@@ -1243,7 +1247,6 @@ def derive_attended(root, session=None, build=None, since=None, transcripts=None
 
     WHAT THIS DOES NOT CHECK: that the owner still sits at the session his newest turn opened, however old it is; and,
     with no `since`, that the turn is not the prompt that launched an unattended run."""
-    import os
     here = pathlib.Path(__file__).absolute().parent
     session = session or os.environ.get("CLAUDE_CODE_SESSION_ID", "")
 
@@ -1390,8 +1393,6 @@ def check_load_set(root, kit_dir, blocks, points=(), reach=False):
     is found by `resolve_kit_dir` and run as a subprocess, since a kit imports no sibling kit; with none
     found the check is one `unarmed` line and the render proceeds. The caller places each line: a `Missing required unit:` line
     in the reader's text, a `**Load gaps:**` line in the prompt record, any other as a note."""
-    import os
-    import subprocess
     import sys
     try:
         kit = resolve_kit_dir("playbook", "load_sets.py", kit_dir)
@@ -1406,14 +1407,15 @@ def check_load_set(root, kit_dir, blocks, points=(), reach=False):
         argv.append("--reach")
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     try:
-        r = subprocess.run(argv, cwd=str(root), env=env, capture_output=True, encoding="utf-8",
-                           errors="replace", stdin=subprocess.DEVNULL, timeout=120)
+        status, out, err = run_bounded(argv, str(root), 120, env=env)
+        if status == "TIMEOUT":
+            raise subprocess.TimeoutExpired(argv, 120)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return True, ["load-set — refused · the load-set check did not run: %s" % exc]
-    lines = [ln for ln in (r.stdout + r.stderr).splitlines() if ln.strip()]
-    if r.returncode not in (0, 1):
-        return True, lines or ["load-set — refused · the load-set check exited %d" % r.returncode]
-    return r.returncode == 1, lines
+    lines = [ln for ln in (out + err).splitlines() if ln.strip()]
+    if status not in (0, 1):
+        return True, lines or ["load-set — refused · the load-set check exited %d" % status]
+    return status == 1, lines
 
 
 def load_text(path):
@@ -3057,6 +3059,58 @@ def derive_slot_cut(rows, cap, rest, tail=()):
     return "\n".join(lines)
 
 
+# The bounded runner and the tree kill it calls (TOOL-dFurnishedOrders-39 S3), INLINED byte-identically from
+# the canonical copies named on their marker lines and gated by the resolve-python self-test's parity table.
+# >>> run_tree_kill_py -- canonical copy: run_tree_kill.py in the gov lib dir (byte-identical; gated)
+def run_tree_kill(proc):
+    """Kill a timed-out child and what it started, then reap it: `taskkill /T` on Windows, the child's
+    own process group on POSIX. Each step is best-effort, because the child may already be gone."""
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=30)
+        else:
+            os.killpg(proc.pid, signal.SIGKILL)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        proc.kill()
+    except OSError:
+        pass
+    try:
+        proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        pass
+# <<< run_tree_kill_py
+
+
+# >>> run_bounded_py -- canonical copy: run_bounded.py in the gov lib dir (byte-identical; gated)
+def run_bounded(argv, cwd, bound, env=None, merge=False, stdin=None, text=True):
+    """`(status, out, err)` of `argv` run in `cwd` for at most `bound` seconds: status the exit code, or
+    'TIMEOUT' for a run cut off, its tree killed. Output goes to files, so a descendant holding it never
+    holds the call. `merge` puts stderr in `out`, `stdin` is a text to hand over, `text=False` gives bytes.
+    A start that fails raises OSError."""
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err, tempfile.TemporaryFile() as sent:
+        if stdin is not None:
+            sent.write(stdin.encode("utf-8", "replace"))
+            sent.seek(0)
+        proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL if stdin is None else sent,
+                                stdout=out, stderr=subprocess.STDOUT if merge else err,
+                                **({} if os.name == "nt" else {"start_new_session": True}))
+        try:
+            status = proc.wait(timeout=bound)
+        except subprocess.TimeoutExpired:
+            run_tree_kill(proc)
+            status = "TIMEOUT"
+        said = []
+        for sink in (out, err):
+            sink.seek(0)
+            data = sink.read()
+            said.append(data.decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n") if text else data)
+    return status, said[0], said[1]
+# <<< run_bounded_py
+
+
 def run_slot_reader(argv, root, bound, refusal=None, program=None, stdin=None, env=None, answers=False):
     """`(text, why)` of one slot's reader, `argv` a script and its arguments, run by `program`, this python for None, at
     `root` with every `GIT_` variable left out, stdin holding the text `stdin` or closed for None, and UTF-8 forced on
@@ -3068,28 +3122,26 @@ def run_slot_reader(argv, root, bound, refusal=None, program=None, stdin=None, e
     RolesError, `<refusal>: <the reader's last line>`, its stdout read where stderr is empty.
 
     It is the one runner of the kit's reads (TOOL-dFurnishedOrders-37 S26). A call it does not make reads which
-    non-zero exit came back, stderr beside stdout or a blob's bytes, or is an act, and passes a `timeout` of its own."""
-    import os
-    import subprocess
+    non-zero exit came back, stderr beside stdout or a blob's bytes, or is an act; it calls `run_bounded` itself, as
+    this does, or passes a `timeout` of its own. A descendant that holds the reader's output never holds the call
+    (TOOL-dFurnishedOrders-39 S3)."""
     import sys
     env = {**{k: v for k, v in os.environ.items() if not k.startswith("GIT_")}, "PYTHONIOENCODING": "utf-8", **(env or {})}
     name = pathlib.Path(argv[0]).name
     try:
-        r = subprocess.run([program or sys.executable, *map(str, argv)], cwd=str(root), env=env, capture_output=True,
-                           encoding="utf-8", errors="replace", timeout=bound,
-                           **({"stdin": subprocess.DEVNULL} if stdin is None else {"input": stdin}))
-    except subprocess.TimeoutExpired:
-        return "", "%s passed its %s s bound" % (name, bound)
+        status, out, err = run_bounded([program or sys.executable, *map(str, argv)], str(root), bound, env=env, stdin=stdin)
     except OSError as exc:
         return "", "%s did not run: %s" % (name, str(exc).split("\n")[0])
-    said = [ln for ln in r.stderr.splitlines() if ln.strip()]
-    if r.returncode == 0:
-        return r.stdout, said[-1].strip() if answers and said and not r.stdout.strip() else None
-    silent = ["%s exited %d" % (name, r.returncode)]
-    if refusal is not None and r.returncode == 1:
-        said = said or [ln for ln in r.stdout.splitlines() if ln.strip()] or silent
+    if status == "TIMEOUT":
+        return "", "%s passed its %s s bound" % (name, bound)
+    said = [ln for ln in err.splitlines() if ln.strip()]
+    if status == 0:
+        return out, said[-1].strip() if answers and said and not out.strip() else None
+    silent = ["%s exited %d" % (name, status)]
+    if refusal is not None and status == 1:
+        said = said or [ln for ln in out.splitlines() if ln.strip()] or silent
         raise RolesError("%s: %s" % (refusal, said[-1].strip()))
-    return r.stdout, (said or silent)[-1].strip()
+    return out, (said or silent)[-1].strip()
 
 
 def read_slot_setting(key, root, fallback, notes):
@@ -4470,11 +4522,8 @@ ROLE_ACT_USAGE = ("usage: python roles_lib.py act <slot> | credential-check <slo
 def run_role_act_fixture(plant):
     """One plant over scratch repositories under the host temp directory, each committing a planted
     `.governance/policy.toml` on main: `roles: PASS`, exit 0, or one `roles: FAIL` line per failure, exit 1."""
-    import os
     import shutil
-    import subprocess
     import sys
-    import tempfile
     bad, seen = [], []
 
     def check(case, ok, got=""):
