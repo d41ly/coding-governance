@@ -1,12 +1,15 @@
 # TOOL-dMendedShelf-1 — the shell-write scan reads comments, escapes and here-strings before it pairs quotes
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-dBoundRoles-94
+**Status:** INPROGRESS · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-dBoundRoles-94
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-prompt-TOOL-dMendedShelf-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-1-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md) | research | TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11 |
+| [2026-12-23-prompt-TOOL-dMendedShelf-1-revision.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-revision.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -31,8 +34,11 @@ shell's own order, so a role agent's write behind any of those spellings yields 
 - **S4** — `scanCommandHeads` reads a Bash comment as the view blanked it, so its own comment pass,
   which ran after the view paired quotes, has nothing left to blank and is not kept. Its
   backslash-newline continuation blanking stays where it is. Observed by AC2.
-- **S5** — No command the node's recorded replay admits today is refused after the change. Observed
-  by AC4.
+- **S5** — The edited scan refuses no command the BASE copy admits, unless the newly read target is a
+  write the shell itself makes outside every scratch root. Each such command is listed in the unit's
+  deviation record with its target and the spelling that hid it at BASE, judged under the temp root
+  of the session that recorded it. Refusing a real write to `/tmp` or `$HOME/.ssh` that a comment
+  apostrophe or an unread escape hid is the fix working, not a regression. Observed by AC4.
 - **S6** — Suite rows in `tools/hooks/scratch-guard.test.sh` hold each spelling of §4's table, each
   red against the BASE hook. Observed by AC5.
 - **S7** — The hook's header paragraph on what still escapes, the fifth-check section of
@@ -48,6 +54,19 @@ shell's own order, so a role agent's write behind any of those spellings yields 
 - A full shell or PowerShell parser. The walk reads only what decides whether a later character is
   inside a quote, a comment or a heredoc body.
 - Any change to what a role class admits; `TOOL-dBoundRoles-7` owns the boundary that reads the scan.
+- Meeting `TOOL-dBoundRoles-94`'s accept line as written ("refuses no command of the node's recorded
+  replay it admits today"). The ask closes with a recorded deviation from that line. The builder's
+  replay of 2026-12-23 at base e0f261ed, PINNED to that run, found four commands the BASE copy admits
+  and the edit refuses, each a write the shell makes outside every scratch root:
+  - `> /tmp/x`, hidden at BASE by the apostrophe in a comment reading `tC's original claim`.
+  - `> /tmp/blk.txt`, hidden at BASE by the apostrophe in a comment reading `the template's declaration`.
+  - `cp` to `/tmp/a.k` and `/tmp/b.k`, after a nested `"$(bash -c "$(awk ...)" ...)"` whose `\"`
+    escapes the walk now reads.
+  - `touch "$HOME/.ssh/config"` in a malformed `bash -c '...'`, where an unescaped `node's` inside a
+    python heredoc closes the outer single quote, as bash does.
+
+  Keeping these admitted would mean keeping the old quote pairing for `checkCommand` alone, which is
+  building the intersection of two readings.
 
 ### Edges
 
@@ -84,7 +103,7 @@ text, as today: a shell refuses to run such a command, so nothing the scan misse
 Every caller of the view now sees a Bash comment blanked. Those callers are `checkCommand`,
 `checkOriented`, `deriveActClass`, `scanCommitShape`, `checkPollWait`, `scanCommandHeads`,
 `scanWriteTargets` and `tools/hooks/leak-rows.js`. That is how the shell reads a comment, and AC4
-bounds the change to refusing nothing the replay admits today.
+bounds the change to refusing only writes the shell makes outside every scratch root.
 
 ### The probe spellings
 
@@ -134,8 +153,11 @@ keeps a copy of the BASE hook under the run's scratch for AC1's BASE column and 
 
 ## 5. Production-readiness checklist
 
-- security — the change widens what the role boundary reads and never what it admits; AC4 holds the
-  scratch verdict to refusing nothing it admits today.
+- security — the change widens what the role boundary reads and never what it admits. AC4 holds the
+  scratch verdict to refusing no command the BASE copy admits, unless the newly read target is a
+  write the shell itself makes outside every scratch root. Each such command is listed in the unit's
+  deviation record with its target and the spelling that hid it at BASE, judged under the temp root
+  of the session that recorded it.
 - perf / scale — one linear walk replaces one linear walk; no process is added.
 - error / empty / loading states — an empty command yields an empty view; an unterminated quote takes
   the rest, as today.
@@ -163,11 +185,17 @@ keeps a copy of the BASE hook under the run's scratch for AC1's BASE column and 
   returns the same `{ open, from, to, quoted }` as the BASE copy.
   Red when: an opener inside quotes or an arithmetic span still opens a body.
 - **AC4** — When the replay probe feeds every recorded Bash and PowerShell command under
-  `~/.claude/projects` through `checkCommand` of the BASE copy and of the edited hook, no command the
-  BASE copy admits is refused by the edited one.
-  Red when: comment blanking or escape reading makes the scratch verdict refuse an admitted command.
+  `~/.claude/projects` through `checkCommand` of the BASE copy and of the edited hook, it prints 0
+  new throws and 0 commands refused at BASE and admitted by the edit. The edited scan refuses no
+  command the BASE copy admits, unless the newly read target is a write the shell itself makes
+  outside every scratch root. Each such command is listed in the unit's deviation record with its
+  target and the spelling that hid it at BASE, judged under the temp root of the session that
+  recorded it.
+  Red when: the edit throws where BASE did not, admits a command BASE refuses, or refuses a command
+  BASE admits whose newly read target lies inside a scratch root of its recording session.
   cost: minutes over the node's transcripts.
-  figure: the command count is DERIVED at the run and printed beside the verdict.
+  figure: the command count and the count of each verdict move are DERIVED at the run and printed
+  beside the verdict.
 - **AC5** — When `grep -c "SW94" tools/hooks/scratch-guard.test.sh` runs, it prints at least the count of
   §4's probe rows, one row per spelling.
   Red when: a spelling of the table has no row.
@@ -189,6 +217,9 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-23 · S5 · §3 · §4 · §5 · AC4 · restated S5, §4's caller paragraph, the security
+  line and AC4 to admit a refusal of a write outside every scratch root, and recorded `TOOL-dBoundRoles-94`'s deviation from its
+  accept line, per `2026-12-23-prompt-TOOL-dMendedShelf-1-revision`.
 
 ## 10. Reuse audit
 
