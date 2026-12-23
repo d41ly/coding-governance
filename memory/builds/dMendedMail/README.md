@@ -43,7 +43,7 @@ ids TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 
 | [TOOL-dMendedMail-4 — the `driver-exhausted-by` plant owes the exhaustion row's pick tail](spec/2026-12-23-spec-TOOL-dMendedMail-4.md) | 1 | 1 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dMendedMail-5 — the `repo-input-produced` plant owes the one join its own row adds](spec/2026-12-23-spec-TOOL-dMendedMail-5.md) | 1 | 1 | OPEN | rev-1 | 2026-12-23 |
 | [TOOL-dMendedMail-7 — the guard fixtures' conflicting merges run under the fixture git identity](spec/2026-12-23-spec-TOOL-dMendedMail-7.md) | 1 | 1 | INPROGRESS | rev-1 | 2026-12-23 |
-| [TOOL-dMendedMail-8 — the placement suite names each case as it ends, holds its three red plants, and is budgeted from its runner reading](spec/2026-12-23-spec-TOOL-dMendedMail-8.md) | 1 | 1 | INPROGRESS | rev-2 | 2026-12-23 |
+| [TOOL-dMendedMail-8 — the placement suite names each case as it ends, holds its three red plants, and is budgeted from its runner reading](spec/2026-12-23-spec-TOOL-dMendedMail-8.md) | 1 | 1 | CLOSED | rev-2 | 2026-12-23 |
 | [TOOL-dMendedMail-9 — the node tick posts mail as this node, under a sender it declares](spec/2026-12-23-spec-TOOL-dMendedMail-9.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
 | [TOOL-dMendedMail-10 — the act a post is made under joins its message id as the ninth field](spec/2026-12-23-spec-TOOL-dMendedMail-10.md) | 2 | 2 | OPEN | rev-1 | 2026-12-23 |
 | [TOOL-dMendedMail-13 — the pause row leaves every open state but `paused`](spec/2026-12-23-spec-TOOL-dMendedMail-13.md) | 2 | 1 | OPEN | rev-1 | 2026-12-23 |

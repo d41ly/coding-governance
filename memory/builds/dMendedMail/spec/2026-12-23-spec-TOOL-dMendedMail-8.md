@@ -1,6 +1,6 @@
 # TOOL-dMendedMail-8 — the placement suite names each case as it ends, holds its three red plants, and is budgeted from its runner reading
 
-**Status:** INPROGRESS · rev-2 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 1 · closes TOOL-aTetheredBrood-28 TOOL-dBoundRoles-101 · ratified 2026-12-23
+**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 1 · closes TOOL-aTetheredBrood-28 TOOL-dBoundRoles-101 · ratified 2026-12-23
 
 <!-- gen:spec-records -->
 

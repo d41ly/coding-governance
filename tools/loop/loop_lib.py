@@ -2300,8 +2300,9 @@ def write_loop_plant(data, case, rows, base_rows):
 def run_selftest_cases(main, cases, label):
     """Each case `(name, argv, owed exit, opening, needle)` run through `main(argv)` in process with its
     output captured, and held when it exits as owed and prints a line opening with `opening` that holds
-    `needle`. One `<label> · PASS` or `· FAIL` line per case, then the summary line; 0 when every case
-    holds, else 1. The shared case loop of `loop_checklist.py` and `loop_table.py` beside this file."""
+    `needle`. One `<label> · PASS` or `· FAIL` line per case, flushed as the case ends so a killed
+    run names the cases that finished, then the summary line; 0 when every case holds, else 1.
+    The shared case loop of `loop_checklist.py` and `loop_table.py` beside this file."""
     failed = []
     for name, case_argv, owed, opening, needle in cases:
         out = io.StringIO()
@@ -2310,11 +2311,11 @@ def run_selftest_cases(main, cases, label):
         said = out.getvalue()
         line = next((ln for ln in said.splitlines() if ln.startswith(opening) and needle in ln), None)
         if rc == owed and line:
-            print("%s · PASS %s · exit %d · %s" % (label, name, rc, line[:200]))
+            print("%s · PASS %s · exit %d · %s" % (label, name, rc, line[:200]), flush=True)
         else:
             failed.append(name)
             print("%s · FAIL %s · exit %d, owed %d and a line %r naming %r: %s" % (
-                label, name, rc, owed, opening, needle, said[-400:]))
+                label, name, rc, owed, opening, needle, said[-400:]), flush=True)
     print("%s · %s · %d case(s) · %d failed%s" % (
         label, "FAIL" if failed else "PASS", len(cases), len(failed), (": " + " ".join(failed)) if failed else ""))
     return 1 if failed else 0

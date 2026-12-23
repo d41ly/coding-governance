@@ -385,7 +385,6 @@ Cite ids, never line numbers.
 | [TOOL-aTetheredBrood-25](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-27 | THE MAP'S ANCHOR CHECK READS HEAD WHILE A MERGE IS CONCLUDED.… |
 | [TOOL-aTetheredBrood-26](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite instruction units selftest red at a9dcf939 on the daily… |
 | [TOOL-aTetheredBrood-27](../builds/aTetheredBrood/BACKLOG.md) | SPECCED | HIGH | TOOL-dMendedMail-3 | 2026-11-27 | held red: suite loop transition record red at a9dcf939 on the daily… |
-| [TOOL-aTetheredBrood-28](../builds/aTetheredBrood/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dMendedMail-8 | 2026-11-27 | held red: suite loop placement fixtures red at a9dcf939 on the daily… |
 | [TOOL-aTetheredBrood-29](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite loop probe fixtures red at a9dcf939 on the daily held… |
 | [TOOL-aTetheredBrood-31](../builds/aTetheredBrood/BACKLOG.md) | SPECCED | HIGH | TOOL-dMendedMail-3 | 2026-11-27 | held red: suite loop claim fixtures red at a9dcf939 on the daily held… |
 | [TOOL-aTetheredBrood-32](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite tier2-review self-test red at a9dcf939 on the daily… |
@@ -499,7 +498,6 @@ Cite ids, never line numbers.
 | [TOOL-dBoundRoles-98](../builds/dBoundRoles/BACKLOG.md) | SPECCED | HIGH | TOOL-dMendedMail-3 | 2026-11-29 | held red: suite loop transition record red at 9dcc07a9 on the daily… |
 | [TOOL-dBoundRoles-99](../builds/dBoundRoles/BACKLOG.md) | SPECCED | HIGH | TOOL-dMendedMail-3 | 2026-11-29 | held red: suite loop claim fixtures red at 9dcc07a9 on the daily held… |
 | [TOOL-dBoundRoles-100](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite loop probe fixtures red at 9dcc07a9 on the daily held… |
-| [TOOL-dBoundRoles-101](../builds/dBoundRoles/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dMendedMail-8 | 2026-11-29 | held red: suite loop placement fixtures red at 9dcc07a9 on the daily… |
 | [TOOL-dBoundRoles-103](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite instruction units selftest red at 9dcc07a9 on the daily… |
 | [TOOL-dBoundRoles-104](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite tags bundle selftest red at 9dcc07a9 on the daily held… |
 | [TOOL-dBoundRoles-105](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite tier2-review self-test red at 9dcc07a9 on the daily… |
