@@ -647,7 +647,7 @@ def run_plant(root, plant) -> int:
         return 0 if (rc1, rc2, other, len(got)) == (1, 1, 0, 2) and got == whole and read else 1
     if arm:
         return run_check(root, arm, opts)
-    pop =read_populations(root)
+    pop = read_populations(root)
     rcs = [run_arm(a, pop, opts) for a in ARMS]
     print(f"writing-practice: plant {plant} · every arm exited {' '.join(map(str, rcs))}")
     return rcs[0] if len(set(rcs)) == 1 else 1
