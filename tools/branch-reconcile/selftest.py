@@ -241,9 +241,11 @@ def seed_publish(repo):
 
 
 def build_dir():
-    d = tempfile.mkdtemp(prefix="br-selftest-")
+    """A fresh fixture directory, spelled as git spells it: git resolves each worktree path it records,
+    so under an 8.3 TEMP (`RUNNER~1`) an unresolved path matches no row (TOOL-dSteadyHold-5)."""
+    d = pathlib.Path(tempfile.mkdtemp(prefix="br-selftest-")).resolve()
     SCRATCH.append(d)
-    return pathlib.Path(d)
+    return d
 
 
 def seed_repo(base):

@@ -48,7 +48,7 @@ Run 51049694464, the daily held job at dcfa9270, reds ten self-test suites of th
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 10 unit(s) · node d · opened 2026-12-23 · streams tooling
+**Build status:** OPEN · 10 unit(s) · node d · opened 2026-12-23 · streams tooling
 ids TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 TOOL-dSteadyHold-5 TOOL-dSteadyHold-6 TOOL-dSteadyHold-7 TOOL-dSteadyHold-8 TOOL-dSteadyHold-9 TOOL-dSteadyHold-10
 
 <!-- gen:build-units -->
@@ -59,14 +59,14 @@ ids TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 
 | [TOOL-dSteadyHold-2 — the build-index selftest green: its arms match the renders gen_build_index.py now writes](spec/2026-12-23-spec-TOOL-dSteadyHold-2.md) | — | 2 | CLOSED | rev-2 | 2026-12-23 |
 | [TOOL-dSteadyHold-3 — a build scaffold's `status:` key never wedges `--write` once a spec is staged, placed or new](spec/2026-12-23-spec-TOOL-dSteadyHold-3.md) | — | 2 | CLOSED | rev-2 | 2026-12-23 |
 | [TOOL-dSteadyHold-4 — the spec-tokens self-test green: paths handed between bash and python are native, and the PG1 arms exit 0](spec/2026-12-23-spec-TOOL-dSteadyHold-4.md) | — | 2 | CLOSED | rev-2 | 2026-12-23 |
-| [TOOL-dSteadyHold-5 — the branch-reconcile selftest green: one path spelling under an 8.3 TEMP](spec/2026-12-23-spec-TOOL-dSteadyHold-5.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-23 |
+| [TOOL-dSteadyHold-5 — the branch-reconcile selftest green: one path spelling under an 8.3 TEMP](spec/2026-12-23-spec-TOOL-dSteadyHold-5.md) | — | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dSteadyHold-6 — the runlog selftest green: every shaped class it renders is declared, the time classes included](spec/2026-12-23-spec-TOOL-dSteadyHold-6.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |
 | [TOOL-dSteadyHold-7 — the drift-audit selftest green: the gate-health fixture copies every module build_records.py imports](spec/2026-12-23-spec-TOOL-dSteadyHold-7.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |
 | [TOOL-dSteadyHold-8 — the manifest-check self-test green: its arms match the card verbs and cells the checker now prints](spec/2026-12-23-spec-TOOL-dSteadyHold-8.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |
 | [TOOL-dSteadyHold-9 — the policy fixtures green: the guard-mirror cases seed a census row and commit only what they staged](spec/2026-12-23-spec-TOOL-dSteadyHold-9.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 37 bound to this build, across 3 record folder(s).
+Records: 41 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -91,9 +91,9 @@ Ids whose spec moved past its audited revision: none — 0 of 10 unit id(s) carr
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-23-prompt-TOOL-dSteadyHold-4-revision.md`, `2026-12-23-prompt-TOOL-dSteadyHold-4-2-spec-writer.md` and 11 more under prompts/ |
-| deviation | `2026-12-23-build-TOOL-dSteadyHold-4-deviation-15.md`, `2026-12-23-build-TOOL-dSteadyHold-4-deviation-14.md` and 13 more under build/ |
+| deviation | `2026-12-23-build-TOOL-dSteadyHold-5-deviation-18.md`, `2026-12-23-build-TOOL-dSteadyHold-5-deviation-17.md` and 16 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-dSteadyHold-2-red-fix-2.md`, `2026-12-23-build-TOOL-dSteadyHold-1-red-fix-1.md` |
 | widen | `2026-12-23-build-TOOL-dSteadyHold-4-widen-2.md`, `2026-12-23-build-TOOL-dSteadyHold-1-widen-1.md` |
-| logs | `2026-12-23-build-TOOL-dSteadyHold-4-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-dSteadyHold-3-1-acceptance-ledger.md` and 3 more under build/ |
+| logs | `2026-12-23-build-TOOL-dSteadyHold-5-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-dSteadyHold-4-1-acceptance-ledger.md` and 4 more under build/ |
 | card ref | `refs/gov/builds/dSteadyHold/card` |
 <!-- /gen:build-routes -->
