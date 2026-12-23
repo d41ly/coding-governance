@@ -1,6 +1,6 @@
 # TOOL-aPunctualDriver-4 — a new policy key is graded for its reader at its own unit, and preflight lists the owner-only writes
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 4
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 4 · closes TOOL-aCountedHours-12
 
 <!-- gen:spec-records -->
 
@@ -19,7 +19,9 @@
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-5-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-6-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-6-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-7-builder.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-7-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-aPunctualDriver-4-fix-brief.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-fix-brief.md) | research | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-question.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-question.md) | research | TOOL-aPunctualDriver-5 |
+| [2026-12-23-review-TOOL-aPunctualDriver-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aPunctualDriver-1-diff-review-round1.md) | diff-review | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-5 TOOL-aPunctualDriver-6 |
 
 <!-- /gen:spec-records -->
 

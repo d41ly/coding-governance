@@ -14,6 +14,7 @@
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-question.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-question.md) | research | TOOL-aPunctualDriver-1 |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-3-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-3-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-3-2-builder.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-3-2-builder.md) | log | — |
+| [2026-12-23-review-TOOL-aPunctualDriver-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aPunctualDriver-1-diff-review-round1.md) | diff-review | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-4 TOOL-aPunctualDriver-5 TOOL-aPunctualDriver-6 |
 
 <!-- /gen:spec-records -->
 
