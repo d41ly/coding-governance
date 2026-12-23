@@ -1,6 +1,6 @@
 # TOOL-dPlumbTally-2 — the red attribution's changed paths name both sides of a rename
 
-**Status:** SPECCED · rev-1 · 2026-12-24 · node d · Tier-2 · base 1142b3cb · streams tooling · order 2
+**Status:** INPROGRESS · rev-1 · 2026-12-24 · node d · Tier-2 · base 1142b3cb · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
