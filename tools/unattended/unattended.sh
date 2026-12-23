@@ -3612,9 +3612,12 @@ read_mail_kinds() { # -> 0 with one kind per line; 2 with the cause
 }
 
 # --mail post, ONE MESSAGE ON THIS SESSION'S OWN MAIL REF (KICK-dKeptSession-5 S5), in this order: the
-# switch (`mail — off`, exit 2, nothing read or written); the slug; the session and this node's fleet
-# tag, which name the ref; the kind, one of the loop kit's closed `[mail]` set as its `--mail-kinds`
-# prints it; the default (KICK-dKeptSession-24 S2), the tenth argument, absent from a `question` or a
+# switch (`mail — off`, exit 2, nothing read or written); the slug; the sender (TOOL-dMendedMail-9 S1),
+# the session, or with none, unset, empty or `absent`, this node where GOV_MAIL_SENDER is `node`, its
+# `from-session` and the ref's last segment then `absent`, any other sessionless post refused; and this
+# node's fleet tag, which with the sender names the ref; the kind, one of the loop kit's closed
+# `[mail]` set as its `--mail-kinds` prints it; the default (KICK-dKeptSession-24 S2),
+# the tenth argument, absent from a `question` or a
 # `confirm-request` refused and on any other kind `ack`; `check_mail_recipient`; the body and the
 # values, the default among them, built by `build_gov_message` and held to the record factory's field
 # shapes (§8 F7), so a disposal can never be refused by a line of the body; the deadline, the hours
@@ -3658,6 +3661,8 @@ write_mail_post() { # slug · to · kind · subject · item · pass · answers �
   MAIL_DUPLICATE=""
   [ "$RUN_CLAIMS" = on ] || { echo "mail — off"; return 2; }
   check_slug_shape "$slug" || { echo "mail — not written · the build is no build-folder name: $slug"; return 2; }
+  [ "$sid" != absent ] || sid=""
+  [ -n "$sid" ] || [ "${GOV_MAIL_SENDER:-}" != node ] || sid=absent
   [ -n "$sid" ] || { echo "mail — not written: no session id"; return 2; }
   tag=$(resolve_fleet_tag) || { echo "mail — not written: $tag"; return 2; }
   derive_mail_ref "$slug" "$tag" "$sid" >/dev/null || { echo "mail — not written: $MAIL_WHY"; return 2; }

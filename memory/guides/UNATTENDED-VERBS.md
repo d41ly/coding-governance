@@ -688,7 +688,12 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   `refs/gov/mail/<slug>/<fleet tag>/<session>`, the slug the sender's build, so writers never
   contend: one commit per post on the
   ref's previous tip under the `gov-claim` identity, a session's first post parentless, written by
-  compare-and-swap. The kind is one of the loop kit's closed `[mail]` set, `confirm-request`,
+  compare-and-swap. A post with no session id, `CLAUDE_CODE_SESSION_ID` unset, empty or `absent`, is
+  refused unless `GOV_MAIL_SENDER` is exactly `node`, as the node tick declares it on each process it
+  starts that posts mail; the sender is then this node, the ref's last segment and the record's
+  `from-session` both `absent`, so in the `ref` column of `--mail read` a last segment `absent` is
+  the node's message and any other a session's, and a session id always wins (TOOL-dMendedMail-9).
+  The kind is one of the loop kit's closed `[mail]` set, `confirm-request`,
   `confirmed`, `changed`, `overlap`, `takeover`, `landed`, `question`, `answer`, `ack`, `intake`,
   `withdrawn` and `superseded`, as its `loop_lib.py --mail-kinds` prints them; the recipient is one
   of four forms, `build:<slug>`, `unit:<id>`, `node:<fleet tag>` or the bare word `project`. A

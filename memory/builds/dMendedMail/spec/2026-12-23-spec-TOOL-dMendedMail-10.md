@@ -1,6 +1,6 @@
 # TOOL-dMendedMail-10 — the act a post is made under joins its message id as the ninth field
 
-**Status:** OPEN · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 2 · closes TOOL-dWellOiledMachine-131 · ratified 2026-12-23
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 2 · closes TOOL-dWellOiledMachine-131 · ratified 2026-12-23
 
 <!-- gen:spec-records -->
 
