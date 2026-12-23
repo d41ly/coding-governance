@@ -162,6 +162,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | flake | `2026-11-23-build-TOOL-dQuietDisk-1-flake-1.md` |
 | research | `2026-11-20-build-TOOL-dQuietDisk-19-analysis.md` |
 | logs | `2026-11-23-build-TOOL-dQuietDisk-1-runlog-c9768b47.md`, `2026-11-22-build-TOOL-dQuietDisk-9-1-acceptance-ledger.md` and 22 more under build/ |
-| open asks | `BACKLOG.md`, 25 open |
+| open asks | `BACKLOG.md`, 19 open |
 | card ref | `refs/gov/builds/dQuietDisk/card` |
 <!-- /gen:build-routes -->
