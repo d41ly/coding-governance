@@ -211,12 +211,13 @@ function runReader(top, key) {
 }
 
 // -> { top, common } of the checkout holding `dir`, or null where git finds none. git prints the common
-// dir relative to `dir` in a primary checkout and absolute in a linked worktree, so it is resolved.
+// dir relative to `dir` in a primary checkout and absolute in a linked worktree, so it is resolved. Its
+// `../` steps climb from the real directory, so a link to a subdirectory is resolved to its target first.
 function readCheckout(dir) {
   const r = runGit(dir, ["rev-parse", "--show-toplevel", "--git-common-dir"]);
   if (r.status !== 0) return null;
   const [top, common] = r.stdout.trim().split(/\r?\n/);
-  return { top, common: fs.realpathSync.native(path.resolve(dir, common)) };
+  return { top, common: fs.realpathSync.native(path.resolve(fs.realpathSync.native(dir), common)) };
 }
 
 function readPolicy(key, { repo = process.cwd() } = {}) {

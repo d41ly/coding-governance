@@ -795,8 +795,9 @@ with a reason opening `mirror stale at`; `mirror-stale-refuse` lands the same un
 must refuse naming `.governance/policy.json:0` and red `arm_mirror_landed`; `mirror-absent-refuse`
 lands no mirror, refused under `refuse` and read as the reader reads it under `last-valid`;
 `mirror-linked-worktree` reads one fresh mirror from the primary checkout over a linked worktree and
-from the worktree over the primary, both fresh, then from a separate clone, and from the primary once
-the preset store alone has landed a change, both `mirror stale at` (TOOL-aKindredCheckout-1). Every
+from the worktree over the primary, both fresh, then from a separate clone, `mirror stale at`, from
+the primary over a link outside the repository to its kit directory, fresh, and from the primary once
+the preset store alone has landed a change, `mirror stale at` (TOOL-aKindredCheckout-1). Every
 other outcome case must leave `arm_mirror_landed` green. `mirror-landed-parity` runs the shim's
 `landed` beside `derive_landed_revision` in six states, with two remotes and `GOV_REMOTE`, two
 without, one, none, none on `master`, and one on `master` with no remote HEAD: the same sha, or both

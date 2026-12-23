@@ -3145,8 +3145,9 @@ def run_mirror_landed(name):
     `legacy_blobs`: the helper reads it stale, never fresh, and answers `refused` through the reader.
     `mirror-linked-worktree` (TOOL-aKindredCheckout-1): a fresh mirror pushed as L and a linked worktree
     of the repository, each checkout carrying the kit: the primary's helper over the worktree and the
-    worktree's over the primary read it fresh, a separate clone's helper reads it stale, and the
-    primary's over the worktree reads it stale once the store alone is changed and pushed.
+    worktree's over the primary read it fresh, a separate clone's helper reads it stale, the primary's
+    over a link from outside the repository to its kit directory reads it fresh, and the primary's over
+    the worktree reads it stale once the store alone is changed and pushed.
     A failed git step is a WRONG naming the step."""
     rows = policy.load_catalogue(KIT)
     repo, kit, bare = build_landed_repo(rows)
@@ -3371,6 +3372,16 @@ def run_mirror_landed(name):
                        check_reader("the worktree's reader over the primary", tree, repo, check_fresh),
                        check_reader("a separate clone's reader over the primary", clone / "c", repo,
                                     lambda e: f"mirror stale at {at}; " in e)]
+            link = clone / "link"  # outside the repository, so a climb from the link's own place misses it
+            if os.name == "nt":
+                import _winapi
+                _winapi.CreateJunction(str(kit), str(link))
+            else:
+                link.symlink_to(kit, target_is_directory=True)
+            try:
+                checks.append(check_reader("the primary's reader over a link to its subdirectory", repo, link, check_fresh))
+            finally:
+                os.unlink(link)  # the link alone, before any cleanup could follow it
             write_edit(kit / presets.STORE, lambda t: t + "# a store-only landing\n")
             store = (place / presets.STORE).as_posix()
             run_fixture_git(repo, "add", "--", store)  # never -A, which would stage the worktree

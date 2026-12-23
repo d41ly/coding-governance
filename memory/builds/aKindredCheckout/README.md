@@ -53,7 +53,7 @@ ids TOOL-aKindredCheckout-1
 | [TOOL-aKindredCheckout-1 — the policy mirror's reader finds the kit's place across the worktrees of one repository](spec/2026-12-23-spec-TOOL-aKindredCheckout-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 8 bound to this build, across 4 record folder(s).
+Records: 9 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -83,6 +83,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-23-prompt-TOOL-aKindredCheckout-1-fix-brief.md`, `2026-12-23-prompt-TOOL-aKindredCheckout-1-brief.md` and 4 more under prompts/ |
 | reviews | `2026-12-23-review-TOOL-aKindredCheckout-1-closing-diff-round1.md` (CLEAN WITH FIXES) |
+| deviation | `2026-12-23-build-TOOL-aKindredCheckout-1-deviation-1.md` |
 | logs | `2026-12-23-build-TOOL-aKindredCheckout-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aKindredCheckout/card` |
 <!-- /gen:build-routes -->
