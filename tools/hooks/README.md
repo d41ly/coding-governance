@@ -810,7 +810,10 @@ wait, read by `checkPollWait` over the same simple commands with the shell's res
 exit notification is the wait. A gate row refusing the same command wins. In PowerShell the inside of a
 block is read as a command of its own (`TOOL-dBoundRoles-93`), so a gate or a `sleep` in a glued
 `{...}` is seen, and a loop is told by `while`, `until`, `for` or `foreach` before a parenthesis, in
-any case.
+any case. There too a leading assignment is stepped (`TOOL-aSharpLatch-1`), so `$o = bash <suite>` is
+read as `bash <suite>`: with any type cast, `$env:X`, `${x}`, a compound operator such as `+=`, an index or
+a property, a list `$a, $b =` and a chain `$a = $b =`. It is not stepped where the value opens with a quote,
+past a cast or a comma, so `$p = "<gate path>"`, a text that runs nothing, is admitted.
 `checkRoleGate` reads the role index at the checkout root of three starts in turn: the payload `cwd`,
 `CLAUDE_PROJECT_DIR`, then the directory of each candidate's launched script resolved against the
 payload `cwd` (`TOOL-dBoundRoles-8`), so a gate run by absolute path from outside every checkout reads the
@@ -844,7 +847,10 @@ alias, a `sleep` under 5 s in a Bash `for` loop, a `sleep` under a shorter `time
 duration), a file named like a follow option without `--`, or PowerShell's own wait cmdlets; they do
 not read `run_in_background`, so a backgrounded poll is refused too, and a PowerShell loop keyword
 spelled in a comment refuses a short `sleep` beside it. No PowerShell brace without a partner, block inside
-quotes or block a here-string holds is read as a block. It stops forgetting, not evasion, and the push-boundary bar
+quotes or block a here-string holds is read as a block. A PowerShell assignment whose left side holds a
+parenthesis, `$h[(Get-X)] = ...`, or opens with no `$`, `[Console]::Title = ...`, is not stepped, so what it runs
+is admitted; `$p="<gate path>"` with no space around the `=` is refused in error, and so is a gate's path glued to
+a variable that opens the value, `$p = $r+"/<gate path>"` or `$p = $r,"<gate path>"`. It stops forgetting, not evasion, and the push-boundary bar
 is still the guarantee. The main loop, which carries no `agent_type`, is never refused by this arm.
 
 **What the field measurement found** (`TOOL-dBoundRoles-8`, gap-orient-09). A field count of typed

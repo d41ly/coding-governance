@@ -47,12 +47,12 @@ ids TOOL-aSharpLatch-1 TOOL-aSharpLatch-2 TOOL-aSharpLatch-3
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aSharpLatch-1 — the role gate reads the command a PowerShell assignment runs](spec/2026-12-23-spec-TOOL-aSharpLatch-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-aSharpLatch-1 — the role gate reads the command a PowerShell assignment runs](spec/2026-12-23-spec-TOOL-aSharpLatch-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-aSharpLatch-2 — two renders at one moment write two prompt files](spec/2026-12-23-spec-TOOL-aSharpLatch-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-23 |
 | [TOOL-aSharpLatch-3 — a review cannot name an existing bug class as new](spec/2026-12-23-spec-TOOL-aSharpLatch-3.md) | 3 | 2 | SPECCED | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 3 bound to this build, across 2 record folder(s).
+Records: 8 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -82,6 +82,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-aSharpLatch-1-brief.md`, `2026-12-23-prompt-TOOL-aSharpLatch-1-2-spec-writer.md` and 1 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-aSharpLatch-1-brief.md`, `2026-12-23-prompt-TOOL-aSharpLatch-1-4-builder.md` and 3 more under prompts/ |
+| deviation | `2026-12-23-build-TOOL-aSharpLatch-1-deviation-1.md` |
+| widen | `2026-12-23-build-TOOL-aSharpLatch-1-widen-1.md` |
+| logs | `2026-12-23-build-TOOL-aSharpLatch-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aSharpLatch/card` |
 <!-- /gen:build-routes -->

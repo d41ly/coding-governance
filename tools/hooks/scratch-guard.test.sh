@@ -1695,6 +1695,21 @@ run_role_bash "W9-AC4 F7 sleep 4s, under the floor -> allow, stderr EMPTY" 0 emp
 run_role_bash "BR93-AC2 PowerShell: the bar in a glued block -> deny naming G2" 2 "any;;G2 runner" gov-builder PowerShell "if (\$c) {bash kit/$RUN_GATES/run-gates.sh}"
 run_role_bash "BR93-AC8 PowerShell: the bar after a quoted path ending in a backslash -> deny naming G2" 2 "any;;G2 runner" gov-builder PowerShell "ls \"C:\\x\\\"; bash kit/$RUN_GATES/run-gates.sh"
 run_role_bash "BR93-AC8 PowerShell: sleep 30 after the same word -> deny naming P3" 2 "any;;P3 sleep at or over 5 s" gov-builder PowerShell 'ls "C:\x\"; sleep 30'
+# ---- TOOL-aSharpLatch-1 AC1 AC2: the command a leading PowerShell assignment runs, %BAR% the bar's command and --
+# ---- %PATH% its script. With `assigned` cut from checkRoleGate's scanCommandHeads call each G2 and G3 row but the --
+# ---- last two of the first loop exits 0, and cut from its checkPollWait call the `sleep` row does. With the quote --
+# ---- lookahead cut from ASSIGN_LEAD each row of the second loop holding %PATH% exits 2. -------------------------
+sg1_bar="bash kit/$RUN_GATES/run-gates.sh"
+for sg1_form in '$o = %BAR%' '$o=%BAR%' '$o += %BAR%' '[string]$o = %BAR%' '[string[]]$o = %BAR%' '$env:X = %BAR%' \
+  '${x} = %BAR%' '$a = $b = %BAR%' "\$h['k'] = %BAR%" '$o.P = %BAR%' '$a, $b = %BAR%' '$o = & %BAR%' '$o = $(%BAR%)'; do
+  run_role_bash "SL1-AC1 PowerShell: $sg1_form -> deny naming G2" 2 "any;;G2 runner" gov-builder PowerShell "${sg1_form/\%BAR\%/$sg1_bar}"
+done
+run_role_bash "SL1-AC1 PowerShell: a suite's output assigned -> deny naming G3" 2 "any;;G3 suite" gov-builder PowerShell "\$o = bash kit/$SG_K_HOOKS/format-guard.test.sh"
+run_role_bash "SL1-AC1 PowerShell: sleep 30 assigned -> deny naming P3" 2 "any;;P3 sleep at or over 5 s" gov-builder PowerShell '$o = sleep 30'
+for sg1_form in '$p = "%PATH%"' "[string]\$p = '%PATH%'" '$p = [string]"%PATH%"' '$p = ,"%PATH%"' '$a = $b = "%PATH%"' '$o = git status'; do
+  run_role_bash "SL1-AC2 PowerShell: $sg1_form -> allow, stderr EMPTY" 0 empty gov-builder PowerShell "${sg1_form/\%PATH\%/${sg1_bar#bash }}"
+done
+run_role_bash "SL1-AC2 Bash: \$o = <the bar>, no assignment there -> allow, stderr EMPTY" 0 empty gov-builder Bash "\$o = $sg1_bar"
 # ---- TOOL-aCountedHours-26 AC6: `handoff.py frame` is the prompt writer's alone, for every other caller, ---
 # ---- the main session among them, and in each form the scan reads. Against a checkFrameCaller returning --
 # ---- null each deny row exits 0. The prompt writer's own rows sit below, over a planted transcript. -------
@@ -3780,8 +3795,10 @@ n=$((pass+fail))
 # the same rule.
 # 1341 = 1202 + 139: TOOL-aCountedHours-33's rows, 13 launch forms by 3 callers, 23 near-misses by 2 and 18 quoting
 # forms by 3, counted by hand under the same rule.
+# 1363 = 1341 + 22: TOOL-aSharpLatch-1's run_role_bash rows (15 for AC1 and 7 for AC2), counted by hand under the same
+# rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=1341
+FLOOR_ASSERTIONS=1363
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

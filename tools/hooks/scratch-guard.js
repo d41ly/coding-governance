@@ -183,7 +183,12 @@
  * `sleep` under a shorter `timeout`, a file named like a follow option without `--`, or PowerShell's
  * own wait cmdlets, and they refuse a backgrounded poll too, and a short `sleep` beside a PowerShell loop
  * keyword spelled in a comment. Of PowerShell's blocks (TOOL-dBoundRoles-93) no arm reads as a block a brace
- * with no partner, a block inside quotes, or one a here-string holds. It stops forgetting, not evasion, and
+ * with no partner, a block inside quotes, or one a here-string holds. In PowerShell every row reads the command a
+ * leading assignment runs, `$o = <command>`, stepped under `opts.assigned` (TOOL-aSharpLatch-1), and not where the
+ * value opens with a quote, a text that runs nothing. Not stepped, so admitted: a left side holding a parenthesis,
+ * `$h[(Get-X)] = ...`, or opening with no `$`, `[Console]::Title = ...`. Refused in error, as before:
+ * `$p="<gate path>"` with no space around the `=`; and, new with the step, a gate's path glued to a variable that
+ * opens the value, `$p = $r+"/<gate path>"` or `$p = $r,"<gate path>"`. It stops forgetting, not evasion, and
  * the push-boundary bar is still the guarantee. Directly after this arm, on a Bash payload of any
  * caller, `leak-rows.js` beside this file refuses the two idioms that must leave a process behind
  * them, and a fault in that check admits (TOOL-aTetheredBrood-4).
@@ -2840,6 +2845,16 @@ const SHELL_RESERVED_WORDS = ['!', '{', 'do', 'then', 'else', 'elif', 'if', 'whi
 const NAMED_COPROC = ['{', 'if', 'while', 'until']
 /** P3's floor in seconds: a flat `sleep` this long or longer is a poll. */
 const POLL_SLEEP_FLOOR_S = 5
+/**
+ * The leading assignments scanCommandHeads steps under `opts.assigned` (TOOL-aSharpLatch-1): one or a chain, each a
+ * list of targets, a target being a run of casts, the variable, then any index and property. Not stepped where the
+ * value opens with a quote, past a cast or a unary comma: that is a text and runs nothing. A run of casts is one
+ * character class and a name holds no dot, so a text matches one way and a long one does not backtrack.
+ */
+const ASSIGN_LEAD = (() => {
+  const one = String.raw`(?:\[[\w.[\]\s]*\]\s*)?\$(?:\{[^}]*\}|[\w:]+)(?:\[[^\]]*\]|\.\w+)*`
+  return new RegExp(String.raw`^(?:\s*${one}(?:\s*,\s*${one})*\s*[-+*/%?]*=(?!=)(?!\s*(?:\[[\w.[\]\s]*\]\s*)?,?["']))+`)
+})()
 
 /** The last segment of a word, either slash, lower-cased, `.exe` dropped. */
 function buildBaseName(w) {
@@ -2924,6 +2939,8 @@ function scanLauncherOptions(a, k, rule, depth, out, opts) {
  * `{ text, open: true }`, `text` being <cmd> whole. `opts.hashText` is the reading buildLexedView takes, at every depth
  * the same (TOOL-aCountedHours-33 S1). There too, in PowerShell, the words from a `(` that ends a segment to its
  * matching `)`, or to the end, join the segment's own (S4), the inside still being scanned as commands of its own.
+ * With `opts.assigned` (TOOL-aSharpLatch-1, checkRoleGate and its checkPollWait call alone) a PowerShell segment's
+ * leading assignments are stepped by ASSIGN_LEAD, and nothing else changes.
  */
 function scanCommandHeads(cmd, depth = 0, opts = {}) {
   const ps = opts.tool === 'PowerShell'
@@ -2962,7 +2979,8 @@ function scanCommandHeads(cmd, depth = 0, opts = {}) {
     const here = opened ? cmd.slice(opened.from, Math.max(opened.from, opened.to)) : undefined
     // a quote left open takes the rest: `cp a "C:\x\"` from PowerShell, read as Bash, leaves one
     const tok = new RegExp(opts.inline ? `${VIEW_TOKEN}|["'][\\s\\S]*` : VIEW_TOKEN, 'g')
-    const lead = opts.words && ps ? /^\s*(?:\[[\w.[\]]+\]\s*)*\$(?:\{[^}]*\}|[\w:.]+)\s*[-+]?=(?!=)/.exec(m[0]) : null
+    const step = opts.assigned ? ASSIGN_LEAD : opts.words ? /^\s*(?:\[[\w.[\]]+\]\s*)*\$(?:\{[^}]*\}|[\w:.]+)\s*[-+]?=(?!=)/ : null
+    const lead = ps && step ? step.exec(m[0]) : null
     if (lead) tok.lastIndex = lead[0].length
     const raw = []
     let t
@@ -3057,10 +3075,11 @@ function deriveSleepSeconds(words) {
  * a `while` or `until` loop, or P3 a `sleep` of POLL_SLEEP_FLOOR_S or more, or of a duration that
  * does not read; else null. <tool>, the tool's name, is scanCommandHeads' `opts.tool`. A PowerShell block
  * is scanned apart from its loop, so there a `while`, `until`, `for` or `foreach` before a parenthesis, in
- * any case, is a loop too, read from the view (TOOL-dBoundRoles-93).
+ * any case, is a loop too, read from the view (TOOL-dBoundRoles-93). <assigned> is scanCommandHeads'
+ * `opts.assigned`, which checkRoleGate alone passes.
  */
-function checkPollWait(cmd, tool) {
-  const cs = scanCommandHeads(cmd, 0, { reserved: true, tool })
+function checkPollWait(cmd, tool, assigned) {
+  const cs = scanCommandHeads(cmd, 0, { reserved: true, tool, assigned })
   const loop = cs.some((c) => c.reserved.includes('while') || c.reserved.includes('until')) ||
     (tool === 'PowerShell' && /(?:^|[\s;&|(){}])(?:while|until|for|foreach)\s*\(/i.test(buildCommandView(cmd, tool)))
   for (const c of cs) {
@@ -3176,8 +3195,8 @@ function checkRoleGate(cmd, data, env) {
   const path = require('path')
   const type = typeof data.agent_type === 'string' ? data.agent_type : ''
   if (!type) return null
-  const cands = scanCommandHeads(cmd, 0, { tool: data.tool_name }).filter((c) => c.launched || /[\\/]/.test(c.head) || checkGateRunner(c) || checkGateSuite(c))
-  const poll = checkPollWait(cmd, data.tool_name)
+  const cands = scanCommandHeads(cmd, 0, { tool: data.tool_name, assigned: true }).filter((c) => c.launched || /[\\/]/.test(c.head) || checkGateRunner(c) || checkGateSuite(c))
+  const poll = checkPollWait(cmd, data.tool_name, true)
   if (cands.length === 0 && !poll) return null
   const raw = typeof data.cwd === 'string' ? data.cwd : ''
   const project = env && env.CLAUDE_PROJECT_DIR

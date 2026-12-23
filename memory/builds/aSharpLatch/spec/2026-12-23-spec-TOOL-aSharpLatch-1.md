@@ -1,13 +1,18 @@
 # TOOL-aSharpLatch-1 — the role gate reads the command a PowerShell assignment runs
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-32
+**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-32
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-aSharpLatch-1-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aSharpLatch-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-aSharpLatch-1-deviation-1.md](../build/2026-12-23-build-TOOL-aSharpLatch-1-deviation-1.md) | deviation | — |
+| [2026-12-23-build-TOOL-aSharpLatch-1-widen-1.md](../build/2026-12-23-build-TOOL-aSharpLatch-1-widen-1.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aSharpLatch-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aSharpLatch-1-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aSharpLatch-1-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aSharpLatch-1-4-builder.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-4-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aSharpLatch-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-brief.md) | research | TOOL-aSharpLatch-2 TOOL-aSharpLatch-3 |
 
 <!-- /gen:spec-records -->
