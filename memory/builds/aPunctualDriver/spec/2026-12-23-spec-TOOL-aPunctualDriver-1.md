@@ -6,7 +6,10 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-aPunctualDriver-1-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aPunctualDriver-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-aPunctualDriver-1-deviation-1.md](../build/2026-12-23-build-TOOL-aPunctualDriver-1-deviation-1.md) | deviation | — |
 | [2026-12-23-build-TOOL-aPunctualDriver-1-research-wake-and-main.md](../build/2026-12-23-build-TOOL-aPunctualDriver-1-research-wake-and-main.md) | research | TOOL-aPunctualDriver-3 |
+| [2026-12-23-build-TOOL-aPunctualDriver-1-widen-1.md](../build/2026-12-23-build-TOOL-aPunctualDriver-1-widen-1.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-2-researcher.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-2-researcher.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-3-prompt-writer.md) | log | — |

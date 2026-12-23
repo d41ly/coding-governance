@@ -13144,15 +13144,17 @@ print_task_audit() { # slug · now (epoch seconds) — sets TA_DEAD to the probe
 # only when no row does. The phase is the RECORDED one, offline: `read_derived_phase` may ask the
 # remote, and it differs from the record only on LANDING and a hand-off HELD, which read FULL here.
 # The same line names the cadence due: KEEPALIVE_INTERVAL, or `undeclared` when that is blank,
-# whatever the registry holds (TOOL-aLightenedLoop-7). It writes nothing; the claim read refreshes
-# the private claim cache only, as `--resume`'s does.
+# whatever the registry holds (TOOL-aLightenedLoop-7).
+# ITS ONE WRITE IS THE CLAIM (TOOL-aPunctualDriver-1): as its last act, where no other row held, it renews
+# a due claim through `write_claim_beat`, and any answer but that verb's `renewed` line is FULL `claim`.
+# The run's record and the tree are never written, and a run any other row stops renews nothing.
 #
 #   unattended-wake: <slug> · HEALTHY · tasks <n> open · cadence <cadence>
 #   unattended-wake: <slug> · FULL · <reason> · tasks <n> open · cadence <cadence>
 #
 # WHAT IT DOES NOT CHECK: which units are open (an idle tree reads FULL with none).
 print_wake() { # slug
-  local slug="$1" rel ph why="" hw=0 ka ls_utc ls_sid ls_pid l now n cad
+  local slug="$1" rel ph why="" hw=0 due="" ka ls_utc ls_sid ls_pid l now n cad
   read_bound_key TASK_STALL_BOUND "$TASK_STALL_BOUND_DEFAULT" seconds "a registered task reads STALLED after the kit default of ${TASK_STALL_BOUND_DEFAULT}s with no heartbeat"
   check_slug "$slug" || return 1
   check_verb_flag --wake --keepalive-id "$KID" || return 1
@@ -13174,7 +13176,7 @@ print_wake() { # slug
       # A SUBSHELL, its output discarded: check 108 is `--resume`'s to print, and its `fail` must not
       # set this verb's status or journal a check it never refused on.
       ( check_claim_writable "$slug" holder "$ka" "${ls_sid:-absent}" "$ka" "$rel" ) >/dev/null 2>&1
-      [ "$?" = 2 ] || why=claim
+      case "$?" in 0) due=1 ;; 2) ;; *) why=claim ;; esac
     fi
   fi
   if [ -z "$why" ] && read_proc_ledger "$slug"; then
@@ -13191,6 +13193,10 @@ print_wake() { # slug
   print_task_audit "$slug" "$now" >/dev/null
   if [ -z "$why" ]; then
     if [ -n "$TA_DEAD" ]; then why="task probe"; elif [ "$TA_STALLED" -gt 0 ]; then why="task stalled"; fi
+  fi
+  # LAST, so a stalled run never renews. The `renewed` line and not the exit status: a skip exits 0.
+  if [ -z "$why" ] && [ -n "$due" ]; then
+    case "$(write_claim_beat "$slug" 2>/dev/null)" in "unattended: beat — $slug · renewed "*) ;; *) why=claim ;; esac
   fi
   n=$TA_OPEN; [ -z "$TA_DEAD" ] || n=unknown
   cad=${KEEPALIVE_INTERVAL:-undeclared}

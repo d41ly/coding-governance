@@ -41488,6 +41488,11 @@
       "file": "tools/check-spec-tokens.py"
     },
     {
+      "id": "read_wake_ref",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "read_where",
       "kind": "function",
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
@@ -60448,6 +60453,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "set_wake_claim_due",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "set_wake_claims_off",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -60458,7 +60468,22 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "set_wake_idle_due",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "set_wake_push_refused",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "set_wake_stale",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "set_wake_stale_due",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
     },

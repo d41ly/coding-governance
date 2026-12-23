@@ -192,8 +192,10 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
 - `--wake` — `--wake <slug> --keepalive-id <id>`, the tick's first act, one line, exit 0:
   `unattended-wake: <slug> · HEALTHY|FULL · [<reason> · ]tasks <n> open · cadence <c>`. The
   reason, first to hold: the phase, then `--resume`'s (`abandoned`, `asks moved`,
-  `worktree`, `holder`, `lease`, `claims unread`, `claim`, `orphans`), then `--audit`'s
-  (`clock probe`, `tree idle`, `task probe`, `task stalled`); each sufficient, not necessary.
+  `worktree`, `holder`, `lease`, `claims unread`, `claim` where another session holds it,
+  `orphans`), then `--audit`'s (`clock probe`, `tree idle`, `task probe`, `task stalled`), and last
+  `claim` where a due claim did not renew; each sufficient, not necessary. Where a due claim is the
+  only thing left, it renews that claim through `--beat`'s write and reads `HEALTHY` once it lands.
   `<c>`: `KEEPALIVE_INTERVAL`, or `undeclared` when it is blank.
 - `--register-task` — `--register-task <slug> --task <name> --heartbeat <absolute path>`, run by
   the STARTER of a background task BEFORE it starts it: the main loop for an `Agent` or a background

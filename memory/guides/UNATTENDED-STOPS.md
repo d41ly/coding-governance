@@ -414,7 +414,9 @@ over a landed hand-off or an abandoned working record, and none over a legacy
 and never failing its verb. A `--settle` re-run over a record it already settled rewrites no record
 and retries that status write, only over a claim of the record's own lease still `held` or `live`,
 so a first write that did not complete is retried by running the verb again. The resume tick
-renews a `LIVE` run's claim through `--beat`, which writes only the none and `mine` rows.
+renews a `LIVE` run's claim through `--beat`, which writes only the none and `mine` rows, and the
+idle-wake's `--wake` renews a due claim through that same write, as its last act and only where
+nothing else needs the full tick.
 
 ## 8. The resume matrix
 

@@ -11379,19 +11379,44 @@ check_wake_full worktree k1 mutate memory/builds/tRun/RUN.md 's|^run-branch: .*|
 check_wake_full holder k2 true
 check_wake_full lease k1 mutate memory/builds/tRun/RUN.md 's/^pid: .*/pid: 999/'
 # A second remote is check 24 inside the claim read, so the read fails without reaching the network.
-# The fixture's own bare origin answers the read, and with no claim of this lease on it a write is
-# due, so `claim` holds whatever an earlier arm left there.
+# The `claim` arm's origin answers the read, holds no claim, so a write is due, and refuses the push,
+# so the beat skips at exit 0. RED against a wake that trusts that status (TOOL-aPunctualDriver-1 AC3).
 set_wake_claims_on() { printf 'RUN_CLAIMS="on"\n' >> .unattended.conf; }
 set_wake_claims_off() { set_wake_claims_on; git remote add wk-second /no/such/remote; }
 check_wake_full "claims unread" k1 set_wake_claims_off
 git remote remove wk-second 2>/dev/null
-check_wake_full claim k1 set_wake_claims_on
+read_wake_ref() { git --git-dir="$ORIGIN" rev-parse -q --verify refs/gov/leases/tRun/build; }
+set_wake_claim_due() { set_wake_claims_on; git --git-dir="$ORIGIN" update-ref -d refs/gov/leases/tRun/build; }
+set_wake_push_refused() { set_wake_claim_due; printf '#!/bin/sh\nexit 1\n' > "$ORIGIN/hooks/pre-receive"; chmod +x "$ORIGIN/hooks/pre-receive"; }
+# Every arm that renews, or could, binds its session and runs as a fleet user, or the door refuses the write.
+write_writer_binding "$CLAUDE_CODE_SESSION_ID" daily-agent
+USERNAME=daily-agent check_wake_full claim k1 set_wake_push_refused
+rm -f "$ORIGIN/hooks/pre-receive"
 set_wake_age() { mkconf "true" "true" "" "3600" "" "60"; printf 'KEEPALIVE_INTERVAL="every 10 minutes"\n' >> .unattended.conf
   git add -A && GIT_COMMITTER_DATE="$(( $(date -u +%s) - 3600 )) +0000" git commit -q -m "fixture: age the clocks" --no-verify; }
 check_wake_full "tree idle" k1 set_wake_age
 set_wake_stale() { mkconf "true" "true" "" "3600" "" "1800" "7" "5400" "" "1800" "6" "60"
   printf 'KEEPALIVE_INTERVAL="every 10 minutes"\n' >> .unattended.conf; touch -d "@$(( $(date -u +%s) - 3600 ))" "$WK_DIR/wkbeat.txt"; }
 check_wake_full "task stalled" k1 set_wake_stale
+# TOOL-aPunctualDriver-1 AC1 — a due claim beside a fresh task is renewed on the bare origin and reads
+# HEALTHY, the record and the tree as before, and the next wake, its claim not due, moves nothing.
+build_wake_fixture; set_wake_claim_due
+wk_h=$(git hash-object memory/builds/tRun/RUN.md); wk_s=$(git status --porcelain)
+same "wake renews a due claim and reads HEALTHY" "$(USERNAME=daily-agent run --wake tRun --keepalive-id k1)" "unattended-wake: tRun · HEALTHY · tasks 1 open · cadence every 10 minutes"
+wk_r=$(read_wake_ref)
+same "wake wrote the claim ref" "${wk_r:+written}" "written"
+same "wake renewed and left the record's hash" "$(git hash-object memory/builds/tRun/RUN.md)" "$wk_h"
+same "wake renewed and left the tree" "$(git status --porcelain)" "$wk_s"
+hit "$(USERNAME=daily-agent run --wake tRun --keepalive-id k1)" "unattended-wake: tRun · HEALTHY · tasks 1 open · "
+same "wake over a claim not due moves no ref" "$(read_wake_ref)" "$wk_r"
+# AC2 — beside a stalled task, then an idle tree, the due claim is not renewed: each last line is RED
+# against a wake that beats where the claim is read.
+set_wake_stale_due() { set_wake_stale; set_wake_claim_due; }
+USERNAME=daily-agent check_wake_full "task stalled" k1 set_wake_stale_due
+same "wake over a stalled task renews nothing" "$(read_wake_ref)" ""
+set_wake_idle_due() { set_wake_age; set_wake_claim_due; touch -d "@$(( $(date -u +%s) - 3600 ))" .unattended.conf; }
+USERNAME=daily-agent check_wake_full "tree idle" k1 set_wake_idle_due
+same "wake over an idle tree renews nothing" "$(read_wake_ref)" ""
 # TOOL-aLightenedLoop-6 AC7 — the phase case's three alternatives, each RED with its own alternative
 # deleted from `print_wake`'s phase case.
 check_wake_full "phase absent" k1 mutate memory/builds/tRun/RUN.md '/^phase: /d'
@@ -27069,7 +27094,11 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 4580 -> 4583 by TOOL-aCountedHours-38's second fix pass: 3 region-four assertions in the closing-review
 # block, two `hit` and one `same` on the two git reads that fail, each unconditional, so FLOOR_SHARD_4 carries the
 # same +3. The block ran alone, cut from this file, and each was seen red on its staged break.
-FLOOR_ASSERTIONS=4583
+# RAISED 4583 -> 4595 by TOOL-aPunctualDriver-1: its 12 region-four assertions on the wake's renewal, 5 `same` and a
+# `hit` beside a fresh task, and `check_wake_full`'s pair with one `same` over a stalled task and over an idle tree,
+# each unconditional, so FLOOR_SHARD_4 carries the same +12. The arms ran alone, cut from this file, and they
+# were seen red on the base driver, on a wake that beats too early and on one that trusts the beat's exit status.
+FLOOR_ASSERTIONS=4595
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27327,7 +27356,8 @@ FLOOR_SHARD_3=505
 # RAISED 484 -> 513 by TOOL-aCountedHours-39: the same 29 region-four assertions, see FLOOR_ASSERTIONS.
 # RAISED 513 -> 525 by TOOL-aCountedHours-38's fix pass: the same 12 region-four assertions, see FLOOR_ASSERTIONS.
 # RAISED 525 -> 528 by TOOL-aCountedHours-38's second fix pass: the same 3 region-four assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_4=528
+# RAISED 528 -> 540 by TOOL-aPunctualDriver-1: the same 12 region-four assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_4=540
 FLOOR_SHARD_5=293
 # RAISED 127 -> 130 by TOOL-dPlacedRequest-16: the same 3 region-six settle-over-a-tombstone assertions, see FLOOR_ASSERTIONS.
 # RAISED 130 -> 144 by TOOL-dSettledFork-8: the same 14 region-six open-decision reader assertions, see FLOOR_ASSERTIONS.
