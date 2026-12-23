@@ -1,6 +1,6 @@
 # TOOL-dMendedShelf-5 — a counted pin's upgrade step makes the home directory its seed needs
 
-**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-dCalibratedLens-52
+**Status:** INPROGRESS · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-dCalibratedLens-52
 
 <!-- gen:spec-records -->
 
