@@ -6,7 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-12-23-build-TOOL-aLeashedReaper-1-agent-ledger.md](../build/2026-12-23-build-TOOL-aLeashedReaper-1-agent-ledger.md) | log | TOOL-aLeashedReaper-1 |
+| [2026-12-23-build-TOOL-aLeashedReaper-1-agent-ledger.md](../build/2026-12-23-build-TOOL-aLeashedReaper-1-agent-ledger.md) | log | TOOL-aLeashedReaper-1 TOOL-aLeashedReaper-3 |
 | [2026-12-23-build-TOOL-aLeashedReaper-1-research-concept-tests.md](../build/2026-12-23-build-TOOL-aLeashedReaper-1-research-concept-tests.md) | research | TOOL-aLeashedReaper-1 |
 | [2026-12-23-build-TOOL-aLeashedReaper-2-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aLeashedReaper-2-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-aLeashedReaper-2-deviation-3.md](../build/2026-12-23-build-TOOL-aLeashedReaper-2-deviation-3.md) | deviation | — |
