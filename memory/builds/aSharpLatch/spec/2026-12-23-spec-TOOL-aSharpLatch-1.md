@@ -1,6 +1,6 @@
 # TOOL-aSharpLatch-1 — the role gate reads the command a PowerShell assignment runs
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-32
+**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-32
 
 <!-- gen:spec-records -->
 
@@ -14,6 +14,7 @@
 | [2026-12-23-build-TOOL-aSharpLatch-1-red-fix-2.md](../build/2026-12-23-build-TOOL-aSharpLatch-1-red-fix-2.md) | red-fix | — |
 | [2026-12-23-build-TOOL-aSharpLatch-1-red-fix-3.md](../build/2026-12-23-build-TOOL-aSharpLatch-1-red-fix-3.md) | red-fix | — |
 | [2026-12-23-build-TOOL-aSharpLatch-1-red-fix-4.md](../build/2026-12-23-build-TOOL-aSharpLatch-1-red-fix-4.md) | red-fix | — |
+| [2026-12-23-build-TOOL-aSharpLatch-1-red-fix-5.md](../build/2026-12-23-build-TOOL-aSharpLatch-1-red-fix-5.md) | red-fix | — |
 | [2026-12-23-build-TOOL-aSharpLatch-1-widen-1.md](../build/2026-12-23-build-TOOL-aSharpLatch-1-widen-1.md) | widen | — |
 | [2026-12-23-build-TOOL-aSharpLatch-1-widen-3.md](../build/2026-12-23-build-TOOL-aSharpLatch-1-widen-3.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aSharpLatch-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-1-prompt-writer.md) | log | — |
@@ -22,6 +23,8 @@
 | [2026-12-23-prompt-TOOL-aSharpLatch-1-4-builder.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-4-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aSharpLatch-1-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-5-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aSharpLatch-1-6-builder.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-6-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-aSharpLatch-1-7-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-7-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aSharpLatch-1-8-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-8-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aSharpLatch-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-brief.md) | research | TOOL-aSharpLatch-2 TOOL-aSharpLatch-3 |
 | [2026-12-23-prompt-TOOL-aSharpLatch-1-fold.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-fold.md) | research | TOOL-aSharpLatch-2 TOOL-aSharpLatch-3 |
 | [2026-12-23-review-TOOL-aSharpLatch-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aSharpLatch-1-diff-review-round1.md) | diff-review | TOOL-aSharpLatch-2 TOOL-aSharpLatch-3 |
@@ -37,8 +40,9 @@ the variable as the command name. This unit makes the gate rows and the polling 
 
 - **S1** — `scanCommandHeads` takes one more option, `assigned`. For PowerShell it steps a leading assignment before it
   reads the head, in every form of section 4's table. Observed by AC1.
-- **S2** — An assignment whose value opens with a quote is not stepped, so a path stored as text stays admitted. Observed
-  by AC2.
+- **S2** — An assignment whose value opens as an expression is not stepped, so a path stored as text stays admitted. Such
+  a value opens, past any casts, with a quote, a dollar sign, a comma, an exclamation mark, a plus, a minus, a hashtable
+  or a number and a comma. Observed by AC2.
 - **S3** — `checkRoleGate` passes the option, and so does the `checkPollWait` call it makes. Observed by AC1.
 - **S4** — Every other caller gets the answer it gets today, the frame caller and the leak rows included. Observed by AC3.
 - **S5** — The hook's comments and `tools/hooks/README.md` state the rule and its limits. Observed by AC5.
@@ -49,6 +53,8 @@ the variable as the command name. This unit makes the gate rows and the polling 
 - `$p="<gate path>"` with no space around the `=`. It is refused today, in error, and stays refused.
 - An assignment whose left side holds a parenthesis, `$h[(Get-X)] = ...`, or opens with no `$`, `[Console]::Title = ...`.
   Both stay admitted.
+- A gate path glued to a variable that opens the value, by a plus or a comma with no space, is no limit. The hook's header
+  and the README listed it as a false refusal until commit `7be5ab922e`, which admits the form and took it off both lists.
 - A new refusal row, a new message key or a new policy key.
 
 ### Edges
@@ -77,18 +83,24 @@ block is read the same way. The body of a `-c` is shell text, where no assignmen
 
 `checkPollWait(cmd, tool, assigned)` hands its third argument on. `checkRoleGate` passes `true` there.
 
-The constant, as the draft that passed holds it:
+The constant and its parts, as `tools/hooks/scratch-guard.js` holds them:
 
 ```js
-const ASSIGN_LEAD = (() => {
-  const one = String.raw`(?:\[[\w.[\]\s]*\]\s*)?\$(?:\{[^}]*\}|[\w:]+)(?:\[[^\]]*\]|\.\w+)*`
-  return new RegExp(String.raw`^(?:\s*${one}(?:\s*,\s*${one})*\s*[-+*/%?]*=(?!=)(?!\s*(?:\[[\w.[\]\s]*\]\s*)?,?["']))+`)
-})()
+const ASSIGN_CASTS = String.raw`(?:\[[\w.,+\x60[\]\s]*\]\s*)?`
+const ASSIGN_QUOTED = String.raw`'[^']*'|"[^"]*"`
+const ASSIGN_INNER = String.raw`${ASSIGN_QUOTED}|[^\[\]'"]`
+const ASSIGN_INDEX = String.raw`\[(?:${ASSIGN_INNER}|\[(?:${ASSIGN_INNER}|\[(?:${ASSIGN_INNER})*\])*\])*\]`
+const ASSIGN_TARGET = String.raw`${ASSIGN_CASTS}\$(?:\{[^}]*\}|[\w:]+)(?:${ASSIGN_INDEX}|\.(?:\$?\w+|${ASSIGN_QUOTED}))*`
+const ASSIGN_LEAD = new RegExp(String.raw`^(?:\s*${ASSIGN_TARGET}(?:\s*,\s*${ASSIGN_TARGET})*\s*[-+*/%?]*=(?!=))+(?!\s*${ASSIGN_CASTS}(?:[-+!,"'$]|@\{|\.?\d[\w.]*\s*,))`)
 ```
 
-- `one` is one target: an optional run of casts, the variable, then any index and property.
+- `ASSIGN_TARGET` is one target: an optional run of casts, the variable, then any index and property.
+- A cast also holds a comma, a plus and a backtick, as a generic or a nested type does. An index nests three brackets deep.
+  A property is a word, a quoted text or a variable.
 - The outer group repeats, so a chain is stepped to its last command.
-- The last lookahead is S2. It looks past a cast and a unary comma, since `[string]"<path>"` and `,"<path>"` are texts too.
+- The last lookahead is S2. It stands after the whole chain, so it reads the last value alone. It looks past any casts,
+  since `[string]"<path>"` is a text too.
+- A number opens an expression only with a comma after it, since `3rd/<script>` runs.
 - A run of casts is one character class, and a name holds no dot. With a dot in both places the draft's first form took
   over 600 ms on 5,000 properties, and this form took under 10 ms (PINNED 2026-12-23). A nested group for the casts
   would backtrack the same way.
@@ -112,11 +124,28 @@ admitted today and after     $p = "PATH"       [string]$p = 'PATH'
 
 The draft was a copy of the hook in the scratchpad. It gave each verdict above on 2026-12-23. The builder writes its own.
 
+### The limits
+
+These are the limits the hook's header states. Not stepped, so what they run is admitted:
+
+- a left side that holds a parenthesis, `$h[(Get-X)] = ...`;
+- a left side that opens with no `$`, `[Console]::Title = ...` and the key of `@{ k = ... }`;
+- an index over three brackets deep, or one that holds an escaped quote or bracket;
+- a property that is a block, `$h.{k}`, or a braced variable, `$h.${k}`, or that stands after a space or a `?`;
+- a `::` after a property, an index or `${x}`;
+- a name with a letter outside ASCII.
+
+Refused in error, though they run nothing:
+
+- `$p="<gate path>"` with no space around the `=`, and `@("<gate path>")`, both as before this unit;
+- a gate path glued by an operator to a number, `1+"<gate path>"`, or to a type's member, `[T]::P+"<gate path>"`.
+
 ### Inventory
 
 | Name | Kind | Graded by |
 |---|---|---|
 | `ASSIGN_LEAD` | constant in `tools/hooks/scratch-guard.js` | not graded |
+| `ASSIGN_CASTS`, `ASSIGN_QUOTED`, `ASSIGN_INNER`, `ASSIGN_INDEX`, `ASSIGN_TARGET` | constants there, the parts of `ASSIGN_LEAD` | not graded |
 | `assigned` | option of `scanCommandHeads`, third parameter of `checkPollWait` | not graded |
 
 ### Files touched (estimate)
@@ -181,6 +210,10 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-23 · S2 · §3 · §4 The option, The limits, Inventory · folds two deviation records:
+  `2026-12-23-build-TOOL-aSharpLatch-1-deviation-1` (a gate path glued to a variable is admitted, so no limit stands),
+  `2026-12-23-build-TOOL-aSharpLatch-1-deviation-4` (the pattern as shipped, its openers and its left sides).
+  By the second record, the inventory gains the parts of the pattern, and section 4 gains the limits the hook's header states.
 
 ## 10. Reuse audit
 

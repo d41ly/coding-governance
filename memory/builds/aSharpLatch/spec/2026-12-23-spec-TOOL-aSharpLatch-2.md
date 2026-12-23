@@ -1,6 +1,6 @@
 # TOOL-aSharpLatch-2 — two renders at one moment write two prompt files
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 2 · closes TOOL-aCountedHours-34
+**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 2 · closes TOOL-aCountedHours-34
 
 <!-- gen:spec-records -->
 
@@ -74,10 +74,13 @@ Each caller passes a lambda over the `render_handoff` call it makes today.
 
 - **The catch holds the open alone.** `mkdir` also raises `FileExistsError` where `prompts` is a file, and a catch
   around both would then loop for ever.
-- **The loop ends.** Each pass finds one more file on disk, so each derives a higher number. A render that loses writes
-  nothing, and another render has won.
-- `derive_prompt_name` does not change. Its docstring stops claiming that the path never overwrites a file, and names
-  the exclusive open as what holds that.
+- **The loop ends.** Each pass finds one more file on disk and counts its name in any letter case, so each derives a
+  higher number. A render that loses writes nothing, and another render has won.
+- **`derive_prompt_name` counts a name in any letter case.** Its number pattern ignores the case, by one flag. It lists the
+  folder whole in place of a glob, which minds the case on macOS. A Windows folder matches a name in any case, so a taken
+  name left uncounted would be derived again for ever. Arm 24 holds this in its row `rival-case`.
+- The docstring of `derive_prompt_name` stops claiming that the path never overwrites a file, and names the exclusive open
+  as what holds that.
 
 A draft on a clone in the scratchpad was run on 2026-12-23. Before it, six renders started together printed one path and
 left one file. With it, two renders started together left two files, each with its own question, and each passed
@@ -149,6 +152,8 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-23 · §4 The write · folds one deviation record:
+  `2026-12-23-build-TOOL-aSharpLatch-2-deviation-2` (a prompt name counts in any letter case, and arm 24 has `rival-case`).
 
 ## 10. Reuse audit
 

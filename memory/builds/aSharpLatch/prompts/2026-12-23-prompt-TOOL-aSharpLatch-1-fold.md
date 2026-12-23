@@ -3,6 +3,12 @@
 
 # Brief: the four deviation records of aSharpLatch, folded into its three specs
 
+## The prompt
+
+> Start all fixes that can run in parallel, dont wait
+
+— the owner, 2026-12-23, to the session that ran the review aCountedHours. That session gave this one three of the open asks.
+
 ## The brief
 
 ### Goal

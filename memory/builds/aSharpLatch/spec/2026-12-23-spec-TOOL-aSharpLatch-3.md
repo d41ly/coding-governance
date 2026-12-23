@@ -1,6 +1,6 @@
 # TOOL-aSharpLatch-3 — a review cannot name an existing bug class as new
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 3 · closes TOOL-aCountedHours-41
+**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 3 · closes TOOL-aCountedHours-41
 
 <!-- gen:spec-records -->
 
@@ -86,15 +86,17 @@ Step 6 does not fit in `p2` under the block budget of `tools/playbook/instructio
 
 ```text
 6. Read the MEMORY_ROOT value in {repo}/.memory-tree.conf, without its quotes, and run `git -C "{repo}" ls-files --
-"<that value>/gotchas/*.md"`. Return classes: the file name without `.md` of every line but INDEX.md, in order, and
-classCount: the number of those lines. No such line is classes: [] and classCount: 0. When the file or the value is
-missing, or the command fails, leave both out.
+"<that value>/gotchas/"`. Return classes: the file name without `.md` of every line ending in .md but INDEX.md, in
+order, and classCount: the number of those lines. No such line is classes: [] and classCount: 0. When the file or the
+value is missing, or the command fails, leave both out.
 Return JSON {commonDir, {shape}finds:[...], verifies:[...], skipped:[...], legs:[...], legCount, classes:[...], classCount}.
 
 `Bug-class` records: the list of names on file did not arrive whole, so every new: disposition is refused.
 ```
 
-The first text is two lines in the row, step 6 and the return. It is wrapped here.
+The first text is two lines in the row, step 6 and the return. It is wrapped here. Its pathspec ends at the folder and
+holds no star. The prompt is a string in the harness script, and the codebase map reads a slash before a star there as the
+start of a comment, which would hide the functions after it.
 
 - Both new rows carry `owner = "dWellOiledMachine"`, as every row of the file does. An owner outside the chain registry reds
   the instruction legs, as commit `4550f2a852` records.
@@ -223,6 +225,8 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-23 · §4 The prompt rows · folds one deviation record:
+  `2026-12-23-build-TOOL-aSharpLatch-3-deviation-3` (step 6 lists the folder and counts the lines ending in `.md`).
 
 ## 10. Reuse audit
 
