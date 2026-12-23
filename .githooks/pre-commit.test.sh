@@ -527,7 +527,7 @@ cd "$tmp" || exit 2
 init_refusal_repo() { # <name> -> cwd in a fresh repository at $tmp/<name>, everything committed and nothing stale
   rm -rf "${tmp:?}/$1"; mkdir -p "$tmp/$1"; cd "$tmp/$1" || exit 2
   git init -q --template= -b main
-  mkdir -p hk "$mt" "$rg_kit" codebase-map "$pk" vendor memory/builds/tB src
+  local cm=codebase-map; mkdir -p hk "$mt" "$rg_kit" "$cm" "$pk" vendor memory/builds/tB src
   cp "$HOOK" hk/pre-commit; chmod +x hk/pre-commit; git config core.hooksPath hk; cp "$repo_src/$resolver" vendor/
   printf '%s\n' \
     '#!/usr/bin/env bash' \
@@ -552,7 +552,7 @@ EOF
     '    open(path, "w", newline="\n").write(open("src/app.txt").read())' \
     'print("map: half written")' \
     'sys.exit(int(open(".map-rc").read()))' \
-    > codebase-map/gen_map.py
+    > "$cm/gen_map.py"
   printf '%s\n' \
     'import subprocess, sys' \
     'print("build-index: slot filled")' \
@@ -593,7 +593,7 @@ ck "aSR-1 AC1 three faults of two legs are the hook's last lines, counted and nu
 # /AC1
 
 # AC2, AC3: a stale map and index land in one try, both renders in HEAD and the status clean, in every form. A bad
-# record given by path, or tracked and changed under -a, is refused. Red with the add into `index.lock` cut, and with
+# record added by name alone, given by path or under -a, is refused. Red with the add into `index.lock` cut, and with
 # the hygiene leg, or the staged read, taken outside the handed index.
 init_refusal_repo every-form; n=0
 for form in plain all paths; do
@@ -605,9 +605,9 @@ done
 echo x > memory/bad-name.md; run_form_commit paths memory/bad-name.md
 case "$out" in *"HYGIENE check 5 FAILED"*) r=$rc ;; *) r=0 ;; esac
 ck "aSR-1 AC3 a record under a bad name, given by path, is refused by check 5" "$r" 1
-git add memory/bad-name.md; git commit -q --no-verify -m "bad record"; echo y > memory/bad-name.md; run_form_commit all
+git reset -q; git add -N memory/bad-name.md; run_form_commit all
 case "$out" in *"HYGIENE check 5 FAILED"*) r=$rc ;; *) r=0 ;; esac
-ck "aSR-1 AC3 ...and tracked and changed, under git commit -a, so is it" "$r" 1
+ck "aSR-1 AC3 ...and under git commit -a, added and never committed, so is it" "$r" 1
 # /AC2
 
 # AC4: each state in which a render does not happen refuses, its reason on the line under the stale check's entry, and
@@ -669,7 +669,7 @@ for ex in 1 2; do
   echo "$ex" > .block-rc; echo "$ex" >> "$sp"; echo "$ex" >> "$dc"; echo "x = $ex" > "$bi/zz-probe.py"
   run_form_commit plain .block-rc "$sp" "$dc" "$bi/zz-probe.py"
   if [ "$ex" = 1 ]; then
-    r=$rc; for f in deviation_join ratchet lexicon; do grep -qE "^  [0-9]+\. $f refused" <<< "$out" || r=0; done
+    r=$rc; for f in deviation_join ratchet lexicon; do case "$out" in *"  "[0-9]". $f refused"*) ;; *) r=0 ;; esac; done
     ck "aSR-1 AC8 three blocks exiting 1: the list names each" "$r" 1
   else
     r=$rc; [ "$(grep -c 'could not run (exit 2)' <<< "$out")" = 3 ] || r=1

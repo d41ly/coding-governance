@@ -45,7 +45,7 @@ The commit is refused, nothing rendered is staged, and the reason stands under t
 in [the list the refusal ends with](commit-checks.md#how-a-refusal-reads):
 
 ```text
-  1. HYGIENE check 9 FAILED — generated build index differs from a fresh render: · memory/LIVE.md (stale)
+  1. HYGIENE check <N> FAILED — generated build index differs from a fresh render: · memory/LIVE.md (stale)
      render NOT staged — the work tree holds changes this commit does not: tools/x.py
 ```
 
