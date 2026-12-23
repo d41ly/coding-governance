@@ -18,6 +18,7 @@ leg's guard. Nine deviations are recorded, 33 to 41.
   render held no budget for `BIG_FILE`. Red at the base with the held log's line, `names no row of the cap census`.
 - AC2 — `check_policy.py --fixture guard-mirror-beside-catalogue` — the write exit 0, the guard exit 1 naming
   `catalogue.toml` as staged changed, no `WRONG`. Red with the census rows left out, on the render check.
+- seen-red — `policy fixtures` — red `9bca92245167` — green `9bca92245167` — the census rows left out, then the small.md row alone left out, each mirror case run alone in a scratch clone
 - AC3 — `guard-mirror-branch-green` — through `run_guard_case`, with its `mirror --write` stubbed to write nothing, it printed `the mirror to commit ·
   WRONG: the index is empty, so nothing was committed` beside two more `WRONG` lines, and the next case ran green.
   Red with the index check answering a staged change: `CalledProcessError` out of the commit, the held log's end.

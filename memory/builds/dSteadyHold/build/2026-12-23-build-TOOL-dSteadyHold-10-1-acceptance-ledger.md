@@ -23,3 +23,4 @@ Three deviations are recorded, 42 to 44.
   handoff.py refuses it naming the slot`, read ok. No render is made: `handoff.py` exits 1 on the swapped
   template, which the old check passed as it would any crash. Red with the swap never written, and red with a
   template refused for another cause, both pinned cases staying ok each time.
+- seen-red — `instruction units selftest` — red `9bca92245167` — green `9bca92245167` — the template swap never written, then the template refused for another cause, the work-order plant run alone in a scratch clone

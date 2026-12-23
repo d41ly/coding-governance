@@ -11,6 +11,8 @@
 | [2026-12-23-build-TOOL-dSteadyHold-10-deviation-42.md](../build/2026-12-23-build-TOOL-dSteadyHold-10-deviation-42.md) | deviation | — |
 | [2026-12-23-build-TOOL-dSteadyHold-10-deviation-43.md](../build/2026-12-23-build-TOOL-dSteadyHold-10-deviation-43.md) | deviation | — |
 | [2026-12-23-build-TOOL-dSteadyHold-10-deviation-44.md](../build/2026-12-23-build-TOOL-dSteadyHold-10-deviation-44.md) | deviation | — |
+| [2026-12-23-prompt-TOOL-dSteadyHold-10-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-10-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dSteadyHold-10-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-10-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dSteadyHold-10-fold.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-10-fold.md) | research | — |
 
 <!-- /gen:spec-records -->

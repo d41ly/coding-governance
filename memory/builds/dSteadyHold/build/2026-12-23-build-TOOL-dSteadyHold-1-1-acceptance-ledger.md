@@ -30,7 +30,10 @@ TOOL-dSteadyHold-2; deviation 4, the S4 arms this pass did not reproduce and the
   half is owed to that unit's landing and the owner's `slow suites:` run (deviation 3). Observed red: in a fresh
   repository with no commit, `gen_build_index.py --write` exited 1 with
   `build-index: library views refused · ... HEAD names no commit in this repository; nothing was rendered` and
-  wrote no `memory/LIVE.md`, the refusal the held log's scaffold arms print.
+  wrote no `memory/LIVE.md`, the refusal the held log's scaffold arms print. Observed green at the close, with
+  `TOOL-dSteadyHold-2` landed on this branch, at 9bca92245167: in a fresh repository with no commit and the scaffold arm's
+  own conf, `adopt-memory-tree.sh --scaffold` exited 0 and wrote `memory/LIVE.md`, and the tree once committed,
+  `check-memory-hygiene.sh` exited 0.
 - AC4 — `check-memory-hygiene.sh` — the two 17-19 keying arms, over the `_b1` fixture built by the suite's own
   lines: at the base `gotchas.py --check` exited 0 with
   `gotchas: gotchas.fields is empty — no class field is required` and `check-memory-hygiene.sh --offenders`

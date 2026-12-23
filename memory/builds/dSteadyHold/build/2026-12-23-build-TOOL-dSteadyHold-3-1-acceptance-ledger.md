@@ -23,6 +23,7 @@ symbol map and this ledger, which the commit hooks require.
   pair and no `status:` line, its front matter otherwise unchanged; `cmd_check` then returned 0. Staged
   break: with the `e0f261ed` rule restored, `cmd_write` returned 1 with `front matter declares 'status: OPEN'`
   and the README kept its `status: OPEN` line.
+- seen-red — `build-index selftest` — red `9bca92245167` — green `9bca92245167` — the derive_status of e0f261ed restored, the arm's own lines run alone over a scratch clone
 - AC2 — `gen_build_index.py --check` — over the same tree before the `--write`, `cmd_check` returned 1 and
   `memory/builds/zHeldPatch/README.md` was listed under `build-index DRIFT`.
 - AC3 — `gen_build_index.py --write` — with the README's key rewritten to `status: DEFERRED` beside the same
