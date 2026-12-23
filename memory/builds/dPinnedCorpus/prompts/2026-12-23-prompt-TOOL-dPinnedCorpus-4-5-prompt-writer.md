@@ -72,7 +72,7 @@ Not supplied, optional: `input:code`.
 
 <!-- gov:fact key=cmd:379a5c6efebc:503c3b53d5ef class=claimed -->
 
-FOLD: the full bar at 49cabc2d74 reds the tags leg (positional, the resolver check) on line 21 of the TOOL-dPinnedCorpus-4 spec, whose prose cites the build method section by its positional name "BUILD-METHOD M4"; replace that one citation with the alias row tag `doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it`, changing no other word, no criterion and no status, and add no revision entry beyond what the spec template requires for a citation-only edit; run the spec gates over the spec, and commit nothing
+FOLD: the full bar at 49cabc2d74 reds the tags leg (positional, the resolver check) on line 21 of the TOOL-dPinnedCorpus-4 spec, whose prose cites the build method section by its positional name, its section number,; replace that one citation with the alias row tag `doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it`, changing no other word, no criterion and no status, and add no revision entry beyond what the spec template requires for a citation-only edit; run the spec gates over the spec, and commit nothing
 
 ### input:work-order
 

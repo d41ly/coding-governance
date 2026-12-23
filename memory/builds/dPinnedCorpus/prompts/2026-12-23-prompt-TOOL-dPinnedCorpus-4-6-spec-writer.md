@@ -117,7 +117,7 @@ Not supplied, optional: `input:code`.
 
 ### framing:job
 
-Fix one citation in the TOOL-dPinnedCorpus-4 spec named under card:route and handed as input:spec. On line 21, its prose cites the build method section by the positional name "BUILD-METHOD M4", and the full bar at 49cabc2d74 reds the tags leg on that line (positional, the resolver check). Replace that one citation with the alias row tag `doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it`. Change no other word, no criterion and no status. Then run your four gates over that spec and fix any finding they raise in it.
+Fix one citation in the TOOL-dPinnedCorpus-4 spec named under card:route and handed as input:spec. On line 21, its prose cites the build method section by its positional name, its section number, and the full bar at 49cabc2d74 reds the tags leg on that line (positional, the resolver check). Replace that one citation with the alias row tag `doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it`. Change no other word, no criterion and no status. Then run your four gates over that spec and fix any finding they raise in it.
 
 Framed by: memory/builds/dPinnedCorpus/prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-4-5-prompt-writer.md task-sha=3751281ad736
 
@@ -201,5 +201,5 @@ This FOLD names no deviation record. It is a citation-only edit, so add no revis
 
 ### framing:no-stop
 
-The job is complete once line 21 carries the alias row tag in place of "BUILD-METHOD M4" and nothing else in the spec has changed apart from any revision entry the spec format requires. All four gates must also pass over the spec with no finding left, and your return must name TOOL-dPinnedCorpus-4 in authored.
+The job is complete once line 21 carries the alias row tag in place of that positional name and nothing else in the spec has changed apart from any revision entry the spec format requires. All four gates must also pass over the spec with no finding left, and your return must name TOOL-dPinnedCorpus-4 in authored.
 [/memory/builds/dPinnedCorpus/prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-4-6-spec-writer.md]
