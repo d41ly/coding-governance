@@ -10604,6 +10604,8 @@ memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-1
 memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-11-landed-index.md	30 s	1	bade9808d35a148ff3de284d62cd9d38d23dd581	widened:2026-12-22-build-TOOL-dFurnishedOrders-11-widen-28
 memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-11-landed-index.md	34624 bytes	1	bade9808d35a148ff3de284d62cd9d38d23dd581	widened:2026-12-22-build-TOOL-dFurnishedOrders-11-widen-28
 memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-11-landed-index.md	60 s	1	bade9808d35a148ff3de284d62cd9d38d23dd581	widened:2026-12-22-build-TOOL-dFurnishedOrders-11-widen-28
+memory/builds/dFurnishedOrders/prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-37-1-prompt-writer.md	49152 bytes	1	93128a972fbea1fa9ae211819aba33ea85d71a7e	widened:2026-12-23-build-TOOL-dFurnishedOrders-37-widen-52
+memory/builds/dFurnishedOrders/prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-37-landed-minors.md	49152 bytes	1	93128a972fbea1fa9ae211819aba33ea85d71a7e	widened:2026-12-23-build-TOOL-dFurnishedOrders-37-widen-52
 memory/builds/dFurnishedOrders/reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md	127 files	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md	144 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md	4 calls	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -10676,7 +10678,6 @@ memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-3.md	2
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-34.md	10 seconds	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-34.md	30 seconds	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	3 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	5 seconds	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	8 KiB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	3,565 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-39.md	1 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
