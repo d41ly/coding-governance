@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-38 — a pass commits a path its unit did not declare, unless another open unit holds it
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 10 · closes TOOL-aCountedHours-38 TOOL-aCountedHours-4 TOOL-aCountedHours-35
+**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 10 · closes TOOL-aCountedHours-38 TOOL-aCountedHours-4 TOOL-aCountedHours-35
 
 <!-- gen:spec-records -->
 
@@ -73,7 +73,11 @@ path. One rule answers at the commit, at the merge of a pass worktree and at the
 ## 3. Non-goals (OUT)
 
 - A derived list of companion files at dispatch. The concept test found that it covers 8 of 89 units (PINNED 2026-12-22).
-- What `--dispatch` refuses, and what it costs. The spec-token checker stays as it is.
+- What `--dispatch` refuses, and what it costs, but for one refusal. A declaration in another spelling reserves nothing, so
+  a `--writes` path is refused where it holds a backslash, or where it matches a tracked file or directory only when letter
+  case is ignored. The refusal names git's spelling. The driver stands at the ceiling of its refusal census, so two pairs
+  of older refusals share one text each, absolute with parent segments and glob with whitespace. They refuse the same paths.
+- The spec-token checker, which stays as it is.
 - The refusals for a fix pass's kept files and for an amend. Both stay word for word.
 - A commit made with `--no-verify`, or with `Pass: none`. The check does not see it, as today.
 - The value of `UNDECLARED_WRITE_BUDGET`, and any new key.
@@ -109,9 +113,13 @@ paths>`. It asks in this order:
 | Another open unit | `overlaps` against each path of its row that `check_generated_output` does not cover | `declared by <unit>` |
 | A generator | an open unit's path overlaps a pair's index, and the path overlaps that pair's generator | `the generator of <index>, which <unit> declares` |
 
-It works over strings. A git spawn happens only in the third test, for a pair whose index an open unit declared and whose
-generator names no file, so there is none per path. `resolve_generator`, today nested in `verb_dispatch`, moves to the
-library unchanged, since the predicate and `--dispatch` both ask it. The first two tests use `overlaps` and never
+Each `overlaps` of the table is asked through `check_held_overlap`, which folds the letter case of both sides where
+`core.ignorecase` is true. Two spellings of one new file are one path on such a file system. One `git config` read per
+process answers the setting, and a read that fails folds, the strict direction.
+
+The rest works over strings. Another git spawn happens only in the third test, for a pair whose index an open unit declared
+and whose generator names no file, so there is none per path. `resolve_generator`, today nested in `verb_dispatch`, moves to
+the library unchanged, since the predicate and `--dispatch` both ask it. The first two tests use `overlaps` and never
 `covers`, as `--dispatch` does.
 
 ### What counts as undeclared
@@ -127,13 +135,17 @@ the generated indexes and a change confined to gen regions. The merge needs the 
 
 Check 23 keeps its own walk, because it reports each exclusion by name. All three ask the same library predicates.
 
+The commit check and the merge also need the same rows. `read_sibling_declarations` in the driver prints them, one for each
+open pass of another unit.
+
 ### At the commit
 
 Where the walk leaves no path, nothing is asked and nothing more is spent. Otherwise, in this order:
 
 1. The kept files of a fix pass, as today, ahead of the walk.
 2. The amend refusal, as today.
-3. The spec facts are loaded once, and the rows come from `read_open_passes`, less the unit's own.
+3. The spec facts are loaded once, and the rows come from `read_open_passes` by `read_sibling_declarations`, less the
+   unit's own.
 4. A held path is fail 49. The message keeps today's opening words, "stages paths outside the set it declared before
    dispatch", then names each held path with its phrase and the declaration it was graded against. The remedy is to take the
    path out of the commit, or to commit after its holder has closed.
@@ -144,18 +156,24 @@ unattended: --check-commit admitted path(s) <unit> did not declare, held by no o
 ```
 
 A failed read of the spec facts leaves the maps empty. Then every open declaration holds its paths, the strict direction.
+Where git cannot list the staged paths, the commit is refused and the message names that read. An empty list would say that
+nothing is held.
 
 ### At the merge
 
-The check stands after the run-state refusal and before `git merge`, over `git diff --name-only --no-renames -z` from the
-fork point to the branch. An undeclared path is refused where one of these holds:
+The check is `check_pass_paths`. It stands after the run-state refusal and before `git merge`, over
+`git diff --name-only --no-renames -z` from the fork point to the branch. An undeclared path is refused where one of these holds:
 
 - `check_path_held` answers held, over the open passes of the run's branch.
 - The run's branch changed the path since the fork point. The two were then written side by side, and a merge with no
   conflict would hide it.
 
 The refusal is one `pass-tree: REFUSING` line and writes nothing. Its remedy: once the holder has closed, rebase the pass's
-branch on the run's branch in its own worktree, and merge again with `--from` the new fork point.
+branch on the run's branch in its own worktree, and merge again with `--from` the new fork point. The rebase makes a new
+commit, so the remedy also says to start the pass legs again with the new `--base` and `--at`, and to disregard the verdict
+on the old commit.
+
+Where git cannot list what either side changed, the merge is refused too, and the line names that read.
 
 The header of `pass-tree.sh` lists what the merge does not check. Two of its lines change: a pass's own commits are no longer
 graded at the close alone, and two passes that changed one path are looked at where the path was undeclared.
@@ -165,17 +183,31 @@ with `--rescope --act defer`, which frees its paths, merge the other, then dispa
 
 ### At the close
 
-Check 23 asks what the commit and the merge asked, at the moment the pass entered the run's branch. For a pass that wrote
-an undeclared path while a sibling's window overlapped its own:
+Check 23 asks what the commit and the merge asked, at the moment the pass entered the run's branch. `scan_held_writes` asks
+it for a pass that wrote an undeclared path while a sibling's window overlapped its own:
 
-1. **The landing.** The first commit on the first-parent line of `HEAD` that holds the pass commit. It is the pass commit
-   itself where that lies on the line, and the pass tree's merge elsewhere. `P` is the first parent of the landing. One
-   `git rev-list --first-parent --ancestry-path` finds it.
-2. **The open siblings.** Each overlapping sibling whose window end is not in the history of `P`, with its declared paths.
-   One `git rev-list` of the range gives the membership test for all of them.
+1. **The landing.** The commit where the pass joined the run's own line, which `resolve_landing_parent` finds. It is the
+   pass commit itself where that was made on the line, and the pass tree's merge elsewhere. `P` is the first parent of the
+   landing.
+   - One `git rev-list --ancestry-path --parents` lists the pass commit's descendants up to `HEAD`, and the walk follows
+     them by first parent. `--first-parent` beside `--ancestry-path` prints nothing for a pass commit below a merged tip.
+   - A first parent is on the run's own line where the run-state file in its tree holds this pass's own dispatch row. Where
+     it does not, as at the merge `push-main.sh --prepare` makes, the walk steps past that merge and goes on from the parent
+     that holds the pass.
+   - The advertised tip and the place of the dispatch anchor are not read.
+2. **The open siblings.** Each overlapping sibling whose window end is not in the history of `P` and whose state does not
+   release it, with its declared paths. One `git rev-list` of the range gives the membership test for all of them.
+   - CLOSED or WONTDO in the unit's spec releases a sibling, whether or not it has a pass commit. DEFERRED releases it where
+     its last row in the run-state file is a defer row. That is the rule of the commit check.
+   - `read_unit_statuses` reads the statuses, and the run-state file is read at the same commit. For a pass commit made on
+     the run's own line that is the pass commit itself, since the commit check reads what that commit is about to record.
+     For a pass merged from a tree of its own it is `P`.
 3. **Held** — `check_path_held` over those rows.
 4. **Side by side** — the path is in `git diff --name-only` from the merge base of the pass commit and `P`, to `P`. For a
    pass built in the run's tree that range is empty.
+
+Where a git read of these steps fails, each undeclared path of the pass counts as held, with the words
+`history could not be read`.
 
 A path that 3 or 4 finds is counted against the budget, and the finding names its holder. Any other is reported on the
 default channel, beside the `SOLO` line:
@@ -185,11 +217,12 @@ unattended: check 23 UNHELD <unit> at <commit> wrote <paths> in <record> — out
 ```
 
 A record whose base does not resolve keeps today's verdict: every graded pass counts as overlapped, and every undeclared
-write is counted. The four spawns fall only on a pass with an undeclared write and an overlap. The first words of the fail
+write is counted. The git reads fall only on a pass with an undeclared write and an overlap. The first words of the fail
 text stay as they are, and the count of overlapped passes keeps its meaning.
 
-This is narrower than "the sibling declared or wrote that path". A sibling that had closed before the pass landed admitted
-the write at the commit, so counting it at the close would red a run that nothing could then repair. F2 records the choice.
+This is narrower than "the sibling declared or wrote that path". Beside a sibling that had closed or been deferred by then,
+the commit check admitted the write, so counting it at the close would red a run that nothing could then repair. F2 records
+the choice.
 
 ### The leg manifest
 
@@ -223,15 +256,23 @@ Where a needed path is held, the builder does what it does today: it restores wh
 the path and its holder.
 
 The sections are units of `tools/workflows/instructions.toml`. Their rendered region in `unattended-unit.js` is written by
-the playbook kit's renderer and never by hand. The `steps-own` section gains the build folder as a value,
-read from `BUILD_FOLDER` as the recorded one reads its record prefix.
+the playbook kit's renderer and never by hand. Both worktree sections gain the build folder as a value, read from
+`BUILD_FOLDER` as the recorded one reads its record prefix. The renderer refuses a slot its template does not declare, so
+`tools/playbook/templates/harness-prompt.template.md` declares that slot for both.
 
 ### Inventory
 
 | Name | Kind | Cell | Lexicon answer |
 |---|---|---|---|
 | `check_path_held` | function in `tools/unattended/lib-unattended.sh` | `sh.function` | OK |
+| `check_held_overlap` | function in `tools/unattended/lib-unattended.sh`, one overlap in the clone's letter case | `sh.function` | OK |
 | `read_undeclared_paths` | function in `tools/unattended/unattended.sh` | `sh.function` | OK |
+| `read_sibling_declarations` | function in `tools/unattended/unattended.sh`, the rows for the commit and the merge | `sh.function` | OK |
+| `scan_path_spelling` | function in `tools/unattended/unattended.sh`, the spelling `--dispatch` refuses | `sh.function` | OK |
+| `check_pass_paths` | function in `tools/unattended/pass-tree.sh`, the merge refusal | `sh.function` | OK |
+| `scan_held_writes` | function in `tools/unattended/check-unattended.sh`, the test of check 23 | `sh.function` | OK |
+| `resolve_landing_parent` | function in `tools/unattended/check-unattended.sh`, the landing | `sh.function` | OK |
+| `read_unit_statuses` | function in `tools/unattended/check-unattended.sh`, the spec statuses at one commit | `sh.function` | OK |
 | `_ph` | the predicate's answer, spelled as `_np` is | none declared | not graded |
 | `UNHELD` | a report word of check 23 | none declared | not graded |
 
@@ -241,7 +282,7 @@ keeps its name in its new home.
 ### Rollout
 
 Live at the merge, with no switch. The rule only admits more at the commit and counts less at the close. The merge gains a
-refusal, which a run meets only where two passes ran side by side.
+refusal, which a run meets only where two passes ran side by side. `--dispatch` gains the one section 3 names.
 
 ### Files touched (estimate)
 
@@ -253,6 +294,7 @@ refusal, which a run meets only where two passes ran side by side.
 - `tools/unattended/check-unattended.test.sh`
 - `tools/unattended/pass-tree.test.sh`
 - `tools/unattended/README.md`
+- `tools/unattended/.unattended.conf.example`
 - `tools/unattended/VERBS.template.md`
 - `memory/guides/UNATTENDED-VERBS.md`
 - `tools/unattended/PROTOCOL.template.md`
@@ -260,6 +302,8 @@ refusal, which a run meets only where two passes ran side by side.
 - `tools/workflows/instructions.toml`
 - `tools/workflows/unattended-unit.js`
 - `tools/workflows/unattended-build.test.sh`
+- `tools/playbook/templates/harness-prompt.template.md`
+- `.githooks/commit-msg`
 - `tools/roles/agents/gov-builder.agent.md`
 - `.claude/agents/gov-builder.md`
 - `.claude/roles.json`
@@ -267,6 +311,9 @@ refusal, which a run meets only where two passes ran side by side.
 - `help/README.md`
 - `memory/project/shell-role.txt`
 - `memory/map/generated/symbols.json`
+
+The comment of `.githooks/commit-msg` states the new refusal. The comment on `UNDECLARED_WRITE_BUDGET` in the conf example
+says that a write to a held path reds the close, since an adopter reads the budget there first.
 
 The page `help/parallel-passes.md` is new, and its first section is what a pass may write. The pass commit also carries the
 unit's own records, the widen records its shell files need, and the indexes the pre-commit hook asks for. The protocol
@@ -379,6 +426,23 @@ New arm: tools/workflows/unattended-build.test.sh · covers AC7 · the pins of t
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft, from `2026-12-23-prompt-TOOL-aCountedHours-36-brief`.
+- rev-2 · 2026-12-23 · §3, §4 from The predicate to Files touched · folds thirteen deviation records, with no design change
+  of its own:
+  `2026-12-23-build-TOOL-aCountedHours-38-deviation-27` (the landing is found by following first parents),
+  `2026-12-23-build-TOOL-aCountedHours-38-deviation-28` (the template's slot and the hook's comment),
+  `2026-12-23-build-TOOL-aCountedHours-38-deviation-29` (three more functions),
+  `2026-12-23-build-TOOL-aCountedHours-38-deviation-30` (the comment in the conf example),
+  `2026-12-23-build-TOOL-aCountedHours-38-deviation-37` (the walk steps past a prepared merge),
+  `2026-12-23-build-TOOL-aCountedHours-38-deviation-38` (a closed sibling holds nothing at the close),
+  `2026-12-23-build-TOOL-aCountedHours-38-deviation-39` (a git read that fails),
+  `2026-12-23-build-TOOL-aCountedHours-38-deviation-40` (the spelling `--dispatch` refuses),
+  `2026-12-23-build-TOOL-aCountedHours-38-deviation-41` (letter case in the predicate),
+  `2026-12-23-build-TOOL-aCountedHours-38-deviation-42` (the rebased commit is checked again),
+  `2026-12-23-build-TOOL-aCountedHours-38-deviation-48` (a deferred sibling holds nothing at the close),
+  `2026-12-23-build-TOOL-aCountedHours-38-deviation-49` (the pass's own dispatch row tells the run's line),
+  `2026-12-23-build-TOOL-aCountedHours-38-deviation-52` (the commit a sibling's state is read at).
+  Record 49 replaces the signs record 37 names, and records 48 and 52 replace the read record 38 names, so section 4 states
+  the later ones alone.
 
 ## 10. Reuse audit
 

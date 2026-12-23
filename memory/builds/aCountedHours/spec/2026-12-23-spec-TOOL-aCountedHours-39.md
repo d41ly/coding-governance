@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-39 — a run starts two units at once where they share no declared file and neither consumes the other
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 11 · closes TOOL-aCountedHours-39 TOOL-aCountedHours-23
+**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 11 · closes TOOL-aCountedHours-39 TOOL-aCountedHours-23
 
 <!-- gen:spec-records -->
 
@@ -30,6 +30,8 @@
 | [2026-12-23-prompt-TOOL-aCountedHours-39-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-39-5-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-39-6-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-39-6-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-39-7-builder.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-39-7-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-aCountedHours-39-8-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-39-8-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aCountedHours-39-9-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-39-9-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-39-fold.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-39-fold.md) | research | TOOL-aCountedHours-30 TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-38 |
 | [2026-12-23-review-TOOL-aCountedHours-36-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aCountedHours-36-diff-review-round1.md) | diff-review | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-38 |
 | [2026-12-23-review-TOOL-aCountedHours-36-diff-review-round2.md](../reviews/2026-12-23-review-TOOL-aCountedHours-36-diff-review-round2.md) | diff-review | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-38 |
@@ -102,8 +104,9 @@ reads `next:` for everything else.
 
 ### How the group is found
 
-1. **In flight** is each distinct unit of `read_open_passes <run-state file> current`. The lanes left are two less that
-   number. With none left, the line says so and nothing below runs.
+1. One `read_open_passes <run-state file>` call, without its `current` argument, gives every open key. **In flight** is each
+   distinct unit whose last key is open. The lanes left are two less that number. With none left, the line says so and
+   nothing below runs. Every open key holds its paths, an older key of a unit too, because `--dispatch` compares them all.
 2. **The candidates** are the units that `--plan` graded READY, in build order, that are not in flight and not deferred.
 3. A candidate is kept out where one of these holds, asked in this order:
 
@@ -111,8 +114,10 @@ reads `next:` for everything else.
 |---|---|
 | A unit of an earlier order is not terminal, not deferred, has no dispatch row and is not in the group | `after <id>` |
 | `read_consumes_from` names a unit of this build that is neither CLOSED nor WONTDO | `consumes <id>` |
-| Its spec declares no path, and a unit is in flight or in the group | `declares no path` |
-| `check_path_held` answers held for one of its paths, over the rows of the units in flight and of the group | `shares <path> with <id>`, or the predicate's own phrase |
+| Its spec declares no path, and another unit holds an open key or is in the group | `declares no path` |
+| `check_path_held` answers held for one of its paths, over the rows of the other units' open keys and of the group | `shares <path> with <id>`, or `<path> is` and the predicate's own phrase |
+| One of those units declares no path | `<id> declares no path` |
+| `check_path_held` answers held for a path of one of those rows, over the candidate's own paths | `<path> of <id> is` and the predicate's own phrase |
 
 4. Otherwise it joins the group. The walk ends when the lanes are full.
 
@@ -125,7 +130,13 @@ reads `next:` for everything else.
 - The running build's own `memory/builds/<slug>/README.md` is left out on both sides too. A pass changes it only inside its
   generated regions, which the commit check admits undeclared. With it compared, two lanes gave 1.16x on W and 1.38x on L,
   and with it left out 1.25x and 1.41x, the order gate kept in both; 79 of 172 W units declared it (PINNED 2026-12-23).
+- The last two tests stand for two pairs the others miss. A first unit with no path proves nothing about the second. And
+  `check_path_held` reads an index in its rows alone, so a candidate that declares the index beside an open generator would
+  be named, and then refused by `--dispatch`.
 - `check_path_held` is asked with no shared records. Whether a unit may declare one at all is `--dispatch`'s to refuse.
+- It is handed only the index pairs that touch a declared path, which `derive_touched_pairs` leaves. The answers are the
+  same. With twenty paths a side and all of this repository's pairs the `start:` line cost much more.
+  It took about 8 s over the whole list and under 2 s over the shorter one (PINNED 2026-12-23).
 - One python call reads the paths of all candidates that pass the first two tests. `design_lib.py` is found through
   `resolve_kit_dir`, as `read_paid_leg` finds it.
 
@@ -150,7 +161,20 @@ The line names and does not decide. `--dispatch` runs all its refusals for each 
   its commit, and `--plan --paths` is read again.
 - **A unit whose producer or sharer is still under check** waits for that verdict, by the rule of the sibling unit 37. The
   line cannot see a check, so the text says it.
-- **`start: none` with a unit in flight** means wait for a return. With none in flight, `next:` says what is owed.
+- **A unit in flight** is one dispatched with no pass commit on the run's branch yet. A pass that died, or came back with no
+  commit, keeps its lane. So the run waits only for a unit with a running call in this session. It settles any other one
+  from its pass branch, by the table below.
+- **A pass commit with no verdict.** For every pass commit already on the run's branch for which this session cannot show a
+  verdict, the run starts the pass legs. It does so before any unit that consumes from it or shares a declared file with it.
+- **`start: none` with none in flight** means that `next:` says what is owed.
+
+| The pass branch of a unit in flight with no running call | What the run does |
+|---|---|
+| It holds a commit | `pass-tree.sh --merge`, then the pass legs of that commit over its fork point, since no return carries them |
+| It holds none | `pass-tree.sh --remove`, then a new dispatch or a defer row |
+| There is none, because the pass was built in the run's own tree or never started | The run reads that tree and settles what it left, then a new dispatch or a defer row |
+
+Four texts state these rules: the hand-out, the verbs guide in two places, and the help page.
 
 ### The harness
 
@@ -166,15 +190,22 @@ changes in the same way. What it says of the writers stays: they write and never
 
 The hand-out's `dispatch` object gains the key `startGroup`, in unattended mode alone, beside `declare`. It is an
 instruction as the others are: read `--plan <slug> --paths` before each start, start every unit `start:` names, and build
-each in a worktree of its own unless it is the only one. It says that a pass does not declare the build's own README, and the
-`declare` text beside it says the same. The roster and its order stay.
+each in a worktree of its own unless it is the only one. It carries the rules above for a unit in flight and for a pass
+commit with no verdict. It says that a pass does not declare the build's own README, and the `declare` text beside it says
+the same. That text also asks for one `--writes` for each suite the unit's `New arm:` lines name, beside its Files touched.
+A suite the unit in flight left undeclared would not hold the next unit that names it.
+
+The sentences beside `startGroup` follow it in unattended mode. The hand-out's `nextAction`, the clean round's, and the
+by-hand route of a dead disposal stage name the start rule, in place of every unit the plan lists as READY. Attended mode
+keeps its sentences. The roster and its order stay.
 
 ### The rule texts
 
 | Text | Change |
 |---|---|
 | Verbs guide, the bullet that drives the build as one program | "A group the build order marks parallel may build at once" becomes: the units `start:` names build at once. A pass does not declare the build's own README |
-| Verbs guide, "Between dispatches re-read" | the shapes of `start:` join the list |
+| Verbs guide, "Between dispatches re-read" | the shapes of `start:` join the list, with the rules for a unit in flight and for a pass commit with no verdict |
+| Verbs guide, the steps of a resumed run | the same two rules, before any dispatch |
 | M6, `parallel-when-disjoint` | two declared facts decide the start: no shared declared file, and no edge either way. The `start:` line reads both |
 | M6, clause 2 | kept, as what a spec writer owes a `consumes-from` edge for |
 | `pass-tree.sh`, section 2 of its header | the order it states serves the units `start:` names, and the second may start while the first runs |
@@ -193,6 +224,7 @@ The help page and the verbs guide say so.
 |---|---|---|---|
 | `print_start_line` | function in `tools/unattended/unattended.sh` | `sh.function` | OK |
 | `read_start_writes` | function in `tools/unattended/unattended.sh`, the one python call | `sh.function` | OK |
+| `derive_touched_pairs` | function in `tools/unattended/unattended.sh`, the index pairs that touch a declared path | `sh.function` | OK |
 | `START_LANES` | constant in `tools/unattended/unattended.sh`, 2 | none declared | not graded |
 | `startGroup` | key of the hand-out | none declared | not graded |
 | `start:` | output line of `--plan --paths` | none declared | not graded |
@@ -266,10 +298,14 @@ fixture holds a live run-state file and two READY units, each with an order of i
 | One touches a directory, the other a file inside it | the same |
 | The suite of a `New arm:` line of one is a file of the other | the same |
 | The second consumes from the first | `consumes <id>` |
-| The first consumes from the second | the first is held, and the second named alone |
-| An open pass of a third unit holds a file of the second | `shares <path> with <id>` |
+| The first consumes from the second, and both have order 1 | the first is held, and the second named alone |
+| An open pass of a third unit holds a file of the second, and the first is CLOSED | `shares <path> with <id>` |
 | A unit between them in order is THIN | `after <id>` |
 | The second declares no path | `declares no path` |
+
+  Two rows change more than their test. With an order of its own the second would wait for the open first, and the line
+  would name nobody. With the first READY beside the third unit's pass, the first takes the last lane and the walk ends, so
+  `held:` is left out.
 
 - **AC3** — When two passes are open the line is `start: none`, with both in flight and a third unit READY. When both specs
   touch one generated output, both units are named. When both specs name the build's own README, both units are named, and
@@ -316,6 +352,18 @@ New arm: tools/workflows/unattended-build.test.sh · covers AC5 · the `startGro
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft, from `2026-12-23-prompt-TOOL-aCountedHours-36-brief`.
+- rev-2 · 2026-12-23 · §4 How the group is found, What a run does with it, The harness, The rule texts, Inventory, §6 AC2 ·
+  folds ten deviation records, with no design change of its own:
+  `2026-12-23-build-TOOL-aCountedHours-39-deviation-31` (the row that needs one shared order),
+  `2026-12-23-build-TOOL-aCountedHours-39-deviation-32` (the row that needs the first unit closed),
+  `2026-12-23-build-TOOL-aCountedHours-39-deviation-33` (every open key holds its paths),
+  `2026-12-23-build-TOOL-aCountedHours-39-deviation-34` (two more pairs the walk keeps out),
+  `2026-12-23-build-TOOL-aCountedHours-39-deviation-35` (the `declare` text names the arm suites),
+  `2026-12-23-build-TOOL-aCountedHours-39-deviation-36` (a third function),
+  `2026-12-23-build-TOOL-aCountedHours-39-deviation-46` (the run waits only for a running call),
+  `2026-12-23-build-TOOL-aCountedHours-39-deviation-47` (the sentences beside `startGroup`),
+  `2026-12-23-build-TOOL-aCountedHours-39-deviation-50` (a unit in flight with no pass branch),
+  `2026-12-23-build-TOOL-aCountedHours-39-deviation-51` (a pass commit with no verdict gets its pass legs).
 
 ## 10. Reuse audit
 

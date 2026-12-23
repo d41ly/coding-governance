@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-37 — the pass legs check a finished unit in a copy of its own, and the next unit starts beside them
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 9 · closes TOOL-aCountedHours-37 TOOL-aCountedHours-3
+**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 9 · closes TOOL-aCountedHours-37 TOOL-aCountedHours-3
 
 <!-- gen:spec-records -->
 
@@ -86,13 +86,18 @@ Then the texts stop telling the build to wait.
 `bash <kit>/pass-legs.sh --base <rev> --at <rev>`. The order of the two is fixed, and any other form is the usage exit 2.
 A value that is empty or opens with `-` is refused as `--base`'s is. After the policy switch, the script does this:
 
-1. It resolves the commit. One that does not resolve is named, with exit 2 and nothing run.
-2. It removes the copies of dead runs: each `<common dir>/gate-pass.<pid>` whose process no longer runs.
-3. It makes its own copy at `<common dir>/gate-pass.<own pid>`, through `add_scratch_worktree`. A failure is named, with
-   exit 2.
+1. It resolves the commit. One that does not resolve is named, with exit 2 and nothing run. Then it reads the commit's
+   tree, and a commit with no `pass-legs.sh` at the caller's kit path is refused the same way. Git answers that from the
+   commit alone, so the refusal sweeps no copy and makes none.
+2. It removes the copies of dead runs: each `<common dir>/gate-pass.<pid>` whose owner line is this run's own and whose
+   process no longer runs. The owner line stands in the copy's git dir and names the shell install, the machine and the
+   user. It is asked before the process id, because `kill -0` also fails for a live process this shell cannot see. A copy
+   with another owner line, or with none, stays and is named.
+3. It makes its own copy at `<common dir>/gate-pass.<own pid>`, through `add_scratch_worktree`, and writes the owner line.
+   A failure is named, with exit 2. Two shell installs can hand out one process id, so another run's copy can stand at that
+   path already. Then the run names it, exits 2 before its trap is set, and leaves it.
 4. In the copy it starts the copy's own `pass-legs.sh --base <resolved base>`, with `GATE_LEGS` unset. So the legs, the
-   manifest and the kits are all those of the checked commit. A commit whose tree has no `pass-legs.sh` at the caller's
-   kit path is refused, with exit 2.
+   manifest and the kits are all those of the checked commit.
 5. It brings the records back, removes the copy and exits with the child's code.
 
 The child's output is passed through and never captured. The caller's tree is not read after step 1.
@@ -121,8 +126,9 @@ closes only a red it descends from. Every other row of the caller's ledger is ke
   it. A trapped signal is then answered at once and not after a foreground child ends.
 - On INT, TERM or HUP the script sends TERM to that group and waits a bounded while, ten seconds, for it to empty.
   `run-gates.sh` reaps its own legs on TERM. Then the EXIT trap removes the copy.
-- A run killed outright runs no trap. Its copy is what step 2 of the next `--at` run removes. A copy that git cannot
-  remove is named in one `pass-legs: NOTE` line and moves no exit code.
+- A run killed outright runs no trap. Its copy is what step 2 of the next `--at` run with the same owner line removes. A
+  copy that step 2 keeps for its owner line, or that git cannot remove, is named in one `pass-legs: NOTE` line and moves no
+  exit code.
 
 A prototype of these three parts was run over a scratch repository with the real `run-gates.sh`, on 2026-12-23:
 
@@ -141,8 +147,11 @@ One rule serves both kinds of pass:
 
 > After a pass commits, start its pass legs over that commit in the background, in the run's own tree, and go on. A pass
 > worktree is merged back without waiting for them. A unit that consumes from the unit under check, or declares a file
-> that unit declared, waits for the verdict. A red is fixed before such a unit starts. Every check has returned before the
-> closing bar.
+> that unit declared, waits for the verdict. A red is fixed before such a unit starts. While a pass is being built in the
+> run's own tree, a red is fixed after that pass returns. Every check has returned before the closing bar.
+
+The sentence on a pass in the run's own tree is there because the fix and the builder would share one index, and the fix
+commit could take in the builder's staged files.
 
 Beside it, once in each text: holding the dependent unit back is an instruction and no refusal, because a check killed
 half way must never wedge a run. A check that returned no verdict is started again.
@@ -179,6 +188,9 @@ These lines join the header of `pass-legs.sh`:
 - Two checks that end at the same moment. Each replaces the ledger whole, so the later rename wins and one row can be lost.
   The closing bar grades that leg again.
 - A process id used again by another process. The dead run's copy then stays until that process ends.
+- Whether the run of a copy it keeps for its owner line is over. A person removes that copy by hand.
+- Two shells with one owner line that cannot see each other's processes, as two containers of one host can be. The process
+  id alone decides there.
 - That a dependent unit waited.
 
 ### Inventory
@@ -251,6 +263,10 @@ own records, the widen records its shell files need, and the indexes the pre-com
 The probes use a fixture repository under `%TEMP%` with a short path. It carries the run-gates kit files the suite's own
 fixture copies, with `lib-attribute.sh` beside them, and a manifest of two or three fast fixture legs.
 
+The role-gate arm of `tools/hooks/scratch-guard.js` refuses `pass-legs.sh` to every role agent, over a scratch fixture too.
+So for AC1 to AC6 the pass's probe runs the argument section and the functions of `--at`, cut from the built file, with a stub
+child at the checked commit. AC1 to AC6 through the whole script, with the real `run-gates.sh`, are owed to the close.
+
 - **AC1** — When a probe runs `pass-legs.sh --base <rev> --at <rev>` and rewrites a file the legs read in the calling tree
   while they run, the `leg` lines of the caller's `gate-pass-legs.txt` equal those of a quiet run over the same commit.
   Its `head` is the checked commit.
@@ -308,6 +324,13 @@ New arm: tools/workflows/unattended-build.test.sh · covers AC7 · the pins of t
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft, from `2026-12-23-prompt-TOOL-aCountedHours-36-brief`.
+- rev-2 · 2026-12-23 · §4 The run with `--at`, The removal, The rule the texts state, What it does not check, §6 · folds five
+  deviation records, with no design change:
+  `2026-12-23-build-TOOL-aCountedHours-37-deviation-25` (what the pass's probe ran, and what is owed to the close),
+  `2026-12-23-build-TOOL-aCountedHours-37-deviation-26` (a commit with no script is refused before a copy is made),
+  `2026-12-23-build-TOOL-aCountedHours-37-deviation-43` (the sweep asks the owner line first),
+  `2026-12-23-build-TOOL-aCountedHours-37-deviation-44` (a copy path taken by another run),
+  `2026-12-23-build-TOOL-aCountedHours-37-deviation-45` (when a red is fixed beside a pass in the same tree).
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-36 — the open-pass reader asks a unit's status before it walks the history
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 8 · closes TOOL-aCountedHours-36 TOOL-aCountedHours-2
+**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 8 · closes TOOL-aCountedHours-36 TOOL-aCountedHours-2
 
 <!-- gen:spec-records -->
 
@@ -37,7 +37,9 @@ ever made, and only then drops the finished units. This unit drops them first, s
 - **S2** — The two notices, one per key, become one line with two counts. It prints only where a count is above zero.
   Observed by AC3.
   **Readers:** by name: `tools/unattended/unattended.sh`, `tools/unattended/unattended.test.sh`
-  by value: NO VALUE READERS — a search for `left out as` over the tracked tree finds the two writers and their suite.
+  by value: NO VALUE READERS — a search for `left out as` over the tracked tree at `dcfa9270` finds the two writers and
+  their suite, the summary line of `tools/check-install-prefix.sh`, which is another sentence, and records of earlier
+  builds. None of them reads the notice.
 - **S3** — The comments that say openness is asked first, or that each released key is named, say what is now true.
   Observed by AC4.
 - **S4** — The suite's assertions on the old notices move to the new line. NOT OBSERVED by a pass, since no pass runs a
@@ -147,8 +149,9 @@ The probes run in scratch clones and fixture repositories under `%TEMP%`, with s
 `dcfa9270` and "after" is the built one.
 
 - **AC1** — When `unattended.sh --audit <slug>` runs before and after over a scratch clone at the points the concept test
-  replayed, its standard output is equal at each once the ages are removed. The points are listed by the scripts in
-  `2026-12-22-build-TOOL-aCountedHours-2-concept-tests-instruments`.
+  replayed, its standard output is equal at each once the ages are removed. The scripts in
+  `2026-12-22-build-TOOL-aCountedHours-2-concept-tests-instruments` derive 22 of the points (PINNED 2026-12-23). Five more
+  came from a script and a list left in the scratch folder of node a, and the pass's replay read both lists.
   Red when: a skip drops a key that both tests before it kept.
   cost: the old driver takes minutes at the late points. A pass may take one early, one middle and one late point of
   each build, and name the rest as owed.
@@ -171,7 +174,7 @@ The bar runs once, at the close. No pass runs a suite.
 `memory hygiene` · `lexicon naming predicates` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `recall floor` · `recall floor arms` · `scratch-guard self-test` · `tier2-review self-test`
 
 New arm: tools/unattended/unattended.test.sh · covers AC3 · the terminal and the deferred arms of the notice, moved to the one line; staged by the driver at `dcfa9270`, which prints a line for each key · none
-New arm: tools/unattended/unattended.test.sh · covers AC2 · a CLOSED unit's key asks `pass_commit` nothing; staged by the call moved back above the skips · FLOOR_ASSERTIONS up by the arm's assertions
+New arm: tools/unattended/unattended.test.sh · covers AC2 · a CLOSED unit's key is never asked `check_pass_open`, the reader's only way to `pass_commit`, which the arm replaces with a function that logs its unit; staged by the call moved back above the skips · FLOOR_ASSERTIONS up by the arm's assertions
 
 ## 8. Open questions
 
@@ -182,6 +185,10 @@ New arm: tools/unattended/unattended.test.sh · covers AC2 · a CLOSED unit's ke
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft, from `2026-12-23-prompt-TOOL-aCountedHours-36-brief`.
+- rev-2 · 2026-12-23 · §2 S2, §6 AC1, §7 · folds three deviation records, with no design change:
+  `2026-12-23-build-TOOL-aCountedHours-36-deviation-22` (the arm doubles `check_pass_open`),
+  `2026-12-23-build-TOOL-aCountedHours-36-deviation-23` (what the search for the old notice finds),
+  `2026-12-23-build-TOOL-aCountedHours-36-deviation-24` (where the replayed points are listed).
 
 ## 10. Reuse audit
 
