@@ -1259,7 +1259,6 @@ tools/govkit/govkit.py::derive_attribution.base_at	none	1	a052fc6b1c3de8f630a8aa
 tools/govkit/govkit.py::dirty_claimed_paths._names	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/govkit.py::git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/govkit.py::load_deploy	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/govkit/govkit.py::load_toml	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/govkit.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/govkit.py::parse_args	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/govkit.py::resolve_remote.read	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

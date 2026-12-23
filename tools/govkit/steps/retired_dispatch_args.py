@@ -24,16 +24,19 @@ THE KIT FILES (TOOL-dFurnishedOrders-35) follow the first rule that holds, which
 gov's own kit source, where the target's index lists one copy of govkit: every directory under that tool root
 holding a tracked `kit.toml`, and govkit's own, so a file at the tool root itself is scanned
 (TOOL-dFurnishedOrders-41 S4 S5), and two copies refuse; a receipt, the `files` rows of
-`.governance/install.json`, the line then naming each kit of it gov has no descriptor for; else everything under
+`.governance/install.json`, the line then naming each kit of it gov has no descriptor for, `(govkit)` apart, the
+deployer's own mark on a row no kit owns; else everything under
 each TREE HOME, a directory below the target's root whose tracked `kit.toml` spells the `id` and the `home` of a
 kit gov ships (`derive_tree_homes`). A `kit.toml` that does not parse or names no gov kit takes nothing out.
 
 THE KIT SUITES (TOOL-dFurnishedOrders-36) spell the retired keys on purpose, and `apply` withholds them, so
 no receipt row names one. Under a kit home every `*.test.sh` leaves the scan. A kit home is a tree home or, on a
-target read by its receipt, each directory `apply` lands that kit's gov home at, read through the kit's own
-destination rules (`derive_receipt_homes`, TOOL-dFurnishedOrders-43). Where a row landed is no home: a
-merged block or a seed lands at the root. Nor is the target's own root or a kit's prefix, since either would
-hide every suite the adopter wrote there. The `project-owned` rows of each such kit, a flat one the receipt names
+target read by its receipt, each directory the receipt's own rows show that kit's gov home landed at: an `engine` or
+`project-owned` row whose `source` lies under that home and whose `path` keeps the rest of it, so an older layout
+answers its own homes (`derive_receipt_homes`, TOOL-dFurnishedOrders-48 S22). A kit no row gives a home, as one whose
+rows carry no `source`, answers through its destination rules as `apply` reads them now (`derive_rule_homes`,
+TOOL-dFurnishedOrders-43). Where a row merely landed is no home: a merged block or a seed lands at the root. Nor is the
+target's own root or a kit's prefix, since either would hide every suite the adopter wrote there. The `project-owned` rows of each such kit, a flat one the receipt names
 included, leave it too where their file is named as a suite is (`SUITE_NAMES`), each at the same place under every
 home of its kit, or at its own path where gov keeps it outside the kit's home (TOOL-dFurnishedOrders-41 S8 S9).
 Any other `project-owned` file is adopter code and is scanned.
@@ -89,6 +92,8 @@ REMEDIES = {
     "prebuild": "drop the key; the unit's spec names its bug classes under `### Bug classes`",
 }
 VERBS = ("up", "down", "witness")
+#: The `kit` the deployer writes on a receipt row no kit owns, its `attributes` row's.
+DEPLOYER_KIT = "(govkit)"
 
 
 @functools.lru_cache(maxsize=None)
@@ -141,28 +146,61 @@ def read_kit_files(receipt):
     return {str(r["path"]) for r in doc.get("files") or [] if isinstance(r, dict) and r.get("path")}, doc
 
 
+def derive_rule_homes(gov_root, target, receipt, deploy, roles=None):
+    """`{kit id: [home, ...]}` for each kit the receipt's rows name and gov ships: the directories `apply` lands that
+    kit's gov home at, by the destination rules `apply` itself evaluates now (TOOL-dFurnishedOrders-43), over the files
+    of `roles`, or of every role. A flat entry answers none. No guard is applied: `derive_receipt_homes` holds them.
+    A prefix or `kit` the engine refuses raises its Refusal."""
+    govkit = load_module("gov_govkit", GOV / "govkit.py")
+    descs, homes = govkit.read_shipped_descriptors(gov_root), {}
+    named = {str(r["kit"]) for r in receipt.get("files") or [] if isinstance(r, dict) and r.get("kit")}
+    for eid in sorted(named & set(descs)):
+        desc, found = descs[eid][0], set()
+        ctx = govkit.target_context(target, deploy, eid, desc)  # before the flat test, so a flat entry's is graded too
+        if desc.get("kind") != "flat":
+            under = desc["home"] + "/"
+            for row in govkit.resolve_entry(gov_root, desc, ctx)["survivors"]:
+                src, dest = row["src"] or "", row["dest"]
+                tail = "/" + src[len(under):]
+                if src.startswith(under) and not row["miss"] and dest.endswith(tail) and (roles is None or row["role"] in roles):
+                    found.add(posixpath.normpath(dest[:-len(tail)]))  # a root install spells a leading `./`
+        homes[eid] = sorted(found)
+    return homes
+
+
 def derive_receipt_homes(gov_root, target, receipt, deploy):
-    """`{kit id: [home, ...]}` for each kit the receipt's rows name: the directories of the target `apply` lands
-    that kit's gov home at, by the destination rules `apply` itself evaluates (TOOL-dFurnishedOrders-43). A flat
-    entry and a kit gov has no descriptor for answer none; the target's root, the kit's own prefix and a
+    """`{kit id: [home, ...]}` for each kit the receipt's rows name but `DEPLOYER_KIT`: the directories of the target that
+    kit's gov home landed at (TOOL-dFurnishedOrders-48 S22). They come from its `engine` and `project-owned` rows, read
+    by `source` and `path`, so an older layout answers where it landed. To those `derive_rule_homes` adds its
+    `project-owned` image where the kit has no such row, and its whole image is the answer where no row gives a home.
+    A flat entry and a kit gov has no descriptor for answer none; the target's root, the kit's own prefix and a
     directory the target does not hold are never homes. A prefix or `kit` the engine refuses raises its Refusal."""
     govkit = load_module("gov_govkit", GOV / "govkit.py")
-    descs = govkit.read_shipped_descriptors(gov_root)
-    homes = {str(r["kit"]): [] for r in receipt.get("files") or [] if isinstance(r, dict) and r.get("kit")}
-    for eid in sorted(set(homes) & set(descs)):
-        desc, _src = descs[eid]
-        ctx = govkit.target_context(target, deploy, eid, desc)  # before the flat test, so a flat entry's is graded too
-        if desc.get("kind") == "flat":
+    descs, tool_root = govkit.read_shipped_descriptors(gov_root), govkit.derive_tool_root(gov_root)
+    homes, owned = {}, set()
+    for row in receipt.get("files") or []:
+        if not isinstance(row, dict) or not row.get("kit") or row["kit"] == DEPLOYER_KIT:
             continue
-        under, found = desc["home"] + "/", set()
-        for row in govkit.resolve_entry(gov_root, desc, ctx)["survivors"]:
-            src, dest = row["src"] or "", row["dest"]
-            tail = "/" + src[len(under):]
-            if src.startswith(under) and not row["miss"] and dest.endswith(tail):
-                found.add(posixpath.normpath(dest[:-len(tail)]))  # a root install spells a leading `./`
-        found -= {".", posixpath.normpath(ctx["prefix"])}
-        homes[eid] = sorted(h for h in found if (target / h).is_dir())
-    return homes
+        eid, role = str(row["kit"]), row.get("role")
+        found, desc = homes.setdefault(eid, set()), descs[eid][0] if eid in descs else {"kind": "flat"}
+        if desc.get("kind") == "flat" or role not in ("engine", "project-owned"):
+            continue
+        if role == "project-owned":
+            owned.add(eid)
+        under = desc["home"] + "/"
+        src, path = govkit.resolve_prefix_token(row.get("source") or "", tool_root), str(row.get("path") or "")
+        tail = "/" + src[len(under):]
+        if src.startswith(under) and path.endswith(tail):
+            found.add(posixpath.normpath(path[:-len(tail)]))
+    for kits, roles in (({eid for eid in homes if homes[eid]} - owned, ("project-owned",)),
+                        ({eid for eid in homes if not homes[eid]}, None)):
+        image = derive_rule_homes(gov_root, target, {"files": [{"kit": eid} for eid in kits]}, deploy, roles)
+        for eid, found in image.items():
+            homes[eid].update(found)
+    for eid in sorted(set(homes) & set(descs)):
+        ctx = govkit.target_context(target, deploy, eid, descs[eid][0])
+        homes[eid] -= {".", posixpath.normpath(ctx["prefix"])}
+    return {eid: sorted(h for h in found if (target / h).is_dir()) for eid, found in homes.items()}
 
 
 def derive_tree_homes(govkit, gov_root, target, manifests, descs):

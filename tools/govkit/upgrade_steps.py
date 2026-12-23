@@ -783,11 +783,22 @@ def target_context(target: pathlib.Path, deploy: dict, eid: str, desc: dict) -> 
     #                and not a path.
     kits = deploy.get("kit") or {}
     per_kit = (kits.get(eid) or {}) if isinstance(kits, dict) else None
+    descriptor = (target / ".governance" / "deploy.toml").as_posix()
     if not isinstance(per_kit, dict):
         key = f"kit.{eid}" if isinstance(kits, dict) else "kit"
-        raise Refusal(f"{(target / '.governance' / 'deploy.toml').as_posix()}: '{key}' is not a table. "
+        raise Refusal(f"{descriptor}: '{key}' is not a table. "
                       f"An entry's own answers go under `[kit.<entry>]`; write that table or remove the key")
-    for _tbl, _label, _allowed in ((deploy.get("answers") or {}, "answers", ()),
+    # TOOL-dFurnishedOrders-48 S25: every other shape dereferenced below, refused by name here.
+    answers = deploy.get("answers")
+    if not isinstance(answers, (dict, type(None))):
+        raise Refusal(f"{descriptor}: 'answers' is not a table. "
+                      f"The target's answers go under `[answers]`; write that table or remove the key")
+    for key, value in (("prefix", deploy.get("prefix")), (f"kit.{eid}.prefix", per_kit.get("prefix"))):
+        if not isinstance(value, (str, type(None))):
+            raise Refusal(f"{descriptor}: '{key}' is not a string. "
+                          f"It is the directory the kits sit under; quote it or remove the key")
+    answers = answers or {}
+    for _tbl, _label, _allowed in ((answers, "answers", ()),
                                    (per_kit, f"kit.{eid}", PER_KIT_PATH_TOKENS)):
         for k in _tbl:
             if k in SEEDED_TOKENS and k not in _allowed:
@@ -826,7 +837,7 @@ def target_context(target: pathlib.Path, deploy: dict, eid: str, desc: dict) -> 
             _todo += _v
         elif isinstance(_v, str):
             named.update(TOKEN_RX.findall(_v))
-    for k, v in (deploy.get("answers") or {}).items():
+    for k, v in answers.items():
         if isinstance(v, str) and k in named:
             ctx[k] = demand_safe_token(f"answers.{k}", v, f"entry '{eid}'", prose=True)
     for k, v in per_kit.items():

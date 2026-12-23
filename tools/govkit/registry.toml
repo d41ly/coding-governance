@@ -986,9 +986,51 @@ guard = [
   "WIRE-INTO-PROJECT.md",
   ".governance/deploy.toml",
   ".githooks/pre-push",
-  # Read by no literal join, so no check names it: the retired-key step derives the withheld suites from
-  # gov's tracked files (TOOL-dFurnishedOrders-46 S8).
+  # Read by no literal join: the retired-key step derives the withheld suites from gov's tracked files
+  # (TOOL-dFurnishedOrders-46 S8), and the derivation the next comment names holds this row too.
   ".githooks/pre-push.runlog.test.sh",
+  # What an `apply --all` reads through this registry: each selected kit's home, and each source of a flat entry.
+  # The selftest's `derive_apply_inputs` derives the set on each run (TOOL-dFurnishedOrders-48 S17 S18).
+  ".githooks/pre-commit",
+  ".githooks/pre-push.test.sh",
+  ".githooks/pre_push_bar_selftest.py",
+  "skills/session-kickoff/MANIFEST-TEMPLATE.md",
+  "skills/session-kickoff/RESUME.md",
+  "skills/session-kickoff/SKILL.md",
+  "skills/session-kickoff/manifest-check.sh",
+  "skills/session-kickoff/manifest-check.test.sh",
+  "skills/session-kickoff/orientation-card.fragment.json",
+  "skills/session-kickoff/orientation-replay.fragment.json",
+  "{prefix}/agent-cap-restatement-waivers.txt",
+  "{prefix}/branch-reconcile/",
+  "{prefix}/check-agent-cap-restatement.sh",
+  "{prefix}/check-agent-cap-restatement.test.sh",
+  "{prefix}/check-kit-versions.sh",
+  "{prefix}/check-microformats.sh",
+  "{prefix}/check-microformats.test.sh",
+  "{prefix}/check-testsuite-counts.sh",
+  "{prefix}/check-testsuite-counts.test.sh",
+  "{prefix}/check-wiring.fragment.json",
+  "{prefix}/check-wiring.sh",
+  "{prefix}/check-wiring.test.sh",
+  "{prefix}/codebase-map/",
+  "{prefix}/drift-audit/",
+  "{prefix}/gate-lint/",
+  "{prefix}/hooks/",
+  "{prefix}/lexicon/",
+  "{prefix}/loop/",
+  "{prefix}/memory-recall/",
+  "{prefix}/memory-tree/",
+  "{prefix}/playbook/",
+  "{prefix}/process-monitor/",
+  "{prefix}/push-main.sh",
+  "{prefix}/push-main.test.sh",
+  "{prefix}/pytest-parallel-guardrails/",
+  "{prefix}/run-gates/",
+  "{prefix}/runlog/",
+  "{prefix}/runtime/",
+  "{prefix}/unattended/",
+  "{prefix}/workflows/",
 ]
 chunk = "selftests"
 subject = "kit"

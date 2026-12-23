@@ -361,7 +361,8 @@ def derive_tool_root(root: pathlib.Path | str, *, tracked: bool = False) -> str 
 
     With `tracked` the candidates are the copies `root`'s git index lists at those depths, whether or
     not this file sits under `root`: `None` where it lists none, and the same refusal on more than one
-    (TOOL-dFurnishedOrders-41 S5). A copy deeper than two directories is not seen.
+    (TOOL-dFurnishedOrders-41 S5). A copy deeper than two directories is not seen. The refusal names each
+    copy it counted, relative to `root` (TOOL-dFurnishedOrders-48 S4).
     """
     root = pathlib.Path(root).resolve()
     spots = [f"{pat}{GOVKIT_DIR.name}/{REGISTRY_NAME}" for pat in ("", "*/", "*/*/")]
@@ -377,8 +378,10 @@ def derive_tool_root(root: pathlib.Path | str, *, tracked: bool = False) -> str 
             return "" if rel == "." else rel
         found = sorted({p.parent.parent for s in spots for p in root.glob(s)})
     if len(found) != 1:
+        copies = ", ".join((d / GOVKIT_DIR.name / REGISTRY_NAME).relative_to(root).as_posix() for d in found)
         raise Refusal(f"cannot derive the tool root under {root.as_posix()}: "
-                      f"{len(found)} {GOVKIT_DIR.name}/{REGISTRY_NAME} candidate(s) found")
+                      f"{len(found)} {GOVKIT_DIR.name}/{REGISTRY_NAME} candidate(s) found"
+                      + (f": {copies}" if copies else ""))
     rel = found[0].relative_to(root).as_posix()
     return "" if rel == "." else rel
 
@@ -543,6 +546,7 @@ def tracked(root: pathlib.Path, at: str | None = None) -> list[str]:
 
 # ------------------------------------------------------------------------------------- the model
 def load_toml(path: pathlib.Path) -> dict:
+    """The parsed file, or a Refusal naming it: absent, unreadable, not UTF-8, or not valid TOML."""
     try:
         with path.open("rb") as fh:
             return tomllib.load(fh)
@@ -550,6 +554,8 @@ def load_toml(path: pathlib.Path) -> dict:
         raise Refusal(f"no such descriptor: {path.as_posix()}") from e
     except tomllib.TOMLDecodeError as e:
         raise Refusal(f"{path.as_posix()} is not valid TOML: {e}") from e
+    except (UnicodeDecodeError, OSError) as e:  # TOOL-dFurnishedOrders-48 S25: the bare error names no file
+        raise Refusal(f"{path.as_posix()} cannot be read as UTF-8 text: {e}") from e
 
 
 def derive_withheld_names(kit_dir: pathlib.Path) -> list[str]:
