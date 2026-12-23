@@ -52,7 +52,7 @@ ids TOOL-aSharedAnswer-1
 | [TOOL-aSharedAnswer-1 — the policy mirror's reader keeps the landed revision it found for the life of its process](spec/2026-12-23-spec-TOOL-aSharedAnswer-1.md) | 1 | 1 | INPROGRESS | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 3 bound to this build, across 2 record folder(s).
+Records: 7 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -80,6 +80,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-aSharedAnswer-1-brief.md`, `2026-12-23-prompt-TOOL-aSharedAnswer-1-2-spec-writer.md` and 1 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-aSharedAnswer-1-brief.md`, `2026-12-23-prompt-TOOL-aSharedAnswer-1-4-builder.md` and 3 more under prompts/ |
+| logs | `2026-12-23-build-TOOL-aSharedAnswer-1-agent-ledger.md`, `2026-12-23-build-TOOL-aSharedAnswer-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aSharedAnswer/card` |
 <!-- /gen:build-routes -->
