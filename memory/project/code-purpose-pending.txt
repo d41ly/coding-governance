@@ -806,7 +806,6 @@ tools/branch-reconcile/selftest.py::arm_remover.run_spied	none	1	a052fc6b1c3de8f
 tools/branch-reconcile/selftest.py::arm_remover.seed_worktree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/branch-reconcile/selftest.py::arm_write.remove_busy	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/branch-reconcile/selftest.py::arm_write.remove_one_failing	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/branch-reconcile/selftest.py::build_dir	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/branch-reconcile/selftest.py::check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/branch-reconcile/selftest.py::load_module	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/branch-reconcile/selftest.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

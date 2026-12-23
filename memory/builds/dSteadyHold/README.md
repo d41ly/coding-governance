@@ -66,7 +66,7 @@ ids TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 
 | [TOOL-dSteadyHold-9 — the policy fixtures green: the guard-mirror cases seed a census row and commit only what they staged](spec/2026-12-23-spec-TOOL-dSteadyHold-9.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 42 bound to this build, across 3 record folder(s).
+Records: 44 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -90,7 +90,7 @@ Ids whose spec moved past its audited revision: none — 0 of 10 unit id(s) carr
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-dSteadyHold-4-revision.md`, `2026-12-23-prompt-TOOL-dSteadyHold-4-fold.md` and 12 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-dSteadyHold-4-revision.md`, `2026-12-23-prompt-TOOL-dSteadyHold-4-fold.md` and 14 more under prompts/ |
 | deviation | `2026-12-23-build-TOOL-dSteadyHold-5-deviation-18.md`, `2026-12-23-build-TOOL-dSteadyHold-5-deviation-17.md` and 16 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-dSteadyHold-2-red-fix-2.md`, `2026-12-23-build-TOOL-dSteadyHold-1-red-fix-1.md` |
 | widen | `2026-12-23-build-TOOL-dSteadyHold-4-widen-2.md`, `2026-12-23-build-TOOL-dSteadyHold-1-widen-1.md` |
