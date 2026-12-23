@@ -1,6 +1,6 @@
 # TOOL-dMendedShelf-8 — the annotations and review-replay fixture repositories open on `main`
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes DEPL-dBlankedReceipt-11 DEPL-dBlankedReceipt-7
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes DEPL-dBlankedReceipt-11 DEPL-dBlankedReceipt-7
 
 <!-- gen:spec-records -->
 
