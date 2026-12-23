@@ -19,7 +19,8 @@ workflow-scripts = []
 skill-engines = []
 rendered-skills = []
 gotcha-classes = ["signal-killed-hook-reads-as-success.md", "failed-stage-reads-as-nothing-staged.md",
-  "a-combined-diff-read-as-what-a-merge-changed.md"]
+  "a-combined-diff-read-as-what-a-merge-changed.md", "local-identity-written-to-a-published-ref.md",
+  "one-failed-poll-ends-a-bounded-wait.md", "held-now-read-as-held-throughout.md"]
 guides = []
 backlog-shards = []
 lexicon-verbs = []

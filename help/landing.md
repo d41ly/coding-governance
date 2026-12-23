@@ -34,7 +34,22 @@ push-main: landing ticket — build:aBuild holds it until 2026-12-23T14:03:07Z; 
 When the ticket is dropped or expires, the lander takes it and goes on. Ctrl-C ends the wait. If the wait
 runs out, the lander exits 6 and nothing was pushed: run the same command again.
 
+While it waits, one failed read of the remote is only one more poll. The wait goes on as if the holder were
+still there, until a read answers or the wait runs out.
+
 Waiting landings have no order. The first one to ask after a drop gets the ticket.
+
+### Who the holder is
+
+The ticket is on the remote, so everyone who can read the remote can read it. It names one of these:
+
+| Holder | Landing |
+|---|---|
+| `build:<slug>` | one run with `--slug` |
+| `attended:<12 characters>` | an attended landing with no `--slug`; the characters are a digest of the machine name and the clone's git directory |
+
+The machine name and the path are never in the ticket. The attended landing prints them beside its digest in its
+own terminal, on the line that says the ticket was taken, so you can match a digest to a clone.
 
 ## Whose commit a merge is
 
@@ -79,10 +94,11 @@ Both are environment variables, one to six digits of seconds. Any other value st
 
 - `landing ticket — not taken: <why>; landing without one` — the ticket could not be read or written, for
   instance because the remote refuses the ref. The landing goes on without it.
-- `landing ticket — not dropped: <why>` — the landing is over and its ticket is still there. It expires.
+- `landing ticket — not dropped: <why>` — the landing is over and its ticket may still be there: the remote
+  refused to drop it, or could not be read. The ticket expires, or `--release` drops a build's.
 - `<remote>/<branch> moved while <holder> held the ticket` — a push did not wait for the ticket, by
-  `git push --no-verify` or from a lander older than the ticket. The commits it brought are listed below the
-  line. Run `--prepare` again.
+  `git push --no-verify` or from a lander older than the ticket. The commits listed below the line reached the
+  branch after the ticket was taken. Run `--prepare` again.
 
 ## What it does not do
 

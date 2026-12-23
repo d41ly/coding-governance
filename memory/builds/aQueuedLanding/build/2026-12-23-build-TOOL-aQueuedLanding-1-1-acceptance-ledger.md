@@ -71,3 +71,44 @@ Owed to the main loop, `push-main self-test` on the owner's typed opt-in and fou
 What this does not check: the suite's older cases, which now take a ticket wherever their conf reads `RUN_CLAIMS="on"`,
 this repository's own pre-push hook under a landing that holds a ticket, and two machines with different clocks. The two
 runs of the arms took 578 s and 1058 s under load (PINNED 2026-12-23), and the suite's leg ceiling is unchanged.
+
+**The closing review's fixes, round 1, 2026-12-23.** The items are of
+`2026-12-23-review-TOOL-aQueuedLanding-1-diff-review-round1.md`. A scratch script cut the fixture and the arms out of
+`tools/push-main.test.sh` and ran them against scratch clones and a scratch bare remote, on the fixed lander, on the
+lander from before the fix and on copies with one break staged. On the fixed lander every row from 64 to 86 passed, over
+two runs. No suite, gate leg or bar ran but the naming lexicon. Deviations 18 to 21 are recorded beside this file.
+
+- M1 — `push-main.sh` — the ticket object that the stub hook saw held `holder: attended:` and twelve hexadecimal
+  characters, and neither the machine's name nor the git dir. The lander's own stderr printed both. This replaces AC4's
+  observation above, that the holder ends in the git dir. Arm 67.
+- M2 — `push-main.sh --prepare --slug tTwo` — its second read of a live ticket failed. It went on waiting, and took the
+  ticket at the third read, which found it dropped. Arm 76. In a probe with no arm, every read after the first
+  failed: it exited 6 at the end of its wait, naming the holder and the failed read, and the ticket was as it was.
+- M3 — `push-main.sh --land --slug tOne` — with every read of the ticket failing it landed, exited 0 and printed
+  `not dropped`. Run again with only its first read failing, it printed `already held` and dropped the ticket. With a
+  listing that answers and an object that could not be fetched, it landed and dropped the ticket. Arms 77 and 78.
+- M4 — `push-main.sh --land --slug tOne` — after another build had landed in its own turn, two runs exited 1 and named
+  no commit. After a push that ignored a ticket taken again over an older, still valid merge, it named that push.
+  Arms 79 and 80.
+- M6 — `push-main.sh --prepare --slug tTwo` — a ticket written between its read and its push made the lease lose. It
+  read that ticket, exited 6 and left it as it was. Arm 81.
+- M7 — `push-main.sh --land` and `push-main.sh` — a push to main from inside each one's hook was named by sha and
+  subject. Each landed at attempt 2 and left no ticket. Arms 82 and 83.
+- M8 — `push-main.sh --land --slug tOne` — with its commit already on the remote it dropped its own planted ticket, and
+  left another build's. Arm 84.
+- M9 — `GOV_LANDING_TICKET_LIFE=0`, then `3h`, then a wait of seven digits — each exited 2 with its own line and wrote
+  nothing. `--release` over a missing remote exited 3. Arms 85 and 86.
+
+Each new arm was seen red first, on the lander from before the fix or with its break staged:
+
+- 67, 76, 77, 78 and 79: the lander from before the fix, and each again with that one fix taken out.
+- 80: the take writing no `base:` line.
+- 81: `--force` in place of the lease, then a lost write returning 1.
+- 82 and 83: the breach call of that race branch taken out.
+- 84: the read before `already held` taken out.
+- 85: the digits test taken out, then the zero test.
+- 86: exit 1 in place of exit 3.
+
+What this does not check: a digest is no secret, so someone who can guess the machine and the path can check the guess.
+The suite's leg now runs eleven more rows under the ceiling it had. On the shared machine rows 77 to 86 with 67 took
+1156 s (PINNED, 2026-12-23), most of it load: rows 75, 84 and 85 took 116 s once the other runs had ended (PINNED, 2026-12-23).

@@ -2229,7 +2229,6 @@ tools/memory-tree/build_records.py::check_node_writer_plant.check_case	none	1	2a
 tools/memory-tree/build_records.py::check_node_writer_plant.run_deviation	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/memory-tree/build_records.py::check_node_writer_plant.run_git	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/memory-tree/build_records.py::check_node_writer_plant.write_lease	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
-tools/memory-tree/build_records.py::check_owed_plant.build_case	none	1	8e668faa8fbecf39d5636137c786d35702a93a67	seeded
 tools/memory-tree/build_records.py::check_owed_plant.run_git	none	1	8e668faa8fbecf39d5636137c786d35702a93a67	seeded
 tools/memory-tree/build_records.py::check_owed_plant.write_ledger	none	1	8e668faa8fbecf39d5636137c786d35702a93a67	seeded
 tools/memory-tree/build_records.py::check_red_fix_rerun_plant.write_commit	none	1	d5d557a749d2909025379b67452ce5a8a5e8b7c9	seeded
