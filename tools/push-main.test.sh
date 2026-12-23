@@ -287,7 +287,8 @@ fail=0
 # 132 = 120 + TOOL-aQueuedLanding-1's twelve rows, 64 to 75, counted off the block; no suite ran in the pass.
 FLOOR_ASSERTIONS=132
 # An arm that meets another landing's ticket fails at once instead of waiting for it (TOOL-aQueuedLanding-1).
-export GOV_LANDING_TICKET_WAIT=0
+# The life is the lander's default: one inherited from the machine would red arms 65 and 66.
+export GOV_LANDING_TICKET_WAIT=0; unset GOV_LANDING_TICKET_LIFE
 n=0; skipped=0
 ok()  { echo "  ok   — $1"; n=$((n + 1)); }
 bad() { echo "  FAIL — $1"; fail=1; }

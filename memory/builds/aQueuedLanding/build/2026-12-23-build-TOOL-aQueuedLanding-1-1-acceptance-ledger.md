@@ -54,8 +54,11 @@ the suite, and each break redded its arm:
 - 74: the wait left under the trap that resumes.
 - 75: the commit authored `gov-claim`. The census reds with `write_feed_success` removed.
 
-Owed to the main loop: `push-main self-test` on the owner's typed opt-in, `python resolver (behaviour + inline parity +
-idiom ban)`, `record door fixtures`, `docs` and `help page commands`.
+The M6 checklist over the commit found one gap: a `GOV_LANDING_TICKET_LIFE` inherited from the machine reached the arms.
+With 100 s exported, arm 66 went red on the built lander, so the suite now unsets it beside the wait it sets.
+
+Owed to the main loop, `push-main self-test` on the owner's typed opt-in and four pass legs:
+`python resolver (behaviour + inline parity + idiom ban)`, `record door fixtures`, `docs` and `help page commands`.
 
 What this does not check: the suite's older cases, which now take a ticket wherever their conf reads `RUN_CLAIMS="on"`,
 this repository's own pre-push hook under a landing that holds a ticket, and two machines with different clocks. The two
