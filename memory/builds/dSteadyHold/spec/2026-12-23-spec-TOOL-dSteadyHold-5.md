@@ -1,6 +1,6 @@
 # TOOL-dSteadyHold-5 — the branch-reconcile selftest green: one path spelling under an 8.3 TEMP
 
-**Status:** OPEN · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-dTrueNorth-102
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-dTrueNorth-102
 
 <!-- gen:spec-records -->
 
