@@ -1,6 +1,6 @@
 # TOOL-aLighterUnit-3 — a unit takes two commits: its pass, and one records commit
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 3 · closes TOOL-aCountedHours-6
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 3 · closes TOOL-aCountedHours-6
 
 <!-- gen:spec-records -->
 
@@ -12,6 +12,7 @@
 | [2026-12-23-prompt-TOOL-aLighterUnit-3-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-3-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-3-2-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-3-2-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-3-3-researcher.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-3-3-researcher.md) | log | — |
+| [2026-12-23-prompt-TOOL-aLighterUnit-3-4-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-3-4-prompt-writer.md) | log | — |
 
 <!-- /gen:spec-records -->
 

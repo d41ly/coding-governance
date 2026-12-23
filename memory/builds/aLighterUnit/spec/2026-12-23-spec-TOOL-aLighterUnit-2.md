@@ -1,6 +1,6 @@
 # TOOL-aLighterUnit-2 — a unit's spec is written when its parents are built or being built
 
-**Status:** INPROGRESS · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 2 · closes TOOL-aCountedHours-16
+**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 2 · closes TOOL-aCountedHours-16
 
 <!-- gen:spec-records -->
 
@@ -16,6 +16,8 @@
 | [2026-12-23-build-TOOL-aLighterUnit-2-deviation-5.md](../build/2026-12-23-build-TOOL-aLighterUnit-2-deviation-5.md) | deviation | — |
 | [2026-12-23-build-TOOL-aLighterUnit-2-deviation-6.md](../build/2026-12-23-build-TOOL-aLighterUnit-2-deviation-6.md) | deviation | — |
 | [2026-12-23-build-TOOL-aLighterUnit-2-deviation-7.md](../build/2026-12-23-build-TOOL-aLighterUnit-2-deviation-7.md) | deviation | — |
+| [2026-12-23-build-TOOL-aLighterUnit-2-red-fix-2.md](../build/2026-12-23-build-TOOL-aLighterUnit-2-red-fix-2.md) | red-fix | — |
+| [2026-12-23-build-TOOL-aLighterUnit-2-red-fix-3.md](../build/2026-12-23-build-TOOL-aLighterUnit-2-red-fix-3.md) | red-fix | — |
 | [2026-12-23-build-TOOL-aLighterUnit-2-widen-1.md](../build/2026-12-23-build-TOOL-aLighterUnit-2-widen-1.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-1-brief.md) | research | TOOL-aLighterUnit-1 TOOL-aLighterUnit-3 TOOL-aLighterUnit-4 |
 | [2026-12-23-prompt-TOOL-aLighterUnit-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-2-1-prompt-writer.md) | log | — |
