@@ -471,7 +471,7 @@ def run_claim_plant(case):
 
 def check_claim_plant(case, top, seen, bad):
     """`case` run in a fixture under `top`, each observation appended to `seen` and each miss to `bad`."""
-    from placement import FX_DONE, read_fleet_user, write_foreign_lease
+    from placement import FX_DONE, read_fleet_user, write_fixture_binding, write_foreign_lease
     from probe import read_build_records
     patch = case.startswith("patch") or case == "first-record-patch"
     policy = 'patch.ratify = "owner"\n' if case.startswith("patch-owner") else ""
@@ -486,6 +486,7 @@ def check_claim_plant(case, top, seen, bad):
         raise LookupError("no bash can run %s" % driver.as_posix())
     env = read_clean_env(USERNAME=read_fleet_user(), CLAUDE_CODE_SESSION_ID=FX_SESSION, GOV_RUNLOG="0",
                          PYTHONIOENCODING="utf-8")
+    write_fixture_binding(root, env)
 
     def run_entry(the_slug=slug, pieces=None if patch else "3"):
         """`--entry-claim` run in the fixture: `(exit, output)`."""
@@ -667,11 +668,11 @@ def check_claim_plant(case, top, seen, bad):
         if not log or "overlap: " not in log[0][1]:
             bad.append("the claim body holds no overlap: key: %r" % (log[0][1][-200:] if log else ""))
     elif case == "mail-held":   # KICK-dKeptSession-5 AC12: an open question holds the first move, named
-        from loop_transition import render_fixture_mail
+        from loop_transition import FX_SENDER, render_fixture_mail
         from placement import write_fixture_gov_ref
         mid = "a1b2c3d4e5f6"
-        write_fixture_gov_ref(root, "refs/gov/mail/fy/z/s-other",
-                              render_fixture_mail("fy", mid, "build:%s" % slug, "question", "a question before the claim"))
+        write_fixture_gov_ref(root, "refs/gov/mail/%s/z/s-other" % FX_SENDER,
+                              render_fixture_mail(FX_SENDER, mid, "build:%s" % slug, "question", "a question before the claim"))
         got = run_entry()
         check("held", got, 1, "claim held — %s · mail open %s" % (slug, mid))
         if "Gov-Transition" in run_fixture_git(root, "log", "-1", "--format=%B"):

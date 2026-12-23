@@ -5,6 +5,7 @@ selection of the legs a bar holds, and the flake record with the holds it justif
     python <this kit>/verdict_flow.py route --run <run dir>
     python <this kit>/verdict_flow.py judge --run <run dir> --leg <name> --judgment <word>
     python <this kit>/verdict_flow.py quiet-rerun --run <run dir>
+    python <this kit>/verdict_flow.py laps --rev <R> --records <memory root> [--held=<fact>] [--run <run dir>]
     python <this kit>/verdict_flow.py select --rev <R> --out <path>
     python <this kit>/verdict_flow.py select --check --run <run dir>|--selection <path> --rev <R>
     python <this kit>/verdict_flow.py flakes --run <run dir> --build <slug> --unit <id>
@@ -48,6 +49,25 @@ TOOL-dWitnessedBar-30. `<run dir>` is one run record of the runner,
          quiet host  <leg>  since <routed at>` and writes `rerun waiting`, or, once the wait exceeds
          `flow.wait-ceiling` hours, prints `owner  <leg>  contended, no quiet host within <h> h` and
          writes `rerun owner`. A state other than `waiting` is final and is never re-run.
+  laps   counts a build's contention laps on one product state and answers whether another bar may run
+         (TOOL-dMendedMail-15). A lap is a red bar whose blocking routing rows all route `flakes` or
+         `quiet-rerun`, one at least `flakes` or a `quiet-rerun` whose state is final; its legs are those.
+         The state is HEAD's newest commit that is no merge, is not on `<R>` and touches a path outside
+         the memory root, or `-`, so a records commit and a re-prepared merge keep the count and a product
+         commit restarts it. `--held` is the stored fact, `<state> <count> <run id>@<base>/<restarts> · <leg>
+         · <leg>`; one of another state, or none, counts 0. Without `--run` it prints `laps  <n> of <limit>
+         <state>`, the limit `flow.route-backs` read at R, 3 where no policy kit resolves, and past it one
+         `spent  <leg>` line per leg of the last lap. With `--run` it prints `laps  fact <the next fact>`
+         where that bar was a lap, else `laps  none`, a run record with no routing file included. It writes
+         nothing. `<base>` is `git merge-base HEAD <R>` when the lap ran, and past the limit the grader of
+         each spent leg is compared from it to today's: where every one changed, the count reads 0 and a
+         `restart  <k> of <limit>  <leg>  <what changed>` line per leg follows it (TOOL-dMendedMail-16). A
+         fact written without a base, by an older kit, never restarts so. Past the limit these are
+         the ways out: a commit on the run's branch outside the memory root, which starts a new count; a
+         change on the default branch, merged in, to the grader of every leg named, which starts a new count
+         at most `flow.route-backs` times; the owner raising `flow.route-backs` on the default branch; or the
+         run's own abort. A leg's grader is its manifest row, the directory of a script it runs, and each
+         root file that script names: a fix merged from the default branch outside them starts no new count.
   judge  records the tester's judgment on a row routed `attribute`. The word must be one of the
          outcomes of the loop definition's `item.test.attribute` row, read by running the loop kit's
          `loop_lib.py items --tag item.test.attribute`, the verb TOOL-dWitnessedBar-100 asks for; its
@@ -125,7 +145,9 @@ or one not routed `attribute`, a word outside the outcome set, no loop kit or on
 does not answer the verb, a policy read that fails or answers outside its key's values, a revision or
 manifest that cannot be read, `peer-or-cadence` with no runner declared elsewhere, an ask generator
 that fails, a factory that does not resolve, or one that refuses the record, a `verdict.flakes.release`
-that is no count, or a `flow.wait-ceiling` that is no positive count of hours.
+that is no count, a `flow.wait-ceiling` that is no positive count of hours, or for `laps` a held fact that
+does not parse, a `flow.route-backs` that is no count, a HEAD sharing no commit with `<R>` or a spent
+leg's grader that cannot be compared · 3 `laps` counts more than `flow.route-backs`.
 
 `--fixture route` plants a run dir under the system temp directory whose attribution holds one row of
 each class under `own-only` and whose verdict counts one more red the attribution omits.
@@ -154,7 +176,12 @@ with three greens since its hold naming their run ids, not one with green, red, 
 whose manifest row changed since its ask. `--fixture contended-pair` routes a blocking CONTENDED red,
 waits under a quiet stub reading `false`, runs it once under `true`, writes `rerun ok` and `rerun red
 <class>`, runs nothing on a second call, raises the owner line at 73 hours under a 72-hour ceiling and
-not at 71, and carries a sibling record's waiting stamp. Each exits 0 when every case reads as planted,
+not at 71, and carries a sibling record's waiting stamp. `--fixture laps` refuses the bar after a fourth lap
+under a limit of 3, over records commits and a merge prepared again, restarts the count at a product commit,
+reads an own red beside a flake and a waiting row as no lap, and refuses a fact that does not parse. It
+restarts the count over a merged landing on the leg's row, a file beside its script and a root file the
+script names, and keeps it over an unrelated landing, one not merged, one for one leg of two, a fact with
+no base and one whose restarts are spent. Each exits 0 when every case reads as planted,
 1 naming each that does not.
 
 WHAT IT DOES NOT CHECK. That the attribution was made against the landing base, or that its `blocks`
@@ -270,6 +297,18 @@ WAIT_DEFAULT = 72  # hours, the catalogue's default
 ROUTED = re.compile(r"routed ([0-9]+)")
 RERUN = re.compile(r"rerun (waiting|ok|owner|red .+)")
 QUIET_BOUND = 3600  # seconds, an alone-run of a leg that declares no ceiling
+# THE CONTENTION LAPS (TOOL-dMendedMail-15). The stored fact is `<state> <count> <run id>@<base>/<restarts> ·
+# <leg> · <leg>`, its legs joined by SEP and never by a comma, which a leg name may hold. The base and the
+# restarts sit inside the run id's token, so the reader of the older form, `<run id>` alone, takes either.
+ROUTE_BACKS_KEY = "flow.route-backs"
+ROUTE_BACKS_DEFAULT = 3  # the catalogue's default
+LAP_FACT = re.compile(r"(-|[0-9a-f]{40}|[0-9a-f]{64}) ([0-9]+) (\S+) · (.+)")
+LAP_BASE = re.compile(r"\S+@([0-9a-f]{40}|[0-9a-f]{64})/([0-9]+)")
+ARGV_SEP = "\x1f"  # joins an argv for `lib-attribute.sh#derive_comparator`, as the runner's rows are
+# One leg's comparator between two commits, argv: the library, the leg's argv, its signature, old, new. The
+# changed paths are read here, so a long list never crosses a command line. With renames off, a file moved
+# out of a script's directory is listed at its old path too.
+GRADER_PROBE = '. "$1" || exit 97; c=$(git diff --name-only --no-renames "$4" "$5") || exit 98; derive_comparator "$2" "$3" "$5" "$c"'
 
 
 class Refusal(Exception):
@@ -686,6 +725,127 @@ def cmd_quiet_rerun(run, here=HERE, repo=None, quiet=None, rerun=None, now=None)
     return 0, lines
 
 
+# ---- the contention laps (TOOL-dMendedMail-15 S4) -----------------------------------------------------
+
+def derive_lap_legs(rows):
+    """[leg] the lap a routing record's `rows` make was blocked on, [] where they make none: every blocking
+    row routes `flakes` or `quiet-rerun`, and the legs are those routed `flakes` or whose quiet re-run
+    reached a final state. A row still `rerun waiting` names no leg: its deadline bounds it."""
+    blocking = [r for r in rows if r[2] == "block"]
+    if any(r[3] not in ("flakes", "quiet-rerun") for r in blocking):
+        return []
+    return [r[0] for r in blocking if r[3] == "flakes" or (len(r) == 8 and r[7] != "rerun waiting")]
+
+
+def derive_lap_state(top, rev, records):
+    """The product state laps count on: the newest commit of HEAD that is no merge, is not on `rev` and
+    touches a path outside `records`, the memory root, or `-` where there is none. Neither a commit of
+    records alone nor a re-prepared merge moves it."""
+    rc, out = run_git(top, "rev-list", "-n1", "--no-merges", "HEAD", f"^{rev}", "--", ".", f":(exclude){records}")
+    if rc != 0:
+        raise Refusal(f"git rev-list HEAD ^{rev[:8]} exited {rc}, so the product state does not read")
+    return out.strip() or "-"
+
+
+def derive_lap_base(top, rev):
+    """The commit a lap's grader is compared from: the newest commit of the default branch, `rev`, that HEAD
+    holds. Never `rev` itself, whose fix a tree that lags it does not hold yet (TOOL-dMendedMail-16 S2)."""
+    rc, out = run_git(top, "merge-base", "HEAD", rev)
+    if rc != 0 or not out.strip():
+        raise Refusal(f"git merge-base HEAD {rev[:8]} exited {rc}, so no commit of the default branch that HEAD "
+                      f"holds is known, and no leg's grader can be compared")
+    return out.strip()
+
+
+def derive_grader_change(top, legs, then, now):
+    """[(leg, what changed)] where the grader of every leg of `legs` changed between the commits `then` and
+    `now`, [] where one did not. A leg's grader is its manifest row, by `check_row_changed`, a row added or
+    removed included, and the file set `lib-attribute.sh#derive_comparator` gives its argv and `signature`.
+    A leg with no row at either commit has no grader there. A read that fails is a Refusal, never a change."""
+    if run_git(top, "cat-file", "-e", f"{then}^{{commit}}")[0] != 0:
+        raise Refusal(f"the last lap's base {then[:8]} is no commit here, so no leg's grader can be compared from it")
+    manifest_rel, rows = derive_manifest_rel(top), {}
+    for sha in (then, now):
+        try:
+            got = json.loads(read_at(top, sha, manifest_rel) or "[]")
+        except ValueError:
+            got = None
+        if not isinstance(got, list):
+            raise Refusal(f"{manifest_rel} at {sha[:8]} is no JSON list of legs, so no leg's grader can be compared")
+        rows[sha] = [r for r in got if isinstance(r, dict) and isinstance(r.get("name"), str)]
+    ctx, out, bash = {"repo": top, "manifest_rel": manifest_rel, "legs": rows[now]}, [], None
+    library = (HERE / "lib-attribute.sh").as_posix()
+    from measure_legs import resolve_prefix_token  # noqa: PLC0415 - the sibling's inline copy, read where it is asked
+    from profile_bar import resolve_bash  # noqa: PLC0415 - as `run_quiet_leg` reads it
+    for leg in legs:
+        was, row = (next((r for r in rows[sha] if r["name"] == leg), None) for sha in (then, now))
+        if was is None and row is None:
+            return []
+        if was is None or row is None or check_row_changed(ctx, leg, then):
+            out.append((leg, f"its row in {manifest_rel}"))
+            continue
+        if bash is None:
+            bash = resolve_bash(library)[0]
+            if not bash:
+                raise Refusal(f"no bash that can read {library} resolves, so no leg's grader can be compared")
+        troot = pathlib.PurePosixPath(manifest_rel).parent.as_posix()
+        argvs = [ARGV_SEP.join(resolve_prefix_token(a, troot) for a in row[key]) if isinstance(row.get(key), list)
+                 else "" for key in ("argv", "signature")]
+        try:
+            p = subprocess.run([bash, "-c", GRADER_PROBE, "bash", library, *argvs, then, now], cwd=str(top),
+                               stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace",
+                               timeout=BOUND)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            raise Refusal(f"the grader of {leg} was not compared: {e}") from None
+        if p.returncode != 0:
+            raise Refusal(f"the grader of {leg} was not compared: bash exited {p.returncode} {p.stderr.strip()[-200:]}")
+        if not p.stdout.strip():
+            return []
+        out.append((leg, p.stdout.strip()))
+    return out
+
+
+def derive_lap_count(top, rev, fact, state, limit):
+    """-> (laps, restarts, base, changes) the parsed `fact` counts on `state` before the next bar. One of
+    another state, or none, counts 0 and 0. Past `limit` the count restarts, `changes` naming what changed,
+    only where the fact names a base other than today's, fewer than `limit` restarts were spent on this
+    state, and the grader of every spent leg changed between the two bases; else it stands."""
+    base = derive_lap_base(top, rev)
+    if fact is None or fact.group(1) != state:
+        return 0, 0, base, []
+    n, held = int(fact.group(2)), LAP_BASE.fullmatch(fact.group(3))
+    restarts = int(held.group(2)) if held else 0
+    if n <= limit or held is None or held.group(1) == base or restarts >= limit:
+        return n, restarts, base, []
+    changes = derive_grader_change(top, fact.group(4).split(SEP), held.group(1), base)
+    return (0, restarts + 1, base, changes) if changes else (n, restarts, base, [])
+
+
+def cmd_laps(rev, records, held="", run=None, here=HERE, repo=None):
+    """-> (rc, out lines). Without `run`, the laps `held`, the stored fact, counts on the product state
+    against `flow.route-backs` read at `rev`: 0 where another bar may run, 3 once they pass it, as
+    `budget.py#count_returns` compares. With `run`, the fact that bar leaves, or `laps  none`. Both count
+    by `derive_lap_count`, so the lap after a restart is the first of its count."""
+    top = read_top(repo or pathlib.Path("."))
+    state = derive_lap_state(top, rev, records)
+    fact = LAP_FACT.fullmatch(held) if held else None
+    if held and fact is None:
+        raise Refusal(f"the held fact '{held}' does not read as <state> <count> <run id>{SEP}<leg>")
+    legs = derive_lap_legs(read_routing(run)) if run is not None and (run / "routing").is_file() else []
+    if run is not None and not legs:
+        return 0, ["laps  none"]
+    value = read_policy_at(top, rev, here, ROUTE_BACKS_KEY, [str(ROUTE_BACKS_DEFAULT)])[0]
+    if not value.isdigit():
+        raise Refusal(f"{ROUTE_BACKS_KEY} reads '{value}', not a count")
+    n, restarts, base, changes = derive_lap_count(top, rev, fact, state, int(value))
+    if run is not None:
+        return 0, [f"laps  fact {state} {n + 1} {run.name}@{base}/{restarts}{SEP}{SEP.join(legs)}"]
+    lines = [f"laps  {n} of {value}  {state}"]
+    if n <= int(value):
+        return 0, lines + [f"restart  {restarts} of {value}  {leg}  {what}" for leg, what in changes]
+    return 3, lines + [f"spent  {leg}" for leg in fact.group(4).split(SEP)]
+
+
 # ---- the selection (TOOL-dWitnessedBar-5) -----------------------------------------------------------
 
 def run_git(repo, *args):
@@ -907,10 +1067,14 @@ SELECT_SOURCES = (("quarantine", derive_quarantine_rows), ("level", derive_level
 
 
 def derive_manifest_rel(repo):
-    """The manifest beside this kit's tool root, relative to `repo`'s top level."""
+    """The manifest beside this kit's tool root, relative to `repo`'s top level; `MANIFEST` alone where the
+    kit is outside `repo`, on another Windows drive included."""
     rc, top = run_git(repo, "rev-parse", "--show-toplevel")
     if rc == 0 and top.strip():
-        rel = os.path.relpath(HERE.parent / MANIFEST, top.strip())
+        try:
+            rel = os.path.relpath(HERE.parent / MANIFEST, top.strip())
+        except ValueError:  # no relative path joins two drives
+            return MANIFEST
         if not rel.startswith(".."):
             return pathlib.Path(rel).as_posix()
     return MANIFEST
@@ -1477,7 +1641,8 @@ head, _, tail = key.partition(".")
 value = (table.get(head) or {}).get(tail)
 value = {"verdict.held": "on-demand", "tests.landing-levels": ["unit", "integration"],
          "tests.without-cadence": "run-at-landing", "verdict.flakes": "quarantine",
-         "verdict.flakes.entry": "measured", "verdict.flakes.release": 3, "flow.wait-ceiling": 72}[key] \\
+         "verdict.flakes.entry": "measured", "verdict.flakes.release": 3, "flow.wait-ceiling": 72,
+         "flow.route-backs": 3}[key] \\
     if value is None else value
 for v in value if isinstance(value, list) else [value]:
     print(v)
@@ -2108,7 +2273,138 @@ def run_fixture_contended_pair():
     return out, bad
 
 
-FIXTURES = {"route": run_fixture_route, "red-route": run_fixture_red_route,
+def run_fixture_laps():
+    """TOOL-dMendedMail-15 AC6: under a limit of 3 the fourth lap on one product state refuses the next bar
+    naming its legs; a records commit and a re-prepared merge keep the count and a product commit restarts
+    it; an own red beside a flake and a row still waiting are no lap, `rerun ok` and `rerun owner` each one.
+    TOOL-dMendedMail-16 AC2: past the limit a merged landing on every spent leg's grader restarts the count."""
+    out, bad = [], []
+    named = "suite (keys, not a scalar)"  # a leg name holding the comma a comma-joined fact would split at
+    flake, own = [named, "OWN", "block", "flakes", "-", "-"], ["own leg", "OWN", "block", "attribute", "-", "-"]
+    quiet = ["slow leg", "CONTENDED", "block", "quiet-rerun", "-", "-", "routed 1"]
+    with tempfile.TemporaryDirectory(prefix="vflow-") as root:
+        legs = [{"name": "flaky leg", "argv": ["bash", "kit/run.sh"]}, {"name": "peer leg", "argv": ["bash", "peer/run.sh"]}]
+        repo, here, rev = write_repo(root, "[flow]\nroute-backs = 3\n", extra={
+            "memory/log.md": "0\n", MANIFEST: json.dumps(legs) + "\n", "kit/run.sh": "cat named.conf\n",
+            "kit/helper.sh": "1\n", "peer/run.sh": "true\n", "named.conf": "1\n", "other.conf": "1\n",
+            "docs/note.txt": "1\n"})
+
+        def write_commit(rel, text):
+            repo.joinpath(rel).write_text(text, encoding="utf-8", newline="\n")
+            write_fixture_commit(repo, f"write {rel}")
+
+        def run_laps(what, held, rows=None):
+            run = None
+            if rows is not None:
+                run = pathlib.Path(tempfile.mkdtemp(prefix="run-", dir=root))
+                write_routing(run, rows)
+            try:
+                rc, lines = cmd_laps(rev, "memory", held, run, here, repo)
+            except Refusal as e:
+                rc, lines = 2, [f"refused · {e}"]
+            out.extend(f"{what}: {ln}" for ln in lines)
+            return rc, lines
+
+        write_commit("product.txt", "1\n")
+        held = ""
+        for lap in range(1, 5):
+            _rc, lines = run_laps(f"lap {lap}", held, [flake])
+            held = lines[0].removeprefix("laps  fact ")
+            write_commit("memory/log.md", f"{lap}\n")
+            rc, lines = run_laps(f"after lap {lap}", held)
+            if rc != (3 if lap > 3 else 0) or not lines[0].startswith(f"laps  {lap} of 3  "):
+                bad.append(f"after {lap} lap(s) under a limit of 3, each followed by a records commit, it exited {rc}: {lines}")
+        if lines[1:] != [f"spent  {named}"]:
+            bad.append(f"past the limit it printed {lines[1:]}, planted one spent line naming '{named}' whole")
+        # the default branch moves and the merge is prepared again: the state is still the product commit
+        build, was = run_git(repo, "rev-parse", "HEAD")[1].strip(), rev
+        run_git(repo, "checkout", "-q", "--detach", rev)
+        write_commit("other.txt", "1\n")
+        rev = run_git(repo, "rev-parse", "HEAD")[1].strip()
+        merged, _ = run_git(repo, "-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "merge", "-q",
+                            "--no-ff", "--no-verify", "-m", "prepared again", build)
+        rc, lines = run_laps("a merge prepared again", held)
+        if merged != 0 or rc != 3:
+            bad.append(f"over a merge (git exit {merged}) prepared again onto a moved tip it exited {rc}: {lines}, "
+                       f"planted the count kept")
+        rev = was
+        write_commit("product.txt", "2\n")
+        rc, lines = run_laps("a product commit", held)
+        if rc != 0 or not lines[0].startswith("laps  0 of 3  "):
+            bad.append(f"after a product commit it exited {rc}: {lines}, planted a count restarted")
+        for what, rows, want in (("an own red beside a flake", [flake, own], False),
+                                 ("a row waiting", [quiet + ["rerun waiting"]], False),
+                                 ("a row not yet re-run", [quiet], False),
+                                 ("a passing flake alone", [[*flake[:2], "pass", *flake[3:]]], False),
+                                 ("rerun ok", [quiet + ["rerun ok"]], True),
+                                 ("rerun owner", [quiet + ["rerun owner"]], True)):
+            rc, lines = run_laps(what, "", rows)
+            if rc != 0 or (lines != ["laps  none"]) != want:
+                bad.append(f"{what} printed {lines}, planted {'a lap' if want else 'no lap'}")
+        for what, fact in (("a fact that does not parse", "abc 2"), ("a fact with no leg", f"{'0' * 40} 2 run · ")):
+            rc, lines = run_laps(what, fact)
+            if rc != 2:
+                bad.append(f"{what} exited {rc}: {lines}, planted a refusal, never a count of zero")
+        # THE RESTART (TOOL-dMendedMail-16 AC2): each case lands one commit on the default branch from `was`
+        run_git(repo, "checkout", "-q", "--detach", was)
+        write_commit("product.txt", "3\n")
+        build = run_git(repo, "rev-parse", "HEAD")[1].strip()
+
+        def write_landing(rel, text, merged=True, source=None):
+            """The default branch's tip once one commit writing `rel` lands on `was`, merged into the build's
+            HEAD unless `merged` is false. With `source`, that file is moved to `rel` first."""
+            run_git(repo, "checkout", "-q", "--detach", was)
+            if source and run_git(repo, "mv", source, rel)[0] != 0:
+                raise Refusal(f"the fixture could not move {source} to {rel}")
+            write_commit(rel, text)
+            tip = run_git(repo, "rev-parse", "HEAD")[1].strip()
+            run_git(repo, "checkout", "-q", "--detach", build)
+            if merged and run_git(repo, "-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "merge",
+                                  "-q", "--no-ff", "--no-verify", "-m", "take the default branch", tip)[0] != 0:
+                raise Refusal(f"the fixture could not merge the landing that writes {rel}")
+            return tip
+
+        ceiling = json.dumps([dict(r, ceiling=60) for r in legs]) + "\n"
+        gone, one, two, new = json.dumps(legs[1:]) + "\n", ["flaky leg"], ["flaky leg", "peer leg"], f"run-x@{was}/0"
+        for what, rel, text, merged, token, spent, changed in (
+                ("a landed row change", MANIFEST, ceiling, True, new, one, f"its row in {MANIFEST}"),
+                ("a landed row removal", MANIFEST, gone, True, new, one, f"its row in {MANIFEST}"),
+                ("a landed change beside its script", "kit/helper.sh", "2\n", True, new, one, "kit/helper.sh"),
+                ("a landed change to a root file its script names", "named.conf", "2\n", True, new, one, "named.conf"),
+                ("a landed change to an unrelated file", "docs/note.txt", "2\n", True, new, one, None),
+                ("a landed change to a root file no script names", "other.conf", "2\n", True, new, one, None),
+                ("a grader change not merged yet", "kit/helper.sh", "2\n", False, new, one, None),
+                ("a grader change for one leg of two", "kit/helper.sh", "2\n", True, new, two, None),
+                ("a fact in the old form", "kit/helper.sh", "2\n", True, "run-x", one, None),
+                ("a fact whose restarts are spent", "kit/helper.sh", "2\n", True, f"run-x@{was}/3", one, None)):
+            rev = write_landing(rel, text, merged)
+            rc, lines = run_laps(what, f"{build} 4 {token}{SEP}{SEP.join(spent)}")
+            owed = ((0, [f"laps  0 of 3  {build}", f"restart  1 of 3  flaky leg  {changed}"]) if changed else
+                    (3, [f"laps  4 of 3  {build}"] + [f"spent  {leg}" for leg in spent]))
+            if (rc, lines) != owed:
+                bad.append(f"{what} exited {rc}: {lines}, planted {owed}")
+        rev = write_landing("docs/helper.sh", "1\n", source="kit/helper.sh")
+        rc, lines = run_laps("a landed move out of its script's directory", f"{build} 4 {new}{SEP}flaky leg")
+        if (rc, lines[1:]) != (0, ["restart  1 of 3  flaky leg  kit/helper.sh"]):
+            bad.append(f"over a file moved out of its script's directory it exited {rc}: {lines}, planted a restart")
+        rev = write_landing("kit/helper.sh", "2\n")
+        _rc, lines = run_laps("the lap after a restart", f"{build} 4 {new}{SEP}flaky leg", [["flaky leg", *flake[1:]]])
+        if not re.fullmatch(rf"laps  fact {build} 1 run-\S+@{rev}/1{SEP}flaky leg", lines[0]):
+            bad.append(f"the lap after a restart left {lines}, planted count 1, the base {rev[:8]} and restarts 1")
+        rc, lines = run_laps("the same change again", f"{build} 4 run-x@{rev}/1{SEP}flaky leg")
+        if rc != 3:
+            bad.append(f"over the change its last lap already ran with it exited {rc}: {lines}, planted the count kept")
+        rc, lines = run_laps("a base that is no commit", f"{build} 4 run-x@{'0' * 40}/0{SEP}flaky leg")
+        if rc != 2:
+            bad.append(f"over a base that is no commit it exited {rc}: {lines}, planted a refusal, never a restart")
+        rev = write_landing(".governance/policy.toml", "[flow]\nroute-backs = 4\n", False)
+        rc, lines = run_laps("the limit raised at R", f"{build} 4 {new}{SEP}flaky leg")
+        if (rc, lines) != (0, [f"laps  4 of 4  {build}"]):
+            bad.append(f"with the limit raised to 4 at R a count of 4 exited {rc}: {lines}, planted to run")
+    return out, bad
+
+
+FIXTURES = {"laps": run_fixture_laps, "route": run_fixture_route, "red-route": run_fixture_red_route,
             "selection-rows": run_fixture_selection_rows, "held-keys": run_fixture_held_keys,
             "select": run_fixture_select, "held-policy": run_fixture_held_policy,
             "route-flaky": run_fixture_route_flaky, "flakes-record": run_fixture_flakes_record,
@@ -2140,7 +2436,7 @@ def main(argv=None):
         print(f"{SAY}: fixture {argv[1]} " + ("FAILED" if bad else "ok"))
         return 1 if bad else 0
     ap = argparse.ArgumentParser(prog="verdict_flow.py", description=__doc__.split("\n")[0])
-    ap.add_argument("verb", choices=("route", "judge", "select", "flakes", "quiet-rerun"))
+    ap.add_argument("verb", choices=("route", "judge", "select", "flakes", "quiet-rerun", "laps"))
     ap.add_argument("--run")
     ap.add_argument("--selection")
     ap.add_argument("--build")
@@ -2151,12 +2447,19 @@ def main(argv=None):
     ap.add_argument("--out")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--record-only", action="store_true")
+    ap.add_argument("--records")
+    ap.add_argument("--held")
     a = ap.parse_args(argv)
     try:
         # `--run` is asked of route, judge and flakes, and `select --check` asks it or `--selection`, exactly
         # one (TOOL-dWitnessedBar-41 S4): `select` writes no run record. `flakes --check` reads the
-        # repository it runs in and takes none of the three (TOOL-dWitnessedBar-8 §8 F10).
+        # repository it runs in and takes none of the three (TOOL-dWitnessedBar-8 §8 F10). `laps` takes it
+        # to read the lap a bar made, and without it answers whether another may run.
         run = None
+        if (a.records is not None or a.held is not None) and a.verb != "laps":
+            raise Refusal("--records and --held are asked of laps alone")
+        if a.verb == "laps" and not (a.rev and a.records):
+            raise Refusal("laps takes --rev <R>, where its limit is read, and --records <memory root>")
         if a.selection is not None and not (a.verb == "select" and a.check):
             raise Refusal("--selection is asked of select --check alone")
         if (a.build is not None or a.unit is not None) and not (a.verb == "flakes" and not a.check):
@@ -2169,7 +2472,8 @@ def main(argv=None):
             raise Refusal("select --check takes exactly one of --run <run dir> and --selection <path>")
         if a.verb == "flakes" and not a.check and not (a.build and a.unit):
             raise Refusal("flakes takes --build <slug> and --unit <id>, the record's build and unit")
-        if (a.verb != "select" or a.check) and a.selection is None and not (a.verb == "flakes" and a.check):
+        if ((a.verb != "select" or a.check) and a.selection is None and not (a.verb == "flakes" and a.check)
+                and not (a.verb == "laps" and a.run is None)):
             if not a.run:
                 raise Refusal(f"{a.verb}{' --check' if a.check else ''} takes --run <run dir>")
             run = pathlib.Path(a.run)
@@ -2191,6 +2495,8 @@ def main(argv=None):
             rc, out = cmd_route(run)
         elif a.verb == "quiet-rerun":
             rc, out = cmd_quiet_rerun(run)
+        elif a.verb == "laps":
+            rc, out = cmd_laps(a.rev, a.records, a.held or "", run)
         elif not (a.leg and a.judgment):
             raise Refusal("judge takes --leg and --judgment")
         else:

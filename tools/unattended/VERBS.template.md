@@ -695,7 +695,12 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   `refs/gov/mail/<slug>/<fleet tag>/<session>`, the slug the sender's build, so writers never
   contend: one commit per post on the
   ref's previous tip under the `gov-claim` identity, a session's first post parentless, written by
-  compare-and-swap. The kind is one of the loop kit's closed `[mail]` set, `confirm-request`,
+  compare-and-swap. A post with no session id, `CLAUDE_CODE_SESSION_ID` unset, empty or `absent`, is
+  refused unless `GOV_MAIL_SENDER` is exactly `node`, as the node tick declares it on each process it
+  starts that posts mail; the sender is then this node, the ref's last segment and the record's
+  `from-session` both `absent`, so in the `ref` column of `--mail read` a last segment `absent` is
+  the node's message and any other a session's, and a session id always wins (TOOL-dMendedMail-9).
+  The kind is one of the loop kit's closed `[mail]` set, `confirm-request`,
   `confirmed`, `changed`, `overlap`, `takeover`, `landed`, `question`, `answer`, `ack`, `intake`,
   `withdrawn` and `superseded`, as its `loop_lib.py --mail-kinds` prints them; the recipient is one
   of four forms, `build:<slug>`, `unit:<id>`, `node:<fleet tag>` or the bare word `project`. A
@@ -713,8 +718,12 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   remote is read. The id is `derive_message_id` called over eight fields in order: the build, the item's instance key, the
   pass, the kind, the subject, the id it answers, the recipient and the content key, each absent one
   `none`; no session and no time is a field, so a retried post carries the id of the post it retries
-  and is refused as a duplicate across the build's session refs. An act, once dWellOiledMachine's
-  Runtime mints one, joins as the ninth field, after the recipient and the content key. The record
+  and is refused as a duplicate across the build's session refs. Under an act, the act id in `GOV_ACT`,
+  which the runtime kit exports to an act's process, joins as the ninth field, after the content key;
+  with `GOV_ACT` unset or empty there is no ninth field. So a retry is refused only within one act, or
+  outside every act, and another act posting the same words posts a new message. A `GOV_ACT` that is not
+  `act-` and twelve lower-case hex digits is refused, `mail — refused · GOV_ACT <value> is no act id, …`
+  on stderr and exit 2, nothing written (TOOL-dMendedMail-10). The record
   is `gov-mail <slug>/<id>`, a blank line, the keys `id`, `build`, `from-tag`, `from-session`, `to`,
   `kind`, `item`, `pass`, `subject`, `answers`, `seq`, `after`, `content-key`, `deadline` and
   `default`, a blank line and the body; neither `deadline` nor `default` is a field of the id.
