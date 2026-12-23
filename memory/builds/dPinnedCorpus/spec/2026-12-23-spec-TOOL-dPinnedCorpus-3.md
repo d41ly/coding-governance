@@ -1,6 +1,6 @@
 # TOOL-dPinnedCorpus-3 — the memory-recall selftest declares the three arms it runs, and its pin moves 81 -> 83
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · closes TOOL-dCalibratedLens-50
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · closes TOOL-dCalibratedLens-50
 
 <!-- gen:spec-records -->
 
@@ -10,6 +10,8 @@
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-1-brief.md) | research | TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-3-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-3-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-3-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-3-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dPinnedCorpus-3-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-3-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dPinnedCorpus-3-4-builder.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-3-4-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 

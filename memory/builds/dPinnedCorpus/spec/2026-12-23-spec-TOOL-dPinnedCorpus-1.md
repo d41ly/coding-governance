@@ -1,6 +1,6 @@
 # TOOL-dPinnedCorpus-1 — extract.py reads every corpus blob of a revision through one held-open cat-file process
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -10,6 +10,8 @@
 | [2026-12-23-build-TOOL-dPinnedCorpus-2-baseline-probe.md](../build/2026-12-23-build-TOOL-dPinnedCorpus-2-baseline-probe.md) | research | TOOL-dPinnedCorpus-2 |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-1-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-1-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dPinnedCorpus-1-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-1-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dPinnedCorpus-1-4-builder.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-1-4-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-1-brief.md) | research | TOOL-dPinnedCorpus-2 TOOL-dPinnedCorpus-3 |
 
 <!-- /gen:spec-records -->

@@ -33,18 +33,18 @@ caused-by: d5b2070e-2545-46b6-b812-bb982e695a94
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 3 unit(s) · node d · opened 2026-12-23 · streams tooling
+**Build status:** INPROGRESS · 3 unit(s) · node d · opened 2026-12-23 · streams tooling
 ids TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 TOOL-dPinnedCorpus-3
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dPinnedCorpus-1 — extract.py reads every corpus blob of a revision through one held-open cat-file process](spec/2026-12-23-spec-TOOL-dPinnedCorpus-1.md) | — | 2 | SPECCED | rev-1 | 2026-12-23 |
-| [TOOL-dPinnedCorpus-2 — the floor arms extract their base corpus at one pinned revision, not from the moving tree](spec/2026-12-23-spec-TOOL-dPinnedCorpus-2.md) | — | 1 | SPECCED | rev-1 | 2026-12-23 |
-| [TOOL-dPinnedCorpus-3 — the memory-recall selftest declares the three arms it runs, and its pin moves 81 -> 83](spec/2026-12-23-spec-TOOL-dPinnedCorpus-3.md) | — | 1 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-dPinnedCorpus-1 — extract.py reads every corpus blob of a revision through one held-open cat-file process](spec/2026-12-23-spec-TOOL-dPinnedCorpus-1.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-23 |
+| [TOOL-dPinnedCorpus-2 — the floor arms extract their base corpus at one pinned revision, not from the moving tree](spec/2026-12-23-spec-TOOL-dPinnedCorpus-2.md) | — | 1 | INPROGRESS | rev-1 | 2026-12-23 |
+| [TOOL-dPinnedCorpus-3 — the memory-recall selftest declares the three arms it runs, and its pin moves 81 -> 83](spec/2026-12-23-spec-TOOL-dPinnedCorpus-3.md) | — | 1 | INPROGRESS | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 11 bound to this build, across 3 record folder(s).
+Records: 17 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -68,7 +68,7 @@ Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-dPinnedCorpus-3-2-spec-writer.md`, `2026-12-23-prompt-TOOL-dPinnedCorpus-3-1-prompt-writer.md` and 5 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-dPinnedCorpus-3-4-builder.md`, `2026-12-23-prompt-TOOL-dPinnedCorpus-3-3-prompt-writer.md` and 11 more under prompts/ |
 | deviation | `2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-2.md`, `2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-1.md` |
 | research | `2026-12-23-build-TOOL-dPinnedCorpus-2-baseline-probe.md` |
 | logs | `2026-12-23-build-TOOL-dPinnedCorpus-1-agent-ledger.md` |

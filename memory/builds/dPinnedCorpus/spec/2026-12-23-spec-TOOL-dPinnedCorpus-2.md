@@ -1,6 +1,6 @@
 # TOOL-dPinnedCorpus-2 — the floor arms extract their base corpus at one pinned revision, not from the moving tree
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · closes TOOL-dEasedEffort-3 TOOL-dGroundRules-100
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · closes TOOL-dEasedEffort-3 TOOL-dGroundRules-100
 
 <!-- gen:spec-records -->
 
@@ -13,6 +13,8 @@
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-1-brief.md) | research | TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-3 |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-2-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-2-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-2-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dPinnedCorpus-2-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-2-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dPinnedCorpus-2-4-builder.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-2-4-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 
