@@ -17,6 +17,8 @@
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-3-researcher.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-3-researcher.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-4-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-4-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-5-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-5-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aNarrowedTick-2-6-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-6-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aNarrowedTick-2-7-builder.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-7-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 

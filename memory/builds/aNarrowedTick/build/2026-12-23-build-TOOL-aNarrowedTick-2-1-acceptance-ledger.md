@@ -50,18 +50,21 @@ the scratchpad, never in the worktree the spec names, so no other process could 
 gave the green.
 
 **Seen at the reader alone.** Two breaks AC1 and AC2 name were staged in a python call of `read_session_stop` over the
-case's own records, not through the whole tick: a 256 KiB window read `not read` where the shipped one read the stop, and
+case's own records, not through the whole tick: a 256 KiB (PINNED 2026-12-23) window read `not read` where the shipped one read the stop, and
 `rate_limit` taken out of `STOP_ERRORS` read no stop. Not staged: a constant key, an unread reset,
 and the report as a step the `--build` exit does not skip.
 
-**The times against the ceiling.** Over the final code, wall time by `time`: `stopped-tick` 1037 s, `stopped-cleared`
-161 s, `stopped-dry` 166 s, `stopped-turn-end` 232 s, `stopped-refused` 277 s (PINNED 2026-12-23), a sum of 1873 s
-against the 1200 s of the `runtime owner fixtures` leg, before its other cases. The node was at full load with other
-sessions' work and two to four of these cases ran at once, and the times swing with it: `stopped-refused` took 67 to
-277 s, `stopped-dry` 82 to 166 s, `stopped-cleared` 146 to 282 s and `stopped-turn-end` 232 to 341 s, and the existing
-case `push-turn-end-only` took 186 s. So the sum does not show what the leg takes on a quiet node, and it does
-show that the leg cannot hold its ceiling at this load. One whole tick outlasted 600 s once, which failed that run, so
-its bound is 900 s. The ceiling is the close's to judge, from the leg's own first run.
+**The times against the ceiling.** Over the final code, wall time by `time`, each line PINNED 2026-12-23:
+
+- PINNED 2026-12-23: `stopped-tick` 1037 s, `stopped-cleared` 161 s, `stopped-dry` 166 s, `stopped-turn-end` 232 s, `stopped-refused` 277 s.
+- PINNED 2026-12-23: their sum is 1873 s against the 1200 s of the `runtime owner fixtures` leg, before its other cases.
+- PINNED 2026-12-23: between runs `stopped-refused` took 67 to 277 s, `stopped-dry` 82 to 166 s, `stopped-cleared` 146 to 282 s, `stopped-turn-end` 232 to 341 s.
+- PINNED 2026-12-23: the existing case `push-turn-end-only` took 186 s.
+- PINNED 2026-12-23: one whole tick outlasted 600 s once, which failed that run, so its bound is 900 s.
+
+The node was at full load with other sessions' work and two to four of these cases ran at once. So the sum does not
+show what the leg takes on a quiet node, and it does show that the leg cannot hold its ceiling at this load. The
+ceiling is the close's to judge, from the leg's own first run.
 
 **Existing cases over the changed push rule and World.** `push-push-when-away`, `push-turn-end-only` and
 `push-push-items-and-parks` were run by `--case` and held.
