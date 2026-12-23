@@ -50743,6 +50743,11 @@
       "file": "tools/run-gates/py_reads.py"
     },
     {
+      "id": "run_both_checks",
+      "kind": "function",
+      "file": "tools/chain-packet.test.sh"
+    },
+    {
       "id": "run_both_ways",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"

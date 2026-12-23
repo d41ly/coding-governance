@@ -6906,7 +6906,6 @@ memory/builds/dBoundRoles/build/2026-10-26-build-TOOL-dBoundRoles-45-round2-fix-
 memory/builds/dBoundRoles/build/2026-10-26-build-TOOL-dBoundRoles-64-round6-fix-return.md	272 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dBoundRoles/build/2026-10-26-build-TOOL-dBoundRoles-64-round6-fix-return.md	339 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dBoundRoles/build/2026-10-26-build-TOOL-dBoundRoles-64-round6-fix-return.md	368 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dBoundRoles/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	76 specs	1	52b98ed3c2009003d23d37a2edd493b2947681ef	widened:2026-12-21-build-PLAY-dClosedLoop-40-widen-1
 memory/builds/dBoundRoles/prompts/2026-10-25-prompt-TOOL-dBoundRoles-1-spec-brief.md	49152 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dBoundRoles/prompts/2026-10-25-prompt-TOOL-dBoundRoles-1-spec-fix-brief.md	22 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dBoundRoles/prompts/2026-10-25-prompt-TOOL-dBoundRoles-1-spec-fix-brief.md	26 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -7116,7 +7115,6 @@ memory/builds/dCalibratedLens/build/2026-11-04-build-TOOL-dCalibratedLens-1-audi
 memory/builds/dCalibratedLens/build/2026-11-04-build-TOOL-dCalibratedLens-1-audit-disposal-returns.md	60 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dCalibratedLens/build/2026-11-04-build-TOOL-dCalibratedLens-9-deviation-95.md	180 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dCalibratedLens/build/2026-11-04-build-TOOL-dCalibratedLens-9-deviation-95.md	60 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dCalibratedLens/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	47 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dCalibratedLens/prompts/2026-11-02-prompt-TOOL-dCalibratedLens-31-promoted-fix-brief.md	25, units	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dCalibratedLens/prompts/2026-11-03-prompt-TOOL-dCalibratedLens-1-ancestors-crosscheck.md	24 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dCalibratedLens/prompts/2026-11-03-prompt-TOOL-dCalibratedLens-1-parents-crosscheck.md	28 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -8914,15 +8912,6 @@ memory/builds/dConvergedCharter/build/2026-11-04-build-PLAY-dConvergedCharter-11
 memory/builds/dConvergedCharter/build/2026-11-04-build-PLAY-dConvergedCharter-11-r4-fold-returns.md	96 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dConvergedCharter/build/2026-11-04-build-PLAY-dConvergedCharter-41-deviation-411.md	67 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dConvergedCharter/build/2026-11-04-build-PLAY-dConvergedCharter-41-deviation-412.md	111 records	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dConvergedCharter/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	140 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dConvergedCharter/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	163 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dConvergedCharter/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	18 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dConvergedCharter/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	2,827 commits	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dConvergedCharter/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	216 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dConvergedCharter/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	258 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dConvergedCharter/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	27 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dConvergedCharter/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	301 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dConvergedCharter/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	409 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dConvergedCharter/prompts/2026-11-03-prompt-PLAY-dConvergedCharter-1-fix-brief.md	23 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dConvergedCharter/prompts/2026-11-03-prompt-PLAY-dConvergedCharter-1-fix-brief.md	4 files	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dConvergedCharter/prompts/2026-11-03-prompt-PLAY-dConvergedCharter-1-spec-brief.md	1,093 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -9025,7 +9014,6 @@ memory/builds/dDeclaredLoop/build/2026-11-05-build-TOOL-dDeclaredLoop-1-reground
 memory/builds/dDeclaredLoop/build/2026-11-05-build-TOOL-dDeclaredLoop-1-reground-returns.md	32652 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dDeclaredLoop/build/2026-11-05-build-TOOL-dDeclaredLoop-20-deviation-201.md	3 calls	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dDeclaredLoop/build/2026-11-05-build-TOOL-dDeclaredLoop-32-deviation-321.md	4 calls	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dDeclaredLoop/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	103 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dDeclaredLoop/prompts/2026-10-24-prompt-TOOL-dDeclaredLoop-1-owner-review-cap.md	11 units	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dDeclaredLoop/prompts/2026-10-24-prompt-TOOL-dDeclaredLoop-1-owner-review-until-no-high.md	11 units	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dDeclaredLoop/prompts/2026-10-24-prompt-TOOL-dDeclaredLoop-1-spec-brief.md	49152 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -9827,7 +9815,6 @@ memory/builds/dFairHearing/build/2026-11-04-build-TOOL-dFairHearing-46-1-accepta
 memory/builds/dFairHearing/build/2026-11-04-build-TOOL-dFairHearing-46-1-acceptance-ledger.md	26 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFairHearing/build/2026-11-04-build-TOOL-dFairHearing-46-1-acceptance-ledger.md	3 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFairHearing/build/2026-11-08-build-TOOL-dFairHearing-1-runlog-70b3ac3f.md	489071s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFairHearing/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	45 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFairHearing/prompts/2026-10-23-prompt-TOOL-dFairHearing-1-spec-brief.md	3 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFairHearing/prompts/2026-10-23-prompt-TOOL-dFairHearing-20-promoted-fix-brief-2.md	46000 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFairHearing/prompts/2026-10-23-prompt-TOOL-dFairHearing-20-promoted-fix-brief-2.md	48995 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -10285,8 +10272,6 @@ memory/builds/dFurnishedOrders/build/2026-10-28-build-TOOL-dFurnishedOrders-1-pa
 memory/builds/dFurnishedOrders/build/2026-10-28-build-TOOL-dFurnishedOrders-1-parents-crosscheck.md	52 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/build/2026-10-28-build-TOOL-dFurnishedOrders-1-reground-returns.md	12 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/build/2026-10-28-build-TOOL-dFurnishedOrders-1-reground-returns.md	49152 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	16KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	60 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md	2 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md	49152 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-fix-brief.md	20 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -10757,7 +10742,6 @@ memory/builds/dGroundRules/build/2026-10-24-build-TOOL-dGroundRules-25-deviation
 memory/builds/dGroundRules/build/2026-10-25-build-TOOL-dGroundRules-1-runlog-28554d7f.md	198731s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/build/2026-10-25-build-TOOL-dGroundRules-67-deviation-79.md	33 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/build/2026-10-25-build-TOOL-dGroundRules-67-deviation-79.md	41 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dGroundRules/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	86 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/prompts/2026-10-23-prompt-TOOL-dGroundRules-1-owner-audit-cap.md	9 units	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/prompts/2026-10-23-prompt-TOOL-dGroundRules-1-spec-brief.md	5 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/prompts/2026-10-23-prompt-TOOL-dGroundRules-2-divergence-brief.md	7 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -11044,10 +11028,6 @@ memory/builds/dIndexedDesign/build/2026-11-05-build-TOOL-dIndexedDesign-1-regrou
 memory/builds/dIndexedDesign/build/2026-11-05-build-TOOL-dIndexedDesign-10-deviation-101.md	114 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/build/2026-11-05-build-TOOL-dIndexedDesign-11-deviation-111.md	115 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/build/2026-11-05-build-TOOL-dIndexedDesign-13-deviation-131.md	117 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dIndexedDesign/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	1,301 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dIndexedDesign/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	179 records	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dIndexedDesign/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	236 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dIndexedDesign/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	40 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-fix-brief.md	16 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md	49152 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md	23 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -11100,8 +11080,6 @@ memory/builds/dKeptSession/build/2026-10-26-build-KICK-dKeptSession-1-reground-r
 memory/builds/dKeptSession/build/2026-10-26-build-KICK-dKeptSession-1-reground-returns.md	541 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dKeptSession/build/2026-10-26-build-KICK-dKeptSession-1-reuse-scout-a.md	267 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dKeptSession/build/2026-10-26-build-KICK-dKeptSession-64-promoted-fix-return.md	3 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dKeptSession/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	15 calls	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dKeptSession/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	69 specs	1	271522b238d91bd98e8a5dbc39dd717d759dc1b2	widened:2026-11-24-build-KICK-dKeptSession-89-widen-10
 memory/builds/dKeptSession/prompts/2026-10-26-prompt-KICK-dKeptSession-1-fix-brief.md	28 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dKeptSession/prompts/2026-10-26-prompt-KICK-dKeptSession-1-parents-crosscheck.md	10 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dKeptSession/prompts/2026-10-26-prompt-KICK-dKeptSession-1-parents-crosscheck.md	26 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -11198,17 +11176,6 @@ memory/builds/dLinkedLibrary/build/2026-11-05-build-TOOL-dLinkedLibrary-1-regrou
 memory/builds/dLinkedLibrary/build/2026-11-05-build-TOOL-dLinkedLibrary-1-reground-returns.md	46066 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-11-widen-15.md	7 legs	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-11-widen-16
 memory/builds/dLinkedLibrary/build/2026-12-14-build-TOOL-dLinkedLibrary-1-seen-red-ledger.md	0 records	1	147c62cc061f4eac9d7b4bc237b59ab327b2f1f7	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-37
-memory/builds/dLinkedLibrary/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	0 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	100 specs	1	147c62cc061f4eac9d7b4bc237b59ab327b2f1f7	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-37
-memory/builds/dLinkedLibrary/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	160 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	200 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	213 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	256 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	3 calls	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	47 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	477 MB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	67 MB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	81 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-fix-brief.md	25 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md	12 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md	151 records	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -11595,8 +11562,6 @@ memory/builds/dMindYourWords/build/2026-11-03-build-TOOL-dMindYourWords-1-crossc
 memory/builds/dMindYourWords/build/2026-11-03-build-TOOL-dMindYourWords-1-parents-crosscheck.md	35750 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/build/2026-11-03-build-TOOL-dMindYourWords-1-parents-crosscheck.md	47 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/build/2026-11-03-build-TOOL-dMindYourWords-1-parents-crosscheck.md	48 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	130 calls	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dMindYourWords/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	48 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/prompts/2026-10-29-prompt-TOOL-dMindYourWords-1-fix-brief.md	119 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/prompts/2026-10-29-prompt-TOOL-dMindYourWords-1-fix-brief.md	17 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dMindYourWords/prompts/2026-10-29-prompt-TOOL-dMindYourWords-1-fix-brief.md	4 files	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -11825,15 +11790,6 @@ memory/builds/dOrderedCharter/build/2026-11-09-build-PLAY-dOrderedCharter-4-1-bu
 memory/builds/dOrderedCharter/build/2026-11-09-build-PLAY-dOrderedCharter-4-1-builder-return.md	23274 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/build/2026-11-09-build-PLAY-dOrderedCharter-8-1-builder-return.md	23279 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/build/2026-11-09-build-PLAY-dOrderedCharter-8-deviation-82.md	23279 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	1,438 citations	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	216 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	30 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	30 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	32 KiB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	44 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	551 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	64 B	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	80 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-10-23-prompt-PLAY-dOrderedCharter-1-spec-brief.md	32 KiB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-10-23-prompt-PLAY-dOrderedCharter-1-spec-brief.md	64 B	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-10-24-prompt-PLAY-dOrderedCharter-1-parents-reground.md	1,000 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -12050,9 +12006,6 @@ memory/builds/dPlacedRequest/build/2026-11-05-build-TOOL-dPlacedRequest-1-parent
 memory/builds/dPlacedRequest/build/2026-11-05-build-TOOL-dPlacedRequest-1-parents-crosscheck.md	6 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dPlacedRequest/build/2026-11-21-build-TOOL-dPlacedRequest-4-red-fix-39.md	25 lines	1	c2a407b0390f3d57a118b58e376c326aeb207c13	seeded
 memory/builds/dPlacedRequest/build/2026-11-21-build-TOOL-dPlacedRequest-4-red-fix-39.md	268 files	1	c2a407b0390f3d57a118b58e376c326aeb207c13	seeded
-memory/builds/dPlacedRequest/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	334 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dPlacedRequest/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	6 calls	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dPlacedRequest/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	69 specs	1	c2a407b0390f3d57a118b58e376c326aeb207c13	seeded
 memory/builds/dPlacedRequest/prompts/2026-10-25-prompt-TOOL-dPlacedRequest-1-fix-brief.md	21 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dPlacedRequest/prompts/2026-10-25-prompt-TOOL-dPlacedRequest-1-owner-review-until-no-high.md	3 units	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dPlacedRequest/prompts/2026-10-25-prompt-TOOL-dPlacedRequest-1-parents-crosscheck.md	20 units	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -12256,8 +12209,6 @@ memory/builds/dRankedPlan/build/2026-10-28-build-TOOL-dRankedPlan-82-runlog-9fd8
 memory/builds/dRankedPlan/build/2026-10-28-build-TOOL-dRankedPlan-83-deviation-831.md	300 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/build/2026-10-28-build-TOOL-dRankedPlan-83-deviation-831.md	830 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/build/2026-11-05-build-TOOL-dRankedPlan-1-parents-crosscheck.md	6 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRankedPlan/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	24 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRankedPlan/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	81 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/prompts/2026-10-26-prompt-TOOL-dRankedPlan-1-fix-brief.md	16 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/prompts/2026-10-26-prompt-TOOL-dRankedPlan-1-repin-brief.md	16 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/prompts/2026-10-26-prompt-TOOL-dRankedPlan-1-spec-brief.md	120 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -12791,7 +12742,6 @@ memory/builds/dSafePassage/build/2026-11-01-build-TOOL-dSafePassage-97-ledger.md
 memory/builds/dSafePassage/build/2026-11-01-build-TOOL-dSafePassage-98-ledger.md	7 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/build/2026-11-01-build-TOOL-dSafePassage-99-ledger.md	43 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/build/2026-11-01-build-TOOL-dSafePassage-99-ledger.md	7 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	100 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-23-prompt-TOOL-dSafePassage-1-spec-brief.md	428 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-24-prompt-TOOL-dSafePassage-1-dgroundrules-reground.md	44847 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-24-prompt-TOOL-dSafePassage-1-owner-forks.md	165 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -13161,7 +13111,6 @@ memory/builds/dScopedBuild/build/2026-11-03-build-TOOL-dScopedBuild-1-parents-cr
 memory/builds/dScopedBuild/build/2026-11-03-build-TOOL-dScopedBuild-1-parents-crosscheck.md	2 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dScopedBuild/build/2026-11-03-build-TOOL-dScopedBuild-1-parents-crosscheck.md	28037 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dScopedBuild/build/2026-11-03-build-TOOL-dScopedBuild-1-parents-crosscheck.md	32 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dScopedBuild/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	34 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dScopedBuild/prompts/2026-11-01-prompt-TOOL-dScopedBuild-1-fix-brief.md	15 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dScopedBuild/prompts/2026-11-01-prompt-TOOL-dScopedBuild-1-fix-brief.md	29354 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dScopedBuild/prompts/2026-11-01-prompt-TOOL-dScopedBuild-1-owner-stop-chain.md	2 units	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -13461,10 +13410,6 @@ memory/builds/dShippedRelease/build/2026-11-03-build-DEPL-dShippedRelease-1-pare
 memory/builds/dShippedRelease/build/2026-11-03-build-DEPL-dShippedRelease-1-parents-crosscheck.md	20 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/build/2026-11-03-build-DEPL-dShippedRelease-1-parents-crosscheck.md	39593 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/build/2026-11-03-build-DEPL-dShippedRelease-1-parents-crosscheck.md	6 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dShippedRelease/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	126 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dShippedRelease/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	163 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dShippedRelease/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	73 files	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dShippedRelease/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	990 commits	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md	49152 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md	6 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-reground.md	9 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -13607,7 +13552,6 @@ memory/builds/dTendedCadence/build/2026-11-01-build-TOOL-dTendedCadence-13-devia
 memory/builds/dTendedCadence/build/2026-11-01-build-TOOL-dTendedCadence-5-reuse-scout-c.md	105 calls	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTendedCadence/build/2026-11-03-build-TOOL-dTendedCadence-1-parents-crosscheck.md	2 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTendedCadence/build/2026-11-03-build-TOOL-dTendedCadence-1-parents-crosscheck.md	6 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTendedCadence/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	58 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTendedCadence/prompts/2026-11-01-prompt-TOOL-dTendedCadence-1-fix-brief.md	13 files	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTendedCadence/prompts/2026-11-01-prompt-TOOL-dTendedCadence-1-fix-brief.md	18 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTendedCadence/prompts/2026-11-01-prompt-TOOL-dTendedCadence-1-owner-stop-chain.md	15 units	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -13786,17 +13730,6 @@ memory/builds/dTotalRecall/build/2026-11-05-build-TOOL-dTotalRecall-1-reground-r
 memory/builds/dTotalRecall/build/2026-11-05-build-TOOL-dTotalRecall-1-reground-returns.md	29821 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTotalRecall/build/2026-11-05-build-TOOL-dTotalRecall-1-reground-returns.md	49152 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTotalRecall/build/2026-11-26-build-TOOL-dTotalRecall-123-map-replay-verdict.md	30748 bytes	1	2d94dd3b952200222d74d2cd7766bda5d88fb498	widened:2026-11-26-build-TOOL-dTotalRecall-125-widen-41
-memory/builds/dTotalRecall/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	1 MB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTotalRecall/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	1,000 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTotalRecall/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	1,436 records	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTotalRecall/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	103 specs	1	2d94dd3b952200222d74d2cd7766bda5d88fb498	widened:2026-11-26-build-TOOL-dTotalRecall-125-widen-41
-memory/builds/dTotalRecall/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	30 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTotalRecall/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	32,768 B	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTotalRecall/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	33 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTotalRecall/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	40 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTotalRecall/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	478 MB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTotalRecall/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	54 MB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTotalRecall/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	83 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTotalRecall/prompts/2026-10-26-prompt-TOOL-dTotalRecall-1-parents-crosscheck.md	13 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTotalRecall/prompts/2026-10-26-prompt-TOOL-dTotalRecall-1-parents-crosscheck.md	30 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTotalRecall/prompts/2026-10-26-prompt-TOOL-dTotalRecall-1-parents-crosscheck.md	59 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -14007,9 +13940,6 @@ memory/builds/dTrueNorth/build/2026-10-22-build-TOOL-dTrueNorth-1-departures-bui
 memory/builds/dTrueNorth/build/2026-10-22-build-TOOL-dTrueNorth-1-runlog-2766a930.md	90575s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTrueNorth/build/2026-10-22-build-TOOL-dTrueNorth-12-deviation-21.md	25 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTrueNorth/build/2026-10-22-build-TOOL-dTrueNorth-33-deviation-41.md	71 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTrueNorth/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	105 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTrueNorth/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	30 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTrueNorth/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	34 records	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTrueNorth/prompts/2026-10-21-prompt-TOOL-dTrueNorth-1-spec-brief.md	3 calls	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTrueNorth/prompts/2026-10-21-prompt-TOOL-dTrueNorth-13-divergence-brief.md	7 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTrueNorth/prompts/2026-10-22-prompt-TOOL-dTrueNorth-12-divergence-brief.md	7 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -14232,10 +14162,6 @@ memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-96
 memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md	6 files	1	a196a58cf206f7729dadf1037dfd6edfd351b6f3	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-81
 memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-acceptance-ledger.md	91 rows	1	efe870414eeef87974bd32fbce1b69c14c0a8d87	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-80
 memory/builds/dWellOiledMachine/build/2026-12-18-build-TOOL-dWellOiledMachine-969-deviation-1270.md	0 lines	1	efe870414eeef87974bd32fbce1b69c14c0a8d87	widened:2026-12-18-build-TOOL-dWellOiledMachine-969-widen-80
-memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	13 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	140 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	174 specs	1	db3946d059de03238dad23461595f550054ba894	widened:2026-12-20-build-TOOL-dWellOiledMachine-1019-widen-104
-memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	32 KiB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md	32 KiB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md	49152 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-27-prompt-TOOL-dWellOiledMachine-1-owner-raise-ceilings.md	300 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -14495,12 +14421,6 @@ memory/builds/dWitnessedBar/build/2026-10-26-build-TOOL-dWitnessedBar-1-reground
 memory/builds/dWitnessedBar/build/2026-10-26-build-TOOL-dWitnessedBar-1-reground-returns.md	28836 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWitnessedBar/build/2026-10-26-build-TOOL-dWitnessedBar-1-reground-returns.md	30282 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWitnessedBar/build/2026-10-26-build-TOOL-dWitnessedBar-1-reground-returns.md	32681 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWitnessedBar/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	140 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWitnessedBar/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	21 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWitnessedBar/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	23,494 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWitnessedBar/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	28,066 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWitnessedBar/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	9 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWitnessedBar/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	93 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWitnessedBar/prompts/2026-10-25-prompt-TOOL-dWitnessedBar-1-parents-crosscheck.md	20 units	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWitnessedBar/prompts/2026-10-25-prompt-TOOL-dWitnessedBar-1-spec-brief.md	142 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWitnessedBar/prompts/2026-10-25-prompt-TOOL-dWitnessedBar-1-spec-brief.md	49152 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded

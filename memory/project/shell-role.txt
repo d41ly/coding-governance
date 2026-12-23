@@ -14,7 +14,7 @@ skills/session-kickoff/card-store.fixture.sh	1021	e5bbc4e3fa1814889739855e3a0a03
 skills/session-kickoff/manifest-check.sh	3164	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 skills/session-kickoff/manifest-check.test.sh	2105	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/branch-reconcile/adopt-branch-reconcile.sh	106	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/chain-packet.test.sh	531	bc426086d646ba75b49d6a8bd58c715d1f1fb559	widened:2026-12-22-build-TOOL-dClosedLoop-1-widen-2
+tools/chain-packet.test.sh	732	7ce3543243661df3b2784646eff32dbf5512d3a7	widened:2026-12-23-build-TOOL-aUntrackedPacket-1-widen-1
 tools/check-agent-cap-restatement.sh	78	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/check-agent-cap-restatement.test.sh	368	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/check-dead-paths.sh	312	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
@@ -35,7 +35,7 @@ tools/check-playbook-parity.sh	347	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seed
 tools/check-playbook-parity.test.sh	420	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/check-remote-literals.sh	68	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/check-remote-literals.test.sh	178	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
-tools/check-spec-tokens.test.sh	2105	dc226c438bc1d0a6b89db63df55b4f9e4f38fe0b	widened:2026-12-23-build-TOOL-aScopedCheck-1-widen-2
+tools/check-spec-tokens.test.sh	2110	dc226c438bc1d0a6b89db63df55b4f9e4f38fe0b	widened:2026-12-23-build-TOOL-aScopedCheck-1-widen-2
 tools/check-template-size.sh	336	99c65d5e352d061e856a81d01d00f3454294071c	widened:2026-11-20-build-TOOL-dWitnessedBar-51-widen-1
 tools/check-template-size.test.sh	297	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/check-testsuite-counts.sh	85	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded

@@ -16140,7 +16140,6 @@ memory/builds/dConvergedCharter/build/2026-11-04-build-PLAY-dConvergedCharter-1-
 memory/builds/dConvergedCharter/build/2026-11-04-build-PLAY-dConvergedCharter-38-deviation-381.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dConvergedCharter/build/2026-11-04-build-PLAY-dConvergedCharter-39-deviation-391.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dConvergedCharter/build/2026-11-04-build-PLAY-dConvergedCharter-40-deviation-401.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dConvergedCharter/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	tools/unattended/unattended.sh:111	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dConvergedCharter/prompts/2026-11-03-prompt-PLAY-dConvergedCharter-1-spec-brief.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dConvergedCharter/prompts/2026-11-04-prompt-PLAY-dConvergedCharter-11-fold-brief.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dConvergedCharter/prompts/2026-11-04-prompt-PLAY-dConvergedCharter-11-r4-fold-brief.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -22317,7 +22316,6 @@ memory/builds/dLinkedLibrary/build/2026-12-15-build-TOOL-dLinkedLibrary-7-red-fi
 memory/builds/dLinkedLibrary/build/2026-12-15-build-TOOL-dLinkedLibrary-7-red-fix-53.md	HYGIENE check 31	1	06d56e3dbec3272bfada1600d7565cefb28055d4	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-36
 memory/builds/dLinkedLibrary/build/2026-12-15-build-TOOL-dLinkedLibrary-7-red-fix-54.md	HYGIENE check 31	1	06d56e3dbec3272bfada1600d7565cefb28055d4	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-36
 memory/builds/dLinkedLibrary/build/2026-12-15-build-TOOL-dLinkedLibrary-7-red-fix-55.md	HYGIENE check 31	1	06d56e3dbec3272bfada1600d7565cefb28055d4	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-36
-memory/builds/dLinkedLibrary/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	HYGIENE check 19	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md	HYGIENE check 3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md	check-unattended.sh:211	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -24694,7 +24692,6 @@ memory/builds/dPlacedRequest/build/2026-10-25-build-TOOL-dPlacedRequest-64-devia
 memory/builds/dPlacedRequest/build/2026-11-05-build-TOOL-dPlacedRequest-1-crosscheck-returns.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dPlacedRequest/build/2026-11-05-build-TOOL-dPlacedRequest-1-parents-crosscheck.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dPlacedRequest/build/2026-11-21-build-TOOL-dPlacedRequest-1-departures-build.md	BUILD-METHOD M4	1	c2a407b0390f3d57a118b58e376c326aeb207c13	seeded
-memory/builds/dPlacedRequest/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	tools/unattended/unattended.sh:852	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dPlacedRequest/prompts/2026-10-25-prompt-TOOL-dPlacedRequest-1-fix-brief.md	HYGIENE check 12	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dPlacedRequest/prompts/2026-10-25-prompt-TOOL-dPlacedRequest-1-fix-brief.md	HYGIENE check 25	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dPlacedRequest/prompts/2026-10-25-prompt-TOOL-dPlacedRequest-1-spec-brief.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -30561,7 +30558,6 @@ memory/builds/dShippedRelease/build/2026-11-01-build-DEPL-dShippedRelease-1-depa
 memory/builds/dShippedRelease/build/2026-11-01-build-DEPL-dShippedRelease-144-token-fix-return.md	tools/check-spec-tokens.py:1104	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/build/2026-11-01-build-DEPL-dShippedRelease-144-token-fix-return.md	tools/check-spec-tokens.py:1500	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/build/2026-11-01-build-DEPL-dShippedRelease-49-round2-disposal-brief.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dShippedRelease/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	tools/govkit/govkit.py:2162	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md	check-unattended.sh:4415	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md	drift_report.py:3197	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -35101,8 +35097,6 @@ memory/builds/dWellOiledMachine/build/2026-12-21-build-TOOL-dWellOiledMachine-10
 memory/builds/dWellOiledMachine/build/2026-12-21-build-TOOL-dWellOiledMachine-1015-widen-109.md	lib-unattended.sh:1186	1	ddd5c5bdad0cbb93c336ef81e28ed952b3ccc53c	widened:2026-12-21-build-TOOL-dWellOiledMachine-1015-widen-109
 memory/builds/dWellOiledMachine/build/2026-12-21-build-TOOL-dWellOiledMachine-1015-widen-109.md	tools/policy/catalogue.toml:491	1	ddd5c5bdad0cbb93c336ef81e28ed952b3ccc53c	widened:2026-12-21-build-TOOL-dWellOiledMachine-1015-widen-109
 memory/builds/dWellOiledMachine/build/2026-12-21-build-TOOL-dWellOiledMachine-1015-widen-109.md	unattended.sh:13413	1	ddd5c5bdad0cbb93c336ef81e28ed952b3ccc53c	widened:2026-12-21-build-TOOL-dWellOiledMachine-1015-widen-109
-memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	resume-tick.sh:385	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	tools/workflows/unattended-build.js:49-61	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md	.claude/roles.json:43	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md	check_policy.py:4289-4304	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -35914,7 +35908,6 @@ memory/builds/dWitnessedBar/build/2026-11-22-build-TOOL-dWitnessedBar-1-widen-31
 memory/builds/dWitnessedBar/build/2026-11-22-build-TOOL-dWitnessedBar-1-widen-31.md	HYGIENE check 15	1	c99ffb318f0140622dd779af68bc9edde1a0a2dd	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-32
 memory/builds/dWitnessedBar/build/2026-11-22-build-TOOL-dWitnessedBar-1-widen-32.md	HYGIENE check 13	1	c99ffb318f0140622dd779af68bc9edde1a0a2dd	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-32
 memory/builds/dWitnessedBar/build/2026-11-22-build-TOOL-dWitnessedBar-1-widen-32.md	HYGIENE check 15	1	c99ffb318f0140622dd779af68bc9edde1a0a2dd	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-32
-memory/builds/dWitnessedBar/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	tools/unattended/stop-guard.js:111	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWitnessedBar/prompts/2026-10-25-prompt-TOOL-dWitnessedBar-1-owner-review-stop.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWitnessedBar/prompts/2026-10-25-prompt-TOOL-dWitnessedBar-1-spec-brief.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWitnessedBar/prompts/2026-10-25-prompt-TOOL-dWitnessedBar-1-spec-brief.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded

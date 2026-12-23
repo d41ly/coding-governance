@@ -188,17 +188,17 @@ key, read across their line wraps.
          does not end in `.sh`, and a source command outside the acceptance section. A prose
          sentence spelling a dot, a space and a bare `.sh` name at a command position reads as a
          source; waive it by its operand.
-  packet the packet join: every chain build whose run is LIVE in this tree, one holding a tracked
-         packet `memory/builds/<slug>/prompts/*-prompt-<id>-packet.md` and a `RUN.md` whose last
-         `phase:` line is not LANDED, ABORTED or LANDING -> the packet instrument's own
-         `--check <slug>`, run from the root; any exit but 0 is a hit whose token is the slug and
-         whose reason carries the instrument's summary line, its first line of output
-         (TOOL-dGroundRules-63). The instrument is the one tracked `*-build-<id>-packet.py` under the
-         dClosedLoop build's `build/` folder and `<id>` is read from its name, so no spec id is
-         spelled here. None tracked, the join prints that it is off and grades nothing; more than
-         one refuses. When `chain-packet.py` sits beside this file the check runs through that
-         front door, which hands the same arguments to the instrument's own `main`, and the reason
-         keeps its words (TOOL-aBatchedPacket-1). The checks run side by side, at most four at once,
+  packet the packet join: every chain build whose run is LIVE in this tree, one a `slug` row of the
+         chain registry `memory/project/chain.toml` names and whose `RUN.md` holds a last `phase:`
+         line that is not LANDED, ABORTED or LANDING -> the packet instrument's own `--check <slug>`,
+         run from the root, which renders the packet afresh, since no commit holds one; any exit but 0
+         is a hit on that `RUN.md`, whose token is the slug and whose reason carries the instrument's
+         summary line, its first line of output (TOOL-dGroundRules-63, TOOL-aUntrackedPacket-1). The
+         instrument is the one tracked `*-build-<id>-packet.py` under the dClosedLoop build's `build/`
+         folder. None tracked, the join prints that it is off and grades nothing; more than one
+         refuses, and so does a registry that is absent, does not parse or names no build. When
+         `chain-packet.py` sits beside this file the check runs through that front door, which hands
+         the same arguments to the instrument's own `main`, and the reason keeps its words (TOOL-aBatchedPacket-1). The checks run side by side, at most four at once,
          and their hits keep the packets' order. SPEC_TOKENS_PACKETS_OF below names the one build whose
          packet is checked. Its line prints on every run. What it does NOT see: a LANDING record's packet,
          because deriving LANDED asks the remote and a join on an unguarded leg reads no network; a
@@ -344,6 +344,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tomllib
 
 # The read filter (TOOL-aLightenedLoop-3 S3), INLINED byte-identically from the canonical copy named
 # on its marker line and gated by the resolve-python self-test; the policy kit carries it too.
@@ -1924,9 +1925,10 @@ WONTDO_STATUS = re.compile(r"^\*\*Status:\*\*\s*WONTDO", re.M)
 
 
 # THE PACKET JOIN (TOOL-dGroundRules-63). The instrument is DERIVED from the one tracked file this
-# shape matches, and the packet's id from its name: spelling the id would cite a live spec from
-# product source.
-PACKET_INSTRUMENT = re.compile(r"memory/builds/dClosedLoop/build/[^/]*-build-([^/]+)-packet\.py")
+# shape matches: spelling its id would cite a live spec from product source. Its builds are the
+# registry's `slug` rows (TOOL-aUntrackedPacket-1).
+PACKET_INSTRUMENT = re.compile(r"memory/builds/dClosedLoop/build/[^/]*-build-[^/]+-packet\.py")
+CHAIN_REGISTRY = "memory/project/chain.toml"
 # TOOL-aBatchedPacket-1: the instrument's front door, run in its place when it sits beside this file.
 PACKET_DOOR = "chain-packet.py"
 PACKET_WORKERS = 4   # packets, or --run-checks children, run at once (TOOL-dLightToll-5)
@@ -1936,10 +1938,11 @@ RUN_PHASE = re.compile(r"^phase: (\S+)", re.M)
 
 def scan_live_packets(root, files, only=""):
     """(hits, live, checked, unchecked) over every chain build whose run is live, or None with no
-    instrument tracked. More than one instrument tracked is a ValueError: picking one would grade by
-    accident. With `only` set, that build's packet alone is checked and `unchecked` is the set of the
-    other live slugs (TOOL-dLightToll-5 S1). The checks run side by side and the hits keep the packets'
-    order. Each adds a `packet` line to the input record before the pool starts, so `--input-key`
+    instrument tracked. The builds are the chain registry's, since no packet is tracked. More than one
+    instrument tracked, or a registry naming no build, is a ValueError: picking one would grade by
+    accident, and an empty chain would read as no live run. With `only` set, that build's packet alone
+    is checked and `unchecked` is the set of the other live slugs (TOOL-dLightToll-5 S1). The checks run
+    side by side and the hits keep the slugs' order. Each adds a `packet` line to the input record before the pool starts, so `--input-key`
     refuses that record: a replay would render the packet again, and the threads share the trace's
     unlocked `depth`, which must never decide a key."""
     inst = sorted(f for f in files if PACKET_INSTRUMENT.fullmatch(f))
@@ -1947,15 +1950,13 @@ def scan_live_packets(root, files, only=""):
         return None
     if len(inst) > 1:
         raise ValueError(f"{len(inst)} tracked files match the packet instrument's shape: {', '.join(inst)}")
-    serves = PACKET_INSTRUMENT.fullmatch(inst[0]).group(1)
-    shape = re.compile(rf"memory/builds/([^/]+)/prompts/[^/]*-prompt-{re.escape(serves)}-packet\.md")
-    packets = {}
-    for f in sorted(files):
-        m = shape.fullmatch(f)
-        if m:
-            packets.setdefault(m.group(1), f)
+    registry = root / CHAIN_REGISTRY
+    rows = tomllib.loads(registry.read_text(encoding="utf-8")).get("build") if registry.is_file() else None
+    slugs = sorted({r["slug"] for r in rows or () if isinstance(r, dict) and isinstance(r.get("slug"), str)})
+    if not slugs:
+        raise ValueError("the registry " + ("names no chain build" if registry.is_file() else "does not exist"))
     todo, live, unchecked = [], 0, set()
-    for slug, packet in packets.items():
+    for slug in slugs:
         run_md = root / "memory" / "builds" / slug / "RUN.md"
         if not run_md.is_file():
             continue
@@ -1967,16 +1968,17 @@ def scan_live_packets(root, files, only=""):
             unchecked.add(slug)
             continue
         door = HERE / PACKET_DOOR
-        todo.append((slug, packet, [sys.executable, str(door) if door.is_file() else inst[0], "--check", slug]))
+        todo.append((slug, f"memory/builds/{slug}/RUN.md",
+                     [sys.executable, str(door) if door.is_file() else inst[0], "--check", slug]))
         add_input_line("packet", slug=slug)
     with concurrent.futures.ThreadPoolExecutor(max_workers=PACKET_WORKERS) as pool:
         done = list(pool.map(lambda t: subprocess.run(t[2], cwd=root, capture_output=True), todo))
     hits = []
-    for (slug, packet, _argv), p in zip(todo, done):
+    for (slug, where, _argv), p in zip(todo, done):
         if p.returncode:
             out = p.stdout.decode("utf-8", "replace").replace("\r\n", "\n").splitlines()
             summary = out[0] if out else "(no output)"
-            hits.append((packet, "packet", slug, f"packet.py --check exited {p.returncode}: {summary}"))
+            hits.append((where, "packet", slug, f"packet.py --check exited {p.returncode}: {summary}"))
     return hits, live, len(todo), unchecked
 
 
@@ -2629,7 +2631,8 @@ def main(argv):
     try:
         pk = scan_live_packets(root, files, only) if named_specs is None else None
     except ValueError as exc:
-        print(f"spec-tokens: REFUSING — the packet join cannot name its instrument: {exc}")
+        print(f"spec-tokens: REFUSING — the packet join cannot name its instrument, or its builds from "
+              f"{CHAIN_REGISTRY}: {exc}")
         return 1
     if pk is not None:
         hits += pk[0]
