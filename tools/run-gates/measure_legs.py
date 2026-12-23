@@ -2674,7 +2674,7 @@ def test_tick_members(tmp):
     during a real scan: the rows are planted."""
     real = load_process_monitor()
     root_a, child_a, orphan_a, root_b, orphan_b = 9000100, 9000101, 9000102, 9000200, 9000202
-    bar = "bash tools/run-gates/run-gates.sh"
+    bar = "bash lib9/runner.sh"
     run_dir = os.path.join(tmp, "tick-members")
     os.mkdir(run_dir)
 
@@ -2723,7 +2723,7 @@ def test_tick_members(tmp):
                                                     CensusRefused=real.census.CensusRefused),
                              reap=real.reap, scope=real.scope)
         ctx = {"api": api, "pm": pm, "opts": SimpleNamespace(stall_window=8, stall_cpu=0.5), "run_dir": run_dir,
-               "ticks": [], "tokens": ["tools/run-gates/run-gates.sh"], "census_every": 5}
+               "ticks": [], "tokens": ["lib9/runner.sh"], "census_every": 5}
         out, foreign, refused = io.StringIO(), [], []
         real_spawn = globals()["measure_spawn_us"]
         globals()["measure_spawn_us"] = lambda *_a: None
