@@ -1,6 +1,6 @@
 # TOOL-dMendedMail-10 — the act a post is made under joins its message id as the ninth field
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 2 · closes TOOL-dWellOiledMachine-131 · ratified 2026-12-23
+**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 2 · closes TOOL-dWellOiledMachine-131 · ratified 2026-12-23
 
 <!-- gen:spec-records -->
 
@@ -13,6 +13,8 @@
 | [2026-12-23-prompt-TOOL-dMendedMail-10-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-10-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-10-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-10-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-10-4-builder.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-10-4-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedMail-10-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-10-5-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedMail-10-6-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-10-6-spec-writer.md) | log | — |
 
 <!-- /gen:spec-records -->
 
@@ -194,6 +196,8 @@ No function, file, key or verb is minted. `derive_message_id` gains the return c
 - `tools/unattended/VERBS.template.md`: the act sentence of the `--mail` entry
 - `memory/guides/UNATTENDED-VERBS.md`: its installed copy, the same bytes
 - `help/loop.md`: the id clause of the mail paragraph
+- `memory/map/generated/symbols.json`: written by its generator, one row, for the `derive_message_id`
+  the new arm plants in `tools/unattended/unattended.test.sh`
 
 ### Alternatives rejected
 
@@ -332,6 +336,8 @@ by AC4 at this unit's build and by nothing after it.
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-23 · §4 · folds `2026-12-23-build-TOOL-dMendedMail-10-deviation-4`, Files touched
+  naming the regenerated `symbols.json` with the one row of the arm's planted function.
 
 ## 10. Reuse audit
 

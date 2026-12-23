@@ -1,6 +1,6 @@
 # TOOL-dMendedMail-7 — the guard fixtures' conflicting merges run under the fixture git identity
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 1 · closes TOOL-dTrackedAtlas-14
+**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 1 · closes TOOL-dTrackedAtlas-14
 
 <!-- gen:spec-records -->
 
@@ -13,6 +13,8 @@
 | [2026-12-23-prompt-TOOL-dMendedMail-7-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-7-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-7-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-7-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-7-4-builder.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-7-4-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedMail-7-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-7-5-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedMail-7-6-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-7-6-spec-writer.md) | log | — |
 
 <!-- /gen:spec-records -->
 
@@ -95,9 +97,11 @@ is blob `4cd8d0281307`, both unchanged at `e63f57de`.
 
 The candidate predicate is a `read_git` call whose git subcommand writes a commit or a merge, run
 over `tools/` with `grep -nE 'read_git\([^)]*"(merge|commit|rebase|cherry-pick|revert|am|tag|stash|pull)"'`.
-Beyond the five guard sites it prints six lines. Three are reads that write nothing, the two
-`check-attr merge` calls in `tools/loop/budget.py` and the `stash list` call in
-`tools/branch-reconcile/branch_reconcile.py`. The other three write, and none is in this class:
+Beyond the five guard sites it prints eight lines. Five are reads that write nothing: the two
+`check-attr merge` calls in `tools/loop/budget.py`, the `stash list` call in
+`tools/branch-reconcile/branch_reconcile.py`, and two `git log` calls whose `r["commit"]` subscript
+the pattern matches, at `tools/loop/loop_transition.py@548c1061a17c:714` and
+`tools/loop/position.py@b2a0028fabea:1018`. The other three write, and none is in this class:
 
 | Site | Why it is not this defect |
 |---|---|
@@ -151,6 +155,8 @@ call the fix must reach.
 
 - `tools/loop/loop_witness.py`
 - `tools/loop/guard.py`
+- `memory/map/generated/symbols.json`, written by its generator, with the one row of
+  `read_fixture_git`
 
 ## 5. Acceptance criteria
 
@@ -177,7 +183,10 @@ call the fix must reach.
 
 ## 6. Gates
 
-`memory hygiene` · `lexicon naming predicates` · `line length`
+`memory hygiene` · `lexicon naming predicates` · `line length` · `recall floor` · `recall floor arms`
+
+The guard join over Files touched owes `recall floor` and `recall floor arms`, from the regenerated
+`symbols.json` under `memory/`.
 
 The suites these files feed are `loop guard fixtures` and `loop computed witness`. They are held
 suites, run only on the owner's typed `slow suites:` line and named OWED at the close otherwise.
@@ -190,3 +199,7 @@ none
 ## 8. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-23 · §4 · §6 · folds `2026-12-23-build-TOOL-dMendedMail-7-deviation-1`, the class
+  grep's count of eight lines beyond the guard sites, five of them reads, and
+  `2026-12-23-build-TOOL-dMendedMail-7-deviation-2`, Files touched naming the regenerated
+  `symbols.json` and §6 the two legs its guard join then owes.

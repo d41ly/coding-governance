@@ -14,7 +14,7 @@ the composition at HEAD, so before this commit it was read in a scratch clone of
 - AC2 — `bash second-pass.sh <empty dir>` — the three `--review` calls and the `--trigger` call exited 1, 0, 1, 1
   with, in order, `derive --disposition promote, and this call names fold`; `BOUNDED` and `disposition fold`; `this
   subject already carries a terminal review round`; `--trigger takes no subject whose review loop already ended`.
-  The row count printed `1`, in 17 s. With the body of `check_review_ended` replaced by `return 1` in the scratch
+  The row count printed `1`, in 17 s (PINNED, node d, 2026-12-23). With the body of `check_review_ended` replaced by `return 1` in the scratch
   clone, the terminal refusal was gone, the trigger call exited 0 and printed a pin line, and the third call was
   stopped by the rework budget instead, which cannot read claims in a repository with no remote.
 - AC3 — the `python -c` command of section 6 — printed `['next-round', 'released', 'at-bound', 'probe'] True

@@ -284,7 +284,7 @@ The old note follows `Earlier:` with its own `plants=34` token removed, so the r
   cost: 57 seconds, PINNED as the worst of three runs on 2026-12-23.
 - **AC5** — When `git grep -nE "% read_build_records\(\)\.ID[,)]" -- tools` runs, it prints nothing and
   exits 1.
-  Red when: either site still formats the bare `ID`, which prints `tools/loop/placement.py:303` and
+  Red when: either site still formats the bare `ID`, which prints `tools/loop/placement.py@1f9ee891:303` and
   `:836` at base.
 - **AC6** — When
   `grep -nP "^loop placement fixtures\t524\t\tPINNED reading 349s on the runner, run 51049694464" tools/run-gates/selftest-budgets.txt`

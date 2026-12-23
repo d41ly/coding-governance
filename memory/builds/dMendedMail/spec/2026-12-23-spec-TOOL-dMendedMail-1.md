@@ -1,15 +1,18 @@
 # TOOL-dMendedMail-1 — the loop fixtures' foreign builds take grammar slugs from one source
 
-**Status:** CLOSED · rev-3 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 1 · closes TOOL-dWellOiledMachine-1018 TOOL-aTetheredBrood-30 TOOL-dBoundRoles-102 · advances TOOL-aTetheredBrood-27 TOOL-dBoundRoles-98 TOOL-aTetheredBrood-31
+**Status:** CLOSED · rev-4 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 1 · closes TOOL-dWellOiledMachine-1018 TOOL-aTetheredBrood-30 TOOL-dBoundRoles-102 · advances TOOL-aTetheredBrood-27 TOOL-dBoundRoles-98 TOOL-aTetheredBrood-31
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-dMendedMail-1-deviation-9.md](../build/2026-12-23-build-TOOL-dMendedMail-1-deviation-9.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-1-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-1-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-1-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-1-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-1-4-builder.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-1-4-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedMail-1-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-1-5-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedMail-1-6-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-1-6-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-1-brief.md) | research | TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 TOOL-dMendedMail-15 |
 
 <!-- /gen:spec-records -->
@@ -117,8 +120,9 @@ and `tools/unattended/unattended.sh` is `7de7ef2f72af`.
   `acks-refused-` plants held. `acks-landed`, `acks-confirmed`, `acks-superseded`, `acks-failed`,
   `acks-takeover` and `acks-withdrawn` read their rows `open`, then exited 1, because each real ack
   post printed `door — refused · refs/gov/mail/tFix/a/s-notice · no-binding`.
-  `chain-two-dependents` printed its sent read of 4 rows and its refused `build:` read, then exited
-  1 on four acks exiting 2. `notices-two-dependents` still raised `KeyError: 'relations'`.
+  `chain-two-dependents` printed its sent read of 4 rows (PINNED, node d, 2026-12-23) and its
+  refused `build:` read, then exited 1 on four acks exiting 2. `notices-two-dependents` still raised
+  `KeyError: 'relations'`.
 
 ### The forged build, and `9x`
 
@@ -285,6 +289,8 @@ none
 - rev-3 · 2026-12-23 · §3 · the external hand-off for the seven ack plants folds into the hands-off
   edge to `TOOL-dMendedMail-3`, whose rev-3 S4 binds their session and whose AC17 to AC23 observe
   them held.
+- rev-4 · 2026-12-23 · §4 · folds `2026-12-23-build-TOOL-dMendedMail-1-deviation-9`, the pin on the
+  row count of the sent read `chain-two-dependents` printed.
 
 ## 9. Reuse audit
 
