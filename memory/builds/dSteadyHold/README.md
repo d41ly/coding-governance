@@ -2,7 +2,7 @@
 slug: dSteadyHold
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-23
-ids:
+ids: TOOL-dSteadyHold-1
 status: OPEN
 authorized-by: slug
 asks: TOOL-aBriskPreflight-15 TOOL-aLevelledCopy-16 TOOL-aNamedWedge-3 TOOL-aPairedSlots-18 TOOL-aPrimedIndex-13 TOOL-aTetheredBrood-26 TOOL-dBoundRoles-103 TOOL-dCalibratedLens-51 TOOL-dQuietDisk-48 TOOL-dTotalRecall-101 TOOL-dTrueNorth-100 TOOL-dTrueNorth-102..103
@@ -27,20 +27,36 @@ Run 51049694464, the daily held job at dcfa9270, reds ten self-test suites of th
 - This README carries no grant key, so it grants nothing that a spec does not.
 - A red is fixed in its own kit, or classed runner environment with the log line that shows it; no suite is waived.
 - The held suites run only on the owner's typed `slow suites:`; until then each is named owed.
+- M2 at 28741c30: units 1 to 10 MISSING, one suite or one mechanism each; no spec audit (owner, 2026-12-23).
 
 ## Parked decisions
 
 <!-- roster:units -->
+
+| # | Unit | Status | Mechanism |
+|---|---|---|---|
+| 1 | `TOOL-dSteadyHold-1` | MISSING | memory-hygiene self-test green: its arms match the kit's current conf keys, scaffold render and check 20 (closes TOOL-aBriskPreflight-15, TOOL-aPairedSlots-18, TOOL-aPrimedIndex-13) |
+| 2 | `TOOL-dSteadyHold-2` | MISSING | build-index selftest green: its arms match the renders gen_build_index.py now writes (closes TOOL-dTrueNorth-100) |
+| 3 | `TOOL-dSteadyHold-3` | MISSING | a build scaffold's `status:` key never wedges `--write` once a spec is staged, placed or new (closes TOOL-aNamedWedge-3) |
+| 4 | `TOOL-dSteadyHold-4` | MISSING | spec-tokens self-test green: paths handed between bash and python are native, and the PG1 arms exit 0 (closes TOOL-dTrueNorth-103) |
+| 5 | `TOOL-dSteadyHold-5` | MISSING | branch-reconcile selftest green: one path spelling under an 8.3 TEMP, and a recovery manifest over an existing folder (closes TOOL-dTrueNorth-102) |
+| 6 | `TOOL-dSteadyHold-6` | MISSING | runlog selftest green: every shaped class it renders is declared, the time classes included (closes TOOL-aLevelledCopy-16) |
+| 7 | `TOOL-dSteadyHold-7` | MISSING | drift-audit selftest green: the gate-health fixture copies every module build_records.py imports (closes TOOL-dQuietDisk-48) |
+| 8 | `TOOL-dSteadyHold-8` | MISSING | manifest-check self-test green: its arms match the card verbs and cells the checker now prints (closes TOOL-dCalibratedLens-51) |
+| 9 | `TOOL-dSteadyHold-9` | MISSING | policy fixtures green: the guard-mirror cases seed a census row and commit only what they staged (closes TOOL-dTotalRecall-101) |
+| 10 | `TOOL-dSteadyHold-10` | MISSING | instruction units selftest green: the fixture's row-grammar read and handoff bytes match the current tools (closes TOOL-aTetheredBrood-26, TOOL-dBoundRoles-103) |
+
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
 **Build status:** OPEN · 0 unit(s) · node d · opened 2026-12-23 · streams tooling
+ids TOOL-dSteadyHold-1
 
 <!-- gen:build-units -->
 *No spec under this build carries a status header; the status above is declared in the front matter.*
 <!-- /gen:build-units -->
 
-Records: 0 bound to this build, across 0 record folder(s).
+Records: 1 bound to this build, across 1 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -63,5 +79,6 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
+| briefs | `2026-12-23-prompt-TOOL-dSteadyHold-1-brief.md` |
 | card ref | `refs/gov/builds/dSteadyHold/card` |
 <!-- /gen:build-routes -->
