@@ -5671,6 +5671,7 @@ tools/unattended/unattended.test.sh::run_switch_probe	none	1	a052fc6b1c3de8f630a
 tools/unattended/unattended.test.sh::run_wave	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::runmd	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::same	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::scan_door_calls	none	1	2ad14ea0d06c02b95db9df314c410f8b1500a57e	seeded
 tools/unattended/unattended.test.sh::seed_cf_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::seed_claim	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::seed_claim_row	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

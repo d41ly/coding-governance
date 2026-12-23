@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-37 — the second spec audit's 37 minors: readers that tell a missing input from an empty one, one bounded runner, the retired-key scan's shapes and conf, the card's map cell bounded and never re-derived, and criteria that read what they claim
 
-**Status:** CLOSED · rev-8 · 2026-12-23 · node d · Tier-2 · base 8c395e3c · streams tooling · order 23 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-9 · 2026-12-23 · node d · Tier-2 · base 8c395e3c · streams tooling · order 23 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,11 +16,17 @@
 | [2026-12-23-build-TOOL-dFurnishedOrders-37-deviation-853.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-37-deviation-853.md) | deviation | — |
 | [2026-12-23-build-TOOL-dFurnishedOrders-37-deviation-854.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-37-deviation-854.md) | deviation | — |
 | [2026-12-23-build-TOOL-dFurnishedOrders-37-deviation-855.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-37-deviation-855.md) | deviation | — |
+| [2026-12-23-build-TOOL-dFurnishedOrders-37-red-fix-29.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-37-red-fix-29.md) | red-fix | — |
 | [2026-12-23-build-TOOL-dFurnishedOrders-37-widen-52.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-37-widen-52.md) | widen | — |
+| [2026-12-23-build-TOOL-dFurnishedOrders-37-widen-53.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-37-widen-53.md) | widen | — |
+| [2026-12-23-build-TOOL-dFurnishedOrders-37-widen-54.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-37-widen-54.md) | widen | — |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-58 |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-37-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-37-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-37-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-37-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-37-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-37-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-37-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-37-4-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-37-fold.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-37-fold.md) | research | — |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-37-landed-minors.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-37-landed-minors.md) | research | — |
 | [2026-10-27-review-TOOL-dFurnishedOrders-31-spec-audit-round1.md](../reviews/2026-10-27-review-TOOL-dFurnishedOrders-31-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 |
 
@@ -271,6 +277,9 @@ derive_attended(root, session, build, since, transcripts)
   since given                   -> the source ends " (<count> unparsed)" where the count is above 0
 ```
 
+`scan_owner_turns` of `tools/runlog/extract.py` returns its events and the `untimed` count together, and
+`cmd_turns` prints that count.
+
 ### The posture read
 
 `run_slot_reader` gains two keywords, each off by default, so no landed caller moves. `env` is a mapping
@@ -278,8 +287,10 @@ added to the child's environment: the attendance verb reads the asking session f
 `CLAUDE_CODE_SESSION_ID`. `answers` makes an exit 0 with nothing on stdout and a line on stderr a failed
 run whose why is that line. A run that does not start reads `<script> did not run: <the error>` for every
 caller. `run_posture_reader` puts `<script>: ` before a why that does not already open with the script's
-name, so every cause of unit 34 §4 keeps its words but one: a run that exits non-zero and prints nothing
-reads the runner's `<script> exited <n>`.
+name. The runner reads stderr alone for a failed run, so where its why is only `<script> exited <n>` and
+stdout holds a line, `run_posture_reader` names the last such line as the cause. Every cause of unit 34 §4
+so keeps its words but one: a run that exits non-zero and prints nothing on either stream reads the
+runner's `<script> exited <n>`.
 
 ### Which calls move
 
@@ -334,6 +345,7 @@ move.
 ### Files touched (estimate)
 
 - `tools/runlog/runlog.py`
+- `tools/runlog/extract.py`
 - `tools/runlog/selftest.py`
 - `tools/runlog/README.md`
 - `tools/roles/roles_lib.py`
@@ -342,6 +354,9 @@ move.
 - `tools/roles/render_agents.py`
 - `tools/roles/agents/gov-orienter.agent.md`
 - `tools/roles/adopt-roles.test.sh`
+- `tools/roles/answered-calls.test.sh` (`answered-calls.js` loads the index through `loadRoleIndex`, so after
+  S35 its cases of a string or a mixed `subject-reads` expect the recorded hook failure of a broken index;
+  the case with no such key still expects the refusal)
 - `tools/roles/README.md`
 - `tools/hooks/scratch-guard.js`
 - `tools/hooks/scratch-guard.test.sh`
@@ -547,6 +562,7 @@ New arm: tools/unattended/unattended.test.sh · covers AC12 · a silent failing 
 - rev-6 · 2026-12-22 · §7 · the leg line gains `adopt instructions selftest`, whose guard the Files touched path `tools/govkit/registry.toml` trips; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.
 - rev-7 · 2026-12-22 · §7 · the leg line gains `answered-calls self-test`, whose guard the Files touched path `tools/roles/spawn-guard.js` trips; the paragraph below it drops its claim that the leg is not in the manifest; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-23-leg-line.
 - rev-8 · 2026-12-23 · §2 to §8, §10 · re-grounded on the parents at `94198e3ffe`: each item reads held or left; F1 yields to unit 33 F5, S13 to unit 30 F7, S12 to unit 29 F1 and unit 34 F1; F6 to F9 are new; `measure-legs selftest`, which no touched path trips, leaves the leg line; by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-37-landed-minors.
+- rev-9 · 2026-12-23 · §4 The `turns` read, The posture read and Files touched · folds the deviation records of the built unit, read at `2ec6aa2793`: `2026-12-23-build-TOOL-dFurnishedOrders-37-deviation-853`, `2026-12-23-build-TOOL-dFurnishedOrders-37-deviation-854` and `2026-12-23-build-TOOL-dFurnishedOrders-37-deviation-855`; nothing else moved, by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-37-fold.
 
 ## 10. Reuse audit
 
