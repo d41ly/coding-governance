@@ -18,12 +18,11 @@ tree or over a fixture repository. A red is the base's own text, or a staged bre
   transition arms, and `prepare-commit-msg` and the journal branch of `pre-rebase` exited 2. The base's `commit-msg` exited
   0 at the first two and named a missing launcher. With the stub returning 0 every arm ran its program.
 - AC4 — `scan_feed_writers` — over every tracked shell file and hook less the suites it printed nothing. At the base it
-  printed `tools/push-main.sh:2136`.
+  printed the one feed call of `tools/push-main.sh`.
 - AC5 — `check_landing_verdict` — run twice over one commit against a bare remote, both runs printed that the candidate
   ref was published, the remote held it, and `gov-feed.log` held its event. With the feed call dropped the ref landed and
   the feed was empty.
-- AC6 — `bare_scan` — over every tracked shell file but the resolver suite it printed nothing; the base printed 12 lines
-  (PINNED 2026-12-23).
+- AC6 — `bare_scan` — over every tracked shell file but the resolver suite it printed nothing; the base printed 12 lines (PINNED 2026-12-23).
 - AC7 — `scan_prefix_token` — over the new population it printed nothing, and no `def resolve_prefix(` is left under
   `tools`; the base printed 18 lines (PINNED 2026-12-23).
 - AC8 — `stage_coverage.py` — it printed the same bytes and exit at the base and at the tip, and three of its plants still

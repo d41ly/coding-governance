@@ -1,6 +1,6 @@
 # TOOL-dSteadyBar-9 — the line-length suite copies the whole policy reader into its fixture
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 9 · closes TOOL-dCalibratedLens-49
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 9 · closes TOOL-dCalibratedLens-49
 
 <!-- gen:spec-records -->
 
