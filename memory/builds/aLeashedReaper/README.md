@@ -41,17 +41,17 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 2 unit(s) · node a · opened 2026-12-23 · streams tooling
+**Build status:** CLOSED · 2 unit(s) · node a · opened 2026-12-23 · streams tooling
 ids TOOL-aLeashedReaper-1 TOOL-aLeashedReaper-2
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aLeashedReaper-1 — a run ends its own wedged leftover and goes on, and a pass-leg run that starts no leg says so](spec/2026-12-23-spec-TOOL-aLeashedReaper-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
-| [TOOL-aLeashedReaper-2 — the quick check counts fork sites over the bar's own files](spec/2026-12-23-spec-TOOL-aLeashedReaper-2.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
+| [TOOL-aLeashedReaper-1 — a run ends its own wedged leftover and goes on, and a pass-leg run that starts no leg says so](spec/2026-12-23-spec-TOOL-aLeashedReaper-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-23 |
+| [TOOL-aLeashedReaper-2 — the quick check counts fork sites over the bar's own files](spec/2026-12-23-spec-TOOL-aLeashedReaper-2.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 23 bound to this build, across 4 record folder(s).
+Records: 24 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -85,6 +85,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | deviation | `2026-12-23-build-TOOL-aLeashedReaper-2-deviation-3.md`, `2026-12-23-build-TOOL-aLeashedReaper-1-deviation-7.md` and 5 more under build/ |
 | widen | `2026-12-23-build-TOOL-aLeashedReaper-2-widen-2.md`, `2026-12-23-build-TOOL-aLeashedReaper-1-widen-3.md` and 1 more under build/ |
 | research | `2026-12-23-build-TOOL-aLeashedReaper-1-research-concept-tests.md` |
-| logs | `2026-12-23-build-TOOL-aLeashedReaper-1-1-acceptance-ledger.md` |
+| logs | `2026-12-23-build-TOOL-aLeashedReaper-2-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-aLeashedReaper-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aLeashedReaper/card` |
 <!-- /gen:build-routes -->

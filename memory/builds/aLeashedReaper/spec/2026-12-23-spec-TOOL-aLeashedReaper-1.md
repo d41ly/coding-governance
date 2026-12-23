@@ -1,6 +1,6 @@
 # TOOL-aLeashedReaper-1 — a run ends its own wedged leftover and goes on, and a pass-leg run that starts no leg says so
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-13
+**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-13
 
 <!-- gen:spec-records -->
 

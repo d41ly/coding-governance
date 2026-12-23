@@ -76,7 +76,6 @@ Cite ids, never line numbers.
 | [TOOL-aCountedHours-9](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | RUN THE TEXT CHECKS OVER THE PASS'S OWN FILES BEFORE THE COMMIT.… |
 | [TOOL-aCountedHours-11](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | CHECK THE RED-FIX LIMITS BEFORE THE COMMIT IS PUSHED, and give the… |
 | [TOOL-aCountedHours-12](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | SETTLE A RUN ON ITS PRODUCT MERGE, grade a new policy key at its own… |
-| [TOOL-aCountedHours-13](../builds/aCountedHours/BACKLOG.md) | INPROGRESS | MED | TOOL-aLeashedReaper-1 | 2026-12-22 | OWNER DECISION. LET A RUN END A PARENTLESS PROCESS THAT RUNS THIS… |
 | [TOOL-aCountedHours-14](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | A LANDING TICKET HELD FROM PREPARE TO PUSH, and a list of owed reds… |
 | [TOOL-aCountedHours-15](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | SWEEP OPEN ROSTERS FOR OLD AUDIT UNITS before their runs start. Fold… |
 | [TOOL-aCountedHours-16](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | OWNER DECISION. SPEC ONLY THE NEXT FEW UNITS IN FULL and keep later… |
@@ -90,7 +89,6 @@ Cite ids, never line numbers.
 | [TOOL-aCountedHours-28](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | STARTING ONE BUILD MUST NOT WALK OR DRIVE THE OTHERS. run.py runs the… |
 | [TOOL-aCountedHours-32](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | THE ROLE GATE READS A POWERSHELL ASSIGNMENT AS A COMMAND NAME. A role… |
 | [TOOL-aCountedHours-34](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | TWO PROMPT WRITERS AT ONCE MUST NOT WRITE ONE FILE. derive_prompt_name… |
-| [TOOL-aCountedHours-40](../builds/aCountedHours/BACKLOG.md) | INPROGRESS | MED | TOOL-aLeashedReaper-2 | 2026-12-23 | THE QUICK CHECK'S FORK COUNT READS LOW. It scans the touched shell… |
 | [TOOL-aCountedHours-41](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-23 | A NEW BUG CLASS CAN OVERWRITE AN OLD ONE. The review compares a new:… |
 | [TOOL-aDeclaredBound-6](../builds/aDeclaredBound/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-18 | tools/workflows/tier2-review.js describes its own find phase twice and… |
 | [TOOL-aDeferredBar-4](../builds/aDeferredBar/BACKLOG.md) | OPEN | — | — | 2026-09-14 | A *.test.sh UNDER A KIT DIRECTORY WITH A BUDGET ROW AND NO… |

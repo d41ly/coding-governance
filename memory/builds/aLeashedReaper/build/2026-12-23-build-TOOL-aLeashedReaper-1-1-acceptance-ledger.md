@@ -9,7 +9,8 @@ kits, with a `ps` first on the path that never returns. Every planted process wa
 by the probe.
 
 The closing review's fixes then moved the code. The lines for AC3, AC5, AC6 and AC8 hold what the folding pass saw of the moved parts,
-again over functions cut from the built files. The main loop's whole runs came before those fixes and are owed again at the close.
+again over functions cut from the built files. The main loop then ran its whole scripts once more over the fixed code: the run's own
+leftover was ended and logged and the bar read GREEN, the two others lived, and a runner stuck before its first leg gave `NOT-STARTED`.
 
 **Evidences:** TOOL-aLeashedReaper-1
 - AC1 — `check_residue_gone`, `remove_descendants`, `scan_group` — each returned inside its bound with the hanging `ps` first on the
