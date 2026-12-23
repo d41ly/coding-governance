@@ -37,6 +37,7 @@ No suite runs without the owner's typed `slow suites:`; a unit verifies by a tar
 
 ### Reuse
 Each suite's own fixture helpers; item 10 extends `gen_build_index.py`'s `render_placed_build_readme` and `derive_status`, and `--new-build`'s scaffold writes the same key. Recall named the sibling held-red asks TOOL-aBriskPreflight-13 and TOOL-aPrimedIndex-11.
+Each suite's held-step log from run 51049694464 is a file under `D:/tmp/claude/s/510192886476/scratchpad/jobs/`, named `held_<suite name, spaces as underscores>.txt`; read the one for your unit before classing its reds.
 
 ## Drawn from the session
 
