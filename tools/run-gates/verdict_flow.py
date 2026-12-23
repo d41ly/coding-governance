@@ -1067,10 +1067,14 @@ SELECT_SOURCES = (("quarantine", derive_quarantine_rows), ("level", derive_level
 
 
 def derive_manifest_rel(repo):
-    """The manifest beside this kit's tool root, relative to `repo`'s top level."""
+    """The manifest beside this kit's tool root, relative to `repo`'s top level; `MANIFEST` alone where the
+    kit is outside `repo`, on another Windows drive included."""
     rc, top = run_git(repo, "rev-parse", "--show-toplevel")
     if rc == 0 and top.strip():
-        rel = os.path.relpath(HERE.parent / MANIFEST, top.strip())
+        try:
+            rel = os.path.relpath(HERE.parent / MANIFEST, top.strip())
+        except ValueError:  # no relative path joins two drives
+            return MANIFEST
         if not rel.startswith(".."):
             return pathlib.Path(rel).as_posix()
     return MANIFEST
