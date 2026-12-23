@@ -1663,6 +1663,11 @@
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
+      "id": "add_planted_step",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
       "id": "add_problem",
       "kind": "function",
       "file": "tools/process-monitor/adopt-process-monitor.sh"
