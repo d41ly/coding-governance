@@ -448,39 +448,6 @@ help = "Fixes are written quickly and reviewed least, so a later round starts wi
 owner = "dWellOiledMachine"
 
 [[unit]]
-tag = "unit.harness.tier2-review.fold-subject-none.p1"
-level = 6
-type = "constraint"
-scope = ["message.harness.tier2-review.fold-subject-none"]
-budget = "line"
-text = "  - {path}: `no` prevBlob was supplied - review this file whole"
-enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
-help = "One subject without its earlier hash cannot be narrowed, and the lens should not assume it was left unchanged."
-owner = "dWellOiledMachine"
-
-[[unit]]
-tag = "unit.harness.tier2-review.fold-subject-same.p1"
-level = 6
-type = "constraint"
-scope = ["message.harness.tier2-review.fold-subject-same"]
-budget = "line"
-text = "  - {path}: `unchanged` since the previous round"
-enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
-help = "Saying outright that a file did not move lets the lens spend its turns on the ones that did."
-owner = "dWellOiledMachine"
-
-[[unit]]
-tag = "unit.harness.tier2-review.fold-subject-diff.p1"
-level = 6
-type = "constraint"
-scope = ["message.harness.tier2-review.fold-subject-diff"]
-budget = "line"
-text = "  - {path}: `git` -C \"{repo}\" diff {prev} {blob}"
-enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
-help = "The ready-made command saves each lens from working out which two versions to compare."
-owner = "dWellOiledMachine"
-
-[[unit]]
 tag = "unit.harness.tier2-review.round-fold-diff.p1"
 level = 6
 type = "constraint"
@@ -837,17 +804,6 @@ budget = "line"
 text = "`This` lens holds {held} of the {total} items; the others hold the rest."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "A lens that sees a short list might think the rest were forgotten and start to sweep them too."
-owner = "dWellOiledMachine"
-
-[[unit]]
-tag = "unit.harness.tier2-review.checklist-item.p1"
-level = 6
-type = "constraint"
-scope = ["message.harness.tier2-review.checklist-item"]
-budget = "line"
-text = "`C`{n} {text}"
-enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
-help = "The number gives a finding something to cite, so a later reader can join it to its class without matching words."
 owner = "dWellOiledMachine"
 
 [[unit]]
@@ -1281,7 +1237,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.tier2-review.verify-finding-spec"]
 budget = "line"
-text = "`id`={id} [{severity}] lens={lens} {ref} — {claim} | impact: {impact} | fix: {fix} | evidence: {evidence}"
+text = "id={id} [{severity}] lens={lens} {ref} — {claim} | `impact`: {impact} | fix: {fix} | evidence: {evidence}"
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "A spec finding rests on its evidence, so the skeptic is handed that evidence to run again."
 owner = "dWellOiledMachine"
@@ -1710,7 +1666,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.tier2-review.synth-grades"]
 budget = "block"
-text = "\n`LENS` YIELD - the table between the two marker lines below goes into the report directly after the review-shape sentence, copied VERBATIM: unedited, no row added, dropped, reordered or reworded, and neither marker line copied.\n<<<LENS YIELD"
+text = "\nLENS YIELD - `the` table between the two marker lines below goes into the report directly after the review-shape sentence, copied VERBATIM: unedited, no row added, dropped, reordered or reworded, and neither marker line copied.\n<<<LENS YIELD"
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "The yield table is compared across reviews by a script, and one tidied cell would break that history."
 owner = "dWellOiledMachine"
@@ -1897,7 +1853,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.tier2-review.synth-preset"]
 budget = "line"
-text = "`preset`: {preset} - the {preset} lenses ran: {lens-keys}."
+text = "preset: {preset} - `the` {preset} lenses ran: {lens-keys}."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "A preset trims the lenses for speed, and the report should not be read as if all of them had run."
 owner = "dWellOiledMachine"
@@ -1941,7 +1897,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.tier2-review.synth-optin"]
 budget = "line"
-text = "`optIn`: {swaps} - the replaced lens(es) did NOT run, so their classes went unswept."
+text = "optIn: {swaps} - `the` replaced lens(es) did NOT run, so their classes went unswept."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "Swapping in a lens for one review drops another, and the gap that leaves is invisible in the list of findings."
 owner = "dWellOiledMachine"
@@ -1952,7 +1908,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.tier2-review.synth-light"]
 budget = "line"
-text = "`Intensity`: light - the {skipped} lens(es) were NOT run, so their classes were swept only through the checklist shares; do NOT describe this run as a full review."
+text = "Intensity: light - `the` {skipped} lens(es) were NOT run, so their classes were swept only through the checklist shares; do NOT describe this run as a full review."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "A light review is cheap because it skips things, and later readers forget that unless the report keeps saying it."
 owner = "dWellOiledMachine"
@@ -2040,7 +1996,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.tier2-review.synth-checklist-acquired"]
 budget = "line"
-text = "`Checklist`: {count} item(s), acquired by the harness from --for-diff {base}..{head}, each assigned to exactly one of {lenses} lens(es): {shares}."
+text = "Checklist: {count} `item`(s), acquired by the harness from --for-diff {base}..{head}, each assigned to exactly one of {lenses} lens(es): {shares}."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "A list the harness fetched covers exactly this range, unlike one a caller pasted in, so its origin is part of the record."
 owner = "dWellOiledMachine"

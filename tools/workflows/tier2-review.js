@@ -32,9 +32,11 @@ function chunk(a, n) {
 // fragment a text composes, its fixed lines the units of <prefix>/workflows/instructions.toml scoped to it, and
 // rendered here by `render_playbook.py --render-scope messages` (TOOL-dWellOiledMachine-21 S4, S6). Edit a unit or
 // a section, then re-render: never edit the region. A helper below chooses a section and fills its slots; it
-// holds no prompt prose (spec 968 R6). A value carried inside a line renders once more on its own line at its
-// section's end (R3), a line over a unit's cap is cut at a sentence, `; ` or `, ` boundary (R4), and a fixed
-// line no value or definition types carries one code span around one of its words (R4, F3).
+// holds no prompt prose (spec 968 R6) but the checklist item line and a fold subject's line, which it composes
+// because a span on any of their words would split what a reader joins on (TOOL-dMendedShelf-10). A value
+// carried inside a line renders once more on its own line at its section's end (R3), a line over a unit's cap
+// is cut at a sentence, `; ` or `, ` boundary (R4), and a fixed line no value or definition types carries one
+// code span around one of its words (R4, F3).
 /* gov:harness-prompts */
 const PROMPTS = {
   "harness.tier2-review.acquire-diff": {
@@ -133,13 +135,6 @@ const PROMPTS = {
     "text": "CHECKLIST — the project's recurring bug classes, split across the lenses so each is swept once.\n{checklist-rest}",
     "slots": [
       "checklist-rest"
-    ]
-  },
-  "harness.tier2-review.checklist-item": {
-    "text": "`C`{n} {text}\n{n}\n{text}",
-    "slots": [
-      "n",
-      "text"
     ]
   },
   "harness.tier2-review.checklist-none": {
@@ -260,27 +255,6 @@ const PROMPTS = {
   "harness.tier2-review.fix-touched-spec": {
     "text": "`spec`",
     "slots": []
-  },
-  "harness.tier2-review.fold-subject-diff": {
-    "text": "  - {path}: `git` -C \"{repo}\" diff {prev} {blob}\n{path}\n{repo}\n{prev}\n{blob}",
-    "slots": [
-      "path",
-      "repo",
-      "prev",
-      "blob"
-    ]
-  },
-  "harness.tier2-review.fold-subject-none": {
-    "text": "  - {path}: `no` prevBlob was supplied - review this file whole\n{path}",
-    "slots": [
-      "path"
-    ]
-  },
-  "harness.tier2-review.fold-subject-same": {
-    "text": "  - {path}: `unchanged` since the previous round\n{path}",
-    "slots": [
-      "path"
-    ]
   },
   "harness.tier2-review.integrity-class-none": {
     "text": "`lenses` {live}/{running} returned, {dead} DIED; skeptic batches {batches-ok}/{batches} returned, {batches-dead} DIED; {conflicts} contradictory verdict(s) demoted to unverified, {orphans} orphaned duplicate refutation(s) demoted to unverified, {merged} duplicate refutation(s) counted as merged confirmations, {spurious} spurious verdict(s) discarded, {duplicates} duplicate(s);\n`fixes` on confirmed findings: {sound} judged sound, {unsound} judged UNSOUND, {instance} judged INSTANCE-ONLY, curing the cited instance and leaving its class standing, {none} none proposed, {unjudged} NOT JUDGED - an unjudged fix is the finder's proposal and nothing more; severity on confirmed findings: {ungraded} UNGRADED by the skeptic (bound at the finder's grade), {regraded} RE-GRADED by the skeptic; unverified findings: {uncertain} answered UNCERTAIN by a skeptic, {no-verdict} with NO usable verdict; lens notes: none supplied, so every lens ran on the kit's generic brief.\n{live}\n{running}\n{dead}\n{batches-ok}\n{batches}\n{batches-dead}\n{conflicts}\n{orphans}\n{merged}\n{spurious}\n{duplicates}\n{sound}\n{unsound}\n{instance}\n{none}\n{unjudged}\n{ungraded}\n{regraded}\n{uncertain}\n{no-verdict}",
@@ -774,7 +748,7 @@ const PROMPTS = {
     ]
   },
   "harness.tier2-review.synth-checklist-acquired": {
-    "text": "`Checklist`: {count} item(s), acquired by the harness from --for-diff {base}..{head}, each assigned to exactly one of {lenses} lens(es): {shares}.\n{count}\n{base}\n{head}\n{lenses}\n{shares}",
+    "text": "Checklist: {count} `item`(s), acquired by the harness from --for-diff {base}..{head}, each assigned to exactly one of {lenses} lens(es): {shares}.\n{count}\n{base}\n{head}\n{lenses}\n{shares}",
     "slots": [
       "count",
       "base",
@@ -855,7 +829,7 @@ const PROMPTS = {
     "slots": []
   },
   "harness.tier2-review.synth-grades": {
-    "text": "{rubric}\nEach CONFIRMED finding's bracketed grade is its BINDING grade under this rubric. Make one item per defect: the findings on one defect form one item whatever their grades. Give each item `grades`, mapping each confirmed id it holds to the grade that id takes, its binding grade unless you judge another grade right, and then write the reason in the report beside that finding. Set the item's severity to the highest of its grades, and rank the report's items by that severity, blockers first.\n\n`Write` a markdown report (severity-ranked, blockers first, each with {report-address} + fix + a left-shift gate suggestion) to a file under {repo}/{review-dir}. Each CONFIRMED finding's fix line says whether a skeptic judged its fix. Where it is REJECTED, write the skeptic's corrected fix into the report, never the rejected one; where the note gives no correction, say the fix is still to be designed.\nWhere it is NOT JUDGED, present it as the finder's proposal only. {instance-fix}State the review shape near the top — intensity {intensity}, raw {raw}, confirmed {confirmed}, refuted {refuted}, merged {merged}, unverified {unverified} ({uncertain} uncertain), precision {precision}. \n\n`LENS` YIELD - the table between the two marker lines below goes into the report directly after the review-shape sentence, copied VERBATIM: unedited, no row added, dropped, reordered or reworded, and neither marker line copied.\n<<<LENS YIELD\n{lens-yield}\n{integrity}\n{report-address}\n{repo}\n{review-dir}\n{instance-fix}\n{intensity}\n{raw}\n{confirmed}\n{refuted}\n{merged}\n{unverified}\n{uncertain}\n{precision}",
+    "text": "{rubric}\nEach CONFIRMED finding's bracketed grade is its BINDING grade under this rubric. Make one item per defect: the findings on one defect form one item whatever their grades. Give each item `grades`, mapping each confirmed id it holds to the grade that id takes, its binding grade unless you judge another grade right, and then write the reason in the report beside that finding. Set the item's severity to the highest of its grades, and rank the report's items by that severity, blockers first.\n\n`Write` a markdown report (severity-ranked, blockers first, each with {report-address} + fix + a left-shift gate suggestion) to a file under {repo}/{review-dir}. Each CONFIRMED finding's fix line says whether a skeptic judged its fix. Where it is REJECTED, write the skeptic's corrected fix into the report, never the rejected one; where the note gives no correction, say the fix is still to be designed.\nWhere it is NOT JUDGED, present it as the finder's proposal only. {instance-fix}State the review shape near the top — intensity {intensity}, raw {raw}, confirmed {confirmed}, refuted {refuted}, merged {merged}, unverified {unverified} ({uncertain} uncertain), precision {precision}. \n\nLENS YIELD - `the` table between the two marker lines below goes into the report directly after the review-shape sentence, copied VERBATIM: unedited, no row added, dropped, reordered or reworded, and neither marker line copied.\n<<<LENS YIELD\n{lens-yield}\n{integrity}\n{report-address}\n{repo}\n{review-dir}\n{instance-fix}\n{intensity}\n{raw}\n{confirmed}\n{refuted}\n{merged}\n{unverified}\n{uncertain}\n{precision}",
     "slots": [
       "rubric",
       "lens-yield",
@@ -934,7 +908,7 @@ const PROMPTS = {
     ]
   },
   "harness.tier2-review.synth-light": {
-    "text": "`Intensity`: light - the {skipped} lens(es) were NOT run, so their classes were swept only through the checklist shares; do NOT describe this run as a full review.\n{skipped}",
+    "text": "Intensity: light - `the` {skipped} lens(es) were NOT run, so their classes were swept only through the checklist shares; do NOT describe this run as a full review.\n{skipped}",
     "slots": [
       "skipped"
     ]
@@ -961,7 +935,7 @@ const PROMPTS = {
     ]
   },
   "harness.tier2-review.synth-optin": {
-    "text": "`optIn`: {swaps} - the replaced lens(es) did NOT run, so their classes went unswept.\n{swaps}",
+    "text": "optIn: {swaps} - `the` replaced lens(es) did NOT run, so their classes went unswept.\n{swaps}",
     "slots": [
       "swaps"
     ]
@@ -983,7 +957,7 @@ const PROMPTS = {
     ]
   },
   "harness.tier2-review.synth-preset": {
-    "text": "`preset`: {preset} - the {preset} lenses ran: {lens-keys}.\n{preset}\n{lens-keys}",
+    "text": "preset: {preset} - `the` {preset} lenses ran: {lens-keys}.\n{preset}\n{lens-keys}",
     "slots": [
       "preset",
       "lens-keys"
@@ -1333,7 +1307,7 @@ const PROMPTS = {
     ]
   },
   "harness.tier2-review.verify-finding-spec": {
-    "text": "`id`={id} [{severity}] lens={lens} {ref} — {claim} | impact: {impact} | fix: {fix} | evidence: {evidence}\n{id}\n{severity}\n{lens}\n{ref}\n{claim}\n{impact}\n{fix}\n{evidence}",
+    "text": "id={id} [{severity}] lens={lens} {ref} — {claim} | `impact`: {impact} | fix: {fix} | evidence: {evidence}\n{id}\n{severity}\n{lens}\n{ref}\n{claim}\n{impact}\n{fix}\n{evidence}",
     "slots": [
       "id",
       "severity",
@@ -1642,6 +1616,10 @@ function readOutputTokens() {
 //                                         // `effort` option, independent of `roles`; an unnamed stage runs at its
 //                                         // agent type's level, else the session's. The caller passes what
 //                                         // `handoff.py stage-efforts <workflow>` prints.
+//   returns: { "<kept label>": <return> }, // TOOL-dWellOiledMachine-8 S5: OPTIONAL, the kept-return map a fresh
+//                                         // relaunch hands back, keyed by each agent's kept label, read by
+//                                         // `readKeptReturn` before every spawn: a site it holds a return for is
+//                                         // not spawned again. Absent, every spawn, log and return is unchanged.
 //   retries: <integer 0..4> }             // TOOL-dBoundRoles-5 S6: how often a single-call stage, the checklist
 //                                         // agent, the resume probe or the synthesis, is spawned again when it
 //                                         // returns nothing; a finder or skeptic inside its fan is never re-run.
@@ -3102,6 +3080,9 @@ const checklistShares = deriveChecklistShares(CHECKLIST_ITEMS, runningLensKeys)
 const checklistSubject = isSpec ? renderHarnessPrompt('harness.tier2-review.checklist-subject-spec', {})
   : renderHarnessPrompt('harness.tier2-review.checklist-subject-diff', {})
 // One block per lens, built here rather than in the prompt. Skeptics get none (S3).
+// TOOL-dMendedShelf-10 S1 (spec §8 F3): an item line is composed here, `C<n> <text>`, and no row renders it. A
+// row's text needs a code span or a digit to type as a constraint, and the label is the line's only word, so a
+// span split the `C<n>` the class join below reads back out of a finding.
 const checklistBlock = {}
 for (const k of runningLensKeys) {
   const share = checklistShares[k]
@@ -3109,7 +3090,7 @@ for (const k of runningLensKeys) {
     ? ''
     : renderHarnessPrompt('harness.tier2-review.checklist-block', { 'checklist-rest': [checklist.preamble || '', share.length
       ? renderHarnessPrompt('harness.tier2-review.checklist-share', { held: share.length, total: CHECKLIST_ITEMS.length,
-        'share-items': share.map((x) => renderHarnessPrompt('harness.tier2-review.checklist-item', { n: x.n, text: x.text })).join('\n'),
+        'share-items': share.map((x) => 'C' + x.n + ' ' + x.text).join('\n'),
         sweep: renderHarnessPrompt('harness.tier2-review.checklist-sweep', { subject: checklistSubject }) })
       : renderHarnessPrompt('harness.tier2-review.checklist-none', { total: CHECKLIST_ITEMS.length })].filter(Boolean).join('\n') })
 }
@@ -3359,14 +3340,16 @@ function renderBrief(role) {
     renderIntent(),
     // TOOL-aEvidencedLens-4 S2/S3 - a spec fold round NAMES its fold text: one diff per subject from the
     // blob the previous round audited, or says plainly that nothing names it. Round 1 is unchanged.
+    // TOOL-dMendedShelf-10: each subject's line is composed here, as the checklist item line is, since a span on
+    // any of its words breaks the line a lens copies its command from.
     !(round > 1) ? renderHarnessPrompt('harness.tier2-review.round-first', { round: round })
       : !isSpec ? renderHarnessPrompt('harness.tier2-review.round-fold-diff', { round: round })
         : foldDegraded ? renderHarnessPrompt('harness.tier2-review.round-degraded', { round: round })
-          : renderHarnessPrompt('harness.tier2-review.round-fold', { round: round, subjects: subjects.map((x) => (x.prevBlob === undefined
-            ? renderHarnessPrompt('harness.tier2-review.fold-subject-none', { path: x.path })
+          : renderHarnessPrompt('harness.tier2-review.round-fold', { round: round, subjects: subjects.map((x) => '  - ' + x.path + ': ' + (x.prevBlob === undefined
+            ? 'no prevBlob was supplied - review this file whole'
             : String(x.prevBlob).indexOf(String(x.blob)) === 0 || String(x.blob).indexOf(String(x.prevBlob)) === 0
-              ? renderHarnessPrompt('harness.tier2-review.fold-subject-same', { path: x.path })
-              : renderHarnessPrompt('harness.tier2-review.fold-subject-diff', { path: x.path, repo: repo, prev: x.prevBlob, blob: x.blob }))).join('\n') }),
+              ? 'unchanged since the previous round'
+              : 'git -C "' + repo + '" diff ' + x.prevBlob + ' ' + x.blob)).join('\n') }),
   ]
   if (skeptic && !isSpec)
     lines.push(renderHarnessPrompt('harness.tier2-review.brief-scope', { repo: repo, base: baseSha }))

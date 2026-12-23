@@ -84,21 +84,6 @@
 <!-- slot: subjects -->
 <!-- slot: round -->
 
-## harness.tier2-review.fold-subject-none
-<!-- units: message.harness.tier2-review.fold-subject-none -->
-<!-- slot: path -->
-
-## harness.tier2-review.fold-subject-same
-<!-- units: message.harness.tier2-review.fold-subject-same -->
-<!-- slot: path -->
-
-## harness.tier2-review.fold-subject-diff
-<!-- units: message.harness.tier2-review.fold-subject-diff -->
-<!-- slot: path -->
-<!-- slot: repo -->
-<!-- slot: prev -->
-<!-- slot: blob -->
-
 ## harness.tier2-review.round-fold-diff
 <!-- units: message.harness.tier2-review.round-fold-diff -->
 <!-- slot: round -->
@@ -228,11 +213,6 @@
 <!-- slot: sweep -->
 <!-- slot: held -->
 <!-- slot: total -->
-
-## harness.tier2-review.checklist-item
-<!-- units: message.harness.tier2-review.checklist-item -->
-<!-- slot: n -->
-<!-- slot: text -->
 
 ## harness.tier2-review.checklist-sweep
 <!-- units: message.harness.tier2-review.checklist-sweep -->
