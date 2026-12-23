@@ -1,6 +1,6 @@
 # TOOL-dMendedShelf-11 — the foreign-prefix parity suite declares every row that runs whole
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · advances TOOL-aLevelledCopy-11
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · advances TOOL-aLevelledCopy-11
 
 <!-- gen:spec-records -->
 
