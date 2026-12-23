@@ -394,7 +394,7 @@ def resolve_memory_root() -> str:
 # `main()` already asserts `len(order) == len(_checks)`, which is DECLARED versus RAN: delete an arm
 # from both the order list and the definitions and it passes silently. This is the external number
 # that cannot be satisfied by deleting both halves.
-SELFTEST_ARMS = 81
+SELFTEST_ARMS = 83
 # 34 -> 58 on 2026-08-24 (adopter ic's recall contrib branch): twenty-four arms — twenty-three ported from
 #   adopter ic's scripts/recall/selftest.py plus one written here. NINE over `bench.py`/`union.py`,
 #   which `verbatim.json` pinned by digest and nothing exercised; ELEVEN over the half of
@@ -462,6 +462,10 @@ SELFTEST_ARMS = 81
 #   `test_last_queries_and_empty_log`), and FIVE index arms came: one edit re-extracts one pair, an untracked record stays in its worktree,
 #   a corrupt index file is refused and kept, an unborn HEAD is refused naming the first commit, and two
 #   tag-index resets over recall's tables.
+# 81 -> 83 on 2026-12-23 (TOOL-dPinnedCorpus-3): no arm is new. TOOL-dTotalRecall-43 added TWO arms,
+#   `test_conf_change_frees_the_old_copy` and `test_query_without_playbook_kit_refuses`, with no bump,
+#   and neither they nor TOOL-dTotalRecall-21's `test_unborn_head_refuses`, which the 88 -> 81 line
+#   counts, joined `main()`'s order list, so the suite died on `80 arms declared, 83 ran`.
 
 
 def check_provenance_chain(src: str | None = None, pinned: int | None = None) -> str:
@@ -3728,7 +3732,8 @@ def main() -> int:
         test_alias_rebuild, test_dead_alias_is_loud,
         # TOOL-dTotalRecall-21: the index rows replace the cache, its eviction and its budget
         test_one_edit_extracts_one_pair, test_untracked_pair_stays_in_its_worktree,
-        test_corrupt_index_refuses_and_survives, test_two_resets_over_recall_tables,
+        test_corrupt_index_refuses_and_survives, test_unborn_head_refuses,
+        test_two_resets_over_recall_tables,
         test_printed_invocations_resolve,
         test_python3_only,
         test_scaffold_converges, test_skill_drift_reds, test_crlf_working_copy_is_not_drift,
@@ -3776,6 +3781,8 @@ def main() -> int:
         test_id_parts_parse_under_each_tree_grammar,
         # TOOL-dTotalRecall-38: the split census and the flip probe's census check
         test_split_census_and_the_flip_probe_census_check,
+        # TOOL-dTotalRecall-43: the freed corpus copy and the absent playbook kit
+        test_conf_change_frees_the_old_copy, test_query_without_playbook_kit_refuses,
     ]
     assert len(order) == len(_checks), f"{len(order)} arms declared, {len(_checks)} ran"
     # DECLARED-versus-RAN above is satisfied by deleting an arm from both halves; this is the
