@@ -100,7 +100,7 @@ tools/run-gates/fixtures/measure-legs/forks.sh	9	85a1c45076fd9093f1b9a08a2d720c8
 tools/run-gates/fixtures/measure-legs/orphan.sh	7	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/run-gates/fixtures/measure-legs/queued.sh	3	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/run-gates/fixtures/measure-legs/stall.sh	12	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/run-gates/foreign-prefix.gov.test.sh	569	b7c771e600ac892c85b6977500c7783fdd96d80f	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-27
+tools/run-gates/foreign-prefix.gov.test.sh	595	6139cee4a30a73bee823f3dade411e77df86ab9a	widened:2026-12-23-build-TOOL-dMendedShelf-11-widen-3
 tools/run-gates/gate-fingerprint.sh	24	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/run-gates/lib-attribute.sh	28	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/run-gates/lib-verdict.sh	10	99c65d5e352d061e856a81d01d00f3454294071c	widened:2026-11-20-build-TOOL-dWitnessedBar-51-widen-1

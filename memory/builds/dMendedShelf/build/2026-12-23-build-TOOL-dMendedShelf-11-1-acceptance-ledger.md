@@ -40,7 +40,7 @@ observation is the main loop's at the close.
 | 21 | recall floor arms | exit 1 | TOOL-dGroundRules-100 |
 | 22 | record door fixtures | exit 1 | the memory-tree kit, a sibling build's; no held ask filed |
 | 23 | review-replay selftest | exit 1 | TOOL-dMendedShelf-8, for DEPL-dBlankedReceipt-7 |
-| 24 | runtime selftest | a hang, killed at 3x its 401 s budget | the runtime kit, a sibling build's; no held ask filed |
+| 24 | runtime selftest | a hang, killed at 3x its 401 s budget (run 51049694464) | the runtime kit, a sibling build's; no held ask filed |
 | 25 | runtime workspace fixtures | exit 1 | the runtime kit, a sibling build's; no held ask filed |
 | 26 | tags bundle selftest | exit 1 | TOOL-aTetheredBrood-33 and TOOL-dBoundRoles-104 |
 | 27 | tier2-review self-test | exit 1 | TOOL-dMendedShelf-10, for TOOL-aTetheredBrood-32 and TOOL-dBoundRoles-105 |

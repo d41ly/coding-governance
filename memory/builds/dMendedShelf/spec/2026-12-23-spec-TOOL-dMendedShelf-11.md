@@ -9,6 +9,7 @@
 | [2026-12-23-build-TOOL-dMendedShelf-11-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dMendedShelf-11-1-acceptance-ledger.md) | journal | — |
 | [2026-12-23-build-TOOL-dMendedShelf-11-deviation-5.md](../build/2026-12-23-build-TOOL-dMendedShelf-11-deviation-5.md) | deviation | — |
 | [2026-12-23-build-TOOL-dMendedShelf-11-deviation-6.md](../build/2026-12-23-build-TOOL-dMendedShelf-11-deviation-6.md) | deviation | — |
+| [2026-12-23-build-TOOL-dMendedShelf-11-widen-3.md](../build/2026-12-23-build-TOOL-dMendedShelf-11-widen-3.md) | widen | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md) | research | TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 |
 
 <!-- /gen:spec-records -->
