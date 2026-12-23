@@ -57,7 +57,7 @@ ids TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 
 | [TOOL-dSteadyHold-1 — the memory-hygiene self-test green: its arms match the kit's current conf keys, scaffold render and check 20](spec/2026-12-23-spec-TOOL-dSteadyHold-1.md) | — | 2 | CLOSED | rev-2 | 2026-12-23 |
 | [TOOL-dSteadyHold-10 — the instruction units selftest green: the fixture declares its families and holds its work order's reuse slot fixed](spec/2026-12-23-spec-TOOL-dSteadyHold-10.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |
 | [TOOL-dSteadyHold-2 — the build-index selftest green: its arms match the renders gen_build_index.py now writes](spec/2026-12-23-spec-TOOL-dSteadyHold-2.md) | — | 2 | CLOSED | rev-2 | 2026-12-23 |
-| [TOOL-dSteadyHold-3 — a build scaffold's `status:` key never wedges `--write` once a spec is staged, placed or new](spec/2026-12-23-spec-TOOL-dSteadyHold-3.md) | — | 2 | CLOSED | rev-1 | 2026-12-23 |
+| [TOOL-dSteadyHold-3 — a build scaffold's `status:` key never wedges `--write` once a spec is staged, placed or new](spec/2026-12-23-spec-TOOL-dSteadyHold-3.md) | — | 2 | CLOSED | rev-2 | 2026-12-23 |
 | [TOOL-dSteadyHold-4 — the spec-tokens self-test green: paths handed between bash and python are native, and the PG1 arms exit 0](spec/2026-12-23-spec-TOOL-dSteadyHold-4.md) | — | 2 | OPEN | rev-2 | 2026-12-23 |
 | [TOOL-dSteadyHold-5 — the branch-reconcile selftest green: one path spelling under an 8.3 TEMP](spec/2026-12-23-spec-TOOL-dSteadyHold-5.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |
 | [TOOL-dSteadyHold-6 — the runlog selftest green: every shaped class it renders is declared, the time classes included](spec/2026-12-23-spec-TOOL-dSteadyHold-6.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |
@@ -66,7 +66,7 @@ ids TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 
 | [TOOL-dSteadyHold-9 — the policy fixtures green: the guard-mirror cases seed a census row and commit only what they staged](spec/2026-12-23-spec-TOOL-dSteadyHold-9.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 29 bound to this build, across 3 record folder(s).
+Records: 30 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -90,7 +90,7 @@ Ids whose spec moved past its audited revision: none — 0 of 10 unit id(s) carr
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-dSteadyHold-4-revision.md`, `2026-12-23-prompt-TOOL-dSteadyHold-4-2-spec-writer.md` and 8 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-dSteadyHold-4-revision.md`, `2026-12-23-prompt-TOOL-dSteadyHold-4-2-spec-writer.md` and 9 more under prompts/ |
 | deviation | `2026-12-23-build-TOOL-dSteadyHold-3-deviation-12.md`, `2026-12-23-build-TOOL-dSteadyHold-3-deviation-11.md` and 10 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-dSteadyHold-2-red-fix-2.md`, `2026-12-23-build-TOOL-dSteadyHold-1-red-fix-1.md` |
 | widen | `2026-12-23-build-TOOL-dSteadyHold-1-widen-1.md` |
