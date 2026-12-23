@@ -120,9 +120,9 @@
 - SEV · TOOL-aCountedHours-37 · HIGH · the wait on the quick checks held W for 40 h and L for 16 h, PINNED 2026-12-22
 - SEV · TOOL-aCountedHours-38 · HIGH · 89 of 255 units needed a path outside their first declaration, PINNED 2026-12-22
 - SEV · TOOL-aCountedHours-39 · HIGH · the replay ran up to 1.31x faster on W and 1.42x on L, PINNED 2026-12-22
-- KEEP · TOOL-aCountedHours-36 · its spec is being written; it answers ask 2
-- KEEP · TOOL-aCountedHours-37 · its spec is being written; it answers ask 3
-- KEEP · TOOL-aCountedHours-38 · its spec is being written; it answers asks 4 and 35
-- KEEP · TOOL-aCountedHours-39 · its spec is being written; it answers ask 23
+- KEEP · TOOL-aCountedHours-36 · built on 2026-12-23 and answers ask 2; it waits for the merge
+- KEEP · TOOL-aCountedHours-37 · built on 2026-12-23 and answers ask 3; it waits for the merge
+- KEEP · TOOL-aCountedHours-38 · built on 2026-12-23 and answers asks 4 and 35; it waits for the merge
+- KEEP · TOOL-aCountedHours-39 · built on 2026-12-23 and answers ask 23; it waits for the merge
 - SEV · TOOL-aCountedHours-40 · MED · it said 41 where the bar counts 42, and commit 025d7c1caa followed it
 - KEEP · TOOL-aCountedHours-40 · found while unit 38 was built; the owner has opened no build for it
