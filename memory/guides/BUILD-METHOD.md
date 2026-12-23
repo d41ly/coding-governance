@@ -203,7 +203,8 @@ is the main loop's, at the close (M8). After a unit pass's commit the main loop 
 it in the background, in the run's own tree, and goes on; a pass worktree is merged back unwaited. A unit
 that consumes from the checked one, or declares a file it declared, waits for the verdict: an instruction,
 no refusal, since a killed check must never wedge a run. One with no verdict is started again; all return
-before the closing bar. A red leg may be fixed inline: protocol §12. The
+before the closing bar. A red leg may be fixed inline: protocol §12. While a pass is being built in the
+run's own tree, a red is fixed after that pass returns. The
 bar runs ONCE, after the last unit is terminal: at the close under a mandate, at the push boundary
 otherwise. Where a pass touched files a leg guards and the MAIN LOOP judges a bar necessary, the
 plain bar with no flag is the scoped form, never in a child. A pass whose check

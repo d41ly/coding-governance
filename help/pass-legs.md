@@ -15,6 +15,8 @@ start that command in the background, over the pass commit, and to go on with th
 - A pass built in its own worktree, the harness's `passBase` argument, is merged back without waiting.
 - A unit that consumes from the unit under check, or declares a file that unit declared, waits for the
   verdict. A red is fixed before such a unit starts.
+- While a pass is being built in the run's own tree, a red is fixed after that pass returns. A fix made
+  sooner could commit the files that pass has staged.
 - Every check has returned before the closing bar. One that returned no verdict is started again.
 
 Holding the dependent unit back is an instruction and no refusal: a check killed half way must never
@@ -78,8 +80,10 @@ When it ends, three things are brought back to your git dir, and the copy is rem
   another. [The red-fix lane](red-fix-lane.md) reads these rows.
 
 The copy is removed after a green, a red and an interrupt. A run killed outright leaves its copy, and the
-next run with `--at` removes it. One git cannot remove is named in a `pass-legs: NOTE` line, for you to
-remove by hand.
+next run with `--at` removes it. It does so only where the copy's owner line, the file `gate-owner` in the
+copy's git dir, names the same shell install, machine and user. For any other shell a check that still runs
+looks dead. So a copy with another owner line, or with none, stays. A `pass-legs: NOTE` line names it, and
+names a copy git cannot remove. Remove either by hand, once no check runs in it.
 
 ## What it prints
 
@@ -318,5 +322,6 @@ cat "$(git rev-parse --absolute-git-dir)/gate-pass-legs.txt"
 - With `--at`: a file the commit does not hold, since an ignored or untracked file of your tree is absent
   from the copy; two checks that end at the same moment, where one ledger row can be lost until the closing
   bar grades that leg again; a dead run whose process id another process took, whose copy stays until that
-  process ends; and that a dependent unit waited.
+  process ends; whether the check in a copy it keeps for its owner line is over; and that a dependent unit
+  waited.
 - Anything the bar checks and the list leaves out. A green pass-leg run is not a green bar.

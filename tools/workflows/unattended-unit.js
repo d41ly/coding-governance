@@ -861,6 +861,7 @@ return {
   // its own, so the check runs in the background from the run's own tree, the next unit starts beside it
   // and a pass worktree is merged back without waiting. Only a dependent unit waits, by instruction:
   // nothing here or in the driver refuses it, since a check killed half way must never wedge a run.
+  // A red that returns while a pass is built in that tree waits for that pass: the two share one index.
   ...(cfg.passLegs !== undefined && r && r.committed
     ? {
         nextAction:
@@ -873,7 +874,8 @@ return {
           (cfg.passBase === undefined ? '' : ' Merge the pass\'s worktree back without waiting for it.') +
           ' A unit that consumes from this one, or declares a file this one declared, waits for the verdict, ' +
           'and a red is fixed before such a unit starts. That wait is an instruction and nothing refuses the ' +
-          'unit. Start a check that returned no verdict again. Every check has returned before the closing ' +
+          'unit. While a pass is being built in the run\'s own tree, a red is fixed after that pass returns. ' +
+          'Start a check that returned no verdict again. Every check has returned before the closing ' +
           'bar. Act on its exit status and on every finding line it prints. The command runs nothing where ' +
           '`pass.fast-legs` is `off`.',
       }

@@ -1479,6 +1479,7 @@ has "passLegs: the return's nextAction names the command in backticks, with the 
 hasnt_ "passLegs: ...and no relative rev" "$(read_next_action "$o")" 'HEAD~'
 hasnt_ "passLegs: ...and orders no wait before the next dispatch (CH37 AC7)" "$(read_next_action "$o")" 'before the next dispatch'
 has "passLegs: ...but the wait of a dependent unit (CH37 AC7)" "$(read_next_action "$o")" 'A unit that consumes from this one, or declares a file this one declared, waits for the verdict'
+has "passLegs: ...and a red waits for a pass being built in the run's own tree (CH37 M5)" "$(read_next_action "$o")" "While a pass is being built in the run's own tree, a red is fixed after that pass returns."
 has "passLegs: the log names the unit and the command" "$o" 'log:unit A-tBFix-1: pass legs `PL`'
 has "passLegs: the builder is asked for the commit it started from — unattended" "$o" 'return what it prints as `base`'
 printf -v _wfj "$CHILD_ARGS" unattended; pl_none=$(run_wf "$_wfj" "$PL_OK" "$C")
@@ -1623,6 +1624,7 @@ done
 # waiting (TOOL-aCountedHours-37 AC7).
 o=$(run_wf "${TP_U%\}}"',"passLegs":"PL"}' "$TP_OK" "$C")
 has "TP1 T4 nextAction runs from passBase in the background" "$(read_next_action "$o")" 'Run `PL --base fedcba9 --at abc1234` in the background at the main loop'
+has "TP1 T4 ...and a red waits for a pass being built in the run's own tree (CH37 M5)" "$(read_next_action "$o")" "While a pass is being built in the run's own tree, a red is fixed after that pass returns."
 has "TP1 T4 ...and merges the worktree back without waiting" "$(read_next_action "$o")" "Merge the pass's worktree back without waiting for it."
 hasnt_ "TP1 T4 ...naming no worktree path" "$(read_next_action "$o")" '.claude/worktrees'
 hasnt_ "TP1 T4 ...and never the builder's base" "$(read_next_action "$o")" 'def5678'
@@ -4617,7 +4619,9 @@ hasnt_ "TW1 AC5 ...and hands out no roster" "$o" '"roster":[{'
 # RAISED 1152 -> 1160 by TOOL-aCountedHours-39: its 9 `CH39` rows, seven on the hand-out and two on the file's
 # header, in place of the one row that held the retired sentence. Counted by reading, not measured by a run:
 # the pass that wrote it runs no suite.
-FLOOR_ASSERTIONS=1160
+# RAISED 1160 -> 1162 by TOOL-aCountedHours-37's fix pass: its 2 `CH37 M5` rows, one with `passBase` and one
+# without. Counted by reading, not measured by a run: the pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=1162
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

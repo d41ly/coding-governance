@@ -150,7 +150,8 @@ Until `python tools/runtime/next.py <slug>` ends with `next — none · terminal
    dispatch, as the hand-out's `dispatch.readDivergence` orders;
 4. start the return's `nextAction`, where it carries one, in the background, and go on. A unit that consumes
    from this one, or declares a file it declared, waits for the verdict, and a red is fixed before such a unit
-   starts; a pass worktree is merged back without waiting. That wait is an instruction and no refusal, because
+   starts. While a pass is being built in the run's own tree, a red is fixed after that pass returns. A pass
+   worktree is merged back without waiting. Holding the unit back is an instruction and no refusal, because
    a check killed half way must never wedge a run. Start a check that returned no verdict again, and have every
    one back before the closing bar;
 5. on a return carrying `fold`, act on it as it says, beside the next dispatch and never before it, or before the

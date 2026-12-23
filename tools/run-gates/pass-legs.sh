@@ -14,7 +14,8 @@
 # `<git common dir>/gate-pass.<pid>`. The COPY'S OWN script runs there with `--base` alone, so the legs,
 # the manifest and the kits are the checked commit's. Its record, its run directory and its ledger rows
 # then come back to this tree's git dir (`write_copy_records` holds the row rule) and its exit code is
-# this one's. The copy goes on every exit but a KILL, and the next `--at` run removes a killed run's.
+# this one's. The copy goes on every exit but a KILL, and the next `--at` run removes a killed run's, where
+# the copy's owner line names this shell install, machine and user. Any other copy stays and is named.
 #
 # THE SHELL SCANS (TOOL-dEarlyRed-1). After the runner, whether or not a leg was declared, it runs
 # `pass_shell.py --base <base>` beside it ONCE: the shell-role and spawn-idiom legs' own manifest rows,
@@ -57,11 +58,12 @@
 # those are `pass_legs.py --check` and `--budget`. Which legs a guard skipped for a good reason. And
 # it scrubs no runner knob beyond the two named above: an inherited `GATE_DOCS_BASE` or `GATE_REUSE`
 # reaches the runner as the caller set it. A caller's own `GATE_LEGS` is the manifest filtered, and
-# its legs still grade the one beside the kit. With `--at`, four more things:
+# its legs still grade the one beside the kit. With `--at`, five more things:
 #   - files the commit does not hold: an ignored or untracked file of the caller's tree is absent there;
 #   - two checks that end at the same moment: each replaces the ledger whole, so the later rename wins
 #     and one row can be lost, and the closing bar grades that leg again;
 #   - a process id used again by another process: the dead run's copy stays until that process ends;
+#   - whether the run of a copy it keeps for its owner line is over: a person removes that copy by hand;
 #   - that a unit depending on the checked one waited: that is an instruction, and nothing refuses it.
 #
 # WHAT A RUN COSTS THE BAR'S RECORDS is in this kit's README, under the pass-leg runner.
@@ -300,15 +302,25 @@ def resolve_kit_dir(home, anchor, here):
 RKD
 
 # ---- 0. the copy `--at` checks in (TOOL-aCountedHours-37) ------------------------------------------
-PL_COPY=""; PL_CHILD=""
+PL_COPY=""; PL_CHILD=""; PL_OWNER=""
 
-# remove_dead_copies <git common dir> — a run killed outright ran no trap, so its copy is removed here. A
-# copy under this process's own id is a dead run's too: this run has made none yet.
+# remove_dead_copies <git common dir> — a run killed outright ran no trap, so its copy is removed here.
+# `kill -0` fails for a dead process and also for a live one of another shell install, container or user.
+# So the copy's OWNER LINE is compared first, and the process id is asked only where it is PL_OWNER. A copy
+# of our own under this process's id is a dead run's: this run has made none yet.
 remove_dead_copies() {
-  local d p
+  local d p gd own
   for d in "$1"/gate-pass.*; do
     p=${d##*.}
     case "$p" in ''|*[!0-9]*) continue ;; esac
+    gd=""; own=""
+    { read -r _ gd < "$d/.git"; } 2>/dev/null
+    case "$gd" in /*|[A-Za-z]:*) ;; *) gd="$d/$gd" ;; esac
+    { IFS= read -r own < "$gd/gate-owner"; } 2>/dev/null
+    if [ "$own" != "$PL_OWNER" ]; then
+      echo "pass-legs: NOTE the copy at $d is kept: it has no owner line, or one of another shell install, machine or user, so its check may be running — remove it by hand once none is"
+      continue
+    fi
     [ "$p" = "$$" ] || ! kill -0 "$p" 2>/dev/null || continue
     remove_scratch_worktree "$d" \
       || echo "pass-legs: NOTE the copy of a dead run at $d could not be removed — remove it by hand"
@@ -412,7 +424,7 @@ print("pass-legs: checked %s in a copy; its record, its run directory %s and %d 
 # The child starts under `set -m`, so it leads a group of its own, and is WAITED for: a signal is then
 # answered at once, where a foreground child would hold the trap until it ended.
 run_copy_check() {
-  local sha rel cdir cgd rc
+  local sha rel cdir cgd rc root
   # An inherited GIT_DIR would point the copy's git calls at the caller, and GATE_LEGS names its manifest.
   unset GATE_LEGS GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
   sha=$(git rev-parse --verify -q "$PL_AT^{commit}" 2>/dev/null) \
@@ -424,11 +436,21 @@ run_copy_check() {
     || { echo "pass-legs: lib-attribute.sh beside this script did not load, so nothing ran" >&2; return 2; }
   cdir=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) \
     || { echo "pass-legs: no git common dir resolves, so nothing ran" >&2; return 2; }
+  # The owner line: the host, the system, the user, and the mount at `/`, which tells one Windows shell
+  # install from another and one container from another. Builtins alone, so it costs no process.
+  [ ! -r /proc/mounts ] || while IFS= read -r root; do
+    case "$root" in *" / "*) break ;; esac
+  done < /proc/mounts
+  PL_OWNER="${HOSTNAME:-} ${OSTYPE:-} $EUID ${root:-}"
   remove_dead_copies "$cdir"
+  # Before the trap is set: the trap removes PL_COPY, and this one is another run's.
+  [ ! -e "$cdir/gate-pass.$$" ] \
+    || { echo "pass-legs: the copy at $cdir/gate-pass.$$ is not this run's, so nothing ran" >&2; return 2; }
   PL_COPY="$cdir/gate-pass.$$"
   trap remove_copy_check EXIT
   trap 'exit 130' INT; trap 'exit 143' TERM; trap 'exit 129' HUP
   add_scratch_worktree "$PL_COPY" "$sha" && cgd=$(git -C "$PL_COPY" rev-parse --absolute-git-dir 2>/dev/null) \
+    && printf '%s\n' "$PL_OWNER" > "$cgd/gate-owner" \
     || { echo "pass-legs: a copy of ${sha:0:8} could not be made at $PL_COPY, so nothing ran" >&2; return 2; }
   set -m
   ( cd "$PL_COPY" || exit 2; exec "${BASH:-bash}" "${rel}pass-legs.sh" --base "$PL_BASE" ) </dev/null &

@@ -1760,8 +1760,10 @@ this one meanwhile (TOOL-aCountedHours-37). The order of the two is fixed. After
 
 1. resolves the commit, and exits 2 with nothing run where it names none, or where its tree holds no
    `pass-legs.sh` at this kit's path;
-2. removes the copies of dead runs, each `<git common dir>/gate-pass.<pid>` whose process is gone;
-3. cuts its own copy there, a detached worktree, and exits 2 where that fails;
+2. removes the copies of dead runs, each `<git common dir>/gate-pass.<pid>` whose owner line is this
+   shell's and whose process is gone;
+3. cuts its own copy there, a detached worktree, writes its owner line, and exits 2 where that fails or
+   where a copy it did not make already stands under its process id;
 4. starts the COPY'S `pass-legs.sh --base <base>` with `GATE_LEGS` unset, so the legs, the manifest and
    the kits are the checked commit's, and passes its output through;
 5. brings the records back, removes the copy and exits with that run's code.
@@ -1782,10 +1784,16 @@ another. `gate-last-failure.txt` and the `gate-full-green` stamp are the copy's 
 group, which gets TERM and ten seconds to empty. A KILL runs no trap, so step 2 of the next `--at` run
 removes that copy. One that git cannot remove is a `pass-legs: NOTE` line and moves no exit code.
 
+**The owner line** is the file `gate-owner` in the copy's git dir: the host, the system, the user and the
+mount at `/`, which tells one Windows shell install or container from another. A failed `kill -0` also
+means a live process this shell cannot see, so step 2 compares that line before it asks the process id. A
+copy with another line, or with none, stays and is named in a `pass-legs: NOTE` line.
+
 What `--at` does not check: a file the commit does not hold, since an ignored or untracked file of the
 caller's tree is absent from the copy; two checks that end at the same moment, where the later rename wins
 and one ledger row can be lost until the closing bar; a dead run whose process id another process took,
-whose copy stays until that one ends; and that a unit depending on the checked one waited.
+whose copy stays until that one ends; whether the check in a copy kept for its owner line is over; and
+that a unit depending on the checked one waited.
 
 ### The shell scans — `pass_shell.py --base <rev>`
 

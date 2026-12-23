@@ -411,7 +411,9 @@ fail=0
 # MERGED 604 / 626 -> 630 at dWellOiledMachine's reconcile with origin/main d840c6fe: both sides' arms over base 600.
 # 630 -> 650, TOOL-aCountedHours-37: arm 14h3's nineteen, a commit checked in a copy through `--at`, and arm
 # 14j's one, counted where no policy kit resolves too. None gated. The arm, cut from here, ran over a stub child.
-FLOOR_ASSERTIONS=650
+# 650 -> 654, TOOL-aCountedHours-37's fix pass: arm 14h3's four, a late red under a newer green, the two copies
+# whose owner line is another's or absent, and a copy under the run's own process id. None gated.
+FLOOR_ASSERTIONS=654
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -5275,7 +5277,8 @@ fi
 #      its process id as its marker, writes a red into the file FX_TURN names, sleeps, and only then reads its own
 #      file. FX_TURN names the CALLER'S file, so a child started in the calling tree reads that red. Each ledger
 #      read is of the caller's ledger. The kill arms wait for the marker, so a leg is running when the signal
-#      lands. WHAT THIS DOES NOT CHECK: `readOpenReds`, which reads the row this arm reads and is the hooks kit's.
+#      lands. WHAT THIS DOES NOT CHECK: `readOpenReds`, which reads the row this arm reads and is the hooks kit's;
+#      and a live process of another shell install, whose copy the owner arms stand in for with a line of their own.
 cp "$KITDIR/lib-attribute.sh" "$PLR/$KIT_REL/" 2>/dev/null
 printf '#!/usr/bin/env bash\necho $$ > "%s/kappa"\n[ -z "${FX_TURN:-}" ] || echo 1 > "$FX_TURN"\nsleep "${FX_SLEEP:-0}"\nread -r v < fx/verdict\nexit "$v"\n' "$PL/marks" > "$PLR/fx/at.sh"
 write_pl_verdict() { printf '%s\n' "$1" > "$PLR/fx/verdict"; write_pl_commit "the verdict reads $1"; PL_SHA=$(git -C "$PLR" rev-parse HEAD); }
@@ -5310,6 +5313,9 @@ check_pl_value "CH37 AC3 a green of a branch without the red closes nothing" "$P
 write_pl_verdict 0
 run_pl_legs -- --base HEAD~1 --at HEAD
 check_pl_value "CH37 AC3 a green at the fix closes the red" "$PL_RC $(read_pl_row)" "0 ok $PL_SHA"
+#      Checks run in the background, so an older one can return last. Red with the red branch's `take = True`.
+run_pl_legs -- --base "$_pl_red~1" --at "$_pl_red"
+check_pl_value "CH37 AC3 a late red of the older commit leaves the newer green" "$PL_RC $(read_pl_row)" "1 ok $PL_SHA"
 for _k in "--base HEAD~1 --at no-such-rev" "--base HEAD~1 --at -x" "--base HEAD~1 --at" "--at HEAD --base HEAD~1"; do
   run_pl_legs -- $_k
   check_pl_value "CH37 AC6 '$_k' exits 2 with no leg run and no copy left" "$PL_RC $(read_pl_marks)$(read_pl_copies)" "2 0"
@@ -5327,8 +5333,24 @@ run_pl_killed KILL 2
 check_pl_value "CH37 AC4 a KILL leaves its copy" "$PL_RC $(read_pl_copies)" "137 1"
 for ((_k = 0; _k < 300; _k++)); do [ -s "$PLR/.git/worktrees/gate-pass.$PL_PID/gate-pass-legs.txt" ] && break; sleep 0.2; done
 sleep 1
+#      `kill -0` fails for that dead process as it does for a live one of another shell install, container or
+#      user, so only the owner line tells them apart. A copy with another's line, or with none, stays and is named.
+_pl_own="$PLR/.git/worktrees/gate-pass.$PL_PID/gate-owner"; _pl_line=""
+{ IFS= read -r _pl_line < "$_pl_own"; } 2>/dev/null
+for _k in "another owner" "no owner"; do
+  rm -f "$_pl_own"; [ "$_k" = "no owner" ] || printf '%s\n' "x$_pl_line" > "$_pl_own"
+  run_pl_legs -- --base HEAD~1 --at HEAD
+  _pl_hit=0; [[ $PL_OUT == *"pass-legs: NOTE the copy at "*"/gate-pass.$PL_PID is kept: "* ]] && _pl_hit=1
+  check_pl_value "CH37 M1 a copy with $_k line is kept and named" "$PL_RC $(read_pl_copies) $_pl_hit" "0 1 1"
+done
+printf '%s\n' "$_pl_line" > "$_pl_own"
 run_pl_legs -- --base HEAD~1 --at HEAD
 check_pl_value "CH37 AC4 ...which the next run removes" "$PL_RC $(read_pl_copies)" "0 0"
+#      Two shell installs can hand out one process id. `exec` keeps the id, so the copy planted under it is
+#      in the run's own place, and the run neither removes it nor lets its trap do so.
+PL_OUT=$( cd "$PLR" && env "${PL_ENV[@]}" bash -c 'git worktree add -q --detach ".git/gate-pass.$$" && exec bash "$0" --base HEAD~1 --at HEAD' "$KIT_REL/pass-legs.sh" 2>&1 ); PL_RC=$?
+check_pl_value "CH37 M1 another's copy under this run's own process id is refused and left" "$PL_RC $(read_pl_copies)" "2 1"
+for _k in "$PLR"/.git/gate-pass.*; do git -C "$PLR" worktree remove --force "$_k" >/dev/null 2>&1; done
 # 14i. TOOL-aNimbleMend-15 S6 S10 — the adapter THROUGH the runner's freshness preflight. Every arm
 #      above runs with no `regen.py` beside the runner, so its preflight prints `NOT checked`. Here the
 #      fixture kit gains `regen.py` and the kit's own descriptor, whose staged row runs

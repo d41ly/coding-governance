@@ -701,13 +701,13 @@ answer on disk, **and is DECLARED through `--dispatch`**, so a sequential pass c
 
 **Two policy keys act BETWEEN passes, both on by default.** Under `pass.fast-legs` the
 unit harness's return carries a `nextAction`: the MAIN LOOP starts the pass legs over the pass commit
-in the background, in the run's own tree, and goes on; a pass worktree is merged back unwaited. A unit
-that consumes from the checked one, or shares a declared file, waits for the verdict and a red's fix:
-an instruction, no refusal, lest a killed check wedge the run. One with no verdict is restarted; all
-return before the closing bar. A role agent's pass stays gate-free. Under
+in the background in the run's own tree and goes on. While a pass is built in that tree, a red is fixed
+after it returns. A pass worktree is merged back unwaited. A unit that consumes from the checked one, or
+shares a declared file, waits for the verdict and a red's fix: an instruction, no refusal, lest a killed
+check wedge a run. One with no verdict restarts; all return before the closing bar. A role agent's pass stays gate-free. Under
 `bar.inline-red-fixes` a leg the gate ledger records red, the bar's or a pass leg's, may be fixed
 with NO spec: the commit names the leg in a `Red-fix:` trailer beside `Pass: none`, the fix's typed
-record is the next commit, since it names the fix's sha, and the commit grader holds the fix to its
+record is the next commit, as it names the fix's sha, and the commit grader holds the fix to its
 limits. Every other product write keeps the route above;
 either key `off` restores it for that mechanism.
 
