@@ -1,6 +1,6 @@
 # TOOL-aLighterUnit-4 — four texts that sent agents into a refusal say the right thing
 
-**Status:** INPROGRESS · rev-3 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 4 · closes TOOL-aCountedHours-20
+**Status:** CLOSED · rev-4 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 4 · advances TOOL-aCountedHours-20
 
 <!-- gen:spec-records -->
 
@@ -22,6 +22,8 @@
 | [2026-12-23-build-TOOL-aLighterUnit-4-widen-4.md](../build/2026-12-23-build-TOOL-aLighterUnit-4-widen-4.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-1-brief.md) | research | TOOL-aLighterUnit-1 TOOL-aLighterUnit-2 TOOL-aLighterUnit-3 |
 | [2026-12-23-prompt-TOOL-aLighterUnit-4-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aLighterUnit-4-10-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-10-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aLighterUnit-4-11-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-11-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-4-2-builder.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-2-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-4-3-builder.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-3-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-4-4-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-4-prompt-writer.md) | log | — |
@@ -72,10 +74,10 @@ status change the write guard blocks, and a worktree route nobody uses any more.
 | 25 | `tools/roles/roles_lib.py`, the render of `## Return` | "Return one object holding these fields, in this order: %s." | "Return one JSON object with these fields, in order: %s." |
 | 26 | `.claude/settings.json` | no `attribution` key, so the harness adds a second line of its own | `attribution.commit` holds the charter's trailer line |
 | 27 | `tools/workflows/instructions.toml`, the typed close | "`IN` THAT SAME COMMIT, set this unit's spec status header to CLOSED and its date to today, in an edit that changes nothing else in the spec: that is the one spec edit a builder makes. A unit you would close as WONTDO is a divergence, returned as one, because WONTDO carries a tail pointer only the spec writer writes." | "`Leave` this unit's spec alone, its status header included: the main loop sets it to CLOSED in its next records commit. A unit you would close as WONTDO is a divergence, returned as one, because WONTDO carries a tail pointer only the spec writer writes." |
-| 27 | the same, the untyped close | "IN THAT SAME COMMIT, set this unit's spec status header to CLOSED — or to WONTDO with a reason." | "Leave this unit's status header alone: the main loop sets it to CLOSED in its next records commit. Where the unit should be WONTDO, commit nothing and say why in `why`." |
+| 27 | the same, the untyped close | "IN THAT SAME COMMIT, set this unit's spec status header to CLOSED — or to WONTDO with a reason." | "Leave the status word of this unit's header alone: the main loop sets it to CLOSED in its next records commit. A rev bump for a divergence is still yours. Where the unit should be WONTDO, commit nothing and return committed:false with a `why` that opens `WONTDO:` and gives the reason." |
 | 27 | the same, the commit order `orders.p4`, its last sentence | "That header is the only fact the driver's --plan verb reads to decide a unit is finished, so a unit built without it leaves the run's own loop counter naming this unit again, forever." | none. It explained an order the builder no longer gets. |
 | 27 | the same, the sentence that opens the builder's divergence rule | "The spec is the design and you edit it only in its status header." | "The spec is the design and you do not edit it." |
-| 27 | `tools/roles/agents/gov-builder.agent.md`, its first `never` | "edits a spec beyond its status header" | "edits a spec" |
+| 27 | `tools/roles/agents/gov-builder.agent.md`, its first `never` | "edits a spec beyond its status header" | that clause as it was, enforced by the role arm of `scratch-guard.js`, and a second one, "sets its own unit's status", unenforced: the role arm admits it, and the main loop sets CLOSED |
 | 27 | `tools/workflows/README.md`, "The builder's hand-back" | "It sets the status header to CLOSED with today's date, an edit changing nothing else" | "It leaves the status header alone too, which the main loop sets to CLOSED in its records commit" |
 | 36 | the header of `tools/workflows/unattended-build.template.js` | "AT MOST TWO UNITS BUILD AT ONCE, AND THE `start:` LINE OF `--plan <slug> --paths` NAMES THEM" | already right. It names two at once, and its spec-stage comment says "at most two at once". |
 | 36 | `memory/guides/SESSION-KICKOFF.md`, the pocket on a pass built beside another | "A pass built beside another works in a clone under `%TEMP%/<short>` and hands back a patch: the harness refuses its Edit and Write in a sibling worktree of the same session. The main loop then dispatches and lands the patches in the specs' declared `order`, which `--dispatch` check 49 enforces." | "A pass built beside another works in a worktree of its own, cut at the records commit handed over as `passBase`. The main loop brings each back with `pass-tree.sh --merge` when it returns (`help/parallel-passes.md`)." |
@@ -84,7 +86,13 @@ Row numbers are those of `2026-12-22-build-TOOL-aCountedHours-25-research-where-
 shorter, so no role's budget moves.
 
 The main loop's half of row 27 already stands: unit 3's texts put the CLOSED status into the records commit, and the write
-guard admits a status-only edit from the main loop on any spec (`tools/hooks/scratch-guard.js#checkRoleWrite`).
+guard admits a status-only edit from the main loop on any spec (`tools/hooks/scratch-guard.js#checkRoleWrite`). On a `why`
+that opens `WONTDO:`, the verbs guide and the build Skill have the main loop set the spec to WONTDO, with the reason and its
+tail pointer, in the next records commit, go on to the next unit and not dispatch this one again.
+
+The fix pass after the closing review also corrects the texts that still closed a spec in its pass commit: the index
+generator, with the arm that pins its printed line, the spec-token checker, both unattended conf files and the verbs guide.
+Each now names the records commit after the pass.
 
 ### The attribution setting
 
@@ -108,7 +116,8 @@ does the same for a third:
 
 The `[[generated]]` row of `tools/policy/kit.toml` moves to stage 2. `AGENTS.md` is read from the worktree, the playbook kit's
 `[[regenerate]]` row writes it in stage 1, and the items of one stage run at once. The row's reason and comment name the third
-key, and its comment and the kit README name the stage.
+key, and its comment and the kit README name the stage. The policy case `settings-after-charter` reds a settings row whose
+stage is not later than that of the row writing `AGENTS.md`.
 
 ### Inventory
 
@@ -150,6 +159,24 @@ gets the key at its next landing or `--scaffold`. Rollback is a revert of the pa
 - `.claude/roles.json`, the role index, which holds each role's hash
 - `memory/project/shell-role.txt`, the line row of the longer `tools/workflows/unattended-build.test.sh`, widened
 - `memory/LIVE.md` and `memory/builds/aLighterUnit/README.md`, the build's own index rows, rendered over the new records
+
+The fix pass after the closing review also writes:
+
+- `tools/workflows/unattended-build.template.js`
+- `tools/workflows/unattended-build.js`
+- `tools/memory-tree/gen_build_index.py`
+- `tools/memory-tree/check-memory-hygiene.test.sh`
+- `tools/memory-tree/BUILD-METHOD.template.md`
+- `memory/guides/BUILD-METHOD.md`
+- `tools/check-spec-tokens.py`
+- `.unattended.conf`
+- `tools/unattended/.unattended.conf.example`
+- `tools/unattended/VERBS.template.md`
+- `memory/guides/UNATTENDED-VERBS.md`
+- `tools/roles/SKILL.template.md`
+- `.claude/skills/build/SKILL.md`
+- `help/parallel-passes.md`
+- `memory/map/generated/symbols.json`
 
 ### Alternatives rejected
 
@@ -198,10 +225,13 @@ gets the key at its next landing or `--scaffold`. Rollback is a revert of the pa
 
 The legs over the touched files run after the pass. The bar runs once, at the close. No pass runs a suite.
 
-`memory hygiene` · `lexicon naming predicates` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `policy fixtures` · `roles render wiring` · `roles render selftest` · `spawn-guard self-test` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `docs`
+`memory hygiene` · `lexicon naming predicates` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `memory-hygiene self-test` · `govkit selftest` · `policy fixtures` · `roles render wiring` · `roles render selftest` · `spawn-guard self-test` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `docs`
 
 New arm: tools/policy/check_policy.py · covers AC3 · one fixture beside `limit-settings-render`: a changed trailer, the write that keeps the other keys, and a charter with no trailer; staged by the settings verb of the base · none
 New arm: tools/workflows/unattended-build.test.sh · covers AC5 · the close words in the typed and the untyped prompt, staged by the prompt units of the base; the three OC4 rows that pin the retired close take the new words, and the filter behind the two FF2 AC3 rows, `read_outside_write_rule`, leaves out the checklist line and the close · FLOOR_ASSERTIONS up by the added assertions
+New arm: tools/workflows/unattended-build.test.sh · covers none · the `LU2` rows of the closing review's H1, M2, M7, L1, L2 and L4 and the `LU4 M3` row on the `WONTDO:` opening, each staged by its own break of the harness · FLOOR_ASSERTIONS up by the added assertions
+New arm: tools/policy/check_policy.py · covers none · `settings-after-charter`, staged by the settings row put back at stage 1 · none
+New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers none · the row that pins the line check 29 prints over an empty population takes the new words, staged by the generator of the base · none
 
 ## 8. Open questions
 
@@ -223,6 +253,13 @@ New arm: tools/workflows/unattended-build.test.sh · covers AC5 · the close wor
   and the main loop could start none: `claude -p` in a scratch clone ended in an expired login, and the app refuses a new
   session on a turn no owner started. AC4 now asks for the setting at the pass commit. The harness's half is stated as not
   observed and is owed after the landing.
+- rev-4 · 2026-12-23 · the header · §4 Each text, The attribution setting, Files touched · §7 the leg line and the New arm lines · folds
+  two additive deviation records of the fix pass: `2026-12-23-build-TOOL-aLighterUnit-4-deviation-18` and
+  `2026-12-23-build-TOOL-aLighterUnit-4-deviation-19`. By finding M8 of
+  `2026-12-23-review-TOOL-aLighterUnit-1-diff-review-round1` the header now reads `advances`, because two items of
+  TOOL-aCountedHours-20 stay with other sessions. The pass's other three records are folded into the specs they depart from:
+  `2026-12-23-build-TOOL-aLighterUnit-4-deviation-15` in unit 2's, `2026-12-23-build-TOOL-aLighterUnit-4-deviation-16` in
+  unit 3's and `2026-12-23-build-TOOL-aLighterUnit-4-deviation-17` in unit 1's.
 
 ## 10. Reuse audit
 

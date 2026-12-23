@@ -1,6 +1,6 @@
 # TOOL-aLighterUnit-2 — a unit's spec is written when its parents are built or being built
 
-**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 2 · closes TOOL-aCountedHours-16
+**Status:** CLOSED · rev-3 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 2 · closes TOOL-aCountedHours-16
 
 <!-- gen:spec-records -->
 
@@ -68,22 +68,23 @@ A unit with a spec, or a started one, is never held. Any other unit is due when 
 are:
 
 1. the ids of its `parents` entry, where the caller gives one, an empty list included;
-2. else every unit of the roster with a lower integer `order`;
+2. else every unit of the roster with a lower integer `order`, those in the argument `deferred` left out;
 3. else none, for a unit with no `order`.
 
 | Argument | Shape | Where the caller reads it |
 |---|---|---|
 | `inFlight` | a list of unit ids, optional | the `in flight:` part of the `start:` line; attended, the units whose status is INPROGRESS |
+| `deferred` | a list of unit ids, optional | the units whose status column in `--plan` reads DEFERRED; a `parents` entry naming one still holds its unit |
 | `units[].parents` | a list of unit ids, optional | the unit's scope row in the build README |
 | `units[].planState` | as today | `--plan <slug> --paths` |
 
-Refused by name before any agent starts: an `inFlight` or `parents` that is not a list of ids, one naming an id the roster
-does not hold, an `auditIds` entry naming a held unit, and any units whose parents form a cycle, also where another unit is
+Refused by name before any agent starts: an `inFlight`, `deferred` or `parents` that is not a list of ids, one naming an id
+the roster does not hold, an `auditIds` entry naming a held unit, and any units whose parents form a cycle, also where another unit is
 due.
 
 ### In the harness
 
-The sorted list becomes `allUnits`. `deriveLaterUnits(list, started)` returns one entry `{ id, order, waitsFor }` per held
+The sorted list becomes `allUnits`. `deriveLaterUnits(list, started, setAside)` returns one entry `{ id, order, waitsFor }` per held
 unit, and `ordered` becomes `allUnits` without them. So the spec stage, the audit's subjects, the plan checks and the roster
 follow with no edit of their own. One reader takes the whole list: the check of a disposal's placement, `orderById`
 and `maxOrder`, since a repair must not be placed on a held unit's order.
@@ -91,15 +92,17 @@ and `maxOrder`, since a repair must not be placed on a held unit's order.
 The hand-out, the CONVERGING return and the return for nothing to build each carry `later`. Where it is not empty, the
 `nextAction` of a return that hands out a roster, the CONVERGING one under `reviewPolicy.blocks` `no` included, ends:
 "Then, each time a unit is dispatched or becomes terminal and nothing is being built in the run's own tree, read
-`--plan <slug> --paths` again and call this harness fresh with `inFlight`, so the units of `later` that are due get their
-specs." One log line names the held units.
+`--plan <slug> --paths` again and call this harness fresh with `inFlight` and `deferred`, so the units of `later` that are
+due get their specs." One log line names the held units.
 
 `skippedDone` is filled from `planState` in either mode, and the roster beside a running review leaves those units out too.
 The attended refusals of MISSING, THIN and FORKED stay attended. The return for nothing to build is taken in either mode, and
 its note names the mode it ran in. Unattended, it is not taken where the audit promoted a unit or a clean round left its
 record unwritten: the full hand-out goes out over an empty roster.
 
-With a declared audit, a later call passes the next `round` and the new ids as `auditIds`, as a promotion does today.
+With a declared audit, a later call passes the next `round` and the new ids as `auditIds`, as a promotion does today, and
+`nextAction` ends: "That call passes as `round` the next round no call of this build has used, as `auditIds` the units of
+`later` that are due and get their specs in it, and no `subjectRound` and no `subjects`."
 
 A prototype on 2026-12-23 put this filter into a scratch copy of the harness and ran it under a stub agent:
 
@@ -117,26 +120,30 @@ A prototype on 2026-12-23 put this filter into a scratch copy of the harness and
 |---|---|---|
 | M1, the loop | "author MISSING, thicken THIN, resolve every fork (M2, M3) → audit the set when" | "author each DUE unit, thicken THIN, resolve its forks (M2, M3) → audit what was authored when" |
 | M1, the loop | "Everything before "build in passes" precedes the first line of code, and a reground never re-runs it: re-running re-opens closed forks." | "A unit's steps before "build in passes" precede its first code; a reground re-runs none: that re-opens closed forks." |
-| M2, Act | "**MISSING → author the spec, then re-classify.**" | "**MISSING → author the spec once the unit is DUE, its parents built or being built, then re-classify;** until then it is a scope row of the roster naming its parents." |
+| M2, Act | "**MISSING → author the spec, then re-classify.**" | "**MISSING → author the spec once the unit is DUE, its parents built or being built, then re-classify;** until then it is a scope row of the roster naming its parents. A unit `--plan` prints DEFERRED holds back only a unit that names it a parent." |
 | M2, Hard floor | "Never build a MISSING or THIN unit; "I will spec it afterwards" is the same act with the record written last." | "Never build a MISSING or THIN unit, nor spec it afterwards." |
 | M2, cross-read | "Before the first code pass, cross-read" | "Before a unit's first code pass, cross-read" |
 | M2, trim | "a second file for a unit that has one — that is how a spec set stops agreeing with itself." | "a second file for a unit that has one." |
 | M2, trim | "same slug and folder; a spec you wrote this run is unreviewed by definition." | "same slug and folder." M4 already says the rest. |
 | M3 | "Sweep §8 across the whole set before any code, including forks M2 just created; `forks-resolved` is that sweep and it is discharged here or not at all." | "Sweep §8 of every authored spec before its unit's code, forks M2 just created included; `forks-resolved` is that sweep, discharged here or not at all." |
 
-DERIVED on a scratch copy: M1 is 4 bytes shorter, M2 36 and M3 1.
+DERIVED on a scratch copy, before M2 took its sentence on a deferred unit: M1 is 4 bytes shorter, M2 36 and M3 1.
 
 - **The verbs guide**, in "Drive the build as ONE program": "The harness writes a spec only for a unit that is DUE: each of
   its parents is terminal or in flight. A unit's parents are the ids its scope row names, passed as `units[].parents`, else
-  every unit of a lower order. Pass `inFlight`, the ids after `in flight:` on the `start:` line. The hand-out's `later` names
-  each unit held back and what it waits for. Call the harness again, fresh, once a unit is dispatched or terminal and nothing
-  is being built in the run's own tree."
+  every unit of a lower order. Pass `inFlight`, the ids after `in flight:` on the `start:` line, and `deferred`, the ids whose
+  status column in that `--plan` reads DEFERRED: a deferred unit does not hold back a unit whose parents come from `order`,
+  and one that names it in `parents` stays held. The hand-out's `later` names each unit held back and what it waits for. Call
+  the harness again, fresh, once a unit is dispatched or terminal and nothing is being built in the run's own tree. Under a
+  declared audit that call also passes as `round` the next round no call of this build has used, and as `auditIds` the due
+  units that get their specs in it."
 - **The verbs guide**, where `next:` is read: "`(MISSING - spec it first)` on a unit of `later` that is not due yet waits:
   go on with what `start:` names."
-- **The build Skill**, hosted spec-write: "`inFlight` is the units whose spec reads INPROGRESS; call the harness again as the
-  hand-out's `later` says."
-- **`help/parallel-passes.md`**, a new section "When a unit's spec is written", with the rule, the scope row and the two
-  arguments.
+- **The build Skill**, hosted spec-write: "`inFlight` is the units whose spec reads INPROGRESS, and `deferred` those whose
+  status column in that read is DEFERRED, which hold back no unit whose parents come from `order`; call the harness again as
+  the hand-out's `later` says."
+- **`help/parallel-passes.md`**, a new section "When a unit's spec is written", with the rule, the scope row, the three
+  arguments and what a call under a declared audit adds.
 
 ### The scope row
 
@@ -151,7 +158,7 @@ One function, `deriveLaterUnits`, in the build harness. The lexicon admits the n
 ### Rollout
 
 The template is edited and its render follows. The builder renders the method, the guide and the Skill. The kickoff note takes
-a new `last-audit`. A caller that passes neither new argument, over a roster whose units all have specs, sees no change but
+a new `last-audit`. A caller that passes none of the new arguments, over a roster whose units all have specs, sees no change but
 the DONE filter. Rollback is a revert of the pass commit.
 
 ### Files touched (estimate)
@@ -244,6 +251,8 @@ New arm: tools/workflows/unattended-build.test.sh · covers AC1 AC2 AC3 AC4 AC5 
   `2026-12-23-build-TOOL-aLighterUnit-2-deviation-2`, `2026-12-23-build-TOOL-aLighterUnit-2-deviation-3`,
   `2026-12-23-build-TOOL-aLighterUnit-2-deviation-4`, `2026-12-23-build-TOOL-aLighterUnit-2-deviation-5`,
   `2026-12-23-build-TOOL-aLighterUnit-2-deviation-6` and `2026-12-23-build-TOOL-aLighterUnit-2-deviation-7`.
+- rev-3 · 2026-12-23 · §4 Which units are due, In the harness, The new words, Rollout · folds one additive deviation record of
+  the fix pass, the `deferred` list and the round an audited call names: `2026-12-23-build-TOOL-aLighterUnit-4-deviation-15`.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-aLighterUnit-3 — a unit takes two commits: its pass, and one records commit
 
-**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 3 · closes TOOL-aCountedHours-6
+**Status:** CLOSED · rev-3 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 3 · closes TOOL-aCountedHours-6
 
 <!-- gen:spec-records -->
 
@@ -75,6 +75,8 @@ The list ends there. Four cases stand beside it, and the guide names them:
 The subject is `records(<unit>): folded and closed; <next unit> dispatched`. Under `Pass: none` no gate reads the ids as a pass.
 The changes are staged before the next `--plan` and `--dispatch`, which read tracked files, and committed before the pass
 starts. The commit is made while no pass is being built in the run's own tree, and before the next `pass-tree.sh --merge`.
+A direct spawn's framed prompt is cut after this commit and is not in it: the commit re-renders the spec's record table, and
+the spawn guard refuses an older frame.
 
 ### The harnesses
 
@@ -92,7 +94,9 @@ change:
 that the caller commits, as it does today for pinned `subjects`. `nextAction` then opens: "Stage the authored specs, run the
 bug-class checklist over them, and commit them with the records commit that dispatches the first of their units; read their
 paths with `dispatch.resolvePathsWith` once they are staged." Any value but a boolean is refused, and so is `false` beside
-`specAudit`. The guide tells a run with no declared audit to pass `false`. Without the argument nothing changes.
+`specAudit`. The guide tells a run with no declared audit to pass `false`. Without the argument nothing changes. The spec
+writers' prompt names who commits in three cases: this program's commit stage, or the caller when it pinned `subjects` or
+passed `commitSpecs: false`.
 
 **The checklist.** A new constant, `PASS_CHECKLIST`, is the resolver's own verb pinned at the commit the pass starts from:
 `gotchas.py --for-paths --base HEAD`. It travels as `dispatch.args.checklist`. The constant `CHECKLIST` stays for the spec
@@ -126,7 +130,7 @@ The command keeps its fenced block. M8 names its own command, since M6 no longer
 DERIVED on a scratch copy: M6 is 17 bytes shorter and M8 29. With units 1 and 2 the template goes from 31664 to 31534.
 
 - **The verbs guide**, a bullet before "Run the bug-class checklist": "**A unit takes two commits**, fix passes aside", then
-  the two rows and the four cases above, in prose.
+  the two rows, the four cases and the order to cut a direct spawn's framed prompt after the records commit, in prose.
 - **The verbs guide**, the checklist bullet: "**Run the bug-class checklist before every pass commit**, over the files it
   writes: the memory-tree kit's `gotchas.py --for-paths --base HEAD <file>...`. Its stdout IS the checklist and it exits 0
   whenever it prints one, so finish it rather than reading its status; fix a class already violated before you commit." Its
@@ -135,8 +139,10 @@ DERIVED on a scratch copy: M6 is 17 bytes shorter and M8 29. With units 1 and 2 
   follows: launching the spec writer is the act, and waiting on it is not, except before `--close`, where the commit carrying
   the fold lands first."
 - **The build Skill**, hosted build. Step 1 adds: "One records commit carries this edit, the fold and CLOSED status of the
-  unit before it, and the prompt files, under `Pass: none`." Step 5 reads: "on a return carrying `fold`, act on it as it says,
-  in the next records commit, or before the build's close where no dispatch follows".
+  unit before it, and the prompt files, under `Pass: none`. A direct spawn's framed prompt is cut after this commit, which
+  re-renders the spec's record table: the spawn guard refuses an older frame". Step 5 reads: "on `committed: true`, set the
+  returned unit's spec to CLOSED and its date to today, an edit touching nothing else, and act on a `fold` the return carries
+  as it says. Both go in the next records commit, or in the build's closing one where no dispatch follows".
 - **The unattended Skill**, its verb block: the `gotchas.py` line takes the new spelling.
 - **The builder role**: "the bug-class checklist M6 names was run before it and acted on." It is shorter than today's line.
   The role has 2 bytes free (DERIVED: its file against its budget).
@@ -258,6 +264,8 @@ New arm: tools/unattended/adopt-unattended.test.sh · covers AC1 · the three ro
 - rev-2 · 2026-12-23 · §4 The new words, Files touched · §7 the New arm line · folds three deviation records, two additive and
   one editorial: `2026-12-23-build-TOOL-aLighterUnit-3-deviation-8`, `2026-12-23-build-TOOL-aLighterUnit-3-deviation-9` and
   `2026-12-23-build-TOOL-aLighterUnit-3-deviation-10`.
+- rev-3 · 2026-12-23 · §4 The two commits, The harnesses, The new words · folds one additive deviation record of the fix pass,
+  the prompt cut after the records commit, step 5 closing the unit and the third case of who commits: `2026-12-23-build-TOOL-aLighterUnit-4-deviation-16`.
 
 ## 10. Reuse audit
 

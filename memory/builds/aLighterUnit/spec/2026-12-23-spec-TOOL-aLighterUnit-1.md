@@ -1,6 +1,6 @@
 # TOOL-aLighterUnit-1 — a finding below a blocker, and a repair of a just-built unit, is a fix pass
 
-**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 1 · closes TOOL-aCountedHours-17
+**Status:** CLOSED · rev-3 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 1 · closes TOOL-aCountedHours-17
 
 <!-- gen:spec-records -->
 
@@ -162,7 +162,7 @@ The build Skill, the help pages and the loop:
 | Place | New words |
 |---|---|
 | Stage 6 | "The supervisor runs the closing review as M8 composes it, one fix pass for everything below a blocker, and a unit for each blocker" |
-| Hosted closing review | "One fix pass repairs everything below a blocker: write the findings into a fix record under `prompts/`, set the unit most of them land in back to INPROGRESS by the same status-only edit, and dispatch it with that record as `briefPath`. Each blocker becomes a unit of its own, specced and built as any other. Then re-review the fix (M8)." |
+| Hosted closing review | "One fix pass repairs everything below a blocker: write the findings into a fix record under `prompts/`, set the unit most of them land in back to INPROGRESS by the same status-only edit, and dispatch it with that record as `briefPath`. Once it returns committed, close that unit again as step 5 of the build says. Each blocker becomes a unit of its own, specced and built as any other. Then re-review the fix (M8)." |
 | `help/spec-audit.md`, "What it does not change" | "A closing diff review still disposes by severity: a BLOCKER becomes a unit whose mechanism closes it, and one fix pass with a short record and no spec repairs everything below it. What that pass cannot repair is filed as an ask. None is parked, waived or retired." |
 | `help/loop.md`, `findings=` | "how many units the promoted findings of a spec audit become. A closing review promotes its blockers alone, each to its own unit." The three values stay. |
 | `tools/loop/loop.toml`, B10 witness | "the review disposition promoting a blocker to a unit" |
@@ -274,6 +274,8 @@ The legs over the touched files run after the pass. The bar runs once, at the cl
 - rev-2 · 2026-12-23 · §4 The one exit where the driver does not follow, The new words, Files touched · folds two deviation
   records, with no design change: `2026-12-23-build-TOOL-aLighterUnit-1-deviation-1` and
   `2026-12-23-build-TOOL-aLighterUnit-1-deviation-2`.
+- rev-3 · 2026-12-23 · §4 The new words · folds one additive deviation record of the fix pass, the build Skill's order to
+  close a reopened unit: `2026-12-23-build-TOOL-aLighterUnit-4-deviation-17`.
 
 ## 10. Reuse audit
 

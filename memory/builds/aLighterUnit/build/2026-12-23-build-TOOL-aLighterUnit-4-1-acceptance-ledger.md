@@ -23,6 +23,9 @@ agent: 60 of 60 assertions held, 16 of them new (PINNED 2026-12-23).
 - AC6 — `memory/guides/SESSION-KICKOFF.md` — the first grep answered 0 and the second 1.
 - seen-red — `unattended-build self-test` — red `d1de3b7996ee8777219c1ddc2306e6027c126b37` — green `d1de3b7996ee8777219c1ddc2306e6027c126b37` — both harnesses replaced by those of `2199c446a0` in a scratch clone, under the rows of units 2, 3 and 4 run alone
 - seen-red — `policy fixtures` — red `d1de3b7996ee8777219c1ddc2306e6027c126b37` — green `d1de3b7996ee8777219c1ddc2306e6027c126b37` — `policy.py` replaced by the one of `eb3bc2ce05` in a scratch clone, under `limit-settings-trailer` run alone
+- seen-red — `unattended-build self-test` — red `3c4d339ee4aec9d8f709c6a8e3f0e96585d2c2e2` — green `3c4d339ee4aec9d8f709c6a8e3f0e96585d2c2e2` — the twelve rows of the fix pass (PINNED 2026-12-23), run alone by its builder, each under its own break of the harness
+- seen-red — `policy fixtures` — red `3c4d339ee4aec9d8f709c6a8e3f0e96585d2c2e2` — green `3c4d339ee4aec9d8f709c6a8e3f0e96585d2c2e2` — the settings row put back at the charter's stage in a scratch copy, under `settings-after-charter` run alone by the builder
+- seen-red — `memory-hygiene self-test` — red `3c4d339ee4aec9d8f709c6a8e3f0e96585d2c2e2` — green `3c4d339ee4aec9d8f709c6a8e3f0e96585d2c2e2` — `gen_build_index.py` replaced by the one of `2199c446a0` in a scratch copy, under the row on an empty population run alone by the main loop
 
 Seen red: against the base's policy verb 7 of the fixture's 11 checks fail, and against the base's unit harness 13 of the 16
 `LU4` rows (PINNED 2026-12-23). The other three look for a sentence that only the prompt under `proceed-recorded` held.
@@ -30,3 +33,6 @@ Seen red: against the base's policy verb 7 of the fixture's 11 checks fail, and 
 What this does not check: the legs section 7 names, the two suites as wholes, and whether the harness honours the setting.
 Two checks of the older fixture `limit-settings-elsewhere` fail with and without this change, on a message file its
 fixture does not plant.
+
+The fix pass added one sentence to the build method, so that file is larger now than unit 2 left it. AC1 of
+TOOL-aLighterUnit-3 was observed at that unit's own commit, and says nothing of a later pass.
