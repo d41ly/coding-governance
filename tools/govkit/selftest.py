@@ -6475,10 +6475,10 @@ def check_retired_args_step(tmp: pathlib.Path,
           "own `to` followed, and a flat entry and a kit gov does not know answer none",
           p.returncode == 0 and json.loads(p.stdout) == want, p.stdout + p.stderr)
 
-    hook, unit = f"{PFX}{KIT_NAMES['hooks']}/agent-cap.js", f"{PFX}{KIT_NAMES['workflows']}/unattended-unit.js"
-    t = build_target(tmp, None, "ra-older", {".claude/hooks/agent-cap.js": "", "vendor/unattended-unit.js": ""})
+    hook, unit = f"{PFX}{KIT_NAMES['hooks']}/scratch-guard.js", f"{PFX}{KIT_NAMES['workflows']}/unattended-unit.js"
+    t = build_target(tmp, None, "ra-older", {".claude/hooks/scratch-guard.js": "", "vendor/unattended-unit.js": ""})
     for ac, eid, source, path, homes, why in (
-            ("AC9", "agent-cap", hook, ".claude/hooks/agent-cap.js", [".claude/hooks"],
+            ("AC9", "agent-cap", hook, ".claude/hooks/scratch-guard.js", [".claude/hooks"],
              "a layout an older gov laid down answers the home its row landed at"),
             ("AC11", "review-harness", unit, "vendor/unattended-unit.js", [], "a row that puts a home at the prefix answers none")):
         p = run_receipt_homes(step_py, t, {"files": [
