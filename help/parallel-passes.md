@@ -15,7 +15,7 @@ units that may start now, at most two in flight:
 | `start: A B · in flight: none` | starts both, each in a worktree of its own |
 | `start: A · in flight: B` | starts A in a worktree of its own, beside B |
 | `start: A · in flight: none` | starts A, in a worktree or in the run's own tree. Beside a pass in the run's own tree nothing else starts, because a merge needs that tree clean |
-| `start: none · in flight: A B` | waits for a return |
+| `start: none · in flight: A B` | waits for a return, where a call for A or B is running in this session |
 | `start: none · in flight: none` | reads `next:`, which says what is owed |
 | `start: none · unreadable: <why>` | goes on one unit at a time by `next:` |
 
@@ -34,6 +34,16 @@ For each unit in a worktree of its own the run calls `--dispatch` and `--brief`,
 and then calls the unit harness with that commit as `passBase` and the declared paths as `writes`. Each
 pass comes back through `pass-tree.sh --merge` when it returns, or is taken away with `--remove`. Then
 the run reads the line again.
+
+**In flight** means dispatched with no pass commit on the run's branch yet. A pass that died, or came back
+with no commit, still counts, and so does one that committed on its own branch and was never merged. So the
+run waits only for a unit with a running call in this session. For any other unit in flight, a resumed
+run's included, it looks at the unit's pass branch first:
+
+| The pass branch | What the run does |
+|---|---|
+| holds a commit | brings it back with `pass-tree.sh --merge` |
+| holds none | takes it away with `pass-tree.sh --remove`, then dispatches the unit again or defers it with `--rescope --act defer` |
 
 A pass does not declare the build's own README, even where its spec names it. It changes that file only
 inside the generated regions, which need no declaration.

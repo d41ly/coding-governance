@@ -10454,8 +10454,10 @@ git reset -q --hard; rm -f "$GH39M"
 # (e): ONE derivation, in the shared library, called by every reader and defined by none of them
 same "read_pass_declarations is defined exactly once, in the shared library" \
   "$(grep -c '^read_pass_declarations()' "$HERE/lib-unattended.sh")" "1"
-same "the driver's six readers call it or read_open_passes rather than parsing the rows their own way" \
-  "$(grep -v '^[[:space:]]*#' "$HERE/unattended.sh" | awk '/^read_open_passes\(\)/{s=1} !s; s&&/^}/{s=0}' | grep -cE 'read_(pass_declarations|open_passes) ')" "6"
+# One name per calling line, so a new reader, or a second call in a known one, reds with its function's name.
+same "the driver's readers call it or read_open_passes rather than parsing the rows their own way, one name per call" \
+  "$(grep -v '^[[:space:]]*#' "$HERE/unattended.sh" | awk '/^[A-Za-z_][A-Za-z0-9_]*\(\)/{f=$1; sub(/\(.*/,"",f)} /read_(pass_declarations|open_passes) / && f!="read_open_passes"{print (f==""?"(top level)":f)} /^}/{f=""}' | LC_ALL=C sort | paste -sd' ' -)" \
+  "check_commit_message derive_refreshed_at print_audit print_start_line print_start_line read_sibling_declarations verb_dispatch verb_dispatch"
 same "and read_open_passes itself calls it, so the two readers it serves reach the same derivation" \
   "$(grep -v '^[[:space:]]*#' "$HERE/unattended.sh" | awk '/^read_open_passes\(\)/{s=1} s; s&&/^}/{s=0}' | grep -c 'read_pass_declarations ')" "1"
 same "and so does check 23" \

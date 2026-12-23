@@ -10131,6 +10131,8 @@ check_owner_disposition() { # slug -> 0 where the ending line's disposed field r
 # The generator pairing is asked both ways round, since `check_path_held` reads the index in its rows alone.
 # WHAT IT DOES NOT SEE: a check still running over a committed pass, a file one unit reads while the other
 # changes it with no edge declared, and the refusals `--dispatch` makes of an ask's hold or an edge's shape.
+# Nor whether a unit in flight still has a running call: a pass that ended with no commit, or whose commit waits
+# on its own branch, keeps its lane and its paths until it is merged, dispatched again and committed, or deferred.
 START_LANES=2
 read_start_writes() { # spec path... -> `<spec>` TAB its declared words, each in backticks, one line per spec; 1 with the reason last
   local _py _d

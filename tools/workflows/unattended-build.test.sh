@@ -805,6 +805,12 @@ has  "CH39 AC5 ...with the records commit as passBase" "$ch39_sg" 'as `passBase`
 has  "CH39 AC5 ...and the declared paths as writes" "$ch39_sg" 'as `writes`'
 has  "CH39 AC5 ...and leaves the build README undeclared" "$ch39_sg" "A pass does not declare the build's own README"
 has  "CH39 AC5 declare leaves the build README out too" "$o" "the build's own README left out even where the spec names it"
+# The closing review's H4: a pass that ended with no commit stays in flight on the line, so the text says what
+# in flight means, whom the run waits for, and that the pass branch is read before the unit is built again.
+has  "CH39 H4 ...and startGroup says what in flight means" "$ch39_sg" 'dispatched with no pass commit on the run'"'"'s branch yet'
+has  "CH39 H4 ...and waits only for a running call" "$ch39_sg" 'wait only for a unit with a running call in this session'
+has  "CH39 H4 ...and reads the pass branch of any other first" "$ch39_sg" 'look at its pass branch first: where it holds a commit, bring it back with `--merge`; where it holds none, take it away with `--remove`'
+has  "CH39 H4 ...and only then dispatches or defers it" "$ch39_sg" 'then dispatch the unit again or defer it with `--rescope --act defer`'
 
 # ---- AC1: attended mode reaches BUILD and spawns NO recorder agent.
 A_UNITS='{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s","specAudit":"2026-09-20","base":"5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed","mode":"attended","subjects":[{"path":"s1","blob":"abc1234","id":"A-tBFix-1","rev":1}],"units":[{"id":"A-tBFix-1","order":1,"specPath":"s1","briefPath":"b1","planState":"READY"}]}'
@@ -814,6 +820,7 @@ hasnt_ "attended: no round is recorded through the driver" "$o" "agent:record"
 has   "attended: it SAYS the round was not recorded" "$o" "no round was recorded"
 hasnt_ "LL3 AC1 attended: the hand-out carries no dispatch.declare" "$o" '"declare"'
 hasnt_ "CH39 AC5 attended: the hand-out carries no dispatch.startGroup" "$o" '"startGroup"'
+has   "CH39 M7 attended: ...and nextAction names no such key" "$o" '"nextAction":"dispatch the roster below, one main-loop Workflow call per unit"'
 
 # ---- AC8: the BUILD prompt drops the verbs that refuse without a run-state file — AND still carries
 # ---- the surrounding instruction. The paired positive is the point: an absence assertion passes just
@@ -1995,7 +2002,8 @@ has    "D ...and the uncovered unit is named as owing a later audit" "$o" 'NOT c
 # hand-out prescribes the callee's own opening order so the file it demands is one the bar accepts.
 has    "D ...and the demanded record carries the Verdict heading check 22 reads" "$o" '## Verdict: CLEAN'
 has    "D ...and the record path at the subject round" "$o" 'memory/builds/tBFix/reviews/<date>-review-A-tBFix-1-spec-audit-round1.md'
-has    "D ...and the resume route" "$o" 'dispatch every unit `bash '"${PFX}${UNATTENDED}/unattended.sh"' --plan tBFix --paths` lists as READY'
+has    "D ...and the resume route" "$o" 'Commit the record, then start the units as `dispatch.startGroup` says, one main-loop Workflow call each, with `dispatch` below. '
+hasnt_ "CH39 M7 ...and nextAction names no unit by its READY grade" "$(printf '%s\n' "$o" | sed -n 's/^RESULT .*"nextAction":"\([^"]*\)".*/\1/p')" 'lists as READY'
 has    "D ...and the note opens HELD" "$o" '"note":"HELD AT HAND-OUT — a clean round with no tracked spec-audit record'
 has    "D ...and dispatch still travels, for the resume route" "$o" '"dispatch":{"scriptPath":"'"${PFX}${KIT}/unattended-unit.js"'"'
 has    "D ...and the withholding is logged" "$o" "hand-out: WITHHELD"
@@ -4097,11 +4105,11 @@ o=$(run_strict_fa3 "$FA3_NAT" "$_rec"); r=$(read_result_fa5)
 for fa5 in '"chainRecord":"' '--record-round tBFix ' '--subject tBFix-spec-set-r1 ' '--audited \"A-tBFix-1 A-tBFix-2\" ' \
   '--blockers 0 --highs 1' '--finding 7/HIGH/local/A-tBFix-1/A-tBFix-1/2' 'RECORD this round: commit the disposal' \
   '--chain-verdict tBFix' 'CONTINUE: re-invoke this harness with round: 2, auditIds: the ids it names' \
-  'STOP: dispatch the roster below, one main-loop Workflow call per unit; any units its line names after `override specs-audited`' \
+  'STOP: dispatch the roster below in the order and number `dispatch.startGroup` says, one main-loop Workflow call per unit; any units its line names after `override specs-audited`' \
   'HOLD: run the recipe it prints'; do
   has  "FA5 AC11 the hand-out carries: $fa5" "$r" "$fa5"
 done
-hasnt_ "FA5 AC11 ...and dispatches nothing ahead of the verdict" "$r" "dispatch the roster below for every unit that is not one of them"
+hasnt_ "FA5 AC11 ...and dispatches nothing ahead of the verdict" "$r" "for every unit that is not one of them"
 hasnt_ "FA5 AC11 ...and renders no flag it has no row for" "$r" "--sibling"
 build_review_fa3 0 1 1 '[{"id":7}]' "$FA3_A7N"; build_dispose_fa3 0 1 '["A-tBFix-4"]' "[$FA3_P4]" "[$FA3_N7]" '[{"unit":"A-tBFix-2","rev":3}]'
 o=$(run_strict_fa3 "$FA3_NAT" "$_rec"); r=$(read_result_fa5)
@@ -4119,17 +4127,17 @@ o=$(run_strict_fa3 "$FA3_NAT" "$_rec"); r=$(read_result_fa5)
 has    "FA5 S5 the clean round orders its record first" "$r" "WRITE the spec-audit record"
 has    "FA5 S5 ...then the two commands" "$r" "Commit the record, then run \`bash "
 has    "FA5 S5 ...then the verdict" "$r" "--chain-verdict tBFix"
-has    "FA5 S5 ...its own dispatch clause under STOP" "$r" "STOP: dispatch every unit \`"
+has    "FA5 S5 ...its own dispatch clause under STOP" "$r" 'STOP: start the units as `dispatch.startGroup` says'
 
 # AC12: no `disposal` keeps today's hand-out, a promoted case and a no-promotion case, spelled whole.
 build_review_fa3 1 1 0 '[{"id":3}]'; build_dispose_fa3 0 1 '["A-tBFix-4"]' "[$FA3_P4]"; rec BOUNDED >/dev/null
 o=$(run_strict_fa3 "$UNITS" "$_rec"); r=$(read_result_fa5)
 hasnt_ "FA5 AC12 undeclared, promoted: no command" "$r" "chainRecord"
-has    "FA5 AC12 ...and today's sentence" "$r" '"nextAction":"AUDIT the promoted specs before any of them is dispatched: re-invoke this harness with round: 2, auditIds: [\"A-tBFix-4\"] and no subjectRound and no `subjects`, so they take a fresh subject and the resolver scopes to them; dispatch the roster below for every unit that is not one of them."'
+has    "FA5 AC12 ...and today's sentence" "$r" '"nextAction":"AUDIT the promoted specs before any of them is dispatched: re-invoke this harness with round: 2, auditIds: [\"A-tBFix-4\"] and no subjectRound and no `subjects`, so they take a fresh subject and the resolver scopes to them; dispatch the roster below in the order and number `dispatch.startGroup` says, for every unit that is not one of them."'
 build_review_fa3 0 0 0 '[]'; _fa3_d=null; rec CONVERGED >/dev/null
 o=$(run_strict_fa3 "$UNITS" "$_rec"); r=$(read_result_fa5)
 hasnt_ "FA5 AC12 undeclared, no promotion: no command" "$r" "chainRecord"
-has    "FA5 AC12 ...and today's sentence" "$r" '"nextAction":"dispatch the roster below, one main-loop Workflow call per unit"'
+has    "FA5 AC12 ...and today's sentence" "$r" '"nextAction":"dispatch the roster below in the order and number `dispatch.startGroup` says, one main-loop Workflow call per unit"'
 
 # AC13: row 17 holds a retyped address to the review's, and row 18 refuses what would reach a shell. Each
 # RESULT is the helper's, so the `hasnt_` reads the run that helper just made.
@@ -4182,7 +4190,8 @@ has    "FA12 AC1 a dead stage at a held exit is named" "$o" "disposal: NOT done"
 hasnt_ "FA12 AC1 ...and the run returns" $'\n'"$o" $'\nTHROW '
 for fa12 in '--record-round tBFix --subject tBFix-spec-set-r1 --audited "A-tBFix-1 A-tBFix-2"' '--blockers 1 --highs 0' \
   '--chain-verdict tBFix' '--finding <id>/<severity>/<nature>/<spec>[,<spec>]/<unit>/<rev>' \
-  'CONTINUE: re-invoke this harness with round: 2' 'STOP: dispatch every unit' 'HOLD: run the recipe it prints'; do
+  'CONTINUE: re-invoke this harness with round: 2' \
+  '--plan tBFix --paths` and start only the units its `start:` line names, at most two in flight' 'HOLD: run the recipe it prints'; do
   has  "FA12 AC1 the note carries: $fa12" "$r" "$fa12"
 done
 check_order_fa12 "FA12 AC3 the note orders" "$r" "commit the disposal's folds and specs" '--record-round' \
@@ -4253,6 +4262,10 @@ o=$(run_attended_fa15 "${A_UNITS/'"planState":"READY"'/'"planState":"DONE"'}"); 
 has    "FA15 AC9 the undeclared return is that return" "$r" '"roster":[]'
 hasnt_ "FA15 AC9 ...and keeps its keys" "$r" '"nextAction"'
 hasnt_ "FA15 AC9 ...with no command" "$r" '"chainRecord"'
+# The by-hand route of a dead stage carries no `dispatch`. An attended run has no `start:` line, so it keeps the grade.
+build_review_fa3 0 1 1 '[{"id":7}]' "$FA3_A7"; _fa3_d=null
+o=$(run_attended_fa15 "$FA15_A")
+has    "CH39 M7 attended: the by-hand route reads the plan's READY grade" "$(read_field_fa12 note)" '--plan tBFix --paths` lists as READY, one main-loop Workflow call each'
 # AC10's half here: the callee learns the declaration, and an undeclared call holds no key.
 rec CONVERGED >/dev/null
 build_review_fa3 0 1 1 '[{"id":7}]' "$FA3_A7"; build_dispose_fa3 1 0 '[]' '[]' "[$FA3_L7]"
@@ -4621,7 +4634,10 @@ hasnt_ "TW1 AC5 ...and hands out no roster" "$o" '"roster":[{'
 # the pass that wrote it runs no suite.
 # RAISED 1160 -> 1162 by TOOL-aCountedHours-37's fix pass: its 2 `CH37 M5` rows, one with `passBase` and one
 # without. Counted by reading, not measured by a run: the pass that wrote it runs no suite.
-FLOOR_ASSERTIONS=1162
+# RAISED 1162 -> 1169 by TOOL-aCountedHours-39's fix pass: its 4 `CH39 H4` rows on `startGroup` and 3 `CH39 M7`
+# rows, the READY absence and the two attended sentences; six older rows changed their text and keep their count.
+# Counted by reading, not measured by a run: the pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=1169
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

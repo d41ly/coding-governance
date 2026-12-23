@@ -3433,8 +3433,11 @@ if (!specAudit) {
                 renderChainStep(renderChainRecord(subject, auditedIds, [], []) +
                   ' --finding <id>/<severity>/<nature>/<spec>[,<spec>]/<unit>/<rev>') +
                 'One `--finding` per finding you disposed, and one `--sibling <unit>@rev-<n>` per sibling edit. ' +
-                renderChainRoute('dispatch every unit `' + DRIVER + ' --plan ' + slug + ' --paths` lists as READY, ' +
-                  'one main-loop Workflow call each')
+                // This return carries no `dispatch`, so the start rule stands whole. An attended run has no `start:` line.
+                renderChainRoute(attended
+                  ? 'dispatch every unit `' + DRIVER + ' --plan ' + slug + ' --paths` lists as READY, one main-loop Workflow call each'
+                  : 'before each start, run `' + DRIVER + ' --plan ' + slug + ' --paths` and start only the units its ' +
+                    '`start:` line names, at most two in flight, one main-loop Workflow call each')
               : ' — and dispatch from `' + DRIVER + ' --plan ' + slug + ' --paths`, the resume route.')
           : ''),
     }
@@ -3604,6 +3607,9 @@ if (attended && !buildUnits.length) {
 // resolves those. A run that dispatches straight off this array hands such a child an empty spec path.
 // `specCommit` rides the audit-OFF hand-out only: on the audit route the spec commit's checklist items
 // went to the audit, which is the pass M6 says acts on them, and its by-design block was left out.
+// `nextAction` dispatches the roster below, and `dispatch.startGroup` rules its order and number (closing review M7).
+// Attended mode carries no such key, so its sentence names none.
+const startOrder = attended ? '' : ' in the order and number `dispatch.startGroup` says'
 const handOut = {
   identity: identity,
   slug: slug,
@@ -3639,16 +3645,16 @@ const handOut = {
   siblingEdits: siblingEdits,
   ...(chainRecord ? { chainRecord: chainRecord } : {}),
   nextAction: chainRecord
-    ? renderChainAction('dispatch the roster below, one main-loop Workflow call per unit')
+    ? renderChainAction('dispatch the roster below' + startOrder + ', one main-loop Workflow call per unit')
     : promotedIds.length
     ? 'AUDIT the promoted specs before any of them is dispatched: re-invoke this harness with round: ' +
       (roundNo + 1) + ', auditIds: ' + JSON.stringify(promotedIds) + ' and no subjectRound and no ' +
       '`subjects`, so they take a fresh subject and the resolver scopes to them; dispatch the roster ' +
-      'below for every unit that is not one of them.'
+      'below' + (startOrder && startOrder + ',') + ' for every unit that is not one of them.'
     : (!specAudit && specCommit && specCommit.checklist
         ? 'ACT on `specCommit.checklist`, the bug-class checklist over the spec commit ' + specCommit.sha +
           ', before the first --dispatch; then '
-        : '') + 'dispatch the roster below, one main-loop Workflow call per unit',
+        : '') + 'dispatch the roster below' + startOrder + ', one main-loop Workflow call per unit',
   roster: buildUnits.map(function (u) {
     return { id: u.id, order: u.order, specPath: u.specPath || '', briefPath: u.briefPath || '' }
   }),
@@ -3703,8 +3709,11 @@ const handOut = {
         "and then nothing starts beside it. A pass does not declare the build's own README. A unit that consumes " +
         'from a unit still under check, or shares a declared file with it, waits for that verdict, which the line ' +
         'cannot see. When a call returns, bring its worktree back with `bash {{TOOL_ROOT}}unattended/pass-tree.sh --merge`, or take ' +
-        'it away with `--remove`, start its pass legs, and read the line again. `start: none` with a unit in ' +
-        'flight means wait for a return; with none in flight, `next:` says what is owed.',
+        'it away with `--remove`, start its pass legs, and read the line again. `start: none` with none in ' +
+        'flight means `next:` says what is owed. In flight means dispatched with no pass commit on the run\'s branch yet, so ' +
+        'wait only for a unit with a running call in this session. For any other unit in flight, look at its pass ' +
+        'branch first: where it holds a commit, bring it back with `--merge`; where it holds none, take it away with ' +
+        '`--remove`, then dispatch the unit again or defer it with `--rescope --act defer`.',
     } : {}),
     // TOOL-dBoundRoles-13 S6 - THE CUT IS THE UNIT'S ACT LAUNCH: run immediately before each call, after
     // `declare`'s --dispatch where it applies, so the brief and the spec are handed as they stand then.
@@ -3783,8 +3792,7 @@ if (cleanRound && !attended) {
     const s = subjects.find(function (x) { return x.path === u.specPath })
     return id + '@rev-' + s.rev
   }).join(' ')
-  const cleanDispatch = 'dispatch every unit `' + DRIVER + ' --plan ' + slug + ' --paths` lists as READY, ' +
-    'one main-loop Workflow call each, with `dispatch` below'
+  const cleanDispatch = 'start the units as `dispatch.startGroup` says, one main-loop Workflow call each, with `dispatch` below'
   handOut.roster = []
   handOut.nextAction =
     'WRITE the spec-audit record this clean round left unwritten, BEFORE any unit is dispatched: the ' +
