@@ -1,6 +1,6 @@
 # TOOL-dMendedMail-15 — the test step's four contention cycles each name the limit that code enforces, and none draws the rework budget
 
-**Status:** OPEN · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 4 · advances TOOL-dPlacedRequest-110 · ratified 2026-12-23
+**Status:** INPROGRESS · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 4 · advances TOOL-dPlacedRequest-110 · ratified 2026-12-23
 
 <!-- gen:spec-records -->
 
