@@ -1,6 +1,6 @@
 # TOOL-dMendedShelf-6 — the map's JS comment strip reads strings, and the remedy arm reads the README rule as built
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aLevelledCopy-10
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aLevelledCopy-10
 
 <!-- gen:spec-records -->
 
