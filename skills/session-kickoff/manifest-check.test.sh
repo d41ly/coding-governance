@@ -3050,7 +3050,9 @@ check_eq "AC11 the suite left no card in this repository's shared common dir ($r
 # over a scratch fixture.
 # +12: RAISED by TOOL-dLinkedLibrary-10's `retrofit —` block, eight run_card and four check_eq calls,
 # counted off the block; no suite ran in the pass, each stub state was probed alone over a scratch fixture.
-FLOOR_ASSERTIONS=508
+# +11: RAISED by TOOL-dSteadyHold-11 — the SH11 rows, three run_card and eight check_eq calls, counted off the
+# file; no suite ran in the pass, the same calls were probed over a scratch clone.
+FLOOR_ASSERTIONS=519
 [ "$pass" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $pass assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; fail=$((fail+1)); }
 # GUARDED on the failure count. Printing PASS unconditionally meant a suite with failing arms still
 # reported success on its last line — the exact shape the floor above exists to catch, introduced

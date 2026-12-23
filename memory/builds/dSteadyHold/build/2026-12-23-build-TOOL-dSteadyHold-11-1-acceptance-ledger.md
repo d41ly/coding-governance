@@ -10,8 +10,8 @@ the builder's pass-time probe on 2026-12-23, node d, in the worktree of branch
 `branch/records-kits-highs-9fb91f` from base `51accf85c0`, each staged break made in a scratch copy or in the
 probe's own process. The manifest-check arms were not run: a probe script made the same calls of the checker's
 verbs over a scratch clone. The other arms were run by a direct call of the arm's own text. The close owes each
-arm its red-first observation, and the held suites are owed to the owner's `slow suites:` run. No deviation is
-recorded.
+arm its red-first observation, and the held suites are owed to the owner's `slow suites:` run. One deviation is
+recorded, 45.
 
 **Evidences:** TOOL-dSteadyHold-11
 - AC1 — `manifest-check.sh --card --append` — a body opening `memory — nope/preamble.md` above its first heading
