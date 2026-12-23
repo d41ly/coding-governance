@@ -1914,13 +1914,14 @@ check_eq "K2 AC1 the card ends with the body's READY line" "$(render_ready_line 
 run_card "K2 AC6 --card --check over a clean card exits 0" "$CWT" 0 - --card --check --session "$K2A"
 check_eq "K2 AC6 --card --check over a clean card prints nothing" "0" "$(grep -c . "$CARD_OUT")"
 
-# AC2 — four misses, each annotated beneath its own row; the defined id and the tracked range pass.
-{ render_task_section; printf '## read\n- `nope/missing.md:1-2` — untracked\n- `skills/session-kickoff/SKILL.md:1-99999` — past the end\n- `skills/session-kickoff/SKILL.md:1-3` — inside\n## records\n- TOOL-zCardFixture-11 — cited by a record, defined by none\n- TOOL-zCardFixture-1 — a substring of the defined -10\n- TOOL-zCardFixture-10 — defined\n%s\n' "$(render_ready_line "$wt_head")"; } \
+# AC2 — four misses, each annotated beneath its own row; the defined id and the tracked range pass. The first
+# row opens with a cell's word: a body's line is graded, whatever it opens with (TOOL-dSteadyHold-8 S2).
+{ render_task_section; printf '## read\nhealth — `nope/missing.md:1-2` — untracked\n- `skills/session-kickoff/SKILL.md:1-99999` — past the end\n- `skills/session-kickoff/SKILL.md:1-3` — inside\n## records\n- TOOL-zCardFixture-11 — cited by a record, defined by none\n- TOOL-zCardFixture-1 — a substring of the defined -10\n- TOOL-zCardFixture-10 — defined\n%s\n' "$(render_ready_line "$wt_head")"; } \
   | (cd "$CWT" && bash "$CHECK" --card --append --session "$K2A" > "$CARD_OUT" 2>&1); got=$?
 check_eq "K2 AC2 the append with misses exits 0" "0" "$got"
 read_next_line() { awk -v r="$1" 'f{print; exit} index($0,r)==1{f=1}' "$(read_card_copy "$CCLONE" "$K2A")"; }   # the line after the row that starts with $1
 skill_lines=$(awk 'END{print NR}' "$CWT/skills/session-kickoff/SKILL.md")
-check_eq "K2 AC2 an untracked path is annotated beneath its row" "UNVERIFIED — nope/missing.md:1-2" "$(read_next_line '- `nope/missing.md:1-2`')"
+check_eq "K2 AC2 an untracked path is annotated beneath its row" "UNVERIFIED — nope/missing.md:1-2" "$(read_next_line 'health — `nope/missing.md:1-2`')"
 check_eq "K2 AC2 a range past the end is annotated with the count" "UNVERIFIED — skills/session-kickoff/SKILL.md:1-99999 (past end: $skill_lines lines)" "$(read_next_line '- `skills/session-kickoff/SKILL.md:1-99999`')"
 check_eq "K2 AC2 a range inside the file is not annotated" "## records" "$(read_next_line '- `skills/session-kickoff/SKILL.md:1-3`')"
 check_eq "K2 AC2 a cited-but-undefined id is annotated" "UNVERIFIED — TOOL-zCardFixture-11" "$(read_next_line '- TOOL-zCardFixture-11')"
@@ -1930,6 +1931,7 @@ check_eq "K2 AC2 the stdout names every miss" "4" "$(grep -c '^UNVERIFIED — ' 
 # AC6, the miss half: the stored annotations are skipped, the four misses are found again.
 run_card "K2 AC6 --card --check over an annotated card prints the misses and exits 1" "$CWT" 1 "UNVERIFIED — TOOL-zCardFixture-1 · line" --card --check --session "$K2A"
 check_eq "K2 AC6 --card --check reports each miss once, never its own annotation lines" "4" "$(grep -c '^UNVERIFIED — ' "$CARD_OUT")"
+check_eq "K2 AC6 --card --check counts the cell lines it did not grade" "1" "$(grep -c '^not graded — [1-9][0-9]* line(s) of the cells whose inputs sit outside the tree' "$CARD_OUT")"
 # KICK-dKeptSession-13 S2: a `## pointers` section lacking a POINTER_LINES word is refused by that
 # word, one POINTERS line per word; the card is restored byte for byte after the arm.
 cp "$(read_card_copy "$CCLONE" "$K2A")" "$TMP/k2card.pointers.bak"
