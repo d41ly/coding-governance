@@ -203,6 +203,15 @@ sys.dont_write_bytecode = True
 KIT = pathlib.Path(__file__).resolve().parent
 CHECK = KIT / "check-recall.py"
 FIXTURE = KIT / "recall-fixture.json"
+# The corpus every `--data-dir` arm grades, held at one commit (TOOL-dPinnedCorpus-2).
+# The arms' literals and the 0.81 pin of `SINGLE` are derived from `h=10 R=12` under that pin.
+# At this sha the single-pair audit reads `h=10 R=12` and all 26 arms are green, as the build's
+# baseline-probe record `2026-12-23-build-TOOL-dPinnedCorpus-2-baseline-probe` measured.
+# The worktree is not the input, because a new record moved question 8 from rank 5 to rank 6 and
+# read `h=9` with `check-recall.py` unchanged.
+# Moving the pin is a deliberate unit: re-derive `h` and `R` at the new sha and every literal they
+# feed, or the arms red for the wrong reason.
+CORPUS_REV = "57c61cf9a227bb4d1a4ada2b4a806e5490305c8b"
 # The repository holding this kit, found by its `.git` entry: the grandparent is the root only at
 # a one-segment install prefix (TOOL-aRepatriatedFork-28, gate repair at VERIFYING).
 ROOT = next(p for p in KIT.parents if (p / ".git").exists())
@@ -241,10 +250,10 @@ _BASE: pathlib.Path | None = None
 
 
 def build_base_dir() -> pathlib.Path:
-    """Extract this repo's corpus ONCE. Every arm filters a copy of it.
+    """Extract this repo's corpus at `CORPUS_REV` ONCE. Every arm filters a copy of it.
 
-    Extraction is ~0.4 s and there are a dozen arms; doing it per arm would put the whole leg's cost
-    into a step none of them is testing.
+    The base is the corpus as it stood at `CORPUS_REV`, never the worktree. Extracting once per
+    arm would put the whole leg's cost into a step none of the arms is testing.
     """
     global _BASE
     if _BASE is None:
@@ -253,7 +262,7 @@ def build_base_dir() -> pathlib.Path:
 
         proc = subprocess.run(
             [sys.executable, str(KIT / "extract.py"), str(ROOT), str(out),
-             "--chunk-max", str(query.CHUNK_MAX)],
+             "--chunk-max", str(query.CHUNK_MAX), "--rev", CORPUS_REV],
             capture_output=True, text=True, cwd=str(ROOT),
         )
         assert proc.returncode == 0, f"extract failed: {proc.stderr[-400:]}"
