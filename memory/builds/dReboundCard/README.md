@@ -108,6 +108,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | flake | `2026-12-20-build-KICK-dReboundCard-1-flake-3.md`, `2026-12-19-build-KICK-dReboundCard-1-flake-2.md` and 1 more under build/ |
 | research | `2026-12-19-build-KICK-dReboundCard-2-reuse-scout.md`, `2026-12-14-build-KICK-dReboundCard-4-boundary-measurement.md` |
 | logs | `2026-12-19-build-KICK-dReboundCard-1-runlog-325e112e.md`, `2026-12-14-build-KICK-dReboundCard-5-1-acceptance-ledger.md` and 4 more under build/ |
-| open asks | `BACKLOG.md`, 13 open |
+| open asks | `BACKLOG.md`, 12 open |
 | card ref | `refs/gov/builds/dReboundCard/card` |
 <!-- /gen:build-routes -->
