@@ -6164,7 +6164,9 @@ check_arm "arm 74 37 AC8 no subprocess call of the kit outside its self-test run
 # ----   handed    a non-ASCII text handed on stdin reaches the reader unchanged
 # ----   interrupt (TOOL-dFurnishedOrders-46 AC17) a `KeyboardInterrupt` raised in the runner's own wait, once the child
 # ----             has written its pid, reaches the caller and leaves that child ended. Its failing case, owed at the
-# ----             close: the `except BaseException` branch cut from the `run_bounded` of the kit's `roles_lib.py`
+# ----             close: the `except BaseException` branch cut from the `run_bounded` of the kit's `roles_lib.py`.
+# ----             A stub that wrote no pid within the wait's bound fails it as `DEAD PROBE: stub never started`
+# ----             (TOOL-dFurnishedOrders-49 AC5), staged by a `sleeps.py` that exits before writing
 # ---- The failing case, owed at the close: `run_slot_reader` of the kit's `roles_lib.py` given back a `subprocess.run`
 # ---- with `capture_output`, under which pipes, lingers and cut print 0. WHAT IT DOES NOT CHECK: that the sleeper of
 # ---- `lingers` is ended; it outlives the arm by its own sleep, its working directory outside the fixture.
@@ -6237,7 +6239,8 @@ while held[0].poll() is None and time.monotonic() < end:
     time.sleep(0.05)
 ended = held[0].poll() is not None
 held[0].kill()   # a red run leaves no sleeper
-say("interrupt", got == "interrupted" and held[1] and ended, (got, "the pid file named the live child: %s" % held[1], "ended: %s" % ended))
+say("interrupt", got == "interrupted" and held[1] and ended, "DEAD PROBE: stub never started" if not pid.exists() else
+    (got, "the pid file named the live child: %s" % held[1], "ended: %s" % ended))
 ' "$FX" "$FX/$FXK" "$FXK" 2>&1); A75=${A75//$'\r'/}
 check_arm "arm 75 AC1 no read of the kit but scan_bash's and a self-test's takes its output through a pipe" \
    "$([ "$_rc75" = 0 ] && [[ $A75 == *'pipes 1'* ]] && echo 1 || echo 0)"
