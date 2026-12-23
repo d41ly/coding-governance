@@ -22,6 +22,7 @@ Landed-unclosed: the build's non-terminal units whose id tracked product source 
 | [dMindYourWords](builds/dMindYourWords/README.md) | DEFERRED | d | 2026-10-21 | tooling | 52 | 2026-12-04 | active | 0 |
 | [dRankedPlan](builds/dRankedPlan/README.md) | DEFERRED | d | 2026-10-21 | tooling | 83 | 2026-12-04 | active | 0 |
 | [dScopedBuild](builds/dScopedBuild/README.md) | DEFERRED | d | 2026-10-21 | tooling | 43 | 2026-12-04 | active | 0 |
+| [dSettledAccounts](builds/dSettledAccounts/README.md) | OPEN | d | 2026-12-23 | deployer+playbook+tooling | 0 | 2026-12-23 | active | 0 |
 | [dShippedRelease](builds/dShippedRelease/README.md) | DEFERRED | d | 2026-10-21 | deployer | 145 | 2026-12-04 | active | 0 |
 | [dTendedCadence](builds/dTendedCadence/README.md) | DEFERRED | d | 2026-10-21 | tooling | 74 | 2026-12-04 | active | 0 |
 | [dTotalRecall](builds/dTotalRecall/README.md) | DEFERRED | d | 2026-10-21 | tooling | 128 | 2026-12-04 | active | 0 |
@@ -55,6 +56,4 @@ Landed-unclosed: the build's non-terminal units whose id tracked product source 
 
 ## Open BLOCKER asks
 
-- [TOOL-aBriskPreflight-18](builds/aBriskPreflight/BACKLOG.md) · aBriskPreflight · inherited red: leg playbook render wiring red at 37200355, older than…
 - [TOOL-dEasedEffort-3](builds/dEasedEffort/BACKLOG.md) · dEasedEffort · inherited red: leg recall floor arms red at 529b98a4, older than the…
-- [TOOL-dOwnedPocket-3](builds/dOwnedPocket/BACKLOG.md) · dOwnedPocket · inherited red: leg product-test contract (tests.product) red at…
