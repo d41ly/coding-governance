@@ -48,7 +48,7 @@ tools/drift-audit/adopt-drift-audit.sh	262	85a1c45076fd9093f1b9a08a2d720c8146aa1
 tools/gate-lint/fork-count.sh	352	7ecd44a64181908faf1516b03239ef729e0fa08c	widened:2026-12-03-build-TOOL-aLoweredFloor-12-widen-4
 tools/govkit/census.test.sh	241	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/hooks/format-guard.test.sh	621	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
-tools/hooks/scratch-guard.test.sh	2848	35b6c259edc101b293c6612f8896f878cede1d20	widened:2026-12-22-build-TOOL-aCountedHours-33-widen-8
+tools/hooks/scratch-guard.test.sh	2875	e418c7eb7900d8faa25035393e714eb5913e646f	widened:2026-12-23-build-TOOL-aSharpLatch-1-widen-3
 tools/lexicon/adopt-lexicon.sh	473	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/lib/envelope.sh	12	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/lib/extract-arms.sh	57	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
@@ -148,7 +148,7 @@ tools/workflows/check-review-join.test.sh	531	ae3ba28ea51052e9e1bd07e5bf00619bd6
 tools/workflows/check-verifier-fanout.sh	275	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/workflows/check-verifier-fanout.test.sh	1472	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-26
 tools/workflows/spec-audit-optin.test.sh	500	52bd8411dd2337b770ccd98f0417c398d8680c16	widened:2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-95
-tools/workflows/tier2-review.test.sh	3814	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
+tools/workflows/tier2-review.test.sh	3855	e418c7eb7900d8faa25035393e714eb5913e646f	widened:2026-12-23-build-TOOL-aSharpLatch-3-widen-4
 tools/workflows/unattended-build.test.sh	3196	112e9005a23a7f8a507d051b028a8d8bab59ab5f	widened:2026-12-23-build-TOOL-aCountedHours-39-widen-18
 tools/lib/template-cache.sh	81	f40895118614da5291bbeefa1701f88caaca8aa3	widened:2026-11-22-build-TOOL-dQuietDisk-37-widen-22
 tools/lib/owned-scratch.sh	39	3470633ba7207796277d51f89fca8329073ba9d3	widened:2026-11-22-build-TOOL-dQuietDisk-9-widen-15

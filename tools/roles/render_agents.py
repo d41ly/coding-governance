@@ -1029,7 +1029,12 @@ def check_frame_cases(state, handoff, root, sub):
     `### destination`, one outside `prompts/` and one recording a role the catalogue lacks (TOOL-aCountedHours-30 S9)
     exits 1 naming the fault, the `prompts/` folder unchanged; and every `raise` of `print_framed_spawn` was reached
     by one of them, so a refusal added with no case reds. `framed-spawn-only`: a return
-    holding `spawn` and `description` alone is refused by `--framed-by`, naming `job` and `nostop`."""
+    holding `spawn` and `description` alone is refused by `--framed-by`, naming `job` and `nostop`. TOOL-aSharpLatch-2:
+    `rival-name`: a file planted at the first name derived keeps its bytes, and `render` and `frame` each write the next
+    number; opening with `w` in place of `x` at either caller reds that caller's row. `rival-case`: a name
+    taken under another letter case counts, so the next number is derived; listing with `glob` reds it where that minds
+    the case, on Linux and macOS and not on Windows. `out-overwrites`:
+    `--out` twice leaves the second task. NOT CHECKED: two processes at once, which the plant stands in for."""
     prompts = root / "mem" / "builds" / "fxFix" / "prompts"
     rc, rel, said = run_handoff_render(handoff, ("--role", handoff.PROMPT_WRITER, "--for", "gov-builder", "--input",
                                                  "question=q", "--input", "spec=spec.md"))
@@ -1127,6 +1132,58 @@ def check_frame_cases(state, handoff, root, sub):
                                                  "--framed-by", "pw12", "--stdout"))
     check_arm(state, 24, rc == 1 and "lacks job and nostop" in said and not out,
               "framed-spawn-only (pw12) exited %d with %r, not 1 naming job and nostop" % (rc, said))
+    # TOOL-aSharpLatch-2 AC2: another render takes the derived name between this one's derivation and its open
+    own_name, own_render = handoff.derive_prompt_name, handoff.render_handoff
+    for plant, argv, framing in (
+            ("render", ["render", "--build", "fxFix", "--unit", "PLAY-fxFix-1", "--role", "gov-builder", "--input",
+                        "spec=spec.md"], ""),
+            ("frame", ["frame", rel], json.dumps(good))):
+        rivals, before = [], set(prompts.iterdir())
+
+        def run_rivalled(folder, *args):
+            """The name derived, a rival's file planted under the first one before it is answered."""
+            name = own_name(folder, *args)
+            if not rivals:
+                rivals.append(folder / name)
+                rivals[0].write_bytes(b"rival\n")
+            return name
+
+        with mock.patch.object(handoff, "derive_prompt_name", run_rivalled):
+            rc, out, said = run_handoff_verb(handoff, argv, framing)
+        made = [p.relative_to(root).as_posix() for p in set(prompts.iterdir()) - before - set(rivals)]
+        number = [int(p.rsplit("-", 2)[1]) for p in made + [r.name for r in rivals]]
+        checked = run_handoff_verb(handoff, ["check", made[0]])[0] if len(made) == 1 else None
+        check_arm(state, 24, rc == 0 and checked == 0 and made[0] in out and number[0] == number[1] + 1
+                  and rivals[0].read_bytes() == b"rival\n" and said.count("handoff: description — ") == 1,
+                  "rival-name (%s) exited %d with %r, wrote %r beside the rival and check exited %s, not one file under "
+                  "the next number, the rival's bytes kept and one description" % (plant, rc, said, made, checked))
+    # an id in another letter case names the same file on Windows and macOS, so its number counts, or the retry never ends
+    folder = root / "case"
+    folder.mkdir()
+    (folder / own_name(folder, "2026-01-01", "PLAY-fxFix-1", "gov-builder")).write_text("x", encoding="utf-8")
+    name = own_name(folder, "2026-01-01", "PLAY-fxfix-1", "gov-builder")
+    check_arm(state, 24, name == "2026-01-01-prompt-PLAY-fxfix-1-2-builder.md",
+              "rival-case derived %s, not number 2, the first being taken in another letter case" % name)
+    # TOOL-aSharpLatch-2 AC3: `--out` overwrites, its render bounded at one, since `x` there would never end
+    out_rel = "mem/builds/fxFix/prompts/named.md"
+    specs = ("asked-1.md", "asked-2.md")
+    for spec in specs:
+        (root / spec).write_text("The fixture spec.\n", encoding="utf-8")
+        renders = []
+
+        def run_bounded(*args, **kwargs):
+            """The render once, a second call refused, so a retry under `--out` reds in place of hanging."""
+            renders.append(1)
+            if len(renders) > 1:
+                raise lib.RolesError("--out rendered twice")
+            return own_render(*args, **kwargs)
+
+        with mock.patch.object(handoff, "render_handoff", run_bounded):
+            rc, out, said = run_handoff_render(handoff, ("--role", "gov-builder", "--input", "spec=" + spec, "--out",
+                                                         out_rel))
+        held = lib.load_text(root / out_rel) if rc == 0 else ""
+        check_arm(state, 24, out.strip() == out_rel and [s for s in specs if s in held] == [spec],
+                  "out-overwrites (%s) exited %d with %r, not 0 with that task alone in %s" % (spec, rc, said, out_rel))
 
 
 #: Arm 25's frame (TOOL-dBoundRoles-23 AC1): the headings after the task's opening line, in skeleton order, of a

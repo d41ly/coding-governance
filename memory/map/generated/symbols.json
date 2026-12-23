@@ -31003,6 +31003,16 @@
       "file": "tools/runtime/dispatch.js"
     },
     {
+      "id": "readWholeList",
+      "kind": "function",
+      "file": "tools/workflows/tier2-review.js"
+    },
+    {
+      "id": "readWholeList",
+      "kind": "function",
+      "file": "tools/workflows/tier2-review.template.js"
+    },
+    {
       "id": "readWordText",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"

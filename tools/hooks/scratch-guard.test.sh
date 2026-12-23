@@ -1695,6 +1695,42 @@ run_role_bash "W9-AC4 F7 sleep 4s, under the floor -> allow, stderr EMPTY" 0 emp
 run_role_bash "BR93-AC2 PowerShell: the bar in a glued block -> deny naming G2" 2 "any;;G2 runner" gov-builder PowerShell "if (\$c) {bash kit/$RUN_GATES/run-gates.sh}"
 run_role_bash "BR93-AC8 PowerShell: the bar after a quoted path ending in a backslash -> deny naming G2" 2 "any;;G2 runner" gov-builder PowerShell "ls \"C:\\x\\\"; bash kit/$RUN_GATES/run-gates.sh"
 run_role_bash "BR93-AC8 PowerShell: sleep 30 after the same word -> deny naming P3" 2 "any;;P3 sleep at or over 5 s" gov-builder PowerShell 'ls "C:\x\"; sleep 30'
+# ---- TOOL-aSharpLatch-1 AC1 AC2: the command a leading PowerShell assignment runs, %BAR% the bar's command and --
+# ---- %PATH% its script. With `assigned` cut from checkRoleGate's scanCommandHeads call each G2 and G3 row but the --
+# ---- last two of the first loop exits 0, and cut from its checkPollWait call the `sleep` row does. With the last ---
+# ---- lookahead cut from ASSIGN_LEAD each row of the second loop holding %PATH% exits 2. Against the pattern of ----
+# ---- 61e4d73f the forms from the generic cast to the last chain exit 0, and those from `1,` to `+` exit 2. The -----
+# ---- `3rd/` row exits 0 where a digit alone, with no comma after its number, ends the step. ---------------------
+sg1_bar="bash kit/$RUN_GATES/run-gates.sh"
+for sg1_form in '$o = %BAR%' '$o=%BAR%' '$o += %BAR%' '[string]$o = %BAR%' '[string[]]$o = %BAR%' '$env:X = %BAR%' \
+  '${x} = %BAR%' '$a = $b = %BAR%' "\$h['k'] = %BAR%" '$o.P = %BAR%' '$a, $b = %BAR%' \
+  '[Dictionary[string,int]]$o = %BAR%' '[object[,]]$o = %BAR%' '[A+B]$o = %BAR%' '[List`1[int]]$o = %BAR%' '$h."k" = %BAR%' \
+  "\$h.'k' = %BAR%" '$h.$k = %BAR%' '$h[$a[0]] = %BAR%' '$h[$a[$b[0]]] = %BAR%' '$x = $y = $h."k" = %BAR%' \
+  '$o = 3rd/%BAR%' '$o = & %BAR%' '$o = $(%BAR%)'; do
+  run_role_bash "SL1-AC1 PowerShell: $sg1_form -> deny naming G2" 2 "any;;G2 runner" gov-builder PowerShell "${sg1_form/\%BAR\%/$sg1_bar}"
+done
+run_role_bash "SL1-AC1 PowerShell: a suite's output assigned -> deny naming G3" 2 "any;;G3 suite" gov-builder PowerShell "\$o = bash kit/$SG_K_HOOKS/format-guard.test.sh"
+run_role_bash "SL1-AC1 PowerShell: sleep 30 assigned -> deny naming P3" 2 "any;;P3 sleep at or over 5 s" gov-builder PowerShell '$o = sleep 30'
+for sg1_form in '$p = "%PATH%"' "[string]\$p = '%PATH%'" '$p = [string]"%PATH%"' '$p = ,"%PATH%"' '$a = $b = "%PATH%"' '$p = $r+"/%PATH%"' '$p = $r,"%PATH%"' \
+  '$p = 1,"%PATH%"' '$p = [int]1,"%PATH%"' '$p = .5,"%PATH%"' '$p = ,,"%PATH%"' '$h = @{a="%PATH%"; b=1}' '$h = [ordered]@{a="%PATH%"; b=1}' \
+  '$p = !"%PATH%"' '$p = -"%PATH%"' '$p = +"%PATH%"' '$o = git status'; do
+  run_role_bash "SL1-AC2 PowerShell: $sg1_form -> allow, stderr EMPTY" 0 empty gov-builder PowerShell "${sg1_form/\%PATH\%/${sg1_bar#bash }}"
+done
+run_role_bash "SL1-AC2 Bash: \$o = <the bar>, no assignment there -> allow, stderr EMPTY" 0 empty gov-builder Bash "\$o = $sg1_bar"
+# ---- AC4: 5,000 repeats of a piece of a left side, the best of three calls under 100 ms. No ` = ` follows, since a ---
+# ---- match that succeeds never backtracks. With the dot admitted in ASSIGN_TARGET's name class `.P` reds. Not ------
+# ---- checked: a piece not in the list. ----------------------------------------------------------------------------
+for sg1_piece in '[string]' "['k']" '.P' ', $b'; do
+  sg1_ms=$(node -e 'const [, hook, piece] = process.argv, { checkRoleGate } = require(hook)
+const cmd = (piece === "[string]" ? "" : "$a") + piece.repeat(5000) + (piece === "[string]" ? "$a" : "")
+const times = [0, 0, 0].map(() => { const t = process.hrtime.bigint(); checkRoleGate(cmd, { agent_type: "gov-builder", tool_name: "PowerShell" }, {}); return Number(process.hrtime.bigint() - t) / 1e6 })
+console.log(Math.ceil(Math.min(...times)))' "$HOOK" "$sg1_piece" 2>&1)
+  case "$sg1_ms" in
+    ''|*[!0-9]*) echo "FAIL SL1-AC4 5,000 of $sg1_piece printed no time: ${sg1_ms:0:200}"; fail=$((fail+1)) ;;
+    *) if [ "$sg1_ms" -lt 100 ]; then echo "ok   SL1-AC4 5,000 of $sg1_piece read in under 100 ms"; pass=$((pass+1))
+       else echo "FAIL SL1-AC4 5,000 of $sg1_piece took $sg1_ms ms, not under 100"; fail=$((fail+1)); fi ;;
+  esac
+done
 # ---- TOOL-aCountedHours-26 AC6: `handoff.py frame` is the prompt writer's alone, for every other caller, ---
 # ---- the main session among them, and in each form the scan reads. Against a checkFrameCaller returning --
 # ---- null each deny row exits 0. The prompt writer's own rows sit below, over a planted transcript. -------
@@ -3780,8 +3816,10 @@ n=$((pass+fail))
 # the same rule.
 # 1341 = 1202 + 139: TOOL-aCountedHours-33's rows, 13 launch forms by 3 callers, 23 near-misses by 2 and 18 quoting
 # forms by 3, counted by hand under the same rule.
+# 1389 = 1341 + 48: TOOL-aSharpLatch-1's run_role_bash rows (26 for AC1 and 18 for AC2) and its 4 timed pieces for AC4,
+# counted by hand under the same rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=1341
+FLOOR_ASSERTIONS=1389
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"
