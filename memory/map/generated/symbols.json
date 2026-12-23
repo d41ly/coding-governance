@@ -30448,6 +30448,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "readCheckout",
+      "kind": "function",
+      "file": "tools/policy/policy-mirror.js"
+    },
+    {
       "id": "readCommonDir",
       "kind": "function",
       "file": "tools/runtime/gate-guard.js"
