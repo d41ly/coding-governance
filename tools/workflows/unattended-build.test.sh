@@ -1462,9 +1462,10 @@ CHILD_PL='{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s","unitId":"A-tBFix-1
 PL_OK='{"build":{"committed":true,"sha":"abc1234","base":"def5678","why":"","summary":"s"}}'
 read_next_action() { printf '%s\n' "$1" | sed -n 's/^RESULT .*"nextAction":"\([^"]*\)".*/\1/p'; }
 o=$(run_wf "$(printf "$CHILD_PL" '"PL"')" "$PL_OK" "$C")
-has "passLegs: the return's nextAction names the command in backticks, with the builder's base" "$o" '"nextAction":"Run `PL --base def5678` at the main loop before the next dispatch'
+has "passLegs: the return's nextAction names the command in backticks, with the builder's base" "$o" '"nextAction":"Run `PL --base def5678 --at abc1234` in the background at the main loop'
 hasnt_ "passLegs: ...and no relative rev" "$(read_next_action "$o")" 'HEAD~'
-has "passLegs: ...and the pass commit's sha" "$o" 'The pass commit is abc1234, which is HEAD'
+hasnt_ "passLegs: ...and orders no wait before the next dispatch (CH37 AC7)" "$(read_next_action "$o")" 'before the next dispatch'
+has "passLegs: ...but the wait of a dependent unit (CH37 AC7)" "$(read_next_action "$o")" 'A unit that consumes from this one, or declares a file this one declared, waits for the verdict'
 has "passLegs: the log names the unit and the command" "$o" 'log:unit A-tBFix-1: pass legs `PL`'
 has "passLegs: the builder is asked for the commit it started from — unattended" "$o" 'return what it prints as `base`'
 printf -v _wfj "$CHILD_ARGS" unattended; pl_none=$(run_wf "$_wfj" "$PL_OK" "$C")
@@ -1476,9 +1477,9 @@ printf -v _wfj "$CHILD_ARGS" attended
 has "passLegs: the builder is asked for the commit it started from — attended" "$(run_wf "$_wfj" "$PL_OK" "$C")" 'return what it prints as `base`'
 # No base, a base that IS the pass commit (one a prefix of the other) and an ill-shaped base all fall
 # back to one sentence, which hands the main loop the rev it read before the dispatch.
-PL_FALLBACK='Run `PL --base <rev>`, where the builder returned no usable base, so `<rev>` is the commit HEAD named before the dispatch, at the main loop'
+PL_FALLBACK=', where the builder returned no usable base, so `<rev>` is the commit HEAD named before the dispatch, in the background at the main loop'
 o=$(run_wf "$(printf "$CHILD_PL" '"PL"')" '{"build":{"committed":true,"sha":"abc1234","why":"","summary":"s"}}' "$C")
-has "passLegs: a return with no base spells the fallback sentence" "$o" "$PL_FALLBACK"
+has "passLegs: a return with no base spells the fallback sentence" "$o" "Run \`PL --base <rev> --at abc1234\`$PL_FALLBACK"
 o=$(run_wf "$(printf "$CHILD_PL" '"PL"')" '{"build":{"committed":true,"sha":"abc1234ff","base":"abc1234","why":"","summary":"s"}}' "$C")
 has "passLegs: a base that is the pass commit itself is not used" "$o" "$PL_FALLBACK"
 o=$(run_wf "$(printf "$CHILD_PL" '"PL"')" '{"build":{"committed":true,"sha":"abc1234","base":"HEAD~1 x","why":"","summary":"s"}}' "$C")
@@ -1487,7 +1488,7 @@ hasnt_ "passLegs: ...and never reaches nextAction" "$(read_next_action "$o")" 'H
 # AC1 — a sha holding a space and a backtick names no commit in nextAction; the return's own field keeps it.
 o=$(run_wf "$(printf "$CHILD_PL" '"PL"')" '{"build":{"committed":true,"sha":"a b`c","base":"def5678","why":"","summary":"s"}}' "$C")
 hasnt_ "passLegs: an ill-shaped sha is absent from nextAction" "$(read_next_action "$o")" 'a b`c'
-has "passLegs: ...which says the pass commit is HEAD" "$(read_next_action "$o")" 'commit, where that file exists. The pass commit is HEAD when the command runs.'
+has "passLegs: ...which says the sha is unusable (CH37 AC7)" "$(read_next_action "$o")" 'Run `PL --base def5678 --at <commit>`, where `<commit>` is the pass commit, whose sha the builder returned unusable, in the background'
 has "passLegs: ...and the return's own sha field keeps the raw value" "$o" '"sha":"a b`c"'
 o=$(run_wf "$(printf "$CHILD_PL" '"PL"')" '{"build":{"committed":false,"sha":"","why":"w","summary":"s"}}' "$C")
 hasnt_ "passLegs: a pass that committed nothing returns no nextAction" "$o" '"nextAction"'
@@ -1550,14 +1551,14 @@ has    "FF3 AC7 ...once the pass's worktree is merged back" "$(read_fold "$o")" 
 # did before the share: the builder's base, the fallback for none and for one prefixing the pass
 # commit, and passBase.
 o=$(run_wf "$(printf "$CHILD_FF3" "$FF3_SPEC" ',"passLegs":"PL"')" "$PL_OK" "$C")
-has    "FF3 AC8 nextAction opens at the builder's usable base" "$(read_next_action "$o")" 'Run `PL --base def5678` at the main loop before the next dispatch'
+has    "FF3 AC8 nextAction opens at the builder's usable base" "$(read_next_action "$o")" 'Run `PL --base def5678 --at abc1234` in the background at the main loop'
 o=$(run_wf "$(printf "$CHILD_FF3" "$FF3_SPEC" ',"passLegs":"PL"')" '{"build":{"committed":true,"sha":"abc1234","why":"","summary":"s"}}' "$C")
 has    "FF3 AC8 ...the fallback for no base" "$o" "$PL_FALLBACK"
 has    "FF3 AC8 ...which the fold's range names too" "$(read_fold "$o")" '--diff-filter=A <rev> abc1234 -- '
 o=$(run_wf "$(printf "$CHILD_FF3" "$FF3_SPEC" ',"passLegs":"PL"')" '{"build":{"committed":true,"sha":"abc1234ff","base":"abc1234","why":"","summary":"s"}}' "$C")
 has    "FF3 AC8 ...the fallback for a base prefixing the pass commit" "$o" "$PL_FALLBACK"
 o=$(run_wf "$(printf "$CHILD_FF3" "$FF3_SPEC" ',"passLegs":"PL","passBase":"fedcba9","writes":"w"')" "$FF3_OK" "$C")
-has    "FF3 AC8 ...and passBase where it travels" "$(read_next_action "$o")" 'Run `PL --base fedcba9` at the main loop with its working directory at '
+has    "FF3 AC8 ...and passBase where it travels" "$(read_next_action "$o")" "Run \`PL --base fedcba9 --at $FF3_SHA\` in the background at the main loop"
 
 # TOOL-aTwinnedPass-1 — `passBase` IS OPTIONAL: the commit a pass starts from. With it the one spawn
 # asks for a runtime-cut worktree, the prompt's first order is the hard reset to it, the unattended
@@ -1605,16 +1606,18 @@ for m in childU childA; do
   hasnt_ "TP1 T3 $m has no worktree paragraph" "${!m}" 'THIS PASS BUILDS IN A WORKTREE OF ITS OWN'
   hasnt_ "TP1 T3 $m returns no branch" "${!m}" '"branch"'
 done
-# T4 — the nextAction takes its base from passBase and runs in the returned worktree.
+# T4 — the nextAction takes its base from passBase, names no worktree path and merges back without
+# waiting (TOOL-aCountedHours-37 AC7).
 o=$(run_wf "${TP_U%\}}"',"passLegs":"PL"}' "$TP_OK" "$C")
-has "TP1 T4 nextAction runs from passBase in the returned worktree" "$(read_next_action "$o")" 'Run `PL --base fedcba9` at the main loop with its working directory at `/w/.claude/worktrees/agent-x1`, before that worktree is merged back'
-has "TP1 T4 ...where the pass commit is HEAD there" "$(read_next_action "$o")" 'which is HEAD there when the command runs'
+has "TP1 T4 nextAction runs from passBase in the background" "$(read_next_action "$o")" 'Run `PL --base fedcba9 --at abc1234` in the background at the main loop'
+has "TP1 T4 ...and merges the worktree back without waiting" "$(read_next_action "$o")" "Merge the pass's worktree back without waiting for it."
+hasnt_ "TP1 T4 ...naming no worktree path" "$(read_next_action "$o")" '.claude/worktrees'
 hasnt_ "TP1 T4 ...and never the builder's base" "$(read_next_action "$o")" 'def5678'
 # T5 — an ill-shaped branch and worktree reach neither the return nor the nextAction.
 o=$(run_wf "${TP_U%\}}"',"passLegs":"PL"}' '{"build":{"committed":true,"sha":"abc1234","base":"def5678","why":"","summary":"s","branch":"a b","worktree":"rel/w"}}' "$C")
 has "TP1 T5 an ill-shaped branch returns empty" "$(printf '%s\n' "$o" | grep '^RESULT')" '"branch":""'
 has "TP1 T5 an ill-shaped worktree returns empty" "$(printf '%s\n' "$o" | grep '^RESULT')" '"worktree":""'
-has "TP1 T5 ...and nextAction names the path unusable" "$(read_next_action "$o")" 'whose path the builder returned unusable'
+hasnt_ "TP1 T5 ...and nextAction carries neither" "$(read_next_action "$o")" 'rel/w'
 # T6 — the refusals, each before any spawn, and the full sha as the positive control.
 for v in 7 '""' '"abc"' '"ABC1234"' '"fedcba9`"'; do
   o=$(run_wf "$(printf "$TP_PB" "$v")" "$TP_OK" "$C")
@@ -1659,7 +1662,7 @@ for ((i = 0; i < ${#tp4_hostile[@]}; i += 3)); do
   has "TP4 a ${tp4_hostile[i]} branch returns empty (AC2)" "$tp_rs" '"branch":""'
   has "TP4 a ${tp4_hostile[i]} worktree returns empty (AC2)" "$tp_rs" '"worktree":""'
   hasnt_ "TP4 ...and the ${tp4_hostile[i]} worktree reaches no part of the result (AC2)" "$tp_rs" 'worktrees/agent-x1'
-  has "TP4 ...and nextAction names the ${tp4_hostile[i]} path unusable (AC2)" "$(read_next_action "$o")" 'whose path the builder returned unusable'
+  has "TP4 ...and nextAction still orders the check under the ${tp4_hostile[i]} path (AC2)" "$(read_next_action "$o")" 'Run `PL --base fedcba9 --at abc1234` in the background'
 done
 tp_rs=$(run_wf "$TP4_ARGS" "$(render_pass_returns 'agent-x1' '/w/agent-x1')" "$C" | grep '^RESULT')
 has "TP4 the old branch spelling returns empty (AC2)" "$tp_rs" '"branch":""'
@@ -1677,13 +1680,13 @@ o=$(run_wf "$TP4_ARGS" "$(render_pass_returns 'worktree-wf_0d688c69-edb-1' '/w/.
 tp_rs=$(printf '%s\n' "$o" | grep '^RESULT')
 has "TP11 the wf_ branch is carried unchanged (AC2)" "$tp_rs" '"branch":"worktree-wf_0d688c69-edb-1"'
 has "TP11 the wf_ worktree is carried unchanged (AC2)" "$tp_rs" '"worktree":"/w/.claude/worktrees/wf_0d688c69-edb-1"'
-has "TP11 ...and nextAction runs in the wf_ worktree (AC2)" "$(read_next_action "$o")" 'with its working directory at `/w/.claude/worktrees/wf_0d688c69-edb-1`, before that worktree is merged back'
+hasnt_ "TP11 ...and nextAction names no wf_ path (AC2)" "$(read_next_action "$o")" 'wf_0d688c69-edb-1'
 o=$(run_wf "$TP4_ARGS" "$(render_pass_returns 'worktree-wf_0d688c69-edb-1$(id)' '/w/.claude/worktrees/wf_0d688c69-edb-1;id')" "$C")
 tp_rs=$(printf '%s\n' "$o" | grep '^RESULT')
 has "TP11 a hostile wf_ tail's branch returns empty (AC2)" "$tp_rs" '"branch":""'
 has "TP11 a hostile wf_ tail's worktree returns empty (AC2)" "$tp_rs" '"worktree":""'
 hasnt_ "TP11 ...and the hostile wf_ name reaches no part of the result (AC2)" "$tp_rs" 'wf_0d688c69-edb-1'
-has "TP11 ...and nextAction names the hostile wf_ path unusable (AC2)" "$(read_next_action "$o")" 'whose path the builder returned unusable'
+has "TP11 ...and nextAction still orders the check (AC2)" "$(read_next_action "$o")" 'Run `PL --base fedcba9 --at abc1234` in the background'
 tp_rs=$(run_wf "$TP4_ARGS" "$(render_pass_returns 'worktree-wf_x' '/w/.claude/worktrees/wf_x')" "$C" | grep '^RESULT')
 has "TP11 a wf_ branch off the runtime's structure returns empty (AC2)" "$tp_rs" '"branch":""'
 has "TP11 a wf_ worktree off the runtime's structure returns empty (AC2)" "$tp_rs" '"worktree":""'
@@ -4581,7 +4584,10 @@ hasnt_ "TW1 AC5 ...and hands out no roster" "$o" '"roster":[{'
 # Counted by reading, not measured by a run: the pass that wrote it runs no suite.
 # RAISED 1141 -> 1144 by TOOL-dQuickFold-5: its 6 `QF5` rows, AC6's one and AC7's five, in place of the three QF2
 # AC2 rows. Counted by reading, not measured by a run: the pass that wrote it runs no suite.
-FLOOR_ASSERTIONS=1144
+# RAISED 1144 -> 1146 by TOOL-aCountedHours-37: its `CH37` rows on the return's `nextAction`, one more on the
+# child's committed pass and one more on T4; every other row it moved keeps its count. Counted by reading, not
+# measured by a run: the pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=1146
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

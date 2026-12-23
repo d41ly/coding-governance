@@ -262,7 +262,7 @@ file that had one, byte-identically, under the markers `<prefix>/lib/resolve-pyt
 | `windows-only-legs.txt` | gov's declaration of the held legs that run natively, one `<leg> TAB <reason>` row each; withheld from the payload |
 | `regen.py` | the generated-output verb behind `--regen`, `--regen-check` and `--regen-list`: it reads the staged `[[generated]]` and `[[regenerate]]` rows of every tracked kit descriptor and regenerates them in stage order, or proves each fresh without writing; see "Generated outputs" below |
 | `pass_legs.py` | the pass-leg declaration: derives which legs a unit pass runs from recorded reds per evidenced second and writes `pass_leg` onto their manifest rows; see "The pass legs" below |
-| `pass-legs.sh` | the pass-leg runner: runs the declared pass legs over one pass's diff through `run-gates.sh`, writes a run record and prints an overrun or a held leg as a finding; see "The pass-leg runner" below |
+| `pass-legs.sh` | the pass-leg runner: runs the declared pass legs over one pass's diff through `run-gates.sh`, in this tree or with `--at` in a copy of a finished commit, writes a run record and prints an overrun or a held leg as a finding; see "The pass-leg runner" below |
 | `pass-leg-evidence.txt` | gov's recorded reds per leg, written by `pass_legs.py --write`; withheld from the payload |
 | `scope-cases.json` | gov's authored cases per `scope_of` child, what `pass_legs.py --scope-prove` plants and expects; withheld from the payload |
 | `scope-proof.txt` | gov's proven `scope_of` pairs, one row per pair with its digest, written by `pass_legs.py --scope-prove`; withheld from the payload |
@@ -1679,7 +1679,7 @@ What the gate does not check: a cost row is the worst reading on record on one n
 never re-measured can sit under its true cost. The sum is the legs run one after another, and a leg
 its guard skips counts in full.
 
-## The pass-leg runner — `pass-legs.sh --base <rev>`
+## The pass-leg runner — `pass-legs.sh --base <rev> [--at <rev>]`
 
 `bash <prefix>/run-gates/pass-legs.sh --base <rev>` runs the declared pass legs over one pass's
 diff (TOOL-aNimbleMend-5). It holds no leg command and no verdict logic: it filters the manifest to
@@ -1752,6 +1752,40 @@ the runner call, so it includes the runner's own start, which no cost row holds.
 What it does not check: whether the declared list is the rule's own output or inside its budget,
 which are `pass_legs.py --check` and `--budget`, and whether a skipped leg's guard is too narrow. It
 scrubs no runner knob beyond the two flags above.
+
+### A finished commit, checked in a copy — `--at <rev>`
+
+`pass-legs.sh --base <rev> --at <rev>` checks a commit in a tree of its own, so the next unit is built in
+this one meanwhile (TOOL-aCountedHours-37). The order of the two is fixed. After the policy switch it:
+
+1. resolves the commit, and exits 2 with nothing run where it names none, or where its tree holds no
+   `pass-legs.sh` at this kit's path;
+2. removes the copies of dead runs, each `<git common dir>/gate-pass.<pid>` whose process is gone;
+3. cuts its own copy there, a detached worktree, and exits 2 where that fails;
+4. starts the COPY'S `pass-legs.sh --base <base>` with `GATE_LEGS` unset, so the legs, the manifest and
+   the kits are the checked commit's, and passes its output through;
+5. brings the records back, removes the copy and exits with that run's code.
+
+**What comes back** to the caller's git dir, each by a temporary name and a rename: `gate-pass-legs.txt`
+whole, its `head` the checked commit; the run directory its `run_id` names; and this run's ledger rows by
+this rule. A run that wrote no record leaves the caller's as it was and says so.
+
+| The copy's row | Written over the caller's row for that leg |
+|---|---|
+| `fail` or `timeout` | when there is none, or it is at the checked commit, or not at a descendant of it |
+| `ok` or `retried` | only when it is red, at the checked commit or an ancestor of it |
+
+So a red closes when its fix is seen green in a later copy, and a green of one pass branch closes no red of
+another. `gate-last-failure.txt` and the `gate-full-green` stamp are the copy's and go with it.
+
+**The copy is removed** after a green, a red, and an INT, TERM or HUP: the run in it is its own process
+group, which gets TERM and ten seconds to empty. A KILL runs no trap, so step 2 of the next `--at` run
+removes that copy. One that git cannot remove is a `pass-legs: NOTE` line and moves no exit code.
+
+What `--at` does not check: a file the commit does not hold, since an ignored or untracked file of the
+caller's tree is absent from the copy; two checks that end at the same moment, where the later rename wins
+and one ledger row can be lost until the closing bar; a dead run whose process id another process took,
+whose copy stays until that one ends; and that a unit depending on the checked one waited.
 
 ### The shell scans — `pass_shell.py --base <rev>`
 

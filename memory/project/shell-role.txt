@@ -104,14 +104,14 @@ tools/run-gates/foreign-prefix.gov.test.sh	569	b7c771e600ac892c85b6977500c7783fd
 tools/run-gates/gate-fingerprint.sh	24	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/run-gates/lib-attribute.sh	28	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/run-gates/lib-verdict.sh	10	99c65d5e352d061e856a81d01d00f3454294071c	widened:2026-11-20-build-TOOL-dWitnessedBar-51-widen-1
-tools/run-gates/pass-legs.sh	323	79417e920a3c5378ec3ac857ff2f8e60baf8c28a	widened:2026-12-14-build-TOOL-dEarlyRed-1-widen-2
+tools/run-gates/pass-legs.sh	440	025d7c1caaa8ae05b7c34263b323b295c26fd966	widened:2026-12-23-build-TOOL-aCountedHours-37-widen-10
 tools/run-gates/post-merge.sh	764	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/run-gates/profile_bar.test.sh	357	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/run-gates/run-gates.evidence.test.sh	2993	8573f69966df331a1e7e9e2b7d09daea4b3b09a8	widened:2026-12-16-build-TOOL-aNamedWedge-2-widen-1
 tools/run-gates/run-gates.gov.test.sh	853	d7c4a67399ed2dbeaad06ad17bf622a158816295	widened:2026-11-21-build-TOOL-dWitnessedBar-90-widen-25
 tools/run-gates/run-gates.runlog.test.sh	1048	ae3ba28ea51052e9e1bd07e5bf00619bd68071a2	widened:2026-12-03-build-TOOL-aMendedHold-24-widen-5
 tools/run-gates/run-gates.sh	4085	b264004e43504305095783cd1b412bc84568d9d7	widened:2026-12-21-build-TOOL-dWellOiledMachine-1-widen-110
-tools/run-gates/run-gates.test.sh	3766	b264004e43504305095783cd1b412bc84568d9d7	widened:2026-12-21-build-TOOL-dWellOiledMachine-1-widen-110
+tools/run-gates/run-gates.test.sh	3820	025d7c1caaa8ae05b7c34263b323b295c26fd966	widened:2026-12-23-build-TOOL-aCountedHours-37-widen-10
 tools/run-gates/run-gates.turnstile.test.sh	1263	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/run-gates/run-held-wsl.sh	375	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/run-gates/run-selftests.sh	1717	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
@@ -149,7 +149,7 @@ tools/workflows/check-verifier-fanout.sh	275	85a1c45076fd9093f1b9a08a2d720c8146a
 tools/workflows/check-verifier-fanout.test.sh	1472	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-26
 tools/workflows/spec-audit-optin.test.sh	500	52bd8411dd2337b770ccd98f0417c398d8680c16	widened:2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-95
 tools/workflows/tier2-review.test.sh	3814	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
-tools/workflows/unattended-build.test.sh	3148	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
+tools/workflows/unattended-build.test.sh	3150	025d7c1caaa8ae05b7c34263b323b295c26fd966	widened:2026-12-23-build-TOOL-aCountedHours-37-widen-10
 tools/lib/template-cache.sh	81	f40895118614da5291bbeefa1701f88caaca8aa3	widened:2026-11-22-build-TOOL-dQuietDisk-37-widen-22
 tools/lib/owned-scratch.sh	39	3470633ba7207796277d51f89fca8329073ba9d3	widened:2026-11-22-build-TOOL-dQuietDisk-9-widen-15
 tools/hooks/actions-free.fixture.sh	259	b264004e43504305095783cd1b412bc84568d9d7	widened:2026-12-21-build-TOOL-dWellOiledMachine-1-widen-110

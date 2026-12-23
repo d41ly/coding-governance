@@ -1508,7 +1508,11 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
     verb still exits 0. A child returning `diverged: true` stopped before its code on the spec
     section its `why` names: have that spec revised by the spec-writer role through a rendered
     handoff, as the `/build` Skill's stage 5 does, then dispatch the unit again.
-    A child return carrying `nextAction` is acted on first, before that re-read and the next dispatch.
+    A child return carrying `nextAction` is started first, in the background, and not waited for: the next
+    dispatch, and the merge back of a pass worktree, go on beside it. A unit that consumes from the unit
+    under check, or declares a file that unit declared, waits for the verdict, and a red is fixed before it
+    starts. That wait is an instruction and no refusal, because a check killed half way must never wedge a
+    run. Start a check that returned no verdict again; every one has returned before `--close`.
     A child returning `exit: 'deferred-platform'` returned nothing, its builder dead or limited: dispatch
     it again ONCE with identical args, and on a second `deferred-platform` hold as a deferred review
     holds above.

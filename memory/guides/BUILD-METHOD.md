@@ -199,12 +199,15 @@ python tools/memory-tree/gotchas.py --for-diff HEAD~1..HEAD
 **A pass runs no merge bar, no self-test suite and no gate beyond its role's allowlist**, which a
 hook enforces on every role agent. An agent pass verifies with a fixture or a probe of its own code
 and returns any need for a gate or suite verdict to the main loop; a new arm's RED-first observation
-is the main loop's, at the close (M8). After a unit pass's commit the main loop runs the pass legs,
-and a red leg may be fixed inline: protocol §12. The
+is the main loop's, at the close (M8). After a unit pass's commit the main loop starts the pass legs over
+it in the background, in the run's own tree, and goes on; a pass worktree is merged back unwaited. A unit
+that consumes from the checked one, or declares a file it declared, waits for the verdict: an instruction,
+no refusal, since a killed check must never wedge a run. One with no verdict is started again; all return
+before the closing bar. A red leg may be fixed inline: protocol §12. The
 bar runs ONCE, after the last unit is terminal: at the close under a mandate, at the push boundary
 otherwise. Where a pass touched files a leg guards and the MAIN LOOP judges a bar necessary, the
 plain bar with no flag is the scoped form, never in a child. A pass whose check
-is red is not followed by another: fix it, or defer its unit against an ask. A pass that produced no
+is red is not followed by one that depends on it: fix it, or defer its unit against an ask. A pass that produced no
 change commits nothing and says so.
 
 **Parking, at any point.** Write the *question*, the *reason* and the *pick*, or the class that withholds it, into the

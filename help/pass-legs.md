@@ -8,9 +8,17 @@ the close, and a pass itself still runs no gate.
 
 Under the unit harness, `tools/workflows/unattended-unit.js`, the return of a pass that committed
 carries a `nextAction` when its caller handed it a `passLegs` command. It orders the main loop to
-run that command before the next dispatch and before any later commit.
-When the pass was built in its own worktree, the harness's `passBase` argument, the `nextAction`
-names that worktree as the command's working directory and the merge back as its deadline.
+start that command in the background, over the pass commit, and to go on with the build:
+
+- The check runs from the run's own tree with `--at <commit>`, so it reads a copy of the finished commit
+  and never the next unit's half-written work.
+- A pass built in its own worktree, the harness's `passBase` argument, is merged back without waiting.
+- A unit that consumes from the unit under check, or declares a file that unit declared, waits for the
+  verdict. A red is fixed before such a unit starts.
+- Every check has returned before the closing bar. One that returned no verdict is started again.
+
+Holding the dependent unit back is an instruction and no refusal: a check killed half way must never
+wedge a run.
 
 The runner is `<prefix>/run-gates/pass-legs.sh` and the declaration is
 `<prefix>/run-gates/pass_legs.py`, which are under `tools/run-gates/` in this repository. The
@@ -18,7 +26,7 @@ run-gates kit README's sections "The pass legs" and "The pass-leg runner" are th
 
 ## How to run it
 
-Run `bash tools/run-gates/pass-legs.sh --base <rev>`, where `<rev>` is the commit the pass started <!-- usage: script:tools/run-gates/pass-legs.sh c6221f63 -->
+Run `bash tools/run-gates/pass-legs.sh --base <rev>`, where `<rev>` is the commit the pass started <!-- usage: script:tools/run-gates/pass-legs.sh 4cf7c2f6 -->
 from. The runner filters the leg manifest to the declared rows, writes them to
 `<git-dir>/gate-pass-legs.json` and starts `run-gates.sh` once over that list, with `<rev>` as the
 base each leg's own guard decides against. Every leg's command runs behind the held tier's leg shim,
@@ -29,7 +37,8 @@ and never the filtered list.
   1 when the shell scans below found a shell file grown past its row or refused, else 0. It is 0 too
   when the switch below is `off`.
 - **Exit 2, nothing run:** `--base` is absent or names no commit. The bar runner reads an
-  unresolvable base as empty and runs every leg, so the adapter stops first.
+  unresolvable base as empty and runs every leg, so the adapter stops first. With `--at`, also when that
+  value names no commit, when its tree holds no `pass-legs.sh`, or when no copy could be made.
 - **The record:** `<git-dir>/gate-pass-legs.txt`, one `key TAB value` per line, replaced on every
   run that got as far as reading the manifest.
 
@@ -49,6 +58,28 @@ and never the filtered list.
 
 A leg's status is `ok`, `fail` or `timeout`. A declared leg the run did not start reads `not-run`:
 its guard skipped it for this diff, or the runner held it.
+
+### Checking a finished commit in a copy
+
+`bash tools/run-gates/pass-legs.sh --base <rev> --at <rev>` checks the commit `--at` names in a tree of
+its own. You can edit, commit and dispatch in your tree while it runs. `--at` comes after `--base`.
+
+The runner makes a detached worktree of that commit under the git common dir, as `gate-pass.<pid>`, and
+runs the copy's own `pass-legs.sh` there. So the legs, the manifest and the kits are those of the checked
+commit. The output passes through, and the exit code is that run's.
+
+When it ends, three things are brought back to your git dir, and the copy is removed:
+
+- the record, whose `head` is the checked commit;
+- the run directory its `run_id` names, which holds each leg's full output;
+- the legs' rows of the gate ledger. A red row is written unless yours is at a later commit that descends
+  from the checked one. A green row is written only over a red of yours at the checked commit or an
+  ancestor of it. So a red closes once its fix is seen green, and a green of one branch closes no red of
+  another. [The red-fix lane](red-fix-lane.md) reads these rows.
+
+The copy is removed after a green, a red and an interrupt. A run killed outright leaves its copy, and the
+next run with `--at` removes it. One git cannot remove is named in a `pass-legs: NOTE` line, for you to
+remove by hand.
 
 ## What it prints
 
@@ -260,6 +291,9 @@ A pass-leg run goes through the bar runner, so it writes what a bar writes:
 - The run adds its legs' rows to the gate ledger, `gate-ledger.tsv`, and leaves every other row
   standing. A row it writes is keyed on the command behind the shim.
 
+With `--at`, the failure file and the stamp are the copy's and go with it, and the ledger follows the rule
+[above](#checking-a-finished-commit-in-a-copy).
+
 ## Example
 
 <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
@@ -281,4 +315,8 @@ cat "$(git rev-parse --absolute-git-dir)/gate-pass-legs.txt"
 - The budget gate reads cost rows, and a cost row is the worst reading on record on one node: a leg
   never re-measured can sit under its true cost. Its sum is the legs run one after another, and a
   leg its guard skips counts in full.
+- With `--at`: a file the commit does not hold, since an ignored or untracked file of your tree is absent
+  from the copy; two checks that end at the same moment, where one ledger row can be lost until the closing
+  bar grades that leg again; a dead run whose process id another process took, whose copy stays until that
+  process ends; and that a dependent unit waited.
 - Anything the bar checks and the list leaves out. A green pass-leg run is not a green bar.

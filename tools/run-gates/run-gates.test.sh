@@ -409,7 +409,9 @@ fail=0
 # over the one-process warn scan, AC3's three and AC4's four. Not gated. Counted by reading at blob 1d91126b;
 # this pass runs no suite.
 # MERGED 604 / 626 -> 630 at dWellOiledMachine's reconcile with origin/main d840c6fe: both sides' arms over base 600.
-FLOOR_ASSERTIONS=630
+# 630 -> 650, TOOL-aCountedHours-37: arm 14h3's nineteen, a commit checked in a copy through `--at`, and arm
+# 14j's one, counted where no policy kit resolves too. None gated. The arm, cut from here, ran over a stub child.
+FLOOR_ASSERTIONS=650
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -5076,14 +5078,14 @@ write_pl_figures() { # budget · limit -> the fixture's own copy of the declarat
     "$KITDIR/pass_legs.py" > "$PLR/$KIT_REL/pass_legs.py"
 }
 write_pl_commit() { ( cd "$PLR" && git add -A && git commit -q --allow-empty -m "$1" ) >/dev/null 2>&1; }
+PL_ENV=(GATE_LEGS= GATE_REUSE= GATE_WALL= GATE_ATTRIBUTE= GATE_VERDICT_BLOCKS= GATE_INHERITED_RED_MAX_AGE=
+  GATE_RUN_ID= GATE_PROFILES= GATE_DOCS_BASE= GATE_JOBS=4 GATE_PROFILE=minimal GATE_TURNSTILE_DIR="$PL/ts")
 run_pl_legs() { # VAR=value… -- the adapter's arguments -> PL_OUT (stdout and stderr), PL_RC; markers cleared first
   local _pl_env=()
   while [ "$#" -gt 0 ] && [ "$1" != -- ]; do _pl_env+=("$1"); shift; done
   shift
   rm -f "$PL/marks"/* 2>/dev/null
-  PL_OUT=$( cd "$PLR" && env GATE_LEGS= GATE_REUSE= GATE_WALL= GATE_ATTRIBUTE= GATE_VERDICT_BLOCKS= \
-      GATE_INHERITED_RED_MAX_AGE= GATE_RUN_ID= GATE_PROFILES= GATE_DOCS_BASE= GATE_JOBS=4 GATE_PROFILE=minimal \
-      GATE_TURNSTILE_DIR="$PL/ts" ${_pl_env[@]+"${_pl_env[@]}"} bash $KIT_REL/pass-legs.sh "$@" 2>&1 ); PL_RC=$?
+  PL_OUT=$( cd "$PLR" && env "${PL_ENV[@]}" ${_pl_env[@]+"${_pl_env[@]}"} bash $KIT_REL/pass-legs.sh "$@" 2>&1 ); PL_RC=$?
 }
 read_pl_marks() { ls "$PL/marks" 2>/dev/null | tr '\n' ' '; }
 read_pl_key() { awk -F'\t' -v k="$1" '$1 == k { print $2 }' "$PLR/.git/gate-pass-legs.txt" 2>/dev/null; }
@@ -5268,6 +5270,65 @@ else
   echo "canary: 14h2 SKIPPED — the gate-lint kit's sh_hygiene.py does not resolve beside this kit, so the pass's shell scan was not run"
   n=$((n+22))
 fi
+# 14h3. TOOL-aCountedHours-37 AC1 AC2 AC3 AC4 AC5 AC6 — `--at`, a finished commit checked in a copy of its own.
+#      One declared leg, `kappa`, whose verdict is the tracked file `fx/verdict` of the tree it runs in. It leaves
+#      its process id as its marker, writes a red into the file FX_TURN names, sleeps, and only then reads its own
+#      file. FX_TURN names the CALLER'S file, so a child started in the calling tree reads that red. Each ledger
+#      read is of the caller's ledger. The kill arms wait for the marker, so a leg is running when the signal
+#      lands. WHAT THIS DOES NOT CHECK: `readOpenReds`, which reads the row this arm reads and is the hooks kit's.
+cp "$KITDIR/lib-attribute.sh" "$PLR/$KIT_REL/" 2>/dev/null
+printf '#!/usr/bin/env bash\necho $$ > "%s/kappa"\n[ -z "${FX_TURN:-}" ] || echo 1 > "$FX_TURN"\nsleep "${FX_SLEEP:-0}"\nread -r v < fx/verdict\nexit "$v"\n' "$PL/marks" > "$PLR/fx/at.sh"
+write_pl_verdict() { printf '%s\n' "$1" > "$PLR/fx/verdict"; write_pl_commit "the verdict reads $1"; PL_SHA=$(git -C "$PLR" rev-parse HEAD); }
+read_pl_row() { awk -F'\t' '$1 == "kappa" { print $3, $9 }' "$PLR/.git/gate-ledger.tsv" 2>/dev/null; }
+read_pl_copies() { git -C "$PLR" worktree list | grep -c 'gate-pass\.'; }
+run_pl_killed() { # signal · seconds the leg sleeps -> PL_RC, PL_PID, PL_LEG (the leg's own process id)
+  local _i
+  rm -f "$PL/marks"/* 2>/dev/null
+  ( cd "$PLR" && exec env "${PL_ENV[@]}" FX_SLEEP="$2" bash $KIT_REL/pass-legs.sh --base HEAD~1 --at HEAD ) > "$PL/at.out" 2>&1 &
+  PL_PID=$!; PL_LEG=""
+  for ((_i = 0; _i < 300; _i++)); do [ -s "$PL/marks/kappa" ] && break; sleep 0.2; done
+  read -r PL_LEG < "$PL/marks/kappa"
+  kill -"$1" "$PL_PID"; wait "$PL_PID" 2>/dev/null; PL_RC=$?
+  PL_OUT=$(<"$PL/at.out")
+}
+printf '[{"name": "kappa", "pass_leg": true, "argv": ["bash", "fx/at.sh"]}]\n' > "$PLR/${PFX}gate-legs.json"
+write_pl_verdict 0
+run_pl_legs FX_TURN="$PLR/fx/verdict" -- --base HEAD~1 --at HEAD
+check_pl_value "CH37 AC1 a caller's tree turned red under the leg leaves the verdict green" "$PL_RC $(read_pl_leg kappa)" "0 ok"
+check_pl_value "CH37 AC1 ...where the leg did turn it red" "$(<"$PLR/fx/verdict")" 1
+check_pl_value "CH37 AC1 ...and the record's head is the checked commit" "$(read_pl_key head)" "$PL_SHA"
+check_pl_value "CH37 AC4 no copy is left after a green" "$(read_pl_copies)" 0
+git -C "$PLR" checkout -q -- fx/verdict
+write_pl_verdict 1; _pl_red=$PL_SHA
+run_pl_legs -- --base HEAD~1 --at HEAD
+check_pl_value "CH37 AC2 a planted red exits 1 and its row is in the caller's ledger" "$PL_RC $(read_pl_row)" "1 fail $_pl_red"
+check_pl_value "CH37 AC2 ...and so is the run directory its record names" "$([ -f "$PLR/.git/gate-run/$(read_pl_key run_id)/verdict" ] && echo yes)" yes
+check_pl_value "CH37 AC4 no copy is left after a red" "$(read_pl_copies)" 0
+( cd "$PLR" && git checkout -q -b pl-other HEAD~1 && git commit -q --allow-empty -m other && git checkout -q main ) >/dev/null 2>&1
+run_pl_legs -- --base HEAD~1 --at pl-other
+check_pl_value "CH37 AC3 a green of a branch without the red closes nothing" "$PL_RC $(read_pl_row)" "0 fail $_pl_red"
+write_pl_verdict 0
+run_pl_legs -- --base HEAD~1 --at HEAD
+check_pl_value "CH37 AC3 a green at the fix closes the red" "$PL_RC $(read_pl_row)" "0 ok $PL_SHA"
+for _k in "--base HEAD~1 --at no-such-rev" "--base HEAD~1 --at -x" "--base HEAD~1 --at" "--at HEAD --base HEAD~1"; do
+  run_pl_legs -- $_k
+  check_pl_value "CH37 AC6 '$_k' exits 2 with no leg run and no copy left" "$PL_RC $(read_pl_marks)$(read_pl_copies)" "2 0"
+done
+run_pl_legs -- --base HEAD~1 --at ""
+check_pl_value "CH37 AC6 an empty --at exits 2 with no leg run and no copy left" "$PL_RC $(read_pl_marks)$(read_pl_copies)" "2 0"
+( cd "$PLR" && git checkout -q -b pl-bare && git rm -q --cached "$KIT_REL/pass-legs.sh" && git commit -qm bare && git checkout -qf main ) >/dev/null 2>&1
+run_pl_legs -- --base HEAD~1 --at pl-bare
+check_pl_value "CH37 AC6 a commit that holds no pass-legs.sh is refused" "$PL_RC $(read_pl_marks)$(read_pl_copies)" "2 0"
+run_pl_killed TERM 60
+check_pl_value "CH37 AC4 a TERM under a running leg exits 143 and leaves no copy" "$PL_RC $(read_pl_copies)" "143 0"
+check_pl_value "CH37 AC4 ...and no leg" "${PL_LEG:+seen} $(kill -0 "${PL_LEG:-$$}" 2>/dev/null && echo alive)" "seen "
+#      The killed run's own child goes on, so the next run waits for the record that child writes last.
+run_pl_killed KILL 2
+check_pl_value "CH37 AC4 a KILL leaves its copy" "$PL_RC $(read_pl_copies)" "137 1"
+for ((_k = 0; _k < 300; _k++)); do [ -s "$PLR/.git/worktrees/gate-pass.$PL_PID/gate-pass-legs.txt" ] && break; sleep 0.2; done
+sleep 1
+run_pl_legs -- --base HEAD~1 --at HEAD
+check_pl_value "CH37 AC4 ...which the next run removes" "$PL_RC $(read_pl_copies)" "0 0"
 # 14i. TOOL-aNimbleMend-15 S6 S10 — the adapter THROUGH the runner's freshness preflight. Every arm
 #      above runs with no `regen.py` beside the runner, so its preflight prints `NOT checked`. Here the
 #      fixture kit gains `regen.py` and the kit's own descriptor, whose staged row runs
@@ -5310,9 +5371,11 @@ if POL_DIR=$(resolve_kit_dir "$_rkd_py" policy policy.py "$HERE" 2>/dev/null); t
   check_pl_value "S11 ...under the reader's own line, with no NOTE that the kit is absent" \
     "$(printf '%s\n' "$PL_OUT" | grep -c '^policy: refused · .* names no commit in this repository') $(printf '%s\n' "$PL_OUT" | grep -c '^pass-legs: NOTE')" "1 0"
   check_pl_value "S11 ...with no leg run and the run record unmoved" "$(read_pl_marks)$([ "$(cksum < "$PLR/.git/gate-pass-legs.txt" 2>/dev/null)" = "$_pl_rec" ] && echo same)" same
+  run_pl_legs GOV_DEFAULT_BRANCH=no-such-branch -- --base HEAD~1 --at HEAD
+  check_pl_value "CH37 AC6 ...and with --at the key is asked before any copy is made" "$PL_RC $(read_pl_copies) $(grep -c '^pass-legs: ' <<< "$PL_OUT")" "0 0 0"
 else
   echo "canary: 14j SKIPPED — no policy kit resolves beside this kit, so the adapter's refused key read was not run"
-  n=$((n+3))
+  n=$((n+4))
 fi
 rm -rf "$PL" 2>/dev/null || true
 

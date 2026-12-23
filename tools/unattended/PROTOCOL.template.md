@@ -697,17 +697,18 @@ orientation, preflight, the owner turn, closing, landing or the keepalive: those
 and the run-state file joins the two halves.
 
 **A build pass owes a recorded BRIEF** (`--brief`), so "which instructions produced this diff" has an
-answer on disk, **and is DECLARED through `--dispatch`**, which makes the refusal reachable on a
-sequential pass and not only a concurrent one — a rule enforced only where two passes race misses
-every ordinary build.
+answer on disk, **and is DECLARED through `--dispatch`**, so a sequential pass can be refused too.
 
-**Two switches act BETWEEN passes, each a policy key that defaults on.** Under `pass.fast-legs` the
-unit harness's return carries a `nextAction`, and the MAIN LOOP runs it before the next dispatch:
-the declared pass legs over that pass's diff. A role agent's pass stays gate-free. Under
+**Two policy keys act BETWEEN passes, both on by default.** Under `pass.fast-legs` the
+unit harness's return carries a `nextAction`: the MAIN LOOP starts the pass legs over the pass commit
+in the background, in the run's own tree, and goes on; a pass worktree is merged back unwaited. A unit
+that consumes from the checked one, or shares a declared file, waits for the verdict and a red's fix:
+an instruction, no refusal, lest a killed check wedge the run. One with no verdict is restarted; all
+return before the closing bar. A role agent's pass stays gate-free. Under
 `bar.inline-red-fixes` a leg the gate ledger records red, the bar's or a pass leg's, may be fixed
 with NO spec: the commit names the leg in a `Red-fix:` trailer beside `Pass: none`, the fix's typed
-record is the next commit, because it names the fix commit's sha and so cannot ride that commit,
-and the commit grader holds the fix to its limits. Every other product write keeps the route above;
+record is the next commit, since it names the fix's sha, and the commit grader holds the fix to its
+limits. Every other product write keeps the route above;
 either key `off` restores it for that mechanism.
 
 ## 13. The kickoff engine's interactive exits

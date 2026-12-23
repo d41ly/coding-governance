@@ -37198,6 +37198,11 @@
       "file": "tools/memory-tree/record_causes.py"
     },
     {
+      "id": "read_pl_copies",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "read_pl_exec_token",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -37224,6 +37229,11 @@
     },
     {
       "id": "read_pl_marks",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "read_pl_row",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
     },
@@ -42331,6 +42341,16 @@
       "id": "remove_clone_conf",
       "kind": "function",
       "file": "tools/push-main.test.sh"
+    },
+    {
+      "id": "remove_copy_check",
+      "kind": "function",
+      "file": "tools/run-gates/pass-legs.sh"
+    },
+    {
+      "id": "remove_dead_copies",
+      "kind": "function",
+      "file": "tools/run-gates/pass-legs.sh"
     },
     {
       "id": "remove_dead_holders",
@@ -51708,6 +51728,11 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "run_copy_check",
+      "kind": "function",
+      "file": "tools/run-gates/pass-legs.sh"
+    },
+    {
       "id": "run_core_new",
       "kind": "function",
       "file": "tools/loop/factories.py"
@@ -54496,6 +54521,11 @@
       "id": "run_pl_kill",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_pl_killed",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
     },
     {
       "id": "run_pl_legs",
@@ -64553,6 +64583,11 @@
       "file": "tools/govkit/step_gate.py"
     },
     {
+      "id": "write_copy_records",
+      "kind": "function",
+      "file": "tools/run-gates/pass-legs.sh"
+    },
+    {
       "id": "write_cov29_spec",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
@@ -66489,6 +66524,11 @@
     },
     {
       "id": "write_pl_scan_row",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "write_pl_verdict",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
     },
