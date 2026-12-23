@@ -2978,6 +2978,7 @@ FX_OTHER = "xOtherBuild"
 FX_WT_RUN, FX_WT_PRIMARY, FX_WT_OTHER = "fixture-wt-run", "fixture-wt-primary", "fixture-wt-other"
 FX_SID = "00000000-0000-4000-8000-00000000000a"
 FX_SID_B = "00000000-0000-4000-8000-00000000000b"
+FX_ACT = "act-0123456789ab"
 FX_UNIT1, FX_UNIT2 = f"X-{FX_SLUG}-1", f"X-{FX_SLUG}-2"
 # EACH PRODUCER'S DATA MODEL, as the keys its writer can put on a line: the driver's (unit 2 §4), the
 # gate runner's (unit 3) and the pre-push hook's (unit 4), re-read off their writers' sources when
@@ -5672,10 +5673,16 @@ def read_class_values(text, slug=FX_SLUG, memory_root="memory", own_ids=()):
     return out
 
 
+def build_acts_table(session, wall):
+    """`render_record`'s `acts` argument holding one act row, under the identity that admits a session id."""
+    return {"total": 1, "capped": False, "rows": [[FX_ACT, session, "512", wall]], "identity": "session"}
+
+
 def build_class_model():
     """A REAL model, from the landed fixture, given one value of every class the schema declares and
     every member of every closed vocabulary a table carries, plus four intruders in fields the renderer
-    reads and more in fields it never reads.
+    reads and more in fields it never reads. The act key's three classes are no model field: a render
+    takes them as its `acts` argument (`build_acts_table`).
 
     Returns the PLACEMENTS as a fifth value (TOOL-dLoggedFlight-26 S2): one `(carrier, field)` entry
     per intruder put on a field the renderer reads, appended at the line that places it. Every count an
@@ -5756,7 +5763,9 @@ def test_record_ac4_classes():
     what the builder placed (TOOL-dLoggedFlight-26 S3 and S5) or from the schema itself
     (TOOL-dLoggedFlight-22 S5), so a retirement that moves a carrier cannot leave a stale literal."""
     m, intruders, j, _fx, placed = build_class_model()
-    text = rl_record.render_record(m, "memory", rl_record.measure_commitment(m, j))
+    # The act row's session is the OTHER fixture id: `FX_SID` is an intruder no cell may carry.
+    acts = build_acts_table(FX_SID_B, "7m47s")
+    text = rl_record.render_record(m, "memory", rl_record.measure_commitment(m, j), acts=acts)
     doc = parse_record_markdown(text)
     cells = read_record_cells(text)
     sch = rl_record.RECORD_SCHEMA
@@ -5818,7 +5827,8 @@ def test_record_ac4_classes():
               "sha": rl_record.derive_short_sha(first_commit["sha"]),
               "digest": rl_record.measure_commitment(m, j)["sha256"],
               "phase": first_phase["phase"], "unit": FX_UNIT1, "units": FX_UNIT1,
-              "path": m["record"], "ref": f"{m['record']}:13"}
+              "path": m["record"], "ref": f"{m['record']}:13",
+              "act-id": FX_ACT, "harness-session": FX_SID_B, "wall": acts["rows"][0][3]}
     check("record AC4: the fixture names one value of every shaped class", sorted(shaped), sorted(sch["shaped"]))
     reached = read_class_values(text, own_ids=own_ids)
     check("record AC4: one value of every shaped class reaches the file, at a slot that declares it",
@@ -7005,18 +7015,32 @@ def scan_class_tokens(text, cls):
                       text)
 
 
+def render_wall(seconds):
+    """A whole number of seconds in the three forms the runtime kit's `render_wall` writes, carried
+    here since a kit imports no sibling."""
+    seconds = int(seconds)
+    if seconds < 60:
+        return "%ds" % seconds
+    if seconds < 3600:
+        return "%dm%02ds" % divmod(seconds, 60)
+    return "%dh%02dm" % (seconds // 3600, seconds % 3600 // 60)
+
+
 def check_record_times(text, fx):
     """Every way a rendered record breaks the token rule (spec S3), one line each naming the copy and
     the token; empty for a record that obeys it.
 
-    The four clauses: a `utc` token that is no public time; a `duration` token that is no
-    non-negative difference of two; a rendered time plus a rendered duration, or that sum plus the
-    second a half-open end adds, landing on a sentinel — the recovery B1 found; and, whatever class
-    carries it, a sentinel's ISO form, its epoch second as a whole token, or its clock time.
+    The five clauses: a `utc` token that is no public time; a `duration` token that is no
+    non-negative difference of two; a `wall` token that is the rendered form of none, where the bare
+    seconds form is a duration's too (TOOL-dSteadyHold-6); a rendered time plus a rendered duration,
+    or that sum plus the second a half-open end adds, landing on a sentinel — the recovery B1 found;
+    and, whatever class carries it, a sentinel's ISO form, its epoch second as a whole token, or its
+    clock time.
     """
     public, diffs, sent = fx["public"], fx["diffs"], fx["sentinels"]
     iso = {rl_model.derive_iso(t) for t in public}
     spans = {"%ds" % int(d) for d in diffs}
+    walls = spans | {render_wall(d) for d in diffs}
     out = []
     for copy, body in read_record_copies(text).items():
         times = sorted(set(scan_class_tokens(body, "utc")))
@@ -7024,6 +7048,8 @@ def check_record_times(text, fx):
         out += [f"{copy}: the utc token {t} is no public time" for t in times if t not in iso]
         out += [f"{copy}: the duration token {d} is no difference of two public times"
                 for d in durations if d not in spans]
+        out += [f"{copy}: the wall token {w} is no difference of two public times"
+                for w in sorted(set(scan_class_tokens(body, "wall"))) if w not in walls]
         for t in times:
             at = rl_model.parse_iso(t)
             for d in durations:
@@ -7049,8 +7075,14 @@ def render_staged(m, commitment, duration=None):
     AND the duration from one `derive_window_bounds` call: patching that seam would move the `window`
     fact too, and AC1's break names the duration alone. Replacing it in `parts` reaches BOTH copies,
     since `build_record_doc` carries the summary into the doc and `render_twin` re-encodes that doc.
+
+    It carries one act row, so the `wall` slot renders a token (TOOL-dSteadyHold-6). Its wall is the
+    span of the record window, a difference of two commit times; with no window it is `-`, and the slot
+    check names the slot.
     """
-    parts = rl_record.build_record_parts(m, "memory", commitment)
+    start, close = rl_record.derive_window_bounds(m.get("record_window"))
+    wall = rl_record.NONE if start is None or close is None else render_wall(close - start)
+    parts = rl_record.build_record_parts(m, "memory", commitment, build_acts_table(FX_SID_B, wall))
     if duration is not None:
         parts["summary"] = [(label, duration if label == "duration" else text)
                             for label, text in parts["summary"]]
@@ -7153,8 +7185,8 @@ def test_record_time_population():
     check("record AC1: every time-bearing token of the clean render obeys the source rule, in both "
           "copies", check_record_times(text, fx), [])
     copies = read_record_copies(text)
-    check_true("record AC1 liveness: both copies carry utc tokens AND duration tokens, so `obeys` is "
-               "no verdict over an empty scan",
+    check_true("record AC1 liveness: both copies carry tokens of every time class, so `obeys` is no "
+               "verdict over an empty scan",
                all(scan_class_tokens(body, cls) for body in copies.values()
                    for cls in sch["time_classes"]),
                str({name: len(scan_class_tokens(body, "utc")) for name, body in copies.items()}))
@@ -7247,7 +7279,7 @@ def test_record_time_population():
           check_slots_rendered(sch, doc), [])
     slots = rl_record.scan_time_slots(sch)
     check_true("record AC3 liveness: that population holds all three key shapes a slot can have and "
-               "both time classes, so it is no claim over one kind of slot",
+               "every time class, so it is no claim over one kind of slot",
                {(len(k), isinstance(k[-1], int)) for k in slots} == {(3, True), (3, False), (4, False)}
                and set(slots.values()) == set(sch["time_classes"]), str(len(slots)))
     cut = dict(m, record_rows=[r for r in m["record_rows"] if r.get("kind") != "review"])
@@ -7274,8 +7306,9 @@ def test_record_time_population():
     # AC4. No class outside `time_classes` can carry a time the record renders.
     check("record AC4: every shaped class matching a public time's rendered form, or a difference of "
           "two, is a declared time class", check_time_classes(sch, fx), [])
+    no_duration = dict(sch, time_classes=tuple(c for c in sch["time_classes"] if c != "duration"))
     check("record AC4 RED: a copy whose time_classes omits duration reds naming duration",
-          [ln.split(" ")[3] for ln in check_time_classes(dict(sch, time_classes=("utc",)), fx)],
+          [ln.split(" ")[3] for ln in check_time_classes(no_duration, fx)],
           ["duration"])
     check_true("record AC4 liveness: the forms those classes are measured against hold a rendered "
                "public time AND a rendered difference of two, so neither half is an empty set",
@@ -8931,8 +8964,7 @@ def test_schema_acts_act_key():
         return
     m, rel = fx["m"], fx["rel"]
     own = [u["id"] for u in m["units"] if u.get("id")]
-    act = "act-0123456789ab"
-    acts = {"total": 1, "capped": False, "rows": [[act, FX_SID, "512", "7m47s"]], "identity": "session"}
+    act, acts = FX_ACT, build_acts_table(FX_SID, "7m47s")
     text = rl_record.render_record(m, "memory", acts=acts)
     lines = text.split("\n")
 

@@ -1,12 +1,18 @@
 # TOOL-dSteadyHold-6 — the runlog selftest green: every shaped class it renders is declared, the time classes included
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-aLevelledCopy-16
+**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-aLevelledCopy-16
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-dSteadyHold-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dSteadyHold-1-agent-ledger.md) | log | TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 TOOL-dSteadyHold-5 TOOL-dSteadyHold-7 TOOL-dSteadyHold-8 TOOL-dSteadyHold-9 TOOL-dSteadyHold-10 |
+| [2026-12-23-build-TOOL-dSteadyHold-6-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dSteadyHold-6-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-dSteadyHold-6-deviation-19.md](../build/2026-12-23-build-TOOL-dSteadyHold-6-deviation-19.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-6-deviation-20.md](../build/2026-12-23-build-TOOL-dSteadyHold-6-deviation-20.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-6-deviation-21.md](../build/2026-12-23-build-TOOL-dSteadyHold-6-deviation-21.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-6-deviation-22.md](../build/2026-12-23-build-TOOL-dSteadyHold-6-deviation-22.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-6-deviation-23.md](../build/2026-12-23-build-TOOL-dSteadyHold-6-deviation-23.md) | deviation | — |
 
 <!-- /gen:spec-records -->
 

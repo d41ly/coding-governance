@@ -3593,6 +3593,11 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "build_acts_table",
+      "kind": "function",
+      "file": "tools/runlog/selftest.py"
+    },
+    {
       "id": "build_adapt_base",
       "kind": "function",
       "file": "tools/loop/adapt.py"
@@ -46081,6 +46086,11 @@
       "id": "render_wall",
       "kind": "function",
       "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "render_wall",
+      "kind": "function",
+      "file": "tools/runlog/selftest.py"
     },
     {
       "id": "render_wall",
