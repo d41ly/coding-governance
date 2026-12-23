@@ -12,7 +12,7 @@ shipped code and once over a copy carrying the staged break.
 - AC2 — `.unattended.conf` — it and the shipped example read back their declared `GATE_CMD`; with the trailing-comment arm dropped from the expression, two commented corpus rows were refused.
 - AC3 — `GATE_CMD` — with the conf naming the runner, the hook ran the runner once and landed, and `post-merge.sh` ran it with no declared-bar line; with either comparison dropped, each named the runner as another bar.
 - AC4 — `ENVIRONMENT` — the route fixture reads ok; with the word out of `CLASSES` it reads FAILED.
-- AC5 — `it can outrun the` — printed with 1598 seconds left against a 1000-second bound; with the sum read once, no warning.
+- AC5 — `it can outrun the` — printed with 1598 seconds left against a 1000-second bound (at 093c49bdc); with the sum read once, no warning.
 - AC6 — `git grep "which is its own commit"` — over the spec of `TOOL-cFencedWalk-1` only its revision log answers, and lines 846 and 849 of the pinned blob each hold a `find .`.
 - seen-red — `pre-push self-test` — red `a4fa0146` — green `093c49bd` — the corpus and whole-conf arms over the old reader, and the runner arm over a hook whose comparison with the runner always holds
 - seen-red — `run-gates evidence` — red `093c49bd` — green `093c49bd` — the runner arm over a post-merge whose comparison with the default bar always holds
