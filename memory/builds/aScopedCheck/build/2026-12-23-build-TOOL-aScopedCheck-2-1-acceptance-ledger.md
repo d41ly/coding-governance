@@ -14,8 +14,8 @@ No merge bar, self-test suite or gate leg ran in the pass but the naming lexicon
 - AC3 — `positional-log-listed` — exit 0 with the `listed log` note for each of two rows of the log, and after `shrink`
   exit 0 with no line naming it.
 - AC4 — `git grep -nE "derive_handed|read_handed_lines|handed copies|listed copy" -- tools/playbook help` — no output, exit 1.
-- AC5 — `git diff --numstat 021d8f1c23 -- tools/playbook/positional.py tools/playbook/gov_tag.py` — the two files together
-  lose more lines than they gain.
+- AC5 — `git diff --numstat <commit of unit 1> -- tools/playbook/positional.py tools/playbook/gov_tag.py`, run at `021d8f1c23` — the two files
+  together lose more lines than they gain.
 - AC6 — `positional.read_list` and `positional.read_prompt_logs` in a `python -c` probe — no row of either list names a path
   of the set, and the set is not empty. The two `shrink` runs dropped what the spec's migration counted, 355 and 754
   rows (DERIVED), and added none.

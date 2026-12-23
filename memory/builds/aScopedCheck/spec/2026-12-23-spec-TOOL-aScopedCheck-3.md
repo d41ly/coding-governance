@@ -1,6 +1,6 @@
 # TOOL-aScopedCheck-3 — one command runs a spec writer's four checks
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 3 · closes TOOL-aCountedHours-21
+**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 3 · closes TOOL-aCountedHours-21
 
 <!-- gen:spec-records -->
 
