@@ -18,6 +18,7 @@
 | [2026-12-23-prompt-TOOL-dSteadyHold-4-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-4-4-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dSteadyHold-4-fold.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-4-fold.md) | research | — |
 | [2026-12-23-prompt-TOOL-dSteadyHold-4-revision.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-4-revision.md) | research | — |
+| [2026-12-23-review-TOOL-dSteadyHold-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-dSteadyHold-1-diff-review-round1.md) | diff-review | TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-5 TOOL-dSteadyHold-6 TOOL-dSteadyHold-7 TOOL-dSteadyHold-8 TOOL-dSteadyHold-9 TOOL-dSteadyHold-10 |
 
 <!-- /gen:spec-records -->
 

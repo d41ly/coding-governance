@@ -2,7 +2,7 @@
 slug: dSteadyHold
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-23
-ids: TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 TOOL-dSteadyHold-5 TOOL-dSteadyHold-6 TOOL-dSteadyHold-7 TOOL-dSteadyHold-8 TOOL-dSteadyHold-9 TOOL-dSteadyHold-10
+ids: TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 TOOL-dSteadyHold-5 TOOL-dSteadyHold-6 TOOL-dSteadyHold-7 TOOL-dSteadyHold-8 TOOL-dSteadyHold-9 TOOL-dSteadyHold-10 TOOL-dSteadyHold-11
 authorized-by: slug
 asks: TOOL-aBriskPreflight-15 TOOL-aLevelledCopy-16 TOOL-aNamedWedge-3 TOOL-aPairedSlots-18 TOOL-aPrimedIndex-13 TOOL-aTetheredBrood-26 TOOL-dBoundRoles-103 TOOL-dCalibratedLens-51 TOOL-dQuietDisk-48 TOOL-dTotalRecall-101 TOOL-dTrueNorth-100 TOOL-dTrueNorth-102..103
 caused-by: ff670271-3cfd-461e-b240-30c5214fc803
@@ -44,12 +44,13 @@ Run 51049694464, the daily held job at dcfa9270, reds ten self-test suites of th
 | 8 | `TOOL-dSteadyHold-8` | MISSING | manifest-check self-test green: its arms match the card verbs and cells the checker now prints (closes TOOL-dCalibratedLens-51) |
 | 9 | `TOOL-dSteadyHold-9` | MISSING | policy fixtures green: the guard-mirror cases seed a census row and commit only what they staged (closes TOOL-dTotalRecall-101) |
 | 10 | `TOOL-dSteadyHold-10` | MISSING | instruction units selftest green: the fixture's row-grammar read and handoff bytes match the current tools (closes TOOL-aTetheredBrood-26, TOOL-dBoundRoles-103) |
+| 11 | `TOOL-dSteadyHold-11` | MISSING | the closing review's nine medium and low items closed: the card append grades every typed line, shipped texts state the retired-status rule, the drift-audit guard covers its closure, and each untested refusal gets an arm |
 
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 10 unit(s) · node d · opened 2026-12-23 · streams tooling
-ids TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 TOOL-dSteadyHold-5 TOOL-dSteadyHold-6 TOOL-dSteadyHold-7 TOOL-dSteadyHold-8 TOOL-dSteadyHold-9 TOOL-dSteadyHold-10
+ids TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 TOOL-dSteadyHold-5 TOOL-dSteadyHold-6 TOOL-dSteadyHold-7 TOOL-dSteadyHold-8 TOOL-dSteadyHold-9 TOOL-dSteadyHold-10 TOOL-dSteadyHold-11
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -66,7 +67,7 @@ ids TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 
 | [TOOL-dSteadyHold-9 — the policy fixtures green: the guard-mirror cases seed a census row and commit only what they staged](spec/2026-12-23-spec-TOOL-dSteadyHold-9.md) | — | 2 | CLOSED | rev-2 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 98 bound to this build, across 3 record folder(s).
+Records: 100 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -90,7 +91,8 @@ Ids whose spec moved past its audited revision: none — 0 of 10 unit id(s) carr
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-dSteadyHold-9-fold.md`, `2026-12-23-prompt-TOOL-dSteadyHold-9-2-spec-writer.md` and 32 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-dSteadyHold-9-fold.md`, `2026-12-23-prompt-TOOL-dSteadyHold-9-2-spec-writer.md` and 33 more under prompts/ |
+| reviews | `2026-12-23-review-TOOL-dSteadyHold-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-23-build-TOOL-dSteadyHold-9-deviation-41.md`, `2026-12-23-build-TOOL-dSteadyHold-9-deviation-40.md` and 42 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-dSteadyHold-8-red-fix-3.md`, `2026-12-23-build-TOOL-dSteadyHold-2-red-fix-2.md` and 1 more under build/ |
 | widen | `2026-12-23-build-TOOL-dSteadyHold-8-widen-6.md`, `2026-12-23-build-TOOL-dSteadyHold-8-widen-5.md` and 4 more under build/ |
