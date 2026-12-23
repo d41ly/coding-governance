@@ -1,6 +1,6 @@
 # TOOL-dMendedMail-12 — the owner's ratification item declares its deadline, and its lapse parks the build
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 1 · advances TOOL-dPlacedRequest-110 · ratified 2026-12-23
+**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 1 · advances TOOL-dPlacedRequest-110 · ratified 2026-12-23
 
 <!-- gen:spec-records -->
 

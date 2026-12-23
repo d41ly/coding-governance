@@ -39,7 +39,7 @@ ids TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-dMendedMail-1 — the loop fixtures' foreign builds take grammar slugs from one source](spec/2026-12-23-spec-TOOL-dMendedMail-1.md) | 1 | 1 | CLOSED | rev-3 | 2026-12-23 |
-| [TOOL-dMendedMail-12 — the owner's ratification item declares its deadline, and its lapse parks the build](spec/2026-12-23-spec-TOOL-dMendedMail-12.md) | 1 | 1 | INPROGRESS | rev-1 | 2026-12-23 |
+| [TOOL-dMendedMail-12 — the owner's ratification item declares its deadline, and its lapse parks the build](spec/2026-12-23-spec-TOOL-dMendedMail-12.md) | 1 | 1 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dMendedMail-4 — the `driver-exhausted-by` plant owes the exhaustion row's pick tail](spec/2026-12-23-spec-TOOL-dMendedMail-4.md) | 1 | 1 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dMendedMail-5 — the `repo-input-produced` plant owes the one join its own row adds](spec/2026-12-23-spec-TOOL-dMendedMail-5.md) | 1 | 1 | INPROGRESS | rev-1 | 2026-12-23 |
 | [TOOL-dMendedMail-7 — the guard fixtures' conflicting merges run under the fixture git identity](spec/2026-12-23-spec-TOOL-dMendedMail-7.md) | 1 | 1 | CLOSED | rev-1 | 2026-12-23 |
