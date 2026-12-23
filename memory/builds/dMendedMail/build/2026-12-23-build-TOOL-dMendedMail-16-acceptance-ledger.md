@@ -12,7 +12,10 @@ reuses and run alone, so its run inside the suite is owed. Every mutation named 
   INHERITED red printed `laps  none` and left no fact. With the lap written for `other` alone, both of those failed.
 - AC2 — `python tools/run-gates/verdict_flow.py --fixture laps` — exited 0 over the older cases and the new ones. It
   went red with each source of the grader dropped, the base left unmoved, R compared in place of the merged commit,
-  the restarts unbounded, and the comparison off by one.
+  the restarts unbounded, and the comparison off by one. After the pass commit it gained the case of a file moved out
+  of the script's directory, red before that fix. At the merge it exited 1 where the kit and the temp directory are on
+  two Windows drives, `ValueError` from `derive_manifest_rel`. That was reproduced here with the temp directory on C:
+  and the kit on D:, and with the fix it exits 0 there and with both on D:.
 - AC3 — the first probe of section 4 "The two probes" — printed `tools/loop/budget.py`, an empty line, then
   `.lexicon.conf`. The `grep -c` printed 0 for the runner and 1 for the library.
 - AC4 — the second probe of section 4 "The two probes" — printed `1 1 1 1 1`. The `grep -n` named line 2357, in the
