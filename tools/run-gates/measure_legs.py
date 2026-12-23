@@ -18,9 +18,12 @@ WHAT EACH READING COMES FROM.
   * Per-leg totals: a Windows Job Object made for the leg before any of its processes exist. Its
     kernel accounting counts every process the leg spawned, user and kernel time, peak commit and
     I/O exactly, short-lived processes included.
-  * Per-process rows: the process-monitor census, polled every `--census-every` seconds and walked
-    from the leg's root. A process that starts and ends between two scans is invisible to it, and
-    the job's exact count minus the census rows is recorded as `unseen`.
+  * Per-process rows: the process-monitor census, polled every `--census-every` seconds. A leg's tree
+    is the walk from its root joined with the job's process list, because a process whose parents have
+    exited after an `exec` is in the job and on no walk. A list that cannot be read leaves the walk
+    alone and prints `JOB LIST UNREAD` once for that leg. A process that starts and ends between two
+    scans is invisible to the census, and the job's exact count minus the census rows is recorded as
+    `unseen`.
   * The cost of one spawn: the runner's own `measure_spawn_cost`, run from its source every census
     tick. The host's CPU and memory load: `GetSystemTimes` and `GlobalMemoryStatusEx` every second,
     neither of which spawns.
@@ -317,6 +320,7 @@ PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 SYNCHRONIZE = 0x00100000
 THREAD_SUSPEND_RESUME = 0x0002
 TH32CS_SNAPTHREAD = 0x00000004
+JOB_BASIC_PROCESS_ID_LIST = 3     # JobObjectBasicProcessIdList
 JOB_BASIC_AND_IO_ACCOUNTING = 8   # JobObjectBasicAndIoAccountingInformation
 JOB_EXTENDED_LIMIT = 9            # JobObjectExtendedLimitInformation
 WAIT_OBJECT_0 = 0
@@ -324,6 +328,7 @@ MAX_WAIT_HANDLES = 64
 RESUME_FAILED = 0xFFFFFFFF
 STILL_ACTIVE = 259                # GetExitCodeProcess of a process that has not exited
 ERROR_INVALID_PARAMETER = 87      # OpenProcess of a pid no process carries
+ERROR_MORE_DATA = 234             # QueryInformationJobObject of a list longer than its buffer
 
 WRITE_FAILURES = []               # every record write that failed this run; exit 1 names them
 
@@ -917,6 +922,26 @@ def read_job_accounting(api, job):
     }
 
 
+def read_job_pids(api, job):
+    """The process ids in the job now, as a set: every descendant of the leg's root that is still
+    running, whatever its parents. The buffer starts at 256 ids and grows to the assigned count plus
+    64 while the kernel answers `ERROR_MORE_DATA`. Any other failure raises OSError."""
+    size = 256
+    while True:
+        class ProcessIdList(ctypes.Structure):
+            _fields_ = [("NumberOfAssignedProcesses", ctypes.c_uint32),
+                        ("NumberOfProcessIdsInList", ctypes.c_uint32),
+                        ("ProcessIdList", ctypes.c_size_t * size)]
+        found = ProcessIdList()
+        if api.QueryInformationJobObject(job, JOB_BASIC_PROCESS_ID_LIST, ctypes.byref(found),
+                                         ctypes.sizeof(found), None):
+            return set(found.ProcessIdList[:found.NumberOfProcessIdsInList])
+        code = ctypes.get_last_error()
+        if code != ERROR_MORE_DATA:
+            raise OSError(code, "QueryInformationJobObject failed")
+        size = max(size, found.NumberOfAssignedProcesses) + 64
+
+
 def read_host_load(api, prev):
     """(cpu %, memory %, times): CPU busy over the interval since `prev`, None on the first call.
     busy = 100 x (kernel + user - idle) / (kernel + user); memory is `dwMemoryLoad`. No spawn."""
@@ -1163,10 +1188,23 @@ def load_process_monitor():
     return SimpleNamespace(census=census, reap=reap, scope=scope, dir=str(pm_dir))
 
 
-def scan_leg_trees(pm, rows, roots):
-    """{leg index: [winpid…]}: each leg's process tree in this scan, walked from its root."""
-    present = {r["winpid"] for r in rows}
-    return {i: [w for w in pm.reap.build_walk(rows, root) if w in present] for i, root in roots.items()}
+def scan_leg_trees(pm, rows, roots, members):
+    """{leg index: [winpid…]}: each leg's process tree in this scan, the walk from its root joined with
+    its job's process list, `members[<leg index>]` (TOOL-dSteadyBar-4).
+
+    A second `exec` leaves a process whose Windows parent has exited and whose MSYS parent is 1, so the
+    walk cannot reach it and the job still holds it. The walk stays, because a process an alias launcher
+    starts leaves the job. A listed id joins, in ascending order after the walk, when it has a row in
+    this scan and that row is no older than the root's, where the root has one: a recycled id cannot be
+    a child of a process it predates. A leg with no list is the walk alone."""
+    age = {r["winpid"]: r["age_s"] for r in rows}
+    trees = {}
+    for i, root in roots.items():
+        tree = [w for w in pm.reap.build_walk(rows, root) if w in age]
+        oldest = age.get(root, float("inf"))
+        tree += sorted(w for w in set(members.get(i, ())) - set(tree) if w in age and age[w] <= oldest)
+        trees[i] = tree
+    return trees
 
 
 def scan_census_tick(pm, bash, env, spawn_fn, ts_dir):
@@ -1397,7 +1435,8 @@ def derive_tick_readings(tick, legs, ctx):
     Per overlapping leg: its tree, its per-process rows, its summed working set, the turnstile's
     holders and its own waiting tickets. Per leg still running: one stall window. The foreign
     census is the runner's predicate over this scan, this profiler's own ancestors and descendants
-    excluded; a scan that cannot see this process reads `unknown`, as the runner's does.
+    and every leg's tree excluded; a scan that cannot see this process reads `unknown`, as the
+    runner's does. A leg whose job list cannot be read is named once, and its tree is the walk alone.
     """
     pm, opts = ctx["pm"], ctx["opts"]
     tick["k"] = len(ctx["ticks"])
@@ -1410,7 +1449,17 @@ def derive_tick_readings(tick, legs, ctx):
         write_record_line(os.path.join(ctx["run_dir"], "census.tsv"), render_census_row(tick))
         return
     by_win = {r["winpid"]: r for r in rows}
-    trees = scan_leg_trees(pm, rows, {lg["i"]: lg["pid"] for lg in overlap})
+    members = {}
+    for lg in overlap:
+        if lg["job"] is None:  # a leg whose launch failed holds no job
+            continue
+        try:
+            members[lg["i"]] = read_job_pids(ctx["api"], lg["job"])
+        except OSError as exc:
+            if not lg.get("job_list_unread"):
+                lg["job_list_unread"] = True
+                print("measure-legs: JOB LIST UNREAD  %s  (%s)" % (lg["name"], exc), flush=True)
+    trees = scan_leg_trees(pm, rows, {lg["i"]: lg["pid"] for lg in overlap}, members)
     for lg in overlap:
         tree = trees[lg["i"]]
         mem_known = False
@@ -1435,6 +1484,7 @@ def derive_tick_readings(tick, legs, ctx):
             lg["mem"].append((t0, mem_sum))
     try:
         own = set(pm.scope.build_self_chain(rows, os.getpid())) | set(pm.reap.build_walk(rows, os.getpid()))
+        own.update(*trees.values())
         tick["foreign"], tick["roots"] = measure_foreign(rows, ctx["tokens"], own)
     except pm.scope.ScopeRefused:
         pass
@@ -2545,6 +2595,47 @@ def build_snapshot_rows(snapshot):
     return rows
 
 
+def test_leg_trees(_tmp):
+    """TOOL-dSteadyBar-4's AC1, over planted rows and planted job lists: a listed process the walk
+    cannot reach joins its leg's tree, a listed id with no row and one older than the root do not, a
+    root with no row bars nobody, and a leg with no list is the walk alone. `read_job_pids` asks again
+    with a larger buffer on `ERROR_MORE_DATA` and raises on any other failure. Red when the tree is the
+    walk alone, or a listed id joins without the two tests."""
+    pm = load_process_monitor()
+    ages = {100: (1, 10.0), 101: (100, 9.0), 102: (999, 5.0), 103: (999, 50.0), 104: (999, 4.0)}
+    rows = [{"winpid": w, "win_ppid": p, "msys_pid": None, "msys_ppid": None, "age_s": age}
+            for w, (p, age) in ages.items()]
+    got = scan_leg_trees(pm, rows, {0: 100, 1: 100, 2: 777}, {0: {100, 101, 102, 103, 105}, 2: {103, 105}})
+    check_arm("AC1 a leg's tree is its walk joined with its job's list", got[0] == [101, 100, 102], repr(got[0]))
+    check_arm("AC1 ...with no list it is the walk alone, and a root with no row bars nobody",
+              got[1] == [101, 100] and got[2] == [103], repr(got))
+
+    held, sizes = list(range(1000, 1300)), []
+
+    def write_id_list(_job, _kind, ref, _size, _back):
+        found = ref._obj
+        found.NumberOfAssignedProcesses = len(held)
+        sizes.append(len(found.ProcessIdList))
+        found.NumberOfProcessIdsInList = n = min(sizes[-1], len(held))
+        found.ProcessIdList[:n] = held[:n]
+        ctypes.set_last_error(ERROR_MORE_DATA)
+        return n == len(held)
+
+    def write_refusal(*_args):
+        ctypes.set_last_error(ERROR_INVALID_PARAMETER)
+        return 0
+
+    pids = read_job_pids(SimpleNamespace(QueryInformationJobObject=write_id_list), None)
+    check_arm("AC1 a list longer than its buffer is asked for again", pids == set(held) and sizes == [256, 364],
+              repr((len(pids), sizes)))
+    try:
+        read_job_pids(SimpleNamespace(QueryInformationJobObject=write_refusal), None)
+        code = None
+    except OSError as exc:
+        code = exc.errno
+    check_arm("AC1 ...and any other failure raises", code == ERROR_INVALID_PARAMETER, repr(code))
+
+
 def test_foreign_parity(tmp):
     """AC8: the runner's own `measure_foreign`, `ps` shimmed to print one six-row snapshot, against
     the port over the same rows: the same count and the same roots. Red when the port drops the
@@ -2740,7 +2831,8 @@ def test_concurrent_run(tmp):
 
 def test_stall_run(tmp):
     """AC6 AC7: the FIFO-blocked leg reads STALLED with `sleep` in its tree, the steady leg does not,
-    and the churning leg holds no episode with at least one window the job veto decided."""
+    and the churning leg holds no episode with at least one window the job veto decided. A veto no
+    window exercised fails with every window printed (TOOL-dSteadyBar-4 S5)."""
     rc, out, run_dir, recs = run_fixture(tmp, "stall.json")
     if rc != 0 or len(recs) != 3:
         check_arm("test_stall_run", False, "exit %s, %d record(s)" % (rc, len(recs)))
@@ -2758,16 +2850,25 @@ def test_stall_run(tmp):
     vetoed = [w for w in churn["stall_windows"] if w["tree_delta"] is not None and w["tree_delta"] < 0.5
               and w["job_delta"] is not None and w["job_delta"] > 0.5]
     if not any(w["tree_delta"] is not None and w["tree_delta"] < 0.5 for w in churn["stall_windows"]):
-        check_arm("AC7 the job veto", False, "veto UNEXERCISED: no churn window read a tree delta under 0.5s")
+        check_arm("AC7 the job veto", False, "veto UNEXERCISED: no churn window read a tree delta under 0.5s: %r"
+                  % churn["stall_windows"])
     else:
         check_arm("AC7 the job veto", not churn["stalls"] and bool(vetoed), repr(churn["stall_windows"])[:300])
     remove_scratch(run_dir)
 
 
+# The turnstile arm's held command (TOOL-dSteadyBar-4 S3): it keeps the slot until a ticket is in the
+# queue, then 20 s more, so the wait the arm reads never depends on how long the bars take to start.
+# The arm's HOME is its own, so any ticket there is the leg's. With no ticket it ends at 120 s.
+HOLD_UNTIL_TICKET = ('SECONDS=0; while [ "$SECONDS" -lt 120 ]; do for t in "$HOME"/.gov/gate-turnstile/gate-bar-queue/*; '
+                     'do if [ -e "$t" ]; then sleep 20; exit 0; fi; done; sleep 0.5; done')
+
+
 def test_turnstile_run(tmp):
     """AC15: a real hold outside any leg counts as a foreign holder; a leg's own queued bar waits, and
     its wait is kept apart from its work; `read_runs` sets both readings aside and admits the zeroed
-    third. Red when `derive_leg_turnstile` ignores tickets: the wait then reads 0."""
+    third. Red when `derive_leg_turnstile` ignores tickets, or a leg's tree leaves out its job's list,
+    since `queued.sh` ends in a second `exec`: the wait then reads 0."""
     home = tempfile.mkdtemp(prefix="home.", dir=tmp)
     top = profile_bar.run_git(["rev-parse", "--show-toplevel"])
     bash, _tried = profile_bar.resolve_bash(RUNNER)
@@ -2775,8 +2876,8 @@ def test_turnstile_run(tmp):
         env = build_holder_env(dict(os.environ))
         holder_out = os.path.join(tmp, "holder.out")
         log = open(holder_out, "wb")
-        holder = subprocess.Popen([bash, RUNNER, "--hold", "--", "sleep", "20"], cwd=top, env=env,
-                                  stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+        holder = subprocess.Popen([bash, RUNNER, "--hold", "--", bash, "-c", HOLD_UNTIL_TICKET],
+                                  cwd=top, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
         log.close()
         if read_hold_beacon(os.path.join(home, ".gov", "gate-turnstile"), holder, HOLD_BEACON_WAIT_S) is None:
             check_arm("test_turnstile_run", False, render_holder_failure(holder_out))
@@ -2799,6 +2900,13 @@ def test_turnstile_run(tmp):
     check_arm("AC15 the leg's own bar waited", queued["ts_queued"] == 1 and queued["ts_wait_s"] >= 5
               and abs(queued["work_s"] - (queued["wall_s"] - queued["ts_wait_s"])) < 1e-6,
               repr((queued["ts_queued"], queued["ts_wait_s"], queued["work_s"], queued["wall_s"])))
+    # TOOL-dSteadyBar-4 S2: read at the ticks that show the leg's ticket, so a census of nothing reds.
+    with open(os.path.join(run_dir, "census.tsv"), encoding="utf-8") as fh:
+        ticks = [dict(zip(CENSUS_HEADER.split("\t"), ln.split("\t"))) for ln in fh.read().split("\n")[1:] if ln]
+    mine = {str(p["winpid"]) for p in queued["procs"]}
+    shown = [t["roots"] for t in ticks if t["tickets"].endswith(":%d" % queued["i"])]
+    check_arm("AC15 the leg's own bar is not foreign gate work", bool(shown) and not any(
+        root.split(":", 1)[0] in mine for cell in shown for root in cell.split()), repr(shown)[:300])
     rows = []
     for rec in (steady, queued):
         with open(os.path.join(run_dir, "%d.leg" % rec["i"]), encoding="utf-8") as fh:
@@ -2827,20 +2935,24 @@ def test_turnstile_run(tmp):
 # ---- TOOL-dRedressedBar-19's arms
 
 def test_turnstile_key(tmp):
-    """AC11 and AC36. A key whose `cygpath -m` conversion fails resolves to ("", ""), which
-    `read_turnstile` refuses; under this process's PATH it converts to a drive-letter spelling. A
+    """AC11 and AC36. A key whose `cygpath -m` conversion fails, or answers with no drive letter,
+    resolves to ("", ""), which `read_turnstile` refuses; under this process's PATH it converts to a
+    drive-letter spelling. Each failure is an exported `cygpath` function, which bash finds ahead of any
+    PATH: Git's `bin/bash.exe` puts its own `/usr/bin` ahead of the PATH it is given, so an empty PATH
+    still runs the real one (TOOL-dSteadyBar-4 S6). A
     beacon with no `pid` file, one whose `pid` is no number and a ticket with no pid field are not
     judged, and a queue that cannot be listed is the one refused read. Red when the conversion keeps
     its bash-spelling fallback, or when a pid-less beacon reads as refused."""
     bash, _tried = profile_bar.resolve_bash(RUNNER)
-    got = resolve_turnstile_dir(bash, dict(os.environ, PATH="/nonexistent"))
-    try:
-        read_turnstile(got[1])
-        refused = False
-    except OSError:
-        refused = True
-    check_arm("AC11 a key that does not convert is a refused read, never an empty one",
-              got == ("", "") and refused, repr(got))
+    for label, body in (("a key that does not convert", "return 1"),
+                        ("a key that converts to no drive letter", 'printf "%s\\n" "$2"')):
+        got = resolve_turnstile_dir(bash, dict(os.environ, **{"BASH_FUNC_cygpath%%": "() {  " + body + "; }"}))
+        try:
+            read_turnstile(got[1])
+            refused = False
+        except OSError:
+            refused = True
+        check_arm("AC11 %s is a refused read, never an empty one" % label, got == ("", "") and refused, repr(got))
     own = resolve_turnstile_dir(bash, dict(os.environ))
     check_arm("AC11 ...and under this PATH the key converts to a drive-letter spelling",
               DRIVE_SPELLING.match(own[1]) is not None, repr(own))
@@ -3570,6 +3682,96 @@ def scan_own_calls(fn):
     return out
 
 
+def scan_open_calls(fn):
+    """Every `open` and `os.open` call in <fn>'s own body."""
+    return [c for c in scan_own_calls(fn)
+            if check_module_call(c, "os", ("open",)) or (isinstance(c.func, ast.Name) and c.func.id == "open")]
+
+
+def check_private_rename(call, fn):
+    """True when the rename <call> in <fn> stays inside a directory <fn> made with `tempfile.mkdtemp`,
+    the second safe form (TOOL-dSteadyBar-4 S7): such a directory's name is unpredictable and its
+    owner's alone, so nobody can plant a link inside it.
+
+    The temp is a name bound to `os.path.join(<d>, …)`, <d> a name bound to `tempfile.mkdtemp(…)`, the
+    destination is written `os.path.join(<d>, …)`, and every `open` or `os.open` in <fn> opens that
+    temp name. A name counts as bound only when <fn> binds it once and takes no parameter of that name,
+    and each joined part must open with literal text and spell no separator, drive or `..`, which would
+    leave the directory. A form this cannot read is refused. What it does not check: the value an
+    f-string interpolates after its opening text."""
+    stores, values = {}, {}
+    for node in ast.walk(fn):
+        if isinstance(node, ast.Name) and not isinstance(node.ctx, ast.Load):
+            stores[node.id] = stores.get(node.id, 0) + 1
+        elif isinstance(node, ast.arg):
+            stores[node.arg] = stores.get(node.arg, 0) + 1
+        elif isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            values[node.targets[0].id] = node.value
+
+    def read_bound(node):
+        return values.get(node.id) if isinstance(node, ast.Name) and stores.get(node.id) == 1 else None
+
+    def check_plain_part(part):
+        texts = part.values if isinstance(part, ast.JoinedStr) else [part]
+        spelled = [t.value for t in texts if isinstance(t, ast.Constant) and isinstance(t.value, str)]
+        return (bool(texts) and isinstance(texts[0], ast.Constant) and bool(spelled) and spelled[0] != ""
+                and not any(c in s for s in spelled for c in ("/", "\\", ":", "..")))
+
+    def read_made_dir(node):
+        """The name of the made directory <node> joins onto, or None."""
+        if not (isinstance(node, ast.Call) and ast.unparse(node.func) == "os.path.join" and len(node.args) > 1
+                and all(check_plain_part(p) for p in node.args[1:])):
+            return None
+        made = read_bound(node.args[0])
+        return node.args[0].id if isinstance(made, ast.Call) and check_module_call(made, "tempfile", ("mkdtemp",)) else None
+
+    if len(call.args) != 2:
+        return False
+    home = read_made_dir(read_bound(call.args[0]))
+    return (home is not None and read_made_dir(call.args[1]) == home
+            and all(c.args and isinstance(c.args[0], ast.Name) and c.args[0].id == call.args[0].id
+                    for c in scan_open_calls(fn)))
+
+
+def read_rename_faults(call, fn):
+    """The reasons the rename <call> in <fn>, its innermost function or None, breaks the kit's rename
+    rule, and [] for a safe one: a `tempfile.mkstemp(dir=...)` temp no `open` names, or a rename
+    `check_private_rename` admits."""
+    if fn is None:
+        return ["a rename outside any function"]
+    if check_private_rename(call, fn):
+        return []
+    faults = []
+    if not any(check_module_call(c, "tempfile", ("mkstemp",)) and any(k.arg == "dir" for k in c.keywords)
+               for c in scan_own_calls(fn)):
+        faults.append("renames no tempfile.mkstemp(dir=...) temp")
+    if scan_open_calls(fn):
+        faults.append("opens a file by name beside the rename")
+    return faults
+
+
+# The rename rule's planted sources: {what: (the function's body over `path`, whether the rule admits it)}.
+RENAME_PLANTS = {
+    "a temp inside a made directory": (
+        "d = tempfile.mkdtemp(); t = os.path.join(d, 'a.tmp'); open(t, 'w'); os.replace(t, os.path.join(d, 'a'))", True),
+    "a fixed name beside the destination": (
+        "t = path + '.tmp'; open(t, 'w'); os.replace(t, path)", False),
+    "a temp outside the made directory": (
+        "d = tempfile.mkdtemp(); t = path + '.tmp'; open(t, 'w'); os.replace(t, os.path.join(d, 'a'))", False),
+    "a destination outside the made directory": (
+        "d = tempfile.mkdtemp(); t = os.path.join(d, 'a.tmp'); open(t, 'w'); os.replace(t, path)", False),
+    "a second open": (
+        "d = tempfile.mkdtemp(); t = os.path.join(d, 'a.tmp'); open(t, 'w'); open(path, 'w'); "
+        "os.replace(t, os.path.join(d, 'a'))", False),
+    "a join that climbs out of the made directory": (
+        "d = tempfile.mkdtemp(); t = os.path.join(d, 'a.tmp'); open(t, 'w'); os.replace(t, os.path.join(d, '..', 'a'))",
+        False),
+    "a made directory's name bound again": (
+        "d = tempfile.mkdtemp(); d = path; t = os.path.join(d, 'a.tmp'); open(t, 'w'); os.replace(t, os.path.join(d, 'a'))",
+        False),
+}
+
+
 def read_guard_misses(paths, legs_path=None):
     """Every path of <paths>, and always the manifest's own path, that no entry of this tool's own
     selftest leg's guard covers, each top-relative and forward-slashed (TOOL-dRedressedBar-25 S23).
@@ -3625,9 +3827,11 @@ def read_guard_misses(paths, legs_path=None):
 
 def test_write_atomic_temp(tmp):
     """TOOL-dRedressedBar-21's AC5 and AC6. Static (S5): every `*.py` under this kit dir, found by
-    `os.walk` with `__pycache__` skipped, parses, and every `os.replace` or `os.rename` call in one
-    sits in a function that calls `tempfile.mkstemp` with a `dir` keyword and calls neither `os.open`
-    nor `open`; the population is non-empty and holds `write_replace`'s call, and no exemption is
+    `os.walk` with `__pycache__` skipped, parses, and `read_rename_faults` finds no fault in any
+    `os.replace` or `os.rename` call in one: it sits in a function that calls `tempfile.mkstemp` with a
+    `dir` keyword and calls neither `os.open` nor `open`, or it stays inside a directory that function
+    made with `tempfile.mkdtemp` (TOOL-dSteadyBar-4 S7). The rule is graded over `RENAME_PLANTS` too.
+    The population is non-empty and holds `write_replace`'s call, and no exemption is
     made, this selftest's own staging included. Every `*.py` the walk finds, one that fails to parse
     included, trips this leg's own guard by `read_guard_misses`, so a `*.py` added later under the kit
     dir runs the leg that parses it (TOOL-dRedressedBar-25 S23). Behaviour (S4): a second name or a
@@ -3653,21 +3857,17 @@ def test_write_atomic_temp(tmp):
             for call, fn in scan_rename_calls(tree):
                 where = "%s:%d %s" % (rel, call.lineno, getattr(fn, "name", "<lambda>" if fn else "<module>"))
                 population.append(where)
-                if fn is None:
-                    bad.append(where + ": a rename outside any function")
-                    continue
-                own = scan_own_calls(fn)
-                if not any(check_module_call(c, "tempfile", ("mkstemp",)) and any(k.arg == "dir" for k in c.keywords)
-                           for c in own):
-                    bad.append(where + ": renames no tempfile.mkstemp(dir=...) temp")
-                if any(check_module_call(c, "os", ("open",)) or (isinstance(c.func, ast.Name) and c.func.id == "open")
-                       for c in own):
-                    bad.append(where + ": opens a file by name beside the rename")
+                bad += ["%s: %s" % (where, fault) for fault in read_rename_faults(call, fn)]
                 in_writer = in_writer or getattr(fn, "name", "") == "write_replace"
     check_arm("AC6 the rename population is non-empty and holds write_replace's", bool(population) and in_writer,
               repr(population))
-    check_arm("AC6 every rename under the kit renames a tempfile.mkstemp temp, opened by no name", not bad,
-              "; ".join(bad)[:600])
+    check_arm("AC6 every rename under the kit renames a tempfile.mkstemp temp, opened by no name, or stays in a "
+              "directory its function made", not bad, "%d fault(s): %s" % (len(bad), "; ".join(bad)))
+    for what, (body, safe) in RENAME_PLANTS.items():
+        planted = scan_rename_calls(ast.parse("def write_plant(path):\n    " + body + "\n"))
+        faults = [fault for call, fn in planted for fault in read_rename_faults(call, fn)]
+        check_arm("AC6 the rename rule %s %s" % ("admits" if safe else "refuses", what),
+                  len(planted) == 1 and safe is (not faults), repr(faults))
     misses = read_guard_misses(walked)
     check_arm("AC6 every *.py the walk finds trips this leg's own guard, so a new one runs the leg",
               bool(walked) and not misses, repr(misses)[:600])
@@ -4128,7 +4328,8 @@ def cmd_selftest():
         with set_environ({"TMPDIR": resolve_msys_dir(tmp)}):
             for arm in (test_platform_refusal, test_check_admit, test_scrub_derivation, test_extract_refuses,
                         test_long_script,
-                        test_app_alias, test_foreign_parity, test_serial_run, test_resolution_disabled,
+                        test_app_alias, test_leg_trees, test_foreign_parity, test_serial_run,
+                        test_resolution_disabled,
                         test_concurrent_run, test_stall_run, test_turnstile_run, test_turnstile_key,
                         test_hold_beacon, test_redact_parity, test_no_bare_bash_argv, test_fork_count,
                         test_manifest_refusals, test_launch_failure, test_scratch_sweep,

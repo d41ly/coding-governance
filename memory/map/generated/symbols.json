@@ -11733,6 +11733,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "check_private_rename",
+      "kind": "function",
+      "file": "tools/run-gates/measure_legs.py"
+    },
+    {
       "id": "check_probe_command",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -34868,6 +34873,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "read_job_pids",
+      "kind": "function",
+      "file": "tools/run-gates/measure_legs.py"
+    },
+    {
       "id": "read_job_total",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
@@ -38276,6 +38286,11 @@
       "id": "read_remote_verdict",
       "kind": "function",
       "file": "tools/run-gates/remote_verdict.py"
+    },
+    {
+      "id": "read_rename_faults",
+      "kind": "function",
+      "file": "tools/run-gates/measure_legs.py"
     },
     {
       "id": "read_rename_sources",
@@ -58533,6 +58548,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "scan_open_calls",
+      "kind": "function",
+      "file": "tools/run-gates/measure_legs.py"
+    },
+    {
       "id": "scan_own_calls",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -61701,6 +61721,11 @@
       "id": "test_leg_rows",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "test_leg_trees",
+      "kind": "function",
+      "file": "tools/run-gates/measure_legs.py"
     },
     {
       "id": "test_legs_retried_after_timeout",
@@ -66796,6 +66821,11 @@
       "id": "write_replaced",
       "kind": "function",
       "file": "tools/run-gates/attr_cache.py"
+    },
+    {
+      "id": "write_replaced",
+      "kind": "function",
+      "file": "tools/run-gates/verdict_flow.py"
     },
     {
       "id": "write_replay_record",

@@ -943,7 +943,11 @@ python <prefix>/run-gates/measure_legs.py --selftest      # its arms, over fixtu
 **What each reading comes from.** Each leg's root starts suspended inside its own Windows Job
 Object, so the kernel counts every process the leg starts, with its CPU, peak commit and I/O,
 short-lived processes included. The process-monitor census is polled every `--census-every` seconds
-(default 5) for per-process rows, and the job's count minus the census rows is recorded as `unseen`.
+(default 5) for per-process rows. A leg's tree is the census walk from its root joined with the job's
+process list, so a process whose parents have exited after an `exec` still counts as the leg's and
+never as foreign gate work. When that list cannot be read, the tree is the walk alone and the run
+prints `measure-legs: JOB LIST UNREAD  <leg>  (<error>)` once for the leg. The job's count minus the
+census rows is recorded as `unseen`.
 The runner's own `measure_spawn_cost` is sampled at each census tick. Host CPU and memory are read
 every second with calls that spawn nothing. The runner's foreign-census predicate counts gate work
 beside a leg, and the host turnstile's queue and slot beacons are read but never written.

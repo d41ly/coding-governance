@@ -857,7 +857,6 @@ Cite ids, never line numbers.
 | [TOOL-dTrueNorth-21](../builds/dTrueNorth/BACKLOG.md) | DEFERRED | LOW | TOOL-dPinnedHandoff-2 | 2026-10-21 | TWO LIVE SPECS OF dPinnedHandoff OMIT TWO LEGS THEIR FILES TRIP. Since… |
 | [TOOL-dTrueNorth-22](../builds/dTrueNorth/BACKLOG.md) | DEFERRED | LOW | TOOL-aOrientedCast-28 | 2026-10-22 | A LIVE SPEC OF aOrientedCast OMITS A LEG ITS FILES TRIP. Since… |
 | [TOOL-dTrueNorth-100](../builds/dTrueNorth/BACKLOG.md) | OPEN | HIGH | — | 2026-10-22 | held red: suite build-index selftest red at 271aa59d on the daily held… |
-| [TOOL-dTrueNorth-101](../builds/dTrueNorth/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dSteadyBar-4 | 2026-10-22 | held red: suite measure-legs selftest red at 271aa59d on the daily held… |
 | [TOOL-dTrueNorth-102](../builds/dTrueNorth/BACKLOG.md) | OPEN | HIGH | — | 2026-10-22 | held red: suite branch-reconcile selftest red at 271aa59d on the daily… |
 | [TOOL-dTrueNorth-103](../builds/dTrueNorth/BACKLOG.md) | OPEN | HIGH | — | 2026-10-22 | held red: suite spec-tokens self-test red at 271aa59d on the daily held… |
 | [TOOL-dTrueNorth-104](../builds/dTrueNorth/BACKLOG.md) | OPEN | HIGH | — | 2026-10-22 | held red: suite unattended driver selftest shard 3/8 red at 271aa59d on… |

@@ -399,16 +399,30 @@ def derive_route(cls, blocks, rerun=None):
             "INHERITED": "fix-unit"}.get(cls, "probe-repair")
 
 
-def write_routing(run, rows):
-    """`<run>/routing`, replaced whole, mode 600."""
-    path = run / "routing"
-    tmp = run / "routing.tmp"
-    tmp.write_bytes("".join("\t".join(r) + "\n" for r in rows).encode("utf-8"))
+def write_replaced(path, data):
+    """`data` (bytes) into `path`, owner-only, through a `tempfile.mkstemp` temp beside it, renamed over it.
+
+    The temp's name is unpredictable and made exclusively, so no link planted in advance can occupy it,
+    as one could at a fixed `<name>.tmp`. Any exception removes the temp and is raised again. It is
+    `held_halves.write_replace`'s shape, kept here because the pre-push suite's fixtures copy this file
+    without that one (TOOL-dSteadyBar-4 S8)."""
+    folder, name = os.path.split(os.path.abspath(path))
+    fd, tmp = tempfile.mkstemp(dir=folder, prefix=name + ".", suffix=".tmp")
     try:
-        os.chmod(tmp, 0o600)
-    except OSError:
-        pass
-    os.replace(tmp, path)
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def write_routing(run, rows):
+    """`<run>/routing`, replaced whole, owner-only."""
+    write_replaced(run / "routing", "".join("\t".join(r) + "\n" for r in rows).encode("utf-8"))
 
 
 def read_routing(run):
@@ -985,9 +999,7 @@ def cmd_select(repo, rev, out, here=HERE, manifest_rel=None, pusher=None, now=No
     pusher = os.environ.get("GATE_SELFTESTS", "") if pusher is None else pusher
     held, header, rows, said = derive_selection(repo, rev, here, manifest_rel, now)
     path = pathlib.Path(out)
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_bytes(render_selection(header, rows).encode("utf-8"))
-    os.replace(tmp, path)
+    write_replaced(path, render_selection(header, rows).encode("utf-8"))
     lines = said + [f"select  {leg}  {src} · {note} · {mode}" for leg, src, note, mode in rows]
     export = derive_held_export(held, pusher)
     if export:

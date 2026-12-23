@@ -1,12 +1,17 @@
 # TOOL-dSteadyBar-4 — the gate profiler reads a leg's tree from its job, and its selftest's four reds are mended
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 4 · closes TOOL-dTrueNorth-101
+**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 4 · closes TOOL-dTrueNorth-101
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md) | log | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 |
+| [2026-12-23-build-TOOL-dSteadyBar-4-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dSteadyBar-4-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-dSteadyBar-4-deviation-5.md](../build/2026-12-23-build-TOOL-dSteadyBar-4-deviation-5.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyBar-4-deviation-6.md](../build/2026-12-23-build-TOOL-dSteadyBar-4-deviation-6.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyBar-4-deviation-7.md](../build/2026-12-23-build-TOOL-dSteadyBar-4-deviation-7.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyBar-4-deviation-8.md](../build/2026-12-23-build-TOOL-dSteadyBar-4-deviation-8.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md) | research | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 |
 
 <!-- /gen:spec-records -->
