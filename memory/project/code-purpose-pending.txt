@@ -741,7 +741,6 @@ skills/session-kickoff/manifest-check.test.sh::check_card_unchanged	none	1	a052f
 skills/session-kickoff/manifest-check.test.sh::cli_card	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 skills/session-kickoff/manifest-check.test.sh::cli_cell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 skills/session-kickoff/manifest-check.test.sh::commit_all	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-skills/session-kickoff/manifest-check.test.sh::extract_unrebound_lines	none	1	fc3dd5a5ddb2eecc4968de397da7c3228601ec63	seeded
 skills/session-kickoff/manifest-check.test.sh::head_sha	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 skills/session-kickoff/manifest-check.test.sh::mkrepo	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 skills/session-kickoff/manifest-check.test.sh::print_route_body	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -806,7 +805,6 @@ tools/branch-reconcile/selftest.py::arm_remover.run_spied	none	1	a052fc6b1c3de8f
 tools/branch-reconcile/selftest.py::arm_remover.seed_worktree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/branch-reconcile/selftest.py::arm_write.remove_busy	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/branch-reconcile/selftest.py::arm_write.remove_one_failing	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/branch-reconcile/selftest.py::build_dir	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/branch-reconcile/selftest.py::check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/branch-reconcile/selftest.py::load_module	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/branch-reconcile/selftest.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
