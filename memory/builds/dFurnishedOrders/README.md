@@ -81,7 +81,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 61 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** INPROGRESS · 61 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12
 ids TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-21 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23
 ids TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34
@@ -128,9 +128,9 @@ ids TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 T
 | [TOOL-dFurnishedOrders-27 — every owner question the driver raises carries the run's window: `read_owner_question`, the one function its four callers ask the door through, hands it the run's session and lease start](spec/2026-10-26-spec-TOOL-dFurnishedOrders-27.md) | 21 | 2 | CLOSED | rev-5 | 2026-12-23 |
 | [TOOL-dFurnishedOrders-28 — an unreadable presence inside a run's window reads away, so no owner question of an unattended run is held for an owner nobody can show is there](spec/2026-10-26-spec-TOOL-dFurnishedOrders-28.md) | 21 | 2 | CLOSED | rev-5 | 2026-12-23 |
 | [TOOL-dFurnishedOrders-29 — the round-1 audit's 35 roles, hooks and runlog minors: one reader per value, bounded slot readers, the verifier hooks' failure paths and registries, and fixtures that read only what they plant](spec/2026-10-26-spec-TOOL-dFurnishedOrders-29.md) | 22 | 2 | CLOSED | rev-11 | 2026-12-23 |
-| [TOOL-dFurnishedOrders-30 — the round-1 audit's 16 workflows, unattended, kickoff and memory-tree minors: retired keys refused and observed, every cold carrier named, the card's map cell given a failure state, and the harness's rows checked in-script](spec/2026-10-26-spec-TOOL-dFurnishedOrders-30.md) | 22 | 2 | DEFERRED | rev-5 | 2026-12-23 |
-| [TOOL-dFurnishedOrders-33 — an unreadable posture inside a run's window reads away unless an owner turn after the run's start shows the owner there, so the stall an unread posture holds is closed](spec/2026-10-26-spec-TOOL-dFurnishedOrders-33.md) | 22 | 2 | DEFERRED | rev-2 | 2026-10-26 |
-| [TOOL-dFurnishedOrders-34 — the posture read's failures named and bounded: a `breakpoints.py list` that fails, hangs or prints no `attendance —` line, and a policy read that fails, each an unreadable posture with its cause](spec/2026-10-26-spec-TOOL-dFurnishedOrders-34.md) | 22 | 2 | DEFERRED | rev-4 | 2026-10-27 |
+| [TOOL-dFurnishedOrders-30 — the round-1 audit's 16 workflows, unattended, kickoff and memory-tree minors: retired keys refused and observed, every cold carrier named, the card's map cell given a failure state, and the harness's rows checked in-script](spec/2026-10-26-spec-TOOL-dFurnishedOrders-30.md) | 22 | 2 | INPROGRESS | rev-5 | 2026-12-23 |
+| [TOOL-dFurnishedOrders-33 — an unreadable posture inside a run's window reads away unless an owner turn after the run's start shows the owner there, so the stall an unread posture holds is closed](spec/2026-10-26-spec-TOOL-dFurnishedOrders-33.md) | 22 | 2 | DEFERRED | rev-3 | 2026-12-23 |
+| [TOOL-dFurnishedOrders-34 — the posture read's failures named and bounded: a `lifecycle.py attendance` that fails, hangs or prints nothing, and a policy read that fails, each an unreadable posture with its cause](spec/2026-10-26-spec-TOOL-dFurnishedOrders-34.md) | 22 | 2 | DEFERRED | rev-5 | 2026-12-23 |
 | [TOOL-dFurnishedOrders-37 — the second spec audit's 37 minors: readers that tell a missing input from an empty one, one bounded runner, the retired-key scan's shapes and conf, the card's map cell bounded and never re-derived, and criteria that read what they claim](spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md) | 23 | 2 | DEFERRED | rev-7 | 2026-12-22 |
 | [TOOL-dFurnishedOrders-38 — the per-pass line's absence arms graded on their content: a named `miss` helper, and a probe whose red pattern reads each arm's text, never git grep's prefixed line](spec/2026-10-27-spec-TOOL-dFurnishedOrders-38.md) | 24 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dFurnishedOrders-39 — the roles kit's one bounded runner writes its child's output to files, never a pipe, so a descendant holding stdout cannot outlive the bound, from one canonical block the run-gates kit already proves](spec/2026-10-27-spec-TOOL-dFurnishedOrders-39.md) | 24 | 2 | DEFERRED | rev-4 | 2026-12-22 |
@@ -155,7 +155,7 @@ ids TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 T
 | [TOOL-dFurnishedOrders-63 — the commit hook's python loader defined ahead of its first refusing exit, so a commit the driver refuses reaches the refusal journal](spec/2026-12-22-spec-TOOL-dFurnishedOrders-63.md) | 34 | 1 | OPEN | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 645 bound to this build, across 4 record folder(s).
+Records: 651 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -248,11 +248,11 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-dFurnishedOrders-33-landed-posture.md`, `2026-12-23-prompt-TOOL-dFurnishedOrders-29-landed-minors.md` and 195 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-dFurnishedOrders-33-landed-posture.md`, `2026-12-23-prompt-TOOL-dFurnishedOrders-33-2-spec-writer.md` and 199 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dFurnishedOrders-59-spec-audit-round1.md` (CLEAN WITH FIXES), `2026-10-27-review-TOOL-dFurnishedOrders-53-spec-audit-round1.md` (BLOCKED) and 7 more under reviews/ |
 | deviation | `2026-12-23-build-TOOL-dFurnishedOrders-29-deviation-851.md`, `2026-12-23-build-TOOL-dFurnishedOrders-29-deviation-850.md` and 318 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-dFurnishedOrders-20-red-fix-22.md`, `2026-12-23-build-TOOL-dFurnishedOrders-18-red-fix-23.md` and 23 more under build/ |
-| widen | `2026-12-23-build-TOOL-dFurnishedOrders-28-widen-40.md`, `2026-12-23-build-TOOL-dFurnishedOrders-27-widen-39.md` and 38 more under build/ |
+| widen | `2026-12-23-build-TOOL-dFurnishedOrders-29-widen-42.md`, `2026-12-23-build-TOOL-dFurnishedOrders-29-widen-41.md` and 40 more under build/ |
 | research | `2026-12-04-build-TOOL-dFurnishedOrders-1-askfold.md`, `2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck.md` and 14 more under build/ |
 | logs | `2026-12-23-build-TOOL-dFurnishedOrders-29-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-dFurnishedOrders-28-1-acceptance-ledger.md` and 36 more under build/ |
 | open asks | `BACKLOG.md`, 4 open |
