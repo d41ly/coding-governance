@@ -1,11 +1,12 @@
 # TOOL-dMendedMail-16 — the lap limit counts every contended bar, restarts on a merged grader fix, and has each of its rules planted
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base 826766e1 · streams tooling · order 6 · ratified 2026-12-23
+**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base 826766e1 · streams tooling · order 6 · ratified 2026-12-23
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-dMendedMail-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dMendedMail-1-agent-ledger.md) | log | TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 TOOL-dMendedMail-15 |
 | [2026-12-23-build-TOOL-dMendedMail-16-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dMendedMail-16-acceptance-ledger.md) | journal | — |
 | [2026-12-23-build-TOOL-dMendedMail-16-deviation-13.md](../build/2026-12-23-build-TOOL-dMendedMail-16-deviation-13.md) | deviation | — |
 | [2026-12-23-build-TOOL-dMendedMail-16-deviation-14.md](../build/2026-12-23-build-TOOL-dMendedMail-16-deviation-14.md) | deviation | — |
@@ -15,6 +16,8 @@
 | [2026-12-23-prompt-TOOL-dMendedMail-16-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-16-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-16-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-16-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-16-4-builder.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-16-4-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedMail-16-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-16-5-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedMail-16-6-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-16-6-spec-writer.md) | log | — |
 
 <!-- /gen:spec-records -->
 
@@ -254,6 +257,8 @@ print(*[squeeze(read(p)).count(wording) for p in (
 |---|---|
 | `derive_lap_base`, `derive_lap_count`, `derive_grader_change` | python functions |
 | `check_constant_used` | python function |
+| `build_limit_root` in `tools/loop/termination.py`, the scratch tool root the first two plants read | python function |
+| `build_ih_laps` in `tools/unattended/unattended.test.sh`, which seeds the fixture of the driver's new lap block | shell function |
 | the eleven plant names above | plant names, no cell |
 
 ### Files touched (estimate)
@@ -272,6 +277,8 @@ print(*[squeeze(read(p)).count(wording) for p in (
 - `tools/unattended/unattended.test.sh`
 - `tools/unattended/STOPS.template.md`
 - `memory/guides/UNATTENDED-STOPS.md`, its rendered copy
+- `memory/guides/SESSION-KICKOFF.md`: its `last-audit` line alone, stamped with the pass's time and base,
+  since the manifest's `watch:` line holds the runner
 - `memory/map/generated/symbols.json`, written by its generator
 - `memory/project/code-purpose-pending.txt`, only where a new function carries no docstring
 - `memory/project/shell-role.txt` and `memory/project/spawn-idiom-sites.txt`, under a widen record of this
@@ -381,6 +388,9 @@ New arm: tools/unattended/unattended.test.sh · covers AC8 · an in-place close 
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-23 · §4 · folds `2026-12-23-build-TOOL-dMendedMail-16-deviation-13`, the Inventory
+  naming the two fixture helpers `build_limit_root` and `build_ih_laps`, and
+  `2026-12-23-build-TOOL-dMendedMail-16-deviation-14`, Files touched naming the kickoff manifest's stamp.
 
 ## 10. Reuse audit
 
