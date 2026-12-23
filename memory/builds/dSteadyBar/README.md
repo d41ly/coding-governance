@@ -78,7 +78,7 @@ ids TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL
 | [TOOL-dSteadyBar-11 — the merge-loss check is armed on the three accept cases of its ask](spec/2026-12-23-spec-TOOL-dSteadyBar-11.md) | 11 | 2 | SPECCED | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 4 bound to this build, across 3 record folder(s).
+Records: 5 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -117,7 +117,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md` |
-| deviation | `2026-12-23-build-TOOL-dSteadyBar-1-deviation-1.md` |
+| deviation | `2026-12-23-build-TOOL-dSteadyBar-1-deviation-2.md`, `2026-12-23-build-TOOL-dSteadyBar-1-deviation-1.md` |
 | logs | `2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md`, `2026-12-23-build-TOOL-dSteadyBar-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/dSteadyBar/card` |
 <!-- /gen:build-routes -->
