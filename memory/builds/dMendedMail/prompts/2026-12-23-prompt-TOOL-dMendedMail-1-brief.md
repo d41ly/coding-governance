@@ -1,6 +1,6 @@
 # Brief — dMendedMail: the loop kit's held reds and three mail-path defects
 
-**Serves:** research TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 TOOL-dMendedMail-15
+**Serves:** research TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 TOOL-dMendedMail-15 TOOL-dMendedMail-16
 
 ## The prompt
 
@@ -53,6 +53,9 @@ and fix three mail-path defects, each re-observed at `e0f261ed`.
     counted bound: gov's definition declares one. Advances TOOL-dPlacedRequest-110, TOOL-dLandedOwners-5.
 15. TOOL-dMendedMail-15 — the four test cycles through `item.test.verdict` and `item.test.route` repeat
     on contention, which draws no budget: one declared rule bounds them. Advances TOOL-dPlacedRequest-110.
+16. TOOL-dMendedMail-16 — the closing review's seven MEDIUM items, M1 to M7 of
+    `2026-12-23-review-TOOL-dMendedMail-1-diff-review-round1`, promoted into one unit as the build
+    method's M4 disposes them: all seven are about the lap limit and the limit rule of unit 15.
 
 ### Acceptance
 Each plant named above, re-run alone, exits and prints as its suite owes: `python
@@ -98,3 +101,9 @@ Answer: Go on, decide unit 6
 Decided (agent, 2026-12-23, on that answer): unit 6's forks F1 to F4 each take option (a), the bound
 declared at its cause, by units 12 to 15. Teaching the check to skip a landed row was refused: it turns
 the leg green over a live unbounded cycle, against the owner's 2026-11-19 ruling in TOOL-dLandedOwners-5.
+
+Decided (agent, 2026-12-23): the closing review left item M2 two conflicting fixes. TOOL-dMendedMail-16
+takes the second: past the limit, the count restarts only when every spent leg's own grader changed on the
+default branch. One bar per product change there would tie the limit to that branch's rate, which is the
+unbounded repeat the limit exists to stop. A fix outside the grader files still needs a commit on the
+run's branch or a raised limit, and the refusal says so.

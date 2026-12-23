@@ -13,7 +13,7 @@
 | [2026-12-23-build-TOOL-dMendedMail-15-deviation-7.md](../build/2026-12-23-build-TOOL-dMendedMail-15-deviation-7.md) | deviation | — |
 | [2026-12-23-build-TOOL-dMendedMail-15-widen-1.md](../build/2026-12-23-build-TOOL-dMendedMail-15-widen-1.md) | widen | — |
 | [2026-12-23-build-TOOL-dMendedMail-15-widen-2.md](../build/2026-12-23-build-TOOL-dMendedMail-15-widen-2.md) | widen | — |
-| [2026-12-23-prompt-TOOL-dMendedMail-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-1-brief.md) | research | TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 |
+| [2026-12-23-prompt-TOOL-dMendedMail-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-1-brief.md) | research | TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 TOOL-dMendedMail-16 |
 | [2026-12-23-prompt-TOOL-dMendedMail-15-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-15-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-15-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-15-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-15-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-15-3-prompt-writer.md) | log | — |
@@ -22,6 +22,7 @@
 | [2026-12-23-prompt-TOOL-dMendedMail-15-6-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-15-6-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-15-7-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-15-7-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-15-8-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-15-8-spec-writer.md) | log | — |
+| [2026-12-23-review-TOOL-dMendedMail-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-dMendedMail-1-diff-review-round1.md) | diff-review | TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 |
 
 <!-- /gen:spec-records -->
 
