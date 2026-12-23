@@ -1,6 +1,6 @@
 # TOOL-dMendedShelf-4 — the govkit self-test's fragment-wiring fixture creates the directory it copies into
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aLevelledCopy-14
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aLevelledCopy-14
 
 <!-- gen:spec-records -->
 
