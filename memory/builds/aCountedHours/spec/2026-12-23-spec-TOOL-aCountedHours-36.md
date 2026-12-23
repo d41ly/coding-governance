@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-36 — the open-pass reader asks a unit's status before it walks the history
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 8 · closes TOOL-aCountedHours-36 TOOL-aCountedHours-2
+**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 8 · closes TOOL-aCountedHours-36 TOOL-aCountedHours-2
 
 <!-- gen:spec-records -->
 
@@ -13,6 +13,8 @@
 | [2026-12-23-build-TOOL-aCountedHours-36-widen-9.md](../build/2026-12-23-build-TOOL-aCountedHours-36-widen-9.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-36-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-36-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-36-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-36-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aCountedHours-36-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-36-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aCountedHours-36-4-builder.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-36-4-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-36-brief.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-36-brief.md) | research | TOOL-aCountedHours-37 TOOL-aCountedHours-38 TOOL-aCountedHours-39 |
 
 <!-- /gen:spec-records -->
