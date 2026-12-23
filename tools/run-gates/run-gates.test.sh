@@ -5502,10 +5502,11 @@ rm -rf "$WR" 2>/dev/null || true
 #    `scope.py` and `reap.py` each import a sibling. The bar's own scope probe is read off a whole run; the
 #    two reap calls, bounded and not, off `run_leg_reap` sliced out of the runner and driven at a live
 #    process. Each half starts with no `.pyc` in the tree, so a lost `-B` reds its own line. The two
-#    variables that would hide one are taken out of this shell: this is the suite's last section.
+#    variables that would hide one are taken out of this shell: this is the suite's last section. On a
+#    host with no `timeout`, the bounded call finds a stand-in on PATH that only runs its command.
 PM=$(mktemp -d) || { echo "canary: cannot create a scratch dir for the process-monitor arm"; exit 2; }
 unset PYTHONDONTWRITEBYTECODE PYTHONPYCACHEPREFIX
-build_hv_repo "$PM/r"; PMK="$PM/r/${PFX}process-monitor"; mkdir -p "$PMK"
+build_hv_repo "$PM/r"; PMK="$PM/r/${PFX}process-monitor"; mkdir -p "$PMK" "$PM/bin"
 printf '# fixture\n' > "$PM/r/.process-monitor.conf"
 for f in scope reap; do printf 'import %s_sib\nprint("IN SCOPE, the %s stub ran")\n' "$f" "$f" > "$PMK/$f.py"; printf 'X = 1\n' > "$PMK/${f}_sib.py"; done
 printf '[{"name": "ok", "argv": ["bash", "fx/ok.sh"]}]\n' > "$PM/legs.json"
@@ -5519,11 +5520,11 @@ if ps -W >/dev/null 2>&1; then
 else
   echo "canary: SKIP the process-monitor scope probe — this host's ps has no -W, so the runner never spawns it"; n=$((n+2))
 fi
-awk '/^scan_descendants\(\) \{/,/^}/; /^remove_descendants\(\) \{/,/^}/; /^run_leg_reap\(\) \{/,/^}/' "$KITDIR/run-gates.sh" > "$PM/reap.sh"
+awk '/^scan_descendants\(\) \{/,/^}/; /^remove_descendants\(\) \{/,/^}/; /^run_leg_reap\(\) \{/,/^}/' "$KITDIR/run-gates.sh" > "$PM/reap.sh"; _pmb=$(cygpath -u "$PM" 2>/dev/null) || _pmb=$PM
 for _pml in 1 0; do
   sleep 60 & _pmp=$!
   _pmo=$( PROCMON_OK=1; CEILINGS_LIVE=$_pml; ROOT="$PM/r"; PROCMON_REAP="$PMK/reap.py"
-          [ "$_pml" = 0 ] || command -v timeout >/dev/null 2>&1 || timeout() { shift 3; "$@"; }
+          [ "$_pml" = 0 ] || command -v timeout >/dev/null 2>&1 || { printf '#!/bin/sh\nshift 3\nexec "$@"\n' > "$PM/bin/timeout"; chmod +x "$PM/bin/timeout"; PATH="$PATH:$_pmb/bin"; }
           . "$PM/reap.sh"; run_leg_reap "$_pmp" 2>&1 )
   wait "$_pmp" 2>/dev/null; _pmr=silent; [[ $_pmo == *"the reap stub ran"* ]] && _pmr=ran
   check_hv_value "M5 run_leg_reap at CEILINGS_LIVE=$_pml ran the reap stub and left no bytecode" \

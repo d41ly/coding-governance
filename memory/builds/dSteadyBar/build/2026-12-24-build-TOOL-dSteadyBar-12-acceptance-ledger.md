@@ -3,8 +3,9 @@
 **Serves:** log TOOL-dSteadyBar-12
 **Caused-by:** TOOL-dSteadyBar-12
 
-This pass ran no merge bar, no suite and no slice of one. The one gate tool it ran is the naming lexicon's `--suggest`,
-which answered OK for each new function. It started from base `b74b73c771`. Each run below is a probe on node d. A
+This pass ran no merge bar, no suite and no slice of one. The one gate it ran is the naming lexicon, which exits 0 over
+the tree. It read red over the pass's first commit, for a function named `timeout` in the canary, and the second commit
+took that function out. The pass started from base `b74b73c771`. Each run below is a probe on node d. A
 staged break is a scratch copy of the file, never an edit of the tree. "The reviewed tip" is `1f557695`.
 
 The pass's own rule forbids a slice of a suite, so AC3 to AC6 were not read through the suite excerpts they name. The

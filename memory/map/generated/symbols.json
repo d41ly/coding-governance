@@ -63423,11 +63423,6 @@
       "file": "tools/govkit/govkit.py"
     },
     {
-      "id": "timeout",
-      "kind": "function",
-      "file": "tools/run-gates/run-gates.test.sh"
-    },
-    {
       "id": "topLevelArgs",
       "kind": "function",
       "file": "tools/workflows/check-verifier-fanout.js"
