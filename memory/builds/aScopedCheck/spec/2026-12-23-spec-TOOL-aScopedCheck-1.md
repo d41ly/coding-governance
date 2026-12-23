@@ -1,6 +1,6 @@
 # TOOL-aScopedCheck-1 — the citation check and the number arm read the files they are handed
 
-**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-9
+**Status:** INPROGRESS · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-9
 
 <!-- gen:spec-records -->
 
@@ -19,6 +19,8 @@
 | [2026-12-23-prompt-TOOL-aScopedCheck-1-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-5-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aScopedCheck-1-6-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-6-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aScopedCheck-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-brief.md) | research | TOOL-aScopedCheck-2 TOOL-aScopedCheck-3 |
+| [2026-12-23-prompt-TOOL-aScopedCheck-1-fix-brief.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-fix-brief.md) | research | — |
+| [2026-12-23-review-TOOL-aScopedCheck-1-closing-diff-round1.md](../reviews/2026-12-23-review-TOOL-aScopedCheck-1-closing-diff-round1.md) | diff-review | TOOL-aScopedCheck-2 TOOL-aScopedCheck-3 |
 
 <!-- /gen:spec-records -->
 

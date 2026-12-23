@@ -27,6 +27,8 @@ aCountedHours, as one attended build with three units. It authorizes no unattend
 
 - The units share files, so they build one after another in the order 1, 2, 3.
 - The owner declined a spec audit for this family of fixes on 2026-12-22. One closing diff review covers the three units.
+- The review found nothing at blocker or high. Its items below that are one fix pass of unit 1, with a record and no spec, as
+  the owner ruled on 2026-12-22 (TOOL-aCountedHours-17).
 - The ask TOOL-aCountedHours-20 stays open. Unit 3 answers only its `--help` part, and two other sessions build the rest.
 - The held self-test suites run only on the owner's typed opt-in. The close names the ones this build owes.
 - Nobody merges or pushes this build without the owner's word. Its slug was not claimed on the remote, since that is a push.
@@ -39,18 +41,18 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 3 unit(s) · node a · opened 2026-12-23 · streams tooling
+**Build status:** INPROGRESS · 3 unit(s) · node a · opened 2026-12-23 · streams tooling
 ids TOOL-aScopedCheck-1 TOOL-aScopedCheck-2 TOOL-aScopedCheck-3
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aScopedCheck-1 — the citation check and the number arm read the files they are handed](spec/2026-12-23-spec-TOOL-aScopedCheck-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
+| [TOOL-aScopedCheck-1 — the citation check and the number arm read the files they are handed](spec/2026-12-23-spec-TOOL-aScopedCheck-1.md) | 1 | 2 | INPROGRESS | rev-2 | 2026-12-23 |
 | [TOOL-aScopedCheck-2 — no pin check grades a saved prompt log](spec/2026-12-23-spec-TOOL-aScopedCheck-2.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-aScopedCheck-3 — one command runs a spec writer's four checks](spec/2026-12-23-spec-TOOL-aScopedCheck-3.md) | 3 | 2 | CLOSED | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 20 bound to this build, across 3 record folder(s).
+Records: 22 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -80,7 +82,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-aScopedCheck-3-2-builder.md`, `2026-12-23-prompt-TOOL-aScopedCheck-3-1-prompt-writer.md` and 9 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-aScopedCheck-3-2-builder.md`, `2026-12-23-prompt-TOOL-aScopedCheck-3-1-prompt-writer.md` and 10 more under prompts/ |
+| reviews | `2026-12-23-review-TOOL-aScopedCheck-1-closing-diff-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-23-build-TOOL-aScopedCheck-1-deviation-3.md`, `2026-12-23-build-TOOL-aScopedCheck-1-deviation-2.md` and 1 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-aScopedCheck-1-red-fix-1.md` |
 | widen | `2026-12-23-build-TOOL-aScopedCheck-3-widen-1.md` |

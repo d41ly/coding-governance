@@ -11,6 +11,7 @@
 | [2026-12-23-prompt-TOOL-aScopedCheck-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-brief.md) | research | TOOL-aScopedCheck-1 TOOL-aScopedCheck-3 |
 | [2026-12-23-prompt-TOOL-aScopedCheck-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-2-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aScopedCheck-2-2-builder.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-2-2-builder.md) | log | — |
+| [2026-12-23-review-TOOL-aScopedCheck-1-closing-diff-round1.md](../reviews/2026-12-23-review-TOOL-aScopedCheck-1-closing-diff-round1.md) | diff-review | TOOL-aScopedCheck-1 TOOL-aScopedCheck-3 |
 
 <!-- /gen:spec-records -->
 
