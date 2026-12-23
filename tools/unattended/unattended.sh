@@ -19870,31 +19870,31 @@ RESCOPED
 # `Pass:` trailer landed. `check_unit_deferred`, the order gate's one predicate, decides it, and every
 # key of the unit goes, older anchors included; a dispatch row after the defer row makes the
 # predicate false, so a unit dispatched again re-takes every key it declared.
-# Openness is asked first, so each key a status skip RELEASES is named on stderr and none silently.
+# STATUS IS ASKED FIRST, openness last (TOOL-aCountedHours-36): `check_pass_open` walks the history once
+# per key, a status skip runs no git, and a row needs all three tests, so the order changes the cost and
+# never the rows. One stderr line counts the keys the two skips left out, not whether they were open.
 # The maps are the CALLER's: each verb's load is a probe with its own failure handling, and a unit
 # with no status read is not terminal, so a failed read keeps every open key reserved.
 # WHAT IT DOES NOT SEE: a follow-up pass dispatched for a unit already terminal reserves nothing from
 # its declaration on (`--dispatch` says so), and a spec flipped before its pass commit releases the
 # pass early, because status is read from the working tree, as the order gate and the guard read it.
 read_open_passes() { # run-state file · [current] -> the open keys of units neither terminal nor deferred
-  local _r _i _g _u _decl _sp _st
-  read_pass_declarations "$1" ${2:+"$2"} | while IFS= read -r _r; do
+  local _r _i _g _u _decl _sp _st _nt=0 _nd=0
+  # THE GROUP holds the loop and its line together: both run in the pipe's subshell, where the counts live.
+  read_pass_declarations "$1" ${2:+"$2"} | {
+    while IFS= read -r _r; do
       [ -n "$_r" ] || continue
       _i=${_r#* dispatch · item }; _i=${_i%% · reason *}
       _g=${_i%% *}; _u=${_i#* }
       _decl=${_r#* · reason }
-      check_pass_open "$_g" "$_u" "$1" "$_decl" || continue
       _st=""; _sp="${SPEC_PATH[$_u]:-}"; [ -z "$_sp" ] || _st="${SPEC_ST[$_sp]:-}"
-      case "$_st" in CLOSED|WONTDO)
-        printf 'unattended: %s %s left out as terminal (%s), so its declared paths reserve nothing: %s\n' "$_g" "$_u" "$_st" "$_decl" >&2
-        continue ;;
-      esac
-      if check_unit_deferred "$1" "$_u" "$_st"; then
-        printf 'unattended: %s %s left out as deferred, so its declared paths reserve nothing until it is dispatched again: %s\n' "$_g" "$_u" "$_decl" >&2
-        continue
-      fi
+      case "$_st" in CLOSED|WONTDO) _nt=$((_nt+1)); continue ;; esac
+      if check_unit_deferred "$1" "$_u" "$_st"; then _nd=$((_nd+1)); continue; fi
+      check_pass_open "$_g" "$_u" "$1" "$_decl" || continue
       printf '%s\n' "$_r"
     done
+    [ "$((_nt+_nd))" = 0 ] || printf 'unattended: open passes: left out %s terminal and %s deferred declaration(s), which reserve nothing\n' "$_nt" "$_nd" >&2
+  }
 }
 
 # IS THIS DISPATCHED PASS STILL OPEN. 0 = open, 1 = closed. The body of `verb_dispatch`'s sibling
@@ -20922,8 +20922,8 @@ verb_dispatch() { # slug · unit · writes...
   # key's union. So a pass's earlier same-anchor paths stay reserved against a sibling until it
   # commits inside the union, and are released then. The per-ROW reading this replaced let a
   # re-declaration naming only its added paths free the earlier ones while the pass was still open.
-  # A unit whose spec is CLOSED or WONTDO reserves nothing, each released key named on stderr
-  # (TOOL-dGroundRules-66): the reader's own comment says why.
+  # A unit whose spec is CLOSED or WONTDO reserves nothing (TOOL-dGroundRules-66), and one stderr line
+  # counts the declarations left out (TOOL-aCountedHours-36): the reader's own comment says why.
   #
   # THE SPEC-TOKEN CHECKER STARTS HERE, BESIDE THE OPEN-PASS READER (TOOL-aBriskDeclaration-1 S5), and
   # is read where it always ran, after condition 1. Neither reads the other, so the declaration costs

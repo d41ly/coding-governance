@@ -10752,7 +10752,7 @@ grep -q ' dispatch · item .* ARCH-tRun-1 · reason work/sub work/other$' memory
 # ---- TOOL-dGroundRules-66: A TERMINAL UNIT RESERVES NOTHING. The first unit declares the index of a
 # ---- pair and its spec closes in a commit naming no unit, so `pass_commit` never closes its key. The
 # ---- base driver then refused the second unit's generator forever; this one leaves the key out and
-# ---- names it. Reopened, the key reserves again; and the closed unit's own dispatch says it reserves
+# ---- counts it (TOOL-aCountedHours-36). Reopened, the key reserves again; and the closed unit's own dispatch says it reserves
 # ---- nothing. Nine assertions, the three `mutate`s included.
 build_specced_tree; run --preflight tRun --keepalive-id k1 >/dev/null
 printf '\nGENERATED_INDEXES="work/idx.md:work/gen"\n' >> .unattended.conf
@@ -10761,11 +10761,11 @@ mutate memory/builds/tRun/spec/u1.md 's/^\*\*Status:\*\* SPECCED/**Status:** CLO
 git add -A && git commit -q -m "chore: close the first spec" --no-verify
 out=$(run --dispatch tRun --pass ARCH-tRun-2 --writes work/gen)
 hit "$out" "dispatch declared"
-hit "$out" "ARCH-tRun-1 left out as terminal (CLOSED), so its declared paths reserve nothing: work/idx.md"
+hit "$out" "unattended: open passes: left out 1 terminal and 0 deferred declaration(s), which reserve nothing"
 mutate memory/builds/tRun/spec/u1.md 's/^\*\*Status:\*\* CLOSED/**Status:** INPROGRESS/'
 out=$(run --dispatch tRun --pass ARCH-tRun-2 --writes work/gen)
 hit  "$out" "--dispatch declares a generated index together with its generator"
-miss "$out" "left out as terminal"
+miss "$out" "unattended: open passes:"
 mutate memory/builds/tRun/spec/u1.md 's/^\*\*Status:\*\* INPROGRESS/**Status:** CLOSED/'
 out=$(run --dispatch tRun --pass ARCH-tRun-1 --writes work/other)
 hit "$out" "ARCH-tRun-1 is CLOSED, so this declaration reserves nothing against a sibling"
@@ -10773,7 +10773,7 @@ hit "$out" "dispatch declared"
 
 # ---- TOOL-aSwiftRefusal-3: A DEFERRED UNIT RESERVES NOTHING. The first unit declares a path, gets a
 # ---- `rescope · item defer` row in `park`'s grammar and a DEFERRED spec, and the second unit's claim
-# ---- on the same path is admitted with the released key named. RED-first: the driver at ae6735c1
+# ---- on the same path is admitted with the key left out counted (TOOL-aCountedHours-36). RED-first: the driver at ae6735c1
 # ---- refused it under condition 1. The defer row alone does not release it (INPROGRESS), and a
 # ---- dispatch after the defer row re-takes the unit's OLDER key too. Ten assertions, three `mutate`s.
 build_specced_tree; run --preflight tRun --keepalive-id k1 >/dev/null
@@ -10783,16 +10783,16 @@ mutate memory/builds/tRun/spec/u1.md 's/^\*\*Status:\*\* SPECCED/**Status:** DEF
 git add -A && git commit -q -m "chore: defer the first spec" --no-verify
 out=$(run --dispatch tRun --pass ARCH-tRun-2 --writes work/held)
 hit "$out" "dispatch declared"
-hit "$out" "ARCH-tRun-1 left out as deferred, so its declared paths reserve nothing until it is dispatched again: work/held"
+hit "$out" "unattended: open passes: left out 0 terminal and 1 deferred declaration(s), which reserve nothing"
 mutate memory/builds/tRun/spec/u1.md 's/^\*\*Status:\*\* DEFERRED/**Status:** INPROGRESS/'
 out=$(run --dispatch tRun --pass ARCH-tRun-2 --writes work/held)
 hit  "$out" "two passes claiming one file are not disjoint: work/held also in"
-miss "$out" "left out as deferred"
+miss "$out" "unattended: open passes:"
 mutate memory/builds/tRun/spec/u1.md 's/^\*\*Status:\*\* INPROGRESS/**Status:** DEFERRED/'
 hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes work/other)" "dispatch declared"
 out=$(run --dispatch tRun --pass ARCH-tRun-2 --writes work/held)
 hit  "$out" "two passes claiming one file are not disjoint: work/held also in"
-miss "$out" "left out as deferred"
+miss "$out" "unattended: open passes:"
 # ---- TOOL-aSwiftRefusal-4 M1: A SAME-REASON RE-DEFER AFTER A RE-DISPATCH IS A NEW DEFERRAL. On the
 # ---- state above, ARCH-tRun-1 re-took its keys after its defer row, so the same `--reason` appends a
 # ---- row and the unit reads deferred again; a second call while it is in force is the idempotent
@@ -10803,7 +10803,29 @@ miss "$out" "already recorded"
 hit "$(run --rescope tRun --act defer --item ARCH-tRun-1 --reason "set aside")" "amendment already recorded, unchanged — defer ARCH-tRun-1"
 out=$(run --dispatch tRun --pass ARCH-tRun-2 --writes work/held)
 hit "$out" "dispatch declared"
-hit "$out" "ARCH-tRun-1 left out as deferred"
+hit "$out" "unattended: open passes: left out 0 terminal and 2 deferred declaration(s), which reserve nothing"
+# ---- TOOL-aCountedHours-36: STATUS BEFORE HISTORY. One open unit, one deferred and three CLOSED, read in
+# ---- process with a `check_pass_open`, the reader's one way to `pass_commit`, that logs its unit and
+# ---- answers "open". The log holds the open unit alone, its row is the one printed, and stderr is the one
+# ---- counting line; over the open unit's row alone stderr is empty. Staged break: the call moved back
+# ---- above the two skips logs all five units. Four assertions, all unconditional, files in `$TMP/.git/`.
+mkdir -p "$TMP/.git/op"
+for _u in 1 2 3 4 5; do
+  printf '2026-11-10T00:00:0%sZ dispatch · item aaaaaaa%s ARCH-tRun-%s · reason work/%s\n' "$_u" "$_u" "$_u" "$_u"
+done > "$TMP/.git/op/run"
+head -n 1 "$TMP/.git/op/run" > "$TMP/.git/op/run-open"
+printf '2026-11-10T00:00:09Z rescope · item defer ARCH-tRun-2 · reason set aside\n' >> "$TMP/.git/op/run"
+: > "$TMP/.git/op/log"
+out=$(
+  check_pass_open() { printf '%s\n' "$2" >> "$TMP/.git/op/log"; }   # the history walk, logged and never run
+  SPEC_PATH=([ARCH-tRun-1]=s1 [ARCH-tRun-2]=s2 [ARCH-tRun-3]=s3 [ARCH-tRun-4]=s4 [ARCH-tRun-5]=s5)
+  SPEC_ST=([s1]=INPROGRESS [s2]=DEFERRED [s3]=CLOSED [s4]=CLOSED [s5]=CLOSED)
+  read_open_passes "$TMP/.git/op/run" 2>"$TMP/.git/op/err"
+  read_open_passes "$TMP/.git/op/run-open" >/dev/null 2>"$TMP/.git/op/err-open" )
+same "a finished or deferred unit's key asks the history nothing" "$(sort -u "$TMP/.git/op/log")" "ARCH-tRun-1"
+same "and the open unit's row is the one printed" "$out" "$(cat "$TMP/.git/op/run-open")"
+same "and stderr is the one line counting both skips" "$(cat "$TMP/.git/op/err")" "unattended: open passes: left out 3 terminal and 1 deferred declaration(s), which reserve nothing"
+same "and with nothing left out it is empty" "$(cat "$TMP/.git/op/err-open")" ""
 
 # ---- M1: the generated-index/generator pairing, armed. The `covers` to `overlaps` change at this
 # ---- site reverted with the whole suite still green, which is a repair nothing was holding.
@@ -26844,7 +26866,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # carry and the verdict pair, each unconditional inside the checker's block, so FLOOR_SHARD_3 carries the same
 # +2. Counted off the block's own lines; no suite ran, and its RED-first observation is the close's.
 # MERGED with dLightToll (8a93c836): its +2 over 4538 adds to this branch's 4523: 4525.
-FLOOR_ASSERTIONS=4525
+# RAISED 4525 -> 4529 by TOOL-aCountedHours-36: its 4 region-four `same`, the status-before-history arm, each
+# unconditional, so FLOOR_SHARD_4 carries the same +4. Counted off the block's own lines; no suite ran, and its
+# RED-first observation is the close's.
+FLOOR_ASSERTIONS=4529
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27097,7 +27122,8 @@ FLOOR_SHARD_3=505
 # RAISED 445 -> 447 by TOOL-dTotalRecall-125: the same 2 region-four decision loop passes, see FLOOR_ASSERTIONS.
 # RECONCILED 453 and 447 -> 464 at dBoundRoles' merge of origin/main f0320427d: 436 plus the branch's 17 and main's 11.
 # RAISED 464 -> 470 by TOOL-dSettledFork-8: the same 6 region-four park-clause assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_4=470
+# RAISED 470 -> 474 by TOOL-aCountedHours-36: the same 4 region-four assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_4=474
 FLOOR_SHARD_5=293
 # RAISED 127 -> 130 by TOOL-dPlacedRequest-16: the same 3 region-six settle-over-a-tombstone assertions, see FLOOR_ASSERTIONS.
 # RAISED 130 -> 144 by TOOL-dSettledFork-8: the same 14 region-six open-decision reader assertions, see FLOOR_ASSERTIONS.

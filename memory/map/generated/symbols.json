@@ -11403,6 +11403,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_pass_open",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "check_pass_tree_run",
       "kind": "function",
       "file": "tools/unattended/pass-tree.sh"
