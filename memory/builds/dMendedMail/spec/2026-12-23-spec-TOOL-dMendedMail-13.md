@@ -1,6 +1,6 @@
 # TOOL-dMendedMail-13 — the pause row leaves every open state but `paused`
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 2 · advances TOOL-dPlacedRequest-110
+**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 2 · advances TOOL-dPlacedRequest-110
 
 <!-- gen:spec-records -->
 

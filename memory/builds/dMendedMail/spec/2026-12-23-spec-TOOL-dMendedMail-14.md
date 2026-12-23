@@ -1,6 +1,6 @@
 # TOOL-dMendedMail-14 — the review fold's `at-bound` route ends the program, so the dispose and fold cycle is gone
 
-**Status:** OPEN · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 3 · advances TOOL-dPlacedRequest-110 TOOL-dLandedOwners-5
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 3 · advances TOOL-dPlacedRequest-110 TOOL-dLandedOwners-5
 
 <!-- gen:spec-records -->
 

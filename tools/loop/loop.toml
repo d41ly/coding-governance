@@ -648,10 +648,11 @@ outcome = "refused"
 to = "testing"
 witness = "the lander's refusal"
 
-# B19
+# B19: every open state but paused, written out because `@open` holds paused. A pause of a paused build
+# is no move: the runtime kit's lifecycle.py answers it `stay-paused` and starts a fresh wait.
 [[transition]]
 level = "build"
-from = ["@open"]
+from = ["planning", "designing", "building", "testing", "deploying", "parked"]
 item = "item.life.request"
 outcome = "pause"
 to = "paused"
