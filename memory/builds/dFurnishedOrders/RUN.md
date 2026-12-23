@@ -354,3 +354,7 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-23T01:11:45Z dispatch · item cb18e558 TOOL-dFurnishedOrders-26 · reason tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/README.md help/roles.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-26.md memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md
 
 2026-12-23T01:11:48Z brief · item TOOL-dFurnishedOrders-26 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+
+2026-12-23T01:38:45Z dispatch · item 93290501 TOOL-dFurnishedOrders-27 · reason tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-27.md memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md
+
+2026-12-23T01:38:48Z brief · item TOOL-dFurnishedOrders-27 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
