@@ -1,6 +1,6 @@
 # TOOL-dSteadyBar-7 — the run-log suite's bypass arm gets a trusted copy laid out as the real one, and its exit table gains the two sites it lacks
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 7 · closes TOOL-dTrackedAtlas-13
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 7 · closes TOOL-dTrackedAtlas-13
 
 <!-- gen:spec-records -->
 
