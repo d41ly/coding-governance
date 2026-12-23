@@ -173,7 +173,7 @@ Cite ids, never line numbers.
 | [TOOL-aLevelledCopy-5](../builds/aLevelledCopy/BACKLOG.md) | OPEN | LOW | — | 2026-10-09 | the eol-only predicate is spelled twice:… |
 | [TOOL-aLevelledCopy-6](../builds/aLevelledCopy/BACKLOG.md) | OPEN | LOW | — | 2026-10-09 | WIRE-INTO-PROJECT.md's wiring-health paragraph lists what… |
 | [TOOL-aLevelledCopy-10](../builds/aLevelledCopy/BACKLOG.md) | SPECCED | HIGH | TOOL-dMendedShelf-6 | 2026-10-09 | held red: suite codebase-map kit selftest red at 40a8b8c3 on the daily… |
-| [TOOL-aLevelledCopy-11](../builds/aLevelledCopy/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dMendedShelf-11 | 2026-10-09 | held red: suite foreign-prefix parity (every self-test at three… |
+| [TOOL-aLevelledCopy-11](../builds/aLevelledCopy/BACKLOG.md) | OPEN | HIGH | — | 2026-10-09 | held red: suite foreign-prefix parity (every self-test at three… |
 | [TOOL-aLevelledCopy-12](../builds/aLevelledCopy/BACKLOG.md) | OPEN | HIGH | — | 2026-10-09 | held red: suite corpus-ids selftest red at 40a8b8c3 on the daily held… |
 | [TOOL-aLevelledCopy-13](../builds/aLevelledCopy/BACKLOG.md) | OPEN | HIGH | — | 2026-10-09 | held red: suite lexicon selftest red at 40a8b8c3 on the daily held job,… |
 | [TOOL-aLevelledCopy-14](../builds/aLevelledCopy/BACKLOG.md) | SPECCED | HIGH | TOOL-dMendedShelf-4 | 2026-10-09 | held red: suite govkit selftest red at 40a8b8c3 on the daily held job,… |
