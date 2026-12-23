@@ -1493,6 +1493,8 @@ tools/govkit/steps/adopter_rules_to_overlay.py::cmd_witness	none	1	a052fc6b1c3de
 tools/govkit/steps/adopter_rules_to_overlay.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/steps/adopter_rules_witness.py::cmd_witness	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/steps/adopter_rules_witness.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/govkit/steps/conf_pins_home_dir.py::cmd_up	none	1	017e12a5c5d14675da3324a5eaf83276b86ffd67	seeded
+tools/govkit/steps/conf_pins_home_dir.py::main	none	1	017e12a5c5d14675da3324a5eaf83276b86ffd67	seeded
 tools/govkit/steps/conf_pins_to_ledger.py::cmd_down	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/steps/conf_pins_to_ledger.py::cmd_up	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/steps/conf_pins_to_ledger.py::cmd_up.derive_after	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
