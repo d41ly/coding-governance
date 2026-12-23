@@ -1,7 +1,7 @@
 ---
 slug: aSingleRefusal
 opened: 2026-12-23
-ids: TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2
+ids: TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4
 ---
 
 # aSingleRefusal — a commit is refused once, and the red-fix limits come before the push
@@ -44,23 +44,24 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 2 unit(s) · node a · opened 2026-12-23 · streams tooling
-ids TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2
+**Build status:** INPROGRESS · 3 unit(s) · node a · opened 2026-12-23 · streams tooling
+ids TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-aSingleRefusal-1 — a commit is refused once, with every fault in one last list, and its map and index are rendered into it](spec/2026-12-23-spec-TOOL-aSingleRefusal-1.md) | 1 | 2 | INPROGRESS | rev-2 | 2026-12-23 |
 | [TOOL-aSingleRefusal-2 — the red-fix limits are graded at the commit and at every push, and the close's bar is given the push base](spec/2026-12-23-spec-TOOL-aSingleRefusal-2.md) | 2 | 2 | INPROGRESS | rev-2 | 2026-12-23 |
+| [TOOL-aSingleRefusal-3 — the build index is graded and rendered from the index git hands the hook](spec/2026-12-24-spec-TOOL-aSingleRefusal-3.md) | 3 | 2 | INPROGRESS | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
 Records: 17 bound to this build, across 4 record folder(s).
 
-Ids no record names: none — every unit id is named by a record.
+Ids no record names: TOOL-aSingleRefusal-3.
 
-Ids no `spec-audit` record has ever named: TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2.
+Ids no `spec-audit` record has ever named: TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3.
 
-Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -69,6 +70,7 @@ Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry
 |---|---|---|
 | 1 | `TOOL-aSingleRefusal-1` | no |
 | 2 | `TOOL-aSingleRefusal-2` | no |
+| 3 | `TOOL-aSingleRefusal-3` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
