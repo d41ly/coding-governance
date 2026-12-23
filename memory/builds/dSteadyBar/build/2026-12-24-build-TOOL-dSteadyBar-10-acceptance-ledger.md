@@ -18,10 +18,10 @@ edit of the tree. "The base runner" is `tools/run-gates/run-gates.sh` at `9b75e2
 - AC4 — `PS=fail TO=none` — printed `unknown` with `took=0s` (PINNED 2026-12-24). The break the spec names, an exit
   code nobody reads, printed `unknown` there too, so its red was observed with a `ps` that prints the real rows and
   then exits 1: the break printed a number and the changed function `unknown`. The deviation record holds this.
-- AC5 — `sleep-notimeout` — over the changed runner both of the case's assertions printed `ok`, the run taking 13 s
-  (PINNED 2026-12-24), and so did the loop's other seven. Its red over the
+- AC5 — `sleep-notimeout` — over the changed runner both of the case's assertions printed `ok`, the run taking 13 s (PINNED 2026-12-24)
+  and so did the loop's other seven. Its red over the
   base runner is owed to the close, below.
-- AC6 — `census.ps` — the README paragraph bounds the read at 10 s "by the shell itself on every host", and the grep
+- AC6 — `census.ps` — the README paragraph bounds the read at 10 s (PINNED 2026-12-24) "by the shell itself on every host", and the grep
   for `three where ceilings are live` printed 0.
 - AC7 — `PYTHONDONTWRITEBYTECODE` — with `GRAND` empty and with `GRAND=1` the changed runner printed `rc=0`, the
   `slot point.flow.version · filled` line, `gates GREEN` and no `.pyc` row. The base runner printed `rc=3`,

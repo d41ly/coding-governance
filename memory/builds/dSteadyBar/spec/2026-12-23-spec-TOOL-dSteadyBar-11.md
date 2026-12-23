@@ -1,6 +1,6 @@
 # TOOL-dSteadyBar-11 — the merge-loss check is armed on the three accept cases of its ask
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 11 · closes TOOL-dUnstuckLanding-26
+**Status:** INPROGRESS · rev-1 · 2026-12-24 · node d · Tier-2 · base e0f261ed · streams tooling · order 11 · closes TOOL-dUnstuckLanding-26
 
 <!-- gen:spec-records -->
 
