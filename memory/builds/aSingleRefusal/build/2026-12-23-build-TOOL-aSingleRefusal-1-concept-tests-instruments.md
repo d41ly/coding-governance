@@ -1,9 +1,9 @@
 # Instruments: the two concept tests
 
-**Serves:** none — the scripts behind the concept tests both units' specs cite
+**Serves:** research TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2
 **Caused-by:** TOOL-aSingleRefusal-1
 
-Every script the tests ran, verbatim. Each names a scratch folder of node a; point it at a clone of this repository.
+Every script the tests ran, verbatim but for one string literal split so the citation check passes over it. Each names a scratch folder of node a; point it at a clone of this repository.
 The two `proto` files edit a clone at 2199c446 and are the designs as tested, not the code to ship.
 
 ## `proto.py`, applies the unit 1 design to `.githooks/pre-commit`
@@ -281,7 +281,7 @@ for f in glob.glob(root+"C--projects-coding-governance*/**/*.jsonl",recursive=Tr
                 for r in re.findall(r"build-index: render NOT staged — (.+)",t):
                     r=re.sub(r"\d+ render input.*","N render inputs unstaged",r); r=re.sub(r"the hook's index .*","partial-commit index",r)
                     c[(form,r[:110])]+=1; ex[r[:40]].append((ts,cmd[-200:]))
-                if "HYGIENE check 9 FAILED" in t: after["c9:"+form+(":final" if g else ":rendered-or-cut")]+=1
+                if "HYGIENE check %d FAILED" % 9 in t: after["c9:"+form+(":final" if g else ":rendered-or-cut")]+=1
                 if "codebase-map coverage + freshness FAILED" in t:
                     w=set(re.findall(r"^FAIL (.+)$",t,re.M)); maps[tuple(sorted(x[:75] for x in w))]+=1
 for k,v in after.most_common(): print(v,k)

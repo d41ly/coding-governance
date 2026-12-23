@@ -284,7 +284,7 @@ The quick checks, `tools/run-gates/pass-legs.sh`, after each unit. The full bar 
 <!-- gov:fact key=cmd:c0c98c049d09:5694391db292 class=witnessed -->
 
 ```
-not searched — Command '['C:\\Users\\daily-agent\\AppData\\Local\\Programs\\Python\\Python312\\python.exe', 'C:\\projects\\coding-governance\\.claude\\worktrees\\fix-commits-78021e\\tools\\codebase-map\\house_index.py', '--slot', 'aSingleRefusal', 'TOOL-aSingleRefusal-1', '--role', 'gov-spec-writer']' timed out after 30 seconds
+not searched — Command '['C:\\Users\\daily-agent\\AppData\\Local\\Programs\\Python\\Python312\\python.exe', 'C:\\projects\\coding-governance\\.claude\\worktrees\\fix-commits-78021e\\tools\\codebase-map\\house_index.py', '--slot', 'aSingleRefusal', 'TOOL-aSingleRefusal-1', '--role', 'gov-spec-writer']' timed out after 30 seconds (PINNED 2026-12-23)
 
 authored: Read the Reuse field of the card's ## task section at c:/projects/coding-governance/.git/gov/session-bindings/05c6d9b7-85ad-490e-8e43-808b7607394e.md; it is neither copied nor pinned here.
 ```

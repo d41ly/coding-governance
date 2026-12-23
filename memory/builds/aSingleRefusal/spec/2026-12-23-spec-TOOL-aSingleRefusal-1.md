@@ -1,11 +1,12 @@
 # TOOL-aSingleRefusal-1 — a commit is refused once, with every fault in one last list, and its map and index are rendered into it
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aCountedHours-5
+**Status:** INPROGRESS · rev-2 · 2026-12-23 · node a · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aCountedHours-5
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-aSingleRefusal-1-concept-tests-instruments.md](../build/2026-12-23-build-TOOL-aSingleRefusal-1-concept-tests-instruments.md) | research | TOOL-aSingleRefusal-2 |
 | [2026-12-23-build-TOOL-aSingleRefusal-1-deviation-1.md](../build/2026-12-23-build-TOOL-aSingleRefusal-1-deviation-1.md) | deviation | — |
 | [2026-12-23-build-TOOL-aSingleRefusal-1-deviation-2.md](../build/2026-12-23-build-TOOL-aSingleRefusal-1-deviation-2.md) | deviation | — |
 | [2026-12-23-build-TOOL-aSingleRefusal-1-research-concept-tests.md](../build/2026-12-23-build-TOOL-aSingleRefusal-1-research-concept-tests.md) | research | TOOL-aSingleRefusal-2 |
@@ -35,8 +36,10 @@ them all at once. A stale codebase map or build index is rendered into the commi
   the commit. Observed by AC3.
 - **S6** — A render for a commit given paths is staged into the index git commits and into the one it keeps. Observed by
   AC2.
-- **S7** — A render is declined unless `memory.staged-render` reads `on` and the work tree holds nothing but what this
-  commit holds. Observed by AC4.
+- **S7** — A render is declined unless `memory.staged-render` reads `on`. The map's render, and the index's for a commit
+  given paths, are declined too unless the work tree holds nothing but what this commit holds. The index's render for every
+  other form keeps the rule of `gen_build_index.py --write-staged`: an unstaged change to a render input declines it, and an
+  untracked file does not. Observed by AC4.
 - **S8** — A refused commit given paths puts back the files a render moved, from the index as it stood before the render,
   and takes away a file the render created. A renderer that fails halfway does the same in every form of the commit. The
   bytes put aside stay in git's object store, and the hook names them. Observed by AC5 and AC6.
@@ -48,7 +51,7 @@ them all at once. A stale codebase map or build index is rendered into the commi
 
 - A separate preflight command. The hook already runs every check.
 - Any change to what a check refuses, or to the hook's exit codes.
-- Rendering from the index, for a commit made beside other unsaved changes. Such a render is declined.
+- Rendering from the index, for a commit made beside other unsaved changes. S7 says which of them decline a render.
 - Rendering for the map leg's other failure, artifacts that are fresh in the work tree and not staged.
 - An edit of `tools/memory-tree/gen_build_index.py`. Its staged mode still declines a commit given paths, and the hook
   calls the plain mode there.
@@ -119,8 +122,8 @@ Each entry is one line, cut at 300 characters. With a reason, the check 9 entry,
 
 ```text
 pre-commit: REFUSED — 2 fault(s). Every check ran, so this is the whole list; fix them all, then commit once:
-  1. HYGIENE check 5 FAILED — recording-file names not matching … · memory/builds/aCountedHours/build/bad-name.md
-  2. HYGIENE check 9 FAILED — generated build index differs from a fresh render: · memory/LIVE.md (stale …)
+  1. HYGIENE check <N> FAILED — recording-file names not matching … · memory/builds/aCountedHours/build/bad-name.md
+  2. HYGIENE check <N> FAILED — generated build index differs from a fresh render: · memory/LIVE.md (stale …)
      render NOT staged — the work tree holds changes this commit does not: tools/x.py
 ```
 
@@ -129,7 +132,8 @@ A leg with no such line reads `<name> refused; its own lines are above`.
 ### The render
 
 `write_commit_render <renderer argv…>` serves the map in every form, and the index in the form given paths. The other forms
-keep `gen_build_index.py --write-staged` for the index, which already puts back what it wrote. In order:
+keep `gen_build_index.py --write-staged` for the index, which already puts back what it wrote and has its own narrower rule
+for the work tree (`tools/memory-tree/gen_build_index.py#check_staged_write`). `write_commit_render` does, in order:
 
 1. The switch: `policy.py get memory.staged-render`, the key the staged mode reads. Anything but `on` declines.
 2. The work tree: `git diff --name-only` and `git ls-files --others --exclude-standard`, both under the handed index. Any
@@ -197,8 +201,8 @@ The render is behind `memory.staged-render`, which this repository has on and wh
 are live at the merge. `core.hooksPath` can name another checkout's hooks, so a commit of this worktree may still run the old
 hook. The probes of section 6 therefore run in a scratch clone whose own `.githooks` holds the change.
 
-The unit owes no kit version. `.githooks/pre-commit` ships by its branch-guard region alone, which does not change. The two
-kit texts below move their kits' bytes, and the lander mints both versions.
+The unit owes no kit version. `.githooks/pre-commit` ships by its branch-guard region alone, which does not change. The kit
+texts below move the run-gates and memory-tree kits, and the lander mints both versions.
 
 ### Files touched (estimate)
 
@@ -207,18 +211,23 @@ kit texts below move their kits' bytes, and the lander mints both versions.
 - `help/commit-render.md`
 - `help/commit-checks.md`
 - `help/README.md`
+- `help/deviation-close.md`
 - `tools/run-gates/precommit.py`
 - `tools/run-gates/README.md`
 - `tools/memory-tree/README.md`
+- `tools/memory-tree/ratchet.py`
 - `memory/project/shell-role.txt`
+- `memory/project/code-purpose-pending.txt`
 - `memory/map/generated/symbols.json`
 
 `tools/run-gates/precommit.py` changes in its docstring alone, where it says the hook runs it outside the handed index. The
 run-gates README says it runs after the hygiene block. The memory-tree README and `help/commit-checks.md` say the selectors
-miss a path that only a temporary index stages. `memory/project/shell-role.txt` takes the grown rows of the two hook files
+miss a path that only a temporary index stages, and so does the docstring of `tools/memory-tree/ratchet.py`, which changes
+there alone. `help/deviation-close.md` says the hook does not render into a partial commit.
+`memory/project/shell-role.txt` takes the grown rows of the two hook files
 through `ratchet.py widen`, with its record. `memory/project/spawn-idiom-sites.txt` takes a row only if the build adds a
-counted shape, which it should avoid. No row is owed in `memory/project/code-purpose-pending.txt` where
-`code_enrich.py` finds a purpose for the two new functions, and one row each where it does not.
+counted shape, which it should avoid. `memory/project/code-purpose-pending.txt` takes two rows, for the suite's new helpers
+`check_reason_line` and `run_form_commit`.
 
 ### Alternatives rejected
 
@@ -240,7 +249,8 @@ counted shape, which it should avoid. No row is owed in `memory/project/code-pur
 - risks — A captured leg prints only when it ends. A new leg whose refusal line has another shape is listed by its name.
 - testing — Replays in a scratch clone, and six new arms.
 - migration — N/A: no stored shape changes, and reverting the commit restores the old hook.
-- user docs — `help/commit-render.md`, `help/commit-checks.md` and the index line in `help/README.md`.
+- user docs — `help/commit-render.md`, `help/commit-checks.md`, `help/deviation-close.md` and the index line in
+  `help/README.md`.
 
 ## 6. Acceptance criteria
 
@@ -254,8 +264,9 @@ script `run2.sh` in `2026-12-23-build-TOOL-aSingleRefusal-1-concept-tests-instru
   one try. `git show --stat HEAD` lists `memory/map/generated/symbols.json` and `memory/LIVE.md`, and `git status --short` is
   empty.
   Red when: the derived legs run after the hygiene leg, or a render is staged into one index alone.
-- **AC3** — When a record under a bad name is committed as `git commit -- <path>`, the commit is refused with
-  `HYGIENE check 5 FAILED`. As `git commit -a`, with the record tracked, so is it.
+- **AC3** — When a record under a bad name is committed as `git commit -- <path>`, the commit is refused, and
+  the list holds `HYGIENE check <N> FAILED — recording-file names not matching`. As `git commit -a`, with the record added by
+  `git add` and not yet committed, so is it. That check grades a name only when it is new to the tree.
   Red when: the hygiene leg or the staged read takes the real index, as at `e0f261ed`.
 - **AC4** — When the commit of AC2 is tried in each state below, it is refused, and the line under the stale check's entry
   gives the reason.
@@ -264,7 +275,7 @@ script `run2.sh` in `2026-12-23-build-TOOL-aSingleRefusal-1-concept-tests-instru
 | State | Reason names |
 |---|---|
 | `memory.staged-render` reads `off` at the landed revision | the key |
-| another tracked file is changed and not staged | that file |
+| another tracked file is changed and not staged | that file, under the map's entry in every form, and under the index's for a commit given paths or where the file is a render input |
 | given paths, a new file is staged and not named | that file |
 | the renderer exits 1 | the exit code |
 | a plain commit holds a build README whose front matter types a `status:` its specs already carry | that README |
@@ -274,7 +285,9 @@ script `run2.sh` in `2026-12-23-build-TOOL-aSingleRefusal-1-concept-tests-instru
   aside. The same commit without the bad record then lands in one try.
   Red when: the put-back is cut, or a created file stays.
 - **AC6** — When a stand-in `gen_map.py` rewrites one file under `memory/`, creates another and exits 1, a plain
-  `git commit` and one given paths are both refused. `git status --short` is the same before and after.
+  `git commit` and one given paths are both refused. Nothing that renderer wrote is left, staged or changed:
+  `git status --short` names neither file, and `git cat-file -p <id>` prints what was put aside.
+  A stale index of the plain commit may still be rendered after it, and that render stays staged, as in any refused plain commit.
   Red when: only the form given paths puts files back.
 - **AC7** — When `timeit.sh` of the instruments record times clean commits under both hooks in turn, the median of the
   changed hook lies inside the range of the old one, for a document outside `memory/` in both forms and for a plain commit
@@ -294,7 +307,7 @@ script `run2.sh` in `2026-12-23-build-TOOL-aSingleRefusal-1-concept-tests-instru
 
 The bar runs once, at the end of the build. The pass legs run after this unit. No suite runs whole.
 
-`memory hygiene` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `branch-guard self-test` · `govkit selftest` · `recall floor` · `recall floor arms`
+`memory hygiene` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `branch-guard self-test` · `govkit selftest` · `drift-audit selftest` · `recall floor` · `recall floor arms`
 
 New arm: .githooks/pre-commit.test.sh · covers AC1 · stand-in legs print three refusal lines of the two shapes among progress lines, and the last lines name all three; staged by the list cut from the exit · none
 New arm: .githooks/pre-commit.test.sh · covers AC2 AC3 · stand-in renderers over a stale map and a stale index, plain and given paths, both inside the commit with a clean status; staged by the add into `index.lock` cut, and by the hygiene leg run outside the handed index · none
@@ -310,6 +323,10 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft, from `2026-12-23-prompt-TOOL-aSingleRefusal-1-brief`.
+- rev-2 · 2026-12-23 · S7 · §3 · §4 The list, The render, Rollout, Files touched · §5 · AC3, AC4, AC6 · §7 · folds two
+  deviation records: `2026-12-23-build-TOOL-aSingleRefusal-1-deviation-1` (the index render of a commit given no paths keeps the
+  generator's narrower rule) and `2026-12-23-build-TOOL-aSingleRefusal-1-deviation-2` (two more texts that named the old
+  index). AC3 and AC6 say what the build's replays showed is owed, and the hygiene checks are no longer cited by number.
 
 ## 10. Reuse audit
 

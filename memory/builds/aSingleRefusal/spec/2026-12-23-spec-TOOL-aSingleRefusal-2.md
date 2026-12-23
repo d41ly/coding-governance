@@ -6,9 +6,11 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-aSingleRefusal-1-concept-tests-instruments.md](../build/2026-12-23-build-TOOL-aSingleRefusal-1-concept-tests-instruments.md) | research | TOOL-aSingleRefusal-1 |
 | [2026-12-23-build-TOOL-aSingleRefusal-1-research-concept-tests.md](../build/2026-12-23-build-TOOL-aSingleRefusal-1-research-concept-tests.md) | research | TOOL-aSingleRefusal-1 |
 | [2026-12-23-prompt-TOOL-aSingleRefusal-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aSingleRefusal-1-brief.md) | research | TOOL-aSingleRefusal-1 |
 | [2026-12-23-prompt-TOOL-aSingleRefusal-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aSingleRefusal-2-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aSingleRefusal-2-2-builder.md](../prompts/2026-12-23-prompt-TOOL-aSingleRefusal-2-2-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 

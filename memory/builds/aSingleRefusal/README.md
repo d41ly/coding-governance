@@ -47,11 +47,11 @@ ids TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aSingleRefusal-1 — a commit is refused once, with every fault in one last list, and its map and index are rendered into it](spec/2026-12-23-spec-TOOL-aSingleRefusal-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
+| [TOOL-aSingleRefusal-1 — a commit is refused once, with every fault in one last list, and its map and index are rendered into it](spec/2026-12-23-spec-TOOL-aSingleRefusal-1.md) | 1 | 2 | INPROGRESS | rev-2 | 2026-12-23 |
 | [TOOL-aSingleRefusal-2 — the red-fix limits are graded at the commit and at every push, and the close's bar is given the push base](spec/2026-12-23-spec-TOOL-aSingleRefusal-2.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 11 bound to this build, across 3 record folder(s).
+Records: 12 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -80,9 +80,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-aSingleRefusal-2-1-prompt-writer.md`, `2026-12-23-prompt-TOOL-aSingleRefusal-1-brief.md` and 4 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-aSingleRefusal-2-2-builder.md`, `2026-12-23-prompt-TOOL-aSingleRefusal-2-1-prompt-writer.md` and 5 more under prompts/ |
 | deviation | `2026-12-23-build-TOOL-aSingleRefusal-1-deviation-2.md`, `2026-12-23-build-TOOL-aSingleRefusal-1-deviation-1.md` |
 | widen | `2026-12-23-build-TOOL-aSingleRefusal-1-widen-1.md` |
-| research | `2026-12-23-build-TOOL-aSingleRefusal-1-research-concept-tests.md` |
+| research | `2026-12-23-build-TOOL-aSingleRefusal-1-research-concept-tests.md`, `2026-12-23-build-TOOL-aSingleRefusal-1-concept-tests-instruments.md` |
 | card ref | `refs/gov/builds/aSingleRefusal/card` |
 <!-- /gen:build-routes -->
