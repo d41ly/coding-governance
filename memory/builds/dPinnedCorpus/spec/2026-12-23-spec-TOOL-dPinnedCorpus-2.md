@@ -1,12 +1,13 @@
 # TOOL-dPinnedCorpus-2 — the floor arms extract their base corpus at one pinned revision, not from the moving tree
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · closes TOOL-dEasedEffort-3 TOOL-dGroundRules-100
+**Status:** INPROGRESS · rev-2 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · closes TOOL-dEasedEffort-3 TOOL-dGroundRules-100
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-12-23-build-TOOL-dPinnedCorpus-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dPinnedCorpus-1-agent-ledger.md) | log | TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-3 |
+| [2026-12-23-build-TOOL-dPinnedCorpus-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dPinnedCorpus-1-agent-ledger.md) | log | TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-3 TOOL-dPinnedCorpus-4 |
+| [2026-12-23-build-TOOL-dPinnedCorpus-2-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dPinnedCorpus-2-1-acceptance-ledger.md) | journal | — |
 | [2026-12-23-build-TOOL-dPinnedCorpus-2-baseline-probe.md](../build/2026-12-23-build-TOOL-dPinnedCorpus-2-baseline-probe.md) | research | TOOL-dPinnedCorpus-1 |
 | [2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-1.md](../build/2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-1.md) | deviation | — |
 | [2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-2.md](../build/2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-2.md) | deviation | — |
@@ -15,6 +16,9 @@
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-2-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-2-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-2-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-2-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-2-4-builder.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-2-4-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-dPinnedCorpus-2-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-2-5-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dPinnedCorpus-2-6-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-2-6-spec-writer.md) | log | — |
+| [2026-12-23-review-TOOL-dPinnedCorpus-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-dPinnedCorpus-1-diff-review-round1.md) | diff-review | TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-3 |
 
 <!-- /gen:spec-records -->
 
@@ -168,13 +172,28 @@ does not move.
   `per-id ok` and `RECALL_FLOOR ok`.
   Red when: the extraction reads the worktree as at base e0f261ed, where the single-pair audit reads
   `h=9 R=12` and the floor reds below 0.81.
-  cost: one extraction at the pin, about 20 seconds batched and about 400 seconds unbatched,
-  DERIVED 2026-12-23 in §4 "Cost".
+  cost: one extraction at the pin,
+  about 20 seconds batched and about 400 seconds unbatched, DERIVED 2026-12-23 in §4 "Cost".
   figure: `h=9 R=12` at e0f261ed is PINNED 2026-12-23 by the baseline-probe record. The base's red
   for this one arm is derived from that audit and was not run at spec time.
-- **AC4** — When `git diff -U0 e0f261ed <unit commit> -- tools/memory-recall/test_recall_floor.py | grep -E '^[-+]' | grep -cE '0\.81|0\.7500|0\.9091|0\.8182'`
-  runs, it prints `0`. When `git show --name-only --format= <unit commit>` runs,
-  it prints `tools/memory-recall/test_recall_floor.py` and no other path.
+- **AC4** — When `git diff -U0 e0f261ed efaddee754 -- tools/memory-recall/test_recall_floor.py | grep -E '^[-+]' | grep -cE '0\.81|0\.7500|0\.9091|0\.8182'`
+  runs, it prints `1`: the added comment line above `CORPUS_REV` that names the 0.81 pin of
+  `SINGLE`, as AC1 and §4 "The constant's comment" sentence 1 require. With comment lines dropped,
+  `git diff -U0 e0f261ed efaddee754 -- tools/memory-recall/test_recall_floor.py | grep -E '^[-+]' | grep -vE '^[-+][[:space:]]*#' | grep -cE '0\.81|0\.7500|0\.9091|0\.8182'`
+  prints `0`, so no asserted literal and no `SINGLE` pin moves, and the `SINGLE` line is unchanged.
+  When `git show --name-only --format= efaddee754` runs, it prints
+  `tools/memory-recall/test_recall_floor.py`, this build's two deviation records of this unit
+  (`memory/builds/dPinnedCorpus/build/2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-1.md` and
+  `memory/builds/dPinnedCorpus/build/2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-2.md`), and the
+  build-index render that the pre-commit hook requires once those records are added:
+  `memory/LIVE.md`, `memory/builds/dPinnedCorpus/README.md` and the records block of
+  `memory/builds/dPinnedCorpus/spec/2026-12-23-spec-TOOL-dPinnedCorpus-2.md`.
+  `tools/memory-recall/test_recall_floor.py` is the only product path that moves, and
+  `check-recall.py`, `recall-fixture.json`, `.memory-tree.conf` and `tools/gate-legs.json` are
+  absent from the listing.
+  figure: the counts `1` and `0` and the six-path listing are PINNED 2026-12-23 by the deviation
+  records `2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-1` and
+  `2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-2`, and were re-read at efaddee754 at this fold.
   Red when: a literal, the `SINGLE` pin, `check-recall.py`, `recall-fixture.json` or
   `.memory-tree.conf` moves with the unit.
 
@@ -200,6 +219,10 @@ none. The brief decides the sha, the constant and the input, and the code decide
 
 - rev-1 · 2026-12-23 · initial draft, from brief item 2 of
   2026-12-23-prompt-TOOL-dPinnedCorpus-1-brief.
+- rev-2 · 2026-12-23 · AC4 · folded deviation records 2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-1
+  (the literal count reads the AC1 comment line, so it prints 1 and 0 with comments dropped) and
+  2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-2 (the unit commit's listing carries the two
+  records and the build-index render beside the one product path).
 
 ## 9. Reuse audit
 

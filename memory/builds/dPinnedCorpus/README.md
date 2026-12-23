@@ -2,7 +2,7 @@
 slug: dPinnedCorpus
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-23
-ids: TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 TOOL-dPinnedCorpus-3
+ids: TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 TOOL-dPinnedCorpus-3 TOOL-dPinnedCorpus-4
 authorized-by: slug
 asks: TOOL-dCalibratedLens-50 TOOL-dEasedEffort-3 TOOL-dGroundRules-100
 caused-by: d5b2070e-2545-46b6-b812-bb982e695a94
@@ -33,24 +33,25 @@ caused-by: d5b2070e-2545-46b6-b812-bb982e695a94
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 3 unit(s) · node d · opened 2026-12-23 · streams tooling
-ids TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 TOOL-dPinnedCorpus-3
+**Build status:** INPROGRESS · 4 unit(s) · node d · opened 2026-12-23 · streams tooling
+ids TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 TOOL-dPinnedCorpus-3 TOOL-dPinnedCorpus-4
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-dPinnedCorpus-1 — extract.py reads every corpus blob of a revision through one held-open cat-file process](spec/2026-12-23-spec-TOOL-dPinnedCorpus-1.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-23 |
-| [TOOL-dPinnedCorpus-2 — the floor arms extract their base corpus at one pinned revision, not from the moving tree](spec/2026-12-23-spec-TOOL-dPinnedCorpus-2.md) | — | 1 | INPROGRESS | rev-1 | 2026-12-23 |
+| [TOOL-dPinnedCorpus-2 — the floor arms extract their base corpus at one pinned revision, not from the moving tree](spec/2026-12-23-spec-TOOL-dPinnedCorpus-2.md) | — | 1 | INPROGRESS | rev-2 | 2026-12-23 |
 | [TOOL-dPinnedCorpus-3 — the memory-recall selftest declares the three arms it runs, and its pin moves 81 -> 83](spec/2026-12-23-spec-TOOL-dPinnedCorpus-3.md) | — | 1 | INPROGRESS | rev-1 | 2026-12-23 |
+| [TOOL-dPinnedCorpus-4 — the round-1 diff review's two minors: the docstring's stale arm count, and the three asks' filed reds attributed](spec/2026-12-23-spec-TOOL-dPinnedCorpus-4.md) | — | 1 | SPECCED | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 17 bound to this build, across 3 record folder(s).
+Records: 25 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 TOOL-dPinnedCorpus-3.
+Ids no `spec-audit` record has ever named: TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 TOOL-dPinnedCorpus-3 TOOL-dPinnedCorpus-4.
 
-Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 4 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -68,9 +69,10 @@ Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-dPinnedCorpus-3-4-builder.md`, `2026-12-23-prompt-TOOL-dPinnedCorpus-3-3-prompt-writer.md` and 11 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-dPinnedCorpus-4-2-spec-writer.md`, `2026-12-23-prompt-TOOL-dPinnedCorpus-4-1-prompt-writer.md` and 15 more under prompts/ |
+| reviews | `2026-12-23-review-TOOL-dPinnedCorpus-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-2.md`, `2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-1.md` |
 | research | `2026-12-23-build-TOOL-dPinnedCorpus-2-baseline-probe.md` |
-| logs | `2026-12-23-build-TOOL-dPinnedCorpus-1-agent-ledger.md` |
+| logs | `2026-12-23-build-TOOL-dPinnedCorpus-3-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-dPinnedCorpus-2-1-acceptance-ledger.md` and 2 more under build/ |
 | card ref | `refs/gov/builds/dPinnedCorpus/card` |
 <!-- /gen:build-routes -->

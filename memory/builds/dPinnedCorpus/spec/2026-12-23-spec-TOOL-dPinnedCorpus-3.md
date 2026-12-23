@@ -6,12 +6,14 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-12-23-build-TOOL-dPinnedCorpus-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dPinnedCorpus-1-agent-ledger.md) | log | TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 |
+| [2026-12-23-build-TOOL-dPinnedCorpus-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dPinnedCorpus-1-agent-ledger.md) | log | TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 TOOL-dPinnedCorpus-4 |
+| [2026-12-23-build-TOOL-dPinnedCorpus-3-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dPinnedCorpus-3-1-acceptance-ledger.md) | journal | — |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-1-brief.md) | research | TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-3-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-3-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-3-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-3-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-3-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-3-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-3-4-builder.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-3-4-builder.md) | log | — |
+| [2026-12-23-review-TOOL-dPinnedCorpus-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-dPinnedCorpus-1-diff-review-round1.md) | diff-review | TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 |
 
 <!-- /gen:spec-records -->
 
