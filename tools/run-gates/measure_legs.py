@@ -929,6 +929,7 @@ def read_job_pids(api, job):
     size = 256
     while True:
         class ProcessIdList(ctypes.Structure):
+            """The kernel's `JOBOBJECT_BASIC_PROCESS_ID_LIST`, with room for `size` ids."""
             _fields_ = [("NumberOfAssignedProcesses", ctypes.c_uint32),
                         ("NumberOfProcessIdsInList", ctypes.c_uint32),
                         ("ProcessIdList", ctypes.c_size_t * size)]
@@ -2613,6 +2614,7 @@ def test_leg_trees(_tmp):
     held, sizes = list(range(1000, 1300)), []
 
     def write_id_list(_job, _kind, ref, _size, _back):
+        """Answers the query as the kernel does: what fits, and `ERROR_MORE_DATA` when not all did."""
         found = ref._obj
         found.NumberOfAssignedProcesses = len(held)
         sizes.append(len(found.ProcessIdList))
@@ -2622,6 +2624,7 @@ def test_leg_trees(_tmp):
         return n == len(held)
 
     def write_refusal(*_args):
+        """Fails the query with an error that is not `ERROR_MORE_DATA`."""
         ctypes.set_last_error(ERROR_INVALID_PARAMETER)
         return 0
 
@@ -3709,9 +3712,11 @@ def check_private_rename(call, fn):
             values[node.targets[0].id] = node.value
 
     def read_bound(node):
+        """The value the name <node> is bound to, or None when it is no name or is not bound just once."""
         return values.get(node.id) if isinstance(node, ast.Name) and stores.get(node.id) == 1 else None
 
     def check_plain_part(part):
+        """True when a joined part opens with literal text and spells no separator, drive or `..`."""
         texts = part.values if isinstance(part, ast.JoinedStr) else [part]
         spelled = [t.value for t in texts if isinstance(t, ast.Constant) and isinstance(t.value, str)]
         return (bool(texts) and isinstance(texts[0], ast.Constant) and bool(spelled) and spelled[0] != ""
