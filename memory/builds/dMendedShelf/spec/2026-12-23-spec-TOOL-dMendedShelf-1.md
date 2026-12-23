@@ -17,6 +17,7 @@
 | [2026-12-23-build-TOOL-dMendedShelf-1-deviation-4.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-deviation-4.md) | deviation | — |
 | [2026-12-23-build-TOOL-dMendedShelf-1-widen-1.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-widen-1.md) | widen | — |
 | [2026-12-23-build-TOOL-dMendedShelf-1-widen-2.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-widen-2.md) | widen | — |
+| [2026-12-23-build-TOOL-dMendedShelf-1-widen-7.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-widen-7.md) | widen | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-3-prompt-writer.md) | log | — |
