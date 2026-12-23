@@ -33,7 +33,7 @@
 #
 # ONE QUESTION RUNS ON EVERY COMMIT, AHEAD OF THE MERGE-ONLY EXIT (TOOL-aWindowedPass-3): the
 # unattended kit's `--check-commit`, which refuses an open dispatched pass's commit that stages a path
-# its declaration does not cover, while `--dispatch` can still widen it. It answers silently when no
+# its declaration does not cover and another open pass holds. It answers silently when no
 # run is bound to this worktree's branch. Its refusal and the red-fix block's exit 1 are the only
 # things here that block an ordinary commit; an absent kit or conf skips it, and check 23 still grades
 # the pass at the close.

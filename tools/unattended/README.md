@@ -43,10 +43,19 @@ fresh before a bar (that kit's README, "Generated outputs"; TOOL-aPrimedIndex-1)
 **One hook line is yours to wire, and no kit ships it.** Add
 `bash <kit>/unattended.sh --check-commit "$1"` to your own `commit-msg` hook, ahead of anything that
 exits early, and let exit 1 block the commit while any other exit lets it through. It refuses an
-open pass's commit that stages a path outside its declaration while `--dispatch` can still widen it
-(`TOOL-aWindowedPass-3`). This repo's `.githooks/commit-msg` is the reference; it is not shipped
-because a hook file is copied whole and would overwrite yours. Its limits: a `--no-verify` commit
+open pass's commit that stages a path outside its declaration where something holds that path, and
+admits any other such path with a line naming it (`TOOL-aWindowedPass-3`, `TOOL-aCountedHours-38`). This
+repo's `.githooks/commit-msg` is the reference; it is not shipped because a hook file is copied whole
+and would overwrite yours. Its limits: a `--no-verify` commit
 skips it, `Pass: none` is taken at its word, and check 23 grades both at the close.
+
+**One predicate says whether an undeclared path is held** (`TOOL-aCountedHours-38`): `check_path_held` in
+`lib-unattended.sh`. A path is held by `SHARED_RECORDS`, by another open pass that declared it, or as the
+generator of an index another open pass declared. `--check-commit`, `pass-tree.sh --merge` and check 23
+each ask it, so a write admitted at the commit is not counted at the close: check 23 prints it as
+`UNHELD` and leaves it out of `UNDECLARED_WRITE_BUDGET`. The merge and check 23 also count a path the
+run's branch changed while the pass ran in its own tree. A record whose base does not resolve is not
+asked, and every undeclared write of it is counted.
 
 **A pass's own deviation records need no declaration** (`TOOL-dFreeFlow-2`). Under the policy key
 `build.divergence: proceed-recorded` a typed builder records each spec mismatch as a deviation record,
@@ -63,7 +72,8 @@ also carries `divergence`, the value `policy.py get build.divergence` prints, as
 in the run's own tree, paired with the unit harness's `passBase` key. `--merge <slug> --pass <unit>
 --branch <branch> --from <sha>` takes the branch the harness returned and the commit that key carried,
 merges it `--no-ff` with a `Pass: none` merge commit whose second parent is the pass commit, resolves
-only a conflict on an effective generated output or a gen-region-only change, re-renders the outputs
+only a conflict on an effective generated output or a gen-region-only change, refuses a held path the
+pass did not declare before it starts, re-renders the outputs
 over the merge as it will be committed, so a renderer that reads the committed revision, as the policy
 mirror does, reads the pass's inputs, and takes the pass's worktree and branch away; `--remove <slug> --branch <branch>` takes away those of
 a pass that committed nothing. It finds `regen.py` beside the run-gates kit, and without it announces

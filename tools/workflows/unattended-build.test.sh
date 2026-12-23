@@ -1401,7 +1401,12 @@ has "F2 the UNATTENDED child prompt orders --dispatch" "$childU" "--dispatch tBF
 has "F2 the UNATTENDED child prompt orders --brief" "$childU" "--brief tBFix"
 has "F2 the UNATTENDED child prompt still says a refusal is BINDING" "$childU" "A REFUSAL FROM IT IS BINDING"
 # TOOL-aLightenedLoop-3 AC2: the main loop ran the first --dispatch before the spawn, so the child is
-# told its write set is declared and to declare only the paths it adds, never to declare it first.
+# told its write set is declared. TOOL-aCountedHours-38 AC7: and to declare nothing for a path it adds,
+# since the commit check admits one nothing holds and names the holder of any other. Against the texts
+# at dcfa9270 the three CH38 rows here red.
+has    "CH38 AC7 the UNATTENDED child prompt says what the commit check does with an added path" "$childU" "names such a path and admits it, or refuses it naming its holder"
+has    "CH38 AC7 ...and that a held path is handed back with its holder" "$childU" "naming each such path and its holder"
+hasnt_ "CH38 AC7 ...and orders no declaration for it" "$childU" "naming only the paths you add"
 has "LL3 AC2 the UNATTENDED child prompt says the main loop declared its write set" "$childU" "The main loop declared this unit's write set"
 hasnt_ "LL3 AC2 the UNATTENDED child prompt no longer orders the first declaration" "$childU" "Declare the write set with"
 has "F2 the ATTENDED child prompt says the recording verbs are unavailable" "$childA" "recording verbs are unavailable"
@@ -3566,8 +3571,9 @@ has    "BR13 AC5 a facts cut from another spec throws naming both specs" "$o" "t
 hasnt_ "BR13 AC5 ...before any spawn" "$o" "agent:"
 # ---- TOOL-dFreeFlow-2 AC2-AC5: `divergence` SELECTS THE TYPED BUILDER'S RULE. Under proceed-recorded the
 # ---- prompt orders the record-and-build rule and not the hand-back; under hand-back the prompt, the schema
-# ---- and the spawn options are the base harness's, blob 763faf6e, byte for byte, the text
-# ---- TOOL-dWellOiledMachine-972 left before the divergence rule joined it; a typed call with no
+# ---- and the spawn options are the base harness's, blob 763faf6e, line for line outside the write-set rule
+# ---- TOOL-aCountedHours-38 rewrote, the text TOOL-dWellOiledMachine-972 left before the divergence rule
+# ---- joined it; a typed call with no
 # ---- value, an unknown value and an untyped call with one each throw before any spawn; and the return's
 # ---- `deviations` holds only the unit's own record paths in its own build. Against the typed branch with
 # ---- the base sentence restored, AC2's hand-back row reds; each refusal cut, its AC4 rows; the shape test
@@ -3583,9 +3589,13 @@ hasnt_ "FF2 AC2 ...and not the hand-back sentence" "$_p" "The caller has the spe
 has    "FF2 AC2 ...and the log names the value" "$o" "log:unit A-tBFix-1: divergence proceed-recorded — build.divergence"
 _ff2b=$(mktemp); git -C "$ROOT" cat-file -p 763faf6e4244cd3295c724076fc75358601a125e > "$_ff2b" 2>/dev/null
 _ff2n=${OC_CT/'"divergence":"hand-back",'/}
+# a trace's prompt and options, one prompt line each, without the write-set rule's lines and blank ones
+read_outside_write_rule() { grep -E '^(promptjson|type|isolation):' | sed 's/\\n/\n/g' \
+  | sed -E 's/^(The main loop declared this pass.*The declared write set is `P1`\.).*/\1/' \
+  | grep -vE '^(Before you write a path outside|Write a path outside|Where a path you need is held|$)'; }
 o=$(run_wf "$OC_CT" '{}' "$C"); _b=$(run_wf "$_ff2n" '{}' "$_ff2b")
 has    "FF2 AC3 the base harness 763faf6e is read and spawns" "$(printf '%s\n' "$_b" | grep '^prompt:')" "\`This\` stage runs as the gov-builder agent type"
-same   "FF2 AC3 hand-back: the prompt is the base harness's, byte for byte" "$(printf '%s\n' "$o" | grep '^promptjson:')" "$(printf '%s\n' "$_b" | grep '^promptjson:')"
+same   "FF2 AC3 hand-back: the prompt is the base harness's outside the write-set rule" "$(printf '%s\n' "$o" | read_outside_write_rule)" "$(printf '%s\n' "$_b" | read_outside_write_rule)"
 # the schema reached through the strict double: a return lacking `deviations` survives under both
 _ff2r='{"build":{"committed":true,"sha":"abc1234","why":"","summary":"s"}}'
 same   "FF2 AC3 ...and so are the spawn options and the schema the return is shaped by" \
@@ -3593,16 +3603,22 @@ same   "FF2 AC3 ...and so are the spawn options and the schema the return is sha
   "$(RUN_WF_SCHEMA=strict run_wf "$_ff2n" "$_ff2r" "$_ff2b" | grep -E '^(type|effort|isolation):|^RESULT')"
 _ff2pb='"slug":"tBFix","passBase":"abc1234","writes":"P1",'
 same   "FF2 AC3 ...and with passBase, prompt and options too" \
-  "$(run_wf "${OC_CT/'"slug":"tBFix",'/$_ff2pb}" '{}' "$C" | grep -E '^(promptjson|type|isolation):')" \
-  "$(run_wf "${_ff2n/'"slug":"tBFix",'/$_ff2pb}" '{}' "$_ff2b" | grep -E '^(promptjson|type|isolation):')"
+  "$(run_wf "${OC_CT/'"slug":"tBFix",'/$_ff2pb}" '{}' "$C" | read_outside_write_rule)" \
+  "$(run_wf "${_ff2n/'"slug":"tBFix",'/$_ff2pb}" '{}' "$_ff2b" | read_outside_write_rule)"
 rm -f "$_ff2b"
 # TOOL-dFreeFlow-14 AC15 - the passBase paragraph's proceed-recorded value, the row the hand-back one above
 # lacked a twin of: the prompt admits the unit's own deviation records under the fixture build's build/
 # folder. RED with the ternary collapsed to the hand-back text.
 _p=$(run_wf "${FF2_PR/'"slug":"tBFix",'/$_ff2pb}" '{}' "$C" | grep '^prompt:')
 has    "FF14 AC15 proceed-recorded with passBase: the prompt admits the unit's own deviation records" "$_p" \
-  "Write no path outside it but this unit's own deviation records, \`mem/builds/tBFix/build/<date>-build-A-tBFix-1-deviation-<n>.md\`."
-hasnt_ "FF14 AC15 ...and not the hand-back sentence" "$_p" "Write no path outside it. Where"
+  "This unit's own deviation records, \`mem/builds/tBFix/build/<date>-build-A-tBFix-1-deviation-<n>.md\`, need no declaration."
+# TOOL-aCountedHours-38 AC7 - in a tree of its own no commit check runs, so both worktree prompts name the
+# run-state file whose rows say what other units hold, and neither hands every undeclared path back.
+has    "CH38 AC7 proceed-recorded with passBase: the prompt reads the holders off the build's run-state file" "$_p" "\`mem/builds/tBFix/RUN.md\` in this tree"
+hasnt_ "CH38 AC7 ...and no longer hands every undeclared path back" "$_p" "Write no path outside it"
+_p=$(run_wf "${FF2_PR/'"divergence":"proceed-recorded"'/$'"divergence":"hand-back","passBase":"abc1234","writes":"P1"'}" '{}' "$C" | grep '^prompt:')
+has    "CH38 AC7 hand-back with passBase: the prompt reads the holders off the same file" "$_p" "\`mem/builds/tBFix/RUN.md\` in this tree"
+hasnt_ "CH38 AC7 ...and names no deviation record as undeclared" "$_p" "need no declaration."
 # TOOL-dFreeFlow-14 AC16 - ONE BUILD FOLDER: a spec path opening at `builds/`, with no memory-root prefix, is read
 # inside its build folder as the record prefix reads it, so the fold is ordered over that folder. RED with
 # `buildDir` derived from `indexOf('/builds/')`, under which no fold is returned and the log says the path lies
@@ -4587,7 +4603,10 @@ hasnt_ "TW1 AC5 ...and hands out no roster" "$o" '"roster":[{'
 # RAISED 1144 -> 1146 by TOOL-aCountedHours-37: its `CH37` rows on the return's `nextAction`, one more on the
 # child's committed pass and one more on T4; every other row it moved keeps its count. Counted by reading, not
 # measured by a run: the pass that wrote it runs no suite.
-FLOOR_ASSERTIONS=1146
+# RAISED 1146 -> 1152 by TOOL-aCountedHours-38: its 7 `CH38` rows, three on the shared prompt and four on the two
+# worktree prompts, less the FF14 row whose sentence is gone. Counted by reading, not measured by a run: the
+# pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=1152
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

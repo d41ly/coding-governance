@@ -538,13 +538,16 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
 - `--check-commit` — `--check-commit <message file>`, run by the `commit-msg` hook on EVERY commit.
   It binds the run whose branch this worktree has checked out and is silent when there is none. A
   `Pass: <unit-id>` trailer must name an open dispatched pass, and the staged paths, less the
-  run-state file, the unit's brief rows, the generated outputs and gen-region-only changes, must sit
-  inside that pass's declarations; otherwise it refuses, naming each path and printing the
-  `--dispatch` that widens the declaration while widening is still legal. No trailer on a subject
+  run-state file, the unit's brief rows, the generated outputs and gen-region-only changes, are read
+  against that pass's declarations. A path outside them that nothing holds is ADMITTED, with one line
+  naming it. A HELD one is refused, naming its holder: a shared record, a path another open pass
+  declared, or the generator of an index another open pass declared. Leave it out of the commit, or
+  commit it once its holder has closed. `pass-tree.sh --merge` asks the same of a pass's branch, and
+  refuses too an undeclared path the run's branch changed since the fork. No trailer on a subject
   naming an open pass is refused too, asking for `Pass: <unit-id>` or `Pass: none`. It also refuses a
   `Decided:` line outside the message's final trailer block, where git reads no trailer. It writes
   nothing; a `--no-verify` commit skips it, and check 23 still grades that pass at the close. An
-  AMEND of a pass commit is graded too, but an undeclared path in it is refused with no widening:
+  AMEND of a pass commit is graded too, and every undeclared path in it is refused, held or not:
   a `--dispatch` would anchor at the commit the amend replaces, which check 23 never grades.
 - `--claims` — every run claim and lease on the remote, one TAB-separated row each: name, node or
   fleet tag, status, beat age in seconds and verdict, `live`, `stale`, `held`, `terminal` or
@@ -1436,13 +1439,16 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   WITH its generator is refused. A `--writes` naming the run's own run-state file is removed from
   the declaration with a note, because every pass commit carries that file, and a path containing it
   is still refused. Whether a file is a contract the sibling reads is a judgement no verb makes. A
-  pass needing another file declares again BEFORE the commit, naming only the paths it adds: every
-  row at one anchor stands and the pass may write their union, which `--dispatch` prints
-  as `dispatch effective`. A narrower row is accepted and frees nothing, and a row at a LATER anchor
-  is a new pass, graded on its own. **End the pass commit's message with a `Pass: <unit-id>` trailer**,
+  path the pass finds it needs while building takes no second declaration: `--check-commit` decides
+  it. Declaring again BEFORE the commit still reserves a path against a sibling: every row at one
+  anchor stands and the pass may write their union, which `--dispatch` prints as `dispatch effective`.
+  A narrower row is accepted and frees nothing, and a row at a LATER anchor is a new pass, graded on
+  its own. **End the pass commit's message with a `Pass: <unit-id>` trailer**,
   and a commit naming a unit but no pass with `Pass: none`. Where the `commit-msg` hook runs
-  `--check-commit`, a pass commit staging an undeclared path is refused with the `--dispatch` that
-  widens it: run it, then commit again.
+  `--check-commit`, a pass commit staging an undeclared path another open pass holds is refused, naming
+  the holder, and any other undeclared path goes through with a line naming it. Two passes in trees of
+  their own that hold each other's paths would both wait: defer one with `--rescope --act defer`, which
+  frees its paths, merge the other, then dispatch the first again.
 - **Drive the build as ONE program** (M6 `passes-harnessed`, protocol §12): the build harness runs
   SPEC, then — only where the build or its project declares the audit — AUDIT and DISPOSAL, and hands
   back the ordered roster on a terminal `--review` verdict, or at SPEC completion when the audit is

@@ -11408,6 +11408,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "check_pass_paths",
+      "kind": "function",
+      "file": "tools/unattended/pass-tree.sh"
+    },
+    {
       "id": "check_pass_tree_run",
       "kind": "function",
       "file": "tools/unattended/pass-tree.sh"
@@ -11421,6 +11426,11 @@
       "id": "check_patch_ratified",
       "kind": "function",
       "file": "tools/loop/claim.py"
+    },
+    {
+      "id": "check_path_held",
+      "kind": "function",
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "check_path_inside",
@@ -36713,6 +36723,11 @@
       "file": "tools/check-slow-suites.py"
     },
     {
+      "id": "read_outside_write_rule",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
       "id": "read_over_cap_findings",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -39578,6 +39593,11 @@
       "file": "tools/policy/policy.py"
     },
     {
+      "id": "read_sibling_declarations",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "read_side",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
@@ -41106,6 +41126,11 @@
       "id": "read_unchecked_commits",
       "kind": "function",
       "file": "tools/unattended/commit_trailers.py"
+    },
+    {
+      "id": "read_undeclared_paths",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "read_unfenced_lines",
@@ -47155,7 +47180,7 @@
     {
       "id": "resolve_generator",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "resolve_git_dir",
@@ -58588,6 +58613,11 @@
       "file": "tools/runlog/model.py"
     },
     {
+      "id": "scan_held_writes",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.sh"
+    },
+    {
       "id": "scan_history",
       "kind": "function",
       "file": "tools/memory-tree/transition_audit.py"
@@ -64076,6 +64106,11 @@
       "id": "write_backlog_rows",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_bare_pass",
+      "kind": "function",
+      "file": "tools/unattended/pass-tree.test.sh"
     },
     {
       "id": "write_base_spec",

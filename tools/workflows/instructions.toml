@@ -4468,7 +4468,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-unit.steps-own"]
 budget = "block"
-text = "The main loop declared this pass's write set with --dispatch and recorded this brief with --brief, on the run's branch at `{pass-base}`, the commit you reset to, so you call neither: both write the run-state file, which a pass running beside another must not touch. The declared write set is `{writes}`. Write no path outside it. Where you need one, stop, restore every path you changed, commit nothing, and return committed:false with a why naming each such path: a declaration widens only before its pass commits, and only the main loop may widen this one."
+text = "The main loop declared this pass's write set with --dispatch and recorded this brief with --brief, on the run's branch at `{pass-base}`, the commit you reset to, so you call neither: both write the run-state file, which a pass running beside another must not touch. The declared write set is `{writes}`."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "The run file is shared by every pass, so one written from two worktrees ends in a conflict that nobody can resolve."
 owner = "dWellOiledMachine"
@@ -4490,10 +4490,32 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-unit.steps-own-recorded"]
 budget = "block"
-text = "Write no path outside it but this unit's own deviation records, `{record-prefix}build/<date>-build-{unit-id}-deviation-<n>.md`. Where you need one, stop, restore every path you changed, commit nothing, and return committed:false with a why naming each such path: a declaration widens only before its pass commits, and only the main loop may widen this one."
+text = "This unit's own deviation records, `{record-prefix}build/<date>-build-{unit-id}-deviation-<n>.md`, need no declaration."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
-help = "A pass under proceed-recorded may write its own deviation records beside its declared paths, and hands back any other path it turns out to need."
+help = "A pass under proceed-recorded may write its own deviation records beside its declared paths."
 owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.steps-own.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.steps-own", "message.harness.unattended-unit.steps-own-recorded"]
+budget = "block"
+text = "Write a path outside the declared set only where the change needs it and nothing holds it, and look it up before you write it. `{build-folder}RUN.md` in this tree names each dispatched unit and its paths on a ` dispatch · item ` row. A path is held where the row of another unit covers it and that unit's spec reads neither CLOSED nor WONTDO, where it is a shared record, or where it is the generator of an index such a row names. A generated file needs no declaration. A unit dispatched later is not in that file, so the merge may still refuse the path."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "No commit check runs in a pass's own worktree, so the builder reads which paths other units hold before it writes one."
+owner = "aCountedHours"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.steps-own.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.steps-own", "message.harness.unattended-unit.steps-own-recorded"]
+budget = "block"
+text = "Where a path you need is held, stop, restore every path you changed, commit nothing, and return committed:false with a why naming each such path and its holder."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "Only the main loop can settle who writes a file two units need, so the builder hands the question back."
+owner = "aCountedHours"
 
 [[unit]]
 tag = "unit.harness.unattended-unit.steps-recorded.p1"
@@ -4512,9 +4534,9 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-unit.steps-recorded"]
 budget = "block"
-text = "Before you write a path outside that set, declare it with the same command, naming only the paths you add. A REFUSAL FROM IT IS BINDING — read it and stop. ITS SILENCE IS NOT A CLEARANCE: it refuses this unit only for having no tracked spec or a THIN one, plus the shape of the paths you declared; its ORDER gate runs only where this unit AND the blocking sibling both carry an `order` verb, and a sibling that merely declared a dispatch stops blocking whether or not it was ever built. Order is the parent roster you were dispatched from, not something this verb proves."
+text = "Write a path outside that set only where the change needs it, and declare nothing for it. The commit check names such a path and admits it, or refuses it naming its holder: another open unit that declared it, a shared record, or the generator of an index another open unit declared. A REFUSAL FROM IT IS BINDING. A generated file needs no declaration. Where a path is held, stop, restore every path you changed, commit nothing, and return committed:false with a why naming each such path and its holder. Order is the parent roster you were dispatched from, not something this check proves."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
-help = "The driver says nothing when all is well and also when it did not look, so its silence is explained."
+help = "Finished work is no longer handed back over a file nobody else wanted, and a file another unit holds is still refused."
 owner = "dWellOiledMachine"
 
 [[unit]]

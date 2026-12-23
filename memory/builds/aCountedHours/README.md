@@ -65,7 +65,7 @@ ids TOOL-aCountedHours-27 TOOL-aCountedHours-28 TOOL-aCountedHours-29 TOOL-aCoun
 | [TOOL-aCountedHours-39 — a run starts two units at once where they share no declared file and neither consumes the other](spec/2026-12-23-spec-TOOL-aCountedHours-39.md) | 11 | 2 | SPECCED | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 100 bound to this build, across 4 record folder(s).
+Records: 105 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -105,11 +105,11 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-23-prompt-TOOL-aCountedHours-37-2-builder.md`, `2026-12-23-prompt-TOOL-aCountedHours-37-1-prompt-writer.md` and 43 more under prompts/ |
 | reviews | `2026-12-22-review-TOOL-aCountedHours-31-diff-review-round3.md` (CLEAN WITH FIXES), `2026-12-22-review-TOOL-aCountedHours-29-diff-review-round2.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
-| deviation | `2026-12-23-build-TOOL-aCountedHours-37-deviation-26.md`, `2026-12-23-build-TOOL-aCountedHours-37-deviation-25.md` and 24 more under build/ |
+| deviation | `2026-12-23-build-TOOL-aCountedHours-38-deviation-29.md`, `2026-12-23-build-TOOL-aCountedHours-38-deviation-28.md` and 27 more under build/ |
 | red-fix | `2026-12-22-build-TOOL-aCountedHours-29-red-fix-1.md`, `2026-12-22-build-TOOL-aCountedHours-27-red-fix-2.md` |
-| widen | `2026-12-23-build-TOOL-aCountedHours-37-widen-10.md`, `2026-12-23-build-TOOL-aCountedHours-36-widen-9.md` and 8 more under build/ |
+| widen | `2026-12-23-build-TOOL-aCountedHours-38-widen-11.md`, `2026-12-23-build-TOOL-aCountedHours-37-widen-10.md` and 9 more under build/ |
 | research | `2026-12-22-build-TOOL-aCountedHours-3-reuse-scout.md`, `2026-12-22-build-TOOL-aCountedHours-25-research-where-the-hours-went.md` and 2 more under build/ |
-| logs | `2026-12-23-build-TOOL-aCountedHours-37-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-aCountedHours-36-1-acceptance-ledger.md` and 7 more under build/ |
+| logs | `2026-12-23-build-TOOL-aCountedHours-38-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-aCountedHours-37-1-acceptance-ledger.md` and 8 more under build/ |
 | open asks | `BACKLOG.md`, 22 open |
 | card ref | `refs/gov/builds/aCountedHours/card` |
 <!-- /gen:build-routes -->

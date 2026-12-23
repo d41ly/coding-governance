@@ -723,9 +723,9 @@ write_run_branch() {            # names the checked-out branch as tRun's run bra
     || sed -i "/^## Run facts$/a run-branch: $(git symbolic-ref -q HEAD)" memory/builds/tRun/RUN.md
 }
 write_overlapping_dispatch() {              # unit · declared paths — drow, then a SIBLING that never commits, so the
-  write_run_branch              # unit's window overlaps one and check 23 COUNTS its undeclared writes
-  drow "$1" "$2"
-  drow ARCH-tRun-9 "work/nine.txt"
+  write_run_branch              # unit's window overlaps one, and it HOLDS what the arms write, so check 23
+  drow "$1" "$2"                # COUNTS the unit's undeclared writes (TOOL-aCountedHours-38)
+  drow ARCH-tRun-9 "work fix memory"
 }
 drows() {              # unit · paths-for-row-1 · paths-for-row-2 — BOTH at the current anchor
   G=$(git rev-parse --short=8 HEAD)
@@ -4506,13 +4506,14 @@ miss "$out" "check 23 FAILED"
 # AC2: a sibling dispatched at a LATER anchor, before the first pass committed: the windows overlap
 reset_tree; write_run_branch
 drow ARCH-tRun-1 "work/one.txt"
-drow ARCH-tRun-2 "work/two.txt"
+drow ARCH-tRun-2 "work/two.txt work/stray.txt"
 mkdir -p work && printf 'a\n' > work/one.txt && printf 'b\n' > work/stray.txt
 git add -A && git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
 printf 'c\n' > work/two.txt
 git add -A && git commit -q -m "ARCH-tRun-2 builds its lane" --no-verify
 out=$(run)
 hit  "$out" "check 23 FAILED"
+hit  "$out" "wrote work/stray.txt (declared by ARCH-tRun-2) in memory/builds/tRun/RUN.md"
 miss "$out" "check 23 SOLO"
 # AC3: the sibling dispatched AFTER the first committed: sequential, so the stray write is SOLO
 reset_tree; write_run_branch
@@ -4526,6 +4527,59 @@ out=$(run)
 hit  "$out" "check 23 SOLO ARCH-tRun-1"
 hit  "$out" "check 23 memory/builds/tRun/RUN.md — graded 2 pass(es), 0 overlapped a sibling"
 miss "$out" "check 23 FAILED"
+
+# ---- HELD (TOOL-aCountedHours-38 AC5). An overlap alone no longer counts a write: the path must be HELD, by a
+# ---- shared record, by a sibling open as the write landed, or by a side-by-side change on the run's branch.
+# ---- RED-first: with the overlap alone counting, the two UNHELD arms red; with the predicate answering
+# ---- free, the shared-record arm does; with the side-by-side test cut, the two-tree arm does. WHAT THEY DO
+# ---- NOT CHECK: the commit and the merge, whose own suites grade the same predicate.
+# nobody declared the path: reported UNHELD and not counted
+reset_tree; write_run_branch
+gdrows ARCH-tRun-1 "work/one.txt" ARCH-tRun-2 "work/two.txt"
+mkdir -p work && printf 'a\n' > work/one.txt && printf 'b\n' > work/stray.txt
+git add -A && git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
+out=$(run)
+hit  "$out" "check 23 UNHELD ARCH-tRun-1 at "
+hit  "$out" "wrote work/stray.txt in memory/builds/tRun/RUN.md — outside its declaration, and no pass open beside it held them"
+miss "$out" "check 23 FAILED"
+# the sibling that declared the path had committed before this write landed, so it holds nothing
+reset_tree; write_run_branch
+gdrows ARCH-tRun-1 "work/one.txt" ARCH-tRun-2 "work/two.txt work/stray.txt"
+mkdir -p work && printf 'b\n' > work/two.txt && printf 'b\n' > work/stray.txt
+git add -A && git commit -q -m "ARCH-tRun-2 builds its lane" --no-verify
+printf 'a\n' > work/one.txt && printf 'c\n' > work/stray.txt
+git add -A && git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
+out=$(run)
+hit  "$out" "check 23 UNHELD ARCH-tRun-1 at "
+miss "$out" "check 23 FAILED"
+# a shared record is held by everyone, whatever any sibling declared
+reset_tree; write_run_branch
+gdrows ARCH-tRun-1 "work/one.txt" ARCH-tRun-2 "work/two.txt"
+mkdir -p work && printf 'a\n' > work/one.txt && printf 'd\n' >> memory/DECISIONS.md
+git add -A && git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
+out=$(run)
+hit  "$out" "check 23 FAILED"
+hit  "$out" "wrote memory/DECISIONS.md (a shared record) in memory/builds/tRun/RUN.md"
+# two passes in trees of their own both wrote one path neither declared: the first to merge is UNHELD, and
+# the second is counted, its pass commit one below its branch's tip as a records commit leaves it
+reset_tree; write_run_branch
+gdrows ARCH-tRun-1 "work/one.txt" ARCH-tRun-2 "work/two.txt"
+CH38_RUN=$(git symbolic-ref --short HEAD)
+git checkout -q -b ch38-one
+mkdir -p work && printf 'a\n' > work/one.txt && printf 'b\n' > work/stray.txt
+git add -A && git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
+git checkout -q -b ch38-two "$CH38_RUN"
+mkdir -p work && printf 'a\n' > work/two.txt && printf 'b\n' > work/stray.txt
+git add -A && git commit -q -m "ARCH-tRun-2 builds its lane" --no-verify
+printf 'n\n' >> work/two.txt; git add -A && git commit -q -m "records: a note" --no-verify
+git checkout -q "$CH38_RUN"
+git merge -q --no-ff --no-verify -m "merge the first tree" ch38-one
+git merge -q --no-ff --no-verify -m "merge the second tree" ch38-two
+out=$(run)
+hit  "$out" "check 23 UNHELD ARCH-tRun-1 at "
+hit  "$out" "wrote work/stray.txt (changed on the run's branch while the pass ran) in memory/builds/tRun/RUN.md"
+miss "$out" "check 23 UNHELD ARCH-tRun-2 at "
+git branch -q -D ch38-one ch38-two
 
 # ---- ABSORB (TOOL-dDerivedDocket-24 S9, AC8). The pass declared one path; a commit of its own, whose
 # ---- subject is the absorb grammar and names no unit id, fixed an inherited red at another path. It
@@ -4542,7 +4596,7 @@ out=$(GOV_UNATTENDED_REPORT=1 bash "$SCRIPT" 2>&1)
 hit  "$out" "check 23 ABSORB"
 hit  "$out" "'absorb(tRun): memory hygiene inherited at 0123abcd' wrote fix/leg.txt; an inherited red fixed in its own commit, graded as neither a dodged join nor an undeclared write"
 miss "$out" "check 23 FAILED"
-miss "$out" "the only join this check has was dodged"
+miss "$out" "was dodged: ARCH-tRun-1"
 # ...and an absorb commit moving a DECLARED path while no commit names the pass is not a dodged join.
 reset_tree
 write_overlapping_dispatch ARCH-tRun-1 "work/one.txt"
@@ -4550,7 +4604,7 @@ mkdir -p work && printf 'a\n' > work/one.txt
 git add -A && git commit -q -m "absorb(tRun): memory hygiene inherited at 0123abcd" --no-verify
 out=$(GOV_UNATTENDED_REPORT=1 bash "$SCRIPT" 2>&1)
 hit  "$out" "check 23 ABSORB"
-miss "$out" "the only join this check has was dodged"
+miss "$out" "was dodged: ARCH-tRun-1"
 miss "$out" "check 23 FAILED"
 # CONTROL: the same paths with a unit id in the subject are the pass commit, graded and anomalous.
 reset_tree
@@ -4572,7 +4626,7 @@ hit  "$out" "a pass of the run this branch drives committed outside the set it d
 reset_tree
 write_run_branch
 drows ARCH-tRun-1 "work/one.txt" "work/one.txt work/two.txt"
-drow ARCH-tRun-9 "work/nine.txt"
+drow ARCH-tRun-9 "work"
 mkdir -p work && printf 'a\n' > work/one.txt && printf 'b\n' > work/two.txt
 git add -A && git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
 miss "$(run)" "check 23 FAILED"
@@ -4582,7 +4636,7 @@ miss "$(run)" "check 23 FAILED"
 reset_tree
 write_run_branch
 drows ARCH-tRun-1 "work/one.txt" "work/one.txt work/two.txt"
-drow ARCH-tRun-9 "work/nine.txt"
+drow ARCH-tRun-9 "work"
 mkdir -p work && printf 'a\n' > work/one.txt && printf 'c\n' > work/stray.txt
 git add -A && git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
 hit "$(run)" "a pass of the run this branch drives committed outside the set it declared before dispatch while its window overlapped a sibling pass, and that declaration is the disjointness proof two concurrent passes rest on"
@@ -4626,7 +4680,7 @@ hit "$(run)" "a pass of the run this branch drives committed outside the set it 
 reset_tree
 write_run_branch
 drows ARCH-tRun-1 "work/one.txt" "work/two.txt"
-drow ARCH-tRun-9 "work/nine.txt"
+drow ARCH-tRun-9 "work"
 mkdir -p work && printf 'a\n' > work/one.txt && printf 'b\n' > work/two.txt
 git add -A && git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
 out=$(run)
@@ -5032,7 +5086,7 @@ git add -A && git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
 out=$(run); rc=$?
 same "check 23 fails the bound run on one counted write, exit code" "$rc" "1"
 hit  "$out" "a pass of the run this branch drives committed outside the set it declared before dispatch while its window overlapped a sibling pass, and that declaration is the disjointness proof two concurrent passes rest on: 1 in memory/builds/tRun/RUN.md against a per-build budget of 0"
-hit  "$out" "wrote work/stray.txt in memory/builds/tRun/RUN.md"
+hit  "$out" "wrote work/stray.txt (declared by ARCH-tRun-9) in memory/builds/tRun/RUN.md"
 # ...and the fleet line is printed beside the failure, naming the build over budget (S6)
 hit  "$out" "unattended: check 23 fleet — 1 undeclared write(s) over 1 graded pass(es) in 1 record(s) · budget 0 per build · over tRun=1 · range "
 # AC2: the same tree from a detached HEAD: reported OTHER RUN, and check 23 does not fail
@@ -5053,7 +5107,7 @@ miss "$out" "check 23 FAILED"
 # ...the fleet line names no build over a budget the record does not exceed
 hit  "$out" "· budget 1 per build · over none · "
 # ...and the per-instance detail survives on the report channel, so a green run has not gone dark.
-hit "$(GOV_UNATTENDED_REPORT=1 bash "$SCRIPT" 2>&1)" "wrote work/stray.txt in memory/builds/tRun/RUN.md"
+hit "$(GOV_UNATTENDED_REPORT=1 bash "$SCRIPT" 2>&1)" "wrote work/stray.txt (declared by ARCH-tRun-9) in memory/builds/tRun/RUN.md"
 reset_tree
 
 # ---- THE BUDGET IS MANDATORY, in the shape its siblings already take: undeclared or malformed is
@@ -5094,7 +5148,7 @@ reset_tree
 # closing review r1, M6: a record naming NO run branch is bound by no checkout, and says so distinctly
 # rather than claiming a close that will grade it
 drow ARCH-tRun-1 "work/one.txt"
-drow ARCH-tRun-9 "work/nine.txt"
+drow ARCH-tRun-9 "work"
 mkdir -p work && printf 'a\n' > work/one.txt && printf 'c\n' > work/stray.txt
 git add -A && git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
 out=$(run)
@@ -5212,7 +5266,7 @@ reset_tree
 # ---- THE TRAILER, READ ONE WAY EVERYWHERE (closing review r1, M3 and L2).
 # M3: a trailered pass commit whose SUBJECT mentions a sibling is still that pass's alone, and graded
 reset_tree; write_run_branch
-gdrows ARCH-tRun-1 "work/one.txt" ARCH-tRun-2 "work/two.txt"
+gdrows ARCH-tRun-1 "work/one.txt" ARCH-tRun-2 "work/two.txt work/stray.txt"
 mkdir -p work && printf 'a\n' > work/one.txt && printf 'c\n' > work/stray.txt
 git add -A && git commit -q -m "ARCH-tRun-1 builds its lane beside ARCH-tRun-2" -m "Pass: ARCH-tRun-1" --no-verify
 out=$(run)
@@ -5220,7 +5274,7 @@ hit  "$out" "UNATTENDED check 23 FAILED"
 miss "$out" "one commit names two passes"
 # L2: a comma-joined trailer names each of its ids, so the pass is attributed and graded
 reset_tree; write_run_branch
-gdrows ARCH-tRun-1 "work/one.txt" ARCH-tRun-2 "work/two.txt"
+gdrows ARCH-tRun-1 "work/one.txt" ARCH-tRun-2 "work/two.txt work/stray.txt"
 mkdir -p work && printf 'a\n' > work/one.txt && printf 'c\n' > work/stray.txt
 git add -A && git commit -q -m "lane" -m "Pass: ARCH-tRun-1, ARCH-tRun-9" --no-verify
 hit  "$(run)" "UNATTENDED check 23 FAILED"
@@ -7535,7 +7589,11 @@ fi   # ---- end of the region-8 span, re-cut across the eight regions by TOOL-aG
 # ---- after FF2 AC8 in region 8, two `same`, so FLOOR_SHARD_8 carries the same +2 and the other seven are
 # ---- untouched. COUNTED off the block's own lines; this pass runs no suite, and their RED-first observation is
 # ---- the close's.
-FLOOR_ASSERTIONS=1143
+# ---- RAISED 1143 -> 1154 by exactly the arms, TOOL-aCountedHours-38: the holder's `hit` on the overlap arm and the
+# ---- HELD block's ten after it, seven `hit` and three `miss`, in region 8, so FLOOR_SHARD_8 carries the same +11
+# ---- and the other seven are untouched. COUNTED off the block's own lines; this pass runs no suite, and their
+# ---- RED-first observation is the close's.
+FLOOR_ASSERTIONS=1154
 # THE FLOOR IS MODE-SELECTED, or every shard leg reds forever against the unsharded floor. The
 # per-shard floors carry the SAME proportional discount the unsharded pin does rather than pinning
 # at 100 % of observation, which would red on the first arm anyone legitimately removes. The
@@ -7547,7 +7605,7 @@ FLOOR_SHARD_4=101
 FLOOR_SHARD_5=133
 FLOOR_SHARD_6=147
 FLOOR_SHARD_7=301
-FLOOR_SHARD_8=229
+FLOOR_SHARD_8=240
 case "$SH_I" in
   0) FLOOR=$FLOOR_ASSERTIONS; MODE="unsharded" ;;
   *) _fv="FLOOR_SHARD_$SH_I"; FLOOR=${!_fv}; MODE="shard $SH_I/$SHARD_ARITY" ;;

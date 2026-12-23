@@ -10066,13 +10066,15 @@ same "read_conf_value keeps a blank MAP_ROOT rather than defaulting it" "$(read_
 rc=0"
 rm -rf "$_rcv_d"
 
-# ---- --check-commit (TOOL-aWindowedPass-3): check 23 asked at COMMIT time, while the declaration can
-# ---- still be widened. The fixture run is bound to this worktree's branch by preflight's run-branch.
+# ---- --check-commit (TOOL-aWindowedPass-3): check 23 asked at COMMIT time. A HELD path is refused and
+# ---- any other undeclared one admitted by name (TOOL-aCountedHours-38), so a second pass holds the
+# ---- strays the refusing arms stage. The run is bound to this worktree's branch by its run-branch.
 build_specced_tree
 printf '\nGENERATED_INDEXES="memory/LIVE.md:gen.py"\n' >> .unattended.conf
 fixture   # COMMITTED, or preflight refuses the dirty tree and writes no run-branch to bind
 run --preflight tRun --keepalive-id k1 >/dev/null
 run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh >/dev/null
+run --dispatch tRun --pass ARCH-tRun-3 --writes ${PFX}stray.sh >/dev/null
 git add -A >/dev/null && git commit -q -m "records: declare ARCH-tRun-1" --no-verify
 CCM=$(mktemp)
 [ -z "$PFX" ] || mkdir -p "$PFX"
@@ -10080,9 +10082,9 @@ CCM=$(mktemp)
 printf 'a\n' > ${PFX}a.sh; printf 'b\n' > ${PFX}stray.sh; git add -A >/dev/null
 printf 'ARCH-tRun-1 builds its lane\n\nPass: ARCH-tRun-1\n' > "$CCM"
 out=$(run --check-commit "$CCM"); rc=$?
-same "--check-commit refuses an undeclared staged path, exit code" "$rc" "1"
-hit  "$out" "pass ARCH-tRun-1 stages paths outside the set it declared before dispatch, and the declaration can still be widened because the pass has not committed: ${PFX}stray.sh"
-hit  "$out" "--dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh --writes ${PFX}stray.sh"
+same "--check-commit refuses an undeclared staged path another pass holds, exit code" "$rc" "1"
+hit  "$out" "pass ARCH-tRun-1 stages paths outside the set it declared before dispatch, and each of these is held: ${PFX}stray.sh (declared by ARCH-tRun-3)"
+miss "$out" "--dispatch tRun"
 # AC3: the run-state file and a declared generated output are not the pass's writes
 git rm -q --cached ${PFX}stray.sh; rm -f ${PFX}stray.sh
 # a REAL run-state line: a bare trailing newline is already forgiven by the gen-region compare, so it
@@ -10120,7 +10122,8 @@ rm -f "$CCM"
 
 # ---- --check-commit, closing review r1: the shapes round 1 found graded differently at commit time
 # ---- and at the close, and the subtractions and the hook that had no arm. One setup per arm group:
-# ---- a bound run, ARCH-tRun-1 dispatched open on `a.sh`, and three committed files the arms move.
+# ---- a bound run, ARCH-tRun-1 dispatched open on `a.sh`, ARCH-tRun-3 open on the strays the refusing
+# ---- arms stage and on one generated index, and three committed files the arms move.
 build_check_commit_fixture() {
   build_specced_tree
   printf '\nGENERATED_INDEXES="memory/LIVE.md:gen.py"\n' >> .unattended.conf
@@ -10130,6 +10133,7 @@ build_check_commit_fixture() {
   fixture
   run --preflight tRun --keepalive-id k1 >/dev/null
   run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh >/dev/null
+  run --dispatch tRun --pass ARCH-tRun-3 --writes ${PFX}stray.sh --writes ${PFX}old.sh --writes memory/LIVE.md >/dev/null
   git add -A >/dev/null && git commit -q -m "records: declare ARCH-tRun-1" --no-verify
 }
 CCM=$(mktemp)
@@ -10157,19 +10161,42 @@ printf 'records\n\nPass: none\nPass: ARCH-tRun-1\n' > "$CCM"
 out=$(run --check-commit "$CCM"); rc=$?
 same "--check-commit takes Pass: none beside an id as none, exit code" "$rc" "0"
 git reset -q --hard; rm -f ${PFX}stray.sh
-# closing review r2, M4: a non-ASCII staged path is named as written, never C-quoted
+# closing review r2, M4: a non-ASCII staged path is named as written, never C-quoted, here on the line
+# that admits it, since nothing holds it
 printf 'n\n' > "${PFX}café.sh"; git add -A >/dev/null
 printf 'ARCH-tRun-1 builds its lane\n\nPass: ARCH-tRun-1\n' > "$CCM"
 out=$(run --check-commit "$CCM"); rc=$?
-same "--check-commit names a non-ASCII stray path, exit code" "$rc" "1"
+same "--check-commit names a non-ASCII stray path, exit code" "$rc" "0"
 hit  "$out" "${PFX}café.sh"
-miss "$out" "\"${PFX}caf"   # git's C-quoted form; the %q of the printed command is a separate, valid spelling
+miss "$out" "\"${PFX}caf"   # git's C-quoted form
 git reset -q --hard; rm -f "${PFX}café.sh"
-# closing review r2, L2: the printed repair quotes a path holding a shell metacharacter
-printf 'b\n' > "${PFX}stray(1).sh"; git add -A >/dev/null
+# TOOL-aCountedHours-38 AC2: a path nothing holds is admitted, named on one line, with no --dispatch to
+# run; each other holder refuses, naming itself; and a closed holder holds nothing. RED-first: with a
+# test of `check_path_held` cut, that holder's arm exits 0; with the sibling reader answering no rows,
+# the two holder arms do. WHAT IT DOES NOT CHECK: the merge and the close, which their own suites grade.
+printf 'b\n' > ${PFX}free.sh; git add -A >/dev/null
 out=$(run --check-commit "$CCM"); rc=$?
-hit  "$out" "--writes ${PFX}stray\\(1\\).sh"
-git reset -q --hard; rm -f "${PFX}stray(1).sh"
+same "CH38 --check-commit admits an undeclared path nothing holds, exit code" "$rc" "0"
+hit  "$out" "unattended: --check-commit admitted path(s) ARCH-tRun-1 did not declare, held by no other open pass: ${PFX}free.sh"
+miss "$out" "--dispatch tRun"
+git reset -q --hard; rm -f ${PFX}free.sh
+printf 'd\n' >> memory/DECISIONS.md; git add -A >/dev/null
+out=$(run --check-commit "$CCM"); rc=$?
+same "CH38 --check-commit refuses an undeclared shared record, exit code" "$rc" "1"
+hit  "$out" "memory/DECISIONS.md (a shared record)"
+git reset -q --hard
+printf 'g\n' > gen.py; git add -A >/dev/null
+out=$(run --check-commit "$CCM"); rc=$?
+same "CH38 --check-commit refuses the generator of an index another pass declared, exit code" "$rc" "1"
+hit  "$out" "gen.py (the generator of memory/LIVE.md, which ARCH-tRun-3 declares)"
+git reset -q --hard; rm -f gen.py
+sed -i 's/^\*\*Status:\*\* SPECCED/**Status:** CLOSED/' memory/builds/tRun/spec/u3.md
+git add -A >/dev/null && git commit -q -m "records: the holder closed" --no-verify
+printf 'b\n' > ${PFX}stray.sh; git add -A >/dev/null
+out=$(run --check-commit "$CCM"); rc=$?
+same "CH38 --check-commit admits a path whose holder has closed, exit code" "$rc" "0"
+hit  "$out" "held by no other open pass: ${PFX}stray.sh"
+git reset -q --hard HEAD~1; rm -f ${PFX}stray.sh
 # closing review r2, M5: a CRLF message whose BODY names the open pass and whose subject does not
 printf 'lane work\r\n\r\nmentions ARCH-tRun-1 in the body\r\n' > "$CCM"
 out=$(run --check-commit "$CCM"); rc=$?
@@ -10187,8 +10214,8 @@ same "--check-commit subtracts a brief, a gen-region change and a run-state line
 # ...and the authored-line control: the same README edited outside its gen region is the pass's write
 sed -i 's/^prose$/edited prose/' memory/README.md; git add -A >/dev/null
 out=$(run --check-commit "$CCM"); rc=$?
-same "--check-commit counts an authored README line, exit code" "$rc" "1"
-hit  "$out" "memory/README.md"
+same "--check-commit reads an authored README line as the pass's write, exit code" "$rc" "0"
+hit  "$out" "held by no other open pass: memory/README.md"
 git reset -q --hard
 # M4: amending the pass commit with its trailer is not refused as a closed pass
 printf 'a\n' > ${PFX}a.sh; git add -A >/dev/null
@@ -10210,7 +10237,7 @@ miss "$out" "--dispatch tRun"
 git reset -q --hard; rm -f ${PFX}stray.sh
 # TOOL-dFreeFlow-2 AC7: the open pass's OWN deviation record, staged undeclared, is admitted by the predicate
 # check 23 and `pass_commit` ask too; another unit's record and a stray file in the same `build/` folder are
-# still refused, naming the path. Against `check_deviation_path` cut from `check_commit_message`, the first
+# the pass's writes still, so each is named on the line that admits a path nothing holds. Against `check_deviation_path` cut from `check_commit_message`, the first
 # row reds. WHAT IT DOES NOT CHECK: whether the record is well formed, which hygiene and the join grade.
 build_check_commit_fixture
 FF2_OWN=memory/builds/tRun/build/2026-12-14-build-ARCH-tRun-1-deviation-1.md
@@ -10224,8 +10251,8 @@ for FF2_P in memory/builds/tRun/build/2026-12-14-build-ARCH-tRun-2-deviation-1.m
   mkdir -p memory/builds/tRun/build
   printf 'a\n' > ${PFX}a.sh; printf '# d\n' > "$FF2_P"; git add -A >/dev/null
   out=$(run --check-commit "$CCM"); rc=$?
-  same "FF2 AC7 --check-commit refuses $FF2_P, exit code" "$rc" "1"
-  hit  "$out" "pass ARCH-tRun-1 stages paths outside the set it declared before dispatch, and the declaration can still be widened because the pass has not committed: $FF2_P"
+  same "FF2 AC7 --check-commit counts $FF2_P as undeclared and held by nothing, exit code" "$rc" "0"
+  hit  "$out" "admitted path(s) ARCH-tRun-1 did not declare, held by no other open pass: $FF2_P"
   git reset -q --hard
 done
 # M5: THE HOOK, run as git runs it - before its merge-only exit, blocking on 1 alone
@@ -10356,7 +10383,7 @@ rm -f "$CCM"
 # ---- anchor stands and the pass may write their union; a row at a later anchor is a new pass. The
 # ---- kit library's `read_pass_declarations` answers it for `--dispatch`, `--check-commit`, `--audit`
 # ---- and check 23 alike. Against the parent: (a) exits 1 naming a.sh, (b) prints no effective line,
-# ---- (c) accepts the sibling while the pass is open, and (d) exits 0.
+# ---- (c) accepts the sibling while the pass is open, and (d) names no undeclared path.
 GH39M=$(mktemp)
 build_specced_tree; run --preflight tRun --keepalive-id k1 >/dev/null
 [ -z "$PFX" ] || mkdir -p "$PFX"
@@ -10385,17 +10412,16 @@ run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh --writes ${PFX}b.sh >
 printf 'a\n' > ${PFX}a.sh; git add -A >/dev/null
 git commit -q -m "ARCH-tRun-1 builds its lane" -m "Pass: ARCH-tRun-1" --no-verify
 run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}c.sh >/dev/null
-GH39G=$(git rev-parse --short=8 HEAD)
 printf 'b\n' > ${PFX}b.sh; git add ${PFX}b.sh
 out=$(run --check-commit "$GH39M"); rc=$?
-same "GH39 (d) --check-commit grades a later anchor's row alone, exit code" "$rc" "1"
-hit  "$out" "stages paths outside the set it declared before dispatch, and the declaration can still be widened because the pass has not committed: ${PFX}b.sh; graded against the pass at $GH39G, which declares: ${PFX}c.sh — widen it"
+same "GH39 (d) --check-commit admits a path no other pass holds, exit code" "$rc" "0"
+hit  "$out" "admitted path(s) ARCH-tRun-1 did not declare, held by no other open pass: ${PFX}b.sh"
 git reset -q --hard; rm -f "$GH39M"
 # (e): ONE derivation, in the shared library, called by every reader and defined by none of them
 same "read_pass_declarations is defined exactly once, in the shared library" \
   "$(grep -c '^read_pass_declarations()' "$HERE/lib-unattended.sh")" "1"
-same "the driver's five readers call it or read_open_passes rather than parsing the rows their own way" \
-  "$(grep -v '^[[:space:]]*#' "$HERE/unattended.sh" | awk '/^read_open_passes\(\)/{s=1} !s; s&&/^}/{s=0}' | grep -cE 'read_(pass_declarations|open_passes) ')" "5"
+same "the driver's six readers call it or read_open_passes rather than parsing the rows their own way" \
+  "$(grep -v '^[[:space:]]*#' "$HERE/unattended.sh" | awk '/^read_open_passes\(\)/{s=1} !s; s&&/^}/{s=0}' | grep -cE 'read_(pass_declarations|open_passes) ')" "6"
 same "and read_open_passes itself calls it, so the two readers it serves reach the same derivation" \
   "$(grep -v '^[[:space:]]*#' "$HERE/unattended.sh" | awk '/^read_open_passes\(\)/{s=1} s; s&&/^}/{s=0}' | grep -c 'read_pass_declarations ')" "1"
 same "and so does check 23" \
@@ -10440,11 +10466,11 @@ hit  "$hk_files" "$HK_KIT/gen.sh"
 same "the fixture's commit-msg hook ran" "$([ -f "$HK_D/saw" ] && echo ran)" "ran"
 [ "$(cat "$HK_D/saw" 2>/dev/null)" = set ] \
   || echo "  (TOOL-aGraftedHelix-27 hook arm: PRECONDITION UNMET - git exported no GIT_DIR into the linked worktree's commit-msg hook, so the commit above did not exercise the environment this arm is about)"
-# ...and the printed remedy names the driver as a shell prints it, never by an absolute path
+# ...and a path the fixture's other open pass holds is refused through the hook, naming the holder
 printf 'b\n' > "$HK_WT/${PFX}stray.sh"; git -C "$HK_WT" add -A >/dev/null
 out=$(cd "$HK_WT" && git commit -q -m "ARCH-tRun-1 builds its lane" -m "Pass: ARCH-tRun-1" 2>&1); rc=$?
-same "a commit staging an undeclared path through the hook is refused" "$([ "$rc" != 0 ] && echo refused)" "refused"
-hit  "$out" "widen it, then commit again: bash ${KIT_REL}/unattended.sh --dispatch tRun --pass ARCH-tRun-1"
+same "a commit staging a held path through the hook is refused" "$([ "$rc" != 0 ] && echo refused)" "refused"
+hit  "$out" "${PFX}stray.sh (declared by ARCH-tRun-3)"
 git config --unset core.hooksPath
 git worktree remove --force "$HK_WT"; git worktree prune
 git checkout -q unit
@@ -10465,6 +10491,14 @@ jr_plain=$(cd "$JR/w1" && bash -c "$JR_CALL" _ "$JR/w1/kits/drvkit" "$JR/w1" 2>/
 jr_hook=$(cd "$JR/w1" && GIT_DIR="$JR_GD" bash -c "$JR_CALL" _ "$JR/w1/kits/drvkit" "$JR/w1" 2>/dev/null)
 same "the resolver in a linked worktree prints the fixture kit's row" "$jr_plain" "memory/ONE.md:kits/onegen/g.sh"
 same "the resolver with the worktree's GIT_DIR exported prints the same bytes" "$jr_hook" "$jr_plain"
+# TOOL-aCountedHours-38 S4: a row's `<segment>/..` is folded, and a `..` that leaves the repository is
+# kept, so no path comparison meets a spelling git never prints. RED-first: with the fold cut, both red.
+printf '[[generated]]\npath = "{memory_root}/ONE.md"\ngenerator = "../sh/g.sh"\n' > "$JR/w1/kits/onegen/kit.toml"
+same "CH38 the resolver folds a parent segment inside a row's path" \
+  "$(cd "$JR/w1" && bash -c "$JR_CALL" _ "$JR/w1/kits/drvkit" "$JR/w1" 2>/dev/null)" "memory/ONE.md:kits/sh/g.sh"
+printf '[[generated]]\npath = "{memory_root}/ONE.md"\ngenerator = "../../../x/g.sh"\n' > "$JR/w1/kits/onegen/kit.toml"
+same "CH38 the resolver keeps a parent segment that leaves the repository" \
+  "$(cd "$JR/w1" && bash -c "$JR_CALL" _ "$JR/w1/kits/drvkit" "$JR/w1" 2>/dev/null)" "memory/ONE.md:../x/g.sh"
 mkdir -p "$JR/two/other/twogen"
 printf '[[generated]]\npath = "{memory_root}/TWO.md"\ngenerator = "g2.sh"\n' > "$JR/two/other/twogen/kit.toml"
 ( cd "$JR/two" && git init -q . && git config user.email t@t.test && git config user.name t \
@@ -26869,7 +26903,11 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 4525 -> 4529 by TOOL-aCountedHours-36: its 4 region-four `same`, the status-before-history arm, each
 # unconditional, so FLOOR_SHARD_4 carries the same +4. Counted off the block's own lines; no suite ran, and its
 # RED-first observation is the close's.
-FLOOR_ASSERTIONS=4529
+# RAISED 4529 -> 4539 by TOOL-aCountedHours-38: its 11 `CH38` region-four assertions, 9 on `--check-commit` and
+# 2 on the resolver's fold, less the one arm on the `--dispatch` command that check no longer prints, each
+# unconditional, so FLOOR_SHARD_4 carries the same +10. Counted off the diff's own lines; no suite ran, and
+# their RED-first observation is the close's.
+FLOOR_ASSERTIONS=4539
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27123,7 +27161,8 @@ FLOOR_SHARD_3=505
 # RECONCILED 453 and 447 -> 464 at dBoundRoles' merge of origin/main f0320427d: 436 plus the branch's 17 and main's 11.
 # RAISED 464 -> 470 by TOOL-dSettledFork-8: the same 6 region-four park-clause assertions, see FLOOR_ASSERTIONS.
 # RAISED 470 -> 474 by TOOL-aCountedHours-36: the same 4 region-four assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_4=474
+# RAISED 474 -> 484 by TOOL-aCountedHours-38: the same net 10 region-four assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_4=484
 FLOOR_SHARD_5=293
 # RAISED 127 -> 130 by TOOL-dPlacedRequest-16: the same 3 region-six settle-over-a-tombstone assertions, see FLOOR_ASSERTIONS.
 # RAISED 130 -> 144 by TOOL-dSettledFork-8: the same 14 region-six open-decision reader assertions, see FLOOR_ASSERTIONS.

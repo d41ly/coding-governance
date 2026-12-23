@@ -40,7 +40,7 @@
 #   unattended.sh --record-round <slug> --subject <s> --audited "<ids>" --blockers <b> --highs <h> [--finding <row>]... [--sibling <unit>@rev-<n>]...   # append one spec-audit round, no run-state file needed
 #   unattended.sh --record-round <slug> --owner-stop <path>        # append the owner's stop, citing a tracked record under the build's prompts/ folder
 #   unattended.sh --chain-verdict <slug>                           # CONTINUE, STOP or HOLD, derived from that record and the roster; writes nothing
-#   unattended.sh --check-commit <message file>                    # from commit-msg: refuse an open pass's undeclared staged path
+#   unattended.sh --check-commit <message file>                    # from commit-msg: refuse an open pass's staged path another open pass holds
 #   unattended.sh --check-specs <slug> <unit> [<unit> ...]   # --dispatch's spec-file refusals, before the spec commit
 #   unattended.sh --claims [--with-key]                            # every run claim and lease on the remote: name, node or fleet tag, status, beat-age-s, verdict[, key]
 #   unattended.sh --lease acquire|renew|release|take-over|offer <kind> <name> [<sub>] [--witness <sha>] [--as <status>] [--for draw] [--to <fleet tag>[/<session>]]   # one lease of a build, unit, cadence run or request, by compare-and-swap; one line
@@ -19934,21 +19934,51 @@ check_pass_open() { # grp · unit · run-state file · declared set (space-separ
 # `check_unit_deferred` USED TO BE DEFINED HERE, and moved to `lib-unattended.sh` (TOOL-aSwiftRefusal-4)
 # so check 23 asks the release question the order gate and `read_open_passes` ask, from one definition.
 
+# THE OPEN PASSES OF EVERY OTHER UNIT, as the rows `check_path_held` reads (TOOL-aCountedHours-38). The
+# commit check and `pass-tree.sh --merge` both ask it. Run in a `$(...)`, so the caller's maps stay its
+# own. A FAILED READ OF THE SPEC FACTS EMPTIES THE MAPS: a unit with no status read is not terminal, so
+# every open declaration then holds its paths, the strict direction.
+read_sibling_declarations() { # run-state file · unit -> `<unit> <declared paths>` per open pass of another unit
+  load_spec_facts $(GIT ls-files -- "${1%/RUN.md}/spec/*.md" 2>/dev/null) >/dev/null 2>&1 || { SPEC_ST=(); SPEC_PATH=(); }
+  read_open_passes "$1" | awk -v u="$2" '
+    { k = $0; sub(/^.* dispatch · item [^ ]* /, "", k); sub(/ · reason .*$/, "", k)
+      p = $0; sub(/^.* · reason /, "", p); if (k != u) print k " " p }'
+}
+
+# WHICH OF THESE PATHS DID THE UNIT NOT DECLARE (TOOL-aCountedHours-38). The one walk of the commit check
+# and of the merge, told apart by the two object prefixes: `HEAD:` and `:` at the commit, the fork point
+# and the pass's branch at the merge. It leaves out what check 23 leaves out: the run-state file, the
+# unit's brief rows, its own deviation records, its declared paths, the generated outputs and a change
+# confined to gen regions. Check 23 keeps its own walk, since it reports each exclusion by name.
+read_undeclared_paths() { # unit · run-state file · declared paths · before prefix · after prefix; stdin: paths, one per line -> the undeclared ones
+  local p q briefs
+  briefs=$'\n'"$(read_brief_paths "${5%:}" "$1" "$2")"$'\n'
+  while IFS= read -r p; do
+    [ -n "$p" ] && [ "$p" != "$2" ] || continue
+    case "$briefs" in *$'\n'"$p"$'\n'*) continue ;; esac
+    # TOOL-dFreeFlow-2 S5 - the pass's own deviation records, forgiven as check 23 and `pass_commit` forgive them.
+    check_deviation_path "$p" "$1" "$2" && continue
+    for q in $3; do covers "$q" "$p" && continue 2; done
+    check_generated_output "$p" "${GENERATED_INDEXES:-}" && continue
+    check_gen_region_only "$4$p" "$5$p" && continue
+    printf '%s\n' "$p"
+  done
+}
+
 # --check-commit (TOOL-aWindowedPass-3): CHECK 23 AT THE ONE MOMENT ITS FINDING IS STILL REPAIRABLE.
-# A pass may widen its declaration with `--dispatch` until it commits and never after, so a close that
-# finds an undeclared write hours later can only count it. Run from the `commit-msg` hook, this reads
-# the message the commit is about to carry and the INDEX it is about to record, and refuses an open
-# pass's commit that stages a path its declarations do not cover, printing the `--dispatch` that
-# widens them. The run is the one whose branch THIS worktree has checked out (`resolve_holder_worktree`);
-# no such run is no question, exit 0 and silent. Beside code 49, not under a new one: it is the
-# declaration's own question, asked before the commit instead of after.
-# The subtractions are check 23's own: the run-state file, the unit's brief rows (`read_brief_paths`
-# over the index, which is what an empty commit argument reads), the effective generated outputs, and
-# a change confined to gen regions (`check_gen_region_only`, HEAD against the index).
+# A close that finds an undeclared write hours later can only count it. Run from the `commit-msg` hook,
+# this reads the message the commit is about to carry and the INDEX it is about to record. A path the
+# pass's declarations do not cover is ADMITTED WITH A LINE NAMING IT where nothing holds it, and refused
+# naming its holder where `check_path_held` finds one (TOOL-aCountedHours-38). The run is the one whose
+# branch THIS worktree has checked out (`resolve_holder_worktree`); no such run is no question, exit 0 and
+# silent. Beside code 49, not under a new one: it is the declaration's own question, asked before the
+# commit instead of after.
+# The subtractions are check 23's own, made by `read_undeclared_paths` over HEAD and the index, whose
+# empty commit argument is what `read_brief_paths` reads the index by.
 # WHAT IT DOES NOT CHECK: a `--no-verify` commit never reaches it, and `Pass: none` is taken at its
 # word. Check 23 still grades both at the close.
 check_commit_message() { # commit message file
-  local msg="$1" f rel="" ref slug trl subj rows r d o u decl graded st p q ok uncov uncovl briefs cmd kd head py _fk_re _fk_a _at _arc _ae
+  local msg="$1" f rel="" ref slug trl subj rows r d o u decl graded st p uncov held sibs kd head py _fk_re _fk_a _at _arc _ae
   local -a _fk_st=()
   [ -f "$msg" ] || { fail 49 "--check-commit was given no readable commit message file: ${msg:-(none)}"; return 1; }
   # It runs on EVERY commit, so the candidates are narrowed by one grep for this branch's ref before
@@ -20079,9 +20109,9 @@ check_commit_message() { # commit message file
       return 1
     fi
     # TOOL-dWitnessedBar-21 S4 - A FIX PASS'S KEEPS, before the walk's undeclared-path refusal, so a
-    # staged kept file meets the route and never a widening command the keeps would refuse. Only a
-    # key holding a `fix-of` row loads the spec facts and spawns the module; any other commit asks git
-    # nothing more than this one grep.
+    # staged kept file meets the route and is never admitted as a path nobody holds. Only a
+    # key holding a `fix-of` row loads the spec facts and spawns the module here; any other commit asks
+    # git nothing more than this one grep.
     _fk_re=$'\n''o '"$u"' ([0-9a-f]+) '
     if [[ $'\n'"$rows" =~ $_fk_re ]]; then
       _fk_a=${BASH_REMATCH[1]}
@@ -20091,41 +20121,28 @@ check_commit_message() { # commit message file
         check_fix_keeps --check-commit "$rel" "$_fk_a $u" "" "" "${SPEC_PATH[$u]:-}" "${_fk_st[@]}" || return 1
       fi
     fi
-    briefs=$'\n'"$(read_brief_paths "" "$u" "$rel")"$'\n'
-    uncov=""; uncovl=""
     printf '%s\n' "$st" > "$CC_TMP"
-    while IFS= read -r p; do
-      [ -n "$p" ] || continue
-      [ "$p" = "$rel" ] && continue
-      case "$briefs" in *$'\n'"$p"$'\n'*) continue ;; esac
-      # TOOL-dFreeFlow-2 S5 - the pass's own deviation records, forgiven as check 23 and `pass_commit` forgive them.
-      check_deviation_path "$p" "$u" "$rel" && continue
-      ok=0
-      for q in $decl; do covers "$q" "$p" && { ok=1; break; }; done
-      for q in ${GENERATED_INDEXES:-}; do [ "$ok" = 1 ] && break; covers "${q%%:*}" "$p" && ok=1; done
-      [ "$ok" = 1 ] && continue
-      check_gen_region_only "HEAD:$p" ":$p" && continue
-      uncov="$uncov $p"; uncovl="$uncovl$p"$'\n'
-    done < "$CC_TMP"
+    uncov=$(read_undeclared_paths "$u" "$rel" "$decl" "HEAD:" ":" < "$CC_TMP")
+    [ -n "$uncov" ] || continue
     # A UNIT WHOSE ROWS ARE ALL REOPENED (`O`) HAS COMMITTED: HEAD is its pass commit and this is an amend
     # of it (TOOL-aWindowedPass-6). A widening `--dispatch` would anchor at the commit the amend
     # replaces, a row check 23 never grades, so no widening is offered - only the repairs it honours.
-    if [ -n "$uncov" ] && [ -z "$(printf '%s\n' "$rows" | awk -v u="$u" '$1 == "o" && $2 == u { print "y"; exit }')" ]; then
-      fail 49 "--check-commit: pass $u has committed - HEAD is its pass commit, so this is an amend - and it stages paths outside the set it declared before dispatch:$uncov; $graded. An amend cannot widen a committed pass: unstage those paths, or commit them as a new commit after a fresh --dispatch for them"
+    if [ -z "$(printf '%s\n' "$rows" | awk -v u="$u" '$1 == "o" && $2 == u { print "y"; exit }')" ]; then
+      fail 49 "--check-commit: pass $u has committed - HEAD is its pass commit, so this is an amend - and it stages paths outside the set it declared before dispatch: ${uncov//$'\n'/ }; $graded. An amend cannot widen a committed pass: unstage those paths, or commit them as a new commit after a fresh --dispatch for them"
       return 1
     fi
-    if [ -n "$uncov" ]; then
-      # SHELL-QUOTED, so the printed command runs as the argv it names (closing review r1, L1).
-      printf -v cmd 'bash %q --dispatch %q --pass %q' "$kd/unattended.sh" "$slug" "$u"
-      # ONE PATH PER LINE, never word-split or globbed: a staged `app/[id]/x` must not expand to a file it
-      # happens to match (closing review r2, L2). The recorded declaration holds no glob character.
-      { printf '%s\n' $decl; printf '%s' "$uncovl"; } | awk 'NF && !s[$0]++' > "$CC_TMP"
-      while IFS= read -r q; do
-        [ -n "$q" ] && printf -v cmd '%s --writes %q' "$cmd" "$q"
-      done < "$CC_TMP"
-      fail 49 "--check-commit: pass $u stages paths outside the set it declared before dispatch, and the declaration can still be widened because the pass has not committed:$uncov; $graded — widen it, then commit again: $cmd"
+    # HELD OR FREE (TOOL-aCountedHours-38). The open passes are read here, once, and only for a commit that
+    # stages an undeclared path. No `--dispatch` is offered: a free path needs none, and a held one must wait.
+    sibs=$(read_sibling_declarations "$rel" "$u"); held=""
+    printf '%s\n' "$uncov" > "$CC_TMP"
+    while IFS= read -r p; do
+      check_path_held "$p" "$sibs" "${SHARED_RECORDS:-}" "${GENERATED_INDEXES:-}" && held="$held $p ($_ph)"
+    done < "$CC_TMP"
+    if [ -n "$held" ]; then
+      fail 49 "--check-commit: pass $u stages paths outside the set it declared before dispatch, and each of these is held:$held; $graded. Take the path out of this commit, or commit it after its holder has closed"
       return 1
     fi
+    echo "unattended: --check-commit admitted path(s) $u did not declare, held by no other open pass: ${uncov//$'\n'/ }"
   done
   # THE COMMIT CHECK'S WITNESS (TOOL-dWitnessedBar-2 S4), on its one admitting path for a commit whose
   # Pass: trailer names an open dispatched pass: the message gains `Commit-Checked:
@@ -20954,21 +20971,6 @@ verb_dispatch() { # slug · unit · writes...
   if [ -z "$_sibothers" ]; then
     echo "unattended: dispatch — no sibling pass is open, so condition 1 is a proof over an empty set for $unit" >&2
   fi
-  # THE GENERATOR KEYS BY WHERE IT IS, as well as by how it is spelled (TOOL-aRepatriatedFork-24 S4,
-  # the owner's F2 (a)). A conf seeded before the adopter stamped paths names the AUTHORING repo's
-  # prefix, and it is adopter-owned after that first write. At any other prefix that spelling names no
-  # file, the real generator never matched it, and this refusal could not fire. When the declared path
-  # names nothing, the ONE tracked file ending in its `<dir>/<file>` keys too. The declared spelling
-  # still keys, so nothing that refused before can stop refusing; two tracked candidates key neither.
-  resolve_generator() { # declared generator -> its spelling, then the tracked file it resolves to when that differs
-    local _g _t _hit
-    normpath "$1" >/dev/null; _g=$_np; printf '%s\n' "$_g"
-    [ -e "$ROOT/$_g" ] && return 0
-    case "$_g" in */*) _t=${_g%/*}; _t="${_t##*/}/${_g##*/}" ;; *) return 0 ;; esac
-    _hit=$(git -C "$ROOT" ls-files -- "$_t" "*/$_t" 2>/dev/null)
-    case "$_hit" in *"
-"*|"") ;; *) printf '%s\n' "$_hit" ;; esac
-  }
   for pair in ${GENERATED_INDEXES:-}; do
     idx=${pair%%:*}; gen=${pair#*:}
     [ "$idx" = "$pair" ] && continue

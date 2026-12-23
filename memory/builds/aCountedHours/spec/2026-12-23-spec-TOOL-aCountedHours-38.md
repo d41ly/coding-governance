@@ -8,6 +8,11 @@
 |---|---|---|
 | [2026-12-22-build-TOOL-aCountedHours-2-concept-tests-instruments.md](../build/2026-12-22-build-TOOL-aCountedHours-2-concept-tests-instruments.md) | research | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-39 |
 | [2026-12-22-build-TOOL-aCountedHours-2-research-concept-tests.md](../build/2026-12-22-build-TOOL-aCountedHours-2-research-concept-tests.md) | research | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-39 |
+| [2026-12-23-build-TOOL-aCountedHours-38-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aCountedHours-38-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-aCountedHours-38-deviation-27.md](../build/2026-12-23-build-TOOL-aCountedHours-38-deviation-27.md) | deviation | — |
+| [2026-12-23-build-TOOL-aCountedHours-38-deviation-28.md](../build/2026-12-23-build-TOOL-aCountedHours-38-deviation-28.md) | deviation | — |
+| [2026-12-23-build-TOOL-aCountedHours-38-deviation-29.md](../build/2026-12-23-build-TOOL-aCountedHours-38-deviation-29.md) | deviation | — |
+| [2026-12-23-build-TOOL-aCountedHours-38-widen-11.md](../build/2026-12-23-build-TOOL-aCountedHours-38-widen-11.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-36-brief.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-36-brief.md) | research | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-39 |
 
 <!-- /gen:spec-records -->

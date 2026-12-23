@@ -289,23 +289,25 @@ const PROMPTS = {
     "slots": []
   },
   "harness.unattended-unit.steps-own": {
-    "text": "The main loop declared this pass's write set with --dispatch and recorded this brief with --brief, on the run's branch at `{pass-base}`, the commit you reset to, so you call neither: both write the run-state file, which a pass running beside another must not touch. The declared write set is `{writes}`. Write no path outside it. Where you need one, stop, restore every path you changed, commit nothing, and return committed:false with a why naming each such path: a declaration widens only before its pass commits, and only the main loop may widen this one.\n{pass-base}\n{writes}",
+    "text": "The main loop declared this pass's write set with --dispatch and recorded this brief with --brief, on the run's branch at `{pass-base}`, the commit you reset to, so you call neither: both write the run-state file, which a pass running beside another must not touch. The declared write set is `{writes}`.\nWrite a path outside the declared set only where the change needs it and nothing holds it, and look it up before you write it. `{build-folder}RUN.md` in this tree names each dispatched unit and its paths on a ` dispatch · item ` row. A path is held where the row of another unit covers it and that unit's spec reads neither CLOSED nor WONTDO, where it is a shared record, or where it is the generator of an index such a row names. A generated file needs no declaration. A unit dispatched later is not in that file, so the merge may still refuse the path.\nWhere a path you need is held, stop, restore every path you changed, commit nothing, and return committed:false with a why naming each such path and its holder.\n{pass-base}\n{writes}\n{build-folder}",
     "slots": [
       "pass-base",
-      "writes"
+      "writes",
+      "build-folder"
     ]
   },
   "harness.unattended-unit.steps-own-recorded": {
-    "text": "The main loop declared this pass's write set with --dispatch and recorded this brief with --brief, on the run's branch at `{pass-base}`, the commit you reset to, so you call neither: both write the run-state file, which a pass running beside another must not touch. The declared write set is `{writes}`.\nWrite no path outside it but this unit's own deviation records, `{record-prefix}build/<date>-build-{unit-id}-deviation-<n>.md`. Where you need one, stop, restore every path you changed, commit nothing, and return committed:false with a why naming each such path: a declaration widens only before its pass commits, and only the main loop may widen this one.\n{pass-base}\n{writes}\n{record-prefix}\n{unit-id}",
+    "text": "The main loop declared this pass's write set with --dispatch and recorded this brief with --brief, on the run's branch at `{pass-base}`, the commit you reset to, so you call neither: both write the run-state file, which a pass running beside another must not touch. The declared write set is `{writes}`.\nThis unit's own deviation records, `{record-prefix}build/<date>-build-{unit-id}-deviation-<n>.md`, need no declaration.\nWrite a path outside the declared set only where the change needs it and nothing holds it, and look it up before you write it. `{build-folder}RUN.md` in this tree names each dispatched unit and its paths on a ` dispatch · item ` row. A path is held where the row of another unit covers it and that unit's spec reads neither CLOSED nor WONTDO, where it is a shared record, or where it is the generator of an index such a row names. A generated file needs no declaration. A unit dispatched later is not in that file, so the merge may still refuse the path.\nWhere a path you need is held, stop, restore every path you changed, commit nothing, and return committed:false with a why naming each such path and its holder.\n{pass-base}\n{writes}\n{record-prefix}\n{unit-id}\n{build-folder}",
     "slots": [
       "pass-base",
       "writes",
       "record-prefix",
-      "unit-id"
+      "unit-id",
+      "build-folder"
     ]
   },
   "harness.unattended-unit.steps-recorded": {
-    "text": "The main loop declared this unit's write set with `{driver} --dispatch {slug} --pass {unit-id} --writes <path>` before it spawned you, naming every path under the spec's Files touched estimate and every `New arm:` suite path in its Gates section: the first whitespace-delimited token of each `New arm:` line's first field, after one interpreter word, one trailing comma stripped, when it is a path of two or more segments (`design_lib.derive_arm_suite_path`), since --dispatch reads the paths its caller passes and no spec.\nBefore you write a path outside that set, declare it with the same command, naming only the paths you add. A REFUSAL FROM IT IS BINDING — read it and stop. ITS SILENCE IS NOT A CLEARANCE: it refuses this unit only for having no tracked spec or a THIN one, plus the shape of the paths you declared; its ORDER gate runs only where this unit AND the blocking sibling both carry an `order` verb, and a sibling that merely declared a dispatch stops blocking whether or not it was ever built. Order is the parent roster you were dispatched from, not something this verb proves.\nRecord what you were handed with `{driver} --brief {slug} --unit {unit-id} --path {brief}`.\n{driver}\n{slug}\n{unit-id}\n{brief}",
+    "text": "The main loop declared this unit's write set with `{driver} --dispatch {slug} --pass {unit-id} --writes <path>` before it spawned you, naming every path under the spec's Files touched estimate and every `New arm:` suite path in its Gates section: the first whitespace-delimited token of each `New arm:` line's first field, after one interpreter word, one trailing comma stripped, when it is a path of two or more segments (`design_lib.derive_arm_suite_path`), since --dispatch reads the paths its caller passes and no spec.\nWrite a path outside that set only where the change needs it, and declare nothing for it. The commit check names such a path and admits it, or refuses it naming its holder: another open unit that declared it, a shared record, or the generator of an index another open unit declared. A REFUSAL FROM IT IS BINDING. A generated file needs no declaration. Where a path is held, stop, restore every path you changed, commit nothing, and return committed:false with a why naming each such path and its holder. Order is the parent roster you were dispatched from, not something this check proves.\nRecord what you were handed with `{driver} --brief {slug} --unit {unit-id} --path {brief}`.\n{driver}\n{slug}\n{unit-id}\n{brief}",
     "slots": [
       "driver",
       "slug",
@@ -561,6 +563,7 @@ if (divergence === 'proceed-recorded' && !(BUILD_FOLDER && BUILD_FOLDER[2])) {
       JSON.stringify(cfg.specPath) + '.',
   )
 }
+const buildDir = BUILD_FOLDER ? BUILD_FOLDER[1] : ''
 const recordPrefix = divergence === 'proceed-recorded' ? BUILD_FOLDER[1] : ''
 // One record path of this unit in its own build, and the whole joined list of them, one per line.
 const RECORD_ONE = recordPrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + 'build/[0-9]{4}-[0-9]{2}-[0-9]{2}-build-' +
@@ -651,8 +654,11 @@ const DRIVER_STEPS =
       // named by the shape the return's `deviations` is graded by; under `hand-back` the section below.
       ? renderHarnessPrompt('harness.unattended-unit.steps-own-recorded', {
         'pass-base': cfg.passBase, writes: cfg.writes, 'record-prefix': recordPrefix, 'unit-id': cfg.unitId,
+        'build-folder': buildDir,
       })
-      : renderHarnessPrompt('harness.unattended-unit.steps-own', { 'pass-base': cfg.passBase, writes: cfg.writes }))
+      : renderHarnessPrompt('harness.unattended-unit.steps-own', {
+        'pass-base': cfg.passBase, writes: cfg.writes, 'build-folder': buildDir,
+      }))
     : renderHarnessPrompt('harness.unattended-unit.steps-recorded', {
       driver: cfg.driver, slug: cfg.slug, 'unit-id': cfg.unitId, brief: cfg.briefPath,
     })
@@ -787,7 +793,6 @@ const passFrom = cfg.passBase !== undefined ? cfg.passBase
     String(r.sha || '').indexOf(r.base) !== 0 && r.base.indexOf(String(r.sha || '')) !== 0 ? r.base : ''
 // The pass commit where the builder's `sha` has the commit shape, else ''.
 const passSha = r && typeof r.sha === 'string' && COMMIT_SHAPE.test(r.sha) ? r.sha : ''
-const buildDir = BUILD_FOLDER ? BUILD_FOLDER[1] : ''
 // TOOL-dFreeFlow-3 S4 - THE FOLD ORDER, on a committed return with a shaped `sha` inside a build folder.
 // Its record list is derived from the pass's own commits, never from the builder's `deviations`, so a
 // record committed under either `divergence` value is folded. The fold record's Goal opens `FOLD:`, not

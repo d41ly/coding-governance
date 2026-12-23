@@ -30,6 +30,8 @@
 # check 24's `check 24 EXCLUDED` and `check 24 exclusion UNAVAILABLE`, over the same predicate
 # (TOOL-dFinishedRecord-1), and check 23's `check 23 SOLO` line with its run's graded-and-overlapped count, an undeclared write the
 # check found and did not count because its pass overlapped no sibling (TOOL-aWindowedPass-1), its
+# `check 23 UNHELD` line, one it did not count because no pass open beside it held the path
+# (TOOL-aCountedHours-38), its
 # `check 23 OTHER RUN` and `check 23 UNBOUND` lines, counted writes of a run this tree does not drive
 # (TOOL-aWindowedPass-5), and its `check 23 fleet` line, which reports the whole fleet's
 # undeclared-write count and never fails the leg (TOOL-dUnstuckLanding-17, TOOL-aMendedFleet-92). They are not skips. An exclusion is a positive
@@ -4547,6 +4549,37 @@ check_generated_render() { # commit · path -> 0, printing what generated it, wh
   check_gen_region_only "$1^:$2" "$1:$2" || return 1
   printf 'a change inside its gen regions only'
 }
+# ---- WAS AN UNDECLARED WRITE HELD WHEN IT LANDED (TOOL-aCountedHours-38). The commit check and the pass
+# ---- tree's merge admit such a path where nothing holds it, so counting it here on the overlap alone
+# ---- would red a run nothing could then repair. This asks what those two asked, at the same moment: the
+# ---- LANDING, the first commit on HEAD's first-parent line that holds the pass commit, and P, its first
+# ---- parent. The landing is found by following first parents through the pass commit's descendants, since
+# ---- `--first-parent` beside `--ancestry-path` finds nothing for a commit below a merged branch's tip. Then:
+# ----   - the siblings still open are the rows whose window end is not in P's history;
+# ----   - `check_path_held`, the predicate the other two ask, answers over those rows;
+# ----   - a path P's side changed since the two lines forked was written side by side, which the merge refuses.
+# ---- WHAT THIS DOES NOT SEE: a status the commit check read from an uncommitted spec.
+scan_held_writes() { # pass commit · range base · rows `<window end> <unit> <declared paths>` · paths -> _sh_held, each path with its holder, and _sh_free
+  local _p _r _open="" _hist _side
+  _sh_held=""; _sh_free=""
+  _p=$(GIT rev-list --ancestry-path --parents "$1..HEAD" 2>/dev/null | awk -v c="$1" '
+    NR == 1 { at = $1 } { up[$1] = $2 }
+    END { if (NR == 0) exit; while (up[at] in up) at = up[at]; if (up[at] != c) print up[at] }')
+  [ -n "$_p" ] || _p="$1^"
+  _hist=$'\n'$(GIT rev-list "$2..$_p" 2>/dev/null)
+  while IFS= read -r _r; do
+    [ -n "$_r" ] || continue
+    case "$_hist" in *$'\n'"${_r%% *}"*) ;; *) _open="$_open${_r#* }"$'\n' ;; esac
+  done <<<"$3"
+  _side=$'\n'$(GIT -c core.quotePath=false diff --name-only --no-renames "$1...$_p" 2>/dev/null)$'\n'
+  for _p in $4; do
+    if check_path_held "$_p" "${_open%$'\n'}" "${SHARED_RECORDS:-}" "${GENERATED_INDEXES:-}"; then _sh_held="$_sh_held $_p ($_ph)"
+    else case "$_side" in
+      *$'\n'"$_p"$'\n'*) _sh_held="$_sh_held $_p (changed on the run's branch while the pass ran)" ;;
+      *) _sh_free="$_sh_free $_p" ;;
+    esac; fi
+  done
+}
 ds_fleet_n=0; ds_graded=0; ds_unavail=0; ds_records=0; ds_fleet_over=""
 # DS_HEAD_REF, the run this tree drives, is read once beside ADV_HEAD_OK above.
 # ---- THE BUDGET IS READ BEFORE THE LOOP (TOOL-dUnstuckLanding-17 S7/S8), because the run this tree
@@ -4616,6 +4649,7 @@ for f in $RUNS; do
   # THIS RECORD'S TWO COUNTS: every over-declared pass, for the fleet line, and the ones the budget
   # grades, which in RANGE mode leaves out a pass whose pass commit is on the advertised tip.
   ds_records=$((ds_records + 1)); ds_rec_all=0; ds_rec_n=0; ds_rec_lines=""
+  unset ds_decls; declare -A ds_decls=()
   while IFS= read -r dsrow; do
     [ -n "$dsrow" ] || continue
     dsitem=${dsrow#* dispatch · item }; dsitem=${dsitem%% · reason *}
@@ -4689,7 +4723,7 @@ for f in $RUNS; do
     # next anchor, else open. Recorded for EVERY row that reaches here, graded or not, because a pass
     # that never committed was still running beside whatever was dispatched after it.
     dsend=${dshit:-$dstop}; [ "$dsend" = HEAD ] && dsend=-
-    ds_win="$ds_win$dsgrp $dsend $dsunit"$'\n'
+    ds_win="$ds_win$dsgrp $dsend $dsunit"$'\n'; ds_decls["$dsgrp $dsunit"]=$dsdecl
     # ABSORB commits inside this window, each reported ONCE per run however many windows hold it.
     while IFS=$'\t' read -r dsah dsas; do
       [ -n "$dsah" ] || continue
@@ -4808,6 +4842,9 @@ DSROWS
   # ---- total order on a partial one, which can only widen a window. A run whose base does not resolve
   # ---- cannot be placed, and then every graded pass counts as overlapped, the verdict before this unit
   # ---- — even a single-unit run, so an unplaceable record is graded exactly as it was.
+  # ---- AND OF THOSE, ONLY A WRITE TO A PATH THAT WAS HELD (TOOL-aCountedHours-38), which
+  # ---- `scan_held_writes` answers over every overlapping sibling; the rest is reported as UNHELD. A
+  # ---- record whose base does not resolve is not asked, and every undeclared write of it is counted.
   unset dspos; declare -A dspos=(); dsposok=0
   fact_of "$f" base >/dev/null; dsbase=$_fact_of
   if [ -z "$dsbase" ] || ! check_rev "$dsbase"; then
@@ -4826,7 +4863,7 @@ DSROWS
   ds_run_over=0; ds_run_solo=0
   while read -r dpa dpe dpu dpout; do
     [ -n "$dpa" ] || continue
-    dsov=1
+    dsov=1; dssibs=""
     if [ "$dsposok" = 2 ]; then
       dsov=0
     elif [ "$dsposok" = 1 ]; then
@@ -4837,7 +4874,9 @@ DSROWS
         dsb=${dspos[${dwa:0:8}]:-0}
         if [ "$dwe" = - ]; then dsg=999999999; else dsg=${dspos[${dwe:0:8}]:-999999999}; fi
         if { [ "$dsa" -le "$dsb" ] && [ "$dsb" -lt "$dse" ]; } || { [ "$dsb" -le "$dsa" ] && [ "$dsa" -lt "$dsg" ]; }; then
-          dsov=1; break
+          dsov=1
+          [ -n "$dpout" ] || break
+          dssibs="$dssibs$dwe $dwu ${ds_decls["$dwa $dwu"]:-}"$'\n'
         fi
       done <<DSWIN
 $ds_win
@@ -4845,6 +4884,14 @@ DSWIN
     fi
     [ "$dsov" = 1 ] && ds_run_over=$((ds_run_over + 1))
     [ -n "$dpout" ] || continue
+    if [ -n "$dssibs" ]; then
+      # A PLAIN COMMAND: its two answers are globals, and the predicate remembers the generators it resolved.
+      scan_held_writes "$dpe" "$dsbase" "${dssibs%$'\n'}" "$dpout"
+      # DEFAULT CHANNEL, for SOLO's reason below: an uncounted write changed the verdict.
+      [ -z "$_sh_free" ] || printf 'unattended: check 23 UNHELD %s at %s wrote%s in %s — outside its declaration, and no pass open beside it held them, so the write is reported, not counted\n' "$dpu" "$dpe" "$_sh_free" "$f"
+      [ -n "$_sh_held" ] || continue
+      dpout=${_sh_held# }
+    fi
     ds_line="$dpu at $dpe wrote $dpout in $f"
     if [ "$dsov" = 1 ]; then
       # THE FINDING NO LONGER PRINTS ITSELF ON STDOUT. It is COUNTED, and the budget below decides
