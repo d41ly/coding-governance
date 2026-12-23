@@ -976,7 +976,7 @@ def read_script(row, common):
         copy = re.match(r"[^\\/]+\.[0-9]+[\\/](.+)", path[len(common) + 1:])
         return (common, copy[1].replace("\\", "/")) \
             if copy and os.path.normcase(path).startswith(common + os.sep) else None
-    top = path =os.path.abspath(path)
+    top = path = os.path.abspath(path)
     while not os.path.lexists(os.path.join(top, ".git")):
         if top == os.path.dirname(top):
             return None

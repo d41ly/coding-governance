@@ -110,7 +110,7 @@ tools/run-gates/profile_bar.test.sh	357	b2f64d07b37ddad277fa13d3e43392536127cf67
 tools/run-gates/run-gates.evidence.test.sh	3087	46f0aa3f9365bfec48d54e7c24467d8665edbf0e	widened:2026-12-23-build-TOOL-aLeashedReaper-1-widen-3
 tools/run-gates/run-gates.gov.test.sh	853	d7c4a67399ed2dbeaad06ad17bf622a158816295	widened:2026-11-21-build-TOOL-dWitnessedBar-90-widen-25
 tools/run-gates/run-gates.runlog.test.sh	1048	ae3ba28ea51052e9e1bd07e5bf00619bd68071a2	widened:2026-12-03-build-TOOL-aMendedHold-24-widen-5
-tools/run-gates/run-gates.sh	4152fe5b9729be0d783c983b9e0b09063fa80f01b50b	widened:2026-12-23-build-TOOL-aLeashedReaper-1-widen-1
+tools/run-gates/run-gates.sh	4152	fe5b9729be0d783c983b9e0b09063fa80f01b50b	widened:2026-12-23-build-TOOL-aLeashedReaper-1-widen-1
 tools/run-gates/run-gates.test.sh	3972	46f0aa3f9365bfec48d54e7c24467d8665edbf0e	widened:2026-12-23-build-TOOL-aLeashedReaper-1-widen-3
 tools/run-gates/run-gates.turnstile.test.sh	1263	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/run-gates/run-held-wsl.sh	375	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
