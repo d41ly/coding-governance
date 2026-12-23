@@ -70,19 +70,19 @@ ids TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShel
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-dMendedShelf-1 — the shell-write scan reads comments, escapes and here-strings before it pairs quotes](spec/2026-12-23-spec-TOOL-dMendedShelf-1.md) | 1 | 2 | CLOSED | rev-3 | 2026-12-23 |
-| [TOOL-dMendedShelf-10 — the tier2-review prompts keep the tokens their readers join on, and the suite reaches its floor](spec/2026-12-23-spec-TOOL-dMendedShelf-10.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
+| [TOOL-dMendedShelf-10 — the tier2-review prompts keep the tokens their readers join on, and the suite reaches its floor](spec/2026-12-23-spec-TOOL-dMendedShelf-10.md) | 1 | 2 | CLOSED | rev-3 | 2026-12-23 |
 | [TOOL-dMendedShelf-11 — the foreign-prefix parity suite declares every row that runs whole](spec/2026-12-23-spec-TOOL-dMendedShelf-11.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
-| [TOOL-dMendedShelf-3 — the check-wiring self-test's red arms re-grounded on the shipped fragments and the receipt resolver](spec/2026-12-23-spec-TOOL-dMendedShelf-3.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
-| [TOOL-dMendedShelf-4 — the govkit self-test's fragment-wiring fixture creates the directory it copies into](spec/2026-12-23-spec-TOOL-dMendedShelf-4.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-23 |
-| [TOOL-dMendedShelf-5 — a counted pin's upgrade step makes the home directory its seed needs](spec/2026-12-23-spec-TOOL-dMendedShelf-5.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-23 |
-| [TOOL-dMendedShelf-6 — the map's JS comment strip reads strings, and the remedy arm reads the README rule as built](spec/2026-12-23-spec-TOOL-dMendedShelf-6.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-23 |
-| [TOOL-dMendedShelf-7 — the playbook pins fixture spells its kit paths through the derived prefix](spec/2026-12-23-spec-TOOL-dMendedShelf-7.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
-| [TOOL-dMendedShelf-8 — the annotations and review-replay fixture repositories open on `main`](spec/2026-12-23-spec-TOOL-dMendedShelf-8.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-23 |
-| [TOOL-dMendedShelf-9 — the roles adopter self-test's arm 31 fixture carries the memory-tree modules its reader loads, and arm 36 is re-grounded](spec/2026-12-23-spec-TOOL-dMendedShelf-9.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
+| [TOOL-dMendedShelf-3 — the check-wiring self-test's red arms re-grounded on the shipped fragments and the receipt resolver](spec/2026-12-23-spec-TOOL-dMendedShelf-3.md) | 1 | 2 | CLOSED | rev-3 | 2026-12-23 |
+| [TOOL-dMendedShelf-4 — the govkit self-test's fragment-wiring fixture creates the directory it copies into](spec/2026-12-23-spec-TOOL-dMendedShelf-4.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
+| [TOOL-dMendedShelf-5 — a counted pin's upgrade step makes the home directory its seed needs](spec/2026-12-23-spec-TOOL-dMendedShelf-5.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
+| [TOOL-dMendedShelf-6 — the map's JS comment strip reads strings, and the remedy arm reads the README rule as built](spec/2026-12-23-spec-TOOL-dMendedShelf-6.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
+| [TOOL-dMendedShelf-7 — the playbook pins fixture spells its kit paths through the derived prefix](spec/2026-12-23-spec-TOOL-dMendedShelf-7.md) | 1 | 2 | CLOSED | rev-3 | 2026-12-23 |
+| [TOOL-dMendedShelf-8 — the annotations and review-replay fixture repositories open on `main`](spec/2026-12-23-spec-TOOL-dMendedShelf-8.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
+| [TOOL-dMendedShelf-9 — the roles adopter self-test's arm 31 fixture carries the memory-tree modules its reader loads, and arm 36 is re-grounded](spec/2026-12-23-spec-TOOL-dMendedShelf-9.md) | 1 | 2 | CLOSED | rev-3 | 2026-12-23 |
 | [TOOL-dMendedShelf-2 — the scratch-guard self-test's red arms re-grounded on the hook as it stands, and its unbound `sgg_rc` fixed](spec/2026-12-23-spec-TOOL-dMendedShelf-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 65 bound to this build, across 3 record folder(s).
+Records: 89 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -111,7 +111,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-dMendedShelf-9-revision.md`, `2026-12-23-prompt-TOOL-dMendedShelf-9-2-spec-writer.md` and 23 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-dMendedShelf-9-revision.md`, `2026-12-23-prompt-TOOL-dMendedShelf-9-fold.md` and 47 more under prompts/ |
 | deviation | `2026-12-23-build-TOOL-dMendedShelf-9-deviation-20.md`, `2026-12-23-build-TOOL-dMendedShelf-9-deviation-19.md` and 21 more under build/ |
 | widen | `2026-12-23-build-TOOL-dMendedShelf-3-widen-6.md`, `2026-12-23-build-TOOL-dMendedShelf-3-widen-5.md` and 4 more under build/ |
 | logs | `2026-12-23-build-TOOL-dMendedShelf-9-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-dMendedShelf-8-1-acceptance-ledger.md` and 9 more under build/ |

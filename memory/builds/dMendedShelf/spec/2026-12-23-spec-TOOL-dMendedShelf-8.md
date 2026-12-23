@@ -1,6 +1,6 @@
 # TOOL-dMendedShelf-8 — the annotations and review-replay fixture repositories open on `main`
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes DEPL-dBlankedReceipt-11 DEPL-dBlankedReceipt-7
+**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes DEPL-dBlankedReceipt-11 DEPL-dBlankedReceipt-7
 
 <!-- gen:spec-records -->
 
@@ -9,6 +9,9 @@
 | [2026-12-23-build-TOOL-dMendedShelf-8-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dMendedShelf-8-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-dMendedShelf-8-deviation-11.md](../build/2026-12-23-build-TOOL-dMendedShelf-8-deviation-11.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md) | research | TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11 |
+| [2026-12-23-prompt-TOOL-dMendedShelf-8-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-8-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-8-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-8-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-8-fold.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-8-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -65,7 +68,8 @@ PINNED to its blob.
 - `tools/memory-tree/annotations.py` — S1, at `tools/memory-tree/annotations.py@26f2d4e9:1099`
 - `tools/workflows/replay_scorer.py` — S2, at `tools/workflows/replay_scorer.py@5633e5eb:1889`,
   `:2252` and `:2316`
-- the version constants of the two kits, as the kit epoch leg asks
+- no version constant moves on the branch: `KIT_MEMORY_TREE_VERSION` and the review-harness version
+  line stay as BASE holds them, and the lander mints both at landing (`tools/push-main.sh@fab863cb:27`)
 
 ### Alternatives rejected
 
@@ -113,6 +117,8 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-23 · §4 Files touched · folds `2026-12-23-build-TOOL-dMendedShelf-8-deviation-11`;
+  no kit version constant moves on the branch, because the lander mints both at landing.
 
 ## 10. Reuse audit
 

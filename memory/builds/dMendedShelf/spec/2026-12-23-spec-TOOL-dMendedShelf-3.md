@@ -1,6 +1,6 @@
 # TOOL-dMendedShelf-3 — the check-wiring self-test's red arms re-grounded on the shipped fragments and the receipt resolver
 
-**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aCarriedStop-5
+**Status:** CLOSED · rev-3 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aCarriedStop-5
 
 <!-- gen:spec-records -->
 
@@ -15,6 +15,9 @@
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md) | research | TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11 |
 | [2026-12-23-prompt-TOOL-dMendedShelf-3-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-3-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-3-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-3-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-3-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-3-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-3-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-3-4-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-3-fold.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-3-fold.md) | research | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-3-revision.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-3-revision.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -79,8 +82,8 @@ whichever class the probe gives it.
 
 ### The fixes known before the probe
 
-S1 moves `seed_runtime_kit "./${KIT_REL:-.}"` ahead of the copy, or adds `${KIT_REL:-.}` to the
-block's `mkdir -p`, as the AC13 block at line 632 does. S2 lifts `resolve_pack_table` beside
+S1 makes the AC7 block's kit directory in its own `mkdir -p` before the copy, as the AC13 block does
+on line 631 (`tools/check-wiring.test.sh@2a29cd79:631`), whose line 632 is the copy itself. S2 lifts `resolve_pack_table` beside
 `matchers_of` into the same `eval`, the way `tools/settings-merge.py` builds its own lift, which
 stubs `resolve_pack_table` before the lifted body (`tools/settings-merge.py#check_render_arms`, at
 `tools/settings-merge.py@e16aab2a:1302`).
@@ -90,6 +93,12 @@ stubs `resolve_pack_table` before the lifted body (`tools/settings-merge.py#chec
 - `tools/check-wiring.test.sh` — S1, S2 and each arm the ledger classes as a stale fixture
 - `tools/check-wiring.sh` — an arm the ledger classes as a checker defect, with its kit's version
   constant as the kit epoch leg asks; untouched if the ledger classes none so
+- `help/runtime.md` — one paragraph naming the two lines `tools/check-wiring.sh#check_fragments`
+  prints for a fragment its keys could not be read from, since the checker fix behind BP2 AC6 and
+  the prefix remedy arm prints a new `was not read` line where no merger runs
+- `memory/map/generated/symbols.json` — re-rendered by `gen_map.py --write` for the
+  `tools/check-wiring.test.sh#check_unarmed_only` function the suite gains, which the map freshness
+  leg reds STALE without
 - `memory/builds/dMendedShelf/build/2026-12-23-build-TOOL-dMendedShelf-3-1-acceptance-ledger.md` —
   the unit's acceptance ledger: each arm of families C to H with its class, and each
   runner-environment arm with its held log line and local observation, the record S3, S4, AC3 and
@@ -164,6 +173,11 @@ New arm: tools/check-wiring.test.sh · covers AC1 AC2 AC3 · the BASE suite and 
   resolved by `2026-12-23-prompt-TOOL-dMendedShelf-3-revision`: the probe runs first in the pass and
   each arm's class goes to the unit's acceptance ledger, which S3, S4, AC3 and AC4 now read and Files
   touched now names, so §7 carries the two recall floor legs that path's guard trips. No status and no criterion's label or number changes.
+- rev-3 · 2026-12-23 · §4 The fixes known before the probe · §4 Files touched · folds
+  `2026-12-23-build-TOOL-dMendedShelf-3-deviation-12`, `2026-12-23-build-TOOL-dMendedShelf-3-deviation-13`
+  and `2026-12-23-build-TOOL-dMendedShelf-3-deviation-14`; S1's fix cites the AC13 block's `mkdir -p`
+  on line 631, and Files touched gains `help/runtime.md` and `memory/map/generated/symbols.json`. No
+  status and no criterion's label or number changes.
 
 ## 10. Reuse audit
 

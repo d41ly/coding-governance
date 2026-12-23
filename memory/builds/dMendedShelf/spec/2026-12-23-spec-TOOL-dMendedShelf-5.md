@@ -1,6 +1,6 @@
 # TOOL-dMendedShelf-5 — a counted pin's upgrade step makes the home directory its seed needs
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-dCalibratedLens-52
+**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-dCalibratedLens-52
 
 <!-- gen:spec-records -->
 
@@ -9,6 +9,9 @@
 | [2026-12-23-build-TOOL-dMendedShelf-5-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dMendedShelf-5-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-dMendedShelf-5-deviation-9.md](../build/2026-12-23-build-TOOL-dMendedShelf-5-deviation-9.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md) | research | TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11 |
+| [2026-12-23-prompt-TOOL-dMendedShelf-5-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-5-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-5-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-5-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-5-fold.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-5-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -66,6 +69,8 @@ a reason the release-0 tree does not share, so AC1 is observed on the walk's own
 
 - `tools/govkit/steps/conf_pins_to_ledger.py`
 - `tools/govkit/govkit.py` — `KIT_GOVKIT_VERSION`, where the kit epoch leg asks a bump
+- `memory/builds/dMendedShelf/build/2026-12-23-build-TOOL-dMendedShelf-5-1-acceptance-ledger.md` —
+  the pass commit's record evidencing AC1 to AC3
 
 ### Alternatives rejected
 
@@ -103,7 +108,7 @@ a reason the release-0 tree does not share, so AC1 is observed on the walk's own
 
 ## 7. Gates
 
-`upgrade-walk` · `govkit selftest` · `recall floor arms` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `memory hygiene` · `writing practice (records and units)`
+`upgrade-walk` · `govkit selftest` · `recall floor` · `recall floor arms` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `memory hygiene` · `writing practice (records and units)`
 
 New arm: tools/govkit/upgrade_walk.py · covers AC1 AC2 · the BASE step, its up seeding into an absent directory · none
 
@@ -114,6 +119,9 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-23 · §4 Files touched · §7 · folds `2026-12-23-build-TOOL-dMendedShelf-5-deviation-9`;
+  Files touched gains the acceptance ledger that evidences AC1 to AC3, and §7 gains `recall floor`,
+  the leg whose `memory/` guard that path trips.
 
 ## 10. Reuse audit
 

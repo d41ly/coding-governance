@@ -1,6 +1,6 @@
 # TOOL-dMendedShelf-6 — the map's JS comment strip reads strings, and the remedy arm reads the README rule as built
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aLevelledCopy-10
+**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aLevelledCopy-10
 
 <!-- gen:spec-records -->
 
@@ -9,6 +9,9 @@
 | [2026-12-23-build-TOOL-dMendedShelf-6-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dMendedShelf-6-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-dMendedShelf-6-deviation-10.md](../build/2026-12-23-build-TOOL-dMendedShelf-6-deviation-10.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md) | research | TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11 |
+| [2026-12-23-prompt-TOOL-dMendedShelf-6-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-6-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-6-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-6-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-6-fold.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-6-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -78,6 +81,10 @@ a past render, so `--check` reads it stale.
 - `tools/codebase-map/map_lib.py` — the strip, its two callers, and `KIT_CODEBASE_MAP_VERSION`
 - `tools/codebase-map/selftest.py` — S2's two halves
 - `memory/map/generated/symbols.json` — the render the next `gen_map.py --write` moves
+- `memory/map/generated/CARDS.md`, `memory/map/generated/MAP.md` and
+  `memory/map/generated/inventories.json` — the renders whose `codebase-map@` stamp the
+  `KIT_CODEBASE_MAP_VERSION` bump to 1.45 moves, since every generated map artifact carries the
+  engine version in its header (`tools/codebase-map/map_lib.py#KIT_CODEBASE_MAP_VERSION`)
 
 ## 5. Production-readiness checklist
 
@@ -120,6 +127,7 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-23 · §4 Files touched · folds `2026-12-23-build-TOOL-dMendedShelf-6-deviation-10`
 
 ## 10. Reuse audit
 

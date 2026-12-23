@@ -1,6 +1,6 @@
 # TOOL-dMendedShelf-9 — the roles adopter self-test's arm 31 fixture carries the memory-tree modules its reader loads, and arm 36 is re-grounded
 
-**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · advances TOOL-dQuietDisk-49
+**Status:** CLOSED · rev-3 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · advances TOOL-dQuietDisk-49
 
 <!-- gen:spec-records -->
 
@@ -14,6 +14,9 @@
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md) | research | TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11 |
 | [2026-12-23-prompt-TOOL-dMendedShelf-9-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-9-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-9-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-9-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-9-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-9-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-9-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-9-4-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-9-fold.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-9-fold.md) | research | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-9-revision.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-9-revision.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -33,9 +36,13 @@ bound. `TOOL-dQuietDisk-49` stays open after this unit, advanced by arms 31 and 
   fixture's tool root, through the single-file copy loop that already copies
   `workflows/replay_scorer.py`. Observed by AC1.
 - **S2** — The pass runs §8 F1's probe first, before any edit, and records its two counts and its
-  list in the unit's acceptance ledger. Arm 36's `facts` case is then fixed where that outcome puts
-  its cause. A count off 7, or a fact naming `nothing.md`, moves `tools/roles/handoff.py`. Both counts
-  at 7 with no such fact moves the fixture's case instead. Observed by AC2 under each outcome.
+  list in the unit's acceptance ledger. F1 printed 8 facts, 7 heads and no fact naming `nothing.md`.
+  The eighth fact belongs to the `### task:reuse` block. `TOOL-dLinkedLibrary-2` S8 hands that block
+  to every role a named unit is rendered for, and `handoff.py` appends `task:reuse?` to `reads` for it
+  (`tools/roles/handoff.py@f1dfa650:1447`). That is a closed unit's recorded design. So arm 36's case
+  moves, not the render: it counts the `task` family and wants 8, with `### task:reuse` among the heads
+  (`tools/roles/adopt-roles.test.sh@505e2f69:2258`). `tools/roles/handoff.py` is untouched. Observed
+  by AC2.
 - **S3** — The unit files one ask for the build that owns `tools/run-gates/`, in the shape §4 "The
   bound" gives. It changes no budget row and closes no held-bound ask. Observed by AC3.
 
@@ -95,9 +102,14 @@ stands and hands it on.
 S3 files the ask through the memory-tree kit's records door, `gov_record.py new ask`
 (`tools/memory-tree/gov_record.py#write_new_ask`). Its shape:
 
-- `--build` the slug of the build that owns `tools/run-gates/`, and `--family TOOL`.
-- `--text` naming the row `tools/run-gates/selftest-budgets.txt@974dbcd3:125` and asking it re-priced
-  from a reading of the roles adopter self-test alone, as the row's own text asks.
+- `--build dMendedShelf` and `--family TOOL`. No build owns `tools/run-gates/`, because the charter's
+  streams have no fixed ownership. `dLeanLanding`, which edits it, holds no `BACKLOG.md`
+  (`memory/builds/dLeanLanding/README.md@7689db93:41`). A row written into another build's record from
+  this branch would be a shared-record write. The ask is `TOOL-dMendedShelf-14`, filed the same way
+  `TOOL-dMendedShelf-13` was for the playbook row.
+- `--text` addressed to the owner of `tools/run-gates/`, naming the row
+  `tools/run-gates/selftest-budgets.txt@974dbcd3:125` and asking it re-priced from a reading of the
+  roles adopter self-test alone, as the row's own text asks.
 - `--sev HIGH`, the severity `TOOL-dQuietDisk-49` holds, its reason the held kill.
 - a `--clause accept` that the held job's next run of the roles adopter self-test ends inside its
   bound. The door refuses an ask with no `accept` clause
@@ -106,9 +118,11 @@ S3 files the ask through the memory-tree kit's records door, `gov_record.py new 
 
 ### Files touched (estimate)
 
-- `tools/roles/adopt-roles.test.sh` — S1, and S2 where F1 finds the fixture stale
-- `tools/roles/handoff.py` — S2 where F1 finds the render at fault, with `KIT_ROLES_VERSION` in
-  `tools/roles/roles_lib.py` as the kit epoch leg asks
+- `tools/roles/adopt-roles.test.sh` — S1, and S2's move of arm 36's case
+- `memory/builds/dMendedShelf/BACKLOG.md` — S3's ask, written through `gov_record.py new ask`
+  (`tools/memory-tree/gov_record.py#write_new_ask`)
+- `memory/builds/dMendedShelf/build/2026-12-23-build-TOOL-dMendedShelf-9-1-acceptance-ledger.md` —
+  the probe values S2 and AC2 name
 
 ## 5. Production-readiness checklist
 
@@ -131,19 +145,23 @@ S3 files the ask through the memory-tree kit's records door, `gov_record.py new 
   Red when: the fixture still lacks `design_lib.py` or `tree_lib.py`.
 - **AC2** — When arm 36's block runs alone under the same probe, `facts 1` prints, whichever of
   §4's three outcomes F1's probe printed. At BASE `facts 0` prints. A `grep` of the unit's acceptance
-  ledger finds the probe's fact count, its head count and its `nothing.md` list, recorded before the
-  fix's commit.
+  ledger's F1 section finds the probe's fact count, its head count and its `nothing.md` list. The
+  probe ran at BASE before any edit, and the ledger's text records that order. The ledger itself is
+  committed in the pass commit, beside the fix. A ledger-only commit ahead of the fix would red the
+  pre-commit hook's check 9, which renders the build index over a worktree where the ask door has
+  already staged its rows.
   Red when: the count of fact lines and the count of handed blocks still differ, a spec fact is read
   as a handed one, or the ledger holds no probe values.
-- **AC3** — When `grep -n 'selftest-budgets.txt@974dbcd3:125'` runs over the owning build's
-  `BACKLOG.md`, it finds the filed ask, and that ask carries an `accept` clause. The unit's acceptance
+- **AC3** — When `grep -n 'selftest-budgets.txt@974dbcd3:125'` runs over
+  `memory/builds/dMendedShelf/BACKLOG.md`, it finds the filed ask, addressed to the owner of
+  `tools/run-gates/`, and that ask carries an `accept` clause. The unit's acceptance
   ledger names the ask's id and `TOOL-dQuietDisk-49` still open. `git diff` of the unit's commits
   touches no line of `tools/run-gates/selftest-budgets.txt`.
   Red when: no ask names the row, the unit closes `TOOL-dQuietDisk-49`, or the budgets file moves.
 
 ## 7. Gates
 
-`roles adopter self-test` · `spawn-guard self-test` · `unattended-build self-test` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `memory hygiene` · `writing practice (records and units)`
+`roles adopter self-test` · `spawn-guard self-test` · `unattended-build self-test` · `recall floor` · `recall floor arms` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `memory hygiene` · `writing practice (records and units)`
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · the BASE fixture copy loop, and the BASE render or fixture F1 names · none
 
@@ -185,6 +203,15 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · the BASE fixture c
   AC2 now hold for each of its three outcomes. F2 is resolved as (b). S3 files the bound's row as an
   ask, whose shape §4 names. §3 keeps the budgets file untouched and `TOOL-dQuietDisk-49` open.
   AC3 observes the filed ask, and the status tail now advances that ask rather than closing it.
+- rev-3 · 2026-12-23 · §2 S2 · §4 The bound · §4 Files touched · §6 AC2 · AC3 · §7 · folds
+  `2026-12-23-build-TOOL-dMendedShelf-9-deviation-17`, `2026-12-23-build-TOOL-dMendedShelf-9-deviation-18`,
+  `2026-12-23-build-TOOL-dMendedShelf-9-deviation-19` and
+  `2026-12-23-build-TOOL-dMendedShelf-9-deviation-20`. S2 records F1's 8 facts and 7 heads, where the
+  eighth fact is the `task:reuse` block, so arm 36's case moves and `handoff.py` does not. The bound's
+  ask `TOOL-dMendedShelf-14` is filed in this build's backlog for the owner of `tools/run-gates/`, and
+  AC3 greps that backlog. Files touched names the backlog and the ledger, and §7 gains the
+  `recall floor` and `recall floor arms` legs whose guard that backlog trips. AC2's ledger is committed in
+  the pass commit, and the probe still ran before any edit.
 
 ## 10. Reuse audit
 

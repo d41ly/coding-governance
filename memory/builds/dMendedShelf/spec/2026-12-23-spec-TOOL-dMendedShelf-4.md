@@ -1,6 +1,6 @@
 # TOOL-dMendedShelf-4 — the govkit self-test's fragment-wiring fixture creates the directory it copies into
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aLevelledCopy-14
+**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aLevelledCopy-14
 
 <!-- gen:spec-records -->
 
@@ -10,6 +10,9 @@
 | [2026-12-23-build-TOOL-dMendedShelf-4-deviation-7.md](../build/2026-12-23-build-TOOL-dMendedShelf-4-deviation-7.md) | deviation | — |
 | [2026-12-23-build-TOOL-dMendedShelf-4-deviation-8.md](../build/2026-12-23-build-TOOL-dMendedShelf-4-deviation-8.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md) | research | TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11 |
+| [2026-12-23-prompt-TOOL-dMendedShelf-4-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-4-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-4-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-4-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-4-fold.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-4-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -43,8 +46,9 @@ none
 The copy has had no directory since `49e8d0c5`. That commit dissolved the unattended kit and took out
 the line `(t / PFX / KIT_NAMES["unattended"]).mkdir(parents=True)`, which ran before the copy and made
 `t / PFX` as a side effect. The `mkdir` of the runtime kit's directory, added by `abdeec3d`, runs
-after the copy (`tools/govkit/selftest.py@654cf89b:3522`). The fix moves that `mkdir` ahead of the
-copy, so one line makes the directory both copies need.
+after the copy: the `settings-merge.py` copy is `tools/govkit/selftest.py@654cf89b:3522` and the
+`mkdir` is `tools/govkit/selftest.py@654cf89b:3525`. The fix moves the line-3525 `mkdir` ahead of
+the line-3522 copy, so one line makes the directory both copies need.
 
 A probe on 2026-12-23 loaded the BASE source with that one line moved and called
 `check_fragment_wiring` over a scratch directory. It raised nothing and recorded no failure, where the
@@ -54,6 +58,8 @@ BASE source raised `FileNotFoundError`. That reading is PINNED to blob `654cf89b
 
 - `tools/govkit/selftest.py`
 - `tools/govkit/govkit.py` — `KIT_GOVKIT_VERSION`, where the kit epoch leg asks a bump
+- `memory/builds/dMendedShelf/build/2026-12-23-build-TOOL-dMendedShelf-4-1-acceptance-ledger.md` —
+  names `govkit selftest` owed and the full run not observed, the record S2 and AC2 read
 
 ## 5. Production-readiness checklist
 
@@ -81,7 +87,7 @@ BASE source raised `FileNotFoundError`. That reading is PINNED to blob `654cf89b
 
 ## 7. Gates
 
-`govkit selftest` · `recall floor arms` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `memory hygiene` · `writing practice (records and units)`
+`govkit selftest` · `recall floor` · `recall floor arms` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `memory hygiene` · `writing practice (records and units)`
 
 New arm: tools/govkit/selftest.py · covers AC1 · the BASE order, the runtime kit's mkdir after the copy · none
 
@@ -92,6 +98,10 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-23 · §4 · §4 Files touched · §7 · folds `2026-12-23-build-TOOL-dMendedShelf-4-deviation-7`
+  and `2026-12-23-build-TOOL-dMendedShelf-4-deviation-8`; §4 cites the copy and the `mkdir` by their
+  own lines, Files touched gains the acceptance ledger AC2 reads, and §7 gains the `recall floor` leg
+  whose `memory/` guard the ledger path trips.
 
 ## 10. Reuse audit
 

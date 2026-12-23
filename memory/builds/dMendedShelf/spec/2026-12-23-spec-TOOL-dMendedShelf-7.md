@@ -1,6 +1,6 @@
 # TOOL-dMendedShelf-7 — the playbook pins fixture spells its kit paths through the derived prefix
 
-**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · advances TOOL-aCarriedStop-6
+**Status:** CLOSED · rev-3 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · advances TOOL-aCarriedStop-6
 
 <!-- gen:spec-records -->
 
@@ -12,6 +12,9 @@
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md) | research | TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11 |
 | [2026-12-23-prompt-TOOL-dMendedShelf-7-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-7-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-7-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-7-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-7-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-7-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-7-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-7-4-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-7-fold.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-7-fold.md) | research | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-7-revision.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-7-revision.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -79,9 +82,13 @@ hand. The door writes it to this build's own `BACKLOG.md` and mints its id. The 
 `tools/run-gates/` and carries:
 
 - its text: re-price the `playbook render selftest` row of `tools/run-gates/selftest-budgets.txt` from a
-  reading of the suite alone, as that file's header names the remedy;
-- a `seen` clause citing run 51049694464 and its held log line `held: playbook render selftest KILLED at
-  its 180s bound, exit 124`, PINNED to that run's log;
+  reading of the suite alone, as that file's header names the remedy, naming run 51049694464 at
+  `dcfa9270` and its held log line `held: playbook render selftest KILLED at its 180s bound, exit 124`,
+  PINNED to that run's log;
+- a `seen` clause holding one locator, `{prefix}/playbook/adopt-playbook.sh`@dcfa9270, with the suite's
+  command, the shape `TOOL-aCarriedStop-6` carries. A seen value is one locator and an optional run
+  command (`tools/memory-tree/backlog.py#parse_seen`), so a run id or a log line there reads as a
+  malformed locator;
 - an `accept` clause: the row's bound fits the suite's reading on the held job;
 - `--sev HIGH`, its why naming `TOOL-aCarriedStop-6`, which stays open on this ask.
 
@@ -90,6 +97,8 @@ hand. The door writes it to this build's own `BACKLOG.md` and mints its id. The 
 - `tools/playbook/pins.py`
 - `tools/playbook/render_playbook.py` — `KIT_PLAYBOOK_RENDER_VERSION`, where the kit epoch leg asks a
   bump
+- `memory/builds/dMendedShelf/BACKLOG.md` — the bound ask, written through `gov_record.py new ask`
+  (`tools/memory-tree/gov_record.py#write_new_ask`), as S2 and "The bound ask" require; AC2 greps it
 
 ## 5. Production-readiness checklist
 
@@ -125,7 +134,7 @@ hand. The door writes it to this build's own `BACKLOG.md` and mints its id. The 
 
 ## 7. Gates
 
-`playbook render selftest` · `govkit selftest` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `memory hygiene` · `writing practice (records and units)`
+`playbook render selftest` · `govkit selftest` · `recall floor` · `recall floor arms` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `memory hygiene` · `writing practice (records and units)`
 
 New arm: tools/playbook/adopt-playbook.sh · covers AC1 · the BASE pins fixture run at a moved prefix · none
 
@@ -153,6 +162,11 @@ New arm: tools/playbook/adopt-playbook.sh · covers AC1 · the BASE pins fixture
 - rev-2 · 2026-12-23 · 2026-12-23-prompt-TOOL-dMendedShelf-7-revision: F1 resolved as (b); §1, §2 and
   §6 fix the instruction-units arms and file the bound ask, §3 leaves the budgets file untouched and
   `TOOL-aCarriedStop-6` advanced, §4 gives the ask's shape, and the status line advances the ask.
+- rev-3 · 2026-12-23 · §4 Files touched · §4 The bound ask · §7 · folds
+  `2026-12-23-build-TOOL-dMendedShelf-7-deviation-15` and `2026-12-23-build-TOOL-dMendedShelf-7-deviation-16`;
+  Files touched gains the build's `BACKLOG.md` the records door writes, the ask's text carries the
+  held run and its log line while its seen clause is one locator with the suite's command, and §7
+  gains the `recall floor` and `recall floor arms` legs whose `memory/` guard that path trips.
 
 ## 10. Reuse audit
 
