@@ -145,6 +145,7 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [own-commit-read-as-drift](own-commit-read-as-drift.md) | class | 1 |  | a staleness measure counts every change since a record was written, the change the record itself ordered among them |
 | [owner-item-without-its-reject-outcome](owner-item-without-its-reject-outcome.md) | class | 8 |  | a design hands a decision to the owner and routes only the yes, so a no leaves landed work with no route and a check that turns red on the default branch |
 | [parser-drops-rows-it-cannot-place](parser-drops-rows-it-cannot-place.md) | class | 7 |  | a record-parsing instrument skips rows under a heading it does not know, or rows its pattern cannot read, and still prints a clean run, so its population shrinks without a word |
+| [path-identity-compared-by-its-spelling](path-identity-compared-by-its-spelling.md) | class | 3 |  | two spellings of one file, in another letter case or with backslashes, are compared as text and read as two files |
 | [path-keyed-row-strands-on-a-rename](path-keyed-row-strands-on-a-rename.md) | class | 2 |  | a registry row keyed by a file's path breaks on a rename, so the old row reads as one no scan finds and every instance as one with no row, and a unit that only moved a file reds on legacy it did not write |
 | [path-list-input-read-as-options](path-list-input-read-as-options.md) | class | 10 |  | a program reads file names one per line from a list input that also takes options or splits on a line break, so a tracked name opening a dash or holding a line break arrives as an option or as two names |
 | [pin-copied-from-another-corpus](pin-copied-from-another-corpus.md) | class | 2 |  | a threshold measured on one tree is vacuous or permanently red on another |
@@ -171,6 +172,7 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [refusal-message-prints-a-figure-its-check-does-not-compare](refusal-message-prints-a-figure-its-check-does-not-compare.md) | class | 3 |  | a refusal prints a figure beside one its check never compares, so once the check gains a term the two figures count different things and the line points its reader the wrong way |
 | [remedy-offered-before-the-check-that-refuses-it](remedy-offered-before-the-check-that-refuses-it.md) | class | 4 |  | a refusal's remedy is offered by the first check that fails, and a later check the same input also fails refuses it again once the remedy is followed |
 | [remedy-probe-opens-an-unchecked-path](remedy-probe-opens-an-unchecked-path.md) | class | 4 |  | a refusal decides whether to offer a remedy by opening a path taken from the input it refuses, with no containment or shape check first, so the probe reads outside the tree, blocks on a FIFO, or offers a command for a path the remedy cannot fix |
+| [remedy-rewrites-the-sha-a-record-is-keyed-on](remedy-rewrites-the-sha-a-record-is-keyed-on.md) | class | 0 |  | a refusal's remedy orders a rebase or an amend, and a record made for the old commit id is never joined again |
 | [remote-write-without-an-unreachable-outcome](remote-write-without-an-unreachable-outcome.md) | class | 1 |  | a compare-and-swap push to a shared ref names its outcomes for won, lost and refused but none for a remote it cannot reach, so the builder either blocks every write or mints locally and collides on reconnection |
 | [reseed-at-a-later-sha-launders-the-base](reseed-at-a-later-sha-launders-the-base.md) | class | 3 |  | a seed command that rewrites a whole population at every run turns every offence added since the first seed into a seeded row, so the ratchet compares against a base it has just reset |
 | [retired-name-reintroduced-by-a-fix-pass](retired-name-reintroduced-by-a-fix-pass.md) | class | 2 |  | a unit takes a name out of the tree and shows its absence, then a later fix pass of the same unit writes the name back, in a comment or a message, and nothing runs the absence probe again |
@@ -222,6 +224,6 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [worktree-crlf-outside-the-gated-population](worktree-crlf-outside-the-gated-population.md) | class | 3 |  | a worktree checkout lands CRLF on eol-pinned files, no wiring gate sees it, and the reader that breaks is a consumer no gate byte-compares |
 | [zero-witness-over-an-unnamed-population](zero-witness-over-an-unnamed-population.md) | class | 5 |  | a scan whose zero is the witness names no population, so a skipped scan and a scan over less than the guarded boundary publishes both read as clean |
 
-206 record(s): 203 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
+208 record(s): 205 class, 3 invariant, 0 superseded · 7 universal · 1 unanchored
 
 <!-- END GENERATED -->
