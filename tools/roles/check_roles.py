@@ -452,7 +452,7 @@ def read_register_field(home, name, table, field, kit_dir):
 def read_unit_tags(root, kit_dir):
     """`(tags, "")`, the tag of every instruction unit the playbook kit's `read_units` reads in the
     repository at `root`, the kit found from `kit_dir` through `resolve_kit_dir` and its reader
-    imported, as `read_cap_answer` reaches the policy kit; `(None, why)` where it does not resolve,
+    imported in this process; `(None, why)` where it does not resolve,
     import or read, so R9's unit join is a note and never a pass (TOOL-dBoundRoles-16 S6)."""
     try:
         kit = str(lib.resolve_kit_dir("playbook", "instruction_units.py", kit_dir))
@@ -466,6 +466,23 @@ def read_unit_tags(root, kit_dir):
         return None, "the playbook kit's unit reader does not import: %s" % e
     except ValueError as e:   # its UnitRowError and LevelError, a row or a git read it refuses
         return None, "the instruction units do not read: %s" % str(e).split("\n", 1)[0]
+
+
+def read_compare_base(root, kit_dir):
+    """`(sha or None, why)`, the revision R5's growth rule compares a role source against in the repository at `root`:
+    the memory-tree kit's `coverage_join.resolve_compare_base`, reached through the loop kit's `load_tree_lib`
+    (TOOL-dFurnishedOrders-42 S7). Every `GIT_` variable of this process is out for the call and put back, since that
+    function's git inherits them. `(None, why)` where either kit does not load."""
+    try:
+        _kit, loop_lib = lib.load_loop_lib(kit_dir)
+        join = loop_lib.load_tree_lib("coverage_join", ("resolve_compare_base",))
+    except (LookupError, ImportError, ValueError) as e:   # the loop kit's LoopError is a ValueError
+        return None, str(e).split("\n", 1)[0]
+    held = {k: os.environ.pop(k) for k in list(os.environ) if k.startswith("GIT_")}
+    try:
+        return join.resolve_compare_base(root)
+    finally:
+        os.environ.update(held)
 
 
 def read_scorer_instances(kit_dir):
@@ -1109,22 +1126,18 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
     # TOOL-dFreeFlow-14 S5 - THE GROWTH RULE under `warn`: a role over its budget whose source the repository
     # owns and grew since the compare base is a defect. `measure_role_growth` says who owns it and why growth
     # is not graded, so an install or update of the kit is never a defect (TOOL-dGradedGrowth-1). The base is
-    # read once, at the first role that needs it, through the policy kit's `resolve_compare_base`, reached
-    # through the `budgets` module `read_cap_answer` loaded before it answered `warn`. WHAT IT DOES NOT CHECK:
+    # read once, at the first role that needs it, by `read_compare_base`. WHAT IT DOES NOT CHECK:
     # growth through the charter excerpt or a rules line, which no role diff makes; a diff raising a budget
     # beside the growth it covers, which is the explicit act the defect asks for; growth an update merged into
     # an adopter's file, its receipt row re-stamped, until the adopter edits it again; a local edit the adoption
     # recorded as gov's, the file adopted with `--pin` or while the edit was unstaged, until its next edit, though
     # a row reading `adopter-owned` or `unattributed` makes the file the adopter's (TOOL-dGradedGrowth-11 S3); a
-    # kit directory moved since the base, which reads as a base holding no roles kit; a receipt the same diff
-    # edits; or an inherited `GIT_CONFIG_` variable, which still reaches `resolve_compare_base`, since the policy
-    # kit's door takes out the variables that name a repository and not those that set a value.
+    # kit directory moved since the base, which reads as a base holding no roles kit; or a receipt the same diff
+    # edits.
     @functools.cache
     def read_base():
-        """The compare base, read from this repository whatever git environment is inherited."""
-        policy = sys.modules["budgets"].policy
-        with policy.run_without_git_env():
-            return policy.resolve_compare_base(root)
+        """The compare base, read at most once a run."""
+        return read_compare_base(root, kit_dir)
 
     # TOOL-dFurnishedOrders-9 S5: each block below holds the role's items, so a loop kit whose matrix does not answer
     # is one defect here, and not a budget passed over in silence at every role
@@ -1156,8 +1169,7 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
             body_mode = lib.read_cap_answer("role-body", root, kit_dir)[1:]
         if body_mode[0] == "warn":
             # The runner's `gate-warn` marker on the warning's next line, inside its own note, so it prints
-            # where the notes print (TOOL-dWitnessedBar-29 S2); `read_cap_answer` loaded its factory.
-            budgets = sys.modules["budgets"]
+            # where the notes print (TOOL-dWitnessedBar-29 S2).
             shown = resolve_display_path(root, p)
             growth, why = measure_role_growth(root, kit_dir, p, read_base)
             if growth and growth[1] > growth[0]:
@@ -1167,7 +1179,7 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
                 continue
             notes.append("BUDGET WARN — role-body · %s · %d bytes over %d · %s" % (shown, size, budget, body_mode[1])
                          + ("" if growth else "; growth not graded: %s" % why)
-                         + "\n" + budgets.render_warn_marker(shown, "role-body · %d bytes over %d" % (size, budget)))
+                         + "\n" + lib.render_warn_marker(shown, "role-body · %d bytes over %d" % (size, budget)))
         else:
             add_defect(p, "R5", "static block is %d bytes, over its %d-byte ceiling (%s)" % (size, budget, body_mode[1]))
 

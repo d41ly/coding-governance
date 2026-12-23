@@ -583,7 +583,10 @@ from collections import Counter  # noqa: E402
 # RAISED 1787 -> 1788 by TOOL-dFurnishedOrders-37: one check in the existing `test_extract_turns` arm, the `untimed`
 # line over a prompt whose time does not read; no arm is added, so no decoy checks.
 # 1 + 0 = 1
-ASSERTION_FLOOR = 1788
+# RAISED 1788 -> 1789 by TOOL-dFurnishedOrders-42: one check in the existing `test_extract_turns` arm, a transcript
+# holding no event; no arm is added, so no decoy checks.
+# 1 + 0 = 1
+ASSERTION_FLOOR = 1789
 
 PASS = []
 FAIL = []
@@ -2028,7 +2031,9 @@ def test_extract_turns():
     """TOOL-dFurnishedOrders-16 AC2: the `turns` verb over two owner prompts and one keepalive fire, a session with
     no transcript, and a malformed id. The classing is `scan_owner_turns`', which the arm above grades.
     TOOL-dFurnishedOrders-37 AC1: the missing transcript exits 3, and a prompt whose time does not read is counted on
-    the last line. The failing case, owed at the close: exit 0 for the first and no `untimed` line."""
+    the last line. The failing case, owed at the close: exit 0 for the first and no `untimed` line.
+    TOOL-dFurnishedOrders-42 AC3: a transcript holding no event prints `untimed 0` alone and exits 0. Its failing case,
+    owed at the close: the verb printing nothing where it read no event."""
     base, projects = build_projects("runlog-turns-")
     wake = {"type": "tool_use", "id": "toolu_t1", "name": "CronCreate", "input": {"cron": "*/5 * * * *", "prompt": "wake"}}
     rows = [{"type": "assistant", "uuid": "t-a1", "timestamp": "2026-09-13T10:00:00.000Z",
@@ -2048,6 +2053,11 @@ def test_extract_turns():
     check("extract turns dFO37 AC1: an owner prompt whose time does not read is counted on the last line",
           (r.returncode, r.stdout.splitlines()),
           (0, ["2026-09-13T10:01:00Z owner typed", "2026-09-13T10:02:00Z keepalive", "untimed 1"]))
+    empty = str(uuid.uuid4())
+    write_transcript_lines(projects / FIXTURE_PROJECT / f"{empty}.jsonl", [])
+    r = run_runlog(["turns", "--session", empty, "--transcripts", str(projects)], base, env)
+    check("extract turns dFO42 AC3: a transcript holding no event prints the untimed line alone and exits 0",
+          (r.returncode, r.stdout), (0, "untimed 0\n"))
     absent = str(uuid.uuid4())
     r = run_runlog(["turns", "--session", absent, "--transcripts", str(projects)], base, env)
     check("extract turns dFO37 AC1: a session with no transcript prints nothing, names itself on stderr and exits 3",
