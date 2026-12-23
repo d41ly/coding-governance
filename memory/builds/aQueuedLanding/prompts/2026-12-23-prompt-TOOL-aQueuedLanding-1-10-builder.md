@@ -189,7 +189,7 @@ Per member of the population, in its order, one row: `<member id> · <evidence o
 
 - Prove the fix with a scratch script outside the tree, against scratch repositories and a scratch bare remote: arms 64 to 75 once more, and the four --release refusals. Run no self-test suite, whole or in part, and no bar.
 - Verify the static reds by reading the changed lines against the rule each names, and name each red's leg as owed to the main loop, which runs the pass legs after your commit.
-- Not this unit's, leave them: memory hygiene timed out on the loaded host, and playbook render wiring drifted because policy.py did not answer within 10 s.
+- Not this unit's, leave them: memory hygiene timed out on the loaded host, and playbook render wiring drifted because policy.py did not answer within 10 s (PINNED, 2026-12-23).
 - Never push to this repository's origin, not even a ref, and never write in C:/projects/coding-governance itself; this branch's worktree is where you work.
 - End only processes your own script started, by pid. Never use bare git stash or --no-verify on this repository.
 - Eight other sessions share this machine: rerun a timeout before you treat it as a red, and raise no ceiling or budget for it.
