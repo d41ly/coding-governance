@@ -7018,6 +7018,11 @@
       "file": "tools/hooks/format-guard.js"
     },
     {
+      "id": "checkObject",
+      "kind": "function",
+      "file": "tools/workflows/unattended-unit.js"
+    },
+    {
       "id": "checkOpener",
       "kind": "function",
       "file": "tools/hooks/leak-rows.js"
@@ -7036,6 +7041,11 @@
       "id": "checkOwn",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
+    },
+    {
+      "id": "checkOwn",
+      "kind": "function",
+      "file": "tools/workflows/unattended-unit.js"
     },
     {
       "id": "checkPair",
@@ -7126,6 +7136,16 @@
       "id": "checkRoutedEntry",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "checkRowsSchema",
+      "kind": "function",
+      "file": "tools/workflows/unattended-unit.js"
+    },
+    {
+      "id": "checkSame",
+      "kind": "function",
+      "file": "tools/workflows/unattended-unit.js"
     },
     {
       "id": "checkSameAddress",
@@ -58368,6 +58388,11 @@
       "file": "tools/workflows/check-verifier-fanout.js"
     },
     {
+      "id": "scanFaults",
+      "kind": "function",
+      "file": "tools/workflows/unattended-unit.js"
+    },
+    {
       "id": "scanInPlaceOperands",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -58386,6 +58411,11 @@
       "id": "scanJoinFindings",
       "kind": "function",
       "file": "tools/workflows/check-review-join.js"
+    },
+    {
+      "id": "scanKeywords",
+      "kind": "function",
+      "file": "tools/workflows/unattended-unit.js"
     },
     {
       "id": "scanLauncherOptions",

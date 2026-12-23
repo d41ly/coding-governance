@@ -387,6 +387,9 @@ hit "$(cat "$A/.claude/skills/unattended/SKILL.md")" "TheCreateCall"
 hit "$(cat "$A/.claude/skills/unattended/SKILL.md")" "bash bin/land.sh"
 hit "$(cat "$A/.claude/skills/unattended/SKILL.md")" "bash "$KIT_REL"/unattended.sh --preflight"
 hit "$(cat "$A/.claude/skills/unattended/SKILL.md")" "\`${TR_T}${MT_KIT}/migrate_backlog.py --recipe\`"
+# TOOL-dFurnishedOrders-30 S4: no Skill orders the per-pass bug-class command, retired by TOOL-dFurnishedOrders-4, here
+# and in arms 7 and 9. Staged red by a template line carrying it.
+same "arm 1 the Skill orders no per-pass bug-class command" "$(grep -c 'for-diff HEAD~1' "$A/.claude/skills/unattended/SKILL.md" || true)" "0"
 same "arm 1 left no placeholder" \
   "$(grep -cE '\{\{[A-Z_]+\}\}' "$A/.claude/skills/unattended/SKILL.md" || true)" "0"
 ( cd "$A" && bash "$KIT_REL"/adopt-unattended.sh --check >/dev/null 2>&1 )
@@ -631,6 +634,7 @@ same "arm 7 a flat memory-tree adopts" "$rc" "0"
 hit "$(cat "$H7/.claude/skills/unattended/SKILL.md")" "\`${TR_T:-./}migrate_backlog.py --recipe\`"
 same "arm 7 the flat Skill names no nested memory-tree path" \
   "$(grep -c "${ROOTPFX}${MT_KIT}/migrate_backlog.py" "$H7/.claude/skills/unattended/SKILL.md" || true)" "0"   # the nested spelling the flat render must NOT contain
+same "arm 7 the flat Skill orders no per-pass bug-class command" "$(grep -c 'for-diff HEAD~1' "$H7/.claude/skills/unattended/SKILL.md" || true)" "0"
 ( cd "$H7" && bash "$KIT_REL"/adopt-unattended.sh --check >/dev/null 2>&1 )
 same "arm 7 --check agrees with the flat render" "$?" "0"
 
@@ -651,6 +655,7 @@ mkdir -p "$H9/vendor/mt" && printf '# a stub checklist\n' > "$H9/vendor/mt/gotch
 out=$( cd "$H9" && MEMORY_TREE_DIR=vendor/mt bash "$KIT_REL"/adopt-unattended.sh 2>&1 ); rc=$?
 same "arm 9 the override adopts" "$rc" "0"
 hit "$(cat "$H9/.claude/skills/unattended/SKILL.md")" "\`vendor/mt/migrate_backlog.py --recipe\`"
+same "arm 9 the override's Skill orders no per-pass bug-class command" "$(grep -c 'for-diff HEAD~1' "$H9/.claude/skills/unattended/SKILL.md" || true)" "0"
 ( cd "$H9" && MEMORY_TREE_DIR=vendor/mt bash "$KIT_REL"/adopt-unattended.sh --check >/dev/null 2>&1 )
 same "arm 9 --check agrees under the same override" "$?" "0"
 H9b="$TMP/overridebad"; seed "$H9b"
@@ -707,7 +712,9 @@ hit "$out" "{{KEEPALIVE_INTERVAL}}"
 # LOWERED 78 -> 31 by TOOL-dWellOiledMachine-28: arm 1a's hook-wiring assertions (37) left with the block they
 # graded, since the kit ships no fragment, and arm 11's restart-schedule assertions (10) with the retired keys; both
 # counts DERIVED off the deleted lines' assertion sites.
-FLOOR_ASSERTIONS=31
+# RAISED 31 -> 34 by TOOL-dFurnishedOrders-30: the three absence rows over arm 1's, arm 7's and arm 9's Skill. Counted by
+# reading, not measured by a run: the pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=34
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING EXECUTABLE MAY FOLLOW THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): an arm appended after it
 # is dead while every static signal says it is fine, and a numeric floor with headroom hides exactly

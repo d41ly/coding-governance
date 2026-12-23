@@ -19,8 +19,9 @@
 //
 // IT IS NEARLY ONE STRAIGHT LINE — A STYLE RULE WITH NO ENFORCER, AND ONE DELIBERATE EXCEPTION. No
 // loop, no array method, no Promise combinator and no arrow, so the one spawn below is visible in a
-// single screen. What it DOES carry is two top-level definitions of its own, `check` and
-// `addUpstreamSchema` (TOOL-dFurnishedOrders-19 S8), beside the six of the
+// single screen. What it DOES carry is three top-level definitions of its own, `check`,
+// `addUpstreamSchema` (TOOL-dFurnishedOrders-19 S8) and `checkRowsSchema` (TOOL-dFurnishedOrders-30 S9), whose
+// loops and arrows read a schema and spawn nothing, beside the six of the
 // shared deferral block (TOOL-dWellOiledMachine-8 S5, 74 S1) and the two of the rendered prompt region
 // (TOOL-dWellOiledMachine-972), whose loops and arrows are those blocks' and not this file's, and that is not a lapse: the
 // codebase-map JS liveness floor raises on any `.js` under the tool root yielding no definition at
@@ -70,8 +71,11 @@
 // for the builder's role and the rows file its unit was handed. Given, the builder's schema requires
 // `establishes`, the rows the unit declares for the work after it, and `upstream` where rows were handed, so
 // the runtime sends a return missing or doubling a handed row back to the same agent; both reach the
-// return. A value holding no `establishes` array is refused before the spawn, naming the key. Absent, the
-// schema and the return are unchanged, and a log line says no rows field was added.
+// return. A value holding no `establishes` array is refused before the spawn, naming the key, and so is a schema
+// keyword this file does not evaluate. The two fields are evaluated here once more, whatever the runtime enforces
+// (TOOL-dFurnishedOrders-30 S9): on a fault the return keeps the commit, leaves both out and carries `rowsRefused`,
+// one `<field> · <keyword>` line per fault, and no builder is spawned again. Absent, the schema and the return are
+// unchanged, and a log line says no rows field was added.
 //
 // `passLegs` IS OPTIONAL (TOOL-aNimbleMend-7): a one-line command the parent hands out in
 // `dispatch.args`. Given, and the builder committed, the return carries a `nextAction` ordering the
@@ -593,10 +597,69 @@ function addUpstreamSchema(schema, returnRows) {
         String(JSON.stringify(returnRows)).slice(0, 200) + '.',
     )
   }
+  checkRowsSchema(returnRows, {}) // a keyword it does not know throws here, before the spawn; the faults of {} are nobody's
   return Object.assign({}, schema, {
     required: [...schema.required, ...Object.keys(returnRows)],
     properties: Object.assign({}, schema.properties, returnRows),
   })
+}
+
+// TOOL-dFurnishedOrders-30 S9 - the faults of `obj` against `schema`, the `returnRows` properties, each required: one
+// `<field> · <keyword>` line per fault, [] where every field holds. The keywords are those of `SCHEMA_KEYWORDS` in the
+// roles kit's `roles_lib.py`, whose `check_return_schema` this follows. Any other at any depth, a value a keyword
+// cannot take, and a pattern that does not compile each throw, whatever `obj` holds, so the call before the spawn
+// raises them and the call after it cannot lose a committed pass.
+function checkRowsSchema(schema, obj) {
+  const known = ' type enum const pattern minLength required properties additionalProperties items maxItems contains allOf anyOf '
+  const checkObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v)
+  const checkOwn = (v, k) => Object.prototype.hasOwnProperty.call(v, k)
+  const types = { object: checkObject, array: Array.isArray, string: (v) => typeof v === 'string', integer: Number.isInteger }
+  const scanKeywords = (part) => {
+    for (const k of Object.keys(part)) {
+      if (known.indexOf(' ' + k + ' ') === -1 || (k === 'type' && !checkOwn(types, part[k])) ||
+          (k === 'additionalProperties' && typeof part[k] !== 'boolean') ||
+          (' enum required allOf anyOf '.indexOf(' ' + k + ' ') !== -1 && !Array.isArray(part[k]))) {
+        throw new Error('unattended-unit: `returnRows` carries the schema keyword `' + k + '` as ' +
+          String(JSON.stringify(part[k])).slice(0, 120) + ', which this script does not evaluate.')
+      }
+    }
+    if (checkOwn(part, 'pattern')) new RegExp(part.pattern)
+    for (const sub of [...Object.values(part.properties || {}), ...(part.allOf || []), ...(part.anyOf || []),
+      ...(checkOwn(part, 'items') ? [part.items] : []), ...(checkOwn(part, 'contains') ? [part.contains] : [])]) scanKeywords(sub)
+  }
+  const scanFaults = (part, v, field) => {
+    if (checkOwn(part, 'type') && !types[part.type](v)) return [field + ' · type']
+    const out = []
+    const checkSame = (x) => renderCanonical(x) === renderCanonical(v)
+    if (checkOwn(part, 'enum') && !part.enum.some(checkSame)) out.push(field + ' · enum')
+    if (checkOwn(part, 'const') && !checkSame(part.const)) out.push(field + ' · const')
+    if (typeof v === 'string') {
+      if (checkOwn(part, 'pattern') && !new RegExp(part.pattern).test(v)) out.push(field + ' · pattern')
+      if ([...v].length < (part.minLength || 0)) out.push(field + ' · minLength')
+    }
+    if (checkObject(v)) {
+      const props = part.properties || {}
+      for (const k of part.required || []) if (!checkOwn(v, k)) out.push(field + ' · required')
+      for (const k of Object.keys(v)) {
+        if (checkOwn(props, k)) out.push(...scanFaults(props[k], v[k], field))
+        else if (part.additionalProperties === false) out.push(field + ' · additionalProperties')
+      }
+    }
+    if (Array.isArray(v)) {
+      if (checkOwn(part, 'maxItems') && v.length > part.maxItems) out.push(field + ' · maxItems')
+      if (checkOwn(part, 'items')) for (const x of v) out.push(...scanFaults(part.items, x, field))
+      if (checkOwn(part, 'contains') && !v.some((x) => !scanFaults(part.contains, x, field).length)) out.push(field + ' · contains')
+    }
+    for (const sub of part.allOf || []) out.push(...scanFaults(sub, v, field))
+    if (checkOwn(part, 'anyOf') && !part.anyOf.some((sub) => !scanFaults(sub, v, field).length)) out.push(field + ' · anyOf')
+    return out
+  }
+  const faults = []
+  for (const field of Object.keys(schema)) {
+    scanKeywords(schema[field])
+    faults.push(...(checkOwn(obj, field) ? scanFaults(schema[field], obj[field], field) : [field + ' · required']))
+  }
+  return faults
 }
 
 // `why` is REQUIRED and is never an absence: an empty result with no reason is indistinguishable
@@ -750,6 +813,10 @@ const r = kept !== undefined ? kept : await agent(
 log('unit ' + cfg.unitId + ': committed=' + String(!!(r && r.committed)) + ' sha=' + ((r && r.sha) || '-'))
 if (cfg.passBase !== undefined) log('unit ' + cfg.unitId + ': branch=' + ((r && r.branch) || '-') + ' worktree=' + ((r && r.worktree) || '-'))
 
+// TOOL-dFurnishedOrders-30 S9 - the rows are read once, of a kept return too; a fault withholds them and re-runs nothing.
+const rowsRefused = cfg.returnRows !== undefined && r ? checkRowsSchema(cfg.returnRows, r) : []
+if (rowsRefused.length) log('unit ' + cfg.unitId + ': rows refused, both fields left out of the return: ' + rowsRefused.join(', '))
+
 // TOOL-aTwinnedPass-1 - THE BRANCH AND WORKTREE AN AGENT RETURNED reach the return and `nextAction`
 // only through these shapes, as `sha` and `base` reach `nextAction` only through COMMIT_SHAPE. An
 // empty string is the shape check's refusal; the log line above keeps the raw values.
@@ -843,9 +910,10 @@ return {
   // TOOL-dFreeFlow-2 S3 - only under `proceed-recorded`, and only the shaped list.
   ...(divergence === 'proceed-recorded' ? { deviations: deviations } : {}),
   // TOOL-dFurnishedOrders-19 S8 - the rows the unit establishes and its answers to the rows it was handed, only where
-  // `returnRows` asked for them, as the runtime's schema admitted them.
-  ...(cfg.returnRows === undefined || !r ? {} : { establishes: r.establishes || [] }),
-  ...(cfg.returnRows === undefined || !r || !r.upstream ? {} : { upstream: r.upstream }),
+  // `returnRows` asked for them and both hold its schema; else the faults, in their place.
+  ...(cfg.returnRows === undefined || !r || rowsRefused.length ? {} : { establishes: r.establishes }),
+  ...(cfg.returnRows === undefined || !r || rowsRefused.length || !r.upstream ? {} : { upstream: r.upstream }),
+  ...(rowsRefused.length ? { rowsRefused: rowsRefused } : {}),
   // TOOL-aNimbleMend-7 - THE RUN POINT. Present only when the caller handed `passLegs` AND a commit
   // exists to run it over; it orders the main loop, and says nothing about how a red is fixed.
   // TOOL-aNimbleMend-15 - the command's base is the commit the builder STARTED from, never a relative

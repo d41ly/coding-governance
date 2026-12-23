@@ -376,3 +376,9 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-23T03:19:31Z dispatch · item 6140bddc TOOL-dFurnishedOrders-30 · reason tools/workflows/unattended-unit.js tools/workflows/unattended-build.test.sh tools/workflows/tier2-review.template.js tools/workflows/tier2-review.js tools/workflows/tier2-review.test.sh tools/workflows/README.md tools/unattended/adopt-unattended.test.sh skills/session-kickoff/manifest-check.sh skills/session-kickoff/manifest-check.test.sh tools/memory-tree/kit.toml help/orientation-card.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-30.md memory/builds/dFurnishedOrders/build memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/README.md
 
 2026-12-23T03:19:35Z brief · item TOOL-dFurnishedOrders-30 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+2026-12-23T03:39:33Z draw · re-dispatch · TOOL-dFurnishedOrders-30 · 60/124 · 20261223T033933Z-27fb06
+
+2026-12-23T03:39:33Z dispatch · item 7ce32cab TOOL-dFurnishedOrders-30 · reason memory/guides/SESSION-KICKOFF.md
+2026-12-23T03:43:13Z draw · re-dispatch · TOOL-dFurnishedOrders-30 · 61/124 · 20261223T034313Z-e22221
+
+2026-12-23T03:43:13Z dispatch · item 7ce32cab TOOL-dFurnishedOrders-30 · reason memory/guides/SESSION-KICKOFF.md help/orientation-card.md memory/builds/dFurnishedOrders/build/2026-12-23-build-TOOL-dFurnishedOrders-30-1-acceptance-ledger.md memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-30.md skills/session-kickoff/manifest-check.sh skills/session-kickoff/manifest-check.test.sh tools/memory-tree/kit.toml tools/unattended/adopt-unattended.test.sh tools/workflows/README.md tools/workflows/tier2-review.js tools/workflows/tier2-review.template.js tools/workflows/tier2-review.test.sh tools/workflows/unattended-build.test.sh tools/workflows/unattended-unit.js

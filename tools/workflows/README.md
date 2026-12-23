@@ -913,8 +913,11 @@ harness's reserved untyped literal; an untyped stage is spelled by leaving its k
   prints. `addUpstreamSchema` adds its properties to the builder's schema and requires each: `establishes`, the
   rows the unit declares for the work after it, and, where rows were handed, `upstream`, which answers each once. The
   runtime then sends back a return dropping, inventing or doubling a handed row, and both fields reach the
-  harness's return. A value holding no `establishes` array is refused before the spawn, naming the key; absent,
-  the schema is unchanged and one log line says no rows field was added. A null return is not re-run: the builder is
+  harness's return. The script evaluates both once itself (`checkRowsSchema`, TOOL-dFurnishedOrders-30): on a fault
+  the return keeps `committed`, `sha` and `why` as the builder gave them, leaves both rows fields out and carries
+  `rowsRefused`, one `<field> · <keyword>` line per fault, logged too, and the builder is not run again. A value
+  holding no `establishes` array is refused before the spawn, naming the key, and so is a schema keyword the script
+  does not evaluate; absent, the schema is unchanged and one log line says no rows field was added. A null return is not re-run: the builder is
   spawned once, and the harness returns `committed: false`. The build harness names the cut in `dispatch.cutRows`
   wherever `roles.builder` travels.
 - **The harnesses' retries** (TOOL-dBoundRoles-5, amended by TOOL-dBoundRoles-90). The build harness and

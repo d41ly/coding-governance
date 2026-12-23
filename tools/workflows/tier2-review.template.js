@@ -2894,11 +2894,12 @@ const notedLenses = Object.keys(runNotes)
 if (!notedLenses.length)
   log('WARNING: no `lensNotes` supplied — every lens runs on the kit\'s generic brief, with no project addendum')
 // TOOL-aSightedSkeptic-3 S4 - a run told nothing about what its subject is FOR is announced, on both
-// kinds: here before the first agent, and in the synthesis's RUN INTEGRITY block on every run.
+// kinds: here before the first agent, and in the synthesis's RUN INTEGRITY block on every run. Under a cold verifier
+// context the lenses had no commit messages, so neither this line nor `intentWhose` says they did (TOOL-dFurnishedOrders-30).
 const intentAbsent = !a.context && !SPECS.length
 if (intentAbsent)
   log('WARNING: neither `specs` nor `context` was supplied — the lenses were told nothing about what this ' +
-    (isSpec ? 'spec set' : 'change') + ' is for' + (isSpec ? '' : ', beyond the range\'s commit messages') +
+    (isSpec ? 'spec set' : 'change') + ' is for' + (isSpec || VERIFIER_CONTEXT === 'cold' ? '' : ', beyond the range\'s commit messages') +
     '; pass the intent documents as `specs` or describe the change in `context`')
 // TOOL-aSightedSkeptic-7 S4/S6 - the lenses a light run SKIPS, in LENSES order; [] on a spec audit and
 // on a full run. Derived once, announced here before the first agent, and read by the Find thunk, the
@@ -4133,6 +4134,7 @@ const integrityLine = fixJudge === 'class'
       : integrityVariant === 'read-unread' ? renderHarnessPrompt('harness.tier2-review.integrity-read-unread', integrityValues)
         : renderHarnessPrompt('harness.tier2-review.integrity-read', integrityValues))
 const intentWhose = isSpec ? (SPECS.length ? renderHarnessPrompt('harness.tier2-review.intent-whose-spec', {}) : '')
+  : VERIFIER_CONTEXT === 'cold' ? ''
   : SPECS.length || a.context ? renderHarnessPrompt('harness.tier2-review.intent-whose-diff', {})
     : renderHarnessPrompt('harness.tier2-review.intent-whose-none-diff', {})
 const facts = [

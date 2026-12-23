@@ -2586,7 +2586,7 @@ MAP_CELL="$MAP_HEAD
   layer — a row long enough to weigh more than the card's one pockets line does on its own
   overlaps — zKit (gone/none.sh), a second row as long, so the cap below has no slack to hide in
 "
-MAP_NONE='project-map — not installed: no gov_map.py in this tree (TOOL-dTotalRecall-14)'
+MAP_NONE='project-map — not-installed: no gov_map.py in this tree (TOOL-dTotalRecall-14)'
 mkrepo mapcell; mkdir -p "$R/$MT_NAME"
 printf 'print("# id-ere: TOOL-[A-Za-z]+-[0-9]+")\nprint("TOOL-zMapArm-1")\n' > "$R/$MT_NAME/corpus_ids.py"
 commit_all "$R" "no map renderer"
@@ -2634,6 +2634,20 @@ check_eq "map cell AC5 a cell that takes the card over its cap is refused by the
 run_card "map cell: the card written again over its kickoff" "$R" 0 - --card --write --session "$NONCE-mc2"
 check_eq "map cell: a fresh startup over a kept kickoff carries its cell" "$MAP_HEAD" \
   "$(grep -A1 '^live — ' "$(read_card_copy "$R" "$NONCE-mc2")" | tail -1)"
+# TOOL-dFurnishedOrders-30 AC5 — a renderer that exits 1: a body with no cell lands and the card names the state and
+# its exit, `--card --check` judges no token of that cell, and a body carrying a cell is refused naming the state.
+# Staged red by dropping the level-0 run from `check_card_map`, which refuses the first body and admits the second.
+MAP_FAILED='project-map — unavailable: gov_map.py exited 1'
+printf 'raise SystemExit(1)\n' > "$R/$MT_NAME/gov_map.py"; commit_all "$R" "a failing renderer"
+run_card "map cell: a card with a failing renderer" "$R" 0 - --card --write --session "$NONCE-mc3"
+run_map_append "$NONCE-mc3" ""; got=$?
+check_eq "map cell dFO30 AC5 a failing renderer's cell names its exit after live —, exit 0" "0 $MAP_FAILED" \
+  "$got $(grep -A1 '^live — ' "$(read_card_copy "$R" "$NONCE-mc3")" | tail -1)"
+(cd "$R" && bash "$CHECK" --card --check --session "$NONCE-mc3" </dev/null > "$CARD_OUT" 2>&1)
+check_eq "map cell dFO30 AC5 --card --check judges no token of the unavailable cell, and still the row's" "0 1" \
+  "$(grep -c 'gov_map\.py' "$CARD_OUT") $(grep -c '^UNVERIFIED — nope/missing.md:1 ' "$CARD_OUT")"
+check_map_refusal "map cell dFO30 AC5 a cell over a failing renderer is refused naming the state, the card untouched" \
+  "$NONCE-mc3" "$MAP_CELL" "$MAP_FAILED"
 
 # ---- TOOL-aGraftedHelix-2: the `claims —` cell, each arm observed RED on a staged break first ----
 # Every arm writes in worktree A of the card clone, whose one remote is re-pointed at a bare
@@ -3109,7 +3123,9 @@ check_eq "AC11 the suite left no card in this repository's shared common dir ($r
 # a tree with no codebase-map kit skips; no suite ran in the pass.
 # +15: RAISED by TOOL-dFurnishedOrders-13 — the map-cell block's four run_card calls, seven check_eq calls and
 # four check_map_refusal calls, counted off the block; no suite ran in the pass. +1: the no-READY refusal's check_eq.
-FLOOR_ASSERTIONS=529
+# +4: RAISED by TOOL-dFurnishedOrders-30 — the failing renderer's run_card, two check_eq calls and one
+# check_map_refusal call, counted off the block; no suite ran in the pass.
+FLOOR_ASSERTIONS=533
 [ $((pass + ${RECALL_SKIPPED:-0})) -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $pass assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; fail=$((fail+1)); }
 # GUARDED on the failure count. Printing PASS unconditionally meant a suite with failing arms still
 # reported success on its last line — the exact shape the floor above exists to catch, introduced

@@ -1365,6 +1365,19 @@ async function runWholeScriptArms() {
     ck(!r.logs.some((l) => l.indexOf('WARNING:') === 0 && l.indexOf('`specs`') !== -1) && !!sp && sp.prompt.indexOf('Intent: 2 spec document(s)') !== -1,
       'specs supplied: no intent warning, and RUN INTEGRITY counts the two documents')
   }
+  // ==== TOOL-dFurnishedOrders-30 AC2 — a cold run never says its lenses had the range's commit messages ====
+  // Every prompt and log line of a cold diff run, the synthesis's and the no-intent warning among them, and the warm
+  // control, where the synthesis and that warning say it. RED with the cold branch dropped from `intentWhose`, or
+  // from the warning. WHAT IT DOES NOT CHECK: a caller's own `context` or notes saying it.
+  for (const [what, args] of [['specs', Object.assign({}, NOCTX, { specs: ['a.md'] })], ['context alone', DIFF], ['neither', NOCTX]]) {
+    const isSaid = (s) => s.indexOf('the range\'s commit messages') !== -1
+    const cold = await runReview(args, ALL_OK, writeContext('cold'))
+    const warm = await runReview(args, ALL_OK, writeContext('warm'))
+    ck(!cold.threw && cold.trace.some((t) => t.label === 'synth') && !cold.trace.some((t) => isSaid(t.prompt)) && !cold.logs.some(isSaid),
+      'verifier context: cold, ' + what + ' - no prompt and no log line names the range\'s commit messages')
+    ck(!warm.threw && warm.trace.some((t) => t.label === 'synth' && isSaid(t.prompt)) && warm.logs.some(isSaid) === (what === 'neither'),
+      'verifier context: warm, ' + what + ' - the synthesis names them, and the log only where no intent was supplied')
+  }
   // ---- AC4: each malformed value refuses before any agent, naming the field.
   const refusedSpecs = [['not an array', 'a.md'], ['a non-string member', [7]], ['an empty member', ['']], ['a leading slash', ['/abs.md']],
     ['a drive letter', ['C:/x.md']], ['a .. segment', ['a/../b.md']], ['a backslash', ['a\\b.md']], ['null', null],
@@ -4202,7 +4215,9 @@ printf '%s\n' "$out"
 # RAISED 638 -> 640 by TOOL-dDeclaredLoop-20: 2 assertions, the `trigger:` arms — the refused cause (1) and the
 # owed cause on the review-shape line (1). The re-pinned SHAPE_RE adds none. Counted by hand, not by a run: the
 # pass runs no suite.
-FLOOR_ASSERTIONS=647
+# RAISED 647 -> 653 by TOOL-dFurnishedOrders-30: 6 assertions, a cold and a warm run over three intents. Counted by hand,
+# not by a run: the pass runs no suite.
+FLOOR_ASSERTIONS=653
 executed=$(printf '%s\n' "$out" | sed -n 's/^---- \([0-9][0-9]*\) passed.*/\1/p' | tail -1)
 if [ -z "$executed" ]; then
   echo "FAIL the runner printed no assertion count at all — it died before its summary line"

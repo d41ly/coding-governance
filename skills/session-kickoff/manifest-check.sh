@@ -3003,26 +3003,32 @@ check_card_task() {
 # The `project-map —` cell (TOOL-dFurnishedOrders-13): the project map's header and the build's neighbourhood as
 # rows indented two spaces, composed by the orientation scout into a READY body and placed by the door after
 # `live —`. With no `gov_map.py` resolved, a body carrying a cell is refused, a map composed from nothing, and
-# `$CARD_TMP/map` takes CARD_MAP_ABSENT; with one, the body carries exactly one cell whose head is the renderer's
-# header line, and `$CARD_TMP/map` stays empty for `add_card_body` to lift the cell into. A body with no real READY
+# `$CARD_TMP/map` takes CARD_MAP_ABSENT; with one, its level 0 is run first under CARD_LOAD_BOUND, and any answer but
+# exit 0 refuses a body carrying a cell and writes CARD_MAP_FAILED with that exit, 124 or 137 the cut-off run and 125
+# one never started (TOOL-dFurnishedOrders-30 S6). After exit 0 the body carries exactly one cell whose head is the
+# renderer's header line, and `$CARD_TMP/map` stays empty for `add_card_body` to lift the cell into. A body with no real READY
 # line, the route-only append, carries none. A `- ` before the head counts as a cell, so it is refused, never kept
 # as prose. WHAT THIS DOES NOT CHECK: that the head is the header the renderer prints now, or that the rows name
 # the right layer, features and gaps, which are the scout's judgment.
-CARD_MAP_ABSENT='project-map — not installed: no gov_map.py in this tree (TOOL-dTotalRecall-14)'
+CARD_MAP_ABSENT='project-map — not-installed: no gov_map.py in this tree (TOOL-dTotalRecall-14)'
+CARD_MAP_FAILED='project-map — unavailable: gov_map.py exited '
 # A cell is its head, the indented rows directly beneath it, and any annotation line keyed to one of those lines.
 CARD_MAP_AWK='{ sub(/\r$/, "") }
   /^project-map — / { inmap = 1 }
   inmap && !/^(project-map — |  |UNVERIFIED — |RECALL — )/ { inmap = 0 }
   (want == "cell") == (inmap == 1) { print }'
 check_card_map() { # body file · its READY-line count -> 0 with $CARD_TMP/map written; exit 1 on a refusal
-  local n
+  local n src rc
   : > "$CARD_TMP/map"
   n=$(grep -cE '^(- )?project-map — ' "$1"); n=${n:-0}
   if [ "$2" = 0 ]; then
     [ "$n" = 0 ] || { echo "MANIFEST map REFUSED — the body carries a 'project-map —' cell and no READY line; the cell lands with the kickoff's READY body, and nothing was appended"; exit 1; }
-  elif [ -z "$(resolve_kit_file memory-tree gov_map.py)" ]; then
+  elif src=$(resolve_kit_file memory-tree gov_map.py); [ -z "$src" ]; then
     [ "$n" = 0 ] || { echo "MANIFEST map REFUSED — the body carries a 'project-map —' cell, and the map is not installed: no gov_map.py in this tree, so the append writes that state itself; drop the cell, and nothing was appended"; exit 1; }
     printf '%s\n' "$CARD_MAP_ABSENT" > "$CARD_TMP/map"
+  elif run_verb_bounded "$CARD_LOAD_BOUND" "$CARD_TMP/map.raw" "$src"; rc=$?; [ "$rc" != 0 ]; then
+    [ "$n" = 0 ] || { echo "MANIFEST map REFUSED — the body carries a 'project-map —' cell, and the append writes that state itself: '$CARD_MAP_FAILED$rc'; drop the cell, and nothing was appended"; exit 1; }
+    printf '%s\n' "$CARD_MAP_FAILED$rc" > "$CARD_TMP/map"
   elif [ "$n" != 1 ] || ! LC_ALL=C grep -qE '^project-map — map [^[:space:]]+ · nodes [0-9]+ · lines [0-9]+( · |$)' "$1"; then
     echo "MANIFEST map REFUSED — the body carries $n 'project-map —' cells, and takes exactly one whose head is 'project-map — map <tree> · nodes <n> · lines <n>', the header line gov_map.py prints, copied verbatim; nothing was appended"; exit 1
   fi
@@ -3134,8 +3140,8 @@ write_card_rebind() { # -> one rebound — line; exit 1 for a none-yet card, 2 f
 # The `recent —` run — git's own `<sha> <subject>` lines, which the session never wrote and cannot
 # fix — is BLANKED before the check, the way annotation lines are (blanked, not deleted, so line
 # numbers still address the rows they belong to): a commit subject naming a since-removed path is
-# not a citation (the aReplayedCard closing review, F9). The not-installed `project-map —` cell is blanked
-# too: this script wrote it, and the id it names is defined in no adopter's tree.
+# not a citation (the aReplayedCard closing review, F9). The not-installed and unavailable `project-map —` cells are
+# blanked too: this script wrote them, and neither the id nor the file they name is a citation.
 check_card() {
   local real lacks
   [ -f "$CARD_FILE" ] || { echo "MANIFEST env ERROR — no card for session $CARD_SID at $CARD_BINDING; write one with --card --write --session $CARD_SID"; exit 2; }
@@ -3143,8 +3149,9 @@ check_card() {
   if [ "$real" -gt 0 ] && ! grep -q '^## task' "$CARD_FILE"; then
     echo "MANIFEST env ERROR — $CARD_BINDING carries a real READY line and no '## task' section: a kickoff ran and left no scope on disk"; exit 1
   fi
-  MAP_ABSENT="$CARD_MAP_ABSENT" awk '{ ln=$0; sub(/\r$/, "", ln) }
+  MAP_ABSENT="$CARD_MAP_ABSENT" MAP_FAILED="$CARD_MAP_FAILED" awk '{ ln=$0; sub(/\r$/, "", ln) }
        ln == ENVIRON["MAP_ABSENT"] { print ""; next }
+       index(ln, ENVIRON["MAP_FAILED"]) == 1 && substr(ln, length(ENVIRON["MAP_FAILED"]) + 1) ~ /^[0-9]+$/ { print ""; next }
        ln ~ /^recent —/ { inlog=1; print ""; next }
        inlog && ln ~ /^[0-9a-f]{7,40} / { print ""; next }
        { inlog=0; print ln }' "$CARD_FILE" > "$CARD_TMP/checked"

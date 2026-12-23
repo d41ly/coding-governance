@@ -3720,6 +3720,24 @@ hasnt_ "FO19 AC9 ...before any spawn" "$o" "agent:"
 o=$(RUN_WF_SCHEMA=strict run_wf "$OC_CHILD" "$FO19_RET" "$C")
 hasnt_ "FO19 AC9 absent: the schema and the return carry no rows field" "$(printf '%s\n' "$o" | grep -E '^(rows:|RESULT)')" 'establishes'
 has    "FO19 AC9 ...and the log says so" "$o" 'log:unit A-tBFix-1: no rows field added: no returnRows was passed'
+# TOOL-dFurnishedOrders-30 S9 - THE ROWS READ IN-SCRIPT, whatever the runtime's validator enforces: a return doubling a
+# handed row keeps its commit, loses both rows fields and names the fault, one builder spawned; a well-formed one passes;
+# a schema keyword the script does not evaluate throws before any spawn. RED with `rowsRefused` set to [], which hands the
+# doubled rows on, and with the `checkRowsSchema` call dropped from `addUpstreamSchema`, which spawns under `oneOf`.
+FO30_ROWS='{"establishes":{"type":"array","items":{"type":"string"}},"upstream":{"type":"array","maxItems":2,"items":{"type":"object","required":["id"],"properties":{"id":{"enum":["x#1","x#2"]}}},"allOf":[{"contains":{"properties":{"id":{"const":"x#1"}}}},{"contains":{"properties":{"id":{"const":"x#2"}}}}]}}'
+_wfu=${OC_CHILD/'"slug":"tBFix",'/'"slug":"tBFix","returnRows":'"$FO30_ROWS,"}
+o=$(run_wf "$_wfu" "${FO19_RET/'"id":"x#2"'/'"id":"x#1"'}" "$C")
+same   "FO30 AC7 a doubled row spawns one builder" "$(printf '%s\n' "$o" | grep -c '^agent:')" "1"
+has    "FO30 AC7 ...and keeps the commit" "$(printf '%s\n' "$o" | grep '^RESULT')" '"committed":true,"sha":"abcdef1"'
+has    "FO30 AC7 ...naming the field and the keyword" "$(printf '%s\n' "$o" | grep '^RESULT')" '"rowsRefused":["upstream · contains"]'
+same   "FO30 AC7 ...and neither rows field reaches the return" "$(printf '%s\n' "$o" | grep '^RESULT' | grep -cE '"(establishes|upstream)":')" "0"
+has    "FO30 AC7 ...and the log names the fault" "$o" 'log:unit A-tBFix-1: rows refused, both fields left out of the return: upstream · contains'
+o=$(run_wf "$_wfu" "$FO19_RET" "$C")
+has    "FO30 AC7 a well-formed return's rows reach the return" "$(printf '%s\n' "$o" | grep '^RESULT')" '"establishes":["a · seam · t"],"upstream":[{"id":"x#1"'
+hasnt_ "FO30 AC7 ...with no rowsRefused" "$(printf '%s\n' "$o" | grep '^RESULT')" 'rowsRefused'
+o=$(run_wf "${_wfu/'"maxItems":2'/'"oneOf":[]'}" "$FO19_RET" "$C")
+has    "FO30 AC7 a schema keyword it does not evaluate throws naming it" "$o" 'THROW unattended-unit: `returnRows` carries the schema keyword `oneOf`'
+hasnt_ "FO30 AC7 ...before any spawn" "$o" "agent:"
 
 # ==== TOOL-dBoundRoles-5, amended by TOOL-dBoundRoles-90 — ONLY A STAGE THAT READS IS RE-RUN ====
 # A stage whose effect may have landed before it returned nothing is spawned ONCE whatever `retries` says:
@@ -4578,7 +4596,9 @@ hasnt_ "TW1 AC5 ...and hands out no roster" "$o" '"roster":[{'
 # read, and its 9 `FO4` rows stand in. Counted by reading, not measured by a run: the pass that wrote it runs no suite.
 # RAISED 1135 -> 1146 by TOOL-dFurnishedOrders-19: its 11 `FO19` rows, the child's nine and the hand-out's two. Counted by
 # reading, not measured by a run: the pass that wrote it runs no suite.
-FLOOR_ASSERTIONS=1146
+# RAISED 1146 -> 1155 by TOOL-dFurnishedOrders-30: its 9 `FO30` rows. Counted by reading, not measured by a run: the
+# pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=1155
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The
