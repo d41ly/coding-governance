@@ -8,7 +8,7 @@
 - **After:** those five, and also the unit's acceptance ledger under build/, and the index generator's renders of memory/LIVE.md, memory/backlog/TOOL.md and the build README
 - **Cause:** builder discovery
 - **Reason:** hygiene check 23 refuses a commit closing a unit whose numbered criteria no log record evidences, and the status flip moves three generated files
-- **Evidence:** memory/HYGIENE.md#acceptance-ledger; the first commit attempt of this pass printed HYGIENE check 23 FAILED naming AC1 to AC6
+- **Evidence:** memory/HYGIENE.md#acceptance-ledger; that criterion-evidence check refused the first commit attempt of this pass, naming AC1 to AC6
 - **Risk:** additive
 - **Approver:** author, the gov-builder pass of dSteadyBar under build.divergence proceed-recorded
 - **Follow-through:** usage spec-revised

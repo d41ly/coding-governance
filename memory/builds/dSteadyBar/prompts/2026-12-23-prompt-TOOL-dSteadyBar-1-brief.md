@@ -66,6 +66,8 @@ Each suite's held-step log from run 51049694464 is a file under `D:/tmp/claude/s
 
 ### Reuse
 The suites' own fixtures; `measure_foreign`'s existing bounded spelling (`timeout -k 1s 10 ps -ef`, TOOL-aNamedWedge-2); the per-parent added-set readers of TOOL-dMindYourWords-36 and -43; the reuse scout's record names each seam.
+- Every unit's Files touched also holds its acceptance ledger under the build's `build/` folder and the index generator's renders of `memory/LIVE.md`, `memory/backlog/TOOL.md` and the build README. A unit that touches those and nothing else its spec does not name owes no deviation record for them.
+- Every figure with a unit in an acceptance ledger, such as a count of legs or seconds, carries PINNED with its sha or date on its own line.
 
 ## Drawn from the session
 
