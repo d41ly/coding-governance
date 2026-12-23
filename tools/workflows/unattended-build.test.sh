@@ -832,7 +832,7 @@ check_ch39_recovery() { # <name> <text>
 ch39_v="$ROOT/${UNATTENDED_DIR}/VERBS.template.md"
 check_ch39_recovery "the between-dispatches bullet" "$(sed -n '/\*\*Between dispatches re-read/,/^- /p' "$ch39_v")"
 check_ch39_recovery "Resume step 7" "$(sed -n '/^7\. \*\*Then settle each unit in flight/,/^### /p' "$ch39_v")"
-if [ -f "$ROOT/help/parallel-passes.md" ]; then check_ch39_recovery "the help page" "$(cat "$ROOT/help/parallel-passes.md")"
+if [ -f "$ROOT/help/parallel-passes.md" ]; then check_ch39_recovery "the help page" "$(<"$ROOT/help/parallel-passes.md")"
 else echo "SKIP CH39 H4 M2 M3 the help page — no help/parallel-passes.md here, so its row was NOT exercised"; fi
 
 # ---- AC1: attended mode reaches BUILD and spawns NO recorder agent.
