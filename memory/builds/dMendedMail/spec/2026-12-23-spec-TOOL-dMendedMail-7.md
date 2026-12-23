@@ -1,11 +1,13 @@
 # TOOL-dMendedMail-7 — the guard fixtures' conflicting merges run under the fixture git identity
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 1 · closes TOOL-dTrackedAtlas-14
+**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 1 · closes TOOL-dTrackedAtlas-14
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-dMendedMail-7-deviation-1.md](../build/2026-12-23-build-TOOL-dMendedMail-7-deviation-1.md) | deviation | — |
+| [2026-12-23-build-TOOL-dMendedMail-7-deviation-2.md](../build/2026-12-23-build-TOOL-dMendedMail-7-deviation-2.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-1-brief.md) | research | TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 TOOL-dMendedMail-15 |
 | [2026-12-23-prompt-TOOL-dMendedMail-7-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-7-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-7-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-7-2-spec-writer.md) | log | — |
