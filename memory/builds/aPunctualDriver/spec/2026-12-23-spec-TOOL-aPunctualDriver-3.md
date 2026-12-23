@@ -1,6 +1,6 @@
 # TOOL-aPunctualDriver-3 — a full resume names what main changed under the build's own folder
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 3 · closes TOOL-aCountedHours-19
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 3 · closes TOOL-aCountedHours-19
 
 <!-- gen:spec-records -->
 

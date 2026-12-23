@@ -71,7 +71,6 @@ Cite ids, never line numbers.
 | [TOOL-aCountedHours-1](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | FIND WHERE THE HOURS OF dWellOiledMachine AND dLinkedLibrary WENT, and… |
 | [TOOL-aCountedHours-5](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | ONE PREFLIGHT THAT PRINTS EVERY COMMIT REFUSAL AT ONCE and renders the… |
 | [TOOL-aCountedHours-6](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | ONE RECORDS COMMIT PER UNIT. L made 5.7 commits per unit and W 2.9,… |
-| [TOOL-aCountedHours-7](../builds/aCountedHours/BACKLOG.md) | INPROGRESS | MED | TOOL-aPunctualDriver-2 | 2026-12-22 | LET --dispatch WRITE THE ORIENTATION CARD for the unit it admits |
 | [TOOL-aCountedHours-9](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | RUN THE TEXT CHECKS OVER THE PASS'S OWN FILES BEFORE THE COMMIT.… |
 | [TOOL-aCountedHours-11](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | CHECK THE RED-FIX LIMITS BEFORE THE COMMIT IS PUSHED, and give the… |
 | [TOOL-aCountedHours-12](../builds/aCountedHours/BACKLOG.md) | SPECCED | HIGH | TOOL-aPunctualDriver-5 | 2026-12-22 | SETTLE A RUN ON ITS PRODUCT MERGE, grade a new policy key at its own… |
@@ -81,7 +80,7 @@ Cite ids, never line numbers.
 | [TOOL-aCountedHours-16](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | OWNER DECISION. SPEC ONLY THE NEXT FEW UNITS IN FULL and keep later… |
 | [TOOL-aCountedHours-17](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | OWNER DECISION. A REPAIR OF A JUST-BUILT UNIT OR A FINDING BELOW A… |
 | [TOOL-aCountedHours-18](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | OWNER DECISION. STOP COMMITTING THE CHAIN PACKET AND THE DEPARTURES… |
-| [TOOL-aCountedHours-19](../builds/aCountedHours/BACKLOG.md) | SPECCED | MED | TOOL-aPunctualDriver-3 | 2026-12-22 | SHOW WHAT MAIN CHANGED UNDER A RUNNING BUILD'S OWN FOLDER on each full… |
+| [TOOL-aCountedHours-19](../builds/aCountedHours/BACKLOG.md) | INPROGRESS | MED | TOOL-aPunctualDriver-3 | 2026-12-22 | SHOW WHAT MAIN CHANGED UNDER A RUNNING BUILD'S OWN FOLDER on each full… |
 | [TOOL-aCountedHours-20](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | SMALL TEXT AND GUARD FIXES. The JSON answer in each role's Return… |
 | [TOOL-aCountedHours-21](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | ONE COMMAND FOR THE FOUR SPEC CHECKS a spec writer runs |
 | [TOOL-aCountedHours-22](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | TELL THE OWNER WHEN A RUN'S LAST EVENT IS A LOGIN OR LIMIT ERROR, from… |

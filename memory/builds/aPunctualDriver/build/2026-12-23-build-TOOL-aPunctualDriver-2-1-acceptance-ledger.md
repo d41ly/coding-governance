@@ -10,7 +10,7 @@ No merge bar, self-test suite or gate leg ran in the pass but the naming lexicon
 and a kicked-off card with no route.
 
 **Evidences:** TOOL-aPunctualDriver-2
-- AC1 — `now routes` — printed at exit 0 by the dispatch of unit 1, which took 75 s. The card then held one `## route` with
+- AC1 — `now routes` — printed at exit 0 by the dispatch of unit 1, which took 75 s (PINNED 2026-12-23). The card then held one `## route` with
   the build, unit 1, its spec and the README. `checkRouted` denied a product write before it and admitted it after. A card
   that routed another build held this one's route after the next dispatch.
 - AC2 — `--append` — stood 0 times in the xtrace of unit 2's dispatch, which printed no card line and left the card's bytes. With
@@ -31,7 +31,7 @@ and a kicked-off card with no route.
 
 The break the spec names, the function's status returned to the verb, left the arms green: deviation 5.
 
-The function was also called alone, over a stub script. One that slept past a bound lowered to 2 s, one that exited 7 with no
+The function was also called alone, over a stub script. One that slept past a bound lowered to 2 s (PINNED 2026-12-23), one that exited 7 with no
 `MANIFEST ` line and one that printed CRLF each gave their own reason. A CRLF card that routes the build started nothing, and
 a card of a session whose id only begins alike did not count.
 

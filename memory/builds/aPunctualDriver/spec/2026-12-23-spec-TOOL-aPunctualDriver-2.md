@@ -1,6 +1,6 @@
 # TOOL-aPunctualDriver-2 — a dispatch writes the orientation card's route where the card does not route its build
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 2 · closes TOOL-aCountedHours-7
+**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 2 · closes TOOL-aCountedHours-7
 
 <!-- gen:spec-records -->
 
@@ -20,6 +20,8 @@
 | [2026-12-23-prompt-TOOL-aPunctualDriver-2-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-2-4-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-2-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-2-5-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-2-6-builder.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-2-6-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-aPunctualDriver-2-7-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-2-7-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aPunctualDriver-2-8-builder.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-2-8-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-2-question.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-2-question.md) | research | TOOL-aPunctualDriver-6 |
 
 <!-- /gen:spec-records -->
