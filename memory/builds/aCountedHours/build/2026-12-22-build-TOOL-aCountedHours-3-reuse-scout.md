@@ -1,4 +1,4 @@
-**Serves:** research TOOL-aCountedHours-37
+**Serves:** none — the concept tests that precede units 36 to 39; each spec cites them, and the ask they are named for has no spec
 **Caused-by:** TOOL-aCountedHours-3
 **Answers:** memory/builds/aCountedHours/prompts/2026-12-22-prompt-TOOL-aCountedHours-3-2-reuse-scout.md task-sha=ef3c165e0209
 

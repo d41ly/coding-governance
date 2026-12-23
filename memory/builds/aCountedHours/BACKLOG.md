@@ -40,6 +40,7 @@
 - TOOL-aCountedHours-37 · filed 2026-12-23 · unit · CHECK A FINISHED UNIT IN A COPY OF ITS OWN, so the next unit starts at once. A check run in the run's own tree reads the next unit's half-written work as a failure of the finished one · accept a pass-leg run over a named commit gives the verdicts of a quiet run while the calling tree changes, and a red found there is an open red in the calling tree → tools/run-gates/pass-legs.sh
 - TOOL-aCountedHours-38 · filed 2026-12-23 · unit · A BUILDER ADDS A FILE ITS UNIT DID NOT DECLARE, refused only where another open unit holds it. Finished work was handed back over a path nobody else wanted · accept a pass commit with an undeclared path is admitted where no other open unit declares it and refused where one does, at the commit, at the merge of a pass tree and at the close → tools/unattended/unattended.sh#check_commit_message
 - TOOL-aCountedHours-39 · filed 2026-12-23 · unit · START TWO UNITS AT ONCE where they share no declared file and neither consumes the other. The tools to run and merge them exist and the harness text says dispatch is strictly sequential · accept --plan names two such ready units of a fixture build and no pair that shares a file or an edge, and the method, the verbs and the harness tell a run to start both → tools/unattended/unattended.sh#verb_plan
+- TOOL-aCountedHours-40 · filed 2026-12-23 · THE QUICK CHECK'S FORK COUNT READS LOW. It scans the touched shell files alone, so a function a file takes from a library it sources is not seen, and its remedy says to lower a row the full scan then fails on · accept the quick check and the bar count the same sites of tools/unattended/unattended.sh whether or not its library was touched → tools/run-gates/pass_shell.py#run_scan
 
 ## Dispositions
 - SEV · TOOL-aCountedHours-1 · MED · the next large build repeats the cost
@@ -123,3 +124,5 @@
 - KEEP · TOOL-aCountedHours-37 · its spec is being written; it answers ask 3
 - KEEP · TOOL-aCountedHours-38 · its spec is being written; it answers asks 4 and 35
 - KEEP · TOOL-aCountedHours-39 · its spec is being written; it answers ask 23
+- SEV · TOOL-aCountedHours-40 · MED · it said 41 where the bar counts 42, and commit 025d7c1caa followed it
+- KEEP · TOOL-aCountedHours-40 · found while unit 38 was built; the owner has opened no build for it

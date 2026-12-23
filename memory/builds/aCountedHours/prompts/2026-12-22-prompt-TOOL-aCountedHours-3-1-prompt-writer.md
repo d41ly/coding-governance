@@ -1,4 +1,4 @@
-**Serves:** log TOOL-aCountedHours-37
+**Serves:** none — the concept tests that precede units 36 to 39; each spec cites them, and the ask they are named for has no spec
 **Caused-by:** TOOL-aCountedHours-3
 
 # gov-prompt-writer handoff — TOOL-aCountedHours-3

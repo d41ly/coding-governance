@@ -6,17 +6,12 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-12-22-build-TOOL-aCountedHours-2-concept-tests-instruments.md](../build/2026-12-22-build-TOOL-aCountedHours-2-concept-tests-instruments.md) | research | TOOL-aCountedHours-37 TOOL-aCountedHours-38 TOOL-aCountedHours-39 |
-| [2026-12-22-build-TOOL-aCountedHours-2-research-concept-tests.md](../build/2026-12-22-build-TOOL-aCountedHours-2-research-concept-tests.md) | research | TOOL-aCountedHours-37 TOOL-aCountedHours-38 TOOL-aCountedHours-39 |
 | [2026-12-23-build-TOOL-aCountedHours-36-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aCountedHours-36-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-aCountedHours-36-deviation-22.md](../build/2026-12-23-build-TOOL-aCountedHours-36-deviation-22.md) | deviation | — |
 | [2026-12-23-build-TOOL-aCountedHours-36-deviation-23.md](../build/2026-12-23-build-TOOL-aCountedHours-36-deviation-23.md) | deviation | — |
 | [2026-12-23-build-TOOL-aCountedHours-36-deviation-24.md](../build/2026-12-23-build-TOOL-aCountedHours-36-deviation-24.md) | deviation | — |
+| [2026-12-23-build-TOOL-aCountedHours-36-widen-12.md](../build/2026-12-23-build-TOOL-aCountedHours-36-widen-12.md) | widen | — |
 | [2026-12-23-build-TOOL-aCountedHours-36-widen-9.md](../build/2026-12-23-build-TOOL-aCountedHours-36-widen-9.md) | widen | — |
-| [2026-12-22-prompt-TOOL-aCountedHours-2-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-2-1-prompt-writer.md) | log | — |
-| [2026-12-22-prompt-TOOL-aCountedHours-2-2-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-2-2-prompt-writer.md) | log | — |
-| [2026-12-22-prompt-TOOL-aCountedHours-2-3-skeptic.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-2-3-skeptic.md) | log | — |
-| [2026-12-22-prompt-TOOL-aCountedHours-2-4-skeptic.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-2-4-skeptic.md) | log | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-36-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-36-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-36-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-36-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-36-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-36-3-prompt-writer.md) | log | — |

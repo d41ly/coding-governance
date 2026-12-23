@@ -1,13 +1,11 @@
 # TOOL-aCountedHours-39 — a run starts two units at once where they share no declared file and neither consumes the other
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 11 · closes TOOL-aCountedHours-39 TOOL-aCountedHours-23
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 11 · closes TOOL-aCountedHours-39 TOOL-aCountedHours-23
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-12-22-build-TOOL-aCountedHours-2-concept-tests-instruments.md](../build/2026-12-22-build-TOOL-aCountedHours-2-concept-tests-instruments.md) | research | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-38 |
-| [2026-12-22-build-TOOL-aCountedHours-2-research-concept-tests.md](../build/2026-12-22-build-TOOL-aCountedHours-2-research-concept-tests.md) | research | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-38 |
 | [2026-12-23-prompt-TOOL-aCountedHours-36-brief.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-36-brief.md) | research | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-38 |
 
 <!-- /gen:spec-records -->

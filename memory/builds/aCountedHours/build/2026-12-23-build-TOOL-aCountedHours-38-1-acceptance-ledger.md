@@ -13,14 +13,14 @@ from the built file. Every observation is the builder's, on 2026-12-23, node a, 
   a declared directory, a directory holding a declared path, and a generator by both its spellings. It answered free for a
   path no row names and for a path the holder's generated index covers.
 - AC2 — `unattended.sh --check-commit <file>` — exit 0, one line naming the path, and no `--dispatch`.
-- AC3 — `unattended.sh --check-commit <file>` — in part. A declared path, a shared record and a generator each gave exit 1
+- AC3 — `unattended.sh --check-commit <file>` — in part. A declared path, one under `SHARED_RECORDS` and a generator each gave exit 1
   and the holder's name. With the holder CLOSED the first and the third were admitted and the shared record was not. An amend adding a path
   was refused with the old text. Owed: the kept file of a fix pass, whose fixture did not get past `--preflight` here. That refusal
   stands before the changed code and was not edited.
 - AC4 — `pass-tree.sh --merge` — exit 1 with one `REFUSING` line, and `HEAD` and the status as before, for a path the holder
   declared and for one the run's branch had changed. The first landed once the holder was CLOSED, the second after a rebase
   and the new `--from`. A conflict on a declared path was still aborted by the merge itself.
-- AC5 — `scan_held_writes` — in part. The seven histories answered as the table says, the second of two pass trees with its
+- AC5 — `check-unattended.sh`, its `scan_held_writes` — in part. The seven histories answered as the table says, `UNHELD` included, the second of two pass trees with its
   pass commit one below its branch's tip. Owed: the same through the whole script.
 - AC6 — `resolve_generated_indexes` — over this repository it pairs `tools/gate-legs.json` with `tools/run-gates/leg_factory.py`
   and prints no `..`. A fixture row for a generated file beside the kits was admitted with no line, and a row `../x` kept its dots.

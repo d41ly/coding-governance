@@ -6,15 +6,10 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-12-22-build-TOOL-aCountedHours-2-concept-tests-instruments.md](../build/2026-12-22-build-TOOL-aCountedHours-2-concept-tests-instruments.md) | research | TOOL-aCountedHours-36 TOOL-aCountedHours-38 TOOL-aCountedHours-39 |
-| [2026-12-22-build-TOOL-aCountedHours-2-research-concept-tests.md](../build/2026-12-22-build-TOOL-aCountedHours-2-research-concept-tests.md) | research | TOOL-aCountedHours-36 TOOL-aCountedHours-38 TOOL-aCountedHours-39 |
-| [2026-12-22-build-TOOL-aCountedHours-3-reuse-scout.md](../build/2026-12-22-build-TOOL-aCountedHours-3-reuse-scout.md) | research | — |
 | [2026-12-23-build-TOOL-aCountedHours-37-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aCountedHours-37-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-aCountedHours-37-deviation-25.md](../build/2026-12-23-build-TOOL-aCountedHours-37-deviation-25.md) | deviation | — |
 | [2026-12-23-build-TOOL-aCountedHours-37-deviation-26.md](../build/2026-12-23-build-TOOL-aCountedHours-37-deviation-26.md) | deviation | — |
 | [2026-12-23-build-TOOL-aCountedHours-37-widen-10.md](../build/2026-12-23-build-TOOL-aCountedHours-37-widen-10.md) | widen | — |
-| [2026-12-22-prompt-TOOL-aCountedHours-3-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-3-1-prompt-writer.md) | log | — |
-| [2026-12-22-prompt-TOOL-aCountedHours-3-2-reuse-scout.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-3-2-reuse-scout.md) | log | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-36-brief.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-36-brief.md) | research | TOOL-aCountedHours-36 TOOL-aCountedHours-38 TOOL-aCountedHours-39 |
 | [2026-12-23-prompt-TOOL-aCountedHours-37-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-37-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-37-2-builder.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-37-2-builder.md) | log | — |

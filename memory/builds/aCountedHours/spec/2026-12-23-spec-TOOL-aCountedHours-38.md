@@ -1,13 +1,11 @@
 # TOOL-aCountedHours-38 — a pass commits a path its unit did not declare, unless another open unit holds it
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 10 · closes TOOL-aCountedHours-38 TOOL-aCountedHours-4 TOOL-aCountedHours-35
+**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 10 · closes TOOL-aCountedHours-38 TOOL-aCountedHours-4 TOOL-aCountedHours-35
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-12-22-build-TOOL-aCountedHours-2-concept-tests-instruments.md](../build/2026-12-22-build-TOOL-aCountedHours-2-concept-tests-instruments.md) | research | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-39 |
-| [2026-12-22-build-TOOL-aCountedHours-2-research-concept-tests.md](../build/2026-12-22-build-TOOL-aCountedHours-2-research-concept-tests.md) | research | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-39 |
 | [2026-12-23-build-TOOL-aCountedHours-38-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aCountedHours-38-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-aCountedHours-38-deviation-27.md](../build/2026-12-23-build-TOOL-aCountedHours-38-deviation-27.md) | deviation | — |
 | [2026-12-23-build-TOOL-aCountedHours-38-deviation-28.md](../build/2026-12-23-build-TOOL-aCountedHours-38-deviation-28.md) | deviation | — |
@@ -15,6 +13,8 @@
 | [2026-12-23-build-TOOL-aCountedHours-38-deviation-30.md](../build/2026-12-23-build-TOOL-aCountedHours-38-deviation-30.md) | deviation | — |
 | [2026-12-23-build-TOOL-aCountedHours-38-widen-11.md](../build/2026-12-23-build-TOOL-aCountedHours-38-widen-11.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-36-brief.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-36-brief.md) | research | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-39 |
+| [2026-12-23-prompt-TOOL-aCountedHours-38-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-38-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aCountedHours-38-2-builder.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-38-2-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 
