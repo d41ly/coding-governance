@@ -32,17 +32,17 @@ TOOL-dBoundRoles-101 TOOL-dBoundRoles-102 KICK-dKeptSession-92 TOOL-dPlacedReque
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 15 unit(s) · node d · opened 2026-12-23 · streams tooling
+**Build status:** INPROGRESS · 15 unit(s) · node d · opened 2026-12-23 · streams tooling
 ids TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 TOOL-dMendedMail-15
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dMendedMail-1 — the loop fixtures' foreign builds take grammar slugs from one source](spec/2026-12-23-spec-TOOL-dMendedMail-1.md) | 1 | 1 | OPEN | rev-3 | 2026-12-23 |
+| [TOOL-dMendedMail-1 — the loop fixtures' foreign builds take grammar slugs from one source](spec/2026-12-23-spec-TOOL-dMendedMail-1.md) | 1 | 1 | INPROGRESS | rev-3 | 2026-12-23 |
 | [TOOL-dMendedMail-12 — the owner's ratification item declares its deadline, and its lapse parks the build](spec/2026-12-23-spec-TOOL-dMendedMail-12.md) | 1 | 1 | OPEN | rev-1 | 2026-12-23 |
-| [TOOL-dMendedMail-4 — the `driver-exhausted-by` plant owes the exhaustion row's pick tail](spec/2026-12-23-spec-TOOL-dMendedMail-4.md) | 1 | 1 | OPEN | rev-1 | 2026-12-23 |
+| [TOOL-dMendedMail-4 — the `driver-exhausted-by` plant owes the exhaustion row's pick tail](spec/2026-12-23-spec-TOOL-dMendedMail-4.md) | 1 | 1 | INPROGRESS | rev-1 | 2026-12-23 |
 | [TOOL-dMendedMail-5 — the `repo-input-produced` plant owes the one join its own row adds](spec/2026-12-23-spec-TOOL-dMendedMail-5.md) | 1 | 1 | OPEN | rev-1 | 2026-12-23 |
-| [TOOL-dMendedMail-7 — the guard fixtures' conflicting merges run under the fixture git identity](spec/2026-12-23-spec-TOOL-dMendedMail-7.md) | 1 | 1 | OPEN | rev-1 | 2026-12-23 |
+| [TOOL-dMendedMail-7 — the guard fixtures' conflicting merges run under the fixture git identity](spec/2026-12-23-spec-TOOL-dMendedMail-7.md) | 1 | 1 | INPROGRESS | rev-1 | 2026-12-23 |
 | [TOOL-dMendedMail-8 — the placement suite names each case as it ends, holds its three red plants, and is budgeted from its runner reading](spec/2026-12-23-spec-TOOL-dMendedMail-8.md) | 1 | 1 | OPEN | rev-2 | 2026-12-23 |
 | [TOOL-dMendedMail-9 — the node tick posts mail as this node, under a sender it declares](spec/2026-12-23-spec-TOOL-dMendedMail-9.md) | 1 | 2 | OPEN | rev-1 | 2026-12-23 |
 | [TOOL-dMendedMail-10 — the act a post is made under joins its message id as the ninth field](spec/2026-12-23-spec-TOOL-dMendedMail-10.md) | 2 | 2 | OPEN | rev-1 | 2026-12-23 |

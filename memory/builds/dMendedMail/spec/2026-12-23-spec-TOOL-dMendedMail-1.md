@@ -1,6 +1,6 @@
 # TOOL-dMendedMail-1 — the loop fixtures' foreign builds take grammar slugs from one source
 
-**Status:** OPEN · rev-3 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 1 · closes TOOL-dWellOiledMachine-1018 TOOL-aTetheredBrood-30 TOOL-dBoundRoles-102 · advances TOOL-aTetheredBrood-27 TOOL-dBoundRoles-98 TOOL-aTetheredBrood-31
+**Status:** INPROGRESS · rev-3 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 1 · closes TOOL-dWellOiledMachine-1018 TOOL-aTetheredBrood-30 TOOL-dBoundRoles-102 · advances TOOL-aTetheredBrood-27 TOOL-dBoundRoles-98 TOOL-aTetheredBrood-31
 
 <!-- gen:spec-records -->
 

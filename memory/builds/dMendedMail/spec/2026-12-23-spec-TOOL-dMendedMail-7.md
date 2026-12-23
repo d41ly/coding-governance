@@ -1,6 +1,6 @@
 # TOOL-dMendedMail-7 — the guard fixtures' conflicting merges run under the fixture git identity
 
-**Status:** OPEN · rev-1 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 1 · closes TOOL-dTrackedAtlas-14
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 1 · closes TOOL-dTrackedAtlas-14
 
 <!-- gen:spec-records -->
 
