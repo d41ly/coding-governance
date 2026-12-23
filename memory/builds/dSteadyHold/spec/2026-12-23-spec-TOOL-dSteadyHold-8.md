@@ -1,6 +1,6 @@
 # TOOL-dSteadyHold-8 — the manifest-check self-test green: its arms match the card verbs and cells the checker now prints
 
-**Status:** OPEN · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling+kickoff · closes TOOL-dCalibratedLens-51
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling+kickoff · closes TOOL-dCalibratedLens-51
 
 <!-- gen:spec-records -->
 

@@ -9,6 +9,8 @@
 | [2026-12-23-build-TOOL-dSteadyHold-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dSteadyHold-1-agent-ledger.md) | log | TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 TOOL-dSteadyHold-5 TOOL-dSteadyHold-6 TOOL-dSteadyHold-8 TOOL-dSteadyHold-9 TOOL-dSteadyHold-10 |
 | [2026-12-23-build-TOOL-dSteadyHold-7-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dSteadyHold-7-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-dSteadyHold-7-deviation-24.md](../build/2026-12-23-build-TOOL-dSteadyHold-7-deviation-24.md) | deviation | — |
+| [2026-12-23-prompt-TOOL-dSteadyHold-7-2-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-7-2-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dSteadyHold-7-3-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-7-3-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dSteadyHold-7-fold.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-7-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
