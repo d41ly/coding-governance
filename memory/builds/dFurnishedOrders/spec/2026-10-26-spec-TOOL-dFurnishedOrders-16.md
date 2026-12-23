@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-16 — owner questions asked live while the build is attended, never decided at raise, and a late answer placed as an amendment that re-enters its item
 
-**Status:** CLOSED · rev-6 · 2026-12-23 · node d · Tier-2 · base 2193e25d · streams tooling · order 20 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-7 · 2026-12-23 · node d · Tier-2 · base 2193e25d · streams tooling · order 20 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0207@770af750 whole
 
@@ -20,12 +20,16 @@
 | [2026-12-23-build-TOOL-dFurnishedOrders-16-deviation-845.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-16-deviation-845.md) | deviation | — |
 | [2026-12-23-build-TOOL-dFurnishedOrders-16-deviation-846.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-16-deviation-846.md) | deviation | — |
 | [2026-12-23-build-TOOL-dFurnishedOrders-16-deviation-847.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-16-deviation-847.md) | deviation | — |
+| [2026-12-23-build-TOOL-dFurnishedOrders-16-widen-36.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-16-widen-36.md) | widen | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-58 |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-16-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-16-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-16-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-16-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-16-3-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-16-3-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-16-4-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-16-4-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-16-5-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-16-5-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-16-fold.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-16-fold.md) | research | — |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-16-landed-parents.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-16-landed-parents.md) | research | — |
 | [2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-2 |
 
@@ -59,8 +63,11 @@ the owner attends, and places a late answer as an amendment re-entering the item
   the session's newest turn was opened by the owner, read through S2, source `owner-turn <via>`.
   Neither holds: away, source `away: attendance=<value>, last turn keepalive`. A posture or a turn
   that cannot be read answers attended, source `unread: <why>`, since holding decides nothing for the
-  owner. A posture cannot be read where no policy kit answers, the override read refuses or passes
-  its bound, no loop kit resolves, or no `[[attendance]]` row declares the value. Observed by AC1.
+  owner. `<why>` is the reader's reason in its own words, with `<path>` printed for each absolute path
+  and each remote address in it, since S4 writes the source into a committed row. The mask ends at a
+  path's first space and passes a `\\host\share` path as printed. A posture cannot be read where
+  no policy kit answers, the override read refuses or passes its bound, no loop kit resolves, or no
+  `[[attendance]]` row declares the value. Observed by AC1.
 - **S2** — The turn read. `python tools/runlog/runlog.py turns --session <sid> [--transcripts <dir>]`
   prints one line per event `tools/runlog/extract.py#scan_owner_turns` returns, oldest
   first, `<utc> owner <via>` or `<utc> keepalive`, resolving the session as
@@ -107,8 +114,9 @@ the owner attends, and places a late answer as an amendment re-entering the item
   ` · ` of a line against its closed set, so a bare answer line still reads, and keeps the rest in
   `OQ_SOURCE`. Its three landed callers follow.
   - `tools/unattended/unattended.sh#verb_dispatch`'s FORKED case, on `owner`, calls `write_owner_hold`
-    once per open F-item as the item `<unit id>#<F-id>`, then refuses
-    through the one `fail 49` every answer of the case already ends in, naming the rows and the release:
+    once per open F-item as the item `<unit id>#<F-id>`, or once with the unit id itself as the item where
+    section 8 has no open F-item to name, then refuses through the one `fail 49` every answer of the
+    case already ends in, naming the rows and the release:
     the owner's answer written as the F-item's `RESOLVED (owner, <date>)` mark. TOOL-dBoundRoles-11's
     four answers for an away question stay as it gives them, and so does the `resolve` with one
     NOTE line where no roles kit resolves.
@@ -174,16 +182,23 @@ the owner attends, and places a late answer as an amendment re-entering the item
   `item.parked.<timestamp>` tag with the word `answered` and a reason. No landed route takes a withheld row
   out of the driver's owed count, `tools/unattended/unattended.sh#measure_owed_parked`, and this unit
   adds none. Observed by AC9.
-- **S10** — The placement's re-entry, landed and reused. `tools/loop/placement.py` already holds the
+- **S10** — The placement's re-entry, its block landed and its item check corrected here.
+  `check_reenters_item` and `tools/loop/placement.py#check_ask_filed` interpolated the lazy id pattern
+  object, whose text is no regular expression of an id, so no well-formed item passed; both now build
+  their pattern from its `.pattern`, and a well-formed item is admitted.
+  `tools/loop/placement.py` already holds the
   `reenters` key, writes its line only where a caller passes an item, reads a block without it as
   `none`, checks the item's shape and prints the line beside
   `disposition` from `record` once `check` passed the block. This unit adds the one caller that
-  passes an item from an owner's answer, S8's, and nothing to the block. Re-entering Design at
+  passes an item from an owner's answer, S8's, and no key to the block. Re-entering Design at
   that item is `item.design.reentry`'s, which is unbuilt: until dIndexedDesign lands it, `check`
   passes the block and prints `held-owner`. Observed by AC8.
-- **S11** — The docs. `tools/unattended/SKILL.template.md` gains one line: an
+- **S11** — The docs. `tools/unattended/SKILL.template.md` gains two lines: an
   `owner question — asked live` line is put to the owner with `AskUserQuestion` now and never answered by
-  the run. `tools/unattended/VERBS.template.md` states the hold lines of `--dispatch` and `--phase`,
+  the run, and the `--fork-state` verb line. The rendered Skill stood at its size row's ceiling, so both
+  are paid for by cutting words of standing sentences, the supervisor, push-failure, override and landing
+  ones among them, with every anchor a check reads kept.
+  `tools/unattended/VERBS.template.md` states the hold lines of `--dispatch` and `--phase`,
   what `--park` admits while the owner attends, and
   the `--fork-state` verb; `help/roles.md` names the door's `--build` and `--session` and the one site;
   `help/runtime.md` says `ask` takes attendance from the door; the loop page
@@ -254,6 +269,8 @@ owner answer arrives
 | unreadable | any | yes | `unread: <why>` |
 | any | unreadable | yes, unless the posture says yes first | `unread: <why>` |
 
+`<why>` is masked as S1 states.
+
 The value in force is the build's override where the caller names a build and one stands, so an owner
 who attended one build is asked live there under a policy of `unattended`, and an `unattended`
 override reads away under a policy that attends, unless the newest turn is the owner's.
@@ -266,7 +283,8 @@ the read the window that ends this.
 
 ### The owner item of a fork
 
-A fork is an owner item named `<unit id>#<F-id>`, the shape `check_reenters_item` holds, so a late
+A FORKED unit whose section 8 has no open F-item to name is held under its unit id (S4). Any other
+fork is an owner item named `<unit id>#<F-id>`, the shape `check_reenters_item` holds, so a late
 answer's `Reason` opens with exactly the span
 `--fork-state` reads. The record's `Item` stays a tag, `item.entry.place-owner`, as
 `tools/memory-tree/build_records.py#check_disposition_fields` requires.
@@ -302,6 +320,7 @@ session, or sets an attended posture or override, is asked live from the next ra
 - `tools/roles/roles_lib.py`
 - `tools/roles/handoff.py`
 - `tools/roles/adopt-roles.test.sh`
+- `tools/runlog/README.md`, its command table
 - `tools/runlog/runlog.py`
 - `tools/runlog/selftest.py`
 - `tools/unattended/unattended.sh`
@@ -320,6 +339,7 @@ session, or sets an attended posture or override, is asked live from the next ra
 - `help/roles.md`
 - `help/runtime.md`
 - `help/loop.md`
+- `memory/map/generated/symbols.json`, re-rendered
 
 Five of them hold fixtures that expect an away answer from a session no transcript backs, which reads
 `unread` and so attended after this unit: `adopt-roles.test.sh`, `unattended.test.sh`,
@@ -342,7 +362,8 @@ whose newest turn is a keepalive fire, under a scratch `CLAUDE_CONFIG_DIR`, and 
   answers for the owner: an unreadable signal holds.
 - perf / scale — per owner question, at raise only: one `lifecycle.py` subprocess, which fetches the
   attendance ref under a bound, and one `runlog.py` subprocess where the posture does not attend.
-- error / empty / loading states — every refusal names its cause; `unread` names what could not be read.
+- error / empty / loading states — every refusal names its cause; `unread` names what could not be read, its
+  paths and addresses masked.
 - observability — the door prints its answer with its source; every hold row says `asked live`.
 - risks — `unread` holds a run whose transcript cannot be found, or whose override cannot be fetched;
   its hold names why, and passing `--session` clears the first. A caller that names no `--build` gets
@@ -419,10 +440,13 @@ whose newest turn is a keepalive fire, under a scratch `CLAUDE_CONFIG_DIR`, and 
 `roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `policy fixtures` · `runlog selftest` · `pre-push run-log line` · `run-gates run-log line` · `unattended kit gate` · `unattended skill wiring` · `unattended skill size` · `check-wiring self-test` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `spawn-guard self-test` · `tier2-review self-test` · `unattended-build self-test` · `marker contracts` · `pass-order history` · `loop definition` · `loop definition fixtures` · `loop breakpoint fixtures` · `loop placement fixtures` · `loop position fixtures` · `runtime selftest` · `runtime owner fixtures` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `docs` · `help page commands`
 
 New arm: tools/unattended/unattended.test.sh · covers AC4 AC5 AC7 · a FORKED dispatch, a park with a pick and a gated phase move under an attended posture, staged by a door call that drops the derivation and reads away · none
-New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 · the derivation over planted postures, overrides and transcripts, staged by an unread turn read as away · none
+New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 · cases joined to the landed arm 41 of the same door, the derivation over planted postures and transcripts and a build's posture read through a planted stub of `lifecycle.py`, staged by an unread turn read as away · none
 New arm: tools/runlog/selftest.py · covers AC2 · the `turns` verb over a planted transcript, staged by a keepalive classed as owner · none
 New arm: tools/loop/placement.py · covers AC8 AC9 · `place --late` over a decided, an absent and an open fork, staged by a placement that passes no item · none
 New arm: tools/runtime/owner_fixture.py · covers AC3 · `ask` over an away, an attended and an unread session, staged by a compare of the door's whole line with `resolve` · none
+
+Arm 41's fixture has no remote for the attendance ref, so the live override read over a remote is no
+case of it: AC1's probe observed that by hand.
 
 The unattended kit's own suites are waived for this build's landing (README rule 8); the first arm is
 observed RED then GREEN at the close as M8 owes, and its suite's clean reading is
@@ -511,6 +535,7 @@ observed RED then GREEN at the close as M8 owes, and its suite's clean reading i
   `unattended`; AC1 gains that case; nothing else moved.
 - rev-5 · 2026-12-03 · §2 S3, S4 · §7 · §10 · the door's call restated as `resolve_owner_question(kind, attended, repo, budget_spent=False)` with `rev` dropped and `budget_spent` left at its default, the `--attended` Readers clause restated as its three tracked spellers, S4 re-grounded on `read_owner_question` and the FORKED case's one `fail 49`, `park` and `verb_dispatch` cited by symbol, and the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test`, `spawn-guard self-test`, `tier2-review self-test` and `unattended-build self-test`, legs whose guard a Files touched path trips, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 37, 38, 39.
 - rev-6 · 2026-12-23 · §1 to §8, §10 · corrected against the parents landed at `f64c917c92`, by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-16-landed-parents: S1 reads the value in force for a build and its members through `read_attendance`; S3 names `owner_items.py` as the door's second caller, which cuts the answer at its source; S4 states what `--park` admits while the owner attends and ends the hold row in the landed tail; S5 and S9 name the route that ends each hold in place of `check_owner_disposition`; S7 is a mode of `plan_state`; S8 shares `place` by an exclusive flag, names its fork in the record's `Reason` and draws on the unit id; S10 is landed and reused; F7 to F12 record the picks; code is cited by symbol.
+- rev-7 · 2026-12-23 · §2 S1 S4 S10 S11, §4 The attended table, The owner item of a fork and Files touched, §5 error states, §7 the roles New arm line, §10 · folds the deviation records of the built unit, read at `7472e071f8`: `2026-12-23-build-TOOL-dFurnishedOrders-16-deviation-842`, `2026-12-23-build-TOOL-dFurnishedOrders-16-deviation-843`, `2026-12-23-build-TOOL-dFurnishedOrders-16-deviation-844`, `2026-12-23-build-TOOL-dFurnishedOrders-16-deviation-845`, `2026-12-23-build-TOOL-dFurnishedOrders-16-deviation-846` and `2026-12-23-build-TOOL-dFurnishedOrders-16-deviation-847`; no criterion and no fork's decision moved; by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-16-fold.
 
 ## 10. Reuse audit
 
@@ -520,8 +545,9 @@ classifier, behind a thin verb shaped as `tools/runlog/runlog.py#cmd_narration`;
 whose modes already answer one question each over its F-item spans, for a fork's decided state;
 `tools/unattended/unattended.sh#load_spec_facts` to find a unit's
 spec; `tools/runtime/lifecycle.py#resolve_attendance` and `tools/loop/loop_lib.py#read_attendance` for the
-posture; and `tools/loop/placement.py`'s `read_owner_record`, `check_reenters_item`, `add_placement` and
-`run_unattended_verb`, with `derive_request_content_key` and `record_draw`, for the late answer.
+posture; and `tools/loop/placement.py`'s `read_owner_record`, `check_reenters_item` as S10 corrects it,
+`add_placement` and `run_unattended_verb`, with `derive_request_content_key` and `record_draw`, for the
+late answer.
 `python tools/codebase-map/reuse_lookup.py "hold an owner question while the owner attends and place a
 late answer as an amendment"` ranked `owners_of`, `read_cap_answer` and `scan_owner_turns`; the last is
 the seam S2 reuses, the others are name matches. Scout C cited `verb_dispatch` and `park` by line at

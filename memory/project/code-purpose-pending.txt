@@ -2043,12 +2043,14 @@ tools/loop/loop_witness.py::scan_bash.check_candidate	none	1	a052fc6b1c3de8f630a
 tools/loop/loop_witness.py::scan_bash.run_probe	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/placement.py::PlacementRefused.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/placement.py::check_agent_return.derive_lf_text	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/loop/placement.py::check_placement_plant.read_draws	none	1	7472e071f8e4942cdfd95c7ad14c37f19b0acb62	seeded
 tools/loop/placement.py::check_placement_plant.read_newest_block	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/placement.py::check_placement_plant.run_json_return	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/placement.py::check_placement_plant.run_placed_return	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/placement.py::check_placement_plant.write_policy_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/placement.py::check_placement_plant.write_return	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/placement.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/loop/placement.py::write_late_placement.run_late_draw	none	1	7472e071f8e4942cdfd95c7ad14c37f19b0acb62	seeded
 tools/loop/policy_edit.py::Refused.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/policy_edit.py::derive_set_text.check_header	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/policy_edit.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3655,6 +3657,7 @@ tools/roles/return-check.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d
 tools/roles/roles_lib.py::RegionError.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/roles_lib.py::check_return_schema.scan_failures	none	1	d68a4f9c8c39a2bd69895d265b3b338e1fc34855	seeded
 tools/roles/roles_lib.py::check_return_schema.scan_keywords	none	1	d68a4f9c8c39a2bd69895d265b3b338e1fc34855	seeded
+tools/roles/roles_lib.py::derive_attended.run_posture_reader	none	1	7472e071f8e4942cdfd95c7ad14c37f19b0acb62	seeded
 tools/roles/roles_lib.py::derive_slot_cut.measure	none	1	bade9808d35a148ff3de284d62cd9d38d23dd581	seeded
 tools/roles/roles_lib.py::derive_slot_cut.render_end	none	1	bade9808d35a148ff3de284d62cd9d38d23dd581	seeded
 tools/roles/roles_lib.py::load_policy.check_level	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -4169,6 +4172,7 @@ tools/runlog/runlog.py::cmd_notices	none	1	b7314459ddb2887b501eb40ea30ac4aad07b4
 tools/runlog/runlog.py::cmd_orientation	none	1	0f3026f907eb95105db5051593bf73d4ee981d8e	seeded
 tools/runlog/runlog.py::cmd_prose	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/runlog/runlog.py::cmd_record	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/runlog/runlog.py::cmd_turns	none	1	7472e071f8e4942cdfd95c7ad14c37f19b0acb62	seeded
 tools/runlog/runlog.py::cmd_verify	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/runlog/runlog.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/runlog/runlog.py::print_leg_window	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -4652,6 +4656,7 @@ tools/runtime/owner_fixture.py::main	none	1	2a8455a8a737cd33be6609fe7768b7b45054
 tools/runtime/owner_fixture.py::run_case_question_no_policy.resolve_hidden_kit	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/owner_fixture.py::run_fixture	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/owner_fixture.py::set_plant	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/runtime/owner_fixture.py::set_plant.run_uncut_verb	none	1	7472e071f8e4942cdfd95c7ad14c37f19b0acb62	seeded
 tools/runtime/owner_items.py::build_parser	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/owner_items.py::main	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/owner_items.py::print_no_channel	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
@@ -5679,6 +5684,7 @@ tools/unattended/unattended.test.sh::sum	none	1	a052fc6b1c3de8f630a8aa83d1662f22
 tools/unattended/unattended.test.sh::units	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_aged_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_ask_views	none	1	2c97cf8dc77e74b56665c3b0e49700ceae6354c5	seeded
+tools/unattended/unattended.test.sh::write_away_transcript	none	1	7472e071f8e4942cdfd95c7ad14c37f19b0acb62	seeded
 tools/unattended/unattended.test.sh::write_cf_closed_spec	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_cf_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_cf_deferred_spec	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
