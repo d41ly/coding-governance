@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-45 — the fourth spec audit's 8 upgrade-step minors: a copied kit.toml matched on its own `home`, a top level compared as a file, every git child stripped of the leaking variables, live fixtures, one tool-root search and a deploy descriptor refused by name
 
-**Status:** CLOSED · rev-3 · 2026-12-23 · node d · Tier-2 · base 47d3a464 · streams tooling · order 26 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-4 · 2026-12-23 · node d · Tier-2 · base 47d3a464 · streams tooling · order 26 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -12,8 +12,12 @@
 | [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-12-23-build-TOOL-dFurnishedOrders-45-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-45-1-acceptance-ledger.md) | journal | — |
 | [2026-12-23-build-TOOL-dFurnishedOrders-45-deviation-861.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-45-deviation-861.md) | deviation | — |
+| [2026-12-23-build-TOOL-dFurnishedOrders-45-red-fix-30.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-45-red-fix-30.md) | red-fix | — |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-41-landed-step.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-41-landed-step.md) | research | TOOL-dFurnishedOrders-41 |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-45-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-45-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-45-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-45-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-45-fold.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-45-fold.md) | research | — |
 | [2026-10-27-review-TOOL-dFurnishedOrders-43-spec-audit-round1.md](../reviews/2026-10-27-review-TOOL-dFurnishedOrders-43-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-46 |
 
 <!-- /gen:spec-records -->
@@ -66,11 +70,13 @@ Each item is stated over `TOOL-dFurnishedOrders-41` as its rev-4 leaves the step
   the step already drops. Observed by AC3.
 - **S5** — id 5. The fixtures select what they claim. Held: the plants of unit 40 AC2 and AC3 in
   `tools/govkit/selftest.py#check_retired_args_step` name `unattended-unit.js` and pass
-  `checklist: 'x'`, and unit 41 AC3 and AC5 ask it of theirs. Left: the control copies. Each arm of
-  unit 40 AC2 and AC3 and of unit 41 AC3's second and third cases and AC5 also runs a copy of its
-  fixture whose plants lack only `unattended-unit.js`, and expects exit 0. The ledger lines of those
-  criteria in units 40 and 41 gain a sentence naming this item, and keep their witness form. Observed by
-  AC4.
+  `checklist: 'x'`, and unit 41 AC3 and AC5 ask it of theirs. Left: the control copies. The
+  first target of unit 40 AC2, and each arm of unit 40 AC3 and of unit 41 AC3's second and third cases
+  and AC5, also runs a copy of its fixture whose plants lack only `unattended-unit.js`, and expects exit
+  0. The refused-prefix case of unit 40 AC2 has no control copy: the prefix is refused before any scan, so
+  its exit 1 does not depend on the plant and a copy lacking the name exits 1 too. The ledger lines of
+  those criteria in units 40 and 41 gain a sentence naming this item, and keep their witness form.
+  Observed by AC4.
 - **S6** — id 13. The descriptor read unpacked. Held: `derive_receipt_homes` takes the
   `(descriptor, descriptor path)` pair apart, and no reader in `tools/govkit/` indexes the call's
   result as a descriptor. The pass owes the observation alone. Observed by AC5.
@@ -237,7 +243,7 @@ The pass also writes its own ledger and records, and one sentence on each ledger
 
 `govkit selftest` · `govkit selfcheck` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
-New arm: tools/govkit/selftest.py · covers AC1 AC2 AC3 AC4 AC6 AC7 · a foreign `GIT_INDEX_FILE`, each fixture's control copy and two `kit` values that are no table, staged by dropping the strip of `main`, the harness test of the hit and the guard of `target_context`; a `kit.toml` copy with another `home`, `.` and backslash targets, a nested untracked govkit copy and a cut-off deploy descriptor are cases that already pass, staged by restoring a string compare and the joined-home compare · none
+New arm: tools/govkit/selftest.py · covers AC1 AC2 AC3 AC4 AC6 AC7 · a foreign `GIT_INDEX_FILE`, the control copies S5 states and two `kit` values that are no table, staged by dropping the strip of `main`, the harness test of the hit and the guard of `target_context`; a `kit.toml` copy with another `home`, `.` and backslash targets, a nested untracked govkit copy and a cut-off deploy descriptor are cases that already pass, staged by restoring a string compare and the joined-home compare · none
 
 ## 8. Open questions
 
@@ -275,6 +281,7 @@ New arm: tools/govkit/selftest.py · covers AC1 AC2 AC3 AC4 AC6 AC7 · a foreign
   minors batched: 4 MEDIUM and 4 LOW.
 - rev-2 · 2026-10-27 · §3 · the Edges block gains the **hands-off** bullets mirroring TOOL-dFurnishedOrders-48, TOOL-dFurnishedOrders-49, promoted from the spec audit of the round-4 promotions (`memory/builds/dFurnishedOrders/reviews/2026-10-27-review-TOOL-dFurnishedOrders-43-spec-audit-round1.md`); nothing else moved.
 - rev-3 · 2026-12-23 · §2 to §8, §10 · re-grounded on `TOOL-dFurnishedOrders-41` rev-4 and the parents at `cd55381a13`: S1 to S3, S6 and S7 read held; S4 strips the step's own environment and carries no inline block, S5 owes the control copies, S8's guard sits in `target_context`, so `tools/govkit/upgrade_steps.py` replaces `tools/govkit/govkit.py` in Files touched and the resolver and kit-epoch legs leave the leg line; F5 and F6 are new; by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-41-landed-step.
+- rev-4 · 2026-12-23 · §2 S5, §7 · folds the deviation record of the built unit, read at `d438359aa1`: `2026-12-23-build-TOOL-dFurnishedOrders-45-deviation-861` (the refused-prefix case of unit 40 AC2 has no control copy, since its exit does not depend on the plant); nothing else moved.
 
 ## 10. Reuse audit
 
