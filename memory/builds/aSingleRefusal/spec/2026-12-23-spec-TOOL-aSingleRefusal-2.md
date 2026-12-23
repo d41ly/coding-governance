@@ -1,6 +1,6 @@
 # TOOL-aSingleRefusal-2 — the red-fix limits are graded at the commit and at every push, and the close's bar is given the push base
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node a · Tier-2 · base e0f261ed · streams tooling · order 2 · closes TOOL-aCountedHours-11
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base e0f261ed · streams tooling · order 2 · closes TOOL-aCountedHours-11
 
 <!-- gen:spec-records -->
 
@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-12-23-build-TOOL-aSingleRefusal-1-research-concept-tests.md](../build/2026-12-23-build-TOOL-aSingleRefusal-1-research-concept-tests.md) | research | TOOL-aSingleRefusal-1 |
 | [2026-12-23-prompt-TOOL-aSingleRefusal-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aSingleRefusal-1-brief.md) | research | TOOL-aSingleRefusal-1 |
+| [2026-12-23-prompt-TOOL-aSingleRefusal-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aSingleRefusal-2-1-prompt-writer.md) | log | — |
 
 <!-- /gen:spec-records -->
 

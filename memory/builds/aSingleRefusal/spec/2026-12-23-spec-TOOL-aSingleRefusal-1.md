@@ -12,6 +12,8 @@
 | [2026-12-23-build-TOOL-aSingleRefusal-1-widen-1.md](../build/2026-12-23-build-TOOL-aSingleRefusal-1-widen-1.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aSingleRefusal-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aSingleRefusal-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aSingleRefusal-1-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aSingleRefusal-1-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aSingleRefusal-1-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aSingleRefusal-1-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aSingleRefusal-1-4-builder.md](../prompts/2026-12-23-prompt-TOOL-aSingleRefusal-1-4-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aSingleRefusal-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aSingleRefusal-1-brief.md) | research | TOOL-aSingleRefusal-2 |
 
 <!-- /gen:spec-records -->
