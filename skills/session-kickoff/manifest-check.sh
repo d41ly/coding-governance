@@ -359,6 +359,11 @@ CARD_LOCK_WAIT=${CARD_LOCK_WAIT:-25}
 # session unit appends its own word (KICK-dKeptSession-26 `budget`, KICK-dKeptSession-5 `mail`,
 # TOOL-dWellOiledMachine-35 `sessions`).
 POINTER_LINES="records forks item budget mail sessions"
+# The cells whose inputs sit outside the tree: PATH, the worktree list, the common dir's drift history and
+# health log, and the harness's own memory folder. A path such a cell names is no claim about the tree, so
+# `extract_card_tokens` grades none of their lines; a later cell of that kind adds its word here
+# (TOOL-dSteadyHold-8 S2).
+CARD_OUTSIDE_CELLS="cli worktrees drift memory health"
 # The `claims —` cell's three constants (TOOL-aGraftedHelix-2): the read's bound in seconds, the
 # second clock's hide age, and the row cap. The bound's env override exists for the self-test's
 # slow-driver arm, as CARD_CAP_BYTES's does; none of the three is an adopter knob.
@@ -1371,8 +1376,8 @@ render_card() {
 # cell joins one of the two keys by its class, declared in that module's CARD_CELL_CLASSES: `overlaps —`
 # and `claims —` the remote key, every other cell the view key. No loop kit, no python or a key read
 # that fails is one `keys — skipped:` line, and the card still writes.
-# WHAT THIS DOES NOT CHECK: the `cli —`, `worktrees —`, `drift —`, `memory —` and `health —` cells' own
-# inputs, which sit outside the commit and the refs, so the view key does not move with them.
+# WHAT THIS DOES NOT CHECK: the CARD_OUTSIDE_CELLS cells' own inputs, which sit outside the commit and the
+# refs, so the view key does not move with them.
 render_keys_cell() {
   local ck py out rc
   ck=$(resolve_kit_file loop claims.py)
@@ -2641,10 +2646,19 @@ resolve_id_reader() {
 # absolute path — the `tree —` cell carries one, and a checkout location is not a claim about the
 # tree. Backticks, brackets and quotes separate; trailing sentence punctuation is dropped.
 # A line that is itself an annotation is BLANKED, not deleted, so line numbers still address the
-# rows they belong to — which is what lets `--check` re-run over a card it annotated.
+# rows they belong to — which is what lets `--check` re-run over a card it annotated. A line of a
+# CARD_OUTSIDE_CELLS cell is blanked too, above the first `## ` heading alone, where every cell sits, so a
+# body's own sections are graded whole; `$CARD_TMP/outside` holds how many lines went ungraded.
+# WHAT THIS DOES NOT CHECK: a tree path such a cell's line names.
 extract_card_tokens() {
   local filtered="$CARD_TMP/filtered"
-  awk '/^UNVERIFIED — /{print ""; next} {print}' "$1" | tr -d '\r' > "$filtered"
+  tr -d '\r' < "$1" | OUTSIDE_COUNT="$CARD_TMP/outside" awk -v cells="$CARD_OUTSIDE_CELLS" '
+    BEGIN { n = split(cells, c, " "); for (i = 1; i <= n; i++) out[c[i]] = 1 }
+    /^## / { body = 1 }
+    /^UNVERIFIED — / { print ""; next }
+    !body { split($0, w, " "); if (w[2] == "—" && (w[1] in out)) { k++; print ""; next } }
+    { print }
+    END { print k + 0 > ENVIRON["OUTSIDE_COUNT"] }' > "$filtered"
   awk -v q="'" '
     { ln=$0; gsub(/`/, " ", ln); gsub(/[()]/, " ", ln); gsub(/\[/, " ", ln); gsub(/\]/, " ", ln)
       gsub(/"/, " ", ln); gsub(q, " ", ln)
@@ -3030,7 +3044,8 @@ write_card_rebind() { # -> one rebound — line; exit 1 for a none-yet card, 2 f
 # per miss and exit 1 on any; exit 1 too for a real READY line with no `## task` beneath it (a
 # kickoff ran and left no scope on disk) and for a card with nothing to check. Writes nothing.
 # The `recent —` run — git's own `<sha> <subject>` lines, which the session never wrote and cannot
-# fix — is BLANKED before the check, the way annotation lines are (blanked, not deleted, so line
+# fix — is BLANKED before the check, the way annotation lines and the CARD_OUTSIDE_CELLS lines are, whose
+# count the failing check prints and a clean one, which prints nothing, does not (blanked, not deleted, so line
 # numbers still address the rows they belong to): a commit subject naming a since-removed path is
 # not a citation (the aReplayedCard closing review, F9).
 check_card() {
@@ -3049,6 +3064,7 @@ check_card() {
   lacks=$(check_card_pointers "$CARD_FILE")
   if [ -s "$CARD_TMP/misses" ] || [ -n "$lacks" ]; then
     awk -F '\t' '{print $2 " · line " $1}' "$CARD_TMP/misses"
+    printf 'not graded — %s line(s) of the cells whose inputs sit outside the tree: %s\n' "$(<"$CARD_TMP/outside")" "$CARD_OUTSIDE_CELLS"
     for real in $lacks; do printf "POINTERS — the '## pointers' section has no '%s —' line, which POINTER_LINES lists; --card --pointers --build <slug> --session %s renders it\n" "$real" "$CARD_SID"; done
     exit 1
   fi

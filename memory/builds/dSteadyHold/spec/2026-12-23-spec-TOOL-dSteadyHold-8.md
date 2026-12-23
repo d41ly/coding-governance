@@ -1,12 +1,21 @@
 # TOOL-dSteadyHold-8 — the manifest-check self-test green: its arms match the card verbs and cells the checker now prints
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling+kickoff · closes TOOL-dCalibratedLens-51
+**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling+kickoff · closes TOOL-dCalibratedLens-51
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-dSteadyHold-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dSteadyHold-1-agent-ledger.md) | log | TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 TOOL-dSteadyHold-5 TOOL-dSteadyHold-6 TOOL-dSteadyHold-7 TOOL-dSteadyHold-9 TOOL-dSteadyHold-10 |
+| [2026-12-23-build-TOOL-dSteadyHold-8-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dSteadyHold-8-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-dSteadyHold-8-deviation-25.md](../build/2026-12-23-build-TOOL-dSteadyHold-8-deviation-25.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-8-deviation-26.md](../build/2026-12-23-build-TOOL-dSteadyHold-8-deviation-26.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-8-deviation-27.md](../build/2026-12-23-build-TOOL-dSteadyHold-8-deviation-27.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-8-deviation-28.md](../build/2026-12-23-build-TOOL-dSteadyHold-8-deviation-28.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-8-deviation-29.md](../build/2026-12-23-build-TOOL-dSteadyHold-8-deviation-29.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-8-deviation-30.md](../build/2026-12-23-build-TOOL-dSteadyHold-8-deviation-30.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-8-deviation-31.md](../build/2026-12-23-build-TOOL-dSteadyHold-8-deviation-31.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-8-deviation-32.md](../build/2026-12-23-build-TOOL-dSteadyHold-8-deviation-32.md) | deviation | — |
 
 <!-- /gen:spec-records -->
 

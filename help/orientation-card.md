@@ -17,6 +17,14 @@ the health log and the retrofit's progress, then `recent —`, the last commits,
 appended. A resumed or compacted session reads it back through the replay. Every cell is derived;
 nothing on the card is typed by hand.
 
+`manifest-check.sh --card --check` grades the paths and ids the stored card names against the tree, one
+`UNVERIFIED —` line per miss and exit 1. It does not grade the lines of five cells, whose inputs sit outside
+the tree: `cli —`, `worktrees —`, `drift —`, `memory —` and `health —`. So
+`health — none recorded: no runlog/health.log in the git common dir`, what the cell reads on a machine with
+no health log, is no miss. A check that finds a miss prints how many lines went ungraded, as
+`not graded — <n> line(s) …`; a clean check prints nothing. A path you write in the card's own sections,
+below its first `## ` heading, is graded whatever word its line opens with.
+
 The `node —` cell names your machine's row of the node registry: the row whose tag `GOV_NODE` names
 when you set it, as the gate runner and the unattended driver read it, else the row whose user is
 yours; a `GOV_NODE` that names no row reads `node — UNKNOWN:` with the reason.

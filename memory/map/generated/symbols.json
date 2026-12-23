@@ -45023,6 +45023,16 @@
       "file": "tools/run-gates/held_halves.py"
     },
     {
+      "id": "render_path_entry",
+      "kind": "function",
+      "file": "skills/session-kickoff/card-store.fixture.sh"
+    },
+    {
+      "id": "render_path_entry",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
       "id": "render_path_spellings",
       "kind": "function",
       "file": "tools/run-gates/lib-attribute.sh"
@@ -59641,6 +59651,11 @@
       "id": "seed_shards_base",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "seed_sighting",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
       "id": "seed_skeleton_links",

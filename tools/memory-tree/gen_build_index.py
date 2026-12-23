@@ -1009,7 +1009,8 @@ def derive_audit_writers(root: str, memory_root: str, rels, resolve=None) -> set
 
 def cmd_latest_records(root: str, conf: dict, slug: str) -> int:
     """READ-ONLY (KICK-dKeptSession-13 S3): one `<kind> <path>` line for each base kind the build's bound
-    records carry, `RECORD_KIND_TOKENS` less `TYPED_RECORD_KINDS`, the newest of that kind by filename,
+    records carry, `RECORD_KIND_TOKENS` less `TYPED_RECORD_KINDS`, each kind read through `resolve_kind` so a
+    retired token counts as its alias, the newest of that kind by filename,
     sorted by kind. `read_bindings` runs over the build folder's tracked paths alone, and a typed kind is
     never printed, so a kind `TYPED_RECORD_KINDS` gains never lengthens the card's `records —` line
     (KICK-dKeptSession-44 S22). Exit 0, a build with no bound record printing nothing; 2 on a slug that
@@ -1024,8 +1025,8 @@ def cmd_latest_records(root: str, conf: dict, slug: str) -> int:
     newest: dict = {}
     base = set(RECORD_KIND_TOKENS) - set(TYPED_RECORD_KINDS)
     for rel, rec in read_bindings(root, tracked, conf).items():
-        kind = rec["kind"] if rec["state"] == "bound" and rec["kind"] in base else None
-        if kind and (kind not in newest or os.path.basename(rel) > os.path.basename(newest[kind])):
+        kind = resolve_kind(rec["kind"]) if rec["state"] == "bound" else None
+        if kind in base and (kind not in newest or os.path.basename(rel) > os.path.basename(newest[kind])):
             newest[kind] = rel
     for kind in sorted(newest):
         print(f"{kind} {newest[kind]}")
