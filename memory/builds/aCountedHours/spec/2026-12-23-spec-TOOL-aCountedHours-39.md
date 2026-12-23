@@ -30,6 +30,7 @@
 | [2026-12-23-prompt-TOOL-aCountedHours-39-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-39-5-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-39-6-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-39-6-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-39-7-builder.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-39-7-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-aCountedHours-39-fold.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-39-fold.md) | research | TOOL-aCountedHours-30 TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-38 |
 | [2026-12-23-review-TOOL-aCountedHours-36-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aCountedHours-36-diff-review-round1.md) | diff-review | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-38 |
 | [2026-12-23-review-TOOL-aCountedHours-36-diff-review-round2.md](../reviews/2026-12-23-review-TOOL-aCountedHours-36-diff-review-round2.md) | diff-review | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-38 |
 | [2026-12-23-review-TOOL-aCountedHours-36-diff-review-round3.md](../reviews/2026-12-23-review-TOOL-aCountedHours-36-diff-review-round3.md) | diff-review | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-38 |

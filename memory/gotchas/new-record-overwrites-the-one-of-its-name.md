@@ -31,3 +31,6 @@ list: a record that is new shows `A`.
 ## Gating
 
 No machine gate yet. TOOL-aCountedHours-41 asks for one.
+
+- It coexists-with `TOOL-cBriefedPilot-2`: that decision holds a set of directives, and shares only common words with this
+  class.

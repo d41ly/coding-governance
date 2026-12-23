@@ -15,6 +15,7 @@
 | [2026-12-22-build-TOOL-aCountedHours-30-widen-6.md](../build/2026-12-22-build-TOOL-aCountedHours-30-widen-6.md) | widen | — |
 | [2026-12-22-prompt-TOOL-aCountedHours-29-brief.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-29-brief.md) | research | TOOL-aCountedHours-29 |
 | [2026-12-22-prompt-TOOL-aCountedHours-33-fold.md](../prompts/2026-12-22-prompt-TOOL-aCountedHours-33-fold.md) | research | TOOL-aCountedHours-25 TOOL-aCountedHours-26 TOOL-aCountedHours-27 TOOL-aCountedHours-29 TOOL-aCountedHours-31 TOOL-aCountedHours-33 |
+| [2026-12-23-prompt-TOOL-aCountedHours-39-fold.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-39-fold.md) | research | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-38 TOOL-aCountedHours-39 |
 | [2026-12-22-review-TOOL-aCountedHours-29-diff-review-round2.md](../reviews/2026-12-22-review-TOOL-aCountedHours-29-diff-review-round2.md) | diff-review | TOOL-aCountedHours-29 |
 
 <!-- /gen:spec-records -->

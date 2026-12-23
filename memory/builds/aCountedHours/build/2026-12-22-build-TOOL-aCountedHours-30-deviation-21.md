@@ -11,7 +11,7 @@
 - **Evidence:** tools/roles/agents/gov-prompt-writer.agent.md
 - **Risk:** editorial
 - **Approver:** owner, the ruling of 2026-12-22 that a repair of a just-built unit is a fix pass with a record and no spec
-- **Follow-through:** none
+- **Follow-through:** usage spec-revised
 - **Caused-by:** TOOL-aCountedHours-30
 - **Made-by:** lease-aCountedHours
 - **Origin:** written
