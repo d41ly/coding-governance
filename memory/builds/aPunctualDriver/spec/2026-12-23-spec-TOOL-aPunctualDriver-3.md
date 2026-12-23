@@ -7,6 +7,9 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-aPunctualDriver-1-research-wake-and-main.md](../build/2026-12-23-build-TOOL-aPunctualDriver-1-research-wake-and-main.md) | research | TOOL-aPunctualDriver-1 |
+| [2026-12-23-build-TOOL-aPunctualDriver-3-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aPunctualDriver-3-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-aPunctualDriver-3-deviation-6.md](../build/2026-12-23-build-TOOL-aPunctualDriver-3-deviation-6.md) | deviation | — |
+| [2026-12-23-build-TOOL-aPunctualDriver-3-widen-3.md](../build/2026-12-23-build-TOOL-aPunctualDriver-3-widen-3.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md) | research | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-4 TOOL-aPunctualDriver-5 TOOL-aPunctualDriver-6 |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-question.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-question.md) | research | TOOL-aPunctualDriver-1 |
 

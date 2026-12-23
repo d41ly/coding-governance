@@ -1687,6 +1687,15 @@ Read the run-state file before anything else (`UNATTENDED-STOPS.md` §8 and §9 
    included: where this session cannot show a verdict, because its check was never started or left none,
    start its pass legs with `pass-legs.sh --base <the commit the pass started from> --at <the pass commit>`,
    before any unit that consumes from it or shares a declared file with it.
+8. **Then read what main changed under this build's folder.** A `--resume` that goes on to work fetches the
+   default branch once and prints `main changed <n> path(s) under <folder>`, each path with the commit that
+   changed it, and nothing where the branch already holds main's content. Read each path's diff, by the
+   command the last line prints, before the next pass. Then merge main where the branch can take all of it,
+   and run `--authorization <slug>` after the merge; where it cannot, amend the spec the diff changes. A path
+   is named at every such resume until the branch holds main's content or main is merged. A merge that changes
+   the README's `asks:` line makes every later resume refuse at check 73. At phase `LANDING` merge nothing by
+   hand: the lander's reconcile brings main in. A `was not fetched` line says the list is as of the last
+   fetch, and an `is unknown` line says why there is none.
 
 ### Close
 

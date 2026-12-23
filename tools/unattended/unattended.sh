@@ -13623,6 +13623,56 @@ print_resume_orientation() { # run-state file · phase
   [ "$2" = VERIFYING ] && print_selftests_owed "$1"
   [ "$2" = VERIFYING ] && print_red_fixes_seen "$1"
   [ "$2" = VERIFYING ] && print_stale_dossiers "$1"
+  print_main_changes "$1"
+  return 0
+}
+
+# TOOL-aPunctualDriver-3 - WHAT MAIN CHANGED UNDER THIS BUILD'S FOLDER THAT THE BRANCH DOES NOT HOLD, after one
+# bounded fetch of the default branch into its tracking ref, which no authorization reads. A path is dropped where
+# the branch has held main's content for it since the merge base, and where only copies of the branch's own commits
+# touched it. Prints lines and returns 0 on every path: the run reads each diff, then merges or amends its spec.
+print_main_changes() { # run-state file
+  local folder="${1%/*}" slug rb="" ref="" base why="" stale="" out n
+  slug=${folder##*/}
+  if ! RR_GIT=GIT resolve_remote_sh; then why=$RR_WHY
+  elif [ -z "$RR_REMOTE" ]; then why="this repository has no remote"
+  elif [ -z "$RR_BRANCH" ]; then why="refs/remotes/$RR_REMOTE/HEAD names no default branch and GOV_DEFAULT_BRANCH is unset"
+  else
+    rb="$RR_REMOTE/$RR_BRANCH"; ref="refs/remotes/$rb"
+    observe_remote /dev/null fetch --no-tags --no-write-fetch-head --no-auto-maintenance "$RR_REMOTE" "+refs/heads/$RR_BRANCH:$ref" || stale=1
+    if ! GIT show-ref --verify --quiet "$ref"; then why="$rb was not fetched and this clone holds no earlier copy of it"
+    else
+      [ -z "$stale" ] || echo "unattended: $rb was not fetched, so what main changed under $folder is as of the last fetch"
+      base=$(GIT merge-base HEAD "$ref" 2>/dev/null) || why="HEAD and $rb have no merge base"
+    fi
+  fi
+  if [ -z "$why" ]; then
+    # Three reads, each closed by its own status: what the branch held, what main holds now, main's commits.
+    out=$({ GIT -c core.quotepath=off log -m --raw --no-abbrev --no-renames --format= "$base..HEAD" -- "$folder"; printf '\002%s\n' "$?"
+            GIT -c core.quotepath=off diff --raw --no-abbrev --no-renames "$base" "$ref" -- "$folder"; printf '\002%s\n' "$?"
+            GIT -c core.quotepath=off log --topo-order --cherry-pick --right-only -c --no-renames --name-only --format='%x01%h %s' "HEAD...$ref" -- "$folder"; printf '\002%s\n' "$?"
+          } 2>/dev/null | awk '
+      /^\002/ { if (substr($0, 2) != "0") bad = 1; part++; next }
+      $0 == "" { next }
+      part == 2 && /^\001/ { c = substr($0, 2); gsub(/[\001-\037\177]/, " ", c); next }
+      part == 2 { if (!($0 in by)) by[$0] = c; next }
+      { t = index($0, "\t"); p = substr($0, t + 1); split($0, f, " ") }
+      part == 0 { held[f[4], p] = 1; next }
+      !((f[4], p) in held) { want[++w] = p }
+      END {
+        if (bad || part != 3) exit 3
+        for (i = 1; i <= w; i++) if (want[i] in by) { m++; rows = rows "\nunattended:   " want[i] " · " by[want[i]] }
+        if (m) print m rows
+      }') || why="a git read of its commits failed"
+  fi
+  if [ -n "$why" ]; then
+    echo "unattended: what main changed under $folder is unknown — $why"
+  elif [ -n "$out" ]; then
+    n=${out%%$'\n'*}
+    echo "unattended: main changed $n path(s) under $folder that this branch does not hold"
+    printf '%s\n' "${out#*$'\n'}"
+    echo "unattended: before the next pass read each with git diff HEAD...$rb -- <path>, then merge $rb and run --authorization $slug, or amend the spec it changes"
+  fi
   return 0
 }
 
@@ -13846,7 +13896,7 @@ verb_resume() { # slug
       _rs_bt=$(branch_tip_quiet); _rs_rc=$?
       case "$_rs_rc" in
         0) echo "unattended: --scheduled — the remote advertises ${_rs_bt%% *} at ${_rs_bt##* }, which is HEAD or an ancestor of it, so no session has pushed work this worktree lacks" ;;
-        # 3 IS RULE 3 TOO: this driver never fetches, so work another session pushed is a tip this
+        # 3 IS RULE 3 TOO: no verb fetches the run's own branch, so work another session pushed is a tip this
         # clone LACKS, and a commit absent here is neither HEAD nor an ancestor of it. Reading 3 as
         # "cannot be confirmed" left the double-drive rule 3 exists for on the catch-all's message.
         3|4) fail 60 "the remote advertises a tip for this run's branch that is neither HEAD nor an ancestor of it, so a session somewhere pushed work after this hold and a restart here would drive one slug from two places; nothing was written, and a human decides this one"

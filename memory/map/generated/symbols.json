@@ -4933,6 +4933,11 @@
       "file": "tools/push-main.test.sh"
     },
     {
+      "id": "build_main_run",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "build_manifest",
       "kind": "function",
       "file": "tools/runtime/gate-guard.test.sh"
@@ -29678,6 +29683,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "print_main_changes",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "print_map",
       "kind": "function",
       "file": "tools/playbook/gov_code.py"
@@ -39126,6 +39136,11 @@
       "id": "read_run_state",
       "kind": "function",
       "file": "tools/runtime/lifecycle.py"
+    },
+    {
+      "id": "read_run_state",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "read_run_tails",
@@ -66406,6 +66421,11 @@
       "id": "write_mail_ref",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_main_change",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "write_manifest",

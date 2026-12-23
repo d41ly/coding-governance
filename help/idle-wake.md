@@ -51,6 +51,20 @@ that did not renew last:
 Each condition is sufficient, not necessary: a `FULL` can meet a pair that finds nothing to do,
 which costs a tick's time and never a verdict. `HEALTHY` holds only when no row does.
 
+## What a full resume adds
+
+A `--resume` that goes on to work ends by fetching the default branch once and naming what changed there
+under the build's own folder, where the run's branch does not hold it. Nothing is merged or edited.
+
+```text
+unattended: main changed <n> path(s) under <folder> that this branch does not hold
+unattended:   <path> · <sha> <subject>
+```
+
+The run reads each path's diff before its next pass, then merges main or amends its spec. Where main changed
+nothing there, no line is printed. A failed fetch is said on one line, and the list is then as of the last
+fetch. `--wake`, `--status` and a resume that refuses print none of this.
+
 ## The cadence
 
 `tasks <n> open` counts the registered tasks (`--register-task`) not yet released, or reads

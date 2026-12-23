@@ -13636,6 +13636,82 @@ out=$(run --resume tRun --replaces k1)
 hit "$out" "--replaces says which job is being retired and --keepalive-id says which one takes it on, so a replacement with no new id would leave the lease naming a job that has been reaped: pass --keepalive-id"
 reset_tree
 
+# ---- TOOL-aPunctualDriver-3: A FULL RESUME NAMES WHAT MAIN CHANGED UNDER THE BUILD'S FOLDER. A second clone
+# ---- of the fixture's origin pushes each change, and nothing here fetches by hand before the resume that reads
+# ---- it. RED against the driver at the base, which prints none of it, and with each part of the reads cut: the
+# ---- branch's own contents (AC3), main's contents (AC1), and of the commits `-c` and `--cherry-pick` (AC2).
+MC_D=$(mktemp -d); MC_S=memory/builds/tRun/spec; mc_o=$(git --git-dir="$ORIGIN" rev-parse refs/heads/main)
+git clone -q "$ORIGIN" "$MC_D/c" 2>/dev/null
+git -C "$MC_D/c" config user.email t@t.test; git -C "$MC_D/c" config user.name t; git -C "$MC_D/c" config core.autocrlf false
+build_main_run() { # -> tRun's four specs on main and on the branch, the run live and held by k1
+  build_specced_tree; git push -qf origin HEAD:refs/heads/main
+  git commit -q --allow-empty -m "unit work" --no-verify
+  run --preflight tRun --keepalive-id k1 >/dev/null; fixture
+}
+write_main_change() { # subject · shell text run in the second clone -> one commit pushed to main
+  ( cd "$MC_D/c" && git fetch -q origin && git checkout -q -B main origin/main && eval "$2" \
+    && git add -A && git commit -q -m "$1" && git push -q origin main ) >/dev/null 2>&1 \
+    || { echo "FAIL fixture: main was not given '$1'"; st=1; }
+}
+read_run_state() { printf '%s %s %s' "$(sum)" "$(git rev-parse HEAD)" "$(git status --porcelain)"; }
+MC_NONE="unattended: main changed"; MC_UNK="unattended: what main changed under memory/builds/tRun is unknown — "
+MC_ACT="unattended: before the next pass read each with git diff HEAD...origin/main -- <path>, then merge origin/main and run --authorization tRun, or amend the spec it changes"
+# ---- AC1: one amended spec, named with its commit, and the resume writes nothing.
+build_main_run; mc_b=$(read_run_state)
+write_main_change "main amends u1" "echo amended >> $MC_S/u1.md"
+out=$(run --resume tRun --keepalive-id k1); rc=$?
+same "main: a resume over a changed main exits 0" "$rc" "0"
+hit  "$out" "unattended: main changed 1 path(s) under memory/builds/tRun that this branch does not hold"
+hit  "$out" "unattended:   $MC_S/u1.md · $(git -C "$MC_D/c" log -1 --format='%h %s')"
+hit  "$out" "$MC_ACT"
+same "main: the resume moved no record, no HEAD and no tree" "$(read_run_state)" "$mc_b"
+# ---- AC4: the origin away, the list stands as of the last fetch; then no default branch resolves.
+mv "$ORIGIN" "$ORIGIN.away"
+out=$(run --resume tRun --keepalive-id k1); rc=$?
+mv "$ORIGIN.away" "$ORIGIN"
+same "main: a resume whose fetch failed exits 0" "$rc" "0"
+hit  "$out" "unattended: origin/main was not fetched, so what main changed under memory/builds/tRun is as of the last fetch"
+hit  "$out" "unattended:   $MC_S/u1.md · "
+git remote set-head origin -d >/dev/null 2>&1 || true
+out=$(GOV_DEFAULT_BRANCH="" run --resume tRun --keepalive-id k1); rc=$?
+same "main: a resume with no default branch exits 0" "$rc" "0"
+hit  "$out" "${MC_UNK}refs/remotes/origin/HEAD names no default branch and GOV_DEFAULT_BRANCH is unset"
+miss "$out" "$MC_NONE"
+# ---- AC2: a deletion, an edit made inside a merge, main's amendment over a landed copy and one under it.
+build_main_run
+echo ours >> "$MC_S/u3.md"; fixture; mc_3=$(git rev-parse HEAD)
+echo ours >> "$MC_S/u4.md"; fixture; mc_4=$(git rev-parse HEAD); git push -qf origin HEAD:refs/heads/mc-run
+write_main_change "main drops u1" "git rm -q $MC_S/u1.md"
+write_main_change "main edits u2 in a merge" \
+  "git checkout -q -b mc-side && git commit -q --allow-empty -m side && git checkout -q main && git merge -q --no-ff --no-commit mc-side; git branch -qD mc-side; echo merged >> $MC_S/u2.md"
+write_main_change "main amends u3" "git cherry-pick $mc_3 && echo amended >> $MC_S/u3.md"
+write_main_change "main amends u4" "sed -i '1s/\$/ amended/' $MC_S/u4.md"
+write_main_change "main moves on" "git cherry-pick $mc_4 && echo x > elsewhere.txt"
+out=$(run --resume tRun --keepalive-id k1)
+hit  "$out" "unattended: main changed 4 path(s) under memory/builds/tRun that this branch does not hold"
+for mc_l in "u1.md|main drops u1" "u2.md|main edits u2 in a merge" "u3.md|main amends u3" "u4.md|main amends u4"; do
+  same "main: ${mc_l%%|*} is named by main's own commit" \
+    "$(printf '%s\n' "$out" | sed -n "s@^unattended:   $MC_S/${mc_l%%|*} · [0-9a-f]* @@p")" "${mc_l#*|}"
+done
+# ---- AC3: nothing under the folder, a copy by cherry-pick, a squashed copy, and a merge of main each print none.
+build_main_run; write_main_change "main elsewhere" "echo y > elsewhere.txt"
+miss "$(run --resume tRun --keepalive-id k1)" "$MC_NONE"
+echo one >> "$MC_S/u1.md"; fixture; mc_1=$(git rev-parse HEAD)
+echo two >> "$MC_S/u2.md"; fixture; echo three >> "$MC_S/u2.md"; fixture; git push -qf origin HEAD:refs/heads/mc-run
+write_main_change "main takes a copy" "git cherry-pick $mc_1 && echo z > elsewhere.txt"
+miss "$(run --resume tRun --keepalive-id k1)" "$MC_NONE"
+write_main_change "main takes a squash" "git checkout -q origin/mc-run -- $MC_S/u2.md"
+sed -i '1s/$/ more/' "$MC_S/u2.md"; fixture
+miss "$(run --resume tRun --keepalive-id k1)" "$MC_NONE"
+write_main_change "main amends u3" "echo amended >> $MC_S/u3.md"
+hit  "$(run --resume tRun --keepalive-id k1)" "unattended: main changed 1 path(s) under memory/builds/tRun that this branch does not hold"
+git merge -q --no-edit origin/main >/dev/null 2>&1
+same "main: the merge of main is clean" "$(git status --porcelain)" ""
+miss "$(run --resume tRun --keepalive-id k1)" "$MC_NONE"
+rm -rf "$MC_D"; git push -q origin --delete mc-run 2>/dev/null; git push -qf origin "$mc_o:refs/heads/main"
+git fetch -q origin 2>/dev/null; git update-ref -d refs/remotes/origin/mc-run 2>/dev/null
+reset_tree
+
 # ==================================================================================================
 # TOOL-dDerivedDocket-61 — ONE LEASE RECORD, and HELD known to every out-of-session actor. The lease
 # is the run-state facts; the matrix reads them through `--liveness`'s own clock and bound; a pushed
@@ -27158,7 +27234,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 4595 -> 4611 by TOOL-aPunctualDriver-2: its 16 region-four assertions on the card's route, 6 `hit`, 1 `miss`
 # and 9 `same`, each unconditional, so FLOOR_SHARD_4 carries the same +16. The arms ran alone over a fixture of
 # their own, and were seen red on the base driver, with the build comparison cut, and with a failure that sets `status`.
-FLOOR_ASSERTIONS=4611
+# RAISED 4611 -> 4633 by TOOL-aPunctualDriver-3: its 22 region-five assertions on what main changed, 8 `hit`, 5 `miss`
+# and 9 `same`, each unconditional, so FLOOR_SHARD_5 carries the same +22. The arms ran alone over a fixture of their
+# own, and were seen red on the base driver, with each of the three reads cut and with each failure line cut.
+FLOOR_ASSERTIONS=4633
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27419,7 +27498,8 @@ FLOOR_SHARD_3=505
 # RAISED 528 -> 540 by TOOL-aPunctualDriver-1: the same 12 region-four assertions, see FLOOR_ASSERTIONS.
 # RAISED 540 -> 556 by TOOL-aPunctualDriver-2: the same 16 region-four assertions, see FLOOR_ASSERTIONS.
 FLOOR_SHARD_4=556
-FLOOR_SHARD_5=293
+# RAISED 293 -> 315 by TOOL-aPunctualDriver-3: the same 22 region-five assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_5=315
 # RAISED 127 -> 130 by TOOL-dPlacedRequest-16: the same 3 region-six settle-over-a-tombstone assertions, see FLOOR_ASSERTIONS.
 # RAISED 130 -> 144 by TOOL-dSettledFork-8: the same 14 region-six open-decision reader assertions, see FLOOR_ASSERTIONS.
 FLOOR_SHARD_6=144
