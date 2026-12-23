@@ -348,7 +348,7 @@ def repo_root() -> pathlib.Path:
     return tool_root.parent
 
 
-def derive_tool_root(root: pathlib.Path | str) -> str:
+def derive_tool_root(root: pathlib.Path | str, *, tracked: bool = False) -> str | None:
     """TOOL-aRepatriatedFork-29 S1 — the repo-relative directory the kits sit under, for `root`.
 
     For gov's own checkout that is this file's grandparent, relative to `root`, and `""` when the
@@ -358,14 +358,24 @@ def derive_tool_root(root: pathlib.Path | str) -> str:
     broken install look like a working one. The answer is not memoised, because a caller may move
     the tree under one root between two calls, as the upgrade walk's clone does
     (TOOL-dSafePassage-89).
+
+    With `tracked` the candidates are the copies `root`'s git index lists at those depths, whether or
+    not this file sits under `root`: `None` where it lists none, and the same refusal on more than one
+    (TOOL-dFurnishedOrders-41 S5). A copy deeper than two directories is not seen.
     """
     root = pathlib.Path(root).resolve()
-    own = GOVKIT_DIR.parent
-    if own == root or root in own.parents:
-        rel = own.relative_to(root).as_posix()
-        return "" if rel == "." else rel
-    found = sorted({p.parent.parent for pat in ("", "*/", "*/*/")
-                    for p in root.glob(f"{pat}{GOVKIT_DIR.name}/{REGISTRY_NAME}")})
+    spots = [f"{pat}{GOVKIT_DIR.name}/{REGISTRY_NAME}" for pat in ("", "*/", "*/*/")]
+    if tracked:  # this keyword shadows the module's `tracked`, so git is called directly
+        listed = git(root, "ls-files", "-z", "--", *(f":(glob){s}" for s in spots))
+        found = sorted({(root / p).parent.parent for p in listed.split("\0") if p})
+        if not found:
+            return None
+    else:
+        own = GOVKIT_DIR.parent
+        if own == root or root in own.parents:
+            rel = own.relative_to(root).as_posix()
+            return "" if rel == "." else rel
+        found = sorted({p.parent.parent for s in spots for p in root.glob(s)})
     if len(found) != 1:
         raise Refusal(f"cannot derive the tool root under {root.as_posix()}: "
                       f"{len(found)} {GOVKIT_DIR.name}/{REGISTRY_NAME} candidate(s) found")

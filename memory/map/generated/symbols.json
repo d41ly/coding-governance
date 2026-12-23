@@ -22353,6 +22353,11 @@
       "file": "tools/runlog/model.py"
     },
     {
+      "id": "derive_tree_homes",
+      "kind": "function",
+      "file": "tools/govkit/steps/retired_dispatch_args.py"
+    },
+    {
       "id": "derive_trigger",
       "kind": "function",
       "file": "tools/run-gates/precommit.py"
@@ -22641,6 +22646,11 @@
       "id": "derive_withheld_names",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "derive_withheld_suites",
+      "kind": "function",
+      "file": "tools/govkit/steps/retired_dispatch_args.py"
     },
     {
       "id": "derive_witness_adapter",
@@ -34826,6 +34836,11 @@
       "id": "read_harness_scripts",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "read_head",
+      "kind": "function",
+      "file": "tools/govkit/steps/retired_dispatch_args.py"
     },
     {
       "id": "read_head_blob",
