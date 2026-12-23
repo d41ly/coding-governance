@@ -1,6 +1,6 @@
 # TOOL-dSteadyBar-2 — three legs name the feature they test, and the verdict plants' fixture holds the whole policy reader
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 2 · closes TOOL-aLevelledCopy-17
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 2 · closes TOOL-aLevelledCopy-17
 
 <!-- gen:spec-records -->
 

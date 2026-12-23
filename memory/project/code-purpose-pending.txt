@@ -3971,7 +3971,6 @@ tools/run-gates/run-gates.test.sh::run_attr_bar	none	1	a052fc6b1c3de8f630a8aa83d
 tools/run-gates/run-gates.test.sh::run_cache_case	none	1	915170f0140833c6e007fb5a73ad4a202dabd67c	seeded
 tools/run-gates/run-gates.test.sh::run_hv_bar	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::run_mp_bar	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/run-gates/run-gates.test.sh::run_pl_legs	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::run_regen_bar	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::run_sc_bar	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::run_sp_bar	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
