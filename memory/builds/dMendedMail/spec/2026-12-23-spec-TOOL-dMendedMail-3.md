@@ -1,6 +1,6 @@
 # TOOL-dMendedMail-3 — the claim and transition fixtures bind their session before the driver's first door write
 
-**Status:** OPEN · rev-3 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 3 · closes TOOL-aTetheredBrood-31 TOOL-dBoundRoles-99 TOOL-aTetheredBrood-27 TOOL-dBoundRoles-98
+**Status:** INPROGRESS · rev-3 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 3 · closes TOOL-aTetheredBrood-31 TOOL-dBoundRoles-99 TOOL-aTetheredBrood-27 TOOL-dBoundRoles-98
 
 <!-- gen:spec-records -->
 

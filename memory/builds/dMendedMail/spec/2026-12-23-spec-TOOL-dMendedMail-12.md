@@ -10,6 +10,7 @@
 | [2026-12-23-prompt-TOOL-dMendedMail-12-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-12-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-12-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-12-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-12-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-12-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedMail-12-4-builder.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-12-4-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 

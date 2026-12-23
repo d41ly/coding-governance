@@ -44063,6 +44063,11 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "render_child_edges",
+      "kind": "function",
+      "file": "tools/loop/loop_transition.py"
+    },
+    {
       "id": "render_claim_body",
       "kind": "function",
       "file": "tools/loop/claim.py"

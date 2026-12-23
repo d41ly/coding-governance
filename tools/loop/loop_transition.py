@@ -796,6 +796,15 @@ def derive_interface_listing(root, build, commit):
     return p.stdout
 
 
+def render_child_edges(children):
+    """The `<!-- gen:build-edges -->` region the memory-tree kit's `render_edges` writes for a build with no
+    relations whose child builds are `children`. LookupError where the memory-tree kit does not resolve."""
+    read_memory_tree("gen_build_index.py")
+    from gen_build_index import render_edges
+    # TOOL-dTotalRecall-6 made `render_edges` read `relations` and `relation_types` too (TOOL-dWellOiledMachine-58)
+    return render_edges({"children": list(children), "relations": [], "relation_types": []})
+
+
 def read_dependents(root, build):
     """Every build `build`'s own README names in its rendered `<!-- gen:build-edges -->` region
     (KICK-dKeptSession-44 S20): the link texts of the "Child builds" line the memory-tree kit's `render_edges`
@@ -805,11 +814,9 @@ def read_dependents(root, build):
     An absent README, region or line lists none. ValueError on a README that does not read; LookupError
     where the memory-tree kit does not resolve."""
     read_memory_tree("gen_build_index.py")
-    from gen_build_index import GEN_REGIONS, render_edges
+    from gen_build_index import GEN_REGIONS
     mo, mc = next((o, c) for n, o, c in GEN_REGIONS if n == "build-edges")
-    # TOOL-dTotalRecall-6 made `render_edges` read `relations` and `relation_types` too (TOOL-dWellOiledMachine-58)
-    lead = next(ln for ln in render_edges({"parents": [], "children": ["x"], "relations": [],
-                                           "relation_types": []}).split("\n") if "[x]" in ln)
+    lead = next(ln for ln in render_child_edges(["x"]).split("\n") if "[x]" in ln)
     lead = lead[:lead.index("[x]")]
     readme = pathlib.Path(root) / resolve_memory_root(root) / "builds" / build / "README.md"
     try:
@@ -1471,10 +1478,8 @@ def write_transition_plant(top, case):
             "---\nslug: %s\nnode: a\nopened: 2026-01-01\nstreams: tooling\nroster: TOOL\nids: TOOL-%s-1\nparents: %s\n"
             "---\n# %s\n" % (dependent, dependent, FX_BUILD, dependent))
     if dependents:   # KICK-dKeptSession-44 S20: the parent's README holds the region the index renders, by its renderer
-        read_memory_tree("gen_build_index.py")
-        from gen_build_index import render_edges
         files["memory/builds/%s/README.md" % FX_BUILD] = "# %s\n\n%s\n" % (
-            FX_BUILD, render_edges({"parents": [], "children": sorted(dependents)}))
+            FX_BUILD, render_child_edges(sorted(dependents)))
     write_fixture_files(top, files)
     run_fixture_git(top, "add", "-A")
     run_fixture_git(top, "commit", "-q", "-m", "fixture")
