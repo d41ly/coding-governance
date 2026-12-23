@@ -35,6 +35,10 @@ override, because the push graded its own pushed fixes by a rule the close had n
 none
 
 <!-- roster:units -->
+| Unit | Tier | Mechanism |
+|---|---|---|
+| `TOOL-aSingleRefusal-1` | 2 | `.githooks/pre-commit` ends a refusal with one list of every fault, and renders the map and the index into the commit whatever its form; closes TOOL-aCountedHours-5 |
+| `TOOL-aSingleRefusal-2` | 2 | the red-fix limits are graded at the commit and at every push, and the close's bar receives the push base; closes TOOL-aCountedHours-11 |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
