@@ -132,6 +132,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | reviews | `2026-10-12-review-TOOL-aBriskPreflight-1-2-3-4-5-6-7-10-diff-review-round1.md` |
 | research | `2026-10-11-build-TOOL-aBriskPreflight-7-ceilings.sh`, `2026-10-11-build-TOOL-aBriskPreflight-7-ceiling-rows.log` and 20 more under build/ |
 | logs | `2026-10-12-build-TOOL-aBriskPreflight-7-acceptance-ledger.md`, `2026-10-12-build-TOOL-aBriskPreflight-4-acceptance-ledger.md` and 5 more under build/ |
-| open asks | `BACKLOG.md`, 8 open |
+| open asks | `BACKLOG.md`, 7 open |
 | card ref | `refs/gov/builds/aBriskPreflight/card` |
 <!-- /gen:build-routes -->

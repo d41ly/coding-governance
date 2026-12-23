@@ -111,6 +111,6 @@ Ids whose spec moved past its audited revision: none — 0 of 4 unit id(s) carry
 | widen | `2026-12-22-build-TOOL-dClosedLoop-1-widen-2.md`, `2026-12-21-build-PLAY-dClosedLoop-40-widen-1.md` |
 | research | `2026-12-04-build-PLAY-dClosedLoop-1-askfold.md`, `2026-10-21-build-PLAY-dClosedLoop-1-phase0-decisions.md` and 368 more under build/ |
 | logs | `2026-10-21-build-PLAY-dClosedLoop-1-agent-ledger.md` |
-| open asks | `BACKLOG.md`, 25 open |
+| open asks | `BACKLOG.md`, 24 open |
 | card ref | `refs/gov/builds/dClosedLoop/card` |
 <!-- /gen:build-routes -->

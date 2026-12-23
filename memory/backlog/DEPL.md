@@ -30,9 +30,6 @@ Cite ids, never line numbers.
 | [DEPL-aSealedCaravan-3](../builds/aSealedCaravan/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-11 | WIRE-INTO-PROJECT.md sends the reader to a section 2a for the… |
 | [DEPL-aTetheredConvoy-9](../builds/aTetheredConvoy/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-17 | apply over the DEFAULT selection ran needs unit 5's [[outcome]]… |
 | [DEPL-dBlankedReceipt-7](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | HIGH | — | 2026-12-19 | held red: suite review-replay selftest red at 16191ff7 on the daily… |
-| [DEPL-dBlankedReceipt-8](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | HIGH | — | 2026-12-19 | held red: suite roles render selftest red at 16191ff7 on the daily held… |
-| [DEPL-dBlankedReceipt-9](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | HIGH | — | 2026-12-19 | held red: suite routed-commits selftest red at 16191ff7 on the daily… |
-| [DEPL-dBlankedReceipt-10](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | HIGH | — | 2026-12-19 | held red: suite annotations-read self-test red at 16191ff7 on the daily… |
 | [DEPL-dBlankedReceipt-11](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | HIGH | — | 2026-12-19 | held red: suite annotations selftest red at 16191ff7 on the daily held… |
 | [DEPL-dBlankedReceipt-12](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | LOW | — | 2026-12-19 | DESCRIPTOR_KEYS RETYPES OBSERVED_KEYS IN THE SAME FILE.… |
 | [DEPL-dBlankedReceipt-13](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | HIGH | — | 2026-12-19 | loosening deviation: record… |
