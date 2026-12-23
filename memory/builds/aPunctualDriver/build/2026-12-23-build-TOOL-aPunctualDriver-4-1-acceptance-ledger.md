@@ -10,13 +10,15 @@ No merge bar, self-test suite or gate leg ran in the pass but the naming lexicon
 
 **Evidences:** TOOL-aPunctualDriver-4
 - AC1 — `python tools/policy/check_policy.py --fixture reader-coverage-added` — each sub-case of the table gave its answer, and so did a tenth
-  the spec does not list: a live spec that declares a directory above the catalogue, red. 0 assertions were wrong.
+  the spec does not list: a live spec that declares a directory above the catalogue, red. 0 assertions were wrong. The
+  fix pass added five sub-cases to `reader-coverage-added`, and all fifteen gave their answer.
 - AC2 — `check_reader_coverage` — over a scratch clone at `7ff956656d` with the remote's main at `1f80ac2362` it found
   `memory.library-views` and `gotchas.fields` and nothing else, and at the parent commit it found nothing.
 - AC3 — `python tools/run-gates/pass_legs.py --report` — OWED: the row of `policy check` reads `unevidenced`. The leg's command is refused to a
   builder, so its cost row and the field are the main session's, by deviation 8.
 - AC4 — `unattended.sh --preflight` — named the first unit alone with both keys, right before `preflight OK` at exit 0. With the first
-  declaration removed it printed the `none of 2 live spec(s)` line.
+  declaration removed it printed the `none of 2 live spec(s)` line. Since the fix pass, over two DEFERRED specs that leave the
+  file undeclared and no live one, `--preflight` prints `none of 2 DEFERRED spec(s), none being live,` in its place.
 - AC5 — `unattended.sh --plan <slug>` — alone and with `--paths` the output equals that of the driver at `c7f69e1249` over the same fixture. The
   `git diff --name-only 2199c446a0` over the guard's files and `.governance/` printed nothing.
 - AC6 — `grep -c "added since"` — printed 3 for `tools/policy/README.md` and 3 for `help/policy.md`, which names the three ways out.
@@ -48,4 +50,23 @@ A base with no catalogue, with one that is not TOML and with one that is not UTF
 of a landed owner that the branch added kept the `landed at` text.
 The list over the 91 specs of dLinkedLibrary at `1f80ac2362` named unit 52 alone, with both keys and three more words (PINNED 2026-12-23).
 
-What this does not check: the suite's own run, the whole of `policy fixtures`, and the cost the new case adds to that leg.
+**The fix pass after the closing review.** Items L2, M2, M3, M5, M4 and L1 of the review's round 1. The changed blocks of the
+driver suite ran alone in scratch, over its own helper functions and a small fixture, and every assertion passed on this driver.
+Each break below was staged in a copy of the driver, or of the checker's source, or in the fixture's git:
+
+- L2, the count line calling DEFERRED specs live: the new preflight arm failed on `none of 2 live spec(s)`.
+- M2, the reset at the next heading cut in `write_card_route`: the card that leaves its route section got no route, and only that
+  arm failed. The owner line's test cut: another session's card got none, and only that arm failed.
+- M3, `git log --topo-order --cherry-pick` failing under a full `--resume`: all four uses of `check_main_unchanged` failed on the
+  `is unknown` line. The origin moved away: all four failed on the `was not fetched` line. The old arms passed over both.
+- M5, in `check_handoff_product`: the witness's refusal ignored, the failure of `rev-list` ignored, that of `diff-tree`
+  ignored, and `--root` cut. Each made its own case fail. The last three settled a hand-off that must be refused.
+- M4, the line that gives the reason cut from `check_reader_coverage`: the four sub-cases of `RC_UNCOMPARED` were wrong, and the
+  other eleven were right.
+- L1, the pattern test cut from `derive_live_readers`: `added-under-own-glob` was green, and it alone was wrong.
+
+No arm showed a function under test wrong, so the one change of shipped behaviour is the count line. The driver gains no refusal
+site: its `fail` calls number the same as at `5de7c367ce`.
+
+What this does not check: a kit that sits in no repository, which `reader-coverage-added` leaves out, the suite's own run, the whole
+of `policy fixtures`, and the cost the new case adds to that leg.

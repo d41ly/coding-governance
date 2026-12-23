@@ -182,7 +182,8 @@ S3). It judges whether the planted key is disposed, every carrier DEFERRED, or s
 a disposed sub-case by one stdout line equal to the disposition naming its carriers in the order the
 fixture spells. `reader-coverage-added` (TOOL-aPunctualDriver-4) pushes a catalogue to the remote's
 main and adds the planted key on a branch, per sub-case of RC_ADDED, and judges the count added, the
-finding, the announcement and the disposition. Each sub-case of the seven runners that build a kit copy runs inside
+finding, the announcement and the disposition, or, per sub-case of RC_UNCOMPARED, the printed reason no
+key was compared. Each sub-case of the seven runners that build a kit copy runs inside
 `read_import_state`'s hold, so `sys.modules` and `sys.path` are put back after it, and `run_fixture`'s
 module-state arm reds a case that leaves a memory-tree module bound outside the real kit.
 
@@ -4866,6 +4867,7 @@ RC_ADDED = {
     "added-read": (RC_OWNER, False, {}, True, 1, None, False),
     "added-by-own-spec": (RC_OWNER, False, {2: ("INPROGRESS", ("{0}", "consumer.py"))}, False, 1, None, True),
     "added-under-own-directory": (RC_OWNER, False, {2: ("INPROGRESS", ("{0}/../", "consumer.py"))}, False, 1, None, True),
+    "added-under-own-glob": (RC_OWNER, False, {2: ("INPROGRESS", ("{0}/../*.toml", "consumer.py"))}, False, 1, None, True),
     "added-live-reader": (RC_OWNER, False, {2: ("SPECCED", ("consumer.py",)), 3: ("INPROGRESS", ("{0}",))}, False, 1,
                           RC_LIVE + RC_UNIT_SPEC.format(2), False),
     "added-no-path": (RC_OWNER, False, {2: ("SPECCED", None)}, False, 1, None, True),
@@ -4876,6 +4878,15 @@ RC_ADDED = {
     "added-foreign-owner": ("bAbsent", False, {}, False, 0, None, False),
     "added-on-main": (RC_OWNER, True, {}, False, 0, None, False),
 }
+# sub-case -> (the bytes main's catalogue holds, None for no catalogue there, or RC_NO_REMOTE for a clone with its
+# remote removed, the reason nothing was compared, `{0}` the base's short sha and `{1}` the catalogue's path)
+RC_NO_REMOTE = object()
+RC_UNCOMPARED = {
+    "added-no-remote": (RC_NO_REMOTE, "no remote to compare against"),
+    "added-no-catalogue": (None, "{0} holds no {1}"),
+    "added-not-toml": (b"[[key\n", "{1} at {0} does not parse: "),
+    "added-not-utf8": (b"# \xff\n", "{1} at {0} does not parse: "),
+}
 
 
 def run_reader_added(name):
@@ -4883,26 +4894,36 @@ def run_reader_added(name):
     `build_reader_coverage_repo`'s, its owner build not landed, then a branch whose commit appends RC_KEY's
     row to the catalogue where main lacks it, with the carriers and the consumer. Each sub-case is judged by
     the count graded, equal to the count the added line prints, by the one finding, which holds each of
-    RC_WAYS_OUT, and by the line stdout holds, the only one of its kind. Each runs inside
+    RC_WAYS_OUT, and by the line stdout holds, the only one of its kind. An RC_UNCOMPARED sub-case adds an
+    unread key over a main no catalogue is read from: it grades none, finds none, and prints its reason in
+    the one line that says so, in place of the added line. Each runs inside
     `read_import_state`'s hold, closed first in its `finally` (TOOL-aDeferredReader-2 S1)."""
     checks = []
-    for case, (owner, on_main, carriers, read, want_n, told, red) in RC_ADDED.items():
+    uncompared = dict.fromkeys(RC_UNCOMPARED, (RC_OWNER, False, {}, False, 0, None, False))
+    for case, (owner, on_main, carriers, read, want_n, told, red) in {**RC_ADDED, **uncompared}.items():
         t = Path(tempfile.mkdtemp(prefix="pol-"))
         held = read_import_state()
         try:
             rows = [("fixture.standing", "bAbsent"), *([(RC_KEY, owner)] if on_main else [])]
             kit = build_reader_coverage_repo(t, name, spec=(rows, "OPEN", "OPEN", {}, None, want_n))
             repo, catalogue = t / "r", kit / policy.CATALOGUE
+            path, standing = catalogue.relative_to(repo).as_posix(), catalogue.read_text(encoding="utf-8")
+            on_base, reason = RC_UNCOMPARED.get(case, (None, None))
+            if reason and on_base is RC_NO_REMOTE:
+                run_fixture_git(repo, "remote", "remove", FIXTURE_REMOTE)
+            elif reason:
+                catalogue.unlink() if on_base is None else catalogue.write_bytes(on_base)
+                run_fixture_git(repo, "add", "-A", "--", path)
+                run_fixture_git(repo, "commit", "-q", "-m", "main's catalogue is not read")
+                run_fixture_git(repo, "push", "-q", FIXTURE_REMOTE, "main")
             base = run_fixture_git(repo, "rev-parse", "HEAD")
             run_fixture_git(repo, "checkout", "-q", "-b", "unit")
             files = {RC_UNIT_SPEC.format(u): RC_UNIT_HEADER.format(u, token) + RC_CARRIES + ("" if paths is None else
-                     "\n### Files touched\n\n" + "".join(f"- `{x.format(catalogue.relative_to(repo).as_posix())}`\n" for x in paths))
+                     "\n### Files touched\n\n" + "".join(f"- `{x.format(path)}`\n" for x in paths))
                      for u, (token, paths) in carriers.items()}
             files["consumer.py"] = RC_CALL if read else "value = 1\n"
             if not on_main:
-                files[catalogue.relative_to(repo).as_posix()] = (
-                    catalogue.read_text(encoding="utf-8")
-                    + f'[[key]]\nname = "{RC_KEY}"\nallowed = ["a"]\ndefault = "a"\nowner = "{owner}"\n\n')
+                files[path] = standing + f'[[key]]\nname = "{RC_KEY}"\nallowed = ["a"]\ndefault = "a"\nowner = "{owner}"\n\n'
             for rel, text in files.items():
                 Path(repo, rel).write_text(text, encoding="utf-8", newline="\n")
             run_fixture_git(repo, "add", "--", *files)
@@ -4912,7 +4933,10 @@ def run_reader_added(name):
                 n, findings = check_reader_coverage(repo, kit=kit)
             lines = out.getvalue().splitlines()
             told_lines = [x for x in lines if RC_LIVE in x or RC_PARKED_LINE in x]
-            ok = (n == want_n and f"reader coverage: {want_n} key(s) added since {base[:8]}" in lines
+            said = [x for x in lines if x.startswith("reader coverage: no added key was graded: ") or " key(s) added since " in x]
+            want = (f"reader coverage: no added key was graded: {reason.format(base[:8], path)}" if reason else
+                    f"reader coverage: {want_n} key(s) added since {base[:8]}")
+            ok = (n == want_n and len(said) == 1 and (said[0].startswith(want) if reason else said[0] == want)
                   and len(told_lines) == (told is not None) and all(x.endswith(told) for x in told_lines)
                   and (len(findings) == 1 and f": {RC_KEY} (owner {owner}, added since {base[:8]}) has no reader: " in findings[0]
                        and all(w in findings[0] for w in RC_WAYS_OUT) if red else not findings))

@@ -1221,9 +1221,10 @@ one are two acts with two authorizations.
    one for each unit whose Files touched holds that file, with the keys its Scope section names. They refuse
    nothing. You never commit that file, unless `policy-file.guard` as landed opens it to a run: name each
    key at the wrap-up as the owner's to set, and build so that nothing waits for the value. `none of <n>
-   live spec(s)` says no spec declares it, and `unreadable:` says the list was not made. A unit with no
-   spec yet and a spec that leaves the file undeclared are not seen; `policy check` reds the unit that adds
-   a key with no reader (`TOOL-aPunctualDriver-4`).
+   live spec(s)` says no spec declares it, `none of <n> DEFERRED spec(s), none being live,` says so of the
+   `DEFERRED` ones, and `unreadable:` says the list was not made. A unit with no spec yet and a spec that
+   leaves the file undeclared are not seen; `policy check` reds the unit that adds a key with no reader
+   (`TOOL-aPunctualDriver-4`).
 4. **`/session-kickoff`, if the project ships it — after preflight, never before.** Its unattended
    hand-back fires only when a non-terminal run-state file exists, which only `--preflight` creates;
    invoked first it halts at its READY card for a confirmation nobody is present to give. It buys the

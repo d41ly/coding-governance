@@ -743,12 +743,13 @@ catalogue at `resolve_compare_base` lacks (`added-on-main`), and whose owner has
 none of them. A key whose owner is misspelled is not graded either. Every run prints
 `reader coverage: <n> key(s) added since <base8>` after the summary line, or
 `reader coverage: no added key was graded: <why>` where no base answers, or the catalogue is absent there or
-does not parse. An added key that is read, declared or deferred is answered as a landed one is
+does not parse (`added-no-remote`, `added-no-catalogue`, `added-not-toml`, `added-not-utf8`). An added key
+that is read, declared or deferred is answered as a landed one is
 (`added-read`, `added-deferred`). One that a live unit will read is announced and is no finding
 (`added-live-reader`): `derive_live_readers` keeps a carrier that is `OPEN`, `SPECCED`, `INPROGRESS` or
 `BLOCKED`, and whose Files touched declares a path (`added-no-path`) and neither the catalogue nor a
 directory above it. A pass that adds a key declares the catalogue, so its own spec never answers for its
-key (`added-by-own-spec`, `added-under-own-directory`). The line is
+key (`added-by-own-spec`, `added-under-own-directory`, `added-under-own-glob`). The line is
 `reader coverage: <key> (owner <owner>, added since <base8>) has no reader yet, and a live unit carries it: <paths>`.
 Anything else is a finding (`added-unread`, `added-closed-beside-deferred`), which names the three ways out:
 `reader coverage: <key> (owner <owner>, added since <base8>) has no reader: ship its reader in this unit, or leave the row out and file an ask, or let a DEFERRED unit alone carry the key`.
@@ -974,7 +975,9 @@ specced) each grade 1 key and red it.
 `reader-coverage-added` (TOOL-aPunctualDriver-4) is one outcome case over one repository per sub-case of
 `RC_ADDED`: `reader-coverage`'s repository, its owner build not landed, then a branch whose commit adds
 `fixture.planted` to the catalogue with the sub-case's carriers. It judges the count graded, the count the
-added line prints, the finding with its three ways out, and the announcement or the disposition.
+added line prints, the finding with its three ways out, and the announcement or the disposition. Each
+sub-case of `RC_UNCOMPARED` adds the key over a main no catalogue is read from, and is judged by 0 keys
+graded, no finding and the one line that gives its reason. A kit in no repository has no sub-case.
 
 The minors batch's cases (TOOL-dGroundRules-21), each an outcome case: `adopter-suite` runs
 `adopt-policy.test.sh`, a pass only at exit 0 with its closing count naming an arm passed and none

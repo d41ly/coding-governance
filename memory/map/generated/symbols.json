@@ -10673,6 +10673,11 @@
       "file": "tools/gate-lint/encoding_posture.py"
     },
     {
+      "id": "check_main_unchanged",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "check_malformed_only_block",
       "kind": "function",
       "file": "tools/govkit/selftest.py"

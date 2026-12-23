@@ -7,10 +7,12 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-aPunctualDriver-4-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aPunctualDriver-4-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-aPunctualDriver-4-deviation-10.md](../build/2026-12-23-build-TOOL-aPunctualDriver-4-deviation-10.md) | deviation | — |
 | [2026-12-23-build-TOOL-aPunctualDriver-4-deviation-7.md](../build/2026-12-23-build-TOOL-aPunctualDriver-4-deviation-7.md) | deviation | — |
 | [2026-12-23-build-TOOL-aPunctualDriver-4-deviation-8.md](../build/2026-12-23-build-TOOL-aPunctualDriver-4-deviation-8.md) | deviation | — |
 | [2026-12-23-build-TOOL-aPunctualDriver-4-research-owner-only-keys.md](../build/2026-12-23-build-TOOL-aPunctualDriver-4-research-owner-only-keys.md) | research | TOOL-aPunctualDriver-5 |
 | [2026-12-23-build-TOOL-aPunctualDriver-4-widen-4.md](../build/2026-12-23-build-TOOL-aPunctualDriver-4-widen-4.md) | widen | — |
+| [2026-12-23-build-TOOL-aPunctualDriver-4-widen-8.md](../build/2026-12-23-build-TOOL-aPunctualDriver-4-widen-8.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md) | research | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-5 TOOL-aPunctualDriver-6 |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-2-researcher.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-2-researcher.md) | log | — |
