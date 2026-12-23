@@ -402,15 +402,17 @@ def run_check(con, root, ctx, kit_rel, *, sets, base, as_json, state) -> int:
     return 1 if reds else 0
 
 
-def read_positional(root, handed=None) -> list[str]:
+def read_positional(root, handed=None, files=None) -> list[str]:
     """`<path>\\t<ref>` for every positional reference in tracked Markdown that an alias row could key, less
     each on a rendered handoff's handed line, which `handed`, a list, collects as (path, line, reference,
     record path) (TOOL-dFreeFlow-15 S4). The hits are `positional.read_git_grep`'s, the one reader of `git
-    grep` records, so a failed grep is a refusal and never a tree with no citation (TOOL-dGradedGrowth-3 S1)."""
+    grep` records, so a failed grep is a refusal and never a tree with no citation (TOOL-dGradedGrowth-3 S1).
+    With `files`, the Markdown among them is read in place of the tracked Markdown (TOOL-aScopedCheck-1)."""
     import positional
     memory_root = positional.read_memory_root(root)
     hits = positional.read_git_grep(root, r"(BUILD-METHOD|HYGIENE)(\.md)?`? (M[0-9]+|check [0-9]+)", memory_root,
-                                    ("*.md",), numbered=True)
+                                    ("*.md",), numbered=True,
+                                    files=None if files is None else [f for f in files if f.endswith(".md")])
     copies = positional.read_handed_lines(root, {path for path, _n, _t in hits}, memory_root)
     rows = set()
     for path, n, text in hits:
@@ -515,7 +517,7 @@ PLANTS = ("none", "rebuild", "two-paths", "dirty", "one-commit", "slice", "retir
           "foreign-native", "held-native", "positional-no-tree", "positional-absent", "dirty-revert",
           "worktree-recreate", "helper-edit", "held-open", "extractor-removed", "worktree-spelling",
           "positional-spec-revbump", "positional-bulk-move", "positional-archived", "positional-forked-return",
-          "positional-grep-fails", "queued-writers",
+          "positional-grep-fails", "positional-files", "queued-writers",
           "policy-ns-word", "policy-catalogue", "policy-family", "loop-rows", "loop-bad-seg", "command-rows",
           "ns-word-leaf", "leg-rows", "pack-rows", "check-rows", "role-rows", "role-binding", "field-rows",
           "workflow-rows", "role-rows-adopter", "dead-versions", "named-probe", "released-rows",
@@ -2530,6 +2532,39 @@ def run_positional_plant(root, top, plant, say, check) -> int:
         except ti.TagError as exc:
             say(f"the section reader refused: {exc}")
         return check()
+    if plant == "positional-files":  # TOOL-aScopedCheck-1: a run over named files prints for them what the whole run does
+        second, fresh = "memory/guides/BETA.md", "memory/builds/x/build/new.md"
+        faults = (f"\nsee {derive_cite(2)}, per BUILD-METHOD M9\n\nand {derive_cite(1, '0' * 8)}\n\n"
+                  "and `tools/corekit/mod.py#ghost`\n")
+        stale = pos.derive_fixture_list("positional-refs", [f"{p}\t{derive_cite(3)}" for p in (guide, second)])
+        # the check is landed, so an untracked record reaches blame; the first file matches an ignore rule and is
+        # tracked, which `git grep --untracked` alone passes over
+        write_commit(root, dict(POS_SYMBOLS, **{
+            f"{kit}/positional.py": "# the check\n", POS_CODE: POS_MOD, guide: GUIDE + faults,
+            second: "# Beta\n" + faults, "memory/project/positional-refs.txt": stale, ".gitignore": "ALPHA.md\n"}),
+            "five faults in each of two files")
+
+        def run_named(*names):
+            """(the arm's exit over `names`, or over the whole tree with none, its lines), the output echoed."""
+            files = pos.resolve_named_files(root, [root / n for n in names]) if names else None
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                rc = pos.run_check(root, kit, {"tags.positional": "shrink-only"}, files)
+            print(out.getvalue(), end="")
+            return rc, out.getvalue().split("\n")
+        whole = [ln for ln in run_named()[1] if guide in ln]
+        rc1, lines = run_named(guide)
+        got, other = [ln for ln in lines if guide in ln], sum(second in ln for ln in lines)
+        say(f"the named run: rc={rc1}, " + (f"the red lines the whole run gives that file, {len(got)} of {len(whole)}"
+                                            if got == whole else f"its lines DIFFER from the whole run's: {got}")
+            + f"; the second file named in {other}")
+        write_files(root, {fresh: f"see {derive_cite(1)}\n"})
+        rc2, lines = run_named(fresh)
+        unlisted = f"tags: positional · unlisted · {fresh} · {derive_cite(1)}"
+        read = any(ln.startswith(unlisted) for ln in lines)
+        say(f"the untracked record: rc={rc2}, its citation {'unlisted' if read else 'NOT unlisted'}")
+        rc3, _lines = run_named(POS_CODE)  # no Markdown is named, so the section reader is given no path
+        say(f"the code file alone: rc={rc3}")
+        return 0 if (rc1, rc2, rc3, other, len(got)) == (1, 1, 0, 0, 5) and got == whole and read else 1
     if plant == "positional-bulk-move":  # PLAY-dOrderedCharter-55 S25: three records moved, a line edited in each
         filler = "".join(f"a line of record {{n}} that the move keeps, the {w}\n" for w in
                          ("first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"))

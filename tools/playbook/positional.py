@@ -1,7 +1,7 @@
 """positional — file:line citations held in the positional population, and the two forms that cannot drift
 (PLAY-dOrderedCharter-26).
 
-    python positional.py seed | shrink | check | list
+    python positional.py seed | shrink | check [<file>...] | list
     python positional.py pin <file> [--at <rev>]
     python positional.py producers [--seed | --list]
     python positional.py --selftest
@@ -47,7 +47,12 @@ hits carried by its `.template.` source (PLAY-dOrderedCharter-48); `--seed` writ
 `positional-producers.txt`, beside the first list, once, a row keyed by path and line text per hit naming
 no stable form. The arm's `producers` limb reds a hit neither kept nor naming a stable form, and a kept row
 no hit carries; a hit is kept through the widen route, which records its reason.
-Exit 0 green, 1 red, 2 a refusal (a refused policy read, an unreadable list, a git failure).
+`check <file>...` reads those files alone, a file git does not track yet too, each of its lines graded as not
+yet committed, and prints for them what the whole run prints for them (TOOL-aScopedCheck-1).
+A run over a named file does not see a citation in another file that this file's change breaks, a symbol renamed
+here and cited there: the whole run does.
+Exit 0 green, 1 red, 2 a refusal (a refused policy read, an unreadable list, a git failure, a name that is no
+file git lists).
 """
 from __future__ import annotations
 
@@ -92,6 +97,9 @@ PRODUCERS_NAME = "positional-producers.txt"
 STABLE_FORM_RE = re.compile(r"#<?symbol>?|@<(?:oid|sha8?)>:|" + PINNED_RE.pattern)
 #: the commit blame names for a line no commit wrote yet
 ZERO_SHA = "0" * 40
+#: `git grep` over named files: untracked ones too, and a tracked one an ignore rule matches, which `--untracked`
+#: alone passes over in silence
+NAMED_FLAGS = ("--untracked", "--no-exclude-standard")
 
 
 def read_positional_mode(root, sets=None) -> str:
@@ -253,11 +261,35 @@ def check_file_line_row(row: str) -> bool:
     return bool(FILE_LINE_RE.fullmatch(row.partition("\t")[2]))
 
 
-def read_git_grep(root, pattern, memory_root, paths=(".",), flags=(), numbered=False) -> list[tuple]:
+def resolve_named_files(root, names) -> tuple:
+    """`names`, each read against the working directory, as a sorted tuple of repository paths: every one a file
+    under `root` that git tracks, or would list as untracked. A name that is no such file, a directory or an
+    ignored file is refused before anything is graded, so none reads as clean (TOOL-aScopedCheck-1 S3)."""
+    top, rels = pathlib.Path(os.path.realpath(root)), {}
+    for name in names:
+        target = pathlib.Path(os.path.realpath(name))
+        if top not in target.parents or not target.is_file():
+            raise ti.TagError(f"{pathlib.Path(name).as_posix()} is no file inside {top.as_posix()}")
+        rels[target.relative_to(top).as_posix()] = name
+    known = set(ti.read_git(top, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--",
+                            *(f":(literal){r}" for r in rels)).split("\0")) if rels else set()
+    for rel, name in rels.items():
+        if rel not in known:
+            raise ti.TagError(f"{pathlib.Path(name).as_posix()} is a file git does not list, so nothing reads it")
+    return tuple(sorted(rels))
+
+
+def read_git_grep(root, pattern, memory_root, paths=(".",), flags=(), numbered=False, files=None) -> list[tuple]:
     """(path, line), or (path, n, line) when `numbered`, for every line of a tracked text file in the
     working tree under `paths` matching ERE `pattern`, the positional list left out of its own scan. A record
     ends at a newline alone, so a Unicode break or a lone carriage return stays inside its line; one carriage
-    return before the newline is the line's CRLF ending and is dropped (TOOL-dGradedGrowth-3 S2)."""
+    return before the newline is the line's CRLF ending and is dropped (TOOL-dGradedGrowth-3 S2). `files`,
+    paths `resolve_named_files` answered, are read in place of `paths`, untracked ones too. No path is no hit:
+    git reads the exclusion alone as the whole tree."""
+    if files is not None:
+        paths, flags = tuple(f":(literal){f}" for f in files), (*flags, *NAMED_FLAGS)
+    if not paths:
+        return []
     argv = ["git", "-C", str(root), "grep", "-I", "-n", "-z", *flags, "-E", pattern, "--", *paths,
             f":!{derive_list_path('', memory_root).as_posix()}"]
     try:
@@ -282,18 +314,19 @@ def read_tracked_text(root, path) -> str:
     return (pathlib.Path(root) / path).read_bytes().decode("utf-8", "replace").replace("\r\n", "\n")
 
 
-def read_producers(root, kit_rel, memory_root) -> list[tuple[str, int, str]]:
+def read_producers(root, kit_rel, memory_root, files=None) -> list[tuple[str, int, str]]:
     """(path, n, trimmed line) for every hit of PRODUCER_RE over PRODUCER_PATHSPECS, case-insensitive, its
     `{prefix}/` the parent of `kit_rel`; a render's hits are dropped where its `<stem>.template.<ext>`
-    source sits beside it, which carries them."""
+    source sits beside it, which carries them. With `files`, the hits in those files alone."""
     troot = pathlib.PurePosixPath(kit_rel).parent.as_posix()
     specs = [ti.resolve_prefix_token(s, troot) for s in PRODUCER_PATHSPECS]
-    hits = read_git_grep(root, PRODUCER_RE, memory_root, specs, ("-i",), numbered=True)
+    hits = read_git_grep(root, PRODUCER_RE, memory_root, specs, ("-i", *(NAMED_FLAGS if files is not None else ())),
+                         numbered=True)
 
     def check_render(path):
         head, dot, ext = path.rpartition(".")
         return bool(dot) and ".template." not in path and (pathlib.Path(root) / f"{head}.template.{ext}").is_file()
-    return [(p, n, t.strip()) for p, n, t in hits if not check_render(p)]
+    return [(p, n, t.strip()) for p, n, t in hits if (files is None or p in files) and not check_render(p)]
 
 
 def read_producer_rows(root, path) -> list[str] | None:
@@ -306,13 +339,18 @@ def derive_producer_rows(hits) -> set[str]:
     return {f"{p}\t{t}" for p, _n, t in hits if not STABLE_FORM_RE.search(t)}
 
 
-def check_producers(root, kit_rel, mode, memory_root) -> tuple[list, list, dict]:
+def derive_named_rows(rows, files) -> list[str]:
+    """The keyed list's `rows` whose path is one of `files`; every row where `files` is None."""
+    return [r for r in rows or () if files is None or r.partition("\t")[0] in files]
+
+
+def check_producers(root, kit_rel, mode, memory_root, files=None) -> tuple[list, list, dict]:
     """The `producers` limb: a hit neither kept nor naming a stable form is red, as is a kept row no hit
-    carries; under `refuse` a kept hit is red too. -> (findings, lines, counts)."""
+    carries; under `refuse` a kept hit is red too. `files` narrows hits and rows. -> (findings, lines, counts)."""
     say, rel = "tags: positional · producer", derive_list_path("", memory_root, PRODUCERS_NAME).as_posix()
     rows = read_producer_rows(root, derive_list_path(root, memory_root, PRODUCERS_NAME))
-    kept = set(rows or ())
-    hits = read_producers(root, kit_rel, memory_root)
+    kept = set(derive_named_rows(rows, files))
+    hits = read_producers(root, kit_rel, memory_root, files)
     carried = {f"{p}\t{t}" for p, _n, t in hits}
     remedy = (f"re-point it to `path#symbol` or a blob-pinned line `<path>@<oid>:<n>`, or keep it in {rel} "
               f"through `ratchet.py widen positional-producers`, whose widen record holds its reason")
@@ -404,11 +442,11 @@ def read_handed_lines(root, paths, memory_root) -> dict:
     return out
 
 
-def read_file_line_rows(root, memory_root, handed=None) -> set[str]:
+def read_file_line_rows(root, memory_root, handed=None, files=None) -> set[str]:
     """`<citing path>\\t<path>:<n>[-<m>]` for every distinct file:line pair in a tracked text file, less each
     pair on a rendered handoff's handed line, which `handed`, a list, collects as (path, line, reference,
-    record path) (TOOL-dFreeFlow-15 S4)."""
-    hits = read_git_grep(root, FILE_LINE_GREP, memory_root, numbered=True)
+    record path) (TOOL-dFreeFlow-15 S4). `files` narrows the scan to them."""
+    hits = read_git_grep(root, FILE_LINE_GREP, memory_root, numbered=True, files=files)
     copies = read_handed_lines(root, {p for p, _n, _t in hits}, memory_root)
     rows = set()
     for path, n, line in hits:
@@ -421,10 +459,10 @@ def read_file_line_rows(root, memory_root, handed=None) -> set[str]:
     return rows
 
 
-def read_section_rows(root, handed=None) -> set[str]:
-    """Unit 19's `§n`, `Mn` and `check n` population, through its one predicate, `handed` passed to it."""
+def read_section_rows(root, handed=None, files=None) -> set[str]:
+    """Unit 19's `§n`, `Mn` and `check n` population, through its one predicate, both optionals passed to it."""
     from gov_tag import read_positional
-    return set(read_positional(root, handed))
+    return set(read_positional(root, handed, files))
 
 
 def read_symbol_defs(path: str, text: str) -> set[str]:
@@ -457,13 +495,15 @@ def read_symbol_defs(path: str, text: str) -> set[str]:
     return set()
 
 
-def read_symbol_citations(root) -> tuple[list, int]:
+def read_symbol_citations(root, files=None) -> tuple[list, int]:
     """(path, line, citation, cited path, symbol) for every symbol citation in tracked Markdown: the whole
     text of a one-backtick span outside fences, read by the tag resolver's own span reader, its path's
-    suffix in SYMBOL_EXTENSIONS; and how many spans of that shape it passed over at another suffix."""
-    out = ti.read_git(root, "ls-files", "-z", "--", "*.md")
+    suffix in SYMBOL_EXTENSIONS; and how many spans of that shape it passed over at another suffix. With
+    `files`, the Markdown among them is read in place of the tracked Markdown."""
+    paths = ti.read_git(root, "ls-files", "-z", "--", "*.md").split("\0") if files is None else \
+        [f for f in files if f.endswith(".md")]
     cites, passed = [], 0
-    for path in filter(None, out.split("\0")):
+    for path in filter(None, paths):
         try:
             text = (pathlib.Path(root) / path).read_text(encoding="utf-8", errors="replace")
         except OSError:
@@ -514,9 +554,11 @@ def read_blob_lines(root, oids) -> dict:
     return found
 
 
-def check_pins(root, memory_root, frozen) -> tuple[list, list, int]:
-    """Every blob-pinned line against its object: -> (findings red, findings printed, pins read)."""
-    pins = [(path, m) for path, line in read_git_grep(root, PINNED_GREP, memory_root) for m in PINNED_RE.finditer(line)]
+def check_pins(root, memory_root, frozen, files=None) -> tuple[list, list, int]:
+    """Every blob-pinned line, of `files` where given, against its object: -> (findings red, findings printed,
+    pins read)."""
+    pins = [(path, m) for path, line in read_git_grep(root, PINNED_GREP, memory_root, files=files)
+            for m in PINNED_RE.finditer(line)]
     kinds = read_blob_lines(root, {m.group(2) for _p, m in pins})
     commits = {f"{m.group(2)}:{m.group(1)}" for _p, m in pins if kinds.get(m.group(2)) == "names a commit, not a blob"}
     kinds.update(read_blob_lines(root, commits))
@@ -535,10 +577,11 @@ def check_pins(root, memory_root, frozen) -> tuple[list, list, int]:
     return reds, printed, len(pins)
 
 
-def check_symbols(root, frozen) -> tuple[list, list, int, int]:
-    """Every symbol citation against its file's definitions: -> (red, printed, read, passed over)."""
-    cites, passed = read_symbol_citations(root)
-    tracked = set(filter(None, ti.read_git(root, "ls-files", "-z").split("\0"))) if cites else set()
+def check_symbols(root, frozen, files=None) -> tuple[list, list, int, int]:
+    """Every symbol citation against its file's definitions: -> (red, printed, read, passed over). A cited file
+    named in `files` counts as tracked, since one commit brings both."""
+    cites, passed = read_symbol_citations(root, files)
+    tracked = {*filter(None, ti.read_git(root, "ls-files", "-z").split("\0")), *(files or ())} if cites else set()
     defs, reds, printed = {}, [], []
     for path, n, cite, target, symbol in cites:
         if target not in defs:
@@ -559,10 +602,13 @@ def check_symbols(root, frozen) -> tuple[list, list, int, int]:
 def read_line_commits(root, path) -> dict:
     """{line number: the sha of the commit that wrote it} for `path`, from one `git blame --porcelain -M`
     over the working tree, naming no revision, so an uncommitted line reads the all-zero sha
-    (PLAY-dOrderedCharter-53 S1). A failed blame is a refusal, never a silent grandfather."""
+    (PLAY-dOrderedCharter-53 S1). A failed blame of a tracked file is a refusal, never a silent grandfather; a
+    file git does not track has no blame and answers {}, each line of it read as not yet committed."""
     p = subprocess.run(["git", "-C", str(root), "blame", "--porcelain", "-M", "--", path],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     if p.returncode:
+        if not ti.read_git(root, "ls-files", "--", f":(literal){path}"):
+            return {}
         raise ti.TagError(f"git blame failed for {path}: {(p.stderr or '').strip()[:200]}")
     lines, sha, n = {}, ZERO_SHA, 0
     for rec in p.stdout.split("\n"):
@@ -617,19 +663,20 @@ def read_grandfathered(root, kit_rel, frozen, rows) -> dict:
     return old
 
 
-def read_held_rows(root, kit_rel, memory_root, listed, handed=None) -> tuple[set, dict]:
+def read_held_rows(root, kit_rel, memory_root, listed, handed=None, files=None) -> tuple[set, dict]:
     """(the tree's rows of both reference kinds, the unlisted file:line rows `read_grandfathered`
     grandfathers): the measurement the arm holds the list to, which `list` prints less the second.
-    `handed` is passed to both readers."""
-    tree = read_file_line_rows(root, memory_root, handed) | read_section_rows(root, handed)
+    `handed` and `files` are passed to both readers."""
+    tree = read_file_line_rows(root, memory_root, handed, files) | read_section_rows(root, handed, files)
     old = read_grandfathered(root, kit_rel, derive_frozen(memory_root),
                              [r for r in sorted(tree - set(listed)) if check_file_line_row(r)])
     return tree, old
 
 
-def check_positional(root, kit_rel, mode, memory_root) -> tuple[list, list, dict]:
+def check_positional(root, kit_rel, mode, memory_root, files=None) -> tuple[list, list, dict]:
     """The `positional` arm: the tree against the list both ways over both reference kinds, then every pin
-    and every symbol citation. -> (reds, the lines it prints, its counts)."""
+    and every symbol citation; `files`, as `resolve_named_files` answers them, narrows each side to those
+    files (TOOL-aScopedCheck-1). -> (reds, the lines it prints, its counts)."""
     say = "tags: positional · "
     rel = derive_list_path("", memory_root).as_posix()
     rows = read_list(root, derive_list_path(root, memory_root))
@@ -638,8 +685,10 @@ def check_positional(root, kit_rel, mode, memory_root) -> tuple[list, list, dict
         if not derive_list_path(root, memory_root).parent.is_dir():  # PLAY-dOrderedCharter-78 S5: no memory tree
             return [], [f"{say}unarmed: {folder} is absent, so no memory tree is adopted here"], {"absent": True}
         return [f"{say}the list {rel} is absent, so no positional population is read"], [], {"absent": True}
+    armed = any(check_file_line_row(r) for r in rows)  # asked of the whole list, named files or none
+    rows = derive_named_rows(rows, files)
     listed, handed = set(rows), []
-    tree, old = read_held_rows(root, kit_rel, memory_root, listed, handed)
+    tree, old = read_held_rows(root, kit_rel, memory_root, listed, handed, files)
     aliases = ti.read_aliases(pathlib.Path(root) / kit_rel / "aliases.toml")
     frozen = derive_frozen(memory_root)
 
@@ -676,16 +725,16 @@ def check_positional(root, kit_rel, mode, memory_root) -> tuple[list, list, dict
     if mode == "refuse":
         findings += [f"{say}listed · {r.replace(chr(9), ' · ')} · tags.positional is refuse; {derive_remedy(r)}"
                      for r in sorted(tree & listed)]
-    p_reds, p_printed, pins = check_pins(root, memory_root, frozen)
-    s_reds, s_printed, symbols, passed = check_symbols(root, frozen)
+    p_reds, p_printed, pins = check_pins(root, memory_root, frozen, files)
+    s_reds, s_printed, symbols, passed = check_symbols(root, frozen, files)
     findings += [f"{say}pin · {x}" for x in p_reds] + [f"{say}symbol · {x}" for x in s_reds]
     # PLAY-dOrderedCharter-48: the producers limb
-    w_reds, w_lines, w_counts = check_producers(root, kit_rel, mode, memory_root)
+    w_reds, w_lines, w_counts = check_producers(root, kit_rel, mode, memory_root, files)
     findings += w_reds
     lines = w_lines + grandfathered + copies + [f"{say}pin, frozen record, printed · {x}" for x in p_printed]
     lines += [f"{say}symbol, frozen record, printed · {x}" for x in s_printed]
     held = sum(1 for r in rows if check_file_line_row(r))
-    if not held:
+    if not armed:
         lines.append(f"{say}unarmed: {rel} holds no file:line row")
     counts = {"mode": mode, "file_line_rows": held, "section_rows": len(rows) - held,
               "unlisted": len(unlisted), "grandfathered": len(grandfathered), "handed": len(handed),
@@ -702,10 +751,14 @@ def check_positional(root, kit_rel, mode, memory_root) -> tuple[list, list, dict
     return findings, lines, counts
 
 
-def run_check(root, kit_rel, sets=None) -> int:
-    """`positional.py check`: the arm alone, as the `tags` leg runs it inside `gov_tag.py check`."""
+def run_check(root, kit_rel, sets=None, files=None) -> int:
+    """`positional.py check`: the arm alone, as the `tags` leg runs it inside `gov_tag.py check`; over `files`
+    alone where given, as `resolve_named_files` answers them."""
     root = pathlib.Path(root)
-    reds, lines, _counts = check_positional(root, kit_rel, read_positional_mode(root, sets), read_memory_root(root))
+    reds, lines, _counts = check_positional(root, kit_rel, read_positional_mode(root, sets), read_memory_root(root),
+                                            files)
+    if files is not None:
+        print(f"tags: positional · {len(files)} named file(s) read, and no other")
     for line in lines + reds:
         print(line)
     print(f"tags: positional · {'RED' if reds else 'green'} · {len(reds)} red")
@@ -875,6 +928,10 @@ positional-no-roles|2|tags: refused · the positional arm reads a rendered hando
 positional-forked-return|0|positional — grandfathered: memory/builds/x/build/record.md:2 {x}:1 (written in
 positional-grep-fails|2|the section reader refused: git grep failed:
 positional-grep-fails|2|tags: refused · git grep failed:
+positional-files|0|tags: positional · 1 named file(s) read, and no other
+positional-files|0|the named run: rc=1, the red lines the whole run gives that file, 5 of 5; the second file named in 0
+positional-files|0|the untracked record: rc=1, its citation unlisted
+positional-files|0|the code file alone: rc=0
 """
 
 
@@ -907,7 +964,7 @@ def run_selftest() -> int:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="positional.py", description="the positional population and its stable forms")
     ap.add_argument("verb", nargs="?", choices=("seed", "shrink", "pin", "check", "producers", "list"))
-    ap.add_argument("file", nargs="?")
+    ap.add_argument("file", nargs="*", help="check: the files to read alone; pin: the one file to rewrite")
     ap.add_argument("--at", default="HEAD")
     ap.add_argument("--seed", action="store_true", help="producers: write the kept list once")
     ap.add_argument("--list", action="store_true", dest="listed", help="producers: print the kept list's seed")
@@ -919,19 +976,21 @@ def main(argv=None) -> int:
         ap.error("a verb, or --selftest")
     if (a.seed or a.listed) and a.verb != "producers" or a.seed and a.listed:
         ap.error("--seed and --list are producers' flags, one at a time")
+    if a.file and a.verb not in ("check", "pin"):
+        ap.error(f"{a.verb} reads the whole tree and takes no file")
     from gov_tag import derive_kit_rel, resolve_repo_root
     from policy_value import PolicyRefused
     try:
         root = resolve_repo_root()
         kit_rel, memory_root = derive_kit_rel(root), read_memory_root(root)
         if a.verb == "pin":
-            if not a.file:
-                ap.error("pin takes <file>")
-            return run_pin(root, memory_root, a.file, a.at)
+            if len(a.file) != 1:
+                ap.error("pin takes one <file>")
+            return run_pin(root, memory_root, a.file[0], a.at)
         if a.verb == "producers":
             return run_producers(root, kit_rel, memory_root, a.seed, a.listed)
         if a.verb == "check":
-            return run_check(root, kit_rel)
+            return run_check(root, kit_rel, files=resolve_named_files(root, a.file) if a.file else None)
         if a.verb == "list":
             return run_list(root, kit_rel, memory_root)
         return {"seed": run_seed, "shrink": run_shrink}[a.verb](root, memory_root)

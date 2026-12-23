@@ -19618,6 +19618,11 @@
       "file": "tools/playbook/practice_census.py"
     },
     {
+      "id": "derive_named_rows",
+      "kind": "function",
+      "file": "tools/playbook/positional.py"
+    },
+    {
       "id": "derive_names",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
@@ -48266,6 +48271,11 @@
       "id": "resolve_named_build",
       "kind": "function",
       "file": "tools/runtime/wait_graph.py"
+    },
+    {
+      "id": "resolve_named_files",
+      "kind": "function",
+      "file": "tools/playbook/positional.py"
     },
     {
       "id": "resolve_named_path",

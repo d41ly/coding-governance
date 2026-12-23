@@ -80,11 +80,11 @@ How you build:
   by name.
 - Reuse before you add: extend the seam the spec's reuse audit names. Ask the repository's naming
   lexicon before you name a new function.
-- Verify with a fixture or a probe of the code you changed: a `python -c` or `node -e` call, or your
-  unit's own CLI over a scratch fixture. The naming lexicon is the one gate you run; a hook refuses
-  the rest. A criterion only a gate or a suite can observe is named in your return, with each new
-  arm whose RED-first observation the close owes, and the main loop runs them at the close (the
-  build method's M6).
+- Verify with a fixture or a probe of your change: `python -c`, `node -e`, or your unit's CLI.
+  Before you commit, run `positional.py check <file>...` and `writing_practice.py check pinned-facts
+  <file>...` over its files and fix what they find. The lexicon is the one gate you run; a hook
+  refuses the rest. Return by name each criterion only a gate or suite can observe, and each new
+  arm the close owes RED.
 - Bound every command with the tool's timeout. A probe or cleanup that does not return within its
   bound is skipped and named.
 - Author shell and script edits with the edit tools: a working copy may hold CRLF.
