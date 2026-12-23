@@ -1,6 +1,6 @@
 # TOOL-dSteadyHold-11 — the closing review's nine medium and low items closed, batched
 
-**Status:** OPEN · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling+kickoff
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling+kickoff
 
 <!-- gen:spec-records -->
 
