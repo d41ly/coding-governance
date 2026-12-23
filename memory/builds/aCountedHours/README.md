@@ -70,7 +70,7 @@ ids TOOL-aCountedHours-40
 | [TOOL-aCountedHours-39 — a run starts two units at once where they share no declared file and neither consumes the other](spec/2026-12-23-spec-TOOL-aCountedHours-39.md) | 11 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 149 bound to this build, across 4 record folder(s).
+Records: 150 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -108,7 +108,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-aCountedHours-39-4-builder.md`, `2026-12-23-prompt-TOOL-aCountedHours-39-3-prompt-writer.md` and 57 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-aCountedHours-39-5-prompt-writer.md`, `2026-12-23-prompt-TOOL-aCountedHours-39-4-builder.md` and 58 more under prompts/ |
 | reviews | `2026-12-23-review-TOOL-aCountedHours-36-diff-review-round2.md`, `2026-12-23-review-TOOL-aCountedHours-36-diff-review-round1.md` and 3 more under reviews/ |
 | deviation | `2026-12-23-build-TOOL-aCountedHours-39-deviation-47.md`, `2026-12-23-build-TOOL-aCountedHours-39-deviation-46.md` and 47 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-aCountedHours-38-red-fix-3.md`, `2026-12-22-build-TOOL-aCountedHours-29-red-fix-1.md` and 1 more under build/ |

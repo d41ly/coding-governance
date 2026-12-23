@@ -5169,6 +5169,7 @@ tools/unattended/check-unattended.test.sh::ric_want	none	1	a052fc6b1c3de8f630a8a
 tools/unattended/check-unattended.test.sh::rrow	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.test.sh::run	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.test.sh::run_ak_leg	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/check-unattended.test.sh::run_failing_git	none	1	db3d5ad2dd2b606ee84641842b4f92284d0a2d74	seeded
 tools/unattended/check-unattended.test.sh::run_lg_leg	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.test.sh::run_skip_leg	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.test.sh::run_touching_probe	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5591,6 +5592,7 @@ tools/unattended/unattended.test.sh::run_dm_strict.read_claims	none	1	a052fc6b1c
 tools/unattended/unattended.test.sh::run_draw_arm	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_draw_arm.run_loop_verb	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_f4_filer	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::run_failing_git	none	1	db3d5ad2dd2b606ee84641842b4f92284d0a2d74	seeded
 tools/unattended/unattended.test.sh::run_fd_git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_ff3_filer	none	1	2c97cf8dc77e74b56665c3b0e49700ceae6354c5	seeded
 tools/unattended/unattended.test.sh::run_fold	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
