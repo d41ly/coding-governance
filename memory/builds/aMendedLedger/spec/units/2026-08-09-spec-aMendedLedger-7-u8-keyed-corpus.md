@@ -1,12 +1,13 @@
 # TOOL-aMendedLedger-7 — U8: a fully keyed decision corpus
 
-**Status:** SPECCED · rev-2 · 2026-08-09 · node a · Tier-2 · base 663ca427 · streams tooling
+**Status:** CLOSED · rev-3 · 2026-12-24 · node a · Tier-2 · base 663ca427 · streams tooling
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-08-10-build-TOOL-aMendedLedger-1-1-driver-repro-corpus.md](../../build/2026-08-10-build-TOOL-aMendedLedger-1-1-driver-repro-corpus.md) | journal | TOOL-aMendedLedger-1 TOOL-aMendedLedger-2 TOOL-aMendedLedger-3 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-6 TOOL-aMendedLedger-8 |
+| [2026-12-24-prompt-TOOL-aMendedLedger-1-brief.md](../../prompts/2026-12-24-prompt-TOOL-aMendedLedger-1-brief.md) | log | TOOL-aMendedLedger-1 TOOL-aMendedLedger-3 TOOL-aMendedLedger-6 TOOL-aMendedLedger-8 |
 | [2026-08-09-review-TOOL-aMendedLedger-1-1-closing-diff.md](../../reviews/2026-08-09-review-TOOL-aMendedLedger-1-1-closing-diff.md) | diff-review | TOOL-aMendedLedger-1 TOOL-aMendedLedger-2 TOOL-aMendedLedger-3 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-6 TOOL-aMendedLedger-8 |
 | [2026-08-09-review-TOOL-aMendedLedger-1-2-repair.md](../../reviews/2026-08-09-review-TOOL-aMendedLedger-1-2-repair.md) | diff-review | TOOL-aMendedLedger-1 TOOL-aMendedLedger-2 TOOL-aMendedLedger-3 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-6 TOOL-aMendedLedger-8 |
 | [2026-08-09-review-TOOL-aMendedLedger-1-3-regression.md](../../reviews/2026-08-09-review-TOOL-aMendedLedger-1-3-regression.md) | diff-review | TOOL-aMendedLedger-1 TOOL-aMendedLedger-2 TOOL-aMendedLedger-3 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-6 TOOL-aMendedLedger-8 |
@@ -611,7 +612,8 @@ a widening no gate exercises).
 
 ## 8. Open questions
 
-- **F1 — de-authoring the row block's furniture: does it happen at all, and on what justification?**
+- **F1 — de-authoring the row block's furniture: does it happen at all, and on what justification?** **RESOLVED (build, 2026-08-09):
+  option (c), the furniture stays.** `memory/DECISIONS.md` still carries its four family headings.
   Forked OUT of this unit at rev-2. It was S5 at rev-1 and its stated justification was safety:
   a fully keyed row block was said to make the driver's reproduced corruptions unreachable, ending a
   three-round sequence instead of deferring a fourth repair. **That premise is falsified and must not
@@ -657,7 +659,9 @@ a widening no gate exercises).
   de-authoring `sections()` becomes SINGLE-VALUED, mapping all 73 ids to the H1 `# decisions — index`
   — not empty, which is what rev-1 claimed — so `no_misfiled_rows` goes vacuous rather than dead, and
   re-arms the moment any second heading enters the file.
-- **F2 — if F1 is taken, where does the grouped-by-family view live?** Dependent on F1 and answerable
+- **F2 — if F1 is taken, where does the grouped-by-family view live?** **RESOLVED (build, 2026-08-09): moot,
+  because F1 took (c).**
+  Dependent on F1 and answerable
   only after it. Four options, measured at rev-1 and carried unchanged.
   *(a) A generated pointer index rendered by `gen_build_index.py`*, alongside `LIVE.md` and
   `ledger/<month>.md`. The machinery and the convention already exist — that script renders three
@@ -686,7 +690,10 @@ a widening no gate exercises).
   index filed there would sit under no entry budget at all.
   **Recommendation: (a)**, with (c) as the fallback if the owner does not want another kit-contract
   change in this build. Both are defensible; (b) and (d) are not.
-- **F3 — `memory/DECISIONS.md` is 413 B from check 6's cap and this unit needs to append.** One mean
+- **F3 — `memory/DECISIONS.md` is 413 B from check 6's cap and this unit needs to append.** **RESOLVED (build, 2026-08-09):
+  option (a), one combined row.** `TOOL-aMendedLedger-7` was appended at `390a87e765`, and the rotation
+  followed on 2026-08-10 in its own right.
+  One mean
   row of headroom, and this unit has more than one decision worth recording (the widening, the two
   folded defects, and the falsification itself). Options: *(a)* append ONE combined row, as S9
   specs, and let the rotation arrive on its own schedule; *(b)* rotate to
@@ -697,7 +704,10 @@ a widening no gate exercises).
   (a)**, because the driver is the thing three review rounds were spent on and this unit should not
   be the one that switches it off, and because the rotation deserves its own commit and its own
   decision row rather than riding in as a side effect of a grammar widening.
-- **F4 — does `merge-rows.py`'s `_ID_RE` postcondition survive the widening?** Live in this unit; S6
+- **F4 — does `merge-rows.py`'s `_ID_RE` postcondition survive the widening?** **RESOLVED (build, 2026-08-09): keep and
+  re-ground, as recommended.** `_ID_RE`'s comment at `390a87e765` names its live population: a row-shaped
+  line carrying an id and no anchor separator.
+  Live in this unit; S6
   depends on the answer. Its stated justification dies with S1, and round 3 already found the
   docstring wrong in the other direction as well. Options: delete it as redundant now that `key()`
   covers the suffixed form; or keep it and re-ground it on the population it demonstrably still has —
@@ -772,6 +782,7 @@ a widening no gate exercises).
   carried at rev-1. Every file:line in this spec was re-opened at `68b90fe`, and the corpus counts,
   record counts, anchor positions, block boundaries and `sections()` values above were re-measured
   read-only rather than carried over.
+- rev-3 · 2026-12-24 · §8 · the resolutions moved onto each item's opening line at closure; no scope or criterion moved.
 
 ## 10. Reuse audit
 

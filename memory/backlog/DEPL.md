@@ -16,8 +16,6 @@ Cite ids, never line numbers.
 
 | Ask | Status | Sev | Decided by | Filed | Summary |
 |---|---|---|---|---|---|
-| [DEPL-aFerriedDossier-2](../builds/aFerriedDossier/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-16 | Widen unit 3 S5's fixture family with a non-default-prefix entry and… |
-| [DEPL-aFerriedDossier-3](../builds/aFerriedDossier/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-16 | 13 defects inCMS measured in this tree with line numbers: the discarded… |
 | [DEPL-aHoistedPass-2](../builds/aHoistedPass/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | THE ADOPTER GAP IS NARROWED, NOT CLOSED — three clauses left: an… |
 | [DEPL-aHoistedPass-5](../builds/aHoistedPass/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | A MIS-SPELLED KEY IS INVISIBLE TO BOTH ARMS. requires and requires_if… |
 | [DEPL-aHoistedPass-6](../builds/aHoistedPass/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | cmd_apply's installed-set arm has no standing BEHAVIOURAL reader: its… |

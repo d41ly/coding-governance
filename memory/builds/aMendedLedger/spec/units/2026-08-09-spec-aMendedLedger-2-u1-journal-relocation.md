@@ -1,6 +1,6 @@
 # TOOL-aMendedLedger-2 — U1: the journal relocation pass, plus the three .md stub deletions
 
-**Status:** SPECCED · rev-3 · 2026-11-22 · node a · Tier-2 · base 663ca427 · streams tooling
+**Status:** CLOSED · rev-3 · 2026-12-24 · node a · Tier-2 · base 663ca427 · streams tooling
 
 <!-- gen:spec-records -->
 

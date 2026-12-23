@@ -1,6 +1,6 @@
 # TOOL-aScoutedSeam-2 — a spec's §10 names every MUST seam its brief carries, or overrides it with a reason, and check 12 grades it
 
-**Status:** SPECCED · rev-2 · 2026-10-18 · node a · Tier-2 · base d19938f3 · streams tooling · order 4
+**Status:** WONTDO · rev-3 · 2026-12-24 · node a · Tier-2 · base d19938f3 · streams tooling · order 4 · superseded by TOOL-dIndexedDesign-4 (the section 10 join)
 
 <!-- gen:spec-records -->
 
@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-10-11-build-TOOL-aScoutedSeam-1-1-failure-analysis.md](../build/2026-10-11-build-TOOL-aScoutedSeam-1-1-failure-analysis.md) | research | TOOL-aScoutedSeam-1 TOOL-aScoutedSeam-3 KICK-aScoutedSeam-1 DEPL-aScoutedSeam-1 |
 | [2026-10-18-prompt-DEPL-aScoutedSeam-1-brief.md](../prompts/2026-10-18-prompt-DEPL-aScoutedSeam-1-brief.md) | research | DEPL-aScoutedSeam-1 KICK-aScoutedSeam-1 TOOL-aScoutedSeam-1 TOOL-aScoutedSeam-3 |
+| [2026-12-24-prompt-TOOL-aScoutedSeam-1-brief-3.md](../prompts/2026-12-24-prompt-TOOL-aScoutedSeam-1-brief-3.md) | log | TOOL-aScoutedSeam-1 TOOL-aScoutedSeam-3 KICK-aScoutedSeam-1 DEPL-aScoutedSeam-1 |
 
 <!-- /gen:spec-records -->
 
@@ -171,6 +172,7 @@ New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC1 AC2 AC3 AC
 
 - rev-1 · 2026-10-11 · initial draft.
 - rev-2 · 2026-10-18 · §8 · F1 closed as recommended. No S, AC or gate moved.
+- rev-3 · 2026-12-24 · header · retired unbuilt on the owner's request of 2026-12-24; it is superseded by TOOL-dIndexedDesign-4 (the section 10 join).
 
 ## 10. Reuse audit
 

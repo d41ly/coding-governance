@@ -1,12 +1,13 @@
 # TOOL-aMendedLedger-6 — U6: doc truth, the template edit, the residual sweep and the adopter note
 
-**Status:** SPECCED · rev-3 · 2026-11-22 · node a · Tier-2 · base 663ca427 · streams tooling+playbook
+**Status:** CLOSED · rev-4 · 2026-12-24 · node a · Tier-2 · base 663ca427 · streams tooling+playbook
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-08-10-build-TOOL-aMendedLedger-1-1-driver-repro-corpus.md](../../build/2026-08-10-build-TOOL-aMendedLedger-1-1-driver-repro-corpus.md) | journal | TOOL-aMendedLedger-1 TOOL-aMendedLedger-2 TOOL-aMendedLedger-3 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-7 TOOL-aMendedLedger-8 |
+| [2026-12-24-prompt-TOOL-aMendedLedger-1-brief.md](../../prompts/2026-12-24-prompt-TOOL-aMendedLedger-1-brief.md) | log | TOOL-aMendedLedger-1 TOOL-aMendedLedger-3 TOOL-aMendedLedger-7 TOOL-aMendedLedger-8 |
 | [2026-08-09-review-TOOL-aMendedLedger-1-1-closing-diff.md](../../reviews/2026-08-09-review-TOOL-aMendedLedger-1-1-closing-diff.md) | diff-review | TOOL-aMendedLedger-1 TOOL-aMendedLedger-2 TOOL-aMendedLedger-3 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-7 TOOL-aMendedLedger-8 |
 | [2026-08-09-review-TOOL-aMendedLedger-1-2-repair.md](../../reviews/2026-08-09-review-TOOL-aMendedLedger-1-2-repair.md) | diff-review | TOOL-aMendedLedger-1 TOOL-aMendedLedger-2 TOOL-aMendedLedger-3 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-7 TOOL-aMendedLedger-8 |
 | [2026-08-09-review-TOOL-aMendedLedger-1-3-regression.md](../../reviews/2026-08-09-review-TOOL-aMendedLedger-1-3-regression.md) | diff-review | TOOL-aMendedLedger-1 TOOL-aMendedLedger-2 TOOL-aMendedLedger-3 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-7 TOOL-aMendedLedger-8 |
@@ -497,7 +498,8 @@ that restates a number owned by source.
 
 ## 8. Open questions
 
-- **F1 — master AC10b's grep is narrower than the change it grades.** `in-?flight|journal` cannot
+- **F1 — master AC10b's grep is narrower than the change it grades.** **RESOLVED (build, 2026-08-09).**
+  `in-?flight|journal` cannot
   match a bare `ledger`, and after the master's table lands, seven template sites (`:33`, `:43`,
   `:49`, `:67`, `:74`, the `## §3` heading at `:76`, `:181`) plus four `WIRE-INTO-PROJECT.md` sites
   (`:10`, `:97`, `:255`, `:373`) still point at a §3 rule that no longer exists.
@@ -505,7 +507,8 @@ that restates a number owned by source.
   template sites, S5 sweeps the runbook sites, and AC2 and AC4b grade both on the wider bare-`ledger`
   pattern. No owner answer is needed to proceed; the master's AC10b is reported as under-scoped
   rather than silently reinterpreted.
-- **F2 — does the kickoff-skill product layer retire the ledger too?** `MANIFEST-TEMPLATE.md:83`,
+- **F2 — does the kickoff-skill product layer retire the ledger too?** **RESOLVED (build, 2026-08-09).**
+  `MANIFEST-TEMPLATE.md:83`,
   `:141` and `SKILL.md:16`, `:80`, `:113`, `:157-158` still describe an id + ledger protocol to
   adopters. Both mentions in `SKILL.md:157-158` are conditional ("only if the manifest defines an
   id/ledger protocol"), so nothing there breaks on its own, and the master's §4 Files touched does
@@ -564,6 +567,7 @@ on an answer from either level.
   coupling forbidding this build's spec id in any `PRODUCT_GLOBS[0]` path U6 edits, and §3 gained the
   `ex7` note now that master rev-4 moved that rewrite out of Non-goals and into U3.
 - rev-3 · 2026-11-22 · S5 · the **Readers:** by name: half re-pointed from `tools/dead-path-waivers.txt` to `memory/project/dead-path-waivers.txt`, where TOOL-dWitnessedBar-16 S14 moved it; nothing else moves. From the brief `2026-11-22-prompt-TOOL-dWitnessedBar-1-check25-brief`.
+- rev-4 · 2026-12-24 · §8 · the resolutions moved onto each item's opening line at closure; no scope or criterion moved.
 
 ## 10. Reuse audit
 

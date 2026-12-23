@@ -323,7 +323,6 @@ Cite ids, never line numbers.
 | [TOOL-aScouredKit-29](../builds/aScouredKit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | tools/govkit/selftest.py's memory-recall leak arm is a SUBSTRING TEST… |
 | [TOOL-aScouredKit-33](../builds/aScouredKit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | THE WAIVER PRODUCER STILL WORD-SPLITS while its consumers no longer do.… |
 | [TOOL-aScouredKit-34](../builds/aScouredKit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | A MALFORMED DIRECTIVE SCOPE IS REPORTED AS THE RUN'S FAULT.… |
-| [TOOL-aScoutedSeam-4](../builds/aScoutedSeam/BACKLOG.md) | OPEN | LOW | — | 2026-12-13 | THE HOUSE INDEX READS POLICY KEYS.… |
 | [TOOL-aSealedCaravan-2](../builds/aSealedCaravan/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-11 | check-arms.py scans tracked *.sh only, so no Python write path is armed… |
 | [TOOL-aSealedCaravan-4](../builds/aSealedCaravan/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-11 | the memory-tree renders are install-prefix-correct but NOT… |
 | [TOOL-aSiftedFork-1](../builds/aSiftedFork/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-28 | THE AWK CHECK-23 COMMENT IS WRONG BY OMISSION about the change it is… |

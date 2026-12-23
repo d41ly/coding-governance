@@ -1,22 +1,5 @@
 # ledger · spec-token-waivers · key key token · direction shrink-only · drain key
-codebase-map/selftest.py	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates.sh	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-selftest	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-in-flight/.gitkeep	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-in-flight/{a,b,c}.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-memory/project/journal/2026-07-15-aRuledParchment.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-verifier fan-out (≤5 verify agents per review)	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-memory/archive/ledger/{a,b,c}.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-memory/architecture/project/legacy-files.txt	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-memory/project/tstray.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-memory/guides/tfixture.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-memory/guides/tguide.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-memory/map/features/tdoss.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-memory/project/IN-FLIGHT.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-memory/project/MEMORY.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-memory/project/README.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-.claude/SESSION-KICKOFF.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-memory/backlog/<FAMILY>.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 testsuite counts	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 review-join ban	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 .claude/hooks/agent-cap.js	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -25,26 +8,14 @@ build-index selftest <- tools/check-spec-tokens.py	1	ef4d5554d8e7475fc1fe2e78af0
 memory-hygiene self-test <- tools/check-spec-tokens.py	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 routed-commits selftest <- tools/unattended/	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy fixtures <- tools/workflows/unattended-build.template.js	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy fixtures <- skills/session-kickoff/manifest-check.sh	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy fixtures <- tools/codebase-map/map_lib.py	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy fixtures <- tools/memory-tree/check-memory-hygiene.sh	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy fixtures <- tools/check-spec-tokens.py	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy fixtures <- tools/workflows/kit.toml	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-hook destinations self-test <- tools/workflows/kit.toml	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/hooks/agent-cap.js	1	cb7262b3404745e3119357258c7df20f1d86df5c	widened:2026-11-23-build-TOOL-dBoundRoles-43-widen-10
 tools/hooks/agent-cap.test.sh	2	cb7262b3404745e3119357258c7df20f1d86df5c	widened:2026-11-23-build-TOOL-dBoundRoles-43-widen-11
 spawn-guard self-test <- tools/workflows/unattended-build.template.js	1	8f621a161c3343306ee34903267227c081d24d4c	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-57
-spawn-guard self-test <- tools/workflows/reuse-scout.js	2	8f621a161c3343306ee34903267227c081d24d4c	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-57
 driver populations (verbs rowed, free-text verbs driven, conf keys defaulted) <- tools/unattended/	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-16
-driver populations (verbs rowed, free-text verbs driven, conf keys defaulted) <- tools/unattended/.unattended.conf.example	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-16
-runtime session-binding fixtures <- skills/session-kickoff/manifest-check.sh	1	f699be92244331a9e9432f2737d92a2fe326d59e	widened:2026-12-13-build-TOOL-dWellOiledMachine-12-widen-36
 memory/DECISIONS.md:230	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
-memory/map/features/codebase-map.md:43	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
-memory/map/features/memory-tree-merge-driver.md:142	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
-memory/map/features/memory-tree-merge-driver.md:38	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
-memory/map/features/memory-tree-merge-driver.md:49	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
 tools/unattended/gate-guard.js	1	5f7bd9d4f378b705ce94b76c8a60bafd9758a921	widened:2026-12-19-build-TOOL-dWellOiledMachine-1010-widen-90
 tools/unattended/gate-guard.fragment.json	1	5f7bd9d4f378b705ce94b76c8a60bafd9758a921	widened:2026-12-19-build-TOOL-dWellOiledMachine-1010-widen-90
 govkit selftest <- tools/unattended/	1	6ff4356594dad702a983b858882c5bc70b9343a3	widened:2026-12-15-build-DEPL-dBlankedReceipt-4-widen-3
-govkit selftest <- WIRE-INTO-PROJECT.md	1	6ff4356594dad702a983b858882c5bc70b9343a3	widened:2026-12-15-build-DEPL-dBlankedReceipt-4-widen-3
 govkit selftest <- tools/memory-tree/.memory-tree.conf.example	1	6ff4356594dad702a983b858882c5bc70b9343a3	widened:2026-12-15-build-DEPL-dBlankedReceipt-4-widen-3

@@ -1,6 +1,6 @@
 # TOOL-aMendedLedger-4 — U3: make the hygiene gate and the adopter scaffold match the drained tree
 
-**Status:** SPECCED · rev-2 · 2026-08-09 · node a · Tier-2 · base 663ca427 · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-24 · node a · Tier-2 · base 663ca427 · streams tooling
 
 <!-- gen:spec-records -->
 

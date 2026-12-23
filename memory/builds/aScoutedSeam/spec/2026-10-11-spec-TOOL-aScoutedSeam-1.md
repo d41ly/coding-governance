@@ -1,6 +1,6 @@
 # TOOL-aScoutedSeam-1 — the reuse scout: a checklist role and a harness running a code and a design pass, merged into a capped `## reuse` section
 
-**Status:** SPECCED · rev-10 · 2026-10-19 · node a · Tier-2 · base ebce889c · streams tooling · order 1
+**Status:** WONTDO · rev-11 · 2026-12-24 · node a · Tier-2 · base ebce889c · streams tooling · order 1 · superseded by TOOL-dLinkedLibrary-2 (house index and scout) and TOOL-dIndexedDesign-13 (the seams contract)
 
 <!-- gen:spec-records -->
 
@@ -45,6 +45,7 @@
 | [2026-10-18-prompt-TOOL-aScoutedSeam-3-brief-2.md](../prompts/2026-10-18-prompt-TOOL-aScoutedSeam-3-brief-2.md) | research | TOOL-aScoutedSeam-3 |
 | [2026-10-19-prompt-TOOL-aScoutedSeam-1-1-spec-writer.md](../prompts/2026-10-19-prompt-TOOL-aScoutedSeam-1-1-spec-writer.md) | journal | — |
 | [2026-10-19-prompt-TOOL-aScoutedSeam-1-brief-2.md](../prompts/2026-10-19-prompt-TOOL-aScoutedSeam-1-brief-2.md) | research | — |
+| [2026-12-24-prompt-TOOL-aScoutedSeam-1-brief-3.md](../prompts/2026-12-24-prompt-TOOL-aScoutedSeam-1-brief-3.md) | log | TOOL-aScoutedSeam-2 TOOL-aScoutedSeam-3 KICK-aScoutedSeam-1 DEPL-aScoutedSeam-1 |
 
 <!-- /gen:spec-records -->
 
@@ -632,6 +633,7 @@ New arm: tools/codebase-map/selftest.py · covers AC9 · fixture trees with and 
   forks keep ruling and record, and repeated figures point at their owner.
 - rev-10 · 2026-10-19 · §1 · §3 · §4 · §5 · §7 · §8 · §10 · `govkit selftest` joins the gate line,
   its guard covering `tools/codebase-map/kit.toml`; the rest cut under the ceiling, meaning unchanged.
+- rev-11 · 2026-12-24 · header · §9 · retired unbuilt on the owner's request of 2026-12-24; it is superseded by TOOL-dLinkedLibrary-2 (house index and scout) and TOOL-dIndexedDesign-13 (the seams contract).
 
 ## 10. Reuse audit
 

@@ -1,12 +1,13 @@
 # TOOL-aMendedLedger-3 — U2: retire the authored session ledger and resolve the drift probe
 
-**Status:** SPECCED · rev-2 · 2026-08-09 · node a · Tier-2 · base 663ca427 · streams tooling
+**Status:** CLOSED · rev-3 · 2026-12-24 · node a · Tier-2 · base 663ca427 · streams tooling
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-08-10-build-TOOL-aMendedLedger-1-1-driver-repro-corpus.md](../../build/2026-08-10-build-TOOL-aMendedLedger-1-1-driver-repro-corpus.md) | journal | TOOL-aMendedLedger-1 TOOL-aMendedLedger-2 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-6 TOOL-aMendedLedger-7 TOOL-aMendedLedger-8 |
+| [2026-12-24-prompt-TOOL-aMendedLedger-1-brief.md](../../prompts/2026-12-24-prompt-TOOL-aMendedLedger-1-brief.md) | log | TOOL-aMendedLedger-1 TOOL-aMendedLedger-6 TOOL-aMendedLedger-7 TOOL-aMendedLedger-8 |
 | [2026-08-09-review-TOOL-aMendedLedger-1-1-closing-diff.md](../../reviews/2026-08-09-review-TOOL-aMendedLedger-1-1-closing-diff.md) | diff-review | TOOL-aMendedLedger-1 TOOL-aMendedLedger-2 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-6 TOOL-aMendedLedger-7 TOOL-aMendedLedger-8 |
 | [2026-08-09-review-TOOL-aMendedLedger-1-2-repair.md](../../reviews/2026-08-09-review-TOOL-aMendedLedger-1-2-repair.md) | diff-review | TOOL-aMendedLedger-1 TOOL-aMendedLedger-2 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-6 TOOL-aMendedLedger-7 TOOL-aMendedLedger-8 |
 | [2026-08-09-review-TOOL-aMendedLedger-1-3-regression.md](../../reviews/2026-08-09-review-TOOL-aMendedLedger-1-3-regression.md) | diff-review | TOOL-aMendedLedger-1 TOOL-aMendedLedger-2 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-6 TOOL-aMendedLedger-7 TOOL-aMendedLedger-8 |
@@ -494,7 +495,9 @@ Run `python tools/memory-tree/gotchas.py --for-diff 663ca427..HEAD` before the r
   an archive nobody may edit) — and names AC5's two-direction selftest arm as the control, because
   the declaration alone only relabels the printed line. S3 and S5 implement exactly that and nothing
   more. Nothing here is left for the owner; the entry is a record, not a question.
-- **F-U2-1 — does `KIT_DRIFT_AUDIT_VERSION` move from 1.0?** This unit edits two files an adopter
+- **F-U2-1 — does `KIT_DRIFT_AUDIT_VERSION` move from 1.0?** **RESOLVED (build, 2026-08-09): no bump in this unit,
+  as recommended.** The constant still reads 1.0 at `f3c48dee1b`, the commit that built it.
+  This unit edits two files an adopter
   receives (`selftest.py` and `drift-audit-state.js`) alongside one they own (`drift_signals.py`),
   so a deployer reading the version constant cannot tell a kit with a ledger lens from one without.
   Nothing forces the bump: `tools/check-kit-versions.sh:47-55` only asserts that the constant in
@@ -546,6 +549,7 @@ Run `python tools/memory-tree/gotchas.py --for-diff 663ca427..HEAD` before the r
   (read at `corpus_ids.py:196`); the INDEX_SET bullet now distinguishes the authored `:308` selector
   from the generated `:306` one; and §7's leg names are spelled as `tools/gate-legs.json` spells
   them.
+- rev-3 · 2026-12-24 · §8 · the resolutions moved onto each item's opening line at closure; no scope or criterion moved.
 
 ## 10. Reuse audit
 

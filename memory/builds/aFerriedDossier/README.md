@@ -2,7 +2,7 @@
 slug: aFerriedDossier
 node: a
 opened: 2026-08-16
-status: OPEN
+status: CLOSED
 streams: deployer
 roster: DEPL
 ids: DEPL-aFerriedDossier-1 DEPL-aFerriedDossier-2 DEPL-aFerriedDossier-3
@@ -46,7 +46,7 @@ unit 3 is built.
 
 ## Open
 
-All three rows. Nothing here has been actioned.
+None. All three rows were closed by 2026-12-24, each at its evidence in [BACKLOG.md](BACKLOG.md).
 
 ## Work state
 
@@ -59,7 +59,7 @@ Rendered by `gen_build_index.py` from this file's front matter — do not hand-e
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node a · opened 2026-08-16 · streams deployer
+**Build status:** CLOSED · 0 unit(s) · node a · opened 2026-08-16 · streams deployer
 ids DEPL-aFerriedDossier-1 DEPL-aFerriedDossier-2 DEPL-aFerriedDossier-3
 
 <!-- gen:build-units -->

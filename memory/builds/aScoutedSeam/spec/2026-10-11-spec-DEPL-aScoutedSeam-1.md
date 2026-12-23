@@ -1,6 +1,6 @@
 # DEPL-aScoutedSeam-1 — adopters get the scout and a resolved host tree, and the adopter-side gaps the research found are handed over
 
-**Status:** SPECCED · rev-5 · 2026-10-18 · node a · Tier-2 · base ebce889c · streams deployer+kickoff · order 5
+**Status:** WONTDO · rev-6 · 2026-12-24 · node a · Tier-2 · base ebce889c · streams deployer+kickoff · order 5 · retired: its scout is superseded by TOOL-dLinkedLibrary-2, whose house index takes each host tree by --host
 
 <!-- gen:spec-records -->
 
@@ -191,6 +191,9 @@
 | [2026-10-18-prompt-DEPL-aScoutedSeam-1-brief-2.md](../prompts/2026-10-18-prompt-DEPL-aScoutedSeam-1-brief-2.md) | research | TOOL-aScoutedSeam-1 |
 | [2026-10-18-prompt-DEPL-aScoutedSeam-1-brief.md](../prompts/2026-10-18-prompt-DEPL-aScoutedSeam-1-brief.md) | research | KICK-aScoutedSeam-1 TOOL-aScoutedSeam-1 TOOL-aScoutedSeam-2 TOOL-aScoutedSeam-3 |
 | [2026-10-19-prompt-DEPL-aScoutedSeam-1-1-session.md](../prompts/2026-10-19-prompt-DEPL-aScoutedSeam-1-1-session.md) | journal | — |
+| [2026-12-24-prompt-DEPL-aScoutedSeam-1-1-prompt-writer.md](../prompts/2026-12-24-prompt-DEPL-aScoutedSeam-1-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-DEPL-aScoutedSeam-1-2-spec-writer.md](../prompts/2026-12-24-prompt-DEPL-aScoutedSeam-1-2-spec-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aScoutedSeam-1-brief-3.md](../prompts/2026-12-24-prompt-TOOL-aScoutedSeam-1-brief-3.md) | log | TOOL-aScoutedSeam-1 TOOL-aScoutedSeam-2 TOOL-aScoutedSeam-3 KICK-aScoutedSeam-1 |
 
 <!-- /gen:spec-records -->
 
@@ -385,6 +388,7 @@ New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 · a fixtur
   own `medium`, with no stage override (`2026-10-18-build-TOOL-aScoutedSeam-1-12-judge-and-low.md`).
   S4 drops the `diffCheck` policy item, leaving six, the edge consumes the stage key with no policy
   line, and AC4 counts six and reds on a `diffCheck` stage level.
+- rev-6 · 2026-12-24 · header · §9 · retired unbuilt on the owner's request of 2026-12-24; its scout is superseded by TOOL-dLinkedLibrary-2, whose house index takes each host tree by --host.
 
 ## 10. Reuse audit
 

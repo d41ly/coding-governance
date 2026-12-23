@@ -1,12 +1,13 @@
 # TOOL-aMendedLedger-8 — U9: the merge driver, redesigned around what git already gets right
 
-**Status:** SPECCED · rev-2 · 2026-08-10 · node a · Tier-2 · base 663ca427 · streams tooling
+**Status:** CLOSED · rev-3 · 2026-12-24 · node a · Tier-2 · base 663ca427 · streams tooling
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-08-10-build-TOOL-aMendedLedger-1-1-driver-repro-corpus.md](../../build/2026-08-10-build-TOOL-aMendedLedger-1-1-driver-repro-corpus.md) | journal | TOOL-aMendedLedger-1 TOOL-aMendedLedger-2 TOOL-aMendedLedger-3 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-6 TOOL-aMendedLedger-7 |
+| [2026-12-24-prompt-TOOL-aMendedLedger-1-brief.md](../../prompts/2026-12-24-prompt-TOOL-aMendedLedger-1-brief.md) | log | TOOL-aMendedLedger-1 TOOL-aMendedLedger-3 TOOL-aMendedLedger-6 TOOL-aMendedLedger-7 |
 | [2026-08-09-review-TOOL-aMendedLedger-1-1-closing-diff.md](../../reviews/2026-08-09-review-TOOL-aMendedLedger-1-1-closing-diff.md) | diff-review | TOOL-aMendedLedger-1 TOOL-aMendedLedger-2 TOOL-aMendedLedger-3 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-6 TOOL-aMendedLedger-7 |
 | [2026-08-09-review-TOOL-aMendedLedger-1-2-repair.md](../../reviews/2026-08-09-review-TOOL-aMendedLedger-1-2-repair.md) | diff-review | TOOL-aMendedLedger-1 TOOL-aMendedLedger-2 TOOL-aMendedLedger-3 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-6 TOOL-aMendedLedger-7 |
 | [2026-08-09-review-TOOL-aMendedLedger-1-3-regression.md](../../reviews/2026-08-09-review-TOOL-aMendedLedger-1-3-regression.md) | diff-review | TOOL-aMendedLedger-1 TOOL-aMendedLedger-2 TOOL-aMendedLedger-3 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-6 TOOL-aMendedLedger-7 |
@@ -856,33 +857,33 @@ Six couplings a builder will otherwise discover the hard way.
 
 ## 8. Open questions
 
-- **F1 — rewrite in place, or a new module beside `merge-rows.py`?**
+- **F1 — rewrite in place, or a new module beside `merge-rows.py`?** **RESOLVED (build, 2026-08-10).**
   **RESOLVED (build, 2026-08-10): rewrite `tools/memory-tree/merge-rows.py` in place, one file.**
   The wiring is path-keyed and per-node, so a new path leaves any node that has not re-run
   `check-wiring.sh --fix` executing the old engine silently — C18's class. The path is hand-kept in
   six places. Reasoning and the rejected variants are in §4 Alternatives rejected.
-- **F2 — what happens to furniture consumed by a row?**
+- **F2 — what happens to furniture consumed by a row?** **RESOLVED (build, 2026-08-10).**
   **RESOLVED (build, 2026-08-10): it is STRUCTURE, attached to nothing, merged positionally by git,
   and the lead-in concept is deleted rather than re-tuned.** The expected cost — losing the
   empty-section auto-resolve, which git refuses — is bought back by reconciliation rule 3, measured
   on reconstructed C1 and C2 fixtures. §4 Carve-out 2 carries the measurement and the cases it does
   and does not fix.
-- **F3 — may the driver resolve where `git merge-file` refuses?**
+- **F3 — may the driver resolve where `git merge-file` refuses?** **RESOLVED (build, 2026-08-10).**
   **RESOLVED (build, 2026-08-10): yes, and only when every disputed line is a row token.** That
   single rule is what delivers C1, C2, C9 and C15, and its converse — any disputed structure line is
   a conflict — is what keeps the driver out of the class of decision it has been wrong about three
   times. Both fixtures that exercise it (the adjacent delete, the cross-section move) assert exact
   bytes rather than exit codes.
-- **F4 — where does the conservative-case tally live?**
+- **F4 — where does the conservative-case tally live?** **RESOLVED (build, 2026-08-10).**
   **RESOLVED (build, 2026-08-10): a shrink-only constant in `merge-rows.test.sh`**, beside the named
   list of members and the reason each is conservative. A sixth `memory/project/*.txt` registry is
   rejected in §4 Alternatives rejected; `check-memory-hygiene.sh:238-239` enumerates exactly five.
-- **F5 — does `merge-rows.py` join `check-verdict-epoch.sh`'s DELEGATES?**
+- **F5 — does `merge-rows.py` join `check-verdict-epoch.sh`'s DELEGATES?** **RESOLVED (build, 2026-08-10).**
   **RESOLVED (build, 2026-08-10): yes.** The constant DATES the kit's verdicts and the driver's
   verdicts are kit verdicts; leaving it out is the same one-hop-short shape `:55-58` already records
   for the grammar. The cost is one bump per range, and the gate's own doc argues the over-count is
   the safe direction.
-- **F6 — does the redesign parse fenced code blocks before classifying a line?**
+- **F6 — does the redesign parse fenced code blocks before classifying a line?** **RESOLVED (build, 2026-08-10).**
   **RESOLVED (build, 2026-08-10): no.** One stateless regex per line. Measured: zero fenced blocks
   exist in `memory/DECISIONS.md` or any backlog shard today, and the failure mode of getting it
   wrong is a conservative refusal, not corruption. A parser on the merge path of an append-only
@@ -891,9 +892,14 @@ Six couplings a builder will otherwise discover the hard way.
 
 Three forks opened by the rev-2 fold-in. **These are OPEN and the builder must not decide them
 alone** — each one changes a bar the suite is written against, and each was reached by measurement
-rather than by reading.
+rather than by reading. They were settled in the build, and the marks were added at closure.
 
-- **F7 — OPEN. Does a `row:` key ever carry multiplicity greater than 1?**
+- **F7 — RESOLVED (build, 2026-08-10). Does a `row:` key ever carry multiplicity greater than 1?**
+  **Option (i): multiplicity is universal.** A key resolves to a list, so an id that one input already
+  leads two rows with merges clean. Two checks refuse a NEW duplicate. A `row:` token the merged skeleton
+  carries more often than the row plane resolved it is refused by conservation (`RowLoss`). The id half of
+  `no_new_duplicates` refuses an id leading more rows than in any one input, which happens where a row
+  the grammar cannot key repeats that id.
   §4 now makes the row plane key → LIST with `max(len(A[key]), len(B[key]))` on every content-keeping
   branch, which is unambiguously right for `raw:` keys — a repeated note is content and `_over()`
   already reasons that way. For `row:` keys it collides with a rule the unit already has: an id
@@ -905,7 +911,9 @@ rather than by reading.
   assert (a conservation refusal versus a duplicate refusal), what the audit line's row counts mean,
   and whether `no_row_loss` or `no_new_duplicates` is the arm that fires. Do not pick by
   implementation convenience.
-- **F8 — OPEN. How is `merge.conflictStyle` neutralised?**
+- **F8 — RESOLVED (build, 2026-08-10). How is `merge.conflictStyle` neutralised?**
+  **Option (i): `-c merge.conflictStyle=merge` is pinned at the one `git merge-file` call**, in
+  `text_merge`.
   §4 The conflict-style hazard establishes that it MUST be — a node-local `diff3`/`zdiff3` silently
   deletes rule 3 and every BETTER-than-git row with it. Two remedies. **(i)** Pin at the single call
   site: `git -c merge.conflictStyle=merge merge-file …`, one line, measured to override a configured
@@ -914,7 +922,10 @@ rather than by reading.
   and discard the base section, which keeps the adopter's config meaningful and costs a marker
   grammar the spec currently does not state. This is a copy-in kit and the config belongs to the
   adopter, not to this repo, which is why it is not the builder's call.
-- **F9 — OPEN. What happens to C8 now its control is measured?**
+- **F9 — RESOLVED (build, 2026-08-10). What happens to C8 now its control is measured?**
+  **The corpus fixture is recorded as the SAME as git, and the BETTER-than-git claim is kept for the
+  keyed-edit variant.** Case 23 of `tools/memory-tree/merge-rows.test.sh` runs both, each against a
+  live `git merge-file` control.
   Re-measured 2026-08-10, the corpus fixture as written (`%O` = `%A`) gives `git merge-file` rc 0
   with the move honoured, so C8 is not BETTER than git. **(i)** Restate the fixture as the keyed-edit
   variant, which genuinely beats git by the C14 mechanism, and keep the BETTER classification.
@@ -980,6 +991,7 @@ rather than by reading.
   `row:` keys, F8 the conflict-style remedy, F9 C8's classification — and the §6 note now says out
   loud that the corpus table is necessary and not sufficient, because five of the new arms map to no
   corpus case at all.
+- rev-3 · 2026-12-24 · §8 · the resolutions moved onto each item's opening line at closure; no scope or criterion moved.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-aMendedLedger-5 — U5: the row-keyed merge driver, its launcher shim and its wiring
 
-**Status:** SPECCED · rev-4 · 2026-11-22 · node a · Tier-2 · base 663ca427 · streams tooling
+**Status:** CLOSED · rev-4 · 2026-12-24 · node a · Tier-2 · base 663ca427 · streams tooling
 
 > **rev-3** — the decision table below is amended in lockstep with the master's rev-5: `%B`-only
 > rows SPLICE (they did already; the table said `append`), the two delete cases compare the ROW
