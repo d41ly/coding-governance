@@ -56,7 +56,7 @@ ids TOOL-aLeashedReaper-1 TOOL-aLeashedReaper-2 TOOL-aLeashedReaper-3
 | [TOOL-aLeashedReaper-3 — the session watchers of one repository share one Git Bash scan per tick](spec/2026-12-23-spec-TOOL-aLeashedReaper-3.md) | 3 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 35 bound to this build, across 4 record folder(s).
+Records: 37 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -86,7 +86,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-aLeashedReaper-3-2-spec-writer.md`, `2026-12-24-prompt-TOOL-aLeashedReaper-3-1-prompt-writer.md` and 15 more under prompts/ |
+| briefs | `2026-12-24-prompt-TOOL-aLeashedReaper-3-4-builder.md`, `2026-12-24-prompt-TOOL-aLeashedReaper-3-3-prompt-writer.md` and 17 more under prompts/ |
 | reviews | `2026-12-23-review-TOOL-aLeashedReaper-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-23-build-TOOL-aLeashedReaper-2-deviation-3.md`, `2026-12-23-build-TOOL-aLeashedReaper-1-deviation-7.md` and 5 more under build/ |
 | widen | `2026-12-23-build-TOOL-aLeashedReaper-2-widen-2.md`, `2026-12-23-build-TOOL-aLeashedReaper-1-widen-5.md` and 3 more under build/ |

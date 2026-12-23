@@ -2366,15 +2366,16 @@ def build_tether_repo(root, mode="reap", bound=12, tick=1, grace=3):
     return root
 
 
-def build_tether_with(old, new):
-    """`tether.py` with one line changed, compiled under its own path so that its imports resolve."""
-    path = os.path.join(HERE, "tether.py")
+def build_tether_with(old, new, name="tether.py"):
+    """`tether.py`, or the kit file `name`, with one line changed, compiled under its own path so that its
+    imports resolve."""
+    path = os.path.join(HERE, name)
     with open(path, encoding="utf-8") as fh:
         source = fh.read()
     if source.count(old) != 1:
-        raise AssertionError("tether.py holds %r %d times, so its removal shows nothing"
-                             % (old, source.count(old)))
-    return build_kit_copy("tether.py", source.replace(old, new))
+        raise AssertionError("%s holds %r %d times, so its removal shows nothing"
+                             % (name, old, source.count(old)))
+    return build_kit_copy(name, source.replace(old, new))
 
 
 def read_conf_answer(text):
@@ -2427,9 +2428,9 @@ def build_tether_table():
     return verdicts, rows, registry
 
 
-def derive_tether_reads(*reads, authority=None, grace=3):
-    """`derive_targets` over reads a second apart: each read is a dict of changes to the table. The
-    confirmed winpids after the last, and the counts."""
+def derive_tether_reads(*reads, authority=None, grace=3, kit=tether):
+    """`derive_targets` over reads: each is its time, one number for both clocks or the pair, and a dict of
+    changes to the table. The confirmed winpids after the last, and the counts."""
     seen, now = {}, 0
     for now, (at, change) in enumerate(reads):
         verdicts, rows, registry = build_tether_table()
@@ -2440,8 +2441,9 @@ def derive_tether_reads(*reads, authority=None, grace=3):
             rows[pid]["start"] = start
         registry["blind"] = change.get("blind", [])
         caller = authority or TETHER_CALLERS["watch"][0]
-        targets, seen = tether.derive_targets(verdicts, rows, registry, caller, seen, at, grace)
-        counts = tether.derive_counts(verdicts, rows, registry, caller, seen, at, grace, {}, "report mode")
+        at = at if isinstance(at, tuple) else (at, at)
+        targets, seen = kit.derive_targets(verdicts, rows, registry, caller, seen, at, grace)
+        counts = kit.derive_counts(verdicts, rows, registry, caller, seen, at, grace, {}, "report mode")
     return set(targets), counts
 
 
@@ -3032,6 +3034,328 @@ def test_tether_reads_an_ending_target_as_gone():
           (made, swept.returncode, words, "tree-killed" in health, live["outcomes"], live["order"],
            unread["outcomes"], len(calls), spared),
           (0, 0, ["already gone"], False, {target: "denied"}, [], {target: "denied"}, 2, True))
+
+
+SHARE_CONF = {"mode": "report", "bound": 120, "tick": 20, "grace": 40, "keep": ()}
+SHARE_ROW = "r\x1f%d\x1f%d\x1f1\x1f1\x1f0\x1f0\x1f\x1f\x1f\x1e"
+SHARE_TEXT = SHARE_ROW % (os.getpid(), os.getpid()) + "end 1\n"
+SHARE_GONE, SHARE_LIVE = ("session", SGONE, 1, 1), ("session", SOWN, os.getpid(), 5)
+SHARE_LEFT = {9: ("LEFTOVER", SHARE_GONE, "6a gone")}
+
+
+class ShareFixture:
+    """A registry of its own, for one copy of `tether.py`, over a clock that only a stub moves. No shell is
+    started and no live process is read. `took` is how long a scan lasts, and `answer` what it returns."""
+
+    def __init__(self, root, kit=tether, who=SHARE_LIVE):
+        """The records of `who`, whose watcher this is, and of an owner that is gone."""
+        self.kit, self.home, self.now, self.log = kit, os.path.join(root, uuid.uuid4().hex), 1000.0, []
+        self.took, self.answer, self.act, self.wall = 0, (SHARE_TEXT, 0), lambda: None, 1.7e9
+        for part in ("sessions", "launchers", "watch"):
+            os.makedirs(os.path.join(self.home, part))
+        sessions = [{"session": one[1], "owner_pid": one[2], "owner_start": one[3]} for one in {who, SHARE_GONE}]
+        for record in sessions:
+            tether.write_record(self.resolve_record(record["session"]), record)
+        self.registry = {"blind": [], "launchers": [], "sessions": sessions}
+        self.path, self.beat = os.path.join(self.home, "scan.json"), tether.derive_beat_path(self.home, who)
+        self.rows = [{"winpid": os.getpid(), "image": "python.exe", "start": 5},
+                     {"winpid": 9, "image": "x.exe", "start": 5}]
+        self.watch = {"owner": who, "record": self.resolve_record(who[1]), "home": self.home, "log": "",
+                      "conf": None, "seen": {}, "gone": {}, "unread": None, "ended_total": 0, "used": 0,
+                      "me": (os.getpid(), 5), "authority": {"own": who[2:], "session": None}}
+
+    def resolve_record(self, session):
+        """Where the registry keeps the record of `session`."""
+        return os.path.join(self.home, "sessions", session + ".json")
+
+    def read_clock(self):
+        """The watcher's own clock, logged."""
+        self.log.append("clock")
+        return self.now
+
+    def read_table(self):
+        """The process table, logged."""
+        self.log.append("table")
+        return self.rows
+
+    def read_text(self):
+        """The shell's answer after `took` seconds, logged, or its refusal."""
+        self.log.append("shell")
+        self.now += self.took
+        if isinstance(self.answer, Exception):
+            raise self.answer
+        return self.answer
+
+    def run_sleep(self, seconds):
+        """The sleep of the wait for a scanner: it moves the clock, and `act` is what happens meanwhile."""
+        self.now += seconds
+        self.act()
+        time.sleep(0.001)
+
+    def write_scan(self, **change):
+        """`scan.json` as another watcher leaves it now, but for `change`."""
+        tether.write_record(self.path, dict({"taken": self.wall + self.now, "starts": {os.getpid(): 5},
+                                             "text": SHARE_TEXT, "kept": 0}, **change))
+
+    def run_stubbed(self, act, *args):
+        """`act(*args)` over the fixture's clock, table and shell."""
+        clock = types.SimpleNamespace(time=lambda: self.wall + self.now, monotonic=lambda: self.now,
+                                      sleep=self.run_sleep)
+        with mock.patch.object(self.kit, "time", clock), mock.patch.multiple(
+                owner, read_msys_text=self.read_text, read_process_table=self.read_table):
+            return act(*args)
+
+    def read_shared(self, used=0):
+        """`(at, rows, scan, own)` for a watcher whose last scan was at `used`; `own` is None where it does
+        not agree with the shells started."""
+        del self.log[:]
+        at, rows, scan, own = self.run_stubbed(self.kit.read_shared, dict(self.watch, used=used), SHARE_CONF,
+                                               self.read_clock)
+        return at, rows, scan, own if own == ("shell" in self.log) else None
+
+    def build_share(self, taken, own=False):
+        """A `share` that hands out a scan taken at `taken` on the fixture's clock."""
+        return lambda watch, conf, clock: ((clock(), self.wall + taken), self.rows if own else None, None, own)
+
+    def run_tick(self, share, verdicts=SHARE_LEFT, at=None):
+        """`(status, calls of read.table, why the leftover is counted)` of one tick at `at`."""
+        self.now = at or self.now
+        del self.log[:]
+        code = self.run_stubbed(self.kit.run_tick, self.watch, types.SimpleNamespace(
+            conf=lambda: SHARE_CONF, clock=self.read_clock, table=lambda: self.log.append("again") or self.rows,
+            judge=lambda rows, conf, scan=None: (verdicts, self.registry, {}), share=share))
+        names = (tether.read_record(self.beat) or {}).get("unsure_names", [])
+        return code, self.log.count("again"), [one["why"] for one in names]
+
+
+def run_refused_lock(*_args):
+    """A lock that another process holds, or a share whose lock file does not open."""
+    raise PermissionError("the lock is held, or its file does not open")
+
+
+def scan_share_faults(kit, owners, tmp, job, only=None):
+    """The safety cases of the shared scan that fail over `kit` and `owners`, copies of `tether.py` and of
+    `owner.py`: each of them, or `only` one."""
+    def build_left(**change):
+        """A fixture with a scan another watcher left, taken a second ago but for `change`."""
+        world = ShareFixture(tmp, kit)
+        world.write_scan(**dict({"taken": world.wall + world.now - 1}, **change))
+        return world
+
+    def check_rescanned(**change):
+        """Is the scan that `change` damages passed over for one of the watcher's own?"""
+        return build_left().read_shared()[3] is False and build_left(**change).read_shared()[3] is True
+
+    def check_keys():
+        """Does an own scan leave a file of the four keys?"""
+        world = ShareFixture(tmp, kit)
+        return world.read_shared()[3] and sorted(tether.read_record(world.path)) == ["kept", "starts", "taken", "text"]
+
+    def check_once():
+        """Is a scan this watcher used already passed over?"""
+        world = build_left()
+        at, _rows, _scan, own = world.read_shared()
+        return own is False and world.read_shared(used=at[1])[3] is True
+
+    def check_half():
+        """Is half a file passed over?"""
+        world = build_left()
+        with open(world.path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write('{"taken": 1')
+        return world.read_shared()[3] is True
+
+    def check_resumed():
+        """Is a scan that kept a row of an ended start left, and borrowed?"""
+        world = ShareFixture(tmp, kit)
+        world.answer = (SHARE_ROW % (4, 4) + SHARE_TEXT, 1)
+        return (world.read_shared()[3], world.read_shared()[3]) == (True, False)
+
+    def check_refused():
+        """Does a refused scan make its watcher blind and leave no file?"""
+        world = ShareFixture(tmp, kit)
+        world.answer = owner.OwnerRefused("blind")
+        _at, rows, scan, own = world.read_shared()
+        try:
+            scan()
+        except owner.OwnerRefused:
+            return rows is None and own is True and not os.path.exists(world.path)
+        return False
+
+    def run_waited(ends):
+        """`(seconds waited, own, left)` behind a scanner in `job` that hangs, or that `ends` at once."""
+        world = ShareFixture(tmp, kit)
+        holder = run_gated(job, "import msvcrt, time; f = open(%r, 'ab'); msvcrt.locking(f.fileno(), "
+                                "msvcrt.LK_NBLCK, 1); print(1, flush=True); time.sleep(60)"
+                           % os.path.join(world.home, "scan.lock"), stdout=subprocess.PIPE)
+        try:
+            holder.stdout.readline()
+            if ends:
+                world.act = lambda: holder.poll() is None and (holder.kill(), holder.wait(30))
+            own = world.read_shared()[3]
+            return world.now - 1000, own, os.path.exists(world.path)
+        finally:
+            holder.kill()
+            holder.communicate(timeout=30)
+
+    def check_grace():
+        """Neither clock alone makes a leftover of age."""
+        return [1 in derive_tether_reads(((0, 0), {}), (at, {}), kit=kit)[0]
+                for at in ((3, 3), (3, 2), (2, 3))] == [True, False, False]
+
+    def check_reread():
+        """Does the read right before an end take no shared scan?"""
+        got = []
+
+        def read_verdicts(_rows, _conf, scan=None):
+            """A judgement that keeps the scan it was handed."""
+            got.append(scan)
+            return {}, {"blind": []}, {}
+        with mock.patch.object(kit, "run_end", lambda targets, judge: judge()):
+            kit.run_judged_end(types.SimpleNamespace(judge=read_verdicts, table=list), SHARE_CONF, {})
+        return got == [None]
+
+    def check_reused():
+        """Is a row whose start the scan did not see unread?"""
+        mine = [r for r in owner.read_process_table() if r["winpid"] == os.getpid()]
+        return [owners.read_identities(mine, lambda: ({os.getpid(): mine[0]["start"] - back}, {}))[0]
+                [os.getpid()]["source"] for back in (0, 1)] == ["windows", "unread"]
+
+    wall = 1.7e9 + 1000
+    cases = {
+        "four keys only": check_keys, "one scan twice": check_once, "half a file": check_half,
+        "a resumed scan": check_resumed, "a refused scan": check_refused, "each clock alone": check_grace,
+        "the read before an end": check_reread, "a reused id": check_reused,
+        "too old": lambda: check_rescanned(taken=wall - 41),
+        "from the future": lambda: check_rescanned(taken=wall + 60),
+        "a reader younger than the scan": lambda: check_rescanned(starts={os.getpid(): 4}),
+        "no end line": lambda: check_rescanned(text=SHARE_ROW % (4, 4)),
+        "rows no count vouches for": lambda: check_rescanned(text=SHARE_ROW % (4, 4) + SHARE_TEXT),
+        "a hung scanner": lambda: run_waited(False) == (30, True, True),
+        "a dead scanner": lambda: run_waited(True)[0] < 15}
+    return [name for name in ([only] if only else cases) if not cases[name]()]
+
+
+# Each guard of the shared scan as its line without it, by the case that then fails.
+SHARE_GUARDS = (
+    ("one scan twice", "used < taken <=", "used <= taken <="),
+    ("each clock alone", "all(b - a >= grace for a, b in zip(first, now))", "now[0] - first[0] >= grace"),
+    ("each clock alone", "all(b - a >= grace for a, b in zip(first, now))", "now[1] - first[1] >= grace"),
+    ("too old", "<= taken + limit", "<= taken + 1e9"),
+    ("from the future", "taken <= time.time() <=", "taken and time.time() <="),
+    ("a reader younger than the scan", " and starts.get(me[0]) == me[1]:", ":"),
+    ("a resumed scan", '"kept": kept})', '"kept": 0})'),
+    ("a hung scanner", "SCAN_WAIT_TICKS = 1.5", "SCAN_WAIT_TICKS = 9"),
+    ("a dead scanner", "if got or held or time", "if got or time"),
+    ("the read before an end", "read.judge(read.table(), conf)", "read.judge(read.table(), conf, 'shared')"),
+    ("four keys only", '"text": text,', '"text": text, "env": 1,'))
+
+
+def test_tether_shares_one_scan():
+    """TOOL-aLeashedReaper-3 AC3: every safety case holds, and each guard taken out fails the case beside it."""
+    if os.name != "nt":
+        print("  SKIP test_tether_shares_one_scan (no scan is shared off Windows)")
+        return
+    job = build_kill_job()
+    try:
+        with build_scratch_dir() as tmp:
+            whole = scan_share_faults(tether, owner, tmp, job)
+            got = [scan_share_faults(build_tether_with(old, new), owner, tmp, job, case)
+                   for case, old, new in SHARE_GUARDS]
+            blind = build_tether_with("starts.get(pid) != row", "False and row", "owner.py")
+            got.append(scan_share_faults(tether, blind, tmp, job, "a reused id"))
+    finally:
+        owner.K32.CloseHandle(job)
+    check("test_tether_shares_one_scan", (whole, got),
+          ([], [[case] for case, _old, _new in SHARE_GUARDS] + [["a reused id"]]))
+
+
+def scan_share_tick_faults(kit, tmp):
+    """The cases of a tick over a shared scan that fail over `kit`, a copy of `tether.py`."""
+    import msvcrt
+    aged, young, got = ["report mode"], ["in its grace"], {}
+
+    world = ShareFixture(tmp, kit)
+    world.run_tick(run_refused_lock)
+    got["no lock file"] = world.run_tick(world.build_share(1000), at=1040.0) == (None, 1, young)
+    world = ShareFixture(tmp, kit)
+    world.run_tick(world.build_share(970))
+    got["no lock file, two graces on"] = world.run_tick(run_refused_lock, at=1080.0) == (None, 1, aged)
+
+    # The scanner holds the lock through the first ten seconds of the first tick, then its scan is there.
+    world = ShareFixture(tmp, kit)
+    world.act = lambda: world.now == 1010 and world.write_scan(taken=world.wall + 1001)
+    with mock.patch.object(msvcrt, "locking", run_refused_lock):
+        seen = [world.run_tick(kit.read_shared)]
+        for world.now in (1041.0, 1061.0):
+            world.write_scan()
+            seen.append(world.run_tick(kit.read_shared))
+    got["a wait before a borrowed scan"] = seen == [(None, 1, young), (None, 1, young), (None, 1, aged)]
+
+    world = ShareFixture(tmp, kit)
+    world.took = 11
+    seen = [world.run_tick(kit.read_shared)]
+    os.unlink(world.path)
+    world.took = 3
+    seen.append(world.run_tick(kit.read_shared, at=1040.0))
+    got["two own scans of different length"] = seen == [(None, 0, young), (None, 0, aged)]
+
+    world = ShareFixture(tmp, kit)
+    world.run_tick(None)
+    got["nothing shared"] = world.watch["seen"] == {(9, 5): (SHARE_GONE, (1000.0, 1000.0))}
+
+    world = ShareFixture(tmp, kit)
+    at, rows, _scan, own = world.read_shared()
+    seen = [(at[0], rows is world.rows, own, world.log[:])]
+    at, rows, _scan, own = world.read_shared()
+    seen.append((at[0], rows, own, world.log))
+    got["the order of the reads"] = seen == [(1000.0, True, True, ["clock", "table", "shell", "table"]),
+                                             (1000.0, None, False, ["clock"])]
+
+    world = ShareFixture(tmp, kit)
+    world.run_tick(world.build_share(1000), {})
+    spent, seen = world.resolve_record(SGONE), []
+    for at, own in ((1121.0, False), (1141.0, True)):
+        world.run_tick(world.build_share(at, own), {}, at)
+        seen.append(os.path.exists(spent))
+    got["a prune on a borrowed scan"] = seen == [True, False]
+
+    world, asked = ShareFixture(tmp, kit, SHARE_GONE), []
+    world.run_tick(world.build_share(1000), {})
+    held = os.path.exists(world.beat)
+
+    def read_lent(*args):
+        """A share that says it was asked."""
+        asked.append(1)
+        return world.build_share(1121)(*args)
+    code = world.run_tick(read_lent, {}, 1121.0)[0]
+    got["a last tick"] = (held, code, asked, os.path.exists(world.watch["record"]), os.path.exists(world.beat)) \
+        == (True, 0, [], False, False)
+    return {name for name, holds in got.items() if not holds}
+
+
+# One line of the tick changed, by a case that then fails.
+SHARE_TICK_GUARDS = (
+    ("no lock file", "lent or ((read.clock(), time.time()),", "lent or ((read.clock(),) * 2,"),
+    ("a wait before a borrowed scan", '    with open(os.path.join(watch["home"], "scan.lock"), "ab") as lock:\n',
+     '    early = clock()\n    clock = lambda: early\n'
+     '    with open(os.path.join(watch["home"], "scan.lock"), "ab") as lock:\n'),
+    ("two own scans of different length", "    return at, rows, starts, listed\n",
+     "    return (clock(), at[1]), rows, starts, listed\n"),
+    ("a prune on a borrowed scan", " and one not in named and own:", " and one not in named:"),
+    ("a last tick", 'if now - watch["gone"].get(who, now) < conf["bound"]:', "if True:"))
+
+
+def test_tether_ticks_over_a_shared_scan():
+    """TOOL-aLeashedReaper-3 AC4 and AC5: which two reads are a grace apart, which table a tick judges over,
+    and that only a scan of the watcher's own prunes; each staged line fails the case beside it."""
+    if os.name != "nt":
+        print("  SKIP test_tether_ticks_over_a_shared_scan (no scan is shared off Windows)")
+        return
+    with build_scratch_dir() as tmp:
+        whole = scan_share_tick_faults(tether, tmp)
+        missed = [case for case, old, new in SHARE_TICK_GUARDS
+                  if case not in scan_share_tick_faults(build_tether_with(old, new), tmp)]
+    check("test_tether_ticks_over_a_shared_scan", (whole, missed), (set(), []))
 
 
 def test_tether_status_names_every_state():

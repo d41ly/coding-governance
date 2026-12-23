@@ -631,10 +631,15 @@ def extract_msys_rows(text):
 
 
 def read_msys_identities():
-    """Every Git Bash process by winpid, through bounded shells. A start a hangup ended is resumed
-    after the last row it printed, keeping its whole rows and the row it died on with no environment,
-    which reads unread; a read that exits 256 on each of `MSYS_STARTS` starts is blind, and so is any
-    other exit at once. Raises OwnerRefused."""
+    """Every Git Bash process by winpid, read now. Raises OwnerRefused."""
+    return parse_msys_identities(*read_msys_text())
+
+
+def read_msys_text():
+    """`(text, kept)`: what the bounded shells printed, and how many of its rows ended starts left. A start
+    a hangup ended is resumed after the last row it printed, keeping its whole rows and the row it died on
+    with no environment, which reads unread; a read that exits 256 on each of `MSYS_STARTS` starts is
+    blind, and so is any other exit at once. Raises OwnerRefused."""
     bash, refusal = resolve_shell()
     if not bash:
         raise OwnerRefused(refusal)
@@ -668,7 +673,7 @@ def read_msys_identities():
             kept += rows
             after = last or after
             continue
-        return parse_msys_identities("".join(kept) + text, len(kept))
+        return "".join(kept) + text, len(kept)
     raise OwnerRefused("%s: exit 256 on each of %d starts" % (bash, MSYS_STARTS))
 
 
@@ -743,11 +748,13 @@ def read_posix_identities(rows, proc="/proc"):
     return out, blind
 
 
-def read_identities(rows):
-    """`(identities, blind)`: winpid to the identity keys, and one line per source that failed."""
+def read_identities(rows, scan=None):
+    """`(identities, blind)`: winpid to the identity keys, and one line per source that failed. `scan()`
+    answers a Git Bash read taken earlier, `(starts, listed)`, or raises its refusal. A row whose start
+    is not the one `starts` holds is unread."""
     if os.name != "nt":
         return read_posix_identities(rows)
-    blind, windows, listeners, listed = [], set(), set(), {}
+    blind, windows, listeners, starts, listed = [], set(), set(), None, {}
     try:
         windows = read_window_pids()
     except OwnerRefused as exc:
@@ -774,7 +781,7 @@ def read_identities(rows):
     if out.get(os.getpid(), {}).get("source") != "windows":
         blind.append("windows: this process could not read its own parameters, so no block is trusted")
     try:
-        listed = read_msys_identities()
+        starts, listed = scan() if scan else (None, read_msys_identities())
     except OwnerRefused as exc:
         blind.append("git-bash: %s" % exc)
     bash = os.path.normcase(os.path.normpath(resolve_shell()[0] or ""))
@@ -787,8 +794,9 @@ def read_identities(rows):
         if pid not in later or (row["start"] is not None and later[pid] != row["start"]):
             del out[pid]  # it ended mid-read; derive_ownership gives it no verdict
             continue
-        if later[pid] != row["start"]:
-            out[pid] = build_identity()  # its start was refused, and nothing says this is the same process
+        if later[pid] != row["start"] or (starts is not None and starts.get(pid) != row["start"]):
+            # Its start was refused, or `scan` did not see it: nothing says this is the same process.
+            out[pid] = build_identity()
             continue
         # A Git Bash image is one under this Git's `usr`. Its own Windows block is nearly empty, so
         # the shell names its owner; a native image is named by its Windows block alone.

@@ -51,6 +51,11 @@ when two reads `PROCMON_OWNER_GRACE_S` apart both found it a leftover, so everyt
 left is gone within `PROCMON_OWNER_BOUND_S` of the end. After its own owner ends, a watcher goes on
 for that bound and then exits.
 
+On Windows the watchers of one repository share one scan of the machine's Git Bash processes per tick,
+so more sessions do not mean more scans. One watcher takes it and leaves it in `scan.json` of the registry, with
+the owner names and the output paths of those processes and no command line. Before a watcher ends
+anything, it reads everything again for itself.
+
 Each end goes through one handle that pins the process, so a reused process number is never ended in
 its place, and each is logged in `sweeps.log` of the registry under the git common directory.
 

@@ -51,6 +51,11 @@ reaches a process with no declared root and a dead ancestry as long as it carrie
 Each session's watcher, started by the SessionStart hook, ends a leftover once two reads a grace
 apart agree, through a handle that pins it.
 
+On Windows the watchers of one repository share one Git Bash scan per tick: one takes it and leaves it in
+`scan.json` of the registry `procmon/` under the git common directory, and the others judge over it. The
+file holds the owner names and the output paths of every Git Bash process of the machine, and no other
+environment value and no command line. The read right before an end is always the watcher's own.
+
 It is on only where the conf assigns its keys: `PROCMON_OWNER_MODE`, `PROCMON_OWNER_BOUND_S`,
 `PROCMON_OWNER_TICK_S`, `PROCMON_OWNER_GRACE_S` and, optionally, `PROCMON_KEEP`. Copy the block "the
 owner's leftovers" of `process-monitor.template.conf`, which states each key's meaning and its value

@@ -988,6 +988,11 @@
       "file": "tools/runlog/extract.py"
     },
     {
+      "id": "ShareFixture",
+      "kind": "class",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "Skipped",
       "kind": "class",
       "file": "tools/codebase-map/selftest.py"
@@ -1756,6 +1761,11 @@
       "id": "add_runstate_row",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "add_scan",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "add_scratch_worktree",
@@ -7551,6 +7561,11 @@
       "id": "check_adv_reaches",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
+    },
+    {
+      "id": "check_aged",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "check_agent_default",
@@ -36473,6 +36488,11 @@
       "file": "tools/process-monitor/tether.py"
     },
     {
+      "id": "read_msys_text",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "read_named_call",
       "kind": "function",
       "file": "tools/runtime/act_binding.py"
@@ -39213,6 +39233,11 @@
       "file": "tools/memory-tree/annotations.py"
     },
     {
+      "id": "read_scan",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "read_scan_overlaps",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
@@ -39591,6 +39616,11 @@
       "id": "read_shape_run",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "read_shared",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "read_shared_libraries",
@@ -56078,6 +56108,11 @@
       "file": "tools/loop/position.py"
     },
     {
+      "id": "run_refused_lock",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "run_regen",
       "kind": "function",
       "file": "tools/push-main.sh"
@@ -59256,6 +59291,16 @@
       "id": "scan_shapes",
       "kind": "function",
       "file": "tools/runtime/secret_scan.py"
+    },
+    {
+      "id": "scan_share_faults",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "scan_share_tick_faults",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "scan_shared_index_overlaps",
@@ -63533,6 +63578,11 @@
       "file": "tools/process-monitor/selftest.py"
     },
     {
+      "id": "test_tether_shares_one_scan",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "test_tether_starts_its_watcher_detached",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
@@ -63544,6 +63594,11 @@
     },
     {
       "id": "test_tether_targets_need_two_reads_a_grace_apart",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_ticks_over_a_shared_scan",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },

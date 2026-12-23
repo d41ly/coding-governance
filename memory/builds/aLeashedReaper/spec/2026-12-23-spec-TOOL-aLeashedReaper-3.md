@@ -12,6 +12,8 @@
 | [2026-12-23-prompt-TOOL-aLeashedReaper-3-brief.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-3-brief.md) | research | — |
 | [2026-12-24-prompt-TOOL-aLeashedReaper-3-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aLeashedReaper-3-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aLeashedReaper-3-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aLeashedReaper-3-2-spec-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aLeashedReaper-3-3-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aLeashedReaper-3-3-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aLeashedReaper-3-4-builder.md](../prompts/2026-12-24-prompt-TOOL-aLeashedReaper-3-4-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 
