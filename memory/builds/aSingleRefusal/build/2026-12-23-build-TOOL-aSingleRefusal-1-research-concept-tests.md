@@ -56,6 +56,22 @@ The change adds no leg to a clean commit, so the two differ by the machine's loa
 three times with the index variable set and three without, ran 36 to 64 s and 42 to 71 s (PINNED 2026-12-23). The last row is the exception. Given
 paths, the hygiene leg today reads the wrong index and grades nothing of the commit. It now grades it, and the 35 s (PINNED 2026-12-23) is that check.
 
+### The built hook, timed again
+
+Clean commits in a real clone, both hooks in turn, in seconds (PINNED 2026-12-23). The first round ran on a loaded machine
+with a copy of the new hook one git call behind the committed one. It missed the target for a record under `memory/`,
+so that case ran again in five pairs with the committed hook.
+
+| Clean commit of | Hook before, s | Hook as built, s | New median inside the old range |
+|---|---|---|---|
+| a document, round one | 163, 72, 80 | 59, 113, 98 | yes |
+| the same, given paths | 46, 146, 83 | 34, 118, 86 | yes |
+| a record under `memory/`, round one | 103, 166, 155 | 171, 177, 181 | no |
+| the same, round two | 54, 43, 84, 87, 84 | 43, 52, 107, 74, 155 | yes, 74 in 43 to 87 |
+
+The hygiene leg alone, four times each way in turn: without the index variable 28, 24, 27 and 35 s (PINNED 2026-12-23),
+with it 26, 26, 28 and 27 s (PINNED 2026-12-23), and 35 git commands every time. So the hook does no more work there, and round one is read as load.
+
 ## Unit 2, the red-fix limits
 
 - The check at the commit refused a four-path red-fix commit in 5.3 s, printed the limit, and still graded the trailer.

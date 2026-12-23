@@ -1,6 +1,6 @@
 # TOOL-aSingleRefusal-2 — the red-fix limits are graded at the commit and at every push, and the close's bar is given the push base
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base e0f261ed · streams tooling · order 2 · closes TOOL-aCountedHours-11
+**Status:** INPROGRESS · rev-2 · 2026-12-23 · node a · Tier-2 · base e0f261ed · streams tooling · order 2 · closes TOOL-aCountedHours-11
 
 <!-- gen:spec-records -->
 
@@ -14,6 +14,7 @@
 | [2026-12-23-prompt-TOOL-aSingleRefusal-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aSingleRefusal-1-brief.md) | research | TOOL-aSingleRefusal-1 |
 | [2026-12-23-prompt-TOOL-aSingleRefusal-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aSingleRefusal-2-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aSingleRefusal-2-2-builder.md](../prompts/2026-12-23-prompt-TOOL-aSingleRefusal-2-2-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-aSingleRefusal-2-3-builder.md](../prompts/2026-12-23-prompt-TOOL-aSingleRefusal-2-3-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 
@@ -71,7 +72,7 @@ none
 In the `--red-fix-message` arm, after the conf is read and before the message's unit ids are:
 
 1. `git write-tree` under the handed index gives the tree of the commit being made.
-2. `git commit-tree` parents it on `HEAD`, or on nothing in a repository with no commit. The object belongs to no ref.
+2. `git commit-tree` parents it on `HEAD` alone. The object belongs to no ref.
 3. `check_red_fix_limits` grades that one commit.
 4. Each finding prints as one line, and the arm goes on to the trailer questions as today.
 
@@ -82,6 +83,7 @@ routed-commits: the limits read what this commit adds to HEAD; to make an earlie
 
 Each exit of the arm that is 0 today is 1 where a limit was found. A message with no trailer in its final block still
 leaves first, before any of this. A git call that fails is a refusal at exit 2, which the hook prints and lets through.
+A repository with no commit ends that way, as before this unit: the arm reads the tree of `HEAD` to check the conf first.
 
 No hook is told of an amend, so an amend is graded by what it adds to `HEAD`. An amend that adds a little to an oversized
 commit passes here and is refused at the push. An amend that takes much away can be refused here, although the result would
@@ -168,11 +170,11 @@ The unit moves the memory-tree, unattended and push-main kits. The lander mints 
 - `tools/unattended/unattended.test.sh`
 - `help/red-fix-lane.md`
 - `memory/project/shell-role.txt`
-- `memory/map/generated/symbols.json`
 
 `memory/project/shell-role.txt` takes the grown rows of the four shell files that gain code lines, through
-`ratchet.py widen`, with its record. `.githooks/commit-msg` gains none. A test helper with no purpose takes a row in
-`memory/project/code-purpose-pending.txt`. The symbols file moves only if the push suite gains a function.
+`ratchet.py widen`, whose record is `2026-12-23-build-TOOL-aSingleRefusal-2-widen-2`. `.githooks/commit-msg` gains none.
+`tools/unattended/unattended.test.sh` also raises its two floors, `FLOOR_ASSERTIONS` and `FLOOR_SHARD_7`. No suite gains a
+function, so neither `memory/project/code-purpose-pending.txt` nor `memory/map/generated/symbols.json` moves.
 
 ### Alternatives rejected
 
@@ -221,8 +223,8 @@ The scratch clone holds the changed hooks and kits in its own tree, with a bare 
   that exits 2, the push of AC4 lands and prints one line that says the limits were not checked.
   Red when: the kit is resolved before the listing, or a grader that cannot run refuses the push.
 - **AC6** — When the driver closes a fixture build under `LANDER_MODE="in-place"`, its stub bar records `GATE_PUSH_BASE` as
-  the tip the remote advertises. Under `primary` it records the variable as unset. `git diff --stat e0f261ed --
-  tools/unattended/unattended.sh` shows one line added.
+  the tip the remote advertises. Under `primary` it records the variable as unset.
+  `git diff --stat 2199c446 -- tools/unattended/unattended.sh` shows one line added. This build started at that commit.
   Red when: the line stands beside `GATE_ATTRIBUTE`, above the fork between the two arms.
 - **AC7** — When `routed_commits.py` runs over this tree with `GATE_PUSH_BASE` set to the parent of `e5b59e23`, a published
   fix that `ROUTED_COMMIT_WAIVED` excuses, it exits 1 and names that commit with its limit. With the variable unset it
@@ -241,7 +243,7 @@ The bar runs once, at the end of the build. The pass legs run after this unit. N
 
 New arm: tools/memory-tree/routed_commits.py · covers AC1 AC2 · in `--selftest`, beside the message arms: four paths with and without a unit id, both findings in one run, a clean fix, and an index named by the environment; staged by the limits cut from the arm, and by the tree written with no index · none
 New arm: .githooks/pre-push.test.sh · covers AC4 AC5 · a branch push over a limit, one below the tip, a clean push, a deletion, and a verb that exits 2; staged by the block cut, and by the listing limited to the default branch · none
-New arm: tools/unattended/unattended.test.sh · covers AC6 · the stub bar of the in-place fixture records `GATE_PUSH_BASE`, read after one close in each mode; staged by the line cut, and by the line moved above the fork · FLOOR_ASSERTIONS up by the added assertions
+New arm: tools/unattended/unattended.test.sh · covers AC6 · the stub bar of the in-place fixture records `GATE_PUSH_BASE`, read after one close in each mode; staged by the line cut, and by the line moved above the fork · FLOOR_ASSERTIONS and FLOOR_SHARD_7, each up by the two added assertions
 
 ## 8. Open questions
 
@@ -250,6 +252,10 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft, from `2026-12-23-prompt-TOOL-aSingleRefusal-1-brief`.
+- rev-2 · 2026-12-23 · §4 At the commit, Files touched · AC6 · §7 · folds two deviation records, with no design change:
+  `2026-12-23-build-TOOL-aSingleRefusal-2-deviation-1` (a first commit is not graded by the message arm) and
+  `2026-12-23-build-TOOL-aSingleRefusal-2-deviation-2` (the driver's one added line is measured from where this build
+  started). Files touched and the driver suite's two floors read as the build commit `8ae471a99d` left them.
 
 ## 10. Reuse audit
 
