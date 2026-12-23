@@ -7253,6 +7253,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "checkWordStart",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "checkWriteClass",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -30328,6 +30333,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "readCommandWalk",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "readCommonDir",
       "kind": "function",
       "file": "tools/runtime/gate-guard.js"
@@ -30521,6 +30531,11 @@
       "id": "readLine",
       "kind": "function",
       "file": "tools/runtime/gate-guard.js"
+    },
+    {
+      "id": "readLineEnd",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "readLiveSlugs",
@@ -59181,6 +59196,11 @@
       "id": "scan_view_guard",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "scan_walk_spellings",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
       "id": "scan_words",

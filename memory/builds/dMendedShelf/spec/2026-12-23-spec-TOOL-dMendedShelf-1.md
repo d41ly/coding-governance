@@ -1,11 +1,16 @@
 # TOOL-dMendedShelf-1 — the shell-write scan reads comments, escapes and here-strings before it pairs quotes
 
-**Status:** INPROGRESS · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-dBoundRoles-94
+**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-dBoundRoles-94
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-dMendedShelf-1-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-1-acceptance-ledger.md) | journal | — |
+| [2026-12-23-build-TOOL-dMendedShelf-1-deviation-1.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-deviation-1.md) | deviation | — |
+| [2026-12-23-build-TOOL-dMendedShelf-1-deviation-2.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-deviation-2.md) | deviation | — |
+| [2026-12-23-build-TOOL-dMendedShelf-1-deviation-3.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-deviation-3.md) | deviation | — |
+| [2026-12-23-build-TOOL-dMendedShelf-1-deviation-4.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-deviation-4.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md) | research | TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11 |

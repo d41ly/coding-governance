@@ -33,9 +33,9 @@
 /** The longest command text a refusal repeats. */
 const SHOWN_TEXT_CAP = 200
 
-/** The quoted-text view with comments blanked, length kept; the expression is scanCommandHeads' own. */
+/** The quoted-text view, length kept; its walk blanks a comment where it stands, as scanCommandHeads reads it (TOOL-dMendedShelf-1). */
 function buildLeakView(text, sg) {
-  return sg.buildCommandView(text).replace(/(^|[\s;&|()<>])#[^\n]*/g, (w, p) => p + ' '.repeat(w.length - p.length))
+  return sg.buildCommandView(text)
 }
 
 /** The segments of <text> as scanCommandHeads splits them, `{ text, view, at }`, the blank ones dropped. */

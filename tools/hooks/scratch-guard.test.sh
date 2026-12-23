@@ -2053,6 +2053,65 @@ SW86
   check_program_rows "BR86 the spelling family" "$TMP/sw86.out"
 }
 scan_shell_spellings
+# ---- TOOL-dMendedShelf-1: the walk reads a comment, an escape and a here-string before quotes pair. One ---
+# ---- node program holds one SW94 row per spelling of the spec's probe table, and one for the ANSI-C `$'` --
+# ---- quote the unit's replay found (its deviation record), each a write of a path outside ----------------
+# ---- gov-researcher's none class: scanWriteTargets must name it, and checkShellWrites over the write gate's -
+# ---- fixture must deny naming it. The heads row reads the bar runner behind a comment's apostrophe, and the -
+# ---- body rows read readHeredocBodies. Against the BASE hook (blob f35df1aa) every scan and deny row but ----
+# ---- finding 4's here-string reads none, the heads row reads no head, and the arithmetic, comment and quoted -
+# ---- opener rows read a body; the real heredoc row is BASE's own answer, pinned. Not checked: a spelling ----
+# ---- the table does not name, and the main loop, which checkShellWrites never judges. ----------------------
+scan_walk_spellings() {
+  cat > "$TMP/sw94.js" <<'SW94'
+const [hook, top, product] = process.argv.slice(2)
+const g = require(hook)
+const rows = [
+  ['SW94 finding 1: a Bash comment apostrophe, then cp', 'Bash', "# don't\ncp a TGT"],
+  ['SW94 finding 1: a Bash comment apostrophe, then a redirect', 'Bash', "# don't\necho x > TGT"],
+  ['SW94 finding 1: a PowerShell block comment apostrophe, then Set-Content', 'PowerShell', "<# it's #>\nSet-Content TGT x"],
+  ['SW94 finding 2: a PowerShell here-string holding an apostrophe, piped to Set-Content', 'PowerShell', "@'\ndon't\n'@ | Set-Content TGT"],
+  ['SW94 finding 2: a PowerShell backtick-escaped quote, then a redirect', 'PowerShell', '"a`"b" > TGT'],
+  ['SW94 finding 3: a trailing Bash comment apostrophe, then sed -i', 'Bash', "ls # don't\nsed -i s/a/b/ TGT"],
+  ['SW94 finding 3: an escaped apostrophe outside quotes, then a redirect', 'Bash', "echo it\\'s > TGT"],
+  ['SW94 finding 3: the quote-escape-quote idiom, then sed -i', 'Bash', "grep 'it'\\''s' f\nsed -i s/a/b/ TGT"],
+  ['SW94 the ANSI-C quote: an escaped apostrophe inside $\'\', then a redirect', 'Bash', "echo $'it\\'s' > TGT"],
+  ['SW94 finding 3: a PowerShell comment apostrophe, then Set-Content', 'PowerShell', "# don't\nSet-Content TGT x"],
+  ['SW94 finding 4: a here-string, then cp', 'Bash', 'grep -q a <<<word\ncp a TGT'],
+  ['SW94 finding 4: an arithmetic shift, then cp', 'Bash', '(( n = 1<<k ))\ncp a TGT'],
+  ['SW94 finding 5 and 9: a PowerShell path ending in a backslash, then a WriteAllText call', 'PowerShell', 'ls "C:\\x\\"; [IO.File]::WriteAllText(\'TGT\',\'x\')'],
+]
+const target = `${product}/sw94.py`
+let n = 0
+for (const [name, tool, spelling] of rows) {
+  const cmd = spelling.split('TGT').join(target)
+  let got
+  try { got = g.scanWriteTargets(cmd, '', tool).map((t) => t.value) } catch (e) { got = [String(e)] }
+  console.log(`${got.includes(target) ? 'ok  ' : 'FAIL'} ${name} (${tool}): scanWriteTargets names the target${got.includes(target) ? '' : ` (read ${JSON.stringify(got)})`}`)
+  try { got = g.checkShellWrites(cmd, { tool_name: tool, cwd: top, agent_type: 'gov-researcher', session_id: 'sgtest-o1' }, {}) } catch (e) { got = { threw: String(e) } }
+  const ok = Boolean(got && got.deny && got.deny.toLowerCase().includes(`/${target}`))
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${tool}): gov-researcher is denied naming the target${ok ? '' : ` (read ${JSON.stringify(got)})`}`)
+  n += 2
+}
+const heads = g.scanCommandHeads(`# don't\nbash ${product}/run-gates.sh`, 0, { reserved: true }).map((c) => c.head)
+const runner = heads.some((h) => h.split('/').pop() === 'run-gates.sh')
+console.log(`${runner ? 'ok  ' : 'FAIL'} SW94 finding 8: the bar runner behind a comment apostrophe is read as a head${runner ? '' : ` (read ${JSON.stringify(heads)})`}`)
+const bodies = [
+  ['SW94 body: an arithmetic shift opens none', '(( n = 1<<k ))\ncp a b', '[]'],
+  ['SW94 body: an opener inside quotes opens none', 'echo "<<EOF"\nx\nEOF', '[]'],
+  ['SW94 body: an opener inside a comment opens none', '# cat <<EOF\nx\nEOF', '[]'],
+  ['SW94 body: a real heredoc keeps the BASE shape', "cat <<EOF\nbody 'q\nEOF\ncp a b", '[{"open":4,"from":10,"to":17,"quoted":false}]'],
+]
+for (const [name, cmd, want] of bodies) {
+  const read = JSON.stringify(g.readHeredocBodies(cmd))
+  console.log(`${read === want ? 'ok  ' : 'FAIL'} ${name}${read === want ? '' : ` (read ${read}, want ${want})`}`)
+}
+console.log(`rows ${n + 1 + bodies.length}`)
+SW94
+  node "$TMP/sw94.js" "$HOOK" "$SG_CWD_WT" "$SGP" > "$TMP/sw94.out" 2>&1
+  check_program_rows "SW94 the walk's spellings" "$TMP/sw94.out"
+}
+scan_walk_spellings
 # ---- TOOL-dBoundRoles-87: the reserved words. One node program reads the exported list and, per entry, --
 # ---- calls checkShellWrites over the write gate's fixture: a deny of its spelling, W being a `sed -i` of a
 # ---- path outside the role's class, and the admit twin, where the word is an argument. A list entry with -

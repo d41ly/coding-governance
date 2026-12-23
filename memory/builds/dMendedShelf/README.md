@@ -63,13 +63,13 @@ triage are recorded under `prompts/`.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 11 unit(s) · node d · opened 2026-12-23 · streams tooling
+**Build status:** OPEN · 11 unit(s) · node d · opened 2026-12-23 · streams tooling
 ids TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dMendedShelf-1 — the shell-write scan reads comments, escapes and here-strings before it pairs quotes](spec/2026-12-23-spec-TOOL-dMendedShelf-1.md) | 1 | 2 | INPROGRESS | rev-2 | 2026-12-23 |
+| [TOOL-dMendedShelf-1 — the shell-write scan reads comments, escapes and here-strings before it pairs quotes](spec/2026-12-23-spec-TOOL-dMendedShelf-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
 | [TOOL-dMendedShelf-10 — the tier2-review prompts keep the tokens their readers join on, and the suite reaches its floor](spec/2026-12-23-spec-TOOL-dMendedShelf-10.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-23 |
 | [TOOL-dMendedShelf-11 — the foreign-prefix parity suite declares every row that runs whole](spec/2026-12-23-spec-TOOL-dMendedShelf-11.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-23 |
 | [TOOL-dMendedShelf-3 — the check-wiring self-test's red arms re-grounded on the shipped fragments and the receipt resolver](spec/2026-12-23-spec-TOOL-dMendedShelf-3.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-23 |
@@ -82,7 +82,7 @@ ids TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShel
 | [TOOL-dMendedShelf-2 — the scratch-guard self-test's red arms re-grounded on the hook as it stands, and its unbound `sgg_rc` fixed](spec/2026-12-23-spec-TOOL-dMendedShelf-2.md) | 2 | 2 | OPEN | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 4 bound to this build, across 2 record folder(s).
+Records: 9 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -112,5 +112,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-23-prompt-TOOL-dMendedShelf-1-revision.md`, `2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md` and 2 more under prompts/ |
+| deviation | `2026-12-23-build-TOOL-dMendedShelf-1-deviation-4.md`, `2026-12-23-build-TOOL-dMendedShelf-1-deviation-3.md` and 2 more under build/ |
+| logs | `2026-12-23-build-TOOL-dMendedShelf-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/dMendedShelf/card` |
 <!-- /gen:build-routes -->
