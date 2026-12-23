@@ -191,7 +191,8 @@ over a malformed file whose last valid revision sets 6, render the mirror and re
 helper reading the fresh mirror that does not answer the lowered value;
 `limit-settings-render` commits two policy values and runs `policy.py settings`;
 `limit-settings-trailer` (TOOL-aLighterUnit-4) changes and removes the charter's commit trailer and reds a
-render or a check of `attribution.commit` that misses it, or that loses a planted key; the seven `limit-hook-`
+render or a check of `attribution.commit` that misses it, or that loses a planted key, and
+`settings-after-charter` reds a settings row that does not name a later stage than the charter's; the seven `limit-hook-`
 cases copy the roles kit's spawn-guard.js and the hooks kit's scratch-guard.js beside a copy of this kit, so rule 7 reads
 the fixture's own limit, and judge each call by its exit code and the text its criterion names;
 `limit-hook-writer-split` (TOOL-dGroundRules-18) runs the workflows kit's build-harness template,
@@ -4339,6 +4340,25 @@ def run_legacy_present(name):
          "withheld from installs" if UNSCANNED_LIST in withheld else wseen)])
 
 
+def run_settings_stage(name):
+    """`settings-after-charter` (TOOL-aLighterUnit-4): this kit's `[[generated]]` row for `.claude/settings.json`
+    names a later `stage` than the playbook kit's `[[regenerate]]` row that writes `AGENTS.md`, whose commit
+    trailer it renders; the items of one stage run at once. A descriptor that does not read, or that holds
+    not exactly one such row with a stage, is a WRONG. It does not check that a landing honours the stages."""
+    target, charter = "/".join(SETTINGS_FILE), "AGENTS.md"
+    try:
+        own = tomllib.loads((KIT / "kit.toml").read_text(encoding="utf-8")).get("generated", [])
+        book = tomllib.loads((resolve_kit_dir("playbook", "render_playbook.py", KIT) / "kit.toml")
+                             .read_text(encoding="utf-8")).get("regenerate", [])
+    except (OSError, LookupError, tomllib.TOMLDecodeError) as exc:
+        return print_checks(name, [(name, "the two descriptors", False, f"{type(exc).__name__}: {exc}")])
+    after = [r.get("stage") for r in own if r.get("path") == target]
+    before = [r.get("stage") for r in book if charter in r.get("writes", [])]
+    held = len(after) == len(before) == 1 and all(isinstance(s, int) for s in after + before) and after[0] > before[0]
+    return print_checks(name, [("the stages", f"{target} renders after {charter}", held,
+                                f"{target} at stage {after}, {charter} at stage {before}")])
+
+
 # ---- reader coverage (TOOL-dGroundRules-8) -----------------------------------------------------
 
 RC_KEY, RC_OWNER = "fixture.planted", "bPlanted"
@@ -7897,6 +7917,7 @@ CASES = [
     ("legacy-homes", None, run_legacy_homes),  # an outcome case: one planted repository per case
     ("legacy-homes-main-dropped", None, run_legacy_main_dropped),  # the base is the merge-base, not the tip
     ("legacy-homes-present", None, run_legacy_present),  # gov's registry registers the list at its home, and no kit holds it
+    ("settings-after-charter", None, run_settings_stage),  # the settings render's stage against the charter's
     ("reader-coverage", None, run_reader_coverage),  # an outcome case: one planted repository per case
     ("reader-coverage-relocated", None, run_reader_relocated),  # the kits at a tool root unlike gov's
     ("reader-coverage-declared", None, run_reader_declared),  # a key read only outside the scan, declared in the list

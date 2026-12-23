@@ -3648,6 +3648,8 @@ for m in childU childA _lu4h _lu4r; do
     hasnt_ "LU4 AC5 $m: ...and the prompt holds no '$_n'" "${!m}" "$_n"
   done
 done
+# The opening the verbs guide and the build Skill route on: an untyped builder's drop, and never a stop of the run.
+has "LU4 M3 the untyped builder names a unit to drop by WONTDO:" "$childU" 'with a `why` that opens `WONTDO:`'
 _ff2b=$(mktemp); git -C "$ROOT" cat-file -p 763faf6e4244cd3295c724076fc75358601a125e > "$_ff2b" 2>/dev/null
 _ff2n=${OC_CT/'"divergence":"hand-back",'/}
 # a trace's prompt and options, one prompt line each, without the write-set rule's lines, the checklist line, the
@@ -4511,7 +4513,14 @@ same   "LU2 AC1 only the unit of order 1 gets a writer" "$(read_writers_lu2 "$o"
 has    "LU2 AC1 the hand-out names each held unit and what it waits for" "$o" '"later":[{"id":"A-tBFix-2","order":2,"waitsFor":["A-tBFix-1"]},{"id":"A-tBFix-3","order":3,"waitsFor":["A-tBFix-1","A-tBFix-2"]}]'
 has    "LU2 AC1 ...and so does one log line" "$o" 'log:later: 2 unit(s) held back with no spec yet — A-tBFix-2 waits for A-tBFix-1; A-tBFix-3 waits for A-tBFix-1, A-tBFix-2'
 has    "LU2 AC4 nextAction says to call again with inFlight" "$o" 'one main-loop Workflow call per unit. Then, each time a unit is dispatched or becomes terminal and nothing is being built in the run'"'"'s own tree, read'
-has    "LU2 AC4 ...naming the argument" "$o" 'call this harness fresh with `inFlight`, so the units of `later` that are due get their specs."'
+has    "LU2 AC4 ...naming both arguments, and no round with the audit off" "$o" 'call this harness fresh with `inFlight` and `deferred`, so the units of `later` that are due get their specs."'
+hasnt_ "LU2 M2 with the audit off the call again is told nothing of an audit" "$o" '`auditIds`'
+has    "LU2 L1 the writer is told every caller that commits" "$(grep '^prompt:spec-write:' <<<"$o")" 'or the caller when it pinned `subjects` or passed `commitSpecs: false`.'
+# H1: a unit set aside holds back no unit whose parents come from `order`, and still holds one that names it.
+o=$(run_wf "$(build_args_lu2 '"deferred":["A-tBFix-2"],' "$LU2_S1"',"planState":"DONE"' "$LU2_S2" '')" "$LU2_R")
+has    "LU2 H1 a deferred unit of a lower order holds nothing back" " $(read_writers_lu2 "$o")" " A-tBFix-3 "
+o=$(run_wf "$(build_args_lu2 '"deferred":["A-tBFix-2"],' "$LU2_S1"',"planState":"DONE"' "$LU2_S2" ',"parents":["A-tBFix-2"]')" "$LU2_R")
+has    "LU2 H1 ...and one named in \`parents\` still does" "$o" '"later":[{"id":"A-tBFix-3","order":3,"waitsFor":["A-tBFix-2"]}]'
 # AC2: a parent in flight, then a parent DONE beside one in flight.
 o=$(run_wf "$(build_args_lu2 '"inFlight":["A-tBFix-1"],' "$LU2_S1" '' '')" "$LU2_R")
 same   "LU2 AC2 a unit whose parent is in flight gets a writer" "$(read_writers_lu2 "$o")" "A-tBFix-1 A-tBFix-2 "
@@ -4554,11 +4563,15 @@ LU2_IN="${LU2_R%\}}"
 rec CONVERGING >/dev/null
 o=$(run_wf "$(build_args_lu2 "$LU2_AUD$LU2_NO" "$LU2_S1"',"planState":"DONE"' "$LU2_S2" '')" "$LU2_IN,\"workflow\":$DL20_CONV,\"record\":$_rec}")
 has    "LU2 AC5 the roster beside a running review skips a DONE unit" "$o" '"roster":[{"id":"A-tBFix-2"'
+has    "LU2 L4 ...and that return names the unit it skipped" "$o" '"skippedTerminal":["A-tBFix-1"]'
+has    "LU2 M2 with the audit on the call again passes a round and its ids" "$o" 'the next round no call of this build has used, as `auditIds` the units of `later`'
 has    "LU2 AC1 ...names the held unit" "$o" '"later":[{"id":"A-tBFix-3","order":3,"waitsFor":["A-tBFix-2"]}]'
 has    "LU2 AC4 ...and says to call again" "$o" 'while the fold and its rounds go on. Then, each time a unit is dispatched'
 review_out 0 1 1 >/dev/null; rec CONVERGED >/dev/null
 o=$(run_wf "$(build_args_lu2 "$LU2_AUD" "$LU2_S1"',"planState":"DONE"' "$LU2_S2" '')" "$LU2_IN,\"workflow\":$_review_out,\"record\":$_rec,\"dispose\":"'{"disposed":true,"standing":[],"promoted":1,"folded":0,"promotedIds":["A-tBFix-4"],"edges":[],"placements":[{"unit":"A-tBFix-4","repairs":"none","order":3}],"summary":"d"}}')
 has    "LU2 AC1 a repair of none may not sit on a held unit's order" "$o" 'was not placed beside the unit it repairs: A-tBFix-4 at order 3'
+o=$(run_wf "$(build_args_lu2 "$LU2_AUD" "$LU2_S1"',"planState":"DONE"' "$LU2_S2" '')" "$LU2_IN,\"workflow\":$_review_out,\"record\":$_rec,\"dispose\":"'{"disposed":true,"standing":[],"promoted":1,"folded":0,"promotedIds":["A-tBFix-4"],"edges":[],"placements":[{"unit":"A-tBFix-4","repairs":"A-tBFix-3","order":4}],"summary":"d"}}')
+hasnt_ "LU2 L2 a repair of a held unit is placed beside it" "$o" 'was not placed beside the unit it repairs'
 # Every unit DONE under an audit that promoted one: the act still owed is handed out, not the empty return.
 o=$(run_wf "$(build_args_lu2 "$LU2_AUD" "$LU2_S1"',"planState":"DONE"' "$LU2_S2"',"planState":"DONE"' "$LU2_S3"',"planState":"DONE"')" "$LU2_IN,\"workflow\":$_review_out,\"record\":$_rec,\"dispose\":"'{"disposed":true,"standing":[],"promoted":1,"folded":0,"promotedIds":["A-tBFix-4"],"edges":[],"placements":[{"unit":"A-tBFix-4","repairs":"none","order":4}],"summary":"d"}}')
 has    "LU2 AC5 unattended, every unit DONE and one promoted: its audit is still ordered" "$o" '"nextAction":"AUDIT the promoted specs'
@@ -4576,6 +4589,12 @@ has    "LU3 AC3 ...and nextAction opens with the records commit" "$o" "$LU3_ACT"
 has    "LU3 AC3 ...and the authored unit stands in the roster with no path yet" "$o" '"roster":[{"id":"A-tBFix-1","order":1,"specPath":""'
 o=$(run_wf "$(build_args_lu2 '"commitSpecs":false,' "$LU2_S1" "$LU2_S2" "$LU2_S3")" "$LU2_R")
 has    "LU3 AC3 false with nothing authored: nextAction is the sentence it was" "$o" "$LU2_BASE"
+# M7: attended mode grades the roster it hands out, never a held unit, whose spec is not written yet.
+o=$(run_wf "$(build_args_lu2 '"mode":"attended",' ',"planState":"MISSING"' ',"planState":"MISSING"' ',"planState":"MISSING"')" "$LU3_R")
+hasnt_ "LU2 M7 attended, a held MISSING unit refuses nothing" "$(grep '^THROW' <<<"$o")" 'THROW'
+same   "LU2 M7 ...the roster is the unit specced alone" "$(sed -n 's/^RESULT .*"roster":\(\[[^]]*\]\).*/\1/p' <<<"$o" | grep -o '"id":"[^"]*"')" '"id":"A-tBFix-1"'
+has    "LU2 M7 ...the two others are held" "$o" '"later":[{"id":"A-tBFix-2","order":2,"waitsFor":["A-tBFix-1"]},{"id":"A-tBFix-3","order":3,"waitsFor":["A-tBFix-1","A-tBFix-2"]}]'
+has    "LU2 M7 ...and nextAction says to call again" "$(sed -n 's/^RESULT .*"nextAction":"\([^"]*\)".*/\1/p' <<<"$o")" '`inFlight`'
 for lu3 in '' '"commitSpecs":true,'; do
   o=$(run_wf "$(build_args_lu2 "$lu3" '' '' '')" "$LU3_R")
   has    "LU3 AC3 [${lu3:-absent}]: the commit agent starts" "$o" 'agent:commit'
@@ -4783,7 +4802,10 @@ check_refused_lu2 "$(build_args_lu2 '"commitSpecs":false,"specAudit":"2026-09-20
 # RAISED 1233 -> 1249 by TOOL-aLighterUnit-4: the 16 its `LU4` rows execute, four on each of four prompts; the
 # older rows it moved keep their count. Measured by running those rows alone against the render. The whole suite
 # was not run: the pass that wrote it runs no suite.
-FLOOR_ASSERTIONS=1249
+# RAISED 1249 -> 1261 by TOOL-aLighterUnit-4's fix pass: its 11 new `LU2` rows, two each on H1 and M2, four on M7
+# and one each on L1, L2 and L4, and the `LU4 M3` row; the older row it moved keeps its count. Measured by running
+# those groups alone against the render. The whole suite was not run: the pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=1261
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

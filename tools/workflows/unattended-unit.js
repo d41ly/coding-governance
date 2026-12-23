@@ -55,9 +55,9 @@
 // `roles` IS OPTIONAL (TOOL-aOrientedCast-4), and its one legal key is `builder`, the catalogue's agent
 // type for this stage, which the parent forwards in `dispatch.args`. Given, the agent spawns as that
 // type, its prompt carries one sentence naming it, leaves out the reading craft the builder role
-// carries, and HANDS A DIVERGENCE BACK instead of ordering a spec rev bump: the builder makes one spec
-// edit, the status flip, and returns `why` opening `DIVERGENCE:`, which the return's `diverged` field
-// carries so a caller branches on a field and has the spec writer revise the spec. Absent, the prompt
+// carries, and HANDS A DIVERGENCE BACK instead of ordering a spec rev bump: the builder edits no part
+// of the spec, its status header included, and returns `why` opening `DIVERGENCE:`, which the return's
+// `diverged` field carries so a caller branches on a field and has the spec writer revise the spec. Absent, the prompt
 // and the spawn options are byte-identical to the file without it, and a log line says it is untyped.
 // The shape is a COPY of the review harness's `workerType` test, because the parent's guard does not
 // travel to a child a caller composes args for; the protocol-parity leg holds the copies to one.
@@ -199,7 +199,7 @@ const PROMPTS = {
     "slots": []
   },
   "harness.unattended-unit.close-untyped": {
-    "text": "Leave this unit's status header alone: the main loop sets it to CLOSED in its next records commit. Where the unit should be WONTDO, commit nothing and say why in `why`.",
+    "text": "Leave the status word of this unit's header alone: the main loop sets it to CLOSED in its next records commit. A rev bump for a divergence is still yours. Where the unit should be WONTDO, commit nothing and return committed:false with a `why` that opens `WONTDO:` and gives the reason.",
     "slots": []
   },
   "harness.unattended-unit.craft-recorded": {

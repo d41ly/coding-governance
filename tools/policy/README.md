@@ -876,6 +876,9 @@ case is what reds a list deleted or unregistered on gov's tree. The second reads
 `ships = false` disagrees either way with the registry's `[[exempt]]` paths, an exempt directory
 covering every enforcer under it, and a registry that exempts no census enforcer.
 
+`settings-after-charter` (TOOL-aLighterUnit-4) reads this kit's descriptor and the playbook kit's, and reds a
+settings row whose stage is not later than that of the row writing `AGENTS.md`.
+
 `census-adopter-receipt` (TOOL-dGroundRules-22) is an outcome case over one scratch repository: a
 planted receipt whose `kits` names `policy`, `memory-tree` and `kickoff-manifest` and whose `prefix`
 is not gov's tool root, each of those kits' census enforcers at its `installed` path, and no

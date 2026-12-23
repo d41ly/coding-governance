@@ -56803,6 +56803,11 @@
       "file": "tools/runtime/session_binding.py"
     },
     {
+      "id": "run_settings_stage",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
       "id": "run_settle",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"

@@ -363,15 +363,18 @@ the files it is about to commit and acts on the list first, so what it finds nee
 
 It writes a spec only for a unit that is DUE (TOOL-aLighterUnit-2). A unit with a spec is never held back;
 one without is due once each of its parents is started, that is, its `planState` opens with `DONE` or its
-id stands in `inFlight`. Two optional arguments say so:
+id stands in `inFlight`. A deferred unit does not hold back a unit whose parents come from `order`. Three
+optional arguments say so:
 
 | Argument | What it is | Absent |
 |---|---|---|
 | `inFlight` | the ids of the units being built: the `in flight:` part of the `start:` line, or in attended mode the units whose status is INPROGRESS | no unit is in flight, so a unit may be held longer than needed |
+| `deferred` | the ids of the units whose status column in `--plan` reads DEFERRED; a `units[].parents` list naming one still holds its unit back | no unit is set aside, so one ordered after a deferred unit stays held |
 | `units[].parents` | the ids the unit's scope row in the build README names; an empty list makes it due at once | every unit of a lower integer `order`, and none for a unit with no `order` |
 
 The hand-out's `later` holds one `{ id, order, waitsFor }` per held unit, and `nextAction` then ends on when
-to call again. Under a declared audit that call passes the next `round` and the new ids as `auditIds`. A list
+to call again. Under a declared audit that call passes as `round` the next round no call of the build has
+used, and as `auditIds` the due units that get their specs in it, and `nextAction` says so. A list
 of another shape, an id the roster lacks, an `auditIds` entry naming a held unit, and parents that form a
 cycle are each refused by name before any agent. A unit whose `planState` opens with `DONE` stands in
 `skippedTerminal` and never in `roster`, in either mode.

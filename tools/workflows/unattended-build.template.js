@@ -639,7 +639,7 @@ const PROMPTS = {
     "slots": []
   },
   "harness.unattended-build.spec-each": {
-    "text": "For each: if a conforming spec already carries that id, leave it alone and count it in alreadyPresent. Otherwise author it{template}, and give its status header the `order` verb this roster names. {criteria}AUTHOR ONLY — DO NOT COMMIT, and do not run the build-index generator. You are one of several writers running at once: one committer commits once after all of you return and regenerates the index once: this program's commit stage, or the caller when it pinned `subjects`.\nA writer that commits contends with its siblings on one git index, which is the experiment this repository has NOT run. Before you return, run `{driver} --check-specs {slug} {ids}` in {repo}. It prints each refusal `--dispatch` would make from your specs, in its own words; fix every one naming a unit of yours, and name any other in your summary. NAME every unit you could not spec, in `refused`, with the reason in your summary. Name every unit in `authored`, `alreadyPresent` and `refused` by its unit id, exactly as this roster spells it, never by a path.\n{template}\n{criteria}\n{driver}\n{slug}\n{ids}\n{repo}",
+    "text": "For each: if a conforming spec already carries that id, leave it alone and count it in alreadyPresent. Otherwise author it{template}, and give its status header the `order` verb this roster names. {criteria}AUTHOR ONLY — DO NOT COMMIT, and do not run the build-index generator. You are one of several writers running at once: one committer commits once after all of you return and regenerates the index once: this program's commit stage, or the caller when it pinned `subjects` or passed `commitSpecs: false`.\nA writer that commits contends with its siblings on one git index, which is the experiment this repository has NOT run. Before you return, run `{driver} --check-specs {slug} {ids}` in {repo}. It prints each refusal `--dispatch` would make from your specs, in its own words; fix every one naming a unit of yours, and name any other in your summary. NAME every unit you could not spec, in `refused`, with the reason in your summary. Name every unit in `authored`, `alreadyPresent` and `refused` by its unit id, exactly as this roster spells it, never by a path.\n{template}\n{criteria}\n{driver}\n{slug}\n{ids}\n{repo}",
     "slots": [
       "template",
       "criteria",
@@ -752,6 +752,11 @@ function renderHarnessPrompt(key, slots) {
 //                                                   //   authored specs to the caller, whose records commit
 //                                                   //   carries them. Refused beside `specAudit`, which
 //                                                   //   reads them at HEAD. ABSENT = this program commits
+//   inFlight: [<unit id>],                          // optional (TOOL-aLighterUnit-2): the units being built,
+//                                                   //   which hold no later unit back. ABSENT = none
+//   deferred: [<unit id>],                          // optional (TOOL-aLighterUnit-4): the units whose status
+//                                                   //   `--plan` prints DEFERRED, left out of the parents a
+//                                                   //   unit takes from `order`. ABSENT = none
 //   roles: { <stage key>: "<agent type>" }          // optional (TOOL-aOrientedCast-4): the catalogue's
 //                                                   //   harness arguments. Keys: specWriter, committer,
 //                                                   //   disposal (spawned here as that type), builder
@@ -944,6 +949,7 @@ const subjectRound = a.subjectRound === undefined ? roundNo : a.subjectRound
 const subject = slug + '-spec-set-r' + subjectRound
 const auditIds = a.auditIds === undefined ? [] : a.auditIds
 const inFlight = a.inFlight === undefined ? [] : a.inFlight // graded beside `deriveLaterUnits`
+const deferred = a.deferred === undefined ? [] : a.deferred // graded there too
 // TOOL-dFoldedAudit-3 S1 - THREE STATES, and absent is today's path byte for byte, because a run
 // preflighted before SPEC_FOLD_CUTOFF finishes under the old rule and a caller that predates this arg
 // composes none. That default fails loud the right way round: a post-cutoff run that forgets the arg
@@ -1351,9 +1357,11 @@ const allUnits = units.slice().sort(function (x, y) {
 // it. A unit is started when its `planState` opens with DONE or its id stands in `inFlight`; a unit with a
 // spec, or a started one, is never held; any other is due once each of its parents is started. Its parents
 // are its own `parents` list, an empty one included, else every unit of a lower integer `order`, else none.
+// TOOL-aLighterUnit-4 - `setAside`, the caller's `deferred`, is left out of the parents taken from `order`, as the
+// driver's order gate skips a deferred sibling. A `parents` list naming one still holds its unit back.
 // One `{ id, order, waitsFor }` per held unit, `waitsFor` naming the parents not started yet.
-// WHAT IT CANNOT SEE: a caller that leaves `inFlight` out holds a unit longer than needed, never too short.
-function deriveLaterUnits(list, started) {
+// WHAT IT CANNOT SEE: a caller that leaves `inFlight` or `deferred` out holds a unit longer than needed, never too short.
+function deriveLaterUnits(list, started, setAside) {
   const checkWaiting = function (id) { return started.indexOf(id) === -1 }
   return list
     .filter(function (u) { return !u.specPath && checkWaiting(u.id) })
@@ -1361,12 +1369,13 @@ function deriveLaterUnits(list, started) {
       const parents = u.parents !== undefined ? u.parents : list
         .filter(function (p) { return Number.isInteger(p.order) && Number.isInteger(u.order) && p.order < u.order })
         .map(function (p) { return p.id })
+        .filter(function (id) { return setAside.indexOf(id) === -1 })
       return { id: u.id, order: u.order, waitsFor: parents.filter(checkWaiting) }
     })
     .filter(function (l) { return l.waitsFor.length })
 }
-// The two arguments, refused by name before any agent: a list of ids, and of ids this roster holds.
-for (const [what, ids] of [['`inFlight`', inFlight]].concat(allUnits
+// The three arguments, refused by name before any agent: a list of ids, and of ids this roster holds.
+for (const [what, ids] of [['`inFlight`', inFlight], ['`deferred`', deferred]].concat(allUnits
   .filter(function (u) { return u.parents !== undefined })
   .map(function (u) { return ['the `parents` of ' + u.id, u.parents] }))) {
   if (!Array.isArray(ids) || !ids.every(function (id) { return typeof id === 'string' && /^\S+$/.test(id) })) {
@@ -1380,7 +1389,7 @@ for (const [what, ids] of [['`inFlight`', inFlight]].concat(allUnits
 }
 const laterUnits = deriveLaterUnits(allUnits, inFlight.concat(allUnits
   .filter(function (u) { return typeof u.planState === 'string' && checkPlanDone(u.planState) })
-  .map(function (u) { return u.id })))
+  .map(function (u) { return u.id })), deferred)
 const laterIds = laterUnits.map(function (l) { return l.id })
 const laterText = laterUnits.map(function (l) { return l.id + ' waits for ' + l.waitsFor.join(', ') }).join('; ')
 // A CYCLE OF PARENTS NEVER BECOMES DUE. Units are dropped until every one left waits on another one left; a
@@ -1404,10 +1413,14 @@ if (laterUnits.length) log('later: ' + laterUnits.length + ' unit(s) held back w
 // EVERY STAGE BELOW READS `ordered`, the roster without the held units. The check of a disposal's placement
 // alone reads `allUnits`, because a repair must not be placed on a held unit's order.
 const ordered = allUnits.filter(function (u) { return laterIds.indexOf(u.id) === -1 })
+// An audited build's call owes a round of its own: `round` 1 again would re-audit a subject already ended, over
+// every unit of the roster.
 const laterAction = !laterUnits.length ? '' :
   ' Then, each time a unit is dispatched or becomes terminal and nothing is being built in the run\'s own tree, read `' +
-  DRIVER + ' --plan ' + slug + ' --paths` again and call this harness fresh with `inFlight`, so the units of ' +
-  '`later` that are due get their specs.'
+  DRIVER + ' --plan ' + slug + ' --paths` again and call this harness fresh with `inFlight` and `deferred`, so the ' +
+  'units of `later` that are due get their specs.' + (!specAudit ? '' :
+    ' That call passes as `round` the next round no call of this build has used, as `auditIds` the units of ' +
+    '`later` that are due and get their specs in it, and no `subjectRound` and no `subjects`.')
 // A TOP-LEVEL FUNCTION, and not only for tidiness: the codebase map's `kit-js` layer RAISES on a JS
 // file yielding no top-level definition rather than indexing less of it, which is how that layer
 // once went 30-to-3 unseen. Named with `render` from the declared lexicon table; `produce` and

@@ -316,8 +316,8 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   A pass of a unit whose spec is CLOSED or WONTDO is not a sibling: it reserves nothing, and a later pass for such a unit reserves its paths only once its spec is set back to INPROGRESS. A pass of a deferred unit, whose spec reads DEFERRED and whose latest rescope defer row follows every dispatch row naming it, is not a sibling either, until the unit is dispatched again.
   A pass's COMMIT is the one whose `Pass: <unit-id>` trailer names it; a commit with no trailer falls back to
   its subject, and `Pass: none` names no unit. After every cheap refusal and before the claim read it runs the DECLARED spec-token checker, `SPEC_TOKENS_CLI`, over the
-  live tree: the checker's bar join grades LIVE specs, an unattended build closes each unit spec in its
-  own build commit, and this verb is the one point that sees a spec before its unit builds.
+  live tree: the checker's bar join grades LIVE specs, an unattended build closes each unit spec in the
+  records commit after its pass, and this verb is the one point that sees a spec before its unit builds.
   Its packet join checks this build's packet alone, because a red in another build's never refuses here.
   It is started just before the open-pass reader and read after condition 1, because it costs a tree-wide
   scan: it runs beside the reader, a refusal between the two waits for it and discards its answer,
@@ -1476,9 +1476,13 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   hand-out carries no roster, and a fold into a unit no audit read compares against that `rev`.
   The harness writes a spec only for a unit that is DUE: each of its parents is terminal or in flight. A
   unit's parents are the ids its scope row names, passed as `units[].parents`, else every unit of a lower
-  order. Pass `inFlight`, the ids after `in flight:` on the `start:` line. The hand-out's `later` names
+  order. Pass `inFlight`, the ids after `in flight:` on the `start:` line, and `deferred`, the ids whose
+  status column in that `--plan` reads DEFERRED: a deferred unit does not hold back a unit whose parents
+  come from `order`, and one that names it in `parents` stays held. The hand-out's `later` names
   each unit held back and what it waits for. Call the harness again, fresh, once a unit is dispatched or
-  terminal and nothing is being built in the run's own tree. Where no spec audit is declared, pass
+  terminal and nothing is being built in the run's own tree. Under a declared audit that call also passes
+  as `round` the next round no call of this build has used, and as `auditIds` the due units that get their
+  specs in it. Where no spec audit is declared, pass
   `commitSpecs: false` too: the harness then leaves the specs it orders to the next records commit, and
   its `nextAction` says so. It refuses that value beside `specAudit`.
   The unit harness then builds ONE unit per call from its brief and its spec. The units the `start:` line
@@ -1563,6 +1567,10 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
     A child return carrying `fold` is acted on as it says, in the next records commit, or before `--close`
     where no dispatch follows: launching the spec writer is the act, and waiting on it is not, except
     before `--close`, where the commit carrying the fold lands first.
+    A child returning `committed:false` with a `why` that opens `WONTDO:` found that its unit should be
+    dropped: set that spec's status to WONTDO with the reason and its tail pointer in the next records
+    commit, record it with `--rescope --act retire`, go on to the next unit, and do not dispatch this one
+    again. The spec-writer role writes the tail where the write guard admits only a status edit.
     Any other `committed:false` stops the loop. Nothing refuses the next dispatch for you: the one refusal of an early stop is `build-complete` at `--close`, and its
     escapes are a unit carried forward against an open ask or a recorded `--override build-complete`.
 - **A unit takes two commits**, fix passes aside. The PASS commit, `Pass: <unit-id>`, holds the code, the
@@ -1572,7 +1580,8 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   the rendered indexes. Its subject is `records(<unit>): folded and closed; <next unit> dispatched`. Stage
   its changes before the next `--plan` and `--dispatch`, which read tracked files. Commit it before the next
   pass starts and before the next `pass-tree.sh --merge`, while no pass is being built in the run's own
-  tree. Four cases stand beside it:
+  tree. Cut a direct spawn's framed prompt after this commit, never before it: the commit re-renders the
+  spec's record table, and the spawn guard then refuses the older frame. Four cases stand beside it:
   - a pass in a worktree of its own also gets the merge commit `pass-tree.sh --merge` makes;
   - where a spec audit is declared, the build harness commits the specs itself, because the audit reads
     them at `HEAD`;

@@ -13,7 +13,13 @@
 | [2026-12-23-build-TOOL-aLighterUnit-4-deviation-12.md](../build/2026-12-23-build-TOOL-aLighterUnit-4-deviation-12.md) | deviation | — |
 | [2026-12-23-build-TOOL-aLighterUnit-4-deviation-13.md](../build/2026-12-23-build-TOOL-aLighterUnit-4-deviation-13.md) | deviation | — |
 | [2026-12-23-build-TOOL-aLighterUnit-4-deviation-14.md](../build/2026-12-23-build-TOOL-aLighterUnit-4-deviation-14.md) | deviation | — |
+| [2026-12-23-build-TOOL-aLighterUnit-4-deviation-15.md](../build/2026-12-23-build-TOOL-aLighterUnit-4-deviation-15.md) | deviation | — |
+| [2026-12-23-build-TOOL-aLighterUnit-4-deviation-16.md](../build/2026-12-23-build-TOOL-aLighterUnit-4-deviation-16.md) | deviation | — |
+| [2026-12-23-build-TOOL-aLighterUnit-4-deviation-17.md](../build/2026-12-23-build-TOOL-aLighterUnit-4-deviation-17.md) | deviation | — |
+| [2026-12-23-build-TOOL-aLighterUnit-4-deviation-18.md](../build/2026-12-23-build-TOOL-aLighterUnit-4-deviation-18.md) | deviation | — |
+| [2026-12-23-build-TOOL-aLighterUnit-4-deviation-19.md](../build/2026-12-23-build-TOOL-aLighterUnit-4-deviation-19.md) | deviation | — |
 | [2026-12-23-build-TOOL-aLighterUnit-4-widen-3.md](../build/2026-12-23-build-TOOL-aLighterUnit-4-widen-3.md) | widen | — |
+| [2026-12-23-build-TOOL-aLighterUnit-4-widen-4.md](../build/2026-12-23-build-TOOL-aLighterUnit-4-widen-4.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-1-brief.md) | research | TOOL-aLighterUnit-1 TOOL-aLighterUnit-2 TOOL-aLighterUnit-3 |
 | [2026-12-23-prompt-TOOL-aLighterUnit-4-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-4-2-builder.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-2-builder.md) | log | — |
@@ -22,6 +28,8 @@
 | [2026-12-23-prompt-TOOL-aLighterUnit-4-5-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-5-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-4-6-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-6-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-4-7-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-7-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aLighterUnit-4-8-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-8-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aLighterUnit-4-9-builder.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-9-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-4-fix-1.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-fix-1.md) | journal | — |
 | [2026-12-23-review-TOOL-aLighterUnit-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aLighterUnit-1-diff-review-round1.md) | diff-review | TOOL-aLighterUnit-1 TOOL-aLighterUnit-2 TOOL-aLighterUnit-3 |
 

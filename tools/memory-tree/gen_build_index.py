@@ -4113,8 +4113,9 @@ def cmd_check_coverage(root: str, conf: dict, staged: bool = False, resolve=None
 
     TOOL-dTrueNorth-15 S1: every armed run, refused or green, ends on one count line — the INPROGRESS
     chain specs graded, the chain builds holding one, and every chain build of the view — and at a
-    count of zero the line names the empty population and why. The harness takes each spec OPEN to
-    CLOSED in its build commit, so a silent green there would read as a refusal never applied.
+    count of zero the line names the empty population and why. A spec reads INPROGRESS only from the
+    records commit that dispatches its unit to the records commit after its pass, so outside that window
+    a silent green would read as a refusal never applied.
 
     TOOL-dTrueNorth-16 S21: under `staged` its trigger is the render's. It runs when any staged path
     is a build-index input by `check_index_input`, the carries checker beside the kit included while
@@ -4151,8 +4152,8 @@ def cmd_check_coverage(root: str, conf: dict, staged: bool = False, resolve=None
     count = (f"build-index: coverage — check 29 graded {graded} INPROGRESS chain spec(s) in {holding} of "
              f"{len(value['builds'])} chain build(s) at or after {CARRIES_KEY} {value['cutoff']}")
     if not graded:
-        count += (" — nothing graded: no chain spec is INPROGRESS, and under the unattended harness a spec "
-                  "goes OPEN to CLOSED in its build commit, so this check grades attended builds only")
+        count += (" — nothing graded: no chain spec is INPROGRESS; a spec reads INPROGRESS only from the "
+                  "records commit that dispatches its unit to the records commit after its pass")
     print(count)
     return 1 if refused else 0
 

@@ -49,7 +49,8 @@ answers "which ids exist", never "which units are planned", and a planned unit c
 4. **READY** — none of the above, and §10 Reuse audit is filled where the format requires it.
 
 **Act.** **MISSING → author the spec once the unit is DUE, its parents built or being built, then re-classify;** until
-then it is a scope row of the roster naming its parents. *Authoring a spec is allowed:* the rule that a run may not
+then it is a scope row of the roster naming its parents. A unit `--plan` prints DEFERRED holds back only a unit
+that names it a parent. *Authoring a spec is allowed:* the rule that a run may not
 write its own mandate is about AUTHORIZATION — the mandate authorizes, the spec is the WORK. Write it at the tier
 `memory/guides/SESSION-KICKOFF.md` assigns, same slug and folder.
 **THIN → fill it as a `rev-N` bump on the existing file** with its §9 line, never a second file for a unit that has

@@ -2750,7 +2750,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-build.spec-each"]
 budget = "block"
-text = "For each: if a conforming spec already carries that id, leave it alone and count it in alreadyPresent. Otherwise author it{template}, and give its status header the `order` verb this roster names. {criteria}AUTHOR ONLY — DO NOT COMMIT, and do not run the build-index generator. You are one of several writers running at once: one committer commits once after all of you return and regenerates the index once: this program's commit stage, or the caller when it pinned `subjects`."
+text = "For each: if a conforming spec already carries that id, leave it alone and count it in alreadyPresent. Otherwise author it{template}, and give its status header the `order` verb this roster names. {criteria}AUTHOR ONLY — DO NOT COMMIT, and do not run the build-index generator. You are one of several writers running at once: one committer commits once after all of you return and regenerates the index once: this program's commit stage, or the caller when it pinned `subjects` or passed `commitSpecs: false`."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "The index is one shared file, so a writer that regenerates or commits it fights with every other writer."
 owner = "dWellOiledMachine"
@@ -4633,7 +4633,7 @@ level = 6
 type = "definition"
 scope = ["message.harness.unattended-unit.close-untyped"]
 budget = "line"
-text = "Leave this unit's status header alone: the main loop sets it to CLOSED in its next records commit. Where the unit should be WONTDO, commit nothing and say why in `why`."
+text = "Leave the status word of this unit's header alone: the main loop sets it to CLOSED in its next records commit. A rev bump for a divergence is still yours. Where the unit should be WONTDO, commit nothing and return committed:false with a `why` that opens `WONTDO:` and gives the reason."
 help = "A unit that was dropped needs its reason on record, or the next reader takes it for one that was forgotten."
 owner = "dWellOiledMachine"
 

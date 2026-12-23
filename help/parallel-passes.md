@@ -85,17 +85,21 @@ unit is one row of scope in the authored table of the build's README, between th
 | 3 | TOOL-x-3 | TOOL-x-1 | the report reads the new field |
 ```
 
-The build harness holds back a unit that is not due. Two optional arguments tell it what is:
+The build harness holds back a unit that is not due. A deferred unit does not hold back a unit whose parents
+come from the order. Three optional arguments tell the harness what is due:
 
 | Argument | What to pass |
 |---|---|
 | `inFlight` | the ids after `in flight:` on the `start:` line. In an attended build, the units whose spec reads INPROGRESS |
+| `deferred` | the ids whose status column in `--plan` reads DEFERRED. A unit that names one in its `Parents` cell still waits |
 | `units[].parents` | the ids in the unit's `Parents` cell. Left out, every unit of a lower order is a parent. An empty list makes the unit due at once |
 
 What the harness returns names each unit it held in `later`, with the units it waits for. Call the harness
-again, fresh, once a unit is dispatched or finished and nothing is being built in the run's own tree. Until
-then `next:` can show such a unit as `(MISSING - spec it first)`. That is no reason to stop: go on with what
-`start:` names. A held unit is not forgotten, because a run cannot close while a planned unit has no spec.
+again, fresh, once a unit is dispatched or finished and nothing is being built in the run's own tree. In a
+build that declares a spec audit, that call also passes `round`, the next round no call has used, and
+`auditIds`, the due units that get their specs in it. Until then `next:` can show a held unit as
+`(MISSING - spec it first)`. That is no reason to stop: go on with what `start:` names. A held
+unit is not forgotten, because a run cannot close while a planned unit has no spec.
 
 ## What a pass may write
 
