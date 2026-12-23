@@ -21,6 +21,7 @@
 | [2026-12-23-prompt-TOOL-dMendedMail-15-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-15-5-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-15-6-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-15-6-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-15-7-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-15-7-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedMail-15-8-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-15-8-spec-writer.md) | log | — |
 
 <!-- /gen:spec-records -->
 

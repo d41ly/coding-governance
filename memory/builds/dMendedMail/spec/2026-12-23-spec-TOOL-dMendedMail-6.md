@@ -1,6 +1,6 @@
 # TOOL-dMendedMail-6 — the termination pending list loses the seven rows its landed builds name, once units 12 to 15 bound what each row parks
 
-**Status:** INPROGRESS · rev-3 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 5 · closes TOOL-dPlacedRequest-110 · ratified 2026-12-23
+**Status:** CLOSED · rev-3 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 5 · closes TOOL-dPlacedRequest-110 · ratified 2026-12-23
 
 <!-- gen:spec-records -->
 
