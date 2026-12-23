@@ -14,6 +14,8 @@
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-2-researcher.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-2-researcher.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-4-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aPunctualDriver-1-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-5-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aPunctualDriver-1-6-builder.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-6-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md) | research | TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-4 TOOL-aPunctualDriver-5 TOOL-aPunctualDriver-6 |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-question.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-question.md) | research | TOOL-aPunctualDriver-3 |
 
