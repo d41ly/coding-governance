@@ -72,7 +72,7 @@ tools/memory-recall/adopt-memory-recall.sh	240	e5bbc4e3fa1814889739855e3a0a03d37
 tools/memory-recall/recall-opened.test.sh	100	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/adopt-memory-tree.sh	642	31a5a0f7477ed368564e784a9276dabd2d1e27f9	widened:2026-12-22-build-TOOL-cFencedWalk-1-widen-1
 tools/memory-tree/check-memory-hygiene.sh	2295	a1aeec9cc260fbcefac44c05e9d767651844b107	widened:2026-12-19-build-DEPL-dBlankedReceipt-5-widen-7
-tools/memory-tree/check-memory-hygiene.test.sh	4052	31a5a0f7477ed368564e784a9276dabd2d1e27f9	widened:2026-12-22-build-TOOL-cFencedWalk-1-widen-1
+tools/memory-tree/check-memory-hygiene.test.sh	4057	d5503fe24baa200da30948426634559299a9b27c	widened:2026-12-23-build-TOOL-dSteadyHold-1-widen-1
 tools/memory-tree/check-method-carriers.sh	223	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/check-method-carriers.test.sh	123	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/memory-tree/check-verdict-epoch.sh	339	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
