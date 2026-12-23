@@ -48,13 +48,13 @@ Run 51049694464, the daily held job at dcfa9270, reds ten self-test suites of th
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 10 unit(s) · node d · opened 2026-12-23 · streams tooling
+**Build status:** INPROGRESS · 10 unit(s) · node d · opened 2026-12-23 · streams tooling
 ids TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 TOOL-dSteadyHold-5 TOOL-dSteadyHold-6 TOOL-dSteadyHold-7 TOOL-dSteadyHold-8 TOOL-dSteadyHold-9 TOOL-dSteadyHold-10
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dSteadyHold-1 — the memory-hygiene self-test green: its arms match the kit's current conf keys, scaffold render and check 20](spec/2026-12-23-spec-TOOL-dSteadyHold-1.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |
+| [TOOL-dSteadyHold-1 — the memory-hygiene self-test green: its arms match the kit's current conf keys, scaffold render and check 20](spec/2026-12-23-spec-TOOL-dSteadyHold-1.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-23 |
 | [TOOL-dSteadyHold-10 — the instruction units selftest green: the fixture declares its families and holds its work order's reuse slot fixed](spec/2026-12-23-spec-TOOL-dSteadyHold-10.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |
 | [TOOL-dSteadyHold-2 — the build-index selftest green: its arms match the renders gen_build_index.py now writes](spec/2026-12-23-spec-TOOL-dSteadyHold-2.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |
 | [TOOL-dSteadyHold-3 — a build scaffold's `status:` key never wedges `--write` once a spec is staged, placed or new](spec/2026-12-23-spec-TOOL-dSteadyHold-3.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |

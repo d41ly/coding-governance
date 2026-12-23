@@ -1,6 +1,6 @@
 # TOOL-dSteadyHold-1 — the memory-hygiene self-test green: its arms match the kit's current conf keys, scaffold render and check 20
 
-**Status:** OPEN · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-aBriskPreflight-15 TOOL-aPairedSlots-18 TOOL-aPrimedIndex-13
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-aBriskPreflight-15 TOOL-aPairedSlots-18 TOOL-aPrimedIndex-13
 
 <!-- gen:spec-records -->
 
