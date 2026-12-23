@@ -1,6 +1,6 @@
 # TOOL-dMendedShelf-9 — the roles adopter self-test's arm 31 fixture carries the memory-tree modules its reader loads, and arm 36 is re-grounded
 
-**Status:** SPECCED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · advances TOOL-dQuietDisk-49
+**Status:** INPROGRESS · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · advances TOOL-dQuietDisk-49
 
 <!-- gen:spec-records -->
 
