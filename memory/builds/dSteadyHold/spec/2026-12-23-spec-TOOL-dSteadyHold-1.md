@@ -7,12 +7,15 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-dSteadyHold-1-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dSteadyHold-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-dSteadyHold-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dSteadyHold-1-agent-ledger.md) | log | TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 TOOL-dSteadyHold-5 TOOL-dSteadyHold-6 TOOL-dSteadyHold-7 TOOL-dSteadyHold-8 TOOL-dSteadyHold-9 TOOL-dSteadyHold-10 |
 | [2026-12-23-build-TOOL-dSteadyHold-1-deviation-1.md](../build/2026-12-23-build-TOOL-dSteadyHold-1-deviation-1.md) | deviation | — |
 | [2026-12-23-build-TOOL-dSteadyHold-1-deviation-2.md](../build/2026-12-23-build-TOOL-dSteadyHold-1-deviation-2.md) | deviation | — |
 | [2026-12-23-build-TOOL-dSteadyHold-1-deviation-3.md](../build/2026-12-23-build-TOOL-dSteadyHold-1-deviation-3.md) | deviation | — |
 | [2026-12-23-build-TOOL-dSteadyHold-1-deviation-4.md](../build/2026-12-23-build-TOOL-dSteadyHold-1-deviation-4.md) | deviation | — |
 | [2026-12-23-build-TOOL-dSteadyHold-1-red-fix-1.md](../build/2026-12-23-build-TOOL-dSteadyHold-1-red-fix-1.md) | red-fix | — |
 | [2026-12-23-build-TOOL-dSteadyHold-1-widen-1.md](../build/2026-12-23-build-TOOL-dSteadyHold-1-widen-1.md) | widen | — |
+| [2026-12-23-prompt-TOOL-dSteadyHold-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-1-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dSteadyHold-1-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-1-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dSteadyHold-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-1-brief.md) | research | — |
 | [2026-12-23-prompt-TOOL-dSteadyHold-1-fold.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-1-fold.md) | research | — |
 
