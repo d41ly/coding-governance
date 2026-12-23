@@ -15,10 +15,14 @@ agent: 60 of 60 assertions held, 16 of them new (PINNED 2026-12-23).
 - AC3 — `limit-settings-trailer` — a changed trailer exits 1 naming `attribution.commit` with both lines, and `--write` then
   reads fresh with the planted hook and `attribution.pr` kept. A charter with no trailer exits 0 and says the key was not
   compared. A missing memory-tree kit says the same, and an `attribution` that is a string exits 2.
-- AC4 — not observed: it needs a session started after this commit. The main loop observes it at the close or names it owed.
+- AC4 — amended rev-3 — it asks for the setting alone, as the rev-3 line of section 9 logs: `.claude/settings.json` at the pass
+  commit holds the trailer of `AGENTS.md` under `attribution.commit`, compared by the main loop. That a fresh session then
+  writes one co-author line is not observed, and is owed to the first session after the landing.
 - AC5 — `the main loop sets it to CLOSED` — untyped in both modes, and typed under both values of `divergence`, the prompt
   holds the sentence and none of the three retired ones.
 - AC6 — `memory/guides/SESSION-KICKOFF.md` — the first grep answered 0 and the second 1.
+- seen-red — `unattended-build self-test` — red `d1de3b7996ee8777219c1ddc2306e6027c126b37` — green `d1de3b7996ee8777219c1ddc2306e6027c126b37` — both harnesses replaced by those of `2199c446a0` in a scratch clone, under the rows of units 2, 3 and 4 run alone
+- seen-red — `policy fixtures` — red `d1de3b7996ee8777219c1ddc2306e6027c126b37` — green `d1de3b7996ee8777219c1ddc2306e6027c126b37` — `policy.py` replaced by the one of `eb3bc2ce05` in a scratch clone, under `limit-settings-trailer` run alone
 
 Seen red: against the base's policy verb 7 of the fixture's 11 checks fail, and against the base's unit harness 13 of the 16
 `LU4` rows (PINNED 2026-12-23). The other three look for a sentence that only the prompt under `proceed-recorded` held.

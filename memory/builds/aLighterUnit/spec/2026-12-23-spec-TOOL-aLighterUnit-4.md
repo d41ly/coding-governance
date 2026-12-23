@@ -1,6 +1,6 @@
 # TOOL-aLighterUnit-4 — four texts that sent agents into a refusal say the right thing
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 4 · closes TOOL-aCountedHours-20
+**Status:** CLOSED · rev-3 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 4 · closes TOOL-aCountedHours-20
 
 <!-- gen:spec-records -->
 
@@ -18,6 +18,10 @@
 | [2026-12-23-prompt-TOOL-aLighterUnit-4-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-4-2-builder.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-2-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-4-3-builder.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-3-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-aLighterUnit-4-4-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-4-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aLighterUnit-4-5-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-5-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aLighterUnit-4-6-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-6-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aLighterUnit-4-7-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-7-spec-writer.md) | log | — |
 
 <!-- /gen:spec-records -->
 
@@ -57,7 +61,7 @@ status change the write guard blocks, and a worktree route nobody uses any more.
 |---|---|---|---|
 | 25 | `tools/roles/roles_lib.py`, the render of `## Return` | "Return one object holding these fields, in this order: %s." | "Return one JSON object with these fields, in order: %s." |
 | 26 | `.claude/settings.json` | no `attribution` key, so the harness adds a second line of its own | `attribution.commit` holds the charter's trailer line |
-| 27 | `tools/workflows/instructions.toml`, the typed close | "`IN` THAT SAME COMMIT, set this unit's spec status header to CLOSED and its date to today, in an edit that changes nothing else in the spec: that is the one spec edit a builder makes. A unit you would close as WONTDO is a divergence, returned as one, because WONTDO carries a tail pointer only the spec writer writes." | "Leave this unit's spec alone, its status header included: the main loop sets it to CLOSED in its next records commit. A unit you would close as WONTDO is a divergence, returned as one, because WONTDO carries a tail pointer only the spec writer writes." |
+| 27 | `tools/workflows/instructions.toml`, the typed close | "`IN` THAT SAME COMMIT, set this unit's spec status header to CLOSED and its date to today, in an edit that changes nothing else in the spec: that is the one spec edit a builder makes. A unit you would close as WONTDO is a divergence, returned as one, because WONTDO carries a tail pointer only the spec writer writes." | "`Leave` this unit's spec alone, its status header included: the main loop sets it to CLOSED in its next records commit. A unit you would close as WONTDO is a divergence, returned as one, because WONTDO carries a tail pointer only the spec writer writes." |
 | 27 | the same, the untyped close | "IN THAT SAME COMMIT, set this unit's spec status header to CLOSED — or to WONTDO with a reason." | "Leave this unit's status header alone: the main loop sets it to CLOSED in its next records commit. Where the unit should be WONTDO, commit nothing and say why in `why`." |
 | 27 | the same, the commit order `orders.p4`, its last sentence | "That header is the only fact the driver's --plan verb reads to decide a unit is finished, so a unit built without it leaves the run's own loop counter naming this unit again, forever." | none. It explained an order the builder no longer gets. |
 | 27 | the same, the sentence that opens the builder's divergence rule | "The spec is the design and you edit it only in its status header." | "The spec is the design and you do not edit it." |
@@ -76,7 +80,8 @@ guard admits a status-only edit from the main loop on any spec (`tools/hooks/scr
 
 The harness ends an agent's commit message with a line of its own unless its settings name one. This session's own start text
 shows it: `Co-Authored-By: Claude Code <noreply@anthropic.com>`, beside a charter that asks for another. UNVERIFIED: that the
-harness honours `attribution.commit` in the project's settings. AC4 is the observation.
+harness honours `attribution.commit` in the project's settings. AC4 observes the setting only. What the harness does with it is
+owed to the first session after the landing.
 
 `policy.py settings` already writes and compares two keys of that file, at every landing and in the bar's preflight. It now
 does the same for a third:
@@ -91,8 +96,9 @@ does the same for a third:
 - Where the charter is missing, names no trailer, or the memory-tree kit is absent, the key is neither written nor compared,
   and one line says which. An `attribution` that is not an object is refused, exit 2, as a bad `env` is.
 
-The `[[generated]]` row of `tools/policy/kit.toml` keeps its stage. `AGENTS.md` is read from the worktree, and no row of
-stage 1 writes it. The row's reason and comment name the third key.
+The `[[generated]]` row of `tools/policy/kit.toml` moves to stage 2. `AGENTS.md` is read from the worktree, the playbook kit's
+`[[regenerate]]` row writes it in stage 1, and the items of one stage run at once. The row's reason and comment name the third
+key, and its comment and the kit README name the stage.
 
 ### Inventory
 
@@ -101,8 +107,8 @@ No new function. The settings verb, its two flags and its file are those of toda
 ### Rollout
 
 The builder runs `policy.py settings --write`, `render_agents.py --write` and the harness prompt render, and commits what they
-change. A session keeps the settings it started with, so the new line shows in the next one. An adopter gets the key at its
-next landing or `--scaffold`. Rollback is a revert of the pass commit.
+change. A session keeps the settings it started with, so the next one is the first that can show the new line. An adopter
+gets the key at its next landing or `--scaffold`. Rollback is a revert of the pass commit.
 
 ### Files touched (estimate)
 
@@ -130,6 +136,10 @@ next landing or `--scaffold`. Rollback is a revert of the pass commit.
 - `tools/workflows/unattended-build.test.sh`
 - `tools/workflows/README.md`
 - `memory/guides/SESSION-KICKOFF.md`
+- `tools/policy/README.md`, which names the third key and the row's stage
+- `.claude/roles.json`, the role index, which holds each role's hash
+- `memory/project/shell-role.txt`, the line row of the longer `tools/workflows/unattended-build.test.sh`, widened
+- `memory/LIVE.md` and `memory/builds/aLighterUnit/README.md`, the build's own index rows, rendered over the new records
 
 ### Alternatives rejected
 
@@ -145,7 +155,7 @@ next landing or `--scaffold`. Rollback is a revert of the pass commit.
 - perf / scale — One small file read more for each settings check.
 - error / empty / loading states — A charter with no trailer changes nothing and says so. A malformed key is refused.
 - observability — The check names the file, the value found and the value wanted.
-- risks — If the harness ignores the key, the second line stays and AC4 shows it.
+- risks — If the harness ignores the key, the second line stays. AC4 cannot show that: the first session after the landing does.
 - testing — The verb over a fixture repository, greps over renders, and one arm in the policy fixtures.
 - migration — An adopter's preflight is red until its next `settings --write`, which each landing runs.
 - user docs — `help/agent-limit.md` names the third key.
@@ -162,10 +172,11 @@ next landing or `--scaffold`. Rollback is a revert of the pass commit.
   `attribution.commit`. After `--write` it exits 0, and a hook and an `attribution.pr` planted in the file are still there. With
   the trailer line gone from the charter, `--check` exits 0 and says the key was not compared.
   Red when: the check cannot tell two lines apart, or the write loses a key.
-- **AC4** — When a session started after the change makes one commit in a scratch clone with no trailer in its own text,
-  `git log -1 --format=%B` shows the charter's line and no second `Co-Authored-By:`. This needs a fresh session, so the main
-  loop observes it at the close or names it as owed in the wrap-up.
-  Red when: two co-author lines stand in one message.
+- **AC4** — When `git show` prints `.claude/settings.json` as it stands at the pass commit, `0de12126c5`, its
+  `attribution.commit` is exactly the backticked line of the commit-trailer fact in that commit's `AGENTS.md`.
+  Red when: the pass commit lacks the key, or its value differs from the charter's line.
+  Not observed by this build: that the harness honours the key, so that a commit made in a fresh session shows one
+  `Co-Authored-By:` line. That is owed to the first session after the landing, and the wrap-up names it.
 - **AC5** — When `tools/workflows/unattended-unit.js` runs under a stub agent, typed and untyped, the builder's prompt holds
   `the main loop sets it to CLOSED` and holds none of `THAT SAME COMMIT`, `loop counter` and `only in its status header`.
   Red when: one of the two prompts still orders the change the guard refuses.
@@ -180,7 +191,7 @@ The legs over the touched files run after the pass. The bar runs once, at the cl
 `memory hygiene` · `lexicon naming predicates` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `policy fixtures` · `roles render wiring` · `roles render selftest` · `spawn-guard self-test` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `docs`
 
 New arm: tools/policy/check_policy.py · covers AC3 · one fixture beside `limit-settings-render`: a changed trailer, the write that keeps the other keys, and a charter with no trailer; staged by the settings verb of the base · none
-New arm: tools/workflows/unattended-build.test.sh · covers AC5 · the close words in the typed and the untyped prompt, staged by the prompt units of the base · FLOOR_ASSERTIONS up by the added assertions
+New arm: tools/workflows/unattended-build.test.sh · covers AC5 · the close words in the typed and the untyped prompt, staged by the prompt units of the base; the three OC4 rows that pin the retired close take the new words, and the filter behind the two FF2 AC3 rows, `read_outside_write_rule`, leaves out the checklist line and the close · FLOOR_ASSERTIONS up by the added assertions
 
 ## 8. Open questions
 
@@ -194,6 +205,14 @@ New arm: tools/workflows/unattended-build.test.sh · covers AC5 · the close wor
 
 - rev-1 · 2026-12-23 · initial draft, from `2026-12-23-prompt-TOOL-aLighterUnit-1-brief` and
   `2026-12-23-build-TOOL-aLighterUnit-1-research-four-designs`.
+- rev-2 · 2026-12-23 · §4 Each text, The attribution setting, Files touched · §7 the New arm line · folds four deviation
+  records, one stricter, one additive and two editorial: `2026-12-23-build-TOOL-aLighterUnit-4-deviation-11`,
+  `2026-12-23-build-TOOL-aLighterUnit-4-deviation-12`, `2026-12-23-build-TOOL-aLighterUnit-4-deviation-13` and
+  `2026-12-23-build-TOOL-aLighterUnit-4-deviation-14`.
+- rev-3 · 2026-12-23 · AC4 · §4 The attribution setting, Rollout · §5 risks · AC4 needed a session started after the change,
+  and the main loop could start none: `claude -p` in a scratch clone ended in an expired login, and the app refuses a new
+  session on a turn no owner started. AC4 now asks for the setting at the pass commit. The harness's half is stated as not
+  observed and is owed after the landing.
 
 ## 10. Reuse audit
 
