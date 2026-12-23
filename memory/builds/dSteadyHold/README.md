@@ -63,10 +63,10 @@ ids TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 
 | [TOOL-dSteadyHold-6 — the runlog selftest green: every shaped class it renders is declared, the time classes included](spec/2026-12-23-spec-TOOL-dSteadyHold-6.md) | — | 2 | CLOSED | rev-2 | 2026-12-23 |
 | [TOOL-dSteadyHold-7 — the drift-audit selftest green: the gate-health fixture copies every module build_records.py imports](spec/2026-12-23-spec-TOOL-dSteadyHold-7.md) | — | 2 | CLOSED | rev-2 | 2026-12-23 |
 | [TOOL-dSteadyHold-8 — the manifest-check self-test green: its arms match the card verbs and cells the checker now prints](spec/2026-12-23-spec-TOOL-dSteadyHold-8.md) | — | 2 | CLOSED | rev-2 | 2026-12-23 |
-| [TOOL-dSteadyHold-9 — the policy fixtures green: the guard-mirror cases seed a census row and commit only what they staged](spec/2026-12-23-spec-TOOL-dSteadyHold-9.md) | — | 2 | CLOSED | rev-1 | 2026-12-23 |
+| [TOOL-dSteadyHold-9 — the policy fixtures green: the guard-mirror cases seed a census row and commit only what they staged](spec/2026-12-23-spec-TOOL-dSteadyHold-9.md) | — | 2 | CLOSED | rev-2 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 88 bound to this build, across 3 record folder(s).
+Records: 89 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -90,7 +90,7 @@ Ids whose spec moved past its audited revision: none — 0 of 10 unit id(s) carr
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-dSteadyHold-8-fold.md`, `2026-12-23-prompt-TOOL-dSteadyHold-8-2-spec-writer.md` and 26 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-dSteadyHold-9-fold.md`, `2026-12-23-prompt-TOOL-dSteadyHold-8-fold.md` and 27 more under prompts/ |
 | deviation | `2026-12-23-build-TOOL-dSteadyHold-9-deviation-41.md`, `2026-12-23-build-TOOL-dSteadyHold-9-deviation-40.md` and 39 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-dSteadyHold-8-red-fix-3.md`, `2026-12-23-build-TOOL-dSteadyHold-2-red-fix-2.md` and 1 more under build/ |
 | widen | `2026-12-23-build-TOOL-dSteadyHold-8-widen-6.md`, `2026-12-23-build-TOOL-dSteadyHold-8-widen-5.md` and 4 more under build/ |
