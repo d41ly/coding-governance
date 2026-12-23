@@ -1676,7 +1676,7 @@ pk_d="$tmp/pk"
 _o=$(cd "$pk_d" && "$_rkd_py" "$KIT_REL/$PK/policy.py" get verdict.blocks --rev HEAD 2>"$tmp/pk-err"); _rc=$?
 case "$_rc|${_o%$'\r'}" in
   "0|every-red") ok "PK the policy reader write_policy_kit copies answers verdict.blocks in a committed fixture" ;;
-  *) bad "PK the copied policy reader (${POLICY_COPY[*]##*/}) did not answer every-red, got rc=$_rc '$_o': $(cat "$tmp/pk-err" 2>/dev/null)" ;;
+  *) bad "PK the copied policy reader (${POLICY_COPY[*]##*/}) did not answer every-red, got rc=$_rc '$_o': $(<"$tmp/pk-err")" ;;
 esac
 
 # ---- TOOL-dWitnessedBar-3, TOOL-dDerivedDocket-24: WHICH RED BLOCKS, READ AT R --------------------
