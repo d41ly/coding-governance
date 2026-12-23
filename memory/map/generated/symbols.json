@@ -14218,6 +14218,11 @@
       "file": "tools/playbook/gov_code.py"
     },
     {
+      "id": "check_ticket_wait",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
       "id": "check_time_classes",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -15656,6 +15661,11 @@
       "id": "cmd_register",
       "kind": "function",
       "file": "tools/runtime/grants.py"
+    },
+    {
+      "id": "cmd_release",
+      "kind": "function",
+      "file": "tools/push-main.sh"
     },
     {
       "id": "cmd_relocate",
@@ -30153,6 +30163,11 @@
       "file": "tools/loop/termination.py"
     },
     {
+      "id": "print_ticket_breach",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
       "id": "print_touched_asks",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -30176,6 +30191,11 @@
       "id": "print_usage",
       "kind": "function",
       "file": "tools/run-gates/run-selftests.sh"
+    },
+    {
+      "id": "print_utc",
+      "kind": "function",
+      "file": "tools/push-main.sh"
     },
     {
       "id": "print_verdict",
@@ -35361,6 +35381,11 @@
       "id": "read_landing_commit",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
+      "id": "read_landing_ticket",
+      "kind": "function",
+      "file": "tools/push-main.sh"
     },
     {
       "id": "read_lane_state",
@@ -40563,6 +40588,11 @@
       "file": "tools/runtime/tickets.py"
     },
     {
+      "id": "read_ticket_line",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
       "id": "read_ticket_stamp",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -42606,6 +42636,11 @@
       "id": "remove_landed_fixture",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "remove_landing_ticket",
+      "kind": "function",
+      "file": "tools/push-main.sh"
     },
     {
       "id": "remove_leftovers",
@@ -57268,6 +57303,16 @@
       "file": "tools/runtime/resume-tick.test.sh"
     },
     {
+      "id": "run_ticket_land",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
+      "id": "run_ticket_take",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
       "id": "run_tool",
       "kind": "function",
       "file": "tools/memory-tree/adopt_program.py"
@@ -66053,6 +66098,11 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "write_landing_ticket",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
       "id": "write_lane_key",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -67901,6 +67951,16 @@
       "id": "write_thing",
       "kind": "function",
       "file": "tools/lib/resolve-python.test.sh"
+    },
+    {
+      "id": "write_ticket_fixture",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
+      "id": "write_ticket_plant",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
     },
     {
       "id": "write_tracked_fixture",
