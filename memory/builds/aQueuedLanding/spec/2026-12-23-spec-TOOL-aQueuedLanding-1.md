@@ -1,6 +1,6 @@
 # TOOL-aQueuedLanding-1 — the landing ticket: one build at a time holds the right to land
 
-**Status:** CLOSED · rev-2 · 2026-12-24 · node a · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aCountedHours-14
+**Status:** CLOSED · rev-3 · 2026-12-24 · node a · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aCountedHours-14
 
 <!-- gen:spec-records -->
 
@@ -34,6 +34,8 @@
 | [2026-12-23-prompt-TOOL-aQueuedLanding-1-8-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-1-8-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aQueuedLanding-1-9-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-1-9-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aQueuedLanding-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-1-brief.md) | research | TOOL-aQueuedLanding-2 TOOL-aQueuedLanding-3 |
+| [2026-12-24-prompt-TOOL-aQueuedLanding-1-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aQueuedLanding-1-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aQueuedLanding-1-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aQueuedLanding-1-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aQueuedLanding-1-fold.md](../prompts/2026-12-24-prompt-TOOL-aQueuedLanding-1-fold.md) | research | TOOL-aQueuedLanding-2 TOOL-aQueuedLanding-3 |
 | [2026-12-23-review-TOOL-aQueuedLanding-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aQueuedLanding-1-diff-review-round1.md) | diff-review | TOOL-aQueuedLanding-2 TOOL-aQueuedLanding-3 |
 
@@ -56,7 +58,7 @@ fast-forward push stays the correctness check: the ticket saves work and never d
 - **S4** — The attended landing takes it before its fetch and drops it when the process exits. Observed by AC4.
 - **S5** — A taker that finds another live holder waits, then exits 6. Observed by AC1, AC2 and AC11.
 - **S6** — With `RUN_CLAIMS` not `on` nothing changes. Where the ticket cannot be read or written, the lander
-  says so in one line and lands as today. Observed by AC8.
+  says so in one line and lands as today. A failed read never ends a wait for another holder. Observed by AC8.
 - **S7** — Where main moved under a live ticket, its holder is told which commits moved it. Observed by AC9.
 - **S8** — `push-main.sh --release --slug <slug>` drops that build's ticket and creates none. Observed by AC10.
 - **S9** — `--prepared` and `--carry` neither read nor write the ticket. Observed by AC7.
@@ -102,13 +104,22 @@ A landing in place writes three times and an attended one twice, so the ticket c
 
 ### Data model
 
-`refs/gov/landing-ticket/<branch>` names a commit over the empty tree with no parent. Its message is three lines:
+`refs/gov/landing-ticket/<branch>` names a commit over the empty tree with no parent. Its message is four lines:
 
 ```text
-holder: build:<slug>        with --slug; else <host>:<absolute git dir>
+holder: build:<slug>        with --slug; else attended:<twelve hexadecimal characters>
 until: <epoch seconds>      the write's time plus the life
 since: <epoch seconds>      when this holder took it; a renewal keeps it
+base: <sha>                 the default branch's tip when this holder took it; a renewal keeps it
 ```
+
+The ticket is pushed to a remote that others read, so it names no machine and no path. The attended holder is the
+first twelve characters of `git hash-object` over `<host>:<absolute git dir>`. The landing prints that value on its
+own stderr, on the line that says the ticket was taken. The digest is no secret: someone who can guess the machine
+and the path can check the guess.
+
+`base` comes from the listing that read the ticket. The line is left out where that listing named no default
+branch, and a value that is no full sha reads as none.
 
 Its author and committer are `gov-landing <gov-landing@invalid>`, never `gov-claim`. `check_feed` reads a ref
 authored by `gov-claim` as an append-only chain and prints `extra` for each replaced commit. A probe on
@@ -130,9 +141,11 @@ A value that is not one to six digits, or a life of 0, is an argument refusal, e
 | Name | Role |
 |---|---|
 | `TICKET_REF` | the ref's one spelling |
-| `read_landing_ticket` | sets the tip, holder, until and since; 0 read, an empty tip for none; 1 not read |
+| `read_landing_ticket` | sets the tip, holder, until, since and base, and the default branch's tip; 0 read, an empty tip for none; 1 not read, with `TICKET_UNREAD` set |
 | `write_landing_ticket` | one source, or empty for a deletion: the door, one leased push, the feed |
 | `run_ticket_take` | take, renew or wait; 0 go on, 6 busy; sets `TICKET_STATE` to `took`, `renewed` or empty |
+| `remove_landing_ticket` | the drop that the `EXIT` trap calls; 0 dropped or none of this landing's; 1 not dropped, its line printed |
+| `print_utc` | spells an epoch as a UTC time, for each line that prints one |
 | `print_ticket_breach` | an old and a new tip: the commits that moved main |
 | `cmd_release` | the release verb |
 
@@ -143,15 +156,21 @@ The cell `lexicon naming predicates` grades the function names.
 `run_ticket_take` returns 0 at once unless the conf's `RUN_CLAIMS` reads `on`. It empties the variable before
 it sources the conf, so an inherited value decides nothing. Then it loops:
 
-1. `git ls-remote` reads the tip. A tip is fetched with no destination refspec, `--no-tags` and
-   `--no-write-fetch-head`, so no local ref moves. A read that fails takes S6's exit.
-2. A live ticket of another holder: print the holder, its expiry in UTC and the wait left, once and again when
+1. One `git ls-remote` reads the ticket's tip and the default branch's. A ticket this clone does not hold is
+   fetched with no destination refspec, `--no-tags` and `--no-write-fetch-head`, so no local ref moves. Where the
+   fetch does not bring the tip the listing named, the ref is listed again, since a holder that drops its ticket
+   between the two makes the fetch fail, and a waiter polls for that very moment. Only a listing that fails, or the
+   same tip missing twice, is a failed read.
+2. A failed read takes S6's exit only while no live ticket of another holder was seen. Once one was seen, it is one
+   more poll: that holder counts as holding on, until a read answers or the wait ends at exit 6.
+3. A live ticket of another holder: print the holder, its expiry in UTC and the wait left, once and again when
    either of the first two changes. Past the bound, return 6. Else sleep, from `2 s` doubling to `30 s` and never
    past the bound, and loop.
-3. Otherwise mint the commit and push it under `--force-with-lease=<ref>:<tip read>`, an empty tip for none.
-   The state is `renewed` where the ticket read was live and this holder's, else `took`.
-4. A push that fails is judged by a second read, never by its output. The tip is our commit: taken. The tip
-   moved: another taker won, so loop. The tip is unchanged: S6's exit.
+4. Otherwise mint the commit and push it under `--force-with-lease=<ref>:<tip read>`, an empty tip for none.
+   The state is `renewed` where the ticket read was live and this holder's, else `took`. A take writes as `base` the
+   default branch's tip that step 1 read. A renewal keeps the ticket's own, a missing one included.
+5. A push that fails is judged by a second read, never by its output. The tip is our commit: taken. The tip
+   moved: another taker won, so loop. The tip is unchanged, or that read fails: S6's exit.
 
 S6's exit prints `push-main: landing ticket — not taken: <why>; landing without one` and returns 0.
 
@@ -165,26 +184,33 @@ restores the default for both, and puts the lander's trap back before it writes 
 ### Where it is called
 
 The `INT TERM` trap keeps today's body. The `EXIT` trap also drops the ticket when `TICKET_DROP` is set, so a
-signal that resumes never drops it. A drop is a deletion under the lease of the tip this process last read
-or wrote. It cannot remove another holder's ticket, its failure prints one line, and it moves no exit code.
+signal that resumes never drops it. The drop first compares the ticket's holder with this landing's, then deletes
+the ref under the lease of the tip this process last read or wrote. The lease alone is not enough, because the tip
+last read may be the ticket this landing was waiting for. Where the last read failed, the drop reads the ticket once
+more. Where that read or the deletion fails, it prints `push-main: landing ticket — not dropped: <why>`. It moves
+no exit code.
 
 | Place | What it does |
 |---|---|
 | `cmd_prepare`, before `resolve_tip` | take; on 6 return 6; where the state is `took`, set `TICKET_DROP`; clear it before the final `return 0` |
-| `cmd_land`, HEAD is already the remote's tip | wait for nobody; set `TICKET_DROP` where the ticket on the remote is this holder's |
+| `cmd_land`, HEAD is already the remote's tip | wait for nobody; read the ticket and set `TICKET_DROP`, so the exit drops it only where it is this holder's |
 | `cmd_land`, each attempt after that test | take; on 6 exit 6; read the tip again, since the take may have waited |
 | `cmd_land`, the push returned 0 | set `TICKET_DROP` before `check_push_allow`, so exits 4 and 1 of a landed push drop it too |
-| the attended loop, before `git fetch` | take; on 6 exit 6; where a ticket is held, set `TICKET_DROP` |
+| the attended loop, before `git fetch` | take; on 6 exit 6; set `TICKET_DROP` |
 
 A race inside `--land` calls `cmd_prepare`, whose take is a renewal, so a failure there keeps the ticket.
 
 **Main moved under it.** `print_ticket_breach <old> <new>` prints the holder, `since`, and up to twenty lines
 of `git log --first-parent <old>..<new>`. It runs in two cases, each only while the ticket is unexpired:
 
-- `check_prepared_merge` refused and the state is `renewed`. The old tip is the first parent of the merge that
-  function read. That merge must not be an ancestor of the advertised tip, and its first parent must be. Else
-  one of main's own older merges would be named.
+- `check_prepared_merge` refused and the state is `renewed`. The old tip is the ticket's `base`, and a ticket with
+  no `base` names nothing. `renewed` says that the ticket is held now and not since when, so the merge's first parent
+  would also name a build that landed in its own turn. The merge that function read must not be an ancestor of the
+  advertised tip, and its first parent must be. Else it is one of main's own merges and not this branch's.
 - The push was classified `race`, in either path. The old tip is the one that attempt read.
+
+A ticket whose drop failed after a landing keeps its `base`. Until it expires, the first case can also list that
+landing's own commits.
 
 **Release.** `--release` needs `--slug`. It prints the ticket it dropped and exits 0. No ticket, another
 holder's, or `RUN_CLAIMS` not `on` exits 1 naming what it found, and writes nothing. A failed read exits 3.
@@ -198,6 +224,17 @@ abandoned landing. It is 6 because DEPL-dShippedRelease-12 reserves 5.
 - `tools/push-main.test.sh`
 - `help/landing.md`
 - `help/README.md`
+- `memory/map/generated/symbols.json`, which the new shell functions move
+- `memory/project/shell-role.txt`, the rows of the lander and its suite, with this unit's two widen records
+- `memory/gotchas/local-identity-written-to-a-published-ref.md`
+- `memory/gotchas/one-failed-poll-ends-a-bounded-wait.md`
+- `memory/gotchas/held-now-read-as-held-throughout.md`
+- `memory/gotchas/INDEX.md`
+- `memory/map/features/push-main.md`, which claims the three classes
+- the rest of the regenerated codebase map
+
+The commits also hold the build's regenerated index, this unit's records and its prompts. The commit hook refuses a
+stale map or index, and a class that no dossier claims.
 
 ### Alternatives rejected
 
@@ -209,10 +246,11 @@ abandoned landing. It is 6 because DEPL-dShippedRelease-12 reserves 5.
 
 - security — the ticket grants nothing: the hook, the fence and the fast-forward rule still decide a push. The
   door scans its payload. Its fields are read as data, with `until` held to digits before any comparison.
+  An attended holder is a digest, so the ref publishes no machine name and no path.
   Anyone who can push can write or drop it, as with every ref there.
 - perf / scale — three writes a landing, and one `ls-remote` each `30 s` or less while waiting.
-- error / empty / loading states — no ticket, a malformed one, a failed read and a refused write are S6 and
-  the live rule. A waiting lander says for whom.
+- error / empty / loading states — no ticket, a malformed one, a failed read and a refused write are S6, the
+  take's steps and the live rule. A waiting lander says for whom, and a failed drop says so.
 - observability — each take, renewal, wait, drop and failure prints one line, and the feed keeps each write.
 - risks — a holder that dies blocks others for up to one life, or until `--release`. A bar longer than the
   life loses the ticket, and the landing is then as today. An older lander ignores it, and S7 names that.
@@ -239,9 +277,10 @@ prints. The builder drives it from a scratch script outside the tree.
   `GOV_LANDING_TICKET_WAIT=0` takes it. With `until` `60 s` past the life it exits 6.
   Red when: the upper bound is dropped, or its `300 s` allowance is.
 - **AC4** — When `push-main.sh` runs with no argument in A on `main`, the stub hook's own `git ls-remote` sees
-  a ticket whose holder ends in A's git dir, and the ref is gone after the landing. With a hook that exits 1,
-  the lander exits 1 and the ref is gone too.
-  Red when: the drop runs only on the landed branch.
+  a ticket whose holder is `attended:` and twelve hexadecimal characters. The pushed message holds neither the
+  machine's name nor A's git dir, and the lander's own output names both. The ref is gone after the landing. With a
+  hook that exits 1, the lander exits 1 and the ref is gone too.
+  Red when: the drop runs only on the landed branch, or the holder spells the machine or the path.
 - **AC5** — When `--prepare` hits a merge conflict with no ticket held before it, it exits 1 and the ref is
   absent. When that build held a live ticket before it, the ref still names the build.
   Red when: a failed prepare keeps what it took, or drops what an earlier call took.
@@ -258,7 +297,7 @@ prints. The builder drives it from a scratch script outside the tree.
 - **AC9** — When A has prepared and a `git push --no-verify` from B moves main, A's `--land` exits 1 and prints
   that commit's short sha and subject. When A holds a ticket, its branch is reset to a commit from before its
   prepared merge, and the nearest merge is one main already holds, no commit is named.
-  Red when: the old tip is read from one of main's own merges.
+  Red when: the test that the merge is no ancestor of the advertised tip is removed.
 - **AC10** — When `push-main.sh --release --slug tOne` runs while A holds the ticket, it exits 0 and the ref is
   gone. Run again, it exits 1 and the ref is still absent. With `--slug tTwo` against A's ticket it exits 1,
   names `build:tOne`, and the ref's sha is unchanged.
@@ -281,17 +320,28 @@ prints. The builder drives it from a scratch script outside the tree.
 
 The builder runs no suite. `push-main self-test` is owed, and starts only on the owner's typed opt-in. Its leg
 keeps its declared ceiling. The suite exports `GOV_LANDING_TICKET_WAIT=0` at its top, so an arm that meets
-another holder fails at once instead of waiting three hours. The arms sit after case 63, reuse
-`write_fence_fixture`, and copy the kits into clone B. Each is seen red on a lander copy with its criterion's
-break staged.
+another holder fails at once instead of waiting three hours. The arms are the rows 64 to 86. They sit after case
+63, reuse `write_fence_fixture`, and copy the kits into clone B. Each is seen red on a lander copy with its break
+staged. The rows 76 to 86 answer the closing review, and `FLOOR_ASSERTIONS` rises by twenty-three in all.
+
+The arm of AC2 waits out no life, because a prepare on a loaded machine can take longer than the one AC2 sets. It
+checks that a take under a life of `40 s` writes an `until` that is `40 s` after `since`. Then it plants one live
+ticket and one expired ticket.
 
 New arm: tools/push-main.test.sh · covers AC1 · the take placed after `resolve_tip` · FLOOR_ASSERTIONS +1
 New arm: tools/push-main.test.sh · covers AC2 AC3 · the live rule made always false, then always true · FLOOR_ASSERTIONS +2
-New arm: tools/push-main.test.sh · covers AC4 AC5 AC6 · `TICKET_DROP` never set, then always set · FLOOR_ASSERTIONS +3
+New arm: tools/push-main.test.sh · covers AC4 AC5 AC6 · `TICKET_DROP` never set, then always set, and for AC4 the host and git dir as the holder · FLOOR_ASSERTIONS +3
 New arm: tools/push-main.test.sh · covers AC7 AC8 · the take called for every flag, then a refused ref returning 1 · FLOOR_ASSERTIONS +2
 New arm: tools/push-main.test.sh · covers AC9 · the ancestor test removed · FLOOR_ASSERTIONS +1
 New arm: tools/push-main.test.sh · covers AC10 AC11 · the holder test removed, then the signal defaults removed · FLOOR_ASSERTIONS +2
 New arm: tools/push-main.test.sh · covers AC12 · the author set to `gov-claim` · FLOOR_ASSERTIONS +1
+New arm: tools/push-main.test.sh · covers none · row 76, a failed poll that ends the wait · FLOOR_ASSERTIONS +1
+New arm: tools/push-main.test.sh · covers none · rows 77 and 78, no second read before the drop · FLOOR_ASSERTIONS +2
+New arm: tools/push-main.test.sh · covers AC9 · row 79, the merge's first parent as the old tip, then row 80, a take that writes no `base` · FLOOR_ASSERTIONS +2
+New arm: tools/push-main.test.sh · covers none · row 81, `--force` in place of the lease, then a lost write returning 1 · FLOOR_ASSERTIONS +1
+New arm: tools/push-main.test.sh · covers none · rows 82 and 83, the breach call of each path's race removed · FLOOR_ASSERTIONS +2
+New arm: tools/push-main.test.sh · covers none · row 84, the read before `already held` removed · FLOOR_ASSERTIONS +1
+New arm: tools/push-main.test.sh · covers none · row 85, the digits test and then the zero test removed, and row 86, a failed read in `--release` exiting 1 · FLOOR_ASSERTIONS +2
 
 ## 8. Open questions
 
@@ -319,6 +369,18 @@ New arm: tools/push-main.test.sh · covers AC12 · the author set to `gov-claim`
 
 - rev-1 · 2026-12-23 · initial draft.
 - rev-2 · 2026-12-23 · S1 · §4 · §6 · AC8 · §8 · F3 answered (a): the ref is `refs/gov/landing-ticket/<branch>`.
+- rev-3 · 2026-12-24 · S6 · §4 · §5 · AC4 · AC9 · §7 · fold: the attended holder is a digest, the ticket records the
+  default branch's tip and the breach report starts there, a failed read ends neither a wait nor the drop, the drop
+  compares the holder, and the inventory, the files touched and the arms are the built ones, per
+  2026-12-23-build-TOOL-aQueuedLanding-1-deviation-1,
+  2026-12-23-build-TOOL-aQueuedLanding-1-deviation-2,
+  2026-12-23-build-TOOL-aQueuedLanding-1-deviation-3,
+  2026-12-23-build-TOOL-aQueuedLanding-1-deviation-4,
+  2026-12-23-build-TOOL-aQueuedLanding-1-deviation-5,
+  2026-12-23-build-TOOL-aQueuedLanding-1-deviation-18,
+  2026-12-23-build-TOOL-aQueuedLanding-1-deviation-19,
+  2026-12-23-build-TOOL-aQueuedLanding-1-deviation-20,
+  2026-12-23-build-TOOL-aQueuedLanding-1-deviation-21.
 
 ## 10. Reuse audit
 

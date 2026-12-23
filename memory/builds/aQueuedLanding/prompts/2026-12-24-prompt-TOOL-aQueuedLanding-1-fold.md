@@ -3,6 +3,12 @@
 **Serves:** research TOOL-aQueuedLanding-1 TOOL-aQueuedLanding-2 TOOL-aQueuedLanding-3
 **Caused-by:** TOOL-aQueuedLanding-1
 
+## The prompt
+
+> Finish with the branch committed, its gates' result stated
+
+— the session that started this build, 2026-12-23. The gates' result names the 21 unfolded records this brief lists.
+
 ## The brief
 
 ### Goal
