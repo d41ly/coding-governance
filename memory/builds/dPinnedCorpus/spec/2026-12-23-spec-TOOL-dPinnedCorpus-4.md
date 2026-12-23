@@ -1,6 +1,6 @@
 # TOOL-dPinnedCorpus-4 — the round-1 diff review's two minors: the docstring's stale arm count, and the three asks' filed reds attributed
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling
 
 <!-- gen:spec-records -->
 

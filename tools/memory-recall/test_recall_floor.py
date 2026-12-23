@@ -252,8 +252,8 @@ _BASE: pathlib.Path | None = None
 def build_base_dir() -> pathlib.Path:
     """Extract this repo's corpus at `CORPUS_REV` ONCE. Every arm filters a copy of it.
 
-    The base is the corpus as it stood at `CORPUS_REV`, never the worktree. There are a dozen arms;
-    extracting per arm would put the whole leg's cost into a step none of them is testing.
+    The base is the corpus as it stood at `CORPUS_REV`, never the worktree. Extracting once per
+    arm would put the whole leg's cost into a step none of the arms is testing.
     """
     global _BASE
     if _BASE is None:
