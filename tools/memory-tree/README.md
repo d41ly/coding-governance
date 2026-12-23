@@ -705,8 +705,11 @@ Forward-only means graded only for an ask filed on or after `ASK_CUTOFF`.
 - `V14` — forward-only: an ask whose merged clauses carry neither `accept` nor a `seen … run`. The one
   predicate is `backlog.py`'s `check_ask_acceptable`, which READY's R5 and the filing path call too: an ask
   is filed through `gov_record.py new ask --build <slug> --family <FAMILY> --text <text> --sev <LEVEL> <why>
-  [--clause <label> <value>]...`, which grades its clauses under `asks.acceptance` before any id is minted,
-  refusing (`refuse`, the default) or filing it graded not ready (`grade`).
+  [--clause <label> <value>]... [--keep <why>]`, which grades its clauses under `asks.acceptance` before any id
+  is minted, refusing (`refuse`, the default) or filing it graded not ready (`grade`). `--keep` writes a `KEEP`
+  row beside the `SEV` row, so an ask filed for a finished build is not a `V10`. The first caller is
+  `build_records.py new override`: an override of `practice.bar` or `practice.land` files the red legs of the
+  gate ledger as one ask of its build, and prints one `owed reds` line.
 - `V15` — `ASK_CUTOFF` blank under `builds`, which disarms the forward-only verdicts.
 - `V16` — `ASK_CUTOFF` not a zero-padded date, which disarms them the same way.
 

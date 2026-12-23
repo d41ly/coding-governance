@@ -8,9 +8,15 @@
 |---|---|---|
 | [2026-12-23-build-TOOL-aQueuedLanding-1-research-concept-test.md](../build/2026-12-23-build-TOOL-aQueuedLanding-1-research-concept-test.md) | research | TOOL-aQueuedLanding-1 TOOL-aQueuedLanding-3 |
 | [2026-12-23-build-TOOL-aQueuedLanding-1-reuse-scout.md](../build/2026-12-23-build-TOOL-aQueuedLanding-1-reuse-scout.md) | research | TOOL-aQueuedLanding-1 TOOL-aQueuedLanding-3 |
+| [2026-12-23-build-TOOL-aQueuedLanding-2-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aQueuedLanding-2-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-aQueuedLanding-2-deviation-6.md](../build/2026-12-23-build-TOOL-aQueuedLanding-2-deviation-6.md) | deviation | — |
+| [2026-12-23-build-TOOL-aQueuedLanding-2-deviation-7.md](../build/2026-12-23-build-TOOL-aQueuedLanding-2-deviation-7.md) | deviation | — |
+| [2026-12-23-build-TOOL-aQueuedLanding-2-widen-2.md](../build/2026-12-23-build-TOOL-aQueuedLanding-2-widen-2.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aQueuedLanding-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-1-brief.md) | research | TOOL-aQueuedLanding-1 TOOL-aQueuedLanding-3 |
 | [2026-12-23-prompt-TOOL-aQueuedLanding-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-2-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aQueuedLanding-2-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-2-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aQueuedLanding-2-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-2-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aQueuedLanding-2-4-builder.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-2-4-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 

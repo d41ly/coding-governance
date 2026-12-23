@@ -8,7 +8,7 @@
     python <prefix>/memory-tree/gov_record.py new build-readme <slug> --asks <IDLIST>
     python <prefix>/memory-tree/gov_record.py new spec <id> --tier 1|2 [--order <n>] [--base <sha>]
     python <prefix>/memory-tree/gov_record.py new ask --build <slug> --family <FAMILY> --text <text> --sev <LEVEL> <why>
-                                              [--clause <label> <value>]... [--unit] [--pointer <path>]
+                                              [--clause <label> <value>]... [--unit] [--pointer <path>] [--keep <why>]
     python <prefix>/memory-tree/gov_record.py new shape-run --review <path>
     python <prefix>/memory-tree/gov_record.py new shape-run --act <act id> --build <slug> --unit <anchor unit id>
                                               [--field <Name>=<value>]...
@@ -48,7 +48,8 @@ README's front matter carrying `caused-by:`, its claim's `content-key` or else t
 (`derive_readme_cause`, TOOL-dWellOiledMachine-27 S5);
 `ask` refuses a line break or row separator in any value and grades the clauses parsed back from the row
 it would write by `asks.acceptance` before any mint (TOOL-dTotalRecall-41), then writes its ask and `SEV` rows
-into the build's `BACKLOG.md` under an id the `--family` counter mints (TOOL-dTotalRecall-7), printing
+into the build's `BACKLOG.md` under an id the `--family` counter mints (TOOL-dTotalRecall-7), and under
+`--keep <why>` a `KEEP` row after them, so a finished build may hold the ask (TOOL-aQueuedLanding-2), printing
 `wrote <path> <id> key <key>` or `exists <path> <id> key <key>`, and `graded: not ready (R5)` under `grade`;
 `shape-run` takes exactly one of two forms: `--review <path>` alone, a tracked review record whose one
 `review-shape` line `shape_run.py` parses, its fields written through `write_new_record` (TOOL-dTotalRecall-11);
@@ -117,15 +118,16 @@ def run_spec(root, argv):
 def derive_ask_key(text, unit, pointer, clauses):
     """The content key of one ask: `build_records.derive_content_key("ask", …)` over its text, its `unit`
     marker (`unit` or empty), its pointer and each clause pair in written order. Its id, filed date and
-    `SEV` row are not keyed, so a replayed filing derives the key the filed row re-derives."""
+    `SEV` and `KEEP` rows are not keyed, so a replayed filing derives the key the filed row re-derives."""
     fields = [("text", text), ("unit", "unit" if unit else ""), ("pointer", pointer or "")]
     return build_records.derive_content_key("ask", fields + [(label, value) for label, value in clauses])
 
 
 def render_backlog_text(prior, slug, ask_row, sev_row):
-    """The build's `BACKLOG.md` with `ask_row` after the last row under `## Asks` and `sev_row` after the last
-    row under `## Dispositions`, each heading made where absent and the file with its H1 where `prior` is
-    None: the layout `unattended.sh#write_backlog_rows` writes, so both writers append alike."""
+    """The build's `BACKLOG.md` with `ask_row` after the last row under `## Asks` and `sev_row`, which may carry
+    a `KEEP` row on a line of its own, after the last row under `## Dispositions`, each heading made where
+    absent and the file with its H1 where `prior` is None: the layout `unattended.sh#write_backlog_rows`
+    writes, so both writers append alike."""
     import backlog  # noqa: E402  the headings, spelled once
     if prior is None:
         return f"# {slug} — asks\n\n{backlog.H_ASKS}\n{ask_row}\n\n{backlog.H_DISPOSITIONS}\n{sev_row}\n"
@@ -156,29 +158,34 @@ def render_backlog_text(prior, slug, ask_row, sev_row):
     return "\n".join(out) + "\n"
 
 
-def check_rows_added(before, after, ask_id, level):
+def check_rows_added(before, after, ask_id, level, keep=False):
     """What `after` adds to `before` (two `backlog.parse_file` results, `before` None for an absent file),
-    where the ask door writes exactly one ask `ask_id` and one verb row, its `SEV` row at `level`: an empty
-    string where it adds exactly those, else what it added (TOOL-dTotalRecall-41 S3).
+    where the ask door writes exactly one ask `ask_id` and one verb row, its `SEV` row at `level`, and under
+    `keep` a second verb row, its `KEEP` row: an empty string where it adds exactly those, else what it added
+    (TOOL-dTotalRecall-41 S3, TOOL-aQueuedLanding-2 S8).
     WHAT IT DOES NOT CHECK: a row of `before` that `after` rewrites in place, since it counts and names."""
     import backlog  # noqa: E402  the SEV verb, spelled once
     asks = len(after.asks) - (len(before.asks) if before is not None else 0)
     rows = len(after.rows) - (len(before.rows) if before is not None else 0)
     named = [x for x in after.asks if x.id == ask_id]
     sevs = [r for r in after.rows if r.verb == backlog.SEV_VERB and r.target == ask_id and r.value == level]
-    if asks == 1 and rows == 1 and len(named) == 1 and len(sevs) == 1:
+    keeps = [r for r in after.rows if r.verb == "KEEP" and r.target == ask_id]
+    if asks == 1 and rows == 1 + keep and len(named) == 1 and len(sevs) == 1 and len(keeps) == keep:
         return ""
-    return (f"add {asks} ask(s) and {rows} verb row(s), {len(named)} ask(s) {ask_id} and {len(sevs)} SEV row(s) "
-            f"at {level} naming it, where exactly one of each is added")
+    return (f"add {asks} ask(s) and {rows} verb row(s), {len(named)} ask(s) {ask_id}, {len(sevs)} SEV row(s) "
+            f"at {level} and {len(keeps)} KEEP row(s) naming it, where one ask, one SEV row and "
+            f"{'one' if keep else 'no'} KEEP row are added")
 
 
 def write_new_ask(root, argv):
     """`new ask --build <slug> --family <FAMILY> --text <text> --sev <LEVEL> <why> [--clause <label> <value>]…
-    [--unit] [--pointer <path>]`: the ask kind's handler (TOOL-dTotalRecall-7 S2, §4 "The door verb";
+    [--unit] [--pointer <path>] [--keep <why>]`: the ask kind's handler (TOOL-dTotalRecall-7 S2, §4 "The door
+    verb";
     TOOL-dTotalRecall-41 §4 "The handler's order"). In order: the arguments, `--family` one the conf's
     `FAMILIES` declares; `backlog.check_row_value` on every value; `asks.acceptance` read; the build's
     `BACKLOG.md` parsed once, both rows rendered under the provisional id `<FAMILY>-<slug>-0` into the
-    would-be file and parsed, which must add exactly that ask and its `SEV` row (`check_rows_added`); that
+    would-be file and parsed, which must add exactly that ask, its `SEV` row and the `KEEP` row `--keep`
+    asks for (`check_rows_added`); that
     parsed ask's clauses, through `derive_clauses`, graded by `backlog.check_ask_acceptable`, a false grade
     under `refuse` the refusal, before any listing, mint or write; the listing of the before-parse, an ask of
     the content key `exists`; the counter mint `build_records.write_seq_mint`; both rows rendered under the
@@ -203,6 +210,7 @@ def write_new_ask(root, argv):
     ap.add_argument("--sev", nargs=2, metavar=("LEVEL", "WHY"))
     ap.add_argument("--clause", nargs=2, action="append", default=[], metavar=("LABEL", "VALUE"))
     ap.add_argument("--unit", action="store_true")
+    ap.add_argument("--keep", metavar="WHY")
     a = ap.parse_args(argv)
     conf = build_records.read_design_conf(root)
     families = [p.split(":", 1)[1] for p in (conf.get("FAMILIES") or "").split() if ":" in p]
@@ -225,7 +233,9 @@ def write_new_ask(root, argv):
     if bad:
         raise ValueError(f"--clause {' '.join(bad)} is no label of {' '.join(backlog.CLAUSE_LABELS)}")
     pairs = [(label, value) for label, value in a.clause]
+    keep = a.keep is not None
     given = [("--text", a.text), ("--sev why", why)] + ([("--pointer", a.pointer)] if a.pointer is not None else [])
+    given += [("--keep", a.keep)] if keep else []
     for name, value in given + [(f"--clause {label}", value) for label, value in pairs]:
         if not value.strip():
             raise ValueError(f"{name}: a value is not empty")
@@ -254,15 +264,16 @@ def write_new_ask(root, argv):
     today = datetime.date.today().isoformat()
 
     def render_rows(ask_id):
-        """The would-be file with the ask and its `SEV` row rendered under `ask_id`, through the module so
-        a rebound renderer is the one read."""
+        """The would-be file with the ask, its `SEV` row and any `KEEP` row rendered under `ask_id`, through the
+        module so a rebound renderer is the one read."""
+        kept = "\n" + backlog.render_status_row("KEEP", ask_id, a.keep) if keep else ""
         return render_backlog_text(prior, a.build, backlog.render_ask_row(ask_id, today, a.text, a.unit,
                                                                           a.pointer or "", pairs),
-                                   backlog.render_sev_row(ask_id, level, why))
+                                   backlog.render_sev_row(ask_id, level, why) + kept)
 
     provisional = f"{a.family}-{a.build}-0"
     would = backlog.parse_file(rel, render_rows(provisional), grammar)
-    wrong = check_rows_added(before, would, provisional, level)
+    wrong = check_rows_added(before, would, provisional, level, keep)
     if wrong:
         raise ValueError(f"the rows rendered under the provisional id {provisional} {wrong}, so nothing was "
                          f"minted or written")
@@ -295,7 +306,7 @@ def write_new_ask(root, argv):
         undone = build_records.write_prior_bytes(root, rel, wrote, held)
         raise ValueError(f"{rel} was not staged, {undone} and {said} stays unused: {refused}")
     back = backlog.parse_file(rel, path.read_bytes().decode("utf-8"), grammar)
-    wrong = check_rows_added(before, back, said, level)
+    wrong = check_rows_added(before, back, said, level, keep)
     asks = [x for x in back.asks if x.id == said]
     if wrong or derive_ask_key(asks[0].text, asks[0].unit, asks[0].pointer, asks[0].clauses) != key:
         undone, refused = build_records.write_prior_bytes(root, rel, wrote, held), ""
@@ -308,7 +319,8 @@ def write_new_ask(root, argv):
                                check=False)
             else:
                 refused = build_records.add_to_index(root, rel)
-        print(f"refused ask: {rel} did not read {said} back as one ask of key {key} and one SEV row at {level}: "
+        print(f"refused ask: {rel} did not read {said} back as one ask of key {key} and one SEV row at {level}"
+              f"{' and one KEEP row' if keep else ''}: "
               f"the written rows {wrong or 'read another key'}, {undone}" + (f", not staged: {refused}" if refused else ""))
         return 3
     print(f"wrote {rel} {said} key {key}")
