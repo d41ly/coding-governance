@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-42 — the third spec audit's 19 roles, runlog, hooks, unattended and kickoff minors: criteria that read what they claim, one output for an empty transcript, imports gated as a class, the posture read decoded and bounded, and a runner bound a suite can lower
 
-**Status:** CLOSED · rev-6 · 2026-12-23 · node d · Tier-2 · base 08e30fef · streams tooling · order 25 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-7 · 2026-12-23 · node d · Tier-2 · base 08e30fef · streams tooling · order 25 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -23,6 +23,8 @@
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-58 |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-42-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-42-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-42-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-42-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-42-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-42-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-42-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-42-4-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-42-fold.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-42-fold.md) | research | — |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-42-landed-minors.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-42-landed-minors.md) | research | — |
 | [2026-10-27-review-TOOL-dFurnishedOrders-38-spec-audit-round1.md](../reviews/2026-10-27-review-TOOL-dFurnishedOrders-38-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 |
@@ -156,14 +158,17 @@ pass owes its observation alone; "Left" names what is still to build. An item th
   `read_owner_question`'s body holding `owner-question --kind`, or both `handoff.py` and `owner-question`,
   over every `tools/unattended/*.sh` but `*.test.sh`, comments skipped. Left: `scan_door_calls` of
   `tools/unattended/unattended.test.sh` reads one line at a time, so a call whose script sits in a variable
-  and whose `--kind` opens the next line passes it. It joins each line ending in `\` with the next before it
-  matches. Unit 37 AC12 holds as written, so no ledger owes an answer. Observed by AC12.
+  and whose `--kind` opens the next line passes it. It joins a wrapped line with the next before it matches,
+  and admits any run of blanks before `--kind`, since the join keeps the next line's indent. Only a trailing
+  `\` that no other `\` escapes is a wrap, no comment line is joined, and the row names the call's first
+  line. Unit 37 AC12 holds as written, so no ledger owes an answer. Observed by AC12.
 - **S19** — id 20. One runner in the roles kit's Python. Held once unit 39 S3 is built: the posture read
   reaches `run_bounded` through `run_slot_reader`, and a process starts outside the `run_bounded_py` block
-  only in the functions unit 39 §4 "The calls unit 37 leaves in place" keeps out of it (its §8 F5):
-  `run_breaker_draw`, `scan_bash` and the five of its self-test row. Left: the case. Unit 39's walk sees a
-  pipe and the case `bounded` of arm 74 a missing `timeout`, so a new runner that writes to a file under a
-  bound passes both. Observed by AC13.
+  only in the functions unit 39 §4 "The calls unit 37 leaves in place" keeps out of it (its §8 F5),
+  `run_breaker_draw`, `scan_bash` and the five of its self-test row, and in `run_tree_kill`, a canonical
+  block of its own beside that one, whose `taskkill` call is the block's cut-off. Left: the case. Unit 39's
+  walk sees a pipe and the case `bounded` of arm 74 a missing `timeout`, so a new runner that writes to a
+  file under a bound passes both. Observed by AC13.
 
 ## 3. Non-goals (OUT)
 
@@ -416,8 +421,9 @@ A criterion whose items all read held in §2 observes what a parent landed, and 
   `2ec6aa2793`.
 - **AC13** — When `python -c` walks `tools/roles/*.py` with `ast` and prints, with its outermost function,
   each call of `run`, `Popen`, `call`, `check_call` or `check_output` on `subprocess` outside the line range
-  of the `run_bounded_py` block, every row names `run_breaker_draw`, `scan_bash`, `check_return_arm`,
-  `check_no_spawn_arm`, `check_framing_arm`, `check_frame_arm` or `run_role_act_fixture`.
+  of the `run_bounded_py` block, every row names `run_breaker_draw`, `scan_bash`, `run_tree_kill`,
+  `check_return_arm`, `check_no_spawn_arm`, `check_framing_arm`, `check_frame_arm` or
+  `run_role_act_fixture`.
   Red when: the posture read, or any other roles subprocess, runs through a runner of its own. At
   `2ec6aa2793` it names `run_slot_reader` and five functions more; it holds once unit 39 is built.
 
@@ -426,8 +432,8 @@ A criterion whose items all read held in §2 observes what a parent landed, and 
 `roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `spawn-guard self-test` · `runlog selftest` · `pre-push run-log line` · `run-gates run-log line` · `kickoff-manifest ratchet` · `unattended kit gate` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `leak shapes (every leftover ends within its bound)` · `unattended-build self-test`
 
 New arm: tools/runlog/selftest.py · covers AC3 · an empty transcript beside the cases of `test_extract_turns`, staged by printing nothing for no event · the suite's `ASSERTION_FLOOR`, by the check it adds
-New arm: tools/roles/adopt-roles.test.sh · covers AC4 AC6 AC9 AC13 · a planted sibling import, the marker compared with the policy kit's, a doubled group member, a posture stub printing outside ASCII and one leaving a sleeper on its stdout, and a planted second runner, staged by restoring the bare `budgets` import · none
-New arm: tools/unattended/unattended.test.sh · covers AC12 · a call wrapped after its verb planted in a sibling copy, staged by matching unjoined lines; the suite stays WAIVED at landing by the build README's rule, its arm owed with PLAY-dClosedLoop-18 · none
+New arm: tools/roles/adopt-roles.test.sh · covers AC4 AC6 AC9 AC13 · a planted sibling import, the marker compared with the policy kit's, a doubled group member, a posture stub printing outside ASCII and one leaving a sleeper on its stdout, and a planted second runner, staged by restoring the bare `budgets` import · the suite's `FLOOR_ASSERTIONS`, by the assertions it adds
+New arm: tools/unattended/unattended.test.sh · covers AC12 · a call wrapped after its verb planted in a sibling copy, staged by matching unjoined lines; the suite stays WAIVED at landing by the build README's rule, its arm owed with PLAY-dClosedLoop-18 · the suite's `FLOOR_ASSERTIONS` and `FLOOR_SHARD_4`, by the assertion it adds
 
 AC1, AC2, AC5, AC7, AC8, AC10 and AC11 take no arm: each observes what a landed suite or gate holds.
 
@@ -480,6 +486,7 @@ AC1, AC2, AC5, AC7, AC8, AC10 and AC11 take no arm: each observes what a landed 
 - rev-4 · 2026-12-03 · §2 S8, S10, S12 · §5 risks · §6 AC5, AC8 · §7 · §8 F5 · S8 and AC5 probe `def check_return` and `FACT_RE` under `tools/roles/` with the retired `tools/hooks/agent-cap.js` dropped and the built parents stated, S10 quotes the skeptic's `reads` line by tag, S12 and AC8 probe the rendered `establishes (a list)` with the S13-unbuilt branch removed and `render_role_fields` cited by symbol, F5 restated against the CLOSED parents, and on the leg line `agent-cap self-test`, no name in `tools/gate-legs.json`, is replaced by `spawn-guard self-test` and `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `leak shapes (every leftover ends within its bound)` and `unattended-build self-test` added, legs whose guard a Files touched path trips, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 53, 54, 55, 56.
 - rev-5 · 2026-12-22 · §2 S12, §3 Edges, §6 AC8, §8 F5 · `TOOL-dFurnishedOrders-31` AC2 reads the rendered `establishes (a list of rows` since its rev-4 folded `2026-12-22-build-TOOL-dFurnishedOrders-31-deviation-749`, so S12 finds the render present and owes no AMENDED answer, and AC8 greps the spelling the role file carries; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-10-built-parents.
 - rev-6 · 2026-12-23 · §2 to §8, §10 · re-grounded on the parents at `2ec6aa2793` and on units 38 rev-3 and 39 rev-5: each item reads held or left, and one ledger, unit 16's, owes an answer; S7 yields to unit 29 F7, moves `read_cap_answer`'s import alone and answers its two callers by F6, which is new; F3 drops the knob for unit 29 F1's bounds; S14 and S16 read `lifecycle.py attendance`, S15 `CARD_LOAD_BOUND` and S18 `read_owner_question`; a pass moves no version line; four paths and the legs only they trip leave the unit; by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-42-landed-minors.
+- rev-7 · 2026-12-23 · §2 S18 S19, §6 AC13, §7 · folds three deviation records of the built unit, read at `8eb7b32f2f`: `2026-12-23-build-TOOL-dFurnishedOrders-42-deviation-858` (`run_tree_kill` stands among the functions a process may start in outside the block), `2026-12-23-build-TOOL-dFurnishedOrders-42-deviation-859` (a wrapped call is matched whatever its indent and named by its first line), `2026-12-23-build-TOOL-dFurnishedOrders-42-deviation-860` (both shell suites raise their floors); nothing else moved.
 
 ## 10. Reuse audit
 

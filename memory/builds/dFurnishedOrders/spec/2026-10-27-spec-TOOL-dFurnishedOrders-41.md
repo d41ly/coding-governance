@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-41 — the third spec audit's 12 upgrade-step minors: the walk run on the repository root, kit source narrowed to kit homes, kit homes matched to gov's descriptors, `project-owned` suites derived and mapped, and a scan that skips links and caps a read
 
-**Status:** CLOSED · rev-4 · 2026-12-23 · node d · Tier-2 · base 08e30fef · streams tooling · order 25 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-5 · 2026-12-23 · node d · Tier-2 · base 08e30fef · streams tooling · order 25 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -18,6 +18,8 @@
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-41-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-41-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-41-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-41-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-41-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-41-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-41-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-41-4-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-41-fold.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-41-fold.md) | research | — |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-41-landed-step.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-41-landed-step.md) | research | TOOL-dFurnishedOrders-45 |
 | [2026-10-27-review-TOOL-dFurnishedOrders-38-spec-audit-round1.md](../reviews/2026-10-27-review-TOOL-dFurnishedOrders-38-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-42 |
@@ -218,8 +220,11 @@ Run alone over the same scratch copy, it fails on these and on nothing else:
 ### Inventory
 
 Minted: the keyword `tracked` of `derive_tool_root`, which shadows govkit's function of that name inside
-it, so it calls `git` directly; the function `derive_tree_homes` of the step, S6's match; the
-scan-line clause `no gov descriptor: <kit>` of S10; and the 4 MiB read cap of S12, PINNED by this spec.
+it, so it calls `git` directly; the scan-line clause `no gov descriptor: <kit>` of S10; and the 4 MiB
+read cap of S12, PINNED by this spec. In the step, three functions: `derive_tree_homes`, S6's match;
+`derive_withheld_suites`, the one derivation of S8 and S9 that `derive_call_sites` calls; and `read_head`,
+the bounded read S12's scan and S6's `kit.toml` read share. And three constants: `READ_CAP`, that cap;
+`LINK_MODES`, the two index modes S12 leaves out; and `SUITE_NAMES`, S9's three suite names.
 The step's module docstring restates its kit-file, suite and "does not check" paragraphs.
 
 ### Migration
@@ -307,9 +312,10 @@ The pass also writes its own ledger and records, and the generated symbol map.
   fixture: a scratch receipt target under `%TEMP%`, built by the pass.
 - **AC6** — When the receipt target also carries a row of kit `no-such-kit`, its scan line names
   `no gov descriptor: no-such-kit` and the exit is unchanged; and when a no-receipt target tracks
-  `<target>/scripts/gov/workflows/kit.toml` copied from `tools/workflows/kit.toml` with a copy of the
-  build-harness suite beside it spelling `"checklist": "CK"`, its scan line counts at least
-  `1 kit suite(s)` and it exits 0.
+  `<target>/scripts/gov/workflows/kit.toml` copied from `tools/workflows/kit.toml` with a suite beside it
+  under the build-harness suite's name, naming `unattended-unit.js` and spelling `"checklist": "CK"`, its
+  scan line counts at least `1 kit suite(s)` and it exits 0. The arm plants that suite; a probe over a
+  real copy of the build-harness suite appends the line, which the suite itself does not hold.
   Red when: a kit gov no longer ships goes unsaid, as it does before S10, or a home at another prefix
   loses its suites. The second target observes S11, which is held.
 - **AC7** — When a mode `120000` entry, written by `git update-index --add --cacheinfo` with a blob
@@ -372,6 +378,7 @@ New arm: tools/govkit/selftest.py · covers AC2 AC3 AC4 AC5 AC6 AC7 · subdirect
 - rev-2 · 2026-10-27 · §3 · the Edges block gains the **consumes-from** bullet mirroring TOOL-dFurnishedOrders-43 and the **hands-off** bullets mirroring TOOL-dFurnishedOrders-45, TOOL-dFurnishedOrders-46, promoted from the spec audit of the round-3 promotions (`memory/builds/dFurnishedOrders/reviews/2026-10-27-review-TOOL-dFurnishedOrders-38-spec-audit-round1.md`); nothing else moved.
 - rev-3 · 2026-12-22 · §2 S7, §3 Edges, §4 The kit files and suites, §6 AC5, §7 · the flat-entry rule of id 15 is stated as built by `TOOL-dFurnishedOrders-40` S3, `2026-12-22-build-TOOL-dFurnishedOrders-40-deviation-687`, and what S7 still owes is the entry's `project-owned` suites; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-10-built-parents.
 - rev-4 · 2026-12-23 · §2 to §8, §10 · re-grounded on the parents at `cd55381a13`: S1, S3, S7 and S11 read held, the other items say what is left; S2, S5 and S6 take the end state unit 45 asks for, so `tools/govkit/govkit.py` joins Files touched; AC1 and AC7, which passed before the build, gain a red half; F6 to F8 are new; by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-41-landed-step.
+- rev-5 · 2026-12-23 · §4 Inventory, §6 AC6 · folds the deviation records of the built unit, read at `e886cf121e`: `2026-12-23-build-TOOL-dFurnishedOrders-41-deviation-858` (AC6's suite is planted or has the line appended, since the build-harness suite does not hold it) and `2026-12-23-build-TOOL-dFurnishedOrders-41-deviation-859` (the step's other two functions and three constants are named).
 
 ## 10. Reuse audit
 
