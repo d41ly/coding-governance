@@ -57,8 +57,8 @@ its place, and each is logged in `sweeps.log` of the registry under the git comm
 ### A bar's own wedged leftover
 
 A process that hangs so hard that nobody can read what it inherited is no watcher's to end. A merge bar
-ends such a process at its start when it can prove that the process is this same run's own. All four of
-these must hold: it has no living parent, it runs a script of this repository, it is past the time limit
+ends such a process when it can prove that the process is this same run's own. It looks at its start, and
+again when a leg that ran out of time leaves a process that no signal ended. All four of these must hold: it has no living parent, it runs a script of this repository, it is past the time limit
 of the leg that started it, and the start record of that leg names this session or this unattended run.
 <!-- usage: script:tools/process-monitor/tether.py#residue 91d43e1a -->
 
@@ -70,12 +70,20 @@ tether: residue left <winpid> <script>: <the condition that did not hold>
 tether: residue: <n> candidate(s), <n> ended, <n> left
 ```
 
-A process of another run is left alone, and so is one whose starter cannot be proved. `report` and `off`
-of `PROCMON_OWNER_MODE` hold here too. To see what a bar would end, set the mode to `report` and run:
+A process of another run is left alone, and so is one whose starter cannot be proved. One whose script was
+deleted is not found at all, unless it ran in a copy that `pass-legs.sh --at` made. `report` and `off`
+of `PROCMON_OWNER_MODE` hold here too. To see what a bar would end, set the mode to `report` and run this
+inside the session that ran the bar, or add `--cause run:<slug>` for an unattended run:
 
 <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
 ```bash
 python tools/process-monitor/tether.py residue
+```
+
+Anywhere else it can prove nothing, reads no process and prints this line:
+
+```text
+tether: residue: no session and no run cause, so no process can be proved this run's
 ```
 
 ## What is only reported

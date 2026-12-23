@@ -1445,13 +1445,15 @@ def test_live_tree_dies_completely():
 # ================================================================ owner (TOOL-aTetheredBrood-2)
 
 import ast  # noqa: E402
+import io  # noqa: E402
 import json  # noqa: E402
 import pickle  # noqa: E402
 import re  # noqa: E402
 import types  # noqa: E402
 import uuid  # noqa: E402
+from unittest import mock  # noqa: E402
 
-import owner  # noqa: E402
+import owner # noqa: E402
 
 SA, SG, SU, SC, SR, SO = ("session-%s" % n
                            for n in ("alive", "gone", "unknown", "rival", "resumed", "owner"))
@@ -2757,16 +2759,17 @@ def test_tether_starts_its_watcher_detached():
 def test_residue_needs_every_condition():
     """TOOL-aLeashedReaper-1 AC5: one record that fits ends the wait for proof, and each change of one thing
     names its own condition."""
-    def judge(born=105, now=200, cause="attended", session=SA, more=(), **change):
+    def derive_fault(born=105, now=200, cause="attended", session=SA, more=(), **change):
         record = dict({"group": 7, "start": 100, "limit": 10, "session": SA, "cause": "attended",
                        "window": (100, 110)}, **change)
         return tether.derive_residue_fault(7, born, [record, *more], session, cause, now)
 
     other = {"group": 7, "start": 90, "limit": 30, "session": SG, "cause": "attended", "window": (90, 120)}
     unproved, foreign = "no start record holds its group and its start", "a start record of another run fits it"
-    got = [judge(), judge(session=SG, cause="run:a"), judge(group=8), judge(born=111),
-           judge(born=99), judge(more=(other,)), judge(more=(dict(other, window=(90, 104)),)), judge(now=110),
-           judge(limit=0), judge(session="-", more=(dict(other, session="-"),))]
+    got = [derive_fault(), derive_fault(session=SG, cause="run:a"), derive_fault(group=8), derive_fault(born=111),
+           derive_fault(born=99), derive_fault(more=(other,)),
+           derive_fault(more=(dict(other, window=(90, 104)),)), derive_fault(now=110),
+           derive_fault(limit=0), derive_fault(session="-", more=(dict(other, session="-"),))]
     check("test_residue_needs_every_condition", got,
           ["", foreign, unproved, unproved, unproved, foreign, "", "its limit has not passed",
            "its leg has no limit", foreign])
@@ -2797,6 +2800,75 @@ def test_residue_reads_the_start_records():
     check("test_residue_reads_the_start_records", (got, late),
           ([(7, (100, 104.5), "attended"), (8, (100, 107.0), "attended"), (10, (100, 100), "run:a")],
            [(7, 104.5), (8, 110), (10, 100)]))
+
+
+def run_residue_stubbed(repo, msys="90 1 7 900", command="bash.exe wedge.sh", image="bash.exe", parent=1,
+                        more=(), caller=1, conf=TETHER_CONF % ("reap", 120, 20, 40)):
+    """`(what it printed, what it ended)` for `cmd_residue` over stubs: no live process is read or ended.
+    Process 900, of group 7, began at 1005 s, and `repo` holds the one start record that proves it."""
+    run, out, ended = os.path.join(repo, ".git", "gate-run", "r"), io.StringIO(), []
+    os.makedirs(run, exist_ok=True)
+    for path, text in ((os.path.join(run, "0.start"), "7\t1000\t10\t%s\tattended\n" % SA),
+                       (os.path.join(run, "0.leg"), "n\ttimeout\t124\t10\t0\t1010000000000\t-\t0\n"),
+                       (os.path.join(repo, ".process-monitor.conf"), conf)):
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+    table = [{"winpid": pid, "win_ppid": up, "image": name, "start": (born + 11644473600) * 10 ** 7}
+             for pid, up, name, born in ((900, parent, image, 1005), (os.getpid(), caller, "python.exe", 1008), *more)]
+    with mock.patch.multiple(owner, resolve_shell=lambda: ("bash", ""), read_process_table=lambda: table,
+                             run_shell=lambda argv, bound: msys + "\nend\n", read_command=lambda pid, start: command,
+                             read_windows_identity=lambda pid, start: ("windows", "", repo, None)), \
+            mock.patch.object(tether, "run_residue_end", lambda pid, start: ended.append(pid) or ("ended", True)), \
+            mock.patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": SA}), contextlib.redirect_stdout(out):
+        try:
+            tether.cmd_residue(types.SimpleNamespace(root=repo, cause="attended"))
+        except tether.TetherRefused as exc:
+            print("refused: %s" % exc)
+    return out.getvalue().splitlines(), ended
+
+
+def test_residue_guards_keep_the_verb_off():
+    """TOOL-aLeashedReaper-1, the review's H2 H3 M1 M4 L1: a process that every record proves is ended, and one
+    guard alone keeps each other one. A parent is live where msys lists it: after an `exec`, with a partial
+    row, or with another Windows pid by the second read. Red with that guard cut."""
+    if os.name != "nt":
+        print("  SKIP test_residue_guards_keep_the_verb_off (the verb does nothing here)")
+        return
+    conf = TETHER_CONF % ("reap", 120, 20, 40)
+    with build_scratch_dir() as tmp:
+        repo, other = (build_tether_repo(os.path.join(tmp, name)) for name in ("r", "x"))
+        for root in (repo, other):
+            open(os.path.join(root, "wedge.sh"), "w", encoding="utf-8").close()
+        copy = os.path.join(repo, ".git", "gate-pass.12", "fx", "leg.sh")
+        cases = {
+            "control": {}, "python3": {"image": "python3.exe"}, "copy gone": {"command": 'bash.exe "%s"' % copy},
+            "copy gone, no record": {"command": "bash.exe .git/gate-pass.12/fx/leg.sh", "msys": "90 1 8 900"},
+            "windows parent": {"parent": 901, "more": [(901, 1, "bash.exe", 1001)]},
+            "exec parent": {"msys": "90 91 7 900\n91 1 7 901", "more": [(901, 1, "sleep.exe", 1007)]},
+            "partial parent": {"msys": "90 91 7 900\n91"}, "moved parent": {"msys": "90 91 7 900\n91 1 7 950"},
+            "own chain": {"caller": 900}, "image": {"image": "cat.exe"},
+            "other repository": {"command": "bash.exe " + os.path.join(other, "wedge.sh").replace("\\", "/")},
+            "script gone": {"command": "bash.exe gone.sh"},
+            "other copy gone": {"command": 'bash.exe "%s"' % copy.replace(repo, other)}, "-c": {"command": "bash.exe -c wedge.sh"},
+            "-m": {"command": "python.exe -m wedge.sh"}, "-e": {"command": "node.exe -e wedge.sh"},
+            "keep": {"conf": conf + 'PROCMON_KEEP="Bash.exe"\n'}, "report": {"conf": conf.replace("reap", "report")},
+            "off": {"conf": conf.replace("reap", "off")}, "no key": {"conf": 'PROCMON_ROOTS="/x"\n'},
+            "some keys": {"conf": 'PROCMON_OWNER_MODE="reap"\n'}}
+        got = {name: run_residue_stubbed(repo, **case) for name, case in cases.items()}
+    said = "tether: residue: "
+    none, left = ([said + "0 candidate(s), 0 ended, 0 left"], []), said + "1 candidate(s), 0 ended, 1 left"
+    want = dict.fromkeys(cases, none)
+    for name, script in (("control", "wedge.sh"), ("python3", "wedge.sh"), ("copy gone", "fx/leg.sh")):
+        want[name] = (["tether: residue ended 900 %s group 7" % script, said + "1 candidate(s), 1 ended, 0 left"], [900])
+    for name, script, why in (("keep", "wedge.sh", "PROCMON_KEEP names its image"),
+                              ("report", "wedge.sh", "report mode, else it would be ended"),
+                              ("copy gone, no record", "fx/leg.sh", "no start record holds its group and its start")):
+        want[name] = (["tether: residue left 900 %s: %s" % (script, why), left], [])
+    want["off"] = ([said + "PROCMON_OWNER_MODE is off, so nothing was read or ended"], [])
+    want["no key"] = ([said + "the conf declares no PROCMON_OWNER_ key, so nothing was read or ended"], [])
+    want["some keys"] = (["refused: PROCMON_OWNER_BOUND_S is not declared, and it has no default"], [])
+    for name in cases:
+        check("test_residue_guards_keep_the_verb_off: " + name, got[name], want[name])
 
 
 def test_residue_ends_its_own_leftover():

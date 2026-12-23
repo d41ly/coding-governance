@@ -558,6 +558,11 @@
       "file": "tools/process-monitor/owner.py"
     },
     {
+      "id": "OwnerUndeclared",
+      "kind": "class",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "ParsedRow",
       "kind": "class",
       "file": "tools/memory-tree/row_grammar.py"
@@ -24463,11 +24468,6 @@
       "file": "tools/unattended/check-unattended.test.sh"
     },
     {
-      "id": "kill",
-      "kind": "function",
-      "file": "tools/run-gates/run-gates.test.sh"
-    },
-    {
       "id": "kinds_re",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -42738,6 +42738,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "remove_runner_tree",
+      "kind": "function",
+      "file": "tools/run-gates/pass-legs.sh"
+    },
+    {
       "id": "remove_saved_runs",
       "kind": "function",
       "file": "tools/runtime/inflight.py"
@@ -43121,11 +43126,6 @@
       "id": "remove_unit_row",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
-    },
-    {
-      "id": "remove_unstarted_run",
-      "kind": "function",
-      "file": "tools/run-gates/pass-legs.sh"
     },
     {
       "id": "remove_waiting_row",
@@ -54173,6 +54173,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "run_lr_residue",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
       "id": "run_mail_arm",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -54496,6 +54501,16 @@
       "id": "run_owed",
       "kind": "function",
       "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
+      "id": "run_own_residue",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.sh"
+    },
+    {
+      "id": "run_own_residue",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
     },
     {
       "id": "run_owned_bar",
@@ -56211,6 +56226,11 @@
       "id": "run_residue_end",
       "kind": "function",
       "file": "tools/process-monitor/tether.py"
+    },
+    {
+      "id": "run_residue_stubbed",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "run_resolution_order",
@@ -62968,6 +62988,11 @@
       "file": "tools/process-monitor/selftest.py"
     },
     {
+      "id": "test_residue_guards_keep_the_verb_off",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "test_residue_needs_every_condition",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
@@ -67841,6 +67866,11 @@
       "id": "write_start_record",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
+    },
+    {
+      "id": "write_start_record",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
     },
     {
       "id": "write_start_row",

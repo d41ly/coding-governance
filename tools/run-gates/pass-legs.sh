@@ -528,11 +528,11 @@ fi
 # rewrite this file. Nothing below it is read.
 if [ -n "$PL_AT" ]; then run_copy_check; exit; fi
 
-# remove_unstarted_run — names what the runner waits on, the deepest of its descendants, and ends the runner
-# and them. TERM goes to the runner first, then KILL to the descendants, the deepest first, so its trap runs
-# once nothing holds it. `/proc` is read by builtins; `ps`, where `/proc` has no `ppid` file, is bounded, and
-# through a file.
-remove_unstarted_run() {
+# remove_runner_tree [seconds] — ends the runner and its descendants, each step bounded. With the seconds a run
+# took to start no leg, the finding names what the runner waits on first, the deepest descendant. TERM goes to
+# the runner, then KILL to the descendants, the deepest first, so its trap runs once nothing holds it; after ten
+# seconds it gets KILL. `/proc` is read by builtins; `ps`, where it has no `ppid` file, is bounded, through a file.
+remove_runner_tree() {
   local d p n i left="" stop tree=("$PL_RUNNER")
   local -a par=() name=()
   if [ -r "/proc/$$/ppid" ]; then
@@ -552,7 +552,7 @@ remove_unstarted_run() {
     done
   done
   p=${tree[-1]}
-  echo "pass-legs: FINDING no leg started: $((SECONDS - _pl_t0))s passed and the runner waits on ${name[p]:-a process} (pid $p), so the run was ended"
+  [ -z "${1:-}" ] || echo "pass-legs: FINDING no leg started: ${1}s passed and the runner waits on ${name[p]:-a process} (pid $p), so the run was ended"
   kill -TERM "$PL_RUNNER" 2>/dev/null
   for ((i=${#tree[@]}-1; i>0; i--)); do kill -9 "${tree[i]}" 2>/dev/null; done
   stop=$((SECONDS + 10))
@@ -600,7 +600,7 @@ PL_RUN="-"; PL_RC="-"; PL_WALL=0; PL_RUNNER=""; PL_VERDICT=""
 if [ "$PL_DECLARED" -gt 0 ]; then
   TZ=UTC0 printf -v PL_RUN 'pass-%(%Y%m%dT%H%M%SZ)T-%s' -1 "$$"
   # A background child ignores INT, so whatever ends this script is passed to the runner as TERM.
-  _pl_end='trap "" INT TERM HUP; kill -TERM "$PL_RUNNER" 2>/dev/null; wait "$PL_RUNNER" 2>/dev/null; exit'
+  _pl_end='trap "" INT TERM HUP; remove_runner_tree; exit'
   trap "$_pl_end 130" INT; trap "$_pl_end 143" TERM; trap "$_pl_end 129" HUP
   _pl_t0=$SECONDS
   # `GATE_CAUSE` names this pass's head in the runner's verdict (TOOL-dWitnessedBar-25 S2).
@@ -610,7 +610,7 @@ if [ "$PL_DECLARED" -gt 0 ]; then
   while kill -0 "$PL_RUNNER" 2>/dev/null; do
     for _pl_f in "$PL_GD/gate-run/$PL_RUN"/*.start; do [ ! -e "$_pl_f" ] || break 2; done
     if [ $((SECONDS - _pl_t0)) -ge "$PL_START" ]; then
-      remove_unstarted_run
+      remove_runner_tree $((SECONDS - _pl_t0))
       PL_RC=1; PL_VERDICT=NOT-STARTED
       break
     fi

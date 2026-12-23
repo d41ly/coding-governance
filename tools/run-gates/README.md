@@ -1045,9 +1045,10 @@ fields: the process group its `timeout` leads or `-`, the start in whole epoch s
 seconds or `0`, the session id or `-`, and the run cause. It is written before an unbounded leg starts
 and right after a bounded one does. With the process-monitor kit adopted, a bar's start hands these to
 `tether.py residue`, which ends a leftover they prove is this run's own, for at most 30 s. A refusal or a
-timeout there is one `run-gates: NOTE` line and moves no verdict. A timed-out leg's group is ended when
-its ceiling fires, by signal and then by Windows process id, and each group that needed it is one
-`tree-killed` line of source `run-gates` in the health log.
+timeout there is one `run-gates: NOTE` line and moves no verdict. A timed-out leg's group is ended by
+signal when its ceiling fires, and each group that needed it is one `tree-killed` line of source
+`run-gates` in the health log. Where a member outlives that, the same call to `tether.py residue` is made
+again. The runner itself ends nothing by a Windows process id.
 
 A `<i>.leg` row, and a `<i>.retry.leg` row beside it for a leg retried alone, holds eight TAB-separated
 fields: `name · status · rc · seconds · started · ended · key · foreign`. `started` and `ended` are
@@ -1715,7 +1716,7 @@ empty and runs every leg.
 
 The exit code is the runner's where it is red; a green or absent runner exits 1 when the shell scans
 below find or refuse. A run that starts no leg in time exits 1, below. On INT, TERM or HUP the adapter
-passes TERM to the runner, waits for it and exits 130, 143 or 129. The runner's output is passed through
+ends the runner and its descendants by the bounded steps below and exits 130, 143 or 129. The runner's output is passed through
 and never captured.
 Before it starts anything the adapter asks the policy key `pass.fast-legs` once, under the policy
 kit's ask contract: `off`, a refused read and a value outside the pair each end the run with exit 0,

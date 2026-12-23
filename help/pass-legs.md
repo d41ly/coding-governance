@@ -102,7 +102,7 @@ pass-legs: 0 legs declared, nothing ran
 The first three are findings to act on. The `NOTE` line is a run over the budget and inside the
 limit, which is no finding. The last line is a manifest in which no row carries the field.
 
-**No leg started.** A run whose first leg has not started two minutes after its bar runner did is
+**No leg started.** A run whose first leg has not started five minutes after its bar runner did is
 stuck, on a wedged process or on a host too slow to use. The adapter then names the innermost process
 the runner waits on, ends the runner and everything under it, and exits 1 with the verdict
 `NOT-STARTED`. Look at the named process before you run the check again. A process that would not end is
@@ -183,7 +183,7 @@ The field is re-applied at every landing, and each bar's preflight proves it fre
 ## The budget
 
 The declared list is held to three figures, which are constants of `pass_legs.py`. A fourth constant
-there, `PASS_START_LIMIT_SECONDS`, is the two minutes a run has to start its first leg.
+there, `PASS_START_LIMIT_SECONDS`, is the five minutes a run has to start its first leg.
 `python tools/run-gates/pass_legs.py --figures` prints them as budget, limit and cap, in seconds:
 
 ```text

@@ -26,6 +26,8 @@ check of a unit also counts fewer forks than the merge bar, and its advice then 
 
 - The owner's go is the group order of 2026-12-23, "Start all fixes that can run in parallel, dont wait".
 - The kill is built exactly as ruled and nothing wider: all four conditions hold, or the process is left alone.
+- The start limit of a pass-leg run is 5 minutes. The ruling of 2026-12-22 said two; the owner answered 5 on 2026-12-23, after 3 of that day's
+  8 healthy runs had needed 121 to 162 s to their first leg (PINNED 2026-12-23).
 - A kill is tested only on a process the test itself started. No sweep of the machine is run.
 - No spec audit is declared: the owner chose to go straight to code for this family of fixes.
 - One closing diff review through the role agents, with at most 5 verifiers, then one full bar at the end.
@@ -49,7 +51,7 @@ ids TOOL-aLeashedReaper-1 TOOL-aLeashedReaper-2
 | [TOOL-aLeashedReaper-2 — the quick check counts fork sites over the bar's own files](spec/2026-12-23-spec-TOOL-aLeashedReaper-2.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 13 bound to this build, across 3 record folder(s).
+Records: 23 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -78,9 +80,11 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-aLeashedReaper-2-2-builder.md`, `2026-12-23-prompt-TOOL-aLeashedReaper-2-1-prompt-writer.md` and 5 more under prompts/ |
-| deviation | `2026-12-23-build-TOOL-aLeashedReaper-2-deviation-3.md`, `2026-12-23-build-TOOL-aLeashedReaper-1-deviation-2.md` and 1 more under build/ |
-| widen | `2026-12-23-build-TOOL-aLeashedReaper-2-widen-2.md`, `2026-12-23-build-TOOL-aLeashedReaper-1-widen-1.md` |
+| briefs | `2026-12-23-prompt-TOOL-aLeashedReaper-2-2-builder.md`, `2026-12-23-prompt-TOOL-aLeashedReaper-2-1-prompt-writer.md` and 8 more under prompts/ |
+| reviews | `2026-12-23-review-TOOL-aLeashedReaper-1-diff-review-round1.md` (CLEAN WITH FIXES) |
+| deviation | `2026-12-23-build-TOOL-aLeashedReaper-2-deviation-3.md`, `2026-12-23-build-TOOL-aLeashedReaper-1-deviation-7.md` and 5 more under build/ |
+| widen | `2026-12-23-build-TOOL-aLeashedReaper-2-widen-2.md`, `2026-12-23-build-TOOL-aLeashedReaper-1-widen-3.md` and 1 more under build/ |
 | research | `2026-12-23-build-TOOL-aLeashedReaper-1-research-concept-tests.md` |
+| logs | `2026-12-23-build-TOOL-aLeashedReaper-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aLeashedReaper/card` |
 <!-- /gen:build-routes -->

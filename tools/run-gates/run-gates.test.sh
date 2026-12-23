@@ -420,7 +420,9 @@ fail=0
 # the `check_hv_value` and `check_pl_value` calls; this pass runs no suite.
 # 664 -> 668, TOOL-aLeashedReaper-2: arm 14h2's four, the scan over the bar's own files, its skip counting
 # 22 + 4 = 26. None gated. Counted off its `check_pl_value` calls; this pass runs no suite.
-FLOOR_ASSERTIONS=668
+# 668 -> 674, the build's review fold: arm 14h2's two, a touched path later in a line and inside a longer one,
+# its skip counting 26 + 2 = 28, and arm 14h4's four: a bystander, a late runner and an interrupted one, two.
+FLOOR_ASSERTIONS=674
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -4112,23 +4114,28 @@ wait "$_hvroot" 2>/dev/null
 check_hv_value "AC11 the same reap rooted at a LIVE pid reaches it" "$(kill -0 "$_hvgc" 2>/dev/null && echo alive || echo dead)" dead
 [ -n "$_hvgc" ] && kill -9 "$_hvgc" 2>/dev/null
 
-# 9e1. TOOL-aLeashedReaper-1 AC3 — A GROUP MEMBER THAT OUTLIVES `kill -9` IS ENDED BY ITS WINDOWS ID, AND LOGGED.
-#      `remove_group_residue` and runleg's own log line, sliced out, with `kill` a function that does nothing.
-#      Red when the `taskkill` line is cut. A host with no Windows id has no second end: a counted skip.
-if [ -r "/proc/$$/winpid" ] && [ "$HAVE_TIMEOUT" = 1 ]; then
-  awk '/^(print_process_rows|scan_group|remove_group_residue|add_health_event)\(\) \{/,/^}/; /^HEALTH_LOG_CAP_LINES=/' "$KITDIR/run-gates.sh" > "$HV/residue.sh"
-  sed -n '/^    \[ "\$RESIDUE_ENDED" = 0 \]/,/RESIDUE_LEFT/p' "$KITDIR/run-gates.sh" > "$HV/residue-log.sh"
+# 9e1. TOOL-aLeashedReaper-1 AC3 — A GROUP MEMBER THAT OUTLIVES `kill -9` IS NAMED, LOGGED AND HANDED TO THE VERB.
+#      `remove_group_residue` and runleg's own lines after it, sliced out, with each `kill -9` made a no-op and
+#      the record and the verb's call as stubs that say so. The runner itself ends nothing by a Windows pid: the
+#      process-monitor kit's self-test covers the end. Red when the second call is cut. With no runnable timeout
+#      no leg leads a group: a counted skip.
+if [ "$HAVE_TIMEOUT" = 1 ]; then
+  awk '/^(print_process_rows|scan_group|remove_group_residue|add_health_event)\(\) \{/,/^}/; /^HEALTH_LOG_CAP_LINES=/' "$KITDIR/run-gates.sh" \
+    | sed 's/kill -9 /: /' > "$HV/residue.sh"
+  sed -n '/^    \[ "\$RESIDUE_ENDED" = 0 \]/,/run_own_residue/p' "$KITDIR/run-gates.sh" > "$HV/residue-log.sh"
   timeout 120 bash -c 'trap "" TERM; echo $$ > "$1"; while :; do sleep 1; done' _ "$HV/residue.pid" & _hvroot=$!
   _i=0; while [ ! -s "$HV/residue.pid" ] && [ "$_i" -lt 100 ]; do sleep 0.1; _i=$((_i + 1)); done
   read -r _hvgc < "$HV/residue.pid"
-  ( . "$HV/residue.sh"; kill() { :; }; i=0; tpid=$_hvroot; RG_HEALTH_LOG="$HV/residue-log/health.log"
-    remove_group_residue "$tpid"; . "$HV/residue-log.sh"; [ "$RESIDUE_ENDED" -gt 0 ] ); _hvrc=$?
-  check_hv_value "aLR1 AC3 a member no signal ends is ended by its Windows id" "$_hvrc $(kill -0 "$_hvgc" 2>/dev/null && echo alive || echo dead)" "0 dead"
-  check_hv_value "aLR1 AC3 ...and is one tree-killed line of run-gates" \
-    "$(grep -c "class=tree-killed.source=run-gates.*detail=leg 0 group $_hvroot ended " "$HV/residue-log/health.log" 2>/dev/null)" 1
+  ( . "$HV/residue.sh"; i=0; sfx=""; s=1; bound=2; tpid=$_hvroot; RG_HEALTH_LOG="$HV/residue-log/health.log"
+    write_start_record() { echo "record $*"; }; run_own_residue() { [[ " $RESIDUE_LEFT " != *" $_hvgc "* ]] || echo "verb over it"; }
+    remove_group_residue "$tpid"; . "$HV/residue-log.sh" ) > "$HV/residue.out" 2>&1
+  check_hv_value "aLR1 AC3 a member no signal ends is named and handed to the verb once, after its record is written again" \
+    "$(<"$HV/residue.out")" "record 0 $_hvroot 1 2"$'\n'"verb over it"
+  check_hv_value "aLR1 AC3 ...and is one tree-killed line of run-gates that says it is left" \
+    "$(grep -c "class=tree-killed.source=run-gates.*detail=leg 0 group $_hvroot ended .* left .*$_hvgc" "$HV/residue-log/health.log" 2>/dev/null)" 1
   [ -n "$_hvgc" ] && kill -9 "$_hvgc" "$_hvroot" 2>/dev/null; wait "$_hvroot" 2>/dev/null
 else
-  echo "canary: 9e1 SKIPPED — no Windows id or no runnable timeout here, so the second end of a group member was not run"
+  echo "canary: 9e1 SKIPPED — no runnable timeout here, so no group member that outlives a kill was handed on"
   n=$((n+2))
 fi
 
@@ -5347,6 +5354,16 @@ if GL_DIR=$(resolve_kit_dir "$_rkd_py" gate-lint sh_hygiene.py "$HERE" 2>/dev/nu
   _pl_hit=0; [[ $PL_OUT == *"pass-legs: NOTE shell scan — shell hygiene (a fork spent on builtin work): "*" finding(s) name no touched file, and the bar reds on them; the first: line 3: "*"not a row"* ]] && _pl_hit=1
   check_pl_value "aLR2 AC4 a ledger line that does not parse is quoted in the one NOTE" "$_pl_hit" 1
   check_pl_value "aLR2 AC4 ...the run exits 0 and the record's shell reads clean" "$PL_RC $(read_pl_key shell)" "0 clean"
+  #      AC3, a WHOLE path anywhere in the line, over a stub scanner. Red when a finding must open with the touched
+  #      path, and when any text holding it counts.
+  mkdir -p "$PLR/fx/stub"; printf 'print("sh-hygiene: 2 finding(s).\\n  other.sh: names fx/s.sh later\\n  x/fx/s.sh: longer")\nraise SystemExit(1)\n' > "$PLR/fx/stub/sh_hygiene.py"
+  write_pl_scan_row fx/stub/sh_hygiene.py fx/shell-role.txt 60
+  printf ': again\n' >> "$PLR/fx/s.sh"; write_pl_commit "a stub scanner names fx/s.sh later in a line, and inside a longer path"
+  run_pl_legs -- --base HEAD~1
+  _pl_hit=0; [[ $PL_OUT == *"FINDING shell: portability (shell lines only shrink): other.sh: names fx/s.sh later"* ]] && _pl_hit=1
+  check_pl_value "aLR2 AC3 a finding that names a touched path later in its line is the one kept" "$_pl_hit $(grep -c 'FINDING shell' <<<"$PL_OUT")" "1 1"
+  _pl_hit=0; [[ $PL_OUT == *"NOTE shell scan"*": 1 finding(s) name no touched file, and the bar reds on them; the first: x/fx/s.sh: longer"* ]] && _pl_hit=1
+  check_pl_value "aLR2 AC3 ...and one that holds it inside a longer path is only in the NOTE" "$_pl_hit" 1
   write_pl_scan_row "{prefix}/gate-lint/sh_hygiene.py" fx/no-ledger.txt 60
   printf ': two\n' >> "$PLR/fx/grow.sh"; write_pl_commit "the shell-role row names no ledger"
   run_pl_legs -- --base HEAD~1
@@ -5375,7 +5392,7 @@ elif git -C "$ROOT" ls-files --error-unmatch -- ':(glob)**/sh_hygiene.py' >/dev/
   echo "canary: 14h2 FAILED — the gate-lint kit is tracked here and resolve_kit_dir did not find it"; fail=1
 else
   echo "canary: 14h2 SKIPPED — the gate-lint kit's sh_hygiene.py does not resolve beside this kit, so the pass's shell scan was not run"
-  n=$((n+26))
+  n=$((n+28))
 fi
 # 14h3. TOOL-aCountedHours-37 AC1 AC2 AC3 AC4 AC5 AC6 — `--at`, a finished commit checked in a copy of its own.
 #      One declared leg, `kappa`, whose verdict is the tracked file `fx/verdict` of the tree it runs in. It leaves
@@ -5477,13 +5494,19 @@ check_pl_value "CH37 M1 another's copy under this run's own process id is refuse
 for _k in "$PLR"/.git/gate-pass.*; do git -C "$PLR" worktree remove --force "$_k" >/dev/null 2>&1; done
 # 14h4. TOOL-aLeashedReaper-1 AC7 AC8 — A RUN THAT STARTS NO LEG SAYS SO. The fixture's runner is a stub that waits on
 #      a sleeping child and writes no start record, and the fixture's own declaration sets the start limit to
-#      3 s. Then two runs that end with no leg started keep their own code: a stub that exits 5, and the REAL
-#      runner over one leg its guard skips. Red when the watch is cut: the first run then waits out the stub.
+#      3 s. A sleeper this suite started outlives that end, and a stub that writes a start record in time outlives
+#      the limit. Then two runs that end with no leg started keep their own code: a stub that exits 5, and the REAL
+#      runner over one leg its guard skips. Between them, under the shipped limit, the first stub again: TERM to
+#      the wrapper ends it within its grace. Red when the watch is cut, when it takes no `*.start` file for a leg,
+#      when the end reaches past the runner's tree, and when the trap waits for the stub's child.
 write_pl_legs '"pass_leg": true, ' ''
 sed 's/^PASS_START_LIMIT_SECONDS = .*/PASS_START_LIMIT_SECONDS = 3/' "$KITDIR/pass_legs.py" > "$PLR/$KIT_REL/pass_legs.py"
 printf '#!/usr/bin/env bash\ntrap "exit 143" TERM\n( echo "$$ $BASHPID" > "%s/stub"; exec sleep 60 )\n' "$PL" > "$PLR/$KIT_REL/run-gates.sh"
 write_pl_commit "a runner that starts no leg"
+cp "$PLR/$KIT_REL/run-gates.sh" "$PL/stub.sh"; sleep 300 & _pl_by=$!
 run_pl_legs -- --base HEAD~1
+check_pl_value "aLR1 AC7 a process beside the ended run is alive" "$(kill -0 "$_pl_by" 2>/dev/null && echo alive)" alive
+kill -9 "$_pl_by" 2>/dev/null; wait "$_pl_by" 2>/dev/null
 _pl_hit=0; [[ $PL_OUT == *"pass-legs: FINDING no leg started: "*"s passed and the runner waits on sleep (pid "* ]] && _pl_hit=1
 check_pl_value "aLR1 AC7 a run that starts no leg is one finding naming the process it waits on" "$_pl_hit" 1
 check_pl_value "aLR1 AC7 ...it exits 1 and its record reads NOT-STARTED" "$PL_RC $(read_pl_key verdict)" "1 NOT-STARTED"
@@ -5493,6 +5516,17 @@ check_pl_value "aLR1 AC7 ...and neither the runner nor its child is left" "${_pl
 printf '#!/usr/bin/env bash\nexit 5\n' > "$PLR/$KIT_REL/run-gates.sh"
 run_pl_legs -- --base HEAD~1
 check_pl_value "aLR1 AC8 a runner that ends by itself with no leg started keeps its code and verdict" "$PL_RC $(read_pl_key verdict)" "5 NO-VERDICT"
+printf '#!/usr/bin/env bash\nd=.git/gate-run/$GATE_RUN_ID; mkdir -p "$d"; sleep 1; : > "$d/0.start"; sleep 5; exit 6\n' > "$PLR/$KIT_REL/run-gates.sh"
+run_pl_legs -- --base HEAD~1
+check_pl_value "aLR1 AC8 a run whose leg started in time runs on past the limit" "$PL_RC $(grep -c 'FINDING no leg started' <<<"$PL_OUT")" "6 0"
+cp "$KITDIR/pass_legs.py" "$PLR/$KIT_REL/pass_legs.py"; cp "$PL/stub.sh" "$PLR/$KIT_REL/run-gates.sh"; rm -f "$PL/stub"
+( cd "$PLR" && exec env "${PL_ENV[@]}" bash $KIT_REL/pass-legs.sh --base HEAD~1 ) > "$PL/term.out" 2>&1 & PL_PID=$!
+for ((_i = 0; _i < 300; _i++)); do [ -s "$PL/stub" ] && break; sleep 0.2; done
+_i=$SECONDS; kill -TERM "$PL_PID"; wait "$PL_PID"; PL_RC=$?; _i=$((SECONDS - _i)); PL_OUT=$(<"$PL/term.out")
+check_pl_value "aLR1 AC8 TERM to a wrapper whose runner waits on a long child exits 143 inside the grace" "$PL_RC $((_i < 20))" "143 1"
+_pl_hit=""; read -r _pl_run _pl_kid < "$PL/stub"
+for _k in "$_pl_run" "$_pl_kid"; do kill -0 "$_k" 2>/dev/null && { _pl_hit="$_pl_hit $_k"; kill -9 "$_k"; }; done
+check_pl_value "aLR1 AC8 ...and neither the runner nor its child is left" "${_pl_kid:+seen}$_pl_hit" seen
 cp "$KITDIR/run-gates.sh" "$PLR/$KIT_REL/run-gates.sh"
 write_pl_legs '' ''; write_pl_commit "only the guarded row is declared"; printf 'o4\n' > "$PLR/fx/other.txt"; write_pl_commit "nothing watched moves"
 run_pl_legs -- --base HEAD~1

@@ -1364,14 +1364,13 @@ scan_group() {
 }
 
 # remove_group_residue <pgid> — kills every process still in that group, snapshot then kill, up to
-# three rounds because a loop in the group can spawn between a snapshot and its kill. From the second
-# round on, a member that is still there is ended by its Windows pid too, its group read again right
-# before (TOOL-aLeashedReaper-1): a wedged process never acts on the signal. RESIDUE_ENDED is how many
-# processes it sent an end to; RESIDUE_LEFT the pids still there after the last round, empty when the
-# group emptied. This shell and its parent are skipped by name: neither is in the group, and the guard is
-# a belt over that fact.
+# three rounds because a loop in the group can spawn between a snapshot and its kill. RESIDUE_ENDED is how
+# many processes it sent an end to; RESIDUE_LEFT the pids still there after the last round, empty when the
+# group emptied. It sends no end by a bare Windows pid, which another process can hold by then:
+# `run_own_residue` pins one. This shell and its parent are skipped by name: neither is in the group, and
+# the guard is a belt over that fact.
 remove_group_residue() {
-  local g=$1 p round=0 left members seen=" " pg w
+  local g=$1 p round=0 left members seen=" "
   RESIDUE_ENDED=0; RESIDUE_LEFT=""
   case "$g" in ''|*[!0-9]*) return 0 ;; esac
   while :; do
@@ -1387,12 +1386,23 @@ remove_group_residue() {
     for p in $left; do
       case "$seen" in *" $p "*) ;; *) seen="$seen$p "; RESIDUE_ENDED=$((RESIDUE_ENDED + 1)) ;; esac
       kill -9 "$p" 2>/dev/null || true
-      [ "$round" -gt 0 ] || continue
-      { read -r w < "/proc/$p/winpid" && read -r pg < "/proc/$p/pgid"; } 2>/dev/null || continue
-      [ "$pg" != "$g" ] || timeout 10 taskkill //F //PID "$w" >/dev/null 2>&1 || true
     done
     round=$((round + 1))
   done
+}
+
+# run_own_residue — ends this run's own leftovers by `tether.py residue`, which holds the proof and pins each
+# process it ends (TOOL-aLeashedReaper-1). Asked at the bar's start and where a timed-out leg's group kept a
+# member. The call is bounded, its output goes through a file, since a bound on a captured call is no bound,
+# and nothing it answers moves the verdict. Without the process-monitor kit it does nothing.
+run_own_residue() {
+  local verb=${PROCMON_REAP%/*}/tether.py out=$WORK/residue.$BASHPID rc="no working timeout"
+  [ -n "$PROCMON_REAP" ] && [ -f "$verb" ] || return 0
+  if [ "$CEILINGS_LIVE" = 1 ]; then
+    timeout -k 5s 30 "$PYBIN" "$verb" residue --root "$ROOT" --cause "$RUN_CAUSE" </dev/null > "$out" 2>&1
+    rc="exit $?"; cat "$out"
+  fi
+  [ "$rc" = "exit 0" ] || echo "run-gates: NOTE - the search for this run's own leftovers did not finish ($rc), so one may stand; the bar goes on" >&2
 }
 
 # THERE IS NO STARTUP LIVENESS PROBE, and its removal is the single most load-bearing correction in
@@ -3375,17 +3385,8 @@ if [ -n "$PROCMON_LINE" ] || [ "$PROCMON_CONF" = 1 ]; then
   esac
 fi
 # THIS RUN'S OWN LEFTOVER IS ENDED FIRST (TOOL-aLeashedReaper-1), before the scope probe, the census and the
-# legs, each of which it could slow. `tether.py residue` holds the proof. The call is bounded, its output goes
-# through a file, since a bound on a captured call is no bound, and nothing it answers moves the verdict.
-_pm_tether=${PROCMON_REAP%/*}/tether.py
-if [ -n "$PROCMON_REAP" ] && [ -f "$_pm_tether" ]; then
-  _pm_rc="no working timeout"
-  if [ "$CEILINGS_LIVE" = 1 ]; then
-    timeout -k 5s 30 "$PYBIN" "$_pm_tether" residue --root "$ROOT" --cause "$RUN_CAUSE" </dev/null > "$WORK/residue.out" 2>&1
-    _pm_rc="exit $?"; cat "$WORK/residue.out"
-  fi
-  [ "$_pm_rc" = "exit 0" ] || echo "run-gates: NOTE - the search for this run's own leftovers did not finish ($_pm_rc), so one may stand; the bar goes on" >&2
-fi
+# legs, each of which it could slow.
+run_own_residue
 if [ -f "$PROCMON_REAP" ] && [ -f "$PROCMON_SCOPE" ]; then
   _pm_win=""; { read -r _pm_win < "/proc/$$/winpid"; } 2>/dev/null
   if [ -z "$_pm_win" ]; then
@@ -4648,6 +4649,9 @@ runleg() { # leg index · attempt suffix — writes .out, then .sec, then ATOMIC
     remove_group_residue "$tpid"
     [ "$RESIDUE_ENDED" = 0 ] || add_health_event "$RG_HEALTH_LOG" run-gates tree-killed \
       "leg $i group $tpid ended $RESIDUE_ENDED left ${RESIDUE_LEFT:-none}"
+    # What no signal ended is the verb's to prove and end. The start record is written again, unchanged, for
+    # its time alone: before the `.leg` row exists, the run's last write is what shows it still held the group.
+    [ -z "$RESIDUE_LEFT" ] || { write_start_record "$i$sfx" "$tpid" "$s" "$bound"; run_own_residue; }
   fi
   # TOOL-dNomadicAtlas-1, ported into the worker: persist EVERY leg, not only the failing one — a
   # passing leg's output is what a later bisect reads, and the bytes are already in memory. Redacted,

@@ -37,7 +37,9 @@ candidate it leaves, and it does not reach:
 - a process that a killed bar's leg started after that bar's last write;
 - a leftover started through `bash -c`, and one that left the leg's group;
 - a run whose session id is not the earlier bar's, unless both have the same `run:<slug>` cause;
-- an interpreter image other than `bash`, `sh`, `python` and `node`, `python3` among them.
+- a script that was deleted, but from a scratch copy `<git-common-dir>/<name>.<digits>/`, which counts;
+- a Windows `python` or `node` that Git Bash started, while the `bash.exe` it was forked from stands: msys lists
+  no such process, and it is a live Windows parent.
 
 LIMITS.
 - A process one harness walk of Windows parents can reach is not this kit's to keep alive: the watcher's
@@ -81,6 +83,10 @@ class TetherRefused(RuntimeError):
     """The call may not proceed. Nothing was written and nothing was ended."""
 
 
+class OwnerUndeclared(TetherRefused):
+    """The conf assigns no PROCMON_OWNER_ key, by the adopter's own test: it predates the owner cleanup."""
+
+
 # ------------------------------------------------------------------ the conf
 
 def read_owner_conf(root):
@@ -91,6 +97,8 @@ def read_owner_conf(root):
             text = fh.read()
     except OSError as exc:
         raise TetherRefused("no .process-monitor.conf could be read at %s (%s)" % (root, exc.strerror))
+    if not re.search(r"(?m)^\s*PROCMON_OWNER_[A-Z_]*=", text):
+        raise OwnerUndeclared("PROCMON_OWNER_MODE is not declared, and it has no default")
     try:
         got = {key: scope.read_conf_value(text, "PROCMON_" + key)
                for key in ("OWNER_MODE", "OWNER_BOUND_S", "OWNER_TICK_S", "OWNER_GRACE_S", "KEEP")}
@@ -933,21 +941,25 @@ echo end
 
 
 def read_msys_rows():
-    """winpid -> `{"msys_pid", "msys_ppid", "group"}` for each Git Bash process, by builtins that open no
-    environment. Raises when the read is not whole."""
+    """`(rows, listed)`, by builtins that open no environment: winpid -> `{"msys_pid", "msys_ppid", "group"}`
+    for each Git Bash process whose row is whole, and the msys pid of every one listed, a partial row's too.
+    Raises when the listing did not reach its end."""
     bash, refusal = owner.resolve_shell()
     if not bash:
         raise owner.OwnerRefused(refusal)
     lines = [line.split() for line in owner.run_shell([bash, "-c", MSYS_ROWS], owner.SHELL_BOUND_S).splitlines()]
     if not lines or lines[-1] != ["end"]:
         raise owner.OwnerRefused("the shell's process rows have no end line")
-    return {int(w): {"msys_pid": int(p), "msys_ppid": int(pp), "group": int(g)}
-            for p, pp, g, w in (line for line in lines if len(line) == 4)}
+    return ({int(w): {"msys_pid": int(p), "msys_ppid": int(pp), "group": int(g)}
+             for p, pp, g, w in (line for line in lines if len(line) == 4)},
+            {int(line[0]) for line in lines[:-1]})
 
 
-def read_script(row):
+def read_script(row, common):
     """`(common dir, path in its worktree)` of the script the process `row` runs, or None. The first word
-    after the image that is no option must name a file; `-c`, `-m` or `-e` ahead of it means no script."""
+    after the image that is no option must name a file; `-c`, `-m` or `-e` ahead of it means no script. A
+    file that is gone still counts in a scratch copy under `common`, `<common>/<name>.<digits>/`: a pass-leg
+    run at a commit runs its legs from one and then removes it."""
     words = re.findall(r'(?:[^\s"]|"[^"]*")+', owner.read_command(row["winpid"], row["start"]))
     word = next((w for w in words[1:] if not w.startswith("-") or re.match("-[^-]*[cme]", w)), "-")
     word = word.replace('"', "")
@@ -956,10 +968,15 @@ def read_script(row):
     path = re.sub("^/([A-Za-z])/", r"\1:/", word)
     if not os.path.isabs(path):
         cwd = owner.read_windows_identity(row["winpid"], row["start"])[2]
-        path = os.path.join(cwd, path) if cwd else ""
+        if not cwd:
+            return None
+        path = os.path.join(cwd, path)
     if not os.path.isfile(path):
-        return None
-    top = path = os.path.abspath(path)
+        path = os.path.realpath(path)
+        copy = re.match(r"[^\\/]+\.[0-9]+[\\/](.+)", path[len(common) + 1:])
+        return (common, copy[1].replace("\\", "/")) \
+            if copy and os.path.normcase(path).startswith(common + os.sep) else None
+    top = path =os.path.abspath(path)
     while not os.path.lexists(os.path.join(top, ".git")):
         if top == os.path.dirname(top):
             return None
@@ -1035,7 +1052,11 @@ def cmd_residue(args):
     if os.name != "nt":
         print("tether: residue: nothing to do on this host, only on Windows")
         return 0
-    conf, common = read_owner_conf(args.root), owner.derive_repo_common(args.root)
+    try:
+        conf, common = read_owner_conf(args.root), owner.derive_repo_common(args.root)
+    except OwnerUndeclared:
+        print("tether: residue: the conf declares no PROCMON_OWNER_ key, so nothing was read or ended")
+        return 0
     if not common:
         raise TetherRefused("%s is in no git repository" % args.root)
     if conf["mode"] == "off":
@@ -1046,13 +1067,17 @@ def cmd_residue(args):
     if session == "-" and not args.cause.startswith("run:"):
         print("tether: residue: no session and no run cause, so no process can be proved this run's")
         return 0
-    msys, rows = read_msys_rows(), owner.read_process_table()
+    (msys, listed), rows = read_msys_rows(), owner.read_process_table()
     edges = owner.build_owner_edges(rows, msys)
     chain, found = {os.getpid(), *owner.scan_kin(os.getpid(), edges)}, []
+    # A LISTED msys parent is a live one, whatever its start: a parent that called `exec` is younger than its
+    # child, so the edges drop it. Parent 1 is msys's own word for none.
+    live = listed - {1}
     for row in rows:
         if row["winpid"] in msys and row["winpid"] not in chain and not edges[row["winpid"]] \
-                and re.fullmatch(r"(bash|sh|python|node)(\.exe)?", row["image"].lower()):
-            script = read_script(row)
+                and msys[row["winpid"]]["msys_ppid"] not in live \
+                and re.fullmatch(r"(bash|sh|python3?|node)(\.exe)?", row["image"].lower()):
+            script = read_script(row, common)
             if script and script[0] == common:
                 found.append((row, script[1]))
     records, ended = read_start_records(common) if found else [], 0
