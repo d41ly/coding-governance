@@ -82,7 +82,7 @@ ids TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShel
 | [TOOL-dMendedShelf-2 — the scratch-guard self-test's red arms re-grounded on the hook as it stands, and its unbound `sgg_rc` fixed](spec/2026-12-23-spec-TOOL-dMendedShelf-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 89 bound to this build, across 3 record folder(s).
+Records: 93 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -111,7 +111,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-dMendedShelf-9-revision.md`, `2026-12-23-prompt-TOOL-dMendedShelf-9-fold.md` and 47 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-dMendedShelf-9-revision.md`, `2026-12-23-prompt-TOOL-dMendedShelf-9-fold.md` and 50 more under prompts/ |
+| reviews | `2026-12-23-review-TOOL-dMendedShelf-1-closing-diff-round1.md` (BLOCKED) |
 | deviation | `2026-12-23-build-TOOL-dMendedShelf-9-deviation-20.md`, `2026-12-23-build-TOOL-dMendedShelf-9-deviation-19.md` and 21 more under build/ |
 | widen | `2026-12-23-build-TOOL-dMendedShelf-3-widen-6.md`, `2026-12-23-build-TOOL-dMendedShelf-3-widen-5.md` and 4 more under build/ |
 | logs | `2026-12-23-build-TOOL-dMendedShelf-9-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-dMendedShelf-8-1-acceptance-ledger.md` and 9 more under build/ |
