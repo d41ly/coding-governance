@@ -3,7 +3,7 @@ name: local-identity-written-to-a-published-ref
 description: a coordination record needs a name for its writer, takes the host and an absolute path because they are unique, and pushes them to a remote that others read
 kind: class
 universal: false
-cause: config
+cause: logic
 language: any
 platform: any
 from: 2026-12-23-review-TOOL-aQueuedLanding-1-diff-review-round1#M1
