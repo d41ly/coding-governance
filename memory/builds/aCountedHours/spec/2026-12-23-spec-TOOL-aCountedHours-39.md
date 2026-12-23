@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-39 — a run starts two units at once where they share no declared file and neither consumes the other
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 11 · closes TOOL-aCountedHours-39 TOOL-aCountedHours-23
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 11 · closes TOOL-aCountedHours-39 TOOL-aCountedHours-23
 
 <!-- gen:spec-records -->
 
