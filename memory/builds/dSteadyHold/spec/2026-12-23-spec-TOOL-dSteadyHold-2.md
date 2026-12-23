@@ -13,6 +13,7 @@
 | [2026-12-23-build-TOOL-dSteadyHold-2-deviation-7.md](../build/2026-12-23-build-TOOL-dSteadyHold-2-deviation-7.md) | deviation | — |
 | [2026-12-23-build-TOOL-dSteadyHold-2-deviation-8.md](../build/2026-12-23-build-TOOL-dSteadyHold-2-deviation-8.md) | deviation | — |
 | [2026-12-23-build-TOOL-dSteadyHold-2-deviation-9.md](../build/2026-12-23-build-TOOL-dSteadyHold-2-deviation-9.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-2-red-fix-2.md](../build/2026-12-23-build-TOOL-dSteadyHold-2-red-fix-2.md) | red-fix | — |
 
 <!-- /gen:spec-records -->
 

@@ -33,7 +33,7 @@ the regenerated symbol map and this ledger, which the commit hooks require.
   fixtures read True with it true and False with it false; the pending-target arm reads True only with the
   lease-ref needle of deviation 6, since the routes region names `refs/gov/builds/xAlpha/card`.
 - AC5 — `scan_glob_readers` — over `tools/memory-tree/`, against the `probes23` keys read from the source by an
-  `ast` walk, it printed `unlisted [] stale []` over 10 rows; at the base the held log names the five readers
+  `ast` walk, it printed `unlisted [] stale []` over every `probes23` row (DERIVED from the probe run); at the base the held log names the five readers
   unlisted. The five new rows' probes, as written, printed `probed=5 empty=[] moved=[]` under the four pathspec
   modes; before the runner fixes of deviation 5, `ratchet.read_root_confs`, `record_kinds.read_tracked` and
   `record_kinds.check_home` read empty under `GIT_LITERAL_PATHSPECS`. Liveness: with `read_adding_commits`
