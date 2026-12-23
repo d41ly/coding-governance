@@ -2464,8 +2464,9 @@ No ending raises `flow.rework-budget`: raising it stays yours.
   with `--handoff <slug> --code owner-decision`; `land-green` and `descope` go on to `--close`. A second
   call prints the recorded ending and writes nothing, and a budget not yet spent is refused. Once the
   budget is spent, a refused review round or dispatch tells the run to call it. `--exhausted <slug>
-  --by spend-cap` records the ending while rework budget remains, its row ending ` · cause spend-cap`,
-  and the spend-cap check calls it once the cap is reached. Any other cause is refused, writing nothing.
+  --by spend-cap` records the ending while rework budget remains. Its row ends
+  ` · cause spend-cap · pick <ending>`, or ` · cause spend-cap · withheld policy` under `park-for-owner`.
+  The spend-cap check makes this call once the cap is reached. Any other cause is refused, writing nothing.
 
 A parked build resumes only after you record a disposition of its exhaustion item, `continue` to go
 on, or `none`, after which the run ends it through the same abort:

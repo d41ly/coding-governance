@@ -1,11 +1,12 @@
 # TOOL-dWaggedTail-1 — the readers of the exhaustion row expect the tail the driver writes
 
-**Status:** SPECCED · rev-1 · 2026-12-24 · node d · Tier-2 · base 1142b3cb · streams tooling · order 1
+**Status:** CLOSED · rev-1 · 2026-12-24 · node d · Tier-2 · base 1142b3cb · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-dWaggedTail-1-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dWaggedTail-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-24-prompt-TOOL-dWaggedTail-1-brief.md](../prompts/2026-12-24-prompt-TOOL-dWaggedTail-1-brief.md) | research | — |
 
 <!-- /gen:spec-records -->

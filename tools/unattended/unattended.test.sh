@@ -9611,7 +9611,7 @@ reset_tree
 
 # ---- TOOL-dWellOiledMachine-990: driver-exhausted-by. `--by` ends a build while rework budget remains: a cause
 # ---- outside the closed set is refused in `fail 37` writing nothing, `--by spend-cap` parks ONE exhaustion row
-# ---- ending ` · cause spend-cap` under the default budget, and a module that does not answer, its
+# ---- ending ` · cause spend-cap · pick <its ending>` under the default budget, and a module that does not answer, its
 # ---- flow.on-exhausted outside the three, is refused writing nothing. Against the base driver `--by` is
 # ---- ignored, so each call meets the bare form's refusal and no row names a cause.
 bcopen; crdrop
@@ -9624,7 +9624,7 @@ same "an unknown --by wrote nothing" "$(sum)" "$before"
 out=$(run --exhausted tRun --by spend-cap); rc=$?
 same "--by spend-cap under the default budget exits 0" "$rc" "0"
 hit "$out" " · cause spend-cap"
-same "--by spend-cap parks one row naming its cause" "$(grep -c ' decision · item flow.on-exhausted · reason ending .* · cause spend-cap$' memory/builds/tRun/RUN.md)" "1"
+same "--by spend-cap parks one row naming its cause" "$(grep -c ' decision · item flow.on-exhausted · reason ending \([a-z-]*\) · .* · cause spend-cap · pick \1$' memory/builds/tRun/RUN.md)" "1"
 reset_tree
 bcopen; crdrop
 printf '# ARCH-tRun-1 — the unit\n\n**Status:** SPECCED · rev-1 · 2026-08-20 · node a · Tier-1 · base 0123abcd\n\n## 2. Scope (IN)\n\n- s\n\n## 6. Acceptance criteria\n\n- AC1 observable.\n\n## 7. Gates\n\n- g\n' > memory/builds/tRun/spec/one.md

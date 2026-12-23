@@ -43,16 +43,16 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 1 unit(s) · node d · opened 2026-12-24 · streams tooling
+**Build status:** CLOSED · 1 unit(s) · node d · opened 2026-12-24 · streams tooling
 ids TOOL-dWaggedTail-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dWaggedTail-1 — the readers of the exhaustion row expect the tail the driver writes](spec/2026-12-24-spec-TOOL-dWaggedTail-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-24 |
+| [TOOL-dWaggedTail-1 — the readers of the exhaustion row expect the tail the driver writes](spec/2026-12-24-spec-TOOL-dWaggedTail-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 1 bound to this build, across 2 record folder(s).
+Records: 2 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -81,5 +81,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-24-prompt-TOOL-dWaggedTail-1-brief.md` |
+| logs | `2026-12-24-build-TOOL-dWaggedTail-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/dWaggedTail/card` |
 <!-- /gen:build-routes -->
