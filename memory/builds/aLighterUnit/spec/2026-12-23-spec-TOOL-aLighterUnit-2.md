@@ -1,13 +1,15 @@
 # TOOL-aLighterUnit-2 — a unit's spec is written when its parents are built or being built
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 2 · closes TOOL-aCountedHours-16
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 2 · closes TOOL-aCountedHours-16
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-aLighterUnit-1-agent-ledger.md](../build/2026-12-23-build-TOOL-aLighterUnit-1-agent-ledger.md) | log | TOOL-aLighterUnit-1 TOOL-aLighterUnit-3 TOOL-aLighterUnit-4 |
 | [2026-12-23-build-TOOL-aLighterUnit-1-research-four-designs.md](../build/2026-12-23-build-TOOL-aLighterUnit-1-research-four-designs.md) | research | TOOL-aLighterUnit-1 TOOL-aLighterUnit-3 TOOL-aLighterUnit-4 |
 | [2026-12-23-prompt-TOOL-aLighterUnit-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-1-brief.md) | research | TOOL-aLighterUnit-1 TOOL-aLighterUnit-3 TOOL-aLighterUnit-4 |
+| [2026-12-23-prompt-TOOL-aLighterUnit-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-2-1-prompt-writer.md) | log | — |
 
 <!-- /gen:spec-records -->
 

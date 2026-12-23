@@ -1,12 +1,13 @@
 # TOOL-aLighterUnit-1 — a finding below a blocker, and a repair of a just-built unit, is a fix pass
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 1 · closes TOOL-aCountedHours-17
+**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 1 · closes TOOL-aCountedHours-17
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-aLighterUnit-1-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aLighterUnit-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-aLighterUnit-1-agent-ledger.md](../build/2026-12-23-build-TOOL-aLighterUnit-1-agent-ledger.md) | log | TOOL-aLighterUnit-2 TOOL-aLighterUnit-3 TOOL-aLighterUnit-4 |
 | [2026-12-23-build-TOOL-aLighterUnit-1-deviation-1.md](../build/2026-12-23-build-TOOL-aLighterUnit-1-deviation-1.md) | deviation | — |
 | [2026-12-23-build-TOOL-aLighterUnit-1-deviation-2.md](../build/2026-12-23-build-TOOL-aLighterUnit-1-deviation-2.md) | deviation | — |
 | [2026-12-23-build-TOOL-aLighterUnit-1-research-four-designs.md](../build/2026-12-23-build-TOOL-aLighterUnit-1-research-four-designs.md) | research | TOOL-aLighterUnit-2 TOOL-aLighterUnit-3 TOOL-aLighterUnit-4 |
@@ -15,6 +16,9 @@
 | [2026-12-23-prompt-TOOL-aLighterUnit-1-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-1-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-1-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-1-4-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-1-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-1-5-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aLighterUnit-1-6-builder.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-1-6-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-aLighterUnit-1-7-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-1-7-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aLighterUnit-1-8-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-1-8-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-1-brief.md) | research | TOOL-aLighterUnit-2 TOOL-aLighterUnit-3 TOOL-aLighterUnit-4 |
 
 <!-- /gen:spec-records -->
@@ -86,7 +90,8 @@ another round. `--highs` and `--minors` are what STANDS at the exit. After step 
 
 A probe on 2026-12-23 cut `review_state` out and ran it with a bound of 3. A third round with 1 high, after counts of 3 and 2,
 printed `BOUNDED`. The same round without `--round-highs` printed `CONVERGED`. So the guide tells the run to record that round
-without `--round-highs`. The row then loses its count of highs, which the review report keeps. The driver's own repair is
+without `--round-highs`, and under a `review.follow-up` of `while-finding` without `--round-minors` too, because that value
+makes the target every finding. The row then loses those counts, which the review report keeps. The driver's own repair is
 handed off.
 
 ### The new words
@@ -144,7 +149,8 @@ The verbs guide:
 > Record every round with what it CONFIRMED: `--round-highs` its `highs`, `--round-minors` its `confirmed - blockers - highs`.
 > The terminal round carries `--highs 0 --minors 0`, and `--disposition promote` where a BLOCKER stands, each then a unit
 > added with `--rescope --act add`. Where a round with no BLOCKER is refused as a flat, bounded or ceiling exit that requires
-> `--disposition promote`, record it again without `--round-highs`: it reads CONVERGED, and the review report keeps the count.
+> `--disposition promote`, record it again without `--round-highs`, and under a `review.follow-up` of `while-finding` without
+> `--round-minors` too: it reads CONVERGED, and the review report keeps the count.
 > On a spec subject before `SPEC_FOLD_CUTOFF` the rule of 2026-10-05 stands: a unit per BLOCKER and HIGH, the rest batched
 > into ONE, TWO only across disjoint write sets. There `<H>` is that exit round's `highs`, and `<M>` its
 > `confirmed - blockers - highs` plus every UNVERIFIED finding the disposal promoted, with no summing.
@@ -187,6 +193,7 @@ edits the same files, so each edit stays inside the sentences named here. Rollba
 
 - `tools/playbook/practices.toml`
 - `AGENTS.md`
+- `.governance/instructions.lock`, one blob value, which the playbook render moves
 - `.claude/agents/gov-reviewer.md`
 - `.claude/agents/gov-spec-writer.md`
 - `.claude/agents/gov-tester.md`
@@ -262,6 +269,9 @@ The legs over the touched files run after the pass. The bar runs once, at the cl
 
 - rev-1 · 2026-12-23 · initial draft, from `2026-12-23-prompt-TOOL-aLighterUnit-1-brief` and
   `2026-12-23-build-TOOL-aLighterUnit-1-research-four-designs`.
+- rev-2 · 2026-12-23 · §4 The one exit where the driver does not follow, The new words, Files touched · folds two deviation
+  records, with no design change: `2026-12-23-build-TOOL-aLighterUnit-1-deviation-1` and
+  `2026-12-23-build-TOOL-aLighterUnit-1-deviation-2`.
 
 ## 10. Reuse audit
 

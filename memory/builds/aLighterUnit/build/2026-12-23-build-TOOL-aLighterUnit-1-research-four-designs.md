@@ -97,7 +97,7 @@ the merge performs. The method says so in plain words.
 
 | Row | Still wrong | Smallest correction |
 |---|---|---|
-| 25 | yes | `roles_lib.py` renders the Return line for every role: `Return one JSON object with these fields, in order: …`. It is shorter than today's, and five roles have under 18 bytes free. Then `render_agents.py --write` |
+| 25 | yes | `roles_lib.py` renders the Return line for every role: `Return one JSON object with these fields, in order: …`. It is shorter than today's, and five roles have under 18 bytes free (PINNED 2026-12-23). Then `render_agents.py --write` |
 | 26 | yes, outside the texts | every text names the charter's line. The second line comes from Claude Code's own default, so `.claude/settings.json` gains `attribution.commit` with the charter's value. Watch it in a fresh session |
 | 27 | yes | the typed builder is told to set its spec to CLOSED, and the guard admits that only for a unit on the session's card. The builder leaves the status alone, and the main loop sets it in the records commit |
 | 36, the comment | no | the template already says that at most two units build at once |

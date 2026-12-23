@@ -191,7 +191,7 @@ carry out owner rulings of 2026-12-22. The rows named below are in
 <!-- gov:fact key=cmd:8f359285cb04:4dbeb87ecbb2 class=witnessed -->
 
 ```
-not searched — Command '['C:\\Users\\daily-agent\\AppData\\Local\\Programs\\Python\\Python312\\python.exe', 'C:\\projects\\coding-governance\\.claude\\worktrees\\fix-method-cf69d4\\tools\\codebase-map\\house_index.py', '--slot', 'aLighterUnit', 'TOOL-aLighterUnit-3', '--role', 'gov-researcher']' timed out after 30 seconds
+not searched — Command '['C:\\Users\\daily-agent\\AppData\\Local\\Programs\\Python\\Python312\\python.exe', 'C:\\projects\\coding-governance\\.claude\\worktrees\\fix-method-cf69d4\\tools\\codebase-map\\house_index.py', '--slot', 'aLighterUnit', 'TOOL-aLighterUnit-3', '--role', 'gov-researcher']' timed out after 30 seconds (PINNED 2026-12-23)
 
 authored: Read the Reuse field of the card's ## task section at c:/projects/coding-governance/.git/gov/session-bindings/d72dccf9-e020-46a7-81f4-fc8787fe16ab.md; it is neither copied nor pinned here.
 ```
