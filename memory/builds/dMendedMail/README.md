@@ -2,7 +2,7 @@
 slug: dMendedMail
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-23
-ids:
+ids: TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11
 status: OPEN
 authorized-by: slug
 asks: TOOL-aTetheredBrood-27..28 TOOL-aTetheredBrood-30..31 TOOL-dBoundRoles-98..99 TOOL-dBoundRoles-101..102 KICK-dKeptSession-92 TOOL-dPlacedRequest-110 TOOL-dQuietDisk-45..46 TOOL-dTrackedAtlas-14 TOOL-dWellOiledMachine-131 TOOL-dWellOiledMachine-1018
@@ -33,13 +33,14 @@ TOOL-dBoundRoles-101 TOOL-dBoundRoles-102 KICK-dKeptSession-92 TOOL-dPlacedReque
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node d · opened 2026-12-23 · streams kickoff+tooling
+**Build status:** OPEN · 0 unit(s) · node d · opened 2026-12-23 · streams tooling
+ids TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11
 
 <!-- gen:build-units -->
 *No spec under this build carries a status header; the status above is declared in the front matter.*
 <!-- /gen:build-units -->
 
-Records: 0 bound to this build, across 0 record folder(s).
+Records: 1 bound to this build, across 1 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -62,5 +63,6 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
+| briefs | `2026-12-23-prompt-TOOL-dMendedMail-1-brief.md` |
 | card ref | `refs/gov/builds/dMendedMail/card` |
 <!-- /gen:build-routes -->
