@@ -382,6 +382,13 @@ bound run and does nothing else — no kill, no launch, no attempt line, no logi
 it reads, `RESUME_ATTEMPTS` and `RESUME_TURNS`, are the root `.unattended.conf`'s and are announced
 on stderr when absent.
 
+`resume-tick.sh --repo <root> --build <slug>` serves that build's lease alone: `run_supervisors` starts its
+supervisor or finds it live, and no other step runs, not the worktree walk, the owner items, the waits, the
+cadence items, the mirror, the pick or the prune. It composes with `--dry-run`. A value that is no slug is
+refused, exit 2, and a slug this node holds no live or held build lease of prints one `not started` line,
+exit 0. `run.py <slug>` passes it, so starting a build never starts another's supervisor; the registered task
+passes none (`TOOL-aNarrowedTick-1`).
+
 A HELD run is the tick's too (`TOOL-dWellOiledMachine-28` S6): once the `resume-owed` fire instant the hold
 recorded has passed, it launches one fresh session with the three lines `unattended.sh --restart-prompt
 <slug>` prints, writing the attempt line `<utc> held <held-at> attempt <n> out <path>` first, so a second

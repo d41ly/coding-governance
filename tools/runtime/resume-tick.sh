@@ -6,7 +6,7 @@
 # --preflight report that as a WARNING that refuses nothing, because an adopter who has not
 # registered it has a working kit, not a broken one.
 #
-#   resume-tick.sh [--repo <root>] [--dry-run]
+#   resume-tick.sh [--repo <root>] [--dry-run] [--build <slug>]
 #
 # WHY IT EXISTS. Every recorded resume of a stalled run was a human starting a session. The two
 # hooks beside this file (stop-guard, stall-recorder) act INSIDE the session, so a session that is
@@ -327,12 +327,15 @@ refuse_wrong_shell || exit 2
 RESUME_ATTEMPTS_DEFAULT=6
 RESUME_TURNS_DEFAULT=40
 
-ROOT=""; DRY_RUN=0
+ROOT=""; DRY_RUN=0; ONLY_BUILD=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --repo) [ $# -ge 2 ] || { echo "resume-tick: REFUSED — --repo takes a path" >&2; exit 2; }; ROOT="$2"; shift 2 ;;
     --dry-run) DRY_RUN=1; shift ;;
-    *) echo "resume-tick: REFUSED — unknown argument '$1'; this script takes [--repo <root>] [--dry-run]" >&2; exit 2 ;;
+    --build) [[ ${2:-} =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] \
+      || { echo "resume-tick: REFUSED — --build takes a build slug, not '${2:-}'" >&2; exit 2; }
+      ONLY_BUILD="$2"; shift 2 ;;
+    *) echo "resume-tick: REFUSED — unknown argument '$1'; this script takes [--repo <root>] [--dry-run] [--build <slug>]" >&2; exit 2 ;;
   esac
 done
 # THE ROOT: `--repo` when given, else the checkout this runs inside. A root that is not a git
@@ -956,7 +959,7 @@ read_tick_self() {
   TS_IMG=$(read_pid_image "$TS_PID") || TS_IMG=absent
 }
 run_supervisors() {
-  local claimsf leasef me="" name fleet status _rest pidf claim tok err
+  local claimsf leasef me="" name fleet status _rest pidf claim tok err seen=""
   resolve_runtime_kit supervise.py || { echo "resume-tick: supervisor — not checked · $RK_WHY" >&2; return 0; }
   RS_COMMON=$(unset GIT_DIR GIT_WORK_TREE; git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || RS_COMMON=""
   [ -n "$RS_COMMON" ] || { echo "resume-tick: supervisor — not checked · the git common dir is unread" >&2; return 0; }
@@ -968,11 +971,13 @@ run_supervisors() {
     IFS=$'\x1f' read -r name fleet status _ <<<"${_rest//$'\t'/$'\x1f'}"
     name=${name%$'\r'}; status=${status%$'\r'}
     case "$name" in ""|*/*|*:*|*" "*) continue ;; esac
+    [ -z "$ONLY_BUILD" ] || [ "$name" = "$ONLY_BUILD" ] || continue
     case "$status" in live|held) ;; *) continue ;; esac
     if [ -z "$me" ]; then
-      me=$(resolve_fleet_tag) || { echo "supervisor — $name · not started: this node's fleet tag is unread · $me"; me=""; continue; }
+      me=$(resolve_fleet_tag) || { echo "supervisor — $name · not started: this node's fleet tag is unread · $me"; me=""; seen=1; continue; }
     fi
     [ "$fleet" = "$me" ] || continue
+    seen=1
     pidf="$RS_COMMON/gov/supervisors/$name.pid"; claim="${pidf%.pid}.starting"
     [ ! -f "${pidf%.pid}.hosted" ] || { echo "supervisor — $name · hosted in session"; continue; }
     check_supervisor_live "$name" "$pidf" && continue
@@ -991,6 +996,8 @@ run_supervisors() {
     check_supervisor_live "$name" "$pidf" || run_supervisor_start "$name" "$pidf" "$leasef"
     remove_dir_lock "$claim" "$tok"
   done 7<"$claimsf"
+  [ -z "$ONLY_BUILD" ] || [ -n "$seen" ] \
+    || echo "supervisor — $ONLY_BUILD · not started: this node holds no live or held build lease of it"
   rm -f "$claimsf" "$leasef"
   return 0
 }
@@ -1201,6 +1208,9 @@ run_pick() {
   return 0
 }
 
+# ONE BUILD (TOOL-aNarrowedTick-1): `--build <slug>` serves that build's lease alone and runs no other step, so a
+# start by the runtime kit's `run.py` reads and starts nothing of another build. The scheduled tick passes none.
+if [ -n "$ONLY_BUILD" ]; then run_supervisors; exit 0; fi
 scan_worktrees
 run_owner_items
 run_waits

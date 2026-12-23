@@ -972,10 +972,16 @@ python run.py <slug>
 
 **The verb.** It decides who drives, takes the build lease (`unattended.sh --lease acquire build
 <slug>`; a refusal prints the lease's own line and exits 1), and hands the build over. When the
-supervisor drives, it runs the node tick once, which starts the build's supervisor or finds it live,
-and prints `run — <slug> · supervisor · epoch <n>`. Its last line is always the `next —` line
-`next.py --tail` prints. Running it again is safe: the lease is yours already and the tick finds the
-supervisor live, so a second one never starts.
+supervisor drives, it runs the node tick for that build alone, `resume-tick.sh --build <slug>`, which
+starts the build's supervisor or finds it live, and prints `run — <slug> · supervisor · epoch <n>`. No
+other build's supervisor is started, and the tick's other steps wait for the scheduled tick. Its last line
+is always the `next —` line `next.py --tail` prints. Running it again is safe: the lease is yours already
+and the tick finds the supervisor live, so a second one never starts.
+
+The line `run — <slug> · supervisor · epoch <n>` says who drives the build, not that its supervisor
+started. Read the line above it: `supervisor — <slug> · started` or `· live` means it runs, `not started:`
+gives the reason it does not, and `resume-tick: REFUSED` or `resume-tick: not run` means the tick itself
+did not run.
 
 **Who drives.** `run.py` reads `runtime.act-harness` through the policy kit and then two rows of that
 harness's capability table, `subagent-start` and `schema-return`: the spike's proof that a role-typed
@@ -1138,10 +1144,14 @@ line:
 supervisor — <slug> · started · adopted <n> · killed <m>
 supervisor — <slug> · live
 supervisor — <slug> · not started: run.host os-scheduler not registered
+supervisor — <slug> · not started: this node holds no live or held build lease of it
 ```
 
 `live` means the pid file `.git/gov/supervisors/<slug>.pid` names a supervisor that is still running.
-`--dry-run` names the row and starts nothing.
+`--dry-run` names the row and starts nothing. `--build <slug>` serves that build's lease alone and runs no
+other step of the tick; `run.py <slug>` passes it. The last line above is its answer where this node holds no
+such lease. A value that is no build slug is refused, exit 2, and starts nothing. Leave `--build` out of the
+task you register: that tick must serve every lease.
 
 **Where it may run: `run.host`.** The tick starts a supervisor only where the host `run.host` names is
 ready, as `hosts.py ready <name>` answers. `requesting-node` (the default) and `os-scheduler` are both

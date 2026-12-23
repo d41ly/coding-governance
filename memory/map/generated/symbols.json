@@ -55098,6 +55098,11 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "run_plant_one_build",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
+    },
+    {
       "id": "run_plant_open_handle",
       "kind": "function",
       "file": "tools/runtime/slots.py"
@@ -55461,6 +55466,11 @@
       "id": "run_plant_void_exit",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "run_plant_whole_tick",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
     },
     {
       "id": "run_plant_widen_measured",

@@ -53,10 +53,10 @@ ids TOOL-aNarrowedTick-1 TOOL-aNarrowedTick-2
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aNarrowedTick-1 — the node tick takes a build to serve, and `run.py` passes the one it was given](spec/2026-12-23-spec-TOOL-aNarrowedTick-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-aNarrowedTick-1 — the node tick takes a build to serve, and `run.py` passes the one it was given](spec/2026-12-23-spec-TOOL-aNarrowedTick-1.md) | 1 | 2 | SPECCED | rev-2 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 9 bound to this build, across 3 record folder(s).
+Records: 12 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -85,6 +85,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-23-prompt-TOOL-aNarrowedTick-2-5-spec-writer.md`, `2026-12-23-prompt-TOOL-aNarrowedTick-2-4-prompt-writer.md` and 6 more under prompts/ |
+| deviation | `2026-12-23-build-TOOL-aNarrowedTick-1-deviation-1.md` |
+| widen | `2026-12-23-build-TOOL-aNarrowedTick-1-widen-1.md` |
 | research | `2026-12-23-build-TOOL-aNarrowedTick-2-research-login-stop.md` |
+| logs | `2026-12-23-build-TOOL-aNarrowedTick-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aNarrowedTick/card` |
 <!-- /gen:build-routes -->

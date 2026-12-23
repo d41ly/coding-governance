@@ -1,11 +1,14 @@
 # TOOL-aNarrowedTick-1 — the node tick takes a build to serve, and `run.py` passes the one it was given
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a025 · streams tooling · order 1 · closes TOOL-aCountedHours-28
+**Status:** SPECCED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446a025 · streams tooling · order 1 · closes TOOL-aCountedHours-28
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-aNarrowedTick-1-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aNarrowedTick-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-aNarrowedTick-1-deviation-1.md](../build/2026-12-23-build-TOOL-aNarrowedTick-1-deviation-1.md) | deviation | — |
+| [2026-12-23-build-TOOL-aNarrowedTick-1-widen-1.md](../build/2026-12-23-build-TOOL-aNarrowedTick-1-widen-1.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-1-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-1-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-1-brief.md) | research | TOOL-aNarrowedTick-2 |
@@ -47,7 +50,7 @@ another session is building.
 
 ### Edges
 
-none
+- **hands-off** `TOOL-aNarrowedTick-2` — the report of a run stopped by its login, which the `--build` early exit must skip
 
 ## 4. Design
 
@@ -237,6 +240,7 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft, from `2026-12-23-prompt-TOOL-aNarrowedTick-1-brief`.
+- rev-2 · 2026-12-23 · §3 · the edge to `TOOL-aNarrowedTick-2`, whose spec declares it from its side.
 
 ## 10. Reuse audit
 
