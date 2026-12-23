@@ -389,6 +389,13 @@ refused, exit 2, and a slug this node holds no live or held build lease of print
 exit 0. `run.py <slug>` passes it, so starting a build never starts another's supervisor; the registered task
 passes none (`TOOL-aNarrowedTick-1`).
 
+For each run it reads `LIVE` or `STALE`, before that verdict's own row, the tick calls `owner_items.py stopped <slug>
+<transcript>` (`TOOL-aNarrowedTick-2`): a transcript whose last main-chain reply is a login or usage-limit API error
+raises one owner item `session-stopped`, one per unbroken run of errors, with one `session-stopped` health event. The
+post carries `CLAUDE_CODE_SESSION_ID=absent` where a scheduler gave the tick none, so the record door judges it as the
+node writer. A failed call prints one line on standard error and leaves `session-stop-unreported`. The report is
+inert until the owner registers the tick, and pushed nowhere until a row is at `point.notification-adapters`.
+
 A HELD run is the tick's too (`TOOL-dWellOiledMachine-28` S6): once the `resume-owed` fire instant the hold
 recorded has passed, it launches one fresh session with the three lines `unattended.sh --restart-prompt
 <slug>` prints, writing the attempt line `<utc> held <held-at> attempt <n> out <path>` first, so a second

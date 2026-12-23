@@ -1821,6 +1821,29 @@ loosens <key or flow>`, and is refused when it offers no `decline`. Silence neve
 own terminal. Run from anywhere else, it prints the proposal and exits 2, and the item stays open. An option the
 item does not offer is refused.
 
+**A run stopped by its login or its limit.** Each node tick reads the end of the transcript of every run it finds
+`LIVE` or `STALE`. Where the last reply is an API error for an expired login or a usage limit, it raises one item of
+kind `session-stopped`, offering `resume` (recommended) and `withdraw`. Two things have to be registered first, and
+neither ships: without the scheduled task `gov-resume-tick` nothing is reported, and without a channel row at
+`point.notification-adapters` nothing is pushed, so the item only waits in the mailbox.
+
+The tick prints the stop, `session stop — <slug> · <error> · since <utc>`, with ` · resets <utc>` where the error
+names when the limit resets. One stop is one item, however many ticks see it, and a new error after a normal reply is
+a new one. The item is pushed also while you count as present, since the stopped session has just written its own
+transcript; `turn-end-only` still pushes nothing. A new item leaves a `session-stopped` line in the health log, which
+the session card counts for 24 hours.
+
+Your answer runs nothing: sign in or wait for the reset and let the run go on, or withdraw the build yourself. A run
+that went on by itself leaves its item open. Past the deadline the silence table applies to it as to any ordinary
+item, so under `remind-then-park` and `wait` an unanswered one parks its build.
+
+A post that is refused prints `resume-tick: <slug> · session stop — exited <n>` on standard error and leaves a
+`session-stop-unreported` line in the health log. `python owner_items.py stopped <build> <transcript> [--dry-run]` is
+the tick's own call. A transcript it cannot judge prints `session stop — <build> · not read · <why>` and raises
+nothing. It sees no stop that began and ended between two ticks and none inside a sub-agent, and a stop with over
+1 MiB of records behind it can raise a second item or read as `not read`. A `HELD` run is not reported: it already
+waits on a recorded reason.
+
 **No push channel.** No channel row ships. `python owner_items.py channel` prints `notify — <channel> · <value>`.
 When the value pushes and no row is registered, it also prints this and exits 0:
 

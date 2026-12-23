@@ -6198,6 +6198,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "build_stop_record",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
       "id": "build_store_commit",
       "kind": "function",
       "file": "tools/runtime/lease_store.py"
@@ -39468,6 +39473,11 @@
       "file": "tools/loop/placement.py"
     },
     {
+      "id": "read_session_stop",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
+    },
+    {
       "id": "read_set",
       "kind": "function",
       "file": "tools/memory-tree/corpus_ids.py"
@@ -51333,6 +51343,31 @@
       "file": "tools/runtime/admission.py"
     },
     {
+      "id": "run_case_stopped_cleared",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "run_case_stopped_dry",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "run_case_stopped_refused",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "run_case_stopped_tick",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "run_case_stopped_turn_end",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
       "id": "run_case_supersede",
       "kind": "function",
       "file": "tools/runtime/lifecycle_fixture.py"
@@ -56768,6 +56803,11 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "run_session_stop",
+      "kind": "function",
+      "file": "tools/runtime/resume-tick.sh"
+    },
+    {
       "id": "run_set",
       "kind": "function",
       "file": "tools/loop/policy_edit.py"
@@ -57106,6 +57146,11 @@
       "id": "run_stop",
       "kind": "function",
       "file": "tools/runtime/returns.py"
+    },
+    {
+      "id": "run_stopped",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
     },
     {
       "id": "run_store_git",

@@ -35,6 +35,9 @@
 #                                            act launched with the driver's `--restart-prompt` lines as its prompt
 #     resume-owed unreadable                 skip · HELD · resume-owed unreadable
 #   verdict ELSEWHERE                     -> skip · ELSEWHERE · the run's branch is <ref>, and this worktree is not on it ...
+#   verdict LIVE or STALE, before its row -> `run_session_stop` (TOOL-aNarrowedTick-2): where the run's transcript ends
+#                                            in a login or usage-limit error, `session stop — <slug> · <error> · since
+#                                            <utc>` and one owner item `session-stopped`, once per stop; else no line
 #   verdict LIVE                          -> beat · <the driver's `--beat` line>, run in the worktree; a run
 #     waiting on one long Workflow gets no idle-wake, so this is what keeps its remote claim fresh
 #   verdict not STALE, and not            -> skip · verdict <V>
@@ -112,9 +115,10 @@
 #
 # WHAT THIS FILE DOES NOT DO, said where it is read: it defines no `fail()` helper and has no
 # numbered checks, so it joins no population the harness meta-gate discovers — its refusal lines are
-# its own suite's to assert. It notifies nobody: `ATTEMPTS EXHAUSTED` is the line a notification
-# would key on. It never re-derives liveness: `pid-alive` for the RECORDED pid is `--liveness`'s,
-# and the one probe it runs itself, on the pid it launched, is the library's `check_pid_alive`, the
+# its own suite's to assert. It notifies nobody itself: `ATTEMPTS EXHAUSTED` is the line a notification
+# would key on, and a session stop reaches the owner through its owner item alone, pushed only where a
+# row is registered at `point.notification-adapters`. It never re-derives liveness: `pid-alive` for
+# the RECORDED pid is `--liveness`'s, and the one probe it runs itself, on the pid it launched, is the library's `check_pid_alive`, the
 # same function `--liveness` calls. And it spells no path outside its own directory: the kit dir is
 # derived from `$0`, the driver's from `driver.sh --dir` beside it, the repo root from `--repo` or
 # git, and the sidecar root from the library's one derivation.
@@ -464,7 +468,9 @@ derive_attempts() { # log · seconds since the last witness
 # driver older than the key names no branch, which is the side that acts nowhere
 # (TOOL-dDerivedDocket-62 S3). Which worktree holds the slug is `--liveness`'s ELSEWHERE, never
 # re-derived here from the worktree list this file walks.
-RL_RC=0; RL_FIRST=""; RL_VERDICT=""; RL_PID=""; RL_ALIVE=""; RL_MOVE=""; RL_STALE=""; RL_BOUND=""; RL_HOLDER=""
+# RL_TRANSCRIPT is the driver's `transcript`, the run session's own file or `absent`, which
+# `run_session_stop` reads the end of (TOOL-aNarrowedTick-2).
+RL_RC=0; RL_FIRST=""; RL_VERDICT=""; RL_PID=""; RL_ALIVE=""; RL_MOVE=""; RL_STALE=""; RL_BOUND=""; RL_HOLDER=""; RL_TRANSCRIPT=""
 read_liveness() { # worktree · slug
   local out
   out=$(cd "$1" && bash "$DRIVER" --liveness "$2" 2>&1 </dev/null); RL_RC=$?
@@ -477,6 +483,7 @@ read_liveness() { # worktree · slug
   RL_MOVE=$(printf '%s\n' "$out" | sed -n 's/^last-move: //p' | head -n 1)
   RL_STALE=$(printf '%s\n' "$out" | sed -n 's/^stale: //p' | head -n 1)
   RL_BOUND=$(printf '%s\n' "$out" | sed -n 's/^stale-bound: //p' | head -n 1)
+  RL_TRANSCRIPT=$(printf '%s\n' "$out" | sed -n 's/^transcript: //p' | head -n 1)
   RL_HOLDER=$(printf '%s\n' "$out" | sed -n 's/^holder-ref: //p' | head -n 1); [ -n "$RL_HOLDER" ] || RL_HOLDER=absent
   [ "$RL_RC" = 0 ] && [ -n "$RL_VERDICT" ] || { [ "$RL_RC" = 0 ] && RL_RC=1; return 1; }
   case "$RL_BOUND" in ""|*[!0-9]*) RL_RC=1; RL_FIRST="the driver printed a verdict and no stale-bound line, so the in-flight read cannot be bounded"; return 1 ;; esac
@@ -547,6 +554,9 @@ run_tick() { # worktree · slug · session · host · record
   if [ "$RL_VERDICT" = ELSEWHERE ]; then
     print_decision "$slug" "$wt" "skip · ELSEWHERE · the run's branch is $RL_HOLDER, and this worktree is not on it, so nothing is killed or launched from this copy"; return 0
   fi
+  # A STOP ON A LOGIN OR A LIMIT IS REPORTED before either verdict's own row acts (TOOL-aNarrowedTick-2 S4):
+  # the idle wake keeps a stopped run LIVE, and a STALE one may be killed and relaunched below.
+  case "$RL_VERDICT" in LIVE|STALE) run_session_stop "$slug" ;; esac
   # LIVE RENEWS THE RUN'S CLAIM (TOOL-aGraftedHelix-1 S11): the driver's `--beat`, run in the run's
   # worktree, decides whether the claim is this run's and due and prints its one `beat —` line, which
   # is quoted whole; this tick re-derives nothing. `--dry-run` names the row and runs nothing.
@@ -874,6 +884,40 @@ run_owner_items() {
   if [ "$DRY_RUN" = 1 ]; then echo "owner items — would decide · $ROOT (dry-run)"; return 0; fi
   (cd "$ROOT" && "$RK_PY" "$RK_DIR/owner_items.py" decide </dev/null); rc=$?
   [ "$rc" = 0 ] || echo "resume-tick: owner items — decide exited $rc; the tick's exit is unchanged" >&2
+  return 0
+}
+
+# THE SESSION STOP (TOOL-aNarrowedTick-2), once per LIVE or STALE run, called by `run_tick`: the runtime kit's
+# `owner_items.py stopped <slug> <transcript>`, run in the root, raises one owner item `session-stopped` for a run
+# whose transcript ends in an expired login or a usage limit, and prints nothing for any other. A scheduler gives this
+# tick no session id and the driver refuses a post without one, so this one call names `absent`, the driver's word
+# for a write with no session, which the record door judges as the node writer. The output goes to a scratch file,
+# for the reason `scan_worktrees` gives, and is then printed. A newly posted item leaves the health event
+# `session-stopped`, a failed call `session-stop-unreported` and ONE line on stderr, a duplicate neither. `--dry-run`
+# passes on and leaves no event. Every path returns 0: the decision and the tick's exit are unchanged.
+run_session_stop() { # slug
+  local f rc said="" why="" args=(stopped "$1" "$RL_TRANSCRIPT")
+  case "$RL_TRANSCRIPT" in ""|absent) why="the driver names no transcript of its session on this node" ;; esac
+  [ -n "$why" ] || resolve_runtime_kit owner_items.py || why=$RK_WHY
+  [ -n "$why" ] || f=$(mktemp) || why="no scratch file"
+  [ -z "$why" ] || { echo "resume-tick: $1 · session stop — not read · $why" >&2; return 0; }
+  [ "$DRY_RUN" != 1 ] || args+=(--dry-run)
+  (cd "$ROOT" && CLAUDE_CODE_SESSION_ID="${CLAUDE_CODE_SESSION_ID:-absent}" "$RK_PY" "$RK_DIR/owner_items.py" "${args[@]}" </dev/null >"$f"); rc=$?
+  IFS= read -r -d '' said <"$f" || :
+  rm -f -- "$f"
+  said=${said//$'\r'/}; printf '%s' "$said"
+  [ "$rc" = 0 ] || echo "resume-tick: $1 · session stop — exited $rc; the decision and the tick's exit are unchanged" >&2
+  [ "$DRY_RUN" != 1 ] || return 0
+  TICK_HEALTH_LOG=${TICK_HEALTH_LOG:-$(resolve_health_log "$ROOT")}
+  said=${said%$'\n'}
+  if [ "$rc" != 0 ]; then
+    add_health_event "$TICK_HEALTH_LOG" resume-tick session-stop-unreported "$1 · ${said##*$'\n'}"
+  else
+    case $'\n'"$said" in *$'\n'"mail — posted "*)
+      said=${said#*"session stop — "}
+      add_health_event "$TICK_HEALTH_LOG" resume-tick session-stopped "${said%%$'\n'*}" ;;
+    esac
+  fi
   return 0
 }
 

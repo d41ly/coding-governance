@@ -16,6 +16,13 @@ the ones `resolve_kit_dir` finds beside the runtime kit, run as subprocesses. Ev
 printed as `owner-fixture: <case> · <verb> · exit <n> · <line>`, every check as `owner-fixture: ok|FAIL · <case> ·
 <check>`, and the run ends `owner-fixture: PASS|FAIL — <n> failed`.
 
+THE STOPPED CASES (TOOL-aNarrowedTick-2), `stopped-*`: a run whose transcript ends in a login or usage-limit error,
+planted under the world's own CLAUDE_CONFIG_DIR as synthetic records holding the word MARKER. Three of them run the
+whole `resume-tick.sh` with no session id, from a copy of the kits the tick reaches, since the verb is a process there
+and reads the point registry beside it. TWO RULES keep a tick off this node: its world holds no lease, which `run_tick`
+proves with `--claims`, since a live one starts a supervisor where the node's tick is registered; and a STALE run is
+ticked with `--dry-run` alone, since its real row launches the CLI.
+
 THE PLANTS, each a break the cases it names must catch, red: `silence-always-apply`, a silence table that applies
 the recommendation under every value and to every kind (AC1, AC2, AC7); `push-ignores-presence`, a push that reads
 the owner away whatever the binding says (AC3). A mailbox that reads `project` as `build:project`, one refusing an
@@ -34,6 +41,7 @@ import argparse
 import calendar
 import contextlib
 import io
+import json
 import os
 import pathlib
 import re
@@ -105,6 +113,23 @@ SPEC = "# TOOL-{slug}-1 — the fixture's unit\n\n**Status:** OPEN · rev-1 · 2
 RUN_STATE = ("# {slug} - run state\n\n## Run facts\nphase: RUNNING\nmode: slug\nlease-utc: 2026-12-15T00:00:00Z\n"
              "host: none\npid: absent\nsession: " + SID + "\nkeepalive: absent\n")
 RECORDER = "import sys\nopen(sys.argv[1], 'a', encoding='utf-8').write(sys.stdin.read() + '\\n<<pushed>>\\n')\n"
+#: The kits a whole node tick reaches, each by the file `resolve_kit_dir` finds it with.
+INSTALL_KITS = (("runtime", "resume-tick.sh"), ("unattended", "unattended.sh"), ("policy", "policy.py"),
+                ("roles", "handoff.py"), ("memory-tree", "gov_record.py"), ("loop", "position.py"),
+                ("playbook", "render_playbook.py"))
+#: The bound on one whole tick of a scratch world: one over four builds took over four minutes on a node at full load
+#: (PINNED 2026-12-23).
+TICK_TIMEOUT_S = 900
+#: A word in the text of every planted API error: it may reach no item, push or health line.
+MARKER = "zqMarkerzq"
+IDLE = {"type": "user", "timestamp": "2026-12-20T09:00:00.000Z", "message": {"content": "the idle wake " + "w" * 1000}}
+REPLY = {"type": "assistant", "isSidechain": False, "timestamp": "2026-12-20T01:00:00.000Z", "message": {"content": "ok"}}
+
+
+def build_stop_record(stamp, error="authentication_failed", **keys):
+    """One synthetic main-chain API error record, its text holding MARKER; never a copy of a real transcript's."""
+    return {"type": "assistant", "isSidechain": False, "isApiErrorMessage": True, "error": error, "timestamp": stamp,
+            "message": {"content": [{"type": "text", "text": f"API Error {MARKER}"}]}, **keys}
 
 
 def render_policy(**keys):
@@ -119,8 +144,8 @@ def render_policy(**keys):
 class World:
     """One scratch world: `top` holding `origin.git`, the clone `a`, the recorder and its `pushes.txt`."""
 
-    def __init__(self, case, policy, builds=(FX,), parents=None, present=False, channel=True):
-        self.case = case
+    def __init__(self, case, policy, builds=(FX,), parents=None, present=False, channel=True, conf=CONF, lease=True):
+        self.case, self.tick = case, None
         self.top = pathlib.Path(tempfile.mkdtemp(prefix="o48-", dir=os.environ.get("TEMP") or None)).absolute()
         self.origin, self.clone = self.top / "origin.git", self.top / "a"
         self.pushes = self.top / "pushes.txt"
@@ -131,7 +156,7 @@ class World:
             del os.environ[k]
         os.environ.update(CLAUDE_CODE_SESSION_ID=SID, GOV_NODE="a", GOV_RUNLOG="0", USERNAME=FLEET_USER,
                           USER=FLEET_USER, GOV_NODE_HOME=str(self.top / "node-home"), PYTHONIOENCODING="utf-8")
-        files = {".unattended.conf": CONF, ".memory-tree.conf": 'MEMORY_ROOT=memory\nDISCIPLINES="tooling"\n'
+        files = {".unattended.conf": conf, ".memory-tree.conf": 'MEMORY_ROOT=memory\nDISCIPLINES="tooling"\n'
                  'FAMILIES="tooling:TOOL"\n', ".governance/policy.toml": policy}
         children = {}
         for slug, parent in (parents or {}).items():
@@ -178,7 +203,7 @@ class World:
                 'tenancy = "local"\nretention = "none"\nregion = "local"\n'
                 'grant = { service = "local", scopes = [], secret = "anonymous" }\n').encode("utf-8"))
             owner_items.POINTS_FILE = planted
-        for slug in builds:
+        for slug in builds if lease else ():
             self.run_driver("--lease", "acquire", "build", slug)
 
     def run_git(self, cwd, *args):
@@ -247,6 +272,64 @@ class World:
     def read_pushes(self):
         text = self.pushes.read_text(encoding="utf-8") if self.pushes.is_file() else ""
         return [p.strip() for p in text.split("<<pushed>>") if p.strip()]
+
+    def write_transcript(self, sid, *records, path=None):
+        """`records` as the transcript of session `sid`, where the driver looks for it under this world's own
+        CLAUDE_CONFIG_DIR, or at `path` -> its path."""
+        os.environ["CLAUDE_CONFIG_DIR"] = str(self.top / "claude")
+        root = re.sub(r"[:\\/.]", "-", self.run_git(self.clone, "rev-parse", "--show-toplevel"))
+        path = path or self.top / "claude" / "projects" / root / f"{sid}.jsonl"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes("".join(json.dumps(r) + "\n" for r in records).encode("utf-8"))
+        return path
+
+    def write_run_facts(self, slug, sid, phase="RUNNING", *facts):
+        """The run-state file of `slug` naming session `sid`, this branch and no host, committed, since the tick reads
+        the lease off the index."""
+        lines = [f"phase: {phase}", "mode: slug", "lease-utc: 2026-12-15T00:00:00Z", "host: absent", "pid: absent",
+                 f"session: {sid}", "keepalive: absent", "run-branch: refs/heads/main", *facts]
+        rel = f"memory/builds/{slug}/RUN.md"
+        (self.clone / rel).write_bytes(f"# {slug} - run state\n\n## Run facts\n{chr(10).join(lines)}\n".encode("utf-8"))
+        self.run_git(self.clone, "add", rel)
+        self.run_git(self.clone, "commit", "-q", "--no-verify", "-m", f"the run facts of {slug}")
+
+    def build_install(self):
+        """A copy of the kits the node tick reaches, in a repository of its own under `top`, its point registry the
+        planted one: the tick runs `owner_items.py` as a process, where this process's POINTS_FILE does not reach."""
+        kits = self.top / "kits"
+        for home, anchor in INSTALL_KITS:
+            shutil.copytree(launch.resolve_kit_dir(home, anchor, HERE), kits / home,
+                            ignore=shutil.ignore_patterns("__pycache__", "fixtures", "*.test.sh"))
+        shutil.copyfile(owner_items.POINTS_FILE, kits / "runtime" / "points.toml")
+        self.run_git(self.top, "init", "-q", str(kits))
+        return kits / "runtime" / "resume-tick.sh"
+
+    def run_tick(self, *args):
+        """(exit, stdout, stderr) of this world's own tick over the clone, with no session id, as a scheduler starts
+        it. The world is built with `lease=False`, and nothing runs until `--claims` shows no live or held lease:
+        where the node's tick is registered, one starts a supervisor."""
+        rc, out = owner_items.run_driver(self.clone, "--claims")
+        held = [ln for ln in out.splitlines() if set(ln.split("\t")[2:3]) & {"live", "held"}]
+        if rc or held:
+            raise OSError(f"no tick runs: --claims exited {rc} over {held}")
+        self.tick = self.tick or self.build_install()
+        env = {k: v for k, v in os.environ.items() if k != "CLAUDE_CODE_SESSION_ID" and not k.startswith("GIT_")}
+        p = subprocess.run([owner_items.hosts.resolve_bash(str(self.tick)), self.tick.as_posix(), "--repo",
+                            self.clone.as_posix(), *args], cwd=str(self.top), capture_output=True, encoding="utf-8",
+                           errors="replace", stdin=subprocess.DEVNULL, timeout=TICK_TIMEOUT_S, env=env)
+        self.print_verb(f"resume-tick.sh {' '.join(args)}".strip(), p.returncode, p.stdout + p.stderr)
+        return p.returncode, p.stdout, p.stderr
+
+    def read_stops(self, slug=FX, rows=None):
+        """(the bodies of the `session-stopped` items of `slug`, the pushes of them, their health lines), off `rows`
+        where the caller already read the mailbox."""
+        rows = [r for r in (self.read_rows() if rows is None else rows).values()
+                if r[6].startswith(f"owner item session-stopped {slug} ")]
+        log = self.clone / ".git" / "runlog" / "health.log"
+        health = log.read_text(encoding="utf-8").splitlines() if log.is_file() else []
+        return ([self.run_git(self.clone, "log", "-1", "--format=%B", r[9]) for r in rows],
+                [p for p in self.read_pushes() if f"owner item — session-stopped · {slug} " in p],
+                [ln for ln in health if "\tclass=session-stop" in ln and f"\tdetail={slug} " in ln])
 
     def read_lease(self, slug=FX):
         rc, out = owner_items.run_driver(self.clone, "--lease", "status", "build", slug)
@@ -546,7 +629,159 @@ def run_case_owner_deadline():
                  plain[0] == 0 and plain_rows and plain_rows[0][3] == "expired", (plain, plain_rows))]
 
 
-CASES = {"loosening-silent": run_case_loosening_silent,
+def run_case_stopped_tick():
+    """TOOL-aNarrowedTick-2 AC1, AC2, AC3, AC7, AC11: the whole tick twice over four builds, no session id: a login stop
+    behind an idle wake's records, a limit stop, a HELD run and a landed one, each transcript ending in an error."""
+    builds = (FX, "fxLim", "fxHeld", "fxDone")
+    with build_world("stopped-tick", render_policy(**{"run.owner-deadline": 1}), builds=builds, lease=False) as w:
+        first = build_stop_record("2026-12-20T02:33:32.123Z")
+        idle = [IDLE] * 320
+        w.write_run_facts(FX, "o48-own")
+        w.write_run_facts("fxLim", "o48-lim")
+        w.write_run_facts("fxHeld", "o48-held", "HELD", "held-at: 2026-12-20T03:00:00Z", "resume-owed: none · the owner")
+        w.write_run_facts("fxDone", "o48-done", "LANDED")
+        own = w.write_transcript("o48-own", REPLY, first, *idle)
+        behind = sum(len(json.dumps(r)) + 1 for r in idle)
+        w.write_transcript("o48-lim", REPLY, build_stop_record("2026-12-20T02:31:58.000Z", "rate_limit", quotaLimits={
+            "status": "rejected", "rateLimitType": "five_hour", "resetsAt": 1797735600}))
+        for sid in ("o48-held", "o48-done"):
+            w.write_transcript(sid, REPLY, first)
+        w.write_binding(OWNER_SID, "yes", str(own))
+        rc, out, err = w.run_tick()
+        lines = out.splitlines()
+        rows = w.read_rows()
+        stops, lim = w.read_stops(FX, rows), w.read_stops("fxLim", rows)
+        others = w.read_stops("fxHeld", rows)[0] + w.read_stops("fxDone", rows)[0]
+        said = [ln for ln in lines if ln.startswith("session stop — ")]
+        w.write_transcript("o48-own", REPLY, first, *idle, build_stop_record("2026-12-20T09:01:00.000Z"))
+        rc2, out2, err2 = w.run_tick()
+        rows = w.read_rows()
+        again, lim2 = w.read_stops(FX, rows), w.read_stops("fxLim", rows)
+        one_rc, one_out, one_err = w.run_tick("--build", FX)
+        w.write_transcript("o48-own", REPLY, first, *idle, REPLY, build_stop_record("2026-12-21T04:00:00.000Z"))
+        rc3, out3 = w.run_items("stopped", FX, str(own))
+        third = w.read_stops()
+        return [("AC1 a tick with no session id prints the stop and its ordinary beat row, exit 0",
+                 rc == 0 and f"session stop — {FX} · authentication_failed · since 2026-12-20T02:33:32Z" in lines
+                 and any(ln.startswith(f"resume-tick: {FX} · ") and " · beat · " in ln for ln in lines), (rc, out, err)),
+                ("AC1 over 300 KB of idle-wake records stand behind the error", behind > 300 * 1024, behind),
+                ("AC1 one item, one push past an open owner session, one health event",
+                 [len(x) for x in stops] == [1, 1, 1] and "\tclass=session-stopped\t" in stops[2][0], (stops, out, err)),
+                ("AC1 no text of the transcript reaches the three", MARKER not in repr((stops, lim)), (stops, lim)),
+                ("AC2 the limit stop: one item, one push, one health event, its body naming the reset",
+                 [len(x) for x in lim] == [1, 1, 1] and "stopped: rate_limit · since 2026-12-20T02:31:58Z · resets "
+                 "2026-12-20T03:00:00Z" in lim[0][0].splitlines(), lim),
+                ("AC7 a HELD and a landed run keep their rows and are not reported",
+                 any(ln.startswith("resume-tick: fxHeld · ") and " · skip · HELD" in ln for ln in lines)
+                 and any(ln.startswith("resume-tick: fxDone · ") and " · skip · verdict TERMINAL" in ln for ln in lines)
+                 and len(said) == 2 and not others, (out, others)),
+                ("AC3 the second tick over the same stop prints already open and adds nothing",
+                 rc2 == 0 and out2.count("owner item — already open") == 2 and (again, lim2) == (stops, lim),
+                 (rc2, out2, err2, again)),
+                ("AC11 --build prints no session stop line", one_rc == 0 and one_out.strip()
+                 and "session stop —" not in one_out + one_err, (one_rc, one_out, one_err)),
+                ("AC3 a reply and then a new error is a second item", rc3 == 0 and len(third[0]) == 2
+                 and "since 2026-12-21T04:00:00Z" in out3, (rc3, out3, third[0]))]
+
+
+def run_case_stopped_cleared():
+    """TOOL-aNarrowedTick-2 AC4, AC5, AC6: transcripts that raise nothing, each beside a twin that differs in the graded
+    record and raises one item; and a stop whose first error carries no stamp, refused."""
+    with build_world("stopped-cleared", render_policy(**{"run.owner-deadline": 1}), lease=False) as w:
+        path = w.top / "graded.jsonl"
+
+        def run_over(*records):
+            """The verb over a transcript of `records` -> (exit, output)."""
+            return w.run_items("stopped", FX, str(w.write_transcript(None, *records, path=path)))
+        server, side = (lambda s: build_stop_record(s, "server_error")), {"isSidechain": True}
+        cleared = run_over(build_stop_record("2026-12-20T01:00:01.5Z"), REPLY)
+        cleared_twin = run_over(build_stop_record("2026-12-20T01:00:01.5Z"))
+        other = run_over(build_stop_record("2026-12-20T01:00:02Z"), server("2026-12-20T01:00:03Z"))
+        other_twin = run_over(REPLY, server("2026-12-20T01:00:02Z"), build_stop_record("2026-12-20T01:00:03Z"))
+        inner = run_over(REPLY, build_stop_record("2026-12-20T01:00:04Z", **side))
+        inner_twin = run_over(REPLY, build_stop_record("2026-12-20T01:00:04Z"))
+        far = run_over(build_stop_record("2026-12-20T01:00:05Z"), *[IDLE] * 1000)
+        gone = w.run_items("stopped", FX, str(w.top / "no-such.jsonl"))
+        unread = f"session stop — {FX} · not read · "
+        try:
+            bare = owner_items.read_session_stop(w.write_transcript(None, build_stop_record(None), path=path))
+        except owner_items.Refused as exc:
+            bare = str(exc)
+        odd = [owner_items.read_session_stop(w.write_transcript(None, build_stop_record(
+            "2026-12-20T01:00:06Z", "rate_limit", quotaLimits=q), path=path)) for q in
+            ({"resetsAt": "soon"}, {"resetsAt": 10 ** 18}, {"resetsAt": True}, "none")]
+        since = sorted(m[1] for b in w.read_stops()[0] if (m := re.search(r"^stopped: \S+ · since (\S+)$", b, re.M)))
+        return [("AC4 a reply after the login error: nothing printed, exit 0", cleared == (0, ""), cleared),
+                ("AC5 a newest server_error: nothing printed, exit 0", other == (0, ""), other),
+                ("AC5 an error of a sidechain: nothing printed, exit 0", inner == (0, ""), inner),
+                ("AC6 a window with no assistant record is not read, exit 0", far[0] == 0 and far[1].startswith(unread)
+                 and "no assistant record" in far[1] and len(far[1].splitlines()) == 1, far),
+                ("AC6 a path that does not exist is not read, exit 0", gone[0] == 0 and gone[1].startswith(unread)
+                 and "does not read" in gone[1] and len(gone[1].splitlines()) == 1, gone),
+                ("AC4, AC5 each twin raises, and they are the only items: the opening error's stamp is the key",
+                 [t[0] for t in (cleared_twin, other_twin, inner_twin)] == [0, 0, 0] and since ==
+                 ["2026-12-20T01:00:01Z", "2026-12-20T01:00:02Z", "2026-12-20T01:00:04Z"],
+                 (since, cleared_twin, other_twin, inner_twin)),
+                ("a stop whose first error carries no stamp is refused", "no UTC timestamp" in str(bare), bare),
+                ("a reset that is no integer or no date is left out", odd == [
+                    (("rate_limit", "2026-12-20T01:00:06Z", None), None)] * 4, odd)]
+
+
+def run_case_stopped_dry():
+    """TOOL-aNarrowedTick-2 AC8: the whole tick with --dry-run over one STALE run that ends in a login error."""
+    conf = CONF.replace('RESUME_STALE_BOUND="5400"', 'RESUME_STALE_BOUND="1"')   # the commits above are seconds old
+    with build_world("stopped-dry", render_policy(**{"run.owner-deadline": 1}), conf=conf, lease=False) as w:
+        w.write_run_facts(FX, "o48-own")
+        own = w.write_transcript("o48-own", REPLY, build_stop_record("2026-12-20T02:33:32.123Z"))
+        os.utime(own, (time.time() - 3600,) * 2)
+        rc, out, err = w.run_tick("--dry-run")
+        stops, launched = w.read_stops(), [p.name for p in (w.clone / ".git").rglob(f"resume.{FX}.*")]
+        return [("AC8 the dry run names the item it would raise, before the STALE row", rc == 0 and re.search(
+                    rf"^session stop — {FX} · authentication_failed · since 2026-12-20T02:33:32Z · would raise "
+                    rf"session-stopped \(dry-run\)\nresume-tick: {FX} · .* · resumed · attempt 1 ", out, re.M),
+                 (rc, out, err)),
+                ("AC8 no item, no push, no health event, nothing launched", stops == ([], [], []) and not launched
+                 and not w.read_rows(), (stops, launched))]
+
+
+def run_case_stopped_turn_end():
+    """TOOL-aNarrowedTick-2 AC9: a stop and a fork raised with the owner present, under two values of
+    notify.owner-items."""
+    checks = []
+    for value, want in (("turn-end-only", 0), ("push-when-away", 1)):
+        policy = render_policy(**{"notify.owner-items": value, "run.owner-deadline": 1})
+        with build_world("stopped-turn-end", policy, present=True, lease=False) as w:
+            own = w.write_transcript("o48-own", REPLY, build_stop_record("2026-12-20T02:33:32.123Z"))
+            rc, out = w.run_items("stopped", FX, str(own))
+            fork = w.run_raise()
+            pushes = w.read_pushes()
+            checks += [(f"AC9 {value}: the stop is posted and pushed {want} time(s) to a present owner", rc == 0
+                        and "mail — posted " in out and len(w.read_stops()[1]) == want, (rc, out, pushes)),
+                       (f"AC9 {value}: a fork raised beside it is posted and not pushed", fork[0] == 0 and fork[2]
+                        and len(pushes) == want, (fork, pushes))]
+    return checks
+
+
+def run_case_stopped_refused():
+    """TOOL-aNarrowedTick-2 AC10: the whole tick where RUN_CLAIMS is off, so the post is refused."""
+    conf = CONF.replace('RUN_CLAIMS="on"', 'RUN_CLAIMS="off"')
+    with build_world("stopped-refused", render_policy(**{"run.owner-deadline": 1}), conf=conf, lease=False) as w:
+        w.write_run_facts(FX, "o48-own")
+        w.write_transcript("o48-own", REPLY, build_stop_record("2026-12-20T02:33:32.123Z"))
+        rc, out, err = w.run_tick()
+        health = w.read_stops()[2]
+        said = [ln for ln in err.splitlines() if "session stop — " in ln]
+        return [("AC10 the tick keeps its exit and its beat row", rc == 0 and any(ln.startswith(
+                    f"resume-tick: {FX} · ") and " · beat · " in ln for ln in out.splitlines()), (rc, out, err)),
+                ("AC10 one line on standard error names the verb's exit", len(said) == 1
+                 and f"resume-tick: {FX} · session stop — exited 2; " in said[0], err),
+                ("AC10 one session-stop-unreported health event", len(health) == 1
+                 and "\tclass=session-stop-unreported\t" in health[0], health)]
+
+
+CASES = {"stopped-tick": run_case_stopped_tick, "stopped-cleared": run_case_stopped_cleared,
+         "stopped-dry": run_case_stopped_dry, "stopped-turn-end": run_case_stopped_turn_end,
+         "stopped-refused": run_case_stopped_refused, "loosening-silent": run_case_loosening_silent,
          **{f"silence-{v}": (lambda v=v: run_case_silence(v)) for v in ("apply-recommendation", "remind-then-park",
                                                                         "wait")},
          **{f"push-{v}": (lambda v=v: run_case_push(v)) for v in ("push-when-away", "turn-end-only",
