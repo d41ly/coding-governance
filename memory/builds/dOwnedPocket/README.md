@@ -91,6 +91,6 @@ Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry
 | flake | `2026-12-22-build-TOOL-dOwnedPocket-1-flake-2.md`, `2026-12-22-build-TOOL-dOwnedPocket-1-flake-1.md` |
 | research | `2026-12-22-build-TOOL-dOwnedPocket-1-reuse-scout.md` |
 | logs | `2026-12-22-build-TOOL-dOwnedPocket-2-1-acceptance-ledger.md`, `2026-12-22-build-TOOL-dOwnedPocket-1-runlog-b96f47dc.md` and 1 more under build/ |
-| open asks | `BACKLOG.md`, 1 open |
+| open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/dOwnedPocket/card` |
 <!-- /gen:build-routes -->

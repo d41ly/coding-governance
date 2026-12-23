@@ -84,6 +84,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | flake | `2026-12-22-build-TOOL-dHeldStamp-1-flake-3.md`, `2026-12-22-build-TOOL-dHeldStamp-1-flake-2.md` and 1 more under build/ |
 | research | `2026-12-22-build-TOOL-dHeldStamp-1-reuse-scout.md` |
 | logs | `2026-12-22-build-TOOL-dHeldStamp-2-1-acceptance-ledger.md`, `2026-12-22-build-TOOL-dHeldStamp-1-runlog-b126ebce.md` and 1 more under build/ |
-| open asks | `BACKLOG.md`, 2 open |
+| open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/dHeldStamp/card` |
 <!-- /gen:build-routes -->
