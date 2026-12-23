@@ -16,9 +16,11 @@
 | [2026-12-23-build-TOOL-dSteadyHold-8-deviation-30.md](../build/2026-12-23-build-TOOL-dSteadyHold-8-deviation-30.md) | deviation | — |
 | [2026-12-23-build-TOOL-dSteadyHold-8-deviation-31.md](../build/2026-12-23-build-TOOL-dSteadyHold-8-deviation-31.md) | deviation | — |
 | [2026-12-23-build-TOOL-dSteadyHold-8-deviation-32.md](../build/2026-12-23-build-TOOL-dSteadyHold-8-deviation-32.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-8-red-fix-3.md](../build/2026-12-23-build-TOOL-dSteadyHold-8-red-fix-3.md) | red-fix | — |
 | [2026-12-23-build-TOOL-dSteadyHold-8-widen-3.md](../build/2026-12-23-build-TOOL-dSteadyHold-8-widen-3.md) | widen | — |
 | [2026-12-23-build-TOOL-dSteadyHold-8-widen-4.md](../build/2026-12-23-build-TOOL-dSteadyHold-8-widen-4.md) | widen | — |
 | [2026-12-23-build-TOOL-dSteadyHold-8-widen-5.md](../build/2026-12-23-build-TOOL-dSteadyHold-8-widen-5.md) | widen | — |
+| [2026-12-23-build-TOOL-dSteadyHold-8-widen-6.md](../build/2026-12-23-build-TOOL-dSteadyHold-8-widen-6.md) | widen | — |
 | [2026-12-23-prompt-TOOL-dSteadyHold-8-fold.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-8-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
