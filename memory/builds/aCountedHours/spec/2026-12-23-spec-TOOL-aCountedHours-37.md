@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-37 — the pass legs check a finished unit in a copy of its own, and the next unit starts beside them
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 9 · closes TOOL-aCountedHours-37 TOOL-aCountedHours-3
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 9 · closes TOOL-aCountedHours-37 TOOL-aCountedHours-3
 
 <!-- gen:spec-records -->
 

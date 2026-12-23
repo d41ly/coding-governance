@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-39 — a run starts two units at once where they share no declared file and neither consumes the other
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 11 · closes TOOL-aCountedHours-39 TOOL-aCountedHours-23
+**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 11 · closes TOOL-aCountedHours-39 TOOL-aCountedHours-23
 
 <!-- gen:spec-records -->
 
@@ -18,6 +18,7 @@
 | [2026-12-23-build-TOOL-aCountedHours-39-deviation-47.md](../build/2026-12-23-build-TOOL-aCountedHours-39-deviation-47.md) | deviation | — |
 | [2026-12-23-build-TOOL-aCountedHours-39-deviation-50.md](../build/2026-12-23-build-TOOL-aCountedHours-39-deviation-50.md) | deviation | — |
 | [2026-12-23-build-TOOL-aCountedHours-39-deviation-51.md](../build/2026-12-23-build-TOOL-aCountedHours-39-deviation-51.md) | deviation | — |
+| [2026-12-23-build-TOOL-aCountedHours-39-red-fix-4.md](../build/2026-12-23-build-TOOL-aCountedHours-39-red-fix-4.md) | red-fix | — |
 | [2026-12-23-build-TOOL-aCountedHours-39-widen-13.md](../build/2026-12-23-build-TOOL-aCountedHours-39-widen-13.md) | widen | — |
 | [2026-12-23-build-TOOL-aCountedHours-39-widen-16.md](../build/2026-12-23-build-TOOL-aCountedHours-39-widen-16.md) | widen | — |
 | [2026-12-23-build-TOOL-aCountedHours-39-widen-18.md](../build/2026-12-23-build-TOOL-aCountedHours-39-widen-18.md) | widen | — |
@@ -27,6 +28,8 @@
 | [2026-12-23-prompt-TOOL-aCountedHours-39-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-39-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-39-4-builder.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-39-4-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-39-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-39-5-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aCountedHours-39-6-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-39-6-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aCountedHours-39-7-builder.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-39-7-builder.md) | log | — |
 | [2026-12-23-review-TOOL-aCountedHours-36-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aCountedHours-36-diff-review-round1.md) | diff-review | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-38 |
 | [2026-12-23-review-TOOL-aCountedHours-36-diff-review-round2.md](../reviews/2026-12-23-review-TOOL-aCountedHours-36-diff-review-round2.md) | diff-review | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-38 |
 
