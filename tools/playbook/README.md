@@ -390,17 +390,16 @@ it was written, as `git blame -M` over the working tree reads it, by a commit th
 from the commit that added `positional.py`, since it was written on a branch that never held the check
 (PLAY-dOrderedCharter-47, -53). The key is the line's commit, never the file's: a citation appended
 to an old record later, or not yet committed, is graded, and a rename keeps each line's first writer. A
-rendered handoff, a Markdown file directly under a build's `prompts/` folder whose own `gov:handoff` marker the
-roles kit's `extract_unfenced_marker` reads, is frozen at its spawn, so a citation on a line inside the fence of a
-block a `record:` fact line heads, nested in a `cmd:` block or not, is a copy of that record: it is no row for any
-verb, and `check` prints `positional — handed: <path>:<line> <ref> (copied from <record>)`, never red, and counts
-`handed copies` in its summary (TOOL-dFreeFlow-15). The source record stays graded, so the citation reds once,
-where an edit clears it. A listed row whose path and reference the tree holds only as such a copy is a note,
-`positional — listed copy: <path> <ref> is now a copy handed from <record>`: it is not red and not counted as
-stale, and `positional.py shrink` drops the row (TOOL-dGradedGrowth-3). The skip does not check that the copy equals its source; a copy of a record the tree does
-not hold, the card's (`record:card/<session id>`) or a record renamed since, is graded nowhere; a `blob:` or
-`cmd:` block's own lines and a copy outside every handed block are graded. The roles kit is reached through
-`tag_index.load_roles_lib`, only when a candidate file carries the marker text; a handoff with no roles kit
+saved prompt log, a Markdown file directly under a build's `prompts/` folder whose own `gov:handoff` marker the
+roles kit's `extract_unfenced_marker` reads, is frozen at its spawn, so no pin check grades it (TOOL-aScopedCheck-2):
+`positional.read_prompt_logs` answers the set, and both `positional.py`, for each of its four citation kinds, and
+`writing_practice.py check pinned-facts` pass over every file in it and count `saved prompt logs passed over` in
+their summary. Every other file of the folder is graded: a brief, a fold, a file that quotes a marker inside a fence.
+A list row for a log is a note, `positional — listed log: <path> <ref> is in a saved prompt log, which no pin check
+grades` or `pinned-facts: listed log · <path> · …`: it is not red and not counted as stale, and each check's shrink
+drops it. The class is a place and a marker: a record written by hand there with a marker line pasted at its head is
+passed over too, and the marker's hashes are the spawn guard's to check. The roles kit is reached through
+`tag_index.load_roles_lib`, only when a file of such a folder has a line that opens as a marker does; one with no roles kit
 installed is a refusal naming `roles_lib.py`. Every `git grep` here is read by `read_git_grep` in `positional.py`, which
 ends a record at a newline alone and raises a failed grep as a refusal, and a file whose lines are joined with
 git's numbers is read by `read_tracked_text`, so a Unicode break or a lone carriage return moves no line. The sources that tell a writer what to cite are a query, not a list:

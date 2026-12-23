@@ -874,12 +874,12 @@ def load_memory_tree():
 def load_roles_lib():
     """The roles kit's `roles_lib`, the handoff grammar's one module, reached as `load_memory_tree` reaches
     memory-tree: through the inline `resolve_kit_dir`, never a spelled sibling path. Cached, so a reader
-    over many handoffs reads the install receipt once (TOOL-dFreeFlow-15 S3)."""
+    over many prompt logs reads the install receipt once (TOOL-dFreeFlow-15 S3)."""
     from policy_value import resolve_kit_dir
     try:
         roles = resolve_kit_dir("roles", "roles_lib.py", KIT_DIR)
     except LookupError as exc:
-        raise TagError("the positional arm reads a rendered handoff's handed blocks through the roles kit's "
+        raise TagError("the pin checks read a saved prompt log's marker through the roles kit's "
                        f"roles_lib.py: {exc}") from None
     if str(roles) not in sys.path:
         sys.path.append(str(roles))

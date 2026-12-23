@@ -7,7 +7,10 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-aScopedCheck-1-research-concept-tests.md](../build/2026-12-23-build-TOOL-aScopedCheck-1-research-concept-tests.md) | research | TOOL-aScopedCheck-1 TOOL-aScopedCheck-3 |
+| [2026-12-23-build-TOOL-aScopedCheck-2-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aScopedCheck-2-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-prompt-TOOL-aScopedCheck-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-brief.md) | research | TOOL-aScopedCheck-1 TOOL-aScopedCheck-3 |
+| [2026-12-23-prompt-TOOL-aScopedCheck-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-2-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aScopedCheck-2-2-builder.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-2-2-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 

@@ -18513,22 +18513,7 @@
       "file": "tools/runtime/waits.py"
     },
     {
-      "id": "derive_handed_block",
-      "kind": "function",
-      "file": "tools/playbook/gov_tag.py"
-    },
-    {
-      "id": "derive_handed_lines",
-      "kind": "function",
-      "file": "tools/playbook/positional.py"
-    },
-    {
       "id": "derive_handoff_files",
-      "kind": "function",
-      "file": "tools/playbook/gov_tag.py"
-    },
-    {
-      "id": "derive_handoff_head",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
     },
@@ -34413,11 +34398,6 @@
       "file": "tools/runtime/admission.py"
     },
     {
-      "id": "read_handed_lines",
-      "kind": "function",
-      "file": "tools/playbook/positional.py"
-    },
-    {
       "id": "read_handoff_edges",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
@@ -37831,6 +37811,11 @@
       "id": "read_progress",
       "kind": "function",
       "file": "tools/runtime/progress.py"
+    },
+    {
+      "id": "read_prompt_logs",
+      "kind": "function",
+      "file": "tools/playbook/positional.py"
     },
     {
       "id": "read_proof_tree",

@@ -402,28 +402,20 @@ def run_check(con, root, ctx, kit_rel, *, sets, base, as_json, state) -> int:
     return 1 if reds else 0
 
 
-def read_positional(root, handed=None, files=None) -> list[str]:
+def read_positional(root, logs=None, files=None) -> list[str]:
     """`<path>\\t<ref>` for every positional reference in tracked Markdown that an alias row could key, less
-    each on a rendered handoff's handed line, which `handed`, a list, collects as (path, line, reference,
-    record path) (TOOL-dFreeFlow-15 S4). The hits are `positional.read_git_grep`'s, the one reader of `git
-    grep` records, so a failed grep is a refusal and never a tree with no citation (TOOL-dGradedGrowth-3 S1).
-    With `files`, the Markdown among them is read in place of the tracked Markdown (TOOL-aScopedCheck-1)."""
+    each in one of `logs`, the saved prompt logs, asked for here where none is given (TOOL-aScopedCheck-2). The
+    hits are `positional.read_git_grep`'s, the one reader of `git grep` records, so a failed grep is a refusal
+    and never a tree with no citation (TOOL-dGradedGrowth-3 S1). With `files`, the Markdown among them is read
+    in place of the tracked Markdown (TOOL-aScopedCheck-1)."""
     import positional
     memory_root = positional.read_memory_root(root)
+    if logs is None:
+        logs = positional.read_prompt_logs(root, memory_root, files)
     hits = positional.read_git_grep(root, r"(BUILD-METHOD|HYGIENE)(\.md)?`? (M[0-9]+|check [0-9]+)", memory_root,
-                                    ("*.md",), numbered=True,
-                                    files=None if files is None else [f for f in files if f.endswith(".md")])
-    copies = positional.read_handed_lines(root, {path for path, _n, _t in hits}, memory_root)
-    rows = set()
-    for path, n, text in hits:
-        for m in POSITIONAL_RE.finditer(text):
-            doc, label = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
-            source = copies.get(path, {}).get(n)
-            if source is None:
-                rows.add(f"{path}\t{doc} {label}")
-            elif handed is not None:
-                handed.append((path, n, f"{doc} {label}", source))
-    return sorted(rows)
+                                    ("*.md",), files=None if files is None else [f for f in files if f.endswith(".md")])
+    return sorted({f"{path}\t{m.group(1) or m.group(3)} {m.group(2) or m.group(4)}"
+                   for path, text in hits if path not in logs for m in POSITIONAL_RE.finditer(text)})
 
 
 # ------------------------------------------------------------------------------------------ the fixture
@@ -508,8 +500,8 @@ PLANTS = ("none", "rebuild", "two-paths", "dirty", "one-commit", "slice", "retir
           "registry-ghost", "registry-missing", "registry-joined", "new-no-purpose", "two-versions",
           "served-across", "positional-seed", "positional-new", "positional-stale", "positional-listed",
           "positional-symbol", "positional-pinned", "positional-pin", "positional-forked-before",
-          "positional-edited-after", "positional-renamed-after", "positional-uncommitted", "positional-producer-new", "positional-producer-stale", "positional-handed",
-          "positional-line-break", "positional-handed-listed", "positional-no-roles", "bundle-manifest", "bundle-fold",
+          "positional-edited-after", "positional-renamed-after", "positional-uncommitted", "positional-producer-new", "positional-producer-stale", "positional-log",
+          "positional-line-break", "positional-log-listed", "positional-no-roles", "bundle-manifest", "bundle-fold",
           "bundle-rows-values", "bundle-inline", "bundle-mode-values", "bundle-unregistered-type",
           "bundle-dangling-target", "bundle-empty-sections", "unclosed-fence", "unclosed-record", "git-env",
           "toml-row", "dirty-rename", "charter-warm", "charter-dirty", "retired-section",
@@ -2328,36 +2320,20 @@ def derive_cite(n, oid=None) -> str:
     return f"{POS_CODE}{'@' + oid if oid else ''}:{n}"
 
 
-#: TOOL-dFreeFlow-15 S7: the planted handoff and the records of its unit, whose layout three functions below hold
-HANDED_STEM = "memory/builds/x/prompts/2026-01-01-prompt-PLAY-x-1"
-HANDED_BRIEF, HANDED_PATH = f"{HANDED_STEM}-brief.md", f"{HANDED_STEM}-2-spec-writer.md"
-NULL_STAMP = "0" * 12
+#: TOOL-aScopedCheck-2: the planted saved prompt log, and the three files beside it that carry no marker of their own
+PROMPT_STEM = "memory/builds/x/prompts/2026-01-01-prompt-PLAY-x-1"
+BRIEF_PATH, FOLD_PATH, QUOTE_PATH, LOG_PATH = (f"{PROMPT_STEM}-{n}.md" for n in ("brief", "fold", "quote", "2-spec-writer"))
+#: one fault of each citation kind the pin checks read: a line, a section, a pinned line and a symbol
+LOG_FAULTS = f"see {derive_cite(1)}, per BUILD-METHOD M9, {derive_cite(1, '0' * 8)} and `{POS_CODE}#ghost`"
 
 
-def derive_handed_block(content, bar="```") -> str:
-    """`content` as a heading's block handed from the planted brief, laid out as the renderer lays it out."""
-    return f"<!-- gov:fact key=record:{HANDED_BRIEF}@{NULL_STAMP} class=claimed -->\n\n{bar}\n{content}\n{bar}\n"
-
-
-def derive_handoff_head() -> list[str]:
-    """The planted handoff's first lines, its own marker among them, up to its first heading's block."""
-    return ["**Serves:** log PLAY-x-1", "",  # census: kept cause-writer fixture: a planted handoff's head, read by no record reader
-            f"<!-- gov:handoff role=gov-spec-writer build=x unit=PLAY-x-1 item=- path={HANDED_PATH} "
-            f"role-sha={NULL_STAMP} task-sha={NULL_STAMP} -->", "", "## Task", "", "### brief:goal", ""]
-
-
-def derive_handoff_files() -> dict:
-    """{path: text}: the code file, a brief, its markerless fold, and a handoff rendered from the brief with one
-    copy handed bare, one nested in a work order's `cmd:` block, and two citations of its own."""
-    m9 = "BUILD-METHOD M9"
-    lines = [*derive_handoff_head(), derive_handed_block(f"see {derive_cite(1)}, per {m9}"),
-             "### input:work-order", "", f"<!-- gov:fact key=cmd:{NULL_STAMP}:{NULL_STAMP} class=witnessed -->", "",
-             "````", "### brief:items", "", derive_handed_block(f"see {derive_cite(1)}"),
-             f"and {derive_cite(2)}, the work order's own line", "````", "",
-             f"and {derive_cite(3)}, outside every handed block", ""]
-    return {POS_CODE: POS_MOD, HANDED_BRIEF: f"see {derive_cite(1)}, per {m9}\n",
-            f"{HANDED_STEM}-fold.md": "### brief:goal\n\n" + derive_handed_block(f"see {derive_cite(1)} again"),
-            HANDED_PATH: "\n".join(lines)}
+def derive_handoff_files(text) -> dict:
+    """{path: text}: a brief, its fold, a file quoting a handoff's marker inside a fence, and the saved prompt log
+    opening with that marker, `text` a line of each."""
+    marker = (f"<!-- gov:handoff role=gov-spec-writer build=x unit=PLAY-x-1 item=- path={LOG_PATH} "
+              f"role-sha={'0' * 12} task-sha={'0' * 12} -->")
+    return {BRIEF_PATH: f"{text}\n", FOLD_PATH: f"### brief:goal\n\n{text}\n",
+            QUOTE_PATH: f"```\n{marker}\n```\n\n{text}\n", LOG_PATH: f"{marker}\n\n## Task\n\n{text}\n"}
 
 
 def write_forked_record(root, kit, records: dict) -> None:
@@ -2456,60 +2432,52 @@ def run_positional_plant(root, top, plant, say, check) -> int:
         write_files(root, {guide: GUIDE + good})
         say(f"without the live bad pins: rc={check()}")
         return rc
-    if plant == "positional-handed":  # TOOL-dFreeFlow-15 S7: a handed record's copy is graded at its source
-        write_commit(root, derive_handoff_files(), "a brief, its fold, and a handoff rendered from it")
-        rc = check()
-        rows = pos.read_file_line_rows(root, mem) | pos.read_section_rows(root)
-        say("the handoff's rows: " + ", ".join(sorted(r.partition("\t")[2] for r in rows
-                                                       if r.partition("\t")[0] == HANDED_PATH)))
-        return rc
-    if plant == "positional-line-break":  # TOOL-dGradedGrowth-3 S5: a record ends at a newline and nowhere else
-        head = derive_handoff_head()
-        # one carriage return on each of two lines: a block's fenced lines still cover its content at a shift of one
-        head[0], head[4] = head[0] + "\rserved", head[4] + "\rhanded"
-        write_commit(root, {guide: GUIDE + "\nper BUILD-METHOD M1\u2028and HYGIENE check 2\n",
-                            "memory/guides/BETA.md": "# Beta\n\nper BUILD-METHOD M3\rand HYGIENE check 4\n",
-                            HANDED_PATH: "\n".join([*head, derive_handed_block("per BUILD-METHOD M9")])},
-                     "a Unicode break, a lone carriage return, and a handoff whose head holds two")
-        hit = run_git(root, "grep", "-n", "BUILD-METHOD M9", "--", HANDED_PATH)
-        say(f"git grep counts the copy at line {hit.split(':')[1]}")
-        return check()
-    if plant == "positional-handed-listed":  # TOOL-dGradedGrowth-3 S5: a row listed before its copy was handed
-        write_commit(root, derive_handoff_files(), "a brief, its fold, and a handoff rendered from it")
-        graded = pos.read_file_line_rows(root, mem) | pos.read_section_rows(root)
-        pos.write_list(root, list_path, graded | {f"{HANDED_PATH}\t{derive_cite(1)}"})
-
-        def run_noted():
-            """(the check's exit, whether it printed the listed-copy note), its output echoed."""
+    if plant in ("positional-log", "positional-log-listed"):  # TOOL-aScopedCheck-2: a saved prompt log is graded nowhere
+        def run_named():
+            """(the check's exit, the lines naming the log), its output echoed."""
             with contextlib.redirect_stdout(io.StringIO()) as out:
                 rc = check()
             print(out.getvalue(), end="")
-            return rc, "positional — listed copy: " in out.getvalue()
-        rc1, noted = run_noted()
+            return rc, [ln for ln in out.getvalue().split("\n") if LOG_PATH in ln]
+        write_commit(root, {POS_CODE: POS_MOD, **derive_handoff_files(LOG_FAULTS)}, "a log and the files beside it")
+        if plant == "positional-log":
+            rc, named = run_named()
+            say(f"the log named in {len(named)} lines")
+            return rc
+        logs = pos.read_prompt_logs(root, mem)
+        pos.write_list(root, list_path, pos.read_file_line_rows(root, mem, logs) | pos.read_section_rows(root, logs)
+                       | {f"{LOG_PATH}\t{derive_cite(1)}", f"{LOG_PATH}\tBUILD-METHOD M9"})
+        rc1, named = run_named()
+        noted = len(named) == 2 and all(ln.startswith("positional — listed log: ") for ln in named)
         pos.run_shrink(root, mem)
-        rc2, kept = run_noted()
+        rc2, kept = run_named()
         say(f"listed: rc={rc1}, the note {'printed' if noted else 'absent'}; "
             f"after shrink: rc={rc2}, the note {'printed' if kept else 'absent'}")
-        return 0 if (rc1, noted, rc2, kept) == (0, True, 0, False) else 1
-    if plant == "positional-no-roles":  # TOOL-dGradedGrowth-3 S6: a handoff, and no roles kit to read it through
+        return 0 if (rc1, noted, rc2, kept) == (0, True, 0, []) else 1
+    if plant == "positional-line-break":  # TOOL-dGradedGrowth-3 S5: a record ends at a newline and nowhere else
+        write_commit(root, {guide: GUIDE + "\nper BUILD-METHOD M1\u2028and HYGIENE check 2\n",
+                            "memory/guides/BETA.md": "# Beta\n\nper BUILD-METHOD M3\rand HYGIENE check 4\n"},
+                     "a Unicode break and a lone carriage return")
+        return check()
+    if plant == "positional-no-roles":  # TOOL-dGradedGrowth-3 S6: a saved prompt log, and no roles kit to read it through
         import policy_value
-        files, found = derive_handoff_files(), policy_value.resolve_kit_dir
+        files, found = derive_handoff_files(LOG_FAULTS), policy_value.resolve_kit_dir
 
         def resolve_without_roles(home, anchor, here):
             """`resolve_kit_dir` in an install that holds every kit but the roles kit."""
             if home == "roles":
                 raise LookupError(f"no {home} kit holding {anchor} in this install: the plant refuses it")
             return found(home, anchor, here)
-        write_commit(root, {p: t for p, t in files.items() if p != HANDED_PATH}, "a brief and its fold")
+        write_commit(root, {POS_CODE: POS_MOD, **{p: files[p] for p in (BRIEF_PATH, FOLD_PATH)}}, "a brief and its fold")
         pos.run_seed(root, mem)
         ti.load_roles_lib.cache_clear()
         try:
             with unittest.mock.patch.object(policy_value, "resolve_kit_dir", resolve_without_roles):
                 rc = check()
-                say(f"the tree without a handoff: rc={rc}")
+                say(f"the tree without a log: rc={rc}")
                 if rc:
                     return 1
-                write_commit(root, {HANDED_PATH: files[HANDED_PATH]}, "a handoff rendered from the brief")
+                write_commit(root, {LOG_PATH: files[LOG_PATH]}, "a saved prompt log")
                 return check()
         finally:
             ti.load_roles_lib.cache_clear()

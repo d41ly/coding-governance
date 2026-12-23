@@ -24,7 +24,9 @@ fact, read and written through `positional.read_list` and `write_list` (TOOL-dWi
 a listed one gone from the tree red as stale until `--shrink` takes it off; `--seed` writes the list once, and
 `--list` prints the population's seed, each fact of the tree as its key fields and the count. With files, resolved
 by `positional.resolve_named_files`, it grades those records and unit sources alone, a file git does not track yet
-too, against their own rows of the list, and counts the files that are neither (TOOL-aScopedCheck-1).
+too, against their own rows of the list, and counts the files that are neither (TOOL-aScopedCheck-1). A saved prompt
+log, as `positional.read_prompt_logs` answers it, is not read: a listed row for one is printed as `listed log`, never
+red, `--shrink` takes it off, and the count line names the logs passed over (TOOL-aScopedCheck-2).
 `one-door`: `doors.toml`, one `[[door]]` row per kind of DOOR_KINDS, each writer a tracked file and each node of a
 kind with a witness carrying it; a record kind's door is its row's `writer` in the memory-tree kit's
 `record-kinds.toml`, read through that kit's `record_kinds.read_record_kinds` and printed, and a `[[door]]` row
@@ -112,6 +114,7 @@ EXPLAIN = {
                      f"FACT_UNITS ({', '.join(FACT_UNITS)}), outside fences and inline code, in a record line or a "
                      "unit's text; a pin on the same line: a hex id of 8 to 40 characters, a `path:<n>` or "
                      "`path@<oid>:<n>` citation, or PINNED or DERIVED",
+                     "a saved prompt log; "
                      "a fact spelled in words (\"eight legs\"), a percentage, a number inside code or a fence, a "
                      "pin on a neighbouring line, whether a pin is true, and a number that is no derived fact"),
     "one-door": ("each kind of DOOR_KINDS has one `[[door]]` row; a row's writer is a tracked file; each node its "
@@ -263,17 +266,23 @@ def derive_facts(line) -> list:
     return facts
 
 
-def read_fact_rows(pop) -> set:
+def read_fact_rows(pop) -> tuple:
+    """(`<path>\\t<fact>` of every unpinned fact, the saved prompt logs `positional.read_prompt_logs` answers, whose
+    facts are left out: TOOL-aScopedCheck-2). A log with no roles kit to read it is a refusal."""
+    try:
+        logs = positional.read_prompt_logs(pop["root"], pop["memory_root"], pop["files"])
+    except ti.TagError as exc:
+        raise Refused(f"pinned-facts: refused · {exc}") from None
     rows = set()
     for path, ls in pop["records"]:
-        for _n, line in ls:
+        for _n, line in ls if path not in logs else ():
             rows.update(f"{path}\t{f}" for f in derive_facts(line))
     for u in pop["units"]:
         if pop["files"] is not None and u.path not in pop["files"]:
             continue
         for line in (u.text or "").splitlines():
             rows.update(f"{u.path}\t{f}" for f in derive_facts(line))
-    return rows
+    return rows, logs
 
 
 def derive_facts_path(pop) -> pathlib.Path:
@@ -300,7 +309,7 @@ def write_facts_list(pop, rows) -> None:
 def check_pinned_facts(pop, opts) -> tuple:
     path = derive_facts_path(pop)
     listed = read_facts_list(pop)
-    tree = read_fact_rows(pop)
+    tree, logs = read_fact_rows(pop)
     if opts.seed:
         if listed:
             raise Refused(f"pinned-facts: refused · --seed · {path.name} already holds {len(listed)} rows: the seed "
@@ -322,9 +331,14 @@ def check_pinned_facts(pop, opts) -> tuple:
                     "PINNED or DERIVED)")
     for row in sorted(listed - tree):
         p, _, fact = row.partition("\t")
+        if p in logs:
+            lines.append(f"pinned-facts: listed log · {p} · `{fact}` is in a saved prompt log, which no pin check "
+                         "grades: `check pinned-facts --shrink` takes it off")
+            continue
         reds.append(f"pinned-facts: red · stale row {p} · `{fact}` is no unpinned fact of the tree: "
                     "`check pinned-facts --shrink` takes it off")
-    lines.append(f"pinned-facts: {len(tree)} unpinned facts, {len(listed & tree)} listed")
+    lines.append(f"pinned-facts: {len(tree)} unpinned facts, {len(listed & tree)} listed, {len(logs)} saved prompt "
+                 "logs passed over")
     return reds, lines
 
 
@@ -500,7 +514,11 @@ def run_check(root, arm, opts) -> int:
         return 2
     pop = read_populations(root, files)
     if listed:  # the `unpinned-facts` population's seed (TOOL-dWitnessedBar-18 S4): the arm's own measurement
-        positional.print_rows(read_fact_rows(pop))
+        try:
+            positional.print_rows(read_fact_rows(pop)[0])
+        except Refused as exc:
+            print(exc, file=sys.stderr)
+            return 2
         return 0
     rcs = [run_arm(a, pop, opts) for a in ((arm,) if arm else LEG_ARMS)]
     return 2 if 2 in rcs else max(rcs)
@@ -558,6 +576,7 @@ PLANTS = {
     "facts-no-list": ("pinned-facts", {"memory/project/unpinned-facts.txt": None}),
     "facts-seed-twice": ("pinned-facts", "seed-twice"),
     "named-files": ("pinned-facts", "named"),
+    "log-fact": ("pinned-facts", "log"),
     "door-unlisted": ("one-door", {"memory/orders/2026-01-02-order.md": "## Role\n\nwritten by hand\n"}),
     "door-twice": ("one-door", {"{prefix}/playbook/doors.toml": FX_DOORS + '[[door]]\nkind = "act"\npending = "dFy"\n'}),
     "door-untracked-writer": ("one-door", {"{prefix}/playbook/doors.toml": FX_DOORS.replace(
@@ -613,6 +632,9 @@ def run_plant(root, plant) -> int:
     if files == "oid":
         oid = gov_tag.run_git(root, "rev-parse", "HEAD").strip()
         gov_tag.write_commit(root, {"memory/guides/BETA.md": f"# Beta\n\n{FACT} at {oid}\n"}, "the plant")
+    if files == "log":  # TOOL-aScopedCheck-2: one figure in a saved prompt log, the files beside it, a spec and a record
+        gov_tag.write_commit(root, {**gov_tag.derive_handoff_files(FACT), "memory/builds/x/spec/s.md": f"{FACT}\n",
+                                    "memory/builds/x/build/r.md": f"{FACT}\n"}, "the plant")
     if files == "seed-twice":
         gov_tag.write_commit(root, {FX_FACTS: None,
                                     "memory/guides/BETA.md": f"# Beta\n\n{FACT}\n"}, "no list, one fact")
