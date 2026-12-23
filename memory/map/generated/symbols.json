@@ -18578,6 +18578,11 @@
       "file": "tools/unattended/history_store.py"
     },
     {
+      "id": "derive_glob_rows",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "derive_gov_id",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -33748,6 +33753,11 @@
       "file": "tools/playbook/edge_grammar.py"
     },
     {
+      "id": "read_emit_problems",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "read_end_line",
       "kind": "function",
       "file": "tools/memory-tree/marker-contract.test.sh"
@@ -38376,6 +38386,11 @@
       "id": "read_receipt",
       "kind": "function",
       "file": "tools/run-gates/check-receipt.py"
+    },
+    {
+      "id": "read_receipt_lines",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "read_receipt_path",

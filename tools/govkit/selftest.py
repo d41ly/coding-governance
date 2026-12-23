@@ -17,6 +17,7 @@ from __future__ import annotations
 import ast as _ast
 import base64
 import contextlib
+import glob
 import hashlib
 import importlib.util
 import io
@@ -2627,6 +2628,12 @@ def derive_guard_misses(inputs: set, guard: list) -> list[str]:
                   if (GOV_ROOT / p).exists() and not any(pc.check_guard_trips(p, g) for g in guards))
 
 
+def derive_glob_rows(guard: list) -> list[str]:
+    """TOOL-dFurnishedOrders-52 S16: each row of `guard` that holds a glob, in its order. The runner's match is literal,
+    so such a row covers nothing `derive_guard_misses` reads. WHAT IT DOES NOT CHECK: what the glob would match."""
+    return [row for row in guard if glob.has_magic(row)]
+
+
 def derive_apply_inputs(gov_root: pathlib.Path, reg: dict) -> set[str]:
     """TOOL-dFurnishedOrders-48 S14 S16 S18, TOOL-dFurnishedOrders-50 S1 — the paths of gov an `apply --all` reads
     through the registry `reg`, which no literal join spells: the descriptor of each entry outside this kit, one gov
@@ -2657,7 +2664,8 @@ def check_selftest_guard_inputs() -> None:
     cuts two inputs' entries from the guard, three more each cut a row or grow the registry, and a
     stand-in module under a throwaway root maps only when that
     root is among the roots. A descriptor given an adopter in memory adds its home and nothing else
-    (TOOL-dFurnishedOrders-50 S1). WHAT IT DOES NOT CHECK: a path built from a variable or an f-string; a
+    (TOOL-dFurnishedOrders-50 S1). A guard row that holds a glob is printed as unevaluated, and is never itself a miss
+    (TOOL-dFurnishedOrders-52 S16). WHAT IT DOES NOT CHECK: a path built from a variable or an f-string; a
     by-file load that never registers in `sys.modules`; what a child process loads or reads, and a gov
     copy's tree as a whole; a literal join in a govkit module other than this one; a guard entry no
     reading names; whether an input moves the verdict; a run without the held leg; a registry entry
@@ -2677,6 +2685,8 @@ def check_selftest_guard_inputs() -> None:
     reg = G.load_registry(GOV_ROOT)
     required = derive_apply_inputs(GOV_ROOT, reg)
     print(f"guard coverage: {len(required)} path(s) required, {len(derive_guard_misses(required, guard))} uncovered")
+    for held in derive_glob_rows(guard):
+        print(f"guard coverage: unevaluated {held}")
     check("[dFO-48 AC6] the registry names paths `apply --all` reads, or the guard check over them is a DEAD PROBE",
           bool(required), "DEAD PROBE: no path required")
     misses = derive_guard_misses(scanned | loaded | required, guard)
@@ -2695,6 +2705,13 @@ def check_selftest_guard_inputs() -> None:
             ("under a registry with one more entry", guard, derive_apply_inputs(GOV_ROOT, grown), late)):
         got = derive_guard_misses(inputs, rows)
         check(f"[dFO-48 AC6] the guard {why} names the one path it lacks", got == [want], str(got))
+    row = "{prefix}/" + home[len(PFX):]
+    for why, spelled, misses, globs in (("a glob", f"{row}*.py", [home], [f"{row}*.py"]),
+                                        ("no trailing slash", row.rstrip("/"), [], [])):
+        rows = [spelled if g == row else g for g in guard]
+        got = derive_guard_misses(required, rows), derive_glob_rows(rows)
+        check(f"[dFO-52 AC6] a kit's home row spelled with {why} answers its misses, and the rows it leaves unevaluated",
+              row in guard and got == (misses, globs), str(got))
     # TOOL-dFurnishedOrders-50 S1: a home is required only where `apply` runs an adopter from it.
     shipped = G.read_shipped_descriptors
     descs = shipped(GOV_ROOT)
@@ -6138,6 +6155,9 @@ def check_retired_args_step(tmp: pathlib.Path,
     nothing; the deployer's own row names no kit; a kit's homes are where its receipt rows put them, never its prefix;
     and a `prefix` or `answers` of the wrong shape and a file that is not UTF-8 are refused by name. The failing cases:
     each replaced line put back, and the strip of `main` dropped for `GIT_DIR`.
+    TOOL-dFurnishedOrders-52 AC8: a per-entry `kit` or `prefix` that is no string or names no directory, and an answer an
+    entry names as a token that is no string, are refused by name; a key no token names is skipped whatever it holds.
+    The failing case: the replaced lines of `target_context` put back.
     WHAT IT DOES NOT CHECK: a call the target does not track, or the walk over gov's own tree."""
     shipped = step_py
     command ="gotchas.py --for-diff HEAD~1..HEAD"
@@ -6469,13 +6489,19 @@ def check_retired_args_step(tmp: pathlib.Path,
                   w.stdout + w.stderr)
 
     t = build_target(tmp, None, "ra-deploy", {".governance/install.json": json.dumps(
-        {"prefix": "scripts", "files": [{"path": "scripts/recall/query.py", "role": "engine", "kit": "memory-recall"}]})})
+        {"prefix": "scripts", "files": [{"path": "scripts/recall/query.py", "role": "engine", "kit": "memory-recall"},
+                                        {"path": "scripts/tree/gotchas.py", "role": "engine", "kit": "memory-tree"}]})})
     for ac, body, key in (("45 AC7", "[kit.memory-recall\n", ""),
                           ("45 AC7", '[kit]\nmemory-recall = "x"\n', "'kit.memory-recall' is not a table"),
                           ("45 AC7", 'kit = "x"\n', "'kit' is not a table"),
                           ("48 AC12", "prefix = 5\n", "'prefix' is not a string"),
                           ("48 AC12", "[kit.memory-recall]\nprefix = 5\n", "'kit.memory-recall.prefix' is not a string"),
                           ("48 AC12", 'answers = "x"\n', "'answers' is not a table"),
+                          ("52 AC8", "[kit.memory-recall]\nkit = 5\n", "'kit.memory-recall.kit' is not a string"),
+                          ("52 AC8", '[kit.memory-recall]\nkit = "/"\n', "'kit.memory-recall.kit' is empty"),
+                          ("52 AC8", '[kit.memory-recall]\nprefix = ""\n', "'kit.memory-recall.prefix' is empty"),
+                          ("52 AC8", "[answers]\nmemory_root = 5\n", "'answers.memory_root' is not a string"),
+                          ("52 AC8", "[kit.memory-tree]\nmemory_root = 5\n", "'kit.memory-tree.memory_root' is not a string"),
                           ("48 AC12", 'prefix = "scripts"\n', "cannot be read as UTF-8 text")):
         write_tracked(".governance/deploy.toml", body)
         if "UTF-8" in key:
@@ -6484,6 +6510,10 @@ def check_retired_args_step(tmp: pathlib.Path,
         check(f"[dFO-{ac}] a deploy descriptor holding {body!r} is refused by name, with no traceback and no scan",
               w.returncode == 1 and ".governance/deploy.toml" in w.stderr and key in w.stderr
               and "Traceback" not in w.stderr and "scanned" not in w.stdout, w.stdout + w.stderr)
+    write_tracked(".governance/deploy.toml", "[kit.memory-recall]\nwith_hook = true\n")
+    w = run_step("witness", "checklist")
+    check("[dFO-52 AC8] an opt-in key written as a boolean, which no token of the entry names, moves nothing",
+          w.returncode == 0 and "scanned" in w.stdout, w.stdout + w.stderr)
 
     want = {"memory-recall": ["scripts/recall"], "agent-cap": [f"{PFX}{KIT_NAMES['hooks']}"],
             "playbook-render": [f"{PFX}{KIT_NAMES['playbook']}"], "review-harness": [f"{PFX}review-harness"],
@@ -6542,24 +6572,36 @@ def scan_home_parity(step_py: pathlib.Path, t: pathlib.Path, receipt: dict,
     return problems, f"home parity: {len(seen)} kit(s), {compared} row(s) compared", moved
 
 
+def read_receipt_lines(stdout: str) -> list[str]:
+    """TOOL-dFurnishedOrders-52 S22: the lines `apply` printed for its receipt step, by the step's name and never its index."""
+    return [ln for ln in stdout.splitlines() if ln.startswith("govkit apply — [") and "/RECEIPT]" in ln]
+
+
+def read_emit_problems(stdout: str) -> tuple[int, list[str], list[str]]:
+    """TOOL-dFurnishedOrders-52 S8 to S11: `(n, ids, others)` of what `Report.emit` printed, `n` the total its last line
+    states, `ids` the entries its problems quote and `others` each problem that quotes none, verbatim. It prints notes
+    under the problems' own prefix, so the problems are the `n` such lines before the total; no total is no problem."""
+    said = [ln for ln in stdout.splitlines() if ln.startswith("govkit: ")]
+    total = _re.fullmatch(r"govkit: (\d+) problem\(s\)", said[-1]) if said else None
+    n = int(total[1]) if total else 0
+    quoted = [(ln, _re.findall(r"\b(?:kit|entry) '([^']+)'", ln)) for ln in said[-1 - n:-1]]
+    return n, sorted({eid for _ln, eids in quoted for eid in eids}), [ln for ln, eids in quoted if not eids]
+
+
 def scan_apply_outcome(p: subprocess.CompletedProcess, held: pathlib.Path) -> tuple[str, str]:
     """TOOL-dFurnishedOrders-47 S1 S2: `(failure, line)` for one `apply`, the failure empty where the receipt at
     `held` is the one it finished: exit 0, or exit 1 with the final receipt step's line on stdout. The line counts the
-    problems an exit 1 printed and names the entries they quote. `Report.emit` prints notes under the problems' own
-    prefix, so the problems are the last `<n>` such lines before its total. WHAT IT DOES NOT CHECK: which problems."""
-    out = p.stdout.splitlines()
-    finished = any(ln.startswith("govkit apply — [") and "/RECEIPT]" in ln for ln in out)
+    problems an exit 1 printed and names the entries they quote, and each problem that quotes none follows on a line of
+    its own (TOOL-dFurnishedOrders-52 S10). WHAT IT DOES NOT CHECK: which problems."""
+    finished = read_receipt_lines(p.stdout)
     if p.returncode not in (0, 1) or (p.returncode and not finished) or not held.is_file():
         why = ("" if p.returncode not in (0, 1) else ", no final receipt line" if p.returncode and not finished
                else f", no {held.name}")
         return f"home parity: apply exit {p.returncode}{why}: " + " / ".join(p.stderr.splitlines()[-3:]), ""
     if not p.returncode:
         return "", ""
-    said = [ln for ln in out if ln.startswith("govkit: ")]
-    total = _re.fullmatch(r"govkit: (\d+) problem\(s\)", said[-1]) if said else None
-    n = int(total[1]) if total else 0
-    ids = sorted({eid for ln in said[-1 - n:-1] for eid in _re.findall(r"\b(?:kit|entry) '([^']+)'", ln)})
-    return "", f"home parity: apply exit 1, {n} problem(s) outside home parity: {', '.join(ids)}"
+    n, ids, others = read_emit_problems(p.stdout)
+    return "", "\n".join([f"home parity: apply exit 1, {n} problem(s) outside home parity: {', '.join(ids)}", *others])
 
 
 def check_receipt_home_parity(tmp: pathlib.Path,
@@ -6569,9 +6611,28 @@ def check_receipt_home_parity(tmp: pathlib.Path,
     `kit` key. The failing case: gov's home put under the target's prefix, which misses every kit's directory.
     TOOL-dFurnishedOrders-48 AC5: each `DEAD PROBE` clause fires alone over the case that owns it. The failing case:
     memory-recall counted as moved, which silences the moved-home clause.
+    TOOL-dFurnishedOrders-52 AC3 AC12: apply's problems are read by its total, and its receipt step by one needle. The
+    failing cases: every `govkit: ` line counted, and the needle read without the opening of its line.
     WHAT IT DOES NOT CHECK: a directory only `project-owned` rows name, an entry `--all` leaves out, or `apply`'s own
     problems. An exit 1 is an adopter or a render this bare target cannot satisfy: `scan_apply_outcome` prints its
     problems and the receipt is graded all the same, where `apply` finished writing it."""
+    note, decline, quoting = "kit 'ghost' is only noted", "[[decline]] entry 'ghost' declines x", "entry 'roles' exited 3"
+    others = ["the gate leg `x y` resolves nothing", "nothing is quoted here"]
+    for why, notes, fails, want in (
+            ("one note and a decline", [note, decline], [quoting, *others], (3, ["roles"], [f"govkit: {x}" for x in others])),
+            ("two more notes", [note, decline, note, "y"], [quoting, *others], (3, ["roles"], [f"govkit: {x}" for x in others])),
+            ("no problem", [note, decline], [], (0, [], []))):
+        report, said = govkit_module().Report(), io.StringIO()
+        report.notes, report.problems = notes, fails
+        with contextlib.redirect_stdout(said):
+            report.emit()
+        got = read_emit_problems(said.getvalue())
+        check(f"[dFO-52 AC3] over a report with {why} the count is the total, each quoted entry is named once and the "
+              "problems that quote none are handed back whole", got == want, str(got))
+    steps = [f"govkit apply — [{n}/RECEIPT] 5 row(s), 1 kit(s)" for n in (7, 12)]
+    got = [read_receipt_lines(f"govkit: a line quoting [{n}/RECEIPT]\n{ln}\nend\n") for n, ln in zip((7, 12), steps)]
+    check("[dFO-52 AC12] the receipt step's line is read whatever its index, and a line that only quotes it is not",
+          got == [[ln] for ln in steps], str(got))
     override = '\n[kit.memory-recall]\nkit = "scripts/recall"\n'
     t = build_target(tmp, _re.sub(r'(?m)^prefix = .*$', 'prefix = "scripts"', DEPLOY_REGISTRY_DEFAULT) + override,
                      "home-parity")
@@ -6583,7 +6644,7 @@ def check_receipt_home_parity(tmp: pathlib.Path,
           "it exits 1 on", not failure, failure)
     if outcome:
         print(outcome)
-    cut = "\n".join(ln for ln in p.stdout.splitlines() if "/RECEIPT]" not in ln)
+    cut = "\n".join(ln for ln in p.stdout.splitlines() if ln not in read_receipt_lines(p.stdout))
     for why, code, stdout, want in (("refused", 2, p.stdout, "apply exit 2"),
                                     ("stopped before its final receipt", 1, cut, "no final receipt line")):
         got, _line = scan_apply_outcome(subprocess.CompletedProcess(p.args, code, stdout, p.stderr), held)
@@ -10019,7 +10080,7 @@ def main() -> int:
         # carried rows included. Spec 12 claimed both and no check read either, so a sidecar written
         # from this run's `rows` alone, or a step line counting `rows` and `selection`, passed. The
         # sidecar is parsed as `check` parses it, and `check` itself is asked last.
-        _rb12step = [ln for ln in _rb12p2.stdout.splitlines() if "/RECEIPT]" in ln]
+        _rb12step = read_receipt_lines(_rb12p2.stdout)
         check("[dRB-12] AC2 the narrower apply's RECEIPT step line counts the receipt's files and kits",
               len(_rb12step) == 1 and f"{len(_rb12r2['files'])} row(s), {len(_rb12r2['kits'])} kit(s)"
               in _rb12step[0],
@@ -13355,7 +13416,7 @@ user_skills = "/tmp/gk-fake-skills"
             # apply that refused and wrote nothing — is that it reached the LAND phase and reported
             # landing, and that it got as far as writing a receipt.
             check("the re-apply actually ran",
-                  "landed" in second.stdout and "/RECEIPT]" in second.stdout,
+                  "landed" in second.stdout and bool(read_receipt_lines(second.stdout)),
                   second.stdout + second.stderr)
             check("a re-apply PRESERVES an adopter's edit to a project-owned/seeded file",
                   "ADOPTER EDIT" in seeded.read_text(encoding="utf-8"),
