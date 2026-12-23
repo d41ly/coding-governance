@@ -1,6 +1,6 @@
 # TOOL-dSteadyHold-4 — the spec-tokens self-test green: paths handed between bash and python are native, and the PG1 arms exit 0
 
-**Status:** OPEN · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-dTrueNorth-103
+**Status:** INPROGRESS · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-dTrueNorth-103
 
 <!-- gen:spec-records -->
 
