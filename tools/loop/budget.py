@@ -782,7 +782,7 @@ def run_request_draw_plant(case):
     """One plant of `REQUEST_PLANTS`: its lines, then `loop: fixture · <case> · held` or `MISSED <why>`; 0 held,
     1 missed, 2 where a kit does not resolve."""
     from placement import (FX_DONE, FX_LIVE, OWNER_ITEM, PLACE_ITEM, parse_placement_blocks, read_fleet_user,
-                           write_placement_fixture)
+                           write_fixture_binding, write_placement_fixture)
     from probe import read_build_records
     top = pathlib.Path(tempfile.mkdtemp(prefix="loop-rq-")).absolute()
     misses, held = [], None
@@ -801,10 +801,7 @@ def run_request_draw_plant(case):
         env = read_clean_env(USERNAME=read_fleet_user(), CLAUDE_CODE_SESSION_ID="s-fx", GOV_RUNLOG="0",
                              PYTHONIOENCODING="utf-8")
         root = write_placement_fixture(top, 'placement = "declared-checked"\n', driver=True, remote=True)
-        binder = resolve_kit_dir("runtime", "session_binding.py", KIT) / "session_binding.py"
-        for field, value in (("node", "a"), ("owner", "machine")):   # the record door's writer; a machine's text is never published
-            subprocess.run([sys.executable, str(binder), "set", "s-fx", field, value], cwd=str(root), env=env, check=True,
-                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        write_fixture_binding(root, env)
         origin = top / "origin.git"
         store = pathlib.Path(run_fixture_git(root, "rev-parse", "--path-format=absolute", "--git-common-dir")) / "requests"
         text = "Keep the lander's push bounded, zq-budget-marker-14\n"

@@ -471,7 +471,7 @@ def run_claim_plant(case):
 
 def check_claim_plant(case, top, seen, bad):
     """`case` run in a fixture under `top`, each observation appended to `seen` and each miss to `bad`."""
-    from placement import FX_DONE, read_fleet_user, write_foreign_lease
+    from placement import FX_DONE, read_fleet_user, write_fixture_binding, write_foreign_lease
     from probe import read_build_records
     patch = case.startswith("patch") or case == "first-record-patch"
     policy = 'patch.ratify = "owner"\n' if case.startswith("patch-owner") else ""
@@ -486,6 +486,7 @@ def check_claim_plant(case, top, seen, bad):
         raise LookupError("no bash can run %s" % driver.as_posix())
     env = read_clean_env(USERNAME=read_fleet_user(), CLAUDE_CODE_SESSION_ID=FX_SESSION, GOV_RUNLOG="0",
                          PYTHONIOENCODING="utf-8")
+    write_fixture_binding(root, env)
 
     def run_entry(the_slug=slug, pieces=None if patch else "3"):
         """`--entry-claim` run in the fixture: `(exit, output)`."""

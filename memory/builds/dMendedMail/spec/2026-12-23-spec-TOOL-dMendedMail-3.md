@@ -1,11 +1,12 @@
 # TOOL-dMendedMail-3 — the claim and transition fixtures bind their session before the driver's first door write
 
-**Status:** INPROGRESS · rev-3 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 3 · closes TOOL-aTetheredBrood-31 TOOL-dBoundRoles-99 TOOL-aTetheredBrood-27 TOOL-dBoundRoles-98
+**Status:** CLOSED · rev-3 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 3 · closes TOOL-aTetheredBrood-31 TOOL-dBoundRoles-99 TOOL-aTetheredBrood-27 TOOL-dBoundRoles-98
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-dMendedMail-3-deviation-4.md](../build/2026-12-23-build-TOOL-dMendedMail-3-deviation-4.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-1-brief.md) | research | TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 TOOL-dMendedMail-15 |
 | [2026-12-23-prompt-TOOL-dMendedMail-3-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-3-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-3-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-3-2-spec-writer.md) | log | — |

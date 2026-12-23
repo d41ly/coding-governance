@@ -203,7 +203,8 @@ from loop_lib import read_definition, read_memory_tree, resolve_memory_root, run
 from loop_parents import read_policy_kit  # noqa: E402
 from loop_table import (TransitionRefused, derive_direction, derive_move, read_stand_ins,  # noqa: E402
                         read_transition_rows)
-from loop_witness import FIXTURE_REMOTE, read_git, remove_tree, resolve_commit, run_fixture_git, write_fixture_files  # noqa: E402
+from loop_witness import (FIXTURE_REMOTE, read_clean_env, read_git, remove_tree, resolve_commit, run_fixture_git,  # noqa: E402
+                          write_fixture_files)
 
 SAY = "loop"
 KEY = "transitions.record"
@@ -1484,11 +1485,13 @@ def write_transition_plant(top, case):
     run_fixture_git(top, "add", "-A")
     run_fixture_git(top, "commit", "-q", "-m", "fixture")
     if case in ("mail-open", "mail-disposed", "mail-expired") or notices or acks:   # a bare remote inside the git dir, so the scratch's removal takes it too
-        from placement import write_fixture_gov_ref
+        from placement import read_fleet_user, write_fixture_binding, write_fixture_gov_ref
         origin = top / ".git" / "fx-origin.git"
         run_fixture_git(top, "init", "-q", "--bare", "--template=", str(origin))
         run_fixture_git(top, "remote", "add", FIXTURE_REMOTE, str(origin))
         run_fixture_git(top, "push", "-q", FIXTURE_REMOTE, "main")
+        if notices or acks:   # their real posts and acks write mail refs through the record door as FX_SESSION
+            write_fixture_binding(top, read_clean_env(USERNAME=read_fleet_user(), CLAUDE_CODE_SESSION_ID=FX_SESSION))
         for ref, *mail in () if notices or acks else (FX_QUESTION, FX_ACK) if case == "mail-disposed" else (FX_QUESTION,):
             write_fixture_gov_ref(top, ref, render_fixture_mail(*mail, **(FX_DEADLINE if case == "mail-expired" else {})))
         if case == "mail-expired":
