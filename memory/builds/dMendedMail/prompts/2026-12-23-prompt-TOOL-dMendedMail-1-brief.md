@@ -1,6 +1,6 @@
 # Brief — dMendedMail: the loop kit's held reds and three mail-path defects
 
-**Serves:** research TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 TOOL-dMendedMail-15 TOOL-dMendedMail-16
+**Serves:** research TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 TOOL-dMendedMail-15 TOOL-dMendedMail-16 TOOL-dMendedMail-17
 **Caused-by:** TOOL-dMendedMail-1
 
 ## The prompt
@@ -57,6 +57,9 @@ and fix three mail-path defects, each re-observed at `e0f261ed`.
 16. TOOL-dMendedMail-16 — the closing review's seven MEDIUM items, M1 to M7 of
     `2026-12-23-review-TOOL-dMendedMail-1-diff-review-round1`, promoted into one unit as the build
     method's M4 disposes them: all seven are about the lap limit and the limit rule of unit 15.
+17. TOOL-dMendedMail-17 — the `loop placement fixtures` leg's `ceiling` in `tools/gate-legs.json` rises
+    from 200 to 524, the owner's answer on 2026-12-24 to the hand-off TOOL-dMendedMail-8 left, and the
+    leg's `tools/run-gates/ceiling-evidence.txt` row takes the newer reading.
 
 ### Acceptance
 Each plant named above, re-run alone, exits and prints as its suite owes: `python
