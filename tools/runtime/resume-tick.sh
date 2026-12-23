@@ -880,8 +880,8 @@ run_journal_prune() {
 # stderr and leaves the tick's exit as it was, as the journal prune's does.
 # THE MAIL SENDER (TOOL-dMendedMail-9 S2): the tick holds no session, and the driver refuses a sessionless mail
 # post nobody declared, so each process this tick starts that posts mail is handed GOV_MAIL_SENDER=node and
-# posts as this node: this decision, the waits sweep, the `restarts` raise and the supervisor's launcher. It is
-# never exported here, since a resumed session's launcher would inherit it.
+# posts as this node: this decision, the session stop, the waits sweep, the `restarts` raise and the
+# supervisor's launcher. It is never exported here, since a resumed session's launcher would inherit it.
 run_owner_items() {
   local rc
   resolve_runtime_kit owner_items.py || { echo "resume-tick: owner items — not decided · $RK_WHY" >&2; return 0; }
@@ -893,11 +893,9 @@ run_owner_items() {
 
 # THE SESSION STOP (TOOL-aNarrowedTick-2), once per LIVE or STALE run, called by `run_tick`: the runtime kit's
 # `owner_items.py stopped <slug> <transcript>`, run in the root, raises one owner item `session-stopped` for a run
-# whose transcript ends in an expired login or a usage limit, and prints nothing for any other. A scheduler gives this
-# tick no session id and the driver refuses a post without one, so this one call names `absent`, the driver's word
-# for a write with no session, which the record door judges as the node writer. The output goes to a scratch file,
-# for the reason `scan_worktrees` gives, and is then printed. A newly posted item leaves the health event
-# `session-stopped`, whatever the call's exit; a failed call prints ONE line on stderr, and with nothing posted leaves
+# whose transcript ends in an expired login or a usage limit, and prints nothing for any other. It posts
+# as this node, by the mail sender `run_owner_items` states. The output goes to a scratch file, for the reason
+# `scan_worktrees` gives, and is then printed. A newly posted item leaves the health event `session-stopped`, whatever the call's exit; a failed call prints ONE line on stderr, and with nothing posted leaves
 # `session-stop-unreported`, its exit and none of its text, which can hold the remote's URL; a duplicate leaves
 # neither. `--dry-run` passes on and leaves no event. Every path returns 0: the decision and the tick's exit are unchanged.
 run_session_stop() { # slug
@@ -907,7 +905,7 @@ run_session_stop() { # slug
   [ -n "$why" ] || f=$(mktemp) || why="no scratch file"
   [ -z "$why" ] || { echo "resume-tick: $1 · session stop — not read · $why" >&2; return 0; }
   [ "$DRY_RUN" != 1 ] || args+=(--dry-run)
-  (cd "$ROOT" && CLAUDE_CODE_SESSION_ID="${CLAUDE_CODE_SESSION_ID:-absent}" "$RK_PY" "$RK_DIR/owner_items.py" "${args[@]}" </dev/null >"$f"); rc=$?
+  (cd "$ROOT" && GOV_MAIL_SENDER=node "$RK_PY" "$RK_DIR/owner_items.py" "${args[@]}" </dev/null >"$f"); rc=$?
   IFS= read -r -d '' said <"$f" || :
   rm -f -- "$f"
   said=${said//$'\r'/}; printf '%s' "$said"

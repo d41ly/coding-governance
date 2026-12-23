@@ -2528,9 +2528,9 @@ that unsets its session id writes as the node writer, for this node's records an
 the reach the claim table's `mine` row already grants the tick.
 
 Mail needs one thing more: a sender declared by name. The tick sets `GOV_MAIL_SENDER=node` on each process it
-starts that posts mail, which are the owner-item decision, the waits sweep, the `restarts` item and the
-supervisor, and the driver then posts as your node. A post with neither a session id nor that declaration prints
-`mail — not written: no session id` and exits 2, and a session id always wins over the declaration. To tell the
+starts that posts mail, which are the owner-item decision, the session-stop report, the waits sweep, the
+`restarts` item and the supervisor, and the driver then posts as your node. A post with neither a session id
+nor that declaration prints `mail — not written: no session id` and exits 2, and a session id always wins over the declaration. To tell the
 two apart, read the `ref` column of `unattended.sh --mail read <who>`: a ref ending in `/absent`, such as
 `refs/gov/mail/dFoo/a/absent`, is the node's, its record reading `from-session: absent`; any other ending is the
 session that wrote it. The tick never passes the declaration to a session it resumes.

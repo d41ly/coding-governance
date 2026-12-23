@@ -392,8 +392,7 @@ passes none (`TOOL-aNarrowedTick-1`).
 For each run it reads `LIVE` or `STALE`, before that verdict's own row, the tick calls `owner_items.py stopped <slug>
 <transcript>` (`TOOL-aNarrowedTick-2`): a transcript whose last main-chain reply is a login or usage-limit API error
 raises one owner item `session-stopped`, one per unbroken run of errors, with one `session-stopped` health event. The
-post carries `CLAUDE_CODE_SESSION_ID=absent` where a scheduler gave the tick none, so the record door judges it as the
-node writer. A failed call prints one line on standard error and, where it posted nothing, leaves
+post carries `GOV_MAIL_SENDER=node`, so a tick with no session id posts as this node (`TOOL-dMendedMail-9`). A failed call prints one line on standard error and, where it posted nothing, leaves
 `session-stop-unreported` with its exit and none of its text. The report is
 inert until the owner registers the tick, and pushed nowhere until a row is at `point.notification-adapters`.
 
