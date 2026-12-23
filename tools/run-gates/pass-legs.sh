@@ -431,7 +431,7 @@ run_copy_check() {
   unset GATE_LEGS GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
   sha=$(git rev-parse --verify -q "$PL_AT^{commit}" 2>/dev/null) \
     || { echo "pass-legs: --at '$PL_AT' resolves to no commit, so nothing ran" >&2; return 2; }
-  rel=$(git -C "$KITDIR" rev-parse --show-prefix 2>/dev/null) || rel=""
+  rel=$(unset GIT_DIR GIT_WORK_TREE; git -C "$KITDIR" rev-parse --show-prefix 2>/dev/null) || rel=""
   git cat-file -e "$sha:${rel}pass-legs.sh" 2>/dev/null \
     || { echo "pass-legs: ${sha:0:8} holds no ${rel}pass-legs.sh, so nothing ran" >&2; return 2; }
   . "$KITDIR/lib-attribute.sh" 2>/dev/null && declare -F remove_scratch_worktree >/dev/null \

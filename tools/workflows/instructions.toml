@@ -4466,22 +4466,11 @@ owner = "dWellOiledMachine"
 tag = "unit.harness.unattended-unit.steps-own.p1"
 level = 6
 type = "constraint"
-scope = ["message.harness.unattended-unit.steps-own"]
+scope = ["message.harness.unattended-unit.steps-own", "message.harness.unattended-unit.steps-own-recorded"]
 budget = "block"
 text = "The main loop declared this pass's write set with --dispatch and recorded this brief with --brief, on the run's branch at `{pass-base}`, the commit you reset to, so you call neither: both write the run-state file, which a pass running beside another must not touch. The declared write set is `{writes}`."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "The run file is shared by every pass, so one written from two worktrees ends in a conflict that nobody can resolve."
-owner = "dWellOiledMachine"
-
-[[unit]]
-tag = "unit.harness.unattended-unit.steps-own-recorded.p1"
-level = 6
-type = "constraint"
-scope = ["message.harness.unattended-unit.steps-own-recorded"]
-budget = "block"
-text = "The main loop declared this pass's write set with --dispatch and recorded this brief with --brief, on the run's branch at `{pass-base}`, the commit you reset to, so you call neither: both write the run-state file, which a pass running beside another must not touch. The declared write set is `{writes}`."
-enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
-help = "A pass in its own worktree learns that its declaration and brief are already recorded, so it writes no run-state file another pass shares."
 owner = "dWellOiledMachine"
 
 [[unit]]
@@ -4504,7 +4493,7 @@ budget = "block"
 text = "Write a path outside the declared set only where the change needs it and nothing holds it, and look it up before you write it. `{build-folder}RUN.md` in this tree names each dispatched unit and its paths on a ` dispatch · item ` row. A path is held where the row of another unit covers it and that unit's spec reads neither CLOSED nor WONTDO, where it is a shared record, or where it is the generator of an index such a row names. A generated file needs no declaration. A unit dispatched later is not in that file, so the merge may still refuse the path."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "No commit check runs in a pass's own worktree, so the builder reads which paths other units hold before it writes one."
-owner = "aCountedHours"
+owner = "dWellOiledMachine"
 
 [[unit]]
 tag = "unit.harness.unattended-unit.steps-own.p3"
@@ -4512,10 +4501,10 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-unit.steps-own", "message.harness.unattended-unit.steps-own-recorded"]
 budget = "block"
-text = "Where a path you need is held, stop, restore every path you changed, commit nothing, and return committed:false with a why naming each such path and its holder."
+text = "Where a path you need is held, stop, restore every path you changed, commit nothing, and return `committed:false` with a why naming each such path and its holder."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "Only the main loop can settle who writes a file two units need, so the builder hands the question back."
-owner = "aCountedHours"
+owner = "dWellOiledMachine"
 
 [[unit]]
 tag = "unit.harness.unattended-unit.steps-recorded.p1"
@@ -4534,7 +4523,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-unit.steps-recorded"]
 budget = "block"
-text = "Write a path outside that set only where the change needs it, and declare nothing for it. The commit check names such a path and admits it, or refuses it naming its holder: another open unit that declared it, a shared record, or the generator of an index another open unit declared. A REFUSAL FROM IT IS BINDING. A generated file needs no declaration. Where a path is held, stop, restore every path you changed, commit nothing, and return committed:false with a why naming each such path and its holder. Order is the parent roster you were dispatched from, not something this check proves."
+text = "Write a path outside that set only where the change needs it, and declare nothing for it. The commit check names such a path and admits it, or refuses it naming its holder: another open unit that declared it, a shared record, or the generator of an index another open unit declared. A REFUSAL FROM IT IS BINDING. A generated file needs no declaration. Where a path is held, stop, restore every path you changed, commit nothing, and return `committed:false` with a why naming each such path and its holder. Order is the parent roster you were dispatched from, not something this check proves."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "Finished work is no longer handed back over a file nobody else wanted, and a file another unit holds is still refused."
 owner = "dWellOiledMachine"
