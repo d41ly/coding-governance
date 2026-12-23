@@ -13770,6 +13770,11 @@
     {
       "id": "check_suite_grant",
       "kind": "function",
+      "file": "tools/loop/placement.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
       "file": "tools/memory-recall/selftest.py"
     },
     {
