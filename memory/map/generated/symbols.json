@@ -17008,6 +17008,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "derive_apply_inputs",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "derive_archive_name",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -21231,6 +21236,11 @@
       "id": "derive_rows",
       "kind": "function",
       "file": "tools/runtime/spike.py"
+    },
+    {
+      "id": "derive_rule_homes",
+      "kind": "function",
+      "file": "tools/govkit/steps/retired_dispatch_args.py"
     },
     {
       "id": "derive_rule_kind",

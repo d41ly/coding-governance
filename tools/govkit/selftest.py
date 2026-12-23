@@ -2627,17 +2627,37 @@ def derive_guard_misses(inputs: set, guard: list) -> list[str]:
                   if (GOV_ROOT / p).exists() and not any(pc.check_guard_trips(p, g) for g in guards))
 
 
+def derive_apply_inputs(gov_root: pathlib.Path, reg: dict) -> set[str]:
+    """TOOL-dFurnishedOrders-48 S14 S16 S17 S18 — the paths of gov an `apply --all` reads through the registry `reg`,
+    which no literal join spells: the descriptor of each entry outside this kit, one gov cannot read included, then,
+    for each entry `--all` selects, its home as `<dir>/` where it has one, else each source its rules reach."""
+    G = govkit_module()
+    descs = G.read_shipped_descriptors(gov_root)
+    out = {str(e["descriptor"]) for e in reg.get("entry") or [] if e.get("descriptor")}
+    out = {d for d in out if not d.startswith(PFX + HERE.name + "/")}
+    for eid in G.resolve_selection(reg, descs, "all", []):
+        desc = descs[eid][0]
+        if desc.get("kind") != "flat":
+            out.add(desc["home"] + "/")
+        else:
+            out |= {r["src"] for r in G.resolve_entry(gov_root, desc, G.canonical_ctx(eid))["survivors"] if r["src"]}
+    return out
+
+
 def check_selftest_guard_inputs() -> None:
     """DEPL-dBlankedReceipt-4 S10 — the `govkit selftest` leg's guard holds every input of this run.
 
-    Called last in `main`, when every arm has run: the union of the literal joins this file spells and
-    the modules the run registered from gov or a gov copy, each covered by the guard of the
+    Called last in `main`, when every arm has run: the union of the literal joins this file spells,
+    the modules the run registered from gov or a gov copy and the paths `apply --all` reads through the
+    registry (`derive_apply_inputs`, TOOL-dFurnishedOrders-48 S16), each covered by the guard of the
     `govkit selftest` row of gov's manifest, read through `precommit.read_manifest`. A staged break
-    cuts two entries from the guard, and a stand-in module under a throwaway root maps only when that
+    cuts two inputs' entries from the guard, three more each cut a row or grow the registry, and a
+    stand-in module under a throwaway root maps only when that
     root is among the roots. WHAT IT DOES NOT CHECK: a path built from a variable or an f-string; a
     by-file load that never registers in `sys.modules`; what a child process loads or reads, and a gov
     copy's tree as a whole; a literal join in a govkit module other than this one; a guard entry no
-    reading names; whether an input moves the verdict; a run without the held leg."""
+    reading names; whether an input moves the verdict; a run without the held leg; a registry entry
+    `--all` leaves out, but for its descriptor; a path gov does not hold."""
     pc = load_catalog_module(GOV_ROOT, f"{{prefix}}/{KIT_NAMES['run-gates']}/precommit.py")
     rows = pc.read_manifest(GOV_ROOT / PFX / "gate-legs.json")
     row = next((r for r in rows if r.get("name") == "govkit selftest"), None)
@@ -2649,14 +2669,28 @@ def check_selftest_guard_inputs() -> None:
     regen = f"{PFX}{KIT_NAMES['run-gates']}/regen.py"
     check("[dBR-4 S10] LIVENESS the scan names drift-audit's kit.toml, and the run loaded the leg factory's regen.py",
           dak in scanned and regen in loaded, f"scanned {len(scanned)}; loaded {len(loaded)}")
-    misses = derive_guard_misses(scanned | loaded, guard)
+    G = govkit_module()
+    reg = G.load_registry(GOV_ROOT)
+    required = derive_apply_inputs(GOV_ROOT, reg)
+    print(f"guard coverage: {len(required)} path(s) required, {len(derive_guard_misses(required, guard))} uncovered")
+    check("[dFO-48 AC6] the registry names paths `apply --all` reads, or the guard check over them is a DEAD PROBE",
+          bool(required), "DEAD PROBE: no path required")
+    misses = derive_guard_misses(scanned | loaded | required, guard)
     check("[dBR-4 S10] every input of the govkit selftest is inside its guard", not misses,
           "; ".join(f"{m} is an input of the govkit selftest and outside its guard" for m in misses))
-    cut = [g for g in guard if not g.endswith((f"/{KIT_NAMES['drift-audit']}/kit.toml",
-                                               f"/{KIT_NAMES['run-gates']}/regen.py"))]
+    cut = [g for g in guard if not g.endswith((f"/{KIT_NAMES['drift-audit']}/kit.toml", f"/{KIT_NAMES['drift-audit']}/",
+                                               f"/{KIT_NAMES['run-gates']}/regen.py", f"/{KIT_NAMES['run-gates']}/"))]
     got = derive_guard_misses(scanned | loaded, cut)
     check("[dBR-4 S10] a guard with drift-audit's kit.toml and regen.py cut names exactly those two",
           got == sorted([dak, regen]), str(got))
+    home, flat, late = (PFX + tail for tail in (f"{KIT_NAMES['process-monitor']}/", "check-wiring.sh", "check-spec-tokens.py"))
+    grown = {**reg, "entry": [*reg["entry"], {"id": "late", "descriptor": late}]}
+    for why, rows, inputs, want in (
+            ("without a kit's home row", [g for g in guard if g != "{prefix}/" + home[len(PFX):]], required, home),
+            ("without a flat source's row", [g for g in guard if g != "{prefix}/" + flat[len(PFX):]], required, flat),
+            ("under a registry with one more entry", guard, derive_apply_inputs(GOV_ROOT, grown), late)):
+        got = derive_guard_misses(inputs, rows)
+        check(f"[dFO-48 AC6] the guard {why} names the one path it lacks", got == [want], str(got))
     throw = pathlib.Path(os.path.abspath(GOV_ROOT.parent / "dbr4-throwaway-root"))
     stand_in = {"x": types.SimpleNamespace(__file__=str(throw / PFX / KIT_NAMES["run-gates"] / "x.py"))}
     want = {f"{PFX}{KIT_NAMES['run-gates']}/x.py"}
@@ -6040,15 +6074,18 @@ def check_retire_reuse_step(tmp: pathlib.Path, step_py: pathlib.Path = HERE / "s
           up.stdout + up.stderr + w1.stdout + w1.stderr)
 
 
-def run_receipt_homes(step_py: pathlib.Path, t: pathlib.Path, receipt: dict, deploy: dict) -> subprocess.CompletedProcess:
-    """The step's `derive_receipt_homes` over `t`, its answer as JSON on stdout, in a child process so the engine the
-    step loads never meets this one. The receipt goes in on stdin: a whole one is longer than an argv may be."""
-    probe = ("import json, pathlib, runpy, sys\nstep, gov, t = sys.argv[1:]\n"
-             "print(json.dumps(runpy.run_path(step)['derive_receipt_homes'](\n"
+def run_receipt_homes(step_py: pathlib.Path, t: pathlib.Path, receipt: dict, deploy: dict,
+                      *roles: str) -> subprocess.CompletedProcess:
+    """The step's `derive_receipt_homes` over `t`, or its `derive_rule_homes` over `roles` where any is given, the answer
+    as JSON on stdout, in a child process so the engine the step loads never meets this one. The receipt goes in on
+    stdin: a whole one is longer than an argv may be."""
+    probe = ("import json, pathlib, runpy, sys\nstep, name, gov, t = sys.argv[1:]\n"
+             "print(json.dumps(runpy.run_path(step)[name](\n"
              "    pathlib.Path(gov), pathlib.Path(t), *json.load(sys.stdin))))\n")
-    return subprocess.run([sys.executable, "-I", "-c", probe, str(step_py), str(GOV_ROOT), str(t)],
-                          input=json.dumps([receipt, deploy]), capture_output=True, text=True, encoding="utf-8",
-                          errors="replace")
+    return subprocess.run([sys.executable, "-I", "-c", probe, str(step_py),
+                           "derive_rule_homes" if roles else "derive_receipt_homes", str(GOV_ROOT), str(t)],
+                          input=json.dumps([receipt, deploy, *([roles] if roles else [])]), capture_output=True,
+                          text=True, encoding="utf-8", errors="replace")
 
 
 def check_retired_args_step(tmp: pathlib.Path,
@@ -6077,6 +6114,10 @@ def check_retired_args_step(tmp: pathlib.Path,
     spelling are a top level; a caller's `GIT_INDEX_FILE` moves nothing; a deploy descriptor whose `kit` or
     `kit.<entry>` is no table is refused by name; and a fixture lacking only the harness's name is no hit. The failing
     cases: the environment strip of `main` dropped, the harness test of the hit, the guard of `target_context`.
+    TOOL-dFurnishedOrders-48 AC3 AC4 AC8 AC9 AC11 AC12: two tracked copies are named by path; a caller's `GIT_DIR` moves
+    nothing; the deployer's own row names no kit; a kit's homes are where its receipt rows put them, never its prefix;
+    and a `prefix` or `answers` of the wrong shape and a file that is not UTF-8 are refused by name. The failing cases:
+    each replaced line put back, and the strip of `main` dropped for `GIT_DIR`.
     WHAT IT DOES NOT CHECK: a call the target does not track, or the walk over gov's own tree."""
     shipped = step_py
     command ="gotchas.py --for-diff HEAD~1..HEAD"
@@ -6273,9 +6314,9 @@ def check_retired_args_step(tmp: pathlib.Path,
     step_py = shipped
     write_tracked(f"scripts/{registry}", "")
     w = run_step("witness", "checklist")
-    check("[dFO-41 AC4] two tracked copies of govkit refuse, counted, and nothing is scanned",
-          w.returncode == 1 and f"2 {registry} candidate(s)" in w.stderr and "scanned" not in w.stdout,
-          w.stdout + w.stderr)
+    check("[dFO-41 AC4] [dFO-48 AC3] two tracked copies of govkit refuse, counted and each named, and nothing is scanned",
+          w.returncode == 1 and f"2 {registry} candidate(s)" in w.stderr and "scanned" not in w.stdout
+          and f"scripts/{registry}, tools/{registry}" in w.stderr, w.stdout + w.stderr)
 
     audit, lander_suite = f"scripts/{KIT_NAMES['drift-audit']}", ".githooks/pre-push.runlog.test.sh"
     held_rows = [{"path": "scripts/check-wiring.sh", "role": "engine", "kit": "check-wiring"},
@@ -6297,6 +6338,17 @@ def check_retired_args_step(tmp: pathlib.Path,
     check("[dFO-41 AC6] a receipt kit gov has no descriptor for is named on the scan line, and changes no exit",
           w.returncode == 1 and "by receipt; no gov descriptor: no-such-kit\n" in w.stdout
           and "2 file(s) still pass it" in w.stdout, w.stdout + w.stderr)
+    leaked = run_step("witness", "checklist", GIT_DIR=str(other / ".git"))
+    check("[dFO-48 AC4] over a receipt target a caller's `GIT_DIR` naming another repository moves neither the hits nor "
+          "the scan line", (leaked.returncode, leaked.stdout) == (w.returncode, w.stdout),
+          w.stdout + leaked.stdout + leaked.stderr)
+    write_tracked(".governance/install.json", json.dumps({"prefix": "scripts", "files": [
+        *held_rows, {"path": ".gitattributes", "role": "attributes", "kit": "(govkit)"},
+        {"path": "scripts/gone.sh", "role": "engine", "kit": "no-such-kit"}]}))
+    marked = run_step("witness", "checklist")
+    check("[dFO-48 AC8] the row the deployer writes under its own mark is no kit gov lacks a descriptor for",
+          (marked.returncode, marked.stdout.splitlines()[1:]) == (w.returncode, w.stdout.splitlines()[1:])
+          and "by receipt; no gov descriptor: no-such-kit\n" in marked.stdout, marked.stdout + marked.stderr)
 
     kit, script = f"{PFX}demo", "scripts/run.js"
     t = build_target(tmp, None, "ra-copied", {f"{kit}/kit.toml": gov_kit, f"{kit}/build.js": call})
@@ -6398,11 +6450,18 @@ def check_retired_args_step(tmp: pathlib.Path,
 
     t = build_target(tmp, None, "ra-deploy", {".governance/install.json": json.dumps(
         {"prefix": "scripts", "files": [{"path": "scripts/recall/query.py", "role": "engine", "kit": "memory-recall"}]})})
-    for body, key in (("[kit.memory-recall\n", ""), ('[kit]\nmemory-recall = "x"\n', "'kit.memory-recall' is not a table"),
-                      ('kit = "x"\n', "'kit' is not a table")):
+    for ac, body, key in (("45 AC7", "[kit.memory-recall\n", ""),
+                          ("45 AC7", '[kit]\nmemory-recall = "x"\n', "'kit.memory-recall' is not a table"),
+                          ("45 AC7", 'kit = "x"\n', "'kit' is not a table"),
+                          ("48 AC12", "prefix = 5\n", "'prefix' is not a string"),
+                          ("48 AC12", "[kit.memory-recall]\nprefix = 5\n", "'kit.memory-recall.prefix' is not a string"),
+                          ("48 AC12", 'answers = "x"\n', "'answers' is not a table"),
+                          ("48 AC12", 'prefix = "scripts"\n', "cannot be read as UTF-8 text")):
         write_tracked(".governance/deploy.toml", body)
+        if "UTF-8" in key:
+            (t / ".governance/deploy.toml").write_text(body, encoding="utf-16", newline="\n")
         w = run_step("witness", "checklist")
-        check(f"[dFO-45 AC7] a deploy descriptor holding {body!r} is refused by name, with no traceback and no scan",
+        check(f"[dFO-{ac}] a deploy descriptor holding {body!r} is refused by name, with no traceback and no scan",
               w.returncode == 1 and ".governance/deploy.toml" in w.stderr and key in w.stderr
               and "Traceback" not in w.stderr and "scanned" not in w.stdout, w.stdout + w.stderr)
 
@@ -6416,13 +6475,27 @@ def check_retired_args_step(tmp: pathlib.Path,
           "own `to` followed, and a flat entry and a kit gov does not know answer none",
           p.returncode == 0 and json.loads(p.stdout) == want, p.stdout + p.stderr)
 
+    hook, unit = f"{PFX}{KIT_NAMES['hooks']}/agent-cap.js", f"{PFX}{KIT_NAMES['workflows']}/unattended-unit.js"
+    t = build_target(tmp, None, "ra-older", {".claude/hooks/agent-cap.js": "", "vendor/unattended-unit.js": ""})
+    for ac, eid, source, path, homes, why in (
+            ("AC9", "agent-cap", hook, ".claude/hooks/agent-cap.js", [".claude/hooks"],
+             "a layout an older gov laid down answers the home its row landed at"),
+            ("AC11", "review-harness", unit, "vendor/unattended-unit.js", [], "a row that puts a home at the prefix answers none")):
+        p = run_receipt_homes(step_py, t, {"files": [
+            {"kit": eid, "role": "engine", "source": source, "path": path}]}, {"prefix": "vendor"})
+        check(f"[dFO-48 {ac}] {why}", p.returncode == 0 and json.loads(p.stdout) == {eid: homes}, p.stdout + p.stderr)
 
-def scan_home_parity(step_py: pathlib.Path, t: pathlib.Path, receipt: dict, deploy: dict) -> tuple[list[str], str]:
-    """`(problems, counts line)`: the step's homes against the directories the receipt's engine rows sit in, both
-    ways, then a `DEAD PROBE` for each sign that the compare could not have told `apply`'s layout from gov's."""
-    p = run_receipt_homes(step_py, t, receipt, deploy)
+
+def scan_home_parity(step_py: pathlib.Path, t: pathlib.Path, receipt: dict,
+                     deploy: dict) -> tuple[list[str], str, set[str]]:
+    """`(problems, counts line, moved kits)`: the `engine` homes the step's rules derive against the directories the
+    receipt's engine rows sit in, both ways, then a `DEAD PROBE` for each sign that the compare could not have told
+    `apply`'s layout from gov's (TOOL-dFurnishedOrders-48 S10). A kit is moved where a row of it sits in another
+    directory than gov's own name for its home; memory-recall is left out, since its override always moves it. Over no
+    row compared, that clause is the only one read."""
+    p = run_receipt_homes(step_py, t, receipt, deploy, "engine")
     if p.returncode:
-        return [f"home parity: the step answered nothing: {p.stderr.strip()[-600:]}"], ""
+        return [f"home parity: the step answered nothing: {p.stderr.strip()[-600:]}"], "", set()
     want, descs = json.loads(p.stdout), govkit_module().read_shipped_descriptors(GOV_ROOT)
     seen, moved, compared = {}, set(), 0
     for row in receipt["files"]:
@@ -6434,7 +6507,7 @@ def scan_home_parity(step_py: pathlib.Path, t: pathlib.Path, receipt: dict, depl
         if src.startswith(under) and row["path"].endswith(tail):
             home, compared = row["path"][:-len(tail)], compared + 1
             seen.setdefault(row["kit"], set()).add(home)
-            if home != f"{deploy['prefix']}/{pathlib.PurePosixPath(desc['home']).name}":
+            if row["kit"] != "memory-recall" and home != f"{deploy['prefix']}/{pathlib.PurePosixPath(desc['home']).name}":
                 moved.add(row["kit"])
     problems = []
     for eid in sorted({*seen, *want}):
@@ -6444,9 +6517,9 @@ def scan_home_parity(step_py: pathlib.Path, t: pathlib.Path, receipt: dict, depl
     recall = want.get("memory-recall")
     problems += [f"DEAD PROBE: {why}" for dead, why in (
         (not compared, "no receipt row was compared"),
-        (not moved, "no compared kit landed anywhere but under gov's own directory name"),
-        (recall != ["scripts/recall"], f"memory-recall answers {recall}, not its per-kit override")) if dead]
-    return problems, f"home parity: {len(seen)} kit(s), {compared} row(s) compared"
+        (compared and not moved, "no compared kit landed anywhere but under gov's own directory name"),
+        (compared and recall != ["scripts/recall"], f"memory-recall answers {recall}, not its per-kit override")) if dead]
+    return problems, f"home parity: {len(seen)} kit(s), {compared} row(s) compared", moved
 
 
 def scan_apply_outcome(p: subprocess.CompletedProcess, held: pathlib.Path) -> tuple[str, str]:
@@ -6474,6 +6547,8 @@ def check_receipt_home_parity(tmp: pathlib.Path,
     """TOOL-dFurnishedOrders-44 AC1 AC2: the homes the retired-argument steps derive are the directories a real
     `apply --all` recorded, for every shipped kit, at a prefix gov does not use and with one kit moved by its own
     `kit` key. The failing case: gov's home put under the target's prefix, which misses every kit's directory.
+    TOOL-dFurnishedOrders-48 AC5: each `DEAD PROBE` clause fires alone over the case that owns it. The failing case:
+    memory-recall counted as moved, which silences the moved-home clause.
     WHAT IT DOES NOT CHECK: a directory only `project-owned` rows name, an entry `--all` leaves out, or `apply`'s own
     problems. An exit 1 is an adopter or a render this bare target cannot satisfy: `scan_apply_outcome` prints its
     problems and the receipt is graded all the same, where `apply` finished writing it."""
@@ -6496,18 +6571,19 @@ def check_receipt_home_parity(tmp: pathlib.Path,
     if failure:
         return
     receipt, deploy = json.loads(held.read_text(encoding="utf-8")), govkit_module().load_deploy(t)
-    problems, counts = scan_home_parity(step_py, t, receipt, deploy)
+    problems, counts, moved = scan_home_parity(step_py, t, receipt, deploy)
     print("\n".join([*problems, f"{counts}, apply {took:.0f}s"]))
     check("[dFO-44 AC1] each shipped kit's derived homes are the directories `apply` recorded its engine files in, "
           "and no other", not problems, "; ".join(problems))
-    descs = govkit_module().read_shipped_descriptors(GOV_ROOT)
-    unmoved = [r for r in receipt["files"] if r["kit"] in descs and r["path"].startswith(
-        f"scripts/{pathlib.PurePosixPath(descs[r['kit']][0]['home']).name}/")]
-    for why, rows, answers in (("no kit whose home moved", unmoved, deploy), ("no row", [], deploy),
-                               ("no per-kit override", receipt["files"], {**deploy, "kit": {}})):
-        problems, _counts = scan_home_parity(step_py, t, {**receipt, "files": rows}, answers)
-        check(f"[dFO-44 AC2] over {why} the compare is a DEAD PROBE, never a pass",
-              any(x.startswith("DEAD PROBE") for x in problems), "; ".join(problems))
+    unmoved = [r for r in receipt["files"] if r["kit"] not in moved]
+    for why, rows, answers, clause in (
+            ("no kit whose home moved", unmoved, deploy, "no compared kit landed anywhere but under gov's own directory name"),
+            ("no row", [], deploy, "no receipt row was compared"),
+            ("no per-kit override", receipt["files"], {**deploy, "kit": {}}, "not its per-kit override")):
+        problems, _counts, _moved = scan_home_parity(step_py, t, {**receipt, "files": rows}, answers)
+        dead = [x for x in problems if x.startswith("DEAD PROBE")]
+        check(f"[dFO-44 AC2] [dFO-48 AC5] over {why} the compare is a DEAD PROBE for that alone, never a pass",
+              len(dead) == 1 and dead[0].endswith(clause), "; ".join(problems))
 
 
 # ============ TOOL-dLinkedLibrary-115 S2 — EVERY STEP PHASE RUN, OR EXEMPTED BY NAME ============
