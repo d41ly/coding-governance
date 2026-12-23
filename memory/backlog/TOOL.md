@@ -338,6 +338,7 @@ Cite ids, never line numbers.
 | [TOOL-aScannedThrottle-10](../builds/aScannedThrottle/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-21 | LEFT-SHIFT, four gates that review proposed, none built and none seen… |
 | [TOOL-aScannedThrottle-11](../builds/aScannedThrottle/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-21 | LEFT-SHIFT, three classes both review rounds named UNGATEABLE, for the… |
 | [TOOL-aScopedCheck-4](../builds/aScopedCheck/BACKLOG.md) | OPEN | LOW | — | 2026-12-23 | THE docs LEG READS A COMMAND THAT WRAPS OVER TWO LINES.… |
+| [TOOL-aScopedCheck-5](../builds/aScopedCheck/BACKLOG.md) | OPEN | MED | — | 2026-12-23 | A KILLED STAMP OF THE LAST FETCH REDS record-kinds IN EVERY WORKTREE.… |
 | [TOOL-aScouredKit-10](../builds/aScouredKit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | THE LEG-HOLD PREDICATE IS NOW WRITTEN TWICE AND NOTHING ASSERTS THE… |
 | [TOOL-aScouredKit-16](../builds/aScouredKit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | THE SEAM RANKING IS 63% NOISE AND TWO SHIPPED CONSUMERS ACT ON IT.… |
 | [TOOL-aScouredKit-18](../builds/aScouredKit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | tools/govkit/govkit.py's read_descriptors is load_toml and nothing else… |
