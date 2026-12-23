@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-27 — every owner question the driver raises carries the run's window: `read_owner_question`, the one function its four callers ask the door through, hands it the run's session and lease start
 
-**Status:** DEFERRED · rev-4 · 2026-12-23 · node d · Tier-2 · base 5ff43572 · streams tooling · order 21 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-5 · 2026-12-23 · node d · Tier-2 · base 5ff43572 · streams tooling · order 21 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -123,7 +123,8 @@ None: no row changes shape; the door gains a flag it already validates.
 
 ### Rollout
 
-Live at landing. The unattended kit's version moves where the kit epoch leg asks.
+Live at landing. The pass leaves `KIT_UNATTENDED_VERSION` in `tools/unattended/unattended.sh` as it found
+it, and the lander mints the move.
 
 ### Files touched (estimate)
 
@@ -211,6 +212,7 @@ New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 AC3 · a stub doo
 - rev-2 · 2026-10-26 · §3 · a hands-off edge to unit 37 (ids 32 and 33 of the second audit).
 - rev-3 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, legs whose guard a Files touched path trips, as the spec-token checker named them at 7c685cecc; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief, no row of the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck naming this spec.
 - rev-4 · 2026-12-23 · §1 §2 §3 §4 §5 §6 §7 §8 §10 · AC1 AC2 AC3 · the title too · re-grounded on unit 16 as landed at `7472e071f8`: the window goes into the landed `read_owner_question` and no helper is minted, its four callers are named where two were, the missing-window line goes to stderr so no remedy or row carries it, the door call carries `--build`, and code is cited by symbol; by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-26-landed-door.
+- rev-5 · 2026-12-23 · §4 Rollout · the pass moves no kit version line and the lander mints the move, as for `TOOL-dFurnishedOrders-26`, by its record `2026-12-23-build-TOOL-dFurnishedOrders-26-deviation-848`; nothing else moved.
 
 ## 10. Reuse audit
 

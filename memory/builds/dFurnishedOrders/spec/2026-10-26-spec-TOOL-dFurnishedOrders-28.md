@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-28 — an unreadable presence inside a run's window reads away, so no owner question of an unattended run is held for an owner nobody can show is there
 
-**Status:** DEFERRED · rev-4 · 2026-12-23 · node d · Tier-2 · base 5ff43572 · streams tooling · order 21 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-5 · 2026-12-23 · node d · Tier-2 · base 5ff43572 · streams tooling · order 21 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -131,7 +131,8 @@ None: no answer is stored.
 ### Rollout
 
 Live at landing; reached only through a window, which `TOOL-dFurnishedOrders-27` passes from the
-driver. `KIT_ROLES_VERSION` moves where the kit epoch leg asks, beside unit 26's move.
+driver. The pass leaves `KIT_ROLES_VERSION` in `tools/roles/roles_lib.py` as it found it, and the lander
+mints the move.
 
 ### Files touched (estimate)
 
@@ -225,6 +226,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · a missing transcri
   the second audit).
 - rev-3 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test` and `unattended-build self-test`, legs whose guard a Files touched path trips, as the spec-token checker named them at 7c685cecc; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief, no row of the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck naming this spec.
 - rev-4 · 2026-12-23 · §1 §2 §3 §4 §5 §6 §8 §10 · AC1 · re-grounded on unit 16 as landed at `7472e071f8`: the function carries `build`, S1 splits the one `except` and leaves the posture half's answer as landed, S2 and a §4 table give each cause its words and mark the grammar test as new (F5), S3 gives the turn read `TURNS_BOUND` and leaves `ATTENDANCE_BOUND` to the posture read (F2), and code is cited by symbol; by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-26-landed-door.
+- rev-5 · 2026-12-23 · §4 Rollout · the pass moves no kit version line and the lander mints the move, as for `TOOL-dFurnishedOrders-26`, by its record `2026-12-23-build-TOOL-dFurnishedOrders-26-deviation-848`; nothing else moved.
 
 ## 10. Reuse audit
 

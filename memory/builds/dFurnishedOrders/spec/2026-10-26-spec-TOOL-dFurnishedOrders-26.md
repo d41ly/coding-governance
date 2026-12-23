@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-26 — presence read inside a run's window: `derive_attended` counts only owner turns after the run started, so the prompt that launched an unattended run never reads as the owner attending
 
-**Status:** CLOSED · rev-4 · 2026-12-23 · node d · Tier-2 · base 5ff43572 · streams tooling · order 21 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-5 · 2026-12-23 · node d · Tier-2 · base 5ff43572 · streams tooling · order 21 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -123,7 +123,8 @@ None: no answer is stored, and a caller that passes no `since` gets unit 16's ta
 ### Rollout
 
 Live at landing; inert until `TOOL-dFurnishedOrders-27` passes the window, which follows in the same
-order by the dispatch's id sort. `KIT_ROLES_VERSION` moves for the kit epoch leg.
+order by the dispatch's id sort. The pass leaves `KIT_ROLES_VERSION` in `tools/roles/roles_lib.py` as it
+found it, and the lander mints the move.
 
 ### Files touched (estimate)
 
@@ -211,6 +212,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 AC3 AC4 · a launch-o
 - rev-2 · 2026-10-26 · §3 · a hands-off edge to unit 37 (id 13 of the second audit).
 - rev-3 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test` and `unattended-build self-test`, legs whose guard a Files touched path trips, as the spec-token checker named them at 7c685cecc; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief, no row of the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck naming this spec.
 - rev-4 · 2026-12-23 · §1 §2 §3 §4 §5 §6 §8 §10 · AC3 · re-grounded on unit 16 as landed at `7472e071f8`: the function and the door carry `build`, S1 reads every printed event where the landed reader keeps the last line, S2 puts an event of the lease's own second before the window and bounds the unparsed count to a printed line, the text on unit 16's false paragraph and its being unbuilt is gone, and code is cited by symbol; by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-26-landed-door.
+- rev-5 · 2026-12-23 · §4 Rollout · folds one deviation record of the built unit: `2026-12-23-build-TOOL-dFurnishedOrders-26-deviation-848` (the pass moves no kit version line, the lander mints the move); no criterion moved, by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-26-fold.
 
 ## 10. Reuse audit
 
