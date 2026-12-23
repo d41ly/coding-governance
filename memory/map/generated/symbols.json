@@ -51180,12 +51180,27 @@
     {
       "id": "run_bounded",
       "kind": "function",
+      "file": "tools/lib/run_bounded.py"
+    },
+    {
+      "id": "run_bounded",
+      "kind": "function",
       "file": "tools/memory-tree/gotchas.py"
     },
     {
       "id": "run_bounded",
       "kind": "function",
       "file": "tools/process-monitor/census.py"
+    },
+    {
+      "id": "run_bounded",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "run_bounded",
+      "kind": "function",
+      "file": "tools/run-gates/regen.py"
     },
     {
       "id": "run_bounded",
@@ -57866,6 +57881,11 @@
       "id": "run_tree_kill",
       "kind": "function",
       "file": "tools/memory-tree/gotchas.py"
+    },
+    {
+      "id": "run_tree_kill",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "run_tree_kill",

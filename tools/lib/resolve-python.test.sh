@@ -492,6 +492,7 @@ retired_kits|$ROOT/$KIT_REL/retired_kits.py|$KIT_REL/retired_kits
 commit_trailers_py|$ROOT/$KIT_REL/commit_trailers.py|$KIT_REL/commit_trailers
 needs_graph_py|$ROOT/$KIT_REL/needs_graph.py|$KIT_REL/needs_graph
 run_tree_kill_py|$ROOT/$KIT_REL/run_tree_kill.py|$KIT_REL/run_tree_kill
+run_bounded_py|$ROOT/$KIT_REL/run_bounded.py|$KIT_REL/run_bounded
 guarded_write_py|$ROOT/$KIT_REL/guarded_write.py|$KIT_REL/guarded_write
 read_open_py|$ROOT/$KIT_REL/read_open.py|$KIT_REL/read_open
 refuse_wrong_shell|$ROOT/$KIT_REL/refuse-wrong-shell.sh|$KIT_REL/refuse-wrong-shell
@@ -597,6 +598,9 @@ scan_words_py|$ROOT/$KIT_REL/scan_words.py|$KIT_REL/scan_words
 # builds waiting on each other (TOOL-dWellOiledMachine-50 S3), the same row reading its copy.
 # run_tree_kill_py (TOOL-dDeclaredLoop-42 S4) is the run-gates kit's kill of a timed-out child's tree
 # and its reap; the run-gates regenerator and the loop kit's witness re-run each carry it inline.
+# run_bounded_py (TOOL-dFurnishedOrders-39 S1) is the file-backed runner a descendant holding stdout cannot
+# outlast: the run-gates kit's regen.py and the roles kit's roles_lib.py each carry it inline, beside the
+# run_tree_kill_py block whose function it calls.
 # guarded_write_py (TOOL-dDeclaredLoop-2 S5) is the guarded write, extracted at its second instance:
 # the owner's terminal proof, standard error a terminal, and the write-then-record that puts a target's
 # prior bytes back when its record is refused; the playbook kit's instruction command and the loop kit's

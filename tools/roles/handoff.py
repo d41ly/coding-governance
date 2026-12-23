@@ -1764,14 +1764,15 @@ def check_memory_reads(root, role, keys):
         raise ReadRefused("--read — no memory-tree kit to measure the read set: %s" % exc)
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     try:
-        r = subprocess.run([sys.executable, str(kit / "gov_record.py"), "budget", "--role", role, *keys],
-                           cwd=str(root), env=env, capture_output=True, encoding="utf-8", errors="replace",
-                           stdin=subprocess.DEVNULL, timeout=600)
+        argv = [sys.executable, str(kit / "gov_record.py"), "budget", "--role", role, *keys]
+        status, out, err = lib.run_bounded(argv, str(root), 600, env=env)
+        if status == "TIMEOUT":
+            raise subprocess.TimeoutExpired(argv, 600)
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise ReadRefused("--read — the read budget did not run: %s" % exc)
-    lines = [ln for ln in (r.stdout + r.stderr).splitlines() if ln.strip()]
-    if r.returncode != 0:
-        raise ReadRefused("\n".join(lines) or "--read — the read budget exited %d" % r.returncode)
+    lines = [ln for ln in (out + err).splitlines() if ln.strip()]
+    if status != 0:
+        raise ReadRefused("\n".join(lines) or "--read — the read budget exited %d" % status)
     return ([ln[len("read "):] for ln in lines if ln.startswith("read ")],
             [ln for ln in lines if ln.startswith("memory over budget:")])
 
@@ -2820,15 +2821,15 @@ def run_runlog_verb(root, verb, path, unread, notes):
         return None
     try:
         script = lib.resolve_kit_dir(NOTICES_HOME, NOTICES_SCRIPT, KIT_DIR) / NOTICES_SCRIPT
-        p = subprocess.run([sys.executable, str(script), verb, "--transcript", str(path), "--json"],
-                           cwd=str(root), stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8",
-                           errors="replace", timeout=NOTICES_BOUND_S, env=dict(os.environ, PYTHONIOENCODING="utf-8"))
-        said = [ln for ln in p.stderr.splitlines() if ln.startswith("runlog: ")]
-        if not p.returncode:
-            return p.stdout, said
-        why = said[-1] if said else "%s %s exited %d" % (NOTICES_SCRIPT, verb, p.returncode)
-    except subprocess.TimeoutExpired:
-        why = "%s %s did not return within %d s" % (NOTICES_SCRIPT, verb, NOTICES_BOUND_S)
+        status, out, err = lib.run_bounded([sys.executable, str(script), verb, "--transcript", str(path), "--json"],
+                                           str(root), NOTICES_BOUND_S, env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+        said = [ln for ln in err.splitlines() if ln.startswith("runlog: ")]
+        if status == 0:
+            return out, said
+        if status == "TIMEOUT":
+            why = "%s %s did not return within %d s" % (NOTICES_SCRIPT, verb, NOTICES_BOUND_S)
+        else:
+            why = said[-1] if said else "%s %s exited %d" % (NOTICES_SCRIPT, verb, status)
     except (LookupError, OSError, ValueError) as e:
         why = str(e)
     notes.append(unread + why)
@@ -3874,21 +3875,20 @@ def write_intake_message(root, slug, to, role, inputs):
     with tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="\n", suffix=".md", delete=False) as fh:
         fh.write(body)
     try:
-        p = subprocess.run([bash, str(sh), "--mail", "post", slug, "--to", to, "--kind", INTAKE_KIND,
-                            "--subject", subject, fh.name], cwd=str(root), stdin=subprocess.DEVNULL,
-                           capture_output=True, encoding="utf-8", errors="replace", timeout=MAIL_BOUND_S)
-    except subprocess.TimeoutExpired:
-        raise lib.RolesError("the mailbox writer did not return within %d s; nothing is known to be posted"
-                             % MAIL_BOUND_S)
+        status, out, err = lib.run_bounded([bash, str(sh), "--mail", "post", slug, "--to", to, "--kind", INTAKE_KIND,
+                                            "--subject", subject, fh.name], str(root), MAIL_BOUND_S)
     finally:
         os.unlink(fh.name)
-    posted = re.search(r"^mail — posted (\S+) · ", p.stdout, re.M)
-    if p.returncode == 0 and posted:
+    if status == "TIMEOUT":
+        raise lib.RolesError("the mailbox writer did not return within %d s; nothing is known to be posted"
+                             % MAIL_BOUND_S)
+    posted = re.search(r"^mail — posted (\S+) · ", out, re.M)
+    if status == 0 and posted:
         print("handoff — sent · %s · %s · %s" % (INTAKE_KIND, posted.group(1), to))
         return 0
-    sys.stdout.write(p.stdout)
-    sys.stderr.write(p.stderr)
-    return p.returncode or 2
+    sys.stdout.write(out)
+    sys.stderr.write(err)
+    return status or 2
 
 
 def main(argv):
