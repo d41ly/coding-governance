@@ -2647,7 +2647,8 @@ check_eq "map cell dFO30 AC5 a failing renderer's cell names its exit after live
 check_eq "map cell dFO30 AC5 --card --check judges no token of the unavailable cell, and still the row's" "0 1" \
   "$(grep -c 'gov_map\.py' "$CARD_OUT") $(grep -c '^UNVERIFIED — nope/missing.md:1 ' "$CARD_OUT")"
 check_map_refusal "map cell dFO30 AC5 a cell over a failing renderer is refused naming the state, the card untouched" \
-  "$NONCE-mc3" "$MAP_CELL" "$MAP_FAILED"
+  "$NONCE-mc3" "$MAP_CELL" \
+  "MANIFEST map REFUSED — the body carries a 'project-map —' cell, and the append writes that state itself: '$MAP_FAILED'; drop the cell, and nothing was appended"
 
 # ---- TOOL-aGraftedHelix-2: the `claims —` cell, each arm observed RED on a staged break first ----
 # Every arm writes in worktree A of the card clone, whose one remote is re-pointed at a bare

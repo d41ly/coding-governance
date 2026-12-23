@@ -3727,7 +3727,7 @@ has    "FO19 AC9 ...and the log says so" "$o" 'log:unit A-tBFix-1: no rows field
 FO30_ROWS='{"establishes":{"type":"array","items":{"type":"string"}},"upstream":{"type":"array","maxItems":2,"items":{"type":"object","required":["id"],"properties":{"id":{"enum":["x#1","x#2"]}}},"allOf":[{"contains":{"properties":{"id":{"const":"x#1"}}}},{"contains":{"properties":{"id":{"const":"x#2"}}}}]}}'
 _wfu=${OC_CHILD/'"slug":"tBFix",'/'"slug":"tBFix","returnRows":'"$FO30_ROWS,"}
 o=$(run_wf "$_wfu" "${FO19_RET/'"id":"x#2"'/'"id":"x#1"'}" "$C")
-same   "FO30 AC7 a doubled row spawns one builder" "$(printf '%s\n' "$o" | grep -c '^agent:')" "1"
+same   "FO30 AC7 a doubled row spawns one builder" "$(grep -c '^agent:' <<< "$o")" "1"
 has    "FO30 AC7 ...and keeps the commit" "$(printf '%s\n' "$o" | grep '^RESULT')" '"committed":true,"sha":"abcdef1"'
 has    "FO30 AC7 ...naming the field and the keyword" "$(printf '%s\n' "$o" | grep '^RESULT')" '"rowsRefused":["upstream · contains"]'
 same   "FO30 AC7 ...and neither rows field reaches the return" "$(printf '%s\n' "$o" | grep '^RESULT' | grep -cE '"(establishes|upstream)":')" "0"
