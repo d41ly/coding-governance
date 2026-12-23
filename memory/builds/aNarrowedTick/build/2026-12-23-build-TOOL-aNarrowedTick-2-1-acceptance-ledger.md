@@ -20,7 +20,7 @@ this repository. No real transcript was read: every record is synthetic.
 - AC4 — `stopped-cleared` — a reply after the login error printed nothing, exit 0; the file without it raised one item.
 - AC5 — `server_error` — a newest `server_error`, and a login error with `isSidechain: true`, printed nothing, exit 0; the
   twin of each raised one item, keyed by the stamp of the episode's first error.
-- AC6 — `not read` — over 1 MiB of user records behind the error, and a path that does not exist, each printed its one line,
+- AC6 — `session stop — fxOwn · not read ·` — over 1 MiB of user records behind the error, and a path that does not exist, each printed its one line,
   exit 0, no item.
 - AC7 — `skip · HELD` — `fxHeld` and `fxDone` kept their rows; the tick printed two `session stop —` lines, neither theirs.
 - AC8 — `stopped-dry` — `would raise session-stopped (dry-run)`, then `resumed · attempt 1`; no item, no push, no health
