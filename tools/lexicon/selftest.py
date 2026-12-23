@@ -790,6 +790,7 @@ with build_scratch_dir() as _td:
 # repository. THIS DOES NOT CHECK what `OPTIONAL_SIBLINGS` admits beside a kit that is not the lexicon's.
 with build_scratch_dir() as _td:
     def run_containment(*args):
+        """The mode run on `args` outside any repository, as (exit status, stdout then stderr)."""
         _p = subprocess.run([sys.executable, "-B", str(KIT / "lexicon.py"), "--self-containment", *args], cwd=_td,
                             capture_output=True, text=True, encoding="utf-8", timeout=120)
         return _p.returncode, _p.stdout + _p.stderr
