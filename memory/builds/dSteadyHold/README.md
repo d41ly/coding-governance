@@ -62,7 +62,7 @@ ids TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 
 | [TOOL-dSteadyHold-5 — the branch-reconcile selftest green: one path spelling under an 8.3 TEMP](spec/2026-12-23-spec-TOOL-dSteadyHold-5.md) | — | 2 | CLOSED | rev-2 | 2026-12-23 |
 | [TOOL-dSteadyHold-6 — the runlog selftest green: every shaped class it renders is declared, the time classes included](spec/2026-12-23-spec-TOOL-dSteadyHold-6.md) | — | 2 | CLOSED | rev-2 | 2026-12-23 |
 | [TOOL-dSteadyHold-7 — the drift-audit selftest green: the gate-health fixture copies every module build_records.py imports](spec/2026-12-23-spec-TOOL-dSteadyHold-7.md) | — | 2 | CLOSED | rev-2 | 2026-12-23 |
-| [TOOL-dSteadyHold-8 — the manifest-check self-test green: its arms match the card verbs and cells the checker now prints](spec/2026-12-23-spec-TOOL-dSteadyHold-8.md) | — | 2 | CLOSED | rev-1 | 2026-12-23 |
+| [TOOL-dSteadyHold-8 — the manifest-check self-test green: its arms match the card verbs and cells the checker now prints](spec/2026-12-23-spec-TOOL-dSteadyHold-8.md) | — | 2 | CLOSED | rev-2 | 2026-12-23 |
 | [TOOL-dSteadyHold-9 — the policy fixtures green: the guard-mirror cases seed a census row and commit only what they staged](spec/2026-12-23-spec-TOOL-dSteadyHold-9.md) | — | 2 | OPEN | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
