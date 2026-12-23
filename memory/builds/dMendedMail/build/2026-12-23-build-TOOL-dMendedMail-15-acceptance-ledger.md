@@ -18,7 +18,7 @@ suite with the fixture it reuses and run alone, so its run inside the suite is o
 - AC4 — `python tools/run-gates/verdict_flow.py --fixture contended-pair` — exited 0 and printed `owner  slow leg
   contended, no quiet host within 72 h` at 73 hours and `awaiting quiet host  slow leg` at 71. The `grep -c` printed `1`.
 - AC5 — the script of section 4 "The lander probe" — printed the `attempt 1/3`, `attempt 2/3` and `attempt 3/3` lines,
-  `moving faster than the gate (3 attempts exhausted)`, then `exit 1`, in 15 s.
+  `moving faster than the gate (3 attempts exhausted)`, then `exit 1`, in 15 s (PINNED, node d, 2026-12-23).
 - AC6 — `python tools/run-gates/verdict_flow.py --fixture laps` — exited 0 over the planted cases. It went red with
   the tree hash as the state, with the comparison off by one, and with records commits counted as product.
 - AC7 — the sliced `check_gate_laps` over a doubled `laps` — exit 3 gave return 1, one ask and `DOD_OUT` naming

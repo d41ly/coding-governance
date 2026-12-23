@@ -32,7 +32,7 @@ TOOL-dBoundRoles-101 TOOL-dBoundRoles-102 KICK-dKeptSession-92 TOOL-dPlacedReque
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 15 unit(s) · node d · opened 2026-12-23 · streams tooling
+**Build status:** INPROGRESS · 15 unit(s) · node d · opened 2026-12-23 · streams tooling
 ids TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 TOOL-dMendedMail-15
 
 <!-- gen:build-units -->
@@ -51,11 +51,11 @@ ids TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 
 | [TOOL-dMendedMail-11 — retired: the transition `notify-shape` plant already holds](spec/2026-12-23-spec-TOOL-dMendedMail-11.md) | 3 | 1 | WONTDO | rev-1 | 2026-12-23 |
 | [TOOL-dMendedMail-14 — the review fold's `at-bound` route ends the program, so the dispose and fold cycle is gone](spec/2026-12-23-spec-TOOL-dMendedMail-14.md) | 3 | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dMendedMail-3 — the claim and transition fixtures bind their session before the driver's first door write](spec/2026-12-23-spec-TOOL-dMendedMail-3.md) | 3 | 1 | CLOSED | rev-4 | 2026-12-23 |
-| [TOOL-dMendedMail-15 — the test step's four contention cycles each name the limit that code enforces, and none draws the rework budget](spec/2026-12-23-spec-TOOL-dMendedMail-15.md) | 4 | 2 | CLOSED | rev-2 | 2026-12-23 |
-| [TOOL-dMendedMail-6 — the termination pending list loses the seven rows its landed builds name, once units 12 to 15 bound what each row parks](spec/2026-12-23-spec-TOOL-dMendedMail-6.md) | 5 | 1 | OPEN | rev-2 | 2026-12-23 |
+| [TOOL-dMendedMail-15 — the test step's four contention cycles each name the limit that code enforces, and none draws the rework budget](spec/2026-12-23-spec-TOOL-dMendedMail-15.md) | 4 | 2 | CLOSED | rev-3 | 2026-12-23 |
+| [TOOL-dMendedMail-6 — the termination pending list loses the seven rows its landed builds name, once units 12 to 15 bound what each row parks](spec/2026-12-23-spec-TOOL-dMendedMail-6.md) | 5 | 1 | INPROGRESS | rev-3 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 84 bound to this build, across 3 record folder(s).
+Records: 88 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -88,7 +88,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-dMendedMail-9-4-builder.md`, `2026-12-23-prompt-TOOL-dMendedMail-9-3-prompt-writer.md` and 67 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-dMendedMail-9-4-builder.md`, `2026-12-23-prompt-TOOL-dMendedMail-9-3-prompt-writer.md` and 71 more under prompts/ |
 | deviation | `2026-12-23-build-TOOL-dMendedMail-7-deviation-2.md`, `2026-12-23-build-TOOL-dMendedMail-7-deviation-1.md` and 9 more under build/ |
 | logs | `2026-12-23-build-TOOL-dMendedMail-9-acceptance-ledger.md`, `2026-12-23-build-TOOL-dMendedMail-15-acceptance-ledger.md` and 2 more under build/ |
 | card ref | `refs/gov/builds/dMendedMail/card` |

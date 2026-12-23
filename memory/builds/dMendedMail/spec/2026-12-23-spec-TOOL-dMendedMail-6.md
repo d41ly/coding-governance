@@ -1,6 +1,6 @@
 # TOOL-dMendedMail-6 — the termination pending list loses the seven rows its landed builds name, once units 12 to 15 bound what each row parks
 
-**Status:** OPEN · rev-2 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 5 · closes TOOL-dPlacedRequest-110 · ratified 2026-12-23
+**Status:** INPROGRESS · rev-3 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 5 · closes TOOL-dPlacedRequest-110 · ratified 2026-12-23
 
 <!-- gen:spec-records -->
 
@@ -9,6 +9,8 @@
 | [2026-12-23-prompt-TOOL-dMendedMail-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-1-brief.md) | research | TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 TOOL-dMendedMail-15 |
 | [2026-12-23-prompt-TOOL-dMendedMail-6-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-6-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-6-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-6-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedMail-6-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-6-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedMail-6-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-6-4-spec-writer.md) | log | — |
 
 <!-- /gen:spec-records -->
 
@@ -166,7 +168,8 @@ at the base. What it does not catch:
   Red when: the check excuses an unbounded wait or cycle with no pending row, so a row deleted without
   its bound would pass; or a sibling's bound is held by something the probe does not undo.
   figure: read `[True, True, True, True]` at `e0f261ed` on 2026-12-23, PINNED, where the bounds are
-  absent and the probe drops the seven rows; about 8 s on node d.
+  absent and the probe drops the seven rows.
+  The run takes about 8 s, PINNED, read on node d on 2026-12-23.
 
 ## 6. Gates
 
@@ -224,3 +227,5 @@ brief's gates). AC1 observes the same check directly. No arm is added or moved.
   owner's "Go on, decide unit 6"; order 5 after units 12 to 15, a consumes-from edge to each in place
   of the external one; the title, scope, design and criteria state the deletion of the seven rows;
   AC1 holds with TOOL-dMendedMail-15's `limit` rule; AC3 added, a deleted row without its bound reds.
+- rev-3 · 2026-12-23 · §5 · AC3's run time carries its pin on its own line. Each claim about what units
+  12 to 15 declare was checked against the merged code at `697c710e45`, and none needed correcting.

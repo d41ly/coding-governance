@@ -1,6 +1,6 @@
 # TOOL-dMendedMail-15 — the test step's four contention cycles each name the limit that code enforces, and none draws the rework budget
 
-**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 4 · advances TOOL-dPlacedRequest-110 · ratified 2026-12-23
+**Status:** CLOSED · rev-3 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 4 · advances TOOL-dPlacedRequest-110 · ratified 2026-12-23
 
 <!-- gen:spec-records -->
 
@@ -15,6 +15,8 @@
 | [2026-12-23-prompt-TOOL-dMendedMail-15-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-15-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-15-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-15-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-15-4-builder.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-15-4-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedMail-15-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-15-5-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedMail-15-6-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-15-6-spec-writer.md) | log | — |
 
 <!-- /gen:spec-records -->
 
@@ -179,13 +181,14 @@ fixes its flaky leg starts a new count.
 verdict_flow.py laps --rev <R> --records <memory root> [--held=<fact>] [--run <run dir>]
   without --run   prints `laps  <n> of <limit>  <state>`; exit 0, a bar may run
                   exit 3 where n > limit, with one `spent  <leg>` line per leg of the last lap
-  with --run      prints `laps  fact <state> <n> <run id> · <leg>, <leg>` for a lap, else `laps  none`
+  with --run      prints `laps  fact <state> <n> <run id> · <leg> · <leg>` for a lap, else `laps  none`
 ```
 
-`--held` is the fact as stored. A fact naming another state counts as 0. The limit is
-`flow.route-backs` read at R through `read_policy_at`, so a run that raises it on its own branch gains
-nothing. No policy kit reads the default 3. A read that fails refuses, exit 2. The comparison is
-`count_returns`' own, more than the limit, so under the default the fourth lap is the last bar.
+`--held` is the fact as stored, `<state> <n> <run id> · <leg> · <leg>`, its legs parted by ` · `. A
+fact naming another state counts as 0. The limit is `flow.route-backs` read at R through
+`read_policy_at`, so a run that raises it on its own branch gains nothing. No policy kit reads the
+default 3. A read that fails refuses, exit 2. The comparison is `count_returns`' own, more than the
+limit, so under the default the fourth lap is the last bar.
 
 The driver holds two thin functions. `check_gate_laps` runs just before the runner is started, on the
 first try, and never where the push boundary answered `covered`. On exit 3 it leaves the item unmet,
@@ -250,6 +253,11 @@ bash tools/push-main.sh --land --slug tFix 2>&1 | grep -E 'attempt [0-9]+/|movin
 - `memory/guides/UNATTENDED-STOPS.md`
 - `tools/push-main.test.sh`
 - `help/loop.md`
+- `memory/map/generated/symbols.json`, written by its generator, with the rows of the functions this
+  unit adds
+- `tools/run-gates/selftest-budgets.txt`: the `loop termination` row counts the two new plants, and the
+  `push-main self-test` and `unattended driver selftest shard 8/8` rows rise by 1.5 times each new
+  arm's reading alone
 
 ### Alternatives rejected
 
@@ -369,6 +377,10 @@ New arm: tools/unattended/unattended.test.sh · covers AC7 · a run whose `gate-
   state what the `limit` rule does not check and that the lap limit covers unattended runs only; the
   edge to TOOL-dMendedMail-6 names what its rev-2 consumes; the header is ratified. No mechanism,
   scope or criterion moved.
+- rev-3 · 2026-12-23 · §4 · folds `2026-12-23-build-TOOL-dMendedMail-15-deviation-6`, the lap fact
+  parting its legs with ` · `, `2026-12-23-build-TOOL-dMendedMail-15-deviation-7`, Files touched naming
+  the regenerated `symbols.json`, and `2026-12-23-build-TOOL-dMendedMail-15-deviation-11`, Files touched
+  naming the suites' budget rows that move with their new arms.
 
 ## 10. Reuse audit
 
