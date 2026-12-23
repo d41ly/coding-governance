@@ -881,11 +881,13 @@ rm -f "$sl_sel"; rec_done
 # One red leg printing 100 numbered lines and a credential-shaped URL, beside a leg printing whether it
 # sees GATE_CAUSE. The verdict carries `run_id` (the header's), `cause` (the export, `attended` unset or
 # refused) and `tail.1`; the tail file is the redacted copy's last 60 lines, named by its blob hash; and
-# the sweep past GATE_RUN_KEEP removes a tail only a swept run named.
+# the sweep past GATE_RUN_KEEP removes a tail only a swept run named. The leg prints one labelled line,
+# `cause_seen <n>`, and the arm reads that line: the run record's copy opens with the runner's own
+# `# run-gates | leg` header, so the whole file never equals the leg's answer (TOOL-dSteadyBar-3).
 rec_repo
 printf '%s\n' '#!/usr/bin/env bash' 'for i in $(seq 1 100); do echo "line $i"; done' \
   'echo "see https://user:secret@example.com/x"' 'exit 1' > "$REC_T/fx/hundred.sh"
-printf '%s\n' '#!/usr/bin/env bash' 'env | grep -c "^GATE_CAUSE=" || true' 'exit 0' > "$REC_T/fx/cause.sh"
+printf '%s\n' '#!/usr/bin/env bash' 'echo "cause_seen $(env | grep -c "^GATE_CAUSE=")"' 'exit 0' > "$REC_T/fx/cause.sh"
 printf '%s\n' '#!/usr/bin/env bash' 'echo "varied ${FX_N:-0}"' 'exit 1' > "$REC_T/fx/varied.sh"
 rec_legs '[ {"name": "hundred", "argv": ["bash", "fx/hundred.sh"]}, {"name": "cause", "argv": ["bash", "fx/cause.sh"]} ]'
 tl_sha=$(git -C "$REC_T" rev-parse HEAD); tl_tree=$(git -C "$REC_T" rev-parse 'HEAD^{tree}')
@@ -898,7 +900,7 @@ tl_id=$(awk -F'\t' '$1=="run_id"{print $2}' "$tl_d/header" 2>/dev/null)
 [ "$(awk -F'\t' '$1=="cause"{print $2}' "$tl_v" 2>/dev/null)|$(awk -F'\t' '$1=="cause"{print $2}' "$REC_GD/gate-verdict/$tl_tree" 2>/dev/null)" = "push:$tl_sha|push:$tl_sha" ] \
   && ok "AC2 the verdict and the per-tree verdict both read cause push:<sha>" \
   || { nope "AC2 the verdict or the per-tree verdict does not read the exported cause"; sed 's/^/      /' "$tl_v" 2>/dev/null; }
-[ "$(tr -d '\r\n ' < "$tl_d/1.out" 2>/dev/null)" = 0 ] \
+grep -q '^cause_seen 0$' "$tl_d/1.out" 2>/dev/null \
   && ok "AC2 a leg's own environment holds no GATE_CAUSE" \
   || nope "AC2 a leg inherited GATE_CAUSE, or the cause leg wrote no output: $(cat "$tl_d/1.out" 2>/dev/null)"
 tl_h=$(awk -F'\t' '$1=="tail.1"{split($2, a, " "); print a[1]; exit}' "$tl_v" 2>/dev/null)
