@@ -412,3 +412,7 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-23T06:26:35Z dispatch · item 7a90153d TOOL-dFurnishedOrders-42 · reason tools/roles/roles_lib.py tools/roles/check_roles.py tools/roles/handoff.py tools/roles/README.md tools/roles/adopt-roles.test.sh tools/runlog/selftest.py tools/unattended/unattended.test.sh memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-42.md memory/builds/dFurnishedOrders/build/2026-12-23-build-TOOL-dFurnishedOrders-16-1-acceptance-ledger.md memory/builds/dFurnishedOrders/build/2026-12-23-build-TOOL-dFurnishedOrders-42-1-acceptance-ledger.md
 
 2026-12-23T06:26:38Z brief · item TOOL-dFurnishedOrders-42 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+
+2026-12-23T06:41:02Z dispatch · item cb650bc0 TOOL-dFurnishedOrders-41 · reason tools/govkit/steps/retired_dispatch_args.py tools/govkit/selftest.py tools/govkit/govkit.py memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-41.md memory/builds/dFurnishedOrders/build/2026-12-23-build-TOOL-dFurnishedOrders-41-1-acceptance-ledger.md
+
+2026-12-23T06:41:05Z brief · item TOOL-dFurnishedOrders-41 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
