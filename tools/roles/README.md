@@ -352,7 +352,9 @@ writer's return mechanically, `handoff.read_framing`: `agent-<id>.jsonl` under t
 session `resolve_session_file` finds with no `--session`, the id in `PATH_ID_RE`'s shape, its `.meta.json`
 `agentType` `gov-prompt-writer`, its first record's marker a `gov-prompt-writer` work order of the same build,
 and its last assistant text passing `roles_lib.check_return` against that work order with `outcome` `framed`,
-`job` and `nostop`; each failed condition refuses with exit 1, writing nothing. That text is
+`job` and `nostop`; each failed condition refuses with exit 1, writing nothing. So does a framed return written
+as `key: value` lines that holds a line outside every field, such as prose before the first one or a field
+named twice: the refusal names each such line by its number in the reply (TOOL-dUncutBrief-2). That text is
 `handoff.load_agent_transcript`'s `last`, the one walk of an agent transcript, where a `SubagentHandback`
 tool use's string `message` counts as the agent's last assistant text, a later hand-back winning over an
 earlier text and a later text over an earlier hand-back, and a non-string message adding nothing
@@ -367,7 +369,7 @@ prompt writer, and `--for` naming it, refuse: its own task is the driver's detai
 key `prompts.author` is `prompt-writer`, this kit's spawn guard admits a spawn of any other role only
 with that framing (its `checkFraming`). WHAT THIS DOES NOT CHECK: that the framing says anything the work
 order supports, of which TOOL-dBoundRoles-24's anchor check grades only that each anchor resolves to a handed fact,
-nor a forged line inside a framing field.
+nor that a line following a field was meant for it.
 THE FRAME (TOOL-dBoundRoles-23): the work-order template's `reads` fill is one frame, aScoutedSeam's prompt
 skeleton. `roles_lib.FRAME_SLOTS` names its nine slots in order, `role`, `material`, `boundaries`,
 `population`, `upstream`, `contract`, `added`, `no-stop` and `return`; every block the render adds carries
@@ -504,7 +506,14 @@ text, root=None, work_order=None)` is the one checker, shared interface I16: it 
 through `load_roles` and `parse_return_template` and returns a list of defect lines, each naming a field,
 or `return object`, and the rule, an empty list being a valid return. The return object is the reply's last
 fenced `json` block, else the reply itself where it parses as one JSON object, else, for a template with no
-`list` field, the `key: value` lines naming the template's fields. A value passes by its type: `text` a
+`list` field, the `key: value` lines naming the template's fields. In those lines a `text` field holds its
+opening line and every line after it, up to the next line outside a fence that names a field of the template
+(TOOL-dUncutBrief-2): blank lines, fenced blocks and a `note:` line naming no field are kept, and only the blank
+lines at the value's two ends are cut. Every other field is one line, `answers` too. A line before the first
+field, after a one-line field, or naming a field a second time is said to belong to no field:
+`extract_return_object` names it beside the object, `check_return` does not report it, and
+`handoff.read_framing` refuses on it. The refusal arm's `rule`, `remedy` and `actor` are read the same way, so
+one wrapped over two lines is a defect naming the field. A value passes by its type: `text` a
 non-empty string; `sha` 7 to 40 hex digits that `git cat-file -e <sha>^{commit}` resolves in `root`; `path`
 a repo-relative string with no `..` segment naming a file under `root`; `list` a JSON array; `int` a JSON
 integer; a closed set one of its values. A field the template does not name is a defect, `answers`

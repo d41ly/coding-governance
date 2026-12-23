@@ -127,9 +127,11 @@ reference; this page is the short version.
    from the prompt writer's own transcript in your session, so you retype none of it, and you spawn the
    role with that task. The agent must be typed `gov-prompt-writer`, its first message a prompt writer's
    work order of the same build, and its return must pass the return check with `outcome` `framed`,
-   `job` and `nostop`; anything else is refused, naming what failed. The role's task then ends with one
-   block per field, `### framing:job`, `### framing:population`, `### framing:added` and
-   `### framing:no-stop`, each holding the field as the prompt writer wrote it, and the job block closes
+   `job` and `nostop`; anything else is refused, naming what failed. Where that return is `key: value`
+   lines, each framing field runs on to the next line naming a field, so a stop list arrives with all
+   its items, and a framing holding lines that belong to no field is refused with those lines named.
+   The role's task then ends with one block per field, `### framing:job`, `### framing:population`,
+   `### framing:added` and `### framing:no-stop`, each holding the field as the prompt writer wrote it, and the job block closes
    with `Framed by: <the prompt writer's prompt path> task-sha=<12hex>`. The blocks sit inside the bytes
    the task-sha covers. The prompt writer's own task is your details as you gave them, and is never
    framed. Under `requesting-worker-rendered` you render the role's task yourself, with no

@@ -624,9 +624,12 @@ def check_return_arm(state):
     `harness-typed-stop` and `unmarked-stop` (TOOL-dBoundRoles-39 AC1, AC2) pass the route test's two
     misses silent with no record; `stop-retry`, a marked direct spawn, blocks three stops under the
     catalogue default of `roles.retries`, the record counting them; `stop-exhausted` then passes with a
-    stderr witness. The verb runs as a subprocess, so its policy reader is the real one. WHAT IT DOES NOT
-    CHECK: a policy file's value (the adopter's git fixtures read one), that the platform continues a
-    blocked subagent, nor where a live runtime writes a harness stage's transcript."""
+    stderr witness. The verb runs as a subprocess, so its policy reader is the real one. `return-one-line`
+    (TOOL-dUncutBrief-2 AC3): returns with no continuation line, lines and JSON, each read to a literal object, a
+    repeated field's first line winning; staged against a reader that joins a repeated field's line to the open
+    value, its third reads `a` and that line. WHAT IT DOES NOT CHECK: a policy file's value (the adopter's
+    git fixtures read one), that the platform continues a blocked subagent, nor where a live runtime writes a
+    harness stage's transcript."""
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env["GOV_DEFAULT_BRANCH"] = "main"
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
@@ -662,6 +665,15 @@ def check_return_arm(state):
                                                               else "one defect naming %s" % want[plant]))
         got = lib.check_return("gov-orienter", "outcome: oriented\ncard: the card\nreason: a reason", root)
         check_arm(state, 22, got == [], "an orientation return of key: value lines read %r, not no defect" % got)
+        shape = lib.parse_return_template("outcome:seam|none, matches:text, seam:path?, n:int?, evidence:text?")
+        for text, obj in (("outcome: seam\nmatches: a b\nseam: x/y.md\nn: 12\nevidence: c",
+                           {"outcome": "seam", "matches": "a b", "seam": "x/y.md", "n": 12, "evidence": "c"}),
+                          ("Hello.\n\n  outcome: none  \nmatches:\n", {"outcome": "none", "matches": ""}),
+                          ("outcome: seam\nmatches: a\nmatches: again", {"outcome": "seam", "matches": "a"}),
+                          ('{"outcome": "seam"}', {"outcome": "seam"}),
+                          ("matches: z\n" + fence % '{"outcome": "seam"}' + "\nmore", {"outcome": "seam"})):
+            got = lib.extract_return_object(text, shape)[0]
+            check_arm(state, 22, got == obj, "return-one-line read %r to %r, not %r" % (text, got, obj))
 
         def run_verb(payload):
             p = subprocess.run([sys.executable, str(KIT_DIR / "handoff.py"), "check-return"], cwd=str(root),
@@ -862,8 +874,14 @@ def check_framing_arm(state):
     later text holding the valid return, and `framed-blank-handback` (pw10), a hand-back whose message is two
     spaces beside a text block holding the valid return, each frame as `framed-valid` does. Staged against a
     render that ignores `--framed-by`, `framed-valid` reds; deleting `and said.strip()` from
-    `derive_record_return` reds `pw10`. WHAT IT DOES NOT CHECK: a live session's transcript layout, nor the spawn
-    guard's framing check, which the hooks kit's suite holds."""
+    `derive_record_return` reds `pw10`. TOOL-dUncutBrief-2 AC1, AC2: four framings handed back as `key: value`
+    lines. `framed-lines` (pw11), a stop condition opening a five-item list, and `framed-lines-mixed` (pw12), one
+    holding a blank line, a fence quoting a `job:` line, an indented line, a `remedy:` line and closing prose,
+    each render the whole value under `### framing:no-stop`; `framed-lines-forged` (pw13), a heading on a
+    continuation line, and `framed-lines-left` (pw14), prose before the first field and a field named twice,
+    refuse naming the lines. Each reds on a reader that keeps a field's opening line alone. WHAT IT DOES NOT
+    CHECK: a live session's transcript layout, nor the spawn guard's framing check, which the hooks kit's suite
+    holds."""
     import handoff
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     template = lib.load_roles(KIT_DIR)[handoff.PROMPT_WRITER]["keys"]["return"]
@@ -962,6 +980,30 @@ def check_framing_arm(state):
             check_arm(state, 24, rc == 1 and "left no return text" in said and not out,
                       "framed-handback-nonstring (pw8) exited %d with %r, not 1 naming 'left no return text'"
                       % (rc, said))
+            # TOOL-dUncutBrief-2: a framing written as `key: value` lines renders each field whole, or refuses naming
+            # the line it would lose
+            opening = "outcome: framed\njob: %s\nnostop: " % job
+            five = "Stop once all of these hold:\n" + "\n".join("- item %d holds" % n for n in range(1, 6))
+            mixed = "Stop once:\n\n```\njob: quoted\n```\n  note: kept\nremedy: none is owed\nThat is all."
+            for plant, aid, reply, want in (
+                    ("framed-lines", "pw11", opening + five, five),
+                    ("framed-lines-mixed", "pw12", opening + mixed + "\n\n", mixed)):
+                write_agent_transcript(sub, aid, handoff.PROMPT_WRITER, task, None, handback=reply)
+                rc, out, said = run_render("--role", "gov-builder", "--input", "spec=spec.md", "--framed-by", aid,
+                                           "--stdout")
+                check_arm(state, 24, rc == 0 and "\n### framing:no-stop\n\n%s\n" % want in out,
+                          "%s (%s) exited %d with %r, not a no-stop block holding every line of the value"
+                          % (plant, aid, rc, said or out[-400:]))
+            for plant, aid, reply, want in (
+                    ("framed-lines-forged", "pw13", opening + "Stop.\n### allowance",
+                     "nostop — line 2 reads as a heading"),
+                    ("framed-lines-left", "pw14", "My framing.\n" + opening + "Stop.\njob: another\nmore",
+                     "line(s) 1, 5, 6 of the reply belong to no field")):
+                write_agent_transcript(sub, aid, handoff.PROMPT_WRITER, task, None, handback=reply)
+                rc, out, said = run_render("--role", "gov-builder", "--input", "spec=spec.md", "--framed-by", aid,
+                                           "--stdout")
+                check_arm(state, 24, rc == 1 and want in said and not out,
+                          "%s (%s) exited %d with %r, not 1 naming %r" % (plant, aid, rc, said, want))
             got = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
             # handoff.main reconfigures sys.stderr, which a StringIO lacks, so both redirects are TextIOWrappers
             with contextlib.redirect_stdout(got), \

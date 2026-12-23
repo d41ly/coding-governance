@@ -1,11 +1,13 @@
 # TOOL-dUncutBrief-2 — a `text` field of a `key: value` return is read with every line it was written with
 
-**Status:** SPECCED · rev-1 · 2026-12-24 · node d · Tier-2 · base de682d1f · streams tooling · order 2
+**Status:** CLOSED · rev-1 · 2026-12-24 · node d · Tier-2 · base de682d1f · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-dUncutBrief-2-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dUncutBrief-2-1-acceptance-ledger.md) | log | — |
+| [2026-12-24-build-TOOL-dUncutBrief-2-deviation-2.md](../build/2026-12-24-build-TOOL-dUncutBrief-2-deviation-2.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dUncutBrief-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dUncutBrief-1-brief.md) | research | TOOL-dUncutBrief-1 |
 | [2026-12-23-prompt-TOOL-dUncutBrief-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dUncutBrief-2-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dUncutBrief-2-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dUncutBrief-2-2-spec-writer.md) | log | — |
