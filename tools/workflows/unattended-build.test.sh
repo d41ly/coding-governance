@@ -4512,7 +4512,7 @@ o=$(run_wf "$(build_args_lu2 '"inFlight":["A-tBFix-1"],' "$LU2_S1" '' ',"parents
 same   "LU2 AC3 a stated parent in flight: the third unit is ordered beside an unstarted second" "$(read_writers_lu2 "$o")" "A-tBFix-1 A-tBFix-2 A-tBFix-3 "
 check_refused_lu2() { # args · arm name · the refusal's own words
   o=$(run_wf "$1" "$LU2_R")
-  has    "LU2 AC3 $2: refuses" "$(printf '%s\n' "$o" | grep '^THROW')" "$3"
+  has    "LU2 AC3 $2: refuses" "$(grep '^THROW' <<<"$o")" "$3"
   hasnt_ "LU2 AC3 $2: ...before any agent" "$o" "agent:"
 }
 check_refused_lu2 "$(build_args_lu2 '"inFlight":"A-tBFix-1",' '' '' '')" 'inFlight as a string' '`inFlight` must be an array of unit ids'
@@ -4530,18 +4530,17 @@ has    "LU2 AC4 ...and nextAction is the sentence it was" "$o" "$LU2_BASE"
 # DONE unit and says to call again, and a repair may not take the order the held unit has.
 LU2_AUD='"specAudit":"2026-09-20","base":"'"$FIX_B"'","subjects":[{"path":"s2","blob":"abc1234","id":"A-tBFix-2","rev":1}],'
 LU2_NO='"reviewPolicy":{"findings":"blocker-high-own","unverified":"ask","leftShift":"second-occurrence","blocks":"no"},'
+LU2_IN="${LU2_R%\}}"
 rec CONVERGING >/dev/null
-o=$(run_wf "$(build_args_lu2 "$LU2_AUD$LU2_NO" "$LU2_S1"',"planState":"DONE"' "$LU2_S2" '')" "$(printf '{%s,"workflow":%s,"record":%s}' "${LU2_R:1:${#LU2_R}-2}" "$DL20_CONV" "$_rec")")
+o=$(run_wf "$(build_args_lu2 "$LU2_AUD$LU2_NO" "$LU2_S1"',"planState":"DONE"' "$LU2_S2" '')" "$LU2_IN,\"workflow\":$DL20_CONV,\"record\":$_rec}")
 has    "LU2 AC5 the roster beside a running review skips a DONE unit" "$o" '"roster":[{"id":"A-tBFix-2"'
 has    "LU2 AC1 ...names the held unit" "$o" '"later":[{"id":"A-tBFix-3","order":3,"waitsFor":["A-tBFix-2"]}]'
 has    "LU2 AC4 ...and says to call again" "$o" 'while the fold and its rounds go on. Then, each time a unit is dispatched'
 review_out 0 1 1 >/dev/null; rec CONVERGED >/dev/null
-o=$(run_wf "$(build_args_lu2 "$LU2_AUD" "$LU2_S1"',"planState":"DONE"' "$LU2_S2" '')" "$(printf '{%s,"workflow":%s,"record":%s,"dispose":%s}' "${LU2_R:1:${#LU2_R}-2}" "$_review_out" "$_rec" \
-  '{"disposed":true,"standing":[],"promoted":1,"folded":0,"promotedIds":["A-tBFix-4"],"edges":[],"placements":[{"unit":"A-tBFix-4","repairs":"none","order":3}],"summary":"d"}')")
+o=$(run_wf "$(build_args_lu2 "$LU2_AUD" "$LU2_S1"',"planState":"DONE"' "$LU2_S2" '')" "$LU2_IN,\"workflow\":$_review_out,\"record\":$_rec,\"dispose\":"'{"disposed":true,"standing":[],"promoted":1,"folded":0,"promotedIds":["A-tBFix-4"],"edges":[],"placements":[{"unit":"A-tBFix-4","repairs":"none","order":3}],"summary":"d"}}')
 has    "LU2 AC1 a repair of none may not sit on a held unit's order" "$o" 'was not placed beside the unit it repairs: A-tBFix-4 at order 3'
 # Every unit DONE under an audit that promoted one: the act still owed is handed out, not the empty return.
-o=$(run_wf "$(build_args_lu2 "$LU2_AUD" "$LU2_S1"',"planState":"DONE"' "$LU2_S2"',"planState":"DONE"' "$LU2_S3"',"planState":"DONE"')" "$(printf '{%s,"workflow":%s,"record":%s,"dispose":%s}' "${LU2_R:1:${#LU2_R}-2}" "$_review_out" "$_rec" \
-  '{"disposed":true,"standing":[],"promoted":1,"folded":0,"promotedIds":["A-tBFix-4"],"edges":[],"placements":[{"unit":"A-tBFix-4","repairs":"none","order":4}],"summary":"d"}')")
+o=$(run_wf "$(build_args_lu2 "$LU2_AUD" "$LU2_S1"',"planState":"DONE"' "$LU2_S2"',"planState":"DONE"' "$LU2_S3"',"planState":"DONE"')" "$LU2_IN,\"workflow\":$_review_out,\"record\":$_rec,\"dispose\":"'{"disposed":true,"standing":[],"promoted":1,"folded":0,"promotedIds":["A-tBFix-4"],"edges":[],"placements":[{"unit":"A-tBFix-4","repairs":"none","order":4}],"summary":"d"}}')
 has    "LU2 AC5 unattended, every unit DONE and one promoted: its audit is still ordered" "$o" '"nextAction":"AUDIT the promoted specs'
 
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count, not on the written one. Authored from a
