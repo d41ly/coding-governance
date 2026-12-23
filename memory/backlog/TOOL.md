@@ -80,6 +80,7 @@ Cite ids, never line numbers.
 | [TOOL-aCountedHours-15](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | SWEEP OPEN ROSTERS FOR OLD AUDIT UNITS before their runs start. Fold… |
 | [TOOL-aCountedHours-18](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | OWNER DECISION. STOP COMMITTING THE CHAIN PACKET AND THE DEPARTURES… |
 | [TOOL-aCountedHours-19](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | SHOW WHAT MAIN CHANGED UNDER A RUNNING BUILD'S OWN FOLDER on each full… |
+| [TOOL-aCountedHours-20](../builds/aCountedHours/BACKLOG.md) | INPROGRESS | LOW | TOOL-aLighterUnit-4 | 2026-12-22 | SMALL TEXT AND GUARD FIXES. The JSON answer in each role's Return… |
 | [TOOL-aCountedHours-21](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | ONE COMMAND FOR THE FOUR SPEC CHECKS a spec writer runs |
 | [TOOL-aCountedHours-22](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | TELL THE OWNER WHEN A RUN'S LAST EVENT IS A LOGIN OR LIMIT ERROR, from… |
 | [TOOL-aCountedHours-24](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | OWNER DECISION. DROP THE PROMPT-WRITER STEP through prompts.author, and… |
@@ -211,6 +212,7 @@ Cite ids, never line numbers.
 | [TOOL-aLexedStripper-4](../builds/aLexedStripper/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | STILL OPEN after TOOL-dMispairedQuote-1, which changed that function's… |
 | [TOOL-aLexedStripper-7](../builds/aLexedStripper/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | scan_js_definitions in tools/codebase-map/map_lib.py strips BLOCK… |
 | [TOOL-aLexedStripper-8](../builds/aLexedStripper/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | the codebase-map 1.3 and agent-cap 1.9 fixes land upstream, but an… |
+| [TOOL-aLighterUnit-5](../builds/aLighterUnit/BACKLOG.md) | OPEN | LOW | — | 2026-12-23 | THE SCRATCH GUARD AND THE DRIVER STILL SAY A SPEC CLOSES IN ITS OWN… |
 | [TOOL-aLoweredFloor-11](../builds/aLoweredFloor/BACKLOG.md) | OPEN | MED | — | 2026-12-03 | Decide which further git forms the path-set trace admits as proof, then… |
 | [TOOL-aMeasuredDrag-13](../builds/aMeasuredDrag/BACKLOG.md) | OPEN | HIGH | — | 2026-11-15 | held red: suite unattended kit gate red at 846d51d3 on the daily held… |
 | [TOOL-aMeasuredDrag-14](../builds/aMeasuredDrag/BACKLOG.md) | DEFERRED | MED | TOOL-aMeasuredDrag-2 | 2026-11-15 | the stop-guard spawns the driver's --liveness on every Stop of a bound… |

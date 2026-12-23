@@ -1,7 +1,7 @@
 ---
 slug: aLighterUnit
 opened: 2026-12-23
-ids: TOOL-aLighterUnit-1 TOOL-aLighterUnit-2 TOOL-aLighterUnit-3 TOOL-aLighterUnit-4
+ids: TOOL-aLighterUnit-1 TOOL-aLighterUnit-2 TOOL-aLighterUnit-3 TOOL-aLighterUnit-4 TOOL-aLighterUnit-5
 ---
 
 # aLighterUnit — a unit of a build carries less paper
@@ -40,8 +40,8 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 4 unit(s) · node a · opened 2026-12-23 · streams tooling
-ids TOOL-aLighterUnit-1 TOOL-aLighterUnit-2 TOOL-aLighterUnit-3 TOOL-aLighterUnit-4
+**Build status:** INPROGRESS · 4 unit(s) · node a · opened 2026-12-23 · streams tooling
+ids TOOL-aLighterUnit-1 TOOL-aLighterUnit-2 TOOL-aLighterUnit-3 TOOL-aLighterUnit-4 TOOL-aLighterUnit-5
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -49,10 +49,10 @@ ids TOOL-aLighterUnit-1 TOOL-aLighterUnit-2 TOOL-aLighterUnit-3 TOOL-aLighterUni
 | [TOOL-aLighterUnit-1 — a finding below a blocker, and a repair of a just-built unit, is a fix pass](spec/2026-12-23-spec-TOOL-aLighterUnit-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
 | [TOOL-aLighterUnit-2 — a unit's spec is written when its parents are built or being built](spec/2026-12-23-spec-TOOL-aLighterUnit-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-23 |
 | [TOOL-aLighterUnit-3 — a unit takes two commits: its pass, and one records commit](spec/2026-12-23-spec-TOOL-aLighterUnit-3.md) | 3 | 2 | CLOSED | rev-2 | 2026-12-23 |
-| [TOOL-aLighterUnit-4 — four texts that sent agents into a refusal say the right thing](spec/2026-12-23-spec-TOOL-aLighterUnit-4.md) | 4 | 2 | CLOSED | rev-3 | 2026-12-23 |
+| [TOOL-aLighterUnit-4 — four texts that sent agents into a refusal say the right thing](spec/2026-12-23-spec-TOOL-aLighterUnit-4.md) | 4 | 2 | INPROGRESS | rev-3 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 55 bound to this build, across 3 record folder(s).
+Records: 57 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -83,11 +83,13 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-aLighterUnit-4-7-spec-writer.md`, `2026-12-23-prompt-TOOL-aLighterUnit-4-6-prompt-writer.md` and 25 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-aLighterUnit-4-fix-1.md`, `2026-12-23-prompt-TOOL-aLighterUnit-4-7-spec-writer.md` and 26 more under prompts/ |
+| reviews | `2026-12-23-review-TOOL-aLighterUnit-1-diff-review-round1.md` |
 | deviation | `2026-12-23-build-TOOL-aLighterUnit-4-deviation-14.md`, `2026-12-23-build-TOOL-aLighterUnit-4-deviation-13.md` and 14 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-aLighterUnit-2-red-fix-3.md`, `2026-12-23-build-TOOL-aLighterUnit-2-red-fix-2.md` and 1 more under build/ |
 | widen | `2026-12-23-build-TOOL-aLighterUnit-4-widen-3.md`, `2026-12-23-build-TOOL-aLighterUnit-3-widen-2.md` and 1 more under build/ |
 | research | `2026-12-23-build-TOOL-aLighterUnit-1-research-four-designs.md` |
 | logs | `2026-12-23-build-TOOL-aLighterUnit-4-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-aLighterUnit-3-1-acceptance-ledger.md` and 3 more under build/ |
+| open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/aLighterUnit/card` |
 <!-- /gen:build-routes -->

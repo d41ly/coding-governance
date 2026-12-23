@@ -24,6 +24,7 @@
 | [2026-12-23-prompt-TOOL-aLighterUnit-2-2-builder.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-2-2-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-2-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-2-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-2-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-2-4-spec-writer.md) | log | — |
+| [2026-12-23-review-TOOL-aLighterUnit-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aLighterUnit-1-diff-review-round1.md) | diff-review | TOOL-aLighterUnit-1 TOOL-aLighterUnit-3 TOOL-aLighterUnit-4 |
 
 <!-- /gen:spec-records -->
 
