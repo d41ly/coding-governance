@@ -1,6 +1,6 @@
 # TOOL-aPunctualDriver-4 — a new policy key is graded for its reader at its own unit, and preflight lists the owner-only writes
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 4
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
@@ -12,6 +12,7 @@
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-2-researcher.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-2-researcher.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-4-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aPunctualDriver-4-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-5-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-question.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-question.md) | research | TOOL-aPunctualDriver-5 |
 
 <!-- /gen:spec-records -->

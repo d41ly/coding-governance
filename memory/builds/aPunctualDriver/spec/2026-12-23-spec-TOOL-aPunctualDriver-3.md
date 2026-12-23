@@ -1,6 +1,6 @@
 # TOOL-aPunctualDriver-3 — a full resume names what main changed under the build's own folder
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 3 · closes TOOL-aCountedHours-19
+**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 3 · closes TOOL-aCountedHours-19
 
 <!-- gen:spec-records -->
 
@@ -12,6 +12,8 @@
 | [2026-12-23-build-TOOL-aPunctualDriver-3-widen-3.md](../build/2026-12-23-build-TOOL-aPunctualDriver-3-widen-3.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md) | research | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-4 TOOL-aPunctualDriver-5 TOOL-aPunctualDriver-6 |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-question.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-question.md) | research | TOOL-aPunctualDriver-1 |
+| [2026-12-23-prompt-TOOL-aPunctualDriver-3-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-3-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aPunctualDriver-3-2-builder.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-3-2-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 

@@ -12,7 +12,7 @@ No merge bar, self-test suite or gate leg ran in the pass but the naming lexicon
 - AC1 — `main changed 1 path(s)` — printed by the holder's `--resume` at exit 0, then the path with main's commit and its subject,
   then the line with `git diff` and both ways out. No fetch was made by hand. The record's hash, HEAD and the porcelain
   status stood as before the resume.
-- AC2 — `main changed 4 path(s)` — named a deleted spec, one edited inside a merge, one amended after a landed copy and one amended
+- AC2 — `main changed 4 path(s)` — named a deleted spec, one edited inside a merge, one amended after a `git cherry-pick`ed copy landed and one amended
   before it. Each line carried the subject of main's own commit.
 - AC3 — `main changed` — printed 0 times where main changed a file outside the folder, where it held a cherry-picked and a squashed
   copy of the run's commits, and after the run merged main.
