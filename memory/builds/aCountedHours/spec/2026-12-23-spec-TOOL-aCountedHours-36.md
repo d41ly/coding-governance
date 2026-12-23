@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-22-build-TOOL-aCountedHours-36-research-concept-tests.md](../build/2026-12-22-build-TOOL-aCountedHours-36-research-concept-tests.md) | research | TOOL-aCountedHours-37 TOOL-aCountedHours-38 TOOL-aCountedHours-39 |
 | [2026-12-23-build-TOOL-aCountedHours-36-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aCountedHours-36-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-aCountedHours-36-deviation-22.md](../build/2026-12-23-build-TOOL-aCountedHours-36-deviation-22.md) | deviation | — |
 | [2026-12-23-build-TOOL-aCountedHours-36-deviation-23.md](../build/2026-12-23-build-TOOL-aCountedHours-36-deviation-23.md) | deviation | — |
@@ -182,7 +183,7 @@ New arm: tools/unattended/unattended.test.sh · covers AC2 · a CLOSED unit's ke
 
 The seam is `read_open_passes` in `tools/unattended/unattended.sh`, the one reader that `--dispatch` and `--audit` share.
 The unit moves one call inside it. No existing seam fits a new function, and none is added. `check_pass_open`, `check_unit_deferred` and the status maps are
-used as they are. The evidence is `2026-12-22-build-TOOL-aCountedHours-2-research-concept-tests`, claims C5 to C8.
+used as they are. The evidence is `2026-12-22-build-TOOL-aCountedHours-36-research-concept-tests`, claims C5 to C8.
 
 `gotchas.py --for-paths` over the touched files selects `two-answers-to-one-question`, answered by the one reader both
 verbs keep, and `fixture-passes-by-finding-nothing`, answered by the open unit AC2 requires in the log. It selects

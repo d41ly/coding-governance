@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-22-build-TOOL-aCountedHours-36-research-concept-tests.md](../build/2026-12-22-build-TOOL-aCountedHours-36-research-concept-tests.md) | research | TOOL-aCountedHours-36 TOOL-aCountedHours-38 TOOL-aCountedHours-39 |
 | [2026-12-23-build-TOOL-aCountedHours-37-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aCountedHours-37-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-aCountedHours-37-deviation-25.md](../build/2026-12-23-build-TOOL-aCountedHours-37-deviation-25.md) | deviation | — |
 | [2026-12-23-build-TOOL-aCountedHours-37-deviation-26.md](../build/2026-12-23-build-TOOL-aCountedHours-37-deviation-26.md) | deviation | — |

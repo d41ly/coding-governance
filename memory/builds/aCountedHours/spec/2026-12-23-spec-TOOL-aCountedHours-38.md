@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-22-build-TOOL-aCountedHours-36-research-concept-tests.md](../build/2026-12-22-build-TOOL-aCountedHours-36-research-concept-tests.md) | research | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-39 |
 | [2026-12-23-build-TOOL-aCountedHours-38-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aCountedHours-38-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-aCountedHours-38-deviation-27.md](../build/2026-12-23-build-TOOL-aCountedHours-38-deviation-27.md) | deviation | — |
 | [2026-12-23-build-TOOL-aCountedHours-38-deviation-28.md](../build/2026-12-23-build-TOOL-aCountedHours-38-deviation-28.md) | deviation | — |
@@ -356,7 +357,7 @@ The seams are `check_commit_message`, `cmd_merge_tree` and the overlap loop of c
 middle of its own loop. So one predicate is new, and it is built from `overlaps`, `check_generated_output`,
 `resolve_generator` and the rows of `read_open_passes`. The scout record
 `2026-12-22-build-TOOL-aCountedHours-3-reuse-scout.md` covers the sibling unit 37 and names no such predicate. Claims C12 to
-C16 of `2026-12-22-build-TOOL-aCountedHours-2-research-concept-tests` are the evidence for the rule.
+C16 of `2026-12-22-build-TOOL-aCountedHours-36-research-concept-tests` are the evidence for the rule.
 
 The landing walk of check 23 was tried on a scratch history with one merged branch on 2026-12-23. It gave the merge for the
 side commit, and the commit's own parent for one on the line.

@@ -14,7 +14,7 @@
 ### Goal
 
 Four fixes, each the candidate that won its test in
-`memory/builds/aCountedHours/build/2026-12-22-build-TOOL-aCountedHours-2-research-concept-tests.md`. Read that record whole:
+`memory/builds/aCountedHours/build/2026-12-22-build-TOOL-aCountedHours-36-research-concept-tests.md`. Read that record whole:
 it holds what each candidate buys, what it still needs, and which claims two skeptics corrected. The test scripts are in the
 `concept-tests-instruments` record beside it. Build the winner, not a wider design.
 
