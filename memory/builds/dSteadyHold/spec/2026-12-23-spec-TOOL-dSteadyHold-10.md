@@ -1,6 +1,6 @@
 # TOOL-dSteadyHold-10 — the instruction units selftest green: the fixture declares its families and holds its work order's reuse slot fixed
 
-**Status:** OPEN · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-aTetheredBrood-26 TOOL-dBoundRoles-103
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-aTetheredBrood-26 TOOL-dBoundRoles-103
 
 <!-- gen:spec-records -->
 
