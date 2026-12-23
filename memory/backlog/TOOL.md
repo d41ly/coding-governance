@@ -579,7 +579,6 @@ Cite ids, never line numbers.
 | [TOOL-dEarlyVerdict-9](../builds/dEarlyVerdict/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | the attended lander, tools/push-main.sh, writes Gov-Mint: <full sha of… |
 | [TOOL-dEarlyVerdict-11](../builds/dEarlyVerdict/BACKLOG.md) | OPEN | LOW | — | 2026-12-19 | THE FROZEN-SPEC CHECK REPEATS FOUR PIECES THIS HOUSE ALREADY HAS.… |
 | [TOOL-dEarlyVerdict-13](../builds/dEarlyVerdict/BACKLOG.md) | OPEN | LOW | — | 2026-12-20 | THE CODE-REPLAY CORPUS PLANT NEEDS A MAIN BRANCH IT NEVER MAKES.… |
-| [TOOL-dEasedEffort-3](../builds/dEasedEffort/BACKLOG.md) | OPEN | BLOCKER | — | 2026-11-02 | inherited red: leg recall floor arms red at 529b98a4, older than the… |
 | [TOOL-dFairHearing-41](../builds/dFairHearing/BACKLOG.md) | OPEN | LOW | — | 2026-11-03 | A LIVE SPEC OF ANOTHER BUILD CITES tools/hooks/agent-cap.js BY LINES… |
 | [TOOL-dFairHearing-42](../builds/dFairHearing/BACKLOG.md) | OPEN | MED | — | 2026-11-04 | REPLAY 1 MISSED ITS BAR IN BOTH RUNS, SO R-1 IS REOPENED WITH ITS… |
 | [TOOL-dFairHearing-49](../builds/dFairHearing/BACKLOG.md) | OPEN | LOW | — | 2026-11-05 | A LIVE SPEC OF ANOTHER BUILD OWES A LEG ITS FILES NOW TRIP.… |
@@ -694,6 +693,7 @@ Cite ids, never line numbers.
 | [TOOL-dMispairedQuote-6](../builds/dMispairedQuote/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-01 | resolveLiteralEnd opener-tests only the OPENING quote, so a mispairing… |
 | [TOOL-dMispairedQuote-8](../builds/dMispairedQuote/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-01 | checkLiteralOpen admits a quote after an OPERATOR or punctuation, which… |
 | [TOOL-dNarrowedAnchor-3](../builds/dNarrowedAnchor/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | BUDGET_gate_selftest was DERIVED, never observed, and the derivation… |
+| [TOOL-dPinnedCorpus-5](../builds/dPinnedCorpus/BACKLOG.md) | OPEN | MED | — | 2026-12-23 | backlog.derive_ready's R4 resolves an ask's seen locator as a literal… |
 | [TOOL-dPlacedRequest-22](../builds/dPlacedRequest/BACKLOG.md) | OPEN | MED | — | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dPlacedRequest-74](../builds/dPlacedRequest/BACKLOG.md) | OPEN | LOW | — | 2026-11-19 | THE CLASS two-answers-to-one-question EARNED A GATE AT ITS SECOND… |
 | [TOOL-dPlacedRequest-75](../builds/dPlacedRequest/BACKLOG.md) | OPEN | LOW | — | 2026-11-19 | THE CLASS observed-by-claim-no-arm-discharges EARNED A GATE AT ITS… |

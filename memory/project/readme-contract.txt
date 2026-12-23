@@ -260,3 +260,4 @@ memory/builds/aCountedHours/README.md	bound	1	e6e9a7ae6e1c8d86fe989305747b16c6dd
 memory/builds/cFencedWalk/README.md	bound	1	31a5a0f7477ed368564e784a9276dabd2d1e27f9	seeded
 memory/builds/dSettledAccounts/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
 memory/builds/aKindredCheckout/README.md	bound	1	a9998ae55a6bbd2e199a9b2dfb7c299a020cfed5	seeded
+memory/builds/dPinnedCorpus/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
