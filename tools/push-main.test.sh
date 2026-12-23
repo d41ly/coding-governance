@@ -285,7 +285,8 @@ fail=0
 # block; no suite ran in the pass.
 # 120 = 115 + TOOL-dWellOiledMachine-60's five rows, 59 to 63, counted off the block; no suite ran in the pass.
 # 132 = 120 + TOOL-aQueuedLanding-1's twelve rows, 64 to 75, counted off the block; no suite ran in the pass.
-FLOOR_ASSERTIONS=132
+# 140 = 132 + TOOL-aQueuedLanding-3's eight rows, F7h to F7o, counted off the block; no suite ran in the pass.
+FLOOR_ASSERTIONS=140
 # An arm that meets another landing's ticket fails at once instead of waiting for it (TOOL-aQueuedLanding-1).
 # The life is the lander's default: one inherited from the machine would red arms 65 and 66.
 export GOV_LANDING_TICKET_WAIT=0; unset GOV_LANDING_TICKET_LIFE
@@ -632,9 +633,9 @@ git -C "$tmp/remote2.git" symbolic-ref HEAD refs/heads/main
 git clone -q "$tmp/remote2.git" "$tmp/racer2"
 git worktree add -q "$tmp/wt" -b feat main
 
-build_main() {  # local main back onto the remote tip; the caller adds whatever it needs on top
+build_main() {  # [commit] -> local main back onto it, the remote tip by default; the caller adds what it needs on top
   git -C "$tmp/work2" fetch -q origin
-  git -C "$tmp/work2" reset -q --hard origin/main
+  git -C "$tmp/work2" reset -q --hard "${1:-origin/main}"
 }
 build_feat() {  # the run branch, off the remote tip, carrying one commit of this build
   git -C "$tmp/wt" checkout -q -B feat "$(git -C "$tmp/work2" rev-parse refs/remotes/origin/main)"
@@ -763,6 +764,10 @@ build_carry() {  # subject · build folder to touch, or "" -> the carry's sha; B
   fi
   git -C "$tmp/work2" commit -q --allow-empty -m "$1"
   git -C "$tmp/work2" rev-parse HEAD
+  build_carry_branch
+}
+# The run branch merges local main as it stands and is prepared; nothing is printed.
+build_carry_branch() {
   build_feat >/dev/null 2>&1
   git -C "$tmp/wt" merge -q --no-ff -m "merge local main" main >/dev/null 2>&1
   run_wt --prepare --slug tFix >/dev/null 2>&1
@@ -816,6 +821,84 @@ outf7g=$(run_wt --carry --slug tFix 2>&1); rcf7g=$?
 [ "$rcf7g" = 1 ] && case "$outf7g" in *"${f7g:0:8} · TOOL-x-1 ·"*FOREIGN*) true ;; *) false ;; esac \
   && ok "F7g control — a scope whose middle is no slug reads as itself and is FOREIGN" \
   || bad "F7g rc=$rcf7g $outf7g"
+
+# F7h to F7o — A MERGE THAT ONLY BRINGS IN THE DEFAULT BRANCH IS ITS FIRST PARENT'S (TOOL-aQueuedLanding-3).
+#      Each arm starts local main at $ownc, this build's commit that case 14 landed, and makes there one
+#      merge whose subject names no build. It reads that merge's own carry line whole, since another
+#      build's side commit prints a FOREIGN line of its own.
+write_loose_merge() {  # rev… -> local main merges them under a subject that names nothing
+  git -C "$tmp/work2" merge -q --no-ff -m "a merge naming nothing" "$@" >/dev/null 2>&1
+}
+# One refusal arm: --carry exits 1 and the merge's own line names the build given and says FOREIGN.
+check_foreign_merge() {  # arm · that build · what the arm shows
+  local m out rc
+  m=$(git -C "$tmp/work2" rev-parse HEAD)
+  build_carry_branch
+  out=$(run_wt --carry --slug tFix 2>&1); rc=$?
+  [ "$rc" = 1 ] && case "$out" in *"carry ${m:0:8} · $2 · a merge naming nothing  FOREIGN"*) true ;; *) false ;; esac \
+    && ok "$1 $3" || bad "$1 rc=$rc merge=${m:0:8} $out"
+}
+# F7h — the false alarm itself: an own commit merged with the tip is this build's, and it lands.
+build_main "$ownc"
+git -C "$tmp/work2" commit -q --allow-empty -m "TOOL-tFix-2: own"
+write_loose_merge origin/main
+f7h=$(git -C "$tmp/work2" rev-parse HEAD)
+build_carry_branch
+outf7h=$(run_wt --carry --slug tFix 2>&1); rcf7h=$?
+outf7hl=$(run_wt --land --slug tFix 2>&1); rcf7hl=$?
+[ "$rcf7h" = 0 ] && [ "$rcf7hl" = 0 ] \
+  && case "$outf7h" in *FOREIGN*) false ;; *"carry ${f7h:0:8} · tFix · a merge naming nothing"*) true ;; *) false ;; esac \
+  && git -C "$tmp/remote2.git" merge-base --is-ancestor "$f7h" refs/heads/main 2>/dev/null \
+  && ok "F7h a merge of the default branch onto this build's commit is this build's, and --land publishes it" \
+  || bad "F7h rc-carry=$rcf7h rc-land=$rcf7hl carry=$outf7h land=$outf7hl"
+# F7i — two such merges in a row: the second one's first parent is the first one.
+build_main "$ownc"
+git -C "$tmp/work2" commit -q --allow-empty -m "TOOL-tFix-3: own, not the commit F7h landed"
+write_loose_merge origin/main^2; f7i1=$(git -C "$tmp/work2" rev-parse HEAD)
+write_loose_merge origin/main; f7i2=$(git -C "$tmp/work2" rev-parse HEAD)
+build_carry_branch
+outf7i=$(run_wt --carry --slug tFix 2>&1); rcf7i=$?
+[ "$rcf7i" = 0 ] && [ "$(git -C "$tmp/work2" rev-parse "$f7i2^1")" = "$f7i1" ] \
+  && case "$outf7i" in *"carry ${f7i1:0:8} · tFix · a merge naming nothing"*) true ;; *) false ;; esac \
+  && case "$outf7i" in *"carry ${f7i2:0:8} · tFix · a merge naming nothing"*) true ;; *) false ;; esac \
+  && case "$outf7i" in *FOREIGN*) false ;; *) true ;; esac \
+  && ok "F7i a merge onto such a merge is read through to this build's commit" \
+  || bad "F7i rc=$rcf7i first=${f7i1:0:8} second=${f7i2:0:8} $outf7i"
+# F7j, F7k — a parent the remote does not hold keeps the merge unknown, as the second or as the third.
+f7side=$(git -C "$tmp/work2" commit-tree -p "$ownc" -m "TOOL-zOther-1: an unlanded side commit" "$ownc^{tree}")
+build_main "$ownc"
+git -C "$tmp/work2" commit -q --allow-empty -m "TOOL-tFix-2: own"
+write_loose_merge "$f7side"
+check_foreign_merge F7j unknown "a merge of another build's unlanded commit stays unknown and FOREIGN"
+build_main "$ownc"
+git -C "$tmp/work2" commit -q --allow-empty -m "TOOL-tFix-2: own"
+write_loose_merge origin/main "$f7side"
+check_foreign_merge F7k unknown "an octopus with the tip second and that commit third stays unknown and FOREIGN"
+# F7l — the merge commit itself adds a file of another build's folder, and the folder still answers first.
+build_main "$ownc"
+git -C "$tmp/work2" commit -q --allow-empty -m "TOOL-tFix-2: own"
+write_loose_merge --no-commit origin/main
+mkdir -p "$tmp/work2/memory/builds/zOther"
+echo row > "$tmp/work2/memory/builds/zOther/BACKLOG.md"
+git -C "$tmp/work2" add memory/builds/zOther/BACKLOG.md
+git -C "$tmp/work2" commit -q -m "a merge naming nothing"
+check_foreign_merge F7l zOther "a merge that itself edits another build's folder is that build's and FOREIGN"
+# F7m, F7n — the first parent's own answer is the merge's: unknown stays unknown, another build's its own.
+build_main "$ownc"
+git -C "$tmp/work2" commit -q --allow-empty -m "a loose commit"
+write_loose_merge origin/main
+check_foreign_merge F7m unknown "a merge onto a commit naming nothing stays unknown and FOREIGN"
+build_main "$ownc"
+git -C "$tmp/work2" commit -q --allow-empty -m "TOOL-zOther-2: another build's commit"
+write_loose_merge origin/main
+check_foreign_merge F7n zOther "a merge onto another build's commit is that build's and FOREIGN"
+# F7o — the first parent has already landed, so it says nothing about who made the merge.
+build_main "$ownc"
+write_loose_merge --no-commit origin/main
+echo x > "$tmp/work2/src-extra.txt"
+git -C "$tmp/work2" add src-extra.txt
+git -C "$tmp/work2" commit -q -m "a merge naming nothing"
+check_foreign_merge F7o unknown "a merge onto this build's landed commit stays unknown and FOREIGN"
 
 # 16 — a single-parent records commit on top of T is accepted, and HEAD is what gets pushed
 build_main; build_feat

@@ -3838,6 +3838,11 @@
       "file": "tools/push-main.test.sh"
     },
     {
+      "id": "build_carry_branch",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
       "id": "build_check_commit_fixture",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -9431,6 +9436,11 @@
       "id": "check_folder_slots",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "check_foreign_merge",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
     },
     {
       "id": "check_fragment_arms",
@@ -66386,6 +66396,11 @@
       "id": "write_loop_plant",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
+    },
+    {
+      "id": "write_loose_merge",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
     },
     {
       "id": "write_made_by_bindings",
