@@ -989,6 +989,9 @@ run_mirror_catchup() {
 # A claim with no whole pid and stamp older than two beats is reaped, printing `supervisor — <slug> ·
 # claim reaped · incomplete, <age>s old` (TOOL-dWellOiledMachine-80). `--dry-run` names the row and starts nothing. Every line goes to stdout; a node holding no build
 # lease prints none. How many restarts an hour allows is `check_supervisor_restarts`'s (TOOL-dWellOiledMachine-47 S7).
+# Under `--build` one `--lease status build <slug>` stands in for `--claims`, and the epoch of its row is the one the
+# supervisor starts under: a lease that moves after that read has a higher epoch, on which the supervisor's first
+# beat ends it, `run_fence` of supervise.py, so no second read is made (TOOL-aNarrowedTick-1).
 RS_COMMON=""
 # THE TICK'S OWN PID, IMAGE AND START, for its claim (TOOL-dWellOiledMachine-90 S19): under MSYS the Windows pid,
 # `/proc/$$/winpid`, which the library's `check_pid_alive` reads through `tasklist`, and `$$` elsewhere; its image
@@ -1003,16 +1006,19 @@ read_tick_self() {
   TS_IMG=$(read_pid_image "$TS_PID") || TS_IMG=absent
 }
 run_supervisors() {
-  local claimsf leasef me="" name fleet status _rest pidf claim tok err seen=""
+  local claimsf leasef me="" name fleet status epoch _rest pidf claim tok err seen="" ask=(--claims)
   resolve_runtime_kit supervise.py || { echo "resume-tick: supervisor — not checked · $RK_WHY" >&2; return 0; }
   RS_COMMON=$(unset GIT_DIR GIT_WORK_TREE; git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || RS_COMMON=""
   [ -n "$RS_COMMON" ] || { echo "resume-tick: supervisor — not checked · the git common dir is unread" >&2; return 0; }
+  [ -z "$ONLY_BUILD" ] || ask=(--lease status build "$ONLY_BUILD")
   claimsf=$(mktemp) && leasef=$(mktemp) || { echo "resume-tick: supervisor — not checked · no scratch file" >&2; return 0; }
-  if ! (cd "$ROOT" && bash "$DRIVER" --claims </dev/null >"$claimsf" 2>/dev/null); then
-    echo "resume-tick: supervisor — not checked · --claims did not answer" >&2; rm -f "$claimsf" "$leasef"; return 0
+  if ! (cd "$ROOT" && bash "$DRIVER" "${ask[@]}" </dev/null >"$claimsf" 2>/dev/null); then
+    echo "resume-tick: supervisor — not checked · ${ask[*]} did not answer" >&2; rm -f "$claimsf" "$leasef"; return 0
   fi
   while IFS= read -r -u 7 _rest; do
-    IFS=$'\x1f' read -r name fleet status _ <<<"${_rest//$'\t'/$'\x1f'}"
+    epoch=""
+    if [ -z "$ONLY_BUILD" ]; then IFS=$'\x1f' read -r name fleet status _ <<<"${_rest//$'\t'/$'\x1f'}"
+    else IFS=$'\x1f' read -r name fleet _ status _ epoch <<<"${_rest//$'\t'/$'\x1f'}"; name=${name%/build}; fi
     name=${name%$'\r'}; status=${status%$'\r'}
     case "$name" in ""|*/*|*:*|*" "*) continue ;; esac
     [ -z "$ONLY_BUILD" ] || [ "$name" = "$ONLY_BUILD" ] || continue
@@ -1037,7 +1043,7 @@ run_supervisors() {
     fi
     [ -z "$CS_AGE" ] || echo "supervisor — $name · claim reaped · $CS_CAUSE, ${CS_AGE}s old"
     printf '%s\n' "$tok" > "$claim/tick"
-    check_supervisor_live "$name" "$pidf" || run_supervisor_start "$name" "$pidf" "$leasef"
+    check_supervisor_live "$name" "$pidf" || run_supervisor_start "$name" "$pidf" "$leasef" "${epoch%$'\r'}"
     remove_dir_lock "$claim" "$tok"
   done 7<"$claimsf"
   [ -z "$ONLY_BUILD" ] || [ -n "$seen" ] \
@@ -1097,12 +1103,14 @@ check_supervisor_claim_stale() { # claim directory
 # THE START, under the tick's claim (78 S3): run.host, the lease's epoch, the reconcile, the launcher
 # through `run_detached`, and the pid file written with the launcher's pid before the claim is removed,
 # so the next tick to win the claim reads it live.
-run_supervisor_start() { # slug · pid file · lease scratch file
-  local epoch launcher log
+run_supervisor_start() { # slug · pid file · lease scratch file · under `--build`, the epoch already read
+  local epoch=$4 launcher log
   check_supervisor_restarts "$1" "${2%.pid}.starts" || return 0
   check_run_host "$1" || return 0
-  (cd "$ROOT" && bash "$DRIVER" --lease status build "$1" </dev/null >"$3" 2>/dev/null)
-  epoch=$(awk -F'\t' 'NR == 1 { print $6 }' "$3" | tr -d '\r')
+  if [ -z "$ONLY_BUILD" ]; then
+    (cd "$ROOT" && bash "$DRIVER" --lease status build "$1" </dev/null >"$3" 2>/dev/null)
+    epoch=$(awk -F'\t' 'NR == 1 { print $6 }' "$3" | tr -d '\r')
+  fi
   case "$epoch" in ""|*[!0-9]*) echo "supervisor — $1 · not started: the lease's epoch is unread"; return 0 ;; esac
   run_reconcile "$1" "$epoch"
   launcher="${2%.pid}.sh"; log="${2%.pid}.log"

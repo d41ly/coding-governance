@@ -36,4 +36,27 @@ the tick nor `run.py` ran against this repository, dry run included.
 Both SHAs of each line are the commit the uncommitted change stood on. Each break was staged in a copy of `tools/` under
 the scratchpad, and the unbroken worktree gave the green. The leg itself did not run.
 
-**Owed.** The suite `tools/runtime/resume-tick.test.sh` and the leg `runtime selftest` did not run.
+**The fix pass over round 1 of the closing review**, 2026-12-23, node a, by the same rules. Every red below is one run of
+the plant `one-build` over one scratch copy of `tools/` holding all five breaks, each red on its own row; the worktree
+gave the green on every row.
+
+- seen-red — `runtime selftest` — red `281f3e208f` — green `281f3e208f` — M5, the value test weakened to `^[^-]`: `../x`, `a/b`, `.x` and `a b` admitted, AC4's refusal row red
+- seen-red — `runtime selftest` — red `281f3e208f` — green `281f3e208f` — L4, `seen=1` taken off the unread-tag path: two lines in place of one, AC4's fleet-tag row red
+- seen-red — `runtime selftest` — red `281f3e208f` — green `281f3e208f` — M4, `run_tick` as it stood: `RESUME_ATTEMPTS="six"` printed no reason, AC5's other-prefix row red
+- seen-red — `runtime selftest` — red `281f3e208f` — green `281f3e208f` — L2, `run_tick` as it stood, over a pipe: a 15 s bound came back after 91.3 s (PINNED 2026-12-23) saying `not run`, AC5's bound row red
+- seen-red — `runtime selftest` — red `281f3e208f` — green `281f3e208f` — the epoch not taken from the one lease row: `the lease's epoch is unread`, AC1's start row red
+
+- L1 and L2 — the paragraph of `help/runtime.md` on reading a start's lines is rewritten once, as one rule over all of them.
+  The check L1 proposes, a parser of the outcome words the tick can print, is not built: the fix pass's handoff rules it
+  out. So nothing checks that a new outcome word is placed by that paragraph.
+- One lease read fewer — confirmed in `run_beat` of `tools/runtime/supervise.py`: a lease whose epoch is past the
+  supervisor's own goes to `run_fence`, which ends its acts and the supervisor. A driver that logged its calls saw one
+  read, `--lease status build fx`, under `--build fx`, and `--claims` and then one status read a lease with no
+  `--build`. A read that failed printed `not checked` and started nothing. AC7's count of four lease reads a start
+  predates this, and AC7 was not timed again. Deviation 2 records the departure from the spec.
+- Existing cases whose path changed, run again and green: `whole-tick`, `start`, `spike-failed`, `follow`, `two-drivers`
+  and `hosted-act` of `run.py`, and `stopped-tick` and `stopped-dry` of `owner_fixture.py`. The real driver answered the one
+  read in two scratch worlds: with no lease the tick printed the no-lease line, and with a live one `would start (dry-run)`.
+
+**Owed.** The suite `tools/runtime/resume-tick.test.sh` and the legs `runtime selftest` and `runtime owner fixtures` did
+not run.

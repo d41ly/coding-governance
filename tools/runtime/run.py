@@ -56,6 +56,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 import time
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -151,16 +152,24 @@ def read_tail(slug, here=HERE, repo="."):
     return lines[-1] if lines else next_verb.render_terminal_line("invalid-input", "next.py --tail printed nothing")
 
 
-def run_tick(here, repo, slug):
-    """The node tick over the one build, `resume-tick.sh --repo <repo> --build <slug>` -> its stdout and stderr."""
-    try:
-        tick = launch.resolve_kit_dir("unattended", "resume-tick.sh", here) / "resume-tick.sh"
-        p = subprocess.run([hosts.resolve_bash(str(tick)), str(tick), "--repo", str(repo), "--build", slug],
-                           capture_output=True, text=True, encoding="utf-8", errors="replace",
-                           stdin=subprocess.DEVNULL, timeout=TICK_BOUND)
-    except (LookupError, OSError, subprocess.TimeoutExpired) as exc:
-        return f"resume-tick: not run · {type(exc).__name__}: {exc}"
-    return p.stdout + p.stderr
+def run_tick(here, repo, slug, bound=TICK_BOUND):
+    """The node tick over the one build, `resume-tick.sh --repo <repo> --build <slug>` -> what it printed, then one
+    `resume-tick:` line where it exited non-zero, outlasted `bound` seconds or could not run."""
+    why = ""
+    with tempfile.TemporaryFile() as said:   # never a pipe, which a child the tick leaves holds open past the bound
+        try:
+            tick = launch.resolve_kit_dir("unattended", "resume-tick.sh", here) / "resume-tick.sh"
+            rc = subprocess.run([hosts.resolve_bash(str(tick)), str(tick), "--repo", str(repo), "--build", slug],
+                                stdout=said, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, timeout=bound).returncode
+        except subprocess.TimeoutExpired:
+            rc, why = 0, f"resume-tick: timed out after {bound} s · it may have started the supervisor, so run the verb again"
+        except (LookupError, OSError) as exc:
+            return f"resume-tick: not run · {type(exc).__name__}: {exc}"
+        said.seek(0)
+        lines = said.read().decode("utf-8", "replace").splitlines()
+    if rc:   # the reason under a prefix the caller prints, whatever prefix the refusal used
+        why = f"resume-tick: exited {rc} · {next((ln for ln in reversed(lines) if ln.strip()), 'it printed nothing')}"
+    return "\n".join(lines + [why] * bool(why))
 
 
 def run_build(slug, here=HERE, repo=".") -> int:
@@ -296,12 +305,14 @@ def run_host_act(slug, here=HERE, repo=".", writer=None) -> int:
 FX = supervise.FX_SLUG
 FX_OTHER = "gx"             # a second build the same node leases, which a start of FX leaves alone
 FX_TABLE_ROWS = '\n[[capability]]\nname = "{0}"\nvalue = "{1}"\nmeasured-on = "2026-12-16"\nbinary-version = "9.9.9"\n'
-# the fixture's driver: the lease verbs of the supervisor's fixture, `--lease acquire` answered from files beside it
-FX_DRIVER = '''#!/usr/bin/env bash
+# the fixture's driver: the lease verbs of the supervisor's fixture, `--lease acquire` answered from files beside it and
+# `--lease status` for the slug it names, as the real driver answers
+FX_DRIVER = r'''#!/usr/bin/env bash
 D=$(cd "$(dirname "$0")" && pwd)
 case "$1" in
   --claims) cat "$D/claims.tsv" ;;
-  --lease) if [ "$2" = acquire ]; then cat "$D/acquire.txt"; exit "$(cat "$D/acquire.rc")"; fi; cat "$D/lease.tsv" ;;
+  --lease) if [ "$2" = acquire ]; then cat "$D/acquire.txt"; exit "$(cat "$D/acquire.rc")"; fi
+    grep "^$4/build$(printf '\t')" "$D/lease.tsv" || echo "lease — none · $4/build" ;;
   --beat) echo "unattended: beat — $2 · renewed (fixture)" ;;
   *) echo "fixture driver: $*" >&2; exit 2 ;;
 esac
@@ -359,14 +370,16 @@ class Fixture(supervise.Fixture):
         (self.top / "tables" / "claude-code.toml").write_text(supervise.FX_TABLE + rows, encoding="utf-8")
 
     def add_other_lease(self):
-        """A second live lease of this node, `FX_OTHER`; after `set_acquire`, which writes the file anew."""
-        with open(self.unattended / "claims.tsv", "a", encoding="utf-8", newline="\n") as fh:
-            fh.write(f"{FX_OTHER}\ta\tlive\t5\tLIVE\n")
+        """A second live lease of this node, `FX_OTHER`; after `set_acquire`, which writes both files anew."""
+        for name, row in (("claims.tsv", f"{FX_OTHER}\ta\tlive\t5\tLIVE"), ("lease.tsv", f"{FX_OTHER}/build\ta\t-\tlive\tLIVE\t1")):
+            with open(self.unattended / name, "a", encoding="utf-8", newline="\n") as fh:
+                fh.write(row + "\n")
 
     def run_build_tick(self, *args):
-        """The tick with `args` after its `--repo` -> (exit code, stdout, stderr), the two streams apart."""
+        """The tick with `args` after its `--repo` -> (exit code, stdout, stderr), the two streams apart. It runs in the
+        clone, since `resolve_fleet_tag` reads a playbook kit under the working directory before the install's own."""
         tick = self.unattended / "resume-tick.sh"
-        p = subprocess.run([hosts.resolve_bash(str(tick)), str(tick), "--repo", str(self.clone), *args],
+        p = subprocess.run([hosts.resolve_bash(str(tick)), str(tick), "--repo", str(self.clone), *args], cwd=str(self.clone),
                            capture_output=True, text=True, encoding="utf-8", errors="replace",
                            stdin=subprocess.DEVNULL, timeout=TICK_BOUND)
         return p.returncode, p.stdout, p.stderr
@@ -562,13 +575,20 @@ def run_plant_actors(fx):
 
 def run_plant_one_build(fx):
     """TOOL-aNarrowedTick-1 AC1, AC2, AC4, AC5: over two live leases, `--build` refuses a value that is no slug, names a
-    build with no lease, and serves FX alone, dry and live; `run.py fx` starts FX alone inside START_BOUND; and a tick
-    that refuses says so through `run.py`."""
+    build with no lease, prints one reason where the fleet tag is unread, and serves FX alone, dry and live; `run.py fx`
+    starts FX alone inside START_BOUND; a tick that refuses says so through `run.py`, whatever its refusal opens with;
+    and `run_tick` returns at its bound, with what the tick printed, while a child of the tick holds its output."""
     fx.set_spike()
     fx.add_other_lease()
-    refused = [fx.run_build_tick(*args) for args in (("--build", ""), ("--build",), ("--build", "--dry-run"))]
+    refused = [fx.run_build_tick(*args) for args in (("--build", ""), ("--build",), ("--build", "--dry-run"),
+               ("--build", "../x"), ("--build", "a/b"), ("--build", ".x"), ("--build", "a b"))]
     none = fx.run_build_tick("--build", "hx")
     early = fx.read_build_files(FX) + fx.read_build_files(FX_OTHER)
+    fleet = fx.runtime.parent / launch.resolve_kit_dir("playbook", "render_playbook.py", HERE).name / "render_playbook.py"
+    answers = fleet.read_bytes()
+    fleet.write_text("import sys\nsys.exit('REFUSED - fx')\n", encoding="utf-8")
+    untagged = fx.run_build_tick("--build", FX)
+    fleet.write_bytes(answers)
     dry = fx.run_build_tick("--dry-run", "--build", FX)
     dry_files = fx.read_build_files(FX)
     began = time.monotonic()
@@ -576,8 +596,17 @@ def run_plant_one_build(fx):
     took = time.monotonic() - began
     live = fx.run_build_tick("--build", FX)
     other = fx.read_build_files(FX_OTHER)
-    (fx.clone / ".unattended.conf").unlink()
+    conf = fx.clone / ".unattended.conf"
+    conf.write_text(conf.read_text(encoding="utf-8") + 'RESUME_ATTEMPTS="six"\n', encoding="utf-8", newline="\n")
+    _rc, six = fx.run_verb(FX)
+    conf.unlink()
     _rc, bare = fx.run_verb(FX)
+    # last, since the stub replaces this install's tick; its child ends by itself, well after the bound
+    (fx.unattended / "resume-tick.sh").write_text(f"echo 'supervisor — {FX} · started'\nsleep 90 &\nsleep 90\n",
+                                                  encoding="utf-8", newline="\n")
+    began = time.monotonic()
+    late = run_tick(fx.runtime, fx.clone, FX, bound=15)
+    waited = time.monotonic() - began
     alone = [bool(said.splitlines()) and all(ln.startswith(f"supervisor — {FX} ·") for ln in said.splitlines())
              for _rc, said, _err in (dry, live)]
     return [("AC4 an empty, absent or non-slug --build is refused", all(r == 2 and not said and "--build" in err
@@ -585,6 +614,8 @@ def run_plant_one_build(fx):
             ("AC4 a slug no lease names is one line, exit 0, and starts nothing", none[0] == 0 and none[1].splitlines() ==
              ["supervisor — hx · not started: this node holds no live or held build lease of it"] and not early,
              (none, early)),
+            ("AC4 an unread fleet tag is one line, exit 0", untagged[0] == 0 and len(untagged[1].splitlines()) == 1
+             and untagged[1].startswith(f"supervisor — {FX} · not started: this node's fleet tag is unread"), untagged),
             ("AC2 the dry run names this build alone and leaves no file", dry[0] == 0 and alone[0]
              and "would start" in dry[1] and not dry_files, (dry, dry_files)),
             ("AC2 the live run names this build alone", live[0] == 0 and alone[1], live),
@@ -592,7 +623,12 @@ def run_plant_one_build(fx):
             ("AC1 nothing of the other build is started or named", not other
              and not re.search(rf"\b{FX_OTHER}\b", out), (other, out[-500:])),
             (f"AC1 the start answers inside {START_BOUND} s", took < START_BOUND, round(took, 1)),
-            ("AC5 a refusing tick is printed", "resume-tick: REFUSED" in bare, bare[-500:])]
+            ("AC5 a refusing tick is printed", "resume-tick: REFUSED" in bare, bare[-500:]),
+            ("AC5 a refusal that opens with another prefix is printed", re.search(
+                r"^resume-tick: exited 2 · .*RESUME_ATTEMPTS is declared as 'six'", six, re.M) is not None, six[-700:]),
+            ("AC5 a tick past its bound returns at it, with what it printed", waited < 60 and late.splitlines()[:1] ==
+             [f"supervisor — {FX} · started"] and "resume-tick: timed out after 15 s" in late and "not run" not in late,
+             (round(waited, 1), late))]
 
 
 def run_plant_whole_tick(fx):

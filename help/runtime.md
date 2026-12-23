@@ -979,9 +979,12 @@ is always the `next —` line `next.py --tail` prints. Running it again is safe:
 and the tick finds the supervisor live, so a second one never starts.
 
 The line `run — <slug> · supervisor · epoch <n>` says who drives the build, not that its supervisor
-started. Read the line above it: `supervisor — <slug> · started` or `· live` means it runs, `not started:`
-gives the reason it does not, and `resume-tick: REFUSED` or `resume-tick: not run` means the tick itself
-did not run.
+started. Read all the lines above it together. If any reads `· started` or `· live`, the supervisor runs,
+whatever else is printed. If none does, `· starting elsewhere` means another tick is starting it,
+`· liveness unknown` means the tick could not tell whether it runs and started none, and `resume-tick:
+timed out` means the tick outlasted its bound and may have started it all the same, so run the verb again
+and look for `· live`. Otherwise the remaining `supervisor —` and `resume-tick:` lines say why none was
+started; `resume-tick: exited <n>` carries the tick's own reason.
 
 **Who drives.** `run.py` reads `runtime.act-harness` through the policy kit and then two rows of that
 harness's capability table, `subagent-start` and `schema-return`: the spike's proof that a role-typed
