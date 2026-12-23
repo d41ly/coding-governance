@@ -1,12 +1,14 @@
 # TOOL-dSteadyHold-7 — the drift-audit selftest green: the gate-health fixture copies every module build_records.py imports
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-dQuietDisk-48
+**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-dQuietDisk-48
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-dSteadyHold-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dSteadyHold-1-agent-ledger.md) | log | TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 TOOL-dSteadyHold-5 TOOL-dSteadyHold-6 TOOL-dSteadyHold-8 TOOL-dSteadyHold-9 TOOL-dSteadyHold-10 |
+| [2026-12-23-build-TOOL-dSteadyHold-7-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dSteadyHold-7-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-dSteadyHold-7-deviation-24.md](../build/2026-12-23-build-TOOL-dSteadyHold-7-deviation-24.md) | deviation | — |
 
 <!-- /gen:spec-records -->
 
