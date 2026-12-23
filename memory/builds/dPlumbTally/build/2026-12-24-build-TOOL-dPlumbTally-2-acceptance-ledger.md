@@ -21,9 +21,10 @@ fixture, run with the runner at `1142b3cb` and with this unit's.
 - AC5 — `git diff` over the canary suite before the commit — one `check_attr_line` call on `cmpmoved` and one
   `n=$((n+1))` line on the fixture's own diff added, and `FLOOR_ASSERTIONS` from 635 to 637 under a comment line naming
   this unit, PINNED 2026-12-24.
-- AC6 — `python tools/run-gates/pass_shell.py --base HEAD~1` — it reads the committed range, so it runs after this
-  commit and its reading is in the pass's return. The `shell-role` row was set to 3844, the count of the suite's lines
-  that are neither blank nor a comment, PINNED 2026-12-24; the runner stays at its row of 4084.
+- AC6 — `python tools/run-gates/pass_shell.py --base HEAD~1` — over the unit's commit `0777e8d7` it printed no finding of
+  the shell-role row. It printed one of the spawn-idiom row, two `var-pipe` sites in the new fixture assertion, which the
+  commit after it rewrites with no pipe. The `shell-role` row is 3844, the count of the suite's lines that are neither
+  blank nor a comment, PINNED 2026-12-24; the runner stays at its row of 4084.
 
 `build_attr_fixture` was also run alone from the edited suite: it built, its manifest held the `cmpmoved` row, git listed
 the moved file under its new path alone, and `--no-renames` added `fx17/helper.txt` and nothing else.

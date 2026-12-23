@@ -3027,8 +3027,8 @@ check_attr_line "$a1out" "rootconf" "OWN · the diff against R touches its compa
 # TOOL-dPlumbTally-2 — a helper moved OUT of the checker's directory. The first check is the fixture's
 # own: git must pair the move, or the second would pass on a read that follows renames.
 n=$((n+1))
-_a1chg=$(git -C "$A1" diff --name-only HEAD --)
-{ printf '%s\n' "$_a1chg" | grep -qxF other/moved.txt && ! printf '%s\n' "$_a1chg" | grep -qxF fx17/helper.txt; } \
+_a1chg=$'\n'$(git -C "$A1" diff --name-only HEAD --)$'\n'
+[[ $_a1chg == *$'\nother/moved.txt\n'* && $_a1chg != *$'\nfx17/helper.txt\n'* ]] \
   || { echo "canary: attribution — the cmpmoved fixture staged no move git reads as a rename, so its arm proves nothing"; fail=1; }
 check_attr_line "$a1out" "cmpmoved" "OWN · the diff against R touches its comparator: fx17/helper.txt" "TOOL-dPlumbTally-2 a helper moved out of the checker's directory"
 # AC3 — an argv file absent at R and an L output that normalises to nothing are both DEAD PROBE.
