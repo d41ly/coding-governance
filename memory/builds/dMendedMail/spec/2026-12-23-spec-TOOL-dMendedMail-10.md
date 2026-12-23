@@ -1,11 +1,13 @@
 # TOOL-dMendedMail-10 — the act a post is made under joins its message id as the ninth field
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 2 · closes TOOL-dWellOiledMachine-131 · ratified 2026-12-23
+**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 2 · closes TOOL-dWellOiledMachine-131 · ratified 2026-12-23
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-dMendedMail-10-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dMendedMail-10-acceptance-ledger.md) | journal | — |
+| [2026-12-23-build-TOOL-dMendedMail-10-deviation-4.md](../build/2026-12-23-build-TOOL-dMendedMail-10-deviation-4.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-1-brief.md) | research | TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-11 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 TOOL-dMendedMail-15 |
 | [2026-12-23-prompt-TOOL-dMendedMail-10-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-10-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-10-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-10-2-spec-writer.md) | log | — |

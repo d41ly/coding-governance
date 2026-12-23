@@ -19453,6 +19453,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "derive_message_id",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "derive_minute",
       "kind": "function",
       "file": "tools/runlog/selftest.py"

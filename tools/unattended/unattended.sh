@@ -3500,10 +3500,18 @@ check_mail_addressed() { # to · who -> 0 when <to> addresses <who>, 1 otherwise
 # content key, in that order, each absent one written `none`. No session and no time is a field, so a
 # post retried from the same session or a new one carries the id of the post it retries; two answers
 # to two messages carry two ids, and so do one notice to two recipients and one recipient's two keys.
-# An act, once dWellOiledMachine's Runtime mints one, is appended as the ninth field, after the
-# recipient and the content key (KICK-dKeptSession-51).
-derive_message_id() { # build · item · pass · kind · subject · answers · to · content-key -> the first 12 hex digits; rc 1 when git cannot hash
-  derive_gov_id "${1:-none}" "${2:-none}" "${3:-none}" "${4:-none}" "${5:-none}" "${6:-none}" "${7:-none}" "${8:-none}"
+# THE ACT (TOOL-dMendedMail-10) is the ninth field, after the recipient and the content key, read from
+# GOV_ACT, which the runtime kit's act.py exports to an act's process. Outside an act, GOV_ACT unset or
+# empty, no ninth field is hashed, so such a post keeps its eight-field id. A GOV_ACT outside act.py's
+# ACT_RE is refused on stderr, rc 2. So a retry is refused within one act, or outside every act; another
+# act saying the same is a new message. WHAT THIS DOES NOT CHECK: that the act named is live.
+derive_message_id() { # build · item · pass · kind · subject · answers · to · content-key -> the first 12 hex digits; rc 1 when git cannot hash, 2 when GOV_ACT is no act id
+  local LC_ALL=C act="${GOV_ACT:-}"
+  if [ -n "$act" ] && ! [[ $act =~ ^act-[0-9a-f]{12}$ ]]; then
+    printf 'mail — refused · GOV_ACT %q is no act id, act- and twelve lower-case hex digits\n' "${act:0:40}" >&2
+    return 2
+  fi
+  derive_gov_id "${1:-none}" "${2:-none}" "${3:-none}" "${4:-none}" "${5:-none}" "${6:-none}" "${7:-none}" "${8:-none}" ${act:+"$act"}
 }
 
 # A RETRIED POST (KICK-dKeptSession-22 S3): every ref this node's cache holds under
