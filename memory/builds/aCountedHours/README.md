@@ -66,11 +66,11 @@ ids TOOL-aCountedHours-40
 | [TOOL-aCountedHours-33 — the frame guard judges every reading of an unclear comment sign, and a runner counts only where it runs its argument](spec/2026-12-22-spec-TOOL-aCountedHours-33.md) | 7 | 2 | CLOSED | rev-2 | 2026-12-22 |
 | [TOOL-aCountedHours-36 — the open-pass reader asks a unit's status before it walks the history](spec/2026-12-23-spec-TOOL-aCountedHours-36.md) | 8 | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-aCountedHours-37 — the pass legs check a finished unit in a copy of its own, and the next unit starts beside them](spec/2026-12-23-spec-TOOL-aCountedHours-37.md) | 9 | 2 | CLOSED | rev-1 | 2026-12-23 |
-| [TOOL-aCountedHours-38 — a pass commits a path its unit did not declare, unless another open unit holds it](spec/2026-12-23-spec-TOOL-aCountedHours-38.md) | 10 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
-| [TOOL-aCountedHours-39 — a run starts two units at once where they share no declared file and neither consumes the other](spec/2026-12-23-spec-TOOL-aCountedHours-39.md) | 11 | 2 | CLOSED | rev-1 | 2026-12-23 |
+| [TOOL-aCountedHours-38 — a pass commits a path its unit did not declare, unless another open unit holds it](spec/2026-12-23-spec-TOOL-aCountedHours-38.md) | 10 | 2 | CLOSED | rev-1 | 2026-12-23 |
+| [TOOL-aCountedHours-39 — a run starts two units at once where they share no declared file and neither consumes the other](spec/2026-12-23-spec-TOOL-aCountedHours-39.md) | 11 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 147 bound to this build, across 4 record folder(s).
+Records: 149 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -108,7 +108,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-aCountedHours-39-4-builder.md`, `2026-12-23-prompt-TOOL-aCountedHours-39-3-prompt-writer.md` and 55 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-aCountedHours-39-4-builder.md`, `2026-12-23-prompt-TOOL-aCountedHours-39-3-prompt-writer.md` and 57 more under prompts/ |
 | reviews | `2026-12-23-review-TOOL-aCountedHours-36-diff-review-round2.md`, `2026-12-23-review-TOOL-aCountedHours-36-diff-review-round1.md` and 3 more under reviews/ |
 | deviation | `2026-12-23-build-TOOL-aCountedHours-39-deviation-47.md`, `2026-12-23-build-TOOL-aCountedHours-39-deviation-46.md` and 47 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-aCountedHours-38-red-fix-3.md`, `2026-12-22-build-TOOL-aCountedHours-29-red-fix-1.md` and 1 more under build/ |
