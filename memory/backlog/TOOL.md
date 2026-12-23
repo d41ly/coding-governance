@@ -843,7 +843,6 @@ Cite ids, never line numbers.
 | [TOOL-dTotalRecall-126](../builds/dTotalRecall/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE LEGS NOT SEEN RED AT THE CLOSE. python… |
 | [TOOL-dTracedLedger-2](../builds/dTracedLedger/BACKLOG.md) | OPEN | MED | — | 2026-10-14 | aSparedSpawn's owner: memory hygiene check 23 is red at origin/main… |
 | [TOOL-dTracedLedger-3](../builds/dTracedLedger/BACKLOG.md) | OPEN | MED | — | 2026-10-14 | aOrientedCast's owner: memory hygiene check 23 is red at origin/main… |
-| [TOOL-dTrackedAtlas-13](../builds/dTrackedAtlas/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dSteadyBar-7 | 2026-11-19 | held red: suite pre-push run-log line red at 9e21ac76 on the daily held… |
 | [TOOL-dTrackedAtlas-14](../builds/dTrackedAtlas/BACKLOG.md) | OPEN | HIGH | — | 2026-11-19 | held red: suite loop guard fixtures red at 9e21ac76 on the daily held… |
 | [TOOL-dTrackedAtlas-15](../builds/dTrackedAtlas/BACKLOG.md) | OPEN | HIGH | — | 2026-11-19 | held red: suite unattended brief-recorded selftest red at 9e21ac76 on… |
 | [TOOL-dTrackedAtlas-16](../builds/dTrackedAtlas/BACKLOG.md) | OPEN | HIGH | — | 2026-11-19 | held red: suite unattended pass-order selftest red at 9e21ac76 on the… |

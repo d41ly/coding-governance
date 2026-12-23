@@ -1,12 +1,15 @@
 # TOOL-dSteadyBar-7 — the run-log suite's bypass arm gets a trusted copy laid out as the real one, and its exit table gains the two sites it lacks
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 7 · closes TOOL-dTrackedAtlas-13
+**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 7 · closes TOOL-dTrackedAtlas-13
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md) | log | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 |
+| [2026-12-23-build-TOOL-dSteadyBar-7-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dSteadyBar-7-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-dSteadyBar-7-deviation-11.md](../build/2026-12-23-build-TOOL-dSteadyBar-7-deviation-11.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyBar-7-widen-3.md](../build/2026-12-23-build-TOOL-dSteadyBar-7-widen-3.md) | widen | — |
 | [2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md) | research | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 |
 
 <!-- /gen:spec-records -->
