@@ -33,6 +33,13 @@ inside the case was renamed for the lexicon.
   were six: `landed`, `get policy-file.on-invalid` and the key's own `get`, for `prompts.author` and
   again for `runtime.agents-in-flight`. With the built reader there were two, one `landed` per key. The
   guard's stdin was the `Agent` payload of the spec writer's handoff, the same in every run.
+- seen-red — `policy fixtures` — red `ea90c633` — green `ea90c633` — the reader of ff414327 put back: both cross-worktree reads WRONG, 2 of 116
+- seen-red — `policy fixtures` — red `202ac74e` — green `202ac74e` — the reader of ea90c633 put back: the read over a link WRONG with ENOENT, 1 of 117
 
-OWED to the close: the `policy fixtures` leg whole, which is held, and the other legs the spec's §7
-names. The new arm's red reading above is the working tree's, so no `seen-red` line is written here.
+The main loop watched each break above by running the one case in a scratch worktree, after each commit.
+After the fix pass the case holds 117 assertions, and `policy-mirror.js` answers over the junction
+`~/.claude/skills/session-kickoff`, where the reader of `ea90c633` threw. The main loop's own guard times,
+taken in turns on one payload from the primary checkout and then from a checkout holding the fix, PINNED
+2026-12-23 under load: 36.6 s and 19.6 s, 51.4 s and 31.8 s, 34.1 s and 16.0 s.
+
+OWED at the landing: the `policy fixtures` leg whole, which is held.

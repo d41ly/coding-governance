@@ -44,16 +44,16 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 1 unit(s) · node a · opened 2026-12-23 · streams tooling
+**Build status:** CLOSED · 1 unit(s) · node a · opened 2026-12-23 · streams tooling
 ids TOOL-aKindredCheckout-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aKindredCheckout-1 — the policy mirror's reader finds the kit's place across the worktrees of one repository](spec/2026-12-23-spec-TOOL-aKindredCheckout-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
+| [TOOL-aKindredCheckout-1 — the policy mirror's reader finds the kit's place across the worktrees of one repository](spec/2026-12-23-spec-TOOL-aKindredCheckout-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 9 bound to this build, across 4 record folder(s).
+Records: 12 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -81,9 +81,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-aKindredCheckout-1-fix-brief.md`, `2026-12-23-prompt-TOOL-aKindredCheckout-1-brief.md` and 4 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-aKindredCheckout-1-fix-brief.md`, `2026-12-23-prompt-TOOL-aKindredCheckout-1-brief.md` and 6 more under prompts/ |
 | reviews | `2026-12-23-review-TOOL-aKindredCheckout-1-closing-diff-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-23-build-TOOL-aKindredCheckout-1-deviation-1.md` |
-| logs | `2026-12-23-build-TOOL-aKindredCheckout-1-1-acceptance-ledger.md` |
+| logs | `2026-12-23-build-TOOL-aKindredCheckout-1-agent-ledger.md`, `2026-12-23-build-TOOL-aKindredCheckout-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aKindredCheckout/card` |
 <!-- /gen:build-routes -->
