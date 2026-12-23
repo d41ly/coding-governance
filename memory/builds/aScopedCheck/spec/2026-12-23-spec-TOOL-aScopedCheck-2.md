@@ -1,6 +1,6 @@
 # TOOL-aScopedCheck-2 — no pin check grades a saved prompt log
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 2 · closes TOOL-aCountedHours-24 TOOL-dReboundCard-5
+**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 2 · closes TOOL-aCountedHours-24 TOOL-dReboundCard-5
 
 <!-- gen:spec-records -->
 
