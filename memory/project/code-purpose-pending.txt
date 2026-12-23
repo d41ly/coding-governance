@@ -1049,6 +1049,7 @@ tools/codebase-map/selftest.py::test_house_index_fixtures.run_plant	none	1	bbd21
 tools/codebase-map/selftest.py::test_install_prefix_resolution.tree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/codebase-map/selftest.py::test_parse_contract	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/codebase-map/selftest.py::test_remedy_paths_are_real.run	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/codebase-map/selftest.py::test_remedy_paths_are_real.write_commit	none	1	c456b5520fcbcc75bcea2bff41ec20a5309b4e08	seeded
 tools/codebase-map/selftest.py::test_renders_round_trip_and_determinism	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/codebase-map/selftest.py::test_reuse_shared_primitives	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/codebase-map/selftest.py::test_symbol_extractors_fail_closed	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
