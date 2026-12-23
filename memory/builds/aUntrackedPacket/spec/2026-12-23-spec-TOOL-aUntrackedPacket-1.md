@@ -1,6 +1,6 @@
 # TOOL-aUntrackedPacket-1 — the chain packet is rendered where it is read, and a re-pin is judged by its output
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-18
+**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-18
 
 <!-- gen:spec-records -->
 
@@ -16,6 +16,7 @@
 | [2026-12-23-build-TOOL-aUntrackedPacket-1-research-repin-check.md](../build/2026-12-23-build-TOOL-aUntrackedPacket-1-research-repin-check.md) | research | — |
 | [2026-12-23-build-TOOL-aUntrackedPacket-1-widen-1.md](../build/2026-12-23-build-TOOL-aUntrackedPacket-1-widen-1.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aUntrackedPacket-1-10-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-10-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-2-researcher.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-2-researcher.md) | log | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-4-spec-writer.md) | log | — |
@@ -23,8 +24,10 @@
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-6-builder.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-6-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-7-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-7-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-8-builder.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-8-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-aUntrackedPacket-1-9-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-9-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-brief.md) | research | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-fix-brief.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-fix-brief.md) | research | — |
+| [2026-12-23-prompt-TOOL-aUntrackedPacket-1-fold.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-fold.md) | research | — |
 | [2026-12-23-review-TOOL-aUntrackedPacket-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aUntrackedPacket-1-diff-review-round1.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
@@ -140,8 +143,10 @@ the instrument run one after the other in the suite and must print the same line
 says that no commit holds the file, that `--check` renders it afresh, and that only `--repin` moves a pin. The
 Non-goals line loses "the owner's".
 
-`.gitignore` gains `memory/builds/*/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md`, one exact name, so no
-other prompt record is hidden.
+`.gitignore` gains `memory/builds/*/prompts/*-prompt-PLAY-dClosedLoop-1-packet.md`, the packet's name with its date
+left open. Once no commit holds the packet, its exact name is a deleted file's, and `tools/check-dead-paths.sh` would
+read the ignore line as a dead path. The waiver that would admit it spells the name under `memory/project`, which AC3
+forbids. No other prompt record carries the name, so none is hidden.
 
 ### The re-pin
 
@@ -153,18 +158,29 @@ Inside a live run it compares first:
 
 1. Make a temporary folder and add one detached worktree of HEAD in it. One tree serves both phases, so any path an
    output prints is equal.
-2. Phase one runs the graded commands on HEAD's version. The packet files it wrote are read, then deleted.
-3. Write the pinned blob's bytes, from `git cat-file blob`, over the instrument. Phase two runs the same commands.
+2. Phase one runs the graded commands on HEAD's version, in two batches. The packet checks run first, as a batch of
+   their own, and each packet is read as its check ends. The packets are deleted once that batch has ended, and then
+   the other commands run. A packet deleted while a departures report lists its folder would end that report in a
+   traceback.
+3. Write the pinned blob's bytes, from `git cat-file blob`, over the instrument. Phase two runs the same commands, in
+   the same two batches.
 4. Remove the worktree and the folder, on every path out.
 
-| Instrument moved | Graded commands, beside `packet.py --check <slug>` for each live build |
-|---|---|
-| `carries.py` | `--report <slug>` and `--build <slug> --exit`, for each live build |
-| `deviations.py` | `--report <slug>`, for each live build |
-| `asbuilt.py` | `--check` |
-| `schedule.py` | its default table |
-| `open.py` | `--check` and `--summary` |
-| `packet.py`, `bare-ids.py` | none more |
+`derive_graded_commands` grades `packet.py --check <slug>` for each live build, the moved instrument's own outputs, and
+those of every instrument that loads it, directly or through another. A change to `read_asks` of `bare-ids.py` alters
+the departures report while every packet stays byte-identical, so the moved instrument's outputs alone would read a
+changed grader as the same. `packet.py` is itself a loader, and the table leaves it out because its checks are graded
+for every move.
+
+| Instrument moved | Its own outputs | Other instruments that load it, whose own outputs are graded too |
+|---|---|---|
+| `carries.py` | `--report <slug>` and `--build <slug> --exit`, for each live build | `deviations.py`, `asbuilt.py`, `open.py` |
+| `deviations.py` | `--report <slug>`, for each live build | `asbuilt.py`, `open.py` |
+| `asbuilt.py` | `--check` | `open.py` |
+| `schedule.py` | its default table | `open.py` |
+| `bare-ids.py` | its plain run and `--opened` | `deviations.py`, `asbuilt.py`, `open.py` |
+| `packet.py` | the packet checks alone | `open.py` |
+| `open.py` | `--check` and `--summary` | none |
 
 At most four commands run at once, and each has at most 1200 seconds (PINNED, the constant `COMPARE_SECONDS`). The
 design record chose half that. In a scratch clone at base, on a loaded node, two graded commands came too near it, and
@@ -177,12 +193,15 @@ phase two from running phase one's compiled module. Its stdout and stderr go to 
 a pipe, because a grandchild holding a pipe outlives the limit. At the limit the child's whole process tree is ended
 by `run_tree_kill`, loaded from `tools/lib/run_tree_kill.py`.
 
-An outcome is the exit code, stdout, stderr and, for `packet.py --check`, the bytes of the packet it wrote. A pair is
+An outcome is the exit code, stdout, stderr and, for `packet.py --check`, the bytes of the packet it wrote. Each graded
+command declares the exits that mean it measured something, and the opening of what it then prints. `open.py` and
+`schedule.py` print a refusal on stdout and exit 1, so only a declared answer tells a refusal from a report. A pair is
 UNMEASURED when either side has any of these, and never reads as the same:
 
 - the time limit reached, or a traceback on stderr;
-- exit 2, the code these instruments give when they measured nothing;
+- an exit the command does not declare, which exit 2 always is;
 - a nonzero exit with an empty stdout;
+- a stdout that does not start with the declared opening;
 - a `packet.py --check` that left no packet file, so two equal refusals are not a match.
 
 A worktree that will not add, or a pinned blob the object store lacks, leaves every pair unmeasured.
@@ -233,10 +252,15 @@ in two versions, with a stub command table, so it costs seconds and reads none o
 1. Seed the pins file from the packets at base, by copying lines. It never takes the new blobs of `packet.py` or
    `open.py`.
 2. `git rm` the tracked packets and add the ignore line, in the same commit as the instrument's change.
-3. Render the indexes with `gen_build_index.py --write`, and the legs file with `leg_factory.py --write`. Take the
-   packets' rows off `memory/project/positional-refs.txt`, `memory/project/unpinned-facts.txt` and
-   `memory/project/record-kinds-legacy.txt`, and the removed functions' rows off
-   `memory/project/code-purpose-pending.txt`, through each list's own shrink.
+3. Render the indexes with `gen_build_index.py --write`, and the codebase map's symbols file with its own generator.
+   `leg_factory.py --write` finds the legs file already fresh, because it renders no registry prose.
+4. Take the packets' rows off `memory/project/positional-refs.txt` and `memory/project/unpinned-facts.txt` through each
+   list's own shrink.
+5. Take the packets' rows off `memory/project/record-kinds-legacy.txt` by a key match on the 22 removed packets. That is
+   418 rows (DERIVED: `git show 36c4a2ea80 -- memory/project/record-kinds-legacy.txt`). `record_kinds.py` has a seed
+   verb and no shrink, and a seed would admit rows of the day it runs.
+6. Write `memory/project/code-purpose-pending.txt`, less the removed functions' rows, from its own measure over the
+   tree this commit holds. `code_enrich.py --write` reads HEAD, which holds those functions until the commit lands.
 
 To reverse it, revert the commit: the packets return as they stood, and `--repin` at a console works again.
 
@@ -248,6 +272,11 @@ To reverse it, revert the commit: the packets return as they stood, and `--repin
 - `memory/builds/dClosedLoop/build/2026-12-23-build-PLAY-dClosedLoop-1-instrument-pins.md`, new
 - the packet path in each of the 22 chain builds (PINNED at 2199c446a0), removed
 - `memory/builds/dClosedLoop/spec/2026-10-20-spec-PLAY-dClosedLoop-1.md`, its rendered records region only
+- the `README.md` of each of those 22 chain builds (PINNED at 2199c446a0), of dClosedLoop and of this build, their
+  rendered regions only
+- `memory/LIVE.md`, `memory/backlog/TOOL.md`, `memory/map/generated/symbols.json`, `memory/views/research.md`, rendered
+- `memory/builds/aUntrackedPacket/build/2026-12-23-build-TOOL-aUntrackedPacket-1-research-repin-check.md`, the kind
+  line the build index asks of it
 - `memory/project/positional-refs.txt`, `memory/project/unpinned-facts.txt`, `memory/project/record-kinds-legacy.txt`,
   `memory/project/code-purpose-pending.txt`
 - `tools/chain-packet.py`
@@ -256,7 +285,6 @@ To reverse it, revert the commit: the packets return as they stood, and `--repin
 - `tools/check-spec-tokens.test.sh`
 - `tools/unattended/unattended.test.sh`
 - `tools/govkit/registry.toml`
-- `tools/gate-legs.json`, rendered
 
 ### Alternatives rejected
 
@@ -392,6 +420,12 @@ New arm: tools/unattended/unattended.test.sh · covers none · the packet-scope 
 - rev-1 · 2026-12-23 · initial draft, from `2026-12-23-build-TOOL-aUntrackedPacket-1-research-repin-check`. It adds to
   that design: exit 2 and a missing packet file read as unmeasured, records are appended, the time limit is doubled on
   a new measurement, `open.py#read_contract` is repaired, and `--repin` leaves the door's shortcuts.
+- rev-2 · 2026-12-23 · §4 · folded the five deviation records of the built unit, with no change to a scope item or a
+  criterion. Files touched, from `2026-12-23-build-TOOL-aUntrackedPacket-1-deviation-1`; Migration, from
+  `2026-12-23-build-TOOL-aUntrackedPacket-1-deviation-2`; The packet, from
+  `2026-12-23-build-TOOL-aUntrackedPacket-1-deviation-3`; The re-pin, from
+  `2026-12-23-build-TOOL-aUntrackedPacket-1-deviation-4` and
+  `2026-12-23-build-TOOL-aUntrackedPacket-1-deviation-5`.
 
 ## 10. Reuse audit
 
