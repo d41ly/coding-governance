@@ -793,10 +793,15 @@ def target_context(target: pathlib.Path, deploy: dict, eid: str, desc: dict) -> 
     if not isinstance(answers, (dict, type(None))):
         raise Refusal(f"{descriptor}: 'answers' is not a table. "
                       f"The target's answers go under `[answers]`; write that table or remove the key")
-    for key, value in (("prefix", deploy.get("prefix")), (f"kit.{eid}.prefix", per_kit.get("prefix"))):
+    # TOOL-dFurnishedOrders-52 S18: a per-entry home is graded with them, and refused where it names no directory.
+    for key, value in (("prefix", deploy.get("prefix")),
+                       *((f"kit.{eid}.{k}", per_kit.get(k)) for k in PER_KIT_PATH_TOKENS)):
         if not isinstance(value, (str, type(None))):
             raise Refusal(f"{descriptor}: '{key}' is not a string. "
-                          f"It is the directory the kits sit under; quote it or remove the key")
+                          f"It names a directory of the target; quote it or remove the key")
+        if key != "prefix" and value is not None and not value.strip("/"):
+            raise Refusal(f"{descriptor}: '{key}' is empty once its slashes are stripped. "
+                          f"It names a directory of the target; name one or remove the key")
     answers = answers or {}
     for _tbl, _label, _allowed in ((answers, "answers", ()),
                                    (per_kit, f"kit.{eid}", PER_KIT_PATH_TOKENS)):
@@ -817,7 +822,7 @@ def target_context(target: pathlib.Path, deploy: dict, eid: str, desc: dict) -> 
     # given, so an adopter who moves a whole kit family says it once.
     _kit = per_kit.get("kit")
     kit = (demand_safe_token(f"kit.{eid}.kit", _kit.strip("/"), f"entry '{eid}'")
-           if isinstance(_kit, str) and _kit else f"{prefix}/{eid}")
+           if _kit else f"{prefix}/{eid}")
     ctx: dict[str, str] = {
         "prefix": prefix,
         "kit_id": eid,
@@ -837,6 +842,11 @@ def target_context(target: pathlib.Path, deploy: dict, eid: str, desc: dict) -> 
             _todo += _v
         elif isinstance(_v, str):
             named.update(TOKEN_RX.findall(_v))
+    for _label, _tbl in (("answers", answers), (f"kit.{eid}", per_kit)):
+        for k, v in _tbl.items():
+            if k in named and not isinstance(v, str):
+                raise Refusal(f"{descriptor}: '{_label}.{k}' is not a string. "
+                              f"Entry '{eid}' names it as `{{{k}}}`; quote it or remove the key")
     for k, v in answers.items():
         if isinstance(v, str) and k in named:
             ctx[k] = demand_safe_token(f"answers.{k}", v, f"entry '{eid}'", prose=True)

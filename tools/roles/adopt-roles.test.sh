@@ -6169,7 +6169,9 @@ check_arm "arm 74 37 AC8 no subprocess call of the kit outside its self-test run
 # ----             (TOOL-dFurnishedOrders-49 AC5), staged by a `sleeps.py` that exits before writing. A pid that is not
 # ----             the runner's own `Popen` pid, and a child already ended before the raise, each fail it under a
 # ----             `DEAD PROBE` name of its own; a `run_tree_kill` that does nothing fails it as `ended: False`
-# ----             (TOOL-dFurnishedOrders-51 AC2)
+# ----             (TOOL-dFurnishedOrders-51 AC2). It keeps what came back of the kill path, `taskkill` on Windows, then
+# ----             `reap` and `return`, and names the first one missing; a stub that ended with no pid is given 5 s, not
+# ----             the whole bound (TOOL-dFurnishedOrders-52 AC5 AC10). Its failing case: a wait that raises every time
 # ---- The failing case, owed at the close: `run_slot_reader` of the kit's `roles_lib.py` given back a `subprocess.run`
 # ---- with `capture_output`, under which pipes, lingers and cut print 0. WHAT IT DOES NOT CHECK: that the sleeper of
 # ---- `lingers` is ended; it outlives the arm by its own sleep, its working directory outside the fixture.
@@ -6220,31 +6222,40 @@ say("handed", got == (text, None), got)
 
 (fx / "sleeps.py").write_text("import os, sys, time\nwith open(sys.argv[1] + \"~\", \"w\", encoding=\"utf-8\") as f:\n    f.write(str(os.getpid()))\n"
                               "os.replace(sys.argv[1] + \"~\", sys.argv[1])\ntime.sleep(60)\n", encoding="utf-8", newline="\n")
-pid, held, landed = fx / "sleeps.pid", [], subprocess.Popen.wait
+pid, held, back, landed, kill = fx / "sleeps.pid", [], [], subprocess.Popen.wait, lib.run_tree_kill
 def interrupt(self, timeout=None):   # the first wait, the child the runner started; every later one is the landed wait
     if held:
-        return landed(self, timeout)
+        got = landed(self, timeout)
+        back.append("reap" if self is held[0] else "taskkill")
+        return got
     held.append(self)
     end = time.monotonic() + 45
     while not pid.exists() and time.monotonic() < end:
+        if self.poll() is not None:   # an ended stub writes nothing more; its helper may, so it is given 5 s
+            end = min(end, time.monotonic() + 5)
         time.sleep(0.05)
     held.append("DEAD PROBE: stub never started" if not pid.exists() else
                 "DEAD PROBE: stub pid is not the child\u0027s pid" if int(pid.read_text(encoding="utf-8")) != self.pid else
                 "DEAD PROBE: stub pid %d not live before the interrupt" % self.pid if self.poll() is not None else "")
     raise KeyboardInterrupt
-subprocess.Popen.wait = interrupt
+def run_kill(proc):
+    kill(proc)
+    back.append("return")
+subprocess.Popen.wait, lib.run_tree_kill = interrupt, run_kill
 try:
     got = lib.run_bounded([sys.executable, str(fx / "sleeps.py"), str(pid)], str(fx), 90)
 except KeyboardInterrupt:
     got = "interrupted"
 finally:
-    subprocess.Popen.wait = landed
+    subprocess.Popen.wait, lib.run_tree_kill = landed, kill
 end = time.monotonic() + 15
 while held[0].poll() is None and time.monotonic() < end:
     time.sleep(0.05)
 ended = held[0].poll() is not None
 held[0].kill()   # a red run leaves no sleeper
-say("interrupt", got == "interrupted" and not held[1] and ended, held[1] or (got, "ended: %s" % ended))
+lost = [step for step in ["taskkill"][:os.name == "nt"] + ["reap", "return"] if step not in back]
+say("interrupt", got == "interrupted" and not held[1] and ended and not lost,
+    held[1] or (got, "ended: %s" % ended, *["kill path stopped before %s" % step for step in lost[:1]]))
 ' "$FX" "$FX/$FXK" "$FXK" 2>&1); A75=${A75//$'\r'/}
 check_arm "arm 75 AC1 no read of the kit but scan_bash's and a self-test's takes its output through a pipe" \
    "$([ "$_rc75" = 0 ] && [[ $A75 == *'pipes 1'* ]] && echo 1 || echo 0)"
