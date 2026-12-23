@@ -1,6 +1,6 @@
 # TOOL-aPunctualDriver-1 — a wake renews its own due claim and ends the turn
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 1 · closes TOOL-aCountedHours-8
+**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 1 · closes TOOL-aCountedHours-8
 
 <!-- gen:spec-records -->
 

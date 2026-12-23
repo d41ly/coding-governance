@@ -48,15 +48,15 @@ ids TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aP
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aPunctualDriver-1 — a wake renews its own due claim and ends the turn](spec/2026-12-23-spec-TOOL-aPunctualDriver-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
-| [TOOL-aPunctualDriver-2 — a dispatch writes the orientation card's route where the card does not route its build](spec/2026-12-23-spec-TOOL-aPunctualDriver-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-aPunctualDriver-1 — a wake renews its own due claim and ends the turn](spec/2026-12-23-spec-TOOL-aPunctualDriver-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-23 |
+| [TOOL-aPunctualDriver-2 — a dispatch writes the orientation card's route where the card does not route its build](spec/2026-12-23-spec-TOOL-aPunctualDriver-2.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
 | [TOOL-aPunctualDriver-3 — a full resume names what main changed under the build's own folder](spec/2026-12-23-spec-TOOL-aPunctualDriver-3.md) | 3 | 2 | SPECCED | rev-1 | 2026-12-23 |
 | [TOOL-aPunctualDriver-4 — a new policy key is graded for its reader at its own unit, and preflight lists the owner-only writes](spec/2026-12-23-spec-TOOL-aPunctualDriver-4.md) | 4 | 2 | SPECCED | rev-1 | 2026-12-23 |
 | [TOOL-aPunctualDriver-5 — `--settle` takes a hand-off whose product is on main, though the record's own commit is not](spec/2026-12-23-spec-TOOL-aPunctualDriver-5.md) | 5 | 2 | SPECCED | rev-1 | 2026-12-23 |
 | [TOOL-aPunctualDriver-6 — forked and deferred specs are named before the spec commit, and a deferred one is refused early](spec/2026-12-23-spec-TOOL-aPunctualDriver-6.md) | 6 | 2 | SPECCED | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 24 bound to this build, across 3 record folder(s).
+Records: 26 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -89,7 +89,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-aPunctualDriver-4-question.md`, `2026-12-23-prompt-TOOL-aPunctualDriver-4-4-spec-writer.md` and 16 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-aPunctualDriver-4-question.md`, `2026-12-23-prompt-TOOL-aPunctualDriver-4-4-spec-writer.md` and 18 more under prompts/ |
 | deviation | `2026-12-23-build-TOOL-aPunctualDriver-1-deviation-1.md` |
 | widen | `2026-12-23-build-TOOL-aPunctualDriver-1-widen-1.md` |
 | research | `2026-12-23-build-TOOL-aPunctualDriver-4-research-owner-only-keys.md`, `2026-12-23-build-TOOL-aPunctualDriver-2-research-card-and-deferred.md` and 1 more under build/ |
