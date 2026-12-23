@@ -63,7 +63,7 @@ triage are recorded under `prompts/`.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 11 unit(s) · node d · opened 2026-12-23 · streams tooling
+**Build status:** INPROGRESS · 11 unit(s) · node d · opened 2026-12-23 · streams tooling
 ids TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11
 
 <!-- gen:build-units -->
@@ -72,7 +72,7 @@ ids TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShel
 | [TOOL-dMendedShelf-1 — the shell-write scan reads comments, escapes and here-strings before it pairs quotes](spec/2026-12-23-spec-TOOL-dMendedShelf-1.md) | 1 | 2 | CLOSED | rev-3 | 2026-12-23 |
 | [TOOL-dMendedShelf-10 — the tier2-review prompts keep the tokens their readers join on, and the suite reaches its floor](spec/2026-12-23-spec-TOOL-dMendedShelf-10.md) | 1 | 2 | SPECCED | rev-2 | 2026-12-23 |
 | [TOOL-dMendedShelf-11 — the foreign-prefix parity suite declares every row that runs whole](spec/2026-12-23-spec-TOOL-dMendedShelf-11.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
-| [TOOL-dMendedShelf-3 — the check-wiring self-test's red arms re-grounded on the shipped fragments and the receipt resolver](spec/2026-12-23-spec-TOOL-dMendedShelf-3.md) | 1 | 2 | SPECCED | rev-2 | 2026-12-23 |
+| [TOOL-dMendedShelf-3 — the check-wiring self-test's red arms re-grounded on the shipped fragments and the receipt resolver](spec/2026-12-23-spec-TOOL-dMendedShelf-3.md) | 1 | 2 | INPROGRESS | rev-2 | 2026-12-23 |
 | [TOOL-dMendedShelf-4 — the govkit self-test's fragment-wiring fixture creates the directory it copies into](spec/2026-12-23-spec-TOOL-dMendedShelf-4.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dMendedShelf-5 — a counted pin's upgrade step makes the home directory its seed needs](spec/2026-12-23-spec-TOOL-dMendedShelf-5.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dMendedShelf-6 — the map's JS comment strip reads strings, and the remedy arm reads the README rule as built](spec/2026-12-23-spec-TOOL-dMendedShelf-6.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-23 |
