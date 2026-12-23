@@ -36,5 +36,10 @@ driver. Each break below was staged in a copy of the driver:
 Called directly over a small repository, the function also refused a witness that does not resolve, a missing one, and a merged commit with no
 parent. It named a changed file whose name holds a space and an accent as the file is named.
 
-What this does not check: the suite's own run, and a second replay of the real record of dLinkedLibrary, which the spec's own replay covers for
-the prototype and in another order of the tests.
+**The real record, replayed on the built code by the main session.** A scratch clone stood at the hand-off `b632733a` of dLinkedLibrary, and its
+only remote was a local bare repository with main at `1cea4b4b`. `unattended.sh --settle dLinkedLibrary` exited 0, wrote `phase: LANDED`,
+`landed-by: attended` and `landed-derived: 1cea4b4b 1cea4b4b`, touched no other line, and left HEAD where it was.
+It took 526 s at full machine load (PINNED 2026-12-23), against the 3 minutes the spec gives. The claim write did not complete there: the
+checkout's own `gov_record.py` is older than the `door` verb this driver calls.
+
+What this does not check: the suite's own run.

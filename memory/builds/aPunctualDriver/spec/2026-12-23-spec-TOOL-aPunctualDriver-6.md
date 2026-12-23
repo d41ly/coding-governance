@@ -1,6 +1,6 @@
 # TOOL-aPunctualDriver-6 — forked and deferred specs are named before the spec commit, and a deferred one is refused early
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 6
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 6
 
 <!-- gen:spec-records -->
 
