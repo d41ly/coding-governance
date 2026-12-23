@@ -46,17 +46,17 @@ moved out of a checker's directory shows only its new path, and a red the move c
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 2 unit(s) · node d · opened 2026-12-24 · streams tooling
+**Build status:** CLOSED · 2 unit(s) · node d · opened 2026-12-24 · streams tooling
 ids TOOL-dPlumbTally-1 TOOL-dPlumbTally-2
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-dPlumbTally-1 — the pass-time spawn-idiom scan measures a touched file as the bar's own run of that row does](spec/2026-12-24-spec-TOOL-dPlumbTally-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-24 |
-| [TOOL-dPlumbTally-2 — the red attribution's changed paths name both sides of a rename](spec/2026-12-24-spec-TOOL-dPlumbTally-2.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-24 |
+| [TOOL-dPlumbTally-2 — the red attribution's changed paths name both sides of a rename](spec/2026-12-24-spec-TOOL-dPlumbTally-2.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 3 bound to this build, across 3 record folder(s).
+Records: 5 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -86,7 +86,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-24-prompt-TOOL-dPlumbTally-1-brief.md` |
-| widen | `2026-12-24-build-TOOL-dPlumbTally-1-widen-1.md` |
-| logs | `2026-12-24-build-TOOL-dPlumbTally-1-acceptance-ledger.md` |
+| widen | `2026-12-24-build-TOOL-dPlumbTally-2-widen-2.md`, `2026-12-24-build-TOOL-dPlumbTally-1-widen-1.md` |
+| logs | `2026-12-24-build-TOOL-dPlumbTally-2-acceptance-ledger.md`, `2026-12-24-build-TOOL-dPlumbTally-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/dPlumbTally/card` |
 <!-- /gen:build-routes -->

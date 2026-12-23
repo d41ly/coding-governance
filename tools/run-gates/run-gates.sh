@@ -5778,7 +5778,9 @@ run_attribution() {
   # runner without it writes `block` on every row: deny by default, never a guessed table.
   ATTR_VERDICT_LIB=0
   [ -f "$KITDIR/lib-verdict.sh" ] && . "$KITDIR/lib-verdict.sh" && ATTR_VERDICT_LIB=1
-  if [ -z "$ATTR_WHY_ALL" ] && ! ATTR_CHG=$(git diff --name-only "$ATTR_RSHA" -- 2>/dev/null); then
+  # `--no-renames`, so both names of a moved file print (TOOL-dPlumbTally-2 S1): a file moved out of a
+  # comparator is listed at its path at R. The reason stands above the diff that fills `base.moved`.
+  if [ -z "$ATTR_WHY_ALL" ] && ! ATTR_CHG=$(git diff --name-only --no-renames "$ATTR_RSHA" -- 2>/dev/null); then
     ATTR_WHY_ALL="the diff between R and this tree could not be read"
   fi
   if [ -z "$ATTR_WHY_ALL" ]; then

@@ -1,11 +1,13 @@
 # TOOL-dPlumbTally-2 — the red attribution's changed paths name both sides of a rename
 
-**Status:** INPROGRESS · rev-1 · 2026-12-24 · node d · Tier-2 · base 1142b3cb · streams tooling · order 2
+**Status:** CLOSED · rev-1 · 2026-12-24 · node d · Tier-2 · base 1142b3cb · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-dPlumbTally-2-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dPlumbTally-2-acceptance-ledger.md) | journal | — |
+| [2026-12-24-build-TOOL-dPlumbTally-2-widen-2.md](../build/2026-12-24-build-TOOL-dPlumbTally-2-widen-2.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dPlumbTally-1-brief.md](../prompts/2026-12-24-prompt-TOOL-dPlumbTally-1-brief.md) | research | TOOL-dPlumbTally-1 |
 
 <!-- /gen:spec-records -->
