@@ -1,6 +1,6 @@
 # TOOL-dMendedShelf-10 — the tier2-review prompts keep the tokens their readers join on, and the suite reaches its floor
 
-**Status:** INPROGRESS · rev-3 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aTetheredBrood-32 TOOL-dBoundRoles-105
+**Status:** CLOSED · rev-3 · 2026-12-24 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aTetheredBrood-32 TOOL-dBoundRoles-105
 
 <!-- gen:spec-records -->
 
@@ -10,6 +10,11 @@
 | [2026-12-23-build-TOOL-dMendedShelf-10-deviation-21.md](../build/2026-12-23-build-TOOL-dMendedShelf-10-deviation-21.md) | deviation | — |
 | [2026-12-23-build-TOOL-dMendedShelf-10-deviation-22.md](../build/2026-12-23-build-TOOL-dMendedShelf-10-deviation-22.md) | deviation | — |
 | [2026-12-23-build-TOOL-dMendedShelf-10-deviation-23.md](../build/2026-12-23-build-TOOL-dMendedShelf-10-deviation-23.md) | deviation | — |
+| [2026-12-24-build-TOOL-dMendedShelf-10-change-1.md](../build/2026-12-24-build-TOOL-dMendedShelf-10-change-1.md) | change | — |
+| [2026-12-24-build-TOOL-dMendedShelf-10-change-2.md](../build/2026-12-24-build-TOOL-dMendedShelf-10-change-2.md) | change | — |
+| [2026-12-24-build-TOOL-dMendedShelf-10-change-3.md](../build/2026-12-24-build-TOOL-dMendedShelf-10-change-3.md) | change | — |
+| [2026-12-24-build-TOOL-dMendedShelf-10-change-4.md](../build/2026-12-24-build-TOOL-dMendedShelf-10-change-4.md) | change | — |
+| [2026-12-24-build-TOOL-dMendedShelf-10-deviation-31.md](../build/2026-12-24-build-TOOL-dMendedShelf-10-deviation-31.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md) | research | TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-11 |
 | [2026-12-23-prompt-TOOL-dMendedShelf-10-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-10-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-10-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-10-2-spec-writer.md) | log | — |
