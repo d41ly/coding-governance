@@ -6,11 +6,15 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-dUncutBrief-1-agent-ledger.md](../build/2026-12-24-build-TOOL-dUncutBrief-1-agent-ledger.md) | log | TOOL-dUncutBrief-1 |
+| [2026-12-24-build-TOOL-dUncutBrief-1-seen-red.md](../build/2026-12-24-build-TOOL-dUncutBrief-1-seen-red.md) | log | TOOL-dUncutBrief-1 |
 | [2026-12-24-build-TOOL-dUncutBrief-2-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dUncutBrief-2-1-acceptance-ledger.md) | log | — |
 | [2026-12-24-build-TOOL-dUncutBrief-2-deviation-2.md](../build/2026-12-24-build-TOOL-dUncutBrief-2-deviation-2.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dUncutBrief-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dUncutBrief-1-brief.md) | research | TOOL-dUncutBrief-1 |
 | [2026-12-23-prompt-TOOL-dUncutBrief-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dUncutBrief-2-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dUncutBrief-2-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dUncutBrief-2-2-spec-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dUncutBrief-2-fold.md](../prompts/2026-12-24-prompt-TOOL-dUncutBrief-2-fold.md) | research | — |
+| [2026-12-24-review-TOOL-dUncutBrief-1-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-dUncutBrief-1-diff-review-round1.md) | diff-review | TOOL-dUncutBrief-1 |
 
 <!-- /gen:spec-records -->
 
