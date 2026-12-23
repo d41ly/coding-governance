@@ -597,7 +597,7 @@ posting a `confirmed` to `tFix` and then to `tTwo`, and its take-over a `changed
 naming in `after` the message to `tTwo`, so `tFix`'s own rows cannot place its `confirmed`: `tFix`'s and
 `tTwo`'s B4 each acknowledge both their rows over the chain read of every message the parent wrote, its
 chain line printing that read and `tFix`'s rows alone apart, then that sent read's four rows, each
-`acked`, and `build:fy`'s sent read refused; and the six over `notify.owner`: `notify-micro`,
+`acked`, and the sent read of the sender's `build:` address refused; and the six over `notify.owner`: `notify-micro`,
 `notify-park-landing`, `notify-every` and `notify-park-only`, B4 under that value, `NOTIFY_SETS`
 committing it and `notify-micro` none, then a park and a landing run through `progress`, each printing
 `loop: fixture · progress <n>`, the progress lines the three printed, `notify-shape`, an `AGENTS.md`

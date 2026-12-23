@@ -667,11 +667,11 @@ def check_claim_plant(case, top, seen, bad):
         if not log or "overlap: " not in log[0][1]:
             bad.append("the claim body holds no overlap: key: %r" % (log[0][1][-200:] if log else ""))
     elif case == "mail-held":   # KICK-dKeptSession-5 AC12: an open question holds the first move, named
-        from loop_transition import render_fixture_mail
+        from loop_transition import FX_SENDER, render_fixture_mail
         from placement import write_fixture_gov_ref
         mid = "a1b2c3d4e5f6"
-        write_fixture_gov_ref(root, "refs/gov/mail/fy/z/s-other",
-                              render_fixture_mail("fy", mid, "build:%s" % slug, "question", "a question before the claim"))
+        write_fixture_gov_ref(root, "refs/gov/mail/%s/z/s-other" % FX_SENDER,
+                              render_fixture_mail(FX_SENDER, mid, "build:%s" % slug, "question", "a question before the claim"))
         got = run_entry()
         check("held", got, 1, "claim held — %s · mail open %s" % (slug, mid))
         if "Gov-Transition" in run_fixture_git(root, "log", "-1", "--format=%B"):
