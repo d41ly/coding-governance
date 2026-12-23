@@ -1,6 +1,6 @@
 # Brief — dMendedMail: the loop kit's held reds and three mail-path defects
 
-**Serves:** research TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11
+**Serves:** research TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 TOOL-dMendedMail-15
 
 ## The prompt
 
@@ -31,18 +31,28 @@ and fix three mail-path defects, each re-observed at `e0f261ed`.
 5. TOOL-dMendedMail-5 — the item-kind plant `repo-input-produced` owes `1 joined` over the whole
    composition; gov's own rows now join 3 more. Closes TOOL-dQuietDisk-45.
 6. TOOL-dMendedMail-6 — seven rows of `tools/loop/termination-pending.txt` name landed builds, so
-   `termination.py check` exits 1 after a green self-test. Closes TOOL-dPlacedRequest-110.
+   `termination.py check` exits 1 after a green self-test. Each wait or cycle they name still holds, so
+   each row is deleted only once units 12 to 15 declare its bound. Closes TOOL-dPlacedRequest-110.
 7. TOOL-dMendedMail-7 — the guard fixtures' merges need a git identity the CI runner lacks (exit 128);
    the fixture pins its own. Closes TOOL-dTrackedAtlas-14.
-8. TOOL-dMendedMail-8 — the placement suite is killed at its 284s bound on the runner with no output:
+8. TOOL-dMendedMail-8 — the placement suite is killed at its 284s bound (run 51049694464) with no output:
    its kill made attributable, its ceiling repriced from a reading. Closes TOOL-aTetheredBrood-28,
    TOOL-dBoundRoles-101.
 9. TOOL-dMendedMail-9 — `write_mail_post` refuses a post with no `CLAUDE_CODE_SESSION_ID`, so the node
    tick cannot post: a declared non-session sender for the tick. Closes KICK-dKeptSession-92.
 10. TOOL-dMendedMail-10 — the act joins `derive_message_id` as its ninth field. Closes
     TOOL-dWellOiledMachine-131.
-11. TOOL-dMendedMail-11 — the transition `notify-shape` plant reds on the `progress —` shape the
-    fixture's charter spells against the renderer's. Advances TOOL-aTetheredBrood-27, TOOL-dBoundRoles-98.
+11. TOOL-dMendedMail-11 — retired WONTDO before its build: the transition `notify-shape` plant is a
+    negative control that owes exit 1 and prints it. The kickoff triage read its exit as a failure.
+12. TOOL-dMendedMail-12 — `item.build.ratify` in `tools/loop/loop.toml` waits on the owner with no
+    `deadline`: it declares `policy.run.owner-deadline` and an `on-deadline` outcome, as its siblings do.
+    Advances TOOL-dPlacedRequest-110.
+13. TOOL-dMendedMail-13 — build row B19 re-enters `paused` from `paused`: its `from` names every open
+    state but `paused`, once its readers are checked. Advances TOOL-dPlacedRequest-110.
+14. TOOL-dMendedMail-14 — the review cycle `item.review.dispose` to `item.review.fold` and back has no
+    counted bound: gov's definition declares one. Advances TOOL-dPlacedRequest-110, TOOL-dLandedOwners-5.
+15. TOOL-dMendedMail-15 — the four test cycles through `item.test.verdict` and `item.test.route` repeat
+    on contention, which draws no budget: one declared rule bounds them. Advances TOOL-dPlacedRequest-110.
 
 ### Acceptance
 Each plant named above, re-run alone, exits and prints as its suite owes: `python
@@ -82,3 +92,9 @@ message id act ninth field.
 
 Asked: Ready — say go and I'll start, or adjust any field.
 Answer: Go
+
+Asked: Should I go on with the unit 9 and 10 spawns and decide unit 6 myself?
+Answer: Go on, decide unit 6
+Decided (agent, 2026-12-23, on that answer): unit 6's forks F1 to F4 each take option (a), the bound
+declared at its cause, by units 12 to 15. Teaching the check to skip a landed row was refused: it turns
+the leg green over a live unbounded cycle, against the owner's 2026-11-19 ruling in TOOL-dLandedOwners-5.

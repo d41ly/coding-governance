@@ -384,11 +384,11 @@ Cite ids, never line numbers.
 | [TOOL-aTetheredBrood-19](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-26 | THE GIT BASH READER DIES OF SIGHUP ON THIS NODE, AND THE LEAK SHAPES… |
 | [TOOL-aTetheredBrood-25](../builds/aTetheredBrood/BACKLOG.md) | OPEN | MED | — | 2026-11-27 | THE MAP'S ANCHOR CHECK READS HEAD WHILE A MERGE IS CONCLUDED.… |
 | [TOOL-aTetheredBrood-26](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite instruction units selftest red at a9dcf939 on the daily… |
-| [TOOL-aTetheredBrood-27](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite loop transition record red at a9dcf939 on the daily… |
-| [TOOL-aTetheredBrood-28](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite loop placement fixtures red at a9dcf939 on the daily… |
+| [TOOL-aTetheredBrood-27](../builds/aTetheredBrood/BACKLOG.md) | SPECCED | HIGH | TOOL-dMendedMail-1 | 2026-11-27 | held red: suite loop transition record red at a9dcf939 on the daily… |
+| [TOOL-aTetheredBrood-28](../builds/aTetheredBrood/BACKLOG.md) | SPECCED | HIGH | TOOL-dMendedMail-8 | 2026-11-27 | held red: suite loop placement fixtures red at a9dcf939 on the daily… |
 | [TOOL-aTetheredBrood-29](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite loop probe fixtures red at a9dcf939 on the daily held… |
-| [TOOL-aTetheredBrood-30](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite loop position fixtures red at a9dcf939 on the daily… |
-| [TOOL-aTetheredBrood-31](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite loop claim fixtures red at a9dcf939 on the daily held… |
+| [TOOL-aTetheredBrood-30](../builds/aTetheredBrood/BACKLOG.md) | SPECCED | HIGH | TOOL-dMendedMail-1 | 2026-11-27 | held red: suite loop position fixtures red at a9dcf939 on the daily… |
+| [TOOL-aTetheredBrood-31](../builds/aTetheredBrood/BACKLOG.md) | SPECCED | HIGH | TOOL-dMendedMail-1 | 2026-11-27 | held red: suite loop claim fixtures red at a9dcf939 on the daily held… |
 | [TOOL-aTetheredBrood-32](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite tier2-review self-test red at a9dcf939 on the daily… |
 | [TOOL-aTetheredBrood-33](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite tags bundle selftest red at a9dcf939 on the daily held… |
 | [TOOL-aTetheredBrood-34](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite unattended stop-guard selftest red at a9dcf939 on the… |
@@ -497,11 +497,11 @@ Cite ids, never line numbers.
 | [TOOL-dBoundRoles-73](../builds/dBoundRoles/BACKLOG.md) | DEFERRED | LOW | TOOL-dFurnishedOrders-19 | 2026-10-26 | THE PER-ORDER RETURN SCHEMA IS HANDED IN A CIRCLE. TOOL-dBoundRoles-5… |
 | [TOOL-dBoundRoles-94](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-24 | THE SHELL-WRITE SCAN PAIRS QUOTES BEFORE IT BLANKS COMMENTS.… |
 | [TOOL-dBoundRoles-97](../builds/dBoundRoles/BACKLOG.md) | OPEN | MED | — | 2026-11-23 | (filed on main by TOOL-dTotalRecall-17 S7 as TOOL-dBoundRoles-77, an id… |
-| [TOOL-dBoundRoles-98](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite loop transition record red at 9dcc07a9 on the daily… |
-| [TOOL-dBoundRoles-99](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite loop claim fixtures red at 9dcc07a9 on the daily held… |
+| [TOOL-dBoundRoles-98](../builds/dBoundRoles/BACKLOG.md) | SPECCED | HIGH | TOOL-dMendedMail-1 | 2026-11-29 | held red: suite loop transition record red at 9dcc07a9 on the daily… |
+| [TOOL-dBoundRoles-99](../builds/dBoundRoles/BACKLOG.md) | SPECCED | HIGH | TOOL-dMendedMail-3 | 2026-11-29 | held red: suite loop claim fixtures red at 9dcc07a9 on the daily held… |
 | [TOOL-dBoundRoles-100](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite loop probe fixtures red at 9dcc07a9 on the daily held… |
-| [TOOL-dBoundRoles-101](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite loop placement fixtures red at 9dcc07a9 on the daily… |
-| [TOOL-dBoundRoles-102](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite loop position fixtures red at 9dcc07a9 on the daily… |
+| [TOOL-dBoundRoles-101](../builds/dBoundRoles/BACKLOG.md) | SPECCED | HIGH | TOOL-dMendedMail-8 | 2026-11-29 | held red: suite loop placement fixtures red at 9dcc07a9 on the daily… |
+| [TOOL-dBoundRoles-102](../builds/dBoundRoles/BACKLOG.md) | SPECCED | HIGH | TOOL-dMendedMail-1 | 2026-11-29 | held red: suite loop position fixtures red at 9dcc07a9 on the daily… |
 | [TOOL-dBoundRoles-103](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite instruction units selftest red at 9dcc07a9 on the daily… |
 | [TOOL-dBoundRoles-104](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite tags bundle selftest red at 9dcc07a9 on the daily held… |
 | [TOOL-dBoundRoles-105](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite tier2-review self-test red at 9dcc07a9 on the daily… |
@@ -650,7 +650,7 @@ Cite ids, never line numbers.
 | [TOOL-dIndexedDesign-29](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-20 | 2026-10-28 | ROW F6 READS NO FEATURE-LEVEL RE-ENTRY. TOOL-dDeclaredLoop-13's row F6… |
 | [TOOL-dIndexedDesign-30](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-20 | 2026-10-28 | TWO DECLARED-DIRECTION CLASSIFIERS. PLAY-dOrderedCharter-36 S5 specs a… |
 | [TOOL-dIndexedDesign-54](../builds/dIndexedDesign/BACKLOG.md) | OPEN | MED | — | 2026-11-22 | THE CODE RECORD IS NOT BUILT. TOOL-dIndexedDesign-16 cites… |
-| [TOOL-dLandedOwners-5](../builds/dLandedOwners/BACKLOG.md) | OPEN | MED | — | 2026-11-19 | DDECLAREDLOOP'S PENDING REVIEW CYCLE ROW READS STALE NOW THAT ITS BUILD… |
+| [TOOL-dLandedOwners-5](../builds/dLandedOwners/BACKLOG.md) | SPECCED | MED | TOOL-dMendedMail-14 | 2026-11-19 | DDECLAREDLOOP'S PENDING REVIEW CYCLE ROW READS STALE NOW THAT ITS BUILD… |
 | [TOOL-dLightToll-7](../builds/dLightToll/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | THE CLOSING REVIEW'S FOUR MEDIUMS, BATCHED. Round 1 of the closing diff… |
 | [TOOL-dLinkedLibrary-27](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | A REUSE ENTRY BESIDE ITS DOSSIER IS NO OVERLAY PART.… |
 | [TOOL-dLinkedLibrary-28](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | THE HOUSE INDEX HAS TWO SPECCED HOMES. TOOL-aScoutedSeam-1 S10 specs a… |
@@ -707,7 +707,7 @@ Cite ids, never line numbers.
 | [TOOL-dPlacedRequest-103](../builds/dPlacedRequest/BACKLOG.md) | OPEN | LOW | — | 2026-11-20 | THE CLASS budget-row-not-remeasured-after-added-arms EARNED A GATE AT… |
 | [TOOL-dPlacedRequest-105](../builds/dPlacedRequest/BACKLOG.md) | OPEN | LOW | — | 2026-11-20 | THE CLASS fixture-passes-by-finding-nothing EARNED A GATE AT ITS SECOND… |
 | [TOOL-dPlacedRequest-109](../builds/dPlacedRequest/BACKLOG.md) | OPEN | MED | — | 2026-11-21 | THE SCRATCH-GUARD FLOOR SITS BELOW THE ROWS IT GUARDS.… |
-| [TOOL-dPlacedRequest-110](../builds/dPlacedRequest/BACKLOG.md) | OPEN | HIGH | — | 2026-11-21 | held red: suite loop termination red at a0ae4dca on the daily held job,… |
+| [TOOL-dPlacedRequest-110](../builds/dPlacedRequest/BACKLOG.md) | SPECCED | HIGH | TOOL-dMendedMail-12 | 2026-11-21 | held red: suite loop termination red at a0ae4dca on the daily held job,… |
 | [TOOL-dPlacedRequest-111](../builds/dPlacedRequest/BACKLOG.md) | OPEN | LOW | — | 2026-11-21 | THE GOV CANARY GUARDS THE PRE-PUSH HOOK. TOOL-dWitnessedBar-73 S6 put… |
 | [TOOL-dPolishedVitrine-3](../builds/dPolishedVitrine/BACKLOG.md) | OPEN | — | — | 2026-09-12 | tools/memory-recall/adopt-memory-recall.sh probes for the settings… |
 | [TOOL-dPolishedVitrine-4](../builds/dPolishedVitrine/BACKLOG.md) | OPEN | — | — | 2026-09-12 | derive_gate_runner in tools/playbook/render_playbook.py tries four… |
@@ -738,8 +738,8 @@ Cite ids, never line numbers.
 | [TOOL-dQuietDisk-42](../builds/dQuietDisk/BACKLOG.md) | OPEN | HIGH | — | 2026-11-23 | held red: suite check-arms selftest red at 35d0dc3f on the daily held… |
 | [TOOL-dQuietDisk-43](../builds/dQuietDisk/BACKLOG.md) | OPEN | HIGH | — | 2026-11-23 | held red: suite loop splice check red at 35d0dc3f on the daily held… |
 | [TOOL-dQuietDisk-44](../builds/dQuietDisk/BACKLOG.md) | OPEN | HIGH | — | 2026-11-23 | held red: suite dead-path carriers self-test red at 35d0dc3f on the… |
-| [TOOL-dQuietDisk-45](../builds/dQuietDisk/BACKLOG.md) | OPEN | HIGH | — | 2026-11-23 | held red: suite loop item kind red at 35d0dc3f on the daily held job,… |
-| [TOOL-dQuietDisk-46](../builds/dQuietDisk/BACKLOG.md) | OPEN | HIGH | — | 2026-11-23 | held red: suite loop budget fixtures red at 35d0dc3f on the daily held… |
+| [TOOL-dQuietDisk-45](../builds/dQuietDisk/BACKLOG.md) | SPECCED | HIGH | TOOL-dMendedMail-5 | 2026-11-23 | held red: suite loop item kind red at 35d0dc3f on the daily held job,… |
+| [TOOL-dQuietDisk-46](../builds/dQuietDisk/BACKLOG.md) | SPECCED | HIGH | TOOL-dMendedMail-4 | 2026-11-23 | held red: suite loop budget fixtures red at 35d0dc3f on the daily held… |
 | [TOOL-dQuietDisk-47](../builds/dQuietDisk/BACKLOG.md) | OPEN | HIGH | — | 2026-11-23 | held red: suite branch-guard self-test red at 35d0dc3f on the daily… |
 | [TOOL-dQuietDisk-48](../builds/dQuietDisk/BACKLOG.md) | OPEN | HIGH | — | 2026-11-23 | held red: suite drift-audit selftest red at 35d0dc3f on the daily held… |
 | [TOOL-dQuietDisk-49](../builds/dQuietDisk/BACKLOG.md) | OPEN | HIGH | — | 2026-11-23 | held red: suite roles adopter self-test red at 35d0dc3f on the daily… |
@@ -853,7 +853,7 @@ Cite ids, never line numbers.
 | [TOOL-dTracedLedger-2](../builds/dTracedLedger/BACKLOG.md) | OPEN | MED | — | 2026-10-14 | aSparedSpawn's owner: memory hygiene check 23 is red at origin/main… |
 | [TOOL-dTracedLedger-3](../builds/dTracedLedger/BACKLOG.md) | OPEN | MED | — | 2026-10-14 | aOrientedCast's owner: memory hygiene check 23 is red at origin/main… |
 | [TOOL-dTrackedAtlas-13](../builds/dTrackedAtlas/BACKLOG.md) | OPEN | HIGH | — | 2026-11-19 | held red: suite pre-push run-log line red at 9e21ac76 on the daily held… |
-| [TOOL-dTrackedAtlas-14](../builds/dTrackedAtlas/BACKLOG.md) | OPEN | HIGH | — | 2026-11-19 | held red: suite loop guard fixtures red at 9e21ac76 on the daily held… |
+| [TOOL-dTrackedAtlas-14](../builds/dTrackedAtlas/BACKLOG.md) | SPECCED | HIGH | TOOL-dMendedMail-7 | 2026-11-19 | held red: suite loop guard fixtures red at 9e21ac76 on the daily held… |
 | [TOOL-dTrackedAtlas-15](../builds/dTrackedAtlas/BACKLOG.md) | OPEN | HIGH | — | 2026-11-19 | held red: suite unattended brief-recorded selftest red at 9e21ac76 on… |
 | [TOOL-dTrackedAtlas-16](../builds/dTrackedAtlas/BACKLOG.md) | OPEN | HIGH | — | 2026-11-19 | held red: suite unattended pass-order selftest red at 9e21ac76 on the… |
 | [TOOL-dTrackedAtlas-17](../builds/dTrackedAtlas/BACKLOG.md) | OPEN | HIGH | — | 2026-11-19 | held red: suite unattended pass-tree selftest red at 9e21ac76 on the… |
@@ -882,7 +882,7 @@ Cite ids, never line numbers.
 | [TOOL-dWellOiledMachine-128](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-11-03 | THE PERIOD KEY HAS NO MONTH AND NO LANDING COUNT. derive_period knows… |
 | [TOOL-dWellOiledMachine-129](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-11-03 | TWO STALL AND LOOP CLASSES HAVE NO WRITER. cl-dClosedLoop-0473 trends… |
 | [TOOL-dWellOiledMachine-130](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | LOW | — | 2026-11-21 | THE GOV CANARY GUARDS THE PRE-PUSH HOOK. TOOL-dWitnessedBar-73 S6 put… |
-| [TOOL-dWellOiledMachine-131](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | HIGH | — | 2026-11-23 | THE ACT IS THE NINTH FIELD OF derive_message_id. The act joins… |
+| [TOOL-dWellOiledMachine-131](../builds/dWellOiledMachine/BACKLOG.md) | SPECCED | HIGH | TOOL-dMendedMail-10 | 2026-11-23 | THE ACT IS THE NINTH FIELD OF derive_message_id. The act joins… |
 | [TOOL-dWellOiledMachine-961](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-11-23 | TOOL-dTotalRecall-17's map replay lost on recall, so no map is built:… |
 | [TOOL-dWellOiledMachine-963](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | LOW | — | 2026-12-05 | SIXTEEN HOOKS HAVE NO DERIVABLE PURPOSE. purposes.py review… |
 | [TOOL-dWellOiledMachine-983](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | TOOL-dWellOiledMachine-43'S FOUR PACKS ARE BUILT BUT NOT WIRED.… |
@@ -893,7 +893,7 @@ Cite ids, never line numbers.
 | [TOOL-dWellOiledMachine-989](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | A CLOSED SPEC NAMING THE FILE ITS UNIT DELETED REDS ONE SPEC-TOKEN JOIN… |
 | [TOOL-dWellOiledMachine-1014](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | HIGH | — | 2026-12-20 | THREE PUSHED COMMITS OF THIS RUN ARE REFUSED BY ROUTED-COMMITS AT THE… |
 | [TOOL-dWellOiledMachine-1017](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | ARM 36 OF THE ROLES SUITE REDS ON MAIN. Run at 4ee3c0113 and on this… |
-| [TOOL-dWellOiledMachine-1018](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | HIGH | — | 2026-12-20 | FOUR MAIL CASES OF THE POSITION SUITE RED ON MAIN.… |
+| [TOOL-dWellOiledMachine-1018](../builds/dWellOiledMachine/BACKLOG.md) | SPECCED | HIGH | TOOL-dMendedMail-1 | 2026-12-20 | FOUR MAIL CASES OF THE POSITION SUITE RED ON MAIN.… |
 | [TOOL-dWellOiledMachine-1020](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | ONE RESUME TICK OUTLASTS ITS OWN CADENCE. resume-tick.sh --dry-run over… |
 | [TOOL-dWitnessedBar-31](../builds/dWitnessedBar/BACKLOG.md) | DEFERRED | MED | TOOL-dWitnessedBar-28 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dWitnessedBar-32](../builds/dWitnessedBar/BACKLOG.md) | OPEN | LOW | — | 2026-10-25 | THE enforces EDGE ROW OMITS principle. PLAY-dOrderedCharter-7 S2 admits… |
