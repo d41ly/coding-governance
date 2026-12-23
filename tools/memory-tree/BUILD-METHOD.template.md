@@ -32,7 +32,7 @@ closed forks.
 
 ## M2 — The spec set — decompose, detect, classify, act
 
-**Decompose first**, before anything is classified: **one mechanism per spec**, a review's minors batch (M4) excepted. A separate document, gate, adopter
+**Decompose first**, before anything is classified: **one mechanism per spec**, a spec audit's minors batch (M4) excepted. A separate document, gate, adopter
 or generated artifact is a separate unit with its own id and spec. Two mechanisms in one spec make a "unit built"
 pass unreviewable — the closing diff cannot tell which half a finding lands on.
 Grouping asks into one unit is written ONLY as that unit's `closes` list.
@@ -42,7 +42,7 @@ Grouping asks into one unit is written ONLY as that unit's `closes` list.
 answers "which ids exist", never "which units are planned", and a planned unit cannot be added to it by hand. A unit's spec is the file under `spec/` whose status header carries the id. Shape, tiers and sub-spec form are
 `{{MEMORY_ROOT}}/TEMPLATE-SPEC.md`. Rebuild the roster after any fork resolution that adds a unit.
 
-**Classify, first match wins.** Write it into the build README's BUILD-LEVEL RULES slot before acting on it — a canon closes the HEADING set, never slot bodies, so this needs no slot of its own.
+**Classify, first match wins.** Write it into the build README's BUILD-LEVEL RULES slot before acting on it — a canon closes the HEADING set, never slot bodies, so this needs no slot.
 
 1. **MISSING** — no conforming spec carries the id.
 2. **THIN** — Scope, Acceptance criteria or Gates is empty, a placeholder, or names nothing observable.
@@ -122,33 +122,32 @@ seems owed goes to the wrap-up. **Which**, once declared: every spec with no rev
 by anything but that review's own fold or its disposal's sibling edit — or that you authored this run, is unreviewed.
 
 **The harness needs a DECLARED subject.** `tier2-review.js` audits a spec only when the call names the spec kind,
-spelled in its own `args` header. Undeclared, it acquires a diff and primes code-shaped lenses, so calling a spec
-reviewed by that run is false.
+spelled in its own `args` header. Undeclared, it acquires a diff and primes code-shaped lenses, so no spec
+is reviewed by it.
 
 **Run it as a `Workflow` script, not as direct `Agent` spawns.** The direct-spawn budget is keyed per PROMPT TURN
-and an unattended run has no next prompt to reset it: three specs audited directly exhaust it mid-set and the rest
-are refused with nobody reading. Agents inside a `Workflow` sidechain are not counted. Shape and caps:
-{{REVIEW_PROTOCOL}}, **read there.**
+and an unattended run has no next prompt to reset it: three direct audits exhaust it mid-set. Agents
+inside a `Workflow` sidechain are not counted. Shape and caps: {{REVIEW_PROTOCOL}}.
 
 **Lenses: 3–5, primed with the mandate, the overview and the spec format.** The catalogue is `SPEC_LENSES` in
 `{{TOOL_ROOT}}workflows/tier2-review.js`.
 Lenses probe read-only: no write under the repo, temp files in the run's scratch, commands bounded, no bar or suite.
 
 **Record it** under `{{MEMORY_ROOT}}/builds/<slug>/reviews/` per `{{MEMORY_ROOT}}/HYGIENE.md` check 5's filename grammar, opening with
-the literal line `## Verdict: CLEAN` — or `CLEAN WITH FIXES`, or `BLOCKED`. Older records lack it; write it, M9
+the literal line `## Verdict: CLEAN` — or `CLEAN WITH FIXES`, or `BLOCKED`. M9
 derives from it. **Carry the binding line** check 21 requires —
 `**Serves:** spec-audit <each id you reviewed>@rev-<the revision you read>` — what makes "unreviewed" answerable from the tree.
 Grammar: `{{MEMORY_ROOT}}/HYGIENE.md`, "Record bindings". **Fold fixes into the spec** (rev bump + §9 line) on a round that is not an exit, then
 re-invoke; **STOP** once a synthesis pass calls the design clean; the exit disposes what stands.
 
-**A BLOCKED verdict has a disposition.** A SPEC subject takes `review.design.rounds` rounds (protocol §8) and exits BOUNDED; the DIFF review converges: a round re-arms only on a count STRICTLY SMALLER than the round before, never merely "changed" (2, 1, 2 satisfies that forever). **At a DIFF exit every CONFIRMED finding is DISPOSED BY SEVERITY, on CONVERGED too**: a BLOCKER or HIGH is PROMOTED to a unit whose mechanism closes it, audited as a SPEC; a MEDIUM or LOW is PROMOTED too, batched into ONE unit naming them all — TWO only when they split into two disjoint write sets by M6, so both build concurrently; never one per minor (`review.findings` can change that count; `review.unverified` routes an unverified finding). None is parked, waived, retired, re-reviewed or **folded** (owner: DIFF 2026-10-04). That batch is the one unit M2's one-mechanism rule admits; its exit records the counts the unattended verbs name. **Folding a round's own fixes does not re-arm the loop** — the fold is what the next round measures.
+**A BLOCKED verdict has a disposition.** A SPEC subject takes `review.design.rounds` rounds (protocol §8) and exits BOUNDED; the DIFF review converges: a round re-arms only on a count STRICTLY SMALLER than the round before, never merely "changed" (2, 1, 2 satisfies that forever). **At a DIFF exit every CONFIRMED finding is DISPOSED BY SEVERITY, on CONVERGED too**: a BLOCKER is PROMOTED to a unit whose mechanism closes it; everything below it is repaired in ONE fix pass before the round is recorded (owner, 2026-12-22). **A FIX PASS**, also the route of any repair of a just-built unit, takes no spec: a brief naming each finding, the unit back at INPROGRESS, a commit with its `Pass:` trailer, a deviation record where the repair departs from the spec. What it cannot repair is an ask in the build's `BACKLOG.md`; `review.unverified` routes an unverified finding. None is parked, waived or retired; the verbs guide states the counts. Scope that lands on main later joins a later build. **A fix does not re-arm the loop** — the next round measures it.
 
-**A SPEC exit disposes by NATURE, severity apart** (owner, 2026-11-01), on the outstanding count and never the verdict word. A finding NEEDS A NEW MECHANISM when its fix adds a document, gate, adopter, generated artifact, verb or write path no unit's Scope names; every other finding is LOCAL. A LOCAL finding, a BLOCKER too, folds at the disposal into each spec it touches: rev bump and a revision-log line naming the record and the finding. A NEW MECHANISM finding is PROMOTED as at a DIFF exit. A repair unit corrects an UNBUILT sibling's spec itself, rev bump and revision-log line naming the repair and the record; a CLOSED spec stays frozen, and its correction is a new unit on top.
+**A SPEC exit disposes by NATURE, severity apart** (owner, 2026-11-01), on the outstanding count and never the verdict word. A finding NEEDS A NEW MECHANISM when its fix adds a document, gate, adopter, generated artifact, verb or write path no unit's Scope names; every other finding is LOCAL. A LOCAL finding, a BLOCKER too, folds at the disposal into each spec it touches: rev bump and a revision-log line naming the record and the finding. A NEW MECHANISM finding is PROMOTED: a BLOCKER or HIGH to its own unit, the rest batched into ONE, TWO over disjoint write sets (`review.findings` can change that count). A repair unit corrects an UNBUILT sibling's spec itself, rev bump and revision-log line naming the repair and the record; a CLOSED spec stays frozen, and its correction is a new unit on top.
 
 **The CHAIN stops on a derived verdict.** Each generation is a FRESH subject, so no round bound bounds a chain. `--chain-verdict`, reading only what `--record-round` recorded and the roster, answers in this order: a live roster spec no round audited and this round did not promote, or one of the previous round's promotions and BLOCKER-or-HIGH folds this round did not audit, audit it with the last step's set; no BLOCKER or HIGH and nothing promoted, STOP; from round 2, every BLOCKER's and HIGH's specs inside the previous round's promotions and BLOCKER-or-HIGH folds, STOP, this round's disposal still running, its promotions built from their specs as written and, where `specs-audited` is owed, closed under a recorded override of it; at `review.spec-audit.chain-ceiling` rounds, HOLD for the owner; otherwise audit what this round promoted or folded for a BLOCKER or HIGH.
 
-**CONVERGED is terminal for its subject, rev bumps included**: a blocker confirmed on it afterwards — in the
-fold text, say — takes the severity rule's disposition on the DIFF review, the nature rule's through the chain on a SPEC subject, and never another round; `--review`
+**CONVERGED is terminal for its subject, rev bumps included**: a blocker confirmed on it afterwards
+takes the severity rule's disposition on the DIFF review, the nature rule's through the chain on a SPEC subject, and never another round; `--review`
 refuses the round and names this route.
 
 ## M5 — Recall and reuse
@@ -265,7 +264,7 @@ Its output is a lens brief, not a report filed after. Then ONE adversarial revie
 BASE (an immutable sha, never a moving ref) to the tip; round N>1 from round N-1's RECORDED TIP, so it reads the
 FOLD that round introduced instead of re-reading fixes, and passes the blockers that fold fixed as `priorFindings`.
 The harness refuses a base that is not a sha once the round is above 1. Per-pass reviews do not substitute: they
-re-scan overlapping code and never see the seam between two passes.
+never see the seam between two passes.
 
 ```
 Workflow { scriptPath: '{{TOOL_ROOT}}workflows/tier2-review.js',
@@ -280,7 +279,7 @@ recording grammar before the next gate run**, or check 5 reds on a free-named fi
 `diff-review`, not a `spec-audit`: give it `**Serves:** diff-review <every id in the diff>` and do not let it stand
 in for the per-spec pass M4 owns — the two answer different questions and only one of them is about a design.
 
-Fix every blocker, and ONLY blockers: highs, mediums and lows carry to the exit, where M4 promotes them. Then re-review the FIX, not the diff again. A blocker unfixable inside the mandate's scope defers
+Below a blocker, fix in one pass, then record the round; a blocker is a unit, built where M4 promotes them. Then re-review the FIX, not the diff again. A blocker unfixable inside the mandate's scope defers
 its unit against an ask, never a waiver, and the unit does not close. Left-shift every confirmed finding — a regression gate, or a
 `{{MEMORY_ROOT}}/gotchas/` class when the class cannot be gated; a finding fixed and not left-shifted returns.
 

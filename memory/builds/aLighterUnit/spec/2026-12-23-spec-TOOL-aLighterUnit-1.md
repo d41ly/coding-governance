@@ -6,6 +6,9 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-aLighterUnit-1-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aLighterUnit-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-aLighterUnit-1-deviation-1.md](../build/2026-12-23-build-TOOL-aLighterUnit-1-deviation-1.md) | deviation | — |
+| [2026-12-23-build-TOOL-aLighterUnit-1-deviation-2.md](../build/2026-12-23-build-TOOL-aLighterUnit-1-deviation-2.md) | deviation | — |
 | [2026-12-23-build-TOOL-aLighterUnit-1-research-four-designs.md](../build/2026-12-23-build-TOOL-aLighterUnit-1-research-four-designs.md) | research | TOOL-aLighterUnit-2 TOOL-aLighterUnit-3 TOOL-aLighterUnit-4 |
 | [2026-12-23-prompt-TOOL-aLighterUnit-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-1-2-researcher.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-1-2-researcher.md) | log | — |

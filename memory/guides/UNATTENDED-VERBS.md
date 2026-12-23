@@ -371,11 +371,13 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   subject, spec subjects included, the round REQUIRES `--highs <n>` and `--minors <n>`, the confirmed
   HIGH and MEDIUM-plus-LOW findings standing at the exit, and writes them before the disposition.
   The build slug, and a spec subject before `SPEC_FOLD_CUTOFF` or under a blank one, write
-  `blockers <b> · <EXIT> · highs <h> · minors <m>[ · disposition promote]`. Owner rulings of
-  2026-10-04 for the closing diff review, the build-slug subject, and of 2026-10-05 for a spec
-  subject before that cutoff: every finding such an exit confirms is promoted, one unit per BLOCKER
-  and HIGH and the MEDIUMs and LOWs batched into one unit, two only across disjoint write sets. So
-  `promote` is the ONLY value such an exit can record. It is REQUIRED whenever anything stood,
+  `blockers <b> · <EXIT> · highs <h> · minors <m>[ · disposition promote]`. On the closing diff
+  review, the build-slug subject, a BLOCKER alone is promoted (owner, 2026-12-22): one fix pass
+  repairs everything below it, or the run files it as an ask, before this call, so what stands is
+  `--highs 0 --minors 0`. On a spec subject before that cutoff every finding is promoted (owner,
+  2026-10-05), one unit per BLOCKER and HIGH and the MEDIUMs and LOWs batched into one unit, two
+  only across disjoint write sets. `promote` is the ONLY value either exit can record. It is
+  REQUIRED whenever anything stood,
   "because every confirmed finding there is promoted", and refused when nothing did, since it
   "promotes nothing, and the gate would read the row as owing a unit". `fold` is refused there, which
   "folds nothing: every confirmed finding is promoted, the MEDIUMs and LOWs batched into one unit or
@@ -1420,6 +1422,9 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   and survives M3's vetoes joins this build now through `--rescope --act add`. One failing the first
   two clauses, or tripping a veto, is an ask filed in this build, and the run goes on. A BLOCKER
   between you and your own landing is a discovery.
+  Scope that lands on the default branch during the build, an ask or a ruling, is no discovery: it
+  joins a later build. A repair of a unit this build has just built is a fix pass of that unit, not
+  a new one (M4).
 - **A playbook you FOLLOW is not one you may edit**: `--propose <slug> --item "<amendment>" --step
   "<step>" --reason "<what provoked it>"`. Nothing blocks on a proposal, `--status` counts them
   apart, and one amendment against two steps is two rows.
@@ -1574,17 +1579,19 @@ is `CLEAN`, `CLEAN WITH FIXES` or `BLOCKED`; `--blockers` is THIS round's confir
 state it answers (the rule is M4 and M8; the verb entry above states the recording):
 
 - **CONVERGING** — strictly smaller than the round before. Fold and go again: on a SPEC subject the
-  fold fixes what that round confirmed and only the exit promotes; on the closing diff review it
-  fixes BLOCKERS only, and the rest carries to the exit (M8).
-- **CONVERGED** — zero blockers; its confirmed highs, mediums and lows are still disposed, by
-  severity on the closing diff review and a spec subject before `SPEC_FOLD_CUTOFF`, and by nature
-  past it, as **BOUNDED** states. The round records `--highs` and `--minors` on every subject, and
-  `--disposition promote` whenever anything stood, a spec subject past the cutoff recording the
-  disposition its `--folded` and `--promoted` derive instead.
-- **NON-CONVERGENT** — the count did not shrink. The loop STOPS and every CONFIRMED finding is
-  DISPOSED BY SEVERITY: a BLOCKER or HIGH becomes a UNIT whose mechanism closes it, specced, audited
-  as a SPEC, built and closed; a MEDIUM or LOW is PROMOTED too, batched as the
-  paragraph below states. Never folded, parked, waived, RETIRED or re-reviewed — a promoted unit
+  fold fixes what that round confirmed and only the exit promotes; on the closing diff review
+  one fix pass repairs everything below a BLOCKER before the round is recorded, each BLOCKER is
+  built as a unit of its own, and the next round reads both (M8).
+- **CONVERGED** — zero blockers. On the closing diff review its highs, mediums and lows are already
+  repaired or filed. On a spec subject they are still disposed, by severity before
+  `SPEC_FOLD_CUTOFF` and by nature past it, as **BOUNDED** states. The round records `--highs` and
+  `--minors` on every subject, and `--disposition promote` whenever anything stood, a spec subject
+  past the cutoff recording the disposition its `--folded` and `--promoted` derive instead.
+- **NON-CONVERGENT** — the count did not shrink, and the loop STOPS. On the closing diff review each
+  BLOCKER still standing becomes a UNIT whose mechanism closes it, specced, built and closed. On a
+  spec subject before `SPEC_FOLD_CUTOFF` every CONFIRMED finding is DISPOSED BY SEVERITY: a BLOCKER
+  or HIGH becomes such a UNIT, audited as a SPEC; a MEDIUM or LOW is PROMOTED too, batched. A
+  promoted finding is never parked, waived, RETIRED or re-reviewed — a promoted unit
   flipped to `WONTDO` would satisfy both the promotion count and `build-complete` — and never
   DEFERRED to be carried forward, except once by a spec run: `build-complete` carries a unit the
   run added only from a spec run whose `--rescope --act add` row stands, and the build run after it
@@ -1605,17 +1612,21 @@ state it answers (the rule is M4 and M8; the verb entry above states the recordi
   record it in the build README. A chain's `review.spec-audit.chain-ceiling` is another bound, which
   HOLDs a chain of subjects for the owner and is a `--chain-verdict` word, never this state.
 
-**The closing diff review's exit promotes EVERY confirmed finding, and COUNTS them** (owner ruling of
-2026-10-04, and of 2026-10-05 for a spec subject before `SPEC_FOLD_CUTOFF`): a unit per BLOCKER and
-HIGH, the MEDIUMs and LOWs batched into ONE unit, TWO only across disjoint write sets by M6. The
-terminal round carries `--highs <H> --minors <M> --disposition promote`, refused on
-a round that is not one. On a spec subject the build harness records them itself. Otherwise derive
-both from the harness returns, never the report: on the closing diff review, per round, `<H>` adds
-that round's `highs` and `<M>` adds `confirmed - blockers - highs`, summed over every round; on a
-spec subject recorded by hand they are that exit round's `highs`, and its `confirmed - blockers -
-highs` plus every UNVERIFIED finding the disposal promoted, with no summing, because a spec round's
-fold fixes everything that round confirmed. Strictly smaller, never merely different: 2, 1, 2
-changes forever. A subject whose loop ended takes no further round.
+**The closing diff review's exit promotes its BLOCKERS alone, and COUNTS what stands** (owner,
+2026-12-22). Below a BLOCKER, one fix pass repairs the round's findings before the round is
+recorded: a pass of the unit most of them land in, two only across disjoint write sets by M6. Set
+that unit back to INPROGRESS and dispatch it with a brief naming each finding. One that needs a
+mechanism no unit's Scope names is filed as an ask in the build's `BACKLOG.md`, with its severity.
+Record every round with what it CONFIRMED: `--round-highs` its `highs`, `--round-minors` its
+`confirmed - blockers - highs`. The terminal round carries `--highs 0 --minors 0`, and
+`--disposition promote` where a BLOCKER stands, each then a unit added with `--rescope --act add`.
+Where a round with no BLOCKER is refused as a flat, bounded or ceiling exit that requires
+`--disposition promote`, record it again without `--round-highs`, and under a `review.follow-up` of
+`while-finding` without `--round-minors` too: it reads CONVERGED, and the review report keeps the
+count. On a spec subject before `SPEC_FOLD_CUTOFF` the rule of 2026-10-05 stands: a unit per BLOCKER
+and HIGH, the rest batched into ONE, TWO only across disjoint write sets. There `<H>` is that exit round's `highs`, and `<M>` its `confirmed - blockers - highs` plus every
+UNVERIFIED finding the disposal promoted, with no summing. Strictly smaller, never merely
+different: 2, 1, 2 changes forever. A subject whose loop ended takes no further round.
 
 **The count is blockers plus the round's highs, and each subject has a target** (TOOL-dDeclaredLoop-32).
 Every state above reads `blockers + round-highs` where it says blockers, and `CONVERGED` is the

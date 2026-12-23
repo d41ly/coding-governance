@@ -64,8 +64,8 @@ raises reaches you as an owner item, answered through its command.
 
 ## Stage 6 — closing-review
 
-The supervisor runs the closing review as M8 composes it, and each blocker's fix as a pass of the unit
-it lands in; this session shows `run.py <slug> --follow`.
+The supervisor runs the closing review as M8 composes it, one fix pass for everything below a
+blocker, and a unit for each blocker; this session shows `run.py <slug> --follow`.
 
 ## Stage 7 — gate-bar
 
@@ -169,9 +169,10 @@ Until `python tools/runtime/next.py <slug>` ends with `next — none · terminal
 Call `tools/workflows/tier2-review.js` as M8 composes it, adding `roles` from
 `handoff.py harness-args tier2-review`, `efforts` from
 `handoff.py stage-efforts closing-review --model <id>`,
-and beside `efforts`, `retries` from `policy.py get roles.retries`. Each blocker's fix is a pass of the unit it lands in: write
-the finding into a fix record under `prompts/`, set that unit back to INPROGRESS by the same
-status-only edit, and dispatch it with that record as `briefPath`. Then re-review the fix (M8).
+and beside `efforts`, `retries` from `policy.py get roles.retries`. One fix pass repairs everything
+below a blocker: write the findings into a fix record under `prompts/`, set the unit most of them land in back to
+INPROGRESS by the same status-only edit, and dispatch it with that record as `briefPath`. Each blocker
+becomes a unit of its own, specced and built as any other. Then re-review the fix (M8).
 Then `bash tools/run-gates/run-gates.sh`, once, after the last unit is terminal; the governing
 doc's merge-bar section decides its flags.
 

@@ -222,8 +222,8 @@ unattended: <key> answered '<value>', which is outside the closed set this drive
 
 ## What it does not change
 
-- A closing diff review still disposes by severity: every confirmed finding is promoted, a BLOCKER
-  or HIGH to a unit whose mechanism closes it, MEDIUMs and LOWs batched into one unit, two only
-  across disjoint write sets. None is parked, waived, retired, re-reviewed or folded.
+- A closing diff review still disposes by severity: a BLOCKER becomes a unit whose mechanism closes
+  it, and one fix pass with a short record and no spec repairs everything below it. What that pass
+  cannot repair is filed as an ask. None is parked, waived or retired.
 - The verdict is computed once, in the driver: the build harness renders the two commands and reads
   no set.
