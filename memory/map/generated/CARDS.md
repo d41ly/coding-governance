@@ -385,10 +385,10 @@ Unattended runs — a mandate on disk, not a block of chat
 - workflow-scripts 3: `unattended-build.js`, `unattended-unit.js`, `unit-harness-probe.js`
 - skill-engines 1: `session-kickoff`
 - rendered-skills 1: `unattended`
-- gotcha-classes 34: `reflowed-prompt-string-reads-as-a-deleted-stop.md`, `text-mode-read-eats-a-bare-cr.md`, `path-identity-compared-by-its-spelling.md`, `remedy-rewrites-the-sha-a-record-is-keyed-on.md`, `assertion-between-two-derived-values.md`
+- gotcha-classes 36: `reflowed-prompt-string-reads-as-a-deleted-stop.md`, `text-mode-read-eats-a-bare-cr.md`, `path-identity-compared-by-its-spelling.md`, `remedy-rewrites-the-sha-a-record-is-keyed-on.md`, `comment-claims-a-check-the-case-does-not-run.md`
 - guides 4
 - globs 3
-- cut 36 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 38 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## unattended-mandate
 

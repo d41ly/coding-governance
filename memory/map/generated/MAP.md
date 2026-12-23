@@ -423,7 +423,7 @@ Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · 
 | `check-format-grades-two-populations.md` | build-readme-surface |
 | `check-grades-one-layer-of-a-layered-config.md` | policy |
 | `command-guard-reads-one-spelling.md` | agent-cap |
-| `comment-claims-a-check-the-case-does-not-run.md` | memory-tree-hygiene |
+| `comment-claims-a-check-the-case-does-not-run.md` | memory-tree-hygiene, unattended |
 | `commit-time-diff-blind-to-amend.md` | memory-tree-hygiene |
 | `concurrency-is-not-a-budget.md` | baseline |
 | `concurrent-runs-are-announced-not-refused.md` | unattended-mandate |
@@ -481,7 +481,7 @@ Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · 
 | `inputs-inside-the-subjects-reach.md` | unattended |
 | `insert-after-a-key-that-occurs-twice.md` | memory-tree-hygiene |
 | `instrument-recorded-into-the-corpus-it-scans.md` | build-method |
-| `invariant-held-on-one-admission-path.md` | run-gates-turnstile |
+| `invariant-held-on-one-admission-path.md` | run-gates-turnstile, unattended |
 | `join-key-widened-by-a-shared-location.md` | runlog |
 | `kit-argument-dropped-at-an-inner-call.md` | policy |
 | `ledger-token-wrapped-across-a-line-joins-nothing.md` | memory-tree-hygiene |
