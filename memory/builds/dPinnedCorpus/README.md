@@ -73,7 +73,7 @@ Ids whose spec moved past its audited revision: none — 0 of 4 unit id(s) carry
 | the units | the units table above |
 | briefs | `2026-12-23-prompt-TOOL-dPinnedCorpus-4-6-spec-writer.md`, `2026-12-23-prompt-TOOL-dPinnedCorpus-4-5-prompt-writer.md` and 19 more under prompts/ |
 | reviews | `2026-12-23-review-TOOL-dPinnedCorpus-1-diff-review-round1.md` (CLEAN WITH FIXES) |
-| deviation | `2026-12-23-build-TOOL-dPinnedCorpus-4-deviation-1.md`, `2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-2.md` and 1 more under build/ |
+| deviation | `2026-12-23-build-TOOL-dPinnedCorpus-4-deviation-3.md`, `2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-2.md` and 1 more under build/ |
 | research | `2026-12-23-build-TOOL-dPinnedCorpus-2-baseline-probe.md` |
 | logs | `2026-12-23-build-TOOL-dPinnedCorpus-4-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-dPinnedCorpus-3-1-acceptance-ledger.md` and 3 more under build/ |
 | open asks | `BACKLOG.md`, 1 open |

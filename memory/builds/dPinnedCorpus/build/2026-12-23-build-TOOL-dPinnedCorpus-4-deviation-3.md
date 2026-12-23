@@ -1,4 +1,4 @@
-# TOOL-dPinnedCorpus-4 deviation 1 — §1 cites the build method's DIFF-exit rule by its alias row tag, after the unit's pass
+# TOOL-dPinnedCorpus-4 deviation 3 — §1 cites the build method's DIFF-exit rule by its alias row tag, after the unit's pass
 
 **Serves:** deviation TOOL-dPinnedCorpus-4
 
