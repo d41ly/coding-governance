@@ -13,7 +13,7 @@ time beside its pair and never alone. The scripts are in the record beside this 
 Counted over this machine's transcripts since 2026-11-15:
 
 - 3815 commit calls, of which 434 ended in "a gate failed".
-- 151 of those 434 named paths, and only 468 calls did. So a commit given paths failed about 32% of the time and any
+- 151 of those 434 named paths, and only 468 calls (PINNED 2026-12-22) did. So a commit given paths failed about 32% of the time and any
   other about 8.5%.
 - The index render declined 78 times because the commit named paths, and 49 times because an input was not staged.
 - The codebase map refused 105 times: 76 for stale files, 29 for fresh files that were not staged.
@@ -27,7 +27,7 @@ fix is what it prints last and what it renders.
 
 | Replay | Hook today | Hook changed |
 |---|---|---|
-| Three planted faults: prose and a typed count in a dossier, a bad record name | refused, last 8 lines name none | refused, last 4 lines name all three |
+| Three planted faults: prose and a typed count in a dossier, a bad record name | refused, last 8 lines name none | refused, last 4 lines name all three (PINNED 2026-12-23) |
 | Stale map and stale index, plain commit | not replayed | lands in one try, both renders inside, status clean |
 | The same, given paths | not replayed | the same |
 | The same, given paths, with a bad record name | not replayed | refused, one fault listed, the rendered files put back |
@@ -53,8 +53,8 @@ Clean commits, both hooks in turn. Every one passed.
 | the same, given paths | 74 (68 to 81) | 109 (105 to 114) | 2 |
 
 The change adds no leg to a clean commit, so the two differ by the machine's load. The memory hygiene leg alone, timed
-three times with the index variable set and three without, ran 36 to 64 s and 42 to 71 s. The last row is the exception. Given
-paths, the hygiene leg today reads the wrong index and grades nothing of the commit. It now grades it, and the 35 s is that check.
+three times with the index variable set and three without, ran 36 to 64 s and 42 to 71 s (PINNED 2026-12-23). The last row is the exception. Given
+paths, the hygiene leg today reads the wrong index and grades nothing of the commit. It now grades it, and the 35 s (PINNED 2026-12-23) is that check.
 
 ## Unit 2, the red-fix limits
 
@@ -62,7 +62,7 @@ paths, the hygiene leg today reads the wrong index and grades nothing of the com
 - The check at the push refused the same commit on a branch push in 4.3 s, and the remote did not move.
 - A clean branch push took 5.2 s and 6.0 s with the change, 6.8 s and 9.0 s without.
 - The last 40 red-fix commits hold none over a limit, so nothing in use today would have been refused.
-- Of the 40 commits `ROUTED_COMMIT_WAIVED` excuses, 13 are red-fix commits over a limit. Each would have been refused before
+- Of the 40 commits (PINNED 2026-12-23) `ROUTED_COMMIT_WAIVED` excuses, 13 are red-fix commits over a limit. Each would have been refused before
   its push.
 - The close: `routed_commits.py` over this tree exits 0 with no push base. With `GATE_PUSH_BASE` set to the parent of
   `e5b59e23`, one of the 13, it exits 1 and names it with limit L2. That is the gap between the two bars, and the base closes it.
