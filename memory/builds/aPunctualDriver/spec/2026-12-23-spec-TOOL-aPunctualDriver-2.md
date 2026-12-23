@@ -1,11 +1,12 @@
 # TOOL-aPunctualDriver-2 — a dispatch writes the orientation card's route where the card does not route its build
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 2 · closes TOOL-aCountedHours-7
+**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 2 · closes TOOL-aCountedHours-7
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-aPunctualDriver-1-agent-ledger.md](../build/2026-12-23-build-TOOL-aPunctualDriver-1-agent-ledger.md) | log | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-4 TOOL-aPunctualDriver-5 TOOL-aPunctualDriver-6 |
 | [2026-12-23-build-TOOL-aPunctualDriver-2-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aPunctualDriver-2-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-aPunctualDriver-2-deviation-2.md](../build/2026-12-23-build-TOOL-aPunctualDriver-2-deviation-2.md) | deviation | — |
 | [2026-12-23-build-TOOL-aPunctualDriver-2-deviation-3.md](../build/2026-12-23-build-TOOL-aPunctualDriver-2-deviation-3.md) | deviation | — |
@@ -14,6 +15,7 @@
 | [2026-12-23-build-TOOL-aPunctualDriver-2-research-card-and-deferred.md](../build/2026-12-23-build-TOOL-aPunctualDriver-2-research-card-and-deferred.md) | research | TOOL-aPunctualDriver-6 |
 | [2026-12-23-build-TOOL-aPunctualDriver-2-widen-2.md](../build/2026-12-23-build-TOOL-aPunctualDriver-2-widen-2.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md) | research | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-4 TOOL-aPunctualDriver-5 TOOL-aPunctualDriver-6 |
+| [2026-12-23-prompt-TOOL-aPunctualDriver-1-fold.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-fold.md) | research | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-4 TOOL-aPunctualDriver-5 |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-2-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-2-2-researcher.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-2-2-researcher.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-2-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-2-3-prompt-writer.md) | log | — |
@@ -115,7 +117,11 @@ gave exit 2, a `READY — none yet` card gave exit 1, and a kicked-off card took
 
 The driver's suite exports a session id, and its base fixture tracks no check script. So each dispatch arm that stands today
 would start the path resolver and print the failure line. The fixture gains a card file that routes its build for that
-session, listed in the clone's `info/exclude`. Those arms then start nothing and print what they print today.
+session, listed in the clone's `info/exclude`. The arms that dispatch `tRun` as the fixture session in the fixture tree then
+start nothing and print what they print today.
+
+One card routes one build for one session. So a dispatch of `tAskA`, one by another session and one in a linked worktree
+each add the one line that the card was not given a route. Those arms look for a named text in the output, and the added line leaves it in place.
 
 ### Inventory
 
@@ -131,6 +137,8 @@ session, listed in the clone's `info/exclude`. Those arms then start nothing and
 - `help/parallel-passes.md`
 - `memory/map/generated/symbols.json` — generated
 - `memory/project/shell-role.txt` — the driver's line count, with its widening record
+- `memory/project/code-purpose-pending.txt` — the new definitions of the suite, rendered again in a records commit after the
+  pass commit, because each row names the commit that brought its definition
 
 ### Alternatives rejected
 
@@ -168,7 +176,7 @@ INPROGRESS, and a kicked-off card of the session that `CLAUDE_CODE_SESSION_ID` n
 - **AC3** — When `--dispatch` runs with no card, with `CLAUDE_CODE_SESSION_ID` unset, with no check script in the tree, and
   with a card that reads `READY — none yet`, each run exits 0, stages its row and prints the one `was not given a route`
   line with its own reason. A card that exists keeps its bytes. A refused dispatch prints no card line.
-  Red when: the function's status reaches the verb, or a failure prints nothing.
+  Red when: a failure sets the driver's `status`, or a failure prints nothing.
 - **AC4** — When `manifest-check.sh --brief-skeleton` runs, its route comment names the build and the build with no run-state
   file. `grep -n "orientation card"` finds the new text in both verbs guides and in `help/parallel-passes.md`.
   Red when: the comment still asks for an append whenever the set of units changes, or a guide differs from its template.
@@ -180,7 +188,11 @@ The bar runs once, at the close. No pass runs a suite.
 `memory hygiene` · `lexicon naming predicates` · `unattended kit gate` · `unattended skill wiring` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `recall floor` · `recall floor arms` · `scratch-guard self-test` · `tier2-review self-test` · `kickoff-manifest ratchet` · `codebase-map coverage + freshness` · `portability (shell lines only shrink)` · `docs`
 
 New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 · a stub check script that logs its arguments and its standard input, over a card with no route, another build's route and this build's; staged by the driver at the base, then by the build comparison cut · the assertion floor up by the arm's assertions
-New arm: tools/unattended/unattended.test.sh · covers AC3 · the session unset, no script, and a stub that exits 1 with a `MANIFEST ` line; staged by the function's status returned to the verb · the assertion floor up by the arm's assertions
+New arm: tools/unattended/unattended.test.sh · covers AC3 · the session unset, no script, and a stub that exits 1 with a `MANIFEST ` line; staged by a failure that sets the driver's `status`, then by a failure that prints nothing · the assertion floor up by the arm's assertions
+
+The arms stand in a block of their own. A region 4 seam closes the block above them and opens a second one, because the suite
+bounds the length of every block. The driver exits with its own `status` and drops the status a verb returns, so a status
+returned by the function would leave the arm of AC3 green.
 
 ## 8. Open questions
 
@@ -189,6 +201,12 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-23 · §4 The suite's fixture, Files touched, §6 AC3, §7 · folds four deviation records, with no design change:
+  `2026-12-23-build-TOOL-aPunctualDriver-2-deviation-2` (the new arms stand in a block of their own),
+  `2026-12-23-build-TOOL-aPunctualDriver-2-deviation-3` (which dispatch arms still print the card line),
+  `2026-12-23-build-TOOL-aPunctualDriver-2-deviation-4` (the list of pending code purposes),
+  `2026-12-23-build-TOOL-aPunctualDriver-2-deviation-5` (what stages the failure arm).
+  The last one also made the `Red when` line of AC3 false, and that line is corrected.
 
 ## 10. Reuse audit
 

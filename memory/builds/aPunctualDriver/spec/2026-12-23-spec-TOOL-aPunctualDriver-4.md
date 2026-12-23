@@ -1,11 +1,12 @@
 # TOOL-aPunctualDriver-4 — a new policy key is graded for its reader at its own unit, and preflight lists the owner-only writes
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 4 · closes TOOL-aCountedHours-12
+**Status:** INPROGRESS · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 4 · closes TOOL-aCountedHours-12
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-aPunctualDriver-1-agent-ledger.md](../build/2026-12-23-build-TOOL-aPunctualDriver-1-agent-ledger.md) | log | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-5 TOOL-aPunctualDriver-6 |
 | [2026-12-23-build-TOOL-aPunctualDriver-4-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aPunctualDriver-4-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-aPunctualDriver-4-deviation-10.md](../build/2026-12-23-build-TOOL-aPunctualDriver-4-deviation-10.md) | deviation | — |
 | [2026-12-23-build-TOOL-aPunctualDriver-4-deviation-7.md](../build/2026-12-23-build-TOOL-aPunctualDriver-4-deviation-7.md) | deviation | — |
@@ -14,6 +15,7 @@
 | [2026-12-23-build-TOOL-aPunctualDriver-4-widen-4.md](../build/2026-12-23-build-TOOL-aPunctualDriver-4-widen-4.md) | widen | — |
 | [2026-12-23-build-TOOL-aPunctualDriver-4-widen-8.md](../build/2026-12-23-build-TOOL-aPunctualDriver-4-widen-8.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md) | research | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-5 TOOL-aPunctualDriver-6 |
+| [2026-12-23-prompt-TOOL-aPunctualDriver-1-fold.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-fold.md) | research | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-5 |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-2-researcher.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-2-researcher.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-3-prompt-writer.md) | log | — |
@@ -42,7 +44,8 @@ the pass that adds it. It also makes `--preflight` list the units whose specs ne
   key never disposes it. Observed by AC1.
 - **S3** — `policy check` becomes a fast leg. Observed by AC3.
 - **S4** — `--preflight` lists each live unit whose spec declares `.governance/policy.toml`, with the keys its Scope names, in one
-  call over all specs. Observed by AC4.
+  call over all specs. Observed by AC4. Where the build has no live unit it lists the `DEFERRED` ones the same way. AC4 stages no such
+  build, and the acceptance ledger records that case.
 - **S5** — No other output changes: a landed key's grading, `--plan` and its `start:` line stay. Observed by AC5.
 - **S6** — The policy kit's README, `help/policy.md` and the verbs guide say it. Observed by AC6.
 
@@ -116,9 +119,10 @@ A landed key keeps its text, `<key> (owner <o>, landed at <sha8>) has no reader`
 
 ### The fast leg
 
-`pass_leg` is derived and never typed. The leg has 10 recorded reds (PINNED 2026-12-23) and lacks only its cost row. The builder
-times the leg's command alone, records it with `GOV_NODE=a python tools/run-gates/derive-ceilings.py --write --observed 'policy check=<seconds>' --how '<how>'`,
-then runs `python tools/run-gates/pass_legs.py --apply`.
+`pass_leg` is derived and never typed. The leg has 10 recorded reds (PINNED 2026-12-23) and lacks only its cost row. The pass
+commit holds neither that row nor the field, because the scratch guard refuses the leg's command to a builder. The main session times
+the command alone over that commit, records it with `GOV_NODE=a python tools/run-gates/derive-ceilings.py --write --observed 'policy check=<seconds>' --how '<how>'`,
+runs `python tools/run-gates/pass_legs.py --apply`, and stamps the kickoff manifest again.
 
 The 28 fast legs sum to 551.3 s of a 600 s budget (PINNED 2026-12-23). At 13, 33 and 48 s the rule selects the leg and drops none. At
 60 s it selects the leg and drops `hook destinations` (PINNED 2026-12-23). A reading above 48.7 s is recorded as a deviation.
@@ -127,7 +131,9 @@ The 28 fast legs sum to 551.3 s of a 600 s budget (PINNED 2026-12-23). At 13, 33
 
 `print_owner_writes <slug>` runs in `verb_preflight`, right before the `preflight OK` line, after every write.
 
-1. It takes the build's tracked specs that are not `CLOSED`, `WONTDO` or `DEFERRED`, by `load_spec_facts`.
+1. It takes the build's tracked specs that are not `CLOSED`, `WONTDO` or `DEFERRED`, by `load_spec_facts`. Where the build has none,
+   it takes the `DEFERRED` ones, because a spec run leaves every unit so for the build run after it. A `DEFERRED` spec beside a live
+   one is left out.
 2. It hands them all to one `read_start_writes` call, and keeps those whose words hold `.governance/policy.toml`.
 3. One awk over the kept specs reads the backticked words of the Scope section that are shaped as a key: lower-case segments joined
    by dots, a segment free to be `*` or `<name>`, and the last one no file suffix.
@@ -136,13 +142,15 @@ The 28 fast legs sum to 551.3 s of a 600 s budget (PINNED 2026-12-23). At 13, 33
 unattended: preflight — owner-only write: <unit> declares .governance/policy.toml and names <key> <key>
 unattended: preflight — owner-only writes: the owner commits that file from a terminal, unless policy-file.guard as landed opens it to a run
 unattended: preflight — owner-only writes: none of <n> live spec(s) declares .governance/policy.toml
+unattended: preflight — owner-only writes: none of <n> DEFERRED spec(s), none being live, declares .governance/policy.toml
 unattended: preflight — owner-only writes: unreadable: <why>
 ```
 
-The second line follows the first kind. A unit that names no key prints `names no key`. No form moves the exit code.
+The second line follows the first kind. The count line has two forms, and the one that says `DEFERRED` is printed where no spec is live
+and the `DEFERRED` ones were read. A unit that names no key prints `names no key`. No form moves the exit code.
 
-A probe read the 91 specs of dLinkedLibrary at `1f80ac2362` in 1.1 s (PINNED 2026-12-23). It listed unit 52 alone, with both keys of
-the case and three more words shaped as a key.
+A probe read the 91 specs of dLinkedLibrary at `1f80ac2362`, all of them `DEFERRED`, in 1.1 s (PINNED 2026-12-23). It listed
+unit 52 alone, with both keys of the case and three more words shaped as a key.
 
 It does not see a unit with no spec yet, a spec that leaves the file undeclared or declares only a directory above it, or a key named
 outside the Scope section. It may name a dotted word that is no key. S1 catches what the list misses.
@@ -260,6 +268,11 @@ New arm: tools/unattended/unattended.test.sh · covers AC4 AC5 · the three-spec
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft, from `2026-12-23-build-TOOL-aPunctualDriver-4-research-owner-only-keys`.
+- rev-2 · 2026-12-23 · §2 S4, §4 The fast leg, The list at preflight · folds three deviation records, with no design change of its own:
+  `2026-12-23-build-TOOL-aPunctualDriver-4-deviation-7` (with no live spec the list reads the `DEFERRED` ones),
+  `2026-12-23-build-TOOL-aPunctualDriver-4-deviation-8` (the main session writes the cost row and the field),
+  `2026-12-23-build-TOOL-aPunctualDriver-4-deviation-10` (the second form of the count line).
+  The first one also made S4 false, since S4 named live units alone, and S4 is corrected.
 
 ## 10. Reuse audit
 

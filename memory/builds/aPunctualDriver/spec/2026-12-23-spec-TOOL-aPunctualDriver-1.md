@@ -1,12 +1,13 @@
 # TOOL-aPunctualDriver-1 — a wake renews its own due claim and ends the turn
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 1 · closes TOOL-aCountedHours-8
+**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 1 · closes TOOL-aCountedHours-8
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-aPunctualDriver-1-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aPunctualDriver-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-aPunctualDriver-1-agent-ledger.md](../build/2026-12-23-build-TOOL-aPunctualDriver-1-agent-ledger.md) | log | TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-4 TOOL-aPunctualDriver-5 TOOL-aPunctualDriver-6 |
 | [2026-12-23-build-TOOL-aPunctualDriver-1-deviation-1.md](../build/2026-12-23-build-TOOL-aPunctualDriver-1-deviation-1.md) | deviation | — |
 | [2026-12-23-build-TOOL-aPunctualDriver-1-research-wake-and-main.md](../build/2026-12-23-build-TOOL-aPunctualDriver-1-research-wake-and-main.md) | research | TOOL-aPunctualDriver-3 |
 | [2026-12-23-build-TOOL-aPunctualDriver-1-widen-1.md](../build/2026-12-23-build-TOOL-aPunctualDriver-1-widen-1.md) | widen | — |
@@ -16,7 +17,11 @@
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-4-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-5-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-6-builder.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-6-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-aPunctualDriver-1-7-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-7-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aPunctualDriver-1-8-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-8-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aPunctualDriver-1-9-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-9-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md) | research | TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-4 TOOL-aPunctualDriver-5 TOOL-aPunctualDriver-6 |
+| [2026-12-23-prompt-TOOL-aPunctualDriver-1-fold.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-fold.md) | research | TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-4 TOOL-aPunctualDriver-5 |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-question.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-question.md) | research | TOOL-aPunctualDriver-3 |
 | [2026-12-23-review-TOOL-aPunctualDriver-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aPunctualDriver-1-diff-review-round1.md) | diff-review | TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-4 TOOL-aPunctualDriver-5 TOOL-aPunctualDriver-6 |
 
@@ -116,7 +121,9 @@ The record `2026-12-23-build-TOOL-aPunctualDriver-1-research-wake-and-main` ran 
 
 The probes run over a scratch repository under `%TEMP%` with a short path, a bare remote and `RUN_CLAIMS` on. The fixture
 holds a live run and one registered task with a fresh heartbeat. Its claim is due: absent, or older than a quarter of a low
-`RESUME_STALE_BOUND`.
+`RESUME_STALE_BOUND`. In the probes and in both arms of section 7 the fixture also binds its session through the binding
+store, and runs as a user the fleet names. Without a binding the record door refuses the claim write, and a correct wake
+reads `FULL · claim`.
 
 - **AC1** — When `unattended.sh --wake <slug> --keepalive-id <id>` runs over the fixture, it prints one line, `HEALTHY`, and
   exits 0. `git ls-remote` on the bare remote shows that the claim ref moved. The run-state file's hash and
@@ -152,6 +159,8 @@ New arm: tools/unattended/unattended.test.sh · covers AC3 · the existing `clai
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-23 · §6 · folds one deviation record, with no design change:
+  `2026-12-23-build-TOOL-aPunctualDriver-1-deviation-1` (the fixture binds its session and runs as a fleet user).
 
 ## 10. Reuse audit
 

@@ -1,16 +1,18 @@
 # TOOL-aPunctualDriver-3 — a full resume names what main changed under the build's own folder
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 3 · closes TOOL-aCountedHours-19
+**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 3 · closes TOOL-aCountedHours-19
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-aPunctualDriver-1-agent-ledger.md](../build/2026-12-23-build-TOOL-aPunctualDriver-1-agent-ledger.md) | log | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-4 TOOL-aPunctualDriver-5 TOOL-aPunctualDriver-6 |
 | [2026-12-23-build-TOOL-aPunctualDriver-1-research-wake-and-main.md](../build/2026-12-23-build-TOOL-aPunctualDriver-1-research-wake-and-main.md) | research | TOOL-aPunctualDriver-1 |
 | [2026-12-23-build-TOOL-aPunctualDriver-3-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aPunctualDriver-3-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-aPunctualDriver-3-deviation-6.md](../build/2026-12-23-build-TOOL-aPunctualDriver-3-deviation-6.md) | deviation | — |
 | [2026-12-23-build-TOOL-aPunctualDriver-3-widen-3.md](../build/2026-12-23-build-TOOL-aPunctualDriver-3-widen-3.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md) | research | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-4 TOOL-aPunctualDriver-5 TOOL-aPunctualDriver-6 |
+| [2026-12-23-prompt-TOOL-aPunctualDriver-1-fold.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-fold.md) | research | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-4 TOOL-aPunctualDriver-5 |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-question.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-question.md) | research | TOOL-aPunctualDriver-1 |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-3-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-3-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-3-2-builder.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-3-2-builder.md) | log | — |
@@ -124,6 +126,8 @@ The comment in `verb_resume` that says this driver never fetches is corrected: i
 - `help/idle-wake.md` — a short section on what a full resume adds
 - `memory/map/generated/symbols.json` — generated
 - `memory/project/shell-role.txt` — the driver's line count, with its widening record
+- `memory/project/code-purpose-pending.txt` — the new definitions of the suite, rendered again in a records commit after the
+  pass commit, because each row names the commit that brought its definition
 
 ### Alternatives rejected
 
@@ -191,6 +195,8 @@ New arm: tools/unattended/unattended.test.sh · covers AC4 · the origin's path 
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-23 · §4 Files touched · folds one deviation record, with no design change:
+  `2026-12-23-build-TOOL-aPunctualDriver-3-deviation-6` (the list of pending code purposes).
 
 ## 10. Reuse audit
 

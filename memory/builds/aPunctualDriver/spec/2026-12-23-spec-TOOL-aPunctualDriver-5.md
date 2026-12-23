@@ -1,16 +1,18 @@
 # TOOL-aPunctualDriver-5 — `--settle` takes a hand-off whose product is on main, though the record's own commit is not
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 5
+**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 5
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-aPunctualDriver-1-agent-ledger.md](../build/2026-12-23-build-TOOL-aPunctualDriver-1-agent-ledger.md) | log | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-4 TOOL-aPunctualDriver-6 |
 | [2026-12-23-build-TOOL-aPunctualDriver-4-research-owner-only-keys.md](../build/2026-12-23-build-TOOL-aPunctualDriver-4-research-owner-only-keys.md) | research | TOOL-aPunctualDriver-4 |
 | [2026-12-23-build-TOOL-aPunctualDriver-5-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aPunctualDriver-5-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-aPunctualDriver-5-deviation-9.md](../build/2026-12-23-build-TOOL-aPunctualDriver-5-deviation-9.md) | deviation | — |
 | [2026-12-23-build-TOOL-aPunctualDriver-5-widen-5.md](../build/2026-12-23-build-TOOL-aPunctualDriver-5-widen-5.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md) | research | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-4 TOOL-aPunctualDriver-6 |
+| [2026-12-23-prompt-TOOL-aPunctualDriver-1-fold.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-fold.md) | research | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-4 |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-question.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-question.md) | research | TOOL-aPunctualDriver-4 |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-5-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-5-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-5-2-builder.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-5-2-builder.md) | log | — |
@@ -67,8 +69,10 @@ In the case, the hand-off commit `b632733a` stood on top of the landed product `
 
 1. The witness resolves and is an ancestor of the advertised tip. Without this check 15 would red the record.
 2. No commit that HEAD holds and the tip does not changes a path outside `memory/builds/<slug>/`. The read is
-   `rev-list HEAD ^<tip>` into `diff-tree --stdin -r -c --name-only --no-renames`, the form `check-unattended.sh` uses. With `-c` a
-   merge of main counts only the paths that differ from every parent.
+   `rev-list HEAD ^<tip>` into `diff-tree --stdin --root -r -c --name-only --no-renames`, the form `check-unattended.sh` uses with
+   `--root` added. With `-c` a merge of main counts only the paths that differ from every parent. With `--root` a commit with no
+   parent lists its paths too, so product work of an unrelated history merged into the branch is seen. A path is printed as it is,
+   not escaped.
 3. `check_work_landed <record> <tip>` answers 0. Its 1 and its 2 both refuse.
 
 A git read that fails refuses too. The function holds no `fail` call.
@@ -189,6 +193,8 @@ New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 AC3 AC4 · the se
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft, from `2026-12-23-build-TOOL-aPunctualDriver-4-research-owner-only-keys`.
+- rev-2 · 2026-12-23 · §4 The rule · folds one deviation record, with no design change:
+  `2026-12-23-build-TOOL-aPunctualDriver-5-deviation-9` (the read of paths lists a commit with no parent, and escapes no path).
 
 ## 10. Reuse audit
 
