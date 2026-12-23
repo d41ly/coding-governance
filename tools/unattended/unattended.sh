@@ -10164,8 +10164,9 @@ derive_touched_pairs() { # paths · index pairs -> the pairs whose index half ov
   done
 }
 print_start_line() { # run-state file · the table as `unit` TAB id TAB state lines -> the `start:` line, or nothing without a live run
-  local rel="$1" table="$2" rdme cur rows line kind id st spec held="" flight="" group="" taken="" free
+  local rel="$1" table="$2" rdme cur line id st spec held="" flight="" group="" taken="" free
   local known=" " open="" cands="" ask="" out others own u q p r
+  local -a rows=()
   local -A ords=() block=() eats=() words=()
   [ -f "$rel" ] || return 0
   read_recorded_phase "$rel" >/dev/null
@@ -10175,7 +10176,6 @@ print_start_line() { # run-state file · the table as `unit` TAB id TAB state li
   # `cur` holds each unit's last key, so an open row found in it is a unit in flight, and an id found in
   # it has a dispatch row. `taken` is `<unit> <paths>` per open key, then per unit of the group.
   cur=$'\n'$(read_pass_declarations "$rel" current)$'\n'
-  rows=$(read_open_passes "$rel" 2>/dev/null)
   while IFS= read -r line; do
     [ -n "$line" ] || continue
     u=${line#* dispatch · item }; u=${u%% · reason *}; u=${u#* }
@@ -10183,11 +10183,11 @@ print_start_line() { # run-state file · the table as `unit` TAB id TAB state li
     for p in ${line#* · reason }; do normpath "$p" >/dev/null; [ "$_np" = "$rdme" ] || own="$own $_np"; done
     taken="$taken$u ${own# }"$'\n'
     case "$cur" in *$'\n'"$line"$'\n'*) case " $flight " in *" $u "*) ;; *) flight="${flight:+$flight }$u" ;; esac ;; esac
-  done <<<"$rows"
+  done < <(read_open_passes "$rel" 2>/dev/null)
   set -- $flight; free=$((START_LANES - $#))
   [ "$free" -gt 0 ] || { echo "start: none · in flight: $flight"; return 0; }
-  while IFS=$'\t' read -r kind id st; do
-    [ "$kind" = unit ] || continue
+  while IFS= read -r line; do
+    case "$line" in unit$'\t'*) id=${line#*$'\t'}; st=${id#*$'\t'}; id=${id%%$'\t'*} ;; *) continue ;; esac
     known="$known$id "
     spec=${SPEC_PATH[$id]:-}; [ -n "$spec" ] || continue
     case "${SPEC_ST[$spec]:-}" in CLOSED|WONTDO) continue ;; esac
@@ -10208,16 +10208,17 @@ print_start_line() { # run-state file · the table as `unit` TAB id TAB state li
     set -- ${block[$id]:-}; [ $# -ge "$free" ] || ask="$ask ${SPEC_PATH[$id]}"
   done
   if [ -n "$ask" ]; then
-    while IFS=$'\t' read -r spec u; do
+    while IFS= read -r line; do spec=${line%%$'\t'*}; u=${line#*$'\t'}
       [ -n "$u" ] && [ -z "${eats[$spec]:-}" ] || continue
       case "$known" in *" $u "*) ;; *) continue ;; esac
       p=${SPEC_PATH[$u]:-}
       case "${p:+${SPEC_ST[$p]:-}}" in CLOSED|WONTDO) ;; *) eats[$spec]=$u ;; esac
-    done <<<"$(read_consumes_from --scan $ask)"
+    done < <(read_consumes_from --scan $ask)
     own=""; for spec in $ask; do [ -n "${eats[$spec]:-}" ] || own="$own $spec"; done
     if [ -n "$own" ]; then
       if ! out=$(read_start_writes $own); then echo "start: none · unreadable: ${out##*$'\n'}"; return 0; fi
-      while IFS= read -r line; do case "$line" in *$'\t'*) words[${line%%$'\t'*}]=${line#*$'\t'} ;; esac; done <<<"${out//$'\r'/}"
+      mapfile -t rows <<<"${out//$'\r'/}"
+      for line in "${rows[@]}"; do case "$line" in *$'\t'*) words[${line%%$'\t'*}]=${line#*$'\t'} ;; esac; done
     fi
   fi
   for id in $cands; do

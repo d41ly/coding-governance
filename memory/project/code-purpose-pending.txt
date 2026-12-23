@@ -5371,6 +5371,7 @@ tools/unattended/unattended.sh::print_chain_verdict	none	1	a052fc6b1c3de8f630a8a
 tools/unattended/unattended.sh::print_mailbox	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/unattended/unattended.sh::print_progress	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::print_spec_audit_line	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.sh::print_start_line	none	1	444bc8c353685d8b6602735f8e0a1c43908fa563	seeded
 tools/unattended/unattended.sh::print_task_audit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::read_advertised_tip	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::read_ask_back	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5388,6 +5389,7 @@ tools/unattended/unattended.sh::read_procs_alive	none	1	a052fc6b1c3de8f630a8aa83
 tools/unattended/unattended.sh::read_recorded_phase	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::read_red_fixes_seen	none	1	4979df695ad98fd204a0026db3f04bbe8ad68bfe	seeded
 tools/unattended/unattended.sh::read_roster_family	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.sh::read_start_writes	none	1	444bc8c353685d8b6602735f8e0a1c43908fa563	seeded
 tools/unattended/unattended.sh::read_stderr_tail	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::read_tree_clocks	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::readme_of	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5551,6 +5553,7 @@ tools/unattended/unattended.test.sh::read_sf5_reds	none	1	4979df695ad98fd204a002
 tools/unattended/unattended.test.sh::read_sf5_seen	none	1	4979df695ad98fd204a0026db3f04bbe8ad68bfe	seeded
 tools/unattended/unattended.test.sh::read_sf5_state	none	1	4979df695ad98fd204a0026db3f04bbe8ad68bfe	seeded
 tools/unattended/unattended.test.sh::read_sr_close	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::read_start_line	none	1	444bc8c353685d8b6602735f8e0a1c43908fa563	seeded
 tools/unattended/unattended.test.sh::read_su_claim	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_su_fact	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_su_ref	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5693,6 +5696,9 @@ tools/unattended/unattended.test.sh::write_sf5_case	none	1	4979df695ad98fd204a00
 tools/unattended/unattended.test.sh::write_sr_backlog	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_sr_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_sr_units	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::write_start_row	none	1	444bc8c353685d8b6602735f8e0a1c43908fa563	seeded
+tools/unattended/unattended.test.sh::write_start_tree	none	1	444bc8c353685d8b6602735f8e0a1c43908fa563	seeded
+tools/unattended/unattended.test.sh::write_start_unit	none	1	444bc8c353685d8b6602735f8e0a1c43908fa563	seeded
 tools/unattended/unattended.test.sh::write_stop_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_stop_row	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_switch_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
