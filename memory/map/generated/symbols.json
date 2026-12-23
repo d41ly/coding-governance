@@ -6513,6 +6513,11 @@
       "file": "tools/check-testsuite-counts.test.sh"
     },
     {
+      "id": "c20hit",
+      "kind": "function",
+      "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
       "id": "c5block",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"

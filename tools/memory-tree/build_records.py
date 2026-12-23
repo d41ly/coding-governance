@@ -1123,13 +1123,13 @@ def check_shape_run_fields(fields):
     """The shape-run kind's own rules over one record's `fields`, per its `Kind`'s form
     (TOOL-dWellOiledMachine-962 S2): each field `SHAPE_FORM_FIELDS` requires of that form and the record lacks;
     on an act form, each field outside `SHAPE_ACT_FIELDS` and each value outside its `SHAPE_ACT_VALUES` pattern.
-    `Made-by` is the door's own field on every typed record, so no form names it. A `Kind` outside
-    `SHAPE_KINDS` is the closed set's refusal and adds none here."""
+    `Made-by` and `Origin` are the door's own fields on every typed record, so no form names them
+    (TOOL-dSteadyHold-1 S4). A `Kind` outside `SHAPE_KINDS` is the closed set's refusal and adds none here."""
     kind = fields.get("Kind")
     bad = [(k, "is missing") for k in SHAPE_FORM_FIELDS.get(kind, ()) if k not in fields]
     if kind == "act":
         bad += [(k, f"is outside the act form's fields, {' · '.join(SHAPE_ACT_FIELDS)}") for k in fields
-                if k not in SHAPE_ACT_FIELDS and k != "Made-by"]
+                if k not in SHAPE_ACT_FIELDS and k not in ("Made-by", "Origin")]
         bad += [(k, f"{fields[k]} is not {pattern.pattern}") for k, pattern in SHAPE_ACT_VALUES.items()
                 if k in fields and not pattern.fullmatch(fields[k])]
     return bad

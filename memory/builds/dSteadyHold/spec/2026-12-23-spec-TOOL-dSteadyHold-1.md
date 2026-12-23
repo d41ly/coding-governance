@@ -1,11 +1,16 @@
 # TOOL-dSteadyHold-1 — the memory-hygiene self-test green: its arms match the kit's current conf keys, scaffold render and check 20
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-aBriskPreflight-15 TOOL-aPairedSlots-18 TOOL-aPrimedIndex-13
+**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-aBriskPreflight-15 TOOL-aPairedSlots-18 TOOL-aPrimedIndex-13
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-dSteadyHold-1-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dSteadyHold-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-dSteadyHold-1-deviation-1.md](../build/2026-12-23-build-TOOL-dSteadyHold-1-deviation-1.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-1-deviation-2.md](../build/2026-12-23-build-TOOL-dSteadyHold-1-deviation-2.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-1-deviation-3.md](../build/2026-12-23-build-TOOL-dSteadyHold-1-deviation-3.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-1-deviation-4.md](../build/2026-12-23-build-TOOL-dSteadyHold-1-deviation-4.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dSteadyHold-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-1-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
