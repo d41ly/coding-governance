@@ -73,7 +73,6 @@ Cite ids, never line numbers.
 | [TOOL-aCountedHours-6](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | ONE RECORDS COMMIT PER UNIT. L made 5.7 commits per unit and W 2.9,… |
 | [TOOL-aCountedHours-7](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | LET --dispatch WRITE THE ORIENTATION CARD for the unit it admits |
 | [TOOL-aCountedHours-8](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | RENEW THE CLAIM INSIDE --wake when the claim is the only reason a tick… |
-| [TOOL-aCountedHours-9](../builds/aCountedHours/BACKLOG.md) | INPROGRESS | MED | TOOL-aScopedCheck-1 | 2026-12-22 | RUN THE TEXT CHECKS OVER THE PASS'S OWN FILES BEFORE THE COMMIT.… |
 | [TOOL-aCountedHours-11](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | CHECK THE RED-FIX LIMITS BEFORE THE COMMIT IS PUSHED, and give the… |
 | [TOOL-aCountedHours-12](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | SETTLE A RUN ON ITS PRODUCT MERGE, grade a new policy key at its own… |
 | [TOOL-aCountedHours-13](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | OWNER DECISION. LET A RUN END A PARENTLESS PROCESS THAT RUNS THIS… |
@@ -338,6 +337,7 @@ Cite ids, never line numbers.
 | [TOOL-aScannedThrottle-9](../builds/aScannedThrottle/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-21 | LEFT-SHIFT from TOOL-aScannedThrottle-1's closing review: eight of… |
 | [TOOL-aScannedThrottle-10](../builds/aScannedThrottle/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-21 | LEFT-SHIFT, four gates that review proposed, none built and none seen… |
 | [TOOL-aScannedThrottle-11](../builds/aScannedThrottle/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-21 | LEFT-SHIFT, three classes both review rounds named UNGATEABLE, for the… |
+| [TOOL-aScopedCheck-4](../builds/aScopedCheck/BACKLOG.md) | OPEN | LOW | — | 2026-12-23 | THE docs LEG READS A COMMAND THAT WRAPS OVER TWO LINES.… |
 | [TOOL-aScouredKit-10](../builds/aScouredKit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | THE LEG-HOLD PREDICATE IS NOW WRITTEN TWICE AND NOTHING ASSERTS THE… |
 | [TOOL-aScouredKit-16](../builds/aScouredKit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | THE SEAM RANKING IS 63% NOISE AND TWO SHIPPED CONSUMERS ACT ON IT.… |
 | [TOOL-aScouredKit-18](../builds/aScouredKit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | tools/govkit/govkit.py's read_descriptors is load_toml and nothing else… |

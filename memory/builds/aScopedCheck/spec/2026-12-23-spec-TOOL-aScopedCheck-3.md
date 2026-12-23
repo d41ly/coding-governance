@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-aScopedCheck-1-agent-ledger.md](../build/2026-12-23-build-TOOL-aScopedCheck-1-agent-ledger.md) | log | TOOL-aScopedCheck-1 TOOL-aScopedCheck-2 |
 | [2026-12-23-build-TOOL-aScopedCheck-1-research-concept-tests.md](../build/2026-12-23-build-TOOL-aScopedCheck-1-research-concept-tests.md) | research | TOOL-aScopedCheck-1 TOOL-aScopedCheck-2 |
 | [2026-12-23-build-TOOL-aScopedCheck-3-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aScopedCheck-3-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-aScopedCheck-3-widen-1.md](../build/2026-12-23-build-TOOL-aScopedCheck-3-widen-1.md) | widen | — |

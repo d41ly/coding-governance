@@ -1,7 +1,7 @@
 ---
 slug: aScopedCheck
 opened: 2026-12-23
-ids: TOOL-aScopedCheck-1 TOOL-aScopedCheck-2 TOOL-aScopedCheck-3
+ids: TOOL-aScopedCheck-1 TOOL-aScopedCheck-2 TOOL-aScopedCheck-3 TOOL-aScopedCheck-4
 ---
 
 # aScopedCheck — the text checks read the files a pass wrote, and skip saved prompt logs
@@ -41,18 +41,18 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 3 unit(s) · node a · opened 2026-12-23 · streams tooling
-ids TOOL-aScopedCheck-1 TOOL-aScopedCheck-2 TOOL-aScopedCheck-3
+**Build status:** CLOSED · 3 unit(s) · node a · opened 2026-12-23 · streams tooling
+ids TOOL-aScopedCheck-1 TOOL-aScopedCheck-2 TOOL-aScopedCheck-3 TOOL-aScopedCheck-4
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aScopedCheck-1 — the citation check and the number arm read the files they are handed](spec/2026-12-23-spec-TOOL-aScopedCheck-1.md) | 1 | 2 | INPROGRESS | rev-2 | 2026-12-23 |
+| [TOOL-aScopedCheck-1 — the citation check and the number arm read the files they are handed](spec/2026-12-23-spec-TOOL-aScopedCheck-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
 | [TOOL-aScopedCheck-2 — no pin check grades a saved prompt log](spec/2026-12-23-spec-TOOL-aScopedCheck-2.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-aScopedCheck-3 — one command runs a spec writer's four checks](spec/2026-12-23-spec-TOOL-aScopedCheck-3.md) | 3 | 2 | CLOSED | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 26 bound to this build, across 4 record folder(s).
+Records: 27 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -88,6 +88,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | red-fix | `2026-12-23-build-TOOL-aScopedCheck-1-red-fix-1.md` |
 | widen | `2026-12-23-build-TOOL-aScopedCheck-3-widen-1.md`, `2026-12-23-build-TOOL-aScopedCheck-1-widen-2.md` |
 | research | `2026-12-23-build-TOOL-aScopedCheck-1-research-concept-tests.md` |
-| logs | `2026-12-23-build-TOOL-aScopedCheck-3-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-aScopedCheck-2-1-acceptance-ledger.md` and 2 more under build/ |
+| logs | `2026-12-23-build-TOOL-aScopedCheck-3-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-aScopedCheck-2-1-acceptance-ledger.md` and 3 more under build/ |
+| open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/aScopedCheck/card` |
 <!-- /gen:build-routes -->

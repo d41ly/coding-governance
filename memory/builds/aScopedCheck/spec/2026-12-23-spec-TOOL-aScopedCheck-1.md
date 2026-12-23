@@ -1,6 +1,6 @@
 # TOOL-aScopedCheck-1 — the citation check and the number arm read the files they are handed
 
-**Status:** INPROGRESS · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-9
+**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-9
 
 <!-- gen:spec-records -->
 
@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-12-23-build-TOOL-aScopedCheck-1-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aScopedCheck-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-aScopedCheck-1-2-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aScopedCheck-1-2-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-aScopedCheck-1-agent-ledger.md](../build/2026-12-23-build-TOOL-aScopedCheck-1-agent-ledger.md) | log | TOOL-aScopedCheck-2 TOOL-aScopedCheck-3 |
 | [2026-12-23-build-TOOL-aScopedCheck-1-deviation-1.md](../build/2026-12-23-build-TOOL-aScopedCheck-1-deviation-1.md) | deviation | — |
 | [2026-12-23-build-TOOL-aScopedCheck-1-deviation-2.md](../build/2026-12-23-build-TOOL-aScopedCheck-1-deviation-2.md) | deviation | — |
 | [2026-12-23-build-TOOL-aScopedCheck-1-deviation-3.md](../build/2026-12-23-build-TOOL-aScopedCheck-1-deviation-3.md) | deviation | — |
