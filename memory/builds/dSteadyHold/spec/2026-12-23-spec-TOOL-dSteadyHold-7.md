@@ -1,6 +1,6 @@
 # TOOL-dSteadyHold-7 — the drift-audit selftest green: the gate-health fixture copies every module build_records.py imports
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-dQuietDisk-48
+**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-dQuietDisk-48
 
 <!-- gen:spec-records -->
 
@@ -9,6 +9,7 @@
 | [2026-12-23-build-TOOL-dSteadyHold-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dSteadyHold-1-agent-ledger.md) | log | TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 TOOL-dSteadyHold-5 TOOL-dSteadyHold-6 TOOL-dSteadyHold-8 TOOL-dSteadyHold-9 TOOL-dSteadyHold-10 |
 | [2026-12-23-build-TOOL-dSteadyHold-7-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dSteadyHold-7-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-dSteadyHold-7-deviation-24.md](../build/2026-12-23-build-TOOL-dSteadyHold-7-deviation-24.md) | deviation | — |
+| [2026-12-23-prompt-TOOL-dSteadyHold-7-fold.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-7-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -69,6 +70,8 @@ which is not the case being judged.
 ### Files touched (estimate)
 
 - `tools/drift-audit/drift_report.py`
+- `memory/builds/dSteadyHold/build/2026-12-23-build-TOOL-dSteadyHold-7-1-acceptance-ledger.md`, the
+  acceptance ledger that evidences a closed unit's criteria
 
 ### Alternatives rejected
 
@@ -104,10 +107,11 @@ which is not the case being judged.
 
 ## 7. Gates
 
-`drift-audit selftest` · `drift-audit records` · `memory hygiene` · `lexicon naming predicates`
+`drift-audit selftest` · `drift-audit records` · `memory hygiene` · `lexicon naming predicates` · `recall floor` · `recall floor arms`
 
-The close runs the bar once. The drift-audit selftest is a held suite: it runs only on the owner's typed
-`slow suites:`, and until then it is named owed. No arm is new, so no `New arm:` line is owed.
+The close runs the bar once. The acceptance ledger in §4's files touched trips the guards of the last two
+legs. The drift-audit selftest is a held suite: it runs only on the owner's typed `slow suites:`, and
+until then it is named owed. No arm is new, so no `New arm:` line is owed.
 
 ## 8. Open questions
 
@@ -116,6 +120,9 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft, from the held-step log of run 51049694464 and the code at e0f261ed.
+- rev-2 · 2026-12-23 · §4 · §7 · the fold of `2026-12-23-prompt-TOOL-dSteadyHold-7-fold`, folding
+  `2026-12-23-build-TOOL-dSteadyHold-7-deviation-24` (§4: the acceptance ledger joins Files touched).
+  §7 names the two recall-floor legs that path trips.
 
 ## 10. Reuse audit
 
