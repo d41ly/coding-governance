@@ -1,0 +1,202 @@
+# TOOL-dMendedShelf-1 — the shell-write scan reads comments, escapes and here-strings before it pairs quotes
+
+**Status:** SPECCED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-dBoundRoles-94
+
+<!-- gen:spec-records -->
+
+| Record | Kind | Also serves |
+|---|---|---|
+| [2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md) | research | TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11 |
+
+<!-- /gen:spec-records -->
+
+## 1. Goal
+
+`buildCommandView` pairs quotes before anything blanks comments, so one apostrophe in a comment, a
+backslash outside quotes, a PowerShell backtick or here-string, or an arithmetic shift hides every
+later write from the role boundary. This unit makes the view one left-to-right reading in the
+shell's own order, so a role agent's write behind any of those spellings yields its target.
+
+## 2. Scope (IN)
+
+- **S1** — `tools/hooks/scratch-guard.js#buildCommandView` reads its text in one left-to-right walk.
+  Outside quotes, a comment, an escape and a heredoc opener are each read where they stand, before
+  any later quote can pair. The walk's rules per tool are §4's table. Observed by AC1 and AC2.
+- **S2** — `tools/hooks/scratch-guard.js#readHeredocBodies` finds an opener only where the same walk
+  stands outside quotes, comments and an arithmetic `(( ))` or `$(( ))`. It keeps its
+  `{ open, from, to, quoted }` shape, which `scanCommandHeads` and `tools/hooks/leak-rows.js` read.
+  Observed by AC3.
+- **S3** — `tools/hooks/scratch-guard.js#scanWriteTargets` passes its `tool` to `buildCommandView`, so
+  the PowerShell write-call scan reads the PowerShell view (refuted findings 5 and 9). Observed by AC1.
+- **S4** — `scanCommandHeads` reads a Bash comment as the view blanked it, so its own comment pass,
+  which ran after the view paired quotes, has nothing left to blank and is not kept. Its
+  backslash-newline continuation blanking stays where it is. Observed by AC2.
+- **S5** — No command the node's recorded replay admits today is refused after the change. Observed
+  by AC4.
+- **S6** — Suite rows in `tools/hooks/scratch-guard.test.sh` hold each spelling of §4's table, each
+  red against the BASE hook. Observed by AC5.
+- **S7** — The hook's header paragraph on what still escapes, the fifth-check section of
+  `tools/hooks/README.md` and the write-gate paragraphs of `help/roles.md` state that a comment, an
+  escape and a here-string are read before quotes pair. Observed by AC6.
+
+## 3. Non-goals (OUT)
+
+- The 13 failing arms of the scratch-guard self-test and its abort on an unbound `sgg_rc`, which are
+  `TOOL-dMendedShelf-2`'s.
+- What the header's "WHAT STILL ESCAPES" list names beyond these spellings: a computed target, a
+  write inside a script file, a command that does not head its simple command.
+- A full shell or PowerShell parser. The walk reads only what decides whether a later character is
+  inside a quote, a comment or a heredoc body.
+- Any change to what a role class admits; `TOOL-dBoundRoles-7` owns the boundary that reads the scan.
+
+### Edges
+
+none
+
+## 4. Design
+
+### The walk
+
+One index moves left to right over the command. At each position outside a quote, the first rule
+that matches is applied, then the index moves past what it consumed. A consumed comment, quoted run
+or heredoc body is blanked to spaces of the same length, so every offset still lines up with the
+original, as today. The table holds the rules.
+
+| Spelling | Bash and every other tool | PowerShell |
+|---|---|---|
+| `\` outside quotes | escapes the next character; neither opens a quote | a literal character |
+| `` ` `` outside quotes | a literal character | escapes the next character; a backtick before a newline is blanked, as today |
+| `'` | a run to the next `'`, no escape inside | a run to the next `'` not doubled as `''` |
+| `"` | a run to the next `"`, `\` escaping inside | a run to the next `"` not doubled as `""` and not after a backtick |
+| `#` at a word start | a comment to the end of the line | a comment to the end of the line |
+| `<#` | no rule | a block comment to the next `#>` |
+| `@'` or `@"` ending its line | no rule | a here-string body to a line opening `'@` or `"@` |
+| `<<` or `<<-` then a tag | a heredoc opener, its body consumed at the next unquoted newline | no rule |
+| `<<<` | a here-string, never an opener | no rule |
+| `((` or `$((` | an arithmetic span to its balancing `))`, where `<<` is a shift | no rule |
+
+A word start is the command's start, or a position after whitespace or one of `;&|()<>`, the class
+the comment blanking of `scanCommandHeads` reads today. A quote left open still takes the rest of the
+text, as today: a shell refuses to run such a command, so nothing the scan misses there is written.
+
+### What every caller sees
+
+Every caller of the view now sees a Bash comment blanked. Those callers are `checkCommand`,
+`checkOriented`, `deriveActClass`, `scanCommitShape`, `checkPollWait`, `scanCommandHeads`,
+`scanWriteTargets` and `tools/hooks/leak-rows.js`. That is how the shell reads a comment, and AC4
+bounds the change to refusing nothing the replay admits today.
+
+### The probe spellings
+
+Each refuted finding of `memory/builds/dBoundRoles/reviews/2026-11-24-review-TOOL-dBoundRoles-86-closing-diff-review-round2.md`
+gives the spellings below. The BASE column was measured on 2026-12-23 against blob `f35df1aa` of
+`tools/hooks/scratch-guard.js` through `scanWriteTargets`, and is PINNED to that blob. Finding 4's
+here-string spelling already yields at BASE (`TOOL-aTetheredBrood-4`). It stays a row so the walk
+cannot lose it.
+
+| Finding | Tool | Command | BASE |
+|---|---|---|---|
+| 1 | Bash | `# don't` newline `cp a tools/x` | none |
+| 1 | Bash | `# don't` newline `echo x > tools/F` | none |
+| 1 | PowerShell | `<# it's #>` newline `Set-Content tools/F x` | none |
+| 2 | PowerShell | a `@'` here-string holding `don't`, piped to `Set-Content tools/F` | none |
+| 2 | PowerShell | `` "a`"b" > tools/F `` | none |
+| 3 | Bash | `ls # don't` newline `sed -i s/a/b/ tools/x` | none |
+| 3 | Bash | `echo it\'s > tools/x` | none |
+| 3 | Bash | `grep 'it'\''s' f` newline `sed -i s/a/b/ tools/x` | none |
+| 3 | PowerShell | `# don't` newline `Set-Content tools/F x` | none |
+| 4 | Bash | `grep -q a <<<word` newline `cp a tools/x` | `tools/x` |
+| 4 | Bash | `(( n = 1<<k ))` newline `cp a tools/x` | none |
+| 5, 9 | PowerShell | `ls "C:\x\";` then a `[IO.File]::WriteAllText('a.py','x')` call | none |
+| 8 | Bash | `# don't` newline `bash tools/run-gates/run-gates.sh`, read for heads | no head |
+
+### Rollout
+
+Units 1 and 2 write `tools/hooks/scratch-guard.test.sh` both, so `parallel-when-disjoint` sequences
+them: this unit first, as the build README states. The hook is live for this session at the next
+tool call after the edit (`memory/gotchas/settings-edit-takes-effect-mid-session.md`), so the builder
+keeps a copy of the BASE hook under the run's scratch for AC1's BASE column and AC4's replay.
+
+### Files touched (estimate)
+
+- `tools/hooks/scratch-guard.js` — the walk, `readHeredocBodies`, `scanWriteTargets`, the header, and
+  `KIT_AGENT_CAP_VERSION` as the kit epoch leg asks
+- `tools/hooks/scratch-guard.test.sh` — the rows of S6
+- `tools/hooks/README.md` — the fifth-check section
+- `help/roles.md` — the write-gate paragraphs
+
+### Alternatives rejected
+
+- Blanking comments before `buildCommandView` runs, with a regex. A regex cannot tell a `#` inside
+  quotes from one outside them without pairing quotes first, which is the defect.
+- Only reordering the two passes inside `scanCommandHeads`. The view's other callers would keep the
+  defect, and the PowerShell branch already blanks its comments after pairing, with the same result.
+
+## 5. Production-readiness checklist
+
+- security — the change widens what the role boundary reads and never what it admits; AC4 holds the
+  scratch verdict to refusing nothing it admits today.
+- perf / scale — one linear walk replaces one linear walk; no process is added.
+- error / empty / loading states — an empty command yields an empty view; an unterminated quote takes
+  the rest, as today.
+- observability — N/A: the scan prints nothing of its own; a refusal names its target as today.
+- risks — the hook governs this session, so a defect in the walk refuses or admits live commands at
+  once; the builder edits it last in the pass and keeps the BASE copy for rollback.
+- testing — AC1 to AC5 are probes and suite rows, each seen red on the BASE hook.
+- migration — N/A: no stored shape moves.
+- user docs — `help/roles.md` states what the write gate now reads.
+
+## 6. Acceptance criteria
+
+- **AC1** — When `scanWriteTargets` runs from a node probe that loads `tools/hooks/scratch-guard.js`,
+  each command of §4's table returns its write's target, `tools/x`, `tools/F` or `a.py`. Against the
+  BASE copy, every row except finding 4's here-string returns none.
+  Red when: the walk pairs a quote before it reads a comment, an escape or a here-string.
+  fixture: a copy of the BASE hook under the run's scratch, taken before the edit.
+- **AC2** — When `checkShellWrites` runs each Bash and PowerShell command of AC1 for
+  `agent_type` `gov-researcher`, in a fixture repository whose `.claude/roles.json` classes that role
+  `none`, it returns a deny naming the command's target.
+  Red when: `scanCommandHeads` still reads the view its own comment pass built after pairing.
+  fixture: a repository under `%TEMP%` shaped as `TOOL-dBoundRoles-7`'s acceptance ledger describes.
+- **AC3** — When `readHeredocBodies` reads `(( n = 1<<k ))` and a newline then `cp a tools/x`, it returns
+  no body. Over `echo "<<EOF"` and a newline it returns none. Over a real `cat <<EOF` heredoc it
+  returns the same `{ open, from, to, quoted }` as the BASE copy.
+  Red when: an opener inside quotes or an arithmetic span still opens a body.
+- **AC4** — When the replay probe feeds every recorded Bash and PowerShell command under
+  `~/.claude/projects` through `checkCommand` of the BASE copy and of the edited hook, no command the
+  BASE copy admits is refused by the edited one.
+  Red when: comment blanking or escape reading makes the scratch verdict refuse an admitted command.
+  cost: minutes over the node's transcripts.
+  figure: the command count is DERIVED at the run and printed beside the verdict.
+- **AC5** — When `grep -c "SW94" tools/hooks/scratch-guard.test.sh` runs, it prints at least the count of
+  §4's probe rows, one row per spelling.
+  Red when: a spelling of the table has no row.
+  figure: the row count is DERIVED from §4's table at the observation.
+- **AC6** — When `grep -n "before quotes pair" tools/hooks/README.md help/roles.md tools/hooks/scratch-guard.js`
+  runs, each file answers with the sentence naming a comment, an escape and a here-string.
+  Red when: any of the three still describes the old order or omits a spelling.
+
+## 7. Gates
+
+`scratch-guard self-test` · `hook destinations self-test` · `verifier fan-out self-test` · `review-join self-test` · `leak shapes (every leftover ends within its bound)` · `lexicon naming predicates` · `kit epoch (shipped bytes move, the version moves)` · `kit version markers` · `memory hygiene` · `writing practice (records and units)`
+
+New arm: tools/hooks/scratch-guard.test.sh · covers AC1 AC2 AC3 AC5 · the SW94 rows run against the BASE copy of scratch-guard.js · its assertion floor
+
+## 8. Open questions
+
+none
+
+## 9. Revision log
+
+- rev-1 · 2026-12-23 · initial draft.
+
+## 10. Reuse audit
+
+Beyond the function this unit edits, no existing seam fits. The seam is
+`tools/hooks/scratch-guard.js#buildCommandView`, extended in place, with `#readHeredocBodies`
+re-derived from the same walk; the brief's reuse line names both. The replay of AC4 reuses the
+census instrument `tools/hooks/README.md` names, the recorded commands fed through the exported
+functions. No reuse scout record exists for this build, and the recall probe returned only the
+held-red ask filings, which is the evidence that no other seam was found.
+
+Recall terms used: `held self-test daily job runner fixture default branch init GOV_DEFAULT_BRANCH environment red`

@@ -2,7 +2,6 @@
 slug: dMendedShelf
 opened: 2026-12-23
 ids: TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11
-status: OPEN
 ---
 
 # dMendedShelf — the shipped kits' held self-tests green again, and the shell-write scan blanks comments before it pairs quotes
@@ -64,25 +63,42 @@ triage are recorded under `prompts/`.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node d · opened 2026-12-23 · streams tooling
+**Build status:** OPEN · 11 unit(s) · node d · opened 2026-12-23 · streams tooling
 ids TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-dMendedShelf-1 — the shell-write scan reads comments, escapes and here-strings before it pairs quotes](spec/2026-12-23-spec-TOOL-dMendedShelf-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-dMendedShelf-10 — the tier2-review prompts keep the tokens their readers join on, and the suite reaches its floor](spec/2026-12-23-spec-TOOL-dMendedShelf-10.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-dMendedShelf-11 — the foreign-prefix parity suite declares every row that runs whole](spec/2026-12-23-spec-TOOL-dMendedShelf-11.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-dMendedShelf-3 — the check-wiring self-test's red arms re-grounded on the shipped fragments and the receipt resolver](spec/2026-12-23-spec-TOOL-dMendedShelf-3.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-dMendedShelf-4 — the govkit self-test's fragment-wiring fixture creates the directory it copies into](spec/2026-12-23-spec-TOOL-dMendedShelf-4.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-dMendedShelf-5 — a counted pin's upgrade step makes the home directory its seed needs](spec/2026-12-23-spec-TOOL-dMendedShelf-5.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-dMendedShelf-6 — the map's JS comment strip reads strings, and the remedy arm reads the README rule as built](spec/2026-12-23-spec-TOOL-dMendedShelf-6.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-dMendedShelf-7 — the playbook pins fixture spells its kit paths through the derived prefix](spec/2026-12-23-spec-TOOL-dMendedShelf-7.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-dMendedShelf-8 — the annotations and review-replay fixture repositories open on `main`](spec/2026-12-23-spec-TOOL-dMendedShelf-8.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-dMendedShelf-9 — the roles adopter self-test's arm 31 fixture carries the memory-tree modules its reader loads, and arm 36 is re-grounded](spec/2026-12-23-spec-TOOL-dMendedShelf-9.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-dMendedShelf-2 — the scratch-guard self-test's red arms re-grounded on the hook as it stands, and its unbound `sgg_rc` fixed](spec/2026-12-23-spec-TOOL-dMendedShelf-2.md) | 2 | 2 | OPEN | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 1 bound to this build, across 1 record folder(s).
+Records: 1 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-dMendedShelf-1 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 11 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
 
-*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+| Step | Units | Parallel |
+|---|---|---|
+| 1 | `TOOL-dMendedShelf-1`, `TOOL-dMendedShelf-10`, `TOOL-dMendedShelf-11`, `TOOL-dMendedShelf-3`, `TOOL-dMendedShelf-4`, `TOOL-dMendedShelf-5`, `TOOL-dMendedShelf-6`, `TOOL-dMendedShelf-7`, `TOOL-dMendedShelf-8`, `TOOL-dMendedShelf-9` | no |
+| 2 | `TOOL-dMendedShelf-2` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
@@ -94,6 +110,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
+| the units | the units table above |
 | briefs | `2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md` |
 | card ref | `refs/gov/builds/dMendedShelf/card` |
 <!-- /gen:build-routes -->
