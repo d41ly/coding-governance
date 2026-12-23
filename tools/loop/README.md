@@ -94,9 +94,9 @@ after the probe lines. `read_attendance` returns `{value: adds}` once the rows h
 `confirm-before-act` one before each item whose actor is a role, cause `attendance`, a position
 `autonomy` already gates keeping its gate, and a value no row declares refuses the list. Each gate is
 held until the owner's disposition record of its tag, as every owner gate is. Under an attended value
-`list` ends with `breakpoints: attendance · <value> · adds <members>`, naming `ask-live` a stand-in for
-dFurnishedOrders, whose build changes its entry in `ATTENDANCE_INTERACTIONS` when it lands the
-mechanism; `announce` answers `step.py`, the runtime kit's `step —` announcement (TOOL-dWellOiledMachine-26). The plants `attendance-actor`,
+`list` ends with `breakpoints: attendance · <value> · adds <members>`, a member whose mechanism is unbuilt named a
+stand-in for the build that owes it; none is one now. `ask-live` answers the unattended driver's `write_owner_hold`,
+which holds an owner question raised while the owner attends and asks it live (TOOL-dFurnishedOrders-16); `announce` answers `step.py`, the runtime kit's `step —` announcement (TOOL-dWellOiledMachine-26). The plants `attendance-actor`,
 `attendance-member` and `attendance-twice` of `loop_lib.py`, and `attendance-values`,
 `attendance-missing` and `attendance-plan` of `breakpoints.py`, hold both halves.
 

@@ -573,7 +573,11 @@ from collections import Counter  # noqa: E402
 # `test_extract_orientation`'s rows, its closed list both ways, the `orientation` verb over the same calls as one
 # transcript, and its absent file. Its decoy checks move it by 3.
 # 4 + 3 = 7
-ASSERTION_FLOOR = 1779
+# RAISED 1779 -> 1785 by TOOL-dFurnishedOrders-16, the turns verb: ONE new arm with 3 checks,
+# `test_extract_turns`' three lines in time order, its absent transcript and its malformed id. Its decoy checks
+# move it by 3.
+# 3 + 3 = 6
+ASSERTION_FLOOR = 1785
 
 PASS = []
 FAIL = []
@@ -2012,6 +2016,29 @@ def test_extract_ac3_owner_turns():
           scan_leaks(written, leaves), [])
     check_true("extract AC3: ...and it is the owner session's extract", sid in written and
                '"keepalive"' in written, written[:120])
+
+
+def test_extract_turns():
+    """TOOL-dFurnishedOrders-16 AC2: the `turns` verb over two owner prompts and one keepalive fire, a session with
+    no transcript, and a malformed id. The classing is `scan_owner_turns`', which the arm above grades."""
+    base, projects = build_projects("runlog-turns-")
+    wake = {"type": "tool_use", "id": "toolu_t1", "name": "CronCreate", "input": {"cron": "*/5 * * * *", "prompt": "wake"}}
+    rows = [{"type": "assistant", "uuid": "t-a1", "timestamp": "2026-09-13T10:00:00.000Z",
+             "message": {"id": "msg-t1", "role": "assistant", "content": [wake]}},
+            *({"type": "user", "uuid": f"t-u{m}", "timestamp": f"2026-09-13T10:0{m}:00.000Z",
+               "message": {"role": "user", "content": text}} for m, text in ((1, "go"), (2, "wake"), (3, "hold on")))]
+    sid, env = str(uuid.uuid4()), build_arm_env(base)
+    write_transcript_lines(projects / FIXTURE_PROJECT / f"{sid}.jsonl", rows)
+    r = run_runlog(["turns", "--session", sid, "--transcripts", str(projects)], base, env)
+    check("extract turns AC2: one line per turn, oldest first, a keepalive fire no owner turn",
+          (r.returncode, r.stdout.splitlines()),
+          (0, ["2026-09-13T10:01:00Z owner typed", "2026-09-13T10:02:00Z keepalive", "2026-09-13T10:03:00Z owner typed"]))
+    absent = str(uuid.uuid4())
+    r = run_runlog(["turns", "--session", absent, "--transcripts", str(projects)], base, env)
+    check("extract turns S2: a session with no transcript prints nothing, names itself on stderr and exits 0",
+          (r.returncode, r.stdout, absent in r.stderr), (0, "", True))
+    r = run_runlog(["turns", "--session", "no-uuid", "--transcripts", str(projects)], base, env)
+    check("extract turns S2: a malformed session id exits 2", (r.returncode, r.stdout), (2, ""))
 
 
 def test_extract_ac4_background_end():

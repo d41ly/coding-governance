@@ -465,7 +465,7 @@ CHECKLIST_KEYS = ("registry", "handle", "item")
 #: an item, an actor, the driver or a binding. A member answering `stand-in <build>` waits on that build, which
 #: changes its entry here in the landing that ships its mechanism.
 ATTENDANCE_INTERACTIONS = {"announce": "step.py",
-                           "ask-live": "stand-in dFurnishedOrders",
+                           "ask-live": "unattended.sh's write_owner_hold",
                            "confirm-step-exit": "an owner gate at each step's exit item",
                            "confirm-before-act": "an owner gate before each role item"}
 

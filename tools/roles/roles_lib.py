@@ -1204,6 +1204,75 @@ OWNER_QUESTION_ANSWERS = ("resolve", "park-item", "park-build", "stop-run", "own
 OWNER_ENDINGS = OWNER_QUESTION_ANSWERS[1:4]
 
 
+#: TOOL-dFurnishedOrders-16 S1: the policy key of the owner's posture, the member a value adds that says the owner is
+#: asked live, and the bound on each of the two reads, a sibling kit's verb run as a process.
+ATTENDANCE_KEY, ASK_LIVE, ATTENDANCE_BOUND = "attendance", "ask-live", 120
+
+
+def derive_attended(root, session=None, build=None):
+    """`(attended, source)`, whether the owner attends the repository at `root` (TOOL-dFurnishedOrders-16 S1), the one
+    site that says so. The posture is read first: with `build`, the word the runtime kit's `lifecycle.py attendance
+    --build <build>` prints, that build's newest override in force, else the policy value; with no `build` or no runtime
+    kit, `attendance` by `read_policy_setting`, its catalogue default for an unset key. Where the loop kit's row of that
+    value adds `ask-live` the owner attends, source `attendance=<value>`. Else the newest turn of `session`, the
+    `CLAUDE_CODE_SESSION_ID` of this process for None, decides, read through the runlog kit's `runlog.py turns`: an owner
+    turn attends, source `owner-turn <via>`; a keepalive fire, or no turn, is away, source `away: attendance=<value>,
+    last turn keepalive`. A posture or a turn that cannot be read attends, source `unread: <why>`: holding an
+    item decides nothing for the owner, and reading him away would.
+
+    WHAT THIS DOES NOT CHECK: that the owner still sits at the session his newest turn opened, however old it is; and
+    the prompt that launched an unattended run is an owner turn until its first keepalive fire."""
+    import os
+    import subprocess
+    import sys
+    here = pathlib.Path(__file__).absolute().parent
+    session = session or os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+
+    def run_posture_reader(home, script, *argv):   # -> its last stdout line, "" for none; RolesError where it did not answer
+        path = resolve_kit_dir(home, script, here) / script
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        env.update(PYTHONIOENCODING="utf-8", CLAUDE_CODE_SESSION_ID=session)
+        try:
+            p = subprocess.run([sys.executable, str(path), *argv], cwd=str(root), env=env, capture_output=True, encoding="utf-8",
+                               errors="replace", stdin=subprocess.DEVNULL, timeout=ATTENDANCE_BOUND)
+        except subprocess.TimeoutExpired:
+            raise RolesError("%s passed its %d s bound" % (script, ATTENDANCE_BOUND)) from None
+        except OSError as exc:
+            raise RolesError("%s did not run: %s" % (script, exc)) from None
+        out, err = ([ln.strip() for ln in text.splitlines() if ln.strip()] for text in (p.stdout, p.stderr))
+        if p.returncode or (err and not out):   # an empty answer beside a stderr line is one nobody read
+            raise RolesError("%s: %s" % (script, (err or out or ["exit %d" % p.returncode])[-1]))
+        return out[-1] if out else ""
+
+    try:
+        value = None
+        if build:
+            try:
+                value = run_posture_reader("runtime", "lifecycle.py", "attendance", "--build=%s" % build)
+            except LookupError:
+                pass   # no runtime kit, so no override can stand: the policy value
+        if value is None:
+            value = read_policy_setting(ATTENDANCE_KEY, root, with_default=True)
+        if value is None:
+            raise RolesError("no policy kit answers %s" % ATTENDANCE_KEY)
+        kit, loop_lib = load_loop_lib(here)
+        adds = loop_lib.read_attendance(kit).get(value)
+        if adds is None:
+            raise RolesError("no [[attendance]] row of the loop definition declares %s" % value)
+        if ASK_LIVE in adds:
+            return True, "attendance=%s" % value
+        if not session:
+            raise RolesError("no session id names a transcript")
+        turn = run_posture_reader("runlog", "runlog.py", "turns", "--session=%s" % session)
+    except (RolesError, LookupError, ImportError, ValueError) as exc:   # the loop kit's LoopError is a ValueError
+        # a caller writes the source into a committed record, so no remote URL or machine path travels in it
+        return True, "unread: %s" % re.sub(r"\S*(?:@|:[\\/])\S*|(?<![\w.])/\S+", "<path>", " ".join(str(exc).split()))
+    _utc, _sep, who = turn.partition(" ")
+    if who.startswith("owner "):
+        return True, "owner-turn %s" % who[len("owner "):]
+    return False, "away: attendance=%s, last turn keepalive" % value
+
+
 def resolve_owner_question(kind, attended, repo, budget_spent=False):
     """'resolve' | 'park-item' | 'park-build' | 'stop-run' | 'owner' | 'choose-ending', the key read once by
     `read_policy_setting` (TOOL-dBoundRoles-11 S5). A question of kind `fork`, `owner-gate` or `refusal`, an
@@ -2000,17 +2069,23 @@ def read_agent_limit(root):
     return None if value is None else int(value)
 
 
+def load_loop_lib(kit_dir):
+    """`(kit, loop_lib)`: the loop kit's directory, found by `resolve_kit_dir` from `kit_dir`, and its reader module,
+    imported as `read_cap_answer` reaches the policy kit. LookupError or ImportError where the kit does not resolve."""
+    import sys
+    kit = str(resolve_kit_dir("loop", "loop_lib.py", kit_dir))
+    if kit not in sys.path:
+        sys.path.insert(0, kit)
+    import loop_lib  # the loop kit's reader, found above
+    return kit, loop_lib
+
+
 def read_workflow_order(kit_dir):
     """`{workflow name: order}` from the loop definition (TOOL-dDeclaredLoop-1): each workflow's build
-    order, 0 for an any-time one, which this kit's table no longer carries. The loop kit is found by
-    `resolve_kit_dir` from `kit_dir` and its reader imported, as `read_cap_answer` reaches the policy
-    kit. No loop kit, or a definition its reader refuses, raises RolesError naming it."""
-    import sys
+    order, 0 for an any-time one, which this kit's table no longer carries, by `load_loop_lib`'s reader. No
+    loop kit, or a definition its reader refuses, raises RolesError naming it."""
     try:
-        kit = str(resolve_kit_dir("loop", "loop_lib.py", kit_dir))
-        if kit not in sys.path:
-            sys.path.insert(0, kit)
-        import loop_lib  # the loop kit's reader, found above
+        kit, loop_lib = load_loop_lib(kit_dir)
     except (LookupError, ImportError) as exc:
         raise RolesError("no loop kit places the workflows: %s" % exc)
     try:

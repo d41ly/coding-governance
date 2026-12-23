@@ -490,7 +490,7 @@ Cite ids, never line numbers.
 | [TOOL-dBoundRoles-36](../builds/dBoundRoles/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | TOOL-dWitnessedBar-23 WRITES THE TESTER IN THE RETIRING ROLE SHAPE. Its… |
 | [TOOL-dBoundRoles-70](../builds/dBoundRoles/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | THE ANSWERED-CALL HOOK HAS TWO HOMES. TOOL-dBoundRoles-13 §3 hands the… |
 | [TOOL-dBoundRoles-71](../builds/dBoundRoles/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | ARM 2 OF THE ROLE MATRIX HAS NO SPEC IN ITS NAMED OWNER.… |
-| [TOOL-dBoundRoles-72](../builds/dBoundRoles/BACKLOG.md) | DEFERRED | MED | TOOL-dFurnishedOrders-16 | 2026-10-26 | THE OWNER-QUESTION READER TAKES ATTENDANCE FROM ITS CALLER.… |
+| [TOOL-dBoundRoles-72](../builds/dBoundRoles/BACKLOG.md) | OPEN | MED | — | 2026-10-26 | THE OWNER-QUESTION READER TAKES ATTENDANCE FROM ITS CALLER.… |
 | [TOOL-dBoundRoles-73](../builds/dBoundRoles/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | THE PER-ORDER RETURN SCHEMA IS HANDED IN A CIRCLE. TOOL-dBoundRoles-5… |
 | [TOOL-dBoundRoles-94](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-24 | THE SHELL-WRITE SCAN PAIRS QUOTES BEFORE IT BLANKS COMMENTS.… |
 | [TOOL-dBoundRoles-97](../builds/dBoundRoles/BACKLOG.md) | OPEN | MED | — | 2026-11-23 | (filed on main by TOOL-dTotalRecall-17 S7 as TOOL-dBoundRoles-77, an id… |
@@ -590,7 +590,7 @@ Cite ids, never line numbers.
 | [TOOL-dFreeFlow-18](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | THE DEVIATION JOIN'S EXCEPT HANDLERS ARE OUTSIDE THE ARMS GATE. The… |
 | [TOOL-dFreeFlow-19](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | A PROMPT THAT BRANCHES ON THE DIVERGENCE VALUE HAS NO ROW-PER-VALUE… |
 | [TOOL-dFreeFlow-20](../builds/dFreeFlow/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | the roles suite's arms 8 and 31 red on main and on dFreeFlow alike:… |
-| [TOOL-dFurnishedOrders-21](../builds/dFurnishedOrders/BACKLOG.md) | INPROGRESS | MED | TOOL-dFurnishedOrders-16 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
+| [TOOL-dFurnishedOrders-21](../builds/dFurnishedOrders/BACKLOG.md) | DEFERRED | MED | TOOL-dFurnishedOrders-26 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dFurnishedOrders-62](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | MED | — | 2026-11-22 | THE CODE SLOT HAS NO RECORD. TOOL-dFurnishedOrders-17 renders the work… |
 | [TOOL-dFurnishedOrders-64](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | THE BREAKER'S REFUSAL ANSWERS NO HANDED ROW.… |
 | [TOOL-dFurnishedOrders-65](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | a writer role handed a whole file as an excerpt cannot edit it:… |

@@ -204,7 +204,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +5 for arm 71 (TOOL-dFurnishedOrders-20).
 # +5 for arm 72 (TOOL-dFurnishedOrders-18).
 # +7 for arm 73 (TOOL-dFurnishedOrders-2).
-FLOOR_ASSERTIONS=405
+# +5 for arm 41's attendance cases (TOOL-dFurnishedOrders-16).
+FLOOR_ASSERTIONS=410
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -2560,18 +2561,41 @@ check_arm "arm 40 AC2 the orienter's typed question planting an anchor the order
 # ---- arm 41 (TOOL-dBoundRoles-11 AC5): `handoff.py owner-question`, the shell door of `resolve_owner_question`, which
 # ---- reads `run.on-owner-question` through `read_policy_setting`. The fixture gains a copy of the policy kit beside the
 # ---- roles kit, as arm 29's does, and commits each plant's `.governance/policy.toml` on `main`, the landed revision
-# ---- `policy.py get` reads in a clone with no remote. With no key a fork prints `resolve`; under each of the four
+# ---- `policy.py get` reads in a clone with no remote. The run-log kit is copied beside it too, and each question is asked
+# ---- as a planted session whose newest turn is a keepalive fire, the answer cut at its first ` · `. With no key a fork prints `resolve`; under each of the four
 # ---- values a fork and an owner gate print the value, `best-effort-recorded` as `resolve`; a ratification, an
-# ---- owner write and an attended fork print `owner` under every value; an unknown kind exits 2 naming it. The
+# ---- owner write and a fork under an owner's newest turn print `owner` under every value; an unknown kind exits 2 naming it. The
 # ---- failing case, owed at the close and not observed by the pass that wrote this: the reader answering the key's
-# ---- value for a ratification, under which the owner row reds. WHAT IT DOES NOT CHECK: a refused policy read, or
-# ---- no policy kit beside the roles kit, each a RolesError the door prints and exits 2 on.
+# ---- value for a ratification, under which the owner row reds.
+# ---- TOOL-dFurnishedOrders-16 AC1 AC3 add `derive_attended`, read through the door's whole line, and once in process:
+# ----   turns     a keepalive fire reads away, an owner turn after it attends, and no transcript, or no session id, is unread
+# ----   posture   an `attendance` value adding `ask-live` attends though the newest turn is a keepalive fire
+# ----   override  with `--build` a runtime kit's answer is the value in force, and its refusal is unread; with no
+# ----             `--build` it is not asked. The runtime kit is a stub `lifecycle.py` here, whose verb is its own kit's
+# ----   nopolicy  with no policy kit beside the roles kit the posture is unread
+# ----   flag      `--attended` is no flag of the door
+# ---- Its failing case, owed at the close over the suite: `return True, "unread: ` read as `return False, "unread: ` in
+# ---- `roles_lib.py`, under which turns, override and nopolicy print 0. WHAT IT DOES NOT CHECK: a policy read that
+# ---- refuses for an away question, a RolesError the door prints and exits 2 on.
 build_fixture; _rc41=$?
 _pk=policy; [[ $FXK == */* ]] && _pk=${FXK%/*}/policy
 mkdir -p "$FX/$_pk" && cp -R "$HERE/../policy"/. "$FX/$_pk"/ || _rc41=2
-A41=$("$PY" -B -c 'import os, pathlib, subprocess, sys
-fx, kit = pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2]).resolve()
+_rk=${_pk%policy}runlog; mkdir -p "$FX/$_rk" && cp "$HERE/../runlog"/*.py "$HERE/../runlog"/*.tsv "$FX/$_rk"/ || _rc41=2
+A41=$("$PY" -B -c 'import json, os, pathlib, subprocess, sys
+fx, kit, policy = (pathlib.Path(p).resolve() for p in sys.argv[1:4])
+sid = "41414141-4141-4141-8141-414141414141"
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k != "GOV_DEFAULT_BRANCH"}
+env.update(CLAUDE_CONFIG_DIR=str(fx / "cfg"), CLAUDE_CODE_SESSION_ID=sid)
+def turns(*prompts):   # the session: a cron job whose prompt is `wake`, then one turn per prompt, `wake` a keepalive fire
+    path = fx / "cfg" / "projects" / "p" / (sid + ".jsonl")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rows = [{"type": "assistant", "uuid": "a1", "timestamp": "2026-01-01T00:00:00.000Z", "message": {"id": "m1", "role": "assistant",
+             "content": [{"type": "tool_use", "id": "t1", "name": "CronCreate", "input": {"cron": "*/5 * * * *", "prompt": "wake"}}]}}]
+    rows += [{"type": "user", "uuid": "u%d" % i, "timestamp": "2026-01-01T00:0%d:00.000Z" % i, "message": {"role": "user", "content": p}}
+             for i, p in enumerate(prompts, 1)]
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    return path
 def git(*a):
     return subprocess.run(["git", "-c", "user.name=fx", "-c", "user.email=fx@fx", "-C", str(fx), *a], env=env,
                           capture_output=True, text=True).returncode
@@ -2579,10 +2603,14 @@ def commit(*lines):
     (fx / ".governance").mkdir(exist_ok=True)
     (fx / ".governance" / "policy.toml").write_text("".join(ln + "\n" for ln in lines) or "# no key\n", encoding="utf-8")
     return git("add", "-A") == 0 and git("commit", "-q", "--allow-empty", "-m", "plant") == 0
-def ask(*a):
-    p = subprocess.run([sys.executable, "-B", "handoff.py", "owner-question", *a], cwd=str(kit), env=env,
+def door(*a, **more):
+    p = subprocess.run([sys.executable, "-B", "handoff.py", "owner-question", *a], cwd=str(kit), env=dict(env, **more),
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     return p.returncode, p.stdout.strip(), p.stderr
+def ask(*a):
+    rc, out, err = door(*a)
+    return rc, out.split(" · ")[0], err
+turns("go", "wake")
 ok = git("symbolic-ref", "HEAD", "refs/heads/main") == 0 and commit()
 print("default %d" % int(ok and ask("--kind", "fork")[:2] == (0, "resolve") and ask("--kind", "owner-gate")[1] == "resolve"))
 held, owner = [], []
@@ -2591,22 +2619,66 @@ for value, want in (("park-item", "park-item"), ("park-build", "park-build"), ("
     planted = commit("run.on-owner-question = \"%s\"" % value)
     held.append(planted and ask("--kind", "fork")[1] == want and ask("--kind", "owner-gate")[1] == want)
     owner.append(planted and [ask("--kind", k)[1] for k in ("ratification", "owner-write")] == ["owner", "owner"]
-                 and ask("--kind", "fork", "--attended")[1] == "owner")
+)
+    turns("go", "wake", "hold on")
+    owner.append(ask("--kind", "fork")[1] == "owner")
+    turns("go", "wake")
 print("value %d" % int(all(held)))
 print("owner %d" % int(all(owner)))
 rc, out, err = ask("--kind", "nonsense")
 print("unknown %d" % int(rc == 2 and out == "" and "nonsense" in err))
-' "$FX" "$FX/$KREL" 2>&1)
+def say(case, *rows):   # each row one whole line of the door, and the line it owes or the head of an unread one
+    bad = [(got, want) for got, want in rows if got[0] != 0 or not (got[1] == want or want.endswith(":") and got[1].startswith(want + " "))]
+    print("%s %d%s" % (case, not bad, "  got: %s" % bad if bad else ""))
+fork = ("--kind", "fork")
+away, unread = "resolve · away: attendance=unattended, last turn keepalive", "owner · unread:"
+commit()
+got = [(door(*fork), away), (door(*fork, CLAUDE_CODE_SESSION_ID=""), unread)]
+turns("go", "wake", "hold on")
+got += [(door(*fork), "owner · owner-turn typed"), (door(*fork, "--session", sid, CLAUDE_CODE_SESSION_ID=""), "owner · owner-turn typed")]
+turns().unlink()
+say("turns", *got, (door(*fork), unread))
+turns("go", "wake")
+commit("attendance = \"announce\"")
+posture = (door(*fork), "owner · attendance=announce")
+sys.path.insert(0, str(kit))
+os.environ.update(env)
+import roles_lib
+say("posture", posture, ((0, "owner · " + roles_lib.derive_attended(fx, sid)[1]), posture[1]))
+commit()
+life = policy.parent / "runtime"   # a stub of the kit whose script answers the posture
+life.mkdir()
+life /= "lifecycle.py"
+stub = "import sys\nassert sys.argv[1:] == [\"attendance\", \"--build=tFix\"]\n"
+life.write_text(stub + "print(\"announce\")\n", encoding="utf-8")
+got = [(door(*fork, "--build", "tFix"), "owner · attendance=announce"), (door(*fork), away)]
+life.write_text(stub + "print(\"life - refused\")\nsys.exit(2)\n", encoding="utf-8")
+say("override", *got, (door(*fork, "--build", "tFix"), unread))
+policy.rename(policy.with_name("away"))
+say("nopolicy", (door(*fork), unread))
+rc, out, err = door(*fork, "--attended")
+print("flag %d" % int(rc == 2 and out == "" and "--attended" in err))
+' "$FX" "$FX/$KREL" "$FX/$_pk" 2>&1)
 A41=${A41//$'\r'/}
 check_arm "arm 41 AC5 with no run.on-owner-question set, a fork and an owner gate each print resolve" \
    "$([ "$_rc41" = 0 ] && [[ $A41 == *'default 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 41 AC5 under each value a fork and an owner gate print it, best-effort-recorded as resolve" \
    "$([[ $A41 == *'value 1'* ]] && echo 1 || echo 0)"
-check_arm "arm 41 AC5 a ratification, an owner write and an attended fork print owner under every value" \
+check_arm "arm 41 AC5 a ratification, an owner write and a fork under an owner's turn print owner under every value" \
    "$([[ $A41 == *'owner 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 41 AC5 an unknown kind exits 2 naming it" \
    "$([[ $A41 == *'unknown 1'* ]] && echo 1 || echo 0)"
-[ "$A41" = $'default 1\nvalue 1\nowner 1\nunknown 1' ] || printf '    %s\n' "${A41//$'\n'/$'\n'    }"
+check_arm "arm 41 attendance AC1 a keepalive fire reads away, an owner turn attends, an unread transcript attends" \
+   "$([[ $A41 == *'turns 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 41 attendance AC1 AC3 a value adding ask-live attends over a keepalive fire" \
+   "$([[ $A41 == *'posture 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 41 attendance AC1 a build's override is the value in force, and a refused read attends" \
+   "$([[ $A41 == *'override 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 41 attendance AC1 with no policy kit the posture is unread, so the owner attends" \
+   "$([[ $A41 == *'nopolicy 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 41 attendance AC3 --attended is no flag of the door" \
+   "$([[ $A41 == *'flag 1'* ]] && echo 1 || echo 0)"
+[ "$A41" = $'default 1\nvalue 1\nowner 1\nunknown 1\nturns 1\nposture 1\noverride 1\nnopolicy 1\nflag 1' ] || printf '    %s\n' "${A41//$'\n'/$'\n'    }"
 
 # ---- arm 42 (TOOL-dBoundRoles-47 AC1): one criterion across the fence, the strip and the graded text. One backticked
 # ---- `record:` span the order does not hand, planted in a typed `--input question=` and in the prose of the scratch

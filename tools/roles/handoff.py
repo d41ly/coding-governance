@@ -22,7 +22,7 @@
     python handoff.py check-return < <SubagentStop hook payload>
     python handoff.py check-return-file --role <slot> --file <return file> [--object]
     python handoff.py return-schema --role <slot> [--upstream <rows file>] [--part rows]
-    python handoff.py owner-question --kind <fork|owner-gate|ratification|owner-write|refusal> [--attended]
+    python handoff.py owner-question --kind <fork|owner-gate|ratification|owner-write|refusal> [--build <slug>] [--session <sid>]
     python handoff.py route-refusal --return <return file> [--budget-spent]
     python handoff.py route-repair --return <return file> --build <slug> [--row <n> [--asks <file>] [--id <ask id> --filed <date>]]
     python handoff.py agent-return --agent <agent id> [--session <file>]
@@ -4006,7 +4006,8 @@ def main(argv):
     cf.add_argument("--object", action="store_true")
     oq = sub.add_parser("owner-question")
     oq.add_argument("--kind", required=True)
-    oq.add_argument("--attended", action="store_true")
+    oq.add_argument("--build", help="the build whose attendance override is read; the policy value without it")
+    oq.add_argument("--session", help="the session whose newest turn is read, default this one")
     rr = sub.add_parser("route-refusal")
     rr.add_argument("--return", dest="return_file", required=True)
     rr.add_argument("--budget-spent", action="store_true")
@@ -4221,10 +4222,13 @@ def main(argv):
             print("handoff: %s" % e, file=sys.stderr)
             return 1
     if a.verb == "owner-question":
-        # TOOL-dBoundRoles-11 S5: the shell door of `resolve_owner_question`, printing its answer and
-        # holding no rule of its own; a refusal, an unknown kind included, exits 2 naming it.
+        # TOOL-dBoundRoles-11 S5: the shell door of `resolve_owner_question`, printing `<answer> · <source>`, the
+        # source `derive_attended`'s, and holding no rule of its own; a refusal, an unknown kind included, exits 2
+        # naming it. No flag says whether the owner attends (TOOL-dFurnishedOrders-16 S3).
         try:
-            print(lib.resolve_owner_question(a.kind, a.attended, root))
+            attended, source = lib.derive_attended(root, a.session, a.build)
+            answer = lib.resolve_owner_question(a.kind, attended, root)
+            sys.stdout.buffer.write(("%s · %s\n" % (answer, source)).encode("utf-8"))
         except lib.RolesError as e:
             print("handoff: owner-question: %s" % e, file=sys.stderr)
             return 2

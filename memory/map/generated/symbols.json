@@ -10358,6 +10358,11 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "check_late_answer",
+      "kind": "function",
+      "file": "tools/loop/placement.py"
+    },
+    {
       "id": "check_launch_preflight",
       "kind": "function",
       "file": "tools/runtime/preflight.py"
@@ -15893,6 +15898,11 @@
       "file": "tools/process-monitor/tether.py"
     },
     {
+      "id": "cmd_turns",
+      "kind": "function",
+      "file": "tools/runlog/runlog.py"
+    },
+    {
       "id": "cmd_u1_up",
       "kind": "function",
       "file": "tools/govkit/steps/unattended_dissolve.py"
@@ -17046,6 +17056,11 @@
       "id": "derive_attempts",
       "kind": "function",
       "file": "tools/runtime/resume-tick.sh"
+    },
+    {
+      "id": "derive_attended",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "derive_attribution",
@@ -25168,6 +25183,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "load_loop_lib",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "load_manifest",
       "kind": "function",
       "file": "tools/run-gates/held_halves.py"
@@ -29801,6 +29821,11 @@
       "id": "print_follow_fixture",
       "kind": "function",
       "file": "tools/runlog/follow_through.py"
+    },
+    {
+      "id": "print_fork_state",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "print_gap_keys",
@@ -62083,6 +62108,11 @@
       "file": "tools/memory-recall/selftest.py"
     },
     {
+      "id": "test_extract_turns",
+      "kind": "function",
+      "file": "tools/runlog/selftest.py"
+    },
+    {
       "id": "test_extractor_helpers_fail_closed",
       "kind": "function",
       "file": "tools/codebase-map/selftest.py"
@@ -64633,6 +64663,16 @@
       "file": "tools/loop/placement.py"
     },
     {
+      "id": "write_away_transcript",
+      "kind": "function",
+      "file": "tools/loop/position.py"
+    },
+    {
+      "id": "write_away_transcript",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "write_b1_receipt",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -66498,6 +66538,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "write_late_placement",
+      "kind": "function",
+      "file": "tools/loop/placement.py"
+    },
+    {
       "id": "write_launched_act",
       "kind": "function",
       "file": "tools/runtime/limits_fixture.py"
@@ -66971,6 +67016,11 @@
       "id": "write_owner_card",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
+      "id": "write_owner_hold",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "write_owner_payload",

@@ -135,6 +135,7 @@ python <this kit>/runlog.py extract --ready <projects dir>    # spend before REA
 python <this kit>/runlog.py extract --orient <projects dir> --slug <slug> [--repo <dir>]
                                         # spend before the first item action, per stage
 python <this kit>/runlog.py narration --session <sid> --from <t> --to <t>
+python <this kit>/runlog.py turns --session <sid>              # who opened each turn, the owner or a wake
 python <this kit>/runlog.py context <transcript>               # how full the main context window is
 python <this kit>/runlog.py notices --transcript <path> --json  # one transcript's harness notices
 python <this kit>/runlog.py orientation --transcript <path> --json  # its calls per orientation class

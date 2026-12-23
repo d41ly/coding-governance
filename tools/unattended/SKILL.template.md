@@ -67,7 +67,7 @@ A value mixing a slug and ids is refused before any verb.
 4. Then `/session-kickoff`, if the project ships it — after preflight, never before.
 5. A README carrying `asks:`: read `{{MEMORY_ROOT}}/guides/UNATTENDED-ASKS.md` whole first.
 6. A pre-flip BASE is parked with `{{MEMORY_TREE_DIR}}/migrate_backlog.py --recipe`, never relocated.
-7. **Then `run <slug>`**, `python {{TOOL_ROOT}}runtime/run.py <slug>`, once: it registers the build with the node's supervisor.
+7. **Then `run <slug>`**, `python {{TOOL_ROOT}}runtime/run.py <slug>`, once.
 
 ## Ids go through the scaffold
 
@@ -88,7 +88,7 @@ project declares `{{ANCHOR_SCOPE}}`.
 
 ## Start a PLAYBOOK run
 
-For declared content, and there is no machine half to that limit: an ordinary code build takes the
+For declared content; there is no machine half: an ordinary code build takes the
 slug or the prompt path. Record each piece and the set:
 `unattended.sh --record-piece <slug> --path <piece> --leg <name> --verdict PASS|FAIL|NA` and
 `unattended.sh --record-set <slug> --leg <name> --verdict PASS`.
@@ -107,6 +107,7 @@ Not a run: the record verbs, slug `-`, `--records-root <root>`.
 - **A process not in the ledger is never killed**, whatever its command line says: it is reported
   and left to a person, never killed by name, age or spin rate (`UNATTENDED-STOPS.md` §14).
 - No merge bar or self-test suite in a pass.
+- An `owner question — asked live` line: ask the owner with `AskUserQuestion` now, never answer it.
 
 ```bash
 unattended.sh --phase <slug> BUILDING --witness $(git rev-parse HEAD)
@@ -122,6 +123,7 @@ unattended.sh --check-specs <slug> <unit-id>...
 unattended.sh --status <slug>
 unattended.sh --claims  # RUN_CLAIMS on
 unattended.sh --problems-for <item>
+unattended.sh --fork-state <slug> <unit>#<F-id>
 unattended.sh --lease acquire build <slug>
 unattended.sh --register problem <subject> <item> <file>
 unattended.sh --mail read <slug> --open
@@ -169,11 +171,10 @@ when the bar was killed at its backstop before it acquired the repository, `host
 the policy parks. Take it in this order: commit the staged records, which carry the `gates-run` fact
 and any ask the item filed; push the branch; reap the keepalive; then run `--hold` with the code and
 the condition the line names, its reason, and `--reaped <id>`. `--hold` refuses a dirty tree, and
-under `ANCHOR_SCOPE=published` an unpublished tip, so it comes last. When that branch push fails
-because the remote answers nothing at all, take the hold as `platform-unavailable` instead, the one
-code `--hold` accepts over an unpublished tip.
+under `ANCHOR_SCOPE=published` an unpublished tip, so it comes last. When that push fails as the
+remote answers nothing, take the hold as `platform-unavailable` instead, accepted over an unpublished tip.
 
-Other blocked items: `unattended.sh --close <slug> --override <item> --reason "<why>"`, per item.
+Other items: `unattended.sh --close <slug> --override <item> --reason "<why>"`, per item.
 
 ## Record the run
 
@@ -186,7 +187,7 @@ Under `primary`, `{{LANDER}}`; under `in-place`, after the close's `--prepare`,
 
 ## Mark it landed
 
-After the lander returns; the run is not finished until you do:
+After the lander returns:
 
 ```bash
 unattended.sh --landed <slug>

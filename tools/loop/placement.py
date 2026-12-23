@@ -4,6 +4,7 @@
     python placement.py place --request <key> --return <file> [--agent <agent id>] [--reenters <unit id>#<F-id>]
     python placement.py place --request <key> --declared <word> [<build>] [--return <file>] [--reenters <item>]
     python placement.py place --request <key> --owner <disposition record> [--return <file>]
+    python placement.py place --late <disposition record>
     python placement.py check --request <key>
     python placement.py record --request <key>
     python placement.py breakpoint --request <key>
@@ -56,6 +57,14 @@ by `resolve_kit_dir` and run as a subprocess, and refuses, exit 1 and no block w
 `.meta.json` names `gov-orienter` and the file equals its last assistant text, CRLF folded and the edge
 newlines cut, naming the byte mismatch; with no roles kit `--agent` exits 2 naming it, and `--agent` with no
 `--return` is a usage error. Without `--agent` the file is read as the driver hands it.
+
+THE LATE ANSWER (TOOL-dFurnishedOrders-16). `place --late <record>` places the owner's answer to a fork that was
+decided at raise, whatever `placement` reads: the record is the one `--owner` admits, its `Disposition` `amend` and
+its `Reason` opening `<unit id>#<F-id>`. `check_late_answer` holds that opening and asks the unattended driver's
+`--fork-state <build> <item>`: `agent` alone is late. The block is `amend` onto the record's build, `reenters` the
+item, placer `owner`, under the content key of the record's own text, and one `route-back` lap of the build's rework
+budget is drawn on the unit id first. A spent budget names `flow.on-exhausted` and exits 3. Any other record or
+state is refused, exit 1, naming its cause: no block is written and nothing is drawn.
 
 CHECK. `check` re-evaluates the newest block's facts from their sources, never from the scout's text, and
 writes its verdict into that block's `check:` line: `continue` and `amend` a build that exists, is not
@@ -162,7 +171,7 @@ from loop_lib import (SEG, LoopError, read_dispositions, read_memory_tree, read_
 from loop_parents import read_policy_kit  # noqa: E402
 from loop_witness import FIXTURE_REMOTE, read_clean_env, remove_tree, resolve_bash, run_fixture_git, write_fixture_files  # noqa: E402
 from probe import ProbeRefused, read_build_records, resolve_git_paths  # noqa: E402
-from request import KEY_HEX, derive_request_content_key  # noqa: E402
+from request import KEY_HEX, derive_request_content_key, read_request_text  # noqa: E402
 
 SAY = "placement"
 PLACEMENT_KEY = "placement"  # the two keys, passed by name so the policy check's reader scan sees each read
@@ -245,6 +254,12 @@ PLANTS = {"each-disposition": "one request placed per member of the set, each wi
           "refusals": "each refusal branch the other plants do not reach: a bad key, an unreadable return, a bad "
                       "slug or path, a mismatched mode, each disposition's failing fact and a bad owner record",
           "late-answer": "a re-entering amend kept by check and printed after disposition; a malformed item refused",
+          "late-placed": "place --late over a fork an agent mark decided: the amend block, its reenters line kept by "
+                         "check and printed by record, one route-back lap drawn on the unit id; a spent budget exit 3; "
+                         "--request or --reenters beside --late a usage error",
+          "late-refused": "place --late over an absent and an open fork, an owner-decided one, a record with no Item, "
+                          "another word and a Reason naming no fork: each refused exit 1 naming its cause, no block "
+                          "and no draw",
           "predicate-fails": "a new placement naming scenario.patch refused scenario-predicate; naming scenario.feature "
                              "it passes",
           "scenario-missing": "a design-only new placement naming scenario.feature alone refused scenario-missing; "
@@ -307,7 +322,7 @@ class PlacementRefused(ValueError):
 def check_reenters_item(value):
     """`value` when it is one `<unit id>#<F-id>`, the `<F-id>` `F` and digits; ValueError naming it otherwise.
     The one check of that shape: TOOL-dFurnishedOrders-16 S9's `check_late_answer` calls it."""
-    if not isinstance(value, str) or not re.fullmatch(r"(%s)#F[0-9]+" % read_build_records().ID, value):
+    if not isinstance(value, str) or not re.fullmatch(r"(%s)#F[0-9]+" % read_build_records().ID.pattern, value):
         raise ValueError("%r is no <unit id>#<F-id> item, an F-id being F and digits" % (value,))
     return value
 
@@ -601,7 +616,7 @@ def read_scout_return(path, graded=None):
 
 
 def read_owner_record(path):
-    """`(disposition, build, record id)` of the owner's disposition record at `path`, which must name
+    """`(disposition, build, record id, reason)` of the owner's disposition record at `path`, which must name
     `OWNER_ITEM` with a member of the set as written. PlacementRefused otherwise."""
     br = read_build_records()
     p = pathlib.Path(path)
@@ -615,7 +630,7 @@ def read_owner_record(path):
         raise PlacementRefused("%s is no well-formed disposition record naming %s" % (path, OWNER_ITEM))
     if word not in read_dispositions(KIT):
         raise PlacementRefused("the owner's record disposes %s, no member of the set" % word)
-    return word, rec.get("build") or NO_VALUE, rec["id"]
+    return word, rec.get("build") or NO_VALUE, rec["id"], rec.get("Reason", "")
 
 
 def read_placement_policy(root, *keys):
@@ -690,7 +705,7 @@ def write_placement(args, root, store):
                       reason=fields.get("reason") or "the request declares %s" % args.declared[0])
         placer = "declared"
     else:
-        word, build, rid = read_owner_record(args.owner)
+        word, build, rid, _reason = read_owner_record(args.owner)
         fields = dict(fields, disposition=word, build=build, reason="the owner's disposition record %s" % rid,
                       evidence="; ".join(x for x in (rid, fields.get("evidence")) if x))
         placer = "owner"
@@ -704,6 +719,59 @@ def write_placement(args, root, store):
     block = add_placement(store, args.request, fields, placer, args.reenters, draw)
     print("%s: placed — %s %s · %s · placer %s · check pending" % (
         SAY, block["disposition"], block["build"], args.request, placer))
+    return 0
+
+
+def check_late_answer(record, root):
+    """`(build, item, record id)` of the owner's late answer at `record` (TOOL-dFurnishedOrders-16 S9): a record
+    `read_owner_record` admits disposing `amend`, its `Reason` opening `<unit id>#<F-id>`, whose fork the unattended
+    driver's `--fork-state` answers `agent`, decided at raise. PlacementRefused naming the cause for any other record
+    or state, exit 2 where the driver answered no state; LookupError where the driver or a bash does not resolve."""
+    word, build, rid, reason = read_owner_record(record)
+    if word != "amend":
+        raise PlacementRefused("the owner's record %s disposes %s, and a late answer is an amend" % (rid, word))
+    head = (reason.split() or [""])[0].strip("`").rstrip(".,;:").strip("`")
+    try:
+        item = check_reenters_item(head)
+    except ValueError as e:
+        raise PlacementRefused("the owner's record %s re-enters nothing, its Reason not opening with its fork: %s" % (
+            rid, e)) from None
+    try:
+        rc, lines, err = run_unattended_verb(root, VERB_BOUND, "--fork-state", build, item)
+    except subprocess.TimeoutExpired:
+        raise PlacementRefused("--fork-state %s %s did not answer within %d s" % (build, item, VERB_BOUND), 2) from None
+    state = lines[-1] if lines else ""
+    if rc != 0 or state not in ("agent", "owner", "open", "absent"):
+        raise PlacementRefused("--fork-state %s %s answered no state: %s" % (build, item, state or err or "exit %d" % rc), 2)
+    if state != "agent":
+        raise PlacementRefused("%s re-enters nothing, its fork reading %s: %s" % (item, state, {
+            "absent": "no spec of build %s holds that F-item under per-item reading" % build,
+            "open": "it was not decided at raise, so the owner's mark in its F-item releases it",
+            "owner": "the owner already decided it"}[state]))
+    return build, item, rid
+
+
+def write_late_placement(record, root, store):
+    """`place --late` (TOOL-dFurnishedOrders-16 S8): one amend block re-entering the fork the owner's late answer names,
+    after one `route-back` lap drawn on its unit; exit 3 and no block where that budget is spent."""
+    build, item, rid = check_late_answer(record, root)
+    key = derive_request_content_key(read_request_text(record))
+
+    def run_late_draw():
+        from budget import ENDING_KEY, record_draw   # it imports this module's fixtures, so here and only for the draw
+        try:
+            answer, said = record_draw(build, "route-back", item.split("#")[0], root)
+        except ValueError as e:
+            raise PlacementRefused("the draw on %s drew nothing, so no block is written: %s" % (build, e), 2) from None
+        if answer != "drawn":
+            raise PlacementRefused("the rework budget is spent, %s, so %s ends the build and no block is written" % (
+                said, ENDING_KEY), 3)
+        print(said)
+
+    block = add_placement(store, key, {"disposition": "amend", "build": build, "evidence": rid, "reason":
+                                       "the owner's late answer to %s, disposition record %s" % (item, rid)},
+                          "owner", item, run_late_draw)
+    print("%s: placed — %s %s · %s · placer owner · check pending" % (SAY, block["disposition"], build, key))
     return 0
 
 
@@ -846,7 +914,7 @@ def read_held_prompt(root, build, key):
 
 def check_ask_filed(root, build, evidence):
     """None where an id `evidence` names is an ask row the index generator prints for `build`, else the fact."""
-    ids = set(re.findall(r"\b%s\b" % read_build_records().ID, evidence))
+    ids = set(re.findall(r"\b%s\b" % read_build_records().ID.pattern, evidence))
     gen = pathlib.Path(read_memory_tree("gen_build_index.py")) / "gen_build_index.py"
     p = subprocess.run([sys.executable, str(gen), "--asks", "--build", build], cwd=str(root), capture_output=True,
                        text=True, encoding="utf-8", errors="replace", env=read_clean_env(PYTHONIOENCODING="utf-8"))
@@ -1435,8 +1503,8 @@ def check_placement_plant(case, top, seen, bad):
     policy = {"agent-places": '', "declared-checked": 'placement = "declared-checked"\n',
               "owner-places": 'placement = "owner-places"\n'}.get(case, "")
     # predicate-fails places again after a refused check, a lap its pre-claim draw takes over the remote
-    driver = case in ("amend-leased", "late-answer", "prompt-continue", "continue-with-scenario", "no-admit",
-                      "predicate-fails", "relayed", "declare", "declare-held", "past-position")
+    driver = case in ("amend-leased", "late-answer", "late-placed", "late-refused", "prompt-continue",
+                      "continue-with-scenario", "no-admit", "predicate-fails", "relayed", "declare", "declare-held", "past-position")
     scenarios = {"predicate-fails": (), "scenario-missing": (), "entry-mismatch": (), "continue-with-scenario": (),
                  "no-admit": ("scenario.amendment",), "claim-lines": (),
                  "scenario-refusals": ("scenario.amendment",)}.get(case)
@@ -1692,6 +1760,69 @@ def check_placement_plant(case, top, seen, bad):
         check_case("record plain", got, 0, "disposition: amend", "reason: a plain amend")
         if "reenters:" in got[1]:
             bad.append("a block without the line printed one: %s" % got[1])
+    elif case in ("late-placed", "late-refused"):   # TOOL-dFurnishedOrders-16 AC8, AC9
+        spec, runmd = ("memory/builds/%s/%s" % (FX_LIVE, n) for n in ("spec/2026-11-01-spec-%s.md" % FX_UNIT, "RUN.md"))
+        mark = "RESOLVED (%s, 2026-11-01%s): a.\n"
+        text = (root / spec).read_text(encoding="utf-8") + "\n## 8. Open questions\n\n" + "".join(
+            "- **F%d — which way?** Options: a or b. %s" % row for row in (
+                (1, mark % ("agent", ", delegated")), (2, "\n"), (3, mark % ("owner", "")),
+                (4, 'A mark is spelled "%s".\n' % (mark % ("agent", "")).strip())))
+        conf = (root / ".memory-tree.conf").read_text(encoding="utf-8")
+        write_fixture_files(root, {spec: text, runmd: "# %s\n\n## Parked decisions\n" % FX_LIVE, ".memory-tree.conf":
+                                   conf + 'FORK_ITEM_CUTOFF="2026-01-01"\nFORK_RECORD_CUTOFF=""\n'})
+        run_fixture_git(root, "add", "-A")
+        run_fixture_git(root, "commit", "-q", "-m", "a unit with four forks")
+
+        def write_answer(reason, word="amend", item=True):
+            """The owner's record by the memory-tree kit's own door, its `Item` line then cut where `item` is false."""
+            path = root / read_build_records().write_disposition(root, FX_LIVE, FX_UNIT, OWNER_ITEM, word, "prompt", reason)
+            if not item:
+                write_fixture_files(root, {path.relative_to(root).as_posix(): "".join(
+                    ln for ln in path.read_text(encoding="utf-8").splitlines(True) if "**Item:**" not in ln)})
+            return str(path)
+
+        def read_draws():
+            return [ln for ln in (root / runmd).read_text(encoding="utf-8").splitlines() if " draw · " in ln]
+
+        fork = "%s#F%%d" % FX_UNIT
+        if case == "late-placed":
+            record = write_answer("`%s`: take b, not a" % (fork % 1))
+            key = derive_request_content_key(read_request_text(record))
+            check_case("--request beside --late", run_placement_command(root, "place", "--late", record, "--request", key), 2)
+            check_case("--reenters beside --late", run_placement_command(root, "place", "--late", record, "--reenters",
+                                                                         fork % 1), 2, "takes the owner's record alone")
+            check_case("late", run_placement_command(root, "place", "--late", record), 0,
+                       "placed — amend %s · %s · placer owner" % (FX_LIVE, key))
+            block = read_newest_block(key)
+            if (block.get("disposition"), block.get("reenters")) != ("amend", fork % 1):
+                bad.append("the late block reads %s" % block)
+            if len(read_draws()) != 1 or " draw · route-back · %s · 1/" % FX_UNIT not in read_draws()[0]:
+                bad.append("one placement drew %s" % read_draws())
+            check_case("check", run_placement_command(root, "check", "--request", key), 0, "— amend %s" % FX_LIVE)
+            check_case("record", run_placement_command(root, "record", "--request", key), 0,
+                       "disposition: amend\nreenters: %s" % (fork % 1))
+            total = int(read_draws()[0].split("/", 1)[1].split()[0]) if read_draws() else 0
+            from budget import record_draw
+            for _n in range(total - 1):
+                record_draw(FX_LIVE, "route-back", FX_UNIT, root)
+            before = (store / ("%s.placement" % key)).read_bytes()
+            check_case("late over a spent budget", run_placement_command(root, "place", "--late", record), 3,
+                       "flow.on-exhausted")
+            if (store / ("%s.placement" % key)).read_bytes() != before or len(read_draws()) != total:
+                bad.append("a spent budget wrote a block or a draw")
+        else:
+            for what, needle, args in (
+                    ("absent F-item", "reading absent", (fork % 9,)),
+                    ("absent unit", "reading absent", ("TOOL-%s-7#F1: b" % FX_LIVE,)),
+                    ("open", "reading open", (fork % 2,)),
+                    ("quoted mark", "reading open", (fork % 4,)),
+                    ("owner-decided", "reading owner", (fork % 3,)),
+                    ("no Item", "no well-formed disposition record", (fork % 1, "amend", False)),
+                    ("another word", "a late answer is an amend", (fork % 1, "new")),
+                    ("no fork", "its Reason not opening with its fork", ("take b for F1",))):
+                check_case(what, run_placement_command(root, "place", "--late", write_answer(*args)), 1, needle)
+            if list(store.glob("*.placement")) or read_draws():
+                bad.append("a refused late answer wrote a block or a draw: %s" % read_draws())
     elif case in ("predicate-fails", "scenario-missing", "entry-mismatch"):   # TOOL-dPlacedRequest-10 AC1 to AC3
         write_request_text()
         named, facts, owed = {"predicate-fails": ("scenario.patch", "none", "scenario-predicate scenario.patch"),
@@ -1940,7 +2071,9 @@ def main(argv):
     ap.add_argument("--plant", choices=list(PLANTS))
     sub = ap.add_subparsers(dest="verb")
     pl = sub.add_parser("place", help="write one placement block")
-    pl.add_argument("--request", required=True)
+    keyed = pl.add_mutually_exclusive_group(required=True)
+    keyed.add_argument("--request")
+    keyed.add_argument("--late", help="the owner's disposition record answering a fork already decided")
     pl.add_argument("--return", dest="ret")
     pl.add_argument("--agent")
     pl.add_argument("--declared", nargs="+")
@@ -1959,12 +2092,17 @@ def main(argv):
         return run_selftest_cases(main, cases, "%s: fixtures" % SAY)
     if args.plant or args.verb is None:
         ap.error("a verb, place, check, record or breakpoint, or --fixture [--plant <case>]")
-    if not REQUEST_KEY.fullmatch(args.request):
+    late = args.verb == "place" and args.late is not None
+    if late and any(v is not None for v in (args.ret, args.agent, args.declared, args.owner, args.reenters)):
+        ap.error("place --late takes the owner's record alone, which names the build and the item")
+    if not late and not REQUEST_KEY.fullmatch(args.request):
         print("%s — refused · --request %r is no content key of %d hex digits" % (SAY, args.request, KEY_HEX))
         return 2
     try:
         root, common = resolve_git_paths()
         store = common / "requests"
+        if late:
+            return write_late_placement(args.late, root, store)
         if args.verb == "place":
             return write_placement(args, root, store)
         if args.verb == "check":

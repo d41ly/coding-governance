@@ -19,3 +19,4 @@
 - SEV · TOOL-dFurnishedOrders-65 · LOW · it costs a write through Bash or a policy change, and no work order hands a whole product file today
 - KEEP · TOOL-dBoundRoles-71 · carried open past its build's close: its DEFERRED hold on TOOL-dFurnishedOrders-9 released when that unit closed. TOOL-dBoundRoles-20 built the arm as `check_role_acts` and TOOL-dFurnishedOrders-9 defers to it, building no `check_role_coverage`, so the ask's accept names an owner that is no longer right; its re-wording or its close is the main loop's
 - SEV · TOOL-dFurnishedOrders-66 · LOW · no map command is in the tree, so the count reads 0 until one lands
+- KEEP · TOOL-dBoundRoles-72 · carried open past its build's close: its DEFERRED hold on TOOL-dFurnishedOrders-16 released when that unit closed. The unit derives attendance as `derive_attended` and adds the driver's `owner` branch, while the ask's accept amends TOOL-dBoundRoles-11's spec by a rev bump, which is the main loop's

@@ -9,6 +9,7 @@
     python <this kit>/runlog.py extract --ready <projects dir>
     python <this kit>/runlog.py extract --orient <projects dir> --slug <slug> [--repo <dir>]
     python <this kit>/runlog.py narration --session <sid> --from <t> --to <t> [--transcripts <dir>]
+    python <this kit>/runlog.py turns --session <sid> [--transcripts <dir>]
     python <this kit>/runlog.py prose --session <sid> | --transcript <file> [--transcripts <dir>] [--charter <file>]
     python <this kit>/runlog.py context <transcript>
     python <this kit>/runlog.py model <slug> [--run <n>] [--json] [--journals <dir>] [--transcripts <dir>]
@@ -47,6 +48,10 @@ prints what each session of one build spent before its first item action, per st
 `orient.budget` says (KICK-dKeptSession-9): it exits 0, or 1 where the owner's cap refuses a row, and 2
 on a projects dir holding no session of the slug. `narration` prints a
 window of redacted text framed as data and writes nothing. The extractor's rules are the kit README's.
+`turns` prints one line per turn that opened in one session, `extract.scan_owner_turns`' own, oldest first
+(TOOL-dFurnishedOrders-16): `<utc> owner <via>`, or `<utc> keepalive` for a scheduled wake's fire. It classes
+nothing itself, writes nothing and exits 0; a session with no transcript prints nothing on stdout and names
+itself on stderr, so an empty stdout with no such line is a session no turn opened in.
 `context` prints how full one transcript's main context window is (KICK-dKeptSession-14): `<n>%`, the
 share of the window `extract.derive_context_window` derives for its model (KICK-dKeptSession-30) that
 its last main `usage` event read, times 100 rounded down, with `context: window <tokens> · <source>` on
@@ -507,6 +512,21 @@ def cmd_narration(args) -> int:
     return 0
 
 
+def cmd_turns(args) -> int:
+    try:
+        tree = ex.resolve_session_tree(args.session, ex.resolve_projects_root(override=args.transcripts))
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    if tree.main is None:
+        print(f"runlog: session {tree.sid} has no transcript on this machine", file=sys.stderr)
+        return 0
+    for ev in ex.scan_owner_turns(tree):
+        stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(ev["t"]))
+        print(f"{stamp} owner {ev['via']}" if ev["kind"] == "owner" else f"{stamp} keepalive")
+    return 0
+
+
 def resolve_model_sources(args, root) -> tuple:
     """`(journals, store, projects)` for a command that builds a model. Each resolves on its own, and a
     source that does not is a coverage state in the model rather than a refusal: most runs have no
@@ -727,6 +747,10 @@ def main(argv=None) -> int:
     pn.add_argument("--from", dest="t_from", required=True)
     pn.add_argument("--to", dest="t_to", required=True)
     pn.add_argument("--transcripts", help="the projects dir to read instead of Claude Code's own")
+    ptu = sub.add_parser("turns", help="print who opened each turn of one session, the owner or a keepalive fire, "
+                         "oldest first; writes nothing")
+    ptu.add_argument("--session", required=True)
+    ptu.add_argument("--transcripts", help="the projects dir to read instead of Claude Code's own")
     pp = sub.add_parser("prose", help="measure one session's narration, interjections and BUILD/SPEC "
                         "pair emission; writes nothing")
     src = pp.add_mutually_exclusive_group(required=True)
@@ -814,6 +838,8 @@ def main(argv=None) -> int:
         return cmd_extract(args)
     if args.cmd == "narration":
         return cmd_narration(args)
+    if args.cmd == "turns":
+        return cmd_turns(args)
     if args.cmd == "prose":
         return cmd_prose(args)
     if args.cmd == "context":

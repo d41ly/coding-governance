@@ -45,6 +45,7 @@
 #   unattended.sh --check-specs <slug> <unit> [<unit> ...]   # --dispatch's spec-file refusals, before the spec commit
 #   unattended.sh --claims [--with-key]                            # every run claim and lease on the remote: name, node or fleet tag, status, beat-age-s, verdict[, key]
 #   unattended.sh --problems-for <item>                            # the problems on the remote whose subject meets a seed path on stdin: a state line, then one row each; 0 in every state, 2 on a refused item
+#   unattended.sh --fork-state <slug> <unit>#<F-id>                # who decided one F-item of a unit's section 8: agent, owner, open or absent; read-only, 2 on a refused item
 #   unattended.sh --lease acquire|renew|release|take-over|offer <kind> <name> [<sub>] [--witness <sha>] [--as <status>] [--for draw] [--to <fleet tag>[/<session>]]   # one lease of a build, unit, cadence run or request, by compare-and-swap; one line
 #   unattended.sh --lease flush                                    # push this node's queued offline lease writes, oldest first
 #   unattended.sh --lease status <kind> <name> [<sub>]             # one lease read, read-only: tail, fleet tag, session, status, verdict, epoch, TAB-separated; or `lease — none · <tail>`
@@ -156,7 +157,7 @@ KIT_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 VERBS_SLUG="--preflight --status --audit --wake --register-task --release-task --liveness --restart-prompt --resume --close --authorization --landed --abort --hold --handoff --settle --park --propose --refused --repaired --attest --record-piece --record-set --record-round --chain-verdict --rescope --dispatch --review --trigger --recommend --fix-pass --pay-leg --exhausted --brief --beat"
 # The verbs whose argument is POSITIONAL and which exit inside the parse loop. Separate because the
 # dispatch cannot treat them alike, and merged again for every reader, who does not care.
-VERBS_INLINE="--plan --check-specs --phase --check-commit --claims --problems-for --lease --register --mail --card-ref --request --request-publish --request-draw --entry-claim --request-consent --request-check --feed --overlaps --path-tokens --version"
+VERBS_INLINE="--plan --check-specs --phase --check-commit --claims --problems-for --fork-state --lease --register --mail --card-ref --request --request-publish --request-draw --entry-claim --request-consent --request-check --feed --overlaps --path-tokens --version"
 verbs_all()   { printf '%s %s' "$VERBS_SLUG" "$VERBS_INLINE"; }
 is_slug_verb(){ case " $VERBS_SLUG " in *" $1 "*) return 0 ;; esac; return 1; }
 verb_list() { # -> "--a, --b and --c", for a human reading a refusal
@@ -8484,7 +8485,10 @@ refuse_if_terminal() { # run-state file · verb · [--recorded]
 # and reads READY here. An `owner` mark is never graded. The `delegated` mode ignores the record; the
 # `open` mode prints the ids of the F-items the per-item reading leaves open, mark or record, space-
 # separated and possibly none, for `--dispatch`'s FORKED hold to name.
-plan_state() { # spec file · FORK_ITEM_CUTOFF, blank = off · [delegated|open] · [FORK_RECORD_CUTOFF, blank = off] -> prints the M2 state, or DELEGATED or NONE, or the open F-item ids
+# TOOL-dFurnishedOrders-16 S7 - THE `state:<F-id>` MODE: who decided that one F-item, the resolver of its span's
+# FIRST conforming mark, `agent` or `owner`; `open` where the per-item reading leaves it open, mark or record; and
+# `absent` for no such F-item, or a spec before the cutoff, which has no per-item reading.
+plan_state() { # spec file · FORK_ITEM_CUTOFF, blank = off · [delegated|open|state:<F-id>] · [FORK_RECORD_CUTOFF, blank = off] -> prints the M2 state, or DELEGATED or NONE, or the open F-item ids, or one F-item's agent|owner|open|absent
   local _psb="${1##*/}"
   awk -v icut="${2:-}" -v fbase="$_psb" -v mode="${3:-}" -v frcut="${4:-}" '
     BEGIN { fdate = ""
@@ -8495,6 +8499,7 @@ plan_state() { # spec file · FORK_ITEM_CUTOFF, blank = off · [delegated|open] 
     function check_mark(s) { return (s ~ /RESOLVED \((owner|agent), [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9](, delegated)?\)/) }
     function check_fitem_open(s) { return (s ~ /^- \*\*(FACT-QUESTION[^A-Za-z0-9]+)?F[0-9]+(\*\*| )/ || s ~ /^### (FACT-QUESTION[^A-Za-z0-9]+)?F[0-9]+([^A-Za-z0-9]|$)/) }
     function check_span_mark(s) { gsub(/`[^`]*`/, "", s); gsub(/"[^"]*"/, "", s); gsub(/[[:space:]]+/, " ", s); return check_mark(s) }
+    function read_resolver(s) { gsub(/`[^`]*`/, "", s); gsub(/"[^"]*"/, "", s); gsub(/[[:space:]]+/, " ", s); match(s, /RESOLVED \((owner|agent), [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9](, delegated)?\)/); return (substr(s, RSTART + 10, 5) == "owner" ? "owner" : "agent") }
     function check_delegated_mark(s) { gsub(/`[^`]*`/, "", s); gsub(/"[^"]*"/, "", s); gsub(/[[:space:]]+/, " ", s); return (s ~ /RESOLVED \(agent, [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9], delegated\)/) }
     # THE FORK RECORD (TOOL-dBoundRoles-11), the hygiene engine`s two functions spelled the same way: an
     # `agent` mark, and the record read from the span with code and quoted spans removed, the LAST
@@ -8566,16 +8571,20 @@ plan_state() { # spec file · FORK_ITEM_CUTOFF, blank = off · [delegated|open] 
         else found = check_delegated_mark(dblob)
         print (found ? "DELEGATED" : "NONE"); exit
       }
-      if (mode == "open") {
-        ofi = 0; oids = ""
+      if (mode == "open" || mode ~ /^state:/) {
+        ofi = 0; oids = ""; want = substr(mode, 7); who = "absent"
         if (icut != "" && fdate != "" && fdate >= icut) {
           for (i = 1; i <= nf; i++) {
             if (check_fitem_open(fr[i])) { ospan[++ofi] = fl[i]; oid[ofi] = (match(fr[i], /F[0-9]+/) ? substr(fr[i], RSTART, RLENGTH) : "F?") }
             else if (ofi > 0) ospan[ofi] = ospan[ofi] " " fl[i]
           }
-          for (k = 1; k <= ofi; k++) if (!check_span_mark(ospan[k]) || !check_span_record(ospan[k])) oids = oids (oids == "" ? "" : " ") oid[k]
+          for (k = 1; k <= ofi; k++) {
+            held = (!check_span_mark(ospan[k]) || !check_span_record(ospan[k]))
+            if (held) oids = oids (oids == "" ? "" : " ") oid[k]
+            if (who == "absent" && oid[k] == want) who = (held ? "open" : read_resolver(ospan[k]))
+          }
         }
-        print oids; exit
+        print (mode == "open" ? oids : who); exit
       }
       thin = (seen["scope"] == "" || seen["acc"] == "" || seen["gates"] == "")
       # M2 orders the checks and the FIRST match wins, so THIN is decided before FORKED.
@@ -16468,11 +16477,11 @@ print_breakpoint_lines() { # slug -> prints the list's lines; 0 always
 }
 # TOOL-dDeclaredLoop-52 S4 - THE HELD-GATE READ, extracted at its second reader: `check_owner_gates` reads every
 # owner line, and the `--phase` hold only those positioned `at` a step exit the move crosses. It sets the
-# caller's `_og_why` and refuses nothing, so each caller keeps its own refusal.
-read_held_gates() { # slug · [tags] -> sets _og_why where an owner line reads held, at one of the tags where given, or the list refuses; 1 where the fork cutoff does not load
+# caller's `_og_why` and `_og_tags` and refuses nothing, so each caller keeps its own refusal.
+read_held_gates() { # slug · [tags] -> sets _og_tags to the held tags, and _og_why where an owner line reads held, at one of the tags where given, or the list refuses; 1 where the fork cutoff does not load
   local _og_held="" _og_flag="" _og_ln
   local -a _og_lines=()
-  _og_why=""
+  _og_why=""; _og_tags=""
   load_fork_cutoff || return 1
   check_delegated_fork "$1" && _og_flag=--delegated-fork
   run_loop_verb breakpoints.py list "--build=$1" ${_og_flag:+"$_og_flag"} || return 0
@@ -16492,6 +16501,7 @@ read_held_gates() { # slug · [tags] -> sets _og_why where an owner line reads h
       fi
       _og_held="$_og_held ${_og_ln#* }"
     done
+    _og_tags=$_og_held
     [ -z "$_og_held" ] || _og_why="held at$_og_held; park the question with --park $1 --item <tag> --reason <question> --withheld permission, hand the run over with --handoff $1 --code owner-decision, and the owner's disposition record whose Item is that tag releases it at the next --close"
   fi
   return 0
@@ -16512,7 +16522,7 @@ check_spend_close() { # slug -> 0 where the spend check admits or does not resol
   return 1
 }
 check_owner_gates() { # slug -> 0 where no owner line reads held or the module does not resolve; 1 after its one fail 82
-  local _og_why=""
+  local _og_why="" _og_tags=""
   read_held_gates "$1" || return 1
   [ -n "$_og_why" ] || return 0
   fail 82 "--close is held at an owner breakpoint the policy file places, or the list of them did not answer, so the Definition of Done is not evaluated past a gate only the owner releases: $_og_why"
@@ -16522,8 +16532,10 @@ check_owner_gates() { # slug -> 0 where no owner line reads held or the module d
 # kit's phase map names the step exits the move crosses, and an owner gate `at` one of them reading `held`
 # holds the move, as a map that refuses does. A move crossing no exit reads no list; a loop kit that does
 # not resolve reads nothing, and the move goes on. The values are named locals, never positional ones.
+# TOOL-dFurnishedOrders-16 S5: each held tag is an owner question of kind `owner-gate`, so while the owner attends it
+# is held as a row and asked live before the refusal. No answer here passes a gate: the owner's record does.
 check_phase_gates() { # slug · from · to -> 0 where the move crosses no held exit or the loop kit does not resolve; 1 after its one fail 82
-  local _pg_from="$2" _pg_to="$3" _pg_why="" _og_why=""
+  local _pg_from="$2" _pg_to="$3" _pg_why="" _og_why="" _og_tags="" _pg_tag
   run_loop_verb loop_table.py phase "--from=$2" "--to=$3" "--extra=$PHASES_EXTRA" >/dev/null || return 0
   if [ "$_bd_rc" != 0 ]; then
     _pg_why=$_bd_why
@@ -16535,6 +16547,10 @@ check_phase_gates() { # slug · from · to -> 0 where the move crosses no held e
     esac
   fi
   [ -n "$_pg_why" ] || return 0
+  if [ -n "$_og_tags" ] && read_owner_question owner-gate "$1" && [ "$OQ_VALUE" = owner ]; then
+    runmd_of "$1" >/dev/null
+    for _pg_tag in $_og_tags; do write_owner_hold "$_runmd" "$_pg_tag" owner-gate "$OQ_SOURCE" || return 1; done
+  fi
   fail 82 "the move $_pg_from -> $_pg_to passes a step exit, and the loop kit's phase map or an owner gate at that exit holds it: $_pg_why"
   return 1
 }
@@ -18984,7 +19000,7 @@ verb_park() { # slug · item · reason · the tails given · the pick · the cla
     esac ;;
   esac
   if [ -z "$_tw" ] && [ -z "$held" ]; then
-    if ! read_owner_question fork; then
+    if ! read_owner_question fork "$slug"; then
       _tw="the reader of run.on-owner-question refused, so nothing says whether this run decides: $OQ_VALUE"
     elif [ "$OQ_VALUE" = resolve ]; then
       [ -n "$tails" ] || _tw="run.on-owner-question answers resolve, so this run decides the question itself: pick, or name the class that withholds it"
@@ -20647,39 +20663,52 @@ check_unit_spec() { # unit -> 0, or 1 after check 49 (86 from load_fork_cutoff);
 # found by `resolve_kit_dir` as `read_lease_policy` finds the policy kit. The rule lives in that reader;
 # this holds no table of its own. Where no roles kit resolves, the key's catalogue default
 # `best-effort-recorded` is read as `resolve`, with one NOTE line naming the absent kit: the reader being
-# absent is no reason to admit what it would hold. The answer is the door's one stdout line in the closed
-# set; anything else, a refusal included, returns 1 with the door's words in OQ_VALUE. Called directly,
-# never in a substitution, so OQ_VALUE is kept.
-read_owner_question() { # kind -> OQ_VALUE: resolve|park-item|park-build|stop-run|owner; 1 with the refusal in OQ_VALUE
-  local py d out
-  OQ_VALUE=""
+# absent is no reason to admit what it would hold. The answer is the first line of the door whose text before
+# its first ` · ` is in the closed set, and what follows is OQ_SOURCE, why the owner attends or is away, which the
+# door derives for the build named here (TOOL-dFurnishedOrders-16 S4); anything else, a refusal included, returns
+# 1 with the door's words in OQ_VALUE. Called directly, never in a substitution, so both are kept.
+read_owner_question() { # kind · slug -> OQ_VALUE: resolve|park-item|park-build|stop-run|owner, OQ_SOURCE; 1 with the refusal in OQ_VALUE
+  local py d out _oq_ln
+  OQ_VALUE=""; OQ_SOURCE=""
   if ! py=$(resolve_python 2>/dev/null) || [ -z "$py" ] \
      || ! d=$(resolve_kit_dir "$py" roles handoff.py "$KIT_DIR" 2>/dev/null) || [ -z "$d" ]; then
     echo "unattended: NOTE - no roles kit resolves beside this kit, so run.on-owner-question takes its catalogue default, best-effort-recorded, read as resolve." >&2
     OQ_VALUE=resolve; return 0
   fi
   [ -f "$d/handoff.py" ] || d="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$d"
-  if ! out=$("$py" -B "$d/handoff.py" owner-question --kind "$1" 2>&1); then
+  if ! out=$("$py" -B "$d/handoff.py" owner-question --kind "$1" "--build=$2" 2>&1); then
     OQ_VALUE=${out//$'\r'/}; OQ_VALUE=${OQ_VALUE//$'\n'/ }; return 1
   fi
   out=${out//$'\r'/}
-  case $'\n'"$out"$'\n' in
-    *$'\n'resolve$'\n'*) OQ_VALUE=resolve ;;
-    *$'\n'park-item$'\n'*) OQ_VALUE=park-item ;;
-    *$'\n'park-build$'\n'*) OQ_VALUE=park-build ;;
-    *$'\n'stop-run$'\n'*) OQ_VALUE=stop-run ;;
-    *$'\n'owner$'\n'*) OQ_VALUE=owner ;;
-  esac
-  [ -n "$OQ_VALUE" ] && return 0
+  while IFS= read -r _oq_ln; do
+    case "${_oq_ln%% · *}" in
+      resolve|park-item|park-build|stop-run|owner)
+        OQ_VALUE=${_oq_ln%% · *}
+        case "$_oq_ln" in *" · "*) OQ_SOURCE=${_oq_ln#* · } ;; esac
+        return 0 ;;
+    esac
+  done <<<"$out"
   OQ_VALUE="handoff.py owner-question printed no answer in its closed set: ${out//$'\n'/ }"
   return 1
+}
+# TOOL-dFurnishedOrders-16 S4 - HELD AT RAISE, ASKED LIVE. A question the door answers `owner` is one the owner is
+# there to answer, so it is written as an open decision row in the landed `withheld policy` tail and put to them
+# now, by the line the Skill reads; nothing is resolved here. A row the file already holds is not written twice,
+# and the line prints either way, since the question still stands. Each caller keeps its own refusal.
+write_owner_hold() { # run-state file · item · kind · source -> 0 with the row standing and the asked-live line printed; 1 after a refusal of park or the stage
+  local _oh_row="held for the owner: $3 raised while the owner attends (${4:-no source given}) · asked live · withheld policy"
+  if ! check_row_recorded "$1" "decision · item $2 · reason $_oh_row"; then
+    park "$1" decision "$2" "$_oh_row" || return 1
+    stage_or_fail "$1" || return 1
+  fi
+  echo "owner question — asked live · $2 · $3"
 }
 # TOOL-dSettledFork-8 S4 - THE PARK FORM A REMEDY NAMES, built at print time from the answer `verb_park` asks
 # for, so following a remedy is never refused: under `resolve` a pick, or the withheld class in its place;
 # under any other answer neither flag; while the reader refuses the `--withheld` form alone, the one form
 # `--park` admits then. The reader's NOTE, where no roles kit resolves, passes through on stderr.
 render_park_clause() { # slug -> the park clause on stdout; 0
-  if ! read_owner_question fork; then
+  if ! read_owner_question fork "$1"; then
     printf '%s' "--park $1 --item <the question> --reason <why> --withheld <class>, the one form --park admits while the reader of run.on-owner-question refuses; --pick, or neither flag, waits on its answer: $OQ_VALUE"
   elif [ "$OQ_VALUE" = resolve ]; then
     printf '%s' "--park $1 --item <the question> --reason <why> --pick <the resolution this run takes>, or --withheld <class> in its place for an act the protocol's section What still waits for the owner names"
@@ -20704,6 +20733,21 @@ check_edge_shape() { # unit spec ... -> 0, or 1 after check 49
     fail 49 "--dispatch declares a build pass while this build's consumes-from edges form a cycle, so no unit on it can be dispatched after its producer closes and the run would wedge here with no named stop: $_c_cycle"
     return 1
   fi
+}
+# TOOL-dFurnishedOrders-16 S7 - WHO DECIDED ONE FORK, for `placement.py place --late`: `plan_state`'s `state:`
+# mode over the unit's tracked spec, so the loop kit asks this driver and the mark grammar gains no third reader.
+# `absent` covers a unit with no tracked spec too. WHAT IT DOES NOT CHECK: that the mark is true, or that
+# the options or the pick it closes are the ones an answer speaks to.
+print_fork_state() { # slug · <unit>#<F-id> -> agent|owner|open|absent on stdout, 0; 1 on a refused slug or cutoff, 2 on a refused item or an unread spec
+  local slug="$1" item="$2" unit
+  check_slug "$slug" || return 1
+  [[ $item =~ ^[A-Za-z0-9][A-Za-z0-9-]*#F[0-9]+$ ]] \
+    || { echo "fork-state not read — the form is --fork-state <slug> <unit>#<F-id>, one F-item of a unit's section 8, and got '$item'"; return 2; }
+  load_fork_cutoff || return 1
+  load_spec_facts $(GIT ls-files -- "$MEMORY_ROOT/builds/$slug/spec/*.md" 2>/dev/null | drop_working_specs) || return 2
+  unit=${item%#*}
+  if [ -z "${SPEC_PATH[$unit]:-}" ]; then echo absent; return 0; fi
+  plan_state "${SPEC_PATH[$unit]}" "$FORK_CUTOFF" "state:${item##*#}" "$FORK_RECORD_CUTOFF"
 }
 # `--check-specs <slug> <unit> ...`: every refusal above, over the build's TRACKED and UNTRACKED specs,
 # with no run-state file, so a spec writer and the spec commit meet them before `--dispatch` does. It
@@ -20848,13 +20892,14 @@ verb_dispatch() { # slug · unit · writes...
   # `check_unit_spec` graded, with the fork record past its cutoff, so the hold sees what check 12 sees.
   # Here and not in `check_unit_spec` (§8 F7): `park-item` and `park-build` write the run-state file,
   # which `--check-specs` runs without. The owner question is asked once per dispatch, as kind `fork`,
-  # never attended: a dispatch has a run-state file. Every answer refuses, through this one check 49. A park
-  # the run-state file already holds appends no second row (TOOL-dBoundRoles-92 S15) and still refuses.
+  # for this build, and `owner`, the answer while the owner attends, holds each open F-item as a row and asks it
+  # live (TOOL-dFurnishedOrders-16 S4). Every answer refuses, through this one check 49. A row the run-state file
+  # already holds is not appended twice (TOOL-dBoundRoles-92 S15) and still refuses.
   if [ "$_cu_state" = FORKED ]; then
     local _fk_ids _fk_list _fk_why _fk_id _fk_sp _fk_row _fk_all=""
     _fk_ids=$(plan_state "$_d_spec" "$FORK_CUTOFF" open "$FORK_RECORD_CUTOFF")
     _fk_list=${_fk_ids// /, }; [ -n "$_fk_list" ] || _fk_list="section 8 as a whole"
-    if ! read_owner_question fork; then
+    if ! read_owner_question fork "$slug"; then
       _fk_why="the reader of run.on-owner-question refused, so nothing answers for the owner: $OQ_VALUE"
     else
       case "$OQ_VALUE" in
@@ -20886,7 +20931,11 @@ verb_dispatch() { # slug · unit · writes...
         stop-run)
           _fk_why="run.on-owner-question answers stop-run, so the run stops here: the next verb is --abort $slug, and $unit holds $_fk_list" ;;
         *)
-          _fk_why="run.on-owner-question answers $OQ_VALUE, so the owner decides $unit's $_fk_list" ;;
+          # one row per open F-item, or the unit's own where section 8 names none
+          for _fk_id in ${_fk_ids:-""}; do
+            write_owner_hold "$rel" "$unit${_fk_id:+#$_fk_id}" fork "$OQ_SOURCE" || return 1
+          done
+          _fk_why="run.on-owner-question answers $OQ_VALUE, so the owner decides $unit's $_fk_list ($OQ_SOURCE), each held as a decision row and asked live: write the owner's answer in the F-item of $_d_spec as its mark, RESOLVED (owner, <date>), then dispatch again" ;;
       esac
     fi
     fail 49 "--dispatch declares a build pass for a unit whose spec grades FORKED, a section 8 fork that no conforming mark or fork record closes, and run.on-owner-question holds it before any code is written: $_fk_why"
@@ -21863,6 +21912,10 @@ while [ $# -gt 0 ]; do
     # renders; no slug, because the item and the paths on stdin are all it asks about.
     --problems-for) refuse_waive_unless_preflight --problems-for
                     if [ $# = 2 ]; then read_problems_for "$2"; else read_problems_for ""; fi
+                    _rl_rc=$?; RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
+    # TOOL-dFurnishedOrders-16 S7 - who decided one F-item, read-only; the item is one word beside the slug.
+    --fork-state)   refuse_waive_unless_preflight --fork-state
+                    if [ $# = 3 ]; then print_fork_state "$2" "$3"; else print_fork_state "${2:-}" ""; fi
                     _rl_rc=$?; RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-dPlacedRequest-1 S5 - one lease of a build, unit or cadence run; no slug, because a unit or
     # cadence lease is named by its kind and segments, and `flush` names none.
