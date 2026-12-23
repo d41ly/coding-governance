@@ -385,7 +385,7 @@ Cite ids, never line numbers.
 | [TOOL-aTetheredBrood-29](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite loop probe fixtures red at a9dcf939 on the daily held… |
 | [TOOL-aTetheredBrood-30](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite loop position fixtures red at a9dcf939 on the daily… |
 | [TOOL-aTetheredBrood-31](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite loop claim fixtures red at a9dcf939 on the daily held… |
-| [TOOL-aTetheredBrood-32](../builds/aTetheredBrood/BACKLOG.md) | SPECCED | HIGH | TOOL-dMendedShelf-10 | 2026-11-27 | held red: suite tier2-review self-test red at a9dcf939 on the daily… |
+| [TOOL-aTetheredBrood-32](../builds/aTetheredBrood/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dMendedShelf-10 | 2026-11-27 | held red: suite tier2-review self-test red at a9dcf939 on the daily… |
 | [TOOL-aTetheredBrood-33](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite tags bundle selftest red at a9dcf939 on the daily held… |
 | [TOOL-aTetheredBrood-34](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite unattended stop-guard selftest red at a9dcf939 on the… |
 | [TOOL-aTetheredBrood-35](../builds/aTetheredBrood/BACKLOG.md) | OPEN | HIGH | — | 2026-11-27 | held red: suite unattended stall-recorder selftest red at a9dcf939 on… |
@@ -499,7 +499,7 @@ Cite ids, never line numbers.
 | [TOOL-dBoundRoles-102](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite loop position fixtures red at 9dcc07a9 on the daily… |
 | [TOOL-dBoundRoles-103](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite instruction units selftest red at 9dcc07a9 on the daily… |
 | [TOOL-dBoundRoles-104](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite tags bundle selftest red at 9dcc07a9 on the daily held… |
-| [TOOL-dBoundRoles-105](../builds/dBoundRoles/BACKLOG.md) | SPECCED | HIGH | TOOL-dMendedShelf-10 | 2026-11-29 | held red: suite tier2-review self-test red at 9dcc07a9 on the daily… |
+| [TOOL-dBoundRoles-105](../builds/dBoundRoles/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dMendedShelf-10 | 2026-11-29 | held red: suite tier2-review self-test red at 9dcc07a9 on the daily… |
 | [TOOL-dBoundRoles-106](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite unattended resume-tick selftest red at 9dcc07a9 on the… |
 | [TOOL-dBoundRoles-107](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite unattended stop-guard selftest red at 9dcc07a9 on the… |
 | [TOOL-dBoundRoles-108](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite unattended stall-recorder selftest red at 9dcc07a9 on… |
