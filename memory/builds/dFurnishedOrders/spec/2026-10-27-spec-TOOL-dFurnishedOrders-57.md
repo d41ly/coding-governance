@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-57 — unit 50's reach read from the spec-token checker itself: the `govkit selftest <- ` tokens its `[guards]` rows print over the whole resolved guard, and every waiver row keyed to one of them
 
-**Status:** CLOSED · rev-5 · 2026-12-23 · node d · Tier-2 · base 5647189e · streams tooling · order 29 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-6 · 2026-12-24 · node d · Tier-2 · base 5647189e · streams tooling · order 29 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -17,6 +17,7 @@
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-52-landed-minors.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-52-landed-minors.md) | research | TOOL-dFurnishedOrders-52 |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-57-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-57-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-57-closing-folds.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-57-closing-folds.md) | research | — |
+| [2026-12-24-prompt-TOOL-dFurnishedOrders-57-1-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dFurnishedOrders-57-1-spec-writer.md) | log | — |
 | [2026-10-27-review-TOOL-dFurnishedOrders-53-spec-audit-round1.md](../reviews/2026-10-27-review-TOOL-dFurnishedOrders-53-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 |
 
 <!-- /gen:spec-records -->
@@ -140,7 +141,9 @@ wrong would have refused every unit at order 29, this one included, and the keyi
 - perf / scale — three checker runs by the main loop, none in a gate.
 - error / empty / loading states — an empty reach leaves no `govkit selftest <- ` row, and S2 then
   requires none.
-- observability — each waiver reason names its spec and the unit that wrote it.
+- observability — no row moves. The reason column of each row unit 50 wrote names its widen record, which
+  carries the unit id and cites asks `TOOL-dFurnishedOrders-68` and `TOOL-dFurnishedOrders-69`, and those
+  name the specs.
 - risks — a spec authored elsewhere after unit 50's commit enters the reach. The close's `spec tokens` leg
   names it, and the main loop disposes of it the same way.
 - testing — AC1 to AC3 by checker runs and greps; no new suite arm.
@@ -204,6 +207,7 @@ The close's `spec tokens` leg is the whole-tree reading of AC1.
 - rev-3 · 2026-10-27 · §3 · the Edges block gains the **hands-off** bullet mirroring TOOL-dFurnishedOrders-61, promoted from the spec audit of the round-8 promotions (`memory/builds/dFurnishedOrders/reviews/2026-10-27-review-TOOL-dFurnishedOrders-59-spec-audit-round1.md`); nothing else moved.
 - rev-4 · 2026-12-03 · §4 Migration · the line citation of the waiver ledger, past the file's end at 7c685cecc, reworded to name the precedent row by its key; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief, no row of the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck naming this spec.
 - rev-5 · 2026-12-23 · §1 to §8, §10 · re-grounded on unit 50 at `ec8714d53a`: its pass keyed the rows by the checker's own tokens and filed the two asks, so all five items read held and the pass writes its ledger alone; the dated table of the reach goes, since the checker prints it and one of its rows was wrong; no second record is owed, so no record number is typed; the main loop takes the whole-tree checker runs; AC3 reads the rows unit 50 wrote; the lexicon leg leaves the leg line, since no code is written; by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-52-landed-minors.
+- rev-6 · 2026-12-24 · §5 observability, §10 · folds the deviation records of the built unit `2026-12-23-build-TOOL-dFurnishedOrders-57-deviation-863` (a waiver's reason column names its widen record) and `2026-12-23-build-TOOL-dFurnishedOrders-57-deviation-864` (the `[guards]` token is read from the checker), by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-57-closing-folds.
 
 ## 10. Reuse audit
 
@@ -211,7 +215,8 @@ The seams read, at `ec8714d53a`; the unit extends none:
 
 - The guards join, `tools/check-spec-tokens.py#derive_guarded_legs`, and its `--list` rows, the leg's own
   reading, for S1.
-- The `[guards]` waiver grammar in the header of `memory/project/spec-token-waivers.txt`, for S2.
+- The `[guards]` waiver token, a leg and a path, as `tools/check-spec-tokens.py#scan_live_spec` composes it,
+  for S2. The header of `memory/project/spec-token-waivers.txt` states no token grammar.
 - Unit 50 S5's ask, `SEV` and `KEEP` rows, for S4.
 
 No existing seam fits a reader of the checker's tokens, and none is built. The recall probe returned

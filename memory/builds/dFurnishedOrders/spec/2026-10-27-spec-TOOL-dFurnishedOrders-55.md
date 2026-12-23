@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-55 — a glob row of the `govkit selftest` guard is printed as unevaluated and is never a verdict: the two landed cases that count glob rows start from the guard without its own
 
-**Status:** DEFERRED · rev-2 · 2026-12-23 · node d · Tier-2 · base 5647189e · streams tooling · order 30 · advances TOOL-dFurnishedOrders-21
+**Status:** INPROGRESS · rev-2 · 2026-12-24 · node d · Tier-2 · base 5647189e · streams tooling · order 30 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 

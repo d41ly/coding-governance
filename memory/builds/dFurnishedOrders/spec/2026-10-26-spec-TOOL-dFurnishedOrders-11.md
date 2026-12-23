@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-11 — the work order's memory, code-notes, legacy and house-index slots, each under its own budget and its own answer
 
-**Status:** CLOSED · rev-9 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 14 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-10 · 2026-12-24 · node d · Tier-2 · base 2193e25d · streams tooling · order 14 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0202@504bb58f whole
 **Carries:** node:policy-key.retrofit.slot-bytes
@@ -85,8 +85,8 @@ has the scout run the index program itself.
   counts per path and population for the item's write set, capped by `retrofit.slot-bytes` (`512`,
   `1024` or `2048`, default `1024`), in one of four states by §4 "The legacy states". The write set is
   the item's seed, TOOL-dPlacedRequest-8 S4's `resolve_item_seed` (J17), run as `loop_lib.py seed`
-  in a subprocess; a seed that prints `unarmed — <source>: <why>`, or a work order naming no item,
-  renders `not-installed` with that reason. Observed by AC3 and AC4.
+  in a subprocess; a seed that prints `unarmed — <source>: <why>` or names no path, or a work order
+  naming no item, renders `not-installed` with that reason. Observed by AC3 and AC4.
 - **S4** — The house index, `### house-index`, in the reuse scout's work order only
   (`gov-reuse-scout`), as `roles.orientation.house-index` says. `read_house_index_slot(root)` in
   `tools/roles/handoff.py` returns the block, rendered through `render_slot`, or None:
@@ -264,10 +264,12 @@ role's `role-sha` in `.claude/roles.json`.
 
 | State | When |
 |---|---|
-| `not-installed: <why>` | no `legacy_ledger.py` resolves through `resolve_kit_dir("memory-tree", "legacy_ledger.py", KIT_DIR)`, its `registrations --json` prints no population, the seed is unarmed, or no row is held and a population's read did not exit clean, `<why>` naming that population and the reason |
-| `not-seeded: <population>,…` | a registered population's `home` is absent or its head says unarmed, so its check reads unarmed (retrofit.md:384), and every seeded population read clean with no row under the write set |
-| `searched-empty` | every registered population is seeded, read clean and holds no row under the write set |
+| `not-installed: <why>` | no `legacy_ledger.py` resolves through `resolve_kit_dir("memory-tree", "legacy_ledger.py", KIT_DIR)`, its `registrations --json` prints no population, the seed is unarmed or names no path, or no row is held and a population was not read whole, `<why>` naming that population and the reason |
+| `not-seeded: <population>,…` | a registered population's `home` is absent or its head says unarmed, so its check reads unarmed (retrofit.md:384), and every seeded population was read whole with no row under the write set |
+| `searched-empty` | every registered population is seeded, read whole and holds no row under the write set |
 | `filled` | rows under the write set, one line per path, its populations and counts; an unseeded population is named on a last `not seeded: …` line, and one not read whole on a last `not read whole: …` line |
+
+A population is read whole when its read exits clean and every line it prints is a row.
 
 The states follow `memory/builds/dClosedLoop/build/2026-10-17-build-PLAY-dClosedLoop-1-retrofit.md:380-385`.
 The ledger is read by subprocess and never loaded, since a kit imports no sibling kit
@@ -350,7 +352,8 @@ lands in the same commit as the slot, so no scout is handed an index and told to
   `HOUSE_INDEX_MAX_BYTES` of text. It replaces the run the scout made itself. A framed scout's order is
   rendered twice, once under `--for`, and pays it twice. No other role's order runs the program bare.
 - error / empty / loading states — the four legacy states, `not-installed` for every absent source, for
-  an index run that failed and for a ledger read that failed with no row held, each with its reason, `searched-empty` never confused with not run.
+  an index run that failed, a seed naming no path and a ledger not read whole with no row held, each
+  with its reason, `searched-empty` never confused with not run.
 - observability — each state line names its reason; the render's notes name a policy fallback.
 - risks — S3 is written to TOOL-dWitnessedBar-13's S1 and S2 names, and §8 F4 says what the build run
   does if they differ; S9 moves the canonical CLI inside the parity block, so a copy that drifts from
@@ -498,6 +501,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC5 · a scratch adop
 - rev-7 · 2026-12-22 · §7 · the leg line gains `govkit selftest`, whose guard the Files touched path `tools/lib/legacy_ledger.py` trips and `drift-audit selftest`, whose guard the Files touched path `tools/memory-tree/legacy_ledger.py` trips; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.
 - rev-8 · 2026-12-22 · §1, §2 S4 S8, §3 Non-goals and Edges, §4 The blocks, The house index, The scout's role text, The budgets, Inventory, Rollout and Files touched, §5 perf, error states and user docs, §6 AC5 AC7, §7, §8 F4, §10 · corrected against the code at `e8a857f6c9`: the house index landed as TOOL-dLinkedLibrary-2, so `handed` hands it, `pointer` hands its command and `not-installed` is kept for a missing program or a failed run; the scout's role text runs the program only where none was handed; each block's place is stated by its frame slot, the index first of the material; by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-11-landed-index.
 - rev-9 · 2026-12-22 · §2 S3 S4 S5 S8 S9, §3, §4, §5, §6 AC5, §7 the leg line, which gains the two legs the gate-lint copy trips, §8 F2 F5, §10 · folds the deviation records of the built unit, read at `e5bc85ee41`: `2026-12-22-build-TOOL-dFurnishedOrders-11-deviation-794`, `2026-12-22-build-TOOL-dFurnishedOrders-11-deviation-795`, `2026-12-22-build-TOOL-dFurnishedOrders-11-deviation-796`, `2026-12-22-build-TOOL-dFurnishedOrders-11-deviation-797`, `2026-12-22-build-TOOL-dFurnishedOrders-11-deviation-798`, `2026-12-22-build-TOOL-dFurnishedOrders-11-deviation-799`, `2026-12-22-build-TOOL-dFurnishedOrders-11-deviation-800`, `2026-12-22-build-TOOL-dFurnishedOrders-11-deviation-801`, `2026-12-22-build-TOOL-dFurnishedOrders-11-deviation-802`, `2026-12-22-build-TOOL-dFurnishedOrders-11-deviation-803`, `2026-12-22-build-TOOL-dFurnishedOrders-11-deviation-804`, `2026-12-22-build-TOOL-dFurnishedOrders-11-deviation-805` and `2026-12-22-build-TOOL-dFurnishedOrders-11-deviation-806`; 795 is folded to the `After` of 805, which corrects it; by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-11-fold.
+- rev-10 · 2026-12-24 · §2 S3, §4 The legacy states, §5 error states · folds the deviation record of the built unit `2026-12-22-build-TOOL-dFurnishedOrders-11-deviation-814`: a seed naming no path, and a printed line that is no row, by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-57-closing-folds.
 
 ## 10. Reuse audit
 

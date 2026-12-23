@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-17 — the `code` slot rendered per item from its declared seed, as ranges under `memory.code-budget`
 
-**Status:** CLOSED · rev-6 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 16 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-7 · 2026-12-24 · node d · Tier-2 · base 2193e25d · streams tooling · order 16 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0208@b6c1dedb whole
 **Carries:** node:policy-key.memory.code-budget
@@ -71,12 +71,13 @@ files the spec writer read and all 12 of the builder's
   shared with the `### legacy` slot. The reader refuses its whole call for one path HEAD does not
   track, so `tools/roles/roles_lib.py#read_tracked_paths` first keeps the seed's files HEAD tracks, a
   directory standing for each file under it, by one git run; a seed HEAD holds none of renders
-  `searched-empty`. No `code_record.py` resolved, or one answering
-  the verb with exit 2, its degraded or refused answer, renders `not-installed: no code_record.py
-  answers (dTotalRecall's code record)`; a record that prints no line for
-  the seed renders `searched-empty`. A printed row outside the grammar, a body line among them, is
-  not handed, and the block's last line counts it; where every printed line is outside the grammar the
-  slot renders `not-installed`, its reason counting the lines. Observed by AC3 and AC4; the two
+  `searched-empty`. Where no `code_record.py` resolves, or `run_slot_reader` answers a reason, which it
+  does for a non-zero exit of any code and for a reader past its bound, the slot renders
+  `not-installed: no code_record.py answers (dTotalRecall's code record)` and the reason stands in the
+  render's notes. A record that exits clean and prints no line for the seed renders `searched-empty`. A
+  printed row outside the grammar, a body line among them, is not handed, and the block's last line
+  counts it; where every printed line is outside the grammar the slot renders `not-installed`, its
+  reason counting the lines. Observed by AC3 and AC4; the two
   states no criterion names, a seed HEAD holds none of and lines all outside the grammar, by §7's arm.
 - **S4** — The budget, `memory.code-budget`, a `<n>k` value read as n × 1,024 bytes (default `16k`,
   NP-8). Both keys are read through `read_policy_setting(<key>, root, with_default=True)`
@@ -207,8 +208,8 @@ reads `not-installed` only where no `code_record.py` answers.
   `### legacy` slot shares, the git run over HEAD's files and the reader; the body is bounded by
   `memory.code-budget`.
 - error / empty / loading states — `not-installed` for an unarmed seed, no item, no record, no
-  reader or a reader printing no row of the grammar; `searched-empty` for a seed with no definition or
-  one HEAD holds none of; a dropped row counted.
+  reader, a reader that fails or passes its bound, or one printing no row of the grammar;
+  `searched-empty` for a seed with no definition or one HEAD holds none of; a dropped row counted.
 - observability — the state line names its reason, and the cut line names the query for the rest.
 - risks — every work order grows by one block under the default, bounded by `memory.code-budget`.
 - testing — AC1 to AC7 by a scratch adopter whose loop kit has its `seed` verb alone stubbed, with a
@@ -316,6 +317,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC4 · a scratch adop
 - rev-4 · 2026-12-03 · §3 Edges · §6 AC2 · §7 · §10 · AC2's stub takes the `--root <root>` the landed render passes and prints the `role:gov-builder` actor the render checks, the `declaration` verb restated as built by TOOL-dBoundRoles-3, the `--item` flag cited at TOOL-dBoundRoles-17 S3, `render_handoff` and `resolve_kit_dir` cited by symbol, and the leg line gains `spawn-guard self-test` and `unattended-build self-test`, legs whose guard a Files touched path trips, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 40, 41, 42.
 - rev-5 · 2026-12-04 · §2 S3, §3 Non-goals and Edges, §4 Inventory, Migration and Rollout, §5 risks, §8 F1, §10 · the code record's `neighbourhood` reader re-cited to the landed `tools/playbook/code_record.py#print_neighbourhood`, found in the playbook kit, and the hand-over that waited on dTotalRecall becomes a consumes-from of it; the slot renders `not-installed` only where no `code_record.py` answers, by the brief 2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief and the record 2026-12-04-build-TOOL-dFurnishedOrders-1-askfold, rows 10.
 - rev-6 · 2026-12-22 · §2 S3 S4 S6, §3, §4 Files touched, §5, §6 AC2, §7 the New arm line, §10 · folds the deviation records of the built unit, read at `57accd137c`: `2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-815`, `2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-816`, `2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-817`, `2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-818`, `2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-819`, `2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-820` and `2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-821`; by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-17-fold.
+- rev-7 · 2026-12-24 · §2 S3, §5 error states · folds the deviation record of the built unit `2026-12-23-build-TOOL-dFurnishedOrders-17-deviation-870`: `not-installed` for every reader failure, not exit 2 alone, by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-57-closing-folds.
 
 ## 10. Reuse audit
 

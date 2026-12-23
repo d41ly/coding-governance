@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-63 — the commit hook's python loader defined ahead of its first refusing exit, so a commit the driver refuses reaches the refusal journal
 
-**Status:** OPEN · rev-1 · 2026-12-23 · node a · Tier-1 · base 5a2644f0 · streams tooling · order 34
+**Status:** OPEN · rev-2 · 2026-12-24 · node a · Tier-1 · base 5a2644f0 · streams tooling · order 31
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -181,3 +181,4 @@ none
 ## 8. Revision log
 
 - rev-1 · 2026-12-22 · initial draft.
+- rev-2 · 2026-12-24 · the status line · `order 34` becomes `order 31`: the unit shares no file with units 58 and 59 of that step and names no producer, so it runs beside them; §1 to §7 stand as they were, by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-57-closing-folds.

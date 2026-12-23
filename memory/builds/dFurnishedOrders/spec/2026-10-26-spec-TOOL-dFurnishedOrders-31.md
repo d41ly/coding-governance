@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-31 — a field table is no outcome arm: `derive_return_arms` yields only tables carrying `outcome`, so every branch of the per-order schema names an outcome from the step unit 24 builds at
 
-**Status:** CLOSED · rev-4 · 2026-12-22 · node d · Tier-2 · base 8c395e3c · streams tooling · order 10 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-5 · 2026-12-24 · node d · Tier-2 · base 8c395e3c · streams tooling · order 10 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -161,7 +161,7 @@ lander's to clear.
 
 `roles catalogue` · `roles render selftest` · `roles render wiring` · `roles adopter self-test` · `check-wiring self-test` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `spawn-guard self-test` · `unattended-build self-test`
 
-New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · the cases `fields` and `rendered` of arm 63, whose `branches` case reads a branch with no outcome without raising, over the shipped role schema with its field table, staged by two breaks: `derive_return_arms` without its `outcome` condition, whose KeyError leaves every case of arm 63 unprinted, and `render_return_schema` joining the shared member to `anyOf` as one more branch, under which `fields` prints 0 · none
+New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · the cases `fields` and `rendered` of arm 63, whose `branches` case reads a branch with no outcome without raising, over the shipped role schema with its field table, staged by two breaks: `derive_return_arms` without its `outcome` condition, whose KeyError leaves every case of arm 63 unprinted, and `render_return_schema` joining the shared member to `anyOf` as one more branch, under which `fields` prints 0 · `FLOOR_ASSERTIONS` from 350 to 352, PINNED 2026-12-22 at `3adfc8fea8`
 
 ## 8. Open questions
 
@@ -186,6 +186,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · the cases `fields`
 - rev-2 · 2026-10-27 · §3 · the Edges block gains the **hands-off** bullet(s) mirroring TOOL-dFurnishedOrders-42, promoted from the spec audit of the round-2 promotions (`memory/builds/dFurnishedOrders/reviews/2026-10-27-review-TOOL-dFurnishedOrders-31-spec-audit-round1.md`); nothing else moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test` and `unattended-build self-test`, legs whose guard a Files touched path trips, as the spec-token checker named them at 7c685cecc; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief, no row of the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck naming this spec.
 - rev-4 · 2026-12-22 · §1, §2 S1 S2 S3, §3, §4 Arms and field tables, Why this lands at order 10, Inventory, Rollout and Files touched, §6 AC2, §7, §8 F1, §10 · folds the deviation records of the built unit: `2026-12-22-build-TOOL-dFurnishedOrders-31-deviation-748`, `2026-12-22-build-TOOL-dFurnishedOrders-31-deviation-749`, `2026-12-22-build-TOOL-dFurnishedOrders-31-deviation-750`, `2026-12-22-build-TOOL-dFurnishedOrders-31-deviation-751` and `2026-12-22-build-TOOL-dFurnishedOrders-31-deviation-752`.
+- rev-5 · 2026-12-24 · §7 the New arm line · folds the deviation record of the built unit `2026-12-23-build-TOOL-dFurnishedOrders-31-deviation-868`: the floor its pass raised, by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-57-closing-folds.
 
 ## 10. Reuse audit
 

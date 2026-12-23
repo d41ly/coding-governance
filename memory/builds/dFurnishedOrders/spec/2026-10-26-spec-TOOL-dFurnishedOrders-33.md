@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-33 — an unreadable posture inside a run's window reads away unless an owner turn after the run's start shows the owner there, so the stall an unread posture holds is closed
 
-**Status:** CLOSED · rev-3 · 2026-12-23 · node d · Tier-2 · base 8c395e3c · streams tooling · order 22 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-4 · 2026-12-24 · node d · Tier-2 · base 8c395e3c · streams tooling · order 22 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -186,7 +186,7 @@ found it, and the lander mints the move.
 
 `roles catalogue` · `roles adopter self-test` · `runlog selftest` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `spawn-guard self-test` · `unattended-build self-test`
 
-New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · a fixture with no loop kit, with and without a window, with and without a later owner turn and with no transcript, and the `nopolicy` case's windowed row moved to the door's refusal, staged by answering an unreadable posture attended inside the window · none
+New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · a fixture with no loop kit, with and without a window, with and without a later owner turn and with no transcript, and the `nopolicy` case's windowed row moved to the door's refusal, staged by answering an unreadable posture attended inside the window · `FLOOR_ASSERTIONS` from 415 to 416, PINNED 2026-12-23 at `94198e3ffe`
 
 ## 8. Open questions
 
@@ -223,6 +223,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · a fixture with no 
   (HIGH, item H3, shared with id 30).
 - rev-2 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test` and `unattended-build self-test`, legs whose guard a Files touched path trips, as the spec-token checker named them at 7c685cecc; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief, no row of the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck naming this spec.
 - rev-3 · 2026-12-23 · §1 §2 §3 §4 §5 §6 §7 §8 §10 · AC1 · re-grounded on the posture read as landed at `241db4ba74`: S1 states the change over the landed `except`, which answers before any turn is read, S2 is held, S3 corrects the landed paragraph, a posture and turns both unreadable name both causes (F4), an absent policy kit takes the row and moves arm 41's `nopolicy` case (F5), F3 names the landed code, and the lander mints the version; by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-33-landed-posture.
+- rev-4 · 2026-12-24 · §7 the New arm line · folds the deviation record of the built unit `2026-12-23-build-TOOL-dFurnishedOrders-33-deviation-869`: the floor its pass raised, by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-57-closing-folds.
 
 ## 10. Reuse audit
 

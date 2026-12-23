@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-30 — the round-1 audit's 16 workflows, unattended, kickoff and memory-tree minors: retired keys refused and observed, every cold carrier named, the card's map cell given a failure state, and the harness's rows checked in-script
 
-**Status:** CLOSED · rev-6 · 2026-12-23 · node d · Tier-2 · base 5ff43572 · streams tooling · order 22 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-7 · 2026-12-24 · node d · Tier-2 · base 5ff43572 · streams tooling · order 22 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -293,10 +293,10 @@ mints every move at the landing.
 AC1 is held by the landed `FO4` rows of `tools/workflows/unattended-build.test.sh`, and AC6 by the landed
 map-cell rows of `skills/session-kickoff/manifest-check.test.sh`; neither owes a new arm.
 
-New arm: tools/workflows/unattended-build.test.sh · covers AC7 · a rows return that doubles a row and a rows schema carrying `oneOf`, staged by returning the rows unread · none
-New arm: tools/workflows/tier2-review.test.sh · covers AC2 · the synthesis prompt and the log of a cold and a warm run, staged by composing `intentWhose` with no `cold` branch · none
-New arm: tools/unattended/adopt-unattended.test.sh · covers AC3 · the Skill of the first adoption, of arm 7 and of arm 9, staged by a template line carrying the per-pass command · none
-New arm: skills/session-kickoff/manifest-check.test.sh · covers AC5 · a failing stub renderer under a body with a cell and one without, staged by dropping the level-0 run · none
+New arm: tools/workflows/unattended-build.test.sh · covers AC7 · a rows return that doubles a row and a rows schema carrying `oneOf`, staged by returning the rows unread · `FLOOR_ASSERTIONS` from 1146 to 1155, PINNED 2026-12-23 at `7403c14b23`
+New arm: tools/workflows/tier2-review.test.sh · covers AC2 · the synthesis prompt and the log of a cold and a warm run, staged by composing `intentWhose` with no `cold` branch · `FLOOR_ASSERTIONS` from 647 to 653, PINNED 2026-12-23 at `7403c14b23`
+New arm: tools/unattended/adopt-unattended.test.sh · covers AC3 · the Skill of the first adoption, of arm 7 and of arm 9, staged by a template line carrying the per-pass command · `FLOOR_ASSERTIONS` from 31 to 34, PINNED 2026-12-23 at `7403c14b23`
+New arm: skills/session-kickoff/manifest-check.test.sh · covers AC5 · a failing stub renderer under a body with a cell and one without, staged by dropping the level-0 run · `FLOOR_ASSERTIONS` from 529 to 533, PINNED 2026-12-23 at `7403c14b23`
 
 ## 8. Open questions
 
@@ -349,6 +349,7 @@ New arm: skills/session-kickoff/manifest-check.test.sh · covers AC5 · a failin
 - rev-4 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test`, a leg whose guard a Files touched path trips, as the spec-token checker named it at 7c685cecc; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief, no row of the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck naming this spec.
 - rev-5 · 2026-12-23 · §2 S1 to S10 · §3 · §4 · §5 · §6 AC1 to AC8 · §7 · §8 F1, F3, F5 to F8 · §10 · re-grounded on the parents at `02ecf7d9f0`: S1, S2, S5 and S7 are held and owe their observation alone, S3, S4, S6 and S8 to S10 name what is left, S9's fault is named and never re-runs the builder, S10's probe asks for a name no record carries, and no version line is a pass's to move, by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-29-landed-minors.
 - rev-6 · 2026-12-23 · §3 Edges, §4 Files touched, §7 the leg line, which gains `recall floor` and `recall floor arms`, the legs whose guard the added path trips · folds the deviation record of the built unit: `2026-12-23-build-TOOL-dFurnishedOrders-30-deviation-852` (this pass's commit re-stamps the kickoff manifest for its own `manifest-check.sh` edit, and unit 37 S17 re-stamps for unit 37's); no criterion moved, by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-30-fold.
+- rev-7 · 2026-12-24 · §7 the New arm lines · folds the deviation record of the built unit `2026-12-23-build-TOOL-dFurnishedOrders-30-deviation-867`: the four floors its pass raised, by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-57-closing-folds.
 
 ## 10. Reuse audit
 

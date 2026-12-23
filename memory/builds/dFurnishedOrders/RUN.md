@@ -462,3 +462,11 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-23T21:17:44Z dispatch · item a0fe46e5 TOOL-dFurnishedOrders-54 · reason memory/builds/dFurnishedOrders/build/2026-12-23-build-TOOL-dFurnishedOrders-54-1-acceptance-ledger.md memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-54.md
 
 2026-12-23T21:18:01Z brief · item TOOL-dFurnishedOrders-54 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+
+2026-12-23T23:07:54Z dispatch · item f29319a8 TOOL-dFurnishedOrders-55 · reason tools/govkit/selftest.py memory/map/generated/symbols.json memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-55.md memory/builds/dFurnishedOrders/build/2026-12-24-build-TOOL-dFurnishedOrders-55-1-acceptance-ledger.md
+
+2026-12-23T23:08:01Z brief · item TOOL-dFurnishedOrders-55 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+
+2026-12-23T23:14:50Z dispatch · item f29319a8 TOOL-dFurnishedOrders-56 · reason memory/builds/dFurnishedOrders/build/2026-12-23-build-TOOL-dFurnishedOrders-56-1-acceptance-ledger.md memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-56.md
+
+2026-12-23T23:15:01Z brief · item TOOL-dFurnishedOrders-56 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md

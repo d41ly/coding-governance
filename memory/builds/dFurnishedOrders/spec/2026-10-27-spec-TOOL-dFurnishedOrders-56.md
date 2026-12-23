@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-56 — the guard arm's cases show which guard was graded: each landed case cuts one row of the list it hands over and names the one path lost, so no map from path to covering row is returned
 
-**Status:** DEFERRED · rev-3 · 2026-12-23 · node d · Tier-2 · base 5647189e · streams tooling · order 30 · advances TOOL-dFurnishedOrders-21
+**Status:** INPROGRESS · rev-3 · 2026-12-24 · node d · Tier-2 · base 5647189e · streams tooling · order 30 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 

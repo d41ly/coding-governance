@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-22 — a verifier's subject declared as the input slots it reads, `subject-reads`, checked against `reads` and `verifies` and written into the role index
 
-**Status:** CLOSED · rev-4 · 2026-12-22 · node d · Tier-2 · base 5ff43572 · streams tooling · order 12 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-5 · 2026-12-24 · node d · Tier-2 · base 5ff43572 · streams tooling · order 12 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -214,7 +214,7 @@ is the lander's to clear.
 
 `roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `check-wiring self-test` · `lexicon naming predicates` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `spawn-guard self-test` · `unattended-build self-test`
 
-New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · the shipped index's verifier entries, those of `gov-reviewer`, `gov-skeptic` and `gov-tester`, and the three planted role-file defects, staged by writing `verifies` into `subject-reads` · none
+New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · the shipped index's verifier entries, those of `gov-reviewer`, `gov-skeptic` and `gov-tester`, and the three planted role-file defects, staged by writing `verifies` into `subject-reads` · `FLOOR_ASSERTIONS` from 352 to 357, PINNED 2026-12-22 at `dfbece9568`
 
 ## 8. Open questions
 
@@ -246,6 +246,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · the shipped index'
 - rev-2 · 2026-10-26 · §3 · hands-off edges to units 32 and 37 (ids 2 and 43 of the second audit).
 - rev-3 · 2026-12-03 · §2 S1 · §4 Files touched · §7 · S1 adds the matching `subject-reads` row to `tools/roles/role-row-schema.toml`, which R2 joins to `role-schema.toml` both ways, Files touched gains that file, and the leg line gains `spawn-guard self-test` and `unattended-build self-test`, legs whose guard a Files touched path trips, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 48.
 - rev-4 · 2026-12-22 · §2 S2 S3, §4 The values, The check, Inventory, Rollout and Files touched, §6 AC1, §7, §10 · folds the deviation records of the built unit: `2026-12-22-build-TOOL-dFurnishedOrders-22-deviation-762`, `2026-12-22-build-TOOL-dFurnishedOrders-22-deviation-763`, `2026-12-22-build-TOOL-dFurnishedOrders-22-deviation-764`, `2026-12-22-build-TOOL-dFurnishedOrders-22-deviation-765`, `2026-12-22-build-TOOL-dFurnishedOrders-22-deviation-766` and `2026-12-22-build-TOOL-dFurnishedOrders-22-deviation-767`.
+- rev-5 · 2026-12-24 · §7 the New arm line · folds the deviation record of the built unit `2026-12-23-build-TOOL-dFurnishedOrders-22-deviation-866`: the floor its pass raised, by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-57-closing-folds.
 
 ## 10. Reuse audit
 
