@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-38 — a pass commits a path its unit did not declare, unless another open unit holds it
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 10 · closes TOOL-aCountedHours-38 TOOL-aCountedHours-4 TOOL-aCountedHours-35
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 10 · closes TOOL-aCountedHours-38 TOOL-aCountedHours-4 TOOL-aCountedHours-35
 
 <!-- gen:spec-records -->
 
@@ -32,9 +32,11 @@
 | [2026-12-23-prompt-TOOL-aCountedHours-38-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-38-5-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-38-6-builder.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-38-6-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-38-fix-brief-2.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-38-fix-brief-2.md) | research | — |
+| [2026-12-23-prompt-TOOL-aCountedHours-38-fix-brief-3.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-38-fix-brief-3.md) | research | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-38-fix-brief.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-38-fix-brief.md) | research | — |
 | [2026-12-23-review-TOOL-aCountedHours-36-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aCountedHours-36-diff-review-round1.md) | diff-review | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-39 |
 | [2026-12-23-review-TOOL-aCountedHours-36-diff-review-round2.md](../reviews/2026-12-23-review-TOOL-aCountedHours-36-diff-review-round2.md) | diff-review | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-39 |
+| [2026-12-23-review-TOOL-aCountedHours-36-diff-review-round3.md](../reviews/2026-12-23-review-TOOL-aCountedHours-36-diff-review-round3.md) | diff-review | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-39 |
 
 <!-- /gen:spec-records -->
 

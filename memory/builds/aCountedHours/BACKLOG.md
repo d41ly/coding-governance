@@ -41,6 +41,7 @@
 - TOOL-aCountedHours-38 · filed 2026-12-23 · unit · A BUILDER ADDS A FILE ITS UNIT DID NOT DECLARE, refused only where another open unit holds it. Finished work was handed back over a path nobody else wanted · accept a pass commit with an undeclared path is admitted where no other open unit declares it and refused where one does, at the commit, at the merge of a pass tree and at the close → tools/unattended/unattended.sh#check_commit_message
 - TOOL-aCountedHours-39 · filed 2026-12-23 · unit · START TWO UNITS AT ONCE where they share no declared file and neither consumes the other. The tools to run and merge them exist and the harness text says dispatch is strictly sequential · accept --plan names two such ready units of a fixture build and no pair that shares a file or an edge, and the method, the verbs and the harness tell a run to start both → tools/unattended/unattended.sh#verb_plan
 - TOOL-aCountedHours-40 · filed 2026-12-23 · THE QUICK CHECK'S FORK COUNT READS LOW. It scans the touched shell files alone, so a function a file takes from a library it sources is not seen, and its remedy says to lower a row the full scan then fails on · accept the quick check and the bar count the same sites of tools/unattended/unattended.sh whether or not its library was touched → tools/run-gates/pass_shell.py#run_scan
+- TOOL-aCountedHours-41 · filed 2026-12-23 · A NEW BUG CLASS CAN OVERWRITE AN OLD ONE. The review compares a `new:` class name only with the names handed to that run, so a class that exists and was not handed passes as new, and the record written from it replaces the old text · accept a review whose `new:` name already has a file under memory/gotchas/ is refused and told to add an instance to that file → tools/workflows/tier2-review.js#checkDisposition
 
 ## Dispositions
 - SEV · TOOL-aCountedHours-1 · MED · the next large build repeats the cost
@@ -126,3 +127,5 @@
 - KEEP · TOOL-aCountedHours-39 · built on 2026-12-23 and answers ask 23; it waits for the merge
 - SEV · TOOL-aCountedHours-40 · MED · it said 41 where the bar counts 42, and commit 025d7c1caa followed it
 - KEEP · TOOL-aCountedHours-40 · found while unit 38 was built; the owner has opened no build for it
+- SEV · TOOL-aCountedHours-41 · MED · commit da96a93f02 replaced two records, and two files stopped selecting their classes
+- KEEP · TOOL-aCountedHours-41 · found by round 3 of the closing review; the owner has opened no build for it

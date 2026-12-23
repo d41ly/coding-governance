@@ -20,6 +20,7 @@
 | [2026-12-23-prompt-TOOL-aCountedHours-36-brief.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-36-brief.md) | research | TOOL-aCountedHours-37 TOOL-aCountedHours-38 TOOL-aCountedHours-39 |
 | [2026-12-23-review-TOOL-aCountedHours-36-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aCountedHours-36-diff-review-round1.md) | diff-review | TOOL-aCountedHours-37 TOOL-aCountedHours-38 TOOL-aCountedHours-39 |
 | [2026-12-23-review-TOOL-aCountedHours-36-diff-review-round2.md](../reviews/2026-12-23-review-TOOL-aCountedHours-36-diff-review-round2.md) | diff-review | TOOL-aCountedHours-37 TOOL-aCountedHours-38 TOOL-aCountedHours-39 |
+| [2026-12-23-review-TOOL-aCountedHours-36-diff-review-round3.md](../reviews/2026-12-23-review-TOOL-aCountedHours-36-diff-review-round3.md) | diff-review | TOOL-aCountedHours-37 TOOL-aCountedHours-38 TOOL-aCountedHours-39 |
 
 <!-- /gen:spec-records -->
 

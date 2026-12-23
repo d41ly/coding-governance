@@ -1,7 +1,7 @@
 ---
 slug: aCountedHours
 opened: 2026-12-22
-ids: TOOL-aCountedHours-1 TOOL-aCountedHours-2 TOOL-aCountedHours-3 TOOL-aCountedHours-4 TOOL-aCountedHours-5 TOOL-aCountedHours-6 TOOL-aCountedHours-7 TOOL-aCountedHours-8 TOOL-aCountedHours-9 TOOL-aCountedHours-10 TOOL-aCountedHours-11 TOOL-aCountedHours-12 TOOL-aCountedHours-13 TOOL-aCountedHours-14 TOOL-aCountedHours-15 TOOL-aCountedHours-16 TOOL-aCountedHours-17 TOOL-aCountedHours-18 TOOL-aCountedHours-19 TOOL-aCountedHours-20 TOOL-aCountedHours-21 TOOL-aCountedHours-22 TOOL-aCountedHours-23 TOOL-aCountedHours-24 TOOL-aCountedHours-25 TOOL-aCountedHours-26 TOOL-aCountedHours-27 TOOL-aCountedHours-28 TOOL-aCountedHours-29 TOOL-aCountedHours-30 TOOL-aCountedHours-31 TOOL-aCountedHours-32 TOOL-aCountedHours-33 TOOL-aCountedHours-34 TOOL-aCountedHours-35 TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-38 TOOL-aCountedHours-39 TOOL-aCountedHours-40
+ids: TOOL-aCountedHours-1 TOOL-aCountedHours-2 TOOL-aCountedHours-3 TOOL-aCountedHours-4 TOOL-aCountedHours-5 TOOL-aCountedHours-6 TOOL-aCountedHours-7 TOOL-aCountedHours-8 TOOL-aCountedHours-9 TOOL-aCountedHours-10 TOOL-aCountedHours-11 TOOL-aCountedHours-12 TOOL-aCountedHours-13 TOOL-aCountedHours-14 TOOL-aCountedHours-15 TOOL-aCountedHours-16 TOOL-aCountedHours-17 TOOL-aCountedHours-18 TOOL-aCountedHours-19 TOOL-aCountedHours-20 TOOL-aCountedHours-21 TOOL-aCountedHours-22 TOOL-aCountedHours-23 TOOL-aCountedHours-24 TOOL-aCountedHours-25 TOOL-aCountedHours-26 TOOL-aCountedHours-27 TOOL-aCountedHours-28 TOOL-aCountedHours-29 TOOL-aCountedHours-30 TOOL-aCountedHours-31 TOOL-aCountedHours-32 TOOL-aCountedHours-33 TOOL-aCountedHours-34 TOOL-aCountedHours-35 TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-38 TOOL-aCountedHours-39 TOOL-aCountedHours-40 TOOL-aCountedHours-41
 ---
 
 # aCountedHours — where the hours of two builds went
@@ -34,7 +34,8 @@ spends its time. It authorizes no unattended run.
 - Units 36 to 39 have a closing review of their own. Its round 1 of 2026-12-23 blocked, with twelve items. Each is repaired as a fix
   pass of the unit it belongs to, with a record and no spec, in the order 38, 37, 39.
   Round 2 of that day judged those repairs and found no blocker and eight items. They are repaired the same way, in the order 38,
-  39, 37.
+  39, 37. Round 3 judged those and found no blocker and three items: two in check 23, which a last fix pass of unit 38 repairs,
+  and two bug-class records that the round 2 commit had overwritten, which are restored.
 - Two criteria needed a session opened on the repaired role text: AC10 of TOOL-aCountedHours-26 and AC5 of
   TOOL-aCountedHours-30. Both were watched green on 2026-12-22. The first try of AC5 failed, and deviation 21 of
   TOOL-aCountedHours-30 is its repair, a fix pass with a record and no spec, as the owner ruled that day.
@@ -48,11 +49,11 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 11 unit(s) · node a · opened 2026-12-22 · streams tooling
+**Build status:** INPROGRESS · 11 unit(s) · node a · opened 2026-12-22 · streams tooling
 ids TOOL-aCountedHours-1 TOOL-aCountedHours-2 TOOL-aCountedHours-3 TOOL-aCountedHours-4 TOOL-aCountedHours-5 TOOL-aCountedHours-6 TOOL-aCountedHours-7 TOOL-aCountedHours-8 TOOL-aCountedHours-9 TOOL-aCountedHours-10 TOOL-aCountedHours-11 TOOL-aCountedHours-12 TOOL-aCountedHours-13
 ids TOOL-aCountedHours-14 TOOL-aCountedHours-15 TOOL-aCountedHours-16 TOOL-aCountedHours-17 TOOL-aCountedHours-18 TOOL-aCountedHours-19 TOOL-aCountedHours-20 TOOL-aCountedHours-21 TOOL-aCountedHours-22 TOOL-aCountedHours-23 TOOL-aCountedHours-24 TOOL-aCountedHours-25 TOOL-aCountedHours-26
 ids TOOL-aCountedHours-27 TOOL-aCountedHours-28 TOOL-aCountedHours-29 TOOL-aCountedHours-30 TOOL-aCountedHours-31 TOOL-aCountedHours-32 TOOL-aCountedHours-33 TOOL-aCountedHours-34 TOOL-aCountedHours-35 TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-38 TOOL-aCountedHours-39
-ids TOOL-aCountedHours-40
+ids TOOL-aCountedHours-40 TOOL-aCountedHours-41
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -66,11 +67,11 @@ ids TOOL-aCountedHours-40
 | [TOOL-aCountedHours-33 — the frame guard judges every reading of an unclear comment sign, and a runner counts only where it runs its argument](spec/2026-12-22-spec-TOOL-aCountedHours-33.md) | 7 | 2 | CLOSED | rev-2 | 2026-12-22 |
 | [TOOL-aCountedHours-36 — the open-pass reader asks a unit's status before it walks the history](spec/2026-12-23-spec-TOOL-aCountedHours-36.md) | 8 | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-aCountedHours-37 — the pass legs check a finished unit in a copy of its own, and the next unit starts beside them](spec/2026-12-23-spec-TOOL-aCountedHours-37.md) | 9 | 2 | CLOSED | rev-1 | 2026-12-23 |
-| [TOOL-aCountedHours-38 — a pass commits a path its unit did not declare, unless another open unit holds it](spec/2026-12-23-spec-TOOL-aCountedHours-38.md) | 10 | 2 | CLOSED | rev-1 | 2026-12-23 |
+| [TOOL-aCountedHours-38 — a pass commits a path its unit did not declare, unless another open unit holds it](spec/2026-12-23-spec-TOOL-aCountedHours-38.md) | 10 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
 | [TOOL-aCountedHours-39 — a run starts two units at once where they share no declared file and neither consumes the other](spec/2026-12-23-spec-TOOL-aCountedHours-39.md) | 11 | 2 | CLOSED | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 159 bound to this build, across 4 record folder(s).
+Records: 161 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -108,13 +109,13 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-aCountedHours-39-7-builder.md`, `2026-12-23-prompt-TOOL-aCountedHours-39-6-prompt-writer.md` and 62 more under prompts/ |
-| reviews | `2026-12-23-review-TOOL-aCountedHours-36-diff-review-round2.md`, `2026-12-23-review-TOOL-aCountedHours-36-diff-review-round1.md` and 3 more under reviews/ |
+| briefs | `2026-12-23-prompt-TOOL-aCountedHours-39-7-builder.md`, `2026-12-23-prompt-TOOL-aCountedHours-39-6-prompt-writer.md` and 63 more under prompts/ |
+| reviews | `2026-12-23-review-TOOL-aCountedHours-36-diff-review-round3.md`, `2026-12-23-review-TOOL-aCountedHours-36-diff-review-round2.md` and 4 more under reviews/ |
 | deviation | `2026-12-23-build-TOOL-aCountedHours-39-deviation-51.md`, `2026-12-23-build-TOOL-aCountedHours-39-deviation-50.md` and 49 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-aCountedHours-39-red-fix-4.md`, `2026-12-23-build-TOOL-aCountedHours-38-red-fix-3.md` and 2 more under build/ |
 | widen | `2026-12-23-build-TOOL-aCountedHours-39-widen-18.md`, `2026-12-23-build-TOOL-aCountedHours-39-widen-16.md` and 17 more under build/ |
 | research | `2026-12-22-build-TOOL-aCountedHours-36-research-concept-tests.md`, `2026-12-22-build-TOOL-aCountedHours-25-research-where-the-hours-went.md` |
 | logs | `2026-12-23-build-TOOL-aCountedHours-39-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-aCountedHours-38-1-acceptance-ledger.md` and 9 more under build/ |
-| open asks | `BACKLOG.md`, 23 open |
+| open asks | `BACKLOG.md`, 24 open |
 | card ref | `refs/gov/builds/aCountedHours/card` |
 <!-- /gen:build-routes -->

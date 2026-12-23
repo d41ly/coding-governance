@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 208 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 209 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -423,7 +423,7 @@ Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · 
 | `check-format-grades-two-populations.md` | build-readme-surface |
 | `check-grades-one-layer-of-a-layered-config.md` | policy |
 | `command-guard-reads-one-spelling.md` | agent-cap |
-| `comment-claims-a-check-the-case-does-not-run.md` | memory-tree-hygiene, unattended |
+| `comment-claims-a-check-the-case-does-not-run.md` | memory-tree-hygiene |
 | `commit-time-diff-blind-to-amend.md` | memory-tree-hygiene |
 | `concurrency-is-not-a-budget.md` | baseline |
 | `concurrent-runs-are-announced-not-refused.md` | unattended-mandate |
@@ -481,7 +481,7 @@ Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · 
 | `inputs-inside-the-subjects-reach.md` | unattended |
 | `insert-after-a-key-that-occurs-twice.md` | memory-tree-hygiene |
 | `instrument-recorded-into-the-corpus-it-scans.md` | build-method |
-| `invariant-held-on-one-admission-path.md` | run-gates-turnstile, unattended |
+| `invariant-held-on-one-admission-path.md` | run-gates-turnstile |
 | `join-key-widened-by-a-shared-location.md` | runlog |
 | `kit-argument-dropped-at-an-inner-call.md` | policy |
 | `ledger-token-wrapped-across-a-line-joins-nothing.md` | memory-tree-hygiene |
@@ -494,6 +494,7 @@ Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · 
 | `msys-grep-counts-cr-on-every-line.md` | session-kickoff |
 | `name-search-resolves-a-namesake.md` | memory-tree-hygiene |
 | `naming-leg-grades-what-python-named.md` | lexicon |
+| `new-record-overwrites-the-one-of-its-name.md` | unattended |
 | `node-check-is-not-a-syntax-gate.md` | review-harnesses |
 | `nt-against-a-missing-file-is-true.md` | runlog |
 | `observation-before-the-last-fold-of-the-same-commit.md` | build-method |

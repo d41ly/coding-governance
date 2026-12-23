@@ -1,32 +1,41 @@
 ---
 name: comment-claims-a-check-the-case-does-not-run
-description: a comment over a group of test cases says that every case is checked a certain way, and a case added later is not
+description: a comment credits a test case with checks it does not run, so a reader takes a rule for exercised there and a later edit that drops the real arm looks covered
 kind: class
 universal: false
 cause: method
-language: any
+language: none
 platform: any
-from: 2026-12-23-review-TOOL-aCountedHours-36-diff-review-round2#11
+from: 2026-11-04-review-TOOL-dFairHearing-1-40-diff-review#8
 ---
 
 # A comment claims a check the case does not run
 
 ## Symptom
 
-A comment above a block of test cases says that every case is asked twice, or in every state. A later case joins the
-block without the second question. The next reader takes the comment for coverage, and the untested state stays untested.
+A comment beside a test says another case runs a set of checks, and that case runs fewer. Nothing
+reds, because a comment executes nothing. A reader then believes the rule is exercised here, so a
+later edit that removes the one arm really holding it looks safe.
 
-## The instance
+## Where it bit
 
-The closing review of units 36 to 39, round 2, item L2: the comment in `tools/unattended/check-unattended.test.sh` said
-that every UNHELD history is asked on the run's branch and on its prepared merge. Two histories were asked on the
-branch alone.
+The closing diff review of the dFairHearing build,
+2026-11-04-review-TOOL-dFairHearing-1-40-diff-review, id 8. A comment in
+`tools/policy/check_policy.py` said rules 2 and 5 left the hook for the review kit, whose checks the
+writer-split case runs. That case ran the fan-out checker alone, and the same edit had flipped the
+ref-keyed join row to an admission.
+
+It bit again in the closing diff review of units 36 to 39 of the aCountedHours build, round 2, L2. A comment in
+`tools/unattended/check-unattended.test.sh` said every history of its block is asked on the run's branch and on the
+prepared merge. Two histories were asked on the branch alone.
 
 ## The fix
 
-Give the new case the check the comment names, or name in the comment the cases that go without it. Better, put the two
-questions in one helper that every case calls.
+Turn the claim into an executed check, a row of the case that runs the named checker and wants its
+finding, or narrow the comment to what runs. Then name each checker the case runs, so the sentence
+can be compared with the rows.
 
-## Gating
+## Its gate
 
-No machine gate: what a comment promises is prose. A reviewer of a new case reads the comment above its block.
+There is no machine gate for the class; the row the unit added to the writer-split case executes
+this instance.
