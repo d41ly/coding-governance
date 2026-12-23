@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import os
 import io
+import json
 import pathlib
 import shutil
 import re
@@ -88,7 +89,9 @@ EXECUTED: list[str] = []
 # on a run where no arm skipped; it rises by hand when arms land and never falls to absorb a missing
 # one. A run with a SKIP does not compare it, and says so, because a skipped arm's checks are absent
 # for a reason the floor cannot see.
-CHECK_FLOOR = 503
+CHECK_FLOOR = 508
+# 503 -> 508, TOOL-dSteadyHold-11: the three checks of `test_gate_health_guard` and the two of
+# `test_gate_health_unparsable`, COUNTED off the arms rather than measured, because the unit pass runs no suite.
 # 501 -> 503, TOOL-dLightToll-3: the two checks of `test_spec_greps_in_spec_order`, COUNTED off the arm
 # rather than measured, because the unit pass runs no suite.
 # 499 + 496 -> 501, the merge of origin/main 16191ff7 into dEarlyVerdict: base 494, plus the five of
@@ -3163,6 +3166,63 @@ def test_gate_health(tmp: pathlib.Path) -> None:
         check(f"gate health: --fixture {case} prints {want.strip()!r}", want in p.stdout, p.stdout[-400:])
 
 
+def test_gate_health_guard() -> None:
+    """TOOL-dSteadyHold-11 S3: this suite's leg guard covers every module the gate-health fixture copies, the
+    closure `import_walk.derive_module_closure` returns for `build_records.py`, so an edit to any of them runs the
+    leg. The guard is read from the `gate-legs.json` above the kit; an entry ending in `/` covers what sits under
+    it, any other itself. The leg's presence and two known modules are wanted first, so neither an absent leg nor
+    an empty closure passes. Red with the memory-tree entry narrowed to the files it once named."""
+    print("gate health, the leg's guard over the fixture's closure")
+    try:
+        kit = resolve_kit_dir(LEDGER_KIT_HOME, "build_records.py", KIT)
+    except LookupError as exc:
+        skip("gate health guard", f"no memory-tree record factory in this install: {exc}")
+        return
+    if str(kit) not in sys.path:
+        sys.path.append(str(kit))
+    import import_walk
+    closure = {pathlib.Path(p).name for p in
+               import_walk.derive_module_closure(str(kit / "build_records.py"), [str(kit)])}
+    manifest = kit.parent / "gate-legs.json"
+    legs = json.loads(manifest.read_text(encoding="utf-8")) if manifest.is_file() else []
+    guards = [leg.get("guard") or [] for leg in legs if leg.get("name") == "drift-audit selftest"]
+    check("gate health guard: the manifest above the kit holds this suite's leg, with a guard",
+          len(guards) == 1 and bool(guards[0]), f"{manifest.as_posix()}: {guards}")
+    check("gate health guard: the closure holds build_records.py and import_walk.py",
+          {"build_records.py", "import_walk.py"} <= closure, f"{len(closure)} modules")
+    entries = [entry.removeprefix("{prefix}/") for guard in guards for entry in guard]
+    outside = sorted(name for name in closure if not any(
+        f"{kit.name}/{name}".startswith(entry) if entry.endswith("/") else f"{kit.name}/{name}" == entry
+        for entry in entries))
+    check("gate health guard: no module of the closure sits outside the leg's guard", not outside,
+          f"{len(outside)} outside: {' '.join(outside)}")
+
+
+def test_gate_health_unparsable(tmp: pathlib.Path) -> None:
+    """TOOL-dSteadyHold-11 S4: a module of the closure that does not parse is the gate-health fixture's refusal
+    naming it, exit 2 and no traceback, over a copy of the two kits. `def (` raises an error carrying the
+    filename; a null byte raises one carrying none, so the name comes from the search by bytes. Red with
+    `run_gate_health_fixture`'s parse branch removed; the null byte alone red with that search removed."""
+    print("gate health, a closure module that does not parse")
+    try:
+        kit = resolve_kit_dir(LEDGER_KIT_HOME, "build_records.py", KIT)
+    except LookupError as exc:
+        skip("gate health unparsable", f"no memory-tree record factory in this install: {exc}")
+        return
+    home = tmp / "gate-health-unparsable"
+    for src in (KIT, kit):
+        shutil.copytree(src, home / src.name, ignore=shutil.ignore_patterns("__pycache__"))
+    selection = home / "selection"
+    selection.write_bytes(b"")
+    for label, plant in (("a syntax error", b"def (\n"), ("a null byte", b"x = 1\0\n")):
+        (home / kit.name / "record_causes.py").write_bytes(plant)
+        p = run([sys.executable, str(home / KIT.name / "drift_report.py"), "--gate-health", "--fixture", "held",
+                 "--selection", str(selection)], home)
+        check(f"gate health unparsable: {label} in record_causes.py is a refusal naming the module",
+              p.returncode == 2 and "record_causes.py does not parse" in p.stderr and "Traceback" not in p.stderr,
+              f"rc {p.returncode}: {(p.stdout + p.stderr)[-400:]}")
+
+
 def test_cutoff_keys_armed(tmp: pathlib.Path) -> None:
     """TOOL-aMendedFleet-21: armed `_CUTOFF` keys in TRACKED root confs, pinned only where declared.
 
@@ -4707,6 +4767,8 @@ def main() -> int:
         test_asks_disposed_overrides(tmp)
         test_legs_retried_after_timeout(tmp)
         test_gate_health(tmp)
+        test_gate_health_guard()
+        test_gate_health_unparsable(tmp)
         test_fleet_over_budget(tmp)
         test_remote_ci_red_streak(tmp)
         test_auto_memory_pointers(tmp)

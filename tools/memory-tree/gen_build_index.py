@@ -614,6 +614,13 @@ def read_conf_at_rev(root: str, rev: str) -> dict:
 
 
 # ----------------------------------------------------------------------------------------- parsing
+def parse_front_matter_key(line: str) -> str:
+    """The key a front-matter line carries: the text before its first colon, stripped, so `status : OPEN` is the
+    key `status`. The one rule `parse_front_matter` and `remove_front_matter_status` both read
+    (TOOL-dSteadyHold-11 S6)."""
+    return line.partition(":")[0].strip()
+
+
 def parse_front_matter(path: str, slug: str) -> dict:
     """Front matter opens at LINE 1 and nowhere else.
 
@@ -650,20 +657,20 @@ def parse_front_matter(path: str, slug: str) -> dict:
             )
         if ":" not in line:
             raise StaleHeader(path, _extract_region(i + 1), f"line {i + 1}: not 'key: value'")
-        k, _, v = line.partition(":")
+        k = parse_front_matter_key(line)
         # TOOL-dTotalRecall-4 S2 — A KEY THE SCHEMA DOES NOT NAME IS REFUSED, so a misspelled
         # `parent:` is a named error rather than a value nobody reads; graded by the one grader
         # `collect` and the findings mode read too (TOOL-dTotalRecall-43 S20).
-        if check_front_matter(k.strip(), path, None) == "unknown":
+        if check_front_matter(k, path, None) == "unknown":
             raise StaleHeader(path, _extract_region(i + 1),
-                              f"line {i + 1}: key '{k.strip()}' is not a front-matter key; the declared "
+                              f"line {i + 1}: key '{k}' is not a front-matter key; the declared "
                               f"set is {' '.join(FRONT_MATTER_KEYS)}")
         # TOOL-dTotalRecall-43 S40 — a key given twice is refused, never the last value silently winning.
-        if k.strip() in at:
+        if k in at:
             raise StaleHeader(path, _extract_region(i + 1),
-                              f"line {i + 1}: key '{k.strip()}' is given twice, at lines {at[k.strip()]} and {i + 1}")
-        at[k.strip()] = i + 1
-        fm[k.strip()] = v.strip()
+                              f"line {i + 1}: key '{k}' is given twice, at lines {at[k]} and {i + 1}")
+        at[k] = i + 1
+        fm[k] = line.partition(":")[2].strip()
     if end is None:
         raise StaleHeader(path, _extract_region(), "front matter opened at line 1 but never closed with '---'")
     missing = [k for k in REQUIRED_KEYS if k not in fm]
@@ -2944,21 +2951,22 @@ def apply_front_matter_ids(readme_text: str, roster: list, readme: str) -> str:
     raise Problem(f"{readme}: front matter has no 'ids:' line to rewrite")
 
 
-def remove_front_matter_status(readme_text: str) -> str:
+def remove_front_matter_status(readme_text: str, readme: str) -> str:
     """Take the scaffold's `status:` line out of the front matter, that one line and nothing else
     (TOOL-dSteadyHold-3 S2). `plan` calls it only for a build `collect` flagged `status_retired`.
 
     Bounded exactly like `apply_front_matter_ids`: the walk starts below line 1's `---` and stops at
-    the first closing `---`, so a `status:` line in the prose below the front matter is never read. An
-    absent key removes nothing.
+    the first closing `---`, so a `status:` line in the prose below the front matter is never read. The
+    line is found by `parse_front_matter_key`, the rule that flagged the build, and an absent key is
+    refused, since a flagged build with no line to take out means the two readers disagree again.
     """
     lines = readme_text.split("\n")
     for i, line in enumerate(lines[1:], start=1):
         if line.strip() == "---":
             break
-        if line.startswith("status:"):
+        if ":" in line and parse_front_matter_key(line) == "status":
             return "\n".join(lines[:i] + lines[i + 1:])
-    return readme_text
+    raise Problem(f"{readme}: front matter has no 'status:' line to take out")
 
 
 def apply_region(readme_text: str, region: str, readme: str,
@@ -3886,7 +3894,7 @@ def plan(root: str, conf: dict, create_missing: bool = False, resolve=None) -> t
         text = remove_dead_regions(read_text(path))
         text = apply_front_matter_ids(text, b["roster"], b["readme"])
         if b["status_retired"]:
-            text = remove_front_matter_status(text)
+            text = remove_front_matter_status(text, b["readme"])
         if create_missing:
             for name, mo, mc in GEN_REGIONS:
                 # CREATION IS CHAIN-ONLY for the coverage pair; the render loop below renders it in
@@ -10801,6 +10809,22 @@ def cmd_selftest() -> int:
             lambda: f"rc={_sh_rc} units={UNITS_OPEN in _sh_text} "
                     f"status={[x for x in _sh_text.split(chr(10)) if x.startswith('status:')]}"
                     + ("" if _sh_rc == 0 else f" :: {_sh_out}"))
+        # TOOL-dSteadyHold-11 AC6 — the same build with the key typed `status : OPEN`, one key to the parser and
+        # so to the remover; and a front matter holding no such line, which the remover refuses by name.
+        # RED, observed at the close, is the remover's match on `status:` restored, then its refusal removed.
+        write_text(os.path.join(_sh_dir, "README.md"), _sh_text.replace("\nids:", "\nstatus : OPEN\nids:", 1))
+        run("git", "add", "-A", cwd=sc)
+        _sk_flagged = [b["status_retired"] for b in collect(sc, load_conf(sc)) if b["slug"] == "zHeldPatch"]
+        _sk_rc, _sk_out = _read_mode(cmd_write, sc, load_conf(sc))
+        _sk_text = read_text(os.path.join(_sh_dir, "README.md"))
+        arm("TOOL-dSteadyHold-11 AC6 — --write over a README whose key reads `status : OPEN` exits 0 and leaves no "
+            "status key", "flagged=[True] rc=0 status=[]",
+            lambda: f"flagged={_sk_flagged} rc={_sk_rc} "
+                    f"status={[x for x in _sk_text.split(chr(10)) if parse_front_matter_key(x) == 'status']}"
+                    + ("" if _sk_rc == 0 else f" :: {_sk_out}"))
+        arm("TOOL-dSteadyHold-11 AC6 — front matter with no status line to take out is refused by the README's name",
+            "memory/builds/zHeldPatch/README.md: front matter has no 'status:' line to take out",
+            lambda: remove_front_matter_status(_sk_text, "memory/builds/zHeldPatch/README.md"))
         test_slug_claims(arm, _build_sc_tree([_build_sc_ask(3, "the claimed ask")]))
 
 
@@ -11344,6 +11368,24 @@ def cmd_selftest() -> int:
     for case in (None, *library_views.PLANTS):
         arm(f"TOOL-dLinkedLibrary-6 — library_views.py --fixture{' --plant ' + case if case else ''}",
             f"fixture {case or 'none'} · PASS", lambda case=case: "\n".join(library_views.run_fixture(case)[0]))
+    # TOOL-dSteadyHold-11 AC7 — a branch ref holding garbage beside an unborn one: `git rev-parse --verify --quiet`
+    # exits 1 for both, and only the unborn one arms no view. RED, observed at the close, is that exit-1 reading
+    # restored in `check_head_born`.
+    with tempfile.TemporaryDirectory() as hb:
+        _hb = {name: os.path.join(hb, name) for name in ("unborn", "garbage")}
+        for name, path in _hb.items():
+            os.makedirs(path)
+            run("git", "init", "-q", cwd=path)
+        _hb_ref = os.path.join(_hb["garbage"], ".git", *read_text(
+            os.path.join(_hb["garbage"], ".git", "HEAD")).split()[1].split("/"))
+        os.makedirs(os.path.dirname(_hb_ref), exist_ok=True)
+        write_text(_hb_ref, "garbage\n")
+        arm("TOOL-dSteadyHold-11 AC7 — a garbage branch ref is no unborn HEAD", "unborn=False garbage=True",
+            lambda: " ".join(f"{name}={library_views.check_head_born(path)}" for name, path in _hb.items()))
+        arm("TOOL-dSteadyHold-11 AC7 — a tree with no commit arms no view", "armed=[]",
+            lambda: f"armed={library_views.read_armed_views(_hb['unborn'])}")
+        arm("TOOL-dSteadyHold-11 AC7 — a garbage branch ref meets the policy reader's own refusal",
+            "ValueError: memory.library-views did not read:", lambda: library_views.read_armed_views(_hb["garbage"]))
     # TOOL-dLinkedLibrary-1 S12 — the reuse entries' and the decision rubric's fixtures, one arm per case, each
     # reading the case's PASS line; the `accept-unproven` case fails where an unproven accept writes a part.
     for module in (reuse_entries, decision_rubric):

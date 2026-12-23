@@ -1915,7 +1915,8 @@ run_card "K2 AC6 --card --check over a clean card exits 0" "$CWT" 0 - --card --c
 check_eq "K2 AC6 --card --check over a clean card prints nothing" "0" "$(grep -c . "$CARD_OUT")"
 
 # AC2 — four misses, each annotated beneath its own row; the defined id and the tracked range pass. The first
-# row opens with a cell's word: a body's line is graded, whatever it opens with (TOOL-dSteadyHold-8 S2).
+# row opens with a cell's word: a typed line is graded, whatever it opens with and wherever it sits, and the
+# exemption is the stored card's startup part's alone (TOOL-dSteadyHold-11 S1, whose arm is below).
 { render_task_section; printf '## read\nhealth — `nope/missing.md:1-2` — untracked\n- `skills/session-kickoff/SKILL.md:1-99999` — past the end\n- `skills/session-kickoff/SKILL.md:1-3` — inside\n## records\n- TOOL-zCardFixture-11 — cited by a record, defined by none\n- TOOL-zCardFixture-1 — a substring of the defined -10\n- TOOL-zCardFixture-10 — defined\n%s\n' "$(render_ready_line "$wt_head")"; } \
   | (cd "$CWT" && bash "$CHECK" --card --append --session "$K2A" > "$CARD_OUT" 2>&1); got=$?
 check_eq "K2 AC2 the append with misses exits 0" "0" "$got"
@@ -1932,6 +1933,28 @@ check_eq "K2 AC2 the stdout names every miss" "4" "$(grep -c '^UNVERIFIED — ' 
 run_card "K2 AC6 --card --check over an annotated card prints the misses and exits 1" "$CWT" 1 "UNVERIFIED — TOOL-zCardFixture-1 · line" --card --check --session "$K2A"
 check_eq "K2 AC6 --card --check reports each miss once, never its own annotation lines" "4" "$(grep -c '^UNVERIFIED — ' "$CARD_OUT")"
 check_eq "K2 AC6 --card --check counts the cell lines it did not grade" "1" "$(grep -c '^not graded — [1-9][0-9]* line(s) of the cells whose inputs sit outside the tree' "$CARD_OUT")"
+# TOOL-dSteadyHold-11 AC1: a typed line above any heading that opens with a cell's word is graded by the append
+# and by the next check, whose own cells stay ungraded. Red with the exemption back in `extract_card_tokens`.
+K2S="$NONCE-k2s"
+run_card "SH11 AC1 setup: a fresh card" "$CWT" 0 - --card --write --session "$K2S"
+printf 'memory — nope/preamble.md\n## read\n- `skills/session-kickoff/SKILL.md:1`\n' \
+  | (cd "$CWT" && bash "$CHECK" --card --append --session "$K2S" > "$CARD_OUT" 2>&1); got=$?
+check_eq "SH11 AC1 the append exits 0 and counts the preamble line's miss" "0 1" "$got $(grep -c '^UNVERIFIED — nope/preamble.md' "$CARD_OUT")"
+check_eq "SH11 AC1 ...its closing line counts 1 unverified" "1" "$(grep -c ' · 1 unverified · ' "$CARD_OUT")"
+check_eq "SH11 AC1 ...and the stored card holds the annotation under that row" "UNVERIFIED — nope/preamble.md" \
+  "$(awk 'f{print; exit} index($0,"memory — nope/preamble.md")==1{f=1}' "$(read_card_copy "$CCLONE" "$K2S")")"
+run_card "SH11 AC1 the next check reports the same path" "$CWT" 1 "UNVERIFIED — nope/preamble.md · line" --card --check --session "$K2S"
+check_eq "SH11 AC1 ...and nothing else, the card's own cells ungraded" "1" "$(grep -c '^UNVERIFIED — ' "$CARD_OUT")"
+# TOOL-dSteadyHold-11 AC9: one planted line per ungraded word, directly above `recent —`, each naming its own
+# untracked path, and a graded sixth as the control. The words are typed here, not read from the checker, so
+# dropping any one of them from CARD_OUTSIDE_CELLS reds this arm with that word's path.
+awk '/^recent —/ && !done { done = 1; n = split("cli worktrees drift memory health live", w, " ")
+  for (i = 1; i <= n; i++) print w[i] " — nope/" w[i] ".md" } { print }' "$(read_card_copy "$CCLONE" "$K2S")" \
+  | grep -v 'nope/preamble\.md' > "$TMP/k2.x" && write_card_view "$CCLONE" "$K2S" < "$TMP/k2.x"
+check_eq "SH11 AC9 the six planted lines are in the stored card" "6" "$(grep -c '^[a-z]* — nope/' "$(read_card_copy "$CCLONE" "$K2S")")"
+run_card "SH11 AC9 --card --check over the six planted lines exits 1" "$CWT" 1 - --card --check --session "$K2S"
+check_eq "SH11 AC9 ...and names the sixth's path alone" "nope/live.md" \
+  "$(sed -n 's/^UNVERIFIED — \([^ ]*\) · line.*/\1/p' "$CARD_OUT" | tr '\n' ' ' | sed 's/ $//')"
 # KICK-dKeptSession-13 S2: a `## pointers` section lacking a POINTER_LINES word is refused by that
 # word, one POINTERS line per word; the card is restored byte for byte after the arm.
 cp "$(read_card_copy "$CCLONE" "$K2A")" "$TMP/k2card.pointers.bak"
@@ -2458,6 +2481,12 @@ run_card "K2 S1 setup: a card in a tree with no id reader" "$R" 0 - --card --wri
 run_card "K2 S1 --card --check with no reader announces the skip and is DEAD PROBE on a token-free card" "$R" 1 "NOTE: id citations unchecked" --card --check --session "$NONCE-k2d"
 grep -q 'DEAD PROBE' "$CARD_OUT" && { echo "ok   K2 S7 --card --check over a token-free card is DEAD PROBE"; pass=$((pass+1)); } \
   || { echo "FAIL K2 S7 --card --check over a token-free card is DEAD PROBE"; sed 's/^/    /' "$CARD_OUT"; fail=$((fail+1)); }
+# TOOL-dSteadyHold-11 AC8: this card's one path is the health log its `health —` line names absent, so the
+# refusal says how many lines went ungraded and in which cells.
+check_eq "SH11 AC8 the card's health cell names the absent health log" "1" \
+  "$(grep -c '^health — none recorded: no runlog/health.log' "$(read_card_copy "$R" "$NONCE-k2d")")"
+check_eq "SH11 AC8 the DEAD PROBE refusal counts the ungraded lines and names their cells" "1" \
+  "$(grep -c 'DEAD PROBE: .* on a line the check grades; not graded — [1-9][0-9]* line(s) of the cells whose inputs sit outside the tree: cli worktrees drift memory health$' "$CARD_OUT")"
 
 # L3 (aRepatriatedFork closing review, round 1) — the checker run from OUTSIDE the repo it grades,
 # as the per-machine junction copy is, still finds a flat `memory-tree/` reader in that repo: the

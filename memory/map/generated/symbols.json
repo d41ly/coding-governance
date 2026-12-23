@@ -28473,6 +28473,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "parse_front_matter_key",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
       "id": "parse_gate",
       "kind": "function",
       "file": "tools/govkit/steps/inherited_red.py"
@@ -61514,6 +61519,16 @@
     },
     {
       "id": "test_gate_health",
+      "kind": "function",
+      "file": "tools/drift-audit/selftest.py"
+    },
+    {
+      "id": "test_gate_health_guard",
+      "kind": "function",
+      "file": "tools/drift-audit/selftest.py"
+    },
+    {
+      "id": "test_gate_health_unparsable",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
     },

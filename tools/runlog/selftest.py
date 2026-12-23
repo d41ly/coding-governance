@@ -564,7 +564,10 @@ from collections import Counter  # noqa: E402
 # `test_follow_through_plants`' three AC6 plants, each its reads, cross-build and same-build, and AC7's three
 # verdicts. Its decoy checks move it by 3.
 # 6 + 3 = 9
-ASSERTION_FLOOR = 1759
+# RAISED 1759 -> 1761 by TOOL-dSteadyHold-11: the staged wall's two checks in `test_record_time_population`, the
+# token's reach and the rule's verdict on it; no arm is added, so no decoy checks.
+# 1 + 1 = 2
+ASSERTION_FLOOR = 1761
 
 PASS = []
 FAIL = []
@@ -7067,21 +7070,22 @@ def check_record_times(text, fx):
     return out
 
 
-def render_staged(m, commitment, duration=None):
+def render_staged(m, commitment, duration=None, wall=None):
     """ONE render at the nominal bounds, through the renderer's own seams, with the Summary
-    `duration` replaced where one is given.
+    `duration` and the act row's `wall` replaced where one is given.
 
     A renderer copy and not a model copy, because `build_summary_facts` takes the window's two bounds
     AND the duration from one `derive_window_bounds` call: patching that seam would move the `window`
     fact too, and AC1's break names the duration alone. Replacing it in `parts` reaches BOTH copies,
     since `build_record_doc` carries the summary into the doc and `render_twin` re-encodes that doc.
 
-    It carries one act row, so the `wall` slot renders a token (TOOL-dSteadyHold-6). Its wall is the
-    span of the record window, a difference of two commit times; with no window it is `-`, and the slot
-    check names the slot.
+    It carries one act row, so the `wall` slot renders a token (TOOL-dSteadyHold-6). Its wall, where none
+    is given, is the span of the record window, a difference of two commit times; with no window it is
+    `-`, and the slot check names the slot.
     """
-    start, close = rl_record.derive_window_bounds(m.get("record_window"))
-    wall = rl_record.NONE if start is None or close is None else render_wall(close - start)
+    if wall is None:
+        start, close = rl_record.derive_window_bounds(m.get("record_window"))
+        wall = rl_record.NONE if start is None or close is None else render_wall(close - start)
     parts = rl_record.build_record_parts(m, "memory", commitment, build_acts_table(FX_SID_B, wall))
     if duration is not None:
         parts["summary"] = [(label, duration if label == "duration" else text)
@@ -7149,8 +7153,9 @@ def check_time_classes(schema, fx):
 def test_record_time_population():
     """AC1 to AC4 of TOOL-dLoggedFlight-23: one arm over every time-bearing token a render writes.
 
-    AC1 grades both copies of a clean render against the token rule and then stages it RED five ways
-    — the duration read from the model's journal-bounded window, a journal time on a kept `commit`
+    AC1 grades both copies of a clean render against the token rule and then stages it RED six ways
+    — the duration read from the model's journal-bounded window, an act's wall no two public times
+    are apart (TOOL-dSteadyHold-11 S5), a journal time on a kept `commit`
     row, a sentinel's epoch second in a count slot, and its clock time and its ISO form on a ledger
     `ref`. AC2 holds the `elided` fact to the first and last kept rows the shown tables omit. AC3
     asserts that every slot `scan_time_slots` returns rendered a token, staged RED by two cut
@@ -7204,6 +7209,17 @@ def test_record_time_population():
     check("record AC1 RED: ...and the arm reds on it, naming the token and the bound it recovers",
           (any(token in ln and "no difference" in ln for ln in lines),
            any("recovers the withheld time" in ln for ln in lines)), (True, True))
+    # Beside RED 1, the wall: the act row carries a span no two public times are apart, so the rule's
+    # wall clause alone can name it.
+    token = "9h59m"
+    _, _, red = render_staged(m, commitment, wall=token)
+    check("record AC1 RED: the staged wall reached both copies and is the rendered form of no public "
+          "difference", ([token in body for body in read_record_copies(red).values()],
+                         token in {render_wall(d) for d in fx["diffs"]}), ([True, True], False))
+    check("record AC1 RED: ...and the arm reds on it, one line per copy naming the token",
+          [ln for ln in check_record_times(red, fx) if token in ln],
+          [f"{copy}: the wall token {token} is no difference of two public times"
+           for copy in ("markdown", "twin")])
     # RED 2. A journal event's time on one kept `commit` row: the leak the row kinds' retirement was
     # meant to make impossible, staged on a model copy.
     rows, at = [dict(e) for e in m["timeline"]], None

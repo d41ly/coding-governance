@@ -22,8 +22,10 @@ nothing on the card is typed by hand.
 the tree: `cli —`, `worktrees —`, `drift —`, `memory —` and `health —`. So
 `health — none recorded: no runlog/health.log in the git common dir`, what the cell reads on a machine with
 no health log, is no miss. A check that finds a miss prints how many lines went ungraded, as
-`not graded — <n> line(s) …`; a clean check prints nothing. A path you write in the card's own sections,
-below its first `## ` heading, is graded whatever word its line opens with.
+`not graded — <n> line(s) …`; a clean check prints nothing. Only the card's own cells are left out. A line you
+type is graded whatever word it opens with, above your text's first `## ` heading and below it, by
+`--card --append` and by every check after it. A card whose only paths sit in those five cells is refused
+with a `DEAD PROBE` line, which says how many lines went ungraded and names the cells.
 
 The `node —` cell names your machine's row of the node registry: the row whose tag `GOV_NODE` names
 when you set it, as the gate runner and the unattended driver read it, else the row whose user is

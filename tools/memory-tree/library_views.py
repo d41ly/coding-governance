@@ -49,6 +49,7 @@ import tomllib
 KIT = pathlib.Path(__file__).resolve().parent
 if str(KIT) not in sys.path:
     sys.path.insert(0, str(KIT))
+import legacy_ledger  # noqa: E402  the unborn-HEAD reading (TOOL-dSteadyHold-11 S7)
 import research_returns  # noqa: E402  the research view's selector and the fixture's tree
 import reuse_entries  # noqa: E402  the reuse view's entries (TOOL-dLinkedLibrary-1)
 import row_grammar  # noqa: E402  the log's archives and each row's decides targets (TOOL-dLinkedLibrary-22)
@@ -213,10 +214,11 @@ VIEWS = {
 
 
 def check_head_born(root) -> bool:
-    """Whether `root`'s HEAD names a commit (TOOL-dSteadyHold-2 S1): False only where `git rev-parse --verify
-    --quiet HEAD` exits 1, an unborn HEAD, which holds no committed policy file and so arms no view. Any other
-    answer is True, so a tree git cannot read meets the policy reader's own refusal unchanged."""
-    return research_returns.run_git(root, "rev-parse", "--verify", "--quiet", "HEAD").returncode != 1
+    """Whether `root`'s HEAD is anything but unborn (TOOL-dSteadyHold-2 S1): False only where
+    `legacy_ledger.read_head_sha` answers `NULL_SHA`, an unborn HEAD, which holds no committed policy file and so
+    arms no view. Any other answer is True, a damaged branch ref among them, so a tree git cannot read meets the
+    policy reader's own refusal (TOOL-dSteadyHold-11 S7)."""
+    return legacy_ledger.read_head_sha(root)[0] != legacy_ledger.NULL_SHA
 
 
 def read_armed_views(root, extra=()) -> list:

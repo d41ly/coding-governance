@@ -3810,18 +3810,13 @@
     "guard": [
       "{prefix}/drift-audit/",
       "{prefix}/lib/",
-      "{prefix}/memory-tree/id_grammar.py",
-      "{prefix}/memory-tree/tree_lib.py",
+      "{prefix}/memory-tree/",
       "{prefix}/lexicon/canon.py",
       "{prefix}/lexicon/extract_code.py",
       "{prefix}/lexicon/lexicon.py",
       "{prefix}/lexicon/lexicon_conf.py",
       "{prefix}/lexicon/scaffold_lexicon.py",
-      "{prefix}/lexicon/subtokens.py",
-      "{prefix}/memory-tree/backlog.py",
-      "{prefix}/memory-tree/ratchet.py",
-      "{prefix}/memory-tree/legacy_ledger.py",
-      "{prefix}/memory-tree/coverage_join.py"
+      "{prefix}/lexicon/subtokens.py"
     ],
     "chunk": "selftests",
     "subject": "kit",
