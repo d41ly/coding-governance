@@ -38,7 +38,7 @@ ids TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dMendedMail-1 — the loop fixtures' foreign builds take grammar slugs from one source](spec/2026-12-23-spec-TOOL-dMendedMail-1.md) | 1 | 1 | INPROGRESS | rev-3 | 2026-12-23 |
+| [TOOL-dMendedMail-1 — the loop fixtures' foreign builds take grammar slugs from one source](spec/2026-12-23-spec-TOOL-dMendedMail-1.md) | 1 | 1 | CLOSED | rev-3 | 2026-12-23 |
 | [TOOL-dMendedMail-12 — the owner's ratification item declares its deadline, and its lapse parks the build](spec/2026-12-23-spec-TOOL-dMendedMail-12.md) | 1 | 1 | OPEN | rev-1 | 2026-12-23 |
 | [TOOL-dMendedMail-4 — the `driver-exhausted-by` plant owes the exhaustion row's pick tail](spec/2026-12-23-spec-TOOL-dMendedMail-4.md) | 1 | 1 | INPROGRESS | rev-1 | 2026-12-23 |
 | [TOOL-dMendedMail-5 — the `repo-input-produced` plant owes the one join its own row adds](spec/2026-12-23-spec-TOOL-dMendedMail-5.md) | 1 | 1 | OPEN | rev-1 | 2026-12-23 |
@@ -55,7 +55,7 @@ ids TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 
 | [TOOL-dMendedMail-6 — the termination pending list loses the seven rows its landed builds name, once units 12 to 15 bound what each row parks](spec/2026-12-23-spec-TOOL-dMendedMail-6.md) | 5 | 1 | OPEN | rev-2 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 31 bound to this build, across 2 record folder(s).
+Records: 37 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -88,6 +88,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-dMendedMail-9-2-spec-writer.md`, `2026-12-23-prompt-TOOL-dMendedMail-9-1-prompt-writer.md` and 29 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-dMendedMail-9-2-spec-writer.md`, `2026-12-23-prompt-TOOL-dMendedMail-9-1-prompt-writer.md` and 35 more under prompts/ |
 | card ref | `refs/gov/builds/dMendedMail/card` |
 <!-- /gen:build-routes -->

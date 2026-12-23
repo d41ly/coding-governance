@@ -1,6 +1,6 @@
 # TOOL-dMendedMail-1 — the loop fixtures' foreign builds take grammar slugs from one source
 
-**Status:** INPROGRESS · rev-3 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 1 · closes TOOL-dWellOiledMachine-1018 TOOL-aTetheredBrood-30 TOOL-dBoundRoles-102 · advances TOOL-aTetheredBrood-27 TOOL-dBoundRoles-98 TOOL-aTetheredBrood-31
+**Status:** CLOSED · rev-3 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling · order 1 · closes TOOL-dWellOiledMachine-1018 TOOL-aTetheredBrood-30 TOOL-dBoundRoles-102 · advances TOOL-aTetheredBrood-27 TOOL-dBoundRoles-98 TOOL-aTetheredBrood-31
 
 <!-- gen:spec-records -->
 
@@ -8,6 +8,8 @@
 |---|---|---|
 | [2026-12-23-prompt-TOOL-dMendedMail-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-1-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-1-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedMail-1-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-1-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedMail-1-4-builder.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-1-4-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-1-brief.md) | research | TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 TOOL-dMendedMail-15 |
 
 <!-- /gen:spec-records -->
