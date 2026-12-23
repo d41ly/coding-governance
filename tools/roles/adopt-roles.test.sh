@@ -5947,7 +5947,7 @@ def attempt(call, *args):
         return str(call(*args))
     except lib.RolesError as exc:
         return "refused %s" % exc
-tools, roles = kit.parent, lib.load_roles(kit)
+roles = lib.load_roles(kit)
 SILENT, HUNG = "import sys\nsys.exit(1)\n", "import time\ntime.sleep(30)\n"
 spec = "%s/builds/tFix/spec/2026-12-23-spec-TOOL-tFix-1.md" % mr
 put(fx / spec, "# TOOL-tFix-1\n\n### Bug classes\n\n- `x` — y\n")
@@ -5963,7 +5963,7 @@ subprocess.run(["git", "symbolic-ref", "HEAD", "refs/heads/main"], cwd=str(fx))
 put(fx / ".governance/policy.toml", "# none\n")
 for args in (["add", "-A"], ["-c", "user.name=fx", "-c", "user.email=fx@fx", "commit", "-q", "--no-verify", "-m", "plant"]):
     subprocess.run(["git", *args], cwd=str(fx), capture_output=True)
-scripts = [tools / p for p in ("memory-tree/gotchas.py", "loop/loop_items.py", "playbook/code_record.py")]
+scripts = [pathlib.Path(d).resolve() / n for d, n in zip(sys.argv[5:8], ("gotchas.py", "loop_items.py", "code_record.py"))]
 real = scripts[1].read_bytes()
 for text in (SILENT, HUNG):
     for script in scripts:
@@ -5980,7 +5980,7 @@ say("silent", all("%s %s" % w in g for g, w in zip(got, want)) and [g.startswith
 GUIDE = "# Guide\n\n## One\n\nFirst.\n\n```\n## fenced\n```\n\nLast.\n\nPast the row.\n\n## Two\n\nx\n"
 put(fx / "GUIDE.md", GUIDE)
 row = {"tag": "doc.guide#one", "kind": "section", "path": "GUIDE.md", "line": 3, "end_line": 12, "text": "\n".join(GUIDE.split("\n")[2:12])}
-put(tools / "playbook/gov_tag.py", "import json, sys\nprint(json.dumps(%r if sys.argv[1:] == [\"show\", \"doc.guide#one\", \"--json\"] else []))\n"
+put(scripts[2].with_name("gov_tag.py"),"import json, sys\nprint(json.dumps(%r if sys.argv[1:] == [\"show\", \"doc.guide#one\", \"--json\"] else []))\n"
     % [dict(row, tag="doc.guide#one.p1", kind="node"), row])
 got = [attempt(lib.resolve_slices, fx, ["doc.guide#one"], kit), attempt(lib.resolve_slices, fx, ["GUIDE.md#render"], kit)]
 say("section", got[0] == str([("doc.guide#one", "GUIDE.md", 3, 12, "First.\n\n```\n## fenced\n```\n\nLast.")])
@@ -6001,7 +6001,7 @@ put(scripts[1], "")
 scripts[1].write_bytes(real)
 got = [lib.derive_attended(fx, sid, since=since, transcripts=root) for root in (None, fx / "planted")]
 say("turns", got == [(True, "owner-turn typed at 2026-01-01T00:0%d:00Z" % n) for n in (5, 2)], got)
-' "$FX" "$FX/$FXK" "$MR" "$TMP_ROOT" 2>&1); A74=${A74//$'\r'/}
+' "$FX" "$FX/$FXK" "$MR" "$TMP_ROOT" "$_k74/memory-tree" "$_k74/loop" "$_k74/playbook" 2>&1); A74=${A74//$'\r'/}
 check_arm "arm 74 AC17 a silent or a hung reader is named with its exit or its bound, and fills no slot" \
    "$([ "$_rc74" = 0 ] && [[ $A74 == *'silent 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 74 AC11 a slice is the section row the tag resolver prints, and a symbol anchor is refused" \

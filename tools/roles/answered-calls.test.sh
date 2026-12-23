@@ -425,10 +425,11 @@ check_call "AC7: ...and the pointer form answers nothing" 0 - -
 # ---- FO29 AC15: with no hooks kit in the tree the read runs under a version that fails closed, one stderr line naming
 # the kit; a guard that is there and throws on load is still a failure, exit 1. Last, since it takes the kit away.
 CLI=claude-code_2-1-308_agent
-printf 'throw new Error("planted")\n' > "$R/kits/hooks/scratch-guard.js"
+HK="$R/kits/hooks"
+printf 'throw new Error("planted")\n' > "$HK/scratch-guard.js"
 run_call gov-builder Read "$READ23"
 check_call "FO29 AC15: a scratch-guard.js that throws on load is a hook failure" 1 - 'hook-failed — planted'
-rm -rf "$R/kits/hooks"
+rm -rf "$HK"
 run_call gov-builder Read "$READ23"
 [[ $ERR != *$'\n'* ]] || ERR="more than one line"
 check_call "FO29 AC15: a tree with no hooks kit judges nothing and names it" 0 - 'answered-calls: no hooks kit'

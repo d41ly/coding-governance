@@ -2892,7 +2892,8 @@ def test_extract_notices():
           session["coverage"]["bad_notices"], 1)
     env = build_arm_env(base)
     wf_sid, wf_tree, _session = read_events(projects, "events")
-    flows = wf_tree.main.with_suffix("") / "workflows"
+    sdir = wf_tree.main.with_suffix("")
+    flows = sdir / "workflows"
     flows.mkdir(parents=True, exist_ok=True)
     head = guard.partition("settings-json")[0]
     (flows / "wf_fo29.json").write_bytes(json.dumps({"startTime": 1789000000000, "logs": [
