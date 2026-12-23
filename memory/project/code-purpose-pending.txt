@@ -3296,6 +3296,8 @@ tools/policy/check_policy.py::run_guard_run_policy.write_record	none	1	a052fc6b1
 tools/policy/check_policy.py::run_guard_run_policy.write_staged	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/policy/check_policy.py::run_limit_case.check_case	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/policy/check_policy.py::run_lists_population.run_lists	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/policy/check_policy.py::run_mirror_landed.check_fresh	none	1	a027d758ac64c85a1506d300ee9edb93b462ea3a	seeded
+tools/policy/check_policy.py::run_mirror_landed.check_reader	none	1	a027d758ac64c85a1506d300ee9edb93b462ea3a	seeded
 tools/policy/check_policy.py::run_on_invalid_classes.build_fallback	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/policy/check_policy.py::run_preset_every_key.read_outcome	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/policy/check_policy.py::run_presets_core_only.derive_load_check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

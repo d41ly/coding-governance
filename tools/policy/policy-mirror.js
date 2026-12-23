@@ -8,7 +8,9 @@
 // A hook cannot parse TOML, so it reads policy through `.governance/policy.json`, which
 // `policy.py mirror --write` renders and every landing regenerates. THE ONE EVALUATION ORDER:
 //   1. top is `git -C <repo> rev-parse --show-toplevel`; the kit's place is this file's directory
-//      relative to it.
+//      relative to the top of the checkout holding this file where that checkout and <repo> share one
+//      git common dir, as two worktrees of one repository do, and relative to top otherwise: a clone,
+//      a submodule, a plain copy (TOOL-aKindredCheckout-1).
 //   2. L, the landed revision: `bash <kit>/policy-shim.sh landed`, run in top. Its refusal is a
 //      PolicyRefusal carrying the shim's reason.
 //   3. The mirror text, `git cat-file blob L:.governance/policy.json`, and the blob ids of
@@ -208,12 +210,26 @@ function runReader(top, key) {
   }
 }
 
+// -> { top, common } of the checkout holding `dir`, or null where git finds none. git prints the common
+// dir relative to `dir` in a primary checkout and absolute in a linked worktree, so it is resolved. Its
+// `../` steps climb from the real directory, so a link to a subdirectory is resolved to its target first.
+function readCheckout(dir) {
+  const r = runGit(dir, ["rev-parse", "--show-toplevel", "--git-common-dir"]);
+  if (r.status !== 0) return null;
+  const [top, common] = r.stdout.trim().split(/\r?\n/);
+  return { top, common: fs.realpathSync.native(path.resolve(fs.realpathSync.native(dir), common)) };
+}
+
 function readPolicy(key, { repo = process.cwd() } = {}) {
-  const t = runGit(repo, ["rev-parse", "--show-toplevel"]);
-  if (t.status !== 0) throw new PolicyRefusal(`policy: refused · ${MIRROR_REL}:0 · ${repo} is in no git repository`);
-  const top = t.stdout.trim();
+  const asked = readCheckout(repo);
+  if (!asked) throw new PolicyRefusal(`policy: refused · ${MIRROR_REL}:0 · ${repo} is in no git repository`);
+  const top = asked.top;
+  // One common dir is one repository, whose commits hold the kit at its place in the reader's own
+  // checkout, never at the path between two worktrees (TOOL-aKindredCheckout-1).
+  const own = readCheckout(__dirname);
+  const base = own && own.common === asked.common ? own.top : top;
   // realpath on both sides: git and node may spell one directory differently (an 8.3 name on Windows).
-  const kitRel = path.relative(fs.realpathSync.native(top), fs.realpathSync.native(__dirname)).split(path.sep).join("/");
+  const kitRel = path.relative(fs.realpathSync.native(base), fs.realpathSync.native(__dirname)).split(path.sep).join("/");
   const landed = readLandedRevision(top);
   const m = readMirrorAt(top, landed, kitRel);
   let failed = "";
