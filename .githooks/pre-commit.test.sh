@@ -677,6 +677,49 @@ for ex in 1 2; do
   fi
 done
 # /AC8
+
+# TOOL-aSingleRefusal-3 AC1, AC2, AC3: the build index holds what the COMMIT holds, asked of the kit's own generator over
+# one build with one prompt record. A record taken out with plain rm leaves the README, under -a and by path; a staged
+# record the commit does not name is refused where the README names it, and does not refuse a commit whose README is right.
+# AC1 and AC3 red with the two lines under GIT_ENV_LEAKS in tree_lib.py cut, AC2 with the hygiene leg's prefix cut.
+init_refusal_repo real-index
+mt_src=$(cd "$repo_src" && git ls-files -- "*$mt/gen_build_index.py" | head -n 1)
+( cd "$repo_src" && cp $(git ls-files -- ":(glob)${mt_src%/*}/*.py") "$tmp/real-index/$mt/" ) || exit 2  # split on purpose, as $rg_py is
+. ./vendor/resolve-python.sh; py=$(resolve_python)
+printf '%s\n' \
+  '#!/usr/bin/env bash' \
+  '. ./vendor/resolve-python.sh; py=$(resolve_python); cd "$(git rev-parse --show-toplevel)" || exit 2' \
+  'out=$("$py" "${0%/*}/gen_build_index.py" --check --staged 2>&1) && { echo "memory-hygiene: held"; exit 0; }' \
+  'echo "HYGIENE check 9 FAILED — generated build index differs:"; printf "%s\n" "$out"; exit 1' \
+  > "$mt/$hy"
+echo 'import sys; print({"memory.staged-render": "on", "tests.history-verdicts": "stored"}.get(sys.argv[2], ""))' > "$pk/policy.py"
+tb=memory/builds/tOne; rec=$tb/prompts/2026-08-02-prompt-ARCH-tOne-1-brief.md; rec2=$tb/prompts/2026-08-03-prompt-ARCH-tOne-1-second.md
+rm -r memory/builds memory/LIVE.md; mkdir -p "$tb/spec" "$tb/prompts" memory/project
+printf '%s\n' MEMORY_ROOT=memory 'DISCIPLINES="arch"' 'FAMILIES="arch:ARCH"' > .memory-tree.conf
+echo "# empty" > memory/project/stale-header-waiver.txt; echo "# notes" > memory/notes.md
+printf '%s\n' '# ARCH-tOne-1 — a unit' '' '**Status:** INPROGRESS · rev-1 · 2026-08-01 · node a · Tier-2 · base 0123abcd' > "$tb/spec/2026-08-01-spec-tOne-1.md"
+printf '%s\n' --- 'slug: tOne' 'node: a' 'opened: 2026-08-01' 'streams: arch' 'roster: ARCH' 'ids: ARCH-tOne-1' --- '' '# tOne' '' \
+  '<!-- gen:build-index -->' '<!-- /gen:build-index -->' > "$tb/README.md"
+printf '%s\n' '**Serves:** research ARCH-tOne-1' '' '# A brief' > "$rec"
+git add -A; "$py" "$mt/gen_build_index.py" --write > /dev/null 2>&1; git add -A; git commit -q --no-verify -m real; base=$(git rev-parse HEAD)
+git show "HEAD:$tb/README.md" | grep -qF "${rec##*/}" || { echo "FAIL the real-index fixture's README names no record, so its arms would pass over nothing"; fail=$((fail+1)); }
+for form in all paths; do
+  rm "$rec"; echo more >> memory/notes.md
+  if [ "$form" = all ]; then run_form_commit all; else out=$(git commit -qm paths -- "$rec" memory/notes.md 2>&1); rc=$?; fi
+  r=$rc; [ "$(git rev-parse HEAD)" != "$base" ] && ! git show "HEAD:$tb/README.md" | grep -qF "${rec##*/}" || r=1
+  "$py" "$mt/gen_build_index.py" --check > /dev/null 2>&1 || r=1
+  ck "aSR-3 AC1 $form: a record taken out with plain rm is in neither the commit nor its README" "$r" 0
+  git reset -q --hard "$base"
+done
+sed 's/A brief/A second/' "$rec" > "$rec2"; git add "$rec2"; "$py" "$mt/gen_build_index.py" --write > /dev/null 2>&1
+mapfile -t moved < <(git diff --name-only); run_form_commit paths "${moved[@]}"; r=$rc
+[ "$(git rev-parse HEAD)" = "$base" ] && check_reason_line "HYGIENE check 9 FAILED" "$rec2" || r=0
+ck "aSR-3 AC2 a README that names a staged record the commit leaves out is refused, the record named" "$r" 1
+git reset -q --hard "$base"; sed 's/A brief/A second/' "$rec" > "$rec2"; git add "$rec2"
+echo "A line of prose." >> "$tb/README.md"; run_form_commit paths "$tb/README.md"; r=$rc
+[ "$(git rev-parse HEAD)" != "$base" ] && [ "$(git status --short)" = "A  $rec2" ] || r=1
+ck "aSR-3 AC3 ...and beside the same staged record a commit whose README is right lands, the record still staged" "$r" 0
+# /aSR-3
 cd "$tmp" || exit 2
 
 echo "---- $pass passed, $fail failed ----"

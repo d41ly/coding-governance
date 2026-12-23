@@ -56,9 +56,9 @@ ids TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSing
 | [TOOL-aSingleRefusal-4 — a crashed limits check is not read as a breach, and each rule of the two hooks has an arm that can fail](spec/2026-12-24-spec-TOOL-aSingleRefusal-4.md) | 4 | 2 | SPECCED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 17 bound to this build, across 4 record folder(s).
+Records: 19 bound to this build, across 4 record folder(s).
 
-Ids no record names: TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4.
+Ids no record names: TOOL-aSingleRefusal-4.
 
 Ids no `spec-audit` record has ever named: TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4.
 
@@ -89,8 +89,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-23-prompt-TOOL-aSingleRefusal-2-3-builder.md`, `2026-12-23-prompt-TOOL-aSingleRefusal-2-2-builder.md` and 6 more under prompts/ |
 | reviews | `2026-12-24-review-TOOL-aSingleRefusal-1-closing-diff-round1.md` (CLEAN WITH FIXES) |
-| deviation | `2026-12-23-build-TOOL-aSingleRefusal-2-deviation-2.md`, `2026-12-23-build-TOOL-aSingleRefusal-2-deviation-1.md` and 2 more under build/ |
-| widen | `2026-12-23-build-TOOL-aSingleRefusal-2-widen-2.md`, `2026-12-23-build-TOOL-aSingleRefusal-1-widen-1.md` |
+| deviation | `2026-12-24-build-TOOL-aSingleRefusal-3-deviation-1.md`, `2026-12-23-build-TOOL-aSingleRefusal-2-deviation-2.md` and 3 more under build/ |
+| widen | `2026-12-24-build-TOOL-aSingleRefusal-3-widen-3.md`, `2026-12-23-build-TOOL-aSingleRefusal-2-widen-2.md` and 1 more under build/ |
 | research | `2026-12-23-build-TOOL-aSingleRefusal-1-research-concept-tests.md`, `2026-12-23-build-TOOL-aSingleRefusal-1-concept-tests-instruments.md` |
 | card ref | `refs/gov/builds/aSingleRefusal/card` |
 <!-- /gen:build-routes -->

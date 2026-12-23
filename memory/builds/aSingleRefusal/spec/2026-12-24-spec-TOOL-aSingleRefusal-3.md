@@ -4,7 +4,10 @@
 
 <!-- gen:spec-records -->
 
-*No record names this unit.*
+| Record | Kind | Also serves |
+|---|---|---|
+| [2026-12-24-build-TOOL-aSingleRefusal-3-deviation-1.md](../build/2026-12-24-build-TOOL-aSingleRefusal-3-deviation-1.md) | deviation | — |
+| [2026-12-24-build-TOOL-aSingleRefusal-3-widen-3.md](../build/2026-12-24-build-TOOL-aSingleRefusal-3-widen-3.md) | widen | — |
 
 <!-- /gen:spec-records -->
 

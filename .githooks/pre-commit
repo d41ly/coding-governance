@@ -56,7 +56,9 @@ write_commit_witness() { # hook name · message file or "" -> the one witness li
 
 # The index git handed this hook, saved before the unset below (TOOL-dGroundRules-72). Under
 # `git commit -a` or `git commit <path>` it is a temporary index, and a staged read of the real one
-# sees nothing staged. Relative, it is relative to the work tree top, where git starts a hook.
+# sees nothing staged. Relative, it is relative to the work tree top, where git starts a hook. The
+# memory-tree kit's readers drop GIT_INDEX_FILE unless GOV_HOOK_INDEX names the same path, so the
+# hygiene leg, the index generator's two renders and the red-fix join set it (TOOL-aSingleRefusal-3).
 hook_index=${GIT_INDEX_FILE:-}
 case $hook_index in ""|/*|[A-Za-z]:*) ;; *) hook_index=$PWD/$hook_index ;; esac
 with_hook_index() { if [ -n "$hook_index" ]; then GIT_INDEX_FILE=$hook_index "$@"; else "$@"; fi; }
@@ -442,15 +444,15 @@ if [ -n "$st_memory" ]; then
     # `--write` through `write_commit_render`. After a render the leg grades again, and that run decides.
     # A render that did not happen refuses with its reason under check 9's entry in the list. The leg
     # reads the index git handed this hook, and the output prints after the run.
-    hy_out=$(with_hook_index bash "$g" --staged); hy_rc=$?
+    hy_out=$(GOV_HOOK_INDEX=$hook_index with_hook_index bash "$g" --staged); hy_rc=$?
     [ -z "$hy_out" ] || printf '%s\n' "$hy_out"
     if [ "$hy_rc" != 0 ] && [[ $'\n'$hy_out == *$'\n''HYGIENE check 9 FAILED'* ]]; then
       gen_rc=1
       if ! gb=$(resolve_kit_gate memory-tree gen_build_index.py); then render_why="render NOT staged — no gen_build_index.py resolves"
       elif ! resolve_hook_python; then render_why="render NOT staged — no python launcher resolves"
-      elif [ -n "$partial" ]; then write_commit_render "$py" "$gb" --write; gen_rc=$?
+      elif [ -n "$partial" ]; then GOV_HOOK_INDEX=$hook_index write_commit_render "$py" "$gb" --write; gen_rc=$?
       else
-        gen_out=$(PYTHONUNBUFFERED=1 with_hook_index "$py" "$gb" --write-staged 2>&1); gen_rc=$?
+        gen_out=$(GOV_HOOK_INDEX=$hook_index PYTHONUNBUFFERED=1 with_hook_index "$py" "$gb" --write-staged 2>&1); gen_rc=$?
         [ -z "$gen_out" ] || printf '%s\n' "$gen_out"
         gen_out=$(tr -d '\r' <<< "$gen_out")
         render_why=$(grep -m 1 'render NOT staged' <<< "$gen_out") ||
@@ -460,7 +462,7 @@ if [ -n "$st_memory" ]; then
       if [ "$gen_rc" = 0 ]; then
         render_why=""
         echo "pre-commit: the build index was rendered and staged; grading the memory hygiene leg again."
-        hy_out=$(with_hook_index bash "$g" --staged); hy_rc=$?
+        hy_out=$(GOV_HOOK_INDEX=$hook_index with_hook_index bash "$g" --staged); hy_rc=$?
         [ -z "$hy_out" ] || printf '%s\n' "$hy_out"
       fi
     fi
@@ -478,7 +480,7 @@ else
   if g=$(resolve_kit_gate memory-tree build_records.py); then
     if ! resolve_hook_python; then
       echo "pre-commit: red-fix join leg SKIPPED — no tracked python resolver, or no usable launcher, to run $g."
-    elif ! "$py" "$g" join red-fix --staged; then
+    elif ! GOV_HOOK_INDEX=$hook_index with_hook_index "$py" "$g" join red-fix --staged; then
       add_refused_gate "$g"
     fi
   else
