@@ -155,7 +155,7 @@ ids TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 T
 | [TOOL-dFurnishedOrders-63 — the commit hook's python loader defined ahead of its first refusing exit, so a commit the driver refuses reaches the refusal journal](spec/2026-12-22-spec-TOOL-dFurnishedOrders-63.md) | 34 | 1 | OPEN | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 697 bound to this build, across 4 record folder(s).
+Records: 702 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -248,11 +248,11 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-dFurnishedOrders-42-landed-minors.md`, `2026-12-23-prompt-TOOL-dFurnishedOrders-42-2-spec-writer.md` and 217 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-dFurnishedOrders-42-landed-minors.md`, `2026-12-23-prompt-TOOL-dFurnishedOrders-42-2-spec-writer.md` and 218 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dFurnishedOrders-59-spec-audit-round1.md` (CLEAN WITH FIXES), `2026-10-27-review-TOOL-dFurnishedOrders-53-spec-audit-round1.md` (BLOCKED) and 7 more under reviews/ |
 | deviation | `2026-12-23-build-TOOL-dFurnishedOrders-39-deviation-857.md`, `2026-12-23-build-TOOL-dFurnishedOrders-39-deviation-856.md` and 324 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-dFurnishedOrders-37-red-fix-29.md`, `2026-12-23-build-TOOL-dFurnishedOrders-30-red-fix-28.md` and 27 more under build/ |
-| widen | `2026-12-23-build-TOOL-dFurnishedOrders-37-widen-54.md`, `2026-12-23-build-TOOL-dFurnishedOrders-37-widen-53.md` and 52 more under build/ |
+| widen | `2026-12-23-build-TOOL-dFurnishedOrders-39-widen-57.md`, `2026-12-23-build-TOOL-dFurnishedOrders-39-widen-56.md` and 56 more under build/ |
 | research | `2026-12-04-build-TOOL-dFurnishedOrders-1-askfold.md`, `2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck.md` and 14 more under build/ |
 | logs | `2026-12-23-build-TOOL-dFurnishedOrders-39-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-dFurnishedOrders-38-1-acceptance-ledger.md` and 42 more under build/ |
 | open asks | `BACKLOG.md`, 4 open |
