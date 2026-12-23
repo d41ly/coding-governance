@@ -1,6 +1,6 @@
 # TOOL-dSteadyBar-10 — the census bounds its ps read with the shell alone, on every host
 
-**Status:** SPECCED · rev-3 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 10 · closes TOOL-dLinkedLibrary-131 · ratified 2026-12-23
+**Status:** INPROGRESS · rev-3 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 10 · closes TOOL-dLinkedLibrary-131 · ratified 2026-12-23
 
 <!-- gen:spec-records -->
 
