@@ -1,6 +1,6 @@
 # TOOL-dSteadyHold-6 — the runlog selftest green: every shaped class it renders is declared, the time classes included
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-aLevelledCopy-16
+**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-aLevelledCopy-16
 
 <!-- gen:spec-records -->
 
@@ -13,6 +13,7 @@
 | [2026-12-23-build-TOOL-dSteadyHold-6-deviation-21.md](../build/2026-12-23-build-TOOL-dSteadyHold-6-deviation-21.md) | deviation | — |
 | [2026-12-23-build-TOOL-dSteadyHold-6-deviation-22.md](../build/2026-12-23-build-TOOL-dSteadyHold-6-deviation-22.md) | deviation | — |
 | [2026-12-23-build-TOOL-dSteadyHold-6-deviation-23.md](../build/2026-12-23-build-TOOL-dSteadyHold-6-deviation-23.md) | deviation | — |
+| [2026-12-23-prompt-TOOL-dSteadyHold-6-fold.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-6-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -33,16 +34,20 @@ writing time. It holds three `FAIL` lines and no other red.
   wall is copied off a committed act record, so `git` is its source. `check_time_sources` then grades
   the slot both ways, as it grades every other. Observed by AC1.
 - **S2** — The AC4 fixture in `tools/runlog/selftest.py` names one value of each of the three new
-  classes, and its render passes an `acts` table of one row, as `test_schema_acts_act_key` does, so
-  each value reaches the file. The arm `the fixture names one value of every shaped class` then reads
-  the schema's class set. Observed by AC2.
+  classes, and its render passes an `acts` table of one row, so each value reaches the file. The row
+  comes from one helper, `build_acts_table`, which this render, `render_staged` and
+  `test_schema_acts_act_key` all call. Its session cell here is `FX_SID_B`, because `FX_SID` is one of the
+  four intruders the same arm asserts reach the file nowhere. The arm
+  `the fixture names one value of every shaped class` then reads the schema's class set. Observed by AC2.
 - **S3** — The arm `record AC4 RED: a copy whose time_classes omits duration reds naming duration`
   builds its copy by taking `duration` out of the schema's own `time_classes`, never by typing
   `("utc",)`. Its want stays `["duration"]`. Observed by AC3.
 - **S4** — `render_staged`, the render `test_record_time_population` grades, carries the same one-row
   `acts` table, so the population arm's slot check finds a token in the new `wall` slot. That row's
   wall is a rendered difference of two of the fixture's public times, since a wall is a git-sourced
-  duration and the arm grades every time-class token against those times. Observed by AC4.
+  duration. `check_record_times`, which graded `utc` and `duration` tokens alone, gains a `wall` clause:
+  a `wall` token that is the rendered wall form of no public difference is named. Without it a wall
+  equal to no such difference would pass. Observed by AC4.
 
 ## 3. Non-goals (OUT)
 
@@ -71,14 +76,19 @@ names where it comes from. The acts table carries no `source` column, so the row
 Two fixtures render records the class arms read: the AC4 fixture, and `render_staged` for
 `test_record_time_population` (`selftest.py@b17104a7983f`, at `def render_staged`). Neither passes an
 `acts` table today, so neither renders a `wall` token, and the slot check would find the new slot
-empty. Both gain the one-row table `test_schema_acts_act_key` already renders. The fixture's class set
-and the RED copy are typed lists today, and each went stale the moment the schema grew. S2 reads the set from the fixture's values against `sch["shaped"]` as it does now, with
-the three values added. S3 derives its copy from the schema, so a later time class does not stale it.
+empty. Both gain the one-row table `test_schema_acts_act_key` already renders, built by the helper S2
+names. The fixture's class set and the RED copy are typed lists today, and each went stale the moment the
+schema grew. S2 reads the set from the fixture's values against `sch["shaped"]` as it does now, with the
+three values added. S3 derives its copy from the schema, so a later time class does not stale it.
 
 ### Files touched (estimate)
 
 - `tools/runlog/record.py`
 - `tools/runlog/selftest.py`
+- `memory/builds/dSteadyHold/build/2026-12-23-build-TOOL-dSteadyHold-6-1-acceptance-ledger.md`, the
+  acceptance ledger that evidences a closed unit's criteria
+- `memory/map/generated/symbols.json`, the codebase map's symbols, regenerated because the pass adds two
+  functions to the suite and the pre-commit hook refuses a map that does not hold them
 
 ### Alternatives rejected
 
@@ -103,8 +113,10 @@ the three values added. S3 derives its copy from the schema, so a later time cla
 - **AC1** — When `rl_record.check_time_sources(rl_record.RECORD_SCHEMA)` runs, it returns `[]`, and
   `scan_time_slots` holds the key `("Units", "acts", "wall")`.
   Red when: `wall` is in `time_classes` and `sources` lacks its key.
-- **AC2** — When `check_time_classes(sch, fx)` runs over the AC4 fixture, it returns `[]`.
-  Red when: `wall` is taken out of `time_classes`.
+- **AC2** — When `check_time_classes(sch, fx)` runs over the fixture `build_sentinel_model` returns, the
+  one its arm passes, it returns `[]`. When `read_class_values` runs over the AC4 fixture's render, it
+  holds a value of every class in `sch["shaped"]`.
+  Red when: `wall` is taken out of `time_classes`, or the AC4 render passes no `acts` table.
 - **AC3** — When the RED copy is built from `time_classes` minus `duration`, `check_time_classes` names
   `duration` alone.
   Red when: the copy is typed as `("utc",)` again.
@@ -114,10 +126,11 @@ the three values added. S3 derives its copy from the schema, so a later time cla
 
 ## 7. Gates
 
-`runlog selftest` · `runlog record schema` · `memory hygiene` · `lexicon naming predicates` · `policy fixtures`
+`runlog selftest` · `runlog record schema` · `memory hygiene` · `lexicon naming predicates` · `policy fixtures` · `recall floor` · `recall floor arms`
 
-The close runs the bar once. The runlog selftest is a held suite: it runs only on the owner's typed
-`slow suites:`, and until then it is named owed. No arm is new, so no `New arm:` line is owed.
+The close runs the bar once. The records in §4's files touched trip the guards of the last two legs. The
+runlog selftest is a held suite: it runs only on the owner's typed `slow suites:`, and until then it is
+named owed. No arm is new, so no `New arm:` line is owed.
 
 ## 8. Open questions
 
@@ -126,6 +139,14 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft, from the held-step log of run 51049694464 and the code at e0f261ed.
+- rev-2 · 2026-12-23 · §2 · §4 · §6 · §7 · the fold of `2026-12-23-prompt-TOOL-dSteadyHold-6-fold`, folding
+  `2026-12-23-build-TOOL-dSteadyHold-6-deviation-19` (S4: `check_record_times` gains a `wall` clause),
+  `2026-12-23-build-TOOL-dSteadyHold-6-deviation-20` (S2, and §4 with it: the act row carries `FX_SID_B`,
+  through one `build_acts_table` helper), `2026-12-23-build-TOOL-dSteadyHold-6-deviation-21` (AC2: the
+  check reads the population fixture, and the AC4 fixture is read through `read_class_values`),
+  `2026-12-23-build-TOOL-dSteadyHold-6-deviation-22` (§4: the acceptance ledger joins Files touched) and
+  `2026-12-23-build-TOOL-dSteadyHold-6-deviation-23` (§4: the codebase map's symbols join Files touched).
+  §7 names the two recall-floor legs those paths trip.
 
 ## 10. Reuse audit
 
