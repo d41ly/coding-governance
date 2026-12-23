@@ -580,7 +580,10 @@ from collections import Counter  # noqa: E402
 # RAISED 1785 -> 1787 by TOOL-dFurnishedOrders-29: two checks in the existing `test_extract_notices` arm, a list
 # of names past the lead and a workflow's labelled log lines; no arm is added, so no decoy checks.
 # 2 + 0 = 2
-ASSERTION_FLOOR = 1787
+# RAISED 1787 -> 1788 by TOOL-dFurnishedOrders-37: one check in the existing `test_extract_turns` arm, the `untimed`
+# line over a prompt whose time does not read; no arm is added, so no decoy checks.
+# 1 + 0 = 1
+ASSERTION_FLOOR = 1788
 
 PASS = []
 FAIL = []
@@ -1985,7 +1988,7 @@ def test_extract_ac2_dedupe_order():
 def test_extract_ac3_owner_turns():
     base, projects = build_projects("runlog-ac3-")
     sid, tree, _session = read_events(projects, "owner")
-    turns = rx.scan_owner_turns(tree)
+    turns, _untimed = rx.scan_owner_turns(tree)
     vias = sorted(e["via"] for e in turns if e["kind"] == "owner")
     check("extract AC3: four owner turns: two typed, one absorbed, one interrupt", vias,
           ["interrupt", "queued", "typed", "typed"])
@@ -1994,7 +1997,7 @@ def test_extract_ac3_owner_turns():
     # The near misses: the same fire with no CronCreate in its session is NOT a keepalive, so nothing
     # matches the fire by its wording; and a CronCreate in ANOTHER session does not join.
     alone = rx.resolve_session_tree(build_scenario(projects, "owner", drop=("w-a1", "w-u1")), projects)
-    got = rx.scan_owner_turns(alone)
+    got, _untimed = rx.scan_owner_turns(alone)
     check("extract AC3 near miss: with no CronCreate the fire is no keepalive, and still no turn",
           (sum(1 for e in got if e["kind"] == "keepalive"), sum(1 for e in got if e["kind"] == "owner")),
           (0, 4))
@@ -2003,7 +2006,7 @@ def test_extract_ac3_owner_turns():
     check_true("extract AC3 near miss: ...the CronCreate-only session exists beside it",
                rx.resolve_session_tree(other, projects).main is not None)
     check("extract AC3 near miss: a CronCreate in another session joins nothing",
-          sum(1 for e in rx.scan_owner_turns(alone) if e["kind"] == "keepalive"), 0)
+          sum(1 for e in rx.scan_owner_turns(alone)[0] if e["kind"] == "keepalive"), 0)
     clone_base, primary, _linked, made = build_scratch_clone()
     env = build_arm_env(base)
     r = run_runlog(["extract", "--session", sid, "--transcripts", str(projects)], primary, env)
@@ -2023,7 +2026,9 @@ def test_extract_ac3_owner_turns():
 
 def test_extract_turns():
     """TOOL-dFurnishedOrders-16 AC2: the `turns` verb over two owner prompts and one keepalive fire, a session with
-    no transcript, and a malformed id. The classing is `scan_owner_turns`', which the arm above grades."""
+    no transcript, and a malformed id. The classing is `scan_owner_turns`', which the arm above grades.
+    TOOL-dFurnishedOrders-37 AC1: the missing transcript exits 3, and a prompt whose time does not read is counted on
+    the last line. The failing case, owed at the close: exit 0 for the first and no `untimed` line."""
     base, projects = build_projects("runlog-turns-")
     wake = {"type": "tool_use", "id": "toolu_t1", "name": "CronCreate", "input": {"cron": "*/5 * * * *", "prompt": "wake"}}
     rows = [{"type": "assistant", "uuid": "t-a1", "timestamp": "2026-09-13T10:00:00.000Z",
@@ -2035,11 +2040,18 @@ def test_extract_turns():
     r = run_runlog(["turns", "--session", sid, "--transcripts", str(projects)], base, env)
     check("extract turns AC2: one line per turn, oldest first, a keepalive fire no owner turn",
           (r.returncode, r.stdout.splitlines()),
-          (0, ["2026-09-13T10:01:00Z owner typed", "2026-09-13T10:02:00Z keepalive", "2026-09-13T10:03:00Z owner typed"]))
+          (0, ["2026-09-13T10:01:00Z owner typed", "2026-09-13T10:02:00Z keepalive", "2026-09-13T10:03:00Z owner typed",
+               "untimed 0"]))
+    rows[-1]["timestamp"] = "not-a-time"
+    write_transcript_lines(projects / FIXTURE_PROJECT / f"{sid}.jsonl", rows)
+    r = run_runlog(["turns", "--session", sid, "--transcripts", str(projects)], base, env)
+    check("extract turns dFO37 AC1: an owner prompt whose time does not read is counted on the last line",
+          (r.returncode, r.stdout.splitlines()),
+          (0, ["2026-09-13T10:01:00Z owner typed", "2026-09-13T10:02:00Z keepalive", "untimed 1"]))
     absent = str(uuid.uuid4())
     r = run_runlog(["turns", "--session", absent, "--transcripts", str(projects)], base, env)
-    check("extract turns S2: a session with no transcript prints nothing, names itself on stderr and exits 0",
-          (r.returncode, r.stdout, absent in r.stderr), (0, "", True))
+    check("extract turns dFO37 AC1: a session with no transcript prints nothing, names itself on stderr and exits 3",
+          (r.returncode, r.stdout, absent in r.stderr), (3, "", True))
     r = run_runlog(["turns", "--session", "no-uuid", "--transcripts", str(projects)], base, env)
     check("extract turns S2: a malformed session id exits 2", (r.returncode, r.stdout), (2, ""))
 

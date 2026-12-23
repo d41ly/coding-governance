@@ -670,9 +670,10 @@ AGENT_ROOT_LINES = {
 
 
 def read_git_stdout(repo: pathlib.Path, *args: str) -> str:
-    return subprocess.run(
-        ["git", "-C", str(repo), *args], capture_output=True, text=True, encoding="utf-8", check=True
-    ).stdout
+    text, why = lib.run_slot_reader(args, repo, lib.CODE_BOUND_S, program="git")
+    if why:
+        raise subprocess.CalledProcessError(1, ["git", *args], stderr=why)
+    return text
 
 
 git = read_git_stdout  # the name the inlined common_git_dir block calls
@@ -923,9 +924,9 @@ def resolve_kickoff_checker(root):
         return lib.resolve_kit_dir(KICKOFF_HOME, KICKOFF_CHECKER, KIT_DIR.parent) / KICKOFF_CHECKER
     except LookupError:
         pass
-    r = subprocess.run(["git", "-C", str(root), "ls-files", "--", KICKOFF_CHECKER, "*/" + KICKOFF_CHECKER],
-                       capture_output=True, encoding="utf-8")
-    hits = [ln for ln in r.stdout.splitlines() if ln.strip()] if r.returncode == 0 else []
+    text, why = lib.run_slot_reader(["ls-files", "--", KICKOFF_CHECKER, "*/" + KICKOFF_CHECKER], root, lib.CODE_BOUND_S,
+                                    program="git")
+    hits = [] if why else [ln for ln in text.splitlines() if ln.strip()]
     return root / hits[0] if len(hits) == 1 and (root / hits[0]).is_file() else None
 
 
@@ -942,16 +943,12 @@ def resolve_card_path(root, card_arg, sid=None):
     checker, bash = resolve_kickoff_checker(root), resolve_bash()
     if checker is None or bash is None:
         return None, "no %s resolved to locate the card" % ("kickoff checker" if checker is None else "bash")
-    try:
-        r = subprocess.run([bash, str(checker), "--card", "--path", "--session", sid], cwd=root,
-                           stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8",
-                           errors="replace", timeout=CHECKER_BOUND_S)
-    except (OSError, subprocess.TimeoutExpired) as e:
-        return None, "the kickoff checker's --card --path did not answer: %s" % e
-    out = r.stdout.strip()
-    if r.returncode != 0 or not out:
-        return None, "the kickoff checker's --card --path exited %d: %s" % (
-            r.returncode, (out or r.stderr.strip()).split("\n")[0])
+    text, why = lib.run_slot_reader([checker, "--card", "--path", "--session", sid], root, CHECKER_BOUND_S, program=bash,
+                                    answers=True)
+    out = text.strip()
+    if why or not out:
+        return None, "the kickoff checker's --card --path did not answer: %s" % (
+            out.split("\n")[-1] or why or "it printed nothing")
     m = re.match(r"^/([A-Za-z])/(.*)$", out) if os.name == "nt" else None
     p = pathlib.Path("%s:/%s" % (m.group(1), m.group(2)) if m else out)  # an MSYS bash prints /c/…
     return (p, None) if p.is_file() else (None, "the kickoff checker printed %s, which names no file" % out)
@@ -1123,26 +1120,22 @@ def read_item_declaration(item, role, root):
     """The declaration of the item `item` as the loop kit's `loop_lib.py declaration --item <tag> --json --root <root>`
     prints it, the item as the repository at `root` composes it (TOOL-dBoundRoles-91 S5), run in a subprocess with
     stdin closed under `DECLARATION_BOUND_S`, the kit found by `resolve_kit_dir("loop", "loop_lib.py", KIT_DIR)`
-    (TOOL-dBoundRoles-3 S1, §8 F5, F6). RolesError naming the loop kit where none resolves or its verb does not
-    answer, the tag with the verb's first line where it exits non-zero, and the item's actor where the slot
+    (TOOL-dBoundRoles-3 S1, §8 F5, F6). RolesError naming the loop kit where none resolves, the tag with the verb's
+    last line where it does not answer, and the item's actor where the slot
     `lib.derive_repository_slot` derives from it is not `role`, so `role:adopter.<name>` is the role `<name>`'s."""
     try:
         script = lib.resolve_kit_dir("loop", "loop_lib.py", KIT_DIR) / "loop_lib.py"
     except LookupError as e:
         raise lib.RolesError("--item %s: no loop kit declares the item — %s" % (item, e))
+    text, why = lib.run_slot_reader([script, "declaration", "--item", item, "--json", "--root", pathlib.Path(root).absolute()],
+                                    root, DECLARATION_BOUND_S)
     try:
-        r = subprocess.run([sys.executable, str(script), "declaration", "--item", item, "--json",
-                            "--root", str(root)], stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace",
-                           timeout=DECLARATION_BOUND_S, env=dict(os.environ, PYTHONIOENCODING="utf-8"))
-    except (OSError, subprocess.TimeoutExpired) as e:
-        raise lib.RolesError("--item %s: the loop kit's %s declaration did not answer: %s" % (item, script.as_posix(), e))
-    said = (r.stderr.strip() or r.stdout.strip() or "nothing printed").split("\n")[0]
-    try:
-        declaration = json.loads(r.stdout) if r.returncode == 0 else None
+        declaration = None if why else json.loads(text)
     except ValueError:
-        declaration, said = None, "its output is no JSON"
+        declaration = None
     if not isinstance(declaration, dict):
-        raise lib.RolesError("--item %s: the loop kit's declaration verb exited %d: %s" % (item, r.returncode, said))
+        raise lib.RolesError("--item %s: the loop kit's declaration verb did not answer: %s"
+                             % (item, why or "its output is no JSON object"))
     actor = str(declaration.get("actor"))
     if not actor.startswith("role:") or lib.derive_repository_slot("role." + actor[len("role:"):]) != role:
         raise lib.RolesError("--item %s is the item of %s, not role:%s: a work order is cut only for the role its "
@@ -1457,16 +1450,11 @@ def read_reuse_slot(root, slug, unit, role):
     none: the codebase-map kit's `house_index.py --slot` run as a subprocess under CHECKER_BOUND_S, the kit
     found by `resolve_kit_dir`, its non-empty stdout the block. No resolver, a run past the bound or a refusal
     hands `not searched — <why>` under `reuse.delivery` `rendered`, the default, and nothing under `on-demand`."""
-    argv = ["--slot", slug, unit, "--role", role]
     try:
-        kit = lib.resolve_kit_dir("codebase-map", "house_index.py", KIT_DIR)
-        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-        r = subprocess.run([sys.executable, str(kit / "house_index.py"), *argv], cwd=str(root), env=env,
-                           capture_output=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL,
-                           timeout=CHECKER_BOUND_S)
-        why = None if r.returncode == 0 else (r.stderr.strip().splitlines() or ["exit %d" % r.returncode])[-1]
-        text = r.stdout.strip()
-    except (LookupError, OSError, subprocess.TimeoutExpired) as exc:
+        script = lib.resolve_kit_dir("codebase-map", "house_index.py", KIT_DIR) / "house_index.py"
+        text, why = lib.run_slot_reader([script, "--slot", slug, unit, "--role", role], root, CHECKER_BOUND_S)
+        text = text.strip()
+    except LookupError as exc:
         why, text = str(exc).split("\n")[0], ""
     if why is not None:
         try:
@@ -1576,16 +1564,12 @@ def read_stale_records(root, keys, notes):
             and not k.startswith("record:card/") and lib.derive_fact_class(k, root) == "claimed"}
     if not held:
         return {}
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     try:
         script = lib.resolve_kit_dir("codebase-map", "map_diff.py", KIT_DIR) / "map_diff.py"
-        r = subprocess.run([sys.executable, str(script), "--stale-records", *sorted(set(held.values()))],
-                           cwd=str(root), env=env, capture_output=True, encoding="utf-8", errors="replace",
-                           stdin=subprocess.DEVNULL, timeout=CHECKER_BOUND_S)
-        why = None if r.returncode == 0 else (r.stderr.strip().splitlines() or ["exit %d" % r.returncode])[-1]
-    except (LookupError, OSError, subprocess.TimeoutExpired) as exc:
-        why = str(exc).split("\n")[0]
-    said = [] if why else r.stdout.splitlines()
+        text, why = lib.run_slot_reader([script, "--stale-records", *sorted(set(held.values()))], root, CHECKER_BOUND_S)
+    except LookupError as exc:
+        text, why = "", str(exc).split("\n")[0]
+    said = [] if why else text.splitlines()
     if notes is not None:
         notes += ["recall unchecked: %s" % ln for ln in ([why] if why else said) if why or " unmeasured: " in ln]
     marks = dict(ln.split(" stale=", 1) for ln in said if " stale=" in ln)
@@ -1986,17 +1970,14 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
         if checker is None or bash is None:
             raise lib.RolesError("task: — no %s resolved to read the card labels from --task-skeleton"
                                  % ("kickoff checker" if checker is None else "bash"))
-        try:
-            r = subprocess.run([bash, str(checker), "--task-skeleton"], cwd=root, stdin=subprocess.DEVNULL,
-                               capture_output=True, encoding="utf-8", errors="replace", timeout=CHECKER_BOUND_S)
-        except (OSError, subprocess.TimeoutExpired) as e:
+        text, unread = lib.run_slot_reader([checker, "--task-skeleton"], root, CHECKER_BOUND_S, program=bash)
+        if unread:
             raise lib.RolesError("task: — the kickoff checker %s --task-skeleton did not answer: %s"
-                                 % (checker.as_posix(), e))
-        derived = list(extract_task_fields("## task\n" + r.stdout, None)) if r.returncode == 0 else []
+                                 % (checker.as_posix(), unread))
+        derived = list(extract_task_fields("## task\n" + text, None))
         if len(derived) != len(TASK_FIELDS):
-            raise lib.RolesError("task: — the kickoff checker %s --task-skeleton exited %d with %d field "
-                                 "labels, and the task fields are %d" % (checker.as_posix(), r.returncode,
-                                                                          len(derived), len(TASK_FIELDS)))
+            raise lib.RolesError("task: — the kickoff checker %s --task-skeleton printed %d field labels, and the task "
+                                 "fields are %d" % (checker.as_posix(), len(derived), len(TASK_FIELDS)))
         labels = dict(zip(derived, TASK_FIELDS))
     # TOOL-dFreeFlow-4 S4: under `reference` no key is cut from the card. `card:route` is the derived route line,
     # card or no card, and any other card or task value the card holds is a pointer line naming the card; each is
@@ -2471,13 +2452,10 @@ def derive_shape_digest(harness, workflow, root=".", model=None):
              "roles": derive_harness_roles(workflows, harness)}
     if entry.get("kind") == "experiment":
         table = entry.get("experiment") if isinstance(entry.get("experiment"), dict) else {}
-        p = subprocess.run(["git", "-C", str(root), "rev-parse", "--verify", "-q", "HEAD:%s" % table.get("cases")],
-                           capture_output=True, text=True, encoding="utf-8", errors="replace",
-                           stdin=subprocess.DEVNULL, timeout=60,
-                           env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
-        if p.returncode != 0 or not p.stdout.strip():
+        text, why = lib.run_slot_reader(["rev-parse", "--verify", "-q", "HEAD:%s" % table.get("cases")], root, 60, program="git")
+        if why or not text.strip():
             raise lib.RolesError("the experiment %s's cases %r is no file at HEAD" % (workflow, table.get("cases")))
-        parts["experiment"] = {"cases": p.stdout.strip(), "fan": table.get("fan"), "reruns": table.get("reruns"),
+        parts["experiment"] = {"cases": text.strip(), "fan": table.get("fan"), "reruns": table.get("reruns"),
                                "variants": table.get("variants")}
     return lib.derive_section_sha(json.dumps(parts, sort_keys=True, separators=(",", ":"), ensure_ascii=False)), parts
 
@@ -3077,13 +3055,12 @@ def run_return_check(stdin_text):
         write_return_witness("%s stopped with an agent_id off the shape %s, so its attempts have no record "
                              "and its return was not checked" % (slot, PATH_ID_RE.pattern))
         return 0
-    g = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, encoding="utf-8",
-                       errors="replace", stdin=subprocess.DEVNULL)
-    if g.returncode != 0 or not g.stdout.strip():
-        write_return_witness("the working directory is in no git repository, so %s's return was not checked"
-                             % agent_id)
+    top, why = lib.run_slot_reader(["rev-parse", "--show-toplevel"], ".", lib.CODE_BOUND_S, program="git")
+    if why or not top.strip():
+        write_return_witness("git names no repository at the working directory, so %s's return was not checked: %s"
+                             % (agent_id, why or "it printed nothing"))
         return 0
-    root = pathlib.Path(g.stdout.strip())
+    root = pathlib.Path(top.strip())
     text = payload.get("last_assistant_message")
     text = text if isinstance(text, str) and text.strip() else last
     if text is None:
@@ -3254,21 +3231,15 @@ def print_refusal_route(root, path, budget_spent=False):
 def run_memory_tool(root, script, *args, sent=None):
     """The stdout of the memory-tree kit's `script` run in `root` over `args`, `sent` its stdin, the kit found by
     `resolve_kit_dir`, since a kit imports no sibling kit. RolesError naming the script where no such kit resolves,
-    it does not answer in DECLARATION_BOUND_S, or it exits other than 0, with its first line."""
+    it does not answer in DECLARATION_BOUND_S, or it exits other than 0, with its last line."""
     try:
         kit = lib.resolve_kit_dir("memory-tree", script, KIT_DIR)
     except LookupError as e:
         raise lib.RolesError("no memory-tree kit resolves to run %s: %s" % (script, e))
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-    try:
-        p = subprocess.run([sys.executable, str(kit / script), *args], cwd=str(root), input=(sent or "").encode("utf-8"),
-                           capture_output=True, env=dict(env, PYTHONIOENCODING="utf-8"), timeout=DECLARATION_BOUND_S)
-    except (OSError, subprocess.TimeoutExpired) as e:
-        raise lib.RolesError("%s %s did not run: %s" % (script, " ".join(args), e))
-    if p.returncode != 0:
-        said = [ln for ln in p.stderr.decode("utf-8", "replace").splitlines() if ln.strip()]
-        raise lib.RolesError("%s %s exited %d: %s" % (script, " ".join(args), p.returncode, said[0] if said else "no line"))
-    return p.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
+    text, why = lib.run_slot_reader([kit / script, *args], root, DECLARATION_BOUND_S, stdin=sent or "")
+    if why:
+        raise lib.RolesError("%s %s did not answer: %s" % (script, " ".join(args), why))
+    return text
 
 
 def read_return_repairs(root, path):
@@ -4087,8 +4058,8 @@ def main(argv):
             # the repository whose policy keys the levels read first (TOOL-dBoundRoles-21 S7) and whose
             # composition every verb reads (TOOL-dBoundRoles-20): the working directory's toplevel, else the
             # directory itself, where the reader refuses by name
-            g = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, encoding="utf-8")
-            root = pathlib.Path(g.stdout.strip() if g.returncode == 0 and g.stdout.strip() else os.getcwd())
+            top, _why = lib.run_slot_reader(["rev-parse", "--show-toplevel"], ".", lib.CODE_BOUND_S, program="git")
+            root = pathlib.Path(top.strip() or os.getcwd())
             if a.verb == "harness-args":
                 print_harness_args(a.harness, root)
                 return 0
@@ -4142,11 +4113,11 @@ def main(argv):
             ap.error("--unit is given %d times: only `render --role %s --for <role>` frames several units"
                      % (len(units), PROMPT_WRITER))
         batch, a.unit = (tuple(units), None) if len(units) > 1 else ((), units[0] if units else None)
-    g = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, encoding="utf-8")
-    if g.returncode != 0 or not g.stdout.strip():
-        print("handoff: the working directory is in no git repository", file=sys.stderr)
+    top, why = lib.run_slot_reader(["rev-parse", "--show-toplevel"], ".", lib.CODE_BOUND_S, program="git")
+    if why or not top.strip():
+        print("handoff: git names no repository at the working directory: %s" % (why or "it printed nothing"), file=sys.stderr)
         return 2
-    root = pathlib.Path(g.stdout.strip())
+    root = pathlib.Path(top.strip())
     if a.verb == "send":
         try:
             return write_intake_message(root, a.build, a.to, a.for_role, sent)

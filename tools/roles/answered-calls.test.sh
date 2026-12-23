@@ -360,7 +360,9 @@ done 3< "$TMP/pairs"
 # The arm's own floor, derived from the index: a verifier, a subject read that ran for each one, a refused slot, a group.
 if [ "$verifiers" -gt 0 ] && [ "$unmet" = " " ] && [ "$handed" -gt 0 ] && [ "$groups" -gt 0 ]; then pass=$((pass+1)); else
   fail=$((fail+1)); echo "FAIL FO23: $verifiers verifiers planted, no subject read ran for '$unmet', $handed other slots and $groups groups planted"; fi
-# ---- FO23 AC3: an entry whose `subject-reads` is absent or no list of strings exempts nothing, and is no hook failure.
+# ---- FO23 AC3: an entry with no `subject-reads` exempts nothing, and is no hook failure. One that is no list of
+# ---- strings is a broken index, the loader's to name (TOOL-dFurnishedOrders-37 S35), so it is a recorded failure as
+# ---- AC5's are and the call is admitted below 2.1.295.
 write_order "$S_ROLE" "${ORDER/@SLOT@/${S_SLOT#input:}}"
 for shape in absent string mixed; do
   node -e '
@@ -370,7 +372,11 @@ const d = JSON.parse(fs.readFileSync(from, "utf8"))
 d.roles[role]["subject-reads"] = { absent: undefined, string: slot, mixed: [slot, 1] }[shape]
 fs.writeFileSync(to, JSON.stringify(d) + "\n")' "$SHIPPED" "$RW/.claude/roles.json" "$S_ROLE" "$S_SLOT" "$shape"
   run_call "$S_ROLE" Read "$READ23"
-  check_call "FO23 AC3: $S_ROLE with its subject-reads $shape is refused its subject" 2 refused "### $S_SLOT"$'\n'
+  if [ "$shape" = absent ]; then
+    check_call "FO23 AC3: $S_ROLE with its subject-reads $shape is refused its subject" 2 refused "### $S_SLOT"$'\n'
+  else
+    check_call "FO37 AC14: $S_ROLE with its subject-reads $shape is a broken index naming the key" 0 hook-failed "$S_ROLE's subject-reads is not a list of strings"
+  fi
 done
 printf '%s\n' "$INDEX" > "$R/.claude/roles.json"
 

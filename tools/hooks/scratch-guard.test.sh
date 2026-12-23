@@ -1291,6 +1291,14 @@ run_edit "R-AC4 an index holding { : a Write to the build's README.md -> allow, 
 write_roles nospec
 run_edit "R-AC4 an index naming no spec role: gov-spec-writer writes a spec -> deny naming UNARMED and the class" 2 "any;;UNARMED for this write's class;;$SG_ROLES_SHOWN" Write "$SG_OS" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-spec-writer
 run_edit "R-AC4 an index naming no spec role: gov-builder's product write -> allow, stderr EMPTY" 0 empty Write "$SG_T" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-builder
+# ---- TOOL-dFurnishedOrders-37 AC14: `subject-reads` is graded by the loader as `gates` is ---------
+# A string denies as a broken index naming the key; a list of strings, and every index above with no such key, loads.
+# Staged red by dropping the key from the loader's loop. WHAT IT DOES NOT CHECK: which slots a role may name, the
+# roles kit's own leg's to say.
+printf '{"harnesses":[],"roles":{"gov-spec-writer":{"agent":true,"workflow":"spec","writes":"spec","subject-reads":"input:diff"}}}\n' > "$SG_ROLES"
+run_edit "FO37-AC14 subject-reads a string: a spec write -> deny naming the index and the key" 2 "any;;$SG_ROLES_SHOWN;;gov-spec-writer's subject-reads is not a list of strings" Write "$SG_OS" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-spec-writer
+printf '{"harnesses":[],"roles":{"gov-spec-writer":{"agent":true,"workflow":"spec","writes":"spec","subject-reads":["input:diff"]}}}\n' > "$SG_ROLES"
+run_edit "FO37-AC14 subject-reads a list of strings: gov-spec-writer writes a spec -> allow, stderr EMPTY" 0 empty Write "$SG_OS" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-spec-writer
 write_roles absent
 
 # ---- TOOL-dBoundRoles-9: the `none` and `review` write classes, at step 6b on a target in neither ---
@@ -3440,8 +3448,9 @@ n=$((pass+fail))
 # branch's 13 over 889 (964's 8, 38's 5), counted by reading; no suite ran.
 # 976 = 960 + the 16 scan_reads rows TOOL-dFurnishedOrders-14 added for its AC2, counted by hand under the same rule.
 # 978 = 976 + the 2 readWorkOrderText rows TOOL-dFurnishedOrders-6 added for its S2, counted by hand under the same rule.
+# 980 = 978 + the 2 subject-reads rows TOOL-dFurnishedOrders-37 added for its AC14, counted by hand under the same rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=978
+FLOOR_ASSERTIONS=980
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

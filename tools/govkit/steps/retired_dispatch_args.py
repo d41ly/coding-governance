@@ -8,13 +8,15 @@
 call passing either key. `update` renders the kits' own files; the adopter's code is the adopter's, so
 nothing here writes. The WITNESS exits 0 when no call site of the target still hits, and 1 listing each
 that does. The UP runs the same scan and exits 1 with each hit's remedy, so the walk stops with the work
-named. Both first print one line counting what they scanned and what they left out. The DOWN undoes
+named. Both first print one line counting what they scanned, what they left out and what they could not read. The DOWN undoes
 nothing, since the up wrote nothing, and exits 0.
 
 THE POPULATION (TOOL-dFurnishedOrders-25) is the target's tracked files less everything under its memory
-root, less every `*.md`, less its kits' own suites, and less its kit files, in that order: a record is frozen and prose quotes a command, so neither is a call site. The memory root is `MEMORY_ROOT`
-of the target's `.memory-tree.conf`, `memory` where the conf or the key is absent; one that is absolute or
-carries a `..` segment refuses before any scan.
+root, less every `*.md`, less its kits' own suites, and less its kit files, in that order: a record is frozen and prose quotes a command, so neither is a call site. The memory root is the
+driver's first (TOOL-dFurnishedOrders-37 S9): the `MEMORY_ROOT` of the target's `.unattended.conf` where that file
+is there, else the one of its `.memory-tree.conf`, and `memory` where the conf that decides leaves the key unset. A
+trailing `/` is dropped. One that is blank or `.`, opens with `/`, holds a backslash or a `:`, or carries a `..` segment
+refuses before any scan, and so do two confs naming two roots.
 
 THE KIT FILES (TOOL-dFurnishedOrders-35) follow the first rule that holds, which the scan line names:
 gov's own kit source, everything under the tool root govkit's `derive_tool_root` answers; a receipt, the
@@ -30,12 +32,19 @@ merged block or a seed lands at the root. Nor is the target's own root or a kit'
 hide every suite the adopter wrote there.
 
 A FILE HITS when it names `unattended-unit.js` and spells the key as an object key, quoted or not, or,
-for `checklist`, when it spells the per-pass command, `gotchas.py --for-diff HEAD~1..HEAD`.
+for `checklist`, when it spells the per-pass command, `gotchas.py --for-diff HEAD~1..HEAD`. A comment is no call
+site (TOOL-dFurnishedOrders-37 S5): a line opening with `//`, `#`, `/*` or `*` is skipped, and any other is read up to
+a `//` or a `#` after a space. Nor is a `case` label or a key whose value opens an object, as a schema property's
+does, since a hand-out passes a scalar or a name. A submodule and a file whose first 8 KiB holds a NUL are skipped; a
+tracked file that is not in the work tree, or does not read, is counted `unreadable` and ends nothing.
 
 Exit 0 no hit or a down, 1 a hit, a refused memory root or kit prefix, or a target or a kit descriptor that
 cannot be read, 2 a usage error.
 WHAT IT DOES NOT CHECK: a key passed through a variable, a file the target does not track, an adopter's
-markdown that tells a run to use the per-pass command, a call an adopter wrote inside a kit's directory,
+markdown that tells a run to use the per-pass command, an unrelated object key spelled as a key this step names, with a
+scalar value, in a file naming `unattended-unit.js`, which hits though it hands nothing out, a schema property whose
+brace opens on the next line, which hits too, a key after a ` #` or a ` //` inside a string on its line, which is
+missed, a call an adopter wrote inside a kit's directory,
 which on a target read by its receipt is only one in a `*.test.sh` or under a withheld name, or the suites
 of a receipt kit gov has no descriptor for, which are scanned.
 """
@@ -52,7 +61,8 @@ import sys
 
 SAY = "retired_dispatch_args"
 GOV = pathlib.Path(__file__).resolve().parents[1]
-CONF = ".memory-tree.conf"
+#: The confs that name the memory root, the one that decides first.
+CONFS = (".unattended.conf", ".memory-tree.conf")
 HARNESS = "unattended-unit.js"
 PASS_COMMAND = "gotchas.py --for-diff HEAD~1..HEAD"
 #: Each retired key: what the reader is told to do with a file that still passes it.
@@ -75,17 +85,30 @@ def load_module(name, path):
 
 
 def read_memory_root(target):
-    """The target's `MEMORY_ROOT`, read by gov's own memory-tree `parse_conf`; ValueError where it leaves the target."""
-    kit = load_module("upgrade_steps", GOV / "upgrade_steps.py").resolve_kit_dir("memory-tree", "tree_lib.py", GOV)
-    conf, path = {"MEMORY_ROOT": "memory"}, target / CONF
-    if path.is_file():
-        text = path.read_bytes().decode("utf-8-sig", "replace")
-        load_module("gov_tree_lib", kit / "tree_lib.py").parse_conf(text, conf)
-    # the Windows flavour reads both separators and a drive, so one test holds on every node
-    root = pathlib.PureWindowsPath(conf["MEMORY_ROOT"])
-    if root.anchor or ".." in root.parts:
-        raise ValueError("%s: MEMORY_ROOT=%s leaves the target; name a directory inside it" % (CONF, conf["MEMORY_ROOT"]))
-    return root.as_posix()
+    """The directory the target's records sit under, by the rule of the loop kit's `resolve_memory_root_source`, each conf
+    line read by gov's own `parse_conf_assignment` and the last assignment winning. ValueError naming the conf, the key
+    and the value where one names no directory inside the target, and naming both confs where the two differ."""
+    parse, held = load_module("gov_govkit", GOV / "govkit.py").parse_conf_assignment, {}
+    for name in CONFS:
+        if not (target / name).is_file():
+            continue
+        held[name] = None
+        for line in (target / name).read_bytes().decode("utf-8-sig", "replace").splitlines():
+            pair = parse(line)
+            if pair and pair[0] == "MEMORY_ROOT":
+                held[name] = pair[1]
+        if held[name] is not None:
+            root = pathlib.PurePosixPath(held[name].strip())
+            if root.is_absolute() or not root.parts or ".." in root.parts or set("\\:") & set(held[name]):
+                raise ValueError("%s: MEMORY_ROOT=%s names no directory inside the target; name one" % (name, held[name]))
+            held[name] = root.as_posix()
+    driver, tree = (held.get(name) for name in CONFS)
+    if CONFS[0] not in held:
+        return tree or "memory"
+    driver = driver or "memory"
+    if tree and tree != driver:
+        raise ValueError("%s reads MEMORY_ROOT as %s and %s sets it to %s; name one root in both" % (CONFS[0], driver, CONFS[1], tree))
+    return driver
 
 
 def read_kit_files(receipt):
@@ -120,13 +143,16 @@ def derive_receipt_homes(gov_root, target, receipt, deploy):
 
 def derive_call_sites(target, memory_root):
     """`(call sites, tracked, under the memory root, markdown, kit suites, kit files, rule)`: the target's tracked
-    files that may hold a call, sorted, then how many files it tracks, how many each subtraction took, and the rule
-    that named the kit files. A file is counted once, by the first subtraction in that order that takes it."""
+    files that may hold a call, sorted, a submodule left out by its mode, then how many files it tracks, how many each
+    subtraction took, and the rule that named the kit files. A file is counted once, by the first subtraction in that
+    order that takes it."""
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-    out = subprocess.run(["git", "ls-files", "-z"], cwd=str(target), env=env, capture_output=True, timeout=60)
+    out = subprocess.run(["git", "ls-files", "-s", "-z"], cwd=str(target), env=env, capture_output=True, timeout=60)
     if out.returncode != 0:
         raise OSError("git ls-files exited %d: %s" % (out.returncode, out.stderr.decode("utf-8", "replace").strip()))
-    tracked = sorted(p for p in out.stdout.decode("utf-8", "surrogateescape").split("\0") if p)
+    rows = [row.split("\t", 1) for row in out.stdout.decode("utf-8", "surrogateescape").split("\0") if row]
+    modes = {path: entry.split(" ", 1)[0] for entry, path in rows}   # a conflicted path has a row per stage
+    tracked = sorted(modes)
     # gov's own module, never the target's; one that does not load raises, so no scan runs on a guess
     govkit = load_module("gov_govkit", GOV / "govkit.py")
     receipt, kit_files, doc = target / ".governance" / "install.json", set(), {}
@@ -163,26 +189,38 @@ def derive_call_sites(target, memory_root):
             suites += 1
         elif rel in kit_files or rel.startswith(homes):
             kits += 1
-        elif (target / rel).is_file():
+        elif modes[rel] != "160000":
             sites.append(rel)
     return sites, len(tracked), records, markdown, suites, kits, rule
 
 
 def scan_retired_args(target, key, sites):
-    """`(path, line number, why)` of the first hit of each of the target's call sites."""
-    passes = re.compile(r"(?:^|[^A-Za-z0-9_$])[\"']?%s[\"']?\s*:" % re.escape(key))
-    hits = []
+    """`(hits, unreadable)`: `(path, line number, why)` of the first hit of each of the target's call sites, and how many of
+    them are not in the work tree or do not read. The module docstring says what is no hit."""
+    spelled = r"[\"']?%s[\"']?\s*:" % re.escape(key)
+    label, passes = re.compile(r"\bcase\s+" + spelled), re.compile(r"(?:^|[^A-Za-z0-9_$])" + spelled + r"(?!\s*\{)")
+    hits, unreadable = [], 0
     for rel in sites:
-        text = (target / rel).read_bytes().decode("utf-8", "replace")
+        try:
+            data = (target / rel).read_bytes()
+        except OSError:
+            unreadable += 1
+            continue
+        if b"\0" in data[:8192]:
+            continue
+        text = data.decode("utf-8", "replace")
         named = HARNESS in text
         for n, line in enumerate(text.split("\n"), 1):
+            if line.lstrip().startswith(("//", "#", "/*", "*")):
+                continue
+            line = label.sub(" ", re.split(r"\s(?://|#)", line, maxsplit=1)[0])
             if key == "checklist" and PASS_COMMAND in line:
                 hits.append((rel, n, "spells the per-pass command"))
                 break
             if named and passes.search(line):
                 hits.append((rel, n, "names %s and passes `%s`" % (HARNESS, key)))
                 break
-    return hits
+    return hits, unreadable
 
 
 def main(argv):
@@ -197,10 +235,10 @@ def main(argv):
     try:
         root = read_memory_root(target)
         sites, tracked, records, markdown, suites, kits, rule = derive_call_sites(target, root)
-        print("%s: scanned %d call site(s) of %d tracked file(s); excluded %d under %s/ and %d markdown, "
+        hits, unreadable = scan_retired_args(target, key, sites)
+        print("%s: scanned %d call site(s) of %d tracked file(s), %d unreadable; excluded %d under %s/ and %d markdown, "
               "%d kit suite(s), %d kit file(s) by %s"
-              % (SAY, len(sites), tracked, records, root, markdown, suites, kits, rule))
-        hits = scan_retired_args(target, key, sites)
+              % (SAY, len(sites) - unreadable, tracked, unreadable, records, root, markdown, suites, kits, rule))
     except (OSError, ValueError, LookupError, subprocess.TimeoutExpired) as e:
         sys.stderr.write("%s: %s refused · %s\n" % (SAY, verb, e))
         return 1

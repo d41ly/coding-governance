@@ -21,10 +21,11 @@ That one is the `project-map —` cell, directly below `live —`, which a kicko
 orientation scout composes it: the header line the memory-tree kit's `gov_map.py` prints, then the build's
 neighbourhood as indented rows. The append refuses a kickoff whose cell is missing, repeated or opens on
 anything but that header, and checks no row. Where no `gov_map.py` resolves the append writes
-`project-map — not-installed: …` itself and refuses a cell the scout composed. Where one resolves, the
-append runs it first, bounded: a renderer that fails or does not answer in time never blocks the kickoff,
-the append writes `project-map — unavailable: gov_map.py exited <code>`, and it refuses a composed cell
-the same way, so drop the cell and append again. The cell stays with its kickoff: a replay carries it, and the next kickoff replaces it.
+`project-map — not-installed: …` itself and refuses a cell the scout composed. Where one resolves, a cell
+with that header is taken as composed and nothing is run. Only a body with no cell makes the append run the
+renderer, bounded: one that fails or does not answer in time never blocks the kickoff, the append writes
+`project-map — unavailable: gov_map.py exited <code>`; one that answers refuses the body, since the scout
+could have composed the cell. The cell stays with its kickoff: a replay carries it, and the next kickoff replaces it.
 
 The `node —` cell names your machine's row of the node registry: the row whose tag `GOV_NODE` names
 when you set it, as the gate runner and the unattended driver read it, else the row whose user is

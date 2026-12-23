@@ -2635,10 +2635,13 @@ run_card "map cell: the card written again over its kickoff" "$R" 0 - --card --w
 check_eq "map cell: a fresh startup over a kept kickoff carries its cell" "$MAP_HEAD" \
   "$(grep -A1 '^live — ' "$(read_card_copy "$R" "$NONCE-mc2")" | tail -1)"
 # TOOL-dFurnishedOrders-30 AC5 — a renderer that exits 1: a body with no cell lands and the card names the state and
-# its exit, `--card --check` judges no token of that cell, and a body carrying a cell is refused naming the state.
-# Staged red by dropping the level-0 run from `check_card_map`, which refuses the first body and admits the second.
-MAP_FAILED='project-map — unavailable: gov_map.py exited 1'
-printf 'raise SystemExit(1)\n' > "$R/$MT_NAME/gov_map.py"; commit_all "$R" "a failing renderer"
+# its exit, and `--card --check` judges no token of that cell. TOOL-dFurnishedOrders-37 AC10 — the stub notes each run
+# beside itself: that body adds one, and a body carrying a valid cell lands with it and adds none. AC9 — a renderer that
+# sleeps past the bound leaves the append returning with the cut-off named, and one that leaves a sleeper holding its
+# stdout and exits 0 is answered at its own exit, the body refused for its missing cell. Staged red by running level 0
+# for every READY body in `check_card_map`, under which the valid cell adds a run.
+MAP_FAILED='project-map — unavailable: gov_map.py exited 1'; MAP_RUNS="$R/$MT_NAME/gov_map.py.runs"
+printf 'open(__file__ + ".runs", "a").write("run\\n")\nraise SystemExit(1)\n' > "$R/$MT_NAME/gov_map.py"; commit_all "$R" "a failing renderer"
 run_card "map cell: a card with a failing renderer" "$R" 0 - --card --write --session "$NONCE-mc3"
 run_map_append "$NONCE-mc3" ""; got=$?
 check_eq "map cell dFO30 AC5 a failing renderer's cell names its exit after live —, exit 0" "0 $MAP_FAILED" \
@@ -2646,9 +2649,22 @@ check_eq "map cell dFO30 AC5 a failing renderer's cell names its exit after live
 (cd "$R" && bash "$CHECK" --card --check --session "$NONCE-mc3" </dev/null > "$CARD_OUT" 2>&1)
 check_eq "map cell dFO30 AC5 --card --check judges no token of the unavailable cell, and still the row's" "0 1" \
   "$(grep -c 'gov_map\.py' "$CARD_OUT") $(grep -c '^UNVERIFIED — nope/missing.md:1 ' "$CARD_OUT")"
-check_map_refusal "map cell dFO30 AC5 a cell over a failing renderer is refused naming the state, the card untouched" \
-  "$NONCE-mc3" "$MAP_CELL" \
-  "MANIFEST map REFUSED — the body carries a 'project-map —' cell, and the append writes that state itself: '$MAP_FAILED'; drop the cell, and nothing was appended"
+check_eq "map cell dFO37 AC10 the body with no cell ran the renderer once" "1" "$(grep -c . "$MAP_RUNS")"
+rm -f "$MAP_RUNS"; run_map_append "$NONCE-mc3" "$MAP_CELL"; got=$?
+check_eq "map cell dFO37 AC10 a valid cell over a failing renderer lands, and nothing is run" "0 $MAP_HEAD 0" \
+  "$got $(grep -A1 '^live — ' "$(read_card_copy "$R" "$NONCE-mc3")" | tail -1) $([ -e "$MAP_RUNS" ]; echo $((1 - $?)))"
+printf 'import time\ntime.sleep(60)\n' > "$R/$MT_NAME/gov_map.py"; commit_all "$R" "a renderer that hangs"
+run_card "map cell: a card with a renderer that hangs" "$R" 0 - --card --write --session "$NONCE-mc4"
+map_t0=$SECONDS; CARD_LOAD_BOUND=2 run_map_append "$NONCE-mc4" ""; got=$?
+check_eq "map cell dFO37 AC9 a renderer past its bound is cut off and named, and the append returns" "0 1 1" \
+  "$got $(grep -cE '^project-map — unavailable: gov_map\.py exited (124|137)$' "$(read_card_copy "$R" "$NONCE-mc4")") $([ $((SECONDS - map_t0)) -lt 60 ] && echo 1 || echo 0)"
+printf 'import subprocess, sys\nsubprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])\n' > "$R/$MT_NAME/gov_map.py"
+commit_all "$R" "a renderer that leaves a sleeper"
+run_card "map cell: a card with a renderer that leaves a sleeper" "$R" 0 - --card --write --session "$NONCE-mc5"
+map_t0=$SECONDS
+CARD_LOAD_BOUND=30 check_map_refusal "map cell dFO37 AC9 a renderer that leaves a sleeper on its stdout answers at its own exit" \
+  "$NONCE-mc5" "" "the body carries 0 'project-map —' cells"
+check_eq "map cell dFO37 AC9 ...before the sleeper wakes" "1" "$([ $((SECONDS - map_t0)) -lt 60 ] && echo 1 || echo 0)"
 
 # ---- TOOL-aGraftedHelix-2: the `claims —` cell, each arm observed RED on a staged break first ----
 # Every arm writes in worktree A of the card clone, whose one remote is re-pointed at a bare
@@ -3126,7 +3142,9 @@ check_eq "AC11 the suite left no card in this repository's shared common dir ($r
 # four check_map_refusal calls, counted off the block; no suite ran in the pass. +1: the no-READY refusal's check_eq.
 # +4: RAISED by TOOL-dFurnishedOrders-30 — the failing renderer's run_card, two check_eq calls and one
 # check_map_refusal call, counted off the block; no suite ran in the pass.
-FLOOR_ASSERTIONS=533
+# +6: RAISED by TOOL-dFurnishedOrders-37 — two run_card, four check_eq and one check_map_refusal call, less the
+# refusal of a cell over a failing renderer, which is retired; no suite ran in the pass.
+FLOOR_ASSERTIONS=539
 [ $((pass + ${RECALL_SKIPPED:-0})) -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $pass assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; fail=$((fail+1)); }
 # GUARDED on the failure count. Printing PASS unconditionally meant a suite with failing arms still
 # reported success on its last line — the exact shape the floor above exists to catch, introduced

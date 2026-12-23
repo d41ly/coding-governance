@@ -9400,6 +9400,28 @@ run_stub_dispatch() { # the stub reader's one line of Python, or nothing for no 
 o=$(run_stub_dispatch 'import sys; sys.exit("stub: the reader is away")')
 hit "$o" "UNATTENDED check 49 FAILED — $FK_HOLD"
 hit "$o" "the reader of run.on-owner-question refused, so nothing answers for the owner: stub: the reader is away"
+# ---- TOOL-dFurnishedOrders-37 AC12: a door that fails printing nothing is named with its exit, by the dispatch and by
+# ---- the phase, whose check 82 ends with the words and holds no row; and no line of the kit calls the door outside
+# ---- `read_owner_question`, which a call planted in a sibling copy shows the probe can see. The failing case, owed at
+# ---- the close: the door's words dropped from check 82. WHAT IT DOES NOT CHECK: a call spelled through a variable.
+_sd_o=$(run_stub_dispatch 'import sys; sys.exit(2)')
+hit "$_sd_o" "UNATTENDED check 49 FAILED — $FK_HOLD"
+hit "$_sd_o" "so nothing answers for the owner: handoff.py owner-question exited 2 and printed nothing"
+_sd_n=$(measure_decision_rows)
+_sd_o=$( ( . "$_fk_c/u/unattended.sh" && load_driver_conf && run_loop_verb() { _bd_rc=0; _bd_why="x · crosses item.design.exit"; } && read_held_gates() { _og_why="held at item.design.exit"; _og_tags="item.design.exit"; } \
+  && check_phase_gates tRun SPECCING BUILDING ) 2>&1 )
+hit "$_sd_o" "UNATTENDED check 82 FAILED"
+hit "$_sd_o" "the reader of run.on-owner-question refused, so nothing is held for the owner: handoff.py owner-question exited 2 and printed nothing"
+same "silent door: the phase holds no row" "$(measure_decision_rows)" "$_sd_n"
+scan_door_calls() { # <file>... -> each line that calls the door outside read_owner_question, comments skipped
+  awk 'FNR==1 {held=0} /^read_owner_question\(\)/ {held=1}
+    !held && !/^[[:space:]]*#/ && (/owner-question --kind/ || (/handoff\.py/ && /owner-question/)) {print FILENAME ":" FNR}
+    /^}/ {held=0}' "$@"
+}
+_sd_files=(); for _sd_f in "$HERE"/*.sh; do case "$_sd_f" in *.test.sh) ;; *) _sd_files+=("$_sd_f") ;; esac; done
+same "no bypass: every call of the owner door stands in read_owner_question" "$(scan_door_calls "${_sd_files[@]}")" ""
+{ cat "$HERE/lib-unattended.sh"; printf 'x() { "$py" "$d/handoff.py" owner-question --kind fork; }\n'; } > "$_fk_c/sibling.sh"
+same "no bypass: a call planted in a sibling file is seen" "$(scan_door_calls "${_sd_files[@]}" "$_fk_c/sibling.sh" | grep -c 'sibling\.sh:')" "1"
 # ---- ...and `--park` refuses the bare form and the pick with the same reader's words (TOOL-dSettledFork-1 F3).
 for _fk_flag in "" "--pick x"; do
   # shellcheck disable=SC2086 # the empty flag is no argument at all
@@ -27015,7 +27037,9 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 4553 -> 4581 by TOOL-dFurnishedOrders-16: its 3 region-one `--fork-state` parity assertions and its 25 region-four
 # ones, the stubbed `owner` answer's row, the attended dispatch's 20, `miss` on the away gate and the attended gate's 3.
 # Counted by reading; no suite ran, and the arms' RED-first observation is the close's.
-FLOOR_ASSERTIONS=4581
+# RAISED 4581 -> 4588 by TOOL-dFurnishedOrders-37: its 7 region-four silent-door and no-bypass assertions, counted by
+# reading; no suite ran.
+FLOOR_ASSERTIONS=4588
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27272,7 +27296,8 @@ FLOOR_SHARD_3=505
 # RECONCILED 453 and 447 -> 464 at dBoundRoles' merge of origin/main f0320427d: 436 plus the branch's 17 and main's 11.
 # RAISED 464 -> 470 by TOOL-dSettledFork-8: the same 6 region-four park-clause assertions, see FLOOR_ASSERTIONS.
 # RAISED 470 -> 495 by TOOL-dFurnishedOrders-16: the same 25 region-four asked-live assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_4=495
+# RAISED 495 -> 502 by TOOL-dFurnishedOrders-37: the same 7 region-four silent-door assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_4=502
 FLOOR_SHARD_5=293
 # RAISED 127 -> 130 by TOOL-dPlacedRequest-16: the same 3 region-six settle-over-a-tombstone assertions, see FLOOR_ASSERTIONS.
 # RAISED 130 -> 144 by TOOL-dSettledFork-8: the same 14 region-six open-decision reader assertions, see FLOOR_ASSERTIONS.

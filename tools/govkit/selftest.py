@@ -6066,6 +6066,9 @@ def check_retired_args_step(tmp: pathlib.Path,
     row's directory taken as a home, the root included, which hides the adopter's suite.
     TOOL-dFurnishedOrders-43 AC1 AC2: a kit home is where `apply` lands gov's home of that kit. The failing case:
     gov's home put under the target's prefix, which hides an adopter's suite at gov's own layout path.
+    TOOL-dFurnishedOrders-37 AC4 AC5 AC6: a comment, a `case` label and a schema property are no call site, the memory
+    root is the driver's conf's first, and a file that does not read is counted. The failing case: the key's regex
+    matched over the raw text of each line.
     WHAT IT DOES NOT CHECK: a call the target does not track, or the walk over gov's own tree."""
     shipped = step_py
     command ="gotchas.py --for-diff HEAD~1..HEAD"
@@ -6121,6 +6124,49 @@ def check_retired_args_step(tmp: pathlib.Path,
               w.returncode == 1 and f"MEMORY_ROOT={bad}" in w.stderr and "scanned" not in w.stdout,
               w.stdout + w.stderr)
 
+    for bad in ("", ".", "..\\x", "a:b"):
+        write_tracked(".memory-tree.conf", f"MEMORY_ROOT={bad}\n")
+        w = run_step("witness", "checklist")
+        check(f"[dFO-37 AC5] MEMORY_ROOT={bad!r} names no directory of the target: exit 1 naming the key, no scan",
+              w.returncode == 1 and f"MEMORY_ROOT={bad} " in w.stderr and "scanned" not in w.stdout, w.stdout + w.stderr)
+    write_tracked(".memory-tree.conf", "MEMORY_ROOT=records/\n")
+    w = run_step("witness", "checklist")
+    check("[dFO-37 AC5] a trailing slash is dropped, so the records stay excluded",
+          w.returncode == 0 and "excluded 2 under records/ and" in w.stdout, w.stdout + w.stderr)
+    write_tracked(".unattended.conf", "MEMORY_ROOT=records\n")
+    write_tracked(".memory-tree.conf", "MEMORY_ROOT=memory\n")
+    w = run_step("witness", "checklist")
+    check("[dFO-37 AC5] two confs naming two roots exit 1 naming both files, and nothing is scanned",
+          w.returncode == 1 and ".unattended.conf" in w.stderr and ".memory-tree.conf" in w.stderr
+          and "scanned" not in w.stdout, w.stdout + w.stderr)
+    run_gov_git(t, "rm", "-qf", ".memory-tree.conf")
+    w = run_step("witness", "checklist")
+    check("[dFO-37 AC5] the driver's conf alone names the root, on a target with no memory-tree kit",
+          w.returncode == 0 and "excluded 2 under records/" in w.stdout, w.stdout + w.stderr)
+
+    for key, line, hits in (("checklist", "// checklist: retired", 0), ("checklist", " * @param checklist: the list", 0),
+                            ("checklist", 'case "checklist":', 0), ("checklist", "checklist: { type: 'string' }", 0),
+                            ("checklist", "run({})  // checklist: 'x'", 0), ("prebuild", "# prebuild: x", 0),
+                            ("checklist", "checklist: 'x'", 1), ("prebuild", "prebuild: 'x'", 1),
+                            ("checklist", "case \"checklist\": run({ checklist: 'x' })", 1)):
+        write_tracked(script, f"// unattended-unit.js\n{line}\n")
+        w = run_step("witness", key)
+        check(f"[dFO-37 AC4] `{line}` is {'a hand-out, named' if hits else 'no call site'} for `{key}`",
+              w.returncode == hits and (f"{script}:2 " in w.stdout) == bool(hits), w.stdout + w.stderr)
+    write_tracked(script, "// unattended-unit.js\nrun({})\n")
+    odd = "scripts/run-\u00e9.js"
+    for rel, body in ((odd, call.encode()), ("scripts/latin.js", b"// unattended-unit.js \xe9\xff\n"),
+                      ("scripts/blob.bin", b"\0" + call.encode()), ("scripts/gone.js", call.encode())):
+        (t / rel).write_bytes(body)
+    run_gov_git(t, "add", "-A")
+    run_gov_git(t, "update-index", "--add", "--cacheinfo", "160000," + "1" * 40 + ",scripts/sub")
+    (t / "scripts/gone.js").unlink()
+    w = run_step("witness", "checklist")
+    check("[dFO-37 AC6] over invalid UTF-8, a binary, a submodule and a file gone from the work tree the scan ends, "
+          "counts the one it could not read, and names the call under a non-ASCII path alone",
+          w.returncode == 1 and "Traceback" not in w.stderr and ", 1 unreadable;" in w.stdout
+          and "1 file(s) still pass it" in w.stdout and "scripts/run-" in w.stdout, w.stdout + w.stderr)
+
     kit, script = f"{PFX}demo", "scripts/run.js"
     t = build_target(tmp, None, "ra-copied", {f"{kit}/kit.toml": "", f"{kit}/build.js": call})
     w = run_step("witness", "checklist")
@@ -6141,10 +6187,8 @@ def check_retired_args_step(tmp: pathlib.Path,
           w.returncode == 1 and f"3 kit file(s) by kit source {PFX or './'}" in w.stdout, w.stdout + w.stderr)
 
     lone = tmp / "ra-lone"
-    lib = KIT_DIRS["memory-tree"] / "tree_lib.py"
     for src, dest in ((step_py, lone / HERE.name / "steps" / step_py.name),
-                      (HERE / "upgrade_steps.py", lone / HERE.name / "upgrade_steps.py"),
-                      (lib, lone / lib.parent.name / lib.name)):
+                      (HERE / "upgrade_steps.py", lone / HERE.name / "upgrade_steps.py")):
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dest)
     step_py = lone / HERE.name / "steps" / step_py.name

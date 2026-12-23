@@ -16533,9 +16533,10 @@ check_owner_gates() { # slug -> 0 where no owner line reads held or the module d
 # holds the move, as a map that refuses does. A move crossing no exit reads no list; a loop kit that does
 # not resolve reads nothing, and the move goes on. The values are named locals, never positional ones.
 # TOOL-dFurnishedOrders-16 S5: each held tag is an owner question of kind `owner-gate`, so while the owner attends it
-# is held as a row and asked live before the refusal. No answer here passes a gate: the owner's record does.
+# is held as a row and asked live before the refusal. No answer here passes a gate: the owner's record does. A door
+# that refuses holds no row, and the refusal ends with its words (TOOL-dFurnishedOrders-37 S20).
 check_phase_gates() { # slug · from · to -> 0 where the move crosses no held exit or the loop kit does not resolve; 1 after its one fail 82
-  local _pg_from="$2" _pg_to="$3" _pg_why="" _og_why="" _og_tags="" _pg_tag
+  local _pg_from="$2" _pg_to="$3" _pg_why="" _og_why="" _og_tags="" _pg_tag _pg_door=""
   run_loop_verb loop_table.py phase "--from=$2" "--to=$3" "--extra=$PHASES_EXTRA" >/dev/null || return 0
   if [ "$_bd_rc" != 0 ]; then
     _pg_why=$_bd_why
@@ -16547,11 +16548,15 @@ check_phase_gates() { # slug · from · to -> 0 where the move crosses no held e
     esac
   fi
   [ -n "$_pg_why" ] || return 0
-  if [ -n "$_og_tags" ] && read_owner_question owner-gate "$1" && [ "$OQ_VALUE" = owner ]; then
-    runmd_of "$1" >/dev/null
-    for _pg_tag in $_og_tags; do write_owner_hold "$_runmd" "$_pg_tag" owner-gate "$OQ_SOURCE" || return 1; done
+  if [ -n "$_og_tags" ]; then
+    if ! read_owner_question owner-gate "$1"; then
+      _pg_door=" · the reader of run.on-owner-question refused, so nothing is held for the owner: $OQ_VALUE"
+    elif [ "$OQ_VALUE" = owner ]; then
+      runmd_of "$1" >/dev/null
+      for _pg_tag in $_og_tags; do write_owner_hold "$_runmd" "$_pg_tag" owner-gate "$OQ_SOURCE" || return 1; done
+    fi
   fi
-  fail 82 "the move $_pg_from -> $_pg_to passes a step exit, and the loop kit's phase map or an owner gate at that exit holds it: $_pg_why"
+  fail 82 "the move $_pg_from -> $_pg_to passes a step exit, and the loop kit's phase map or an owner gate at that exit holds it: $_pg_why$_pg_door"
   return 1
 }
 
@@ -20666,13 +20671,14 @@ check_unit_spec() { # unit -> 0, or 1 after check 49 (86 from load_fork_cutoff);
 # absent is no reason to admit what it would hold. The answer is the first line of the door whose text before
 # its first ` · ` is in the closed set, and what follows is OQ_SOURCE, why the owner attends or is away, which the
 # door derives for the build named here (TOOL-dFurnishedOrders-16 S4); anything else, a refusal included, returns
-# 1 with the door's words in OQ_VALUE. Called directly, never in a substitution, so both are kept.
+# 1 with the door's words in OQ_VALUE, or its exit where it printed none (TOOL-dFurnishedOrders-37 S20). Called
+# directly, never in a substitution, so both are kept.
 # TOOL-dFurnishedOrders-27 S1 S3 - THE RUN'S WINDOW GOES WITH EVERY QUESTION, attached here so no caller can ask
 # without it: the run's own session and lease start, from the slug's run-state file, so the prompt that launched the
 # run is not read as the owner attending. A value the file does not carry leaves its flag off and is named on stderr,
 # since `render_park_clause`'s callers capture its stdout. Moves `_runmd` and `_fact`.
 read_owner_question() { # kind · slug -> OQ_VALUE: resolve|park-item|park-build|stop-run|owner, OQ_SOURCE; 1 with the refusal in OQ_VALUE
-  local py d out _oq_ln _oq_key
+  local py d out _oq_ln _oq_key rc=0
   OQ_VALUE=""; OQ_SOURCE=""
   if ! py=$(resolve_python 2>/dev/null) || [ -z "$py" ] \
      || ! d=$(resolve_kit_dir "$py" roles handoff.py "$KIT_DIR" 2>/dev/null) || [ -z "$d" ]; then
@@ -20690,8 +20696,11 @@ read_owner_question() { # kind · slug -> OQ_VALUE: resolve|park-item|park-build
       *) set -- "$@" "--since=$_fact" ;;
     esac
   done
-  if ! out=$("$py" -B "$d/handoff.py" "$@" 2>&1); then
-    OQ_VALUE=${out//$'\r'/}; OQ_VALUE=${OQ_VALUE//$'\n'/ }; return 1
+  out=$("$py" -B "$d/handoff.py" "$@" 2>&1) || rc=$?
+  if [ "$rc" != 0 ]; then
+    OQ_VALUE=${out//$'\r'/}; OQ_VALUE=${OQ_VALUE//$'\n'/ }
+    [ -n "${OQ_VALUE//[[:space:]]/}" ] || OQ_VALUE="handoff.py owner-question exited $rc and printed nothing"
+    return 1
   fi
   out=${out//$'\r'/}
   while IFS= read -r _oq_ln; do

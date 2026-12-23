@@ -49,9 +49,10 @@ prints what each session of one build spent before its first item action, per st
 on a projects dir holding no session of the slug. `narration` prints a
 window of redacted text framed as data and writes nothing. The extractor's rules are the kit README's.
 `turns` prints one line per turn that opened in one session, `extract.scan_owner_turns`' own, oldest first
-(TOOL-dFurnishedOrders-16): `<utc> owner <via>`, or `<utc> keepalive` for a scheduled wake's fire. It classes
-nothing itself, writes nothing and exits 0; a session with no transcript prints nothing on stdout and names
-itself on stderr, so an empty stdout with no such line is a session no turn opened in.
+(TOOL-dFurnishedOrders-16): `<utc> owner <via>`, or `<utc> keepalive` for a scheduled wake's fire. The last line is
+`untimed <n>`, the main file's records that would yield an event and carry no readable time, so a turn no line
+holds is counted (TOOL-dFurnishedOrders-37). It classes nothing itself, writes nothing and exits 0; a session with
+no transcript prints nothing on stdout, names itself on stderr and exits 3, and a malformed id exits 2.
 `context` prints how full one transcript's main context window is (KICK-dKeptSession-14): `<n>%`, the
 share of the window `extract.derive_context_window` derives for its model (KICK-dKeptSession-30) that
 its last main `usage` event read, times 100 rounded down, with `context: window <tokens> · <source>` on
@@ -520,10 +521,12 @@ def cmd_turns(args) -> int:
         return 2
     if tree.main is None:
         print(f"runlog: session {tree.sid} has no transcript on this machine", file=sys.stderr)
-        return 0
-    for ev in ex.scan_owner_turns(tree):
+        return 3
+    turns, untimed = ex.scan_owner_turns(tree)
+    for ev in turns:
         stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(ev["t"]))
         print(f"{stamp} owner {ev['via']}" if ev["kind"] == "owner" else f"{stamp} keepalive")
+    print(f"untimed {untimed}")
     return 0
 
 

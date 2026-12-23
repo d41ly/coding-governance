@@ -583,7 +583,8 @@ upstream rows also `upstream`, `[{id, answer, reason}]`, in which each handed id
 array is no longer than the rows and one `contains` per row says each is answered, so a row dropped, invented or
 answered twice fails it. It is written in the keywords of `roles_lib.SCHEMA_KEYWORDS`, which are all
 `check_return_schema` evaluates; any other is a RolesError, never passed over. A return no branch admits is
-reported by the failures of the branch its own `outcome` names, or by that outcome where no branch names it.
+one failure, `anyOf`, naming its outcome and the outcomes the branches name; which field it missed is `check_return`'s to
+say, and a retry's defect line takes the field from there.
 `check_return` holds a refusal and a probe to the same rows. `python handoff.py return-schema --role
 <slot> [--upstream <rows file>] [--part rows]` prints the same schema as one JSON line, and with `--part rows` its
 `establishes` and `upstream` properties alone, which the unit harness takes as `returnRows` since a workflow script
@@ -1212,7 +1213,7 @@ growth defect, and a role file the base lacks beside a roles kit it holds grew f
 4. the source is kit-owned, its bytes the ones the receipt records;
 5. the compare base does not resolve, in `resolve_compare_base`'s words, such as no remote;
 6. the base holds no roles kit, its `roles_lib.py` not where this one is;
-7. a git call failed at the base, with git's first line.
+7. a git call failed at the base, with git's first line, or passed its bound.
 
 Two files an adopter edited read as kit-owned until their next edit. An update merged into one re-stamps its row.
 An adoption can also record a local edit as gov's: the file was adopted with `--pin`, or while the edit was

@@ -151,8 +151,8 @@ def derive_tool_root(script_dir):
     """
     answers = []
     for args, cwd in ((["--show-toplevel", "--show-prefix"], script_dir), (["--show-toplevel"], os.getcwd())):
-        g = subprocess.run(["git", "rev-parse"] + args, cwd=str(cwd), capture_output=True, encoding="utf-8")
-        answers += (g.stdout.split("\n") + ["", ""])[:len(args)] if g.returncode == 0 else [""] * len(args)
+        text, why = lib.run_slot_reader(["rev-parse", *args], cwd, lib.CODE_BOUND_S, program="git")
+        answers += [""] * len(args) if why else (text.split("\n") + ["", ""])[:len(args)]
     kit_top, prefix, top = (x.strip() for x in answers)
     prefix = prefix.strip("/")
     if not kit_top or not prefix or not top:

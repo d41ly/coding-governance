@@ -349,12 +349,15 @@ def check_source_owned(top, rel, data):
 
 def read_base_source(top, rel, kit_rel, base):
     """The role source's bytes at `base`; b"" where the base holds the roles kit without it; None where the
-    base holds no roles kit. ValueError with git's first words where a git call fails. The listing answers
+    base holds no roles kit. ValueError with git's first words where a git call fails, or the bound it passed. The listing answers
     absence, since `git show` fails alike for an absent path and a lost object (TOOL-dGradedGrowth-1 S2). Git runs
     without the inherited `GIT_` variables, so `top` names the repository read (TOOL-dGradedGrowth-11 S2)."""
     def run_git(verb, *args):
-        g = subprocess.run(["git", "-C", str(top), verb, *args], capture_output=True, stdin=subprocess.DEVNULL,
-                           env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
+        try:
+            g = subprocess.run(["git", "-C", str(top), verb, *args], capture_output=True, stdin=subprocess.DEVNULL,
+                               env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")}, timeout=lib.CODE_BOUND_S)
+        except subprocess.TimeoutExpired:
+            raise ValueError("git %s passed its %s s bound at the base" % (verb, lib.CODE_BOUND_S)) from None
         if g.returncode:
             said = g.stderr.decode("utf-8", "replace").strip().split("\n")[0].strip()
             raise ValueError("git %s failed at the base: %s" % (verb, said or "exit %d" % g.returncode))
@@ -487,10 +490,8 @@ def check_tracked_path(root, path):
     """True where `path`, repository-relative and forward-slashed, names one file git tracks at `root`."""
     if not isinstance(path, str) or not path.strip():
         return False
-    p = subprocess.run(["git", "-C", str(root), "ls-files", "--", path], capture_output=True, text=True,
-                       encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL,
-                       env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
-    return p.returncode == 0 and p.stdout.splitlines() == [path]
+    text, why = lib.run_slot_reader(["ls-files", "--", path], root, lib.CODE_BOUND_S, program="git")
+    return why is None and text.splitlines() == [path]
 
 
 def check_experiment_table(table, limit, root, kit_dir, notes):
@@ -801,19 +802,14 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
     kinds, kinds_why = None, None
     try:
         loop_kit = lib.resolve_kit_dir("loop", "upstream.py", kit_dir)
-        p = subprocess.run([sys.executable, "-B", str(loop_kit / "upstream.py"), "kinds"], cwd=str(root),
-                           capture_output=True, text=True, encoding="utf-8", errors="replace",
-                           stdin=subprocess.DEVNULL, timeout=60,
-                           env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
-        printed = [ln.strip() for ln in (p.stdout or "").splitlines() if ln.strip()]
-        if p.returncode == 0 and printed:
+        text, why = lib.run_slot_reader([loop_kit / "upstream.py", "kinds"], root, 60, env={"PYTHONDONTWRITEBYTECODE": "1"})
+        printed = [ln.strip() for ln in text.splitlines() if ln.strip()]
+        if why is None and printed:
             kinds = printed
         else:
-            kinds_why = "its upstream.py kinds exited %d printing no kind" % p.returncode
+            kinds_why = "its upstream.py kinds answered no kind: %s" % (why or "it printed nothing")
     except LookupError as e:
         kinds_why = str(e)
-    except (OSError, subprocess.SubprocessError) as e:
-        kinds_why = "its upstream.py kinds did not run: %s" % e
     # THE KINDS (TOOL-dBoundRoles-16 S1, S3): each of the five named by one row, its keys known, its fan and
     # cap integers of at least 1, the cap at or under the agent limit, and `experiment`'s taken from its
     # entry's table; a cap a row takes from its kind is bounded here, once, and never again per row.
@@ -1350,14 +1346,11 @@ def write_legacy_rows(root, kit_dir, out):
         print("roles: R0 — %s declares no MEMORY_ROOT key, or a blank one, so no work order is found"
               % (root / ".memory-tree.conf").as_posix(), file=sys.stderr)
         return 2
-    g = subprocess.run(["git", "-C", str(root), "rev-parse", "--verify", "--quiet", "HEAD^{commit}"],
-                       capture_output=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL)
-    sha = g.stdout.strip()
-    if g.returncode != 0 or not re.fullmatch(r"[0-9a-f]{40}", sha):
-        said = (g.stderr.strip().splitlines() or g.stdout.strip().splitlines()
-                or ["git rev-parse --verify --quiet HEAD^{commit} exited %d printing no commit" % g.returncode])[0]
-        print("roles: --legacy-rows — HEAD names no commit, so no seed sha is stamped and nothing is written: %s"
-              % said, file=sys.stderr)
+    text, why = lib.run_slot_reader(["rev-parse", "--verify", "--quiet", "HEAD^{commit}"], root, lib.CODE_BOUND_S, program="git")
+    sha = text.strip()
+    if why or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        print("roles: --legacy-rows — HEAD names no commit, so no seed sha is stamped and nothing is written: git %s"
+              % (why or "printed %r, no sha" % sha[:80]), file=sys.stderr)
         return 2
     slots = sorted(p.name[:-len(".agent.md")] for p in (pathlib.Path(kit_dir) / "agents").glob("*.agent.md"))
     found, _counts = lib.scan_work_orders(root, memory_root, slots)
@@ -1566,11 +1559,12 @@ def main(argv):
         print(usage, file=sys.stderr)
         return 2
     if root is None:
-        r = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, encoding="utf-8")
-        if r.returncode != 0 or not r.stdout.strip():
-            print("roles: R0 — the working directory is in no git repository; pass --root", file=sys.stderr)
+        text, why = lib.run_slot_reader(["rev-parse", "--show-toplevel"], ".", lib.CODE_BOUND_S, program="git")
+        if why or not text.strip():
+            print("roles: R0 — git names no repository at the working directory; pass --root: %s"
+                  % (why or "it printed nothing"), file=sys.stderr)
             return 2
-        root = r.stdout.strip()
+        root = text.strip()
     if legacy:
         return write_legacy_rows(root, KIT_DIR, out)
     if mode is not None:

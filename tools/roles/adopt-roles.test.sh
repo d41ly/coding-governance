@@ -207,7 +207,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +5 for arm 41's attendance cases (TOOL-dFurnishedOrders-16).
 # +1 for arm 69's lost member and +4 for arm 74 (TOOL-dFurnishedOrders-29).
 # +1 for arm 41's noloop case (TOOL-dFurnishedOrders-33).
-FLOOR_ASSERTIONS=416
+# +2 for arm 57's `?` cases, +1 for arm 63's check_return case and +3 for arm 74's runner cases (TOOL-dFurnishedOrders-37).
+FLOOR_ASSERTIONS=422
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -4036,11 +4037,13 @@ check_arm "arm 56 AC5 ...and in a repository's overlay unit, an R10 line naming 
 # ----             naming the member, exit 1
 # ----   single    ...and to `input:diff|`: one R3 line, a group of one member, exit 1
 # ----   group     ...and gov-skeptic's set to `input:diff|input:spec`: no R3 line
+# ----   optional  (TOOL-dFurnishedOrders-37 AC15) ...and to `input:diff?`: one R3 line naming the spelling, exit 1
+# ----   optgroup  ...and to `input:diff?|input:spec`: the same, naming the member
 # ---- The failing cases, owed at the close and not observed by the pass that wrote this: `render_trust_block` printing
 # ---- CONTEXT_LINES for a role with no class, under which default prints 0; and check_roles.py with its
 # ---- `check_role_verifies` call removed, under which beside, outside and twice exit 0; render_agents.py writing `verifies`
 # ---- into `subject-reads`, under which subjects prints 0; and check_roles.py with its `check_role_subject` call removed,
-# ---- under which unread, bare, idle, member and single exit 0; and gov-reviewer's two plain entries put back, under
+# ---- under which unread, bare, idle, member, single, optional and optgroup exit 0; and gov-reviewer's two plain entries put back, under
 # ---- which subjects prints 0. WHAT IT DOES NOT CHECK: that a
 # ---- verifier's work order hands it the class its field names, or that its packet is as cold as its block says.
 build_fixture; _rc57=$?
@@ -4107,7 +4110,9 @@ for case, slot, value, said in (("shipped", None, None, None), ("unread", "gov-s
                                 ("idle", "gov-builder", b"input:spec", "a role that verifies nothing"),
                                 ("member", "gov-reviewer", b"input:diff|input:claim", "\x27input:claim\x27 of the group"),
                                 ("single", "gov-reviewer", b"input:diff|", "a group of one member"),
-                                ("group", "gov-skeptic", b"input:diff|input:spec", None)):
+                                ("group", "gov-skeptic", b"input:diff|input:spec", None),
+                                ("optional", "gov-skeptic", b"input:diff?", "\x27input:diff?\x27"),
+                                ("optgroup", "gov-skeptic", b"input:diff?|input:spec", "\x27input:diff?\x27 of the group")):
     path = slot and kit / "agents" / (slot + ".agent.md")
     held = path and path.read_bytes()
     if path:
@@ -4147,8 +4152,12 @@ check_arm "arm 57 32 AC2 a group member its role does not read is one R3 line na
 check_arm "arm 57 32 AC2 ...and so is a group of one member" \
    "$([[ $A57 == *'single 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 57 32 AC2 a group of two slots its role reads draws no R3 line" \
-   "$([[ $A57 == *'group 1'* ]] && echo 1 || echo 0)"
-[ "$A57" = $'default 1\nsubjects 1\nfallback 1\nkeys 1\nbeside 1\noutside 1\ntwice 1\nmissing 1\nshipped 1\nunread 1\nbare 1\nidle 1\nmember 1\nsingle 1\ngroup 1' ] || printf '    %s\n' "${A57//$'\n'/$'\n'    }"
+   "$([[ $A57 == *$'\ngroup 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 57 37 AC15 a subject slot spelled with its ? is one R3 line naming that spelling, exit 1" \
+   "$([[ $A57 == *'optional 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 57 37 AC15 ...and so is a group member spelled with one" \
+   "$([[ $A57 == *'optgroup 1'* ]] && echo 1 || echo 0)"
+[ "$A57" = $'default 1\nsubjects 1\nfallback 1\nkeys 1\nbeside 1\noutside 1\ntwice 1\nmissing 1\nshipped 1\nunread 1\nbare 1\nidle 1\nmember 1\nsingle 1\ngroup 1\noptional 1\noptgroup 1' ] || printf '    %s\n' "${A57//$'\n'/$'\n'    }"
 
 # ---- arm 58 (TOOL-dFurnishedOrders-15 AC1 AC2): the arm factory `derive_return_arms`, over a scaffolded fixture whose
 # ---- role schema one slice stages, restoring what it planted and printing `<case> <0|1>`:
@@ -4559,8 +4568,9 @@ check_arm "arm 62 AC10 the evaluator refuses a keyword it does not know" \
 # ----               factory's order holds its outcome as a `const` and requires its fields; the one `allOf` member
 # ----               requires `establishes`, with a row handed `upstream` too, and no branch requires either
 # ----   outcomes    a template, a refused and a probe return pass the one schema; a refusal with no `remedy`, a probe
-# ----               with an empty `question` and a template return with no `checks` each fail on that field alone, and
-# ----               the outcome `shrugged` is one failure naming it and every admitted outcome
+# ----               with an empty `question` and a template return with no `checks` are each one `anyOf` failure naming
+# ----               the outcome (TOOL-dFurnishedOrders-37 S11), as the outcome `shrugged` is, naming every admitted one
+# ----   retry       (TOOL-dFurnishedOrders-37 AC7) `check_return` of that refusal names `remedy`, the retry's own source
 # ----   answered    `check_return` of a refusal under an order handing one row names the dropped row and nothing else,
 # ----               passes once the row is answered, and names the actor `nobody`, which the schema admits
 # ----   keywords    `anyOf` is evaluated, and `oneOf` raises naming it at the top and inside a branch
@@ -4600,7 +4610,7 @@ passed = [grade(outcome="returned", checks=[]), grade(**refusal), grade(**probe)
 failed = [grade(**{**refusal, "remedy": None}), grade(**{**probe, "question": ""}), grade(outcome="returned")]
 odd = grade(outcome="shrugged")
 say("outcomes", passed == [[], [], []] and [len(g) for g in failed] == [1, 1, 1]
-    and all(f in g[0] for f, g in zip(("remedy", "question", "checks"), failed))
+    and all("anyOf" in g[0] and o in g[0] for o, g in zip(("refused", "probe", "returned"), failed))
     and len(odd) == 1 and all(o in odd[0] for o in ["shrugged", *own, *(o for _a, o, _f in arms)]), (passed, failed, odd))
 (fx / "one-row.md").write_text("m\n\n## Task\n\n### upstream:rows\n\n%s\n" % lib.render_handed_fence("d#s1 · seam · t\n"),
                                encoding="utf-8", newline="\n")
@@ -4609,6 +4619,8 @@ def answer(**f):
                             ("one-row.md", "0" * 12))
 row = [dict(id="d#s1", answer="bypassed", reason="refused first")]
 got = [answer(), answer(upstream=row), answer(upstream=row, actor="nobody")]
+retried = answer(upstream=row, remedy="")
+say("retry", len(retried) == 1 and retried[0].startswith("remedy "), retried)
 say("answered", got[:2] == [["upstream · dropped · d#s1"], []] and len(got[2]) == 1 and got[2][0].startswith("actor — ")
     and grade(**{**refusal, "actor": "nobody"}) == [], got)
 got = [lib.check_return_schema({"anyOf": [{"type": "object"}]}, {})]
@@ -4632,8 +4644,10 @@ say("rendered", bool(got) and all(g == (["Return one object holding"], [o for _a
 ' "$FX" "$FX/$FXK" 2>&1); A63=${A63//$'\r'/}
 check_arm "arm 63 AC1 the return schema holds one branch per outcome and one shared member" \
    "$([ "$_rc62" = 0 ] && [[ $A63 == *'branches 1'* ]] && echo 1 || echo 0)"
-check_arm "arm 63 AC2 a valid return of each outcome passes, and a malformed one fails on its own field or outcome" \
+check_arm "arm 63 AC2 a valid return of each outcome passes, and a malformed one is one anyOf failure naming its outcome" \
    "$([[ $A63 == *'outcomes 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 63 37 AC7 the return check names the field a malformed refusal lacks" \
+   "$([[ $A63 == *'retry 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 63 AC3 a refusal answers the row it was handed, and the arm check alone grades its actor" \
    "$([[ $A63 == *'answered 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 63 AC4 the evaluator reads anyOf and refuses oneOf at any depth" \
@@ -4642,7 +4656,7 @@ check_arm "arm 63 a table with no outcome is no branch, every branch names an ou
    "$([[ $A63 == *'fields 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 63 every scaffolded agent file names establishes on the template line and as no outcome" \
    "$([[ $A63 == *'rendered 1'* ]] && echo 1 || echo 0)"
-[ "$A63" = $'branches 1\noutcomes 1\nanswered 1\nkeywords 1\nfields 1\nrendered 1' ] || printf '    %s\n' "${A63//$'\n'/$'\n'    }"
+[ "$A63" = $'branches 1\noutcomes 1\nretry 1\nanswered 1\nkeywords 1\nfields 1\nrendered 1' ] || printf '    %s\n' "${A63//$'\n'/$'\n'    }"
 
 # ---- arm 64 (TOOL-dFurnishedOrders-7 AC1 AC2 AC4): the repair of a handed fact, over a scaffolded fixture holding the
 # ---- policy, loop and memory-tree kits and a producing build tProd. The slice prints `<case> <0|1>`:
@@ -5980,15 +5994,21 @@ check_arm "arm 73 AC4 a forged line in one entry refuses the render of either un
 # ----   producer  a handed key under a build with a README names that build; `..`, and a slug with no README, raise
 # ----   turns     `derive_attended` given a transcripts root reads the turn planted there, while CLAUDE_CONFIG_DIR names
 # ----             another root holding a later one
+# ----   untimed   (TOOL-dFurnishedOrders-37 AC1) an owner record whose time does not parse is counted in the source beside
+# ----             the turn that does, and a session with no transcript is away with the verb's words
+# ----   hung      (TOOL-dFurnishedOrders-37 AC8) a turns verb past a lowered bound is away naming it, and a map reader past
+# ----             one marks the claimed record unchecked and notes why
+# ----   bounded   ...and every `subprocess` call of the kit's Python passes a `timeout`, its self-test functions' excepted
 # ---- The failing cases, owed at the close over the suite, each in the kit's `roles_lib.py`: `run_slot_reader` answering
 # ---- `exit <n>` for a silent run, under which silent prints 0; `check_slices` cutting the text by `parse_sections`, under
 # ---- which section does; the README test of `derive_repair_producer` dropped, under which producer does; and `--transcripts`
-# ---- left out of the turns run, under which turns does. WHAT IT DOES NOT CHECK: that the real kits print these rows.
+# ---- left out of the turns run, under which turns does; the `untimed` line of `runlog.py turns` left unprinted, under
+# ---- which untimed does; and `run_posture_reader` given a run of its own with no bound, under which hung and bounded do. WHAT IT DOES NOT CHECK: that the real kits print these rows.
 build_fixture; _rc74=$?
 _k74=$FX; [[ $FXK == */* ]] && _k74=$FX/${FXK%/*}
 mkdir -p "$_k74/policy" "$_k74/runlog" && cp -R "$HERE/../policy"/. "$_k74/policy"/ \
   && cp "$HERE/../runlog"/*.py "$HERE/../runlog"/*.tsv "$_k74/runlog"/ || _rc74=2
-A74=$("$PY" -B -c 'import json, os, pathlib, subprocess, sys
+A74=$("$PY" -B -c 'import ast, json, os, pathlib, subprocess, sys
 fx, kit = (pathlib.Path(p).resolve() for p in sys.argv[1:3])
 mr, bare = sys.argv[3], pathlib.Path(sys.argv[4])
 for k in [k for k in os.environ if k.startswith("GIT_") or k == "CLAUDE_CODE_SESSION_ID"]:
@@ -6064,6 +6084,26 @@ put(scripts[1], "")
 scripts[1].write_bytes(real)
 got = [lib.derive_attended(fx, sid, since=since, transcripts=root) for root in (None, fx / "planted")]
 say("turns", got == [(True, "owner-turn typed at 2026-01-01T00:0%d:00Z" % n) for n in (5, 2)], got)
+
+with (fx / "planted" / "p" / (sid + ".jsonl")).open("a", encoding="utf-8", newline="\n") as f:
+    f.write(json.dumps({"type": "user", "uuid": "u2", "timestamp": "junk", "message": {"role": "user", "content": "go"}}) + "\n")
+got = [lib.derive_attended(fx, sid, since=since, transcripts=fx / root) for root in ("planted", "nowhere")]
+say("untimed", got[0] == (True, "owner-turn typed at 2026-01-01T00:02:00Z (1 unparsed)")
+    and got[1][0] is False and "no transcript" in got[1][1], got)
+put(scripts[0].parent.parent / "runlog/runlog.py", HUNG)
+put(scripts[0].parent.parent / "codebase-map/map_diff.py", HUNG)
+lib.TURNS_BOUND, notes, key = 1, [], "record:%s@%s" % (spec, "0" * 12)
+got = [lib.derive_attended(fx, sid, since=since, transcripts=fx / "planted"), handoff.read_stale_records(fx, [key], notes), notes]
+say("hung", got[0][0] is False and "runlog.py passed its 1 s bound" in got[0][1] and got[1] == {key: lib.FACT_UNCHECKED}
+    and notes == ["recall unchecked: map_diff.py passed its 1 s bound"], got)
+got = []
+for path in sorted(kit.glob("*.py")):
+    for top in ast.parse(path.read_text(encoding="utf-8")).body:
+        got += [(path.name, getattr(top, "name", "")) for c in ast.walk(top) if isinstance(c, ast.Call)
+                and isinstance(c.func, ast.Attribute) and getattr(c.func.value, "id", "") == "subprocess"
+                and c.func.attr in ("run", "Popen", "call", "check_call", "check_output") and "timeout" not in [k.arg for k in c.keywords]]
+say("bounded", bool(got) and {n for _p, n in got} <= {"check_return_arm", "check_no_spawn_arm", "check_framing_arm", "check_frame_arm",
+                                                      "run_role_act_fixture"}, got)
 ' "$FX" "$FX/$FXK" "$MR" "$TMP_ROOT" "$_k74/memory-tree" "$_k74/loop" "$_k74/playbook" 2>&1); A74=${A74//$'\r'/}
 check_arm "arm 74 AC17 a silent or a hung reader is named with its exit or its bound, and fills no slot" \
    "$([ "$_rc74" = 0 ] && [[ $A74 == *'silent 1'* ]] && echo 1 || echo 0)"
@@ -6073,7 +6113,13 @@ check_arm "arm 74 AC20 a repair's producer is a build that has a README" \
    "$([[ $A74 == *'producer 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 74 AC20 the turns are read under the transcripts root a caller hands" \
    "$([[ $A74 == *'turns 1'* ]] && echo 1 || echo 0)"
-[ "$A74" = $'silent 1\nsection 1\nproducer 1\nturns 1' ] || printf '    %s\n' "${A74//$'\n'/$'\n'    }"
+check_arm "arm 74 37 AC1 an untimed owner record is counted beside the turn, and no transcript is away saying so" \
+   "$([[ $A74 == *'untimed 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 74 37 AC8 a turns verb and a map reader past their bounds are each named with it" \
+   "$([[ $A74 == *'hung 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 74 37 AC8 no subprocess call of the kit outside its self-test runs without a bound" \
+   "$([[ $A74 == *'bounded 1'* ]] && echo 1 || echo 0)"
+[ "$A74" = $'silent 1\nsection 1\nproducer 1\nturns 1\nuntimed 1\nhung 1\nbounded 1' ] || printf '    %s\n' "${A74//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

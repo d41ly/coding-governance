@@ -1316,10 +1316,11 @@ def build_usage(events) -> dict:
     return out
 
 
-def scan_owner_turns(tree: SessionTree) -> list:
-    """The owner turns and keepalive fires of a session: its main file's `owner` and `keepalive` events."""
-    main_only = SessionTree(sid=tree.sid, main=tree.main)
-    return [ev for ev in extract_session(main_only)["events"] if ev["kind"] in ("owner", "keepalive")]
+def scan_owner_turns(tree: SessionTree) -> tuple:
+    """`(events, untimed)` of a session's main file alone: its `owner` and `keepalive` events, and the count of its
+    records that would yield an event, of any kind, but carry no readable time (TOOL-dFurnishedOrders-37 S10)."""
+    session = extract_session(SessionTree(sid=tree.sid, main=tree.main))
+    return [ev for ev in session["events"] if ev["kind"] in ("owner", "keepalive")], session["coverage"]["untimed"]
 
 
 def write_session(session: dict, store) -> pathlib.Path:

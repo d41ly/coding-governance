@@ -95,8 +95,8 @@ How you work:
   opens at column 0 with `project-map — ` and the header line it printed, verbatim, then five rows
   indented two spaces: `layer — ` the build's layer, `chain — ` its chain build's line, `features — `,
   `gaps — ` its gap areas, and `overlaps — ` the live builds sharing its write set. Where no
-  `gov_map.py` ships, or the append reports the map not installed, compose none: the append writes
-  that state itself.
+  `gov_map.py` ships, or your run of it fails or expires, compose none: the append writes the
+  `not-installed` or `unavailable` cell itself.
 - A manifest repair the audit asks for is an `open` row too, for the main loop to make.
 - Return as `card` the text the stored card then holds. Where the session's card already ends on a
   READY line other than `none yet`, run `--card --check` over it and return the stored card instead.

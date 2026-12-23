@@ -3003,10 +3003,12 @@ check_card_task() {
 # The `project-map —` cell (TOOL-dFurnishedOrders-13): the project map's header and the build's neighbourhood as
 # rows indented two spaces, composed by the orientation scout into a READY body and placed by the door after
 # `live —`. With no `gov_map.py` resolved, a body carrying a cell is refused, a map composed from nothing, and
-# `$CARD_TMP/map` takes CARD_MAP_ABSENT; with one, its level 0 is run first under CARD_LOAD_BOUND, and any answer but
-# exit 0 refuses a body carrying a cell and writes CARD_MAP_FAILED with that exit, 124 or 137 the cut-off run and 125
-# one never started (TOOL-dFurnishedOrders-30 S6). After exit 0 the body carries exactly one cell whose head is the
-# renderer's header line, and `$CARD_TMP/map` stays empty for `add_card_body` to lift the cell into. A body with no real READY
+# `$CARD_TMP/map` takes CARD_MAP_ABSENT. With one, the body is read first: exactly one cell whose head is the
+# renderer's header line is accepted, `$CARD_TMP/map` staying empty for `add_card_body` to lift the cell into, and any
+# other cell is refused, and neither runs anything, so no second run judges what the scout's own run composed
+# (TOOL-dFurnishedOrders-37 S15). A body with no cell runs level 0 under CARD_LOAD_BOUND: any answer but exit 0 writes
+# CARD_MAP_FAILED with that exit, 124 or 137 the cut-off run and 125 one never started (TOOL-dFurnishedOrders-30 S6),
+# and exit 0 refuses the body for the cell the scout could have composed. A body with no real READY
 # line, the route-only append, carries none. A `- ` before the head counts as a cell, so it is refused, never kept
 # as prose. WHAT THIS DOES NOT CHECK: that the head is the header the renderer prints now, or that the rows name
 # the right layer, features and gaps, which are the scout's judgment.
@@ -3026,10 +3028,11 @@ check_card_map() { # body file · its READY-line count -> 0 with $CARD_TMP/map w
   elif src=$(resolve_kit_file memory-tree gov_map.py); [ -z "$src" ]; then
     [ "$n" = 0 ] || { echo "MANIFEST map REFUSED — the body carries a 'project-map —' cell, and the map is not installed: no gov_map.py in this tree, so the append writes that state itself; drop the cell, and nothing was appended"; exit 1; }
     printf '%s\n' "$CARD_MAP_ABSENT" > "$CARD_TMP/map"
-  elif run_verb_bounded "$CARD_LOAD_BOUND" "$CARD_TMP/map.raw" "$src"; rc=$?; [ "$rc" != 0 ]; then
-    [ "$n" = 0 ] || { echo "MANIFEST map REFUSED — the body carries a 'project-map —' cell, and the append writes that state itself: '$CARD_MAP_FAILED$rc'; drop the cell, and nothing was appended"; exit 1; }
+  elif [ "$n" = 1 ] && LC_ALL=C grep -qE '^project-map — map [^[:space:]]+ · nodes [0-9]+ · lines [0-9]+( · |$)' "$1"; then
+    :
+  elif [ "$n" = 0 ] && { run_verb_bounded "$CARD_LOAD_BOUND" "$CARD_TMP/map.raw" "$src"; rc=$?; [ "$rc" != 0 ]; }; then
     printf '%s\n' "$CARD_MAP_FAILED$rc" > "$CARD_TMP/map"
-  elif [ "$n" != 1 ] || ! LC_ALL=C grep -qE '^project-map — map [^[:space:]]+ · nodes [0-9]+ · lines [0-9]+( · |$)' "$1"; then
+  else
     echo "MANIFEST map REFUSED — the body carries $n 'project-map —' cells, and takes exactly one whose head is 'project-map — map <tree> · nodes <n> · lines <n>', the header line gov_map.py prints, copied verbatim; nothing was appended"; exit 1
   fi
 }

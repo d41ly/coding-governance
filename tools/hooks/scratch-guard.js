@@ -1748,7 +1748,7 @@ const ROLE_INDEX = '.claude/roles.json'
  * `{ state: 'ok', shown, roles, harnesses, gates, effort }` otherwise. Only the shape is checked: the value set of
  * `writes` belongs to the index's generator, and a value outside it simply admits no class here.
  * TOOL-aOrientedCast-11 adds two OPTIONAL keys, graded only when present: a role's `gates`, a list of
- * strings, and the top-level `gates`, `{ manifest: <string|null> }`; `gates` is null when absent.
+ * strings, as a role's `subject-reads` is (TOOL-dFurnishedOrders-37 S35), and the top-level `gates`, `{ manifest: <string|null> }`; `gates` is null when absent.
  * TOOL-aGuardedEffort-1 adds a third: the top-level `effort`, a plain object whose `default`,
  * `profiles`, `harnesses` and `unset` are plain objects; `effort` is null when absent.
  * TOOL-dBoundRoles-6 S5 adds a fourth: a role's `role-sha`, 12 lowercase hex digits, the hash of the
@@ -1781,9 +1781,12 @@ function loadRoleIndex(top) {
     if (!r || typeof r !== 'object' || Array.isArray(r) || typeof r.writes !== 'string' || typeof r.agent !== 'boolean') {
       return { state: 'broken', shown, why: `${shape}: role ${n} is not` }
     }
-    // TOOL-aOrientedCast-11 S3: a role's `gates`, when present, is a list of leg names.
-    if (r.gates !== undefined && (!Array.isArray(r.gates) || !r.gates.every((g) => typeof g === 'string'))) {
-      return { state: 'broken', shown, why: `${shape}: role ${n}'s gates is not a list of strings` }
+    // TOOL-aOrientedCast-11 S3: a role's `gates`, when present, is a list of leg names; so is its `subject-reads`,
+    // the `input:` slots its subject arrives in (TOOL-dFurnishedOrders-37 S35). Absent reads as no subject slot.
+    for (const key of ['gates', 'subject-reads']) {
+      if (r[key] !== undefined && (!Array.isArray(r[key]) || !r[key].every((g) => typeof g === 'string'))) {
+        return { state: 'broken', shown, why: `${shape}: role ${n}'s ${key} is not a list of strings` }
+      }
     }
     // TOOL-dBoundRoles-6 S5: a role's `role-sha`, when present, is 12 lowercase hex digits.
     if (r['role-sha'] !== undefined && !(typeof r['role-sha'] === 'string' && /^[0-9a-f]{12}$/.test(r['role-sha']))) {

@@ -168,6 +168,10 @@ event kind's fields and every rule with its evidence are the unit's spec
   origin is a turn unless the record is meta, a compact summary, a `<local-command-…>` echo, a task
   notification or a keepalive fire. Absorbed `queued_command` prompts of human origin and interrupts
   are turns too.
+- **`turns` tells a missing transcript from an empty one.** It exits 3, printing nothing on stdout and naming
+  the session on stderr, where the session has no transcript. Otherwise its last line is `untimed <n>`, the main
+  file's records that would yield an event and carry no readable time: `extract` drops them from its events, so a
+  reader deciding on the newest turn is told what it cannot see.
 - **A keepalive fire is joined, never matched by wording**: a null-origin record whose text hashes to
   the prompt of an EARLIER main-file `CronCreate`.
 - **A background or async call ends at the first record carrying its tool-use id**, not at its launch

@@ -1166,8 +1166,6 @@ def read_policy_setting(key, root, with_default=False):
 
     WHAT THIS DOES NOT CHECK: that POLICY_DERIVED_LINE still equals the policy kit's `DERIVED_WHY`, a
     reword there turning every unset key into a refusal; nor which row a derived refusal names."""
-    import os
-    import subprocess
     import sys
     at = (key, pathlib.Path(root).absolute().as_posix())
     if at not in _POLICY_ANSWERS:
@@ -1179,25 +1177,17 @@ def read_policy_setting(key, root, with_default=False):
                 print("roles: note — no policy kit answers, so every roles.effort and roles.model key "
                       "reads unset: %s" % exc, file=sys.stderr)
             return None
-        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-        try:
-            p = subprocess.run([sys.executable, str(kit / "policy.py"), "get", key, "--json"], cwd=str(root),
-                               capture_output=True, text=True, encoding="utf-8", errors="replace",
-                               stdin=subprocess.DEVNULL, env=env)
-        except OSError as exc:
-            raise RolesError("%s — the policy reader did not run: %s" % (key, exc))
-        err = [ln for ln in (p.stderr or "").splitlines() if ln.strip()]
-        if p.returncode == 0:
+        text, why = run_slot_reader([kit / "policy.py", "get", key, "--json"], root, CODE_BOUND_S)
+        if why is None:
             try:
-                hit = json.loads(p.stdout)
+                hit = json.loads(text)
                 _POLICY_ANSWERS[at] = (hit["value"], hit["source"])
             except (ValueError, KeyError, TypeError):
-                raise RolesError("%s — the policy reader printed no value and source: %r" % (key, p.stdout))
-        elif any(POLICY_DERIVED_LINE in ln for ln in err):
+                raise RolesError("%s — the policy reader printed no value and source: %r" % (key, text))
+        elif POLICY_DERIVED_LINE in why:
             _POLICY_ANSWERS[at] = (None, None)
         else:
-            raise RolesError("%s — the policy reader refused: %s"
-                             % (key, err[-1] if err else "policy.py get exited %d" % p.returncode))
+            raise RolesError("%s — the policy reader refused: %s" % (key, why))
     value, source = _POLICY_ANSWERS[at]
     if value is None or not (with_default or source in ("file", "last-valid")):
         return None
@@ -1233,14 +1223,16 @@ def derive_attended(root, session=None, build=None, since=None, transcripts=None
     `CLAUDE_CODE_SESSION_ID` of this process for None, decides, read through the runlog kit's `runlog.py turns`: an owner
     turn attends, source `owner-turn <via>`; a keepalive fire, or no turn, is away, source `away: attendance=<value>,
     last turn keepalive`. A posture or a turn that cannot be read attends, source `unread: <why>`: holding an
-    item decides nothing for the owner, and reading him away would. A printed line that is neither `<utc> owner <via>`
-    nor `<utc> keepalive` leaves the turns unread.
+    item decides nothing for the owner, and reading him away would. A session with no transcript is turns unread, the
+    verb's exit 3, and never a session with no turn. A last line `untimed <n>` is no turn and counts the records whose
+    time the verb could not read (TOOL-dFurnishedOrders-37 S10, S19); any other line that is neither `<utc> owner
+    <via>` nor `<utc> keepalive` leaves the turns unread.
 
     `since`, a UTC stamp, is the start of the run that asks (TOOL-dFurnishedOrders-26): every turn printed is read, and
     only an owner turn after it attends, source `owner-turn <via> at <utc>` of the newest, so the prompt that launched
     the run never does; none is away, source `away: attendance=<value>, no owner turn since <since>`. The verb prints
     whole seconds, so a turn of the second `since` names falls before it. A line whose time does not parse is skipped,
-    and the source ends ` (<n> unparsed)`. Turns that cannot be read are away here, source `away: unread since <since>:
+    and the source ends ` (<n> unparsed)`, `<n>` those lines and the `untimed` count together. Turns that cannot be read are away here, source `away: unread since <since>:
     <why>` (TOOL-dFurnishedOrders-28): inside a run a held question has no reader and no deadline, so the hold is the
     stall. A posture that cannot be read leaves the turns to decide (TOOL-dFurnishedOrders-33): an owner turn after
     `since` attends as above, and anything else is away, source `away: unread since <since>: <why>`, `<why>` the
@@ -1252,25 +1244,17 @@ def derive_attended(root, session=None, build=None, since=None, transcripts=None
     WHAT THIS DOES NOT CHECK: that the owner still sits at the session his newest turn opened, however old it is; and,
     with no `since`, that the turn is not the prompt that launched an unattended run."""
     import os
-    import subprocess
-    import sys
     here = pathlib.Path(__file__).absolute().parent
     session = session or os.environ.get("CLAUDE_CODE_SESSION_ID", "")
 
     def run_posture_reader(bound, home, script, *argv):   # -> its stdout lines; RolesError where it did not answer
-        path = resolve_kit_dir(home, script, here) / script
-        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-        env.update(PYTHONIOENCODING="utf-8", CLAUDE_CODE_SESSION_ID=session)
-        try:
-            p = subprocess.run([sys.executable, str(path), *argv], cwd=str(root), env=env, capture_output=True, encoding="utf-8",
-                               errors="replace", stdin=subprocess.DEVNULL, timeout=bound)
-        except subprocess.TimeoutExpired:
-            raise RolesError("%s passed its %d s bound" % (script, bound)) from None
-        except OSError as exc:
-            raise RolesError("%s did not run: %s" % (script, exc)) from None
-        out, err = ([ln.strip() for ln in text.splitlines() if ln.strip()] for text in (p.stdout, p.stderr))
-        if p.returncode or (err and not out):   # an empty answer beside a stderr line is one nobody read
-            raise RolesError("%s: %s" % (script, (err or out or ["exit %d" % p.returncode])[-1]))
+        text, why = run_slot_reader([resolve_kit_dir(home, script, here) / script, *argv], root, bound,
+                                    env={"CLAUDE_CODE_SESSION_ID": session}, answers=True)
+        out = [ln.strip() for ln in text.splitlines() if ln.strip()]
+        if why and out and re.fullmatch(re.escape(script) + r" exited -?\d+", why):
+            why = out[-1]   # a refusal the verb printed on stdout alone keeps its words
+        if why:
+            raise RolesError(why if why.startswith(script) else "%s: %s" % (script, why))
         return out
 
     def render_cause(exc):   # a caller writes the source into a committed record: no remote URL or machine path in it
@@ -1309,6 +1293,7 @@ def derive_attended(root, session=None, build=None, since=None, transcripts=None
             raise RolesError("the run's start %s names no zone" % since)
         turns = run_posture_reader(TURNS_BOUND, "runlog", "runlog.py", "turns", "--session=%s" % session,
                                    *(["--transcripts=%s" % transcripts] if transcripts else ()))
+        unparsed = int(turns.pop().split()[1]) if turns and re.fullmatch(r"untimed \d+", turns[-1]) else 0
         if not all(re.fullmatch(r"\S+ (?:owner \S+|keepalive)", line) for line in turns):
             raise RolesError("runlog.py turns printed a line outside its grammar")
     except (RolesError, LookupError, ValueError) as exc:
@@ -1317,7 +1302,7 @@ def derive_attended(root, session=None, build=None, since=None, transcripts=None
             return True, "unread: %s" % causes[0]
         return False, "away: unread since %s: %s" % (since, "; ".join(causes))
     if start:
-        newest, unparsed = (start, None), 0
+        newest = start, None
         for utc, _sep, who in (line.partition(" ") for line in turns):
             try:
                 at = datetime.datetime.fromisoformat(utc)
@@ -1797,25 +1782,15 @@ def read_slice_rows(root, tags, kit):
     the tag index is the one cutter of a section (TOOL-dFurnishedOrders-29 S15). The first run goes alone, since it
     may build the index the rest read; the rest run side by side, each a read of about three seconds."""
     import concurrent.futures
-    import os
-    import subprocess
-    import sys
     base = (str(kit), pathlib.Path(root).absolute().as_posix())
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
 
     def run_show(tag):
-        try:
-            p = subprocess.run([sys.executable, str(pathlib.Path(kit) / "gov_tag.py"), "show", tag, "--json"],
-                               cwd=str(root), capture_output=True, encoding="utf-8", errors="replace",
-                               stdin=subprocess.DEVNULL, env=env, timeout=600)
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            return "the tag resolver did not run: %s" % exc
-        said = [ln for ln in (p.stderr or "").splitlines() if ln.strip()]
+        text, why = run_slot_reader([pathlib.Path(kit) / "gov_tag.py", "show", tag, "--json"], root, 600)
         try:
             places = [(str(h["path"]), int(h["line"]), int(h["end_line"]), str(h["text"]))
-                      for h in json.loads(p.stdout) if (h["tag"], h["kind"]) == (tag, "section")]
+                      for h in json.loads(text) if (h["tag"], h["kind"]) == (tag, "section")]
         except (ValueError, KeyError, TypeError):
-            return said[-1] if said else "gov_tag.py show exited %d printing no row" % p.returncode
+            return why or "gov_tag.py show printed no row"
         if len(places) != 1:
             return "it resolves to %d places" % len(places) if places else "it resolves to no section"
         return places[0]
@@ -2493,8 +2468,6 @@ def check_return_value(name, kind, value, root):
     a non-empty string; `sha` 7 to 40 hex digits naming a commit `git cat-file -e <sha>^{commit}`
     resolves in `root`; `path` a repo-relative string with no `..` segment naming a file under `root`;
     `list` a JSON array; `int` a JSON integer; a closed set one of its values."""
-    import os
-    import subprocess
     shown = json.dumps(value, ensure_ascii=False)
     shown = shown if len(shown) <= 80 else shown[:77] + "..."
     if isinstance(kind, tuple):
@@ -2514,14 +2487,7 @@ def check_return_value(name, kind, value, root):
     if kind == "sha":
         if not RETURN_SHA_RE.match(value):
             return ["%s — %s is not a sha of 7 to 40 hex digits" % (name, shown)]
-        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-        try:
-            p = subprocess.run(["git", "-C", str(root), "cat-file", "-e", value + "^{commit}"],
-                               capture_output=True, stdin=subprocess.DEVNULL, env=env)
-            named = p.returncode == 0
-        except OSError:
-            named = False
-        if not named:
+        if run_slot_reader(["cat-file", "-e", value + "^{commit}"], root, CODE_BOUND_S, program="git")[1]:
             return ["%s — %s names no commit in %s" % (name, shown, pathlib.Path(root).as_posix())]
     if kind == "path":
         rel = value.replace("\\", "/")
@@ -2568,18 +2534,12 @@ def check_return(role, text, root=None, work_order=None):
     WHAT THIS DOES NOT CHECK: that an `answers` is present where the work order is given, the field's
     presence being TOOL-dBoundRoles-17's; what a `text` value says; nor which commit a `sha` names; nor a
     bound where the work order file does not read or its `### return` block states none."""
-    import subprocess
     roles = load_roles(pathlib.Path(__file__).absolute().parent)
     if role not in roles:
         raise RolesError("no role '%s' in the catalogue; its slots are %s" % (role, ", ".join(roles)))
     template = parse_return_template(roles[role]["keys"].get("return"))
     if root is None:
-        try:
-            g = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True,
-                               encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL)
-            root = g.stdout.strip() if g.returncode == 0 and g.stdout.strip() else "."
-        except OSError:
-            root = "."
+        root = run_slot_reader(["rev-parse", "--show-toplevel"], ".", CODE_BOUND_S, program="git")[0].strip() or "."
     obj, why = extract_return_object(text, template)
     # TOOL-dBoundRoles-26 S2, TOOL-dFurnishedOrders-15 S2: a return whose `outcome` is an arm's is read against the
     # arm, not the role's template: its fields read again under the arm's names, the role's own `answers` kept
@@ -2795,9 +2755,8 @@ def check_return_schema(schema, obj):
     at any depth, or a `type` outside `SCHEMA_TYPES`, is a RolesError naming it, so a keyword the renderer gains is
     evaluated here or refused, never passed over. A keyword reads only a value of its own type, as the draft has it.
 
-    `anyOf` holds where one branch does. Where none does, the failures are those of the branch admitting the object's
-    own `outcome`, the one its author meant, or one line naming an outcome no branch admits and the admitted ones
-    (TOOL-dFurnishedOrders-24 S3).
+    `anyOf` holds where one branch does. Where none does it is one failure, naming the object's own `outcome` and the
+    outcomes the branches name (TOOL-dFurnishedOrders-37 S11): which field a branch missed is `check_return`'s to say.
     WHAT IT DOES NOT CHECK: `additionalProperties` as a schema, which is refused; only false forbids."""
     def scan_keywords(part):
         for key, value in part.items():
@@ -2847,10 +2806,8 @@ def check_return_schema(schema, obj):
             said = value.get("outcome") if isinstance(value, dict) else None
             words = [sub.get("properties", {}).get("outcome", {}) for sub in part["anyOf"]]
             words = [w["enum"] if "enum" in w else [w["const"]] if "const" in w else [] for w in words]
-            meant = next((sub for sub, own in zip(part["anyOf"], words) if said in own), None)
-            out += scan_failures(meant, value, at) if meant is not None else [
-                "%s: anyOf — no branch admits the outcome %s, only %s"
-                % (at, json.dumps(said, ensure_ascii=False)[:80], ", ".join(str(w) for own in words for w in own))]
+            out.append("%s: anyOf — no branch admits the outcome %s, only %s"
+                       % (at, json.dumps(said, ensure_ascii=False)[:80], ", ".join(str(w) for own in words for w in own)))
         return out
 
     scan_keywords(schema)
@@ -3100,18 +3057,22 @@ def derive_slot_cut(rows, cap, rest, tail=()):
     return "\n".join(lines)
 
 
-def run_slot_reader(argv, root, bound, refusal=None, program=None, stdin=None):
+def run_slot_reader(argv, root, bound, refusal=None, program=None, stdin=None, env=None, answers=False):
     """`(text, why)` of one slot's reader, `argv` a script and its arguments, run by `program`, this python for None, at
     `root` with every `GIT_` variable left out, stdin holding the text `stdin` or closed for None, and UTF-8 forced on
     its output: `text` its stdout, `why` None on exit 0, else its last stderr line, else `<script> exited <n>`
-    (TOOL-dFurnishedOrders-29 S24); `<script> passed its <bound> s bound` for a run cut off, and the error of one
-    that did not start. It never raises for the reader, so a slot always renders a state, but where `refusal` is given:
-    an exit 1 then raises RolesError, `<refusal>: <the reader's last line>`, its stdout read where stderr is empty."""
+    (TOOL-dFurnishedOrders-29 S24); `<script> passed its <bound> s bound` for a run cut off, and `<script> did not run:
+    <the error>` for one that did not start. `env` is a mapping laid over the child's environment, and `answers` makes an
+    exit 0 with nothing on stdout and a line on stderr a failed run, `why` that line (TOOL-dFurnishedOrders-37 S12). It
+    never raises for the reader, so a slot always renders a state, but where `refusal` is given: an exit 1 then raises
+    RolesError, `<refusal>: <the reader's last line>`, its stdout read where stderr is empty.
+
+    It is the one runner of the kit's reads (TOOL-dFurnishedOrders-37 S26). A call it does not make reads which
+    non-zero exit came back, stderr beside stdout or a blob's bytes, or is an act, and passes a `timeout` of its own."""
     import os
     import subprocess
     import sys
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-    env["PYTHONIOENCODING"] = "utf-8"
+    env = {**{k: v for k, v in os.environ.items() if not k.startswith("GIT_")}, "PYTHONIOENCODING": "utf-8", **(env or {})}
     name = pathlib.Path(argv[0]).name
     try:
         r = subprocess.run([program or sys.executable, *map(str, argv)], cwd=str(root), env=env, capture_output=True,
@@ -3120,14 +3081,15 @@ def run_slot_reader(argv, root, bound, refusal=None, program=None, stdin=None):
     except subprocess.TimeoutExpired:
         return "", "%s passed its %s s bound" % (name, bound)
     except OSError as exc:
-        return "", str(exc).split("\n")[0]
+        return "", "%s did not run: %s" % (name, str(exc).split("\n")[0])
+    said = [ln for ln in r.stderr.splitlines() if ln.strip()]
     if r.returncode == 0:
-        return r.stdout, None
+        return r.stdout, said[-1].strip() if answers and said and not r.stdout.strip() else None
     silent = ["%s exited %d" % (name, r.returncode)]
     if refusal is not None and r.returncode == 1:
-        said = [ln for ln in (r.stderr if r.stderr.strip() else r.stdout).splitlines() if ln.strip()] or silent
+        said = said or [ln for ln in r.stdout.splitlines() if ln.strip()] or silent
         raise RolesError("%s: %s" % (refusal, said[-1].strip()))
-    return r.stdout, ([ln for ln in r.stderr.splitlines() if ln.strip()] or silent)[-1].strip()
+    return r.stdout, (said or silent)[-1].strip()
 
 
 def read_slot_setting(key, root, fallback, notes):
@@ -3981,17 +3943,14 @@ def read_answered_calls(root, session_id):
     of `<git common dir>/gov/answered-calls/<session_id>.jsonl` (TOOL-dFurnishedOrders-6 S6): `(records, malformed)`,
     `records` a dict of ANSWERED_CALL_FIELDS per line in order and `malformed` the count of non-blank lines that are no
     such object; or None where the session has no file. RolesError naming the shape for an id that could leave the
-    folder, before any path is built, and for a `root` in no git repository."""
-    import os
-    import subprocess
+    folder, before any path is built, and for a `root` whose git folder git does not name, with why."""
     if not ANSWERED_CALL_SESSION_RE.fullmatch(str(session_id)):
         raise RolesError("the session id %r is not in the shape %s" % (session_id, ANSWERED_CALL_SESSION_RE.pattern))
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-    p = subprocess.run(["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
-                       capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL, env=env)
-    if p.returncode != 0:
-        raise RolesError("%s is in no git repository, so no answered-call record is read" % root)
-    file = pathlib.Path(p.stdout.strip()) / "gov" / "answered-calls" / ("%s.jsonl" % session_id)
+    text, why = run_slot_reader(["rev-parse", "--path-format=absolute", "--git-common-dir"], root, CODE_BOUND_S,
+                                program="git")
+    if why:
+        raise RolesError("git names no repository at %s, so no answered-call record is read: %s" % (root, why))
+    file = pathlib.Path(text.strip()) / "gov" / "answered-calls" / ("%s.jsonl" % session_id)
     if not file.is_file():
         return None
     records, malformed = [], 0
@@ -4251,15 +4210,8 @@ ROW_ORIGINS = ("gov", "repository", "scenario")
 def read_head_text(root, rev, rel):
     """The text of `rel` at the revision `rev` of the repository at `root`, through `git show`, its inherited
     `GIT_` variables unset; None where git names no such blob or no repository answers."""
-    import os
-    import subprocess
-    try:
-        p = subprocess.run(["git", "-C", str(root), "show", "%s:%s" % (rev, rel)], capture_output=True,
-                           encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL,
-                           env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
-    except OSError:
-        return None
-    return p.stdout if p.returncode == 0 else None
+    text, why = run_slot_reader(["show", "%s:%s" % (rev, rel)], root, CODE_BOUND_S, program="git")
+    return None if why else text
 
 
 def read_composition_demand(root, rev, kind):
