@@ -5491,6 +5491,7 @@ tools/unattended/unattended.test.sh::check_fold_refused	none	1	a052fc6b1c3de8f63
 tools/unattended/unattended.test.sh::check_gate_admits	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::check_gate_refused	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::check_gate_unknown	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::check_main_unchanged	none	1	bc6afd93ee194bec1838702d3f86f99a84d5192e	seeded
 tools/unattended/unattended.test.sh::check_park_refused	none	1	4979df695ad98fd204a0026db3f04bbe8ad68bfe	seeded
 tools/unattended/unattended.test.sh::check_pass_open	none	1	d2493712ebdaec7378e270cdc072b90c5ff22eaa	seeded
 tools/unattended/unattended.test.sh::crbase	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
