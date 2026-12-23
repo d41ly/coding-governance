@@ -67,7 +67,7 @@ grades nothing: the seed the memory-tree kit's `legacy_ledger.py seed --home` ru
       each member of a group `a|b` held to the same, and a group of fewer than two (TOOL-dFurnishedOrders-32 S1),
       whether a slot is the role's subject or only its criterion ungraded;
       and THE SLICE JOIN (TOOL-dFurnishedOrders-8 S6): a `slices` entry that is no `doc.<name>#<seg>` tag,
-      that the playbook kit's `gov_tag.py where` does not resolve to one `##` section, or that the role names
+      that the playbook kit's `gov_tag.py show` does not resolve to one `##` section, or that the role names
       twice, one line each naming the role file and the entry, as `roles_lib.check_slices` reads them. With no
       tag resolver installed one `roles: note:` says so and no slice is resolved, and a slice of a document the
       registry places at a path this tree does not hold is one `roles: note:` too
@@ -106,7 +106,9 @@ grades nothing: the seed the memory-tree kit's `legacy_ledger.py seed --home` ru
   R8  a `roles` entry naming no role file; an agent or workflow driver with no role; a role file no
       entry lists; and THE MATRIX ARM (TOOL-dBoundRoles-20 S7): a composed role acting as `item`, gov's
       or the repository's, that no composed entry lists and no composed item names as its actor, the
-      items composed only where an entry does not list it
+      items composed only where an entry does not list it; and a member of a `roles_lib.ROLE_SETS` row no role
+      file holds, which every render leaves out of the set with one note, unless `instructions.exclude`
+      names it as `role.<slot>` (TOOL-dFurnishedOrders-29 S25)
   R9  a workflow driver whose harness is not a `{prefix}/<home>/<file>.js` path, or that declares no
       `[[workflow.stages]]` row; stage rows on another driver, or a `stages` that is no array of
       tables; and per row (TOOL-dBoundRoles-22 S4), a `key` outside its pattern or repeated in its
@@ -748,6 +750,14 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
     elif charter["shape"] == "tagged" and not cited & set(charter["rules"]):
         add_defect(charter_path, "R1", "DEAD PROBE: no role's rules cites a practice tag of "
                    "this charter, so no rule reaches any agent")
+    # TOOL-dFurnishedOrders-29 S25: a role the repository excluded keeps its file, so only a file that is gone asks
+    lost = [(name, slot) for name, slots in lib.ROLE_SETS.items() for slot in slots if slot not in files]
+    kept_out = (lib.read_policy_setting("instructions.exclude", root) or ()) if lost else ()
+    for name, slot in lost:
+        if "role." + slot not in kept_out:
+            add_defect(kit_dir / "roles_lib.py", "R8", "the role set %s names %s, which no role file holds, so every "
+                       "render leaves it out; name the role as its file does now, or role.%s in instructions.exclude"
+                       % (name, slot, slot))
 
     table = kit_dir / "workflows.toml"
     try:

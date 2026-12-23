@@ -93,7 +93,9 @@ reference; this page is the short version.
    - `### map`, the project map: one line per part of the project, for the roles one policy key names:
      `memory.project-map`: `structural-roles` (the default), `every-role` or `owner-only`.
      The structural roles are the orientation scout, the planner, the architect, the spec writer, the reviewer and the
-     researcher, and for an item of the loop they get it only where its row says `map = "base"`. `every-role` is every
+     researcher, and for an item of the loop they get it only where its row says `map = "base"`. A role you left out with
+     `instructions.exclude` is left out of the set too, and the render prints one line naming it. A role in the set whose
+     file is gone and that you did not exclude also fails `check_roles.py`. `every-role` is every
      role that acts as an item, so all but the prompt writer, and `owner-only` is no role. A second key says which
      namespaces are unfolded after the map, written out part by part:
      `memory.map-unfold`: `item-declared` (the default), `none` or `all`.
@@ -109,8 +111,8 @@ reference; this page is the short version.
      second key is the most it may take, counted in units of 1,024 bytes:
      `memory.code-budget`: `<n>k`, `16k` by default, so 16,384 bytes.
      Past it, a line says how many rows were left out and gives the `code_record.py neighbourhood` command that lists them.
-     It reads `not-installed` with the reason where the prompt names no item, the item names no files or no
-     `code_record.py` answers, and `searched-empty` where those files define nothing.
+     It reads `not-installed` with the reason where the prompt names no item, the item names no files, or git or
+     `code_record.py` does not answer, and `searched-empty` where those files define nothing.
    - `### problems`, in every prompt cut for an item with `--item`: the problems other sessions filed on the remote
      with `--register problem` whose path is one of the files the item may write, holds one or sits inside one. Each is a
      row, `problem#<id> · finding · <path> — <the first line of its text>`, and the agent's answer must say `used`,
@@ -146,7 +148,9 @@ reference; this page is the short version.
    `record:<path>@<12 hex>` for a record or the card, `blob:<path>@<12 hex>:1-<n>` for `input:code`,
    `cmd:` for a typed argument. The class, `witnessed`, `decided` or `claimed`, is derived from the key
    and its source, never typed. A `claimed` record older than a source it cites is still handed, its line
-   closing `class=claimed stale=<source>@<12 hex> -->`, or `@absent` where the source is gone. The content follows its fact line inside a fence of backticks one
+   closing `class=claimed stale=<source>@<12 hex> -->`, or `@absent` where the source is gone. `stale=unchecked`
+   means nothing looked, because the codebase-map kit is missing or could not answer, so do not take that record as
+   fresh; the render prints one `recall unchecked: <why>` line. The content follows its fact line inside a fence of backticks one
    longer than any backtick run it holds, so a fact line or `gov:handoff` marker line the content
    quotes, as a spec often does, is read as text, never as a fact or a marker. A typed input,
    `--input question=` or `--input diff=`, is your own text and is written without a fence. A line
@@ -220,8 +224,9 @@ reference; this page is the short version.
    per unit, each with that one agent id in `--framed-by`: the render splits the return and hands each
    agent its own entry. The batch is refused, naming the cause, when the role does not act at that item,
    when it holds more units than `runtime.agents-in-flight`, or when either cannot be read. A return that
-   leaves a unit out, adds one, repeats one or holds a badly formed entry is refused for every unit, and
-   you render the prompt writer again. With no policy kit each unit takes its own three calls.
+   leaves a unit out, adds one, repeats one or holds a badly formed entry goes back to the prompt writer to be
+   corrected, each fault named as `tasks · dropped · <unit>`, `doubled` or `invented`. One that still fails is
+   refused for every unit, and you render the prompt writer again. With no policy kit each unit takes its own three calls.
 
    After the opening line, the task's blocks always run in one order, the frame, whatever order the
    render met them in: the role and its job (`### item`, `### framing:job`), the material (each input
@@ -812,7 +817,8 @@ keeps it and names it.
   or `record`, which runs it and says nothing. Under each, one line goes to the session's file under
   `.git/gov/answered-calls/`. Never counted: a read of any line the work order does not hold, a file that changed, a
   verifier's read of what it verifies, an agent holding no rendered work order, and the main session. If the
-  hook itself fails it records that, and the call runs on Claude Code below 2.1.295.
+  hook itself fails it records that, and the call runs on Claude Code below 2.1.295. With no hooks kit installed it
+  checks nothing, prints one line naming the kit, and the call runs.
   <!-- usage: hook:answered-calls 6869b5bd -->
 - A spec write from anything but the spec writer, and a product write from anything but the builder
   on a specced unit. The main loop may still flip a spec's `**Status:**` line.

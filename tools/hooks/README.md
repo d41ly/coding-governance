@@ -306,8 +306,8 @@ both values, as `role-sha: the handoff was rendered from role text <marker's>, a
 from <index's>; re-render the handoff`. So a handoff rendered before its role's text changed no longer
 spawns.
 Then the handed facts (TOOL-dBoundRoles-13 S4): every line of the section that is a `gov:fact` line,
-`<!-- gov:fact key=<key> class=<class> -->`, an optional ` stale=<source>@<blob12|absent>` after the
-class (TOOL-dFurnishedOrders-1), the roles kit's `FACT_RE` spelled again as `FACT_RE` in
+`<!-- gov:fact key=<key> class=<class> -->`, an optional ` stale=<source>@<blob12|absent>` or
+` stale=unchecked` after the class (TOOL-dFurnishedOrders-1, TOOL-dFurnishedOrders-29), the roles kit's `FACT_RE` spelled again as `FACT_RE` in
 `spawn-guard.js`, has its `blob:` or `record:` key re-derived from the bytes at its source now: the first 12 hex
 digits of the git blob id with CRLF folded, `card/<session id>` read through scratch-guard's
 `readCard` and any other key from the checkout root. A key whose source moved, vanished or names a path

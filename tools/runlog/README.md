@@ -186,7 +186,11 @@ event kind's fields and every rule with its evidence are the unit's spec
   attachment lists. Its `class` is `security`, the injection guard's match, labelled with the pattern
   names; `failure`, a server that did not connect, labelled `<server>:<error code>`; or `other`, a bracket
   of any other wording, without labels, or a server awaiting authorisation, labelled with its name. `call`
-  joins it to the agent call it came back with, null for a server. The policy key `notices.record` says
+  joins it to the agent call it came back with, null for a server. A line of a Workflow result's `logs` that
+  opens `[<label>] [harness: …]` is one too (TOOL-dFurnishedOrders-29): its `src` is that label, such as
+  `verify:ids-1`, or `workflow` where the label holds a space or is otherwise no label the extract keeps, and its
+  `call` is null. A list of names cut before its closing `.` loses its last name and ends in the label
+  `truncated`. The policy key `notices.record` says
   which are kept: `none`, the default; `security-and-failures`; or `all`, which adds `other`. Where that
   key cannot be read, `none` applies and one stderr line says so.
 - **A call has a second class, what it was spent on** (TOOL-dFurnishedOrders-10). `derive_orientation_class`

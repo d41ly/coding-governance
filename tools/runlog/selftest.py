@@ -577,7 +577,10 @@ from collections import Counter  # noqa: E402
 # `test_extract_turns`' three lines in time order, its absent transcript and its malformed id. Its decoy checks
 # move it by 3.
 # 3 + 3 = 6
-ASSERTION_FLOOR = 1785
+# RAISED 1785 -> 1787 by TOOL-dFurnishedOrders-29: two checks in the existing `test_extract_notices` arm, a list
+# of names past the lead and a workflow's labelled log lines; no arm is added, so no decoy checks.
+# 2 + 0 = 2
+ASSERTION_FLOOR = 1787
 
 PASS = []
 FAIL = []
@@ -2848,8 +2851,10 @@ def test_extract_notices():
     """TOOL-dFurnishedOrders-3 AC1 to AC4: the recognizer over the guard's bracket, an unknown one and a servers
     attachment, under each value of `notices.record`; that key read through the policy kit in a repository whose
     commits set it; and the `notices` scenario extracted under each value, its near misses (a shell result
-    quoting the bracket, a servers field that is no list) recording nothing. WHAT THIS DOES NOT CHECK: that the
-    harness still spells its bracket this way."""
+    quoting the bracket, a servers field that is no list) recording nothing. TOOL-dFurnishedOrders-29 AC4: a
+    workflow's logged line behind its label, its red a reader of a result's head alone, and a list past
+    RESULT_LEAD, whose red is a last name kept as cut. WHAT THIS DOES NOT CHECK: that the harness still spells
+    its bracket this way."""
     both, every = "security-and-failures", "all"
     guard = ("[harness: subagent output matched instruction-shaped pattern(s): settings-json, "
              "permissions-allow-deny. Control tags")
@@ -2859,6 +2864,11 @@ def test_extract_notices():
     check("extract notices AC1: another bracket is a notice under all alone, and plain text is none",
           (rx.derive_notices("[harness: something new]", every), rx.derive_notices("[harness: something new]", both),
            rx.derive_notices("The agent quoted " + guard, every)), ([("other", ())], [], []))
+    whole = [f"pattern-name-{i:02d}" for i in range(20)]
+    cut = rx.derive_notices((guard.partition("settings-json")[0] + ", ".join(whole))[:rx.RESULT_LEAD], both)
+    labels = cut[0][1] if cut else ()
+    check("extract notices FO29 AC4: a list past the lead keeps whole names alone and ends in truncated",
+          (len(cut), 1 < len(labels) < len(whole), labels), (1, True, (*whole[:len(labels) - 1], "truncated")))
     servers = {"type": "deferred_tools_delta", "needsAuthMcpServers": [{"name": "x"}],
                "failedMcpServers": [{"name": "incms-test", "errorCode": "ECONNREFUSED", "error": "free text"}]}
     failed = ("failure", ("incms-test:ECONNREFUSED",))
@@ -2881,6 +2891,22 @@ def test_extract_notices():
     check("extract notices AC4: the servers attachment that does not read is counted",
           session["coverage"]["bad_notices"], 1)
     env = build_arm_env(base)
+    wf_sid, wf_tree, _session = read_events(projects, "events")
+    flows = wf_tree.main.with_suffix("") / "workflows"
+    flows.mkdir(parents=True, exist_ok=True)
+    head = guard.partition("settings-json")[0]
+    (flows / "wf_fo29.json").write_bytes(json.dumps({"startTime": 1789000000000, "logs": [
+        f"[verify:ids-1] {head}a, b.", f"[verify:ids-1] {head}a, b.", f"[verify:ids-2] {head}a, b.",
+        f"[a label · with spaces] {head}c.", f"quoted: [verify:ids-3] {head}d.", 7]}).encode())
+    write_policy('notices.record = "security-and-failures"\n')
+    run_runlog(["extract", "--session", wf_sid, "--transcripts", str(projects)], repo, env)
+    check("extract notices FO29 AC4: a labelled log line is its agent's security notice, once per label, and a "
+          "bracket behind other text is none",
+          [(e["class"], e["labels"], e["src"], e["call"])
+           for e in read_store_json(base / "store", wf_sid).get("events", []) if e["kind"] == "notice"],
+          [("security", ["a", "b"], "verify:ids-1", None), ("security", ["a", "b"], "verify:ids-2", None),
+           ("security", ["c"], "workflow", None)])
+    write_policy('notices.record = "all"\n')
     r = run_runlog(["notices", "--transcript", str(tree.main), "--json"], repo, env)
     check("extract notices S4: the notices verb prints one object per notice, the agent call's tool-use id its call",
           (r.returncode, [json.loads(ln) for ln in r.stdout.splitlines()]),

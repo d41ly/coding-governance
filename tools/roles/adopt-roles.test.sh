@@ -205,7 +205,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +5 for arm 72 (TOOL-dFurnishedOrders-18).
 # +7 for arm 73 (TOOL-dFurnishedOrders-2).
 # +5 for arm 41's attendance cases (TOOL-dFurnishedOrders-16).
-FLOOR_ASSERTIONS=410
+# +1 for arm 69's lost member and +4 for arm 74 (TOOL-dFurnishedOrders-29).
+FLOOR_ASSERTIONS=415
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -4246,8 +4247,10 @@ check_arm "arm 59 AC3 with no gotchas.py in the memory-tree kit the slot is not-
 # ---- mark reads no role. The slice prints `<case> <0|1>`:
 # ----   fresh       before the move the `input:spec` fact line closes at its class
 # ----   moved       after it, the same line closes ` stale=a.py@<the blob's 12 hex>`, and the kit's FACT_RE reads the two back
-# ----   absent      with the codebase-map kit gone nothing is marked, the render exits 0, and one note says why
-# ---- The failing case, `render_fact_line` given no mark, prints moved 0. WHAT IT DOES NOT CHECK: the staleness rule, which
+# ----   absent      with the codebase-map kit gone the line closes ` stale=unchecked` (TOOL-dFurnishedOrders-29 AC16), which
+# ----               FACT_RE reads back, the render exits 0, and one `recall unchecked` note says why
+# ---- The failing cases: `render_fact_line` given no mark prints moved 0, and, owed at the close over the suite, the loop
+# ---- of `read_stale_records` that marks FACT_UNCHECKED dropped, under which absent prints 0. WHAT IT DOES NOT CHECK: the staleness rule, which
 # ---- the codebase-map kit's own selftest holds, or that a role acts on the mark.
 A60K=$("$PY" -B -c 'import sys
 sys.path.insert(0, sys.argv[1])
@@ -4298,13 +4301,15 @@ m = lib.FACT_RE.match(line)
 say("moved", rc == 0 and line.endswith(" class=claimed stale=%s -->" % want) and m and m.group("stale") == want, (rc, line, err))
 shutil.rmtree(cm)
 rc, line, out, err = render()
-say("absent", rc == 0 and line.endswith(" class=claimed -->") and (out + err).count("so none is marked stale") == 1, (rc, line, err))
+m = lib.FACT_RE.match(line)
+say("absent", rc == 0 and line.endswith(" class=claimed stale=unchecked -->") and m and m.group("stale") == "unchecked"
+    and (out + err).count("recall unchecked: ") == 1, (rc, line, err))
 ' "$FX" "$FX/$FXK" "$A60M" "$MR" 2>&1); A60=${A60//$'\r'/}
 check_arm "arm 60 AC7 a claimed spec no newer source has passed is handed with no mark" \
    "$([ "$_rc60" = 0 ] && [[ $A60 == *'fresh 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 60 AC7 once its source moved the fact line closes with the source and its blob, and FACT_RE reads both" \
    "$([[ $A60 == *'moved 1'* ]] && echo 1 || echo 0)"
-check_arm "arm 60 AC7 with no codebase-map kit nothing is marked and one note says why, exit 0" \
+check_arm "arm 60 FO29 AC16 with no codebase-map kit the record is marked unchecked and one note says why, exit 0" \
    "$([[ $A60 == *'absent 1'* ]] && echo 1 || echo 0)"
 [ "$A60" = $'fresh 1\nmoved 1\nabsent 1' ] || printf '    %s\n' "${A60//$'\n'/$'\n'    }"
 fi
@@ -5185,17 +5190,24 @@ check_arm "arm 68 AC5 an absent, refusing, silent or hung index program is not-i
 # ---- arm 69 (TOOL-dFurnishedOrders-12 AC1 to AC5): the `### map` slot of a work order, over a scaffolded fixture whose
 # ---- loop definition, namespace registry, policy and map renderer are planted as each case needs them, the item's row read
 # ---- through the loop kit's `declaration` verb. The slice prints `<case> <0|1>`:
-# ----   sets      each role-set value's slots over the kit's role files; an unknown value and a missing slot refuse by name
+# ----   sets      each role-set value's slots over the kit's role files; an unknown value refuses by name, and a missing
+# ----             slot is left out with one line naming it, once over two reads (TOOL-dFurnishedOrders-29 AC18)
 # ----   fallback  with no policy kit the spec writer gets the slot and the builder none, and a note names each key read
 # ----   roles     `structural-roles`, `every-role` and `owner-only` give the slot to the roles each names
 # ----   item      under `structural-roles` an item reading `map = "none"`, or no `map`, gets no slot and `base` one, the verb
 # ----             printing the field; under `every-role` the item is not asked
-# ----   unfolds   `item-declared`, `none` and `all` name the item's list, none, and the registry's words, `unarmed` without one
+# ----   unfolds   `item-declared`, `none` and `all` name the item's list, none, and the namespaces the tag reader's verb
+# ----             prints, a stub here, `unarmed` without one; and that verb exiting 1 without a word leaves the slot
+# ----             not-installed naming the script and its exit (TOOL-dFurnishedOrders-29 AC8)
 # ----   filled    level 0 and then each unfold in order, in one fence no heading or anchor of the map escapes
 # ----   refused   a renderer exiting 1 refuses the render naming `memory.map-budget`; exiting 2, or printing nothing, it
 # ----             leaves the slot not-installed with that reason
-# ---- The failing case, owed at the close over the suite: `map` and `unfolds` dropped from the loop kit's
-# ---- `derive_composed_declaration`, under which item, unfolds, filled and refused print 0. WHAT IT DOES NOT CHECK: a real renderer,
+# ----   lost      TOOL-dFurnishedOrders-29 AC18: with no file for gov-planner two roles' orders render, each with one note
+# ----             naming it; the catalogue check prints one R8 line naming it, and none once `instructions.exclude` does
+# ---- The failing cases, owed at the close over the suite: `map` and `unfolds` dropped from the loop kit's
+# ---- `derive_composed_declaration`, under which item, unfolds, filled and refused print 0; `derive_map_unfolds` reading a
+# ---- `namespaces.toml` in place, under which unfolds does; and `derive_role_set` raising on an absent slot, under which
+# ---- sets and lost do. WHAT IT DOES NOT CHECK: a real renderer,
 # ---- which no kit ships yet.
 build_fixture; _rc69=$?
 A69=$("$PY" -B -c 'import json, os, pathlib, re, shutil, subprocess, sys
@@ -5216,7 +5228,8 @@ def put(path, text):
 WRITER, BUILDER, ITEM = "gov-spec-writer", "gov-builder", "item.design.unit-spec"
 for slot in (WRITER, BUILDER):
     role = kit / "agents" / (slot + ".agent.md")
-    put(role, re.sub(r"(?m)^reads: .*$", "reads: field.input.spec", role.read_text(encoding="utf-8"), count=1))
+    put(role, re.sub(r"(?m)^slices: .*\n", "", re.sub(r"(?m)^reads: .*$", "reads: field.input.spec", role.read_text(encoding="utf-8"),
+                                                     count=1), count=1))   # no slice: the tag reader planted below answers none
 spec = "%s/builds/tFix/spec/2026-12-22-spec-TOOL-tFix-1.md" % mr
 put(fx / spec, "# TOOL-tFix-1\n\nThe spec.\n")
 def render(slot, item=None):   # -> exit status, the `### map` block or None, stderr, the task part
@@ -5254,12 +5267,14 @@ def refuse(*args):
 roles = lib.load_roles(kit)
 less = {s: r for s, r in roles.items() if s != "gov-planner"}
 got = {v: set(lib.derive_role_set(v, roles)) for v in ("structural-roles", "working-roles", "every-role", "owner-only")}
-said = [refuse("some-roles", roles), refuse("structural-roles", less)]
+said, notes = refuse("some-roles", roles), []
+short = [set(lib.derive_role_set("structural-roles", less, notes)) for _ in range(2)]
 say("sets", got["structural-roles"] == {"gov-orienter", "gov-planner", "gov-architect", "gov-spec-writer", "gov-reviewer", "gov-researcher"}
     and got["working-roles"] == {"gov-spec-writer", "gov-builder", "gov-tester", "gov-researcher", "gov-architect", "gov-reviewer"}
     and got["every-role"] == {s for s, r in roles.items() if "\nacts-as: item\n" in r["path"].read_text(encoding="utf-8")}
     and "gov-prompt-writer" not in got["every-role"] and not got["owner-only"] and got["every-role"] > got["working-roles"]
-    and not any(s.startswith("answered") for s in said) and "some-roles" in said[0] and "gov-planner" in said[1], (got, said))
+    and not said.startswith("answered") and "some-roles" in said and short == [got["structural-roles"] - {"gov-planner"}] * 2
+    and len(notes) == 1 and "gov-planner" in notes[0], (got, said, short, notes))
 
 NONE = "slot map · not-installed: %s renderer has not landed (unfolds: %%s)" % ("dTotalRecall" + chr(39) + "s")
 writer, builder = render(WRITER), render(BUILDER)
@@ -5288,9 +5303,12 @@ got = []
 for value in ("item-declared", "none", "all"):
     policy("structural-roles", value)
     got.append(render(WRITER, ITEM)[1])
-put(playbook / "namespaces.toml", "".join("[[namespace]]\nns = \"%s\"\n" % ns for ns in ("doc", "kit", "leg")))
-got.append(render(WRITER, ITEM)[1])
-say("unfolds", got == [NONE % w for w in ("kit, policy", "none", "unarmed", "doc, kit, leg")], got)
+tagger = playbook / "gov_tag.py"
+for body in ("print(\"[{\\\"ns\\\": \\\"doc\\\"}, {\\\"ns\\\": \\\"kit\\\"}]\")", "sys.exit(1)"):
+    put(tagger, "import sys\nassert sys.argv[1:] == [\"namespaces\", \"--json\"]\n" + body + "\n")
+    got.append(render(WRITER, ITEM)[1])
+say("unfolds", got == [NONE % w for w in ("kit, policy", "none", "unarmed", "doc, kit")]
+    + ["slot map · not-installed: memory.map-unfold = all: gov_tag.py exited 1"], got)
 
 stub = tree_home / "gov_map.py"
 put(stub, "import sys\nprint(\"#### %s\\n- %s.a — `record:x`\" % ((sys.argv[1],) * 2) if sys.argv[1:] else \"map 3f2a0000 · nodes 2\\n### x\")\n")
@@ -5307,8 +5325,20 @@ say("refused", [s[0] for s in said] == [1, 1, 0, 0] and all("memory.map-budget" 
     and "map 40000 B over 32768 B" in said[0][2] and "gov_map.py kit refused" in said[1][2]
     and [s[1] for s in said[2:]] == ["slot map · not-installed: gov_map.py: %s (unfolds: kit, policy)" % why
                                      for why in ("no playbook kit", "it printed nothing")], said)
+
+(kit / "agents/gov-planner.agent.md").unlink()
+tagger.unlink()   # so no role is asked for its slices
+lines, graded = [], []
+for text in ("", "instructions.exclude = [\"role.gov-planner\"]\n"):
+    commit(text)
+    if not text:
+        lines = [(rc, err.count("names gov-planner")) for rc, _slot, err, _task in (render(BUILDER), render(WRITER))]
+    p = subprocess.run([sys.executable, "-B", str(kit / "check_roles.py"), "--root", str(fx)], cwd=str(fx), env=env,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    graded.append([ln for ln in (p.stdout + p.stderr).splitlines() if ": R8 — the role set " in ln])
+say("lost", lines == [(0, 1)] * 2 and len(graded[0]) == 1 and "gov-planner" in graded[0][0] and not graded[1], (lines, graded))
 ' "$FX" "$FX/$FXK" "$FX/$FXL" "$FX/$FXP" "$MR" "$HERE/../policy" 2>&1); A69=${A69//$'\r'/}
-check_arm "arm 69 AC1 each role-set value names its slots, and an unknown value or a missing slot refuses by name" \
+check_arm "arm 69 AC1 each role-set value names its slots, an unknown value refuses and a missing slot is left out by name" \
    "$([ "$_rc69" = 0 ] && [[ $A69 == *'sets 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 69 AC2 with no policy kit the default roles get the map slot and a note names each key" \
    "$([[ $A69 == *'fallback 1'* ]] && echo 1 || echo 0)"
@@ -5322,7 +5352,9 @@ check_arm "arm 69 AC5 the map is handed level 0 first and each unfold after it, 
    "$([[ $A69 == *'filled 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 69 AC5 a refused map refuses the render, and a renderer that fails is not-installed with its reason" \
    "$([[ $A69 == *'refused 1'* ]] && echo 1 || echo 0)"
-[ "$A69" = $'sets 1\nfallback 1\nroles 1\nitem 1\nunfolds 1\nfilled 1\nrefused 1' ] || printf '    %s\n' "${A69//$'\n'/$'\n'    }"
+check_arm "arm 69 FO29 AC18 a lost member of a role set refuses no order, and reds the catalogue unless it is excluded" \
+   "$([[ $A69 == *'lost 1'* ]] && echo 1 || echo 0)"
+[ "$A69" = $'sets 1\nfallback 1\nroles 1\nitem 1\nunfolds 1\nfilled 1\nrefused 1\nlost 1' ] || printf '    %s\n' "${A69//$'\n'/$'\n'    }"
 
 # ---- arm 70 (TOOL-dFurnishedOrders-17 AC1 to AC6): the `### code` slot of a work order, over a scaffolded fixture whose
 # ---- loop kit answers `seed` and whose playbook kit answers `neighbourhood` from files beside them, planted as each case
@@ -5330,7 +5362,7 @@ check_arm "arm 69 AC5 a refused map refuses the render, and a renderer that fail
 # ----   fallback  with no policy kit a builder's order carries the slot, a note names the key, and no reader is not-installed
 # ----   roles     each value of `memory.code-roles` gives the slot to the roles it names and to no other
 # ----   unarmed   an order naming no item, and a seed that prints an `unarmed` line, are not-installed with that reason
-# ----   states    a reader exiting 2 is not-installed, one printing nothing searched-empty, one printing no row of the
+# ----   states    a reader exiting 2 with no stderr is not-installed naming the script and its exit, one printing nothing searched-empty, one printing no row of the
 # ----             grammar not-installed, and a seed HEAD holds none of searched-empty
 # ----   rows      rows printed out of order are handed as def, caller, callee, test, sibling, a body line is dropped and
 # ----             counted on the last line, and a seed path HEAD does not hold is not asked for
@@ -5423,7 +5455,7 @@ answers("def f():\n    return 1\n")
 got.append(code())
 seed("src/new.py")
 got.append(code())
-say("states", got == ["slot code · not-installed: no code_record.py answers (dTotalRecall%ss code record)" % chr(39), "slot code · searched-empty",
+say("states", got == ["slot code · not-installed: code_record.py exited 2", "slot code · searched-empty",
     "slot code · not-installed: code_record.py printed 2 line(s), none a row of its grammar", "slot code · searched-empty"], got)
 
 ROWS = [ln.replace("@", ":") for ln in ("a.py@1-9 · function f · def", "b.py@3-4 · function g · caller f",   # `@`: no citation
@@ -5592,7 +5624,7 @@ check_arm "arm 71 AC6 no unattended kit is not-installed, and an order naming no
 # ----             that keeps an anchor of theirs ungraded, and the cut line names each tag's query
 # ----   delivery  `on-demand` hands the queries and runs no bundle, `off` no block, `work-order` the rows, and the units are
 # ----             pointers under `instructions.slices = "pointer"`
-# ----   states    a bundle that refuses is not-installed, and bundles printing no row are searched-empty
+# ----   states    a bundle that refuses is not-installed with why (TOOL-dFurnishedOrders-29 AC17), and bundles printing no row are searched-empty
 # ---- The failing cases, owed at the close over the suite: a content line appended as a row of its own in the kit's
 # ---- `read_code_notes`, under which notes prints 0, and `if delivery != "off":` read as `if True:`, under which delivery
 # ---- does. WHAT IT DOES NOT CHECK: the real verbs' output, or a reader handing an order its features, which none does.
@@ -5713,7 +5745,7 @@ got = [cut(order(*FEATURES), "code-notes")]
 for tag in FEATURES:
     bundle(tag)
 got.append(cut(order(*FEATURES), "code-notes"))
-say("states", got == ["slot code-notes · not-installed: no code-notes source; the tag\x27s bundle fills this slot",
+say("states", got == ["slot code-notes · not-installed: gov_tag.py exited 1",
                       "slot code-notes · searched-empty"], got)
 ' "$FX" "$FX/$FXK" "$FX/$FXP" "$MR" "$HERE/../policy" 2>&1); A72=${A72//$'\r'/}
 check_arm "arm 72 AC3 an item's order holds ### instructions and ### code-notes, not-installed with no feature" \
@@ -5738,11 +5770,14 @@ check_arm "arm 72 AC4 a refused bundle is not-installed and an empty one searche
 # ----             each refuse, naming the bound
 # ----   split     each unit's task holds its own entry and no sibling's, both naming the one batch prompt and task-sha
 # ----   join      a unit dropped, invented or doubled, an entry of the wrong shape, no `tasks` and a `--unit` outside the batch
-# ----             each refuse, naming the class or the field
+# ----             each refuse, naming the class or the field as the return check does (TOOL-dFurnishedOrders-29 AC9): that
+# ----             check over the batch file names the dropped unit, and nothing for a refusal; and the order's own schema
+# ----             requires `tasks` of its units
 # ----   forged    a heading line in one entry refuses the render of either unit, naming the entry's unit, field and line
 # ---- The failing cases, owed at the close over the suite, each in the kit's `handoff.py`: `if value != "per-batch":` read as
 # ---- `if False:`, under which nokit and pertask print 0; `fields = next(...)` read as `fields = fields["tasks"][0]`, under which
-# ---- split does; and `for named, entry in entries` read over the destination's entry alone, under which forged does. WHAT IT
+# ---- split does; and `for named, entry in entries` read over the destination's entry alone, under which forged does; and in
+# ---- its `roles_lib.py` `check_return` reading no batch, its `units` an empty list, under which join does. WHAT IT
 # ---- DOES NOT CHECK: a live prompt writer's return, or the spawn guard's reading of the `Framed by:` line.
 build_fixture; _rc73=$?
 A73=$("$PY" -B -c 'import json, os, pathlib, re, shutil, subprocess, sys
@@ -5836,14 +5871,23 @@ say("split", all(rc == 0 and "\n### framing:job\n\nBuild %s.\n\n%s\n" % (u, by) 
                  for (rc, out, _err), u, v in zip(got, (ONE, TWO), (TWO, ONE))) and (fx / marker.group("path")).is_file(), got)
 
 NINE = "TOOL-tFix-9"
-got = [(framed(ONE, entry(ONE)), ("dropped", TWO)), (framed(ONE, entry(ONE), entry(TWO), entry(NINE)), ("invented", NINE)),
-       (framed(TWO, entry(ONE), entry(ONE), entry(TWO)), ("doubled", ONE)),
-       (framed(TWO, {"unit": ONE, "job": "Build."}, entry(TWO)), (ONE, "lacks nostop")),
-       (framed(TWO, entry(ONE, population=["a"]), entry(TWO)), (ONE, "population is no non-empty string")),
-       (framed(TWO, "Build it.", entry(ONE), entry(TWO)), ("tasks entry 1",)),
-       (framed(ONE, job="Build.", nostop="Stop."), ("lacks tasks",)),
+got = [(framed(ONE, entry(ONE)), ("tasks · dropped · " + TWO,)),
+       (framed(ONE, entry(ONE), entry(TWO), entry(NINE)), ("tasks · invented · " + NINE,)),
+       (framed(TWO, entry(ONE), entry(ONE), entry(TWO)), ("tasks · doubled · " + ONE,)),
+       (framed(TWO, {"unit": ONE, "job": "Build."}, entry(TWO)), ("return[0]: required — nostop is absent",)),
+       (framed(TWO, entry(ONE, population=["a"]), entry(TWO)), ("return[0].population: type — ",)),
+       (framed(TWO, entry(ONE, job=" "), entry(TWO)), ("return[0].job: pattern — ",)),
+       (framed(TWO, "Build it.", entry(ONE), entry(TWO)), ("return[0]: type — ",)),
+       (framed(ONE, job="Build.", nostop="Stop."), ("tasks · dropped · " + ONE, "tasks · dropped · " + TWO)),
        (framed(NINE, entry(ONE), entry(TWO)), ("--unit %s is not in it" % NINE,)), (framed(None, entry(ONE), entry(TWO)), ("no --unit",))]
-say("join", all(refused(g, *want) for g, want in got), [g for g, want in got if not refused(g, *want)])
+held = (marker.group("path"), marker.group("task_sha"))
+graded = [lib.check_return(WRITER, json.dumps(ret), fx, held) for ret in (
+    {"outcome": "framed", "establishes": [], "tasks": [entry(ONE)]},
+    {"outcome": "refused", "rule": "a rule", "remedy": "a remedy", "actor": "driver"})]
+own = json.loads(re.findall(r"\n```json\n([^\n]*)\n```", task)[-1])   # its own schema, past those the handed orders hold
+shaped = own["allOf"][0]["properties"]["tasks"]["items"]["properties"]["unit"]["enum"], own["anyOf"][0]["required"]
+say("join", all(refused(g, *want) for g, want in got) and graded == [["tasks · dropped · " + TWO], []]
+    and shaped == ([ONE, TWO], ["outcome", "tasks"]), ([g for g, want in got if not refused(g, *want)], graded, shaped))
 got = [framed(u, entry(ONE, added="More.\n### framing:job"), entry(TWO)) for u in (ONE, TWO)]
 say("forged", all(refused(g, ONE + " added — line 2 reads as a heading") for g in got), got)
 ' "$FX" "$FX/$FXK" "$FX/$FXL" "$MR" "$HERE/../policy" 2>&1); A73=${A73//$'\r'/}
@@ -5862,6 +5906,111 @@ check_arm "arm 73 AC4 a dropped, invented, doubled or misshapen entry refuses ev
 check_arm "arm 73 AC4 a forged line in one entry refuses the render of either unit" \
    "$([[ $A73 == *'forged 1'* ]] && echo 1 || echo 0)"
 [ "$A73" = $'nokit 1\nbatch 1\npertask 1\nbounds 1\nsplit 1\njoin 1\nforged 1' ] || printf '    %s\n' "${A73//$'\n'/$'\n'    }"
+
+# ---- arm 74 (TOOL-dFurnishedOrders-29 AC11 AC17 AC20): the readers a slot or a path rests on, called in process over a
+# ---- scaffolded fixture whose sibling kits' scripts are stubs. The slice prints `<case> <0|1>`:
+# ----   silent    a reader exiting 1 without a word names its script and that exit, and one past a lowered bound names the
+# ----             bound: the bug classes and the item matrix refuse, and git and the code record leave the code slot
+# ----             not-installed
+# ----   section   a slice is the resolver's row, its lines and its text, though the document's next heading is further on
+# ----             and a fenced `## ` line stands inside; an entry naming a file and a function is no section tag
+# ----   producer  a handed key under a build with a README names that build; `..`, and a slug with no README, raise
+# ----   turns     `derive_attended` given a transcripts root reads the turn planted there, while CLAUDE_CONFIG_DIR names
+# ----             another root holding a later one
+# ---- The failing cases, owed at the close over the suite, each in the kit's `roles_lib.py`: `run_slot_reader` answering
+# ---- `exit <n>` for a silent run, under which silent prints 0; `check_slices` cutting the text by `parse_sections`, under
+# ---- which section does; the README test of `derive_repair_producer` dropped, under which producer does; and `--transcripts`
+# ---- left out of the turns run, under which turns does. WHAT IT DOES NOT CHECK: that the real kits print these rows.
+build_fixture; _rc74=$?
+_k74=$FX; [[ $FXK == */* ]] && _k74=$FX/${FXK%/*}
+mkdir -p "$_k74/policy" "$_k74/runlog" && cp -R "$HERE/../policy"/. "$_k74/policy"/ \
+  && cp "$HERE/../runlog"/*.py "$HERE/../runlog"/*.tsv "$_k74/runlog"/ || _rc74=2
+A74=$("$PY" -B -c 'import json, os, pathlib, subprocess, sys
+fx, kit = (pathlib.Path(p).resolve() for p in sys.argv[1:3])
+mr, bare = sys.argv[3], pathlib.Path(sys.argv[4])
+for k in [k for k in os.environ if k.startswith("GIT_") or k == "CLAUDE_CODE_SESSION_ID"]:
+    del os.environ[k]
+os.environ["CLAUDE_CONFIG_DIR"] = str(fx / "live")
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+sys.path.insert(0, str(kit))
+import handoff
+import roles_lib as lib
+def say(case, ok, got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % str(got)[-1500:])
+def put(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+def attempt(call, *args):
+    try:
+        return str(call(*args))
+    except lib.RolesError as exc:
+        return "refused %s" % exc
+tools, roles = kit.parent, lib.load_roles(kit)
+SILENT, HUNG = "import sys\nsys.exit(1)\n", "import time\ntime.sleep(30)\n"
+spec = "%s/builds/tFix/spec/2026-12-23-spec-TOOL-tFix-1.md" % mr
+put(fx / spec, "# TOOL-tFix-1\n\n### Bug classes\n\n- `x` — y\n")
+got = []
+def classes():
+    return attempt(handoff.read_bug_class_slot, fx, {"spec": spec})
+def matrix():
+    return attempt(lib.read_item_matrix, kit)
+def code(root):
+    return attempt(lib.render_code_slot, root, "gov-builder", lambda: [spec], roles, [])
+subprocess.run(["git", "-c", "user.name=fx", "-c", "user.email=fx@fx", "commit", "-q", "--no-verify", "--allow-empty", "-m", "x"], cwd=str(fx))
+subprocess.run(["git", "symbolic-ref", "HEAD", "refs/heads/main"], cwd=str(fx))
+put(fx / ".governance/policy.toml", "# none\n")
+for args in (["add", "-A"], ["-c", "user.name=fx", "-c", "user.email=fx@fx", "commit", "-q", "--no-verify", "-m", "plant"]):
+    subprocess.run(["git", *args], cwd=str(fx), capture_output=True)
+scripts = [tools / p for p in ("memory-tree/gotchas.py", "loop/loop_items.py", "playbook/code_record.py")]
+real = scripts[1].read_bytes()
+for text in (SILENT, HUNG):
+    for script in scripts:
+        put(script, text)
+    got += [classes(), matrix(), code(fx)]
+    handoff.CHECKER_BOUND_S = lib.ITEM_MATRIX_BOUND_S = lib.CODE_BOUND_S = 1
+lib.CODE_BOUND_S = 60
+lib.read_slot_setting = lambda key, root, fallback, notes: fallback   # `bare` is no repository, so no policy reads there
+got.append(code(bare))
+want = [(s.name, w) for w in ("exited 1", "passed its 1 s bound") for s in scripts]
+say("silent", all("%s %s" % w in g for g, w in zip(got, want)) and [g.startswith("refused ") for g in got] == [True, True, False] * 2 + [False]
+    and all("\nslot code · not-installed: " in g for g in got[2::3] + got[-1:]) and "not-installed: git " in got[-1], got)
+
+GUIDE = "# Guide\n\n## One\n\nFirst.\n\n```\n## fenced\n```\n\nLast.\n\nPast the row.\n\n## Two\n\nx\n"
+put(fx / "GUIDE.md", GUIDE)
+row = {"tag": "doc.guide#one", "kind": "section", "path": "GUIDE.md", "line": 3, "end_line": 12, "text": "\n".join(GUIDE.split("\n")[2:12])}
+put(tools / "playbook/gov_tag.py", "import json, sys\nprint(json.dumps(%r if sys.argv[1:] == [\"show\", \"doc.guide#one\", \"--json\"] else []))\n"
+    % [dict(row, tag="doc.guide#one.p1", kind="node"), row])
+got = [attempt(lib.resolve_slices, fx, ["doc.guide#one"], kit), attempt(lib.resolve_slices, fx, ["GUIDE.md#render"], kit)]
+say("section", got[0] == str([("doc.guide#one", "GUIDE.md", 3, 12, "First.\n\n```\n## fenced\n```\n\nLast.")])
+    and got[1].startswith("refused ") and "GUIDE.md#render" in got[1] and "is not a doc.<name>#<seg> tag" in got[1], got)
+
+put(fx / mr / "builds/tProd/README.md", "# tProd\n")
+got = [attempt(lib.derive_repair_producer, "record:%s/builds/%s/spec/x.md@0123456789ab" % (mr, slug), fx, mr, "tOwn")
+       for slug in ("tProd", "..", "tGone")]
+say("producer", got[0] == "tProd" and got[1].startswith("refused ") and got[2].startswith("refused ") and "tGone" in got[2], got)
+
+sid = "74747474-7474-4747-8747-747474747474"
+def turn(folder, when):
+    put(folder / "p" / (sid + ".jsonl"), json.dumps({"type": "user", "uuid": "u1", "timestamp": when, "message": {"role": "user", "content": "go"}}) + "\n")
+turn(fx / "live/projects", "2026-01-01T00:05:00.000Z")
+turn(fx / "planted", "2026-01-01T00:02:00.000Z")
+since = "2026-01-01T00:01:00Z"
+put(scripts[1], "")
+scripts[1].write_bytes(real)
+got = [lib.derive_attended(fx, sid, since=since, transcripts=root) for root in (None, fx / "planted")]
+say("turns", got == [(True, "owner-turn typed at 2026-01-01T00:0%d:00Z" % n) for n in (5, 2)], got)
+' "$FX" "$FX/$FXK" "$MR" "$TMP_ROOT" 2>&1); A74=${A74//$'\r'/}
+check_arm "arm 74 AC17 a silent or a hung reader is named with its exit or its bound, and fills no slot" \
+   "$([ "$_rc74" = 0 ] && [[ $A74 == *'silent 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 74 AC11 a slice is the section row the tag resolver prints, and a symbol anchor is refused" \
+   "$([[ $A74 == *'section 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 74 AC20 a repair's producer is a build that has a README" \
+   "$([[ $A74 == *'producer 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 74 AC20 the turns are read under the transcripts root a caller hands" \
+   "$([[ $A74 == *'turns 1'* ]] && echo 1 || echo 0)"
+[ "$A74" = $'silent 1\nsection 1\nproducer 1\nturns 1' ] || printf '    %s\n' "${A74//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

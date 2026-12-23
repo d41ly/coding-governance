@@ -144,7 +144,7 @@ that unit, its spec found by `resolve_unit_spec`, in one work order whose marker
 refuses one under `per-task` or with no policy kit, with no `--item`, beside `--input spec=`, of a role the item does not
 seat, or of more units than `runtime.agents-in-flight`, and where no loop kit or no limit answers. The prompt writer
 returns `tasks`, one `{"unit", "job", "nostop"[, "population"][, "added"]}` per unit; `--framed-by` with one `--unit` of the
-batch places that unit's entry, once every entry passes `check_batch_tasks` and the authored-line rule.
+batch places that unit's entry, once every entry passes `lib.check_return` over the batch and the authored-line rule.
 THE FRAME (TOOL-dBoundRoles-23): every block of the `reads` fill carries a slot of `roles_lib.FRAME_SLOTS`,
 `FRAME_BLOCK_SLOTS` naming each fixed block's, and `roles_lib.derive_frame` sorts the fill by them, stably:
 `role` (`### item`, `### framing:job`), `material` (the `reads` blocks, `### inputs`), `boundaries`
@@ -401,7 +401,8 @@ over the fixed argv `--input`, NUL, `<name>` for a typed argument; the class is 
 so no agent types one. A `record:` fact of class `claimed` whose file is older than a source it cites carries
 ` stale=<source path>@<blob12>` after the class, `@absent` where HEAD holds no such source (TOOL-dFurnishedOrders-1
 S6): the codebase-map kit's `map_diff.py --stale-records` answers it, run once per render under CHECKER_BOUND_S, and
-where that kit, the run or the answer fails a note says so and no fact is marked. The hooks kit's spawn guard
+where that kit, the run or the answer fails a `recall unchecked: <why>` note says so and each such fact, the card's
+aside, carries ` stale=unchecked` (TOOL-dFurnishedOrders-29 S23). The hooks kit's spawn guard
 re-derives each `blob:` and `record:` key at the spawn and
 refuses a moved one. `facts` prints, as one line of JSON, the list `[{name, key, class, text}]` of each
 `--input` as `render` hands it, refusing as it refuses; a caller that cannot spawn through the guard, the
@@ -524,9 +525,7 @@ UPSTREAM_CONTRACT = ("Answer every row id above exactly once, in a `## Upstream`
 #: blocks `--framed-by` appends to the destination's task, each `(return field, block key)` in this order; and
 #: the line `### framing:job` closes with, naming the prompt writer's work order.
 PROMPT_WRITER = "gov-prompt-writer"
-WORK_ORDER_KEY = "input:work-order"
-FRAMING_FIELDS = (("job", "framing:job"), ("population", "framing:population"), ("added", "framing:added"),
-                  ("nostop", "framing:no-stop"))
+WORK_ORDER_KEY, FRAMING_FIELDS = lib.WORK_ORDER_KEY, lib.FRAMING_FIELDS
 FRAMED_BY_LEAD = "Framed by:"
 #: The frame (TOOL-dBoundRoles-23 §4 "The slots"): each fixed block's slot, keyed by its heading; a `reads`
 #: block takes `material`, the rows file's `upstream`. `lib.derive_frame` sorts the `reads` fill by them.
@@ -1020,11 +1019,11 @@ def read_handed_rows(root, value):
     return rel, raw, rows, lib.extract_row_ids(rows.split("\n"))
 
 
-def render_return_schema_block(role, ids):
+def render_return_schema_block(role, ids, units=()):
     """The `### return-schema` block of an order cut for `role` handing the row ids `ids` (TOOL-dFurnishedOrders-19
-    S7): the lead line, then `lib.render_return_schema`'s schema as one fenced `json` line."""
+    S7) and framing the batch `units`: the lead line, then `lib.render_return_schema`'s schema as one fenced `json` line."""
     return "%s\n\n%s\n\n```json\n%s\n```" % (RETURN_SCHEMA_HEAD, RETURN_SCHEMA_LEAD % lib.ESTABLISHES_HEAD, json.dumps(
-        lib.render_return_schema(role, ids, KIT_DIR), ensure_ascii=False))
+        lib.render_return_schema(role, ids, KIT_DIR, units), ensure_ascii=False))
 
 
 def print_return_schema(root, role, upstream, part):
@@ -1322,35 +1321,6 @@ def check_batch_bound(root, dest, item, units, inputs):
             len(units), "is unread" if limit is None else "allows %d agents at once" % limit, route))
 
 
-def read_batch_units(text):
-    """The unit ids of the batch the prompt writer's task `text` frames (TOOL-dFurnishedOrders-2 S4), in order: one per
-    `### input:work-order:<unit id>` head outside every fence; `[]` for a task framing one unit."""
-    head = "### %s:" % WORK_ORDER_KEY
-    return [line.rstrip()[len(head):] for _n, line in lib.read_unfenced_lines(text) if line and line.startswith(head)]
-
-
-def check_batch_tasks(tasks, units):
-    """One line per defect of a batch's return entries `tasks` against its `units` (TOOL-dFurnishedOrders-2 S4), `[]` where
-    they join: a batch unit with no entry `dropped`, an entry outside the batch `invented`, a unit with two `doubled`;
-    an entry that is no object naming its unit, one lacking `job` or `nostop`, and a framing field that is no non-empty
-    string. `lib.check_return` grades `tasks` as a JSON array and reads no entry."""
-    out, seen = [], []
-    for n, entry in enumerate(tasks, 1):
-        unit = entry.get("unit") if isinstance(entry, dict) else None
-        if not isinstance(unit, str):
-            out.append("tasks entry %d — it is no object naming its unit in `unit`" % n)
-            continue
-        if unit not in units:
-            out.append("invented — %s is no unit of the batch" % unit[:80])
-        elif unit in seen:
-            out.append("doubled — %s has more than one entry" % unit)
-        seen.append(unit)
-        out += ["%s — its entry lacks %s" % (unit[:80], field) for field in ("job", "nostop") if field not in entry]
-        out += ["%s — its %s is no non-empty string" % (unit[:80], field) for field, _head in FRAMING_FIELDS
-                if field in entry and not (isinstance(entry[field], str) and entry[field].strip())]
-    return out + ["dropped — %s is a unit of the batch with no entry" % unit for unit in units if unit not in seen]
-
-
 def read_framing(root, slug, agent_id, unit=None):
     """`(fields, framed_by)` of the prompt writer whose agent id `--framed-by` names (TOOL-dBoundRoles-4 S3):
     its transcript `agent-<id>.jsonl` under the `subagents` folder of the session `resolve_session_file` finds
@@ -1364,10 +1334,10 @@ def read_framing(root, slug, agent_id, unit=None):
     path, where a bounded population's full list stays (TOOL-dBoundRoles-23 S3). RolesError naming each failed
     condition.
 
-    A BATCH (TOOL-dFurnishedOrders-2 S4): where that work order hands several units, `read_batch_units`', the return
-    carries `tasks` in place of the top-level `job` and `nostop`, `fields` is the entry of `unit`, and a `unit` outside
-    the batch refuses. Every entry is graded, by `check_batch_tasks` and the authored-line rule, whichever unit is
-    rendered, so one failing entry refuses every destination."""
+    A BATCH (TOOL-dFurnishedOrders-2 S4): where that work order hands several units, `lib.read_batch_units`', the
+    return carries `tasks` in place of the top-level `job` and `nostop`, `fields` is the entry of `unit`, and a `unit`
+    outside the batch refuses. Every entry is graded, by the return check (TOOL-dFurnishedOrders-29 S13) and the
+    authored-line rule, whichever unit is rendered, so one failing entry refuses every destination."""
     if not PATH_ID_RE.match(agent_id):
         raise lib.RolesError("--framed-by '%s' is not an agent id of letters, digits, '_' and '-'" % agent_id[:80])
     session, why = resolve_session_file(root, None)
@@ -1407,18 +1377,19 @@ def read_framing(root, slug, agent_id, unit=None):
     if fields.get("outcome") != "framed":
         raise lib.RolesError("--framed-by %s: the prompt writer returned outcome %s, not framed: %s"
                              % (agent_id, fields.get("outcome"), fields.get("remedy") or "it gave no remedy"))
-    units = read_batch_units(first)
-    lacking = [f for f in (("tasks",) if units else ("job", "nostop")) if f not in fields]
+    units = lib.read_batch_units(first)
+    lacking = [] if units else [f for f in ("job", "nostop") if f not in fields]
     if lacking:
-        raise lib.RolesError("--framed-by %s: the prompt writer's framed return lacks %s, which every framing%s "
-                             "carries" % (agent_id, " and ".join(lacking), " of a batch" if units else ""))
+        raise lib.RolesError("--framed-by %s: the prompt writer's framed return lacks %s, which every framing "
+                             "carries" % (agent_id, " and ".join(lacking)))
     entries = [("", fields)]
     if units:
         if unit not in units:
             raise lib.RolesError("--framed-by %s: %s, and the prompt writer's work order is a batch of %s"
                                  % (agent_id, "--unit %s is not in it" % unit if unit else "no --unit",
                                     ", ".join(units)))
-        unjoined = check_batch_tasks(fields["tasks"], units)
+        # the return check above joined them over the work order's file; a file since removed hands it no units
+        unjoined = lib.check_upstream_answers(PROMPT_WRITER, units, fields.get("tasks", []), "tasks")
         if unjoined:
             raise lib.RolesError("--framed-by %s: the prompt writer's tasks do not frame its batch, so no destination is "
                                  "rendered from them; render the prompt writer again:\n%s" % (agent_id, "\n".join(unjoined)))
@@ -1597,8 +1568,10 @@ def read_stale_records(root, keys, notes):
     """`{fact key: "<source path>@<blob12|absent>"}` for each of `keys` that is a `claimed` `record:` key of a file
     older than a source it cites (TOOL-dFurnishedOrders-1 S6): the codebase-map kit's `map_diff.py
     --stale-records`, found by `resolve_kit_dir` and run once under CHECKER_BOUND_S over every such record, the
-    card's `card/<session id>` left out. No such key runs nothing. No kit, a run past the bound or a refusal
-    marks nothing and appends one note, as does each record the verb could not measure."""
+    card's `card/<session id>` left out. No such key runs nothing. A record nobody checked reads
+    `lib.FACT_UNCHECKED` (TOOL-dFurnishedOrders-29 S23), so it never passes for a fresh one: every one of them with no
+    kit, a run past the bound or a refusal, which appends one `recall unchecked: <why>` note, and each one the verb
+    prints as `unmeasured`, with a note of its own."""
     held = {k: k[len("record:"):].rsplit("@", 1)[0] for k in keys if k.startswith("record:")
             and not k.startswith("record:card/") and lib.derive_fact_class(k, root) == "claimed"}
     if not held:
@@ -1614,9 +1587,11 @@ def read_stale_records(root, keys, notes):
         why = str(exc).split("\n")[0]
     said = [] if why else r.stdout.splitlines()
     if notes is not None:
-        notes += ["no claimed record's sources were checked for a move, so none is marked stale: %s" % why] if why else [
-            "a claimed record's sources were not checked: %s" % ln for ln in said if " unmeasured: " in ln]
+        notes += ["recall unchecked: %s" % ln for ln in ([why] if why else said) if why or " unmeasured: " in ln]
     marks = dict(ln.split(" stale=", 1) for ln in said if " stale=" in ln)
+    for path in set(held.values()):
+        if why or any(ln.startswith(path + " unmeasured: ") for ln in said):
+            marks[path] = lib.FACT_UNCHECKED
     return {k: marks[path] for k, path in held.items() if path in marks}
 
 
@@ -1694,8 +1669,8 @@ def render_repair_part(root, head, repair):
 def read_bug_class_slot(root, inputs):
     """The `### bug-classes` block of a unit's work order (TOOL-dFurnishedOrders-4 S4): `lib.render_slot` over the
     classes the spec that `inputs` hands names, `searched-empty` where it hands none or the spec names none. The
-    memory-tree kit's `gotchas.py --for-names`, found by `resolve_kit_dir` and run under CHECKER_BOUND_S, fills
-    it; no such kit is `not-installed`. A name the lookup refuses, or a lookup that does not answer, raises
+    memory-tree kit's `gotchas.py --for-names`, found by `resolve_kit_dir` and run by `lib.run_slot_reader` under
+    CHECKER_BOUND_S, fills it; no such kit is `not-installed`. A name the lookup refuses, or a lookup that does not answer, raises
     RolesError naming the spec and why, so an unknown class is never an empty slot."""
     if not inputs.get("spec"):
         return lib.render_slot("bug-classes", "searched-empty")
@@ -1710,17 +1685,12 @@ def read_bug_class_slot(root, inputs):
         script = lib.resolve_kit_dir("memory-tree", "gotchas.py", KIT_DIR) / "gotchas.py"
     except LookupError:
         return lib.render_slot("bug-classes", "not-installed", "no memory-tree kit; read the spec's ### Bug classes")
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-    try:
-        r = subprocess.run([sys.executable, str(script), "--for-names", *names], cwd=str(root), env=env,
-                           capture_output=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL,
-                           timeout=CHECKER_BOUND_S)
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        raise lib.RolesError("%s: its %s could not be looked up — %s" % (rel, lib.BUG_CLASS_HEAD, exc))
-    if r.returncode != 0:
-        said = [ln for ln in (r.stdout + r.stderr).splitlines() if ln.strip()] or ["exit %d" % r.returncode]
-        raise lib.RolesError("%s: its %s names a class the catalogue refuses — %s" % (rel, lib.BUG_CLASS_HEAD, said[-1]))
-    return lib.render_slot("bug-classes", "filled", r.stdout.strip())
+    said, why = lib.run_slot_reader([script, "--for-names", *names], root, CHECKER_BOUND_S,
+                                    "%s: the lookup of its %s refused" % (rel, lib.BUG_CLASS_HEAD))
+    if why or not said.strip():
+        raise lib.RolesError("%s: its %s could not be looked up — %s"
+                             % (rel, lib.BUG_CLASS_HEAD, why or "gotchas.py printed nothing"))
+    return lib.render_slot("bug-classes", "filled", said.strip())
 
 
 def render_tag_command(root, kit, verb, tag):
@@ -1768,7 +1738,8 @@ def read_code_notes(root, features, delivery="work-order"):
     """`(rows, rest)` for `lib.render_code_notes_slot`, the notes of the tags `features` (TOOL-dFurnishedOrders-18 S4 S5):
     `rest` the command per tag that prints its whole bundle, and `rows` one text per printed row of the playbook kit's
     `gov_tag.py bundle`, tag by tag, its path and span with its content lines under it, or under the `delivery`
-    `on-demand` those commands alone. None for `rows` with no feature, no such kit or a bundle that refused. Each
+    `on-demand` those commands alone. None for `rows` with no feature, no such kit or a bundle that refused, `rest`
+    then why, empty for the first two. Each
     bundle inlines at most the slot's cap, and nothing is cut here: the slot's renderer makes the one cut."""
     try:
         kit = lib.resolve_kit_dir("playbook", "gov_tag.py", KIT_DIR) if features else None
@@ -1784,7 +1755,7 @@ def read_code_notes(root, features, delivery="work-order"):
         text, why = lib.run_slot_reader([kit / "gov_tag.py", "bundle", tag, "--inline", "--bytes",
                                          lib.CODE_NOTES_BYTES], root, BUNDLE_BOUND_S)
         if why:
-            return None, rest
+            return None, why
         for ln in text.split("\n"):
             if ln.startswith("tags:     | "):   # a content line of the row above it
                 rows[-1] += "\n" + ln[len("tags:     "):]
@@ -2226,7 +2197,7 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     if template:   # TOOL-dFurnishedOrders-19 S7: after the row contract, over the rows this order's own block hands
         handed = row_ids if any(b[0] == "upstream" for b in blocks) else []
         handed = list(dict.fromkeys(handed + problem_ids))   # as `lib.read_upstream_rows` reads them back
-        blocks.append((FRAME_BLOCK_SLOTS[RETURN_SCHEMA_HEAD], render_return_schema_block(role, handed), None))
+        blocks.append((FRAME_BLOCK_SLOTS[RETURN_SCHEMA_HEAD], render_return_schema_block(role, handed, batch or ()), None))
     # TOOL-dFurnishedOrders-11 S1 S2 S3: the slots every order closes its material with, whatever their state; the
     # legacy rows only for a role that writes product code, the one that can drain them
     blocks.append(("material", lib.render_memory_slot(read_lines), None))
@@ -2246,10 +2217,10 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
         raise lib.RolesError("\n".join(refusals))
     # TOOL-dFurnishedOrders-12 S2: the project map for the roles `memory.project-map` names, last of the material and
     # after the refusals above, so a render that refuses anyway starts no renderer
-    project_map = lib.render_map_slot(root, role, declaration, notes)
+    project_map = lib.render_map_slot(root, role, declaration, roles, notes)
     blocks += [("material", *project_map)] if project_map else []
     # TOOL-dFurnishedOrders-17 S1: the code around the item's seed, for the roles `memory.code-roles` names
-    code_slot = lib.render_code_slot(root, role, read_seed, notes)
+    code_slot = lib.render_code_slot(root, role, read_seed, roles, notes)
     blocks += [("material", code_slot, None)] if code_slot else []
     blocks += problems
     # TOOL-dBoundRoles-23 S1: the frame, one stable sort by slot, and each handed block's fences at its new index
@@ -3336,7 +3307,7 @@ def read_return_repairs(root, path):
         _rel, order, marker, _why = lib.read_answered_work_order(root, obj["answers"])
     for _n, line in lib.read_unfenced_lines(order or ""):
         m = lib.FACT_RE.fullmatch(line or "")
-        if m and m.group("stale"):
+        if m and m.group("stale") not in (None, lib.FACT_UNCHECKED):   # the mark names a moved source
             stale[m.group("key")] = m.group("stale")
     repairs = []
     for repair in found:
@@ -3449,7 +3420,7 @@ def print_repair_routes(root, memory_root, path, build, row=None, asks=None, ask
     value = lib.read_policy_setting(lib.CONTRADICTION_KEY, root, with_default=True) if repairs else None
     out = []
     for n, repair in enumerate(repairs, 1):
-        producer = lib.derive_repair_producer(repair["handed"], memory_root, own or build)
+        producer = lib.derive_repair_producer(repair["handed"], root, memory_root, own or build)
         # S4: a None means no policy kit answered, which the reader has already noted
         route = lib.derive_repair_route(repair, value or "repair-and-record", producer, root)
         word, family = route["route"].split(" ")[0], None

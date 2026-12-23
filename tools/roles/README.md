@@ -67,7 +67,7 @@ later key is one row there. Each row's `shape` is one of this closed table (TOOL
   order and rendered under `## Return` as `Or <lead>, returning outcome: <outcome>; <fields>.`
   (TOOL-dFurnishedOrders-15). A table holds `lead`, `outcome` and `fields`, and a closed set for a
   field under `<field>s`; a new arm is one table and no code. Three ship: `refused`, the refusal;
-  `contradicted`, a handed fact found false, under "The repaired fact"; and `probe`, by which any role
+  `contradicted`, a handed fact found false, under "The repaired fact"; and `probe`, `outcome: probe`, by which any role
   asks for a test, naming its `subject`, its `question` and its `kind`,
   `verification`, `reproduction` or `experiment`. The driver opens a `probe` return with the loop kit's
   `probe.py trigger --cause raised`, which the policy key `probe.raise` may refuse, and pins it with its
@@ -206,6 +206,8 @@ them back as records and a count of malformed lines, or None where the session h
 is a `hook-failed` line there, a policy read past its 5 seconds on a busy machine included: the call runs below
 Claude Code 2.1.295 and where the version is not readable. From that version the hook exits 1, so
 `runtime.hook-failure` decides where a policy source sets it, and the fragment's own `failure`, `open`, where none does.
+An install with no hooks kit is no failure: nothing is judged, one stderr line names the kit and the call runs, while a
+`scratch-guard.js` that is there and does not load is one (TOOL-dFurnishedOrders-29).
 
 A method slice reaches the hook only through the work order: one rendered into an agent file is not read, since the file
 on disk does not prove what the running agent was started with. The file's header lists the reads it does not see. Its
@@ -284,7 +286,9 @@ for any other `blob:` or `cmd:` key. A `claimed` `record:` fact whose file is ol
 cites carries ` stale=<source path>@<blob12>` after the class, or `@absent` where HEAD holds no such
 source (TOOL-dFurnishedOrders-1): the codebase-map kit's `map_diff.py --stale-records` answers it, asked
 once per render. The mark is evidence for the reader and refuses nothing; the key and the class are
-unchanged by it. With no codebase-map kit, or a run that fails, no fact is marked and one note says why.
+unchanged by it. With no codebase-map kit, or a run that fails, each such fact carries ` stale=unchecked` and one
+`recall unchecked: <why>` note says why, and so does a record the verb could not measure
+(TOOL-dFurnishedOrders-29); a card's fact is never checked and carries no mark.
 The hooks kit's spawn guard re-derives each `blob:` and `record:`
 key at the spawn and refuses one whose source moved; a handoff rendered before this carries no fact
 line and is admitted as before. `python handoff.py facts --build <slug> [--unit <id>] --input
@@ -483,10 +487,13 @@ one whose role `roles_lib.read_item_matrix` does not list at that item, one of m
 `runtime.agents-in-flight`, and one whose matrix or limit nobody answers; one render per unit is always open. The prompt
 writer returns `tasks`, one `{"unit", "job", "nostop"[, "population"][, "added"]}` per unit, in JSON, as every return of
 its template is since that field is a list. THE SPLIT: `render --role <dest> --unit <id> --framed-by <agent id>` finds the
-batch by those heads, `handoff.read_batch_units`, and places that unit's entry alone, each destination's `Framed by:`
-naming the one batch file. First it grades every entry: `handoff.check_batch_tasks` names a unit `dropped`, `invented` or
-`doubled` and an entry of the wrong shape, and each framing field meets the authored-line rule, so one failing entry
-refuses every destination, and the prompt writer is rendered again. WHAT THIS DOES NOT CHECK: that an entry frames its own
+batch by those heads, `roles_lib.read_batch_units`, and places that unit's entry alone, each destination's `Framed by:`
+naming the one batch file. The batch is joined by the return check (TOOL-dFurnishedOrders-29): the order's
+`### return-schema` shapes `tasks` over its units, required on the prompt writer's own outcome alone, and
+`roles_lib.check_return` reads the units off the work order and names each fault `tasks · dropped · <unit>`, `doubled` or
+`invented`, or the schema's own line for an entry of the wrong shape, so the return goes back to be corrected and the
+split refuses it again. Each framing field meets the authored-line rule at the split, so one failing entry refuses every
+destination, and the prompt writer is rendered again. WHAT THIS DOES NOT CHECK: that an entry frames its own
 unit's work and not a sibling's.
 THE FRAME (TOOL-dBoundRoles-23): the work-order template's `reads` fill is one frame, aScoutedSeam's prompt
 skeleton. `roles_lib.FRAME_SLOTS` names its nine slots in order, `role`, `material`, `boundaries`,
@@ -509,7 +516,7 @@ THE MATERIAL SLOTS (TOOL-dFurnishedOrders-11): four more of them, all in `materi
 close every order's material and `### legacy` follows them where the role's `writes` is `product`; `### house-index` opens
 the material of `gov-reuse-scout` alone. `roles_lib.render_memory_slot` writes the `reads:` list `--read` prices, and
 `not-installed` where no `record_find.py` resolves. `roles_lib.render_code_notes_slot(rows, rest)` cuts `rows` at
-`CODE_NOTES_BYTES` and reads `not-installed` for None; its rows are the bundles of "THE FEATURES' UNITS AND NOTES" below. `roles_lib.render_legacy_slot` takes `handoff.read_item_seed`'s
+`CODE_NOTES_BYTES` and reads `not-installed` for None, with `rest` as the reason where a bundle refused; its rows are the bundles of "THE FEATURES' UNITS AND NOTES" below. `roles_lib.render_legacy_slot` takes `handoff.read_item_seed`'s
 paths, the loop kit's `loop_lib.py seed`, and asks the memory-tree kit's `legacy_ledger.py` by subprocess for
 `registrations --json` and each seeded population's rows, one line per path, within `retrofit.slot-bytes`. It reads
 `not-seeded` where a population has no armed ledger and no row is held, so an unarmed check never reads as clean, and
@@ -518,16 +525,20 @@ then one line saying how many are left out and where they are read. `handoff.rea
 `roles.orientation.house-index`: `handed` runs the codebase-map kit's `house_index.py` under `HOUSE_INDEX_BOUND_S` and
 carries its output in a handed fence, so its headings are content; `pointer` writes the command; `off` writes nothing.
 Give a caller of the scout's render a timeout above that bound. Both keys are read by `roles_lib.read_slot_setting`, which
-falls back with a note only where no policy kit answers. WHAT THIS DOES NOT CHECK: that a role reads what it is
+falls back with a note only where no policy kit answers. Every slot's reader is one `roles_lib.run_slot_reader` run under
+the bound its caller passes; a run that failed without a word is named `<script> exited <n>`, and one cut off names its
+bound (TOOL-dFurnishedOrders-29). Such a slot reads `not-installed` with that reason and never `searched-empty`, but a
+refused map, a bug-class lookup and an item matrix that did not answer refuse the render. WHAT THIS DOES NOT CHECK: that a role reads what it is
 handed, or a ledger row naming its path in a key field that is neither `path` nor the first.
 THE PROJECT MAP (TOOL-dFurnishedOrders-12): `### map` closes the material of a role `roles_lib.derive_role_set(value, roles)`
-puts in the set `memory.project-map` names: a `ROLE_SETS` row, `structural-roles` or `working-roles`, each slot of it
-re-checked against the role files so a renamed one refuses; `every-role`, each role whose `acts-as` is `item`; or
+puts in the set `memory.project-map` names: a `ROLE_SETS` row, `structural-roles` or `working-roles`, a slot of it the
+composed roles do not hold left out with one note, which `check_roles.py` reds as R8 where no role file holds it and
+`instructions.exclude` does not name it (TOOL-dFurnishedOrders-29); `every-role`, each role whose `acts-as` is `item`; or
 `owner-only`, none. Under `structural-roles` an order for an item carries it only where the item's row reads
 `map = "base"`, which the loop kit's `declaration` verb prints. `roles_lib.render_map_slot` hands the memory-tree kit's
 `gov_map.py`, level 0 and then one level 1 per unfold, inside one handed fence; `roles_lib.derive_map_unfolds` answers
-`memory.map-unfold`: the item's `unfolds`, none, or every `ns` of the playbook kit's `namespaces.toml`, `unarmed` where
-none resolves. The renderer alone applies `memory.map-budget`: its exit 1 refuses the render naming that key. No renderer,
+`memory.map-unfold`: the item's `unfolds`, none, or every `ns` the playbook kit's `gov_tag.py namespaces --json` prints,
+`unarmed` where no such kit resolves and the slot `not-installed` with the reason where that verb did not answer. The renderer alone applies `memory.map-budget`: its exit 1 refuses the render naming that key. No renderer,
 any other failure or an empty output reads `not-installed` with the unfolds the role would get. WHAT THIS DOES NOT CHECK:
 a map read outside the order, which the runtime kit's `map_reads.py` counts by each role's `writes`, not by this set.
 THE CODE AROUND THE SEED (TOOL-dFurnishedOrders-17): `### code` follows `### map` for each role `derive_role_set` puts in the
@@ -537,7 +548,7 @@ and hands the rows the playbook kit's `code_record.py neighbourhood` prints for 
 `<path> · sibling`, in `CODE_RELATIONS`' order. A line outside that grammar, a body line among them, is never handed and is
 counted on the last line. `memory.code-budget`, `<n>k` of 1,024 bytes a `k`, caps the body through `derive_slot_cut`; the
 load-set check reads the same key at 1,000 a `k` for the text `--input code=` hands, which is another block. No item, an
-unarmed seed or no reader that answers reads `not-installed`; a seed with no row, or one HEAD holds nothing of, reads
+unarmed seed, a git or a reader that did not answer, each named, or no reader reads `not-installed`; a seed with no row, or one HEAD holds nothing of, reads
 `searched-empty`. `gov-prompt-writer` is in no set: `render --for <role>` carries that role's `### map` and `### code` inside
 `### input:work-order`. WHAT THIS DOES NOT CHECK: that a row is true, which is the code record's to hold.
 THE PROBLEMS ON THE SEED (TOOL-dFurnishedOrders-20): `### problems` closes the material of every order rendered with `--item`.
@@ -561,7 +572,7 @@ that adds no unit `searched-empty`.
 `### code-notes` follows the policy key `annotations.delivery`: `work-order` (the default), `on-demand` or `off`. The first
 inlines each tag's `gov_tag.py bundle` rows in tag order, in a handed fence since they are file content, cut once at
 `CODE_NOTES_BYTES` with the cut line naming each tag's query; the second hands those queries and inlines nothing; the third
-leaves the block out of the order. A bundle that refuses reads `not-installed`. WHAT THIS DOES NOT CHECK: that a feature is
+leaves the block out of the order. A bundle that refuses reads `not-installed` with its reason. WHAT THIS DOES NOT CHECK: that a feature is
 the order's own, which the reader that fills the argument is to hold, or that a note is true.
 THE RETURN SCHEMA (TOOL-dFurnishedOrders-19): every order carries `### return-schema`, the JSON Schema of its own
 return, `roles_lib.render_return_schema(role, rows, kit_dir)` as one fenced `json` line, so the task-sha covers it. Each
@@ -968,8 +979,8 @@ asking for a reseed; a doc of neither shape refuses.
 
 **The method slices** (TOOL-dFurnishedOrders-8). A role carries no list of whole protocol documents: its
 `slices` key names the protocol sections its body cites, each by the section tag `doc.<name>#<seg>` the
-playbook kit's `gov_tag.py where` resolves, and `roles_lib.resolve_slices` cuts each from its `## ` heading to
-the next one outside a fence. They render under `### Method slices`, as the policy key `instructions.slices`
+playbook kit's `gov_tag.py show` resolves, and `roles_lib.resolve_slices` hands the lines and the text of that tag's
+`section` row, so the tag index is the one cutter of a section (TOOL-dFurnishedOrders-29). They render under `### Method slices`, as the policy key `instructions.slices`
 says: `handed`, the default, puts each section's text there under
 `#### <tag> — <path>:<first line>-<last line>`; `pointer` puts one line per section naming its tag, its path and
 its lines. A role with no `slices` renders no such heading. Editing a sliced section, or adding a line above
@@ -1095,7 +1106,7 @@ table's `row-kind`, `row-text` and `note` render as one more line under its arm.
 `roles_lib.derive_repair_route`, and the refusal's own table answers its route: `repair-and-record` asks the producing
 build, `return` goes back to the producing item, or to the driver where the work order names none, and `ask` goes to
 the owner. The producing build is the one whose folder the `handed` key's path lies under, else the work order's
-own. With `--row <n> --id <ask id> --filed <date>` it prints instead the three backlog rows the unattended driver's
+own; a key naming a slug with no build README is refused before anything is written. With `--row <n> --id <ask id> --filed <date>` it prints instead the three backlog rows the unattended driver's
 `--repaired` files for that repair, rendered by the memory-tree kit's `backlog.py render --json`. The verb writes
 nothing.
 

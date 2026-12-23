@@ -159,12 +159,14 @@ SESSIONS_DIR = "sessions"
 NOTICES_DEFAULT = "none"
 NOTICE_CLASSES = ("security", "failure", "other")
 NOTICE_ADMITS = {"none": (), "security-and-failures": ("security", "failure"), "all": NOTICE_CLASSES}
-# The bracket the harness opens a returned result with, its injection guard's form in the group `names`.
-# ponytail: a guard list cut before its `.` keeps its last name as cut; a lead longer than RESULT_LEAD, or a
-# label saying the list was cut, is the way past it.
+# The bracket the harness opens a returned result with, its injection guard's form in the group `names`, the `.`
+# closing that list in `end`: unmatched, the list was cut at RESULT_LEAD (TOOL-dFurnishedOrders-29 S5).
 NOTICE_RE = re.compile(r"\s*\[harness: (?:subagent output matched instruction-shaped pattern\(s\): "
-                       r"(?P<names>.*?)(?:\.(?=\s|$)|$))?", re.S)
+                       r"(?P<names>.*?)(?:(?P<end>\.)(?=\s|$)|$))?", re.S)
+NOTICE_CUT = "truncated"
 RESULT_LEAD = 200
+# A line of a Workflow result's `logs` that carries an agent's bracket, behind the agent's own label (S4).
+LOG_NOTICE_RE = re.compile(r"\[(?P<label>[^\]\n]{1,200})\] (?=\[harness: )")
 RESULT_TAG_RE = re.compile(r"<result>(.{0,%d})" % RESULT_LEAD, re.S)
 
 
@@ -832,14 +834,19 @@ def derive_notices(text, value) -> list:
     """The harness notices opening `text`, the head of one returned result, as `(class, labels)` pairs, those
     `value` of the policy key `notices.record` admits (TOOL-dFurnishedOrders-3 S1, S2): the injection guard's
     match is `security`, labelled with the pattern names it lists; any other `[harness: ` bracket is `other`.
-    Nothing of the text is kept but those names, each through `_derive_label` or left out."""
+    Nothing of the text is kept but those names, each through `_derive_label` or left out. A list with no closing
+    `.` was cut, so its last name may be half a name: it is left out and the label NOTICE_CUT closes the list
+    (TOOL-dFurnishedOrders-29 S5)."""
     m = NOTICE_RE.match(text) if NOTICE_ADMITS[value] else None
     if m is None:
         return []
     if m.group("names") is None:
         pair = ("other", ())
     else:
-        pair = ("security", tuple(filter(None, map(_derive_label, re.split(r",\s*", m.group("names"))))))
+        names = re.split(r",\s*", m.group("names"))
+        if m.group("end") is None:
+            names[-1] = NOTICE_CUT
+        pair = ("security", tuple(filter(None, map(_derive_label, names))))
     return [pair] if pair[0] in NOTICE_ADMITS[value] else []
 
 
@@ -1064,7 +1071,7 @@ def _derive_agent_ids(items) -> set:
 def build_notice_rows(items) -> list:
     """`(t, src, tool_use_id or None, class, labels)` per notice among the compact `items`, in event order. One a
     tool result opened with counts only where the call was an agent's, since any other tool's output is
-    quoted text; a pair repeated for one call, or for none, within one file is kept once, since a
+    quoted text; a pair repeated for one call, or for none, by one `src` within one file is kept once, since a
     notification is queued, attached and delivered, and the servers' state is attached again and again."""
     agents = _derive_agent_ids(items)
     out, seen = [], set()
@@ -1073,8 +1080,8 @@ def build_notice_rows(items) -> list:
         if on_result and tid not in agents:
             continue
         for cls, labels in pairs:
-            if (file_no, tid, cls, labels) not in seen:
-                seen.add((file_no, tid, cls, labels))
+            if (file_no, src, tid, cls, labels) not in seen:
+                seen.add((file_no, src, tid, cls, labels))
                 out.append((t, src, tid, cls, labels))
     return out
 
@@ -1231,7 +1238,7 @@ def extract_session(tree: SessionTree, attribution="given", slugs=(), notices=NO
         items.append((first_t[file_no], file_no, 0, 0, "agent",
                       (src, _derive_label(meta.get("agentType")), _derive_int(meta.get("spawnDepth")))))
     present = set()
-    for path in tree.workflows:
+    for flow_no, path in enumerate(tree.workflows, len(files)):
         present.add(path.stem)
         flow = _read_json_file(path, cov)
         if flow is None:
@@ -1249,6 +1256,14 @@ def extract_session(tree: SessionTree, attribution="given", slugs=(), notices=NO
                        "agents": _derive_int(flow.get("agentCount")),
                        "tool_calls": _derive_int(flow.get("totalToolCalls")),
                        "tokens": _derive_int(flow.get("totalTokens"))}))
+        # TOOL-dFurnishedOrders-29 S4: an agent's return a harness brings back is logged behind the agent's label.
+        logs = flow.get("logs")
+        for line_no, line in enumerate(logs if isinstance(logs, list) else []):
+            m = LOG_NOTICE_RE.match(line) if isinstance(line, str) else None
+            pairs = derive_notices(line[m.end():m.end() + RESULT_LEAD], notices) if m else []
+            if pairs:
+                items.append((t, flow_no, line_no, 0, "notice",
+                              (_derive_label(m.group("label")) or "workflow", None, False, pairs)))
     cov["wf_missing"] = len(wf_runs - present)
     return {"schema": SCHEMA, "sid": tree.sid, "attribution": attribution, "slugs": sorted(set(slugs)),
             "extracted_at": extracted_at,

@@ -7883,11 +7883,6 @@
       "file": "tools/roles/handoff.py"
     },
     {
-      "id": "check_batch_tasks",
-      "kind": "function",
-      "file": "tools/roles/handoff.py"
-    },
-    {
       "id": "check_bench",
       "kind": "function",
       "file": "tools/codebase-map/house_index.py"
@@ -31870,7 +31865,7 @@
     {
       "id": "read_batch_units",
       "kind": "function",
-      "file": "tools/roles/handoff.py"
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "read_batched_answer",

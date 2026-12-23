@@ -16,7 +16,9 @@
  * THE RECORD. One JSON line per decision in `<git common dir>/gov/answered-calls/<session_id>.jsonl`, which
  * `roles_lib.read_answered_calls` reads. A throw is a `hook-failed` line: below CLI 2.1.295, where a rule on an ungated
  * tool stays open when its hook fails, or where `AI_AGENT` names no version, the call then runs; from 2.1.295 the hook
- * exits 1 and `runtime.hook-failure` decides.
+ * exits 1 and `runtime.hook-failure` decides. An install with no hooks kit is no failure of this hook: nothing is
+ * judged or recorded, one stderr line names the kit, and the call runs (TOOL-dFurnishedOrders-29 S20). A
+ * `scratch-guard.js` that is there and does not load is one.
  *
  * Lines are 1-based and inclusive, counted over the LF-folded bytes, and a blob is the first 12 hex digits of the git
  * blob id of the same bytes, `spawn-guard.js`'s `deriveBlobId`, so a read and a handed key count one way on every
@@ -274,7 +276,14 @@ function checkAnsweredCall(data, env) {
   let top = null
   let mark = { role: type, item: null }
   try {
-    const sg = loadScratchGuard()
+    let sg
+    try {
+      sg = loadScratchGuard()
+    } catch (e) {
+      // Only the resolver's own refusal carries `receipt`; a guard that was found and threw does not.
+      if (!e || !e.receipt) throw e
+      return { exit: 0, text: `answered-calls: ${e.message}, so no call is judged\n` }
+    }
     top = sg.resolveRoleRoot(data.cwd, env)
     if (!top) return run
     const index = sg.loadRoleIndex(top)

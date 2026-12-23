@@ -1262,19 +1262,22 @@ def check_agent_root_arms(state, roles):
 #: heading of its own, so a cut at every heading line ends the first early.
 FIXTURE_GUIDE = ("# Guide\n\n## One\n\nFirst line.\n\n### Inner\n\n```\n## not a heading\n```\n\nLast line.\n\n"
                  "## Two\n\nThe second section.\n")
-#: Its stand-in for the playbook kit's resolver: `where <tag> --json` over the guide's two sections, as
-#: `gov_tag.py` prints them, exit 1 on any other tag.
-FIXTURE_RESOLVER = ('import json, sys\nrow = {"doc.guide#one": 3, "doc.guide#two": 15}.get(sys.argv[2])\n'
-                    'print(json.dumps([{"path": "mem/guides/GUIDE.md", "line": row}] if row else []))\n'
-                    'sys.exit(0 if row else 1)\n')
+#: Its stand-in for the playbook kit's resolver: `show <tag> --json` over the guide's two sections, their extents
+#: typed here as the tag index derives them, one `section` row each as `gov_tag.py` prints it, exit 1 on any other tag.
+FIXTURE_RESOLVER = ('import json, sys\ntag, path = sys.argv[2], "mem/guides/GUIDE.md"\n'
+                    'lo, hi = {"doc.guide#one": (3, 14), "doc.guide#two": (15, 17)}.get(tag, (0, 0))\n'
+                    'text = "\\n".join(open(path, encoding="utf-8").read().split("\\n")[lo - 1:hi])\n'
+                    'print(json.dumps([{"tag": tag, "kind": "section", "path": path, "line": lo, "end_line": hi, '
+                    '"text": text}] if lo else []))\n'
+                    'sys.exit(0 if lo else 1)\n')
 
 
 def check_slices_arm(state, roles):
     """Arm 4's slice half (TOOL-dFurnishedOrders-8 S7, AC1, AC2, AC8): `r-one` declares the guide's first section.
-    Under `handed` the file closes with `### Facts` then `### Method slices`, the section cut at the next unfenced
-    heading, its own heading demoted and its fenced line untouched; under `pointer`, with the one line naming tag,
+    Under `handed` the file closes with `### Facts` then `### Method slices`, the section the resolver's row holds
+    whole, its own heading demoted and its fenced line untouched; under `pointer`, with the one line naming tag,
     path and lines; `r-two`, declaring none, carries no such heading; and a tag no section answers refuses the
-    render naming the role and the tag. Staged by cutting at every heading line, the `handed` half reds. The
+    render naming the role and the tag. Staged by re-cutting the row at every heading line, the `handed` half reds. The
     resolver is a stand-in; the real one is observed by the adopter self-test's arm 56."""
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)

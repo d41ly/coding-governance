@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runnable check for answered-calls.js, the roles kit's PreToolUse hook on Read, Grep and Bash that refuses, warns on
 # or records a role agent's call its work order already answers (TOOL-dFurnishedOrders-6). Labels name that unit's
-# criteria, an `FO23` label those of TOOL-dFurnishedOrders-23 and an `FO32` one those of TOOL-dFurnishedOrders-32. Run: bash answered-calls.test.sh, from any directory   (exit 0 = all pass)
+# criteria, an `FO23` label those of TOOL-dFurnishedOrders-23, and an `FO29` or `FO32` one likewise. Run: bash answered-calls.test.sh, from any directory   (exit 0 = all pass)
 #
 # Every arm pipes one payload to a COPY of the hook in a fixture repository holding copies of the hooks and policy kits
 # it reads, since the policy value is the landed revision's of the repository the call is made in. The work order is an
@@ -15,7 +15,8 @@
 # The staged breaks the close observes RED: `deriveAnswer` keying its exemption on `verifies` again, each class under an
 # `input:` prefix, under which every FO23 subject row and the FO23 floor row red; `deriveAnswer` exempting every member
 # of a group, under which each FO32 refused row reds; and `checkAnsweredRange` answering every read of a handed path,
-# under which the AC3 partial row reds.
+# under which the AC3 partial row reds; and `checkAnsweredCall` letting the loader's throw through to its catch, under
+# which the FO29 row of a tree with no hooks kit reds.
 set -u
 HERE=.; [[ $0 == */* ]] && HERE=${0%/*}
 HERE="$(cd "$HERE" && pwd)"
@@ -421,12 +422,23 @@ write_order gov-builder $'### Method slices\n\n- `doc.guide#ten` — `GUIDE.md` 
 run_call gov-builder Read "$GUIDE"
 check_call "AC7: ...and the pointer form answers nothing" 0 - -
 
+# ---- FO29 AC15: with no hooks kit in the tree the read runs under a version that fails closed, one stderr line naming
+# the kit; a guard that is there and throws on load is still a failure, exit 1. Last, since it takes the kit away.
+CLI=claude-code_2-1-308_agent
+printf 'throw new Error("planted")\n' > "$R/kits/hooks/scratch-guard.js"
+run_call gov-builder Read "$READ23"
+check_call "FO29 AC15: a scratch-guard.js that throws on load is a hook failure" 1 - 'hook-failed — planted'
+rm -rf "$R/kits/hooks"
+run_call gov-builder Read "$READ23"
+[[ $ERR != *$'\n'* ]] || ERR="more than one line"
+check_call "FO29 AC15: a tree with no hooks kit judges nothing and names it" 0 - 'answered-calls: no hooks kit'
+
 n=$((pass+fail))
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count: one per typed check_call, the three FO23 AC3 shapes, AC8's
 # and the FO23 floor's. The FO23 pairs and FO32 groups are not in it: the index sets their count, and that floor row
 # holds them.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=25
+FLOOR_ASSERTIONS=27
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

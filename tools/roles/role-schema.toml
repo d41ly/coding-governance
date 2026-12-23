@@ -166,7 +166,7 @@ shape = "int"
 required = "every"
 
 # `slices` (TOOL-dFurnishedOrders-8 S1): the protocol sections the role is handed, comma-separated, each the
-# section tag `doc.<name>#<seg>` of one `##` section of a document, which the playbook kit's `gov_tag.py where`
+# section tag `doc.<name>#<seg>` of one `##` section of a document, which the playbook kit's `gov_tag.py show`
 # resolves. Declared by the sections the body cites by name; `instructions.slices` says whether their text or a
 # pointer renders. Read through roles_lib.parse_role_slices, graded by R3.
 [[field]]

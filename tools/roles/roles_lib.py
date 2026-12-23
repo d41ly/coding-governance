@@ -152,9 +152,11 @@ MARKER_RE = re.compile(r"^<!-- gov:handoff role=(?P<role>\S+) build=(?P<build>\S
 #: spells it again, as a kit imports no sibling kit. A text's fact lines are read only on the lines
 #: `read_unfenced_lines` yields, so a fact line quoted inside handed content is content (TOOL-dBoundRoles-38 S4).
 #: The optional ` stale=<source path>@<blob12>`, or `@absent`, marks a claimed record a cited source of which moved
-#: after it (TOOL-dFurnishedOrders-1 S6); a source path may hold a space, where a key may not.
+#: after it (TOOL-dFurnishedOrders-1 S6); a source path may hold a space, where a key may not. ` stale=unchecked`,
+#: FACT_UNCHECKED, marks a claimed record nothing checked for one (TOOL-dFurnishedOrders-29 S23).
+FACT_UNCHECKED = "unchecked"
 FACT_RE = re.compile(r"^<!-- gov:fact key=(?P<key>\S+) class=(?P<class>witnessed|decided|claimed)"
-                     r"(?: stale=(?P<stale>.+@(?:[0-9a-f]{12}|absent)))? -->$", re.M)
+                     r"(?: stale=(?P<stale>.+@(?:[0-9a-f]{12}|absent)|unchecked))? -->$", re.M)
 #: An anchor (TOOL-dBoundRoles-24 S1): a backticked span whose text opens with a fact-key prefix `derive_fact_key`
 #: writes, `blob:`, `record:` or `cmd:`, its text the group `span`. The group `key` is set only where the span is a
 #: whole key of its form, `blob:<path>@<12 hex>:<lo>-<hi>`, `record:<id>@<12 hex>` or `cmd:<12 hex>:<12 hex>`; a
@@ -489,6 +491,13 @@ RETURN_LINE_RE = re.compile(r"^(%s):[ \t]*(.*?)[ \t]*$" % RETURN_NAME_RE.pattern
 #: section and its three answers. A rendered `## Return` names the first field's rows by `ESTABLISHES_WORDS`.
 ESTABLISHES_FIELD, ESTABLISHES_HEAD = "establishes", "Establishes"
 UPSTREAM_FIELD, UPSTREAM_HEAD = "upstream", "Upstream"
+#: The `reads` key of the work order a prompt writer frames, one `### <key>:<unit id>` block per unit of a batch; the
+#: framing fields its return carries, each `(return field, block key)`; and the field a batch's return answers its
+#: units in (TOOL-dFurnishedOrders-2 S4), which `render_return_schema` shapes over the units.
+WORK_ORDER_KEY = "input:work-order"
+FRAMING_FIELDS = (("job", "framing:job"), ("population", "framing:population"), ("added", "framing:added"),
+                  ("nostop", "framing:no-stop"))
+TASKS_FIELD = "tasks"
 ESTABLISH_KINDS = ("seam", "criterion", "interface", "fork", "finding", "repair")
 UPSTREAM_ANSWERS = ("used", "bypassed", "not-applicable")
 ROW_SEP = " · "
@@ -1212,7 +1221,7 @@ ATTENDANCE_KEY, ASK_LIVE, ATTENDANCE_BOUND = "attendance", "ask-live", 120
 TURNS_BOUND = 10
 
 
-def derive_attended(root, session=None, build=None, since=None):
+def derive_attended(root, session=None, build=None, since=None, transcripts=None):
     """`(attended, source)`, whether the owner attends the repository at `root` (TOOL-dFurnishedOrders-16 S1), the one
     site that says so. The posture is read first: with `build`, the word the runtime kit's `lifecycle.py attendance
     --build <build>` prints, that build's newest override in force, else the policy value; with no `build` or no runtime
@@ -1231,6 +1240,9 @@ def derive_attended(root, session=None, build=None, since=None):
     and the source ends ` (<n> unparsed)`. Turns that cannot be read are away here, source `away: unread since <since>:
     <why>` (TOOL-dFurnishedOrders-28): inside a run a held question has no reader and no deadline, so the hold is the
     stall. A posture that cannot be read still attends.
+
+    `transcripts` is the projects folder the turns are read under in place of Claude Code's own
+    (TOOL-dFurnishedOrders-29 S29), so a fixture reads the transcripts it planted and no live session's.
 
     WHAT THIS DOES NOT CHECK: that the owner still sits at the session his newest turn opened, however old it is; and,
     with no `since`, that the turn is not the prompt that launched an unattended run."""
@@ -1284,7 +1296,8 @@ def derive_attended(root, session=None, build=None, since=None):
             start = None if since is None else datetime.datetime.fromisoformat(since)
             if start and start.tzinfo is None:
                 raise RolesError("the run's start %s names no zone" % since)
-            turns = run_posture_reader(TURNS_BOUND, "runlog", "runlog.py", "turns", "--session=%s" % session)
+            turns = run_posture_reader(TURNS_BOUND, "runlog", "runlog.py", "turns", "--session=%s" % session,
+                                       *(["--transcripts=%s" % transcripts] if transcripts else ()))
             if not all(re.fullmatch(r"\S+ (?:owner \S+|keepalive)", line) for line in turns):
                 raise RolesError("runlog.py turns printed a line outside its grammar")
         except (RolesError, LookupError, ValueError) as exc:
@@ -1756,8 +1769,8 @@ def check_rule_tags(charter, value):
     return defects, notes
 
 
-#: Each `(kit, root, tag)` the resolver was asked this process, mapped to `(path, line)`, or to the line saying
-#: why it answers no place, so a tag two roles name costs one run.
+#: Each `(kit, root, tag)` the resolver was asked this process, mapped to `(path, line, end line, text)`, or to the
+#: line saying why it answers no section, so a tag two roles name costs one run.
 _SLICE_ROWS = {}
 
 
@@ -1767,9 +1780,10 @@ def parse_role_slices(value):
 
 
 def read_slice_rows(root, tags, kit):
-    """`{tag: (path, line)}` of `tags`, or `{tag: <why it has none>}`, each what the playbook kit at `kit` prints
-    for `gov_tag.py where <tag> --json` run in `root`, once per process. The first run goes alone, since it may
-    build the tag index the rest read; the rest run side by side, each a read of about three seconds."""
+    """`{tag: (path, line, end line, text)}` of `tags`, or `{tag: <why it has none>}`, each the one `section` row of
+    that tag the playbook kit at `kit` prints for `gov_tag.py show <tag> --json` run in `root`, once per process, so
+    the tag index is the one cutter of a section (TOOL-dFurnishedOrders-29 S15). The first run goes alone, since it
+    may build the index the rest read; the rest run side by side, each a read of about three seconds."""
     import concurrent.futures
     import os
     import subprocess
@@ -1777,37 +1791,37 @@ def read_slice_rows(root, tags, kit):
     base = (str(kit), pathlib.Path(root).absolute().as_posix())
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
 
-    def run_where(tag):
+    def run_show(tag):
         try:
-            p = subprocess.run([sys.executable, str(pathlib.Path(kit) / "gov_tag.py"), "where", tag, "--json"],
+            p = subprocess.run([sys.executable, str(pathlib.Path(kit) / "gov_tag.py"), "show", tag, "--json"],
                                cwd=str(root), capture_output=True, encoding="utf-8", errors="replace",
                                stdin=subprocess.DEVNULL, env=env, timeout=600)
         except (OSError, subprocess.TimeoutExpired) as exc:
             return "the tag resolver did not run: %s" % exc
         said = [ln for ln in (p.stderr or "").splitlines() if ln.strip()]
         try:
-            hits = json.loads(p.stdout)
-            places = [(str(h["path"]), int(h["line"])) for h in hits]
+            places = [(str(h["path"]), int(h["line"]), int(h["end_line"]), str(h["text"]))
+                      for h in json.loads(p.stdout) if (h["tag"], h["kind"]) == (tag, "section")]
         except (ValueError, KeyError, TypeError):
-            return said[-1] if said else "gov_tag.py where exited %d printing no place" % p.returncode
+            return said[-1] if said else "gov_tag.py show exited %d printing no row" % p.returncode
         if len(places) != 1:
             return "it resolves to %d places" % len(places) if places else "it resolves to no section"
         return places[0]
 
     want = [t for t in dict.fromkeys(tags) if base + (t,) not in _SLICE_ROWS]
     if want:
-        _SLICE_ROWS[base + (want[0],)] = run_where(want[0])
+        _SLICE_ROWS[base + (want[0],)] = run_show(want[0])
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
-            for tag, row in zip(want[1:], pool.map(run_where, want[1:])):
+            for tag, row in zip(want[1:], pool.map(run_show, want[1:])):
                 _SLICE_ROWS[base + (tag,)] = row
     return {t: _SLICE_ROWS[base + (t,)] for t in tags}
 
 
 def check_slices(root, entries, kit_dir=None):
     """`(slices, defects, notes)` of the `slices` entries `entries` of one role (TOOL-dFurnishedOrders-8 S2, S6),
-    each slice `(tag, path, lo, hi, text)` in declaration order: the `##` section the tag resolves to, `lo` its
-    heading's line, `hi` the line before the next unfenced `## ` heading or the file's last, and `text` the lines
-    after the heading, its blank edges and the document's own envelope lines left out. An entry that is no
+    each slice `(tag, path, lo, hi, text)` in declaration order: the `##` section the tag resolves to, `lo` and `hi`
+    its row's first and last line in the tag index, `read_slice_rows`', and `text` that row's text after the heading,
+    its blank edges and the document's own envelope lines left out. An entry that is no
     `doc.<name>#<seg>` tag, is named twice, or resolves to no one section is one defect. Two cases are no defect
     and one note each, the slice's `path` None and its `text` why: no playbook kit holds `gov_tag.py`, found from
     `kit_dir`, this file's directory unless given; and the document registry names the tag's document at a path
@@ -1852,17 +1866,14 @@ def check_slices(root, entries, kit_dir=None):
         if isinstance(places[tag], str):
             defects.append("slices entry '%s' does not resolve: %s" % (tag, places[tag]))
             continue
-        path, lo = places[tag]
-        lines = load_text(root / path).split("\n")
-        lines = lines[:-1] if lines[-1] == "" else lines   # the file's last newline ends a line and opens none
-        body = next((body for _head, n, body in parse_sections(lines) if n == lo), None)
-        if body is None:
+        path, lo, hi, text = places[tag]
+        head, _, text = text.replace("\r\n", "\n").partition("\n")
+        if not head.startswith("## "):
             defects.append("slices entry '%s' resolves to %s:%d, which opens no ## section" % (tag, path, lo))
             continue
-        text = "\n".join(body)
         cut = {n for n, *_ in read_envelopes(text)}
-        text = "\n".join(ln for n, ln in enumerate(body, 1) if n not in cut).strip("\n")
-        slices.append((tag, path, lo, lo + len(body), text))
+        text = "\n".join(ln for n, ln in enumerate(text.split("\n"), 1) if n not in cut).strip("\n")
+        slices.append((tag, path, lo, hi, text))
     return slices, defects, notes
 
 
@@ -2525,7 +2536,9 @@ def check_return(role, text, root=None, work_order=None):
     `establishes`, `read_establishes`' of the reply, each row graded by `check_establishes_rows`. Where the work
     order hands rows, `read_upstream_rows`', the return answers them in `upstream`, `read_upstream_answers`' of the
     reply, graded by `check_upstream_answers`, one defect naming the class and the row, on every edge alike. A
-    return with no JSON holds both as its `## Establishes` and `## Upstream` sections.
+    return with no JSON holds both as its `## Establishes` and `## Upstream` sections. Where the work order frames a
+    batch, `read_batch_units`', the return's `tasks` is graded over its units the same way, a missing `tasks` as one
+    that drops them all; an arm's return owes none (TOOL-dFurnishedOrders-29 S13).
 
     With `work_order` given, a `list` field longer than the bound the work order's return contract states
     for it, `read_return_bounds`' read of that file under `root`, is a defect naming the field and the
@@ -2615,7 +2628,17 @@ def check_return(role, text, root=None, work_order=None):
         defects += check_establishes_rows(obj[ESTABLISHES_FIELD])
     if rows:
         defects += check_upstream_answers(role, rows, obj.get(UPSTREAM_FIELD, []))
+    units = [] if armed or work_order is None else read_batch_units(read_work_order_text(root, work_order) or "")
+    if units and isinstance(obj.get(TASKS_FIELD, []), list):   # any other value is a `check_return_value` defect
+        defects += check_upstream_answers(role, units, obj.get(TASKS_FIELD, []), TASKS_FIELD)
     return defects
+
+
+def read_batch_units(text):
+    """The unit ids of the batch the prompt writer's task `text` frames (TOOL-dFurnishedOrders-2 S4), in order: one per
+    `### input:work-order:<unit id>` head outside every fence; `[]` for a task framing one unit."""
+    head = "### %s:" % WORK_ORDER_KEY
+    return [line.rstrip()[len(head):] for _n, line in read_unfenced_lines(text) if line and line.startswith(head)]
 
 
 def read_return_section(text, heading):
@@ -2676,31 +2699,36 @@ def check_establishes_rows(rows):
     return defects
 
 
-def check_upstream_answers(role, rows, answers):
+def check_upstream_answers(role, rows, answers, field=UPSTREAM_FIELD):
     """The defect lines of a return's `upstream` value against the ids `rows` its work order handed
     (TOOL-dFurnishedOrders-19 S5): `[]` where the `upstream` property of the shared member of
     `render_return_schema`'s schema for them admits it, else `upstream · <class> · <id>` per failure in the loop kit's five classes, `dropped` a handed id with
     no answer, `doubled` one answered twice, `invented` an answered id that was not handed, `bad-answer` an answer off
-    `UPSTREAM_ANSWERS` and `no-reason` an empty reason; and the evaluator's own lines where no class names one."""
-    shared = render_return_schema(role, rows)["allOf"][0]
-    failures = check_return_schema(shared["properties"][UPSTREAM_FIELD], answers)
+    `UPSTREAM_ANSWERS` and `no-reason` an empty reason; and the evaluator's own lines where no class names one.
+
+    With `field` `TASKS_FIELD`, a batch's `tasks` against its units `rows`, joined on `unit` (TOOL-dFurnishedOrders-29
+    S13): `tasks · <class> · <unit>` in the first three classes, else the evaluator's own lines, which name a framing
+    field an entry lacks or leaves empty."""
+    batch = field == TASKS_FIELD
+    shared = render_return_schema(role, () if batch else rows, units=rows if batch else ())["allOf"][0]
+    failures = check_return_schema(shared["properties"][field], answers)
     if not failures:
         return []
-    given = {}
+    given, key = {}, "unit" if batch else "id"
     for a in answers if isinstance(answers, list) else []:
-        if isinstance(a, dict) and isinstance(a.get("id"), str):
-            given.setdefault(a["id"], []).append(a)
+        if isinstance(a, dict) and isinstance(a.get(key), str):
+            given.setdefault(a[key], []).append(a)
     named = [("dropped", r) for r in rows if r not in given] \
         + [("doubled", r) for r in rows if len(given.get(r, ())) > 1] + [("invented", r) for r in given if r not in rows]
-    for r in rows:
+    for r in () if batch else rows:
         if len(given.get(r, ())) == 1:
             named += [("bad-answer", r)] if given[r][0].get("answer") not in UPSTREAM_ANSWERS else \
                 [("no-reason", r)] if not given[r][0].get("reason") else []
-    return [ROW_SEP.join((UPSTREAM_FIELD, cls, r)) for cls, r in named] \
-        or ["%s — %s" % (UPSTREAM_FIELD, line) for line in failures]
+    return [ROW_SEP.join((field, cls, r)) for cls, r in named] \
+        or ["%s — %s" % (field, line) for line in failures]
 
 
-def render_return_schema(role, rows, kit_dir=None):
+def render_return_schema(role, rows, kit_dir=None, units=()):
     """The JSON Schema of one work order's return (TOOL-dFurnishedOrders-19 S4), `{"allOf": [<shared>], "anyOf":
     [<template>, <arm>...]}`, one branch per outcome (TOOL-dFurnishedOrders-24 S1). The template's branch requires each
     field of the role's own template that is not optional, each typed by `RETURN_TYPE_SCHEMAS`, a closed set an `enum`;
@@ -2708,8 +2736,11 @@ def render_return_schema(role, rows, kit_dir=None):
 
     The shared member holds what every outcome carries, `load_return_fields`' fields, `establishes` an array of
     `ROW_PATTERN` strings; and, with `rows`, the ids the order hands, an `upstream` array answering each once: the ids
-    are the one `enum`, the array is as long as they are at most, and it contains each. `role` is a slot of the
-    catalogue at `kit_dir`, this file's folder when None. It emits only `SCHEMA_KEYWORDS`.
+    are the one `enum`, the array is as long as they are at most, and it contains each. With `units`, the batch a
+    prompt writer's order frames, `tasks` is shaped over them the same way, each entry holding `job` and `nostop` and
+    no empty framing field, and required on the role's own branch alone, so a refusal owes none
+    (TOOL-dFurnishedOrders-29 S13). `role` is a slot of the catalogue at `kit_dir`, this file's folder when None. It
+    emits only `SCHEMA_KEYWORDS`.
 
     WHAT IT DOES NOT STATE: an arm field's value set, an `actor` or a `kind`, which `check_return_arm` alone grades,
     nor a field no branch names, which is `check_return`'s to refuse."""
@@ -2731,6 +2762,14 @@ def render_return_schema(role, rows, kit_dir=None):
                       "properties": {"id": {"enum": list(rows)}, "answer": {"enum": list(UPSTREAM_ANSWERS)},
                                      "reason": {"type": "string", "minLength": 1}}},
             "allOf": [{"contains": {"properties": {"id": {"const": r}}}} for r in rows]}
+    if units:
+        own["required"].append(TASKS_FIELD)
+        shared["properties"][TASKS_FIELD] = {
+            "type": "array", "maxItems": len(units),
+            "items": {"type": "object", "required": ["unit", "job", "nostop"],
+                      "properties": {"unit": {"enum": list(units)}, **{
+                          name: {"type": "string", "pattern": r"\S"} for name, _head in FRAMING_FIELDS}}},
+            "allOf": [{"contains": {"properties": {"unit": {"const": u}}}} for u in units]}
     arms = [{"type": "object", "required": ["outcome"] + table["fields"],
              "properties": {"outcome": {"const": table["outcome"]},
                             **{f: {"type": "string", "minLength": 1} for f in table["fields"]}}}
@@ -2974,11 +3013,12 @@ CONTRADICTION_KEY = "roles.on-contradiction"
 CONTRADICTION_ACTORS = {"repair-and-record": "build", "return": "producer", "ask": "owner"}
 
 
-def derive_repair_producer(key, memory_root, build):
+def derive_repair_producer(key, root, memory_root, build):
     """The build whose record holds the fact of `key` (TOOL-dFurnishedOrders-7 S5): the `<slug>` of a `blob:` or
     `record:` key whose path lies under `<memory_root>/builds/<slug>/`, else `build`, the work order's own, whose
-    executor cut and handed it. RolesError naming the segment where it is no slug, since an agent wrote the key and
-    the slug becomes a path."""
+    executor cut and handed it. RolesError naming the segment where it is no slug, or names no build of the repository
+    at `root`, one with no README (TOOL-dFurnishedOrders-29 S28), since an agent wrote the key and the slug becomes a
+    path."""
     form, _, rest = key.partition(":")
     under = memory_root.strip("/") + "/builds/"
     path = rest.rsplit("@", 1)[0]
@@ -2987,6 +3027,8 @@ def derive_repair_producer(key, memory_root, build):
     slug = path[len(under):].split("/", 1)[0]
     if not SLUG_RE.match(slug):
         raise RolesError("handed — %s names the build %s, which is no slug" % (key, json.dumps(slug)))
+    if not (pathlib.Path(root) / under / slug / "README.md").is_file():
+        raise RolesError("handed — %s names the build %s, which has no %s%s/README.md" % (key, slug, under, slug))
     return slug
 
 
@@ -3049,8 +3091,8 @@ def derive_slot_cut(rows, cap, rest, tail=()):
 def run_slot_reader(argv, root, bound, refusal=None, program=None, stdin=None):
     """`(text, why)` of one slot's reader, `argv` a script and its arguments, run by `program`, this python for None, at
     `root` with every `GIT_` variable left out, stdin holding the text `stdin` or closed for None, and UTF-8 forced on
-    its output: `text` its stdout, `why` None on exit 0, else its
-    last stderr line, else `exit <n>`; `<script> passed its <bound> s bound` for a run cut off, and the error of one
+    its output: `text` its stdout, `why` None on exit 0, else its last stderr line, else `<script> exited <n>`
+    (TOOL-dFurnishedOrders-29 S24); `<script> passed its <bound> s bound` for a run cut off, and the error of one
     that did not start. It never raises for the reader, so a slot always renders a state, but where `refusal` is given:
     an exit 1 then raises RolesError, `<refusal>: <the reader's last line>`, its stdout read where stderr is empty."""
     import os
@@ -3058,20 +3100,22 @@ def run_slot_reader(argv, root, bound, refusal=None, program=None, stdin=None):
     import sys
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env["PYTHONIOENCODING"] = "utf-8"
+    name = pathlib.Path(argv[0]).name
     try:
         r = subprocess.run([program or sys.executable, *map(str, argv)], cwd=str(root), env=env, capture_output=True,
                            encoding="utf-8", errors="replace", timeout=bound,
                            **({"stdin": subprocess.DEVNULL} if stdin is None else {"input": stdin}))
     except subprocess.TimeoutExpired:
-        return "", "%s passed its %s s bound" % (pathlib.Path(argv[0]).name, bound)
+        return "", "%s passed its %s s bound" % (name, bound)
     except OSError as exc:
         return "", str(exc).split("\n")[0]
     if r.returncode == 0:
         return r.stdout, None
+    silent = ["%s exited %d" % (name, r.returncode)]
     if refusal is not None and r.returncode == 1:
-        said = [ln for ln in (r.stderr if r.stderr.strip() else r.stdout).splitlines() if ln.strip()] or ["exit 1"]
+        said = [ln for ln in (r.stderr if r.stderr.strip() else r.stdout).splitlines() if ln.strip()] or silent
         raise RolesError("%s: %s" % (refusal, said[-1].strip()))
-    return r.stdout, ([ln for ln in r.stderr.splitlines() if ln.strip()] or ["exit %d" % r.returncode])[-1].strip()
+    return r.stdout, ([ln for ln in r.stderr.splitlines() if ln.strip()] or silent)[-1].strip()
 
 
 def read_slot_setting(key, root, fallback, notes):
@@ -3101,10 +3145,10 @@ def render_memory_slot(reads):
 
 def render_code_notes_slot(rows, rest):
     """The `### code-notes` slot (TOOL-dFurnishedOrders-11 S2): `rows`, one line per note, cut at CODE_NOTES_BYTES with
-    `rest` naming where the others are read; `searched-empty` for no row, and `not-installed` for None, no source."""
+    `rest` naming where the others are read; `searched-empty` for no row, and `not-installed` for None, `rest` then
+    why its source did not answer (TOOL-dFurnishedOrders-29 S24), empty where it has none."""
     if rows is None:
-        return render_slot("code-notes", "not-installed",
-                           "no code-notes source; the tag's bundle fills this slot")
+        return render_slot("code-notes", "not-installed", rest or "no code-notes source; the tag's bundle fills this slot")
     return render_slot("code-notes", "filled" if rows else "searched-empty", derive_slot_cut(rows, CODE_NOTES_BYTES, rest))
 
 
@@ -3179,11 +3223,13 @@ def render_legacy_slot(root, seed, notes=None):
     return render_slot("legacy", "filled", derive_slot_cut(rows, cap, rest, tail))
 
 
-def derive_role_set(value, roles):
+def derive_role_set(value, roles, notes=None):
     """The slots a role-set policy value names, a frozenset (TOOL-dFurnishedOrders-12 S1): a ROLE_SETS row for
     `structural-roles` and `working-roles`, each role whose `acts-as` is `item` for `every-role`, none for `owner-only`.
-    `roles` is the catalogue in the shape `load_roles` returns. RolesError naming any other value, or each slot of the
-    row `roles` does not hold, so a renamed role never drops out of its set without a word."""
+    `roles` is the catalogue in the shape `load_roles` returns, the composition's in a render. RolesError naming any
+    other value. A slot of the row `roles` does not hold is left out with one line in `notes`, once a render
+    (TOOL-dFurnishedOrders-29 S25), so one role an adopter excluded refuses no order; `check_roles.py` reds on it
+    where `instructions.exclude` does not name it, so a renamed role never drops out of its set without a word."""
     if value == "owner-only":
         return frozenset()
     if value == "every-role":
@@ -3191,16 +3237,18 @@ def derive_role_set(value, roles):
     if value not in ROLE_SETS:
         raise RolesError("the role set %r is none of %s, every-role, owner-only" % (value, ", ".join(ROLE_SETS)))
     absent = [slot for slot in ROLE_SETS[value] if slot not in roles]
-    if absent:
-        raise RolesError("the role set %s names %s, which no role file holds" % (value, ", ".join(absent)))
-    return frozenset(ROLE_SETS[value])
+    line = "the role set %s names %s, which the composed roles do not hold, so the set goes without it" % (value, ", ".join(absent))
+    if absent and notes is not None and line not in notes:
+        notes.append(line)
+    return frozenset(ROLE_SETS[value]).difference(absent)
 
 
-def derive_map_unfolds(value, declared):
+def derive_map_unfolds(value, declared, root):
     """The namespaces the map slot spells out node by node (TOOL-dFurnishedOrders-12 S3), as `memory.map-unfold`'s
-    `value` says: `declared`, the item's own list, for `item-declared`; none for `none`; for `all` each `ns` of the
-    playbook kit's namespace registry in file order, or None, unarmed, where no registry resolves. RolesError for a
-    registry that is there and does not read, or for any other value."""
+    `value` says: `declared`, the item's own list, for `item-declared`; none for `none`; for `all` each `ns` the
+    playbook kit's `gov_tag.py namespaces --json` prints, run at `root` under MAP_BOUND_S, in the registry's order
+    (TOOL-dFurnishedOrders-29 S11), or None, unarmed, where no such kit resolves, or one str, why that verb did not
+    answer. RolesError for any other value."""
     if value == "item-declared":
         return list(declared or ())
     if value == "none":
@@ -3208,33 +3256,37 @@ def derive_map_unfolds(value, declared):
     if value != "all":
         raise RolesError("memory.map-unfold reads %r, none of item-declared, none, all" % (value,))
     try:
-        reg = resolve_kit_dir("playbook", "namespaces.toml", pathlib.Path(__file__).absolute().parent) / "namespaces.toml"
+        script = resolve_kit_dir("playbook", "gov_tag.py", pathlib.Path(__file__).absolute().parent) / "gov_tag.py"
     except LookupError:
         return None
+    text, why = run_slot_reader([script, "namespaces", "--json"], root, MAP_BOUND_S)
     try:
-        return [row["ns"] for row in tomllib.loads(reg.read_text(encoding="utf-8"))["namespace"]]
-    except (OSError, ValueError, KeyError, TypeError) as exc:
-        raise RolesError("memory.map-unfold = all: the namespace registry %s does not read: %r" % (reg.as_posix(), exc))
+        return why or [row["ns"] for row in json.loads(text)]
+    except (ValueError, KeyError, TypeError):
+        return "gov_tag.py namespaces printed no list of namespaces"
 
 
-def render_map_slot(root, role, declaration, notes=None):
+def render_map_slot(root, role, declaration, roles, notes=None):
     """`(block, fences)` of the `### map` slot of `role`'s work order (TOOL-dFurnishedOrders-12 S2 S4 S5), or None where
     it carries none: a role outside `derive_role_set` of `memory.project-map`, and under `structural-roles` an item
-    whose `declaration` reads any `map` but `base`. `declaration` is None for a work order that names no item.
+    whose `declaration` reads any `map` but `base`. `declaration` is None for a work order that names no item, and
+    `roles` is the render's composed catalogue.
 
     The memory-tree kit's `gov_map.py` prints the body: level 0, then level 1 of each unfold in order, in one handed
     fence, so no line of the map is read as a heading or an anchor of the order. `fences` is what the render's extents
     read, None with no handed content. An exit of 1 is that renderer's refusal and raises RolesError naming
     `memory.map-budget`, which only it applies. No renderer, any other failure or an empty output reads
-    `not-installed`, naming the unfolds the role would get."""
+    `not-installed`, naming the unfolds the role would get; so does an unfold list nobody could read, naming why."""
     asked = read_slot_setting("memory.project-map", root, "structural-roles", notes)
     here = pathlib.Path(__file__).absolute().parent
-    if role not in derive_role_set(asked, load_roles(here)):
+    if role not in derive_role_set(asked, roles, notes):
         return None
     if asked == "structural-roles" and declaration is not None and declaration.get("map") != "base":
         return None
     unfolds = derive_map_unfolds(read_slot_setting("memory.map-unfold", root, "item-declared", notes),
-                                 (declaration or {}).get("unfolds"))
+                                 (declaration or {}).get("unfolds"), root)
+    if isinstance(unfolds, str):
+        return render_slot("map", "not-installed", "memory.map-unfold = all: %s" % unfolds), None
     listed = "unarmed" if unfolds is None else ", ".join(unfolds) or "none"
     try:
         script = resolve_kit_dir("memory-tree", "gov_map.py", here) / "gov_map.py"
@@ -3259,52 +3311,46 @@ def render_map_slot(root, role, declaration, notes=None):
 
 def read_tracked_paths(root, paths):
     """The files HEAD tracks among `paths` of the repository at `root`, a directory standing for each file under it, in
-    the tree's order; None where git does not answer."""
-    import os
-    import subprocess
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-    try:
-        p = subprocess.run(["git", "-C", str(root), "ls-tree", "-r", "-z", "--name-only", "--full-tree", "HEAD", "--",
-                            *paths], capture_output=True, encoding="utf-8", errors="replace", env=env,
-                           stdin=subprocess.DEVNULL)
-    except OSError:
-        return None
-    return [f for f in p.stdout.split("\0") if f] if p.returncode == 0 else None
+    the tree's order; one str, why, where git does not answer within CODE_BOUND_S (TOOL-dFurnishedOrders-29 S24)."""
+    text, why = run_slot_reader(["ls-tree", "-r", "-z", "--name-only", "--full-tree", "HEAD", "--", *paths], root,
+                                CODE_BOUND_S, program="git")
+    return "git %s" % why if why else [f for f in text.split("\0") if f]
 
 
-def render_code_slot(root, role, read_seed, notes=None):
+def render_code_slot(root, role, read_seed, roles, notes=None):
     """The `### code` slot of `role`'s work order (TOOL-dFurnishedOrders-17), or None for a role outside
-    `derive_role_set` of `memory.code-roles`. `read_seed` is called only for a role inside it, and answers the paths the
+    `derive_role_set` of `memory.code-roles` over `roles`, the render's composed catalogue.
+    `read_seed` is called only for a role inside it, and answers the paths the
     item seeds, or one str, why there are none, which the slot then reads `not-installed` with.
 
     The playbook kit's `code_record.py neighbourhood` prints the rows around the definitions of the seed's files HEAD
     tracks; a seed path HEAD does not hold yet has no definition, and a seed of nothing else reads `searched-empty`, as
     does a seed the reader prints no row for. Rows are handed in CODE_RELATIONS' order, whole, within `memory.code-budget`,
     a `<n>k` of n times 1,024 bytes, the cut line naming the query that lists the rest. A line outside CODE_ROW_RE, a body
-    line among them, is never handed, and the last line counts them. No reader, or one that did not answer, reads
-    `not-installed`, with its reason in `notes`, and so does one that printed no row of the grammar. WHAT THIS DOES NOT
+    line among them, is never handed, and the last line counts them. No reader reads `not-installed`, its places looked
+    in `notes`; so do a git or a reader that did not answer, each naming why, and one that printed no row of the
+    grammar. WHAT THIS DOES NOT
     CHECK: that a row in the grammar is true."""
     asked = read_slot_setting("memory.code-roles", root, "every-role", notes)
     here = pathlib.Path(__file__).absolute().parent
-    if role not in derive_role_set(asked, load_roles(here)):
+    if role not in derive_role_set(asked, roles, notes):
         return None
     seed = read_seed()
     if isinstance(seed, str):
         return render_slot("code", "not-installed", seed)
-    text, held = "", read_tracked_paths(root, seed)
     try:
         script = resolve_kit_dir("playbook", "code_record.py", here) / "code_record.py"
     except LookupError as exc:
-        why = str(exc)
-    else:
-        if held == []:
-            return render_slot("code", "searched-empty")
-        held = held or seed
-        text, why = run_slot_reader([script, "neighbourhood", *held], root, CODE_BOUND_S)
-    if why:
         if notes is not None:
-            notes.append("the code slot is not filled: %s" % why)
+            notes.append("the code slot is not filled: %s" % exc)
         return render_slot("code", "not-installed", "no code_record.py answers (dTotalRecall's code record)")
+    held = read_tracked_paths(root, seed)
+    if held == []:
+        return render_slot("code", "searched-empty")
+    text, why = ("", held) if isinstance(held, str) else \
+        run_slot_reader([script, "neighbourhood", *held], root, CODE_BOUND_S)
+    if why:
+        return render_slot("code", "not-installed", why)
     lines = [ln for ln in text.splitlines() if ln.strip()]
     if not lines:
         return render_slot("code", "searched-empty")
@@ -3758,30 +3804,23 @@ def read_item_matrix(kit_dir):
     process and kit: `roles`, each slot's `{step: [item tags]}`, and `items`, each such item's `inputs` and
     `returns`. The kit is found from `kit_dir` by `resolve_kit_dir` and its verb run as a subprocess, which composes
     the items of the repository that kit sits in. None, with NO_ITEMS_NOTE on stderr, where no loop kit resolves;
-    a RolesError carrying the verb's first line where it does not answer, since a render that dropped the
-    block there would read as a role that acts in no item."""
-    import os
-    import subprocess
+    a RolesError carrying `run_slot_reader`'s why where it does not answer within ITEM_MATRIX_BOUND_S, since a render
+    that dropped the block there would read as a role that acts in no item."""
     import sys
     try:
         script = resolve_kit_dir("loop", "loop_items.py", kit_dir) / "loop_items.py"
     except LookupError:
         print(NO_ITEMS_NOTE, file=sys.stderr)
         return None
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    text, why = run_slot_reader([script, "matrix", "--json"], script.parent, ITEM_MATRIX_BOUND_S,
+                                "items unresolved: %s matrix refused" % script.as_posix())
     try:
-        p = subprocess.run([sys.executable, "-B", str(script), "matrix", "--json"], cwd=str(script.parent), env=env,
-                           stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace",
-                           timeout=ITEM_MATRIX_BOUND_S)
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        raise RolesError("items unresolved: %s matrix did not answer: %s" % (script.as_posix(), exc)) from None
-    try:
-        matrix = json.loads(p.stdout) if p.returncode == 0 else None
+        matrix = None if why else json.loads(text)
     except ValueError:
         matrix = None
     if not isinstance(matrix, dict):
-        said = [ln for ln in (p.stdout + p.stderr).splitlines() if ln.strip()] or ["nothing printed"]
-        raise RolesError("items unresolved: %s matrix exited %d: %s" % (script.as_posix(), p.returncode, said[0]))
+        raise RolesError("items unresolved: %s matrix did not answer: %s"
+                         % (script.as_posix(), why or "it printed no JSON object"))
     return matrix
 
 
@@ -3986,7 +4025,7 @@ def derive_fact_class(key, root):
 def render_fact_line(key, root, stale=None, fact_class=None):
     """`<!-- gov:fact key=<key> class=<class> -->`, the class `derive_fact_class`'s, or `fact_class` where the caller
     knows a lower one, with ` stale=<stale>` after
-    it where `stale`, a moved source's `<path>@<blob12|absent>`, is given; a key `FACT_RE` cannot
+    it where `stale`, a moved source's `<path>@<blob12|absent>` or FACT_UNCHECKED, is given; a key `FACT_RE` cannot
     read back, a path holding whitespace say, raises RolesError naming it."""
     line = "<!-- gov:fact key=%s class=%s%s -->" % (key, fact_class or derive_fact_class(key, root),
                                                     " stale=%s" % stale if stale else "")
