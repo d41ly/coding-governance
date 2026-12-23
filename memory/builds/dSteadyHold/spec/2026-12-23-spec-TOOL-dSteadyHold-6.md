@@ -13,6 +13,8 @@
 | [2026-12-23-build-TOOL-dSteadyHold-6-deviation-21.md](../build/2026-12-23-build-TOOL-dSteadyHold-6-deviation-21.md) | deviation | — |
 | [2026-12-23-build-TOOL-dSteadyHold-6-deviation-22.md](../build/2026-12-23-build-TOOL-dSteadyHold-6-deviation-22.md) | deviation | — |
 | [2026-12-23-build-TOOL-dSteadyHold-6-deviation-23.md](../build/2026-12-23-build-TOOL-dSteadyHold-6-deviation-23.md) | deviation | — |
+| [2026-12-23-prompt-TOOL-dSteadyHold-6-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-6-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dSteadyHold-6-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-6-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dSteadyHold-6-fold.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-6-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
