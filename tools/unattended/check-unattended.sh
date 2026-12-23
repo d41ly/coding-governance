@@ -4554,8 +4554,9 @@ check_generated_render() { # commit · path -> 0, printing what generated it, wh
 # ---- would red a run nothing could then repair. This asks what those two asked, at the same moment: the
 # ---- LANDING, where the pass commit joined the run's own line, and P, its first parent, which
 # ---- `resolve_landing_parent` finds. Then:
-# ----   - the siblings still open are the rows whose window end is not in P's history and whose unit's spec
-# ----     reads neither CLOSED nor WONTDO at P, the status rule of the commit check's `read_open_passes`;
+# ----   - the siblings still open are the rows whose window end is not in P's history and which the status rule of
+# ----     the commit check's `read_open_passes`, asked at P, keeps: the spec reads neither CLOSED nor WONTDO, and
+# ----     `check_unit_deferred` over the run-state file at P does not release the unit;
 # ----   - `check_path_held`, the predicate the other two ask, answers over those rows;
 # ----   - a path P's side changed since the two lines forked was written side by side, which the merge refuses.
 # ---- A READ GIT CANNOT ANSWER HOLDS EVERY PATH: an empty answer taken for a failed one would call each free.
@@ -4564,28 +4565,26 @@ check_generated_render() { # commit · path -> 0, printing what generated it, wh
 # The commit is on the run's own line, or on a tree merged into it, or below merges the run did not make.
 # So the walk follows first parents from HEAD through the pass commit's descendants to the first commit whose
 # first parent is not one. Where that parent is not the run's line, the merge is `push-main.sh --prepare`'s,
-# whose first parent is the default branch, and the walk goes on from the parent that holds the pass. Two
-# signs of it: that parent is on the advertised tip while the pass is not, or it lacks the dispatch anchor.
-# The anchor alone is not enough, since it can be the fork point itself, which the default branch holds.
-# WHAT IT DOES NOT SEE: a pass already on the tip, whose merge the anchor alone judges; and a tree merged
-# into a run line that landed since the dispatch, where P is the pass commit's own parent.
-resolve_landing_parent() { # pass commit · dispatch anchor -> P in _lp · 1 a git read failed
-  local _at="" _r _list _on=""; local -a _ln=(); local -A _up=()
+# whose first parent is the default branch, and the walk goes on from the parent that holds the pass. One sign
+# tells the two apart, and it needs no remote: the run's line holds this pass's own dispatch row in its run-state
+# file. The advertised tip can be unread here, and the dispatch anchor can be the fork point, which both hold.
+# WHAT IT DOES NOT SEE: a default branch that took the dispatch row, and not the pass, from an earlier landing
+# of the same run; it reads as the run's line.
+resolve_landing_parent() { # pass commit · dispatch anchor · unit · run-state file -> P in _lp · 1 a git read failed
+  local _at="" _r _list; local -a _ln=(); local -A _up=()
   _lp="$1^"
   _list=$(GIT rev-list --ancestry-path --parents "$1..HEAD" 2>/dev/null) || return 1
   [ -n "$_list" ] || return 0
   mapfile -t _ln <<<"$_list"
   for _r in "${_ln[@]}"; do _up[${_r%% *}]=${_r#* }; done
   _at=${_ln[0]%% *}
-  check_adv_reaches "$1" && _on=1
   while :; do
     _r=${_up[$_at]%% *}
     while [ -n "${_up[$_r]:-}" ]; do _at=$_r; _r=${_up[$_at]%% *}; done
     [ "$_r" != "$1" ] || return 0
-    if [ -n "$_on" ] || ! check_adv_reaches "$_r"; then
-      GIT merge-base --is-ancestor "$2" "$_r" 2>/dev/null
-      case $? in 0) _lp=$_r; return 0 ;; 1) ;; *) return 1 ;; esac
-    fi
+    # 1 is no such row, a tree with no such file included; anything above it is a read that failed.
+    GIT grep -qF -e " dispatch · item $2 $3 · reason " "$_r" -- "$4" 2>/dev/null
+    case $? in 0) _lp=$_r; return 0 ;; 1) ;; *) return 1 ;; esac
     for _r in ${_up[$_at]#* }; do
       [ "$_r" != "$1" ] || return 0
       [ -z "${_up[$_r]:-}" ] || { _at=$_r; continue 2; }
@@ -4594,19 +4593,20 @@ resolve_landing_parent() { # pass commit · dispatch anchor -> P in _lp · 1 a g
   done
 }
 # The patterns are the driver's `spec_facts`' own, and check 30 refuses a driver that moves from them.
-read_closed_units() { # commit · run-state file -> each unit of that build whose spec reads CLOSED or WONTDO there, a space after each · 1 the read failed
+read_unit_statuses() { # commit · run-state file -> `<unit>=<status>` for each spec of that build there, a space after each · 1 the read failed
   local _list
   _list=$(GIT -c color.ui=false grep --heading --no-line-number -E '^# [A-Za-z0-9][A-Za-z0-9-]* |^\*\*Status:\*\* [A-Z]+ ' "$1" -- "${2%/RUN.md}/spec/*.md" 2>/dev/null)
   case $? in 0|1) ;; *) return 1 ;; esac
   awk '/^# / { if (id == "") id = $2; next }
        /^\*\*Status:\*\* / { if (st == "") st = $2; next }
-       { if (st ~ /^(CLOSED|WONTDO)$/) printf "%s ", id; id = ""; st = "" }
-       END { if (st ~ /^(CLOSED|WONTDO)$/) printf "%s ", id }' <<<"$_list"
+       { if (st != "") printf "%s=%s ", id, st; id = ""; st = "" }
+       END { if (st != "") printf "%s=%s ", id, st }' <<<"$_list"
 }
-scan_held_writes() { # pass commit · range base · rows `<window end> <unit> <declared paths>` · paths · dispatch anchor · run-state file -> _sh_held, each path with its holder, and _sh_free
-  local _p _r _u _open="" _hist _side _done
+scan_held_writes() { # pass commit · range base · rows `<window end> <unit> <declared paths>` · paths · dispatch anchor · run-state file · unit -> _sh_held, each path with its holder, and _sh_free
+  local _p _r _u _open="" _hist _side _st _run=""
   _sh_held=""; _sh_free=""
-  if ! resolve_landing_parent "$1" "$5" || ! _hist=$(GIT rev-list "$2..$_lp" 2>/dev/null) || ! _done=$(read_closed_units "$_lp" "$6") \
+  if ! resolve_landing_parent "$1" "$5" "$7" "$6" || ! _hist=$(GIT rev-list "$2..$_lp" 2>/dev/null) || ! _st=$(read_unit_statuses "$_lp" "$6") \
+     || { [[ $_st == *"=DEFERRED "* ]] && ! _run=$(GIT show "$_lp:$6" 2>/dev/null); } \
      || ! _side=$(GIT -c core.quotePath=false diff --name-only --no-renames "$1...$_lp" 2>/dev/null); then
     for _p in $4; do _sh_held="$_sh_held $_p (history could not be read)"; done
     return 0
@@ -4615,7 +4615,10 @@ scan_held_writes() { # pass commit · range base · rows `<window end> <unit> <d
   while IFS= read -r _r; do
     [ -n "$_r" ] || continue
     _u=${_r#* }
-    case " $_done" in *" ${_u%% *} "*) continue ;; esac
+    case " $_st" in
+      *" ${_u%% *}=CLOSED "*|*" ${_u%% *}=WONTDO "*) continue ;;
+      *" ${_u%% *}=DEFERRED "*) check_unit_deferred - "${_u%% *}" DEFERRED <<<"$_run" && continue ;;  # `-` is awk's stdin
+    esac
     case "$_hist" in *$'\n'"${_r%% *}"*) ;; *) _open="$_open$_u"$'\n' ;; esac
   done <<<"$3"
   for _p in $4; do
@@ -4932,7 +4935,7 @@ DSWIN
     [ -n "$dpout" ] || continue
     if [ -n "$dssibs" ]; then
       # A PLAIN COMMAND: its two answers are globals, and the predicate remembers the generators it resolved.
-      scan_held_writes "$dpe" "$dsbase" "${dssibs%$'\n'}" "$dpout" "$dpa" "$f"
+      scan_held_writes "$dpe" "$dsbase" "${dssibs%$'\n'}" "$dpout" "$dpa" "$f" "$dpu"
       # DEFAULT CHANNEL, for SOLO's reason below: an uncounted write changed the verdict.
       [ -z "$_sh_free" ] || printf 'unattended: check 23 UNHELD %s at %s wrote%s in %s — outside its declaration, and no pass open beside it held them, so the write is reported, not counted\n' "$dpu" "$dpe" "$_sh_free" "$f"
       [ -n "$_sh_held" ] || continue

@@ -32593,11 +32593,6 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
-      "id": "read_closed_units",
-      "kind": "function",
-      "file": "tools/unattended/check-unattended.sh"
-    },
-    {
       "id": "read_closing_evidence",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -41226,6 +41221,11 @@
       "id": "read_unit_spec",
       "kind": "function",
       "file": "tools/runtime/workspace.py"
+    },
+    {
+      "id": "read_unit_statuses",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.sh"
     },
     {
       "id": "read_unit_tags",
@@ -52151,6 +52151,16 @@
       "id": "run_failing_diff",
       "kind": "function",
       "file": "tools/unattended/pass-tree.test.sh"
+    },
+    {
+      "id": "run_failing_git",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.test.sh"
+    },
+    {
+      "id": "run_failing_git",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "run_fan",

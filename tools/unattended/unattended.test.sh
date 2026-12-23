@@ -810,6 +810,13 @@ run_driver() { # argv... -> the driver's output and status, in process or as a p
   fi
 }
 run() { run_main_at_head run_driver "$@" 2>&1; }
+run_failing_git() { # a run of git's arguments · the driver's arguments -> `run`, where git exits 128 on each call holding it
+  local _fg_d _fg_rc; _fg_d=$(mktemp -d)
+  printf '#!/bin/sh\ncase " $* " in *"%s"*) exit 128 ;; esac\nexec "%s" "$@"\n' "$1" "$(command -v git)" > "$_fg_d/git"
+  chmod +x "$_fg_d/git"
+  PATH="$_fg_d:$PATH" run "${@:2}"; _fg_rc=$?
+  rm -rf "$_fg_d"; return "$_fg_rc"
+}
 run_proc() { printf . >>"$DRV_PROC_TALLY"; run_main_at_head bash "$SCRIPT" "$@" 2>&1; }
 
 # ---- EVERY `--dispatch` ARM NEEDS A COMMITTED, READY SPEC for the unit it names. The driver refuses
@@ -10201,13 +10208,10 @@ git reset -q --hard HEAD~1; rm -f ${PFX}stray.sh
 # the staged list is the question's own input, so one git cannot read refuses. RED-first against the piped
 # read, whose empty list admits the held path below in silence
 printf 'b\n' > ${PFX}stray.sh; git add -A >/dev/null
-_h38_bin=$(mktemp -d)
-printf '#!/bin/sh\ncase " $* " in *" diff --cached --no-renames --name-only -z "*) exit 128 ;; esac\nexec "%s" "$@"\n' \
-  "$(command -v git)" > "$_h38_bin/git"; chmod +x "$_h38_bin/git"
-out=$(PATH="$_h38_bin:$PATH" run --check-commit "$CCM"); rc=$?
+out=$(run_failing_git " diff --cached --no-renames --name-only -z " --check-commit "$CCM"); rc=$?
 same "CH38 --check-commit refuses where the staged paths cannot be read, exit code" "$rc" "1"
 hit  "$out" "--check-commit could not read the staged paths, so nothing says which of them the pass declared or whether another pass holds one; run the commit again"
-git reset -q --hard; rm -rf ${PFX}stray.sh "$_h38_bin"
+git reset -q --hard; rm -f ${PFX}stray.sh
 # ONE FILE, ONE SPELLING (closing review H1). --dispatch refuses a path git spells another way, in its slashes or
 # in the letter case of a tracked file or directory. For a file git does not track yet, the predicate folds case
 # where `core.ignorecase` is true, and only there. RED-first against the byte compare, where each dispatch is
@@ -10215,6 +10219,9 @@ git reset -q --hard; rm -rf ${PFX}stray.sh "$_h38_bin"
 hit "$(run --dispatch tRun --pass ARCH-tRun-2 --writes 'memory\README.md')" "--dispatch takes a --writes path only in git's own spelling, since two spellings of one file read as two files to every comparison of a declaration: memory\README.md, which git spells memory/README.md"
 hit "$(run --dispatch tRun --pass ARCH-tRun-2 --writes memory/readme.md)" "memory/readme.md, which git spells memory/README.md"
 hit "$(run --dispatch tRun --pass ARCH-tRun-2 --writes ./Memory/new.md)" "Memory/new.md, which git spells memory/new.md"
+# ...a tracked list git cannot give refuses a well-spelled path too. RED-first with `set -o pipefail` cut from
+# `scan_path_spelling`, where the failed list reads as an empty one and the dispatch is taken
+hit "$(run_failing_git " -c core.quotePath=false ls-files " --dispatch tRun --pass ARCH-tRun-2 --writes ${PFX}New.sh)" "--dispatch takes a --writes path only in git's own spelling, since two spellings of one file read as two files to every comparison of a declaration: git could not list the tracked files to compare ${PFX}New.sh with"
 hit "$(run --dispatch tRun --pass ARCH-tRun-2 --writes ${PFX}New.sh)" "dispatch declared"
 git add -A >/dev/null && git commit -q -m "records: declare ARCH-tRun-2" --no-verify
 _h38_ic=$(git config --get core.ignorecase)
@@ -10226,6 +10233,11 @@ hit  "$out" "${PFX}new.sh (declared by ARCH-tRun-2)"
 git config core.ignorecase false
 out=$(run --check-commit "$CCM"); rc=$?
 same "CH38 --check-commit admits it where the clone tells the two apart, exit code" "$rc" "0"
+# ...and a setting git cannot read folds, since holding a path is the safe side. RED-first with that read's
+# status taken for `unset`, where the path is admitted
+out=$(run_failing_git " config --type=bool --get core.ignorecase " --check-commit "$CCM"); rc=$?
+same "CH38 --check-commit refuses it where the setting cannot be read, exit code" "$rc" "1"
+hit  "$out" "${PFX}new.sh (declared by ARCH-tRun-2)"
 if [ -n "$_h38_ic" ]; then git config core.ignorecase "$_h38_ic"; else git config --unset core.ignorecase; fi
 git reset -q --hard HEAD~1; rm -f ${PFX}new.sh
 # closing review r2, M5: a CRLF message whose BODY names the open pass and whose subject does not
@@ -27037,7 +27049,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 4568 -> 4580 by TOOL-aCountedHours-38's fix pass: 12 region-four assertions in the closing-review block,
 # M3's three `miss`, M2's `same` and `hit`, and H1's five `hit` and two `same`, each unconditional, so FLOOR_SHARD_4
 # carries the same +12. The block ran alone, cut from this file, and each was seen red on the code before its fix.
-FLOOR_ASSERTIONS=4580
+# RAISED 4580 -> 4583 by TOOL-aCountedHours-38's second fix pass: 3 region-four assertions in the closing-review
+# block, two `hit` and one `same` on the two git reads that fail, each unconditional, so FLOOR_SHARD_4 carries the
+# same +3. The block ran alone, cut from this file, and each was seen red on its staged break.
+FLOOR_ASSERTIONS=4583
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27294,7 +27309,8 @@ FLOOR_SHARD_3=505
 # RAISED 474 -> 484 by TOOL-aCountedHours-38: the same net 10 region-four assertions, see FLOOR_ASSERTIONS.
 # RAISED 484 -> 513 by TOOL-aCountedHours-39: the same 29 region-four assertions, see FLOOR_ASSERTIONS.
 # RAISED 513 -> 525 by TOOL-aCountedHours-38's fix pass: the same 12 region-four assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_4=525
+# RAISED 525 -> 528 by TOOL-aCountedHours-38's second fix pass: the same 3 region-four assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_4=528
 FLOOR_SHARD_5=293
 # RAISED 127 -> 130 by TOOL-dPlacedRequest-16: the same 3 region-six settle-over-a-tombstone assertions, see FLOOR_ASSERTIONS.
 # RAISED 130 -> 144 by TOOL-dSettledFork-8: the same 14 region-six open-decision reader assertions, see FLOOR_ASSERTIONS.
