@@ -23,3 +23,23 @@ lander at the unit's base. One deviation is recorded beside this file.
 - AC9 — `push-main.sh --carry --slug tFix` — P6: `unknown · bring main in  FOREIGN`, exit 1.
 - AC10 — `grep -n -e '--carry' help/landing.md` — it found the section `Whose commit a merge is`, which states the three
   conditions and that any other commit naming no build stays `FOREIGN`.
+
+**The new arms, each red on its staged break and then passing on the built lander.** A scratch script cut the fixture
+functions, case 14 and the arms out of `tools/push-main.test.sh` and ran them in place of the suite.
+
+- F7h: the base lander, then `check_carry_set` not passing the tip. On the built lander `--land` published the merge.
+- F7i: the first parent asked without the tip, so the rule reads one parent deep.
+- F7j: the loop over the other parents removed.
+- F7k: the loop reading the second parent alone, on which F7j stayed green.
+- F7l: the rule placed before the folder read.
+- F7m: an unknown first parent read as the `--slug` build, on which F7n stayed green.
+- F7n: the `--slug` build printed for any first parent.
+- F7o: condition 2 removed.
+
+A tip git cannot read, an empty tip and a commit that does not exist each answered `unknown`.
+
+Owed to the main loop: `push-main self-test` on the owner's typed opt-in, with its floor of 140 observed there, and the
+pass legs `record door fixtures`, `docs`, `help page commands` and `portability (shell lines only shrink)`.
+
+What this does not check: the suite's own run of the arms after its earlier cases, and its time. The arms add one
+landing and eight prepared merges to a suite whose leg ceiling is unchanged.
