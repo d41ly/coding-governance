@@ -1,6 +1,6 @@
 # TOOL-dMendedShelf-1 — the shell-write scan reads comments, escapes and here-strings before it pairs quotes
 
-**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-dBoundRoles-94
+**Status:** CLOSED · rev-3 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-dBoundRoles-94
 
 <!-- gen:spec-records -->
 
@@ -15,7 +15,10 @@
 | [2026-12-23-build-TOOL-dMendedShelf-1-widen-2.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-widen-2.md) | widen | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-1-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-1-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-4-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md) | research | TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11 |
+| [2026-12-23-prompt-TOOL-dMendedShelf-1-fold.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-fold.md) | research | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-revision.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-revision.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -93,6 +96,7 @@ original, as today. The table holds the rules.
 | `\` outside quotes | escapes the next character; neither opens a quote | a literal character |
 | `` ` `` outside quotes | a literal character | escapes the next character; a backtick before a newline is blanked, as today |
 | `'` | a run to the next `'`, no escape inside | a run to the next `'` not doubled as `''` |
+| `$'`, its `$` not itself escaped | an ANSI-C run to the next `'` no `\` escapes, so its `\'` closes nothing | no rule |
 | `"` | a run to the next `"`, `\` escaping inside | a run to the next `"` not doubled as `""` and not after a backtick |
 | `#` at a word start | a comment to the end of the line | a comment to the end of the line |
 | `<#` | no rule | a block comment to the next `#>` |
@@ -104,6 +108,11 @@ original, as today. The table holds the rules.
 A word start is the command's start, or a position after whitespace or one of `;&|()<>`, the class
 the comment blanking of `scanCommandHeads` reads today. A quote left open still takes the rest of the
 text, as today: a shell refuses to run such a command, so nothing the scan misses there is written.
+
+The `$'` rule is the walk's reading of bash's ANSI-C quoting, read in
+`tools/hooks/scratch-guard.js#readCommandWalk`. One SW94 row of `tools/hooks/scratch-guard.test.sh`
+holds the spelling, red against the BASE hook, and the fifth-check section of `tools/hooks/README.md`
+names it.
 
 ### What every caller sees
 
@@ -145,8 +154,12 @@ keeps a copy of the BASE hook under the run's scratch for AC1's BASE column and 
 
 ### Files touched (estimate)
 
-- `tools/hooks/scratch-guard.js` — the walk, `readHeredocBodies`, `scanWriteTargets`, the header, and
-  `KIT_AGENT_CAP_VERSION` as the kit epoch leg asks
+- `tools/hooks/scratch-guard.js` — the walk, `readHeredocBodies`, `scanWriteTargets` and the header.
+  `KIT_AGENT_CAP_VERSION` stays at its BASE value `1.63` on the branch, PINNED to base e0f261ed, and
+  no marker carrier moves: the kit epoch leg asks a branch for no bump, and the lander mints it
+  (the docstring at tools/govkit/govkit.py#cmd_epoch, a file this unit does not touch).
+- `tools/hooks/leak-rows.js` — `#buildLeakView` returns `buildCommandView` alone, its comment naming
+  the walk, since its own copy of the comment pass S4 removes had nothing left to blank
 - `tools/hooks/scratch-guard.test.sh` — the rows of S6
 - `tools/hooks/README.md` — the fifth-check section
 - `help/roles.md` — the write-gate paragraphs
@@ -193,16 +206,21 @@ keeps a copy of the BASE hook under the run's scratch for AC1's BASE column and 
   Red when: an opener inside quotes or an arithmetic span still opens a body.
 - **AC4** — When the replay probe feeds every recorded Bash and PowerShell command under
   `~/.claude/projects` through `checkCommand` of the BASE copy and of the edited hook, it prints 0
-  new throws and 0 commands refused at BASE and admitted by the edit. The edited scan refuses no
-  command the BASE copy admits, unless the newly read target is a write the shell itself makes
-  outside every scratch root. Each such command is listed in the unit's deviation record with its
-  target and the spelling that hid it at BASE, judged under the temp root of the session that
-  recorded it.
+  new throws and 0 commands refused at BASE and admitted by the edit. Each command it moves from
+  admitted to refused is either admitted again under the temp root of the session that recorded it,
+  or a write the shell makes outside every scratch root.
+  The builder's replay of 2026-12-23 (PINNED) moved 6 of 684472 distinct recorded commands from
+  admitted to refused (PINNED), 0 the other way, with 0 new throws (PINNED).
+  2 of the 6 are admitted again under the temp root of the session that recorded them (PINNED), an
+  older TEMP than the replaying session's.
+  The other 4 stay refused (PINNED), the four writes §3 lists with their targets and the spellings
+  that hid them at BASE.
   Red when: the edit throws where BASE did not, admits a command BASE refuses, or refuses a command
   BASE admits whose newly read target lies inside a scratch root of its recording session.
   cost: minutes over the node's transcripts.
   figure: the command count and the count of each verdict move are DERIVED at the run and printed
-  beside the verdict.
+  beside the verdict; the counts above are PINNED to the builder's replay of 2026-12-23 at base
+  e0f261ed.
 - **AC5** — When `grep -c "SW94" tools/hooks/scratch-guard.test.sh` runs, it prints at least the count of
   §4's probe rows, one row per spelling.
   Red when: a spelling of the table has no row.
@@ -227,6 +245,9 @@ none
 - rev-2 · 2026-12-23 · S5 · §3 · §4 · §5 · AC4 · restated S5, §4's caller paragraph, the security
   line and AC4 to admit a refusal of a write outside every scratch root, and recorded `TOOL-dBoundRoles-94`'s deviation from its
   accept line, per `2026-12-23-prompt-TOOL-dMendedShelf-1-revision`.
+- rev-3 · 2026-12-23 · §4 Files touched · §4 The walk · AC4 · folds
+  `2026-12-23-build-TOOL-dMendedShelf-1-deviation-1`, `2026-12-23-build-TOOL-dMendedShelf-1-deviation-2`,
+  `2026-12-23-build-TOOL-dMendedShelf-1-deviation-3` and `2026-12-23-build-TOOL-dMendedShelf-1-deviation-4`.
 
 ## 10. Reuse audit
 

@@ -69,7 +69,7 @@ ids TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShel
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dMendedShelf-1 — the shell-write scan reads comments, escapes and here-strings before it pairs quotes](spec/2026-12-23-spec-TOOL-dMendedShelf-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
+| [TOOL-dMendedShelf-1 — the shell-write scan reads comments, escapes and here-strings before it pairs quotes](spec/2026-12-23-spec-TOOL-dMendedShelf-1.md) | 1 | 2 | CLOSED | rev-3 | 2026-12-23 |
 | [TOOL-dMendedShelf-10 — the tier2-review prompts keep the tokens their readers join on, and the suite reaches its floor](spec/2026-12-23-spec-TOOL-dMendedShelf-10.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-23 |
 | [TOOL-dMendedShelf-11 — the foreign-prefix parity suite declares every row that runs whole](spec/2026-12-23-spec-TOOL-dMendedShelf-11.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dMendedShelf-3 — the check-wiring self-test's red arms re-grounded on the shipped fragments and the receipt resolver](spec/2026-12-23-spec-TOOL-dMendedShelf-3.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-23 |
@@ -82,7 +82,7 @@ ids TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShel
 | [TOOL-dMendedShelf-2 — the scratch-guard self-test's red arms re-grounded on the hook as it stands, and its unbound `sgg_rc` fixed](spec/2026-12-23-spec-TOOL-dMendedShelf-2.md) | 2 | 2 | OPEN | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 14 bound to this build, across 3 record folder(s).
+Records: 17 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -111,7 +111,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-dMendedShelf-1-revision.md`, `2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md` and 2 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-dMendedShelf-1-revision.md`, `2026-12-23-prompt-TOOL-dMendedShelf-1-fold.md` and 5 more under prompts/ |
 | deviation | `2026-12-23-build-TOOL-dMendedShelf-11-deviation-6.md`, `2026-12-23-build-TOOL-dMendedShelf-11-deviation-5.md` and 4 more under build/ |
 | widen | `2026-12-23-build-TOOL-dMendedShelf-1-widen-2.md`, `2026-12-23-build-TOOL-dMendedShelf-1-widen-1.md` |
 | logs | `2026-12-23-build-TOOL-dMendedShelf-11-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-dMendedShelf-1-1-acceptance-ledger.md` |
