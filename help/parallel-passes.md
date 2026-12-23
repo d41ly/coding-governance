@@ -1,8 +1,48 @@
 # Parallel passes
 
 **What it is.** An unattended build runs its units in passes, and two passes may be open at once. Before
-a pass starts, the main loop declares the paths it will write with `--dispatch`. This page says what
-happens to a path the pass turns out to need and nobody declared for it.
+a pass starts, the main loop declares the paths it will write with `--dispatch`. This page says how
+a run picks two units to build at once, and what happens to a path a pass turns out to need and nobody
+declared for it.
+
+## How a run starts two units
+
+`unattended.sh --plan <slug> --paths` prints one `start:` line for a build with a live run. It names the
+units that may start now, at most two in flight:
+
+| Line | What the run does |
+|---|---|
+| `start: A B · in flight: none` | starts both, each in a worktree of its own |
+| `start: A · in flight: B` | starts A in a worktree of its own, beside B |
+| `start: A · in flight: none` | starts A, in a worktree or in the run's own tree. Beside a pass in the run's own tree nothing else starts, because a merge needs that tree clean |
+| `start: none · in flight: A B` | waits for a return |
+| `start: none · in flight: none` | reads `next:`, which says what is owed |
+| `start: none · unreadable: <why>` | goes on one unit at a time by `next:` |
+
+`held:` at the end of the line names the first ready unit that was kept out, and why:
+
+| Reason | Meaning |
+|---|---|
+| `after A` | A stands earlier in the build order and has not been dispatched |
+| `consumes A` | the unit's spec consumes from A, which is not finished |
+| `declares no path` | the spec names no file, so nothing shows that the two are apart |
+| `A declares no path` | the same, of the unit it would start beside |
+| `shares <path> with A` | both specs name that file, or one names a directory that holds it |
+| `<path> is the generator of <index>, which A declares` | one unit would change a generator while the other renders its output |
+
+For each unit in a worktree of its own the run calls `--dispatch` and `--brief`, makes one records commit,
+and then calls the unit harness with that commit as `passBase` and the declared paths as `writes`. Each
+pass comes back through `pass-tree.sh --merge` when it returns, or is taken away with `--remove`. Then
+the run reads the line again.
+
+A pass does not declare the build's own README, even where its spec names it. It changes that file only
+inside the generated regions, which need no declaration.
+
+The line names and does not decide. `--dispatch` still refuses what it refused before. The line cannot see
+a check that still runs over a finished pass, so a unit that depends on that pass waits for the verdict.
+
+**A supervised build** reads `next:` and launches one unit at a time. It passes over the `start:` line. An
+attended build has no run-state file, so it gets no such line.
 
 ## What a pass may write
 
@@ -61,6 +101,8 @@ first again.
 
 - Whether the write was a good idea. A spec that missed a path still owes its deviation record.
 - A file that one pass reads while another changes it. No verb sees that; the unit order is the guard.
+- Whether two units that the `start:` line names depend on each other in a way neither spec declares. The
+  pass legs, the merge and the closing bar meet such a pair.
 - A commit marked `Pass: none`, which is taken at its word.
 - A run whose base commit cannot be found. No holder can be placed in time there, so check 23 counts every
   undeclared write.

@@ -215,13 +215,13 @@ build's authored record, and go on. A unit an open row still holds is deferred a
 rest lands. M9 is where the owner reads every pick.
 
 **`parallel-when-disjoint`: two DELEGATED passes MUST run concurrently (an inline author may
-sequence its own and says so in the unit's brief) when, and only when: (1) their WRITE sets —
-actual paths, written down before dispatch — do
-not intersect; (2) neither writes a file the other reads as a contract (conf, template, interface, generator
-input) or as an acceptance input, and neither depends on the other's output either way; (3) neither touches a
+sequence its own and says so in the unit's brief) when the two facts `--plan`'s `start:` line reads hold: (1)
+their WRITE sets, actual paths, do not intersect; (2) no `consumes-from` edge either way, owed where one
+reads the other's file as a contract (conf, template, interface, generator input) or an acceptance input,
+or needs its output. (3) Neither touches a
 shared mutable record — `{{MEMORY_ROOT}}/DECISIONS.md`, an authored backlog shard, the run-state file, or a generated index
-TOGETHER WITH its generator. If you cannot write both path lists down, the work is not known to be disjoint —
-sequence it. Both lists are RECORDED, not merely written: the unattended kit's `--dispatch`.
+TOGETHER WITH its generator. If you cannot write both path lists down, the work is not known
+to be disjoint: sequence it. Both lists are RECORDED, not merely written: the unattended kit's `--dispatch`.
 
 The fan-out and concurrency CEILINGS are the review protocol's; this is about WHICH work is parallel, never HOW
 MUCH. Why clause 3 is worded as it is, and the vacuous form it replaced, is in the memory-tree README.

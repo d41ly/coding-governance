@@ -68,6 +68,13 @@ reads no git and no file, so it does not check that the file is a well-formed re
 hygiene leg and the deviation join grade that. A unit harness call whose `roles` names a `builder`
 also carries `divergence`, the value `policy.py get build.divergence` prints, as the verbs guide says.
 
+**`--plan <slug> --paths` names the units a run may start now** (`TOOL-aCountedHours-39`), on one `start:`
+line, for a build whose run-state file is live. At most two are in flight, the open passes counted. A READY
+unit is kept out by an unfinished unit of an earlier order, a `consumes-from` producer that is not finished, no declared
+path, or a path that an open pass or the other unit holds by `check_path_held`. The paths are the spec's
+Files touched and the suite of each `New arm:` line, read through the memory-tree kit; without that kit the
+line reads `start: none · unreadable: <why>`. It is not a permit: `--dispatch` still decides.
+
 **Parallel passes come back through `pass-tree.sh`** (`TOOL-aTwinnedPass-2`), which the main loop runs
 in the run's own tree, paired with the unit harness's `passBase` key. `--merge <slug> --pass <unit>
 --branch <branch> --from <sha>` takes the branch the harness returned and the commit that key carried,

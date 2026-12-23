@@ -10861,6 +10861,94 @@ same "and the open unit's row is the one printed" "$out" "$(cat "$TMP/.git/op/ru
 same "and stderr is the one line counting both skips" "$(cat "$TMP/.git/op/err")" "unattended: open passes: left out 3 terminal and 1 deferred declaration(s), which reserve nothing"
 same "and with nothing left out it is empty" "$(cat "$TMP/.git/op/err-open")" ""
 
+# ---- TOOL-aCountedHours-39: THE `start:` LINE OF `--plan --paths`. A build with a live record and two READY
+# ---- units, each with an order, a path of its own and no edge. AC1 names both, then the second beside the
+# ---- first in flight. AC2 is one row per test of the walk, and AC3 the lane count and the two exemptions. The
+# ---- next four are what `--dispatch` would refuse and the walk must see: the generator pairing both ways round,
+# ---- a path an older open key holds, and a first unit with no path. AC4 is where the line is not printed.
+# ---- Staged breaks: each test of `print_start_line` cut in turn reds its own row, START_LANES at 3 reds "two
+# ---- open", the `$rdme` test cut reds both README rows, and the call moved above the hand-over return or out of
+# ---- its PLAN_PATHS test reds AC4. Twenty-nine assertions, two `mutate`s included, all unconditional. NOT CHECKED: the refusals
+# ---- `--dispatch` makes of a pair this line names, which its own arms hold.
+ST_B=memory/builds/tStart
+write_start_unit() { # n · order · status, or THIN · paths, or - · consumed unit's n · a `New arm:` suite -> that unit's spec
+  local _sf _ss=$3 _sa="- AC1 observable."
+  [ "$_ss" != THIN ] || { _ss=SPECCED; _sa=""; }
+  { printf '# ARCH-tStart-%s — u\n\n**Status:** %s · rev-1 · 2026-08-20 · node a · Tier-2 · base 0123abcd · order %s\n\n## 2. Scope (IN)\n\n- s\n\n## 3. Non-goals (OUT)\n\n- n\n\n### Edges\n\n' "$1" "$_ss" "$2"
+    [ -z "${5:-}" ] || printf -- '- **consumes-from** `ARCH-tStart-%s` — c\n\n' "$5"
+    printf '## 4. Design\n\nd\n\n'
+    [ "$4" = - ] || { printf '### Files touched\n\n'; for _sf in $4; do printf -- '- `%s`\n' "$_sf"; done; }
+    printf '\n## 6. Acceptance criteria\n\n%s\n\n## 7. Gates\n\n- g\n\n' "$_sa"
+    [ -z "${6:-}" ] || printf 'New arm: %s · covers AC1 · x\n' "$6"
+    printf '\n## 8. Open questions\n\nnone\n'; } > "$ST_B/spec/2026-08-20-spec-ARCH-tStart-$1.md"
+}
+write_start_tree() { # unit numbers in build order -> the base fixture, committed, with a row and a spec for each unit past the second
+  local _si
+  reset_tree; mkdir -p "$ST_B/spec"
+  printf '\nGENERATED_INDEXES="gen/idx:gen/mk"\n' >> .unattended.conf
+  { printf -- '---\nslug: tStart\nopened: 2026-08-01\nids: ARCH-tStart-1\n---\n\n# tStart\n\n<!-- gen:build-units -->\n| Unit | Status | Rev | Last change |\n|---|---|---|---|\n'
+    for _si in "$@"; do printf '| [ARCH-tStart-%s — u](spec/2026-08-20-spec-ARCH-tStart-%s.md) | SPECCED | rev-1 | 2026-08-20 |\n' "$_si" "$_si"; done
+    printf '<!-- /gen:build-units -->\n'; } > "$ST_B/README.md"
+  for _si in "$@"; do write_start_unit "$_si" "$_si" SPECCED "work/u$_si"; done
+  printf '# tStart\n\n## Run facts\nphase: RUNNING\nwitness: abc\n\n## Parked\n\n' > "$ST_B/RUN.md"
+  fixture
+}
+write_start_row() { # n · declared paths -> one dispatch row at HEAD
+  printf '2026-11-10T00:00:0%sZ dispatch · item %s ARCH-tStart-%s · reason %s\n' "$1" "$(git rev-parse --short=8 HEAD)" "$1" "$2" >> "$ST_B/RUN.md"
+}
+read_start_line() { run --plan tStart --paths | sed -n 's/^start: //p' | sed 's/ARCH-tStart-/#/g'; }   # -> the line's value, each id cut to `#<n>`
+write_start_tree 1 2
+same "CH39 AC1 both free units are named" "$(read_start_line)" "#1 #2 · in flight: none"
+out=$(run --plan tStart --paths)
+same "CH39 AC4 the line stands between spec-disposal: and next:" "$(cut -d: -f1 <<<"$out" | grep -A1 -B1 '^start$' | tr '\n' ' ')" "spec-disposal start next "
+same "CH39 AC4 the line carries no TAB" "$(grep '^start: ' <<<"$out" | grep -c "$(printf '\t')")" "0"
+same "CH39 AC4 the plain table prints no line" "$(run --plan tStart | grep -c '^start: ')" "0"
+same "CH39 AC4 the framed table prints no line" "$(run --plan tStart --framed | grep -c '^start: ')" "0"
+same "CH39 AC4 the engine's own call prints no line" "$(export GOV_POSITION_STATES=; run --plan tStart --paths | grep -c '^start: ')" "0"
+write_start_row 1 work/u1
+same "CH39 AC1 with the first dispatched the second is named beside it" "$(read_start_line)" "#2 · in flight: #1"
+write_start_tree 1 2; write_start_unit 2 2 SPECCED "work/u2 work/u1"
+same "CH39 AC2 a shared file holds the second" "$(read_start_line)" "#1 · in flight: none · held: #2 (shares work/u1 with #1)"
+write_start_unit 2 2 SPECCED work/
+same "CH39 AC2 a directory holding the other's file holds it" "$(read_start_line)" "#1 · in flight: none · held: #2 (shares work with #1)"
+write_start_unit 1 1 SPECCED work/u1 "" work/x.test.sh; write_start_unit 2 2 SPECCED work/x.test.sh
+same "CH39 AC2 the suite of an arm line is a declared path" "$(read_start_line)" "#1 · in flight: none · held: #2 (shares work/x.test.sh with #1)"
+write_start_unit 2 2 SPECCED work/u2 1
+same "CH39 AC2 a consumer waits for its producer" "$(read_start_line)" "#1 · in flight: none · held: #2 (consumes #1)"
+write_start_unit 1 1 SPECCED work/u1 2; write_start_unit 2 1 SPECCED work/u2
+same "CH39 AC2 the edge the other way holds the first" "$(read_start_line)" "#2 · in flight: none · held: #1 (consumes #2)"
+write_start_tree 1 2; write_start_unit 2 2 SPECCED -
+same "CH39 AC2 a unit that declares no path waits" "$(read_start_line)" "#1 · in flight: none · held: #2 (declares no path)"
+write_start_unit 1 1 SPECCED -; write_start_unit 2 2 SPECCED work/u2
+same "CH39 and none starts beside a unit that declares none" "$(read_start_line)" "#1 · in flight: none · held: #2 (#1 declares no path)"
+write_start_tree 1 3 2; write_start_unit 3 2 THIN work/u3; write_start_unit 2 3 SPECCED work/u2
+same "CH39 AC2 a THIN unit between them holds the second" "$(read_start_line)" "#1 · in flight: none · held: #2 (after #3)"
+write_start_tree 1 2 3; write_start_unit 1 1 CLOSED work/u1; write_start_row 3 work/u2
+same "CH39 AC2 an open pass of a third unit holds a file" "$(read_start_line)" "none · in flight: #3 · held: #2 (shares work/u2 with #3)"
+write_start_tree 1 2 3; write_start_row 1 work/u1; write_start_row 2 work/u2
+same "CH39 AC3 two open passes fill the lanes" "$(read_start_line)" "none · in flight: #1 #2"
+write_start_tree 1 2; write_start_unit 1 1 SPECCED "work/u1 gen/idx"; write_start_unit 2 2 SPECCED "work/u2 gen/idx"
+same "CH39 AC3 a shared generated output keeps nobody out" "$(read_start_line)" "#1 #2 · in flight: none"
+write_start_unit 2 2 SPECCED gen/mk
+same "CH39 the generator of an index the first declares holds the second" "$(read_start_line)" "#1 · in flight: none · held: #2 (gen/mk is the generator of gen/idx, which #1 declares)"
+write_start_unit 1 1 SPECCED gen/mk; write_start_unit 2 2 SPECCED gen/idx
+same "CH39 ...and the index holds it where the first declares the generator" "$(read_start_line)" "#1 · in flight: none · held: #2 (gen/mk of #1 is the generator of gen/idx, which #2 declares)"
+write_start_tree 1 2; write_start_unit 1 1 SPECCED "work/u1 $ST_B/README.md"; write_start_unit 2 2 SPECCED "work/u2 $ST_B/README.md"
+same "CH39 AC3 the build's own README keeps nobody out" "$(read_start_line)" "#1 #2 · in flight: none"
+write_start_row 1 "work/u1 $ST_B/README.md"
+same "CH39 AC3 ...nor on the row of the unit in flight" "$(read_start_line)" "#2 · in flight: #1"
+write_start_tree 1 2; write_start_row 1 work/u2; git commit -q --allow-empty -m x --no-verify; write_start_row 1 work/u1
+same "CH39 a path an older open key holds is held" "$(read_start_line)" "none · in flight: #1 · held: #2 (shares work/u2 with #1)"
+write_start_tree 1 2; printf '\377\n' >> "$ST_B/spec/2026-08-20-spec-ARCH-tStart-2.md"
+same "CH39 a spec that does not read names no unit" "$(read_start_line | cut -d' ' -f1-4)" "none · unreadable: $ST_B/spec/2026-08-20-spec-#2.md"
+write_start_tree 1 2; mutate "$ST_B/spec/2026-08-20-spec-ARCH-tStart-1.md" 's/ SPECCED / DEFERRED /'
+printf '2026-11-10T00:00:09Z rescope · item defer ARCH-tStart-1 · reason set aside\n' >> "$ST_B/RUN.md"
+same "CH39 a deferred unit is neither named nor waited for" "$(read_start_line)" "#2 · in flight: none"
+write_start_tree 1 2; mutate "$ST_B/RUN.md" 's/^phase: RUNNING/phase: LANDED/'
+same "CH39 AC4 a landed run gets no line" "$(run --plan tStart --paths | grep -c '^start: ')" "0"
+git rm -qf "$ST_B/RUN.md"
+same "CH39 AC4 a build with no run-state file gets no line" "$(run --plan tStart --paths | grep -c '^start: ')" "0"
+
 # ---- M1: the generated-index/generator pairing, armed. The `covers` to `overlaps` change at this
 # ---- site reverted with the whole suite still green, which is a repair nothing was holding.
 build_specced_tree; run --preflight tRun --keepalive-id k1 >/dev/null
@@ -26907,7 +26995,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # 2 on the resolver's fold, less the one arm on the `--dispatch` command that check no longer prints, each
 # unconditional, so FLOOR_SHARD_4 carries the same +10. Counted off the diff's own lines; no suite ran, and
 # their RED-first observation is the close's.
-FLOOR_ASSERTIONS=4539
+# RAISED 4539 -> 4568 by TOOL-aCountedHours-39: its 29 region-four assertions on the `start:` line, 27 `same` and
+# two `mutate`, each unconditional, so FLOOR_SHARD_4 carries the same +29. Counted off the block's own lines; no
+# suite ran, and their RED-first observation is the close's.
+FLOOR_ASSERTIONS=4568
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27162,7 +27253,8 @@ FLOOR_SHARD_3=505
 # RAISED 464 -> 470 by TOOL-dSettledFork-8: the same 6 region-four park-clause assertions, see FLOOR_ASSERTIONS.
 # RAISED 470 -> 474 by TOOL-aCountedHours-36: the same 4 region-four assertions, see FLOOR_ASSERTIONS.
 # RAISED 474 -> 484 by TOOL-aCountedHours-38: the same net 10 region-four assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_4=484
+# RAISED 484 -> 513 by TOOL-aCountedHours-39: the same 29 region-four assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_4=513
 FLOOR_SHARD_5=293
 # RAISED 127 -> 130 by TOOL-dPlacedRequest-16: the same 3 region-six settle-over-a-tombstone assertions, see FLOOR_ASSERTIONS.
 # RAISED 130 -> 144 by TOOL-dSettledFork-8: the same 14 region-six open-decision reader assertions, see FLOOR_ASSERTIONS.

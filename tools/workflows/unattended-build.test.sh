@@ -747,20 +747,17 @@ has "the refused units are NAMED, not merely counted" "$o" "A-tBFix-2"
 # the pre-unit-3 design. `TOOL-cBriefedPilot-21`'s ratified `parallelism route: none` is about
 # BUILD DISPATCH: it failed on E4, two passes COMMITTING without racing one index, and the spec
 # writers author and never commit. What must still hold is that any fan-out is MARKED and BOUNDED,
-# which the hook below judges, and that BUILD dispatch stays sequential, which the next arm asserts.
+# which the hook below judges, and that this file starts no builder, whose calls are the caller's.
 n=$((n+1)); if grep -q "out.push(...(await parallel(" "$F"; then
   echo "ok   the only fan-out primitive is the marked slice inside boundedParallel"
 else
   echo "FAIL a fan-out primitive is called outside the bounded helper"; st=1
 fi
-# RE-POINTED AT TOOL-aHoistedPass-6. The claim used to live in the BUILD prompt, which is deleted;
-# the file's own header still carries it, and the roster's per-entry `order` is what a caller
-# dispatches on. Pointing the arm at the surviving carrier is not the same as deleting it.
-n=$((n+1)); if grep -q "DISPATCH IS STRICTLY SEQUENTIAL" "$F"; then
-  echo "ok   dispatch is still declared strictly sequential"
-else
-  echo "FAIL the file no longer declares per-unit dispatch sequential"; st=1
-fi
+# TURNED ROUND AT TOOL-aCountedHours-39. Two units may build at once, each on a branch of its own, so the
+# old sentence is false wherever it stands, and the header states what replaced it. RED-first: the
+# template at dcfa9270 carries the sentence twice and the new one nowhere.
+same "CH39 AC5 the harness no longer calls dispatch strictly sequential" "$(grep -c "STRICTLY SEQUENTIAL" "$F")" "0"
+same "CH39 AC5 ...and its header says who names the units that build at once" "$(grep -c 'AT MOST TWO UNITS BUILD AT ONCE, AND THE `start:` LINE' "$F")" "1"
 if [ -f "$ROOT/${ROLES_DIR}/spawn-guard.js" ]; then
   # `roles` in `args` (TOOL-aOrientedCast-7 S11): where a role index exists, the roles kit's spawn guard admits
   # a harness call only when it hands the harness a known role. TOOL-dBoundRoles-25 S3 answers first where the
@@ -798,6 +795,16 @@ has  "default mode: hands out a roster" "$o" '"roster":[{'
 # it so in `dispatch.declare`, and the attended one, with no run-state file to record against, carries
 # no such key. Staged break: the mode test on the field dropped, which reds the attended arm below.
 has  "LL3 AC1 default mode: the hand-out carries dispatch.declare" "$o" '"declare":"Before each unit'"'"'s Workflow call, run `'
+# TOOL-aCountedHours-39 AC5: the unattended hand-out orders the units `start:` names, and both of its
+# instructions leave the build's own README undeclared. The attended one carries no such key, since the line
+# and the merge back both need a run-state file. Staged breaks: the key cut, or its mode test dropped.
+case "$o" in *'"startGroup":"'*) ch39_sg=${o#*'"startGroup":"'}; ch39_sg=${ch39_sg%%'"'*} ;; *) ch39_sg="(no startGroup)" ;; esac
+has  "CH39 AC5 default mode: startGroup reads the plan" "$ch39_sg" '--plan tBFix --paths`'
+has  "CH39 AC5 ...and starts what its line names" "$ch39_sg" 'start every unit its `start:` line names'
+has  "CH39 AC5 ...with the records commit as passBase" "$ch39_sg" 'as `passBase`'
+has  "CH39 AC5 ...and the declared paths as writes" "$ch39_sg" 'as `writes`'
+has  "CH39 AC5 ...and leaves the build README undeclared" "$ch39_sg" "A pass does not declare the build's own README"
+has  "CH39 AC5 declare leaves the build README out too" "$o" "the build's own README left out even where the spec names it"
 
 # ---- AC1: attended mode reaches BUILD and spawns NO recorder agent.
 A_UNITS='{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s","specAudit":"2026-09-20","base":"5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed","mode":"attended","subjects":[{"path":"s1","blob":"abc1234","id":"A-tBFix-1","rev":1}],"units":[{"id":"A-tBFix-1","order":1,"specPath":"s1","briefPath":"b1","planState":"READY"}]}'
@@ -806,6 +813,7 @@ has   "attended: hands out a roster" "$o" '"roster":[{'
 hasnt_ "attended: no round is recorded through the driver" "$o" "agent:record"
 has   "attended: it SAYS the round was not recorded" "$o" "no round was recorded"
 hasnt_ "LL3 AC1 attended: the hand-out carries no dispatch.declare" "$o" '"declare"'
+hasnt_ "CH39 AC5 attended: the hand-out carries no dispatch.startGroup" "$o" '"startGroup"'
 
 # ---- AC8: the BUILD prompt drops the verbs that refuse without a run-state file — AND still carries
 # ---- the surrounding instruction. The paired positive is the point: an absence assertion passes just
@@ -4606,7 +4614,10 @@ hasnt_ "TW1 AC5 ...and hands out no roster" "$o" '"roster":[{'
 # RAISED 1146 -> 1152 by TOOL-aCountedHours-38: its 7 `CH38` rows, three on the shared prompt and four on the two
 # worktree prompts, less the FF14 row whose sentence is gone. Counted by reading, not measured by a run: the
 # pass that wrote it runs no suite.
-FLOOR_ASSERTIONS=1152
+# RAISED 1152 -> 1160 by TOOL-aCountedHours-39: its 9 `CH39` rows, seven on the hand-out and two on the file's
+# header, in place of the one row that held the retired sentence. Counted by reading, not measured by a run:
+# the pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=1160
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

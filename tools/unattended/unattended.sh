@@ -10121,6 +10121,142 @@ check_owner_disposition() { # slug -> 0 where the ending line's disposed field r
   _od_why="the owner's disposition reads ${_ex_disp:-unrecorded}"
   return 1
 }
+# TOOL-aCountedHours-39 - THE UNITS A RUN MAY START NOW, printed by `--plan --paths` as one `start:` line.
+# At most START_LANES units are in flight, the open passes counted. A READY unit joins in build order unless a
+# unit of an earlier order still blocks it, a producer of its build is unfinished, it declares no path beside
+# another unit, or `check_path_held` finds one of its paths held. `held:` names the first unit kept out.
+# THE LINE NAMES AND DOES NOT DECIDE: `--dispatch` runs every refusal of its own for each unit.
+# EVERY open key holds its paths, as `--dispatch` compares them, while a unit is IN FLIGHT by its current key
+# alone. The build's own README is left out on both sides, since a pass changes only its generated regions.
+# The generator pairing is asked both ways round, since `check_path_held` reads the index in its rows alone.
+# WHAT IT DOES NOT SEE: a check still running over a committed pass, a file one unit reads while the other
+# changes it with no edge declared, and the refusals `--dispatch` makes of an ask's hold or an edge's shape.
+START_LANES=2
+read_start_writes() { # spec path... -> `<spec>` TAB its declared words, each in backticks, one line per spec; 1 with the reason last
+  local _py _d
+  if ! _py=$(resolve_python 2>/dev/null) || [ -z "$_py" ] \
+     || ! _d=$(resolve_kit_dir "$_py" memory-tree design_lib.py "$KIT_DIR" 2>/dev/null) || [ -z "$_d" ]; then
+    echo "no memory-tree kit's design_lib.py resolves beside this kit"
+    return 1
+  fi
+  printf '%s\n' "$@" | "$_py" -B -c 'import pathlib, sys
+here = pathlib.Path(sys.argv[1])
+top = next((d for d in (here, *here.parents) if (d / ".git").exists()), here)
+sys.path.insert(0, str(top / sys.argv[2]))
+import design_lib
+rows = []
+for rel in sys.stdin.buffer.read().decode("utf-8").splitlines():
+    try:
+        text = pathlib.Path(sys.argv[3], rel).read_text(encoding="utf-8")
+    except (OSError, ValueError) as exc:
+        sys.exit("%s does not read: %s" % (rel, exc))
+    rows.append(rel + "\t" + " ".join("`%s`" % w for w in design_lib.extract_spec_head(text)["writes"] or []) + "\n")
+sys.stdout.buffer.write("".join(rows).encode("utf-8"))' \
+    "$KIT_DIR" "$_d" "$ROOT" 2>&1
+}
+# `check_path_held` reads an index pair only where its index half overlaps a declared path of its rows, so it
+# answers the same over this shorter list, at one walk of the pairs per call here and not one per path asked.
+derive_touched_pairs() { # paths · index pairs -> the pairs whose index half overlaps one of the paths, left in _tp
+  local _tp_g _tp_p
+  _tp=""
+  for _tp_g in $2; do
+    for _tp_p in $1; do overlaps "${_tp_g%%:*}" "$_tp_p" && { _tp="$_tp $_tp_g"; break; }; done
+  done
+}
+print_start_line() { # run-state file · the table as `unit` TAB id TAB state lines -> the `start:` line, or nothing without a live run
+  local rel="$1" table="$2" rdme cur rows line kind id st spec held="" flight="" group="" taken="" free
+  local known=" " open="" cands="" ask="" out others own u q p r
+  local -A ords=() block=() eats=() words=()
+  [ -f "$rel" ] || return 0
+  read_recorded_phase "$rel" >/dev/null
+  case "$_fact" in LANDED|ABORTED) return 0 ;; esac
+  normpath "${rel%/RUN.md}/README.md" >/dev/null; rdme=$_np
+  [ -r "$rel" ] || { echo "start: none · unreadable: $rel"; return 0; }
+  # `cur` holds each unit's last key, so an open row found in it is a unit in flight, and an id found in
+  # it has a dispatch row. `taken` is `<unit> <paths>` per open key, then per unit of the group.
+  cur=$'\n'$(read_pass_declarations "$rel" current)$'\n'
+  rows=$(read_open_passes "$rel" 2>/dev/null)
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    u=${line#* dispatch · item }; u=${u%% · reason *}; u=${u#* }
+    own=""
+    for p in ${line#* · reason }; do normpath "$p" >/dev/null; [ "$_np" = "$rdme" ] || own="$own $_np"; done
+    taken="$taken$u ${own# }"$'\n'
+    case "$cur" in *$'\n'"$line"$'\n'*) case " $flight " in *" $u "*) ;; *) flight="${flight:+$flight }$u" ;; esac ;; esac
+  done <<<"$rows"
+  set -- $flight; free=$((START_LANES - $#))
+  [ "$free" -gt 0 ] || { echo "start: none · in flight: $flight"; return 0; }
+  while IFS=$'\t' read -r kind id st; do
+    [ "$kind" = unit ] || continue
+    known="$known$id "
+    spec=${SPEC_PATH[$id]:-}; [ -n "$spec" ] || continue
+    case "${SPEC_ST[$spec]:-}" in CLOSED|WONTDO) continue ;; esac
+    check_unit_deferred "$rel" "$id" "${SPEC_ST[$spec]:-}" && continue
+    order_verb_of "$spec" >/dev/null
+    case "$_order_verb" in MALFORMED\ *) echo "start: none · unreadable: $spec spells [${_order_verb#MALFORMED }] as its order"; return 0 ;; esac
+    ords[$id]=$_order_verb
+    case "$cur" in *" $id · reason "*) ;; *) [ -z "$_order_verb" ] || open="$open $id" ;; esac
+    case "$st: $flight " in READY:*" $id "*) ;; READY:*) cands="$cands $id" ;; esac
+  done <<<"$table"
+  # The first `free` blockers are enough: the group is never that large while a unit is asked.
+  for id in $cands; do
+    [ -z "${ords[$id]}" ] || for u in $open; do
+      [ "${ords[$u]}" -lt "${ords[$id]}" ] || continue
+      block[$id]="${block[$id]:-} $u"
+      set -- ${block[$id]}; [ $# -lt "$free" ] || break
+    done
+    set -- ${block[$id]:-}; [ $# -ge "$free" ] || ask="$ask ${SPEC_PATH[$id]}"
+  done
+  if [ -n "$ask" ]; then
+    while IFS=$'\t' read -r spec u; do
+      [ -n "$u" ] && [ -z "${eats[$spec]:-}" ] || continue
+      case "$known" in *" $u "*) ;; *) continue ;; esac
+      p=${SPEC_PATH[$u]:-}
+      case "${p:+${SPEC_ST[$p]:-}}" in CLOSED|WONTDO) ;; *) eats[$spec]=$u ;; esac
+    done <<<"$(read_consumes_from --scan $ask)"
+    own=""; for spec in $ask; do [ -n "${eats[$spec]:-}" ] || own="$own $spec"; done
+    if [ -n "$own" ]; then
+      if ! out=$(read_start_writes $own); then echo "start: none · unreadable: ${out##*$'\n'}"; return 0; fi
+      while IFS= read -r line; do case "$line" in *$'\t'*) words[${line%%$'\t'*}]=${line#*$'\t'} ;; esac; done <<<"${out//$'\r'/}"
+    fi
+  fi
+  for id in $cands; do
+    set -- $group; [ $# -lt "$free" ] || break
+    spec=${SPEC_PATH[$id]}; r=""
+    for u in ${block[$id]:-}; do case " $group " in *" $u "*) ;; *) r="after $u"; break ;; esac; done
+    [ -n "$r" ] || [ -z "${eats[$spec]:-}" ] || r="consumes ${eats[$spec]}"
+    if [ -z "$r" ]; then
+      own=""
+      for p in $(read_path_tokens <<<"${words[$spec]:-}"); do normpath "$p" >/dev/null; [ "$_np" = "$rdme" ] || own="$own $_np"; done
+      own=${own# }; others=""
+      while IFS= read -r line; do case "$line" in ""|"$id "*) ;; *) others="$others$line"$'\n' ;; esac; done <<<"$taken"
+      if [ -n "$others" ] && [ -z "$own" ]; then r="declares no path"
+      elif [ -n "$others" ]; then
+        derive_touched_pairs "$others" "$GENERATED_INDEXES"
+        for p in $own; do
+          check_generated_output "$p" "$GENERATED_INDEXES" && continue
+          check_path_held "$p" "${others%$'\n'}" "" "$_tp" || continue
+          case "$_ph" in "declared by "*) r="shares $p with ${_ph#declared by }" ;; *) r="$p is $_ph" ;; esac
+          break
+        done
+        derive_touched_pairs "$own" "$GENERATED_INDEXES"
+        [ -n "$r" ] || while IFS= read -r line; do
+          u=${line%% *}
+          # A unit of the group that declares no path proves nothing, so none starts beside it.
+          [ -n "${line#* }" ] || { r="$u declares no path"; break; }
+          [ -n "$_tp" ] || continue
+          for q in ${line#* }; do
+            check_generated_output "$q" "$GENERATED_INDEXES" && continue
+            check_path_held "$q" "$id $own" "" "$_tp" && { r="$q of $u is $_ph"; break 2; }
+          done
+        done <<<"${others%$'\n'}"
+      fi
+    fi
+    if [ -n "$r" ]; then [ -n "$held" ] || held="$id ($r)"; continue; fi
+    group="${group:+$group }$id"; taken="$taken$id $own"$'\n'
+  done
+  echo "start: ${group:-none} · in flight: ${flight:-none}${held:+ · held: $held}"
+}
 verb_plan() { # slug
   local slug="$1" dir specs spec id st state miss nmiss=0 _ar_id _ar_sum _rev
   # THE ENGINE'S HAND-OVER (TOOL-dDeclaredLoop-7), collected by the loops below and read ONCE at the
@@ -10342,6 +10478,9 @@ ASKROWS
     printf '%s' "$_ho"
     return 0
   fi
+  # THE UNITS A RUN MAY START NOW, under `--paths` alone for `spec-disposal:`'s reason, and below the return
+  # above, so the engine's own call never pays for it (TOOL-aCountedHours-39).
+  [ -z "$PLAN_PATHS" ] || print_start_line "$_runmd" "$_ho"
   # ONE ENGINE CALL. Its `invalid-input` exits 2 and still prints its line, so the status is not read.
   # TOOL-dDeclaredLoop-14 S5 - its SECOND line is the frontier, the stand-in for `next` returning it,
   # printed beneath `next:` as `frontier:` with the tags space-separated or `none`. An engine that does

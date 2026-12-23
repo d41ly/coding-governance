@@ -116,7 +116,10 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   skips any line with fewer than four fields. The `roster:` and `next:` lines are unchanged, which is
   what makes one `--paths` invocation the resume path's single source for both "which unit is next" and
   "where is its spec". A `spec-disposal:` line sits between those two, carries no TAB and holds the value
-  a caller copies as `disposal`. The `next:` line is the loop kit's position engine's, `position.py
+  a caller copies as `disposal`. A build with a live run gets one more line there, above `next:`, with no
+  TAB either: `start:` names the units a run may start now, at most two in flight, then the ones in
+  flight, then `held:`, the first ready unit kept out and why. It names and does not decide: `--dispatch`
+  runs every refusal of its own. The `next:` line is the loop kit's position engine's, `position.py
   <slug> --next-line`, handed this verb's rows, the first undecided ask, each `parents:` or `depends-on:`
   build's derived phase, `RESUME_STALE_BOUND` and the owed park sets in `GOV_POSITION_STATES`. It names the
   LEAST-ADVANCED unit, a unit's step read from witnesses — its pass commit and acceptance record, the
@@ -1464,11 +1467,15 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   `by-nature` every `units[]` entry also carries its `planState` and `rev` from
   `--plan <slug> --paths`, because a disposal naming a unit with no `planState` is refused and its
   hand-out carries no roster, and a fold into a unit no audit read compares against that `rev`.
-  The unit harness then builds ONE unit per call from its brief and its spec. A group the build order
-  marks parallel may build at once, each pass on a branch of its own: `--dispatch` and `--brief` for
+  The unit harness then builds ONE unit per call from its brief and its spec. The units the `start:` line
+  names build at once, at most two, each pass on a branch of its own: `--dispatch` and `--brief` for
   each unit, one records commit, then one harness call per unit carrying that commit as `passBase`
-  and `writes`, run concurrently, then `pass-tree.sh --merge` per committed pass in turn and
-  `--remove` per uncommitted one, as that tool's header states. Every call is made by
+  and `writes`, and `pass-tree.sh --merge` for each committed pass when it returns, or `--remove` for an
+  uncommitted one, as that tool's header states. The second may start while the first runs. A unit named
+  alone with none in flight may be built in the run's own tree, and then nothing starts beside it, since
+  the merge needs that tree clean. A pass does not declare the build's own README, even where its spec
+  names it. A supervised build passes over the `start:` line and launches the one unit `next:` names.
+  Every call is made by
   `scriptPath`, never by `name`: the fan-out guard's read-window narrowing is conditional on
   `scriptPath`. **Every harness call also carries `roles`**: the JSON the roles kit's
   `handoff.py harness-args <harness>` prints, `<harness>` being `unattended-build`, `unattended-unit`
@@ -1506,7 +1513,11 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
     on a second `deferred-platform`, hold — `--code platform-limit --until "after <reset UTC>"` when
     the Workflow result names a usage or session limit, `--code platform-unavailable --until "probe
     api"` otherwise — each with `--pending-run <runId>`.
-  - **Between dispatches re-read `--plan <slug> --paths`** and branch on every shape:
+  - **Between dispatches re-read `--plan <slug> --paths`**, start what its `start:` line names, and branch
+    on every shape: `start: <id> <id> · in flight: none` starts both; `start: <id> · in flight: <id>` starts
+    the first beside the second; `start: none` with a unit in flight waits for a return, and with none in
+    flight `next:` says what is owed; `start: none · unreadable: <why>` goes on one unit at a time by `next:`,
+    which can name a unit already in flight. `held: <id> (<why>)` is told, not acted on. Then
     `next: <id> (READY - build it)` dispatches; `(MISSING - spec it first)`, `(THIN)` and `(FORKED)`
     do NOT; `(UNDECIDED - plan a unit that closes it, or dispose it)` is oriented, never dispatched
     (`UNATTENDED-ASKS.md` §3); `next: none - every tracked spec is terminal` ends the loop;

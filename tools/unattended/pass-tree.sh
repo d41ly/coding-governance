@@ -13,10 +13,12 @@
 #    for the run readers and calls `load_driver_conf`, so it answers "which tree drives this run" and
 #    "which paths are generated outputs" exactly as the driver does; it never calls the driver's `main`.
 #
-# 2. THE ORDER, for a group the build order marks parallel:
+# 2. THE ORDER, for the units the `start:` line of `unattended.sh --plan <slug> --paths` names, at most two
+#    in flight. The second may start while the first runs: it then takes steps a to c for itself, over a
+#    records commit of its own, and step d comes for each pass when it returns.
 #    a. `--dispatch` and `--brief` for each unit, on the run's branch;
 #    b. one records commit carrying their rows and brief files, ending `Pass: none`;
-#    c. one `unattended-unit.js` call per unit, concurrently, each with the commit key `passBase` set to
+#    c. one `unattended-unit.js` call per unit, side by side, each with the commit key `passBase` set to
 #       that records commit's sha and `writes` set to the paths that unit's `--dispatch` declared,
 #       space-separated;
 #    d. then, in turn, `--merge` for each pass that returned `committed: true`, with `--branch` the
@@ -66,7 +68,7 @@
 #    - A worktree a Windows process holds open: its removal fails, the note names it, and the branch
 #      stays, since git will not delete a branch a worktree has checked out.
 #    - A pass whose return carried no branch: nothing here can find its worktree.
-#    - How many passes run at once.
+#    - How many passes run at once, which the `start:` line counts.
 #    - The holder comparison is textual: a worktree registered under another spelling of the same path,
 #      by drive-letter case, an 8.3 short name or a link, is refused, which is the safe direction.
 #    - A branch no worktree holds is deleted by `--remove` without a holder check, since there is no
