@@ -4,7 +4,6 @@ slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-24
 ids: TOOL-dWaggedTail-1
 authorized-by: slug
-status: OPEN
 caused-by: 519c3a79-095b-4cc9-a5f8-b74b02215d61
 ---
 
@@ -29,7 +28,7 @@ readers out of its scope. The task and the brief are recorded under `prompts/`.
 - This README carries no grant key, so it grants nothing that a spec does not; merge and push wait for the owner's explicit ask.
 - No suite under `tools/unattended/` runs in this build; its assertion is observed alone and the suite is named owed.
 - No spec audit is declared.
-- M2 at 1142b3cb26: unit 1 MISSING. It edits two shipped kits, so it is Tier-2.
+- M2: unit 1 READY at rev-1, MISSING at 1142b3cb26. It edits two shipped kits, so it is Tier-2.
 - Build dRedeemedHarness also edits `tools/unattended/unattended.sh` and its suite: reconcile with it at landing.
 
 ## Parked decisions
@@ -44,25 +43,31 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node d · opened 2026-12-24 · streams tooling
+**Build status:** SPECCED · 1 unit(s) · node d · opened 2026-12-24 · streams tooling
 ids TOOL-dWaggedTail-1
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-dWaggedTail-1 — the readers of the exhaustion row expect the tail the driver writes](spec/2026-12-24-spec-TOOL-dWaggedTail-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 1 bound to this build, across 1 record folder(s).
+Records: 1 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-dWaggedTail-1.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
 
-*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+| Step | Units | Parallel |
+|---|---|---|
+| 1 | `TOOL-dWaggedTail-1` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
@@ -74,6 +79,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
+| the units | the units table above |
 | briefs | `2026-12-24-prompt-TOOL-dWaggedTail-1-brief.md` |
 | card ref | `refs/gov/builds/dWaggedTail/card` |
 <!-- /gen:build-routes -->
