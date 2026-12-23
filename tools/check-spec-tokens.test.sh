@@ -2501,7 +2501,7 @@ printf '\n## 9. Revision log\n\n- rev-1 · %s · initial draft.\n' "$HCUT" >> "$
 sed 's|`real leg`|`imaginary leg`|; s|tOne-1|tOne-2|' "$d/$SPECDIR/$HCUT-spec-TOOL-tOne-1.md" > "$d/$SPECDIR/$HCUT-spec-TOOL-tOne-2.md"
 git -C "$d" add -A >/dev/null; git -C "$d" commit -qm declared --no-verify
 check_run_verdicts "SC3 --run-checks over a clean spec gives every check exit 0" "$d" 0 "exit 0" "exit 0" "exit 0" "exit 0"
-door_lint=$LINT; LINT="$nd/check-spec-tokens.py"; rm "$nd/memory-tree/check-memory-hygiene.sh"
+door_lint=$LINT; LINT="$nd/check-spec-tokens.py"; rm "${nd:?}"/*/check-memory-hygiene.sh
 check_run_verdicts "SC3 --run-checks names each missing checker as not run, and no status moves" "$d" 0 "not run" "exit 0" "not run" "not run"
 LINT=$door_lint
 sed -i 's|^- rev-1 .*|The bar runs 142 legs.|' "$d/$SPECDIR/$HCUT-spec-TOOL-tOne-1.md"
