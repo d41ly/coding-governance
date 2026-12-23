@@ -1,12 +1,18 @@
 # TOOL-dSteadyHold-2 — the build-index selftest green: its arms match the renders gen_build_index.py now writes
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-dTrueNorth-100
+**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-dTrueNorth-100
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-dSteadyHold-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dSteadyHold-1-agent-ledger.md) | log | TOOL-dSteadyHold-1 TOOL-dSteadyHold-3 TOOL-dSteadyHold-4 TOOL-dSteadyHold-5 TOOL-dSteadyHold-6 TOOL-dSteadyHold-7 TOOL-dSteadyHold-8 TOOL-dSteadyHold-9 TOOL-dSteadyHold-10 |
+| [2026-12-23-build-TOOL-dSteadyHold-2-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dSteadyHold-2-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-dSteadyHold-2-deviation-5.md](../build/2026-12-23-build-TOOL-dSteadyHold-2-deviation-5.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-2-deviation-6.md](../build/2026-12-23-build-TOOL-dSteadyHold-2-deviation-6.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-2-deviation-7.md](../build/2026-12-23-build-TOOL-dSteadyHold-2-deviation-7.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-2-deviation-8.md](../build/2026-12-23-build-TOOL-dSteadyHold-2-deviation-8.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-2-deviation-9.md](../build/2026-12-23-build-TOOL-dSteadyHold-2-deviation-9.md) | deviation | — |
 
 <!-- /gen:spec-records -->
 

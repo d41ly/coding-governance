@@ -196,6 +196,7 @@ if str(KIT) not in sys.path:   # the step gate loads this file by path, so its s
 from backlog import check_line_break  # noqa: E402  the kit's one line-break rule (TOOL-dTotalRecall-43 S37)
 from tree_lib import RegionError, check_marker_line, scan_pair  # noqa: E402  the kit's region factory (TOOL-dLinkedLibrary-43 S3)
 from tree_lib import read_batch_objects  # noqa: E402  the kit's one `git cat-file --batch` parser, kinds reported (TOOL-dOwnedPocket-2)
+from tree_lib import GIT_ENV_LEAKS  # noqa: E402  the pathspec modes `run_git` drops (TOOL-dSteadyHold-2 S5)
 
 SAY = "record-kinds"
 REGISTRY = "record-kinds.toml"
@@ -298,10 +299,14 @@ def resolve_prefix(spelled: str, tool_rel: str) -> str:
 def run_git(root, *args: str) -> subprocess.CompletedProcess:
     """`git -C <root> <args>`, UTF-8 text, never raising on a non-zero exit. A timeout is exit 124 with the timeout
     named on stderr and no output, any partial answer dropped, so every caller's non-zero path is its timeout path
-    (TOOL-dOwnedPocket-2 S2)."""
+    (TOOL-dOwnedPocket-2 S2). The four pathspec-mode variables of `tree_lib.GIT_ENV_LEAKS` are dropped, so a
+    caller's `GIT_LITERAL_PATHSPECS` never reads `read_tracked`'s `:(glob)` as a literal name that matches nothing
+    (TOOL-dSteadyHold-2 S5); every other variable is inherited as before."""
     argv = ["git", "-C", str(root), *args]
+    env = {k: v for k, v in os.environ.items() if not (k in GIT_ENV_LEAKS and k.endswith("_PATHSPECS"))}
     try:
-        return subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        return subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
+                              env=env)
     except subprocess.TimeoutExpired as e:
         return subprocess.CompletedProcess(argv, 124, "", f"git {' '.join(args)} timed out after {e.timeout} s")
 

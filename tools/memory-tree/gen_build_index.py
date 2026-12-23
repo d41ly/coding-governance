@@ -6275,9 +6275,12 @@ def test_relations(arm) -> None:
         arm("TOOL-dTotalRecall-6 AC3 — a target on a held lease prints pending, naming the ref",
             "xAlpha\tafter\txRemote\tpending\trefs/gov/leases/xRemote/build",
             lambda t=t, conf=conf: _read_mode(cmd_print_relations, t, conf)[1])
+        # The render arms read `plan` as `--write` calls it, `create_missing` true: no fixture README here holds
+        # the edges pair, and `plan` adds one only then (TOOL-dSteadyHold-2 S4). The ref this arm refuses is the
+        # target's lease ref, never the build's own card ref the routes region names.
         arm("TOOL-dTotalRecall-6 AC3 — a pending target renders and never names its ref", "True",
-            lambda t=t, conf=conf: str("xRemote (not in this tree)" in plan(t, conf)[0][alpha]
-                                       and "refs/gov" not in plan(t, conf)[0][alpha]))
+            lambda t=t, conf=conf: (lambda r: str("xRemote (not in this tree)" in r and "refs/gov/leases/" not in r))(
+                plan(t, conf, create_missing=True)[0][alpha]))
         write_lease(t, "xRemote", "withdrawn")
         arm("TOOL-dTotalRecall-6 AC5 — a target whose lease reads withdrawn is red, named",
             "names 'xRemote', which is red: the build xRemote is withdrawn", lambda t=t, conf=conf: plan(t, conf))
@@ -6292,9 +6295,9 @@ def test_relations(arm) -> None:
         t, conf = write_relation_tree("inverse", [("xAlpha", ["amends: ARCH-xBeta-1"], "OPEN"), ("xBeta", [], "OPEN")])
         arm("TOOL-dTotalRecall-6 AC7 — the inverse renders in the target's README",
             "- **amended-by:** [xAlpha](../xAlpha/README.md)",
-            lambda t=t, conf=conf: plan(t, conf)[0]["memory/builds/xBeta/README.md"])
+            lambda t=t, conf=conf: plan(t, conf, create_missing=True)[0]["memory/builds/xBeta/README.md"])
         arm("TOOL-dTotalRecall-6 AC7 — the edge renders in the source's README", "- **amends:** `ARCH-xBeta-1`",
-            lambda t=t, conf=conf: plan(t, conf)[0][alpha])
+            lambda t=t, conf=conf: plan(t, conf, create_missing=True)[0][alpha])
         _read_mode(cmd_write, t, conf)
         run("git", "add", "-A", cwd=t)
         beta = os.path.join(t, "memory", "builds", "xBeta", "README.md")
@@ -8029,7 +8032,9 @@ def cmd_selftest() -> int:
         conf2 = _fixture(t2, spec_status="CLOSED")
         arm("terminal build leaves LIVE.md", "*No live build.*",
             lambda: plan(t2, conf2)[0]["memory/LIVE.md"])
-        arm("terminal build still appears in its month shard", "| [tOne](../builds/tOne/README.md) | a | 2026-08-01 |",
+        # The Node cell is the DERIVED node, the slug's first letter (TOOL-dTotalRecall-4 S3), never the typed
+        # `node: a` the fixture's README still carries (TOOL-dSteadyHold-2 S3).
+        arm("terminal build still appears in its month shard", "| [tOne](../builds/tOne/README.md) | t | 2026-08-01 |",
             lambda: plan(t2, conf2)[0]["memory/ledger/2026-08.md"])
 
         # TOOL-aMendedFleet-81 AC2 — the month shard is FROZEN: a status flip and an added unit move
@@ -8541,8 +8546,10 @@ def cmd_selftest() -> int:
         rd15 = os.path.join(t15, "memory", "builds", "tOne", "README.md")
         write_text(rd15, read_text(rd15).replace("ids: ARCH-tOne-1", "ids: ARCH-tOne-1\nparents: tGhost"))
         run("git", "add", "-A", cwd=t15)
+        # Rendered as `--write` renders it, `create_missing` true, since the fixture's README holds no edges
+        # pair and `plan` adds one only then (TOOL-dSteadyHold-2 S4).
         arm("an edge to a build found nowhere renders as not in this tree", "tGhost (not in this tree)",
-            lambda: plan(t15, conf15)[0]["memory/builds/tOne/README.md"])
+            lambda: plan(t15, conf15, create_missing=True)[0]["memory/builds/tOne/README.md"])
         arm("an edge to a build found nowhere prints pending, found nowhere", "tOne\tafter\ttGhost\tpending\tfound nowhere",
             lambda: _read_mode(cmd_print_relations, t15, conf15)[1])
         test_relations(arm)
@@ -9186,6 +9193,20 @@ def cmd_selftest() -> int:
             tally = _dl23.read_carried_tallies(t23, [spec23], conf23["MEMORY_ROOT"])[spec23]
             return (texts, tally) if texts and tally else ()
 
+        # TOOL-dSteadyHold-2 S5: the five readers the walk names that landed after this table. ratchet's root
+        # confs and record_kinds' tracked paths read t23; `check_home` reds a directory home only where its
+        # `<home>/**` glob lists a tracked file; record_origin's check reads its `written-same-build` plant and
+        # answers only where no record reads uncommitted, which its landing-commit glob decides; the retrofit
+        # progress reads its `two-populations` plant and answers only where `pa`'s seed commit was found.
+        import ratchet as _ra23
+        import record_kinds as _rk23
+        import record_origin as _ro23
+        import retrofit_progress as _rp23
+
+        with _dj20.set_fixture_env():
+            ro23 = _ro23.build_fixture(pathlib.Path(base, "record-origin"), "written-same-build")
+        rp23 = _rp23.build_plant(pathlib.Path(base, "retrofit-progress"), "two-populations")
+
         probes23 = {
             "design_lib.resolve_revision_paths": _read_revisions23,
             "deviation_join.read_population":
@@ -9198,6 +9219,14 @@ def cmd_selftest() -> int:
             "row_grammar._build_backlog_pathspecs":
                 lambda: (lambda seen: seen if {"ARCH-tOne-8", "ARCH-tOne-9"} <= set(seen) else {})(
                     _rg23.derive_first_seen(t23, conf23)),
+            "ratchet.read_root_confs": lambda: _ra23.read_root_confs(t23),
+            "record_kinds.read_tracked": lambda: _rk23.read_tracked(t23, "memory/builds/*/README.md"),
+            "record_kinds.check_home": lambda: _rk23.check_home("memory/builds", "row probe23", "", t23),
+            "record_origin.check_origin":
+                lambda: (lambda got: got[0] if not any("uncommitted" in ln for ln in got[0]) else [])(
+                    _ro23.check_origin(ro23)),
+            "retrofit_progress.derive_progress":
+                lambda: (lambda got: got if ("pa", "armed", 9, 5, 2) in got else [])(_rp23.derive_progress(rp23, 30)),
             "gen_build_index.cmd_selftest": None,    # the suite's own fixtures, exempt by name
         }
 
@@ -9228,7 +9257,7 @@ def cmd_selftest() -> int:
         try:
             arm("TOOL-dTrueNorth-23 AC1 AC2 AC4 TOOL-dTrueNorth-31 AC7 — every glob-pathspec reader's probe, each "
                 "calling the reader it names, gives its unset answer, never empty, under each of the four pathspec "
-                "modes", "probed=4 empty=[] moved=[]", _read_under_modes23)
+                "modes", "probed=9 empty=[] moved=[]", _read_under_modes23)
         finally:
             _dj20.set_gen_strip(None)
 

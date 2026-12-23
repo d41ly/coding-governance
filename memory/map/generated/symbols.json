@@ -9743,6 +9743,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "check_head_born",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
+    },
+    {
       "id": "check_head_reaches",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
