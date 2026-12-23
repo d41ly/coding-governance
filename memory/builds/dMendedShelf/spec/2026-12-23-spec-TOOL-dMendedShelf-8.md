@@ -1,11 +1,13 @@
 # TOOL-dMendedShelf-8 — the annotations and review-replay fixture repositories open on `main`
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes DEPL-dBlankedReceipt-11 DEPL-dBlankedReceipt-7
+**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes DEPL-dBlankedReceipt-11 DEPL-dBlankedReceipt-7
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-dMendedShelf-8-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dMendedShelf-8-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-dMendedShelf-8-deviation-11.md](../build/2026-12-23-build-TOOL-dMendedShelf-8-deviation-11.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md) | research | TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11 |
 
 <!-- /gen:spec-records -->
