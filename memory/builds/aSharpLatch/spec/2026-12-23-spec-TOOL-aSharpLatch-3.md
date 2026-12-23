@@ -1,11 +1,12 @@
 # TOOL-aSharpLatch-3 — a review cannot name an existing bug class as new
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 3 · closes TOOL-aCountedHours-41
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 3 · closes TOOL-aCountedHours-41
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-aSharpLatch-1-agent-ledger.md](../build/2026-12-23-build-TOOL-aSharpLatch-1-agent-ledger.md) | log | TOOL-aSharpLatch-1 TOOL-aSharpLatch-2 |
 | [2026-12-23-prompt-TOOL-aSharpLatch-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-brief.md) | research | TOOL-aSharpLatch-1 TOOL-aSharpLatch-2 |
 
 <!-- /gen:spec-records -->
