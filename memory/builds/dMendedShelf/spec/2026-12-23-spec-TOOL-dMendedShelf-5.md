@@ -1,6 +1,6 @@
 # TOOL-dMendedShelf-5 — a counted pin's upgrade step makes the home directory its seed needs
 
-**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-dCalibratedLens-52
+**Status:** CLOSED · rev-3 · 2026-12-24 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-dCalibratedLens-52
 
 <!-- gen:spec-records -->
 
@@ -30,14 +30,17 @@ the directory its seed writes into.
 
 ## 2. Scope (IN)
 
-- **S1** — For a COUNTED pin, `tools/govkit/steps/conf_pins_to_ledger.py#cmd_up` creates the parent
-  directory of the population's home before `derive_seeded_home` runs the seed, when that directory is
-  absent. Observed by AC1.
-- **S2** — The step's down and witness stay as they are. A down after S1 leaves the created directory
-  empty, which git does not track and the walk's `derive_tree_digest` does not read, since it hashes
-  files only. Observed by AC2.
-- **S3** — The module's docstring states that the up creates the home's directory and that the down
-  leaves it empty. Observed by AC3.
+- **S1** — Each COUNTED pin's landed `<entry>/<pin>-pin-to-ledger` row is retired in
+  `tools/govkit/registry.toml` to a `-2` successor, declared in the memory-tree and codebase-map
+  descriptors. Each successor's up is a new program, `tools/govkit/steps/conf_pins_home_dir.py#cmd_up`:
+  where the conf holds the key, it creates the parent directory of the population's home when that
+  directory is absent, then runs the predecessor's up, `tools/govkit/steps/conf_pins_to_ledger.py#cmd_up`,
+  unchanged. `conf_pins_to_ledger.py` stays at its BASE blob `3f2c3ea1`. Observed by AC1.
+- **S2** — Each successor's down and witness are the predecessor's verbs, over the predecessor's
+  before-image. A down after S1 leaves the created directory empty, which git does not track and the
+  walk's `derive_tree_digest` does not read, since it hashes files only. Observed by AC2.
+- **S3** — The docstring of `conf_pins_home_dir.py` states that its up creates the home's directory
+  and that a down leaves it empty; the frozen program keeps its BASE docstring. Observed by AC3.
 
 ## 3. Non-goals (OUT)
 
@@ -60,11 +63,19 @@ key and its row stay in place: unarmed row-duplicates no directory memory/projec
 its working directory (`tools/govkit/steps/conf_pins_to_ledger.py@3f2c3ea1:143`). Its refusal is
 `check_home_admitted`'s last arm (`tools/memory-tree/legacy_ledger.py@af0f4873:621`).
 
-The step already knows the home: `reg.home`, read through the ledger factory. S1 adds one
-`mkdir(parents=True, exist_ok=True)` on `(target / reg.home).parent` inside `cmd_up`'s COUNTED branch,
-before the seed. The write that follows, `tools/memory-tree/convert_registry.py#write_after`, calls
-`tools/memory-tree/legacy_ledger.py#_write_atomic`, which makes a sibling temp file and needs the
-directory too, so one `mkdir` serves both. A FOLDED or UNSEEDED pin writes no home and gets no directory.
+The predecessor program cannot take the fix. `tools/govkit/upgrade_steps.py#check_frozen` reds an
+edited byte of any program a landed row's argv names, and seven landed rows name
+`conf_pins_to_ledger.py`, so the correction ships as new steps. A new row orders after every landed
+row (`tools/govkit/upgrade_steps.py#read_steps`), so a successor alone would still meet the landed
+row's refusal first. Retiring the three landed COUNTED rows takes them out of the live rows the walk
+orders, and their `-2` successors run as unlanded rows after every landed row.
+
+The new up reads the home as the predecessor does, through `read_registration` and the ledger
+factory, and runs one `mkdir(parents=True, exist_ok=True)` on its parent before it calls the
+predecessor's `cmd_up`. The write that follows the seed, `tools/memory-tree/convert_registry.py#write_after`,
+calls `tools/memory-tree/legacy_ledger.py#_write_atomic`, which makes a sibling temp file and needs the
+directory too, so one `mkdir` serves both. A conf without the key gets no directory, and the
+predecessor's up writes nothing. A key that is not a COUNTED pin is a usage error, exit 2.
 
 The refusal was reproduced on 2026-12-23 against a scratch repository holding `.memory-tree.conf`
 with `ROW_DUPLICATE_PIN`, the memory-tree kit's `kit.toml` and no `memory/project`. That reading is
@@ -73,8 +84,12 @@ a reason the release-0 tree does not share, so AC1 is observed on the walk's own
 
 ### Files touched (estimate)
 
-- `tools/govkit/steps/conf_pins_to_ledger.py`
-- `tools/govkit/govkit.py` — `KIT_GOVKIT_VERSION`, where the kit epoch leg asks a bump
+- `tools/govkit/steps/conf_pins_home_dir.py` — new: the `-2` successors' up
+- `tools/govkit/steps/conf_pins_to_ledger.py` — restored to blob `3f2c3ea1`, unchanged against BASE
+- `tools/govkit/registry.toml` — three `[[retired]]` rows, each naming its `-2` successor
+- `tools/memory-tree/kit.toml`, `tools/codebase-map/kit.toml` — the `-2` rows
+- `tools/govkit/selftest.py` — one `STEP_RUN_EXEMPT` row for the new up
+- `tools/memory-tree/README.md` — one sentence naming the successors
 - `memory/builds/dMendedShelf/build/2026-12-23-build-TOOL-dMendedShelf-5-1-acceptance-ledger.md` —
   the pass commit's record evidencing AC1 to AC3
 
@@ -82,6 +97,8 @@ a reason the release-0 tree does not share, so AC1 is observed on the walk's own
 
 - The seed creating its home's directory. That reverses `TOOL-dWitnessedBar-47`'s recorded contract
   for every caller, to serve one.
+- One `mkdir` inside the predecessor's `cmd_up`. The `step-rows-frozen` leg reds it, since landed
+  rows name that program.
 
 ## 5. Production-readiness checklist
 
@@ -99,22 +116,27 @@ a reason the release-0 tree does not share, so AC1 is observed on the walk's own
 ## 6. Acceptance criteria
 
 - **AC1** — When `python tools/govkit/upgrade_walk.py --case up` runs at the unit's commit, the walk
-  passes `memory-tree/row-duplicate-pin-to-ledger` with exit 0 for that step. At BASE it stops there
-  printing `no directory memory/project`.
-  Red when: the `mkdir` sits outside the COUNTED branch or after the seed.
+  passes `memory-tree/row-duplicate-pin-to-ledger-2`, with `memory-tree/record-unbound-pin-to-ledger-2`
+  and `codebase-map/dossier-decisions-empty-pin-to-ledger-2`, exit 0 for each, ordered as unlanded rows
+  after every landed row. The retired `memory-tree/row-duplicate-pin-to-ledger` is not among the steps
+  it runs. At BASE the walk stops at that retired id, printing `no directory memory/project`.
+  Red when: the `mkdir` follows the predecessor's up, or a landed COUNTED row is left unretired, so
+  the walk meets its refusal first.
   cost: minutes, since the case clones gov at the pin and applies release-0.
   fixture: the walk refuses an engine file that differs from HEAD, so it runs on a committed tree.
 - **AC2** — When `python tools/govkit/upgrade_walk.py --case down` runs at the same commit, the case's
   tree compare passes over the step's down.
   Red when: the down leaves a file behind or the compare reads directories.
   cost: minutes, as AC1.
-- **AC3** — When `grep -n "directory" tools/govkit/steps/conf_pins_to_ledger.py` runs, the docstring's
-  up paragraph names the directory the up creates and the down leaves.
-  Red when: the docstring still describes the up as writing only the three paths.
+- **AC3** — When `grep -n "directory" tools/govkit/steps/conf_pins_home_dir.py` runs, the docstring's
+  up paragraph names the directory the up creates and the down leaves, and
+  `git diff e0f261ed -- tools/govkit/steps/conf_pins_to_ledger.py` prints nothing.
+  Red when: the new program's docstring describes its up as only running the predecessor's, or the
+  frozen program's docstring moved.
 
 ## 7. Gates
 
-`upgrade-walk` · `govkit selftest` · `recall floor` · `recall floor arms` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `memory hygiene` · `writing practice (records and units)`
+`upgrade-walk` · `govkit selftest` · `recall floor` · `recall floor arms` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `adopt instructions selftest` · `codebase-map gate coverage` · `codebase-map kit selftest` · `codebase-map adopter e2e` · `memory hygiene` · `writing practice (records and units)`
 
 New arm: tools/govkit/upgrade_walk.py · covers AC1 AC2 · the BASE step, its up seeding into an absent directory · none
 
@@ -128,6 +150,11 @@ none
 - rev-2 · 2026-12-23 · §4 Files touched · §7 · folds `2026-12-23-build-TOOL-dMendedShelf-5-deviation-9`;
   Files touched gains the acceptance ledger that evidences AC1 to AC3, and §7 gains `recall floor`,
   the leg whose `memory/` guard that path trips.
+- rev-3 · 2026-12-24 · §2 · §4 · §7 · S1 · S2 · S3 · AC1 · AC3 · folds `2026-12-23-build-TOOL-dMendedShelf-5-deviation-28`,
+  `2026-12-23-build-TOOL-dMendedShelf-5-deviation-29` and `2026-12-23-build-TOOL-dMendedShelf-5-deviation-30`;
+  the fix ships as `-2` successor steps over a new program, the frozen program restored and the
+  landed COUNTED rows retired; AC1 reads the successor ids; S3 and AC3 read the new program's docstring; §7 gains the legs whose guards the new Files touched
+  paths trip.
 
 ## 10. Reuse audit
 
