@@ -57,7 +57,7 @@ ids TOOL-dUncutBrief-1 TOOL-dUncutBrief-2 TOOL-dUncutBrief-3
 | [TOOL-dUncutBrief-3 — committed plants hold the return reader's `answers` and refusal reads, and a refusal prints its remedy alone](spec/2026-12-24-spec-TOOL-dUncutBrief-3.md) | 3 | 2 | CLOSED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 21 bound to this build, across 4 record folder(s).
+Records: 22 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -91,6 +91,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | reviews | `2026-12-24-review-TOOL-dUncutBrief-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-24-build-TOOL-dUncutBrief-2-deviation-2.md`, `2026-12-24-build-TOOL-dUncutBrief-1-deviation-1.md` |
 | widen | `2026-12-24-build-TOOL-dUncutBrief-1-widen-1.md` |
-| logs | `2026-12-24-build-TOOL-dUncutBrief-3-1-acceptance-ledger.md`, `2026-12-24-build-TOOL-dUncutBrief-2-1-acceptance-ledger.md` and 3 more under build/ |
+| logs | `2026-12-24-build-TOOL-dUncutBrief-3-seen-red.md`, `2026-12-24-build-TOOL-dUncutBrief-3-1-acceptance-ledger.md` and 4 more under build/ |
 | card ref | `refs/gov/builds/dUncutBrief/card` |
 <!-- /gen:build-routes -->

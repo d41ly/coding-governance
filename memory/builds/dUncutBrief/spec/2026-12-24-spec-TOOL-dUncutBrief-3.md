@@ -6,7 +6,9 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-dUncutBrief-1-agent-ledger.md](../build/2026-12-24-build-TOOL-dUncutBrief-1-agent-ledger.md) | log | TOOL-dUncutBrief-1 TOOL-dUncutBrief-2 |
 | [2026-12-24-build-TOOL-dUncutBrief-3-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dUncutBrief-3-1-acceptance-ledger.md) | log | — |
+| [2026-12-24-build-TOOL-dUncutBrief-3-seen-red.md](../build/2026-12-24-build-TOOL-dUncutBrief-3-seen-red.md) | log | — |
 | [2026-12-24-prompt-TOOL-dUncutBrief-3-brief.md](../prompts/2026-12-24-prompt-TOOL-dUncutBrief-3-brief.md) | research | — |
 
 <!-- /gen:spec-records -->

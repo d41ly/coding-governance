@@ -6,7 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-12-24-build-TOOL-dUncutBrief-1-agent-ledger.md](../build/2026-12-24-build-TOOL-dUncutBrief-1-agent-ledger.md) | log | TOOL-dUncutBrief-1 |
+| [2026-12-24-build-TOOL-dUncutBrief-1-agent-ledger.md](../build/2026-12-24-build-TOOL-dUncutBrief-1-agent-ledger.md) | log | TOOL-dUncutBrief-1 TOOL-dUncutBrief-3 |
 | [2026-12-24-build-TOOL-dUncutBrief-1-seen-red.md](../build/2026-12-24-build-TOOL-dUncutBrief-1-seen-red.md) | log | TOOL-dUncutBrief-1 |
 | [2026-12-24-build-TOOL-dUncutBrief-2-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dUncutBrief-2-1-acceptance-ledger.md) | log | — |
 | [2026-12-24-build-TOOL-dUncutBrief-2-deviation-2.md](../build/2026-12-24-build-TOOL-dUncutBrief-2-deviation-2.md) | deviation | — |
