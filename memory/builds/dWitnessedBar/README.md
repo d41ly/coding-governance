@@ -205,7 +205,7 @@ ids TOOL-dWitnessedBar-1001 TOOL-dWitnessedBar-1002 TOOL-dWitnessedBar-1003
 | [TOOL-dWitnessedBar-110 — the closing review round 2's five minors batched: verify-peer's bar carries a fresh run id, an unarmed attribution check says so, a trailer's trailing whitespace reads as git's cleanup reads it, and two accepted shapes gain the arms that fail when they break](spec/2026-11-21-spec-TOOL-dWitnessedBar-110.md) | 51 | 2 | CLOSED | rev-1 | 2026-11-21 |
 <!-- /gen:build-units -->
 
-Records: 1032 bound to this build, across 4 record folder(s).
+Records: 1031 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -323,7 +323,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-11-22-prompt-TOOL-dWitnessedBar-1-check25-brief.md`, `2026-11-22-prompt-TOOL-dWitnessedBar-1-1-spec-writer.md` and 410 more under prompts/ |
+| briefs | `2026-11-22-prompt-TOOL-dWitnessedBar-1-check25-brief.md`, `2026-11-22-prompt-TOOL-dWitnessedBar-1-1-spec-writer.md` and 409 more under prompts/ |
 | reviews | `2026-11-21-review-TOOL-dWitnessedBar-106-closing-diff-review-round2.md` (CLEAN WITH FIXES), `2026-11-21-review-TOOL-dWitnessedBar-1-closing-diff-review-round1.md` (CLEAN WITH FIXES) and 14 more under reviews/ |
 | deviation | `2026-11-21-build-TOOL-dWitnessedBar-89-deviation-893.md`, `2026-11-21-build-TOOL-dWitnessedBar-71-deviation-712.md` and 147 more under build/ |
 | override | `2026-11-22-build-TOOL-dWitnessedBar-1-override-1.md` |

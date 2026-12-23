@@ -1,6 +1,8 @@
 **Serves:** research TOOL-aUntrackedPacket-1
 **Caused-by:** TOOL-aCountedHours-18
 
+kind: research-return
+
 # What the typed yes protected, and the machine check that replaces it
 
 ## What the refusal protects

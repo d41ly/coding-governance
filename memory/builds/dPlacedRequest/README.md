@@ -170,7 +170,7 @@ ids TOOL-dPlacedRequest-110 TOOL-dPlacedRequest-111 TOOL-dPlacedRequest-112 TOOL
 | [TOOL-dPlacedRequest-100 — the entry claim takes over a stale build lease instead of waiting on it](spec/2026-11-20-spec-TOOL-dPlacedRequest-100.md) | 38 | 2 | CLOSED | rev-1 | 2026-11-21 |
 <!-- /gen:build-units -->
 
-Records: 448 bound to this build, across 4 record folder(s).
+Records: 447 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -269,7 +269,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-11-21-prompt-TOOL-dPlacedRequest-46-mark-rewrap-brief.md`, `2026-11-21-prompt-TOOL-dPlacedRequest-46-1-spec-writer.md` and 103 more under prompts/ |
+| briefs | `2026-11-21-prompt-TOOL-dPlacedRequest-46-mark-rewrap-brief.md`, `2026-11-21-prompt-TOOL-dPlacedRequest-46-1-spec-writer.md` and 102 more under prompts/ |
 | reviews | `2026-11-20-review-TOOL-dPlacedRequest-95-99-spec-audit.md` (CLEAN WITH FIXES), `2026-11-20-review-TOOL-dPlacedRequest-1-64-closing-diff-round2.md` (CLEAN WITH FIXES) and 13 more under reviews/ |
 | deviation | `2026-11-21-build-TOOL-dPlacedRequest-99-deviation-734.md`, `2026-11-21-build-TOOL-dPlacedRequest-98-deviation-733.md` and 176 more under build/ |
 | red-fix | `2026-11-21-build-TOOL-dPlacedRequest-99-red-fix-53.md`, `2026-11-21-build-TOOL-dPlacedRequest-99-red-fix-48.md` and 53 more under build/ |

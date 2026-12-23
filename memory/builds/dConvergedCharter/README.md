@@ -125,7 +125,7 @@ ids PLAY-dConvergedCharter-45
 | [PLAY-dConvergedCharter-18 — the owner's cycle walked by key from a planted build's intake, red on a hop resolved by search or prose](spec/2026-11-03-spec-PLAY-dConvergedCharter-18.md) | 23 | 2 | DEFERRED | rev-1 | 2026-11-03 |
 <!-- /gen:build-units -->
 
-Records: 60 bound to this build, across 4 record folder(s).
+Records: 59 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -193,7 +193,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-04-prompt-PLAY-dConvergedCharter-2-askfold-brief.md`, `2026-12-04-prompt-PLAY-dConvergedCharter-2-2-spec-writer.md` and 30 more under prompts/ |
+| briefs | `2026-12-04-prompt-PLAY-dConvergedCharter-2-askfold-brief.md`, `2026-12-04-prompt-PLAY-dConvergedCharter-2-2-spec-writer.md` and 29 more under prompts/ |
 | reviews | `2026-11-05-review-PLAY-dConvergedCharter-11-chain-spec-audit-round2.md` (CLEAN WITH FIXES), `2026-11-04-review-PLAY-dConvergedCharter-22-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-11-05-build-PLAY-dConvergedCharter-21-deviation-211.md`, `2026-11-05-build-PLAY-dConvergedCharter-11-deviation-112.md` and 11 more under build/ |
 | research | `2026-12-04-build-PLAY-dConvergedCharter-1-askfold.md`, `2026-11-03-build-PLAY-dConvergedCharter-6-reuse-scout-b.md` and 4 more under build/ |

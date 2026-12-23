@@ -135,7 +135,7 @@ ids TOOL-dCalibratedLens-49 TOOL-dCalibratedLens-50 TOOL-dCalibratedLens-51 TOOL
 | [TOOL-dCalibratedLens-48 — the round-3 spec audit's 25 minors batched: each correction carried by the sibling it lands on](spec/2026-11-03-spec-TOOL-dCalibratedLens-48.md) | 21 | 2 | DEFERRED | rev-1 | 2026-11-03 |
 <!-- /gen:build-units -->
 
-Records: 194 bound to this build, across 4 record folder(s).
+Records: 193 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -209,7 +209,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-04-prompt-TOOL-dCalibratedLens-1-askfold-brief.md`, `2026-12-04-prompt-TOOL-dCalibratedLens-1-2-spec-writer.md` and 51 more under prompts/ |
+| briefs | `2026-12-04-prompt-TOOL-dCalibratedLens-1-askfold-brief.md`, `2026-12-04-prompt-TOOL-dCalibratedLens-1-2-spec-writer.md` and 50 more under prompts/ |
 | reviews | `2026-11-04-review-TOOL-dCalibratedLens-1-crosscheck-spec-audit.md` (CLEAN WITH FIXES), `2026-11-03-review-TOOL-dCalibratedLens-31-spec-audit.md` (CLEAN WITH FIXES) and 2 more under reviews/ |
 | deviation | `2026-12-04-build-TOOL-dCalibratedLens-3-deviation-482.md`, `2026-11-04-build-TOOL-dCalibratedLens-9-deviation-95.md` and 124 more under build/ |
 | research | `2026-12-04-build-TOOL-dCalibratedLens-1-askfold.md`, `2026-11-04-build-TOOL-dCalibratedLens-1-audit-disposal-returns.md` and 6 more under build/ |

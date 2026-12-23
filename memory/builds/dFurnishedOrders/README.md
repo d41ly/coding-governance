@@ -154,7 +154,7 @@ ids TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 T
 | [TOOL-dFurnishedOrders-61 — the ninth spec audit's 27 minors: a reach and a landing rule read over the population and range they claim, one frozen parse compared, a guard fixture graded through the trip rule's own object, a registry-less root named, an empty prefix documented as `tools`, and every deploy key and row field refused at one check](spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md) | 33 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 157 bound to this build, across 4 record folder(s).
+Records: 156 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -245,7 +245,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief.md`, `2026-12-04-prompt-TOOL-dFurnishedOrders-7-2-spec-writer.md` and 47 more under prompts/ |
+| briefs | `2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief.md`, `2026-12-04-prompt-TOOL-dFurnishedOrders-7-2-spec-writer.md` and 46 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dFurnishedOrders-59-spec-audit-round1.md` (CLEAN WITH FIXES), `2026-10-27-review-TOOL-dFurnishedOrders-53-spec-audit-round1.md` (BLOCKED) and 7 more under reviews/ |
 | deviation | `2026-12-04-build-TOOL-dFurnishedOrders-18-deviation-612.md`, `2026-11-05-build-TOOL-dFurnishedOrders-7-deviation-73.md` and 79 more under build/ |
 | research | `2026-12-04-build-TOOL-dFurnishedOrders-1-askfold.md`, `2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck.md` and 14 more under build/ |

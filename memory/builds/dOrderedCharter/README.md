@@ -197,7 +197,7 @@ ids PLAY-dOrderedCharter-86 PLAY-dOrderedCharter-87 PLAY-dOrderedCharter-88 PLAY
 | [PLAY-dOrderedCharter-88 — the `repo` namespace reads its purpose path-only, and the reader join counts a unit scoped `reader.every` as selected by every reader](spec/2026-11-12-spec-PLAY-dOrderedCharter-88.md) | 49 | 2 | CLOSED | rev-1 | 2026-11-12 |
 <!-- /gen:build-units -->
 
-Records: 672 bound to this build, across 4 record folder(s).
+Records: 671 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -305,7 +305,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-11-12-prompt-PLAY-dOrderedCharter-88-spec-brief.md`, `2026-11-12-prompt-PLAY-dOrderedCharter-88-build-brief.md` and 282 more under prompts/ |
+| briefs | `2026-11-12-prompt-PLAY-dOrderedCharter-88-spec-brief.md`, `2026-11-12-prompt-PLAY-dOrderedCharter-88-build-brief.md` and 281 more under prompts/ |
 | reviews | `2026-11-05-review-PLAY-dOrderedCharter-1-closing-diff-review-round1.md` (CLEAN WITH FIXES), `2026-10-24-review-PLAY-dOrderedCharter-39-spec-audit.md` (BLOCKED) and 1 more under reviews/ |
 | deviation | `2026-11-12-build-PLAY-dOrderedCharter-88-deviation-881.md`, `2026-11-12-build-PLAY-dOrderedCharter-84-deviation-841.md` and 194 more under build/ |
 | change | `2026-11-09-build-PLAY-dOrderedCharter-40-change-4.md`, `2026-11-09-build-PLAY-dOrderedCharter-40-change-3.md` and 2 more under build/ |

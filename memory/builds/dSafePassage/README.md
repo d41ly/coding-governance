@@ -275,7 +275,7 @@ ids TOOL-dSafePassage-99 TOOL-dSafePassage-100 TOOL-dSafePassage-101 TOOL-dSafeP
 | [TOOL-dSafePassage-99 — govkit selftest holds one engine: `govkit_module()` answers the engine at `GOVKIT` after a staged copy loads in process](spec/2026-11-01-spec-TOOL-dSafePassage-99.md) | 16 | 2 | CLOSED | rev-3 | 2026-11-01 |
 <!-- /gen:build-units -->
 
-Records: 527 bound to this build, across 4 record folder(s).
+Records: 526 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -362,7 +362,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-11-02-prompt-TOOL-dSafePassage-104-spec-brief.md`, `2026-11-02-prompt-TOOL-dSafePassage-104-build-brief.md` and 264 more under prompts/ |
+| briefs | `2026-11-02-prompt-TOOL-dSafePassage-104-spec-brief.md`, `2026-11-02-prompt-TOOL-dSafePassage-104-build-brief.md` and 263 more under prompts/ |
 | reviews | `2026-11-02-review-TOOL-dSafePassage-104-spec-audit-round1.md` (CLEAN WITH FIXES), `2026-11-01-review-TOOL-dSafePassage-99-100-spec-audit-round1.md` and 27 more under reviews/ |
 | deviation | `2026-10-28-build-TOOL-dSafePassage-53-deviation-1.md`, `2026-10-28-build-TOOL-dSafePassage-51-deviation-182.md` and 126 more under build/ |
 | research | `2026-10-25-build-TOOL-dSafePassage-1-parent-fixes-return.md`, `2026-10-24-build-TOOL-dSafePassage-1-dgroundrules-crosscheck.md` |

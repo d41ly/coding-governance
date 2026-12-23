@@ -38,16 +38,16 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 1 unit(s) · node a · opened 2026-12-23 · streams tooling
+**Build status:** INPROGRESS · 1 unit(s) · node a · opened 2026-12-23 · streams tooling
 ids TOOL-aUntrackedPacket-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aUntrackedPacket-1 — the chain packet is rendered where it is read, and a re-pin is judged by its output](spec/2026-12-23-spec-TOOL-aUntrackedPacket-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-aUntrackedPacket-1 — the chain packet is rendered where it is read, and a re-pin is judged by its output](spec/2026-12-23-spec-TOOL-aUntrackedPacket-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 6 bound to this build, across 3 record folder(s).
+Records: 9 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -76,6 +76,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-23-prompt-TOOL-aUntrackedPacket-1-brief.md`, `2026-12-23-prompt-TOOL-aUntrackedPacket-1-4-spec-writer.md` and 3 more under prompts/ |
+| deviation | `2026-12-23-build-TOOL-aUntrackedPacket-1-deviation-3.md`, `2026-12-23-build-TOOL-aUntrackedPacket-1-deviation-2.md` and 1 more under build/ |
 | research | `2026-12-23-build-TOOL-aUntrackedPacket-1-research-repin-check.md` |
 | card ref | `refs/gov/builds/aUntrackedPacket/card` |
 <!-- /gen:build-routes -->

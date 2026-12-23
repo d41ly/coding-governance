@@ -119,7 +119,7 @@ ids TOOL-dScopedBuild-43
 | [TOOL-dScopedBuild-43 — the round-1 audit of units 40 and 41, its 11 minors batched: 7 MEDIUM and 4 LOW findings, each its own scope item](spec/2026-11-01-spec-TOOL-dScopedBuild-43.md) | 20 | 2 | DEFERRED | rev-2 | 2026-11-01 |
 <!-- /gen:build-units -->
 
-Records: 95 bound to this build, across 4 record folder(s).
+Records: 94 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -189,7 +189,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-04-prompt-TOOL-dScopedBuild-3-askfold-brief.md`, `2026-12-04-prompt-TOOL-dScopedBuild-3-2-spec-writer.md` and 25 more under prompts/ |
+| briefs | `2026-12-04-prompt-TOOL-dScopedBuild-3-askfold-brief.md`, `2026-12-04-prompt-TOOL-dScopedBuild-3-2-spec-writer.md` and 24 more under prompts/ |
 | reviews | `2026-11-01-review-TOOL-dScopedBuild-40-spec-audit-round1.md` (CLEAN WITH FIXES), `2026-11-01-review-TOOL-dScopedBuild-36-spec-audit-round1.md` (CLEAN WITH FIXES) and 2 more under reviews/ |
 | deviation | `2026-11-03-build-TOOL-dScopedBuild-1-deviation-13.md`, `2026-11-01-build-TOOL-dScopedBuild-9-deviation-93.md` and 51 more under build/ |
 | research | `2026-12-04-build-TOOL-dScopedBuild-1-askfold.md`, `2026-11-03-build-TOOL-dScopedBuild-1-reground-returns.md` and 7 more under build/ |

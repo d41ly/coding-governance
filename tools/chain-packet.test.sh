@@ -11,19 +11,21 @@
 #              The blob binding must send the stub down the fallback, and no instrument at all must
 #              be the door's own refusal.
 #   CP3-CP9,   fixture T, a scratch clone of this repository at HEAD with the REAL instruments, its
-#   CP11       chain specs trimmed to two of $SLUG and every spec of $PARENT that holds a carry
+#   CP11, CP12 chain specs trimmed to two of $SLUG and every spec of $PARENT that holds a carry
 #              line, so the instrument's own walk costs seconds and the parent's state in T, yes
-#              and yes, depends on those specs' text. The door and the instrument must print the
-#              same stdout and exit alike on a stale packet and on a green one, the packet the
-#              door wrote must hold the parent's line, `--parity` must say identical, a moved
-#              instrument must fall back, and a spec revision that is not UTF-8 must move neither
-#              path, so `--parity` says identical.
+#              and yes, depends on those specs' text, and its pins file set to its own HEAD's blobs,
+#              so a pin this repository has yet to move reds nothing here. The door and the instrument
+#              must print the same stdout and exit alike on a packet one moved pin reds and on a green
+#              one, and must each write the same packet bytes, holding the parent's line. `--parity`
+#              must say identical, a moved instrument must fall back, and a spec revision that is not
+#              UTF-8 must move neither path, so `--parity` says identical.
 #   CP8        the parent read's cache, graded against git's own. A probe loads the door, installs
 #              the reads, makes the instrument's git raise, and compares the answer for each kept
 #              parent path, one holding a lone CR, with a `git show` the probe ran itself.
 #   CP9        the door and the instrument under `GIT_DIR` naming a second git directory whose
-#              HEAD holds one parent spec OPEN: both must print the same red stdout and exit 1,
-#              and the door must say on stderr that the instrument's own git read the parents.
+#              HEAD holds one parent spec OPEN: both must print the same stdout and write the same
+#              packet, whose parent line says specs done no, and the door must say on stderr that the
+#              instrument's own git read the parents.
 #   CP10       the run reads' stand-in (TOOL-dLightToll-4), in a scratch repository R of its own. A
 #              probe takes each call's outcome from git with nothing installed, then hands the same
 #              call to the stand-in: the outcomes must agree, and the count of processes started
@@ -31,6 +33,9 @@
 #   CP11       the asks child and the switch-off, on the real instruments: the child's answer is given
 #              to one `read_asks` and the second runs the command; a check that refuses before the
 #              asks are read leaves no child running; and under `GIT_DIR` no stand-in is installed.
+#   CP12       the re-pin's output compare (TOOL-aUntrackedPacket-1), through the instrument's three
+#              `repin-*` plants: the same output, a different one, and two equal runs that measured
+#              nothing, which must never read as the same.
 #
 # CP3, CP4 and CP5 also assert that the door's stderr holds no `chain-packet:` line at all, so a
 # run that fell back cannot pass as a fast one: that covers the shortcuts-off line, the in-process
@@ -42,9 +47,9 @@
 # HERMETIC: both fixtures are scratch copies under mktemp -d and the real tree is only cloned,
 # never written. Their content is this tree's records at HEAD.
 #
-# What it does not check: the full tree, speed, the `--fixture` route, the `--repin` route (no arm
-# runs either; `--repin`'s one shortcut-touched read, `derive_sources`, is the one CP3 to CP9 grade),
-# and a moved `carries` or `packet` role on real bytes, which CP6 shows for the schedule role
+# What it does not check: the full tree, speed, the door's `--fixture` route, a real `--repin` over a
+# live run (CP12 grades its compare over a stub, never the graded command table or the pins file's
+# write), and a moved `carries` or `packet` role on real bytes, which CP6 shows for the schedule role
 # only. Nor
 # (TOOL-aBatchedPacket-2): a git variable outside `tree_lib.GIT_ENV_LEAKS`, a graft file among
 # them, under which the batch reader and the instrument's git still run under different
@@ -61,9 +66,9 @@
 #
 # RECORDS, UNDER CHANGED MODE. The leg's guard is the tool root and the instrument folder, so this
 # leg is not selected under changed mode by a change that moves only records. The records fixture T
-# reads are the tracked specs of $SLUG and $PARENT, the first line and front matter of every
-# packet-holding build's README, the tracked packets under `memory/builds/*/prompts/`, the v2
-# design file the instruments name, and `memory/DECISIONS.md`. After a change to any of them the
+# reads are the tracked specs of $SLUG and $PARENT, the chain registry `memory/project/chain.toml`,
+# the first line and front matter of the README of every build it names, the instrument pins file,
+# the v2 design file the instruments name, and `memory/DECISIONS.md`. After a change to any of them the
 # route is the bar with `GATE_FULL=1`.
 set -u
 # THE OWNER'S OPT-IN (TOOL-aWarnedSuite-2), INLINED byte-identically from the canonical copy named
@@ -124,12 +129,14 @@ DOOR="$HERE/chain-packet.py"
 
 # The shrink-only assertion floor. A suite that stops running arms must RED rather than report a
 # smaller success: `check-testsuite-counts.sh` reads this pin, the printed count, and the comparison
-# between them. One assertion per arm, CP1 to CP11.
+# between them. One assertion per arm, CP1 to CP12.
 # RAISED 7 -> 9 by TOOL-aBatchedPacket-2: its two arms, CP8 over the parent read's cache and CP9
 # under a foreign GIT_DIR, each top-level. Counted by reading; OWED: observed at the close.
 # RAISED 9 -> 11 by TOOL-dLightToll-4: CP10 over the run reads' stand-in and CP11 over the asks child
 # and the switch-off, each top-level. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=11
+# RAISED 11 -> 12 by TOOL-aUntrackedPacket-1: CP12 over the re-pin's output compare, top-level. Counted
+# by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=12
 # The launcher is RESOLVED by running it; `PY=` overrides. The resolver is carried INLINE, as in the
 # checker's suite beside this one.
 # >>> resolve_python — canonical copy: resolve-python.sh in gov's lib dir (byte-identical; gated)
@@ -320,9 +327,9 @@ ROOT=$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel) ||
 # The instruments are DERIVED by shape, as the door derives them: no unit id is spelled here.
 INST=$(git -C "$ROOT" ls-files -- ':(glob)memory/builds/dClosedLoop/build/*-build-*-packet.py')
 SCHED=$(git -C "$ROOT" ls-files -- ':(glob)memory/builds/dClosedLoop/build/*-build-*-schedule.py')
-[ -f "$ROOT/$INST" ] && [ -f "$ROOT/$SCHED" ] || { echo "chain-packet.test: this tree tracks no single packet and schedule instrument, so there is nothing to run the door over"; exit 2; }
-# Fixture T's pair: a chain build and one of its parents. Any pair serves whose trimmed tree leaves
-# the build's packet stale; these two are the chain's oldest.
+PINS=$(git -C "$ROOT" ls-files -- ':(glob)memory/builds/dClosedLoop/build/*-build-*-instrument-pins.md')
+[ -f "$ROOT/$INST" ] && [ -f "$ROOT/$SCHED" ] && [ -f "$ROOT/$PINS" ] || { echo "chain-packet.test: this tree tracks no single packet instrument, schedule instrument and pins file, so there is nothing to run the door over"; exit 2; }
+# Fixture T's pair: a chain build and one of its parents; these two are the chain's oldest.
 SLUG=dGroundRules
 PARENT=dTrueNorth
 pass=0; fail=0
@@ -368,7 +375,7 @@ fi
 
 # ---- fixture T: a clone at HEAD, made as the foreign-prefix leg makes its clone. One commit leaves
 # two specs in $SLUG's spec folder, every spec of $PARENT's that holds a carry line, and no other
-# chain spec; the chain builds are the builds holding a packet. The carry pattern below is a copy of
+# chain spec; the chain builds are the registry's `slug` rows. The carry pattern below is a copy of
 # the head of `schedule.py#CARRY`, graded by CP4: a pattern that keeps too few specs leaves a
 # clause uncarried and the parent's line reads `specs done no`. A build left with no spec gets a
 # `status:` front-matter key in the same commit, because the index generator the instrument runs
@@ -393,9 +400,9 @@ while IFS= read -r f; do
 done < <(git -C "$T" grep -lE '^\*\*(Carries|Moved|Retired|Deferred):\*\* cl-' -- ":(glob)memory/builds/$PARENT/spec/*.md")
 parent_kept=$(( ${#keep[@]} - slug_kept ))
 chain=()
-while IFS= read -r p; do
-  b=${p#memory/builds/}; chain+=("${b%%/*}")
-done < <(git -C "$T" ls-files -- ':(glob)memory/builds/*/prompts/*-prompt-*-packet.md')
+while IFS= read -r b; do
+  chain+=("${b%$'\r'}")
+done < <("$PY" -c 'import sys, tomllib; print("\n".join(r["slug"] for r in tomllib.load(open(sys.argv[1], "rb"))["build"]))' "$T/memory/project/chain.toml")
 [ "$slug_kept" = 2 ] && [ "$parent_kept" -ge 1 ] && [ "${#chain[@]}" -ge 2 ] || { echo "chain-packet.test: fixture T found $slug_kept spec(s) of $SLUG and $parent_kept carry-holding spec(s) of $PARENT to keep and ${#chain[@]} chain build(s), so its arms would read nothing"; exit 2; }
 PARENT_SPEC=${keep[2]}      # the first kept parent spec: it takes the lone CR, and CP9's OPEN status
 for b in "${chain[@]}"; do
@@ -416,6 +423,13 @@ done
 # One line holding a lone CR, a CR with no LF after it. It matches neither of the schedule
 # instrument's two patterns, so the parent's state is unmoved, and CP8 counts it in the blob.
 printf 'A line holding a lone CR,\rfor the parent read (chain-packet.test fixture T).\n' >> "$T/$PARENT_SPEC"
+# Every pin set to T's own blob, so the green arms grade the door and not a re-pin still owed here.
+mapfile -t pinned < <(sed -n 's/^- instrument: `\([^`]*\)` blob .*/\1/p' "$T/$PINS")
+[ "${#pinned[@]}" -ge 1 ] || { echo "chain-packet.test: the pins file $PINS holds no pin, so the pin arm would read nothing"; exit 2; }
+for p in "${pinned[@]}"; do
+  b=$(git -C "$T" rev-parse "HEAD:$p") || { echo "chain-packet.test: fixture T tracks no $p, which $PINS pins"; exit 2; }
+  sed -i "s|^- instrument: \`$p\` blob .*|- instrument: \`$p\` blob \`$b\`|" "$T/$PINS"
+done
 git -C "$T" commit -qam trim --no-verify || { echo "chain-packet.test: fixture T's trim commit failed"; exit 2; }
 
 # CP9's second git directory, U: one commit past the trim holds the first kept parent spec OPEN, T's
@@ -430,31 +444,41 @@ git -C "$T" worktree add -q --no-checkout --detach "$base/u" "$FOREIGN" >/dev/nu
   && U=$(git -C "$base/u" rev-parse --absolute-git-dir) && git -C "$base/u" read-tree HEAD \
   || { echo "chain-packet.test: fixture T could not make the second git directory at $FOREIGN"; exit 2; }
 
-# CP3 — the stale packet: both print the same lines and exit 1, and the door did not fall back.
+# CP3 — a red packet: the first pin moved in T's pins file, uncommitted, for these two runs only. Both
+# print the same lines, the pin arm's among them, and exit 1, and the door did not fall back.
+sed -i "s|^- instrument: \`${pinned[0]}\` blob .*|- instrument: \`${pinned[0]}\` blob \`0000000000000000000000000000000000000000\`|" "$T/$PINS"
 run_in "$T" "$DOOR" --check "$SLUG"; d_out=$out d_rc=$rc d_err=$err
 run_in "$T" "$INST" --check "$SLUG"
-if [ "$d_rc" = 1 ] && [ "$rc" = 1 ] && [ "$d_out" = "$out" ] && [[ $out == *"byte compare red"* ]] \
+git -C "$T" checkout -q -- "$PINS"
+if [ "$d_rc" = 1 ] && [ "$rc" = 1 ] && [ "$d_out" = "$out" ] && [[ $out == *"pin arm: instrument ${pinned[0]} moved"* ]] \
    && [[ $d_err != *"chain-packet:"* ]]; then
-  print_pass "CP3 on a stale packet the door's --check and the instrument's print the same stdout and both exit 1"
+  print_pass "CP3 with one pin moved the door's --check and the instrument's print the same stdout and both exit 1"
 else
-  print_fail "CP3 on a stale packet the door's --check and the instrument's print the same stdout and both exit 1" "door rc $d_rc, instrument rc $rc, door stderr '$d_err', door stdout '${d_out:0:300}', instrument stdout '${out:0:300}'"
+  print_fail "CP3 with one pin moved the door's --check and the instrument's print the same stdout and both exit 1" "door rc $d_rc, instrument rc $rc, door stderr '$d_err', door stdout '${d_out:0:300}', instrument stdout '${out:0:300}'"
 fi
 
 # CP4 — the door's --write, then the green packet: the same lines and exit 0, with no fallback, and
-# the packet the door wrote holds the parent's line as the kept parent specs' text gives it. The
-# instrument's --check compares that file with its own render, so a door that read a parent text
-# otherwise fails both.
+# the packet the door wrote holds the parent's line as the kept parent specs' text gives it. Each
+# --check writes its own copy where none is, and the two must hold the same bytes, so a door that read
+# a parent text otherwise fails the compare.
+run_both_checks() { # the door's --check and then the instrument's: sets d_out, d_rc, d_err, out, rc and same
+  rm -f "$T/$written" "$base/door.md"
+  run_in "$T" "$DOOR" --check "$SLUG"; d_out=$out d_rc=$rc d_err=$err
+  mv "$T/$written" "$base/door.md" 2>/dev/null
+  run_in "$T" "$INST" --check "$SLUG"
+  same=no; cmp -s "$base/door.md" "$T/$written" && same=yes
+}
 run_in "$T" "$DOOR" --write "$SLUG"; w_out=$out w_rc=$rc w_err=$err
 written=${w_out#packet: wrote }; written=${written%%$'\n'*}
-run_in "$T" "$DOOR" --check "$SLUG"; d_out=$out d_rc=$rc d_err=$err
-run_in "$T" "$INST" --check "$SLUG"
+cp "$T/$written" "$base/written.md" 2>/dev/null
+run_both_checks
 green_out=$d_out
 if [ "$w_rc" = 0 ] && [[ $w_out == "packet: wrote "* ]] && [ "$d_rc" = 0 ] && [ "$rc" = 0 ] && [ "$d_out" = "$out" ] \
-   && [[ $out == *"byte compare green"* ]] && [[ $w_err$d_err != *"chain-packet:"* ]] \
+   && [ "$same" = yes ] && cmp -s "$base/written.md" "$base/door.md" && [[ $w_err$d_err != *"chain-packet:"* ]] \
    && (cd "$T" && grep -q "^- $PARENT: specs done yes, build done yes" "$written") 2>/dev/null; then
-  print_pass "CP4 the door's --write prints packet: wrote, its packet holds the parent's line specs done yes, build done yes, then both --check runs print the same stdout and exit 0"
+  print_pass "CP4 the door's --write prints packet: wrote, its packet holds the parent's line specs done yes, build done yes, then both --check runs write those bytes, print the same stdout and exit 0"
 else
-  print_fail "CP4 the door's --write prints packet: wrote, its packet holds the parent's line specs done yes, build done yes, then both --check runs print the same stdout and exit 0" "write rc $w_rc '$w_out', door rc $d_rc, instrument rc $rc, door stderr '$w_err$d_err', parent line '$(cd "$T" && grep "^- $PARENT: " "$written" 2>/dev/null)', door stdout '${d_out:0:300}', instrument stdout '${out:0:300}'"
+  print_fail "CP4 the door's --write prints packet: wrote, its packet holds the parent's line specs done yes, build done yes, then both --check runs write those bytes, print the same stdout and exit 0" "same bytes $same, write rc $w_rc '$w_out', door rc $d_rc, instrument rc $rc, door stderr '$w_err$d_err', parent line '$(cd "$T" && grep "^- $PARENT: " "$written" 2>/dev/null)', door stdout '${d_out:0:300}', instrument stdout '${out:0:300}'"
 fi
 
 # CP5 — parity on the real instruments: identical, with a byte count.
@@ -532,17 +556,17 @@ else
   print_fail "CP8 the parent read's cache answers every kept parent path as git's own show does, one holding a lone CR, with the instrument's git made to raise" "rc $rc, stdout '${out:0:300}', stderr '${err:0:400}'"
 fi
 
-# CP9 — the packet is green under T's own HEAD, by CP4. Under GIT_DIR=$U, for these two runs only,
-# HEAD holds a parent spec OPEN, so the instrument reads the parent as not done and its byte compare
-# reds. The door must print the same, having left the parent read to the instrument's own git and
-# said so. A door that answered from its batch would read T's CLOSED text, print green and exit 0.
-GIT_DIR=$U run_in "$T" "$DOOR" --check "$SLUG"; d_out=$out d_rc=$rc d_err=$err
-GIT_DIR=$U run_in "$T" "$INST" --check "$SLUG"
-if [ "$d_rc" = 1 ] && [ "$rc" = 1 ] && [ "$d_out" = "$out" ] && [[ $out == *"byte compare red"* ]] \
+# CP9 — the packet says the parent's specs are done under T's own HEAD, by CP4. Under GIT_DIR=$U, for
+# these two runs only, HEAD holds a parent spec OPEN, so the instrument's packet says they are not. The
+# door must write the same, having left the parent read to the instrument's own git and said so. A door
+# that answered from its batch would read T's CLOSED text and write CP4's line.
+GIT_DIR=$U run_both_checks
+if [ "$d_rc" = 0 ] && [ "$rc" = 0 ] && [ "$d_out" = "$out" ] && [ "$same" = yes ] \
+   && grep -q "^- $PARENT: specs done no, " "$base/door.md" 2>/dev/null \
    && [[ $d_err == "chain-packet: GIT_DIR set"* ]] && [[ $d_err != *$'\n'* ]]; then
-  print_pass "CP9 under a foreign GIT_DIR the door's --check and the instrument's print the same red stdout and exit 1, and the door says the instrument's own git read the parents"
+  print_pass "CP9 under a foreign GIT_DIR the door's --check and the instrument's write the same packet, its parent line specs done no, and the door says the instrument's own git read the parents"
 else
-  print_fail "CP9 under a foreign GIT_DIR the door's --check and the instrument's print the same red stdout and exit 1, and the door says the instrument's own git read the parents" "door rc $d_rc, instrument rc $rc, door stderr '$d_err', door stdout '${d_out:0:300}', instrument stdout '${out:0:300}'"
+  print_fail "CP9 under a foreign GIT_DIR the door's --check and the instrument's write the same packet, its parent line specs done no, and the door says the instrument's own git read the parents" "same bytes $same, parent line '$(grep "^- $PARENT: " "$base/door.md" 2>/dev/null)', door rc $d_rc, instrument rc $rc, door stderr '$d_err', door stdout '${d_out:0:300}', instrument stdout '${out:0:300}'"
 fi
 
 # CP10 — the run reads' stand-in against git's own answers, one row per condition of the door's answer
@@ -721,6 +745,18 @@ if [ "$a_rc" = 0 ] && [ "$a_out" = "chain-packet.test: the asks answer was given
   print_pass "CP11 the asks child's answer is given once, a child nobody read is ended at exit, and GIT_DIR installs no stand-in"
 else
   print_fail "CP11 the asks child's answer is given once, a child nobody read is ended at exit, and GIT_DIR installs no stand-in" "asks rc $a_rc '${a_out:0:200}' '${a_err:0:300}', unread rc $u_rc '${u_out:0:300}' '${u_err:0:200}', leak rc $rc '${out:0:200}' '${err:0:200}'"
+fi
+
+# CP12 — the compare a re-pin inside a live chain run is judged by, through the instrument's own plants:
+# each runs the real `run_compare` over a scratch repository of its own holding a stub in two versions.
+run_in "$T" "$INST" --fixture --plant repin-same; s_out=$out s_rc=$rc
+run_in "$T" "$INST" --fixture --plant repin-different; f_out=$out f_rc=$rc
+run_in "$T" "$INST" --fixture --plant repin-unmeasured
+if [ "$s_rc" = 0 ] && [[ $s_out == *"verdict same"* ]] && [ "$f_rc" = 1 ] && [[ $f_out == *"verdict different"*"stdout line 1"* ]] \
+   && [ "$rc" = 1 ] && [[ $out == *"verdict unmeasured"* ]]; then
+  print_pass "CP12 the re-pin's compare reads two like outputs as same, two unlike ones as different naming the line, and two equal runs that exit 2 as unmeasured"
+else
+  print_fail "CP12 the re-pin's compare reads two like outputs as same, two unlike ones as different naming the line, and two equal runs that exit 2 as unmeasured" "same rc $s_rc '${s_out:0:200}', different rc $f_rc '${f_out:0:200}', unmeasured rc $rc '${out:0:200}', stderr '${err:0:200}'"
 fi
 
 # CP7 — a kept spec committed with a non-UTF-8 byte and committed again restored: neither the door
