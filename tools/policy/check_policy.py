@@ -3147,7 +3147,10 @@ def run_mirror_landed(name):
     of the repository, each checkout carrying the kit: the primary's helper over the worktree and the
     worktree's over the primary read it fresh, a separate clone's helper reads it stale, the primary's
     over a link from outside the repository to its kit directory reads it fresh, and the primary's over
-    the worktree reads it stale once the store alone is changed and pushed.
+    the worktree reads it stale once the store alone is changed and pushed. `mirror-landed-once`
+    (TOOL-aSharedAnswer-1): one node process reads two keys and calls `readLandedRevision` over a stale L,
+    then over a clone holding an earlier L whose first lookup is refused: the shim's `landed` starts once
+    for the repository and twice for the clone, and each answer names its own repository's L.
     A failed git step is a WRONG naming the step."""
     rows = policy.load_catalogue(KIT)
     repo, kit, bare = build_landed_repo(rows)
@@ -3390,6 +3393,55 @@ def run_mirror_landed(name):
             moved = run_fixture_git(repo, "rev-parse", "HEAD")[:8]
             checks.append(check_reader("the primary's reader over the worktree, the store changed", repo, tree,
                                        lambda e: f"mirror stale at {moved}; " in e))
+        elif name == "mirror-landed-once":
+            # TOOL-aSharedAnswer-1: the reader keeps each landed revision for the life of its process, one
+            # per top. `spawnSync` is wrapped before the reader loads, since it destructures it at load; the
+            # wrapper counts the `landed` starts per top and refuses the clone's first one.
+            first = set_landed(repo, "last-valid", 2, False)
+            clone = Path(tempfile.mkdtemp(prefix="pol-"))
+            scratch.append(clone)
+            run_fixture_git(repo, "clone", "-q", "-b", "main", str(bare), str(clone / "c"))
+            at = set_landed(repo, "last-valid", 3, True)
+            tops = [run_fixture_git(d, "rev-parse", "--show-toplevel").strip() for d in (repo, clone / "c")]
+            planted, out = "policy: refused · planted", []
+            script = """
+const cp = require("child_process"), path = require("path");
+const [reader, repo, clone, planted, agents] = process.argv.slice(1);
+const real = cp.spawnSync, starts = { [path.resolve(repo)]: 0, [path.resolve(clone)]: 0 };
+cp.spawnSync = (cmd, args, opts) => {
+  if (!Array.isArray(args) || args[1] !== "landed") return real(cmd, args, opts);
+  const top = path.resolve(opts.cwd);
+  starts[top] += 1;
+  if (top === path.resolve(clone) && starts[top] === 1) return { status: 2, signal: null, stdout: "", stderr: planted + "\\n" };
+  return real(cmd, args, opts);
+};
+const { readPolicy, readLandedRevision } = require(reader);
+const reasons = [agents, "budgets.enforce"].map((key) => readPolicy(key, { repo }).reason);
+const landed = readLandedRevision(path.resolve(repo));
+let refusal = "";
+try { readLandedRevision(clone); } catch (e) { refusal = e.message; }
+const other = readPolicy(agents, { repo: clone });
+console.log(JSON.stringify({ reasons, landed, refusal, other, starts: Object.values(starts) }));
+"""
+            checks.append(check_run("one process over both repositories", "node -e over policy-mirror.js",
+                                    ["node", "-e", script, str(kit / "policy-mirror.js"), *tops, planted, AGENTS_KEY],
+                                    lambda rc, o, e: rc == 0 and not out.append(o)))
+            try:
+                got = json.loads(out[0])
+            except (IndexError, ValueError):
+                got = {}  # the run failed or printed no JSON: every line below is WRONG, never skipped
+            starts, reasons, other = got.get("starts"), got.get("reasons") or [], got.get("other") or {}
+            checks += [
+                ("two keys and one native-path call", "policy-shim.sh landed started once",
+                 bool(starts) and starts[0] == 1, f"starts, the repository then the clone: {starts}"),
+                ("the kept revision is stale", "both reasons open `mirror stale at` its L", len(reasons) == 2
+                 and all(r.startswith(f"mirror stale at {at}; ") for r in reasons)
+                 and got.get("landed", "").startswith(at), f"L {at} · {reasons}"),
+                ("the clone, at its own L", "its reason opens `mirror absent at` that L", first != at
+                 and other.get("reason", "").startswith(f"mirror absent at {first}; "), f"L {first} · {other}"),
+                ("the clone's first lookup refused", "thrown, never kept, the shim started again",
+                 got.get("refusal") == planted and starts[1] == 2 and other.get("value") == 2,
+                 f"refusal {got.get('refusal')!r} · starts {starts} · then {other.get('value')}")]
         elif name == "mirror-shim-exit-one":
             # TOOL-dGroundRules-21 S16: every shim outcome but exit 0 and its own refusal is a PolicyRefusal
             # naming the status, never an undefined value or another throw.
@@ -7898,6 +7950,7 @@ CASES = [
     ("mirror-pre-unit-stale", None, run_mirror_landed),  # the reader's own expected inputs (KICK-dKeptSession-49)
     ("mirror-legacy-expected", None, run_mirror_landed),  # the repository-relative inputs expected too (KICK-dKeptSession-62)
     ("mirror-linked-worktree", None, run_mirror_landed),  # the kit's place across worktrees (TOOL-aKindredCheckout-1)
+    ("mirror-landed-once", None, run_mirror_landed),  # one landed lookup per process and top (TOOL-aSharedAnswer-1)
     ("mirror-shim-exit-one", None, run_mirror_landed),
     ("mirror-absent-adopter", None, run_mirror_absent_adopter),
     ("mirror-landed-parity", None, run_mirror_landed_parity),
