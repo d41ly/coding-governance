@@ -3,7 +3,7 @@
 
 # gov-spec-writer handoff — TOOL-dMendedMail-15
 
-<!-- gov:handoff role=gov-spec-writer build=dMendedMail unit=TOOL-dMendedMail-15 item=- path=memory/builds/dMendedMail/prompts/2026-12-23-prompt-TOOL-dMendedMail-15-8-spec-writer.md role-sha=dafc6ad3b3c1 task-sha=b3759c9c49de -->
+<!-- gov:handoff role=gov-spec-writer build=dMendedMail unit=TOOL-dMendedMail-15 item=- path=memory/builds/dMendedMail/prompts/2026-12-23-prompt-TOOL-dMendedMail-15-8-spec-writer.md role-sha=dafc6ad3b3c1 task-sha=d756e3beff6d -->
 
 ## Role
 
@@ -220,7 +220,7 @@ R4; any change to the slug grammar itself.
 
 ### input:spec
 
-<!-- gov:fact key=record:memory/builds/dMendedMail/spec/2026-12-23-spec-TOOL-dMendedMail-15.md@566f18794c39 class=decided -->
+<!-- gov:fact key=record:memory/builds/dMendedMail/spec/2026-12-23-spec-TOOL-dMendedMail-15.md@940fd272a0ed class=decided -->
 
 ```
 Handed by reference, not copied: read memory/builds/dMendedMail/spec/2026-12-23-spec-TOOL-dMendedMail-15.md whole before you act on it; the fact key above names the blob it was cut at.

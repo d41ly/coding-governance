@@ -1,6 +1,6 @@
 # TOOL-dMendedMail-15 — the test step's four contention cycles each name the limit that code enforces, and none draws the rework budget
 
-**Status:** CLOSED · rev-3 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 4 · advances TOOL-dPlacedRequest-110 · ratified 2026-12-23
+**Status:** CLOSED · rev-4 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 4 · advances TOOL-dPlacedRequest-110 · ratified 2026-12-23
 
 <!-- gen:spec-records -->
 
@@ -263,6 +263,10 @@ bash tools/push-main.sh --land --slug tFix 2>&1 | grep -E 'attempt [0-9]+/|movin
 - `tools/run-gates/selftest-budgets.txt`: the `loop termination` row counts the two new plants, and the
   `push-main self-test` and `unattended driver selftest shard 8/8` rows rise by 1.5 times each new
   arm's reading alone
+- `memory/project/shell-role.txt` and `memory/project/spawn-idiom-sites.txt`, under two widen records of
+  this unit: the `shell-role` rows of `tools/push-main.test.sh`, `tools/unattended/unattended.sh`,
+  `tools/unattended/unattended.test.sh` and `tools/runtime/resume-tick.sh` and two `spawn-idiom-sites`
+  rows take the growth of units 9, 10 and 15, and one `spawn-idiom-sites` row falls
 
 ### Alternatives rejected
 
@@ -386,6 +390,8 @@ New arm: tools/unattended/unattended.test.sh · covers AC7 · a run whose `gate-
   parting its legs with ` · `, `2026-12-23-build-TOOL-dMendedMail-15-deviation-7`, Files touched naming
   the regenerated `symbols.json`, and `2026-12-23-build-TOOL-dMendedMail-15-deviation-11`, Files touched
   naming the suites' budget rows that move with their new arms.
+- rev-4 · 2026-12-23 · §4 · folds `2026-12-23-build-TOOL-dMendedMail-15-deviation-12`, Files touched
+  naming the shell and idiom registries that take the build's growth.
 
 ## 10. Reuse audit
 
