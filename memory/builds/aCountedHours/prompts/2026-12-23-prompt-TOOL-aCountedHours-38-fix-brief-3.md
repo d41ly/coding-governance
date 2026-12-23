@@ -37,8 +37,8 @@ both whole, and rows 1, 2, 3 and 4 of its appendix.
 
 - **The two checks agree over a table, asked once as a probe and not shipped.** Five states of the sibling: CLOSED,
   WONTDO, DEFERRED with its defer row, DEFERRED with no row, a defer row with the spec still INPROGRESS. Three moments: committed
-  before the pass, staged into the pass commit, committed after it. For each of the 15 histories the exit code of
-  `--check-commit` and the answer of check 23 are read, and the return lists all 15 rows with both answers. An
+  before the pass, staged into the pass commit, committed after it. For each history of the table the exit code of
+  `--check-commit` and the answer of check 23 are read, and the return lists every row with both answers. An
   admitted write that check 23 counts, or a refused one that it reports free, is a fault to fix in this pass.
 - The report's arm for H1 ships, on the branch and on the prepared merge, and was seen red on the code before the fix.
   So does one arm for M1: a READY first spec, and a CLOSED second spec of the same unit.
