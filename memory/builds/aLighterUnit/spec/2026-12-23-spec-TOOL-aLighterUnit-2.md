@@ -1,6 +1,6 @@
 # TOOL-aLighterUnit-2 — a unit's spec is written when its parents are built or being built
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 2 · closes TOOL-aCountedHours-16
+**Status:** INPROGRESS · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 2 · closes TOOL-aCountedHours-16
 
 <!-- gen:spec-records -->
 
@@ -16,8 +16,12 @@
 | [2026-12-23-build-TOOL-aLighterUnit-2-deviation-5.md](../build/2026-12-23-build-TOOL-aLighterUnit-2-deviation-5.md) | deviation | — |
 | [2026-12-23-build-TOOL-aLighterUnit-2-deviation-6.md](../build/2026-12-23-build-TOOL-aLighterUnit-2-deviation-6.md) | deviation | — |
 | [2026-12-23-build-TOOL-aLighterUnit-2-deviation-7.md](../build/2026-12-23-build-TOOL-aLighterUnit-2-deviation-7.md) | deviation | — |
+| [2026-12-23-build-TOOL-aLighterUnit-2-widen-1.md](../build/2026-12-23-build-TOOL-aLighterUnit-2-widen-1.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-1-brief.md) | research | TOOL-aLighterUnit-1 TOOL-aLighterUnit-3 TOOL-aLighterUnit-4 |
 | [2026-12-23-prompt-TOOL-aLighterUnit-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-2-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aLighterUnit-2-2-builder.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-2-2-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-aLighterUnit-2-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-2-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aLighterUnit-2-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-2-4-spec-writer.md) | log | — |
 
 <!-- /gen:spec-records -->
 
@@ -57,7 +61,8 @@ unit that is due.
 ### Which units are due
 
 A unit is started when its `planState` opens with `DONE`, or when its id stands in the new argument `inFlight`.
-A unit with a spec is never held. A unit with no spec is due when each of its parents is started. Its parents are:
+A unit with a spec, or a started one, is never held. Any other unit is due when each of its parents is started. Its parents
+are:
 
 1. the ids of its `parents` entry, where the caller gives one, an empty list included;
 2. else every unit of the roster with a lower integer `order`;
@@ -70,8 +75,8 @@ A unit with a spec is never held. A unit with no spec is due when each of its pa
 | `units[].planState` | as today | `--plan <slug> --paths` |
 
 Refused by name before any agent starts: an `inFlight` or `parents` that is not a list of ids, one naming an id the roster
-does not hold, an `auditIds` entry naming a held unit, and a roster on which no unit is due, which only a cycle of parents
-can produce.
+does not hold, an `auditIds` entry naming a held unit, and any units whose parents form a cycle, also where another unit is
+due.
 
 ### In the harness
 
@@ -80,13 +85,16 @@ unit, and `ordered` becomes `allUnits` without them. So the spec stage, the audi
 follow with no edit of their own. One reader takes the whole list: the check of a disposal's placement, `orderById`
 and `maxOrder`, since a repair must not be placed on a held unit's order.
 
-The hand-out and the return for nothing to build both carry `later`. Where it is not empty, `nextAction` ends:
+The hand-out, the CONVERGING return and the return for nothing to build each carry `later`. Where it is not empty, the
+`nextAction` of a return that hands out a roster, the CONVERGING one under `reviewPolicy.blocks` `no` included, ends:
 "Then, each time a unit is dispatched or becomes terminal and nothing is being built in the run's own tree, read
 `--plan <slug> --paths` again and call this harness fresh with `inFlight`, so the units of `later` that are due get their
 specs." One log line names the held units.
 
-`skippedDone` is filled from `planState` in either mode. The attended refusals of MISSING, THIN and FORKED stay attended. The
-return for nothing to build is taken in either mode, and its note names the mode it ran in.
+`skippedDone` is filled from `planState` in either mode, and the roster beside a running review leaves those units out too.
+The attended refusals of MISSING, THIN and FORKED stay attended. The return for nothing to build is taken in either mode, and
+its note names the mode it ran in. Unattended, it is not taken where the audit promoted a unit or a clean round left its
+record unwritten: the full hand-out goes out over an empty roster.
 
 With a declared audit, a later call passes the next `round` and the new ids as `auditIds`, as a promotion does today.
 
@@ -157,6 +165,9 @@ the DONE filter. Rollback is a revert of the pass commit.
 - `.claude/skills/build/SKILL.md`
 - `help/parallel-passes.md`
 - `memory/guides/SESSION-KICKOFF.md`
+- `memory/map/generated/symbols.json`
+- `memory/builds/aLighterUnit/build/2026-12-23-build-TOOL-aLighterUnit-1-red-fix-1.md`, the record of the red fix before the
+  pass, as the main loop left it
 
 ### Alternatives rejected
 
@@ -208,7 +219,7 @@ The legs over the touched files run after the pass. The bar runs once, at the cl
 
 `memory hygiene` · `lexicon naming predicates` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `docs`
 
-New arm: tools/workflows/unattended-build.test.sh · covers AC1 AC2 AC3 AC4 AC5 · the due filter, its refusals, `later`, and the DONE unit in unattended mode, staged by the filter returning no held unit; the four fixtures that order several unspecced units at once (`GH33_U4`, `GH33_U5` and the two after them) take an empty `parents`, which makes each unit due · FLOOR_ASSERTIONS up by the added assertions
+New arm: tools/workflows/unattended-build.test.sh · covers AC1 AC2 AC3 AC4 AC5 · the due filter, its refusals, `later`, and the DONE unit in unattended mode, staged by the filter returning no held unit; the five fixtures that order several unspecced units at once (`GH33_U4`, `GH33_U5`, the two after them and the one of `EL5-AC9`) take an empty `parents`, which makes each unit due; the runner of the suite cuts the input print where it stands now, before the stage · FLOOR_ASSERTIONS up by the added assertions
 
 ## 8. Open questions
 
@@ -225,6 +236,11 @@ New arm: tools/workflows/unattended-build.test.sh · covers AC1 AC2 AC3 AC4 AC5 
 
 - rev-1 · 2026-12-23 · initial draft, from `2026-12-23-prompt-TOOL-aLighterUnit-1-brief` and
   `2026-12-23-build-TOOL-aLighterUnit-1-research-four-designs`.
+- rev-2 · 2026-12-23 · §4 Which units are due, In the harness, Files touched · §7 the New arm line · folds seven additive
+  deviation records: `2026-12-23-build-TOOL-aLighterUnit-2-deviation-1`,
+  `2026-12-23-build-TOOL-aLighterUnit-2-deviation-2`, `2026-12-23-build-TOOL-aLighterUnit-2-deviation-3`,
+  `2026-12-23-build-TOOL-aLighterUnit-2-deviation-4`, `2026-12-23-build-TOOL-aLighterUnit-2-deviation-5`,
+  `2026-12-23-build-TOOL-aLighterUnit-2-deviation-6` and `2026-12-23-build-TOOL-aLighterUnit-2-deviation-7`.
 
 ## 10. Reuse audit
 
