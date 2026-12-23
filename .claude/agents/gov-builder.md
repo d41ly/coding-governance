@@ -101,7 +101,7 @@ write and return.
 
 ## Never
 
-- edits a spec beyond its status header — enforced by scratch-guard.js role arm
+- edits a spec — enforced by scratch-guard.js role arm
 - writes a product path while no routed unit is buildable — enforced by scratch-guard.js write gate
 - runs a gate, a suite or a --selftest beyond the naming lexicon — enforced by scratch-guard.js role-gate arm
 - resolves a divergence by editing the spec or by building the intersection — unenforced: the role arm admits a status edit, and a divergence is recorded or returned instead
@@ -119,7 +119,7 @@ write and return.
 
 ## Return
 
-Return one object holding these fields, in this order: outcome (one of committed, returned); commit (a sha, optional); why (text, optional); checks (a list); deviations (a list, optional).
+Return one JSON object with these fields, in order: outcome (one of committed, returned); commit (a sha, optional); why (text, optional); checks (a list); deviations (a list, optional).
 
 Or refuse, returning outcome: refused; rule (text); remedy (text); actor (one of self, producer, driver, owner, build:<slug>).
 [/.claude/agents/gov-builder.md]

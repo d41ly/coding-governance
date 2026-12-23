@@ -3584,7 +3584,7 @@ for m in unattended attended; do
   has    "OC4 AC1 child $m untyped: it is told to change its spec first" "$o" "CHANGE THE SPEC FIRST"
   has    "aLightenedLoop-4 AC3 child $m untyped: it checks its spec can be built first" "$o" "check that the spec can be built as written"
   hasnt_ "OC4 AC1 child $m untyped: ...and not to hand a divergence back" "$o" "a why that opens DIVERGENCE:"
-  hasnt_ "OC4 AC1 child $m untyped: ...nor the status-only flip" "$o" "changes nothing else in the spec"
+  hasnt_ "OC4 AC1 child $m untyped: ...nor the typed close" "$o" "its status header included"
   hasnt_ "OC4 AC1 child $m untyped: ...nor a role stamp" "$(printf '%s\n' "$o" | grep '^prompt:')" "stage runs as the"
 done
 # TOOL-dBoundRoles-13 S6 - a typed child carries `facts`, the list `handoff.py facts` prints for its brief b1
@@ -3596,9 +3596,9 @@ o=$(run_wf "$OC_CT" '{}' "$C")
 same   "OC4 AC4 the typed child spawns as gov-builder" "$(printf '%s\n' "$o" | grep '^type:')" "type:build:gov-builder"
 has    "OC4 AC4 ...stamped" "$o" "\`This\` stage runs as the gov-builder agent type"
 has    "OC4 AC4 ...handing a divergence back" "$o" "a why that opens DIVERGENCE:"
-has    "OC4 AC4 ...with the status-only flip" "$o" "changes nothing else in the spec"
+has    "OC4 AC4 ...with the typed close" "$o" "its status header included"
 hasnt_ "OC4 AC4 ...and never told to edit its spec" "$o" "CHANGE THE SPEC FIRST"
-hasnt_ "OC4 AC4 ...nor to close as WONTDO" "$o" "or to WONTDO with a reason"
+hasnt_ "OC4 AC4 ...nor handed the untyped close" "$o" "Where the unit should be WONTDO"
 hasnt_ "aLightenedLoop-4 AC3 ...and its prompt leaves the feasibility check to the role" "$o" "check that the spec can be built as written"
 o=$(run_wf "$OC_CT" '{"build":{"committed":false,"sha":"","why":"DIVERGENCE: §4 names a verb the code lacks","summary":"s"}}' "$C")
 has    "OC4 AC4 a DIVERGENCE: why returns diverged true" "$o" '"diverged":true'
@@ -3622,7 +3622,8 @@ has    "BR13 AC5 a facts cut from another spec throws naming both specs" "$o" "t
 hasnt_ "BR13 AC5 ...before any spawn" "$o" "agent:"
 # ---- TOOL-dFreeFlow-2 AC2-AC5: `divergence` SELECTS THE TYPED BUILDER'S RULE. Under proceed-recorded the
 # ---- prompt orders the record-and-build rule and not the hand-back; under hand-back the prompt, the schema
-# ---- and the spawn options are the base harness's, blob 763faf6e, line for line outside the write-set rule
+# ---- and the spawn options are the base harness's, blob 763faf6e, line for line outside the checklist line
+# ---- TOOL-aLighterUnit-3 moved, the close TOOL-aLighterUnit-4 reworded and the write-set rule
 # ---- TOOL-aCountedHours-38 rewrote, the text TOOL-dWellOiledMachine-972 left before the divergence rule
 # ---- joined it; a typed call with no
 # ---- value, an unknown value and an untyped call with one each throw before any spawn; and the return's
@@ -3638,12 +3639,22 @@ for _n in 'gov_record.py new deviation' 'spec-to-code' 'builder discovery' 'usag
 done
 hasnt_ "FF2 AC2 ...and not the hand-back sentence" "$_p" "The caller has the spec revised by the spec-writer role and dispatches this unit again"
 has    "FF2 AC2 ...and the log names the value" "$o" "log:unit A-tBFix-1: divergence proceed-recorded — build.divergence"
+# TOOL-aLighterUnit-4 AC5 — no prompt orders the status change the write guard refuses: untyped in both modes, and
+# typed under each value of `divergence`. RED on the BASE harness.
+_lu4h=$(run_wf "$OC_CT" '{}' "$C"); _lu4r=$o
+for m in childU childA _lu4h _lu4r; do
+  has "LU4 AC5 $m: the main loop closes the unit" "${!m}" 'the main loop sets it to CLOSED'
+  for _n in 'THAT SAME COMMIT' 'loop counter' 'only in its status header'; do
+    hasnt_ "LU4 AC5 $m: ...and the prompt holds no '$_n'" "${!m}" "$_n"
+  done
+done
 _ff2b=$(mktemp); git -C "$ROOT" cat-file -p 763faf6e4244cd3295c724076fc75358601a125e > "$_ff2b" 2>/dev/null
 _ff2n=${OC_CT/'"divergence":"hand-back",'/}
-# a trace's prompt and options, one prompt line each, without the write-set rule's lines and blank ones
+# a trace's prompt and options, one prompt line each, without the write-set rule's lines, the checklist line, the
+# close that ends the commit line, and blank ones
 read_outside_write_rule() { grep -E '^(promptjson|type|isolation):' | sed 's/\\n/\n/g' \
-  | sed -E 's/^(The main loop declared this pass.*The declared write set is `P1`\.).*/\1/' \
-  | grep -vE '^(Before you write a path outside|Write a path outside|Where a path you need is held|$)'; }
+  | sed -E 's/^(The main loop declared this pass.*The declared write set is `P1`\.).*/\1/; s/^(Commit with the unit id .* carries `Pass: none`\.) .*/\1/' \
+  | grep -vE '^(Then run `|Before that commit, run `|`IN` THAT SAME COMMIT|`Leave` this unit|Before you write a path outside|Write a path outside|Where a path you need is held|$)'; }
 o=$(run_wf "$OC_CT" '{}' "$C"); _b=$(run_wf "$_ff2n" '{}' "$_ff2b")
 has    "FF2 AC3 the base harness 763faf6e is read and spawns" "$(printf '%s\n' "$_b" | grep '^prompt:')" "\`This\` stage runs as the gov-builder agent type"
 same   "FF2 AC3 hand-back: the prompt is the base harness's outside the write-set rule" "$(printf '%s\n' "$o" | read_outside_write_rule)" "$(printf '%s\n' "$_b" | read_outside_write_rule)"
@@ -4769,7 +4780,10 @@ check_refused_lu2 "$(build_args_lu2 '"commitSpecs":false,"specAudit":"2026-09-20
 # RAISED 1211 -> 1233 by TOOL-aLighterUnit-3: the 22 its `LU3` rows execute, three on the fold, four on the
 # child's two prompts and fifteen on `commitSpecs`; the older rows it moved keep their count. Measured by running
 # those groups alone against the render. The whole suite was not run: the pass that wrote it runs no suite.
-FLOOR_ASSERTIONS=1233
+# RAISED 1233 -> 1249 by TOOL-aLighterUnit-4: the 16 its `LU4` rows execute, four on each of four prompts; the
+# older rows it moved keep their count. Measured by running those rows alone against the render. The whole suite
+# was not run: the pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=1249
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

@@ -94,7 +94,7 @@ you write and return.
 
 ## Return
 
-Return one object holding these fields, in this order: outcome (one of code-miss, spec-wrong, answered); evidence (text); answer (text, optional).
+Return one JSON object with these fields, in order: outcome (one of code-miss, spec-wrong, answered); evidence (text); answer (text, optional).
 
 Or refuse, returning outcome: refused; rule (text); remedy (text); actor (one of self, producer, driver, owner, build:<slug>).
 [/.claude/agents/gov-tester.md]

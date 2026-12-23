@@ -4414,7 +4414,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-unit.craft-recorded"]
 budget = "block"
-text = "\nThe spec is the design and you edit it only in its status header. Where the spec and the code disagree, for example on a path, a symbol, a count, a line, a files-touched entry or a criterion, build what the spec's goal and acceptance criteria require, and record each mismatch as one deviation record through the memory-tree kit's record door, `gov_record.py new deviation --build {slug} --unit {unit-id} --title <text> --caused-by {unit-id}`,"
+text = "\nThe spec is the design and you do not edit it. Where the spec and the code disagree, for example on a path, a symbol, a count, a line, a files-touched entry or a criterion, build what the spec's goal and acceptance criteria require, and record each mismatch as one deviation record through the memory-tree kit's record door, `gov_record.py new deviation --build {slug} --unit {unit-id} --title <text> --caused-by {unit-id}`,"
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "Under proceed-recorded a builder builds past a mismatch, so it is told to record each one, and through which verb."
 owner = "dWellOiledMachine"
@@ -4600,9 +4600,9 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-unit.orders"]
 budget = "block"
-text = "Commit with the unit id in the subject and END THE MESSAGE WITH A `Pass: <unit-id>` TRAILER LINE naming this unit, in the trailer block beside Co-Authored-By: the gate attributes a pass commit by that trailer, and the commit-msg hook refuses a commit naming an open pass without one. A commit that is no pass but names this unit carries `Pass: none`. {close} That header is the only fact the driver's --plan verb reads to decide a unit is finished, so a unit built without it leaves the run's own loop counter naming this unit again, forever."
+text = "Commit with the unit id in the subject and END THE MESSAGE WITH A `Pass: <unit-id>` TRAILER LINE naming this unit, in the trailer block beside Co-Authored-By: the gate attributes a pass commit by that trailer, and the commit-msg hook refuses a commit naming an open pass without one. A commit that is no pass but names this unit carries `Pass: none`. {close}"
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
-help = "Passes are told apart by this trailer, and without it a commit belongs to no unit and the count of work never ends."
+help = "Passes are told apart by this trailer, and without it a commit belongs to no unit."
 owner = "dWellOiledMachine"
 
 [[unit]]
@@ -4622,9 +4622,9 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-unit.close-typed"]
 budget = "block"
-text = "`IN` THAT SAME COMMIT, set this unit's spec status header to CLOSED and its date to today, in an edit that changes nothing else in the spec: that is the one spec edit a builder makes. A unit you would close as WONTDO is a divergence, returned as one, because WONTDO carries a tail pointer only the spec writer writes."
+text = "`Leave` this unit's spec alone, its status header included: the main loop sets it to CLOSED in its next records commit. A unit you would close as WONTDO is a divergence, returned as one, because WONTDO carries a tail pointer only the spec writer writes."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
-help = "The driver finds its next unit by reading statuses, so one left open is handed out a second time."
+help = "The main loop reads what the builder returned before it calls the unit finished, so the builder never judges its own work done."
 owner = "dWellOiledMachine"
 
 [[unit]]
@@ -4633,7 +4633,7 @@ level = 6
 type = "definition"
 scope = ["message.harness.unattended-unit.close-untyped"]
 budget = "line"
-text = "IN THAT SAME COMMIT, set this unit's spec status header to CLOSED — or to WONTDO with a reason."
+text = "Leave this unit's status header alone: the main loop sets it to CLOSED in its next records commit. Where the unit should be WONTDO, commit nothing and say why in `why`."
 help = "A unit that was dropped needs its reason on record, or the next reader takes it for one that was forgotten."
 owner = "dWellOiledMachine"
 

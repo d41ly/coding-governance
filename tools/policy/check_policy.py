@@ -189,7 +189,9 @@ last `policy.py mirror --print` too, which must refuse at the same line;
 `limit-conf-mirror` and `limit-conf-last-valid` (TOOL-dGroundRules-15) plant a lowering, the second
 over a malformed file whose last valid revision sets 6, render the mirror and red a `get` or a
 helper reading the fresh mirror that does not answer the lowered value;
-`limit-settings-render` commits two policy values and runs `policy.py settings`; the seven `limit-hook-`
+`limit-settings-render` commits two policy values and runs `policy.py settings`;
+`limit-settings-trailer` (TOOL-aLighterUnit-4) changes and removes the charter's commit trailer and reds a
+render or a check of `attribution.commit` that misses it, or that loses a planted key; the seven `limit-hook-`
 cases copy the roles kit's spawn-guard.js and the hooks kit's scratch-guard.js beside a copy of this kit, so rule 7 reads
 the fixture's own limit, and judge each call by its exit code and the text its criterion names;
 `limit-hook-writer-split` (TOOL-dGroundRules-18) runs the workflows kit's build-harness template,
@@ -5124,6 +5126,42 @@ def run_limit_case(name):
             checks.append(check_get("after 6", repo, ["--write"], lambda rc, o, e: rc == 0, kit=kit, verb="settings"))
             checks.append(("after 6", "both env keys", read_env() == render_limit_env(6), f"env {read_env()}"))
             checks.append(check_get("after 6", repo, ["--check"], lambda rc, o, e: rc == 0, kit=kit, verb="settings"))
+        elif name == "limit-settings-trailer":
+            # TOOL-aLighterUnit-4 S2: `attribution.commit` is rendered from the charter's trailer and compared with it.
+            repo, kit, _hook = build_limit_repo(t / "r", LIMIT_POLICY.format(n=8))
+            settings, charter = Path(repo, *SETTINGS_FILE), Path(repo, "AGENTS.md")
+            line = "- **Commit trailer:** every agent commit ends with `{}`.\n"
+            first, second = (f"Co-Authored-By: Agent {n} <agent@policy-fixture.invalid>" for n in ("One", "Two"))
+            planted = {"hooks": {"Stop": [{"matcher": "*", "hooks": []}]}, "attribution": {"pr": "a pr line"}}
+            settings.parent.mkdir(exist_ok=True)
+            settings.write_text(json.dumps(planted), encoding="utf-8", newline="\n")
+            charter.write_text(line.format(first), encoding="utf-8", newline="\n")
+            run_settings = lambda what, mode, want: checks.append(  # noqa: E731
+                check_get(what, repo, [mode], want, kit=kit, verb="settings"))
+            fresh = lambda rc, o, e: rc == 0 and "attribution.commit" not in o  # noqa: E731
+            unread = lambda rc, o, e: rc == 0 and "attribution.commit not compared: " in o  # noqa: E731
+            run_settings("no memory-tree kit", "--write", lambda rc, o, e: rc == 0 and "attribution.commit not written: " in o)
+            run_settings("no memory-tree kit", "--check", unread)
+            src = resolve_kit_dir("memory-tree", "commit_trailers.py", KIT)
+            dst = repo / (policy.run_git(src, "rev-parse", "--show-prefix") or "").strip()
+            dst.mkdir(parents=True, exist_ok=True)
+            (dst / "commit_trailers.py").write_bytes((src / "commit_trailers.py").read_bytes().replace(b"\r\n", b"\n"))
+            run_settings("the key absent", "--check", lambda rc, o, e: rc == 1
+                         and f"attribution.commit is absent, the charter says {first}" in o)
+            run_settings("the key absent", "--write", lambda rc, o, e: rc == 0)
+            run_settings("the key written", "--check", fresh)
+            charter.write_text(line.format(second), encoding="utf-8", newline="\n")
+            run_settings("the trailer changed", "--check", lambda rc, o, e: rc == 1
+                         and f'attribution.commit is "{first}", the charter says {second}' in o)
+            run_settings("the trailer changed", "--write", lambda rc, o, e: rc == 0)
+            run_settings("the trailer written", "--check", fresh)
+            held = json.loads(settings.read_text(encoding="utf-8"))
+            checks.append(("the trailer written", "the planted hook and attribution.pr kept", held == {
+                **planted, "attribution": {"pr": "a pr line", "commit": second}, "env": render_limit_env(8)}, f"holds {held}"))
+            charter.write_text("# a charter with no trailer\n", encoding="utf-8", newline="\n")
+            run_settings("no trailer in the charter", "--check", unread)
+            settings.write_text('{"attribution": "off"}', encoding="utf-8", newline="\n")
+            run_settings("attribution is a string", "--write", lambda rc, o, e: rc == 2 and "attribution is an object" in e)
         elif name == "limit-hook-admits-eight":
             repo, kit, hook = build_limit_repo(t / "r", LIMIT_POLICY.format(n=8), "FANOUT_CAP=8\n")
             checks.append(check_get("at 8", repo, ["--write"], lambda rc, o, e: rc == 0, kit=kit, verb="settings"))
@@ -5367,7 +5405,7 @@ def run_limit_case(name):
 
 
 LIMIT_CASES = ("limit-conf-lowers", "limit-conf-no-raise", "limit-conf-malformed", "limit-conf-mirror",
-               "limit-conf-last-valid", "limit-settings-render",
+               "limit-conf-last-valid", "limit-settings-render", "limit-settings-trailer",
                "limit-hook-admits-eight", "limit-hook-six-spawns", "limit-hook-rules-kept", "limit-hook-env-cap",
                "limit-hook-settings-over", "limit-hook-landed-unread", "limit-hook-local-over", "limit-hook-writer-split",
                "limit-settings-elsewhere", "limit-hook-settings-malformed", "limit-hook-reader-throws",

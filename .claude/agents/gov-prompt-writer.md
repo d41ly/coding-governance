@@ -94,7 +94,7 @@ Leave the owner's wider prose out of what you write and return.
 
 ## Return
 
-Return one object holding these fields, in this order: outcome (one of framed); job (text, optional); open (text, optional); population (text, optional); added (text, optional); nostop (text, optional); spawn (text, optional); description (text, optional).
+Return one JSON object with these fields, in order: outcome (one of framed); job (text, optional); open (text, optional); population (text, optional); added (text, optional); nostop (text, optional); spawn (text, optional); description (text, optional).
 
 Or refuse, returning outcome: refused; rule (text); remedy (text); actor (one of self, producer, driver, owner, build:<slug>).
 [/.claude/agents/gov-prompt-writer.md]

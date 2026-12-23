@@ -8,9 +8,16 @@
 |---|---|---|
 | [2026-12-23-build-TOOL-aLighterUnit-1-agent-ledger.md](../build/2026-12-23-build-TOOL-aLighterUnit-1-agent-ledger.md) | log | TOOL-aLighterUnit-1 TOOL-aLighterUnit-2 TOOL-aLighterUnit-3 |
 | [2026-12-23-build-TOOL-aLighterUnit-1-research-four-designs.md](../build/2026-12-23-build-TOOL-aLighterUnit-1-research-four-designs.md) | research | TOOL-aLighterUnit-1 TOOL-aLighterUnit-2 TOOL-aLighterUnit-3 |
+| [2026-12-23-build-TOOL-aLighterUnit-4-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aLighterUnit-4-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-aLighterUnit-4-deviation-11.md](../build/2026-12-23-build-TOOL-aLighterUnit-4-deviation-11.md) | deviation | — |
+| [2026-12-23-build-TOOL-aLighterUnit-4-deviation-12.md](../build/2026-12-23-build-TOOL-aLighterUnit-4-deviation-12.md) | deviation | — |
+| [2026-12-23-build-TOOL-aLighterUnit-4-deviation-13.md](../build/2026-12-23-build-TOOL-aLighterUnit-4-deviation-13.md) | deviation | — |
+| [2026-12-23-build-TOOL-aLighterUnit-4-deviation-14.md](../build/2026-12-23-build-TOOL-aLighterUnit-4-deviation-14.md) | deviation | — |
+| [2026-12-23-build-TOOL-aLighterUnit-4-widen-3.md](../build/2026-12-23-build-TOOL-aLighterUnit-4-widen-3.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-1-brief.md) | research | TOOL-aLighterUnit-1 TOOL-aLighterUnit-2 TOOL-aLighterUnit-3 |
 | [2026-12-23-prompt-TOOL-aLighterUnit-4-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-4-2-builder.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-2-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-aLighterUnit-4-3-builder.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-3-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 

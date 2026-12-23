@@ -832,10 +832,10 @@ Each harness refuses, before any agent spawns: a `roles` that is not a plain obj
 own set, a value not matching `^[A-Za-z][A-Za-z0-9_-]{0,63}$`, and the value `none`, which is the review
 harness's reserved untyped literal; an untyped stage is spelled by leaving its key out.
 
-- **The builder's hand-back.** With `roles.builder` the unit agent does not edit its spec. It sets the
-  status header to CLOSED with today's date, an edit changing nothing else, and on a divergence it
-  commits nothing and returns `why` opening `DIVERGENCE:`. The unit harness returns `diverged: true`
-  exactly then, so the caller branches on a field: it has the spec-writer role revise the spec and
+- **The builder's hand-back.** With `roles.builder` the unit agent does not edit its spec. It leaves
+  the status header alone too, which the main loop sets to CLOSED in its records commit, and on a
+  divergence it commits nothing and returns `why` opening `DIVERGENCE:`. The unit harness returns
+  `diverged: true` exactly then, so the caller branches on a field: it has the spec-writer role revise the spec and
   dispatches the unit again. Untyped, the builder keeps today's order to change the spec first.
 - **The builder's divergence rule** (TOOL-dFreeFlow-2). Wherever `roles.builder` travels, the unit
   harness requires `divergence`, the value of the policy key `build.divergence`, which the main loop

@@ -124,7 +124,10 @@ owner-silence rule that declines a raise is a later build's reader.
   rule 7 of the hooks kit grades the same file (TOOL-dGroundRules-21 S34). `--check`, the default,
   exits 1 printing one line per variable that is absent or differs; `--write` writes only when one
   does, the two `env` keys alone, every other key kept in order, through a temporary file beside it
-  and `os.replace`, so no reader meets half a file (S40). `kit.toml`'s stage-1 `[[generated]]` row
+  and `os.replace`, so no reader meets half a file (S40). Both treat a third key the same way:
+  `attribution.commit`, the line the harness ends an agent's commit message with, against the commit
+  trailer the root `AGENTS.md` names. Where that file names none, or the memory-tree kit whose reader
+  finds it is absent, the key is left alone and one line says why (TOOL-aLighterUnit-4). `kit.toml`'s stage-2 `[[generated]]` row
   runs both at every landing and before a bar, naming `.claude/settings.json` in its argv: the
   variable steers only a call naming no file, so an exported `GOV_SETTINGS_JSON` never moves the
   landing's render off the tracked file, while an operator's own `settings --write` with it exported
