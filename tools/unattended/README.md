@@ -51,10 +51,12 @@ skips it, `Pass: none` is taken at its word, and check 23 grades both at the clo
 
 **One predicate says whether an undeclared path is held** (`TOOL-aCountedHours-38`): `check_path_held` in
 `lib-unattended.sh`. A path is held by `SHARED_RECORDS`, by another open pass that declared it, or as the
-generator of an index another open pass declared. `--check-commit`, `pass-tree.sh --merge` and check 23
+generator of an index another open pass declared, letter case ignored where `core.ignorecase` is true.
+`--dispatch` takes a `--writes` path only in the spelling git uses. `--check-commit`, `pass-tree.sh --merge` and check 23
 each ask it, so a write admitted at the commit is not counted at the close: check 23 prints it as
 `UNHELD` and leaves it out of `UNDECLARED_WRITE_BUDGET`. The merge and check 23 also count a path the
-run's branch changed while the pass ran in its own tree. A record whose base does not resolve is not
+run's branch changed while the pass ran in its own tree. A git read that fails refuses the commit or the
+merge, and counts at the close. A record whose base does not resolve is not
 asked, and every undeclared write of it is counted.
 
 **A pass's own deviation records need no declaration** (`TOOL-dFreeFlow-2`). Under the policy key

@@ -9803,6 +9803,11 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "check_held_overlap",
+      "kind": "function",
+      "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
       "id": "check_helpers_hoisted",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
@@ -32588,6 +32593,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "read_closed_units",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.sh"
+    },
+    {
       "id": "read_closing_evidence",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -48073,6 +48083,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "resolve_landing_parent",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.sh"
+    },
+    {
       "id": "resolve_landing_tag",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -52133,6 +52148,11 @@
       "file": "tools/loop/splice.py"
     },
     {
+      "id": "run_failing_diff",
+      "kind": "function",
+      "file": "tools/unattended/pass-tree.test.sh"
+    },
+    {
       "id": "run_fan",
       "kind": "function",
       "file": "tools/workflows/check-verifier-fanout.test.sh"
@@ -55558,6 +55578,11 @@
       "file": "tools/runtime/conformance.py"
     },
     {
+      "id": "run_prepared_leg",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.test.sh"
+    },
+    {
       "id": "run_preset_derived_cap",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -58861,6 +58886,11 @@
       "id": "scan_path_literal_file",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
+    },
+    {
+      "id": "scan_path_spelling",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "scan_payload",
@@ -67901,6 +67931,11 @@
       "id": "write_unit_spec",
       "kind": "function",
       "file": "tools/push-main.test.sh"
+    },
+    {
+      "id": "write_unit_status",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.test.sh"
     },
     {
       "id": "write_unit_usage_plant",

@@ -1366,25 +1366,35 @@ resolve_generator() { # declared generator -> its spelling, then the tracked fil
 # It works over strings. Only the third test spawns, once per generator of an index an open unit
 # declared, whatever number of paths the caller asks about.
 # WHAT IT DOES NOT CHECK: whether the rows are the open passes. Each caller derives those.
-declare -gA _PH_GENS=()
+# Where `core.ignorecase` is true two letter cases name one file, so `check_held_overlap` folds both sides.
+# The setting is read once per process, and one git cannot read folds, since holding a path is the safe side.
+# ponytail: `,,` folds what the shell's locale folds, so ASCII alone under LC_ALL=C.
+declare -gA _PH_GENS=(); _PH_FOLD=""
+check_held_overlap() { # path · path -> 0 where either covers the other, in the letter case this clone tells apart
+  if [ -z "$_PH_FOLD" ]; then
+    _PH_FOLD=$(git -C "${ROOT:-.}" config --type=bool --get core.ignorecase 2>/dev/null)
+    case "$?:$_PH_FOLD" in 1:|0:false) _PH_FOLD=false ;; *) _PH_FOLD=true ;; esac
+  fi
+  if [ "$_PH_FOLD" = true ]; then overlaps "${1,,}" "${2,,}"; else overlaps "$1" "$2"; fi
+}
 check_path_held() { # path · rows `<unit> <declared paths>`, one per line · shared records · index pairs -> 0 held with the holder's phrase in _ph, 1 free
   local _h_q _h_r _h_g _h_idx _h_gen
   _ph=""
-  for _h_q in $3; do overlaps "$_h_q" "$1" && { _ph="a shared record"; return 0; }; done
+  for _h_q in $3; do check_held_overlap "$_h_q" "$1" && { _ph="a shared record"; return 0; }; done
   while IFS= read -r _h_r; do
     for _h_q in ${_h_r#* }; do
       check_generated_output "$_h_q" "$4" && continue
-      overlaps "$_h_q" "$1" && { _ph="declared by ${_h_r%% *}"; return 0; }
+      check_held_overlap "$_h_q" "$1" && { _ph="declared by ${_h_r%% *}"; return 0; }
     done
   done <<<"$2"
   while IFS= read -r _h_r; do
     for _h_q in ${_h_r#* }; do
       for _h_g in $4; do
         _h_idx=${_h_g%%:*}; _h_gen=${_h_g#*:}
-        [ "$_h_idx" != "$_h_g" ] && overlaps "$_h_idx" "$_h_q" || continue
+        [ "$_h_idx" != "$_h_g" ] && check_held_overlap "$_h_idx" "$_h_q" || continue
         [ -n "${_PH_GENS[$_h_gen]:-}" ] || _PH_GENS[$_h_gen]=$(resolve_generator "$_h_gen")
         for _h_gen in ${_PH_GENS[$_h_gen]}; do  # the declared spelling, then the file it resolves to
-          overlaps "$_h_gen" "$1" && { _ph="the generator of $_h_idx, which ${_h_r%% *} declares"; return 0; }
+          check_held_overlap "$_h_gen" "$1" && { _ph="the generator of $_h_idx, which ${_h_r%% *} declares"; return 0; }
         done
       done
     done

@@ -4552,26 +4552,72 @@ check_generated_render() { # commit · path -> 0, printing what generated it, wh
 # ---- WAS AN UNDECLARED WRITE HELD WHEN IT LANDED (TOOL-aCountedHours-38). The commit check and the pass
 # ---- tree's merge admit such a path where nothing holds it, so counting it here on the overlap alone
 # ---- would red a run nothing could then repair. This asks what those two asked, at the same moment: the
-# ---- LANDING, the first commit on HEAD's first-parent line that holds the pass commit, and P, its first
-# ---- parent. The landing is found by following first parents through the pass commit's descendants, since
-# ---- `--first-parent` beside `--ancestry-path` finds nothing for a commit below a merged branch's tip. Then:
-# ----   - the siblings still open are the rows whose window end is not in P's history;
+# ---- LANDING, where the pass commit joined the run's own line, and P, its first parent, which
+# ---- `resolve_landing_parent` finds. Then:
+# ----   - the siblings still open are the rows whose window end is not in P's history and whose unit's spec
+# ----     reads neither CLOSED nor WONTDO at P, the status rule of the commit check's `read_open_passes`;
 # ----   - `check_path_held`, the predicate the other two ask, answers over those rows;
 # ----   - a path P's side changed since the two lines forked was written side by side, which the merge refuses.
+# ---- A READ GIT CANNOT ANSWER HOLDS EVERY PATH: an empty answer taken for a failed one would call each free.
 # ---- WHAT THIS DOES NOT SEE: a status the commit check read from an uncommitted spec.
-scan_held_writes() { # pass commit · range base · rows `<window end> <unit> <declared paths>` · paths -> _sh_held, each path with its holder, and _sh_free
-  local _p _r _open="" _hist _side
+
+# The commit is on the run's own line, or on a tree merged into it, or below merges the run did not make.
+# So the walk follows first parents from HEAD through the pass commit's descendants to the first commit whose
+# first parent is not one. Where that parent is not the run's line, the merge is `push-main.sh --prepare`'s,
+# whose first parent is the default branch, and the walk goes on from the parent that holds the pass. Two
+# signs of it: that parent is on the advertised tip while the pass is not, or it lacks the dispatch anchor.
+# The anchor alone is not enough, since it can be the fork point itself, which the default branch holds.
+# WHAT IT DOES NOT SEE: a pass already on the tip, whose merge the anchor alone judges; and a tree merged
+# into a run line that landed since the dispatch, where P is the pass commit's own parent.
+resolve_landing_parent() { # pass commit · dispatch anchor -> P in _lp · 1 a git read failed
+  local _at="" _r _list _on=""; local -a _ln=(); local -A _up=()
+  _lp="$1^"
+  _list=$(GIT rev-list --ancestry-path --parents "$1..HEAD" 2>/dev/null) || return 1
+  [ -n "$_list" ] || return 0
+  mapfile -t _ln <<<"$_list"
+  for _r in "${_ln[@]}"; do _up[${_r%% *}]=${_r#* }; done
+  _at=${_ln[0]%% *}
+  check_adv_reaches "$1" && _on=1
+  while :; do
+    _r=${_up[$_at]%% *}
+    while [ -n "${_up[$_r]:-}" ]; do _at=$_r; _r=${_up[$_at]%% *}; done
+    [ "$_r" != "$1" ] || return 0
+    if [ -n "$_on" ] || ! check_adv_reaches "$_r"; then
+      GIT merge-base --is-ancestor "$2" "$_r" 2>/dev/null
+      case $? in 0) _lp=$_r; return 0 ;; 1) ;; *) return 1 ;; esac
+    fi
+    for _r in ${_up[$_at]#* }; do
+      [ "$_r" != "$1" ] || return 0
+      [ -z "${_up[$_r]:-}" ] || { _at=$_r; continue 2; }
+    done
+    return 1
+  done
+}
+# The patterns are the driver's `spec_facts`' own, and check 30 refuses a driver that moves from them.
+read_closed_units() { # commit · run-state file -> each unit of that build whose spec reads CLOSED or WONTDO there, a space after each · 1 the read failed
+  local _list
+  _list=$(GIT -c color.ui=false grep --heading --no-line-number -E '^# [A-Za-z0-9][A-Za-z0-9-]* |^\*\*Status:\*\* [A-Z]+ ' "$1" -- "${2%/RUN.md}/spec/*.md" 2>/dev/null)
+  case $? in 0|1) ;; *) return 1 ;; esac
+  awk '/^# / { if (id == "") id = $2; next }
+       /^\*\*Status:\*\* / { if (st == "") st = $2; next }
+       { if (st ~ /^(CLOSED|WONTDO)$/) printf "%s ", id; id = ""; st = "" }
+       END { if (st ~ /^(CLOSED|WONTDO)$/) printf "%s ", id }' <<<"$_list"
+}
+scan_held_writes() { # pass commit · range base · rows `<window end> <unit> <declared paths>` · paths · dispatch anchor · run-state file -> _sh_held, each path with its holder, and _sh_free
+  local _p _r _u _open="" _hist _side _done
   _sh_held=""; _sh_free=""
-  _p=$(GIT rev-list --ancestry-path --parents "$1..HEAD" 2>/dev/null | awk -v c="$1" '
-    NR == 1 { at = $1 } { up[$1] = $2 }
-    END { if (NR == 0) exit; while (up[at] in up) at = up[at]; if (up[at] != c) print up[at] }')
-  [ -n "$_p" ] || _p="$1^"
-  _hist=$'\n'$(GIT rev-list "$2..$_p" 2>/dev/null)
+  if ! resolve_landing_parent "$1" "$5" || ! _hist=$(GIT rev-list "$2..$_lp" 2>/dev/null) || ! _done=$(read_closed_units "$_lp" "$6") \
+     || ! _side=$(GIT -c core.quotePath=false diff --name-only --no-renames "$1...$_lp" 2>/dev/null); then
+    for _p in $4; do _sh_held="$_sh_held $_p (history could not be read)"; done
+    return 0
+  fi
+  _hist=$'\n'$_hist; _side=$'\n'$_side$'\n'
   while IFS= read -r _r; do
     [ -n "$_r" ] || continue
-    case "$_hist" in *$'\n'"${_r%% *}"*) ;; *) _open="$_open${_r#* }"$'\n' ;; esac
+    _u=${_r#* }
+    case " $_done" in *" ${_u%% *} "*) continue ;; esac
+    case "$_hist" in *$'\n'"${_r%% *}"*) ;; *) _open="$_open$_u"$'\n' ;; esac
   done <<<"$3"
-  _side=$'\n'$(GIT -c core.quotePath=false diff --name-only --no-renames "$1...$_p" 2>/dev/null)$'\n'
   for _p in $4; do
     if check_path_held "$_p" "${_open%$'\n'}" "${SHARED_RECORDS:-}" "${GENERATED_INDEXES:-}"; then _sh_held="$_sh_held $_p ($_ph)"
     else case "$_side" in
@@ -4886,7 +4932,7 @@ DSWIN
     [ -n "$dpout" ] || continue
     if [ -n "$dssibs" ]; then
       # A PLAIN COMMAND: its two answers are globals, and the predicate remembers the generators it resolved.
-      scan_held_writes "$dpe" "$dsbase" "${dssibs%$'\n'}" "$dpout"
+      scan_held_writes "$dpe" "$dsbase" "${dssibs%$'\n'}" "$dpout" "$dpa" "$f"
       # DEFAULT CHANNEL, for SOLO's reason below: an uncounted write changed the verdict.
       [ -z "$_sh_free" ] || printf 'unattended: check 23 UNHELD %s at %s wrote%s in %s — outside its declaration, and no pass open beside it held them, so the write is reported, not counted\n' "$dpu" "$dpe" "$_sh_free" "$f"
       [ -n "$_sh_held" ] || continue

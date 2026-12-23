@@ -35,7 +35,9 @@
 #    `<primary tree>/.claude/worktrees/<name>` for that branch's own `<name>`, the branch less
 #    `worktree-`, so neither ever removes a tree it did not cut. It then refuses a path the pass wrote
 #    outside its declaration where another open pass holds it, by the predicate the commit check asks,
-#    or where the run's branch changed it since `--from` (`check_pass_paths`). It
+#    or where the run's branch changed it since `--from` (`check_pass_paths`). The remedy it prints is a
+#    rebase, which makes a new commit: the pass legs run again over that one, `--base <new fork point>
+#    --at <rebased commit>`, and the verdict on the old commit is disregarded. It
 #    merges `--no-ff --no-commit`, and resolves to this side ONLY a conflicted
 #    path an effective generated output covers or one the pass changed inside gen regions alone; any
 #    other conflict is two passes that were not disjoint, so the merge is aborted and refused naming
@@ -228,23 +230,25 @@ remove_pass_tree() { # (PT_BRANCH, PT_WHERE) -> 0 both gone · 1 with what is le
 # WHAT THE PASS WROTE OUTSIDE ITS DECLARATION (TOOL-aCountedHours-38), asked before the merge starts, over
 # every path its branch changed since the fork point. Two answers refuse: `check_path_held`, the question
 # `--check-commit` asks of a pass built in the run's tree, and a change to the same path on the run's
-# branch since the fork, which a merge with no conflict would hide.
+# branch since the fork, which a merge with no conflict would hide. Each diff goes to the scratch file with its
+# status read, so one git cannot answer refuses, where an empty list would say that nothing is held.
 check_pass_paths() { # unit · run-state file · fork point · scratch file -> 0 nothing held · 1 with its refusal printed
-  local decl undecl sibs side p held=""
+  local decl undecl sibs side p held="" unread="git could not list the paths $PT_BRANCH or the run's branch changed since ${3:0:8}, so nothing says whether another pass holds one; nothing was written. Run the same command again"
   decl=$(read_pass_declarations "$2" current | awk -v u="$1" '
     { k = $0; sub(/^.* dispatch · item [^ ]* /, "", k); sub(/ · reason .*$/, "", k); if (k == u) { sub(/^.* · reason /, ""); print } }')
-  GIT -c core.quotePath=false diff --name-only --no-renames -z "$3" "refs/heads/$PT_BRANCH" | tr '\0' '\n' >"$4"
-  undecl=$(read_undeclared_paths "$1" "$2" "$decl" "$3:" "refs/heads/$PT_BRANCH:" <"$4")
+  GIT -c core.quotePath=false diff --name-only --no-renames -z "$3" "refs/heads/$PT_BRANCH" >"$4" || { print_pass_tree_refusal "$unread"; return 1; }
+  undecl=$(tr '\0' '\n' <"$4" | read_undeclared_paths "$1" "$2" "$decl" "$3:" "refs/heads/$PT_BRANCH:")
   [ -n "$undecl" ] || return 0
   sibs=$(read_sibling_declarations "$2" "$1")
-  side=$'\n'$(GIT -c core.quotePath=false diff --name-only --no-renames -z "$3" HEAD | tr '\0' '\n')$'\n'
+  GIT -c core.quotePath=false diff --name-only --no-renames -z "$3" HEAD >"$4" || { print_pass_tree_refusal "$unread"; return 1; }
+  side=$'\n'$(tr '\0' '\n' <"$4")$'\n'
   printf '%s\n' "$undecl" >"$4"
   while IFS= read -r p; do
     if check_path_held "$p" "$sibs" "$SHARED_RECORDS" "$GENERATED_INDEXES"; then held="$held $p ($_ph)"
     else case "$side" in *$'\n'"$p"$'\n'*) held="$held $p (changed on the run's branch since ${3:0:8})" ;; esac; fi
   done <"$4"
   [ -n "$held" ] || return 0
-  print_pass_tree_refusal "$1's branch $PT_BRANCH wrote outside the set it declared, and each of these is held:$held; nothing was written. Once the holder has closed, rebase $PT_BRANCH on the run's branch in its own worktree and merge again with --from the new fork point"
+  print_pass_tree_refusal "$1's branch $PT_BRANCH wrote outside the set it declared, and each of these is held:$held; nothing was written. Once the holder has closed, rebase $PT_BRANCH on the run's branch in its own worktree and merge again with --from the new fork point. The rebase makes a new commit, so start the pass legs again with --base <new fork point> --at <rebased commit>, and disregard the verdict on the old one"
   return 1
 }
 

@@ -12,7 +12,14 @@
 | [2026-12-23-build-TOOL-aCountedHours-38-deviation-28.md](../build/2026-12-23-build-TOOL-aCountedHours-38-deviation-28.md) | deviation | — |
 | [2026-12-23-build-TOOL-aCountedHours-38-deviation-29.md](../build/2026-12-23-build-TOOL-aCountedHours-38-deviation-29.md) | deviation | — |
 | [2026-12-23-build-TOOL-aCountedHours-38-deviation-30.md](../build/2026-12-23-build-TOOL-aCountedHours-38-deviation-30.md) | deviation | — |
+| [2026-12-23-build-TOOL-aCountedHours-38-deviation-37.md](../build/2026-12-23-build-TOOL-aCountedHours-38-deviation-37.md) | deviation | — |
+| [2026-12-23-build-TOOL-aCountedHours-38-deviation-38.md](../build/2026-12-23-build-TOOL-aCountedHours-38-deviation-38.md) | deviation | — |
+| [2026-12-23-build-TOOL-aCountedHours-38-deviation-39.md](../build/2026-12-23-build-TOOL-aCountedHours-38-deviation-39.md) | deviation | — |
+| [2026-12-23-build-TOOL-aCountedHours-38-deviation-40.md](../build/2026-12-23-build-TOOL-aCountedHours-38-deviation-40.md) | deviation | — |
+| [2026-12-23-build-TOOL-aCountedHours-38-deviation-41.md](../build/2026-12-23-build-TOOL-aCountedHours-38-deviation-41.md) | deviation | — |
+| [2026-12-23-build-TOOL-aCountedHours-38-deviation-42.md](../build/2026-12-23-build-TOOL-aCountedHours-38-deviation-42.md) | deviation | — |
 | [2026-12-23-build-TOOL-aCountedHours-38-widen-11.md](../build/2026-12-23-build-TOOL-aCountedHours-38-widen-11.md) | widen | — |
+| [2026-12-23-build-TOOL-aCountedHours-38-widen-14.md](../build/2026-12-23-build-TOOL-aCountedHours-38-widen-14.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-36-brief.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-36-brief.md) | research | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-39 |
 | [2026-12-23-prompt-TOOL-aCountedHours-38-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-38-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-38-2-builder.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-38-2-builder.md) | log | — |

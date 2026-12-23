@@ -20233,7 +20233,10 @@ check_commit_message() { # commit message file
   # destination alone, where check 23's `diff-tree` lists the deleted source too.
   # ...and NOT C-QUOTED: by default a non-ASCII path prints as `"docs/caf\303\251.md"`, which no
   # declaration covers and no printed repair can name (closing review r2, M4).
-  st=$(git -c core.quotePath=false diff --cached --no-renames --name-only -z 2>/dev/null | tr '\0' '\n')
+  # ...and a list git could not give is a refusal: an empty one would admit whatever is staged.
+  git -c core.quotePath=false diff --cached --no-renames --name-only -z >"$CC_TMP" 2>/dev/null || {
+    fail 49 "--check-commit could not read the staged paths, so nothing says which of them the pass declared or whether another pass holds one; run the commit again"; return 1; }
+  st=$(tr '\0' '\n' <"$CC_TMP")
   # Repo-relative by the library's logical walk: KIT_DIR is the shell's spelling and ROOT is git's, and
   # on MSYS the two differ by drive form, so stripping one from the other leaves an absolute path in
   # the command. Not git either: under this hook a linked worktree's GIT_DIR empties git's answer
@@ -20770,6 +20773,27 @@ check_fix_keeps() { # verb · run-state file · key · given (1 or empty) · red
   return 0
 }
 
+# A PATH GIT SPELLS ANOTHER WAY (TOOL-aCountedHours-38, closing review H1): with backslashes, or matching a
+# tracked file or directory only when letter case is ignored. The check is made whatever `core.ignorecase`
+# says, since another clone of the same build may ignore case. A list git cannot give is a finding too.
+# WHAT IT DOES NOT CHECK: two untracked spellings of one new file, which `check_path_held` folds instead.
+scan_path_spelling() { # paths, none holding whitespace -> the first misspelled one with its remedy, or nothing
+  local p; local -a _sp=()
+  for p in "$@"; do
+    case "$p" in *\\*) printf '%s\n' "$p, which git spells ${p//\\//}"; return 0 ;; esac
+    normpath "$p" >/dev/null; _sp+=("$_np")
+  done
+  ( set -o pipefail
+    { printf '%s\n' "${_sp[@]}" ""; git -C "$ROOT" -c core.quotePath=false ls-files 2>/dev/null; } | awk '
+      !tracked { if ($0 == "") tracked = 1; else want[++n] = $0; next }
+      { for (d = $0; !(d in have); ) { have[d]; f = tolower(d); if (!(f in as)) as[f] = d; if (!sub(/\/[^\/]*$/, "", d)) break } }
+      END { for (i = 1; i <= n; i++) for (d = want[i]; ; ) {
+              if (d in have) break
+              if (tolower(d) in as) { print want[i] ", which git spells " as[tolower(d)] substr(want[i], length(d) + 1); exit }
+              if (!sub(/\/[^\/]*$/, "", d)) break } }'
+  ) || printf '%s\n' "git could not list the tracked files to compare $* with"
+}
+
 verb_dispatch() { # slug · unit · writes...
   local slug="$1" unit="$2"; shift 2
   local rel shaped grp p q sib sibpaths want cur curpaths gen idx pair _dk _c1_own _c1_gen
@@ -21003,17 +21027,13 @@ verb_dispatch() { # slug · unit · writes...
   for p in "$@"; do
     case "$p" in
       "") fail 49 "--dispatch was given an empty --writes path, and an empty declaration is not a narrow one: $unit"; return 1 ;;
-      /*|?:[/\\]*) fail 49 "--dispatch was given an absolute --writes path, and a declaration is repo-relative or it names a file no comparison can find: $p"; return 1 ;;
-      *..*) fail 49 "--dispatch was given a --writes path that escapes the repository, which no pass may declare and no comparison can bound: $p"; return 1 ;;
+      /*|?:[/\\]*|*..*) fail 49 "--dispatch was given a --writes path outside the repository, absolute or through '..', which no pass may declare and no comparison can bound: $p"; return 1 ;;
     esac
     if is_repo_root "$p"; then
       fail 49 "--dispatch declares the repository root, which covers every path and sits under none, so no containment test can express it and a pass declaring it is disjoint from nothing: $p"; return 1
     fi
     case "$p" in
-      *'*'*|*'?'*|*'['*|*']'*) fail 49 "--dispatch was given a --writes path carrying a glob metacharacter, and both readers of the recorded row expand it unquoted, so the declared set would differ from the compared one: $p"; return 1 ;;
-    esac
-    case "$p" in
-      *[[:space:]]*) fail 49 "--dispatch was given a --writes path containing whitespace, which the declaration's own field separator cannot carry, so the leg would split it into paths nobody declared: $p"; return 1 ;;
+      *'*'*|*'?'*|*'['*|*']'*|*[[:space:]]*) fail 49 "--dispatch was given a --writes path carrying a glob metacharacter or whitespace, and both readers of the recorded row expand it unquoted, so the declared set would differ from the compared one: $p"; return 1 ;;
     esac
     # NO SEPARATE NEWLINE OR SEPARATOR BRANCH. Both are subsumed by the whitespace refusal above — a
     # newline IS whitespace and the record's ` · ` separator contains spaces — so a branch for either
@@ -21023,6 +21043,8 @@ verb_dispatch() { # slug · unit · writes...
       fail 49 "--dispatch was given a --writes path spelling the declared bypass flag, and the gate greps this file whole for it: $BYPASS_BAN"; return 1
     fi
   done
+  q=$(scan_path_spelling "$@")
+  [ -z "$q" ] || { fail 49 "--dispatch takes a --writes path only in git's own spelling, since two spellings of one file read as two files to every comparison of a declaration: $q"; return 1; }
   refuse_if_terminal "$rel" --dispatch || return 1
   remove_run_state_writes "$rel" "$@"
   if [ -n "$_rw_removed" ]; then

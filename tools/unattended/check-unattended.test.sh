@@ -739,6 +739,26 @@ gdrows() {             # unit1 · paths1 · unit2 · paths2 — both rows at the
   printf '2026-08-21T00:00:00Z dispatch · item %s %s · reason %s\n' "$G" "$3" "$4" >> memory/builds/tRun/RUN.md
   git add -A && git commit -q -m "declare $1 and $3" --no-verify
 }
+# THE RUN'S BRANCH AS `push-main.sh --prepare` LEAVES IT: moved to a merge whose first parent is a default
+# branch one commit past $1 and whose second is the run's own tip. The leg runs there, then the branch
+# and the origin go back. A step that fails prints a FAIL line instead of the leg's output, so an arm over it
+# cannot pass on the run's own branch.
+run_prepared_leg() {   # commit the default branch moves on from · [file under work/ it writes too, as `b`] · [any value: that commit is not advertised] -> the leg's output
+  local _pl_b _pl_o _pl_m
+  _pl_b=$(git symbolic-ref --short HEAD); _pl_o=$(git rev-parse HEAD); _pl_m=$(git --git-dir="$ORIGIN" rev-parse refs/heads/main)
+  if git checkout -q --detach "$1" && mkdir -p work && printf 'b\n' > "work/${2:-main.txt}" \
+     && git add -A && git commit -q -m "the default branch moves" --no-verify \
+     && { [ -n "${3:-}" ] || git push -q -f origin HEAD:refs/heads/main; } \
+     && git merge -q --no-ff --no-verify -m "merge: tRun lands onto origin/main" "$_pl_o" \
+     && git update-ref "refs/heads/$_pl_b" HEAD && git checkout -q "$_pl_b"; then run
+  else echo "FAIL the prepared merge over $1 was not built"; fi
+  git checkout -qf "$_pl_b"; git reset -q --hard "$_pl_o"; git push -q -f origin "$_pl_m:refs/heads/main"
+}
+write_unit_status() {  # unit · status -> that unit's spec in tRun at that status, committed
+  mkdir -p memory/builds/tRun/spec
+  printf '# %s the unit\n\n**Status:** %s · rev-1 · 2026-08-21 · node a\n' "$1" "$2" > "memory/builds/tRun/spec/$1.md"
+  git add -A && git commit -q -m "records: a spec reads $2" --no-verify
+}
 land_as() {            # anchor-kind · witness
   sed -i 's/^phase: .*/phase: LANDED/' memory/builds/tRun/RUN.md
   sed -i "s/^witness: .*/witness: $2/" memory/builds/tRun/RUN.md
@@ -4533,7 +4553,10 @@ miss "$out" "check 23 FAILED"
 # ---- RED-first: with the overlap alone counting, the two UNHELD arms red; with the predicate answering
 # ---- free, the shared-record arm does; with the side-by-side test cut, the two-tree arm does. WHAT THEY DO
 # ---- NOT CHECK: the commit and the merge, whose own suites grade the same predicate.
-# nobody declared the path: reported UNHELD and not counted
+# ---- ONE HISTORY, ONE ANSWER: every UNHELD history is asked twice, on the run's branch and on its prepared
+# ---- merge, where every pass of the run lands at one commit whose first parent is the default branch. RED-first
+# ---- against the walk that stopped there: every `run_prepared_leg` arm reds.
+# nobody declared the path: reported UNHELD and not counted, also where the default branch wrote it too
 reset_tree; write_run_branch
 gdrows ARCH-tRun-1 "work/one.txt" ARCH-tRun-2 "work/two.txt"
 mkdir -p work && printf 'a\n' > work/one.txt && printf 'b\n' > work/stray.txt
@@ -4542,6 +4565,20 @@ out=$(run)
 hit  "$out" "check 23 UNHELD ARCH-tRun-1 at "
 hit  "$out" "wrote work/stray.txt in memory/builds/tRun/RUN.md — outside its declaration, and no pass open beside it held them"
 miss "$out" "check 23 FAILED"
+out=$(run_prepared_leg "$G" stray.txt)
+hit  "$out" "check 23 UNHELD ARCH-tRun-1 at "
+miss "$out" "check 23 FAILED"
+# a read of the history that git cannot answer counts the same write as held, never as free. RED-first against
+# the two reads with no status test, where each prints UNHELD
+_h38_git=$(command -v git); mkdir -p "$TMPBIN"
+for _h38_read in " rev-list --ancestry-path --parents " " diff --name-only --no-renames "; do
+  printf '#!/bin/sh\ncase " $* " in *"%s"*) exit 128 ;; esac\nexec "%s" "$@"\n' "$_h38_read" "$_h38_git" > "$TMPBIN/git"
+  chmod +x "$TMPBIN/git"
+  out=$(PATH="$TMPBIN:$PATH" run)
+  hit "$out" "check 23 FAILED"
+  hit "$out" "wrote work/stray.txt (history could not be read) in memory/builds/tRun/RUN.md"
+done
+rm -f "$TMPBIN/git"
 # the sibling that declared the path had committed before this write landed, so it holds nothing
 reset_tree; write_run_branch
 gdrows ARCH-tRun-1 "work/one.txt" ARCH-tRun-2 "work/two.txt work/stray.txt"
@@ -4552,6 +4589,46 @@ git add -A && git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
 out=$(run)
 hit  "$out" "check 23 UNHELD ARCH-tRun-1 at "
 miss "$out" "check 23 FAILED"
+# ...the same on its prepared merge: the anchor after the fork point, the anchor being the fork point itself,
+# and a first parent the advertised tip does not hold, which the anchor alone tells from the run's line
+out=$(run_prepared_leg "$G~1")
+hit  "$out" "check 23 UNHELD ARCH-tRun-1 at "
+miss "$out" "check 23 FAILED"
+out=$(run_prepared_leg "$G")
+hit  "$out" "check 23 UNHELD ARCH-tRun-1 at "
+miss "$out" "check 23 FAILED"
+out=$(run_prepared_leg "$G~1" "" unadvertised)
+hit  "$out" "check 23 UNHELD ARCH-tRun-1 at "
+miss "$out" "check 23 FAILED"
+# THE COMMIT CHECK AND CHECK 23 OVER ONE HISTORY, one answer: a unit whose spec reads CLOSED as the write lands
+# holds nothing. First a unit closed and then dispatched again on the path, then a spec closed before its
+# unit's own pass commit. RED-first against the release lookup alone, where check 23 counts both
+H38M=$(mktemp); printf 'ARCH-tRun-1 builds its lane\n\nPass: ARCH-tRun-1\n' > "$H38M"
+reset_tree; write_run_branch; cp "$HERE/commit_trailers.py" $KIT_REL/
+write_unit_status ARCH-tRun-2 CLOSED
+gdrows ARCH-tRun-1 "work/one.txt" ARCH-tRun-2 "work/stray.txt"
+mkdir -p work && printf 'a\n' > work/one.txt && printf 'b\n' > work/stray.txt; git add -A
+out=$(drive --check-commit "$H38M"); rc=$?
+same "the commit check admits a path of a unit closed and dispatched again, exit code" "$rc" "0"
+hit  "$out" "admitted path(s) ARCH-tRun-1 did not declare, held by no other open pass: work/stray.txt"
+git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
+out=$(run)
+hit  "$out" "check 23 UNHELD ARCH-tRun-1 at "
+miss "$out" "check 23 FAILED"
+reset_tree; write_run_branch; cp "$HERE/commit_trailers.py" $KIT_REL/
+write_unit_status ARCH-tRun-2 INPROGRESS
+gdrows ARCH-tRun-1 "work/one.txt" ARCH-tRun-2 "work/two.txt work/stray.txt"
+write_unit_status ARCH-tRun-2 CLOSED
+mkdir -p work && printf 'a\n' > work/one.txt && printf 'b\n' > work/stray.txt; git add -A
+out=$(drive --check-commit "$H38M"); rc=$?
+same "the commit check admits a path of a unit closed before its pass commit, exit code" "$rc" "0"
+hit  "$out" "admitted path(s) ARCH-tRun-1 did not declare, held by no other open pass: work/stray.txt"
+git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
+printf 'b\n' > work/two.txt; git add -A && git commit -q -m "ARCH-tRun-2 builds its lane" --no-verify
+out=$(run)
+hit  "$out" "check 23 UNHELD ARCH-tRun-1 at "
+miss "$out" "check 23 FAILED"
+rm -f "$H38M"
 # a shared record is held by everyone, whatever any sibling declared
 reset_tree; write_run_branch
 gdrows ARCH-tRun-1 "work/one.txt" ARCH-tRun-2 "work/two.txt"
@@ -4576,6 +4653,11 @@ git checkout -q "$CH38_RUN"
 git merge -q --no-ff --no-verify -m "merge the first tree" ch38-one
 git merge -q --no-ff --no-verify -m "merge the second tree" ch38-two
 out=$(run)
+hit  "$out" "check 23 UNHELD ARCH-tRun-1 at "
+hit  "$out" "wrote work/stray.txt (changed on the run's branch while the pass ran) in memory/builds/tRun/RUN.md"
+miss "$out" "check 23 UNHELD ARCH-tRun-2 at "
+# ...and the prepared merge steps back to the tree's own merge and no further
+out=$(run_prepared_leg "$G")
 hit  "$out" "check 23 UNHELD ARCH-tRun-1 at "
 hit  "$out" "wrote work/stray.txt (changed on the run's branch while the pass ran) in memory/builds/tRun/RUN.md"
 miss "$out" "check 23 UNHELD ARCH-tRun-2 at "
@@ -7593,7 +7675,10 @@ fi   # ---- end of the region-8 span, re-cut across the eight regions by TOOL-aG
 # ---- HELD block's ten after it, seven `hit` and three `miss`, in region 8, so FLOOR_SHARD_8 carries the same +11
 # ---- and the other seven are untouched. COUNTED off the block's own lines; this pass runs no suite, and their
 # ---- RED-first observation is the close's.
-FLOOR_ASSERTIONS=1154
+# ---- RAISED 1154 -> 1177 by exactly the arms, TOOL-aCountedHours-38's fix pass: the HELD block's 23 more, in region
+# ---- 8, so FLOOR_SHARD_8 carries the same +23 and the other seven are untouched. COUNTED by running that block
+# ---- alone, cut from this file, over check 23 cut from the leg.
+FLOOR_ASSERTIONS=1177
 # THE FLOOR IS MODE-SELECTED, or every shard leg reds forever against the unsharded floor. The
 # per-shard floors carry the SAME proportional discount the unsharded pin does rather than pinning
 # at 100 % of observation, which would red on the first arm anyone legitimately removes. The
@@ -7605,7 +7690,7 @@ FLOOR_SHARD_4=101
 FLOOR_SHARD_5=133
 FLOOR_SHARD_6=147
 FLOOR_SHARD_7=301
-FLOOR_SHARD_8=240
+FLOOR_SHARD_8=263
 case "$SH_I" in
   0) FLOOR=$FLOOR_ASSERTIONS; MODE="unsharded" ;;
   *) _fv="FLOOR_SHARD_$SH_I"; FLOOR=${!_fv}; MODE="shard $SH_I/$SHARD_ARITY" ;;

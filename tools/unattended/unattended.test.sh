@@ -825,7 +825,7 @@ build_specced_tree() {
   reset_tree
   mkdir -p memory/builds/tRun/spec
   for _u in 1 2 3 4; do
-    printf '# ARCH-tRun-%s — u\n\n**Status:** SPECCED · rev-1 · 2026-08-20 · node a · Tier-2 · base 0123abcd\n\n## 2. Scope (IN)\n\n- s\n\n## 6. Acceptance criteria\n\n- AC1 observable.\n\n## 7. Gates\n\n- g\n' "$_u" > "memory/builds/tRun/spec/u$_u.md"
+    printf '# ARCH-tRun-%s — u\n\n**Status:** SPECCED · rev-1 · 2026-08-20 · node a · Tier-2 · base 0123abcd\n\n## 2. Scope (IN)\n\n- s\n\n## 6. Acceptance criteria\n\n- AC1 observable.\n\n## 7. Gates\n\n- g\n\n## 8. Open questions\n\nnone\n' "$_u" > "memory/builds/tRun/spec/u$_u.md"
   done
   git add -A >/dev/null && git commit -q -m "fixture: READY specs for the dispatch units" --no-verify
 }
@@ -8156,11 +8156,11 @@ if [ -f "$STC" ]; then
   o=$( ( load_driver_conf && run_spec_token_check tRun ) 2>&1 )
   hit "$o" "spec-token check skipped: its inputs match the check last admitted for tRun"
   miss "$o" "spec-tokens: "
-  hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes "${PFX}*.sh")" "--dispatch was given a --writes path carrying a glob metacharacter"
+  hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes "${PFX}*.sh")" "--dispatch was given a --writes path carrying a glob metacharacter or whitespace"
   o=$( ( load_driver_conf && run_spec_token_check tRun ) 2>&1 )
   hit "$o" "spec-token check skipped: its inputs match the check last admitted for tRun"
   miss "$o" "spec-tokens: "
-  hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes "${PFX}*.sh")" "--dispatch was given a --writes path carrying a glob metacharacter"
+  hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes "${PFX}*.sh")" "--dispatch was given a --writes path carrying a glob metacharacter or whitespace"
   # TOOL-aSmoothedDispatch-8 AC4 step b, INVERTED by TOOL-aLightenedLoop-3 AC8: an edited tracked file
   # the checker never reads moves the fingerprint and not the key, which is a digest over what the
   # checker's last admitted run read, so the call SKIPS and the checker prints nothing.
@@ -10093,6 +10093,7 @@ printf 'live\n' >> memory/LIVE.md; printf 'note: staged by the run\n' >> memory/
 out=$(run --check-commit "$CCM"); rc=$?
 same "--check-commit subtracts the run-state file and a generated output, exit code" "$rc" "0"
 miss "$out" "FAILED"
+miss "$out" "did not declare"   # exit 0 alone also admits a path that fell through the subtraction
 # AC4: a subject naming the open pass with no trailer is refused; Pass: none passes
 printf 'ARCH-tRun-1 builds its lane\n' > "$CCM"
 out=$(run --check-commit "$CCM"); rc=$?
@@ -10197,6 +10198,36 @@ out=$(run --check-commit "$CCM"); rc=$?
 same "CH38 --check-commit admits a path whose holder has closed, exit code" "$rc" "0"
 hit  "$out" "held by no other open pass: ${PFX}stray.sh"
 git reset -q --hard HEAD~1; rm -f ${PFX}stray.sh
+# the staged list is the question's own input, so one git cannot read refuses. RED-first against the piped
+# read, whose empty list admits the held path below in silence
+printf 'b\n' > ${PFX}stray.sh; git add -A >/dev/null
+_h38_bin=$(mktemp -d)
+printf '#!/bin/sh\ncase " $* " in *" diff --cached --no-renames --name-only -z "*) exit 128 ;; esac\nexec "%s" "$@"\n' \
+  "$(command -v git)" > "$_h38_bin/git"; chmod +x "$_h38_bin/git"
+out=$(PATH="$_h38_bin:$PATH" run --check-commit "$CCM"); rc=$?
+same "CH38 --check-commit refuses where the staged paths cannot be read, exit code" "$rc" "1"
+hit  "$out" "--check-commit could not read the staged paths, so nothing says which of them the pass declared or whether another pass holds one"
+git reset -q --hard; rm -rf ${PFX}stray.sh "$_h38_bin"
+# ONE FILE, ONE SPELLING (closing review H1). --dispatch refuses a path git spells another way, in its slashes or
+# in the letter case of a tracked file or directory. For a file git does not track yet, the predicate folds case
+# where `core.ignorecase` is true, and only there. RED-first against the byte compare, where each dispatch is
+# taken and the staged path is admitted. WHAT IT DOES NOT CHECK: case outside the shell's locale.
+hit "$(run --dispatch tRun --pass ARCH-tRun-2 --writes 'memory\README.md')" "--dispatch takes a --writes path only in git's own spelling, since two spellings of one file read as two files to every comparison of a declaration: memory\README.md, which git spells memory/README.md"
+hit "$(run --dispatch tRun --pass ARCH-tRun-2 --writes memory/readme.md)" "memory/readme.md, which git spells memory/README.md"
+hit "$(run --dispatch tRun --pass ARCH-tRun-2 --writes ./Memory/new.md)" "Memory/new.md, which git spells memory/new.md"
+hit "$(run --dispatch tRun --pass ARCH-tRun-2 --writes ${PFX}New.sh)" "dispatch declared"
+git add -A >/dev/null && git commit -q -m "records: declare ARCH-tRun-2" --no-verify
+_h38_ic=$(git config --get core.ignorecase)
+printf 'b\n' > ${PFX}new.sh; git add -A >/dev/null
+git config core.ignorecase true
+out=$(run --check-commit "$CCM"); rc=$?
+same "CH38 --check-commit refuses a path declared in another letter case where the clone ignores case, exit code" "$rc" "1"
+hit  "$out" "${PFX}new.sh (declared by ARCH-tRun-2)"
+git config core.ignorecase false
+out=$(run --check-commit "$CCM"); rc=$?
+same "CH38 --check-commit admits it where the clone tells the two apart, exit code" "$rc" "0"
+if [ -n "$_h38_ic" ]; then git config core.ignorecase "$_h38_ic"; else git config --unset core.ignorecase; fi
+git reset -q --hard HEAD~1; rm -f ${PFX}new.sh
 # closing review r2, M5: a CRLF message whose BODY names the open pass and whose subject does not
 printf 'lane work\r\n\r\nmentions ARCH-tRun-1 in the body\r\n' > "$CCM"
 out=$(run --check-commit "$CCM"); rc=$?
@@ -10211,6 +10242,7 @@ printf 'a\n' > ${PFX}a.sh; git add -A >/dev/null
 printf 'ARCH-tRun-1 builds its lane\n\nPass: ARCH-tRun-1\n' > "$CCM"
 out=$(run --check-commit "$CCM"); rc=$?
 same "--check-commit subtracts a brief, a gen-region change and a run-state line, exit code" "$rc" "0"
+miss "$out" "did not declare"
 # ...and the authored-line control: the same README edited outside its gen region is the pass's write
 sed -i 's/^prose$/edited prose/' memory/README.md; git add -A >/dev/null
 out=$(run --check-commit "$CCM"); rc=$?
@@ -10237,8 +10269,9 @@ miss "$out" "--dispatch tRun"
 git reset -q --hard; rm -f ${PFX}stray.sh
 # TOOL-dFreeFlow-2 AC7: the open pass's OWN deviation record, staged undeclared, is admitted by the predicate
 # check 23 and `pass_commit` ask too; another unit's record and a stray file in the same `build/` folder are
-# the pass's writes still, so each is named on the line that admits a path nothing holds. Against `check_deviation_path` cut from `check_commit_message`, the first
-# row reds. WHAT IT DOES NOT CHECK: whether the record is well formed, which hygiene and the join grade.
+# the pass's writes still, so each is named on the line that admits a path nothing holds. Against `check_deviation_path` cut from `read_undeclared_paths`, the
+# record is admitted by that same line at exit 0, so the first row's `miss` reds and its exit code does not. WHAT IT
+# DOES NOT CHECK: whether the record is well formed, which hygiene and the join grade.
 build_check_commit_fixture
 FF2_OWN=memory/builds/tRun/build/2026-12-14-build-ARCH-tRun-1-deviation-1.md
 mkdir -p memory/builds/tRun/build
@@ -10246,6 +10279,7 @@ printf 'a\n' > ${PFX}a.sh; printf '# d\n' > "$FF2_OWN"; git add -A >/dev/null
 printf 'ARCH-tRun-1 builds its lane\n\nPass: ARCH-tRun-1\n' > "$CCM"
 out=$(run --check-commit "$CCM"); rc=$?
 same "FF2 AC7 --check-commit admits the pass's own deviation record undeclared, exit code" "$rc" "0"
+miss "$out" "did not declare"
 git reset -q --hard
 for FF2_P in memory/builds/tRun/build/2026-12-14-build-ARCH-tRun-2-deviation-1.md memory/builds/tRun/build/notes.md; do
   mkdir -p memory/builds/tRun/build
@@ -10639,7 +10673,7 @@ miss "$(run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}alpha.sh)" "$RELF_
 
 # ---- A GLOB METACHARACTER in a declared path is refused (M1): both readers of the recorded row
 # ---- expand it unquoted, so the declared set and the compared set would differ by construction.
-hit "$(run --dispatch tRun --pass ARCH-tRun-2 --writes ''"${PFX}"'*.sh')" "--dispatch was given a --writes path carrying a glob metacharacter, and both readers of the recorded row expand it unquoted, so the declared set would differ from the compared one:"
+hit "$(run --dispatch tRun --pass ARCH-tRun-2 --writes ''"${PFX}"'*.sh')" "--dispatch was given a --writes path carrying a glob metacharacter or whitespace, and both readers of the recorded row expand it unquoted, so the declared set would differ from the compared one:"
 
 # ---- THE SIBLING INTERSECTION USES OVERLAP, not string equality (H6). A pass declaring a directory
 # ---- and a sibling declaring a file inside it collide on every write, and equality called them
@@ -11012,8 +11046,8 @@ n=$((n+1)); [ "$_rc" = 2 ] || { echo "FAIL the missing-library refusal did not e
 rm -rf "$_nolib"
 
 hit "$(run --dispatch tRun --pass notanid --writes ${PFX}a.sh)" "--dispatch was given a --pass value that is not id-shaped by the driver's own spelling, and the leg joins a declaration to a commit through that id:"
-hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes /etc/passwd)" "--dispatch was given an absolute --writes path, and a declaration is repo-relative or it names a file no comparison can find:"
-hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes ../outside.sh)" "--dispatch was given a --writes path that escapes the repository, which no pass may declare and no comparison can bound:"
+hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes /etc/passwd)" "--dispatch was given a --writes path outside the repository, absolute or through '..', which no pass may declare and no comparison can bound: /etc/passwd"
+hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes ../outside.sh)" "--dispatch was given a --writes path outside the repository, absolute or through '..', which no pass may declare and no comparison can bound: ../outside.sh"
 hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes '')" "--dispatch was given an empty --writes path, and an empty declaration is not a narrow one:"
 # TOOL-aSmoothedDispatch-8 S5: a --writes with no field is one empty path wherever it stands, and a carriage
 # return inside a path is not a separator.
@@ -11023,7 +11057,7 @@ hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes '  ' --writes ${PFX}a.sh)
 # The carriage returns ride variables: spelled as `$'\r'` inside the `$(run ...)` substitution, this
 # node's bash drops the byte, and the verb would declare `twowords/x.sh` (TOOL-aSmoothedDispatch-9).
 _cr_sep=$'spells\r·\rseparator.sh'; _cr_two=$'two\rwords/x.sh'
-hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes "$_cr_sep")" "--dispatch was given a --writes path containing whitespace"  # TOOL-aSmoothedDispatch-8 AC5 carriage return · TOOL-aSmoothedDispatch-9 AC3
+hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes "$_cr_sep")" "--dispatch was given a --writes path carrying a glob metacharacter or whitespace"  # TOOL-aSmoothedDispatch-8 AC5 carriage return · TOOL-aSmoothedDispatch-9 AC3
 # ---- TOOL-aSmoothedDispatch-1: one --writes takes every path up to the next flag, and splits a
 # ---- whitespace-joined value; a carriage return is not split and still meets the refusal.
 build_specced_tree; run --preflight tRun --keepalive-id k1 >/dev/null
@@ -11032,8 +11066,8 @@ hit  "$out" "ARCH-tRun-1 · work/one work/two work/three"
 miss "$out" "unknown argument"
 out=$(run --dispatch tRun --pass ARCH-tRun-1 --writes "work/four work/five")
 hit  "$out" "ARCH-tRun-1 · work/four work/five"
-miss "$out" "containing whitespace"
-hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes "$_cr_two")" "--dispatch was given a --writes path containing whitespace, which the declaration's own field separator cannot carry, so the leg would split it into paths nobody declared:"  # TOOL-aSmoothedDispatch-9 AC3
+miss "$out" "metacharacter or whitespace"
+hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes "$_cr_two")" "--dispatch was given a --writes path carrying a glob metacharacter or whitespace, and both readers of the recorded row expand it unquoted, so the declared set would differ from the compared one:"  # TOOL-aSmoothedDispatch-9 AC3
 
 # ...and the HEAD branch, which is reachable ONLY in a repo with no commits — the one place a
 # hand-made run-state file can exist while `rev-parse HEAD` has nothing to answer with. Armed rather
@@ -26998,7 +27032,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 4539 -> 4568 by TOOL-aCountedHours-39: its 29 region-four assertions on the `start:` line, 27 `same` and
 # two `mutate`, each unconditional, so FLOOR_SHARD_4 carries the same +29. Counted off the block's own lines; no
 # suite ran, and their RED-first observation is the close's.
-FLOOR_ASSERTIONS=4568
+# RAISED 4568 -> 4580 by TOOL-aCountedHours-38's fix pass: 12 region-four assertions in the closing-review block,
+# M3's three `miss`, M2's `same` and `hit`, and H1's five `hit` and two `same`, each unconditional, so FLOOR_SHARD_4
+# carries the same +12. The block ran alone, cut from this file, and each was seen red on the code before its fix.
+FLOOR_ASSERTIONS=4580
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27254,7 +27291,8 @@ FLOOR_SHARD_3=505
 # RAISED 470 -> 474 by TOOL-aCountedHours-36: the same 4 region-four assertions, see FLOOR_ASSERTIONS.
 # RAISED 474 -> 484 by TOOL-aCountedHours-38: the same net 10 region-four assertions, see FLOOR_ASSERTIONS.
 # RAISED 484 -> 513 by TOOL-aCountedHours-39: the same 29 region-four assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_4=513
+# RAISED 513 -> 525 by TOOL-aCountedHours-38's fix pass: the same 12 region-four assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_4=525
 FLOOR_SHARD_5=293
 # RAISED 127 -> 130 by TOOL-dPlacedRequest-16: the same 3 region-six settle-over-a-tombstone assertions, see FLOOR_ASSERTIONS.
 # RAISED 130 -> 144 by TOOL-dSettledFork-8: the same 14 region-six open-decision reader assertions, see FLOOR_ASSERTIONS.

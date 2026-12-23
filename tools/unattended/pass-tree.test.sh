@@ -501,8 +501,20 @@ h0=$(git rev-parse HEAD)
 run_tool --merge tRun --pass TOOL-tRun-15 --branch worktree-agent-p15 --from "$C"
 check_same "CH38 --merge of an undeclared path another open pass declared exits 1 (AC4)" "$rc" 1
 check_has "CH38 the refusal names the path and its holder (AC4)" "$err" "p7.txt (declared by TOOL-tRun-7)"
+check_has "CH38 the refusal says the rebased commit is checked again (review M6)" "$err" "start the pass legs again with --base <new fork point> --at <rebased commit>"
 check_same "CH38 HEAD is unchanged by the held-path refusal (AC4)" "$(git rev-parse HEAD)" "$h0"
 check_same "CH38 the tree is clean after the held-path refusal (AC4)" "$(git status --porcelain)" ""
+# A diff git cannot answer refuses, for the branch's paths here and for the run's side below. RED-first against the
+# two piped reads, where the first merges the held path and the second the path both sides wrote.
+CH38_GIT=$(command -v git); mkdir -p "$T/bin"
+run_failing_diff() { # the diff's last argument · tool arguments -> run_tool with that one diff exiting 128
+  printf '#!/bin/sh\ncase " $* " in *" diff --name-only --no-renames -z "*" %s ") exit 128 ;; esac\nexec "%s" "$@"\n' "$1" "$CH38_GIT" > "$T/bin/git"
+  chmod +x "$T/bin/git"; shift; PATH="$T/bin:$PATH" run_tool "$@"
+}
+run_failing_diff refs/heads/worktree-agent-p15 --merge tRun --pass TOOL-tRun-15 --branch worktree-agent-p15 --from "$C"
+check_same "CH38 --merge exits 1 where the branch's changed paths cannot be read (review M2)" "$rc" 1
+check_has "CH38 ...and says which read failed (review M2)" "$err" "git could not list the paths worktree-agent-p15 or the run's branch changed since ${C:0:8}"
+check_same "CH38 HEAD is unchanged by the failed read (review M2)" "$(git rev-parse HEAD)" "$h0"
 mkdir -p memory/builds/tRun/spec
 printf '# TOOL-tRun-7 — u\n\n**Status:** CLOSED · rev-1 · 2026-11-15 · node a\n' > memory/builds/tRun/spec/2026-11-15-spec-TOOL-tRun-7.md
 printf 'side\n' > side.txt
@@ -510,6 +522,9 @@ git add -A && git commit -q -m "records: unit 7 closed" -m "Pass: none" || { ech
 run_tool --merge tRun --pass TOOL-tRun-15 --branch worktree-agent-p15 --from "$C"
 check_same "CH38 the same branch merges once the holder has closed (AC4)" "$rc" 0
 check_same "CH38 ...carrying its undeclared path (AC4)" "$(git show HEAD:p7.txt)" "fifteen"
+run_failing_diff HEAD --merge tRun --pass TOOL-tRun-16 --branch worktree-agent-p16 --from "$C"
+check_same "CH38 --merge exits 1 where the run's side cannot be read (review M2)" "$rc" 1
+check_has "CH38 ...and says so (review M2)" "$err" "git could not list the paths worktree-agent-p16 or the run's branch changed since ${C:0:8}"
 run_tool --merge tRun --pass TOOL-tRun-16 --branch worktree-agent-p16 --from "$C"
 check_same "CH38 --merge of a path the run's branch changed since the fork exits 1 (AC4)" "$rc" 1
 check_has "CH38 the refusal says where the path changed (AC4)" "$err" "side.txt (changed on the run's branch since ${C:0:8})"

@@ -55,11 +55,16 @@ A pass may write the paths it declared, and any other path that nothing holds. A
 | A generated index another open pass declared | the script that generates the index |
 
 A pass stops holding its paths once it has committed, once its unit's spec reads CLOSED or WONTDO, or
-once its unit is deferred. A shared record is always held. Generated outputs, the run-state file, the
+once its unit is deferred. That status counts for a unit closed and dispatched again too, and it is read
+where the write joins the run's own line. A shared record is always held. Generated outputs, the run-state file, the
 unit's own brief and the unit's own deviation records need no declaration at all.
 
 One function in the unattended kit's library, `check_path_held`, gives the answer in all three places
-below, so a write that the commit admits is not counted against the run at its close.
+below, so a write that the commit admits is not counted against the run at its close. Where git ignores
+letter case, as on Windows, `Tools/x.sh` and `tools/x.sh` are one path to it.
+
+A declaration must use git's own spelling. `--dispatch` refuses a `--writes` path with a backslash, and one
+that matches a tracked file or directory only when letter case is ignored, and it names the right spelling.
 
 ## What you see
 
@@ -72,14 +77,18 @@ unattended: --check-commit admitted path(s) TOOL-x-1 did not declare, held by no
 
 A held path blocks the commit, and the message names the path and its holder. Take the path out of the
 commit, or commit it after the holder has closed. No second `--dispatch` is needed for a path you may
-write. Two refusals are separate and stay: a fix pass may not write the files of the check it is fixing,
+write. Where git cannot list the staged paths the commit is blocked too, and committing again is the
+remedy. Two refusals are separate and stay: a fix pass may not write the files of the check it is fixing,
 and an amend of a pass commit may not add an undeclared path.
 
 **At the merge of a pass built in a worktree of its own.** `pass-tree.sh --merge` asks the same question
 before it merges, and prints one `REFUSING` line for a held path, with nothing written. It also refuses
 an undeclared path that the run's branch changed since the pass's fork point, because both sides then
 wrote the file unseen. Once the holder has closed, rebase the pass's branch on the run's branch and
-merge again with the new fork point as `--from`.
+merge again with the new fork point as `--from`. The rebase makes a new commit, so start the check of the
+finished pass again too, with `--base <new fork point> --at <rebased commit>`, and disregard the verdict on
+the old commit, red or green. Where git cannot list what either side changed, the merge is refused as well,
+and running it again is the remedy.
 
 **At the close.** Check 23 of the unattended leg reads each pass commit again:
 
@@ -88,6 +97,10 @@ merge again with the new fork point as `--from`.
 | `SOLO` | no other pass was open beside it, so the write is reported and not counted |
 | `UNHELD` | another pass was open and did not hold the path, so the write is reported and not counted |
 | `FAILED` | the path was held as the commit landed, and the run is over `UNDECLARED_WRITE_BUDGET` |
+
+A path shown with `(history could not be read)` counts as held, because git could not say. Run the check
+again once git can read the repository. The answer is the same on the run's branch and on the merge that
+`push-main.sh --prepare` makes of it.
 
 This is where a commit made with `--no-verify`, which skips the hook, is caught.
 
