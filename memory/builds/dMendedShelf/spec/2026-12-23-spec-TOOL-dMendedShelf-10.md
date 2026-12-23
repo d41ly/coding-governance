@@ -1,6 +1,6 @@
 # TOOL-dMendedShelf-10 — the tier2-review prompts keep the tokens their readers join on, and the suite reaches its floor
 
-**Status:** CLOSED · rev-3 · 2026-12-24 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aTetheredBrood-32 TOOL-dBoundRoles-105
+**Status:** CLOSED · rev-4 · 2026-12-24 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aTetheredBrood-32 TOOL-dBoundRoles-105
 
 <!-- gen:spec-records -->
 
@@ -166,12 +166,16 @@ fix that follows it.
   checklist item row and the three fold-subject rows
 - `tools/playbook/templates/harness-prompt.template.md` — the deletion of those four rows' sections
 - `tools/workflows/tier2-review.template.js` — the composed item and subject lines, S2, S3's fixes,
-  and its
-  `version:` as the kit epoch leg asks
+  and its `version:` as the kit epoch leg asks
 - `tools/workflows/tier2-review.js` — S4's render
 - `tools/workflows/tier2-review.test.sh` — only where F1 finds a block stranded by the suite itself
 - any other file of the workflows or playbook kit that holds a cause F1 locates, named in the
   ledger with the legs that guard it
+- the unit's change records 1 to 4, one per instruction unit S1 deletes: the checklist item row and
+  the three fold-subject rows. They are build records, not shipped files. Each has Action `remove`
+  and Successor `none`. They are the witness the step gate's unit class reads
+  (`tools/playbook/pins.py#read_change_successors`). A `[[retired]]` row admits only an entry or
+  step id, so it cannot name a unit tag.
 
 ## 5. Production-readiness checklist
 
@@ -287,6 +291,9 @@ New arm: tools/workflows/tier2-review.test.sh · covers AC1 AC2 AC3 · the BASE 
   the slot lines that repeated its text are gone. No block is stranded: the floor reads the passed
   count, so the 18 reds are the 8 missing, and S3 moves no exit. §1, S1, "The other causes" and Files
   touched restate the same facts.
+- rev-4 · 2026-12-24 · §4 Files touched · folds `2026-12-24-build-TOOL-dMendedShelf-10-deviation-31`.
+  Files touched now names the four change records, Action `remove` and Successor `none`, one per
+  deleted unit, that witness those units for the step gate's unit class.
 
 ## 10. Reuse audit
 
