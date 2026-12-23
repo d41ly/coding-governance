@@ -550,18 +550,18 @@ def test_remedy_paths_are_real(tmp: Path):
     assert shipped.count(head) == 1, "the fixture's gen_map.py holds no `_README` heading to extend"
     gen.write_bytes(shipped.replace(head, head + b"\nA line only a past render of this README carried.", 1))
 
-    def commit(msg: str) -> None:
+    def write_commit(msg: str) -> None:
         for a in (("add", "--", str(gen)), ("commit", "-qm", msg, "--no-verify")):
             g = subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True,
                                encoding="utf-8", errors="replace", env=genv)
             assert g.returncode == 0, f"git {' '.join(a)}: {g.stderr.strip()[:200]}"
 
-    commit("a past _README")
+    write_commit("a past _README")
     past = run(f"{PFX}{KIT_NAME}/gen_map.py", "--write")
     assert past.returncode == 0, past.stdout + past.stderr
     assert readme_path.read_bytes() != good, "the past _README rendered no README of its own"
     gen.write_bytes(shipped)
-    commit("the shipped _README")
+    write_commit("the shipped _README")
     got = run(f"{PFX}{KIT_NAME}/gen_map.py", "--check")
     assert got.returncode == 1 and any(ln.startswith("STALE:") and "README.md" in ln
                                        for ln in got.stdout.splitlines()), (
