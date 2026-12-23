@@ -64,7 +64,8 @@ source the renderer WRITES must not also be read, or a wrong value defends itsel
 
 ONE SOURCE OF TRUTH PER BUILD
   * any spec carries a parseable header -> the status is DERIVED, and an authored `status:` is an
-    ERROR (two answers to one question is the drift this file exists to remove);
+    ERROR (two answers to one question is the drift this file exists to remove), save the scaffolds'
+    `status: OPEN`, which `--write` removes from the README instead (TOOL-dSteadyHold-3);
   * no spec carries one -> `status:` is REQUIRED, and its absence is a named error.
 Three builds in the originating corpus are grandfathered recordings with no status header at all;
 every plausible default for them was wrong, so the fallback is explicit and gated instead.
@@ -1174,6 +1175,13 @@ def cmd_print_bindings(root: str, conf: dict, resolve=None) -> int:
     return 0
 
 
+#: The `status:` value both scaffolds write, `render_new_build_readme` and `render_placed_build_readme`
+#: (TOOL-dSteadyHold-3). Beside a parseable spec header it is retired, never refused: `derive_status`
+#: derives past it and `remove_front_matter_status` takes the line out under `plan`. Any other typed
+#: value there is an author's declaration contradicting the specs, and stays a refusal.
+SCAFFOLD_STATUS = "OPEN"
+
+
 def derive_status(units: list, fm: dict, readme: str) -> str:
     parsed = [u for u in units if u]
     if not parsed:
@@ -1183,7 +1191,7 @@ def derive_status(units: list, fm: dict, readme: str) -> str:
                 f"build status cannot be derived — declare it explicitly with a 'status:' front-matter key"
             )
         return fm["status"]
-    if "status" in fm:
+    if "status" in fm and fm["status"] != SCAFFOLD_STATUS:
         raise Problem(
             f"{readme}: front matter declares 'status: {fm['status']}' but {len(parsed)} spec(s) "
             f"carry a status header — the build status is DERIVED from them, and two answers to one "
@@ -1820,6 +1828,9 @@ def collect(root: str, conf: dict, backlog_out: dict | None = None) -> list:
                 "relation_types": relation_types,
                 "units": [u for u in units if u],
                 "status": derive_status(units, fm, readme),
+                # TOOL-dSteadyHold-3 S1 — the scaffold's key beside a spec header, which `derive_status`
+                # has just derived past rather than refused, so `plan` rewrites the README without it.
+                "status_retired": "status" in fm and any(units),
             }
         )
     # TOOL-dTotalRecall-4 S3, S4 — the derived keys, written over each build's `fm` after the walk so
@@ -2932,6 +2943,23 @@ def apply_front_matter_ids(readme_text: str, roster: list, readme: str) -> str:
     raise Problem(f"{readme}: front matter has no 'ids:' line to rewrite")
 
 
+def remove_front_matter_status(readme_text: str) -> str:
+    """Take the scaffold's `status:` line out of the front matter, that one line and nothing else
+    (TOOL-dSteadyHold-3 S2). `plan` calls it only for a build `collect` flagged `status_retired`.
+
+    Bounded exactly like `apply_front_matter_ids`: the walk starts below line 1's `---` and stops at
+    the first closing `---`, so a `status:` line in the prose below the front matter is never read. An
+    absent key removes nothing.
+    """
+    lines = readme_text.split("\n")
+    for i, line in enumerate(lines[1:], start=1):
+        if line.strip() == "---":
+            break
+        if line.startswith("status:"):
+            return "\n".join(lines[:i] + lines[i + 1:])
+    return readme_text
+
+
 def apply_region(readme_text: str, region: str, readme: str,
                  mark_open: str = MARK_OPEN, mark_close: str = MARK_CLOSE) -> str:
     """Replace the marked slice EXACTLY. Never a regex substitution over the whole file: this
@@ -3856,6 +3884,8 @@ def plan(root: str, conf: dict, create_missing: bool = False, resolve=None) -> t
         path = os.path.join(root, b["readme"])
         text = remove_dead_regions(read_text(path))
         text = apply_front_matter_ids(text, b["roster"], b["readme"])
+        if b["status_retired"]:
+            text = remove_front_matter_status(text)
         if create_missing:
             for name, mo, mc in GEN_REGIONS:
                 # CREATION IS CHAIN-ONLY for the coverage pair; the render loop below renders it in
@@ -10752,6 +10782,24 @@ def cmd_selftest() -> int:
             lambda: _read_placed_fm(_sg_dated, ["--request", "3f9c2a7d01be", "--origin", "aFoo"]))
         arm("a placed patch's --origin `A_b`, which no grammar admits, is refused", "is not a build slug: it matches no grammar",
             lambda: _read_placed_fm("zOtherPatch", ["--request", "3f9c2a7d01be", "--origin", "A_b"]))
+
+        # TOOL-dSteadyHold-3 AC1 — a placed patch with one staged spec renders through --write: the
+        # scaffold's `status: OPEN` retires on the first spec header instead of wedging the render.
+        # RED, observed at the close, is the derive_status of e0f261ed restored, which refuses the key.
+        _sh_conf = _build_backlog_fixture(sc, _pb_files)
+        _read_mode(cmd_placed_build, sc, _sh_conf, read_placed_build_args(
+            ["zHeldPatch", "--request", "3f9c2a7d01be", "--origin", "aFoo"]))
+        _sh_dir = os.path.join(sc, "memory", "builds", "zHeldPatch")
+        write_text(os.path.join(_sh_dir, "spec", "2026-09-01-spec-zHeldPatch-1.md"),
+                   _render_backlog_spec("EXMP-zHeldPatch-1", status="OPEN"))
+        run("git", "add", "-A", cwd=sc)
+        _sh_rc, _sh_out = _read_mode(cmd_write, sc, load_conf(sc))
+        _sh_text = read_text(os.path.join(_sh_dir, "README.md"))
+        arm("TOOL-dSteadyHold-3 AC1 — --write over a placed patch with a staged OPEN spec exits 0, renders the "
+            "units pair and leaves no status: line", "rc=0 units=True status=[]",
+            lambda: f"rc={_sh_rc} units={UNITS_OPEN in _sh_text} "
+                    f"status={[x for x in _sh_text.split(chr(10)) if x.startswith('status:')]}"
+                    + ("" if _sh_rc == 0 else f" :: {_sh_out}"))
         test_slug_claims(arm, _build_sc_tree([_build_sc_ask(3, "the claimed ask")]))
 
 

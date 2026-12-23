@@ -42343,6 +42343,11 @@
       "file": "tools/runtime/workspace.py"
     },
     {
+      "id": "remove_front_matter_status",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
       "id": "remove_gate_runner",
       "kind": "function",
       "file": "tools/policy/check_policy.py"

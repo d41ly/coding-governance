@@ -1,12 +1,16 @@
 # TOOL-dSteadyHold-3 — a build scaffold's `status:` key never wedges `--write` once a spec is staged, placed or new
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-aNamedWedge-3
+**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-aNamedWedge-3
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-dSteadyHold-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dSteadyHold-1-agent-ledger.md) | log | TOOL-dSteadyHold-1 TOOL-dSteadyHold-2 TOOL-dSteadyHold-4 TOOL-dSteadyHold-5 TOOL-dSteadyHold-6 TOOL-dSteadyHold-7 TOOL-dSteadyHold-8 TOOL-dSteadyHold-9 TOOL-dSteadyHold-10 |
+| [2026-12-23-build-TOOL-dSteadyHold-3-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dSteadyHold-3-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-dSteadyHold-3-deviation-10.md](../build/2026-12-23-build-TOOL-dSteadyHold-3-deviation-10.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-3-deviation-11.md](../build/2026-12-23-build-TOOL-dSteadyHold-3-deviation-11.md) | deviation | — |
+| [2026-12-23-build-TOOL-dSteadyHold-3-deviation-12.md](../build/2026-12-23-build-TOOL-dSteadyHold-3-deviation-12.md) | deviation | — |
 
 <!-- /gen:spec-records -->
 
