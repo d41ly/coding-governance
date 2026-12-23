@@ -970,10 +970,25 @@ guard = [
   "{prefix}/codebase-map/map_extractors.py",
   "{prefix}/hooks/scratch-guard.js",
   "{prefix}/memory-recall/recall-opened.js",
+  # Read by a literal join of the selftest, or as the descriptor of an entry of this registry, each of which its
+  # `apply --all` arm reads (TOOL-dFurnishedOrders-46 S8).
+  "{prefix}/branch-reconcile/kit.toml",
+  "{prefix}/gate-lint/kit.toml",
+  "{prefix}/lexicon/kit.toml",
+  "{prefix}/loop/kit.toml",
+  "{prefix}/memory-recall/kit.toml",
+  "{prefix}/runlog/kit.toml",
+  "{prefix}/runtime/kit.toml",
+  "{prefix}/runtime/dispatch.js",
+  "{prefix}/runtime/harnesses/claude-code.toml",
+  "{prefix}/unattended/resume-tick.sh",
   "AGENTS.md",
   "WIRE-INTO-PROJECT.md",
   ".governance/deploy.toml",
   ".githooks/pre-push",
+  # Read by no literal join, so no check names it: the retired-key step derives the withheld suites from
+  # gov's tracked files (TOOL-dFurnishedOrders-46 S8).
+  ".githooks/pre-push.runlog.test.sh",
 ]
 chunk = "selftests"
 subject = "kit"
