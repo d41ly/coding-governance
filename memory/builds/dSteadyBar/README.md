@@ -57,11 +57,11 @@ none
 | 9 | `TOOL-dSteadyBar-9` | CLOSED | line-length gate selftest: the budgets.enforce warn arm (closes TOOL-dCalibratedLens-49) |
 | 10 | `TOOL-dSteadyBar-10` | CLOSED | the census bounds its ps read in every mode (closes TOOL-dLinkedLibrary-131) |
 | 11 | `TOOL-dSteadyBar-11` | CLOSED | the shipped merge-loss check is armed on the ask's three accept cases (closes TOOL-dUnstuckLanding-26) |
-| 12 | `TOOL-dSteadyBar-12` | SPECCED | the closing review's five mediums and two lows: the profiler's job list, the census kill, and the arms they lack |
+| 12 | `TOOL-dSteadyBar-12` | INPROGRESS | the closing review's five mediums and two lows: the profiler's job list, the census kill, and the arms they lack |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 12 unit(s) · node d · opened 2026-12-23 · streams tooling
+**Build status:** INPROGRESS · 12 unit(s) · node d · opened 2026-12-23 · streams tooling
 ids TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 TOOL-dSteadyBar-12
 
 <!-- gen:build-units -->
@@ -78,7 +78,7 @@ ids TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL
 | [TOOL-dSteadyBar-9 — the line-length suite copies the whole policy reader into its fixture](spec/2026-12-23-spec-TOOL-dSteadyBar-9.md) | 9 | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dSteadyBar-10 — the census bounds its ps read with the shell alone, on every host](spec/2026-12-23-spec-TOOL-dSteadyBar-10.md) | 10 | 2 | CLOSED | rev-3 | 2026-12-24 |
 | [TOOL-dSteadyBar-11 — the merge-loss check is armed on the three accept cases of its ask](spec/2026-12-23-spec-TOOL-dSteadyBar-11.md) | 11 | 2 | CLOSED | rev-1 | 2026-12-24 |
-| [TOOL-dSteadyBar-12 — the census's ps dies on its bound whoever is stopped, the profiler reads a leg's job beside its scan, and the arms both lacked](spec/2026-12-24-spec-TOOL-dSteadyBar-12.md) | 12 | 2 | SPECCED | rev-1 | 2026-12-24 |
+| [TOOL-dSteadyBar-12 — the census's ps dies on its bound whoever is stopped, the profiler reads a leg's job beside its scan, and the arms both lacked](spec/2026-12-24-spec-TOOL-dSteadyBar-12.md) | 12 | 2 | INPROGRESS | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
 Records: 68 bound to this build, across 4 record folder(s).

@@ -1,6 +1,6 @@
 # TOOL-dSteadyBar-12 — the census's ps dies on its bound whoever is stopped, the profiler reads a leg's job beside its scan, and the arms both lacked
 
-**Status:** SPECCED · rev-1 · 2026-12-24 · node d · Tier-2 · base e0f261ed · streams tooling · order 12
+**Status:** INPROGRESS · rev-1 · 2026-12-24 · node d · Tier-2 · base e0f261ed · streams tooling · order 12
 
 <!-- gen:spec-records -->
 
