@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-aNarrowedTick-1-agent-ledger.md](../build/2026-12-23-build-TOOL-aNarrowedTick-1-agent-ledger.md) | log | TOOL-aNarrowedTick-1 |
 | [2026-12-23-build-TOOL-aNarrowedTick-2-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aNarrowedTick-2-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-aNarrowedTick-2-deviation-1.md](../build/2026-12-23-build-TOOL-aNarrowedTick-2-deviation-1.md) | deviation | — |
 | [2026-12-23-build-TOOL-aNarrowedTick-2-deviation-2.md](../build/2026-12-23-build-TOOL-aNarrowedTick-2-deviation-2.md) | deviation | — |

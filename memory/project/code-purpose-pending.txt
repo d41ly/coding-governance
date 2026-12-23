@@ -4629,6 +4629,7 @@ tools/runtime/owner_fixture.py::World.write_binding	none	1	2a8455a8a737cd33be660
 tools/runtime/owner_fixture.py::build_world	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/owner_fixture.py::main	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/owner_fixture.py::run_case_question_no_policy.resolve_hidden_kit	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/runtime/owner_fixture.py::run_case_stopped_cleared.read_over	none	1	ab1459fe99f82f9369f75d8b8fec996765bc08d6	seeded
 tools/runtime/owner_fixture.py::run_fixture	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/owner_fixture.py::set_plant	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/owner_items.py::build_parser	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded

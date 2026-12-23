@@ -57,7 +57,7 @@ ids TOOL-aNarrowedTick-1 TOOL-aNarrowedTick-2 TOOL-aNarrowedTick-3 TOOL-aNarrowe
 | [TOOL-aNarrowedTick-2 — the node tick reports a run stopped by a login or usage-limit error as one owner item](spec/2026-12-23-spec-TOOL-aNarrowedTick-2.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 32 bound to this build, across 4 record folder(s).
+Records: 33 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -91,7 +91,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | deviation | `2026-12-23-build-TOOL-aNarrowedTick-2-deviation-5.md`, `2026-12-23-build-TOOL-aNarrowedTick-2-deviation-4.md` and 5 more under build/ |
 | widen | `2026-12-23-build-TOOL-aNarrowedTick-2-widen-2.md`, `2026-12-23-build-TOOL-aNarrowedTick-2-widen-1.md` and 2 more under build/ |
 | research | `2026-12-23-build-TOOL-aNarrowedTick-2-research-login-stop.md` |
-| logs | `2026-12-23-build-TOOL-aNarrowedTick-2-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-aNarrowedTick-1-1-acceptance-ledger.md` |
+| logs | `2026-12-23-build-TOOL-aNarrowedTick-2-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-aNarrowedTick-1-agent-ledger.md` and 1 more under build/ |
 | open asks | `BACKLOG.md`, 5 open |
 | card ref | `refs/gov/builds/aNarrowedTick/card` |
 <!-- /gen:build-routes -->
