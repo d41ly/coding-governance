@@ -72,7 +72,7 @@ each was red on its break:
 - F7l: the folder read removed. It stayed green with the rule placed before the folder read.
 - F7m: an unknown first parent read as the `--slug` build.
 - F7n: the `--slug` build printed for any first parent.
-- F7o: condition 2 removed, on the plain merge that deviation 10 records.
+- F7o: condition 2 removed, on the plain merge deviation 10 describes.
 
 **Probes of the function itself.**
 
