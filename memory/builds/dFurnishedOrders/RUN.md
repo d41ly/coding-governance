@@ -470,3 +470,11 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-23T23:14:50Z dispatch · item f29319a8 TOOL-dFurnishedOrders-56 · reason memory/builds/dFurnishedOrders/build/2026-12-23-build-TOOL-dFurnishedOrders-56-1-acceptance-ledger.md memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-56.md
 
 2026-12-23T23:15:01Z brief · item TOOL-dFurnishedOrders-56 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+
+2026-12-23T23:33:47Z dispatch · item bf636f07 TOOL-dFurnishedOrders-58 · reason tools/roles/adopt-roles.test.sh tools/run-gates/selftest-budgets.txt memory/builds/dFurnishedOrders/build/2026-12-23-build-TOOL-dFurnishedOrders-58-1-acceptance-ledger.md memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-58.md
+
+2026-12-23T23:33:52Z brief · item TOOL-dFurnishedOrders-58 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+
+2026-12-23T23:38:12Z dispatch · item bf636f07 TOOL-dFurnishedOrders-63 · reason .githooks/commit-msg tools/memory-tree/transition-audit.test.sh memory/project/shell-role.txt memory/builds/dFurnishedOrders/spec/2026-12-22-spec-TOOL-dFurnishedOrders-63.md memory/builds/dFurnishedOrders/build/2026-12-24-build-TOOL-dFurnishedOrders-63-1-acceptance-ledger.md
+
+2026-12-23T23:38:17Z brief · item TOOL-dFurnishedOrders-63 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
