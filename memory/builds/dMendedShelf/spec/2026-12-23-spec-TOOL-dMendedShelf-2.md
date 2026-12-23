@@ -1,11 +1,12 @@
 # TOOL-dMendedShelf-2 — the scratch-guard self-test's red arms re-grounded on the hook as it stands, and its unbound `sgg_rc` fixed
 
-**Status:** INPROGRESS · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 2 · closes TOOL-aCarriedStop-7
+**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 2 · closes TOOL-aCarriedStop-7
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-dMendedShelf-2-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dMendedShelf-2-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md) | research | TOOL-dMendedShelf-1 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11 |
 | [2026-12-23-prompt-TOOL-dMendedShelf-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-2-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dMendedShelf-2-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-2-2-spec-writer.md) | log | — |

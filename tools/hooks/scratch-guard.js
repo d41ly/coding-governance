@@ -1264,8 +1264,9 @@ function resolveCardBash(checker) {
  * THE CARD'S HOME IS THE SESSION BINDING (TOOL-dWellOiledMachine-38 S3): where the file that path names
  * opens with a binding header, `text` is its card view (extractBindingCard), `path` and `shown` the
  * binding's, and `owner` the header's. Where it holds no card view, or does not exist, the retired
- * `<common dir>/orientation/<sid>.md` is read as an upgrade step (S5), `shown` ending `(legacy card)`;
- * with neither, a binding reads as an empty card (S4) and no binding as `text: null`, `shown` the path.
+ * `<common dir>/orientation/<sid>.md` is read as an upgrade step (S5), `shown` ending `(legacy card)`.
+ * That label is on both routes to the retired file: where the checker printed it, and where this
+ * fallback read it. With neither, a binding reads as an empty card (S4) and no binding as `text: null`, `shown` the path.
  */
 function readCard(commonDir, sessionId, checker) {
   const fs = require('fs')
@@ -1311,6 +1312,9 @@ function readCard(commonDir, sessionId, checker) {
     }
     card.path = native
     card.shown = buildComparablePath(card.path)
+    // The checker prints the retired file itself wherever no binding exists (TOOL-dWellOiledMachine-73 F2 (b)),
+    // so that route carries the label the fallback below gives the same file.
+    if (card.shown === buildComparablePath(path.join(commonDir, 'orientation', `${sid}.md`))) card.shown = `${card.shown} ${LEGACY_CARD}`
     let text = null
     try { text = fs.readFileSync(card.path, 'utf8') } catch (e) {
       if (e && e.code !== 'ENOENT') card.shown = `${card.shown} (unreadable: ${e.code || e}, read as absent)`

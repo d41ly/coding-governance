@@ -460,7 +460,7 @@ SENT_POSIX='POSIX_ROOT_CONVENTIONAL'
 # pins TMPDIR empty and TEMP set; the allow half needs TMPDIR NON-empty, which only the prelude can do.
 run "\$TMPDIR EMPTY -> deny (the write lands at /)" 2 'cp x $TMPDIR/y'
 case "$(cat "$TMP/err")" in
-  *'$TMPDIR is EMPTY'*'lands at the filesystem root'*) echo "ok   the empty-var deny names \$TMPDIR and says where the bytes land"; pass=$((pass+1)) ;;
+  *'(`empty-var`)'*'lands at the filesystem root'*$'\n''$TMPDIR'$'\n'*) echo "ok   the empty-var deny names \$TMPDIR and says where the bytes land"; pass=$((pass+1)) ;;
   *) echo "FAIL the empty-var deny does not name the variable, or does not say the write lands at the root"; fail=$((fail+1)) ;;
 esac
 case "$(cat "$TMP/err")" in
@@ -470,7 +470,7 @@ esac
 run "  \$TMPDIR set through the prelude -> allow"  0 'cp x $TMPDIR/y' Bash 'process.env.TMPDIR="C:/Users/FIXTUR~1/AppData/Local/Temp"'
 run "\${TEMP} UNSET -> deny"                      2 'echo x > ${TEMP}/y' Bash 'delete process.env.TEMP'
 case "$(cat "$TMP/err")" in
-  *'$TEMP is EMPTY'*) echo "ok   the braced spelling is matched and the deny names \$TEMP"; pass=$((pass+1)) ;;
+  *'(`empty-var`)'*$'\n''$TEMP'$'\n'*) echo "ok   the braced spelling is matched and the deny names \$TEMP"; pass=$((pass+1)) ;;
   *) echo "FAIL the \${TEMP} deny does not name TEMP"; fail=$((fail+1)) ;;
 esac
 run "  \$TEMP set -> allow (expands under the TEMP root)" 0 'echo x > $TEMP/a.log'
@@ -484,7 +484,7 @@ esac
 # rule 2, `tmp`: denied by the 2026-09-14 ruling even on a Git-Bash host where /tmp maps onto TEMP.
 run "/tmp/hyg -> deny (tmp)"                      2 'echo x > /tmp/hyg'
 case "$(cat "$TMP/err")" in
-  *"BLOCKED by scratch-guard"*'/tmp/hyg'*"appdata/local/temp"*"$SENT_TMP"*) echo "ok   the tmp deny names the scratchpad and keeps the prefix, the target and a root"; pass=$((pass+1)) ;;
+  *"BLOCKED by scratch-guard"*"$SENT_TMP"*'/tmp/hyg'*"appdata/local/temp"*) echo "ok   the tmp deny names the scratchpad and keeps the prefix, the target and a root"; pass=$((pass+1)) ;;
   *) echo "FAIL the tmp deny is missing its sentence, the prefix, the target or the roots list"; fail=$((fail+1)) ;;
 esac
 # THE /tmp BOUNDARY. `/tmpx` is four characters, absent from POSIX_ROOT_CONVENTIONAL and not `/tmp`:
@@ -541,7 +541,7 @@ esac
 # drive letter. Four targets in 55,231 real Bash calls, every one agent throwaway.
 run "posix-root mkdir -> deny"                    2 'mkdir -p /mir/x'
 case "$(cat "$TMP/err")" in
-  *"BLOCKED by scratch-guard"*'/mir/x'*"appdata/local/temp"*"$SENT_POSIX"*) echo "ok   the posix-root deny names its set and keeps the prefix, the target and a root"; pass=$((pass+1)) ;;
+  *"BLOCKED by scratch-guard"*"$SENT_POSIX"*'/mir/x'*"appdata/local/temp"*) echo "ok   the posix-root deny names its set and keeps the prefix, the target and a root"; pass=$((pass+1)) ;;
   *) echo "FAIL the posix-root deny is missing its sentence, the prefix, the target or the roots list"; fail=$((fail+1)) ;;
 esac
 run "  near-miss: /dev/null -> allow"             0 'echo x > /dev/null'
@@ -716,7 +716,7 @@ check_stderr() {
 
 # The fixture: SGFIX is the primary (`.git` a directory), SGWT its linked worktree (`.git` a file).
 SGFIX="$TMP/sgfix"; SGWT="$TMP/sgwt"; SGGIT="git -c user.email=sg@test -c user.name=sgtest"
-if git init -q "$SGFIX" && $SGGIT -C "$SGFIX" commit -q --allow-empty -m init \
+if git init -q -b main "$SGFIX" && $SGGIT -C "$SGFIX" commit -q --allow-empty -m init \
    && git -C "$SGFIX" worktree add -q "$SGWT" -b sg-wt 2>/dev/null; then
   echo "ok   the orientation fixture built: a scratch repository with one commit and a linked worktree"; pass=$((pass+1))
 else
@@ -1088,7 +1088,7 @@ run_write "W-AC2 a replay-written card routing a buildable unit -> allow, stderr
 mkdir -p "$TMP/norepo/$SGP"; SG_NOREPO=$(cd "$TMP/norepo" && node -p 'process.cwd()')
 run_write "W-AC3 a target under the temp root and no repository, unrouted card -> allow, stderr EMPTY" 0 empty Write "$SG_NOREPO/$SGP/a.js" session_id=sgtest-r6 "cwd=$SG_CWD_WT"
 SGFIX2="$TMP/sgfix2"
-if git init -q "$SGFIX2" && printf 'MEMORY_ROOT=mem\nROUTED_PATHS="%s/"\n' "$SGP" > "$SGFIX2/.memory-tree.conf"; then
+if git init -q -b main "$SGFIX2" && printf 'MEMORY_ROOT=mem\nROUTED_PATHS="%s/"\n' "$SGP" > "$SGFIX2/.memory-tree.conf"; then
   echo "ok   W-AC3 the foreign fixture built: a second repository declaring ROUTED_PATHS"; pass=$((pass+1))
 else
   echo "FAIL W-AC3 the foreign fixture could not be built"; fail=$((fail+1))
@@ -1515,7 +1515,7 @@ run_edit "L-AC2 a role index, the main loop on a buildable route (the role arm's
 run_edit "L-AC2 gov-builder, an unrouted card, a red open -> allow, the witness line" 0 "one;;red-fix lane;;leg one" Write "$SG_T" - session_id=sgtest-r6 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-builder
 run_edit "L-AC2 gov-spec-writer on a product path, a red open -> deny with the ## route refusal" 2 "any;;## route" Write "$SG_T" - session_id=sgtest-r6 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-spec-writer
 run_edit "L-AC2 the untyped harness agent, a red open -> deny with the ## route refusal" 2 "any;;## route" Write "$SG_T" - session_id=sgtest-r6 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=workflow-subagent
-run_edit "L-AC3 gov-builder writing a spec, a red open -> deny by the role arm: a spec write never reaches the lane" 2 "any;;a spec path;;gov-spec-writer" Write "$SG_CWD_WT/$SG_SPECS/2026-10-09-spec-TOOL-xFix-2.md" - session_id=sgtest-r6 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-builder
+run_edit "L-AC3 gov-builder writing a spec, a red open -> deny by the role arm: a spec write never reaches the lane" 2 "any;;a path of a class its writer may not write;;gov-spec-writer" Write "$SG_CWD_WT/$SG_SPECS/2026-10-09-spec-TOOL-xFix-2.md" - session_id=sgtest-r6 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-builder
 write_roles broken
 run_edit "L-AC2 a broken role index, the main loop, a red open -> deny with the ## route refusal" 2 "any;;## route" Write "$SG_T" - session_id=sgtest-r6 "cwd=$SG_CWD_WT"
 write_roles absent
@@ -1523,9 +1523,9 @@ unset GOV_DEFAULT_BRANCH
 rm -f "$SG_LEDGER" "$SGWT/sg-legs.json"
 cp "$TMP/lane-conf.bak" "$SG_CONF"
 git -C "$SGWT" reset -q --soft "$sg_lane_base"
-sg_lane_at=$(node -p "const t = String(require(process.argv[1]).checkRouted); const s = t.indexOf(\"checkRoleWrite('spec'\"); s >= 0 && t.indexOf('checkRedLane') > s" "$HOOK" 2>&1)
-if [ "$sg_lane_at" = true ]; then echo "ok   L-AC3 checkRouted asks checkRedLane, and only after the spec class has returned"; pass=$((pass+1))
-else echo "FAIL L-AC3 checkRouted does not ask checkRedLane after the spec class returns ($sg_lane_at)"; fail=$((fail+1)); fi
+sg_lane_at=$(node -p "const t = String(require(process.argv[1]).checkRouted); const s = t.indexOf(\"checkRoleWrite('spec'\"); s >= 0 && t.indexOf('readRedLane') > s" "$HOOK" 2>&1)
+if [ "$sg_lane_at" = true ]; then echo "ok   L-AC3 checkRouted asks readRedLane, and only after the spec class has returned"; pass=$((pass+1))
+else echo "FAIL L-AC3 checkRouted does not ask readRedLane after the spec class returns ($sg_lane_at)"; fail=$((fail+1)); fi
 
 # ==================================================================================================
 # ---- the ROLE-GATE ARM (TOOL-aOrientedCast-11): a role agent runs no gate its allowlist does not --
@@ -1711,7 +1711,7 @@ run_role_bash "O-AC3 cwd, CLAUDE_PROJECT_DIR and the script under no checkout ->
 SG_NOREPO_FWD=${SG_NOREPO//\\//}
 SG_CWD_WT_FWD=${SG_CWD_WT//\\//}
 run_role_bash "BR8-AC1 the bar runner by absolute path in no checkout, cwd in none, no CLAUDE_PROJECT_DIR -> deny naming G2" 2 "any;;G2 runner;;no checkout root was found" gov-builder Bash "bash $SG_NOREPO_FWD/$SGP/run-gates.sh" "$SG_NOREPO"
-run_role_bash "BR8-AC2 a suite by absolute path in no checkout -> deny naming G3" 2 "any;;G3 suite;;No checkout root was found" gov-builder Bash "bash $SG_NOREPO_FWD/$SGP/x.test.sh" "$SG_NOREPO"
+run_role_bash "BR8-AC2 a suite by absolute path in no checkout -> deny naming G3" 2 "any;;G3 suite;;no checkout root was found" gov-builder Bash "bash $SG_NOREPO_FWD/$SGP/x.test.sh" "$SG_NOREPO"
 run_role_bash "BR8-AC2 the same suite carrying --help -> allow, one witness naming the unarmed rows" 0 "one;;G1 leg and P1 to P3 unarmed" gov-builder Bash "bash $SG_NOREPO_FWD/$SGP/x.test.sh --help" "$SG_NOREPO"
 run_role_bash "BR8-AC3 an allowlisted leg by absolute path in the fixture checkout, cwd in none -> allow, stderr EMPTY" 0 empty gov-builder Bash "python $SG_CWD_WT_FWD/kit/$SG_K_LEXICON/lexicon.py" "$SG_NOREPO"
 sg8_rr=$(env -u CLAUDE_PROJECT_DIR node -p "require(process.argv[1]).resolveRoleRoot(process.argv[2], {})" "$HOOK" "$SG_NOREPO" 2>&1)
@@ -1886,7 +1886,7 @@ run_shell_write "BR7-AC4 gov-researcher's sed with no -i -> allow, stderr EMPTY"
 run_shell_write "BR7-AC7 the main loop's sed -i at the fixture root -> allow, stderr EMPTY" 0 empty - "sed -i 's/a/b/' a.py" session_id=sgtest-o1
 write_sw7_transcript '- mem/builds/bxFix/spec/'
 run_shell_write "BR7-AC5 allowance-in: gov-spec-writer redirects under its allowance -> allow, stderr EMPTY" 0 empty gov-spec-writer 'echo x > mem/builds/bxFix/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
-run_shell_write "BR7-AC5 allowance-out: gov-spec-writer redirects under another build's spec/ -> deny naming the allowance and the work order" 2 "any;;outside the allowance;;mem/builds/bxFix/spec/;;agent-a7.jsonl;;gov:handoff;;The remedy is the driver's" gov-spec-writer 'echo x > mem/builds/other/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
+run_shell_write "BR7-AC5 allowance-out: gov-spec-writer redirects under another build's spec/ -> deny naming the allowance and the work order" 2 "any;;outside the allowance;;mem/builds/bxFix/spec/;;agent-a7.jsonl;;gov:handoff;;the remedy is the driver's" gov-spec-writer 'echo x > mem/builds/other/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
 write_sw7_transcript 'none'
 run_shell_write "BR7-AC5 a none allowance: the same write under mem/builds/bxFix/spec/ -> deny naming none" 2 "any;;outside the allowance;;none, which admits no repository write" gov-spec-writer 'echo x > mem/builds/bxFix/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
 run_shell_write "BR7-AC6 allowance-absent: no transcript_path -> allow, one witness naming allowance not located" 0 "one;;allowance not located" gov-spec-writer 'echo x > mem/builds/other/spec/sw7.md' session_id=sgtest-o1 agent_id=a7
@@ -1950,8 +1950,10 @@ write_sw7_prompt "### allowance
 run_shell_write "BR92-AC3 a first record past the bound -> deny naming the bound" 2 "any;;runs past $((8 * 1024 * 1024)) bytes" gov-spec-writer 'echo x > mem/builds/bxFix/spec/sw7.md' session_id=sgtest-o1 agent_id=a7 "transcript_path=$SG7_TP"
 write_sw7_transcript '- mem/builds/bxFix/spec/'
 # AC7: a throw inside the arm refuses a role agent through main's catch and never the main loop. The
-# preloaded stub makes fs.existsSync throw, which the arm's placing walk reaches first on this command.
-printf '%s\n' 'const fs = require("fs"); fs.existsSync = function () { throw new Error("stub: existsSync throws") }' > "$TMP/sw7throw.js"
+# preloaded stub makes fs.existsSync throw on the arm's own target alone, the first path the arm's placing
+# walk probes on this command. Every other path resolves, so the message loader's kit walk still finds
+# render-message.js and the refusal is the arm's own text, never the loader's stand-in.
+printf '%s\n' 'const fs = require("fs"); const real = fs.existsSync; fs.existsSync = function (f) { if (String(f).endsWith("a.py")) throw new Error("stub: existsSync throws"); return real(f) }' > "$TMP/sw7throw.js"
 SG7_PRELOAD="$SG_TMP_N/sw7throw.js"
 run_shell_write "BR7-AC7 a throw in the arm, gov-builder -> deny naming the shell-write arm" 2 "any;;the shell-write arm threw" gov-builder "sed -i 's/a/b/' a.py" session_id=sgtest-o1 agent_id=a7
 run_shell_write "BR7-AC7 a throw in the arm, the main loop -> allow, stderr EMPTY" 0 empty - "sed -i 's/a/b/' a.py" session_id=sgtest-o1
@@ -2273,7 +2275,7 @@ check_ctx "D-AC5 the dispatched unit is named buildable through its dispatch row
 check_ctx "D-AC5 ...the verdict names TOOL-xFix-1 on a line of its own" lines 'TOOL-xFix-1'
 rm -f "$SG_RUNMD"
 run_sub "D-AC5 the same card, no run-state file -> the SubagentStart JSON" json session_id=sgtest-q1 "cwd=$SG_CWD_WT"
-if grep -Fxq 'TOOL-xFix-1' "$TMP/ctx" || grep -Fq 'unit is buildable' "$TMP/ctx" || grep -Fq 'dispatch row' "$TMP/ctx"; then
+if grep -Fxq 'TOOL-xFix-1' "$TMP/ctx" || grep -Fq 'A dispatched unit is buildable' "$TMP/ctx" || grep -Fq 'dispatch row' "$TMP/ctx"; then
   echo "FAIL D-AC5 no run-state file: the context still names TOOL-xFix-1 buildable or a dispatch row"; sed 's/^/     /' "$TMP/ctx" | head -8; fail=$((fail+1))
 else echo "ok   D-AC5 no run-state file: the context names neither TOOL-xFix-1 buildable nor a dispatch row"; pass=$((pass+1)); fi
 # TOOL-aSmoothedDispatch-8 AC6: a buildable card unit admits at step 9a, so the context reads no dispatch
@@ -2473,8 +2475,8 @@ sg95_m="$(cd "$sg95" && node -p 'const p = require("path"); process.cwd().split(
 sg95_tc=$(cd "$sg95_t" && node -p 'const p = require("path"); process.cwd().split(p.sep).join(p.posix.sep)')
 printf '#!/usr/bin/env bash\n: > "%s"\n' "$sg95_m" > "$sg95_t/manifest-check.sh"
 printf '#!/usr/bin/env bash\nexit 1\n' > "$sg95_own/a/manifest-check.sh"; cp "$sg95_own/a/manifest-check.sh" "$sg95_own/b/"
-git init -q "$sg95_t" && $SGGIT -C "$sg95_t" add manifest-check.sh && $SGGIT -C "$sg95_t" commit -q -m target
-git init -q "$sg95_own" && $SGGIT -C "$sg95_own" add a b && $SGGIT -C "$sg95_own" commit -q -m own
+git init -q -b main "$sg95_t" && $SGGIT -C "$sg95_t" add manifest-check.sh && $SGGIT -C "$sg95_t" commit -q -m target
+git init -q -b main "$sg95_own" && $SGGIT -C "$sg95_own" add a b && $SGGIT -C "$sg95_own" commit -q -m own
 sg95_tracked=$(git -C "$sg95_t" ls-files -- manifest-check.sh)
 for sg95_f in "1 a copy outside any repository:$sg95/hk" "2 a copy in a repository tracking two checkers:$sg95_own/hk"; do
   rm -f "$sg95/marker"
@@ -2504,7 +2506,7 @@ HOOK=$sg_hook
 # policy kit beside it. WHAT THIS DOES NOT CHECK: a value outside the key's three, which the policy
 # reader refuses before the hook sees one; and the main loop's grep, find or cat run through Bash.
 SGDR="$TMP/sgdr"
-git init -q "$SGDR" && $SGGIT -C "$SGDR" commit -q --allow-empty -m init
+git init -q -b main "$SGDR" && $SGGIT -C "$SGDR" commit -q --allow-empty -m init
 SGDR_MAIN=$(git -C "$SGDR" symbolic-ref --short HEAD)
 SGDR_CWD=$(cd "$SGDR" && node -p 'process.cwd()')
 for sgdr_v in none:none-scout-only probes:read-only-probes; do
@@ -2540,7 +2542,8 @@ run_read "BR43-AC40 policy-refusal: the reader refuses, the main loop's Read -> 
 run_read "BR43-AC40 policy-refusal: ...and the main loop's Grep too -> allow with the witness" 0 sgdr-no-such-branch Grep 'driver.reads unread'
 # TOOL-dBoundRoles-92 AC4: a throw in the read arm refuses the main loop through main's catch and never a
 # worker; with the catch's deny cut the first row exits 0. The preloaded stub makes fs.existsSync throw on the
-# policy reader alone: BR7-AC7's, which throws on every path, ends in the kit resolver's own catch instead.
+# policy reader alone, as BR7-AC7's stub throws on its own target alone: a stub that threw on every path would
+# end in the kit resolver's own catch instead.
 printf '%s\n' 'const fs = require("fs"); const real = fs.existsSync; fs.existsSync = function (f) { if (String(f).endsWith("policy-mirror.js")) throw new Error("stub: existsSync throws"); return real(f) }' > "$TMP/sgdrthrow.js"
 SG7_PRELOAD="$SG_TMP_N/sgdrthrow.js"
 run_read "BR92-AC4 a throw in the read arm, the main loop's Grep -> deny naming the arm" 2 "$SGDR_MAIN" Grep 'the main-loop read arm threw'
@@ -2611,7 +2614,7 @@ else
   printf '%s\n' '```run `x`' '# TOOL-zHeadParity-3 — live' '' "$sgbr56_st" > "$SGBR56/$sgbr56_build/spec/f3.md"
   printf '%s\n' '```' '# TOOL-zHeadParity-14 — quoted' '' "$sgbr56_st" > "$SGBR56/$sgbr56_build/spec/f4.md"
   printf '%s\n' '    ```' '# TOOL-zHeadParity-5 — live' '' "$sgbr56_st" > "$SGBR56/$sgbr56_build/spec/f5.md"
-  git init -q "$SGBR56" && $SGGIT -C "$SGBR56" add -A 2>/dev/null && $SGGIT -C "$SGBR56" commit -q -m fixture
+  git init -q -b main "$SGBR56" && $SGGIT -C "$SGBR56" add -A 2>/dev/null && $SGGIT -C "$SGBR56" commit -q -m fixture
   write_card_store "$SGBR56"
   (cd "$SGBR56" && bash "$SG_WRITER" --card --write --session sgtest-br56 </dev/null >"$TMP/br56.out" 2>&1)
   sed -i "s/^READY — none yet\$/$SG_READY/" "$SGBR56/.git/gov/session-bindings/sgtest-br56.md"
@@ -2664,7 +2667,7 @@ fi
 # against a step that compares nothing, the at-equal-to-HEAD row reds; against a synchronous spawn, the
 # return row. WHAT THIS DOES NOT CHECK: the verb the real checker runs, which the card-store plants cover.
 sgib="$TMP/sgib"; sgib_r="$sgib/repo"; mkdir -p "$sgib/stubs" "$sgib_r/.claude"
-git init -q "$sgib_r" && printf 'x\n' > "$sgib_r/x.txt" && $SGGIT -C "$sgib_r" add x.txt && $SGGIT -C "$sgib_r" commit -q -m one
+git init -q -b main "$sgib_r" && printf 'x\n' > "$sgib_r/x.txt" && $SGGIT -C "$sgib_r" add x.txt && $SGGIT -C "$sgib_r" commit -q -m one
 sgib_h=$(git -C "$sgib_r" rev-parse --short=8 HEAD)
 sgib_c=$(cd "$sgib_r" && node -p 'process.cwd()')
 mkdir -p "$sgib_r/.git/orientation"
@@ -2849,7 +2852,7 @@ check_free_line "TOOL-dSettledFork-7 AC2 a real device alone names no path" devi
 check_free_line "TOOL-dSettledFork-7 AC2 a record beside /dev/zero refuses" device-targets read-only-probes 'echo > tFix and /dev/zero' "exit 2" "$sgaf_two" '/dev/zero'
 check_free_line "TOOL-dSettledFork-7 AC5 a records commit refused for its READY line lists no item row" commit-unready read-only-probes 'commit tFix' "exit 2" "$sgaf_h" ' ¶   ready — ' '! ¶   item — '
 check_free_line "TOOL-dSettledFork-7 AC5 a product commit refused for its READY line lists the item row" commit-unready read-only-probes 'commit src' "exit 2" "$sgaf_h" ' ¶   ready — ' ' ¶   item — '
-sgdv="$TMP/sgdv"; mkdir -p "$sgdv" && git -C "$sgdv" init -q
+sgdv="$TMP/sgdv"; mkdir -p "$sgdv" && git -C "$sgdv" init -q -b main
 sgdv_w=$(cd "$sgdv" && { pwd -W 2>/dev/null || pwd; })
 sgdv_out=$(node -e '
 const g = require(process.argv[1]); const w = process.argv[2]; const u = w.replace(/^([A-Za-z]):/, (m, l) => "/" + l)
@@ -3258,18 +3261,21 @@ check_leak_lines "$sglk/wait.out" 16 "TOOL-aTetheredBrood-4 AC8-AC12"
 # no gov lib dir still runs the arm; a missing copy is a FAIL, never a skip.
 SGG="$TMP/sgg"; SGG_CANON="$HERE/${0##*/}"
 SGG_SID=0a1b2c3d-1111-2222-3333-444455556666; SGG_SID2=9f9f9f9f-0000-0000-0000-000000000002
-git init -q "$SGG" && git -C "$SGG" -c user.email=t@t -c user.name=t commit -q --allow-empty -m init
+git init -q -b main "$SGG" && git -C "$SGG" -c user.email=t@t -c user.name=t commit -q --allow-empty -m init
 { echo '#!/usr/bin/env bash'; echo 'set -euo pipefail'
   sed -n '/^# >>> check_suite_grant/,/^# <<< check_suite_grant/p' "$SGG_CANON" 2>/dev/null
   echo 'check_suite_grant "${0##*/}" "a fixture"'; echo 'echo BODY-RAN'; } > "$SGG/fxsuite.sh"
-run_grant_hook() { # <session id> <cwd> <prompt> -> the hook's stdout; its exit in sgg_rc
+# Called bare, never inside $(...): sgg_out and sgg_rc are set in the CALLER's shell, so no caller reads a status
+# a subshell set and threw away (memory/gotchas/status-set-in-a-subshell.md). It prints nothing.
+run_grant_hook() { # <session id> <cwd> <prompt> -> the hook's stdout in sgg_out; its exit in sgg_rc
   local p
   p=$("$TESTPY" -c 'import json,sys; print(json.dumps({"hook_event_name":"UserPromptSubmit","session_id":sys.argv[1],"cwd":sys.argv[2],"prompt":sys.argv[3]}))' "$1" "$2" "$3")
-  printf '%s' "$p" | env -u CLAUDE_PROJECT_DIR node "$HOOK" 2>/dev/null; sgg_rc=$?
+  printf '%s' "$p" | env -u CLAUDE_PROJECT_DIR node "$HOOK" > "$TMP/sgg-hook.out" 2>/dev/null; sgg_rc=$?
+  sgg_out=$(cat "$TMP/sgg-hook.out")
 }
 check_grant_suite() { if [ "$2" = 0 ]; then echo "ok   $1"; pass=$((pass+1)); else echo "FAIL $1"; fail=$((fail+1)); fi; }
 SGG_GF="$SGG/.git/suite-grants/$SGG_SID.tsv"
-sgg_out=$(run_grant_hook "$SGG_SID" "$SGG" $'go\nslow suites: alpha-suite.sh, beta-suite.sh')
+run_grant_hook "$SGG_SID" "$SGG" $'go\nslow suites: alpha-suite.sh, beta-suite.sh'
 [ "$sgg_rc" = 0 ] && [ -z "$sgg_out" ]; check_grant_suite "SGG AC1 a phrase payload -> exit 0, stdout EMPTY" $?
 IFS=$'\t' read -r _e sgg_s sgg_n 2>/dev/null < "$SGG_GF"
 [ "$(wc -l < "$SGG_GF" 2>/dev/null)" = 1 ] && [ "${sgg_s:-}" = "$SGG_SID" ] && [ "${sgg_n:-}" = "alpha-suite.sh beta-suite.sh" ]
@@ -3318,7 +3324,7 @@ SGR_L="$SGG/.git/suite-grants/refusals.log"; SGR_GF="$SGG/.git/suite-grants/$SGR
 SGR_REF=$(git -C "$SGG" symbolic-ref -q HEAD)
 for sgr_w in 'no slow suites' 'Without any slow suite' 'no further slow suites' "don't run any slow suites" \
              'don’t start the slow suites' 'never run more slow suites' 'do not start slow suite' 'slow suites: none'; do
-  rm -f "$SGR_L"; sgg_out=$(run_grant_hook "$SGR_SID" "$SGG" "$sgr_w")
+  rm -f "$SGR_L"; run_grant_hook "$SGR_SID" "$SGG" "$sgr_w"
   [ "$sgg_rc" = 0 ] && [ -z "$sgg_out" ] && [ -n "$SGR_REF" ] && grep -qx "[0-9]*"$'\t'"refuse"$'\t'"$SGR_SID"$'\t'"$SGR_REF" "$SGR_L" 2>/dev/null
   check_grant_suite "SGR AC8 '$sgr_w' records a refuse row for the session and its branch, printing nothing" $?
 done
@@ -3351,7 +3357,7 @@ if [ "$sgm_rc" = 2 ] && [ "$(printf '%s\n' "$sgm_err" | head -n 1)" = "$(read_ta
    && [ "$(printf '%s\n' "$sgm_err" | tail -n 1)" = 'rule — scratch-root' ] && [ "${sgm_err#*/tmp/sgm964}" != "$sgm_err" ]; then
   echo "ok   DW964 AC4 the /tmp refusal is the table's text, carrying the target and ending with its rule line"; pass=$((pass+1))
 else echo "FAIL DW964 AC4 the /tmp refusal is not the table's text (exit $sgm_rc)"; printf '%s\n' "$sgm_err" | sed 's/^/     /'; fail=$((fail+1)); fi
-sgm_fx="$TMP/sgm-fx"; mkdir -p "$sgm_fx" && git init -q "$sgm_fx" && printf 'MEMORY_ROOT="memory"\nROUTED_PATHS="src/"\n' > "$sgm_fx/.memory-tree.conf"
+sgm_fx="$TMP/sgm-fx"; mkdir -p "$sgm_fx" && git init -q -b main "$sgm_fx" && printf 'MEMORY_ROOT="memory"\nROUTED_PATHS="src/"\n' > "$sgm_fx/.memory-tree.conf"
 sgm_ctx=$(node -e 'console.log(JSON.stringify({ hook_event_name: "SubagentStart", agent_id: "a", agent_type: "x", cwd: process.argv[1] }))' "$(cd "$sgm_fx" && node -p 'process.cwd()')" \
   | env -u CLAUDE_PROJECT_DIR node "$sgm/scratch-guard.js" | node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(0, "utf8")).hookSpecificOutput.additionalContext)' 2>&1)
 if [ "$(printf '%s\n' "$sgm_ctx" | head -n 1)" = "$(read_table_head hooks.scratch-guard-subagent.no-session)" ] \
