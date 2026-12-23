@@ -48,11 +48,12 @@ Usage (from the worktree root):
       ask) and the pin arm, each pinned instrument's blob against `git rev-parse HEAD:<path>`
   python packet.py --repin <instrument> [--reason "<why>"]
       that instrument's pin set to its blob at HEAD in the pins file. Outside a chain run it moves with no compare.
-      Inside one, `run_compare` first runs the instrument's graded commands (`derive_graded_commands`) in a detached
-      worktree of HEAD, on HEAD's version and then on the pinned one, and compares exit code, stdout, stderr and each
-      packet written. The same output moves the pin and records it. An output that differs, or that nothing measured,
-      moves nothing and exits 1 naming it; with --reason it moves, and the record holds the verdict, the outputs and
-      the reason. It takes minutes, so a caller runs it in the background. The commit is the caller's.
+      Inside one, `run_compare` first runs the instrument's graded commands (`derive_graded_commands`: its own outputs
+      and those of every instrument that loads it) in a detached worktree of HEAD, on HEAD's version and then on the
+      pinned one, and compares exit code, stdout, stderr and each packet written. The same output moves the pin and
+      records it. An output that differs, or that nothing measured, moves nothing and exits 1 naming it; with --reason
+      it moves, and the record holds the verdict, the outputs and the reason. It takes minutes, so a caller runs it in
+      the background. The commit is the caller's.
   python packet.py --fixture [--build <slug>] [--plant <case>] [--control no-pin-arm|repin]
       the checks over a packet rendered in memory from the tree (default dTrueNorth), every arm's population seeded
       where the tree holds none, damaged one way: clause, gap, parent, owed, roster or ask (that item dropped from
@@ -150,6 +151,7 @@ handoff = load_instrument("handoff", "tools/roles/handoff.py")             # the
 genindex = load_instrument("gen_build_index", "tools/memory-tree/gen_build_index.py")   # the conf and roster id grammar
 tree_lib = load_instrument("tree_lib", "tools/memory-tree/tree_lib.py")    # GIT_ENV_LEAKS, kept from a graded command
 tree_kill = load_instrument("run_tree_kill", "tools/lib/run_tree_kill.py")
+SCRATCH_ENV = {k: v for k, v in UTF8.items() if k not in tree_lib.GIT_ENV_LEAKS}     # git acts on its own folder alone
 
 
 def run_git(*args):
@@ -531,41 +533,43 @@ def check_text(text, src, blob_of, pin_arm=True):
     return arms + moved, summary
 
 
-def run_git_in(root, *args, timeout=None):
-    """(exit code, stdout) of git in `root`; a timeout reads as exit 124, an unanswered observation."""
+def run_git_in(root, *args, timeout=None, env=None):
+    """(exit code, stdout) of git in `root`; a timeout reads as exit 124, an unanswered observation. A caller over a
+    scratch repository passes `SCRATCH_ENV`, or an exported `GIT_DIR` would name the repository git acts on."""
     try:
         done = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, encoding="utf-8",
-                              timeout=timeout)
+                              timeout=timeout, env=env)
     except subprocess.TimeoutExpired:
         return 124, ""
     return done.returncode, done.stdout
 
 
-def read_landed_derivation(path, root="."):
+def read_landed_derivation(path, root=".", env=None):
     """(True, why) when the run record at `path` is an in-place landing's terminal, else (False, why). It is the
     derivation `unattended.sh --landed` prints under in-place, `read_derived_phase` (`unattended.sh:1440`) over
     `read_landing_commit` (`lib-unattended.sh:1688`): the record reads LANDING, is committed as it stands, and the
     commit that last wrote it, the run's close commit, is an ancestor of the default branch the first remote
     advertises. Stricter in one place: a working-tree change of any kind refuses, where the driver admits a
     lease-only diff. An unanswered remote, or an advertised tip this clone lacks, is no derivation."""
-    if run_git_in(root, "diff", "--quiet", "HEAD", "--", path)[0]:
+    git = functools.partial(run_git_in, root, env=env)
+    if git("diff", "--quiet", "HEAD", "--", path)[0]:
         return False, "the LANDING record is not committed as it stands, so no commit carries it to any remote"
-    rc, landing = run_git_in(root, "log", "-1", "--format=%H", "HEAD", "--", path)
+    rc, landing = git("log", "-1", "--format=%H", "HEAD", "--", path)
     landing = landing.strip()
     if rc or not landing:
         return False, "no commit at HEAD carries the LANDING record"
-    remote = (run_git_in(root, "remote")[1].split() or [""])[0]
+    remote = (git("remote")[1].split() or [""])[0]
     if not remote:
         return False, "this clone declares no remote to observe"
-    rc, adv = run_git_in(root, "ls-remote", "--symref", "--exit-code", remote, "HEAD", timeout=60)
+    rc, adv = git("ls-remote", "--symref", "--exit-code", remote, "HEAD", timeout=60)
     rows = [ln.split("\t") for ln in adv.split("\n") if ln.endswith("\tHEAD")]
     ref = next((r[0][5:] for r in rows if r[0].startswith("ref: ")), "")
     tip = next((r[0] for r in rows if re.match(r"^[0-9a-f]{40,64}$", r[0])), "")
     if rc or not ref or not tip:
         return False, f"the remote {remote} advertised no default branch (exit {rc}), so the tip is unknown"
-    if run_git_in(root, "cat-file", "-e", f"{tip}^{{commit}}")[0]:
+    if git("cat-file", "-e", f"{tip}^{{commit}}")[0]:
         return False, f"the advertised tip {tip[:8]} of {ref} is not in this clone, an unanswered observation"
-    if run_git_in(root, "merge-base", "--is-ancestor", landing, tip)[0]:
+    if git("merge-base", "--is-ancestor", landing, tip)[0]:
         return False, f"its landing commit {landing[:8]} is not on {ref} at {tip[:8]}"
     return True, f"derived LANDED: {landing[:8]} on {ref} at {tip[:8]}"
 
@@ -589,24 +593,39 @@ def scan_live_run(chain, read, landed=read_landed_derivation):
 
 
 def derive_graded_commands(inst, live):
-    """[(label, argv, slug)] of the commands whose output a re-pin of `inst` compares, over the live builds. `slug` is
-    set where the command writes that build's packet, whose bytes are compared too."""
-    more = {INSTRUMENTS[0]: [a for s in live for a in (["--report", s], ["--build", s, "--exit"])],
-            INSTRUMENTS[1]: [["--report", s] for s in live], INSTRUMENTS[2]: [["--check"]], INSTRUMENTS[4]: [[]],
-            INSTRUMENTS[5]: [["--check"], ["--summary"]]}.get(inst, [])
-    return ([(f"packet.py --check {s}", [sys.executable, SELF, "--check", s], s) for s in live]
-            + [(" ".join([inst.rsplit("-", 1)[1], *args]), [sys.executable, inst, *args], None) for args in more])
+    """[(label, argv, slug, codes, head)] of the commands whose output a re-pin of `inst` compares, over the live
+    builds: `packet.py --check`, then the outputs of `inst` and of every instrument that loads it, directly or through
+    another. `slug` is set where the command writes that build's packet, whose bytes are compared too. `codes` are the
+    exits that measured something, and `head` matches the start of what such a run prints, so a refusal printed on
+    stdout is no answer."""
+    carries_py, deviations_py, asbuilt_py, _self, schedule_py, open_py, bare_ids_py = INSTRUMENTS
+    outputs = {
+        carries_py: [row for s in live for row in ((["--report", s], (0,), rb"Coverage of "),
+                                                   (["--build", s, "--exit"], (0, 1), rb"carries: chain builds "))],
+        deviations_py: [(["--report", s], (0, 1), rb"# Departures: ") for s in live],
+        asbuilt_py: [(["--check"], (0, 1), rb"asbuilt: findings ")],
+        schedule_py: [([], (0,), rb"read at ")],
+        open_py: [(["--check"], (0, 1), rb"open: check of "), (["--summary"], (0,), rb"open: summary of ")],
+        bare_ids_py: [(args, (0, 1), rb"memory/|\Z") for args in ([], ["--opened"])]}     # no hit prints nothing
+    loaders = {carries_py: (deviations_py, asbuilt_py, open_py), deviations_py: (asbuilt_py, open_py),
+               bare_ids_py: (deviations_py, asbuilt_py, open_py), open_py: ()}      # open.py alone loads any other
+    return ([(f"packet.py --check {s}", [sys.executable, SELF, "--check", s], s, (0, 1),
+              rb"packet: " + re.escape(s.encode()) + rb" ") for s in live]
+            + [(" ".join([path.split(f"{SERVES}-")[1], *args]), [sys.executable, path, *args], None, codes, head)
+               for path in (inst, *loaders.get(inst, (open_py,))) for args, codes, head in outputs.get(path, [])])
 
 
 def run_graded(tree, commands):
     """[{code, stdout, stderr, packet}] of each command run in `tree`, `code` None at the time limit. Output goes to
-    files beside the tree and never to a pipe, which a grandchild could hold open past the limit."""
-    env = {k: v for k, v in UTF8.items() if k not in tree_lib.GIT_ENV_LEAKS}
-    env.update(PYTHONDONTWRITEBYTECODE="1", GIT_OPTIONAL_LOCKS="0")
+    files beside the tree and never to a pipe, which a grandchild could hold open past the limit. The commands that
+    write a packet run first, and their packets go once all of them have ended, so no other command reads a folder a
+    packet comes to or leaves."""
+    env = dict(SCRATCH_ENV, PYTHONDONTWRITEBYTECODE="1", GIT_OPTIONAL_LOCKS="0")
+    packets = {slug: Path(tree, f"memory/builds/{slug}/prompts", PACKET_NAME) for _l, _a, slug, *_ in commands if slug}
 
     def run(job):
-        """One command's outcome, the packet it wrote read and removed."""
-        n, (_label, argv, slug) = job
+        """One command's outcome, with the bytes of the packet it wrote."""
+        n, (_label, argv, slug, *_answer) = job
         outs = [Path(tree).with_name(f"{n}.{kind}") for kind in ("out", "err")]
         with open(outs[0], "wb") as out, open(outs[1], "wb") as err:
             child = subprocess.Popen(argv, cwd=tree, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
@@ -616,30 +635,34 @@ def run_graded(tree, commands):
             except subprocess.TimeoutExpired:
                 code = None
                 tree_kill.run_tree_kill(child)
-        packet = Path(tree, f"memory/builds/{slug}/prompts", PACKET_NAME) if slug else None
-        data = packet.read_bytes() if packet and packet.is_file() else None
-        if data is not None:
-            packet.unlink()
-        return {"code": code, "stdout": outs[0].read_bytes(), "stderr": outs[1].read_bytes(), "packet": data}
+        packet = packets.get(slug)
+        return {"code": code, "stdout": outs[0].read_bytes(), "stderr": outs[1].read_bytes(),
+                "packet": packet.read_bytes() if packet and packet.is_file() else None}
 
+    jobs, outcomes = list(enumerate(commands)), {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=COMPARE_WORKERS) as pool:
-        return list(pool.map(run, enumerate(commands)))
+        for batch in ([j for j in jobs if j[1][2]], [j for j in jobs if not j[1][2]]):
+            outcomes.update(zip((n for n, _c in batch), pool.map(run, batch)))      # drains the pool
+            for packet in packets.values():
+                packet.unlink(missing_ok=True)
+    return [outcomes[n] for n, _c in jobs]
 
 
 def check_outcomes(commands, new, old):
     """(verdict, [(label, what differs)], [(label, why unmeasured)]) of HEAD's outcomes against the pinned version's. A
     pair either side of which measured nothing is unmeasured, whatever its bytes, so two equal failures never match."""
-    def derive_no_answer(o, slug):
-        """Why an outcome measured nothing, or None."""
+    def derive_no_answer(o, slug, codes, head):
+        """Why an outcome measured nothing, or None: only an exit and an opening its command declares is an answer."""
         return ("the time limit was reached" if o["code"] is None else
                 "a traceback" if b"Traceback (most recent call last)" in o["stderr"] else
-                "exit 2, nothing measured" if o["code"] == 2 else
+                f"exit {o['code']}, nothing measured" if o["code"] not in codes else
                 f"exit {o['code']} with an empty stdout" if o["code"] and not o["stdout"].strip() else
+                f"exit {o['code']} without the opening of a report" if not re.match(head, o["stdout"]) else
                 "no packet written" if slug and o["packet"] is None else None)
 
     differs, unmeasured = [], []
-    for (label, _argv, slug), a, b in zip(commands, new, old):
-        why = [f"{side}: {w}" for side, o in (("HEAD", a), ("pinned", b)) if (w := derive_no_answer(o, slug))]
+    for (label, _argv, *answer), a, b in zip(commands, new, old):
+        why = [f"{side}: {w}" for side, o in (("HEAD", a), ("pinned", b)) if (w := derive_no_answer(o, *answer))]
         if why:
             unmeasured.append((label, "; ".join(why)))
         elif a["code"] != b["code"]:
@@ -653,24 +676,24 @@ def check_outcomes(commands, new, old):
     return "different" if differs else "unmeasured" if unmeasured or not commands else "same", differs, unmeasured
 
 
-def run_compare(inst, pinned, head, commands, root="."):
+def run_compare(inst, pinned, head, commands, root=".", env=None):
     """`check_outcomes` over `commands` run in one detached worktree of `head`: first as it stands, then with the
     bytes of the blob `pinned` written over `inst`. One tree serves both, so a path an output prints is equal."""
-    done = subprocess.run(["git", "cat-file", "blob", pinned or "none"], cwd=root, capture_output=True)
+    done = subprocess.run(["git", "cat-file", "blob", pinned or "none"], cwd=root, capture_output=True, env=env)
     if done.returncode:
-        return "unmeasured", [], [(label, "the pinned blob is not in this clone") for label, _a, _s in commands]
+        return "unmeasured", [], [(label, "the pinned blob is not in this clone") for label, *_ in commands]
     with tempfile.TemporaryDirectory(prefix="rp-", ignore_cleanup_errors=True) as tmp:
         tree = str(Path(tmp, "tree"))
         try:
-            if run_git_in(root, "worktree", "add", "-q", "--detach", tree, head)[0]:
-                return "unmeasured", [], [(label, "the worktree could not be added") for label, _a, _s in commands]
+            if run_git_in(root, "worktree", "add", "-q", "--detach", tree, head, env=env)[0]:
+                return "unmeasured", [], [(label, "the worktree could not be added") for label, *_ in commands]
             new = run_graded(tree, commands)
             Path(tree, inst).write_bytes(done.stdout)
             return check_outcomes(commands, new, run_graded(tree, commands))
         finally:
-            if run_git_in(root, "worktree", "remove", "--force", tree)[0]:
+            if run_git_in(root, "worktree", "remove", "--force", tree, env=env)[0]:
                 shutil.rmtree(tree, ignore_errors=True)     # git left it, so its folder goes first and then its entry
-                run_git_in(root, "worktree", "prune")
+                run_git_in(root, "worktree", "prune", env=env)
 
 
 def render_repin(inst, blob, old, head, live, commands, result, reason):
@@ -683,7 +706,7 @@ def render_repin(inst, blob, old, head, live, commands, result, reason):
     verdict, differs, unmeasured = result
     line = (f"- repinned inside a live chain run: `{inst}` blob `{blob}` at `{head}` by the output compare, over "
             f"{'; '.join(live)}; verdict {verdict}; was `{old or 'nothing'}`; compared "
-            + ", ".join(label for label, _a, _s in commands))
+            + ", ".join(label for label, *_ in commands))
     for name, rows in (("differs", differs), ("unmeasured", unmeasured)):
         line += f"; {name}: " + ", ".join(f"{label} ({render_folded(what)})" for label, what in rows) if rows else ""
     return line + (f"; reason: {render_folded(reason)}" if reason else "")
@@ -694,7 +717,7 @@ def run_landing_fixture(slug, plant):
     to the default branch (run-pushed), committed after the pushed tip and never pushed (run-unpushed), or pushed and
     then edited in the working tree (run-dirty)."""
     path = f"memory/builds/{slug}/RUN.md"
-    who = ("-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid")
+    who = ("-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false")
     with tempfile.TemporaryDirectory(prefix="packet-landing-", ignore_cleanup_errors=True) as tmp:
         origin, clone = str(Path(tmp, "origin.git")), str(Path(tmp, "clone"))
         steps = [(tmp, ("init", "-q", "--bare", origin)), (tmp, ("clone", "-q", origin, clone)),
@@ -702,20 +725,21 @@ def run_landing_fixture(slug, plant):
                  (clone, ("push", "-q", "origin", "HEAD:refs/heads/main")),
                  (origin, ("symbolic-ref", "HEAD", "refs/heads/main"))]
         for where, args in steps:
-            if run_git_in(where, *args)[0]:
+            if run_git_in(where, *args, env=SCRATCH_ENV)[0]:
                 raise Refusal(f"git {' '.join(args[:3])} failed in the landing fixture")
         Path(clone, path).parent.mkdir(parents=True)
         Path(clone, path).write_text(f"# {slug} - run state\n\n## Run facts\nphase: LANDING\n", encoding="utf-8")
         steps = [("add", path), (*who, "commit", "-q", "-m", f"records({slug}): close — LANDING")]
         steps += [] if plant == "run-unpushed" else [("push", "-q", "origin", "HEAD:refs/heads/main")]
         for args in steps:
-            if run_git_in(clone, *args)[0]:
+            if run_git_in(clone, *args, env=SCRATCH_ENV)[0]:
                 raise Refusal(f"git {' '.join(args[:3])} failed in the landing fixture")
         if plant == "run-dirty":
             with open(Path(clone, path), "a", encoding="utf-8", newline="\n") as fh:
                 fh.write("a working-tree edit\n")
         return scan_live_run([slug], lambda p: Path(clone, p).read_text(encoding="utf-8")
-                             if Path(clone, p).is_file() else None, lambda p: read_landed_derivation(p, clone))
+                             if Path(clone, p).is_file() else None,
+                             lambda p: read_landed_derivation(p, clone, SCRATCH_ENV))
 
 
 def resolve_instrument(name):
@@ -786,7 +810,7 @@ def cmd_repin(name, reason=None):
     said = {**{label: f"differs · {what}" for label, what in differs},
             **{label: f"unmeasured · {why}" for label, why in unmeasured}}
     print(f"packet: verdict {verdict} · {len(commands)} outputs compared")
-    for label, _argv, _slug in commands:
+    for label, *_ in commands:
         print(f"  {label}: {said.get(label, 'same')}")
     if verdict != "same" and reason is None:
         print(f"packet: refused: {inst} stays pinned at {(old or 'nothing')[:12]}, HEAD holds {blob[:12]}, and "
@@ -813,25 +837,33 @@ def seed_fixture(src):
     return s
 
 
-def run_repin_fixture(plant):
-    """The real `run_compare` over a scratch repository holding a stub instrument in two commits."""
-    first, second = {"repin-same": ("print('one')\n", "print('one')  # a comment\n"),
-                     "repin-different": ("print('one')\n", "print('two')\n"),
-                     "repin-unmeasured": ("print('nothing')\nraise SystemExit(2)\n",
-                                          "print('nothing')\nraise SystemExit(2)  # a comment\n")}[plant]
+def run_stub_compare(first, second, commands, pinned=None, head=None):
+    """The real `run_compare` over a scratch repository holding `stub.py` in two commits, pinned at the `first`. A
+    `pinned` blob or a `head` given stands in for the repository's own."""
     with tempfile.TemporaryDirectory(prefix="packet-repin-", ignore_cleanup_errors=True) as tmp:
+        git = functools.partial(run_git_in, tmp, env=SCRATCH_ENV)
         for args in (("init", "-q"), ("config", "user.name", "fixture"),
-                     ("config", "user.email", "fixture@example.invalid"), ("config", "core.autocrlf", "false")):
-            if run_git_in(tmp, *args)[0]:
+                     ("config", "user.email", "fixture@example.invalid"), ("config", "core.autocrlf", "false"),
+                     ("config", "commit.gpgsign", "false")):
+            if git(*args)[0]:
                 raise Refusal(f"git {' '.join(args[:2])} failed in the re-pin fixture")
         blobs = []
         for text in (first, second):
             Path(tmp, "stub.py").write_bytes(text.encode("utf-8"))
-            if run_git_in(tmp, "add", "stub.py")[0] or run_git_in(tmp, "commit", "-q", "--no-verify", "-m", "stub")[0]:
+            if git("add", "stub.py")[0] or git("commit", "-q", "--no-verify", "-m", "stub")[0]:
                 raise Refusal("git commit failed in the re-pin fixture")
-            blobs.append(run_git_in(tmp, "rev-parse", "HEAD:stub.py")[1].strip())
-        head = run_git_in(tmp, "rev-parse", "HEAD")[1].strip()
-        return run_compare("stub.py", blobs[0], head, [("stub.py", [sys.executable, "stub.py"], None)], tmp)
+            blobs.append(git("rev-parse", "HEAD:stub.py")[1].strip())
+        head = head or git("rev-parse", "HEAD")[1].strip()
+        return run_compare("stub.py", pinned or blobs[0], head, commands, tmp, SCRATCH_ENV)
+
+
+def run_repin_fixture(plant):
+    """One `repin-*` plant: a stub instrument in two versions, judged by `run_stub_compare`."""
+    first, second = {"repin-same": ("print('one')\n", "print('one')  # a comment\n"),
+                     "repin-different": ("print('one')\n", "print('two')\n"),
+                     "repin-unmeasured": ("print('nothing')\nraise SystemExit(2)\n",
+                                          "print('nothing')\nraise SystemExit(2)  # a comment\n")}[plant]
+    return run_stub_compare(first, second, [("stub.py", [sys.executable, "stub.py"], None, (0,), rb"one|two")])
 
 
 def run_fixture(slug, plant, control):

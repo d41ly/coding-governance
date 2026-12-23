@@ -11,7 +11,7 @@
 #              The blob binding must send the stub down the fallback, and no instrument at all must
 #              be the door's own refusal.
 #   CP3-CP9,   fixture T, a scratch clone of this repository at HEAD with the REAL instruments, its
-#   CP11, CP12 chain specs trimmed to two of $SLUG and every spec of $PARENT that holds a carry
+#   CP11-CP13  chain specs trimmed to two of $SLUG and every spec of $PARENT that holds a carry
 #              line, so the instrument's own walk costs seconds and the parent's state in T, yes
 #              and yes, depends on those specs' text, and its pins file set to its own HEAD's blobs,
 #              so a pin this repository has yet to move reds nothing here. The door and the instrument
@@ -36,6 +36,10 @@
 #   CP12       the re-pin's output compare (TOOL-aUntrackedPacket-1), through the instrument's three
 #              `repin-*` plants: the same output, a different one, and two equal runs that measured
 #              nothing, which must never read as the same.
+#   CP13       the rest of the re-pin, in one probe: the graded command table against a literal one and
+#              against the loads between the instruments, each rule of the compare, a packet two
+#              commands share a folder with, `cmd_repin`'s refusal and pins write over a copy of the
+#              pins file, and both scratch fixtures under a foreign `GIT_DIR` and a signing config.
 #
 # CP3, CP4 and CP5 also assert that the door's stderr holds no `chain-packet:` line at all, so a
 # run that fell back cannot pass as a fast one: that covers the shortcuts-off line, the in-process
@@ -48,9 +52,10 @@
 # never written. Their content is this tree's records at HEAD.
 #
 # What it does not check: the full tree, speed, the door's `--fixture` route, a real `--repin` over a
-# live run (CP12 grades its compare over a stub, never the graded command table or the pins file's
-# write), and a moved `carries` or `packet` role on real bytes, which CP6 shows for the schedule role
-# only. Nor
+# live run (CP12 and CP13 grade its compare over a stub and its command table as a list, and never that
+# a graded command's real output opens as its row says, which would read as unmeasured), a load an
+# instrument makes inside a function, and a moved `carries` or `packet` role on real bytes, which CP6
+# shows for the schedule role only. Nor
 # (TOOL-aBatchedPacket-2): a git variable outside `tree_lib.GIT_ENV_LEAKS`, a graft file among
 # them, under which the batch reader and the instrument's git still run under different
 # environments; a leak variable that is set and harmless, on which the door declines by presence,
@@ -129,14 +134,16 @@ DOOR="$HERE/chain-packet.py"
 
 # The shrink-only assertion floor. A suite that stops running arms must RED rather than report a
 # smaller success: `check-testsuite-counts.sh` reads this pin, the printed count, and the comparison
-# between them. One assertion per arm, CP1 to CP12.
+# between them. One assertion per arm, CP1 to CP13.
 # RAISED 7 -> 9 by TOOL-aBatchedPacket-2: its two arms, CP8 over the parent read's cache and CP9
 # under a foreign GIT_DIR, each top-level. Counted by reading; OWED: observed at the close.
 # RAISED 9 -> 11 by TOOL-dLightToll-4: CP10 over the run reads' stand-in and CP11 over the asks child
 # and the switch-off, each top-level. Counted by reading; OWED: observed at the close.
 # RAISED 11 -> 12 by TOOL-aUntrackedPacket-1: CP12 over the re-pin's output compare, top-level. Counted
 # by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=12
+# RAISED 12 -> 13 by TOOL-aUntrackedPacket-1's fix pass: CP13 over the graded command table, each rule of
+# the compare and the re-pin's refusal, top-level. Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=13
 # The launcher is RESOLVED by running it; `PY=` overrides. The resolver is carried INLINE, as in the
 # checker's suite beside this one.
 # >>> resolve_python — canonical copy: resolve-python.sh in gov's lib dir (byte-identical; gated)
@@ -757,6 +764,208 @@ if [ "$s_rc" = 0 ] && [[ $s_out == *"verdict same"* ]] && [ "$f_rc" = 1 ] && [[ 
   print_pass "CP12 the re-pin's compare reads two like outputs as same, two unlike ones as different naming the line, and two equal runs that exit 2 as unmeasured"
 else
   print_fail "CP12 the re-pin's compare reads two like outputs as same, two unlike ones as different naming the line, and two equal runs that exit 2 as unmeasured" "same rc $s_rc '${s_out:0:200}', different rc $f_rc '${f_out:0:200}', unmeasured rc $rc '${out:0:200}', stderr '${err:0:200}'"
+fi
+
+# CP13 — what CP12's three plants do not reach, in one probe over the real instruments: the graded command
+# table against a literal one and against the loads between the instruments, each rule of
+# `check_outcomes`, `run_compare`'s own returns and packets over a scratch repository, both scratch
+# fixtures under a foreign GIT_DIR, and `cmd_repin`'s refusal and its write to a copy of the pins file.
+IFS= read -r -d '' CP13_PROBE <<'PROBE' || :
+import contextlib, importlib.util, io, os, pathlib, re, subprocess, sys, tempfile, types
+sys.stdout.reconfigure(encoding="utf-8")
+LOAD = """import importlib.util, sys
+spec = importlib.util.spec_from_file_location("packet", sys.argv[1])
+packet = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(packet)
+"""
+exec(LOAD)
+wrong, graded = [], 0
+
+
+def check(name, got, want):
+    global graded
+    graded += 1
+    if got != want:
+        wrong.append(f"{name}: {got!a}, not {want!a}")
+
+
+def short(path):        # an instrument's own name, with no unit id spelled here
+    return re.sub(r"^.*-\d+-", "", pathlib.Path(path).name)
+
+
+# The command table, literal, for two live builds; then every loader's own outputs in its loaded one's row.
+slugs, instruments = ["tOne", "tTwo"], {short(p): p for p in packet.INSTRUMENTS}
+reports, view = ["deviations.py --report tOne", "deviations.py --report tTwo"], ["asbuilt.py --check"]
+opened = ["open.py --check", "open.py --summary"]
+TABLE = {"carries.py": ["carries.py --report tOne", "carries.py --build tOne --exit", "carries.py --report tTwo",
+                        "carries.py --build tTwo --exit", *reports, *view, *opened],
+         "deviations.py": [*reports, *view, *opened], "asbuilt.py": [*view, *opened], "packet.py": opened,
+         "schedule.py": ["schedule.py", *opened], "open.py": opened,
+         "bare-ids.py": ["bare-ids.py", "bare-ids.py --opened", *reports, *view, *opened]}
+check("the instruments", sorted(instruments), sorted(TABLE))
+rows = {name: packet.derive_graded_commands(path, slugs) for name, path in instruments.items()}
+for name, got in rows.items():
+    ran = [" ".join([short(r[1][1]), *r[1][2:]]) for r in got if r[1][0] == sys.executable and r[1][1] in packet.INSTRUMENTS]
+    check(f"{name}'s commands", ran, ["packet.py --check tOne", "packet.py --check tTwo", *TABLE[name]])
+    check(f"{name}'s labels and slugs", [(r[0], r[2]) for r in got], [(c, s) for c, s in zip(ran, slugs + [None] * 99)])
+spec = importlib.util.spec_from_file_location("opening", instruments["open.py"])
+opening = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(opening)
+files, loads, todo = {os.path.abspath(p): n for n, p in instruments.items()}, {}, [opening]
+while todo:
+    mod = todo.pop()
+    held = [m for m in vars(mod).values() if isinstance(m, types.ModuleType)
+            and os.path.abspath(getattr(m, "__file__", None) or "") in files]
+    loads.setdefault(files[os.path.abspath(mod.__file__)], set()).update(files[os.path.abspath(m.__file__)] for m in held)
+    todo += held
+check("the instruments open.py reaches", sorted(loads), sorted(TABLE))
+for name in TABLE:
+    loaders = {name}
+    while more := {n for n, held in loads.items() if held & loaders} - loaders:
+        loaders |= more
+    owed = {r[0] for n in loaders for r in rows[n] if short(r[1][1]) == n}
+    check(f"outputs of {name}'s loaders left out of its row", sorted(owed - {r[0] for r in rows[name]}), [])
+
+
+# Each rule of the compare, over equal pairs, then over pairs that differ.
+def answer(code=0, out=b"report: x", err=b"", packed=None):
+    return {"code": code, "stdout": out, "stderr": err, "packet": packed}
+
+
+plain, packs = ("c", [], None, (0, 1), rb"report: "), ("c", [], "tOne", (0, 1), rb"report: ")
+silent, table = ("c", [], None, (0, 1), rb"hit|\Z"), ("c", [], None, (0,), rb"report: ")
+good, late = answer(), answer(None)
+for row, new, old, verdict, why in [
+        (plain, good, good, "same", ""), (plain, answer(1), answer(1), "same", ""),
+        (silent, answer(0, b""), answer(0, b""), "same", ""), (packs, answer(packed=b"p"), answer(packed=b"p"), "same", ""),
+        (plain, good, late, "unmeasured", "pinned: the time limit was reached"),
+        *((row, bad, bad, "unmeasured", f"HEAD: {why}; pinned: {why}") for row, bad, why in [
+            (plain, late, "the time limit was reached"),
+            (plain, answer(1, err=b"Traceback (most recent call last):"), "a traceback"),
+            (plain, answer(2), "exit 2, nothing measured"), (table, answer(1), "exit 1, nothing measured"),
+            (silent, answer(1, b""), "exit 1 with an empty stdout"),
+            (plain, answer(0, b""), "exit 0 without the opening of a report"),
+            (plain, answer(1, b"stub: refused: x"), "exit 1 without the opening of a report"),
+            (plain, answer(1, b"stub: x"), "exit 1 without the opening of a report"),
+            (packs, good, "no packet written")]),
+        (plain, good, answer(1), "different", "HEAD exits 0, pinned exits 1"),
+        (plain, good, answer(0, b"report: y"), "different", "stdout line 1: HEAD 'report: x', pinned 'report: y'"),
+        (plain, good, answer(err=b"e"), "different", "stderr line 1: HEAD '', pinned 'e'"),
+        (packs, answer(packed=b"p\nq"), answer(packed=b"p\nr"), "different", "packet line 2: HEAD 'q', pinned 'r'")]:
+    got, differs, unmeasured = packet.check_outcomes([row], [new], [old])
+    check(f"a pair {new} {old}", (got, (differs + unmeasured or [("c", "")])[0][1]), (verdict, why))
+check("a differing pair beside an unmeasured one", packet.check_outcomes([plain, plain], [late, good], [late, answer(1)]),
+      ("different", [("c", "HEAD exits 0, pinned exits 1")],
+       [("c", "HEAD: the time limit was reached; pinned: the time limit was reached")]))
+check("no command at all", packet.check_outcomes([], [], [])[0], "unmeasured")
+for row in {r[0]: r for got in rows.values() for r in got}.values():
+    for text in (b"open: refused: x", b"schedule: x", b"packet: refused: x"):
+        bad = answer(1, text, packed=b"p")
+        check(f"two equal refusals of {row[0]}", packet.check_outcomes([row], [bad], [bad])[0], "unmeasured")
+
+# `run_compare` itself, over a stub.
+stub = ("stub", [sys.executable, "stub.py"], None, (0,), rb"one")
+once = "print('one')\n"
+check("a pinned blob the clone lacks", packet.run_stub_compare(once, once + "# later\n", [stub], pinned="0" * 40),
+      ("unmeasured", [], [("stub", "the pinned blob is not in this clone")]))
+check("a head that is no commit", packet.run_stub_compare(once, once + "# later\n", [stub], head="0" * 40),
+      ("unmeasured", [], [("stub", "the worktree could not be added")]))
+limit, packet.COMPARE_SECONDS = packet.COMPARE_SECONDS, 1
+sleeper = "import time\ntime.sleep(60)\n" + once
+check("a stub that sleeps past the limit", packet.run_stub_compare(sleeper, sleeper + "# later\n", [stub]),
+      ("unmeasured", [], [("stub", "HEAD: the time limit was reached; pinned: the time limit was reached")]))
+packet.COMPARE_SECONDS = limit
+spot = "import pathlib, sys, time\nspot = pathlib.Path('memory/builds/tOne/prompts')\nspot.mkdir(parents=True, exist_ok=True)\n"
+write = spot + f"(spot / {packet.PACKET_NAME!r}).write_text('%s')\n" + once
+packs = ("stub", [sys.executable, "stub.py"], "tOne", (0,), rb"one")
+check("two packets that differ", packet.run_stub_compare(write % "old", write % "new", [packs]),
+      ("different", [("stub", "packet line 1: HEAD 'new', pinned 'old'")], []))
+check("a packet the pinned version does not write", packet.run_stub_compare(once, write % "new", [packs]),
+      ("unmeasured", [], [("stub", "pinned: no packet written")]))
+race = spot + f"""if sys.argv[1] == "write":
+    (spot / {packet.PACKET_NAME!r}).write_text("x")
+    time.sleep(1)
+else:
+    end = time.monotonic() + 4
+    while time.monotonic() < end:
+        for path in list(spot.iterdir()):
+            time.sleep(0.05)
+            path.read_bytes()
+            sys.exit("a packet came to the folder while it was read")
+        time.sleep(0.05)
+print(sys.argv[1])
+"""
+check("a command reading the folder another writes its packet to", packet.run_stub_compare(race, race + "# later\n", [
+    ("read", [sys.executable, "stub.py", "read"], None, (0,), rb"read"),
+    ("write", [sys.executable, "stub.py", "write"], "tOne", (0,), rb"write")]), ("same", [], []))
+
+# Both scratch fixtures under a GIT_DIR naming a throwaway repository, and a git config that signs with no signer.
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+    def git(*args):
+        return subprocess.run(["git", "-C", tmp, *args], env=packet.SCRATCH_ENV, capture_output=True, text=True,
+                              encoding="utf-8", check=True).stdout
+
+    git("init", "-q")
+    git("-c", "user.name=t", "-c", "user.email=t@t.test", "-c", "commit.gpgsign=false", "commit", "-q", "--allow-empty",
+        "-m", "throwaway")
+    signed = pathlib.Path(tmp, "signed")
+    signed.write_text("[commit]\n\tgpgsign = true\n[gpg]\n\tprogram = no-such-signer\n", encoding="utf-8")
+    before = git("rev-parse", "HEAD"), git("for-each-ref"), git("config", "--local", "--list")
+    done = subprocess.run([sys.executable, "-c", LOAD + 'print(packet.run_repin_fixture("repin-same")[0], '
+                           'packet.run_landing_fixture("tOne", "run-pushed"))', sys.argv[1]], capture_output=True, text=True,
+                          encoding="utf-8", env=dict(os.environ, GIT_DIR=os.path.join(tmp, ".git"),
+                                                     GIT_CONFIG_GLOBAL=str(signed)))
+    check("the fixtures under a foreign GIT_DIR", (done.returncode, done.stdout.strip(), done.stderr[-300:]), (0, "same []", ""))
+    check("the repository that GIT_DIR names", (git("rev-parse", "HEAD"), git("for-each-ref"), git("config", "--local", "--list")),
+          before)
+
+# `cmd_repin`, over a copy of the pins file with one pin stale, a compare that answers as told, and two live builds.
+inst, live = instruments["schedule.py"], [f"memory/builds/{s}/RUN.md (phase HELD)" for s in slugs]
+head_blob, handed = packet.read_head_blob(inst), []
+stale = re.sub(rf"^(- instrument: `{re.escape(inst)}` blob `)[0-9a-f]+", rf"\g<1>{'0' * 40}",
+               pathlib.Path(packet.PINS).read_text(encoding="utf-8"), flags=re.M)
+packet.scan_live_run = lambda *_a: live
+packet.read_tree = lambda: {"rows": {}}
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+    packet.PINS = str(pathlib.Path(tmp, "pins.md"))
+
+    def run_repin(verdict, reason):
+        found = [("schedule.py", "stdout line 1: HEAD '`x`\n- instrument: `f` blob `" + "1" * 40 + "`', pinned 'y'")]
+        packet.run_compare = lambda *a, **_k: handed.append(a[:4]) or (
+            verdict, found if verdict == "different" else [], found if verdict == "unmeasured" else [])
+        with open(packet.PINS, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(stale)
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = packet.cmd_repin("schedule.py", reason)
+        except packet.Refusal:
+            code = "refused"
+        return code, pathlib.Path(packet.PINS).read_text(encoding="utf-8")
+
+    check("the pin made stale", (dict(packet.PIN.findall(stale)).get(inst), head_blob == "0" * 40), ("0" * 40, False))
+    for verdict in ("different", "unmeasured"):
+        check(f"{verdict} with no reason", run_repin(verdict, None), (1, stale))
+        for empty in ("", " ` "):
+            check(f"{verdict} with the reason {empty!a}", run_repin(verdict, empty), ("refused", stale))
+    forged = "planted\n- instrument: `f` blob `" + "2" * 40 + "`"
+    for verdict, reason in (("same", None), ("different", forged), ("unmeasured", forged)):
+        code, text = run_repin(verdict, reason)
+        moved = stale.replace("0" * 40, head_blob)
+        record = text[len(moved):]
+        check(f"{verdict} moves the pin and adds one line", (code, text.startswith(moved), record.count("\n")), (0, True, 1))
+        check(f"the record of {verdict}", (bool(packet.REPIN.match(record)), f"; verdict {verdict}; was `{'0' * 40}`; " in record,
+                                           "; reason: planted - instrument: f blob " in record), (True, True, reason is not None))
+check("what the compare was handed", [(a[0], a[1], a[3]) for a in handed], [(inst, "0" * 40, rows["schedule.py"])] * 5)
+if wrong:
+    sys.exit("chain-packet.test: " + " | ".join(wrong))
+print(f"chain-packet.test: {graded} re-pin check(s) hold")
+PROBE
+out=$(cd "$T" && printf '%s' "$CP13_PROBE" | "$PY" - "$INST" 2>"$base/stderr"); rc=$?
+err=$(<"$base/stderr"); out=${out//$'\r'/}; err=${err//$'\r'/}
+if [ "$rc" = 0 ] && [[ $out =~ ^"chain-packet.test: "[1-9][0-9]*" re-pin check(s) hold"$ ]]; then
+  print_pass "CP13 a re-pin grades every instrument that loads the moved one, reads an answer it does not know as unmeasured, and moves an unproven pin only with a reason it records"
+else
+  print_fail "CP13 a re-pin grades every instrument that loads the moved one, reads an answer it does not know as unmeasured, and moves an unproven pin only with a reason it records" "rc $rc, stdout '${out:0:300}', stderr '${err:0:900}'"
 fi
 
 # CP7 — a kept spec committed with a non-UTF-8 byte and committed again restored: neither the door

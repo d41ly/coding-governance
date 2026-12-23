@@ -164,7 +164,9 @@ PFX="${KIT_REL:+$KIT_REL/}"
 # top-level. Counted by reading; OWED: observed at the close.
 # RAISED 296 -> 297 by TOOL-aUntrackedPacket-1: its one packet-join arm, the absent chain registry's
 # refusal, top-level. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=297
+# RAISED 297 -> 298 by TOOL-aUntrackedPacket-1's fix pass: its one packet-join arm, the registry that
+# names no chain build, top-level. Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=298
 # RAISED 132 -> 168 at TOOL-dTrueNorth-2, by its 36 carries-join `arm` calls: the clean line, each
 # plant's red arm and its green-once-restored arm, the composite waiver, its --list row, the
 # bare-path row, the blank key, the non-ISO key, the blank design key, the WONTDO pair and the moved pair.
@@ -2267,6 +2269,9 @@ arm "TOOL-dGroundRules-63 a live chain run whose packet check exits 1 REDS as [p
 # at the close: an absent registry read as no builds, which counts no live run and exits 0.
 rm -f "$d/memory/project/chain.toml"
 arm "TOOL-aUntrackedPacket-1 a live run whose instrument is tracked and whose chain registry is absent REFUSES" 1 "$d" 'REFUSING — the packet join cannot name its instrument, or its builds from memory/project/chain.toml: the registry does not exist' '[packet]'
+# The registry present and naming no build refuses too. RED-first: the raise guarded on the file's absence alone.
+printf '# no build\n' > "$d/memory/project/chain.toml"
+arm "TOOL-aUntrackedPacket-1 a live run whose chain registry names no build REFUSES" 1 "$d" 'the registry names no chain build' '[packet]'
 git -C "$d" checkout -q -- memory/project/chain.toml
 # TOOL-aBatchedPacket-1: the arm above prints the stub's line whichever way the join ran, since the
 # front door beside the checker sends a stub down its fallback; the marker arm below is what shows
