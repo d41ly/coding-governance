@@ -6166,7 +6166,10 @@ check_arm "arm 74 37 AC8 no subprocess call of the kit outside its self-test run
 # ----             has written its pid, reaches the caller and leaves that child ended. Its failing case, owed at the
 # ----             close: the `except BaseException` branch cut from the `run_bounded` of the kit's `roles_lib.py`.
 # ----             A stub that wrote no pid within the wait's bound fails it as `DEAD PROBE: stub never started`
-# ----             (TOOL-dFurnishedOrders-49 AC5), staged by a `sleeps.py` that exits before writing
+# ----             (TOOL-dFurnishedOrders-49 AC5), staged by a `sleeps.py` that exits before writing. A pid that is not
+# ----             the runner's own `Popen` pid, and a child already ended before the raise, each fail it under a
+# ----             `DEAD PROBE` name of its own; a `run_tree_kill` that does nothing fails it as `ended: False`
+# ----             (TOOL-dFurnishedOrders-51 AC2)
 # ---- The failing case, owed at the close: `run_slot_reader` of the kit's `roles_lib.py` given back a `subprocess.run`
 # ---- with `capture_output`, under which pipes, lingers and cut print 0. WHAT IT DOES NOT CHECK: that the sleeper of
 # ---- `lingers` is ended; it outlives the arm by its own sleep, its working directory outside the fixture.
@@ -6225,7 +6228,9 @@ def interrupt(self, timeout=None):   # the first wait, the child the runner star
     end = time.monotonic() + 45
     while not pid.exists() and time.monotonic() < end:
         time.sleep(0.05)
-    held.append(pid.exists() and int(pid.read_text(encoding="utf-8")) == self.pid and self.poll() is None)
+    held.append("DEAD PROBE: stub never started" if not pid.exists() else
+                "DEAD PROBE: stub pid is not the child\u0027s pid" if int(pid.read_text(encoding="utf-8")) != self.pid else
+                "DEAD PROBE: stub pid %d not live before the interrupt" % self.pid if self.poll() is not None else "")
     raise KeyboardInterrupt
 subprocess.Popen.wait = interrupt
 try:
@@ -6239,8 +6244,7 @@ while held[0].poll() is None and time.monotonic() < end:
     time.sleep(0.05)
 ended = held[0].poll() is not None
 held[0].kill()   # a red run leaves no sleeper
-say("interrupt", got == "interrupted" and held[1] and ended, "DEAD PROBE: stub never started" if not pid.exists() else
-    (got, "the pid file named the live child: %s" % held[1], "ended: %s" % ended))
+say("interrupt", got == "interrupted" and not held[1] and ended, held[1] or (got, "ended: %s" % ended))
 ' "$FX" "$FX/$FXK" "$FXK" 2>&1); A75=${A75//$'\r'/}
 check_arm "arm 75 AC1 no read of the kit but scan_bash's and a self-test's takes its output through a pipe" \
    "$([ "$_rc75" = 0 ] && [[ $A75 == *'pipes 1'* ]] && echo 1 || echo 0)"

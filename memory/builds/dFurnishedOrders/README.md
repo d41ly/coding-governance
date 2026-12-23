@@ -81,7 +81,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 61 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** OPEN · 61 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12
 ids TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-21 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23
 ids TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34
@@ -142,7 +142,7 @@ ids TOOL-dFurnishedOrders-68 TOOL-dFurnishedOrders-69
 | [TOOL-dFurnishedOrders-48 — the fifth spec audit's 26 govkit, parity-arm, guard and ratchet minors: the ratchet's own predicate and a landing re-stamp, two tool-root answers, one environment strip, isolated DEAD PROBE clauses, a guard derived from the registry, homes from the receipt, and a deploy descriptor refused at its boundary](spec/2026-10-27-spec-TOOL-dFurnishedOrders-48.md) | 27 | 2 | CLOSED | rev-7 | 2026-12-23 |
 | [TOOL-dFurnishedOrders-49 — the fifth spec audit's 6 roles-suite, budget and write-set minors: a disjointness read from what units 45 and 46 wrote, a budget note that names where its reading will stand and the rule that prices it, and an interrupt probe that names a stub that never started](spec/2026-10-27-spec-TOOL-dFurnishedOrders-49.md) | 27 | 2 | CLOSED | rev-3 | 2026-12-23 |
 | [TOOL-dFurnishedOrders-50 — unit 48's `govkit selftest` home rows priced in the guards join: a home only where `apply` runs or renders from it, no guard pushed into the broad set, and every live spec the rows reach carrying the leg or a waived, asked row](spec/2026-10-27-spec-TOOL-dFurnishedOrders-50.md) | 28 | 2 | CLOSED | rev-5 | 2026-12-23 |
-| [TOOL-dFurnishedOrders-51 — unit 49's interrupt probe reads the pid its kill path targets: a Python stub writing `os.getpid()`, that pid read live before the interrupt in the kill's own namespace, and a no-op tree kill that reds the arm](spec/2026-10-27-spec-TOOL-dFurnishedOrders-51.md) | 28 | 2 | INPROGRESS | rev-4 | 2026-12-23 |
+| [TOOL-dFurnishedOrders-51 — unit 49's interrupt probe reads the pid its kill path targets: a Python stub writing `os.getpid()`, that pid read live before the interrupt in the kill's own namespace, and a no-op tree kill that reds the arm](spec/2026-10-27-spec-TOOL-dFurnishedOrders-51.md) | 28 | 2 | CLOSED | rev-4 | 2026-12-23 |
 | [TOOL-dFurnishedOrders-52 — the sixth spec audit's 26 minors: a `govkit selftest` row priced for unit 48's runs, the ratchet observed through C5, apply's problems read by their total, one receipt needle, gov's one trip rule, live fixtures, every path token refused, a roles reading any directory reproduces, an interrupt that grades the whole kill, and ledger reads that survive a wrap](spec/2026-10-27-spec-TOOL-dFurnishedOrders-52.md) | 29 | 2 | DEFERRED | rev-4 | 2026-12-22 |
 | [TOOL-dFurnishedOrders-57 — unit 50's reach read from the spec-token checker itself: the `govkit selftest <- ` tokens its `[guards]` rows print over the whole resolved guard, and every waiver row keyed to one of them](spec/2026-10-27-spec-TOOL-dFurnishedOrders-57.md) | 29 | 2 | DEFERRED | rev-4 | 2026-10-27 |
 | [TOOL-dFurnishedOrders-53 — the guard arm's covered rule is one-way for a required directory: each required path meets the trip rule without its trailing slash, so a home's own `kit.toml` row never covers the home](spec/2026-10-27-spec-TOOL-dFurnishedOrders-53.md) | 30 | 2 | DEFERRED | rev-2 | 2026-10-27 |
@@ -156,7 +156,7 @@ ids TOOL-dFurnishedOrders-68 TOOL-dFurnishedOrders-69
 | [TOOL-dFurnishedOrders-63 — the commit hook's python loader defined ahead of its first refusing exit, so a commit the driver refuses reaches the refusal journal](spec/2026-12-22-spec-TOOL-dFurnishedOrders-63.md) | 34 | 1 | OPEN | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 745 bound to this build, across 4 record folder(s).
+Records: 746 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -255,7 +255,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | red-fix | `2026-12-23-build-TOOL-dFurnishedOrders-48-red-fix-31.md`, `2026-12-23-build-TOOL-dFurnishedOrders-45-red-fix-30.md` and 29 more under build/ |
 | widen | `2026-12-23-build-TOOL-dFurnishedOrders-50-widen-63.md`, `2026-12-23-build-TOOL-dFurnishedOrders-49-widen-62.md` and 61 more under build/ |
 | research | `2026-12-04-build-TOOL-dFurnishedOrders-1-askfold.md`, `2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck.md` and 14 more under build/ |
-| logs | `2026-12-23-build-TOOL-dFurnishedOrders-50-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-dFurnishedOrders-49-1-acceptance-ledger.md` and 49 more under build/ |
+| logs | `2026-12-23-build-TOOL-dFurnishedOrders-51-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-dFurnishedOrders-50-1-acceptance-ledger.md` and 50 more under build/ |
 | open asks | `BACKLOG.md`, 7 open |
 | card ref | `refs/gov/builds/dFurnishedOrders/card` |
 <!-- /gen:build-routes -->
