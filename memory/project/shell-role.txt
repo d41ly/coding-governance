@@ -141,7 +141,7 @@ tools/unattended/runlog-writer.test.sh	738	85a1c45076fd9093f1b9a08a2d720c8146aa1
 tools/runtime/stall-recorder.test.sh	401	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/runtime/stop-guard.test.sh	692	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/unattended/unattended.sh	13406	9fe6fe0d30870bdf258b5c1bce01d4843afa51d9	widened:2026-12-23-build-TOOL-aPunctualDriver-6-widen-6
-tools/unattended/unattended.test.sh	18890	9fe6fe0d30870bdf258b5c1bce01d4843afa51d9	widened:2026-12-23-build-TOOL-aPunctualDriver-6-widen-6
+tools/unattended/unattended.test.sh	18893	90aac723dea0638e22d48b525cbe6e1860681630	widened:2026-12-23-build-TOOL-aPunctualDriver-6-widen-7
 tools/workflows/check-protocol-parity.test.sh	713	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-26
 tools/workflows/check-review-join.sh	219	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/workflows/check-review-join.test.sh	531	ae3ba28ea51052e9e1bd07e5bf00619bd68071a2	widened:2026-12-03-build-TOOL-aMendedHold-3-widen-6

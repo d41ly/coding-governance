@@ -11198,6 +11198,11 @@
       "file": "tools/workflows/unattended-build.test.sh"
     },
     {
+      "id": "check_order_verb",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "check_orienting_arm",
       "kind": "function",
       "file": "tools/roles/render_agents.py"

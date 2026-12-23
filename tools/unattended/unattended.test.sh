@@ -8529,6 +8529,11 @@ git add memory/builds/tRun/spec/swift4.md memory/builds/tRun/spec/swift5.md memo
 o=$(run --dispatch tRun --pass ARCH-tRun-5 --writes ${PFX}swift.sh)
 hit "$o" "and an earlier step still holds a unit that is neither terminal nor dispatched: ARCH-tRun-4 (order 1, SPECCED)"
 miss "$o" "--dispatch refuses: the declared spec-token checker reds over the live tree"
+# ---- A SIBLING whose header spells a malformed order is refused by name, through the check its own dispatch
+# ---- makes (TOOL-aPunctualDriver-6). Red with the order gate's loop reading the verb without that check.
+mutate memory/builds/tRun/spec/swift4.md '/^\*\*Status:/ s/ order 1$/ order 1x/'
+hit "$(run --dispatch tRun --pass ARCH-tRun-5 --writes ${PFX}swift.sh)" "would sequence the build on a value nobody wrote: memory/builds/tRun/spec/swift4.md spells ["
+mutate memory/builds/tRun/spec/swift4.md '/^\*\*Status:/ s/ order 1x$/ order 1/'
 sed -i 's|^SPEC_TOKENS_CLI=.*|SPEC_TOKENS_CLI=""|' .unattended.conf
 o=$(run --dispatch tRun --pass ARCH-tRun-4 --writes ${PFX}swift.sh)
 hit "$o" "dispatch declared"
@@ -27397,7 +27402,9 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # 3 `same` and 4 `mutate`, each unconditional, so FLOOR_SHARD_3 carries +9 and FLOOR_SHARD_4 +10. The arms ran alone over
 # the suite's own fixture, and were seen red on the base driver, with the clean line kept beside a named spec, with a named
 # spec moving the exit, with the refusal moved below the FORKED hold and with it asking for the defer row.
-FLOOR_ASSERTIONS=4681
+# RAISED 4681 -> 4684 by TOOL-aPunctualDriver-6's red fix: 3 region-three assertions on a sibling's malformed order, 1 `hit`
+# and 2 `mutate`, each unconditional, so FLOOR_SHARD_3 carries the same +3.
+FLOOR_ASSERTIONS=4684
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27629,8 +27636,8 @@ FLOOR_SHARD_2=315
 # RAISED 471 -> 476 by TOOL-dBoundRoles-26 on 2026-11-23: its AC4 arm, 5 region-three assertions, see FLOOR_ASSERTIONS.
 # RAISED 476 -> 503 by TOOL-dBoundRoles-92 on 2026-11-24: the same 27 region-three assertions, see FLOOR_ASSERTIONS.
 # RAISED 503 -> 505 by TOOL-dLightToll-5: the same 2 region-three packet-scope assertions, see FLOOR_ASSERTIONS.
-# RAISED 505 -> 514 by TOOL-aPunctualDriver-6: the same 9 region-three assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_3=514
+# RAISED 505 -> 517 by TOOL-aPunctualDriver-6: the same 9 and 3 region-three assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_3=517
 # RAISED 373 -> 382 by TOOL-dGroundRules-66: the same 9 region-four terminal-unit assertions, see FLOOR_ASSERTIONS.
 # RAISED 382 -> 383 by TOOL-dGroundRules-70: the same 1 region-four reader assertion, see FLOOR_ASSERTIONS.
 # RAISED 383 -> 386 by TOOL-aSmoothedDispatch-1 on 2026-11-10: the same net 3 region-four --writes split assertions, see FLOOR_ASSERTIONS.

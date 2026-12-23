@@ -8649,7 +8649,7 @@ order_verb_of() { # spec file -> prints the order integer, or nothing, and leave
     if [ -n "$loose" ]; then
       # THE REFUSAL IS THE CALLER'S TO MAKE, not this function's. Both call sites read `_order_verb`
       # with this function's stdout sent to /dev/null, so neither forks. The sentinel still comes
-      # back rather than a `fail` here, because the caller holds both refusal texts in one place, and
+      # back rather than a `fail` here, because `check_order_verb` holds the one refusal text, and
       # a caller that read this through a command substitution would meet the old trap: a `fail`
       # inside it writes its message into the captured stream and its status dies in the subshell,
       # so the verb exited 0 with zero bytes of output on a malformed order verb.
@@ -20734,7 +20734,7 @@ run_spec_token_check() { # slug -> 0 admitted or skipped, 1 refused under check 
 # S6, §8 F7), which acts in that verb alone: `--check-specs` has no run-state file to park in.
 _cu_spec=""; _cu_ord=""; _cu_state=""
 check_unit_spec() { # unit -> 0, or 1 after check 49 (86 from load_fork_cutoff); sets _cu_spec, _cu_ord, _cu_state
-  local unit="$1" _d_spec _d_state _d_ord
+  local unit="$1" _d_spec _d_state
   _cu_spec=""; _cu_ord=""; _cu_state=""
   _d_spec="${SPEC_PATH[$unit]:-}"
   if [ -z "$_d_spec" ]; then
@@ -20748,12 +20748,17 @@ check_unit_spec() { # unit -> 0, or 1 after check 49 (86 from load_fork_cutoff);
   case "$_d_state" in
     THIN) fail 49 "--dispatch declares a build pass for a unit whose spec grades THIN — its scope, its acceptance criteria or its gates section is empty or names nothing observable, so nothing states what done MEANS for it: $unit ($_d_spec)"; return 1 ;;
   esac
-  order_verb_of "$_d_spec" >/dev/null; _d_ord=$_order_verb
-  case "$_d_ord" in MALFORMED\ *)
-    fail 49 "a spec status header carries something shaped like the build-order verb that does not conform, and a reader taking its numeric prefix would sequence the build on a value nobody wrote: $_d_spec spells [${_d_ord#MALFORMED }]"
+  check_order_verb "$_d_spec" || return 1
+  _cu_ord=$_order_verb
+}
+# A SPEC'S ORDER VERB, READ OR REFUSED, for the unit's own spec and for each sibling the order gate reads,
+# so the two hold one refusal site (TOOL-aPunctualDriver-6).
+check_order_verb() { # spec -> 0 with _order_verb set, empty where the header has none · 1 after check 49
+  local _ov_spec=$1; order_verb_of "$_ov_spec" >/dev/null
+  case "$_order_verb" in MALFORMED\ *)
+    fail 49 "a spec status header carries something shaped like the build-order verb that does not conform, and a reader taking its numeric prefix would sequence the build on a value nobody wrote: $_ov_spec spells [${_order_verb#MALFORMED }]"
     return 1 ;;
   esac
-  _cu_ord=$_d_ord
 }
 # TOOL-dBoundRoles-11 S5 S6 - THE ANSWER TO AN OWNER QUESTION, asked of the roles kit's one reader of
 # `run.on-owner-question`, `resolve_owner_question`, through its shell door `handoff.py owner-question`,
@@ -21108,11 +21113,8 @@ verb_dispatch() { # slug · unit · writes...
     for _o_id in $(unit_ids_of "$slug"); do
       [ "$_o_id" = "$unit" ] && continue
       _o_spec="${SPEC_PATH[$_o_id]:-}"; [ -n "$_o_spec" ] || continue
-      order_verb_of "$_o_spec" >/dev/null; _o_ord=$_order_verb
-      case "$_o_ord" in MALFORMED\ *)
-        fail 49 "a sibling spec status header carries something shaped like the build-order verb that does not conform, so this build's order cannot be sequenced against it: $_o_spec spells [${_o_ord#MALFORMED }]"
-        return 1 ;;
-      esac
+      check_order_verb "$_o_spec" || return 1
+      _o_ord=$_order_verb
       [ -n "$_o_ord" ] || continue
       [ "$_o_ord" -lt "$_d_ord" ] 2>/dev/null || continue
       _o_st="${SPEC_ST[$_o_spec]:-}"
