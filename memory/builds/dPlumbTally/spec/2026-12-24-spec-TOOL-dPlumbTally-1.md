@@ -1,6 +1,6 @@
 # TOOL-dPlumbTally-1 — the pass-time spawn-idiom scan measures a touched file as the bar's own run of that row does
 
-**Status:** SPECCED · rev-1 · 2026-12-24 · node d · Tier-2 · base 1142b3cb · streams tooling · order 1
+**Status:** INPROGRESS · rev-1 · 2026-12-24 · node d · Tier-2 · base 1142b3cb · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
