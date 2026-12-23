@@ -1,29 +1,34 @@
 # TOOL-dMendedShelf-7 — the playbook pins fixture spells its kit paths through the derived prefix
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aCarriedStop-6
+**Status:** SPECCED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · advances TOOL-aCarriedStop-6
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md) | research | TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11 |
+| [2026-12-23-prompt-TOOL-dMendedShelf-7-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-7-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-7-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-7-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-7-revision.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-7-revision.md) | research | — |
 
 <!-- /gen:spec-records -->
 
 ## 1. Goal
 
-The playbook render self-test reds two ways on held run 51049694464. Under the `scripts` prefix its
-`pins` fixture finds no gov unit row, because the fixture writes `tools/alpha/instructions.toml` while
-the reader looks under the derived prefix. At the default prefix the suite is killed at its held
-bound of 180 s, PINNED to that run's log. This unit fixes the first, and §8 F1 holds the second for the owner.
+The playbook render self-test reds two ways on held run 51049694464. Under the `scripts` prefix the
+`pins` fixture's instruction-units arms find no gov unit row, because the fixture writes
+`tools/alpha/instructions.toml` while the reader looks under the derived prefix. At the default prefix
+the suite is killed at its held bound of 180 s, PINNED to that run's log. This unit fixes the
+instruction-units arms. It files the bound as one ask for the owner of `tools/run-gates/`, as §8 F1's
+answer says, so it advances `TOOL-aCarriedStop-6` and does not close it.
 
 ## 2. Scope (IN)
 
 - **S1** — `tools/playbook/pins.py` spells each fixture kit path through
   `tools/playbook/instruction_units.py#derive_kit_prefix`, never as a literal `tools/`. `FX_MANIFEST`
   and the two `kit.toml` writes are the three literals at BASE. Observed by AC1.
-- **S2** — The held bound is resolved as §8 F1's answer says, and this unit closes its ask only once
-  that answer is built. Observed by AC2.
+- **S2** — The held bound is filed as one ask for the owner of `tools/run-gates/`, in the shape §4
+  "The bound ask" gives, and this unit edits no budget row. Observed by AC2 and AC3.
 
 ## 3. Non-goals (OUT)
 
@@ -31,7 +36,11 @@ bound of 180 s, PINNED to that run's log. This unit fixes the first, and §8 F1 
   and red the separate `instruction units selftest` under the `scripts` prefix. That suite is not one
   of this build's.
 - `tools/playbook/core.py`'s `corekit` fixture, which reds the `core selftest` under the same prefix.
-- Editing `tools/run-gates/selftest-budgets.txt`, unless F1's answer widens this build to it.
+- `tools/run-gates/selftest-budgets.txt` stays untouched: this unit edits no row of it, and the ask
+  S2 files hands the row to the build that owns `tools/run-gates/`.
+- Closing `TOOL-aCarriedStop-6`. It stays open after this unit, advanced and not closed, because the
+  held bound still kills the suite at the default prefix until the filed ask is answered. The status
+  line `advances` it and `closes` no ask.
 
 ### Edges
 
@@ -59,6 +68,20 @@ then the layer plants and the code record's arms, and the held run was killed af
 passed. Under the `scripts` prefix the same suite ran to its end in 127 s, PINNED to the held log.
 Its cost now is not known on this node, since measuring it runs the slow suite.
 
+### The bound ask
+
+S2 files one ask through the memory-tree kit's records door, `gov_record.py new ask`
+(`tools/memory-tree/gov_record.py#write_new_ask`), with `--build dMendedShelf --family TOOL`, never by
+hand. The door writes it to this build's own `BACKLOG.md` and mints its id. The ask is for the owner of
+`tools/run-gates/` and carries:
+
+- its text: re-price the `playbook render selftest` row of `tools/run-gates/selftest-budgets.txt` from a
+  reading of the suite alone, as that file's header names the remedy;
+- a `seen` clause citing run 51049694464 and its held log line `held: playbook render selftest KILLED at
+  its 180s bound, exit 124`, PINNED to that run's log;
+- an `accept` clause: the row's bound fits the suite's reading on the held job;
+- `--sev HIGH`, its why naming `TOOL-aCarriedStop-6`, which stays open on this ask.
+
 ### Files touched (estimate)
 
 - `tools/playbook/pins.py`
@@ -68,12 +91,14 @@ Its cost now is not known on this node, since measuring it runs the slow suite.
 ## 5. Production-readiness checklist
 
 - security — N/A: a fixture's paths; no write path or surface.
-- perf / scale — S1 moves no cost; the suite's cost is F1's.
+- perf / scale — S1 moves no cost; the suite's cost is the filed ask's.
 - error / empty / loading states — a prefix the reader cannot derive raises in `derive_kit_prefix`,
   as today.
 - observability — the arm labels are unchanged.
-- risks — F1 left open leaves the ask red on the held job; the summary of this unit says so.
-- testing — AC1 runs the pins fixture alone under a moved prefix, seen red at BASE.
+- risks — the held job stays red at the default prefix until the filed ask is answered; the summary
+  of this unit says so.
+- testing — AC1 runs the pins fixture alone under a moved prefix, seen red at BASE. The held suite's
+  run is owed, since no `slow suites:` has been typed.
 - migration — N/A: no stored shape moves.
 - user docs — N/A: no user-facing behaviour moves.
 
@@ -85,10 +110,15 @@ Its cost now is not known on this node, since measuring it runs the slow suite.
   At BASE the same run prints `the unit plant found no gov unit row`.
   Red when: any fixture path is still spelled with a literal `tools/`.
   fixture: a scratch repository under `%TEMP%` holding the kit at `scripts/playbook/`.
-- **AC2** — When §8 F1 reads `RESOLVED`, the unit's acceptance ledger names the answer and the
-  observation that the held bound fits, or names the ask still open.
-  Red when: the unit closes `TOOL-aCarriedStop-6` while F1 is unresolved.
-  permission: measuring the suite's cost runs a slow suite, on the owner's typed `slow suites:` only.
+- **AC2** — When `grep -rn --include=BACKLOG.md 51049694464 memory/builds/dMendedShelf/` runs after
+  the pass, it prints one ask row naming `tools/run-gates/selftest-budgets.txt` and the held log line
+  `held: playbook render selftest KILLED at its 180s bound, exit 124`.
+  At BASE the build holds no such file.
+  Red when: no ask row names the run id, or the row names no held log line.
+- **AC3** — When `git log --grep=TOOL-dMendedShelf-7 --format=%h e0f261ed..HEAD --
+  tools/run-gates/selftest-budgets.txt` runs after the pass, it prints nothing, and the spec's status
+  line reads `advances TOOL-aCarriedStop-6` with no `closes`.
+  Red when: a commit of this unit edits the budgets file, or the status line closes the ask.
 
 ## 7. Gates
 
@@ -99,6 +129,10 @@ New arm: tools/playbook/adopt-playbook.sh · covers AC1 · the BASE pins fixture
 ## 8. Open questions
 
 - **F1** — How does the playbook render self-test come to fit its held bound?
+  RESOLVED (agent, 2026-12-23, delegated): (b), the main loop's pick in the revision record
+  2026-12-23-prompt-TOOL-dMendedShelf-7-revision, by P18: no work outside the build's owned area, and no
+  slow suite run without the owner's typed `slow suites:`, which (a) and (c) both need.
+  options: (b) · pick: (b) · admitted-by: principle.p18
   - (a) Re-price the suite's row in `tools/run-gates/selftest-budgets.txt` from a reading of the suite
     alone, under the owner's `slow suites:`, as that file's header names the remedy. This widens the
     build's non-goal by one row of a file a sibling build owns.
@@ -113,6 +147,9 @@ New arm: tools/playbook/adopt-playbook.sh · covers AC1 · the BASE pins fixture
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-23 · 2026-12-23-prompt-TOOL-dMendedShelf-7-revision: F1 resolved as (b); §1, §2 and
+  §6 fix the instruction-units arms and file the bound ask, §3 leaves the budgets file untouched and
+  `TOOL-aCarriedStop-6` advanced, §4 gives the ask's shape, and the status line advances the ask.
 
 ## 10. Reuse audit
 

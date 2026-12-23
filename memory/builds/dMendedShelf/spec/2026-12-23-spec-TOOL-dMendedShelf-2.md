@@ -1,12 +1,15 @@
 # TOOL-dMendedShelf-2 — the scratch-guard self-test's red arms re-grounded on the hook as it stands, and its unbound `sgg_rc` fixed
 
-**Status:** OPEN · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 2 · closes TOOL-aCarriedStop-7
+**Status:** SPECCED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 2 · closes TOOL-aCarriedStop-7
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md) | research | TOOL-dMendedShelf-1 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-10 TOOL-dMendedShelf-11 |
+| [2026-12-23-prompt-TOOL-dMendedShelf-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-2-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-2-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-2-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-2-revision.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-2-revision.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -58,6 +61,11 @@ behind it.
   their first reading (see Edges).
 - The shell-write scan, which is TOOL-dMendedShelf-1's (README "Build-level rules"). The two units
   share these files, and this unit goes second.
+- TOOL-dMendedShelf-1's SW94 rows and the `scan_walk_spellings` block of
+  tools/hooks/scratch-guard.test.sh that holds them, and `#readCommandWalk` of
+  tools/hooks/scratch-guard.js. That unit is CLOSED, so this unit changes none of them and no
+  criterion here reads them. §4 "The fixture branch" and "The status" say where S7's and S8's edits
+  sit beside the block.
 - `tools/hooks/README.md` and `help/` pages. Neither quotes a text this unit moves: a grep of `help/`
   and of the hooks README for `legacy card` found nothing on 2026-12-23.
 - A kit version constant. The lander mints the hooks kit's bump, as for TOOL-dSettledFork-3.
@@ -75,9 +83,29 @@ behind it.
 
 The held log (run 51049694464, extracted 2026-12-23 to the session scratchpad and not tracked)
 prints 12 `FAIL` rows and then `line 3214: sgg_rc: unbound variable`. That figure is PINNED, read from
-that log on 2026-12-23. `tools/hooks/` is byte-identical at `dcfa9270`, at BASE `e0f261ed` and at
-this branch's tip (blob ids below), so every red stands at BASE. Each red is classed from the log and
-the source together, before any fix, as the README requires.
+that log on 2026-12-23. `tools/hooks/` is byte-identical at `dcfa9270` and at BASE `e0f261ed`, so
+every red stands at BASE. Each red is classed from the log and the source together, before any fix,
+as the README requires.
+
+Each class was read again at the build tip `d4406ae1` on 2026-12-23, after TOOL-dMendedShelf-1 closed
+at rev-3 (pass commit `6a242d2483`). That unit moved the suite and the hook (blob ids below). Its
+suite change is 59 inserted lines and nothing else, so every arm line above `@2a1ad30d:2053` keeps
+its number and every one below moves down 59. Its hook change is confined to the command scan and
+the file's header comment: `#readCommandWalk`, `#readHeredocBodies`, `#buildCommandView`,
+`#scanWriteTargets` and `#scanCommandHeads`. Every row
+below still fails at the tip for the cause it gives. Unit 1 turned none, and the last column names
+the reading. The table's text and the kickoff checker did not move.
+
+| # | Read at the tip |
+|---|---|
+| 1 to 4 | `P` at the tip: each stderr matches its tip pattern in "The text arms" and no BASE pattern, so each arm's BASE `case` still reds |
+| 5 | AC6's `readCard` call at the tip returned the bare legacy path with no label |
+| 6 | AC7's Read probe under `init.defaultBranch=master`: the BASE init line's fixture printed `driver.reads unread`, and the `-b main` fixture an empty stderr |
+| 7, 9, 10 | AC2's reading: each BASE needle is in no text of the table, and the suite line still carries it. Row 10's deny runs through the scan unit 1 rewrote, and that deny was not re-run here; only its needle was read |
+| 8 | the BASE expression of "The lane probe" prints `false` at the tip, and the tip expression `true` |
+| 11 | AC5's probe with the BASE stub: the `gov-builder` stderr carries `render-message.js not loaded` |
+| 12 | the route-tail text still carries `unit is buildable`, and the suite line still greps it |
+| 13 | the suite still runs under `set -u` (`@2a1ad30d:15`); the 2 `$(run_grant_hook` callers stand, and the first read of `sgg_rc` is now `@2a1ad30d:3273`, the line the held log printed as 3214 |
 
 | # | Arm (held label) | Class | Cause |
 |---|---|---|---|
@@ -101,14 +129,17 @@ reads that from `C:/Program Files/Git/etc/gitconfig`, checked 2026-12-23. So `re
 no commit in the fixture, the policy reader refuses, and its witness line reaches the stderr that the
 arm requires to be empty.
 
-Blob ids, the same at BASE and at the tip: `tools/hooks/scratch-guard.test.sh` b6592be4,
-`tools/hooks/scratch-guard.js` f35df1aa, `tools/hooks/messages.json` 06f4a54c,
-`skills/session-kickoff/manifest-check.sh` 1004ec15.
+Blob ids. At BASE: `tools/hooks/scratch-guard.test.sh` b6592be4 and `tools/hooks/scratch-guard.js`
+f35df1aa. At the tip `d4406ae1`: `tools/hooks/scratch-guard.test.sh` 2a1ad30d and
+`tools/hooks/scratch-guard.js` 13e16cb8. The same at both: `tools/hooks/messages.json` 06f4a54c and
+`skills/session-kickoff/manifest-check.sh` 1004ec15. Every location below cites the tip's blobs. The
+text each one names is the same at BASE, and below the word BASE names that text, the one this unit
+starts from.
 
 ### The text arms (S1)
 
-The arms sit at `tools/hooks/scratch-guard.test.sh@b6592be4:461`, `@b6592be4:471`,
-`@b6592be4:485` and `@b6592be4:542`. The hook's stderr for each payload was read on 2026-12-23 by
+The arms sit at `tools/hooks/scratch-guard.test.sh@2a1ad30d:461`, `@2a1ad30d:471`,
+`@2a1ad30d:485` and `@2a1ad30d:542`. The hook's stderr for each payload was read on 2026-12-23 by
 piping the arm's payload to the hook under `run`'s fixture environment. Each `case` pattern becomes
 the tip pattern below, and the ok and FAIL labels stay as they are, so the held log still joins them.
 
@@ -128,17 +159,17 @@ table's layout, which prints each kind paragraph above its targets and roots.
 
 | Arm | Line | BASE needle | Tip needle | Table key |
 |---|---|---|---|---|
-| L-AC3 role arm | `tools/hooks/scratch-guard.test.sh@b6592be4:1518` | `a spec path` | `a path of a class its writer may not write` | `hooks.scratch-guard.role-writer.writer` |
-| BR8-AC2 | `tools/hooks/scratch-guard.test.sh@b6592be4:1714` | `No checkout root was found` | `no checkout root was found` | `hooks.scratch-guard.role-gate.no-root` |
-| BR7-AC5 | `tools/hooks/scratch-guard.test.sh@b6592be4:1889` | `The remedy is the driver's` | `the remedy is the driver's` | `hooks.scratch-guard.shell-write.outside-allowance` |
+| L-AC3 role arm | `tools/hooks/scratch-guard.test.sh@2a1ad30d:1518` | `a spec path` | `a path of a class its writer may not write` | `hooks.scratch-guard.role-writer.writer` |
+| BR8-AC2 | `tools/hooks/scratch-guard.test.sh@2a1ad30d:1714` | `No checkout root was found` | `no checkout root was found` | `hooks.scratch-guard.role-gate.no-root` |
+| BR7-AC5 | `tools/hooks/scratch-guard.test.sh@2a1ad30d:1889` | `The remedy is the driver's` | `the remedy is the driver's` | `hooks.scratch-guard.shell-write.outside-allowance` |
 
 The L-AC3 needle is the one 964 gave BR9-AC4 for the same refusal
-(`tools/hooks/scratch-guard.test.sh@b6592be4:1317`). The other needles of each arm already match and
+(`tools/hooks/scratch-guard.test.sh@2a1ad30d:1317`). The other needles of each arm already match and
 are kept.
 
 ### The lane probe (S3)
 
-`tools/hooks/scratch-guard.test.sh@b6592be4:1526` evaluates the following over the hook's
+`tools/hooks/scratch-guard.test.sh@2a1ad30d:1526` evaluates the following over the hook's
 `checkRouted` source:
 
 ```
@@ -153,7 +184,7 @@ expression re-derives them. The ok and FAIL labels name `readRedLane`.
 
 ### The no-run-state arm (S4)
 
-`tools/hooks/scratch-guard.test.sh@b6592be4:2217` fails when the context matches any of three
+`tools/hooks/scratch-guard.test.sh@2a1ad30d:2276` fails when the context matches any of three
 needles. The second needle, `unit is buildable`, is one 964 added. The route-tail text
 `hooks.scratch-guard-subagent.route-tail` ends "unless a routed unit is buildable", and every routed
 context carries that text, so the arm reds on a correct hook. The tip needles are
@@ -162,7 +193,7 @@ The middle one is the needle the arm's positive twin already reads, two rows abo
 
 ### The throw stub (S5)
 
-The stub at `tools/hooks/scratch-guard.test.sh@b6592be4:1954` makes every `fs.existsSync` throw.
+The stub at `tools/hooks/scratch-guard.test.sh@2a1ad30d:1954` makes every `fs.existsSync` throw.
 `tools/hooks/scratch-guard.js#loadMessages` resolves `render-message.js` through `#resolveKitDir`,
 and that walk calls `fs.existsSync` too. So the refusal composed in `main`'s catch comes out as the
 loader's stand-in text, `render-message.js not loaded`. The tip stub throws only on the arm's own
@@ -172,7 +203,7 @@ target, the first path `#resolveTargetPlace` probes inside `#checkShellWrites`:
 const fs = require("fs"); const real = fs.existsSync; fs.existsSync = function (f) { if (String(f).endsWith("a.py")) throw new Error("stub: existsSync throws"); return real(f) }
 ```
 
-This is the shape of the BR92-AC4 stub at `tools/hooks/scratch-guard.test.sh@b6592be4:2485`. A direct
+This is the shape of the BR92-AC4 stub at `tools/hooks/scratch-guard.test.sh@2a1ad30d:2544`. A direct
 run on 2026-12-23 piped the arm's payload to the hook in a scratch repository. With this stub, the
 `gov-builder` call exited 2 naming `the shell-write arm threw` and `stub: existsSync throws`, and the
 main-loop call exited 0 with an empty stderr. With the BASE stub, the first call printed the
@@ -185,8 +216,8 @@ TOOL-dWellOiledMachine-73's F2 pick (b) made `--card --path` print the legacy fi
 `<git-common-dir>/orientation/<sid>.md` wherever no binding exists
 (`skills/session-kickoff/manifest-check.sh@1004ec15:1116`). That spec's own §4 says `readCard` names
 such a card `(legacy card)`. But `#readCard` sets `shown` to the printed path in its checker branch
-(`tools/hooks/scratch-guard.js@f35df1aa:1224`), and that branch returns the card before the labelled
-fallback at `@f35df1aa:1240` is reached. So the label never prints. A direct call on 2026-12-23 at
+(`tools/hooks/scratch-guard.js@13e16cb8:1313`), and that branch returns the card before the labelled
+fallback at `@13e16cb8:1329` is reached. So the label never prints. A direct call on 2026-12-23 at
 the tip confirmed it. `readCard` was given a scratch common dir and a stub checker printing that
 dir's legacy file, and it returned the bare path.
 
@@ -201,9 +232,12 @@ would rewrite an arm to agree with a defect, which the brief's non-goals refuse.
 
 ### The fixture branch (S7)
 
-The suite's 10 `init -q` call sites were PINNED by a grep at b6592be4 on 2026-12-23. Each gains
-`-b main`, the idiom `tools/hooks/annotations-read.test.sh` and `tools/lib/resolve-python.test.sh`
-already use. No arm compares a fixture's branch to a literal: the three readers of a fixture's branch
+The suite's 10 `init -q` call sites were PINNED by a grep at 2a1ad30d on 2026-12-23, the same count
+as at b6592be4. Each gains `-b main`, the idiom `tools/hooks/annotations-read.test.sh` and
+`tools/lib/resolve-python.test.sh` already use. Two of them sit above TOOL-dMendedShelf-1's
+`scan_walk_spellings` block, which runs from `@2a1ad30d:2057` to `@2a1ad30d:2114`, at `@2a1ad30d:719`
+and `@2a1ad30d:1091`. The other eight sit below it, from `@2a1ad30d:2476` to `@2a1ad30d:3354`. The
+block holds no `init -q` line, and the edit touches no line inside it. No arm compares a fixture's branch to a literal: the three readers of a fixture's branch
 (`SG_LANE_ON`, `SGDR_MAIN` and `SGR_REF`) derive it from `symbolic-ref`. A grep found one main-loop
 read tool driven outside `run_read`, and it is the W-AC4 arm itself. The DR-AC1 row "main-read-default"
 pins that a main-loop Read under the default `driver.reads` says nothing. So a fixture whose `main`
@@ -211,18 +245,21 @@ resolves gives W-AC4 its empty stderr.
 
 ### The status (S8)
 
-`run_grant_hook` (`tools/hooks/scratch-guard.test.sh@b6592be4:3206`) ends `sgg_rc=$?` inside the hook
-pipeline's shell. Its callers at `@b6592be4:3213` (SGG AC1) and `@b6592be4:3262` (the SGR AC8 loop)
+`run_grant_hook` (`tools/hooks/scratch-guard.test.sh@2a1ad30d:3265`) ends `sgg_rc=$?` inside the hook
+pipeline's shell. Its callers at `@2a1ad30d:3272` (SGG AC1) and `@2a1ad30d:3321` (the SGR AC8 loop)
 capture its stdout with `$(...)`, so the assignment happens in a subshell. The first read aborts the
 suite under `set -u`. The second, if reached, reads whatever status the last bare call set. The tip
 function writes the hook's stdout to a file under `$TMP` and then assigns `sgg_out` from that file and
 `sgg_rc` from the hook's exit, both in the caller's shell. Every caller calls it bare. The callers
-that already discard its stdout with `>/dev/null` keep working, since it now prints nothing.
+that already discard its stdout with `>/dev/null` keep working, since it now prints nothing. The
+function and both callers that are made bare sit below the `scan_walk_spellings` block, and none of
+its SW94 rows calls `run_grant_hook`.
 
 ### The probes
 
 These are probes, not suite runs. They are kept under the run's scratch, and each is read on the BASE
-files (`git show e0f261ed:<path>` into the scratch) and again at the tip.
+files (`git show d4406ae1:<path>` into the scratch, the text this unit starts from) and again at the
+unit's own tip.
 
 - `P` pipes one JSON payload to the hook. It uses the environment that
   `tools/hooks/scratch-guard.test.sh#run` sets: HOME, USERPROFILE, TEMP and TMP, with TMPDIR empty.
@@ -238,8 +275,8 @@ None minted. The tip stub is written to the file the arm already uses, `$TMP/sw7
 
 ### Rollout
 
-The unit's order is 2. It follows TOOL-dMendedShelf-1, which edits both of these files
-(README "Build-level rules"). This unit's edits sit in other functions and other arms. No criterion
+The unit's order is 2. It follows TOOL-dMendedShelf-1, CLOSED at rev-3, which edited both of these
+files (README "Build-level rules"). This unit's edits sit in other functions and other arms. No criterion
 here reads that unit's output, so the ordering is a sequence, not an edge.
 
 ### Files touched (estimate)
@@ -317,7 +354,7 @@ the tip.
   returned `shown` ends with `(legacy card)`. With the stub printing a session-binding path under
   `gov/session-bindings/` that holds a card, `shown` carries no label.
   Red when: the label is set only in the fallback branch, as at BASE, where the first call returned
-  the bare path when read on 2026-12-23.
+  the bare path when read on 2026-12-23, at `e0f261ed` and again at the tip `d4406ae1`.
 - **AC7** — When `grep -nE 'init -q'` runs over the suite file tools/hooks/scratch-guard.test.sh,
   every line it prints carries `-b main`. Also, when `P` pipes a main-loop `Read` payload, its cwd a linked worktree
   of a scratch repository built the way the orientation fixture builds its own, all under
@@ -350,6 +387,12 @@ none
 
 - rev-1 · 2026-12-23 · initial draft from `2026-12-23-prompt-TOOL-dMendedShelf-1-brief`, item 2. Read
   against the code at `e0f261ed` and the held log of run 51049694464.
+- rev-2 · 2026-12-23 · §3 §4 §6 AC6 · re-grounded by `2026-12-23-prompt-TOOL-dMendedShelf-2-revision`,
+  read at the build tip `d4406ae1` after TOOL-dMendedShelf-1 closed. Every line cite now names the
+  tip's blobs, 2a1ad30d and 13e16cb8. Each held arm in §4 was re-read at the tip and still fails for
+  its cause, with none turned by unit 1, and the `sgg_rc` abort stands. §3 now puts unit 1's SW94
+  rows and `scan_walk_spellings` out of scope, and §4 says where S7 and S8 sit beside them. The
+  status goes to SPECCED.
 
 ## 10. Reuse audit
 

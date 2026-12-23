@@ -1,12 +1,15 @@
 # TOOL-dMendedShelf-10 — the tier2-review prompts keep the tokens their readers join on, and the suite reaches its floor
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aTetheredBrood-32 TOOL-dBoundRoles-105
+**Status:** SPECCED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aTetheredBrood-32 TOOL-dBoundRoles-105
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-brief.md) | research | TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShelf-4 TOOL-dMendedShelf-5 TOOL-dMendedShelf-6 TOOL-dMendedShelf-7 TOOL-dMendedShelf-8 TOOL-dMendedShelf-9 TOOL-dMendedShelf-11 |
+| [2026-12-23-prompt-TOOL-dMendedShelf-10-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-10-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-10-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-10-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dMendedShelf-10-revision.md](../prompts/2026-12-23-prompt-TOOL-dMendedShelf-10-revision.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -21,16 +24,25 @@ strands the missing assertions.
 
 ## 2. Scope (IN)
 
+- **S0** — The pass runs §8 F1's probe first, before any edit, and records each failing arm's class
+  and each missing block's location in the unit's acceptance ledger. S1 and S3 then take each arm by
+  the class the probe printed for it: span-caused, another cause, or a block stranded. Observed by
+  AC4.
 - **S1** — Every rendered prompt row whose code span splits or wraps a token a reader joins on renders
-  that token whole. The token set is the checklist label `C<n>` and the RUN INTEGRITY lead words
-  `Intensity`, `optIn` and `preset`, plus any F1 adds. How each row is re-spelled is §8 F2's answer.
-  Observed by AC1 and AC2.
+  that token whole, as §8 F2's answer (a) says. The token set is the checklist label `C<n>`, the RUN
+  INTEGRITY lead words `Intensity`, `optIn` and `preset`, and the token of each further arm F1
+  classes span-caused. This unit's edit is the re-worded rows §4 "The re-worded rows" names. Each
+  row that holds another word moves its span to that word. The checklist item row holds no other
+  word, so it leaves the rows, as §8 F3 decides, and the template composes its line. Observed by
+  AC1, AC2 and AC5.
 - **S2** — The args header of `tools/workflows/tier2-review.template.js` documents `returns` as a
   `name:` key, the field `readKeptReturn` reads off `a` since `TOOL-dWellOiledMachine-8`. Observed by
   AC3.
-- **S3** — Each of the 18 arms F1 classes as caused elsewhere is fixed where F1 finds the cause, and
-  each block F1 finds stranded past an early exit runs again, so the count reaches the floor. Observed
-  by AC4.
+- **S3** — Each arm F1 classes as another cause is fixed at the value F1 locates, and each block F1
+  finds stranded past an early exit or throw runs again, fixed at that exit, so the count reaches the
+  floor. A cause F1 locates outside `tools/workflows/` and `tools/playbook/` is not fixed here: the
+  pass hands back naming the file. Where F1 classes no arm as another cause, S3 holds S2 alone.
+  Observed by AC4.
 - **S4** — The render `tools/workflows/tier2-review.js` is re-rendered from the template and the rows,
   as the kit's render does. Observed by AC1.
 
@@ -38,9 +50,12 @@ strands the missing assertions.
 
 - Lowering the floor `FLOOR_ASSERTIONS=640`, or rewriting an arm's needle to the spanned text where
   the span breaks a reader. An arm moves only where a recorded unit changed what it pins on purpose.
-- The instruction-unit grammar of `tools/playbook/`, except as F2's answer takes it.
+- The instruction-unit grammar of `tools/playbook/`. F2's answer (a) keeps it.
 - Spans that sit on prose no reader or arm joins on; they stay as `TOOL-dWellOiledMachine-968` placed
   them.
+- The arms `TOOL-dWellOiledMachine-968` re-pointed to spanned text. They stay as they are.
+- The playbook kit's render. It stays as it is, and it gains no strip of an F3 span from the harness
+  prompts it writes: F2's (c) is declined.
 
 ### Edges
 
@@ -65,21 +80,59 @@ reason a live review loses its class join.
 
 The RUN INTEGRITY rows read `` `Intensity`: light ``, `` `optIn`: `` and `` `preset`: ``
 (`tools/workflows/tier2-review.template.js@9dddcdce:937`, `:964` and `:986`). The intensity, optIn and
-preset arms read those lines. Whether each is red for the span alone is F1's question.
+preset arms read those lines. F1's probe says whether each is red for the span alone.
+
+### The re-worded rows
+
+F2 is resolved as (a). This unit re-words the rows of `tools/workflows/instructions.toml` that hold a
+reader's token, and moves no arm. A row with another word moves its code span off the token, onto
+the first other word whose span leaves every arm green. That is R4's own rule, with the reader's
+tokens and the arms' needles left out of the words it may pick. No word changes, the row keeps its
+type `constraint`, and the moved span is still the value `#VALUE_RE` reads
+(`tools/playbook/instruction_units.py@3fd0c973:193`).
+
+- `unit.harness.tier2-review.synth-light.p1`, `` `Intensity`: light `` at
+  `tools/workflows/instructions.toml@74f0549d:1955`.
+- `unit.harness.tier2-review.synth-optin.p1`, `` `optIn`: `` at `:1944`.
+- `unit.harness.tier2-review.synth-preset.p1`, `` `preset`: `` at `:1900`.
+- Each further row whose token F1 classes span-caused, moved the same way and named in the ledger.
+
+The checklist item row `unit.harness.tier2-review.checklist-item.p1` (`:848`) holds no word but `C`,
+so (a) would re-type it, but no statement type admits its text with no span. A `constraint` needs a
+digit or a code span by `#VALUE_RE`, and a `definition` needs ` — ` by `#DEFINITION_RE`
+(`tools/playbook/instruction_units.py@3fd0c973:192`). A `directive` opens with a modal, a `pointer`
+with a trigger, and a `fact` or `policy-value` carries no text
+(`tools/playbook/instruction_units.py#check_statement`). An `adopter-rule` holds only at level 0 or
+the role level (`tools/playbook/instruction_units.py@3fd0c973:225`), and the row is level 6. §8 F3
+decides it as (a): the row leaves the rows. The pass deletes the row and its section
+`## harness.tier2-review.checklist-item` of the harness-prompt template
+(`tools/playbook/templates/harness-prompt.template.md@eb84e9eb:232`). The template composes each
+item line as `C` and its number, a space and its text, into the `share-items` slot of
+`harness.tier2-review.checklist-share`. That is the slot its call at
+`tools/workflows/tier2-review.template.js@9dddcdce:3017` already fills. The line's bytes equal the
+render's at BASE with the span removed, so the arms that read `C<n> ` move nowhere
+(`tools/workflows/tier2-review.test.sh@2e7126e6:1418` and `:1594`).
 
 ### The other causes
 
 The args-header arm names `returns` missing. Its read is `readKeptReturn`
 (`tools/workflows/tier2-review.template.js@9dddcdce:2039`). The spec-evidence, fold and lens-yield
-arms are not yet traced to a cause, and neither are the eight missing assertions. F1 traces them.
+arms are not yet traced to a cause, and neither are the eight missing assertions. F1's probe traces
+them first, and each holds one of its three classes. A span-caused arm joins "The re-worded rows". An
+arm of another cause is fixed at the value the probe locates. A stranded block is fixed at the exit
+or throw before it. The ledger records each class before the fix that follows it.
 
 ### Files touched (estimate)
 
-- `tools/workflows/instructions.toml` — each row S1 re-spells
-- `tools/workflows/tier2-review.template.js` — S2, S3's fixes, and its `version:` as the kit epoch leg
-  asks
+- `tools/workflows/instructions.toml` — the re-worded rows §4 names, and the checklist item row's
+  deletion
+- `tools/playbook/templates/harness-prompt.template.md` — the checklist item section's deletion
+- `tools/workflows/tier2-review.template.js` — the composed item line, S2, S3's fixes, and its
+  `version:` as the kit epoch leg asks
 - `tools/workflows/tier2-review.js` — S4's render
 - `tools/workflows/tier2-review.test.sh` — only where F1 finds a block stranded by the suite itself
+- any other file of the workflows or playbook kit that holds a cause F1 locates, named in the
+  ledger with the legs that guard it
 
 ## 5. Production-readiness checklist
 
@@ -88,8 +141,9 @@ arms are not yet traced to a cause, and neither are the eight missing assertions
 - error / empty / loading states — an unrendered row reds the kit's render check as today.
 - observability — the review key moves for every spec-kind and diff-kind run whose prompt text moves,
   so the first review after the unit re-runs rather than resuming.
-- risks — re-spelling a row may red `#check_statement` or `#check_one_fact` of the playbook kit, which
-  is why F2 is the owner's.
+- risks — a moved span may red `#check_statement` or `#check_one_fact` of the playbook kit, which AC5
+  observes. Composing the item line in the template puts a line outside the rows. If a playbook kit
+  check reds that line, or reds the deleted row's tag, the pass hands back naming the check.
 - testing — AC1, AC2 and AC4 run the failing arms through the suite's own harness loader, seen red at
   BASE.
 - migration — N/A: no stored shape moves.
@@ -97,21 +151,33 @@ arms are not yet traced to a cause, and neither are the eight missing assertions
 
 ## 6. Acceptance criteria
 
-- **AC1** — When a node probe loads the re-rendered `tools/workflows/tier2-review.js` and renders
-  `harness.tier2-review.checklist-item` with `n` 1 and `text` `CLA1X`, the result opens `C1 CLA1X`. At
-  BASE it opens `` `C`1 CLA1X ``.
-  Red when: the label is still split by a span.
+- **AC1** — When a probe runs a review through the suite's `runReview` loader with the checklist
+  `- CLA1X`, each `find:` prompt holding the item has a line that opens `C1 CLA1X`. At BASE it opens
+  `` `C`1 CLA1X ``. When `grep -c "checklist-item"` runs over `tools/workflows/instructions.toml`,
+  `tools/playbook/templates/harness-prompt.template.md`, `tools/workflows/tier2-review.template.js`
+  and `tools/workflows/tier2-review.js`, each prints `0`.
+  Red when: the label is still split by a span, or the deleted key still stands in a file.
 - **AC2** — When the checklist, intensity, optIn and preset arms of the suite run alone through its
-  `runReview` loader under a probe, each prints `ok`. At BASE each prints `FAIL`.
+  `runReview` loader under a probe, each prints `ok`, and so does each further arm F1 classes
+  span-caused. At BASE each prints `FAIL`.
   Red when: a reader's token is still rendered with a span inside or around it.
 - **AC3** — When `grep -n "returns:" tools/workflows/tier2-review.template.js` runs, the args header
   holds a `returns:` key naming the kept-return map.
   Red when: the arm still names `returns` missing.
-- **AC4** — When the unit's acceptance ledger is read, it names each of the 18 arms with its class
-  from F1 and the probe that observed it pass, and names the blocks that now reach the count
-  `FLOOR_ASSERTIONS` holds.
-  Red when: an arm is closed with no observed pass, or the count is met by lowering the floor.
+- **AC4** — When the unit's acceptance ledger is read, it names each of the 18 arms with the class
+  F1's probe printed for it, recorded before the fix's commit, and the probe that observed it pass. It
+  names each stranded block with the exit or throw it was located at. For each class, an arm of that
+  class passes, whether span-caused, another cause, or stranded, and it names the blocks that now
+  reach the count `FLOOR_ASSERTIONS` holds. A cause located outside the kits S3 names is listed with
+  its hand-back.
+  Red when: an arm is closed with no observed pass or no recorded class, or the count is met by
+  lowering the floor.
   permission: the whole suite's count is observed at the close, not in the pass.
+- **AC5** — When `python3 tools/playbook/instruction_units.py grammar` and
+  `python3 tools/playbook/instruction_units.py one-fact` run, each red line count is `0`, and no line
+  names a re-worded row's tag. At BASE with the checklist item's span removed and no other edit,
+  its row reds `a constraint carries no value`.
+  Red when: a re-worded row reds the statement grammar or one-fact.
 
 ## 7. Gates
 
@@ -131,6 +197,10 @@ New arm: tools/workflows/tier2-review.test.sh · covers AC1 AC2 AC3 · the BASE 
   - Liveness: the span-free copy turns the checklist arms green, as AC1's BASE reading predicts, so
     the probe can split the population.
   - Recommendation: run it first in the pass and record each arm's class in the acceptance ledger.
+  - RESOLVED (agent, 2026-12-23, delegated): as recommended. The probe runs first in the pass, and each
+    arm's class goes to the acceptance ledger. §2 S0, S1 and S3, §4 and §6 AC2 and AC4 hold for each
+    of its three classes.
+    options: (probe-first) · pick: (probe-first) · admitted-by: principle.p18
 - **F2** — How does a row render a reader's token whole, where `TOOL-dWellOiledMachine-968`'s R4 put a
   span on or around it?
   - (a) Re-word each such row so its span sits on another word, and re-type a row with no other word,
@@ -144,16 +214,39 @@ New arm: tools/workflows/tier2-review.test.sh · covers AC1 AC2 AC3 · the BASE 
     the arms `TOOL-dWellOiledMachine-968` re-pointed to spanned text.
   - Recommendation: (a). It satisfies S1 without moving any arm or a second kit's render, and it leaves
     the fewest follow-ups. It edits rows another build typed, so it is the owner's call.
+  - RESOLVED (agent, 2026-12-23, delegated): (a). It keeps R4's grammar and moves no arm and no second
+    kit's render. (b) teaches every reader a split label, and (c) moves every harness's prompt bytes.
+    §4 "The re-worded rows" is the design, and §3 keeps the re-pointed arms and the render as they are.
+    options: (a) · pick: (a) · admitted-by: principle.p18
+- **F3** — How does (a) re-type the checklist item row, whose only word is the label, when no
+  statement type admits its text with no span (§4 "The re-worded rows")?
+  - (a) Delete the row and its harness-prompt section, and have the template compose each item line
+    into the `share-items` slot it already fills. The line keeps BASE's bytes less the span, so no
+    arm and no reader moves, and every remaining row keeps R4's grammar.
+  - (b) Re-word the row as a `definition`, `C{n} — {text}`. The class reader still joins, but the
+    arms that read `C<n> ` followed by the item's text move, which F2's (a) was picked to avoid.
+  - Recommendation: (a). It is the only option that holds every reason F2's (a) was picked for.
+  - RESOLVED (agent, 2026-12-23, delegated): (a), under F2's delegated pick, whose stated reasons only
+    it keeps.
+    options: (a) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-23 · §2 §3 §4 §5 §6 §8 §10 · revised by `2026-12-23-prompt-TOOL-dMendedShelf-10-revision`.
+  F1 is resolved as recommended. Its probe runs first and its classes go to the ledger, as S0 says,
+  and S1, S3, §4, AC2 and AC4 now hold for each class. F2 is resolved as (a). §2 and §4 name the
+  re-worded rows and §4 lists their files. §3 keeps the arms 968 re-pointed and the render as they
+  are. F3 is added and resolved as (a), because no statement type admits the checklist item row with
+  no span. AC1 now observes the composed line, and AC5 observes the playbook kit's grammar.
 
 ## 10. Reuse audit
 
 No existing seam fits beyond the rows and the template this unit re-spells. The render is the kit's
 own render, and the label reader at the template's class join is read and left unchanged under F2's
-recommendation. No reuse scout record exists for this build, and the recall probe returned only the
-held-red ask filings, which is the evidence.
+answer. The checklist item line reuses the `share-items` slot of
+`harness.tier2-review.checklist-share`, which already carries the joined item lines. No reuse scout
+record exists for this build, and the recall probe returned only the held-red ask filings, which is
+the evidence.
 
 Recall terms used: `held self-test daily job runner fixture default branch init GOV_DEFAULT_BRANCH environment red`
