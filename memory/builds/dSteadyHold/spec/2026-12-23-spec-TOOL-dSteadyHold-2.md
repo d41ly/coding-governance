@@ -1,6 +1,6 @@
 # TOOL-dSteadyHold-2 — the build-index selftest green: its arms match the renders gen_build_index.py now writes
 
-**Status:** OPEN · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-dTrueNorth-100
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · closes TOOL-dTrueNorth-100
 
 <!-- gen:spec-records -->
 
