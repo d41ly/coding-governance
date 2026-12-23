@@ -1,6 +1,6 @@
 # TOOL-aPunctualDriver-6 — forked and deferred specs are named before the spec commit, and a deferred one is refused early
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 6
+**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 6
 
 <!-- gen:spec-records -->
 
@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-12-23-build-TOOL-aPunctualDriver-2-research-card-and-deferred.md](../build/2026-12-23-build-TOOL-aPunctualDriver-2-research-card-and-deferred.md) | research | TOOL-aPunctualDriver-2 |
 | [2026-12-23-build-TOOL-aPunctualDriver-6-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aPunctualDriver-6-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-aPunctualDriver-6-red-fix-1.md](../build/2026-12-23-build-TOOL-aPunctualDriver-6-red-fix-1.md) | red-fix | — |
 | [2026-12-23-build-TOOL-aPunctualDriver-6-widen-6.md](../build/2026-12-23-build-TOOL-aPunctualDriver-6-widen-6.md) | widen | — |
 | [2026-12-23-build-TOOL-aPunctualDriver-6-widen-7.md](../build/2026-12-23-build-TOOL-aPunctualDriver-6-widen-7.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md) | research | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-4 TOOL-aPunctualDriver-5 |

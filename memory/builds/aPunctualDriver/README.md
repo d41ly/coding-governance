@@ -53,10 +53,10 @@ ids TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aP
 | [TOOL-aPunctualDriver-3 — a full resume names what main changed under the build's own folder](spec/2026-12-23-spec-TOOL-aPunctualDriver-3.md) | 3 | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-aPunctualDriver-4 — a new policy key is graded for its reader at its own unit, and preflight lists the owner-only writes](spec/2026-12-23-spec-TOOL-aPunctualDriver-4.md) | 4 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
 | [TOOL-aPunctualDriver-5 — `--settle` takes a hand-off whose product is on main, though the record's own commit is not](spec/2026-12-23-spec-TOOL-aPunctualDriver-5.md) | 5 | 2 | CLOSED | rev-1 | 2026-12-23 |
-| [TOOL-aPunctualDriver-6 — forked and deferred specs are named before the spec commit, and a deferred one is refused early](spec/2026-12-23-spec-TOOL-aPunctualDriver-6.md) | 6 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
+| [TOOL-aPunctualDriver-6 — forked and deferred specs are named before the spec commit, and a deferred one is refused early](spec/2026-12-23-spec-TOOL-aPunctualDriver-6.md) | 6 | 2 | CLOSED | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 56 bound to this build, across 3 record folder(s).
+Records: 57 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -91,6 +91,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-23-prompt-TOOL-aPunctualDriver-6-2-builder.md`, `2026-12-23-prompt-TOOL-aPunctualDriver-6-1-prompt-writer.md` and 29 more under prompts/ |
 | deviation | `2026-12-23-build-TOOL-aPunctualDriver-5-deviation-9.md`, `2026-12-23-build-TOOL-aPunctualDriver-4-deviation-8.md` and 7 more under build/ |
+| red-fix | `2026-12-23-build-TOOL-aPunctualDriver-6-red-fix-1.md` |
 | widen | `2026-12-23-build-TOOL-aPunctualDriver-6-widen-7.md`, `2026-12-23-build-TOOL-aPunctualDriver-6-widen-6.md` and 5 more under build/ |
 | research | `2026-12-23-build-TOOL-aPunctualDriver-4-research-owner-only-keys.md`, `2026-12-23-build-TOOL-aPunctualDriver-2-research-card-and-deferred.md` and 1 more under build/ |
 | logs | `2026-12-23-build-TOOL-aPunctualDriver-6-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-aPunctualDriver-5-1-acceptance-ledger.md` and 4 more under build/ |

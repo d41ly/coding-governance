@@ -10,7 +10,7 @@ No merge bar, self-test suite or gate leg ran in the pass but the naming lexicon
 
 **Evidences:** TOOL-aPunctualDriver-6
 - AC1 — `unattended.sh --check-specs tRun` — over the four specs of a live run it exited 0. It named the second and the fourth as FORKED, the
-  third and the fourth as DEFERRED, and printed no clean line. Over the clean spec alone it printed the clean line and nothing else. With a
+  third and the fourth as DEFERRED, and printed no `none carries a refusal` line. Over the clean spec alone it printed the clean line and nothing else. With a
   THIN spec added it exited 1, printed that refusal, and still named the others.
 - AC2 — `unattended.sh --dispatch tRun --pass ARCH-tRun-3 --writes work/x` — with no defer row, and then with one, it exited 1 with the check 49
   text. The run-state file's hash did not move, and the `xtrace` held no call of `init_spec_token_check`. The spec that is both kinds got the
@@ -29,6 +29,10 @@ passed on this driver. Each break below was staged in a copy of the driver:
 - the refusal asked for the defer row: the dispatch after that row was spent was declared, and both assertions of that case failed. That
   case ran by itself, over a record holding a spent row, and passed on this driver.
 
-The driver holds 352 refusal sites, its ceiling, counted by the `branches` function of `check-arms.py` (PINNED 2026-12-23).
+**The ceiling, corrected by the main session.** `check-arms.py --report` reads 352 sites of 352 at this build's base and at each unit before
+this one, and 353 at `90aac723de` (PINNED 2026-12-23). The spec's 351 was wrong, so its pass left the `harness arms` leg red.
+The red fix `51dabc4041` puts the malformed build order of a unit and of a sibling behind one site, `check_order_verb`, and the leg reads 352.
+A direct check drove `--dispatch` over two units in a scratch clone: a well-formed sibling got the order gate's answer, a malformed one and a
+malformed own order each got check 49 with the file's name, and with the sibling's call cut that refusal was gone.
 
 What this does not check: the suite's own run.

@@ -21,6 +21,7 @@ No merge bar, self-test suite or gate leg ran in the pass but the naming lexicon
   `git diff --name-only 2199c446a0` over the guard's files and `.governance/` printed nothing.
 - AC6 — `grep -c "added since"` — printed 3 for `tools/policy/README.md` and 3 for `help/policy.md`, which names the three ways out.
   `grep -c "owner-only write"` printed 2 for each verbs guide, and the two are equal byte for byte.
+- seen-red — `policy fixtures` — red `90aac723de` — green `90aac723de` — `check_reader_coverage` grades no added key, `new = set()`, and 8 assertions of `reader-coverage-added` were wrong (PINNED 2026-12-23)
 
 **The fixture case, seen red.** Each rule was cut alone in the checker's source and all ten sub-cases ran over it:
 
