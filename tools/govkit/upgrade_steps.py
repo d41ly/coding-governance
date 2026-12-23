@@ -781,7 +781,12 @@ def target_context(target: pathlib.Path, deploy: dict, eid: str, desc: dict) -> 
     #                way to say so, and before this it had none at all. `kit_id` stays refused
     #                everywhere: that is the ENTRY's identity, joined to the receipt's `kit` field,
     #                and not a path.
-    per_kit = (deploy.get("kit") or {}).get(eid) or {}
+    kits = deploy.get("kit") or {}
+    per_kit = (kits.get(eid) or {}) if isinstance(kits, dict) else None
+    if not isinstance(per_kit, dict):
+        key = f"kit.{eid}" if isinstance(kits, dict) else "kit"
+        raise Refusal(f"{(target / '.governance' / 'deploy.toml').as_posix()}: '{key}' is not a table. "
+                      f"An entry's own answers go under `[kit.<entry>]`; write that table or remove the key")
     for _tbl, _label, _allowed in ((deploy.get("answers") or {}, "answers", ()),
                                    (per_kit, f"kit.{eid}", PER_KIT_PATH_TOKENS)):
         for k in _tbl:

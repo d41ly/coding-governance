@@ -17,7 +17,8 @@ driver's first (TOOL-dFurnishedOrders-37 S9): the `MEMORY_ROOT` of the target's 
 is there, else the one of its `.memory-tree.conf`, and `memory` where the conf that decides leaves the key unset. A
 trailing `/` is dropped. One that is blank or `.`, opens with `/`, holds a backslash or a `:`, or carries a `..` segment
 refuses before any scan, and so do two confs naming two roots. So does a target that is not its repository's
-top level (TOOL-dFurnishedOrders-41 S2), after the memory root is read.
+top level (TOOL-dFurnishedOrders-41 S2), after the memory root is read. Every `GIT_` variable leaves the step's own
+environment first, so no git read, govkit's own included, follows a caller's index or store (TOOL-dFurnishedOrders-45 S4).
 
 THE KIT FILES (TOOL-dFurnishedOrders-35) follow the first rule that holds, which the scan line names:
 gov's own kit source, where the target's index lists one copy of govkit: every directory under that tool root
@@ -205,11 +206,10 @@ def derive_call_sites(target, memory_root):
     files that may hold a call, sorted, a link and a submodule left out by their mode, then how many files it tracks, how
     many each subtraction took, and the rule that named the kit files. A file is counted once, by the first subtraction
     in that order that takes it. ValueError where the target is not its repository's top level."""
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
 
     def run_git(*args):
         """One git read of the target, its stdout as text; OSError carrying git's own words where it fails."""
-        out = subprocess.run(["git", *args], cwd=str(target), env=env, capture_output=True, timeout=60)
+        out = subprocess.run(["git", *args], cwd=str(target), capture_output=True, timeout=60)
         if out.returncode != 0:
             raise OSError("git %s exited %d: %s" % (args[0], out.returncode, out.stderr.decode("utf-8", "replace").strip()))
         return out.stdout.decode("utf-8", "surrogateescape")
@@ -307,6 +307,8 @@ def main(argv):
     if verb == "down":
         print("%s: down · %s · the up writes nothing, so nothing is restored" % (SAY, key))
         return 0
+    for name in [n for n in os.environ if n.startswith("GIT_")]:
+        del os.environ[name]
     try:
         root = read_memory_root(target)
         sites, tracked, records, markdown, suites, kits, rule = derive_call_sites(target, root)

@@ -6073,21 +6073,38 @@ def check_retired_args_step(tmp: pathlib.Path,
     from the target's index; a kit home's `kit.toml` names a gov kit; only suites leave by a `project-owned` row; a
     link is never opened and a long file never read whole. The failing case: the whole tool root subtracted and
     the withheld names read off gov's `kit.toml` by the directory's name.
+    TOOL-dFurnishedOrders-45 AC1 AC2 AC3 AC4 AC6 AC7: a copied `kit.toml` is matched on its own `home`; `.` and a native
+    spelling are a top level; a caller's `GIT_INDEX_FILE` moves nothing; a deploy descriptor whose `kit` or
+    `kit.<entry>` is no table is refused by name; and a fixture lacking only the harness's name is no hit. The failing
+    cases: the environment strip of `main` dropped, the harness test of the hit, the guard of `target_context`.
     WHAT IT DOES NOT CHECK: a call the target does not track, or the walk over gov's own tree."""
     shipped = step_py
     command ="gotchas.py --for-diff HEAD~1..HEAD"
     call = "// unattended-unit.js\nrun({ checklist: 'x' })\n"
 
-    def run_step(verb: str, key: str) -> subprocess.CompletedProcess:
-        """One phase of the step over the target for `key`."""
-        return subprocess.run([sys.executable, "-I", str(step_py), verb, str(t), key], capture_output=True,
-                              text=True, encoding="utf-8", errors="replace")
+    def run_step(verb: str, key: str, spelled: str = "", **leaked: str) -> subprocess.CompletedProcess:
+        """One phase of the step over the target for `key`: the target as `spelled` from inside it where that is
+        given, and the environment with `leaked` added."""
+        return subprocess.run([sys.executable, "-I", str(step_py), verb, spelled or str(t), key], capture_output=True,
+                              text=True, encoding="utf-8", errors="replace", cwd=str(t) if spelled else None,
+                              env={**os.environ, **leaked})
 
     def write_tracked(rel: str, body: str) -> None:
         """Write one file of the target and stage it, so the scan lists it as tracked."""
         (t / rel).parent.mkdir(parents=True, exist_ok=True)
         (t / rel).write_text(body, encoding="utf-8", newline="\n")
         run_gov_git(t, "add", "-A")
+
+    def check_control(ac: str, *plants: str) -> None:
+        """The witness over a copy of the target whose `plants` lack only the harness's name exits 0."""
+        nonlocal t
+        planted, t = t, shutil.copytree(t, t.with_name(t.name + "-control"))
+        for rel in plants:
+            write_tracked(rel, (t / rel).read_text(encoding="utf-8").replace("unattended-unit.js", ""))
+        w = run_step("witness", "checklist")
+        check(f"[dFO-45 AC4] {ac}: with the harness's name alone gone from each plant the witness exits 0",
+              w.returncode == 0 and "0 file(s) still pass it" in w.stdout, w.stdout + w.stderr)
+        t = planted
 
     t = build_target(tmp, None, "ra-target", {
         "memory/builds/xOne/prompts/p.md": f"run `{command}`\n", "memory/builds/xOne/build/probe.py": call,
@@ -6210,16 +6227,32 @@ def check_retired_args_step(tmp: pathlib.Path,
                          f"vendor/{KIT_NAMES['memory-recall']}/run.js": call},
              f"vendor/{KIT_NAMES['memory-recall']}/run.js", "0 kit file(s) by kit.toml homes"),
             ("renamed", {"scripts/recall/kit.toml": gov_kit, "scripts/recall/x.test.sh": call}, "", "1 kit suite(s)"),
+            ("moved-home", {"scripts/recall/kit.toml": _re.sub(r'(?m)^home = .*$', 'home = "elsewhere"', gov_kit),
+                            "scripts/recall/x.test.sh": call}, "scripts/recall/x.test.sh", "0 kit suite(s)"),
             ("other-prefix", {f"scripts/gov/{KIT_NAMES['workflows']}/kit.toml":
                               (KIT_DIRS["workflows"] / "kit.toml").read_text(encoding="utf-8"),
                               f"scripts/gov/{KIT_NAMES['workflows']}/unattended-build.test.sh":
                               '// unattended-unit.js\n{"checklist": "CK"}\n'}, "", "1 kit suite(s)")):
         t = build_target(tmp, None, f"ra-tree-{ac}", files)
         w = run_step("witness", "checklist")
-        check(f"[dFO-41 {'AC6' if ac == 'other-prefix' else 'AC3'}] {ac}: " + (
+        served = {"other-prefix": "41 AC6", "moved-home": "45 AC1"}.get(ac, "41 AC3")
+        check(f"[dFO-{served}] {ac}: " + (
               "the adopter's script is named, and it alone" if hit else "the kit's suite leaves the scan"),
               w.returncode == bool(hit) and said in w.stdout and f"{int(bool(hit))} file(s) still pass it" in w.stdout
               and (not hit or f"{hit}:2 " in w.stdout), w.stdout + w.stderr)
+        if ac in ("root-kit-toml", "foreign-id"):
+            check_control(f"dFO-41 AC3 {ac}", hit)
+
+    for spelled in (".", str(t)):
+        w = run_step("witness", "checklist", spelled)
+        check(f"[dFO-45 AC2] a top level spelled {'`.`' if spelled == '.' else 'as the platform spells it'} is a target",
+              w.returncode == 0 and "scanned" in w.stdout, w.stdout + w.stderr)
+    other = build_target(tmp, None, "ra-other", {"README.md": "x\n"})
+    t = build_target(tmp, None, "ra-leaked", {f"tools/{registry}": "", "scripts/run.js": call})
+    w, leaked = (run_step("witness", "checklist", **env) for env in ({}, {"GIT_INDEX_FILE": str(other / ".git" / "index")}))
+    check("[dFO-45 AC3] a caller's `GIT_INDEX_FILE` naming another repository's index moves neither the hit nor the scan line",
+          w.returncode == 1 and "scripts/run.js:2 " in w.stdout and "by kit source tools/" in w.stdout
+          and (leaked.returncode, leaked.stdout) == (w.returncode, w.stdout), w.stdout + leaked.stdout + leaked.stderr)
 
     t = build_target(tmp, None, "ra-nested", {f"tools/{registry}": "", ".gitignore": "nested/\n"})
     nested = t / "nested" / HERE.name
@@ -6229,6 +6262,13 @@ def check_retired_args_step(tmp: pathlib.Path,
     w = run_step("witness", "checklist")
     check("[dFO-41 AC4] the tool root is the one the target's index lists, never the untracked checkout the step sits in",
           w.returncode == 0 and "by kit source tools/" in w.stdout, w.stdout + w.stderr)
+    G = govkit_module()
+    try:
+        untracked = G.derive_tool_root(t)
+    except G.Refusal as e:
+        untracked = str(e)
+    check("[dFO-45 AC6] the tracked search answers the one root the index lists, where the plain one refuses on two copies",
+          G.derive_tool_root(t, tracked=True) == "tools" and f"2 {registry} candidate(s) found" in untracked, untracked)
     step_py = shipped
     write_tracked(f"scripts/{registry}", "")
     w = run_step("witness", "checklist")
@@ -6249,6 +6289,7 @@ def check_retired_args_step(tmp: pathlib.Path,
           "the two suites gov withholds are not, one of them kept outside its kit's home",
           w.returncode == 1 and f"{mine}:2 " in w.stdout and f"{filled}:2 " in w.stdout
           and "2 file(s) still pass it" in w.stdout and "2 kit suite(s)" in w.stdout, w.stdout + w.stderr)
+    check_control("dFO-41 AC5", mine, filled)
     write_tracked(".governance/install.json", json.dumps(
         {"prefix": "scripts", "files": [*held_rows, {"path": "scripts/gone.sh", "role": "engine", "kit": "no-such-kit"}]}))
     w = run_step("witness", "checklist")
@@ -6345,12 +6386,24 @@ def check_retired_args_step(tmp: pathlib.Path,
         check(f"[dFO-{ac}] an adopter's suite is named, and it alone, though {why}",
               w.returncode == 1 and f"{mine}:2 " in w.stdout and "1 file(s) still pass it" in w.stdout
               and f"{suites} kit suite(s)" in w.stdout, w.stdout + w.stderr)
+        if ac in ("40 AC2", "40 AC3"):
+            check_control(f"dFO-{ac}", mine)
         if ac == "40 AC2":
             write_tracked(".governance/deploy.toml", '[kit.check-wiring]\nprefix = "a b"\n')
             w = run_step("witness", "checklist")
             check("[dFO-40 AC2] a prefix the engine refuses refuses the step, naming its key, before any scan",
                   w.returncode == 1 and "kit.check-wiring.prefix" in w.stderr and "scanned" not in w.stdout,
                   w.stdout + w.stderr)
+
+    t = build_target(tmp, None, "ra-deploy", {".governance/install.json": json.dumps(
+        {"prefix": "scripts", "files": [{"path": "scripts/recall/query.py", "role": "engine", "kit": "memory-recall"}]})})
+    for body, key in (("[kit.memory-recall\n", ""), ('[kit]\nmemory-recall = "x"\n', "'kit.memory-recall' is not a table"),
+                      ('kit = "x"\n', "'kit' is not a table")):
+        write_tracked(".governance/deploy.toml", body)
+        w = run_step("witness", "checklist")
+        check(f"[dFO-45 AC7] a deploy descriptor holding {body!r} is refused by name, with no traceback and no scan",
+              w.returncode == 1 and ".governance/deploy.toml" in w.stderr and key in w.stderr
+              and "Traceback" not in w.stderr and "scanned" not in w.stdout, w.stdout + w.stderr)
 
     want = {"memory-recall": ["scripts/recall"], "agent-cap": [f"{PFX}{KIT_NAMES['hooks']}"],
             "playbook-render": [f"{PFX}{KIT_NAMES['playbook']}"], "review-harness": [f"{PFX}review-harness"],
