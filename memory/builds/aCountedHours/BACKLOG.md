@@ -80,9 +80,9 @@
 - SEV · TOOL-aCountedHours-27 · MED · one wrong spec line sent a whole unit back in 31 h of W and 17 h of L
 - SEV · TOOL-aCountedHours-28 · HIGH · a dry run on 2026-12-22 would have started drivers for four builds, one of them being built by another session
 - KEEP · TOOL-aCountedHours-1 · still open when the build's three units closed; no unit of it answers this ask
-- KEEP · TOOL-aCountedHours-2 · still open when the build's three units closed; no unit of it answers this ask
-- KEEP · TOOL-aCountedHours-3 · still open when the build's three units closed; no unit of it answers this ask
-- KEEP · TOOL-aCountedHours-4 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-2 · answered by TOOL-aCountedHours-36, built on 2026-12-23; it waits for the merge
+- KEEP · TOOL-aCountedHours-3 · answered by TOOL-aCountedHours-37, built on 2026-12-23; it waits for the merge
+- KEEP · TOOL-aCountedHours-4 · answered by TOOL-aCountedHours-38, built on 2026-12-23; it waits for the merge
 - KEEP · TOOL-aCountedHours-5 · still open when the build's three units closed; no unit of it answers this ask
 - KEEP · TOOL-aCountedHours-6 · still open when the build's three units closed; no unit of it answers this ask
 - KEEP · TOOL-aCountedHours-7 · still open when the build's three units closed; no unit of it answers this ask
@@ -100,7 +100,7 @@
 - KEEP · TOOL-aCountedHours-20 · still open when the build's three units closed; no unit of it answers this ask
 - KEEP · TOOL-aCountedHours-21 · still open when the build's three units closed; no unit of it answers this ask
 - KEEP · TOOL-aCountedHours-22 · still open when the build's three units closed; no unit of it answers this ask
-- KEEP · TOOL-aCountedHours-23 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-23 · answered by TOOL-aCountedHours-39, built on 2026-12-23; it waits for the merge
 - KEEP · TOOL-aCountedHours-24 · units 25 to 27 build its prompt-writer half, and no unit answers its other half, the pins of frozen prompt logs
 - KEEP · TOOL-aCountedHours-28 · still open when the build's three units closed; no unit of it answers this ask
 - SEV · TOOL-aCountedHours-29 · HIGH · review round 1, H1 H2 M1 M5 L3
@@ -116,7 +116,7 @@
 - SEV · TOOL-aCountedHours-34 · MED · seen once on 2026-12-22, when two skeptics were framed together
 - KEEP · TOOL-aCountedHours-34 · found by the concept tests; the owner has opened no build for it
 - SEV · TOOL-aCountedHours-35 · MED · found by the missing-files test and confirmed by its skeptic
-- KEEP · TOOL-aCountedHours-35 · found by the concept tests; the owner has opened no build for it
+- KEEP · TOOL-aCountedHours-35 · answered by TOOL-aCountedHours-38, built on 2026-12-23; it waits for the merge
 - SEV · TOOL-aCountedHours-36 · HIGH · the audit fell from 190 to 7 s in the replay, PINNED 2026-12-22
 - SEV · TOOL-aCountedHours-37 · HIGH · the wait on the quick checks held W for 40 h and L for 16 h, PINNED 2026-12-22
 - SEV · TOOL-aCountedHours-38 · HIGH · 89 of 255 units needed a path outside their first declaration, PINNED 2026-12-22

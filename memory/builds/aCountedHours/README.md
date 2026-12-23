@@ -36,6 +36,8 @@ spends its time. It authorizes no unattended run.
   Round 2 of that day judged those repairs and found no blocker and eight items. They are repaired the same way, in the order 38,
   39, 37. Round 3 judged those and found no blocker and three items: two in check 23, which a last fix pass of unit 38 repairs,
   and two bug-class records that the round 2 commit had overwritten, which are restored.
+- The full bar of units 36 to 39 went green on 2026-12-23 at commit `30b5be62b5`, on its fourth run. The first three found only
+  records, instruction rows and one location probe. The held self-test suites did not run, and they wait for the owner's opt-in.
 - Two criteria needed a session opened on the repaired role text: AC10 of TOOL-aCountedHours-26 and AC5 of
   TOOL-aCountedHours-30. Both were watched green on 2026-12-22. The first try of AC5 failed, and deviation 21 of
   TOOL-aCountedHours-30 is its repair, a fix pass with a record and no spec, as the owner ruled that day.
