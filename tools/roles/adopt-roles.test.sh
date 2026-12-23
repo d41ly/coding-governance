@@ -2646,7 +2646,7 @@ os.environ.update(env)
 import roles_lib
 say("posture", posture, ((0, "owner · " + roles_lib.derive_attended(fx, sid)[1]), posture[1]))
 commit()
-life = policy.parent / "runtime"   # a stub of the kit whose script answers the posture
+life = pathlib.Path(sys.argv[4])   # a stub of the kit whose script answers the posture
 life.mkdir()
 life /= "lifecycle.py"
 stub = "import sys\nassert sys.argv[1:] == [\"attendance\", \"--build=tFix\"]\n"
@@ -2658,7 +2658,7 @@ policy.rename(policy.with_name("away"))
 say("nopolicy", (door(*fork), unread))
 rc, out, err = door(*fork, "--attended")
 print("flag %d" % int(rc == 2 and out == "" and "--attended" in err))
-' "$FX" "$FX/$KREL" "$FX/$_pk" 2>&1)
+' "$FX" "$FX/$KREL" "$FX/$_pk" "$FX/${_pk%policy}runtime" 2>&1)
 A41=${A41//$'\r'/}
 check_arm "arm 41 AC5 with no run.on-owner-question set, a fork and an owner gate each print resolve" \
    "$([ "$_rc41" = 0 ] && [[ $A41 == *'default 1'* ]] && echo 1 || echo 0)"
