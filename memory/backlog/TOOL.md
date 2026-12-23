@@ -675,6 +675,7 @@ Cite ids, never line numbers.
 | [TOOL-dLinkedLibrary-131](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | HIGH | — | 2026-12-16 | THE BAR'S CENSUS WAITS ON AN UNBOUNDED ps -ef. run-gates'… |
 | [TOOL-dLinkedLibrary-132](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-16 | A RED-FIX TRAILER IS GRADED ONLY AT THE BAR. A Red-fix: trailer must… |
 | [TOOL-dMendedShelf-13](../builds/dMendedShelf/BACKLOG.md) | OPEN | HIGH | — | 2026-12-23 | THE PLAYBOOK RENDER SELF-TEST OUTRUNS ITS HELD BOUND, for the owner of… |
+| [TOOL-dMendedShelf-14](../builds/dMendedShelf/BACKLOG.md) | OPEN | HIGH | — | 2026-12-23 | THE ROLES ADOPTER SELF-TEST OUTRUNS ITS HELD BOUND, for the owner of… |
 | [TOOL-dMindYourWords-18](../builds/dMindYourWords/BACKLOG.md) | DEFERRED | MED | TOOL-dMindYourWords-1 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dMindYourWords-19](../builds/dMindYourWords/BACKLOG.md) | DEFERRED | LOW | TOOL-dMindYourWords-9 | 2026-10-29 | THE WORK ORDER HAS NO VOCABULARY SLOT. TOOL-dMindYourWords-9 hands the… |
 | [TOOL-dMindYourWords-20](../builds/dMindYourWords/BACKLOG.md) | DEFERRED | LOW | TOOL-dMindYourWords-9 | 2026-10-29 | NO HOOK PACK RENDERS INTO A GIT HOOK. TOOL-dWellOiledMachine-10's… |
@@ -737,7 +738,7 @@ Cite ids, never line numbers.
 | [TOOL-dQuietDisk-46](../builds/dQuietDisk/BACKLOG.md) | OPEN | HIGH | — | 2026-11-23 | held red: suite loop budget fixtures red at 35d0dc3f on the daily held… |
 | [TOOL-dQuietDisk-47](../builds/dQuietDisk/BACKLOG.md) | OPEN | HIGH | — | 2026-11-23 | held red: suite branch-guard self-test red at 35d0dc3f on the daily… |
 | [TOOL-dQuietDisk-48](../builds/dQuietDisk/BACKLOG.md) | OPEN | HIGH | — | 2026-11-23 | held red: suite drift-audit selftest red at 35d0dc3f on the daily held… |
-| [TOOL-dQuietDisk-49](../builds/dQuietDisk/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dMendedShelf-9 | 2026-11-23 | held red: suite roles adopter self-test red at 35d0dc3f on the daily… |
+| [TOOL-dQuietDisk-49](../builds/dQuietDisk/BACKLOG.md) | OPEN | HIGH | — | 2026-11-23 | held red: suite roles adopter self-test red at 35d0dc3f on the daily… |
 | [TOOL-dQuietDisk-50](../builds/dQuietDisk/BACKLOG.md) | OPEN | HIGH | — | 2026-11-23 | held red: suite row-keyed merge driver replay red at 35d0dc3f on the… |
 | [TOOL-dQuietDisk-51](../builds/dQuietDisk/BACKLOG.md) | OPEN | HIGH | — | 2026-11-23 | held red: suite run-gates adopter e2e red at 35d0dc3f on the daily held… |
 | [TOOL-dQuietDisk-52](../builds/dQuietDisk/BACKLOG.md) | OPEN | HIGH | — | 2026-11-23 | held red: suite run-gates evidence red at 35d0dc3f on the daily held… |
