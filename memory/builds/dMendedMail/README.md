@@ -39,14 +39,14 @@ ids TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-dMendedMail-1 — the loop fixtures' foreign builds take grammar slugs from one source](spec/2026-12-23-spec-TOOL-dMendedMail-1.md) | 1 | 1 | CLOSED | rev-3 | 2026-12-23 |
-| [TOOL-dMendedMail-12 — the owner's ratification item declares its deadline, and its lapse parks the build](spec/2026-12-23-spec-TOOL-dMendedMail-12.md) | 1 | 1 | INPROGRESS | rev-1 | 2026-12-23 |
+| [TOOL-dMendedMail-12 — the owner's ratification item declares its deadline, and its lapse parks the build](spec/2026-12-23-spec-TOOL-dMendedMail-12.md) | 1 | 1 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dMendedMail-4 — the `driver-exhausted-by` plant owes the exhaustion row's pick tail](spec/2026-12-23-spec-TOOL-dMendedMail-4.md) | 1 | 1 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dMendedMail-5 — the `repo-input-produced` plant owes the one join its own row adds](spec/2026-12-23-spec-TOOL-dMendedMail-5.md) | 1 | 1 | INPROGRESS | rev-1 | 2026-12-23 |
 | [TOOL-dMendedMail-7 — the guard fixtures' conflicting merges run under the fixture git identity](spec/2026-12-23-spec-TOOL-dMendedMail-7.md) | 1 | 1 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dMendedMail-8 — the placement suite names each case as it ends, holds its three red plants, and is budgeted from its runner reading](spec/2026-12-23-spec-TOOL-dMendedMail-8.md) | 1 | 1 | CLOSED | rev-2 | 2026-12-23 |
 | [TOOL-dMendedMail-9 — the node tick posts mail as this node, under a sender it declares](spec/2026-12-23-spec-TOOL-dMendedMail-9.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dMendedMail-10 — the act a post is made under joins its message id as the ninth field](spec/2026-12-23-spec-TOOL-dMendedMail-10.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
-| [TOOL-dMendedMail-13 — the pause row leaves every open state but `paused`](spec/2026-12-23-spec-TOOL-dMendedMail-13.md) | 2 | 1 | OPEN | rev-1 | 2026-12-23 |
+| [TOOL-dMendedMail-13 — the pause row leaves every open state but `paused`](spec/2026-12-23-spec-TOOL-dMendedMail-13.md) | 2 | 1 | INPROGRESS | rev-1 | 2026-12-23 |
 | [TOOL-dMendedMail-2 — the transition fixture renders its parent's edge region through one complete build dict](spec/2026-12-23-spec-TOOL-dMendedMail-2.md) | 2 | 1 | CLOSED | rev-2 | 2026-12-23 |
 | [TOOL-dMendedMail-11 — retired: the transition `notify-shape` plant already holds](spec/2026-12-23-spec-TOOL-dMendedMail-11.md) | 3 | 1 | WONTDO | rev-1 | 2026-12-23 |
 | [TOOL-dMendedMail-14 — the review fold's `at-bound` route ends the program, so the dispose and fold cycle is gone](spec/2026-12-23-spec-TOOL-dMendedMail-14.md) | 3 | 2 | OPEN | rev-1 | 2026-12-23 |
@@ -55,7 +55,7 @@ ids TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 
 | [TOOL-dMendedMail-6 — the termination pending list loses the seven rows its landed builds name, once units 12 to 15 bound what each row parks](spec/2026-12-23-spec-TOOL-dMendedMail-6.md) | 5 | 1 | OPEN | rev-2 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 52 bound to this build, across 3 record folder(s).
+Records: 54 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -88,7 +88,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-dMendedMail-9-4-builder.md`, `2026-12-23-prompt-TOOL-dMendedMail-9-3-prompt-writer.md` and 46 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-dMendedMail-9-4-builder.md`, `2026-12-23-prompt-TOOL-dMendedMail-9-3-prompt-writer.md` and 48 more under prompts/ |
 | deviation | `2026-12-23-build-TOOL-dMendedMail-7-deviation-2.md`, `2026-12-23-build-TOOL-dMendedMail-7-deviation-1.md` and 1 more under build/ |
 | logs | `2026-12-23-build-TOOL-dMendedMail-9-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/dMendedMail/card` |
