@@ -51,7 +51,7 @@ ids TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2
 | [TOOL-aSingleRefusal-2 — the red-fix limits are graded at the commit and at every push, and the close's bar is given the push base](spec/2026-12-23-spec-TOOL-aSingleRefusal-2.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 12 bound to this build, across 3 record folder(s).
+Records: 15 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -81,8 +81,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-23-prompt-TOOL-aSingleRefusal-2-2-builder.md`, `2026-12-23-prompt-TOOL-aSingleRefusal-2-1-prompt-writer.md` and 5 more under prompts/ |
-| deviation | `2026-12-23-build-TOOL-aSingleRefusal-1-deviation-2.md`, `2026-12-23-build-TOOL-aSingleRefusal-1-deviation-1.md` |
-| widen | `2026-12-23-build-TOOL-aSingleRefusal-1-widen-1.md` |
+| deviation | `2026-12-23-build-TOOL-aSingleRefusal-2-deviation-2.md`, `2026-12-23-build-TOOL-aSingleRefusal-2-deviation-1.md` and 2 more under build/ |
+| widen | `2026-12-23-build-TOOL-aSingleRefusal-2-widen-2.md`, `2026-12-23-build-TOOL-aSingleRefusal-1-widen-1.md` |
 | research | `2026-12-23-build-TOOL-aSingleRefusal-1-research-concept-tests.md`, `2026-12-23-build-TOOL-aSingleRefusal-1-concept-tests-instruments.md` |
 | card ref | `refs/gov/builds/aSingleRefusal/card` |
 <!-- /gen:build-routes -->

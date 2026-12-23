@@ -3766,4 +3766,67 @@ case "$ss_seen|$(grep -c 'scan\.1=secret-scan — pre-push' "$ss_log" 2>/dev/nul
   *) bad "TOOL-dWellOiledMachine-17 AC7 the value or an encoding of it appeared $ss_seen time(s) in the output or the run log" ;;
 esac
 
+# ---- TOOL-aSingleRefusal-2 AC4 AC5: THE RED-FIX LIMITS AT THE PUSH ---------------------------------------
+# A fixture carrying the memory-tree kit's python and four routed files on a landed main, pushed with the
+# block above's `run_ss_push`. The first `python3` on PATH is a wrapper that answers the resolver's probe with
+# its own path and logs each start's last arguments, so a clean push is read as having started no grader, and
+# the refused one as having. Red with the hook's block cut, and with its listing limited to the default branch.
+# WHAT THIS DOES NOT CHECK: an amend, which takes the path of the first arm.
+rl_mt=$(resolve_kit_dir "$_rkd_py" memory-tree routed_commits.py "$SRC/$KIT_REL") || exit 2
+rl="$tmp/rl"
+git init -q --template= --bare "$rl/remote.git"
+git init -q --template= "$rl/work"
+cd "$rl/work" || exit 2
+git config core.hooksPath "$tmp/hooks"
+mkdir -p .githooks "$KIT_REL/${rl_mt##*/}" src
+cp "$SRC/$rl_mt"/*.py "$KIT_REL/${rl_mt##*/}/"
+printf 'GOV_KITROOT=%s\n' "$KIT_REL" > .githooks/gate-env.sh
+printf 'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\nROUTED_PATHS="src/"\nROUTED_COMMIT_CUTOFF="2026-01-01"\n' > .memory-tree.conf
+for rl_f in a b c d; do echo 0 > "src/$rl_f.txt"; done
+git add -A >/dev/null 2>&1; git commit -q -m base; git branch -M main
+git remote add origin "$rl/remote.git"; git push -q --no-verify origin main
+rl_b=$(git rev-parse HEAD)
+mkdir "$rl/bin"; printf '#!/usr/bin/env bash\ncase "$*" in *sys.executable*) echo "9.9 $0"; exit ;; esac\nprintf "%%s\\n" "${@: -2}" >> "%s/starts"\nexec "%s" "$@"\n' \
+  "$rl" "$_rkd_py" > "$rl/bin/python3"; chmod +x "$rl/bin/python3"
+for rl_f in a b c d; do echo 1 > "src/$rl_f.txt"; done
+git commit -q -a -m "fix: four" -m "Red-fix: leg one"; rl_over=$(git rev-parse HEAD)
+git commit -q --allow-empty -m "a commit over it"
+for rl_ref in "$rl_over:refs/heads/over" HEAD:refs/heads/below; do
+  : > "$rl/starts"
+  run_ss_push "$rl_ref" PATH="$rl/bin:$PATH"
+  case "$SS_RC|$SS_TOK|$(git ls-remote origin "${rl_ref#*:}")|$(grep -c 'routed_commits\.py' "$rl/starts")|$SS_OUT" in
+    [1-9]*"|red-fix-limits||"[1-9]*"L1 size: 4 path(s), 8 line(s)"*)
+      ok "TOOL-aSingleRefusal-2 AC4 a fix over a limit is refused on ${rl_ref#*:} as red-fix-limits, and the branch is absent" ;;
+    *) bad "TOOL-aSingleRefusal-2 AC4 expected ${rl_ref#*:} refused as red-fix-limits, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
+  esac
+done
+git checkout -q --detach "$rl_b"; git commit -q --allow-empty -m "clean"
+for rl_ref in HEAD:refs/heads/clean :refs/heads/clean; do
+  : > "$rl/starts"
+  run_ss_push "$rl_ref" PATH="$rl/bin:$PATH"
+  case "$SS_RC|$(grep -c 'routed_commits\.py' "$rl/starts")|$SS_OUT" in
+    *"red-fix limits"*) bad "TOOL-aSingleRefusal-2 AC5 the push of $rl_ref printed a line of the limits check: $SS_OUT" ;;
+    "0|0|"*) ok "TOOL-aSingleRefusal-2 AC5 the push of $rl_ref, with no fix in it, lands and starts no grader" ;;
+    *) bad "TOOL-aSingleRefusal-2 AC5 expected $rl_ref to land with no grader started, got rc $SS_RC: $(<"$rl/starts") $SS_OUT" ;;
+  esac
+done
+echo 'import sys; sys.exit(2)' > "$KIT_REL/${rl_mt##*/}/routed_commits.py"
+run_ss_push "$rl_over:refs/heads/over" PATH="$rl/bin:$PATH"
+case "$SS_RC|$(git ls-remote origin refs/heads/over | cut -f1)|$(grep -c 'red-fix limits were NOT checked' <<< "$SS_OUT")" in
+  "0|$rl_over|1") ok "TOOL-aSingleRefusal-2 AC5 a verb that exits 2 is one line, and the push lands" ;;
+  *) bad "TOOL-aSingleRefusal-2 AC5 expected the push to land with one NOT checked line, got rc $SS_RC: $SS_OUT" ;;
+esac
+git checkout -q --detach "$rl_over"; git commit -q --amend -m "fix: four again" -m "Red-fix: leg one"
+rm -r "${KIT_REL:?}/${rl_mt##*/}"
+run_ss_push HEAD:refs/heads/again
+case "$SS_RC|$SS_OUT" in
+  "0|"*"no memory-tree kit under"*) ok "TOOL-aSingleRefusal-2 AC5 a kit that is gone is one line, and the push lands" ;;
+  *) bad "TOOL-aSingleRefusal-2 AC5 expected the push to land over a missing kit, got rc $SS_RC: $SS_OUT" ;;
+esac
+SS_OUT=$(bash "$tmp/hooks/pre-push" origin "$rl/remote.git" <<< "refs/heads/x ${rl_b//?/1} refs/heads/x ${rl_b//?/0}" 2>&1); SS_RC=$?
+case "$SS_RC|$SS_OUT" in
+  "0|"*"git log could not list what this push publishes (exit 128)"*) ok "TOOL-aSingleRefusal-2 AC5 a listing that fails is one line, and no refusal" ;;
+  *) bad "TOOL-aSingleRefusal-2 AC5 expected a failed listing to be one line, got rc $SS_RC: $SS_OUT" ;;
+esac
+
 [ "$fail" = 0 ] && { echo "pre-push.test: all cases ok"; exit 0; } || { echo "pre-push.test: FAILURES"; exit 1; }

@@ -73,8 +73,9 @@ still graded against the limits.
 
 The trailer is graded at the commit that writes it, too. Where a message holds a `Red-fix:` line,
 the `commit-msg` hook runs `routed_commits.py --red-fix-message` over it, asking the push's question
-of the message and the index. It grades only a message that names no unit and a commit where the
+of the message and the index. It grades the trailer's value only where the message names no unit and the
 index or HEAD's own change writes a path under `ROUTED_PATHS`, and reads the manifest the index holds.
+It grades [the limits](#the-limits) whether or not the message names a unit.
 A value that names no leg, such as `Red-fix: docs (the stale anchor)`, is refused, and the commit is
 not made:
 
@@ -93,7 +94,7 @@ routed-commits: red-fix message · neither the index nor HEAD's own change write
 ```
 
 The hook lets the commit through, and says so, where the kit or a python launcher is missing or the
-verb cannot run; the push still grades the trailer then. A message with no `Red-fix:` line starts no
+verb cannot run; the push still grades the fix then. A message with no `Red-fix:` line starts no
 python, and a merge's message is not graded at the commit.
 
 The grader finds the manifest by the conf key `LEG_MANIFEST` of `.memory-tree.conf`. With the key
@@ -132,7 +133,35 @@ that row alone. A spec's change is no spec edit when all of these hold:
 
 Any other generated region, and any other change under `spec/`, is refused as before.
 
-Grade one commit before you push it with
+### Where a fix over a limit is refused
+
+The commit and the push both refuse it, because no waiver excuses a commit once it is published. At the
+commit, the `commit-msg` hook grades what the commit adds to `HEAD`, and one refusal lists every limit it
+is over beside the trailer's own finding:
+
+```text
+routed-commits FAILED — this Red-fix commit is outside the inline lane's limits: L1 size: 4 path(s), 4 line(s); the bound is 3 and 69
+routed-commits: the limits read what this commit adds to HEAD; to make an earlier commit smaller, run `git reset --soft HEAD~1` and commit again
+```
+
+Git does not say that a commit is an amend. An amend that adds a little to an oversized commit passes
+there, and is refused at the push. An amend that takes much away can be refused there although the result
+would be inside the limits: reset as the second line says, then commit again.
+
+At the push, the `pre-push` hook grades each `Red-fix:` commit that no remote-tracking branch of your clone
+reaches yet, on every branch you push and before any bar runs. That covers an amend, a rebase, a
+cherry-pick and a commit made with `--no-verify`. Over a limit it prints the findings and refuses the push:
+
+```text
+pre-push: REFUSING — a Red-fix: commit this push would publish is over the inline lane's limits, and once it is published no waiver excuses it (TOOL-aSingleRefusal-2).
+```
+
+A fix it cannot grade, with the kit or python missing, is one line that says the limits were not checked,
+and the push goes on to its bar. An unattended close under `LANDER_MODE = in-place` hands its bar the same
+base the push will use, so a green close means what the push means. Under `primary` the push is the first to
+grade the range.
+
+Grade one commit yourself with
 `python tools/memory-tree/routed_commits.py --red-fix-limits <rev>`. It exits 0 inside the limits, <!-- usage: script:tools/memory-tree/routed_commits.py f60a87d3 -->
 1 over one, and 2 when `<rev>` names no commit or the commit carries no trailer:
 
@@ -351,9 +380,10 @@ With the key `off` the `--pay-leg` verb still runs its leg and writes its ledger
 `decision` rows. None of the three reads the key.
 
 The `commit-msg` hook's grading does not read the key either. With the key `off` it still prints
-its one `routed-commits` line for a message holding a `Red-fix:` line, and still refuses a value
-that names no leg. It refuses nothing the push would admit: with the key `off` the push refuses
-every pushed `Red-fix:` commit that names no unit.
+its `routed-commits` lines for a message holding a `Red-fix:` line, and still refuses a value that
+names no leg and a fix over a limit. It refuses no value the push would admit: with the key `off` the
+push refuses every pushed `Red-fix:` commit that names no unit. The `pre-push` hook's grading of the
+limits does not read the key.
 
 ## What it does not check
 
@@ -384,6 +414,8 @@ every pushed `Red-fix:` commit that names no unit.
   path-less commit should carry the trailer at all: nothing refuses it at commit time.
 - A leg manifest moved since a `Red-fix:` commit is looked for at the path `HEAD`'s conf names, and
   reads as absent.
-- The `commit-msg` hook's grading does not read the switch or the limits, which the push grades. It
-  does not see a merge's message, a commit made with `--no-verify`, a message whose comment character
-  is not `#`, or a cleanup mode that keeps comment lines.
+- The `commit-msg` hook's grading does not read the switch, which the push grades, or an amend against the
+  commit it replaces. It does not see a merge's message, a commit made with `--no-verify`, a message whose
+  comment character is not `#`, or a cleanup mode that keeps comment lines.
+- The `pre-push` hook's grading does not see a push made with `--no-verify` or a merge's own content. A fix
+  published where your clone has no remote-tracking branch is graded as new.
