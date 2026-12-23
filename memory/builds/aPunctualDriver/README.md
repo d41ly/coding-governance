@@ -56,7 +56,7 @@ ids TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aP
 | [TOOL-aPunctualDriver-6 — forked and deferred specs are named before the spec commit, and a deferred one is refused early](spec/2026-12-23-spec-TOOL-aPunctualDriver-6.md) | 6 | 2 | CLOSED | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 61 bound to this build, across 4 record folder(s).
+Records: 63 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -89,7 +89,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-aPunctualDriver-6-2-builder.md`, `2026-12-23-prompt-TOOL-aPunctualDriver-6-1-prompt-writer.md` and 30 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-aPunctualDriver-6-2-builder.md`, `2026-12-23-prompt-TOOL-aPunctualDriver-6-1-prompt-writer.md` and 32 more under prompts/ |
 | reviews | `2026-12-23-review-TOOL-aPunctualDriver-1-diff-review-round1.md` |
 | deviation | `2026-12-23-build-TOOL-aPunctualDriver-5-deviation-9.md`, `2026-12-23-build-TOOL-aPunctualDriver-4-deviation-8.md` and 8 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-aPunctualDriver-6-red-fix-1.md` |
