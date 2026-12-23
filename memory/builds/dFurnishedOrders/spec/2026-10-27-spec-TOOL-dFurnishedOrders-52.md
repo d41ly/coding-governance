@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-52 — the sixth spec audit's 26 minors: a `govkit selftest` row priced for the runs units 48 and 50 added, apply's problems read by their total, one strict receipt needle, a glob guard row named, every path token that reaches a home refused when malformed, an interrupt case that grades the whole kill, and the ledgers of units 43 and 47 to 49 read as they landed
 
-**Status:** DEFERRED · rev-5 · 2026-12-23 · node d · Tier-2 · base 84ab3c6f · streams tooling · order 29 · advances TOOL-dFurnishedOrders-21
+**Status:** INPROGRESS · rev-5 · 2026-12-23 · node d · Tier-2 · base 84ab3c6f · streams tooling · order 29 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 

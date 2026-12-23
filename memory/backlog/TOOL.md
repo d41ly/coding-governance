@@ -590,7 +590,7 @@ Cite ids, never line numbers.
 | [TOOL-dFreeFlow-18](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | THE DEVIATION JOIN'S EXCEPT HANDLERS ARE OUTSIDE THE ARMS GATE. The… |
 | [TOOL-dFreeFlow-19](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | A PROMPT THAT BRANCHES ON THE DIVERGENCE VALUE HAS NO ROW-PER-VALUE… |
 | [TOOL-dFreeFlow-20](../builds/dFreeFlow/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | the roles suite's arms 8 and 31 red on main and on dFreeFlow alike:… |
-| [TOOL-dFurnishedOrders-21](../builds/dFurnishedOrders/BACKLOG.md) | DEFERRED | MED | TOOL-dFurnishedOrders-52 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
+| [TOOL-dFurnishedOrders-21](../builds/dFurnishedOrders/BACKLOG.md) | INPROGRESS | MED | TOOL-dFurnishedOrders-52 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dFurnishedOrders-62](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | MED | — | 2026-11-22 | THE CODE SLOT HAS NO RECORD. TOOL-dFurnishedOrders-17 renders the work… |
 | [TOOL-dFurnishedOrders-64](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | THE BREAKER'S REFUSAL ANSWERS NO HANDED ROW.… |
 | [TOOL-dFurnishedOrders-65](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | a writer role handed a whole file as an excerpt cannot edit it:… |
