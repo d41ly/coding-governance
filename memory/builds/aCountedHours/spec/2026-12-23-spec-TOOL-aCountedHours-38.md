@@ -21,6 +21,7 @@
 | [2026-12-23-build-TOOL-aCountedHours-38-deviation-48.md](../build/2026-12-23-build-TOOL-aCountedHours-38-deviation-48.md) | deviation | — |
 | [2026-12-23-build-TOOL-aCountedHours-38-deviation-49.md](../build/2026-12-23-build-TOOL-aCountedHours-38-deviation-49.md) | deviation | — |
 | [2026-12-23-build-TOOL-aCountedHours-38-deviation-52.md](../build/2026-12-23-build-TOOL-aCountedHours-38-deviation-52.md) | deviation | — |
+| [2026-12-23-build-TOOL-aCountedHours-38-red-fix-10.md](../build/2026-12-23-build-TOOL-aCountedHours-38-red-fix-10.md) | red-fix | — |
 | [2026-12-23-build-TOOL-aCountedHours-38-red-fix-3.md](../build/2026-12-23-build-TOOL-aCountedHours-38-red-fix-3.md) | red-fix | — |
 | [2026-12-23-build-TOOL-aCountedHours-38-red-fix-5.md](../build/2026-12-23-build-TOOL-aCountedHours-38-red-fix-5.md) | red-fix | — |
 | [2026-12-23-build-TOOL-aCountedHours-38-red-fix-6.md](../build/2026-12-23-build-TOOL-aCountedHours-38-red-fix-6.md) | red-fix | — |
