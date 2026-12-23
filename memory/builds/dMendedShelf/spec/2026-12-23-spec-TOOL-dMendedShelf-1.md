@@ -11,6 +11,8 @@
 | [2026-12-23-build-TOOL-dMendedShelf-1-deviation-2.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-deviation-2.md) | deviation | — |
 | [2026-12-23-build-TOOL-dMendedShelf-1-deviation-24.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-deviation-24.md) | deviation | — |
 | [2026-12-23-build-TOOL-dMendedShelf-1-deviation-25.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-deviation-25.md) | deviation | — |
+| [2026-12-23-build-TOOL-dMendedShelf-1-deviation-26.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-deviation-26.md) | deviation | — |
+| [2026-12-23-build-TOOL-dMendedShelf-1-deviation-27.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-deviation-27.md) | deviation | — |
 | [2026-12-23-build-TOOL-dMendedShelf-1-deviation-3.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-deviation-3.md) | deviation | — |
 | [2026-12-23-build-TOOL-dMendedShelf-1-deviation-4.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-deviation-4.md) | deviation | — |
 | [2026-12-23-build-TOOL-dMendedShelf-1-widen-1.md](../build/2026-12-23-build-TOOL-dMendedShelf-1-widen-1.md) | widen | — |
