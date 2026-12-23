@@ -1,6 +1,6 @@
 # TOOL-aScopedCheck-1 — the citation check and the number arm read the files they are handed
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-9
+**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-9
 
 <!-- gen:spec-records -->
 
@@ -16,6 +16,8 @@
 | [2026-12-23-prompt-TOOL-aScopedCheck-1-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aScopedCheck-1-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aScopedCheck-1-4-builder.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-4-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-aScopedCheck-1-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-5-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aScopedCheck-1-6-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-6-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aScopedCheck-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-brief.md) | research | TOOL-aScopedCheck-2 TOOL-aScopedCheck-3 |
 
 <!-- /gen:spec-records -->
@@ -84,17 +86,22 @@ its readers, each of which takes it as an optional last parameter too.
 
 | Reader | With `files` |
 |---|---|
-| `read_file_line_rows`, `check_pins` | `read_git_grep` over the named files, with `--untracked` |
+| `read_file_line_rows`, `check_pins` | `read_git_grep` over the named files, with `--untracked` and `--no-exclude-standard` |
 | `read_section_rows` and `read_positional` | the same, over the named files ending `.md` |
 | `read_symbol_citations` | the named files ending `.md`, in place of `git ls-files` |
 | `check_symbols` | a cited file that is named in the same call counts as tracked, since one commit brings both |
-| `check_producers` | the query as today with `--untracked`, then its hits and the kept rows of the named files |
+| `check_producers` | the query as today with the same two flags, then its hits and the kept rows of the named files |
 | `check_positional` | the list's rows whose path is named, so a stale row of another file is not mentioned |
 
+- `--untracked` alone walks the folder under the ignore rules and passes over a tracked file they match, so naming such a
+  file would read as clean. `--no-exclude-standard` lifts those rules, and the resolver has already refused an ignored
+  file git does not track.
 - `read_git_grep` answers no hit where it is given no path. Its call always carries one exclusion, and git reads an
   exclusion alone as the whole tree. A call naming only a `.py` file would reach that through the section reader.
-- `read_line_commits` answers `{}` for a path `git ls-files` does not list. Its caller already reads a missing line as the
-  all-zero commit, which is graded. A failed blame of a tracked file stays a refusal. The check never touches the index.
+- `read_line_commits` runs blame first, and answers `{}` where it fails for a path `git ls-files` does not list. Asking the
+  listing first would start one more git process for each record the whole run blames. Its caller already reads a missing
+  line as the all-zero commit, which is graded. A failed blame of a tracked file stays a refusal. The check never touches
+  the index.
 - The `unarmed` line asks the whole list, not the narrowed one, or every clean file would print it.
 - The run opens with `tags: positional · <n> named file(s) read, and no other`, so its green is not taken for the tree's.
 - `main` takes `file` as a list. `pin` still wants exactly one. `seed`, `shrink`, `list` and `producers` given a file are a
@@ -141,8 +148,12 @@ by `python tools/roles/render_agents.py`.
 | Name | Cell |
 |---|---|
 | `resolve_named_files` | `py.function` |
+| `derive_named_rows` | `py.function` |
 | `positional-files`, a plant of `gov_tag.py` | none |
 | `named-files`, a plant of `writing_practice.py` | none |
+
+Both functions stand in `positional.py`. `derive_named_rows` keeps the rows of a keyed list whose path is named, and the
+reference list, the producer list and the facts list are each narrowed through it.
 
 ### Files touched (estimate)
 
@@ -184,7 +195,7 @@ The clone is a scratch clone under `%TEMP%` with a short path, holding the built
   Red when: a reader still reads the whole tree, or a stale row of the named file is dropped.
 - **AC2** — When the same plant, `positional-files`, names an untracked record under `memory/builds/` holding one file:line
   citation, the run exits 1 with that citation `unlisted`. The line is neither grandfathered nor a blame refusal.
-  Red when: the untracked file is not read, or `git blame` is asked for it.
+  Red when: the untracked file is not read, or the failed `git blame` of it is a refusal.
 - **AC3** — When `python tools/playbook/positional.py check no-such.md` runs it exits 2 and prints `tags: refused` with the
   name. With `tools/playbook` in its place, and with an ignored file, it does the same.
   Red when: a name nothing reads exits 0.
@@ -223,6 +234,11 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft, from `2026-12-23-prompt-TOOL-aScopedCheck-1-brief`.
+- rev-2 · 2026-12-23 · §4 The citation check · §4 Inventory · §6 AC2 · folds
+  `2026-12-23-build-TOOL-aScopedCheck-1-deviation-1`, `2026-12-23-build-TOOL-aScopedCheck-1-deviation-2` and
+  `2026-12-23-build-TOOL-aScopedCheck-1-deviation-3`: the grep over named files also carries `--no-exclude-standard`, the
+  inventory names `derive_named_rows`, and blame runs before the listing is asked, which the Red when of AC2 now says too.
+  No status, criterion label or criterion number moves.
 
 ## 10. Reuse audit
 
