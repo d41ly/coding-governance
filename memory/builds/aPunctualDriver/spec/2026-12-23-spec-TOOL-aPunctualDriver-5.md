@@ -1,6 +1,6 @@
 # TOOL-aPunctualDriver-5 — `--settle` takes a hand-off whose product is on main, though the record's own commit is not
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 5 · closes TOOL-aCountedHours-12
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 5 · closes TOOL-aCountedHours-12
 
 <!-- gen:spec-records -->
 

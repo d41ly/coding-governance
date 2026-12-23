@@ -17,6 +17,8 @@
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-4-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-5-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aPunctualDriver-4-6-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-6-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aPunctualDriver-4-7-builder.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-7-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-question.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-question.md) | research | TOOL-aPunctualDriver-5 |
 
 <!-- /gen:spec-records -->
