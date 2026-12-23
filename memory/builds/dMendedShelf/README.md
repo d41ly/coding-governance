@@ -69,12 +69,12 @@ ids TOOL-dMendedShelf-1 TOOL-dMendedShelf-2 TOOL-dMendedShelf-3 TOOL-dMendedShel
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dMendedShelf-1 — the shell-write scan reads comments, escapes and here-strings before it pairs quotes](spec/2026-12-23-spec-TOOL-dMendedShelf-1.md) | 1 | 2 | CLOSED | rev-3 | 2026-12-23 |
-| [TOOL-dMendedShelf-10 — the tier2-review prompts keep the tokens their readers join on, and the suite reaches its floor](spec/2026-12-23-spec-TOOL-dMendedShelf-10.md) | 1 | 2 | CLOSED | rev-3 | 2026-12-24 |
+| [TOOL-dMendedShelf-1 — the shell-write scan reads comments, escapes and here-strings before it pairs quotes](spec/2026-12-23-spec-TOOL-dMendedShelf-1.md) | 1 | 2 | CLOSED | rev-4 | 2026-12-24 |
+| [TOOL-dMendedShelf-10 — the tier2-review prompts keep the tokens their readers join on, and the suite reaches its floor](spec/2026-12-23-spec-TOOL-dMendedShelf-10.md) | 1 | 2 | CLOSED | rev-4 | 2026-12-24 |
 | [TOOL-dMendedShelf-11 — the foreign-prefix parity suite declares every row that runs whole](spec/2026-12-23-spec-TOOL-dMendedShelf-11.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
 | [TOOL-dMendedShelf-3 — the check-wiring self-test's red arms re-grounded on the shipped fragments and the receipt resolver](spec/2026-12-23-spec-TOOL-dMendedShelf-3.md) | 1 | 2 | CLOSED | rev-3 | 2026-12-23 |
 | [TOOL-dMendedShelf-4 — the govkit self-test's fragment-wiring fixture creates the directory it copies into](spec/2026-12-23-spec-TOOL-dMendedShelf-4.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
-| [TOOL-dMendedShelf-5 — a counted pin's upgrade step makes the home directory its seed needs](spec/2026-12-23-spec-TOOL-dMendedShelf-5.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
+| [TOOL-dMendedShelf-5 — a counted pin's upgrade step makes the home directory its seed needs](spec/2026-12-23-spec-TOOL-dMendedShelf-5.md) | 1 | 2 | CLOSED | rev-3 | 2026-12-24 |
 | [TOOL-dMendedShelf-6 — the map's JS comment strip reads strings, and the remedy arm reads the README rule as built](spec/2026-12-23-spec-TOOL-dMendedShelf-6.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
 | [TOOL-dMendedShelf-7 — the playbook pins fixture spells its kit paths through the derived prefix](spec/2026-12-23-spec-TOOL-dMendedShelf-7.md) | 1 | 2 | CLOSED | rev-3 | 2026-12-23 |
 | [TOOL-dMendedShelf-8 — the annotations and review-replay fixture repositories open on `main`](spec/2026-12-23-spec-TOOL-dMendedShelf-8.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |

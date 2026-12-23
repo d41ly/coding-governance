@@ -1,6 +1,6 @@
 # TOOL-dMendedShelf-1 — the shell-write scan reads comments, escapes and here-strings before it pairs quotes
 
-**Status:** CLOSED · rev-3 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-dBoundRoles-94
+**Status:** CLOSED · rev-4 · 2026-12-24 · node d · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-dBoundRoles-94
 
 <!-- gen:spec-records -->
 
@@ -105,7 +105,7 @@ original, as today. The table holds the rules.
 | `` ` `` outside quotes | a literal character | escapes the next character; a backtick before a newline is blanked, as today |
 | `'` | a run to the next `'`, no escape inside | a run to the next `'` not doubled as `''` |
 | `$'`, its `$` not itself escaped | an ANSI-C run to the next `'` no `\` escapes, so its `\'` closes nothing | no rule |
-| `"` | a run to the next `"`, `\` escaping inside | a run to the next `"` not doubled as `""` and not after a backtick |
+| `"` | a run to the next `"` no `\` escapes; a `$(` or backtick pair inside it is read by the walk to its own closer | a run to the next `"` not doubled as `""` and not after a backtick |
 | `#` at a word start | a comment to the end of the line | a comment to the end of the line |
 | `<#` | no rule | a block comment to the next `#>` |
 | `@'` or `@"` ending its line | no rule | a here-string body to a line opening `'@` or `"@` |
@@ -114,8 +114,21 @@ original, as today. The table holds the rules.
 | `((` or `$((` | an arithmetic span to its balancing `))`, where `<<` is a shift | no rule |
 
 A word start is the command's start, or a position after whitespace or one of `;&|()<>`, the class
-the comment blanking of `scanCommandHeads` reads today. A quote left open still takes the rest of the
-text, as today: a shell refuses to run such a command, so nothing the scan misses there is written.
+the comment blanking of `scanCommandHeads` reads today.
+
+A Bash `$(` or backtick pair inside a `"` run is read by the same walk to its own closer, so a
+heredoc, a comment, a here-string and an escape inside it are read as bash reads them, and a `"` it
+holds closes nothing outside. The whole run is still blanked, and a heredoc opened there is no entry
+of `bodies` (`tools/hooks/scratch-guard.js#readCommandWalk`). Eight SW94 scan rows and one SW94 body
+row of `tools/hooks/scratch-guard.test.sh` hold the family, PINNED to pass commit cbac46b375; the
+heredoc, comment and here-string rows are red at 6a242d2483.
+
+A quote left open still takes the rest of the text, and the walk still blanks it. The walk also
+reports `unread` when a substitution inside a `"` run, or the run holding one, is left open.
+`tools/hooks/scratch-guard.js#checkShellWrites` throws on it for a role agent, which main refuses
+through its `guard-threw.shell-arm` refusal, and the main loop is never judged by it. A shell refuses
+to run such a command, so the refusal costs no real write, while a misread close would hide every
+later write. One SW94 row holds it.
 
 The `$'` rule is the walk's reading of bash's ANSI-C quoting, read in
 `tools/hooks/scratch-guard.js#readCommandWalk`. One SW94 row of `tools/hooks/scratch-guard.test.sh`
@@ -214,7 +227,8 @@ keeps a copy of the BASE hook under the run's scratch for AC1's BASE column and 
   Red when: an opener inside quotes or an arithmetic span still opens a body.
 - **AC4** — When the replay probe feeds every recorded Bash and PowerShell command under
   `~/.claude/projects` through `checkCommand` of the BASE copy and of the edited hook, it prints 0
-  new throws and 0 commands refused at BASE and admitted by the edit. Each command it moves from
+  new throws. Each command it moves from refused to admitted was refused at BASE on a target that
+  BASE's misread close read out of a quoted string, which no shell writes. Each command it moves from
   admitted to refused is either admitted again under the temp root of the session that recorded it,
   or a write the shell makes outside every scratch root.
   The builder's replay of 2026-12-23 (PINNED) moved 6 of 684472 distinct recorded commands from
@@ -223,12 +237,26 @@ keeps a copy of the BASE hook under the run's scratch for AC1's BASE column and 
   older TEMP than the replaying session's.
   The other 4 stay refused (PINNED), the four writes §3 lists with their targets and the spellings
   that hid them at BASE.
-  Red when: the edit throws where BASE did not, admits a command BASE refuses, or refuses a command
-  BASE admits whose newly read target lies inside a scratch root of its recording session.
+  The closing fix's replay of 2026-12-23 (PINNED), over 689579 distinct recorded commands (PINNED),
+  with 0 new throws (PINNED), moves two more:
+  - 1 more stays refused (PINNED), admitted at BASE and at 6a242d2483: a run of the unattended bar
+    script redirected to /tmp/bar6.txt, after a `git commit -m "$(printf '%s\n' ...)"` whose
+    first inner quote closed the outer run at both. Bash reads the printf substitution as a command
+    of its own, and the target lies under no scratch root of any session.
+  - 1 moves from refused to admitted (PINNED): an `echo "...$(grep -c "in that run's record dir" ...)"`
+    then a `python -c "..."` whose body holds a single-quoted python literal, refused at BASE and at
+    6a242d2483 on the redirect target `/, left`. The `>` lies inside that literal inside the
+    double-quoted `-c` body, and BASE read it out when the grep substitution's inner quote closed the
+    outer echo run; the tip reads that text as quoted.
+  The two commands' full spellings are the records'
+  (`2026-12-23-build-TOOL-dMendedShelf-1-deviation-26`, `2026-12-23-build-TOOL-dMendedShelf-1-deviation-27`).
+  Red when: the edit throws where BASE did not, admits a command BASE refuses on a target the shell
+  itself writes, or refuses a command BASE admits whose newly read target lies inside a scratch root
+  of its recording session.
   cost: minutes over the node's transcripts.
   figure: the command count and the count of each verdict move are DERIVED at the run and printed
   beside the verdict; the counts above are PINNED to the builder's replay of 2026-12-23 at base
-  e0f261ed.
+  e0f261ed and to the closing fix's replay of 2026-12-23.
 - **AC5** — When `grep -c "SW94" tools/hooks/scratch-guard.test.sh` runs, it prints at least the count of
   §4's probe rows, one row per spelling.
   Red when: a spelling of the table has no row.
@@ -256,6 +284,9 @@ none
 - rev-3 · 2026-12-23 · §4 Files touched · §4 The walk · AC4 · folds
   `2026-12-23-build-TOOL-dMendedShelf-1-deviation-1`, `2026-12-23-build-TOOL-dMendedShelf-1-deviation-2`,
   `2026-12-23-build-TOOL-dMendedShelf-1-deviation-3` and `2026-12-23-build-TOOL-dMendedShelf-1-deviation-4`.
+- rev-4 · 2026-12-24 · §4 The walk · AC4 · folds
+  `2026-12-23-build-TOOL-dMendedShelf-1-deviation-24`, `2026-12-23-build-TOOL-dMendedShelf-1-deviation-25`,
+  `2026-12-23-build-TOOL-dMendedShelf-1-deviation-26` and `2026-12-23-build-TOOL-dMendedShelf-1-deviation-27`.
 
 ## 10. Reuse audit
 
