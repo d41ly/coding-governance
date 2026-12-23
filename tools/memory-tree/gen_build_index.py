@@ -1175,8 +1175,8 @@ def cmd_print_bindings(root: str, conf: dict, resolve=None) -> int:
     return 0
 
 
-#: The `status:` value both scaffolds write, `render_new_build_readme` and `render_placed_build_readme`
-#: (TOOL-dSteadyHold-3). Beside a parseable spec header it is retired, never refused: `derive_status`
+#: The `status:` value both scaffolds write, `render_new_build_readme` and `render_placed_build_readme`,
+#: each reading it here, so the value written and the value retired are one spelling (TOOL-dSteadyHold-3). Beside a parseable spec header it is retired, never refused: `derive_status`
 #: derives past it and `remove_front_matter_status` takes the line out under `plan`. Any other typed
 #: value there is an author's declaration contradicting the specs, and stays a refusal.
 SCAFFOLD_STATUS = "OPEN"
@@ -5409,7 +5409,7 @@ def render_new_build_readme(slug: str, ids: list, opened: str, at: str, grammar:
         f"slug-grammar: {grammar}",
         f"opened: {opened}",
         "ids:",
-        "status: OPEN",
+        f"status: {SCAFFOLD_STATUS}",
         f"authorized-by: {AUTHORIZED_BY_SLUG}",
         f"{ASKS_KEY}: {_render_id_ranges(ids)}",
         *([f"caused-by: {caused_by}"] if caused_by else []),
@@ -5671,7 +5671,7 @@ def render_placed_build_readme(slug: str, args: dict, opened: str, grammar: str)
     types no derived key (TOOL-dTotalRecall-4 S3): a patch's roster derives from its `parents:`, a
     repeat's from the conf's first `FAMILIES` pair."""
     key = args["request"]
-    head = ["---", f"slug: {slug}", f"slug-grammar: {grammar}", f"opened: {opened}", "ids:", "status: OPEN",
+    head = ["---", f"slug: {slug}", f"slug-grammar: {grammar}", f"opened: {opened}", "ids:", f"status: {SCAFFOLD_STATUS}",
             f"caused-by: {key}"]   # TOOL-dWellOiledMachine-27 S5: the claim's content key, its request
     if args["origin"]:
         head.append(f"parents: {args['origin']}")
