@@ -1,6 +1,6 @@
 # TOOL-dSteadyHold-11 — the closing review's nine medium and low items closed, batched
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling+kickoff
+**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling+kickoff
 
 <!-- gen:spec-records -->
 
@@ -12,6 +12,7 @@
 | [2026-12-23-prompt-TOOL-dSteadyHold-11-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-11-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dSteadyHold-11-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-11-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dSteadyHold-11-brief.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-11-brief.md) | research | — |
+| [2026-12-23-prompt-TOOL-dSteadyHold-11-fold.md](../prompts/2026-12-23-prompt-TOOL-dSteadyHold-11-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -323,14 +324,18 @@ on are owed by the guards §4's files touched trip. A held suite runs only on th
 `slow suites:`, and until then it is named owed. So each arm below is observed RED, then GREEN, by a direct
 call of that arm over a scratch copy.
 
-New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 · the exemption put back in `extract_card_tokens` · none
+The three arms of the manifest-check suite add eleven rows to it. Its floor rises by those rows, from 508 to
+519, PINNED at 0b8eff07 (`skills/session-kickoff/manifest-check.test.sh#FLOOR_ASSERTIONS`). Under an unraised
+floor the arms could be deleted with the suite still green.
+
+New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 · the exemption put back in `extract_card_tokens` · FLOOR_ASSERTIONS, by the six rows the arm adds
 New arm: tools/drift-audit/selftest.py · covers AC3 · the six file entries put back in a scratch copy's manifest · CHECK_FLOOR, by the checks the arm adds
 New arm: tools/drift-audit/selftest.py · covers AC4 · the `except (SyntaxError, ValueError)` branch removed, then the search by bytes alone · CHECK_FLOOR, by the checks the arm adds
 New arm: tools/runlog/selftest.py · covers AC5 · the wall clause removed from `check_record_times` · ASSERTION_FLOOR, by the checks the arm adds
 New arm: tools/memory-tree/gen_build_index.py · covers AC6 · the remover's match on `status:` restored, then its refusal removed · none
 New arm: tools/memory-tree/gen_build_index.py · covers AC7 · the exit-1 reading of `git rev-parse` restored · none
-New arm: skills/session-kickoff/manifest-check.test.sh · covers AC8 · the count left out of the refusal · none
-New arm: skills/session-kickoff/manifest-check.test.sh · covers AC9 · each word dropped from `CARD_OUTSIDE_CELLS`, one at a time · none
+New arm: skills/session-kickoff/manifest-check.test.sh · covers AC8 · the count left out of the refusal · FLOOR_ASSERTIONS, by the two rows the arm adds
+New arm: skills/session-kickoff/manifest-check.test.sh · covers AC9 · each word dropped from `CARD_OUTSIDE_CELLS`, one at a time · FLOOR_ASSERTIONS, by the three rows the arm adds
 
 ## 8. Open questions
 
@@ -339,6 +344,9 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft, from the closing review's nine items and the code at 02478d2e.
+- rev-2 · 2026-12-23 · §7 · the fold of `2026-12-23-prompt-TOOL-dSteadyHold-11-fold`, folding
+  `2026-12-23-build-TOOL-dSteadyHold-11-deviation-45` (the manifest-check suite's floor rises by the
+  eleven rows its three arms add, and each of their `New arm:` lines names that floor).
 
 ## 10. Reuse audit
 
