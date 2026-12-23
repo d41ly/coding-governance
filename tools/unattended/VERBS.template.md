@@ -37,7 +37,8 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   written, while an owner gate at that exit reads `held` in the loop kit's breakpoint list, or while
   that kit's phase map refuses either phase; the refusal names the gate and the act that releases it,
   as at `--close`. Where the loop kit does not resolve, nothing is read and the move goes on.
-  While the owner attends, by `handoff.py owner-question`, each held gate is also written as a `decision` row
+  While the owner attends, by `handoff.py owner-question` asked with the run's session and lease start, each held
+  gate is also written as a `decision` row
   ending ` · asked live · withheld policy`, and `owner question — asked live · <item tag> · owner-gate` prints
   before the refusal: put the question to the owner now. Their disposition record naming the tag releases the
   gate, never an answer the run writes.
@@ -47,7 +48,8 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   about a run. **A fork is recorded THROUGH THE VERB, and the run continues.** Not noted in prose,
   not left for the wrap-up to notice: `--park` is what a gate reads. The classes, and what each
   withholds, are the closed list under the protocol's "What still waits for the owner"; every other
-  fork is picked. While the owner attends, a park is held for them: `--pick` is refused, neither flag writes
+  fork is picked. While the owner attends, the same door asked with the run's lease start, a park is held
+  for them: `--pick` is refused, neither flag writes
   the row ` · withheld policy`, and `--withheld <class>` is admitted as always. An open row that holds a unit never ends the build in a hand-off: the run files an
   ask, defers that unit against it by `--rescope --act defer`, and lands the rest, also where EVERY
   remaining unit waits on such a row. A held unit the carry-forward term cannot carry takes the
@@ -332,7 +334,8 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   A declared path that an effective generated output covers, a kit's `[[generated]]` row or a `GENERATED_INDEXES` pair, is left out of that comparison on either side, because every pass may rewrite one and `--check-commit` admits it undeclared; the call names its own such paths in one stderr note, and its row still records them and the generator pairing still reads them.
   A pass of a unit whose spec is CLOSED or WONTDO is not a sibling: it reserves nothing, and a later pass for such a unit reserves its paths only once its spec is set back to INPROGRESS. A pass of a deferred unit, whose spec reads DEFERRED and whose latest rescope defer row follows every dispatch row naming it, is not a sibling either, until the unit is dispatched again.
   A unit whose spec grades FORKED is refused at check 49, `run.on-owner-question` naming the next act. While the
-  owner attends, by `handoff.py owner-question`, that act is theirs whatever the key reads: each open F-item is
+  owner attends, by `handoff.py owner-question` asked with the run's session and lease start,
+  that act is theirs whatever the key reads: each open F-item is
   written as a `decision` row on `<unit>#<F-id>` ending ` · asked live · withheld policy`, never twice, and
   `owner question — asked live · <unit>#<F-id> · fork` prints before the refusal. Put the question to the owner
   now, write their answer in the F-item as its mark, `RESOLVED (owner, <date>)`, and dispatch again.

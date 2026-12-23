@@ -20667,8 +20667,12 @@ check_unit_spec() { # unit -> 0, or 1 after check 49 (86 from load_fork_cutoff);
 # its first ` · ` is in the closed set, and what follows is OQ_SOURCE, why the owner attends or is away, which the
 # door derives for the build named here (TOOL-dFurnishedOrders-16 S4); anything else, a refusal included, returns
 # 1 with the door's words in OQ_VALUE. Called directly, never in a substitution, so both are kept.
+# TOOL-dFurnishedOrders-27 S1 S3 - THE RUN'S WINDOW GOES WITH EVERY QUESTION, attached here so no caller can ask
+# without it: the run's own session and lease start, from the slug's run-state file, so the prompt that launched the
+# run is not read as the owner attending. A value the file does not carry leaves its flag off and is named on stderr,
+# since `render_park_clause`'s callers capture its stdout. Moves `_runmd` and `_fact`.
 read_owner_question() { # kind · slug -> OQ_VALUE: resolve|park-item|park-build|stop-run|owner, OQ_SOURCE; 1 with the refusal in OQ_VALUE
-  local py d out _oq_ln
+  local py d out _oq_ln _oq_key
   OQ_VALUE=""; OQ_SOURCE=""
   if ! py=$(resolve_python 2>/dev/null) || [ -z "$py" ] \
      || ! d=$(resolve_kit_dir "$py" roles handoff.py "$KIT_DIR" 2>/dev/null) || [ -z "$d" ]; then
@@ -20676,7 +20680,17 @@ read_owner_question() { # kind · slug -> OQ_VALUE: resolve|park-item|park-build
     OQ_VALUE=resolve; return 0
   fi
   [ -f "$d/handoff.py" ] || d="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$d"
-  if ! out=$("$py" -B "$d/handoff.py" owner-question --kind "$1" "--build=$2" 2>&1); then
+  runmd_of "$2" >/dev/null
+  set -- owner-question --kind "$1" "--build=$2"
+  for _oq_key in session lease-utc; do
+    fact "$_runmd" "$_oq_key" >/dev/null
+    case "$_oq_key:$_fact" in
+      *:|*:absent) echo "owner question — no run window: $_oq_key absent" >&2 ;;
+      session:*) set -- "$@" "--session=$_fact" ;;
+      *) set -- "$@" "--since=$_fact" ;;
+    esac
+  done
+  if ! out=$("$py" -B "$d/handoff.py" "$@" 2>&1); then
     OQ_VALUE=${out//$'\r'/}; OQ_VALUE=${OQ_VALUE//$'\n'/ }; return 1
   fi
   out=${out//$'\r'/}

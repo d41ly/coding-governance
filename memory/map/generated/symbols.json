@@ -34953,6 +34953,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "read_held_gates",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "read_held_git",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"

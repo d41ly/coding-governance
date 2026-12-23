@@ -9391,6 +9391,8 @@ git update-ref refs/remotes/origin/main "$BASE"
 # it, held once so no line spells a kit path.
 _fk_home=roles; _fk_c=$(mktemp -d); git init -q "$_fk_c"; mkdir -p "$_fk_c/u" "$_fk_c/$_fk_home"
 cp "$HERE/unattended.sh" "$HERE/lib-unattended.sh" "$_fk_c/u/"
+# ...and its memory-tree kit, whose slug grammar every verb below reads first (TOOL-dFurnishedOrders-27)
+mkdir "$_fk_c/$MT_KIT"; cp "$HERE/../$MT_KIT/"*.py "$_fk_c/$MT_KIT/"
 run_stub_dispatch() { # the stub reader's one line of Python, or nothing for no roles kit -> the copy's output
   if [ -n "${1:-}" ]; then printf '%s\n' "$1" > "$_fk_c/$_fk_home/handoff.py"; else rm -f "$_fk_c/$_fk_home/handoff.py"; fi
   run_main_at_head bash "$_fk_c/u/unattended.sh" --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh 2>&1
@@ -9407,7 +9409,7 @@ done
 # ---- form parks, the reader not being asked then. The record is put back after, and `o` is left holding the
 # ---- refused dispatch the `miss` below reads.
 _sf8_keep=$(git hash-object -w memory/builds/tRun/RUN.md)
-_sf8_o=$( ( . "$_fk_c/u/unattended.sh" && render_park_clause tRun ) 2>&1 )
+_sf8_o=$( ( . "$_fk_c/u/unattended.sh" && load_driver_conf && render_park_clause tRun ) 2>&1 )
 hit "$_sf8_o" "--park tRun --item <the question> --reason <why> --withheld <class>, the one form --park admits while the reader of run.on-owner-question refuses; --pick, or neither flag, waits on its answer: stub: the reader is away"
 run_main_at_head bash "$_fk_c/u/unattended.sh" --park tRun --item sf8c --reason r --withheld safety >/dev/null 2>&1
 hit "$(tail -n 1 memory/builds/tRun/RUN.md)" " decision · item sf8c · reason r · withheld safety"
@@ -9424,6 +9426,40 @@ o=$(run_stub_dispatch)
 hit "$o" "unattended: NOTE - no roles kit resolves beside this kit, so run.on-owner-question takes its catalogue default"
 hit "$o" "run.on-owner-question answers resolve: resolve each open F-item by principle.p18"
 same "fork hold: the stubbed owner answer alone held a row" "$(measure_decision_rows)" "$((_fk0 + 3))"
+# ---- TOOL-dFurnishedOrders-27 AC1 AC2 AC3 - THE RUN'S WINDOW, over a stub that records its argv and answers `owner`:
+# ---- a FORKED dispatch, a gated phase, a pick and a rendered clause each ask with the session and the lease start of
+# ---- the record. A record with no `lease-utc` leaves `--since` off and says so on stderr alone, never in the row or
+# ---- the clause. The failing case, owed at the close: the door called inline in `check_phase_gates` with no window.
+# ---- WHAT IT DOES NOT CHECK: what the door answers for a window, which the roles kit's own suite holds.
+_wn_keep=$(git hash-object -w memory/builds/tRun/RUN.md); _wn_log="$_fk_c/argv"
+_wn_stub='import os, sys; open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "argv"), "w").write(" ".join(sys.argv[1:])); sys.stdout.buffer.write("owner \u00b7 stub\n".encode("utf-8"))'
+add_facts memory/builds/tRun/RUN.md "$(printf 'session: S\nlease-utc: 2026-08-20T00:00:00Z')"
+o=$(run_stub_dispatch "$_wn_stub")
+hit "$o" "run.on-owner-question answers owner, so the owner decides ARCH-tRun-1's F1"
+miss "$o" "no run window"
+same "window: a FORKED dispatch asks with it" "$(cat "$_wn_log")" "owner-question --kind fork --build=tRun --session=S --since=2026-08-20T00:00:00Z"
+rm -f "$_wn_log"
+( . "$_fk_c/u/unattended.sh" && load_driver_conf && run_loop_verb() { _bd_rc=0; _bd_why="x · crosses item.design.exit"; } && read_held_gates() { _og_why="held at item.design.exit"; _og_tags="item.design.exit"; } \
+  && check_phase_gates tRun SPECCING BUILDING ) >/dev/null 2>&1
+same "window: a gated phase asks with it" "$(cat "$_wn_log")" "owner-question --kind owner-gate --build=tRun --session=S --since=2026-08-20T00:00:00Z"
+rm -f "$_wn_log"
+hit "$(run_main_at_head bash "$_fk_c/u/unattended.sh" --park tRun --item q --reason r --pick x 2>&1)" "others-work: run.on-owner-question answers owner, so the owner decides"
+same "window: a pick asks with it" "$(cat "$_wn_log")" "owner-question --kind fork --build=tRun --session=S --since=2026-08-20T00:00:00Z"
+rm -f "$_wn_log"
+( . "$_fk_c/u/unattended.sh" && load_driver_conf && render_park_clause tRun ) >/dev/null 2>&1
+same "window: a rendered clause asks with it" "$(cat "$_wn_log")" "owner-question --kind fork --build=tRun --session=S --since=2026-08-20T00:00:00Z"
+git cat-file blob "$_wn_keep" > memory/builds/tRun/RUN.md; git add memory/builds/tRun/RUN.md
+add_facts memory/builds/tRun/RUN.md "session: S"; rm -f "$_wn_log"
+o=$(run_stub_dispatch "$_wn_stub")
+hit "$o" "owner question — no run window: lease-utc absent"
+miss "$o" "no run window: session absent"
+same "window: a record with no lease start passes no --since" "$(cat "$_wn_log")" "owner-question --kind fork --build=tRun --session=S"
+miss "$(tail -n 1 memory/builds/tRun/RUN.md)" "no run window"
+_wn_o=$( ( . "$_fk_c/u/unattended.sh" && load_driver_conf && render_park_clause tRun ) 2>"$_wn_log.err" )
+hit "$_wn_o" "--park tRun --item <the question>"
+miss "$_wn_o" "no run window"
+hit "$(cat "$_wn_log.err")" "owner question — no run window: lease-utc absent"
+git cat-file blob "$_wn_keep" > memory/builds/tRun/RUN.md; git add memory/builds/tRun/RUN.md
 rm -rf "$_fk_c"
 # ---- TOOL-dFurnishedOrders-16 AC4 AC7 - ASKED LIVE. The same open fork under `attendance = "announce"`, then under the
 # ---- default posture with an owner's turn newest: through the real door each dispatch holds F1 as one row, asks it live
