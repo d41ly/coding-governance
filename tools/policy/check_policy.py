@@ -3149,8 +3149,9 @@ def run_mirror_landed(name):
     over a link from outside the repository to its kit directory reads it fresh, and the primary's over
     the worktree reads it stale once the store alone is changed and pushed. `mirror-landed-once`
     (TOOL-aSharedAnswer-1): one node process reads two keys and calls `readLandedRevision` over a stale L,
-    then over a clone holding an earlier L whose first lookup is refused: the shim's `landed` starts once
-    for the repository and twice for the clone, and each answer names its own repository's L.
+    then over a linked worktree of the repository, then over a clone holding an earlier L whose first
+    lookup is refused: the shim's `landed` starts once for the repository, once for the worktree's own
+    top and twice for the clone, and each answer names its own repository's L.
     A failed git step is a WRONG naming the step."""
     rows = policy.load_catalogue(KIT)
     repo, kit, bare = build_landed_repo(rows)
@@ -3402,12 +3403,14 @@ def run_mirror_landed(name):
             scratch.append(clone)
             run_fixture_git(repo, "clone", "-q", "-b", "main", str(bare), str(clone / "c"))
             at = set_landed(repo, "last-valid", 3, True)
-            tops = [run_fixture_git(d, "rev-parse", "--show-toplevel").strip() for d in (repo, clone / "c")]
+            tree = repo / ".claude" / "worktrees" / "w"  # after the last set_landed, whose add -A would stage it
+            run_fixture_git(repo, "worktree", "add", "-q", "--detach", str(tree))
+            tops = [run_fixture_git(d, "rev-parse", "--show-toplevel").strip() for d in (repo, clone / "c", tree)]
             planted, out = "policy: refused · planted", []
             script = """
 const cp = require("child_process"), path = require("path");
-const [reader, repo, clone, planted, agents] = process.argv.slice(1);
-const real = cp.spawnSync, starts = { [path.resolve(repo)]: 0, [path.resolve(clone)]: 0 };
+const [reader, repo, clone, tree, planted, agents] = process.argv.slice(1);
+const real = cp.spawnSync, starts = Object.fromEntries([repo, clone, tree].map((t) => [path.resolve(t), 0]));
 cp.spawnSync = (cmd, args, opts) => {
   if (!Array.isArray(args) || args[1] !== "landed") return real(cmd, args, opts);
   const top = path.resolve(opts.cwd);
@@ -3418,10 +3421,11 @@ cp.spawnSync = (cmd, args, opts) => {
 const { readPolicy, readLandedRevision } = require(reader);
 const reasons = [agents, "budgets.enforce"].map((key) => readPolicy(key, { repo }).reason);
 const landed = readLandedRevision(path.resolve(repo));
+const linked = readLandedRevision(tree);
 let refusal = "";
 try { readLandedRevision(clone); } catch (e) { refusal = e.message; }
 const other = readPolicy(agents, { repo: clone });
-console.log(JSON.stringify({ reasons, landed, refusal, other, starts: Object.values(starts) }));
+console.log(JSON.stringify({ reasons, landed, linked, refusal, other, starts: Object.values(starts) }));
 """
             checks.append(check_run("one process over both repositories", "node -e over policy-mirror.js",
                                     ["node", "-e", script, str(kit / "policy-mirror.js"), *tops, planted, AGENTS_KEY],
@@ -3433,7 +3437,10 @@ console.log(JSON.stringify({ reasons, landed, refusal, other, starts: Object.val
             starts, reasons, other = got.get("starts"), got.get("reasons") or [], got.get("other") or {}
             checks += [
                 ("two keys and one native-path call", "policy-shim.sh landed started once",
-                 bool(starts) and starts[0] == 1, f"starts, the repository then the clone: {starts}"),
+                 bool(starts) and starts[0] == 1, f"starts, the repository, the clone, the worktree: {starts}"),
+                ("a linked worktree, its own top", "policy-shim.sh landed started once, at the repository's L",
+                 bool(starts) and starts[2] == 1 and got.get("linked", "").startswith(at),
+                 f"L {at} · starts {starts} · {got.get('linked')}"),
                 ("the kept revision is stale", "both reasons open `mirror stale at` its L", len(reasons) == 2
                  and all(r.startswith(f"mirror stale at {at}; ") for r in reasons)
                  and got.get("landed", "").startswith(at), f"L {at} · {reasons}"),

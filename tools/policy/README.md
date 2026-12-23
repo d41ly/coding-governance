@@ -801,8 +801,9 @@ from the worktree over the primary, both fresh, then from a separate clone, `mir
 the primary over a link outside the repository to its kit directory, fresh, and from the primary once
 the preset store alone has landed a change, `mirror stale at` (TOOL-aKindredCheckout-1);
 `mirror-landed-once` reads two keys and calls `readLandedRevision` in one process over a stale L, then
-reads a clone holding an earlier L whose first lookup is refused: the shim's `landed` must start once
-for the first and again after the refusal, each answer naming its own L (TOOL-aSharedAnswer-1). Every
+calls it over a linked worktree of the same repository, then reads a clone holding an earlier L whose
+first lookup is refused: the shim's `landed` must start once for the first, once for the worktree's own
+top and again after the refusal, each answer naming its own L (TOOL-aSharedAnswer-1). Every
 other outcome case must leave `arm_mirror_landed` green. `mirror-landed-parity` runs the shim's
 `landed` beside `derive_landed_revision` in six states, with two remotes and `GOV_REMOTE`, two
 without, one, none, none on `master`, and one on `master` with no remote HEAD: the same sha, or both
