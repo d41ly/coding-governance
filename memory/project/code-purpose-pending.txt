@@ -3250,7 +3250,6 @@ tools/playbook/writing_practice.py::derive_facts_path	none	1	a052fc6b1c3de8f630a
 tools/playbook/writing_practice.py::derive_text_lines	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/writing_practice.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/writing_practice.py::read_doors	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/playbook/writing_practice.py::read_fact_rows	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/writing_practice.py::remove_tree.set_writable	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/writing_practice.py::run_arm	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/writing_practice.py::run_check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
