@@ -2,7 +2,7 @@
 slug: dPinnedCorpus
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-23
-ids: TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 TOOL-dPinnedCorpus-3 TOOL-dPinnedCorpus-4
+ids: TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 TOOL-dPinnedCorpus-3 TOOL-dPinnedCorpus-4 TOOL-dPinnedCorpus-5
 authorized-by: slug
 asks: TOOL-dCalibratedLens-50 TOOL-dEasedEffort-3 TOOL-dGroundRules-100
 caused-by: d5b2070e-2545-46b6-b812-bb982e695a94
@@ -36,7 +36,7 @@ The three asks were filed on earlier reds than the ones this build fixes. TOOL-d
 
 <!-- gen:build-index -->
 **Build status:** INPROGRESS · 4 unit(s) · node d · opened 2026-12-23 · streams tooling
-ids TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 TOOL-dPinnedCorpus-3 TOOL-dPinnedCorpus-4
+ids TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 TOOL-dPinnedCorpus-3 TOOL-dPinnedCorpus-4 TOOL-dPinnedCorpus-5
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -47,7 +47,7 @@ ids TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 TOOL-dPinnedCorpus-3 TOOL-dPinnedC
 | [TOOL-dPinnedCorpus-4 — the round-1 diff review's two minors: the docstring's stale arm count, and the three asks' filed reds attributed](spec/2026-12-23-spec-TOOL-dPinnedCorpus-4.md) | — | 1 | INPROGRESS | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 25 bound to this build, across 4 record folder(s).
+Records: 28 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -71,10 +71,11 @@ Ids whose spec moved past its audited revision: none — 0 of 4 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-dPinnedCorpus-4-2-spec-writer.md`, `2026-12-23-prompt-TOOL-dPinnedCorpus-4-1-prompt-writer.md` and 15 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-dPinnedCorpus-4-4-builder.md`, `2026-12-23-prompt-TOOL-dPinnedCorpus-4-3-prompt-writer.md` and 17 more under prompts/ |
 | reviews | `2026-12-23-review-TOOL-dPinnedCorpus-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-2.md`, `2026-12-23-build-TOOL-dPinnedCorpus-2-deviation-1.md` |
 | research | `2026-12-23-build-TOOL-dPinnedCorpus-2-baseline-probe.md` |
-| logs | `2026-12-23-build-TOOL-dPinnedCorpus-3-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-dPinnedCorpus-2-1-acceptance-ledger.md` and 2 more under build/ |
+| logs | `2026-12-23-build-TOOL-dPinnedCorpus-4-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-dPinnedCorpus-3-1-acceptance-ledger.md` and 3 more under build/ |
+| open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/dPinnedCorpus/card` |
 <!-- /gen:build-routes -->
