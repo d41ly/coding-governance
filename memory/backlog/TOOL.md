@@ -69,7 +69,7 @@ Cite ids, never line numbers.
 | [TOOL-aCollapsedScan-11](../builds/aCollapsedScan/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-26 | a kit.toml gate-leg descriptor cannot express a guard on a SIBLING kit,… |
 | [TOOL-aCollapsedScan-12](../builds/aCollapsedScan/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-26 | tools/govkit/govkit.py's repo_root() walks its ancestors for… |
 | [TOOL-aCountedHours-1](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | FIND WHERE THE HOURS OF dWellOiledMachine AND dLinkedLibrary WENT, and… |
-| [TOOL-aCountedHours-5](../builds/aCountedHours/BACKLOG.md) | SPECCED | HIGH | TOOL-aSingleRefusal-1 | 2026-12-22 | ONE PREFLIGHT THAT PRINTS EVERY COMMIT REFUSAL AT ONCE and renders the… |
+| [TOOL-aCountedHours-5](../builds/aCountedHours/BACKLOG.md) | INPROGRESS | HIGH | TOOL-aSingleRefusal-1 | 2026-12-22 | ONE PREFLIGHT THAT PRINTS EVERY COMMIT REFUSAL AT ONCE and renders the… |
 | [TOOL-aCountedHours-6](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | ONE RECORDS COMMIT PER UNIT. L made 5.7 commits per unit and W 2.9,… |
 | [TOOL-aCountedHours-7](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | LET --dispatch WRITE THE ORIENTATION CARD for the unit it admits |
 | [TOOL-aCountedHours-8](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | RENEW THE CLAIM INSIDE --wake when the claim is the only reason a tick… |

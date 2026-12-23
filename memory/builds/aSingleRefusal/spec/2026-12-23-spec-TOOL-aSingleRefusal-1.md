@@ -1,12 +1,15 @@
 # TOOL-aSingleRefusal-1 — a commit is refused once, with every fault in one last list, and its map and index are rendered into it
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node a · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aCountedHours-5
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aCountedHours-5
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-23-build-TOOL-aSingleRefusal-1-deviation-1.md](../build/2026-12-23-build-TOOL-aSingleRefusal-1-deviation-1.md) | deviation | — |
+| [2026-12-23-build-TOOL-aSingleRefusal-1-deviation-2.md](../build/2026-12-23-build-TOOL-aSingleRefusal-1-deviation-2.md) | deviation | — |
 | [2026-12-23-build-TOOL-aSingleRefusal-1-research-concept-tests.md](../build/2026-12-23-build-TOOL-aSingleRefusal-1-research-concept-tests.md) | research | TOOL-aSingleRefusal-2 |
+| [2026-12-23-build-TOOL-aSingleRefusal-1-widen-1.md](../build/2026-12-23-build-TOOL-aSingleRefusal-1-widen-1.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aSingleRefusal-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aSingleRefusal-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aSingleRefusal-1-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aSingleRefusal-1-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aSingleRefusal-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aSingleRefusal-1-brief.md) | research | TOOL-aSingleRefusal-2 |

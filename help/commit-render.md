@@ -1,11 +1,11 @@
 # The commit render
 
-**What it is.** A commit that stages a memory change without re-rendering the build index is
-refused by the memory hygiene leg's check 9, and the usual remedy is to run the generator's
-`--write`, stage what it wrote and commit again. With the switch below on, the pre-commit hook
-takes that remedy itself: it renders the moved index artifacts, stages them into the same commit
-and grades the hygiene leg again. That second grading decides, so the verdict is the one the
-manual remedy gets.
+**What it is.** A commit that leaves the codebase map or the build index stale is refused, and the usual
+remedy is to run the generator's `--write`, stage what it wrote and commit again. With the switch
+below on, the pre-commit hook takes that remedy itself: it renders the stale files, stages them into
+the same commit and grades the check again. That second grading decides, so the verdict is the one the
+manual remedy gets. It works for a plain commit, for `git commit -a` and `-i`, and for a commit given
+paths, `git commit -- <path>`.
 
 ## Turn it on
 
@@ -24,39 +24,65 @@ no policy kit is installed beside the memory-tree kit, the switch reads off.
 
 ## What the hook does
 
-1. It runs the staged hygiene leg and holds its output, then prints it.
-2. When the leg failed with a line opening `HYGIENE check <N> FAILED`, N = 9, it runs the generator's
-   `--write-staged` mode under the index git handed it. Any other failure refuses as before.
-3. The mode writes only the artifacts whose bytes moved and stages them, with any orphaned ledger
-   shard it removes, and prints one `build-index: staged <path>` line per path.
-4. When the mode staged a path, the hook prints one line and grades the hygiene leg again, and
-   that run's exit is the leg's verdict.
+1. It runs the derived legs, the codebase map's among them. When the map's freshness test fails, it
+   runs `gen_map.py --write`, stages what moved under `memory/` and runs the derived legs again.
+2. It then runs the staged hygiene leg. When that fails with a line opening `HYGIENE check <N> FAILED`,
+   N = 9, it renders the build index and grades the leg again. A commit given paths uses the generator's
+   `--write`; every other form uses its `--write-staged`.
+3. Any other failure refuses, and each file staged prints one line.
+
+Both checks read what the commit holds, whichever form it takes. Given paths, git keeps two indexes,
+the one it commits and the one it leaves behind, and the hook stages a render into both.
 
 ```text
-pre-commit: the build index was rendered and staged; grading the memory hygiene leg again.
+pre-commit: rendered and staged memory/map/generated/symbols.json
+pre-commit: the codebase map was rendered and staged; grading the derived legs again.
 ```
 
 ## When it declines
 
-The mode writes nothing, prints `build-index: render NOT staged — <why>`, exits 1, and the hook
-refuses the commit as it does today, when:
+The commit is refused, nothing rendered is staged, and the reason stands under the stale check's entry
+in [the list the refusal ends with](commit-checks.md#how-a-refusal-reads):
 
-- `memory.staged-render` reads anything but `on`, or the policy reader refuses, which the line
-  names with the reader's own words;
-- the hook's index is neither the repository's own index nor its `.lock`. A partial commit,
-  `git commit <path>`, hands the hook a separate index, so the render is never staged there;
-- a render input, a path under the memory root, the conf or the kit, carries an unstaged change,
-  since the render would then not be what the commit carries;
-- the data-loss guard holds a backlog view;
-- the as-built view cannot be rendered, so the render has nothing to stage;
-- no artifact's bytes moved, so check 9's refusal is not drift a render cures.
+```text
+  1. HYGIENE check 9 FAILED — generated build index differs from a fresh render: · memory/LIVE.md (stale)
+     render NOT staged — the work tree holds changes this commit does not: tools/x.py
+```
 
-A refusal while the mode renders or stages puts back every file it wrote, and the hook refuses the
-commit as before.
+Every render declines when:
 
-## What it does not check
+- `memory.staged-render` reads anything but `on`;
+- the renderer, the policy reader or a python does not resolve;
+- the renderer fails, which the reason names with its exit code and its last line;
+- the render moves nothing, so the refusal is not drift a render cures.
 
-- Under `git commit -a` the hygiene leg reads the repository's index, not the hook's, so check 9
-  may not refuse at all, and the render is never reached.
-- The second grading proves the commit is clean as staged. It does not prove the render was
-  needed.
+The map's render, and the index's for a commit given paths, also declines when the work tree holds any
+change this commit does not, a new file included. The reason names the first three.
+
+The index's render for every other form declines when:
+
+- a render input, a path under the memory root, the conf or the kit, carries an unstaged change, since
+  the render would then not be what the commit carries;
+- the data-loss guard holds a backlog view, or the as-built view cannot be rendered.
+
+## When a render is taken back
+
+A commit given paths that is refused for any other fault leaves no render behind. Git drops both of its
+indexes, so the hook puts each rendered file back as it was and removes a file the render created. A
+renderer that fails halfway is undone the same way in every form of the commit. The bytes taken away stay
+in git's object store, and one line names each, which `git cat-file -p <id>` prints:
+
+```text
+pre-commit: taking the render out of memory/LIVE.md; its bytes are kept as git blob <id>
+```
+
+## What it does not do
+
+- A commit that the `commit-msg` hook refuses, or whose editor is closed empty, has already left this
+  hook. Its rendered files stay in the work tree, and the next try given paths declines and names them.
+  `git restore <paths>` clears them.
+- A hook ended by a signal puts nothing back, and the remedy is the same.
+- After a refused `git commit -a` the rendered files stay changed, and the next `-a` takes them along. A
+  file the render created is untracked then, so the next render declines and names it.
+
+The second grading proves the commit is clean as staged. It does not prove the render was needed.

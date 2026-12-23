@@ -65,7 +65,7 @@ An empty armed population is admitted on any seen-red line naming its registrati
 `seen_red.read_seen_red_records` (unit 7): that the leg has been seen red, never that this population's
 emptiness is right. `cutoff-dates` does not check that a row's date is its conf's date, which `both ways`
 grades at the bar, nor a conf's own `*_CUTOFF` value; and the hook does not select a `cutoff` home whose
-last segment is not `date-cutoffs.txt`, nor a path only a temporary index stages.
+last segment is not `date-cutoffs.txt`.
 """
 from __future__ import annotations
 
