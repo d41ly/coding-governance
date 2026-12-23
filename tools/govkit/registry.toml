@@ -989,8 +989,10 @@ guard = [
   # Read by no literal join: the retired-key step derives the withheld suites from gov's tracked files
   # (TOOL-dFurnishedOrders-46 S8), and the derivation the next comment names holds this row too.
   ".githooks/pre-push.runlog.test.sh",
-  # What an `apply --all` reads through this registry: each selected kit's home, and each source of a flat entry.
-  # The selftest's `derive_apply_inputs` derives the set on each run (TOOL-dFurnishedOrders-48 S17 S18).
+  # What an `apply --all` reads through this registry: the home of each selected kit whose adopter it runs, and each
+  # source of an entry that is flat, or that regenerates or renders with no adopter. A kit it only copies has its
+  # descriptor above. The selftest's `derive_apply_inputs` derives the set on each run (TOOL-dFurnishedOrders-48 S18,
+  # TOOL-dFurnishedOrders-50 S1).
   ".githooks/pre-commit",
   ".githooks/pre-push.test.sh",
   ".githooks/pre_push_bar_selftest.py",
@@ -1015,8 +1017,6 @@ guard = [
   "{prefix}/check-wiring.test.sh",
   "{prefix}/codebase-map/",
   "{prefix}/drift-audit/",
-  "{prefix}/gate-lint/",
-  "{prefix}/hooks/",
   "{prefix}/lexicon/",
   "{prefix}/loop/",
   "{prefix}/memory-recall/",
@@ -1025,12 +1025,41 @@ guard = [
   "{prefix}/process-monitor/",
   "{prefix}/push-main.sh",
   "{prefix}/push-main.test.sh",
-  "{prefix}/pytest-parallel-guardrails/",
   "{prefix}/run-gates/",
   "{prefix}/runlog/",
   "{prefix}/runtime/",
   "{prefix}/unattended/",
-  "{prefix}/workflows/",
+  "{prefix}/workflows/README.md",
+  "{prefix}/workflows/REVIEW-PROTOCOL.template.md",
+  "{prefix}/workflows/check-review-join.js",
+  "{prefix}/workflows/check-review-join.sh",
+  "{prefix}/workflows/check-review-join.test.sh",
+  "{prefix}/workflows/check-verifier-fanout.js",
+  "{prefix}/workflows/check-verifier-fanout.test.sh",
+  "{prefix}/workflows/check-workflow-syntax.js",
+  "{prefix}/workflows/drift-audit-code.template.js",
+  "{prefix}/workflows/drift-audit-state.template.js",
+  "{prefix}/workflows/instructions.toml",
+  "{prefix}/workflows/lenses.toml",
+  "{prefix}/workflows/messages.json",
+  "{prefix}/workflows/orient-counterfactual.js",
+  "{prefix}/workflows/orient.agent.md",
+  "{prefix}/workflows/render_lenses.py",
+  "{prefix}/workflows/replay_scorer.py",
+  "{prefix}/workflows/reuse-bench.js",
+  "{prefix}/workflows/review_dispose.py",
+  "{prefix}/workflows/review_pin.py",
+  "{prefix}/workflows/review_replay.py",
+  "{prefix}/workflows/script-views.js",
+  "{prefix}/workflows/spec-audit-optin.fragment.json",
+  "{prefix}/workflows/spec-audit-optin.js",
+  "{prefix}/workflows/spec-audit-optin.test.sh",
+  "{prefix}/workflows/tier2-review.template.js",
+  "{prefix}/workflows/tier2-review.test.sh",
+  "{prefix}/workflows/unattended-build.template.js",
+  "{prefix}/workflows/unattended-build.test.sh",
+  "{prefix}/workflows/unattended-unit.js",
+  "{prefix}/workflows/unit-harness-probe.js",
 ]
 chunk = "selftests"
 subject = "kit"

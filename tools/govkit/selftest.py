@@ -2628,18 +2628,21 @@ def derive_guard_misses(inputs: set, guard: list) -> list[str]:
 
 
 def derive_apply_inputs(gov_root: pathlib.Path, reg: dict) -> set[str]:
-    """TOOL-dFurnishedOrders-48 S14 S16 S17 S18 — the paths of gov an `apply --all` reads through the registry `reg`,
-    which no literal join spells: the descriptor of each entry outside this kit, one gov cannot read included, then,
-    for each entry `--all` selects, its home as `<dir>/` where it has one, else each source its rules reach."""
+    """TOOL-dFurnishedOrders-48 S14 S16 S18, TOOL-dFurnishedOrders-50 S1 — the paths of gov an `apply --all` reads
+    through the registry `reg`, which no literal join spells: the descriptor of each entry outside this kit, one gov
+    cannot read included, then, for each entry `--all` selects, its home as `<dir>/` where its `[adopt]` declares an
+    argv, since an adopter may read any file of its kit; each source its rules reach where it is flat, or runs no
+    adopter and regenerates or renders; and nothing for a kit `apply` only copies."""
     G = govkit_module()
     descs = G.read_shipped_descriptors(gov_root)
     out = {str(e["descriptor"]) for e in reg.get("entry") or [] if e.get("descriptor")}
     out = {d for d in out if not d.startswith(PFX + HERE.name + "/")}
     for eid in G.resolve_selection(reg, descs, "all", []):
         desc = descs[eid][0]
-        if desc.get("kind") != "flat":
+        flat = desc.get("kind") == "flat"
+        if not flat and (desc.get("adopt") or {}).get("argv"):
             out.add(desc["home"] + "/")
-        else:
+        elif flat or desc.get("regenerate") or any(f.get("role") == "rendered" for f in desc.get("files") or []):
             out |= {r["src"] for r in G.resolve_entry(gov_root, desc, G.canonical_ctx(eid))["survivors"] if r["src"]}
     return out
 
@@ -2653,11 +2656,12 @@ def check_selftest_guard_inputs() -> None:
     `govkit selftest` row of gov's manifest, read through `precommit.read_manifest`. A staged break
     cuts two inputs' entries from the guard, three more each cut a row or grow the registry, and a
     stand-in module under a throwaway root maps only when that
-    root is among the roots. WHAT IT DOES NOT CHECK: a path built from a variable or an f-string; a
+    root is among the roots. A descriptor given an adopter in memory adds its home and nothing else
+    (TOOL-dFurnishedOrders-50 S1). WHAT IT DOES NOT CHECK: a path built from a variable or an f-string; a
     by-file load that never registers in `sys.modules`; what a child process loads or reads, and a gov
     copy's tree as a whole; a literal join in a govkit module other than this one; a guard entry no
     reading names; whether an input moves the verdict; a run without the held leg; a registry entry
-    `--all` leaves out, but for its descriptor; a path gov does not hold."""
+    `--all` leaves out, or a kit `apply` only copies, but for its descriptor; a path gov does not hold."""
     pc = load_catalog_module(GOV_ROOT, f"{{prefix}}/{KIT_NAMES['run-gates']}/precommit.py")
     rows = pc.read_manifest(GOV_ROOT / PFX / "gate-legs.json")
     row = next((r for r in rows if r.get("name") == "govkit selftest"), None)
@@ -2691,6 +2695,22 @@ def check_selftest_guard_inputs() -> None:
             ("under a registry with one more entry", guard, derive_apply_inputs(GOV_ROOT, grown), late)):
         got = derive_guard_misses(inputs, rows)
         check(f"[dFO-48 AC6] the guard {why} names the one path it lacks", got == [want], str(got))
+    # TOOL-dFurnishedOrders-50 S1: a home is required only where `apply` runs an adopter from it.
+    shipped = G.read_shipped_descriptors
+    descs = shipped(GOV_ROOT)
+    wf, hk, gl, pg, ro = (descs[e][0]["home"] for e in (
+        "review-harness", "agent-cap", "gate-lint", "pytest-parallel-guardrails", "roles"))
+    check("[dFO-50 AC1] a kit that renders and runs no adopter is read by its sources, and a kit `apply` only copies "
+          "by its descriptor", {f"{wf}/unattended-build.template.js", f"{hk}/kit.toml", f"{ro}/"} <= required
+          and not required & {f"{d}/" for d in (wf, hk, gl, pg)}, str(sorted(required)))
+    descs["gate-lint"] = ({**descs["gate-lint"][0], "adopt": {"argv": ["bash", "x.sh"]}}, descs["gate-lint"][1])
+    try:
+        G.read_shipped_descriptors = lambda _root: descs
+        got = derive_apply_inputs(GOV_ROOT, reg) ^ required
+    finally:
+        G.read_shipped_descriptors = shipped
+    check("[dFO-50 AC1] a gate-lint descriptor that declares an adopter adds its home and nothing else",
+          got == {f"{gl}/"}, str(sorted(got)))
     throw = pathlib.Path(os.path.abspath(GOV_ROOT.parent / "dbr4-throwaway-root"))
     stand_in = {"x": types.SimpleNamespace(__file__=str(throw / PFX / KIT_NAMES["run-gates"] / "x.py"))}
     want = {f"{PFX}{KIT_NAMES['run-gates']}/x.py"}
