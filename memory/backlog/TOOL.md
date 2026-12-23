@@ -646,7 +646,7 @@ Cite ids, never line numbers.
 | [TOOL-dIndexedDesign-29](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-20 | 2026-10-28 | ROW F6 READS NO FEATURE-LEVEL RE-ENTRY. TOOL-dDeclaredLoop-13's row F6… |
 | [TOOL-dIndexedDesign-30](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-20 | 2026-10-28 | TWO DECLARED-DIRECTION CLASSIFIERS. PLAY-dOrderedCharter-36 S5 specs a… |
 | [TOOL-dIndexedDesign-54](../builds/dIndexedDesign/BACKLOG.md) | OPEN | MED | — | 2026-11-22 | THE CODE RECORD IS NOT BUILT. TOOL-dIndexedDesign-16 cites… |
-| [TOOL-dLandedOwners-5](../builds/dLandedOwners/BACKLOG.md) | INPROGRESS | MED | TOOL-dMendedMail-14 | 2026-11-19 | DDECLAREDLOOP'S PENDING REVIEW CYCLE ROW READS STALE NOW THAT ITS BUILD… |
+| [TOOL-dLandedOwners-5](../builds/dLandedOwners/BACKLOG.md) | OPEN | MED | — | 2026-11-19 | DDECLAREDLOOP'S PENDING REVIEW CYCLE ROW READS STALE NOW THAT ITS BUILD… |
 | [TOOL-dLightToll-7](../builds/dLightToll/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | THE CLOSING REVIEW'S FOUR MEDIUMS, BATCHED. Round 1 of the closing diff… |
 | [TOOL-dLinkedLibrary-27](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | A REUSE ENTRY BESIDE ITS DOSSIER IS NO OVERLAY PART.… |
 | [TOOL-dLinkedLibrary-28](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | THE HOUSE INDEX HAS TWO SPECCED HOMES. TOOL-aScoutedSeam-1 S10 specs a… |
@@ -703,7 +703,7 @@ Cite ids, never line numbers.
 | [TOOL-dPlacedRequest-103](../builds/dPlacedRequest/BACKLOG.md) | OPEN | LOW | — | 2026-11-20 | THE CLASS budget-row-not-remeasured-after-added-arms EARNED A GATE AT… |
 | [TOOL-dPlacedRequest-105](../builds/dPlacedRequest/BACKLOG.md) | OPEN | LOW | — | 2026-11-20 | THE CLASS fixture-passes-by-finding-nothing EARNED A GATE AT ITS SECOND… |
 | [TOOL-dPlacedRequest-109](../builds/dPlacedRequest/BACKLOG.md) | OPEN | MED | — | 2026-11-21 | THE SCRATCH-GUARD FLOOR SITS BELOW THE ROWS IT GUARDS.… |
-| [TOOL-dPlacedRequest-110](../builds/dPlacedRequest/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dMendedMail-14 | 2026-11-21 | held red: suite loop termination red at a0ae4dca on the daily held job,… |
+| [TOOL-dPlacedRequest-110](../builds/dPlacedRequest/BACKLOG.md) | SPECCED | HIGH | TOOL-dMendedMail-15 | 2026-11-21 | held red: suite loop termination red at a0ae4dca on the daily held job,… |
 | [TOOL-dPlacedRequest-111](../builds/dPlacedRequest/BACKLOG.md) | OPEN | LOW | — | 2026-11-21 | THE GOV CANARY GUARDS THE PRE-PUSH HOOK. TOOL-dWitnessedBar-73 S6 put… |
 | [TOOL-dPolishedVitrine-3](../builds/dPolishedVitrine/BACKLOG.md) | OPEN | — | — | 2026-09-12 | tools/memory-recall/adopt-memory-recall.sh probes for the settings… |
 | [TOOL-dPolishedVitrine-4](../builds/dPolishedVitrine/BACKLOG.md) | OPEN | — | — | 2026-09-12 | derive_gate_runner in tools/playbook/render_playbook.py tries four… |

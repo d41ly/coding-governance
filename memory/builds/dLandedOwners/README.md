@@ -104,6 +104,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | briefs | `2026-11-19-prompt-TOOL-dLandedOwners-6-spec-brief.md`, `2026-11-19-prompt-TOOL-dLandedOwners-6-build-brief.md` and 18 more under prompts/ |
 | reviews | `2026-11-19-review-TOOL-dLandedOwners-1-3-closing-diff-round1.md` (CLEAN WITH FIXES) |
 | logs | `2026-11-20-build-TOOL-dLandedOwners-1-agent-ledger.md`, `2026-11-19-build-TOOL-dLandedOwners-6-ledger.md` and 4 more under build/ |
-| open asks | `BACKLOG.md`, 0 open |
+| open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/dLandedOwners/card` |
 <!-- /gen:build-routes -->

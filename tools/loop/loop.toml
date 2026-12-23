@@ -2301,6 +2301,9 @@ witness = { class = "history", by = "each confirmed finding joined to its fold, 
 owner = "dDeclaredLoop"
 routes = { fold = "item.review.fold", unit = "transition", ask = "stand-in:{prefix}/memory-tree/backlog.py", intake = "stand-in:{prefix}/memory-tree/backlog.py", plan-revision = "item.plan.record", released = "stand-in:{prefix}/unattended/unattended.sh" }
 
+# The dispose and fold pair runs once at a spent round bound. The unattended driver records one terminal
+# round per subject, which disposes every finding, and its `check_review_ended` refuses another, so
+# `at-bound` ends the program as `released` does and never re-enters item.review.dispose (TOOL-dMendedMail-14).
 [[item]]
 tag = "item.review.fold"
 step = "none"
@@ -2311,7 +2314,7 @@ needs = ["item.review.dispose"]
 outcomes = ["next-round", "released", "at-bound", "probe"]
 witness = { class = "history", by = "each confirmed finding joined to its fold at the spec's new blob, which the re-invoke's prevSubjects pins" }
 owner = "dDeclaredLoop"
-routes = { next-round = "item.review.trigger", released = "stand-in:{prefix}/unattended/unattended.sh", at-bound = "item.review.dispose", probe = "stand-in:{prefix}/loop/probe.py" }
+routes = { next-round = "item.review.trigger", released = "stand-in:{prefix}/unattended/unattended.sh", at-bound = "stand-in:{prefix}/unattended/unattended.sh", probe = "stand-in:{prefix}/loop/probe.py" }
 draws = { next-round = "review-round" }
 
 [[item]]
