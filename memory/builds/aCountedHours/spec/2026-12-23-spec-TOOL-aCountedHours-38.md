@@ -1,11 +1,13 @@
 # TOOL-aCountedHours-38 — a pass commits a path its unit did not declare, unless another open unit holds it
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 10 · closes TOOL-aCountedHours-38 TOOL-aCountedHours-4 TOOL-aCountedHours-35
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 10 · closes TOOL-aCountedHours-38 TOOL-aCountedHours-4 TOOL-aCountedHours-35
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-22-build-TOOL-aCountedHours-2-concept-tests-instruments.md](../build/2026-12-22-build-TOOL-aCountedHours-2-concept-tests-instruments.md) | research | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-39 |
+| [2026-12-22-build-TOOL-aCountedHours-2-research-concept-tests.md](../build/2026-12-22-build-TOOL-aCountedHours-2-research-concept-tests.md) | research | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-39 |
 | [2026-12-23-prompt-TOOL-aCountedHours-36-brief.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-36-brief.md) | research | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-39 |
 
 <!-- /gen:spec-records -->

@@ -1,4 +1,4 @@
-**Serves:** log TOOL-aCountedHours-2
+**Serves:** log TOOL-aCountedHours-36
 **Caused-by:** TOOL-aCountedHours-2
 
 # gov-prompt-writer handoff — TOOL-aCountedHours-2

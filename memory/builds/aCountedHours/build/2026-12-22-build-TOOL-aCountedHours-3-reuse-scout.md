@@ -1,4 +1,4 @@
-**Serves:** research TOOL-aCountedHours-3
+**Serves:** research TOOL-aCountedHours-37
 **Caused-by:** TOOL-aCountedHours-3
 **Answers:** memory/builds/aCountedHours/prompts/2026-12-22-prompt-TOOL-aCountedHours-3-2-reuse-scout.md task-sha=ef3c165e0209
 
