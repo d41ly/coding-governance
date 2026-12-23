@@ -32,5 +32,13 @@ reader named and nothing else changed.
 - AC6 — `grep -c "TOOL-aSharedAnswer-1" tools/policy/policy-mirror.js tools/policy/README.md` — 2 and 2, where each
   printed 0 at BASE. `mirror-landed-once` counts 1 in the README, and the old header sentence counts 0.
 - seen-red — `policy fixtures` — red `27d5d2f3` — green `27d5d2f3` — the reader of c98353bda3 put back: the count line WRONG, 1 of 117
+- seen-red — `policy fixtures` — red `74490a2a` — green `74490a2a` — a reader keyed by the git common dir put in: the worktree line WRONG at 0 starts, 1 of 118
 
-OWED at the landing: the `policy fixtures` leg whole, which is held.
+The fix pass `74490a2a3a` closed item L1 of the closing review and changed the case and its README line only. The
+main loop ran both of its readings again after the commit. The write gate judged neither of that pass's product
+writes, as deviation 1 of this unit records.
+
+The other `mirror-*` cases of `check_policy.py`, one run each by `--fixture` on `27d5d2f37c`: 18 of 19 ended with 0 wrong.
+`mirror-worktree-loosened` ended with 1 wrong of 116, `render-message.js not loaded`, and ends the same at BASE.
+
+OWED at the landing: the `policy fixtures` leg whole, which is held, and which that older red will fail.

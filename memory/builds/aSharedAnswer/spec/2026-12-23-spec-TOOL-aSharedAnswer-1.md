@@ -1,6 +1,6 @@
 # TOOL-aSharedAnswer-1 — the policy mirror's reader keeps the landed revision it found for the life of its process
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-1 · base c98353bda3 · streams tooling · order 1
+**Status:** CLOSED · rev-1 · 2026-12-24 · node a · Tier-1 · base c98353bda3 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -8,11 +8,14 @@
 |---|---|---|
 | [2026-12-23-build-TOOL-aSharedAnswer-1-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aSharedAnswer-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-build-TOOL-aSharedAnswer-1-agent-ledger.md](../build/2026-12-23-build-TOOL-aSharedAnswer-1-agent-ledger.md) | log | — |
+| [2026-12-24-build-TOOL-aSharedAnswer-1-deviation-1.md](../build/2026-12-24-build-TOOL-aSharedAnswer-1-deviation-1.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-aSharedAnswer-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aSharedAnswer-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aSharedAnswer-1-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aSharedAnswer-1-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aSharedAnswer-1-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aSharedAnswer-1-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aSharedAnswer-1-4-builder.md](../prompts/2026-12-23-prompt-TOOL-aSharedAnswer-1-4-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aSharedAnswer-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aSharedAnswer-1-brief.md) | research | — |
+| [2026-12-24-prompt-TOOL-aSharedAnswer-1-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aSharedAnswer-1-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aSharedAnswer-1-2-builder.md](../prompts/2026-12-24-prompt-TOOL-aSharedAnswer-1-2-builder.md) | log | — |
 | [2026-12-24-prompt-TOOL-aSharedAnswer-1-fix-brief.md](../prompts/2026-12-24-prompt-TOOL-aSharedAnswer-1-fix-brief.md) | research | — |
 | [2026-12-24-review-TOOL-aSharedAnswer-1-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-aSharedAnswer-1-diff-review-round1.md) | diff-review | — |
 
