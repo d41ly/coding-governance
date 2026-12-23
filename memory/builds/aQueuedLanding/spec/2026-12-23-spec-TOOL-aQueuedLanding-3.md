@@ -1,6 +1,6 @@
 # TOOL-aQueuedLanding-3 — the carry check reads a build's own merge of the default branch by its first parent
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node a · Tier-1 · base e0f261ed · streams tooling · order 2
+**Status:** CLOSED · rev-1 · 2026-12-24 · node a · Tier-1 · base e0f261ed · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
@@ -22,6 +22,7 @@
 | [2026-12-23-prompt-TOOL-aQueuedLanding-3-4-builder.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-3-4-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aQueuedLanding-3-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-3-5-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aQueuedLanding-3-6-builder.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-3-6-builder.md) | log | — |
+| [2026-12-24-prompt-TOOL-aQueuedLanding-1-fold.md](../prompts/2026-12-24-prompt-TOOL-aQueuedLanding-1-fold.md) | research | TOOL-aQueuedLanding-1 TOOL-aQueuedLanding-2 |
 | [2026-12-23-review-TOOL-aQueuedLanding-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aQueuedLanding-1-diff-review-round1.md) | diff-review | TOOL-aQueuedLanding-1 TOOL-aQueuedLanding-2 |
 
 <!-- /gen:spec-records -->

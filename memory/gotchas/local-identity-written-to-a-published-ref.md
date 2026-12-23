@@ -29,6 +29,11 @@ Ask what the readers do with the value. Where they only compare and print it, pu
 local value on the writer's own terminal beside that digest. A digest is no secret: someone who can guess the
 host and the path can check the guess.
 
+## Related
+
+- It coexists-with `beacon-published-before-it-is-complete`: there a coordination record is visible before others can
+  judge it, and here it is complete and shows others more than they need.
+
 ## Gated by
 
 `tools/push-main.test.sh`, arm 67: the pushed ticket object holds neither the host nor the git dir. Another ref

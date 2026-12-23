@@ -22,8 +22,8 @@ remote, and nothing was pushed to this repository's origin. Two deviations are r
 - AC5 — `new override --rule practice.bar` — with the index locked, with the remote's directory gone and with
   `BACKLOG_MODE="shards"`, each exited 0 with its record on disk, no `BACKLOG.md` and one `NOT FILED` line naming both red
   legs. The reasons read were git's own refusal, `waiting offline` and the mode.
-- AC6 — `build_records.py --fixture --plant override-reds` — the case `every leg red` planted every leg of the
-  manifest, 258 legs (PINNED, 2026-12-23), and the one ask parsed back names each of them.
+- AC6 — `build_records.py --fixture --plant override-reds` — the case `every leg red` planted every leg of `tools/gate-legs.json`,
+  258 legs (PINNED, 2026-12-23), and the one ask parsed back names each of them.
 - AC7 — `build_records.py --fixture` — `red-fix-rerun` and `red-fix-seen` printed their PASS lines, and `ask-door` printed
   PASS with 20 cases, the count the suite asserts today. `door-header`, `node-writer`, `red-fix-join` and `typed-kinds`,
   which the shared helper or the new constant touches, printed PASS too.

@@ -1,4 +1,6 @@
 **Serves:** research TOOL-aQueuedLanding-1 TOOL-aQueuedLanding-2 TOOL-aQueuedLanding-3
+**Caused-by:** TOOL-aQueuedLanding-1
+**Answers:** memory/builds/aQueuedLanding/prompts/2026-12-23-prompt-TOOL-aQueuedLanding-1-2-reuse-scout.md task-sha=4c1d02287bff
 
 # Reuse scout — aQueuedLanding, its return
 

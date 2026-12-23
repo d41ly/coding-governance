@@ -1,6 +1,6 @@
 # TOOL-aQueuedLanding-1 — the landing ticket: one build at a time holds the right to land
 
-**Status:** SPECCED · rev-2 · 2026-12-23 · node a · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aCountedHours-14
+**Status:** CLOSED · rev-2 · 2026-12-24 · node a · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aCountedHours-14
 
 <!-- gen:spec-records -->
 
@@ -34,6 +34,7 @@
 | [2026-12-23-prompt-TOOL-aQueuedLanding-1-8-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-1-8-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aQueuedLanding-1-9-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-1-9-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aQueuedLanding-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-1-brief.md) | research | TOOL-aQueuedLanding-2 TOOL-aQueuedLanding-3 |
+| [2026-12-24-prompt-TOOL-aQueuedLanding-1-fold.md](../prompts/2026-12-24-prompt-TOOL-aQueuedLanding-1-fold.md) | research | TOOL-aQueuedLanding-2 TOOL-aQueuedLanding-3 |
 | [2026-12-23-review-TOOL-aQueuedLanding-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aQueuedLanding-1-diff-review-round1.md) | diff-review | TOOL-aQueuedLanding-2 TOOL-aQueuedLanding-3 |
 
 <!-- /gen:spec-records -->

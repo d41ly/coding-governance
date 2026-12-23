@@ -1,6 +1,6 @@
 # TOOL-aQueuedLanding-2 — an override of the bar files the reds it leaves as one ask of the overriding build
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node a · Tier-2 · base e0f261ed · streams tooling · order 1 · advances TOOL-aCountedHours-14
+**Status:** CLOSED · rev-1 · 2026-12-24 · node a · Tier-2 · base e0f261ed · streams tooling · order 1 · advances TOOL-aCountedHours-14
 
 <!-- gen:spec-records -->
 
@@ -25,6 +25,7 @@
 | [2026-12-23-prompt-TOOL-aQueuedLanding-2-4-builder.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-2-4-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aQueuedLanding-2-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-2-5-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aQueuedLanding-2-6-builder.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-2-6-builder.md) | log | — |
+| [2026-12-24-prompt-TOOL-aQueuedLanding-1-fold.md](../prompts/2026-12-24-prompt-TOOL-aQueuedLanding-1-fold.md) | research | TOOL-aQueuedLanding-1 TOOL-aQueuedLanding-3 |
 | [2026-12-23-review-TOOL-aQueuedLanding-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aQueuedLanding-1-diff-review-round1.md) | diff-review | TOOL-aQueuedLanding-1 TOOL-aQueuedLanding-3 |
 
 <!-- /gen:spec-records -->
