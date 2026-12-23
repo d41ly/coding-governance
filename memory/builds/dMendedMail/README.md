@@ -55,7 +55,7 @@ ids TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 
 | [TOOL-dMendedMail-6 — the termination pending list loses the seven rows its landed builds name, once units 12 to 15 bound what each row parks](spec/2026-12-23-spec-TOOL-dMendedMail-6.md) | 5 | 1 | INPROGRESS | rev-3 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 88 bound to this build, across 3 record folder(s).
+Records: 94 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -88,8 +88,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-dMendedMail-9-4-builder.md`, `2026-12-23-prompt-TOOL-dMendedMail-9-3-prompt-writer.md` and 71 more under prompts/ |
-| deviation | `2026-12-23-build-TOOL-dMendedMail-7-deviation-2.md`, `2026-12-23-build-TOOL-dMendedMail-7-deviation-1.md` and 9 more under build/ |
+| briefs | `2026-12-23-prompt-TOOL-dMendedMail-9-4-builder.md`, `2026-12-23-prompt-TOOL-dMendedMail-9-3-prompt-writer.md` and 74 more under prompts/ |
+| deviation | `2026-12-23-build-TOOL-dMendedMail-7-deviation-2.md`, `2026-12-23-build-TOOL-dMendedMail-7-deviation-1.md` and 10 more under build/ |
+| widen | `2026-12-23-build-TOOL-dMendedMail-15-widen-2.md`, `2026-12-23-build-TOOL-dMendedMail-15-widen-1.md` |
 | logs | `2026-12-23-build-TOOL-dMendedMail-9-acceptance-ledger.md`, `2026-12-23-build-TOOL-dMendedMail-15-acceptance-ledger.md` and 2 more under build/ |
 | card ref | `refs/gov/builds/dMendedMail/card` |
 <!-- /gen:build-routes -->

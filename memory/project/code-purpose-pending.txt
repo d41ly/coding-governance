@@ -4047,6 +4047,8 @@ tools/run-gates/verdict_flow.py::run_fixture_flakes_window	none	1	a052fc6b1c3de8
 tools/run-gates/verdict_flow.py::run_fixture_flakes_window.read_holds	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/verdict_flow.py::run_fixture_held_keys	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/verdict_flow.py::run_fixture_held_policy	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/run-gates/verdict_flow.py::run_fixture_laps.run_laps	none	1	ee37d2433ae0c6ebfa7617c9bf5cc251413fa310	seeded
+tools/run-gates/verdict_flow.py::run_fixture_laps.write_commit	none	1	ee37d2433ae0c6ebfa7617c9bf5cc251413fa310	seeded
 tools/run-gates/verdict_flow.py::run_fixture_quarantine_check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/verdict_flow.py::run_fixture_quarantine_source	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/verdict_flow.py::run_fixture_red_route	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5515,6 +5517,8 @@ tools/unattended/unattended.test.sh::read_hole_probe	none	1	a052fc6b1c3de8f630a8
 tools/unattended/unattended.test.sh::read_hooked_journal	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_ih_facts	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_kd62_field	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::read_lap_answer.resolve_kit_dir	none	1	ee37d2433ae0c6ebfa7617c9bf5cc251413fa310	seeded
+tools/unattended/unattended.test.sh::read_lap_answer.write_leg_ask	none	1	ee37d2433ae0c6ebfa7617c9bf5cc251413fa310	seeded
 tools/unattended/unattended.test.sh::read_lease_field	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_lease_hash	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_lease_policy	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
