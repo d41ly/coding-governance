@@ -306,8 +306,9 @@ LAP_FACT = re.compile(r"(-|[0-9a-f]{40}|[0-9a-f]{64}) ([0-9]+) (\S+) · (.+)")
 LAP_BASE = re.compile(r"\S+@([0-9a-f]{40}|[0-9a-f]{64})/([0-9]+)")
 ARGV_SEP = "\x1f"  # joins an argv for `lib-attribute.sh#derive_comparator`, as the runner's rows are
 # One leg's comparator between two commits, argv: the library, the leg's argv, its signature, old, new. The
-# changed paths are read here, so a long list never crosses a command line.
-GRADER_PROBE = '. "$1" || exit 97; c=$(git diff --name-only "$4" "$5") || exit 98; derive_comparator "$2" "$3" "$5" "$c"'
+# changed paths are read here, so a long list never crosses a command line. With renames off, a file moved
+# out of a script's directory is listed at its old path too.
+GRADER_PROBE = '. "$1" || exit 97; c=$(git diff --name-only --no-renames "$4" "$5") || exit 98; derive_comparator "$2" "$3" "$5" "$c"'
 
 
 class Refusal(Exception):
@@ -2345,10 +2346,12 @@ def run_fixture_laps():
         write_commit("product.txt", "3\n")
         build = run_git(repo, "rev-parse", "HEAD")[1].strip()
 
-        def write_landing(rel, text, merged=True):
+        def write_landing(rel, text, merged=True, source=None):
             """The default branch's tip once one commit writing `rel` lands on `was`, merged into the build's
-            HEAD unless `merged` is false."""
+            HEAD unless `merged` is false. With `source`, that file is moved to `rel` first."""
             run_git(repo, "checkout", "-q", "--detach", was)
+            if source and run_git(repo, "mv", source, rel)[0] != 0:
+                raise Refusal(f"the fixture could not move {source} to {rel}")
             write_commit(rel, text)
             tip = run_git(repo, "rev-parse", "HEAD")[1].strip()
             run_git(repo, "checkout", "-q", "--detach", build)
@@ -2376,6 +2379,10 @@ def run_fixture_laps():
                     (3, [f"laps  4 of 3  {build}"] + [f"spent  {leg}" for leg in spent]))
             if (rc, lines) != owed:
                 bad.append(f"{what} exited {rc}: {lines}, planted {owed}")
+        rev = write_landing("docs/helper.sh", "1\n", source="kit/helper.sh")
+        rc, lines = run_laps("a landed move out of its script's directory", f"{build} 4 {new}{SEP}flaky leg")
+        if (rc, lines[1:]) != (0, ["restart  1 of 3  flaky leg  kit/helper.sh"]):
+            bad.append(f"over a file moved out of its script's directory it exited {rc}: {lines}, planted a restart")
         rev = write_landing("kit/helper.sh", "2\n")
         _rc, lines = run_laps("the lap after a restart", f"{build} 4 {new}{SEP}flaky leg", [["flaky leg", *flake[1:]]])
         if not re.fullmatch(rf"laps  fact {build} 1 run-\S+@{rev}/1{SEP}flaky leg", lines[0]):
