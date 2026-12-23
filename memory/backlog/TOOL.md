@@ -86,12 +86,10 @@ Cite ids, never line numbers.
 | [TOOL-aCountedHours-20](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | SMALL TEXT AND GUARD FIXES. The JSON answer in each role's Return… |
 | [TOOL-aCountedHours-21](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | ONE COMMAND FOR THE FOUR SPEC CHECKS a spec writer runs |
 | [TOOL-aCountedHours-22](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | TELL THE OWNER WHEN A RUN'S LAST EVENT IS A LOGIN OR LIMIT ERROR, from… |
-| [TOOL-aCountedHours-23](../builds/aCountedHours/BACKLOG.md) | INPROGRESS | LOW | TOOL-aCountedHours-39 | 2026-12-22 | PRINT THE NEXT READY DISJOINT GROUP in --plan and the next open item in… |
 | [TOOL-aCountedHours-24](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | OWNER DECISION. DROP THE PROMPT-WRITER STEP through prompts.author, and… |
 | [TOOL-aCountedHours-28](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | STARTING ONE BUILD MUST NOT WALK OR DRIVE THE OTHERS. run.py runs the… |
 | [TOOL-aCountedHours-32](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | THE ROLE GATE READS A POWERSHELL ASSIGNMENT AS A COMMAND NAME. A role… |
 | [TOOL-aCountedHours-34](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | TWO PROMPT WRITERS AT ONCE MUST NOT WRITE ONE FILE. derive_prompt_name… |
-| [TOOL-aCountedHours-39](../builds/aCountedHours/BACKLOG.md) | INPROGRESS | HIGH | TOOL-aCountedHours-39 | 2026-12-23 | START TWO UNITS AT ONCE where they share no declared file and neither… |
 | [TOOL-aCountedHours-40](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-23 | THE QUICK CHECK'S FORK COUNT READS LOW. It scans the touched shell… |
 | [TOOL-aDeclaredBound-6](../builds/aDeclaredBound/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-18 | tools/workflows/tier2-review.js describes its own find phase twice and… |
 | [TOOL-aDeferredBar-4](../builds/aDeferredBar/BACKLOG.md) | OPEN | — | — | 2026-09-14 | A *.test.sh UNDER A KIT DIRECTORY WITH A BUDGET ROW AND NO… |

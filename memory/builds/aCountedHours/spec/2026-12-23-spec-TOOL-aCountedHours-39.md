@@ -1,6 +1,6 @@
 # TOOL-aCountedHours-39 — a run starts two units at once where they share no declared file and neither consumes the other
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 11 · closes TOOL-aCountedHours-39 TOOL-aCountedHours-23
+**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base dcfa9270 · streams tooling · order 11 · closes TOOL-aCountedHours-39 TOOL-aCountedHours-23
 
 <!-- gen:spec-records -->
 
@@ -21,6 +21,8 @@
 | [2026-12-23-prompt-TOOL-aCountedHours-36-brief.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-36-brief.md) | research | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-38 |
 | [2026-12-23-prompt-TOOL-aCountedHours-39-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-39-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-39-2-builder.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-39-2-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-aCountedHours-39-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-39-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aCountedHours-39-4-builder.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-39-4-builder.md) | log | — |
 | [2026-12-23-review-TOOL-aCountedHours-36-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aCountedHours-36-diff-review-round1.md) | diff-review | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-38 |
 
 <!-- /gen:spec-records -->
