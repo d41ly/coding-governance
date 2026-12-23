@@ -3574,7 +3574,6 @@ tools/push-main.test.sh::run_keys_landing	none	1	2a8455a8a737cd33be6609fe7768b7b
 tools/push-main.test.sh::run_lo_land	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::run_pm_case	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::run_wt	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/push-main.test.sh::setup_repo	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::write_fence_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::write_fence_stub	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::write_stale_index	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
