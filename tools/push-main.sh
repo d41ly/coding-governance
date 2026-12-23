@@ -1653,12 +1653,15 @@ derive_carry_set() {  # R · output-file
 # comparison.
 #
 # A MERGE THAT ONLY BRINGS IN THE DEFAULT BRANCH IS ITS FIRST PARENT'S (TOOL-aQueuedLanding-3), where no
-# folder and no claim answered. Its first parent is outside the advertised tip, and every other parent is
-# an ancestor of that tip, so the merge adds no commit the remote does not hold. A first parent that has
-# landed says nothing about who made the merge: any session can start from it. NOT CHECKED: who typed the
-# merge, and a resolution that edits a file outside every build folder.
+# folder and no claim answered. It has exactly two parents. Its first is outside the advertised tip and its
+# second is an ancestor of that tip, so the merge adds no commit the remote does not hold. A first parent
+# that has landed says nothing about who made the merge: any session can start from it. And its tree is the
+# one git itself makes of the two parents, with no conflict: a tree a hand decided can revert what another
+# build landed, and the folder read above cannot see that, because `git show` on a merge omits every path
+# equal to one parent. Only stdout's first line is read, the tree. NOT CHECKED: who typed the merge, and the
+# tree of a merge that a folder or a claim answered for.
 resolve_commit_build() {  # sha · memory-root · advertised tip -> a build slug, or `unknown`
-  local subj claim folders one p
+  local subj claim folders one clean
   load_slug_class || return 2
   subj=$(git log -1 --format=%s "$1" 2>/dev/null || true)
   claim=$(printf '%s\n' "$subj" | sed -nE \
@@ -1679,11 +1682,11 @@ resolve_commit_build() {  # sha · memory-root · advertised tip -> a build slug
     return 0
   fi
   if [ -n "$claim" ]; then printf '%s\n' "$claim"; return 0; fi
-  set -- "$1" "$2" "$3" $(git rev-parse "$1^@" 2>/dev/null)   # $4 the first parent, $5.. the others
-  if [ "$#" -ge 5 ] && [ -n "$(git rev-list -n 1 "$4" --not "$3" 2>/dev/null)" ]; then
-    for p in "${@:5}"; do
-      git merge-base --is-ancestor "$p" "$3" 2>/dev/null || { printf 'unknown\n'; return 0; }
-    done
+  set -- "$1" "$2" "$3" $(git rev-parse "$1^@" 2>/dev/null)   # $4 the first parent, $5 the second
+  if [ "$#" = 5 ] && [ -n "$(git rev-list -n 1 "$4" --not "$3" 2>/dev/null)" ] \
+    && git merge-base --is-ancestor "$5" "$3" 2>/dev/null \
+    && clean=$(git merge-tree --write-tree "$4" "$5" 2>/dev/null) \
+    && [ "${clean%%$'\n'*}" = "$(git rev-parse "$1^{tree}" 2>/dev/null)" ]; then
     resolve_commit_build "$4" "$2" "$3"
     return
   fi

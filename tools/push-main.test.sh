@@ -286,7 +286,8 @@ fail=0
 # 120 = 115 + TOOL-dWellOiledMachine-60's five rows, 59 to 63, counted off the block; no suite ran in the pass.
 # 132 = 120 + TOOL-aQueuedLanding-1's twelve rows, 64 to 75, counted off the block; no suite ran in the pass.
 # 140 = 132 + TOOL-aQueuedLanding-3's eight rows, F7h to F7o, counted off the block; no suite ran in the pass.
-FLOOR_ASSERTIONS=140
+# 143 = 140 + its closing review's three rows, F7p to F7r, counted off the block; no suite ran in the pass.
+FLOOR_ASSERTIONS=143
 # An arm that meets another landing's ticket fails at once instead of waiting for it (TOOL-aQueuedLanding-1).
 # The life is the lander's default: one inherited from the machine would red arms 65 and 66.
 export GOV_LANDING_TICKET_WAIT=0; unset GOV_LANDING_TICKET_LIFE
@@ -822,8 +823,8 @@ outf7g=$(run_wt --carry --slug tFix 2>&1); rcf7g=$?
   && ok "F7g control — a scope whose middle is no slug reads as itself and is FOREIGN" \
   || bad "F7g rc=$rcf7g $outf7g"
 
-# F7h to F7o — A MERGE THAT ONLY BRINGS IN THE DEFAULT BRANCH IS ITS FIRST PARENT'S (TOOL-aQueuedLanding-3).
-#      Each arm starts local main at $ownc, this build's commit that case 14 landed, and makes there one
+# F7h to F7r — A MERGE THAT ONLY BRINGS IN THE DEFAULT BRANCH IS ITS FIRST PARENT'S (TOOL-aQueuedLanding-3).
+#      Each arm to F7o starts local main at $ownc, this build's commit that case 14 landed, and makes there one
 #      merge whose subject names no build. It reads that merge's own carry line whole, since another
 #      build's side commit prints a FOREIGN line of its own.
 write_loose_merge() {  # rev… -> local main merges them under a subject that names nothing
@@ -892,13 +893,37 @@ build_main "$ownc"
 git -C "$tmp/work2" commit -q --allow-empty -m "TOOL-zOther-2: another build's commit"
 write_loose_merge origin/main
 check_foreign_merge F7n zOther "a merge onto another build's commit is that build's and FOREIGN"
-# F7o — the first parent has already landed, so it says nothing about who made the merge.
+# F7o — the first parent has already landed, so it says nothing about who made the merge. The merge is git's
+#       own, so the first parent alone refuses it.
 build_main "$ownc"
-write_loose_merge --no-commit origin/main
-echo x > "$tmp/work2/src-extra.txt"
-git -C "$tmp/work2" add src-extra.txt
-git -C "$tmp/work2" commit -q -m "a merge naming nothing"
+write_loose_merge origin/main
 check_foreign_merge F7o unknown "a merge onto this build's landed commit stays unknown and FOREIGN"
+# F7p to F7r — A MERGE WHOSE TREE IS NOT GIT'S OWN stays unknown (closing review round 1, H1). Another build
+#      lands two versions of a file in its folder and of one outside. Each arm starts at the first version,
+#      merges the second in and puts something back, which `git show` on the merge does not list.
+git -C "$tmp/racer2" pull -q; mkdir -p "$tmp/racer2/memory/builds/zOther"
+for v in 1 2; do
+  echo "v$v" > "$tmp/racer2/memory/builds/zOther/BACKLOG.md"; echo "v$v" > "$tmp/racer2/src-zother.txt"
+  git -C "$tmp/racer2" add memory/builds/zOther/BACKLOG.md src-zother.txt
+  git -C "$tmp/racer2" commit -q -m "TOOL-zOther-5: version $v"
+done
+git -C "$tmp/racer2" push -q origin main
+build_main; build_main origin/main^
+git -C "$tmp/work2" commit -q --allow-empty -m "TOOL-tFix-2: own"
+write_loose_merge --no-commit origin/main
+git -C "$tmp/work2" checkout -q HEAD -- memory/builds/zOther
+git -C "$tmp/work2" commit -q -m "a merge naming nothing"
+check_foreign_merge F7p unknown "a merge that puts another build's folder back to the first parent's copy is FOREIGN"
+build_main origin/main^
+git -C "$tmp/work2" commit -q --allow-empty -m "TOOL-tFix-2: own"
+write_loose_merge -s ours origin/main
+check_foreign_merge F7q unknown "a merge made with -s ours is FOREIGN"
+build_main origin/main^
+git -C "$tmp/work2" commit -q --allow-empty -m "TOOL-tFix-2: own"
+write_loose_merge origin/main
+git -C "$tmp/work2" checkout -q HEAD^1 -- src-zother.txt
+git -C "$tmp/work2" commit -q --amend --no-edit
+check_foreign_merge F7r unknown "a clean merge amended to revert a landed file outside every build folder is FOREIGN"
 
 # 16 — a single-parent records commit on top of T is accepted, and HEAD is what gets pushed
 build_main; build_feat

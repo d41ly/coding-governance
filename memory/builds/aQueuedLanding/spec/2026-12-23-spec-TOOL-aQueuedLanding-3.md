@@ -9,13 +9,19 @@
 | [2026-12-23-build-TOOL-aQueuedLanding-1-research-concept-test.md](../build/2026-12-23-build-TOOL-aQueuedLanding-1-research-concept-test.md) | research | TOOL-aQueuedLanding-1 TOOL-aQueuedLanding-2 |
 | [2026-12-23-build-TOOL-aQueuedLanding-1-reuse-scout.md](../build/2026-12-23-build-TOOL-aQueuedLanding-1-reuse-scout.md) | research | TOOL-aQueuedLanding-1 TOOL-aQueuedLanding-2 |
 | [2026-12-23-build-TOOL-aQueuedLanding-3-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aQueuedLanding-3-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-aQueuedLanding-3-deviation-10.md](../build/2026-12-23-build-TOOL-aQueuedLanding-3-deviation-10.md) | deviation | — |
+| [2026-12-23-build-TOOL-aQueuedLanding-3-deviation-11.md](../build/2026-12-23-build-TOOL-aQueuedLanding-3-deviation-11.md) | deviation | — |
 | [2026-12-23-build-TOOL-aQueuedLanding-3-deviation-8.md](../build/2026-12-23-build-TOOL-aQueuedLanding-3-deviation-8.md) | deviation | — |
+| [2026-12-23-build-TOOL-aQueuedLanding-3-deviation-9.md](../build/2026-12-23-build-TOOL-aQueuedLanding-3-deviation-9.md) | deviation | — |
 | [2026-12-23-build-TOOL-aQueuedLanding-3-widen-3.md](../build/2026-12-23-build-TOOL-aQueuedLanding-3-widen-3.md) | widen | — |
+| [2026-12-23-build-TOOL-aQueuedLanding-3-widen-4.md](../build/2026-12-23-build-TOOL-aQueuedLanding-3-widen-4.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aQueuedLanding-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-1-brief.md) | research | TOOL-aQueuedLanding-1 TOOL-aQueuedLanding-2 |
 | [2026-12-23-prompt-TOOL-aQueuedLanding-3-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-3-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aQueuedLanding-3-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-3-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aQueuedLanding-3-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-3-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aQueuedLanding-3-4-builder.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-3-4-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-aQueuedLanding-3-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-3-5-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aQueuedLanding-3-6-builder.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-3-6-builder.md) | log | — |
 | [2026-12-23-review-TOOL-aQueuedLanding-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aQueuedLanding-1-diff-review-round1.md) | diff-review | TOOL-aQueuedLanding-1 TOOL-aQueuedLanding-2 |
 
 <!-- /gen:spec-records -->

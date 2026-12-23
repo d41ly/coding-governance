@@ -43,14 +43,16 @@ default branch, and the build each one belongs to. A commit of another build is 
 names no build, shown as `unknown`. One such line makes `--carry` exit 1, and `--land` refuses.
 
 The build folders a commit touches decide first, then a claim at the head of its subject. A merge that has neither
-belongs to the build of its first parent when all three of these hold:
+belongs to the build of its first parent when all four of these hold:
 
-1. It has two parents or more.
+1. It has exactly two parents.
 2. Its first parent is not on the remote's default branch yet.
-3. Every other parent is already on the remote's default branch.
+3. Its second parent is already on the remote's default branch.
+4. Its content is what `git merge` makes of the two parents by itself, with no conflict.
 
-So your own merge of the default branch into your work is yours, whatever its subject says. Any other commit that
-names no build stays `FOREIGN`. The rule does not check who made the merge.
+So your own clean merge of the default branch into your work is yours, whatever its subject says. Any other commit
+that names no build stays `FOREIGN`. That includes a merge where you resolved a conflict, used `-s ours` or changed a
+file by hand, because such a merge can undo what another build landed. The rule does not check who made the merge.
 
 ## Release an abandoned landing
 
