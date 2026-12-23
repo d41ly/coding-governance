@@ -48,7 +48,7 @@ tools/drift-audit/adopt-drift-audit.sh	262	85a1c45076fd9093f1b9a08a2d720c8146aa1
 tools/gate-lint/fork-count.sh	352	7ecd44a64181908faf1516b03239ef729e0fa08c	widened:2026-12-03-build-TOOL-aLoweredFloor-12-widen-4
 tools/govkit/census.test.sh	241	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/hooks/format-guard.test.sh	621	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
-tools/hooks/scratch-guard.test.sh	2591	6a242d2483cd62cadc34a506d42838c07e5d9925	widened:2026-12-23-build-TOOL-dMendedShelf-1-widen-1
+tools/hooks/scratch-guard.test.sh	2592	5c7803064d4d1bef15204dd388ef20c25eef3e6e	widened:2026-12-23-build-TOOL-dMendedShelf-2-widen-4
 tools/lexicon/adopt-lexicon.sh	473	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/lib/envelope.sh	12	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/lib/extract-arms.sh	57	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
