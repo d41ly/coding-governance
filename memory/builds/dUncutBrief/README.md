@@ -52,11 +52,11 @@ ids TOOL-dUncutBrief-1 TOOL-dUncutBrief-2 TOOL-dUncutBrief-3
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dUncutBrief-1 — a brief's limitations join the `reads` vocabulary, and each role that reads a brief is handed them](spec/2026-12-23-spec-TOOL-dUncutBrief-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-24 |
-| [TOOL-dUncutBrief-2 — a `text` field of a `key: value` return is read with every line it was written with](spec/2026-12-23-spec-TOOL-dUncutBrief-2.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-24 |
+| [TOOL-dUncutBrief-1 — a brief's limitations join the `reads` vocabulary, and each role that reads a brief is handed them](spec/2026-12-23-spec-TOOL-dUncutBrief-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-24 |
+| [TOOL-dUncutBrief-2 — a `text` field of a `key: value` return is read with every line it was written with](spec/2026-12-23-spec-TOOL-dUncutBrief-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 16 bound to this build, across 4 record folder(s).
+Records: 20 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -85,7 +85,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-dUncutBrief-3-brief.md`, `2026-12-24-prompt-TOOL-dUncutBrief-2-fold.md` and 6 more under prompts/ |
+| briefs | `2026-12-24-prompt-TOOL-dUncutBrief-3-brief.md`, `2026-12-24-prompt-TOOL-dUncutBrief-2-fold.md` and 10 more under prompts/ |
 | reviews | `2026-12-24-review-TOOL-dUncutBrief-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-24-build-TOOL-dUncutBrief-2-deviation-2.md`, `2026-12-24-build-TOOL-dUncutBrief-1-deviation-1.md` |
 | widen | `2026-12-24-build-TOOL-dUncutBrief-1-widen-1.md` |

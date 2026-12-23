@@ -3,6 +3,10 @@
 **Serves:** research TOOL-dUncutBrief-2
 **Caused-by:** TOOL-dUncutBrief-2
 
+## The prompt
+
+> A build brief's `### Limitations` section never reaches the role agents rendered from it. Fix that in the roles kit. […] This is a shipped kit edit, so it is Tier-2: a spec by gov-spec-writer and the build by gov-builder. […] Merge and push only on the owner's explicit ask.
+
 ## The brief
 
 ### Goal

@@ -1,6 +1,6 @@
 # TOOL-dUncutBrief-1 — a brief's limitations join the `reads` vocabulary, and each role that reads a brief is handed them
 
-**Status:** CLOSED · rev-1 · 2026-12-24 · node d · Tier-2 · base de682d1f · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-24 · node d · Tier-2 · base de682d1f · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -14,6 +14,8 @@
 | [2026-12-23-prompt-TOOL-dUncutBrief-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dUncutBrief-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dUncutBrief-1-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dUncutBrief-1-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dUncutBrief-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dUncutBrief-1-brief.md) | research | TOOL-dUncutBrief-2 |
+| [2026-12-24-prompt-TOOL-dUncutBrief-1-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dUncutBrief-1-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dUncutBrief-1-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dUncutBrief-1-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dUncutBrief-1-fold.md](../prompts/2026-12-24-prompt-TOOL-dUncutBrief-1-fold.md) | research | — |
 | [2026-12-24-review-TOOL-dUncutBrief-1-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-dUncutBrief-1-diff-review-round1.md) | diff-review | TOOL-dUncutBrief-2 |
 
@@ -181,6 +183,10 @@ brief has none, or leaves the skeleton's placeholder there, the task names the k
 - `tools/roles/adopt-roles.test.sh`
 - `tools/memory-tree/record-kinds.toml`
 - `help/roles.md`
+- `memory/project/shell-role.txt`
+- `memory/builds/dUncutBrief/build/2026-12-24-build-TOOL-dUncutBrief-1-widen-1.md`
+- `memory/builds/dUncutBrief/build/2026-12-24-build-TOOL-dUncutBrief-1-1-acceptance-ledger.md`
+- `memory/builds/dUncutBrief/README.md`
 
 No path here is in the kickoff manifest's `watch:` line, so no manifest re-stamp is owed.
 
@@ -292,12 +298,13 @@ No path here is in the kickoff manifest's `watch:` line, so no manifest re-stamp
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `record-kinds` · `spec tokens (a spec's own names resolve)` · `writing practice (records and units)` · `memory hygiene` · `lexicon naming predicates` · `docs` · `spawn-guard self-test` · `unattended-build self-test` · `policy fixtures` · `roles adopter self-test`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `record-kinds` · `spec tokens (a spec's own names resolve)` · `writing practice (records and units)` · `memory hygiene` · `lexicon naming predicates` · `docs` · `spawn-guard self-test` · `unattended-build self-test` · `policy fixtures` · `recall floor` · `recall floor arms` · `roles adopter self-test`
 
 The full bar runs once, at the push boundary. `roles adopter self-test` is held: it runs only on the
 owner's typed `slow suites:`, else it is named owed. `spawn-guard self-test`, `unattended-build
 self-test` and `policy fixtures` are named because their guards hold `tools/roles/roles_lib.py`; none
-of them reads the new key. No leg but the adopter self-test renders a brief's limitations.
+of them reads the new key. `recall floor` and `recall floor arms` are named because their guards hold
+`memory/`, where the shell-role ledger lies. No leg but the adopter self-test renders a brief's limitations.
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC2 AC3 · the unit's base, where no role reads the key, so all three assertions fail; run as a slice of the prologue plus arm 56 · FLOOR_ASSERTIONS, plus 3
 
@@ -309,6 +316,10 @@ after `non-goals`.
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-24 · §4 Files touched (estimate) · §7 · folds `2026-12-24-build-TOOL-dUncutBrief-1-deviation-1`
+  by the fold record `2026-12-24-prompt-TOOL-dUncutBrief-1-fold`: the list gains the four paths the build
+  also moved under `memory/`, and the leg line gains the two legs whose guards the ledger path trips. No
+  scope item, criterion or fork moves.
 
 ## 10. Reuse audit
 

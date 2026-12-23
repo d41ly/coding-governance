@@ -1,6 +1,6 @@
 # TOOL-dUncutBrief-2 — a `text` field of a `key: value` return is read with every line it was written with
 
-**Status:** CLOSED · rev-1 · 2026-12-24 · node d · Tier-2 · base de682d1f · streams tooling · order 2
+**Status:** CLOSED · rev-2 · 2026-12-24 · node d · Tier-2 · base de682d1f · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
@@ -13,6 +13,8 @@
 | [2026-12-23-prompt-TOOL-dUncutBrief-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dUncutBrief-1-brief.md) | research | TOOL-dUncutBrief-1 |
 | [2026-12-23-prompt-TOOL-dUncutBrief-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dUncutBrief-2-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dUncutBrief-2-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dUncutBrief-2-2-spec-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dUncutBrief-2-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dUncutBrief-2-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dUncutBrief-2-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dUncutBrief-2-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dUncutBrief-2-fold.md](../prompts/2026-12-24-prompt-TOOL-dUncutBrief-2-fold.md) | research | — |
 | [2026-12-24-review-TOOL-dUncutBrief-1-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-dUncutBrief-1-diff-review-round1.md) | diff-review | TOOL-dUncutBrief-1 |
 
@@ -181,6 +183,12 @@ No function, flag, policy key or record kind is minted.
 - `tools/roles/render_agents.py`
 - `tools/roles/README.md`
 - `help/roles.md`
+- `memory/builds/dUncutBrief/build/2026-12-24-build-TOOL-dUncutBrief-2-1-acceptance-ledger.md`, the
+  acceptance ledger, which the pass writes
+- `memory/builds/dUncutBrief/README.md` and
+  `memory/builds/dUncutBrief/spec/2026-12-23-spec-TOOL-dUncutBrief-2.md`, this spec, whose generated
+  blocks the pass re-renders
+- `memory/LIVE.md`, generated, which drops the build's row
 
 In the README, the return check's paragraph gains the continuation rule, and the framing paragraph
 gains the left-out refusal. In `help/roles.md`, step 5 gains one sentence naming both. Unit
@@ -284,7 +292,7 @@ At base `de682d1f` the cases `answers`, `refused` and `one-line` print `ok` and 
 
 ## 7. Gates
 
-`roles render selftest` · `roles catalogue` · `roles render wiring` · `spawn-guard self-test` · `unattended-build self-test` · `policy fixtures` · `lexicon naming predicates` · `docs` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `writing practice (records and units)`
+`roles render selftest` · `roles catalogue` · `roles render wiring` · `spawn-guard self-test` · `unattended-build self-test` · `policy fixtures` · `lexicon naming predicates` · `docs` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `writing practice (records and units)` · `recall floor` · `recall floor arms`
 
 New arm: tools/roles/render_agents.py · covers AC1 AC2 · arm 24's four plants, each a lines return handed back by a prompt writer: `framed-lines` (five items), `framed-lines-mixed`, `framed-lines-forged` and `framed-lines-left`; each fails on the reader at de682d1f · none
 New arm: tools/roles/render_agents.py · covers AC3 · arm 22's `return-one-line`, literal objects for one-line returns; it passes at de682d1f by design, and its failing case is staged by letting a repeated field's line join the open value · none
@@ -341,6 +349,11 @@ The owner delegated this build's spec, so each fork is resolved by the decision 
 ## 9. Revision log
 
 - rev-1 · 2026-12-24 · initial draft.
+- rev-2 · 2026-12-24 · §4 Files touched · §7 · folds
+  2026-12-24-build-TOOL-dUncutBrief-2-deviation-2 by the fold record
+  2026-12-24-prompt-TOOL-dUncutBrief-2-fold: the list gains the acceptance ledger, the build README,
+  this spec and `memory/LIVE.md`, which the closing pass writes, and §7 names `recall floor` and
+  `recall floor arms`, whose guards the added paths trip. No mechanism changes.
 
 ## 10. Reuse audit
 
