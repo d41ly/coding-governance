@@ -2348,8 +2348,9 @@ fi
 #      Staged, each on a copy of the lander: 64 the take moved below `resolve_tip`; 65 the live rule always
 #      false, then always true; 66 the upper bound taken out, then its 300 s; 67 and 68 TICKET_DROP never
 #      set, then never cleared; 69 TICKET_DROP set before the push; 70 the take called for every flag;
-#      71 a refused ref returning 1; 72 the ancestor test taken out; 73 the holder test taken out; 74 the
-#      signal defaults taken out; 75 the ticket authored `gov-claim`.
+#      71 a refused ref returning 1; 72 the ancestor test taken out; 73 the holder test taken out, then
+#      the switch test, then a refused deletion exiting 0; 74 the signal defaults taken out; 75 the ticket
+#      authored `gov-claim`.
 #      WHAT THIS DOES NOT CHECK: two machines whose clocks differ, a remote over a network, and an
 #      attended landing that waits.
 # Prints the ticket on the fixture's remote.
@@ -2389,7 +2390,7 @@ write_ticket_fixture() { # -> rc 1 with the failed step's own line in fx_line
       && git push -q --no-verify origin main && set_trusted_hooks "$FX/tk-hooks" && git checkout -q -b one && git commit -q --allow-empty -m "TOOL-tOne-1: work" ) || return 1
   ( cd "$FX/b" && git pull -q && set_trusted_hooks "$FX/tk-hooks" && git checkout -q -b two && git commit -q --allow-empty -m "TOOL-tTwo-1: work" ) || return 1
 }
-if [ -z "$_fn_k" ] || [ -z "$_py_arms" ] || [ ! -f "$HERE/memory-tree/gov_record.py" ] || [ ! -d "$HERE/runtime" ]; then
+if [ -z "$_fn_k" ] || [ -z "$_py_arms" ] || [ ! -f "$HERE/$_mt_rc/gov_record.py" ] || [ ! -d "$HERE/runtime" ]; then
   skipped=1; echo "  skip — 64-75 no unattended, memory-tree or runtime kit beside this lander, or no python launcher, so the landing-ticket arms did not run"
 elif ! write_ticket_fixture; then
   bad "64-75 the landing-ticket fixture could not be made, so its arms did not run: ${fx_line//$'\n'/ · }"
@@ -2484,13 +2485,22 @@ else
       ok "72 AQL1 AC9 a --land names the commits that moved main under its ticket, and none where its nearest merge is main's own" ;;
     *) bad "72 AQL1 AC9 the push that ignored the ticket was not named: [$g72 $s72] $out72 | $out72b" ;;
   esac
-  # 73 — AC10: --release drops its own build's ticket, and leaves another's.
+  # 73 — AC10: --release drops its own build's ticket, and leaves it where it is another's, where the switch is off
+  #      and where the remote refuses the deletion, each at exit 1 with its own line, as is a remote that holds none.
   t73=$(read_ticket_line); out73=$(run_ticket_land b --release --slug tTwo); g73="$? $([ -n "$t73" ] && [ "$(read_ticket_line)" = "$t73" ] && echo same)"
+  sed -i 's/^RUN_CLAIMS="on"/RUN_CLAIMS="off"/' "$FX/a/.unattended.conf"
+  out73d=$(run_ticket_land a --release --slug tOne); g73="$g73 $? $([ "$(read_ticket_line)" = "$t73" ] && echo same)"
+  git -C "$FX/a" checkout -q -- .unattended.conf; git --git-dir="$FX/o.git" config core.hooksPath "$FX/o-refuse"
+  out73e=$(run_ticket_land a --release --slug tOne); g73="$g73 $? $([ "$(read_ticket_line)" = "$t73" ] && echo same)"
+  git --git-dir="$FX/o.git" config --unset core.hooksPath
   out73b=$(run_ticket_land a --release --slug tOne); g73="$g73 $? $(read_ticket_line)"
   out73c=$(run_ticket_land a --release --slug tOne); g73="$g73 $? $(read_ticket_line)"
-  case "$g73|$out73|$out73b" in
-    "1 same 0  1 |"*"held by 'build:tOne'"*"|"*"landing ticket — released: build:tOne"*) ok "73 AQL1 AC10 --release drops its own build's ticket once and leaves another build's as it is" ;;
-    *) bad "73 AQL1 AC10 --release did not hold to its build: [$g73] $out73 | $out73b | $out73c" ;;
+  case "$g73|$out73|$out73d|$out73e|$out73b|$out73c" in
+    "1 same 1 same 1 same 0  1 |push-main: landing ticket — held by 'build:tOne', not by build:tTwo"*\
+"|push-main: landing ticket — none is taken here: RUN_CLAIMS reads 'off' in"*"|push-main: landing ticket — not released: origin, or"*\
+"|push-main: landing ticket — released: build:tOne"*"|push-main: landing ticket — origin holds no "*", so there is nothing to release")
+      ok "73 AQL1 AC10 --release drops its own build's ticket once, and refuses another build's, a switch that is off, a refused deletion and a remote with none" ;;
+    *) bad "73 AQL1 AC10 --release did not hold to its build, or a refusal was not its own: [$g73] $out73 | $out73d | $out73e | $out73b | $out73c" ;;
   esac
   # 74 — AC11: a TERM ends a lander that is waiting, and the ticket it waited for is untouched.
   write_ticket_plant build:tOne 3600; t74=$(read_ticket_line); git -C "$FX/b" checkout -q two

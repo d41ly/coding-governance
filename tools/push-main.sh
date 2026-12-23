@@ -1374,24 +1374,23 @@ if [ "$TICKET_ON" = on ]; then
   if [ -n "$SLUG" ]; then TICKET_ME="build:$SLUG"; else TICKET_ME="${HOSTNAME:-$(uname -n)}:$(git rev-parse --absolute-git-dir)"; fi
 fi
 
-# Prints an epoch as a UTC time, for the ticket's lines.
-print_utc() { # epoch seconds -> `2026-12-23T14:03:07Z`, no newline
-  TZ=UTC printf '%(%Y-%m-%dT%H:%M:%SZ)T' "$1"
+# Spells an epoch as a UTC time for the ticket's lines, into a variable, so no line costs a fork.
+print_utc() { # the variable's name · epoch seconds -> that variable set, `2026-12-23T14:03:07Z`
+  TZ=UTC printf -v "$1" '%(%Y-%m-%dT%H:%M:%SZ)T' "$2"
 }
 
 # Reads the landing ticket off the remote into the TICKET_ names. The object is fetched with no
 # destination, so no local ref moves. A ticket dropped or replaced between the listing and the fetch is
 # read again, since a waiter meets exactly that moment. A message that is no ticket reads as expired.
 read_landing_ticket() { # -> 0 read, TICKET_TIP empty where the remote holds none; 1 the remote did not answer
-  local out sha ref line was=""
+  local out line was=""
   while :; do
     TICKET_TIP=""; TICKET_HOLDER=""; TICKET_UNTIL=0; TICKET_SINCE=0
     TICKET_WHY="$remote did not answer the read of $TICKET_REF"
     out=$(git ls-remote "$remote" "$TICKET_REF" 2>/dev/null) || return 1
-    while IFS=$'\t' read -r sha ref; do
-      [ "${ref%$'\r'}" != "$TICKET_REF" ] || TICKET_TIP=$sha
-    done <<<"$out"
-    [ -n "$TICKET_TIP" ] || return 0
+    # A pattern matches the tail of a longer ref name too, so the whole name is compared.
+    [[ $'\n'$out$'\n' =~ $'\n'([0-9a-f]+)$'\t'"$TICKET_REF"$'\r'?$'\n' ]] || return 0
+    TICKET_TIP=${BASH_REMATCH[1]}
     git cat-file -e "$TICKET_TIP" 2>/dev/null && break
     git fetch -q --no-tags --no-write-fetch-head "$remote" "$TICKET_REF" >/dev/null 2>&1
     git cat-file -e "$TICKET_TIP" 2>/dev/null && break
@@ -1453,7 +1452,7 @@ remove_landing_ticket() { # -> 0 dropped, or none of this landing's to drop; 1 n
 # dead holder or a wrong clock never keeps the branch. THE WAIT ENDS ON A SIGNAL: this lander's trap
 # resumes, so the default stands from the first line that says it waits until just before a write.
 run_ticket_take() { # -> 0 go on, TICKET_STATE set; 6 another holder kept it past the wait, its line printed
-  local now end left live c state since rc hint said="" nap=2
+  local now end left live c state since rc hint utc said="" nap=2
   TICKET_STATE=""
   [ "$TICKET_ON" = on ] || return 0
   printf -v now '%(%s)T' -1; end=$((now + TICKET_WAIT))
@@ -1462,18 +1461,18 @@ run_ticket_take() { # -> 0 go on, TICKET_STATE set; 6 another holder kept it pas
     printf -v now '%(%s)T' -1; live=""
     [ "$TICKET_UNTIL" -gt "$now" ] && [ "$TICKET_UNTIL" -le $((now + TICKET_LIFE + 300)) ] && live=1
     if [ -n "$live" ] && [ "$TICKET_HOLDER" != "$TICKET_ME" ]; then
-      left=$((end - now))
+      left=$((end - now)); print_utc utc "$TICKET_UNTIL"
       if [ "$left" -le 0 ]; then
         # The holder is remote text, so it enters a command line only as a slug.
         hint="An attended landing's ticket has no release verb; it expires"
         [[ $TICKET_HOLDER =~ ^build:[A-Za-z][A-Za-z0-9-]*$ ]] && hint="If that landing was abandoned, drop its ticket first: push-main.sh --release --slug ${TICKET_HOLDER#build:}"
-        echo "push-main: landing ticket — $TICKET_HOLDER holds it until $(print_utc "$TICKET_UNTIL") and the wait of ${TICKET_WAIT}s is over, so nothing was pushed (exit 6). Run the same command again: push-main.sh${MODE:+ --$MODE}${SLUG:+ --slug $SLUG}. $hint." >&2
+        echo "push-main: landing ticket — $TICKET_HOLDER holds it until $utc and the wait of ${TICKET_WAIT}s is over, so nothing was pushed (exit 6). Run the same command again: push-main.sh${MODE:+ --$MODE}${SLUG:+ --slug $SLUG}. $hint." >&2
         return 6
       fi
       trap - INT TERM
       if [ "$said" != "$TICKET_HOLDER|$TICKET_UNTIL" ]; then
         said="$TICKET_HOLDER|$TICKET_UNTIL"
-        echo "push-main: landing ticket — $TICKET_HOLDER holds it until $(print_utc "$TICKET_UNTIL"); waiting up to ${left}s more for it" >&2
+        echo "push-main: landing ticket — $TICKET_HOLDER holds it until $utc; waiting up to ${left}s more for it" >&2
       fi
       [ "$nap" -le "$left" ] || nap=$left
       sleep "$nap" </dev/null >/dev/null 2>&1   # its own streams, so a killed wait leaves no reader waiting
@@ -1483,15 +1482,16 @@ run_ticket_take() { # -> 0 go on, TICKET_STATE set; 6 another holder kept it pas
     trap 'rm -f "$marker"' INT TERM
     state=took; since=$now
     if [ -n "$live" ]; then state=renewed; [ "$TICKET_SINCE" = 0 ] || since=$TICKET_SINCE; fi
-    c=$(printf 'holder: %s\nuntil: %s\nsince: %s\n' "$TICKET_ME" $((now + TICKET_LIFE)) "$since" \
-      | GIT_AUTHOR_NAME=gov-landing GIT_AUTHOR_EMAIL=gov-landing@invalid GIT_COMMITTER_NAME=gov-landing \
-        GIT_COMMITTER_EMAIL=gov-landing@invalid git commit-tree "$(git mktree </dev/null)" 2>/dev/null) || c=""
+    printf -v c 'holder: %s\nuntil: %s\nsince: %s' "$TICKET_ME" $((now + TICKET_LIFE)) "$since"
+    c=$(GIT_AUTHOR_NAME=gov-landing GIT_AUTHOR_EMAIL=gov-landing@invalid GIT_COMMITTER_NAME=gov-landing \
+      GIT_COMMITTER_EMAIL=gov-landing@invalid git commit-tree "$(git mktree </dev/null)" 2>/dev/null <<<"$c") || c=""
     # An empty commit name would be a deletion, so it never reaches the write.
     [ -n "$c" ] || { TICKET_WHY="this clone could not make the ticket's commit"; break; }
     write_landing_ticket "$c" && rc=0 || rc=$?
     case "$rc" in
       0) TICKET_HOLDER=$TICKET_ME; TICKET_UNTIL=$((now + TICKET_LIFE)); TICKET_SINCE=$since; TICKET_STATE=$state
-         echo "push-main: landing ticket — ${state/took/taken} by $TICKET_ME, until $(print_utc "$TICKET_UNTIL")" >&2
+         print_utc utc "$TICKET_UNTIL"
+         echo "push-main: landing ticket — ${state/took/taken} by $TICKET_ME, until $utc" >&2
          return 0 ;;
       2) continue ;;
     esac
@@ -1505,18 +1505,19 @@ run_ticket_take() { # -> 0 go on, TICKET_STATE set; 6 another holder kept it pas
 # Names the commits that moved the default branch while this landing held a live ticket: a push that
 # ignored it, by `--no-verify` or by a lander from before the ticket.
 print_ticket_breach() { # the tip this landing stood on · the tip now -> up to twenty commits on stderr; 0 always
-  local now log
+  local now log utc
   printf -v now '%(%s)T' -1
   [ -n "$TICKET_STATE" ] && [ "$TICKET_UNTIL" -gt "$now" ] && [ -n "$1" ] || return 0
   log=$(git log --first-parent --max-count=20 --format='  %h %s' "$1..$2" 2>/dev/null) || log=""
   [ -n "$log" ] || return 0
-  echo "push-main: landing ticket — $remote/$def moved while $TICKET_ME held the ticket, since $(print_utc "$TICKET_SINCE"). What moved it did not wait for the ticket:" >&2
+  print_utc utc "$TICKET_SINCE"
+  echo "push-main: landing ticket — $remote/$def moved while $TICKET_ME held the ticket, since $utc. What moved it did not wait for the ticket:" >&2
   printf '%s\n' "$log" >&2
 }
 
 # `--release`: drops the named build's ticket, live or not, and takes none.
 cmd_release() { # exits 0 dropped · 1 none of this build's to drop, what was found named · 3 the remote did not answer
-  local was
+  local since until
   if [ "$TICKET_ON" != on ]; then
     echo "push-main: landing ticket — none is taken here: RUN_CLAIMS reads '$TICKET_ON' in .unattended.conf, not 'on'. Nothing was written." >&2
     exit 1
@@ -1530,9 +1531,9 @@ cmd_release() { # exits 0 dropped · 1 none of this build's to drop, what was fo
     echo "push-main: landing ticket — held by '$TICKET_HOLDER', not by $TICKET_ME, so it was left as it is" >&2
     exit 1
   fi
-  was="held since $(print_utc "$TICKET_SINCE"), until $(print_utc "$TICKET_UNTIL")"
+  print_utc since "$TICKET_SINCE"; print_utc until "$TICKET_UNTIL"
   write_landing_ticket "" || { echo "push-main: landing ticket — not released: $TICKET_WHY" >&2; exit 1; }
-  echo "push-main: landing ticket — released: $TICKET_ME, $was"
+  echo "push-main: landing ticket — released: $TICKET_ME, held since $since, until $until"
   exit 0
 }
 
