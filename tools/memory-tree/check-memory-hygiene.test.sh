@@ -3205,7 +3205,7 @@ done
 # ---- as is. So `chit`, which reads only under the heading, read nothing and every arm below said
 # ---- `did not report` against a correct gate (TOOL-dSteadyHold-1 S2). These arms read check 20's
 # ---- own lines: each `check 20: ` line and the indented lines that follow it, nothing else.
-c20hit() { n=$((n+1)); awk 'index($0, "check 20: ") == 1 { g = 1; print; next }
+check_c20_line() { n=$((n+1)); awk 'index($0, "check 20: ") == 1 { g = 1; print; next }
     g && /^[[:space:]]/ { print; next } { g = 0 }' <<<"$out" | grep -qF "$1" \
   || { echo "FAIL check 20 did not report: $1"; st=1; }; }
 D20=$TMP/c20
@@ -3227,12 +3227,12 @@ hitl 'exit=0'
 ( cd "$D20" && printf -- '- ARCH-tOne-2 · two, planted twice\n' >> memory/DECISIONS.md )
 out=$(cd "$D20" && bash "$SCRIPT" --only 20 2>&1; echo "exit=$?")
 hitl 'exit=1'
-c20hit 'with no row in memory/project/row-duplicates.txt'
-c20hit 'memory/DECISIONS.md: ARCH-tOne-2 at lines'
+check_c20_line 'with no row in memory/project/row-duplicates.txt'
+check_c20_line 'memory/DECISIONS.md: ARCH-tOne-2 at lines'
 ( cd "$D20" && printf '# d\n\n- ARCH-tOne-1 · one\n- ARCH-tOne-2 · two\n- ARCH-tOne-2 · two, planted twice\n' > memory/DECISIONS.md )
 out=$(cd "$D20" && bash "$SCRIPT" --only 20 2>&1; echo "exit=$?")
 hitl 'exit=1'
-c20hit 'memory/project/row-duplicates.txt holds the row memory/DECISIONS.md ARCH-tOne-1, which no duplicate matches'
+check_c20_line 'memory/project/row-duplicates.txt holds the row memory/DECISIONS.md ARCH-tOne-1, which no duplicate matches'
 
 # ---- CHECK 6 — the per-class caps are DECLARATIONS (TOOL-aLoosenedCeiling-2).
 # ---- Every arm runs BOTH DIRECTIONS OVER ONE FIXTURE: the same file is silent at a loose cap and

@@ -6513,11 +6513,6 @@
       "file": "tools/check-testsuite-counts.test.sh"
     },
     {
-      "id": "c20hit",
-      "kind": "function",
-      "file": "tools/memory-tree/check-memory-hygiene.test.sh"
-    },
-    {
       "id": "c5block",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
@@ -8006,6 +8001,11 @@
       "id": "check_byp_refused",
       "kind": "function",
       "file": ".githooks/pre-push.runlog.test.sh"
+    },
+    {
+      "id": "check_c20_line",
+      "kind": "function",
+      "file": "tools/memory-tree/check-memory-hygiene.test.sh"
     },
     {
       "id": "check_cache_wt",
