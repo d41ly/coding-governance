@@ -432,3 +432,7 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-23T08:57:14Z dispatch · item df858124 TOOL-dFurnishedOrders-49 · reason tools/run-gates/selftest-budgets.txt tools/roles/adopt-roles.test.sh memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-49.md memory/builds/dFurnishedOrders/build/2026-12-23-build-TOOL-dFurnishedOrders-49-1-acceptance-ledger.md
 
 2026-12-23T08:57:16Z brief · item TOOL-dFurnishedOrders-49 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+
+2026-12-23T11:09:35Z dispatch · item 83131d05 TOOL-dFurnishedOrders-50 · reason tools/govkit/selftest.py tools/govkit/registry.toml tools/gate-legs.json memory/guides/SESSION-KICKOFF.md memory/project/spec-token-waivers.txt memory/builds/dFurnishedOrders/BACKLOG.md memory/builds/dFurnishedOrders/build memory/builds/dFurnishedOrders/README.md memory/backlog/TOOL.md memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-50.md memory/builds/dFurnishedOrders/build/2026-12-23-build-TOOL-dFurnishedOrders-50-1-acceptance-ledger.md
+
+2026-12-23T11:09:44Z brief · item TOOL-dFurnishedOrders-50 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
