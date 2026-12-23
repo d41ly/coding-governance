@@ -1214,7 +1214,10 @@ OWNER_ENDINGS = OWNER_QUESTION_ANSWERS[1:4]
 
 
 #: TOOL-dFurnishedOrders-16 S1: the policy key of the owner's posture, the member a value adds that says the owner is
-#: asked live, and the bound in seconds on the posture read, a sibling kit's verb run as a process.
+#: asked live, and the bound in seconds on the posture read, a sibling kit's verb run as a process. PINNED 2026-12-23 by
+#: fork F1 of the spec of TOOL-dFurnishedOrders-34. It stands above the verb's own fetch, which the unattended driver ends
+#: at its `REMOTE_BOUND`: a lower figure cuts off a slow remote's answer, and inside a run an unread posture is away. So it
+#: ends only a verb that is itself stuck, and it is revisited when `REMOTE_BOUND` moves.
 ATTENDANCE_KEY, ASK_LIVE, ATTENDANCE_BOUND = "attendance", "ask-live", 120
 #: TOOL-dFurnishedOrders-28 S3: the bound in seconds on the turn read. PINNED 2026-12-23 by its spec's fork F2, and
 #: revisited by the hung read of arm 41 of `adopt-roles.test.sh`.
@@ -1278,8 +1281,10 @@ def derive_attended(root, session=None, build=None, since=None, transcripts=None
         value = None
         if build:
             try:
-                value = "".join(run_posture_reader(ATTENDANCE_BOUND, "runtime", "lifecycle.py", "attendance",
-                                                   "--build=%s" % build)[-1:])
+                printed = run_posture_reader(ATTENDANCE_BOUND, "runtime", "lifecycle.py", "attendance", "--build=%s" % build)
+                if not printed:
+                    raise RolesError("lifecycle.py attendance printed no value")
+                value = printed[-1]
             except LookupError:
                 pass   # no runtime kit, so no override can stand: the policy value
         if value is None:

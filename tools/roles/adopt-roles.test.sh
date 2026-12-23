@@ -2596,8 +2596,14 @@ check_arm "arm 40 AC2 the orienter's typed question planting an anchor the order
 # ----             both causes, the posture's first. Outside the window each attends, naming the kit. Its failing case,
 # ----             owed at the close over the suite: the first `if since is None:` of `derive_attended`, the posture's,
 # ----             read as `if True:`, under which noloop and nopolicy print 0
+# ----   causes    TOOL-dFurnishedOrders-34 AC1 AC2: a stub `lifecycle.py` that exits 2, prints nothing, prints a stderr
+# ----             line alone or prints a value no loop row declares, an interpreter that is no file, a policy read that
+# ----             raises, and a stub that sleeps past a bound of 1 s: each reads away with `--since` and attended without
+# ----             it, the source naming the cause. A stub that answers after the turn read's landed bound, inside the
+# ----             posture's, is the value in force. Its failing case, owed at the close over the suite: `if not printed:`
+# ----             read as `if False:` in `roles_lib.py`, under which the silent verb is no cause and causes prints 0
 # ---- Its failing case, owed at the close over the suite: each `return True, "unread: ` read as `return False, "unread: `
-# ---- in `roles_lib.py`, under which turns, override, blind, noloop and nopolicy print 0. WHAT IT DOES NOT CHECK: a policy
+# ---- in `roles_lib.py`, under which turns, override, blind, noloop, causes and nopolicy print 0. WHAT IT DOES NOT CHECK: a policy
 # ---- read a policy kit refuses for an away question, a RolesError the door prints and exits 2 on.
 build_fixture; _rc41=$?
 _pk=policy; [[ $FXK == */* ]] && _pk=${FXK%/*}/policy
@@ -2696,8 +2702,8 @@ real = verb.read_bytes()
 verb.write_text("print(\"not-a-time owner typed\\n2026-01-01T00:02:00Z keepalive\")\n", encoding="utf-8")
 got.append((door(*fork, "--since", T1), gone + " (1 unparsed)"))
 say("window", *got, ((int(any(rc != 2 or out or "--since" not in err for rc, out, err in bad)), "refused"), "refused"))
-def blind(why):   # the door inside the window, then outside it, over one unread cause
-    return [(door(*fork, "--since", T1), "resolve · away: unread since " + T1 + ": " + why), (door(*fork), unread + " " + why)]
+def blind(why, *more):   # the door inside the window, then outside it, over one unread cause
+    return [(door(*fork, *more, "--since", T1), "resolve · away: unread since " + T1 + ": " + why), (door(*fork, *more), unread + " " + why)]
 verb.write_bytes(real)
 path.unlink()
 got = blind("runlog.py: runlog: session " + sid + " has no transcript on this machine")
@@ -2712,7 +2718,7 @@ got.append((door(*fork, "--since", T1), "owner · attendance=announce"))
 commit()
 verb.write_text("import time\ntime.sleep(60)\n", encoding="utf-8")
 got.append((door(*fork, "--since", T1), "resolve · away: unread since " + T1 + ": runlog.py passed its 10 s bound"))
-roles_lib.TURNS_BOUND = 1
+landed, roles_lib.TURNS_BOUND = roles_lib.TURNS_BOUND, 1
 got.append(((0, "%s · %s" % roles_lib.derive_attended(fx, sid)), "True · unread: runlog.py passed its 1 s bound"))
 say("blind", *got)
 loop = policy.with_name("loop")
@@ -2732,6 +2738,31 @@ got += [(door(*fork, "--since", T1), since + "; runlog.py: runlog: session " + s
 say("noloop", *got)
 loop.with_name("loop-away").rename(loop)
 turns("go")
+got = []
+for body, why in (("print(\"life - refused\")\nsys.exit(2)\n", "lifecycle.py: life - refused"),
+                  ("", "lifecycle.py attendance printed no value"),
+                  ("print(\"life - warned\", file=sys.stderr)\n", "lifecycle.py: life - warned"),
+                  ("print(\"nowhere\")\n", "no [[attendance]] row of the loop definition declares nowhere")):
+    life.write_text(stub + body, encoding="utf-8")
+    got += blind(why, "--build", "tFix")
+def posed(why, build="tFix"):   # the same two reads in this process, whose bound, interpreter or policy reader the case moved
+    return [((0, "%s · %s" % roles_lib.derive_attended(fx, sid, build=build, since=since)), head + why)
+            for since, head in ((T1, "False · away: unread since " + T1 + ": "), (None, "True · unread: "))]
+life.write_text(stub + "import time\ntime.sleep(60)\n", encoding="utf-8")
+bound, roles_lib.ATTENDANCE_BOUND, roles_lib.TURNS_BOUND = roles_lib.ATTENDANCE_BOUND, 1, landed
+got += posed("lifecycle.py passed its 1 s bound")
+roles_lib.ATTENDANCE_BOUND = bound
+python, sys.executable = sys.executable, str(fx / "absent")
+got += posed("lifecycle.py did not run:")
+sys.executable = python
+def refuse(*_a, **_k):
+    raise roles_lib.RolesError("attendance — the policy reader refused: stub")
+kept, roles_lib.read_policy_setting = roles_lib.read_policy_setting, refuse
+got += posed("attendance — the policy reader refused: stub", None)
+roles_lib.read_policy_setting = kept
+life.write_text(stub + "import time\ntime.sleep(%d)\nprint(\"announce\")\n" % (landed + 2), encoding="utf-8")
+got.append((door(*fork, "--build", "tFix", "--since", T1), "owner · attendance=announce"))
+say("causes", *got)
 policy.rename(policy.with_name("away"))
 rc, out, err = door(*fork, "--since", T1)
 turns("go", "hold on")
@@ -2761,11 +2792,13 @@ check_arm "arm 41 attendance blind AC1 AC2 turns nobody can read are away inside
    "$([[ $A41 == *'blind 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 41 attendance noloop AC1 AC2 with no loop kit the turns decide inside a run, and outside one the owner attends" \
    "$([[ $A41 == *'noloop 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 41 attendance causes AC1 AC2 each failed or hung posture read names its cause, away inside a run, and a slow one answers" \
+   "$([[ $A41 == *'causes 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 41 attendance AC1 with no policy kit the owner attends outside a run, and inside one the door refuses naming the kit" \
    "$([[ $A41 == *'nopolicy 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 41 attendance AC3 --attended is no flag of the door" \
    "$([[ $A41 == *'flag 1'* ]] && echo 1 || echo 0)"
-[ "$A41" = $'default 1\nvalue 1\nowner 1\nunknown 1\nturns 1\nposture 1\noverride 1\nwindow 1\nblind 1\nnoloop 1\nnopolicy 1\nflag 1' ] || printf '    %s\n' "${A41//$'\n'/$'\n'    }"
+[ "$A41" = $'default 1\nvalue 1\nowner 1\nunknown 1\nturns 1\nposture 1\noverride 1\nwindow 1\nblind 1\nnoloop 1\ncauses 1\nnopolicy 1\nflag 1' ] || printf '    %s\n' "${A41//$'\n'/$'\n'    }"
 
 # ---- arm 42 (TOOL-dBoundRoles-47 AC1): one criterion across the fence, the strip and the graded text. One backticked
 # ---- `record:` span the order does not hand, planted in a typed `--input question=` and in the prose of the scratch
