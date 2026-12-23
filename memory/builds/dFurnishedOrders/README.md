@@ -143,8 +143,8 @@ ids TOOL-dFurnishedOrders-68 TOOL-dFurnishedOrders-69
 | [TOOL-dFurnishedOrders-49 — the fifth spec audit's 6 roles-suite, budget and write-set minors: a disjointness read from what units 45 and 46 wrote, a budget note that names where its reading will stand and the rule that prices it, and an interrupt probe that names a stub that never started](spec/2026-10-27-spec-TOOL-dFurnishedOrders-49.md) | 27 | 2 | CLOSED | rev-3 | 2026-12-23 |
 | [TOOL-dFurnishedOrders-50 — unit 48's `govkit selftest` home rows priced in the guards join: a home only where `apply` runs or renders from it, no guard pushed into the broad set, and every live spec the rows reach carrying the leg or a waived, asked row](spec/2026-10-27-spec-TOOL-dFurnishedOrders-50.md) | 28 | 2 | CLOSED | rev-5 | 2026-12-23 |
 | [TOOL-dFurnishedOrders-51 — unit 49's interrupt probe reads the pid its kill path targets: a Python stub writing `os.getpid()`, that pid read live before the interrupt in the kill's own namespace, and a no-op tree kill that reds the arm](spec/2026-10-27-spec-TOOL-dFurnishedOrders-51.md) | 28 | 2 | CLOSED | rev-4 | 2026-12-23 |
-| [TOOL-dFurnishedOrders-52 — the sixth spec audit's 26 minors: a `govkit selftest` row priced for unit 48's runs, the ratchet observed through C5, apply's problems read by their total, one receipt needle, gov's one trip rule, live fixtures, every path token refused, a roles reading any directory reproduces, an interrupt that grades the whole kill, and ledger reads that survive a wrap](spec/2026-10-27-spec-TOOL-dFurnishedOrders-52.md) | 29 | 2 | DEFERRED | rev-4 | 2026-12-22 |
-| [TOOL-dFurnishedOrders-57 — unit 50's reach read from the spec-token checker itself: the `govkit selftest <- ` tokens its `[guards]` rows print over the whole resolved guard, and every waiver row keyed to one of them](spec/2026-10-27-spec-TOOL-dFurnishedOrders-57.md) | 29 | 2 | DEFERRED | rev-4 | 2026-10-27 |
+| [TOOL-dFurnishedOrders-52 — the sixth spec audit's 26 minors: a `govkit selftest` row priced for the runs units 48 and 50 added, apply's problems read by their total, one strict receipt needle, a glob guard row named, every path token that reaches a home refused when malformed, an interrupt case that grades the whole kill, and the ledgers of units 43 and 47 to 49 read as they landed](spec/2026-10-27-spec-TOOL-dFurnishedOrders-52.md) | 29 | 2 | DEFERRED | rev-5 | 2026-12-23 |
+| [TOOL-dFurnishedOrders-57 — unit 50's reach read from the spec-token checker itself: the `govkit selftest <- ` tokens its `[guards]` rows print over the whole resolved guard, and every waiver row keyed to one of them](spec/2026-10-27-spec-TOOL-dFurnishedOrders-57.md) | 29 | 2 | DEFERRED | rev-5 | 2026-12-23 |
 | [TOOL-dFurnishedOrders-53 — the guard arm's covered rule is one-way for a required directory: each required path meets the trip rule without its trailing slash, so a home's own `kit.toml` row never covers the home](spec/2026-10-27-spec-TOOL-dFurnishedOrders-53.md) | 30 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dFurnishedOrders-54 — the guard arm's trip answer is computed over the `legs` it is handed: the spec-token checker's own per-path join, loaded by path and run in process, so a scratch manifest is the manifest graded](spec/2026-10-27-spec-TOOL-dFurnishedOrders-54.md) | 30 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dFurnishedOrders-55 — the guard arm's glob rows read from the `legs` it is handed: each `govkit selftest` row carrying the checker's `GLOB_MAGIC` printed as unevaluated, never as covering, missing or dropped](spec/2026-10-27-spec-TOOL-dFurnishedOrders-55.md) | 30 | 2 | DEFERRED | rev-1 | 2026-10-27 |
@@ -156,7 +156,7 @@ ids TOOL-dFurnishedOrders-68 TOOL-dFurnishedOrders-69
 | [TOOL-dFurnishedOrders-63 — the commit hook's python loader defined ahead of its first refusing exit, so a commit the driver refuses reaches the refusal journal](spec/2026-12-22-spec-TOOL-dFurnishedOrders-63.md) | 34 | 1 | OPEN | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 748 bound to this build, across 4 record folder(s).
+Records: 749 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -249,7 +249,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-dFurnishedOrders-52-landed-minors.md`, `2026-12-23-prompt-TOOL-dFurnishedOrders-52-1-prompt-writer.md` and 241 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-dFurnishedOrders-52-landed-minors.md`, `2026-12-23-prompt-TOOL-dFurnishedOrders-52-2-spec-writer.md` and 242 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dFurnishedOrders-59-spec-audit-round1.md` (CLEAN WITH FIXES), `2026-10-27-review-TOOL-dFurnishedOrders-53-spec-audit-round1.md` (BLOCKED) and 7 more under reviews/ |
 | deviation | `2026-12-23-build-TOOL-dFurnishedOrders-50-deviation-862.md`, `2026-12-23-build-TOOL-dFurnishedOrders-45-deviation-861.md` and 331 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-dFurnishedOrders-48-red-fix-31.md`, `2026-12-23-build-TOOL-dFurnishedOrders-45-red-fix-30.md` and 29 more under build/ |
