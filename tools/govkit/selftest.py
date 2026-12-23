@@ -6248,10 +6248,11 @@ def check_retired_args_step(tmp: pathlib.Path,
         check(f"[dFO-45 AC2] a top level spelled {'`.`' if spelled == '.' else 'as the platform spells it'} is a target",
               w.returncode == 0 and "scanned" in w.stdout, w.stdout + w.stderr)
     other = build_target(tmp, None, "ra-other", {"README.md": "x\n"})
-    t = build_target(tmp, None, "ra-leaked", {f"tools/{registry}": "", "scripts/run.js": call})
+    caller = "scripts/run.js"
+    t = build_target(tmp, None, "ra-leaked", {f"tools/{registry}": "", caller: call})
     w, leaked = (run_step("witness", "checklist", **env) for env in ({}, {"GIT_INDEX_FILE": str(other / ".git" / "index")}))
     check("[dFO-45 AC3] a caller's `GIT_INDEX_FILE` naming another repository's index moves neither the hit nor the scan line",
-          w.returncode == 1 and "scripts/run.js:2 " in w.stdout and "by kit source tools/" in w.stdout
+          w.returncode == 1 and f"{caller}:2 " in w.stdout and "by kit source tools/" in w.stdout
           and (leaked.returncode, leaked.stdout) == (w.returncode, w.stdout), w.stdout + leaked.stdout + leaked.stderr)
 
     t = build_target(tmp, None, "ra-nested", {f"tools/{registry}": "", ".gitignore": "nested/\n"})
