@@ -145,7 +145,10 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   `--dispatch` calls and in the same words, under check 49. It needs no run-state file and writes
   nothing in the worktree. It grades each named unit and then the build's edges once, printing every
   refusal it finds rather than the first, and exits 1; clean, it prints one line naming the units and
-  exits 0. No unit given is check 14, and an unreadable fork cutoff, check 86, stops it. It is what the
+  exits 0. Two kinds of spec that may be committed are named on a line of their own, in place of that
+  clean line and with the exit unmoved: one that grades FORKED, which `--dispatch` holds until each open
+  fork is resolved, and one that reads DEFERRED, which `--dispatch` refuses until it is set back to
+  INPROGRESS. No unit given is check 14, and an unreadable fork cutoff, check 86, stops it. It is what the
   spec stage runs before the spec commit, so a spec defect is refused while its author can fix it. It
   does not make a refusal `--dispatch` reads from run state, the README or the whole tree.
 - `--status` — ONE status line, then the position engine's `position —`, `unit —`, `next —` and
@@ -316,6 +319,7 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   A declared path that an effective generated output covers, a kit's `[[generated]]` row or a `GENERATED_INDEXES` pair, is left out of that comparison on either side, because every pass may rewrite one and `--check-commit` admits it undeclared; the call names its own such paths in one stderr note, and its row still records them and the generator pairing still reads them.
   A `--writes` path in a spelling git does not use, with a backslash or differing from a tracked path in letter case alone, is refused with git's spelling named.
   A pass of a unit whose spec is CLOSED or WONTDO is not a sibling: it reserves nothing, and a later pass for such a unit reserves its paths only once its spec is set back to INPROGRESS. A pass of a deferred unit, whose spec reads DEFERRED and whose latest rescope defer row follows every dispatch row naming it, is not a sibling either, until the unit is dispatched again.
+  A unit whose own spec reads DEFERRED is refused under check 49, with a defer row or without one, before any slow check and before anything is written, because the write gate would deny its builder: set the spec back to INPROGRESS, then dispatch it again.
   Once its row is staged it gives the orientation card this build's route, once for each build: where this
   session's card does not route the build, it runs the kickoff check script's `--card --append` with this unit,
   its spec and the build's README as the brief. A route that cannot be written costs one stderr line with the
@@ -1471,7 +1475,7 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   `--check-commit`, a pass commit staging an undeclared path another open pass holds is refused, naming
   the holder, and any other undeclared path goes through with a line naming it. Two passes in trees of
   their own that hold each other's paths would both wait: defer one with `--rescope --act defer`, which
-  frees its paths, merge the other, then dispatch the first again.
+  frees its paths, merge the other, then set the first one's spec back to INPROGRESS and dispatch it again.
 - **Drive the build as ONE program** (M6 `passes-harnessed`, protocol §12): the build harness runs
   SPEC, then — only where the build or its project declares the audit — AUDIT and DISPOSAL, and hands
   back the ordered roster on a terminal `--review` verdict, or at SPEC completion when the audit is

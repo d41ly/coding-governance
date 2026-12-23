@@ -8685,7 +8685,29 @@ same "check-specs: both units' refusals are reported, not the first alone" "$(gr
 o=$(run --check-specs tCsA); same "check-specs: no unit id exits 1" "$?" 1
 hit "$o" "--check-specs was given no unit id, so it would grade nothing and print what a clean build prints: tCsA"
 same "check-specs: the verb stages nothing, so every fixture spec stays untracked" "$(git ls-files --others --exclude-standard -- 'memory/builds/tCs*/spec/*.md' | grep -c .)" 8
-rm -rf memory/builds/tCsA memory/builds/tCsB memory/builds/tCsC memory/builds/tCsD memory/builds/tCsE memory/builds/tCsG
+# ---- TOOL-aPunctualDriver-6 AC1 - A FORKED AND A DEFERRED SPEC ARE NAMED, AT THE SAME EXIT. Beside a clean spec
+# ---- one spec holds an open fork and one reads DEFERRED: each is named, the clean unit is not, the exit is 0
+# ---- and no clean line stands beside them. The deferred one forked too is named twice, and a unit no spec
+# ---- carries turns the exit to 1 with the others still named. RED-first: the driver at the base printed the
+# ---- clean line over all three.
+write_cs_spec tCsH 1 '' "$cs_s" 'none'
+write_cs_spec tCsH 2 '' "$cs_s" 'none'
+write_cs_spec tCsH 3 '' "$cs_s" 'none'
+cs_h=memory/builds/tCsH/spec/2026-11-14-spec-ARCH-tCsH
+mutate "$cs_h-2.md" '/^## 8\. /,$ s/^none$/- **F1 — which way?** OPEN/'
+mutate "$cs_h-3.md" 's/^\*\*Status:\*\* SPECCED/**Status:** DEFERRED/'
+cs_f="grades FORKED, so --dispatch holds it until each open fork in its section 8 is resolved: "
+cs_d="reads DEFERRED, so --dispatch refuses it until its spec is set back to INPROGRESS: "
+o=$(run --check-specs tCsH ARCH-tCsH-1 ARCH-tCsH-2 ARCH-tCsH-3); same "check-specs: a forked and a deferred spec leave the exit at 0" "$?" 0
+same "check-specs: the forked and the deferred spec are named, and nothing else is" "$(grep '^unattended: --check-specs' <<<"$o")" \
+  "unattended: --check-specs tCsH — ARCH-tCsH-2 $cs_f$cs_h-2.md
+unattended: --check-specs tCsH — ARCH-tCsH-3 $cs_d$cs_h-3.md"
+mutate "$cs_h-3.md" '/^## 8\. /,$ s/^none$/- **F1 — which way?** OPEN/'
+o=$(run --check-specs tCsH ARCH-tCsH-404 ARCH-tCsH-3); same "check-specs: a refusal beside a named spec exits 1" "$?" 1
+hit "$o" "which is M2's MISSING"
+hit "$o" "ARCH-tCsH-3 $cs_f"
+hit "$o" "ARCH-tCsH-3 $cs_d"
+rm -rf memory/builds/tCsA memory/builds/tCsB memory/builds/tCsC memory/builds/tCsD memory/builds/tCsE memory/builds/tCsG memory/builds/tCsH
 # ---- region 3 ends HERE rather than at the old seam above the spec-token arm group: that group runs
 # ---- over the dispatch fixture the arms before it left, so it cannot open a region (TOOL-aGraftedHelix-41).
 fi   # ---- end REGION 3 ------------------------------------------------------------------------
@@ -9330,6 +9352,12 @@ hit "$o" "then dispatch again; ARCH-tRun-1 ($FK_SPEC) holds F1"
 miss "$o" "dispatch declared"
 same "fork hold: the default answer parks nothing" "$(measure_decision_rows)" "$_fk0"
 write_tracking_policy "run.on-owner-question = \"park-item\"\n$FK_BOUNDS"
+# ---- TOOL-aPunctualDriver-6 AC2: the same spec at DEFERRED is refused above this hold, so no park row is
+# ---- written for it. Red with that refusal moved below the hold.
+mutate "$FK_SPEC" 's/^\*\*Status:\*\* SPECCED/**Status:** DEFERRED/'
+hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh)" "a unit whose spec reads DEFERRED, so it is set aside"
+same "fork hold: a deferred spec that is forked too parks nothing" "$(measure_decision_rows)" "$_fk0"
+mutate "$FK_SPEC" 's/^\*\*Status:\*\* DEFERRED/**Status:** SPECCED/'
 o=$(run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh)
 hit "$o" "UNATTENDED check 49 FAILED — $FK_HOLD"
 hit "$o" "run.on-owner-question answers park-item, so ARCH-tRun-1 is parked as a decision row naming F1, for the owner at the close"
@@ -10914,7 +10942,10 @@ hit "$out" "dispatch declared"
 # ---- `rescope · item defer` row in `park`'s grammar and a DEFERRED spec, and the second unit's claim
 # ---- on the same path is admitted with the key left out counted (TOOL-aCountedHours-36). RED-first: the driver at ae6735c1
 # ---- refused it under condition 1. The defer row alone does not release it (INPROGRESS), and a
-# ---- dispatch after the defer row re-takes the unit's OLDER key too. Ten assertions, three `mutate`s.
+# ---- dispatch after the defer row re-takes the unit's OLDER key too. TOOL-aPunctualDriver-6 AC2: the unit
+# ---- itself is refused while its spec reads DEFERRED, with its defer row in force and again once a later
+# ---- dispatch spent that row, and neither refusal writes the run-state file; so it is dispatched at INPROGRESS
+# ---- and set back after. RED-first: the driver at the base declared it. Sixteen assertions, five `mutate`s.
 build_specced_tree; run --preflight tRun --keepalive-id k1 >/dev/null
 run --dispatch tRun --pass ARCH-tRun-1 --writes work/held >/dev/null 2>&1
 printf '2026-11-10T00:00:09Z rescope · item defer ARCH-tRun-1 · reason set aside\n' >> memory/builds/tRun/RUN.md
@@ -10928,7 +10959,16 @@ out=$(run --dispatch tRun --pass ARCH-tRun-2 --writes work/held)
 hit  "$out" "two passes claiming one file are not disjoint: work/held also in"
 miss "$out" "unattended: open passes:"
 mutate memory/builds/tRun/spec/u1.md 's/^\*\*Status:\*\* INPROGRESS/**Status:** DEFERRED/'
+DF_TEXT="--dispatch declares a build pass for a unit whose spec reads DEFERRED, so it is set aside and the write gate would deny its builder; set the spec back to INPROGRESS, then dispatch again: ARCH-tRun-1 (memory/builds/tRun/spec/u1.md)"
+_df0=$(sum)
+hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes work/other)" "UNATTENDED check 49 FAILED — $DF_TEXT"
+same "a refused deferred unit's dispatch leaves the run-state file as it was" "$(sum)" "$_df0"
+mutate memory/builds/tRun/spec/u1.md 's/^\*\*Status:\*\* DEFERRED/**Status:** INPROGRESS/'
 hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes work/other)" "dispatch declared"
+mutate memory/builds/tRun/spec/u1.md 's/^\*\*Status:\*\* INPROGRESS/**Status:** DEFERRED/'
+_df0=$(sum)
+hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes work/other)" "UNATTENDED check 49 FAILED — $DF_TEXT"
+same "and the same with its defer row spent by a later dispatch" "$(sum)" "$_df0"
 out=$(run --dispatch tRun --pass ARCH-tRun-2 --writes work/held)
 hit  "$out" "two passes claiming one file are not disjoint: work/held also in"
 miss "$out" "unattended: open passes:"
@@ -27352,7 +27392,12 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 4640 -> 4662 by TOOL-aPunctualDriver-5: its 22 region-six assertions on a hand-off whose product is on main, 11
 # `hit` and 11 `same`, each unconditional, so FLOOR_SHARD_6 carries the same +22. The arms ran alone over the settle
 # block's own fixture, and were seen red with each test of `check_handoff_product` cut in turn.
-FLOOR_ASSERTIONS=4662
+# RAISED 4662 -> 4681 by TOOL-aPunctualDriver-6: 9 region-three assertions on the forked and deferred specs `--check-specs`
+# names, 3 `hit`, 3 `same` and 3 `mutate`, and 10 region-four ones on the refusal of a deferred unit's dispatch, 3 `hit`,
+# 3 `same` and 4 `mutate`, each unconditional, so FLOOR_SHARD_3 carries +9 and FLOOR_SHARD_4 +10. The arms ran alone over
+# the suite's own fixture, and were seen red on the base driver, with the clean line kept beside a named spec, with a named
+# spec moving the exit, with the refusal moved below the FORKED hold and with it asking for the defer row.
+FLOOR_ASSERTIONS=4681
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27584,7 +27629,8 @@ FLOOR_SHARD_2=315
 # RAISED 471 -> 476 by TOOL-dBoundRoles-26 on 2026-11-23: its AC4 arm, 5 region-three assertions, see FLOOR_ASSERTIONS.
 # RAISED 476 -> 503 by TOOL-dBoundRoles-92 on 2026-11-24: the same 27 region-three assertions, see FLOOR_ASSERTIONS.
 # RAISED 503 -> 505 by TOOL-dLightToll-5: the same 2 region-three packet-scope assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_3=505
+# RAISED 505 -> 514 by TOOL-aPunctualDriver-6: the same 9 region-three assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_3=514
 # RAISED 373 -> 382 by TOOL-dGroundRules-66: the same 9 region-four terminal-unit assertions, see FLOOR_ASSERTIONS.
 # RAISED 382 -> 383 by TOOL-dGroundRules-70: the same 1 region-four reader assertion, see FLOOR_ASSERTIONS.
 # RAISED 383 -> 386 by TOOL-aSmoothedDispatch-1 on 2026-11-10: the same net 3 region-four --writes split assertions, see FLOOR_ASSERTIONS.
@@ -27613,7 +27659,8 @@ FLOOR_SHARD_3=505
 # RAISED 528 -> 540 by TOOL-aPunctualDriver-1: the same 12 region-four assertions, see FLOOR_ASSERTIONS.
 # RAISED 540 -> 556 by TOOL-aPunctualDriver-2: the same 16 region-four assertions, see FLOOR_ASSERTIONS.
 # RAISED 556 -> 563 by TOOL-aPunctualDriver-4: the same 7 region-four assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_4=563
+# RAISED 563 -> 573 by TOOL-aPunctualDriver-6: the same 10 region-four assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_4=573
 # RAISED 293 -> 315 by TOOL-aPunctualDriver-3: the same 22 region-five assertions, see FLOOR_ASSERTIONS.
 FLOOR_SHARD_5=315
 # RAISED 127 -> 130 by TOOL-dPlacedRequest-16: the same 3 region-six settle-over-a-tombstone assertions, see FLOOR_ASSERTIONS.

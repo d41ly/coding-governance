@@ -20824,9 +20824,12 @@ check_edge_shape() { # unit spec ... -> 0, or 1 after check 49
 # first, so a writer fixes them in one round. A check-86 refusal stops it: every later unit would
 # refuse the same way. WHAT IT DOES NOT CHECK: a refusal `--dispatch` makes from run state, the README
 # or the whole tree, nor a sibling's malformed order verb unless that sibling is named.
+# A NAMED UNIT THAT PASSES IS STILL NAMED where its spec grades FORKED or reads DEFERRED (TOOL-aPunctualDriver-6),
+# at the same exit: both may be committed, the spec committer reads a non-zero exit as "do not commit", and
+# `--dispatch` holds or refuses each. The clean line prints only where neither was named.
 check_dispatch_specs() { # slug · unit... -> 0 clean, 1 after the refusals it printed
   local slug="$1"; shift
-  local spec="$MEMORY_ROOT/builds/$slug/spec/*.md" _cs_unit _cs_id _cs_rc=0 _cs_args=()
+  local spec="$MEMORY_ROOT/builds/$slug/spec/*.md" _cs_unit _cs_id _cs_rc=0 _cs_held="" _cs_args=()
   check_slug "$slug" || return 1
   if [ "$#" -eq 0 ]; then
     fail 14 "--check-specs was given no unit id, so it would grade nothing and print what a clean build prints: $slug"
@@ -20834,7 +20837,13 @@ check_dispatch_specs() { # slug · unit... -> 0 clean, 1 after the refusals it p
   fi
   load_spec_facts $(GIT ls-files -- "$spec" 2>/dev/null) $(GIT ls-files --others --exclude-standard -- "$spec" 2>/dev/null) >/dev/null 2>&1 || true
   for _cs_unit in "$@"; do
-    check_unit_spec "$_cs_unit" && continue
+    if check_unit_spec "$_cs_unit"; then
+      [ "$_cu_state" != FORKED ] || { _cs_held=1
+        echo "unattended: --check-specs $slug — $_cs_unit grades FORKED, so --dispatch holds it until each open fork in its section 8 is resolved: $_cu_spec"; }
+      [ "${SPEC_ST[$_cu_spec]:-}" != DEFERRED ] || { _cs_held=1
+        echo "unattended: --check-specs $slug — $_cs_unit reads DEFERRED, so --dispatch refuses it until its spec is set back to INPROGRESS: $_cu_spec"; }
+      continue
+    fi
     _cs_rc=1
     [ "${RUNLOG_CHECKS[${#RUNLOG_CHECKS[@]}-1]}" = 86 ] && return 1
   done
@@ -20843,6 +20852,7 @@ check_dispatch_specs() { # slug · unit... -> 0 clean, 1 after the refusals it p
   done
   check_edge_shape "${_cs_args[@]}" || _cs_rc=1
   [ "$_cs_rc" = 0 ] || return 1
+  [ -z "$_cs_held" ] || return 0
   echo "unattended: --check-specs $slug — $*: none carries a refusal --dispatch makes from its spec files"
 }
 
@@ -21021,6 +21031,13 @@ verb_dispatch() { # slug · unit · writes...
   load_spec_facts $(GIT ls-files -- "$MEMORY_ROOT/builds/$slug/spec/*.md" 2>/dev/null) >/dev/null 2>&1 || true
   check_unit_spec "$unit" || return 1
   _d_spec=$_cu_spec
+  # A SPEC THAT READS DEFERRED IS REFUSED HERE (TOOL-aPunctualDriver-6): the write gate admits product
+  # writes on the spec's status alone, so no `rescope · item defer` row is asked for. Above the hold
+  # below, which can write a park row, and long before the spec-token checker starts.
+  if [ "${SPEC_ST[$_d_spec]:-}" = DEFERRED ]; then
+    fail 49 "--dispatch declares a build pass for a unit whose spec reads DEFERRED, so it is set aside and the write gate would deny its builder; set the spec back to INPROGRESS, then dispatch again: $unit ($_d_spec)"
+    return 1
+  fi
   # ------------------------------------------------------------------ TOOL-dBoundRoles-11 S6, THE HOLD
   # M2 sends a FORKED unit to M3 before any code, and this verb admitted one. The state is the one
   # `check_unit_spec` graded, with the fork record past its cutoff, so the hold sees what check 12 sees.

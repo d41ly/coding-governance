@@ -249,7 +249,10 @@ refuses the render, naming the key.
 - **Check a spec before it is committed:** a spec writer runs
   `unattended.sh --check-specs <slug> <unit>` before returning, and the spec commit refuses on it. <!-- usage: verb:unattended.sh:--check-specs 131e24bd -->
   It prints each refusal `--dispatch` would make from the spec files, in its words, so a defect is
-  fixed before the spec commit rather than after a builder was dispatched.
+  fixed before the spec commit rather than after a builder was dispatched. It also names each spec that
+  is forked, with a fork in its section 8 still open, and each whose status reads `DEFERRED`. Both may be
+  committed, so neither changes its exit, but `--dispatch` holds the first until its forks are resolved
+  and refuses the second until its spec is set back to `INPROGRESS`.
 - **Hand one task to one agent:**
 
   <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter, and placeholders -->
