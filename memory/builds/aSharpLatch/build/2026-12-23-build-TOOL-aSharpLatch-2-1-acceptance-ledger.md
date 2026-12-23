@@ -17,6 +17,8 @@ edited `tools/roles/handoff.py`, so no stray prompt was left here. One deviation
   exited 0 and left the folder as it was. With `x` for every mode the row `out-overwrites` reds on its second run.
 - AC4 — `handoff.py render` — with an `--input spec=` that names no file it exited 1, printed no path and left the
   folder as it was. Red state not staged.
+- seen-red — `roles render selftest` — red `da19299f3a` — green `da19299f3a` — `w` in place of `x` at `main`, then at `print_framed_spawn`
+- seen-red — `roles render selftest` — red `da19299f3a` — green `da19299f3a` — the letter-case flag cut from `derive_prompt_name`, then `x` for every mode
 
 **The arm.** `check_framing_arm` alone, in process, with the policy reader stubbed as the self-test stubs it: 35
 assertions, none failed (PINNED 2026-12-23). The row `rival-case` reds with the letter-case flag of

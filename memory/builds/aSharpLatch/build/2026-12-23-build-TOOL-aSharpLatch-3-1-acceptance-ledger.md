@@ -20,6 +20,8 @@ that one function over the rendered harness, with stubbed agents. One deviation 
   lines, two of them records. With the pathspec built from `memory` it printed none.
 - AC5 — `grep -n "classCount" tools/workflows/README.md` — one line, in the paragraph that states the list, both refusals
   and that the root comes from the conf.
+- seen-red — `tier2-review self-test` — red `da19299f3a` — green `da19299f3a` — the on-file test cut from `checkDisposition`, then the names cut from `classSlugs`
+- seen-red — `tier2-review self-test` — red `da19299f3a` — green `da19299f3a` — `readWholeList` answering its list unread, an empty list read as null, then a literal root in step 6
 
 **The arms.** `runDispositionArms` alone: 43 assertions, none failed, 9 of them new (PINNED 2026-12-23). Over the render
 of the parent commit 8 of the 9 new rows red (PINNED 2026-12-23). The ninth, the empty whole list, is a control that its

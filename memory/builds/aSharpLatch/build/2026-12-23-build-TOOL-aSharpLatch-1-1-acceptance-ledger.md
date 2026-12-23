@@ -21,6 +21,8 @@ deviation is recorded beside this file.
   5,000 properties took 654 ms (PINNED 2026-12-23).
 - AC5 — `tools/hooks/README.md` — the role-gate section and the hook's header, which `grep -n "assigned"` finds, state
   the step, the quote rule and each limit of section 3.
+- seen-red — `scratch-guard self-test` — red `da19299f3a` — green `da19299f3a` — `assigned` cut from `checkRoleGate`'s scan, then from its `checkPollWait` call
+- seen-red — `scratch-guard self-test` — red `da19299f3a` — green `da19299f3a` — the quote lookahead cut from `ASSIGN_LEAD`
 
 **The replay.** 796 recorded PowerShell commands, 314 of them holding an assignment, old hook beside new: no refusal
 gained and none lost, and no answer of another caller moved (PINNED 2026-12-23). The recorded commands hold no refused
