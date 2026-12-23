@@ -1,6 +1,6 @@
 # TOOL-dSteadyBar-8 — the resolver suite's six reds: five are mended where the tree broke its rules, one where a runner's short path broke the fixture
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 8 · closes TOOL-aLevelledCopy-15
+**Status:** CLOSED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 8 · closes TOOL-aLevelledCopy-15
 
 <!-- gen:spec-records -->
 
@@ -15,6 +15,9 @@
 | [2026-12-23-build-TOOL-dSteadyBar-8-red-fix-2.md](../build/2026-12-23-build-TOOL-dSteadyBar-8-red-fix-2.md) | red-fix | — |
 | [2026-12-23-build-TOOL-dSteadyBar-8-widen-4.md](../build/2026-12-23-build-TOOL-dSteadyBar-8-widen-4.md) | widen | — |
 | [2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md) | research | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 |
+| [2026-12-23-prompt-TOOL-dSteadyBar-8-2-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-8-2-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dSteadyBar-8-3-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-8-3-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dSteadyBar-8-fold.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-8-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -56,8 +59,8 @@ This unit mends each at its source, so the suite's rules hold again.
   by value: `tools/memory-tree/record_kinds.py` joins the result onto the root, where an empty path and `.` name
   the same directory.
 - **S9** — The suite spells its scratch directory in the long form once, where it makes it. Observed by AC9.
-- **S10** — Each shell file that grows keeps its `shell-role` row through one widen record, and the one that
-  shrinks lowers its row. Observed by AC10.
+- **S10** — The nine shell files that grow keep their `shell-role` rows through one widen record. The two that shrink,
+  `tools/workflows/check-review-join.sh` and `.githooks/commit-msg`, have their rows lowered. Observed by AC10.
 - **S11** — The suite is green on the daily held job at the default branch's tip, which is the ask's accept
   line. NOT OBSERVED by this unit: the job runs on the default branch after the owner's landing.
 
@@ -87,7 +90,7 @@ by running the suite's own scan outside the suite, over the current tree.
 |---|---|---|
 | free names | `__conditional_annotations__`, four hosts | the suite's read |
 | wrong-shell coverage | 13 `BREAK` lines over seven files, and one carrier outside the population | the tree |
-| change-feed census | `tools/push-main.sh:2136`, repeated in five planted cases | the tree |
+| change-feed census | the candidate push in `tools/push-main.sh#check_landing_verdict`, repeated in five planted cases | the tree |
 | launcher ban | 12 PINNED: two launches and ten strings | the tree |
 | `{prefix}` ban | 18 PINNED: sixteen in `tools/`, two in build records | the tree, and the population |
 | part 2j, arms 57 AC10 and 62 AC18, and 2o fresh adopt AC1 | the fixture root under two spellings | the runner |
@@ -120,8 +123,11 @@ lines without it.
 | `tools/lib/refuse-wrong-shell.sh` | a fourth `_rws_excl` row for `${_rws_lib}history-store.sh` |
 | `tools/workflows/check-review-join.sh` | the block and its call go |
 
-Two hook arms behave differently in a wrong shell. `commit-msg` read code 2 at one of its three calls only; at
-the other two a wrong shell looked like a missing launcher and let the commit through. All three now stop.
+Two hook arms behave differently in a wrong shell. `commit-msg` calls `load_python` at four sites. Three start a
+grading arm, and only one of those read code 2; at the other two a wrong shell looked like a missing launcher and
+let the commit through. The fourth is the refusal journal's, in `.githooks/commit-msg`'s `write_refusal_exit`.
+`load_python` now exits 2 itself, so all four stop. At the fourth the commit is refused either way, and the refusal
+then ends with status 2 instead of the refusing check's own.
 `pre-rebase` is already refusing when it reaches the call, so exit 2 refuses as exit 1 does. Both hooks find
 `refuse-wrong-shell.sh` in the directory the resolver came from, which ships both files.
 
@@ -160,8 +166,11 @@ marker the ban already honours. No such line ends in a continuation, so the comm
 | `tools/run-gates/run-held-wsl.sh` | 1 | the marked block, inside its Python heredoc |
 
 The import stays inside the function in `leg_factory.py` because fixtures copy that module with `regen.py` and
-without `precommit.py`. The marked function gives the same text as each site for a named tool root. At a root
-install it drops the token with its slash, where six sites in `core.py` left a leading `/`.
+without `precommit.py`. For a named tool root the marked function gives the same text as every site but one,
+`tools/run-gates/leg_factory.py#check_fixture_population`. That site replaced the token only before a slash, so a
+bare token in an argv now reads as the tool root there. Its argv set is only compared with tracked fixture paths,
+which a bare tool root never equals, so no verdict moves. At a root install the function drops the token with its
+slash, where six sites in `core.py` left a leading `/`.
 
 `pfx_pop` gains `':!memory/'`, as the coverage scan's population has. The two record scripts it held are evidence
 of past runs, and a record is not edited to suit a later rule.
@@ -187,7 +196,9 @@ The runner's class is UNVERIFIED until the held job runs: node d's scratch volum
 
 Every shell file here stands at its `shell-role` count with no slack. One
 `python tools/memory-tree/ratchet.py widen shell-role` call, with a `--key` for each file that grew, writes the
-record and the rows. The row of `tools/workflows/check-review-join.sh` is lowered to its new count.
+record and the rows of the nine files that grew. Two rows are lowered to their new counts:
+`tools/workflows/check-review-join.sh`, which loses the block, and `.githooks/commit-msg`, which loses the `case` arm
+for code 2 and gains no code line.
 
 ### Inventory
 
@@ -220,6 +231,7 @@ record and the rows. The row of `tools/workflows/check-review-join.sh` is lowere
 - `tools/run-gates/leg_factory.py`
 - `tools/run-gates/py_reads.py`
 - `tools/run-gates/run-held-wsl.sh`
+- `.lexicon.conf`, whose verb pin counts the three new copies of the inline wrong-shell block
 - `memory/project/shell-role.txt`
 - `memory/builds/dSteadyBar/build/`, the widen record the ratchet writes
 
@@ -235,7 +247,7 @@ record and the rows. The row of `tools/workflows/check-review-join.sh` is lowere
 
 ## 5. Production-readiness checklist
 
-- security — tightened: three commit-hook calls and four other entry points now stop in a wrong shell. The
+- security — tightened: four `commit-msg` calls and four other entry points now stop in a wrong shell. The
   candidate push gains a lease and never overwrites a ref.
 - perf / scale — one `symtable` call and two `cygpath` calls per suite run. The hooks source one small file more.
 - error / empty / loading states — a failed candidate push prints its line as before and records no event.
@@ -256,7 +268,8 @@ record and the rows. The row of `tools/workflows/check-review-join.sh` is lowere
   exclusions, and `scan_rws_coverage`, run alone, prints its `counts` line and nothing else.
   Red when: any one row of the S2 to S4 table is undone; the line names that file.
 - **AC3** — When each of the three hooks reaches python in a fixture repository whose copy of
-  `refuse-wrong-shell.sh` returns 1, it exits 2. For `commit-msg` this holds at each of the three `load_python` calls.
+  `refuse-wrong-shell.sh` returns 1, it exits 2. For `commit-msg` this holds at the `load_python` call of
+  each of its three grading arms.
   Red when: `load_python` returns 2 instead; the commit-key arm says the launcher is missing and exits 0.
   fixture: the stub stands in for WSL's bash, which node d does not stage.
 - **AC4** — When `scan_feed_writers` reads every tracked shell file and hook less the suites, it prints nothing.
@@ -284,7 +297,7 @@ record and the rows. The row of `tools/workflows/check-review-join.sh` is lowere
 
 ## 7. Gates
 
-`python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `portability (shell lines only shrink)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `govkit selftest` · `policy fixtures` · `record door fixtures` · `review-join self-test` · `spawn-guard self-test` · `tier2-review self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `recall floor` · `recall floor arms` · `memory hygiene`
+`python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `portability (shell lines only shrink)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `govkit selftest` · `govkit acceptance matrix` · `straggler-guard arms` · `policy fixtures` · `record door fixtures` · `review-join self-test` · `spawn-guard self-test` · `tier2-review self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `recall floor` · `recall floor arms` · `memory hygiene`
 
 No arm is added or moved: each class above is an arm of the suite that is red at the base. The suite is slow
 and held, so its run at the close is owed and starts only on the owner's typed opt-in.
@@ -296,6 +309,15 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-23 · §2 S10 · §4 · §5 · §6 AC3 · §7 · under the fold record
+  `2026-12-23-prompt-TOOL-dSteadyBar-8-fold`, folds
+  `2026-12-23-build-TOOL-dSteadyBar-8-deviation-12` (editorial): `commit-msg` calls `load_python` at four sites, the
+  refusal journal's among them, and §5 and AC3 follow the count;
+  `2026-12-23-build-TOOL-dSteadyBar-8-deviation-13` (editorial): two `shell-role` rows are lowered, not one;
+  `2026-12-23-build-TOOL-dSteadyBar-8-deviation-14` (editorial): the marked prefix function also resolves a bare token
+  in `check_fixture_population`; and `2026-12-23-build-TOOL-dSteadyBar-8-deviation-15` (additive): Files touched gains
+  `.lexicon.conf`, and §7 the two legs that path trips. The line citation of `tools/push-main.sh` in §4 becomes a
+  symbol citation. No criterion's label, number or observation moves.
 
 ## 10. Reuse audit
 

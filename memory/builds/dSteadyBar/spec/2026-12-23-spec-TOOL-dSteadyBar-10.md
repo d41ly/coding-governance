@@ -1,6 +1,6 @@
 # TOOL-dSteadyBar-10 — the census bounds its ps read with the shell alone, on every host
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 10 · closes TOOL-dLinkedLibrary-131
+**Status:** SPECCED · rev-2 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 10 · closes TOOL-dLinkedLibrary-131
 
 <!-- gen:spec-records -->
 
@@ -8,6 +8,9 @@
 |---|---|---|
 | [2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md) | log | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-11 |
 | [2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md) | research | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-11 |
+| [2026-12-23-prompt-TOOL-dSteadyBar-10-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-10-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dSteadyBar-10-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-10-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dSteadyBar-10-revision.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-10-revision.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -16,6 +19,10 @@
 The bar's foreign-load census reads `ps -ef` before the first leg dispatches. TOOL-aNamedWedge-2 bounded
 that read only where `timeout -k` runs, so on any other host a `ps` that hangs still holds the bar. This
 unit bounds the read with the shell's own `read -t`, the same way on every host.
+
+It also closes a gap TOOL-dSteadyBar-1 left. Under `GATE_SELFTESTS=changed` the runner starts
+`govkit.py` as a child that may write bytecode, so in a tree that does not ignore `__pycache__/` the
+runner moves the tree it grades and exits 3.
 
 ## 2. Scope (IN)
 
@@ -30,6 +37,13 @@ unit bounds the read with the shell's own `read -t`, the same way on every host.
   never answers, on a host whose `timeout` does not run. Observed by AC5.
 - **S5** — The comment above `measure_foreign` and the census paragraph of `tools/run-gates/README.md`
   state the bound without the `timeout -k` condition. Observed by AC6.
+- **S6** — The selection program of `GATE_SELFTESTS=changed`, in `tools/run-gates/run-gates.sh`, starts its
+  `govkit.py shipped` child with `-B`, so the child writes no bytecode into the tree the bar grades. It is
+  one argument in that subprocess argv. Observed by AC7.
+- **S7** — The exit 3 paragraph of `tools/run-gates/README.md` says the runner writes no bytecode into the
+  tree from its start fingerprint on. With S6 that holds in every mode for each program the runner starts
+  itself. What `govkit.py` starts in its turn is F1's. Under F1's option (a) the sentence is left as it is.
+  Under (b), and while F1 is open, it is tightened to name that exception. Observed by AC7.
 
 ## 3. Non-goals (OUT)
 
@@ -40,6 +54,9 @@ unit bounds the read with the shell's own `read -t`, the same way on every host.
 - Bounding any other command where `timeout -k` does not run. Every declared ceiling stays INERT there.
 - Naming the process `ps` hung on, which `tools/process-monitor/owner.py` does.
 - A run of the whole suite without the owner's typed opt-in.
+- An edit to `tools/govkit/` or `tools/runtime/`, whose programs write the bytecode F1 describes.
+- An exported `PYTHONDONTWRITEBYTECODE`. Each leg would inherit it, and a leg's own write is a move the
+  fingerprint must still see.
 
 ### Edges
 
@@ -56,7 +73,7 @@ unit bounds the read with the shell's own `read -t`, the same way on every host.
 | With `CEILINGS_LIVE=0` it is a bare `ps -ef`, into the same file | `tools/run-gates/run-gates.sh@f41a8522:4982` |
 | `CEILINGS_LIVE` is 0 where a probe of `timeout -k` does not exit 0 | `tools/run-gates/run-gates.sh@f41a8522:1123` |
 | The runner takes the first sample itself, before any leg dispatches | `tools/run-gates/run-gates.sh@f41a8522:5023` |
-| The evidence suite stages a hung `ps` only on a host whose `timeout` runs | `tools/run-gates/run-gates.evidence.test.sh@2b821615:1287` |
+| The evidence suite stages a hung `ps` only on a host whose `timeout` runs | `tools/run-gates/run-gates.evidence.test.sh@49894488:1289` |
 
 A host with no working `timeout -k` is a supported state: arm 4m of the canary grades it.
 
@@ -127,8 +144,60 @@ loop's existing assertion, every leg `unknown` and the stub-free verdict, and th
 the stub logged. The V3 arm slices the function and keeps its two cases; it stops setting `CEILINGS_LIVE`,
 which the function no longer reads.
 
-`FLOOR_ASSERTIONS` rises by the two assertions the case adds. It reads 410 at the base (PINNED at
-`e0f261ed`), and the builder re-derives it, because earlier units of this build edit the same suite.
+`FLOOR_ASSERTIONS` rises by the two assertions the case adds. It reads 410 at the tip (PINNED at
+`5f93fab650`), as it did at the base: the passes of TOOL-dSteadyBar-1 and TOOL-dSteadyBar-3 over this
+suite are committed, and neither moved it. The AC3 loop and the V3 arm read there as this section says.
+
+### Why one spec holds both changes
+
+The bytecode gap is TOOL-dSteadyBar-1's, and that unit is CLOSED, so its spec takes no new work. Both
+changes edit the runner and its README, and this unit already edits both. The second is one argument, so
+a unit of its own would cost a second landing of the runner for one flag.
+
+### The bytecode child
+
+| Fact | Where |
+|---|---|
+| The selection program starts the child with no `-B` | `tools/run-gates/run-gates.sh@ceb769591f:3519` |
+| It starts it twice, once with `--epoch`, from one argv | `tools/run-gates/run-gates.sh@ceb769591f:3518` |
+| The README sentence S7 names | `tools/run-gates/README.md`, under its exit code table |
+
+```python
+        p = subprocess.run([sys.executable, "-B", gk, "shipped", *extra], capture_output=True, text=True,
+```
+
+`-B` binds the interpreter it is given to, and no program that interpreter starts. The real
+`govkit.py shipped` starts one: `resolve_skill_home` in `tools/govkit/upgrade_steps.py` runs
+`tools/runtime/harness.py`, which imports its siblings. F1 asks what to do about that one.
+
+The probe below ran on node d, Python 3.15.2 (PINNED 2026-12-23). The last column is the real
+`govkit.py shipped` of this repository, its cache sent to a scratch folder by `PYTHONPYCACHEPREFIX`, and
+counts the bytecode files of repository modules.
+
+| Child started with | stub, `GRAND` empty | stub, `GRAND=1` | real govkit |
+|---|---|---|---|
+| nothing, the runner at `5f93fab650` | exit 3, `sib` untracked | exit 3, `sib` and `far` untracked | 8 files (PINNED) |
+| `-B` | exit 0, tree clean | exit 3, `far` untracked | 7 files (PINNED), all under `tools/runtime/` |
+| the variable in its `env` | exit 0, tree clean | exit 0, tree clean | none |
+
+### The bytecode probe
+
+Saved to a scratch file and run from the repository root in Git Bash, with `RUNNER` the path of the runner to
+grade. `GRAND=1` makes the stub start a second program that imports a module of its own.
+
+```bash
+R=$(cygpath -u "$TEMP")/sb10c; rm -rf "$R"; K=$R/tools; mkdir -p "$K/run-gates" "$K/govkit" "$R/fx"
+cp tools/run-gates/gate-profiles.txt tools/run-gates/gate-fingerprint.sh "$K/run-gates/"; cp "$RUNNER" "$K/run-gates/run-gates.sh"
+printf 'import sib\n' > "$K/govkit/govkit.py"; printf 'X = 1\n' > "$K/govkit/sib.py"; printf 'exit 0\n' > "$R/fx/ok.sh"
+[ -z "${GRAND:-}" ] || { printf 'import subprocess, sys\nsubprocess.run([sys.executable, __file__.replace("govkit.py", "kid.py")])\n' >> "$K/govkit/govkit.py"
+  printf 'import far\n' > "$K/govkit/kid.py"; printf 'X = 1\n' > "$K/govkit/far.py"; }
+printf '[{"name": "ok", "argv": ["bash", "fx/ok.sh"]}]\n' > "$K/gate-legs.json"
+export GIT_CONFIG_GLOBAL=/dev/null; unset PYTHONDONTWRITEBYTECODE PYTHONPYCACHEPREFIX; cd "$R" || exit 2
+{ git init -q -b main . && git add -A && git -c user.name=f -c user.email=f@f commit -qm base; } 2>/dev/null
+env GATE_FULL=1 GATE_BASE= GATE_REUSE= GATE_RUN_ID= GATE_LEGS= GATE_PROFILES= GATE_PROFILE=minimal GATE_TURNSTILE=0 \
+  GATE_SELFTESTS=changed bash tools/run-gates/run-gates.sh > .git/out 2>&1; echo "rc=$?"
+grep '^gates \|slot point' .git/out; git status --porcelain --untracked-files=all
+```
 
 ### Inventory
 
@@ -163,6 +232,7 @@ One commit and no knob. A host whose `timeout -k` runs keeps its readings and it
 - security — no new write path. A `ps -ef` row can carry a credential, so the snapshot stays in the run's
   private `$WORK` file, truncated on both paths, and the new pipe carries a pid and an exit code.
 - perf / scale — one spawn fewer per sample where `timeout` ran, and one more fork. The period is unchanged.
+  With S6 the `govkit.py` child reads a warm cache and never warms one, in the `changed` mode alone.
 - error / empty / loading states — a failed `ps`, a breach and a substitution that never starts all read
   `unknown`, never `0`.
 - observability — the first sample's `NOTE` and the legs' `foreign` field, both unchanged.
@@ -170,7 +240,8 @@ One commit and no knob. A host whose `timeout -k` runs keeps its readings and it
   that not even `kill -9` ends stays behind, one per sample, and holds nothing.
 - testing — §6 by probe, and the arm of §7 at the close.
 - migration — N/A — the census file and the leg rows keep their shape.
-- user docs — `tools/run-gates/README.md`, by S5. No page under `help/` names the census's bound.
+- user docs — `tools/run-gates/README.md`, by S5 and S7. No page under `help/` names the census's
+  bound or the runner's bytecode.
 
 ## 6. Acceptance criteria
 
@@ -194,6 +265,12 @@ One commit and no knob. A host whose `timeout -k` runs keeps its readings and it
   census's bound with no `timeout -k` condition, and `grep -c 'three where ceilings are live' tools/run-gates/run-gates.sh`
   prints 0.
   Red when: either text is left as BASE has it.
+- **AC7** — When the §4 bytecode probe runs with this unit's runner as `RUNNER` and `GRAND` empty, it prints
+  `rc=0`, the `slot point.flow.version · filled` line, `gates GREEN`, and no `.pyc` row.
+  Red when: `RUNNER` is the runner at `5f93fab650`; it prints `rc=3`, `gates TREE MOVED` and one
+  untracked `.pyc` row naming `sib`.
+  - fixture: `govkit` is a stub importing one sibling, and no ignore file exists. The probe unsets
+    `PYTHONDONTWRITEBYTECODE`, since a session that exports it reads green over any runner.
 
 ## 7. Gates
 
@@ -202,16 +279,34 @@ One commit and no knob. A host whose `timeout -k` runs keeps its readings and it
 New arm: tools/run-gates/run-gates.evidence.test.sh · covers AC1 AC5 · the AC3 loop's `sleep-notimeout` case, red over the BASE runner · FLOOR_ASSERTIONS up by 2
 
 What the arm does not check: a sampler tick after the first sample, the runner's other `ps` reads, and a
-`ps` that `kill -9` cannot end. Both suites are slow, so their runs are owed until the owner's typed
-opt-in.
+`ps` that `kill -9` cannot end. No arm covers AC7: the `govkit` stub of the canary's section 13 imports
+no sibling, so that suite reads the same with S6 and without it. Both suites are slow, so their runs
+are owed until the owner's typed opt-in.
 
 ## 8. Open questions
 
-none
+- **F1 — Does the selection's child also stop the bytecode of the program it starts in its turn?**
+  With `-B` alone, the real `govkit.py shipped` still leaves bytecode under `tools/runtime/`, as §4 reads,
+  so in a tree that holds govkit and that kit and ignores no `__pycache__/`, the mode still exits 3. S6 and
+  AC7 hold under either option, and the build brief names `-B`, so the pick is the owner's.
+  - (a) Give the child `env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}` in place of `-B`. The program
+    then imports `os` too. Whatever the child starts inherits it, no leg does, and the README sentence
+    holds as it stands. AC7 is then also run with `GRAND=1` and reads the same.
+  - (b) Keep `-B` alone, and tighten the README sentence to name what `govkit.py` starts. This repository
+    ignores `__pycache__/`, so its own bar is not hit.
+  - (c) Add `-B` to the spawn in `tools/govkit/upgrade_steps.py`. It edits a second kit, and the next
+    program govkit starts reopens the gap.
+  - Recommendation: (a). It closes the gap the deviation records, at the size of (b). Until the owner
+    answers, S6 is built as written, with the tightened README sentence.
 
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft, the hold reproduced and the change prototyped on node d.
+- rev-2 · 2026-12-23 · §1 · S6 · S7 · §3 · §4 · §5 · AC7 · §7 · §8 F1 · §10 · under the revision record
+  `2026-12-23-prompt-TOOL-dSteadyBar-10-revision`, takes the gap of
+  `2026-12-23-build-TOOL-dSteadyBar-1-deviation-2`: the `govkit.py` child of the changed selection starts with
+  `-B`. The evidence suite's figures are re-read at `5f93fab650`. F1 is new: the child starts a program
+  `-B` does not reach. No earlier label or criterion moves.
 
 ## 10. Reuse audit
 
@@ -224,5 +319,9 @@ record exists for this build at the time of writing.
 The recall query's first hits are the ask and TOOL-aNamedWedge-2, whose spec put the unbounded branch out
 of its scope in so many words. `gotchas.py --for-paths` selects `bounded-through-a-pipe-is-unbounded`: the
 rows go to a file, and the pipe that remains is read under `read -t`, never by a command substitution.
+
+For S6 the seam extended is the `-B` spelling TOOL-dSteadyBar-1 gave the runner's other spawns, and the
+fixture shape of the canary's section 13. A grep of `tools/` and `skills/` finds no second caller that
+spells this argv. The class `inherited-env-retargets-a-check` applies: AC7's probe unsets the variable.
 
 Recall terms used: measure_foreign CEILINGS_LIVE census ps wedged timeout unknown policy presets budgets fixture kit-copy reader-refused

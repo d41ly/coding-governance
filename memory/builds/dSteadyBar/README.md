@@ -72,13 +72,13 @@ ids TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL
 | [TOOL-dSteadyBar-5 — the pre-push self-test copies the whole policy reader into its fixtures, and its three other reds follow](spec/2026-12-23-spec-TOOL-dSteadyBar-5.md) | 5 | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dSteadyBar-6 — the push-main self-test's stale arms meet the lander and the receipt as they stand](spec/2026-12-23-spec-TOOL-dSteadyBar-6.md) | 6 | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dSteadyBar-7 — the run-log suite's bypass arm gets a trusted copy laid out as the real one, and its exit table gains the two sites it lacks](spec/2026-12-23-spec-TOOL-dSteadyBar-7.md) | 7 | 2 | CLOSED | rev-1 | 2026-12-23 |
-| [TOOL-dSteadyBar-8 — the resolver suite's six reds: five are mended where the tree broke its rules, one where a runner's short path broke the fixture](spec/2026-12-23-spec-TOOL-dSteadyBar-8.md) | 8 | 2 | CLOSED | rev-1 | 2026-12-23 |
+| [TOOL-dSteadyBar-8 — the resolver suite's six reds: five are mended where the tree broke its rules, one where a runner's short path broke the fixture](spec/2026-12-23-spec-TOOL-dSteadyBar-8.md) | 8 | 2 | CLOSED | rev-2 | 2026-12-23 |
 | [TOOL-dSteadyBar-9 — the line-length suite copies the whole policy reader into its fixture](spec/2026-12-23-spec-TOOL-dSteadyBar-9.md) | 9 | 2 | CLOSED | rev-1 | 2026-12-23 |
-| [TOOL-dSteadyBar-10 — the census bounds its ps read with the shell alone, on every host](spec/2026-12-23-spec-TOOL-dSteadyBar-10.md) | 10 | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-dSteadyBar-10 — the census bounds its ps read with the shell alone, on every host](spec/2026-12-23-spec-TOOL-dSteadyBar-10.md) | 10 | 2 | SPECCED | rev-2 | 2026-12-23 |
 | [TOOL-dSteadyBar-11 — the merge-loss check is armed on the three accept cases of its ask](spec/2026-12-23-spec-TOOL-dSteadyBar-11.md) | 11 | 2 | SPECCED | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 35 bound to this build, across 3 record folder(s).
+Records: 41 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -116,7 +116,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-dSteadyBar-1-fold.md`, `2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md` and 2 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-dSteadyBar-8-fold.md`, `2026-12-23-prompt-TOOL-dSteadyBar-8-3-spec-writer.md` and 8 more under prompts/ |
 | deviation | `2026-12-23-build-TOOL-dSteadyBar-8-deviation-15.md`, `2026-12-23-build-TOOL-dSteadyBar-8-deviation-14.md` and 13 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-dSteadyBar-8-red-fix-2.md`, `2026-12-23-build-TOOL-dSteadyBar-5-red-fix-1.md` |
 | widen | `2026-12-23-build-TOOL-dSteadyBar-8-widen-4.md`, `2026-12-23-build-TOOL-dSteadyBar-7-widen-3.md` and 2 more under build/ |
