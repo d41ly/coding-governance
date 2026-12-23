@@ -1724,8 +1724,6 @@ tools/hooks/leak-rows.js::scanExpansions.scanBacktick	none	1	a052fc6b1c3de8f630a
 tools/hooks/leak-rows.js::scanSimple	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/leak-rows.js::scanSubstitutions	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/render-message.js::renderText	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
-tools/hooks/scratch-guard.js::buildCommandView.buildBlank	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/hooks/scratch-guard.js::buildCommandView.buildBlankedRun	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::checkAuthorizedReadme.readMode	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::checkAuthorizedReadme.readPaths	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::checkAuthorizedReadme.runGit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1747,15 +1745,16 @@ tools/hooks/scratch-guard.js::readCardPreconditions.readChecker	none	1	a052fc6b1
 tools/hooks/scratch-guard.js::readCardPreconditions.readStored	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::readCardPreconditions.route	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::readCardPreconditions.tree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/hooks/scratch-guard.js::readCommandWalk.buildBlankedRun	none	1	6a242d2483cd62cadc34a506d42838c07e5d9925	seeded
+tools/hooks/scratch-guard.js::readCommandWalk.checkWordStart	none	1	6a242d2483cd62cadc34a506d42838c07e5d9925	seeded
+tools/hooks/scratch-guard.js::readCommandWalk.readLineEnd	none	1	6a242d2483cd62cadc34a506d42838c07e5d9925	seeded
 tools/hooks/scratch-guard.js::readDispatchedUnits	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::readDispatchedUnits.scanSpecs	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::readGeneratedIndexes.checkWhen	none	1	4979df695ad98fd204a0026db3f04bbe8ad68bfe	seeded
 tools/hooks/scratch-guard.js::readOpenReds.runGit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::readStatusCells	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::readStdin	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/hooks/scratch-guard.js::readTokenAt	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::readUnfencedLines	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/hooks/scratch-guard.js::readWordText	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::renderDeny.home	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/hooks/scratch-guard.js::renderDeny.tmp	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/hooks/scratch-guard.js::renderGateDeny	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1773,7 +1772,8 @@ tools/hooks/scratch-guard.js::resolveKitDir.renderPosix	none	1	a052fc6b1c3de8f63
 tools/hooks/scratch-guard.js::resolveToplevel	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::scanCommandHeads.buildBlank	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::scanCommitShape.buildTreeKey	none	1	4979df695ad98fd204a0026db3f04bbe8ad68bfe	seeded
-tools/hooks/scratch-guard.js::scanRedirects	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/hooks/scratch-guard.js::scanScriptBlocks	none	1	6a242d2483cd62cadc34a506d42838c07e5d9925	seeded
+tools/hooks/scratch-guard.js::scanSubstitutions	none	1	6a242d2483cd62cadc34a506d42838c07e5d9925	seeded
 tools/hooks/scratch-guard.js::scanWriteTargets.addTarget	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.test.sh::check_grant_suite	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.test.sh::read_table_head	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
