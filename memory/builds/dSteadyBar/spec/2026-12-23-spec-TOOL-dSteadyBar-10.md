@@ -1,12 +1,15 @@
 # TOOL-dSteadyBar-10 — the census bounds its ps read with the shell alone, on every host
 
-**Status:** INPROGRESS · rev-3 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 10 · closes TOOL-dLinkedLibrary-131 · ratified 2026-12-23
+**Status:** CLOSED · rev-3 · 2026-12-24 · node d · Tier-2 · base e0f261ed · streams tooling · order 10 · closes TOOL-dLinkedLibrary-131 · ratified 2026-12-23
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md) | log | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-11 |
+| [2026-12-24-build-TOOL-dSteadyBar-10-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dSteadyBar-10-acceptance-ledger.md) | log | — |
+| [2026-12-24-build-TOOL-dSteadyBar-10-deviation-16.md](../build/2026-12-24-build-TOOL-dSteadyBar-10-deviation-16.md) | deviation | — |
+| [2026-12-24-build-TOOL-dSteadyBar-10-widen-5.md](../build/2026-12-24-build-TOOL-dSteadyBar-10-widen-5.md) | widen | — |
 | [2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md) | research | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-11 |
 | [2026-12-23-prompt-TOOL-dSteadyBar-10-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-10-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dSteadyBar-10-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-10-2-spec-writer.md) | log | — |

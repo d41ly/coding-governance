@@ -668,7 +668,6 @@ Cite ids, never line numbers.
 | [TOOL-dLinkedLibrary-128](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | MAIN CARRIES TWO COMMITS ROUTED-COMMITS REDS. Graded whole,… |
 | [TOOL-dLinkedLibrary-129](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | A STOPPED BACKGROUND BAR LEAVES ITS PROCESS TREE ALIVE. Stopping a… |
 | [TOOL-dLinkedLibrary-130](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | GATES-GREEN ROUTES A WEDGED HOST'S TIMEOUTS AS OWN. The close's bar at… |
-| [TOOL-dLinkedLibrary-131](../builds/dLinkedLibrary/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dSteadyBar-10 | 2026-12-16 | THE BAR'S CENSUS WAITS ON AN UNBOUNDED ps -ef. run-gates'… |
 | [TOOL-dLinkedLibrary-132](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-16 | A RED-FIX TRAILER IS GRADED ONLY AT THE BAR. A Red-fix: trailer must… |
 | [TOOL-dMindYourWords-18](../builds/dMindYourWords/BACKLOG.md) | DEFERRED | MED | TOOL-dMindYourWords-1 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dMindYourWords-19](../builds/dMindYourWords/BACKLOG.md) | DEFERRED | LOW | TOOL-dMindYourWords-9 | 2026-10-29 | THE WORK ORDER HAS NO VOCABULARY SLOT. TOOL-dMindYourWords-9 hands the… |

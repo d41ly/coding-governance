@@ -1055,8 +1055,9 @@ the record's `census` file, one line each: epoch second, count or `unknown`, and
 `<pid>:<token>`, never its command line, which can carry a credential. The first sample is taken
 before the first leg dispatches, then one every 60 s, which `GATE_CENSUS_EVERY` overrides with a
 positive integer; the header records the period as `census_every`. Each sample's `ps -ef` is written
-to `census.ps` in the run's private work directory, bounded at 10 s where `timeout -k` runs, read by
-awk and truncated after it, so a `ps` that hangs or fails records `unknown` instead of holding the bar.
+to `census.ps` in the run's private work directory, bounded at 10 s by the shell itself on every host,
+read by awk and truncated after it, so a `ps` that hangs or fails records `unknown` instead of holding
+the bar.
 A first sample reading `unknown` prints one `run-gates: NOTE` line on stderr.
 
 **What the census counts, and what it cannot see.** One `ps -ef` snapshot per sample: a row is gate

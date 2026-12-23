@@ -3488,7 +3488,7 @@ if [ "${GATE_SELFTESTS:-}" = changed ]; then
   # The rows go to a scratch file the loop below reads, never through a substitution: a loop fed by
   # one is the class the shell-hygiene leg counts (TOOL-aSweptBar-4).
   printf '%s' "$_sel_in" | "$PYBIN" -c "$RKD_PROGRAM"'
-import subprocess, sys
+import os, subprocess, sys
 here, rdir, head, bound = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
 base, base_moved = sys.argv[5], sys.argv[6]
 legs = [r.split("\x1e") for r in sys.stdin.buffer.read().decode("utf-8").split("\n") if r]
@@ -3507,6 +3507,8 @@ def check_hit(path, specs):
 # The two govkit questions, asked once each. Any refusal or nonzero exit is "cannot be reached".
 # The deployer is a declared slot (PLAY-dOrderedCharter-17 S7): one that does not resolve adds the
 # `slot point.flow.version · not-installed` line, and one that answered prints `filled` on stderr.
+# The child takes PYTHONDONTWRITEBYTECODE in its own environment, so neither it nor a program it
+# starts writes bytecode into the tree this bar grades. No leg inherits it (TOOL-dSteadyBar-10).
 owners, epoch, why, absent = None, {}, "", False
 try:
     try:
@@ -3517,7 +3519,8 @@ try:
     rows = []
     for extra in ([], ["--epoch"]):
         p = subprocess.run([sys.executable, gk, "shipped", *extra], capture_output=True, text=True,
-                           encoding="utf-8", errors="replace")
+                           encoding="utf-8", errors="replace",
+                           env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
         if p.returncode != 0:
             raise LookupError("govkit.py shipped %s exited %d" % (" ".join(extra), p.returncode))
         rows.append([r.split("\t") for r in p.stdout.splitlines() if r.count("\t") == 2])
@@ -4976,16 +4979,23 @@ remove_wall_watcher() {
 # the observer's host. The columns are found by the header's own names, so procps and MSYS `ps -ef`
 # both parse, and the WHOLE row is matched, because a start time printed with a space shifts every
 # later column. `$$` is the RUNNER's pid in the detached sampler too, which is the point. Two spawns,
-# three where ceilings are live: `ps -ef` is written to `$WORK/census.ps` through `timeout -k 1s 10`
-# there, never a pipe, because a killed `ps` whose child holds the pipe holds the bar with it
-# (TOOL-aNamedWedge-2). Any non-zero exit reads `unknown`. The file is truncated by a builtin after
-# each read, since a command line can carry a credential, and `cleanup` removes it with `$WORK`.
+# `ps` and `awk`. `ps -ef` is written to `$WORK/census.ps`, never a pipe, because a killed `ps` whose
+# child holds the pipe holds the bar with it (TOOL-aNamedWedge-2). THE BOUND IS THE SHELL'S OWN, one
+# path on every host, whether or not `timeout -k` runs there (TOOL-dSteadyBar-10): a process
+# substitution reports the pid of `ps` and then its exit code, two short lines, and each is awaited
+# with `read -t 10`, which returns at its bound whoever still holds the pipe. An empty code is a
+# breach: the `ps` and the shell waiting on it are killed, and neither is waited for. A breach and any
+# non-zero exit read `unknown`. The file is truncated by a builtin on both paths, since a command line
+# can carry a credential, and `cleanup` removes it with `$WORK`.
 measure_foreign() {
-  local snap="$WORK/census.ps" ts=$EPOCHSECONDS
+  local snap="$WORK/census.ps" ts=$EPOCHSECONDS bound=10 pid="" rc=""
   [ -n "${CENSUS_TOKENS:-}" ] || { printf '%s\tunknown\t\n' "$ts"; return 0; }
-  if [ "${CEILINGS_LIVE:-0}" = 1 ]; then timeout -k 1s 10 ps -ef > "$snap" 2>/dev/null
-  else ps -ef > "$snap" 2>/dev/null; fi \
-    || { printf '%s\tunknown\t\n' "$ts"; : > "$snap" 2>/dev/null; return 0; }
+  { read -rt "$bound" pid && read -rt "$bound" rc; } \
+    < <(ps -ef > "$snap" 2>/dev/null & printf '%s\n' "$!"; wait "$!"; printf '%s\n' "$?")
+  if [ "$rc" != 0 ]; then
+    [ -n "$rc" ] || kill -9 "$!" ${pid:+"$pid"} 2>/dev/null
+    printf '%s\tunknown\t\n' "$ts"; : > "$snap" 2>/dev/null; return 0
+  fi
   awk -v me="$$" -v ts="$ts" '
     FILENAME == ARGV[1] { if ($0 != "") tok[++nt] = $0; next }
     !hdr { hdr = 1; for (k = 1; k <= NF; k++) { if ($k == "PID") pc = k; if ($k == "PPID") qc = k }; next }
