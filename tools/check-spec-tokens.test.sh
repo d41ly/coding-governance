@@ -162,7 +162,9 @@ PFX="${KIT_REL:+$KIT_REL/}"
 # top-level. Counted by reading; OWED: observed at the close.
 # RAISED 289 -> 296 by TOOL-dLightToll-5: its seven packet-scope arms after the input-record arms, each
 # top-level. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=296
+# RAISED 296 -> 299 by TOOL-aScopedCheck-3: its three arms after the --pass-spec arms, --help, the
+# --run-checks refusal and its verdict line, each top-level. Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=299
 # RAISED 132 -> 168 at TOOL-dTrueNorth-2, by its 36 carries-join `arm` calls: the clean line, each
 # plant's red arm and its green-once-restored arm, the composite waiver, its --list row, the
 # bare-path row, the blank key, the non-ISO key, the blank design key, the WONTDO pair and the moved pair.
@@ -2463,6 +2465,19 @@ arm "NM4 AC4 --pass-spec REFUSES beside --spec" 2 "$d" "REFUSING — --pass-spec
 ARM_ARGS=(--pass-spec)
 GATE_BASE=$ps_base arm "NM4 AC5 --pass-spec with no operand reads the inherited GATE_BASE" 0 "$d" "--pass-spec · $ps_base..HEAD · TOOL-tOne-1"
 GATE_BASE= arm "NM4 AC5 --pass-spec with no operand and a blank GATE_BASE reads the last commit" 0 "$d" "--pass-spec · HEAD~1..HEAD · TOOL-tOne-1"
+ARM_ARGS=()
+
+# TOOL-aScopedCheck-3 — --help, and --run-checks, the four checks of a spec writer over the named specs.
+# The scratch repo declares no spec format and no facts list, so the hygiene and pinned-facts children
+# refuse with 2 there: the last arm's exit is that highest status, and its verdict line the hit's own 1.
+d=$base/runchecks; scratch "$d"
+ARM_ARGS=(--help)
+arm "SC3 AC5 --help prints the usage and grades nothing" 0 "$d" "check-spec-tokens.py --run-checks <path>..." "live spec(s)"
+ARM_ARGS=(--run-checks "${PFX}gate.sh")
+arm "SC3 AC4 --run-checks REFUSES an operand that is not a spec before any child starts" 2 "$d" "REFUSING — --spec ${PFX}gate.sh is not a spec" "== "
+sed -i 's|^`real leg`\.|`imaginary leg`.|' "$d/$SPECDIR/$HCUT-spec-TOOL-tOne-1.md"
+ARM_ARGS=(--run-checks "$SPECDIR/$HCUT-spec-TOOL-tOne-1.md")
+arm "SC3 AC2 --run-checks gives the spec tokens child's own status on its verdict line" 2 "$d" "spec-tokens: run-checks · spec tokens · exit 1"
 ARM_ARGS=()
 
 # TOOL-aLightenedLoop-3 AC5 AC6 AC7: THE INPUT RECORD. A run with SPEC_TOKENS_INPUTS naming a file

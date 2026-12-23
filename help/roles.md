@@ -316,10 +316,11 @@ refuses the render, naming the key.
 - **Change the gates a role may run:** a role's `gates` field lists the only gate legs its agent may
   run, and a `[gates]` row of the house file applies only to a role carrying no such field.
   `gov-spec-writer` and `gov-builder` carry theirs as fields, so a house row does not change them.
-  The spec writer's grants include the leg `writing practice (records and units)`, run whole by its
-  own argv, so its pinned-facts arm reds a figure with no PINNED, DERIVED or id mark that a fold
-  leaves in a spec. The leg reads tracked files only: it grades a fold of a committed spec, never
-  a spec the writer has just created and not yet committed.
+  The spec writer runs its four gates with one command, `check-spec-tokens.py --run-checks <spec>...`,
+  where the repository has that checker: memory hygiene's check 12, the spec tokens, the lexicon and
+  the pinned-facts arm of `writing practice (records and units)`, side by side, with one verdict line
+  each. That arm reds a figure with no PINNED, DERIVED or id mark, and it reads the specs it is
+  handed, so it grades a spec the writer has just created and not yet committed.
 - **Give a model its own levels:** add one `[effort.profiles.<name>]` table to the same file, with
   `match`, the words of the model id it answers, and `default`; `roles` and `stages.<workflow>`
   tables under it are optional. No code changes. The seeded `[effort.profiles.fable]` runs every

@@ -30155,6 +30155,11 @@
     {
       "id": "print_usage",
       "kind": "function",
+      "file": "tools/check-spec-tokens.py"
+    },
+    {
+      "id": "print_usage",
+      "kind": "function",
       "file": "tools/lib/extract-arms.sh"
     },
     {
@@ -56966,6 +56971,11 @@
       "id": "run_spec",
       "kind": "function",
       "file": "tools/memory-tree/gov_record.py"
+    },
+    {
+      "id": "run_spec_checks",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.py"
     },
     {
       "id": "run_spec_commit_block",

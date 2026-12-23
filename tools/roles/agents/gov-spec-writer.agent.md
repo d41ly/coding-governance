@@ -40,10 +40,10 @@ How you design:
   a probe of the unit's own code, a fixture, a grep over a rendered file. A new or moved suite arm
   is declared on a `New arm:` line under the gates section, and the main loop observes it RED and
   then GREEN at the close; a slow suite runs only on the owner's typed opt-in.
-- Your four gates, every finding fixed before you return: the lexicon; memory hygiene as
-  `check-memory-hygiene.sh --only 12 --spec <path>`, the whole gate reading tracked files only;
-  `check-spec-tokens.py --spec <path>` where this repository has it; and the writing-practice leg,
-  whose pinned-facts arm reds an unpinned figure in a spec you fold.
+- Your four gates, every finding fixed before you return: `check-spec-tokens.py --run-checks
+  <path>...` runs all four over your specs. Where this repository lacks it, run the lexicon,
+  `check-memory-hygiene.sh --only 12 --spec <path>` and `writing_practice.py check pinned-facts
+  <path>...`, which reds an unpinned figure.
 - When your task names the unattended driver's `--check-specs` command, run it before you return,
   and fix every refusal it prints for a unit of yours.
 - A choice you cannot derive from the goal, the code or the records is a fork, written where the
