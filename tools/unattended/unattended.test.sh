@@ -16944,6 +16944,11 @@ if [ -n "${IH_SECOND:-}" ]; then
   printf 'y leg\t%s\t1\t0\t%s\t3\t0badc0de\t-\t%s\tstub\n' "$IH_SECOND" "${GATE_ATTRIBUTE:--}" \
     "$(derive_red_blocks "${GATE_VERDICT_BLOCKS:-}" "$IH_SECOND")" >> "$d/attribution"
 fi
+# TOOL-dMendedMail-15: the leg red, then green re-run on the same tree, as the runner's GATE_RERUN leaves it.
+if [ -n "${IH_FLAKE:-}" ]; then
+  printf 'x leg\tfail\t1\t1.000\t0\t1\t-\tno\n' > "$d/0.leg"
+  printf 'x leg\tok\t0\t1.000\t0\t1\t-\tno\n' > "$d/0.rerun.leg"
+fi
 echo "GATE FAIL  x leg  (exit 1)"
 echo "GATE attr  x leg  ${IH_VERDICT:-INHERITED} · stub"
 if [ -n "${IH_SECOND:-}" ]; then echo "GATE FAIL  y leg  (exit 1)"; echo "GATE attr  y leg  $IH_SECOND · stub"; fi
@@ -17098,6 +17103,54 @@ run_ih_repo checkout -q unit; run_ih_repo merge -q --no-ff main -m "take local m
 out=$(run_ih --close tRun $IHOVR)
 same "AC18 GATE_ATTRIBUTE is the advertised tip, never local main" "$(grep '^GATE_ATTRIBUTE=' "$ih_out/barenv.txt")" "GATE_ATTRIBUTE=$IH_R"
 hit  "$out" "hold · inherited-red · until probe gate · x leg red at ${IH_R:0:8}, INHERITED; verdict.blocks=every-red"
+
+# TOOL-dMendedMail-15 AC7 - THE LAP LIMIT. A red bar that only a flake blocked leaves the `gate-laps` fact
+# on the product state; with that count past flow.route-backs, whose default at R is 3, the next close
+# starts no bar and names the leg; a product commit starts a new count, and the bar runs again. The
+# stub bar writes barenv.txt whenever it runs. RED with the `check_gate_laps` calls removed, whose bar runs.
+# The two kits the route reads are copied into the fixture, where the driver looks for them, repo-relative.
+# NOT CHECKED HERE: that the leg's ask is filed, since this fixture's build names no roster family.
+build_ih_policy "$IH_PARK"; cp -R "$HERE/../$IH_RGK" "$HERE/../policy" "$ih_dir/$TOOL_REL/"; run_ih_repo add -A >/dev/null
+run_ih_repo commit -q -m "the kits the route reads" --no-verify
+lap_s=$(run_ih_repo rev-list -n1 --no-merges HEAD "^$IH_R" -- . ':(exclude)memory')
+out=$(IH_VERDICT=OWN IH_FLAKE=1 run_ih --close tRun $IHOVR)
+hit  "$out" "unattended: gates-green — laps  0 of 3  $lap_s"
+hit  "$(read_ih_facts)" "gate-laps: $lap_s 1 unattended-"
+sed -i "s/^gate-laps: $lap_s 1 /gate-laps: $lap_s 4 /" "$ih_dir/memory/builds/tRun/RUN.md"
+run_ih_repo add -A >/dev/null; run_ih_repo commit -q -m "the red close's records" --no-verify
+rm -f "$ih_out/barenv.txt"
+out=$(IH_VERDICT=OWN IH_FLAKE=1 run_ih --close tRun $IHOVR)
+same "AC7 past the lap limit no bar starts" "$([ -f "$ih_out/barenv.txt" ] && echo ran)" ""
+hit  "$out" "a machine-checked DoD item is unmet, so --close blocks: gates-green"
+hit  "$out" "no bar was started: contention alone blocked more bars on this product state than flow.route-backs allows: laps  4 of 3  $lap_s"
+hit  "$out" "the last one was blocked by: x leg"
+echo fixed > "$ih_dir/fx/fixed.txt"
+run_ih_repo add -A >/dev/null; run_ih_repo commit -q -m "the leg's fix" --no-verify
+out=$(IH_VERDICT=OWN IH_FLAKE=1 run_ih --close tRun $IHOVR)
+same "AC7 a product commit starts a new count and the bar runs" "$([ -f "$ih_out/barenv.txt" ] && echo ran)" "ran"
+# AND ITS FOUR ANSWERS, the function SLICED with its resolver, its ask writer and the verb doubled in a
+# subshell: exit 3 files one ask per spent leg and starts no bar, a refusal starts none and files none, a
+# count within the limit starts one, and so does an install with no run-gates kit. RED for the first with
+# the `rc` test admitting 3, which only prints the spent line.
+read_lap_answer() { # the verb's exit, or `none` for no kit -> `returned <rc> · asks <n>`, then DOD_OUT
+  ( eval "$(sed -n '/^check_gate_laps() {/,/^}/p;/^fact() {/,/^}/p' "$SCRIPT")"
+    mkdir -p "$ih_out/laps"; asks=0; DOD_OUT=""; M=memory; export LAP_RC=$1
+    printf 'import os, sys\nrc = int(os.environ["LAP_RC"])\nprint("laps  4 of 3  -" if rc != 2 else "laps refused")\nif rc == 3:\n    print("spent  slow leg")\nsys.exit(rc)\n' > "$ih_out/laps/verdict_flow.py"
+    if [ "$1" = none ]; then resolve_kit_dir() { return 1; }; else resolve_kit_dir() { printf '%s\n' "$ih_out/laps"; }; fi
+    write_leg_ask() { [ "$2|$3|$5" = "slow leg|contention laps spent: leg|HIGH" ] && asks=$((asks + 1)); }
+    rc=0; check_gate_laps tRun RUN.md "$IH_R" >/dev/null || rc=$?
+    printf 'returned %s · asks %s\n%s\n' "$rc" "$asks" "$DOD_OUT" )
+}
+out=$(read_lap_answer 3)
+same "AC7 past the limit one ask is filed and no bar starts" "${out%%$'\n'*}" "returned 1 · asks 1"
+hit  "$out" "the last one was blocked by: slow leg"
+hit  "$out" "the owner raising flow.route-backs on the default branch"
+out=$(read_lap_answer 2)
+same "AC7 a count that does not read starts no bar" "${out%%$'\n'*}" "returned 1 · asks 0"
+hit  "$out" "verdict_flow.py laps exited 2"
+same "AC7 within the limit a bar starts" "$(read_lap_answer 0)" "returned 0 · asks 0"
+same "AC7 with no run-gates kit a bar starts" "$(read_lap_answer none)" "returned 0 · asks 0"
+unset -f read_lap_answer
 
 # AC17, FLIPPED by TOOL-dUnstuckLanding-16 (ruling TOOL-dUnstuckLanding-22): an aged row that passes is
 # MET and names itself aged, with no hold line; a blank, zero or non-numeric bound reads NO bound,
@@ -26903,7 +26956,9 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # MERGED with dLightToll (8a93c836): its +2 over 4538 adds to this branch's 4523: 4525.
 # RAISED 4525 -> 4530 by TOOL-dMendedMail-10: its act block's 5 region-eight assertions, each unconditional.
 # Counted by reading; no suite ran, and the arm's RED-first observation is the close's.
-FLOOR_ASSERTIONS=4530
+# RAISED 4530 -> 4544 by TOOL-dMendedMail-15: its lap-limit block's 14 region-eight assertions, each unconditional.
+# Counted by reading; no suite ran, and the arm's observation inside the suite is the close's.
+FLOOR_ASSERTIONS=4544
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27237,7 +27292,8 @@ FLOOR_SHARD_7=296
 # RAISED 1568 -> 1599 by TOOL-dSettledFork-5: the same 31 region-eight `--pay-leg` assertions, see FLOOR_ASSERTIONS.
 # RAISED 1599 -> 1601 by TOOL-dSettledFork-8: the same 2 region-eight legacy-veto assertions, see FLOOR_ASSERTIONS.
 # RAISED 1601 -> 1606 by TOOL-dMendedMail-10: the same 5 region-eight act-field assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_8=1606
+# RAISED 1606 -> 1620 by TOOL-dMendedMail-15: the same 14 region-eight lap-limit assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_8=1620
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.

@@ -125,7 +125,7 @@ is no list of non-empty strings, are refused naming the item, the key and the va
 An item's instruction scope, the instruction units it loads, is never typed on its row. It is
 derived from the units whose `scope` names the item; `--scopes` below prints it.
 
-Four more fields say how an item's loops end, and the termination check below reads them. Each is
+Six more fields say how an item's loops end, and the termination check below reads them. Each is
 optional, and each is fixed, so your overlay can set them on its own rows but never patch gov's:
 
 ```toml
@@ -133,11 +133,18 @@ draws = { fail = "fix-pass" }            # a route that draws on the rework budg
 waits = ["waiting"]                      # the outcomes on which it waits on another party
 deadline = "policy.flow.wait-ceiling"    # whole hours, or policy.<key> of a deadline
 on-deadline = "refused"                  # the outcome it takes once the deadline passes
+limits = { retry = "policy.flow.route-backs" }   # a route that may repeat, by the limit that ends it
+on-limit = "non-converging"              # the outcome it takes once the limit is passed
 ```
 
 A `draws` cause is one of `route-back`, `fix-pass`, `review-round`, `re-dispatch` and `research`. An
 item with `waits`, or with an owner actor, declares both `deadline` and `on-deadline`, and its
 `on-deadline` is an outcome outside `waits`.
+
+Use `limits` for a route that repeats through no fault of the build, such as a re-run after a flaky
+test: it draws nothing on the rework budget. A limit is `policy.<key>`, naming a policy key that bounds a
+loop, or `{prefix}/<file>#<NAME>`, naming a constant in a script your kits ship. An item with `limits`
+also declares `on-limit`, an outcome outside `limits` and `waits`.
 
 ## Witness classes
 
@@ -2470,7 +2477,7 @@ parked build.
 
 Before a flow runs, one check asks whether it can finish. It reads the composition: gov's definition
 with your overlay's items and stages, and for a build, the scenarios it was placed under and its own
-applied flow changes. Six rules hold it:
+applied flow changes. Seven rules hold it:
 
 - **`terminal`:** every state of the build, feature and unit levels reaches its own level's terminal
   set, `deployed` for a feature or a unit. A row into `@prior` or `@reentry` counts as reaching every
@@ -2480,10 +2487,14 @@ applied flow changes. Six rules hold it:
   another program's item is reached only if some route names it.
 - **`counted`:** every loop of the build table and of the item routes passes an edge that ends it.
   That is a backward build row, which draws on the rework budget, a route whose outcome `draws` names a
-  budget cause, an ending row, a row into `@prior` or `@reentry`, an owner's item, or a wait an item
-  declares on itself. A stage whose exit routes back to its own first item with no `draws` is a finding,
+  budget cause, an ending row, a row into `@prior` or `@reentry`, an owner's item, a wait an item
+  declares on itself, or a route whose `limits` entry passes the `limit` rule. A stage whose exit routes back to its own first item with no `draws` is a finding,
   even though every state still reaches a terminal.
 - **`wait`:** an item that waits declares its `deadline` and `on-deadline`.
+- **`limit`:** an item with `limits` names outcomes of its own and limits that resolve, and declares its
+  `on-limit`. A policy key must exist and bound a loop. A check without `--build` also looks a script's
+  constant up, so it reports the limit where that script is not installed; a build's check reads its form
+  alone. A limit that fails this rule bounds nothing, so its loop is a `counted` finding too.
 - **`raise`:** a loosening your build applied names your release, ` · disposition <stem>` on its
   `flow-state` row. One with none was applied without you.
 - **`decline`:** a loosening held for you recommends the decline, ` · recommend decline` on its row.
@@ -2504,12 +2515,14 @@ the definition's check refuses is refused the same way.
   also checks every live build, one whose newest move entered no terminal state, then runs every plant.
 
 - **See it on a fixture:** `python tools/loop/termination.py --fixture --plant <case>` runs one planted <!-- usage: script:tools/loop/termination.py e4ce3401 -->
-  break and prints `held` or `MISSED`: `stage-self-loop`, `stage-self-loop-drawn`, `dead-end`,
+  break and prints `held` or `MISSED`: `stage-self-loop`, `stage-self-loop-drawn`, `limit-declared`,
+  `limit-unread` (a limit naming a policy key that does not exist), `dead-end`,
   `unit-dead-end` (a unit state no row leaves), `orphan-item`, `empty-states`, `wait-no-deadline`, `wait-declared`, `wait-stale`, `stale-build`,
   `raise-unattended`, `raise-released`, `raise-held` and `decline` in memory, and `deadline-patch` and
   `boundary` each in a scratch repository.
 
-The check trusts `draws` and `waits` as written, so a wrong mark hides a loop. It does not see a wait
+The check trusts `draws` and `waits` as written, so a wrong mark hides a loop. It checks that a limit
+exists, not that the code behind it counts the right thing. It does not see a wait
 outside the flow, one that lives in code with a deadline of its own.
 
 ## How to use it
