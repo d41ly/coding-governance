@@ -18,7 +18,9 @@
 | [2026-12-23-prompt-TOOL-aSharpLatch-1-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aSharpLatch-1-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aSharpLatch-1-4-builder.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-4-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-aSharpLatch-1-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-5-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aSharpLatch-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-brief.md) | research | TOOL-aSharpLatch-2 TOOL-aSharpLatch-3 |
+| [2026-12-23-review-TOOL-aSharpLatch-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aSharpLatch-1-diff-review-round1.md) | diff-review | TOOL-aSharpLatch-2 TOOL-aSharpLatch-3 |
 
 <!-- /gen:spec-records -->
 

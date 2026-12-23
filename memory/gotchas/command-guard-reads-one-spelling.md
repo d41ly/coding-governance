@@ -23,6 +23,12 @@ The closing review of units 25 to 27, round 1, item H2: `checkFrameCaller` in `t
 `argv[1]` with `frame` where the head was `handoff.py`. A `--`, a PowerShell assignment, `uv run`, `xargs`, `eval` and
 `python -m handoff` were each admitted.
 
+It bit again in the closing review of aSharpLatch, 2026-12-23 (`memory/builds/aSharpLatch/reviews/2026-12-23-review-TOOL-aSharpLatch-1-diff-review-round1.md`, item M1). The assignment pattern
+`ASSIGN_TARGET` in `tools/hooks/scratch-guard.js` read a plain cast, index and property, and admitted the merge bar
+behind `[object[,]]$o =`, `$h."k" =` and `$h[$a[0]] =`, while the README said any cast, index or property was covered.
+The check: cross each part of the pattern with every spelling the language gives that part, and let the README name
+the forms read, never "any".
+
 ## The fix
 
 Search the whole word list of each simple command for the script, then take the first word after it that is no option.
