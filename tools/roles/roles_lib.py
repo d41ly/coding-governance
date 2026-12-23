@@ -1125,27 +1125,45 @@ def scan_family(text, families):
 def read_cap_answer(request, root, kit_dir):
     """`(value, mode, rule)` the policy kit answers for ONE census cap (TOOL-dGroundRules-9), `request`
     in its CLI grammar, `<cap>[=default:<n>]`, read in the repository at `root`. The kit is found by
-    `resolve_kit_dir` from `kit_dir`, and its `budgets.resolve_caps` answers: a value is the policy
-    file's where it sets one, else what was handed in, None for a family. No kit, or any refusal of
-    the reader, answers the handed-in value under `refuse`, as before that unit, the rule saying why.
+    `resolve_kit_dir` from `kit_dir`, and its caps script, run as a process with `resolve --explain` for at most
+    CODE_BOUND_S, answers: a value is the policy file's where it sets one, else what was handed in, None for a
+    family. No kit, a run that fails, and a run that prints no row or no rule each answer the handed-in value
+    under `refuse`, as before that unit, the rule saying why. It calls `run_bounded` itself, since the row comes
+    on stdout and the rule on stderr (TOOL-dFurnishedOrders-42 S7).
     The roles kit's reach into the policy kit's caps, which `check_roles` and `handoff` share; a policy
     key is read through `read_policy_setting` instead."""
     import sys
     cap, _eq, how = request.partition("=")
     held = int(how.split(":", 1)[1]) if how.startswith("default:") else None
     try:
-        kit = str(resolve_kit_dir("policy", "budgets.py", kit_dir))
-        if kit not in sys.path:
-            sys.path.insert(0, kit)
-        import budgets  # the policy kit's caps module, found above
-        try:
-            a = budgets.resolve_caps([request], str(root))[cap]
-            return a.value, a.mode, a.rule
-        except budgets.policy.Refusal as exc:
-            why = "the policy reader refused: %s" % exc
-    except (LookupError, ImportError) as exc:
-        why = "no policy kit answered: %s" % exc
-    return held, "refuse", "%s; a breach refuses as before" % why
+        script = resolve_kit_dir("policy", "budgets.py", kit_dir) / "budgets.py"
+    except LookupError as exc:
+        return held, "refuse", "no policy kit answered: %s; a breach refuses as before" % exc
+    env = {**{k: v for k, v in os.environ.items() if not k.startswith("GIT_")}, "PYTHONIOENCODING": "utf-8"}
+    try:
+        status, out, err = run_bounded([sys.executable, str(script), "resolve", "--explain", request], str(root),
+                                       CODE_BOUND_S, env=env)
+    except OSError as exc:
+        status, why = None, "%s did not run: %s" % (script.name, str(exc).split("\n")[0])
+    else:
+        said = [ln.strip() for ln in err.splitlines() if ln.strip()]
+        why = "%s passed its %s s bound" % (script.name, CODE_BOUND_S) if status == "TIMEOUT" \
+            else said[-1] if status and said else "%s exited %s with no row and rule for %s" % (script.name, status, cap)
+    if status == 0:
+        row = next((r for r in (ln.split("\t") for ln in out.splitlines()) if len(r) == 4 and r[0] == cap), None)
+        rule = next((ln.split(" · ")[1] for ln in said if ln.startswith("budgets: %s · " % cap)), None)
+        if row and rule and re.fullmatch(r"-|[0-9]+", row[1]):
+            return None if row[1] == "-" else int(row[1]), row[2], rule
+    return held, "refuse", "the policy reader refused: %s; a breach refuses as before" % why
+
+
+def render_warn_marker(subject, detail):
+    """The marker line the gate runner reads on the line after a size warning, `gate-warn`, `size`, the subject and the
+    detail, tab-separated, each TAB, CR or LF inside a field written as a space: the policy kit's own
+    `render_warn_marker` spelled again, since a kit imports no sibling kit (TOOL-dFurnishedOrders-42 S7). Arm 76 of
+    `adopt-roles.test.sh` compares the two."""
+    subject, detail = (re.sub(r"[\t\r\n]", " ", str(text)) for text in (subject, detail))
+    return "gate-warn\tsize\t%s\t%s" % (subject, detail)
 
 
 #: The policy kit's refusal of a key whose catalogue row carries a derived default, its `DERIVED_WHY`
@@ -2107,7 +2125,7 @@ def read_agent_limit(root):
 
 def load_loop_lib(kit_dir):
     """`(kit, loop_lib)`: the loop kit's directory, found by `resolve_kit_dir` from `kit_dir`, and its reader module,
-    imported as `read_cap_answer` reaches the policy kit. LookupError or ImportError where the kit does not resolve."""
+    imported in this process. LookupError or ImportError where the kit does not resolve."""
     import sys
     kit = str(resolve_kit_dir("loop", "loop_lib.py", kit_dir))
     if kit not in sys.path:

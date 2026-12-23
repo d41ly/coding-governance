@@ -209,7 +209,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +1 for arm 41's noloop case (TOOL-dFurnishedOrders-33).
 # +2 for arm 57's `?` cases, +1 for arm 63's check_return case and +3 for arm 74's runner cases (TOOL-dFurnishedOrders-37).
 # +5 for arm 75 (TOOL-dFurnishedOrders-39).
-FLOOR_ASSERTIONS=427
+# +2 for arm 41's bytes and holder cases, +1 for arm 57's doubled case and +5 for arm 76 (TOOL-dFurnishedOrders-42).
+FLOOR_ASSERTIONS=435
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -2604,6 +2605,13 @@ check_arm "arm 40 AC2 the orienter's typed question planting an anchor the order
 # ----             it, the source naming the cause. A stub that answers after the turn read's landed bound, inside the
 # ----             posture's, is the value in force. Its failing case, owed at the close over the suite: `if not printed:`
 # ----             read as `if False:` in `roles_lib.py`, under which the silent verb is no cause and causes prints 0
+# ----   bytes     TOOL-dFurnishedOrders-42 AC9: a cause outside ASCII a stub `lifecycle.py` prints reaches the source
+# ----             unchanged, with neither encoding variable in this process. Its failing case, owed at the close over the
+# ----             suite: the `PYTHONIOENCODING` entry cut from `run_slot_reader`, under which it prints 0 on a host whose
+# ----             own code page is not UTF-8
+# ----   holder    ...and a stub that leaves a sleeper on its stdout, prints a posture and exits answers before the
+# ----             sleeper wakes. Its failing case, owed at the close over the suite: `run_slot_reader` given back a
+# ----             `subprocess.run` with `capture_output`
 # ---- Its failing case, owed at the close over the suite: each `return True, "unread: ` read as `return False, "unread: `
 # ---- in `roles_lib.py`, under which turns, override, blind, noloop, causes and nopolicy print 0. WHAT IT DOES NOT CHECK: a policy
 # ---- read a policy kit refuses for an away question, a RolesError the door prints and exits 2 on.
@@ -2611,7 +2619,7 @@ build_fixture; _rc41=$?
 _pk=policy; [[ $FXK == */* ]] && _pk=${FXK%/*}/policy
 mkdir -p "$FX/$_pk" && cp -R "$HERE/../policy"/. "$FX/$_pk"/ || _rc41=2
 _rk=${_pk%policy}runlog; mkdir -p "$FX/$_rk" && cp "$HERE/../runlog"/*.py "$HERE/../runlog"/*.tsv "$FX/$_rk"/ || _rc41=2
-A41=$("$PY" -B -c 'import json, os, pathlib, subprocess, sys
+A41=$("$PY" -B -c 'import json, os, pathlib, subprocess, sys, time
 fx, kit, policy = (pathlib.Path(p).resolve() for p in sys.argv[1:4])
 sid = "41414141-4141-4141-8141-414141414141"
 sys.stdout.reconfigure(encoding="utf-8", newline="\n")
@@ -2765,6 +2773,15 @@ roles_lib.read_policy_setting = kept
 life.write_text(stub + "import time\ntime.sleep(%d)\nprint(\"announce\")\n" % (landed + 2), encoding="utf-8")
 got.append((door(*fork, "--build", "tFix", "--since", T1), "owner · attendance=announce"))
 say("causes", *got)
+for name in ("PYTHONUTF8", "PYTHONIOENCODING"):
+    os.environ.pop(name, None)
+life.write_text(stub + "print(\"refused \u2014 caf\u00e9\", file=sys.stderr)\nsys.exit(2)\n", encoding="utf-8")
+say("bytes", *posed("lifecycle.py: refused \u2014 caf\u00e9"))
+life.write_text(stub + "import pathlib, subprocess\nsubprocess.Popen([sys.executable, \"-c\", \"import time; time.sleep(30)\"], "
+                "cwd=str(pathlib.Path(sys.executable).parent))\nprint(\"announce\")\n", encoding="utf-8")
+t0 = time.monotonic()
+got = "%s · %s" % roles_lib.derive_attended(fx, sid, build="tFix", since=T1)
+say("holder", ((0, got), "True · attendance=announce"), ((int(time.monotonic() - t0 >= 20), "in time"), "in time"))
 policy.rename(policy.with_name("away"))
 rc, out, err = door(*fork, "--since", T1)
 turns("go", "hold on")
@@ -2796,11 +2813,15 @@ check_arm "arm 41 attendance noloop AC1 AC2 with no loop kit the turns decide in
    "$([[ $A41 == *'noloop 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 41 attendance causes AC1 AC2 each failed or hung posture read names its cause, away inside a run, and a slow one answers" \
    "$([[ $A41 == *'causes 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 41 attendance 42 AC9 a posture read's cause outside ASCII reaches the source unchanged" \
+   "$([[ $A41 == *'bytes 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 41 attendance 42 AC9 a posture read that leaves a sleeper on its stdout answers before the sleeper wakes" \
+   "$([[ $A41 == *'holder 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 41 attendance AC1 with no policy kit the owner attends outside a run, and inside one the door refuses naming the kit" \
    "$([[ $A41 == *'nopolicy 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 41 attendance AC3 --attended is no flag of the door" \
    "$([[ $A41 == *'flag 1'* ]] && echo 1 || echo 0)"
-[ "$A41" = $'default 1\nvalue 1\nowner 1\nunknown 1\nturns 1\nposture 1\noverride 1\nwindow 1\nblind 1\nnoloop 1\ncauses 1\nnopolicy 1\nflag 1' ] || printf '    %s\n' "${A41//$'\n'/$'\n'    }"
+[ "$A41" = $'default 1\nvalue 1\nowner 1\nunknown 1\nturns 1\nposture 1\noverride 1\nwindow 1\nblind 1\nnoloop 1\ncauses 1\nbytes 1\nholder 1\nnopolicy 1\nflag 1' ] || printf '    %s\n' "${A41//$'\n'/$'\n'    }"
 
 # ---- arm 42 (TOOL-dBoundRoles-47 AC1): one criterion across the fence, the strip and the graded text. One backticked
 # ---- `record:` span the order does not hand, planted in a typed `--input question=` and in the prose of the scratch
@@ -3810,9 +3831,13 @@ check_arm "arm 54 excluded (TOOL-dGradedGrowth-2): gov-builder excluded by the r
 # ---- replaces, it is a `BUDGET WARN` note and exit 0. The failing cases: the growth rule cut from R5's warn branch,
 # ---- under which the grown role exits 0, and the `BUDGET_KEY_RE` substitution cut from `measure_source_bytes`, under
 # ---- which the longer budget line is growth. The seventeen cases after them are described where they are staged.
+# ---- The fixture's memory-tree kit gains `coverage_join.py`, through which the checker reads the base
+# ---- (TOOL-dFurnishedOrders-42 S7).
 # ---- WHAT IT DOES NOT CHECK: growth an update merged into an adopter's file, a local edit the adoption recorded as
 # ---- gov's beyond the `pinned` case's row, or a kit directory moved since the base.
 build_fixture; _rc55=$?
+_mt55=memory-tree; [[ $FXK == */* ]] && _mt55=${FXK%/*}/memory-tree
+cp "$MT_SRC/coverage_join.py" "$FX/$_mt55"/ || _rc55=2
 mkdir -p "$FX/.governance" && printf '%s\n' '{"mode": "source"}' > "$FX/.governance/install.json" || _rc55=2
 write_fixture_policy '[budgets]' 'enforce = "warn"' || _rc55=2
 (unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; git init -q --bare "$TMP_ROOT/a55-origin.git" && cd "$FX" \
@@ -4038,13 +4063,15 @@ check_arm "arm 56 AC5 ...and in a repository's overlay unit, an R10 line naming 
 # ----             naming the member, exit 1
 # ----   single    ...and to `input:diff|`: one R3 line, a group of one member, exit 1
 # ----   group     ...and gov-skeptic's set to `input:diff|input:spec`: no R3 line
+# ----   doubled   (TOOL-dFurnishedOrders-42 AC6) ...and to `input:diff|input:diff`: one R3 line saying the member is
+# ----             named twice, exit 1
 # ----   optional  (TOOL-dFurnishedOrders-37 AC15) ...and to `input:diff?`: one R3 line naming the spelling, exit 1
 # ----   optgroup  ...and to `input:diff?|input:spec`: the same, naming the member
 # ---- The failing cases, owed at the close and not observed by the pass that wrote this: `render_trust_block` printing
 # ---- CONTEXT_LINES for a role with no class, under which default prints 0; and check_roles.py with its
 # ---- `check_role_verifies` call removed, under which beside, outside and twice exit 0; render_agents.py writing `verifies`
 # ---- into `subject-reads`, under which subjects prints 0; and check_roles.py with its `check_role_subject` call removed,
-# ---- under which unread, bare, idle, member, single, optional and optgroup exit 0; and gov-reviewer's two plain entries put back, under
+# ---- under which unread, bare, idle, member, single, doubled, optional and optgroup exit 0; and gov-reviewer's two plain entries put back, under
 # ---- which subjects prints 0. WHAT IT DOES NOT CHECK: that a
 # ---- verifier's work order hands it the class its field names, or that its packet is as cold as its block says.
 build_fixture; _rc57=$?
@@ -4112,6 +4139,7 @@ for case, slot, value, said in (("shipped", None, None, None), ("unread", "gov-s
                                 ("member", "gov-reviewer", b"input:diff|input:claim", "\x27input:claim\x27 of the group"),
                                 ("single", "gov-reviewer", b"input:diff|", "a group of one member"),
                                 ("group", "gov-skeptic", b"input:diff|input:spec", None),
+                                ("doubled", "gov-skeptic", b"input:diff|input:diff", "named twice"),
                                 ("optional", "gov-skeptic", b"input:diff?", "\x27input:diff?\x27"),
                                 ("optgroup", "gov-skeptic", b"input:diff?|input:spec", "\x27input:diff?\x27 of the group")):
     path = slot and kit / "agents" / (slot + ".agent.md")
@@ -4154,11 +4182,13 @@ check_arm "arm 57 32 AC2 ...and so is a group of one member" \
    "$([[ $A57 == *'single 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 57 32 AC2 a group of two slots its role reads draws no R3 line" \
    "$([[ $A57 == *$'\ngroup 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 57 42 AC6 a group naming one member twice is one R3 line saying so, exit 1" \
+   "$([[ $A57 == *'doubled 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 57 37 AC15 a subject slot spelled with its ? is one R3 line naming that spelling, exit 1" \
    "$([[ $A57 == *'optional 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 57 37 AC15 ...and so is a group member spelled with one" \
    "$([[ $A57 == *'optgroup 1'* ]] && echo 1 || echo 0)"
-[ "$A57" = $'default 1\nsubjects 1\nfallback 1\nkeys 1\nbeside 1\noutside 1\ntwice 1\nmissing 1\nshipped 1\nunread 1\nbare 1\nidle 1\nmember 1\nsingle 1\ngroup 1\noptional 1\noptgroup 1' ] || printf '    %s\n' "${A57//$'\n'/$'\n'    }"
+[ "$A57" = $'default 1\nsubjects 1\nfallback 1\nkeys 1\nbeside 1\noutside 1\ntwice 1\nmissing 1\nshipped 1\nunread 1\nbare 1\nidle 1\nmember 1\nsingle 1\ngroup 1\ndoubled 1\noptional 1\noptgroup 1' ] || printf '    %s\n' "${A57//$'\n'/$'\n'    }"
 
 # ---- arm 58 (TOOL-dFurnishedOrders-15 AC1 AC2): the arm factory `derive_return_arms`, over a scaffolded fixture whose
 # ---- role schema one slice stages, restoring what it planted and printing `<case> <0|1>`:
@@ -6190,6 +6220,117 @@ check_arm "arm 75 AC2 a reader past its bound beside such a sleeper is named wit
 check_arm "arm 75 AC2 a non-ASCII text on stdin reaches the reader unchanged" \
    "$([[ $A75 == *'handed 1'* ]] && echo 1 || echo 0)"
 [ "$A75" = $'pipes 1\nblob 1\nlingers 1\ncut 1\nhanded 1' ] || printf '    %s\n' "${A75//$'\n'/$'\n'    }"
+
+# ---- arm 76 (TOOL-dFurnishedOrders-42 AC4 AC13): the kit's edges to a sibling kit and its runners, over a fixture holding
+# ---- the policy kit under `budgets.enforce = "warn"`, committed on `main` and pushed to a bare origin. The slice prints
+# ---- `<case> <0|1>`:
+# ----   imports   each import of the kit's Python outside the kit and the standard library is one of the pairs of file,
+# ----             function and module named below, and one planted in a copy's `handoff.py` is seen
+# ----   runner    each `subprocess` call outside the `run_bounded_py` block stands in a function named below, and a runner
+# ----             planted in the same copy, which writes to a file under a bound, is seen
+# ----   cap       `read_cap_answer` answers the handed value, `warn` and the rule that set it, None for a family cap, and
+# ----             refuses with the script's words, its bound or the missing row, the caps script a stub for the last three
+# ----   marker    a roster line past its cap is followed by the line the policy kit's own `render_warn_marker` gives
+# ----   base      `read_compare_base`, a `GIT_DIR` naming an empty repository, answers what the policy kit's
+# ----             `resolve_compare_base` does with none, leaves the variable as it was, and with no `coverage_join.py`
+# ----             answers None and why
+# ---- The failing cases, owed at the close: the bare `import budgets` put back into `read_cap_answer`, under which imports
+# ---- prints 0, and the pop of the `GIT_` variables cut from `read_compare_base`, under which base does. WHAT IT DOES NOT
+# ---- CHECK: a load by `importlib`, what an admitted module imports in its turn, a runner reached by another name than
+# ---- `subprocess`, or the marker's fields holding a tab.
+build_fixture; _rc76=$?
+_k76=""; [[ $FXK == */* ]] && _k76=${FXK%/*}/
+cp "$MT_SRC/coverage_join.py" "$FX/${_k76}memory-tree"/ || _rc76=2
+write_fixture_policy '[budgets]' 'enforce = "warn"' || _rc76=2
+(unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; git init -q --bare "$TMP_ROOT/a76-origin.git" && git init -q "$TMP_ROOT/a76-empty" && cd "$FX" \
+   && git remote add origin "$TMP_ROOT/a76-origin.git" && git push -q --no-verify origin main && git fetch -q origin) >/dev/null 2>&1 \
+   || _rc76=2
+A76=$(cd "$FX" && "$PY" -B -c 'import ast, contextlib, io, os, pathlib, shutil, sys
+fx, kit, policy, mt = (pathlib.Path(p).resolve() for p in sys.argv[1:5])
+empty, copy = pathlib.Path(sys.argv[5]).resolve(), pathlib.Path(sys.argv[6])
+for k in [k for k in os.environ if k.startswith("GIT_")]:
+    del os.environ[k]
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+sys.path.insert(0, str(kit))
+import check_roles
+import handoff
+import roles_lib as lib
+def say(case, ok, got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % str(got)[-1500:])
+def scan(home):   # -> the (file, outermost function, module) of each sibling import, and the (file, function) of each runner
+    own, imports, runners = {p.stem for p in home.glob("*.py")}, set(), set()
+    for path in home.glob("*.py"):
+        text = path.read_text(encoding="utf-8")
+        cut = [n for n, ln in enumerate(text.split("\n"), 1) if ln.startswith(("# >>> run_bounded_py", "# <<< run_bounded_py"))] or [0, 0]
+        for top in ast.parse(text).body:
+            name = getattr(top, "name", "")
+            for c in ast.walk(top):
+                mods = [a.name for a in c.names] if isinstance(c, ast.Import) else [c.module] if isinstance(c, ast.ImportFrom) and not c.level else []
+                imports |= {(path.name, name, m) for m in (m.split(".")[0] for m in mods) if m not in own and m not in sys.stdlib_module_names}
+                if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and getattr(c.func.value, "id", "") == "subprocess" \
+                        and c.func.attr in ("run", "Popen", "call", "check_call", "check_output") and not cut[0] < c.lineno < cut[1]:
+                    runners.add((path.name, name))
+    return imports, runners
+shutil.copytree(kit, copy, ignore=shutil.ignore_patterns("__pycache__"))
+with (copy / "handoff.py").open("a", encoding="utf-8", newline="\n") as f:
+    f.write("\n\ndef run_planted(argv, sink):\n    import gov_map\n    return subprocess.run(argv, stdout=sink, timeout=9)\n")
+(imports, runners), (more, ran) = scan(kit), scan(copy)
+pairs = {("check_roles.py", "read_unit_tags", "instruction_units"), ("check_roles.py", "read_scorer_instances", "replay_scorer"),
+         ("handoff.py", "read_agent_root", "tree_lib"), ("roles_lib.py", "load_slug_pattern", "id_grammar"),
+         ("roles_lib.py", "load_loop_lib", "loop_lib"), ("roles_lib.py", "read_role_units", "render_playbook"),
+         ("roles_lib.py", "read_role_units", "overlay"), ("roles_lib.py", "render_role", "render_playbook"),
+         ("roles_lib.py", "read_kind_composition", "composition")}
+say("imports", bool(imports) and imports <= pairs and more - imports == {("handoff.py", "run_planted", "gov_map")}, (imports - pairs, more - imports))
+kept = {("handoff.py", "run_breaker_draw"), ("handoff.py", "scan_bash"), ("roles_lib.py", "run_tree_kill"), ("roles_lib.py", "run_role_act_fixture")} \
+    | {("render_agents.py", n) for n in ("check_return_arm", "check_no_spawn_arm", "check_framing_arm", "check_frame_arm")}
+say("runner", bool(runners) and runners <= kept and ran - runners == {("handoff.py", "run_planted")}, (runners - kept, ran - runners))
+
+script, request = policy / "budgets.py", "roster-line=default:300"
+real, bound = script.read_bytes(), lib.CODE_BOUND_S
+got = [lib.read_cap_answer(request, fx, kit), lib.read_cap_answer("role-body", fx, kit)]
+want = [(300, "warn", "budgets.enforce is warn"), (None, "warn", "budgets.enforce is warn")]
+for text, why in (("import sys\nsys.exit(\"stub - refused\")\n", "stub - refused"), ("", "budgets.py exited 0 with no row and rule for roster-line"),
+                  ("import time\ntime.sleep(30)\n", "budgets.py passed its 1 s bound")):
+    script.write_text(text, encoding="utf-8", newline="\n")
+    lib.CODE_BOUND_S = 1 if "sleep" in text else bound
+    got.append(lib.read_cap_answer(request, fx, kit))
+    want.append((300, "refuse", "the policy reader refused: %s; a breach refuses as before" % why))
+lib.CODE_BOUND_S = bound
+script.write_bytes(real)
+say("cap", got == want and "budgets" not in sys.modules, got)
+
+class Sink(io.StringIO):
+    buffer = io.BytesIO()
+err, handoff.ROSTER_LINE_MAX = io.StringIO(), 10
+with contextlib.redirect_stdout(Sink()), contextlib.redirect_stderr(err):
+    handoff.print_roster(sys.argv[7])
+lines = err.getvalue().split("\n")
+sys.path.append(str(policy))
+import budgets
+warned = [(ln.split(" · ")[1:3], lines[n + 1]) for n, ln in enumerate(lines) if ln.startswith("BUDGET WARN — roster-line")]
+say("marker", bool(warned) and all(mark == budgets.render_warn_marker(slot, "roster-line · " + said) for (slot, said), mark in warned), lines)
+
+want = budgets.policy.resolve_compare_base(fx)
+os.environ["GIT_DIR"] = str(empty / ".git")
+got = [check_roles.read_compare_base(fx, kit), os.environ.pop("GIT_DIR")]
+sys.modules.pop("coverage_join")
+(mt / "coverage_join.py").unlink()
+got.append(check_roles.read_compare_base(fx, kit))
+say("base", bool(want[0]) and got[:2] == [want, str(empty / ".git")] and got[2][0] is None and "coverage_join" in got[2][1], (want, got))
+' "$FX" "$FXK" "${_k76}policy" "${_k76}memory-tree" "$TMP_ROOT/a76-empty" "$TMP_ROOT/a76-copy" "$MR" 2>&1); A76=${A76//$'\r'/}
+check_arm "arm 76 AC4 each sibling import of the kit is a named pair, none of the policy kit's caps, and a planted one is seen" \
+   "$([ "$_rc76" = 0 ] && [[ $A76 == *'imports 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 76 AC13 each process the kit starts outside the bounded runner stands in a named function, and a planted runner is seen" \
+   "$([[ $A76 == *'runner 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 76 AC4 a cap is answered with its value, mode and rule, and a failed read refuses naming why" \
+   "$([[ $A76 == *'cap 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 76 AC4 a roster line past its cap is followed by the policy kit's own marker line" \
+   "$([[ $A76 == *'marker 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 76 AC4 the compare base is this repository's whatever GIT_DIR is inherited, and an absent kit names itself" \
+   "$([[ $A76 == *'base 1'* ]] && echo 1 || echo 0)"
+[ "$A76" = $'imports 1\nrunner 1\ncap 1\nmarker 1\nbase 1' ] || printf '    %s\n' "${A76//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

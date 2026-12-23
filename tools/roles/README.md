@@ -1194,8 +1194,9 @@ measures every role's whole static block, `render_static_block`'s bytes with its
 front-matter key, the byte ceiling a role file declares, `agent: false` roles included; a role with no
 `budget` reds by name, and the `role-body` cap's `budgets.enforce` mode makes a breach a defect or a
 `BUDGET WARN` line (TOOL-dBoundRoles-15). Under `warn`, R5's growth rule still reds a role over its budget
-whose source the repository owns and grew since the compare base, `budgets.py`'s policy module's
-`resolve_compare_base` read once, which is why the leg declares `reads.base` (TOOL-dFreeFlow-14 S5). The source
+whose source the repository owns and grew since the compare base, the memory-tree kit's
+`resolve_compare_base` reached through the loop kit and read once, which is why the leg declares `reads.base`
+(TOOL-dFreeFlow-14 S5, TOOL-dFurnishedOrders-42 S7). The source
 is measured at the base and in the tree with its front matter's `budget` key left out and carriage returns
 removed, so a raised budget is never growth, and a body line opening `budget:` counts; the defect names both
 byte counts and the base. The install receipt `.governance/install.json` decides ownership: the repository owns
@@ -1211,7 +1212,8 @@ growth defect, and a role file the base lacks beside a roles kit it holds grew f
 2. no install receipt reads, so no record says who owns the source;
 3. the receipt records no bytes for the source;
 4. the source is kit-owned, its bytes the ones the receipt records;
-5. the compare base does not resolve, in `resolve_compare_base`'s words, such as no remote;
+5. the compare base does not resolve, in `resolve_compare_base`'s words, such as no remote, or in the loop kit's
+   where that kit or the memory-tree kit does not load;
 6. the base holds no roles kit, its `roles_lib.py` not where this one is;
 7. a git call failed at the base, with git's first line, or passed its bound.
 

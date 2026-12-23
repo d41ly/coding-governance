@@ -33068,6 +33068,11 @@
       "file": "tools/runtime/commit_queue.py"
     },
     {
+      "id": "read_compare_base",
+      "kind": "function",
+      "file": "tools/roles/check_roles.py"
+    },
+    {
       "id": "read_composed_items",
       "kind": "function",
       "file": "tools/loop/loop_items.py"
@@ -46776,6 +46781,11 @@
       "id": "render_warn_marker",
       "kind": "function",
       "file": "tools/policy/budgets.py"
+    },
+    {
+      "id": "render_warn_marker",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "render_widen_record",
