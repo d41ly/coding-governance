@@ -1,6 +1,7 @@
 # dPinnedCorpus — the baseline probe: why the floor arms read 0.7500, and the revision they pin
 
 **Serves:** research TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2
+**Caused-by:** TOOL-dPinnedCorpus-1
 
 ## Finding
 

@@ -1,6 +1,7 @@
 # Brief — dPinnedCorpus: the recall floor arms over a pinned corpus, and the selftest's undeclared arms
 
 **Serves:** research TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 TOOL-dPinnedCorpus-3
+**Caused-by:** TOOL-dPinnedCorpus-1
 
 ## The prompt
 

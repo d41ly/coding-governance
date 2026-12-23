@@ -1,6 +1,6 @@
 # TOOL-dPinnedCorpus-4 — the round-1 diff review's two minors: the docstring's stale arm count, and the three asks' filed reds attributed
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling
+**Status:** INPROGRESS · rev-2 · 2026-12-23 · node d · Tier-1 · base e0f261ed · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -12,13 +12,16 @@
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-4-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-4-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-4-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-4-3-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dPinnedCorpus-4-4-builder.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-4-4-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-dPinnedCorpus-4-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-4-5-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dPinnedCorpus-4-6-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-4-6-spec-writer.md) | log | — |
 
 <!-- /gen:spec-records -->
 
 ## 1. Goal
 
 The round-1 diff review `2026-12-23-review-TOOL-dPinnedCorpus-1-diff-review-round1` confirmed two
-findings and promotes both into this one unit under BUILD-METHOD M4's DIFF-exit rule. L1: the
+findings and promotes both into this one unit under
+`doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it`'s DIFF-exit rule. L1: the
 `build_base_dir` docstring says "a dozen arms" while the file registers 26. M1: the build README ties
 its three asks to causes younger than the reds they were filed on, and says nothing about those
 filed reds. This unit drops the count from the docstring and writes the attribution into the README.
@@ -212,6 +215,8 @@ build's own records. The P19 rule and the skeptic's verdict keep the `closes` ve
 
 - rev-1 · 2026-12-23 · initial draft, from the review record
   2026-12-23-review-TOOL-dPinnedCorpus-1-diff-review-round1, findings 1 and 2.
+- rev-2 · 2026-12-23 · §1 · the build method's DIFF-exit rule is cited by its alias row tag in place
+  of the positional name the tags check reds. No scope, criterion or status moved.
 
 ## 9. Reuse audit
 

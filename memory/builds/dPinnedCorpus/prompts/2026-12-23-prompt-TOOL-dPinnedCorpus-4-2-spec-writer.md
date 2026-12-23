@@ -117,7 +117,7 @@ Not supplied, optional: `input:spec`, `input:code`.
 
 ### framing:job
 
-Write the Tier-1 spec of TOOL-dPinnedCorpus-4 in memory/builds/dPinnedCorpus/spec/. It is the one unit that the round-1 diff review memory/builds/dPinnedCorpus/reviews/2026-12-23-review-TOOL-dPinnedCorpus-1-diff-review-round1.md (CONVERGED, 0 blockers) promotes its two confirmed findings into, under BUILD-METHOD M4's DIFF-exit rule. Write it in the shape and with the sections the spec format requires, and clear your four gates before you return.
+Write the Tier-1 spec of TOOL-dPinnedCorpus-4 in memory/builds/dPinnedCorpus/spec/. It is the one unit that the round-1 diff review memory/builds/dPinnedCorpus/reviews/2026-12-23-review-TOOL-dPinnedCorpus-1-diff-review-round1.md (CONVERGED, 0 blockers) promotes its two confirmed findings into, under the DIFF-exit rule of `doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it`. Write it in the shape and with the sections the spec format requires, and clear your four gates before you return.
 
 Framed by: memory/builds/dPinnedCorpus/prompts/2026-12-23-prompt-TOOL-dPinnedCorpus-4-1-prompt-writer.md task-sha=5335a770bb70
 
