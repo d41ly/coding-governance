@@ -3657,6 +3657,7 @@ tools/roles/return-check.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d
 tools/roles/roles_lib.py::RegionError.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/roles_lib.py::check_return_schema.scan_failures	none	1	d68a4f9c8c39a2bd69895d265b3b338e1fc34855	seeded
 tools/roles/roles_lib.py::check_return_schema.scan_keywords	none	1	d68a4f9c8c39a2bd69895d265b3b338e1fc34855	seeded
+tools/roles/roles_lib.py::derive_attended.render_cause	none	1	94198e3ffe6fb9aee39e99c6e574233dc54542f9	seeded
 tools/roles/roles_lib.py::derive_attended.run_posture_reader	none	1	7472e071f8e4942cdfd95c7ad14c37f19b0acb62	seeded
 tools/roles/roles_lib.py::derive_slot_cut.measure	none	1	bade9808d35a148ff3de284d62cd9d38d23dd581	seeded
 tools/roles/roles_lib.py::derive_slot_cut.render_end	none	1	bade9808d35a148ff3de284d62cd9d38d23dd581	seeded

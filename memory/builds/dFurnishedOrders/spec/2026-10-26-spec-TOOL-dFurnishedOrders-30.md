@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-30 — the round-1 audit's 16 workflows, unattended, kickoff and memory-tree minors: retired keys refused and observed, every cold carrier named, the card's map cell given a failure state, and the harness's rows checked in-script
 
-**Status:** CLOSED · rev-5 · 2026-12-23 · node d · Tier-2 · base 5ff43572 · streams tooling · order 22 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-6 · 2026-12-23 · node d · Tier-2 · base 5ff43572 · streams tooling · order 22 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -26,6 +26,7 @@
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-29-landed-minors.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-29-landed-minors.md) | research | TOOL-dFurnishedOrders-29 |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-30-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-30-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-30-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-30-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-30-fold.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-30-fold.md) | research | — |
 | [2026-10-26-review-TOOL-dFurnishedOrders-22-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-22-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 |
 
@@ -147,7 +148,7 @@ item held there owes its observation alone.
 - **consumes-from** `TOOL-dFurnishedOrders-13` — `check_card_map` and the card's map cell, which S6 to S8 settle (ids 54, 55, 13)
 - **consumes-from** `TOOL-dFurnishedOrders-16` — the unattended Skill's asked-live line, which S5 fits under the Skill's row (id 41)
 - **consumes-from** `TOOL-dFurnishedOrders-19` — `returnRows` and `addUpstreamSchema`, whose rows S9 checks in-script (id 28)
-- **hands-off** `TOOL-dFurnishedOrders-37` — AC3's floor, S6's bound and second run, the respelled cell's readers, the cold log line and the kickoff manifest re-stamp after this unit's `manifest-check.sh` edit, which unit 37 S4, S13 to S17, S21, S30, S31, S36 and S37 settle (ids 6, 21, 41, 22, 40, 26, 28, 9, 17, 29, 42 of the second audit)
+- **hands-off** `TOOL-dFurnishedOrders-37` — AC3's floor, S6's bound and second run, the respelled cell's readers, the cold log line and the watched `manifest-check.sh` (this unit's pass re-stamps the kickoff manifest for its own edit, unit 37 S17 for unit 37's), which unit 37 S4, S13 to S17, S21, S30, S31, S36 and S37 settle (ids 6, 21, 41, 22, 40, 26, 28, 9, 17, 29, 42 of the second audit)
 - **hands-off** `TOOL-dFurnishedOrders-38` — S4's conversion of the three arms on the per-pass line, which unit 38 S2 writes through `miss` (id 29 of the third audit)
 
 ## 4. Design
@@ -205,6 +206,9 @@ mints every move at the landing.
 - `tools/unattended/adopt-unattended.test.sh`
 - `skills/session-kickoff/manifest-check.sh`
 - `skills/session-kickoff/manifest-check.test.sh`
+- `memory/guides/SESSION-KICKOFF.md`, its `last-audit:` line alone: `manifest-check.sh` is on its `watch:`
+  line, and the pre-commit ratchet refuses a commit staging a watched file with no re-stamp, so this pass's
+  commit carries one, after the manifest's claims on the checker are read again; none moved
 - `tools/memory-tree/kit.toml`
 - `help/orientation-card.md` (S6, S8)
 
@@ -283,7 +287,7 @@ mints every move at the landing.
 
 ## 7. Gates
 
-`unattended-build self-test` · `tier2-review self-test` · `verifier fan-out self-test` · `review-join self-test` · `workflow script syntax` · `manifest-check self-test` · `scratch-guard self-test` · `kickoff-manifest ratchet` · `check-wiring self-test` · `unattended skill size` · `unattended kit gate` · `unattended skill wiring` · `gotchas selftest` · `govkit selftest` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `spawn-guard self-test`
+`unattended-build self-test` · `tier2-review self-test` · `verifier fan-out self-test` · `review-join self-test` · `workflow script syntax` · `manifest-check self-test` · `scratch-guard self-test` · `kickoff-manifest ratchet` · `check-wiring self-test` · `unattended skill size` · `unattended kit gate` · `unattended skill wiring` · `gotchas selftest` · `govkit selftest` · `policy fixtures` · `kit epoch (shipped bytes move, the version moves)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `spawn-guard self-test` · `recall floor` · `recall floor arms`
 
 AC1 is held by the landed `FO4` rows of `tools/workflows/unattended-build.test.sh`, and AC6 by the landed
 map-cell rows of `skills/session-kickoff/manifest-check.test.sh`; neither owes a new arm.
@@ -343,6 +347,7 @@ New arm: skills/session-kickoff/manifest-check.test.sh · covers AC5 · a failin
 - rev-3 · 2026-10-27 · §3 · the Edges block gains the **hands-off** bullet(s) mirroring TOOL-dFurnishedOrders-38, promoted from the spec audit of the round-2 promotions (`memory/builds/dFurnishedOrders/reviews/2026-10-27-review-TOOL-dFurnishedOrders-31-spec-audit-round1.md`); nothing else moved.
 - rev-4 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test`, a leg whose guard a Files touched path trips, as the spec-token checker named it at 7c685cecc; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief, no row of the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck naming this spec.
 - rev-5 · 2026-12-23 · §2 S1 to S10 · §3 · §4 · §5 · §6 AC1 to AC8 · §7 · §8 F1, F3, F5 to F8 · §10 · re-grounded on the parents at `02ecf7d9f0`: S1, S2, S5 and S7 are held and owe their observation alone, S3, S4, S6 and S8 to S10 name what is left, S9's fault is named and never re-runs the builder, S10's probe asks for a name no record carries, and no version line is a pass's to move, by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-29-landed-minors.
+- rev-6 · 2026-12-23 · §3 Edges, §4 Files touched, §7 the leg line, which gains `recall floor` and `recall floor arms`, the legs whose guard the added path trips · folds the deviation record of the built unit: `2026-12-23-build-TOOL-dFurnishedOrders-30-deviation-852` (this pass's commit re-stamps the kickoff manifest for its own `manifest-check.sh` edit, and unit 37 S17 re-stamps for unit 37's); no criterion moved, by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-30-fold.
 
 ## 10. Reuse audit
 

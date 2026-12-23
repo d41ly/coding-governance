@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-34 — the posture read's failures named and bounded: a `lifecycle.py attendance` that fails, hangs or prints nothing, and a policy read that fails, each an unreadable posture with its cause
 
-**Status:** DEFERRED · rev-5 · 2026-12-23 · node d · Tier-2 · base 8c395e3c · streams tooling · order 22 · advances TOOL-dFurnishedOrders-21
+**Status:** INPROGRESS · rev-5 · 2026-12-23 · node d · Tier-2 · base 8c395e3c · streams tooling · order 22 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
