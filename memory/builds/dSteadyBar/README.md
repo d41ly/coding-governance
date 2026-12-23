@@ -59,7 +59,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 11 unit(s) · node d · opened 2026-12-23 · streams tooling
+**Build status:** INPROGRESS · 11 unit(s) · node d · opened 2026-12-23 · streams tooling
 ids TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11
 
 <!-- gen:build-units -->
@@ -72,7 +72,7 @@ ids TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL
 | [TOOL-dSteadyBar-5 — the pre-push self-test copies the whole policy reader into its fixtures, and its three other reds follow](spec/2026-12-23-spec-TOOL-dSteadyBar-5.md) | 5 | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dSteadyBar-6 — the push-main self-test's stale arms meet the lander and the receipt as they stand](spec/2026-12-23-spec-TOOL-dSteadyBar-6.md) | 6 | 2 | CLOSED | rev-1 | 2026-12-23 |
 | [TOOL-dSteadyBar-7 — the run-log suite's bypass arm gets a trusted copy laid out as the real one, and its exit table gains the two sites it lacks](spec/2026-12-23-spec-TOOL-dSteadyBar-7.md) | 7 | 2 | CLOSED | rev-1 | 2026-12-23 |
-| [TOOL-dSteadyBar-8 — the resolver suite's six reds: five are mended where the tree broke its rules, one where a runner's short path broke the fixture](spec/2026-12-23-spec-TOOL-dSteadyBar-8.md) | 8 | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-dSteadyBar-8 — the resolver suite's six reds: five are mended where the tree broke its rules, one where a runner's short path broke the fixture](spec/2026-12-23-spec-TOOL-dSteadyBar-8.md) | 8 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
 | [TOOL-dSteadyBar-9 — the line-length suite copies the whole policy reader into its fixture](spec/2026-12-23-spec-TOOL-dSteadyBar-9.md) | 9 | 2 | SPECCED | rev-1 | 2026-12-23 |
 | [TOOL-dSteadyBar-10 — the census bounds its ps read with the shell alone, on every host](spec/2026-12-23-spec-TOOL-dSteadyBar-10.md) | 10 | 2 | SPECCED | rev-1 | 2026-12-23 |
 | [TOOL-dSteadyBar-11 — the merge-loss check is armed on the three accept cases of its ask](spec/2026-12-23-spec-TOOL-dSteadyBar-11.md) | 11 | 2 | SPECCED | rev-1 | 2026-12-23 |

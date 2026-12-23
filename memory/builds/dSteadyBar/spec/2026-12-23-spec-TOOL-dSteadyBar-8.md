@@ -1,6 +1,6 @@
 # TOOL-dSteadyBar-8 — the resolver suite's six reds: five are mended where the tree broke its rules, one where a runner's short path broke the fixture
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 8 · closes TOOL-aLevelledCopy-15
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 8 · closes TOOL-aLevelledCopy-15
 
 <!-- gen:spec-records -->
 
