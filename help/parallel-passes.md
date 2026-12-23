@@ -35,6 +35,18 @@ and then calls the unit harness with that commit as `passBase` and the declared 
 pass comes back through `pass-tree.sh --merge` when it returns, or is taken away with `--remove`. Then
 the run reads the line again.
 
+That records commit is one of the two commits a unit takes, apart from its fix passes. The other is its pass
+commit. The records commit, `Pass: none`, holds the fold and the CLOSED status of each unit finished before
+it, and the spec, the INPROGRESS status, the dispatch row, the brief row and the prompt files of each unit
+it starts. It is made while no pass is being built in the run's own tree, and before the next
+`pass-tree.sh --merge`, which wants a clean tree. Four cases stand beside the two commits:
+
+- A pass in a worktree of its own also gets the merge commit `pass-tree.sh --merge` makes.
+- Where a spec audit is declared, the build harness commits the specs itself, because the audit reads them
+  at `HEAD`. Where none is, the run passes `commitSpecs: false`, and the specs ride the records commit.
+- Two units started together share one records commit. Each is folded and closed in the next one.
+- The last unit's fold and status ride the build's closing records commit, which lands before `--close`.
+
 **In flight** means dispatched with no pass commit on the run's branch yet. A pass that died, or came back
 with no commit, still counts, and so does one that committed on its own branch and was never merged. So the
 run waits only for a unit with a running call in this session. For any other unit in flight, a resumed

@@ -8,6 +8,11 @@
 |---|---|---|
 | [2026-12-23-build-TOOL-aLighterUnit-1-agent-ledger.md](../build/2026-12-23-build-TOOL-aLighterUnit-1-agent-ledger.md) | log | TOOL-aLighterUnit-1 TOOL-aLighterUnit-2 TOOL-aLighterUnit-4 |
 | [2026-12-23-build-TOOL-aLighterUnit-1-research-four-designs.md](../build/2026-12-23-build-TOOL-aLighterUnit-1-research-four-designs.md) | research | TOOL-aLighterUnit-1 TOOL-aLighterUnit-2 TOOL-aLighterUnit-4 |
+| [2026-12-23-build-TOOL-aLighterUnit-3-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-aLighterUnit-3-1-acceptance-ledger.md) | log | — |
+| [2026-12-23-build-TOOL-aLighterUnit-3-deviation-10.md](../build/2026-12-23-build-TOOL-aLighterUnit-3-deviation-10.md) | deviation | — |
+| [2026-12-23-build-TOOL-aLighterUnit-3-deviation-8.md](../build/2026-12-23-build-TOOL-aLighterUnit-3-deviation-8.md) | deviation | — |
+| [2026-12-23-build-TOOL-aLighterUnit-3-deviation-9.md](../build/2026-12-23-build-TOOL-aLighterUnit-3-deviation-9.md) | deviation | — |
+| [2026-12-23-build-TOOL-aLighterUnit-3-widen-2.md](../build/2026-12-23-build-TOOL-aLighterUnit-3-widen-2.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-1-brief.md) | research | TOOL-aLighterUnit-1 TOOL-aLighterUnit-2 TOOL-aLighterUnit-4 |
 | [2026-12-23-prompt-TOOL-aLighterUnit-3-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-3-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-3-2-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-3-2-prompt-writer.md) | log | — |

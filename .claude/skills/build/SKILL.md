@@ -139,7 +139,8 @@ review, and runs only where `specAudit` was passed (M4).
 Until `python tools/runtime/next.py <slug>` ends with `next — none · terminal`, for the next READY unit:
 
 1. set its spec's status to INPROGRESS and its date to today, an edit touching nothing else: the
-   owner's go is the approval INPROGRESS records;
+   owner's go is the approval INPROGRESS records. One records commit carries this edit, the fold and CLOSED
+   status of the unit before it, and the prompt files, under `Pass: none`;
 2. append a `## route` naming the unit, as the brief skeleton's route lines say, through the kickoff
    check script's `--card --append`;
 3. call the hand-out's `dispatch.scriptPath` with `dispatch.args` plus `unitId`, `specPath`,
@@ -155,8 +156,8 @@ Until `python tools/runtime/next.py <slug>` ends with `next — none · terminal
    worktree is merged back without waiting. Holding the unit back is an instruction and no refusal, because
    a check killed half way must never wedge a run. Start a check that returned no verdict again, and have every
    one back before the closing bar;
-5. on a return carrying `fold`, act on it as it says, beside the next dispatch and never before it, or before the
-   build's close where no dispatch follows;
+5. on a return carrying `fold`, act on it as it says, in the next records commit, or before the build's close
+   where no dispatch follows;
 6. on `diverged: true`, write a revision record under the build's `prompts/` holding `## The brief`
    and no `## The prompt`, its Goal the builder's `why` verbatim and its other four sub-heads copied
    from the build's brief; spawn `gov-spec-writer` on it with `--input spec=<path> --input

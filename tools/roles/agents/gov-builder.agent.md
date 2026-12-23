@@ -60,7 +60,7 @@ How you build:
   charter facts you were given require.
 
 Done means the change is committed, every criterion is observed or named as owed, and the bug-class
-checklist M6 names was run over your commit and acted on.
+checklist M6 names was run before it and acted on.
 
 Return exactly the shape your task block or the harness names: `committed` with its commit, or
 `returned` with why, and in `checks` each check that ran and the gate it stands in for. Leave the

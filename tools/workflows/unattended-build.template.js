@@ -109,7 +109,7 @@ export const meta = {
 //      slices. That does not contradict the ratified `parallelism route:
 //      none` above: the verdict failed on E4, two passes COMMITTING without racing one index, and
 //      the spec writers author and never commit — one commit stage commits once after they return,
-//      or the caller does when it pinned `subjects` (TOOL-aGraftedHelix-15).
+//      or the caller does when it pinned `subjects` (TOOL-aGraftedHelix-15) or passed `commitSpecs: false`.
 //      Leaving this claim unscoped would have left the file's own header describing a shape it no
 //      longer has, which is the drift class this repository gates for.
 //
@@ -748,6 +748,10 @@ function renderHarnessPrompt(key, slots) {
 //   checklist: "<the checker's stdout>",            // optional: the spec audit's checklist, winning over
 //                                                   //   the resolver's `--for-paths` run; used only when
 //                                                   //   it carries a `- ` item, and announced otherwise
+//   commitSpecs: <bool>,                            // optional (TOOL-aLighterUnit-3): `false` leaves the
+//                                                   //   authored specs to the caller, whose records commit
+//                                                   //   carries them. Refused beside `specAudit`, which
+//                                                   //   reads them at HEAD. ABSENT = this program commits
 //   roles: { <stage key>: "<agent type>" }          // optional (TOOL-aOrientedCast-4): the catalogue's
 //                                                   //   harness arguments. Keys: specWriter, committer,
 //                                                   //   disposal (spawned here as that type), builder
@@ -908,6 +912,7 @@ const TYPED = [
   ['specAudit', typeof a.specAudit === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.specAudit), 'a YYYY-MM-DD date string'],
   ['disposal', a.disposal === 'by-nature' || a.disposal === 'promote-all', 'one of by-nature, promote-all'],
   ['specTarget', ['blockers', 'highs', 'all'].indexOf(a.specTarget) !== -1, 'one of blockers, highs, all'],
+  ['commitSpecs', typeof a.commitSpecs === 'boolean', 'true or false'],
 ]
 for (const t of TYPED) {
   if (a[t[0]] !== undefined && !t[1]) {
@@ -1000,6 +1005,11 @@ if (specAudit && !/^[0-9a-f]{7,40}$/.test(base)) {
     JSON.stringify(a.base) + '). The audit reads its by-design block at that base, and read at none ' +
     'an invariant this build added stands as by design on its own audit. Pass the run-state file\'s ' +
     '`base` fact under a mandate, else the sha the build branched from.')
+}
+// TOOL-aLighterUnit-3 S3 - THE AUDIT READS EACH SPEC AT `HEAD`, so an audited build keeps this program's commit.
+if (specAudit && a.commitSpecs === false) {
+  throw new Error('unattended-build: `commitSpecs: false` is present beside `specAudit`. The audit reads each spec ' +
+    'at `HEAD`, so under a declared audit this program commits the specs itself. Drop `commitSpecs`.')
 }
 if (subjectRound > roundNo) {
   throw new Error(
@@ -1277,9 +1287,10 @@ if (attended && a.runStateExists === true) {
 }
 
 const DRIVER = 'bash {{TOOL_ROOT}}unattended/unattended.sh'
-// THE BUG-CLASS CHECKLIST TRAVELS IN `dispatch.args`. It used to be spelled inside the BUILD prompt
-// this unit deletes, and the child cannot carry it: a shipped kit file names nothing outside itself
-// by literal, so it lives in the parent, whose install paths are filled in when it is rendered.
+// THE BUG-CLASS CHECKLIST TRAVELS IN `dispatch.args`, as `PASS_CHECKLIST` below. It used to be spelled inside
+// the BUILD prompt this unit deletes, and the child cannot carry it: a shipped kit file names nothing outside
+// itself by literal, so it lives in the parent, whose install paths are filled in when it is rendered. This
+// one is the spec commit's fallback, read over a commit just made.
 const CHECKLIST = 'python {{MEMORY_TREE_DIR}}/gotchas.py --for-diff HEAD~1..HEAD'
 // TOOL-aNimbleMend-7 - THE PASS LEGS TRAVEL THE SAME WAY, always: the runner asks `pass.fast-legs`
 // itself, so no caller can switch it off by forgetting an arg. It carries NO base (TOOL-aNimbleMend-15):
@@ -1308,6 +1319,9 @@ const resumeRemedy =
 // TOOL-aEvidencedLens-5 S3 - the spec audit's checklist. A spec precedes its code, so there is no diff:
 // the resolver runs this over the paths the subjects' `Files touched (estimate)` sections declare.
 const AUDIT_CHECKLIST = 'python {{MEMORY_TREE_DIR}}/gotchas.py --for-paths'
+// TOOL-aLighterUnit-3 S4 - THE BUILDER'S CHECKLIST, the same verb pinned at the commit its pass starts from. The
+// builder appends the files it is about to commit, so what the list finds needs no second commit.
+const PASS_CHECKLIST = AUDIT_CHECKLIST + ' --base HEAD'
 // TOOL-aGraftedHelix-29 S9 - the checker reads the audit's by-design block AT THE RUN'S PINNED BASE, so
 // an invariant this build added or edited is an item on its own audit and never an exemption. Only a
 // `base` of the shape `badSubject` tests is forwarded; beside a declared audit any other value is
@@ -1769,7 +1783,7 @@ const GROUND = renderHarnessPrompt('harness.unattended-build.ground', {
 // intersect. (2) No writer reads another's output and no spec is a contract input to a sibling.
 // (3) No writer touches a shared mutable record — which needs BOTH the generator prohibition in
 // each prompt AND the rule that writers AUTHOR and never COMMIT, since every writer is told to
-// read BUILD-METHOD whole and M6 orders a commit at the end of every pass. N writers committing
+// read BUILD-METHOD whole and M6 puts the specs in a commit. N writers committing
 // would contend on one git index, which is the recorded experiment E4 that
 // `TOOL-cBriefedPilot-21` ratified `parallelism route: none` on and `TOOL-cBriefedPilot-28`
 // records as never actually run. Authoring-only keeps this stage clear of that verdict instead of
@@ -1983,6 +1997,9 @@ if (!authoredIds.length) {
   log('spec stage: no commit — the writers authored no unit of this roster')
 } else if (Array.isArray(a.subjects)) {
   log('spec stage: no commit — the caller pinned `subjects`, so ' + authoredIds.join(', ') + ' is left to the caller to commit')
+} else if (a.commitSpecs === false) {
+  // TOOL-aLighterUnit-3 S3 - the specs ride the caller's records commit, which `nextAction` orders below.
+  log('spec stage: no commit — the caller passed `commitSpecs: false`, so ' + authoredIds.join(', ') + ' is left to the caller to commit')
 } else {
   // TOOL-aGraftedHelix-16 — THE GIT SEQUENCE IS ONE FENCED BLOCK, and the prose around it names each
   // line's PURPOSE without spelling a command of it a second time: the block is the one copy an agent
@@ -3726,6 +3743,11 @@ const handOut = {
     : (!specAudit && specCommit && specCommit.checklist
         ? 'ACT on `specCommit.checklist`, the bug-class checklist over the spec commit ' + specCommit.sha +
           ', before the first --dispatch; then '
+        // TOOL-aLighterUnit-3 S3 - legal with the audit off alone, so no route above can owe it.
+        : a.commitSpecs === false && authoredIds.length
+        ? 'Stage the authored specs, run the bug-class checklist over them, and commit them with the records ' +
+          'commit that dispatches the first of their units; read their paths with `dispatch.resolvePathsWith` ' +
+          'once they are staged. Then '
         : '') + 'dispatch the roster below' + startOrder + ', one main-loop Workflow call per unit',
   roster: buildUnits.map(function (u) {
     return { id: u.id, order: u.order, specPath: u.specPath || '', briefPath: u.briefPath || '' }
@@ -3751,7 +3773,7 @@ const handOut = {
     // TOOL-dWellOiledMachine-969 - `ground` ends on a line break, where it ended on a space: GROUND now closes on its
     // value lines (spec 968 R3), so the child's next sentence opens a line of its own rather than joining the last.
     args: {
-      repo: repo, slug: slug, scratch: scratch, mode: mode, driver: DRIVER, ground: GROUND + '\n', checklist: CHECKLIST,
+      repo: repo, slug: slug, scratch: scratch, mode: mode, driver: DRIVER, ground: GROUND + '\n', checklist: PASS_CHECKLIST,
       passLegs: PASS_LEGS,
       ...(roles.builder ? { roles: { builder: roles.builder } } : {}),
       // TOOL-aOrientedCast-10 S7 - `efforts.builder` travels the same way, and alone.

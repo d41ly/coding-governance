@@ -1350,7 +1350,7 @@ d=$(printf '%s\n' "$o" | grep '^RESULT ' | sed 's/.*"dispatch"://')
 has    "AC8 dispatch.args carries the repo" "$d" '"repo":"/tmp/r"'
 has    "AC8 dispatch.args carries the slug" "$d" '"slug":"tBFix"'
 has    "AC8 dispatch.args carries the driver" "$d" '"driver":"bash '"${PFX}${UNATTENDED}/unattended.sh"'"'
-has    "AC8 dispatch.args carries the bug-class checklist" "$d" '"checklist":"python '"${PFX}${MT_KIT}/gotchas.py"' --for-diff HEAD~1..HEAD"'
+has    "AC8 dispatch.args carries the bug-class checklist" "$d" '"checklist":"python '"${PFX}${MT_KIT}/gotchas.py"' --for-paths --base HEAD"'
 has    "AC8 dispatch names the three per-unit fields and only those" "$d" '"perUnit":["unitId","specPath","briefPath"]'
 hasnt_ "AC8 the child never receives the roster list" "$d" '"roster"'
 
@@ -1449,6 +1449,11 @@ has "LL3 AC2 the UNATTENDED child prompt says the main loop declared its write s
 hasnt_ "LL3 AC2 the UNATTENDED child prompt no longer orders the first declaration" "$childU" "Declare the write set with"
 has "F2 the ATTENDED child prompt says the recording verbs are unavailable" "$childA" "recording verbs are unavailable"
 has "F2 the ATTENDED child prompt orders the paths written down instead" "$childA" "Write down the paths"
+# TOOL-aLighterUnit-3 AC4 — the checklist comes before the commit, in both modes. RED on the BASE harness.
+for m in childU childA; do
+  has    "LU3 AC4 $m runs the checklist before its commit" "${!m}" 'Before that commit, run `CK` followed by every FILE path it writes, and act on what it names.'
+  hasnt_ "LU3 AC4 ...and not after it" "${!m}" 'Then run `CK`'
+done
 has "aProbedUnit-1 the child prompt forbids a gate, suite or bar inside the pass" "$childU" "NO GATE, SUITE OR BAR RUNS INSIDE THIS PASS"
 has "aProbedUnit-2 the child prompt bounds every command and names a skipped one" "$childU" "YOUR PRIMARY OBJECTIVE IS CODE WRITTEN AND COMMITTED"
 for verb in $norun_verbs; do
@@ -1481,7 +1486,7 @@ has "scratch: the child prompt opens with the ground that names it" "$childU" "p
 CHILD_PB='{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s","unitId":"A-tBFix-1","specPath":"s1","briefPath":"b1","driver":"bash drv.sh","ground":"G. goes under /tmp/s. ","checklist":"CK","prebuild":%s,"mode":"%s"}'
 o=$(run_wf "$(printf "$CHILD_PB" '"PB --for-paths"' unattended)" '{}' "$C")
 has "prebuild: the paragraph follows the --brief order" "$o" "--path b1\`. bash drv.sh tBFix A-tBFix-1 b1 Once your write set is declared, and before you write any code, run \`PB --for-paths\` followed by every FILE path"
-has "prebuild: ...and precedes the no-gate paragraph" "$o" "still runs as well. PB --for-paths NO GATE, SUITE OR BAR RUNS"
+has "prebuild: ...and precedes the no-gate paragraph" "$o" "runs it again over what you wrote. PB --for-paths NO GATE, SUITE OR BAR RUNS"
 has "prebuild: the log names the unit and the command" "$o" "log:unit A-tBFix-1: prebuild checklist \`PB --for-paths\`"
 o=$(run_wf "$(printf "$CHILD_PB" '"PB --for-paths"' attended)" '{}' "$C")
 has "prebuild: the ATTENDED prompt carries the paragraph" "$o" "Once your write set is written down, and before you write any code, run \`PB --for-paths\`"
@@ -1559,25 +1564,29 @@ f=$(read_fold "$o")
 has    "FF3 AC6 fold lists the records the pass added, over its own build folder" "$f" "\`git diff --name-only --diff-filter=A $FF3_BASE $FF3_SHA -- ':(glob)mem/builds/tBFix/build/*-build-A-tBFix-1-deviation-*.md'\`"
 has    "FF3 AC6 ...orders a record whose Goal opens FOLD:" "$f" 'Its Goal opens `FOLD:`'
 has    "FF3 AC6 ...renders the spec writer on the unit's own spec" "$f" "\`--input spec=$FF3_SPEC --input prompt=<that record>\`"
-has    "FF3 AC6 ...commits the two paths under Pass: none" "$f" 'ending in the trailer block `Pass: none` beside `Co-Authored-By:`'
-has    "FF3 AC6 ...beside the next dispatch" "$f" 'beside the next dispatch, never before it'
+has    "FF3 AC6 ...in a commit that ends under Pass: none" "$f" 'and ends in the trailer block `Pass: none` beside `Co-Authored-By:`'
+has    "FF3 AC6 ...just before the next records commit" "$f" 'into its spec just before the next records commit, or'
 # TOOL-dFreeFlow-14 AC3: the last unit's route. RED with the clause cut from the fold text.
-has    "FF14 AC3 ...or before the build's close where no dispatch follows" "$f" "never before it, or before the build's close where no dispatch follows. List them"
+has    "FF14 AC3 ...or before the build's close where no dispatch follows" "$f" "next records commit, or before the build's close where no dispatch follows. List them"
 hasnt_ "FF3 AC6 ...with no merge-back clause where no passBase travels" "$f" 'merged back'
 has    "FF3 AC6 the log says the fold is ordered" "$o" 'log:unit A-tBFix-1: fold: ordered'
 # TOOL-dQuickFold-2 AC1 — the kit's fold verb runs first, right after the listing. RED on the BASE harness.
 # Its AC2 rows gave way to the QF5 rows below (TOOL-dQuickFold-5 S8).
 has    "QF2 AC1 the verb runs first, right after the listing" "$f" "there is nothing to fold. Otherwise run the memory-tree kit's fold verb over every listed record first, \`build_records.py fold <each listed record>\`"
-# TOOL-dQuickFold-5 AC6 AC7 — each fold commit names the build README, exit 3 alone owes nothing, exits 1 and
+# TOOL-dQuickFold-5 AC6 AC7 — the order names the build README once, exit 3 alone owes nothing, exits 1 and
 # 2 take the spec writer's route, which survives whole to the order's end, and the branches keep their order.
 # RED on the BASE harness, and on one byte of "numbered `-fold-2`" changed.
-QF5_ROUTE="Where it exits 1, its lines saying the spec writer folds the records, or exits 2, its \`refused\` line naming what it could not fold, or the kit has no \`fold\` verb, write a fold record at \`mem/builds/tBFix/prompts/<date>-prompt-A-tBFix-1-fold.md\`, numbered \`-fold-2\` and on past the first. It holds \`**Serves:** research A-tBFix-1\`, \`**Caused-by:** A-tBFix-1\`, \`## The brief\` and no \`## The prompt\`. Its Goal opens \`FOLD:\` and names each listed record by its path; its other four sub-heads are copied from the build's brief. Render the spec writer on it as a revision's is rendered, with \`--input spec=$FF3_SPEC --input prompt=<that record>\`, and spawn it in the background. When it returns, render the build index with \`gen_build_index.py --write\`, then \`git add\` the spec, the fold record and the build README and commit those three alone, \`git commit -- $FF3_SPEC <fold record> mem/builds/tBFix/README.md\`, under the subject \`records(A-tBFix-1): fold <n> deviation record(s)\`, ending in the trailer block \`Pass: none\` beside \`Co-Authored-By:\`."
-has    "QF5 AC6 the exit-0 branch commits the spec with the build README" "$f" "Where it exits 0, render the build index with \`gen_build_index.py --write\`, then \`git add\` the spec and the build README and commit those two alone, \`git commit -- $FF3_SPEC mem/builds/tBFix/README.md\`, under the subject"
-has    "QF5 AC7 the exit-0, exit-3 and route spans are adjacent and in order" "$f" ' beside `Co-Authored-By:`. Where it exits 3, every listed record is already folded, so nothing is owed and no agent is spawned. Where it exits 1, '
+QF5_ROUTE="Where it exits 1, its lines saying the spec writer folds the records, or exits 2, its \`refused\` line naming what it could not fold, or the kit has no \`fold\` verb, write a fold record at \`mem/builds/tBFix/prompts/<date>-prompt-A-tBFix-1-fold.md\`, numbered \`-fold-2\` and on past the first. It holds \`**Serves:** research A-tBFix-1\`, \`**Caused-by:** A-tBFix-1\`, \`## The brief\` and no \`## The prompt\`. Its Goal opens \`FOLD:\` and names each listed record by its path; its other four sub-heads are copied from the build's brief. Render the spec writer on it as a revision's is rendered, with \`--input spec=$FF3_SPEC --input prompt=<that record>\`, and spawn it in the background, beside the next dispatch. When it returns, the spec and the fold record ride the next records commit. The records commit renders the build index with \`gen_build_index.py --write\`, stages the build README with the rest, and ends in the trailer block \`Pass: none\` beside \`Co-Authored-By:\`."
+has    "QF5 AC6 the exit-0 branch puts the spec in the records commit" "$f" "it spawns no agent. Where it exits 0, the spec it changed rides that records commit. Where it exits 3"
+has    "QF5 AC7 the exit-0, exit-3 and route spans are adjacent and in order" "$f" ' rides that records commit. Where it exits 3, every listed record is already folded, so nothing is owed and no agent is spawned. Where it exits 1, '
 has    "QF5 AC7 the route survives whole, to the order's end" "$f|" "$QF5_ROUTE|"
-has    "QF5 AC7 the opening survives through the verb sentence" "|$f" "|Fold this pass's deviation records into its spec beside the next dispatch, never before it, or before the build's close where no dispatch follows. List them with \`git diff --name-only --diff-filter=A $FF3_BASE $FF3_SHA -- ':(glob)mem/builds/tBFix/build/*-build-A-tBFix-1-deviation-*.md'\`. When it lists none, there is nothing to fold. Otherwise run the memory-tree kit's fold verb over every listed record first, \`build_records.py fold <each listed record>\`"
+has    "QF5 AC7 the opening survives through the verb sentence" "|$f" "|Fold this pass's deviation records into its spec just before the next records commit, or before the build's close where no dispatch follows. List them with \`git diff --name-only --diff-filter=A $FF3_BASE $FF3_SHA -- ':(glob)mem/builds/tBFix/build/*-build-A-tBFix-1-deviation-*.md'\`. When it lists none, there is nothing to fold. Otherwise run the memory-tree kit's fold verb over every listed record first, \`build_records.py fold <each listed record>\`"
 has    "QF5 AC7 the verb comes before the spec writer's render" "$([[ $f == *"build_records.py fold"*"--input spec="* ]] && echo ordered)" 'ordered'
 has    "QF5 AC7 the exit-0 branch comes before the route" "$([[ $f == *"Where it exits 0"*"Where it exits 1, "* ]] && echo ordered)" 'ordered'
+# TOOL-aLighterUnit-3 AC2 — a fold orders no commit of its own, on either route. RED on the BASE harness.
+hasnt_ "LU3 AC2 the fold orders no commit of the spec and the README alone" "$f" 'commit those two alone'
+hasnt_ "LU3 AC2 ...nor one of the spec, the fold record and the README" "$f" 'commit those three alone'
+hasnt_ "LU3 AC2 ...and spells no git commit" "$f" 'git commit'
 o=$(run_wf "$(printf "$CHILD_FF3" "$FF3_SPEC" '')" '{"build":{"committed":false,"sha":"","why":"w","summary":"s"}}' "$C")
 hasnt_ "FF3 AC7 a pass that committed nothing carries no fold" "$o" '"fold":'
 has    "FF3 AC7 ...and the log says why" "$o" 'log:unit A-tBFix-1: fold: none — the builder committed nothing'
@@ -2661,7 +2670,7 @@ check_layout() { # label · dir · kit dir · tool root · checklist dir · five
   printf '%s\n' "$o" | grep -qxF "workflow:$kd/tier2-review.js" && got="${got}G" || got="${got}R"
   [ "$(read_field "$res" dispatch.scriptPath)" = "$kd/unattended-unit.js" ] && got="${got}G" || got="${got}R"
   [ "$(read_field "$res" dispatch.args.driver)" = "bash ${tr}${UNATTENDED}/unattended.sh" ] && got="${got}G" || got="${got}R"
-  [ "$(read_field "$res" dispatch.args.checklist)" = "python $mt/gotchas.py --for-diff HEAD~1..HEAD" ] && got="${got}G" || got="${got}R"
+  [ "$(read_field "$res" dispatch.args.checklist)" = "python $mt/gotchas.py --for-paths --base HEAD" ] && got="${got}G" || got="${got}R"
   # The population is every path-shaped token in the whole output, NOT the four sites above, and its
   # size is asserted: fewer than four means the extraction found nothing to grade.
   toks=$(printf '%s\n' "$o" | grep -v '^promptjson:' | grep -oE '(^|[^A-Za-z0-9_./~-])[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+\.(js|sh|py)' \
@@ -2999,7 +3008,7 @@ if [ -f "$UK/adopt-unattended.sh" ]; then
     hc=$(read_field "$(printf '%s\n' "$o" | sed -n 's/^RESULT //p')" dispatch.args.checklist)
     sc=""
     [ -f "$X/.claude/skills/unattended/SKILL.md" ] && \
-      sc=$(grep -oE 'python [^ ]*gotchas[.]py --for-diff HEAD~1[.][.]HEAD' "$X/.claude/skills/unattended/SKILL.md" | head -1)
+      sc=$(grep -oE 'python [^ ]*gotchas[.]py --for-paths --base HEAD' "$X/.claude/skills/unattended/SKILL.md" | head -1)
     n=$((n+1))
     if [ -n "$hc" ] && [ "$hc" = "$sc" ]; then
       echo "ok   PV-AC12 $shape: the harness and the Skill name one checklist command -- $hc"
@@ -4510,10 +4519,10 @@ has    "LU2 AC5 ...over an empty roster" "$o" '"roster":[]'
 # AC3: a stated parent outranks the order, and each bad argument refuses before any agent.
 o=$(run_wf "$(build_args_lu2 '"inFlight":["A-tBFix-1"],' "$LU2_S1" '' ',"parents":["A-tBFix-1"]')" "$LU2_R")
 same   "LU2 AC3 a stated parent in flight: the third unit is ordered beside an unstarted second" "$(read_writers_lu2 "$o")" "A-tBFix-1 A-tBFix-2 A-tBFix-3 "
-check_refused_lu2() { # args · arm name · the refusal's own words
+check_refused_lu2() { # args · arm name · the refusal's own words · [label], LU2 AC3 by default
   o=$(run_wf "$1" "$LU2_R")
-  has    "LU2 AC3 $2: refuses" "$(grep '^THROW' <<<"$o")" "$3"
-  hasnt_ "LU2 AC3 $2: ...before any agent" "$o" "agent:"
+  has    "${4:-LU2 AC3} $2: refuses" "$(grep '^THROW' <<<"$o")" "$3"
+  hasnt_ "${4:-LU2 AC3} $2: ...before any agent" "$o" "agent:"
 }
 check_refused_lu2 "$(build_args_lu2 '"inFlight":"A-tBFix-1",' '' '' '')" 'inFlight as a string' '`inFlight` must be an array of unit ids'
 check_refused_lu2 "$(build_args_lu2 '"inFlight":["A-tBFix-9"],' '' '' '')" 'inFlight naming a stray' '`inFlight` names A-tBFix-9, which `units` does not carry'
@@ -4542,6 +4551,28 @@ has    "LU2 AC1 a repair of none may not sit on a held unit's order" "$o" 'was n
 # Every unit DONE under an audit that promoted one: the act still owed is handed out, not the empty return.
 o=$(run_wf "$(build_args_lu2 "$LU2_AUD" "$LU2_S1"',"planState":"DONE"' "$LU2_S2"',"planState":"DONE"' "$LU2_S3"',"planState":"DONE"')" "$LU2_IN,\"workflow\":$_review_out,\"record\":$_rec,\"dispose\":"'{"disposed":true,"standing":[],"promoted":1,"folded":0,"promotedIds":["A-tBFix-4"],"edges":[],"placements":[{"unit":"A-tBFix-4","repairs":"none","order":4}],"summary":"d"}}')
 has    "LU2 AC5 unattended, every unit DONE and one promoted: its audit is still ordered" "$o" '"nextAction":"AUDIT the promoted specs'
+
+# ================================ TOOL-aLighterUnit-3 — THE SPECS RIDE THE CALLER'S RECORDS COMMIT
+# One writer that authors the unit of order 1, read with `commitSpecs` absent, true and false. `false` starts
+# no commit agent and orders the caller's commit; a bad value, or `false` beside a declared audit, refuses
+# before any agent. Staged by the harness of the base, which reads no such argument.
+LU3_R='{"spec-write":{"authored":["A-tBFix-1"],"alreadyPresent":[],"refused":[],"summary":"s"},"commit":{"committed":true,"sha":"'$CSHA'","why":"","specs":[{"id":"A-tBFix-1","path":"'$GH33_SF'/2026-10-13-spec-A-tBFix-1.md"}],"summary":"ok"}}'
+LU3_ACT='"nextAction":"Stage the authored specs, run the bug-class checklist over them, and commit them with the records commit that dispatches the first of their units; read their paths with `dispatch.resolvePathsWith` once they are staged. Then dispatch the roster below'
+o=$(run_wf "$(build_args_lu2 '"commitSpecs":false,' '' '' '')" "$LU3_R")
+hasnt_ "LU3 AC3 false: no commit agent starts" "$o" 'agent:commit'
+has    "LU3 AC3 ...and the log says who commits" "$o" 'log:spec stage: no commit — the caller passed `commitSpecs: false`, so A-tBFix-1 is left to the caller to commit'
+has    "LU3 AC3 ...and nextAction opens with the records commit" "$o" "$LU3_ACT"
+has    "LU3 AC3 ...and the authored unit stands in the roster with no path yet" "$o" '"roster":[{"id":"A-tBFix-1","order":1,"specPath":""'
+o=$(run_wf "$(build_args_lu2 '"commitSpecs":false,' "$LU2_S1" "$LU2_S2" "$LU2_S3")" "$LU2_R")
+has    "LU3 AC3 false with nothing authored: nextAction is the sentence it was" "$o" "$LU2_BASE"
+for lu3 in '' '"commitSpecs":true,'; do
+  o=$(run_wf "$(build_args_lu2 "$lu3" '' '' '')" "$LU3_R")
+  has    "LU3 AC3 [${lu3:-absent}]: the commit agent starts" "$o" 'agent:commit'
+  hasnt_ "LU3 AC3 [${lu3:-absent}]: ...and nextAction leaves no commit to the caller" "$o" "$LU3_ACT"
+done
+check_refused_lu2 "$(build_args_lu2 '"commitSpecs":"false",' '' '' '')" 'commitSpecs as a string' '`commitSpecs` must be true or false when present, got "false"' 'LU3 AC3'
+check_refused_lu2 "$(build_args_lu2 '"commitSpecs":null,' '' '' '')" 'commitSpecs as null' '`commitSpecs` must be true or false when present, got null' 'LU3 AC3'
+check_refused_lu2 "$(build_args_lu2 '"commitSpecs":false,"specAudit":"2026-09-20","base":"'"$FIX_B"'",' '' '' '')" 'commitSpecs false beside specAudit' '`commitSpecs: false` is present beside `specAudit`' 'LU3 AC3'
 
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count, not on the written one. Authored from a
 # static count of the `same`/`has`/`hasnt_` sites in this file — `grep -cE '^\s*(same|has|hasnt_) '`
@@ -4735,7 +4766,10 @@ has    "LU2 AC5 unattended, every unit DONE and one promoted: its audit is still
 # Counted by reading, not measured by a run: the pass that wrote it runs no suite.
 # RAISED 1174 -> 1211 by TOOL-aLighterUnit-2: the 37 its `LU2` group executes, measured by running that group
 # alone against the render. The whole suite was not run: the pass that wrote it runs no suite.
-FLOOR_ASSERTIONS=1211
+# RAISED 1211 -> 1233 by TOOL-aLighterUnit-3: the 22 its `LU3` rows execute, three on the fold, four on the
+# child's two prompts and fifteen on `commitSpecs`; the older rows it moved keep their count. Measured by running
+# those groups alone against the render. The whole suite was not run: the pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=1233
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

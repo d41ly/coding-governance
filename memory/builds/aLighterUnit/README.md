@@ -52,7 +52,7 @@ ids TOOL-aLighterUnit-1 TOOL-aLighterUnit-2 TOOL-aLighterUnit-3 TOOL-aLighterUni
 | [TOOL-aLighterUnit-4 — four texts that sent agents into a refusal say the right thing](spec/2026-12-23-spec-TOOL-aLighterUnit-4.md) | 4 | 2 | SPECCED | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 34 bound to this build, across 3 record folder(s).
+Records: 39 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -84,10 +84,10 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-23-prompt-TOOL-aLighterUnit-3-4-prompt-writer.md`, `2026-12-23-prompt-TOOL-aLighterUnit-3-3-researcher.md` and 15 more under prompts/ |
-| deviation | `2026-12-23-build-TOOL-aLighterUnit-2-deviation-7.md`, `2026-12-23-build-TOOL-aLighterUnit-2-deviation-6.md` and 7 more under build/ |
+| deviation | `2026-12-23-build-TOOL-aLighterUnit-3-deviation-9.md`, `2026-12-23-build-TOOL-aLighterUnit-3-deviation-8.md` and 10 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-aLighterUnit-2-red-fix-3.md`, `2026-12-23-build-TOOL-aLighterUnit-2-red-fix-2.md` and 1 more under build/ |
-| widen | `2026-12-23-build-TOOL-aLighterUnit-2-widen-1.md` |
+| widen | `2026-12-23-build-TOOL-aLighterUnit-3-widen-2.md`, `2026-12-23-build-TOOL-aLighterUnit-2-widen-1.md` |
 | research | `2026-12-23-build-TOOL-aLighterUnit-1-research-four-designs.md` |
-| logs | `2026-12-23-build-TOOL-aLighterUnit-2-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-aLighterUnit-1-agent-ledger.md` and 1 more under build/ |
+| logs | `2026-12-23-build-TOOL-aLighterUnit-3-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-aLighterUnit-2-1-acceptance-ledger.md` and 2 more under build/ |
 | card ref | `refs/gov/builds/aLighterUnit/card` |
 <!-- /gen:build-routes -->

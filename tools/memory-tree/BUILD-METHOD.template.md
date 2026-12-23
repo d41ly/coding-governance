@@ -184,15 +184,16 @@ started from an owner's prose has not chosen yet, and M12 is how it does.
 **A PASS is exactly one of:** a spec authored · a spec reviewed · a review's fixes folded in · a unit built · the
 closing diff review. Nothing else is a pass.
 
-**Commit at the end of every pass**, on the run's branch, with the unit id in the subject —
-`passes-committed`, and the subject line is what joins the pass to its unit. Then run the bug-class
-checklist over what you just committed, and act on it before the next pass begins:
+**A unit takes two commits**, fix passes aside: its pass commit, the unit id in the subject
+(`passes-committed`), and one RECORDS commit between passes, `Pass: none`,
+holding the last unit's fold and CLOSED status and the next one's specs, dispatch and briefs. Before the
+pass commit, run the bug-class checklist over the files it writes and act on it:
 
 ```bash
-python {{KIT_DIR}}/gotchas.py --for-diff HEAD~1..HEAD
+python {{KIT_DIR}}/gotchas.py --for-paths --base HEAD <file>...
 ```
 
-**It takes a COMMITTED range, exits 0 whenever it prints a checklist, and 1 with a `HYGIENE gotchas:` line when it refuses the range**: the trap and the reading are beside its row in `{{KIT_DIR}}/README.md`.
+**It exits 0 whenever it prints a checklist**: the reading is beside its row in `{{KIT_DIR}}/README.md`.
 
 **A pass runs no merge bar, no self-test suite and no gate beyond its role's allowlist**, which a
 hook enforces on every role agent. An agent pass verifies with a fixture or a probe of its own code
@@ -257,8 +258,8 @@ the review records outrank your recollection. Keep passes small: a compaction la
 
 ## M8 — Closing the build
 
-Bug classes FIRST — the M6 checklist over `<BASE>..HEAD`, ALWAYS that full range and on EVERY round: a class a
-fold REINTRODUCES stays selected even where the fold's own files would not select it, and the probe costs seconds.
+Bug classes FIRST — `gotchas.py --for-diff <BASE>..HEAD`, ALWAYS that full range and on EVERY round: a class a
+fold REINTRODUCES stays selected even where the fold's own files would not select it.
 Its output is a lens brief, not a report filed after. Then ONE adversarial review, which is `diff-reviewed` — round 1 from the run's pinned
 BASE (an immutable sha, never a moving ref) to the tip; round N>1 from round N-1's RECORDED TIP, so it reads the
 FOLD that round introduced instead of re-reading fixes, and passes the blockers that fold fixed as `priorFindings`.

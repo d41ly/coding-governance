@@ -1478,7 +1478,9 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   unit's parents are the ids its scope row names, passed as `units[].parents`, else every unit of a lower
   order. Pass `inFlight`, the ids after `in flight:` on the `start:` line. The hand-out's `later` names
   each unit held back and what it waits for. Call the harness again, fresh, once a unit is dispatched or
-  terminal and nothing is being built in the run's own tree.
+  terminal and nothing is being built in the run's own tree. Where no spec audit is declared, pass
+  `commitSpecs: false` too: the harness then leaves the specs it orders to the next records commit, and
+  its `nextAction` says so. It refuses that value beside `specAudit`.
   The unit harness then builds ONE unit per call from its brief and its spec. The units the `start:` line
   names build at once, at most two, each pass on a branch of its own: `--dispatch` and `--brief` for
   each unit, one records commit, then one harness call per unit carrying that commit as `passBase`
@@ -1558,17 +1560,28 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
     A child returning `exit: 'deferred-platform'` returned nothing, its builder dead or limited: dispatch
     it again ONCE with identical args, and on a second `deferred-platform` hold as a deferred review
     holds above.
-    A child return carrying `fold` is acted on as it says, beside the next dispatch, or before `--close`
+    A child return carrying `fold` is acted on as it says, in the next records commit, or before `--close`
     where no dispatch follows: launching the spec writer is the act, and waiting on it is not, except
-    before `--close`, where the fold commit lands first.
+    before `--close`, where the commit carrying the fold lands first.
     Any other `committed:false` stops the loop. Nothing refuses the next dispatch for you: the one refusal of an early stop is `build-complete` at `--close`, and its
     escapes are a unit carried forward against an open ask or a recorded `--override build-complete`.
-- **Run the bug-class checklist after every commit**, before the next pass: the memory-tree kit's
-  `gotchas.py --for-diff HEAD~1..HEAD`. It takes a COMMITTED range, so before the commit it prints
-  "touches no file", which reads like a clean checklist and is not one. Its stdout IS the checklist
-  and it exits 0 whenever it prints one, and 1 with a `HYGIENE gotchas:` line when it refuses the
-  range, so finish it rather than reading its status; a class already violated is the next pass. An adopter without that kit
-  follows whatever its own build method names.
+- **A unit takes two commits**, fix passes aside. The PASS commit, `Pass: <unit-id>`, holds the code, the
+  docs, the unit's own deviation, widen and acceptance records, and the kickoff stamp. One RECORDS commit
+  between two passes, `Pass: none`, holds the last unit's fold and CLOSED status, its late records and agent
+  ledger lines, then the next unit's spec, INPROGRESS status, dispatch row, brief row and prompt files, and
+  the rendered indexes. Its subject is `records(<unit>): folded and closed; <next unit> dispatched`. Stage
+  its changes before the next `--plan` and `--dispatch`, which read tracked files. Commit it before the next
+  pass starts and before the next `pass-tree.sh --merge`, while no pass is being built in the run's own
+  tree. Four cases stand beside it:
+  - a pass in a worktree of its own also gets the merge commit `pass-tree.sh --merge` makes;
+  - where a spec audit is declared, the build harness commits the specs itself, because the audit reads
+    them at `HEAD`;
+  - two units started together share one records commit, and each is folded and closed in the next one;
+  - the last unit's fold and status ride the build's closing records commit, which lands before `--close`.
+- **Run the bug-class checklist before every pass commit**, over the files it writes: the memory-tree kit's
+  `gotchas.py --for-paths --base HEAD <file>...`. Its stdout IS the checklist and it exits 0 whenever it
+  prints one, so finish it rather than reading its status; fix a class already violated before you commit. An
+  adopter without that kit follows whatever its own build method names.
 - **Check yourself** with `--status <slug>`, the units with `--audit <slug>` and what is left with
   `--plan <slug>`, which joins the README's roster against the tracked specs so a planned unit nobody
   specced reads MISSING. Out-of-session readers share `--liveness <slug>`. `--version` prints which
