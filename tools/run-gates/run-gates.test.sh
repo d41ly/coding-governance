@@ -418,7 +418,9 @@ fail=0
 # 657 -> 664, TOOL-aLeashedReaper-1: arm 9e1's two, a group member no signal ends, its skip counted the same, and
 # arm 14h4's five, a pass-leg run that starts no leg and two that end by themselves. None gated. Counted off
 # the `check_hv_value` and `check_pl_value` calls; this pass runs no suite.
-FLOOR_ASSERTIONS=664
+# 664 -> 668, TOOL-aLeashedReaper-2: arm 14h2's four, the scan over the bar's own files, its skip counting
+# 22 + 4 = 26. None gated. Counted off its `check_pl_value` calls; this pass runs no suite.
+FLOOR_ASSERTIONS=668
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -5258,7 +5260,7 @@ check_pl_value "AC6 ...and one NOTE line naming the budget" "$(printf '%s\n' "$P
 #      fixture gains the shell-role leg's row, NOT a pass leg, the scanner beside it, and a ledger
 #      holding `fx/grow.sh` at 2 and a row whose file is gone; one commit grows the file to 3. Only the
 #      scan the adapter runs after its green runner can see it, so the finding, the remedy, exit 1 and
-#      the record's `red` are the module's, and the gone file's untouched row is filtered out. The
+#      the record's `red` are the module's, and the gone file's untouched row is no finding of this pass. The
 #      control takes the module out of the fixture kit: one NOTE, the record's `unarmed`, exit 0.
 #      Without the scanner beside this kit the arm is an announced skip, counted the same.
 if GL_DIR=$(resolve_kit_dir "$_rkd_py" gate-lint sh_hygiene.py "$HERE" 2>/dev/null); then
@@ -5276,7 +5278,7 @@ if GL_DIR=$(resolve_kit_dir "$_rkd_py" gate-lint sh_hygiene.py "$HERE" 2>/dev/nu
   check_pl_value "dEarlyRed-1 ...on one FINDING shell line carrying the file, the measured figure and the row" "$_pl_hit" 1
   _pl_hit=0; [[ $PL_OUT == *"pass-legs: remedy: raise the row with "*"ratchet.py widen shell-role --key"* ]] && _pl_hit=1
   check_pl_value "dEarlyRed-1 ...followed by its remedy naming the ledger's widen door" "$_pl_hit" 1
-  _pl_hit=0; [[ $PL_OUT == *"fx/gone.sh"* ]] && _pl_hit=1
+  _pl_hit=0; [[ $PL_OUT == *"FINDING shell: portability (shell lines only shrink): fx/gone.sh"* ]] && _pl_hit=1
   check_pl_value "dEarlyRed-1 ...and no finding naming the untouched row whose file is gone" "$_pl_hit" 0
   check_pl_value "dEarlyRed-1 the runner itself stayed green and the record's shell reads red" "$(read_pl_key exit) $(read_pl_key shell)" "0 red"
   mv "$PLR/$KIT_REL/pass_shell.py" "$PL/pass_shell.py.hidden"
@@ -5288,7 +5290,7 @@ if GL_DIR=$(resolve_kit_dir "$_rkd_py" gate-lint sh_hygiene.py "$HERE" 2>/dev/nu
   mv "$PL/pass_shell.py.hidden" "$PLR/$KIT_REL/pass_shell.py"
   # 14h2, EACH VERDICT OF THE SCAN. TOOL-dEarlyRed-13 AC9. A shrink is told to lower its row and never
   #      to widen it; a pass touching no shell file is `none`; a suite holding a forking `printf`
-  #      substitution reds the spawn-idiom row, through its second run over the bar's population; and
+  #      substitution reds the spawn-idiom row, which scans the bar's own files; and
   #      four refusals each read `refused` on one line with no traceback, exit 1: a ledger the row names
   #      that is no file, a manifest beside the kit that does not parse while the adapter reads a good
   #      copy through `GATE_LEGS`, a scanner stub past its row's ceiling, and a kit copied without
@@ -5309,7 +5311,7 @@ if GL_DIR=$(resolve_kit_dir "$_rkd_py" gate-lint sh_hygiene.py "$HERE" 2>/dev/nu
   run_pl_legs -- --base HEAD~1
   _pl_hit=0; [[ $PL_OUT == *"pass-legs: FINDING shell: portability (shell lines only shrink): fx/grow.sh: count fell, 1 code line(s) under its row's 2 "* ]] && _pl_hit=1
   check_pl_value "dEarlyRed-13 a shell file shrunk under its row is one count fell finding" "$_pl_hit" 1
-  _pl_tail=${PL_OUT#*count fell}
+  _pl_tail=${PL_OUT#*count fell}; _pl_tail=${_pl_tail%%pass-legs: NOTE*}
   _pl_hit=0; [[ $_pl_tail == *"pass-legs: remedy: lower or delete the row"* && $_pl_tail != *widen* ]] && _pl_hit=1
   check_pl_value "dEarlyRed-13 ...told to lower its row, with no widen text after it" "$_pl_hit" 1
   printf 'o3\n' > "$PLR/fx/other.txt"; write_pl_commit "a non-shell file moves"
@@ -5326,6 +5328,25 @@ if GL_DIR=$(resolve_kit_dir "$_rkd_py" gate-lint sh_hygiene.py "$HERE" 2>/dev/nu
   _pl_hit=0; [[ $PL_OUT == *"pass-legs: FINDING shell: shell hygiene (a fork spent on builtin work): fx/s.test.sh: 1 "*"printf-subst"* ]] && _pl_hit=1
   check_pl_value "dEarlyRed-13 a suite's forking printf substitution is one spawn-idiom finding" "$_pl_hit" 1
   check_pl_value "dEarlyRed-13 ...the run exits 1 and the record's shell reads red" "$PL_RC $(read_pl_key shell)" "1 red"
+  # 14h2, THE BAR'S OWN FILES. TOOL-aLeashedReaper-2 AC1 AC2 AC4. A touched file takes a function from a library
+  #      this pass did not touch, and holds one more fork of it than its row; then the row is right and the
+  #      ledger holds a line that does not parse. Red when the touched paths are appended to the scan again,
+  #      which cannot see the function, and when the NOTE is cut, which drops the broken line unsaid.
+  printf 'take_x() {\n  printf x\n}\n' > "$PLR/fx/takes.sh"
+  printf '#!/usr/bin/env bash\n. fx/takes.sh\na=\044(take_x)\n' > "$PLR/fx/s.sh"
+  printf 'fx/s.sh\tpure-fn-subst\t1\t00000000\tseeded\n' >> "$PLR/fx/spawn-sites.txt"
+  write_pl_commit "a file taking a function from a library, at its row"
+  printf 'b=\044(take_x)\n' >> "$PLR/fx/s.sh"; write_pl_commit "fx/s.sh takes it once more"
+  run_pl_legs -- --base HEAD~1
+  _pl_hit=0; [[ $PL_OUT == *"pass-legs: FINDING shell: shell hygiene (a fork spent on builtin work): fx/s.sh: the registry declares 1 "*"the scan measures 2 "*"pass-legs: remedy: raise the row with "*"ratchet.py widen spawn-idiom-sites"* ]] && _pl_hit=1
+  check_pl_value "aLR2 AC2 a site calling an untouched library's function is counted, with the widen remedy" "$_pl_hit" 1
+  check_pl_value "aLR2 AC2 ...the run exits 1 and the record's shell reads red" "$PL_RC $(read_pl_key shell)" "1 red"
+  printf '# ledger · spawn-idiom-sites · key site path,class · direction shrink-only · drain hunk\nfx/s.sh\tpure-fn-subst\t2\t00000000\tseeded\nnot a row\n' > "$PLR/fx/spawn-sites.txt"
+  printf ': more\n' >> "$PLR/fx/s.sh"; write_pl_commit "the row is right, and another line of the ledger does not parse"
+  run_pl_legs -- --base HEAD~1
+  _pl_hit=0; [[ $PL_OUT == *"pass-legs: NOTE shell scan — shell hygiene (a fork spent on builtin work): "*" finding(s) name no touched file, and the bar reds on them; the first: line 3: "*"not a row"* ]] && _pl_hit=1
+  check_pl_value "aLR2 AC4 a ledger line that does not parse is quoted in the one NOTE" "$_pl_hit" 1
+  check_pl_value "aLR2 AC4 ...the run exits 0 and the record's shell reads clean" "$PL_RC $(read_pl_key shell)" "0 clean"
   write_pl_scan_row "{prefix}/gate-lint/sh_hygiene.py" fx/no-ledger.txt 60
   printf ': two\n' >> "$PLR/fx/grow.sh"; write_pl_commit "the shell-role row names no ledger"
   run_pl_legs -- --base HEAD~1
@@ -5345,7 +5366,7 @@ if GL_DIR=$(resolve_kit_dir "$_rkd_py" gate-lint sh_hygiene.py "$HERE" 2>/dev/nu
   run_pl_legs -- --base HEAD~1
   check_pl_refused "a kit copied without precommit.py" "No module named"
   mv "$PL/precommit.py.hidden" "$PLR/$KIT_REL/precommit.py"
-  rm -rf "$PLR/$GL_DIR" "$PLR/fx/grow.sh" "$PLR/fx/shell-role.txt" "$PLR/fx/spawn-sites.txt" "$PLR/fx/s.test.sh" "$PLR/fx/stub"
+  rm -rf "$PLR/$GL_DIR" "$PLR/fx/grow.sh" "$PLR/fx/shell-role.txt" "$PLR/fx/spawn-sites.txt" "$PLR/fx/s.test.sh" "$PLR/fx/stub" "$PLR/fx/s.sh" "$PLR/fx/takes.sh"
   write_pl_legs '"pass_leg": true, ' ''; write_pl_commit "the shell-role row, its scanner and its ledger gone"
 elif git -C "$ROOT" ls-files --error-unmatch -- ':(glob)**/sh_hygiene.py' >/dev/null 2>&1; then
   # TOOL-dEarlyRed-13 AC10: a skip is honest only where the layout lacks the kit. Here the source
@@ -5354,7 +5375,7 @@ elif git -C "$ROOT" ls-files --error-unmatch -- ':(glob)**/sh_hygiene.py' >/dev/
   echo "canary: 14h2 FAILED — the gate-lint kit is tracked here and resolve_kit_dir did not find it"; fail=1
 else
   echo "canary: 14h2 SKIPPED — the gate-lint kit's sh_hygiene.py does not resolve beside this kit, so the pass's shell scan was not run"
-  n=$((n+22))
+  n=$((n+26))
 fi
 # 14h3. TOOL-aCountedHours-37 AC1 AC2 AC3 AC4 AC5 AC6 — `--at`, a finished commit checked in a copy of its own.
 #      One declared leg, `kappa`, whose verdict is the tracked file `fx/verdict` of the tree it runs in. It leaves

@@ -116,10 +116,10 @@ waits for the full bar at the close.
 
 After the bar runner, and whether or not a leg was declared, the adapter runs
 `<prefix>/run-gates/pass_shell.py` once. It runs two bar legs from their own manifest rows,
-`portability (shell lines only shrink)` and `shell hygiene (a fork spent on builtin work)`. It runs them
-over only the shell files the pass's diff from `--base` adds or changes: a `*.sh`, or a file whose
-name holds no dot. Both stay bar legs, unchanged, and the full bar still runs them over the whole
-tree at the close. Each finding on a file the pass touched is two lines:
+`portability (shell lines only shrink)` and `shell hygiene (a fork spent on builtin work)`. It runs
+each once over the same files as the full bar, so the two counts agree. It keeps each finding that names
+a shell file the pass's diff from `--base` adds or changes: a `*.sh`, or a file whose name holds no dot.
+Both stay bar legs, unchanged. Each kept finding is two lines:
 
 ```text
 pass-legs: FINDING shell: portability (shell lines only shrink): tools/run-gates/lib-attribute.sh: 31 code line(s), above its row's 28 — …
@@ -154,6 +154,7 @@ the widen door for a shrink.
 | Line | What it means |
 |---|---|
 | `pass-legs: NOTE shell scan — no shell file touched since <base>` | the pass touched no shell file, so nothing was scanned |
+| `pass-legs: NOTE shell scan — <leg>: <n> finding(s) name no touched file, and the bar reds on them; the first: <finding>` | another file or the ledger itself is at fault, such as a row that does not parse; this run does not fail on it, and the full bar will |
 | `pass-legs: NOTE shell scan unarmed — the manifest holds no <mode> row` | the leg manifest has no row for that scan |
 | `pass-legs: NOTE shell scan unarmed — no pass_shell.py beside the kit` | the scan module is not installed beside the runner |
 | `pass-legs: FINDING shell refused: <leg>: <why>` | a scan ran past its row's ceiling or refused, and the run exits 1 |
@@ -317,9 +318,10 @@ cat "$(git rev-parse --absolute-git-dir)/gate-pass-legs.txt"
 
 ## What it does not check
 
-- For the shell scans: growth in a shell file the pass did not touch, a deleted shell file whose row
-  stays, a malformed ledger row, whether a raised row has its deviation record, and every other
-  shell-hygiene check. The full bar checks all of these.
+- For the shell scans: a finding that names no file the pass touched is counted in a `NOTE`, which quotes
+  only the first, and does not fail the run; the full bar does. A library you change can move the count
+  of a file you did not touch, and that is such a finding. Whether a raised row has its deviation record,
+  and every other shell-hygiene check, are not checked here.
 - Whether the declared list is the rule's own output or inside its budget. Those are
   `pass_legs.py --check` and `pass_legs.py --budget`.
 - Whether a leg its guard skipped should have run: a guard too narrow for the diff is not seen.

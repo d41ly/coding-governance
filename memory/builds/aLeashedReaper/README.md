@@ -46,10 +46,10 @@ ids TOOL-aLeashedReaper-1 TOOL-aLeashedReaper-2
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-aLeashedReaper-1 — a run ends its own wedged leftover and goes on, and a pass-leg run that starts no leg says so](spec/2026-12-23-spec-TOOL-aLeashedReaper-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
-| [TOOL-aLeashedReaper-2 — the quick check counts fork sites over the bar's own files](spec/2026-12-23-spec-TOOL-aLeashedReaper-2.md) | 2 | 2 | OPEN | rev-1 | 2026-12-23 |
+| [TOOL-aLeashedReaper-2 — the quick check counts fork sites over the bar's own files](spec/2026-12-23-spec-TOOL-aLeashedReaper-2.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 7 bound to this build, across 3 record folder(s).
+Records: 13 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -78,9 +78,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-aLeashedReaper-1-brief.md`, `2026-12-23-prompt-TOOL-aLeashedReaper-1-2-spec-writer.md` and 1 more under prompts/ |
-| deviation | `2026-12-23-build-TOOL-aLeashedReaper-1-deviation-2.md`, `2026-12-23-build-TOOL-aLeashedReaper-1-deviation-1.md` |
-| widen | `2026-12-23-build-TOOL-aLeashedReaper-1-widen-1.md` |
+| briefs | `2026-12-23-prompt-TOOL-aLeashedReaper-2-2-builder.md`, `2026-12-23-prompt-TOOL-aLeashedReaper-2-1-prompt-writer.md` and 5 more under prompts/ |
+| deviation | `2026-12-23-build-TOOL-aLeashedReaper-2-deviation-3.md`, `2026-12-23-build-TOOL-aLeashedReaper-1-deviation-2.md` and 1 more under build/ |
+| widen | `2026-12-23-build-TOOL-aLeashedReaper-2-widen-2.md`, `2026-12-23-build-TOOL-aLeashedReaper-1-widen-1.md` |
 | research | `2026-12-23-build-TOOL-aLeashedReaper-1-research-concept-tests.md` |
 | card ref | `refs/gov/builds/aLeashedReaper/card` |
 <!-- /gen:build-routes -->

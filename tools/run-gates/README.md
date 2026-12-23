@@ -1828,19 +1828,20 @@ name, user and root mount, where the process id alone decides; and that a unit d
 
 After the runner, and whether or not a leg was declared, the adapter runs
 `pass_shell.py --base <base>` beside it once (TOOL-dEarlyRed-1). It runs the shell-role leg
-(`sh_hygiene.py --shell-role`) and the spawn-idiom leg (`sh_hygiene.py --spawn-idioms`) over only the
-shell files the diff from the base adds or changes: a `*.sh`, or a file whose basename holds no dot.
+(`sh_hygiene.py --shell-role`) and the spawn-idiom leg (`sh_hygiene.py --spawn-idioms`) over the bar's
+own files, and keeps the findings that name a shell file the diff from the base adds or changes: a
+`*.sh`, or a file whose basename holds no dot.
 Both stay bar legs with their names, guards and ceilings, and neither carries `pass_leg`.
 
 1. **The rows.** Each is found in the manifest by its argv, the word after `sh_hygiene.py`, never
    by its name, and read from the manifest beside the kit or the one `.governance/deploy.toml`
    declares, never from `GATE_LEGS`, which under this adapter is the filtered list.
-2. **The run.** The row's own argv, its first word this interpreter, with the touched paths
-   appended, under the row's `ceiling`. The row's `:!` exclusions still apply. The spawn scan adds
-   the tracked suites to its population only behind a product source, so a pass touching only a
-   `*.test.sh` runs that row once more over the bar's own population, a few seconds.
-3. **The filter.** A scan with pathspecs still compares against every ledger row, so each untouched
-   row would read `unmeasured row`. Only a finding that opens with a touched path is kept.
+2. **The run.** The row's own argv, its first word this interpreter, once, under the row's
+   `ceiling`. No path is added, so its counts are the bar's: a function a touched file takes from an
+   untouched library counts (TOOL-aLeashedReaper-2).
+3. **The filter.** A finding is kept when a touched path stands anywhere in it as a whole path, so
+   `a/b.sh` is not found in `x/a/b.sh`. The others are one line, which moves no exit:
+   `pass-legs: NOTE shell scan — <leg>: <n> finding(s) name no touched file, and the bar reds on them; the first: <finding>`.
 
 Each kept finding is one line in the scanner's own words and figures, then its remedy:
 
@@ -1861,11 +1862,11 @@ no raise and no deviation record`. Only growth and an undeclared site print the 
 
 | Module exit | Record `shell` | When |
 |---|---|---|
-| 0 | `clean` | every touched file is at its rows |
-| 1 | `red` | a finding on a touched file was kept |
-| 2 | `refused` | a scan ran past its ceiling, exited 2 for any reason but grading nothing, or outside 0 to 2; or the module's sibling import failed, or an exception escaped it, one `FINDING shell refused:` line naming it |
+| 0 | `clean` | no finding names a touched file |
+| 1 | `red` | a finding that names a touched file was kept |
+| 2 | `refused` | a scan ran past its ceiling or exited outside 0 and 1; or the module's sibling import failed, or an exception escaped it, one `FINDING shell refused:` line naming it |
 | 0 | `unarmed` | the manifest holds no row for a mode, one `NOTE shell scan unarmed` line each |
-| 0 | `none` | no shell file was touched, or the touched paths held no shell source, one `NOTE` line |
+| 0 | `none` | no shell file was touched, one `NOTE` line |
 
 The adapter calls the module with `--verdict-exit`, which spells the word as the code (10 to 14 in the
 order `clean`, `red`, `refused`, `unarmed`, `none`: 10 `clean`, 11 `red`, 12 `refused`, 13 `unarmed`,
@@ -1875,9 +1876,11 @@ a crashed scan never records `red` (TOOL-dEarlyRed-13). No module beside the kit
 beside the kit` and records `unarmed`. The adapter's exit is the runner's where it is red; otherwise
 1 where the record reads `red` or `refused`, else 0.
 
-What the scans do not check: growth in a shell file the pass did not touch, a deleted shell file
-whose row stays (the bar's `unmeasured row` finding catches it), a malformed ledger row, which names
-no file, a raised row's matching deviation record, and every other `sh_hygiene.py` mode.
+What the scans do not check: a finding that names no touched file reds nothing here, and the `NOTE`
+quotes only the first. That is growth another pass left, a deleted shell file's row, a malformed ledger
+row, and an untouched file whose count moved because it sources a library this pass changed. The bar
+reds on each. Nor do they check a raised row's matching deviation record or any other `sh_hygiene.py`
+mode.
 
 ## The gov-only harness
 

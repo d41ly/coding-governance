@@ -20,14 +20,15 @@
 #
 # THE SHELL SCANS (TOOL-dEarlyRed-1). After the runner, whether or not a leg was declared, it runs
 # `pass_shell.py --base <base>` beside it ONCE: the shell-role and spawn-idiom legs' own manifest rows,
-# over only the shell files the diff from the base touches, each finding on a touched file one
+# each run once over the bar's own files, and each finding that names a shell file the diff touches one
 # `pass-legs: FINDING shell:` line in the scanner's own words and figures, followed by its
 # `pass-legs: remedy:` line: for growth, raise the row through the ratchet's widen door to the measured
 # figure and record growth the unit's spec does not name as a deviation record of risk `additive`; for
 # a shrink, lower or delete the row (TOOL-dEarlyRed-13). A scan that crashed reads refused. Those two legs
 # stay bar legs with their ceilings; neither carries `pass_leg`. No module beside the kit is a NOTE and
-# reads unarmed. The scans do not check growth in a file the pass did not touch, a deleted file whose
-# row stays, a raised row's deviation record, or any other scanner mode: the bar does.
+# reads unarmed. A finding that names no touched file, a ledger row that does not parse included, is
+# counted in one NOTE line per scan and reds nothing here: the bar does. The scans do not check a raised
+# row's deviation record or any other scanner mode.
 #
 # WHAT IT DOES. It holds no leg command and no verdict logic. It filters the leg manifest to the
 # rows whose `pass_leg` is true (`pass_legs.py` derives that field), writes them to
@@ -620,7 +621,7 @@ if [ "$PL_DECLARED" -gt 0 ]; then
   PL_WALL=$((SECONDS - _pl_t0))
 fi
 
-# ---- 7b. the shell scans over the pass's own shell files, whether or not a leg was declared --------
+# ---- 7b. the shell scans for the pass's own shell files, whether or not a leg was declared --------
 # TOOL-dEarlyRed-1. The module's output passes through uncaptured; its exit spells the record's word.
 # The words sit on 10 to 14 and every other code reads refused, so a traceback's exit 1 is never a red
 # scan (TOOL-dEarlyRed-13).
