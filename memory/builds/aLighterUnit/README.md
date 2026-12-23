@@ -48,11 +48,11 @@ ids TOOL-aLighterUnit-1 TOOL-aLighterUnit-2 TOOL-aLighterUnit-3 TOOL-aLighterUni
 |---|---|---|---|---|---|
 | [TOOL-aLighterUnit-1 — a finding below a blocker, and a repair of a just-built unit, is a fix pass](spec/2026-12-23-spec-TOOL-aLighterUnit-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
 | [TOOL-aLighterUnit-2 — a unit's spec is written when its parents are built or being built](spec/2026-12-23-spec-TOOL-aLighterUnit-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-23 |
-| [TOOL-aLighterUnit-3 — a unit takes two commits: its pass, and one records commit](spec/2026-12-23-spec-TOOL-aLighterUnit-3.md) | 3 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
-| [TOOL-aLighterUnit-4 — four texts that sent agents into a refusal say the right thing](spec/2026-12-23-spec-TOOL-aLighterUnit-4.md) | 4 | 2 | SPECCED | rev-1 | 2026-12-23 |
+| [TOOL-aLighterUnit-3 — a unit takes two commits: its pass, and one records commit](spec/2026-12-23-spec-TOOL-aLighterUnit-3.md) | 3 | 2 | CLOSED | rev-2 | 2026-12-23 |
+| [TOOL-aLighterUnit-4 — four texts that sent agents into a refusal say the right thing](spec/2026-12-23-spec-TOOL-aLighterUnit-4.md) | 4 | 2 | INPROGRESS | rev-1 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 39 bound to this build, across 3 record folder(s).
+Records: 44 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -83,7 +83,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-aLighterUnit-3-4-prompt-writer.md`, `2026-12-23-prompt-TOOL-aLighterUnit-3-3-researcher.md` and 15 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-aLighterUnit-4-2-builder.md`, `2026-12-23-prompt-TOOL-aLighterUnit-4-1-prompt-writer.md` and 20 more under prompts/ |
 | deviation | `2026-12-23-build-TOOL-aLighterUnit-3-deviation-9.md`, `2026-12-23-build-TOOL-aLighterUnit-3-deviation-8.md` and 10 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-aLighterUnit-2-red-fix-3.md`, `2026-12-23-build-TOOL-aLighterUnit-2-red-fix-2.md` and 1 more under build/ |
 | widen | `2026-12-23-build-TOOL-aLighterUnit-3-widen-2.md`, `2026-12-23-build-TOOL-aLighterUnit-2-widen-1.md` |

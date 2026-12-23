@@ -1,6 +1,6 @@
 # TOOL-aLighterUnit-4 — four texts that sent agents into a refusal say the right thing
 
-**Status:** SPECCED · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 4 · closes TOOL-aCountedHours-20
+**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 4 · closes TOOL-aCountedHours-20
 
 <!-- gen:spec-records -->
 
@@ -9,6 +9,8 @@
 | [2026-12-23-build-TOOL-aLighterUnit-1-agent-ledger.md](../build/2026-12-23-build-TOOL-aLighterUnit-1-agent-ledger.md) | log | TOOL-aLighterUnit-1 TOOL-aLighterUnit-2 TOOL-aLighterUnit-3 |
 | [2026-12-23-build-TOOL-aLighterUnit-1-research-four-designs.md](../build/2026-12-23-build-TOOL-aLighterUnit-1-research-four-designs.md) | research | TOOL-aLighterUnit-1 TOOL-aLighterUnit-2 TOOL-aLighterUnit-3 |
 | [2026-12-23-prompt-TOOL-aLighterUnit-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-1-brief.md) | research | TOOL-aLighterUnit-1 TOOL-aLighterUnit-2 TOOL-aLighterUnit-3 |
+| [2026-12-23-prompt-TOOL-aLighterUnit-4-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aLighterUnit-4-2-builder.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-2-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 

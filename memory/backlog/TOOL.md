@@ -70,7 +70,6 @@ Cite ids, never line numbers.
 | [TOOL-aCollapsedScan-12](../builds/aCollapsedScan/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-26 | tools/govkit/govkit.py's repo_root() walks its ancestors for… |
 | [TOOL-aCountedHours-1](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | FIND WHERE THE HOURS OF dWellOiledMachine AND dLinkedLibrary WENT, and… |
 | [TOOL-aCountedHours-5](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | ONE PREFLIGHT THAT PRINTS EVERY COMMIT REFUSAL AT ONCE and renders the… |
-| [TOOL-aCountedHours-6](../builds/aCountedHours/BACKLOG.md) | INPROGRESS | MED | TOOL-aLighterUnit-3 | 2026-12-22 | ONE RECORDS COMMIT PER UNIT. L made 5.7 commits per unit and W 2.9,… |
 | [TOOL-aCountedHours-7](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | LET --dispatch WRITE THE ORIENTATION CARD for the unit it admits |
 | [TOOL-aCountedHours-8](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | RENEW THE CLAIM INSIDE --wake when the claim is the only reason a tick… |
 | [TOOL-aCountedHours-9](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | RUN THE TEXT CHECKS OVER THE PASS'S OWN FILES BEFORE THE COMMIT.… |
@@ -81,7 +80,7 @@ Cite ids, never line numbers.
 | [TOOL-aCountedHours-15](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | SWEEP OPEN ROSTERS FOR OLD AUDIT UNITS before their runs start. Fold… |
 | [TOOL-aCountedHours-18](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | OWNER DECISION. STOP COMMITTING THE CHAIN PACKET AND THE DEPARTURES… |
 | [TOOL-aCountedHours-19](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | SHOW WHAT MAIN CHANGED UNDER A RUNNING BUILD'S OWN FOLDER on each full… |
-| [TOOL-aCountedHours-20](../builds/aCountedHours/BACKLOG.md) | SPECCED | LOW | TOOL-aLighterUnit-4 | 2026-12-22 | SMALL TEXT AND GUARD FIXES. The JSON answer in each role's Return… |
+| [TOOL-aCountedHours-20](../builds/aCountedHours/BACKLOG.md) | INPROGRESS | LOW | TOOL-aLighterUnit-4 | 2026-12-22 | SMALL TEXT AND GUARD FIXES. The JSON answer in each role's Return… |
 | [TOOL-aCountedHours-21](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | ONE COMMAND FOR THE FOUR SPEC CHECKS a spec writer runs |
 | [TOOL-aCountedHours-22](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | TELL THE OWNER WHEN A RUN'S LAST EVENT IS A LOGIN OR LIMIT ERROR, from… |
 | [TOOL-aCountedHours-24](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | OWNER DECISION. DROP THE PROMPT-WRITER STEP through prompts.author, and… |

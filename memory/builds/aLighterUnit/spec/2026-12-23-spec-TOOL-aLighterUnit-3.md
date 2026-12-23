@@ -1,6 +1,6 @@
 # TOOL-aLighterUnit-3 — a unit takes two commits: its pass, and one records commit
 
-**Status:** INPROGRESS · rev-1 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 3 · closes TOOL-aCountedHours-6
+**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 3 · closes TOOL-aCountedHours-6
 
 <!-- gen:spec-records -->
 
@@ -18,6 +18,9 @@
 | [2026-12-23-prompt-TOOL-aLighterUnit-3-2-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-3-2-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-3-3-researcher.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-3-3-researcher.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-3-4-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-3-4-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aLighterUnit-3-5-builder.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-3-5-builder.md) | log | — |
+| [2026-12-23-prompt-TOOL-aLighterUnit-3-6-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-3-6-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-aLighterUnit-3-7-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-3-7-spec-writer.md) | log | — |
 
 <!-- /gen:spec-records -->
 
@@ -139,6 +142,9 @@ DERIVED on a scratch copy: M6 is 17 bytes shorter and M8 29. With units 1 and 2 
 - **`help/deviation-close.md`**, "The fold order after a pass", and **`help/parallel-passes.md`**, "How a run starts two
   units", state the records commit and the four cases. The harness README and the memory-tree README's note on `--for-diff`
   follow: the range form reads a commit, the path form serves before one.
+- **`help/deviation-close.md`**, "Answering an ask", tells the owner to undo a fold by hand in the spec and not to revert the
+  commit that carries it, which also holds the next unit's dispatch. The text `write_deviation_asks` in
+  `tools/unattended/unattended.sh` puts into the ask still names a fold commit, and is left as it is.
 
 ### Inventory
 
@@ -173,6 +179,9 @@ revert of the pass commit.
 - `help/deviation-close.md`
 - `help/parallel-passes.md`
 - `memory/guides/SESSION-KICKOFF.md`
+- `.claude/roles.json`, the role index, which holds the hash of the builder role
+- `memory/project/shell-role.txt`, the line row of the longer `tools/workflows/unattended-build.test.sh`, widened
+- `memory/LIVE.md` and `memory/builds/aLighterUnit/README.md`, the build's own index rows, rendered over the new records
 
 ### Alternatives rejected
 
@@ -226,7 +235,7 @@ the legs `brief-recorded` and the pass-order history over this build's own recor
 
 `memory hygiene` · `lexicon naming predicates` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `docs`
 
-New arm: tools/workflows/unattended-build.test.sh · covers AC2 AC3 AC4 · the `fold` words, `commitSpecs` in its three cases and the hand-out's checklist, staged by the harnesses of the base; the FF3, FF14, QF2 and QF5 rows that pin the old fold words, the two rows that pin the old checklist, and the PV-AC12 row that reads it out of the Skill move with them · FLOOR_ASSERTIONS up by the added assertions
+New arm: tools/workflows/unattended-build.test.sh · covers AC2 AC3 AC4 · the `fold` words, `commitSpecs` in its three cases and the hand-out's checklist, staged by the harnesses of the base; the FF3, FF14 and QF5 rows that pin the old fold words, the two rows that pin the old checklist, the PV-AC12 row that reads it out of the Skill, and the `CHILD_PB` row that pins the last sentence of the pre-build text move with them, and the QF2 row stays as it was · FLOOR_ASSERTIONS up by the added assertions
 New arm: tools/unattended/adopt-unattended.test.sh · covers AC1 · the three rows that pin the checklist line of the rendered Skill take the new spelling, staged by the Skill of the base · none
 
 ## 8. Open questions
@@ -245,6 +254,9 @@ New arm: tools/unattended/adopt-unattended.test.sh · covers AC1 · the three ro
 
 - rev-1 · 2026-12-23 · initial draft, from `2026-12-23-prompt-TOOL-aLighterUnit-1-brief` and
   `2026-12-23-build-TOOL-aLighterUnit-1-research-four-designs`.
+- rev-2 · 2026-12-23 · §4 The new words, Files touched · §7 the New arm line · folds three deviation records, two additive and
+  one editorial: `2026-12-23-build-TOOL-aLighterUnit-3-deviation-8`, `2026-12-23-build-TOOL-aLighterUnit-3-deviation-9` and
+  `2026-12-23-build-TOOL-aLighterUnit-3-deviation-10`.
 
 ## 10. Reuse audit
 
