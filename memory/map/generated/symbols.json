@@ -8278,6 +8278,11 @@
       "file": "tools/run-gates/run-gates.evidence.test.sh"
     },
     {
+      "id": "check_ch39_recovery",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
       "id": "check_chain_dispatch",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"

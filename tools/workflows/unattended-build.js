@@ -3712,8 +3712,14 @@ const handOut = {
         'it away with `--remove`, start its pass legs, and read the line again. `start: none` with none in ' +
         'flight means `next:` says what is owed. In flight means dispatched with no pass commit on the run\'s branch yet, so ' +
         'wait only for a unit with a running call in this session. For any other unit in flight, look at its pass ' +
-        'branch first: where it holds a commit, bring it back with `--merge`; where it holds none, take it away with ' +
-        '`--remove`, then dispatch the unit again or defer it with `--rescope --act defer`.',
+        'branch first: where it holds a commit, bring it back with `--merge`, then start its pass legs in the background with `' +
+        PASS_LEGS + ' --base <its fork point> --at <that commit>`, since no return carries them; where it holds none, take ' +
+        'it away with `--remove`; where there is no branch, because the pass was built in the run\'s own tree or never ' +
+        'started, read that tree and settle what it left. Once it is taken away or settled, then dispatch the unit again or ' +
+        'defer it with `--rescope --act defer`. For every pass commit already on the run\'s branch, one built in the run\'s ' +
+        'own tree included, where this session cannot show a verdict, because its check was never started or left none, start its ' +
+        'pass legs with `' + PASS_LEGS + ' --base <the commit the pass started from> --at <the pass commit>`, before any unit ' +
+        'that consumes from it or shares a declared file with it.',
     } : {}),
     // TOOL-dBoundRoles-13 S6 - THE CUT IS THE UNIT'S ACT LAUNCH: run immediately before each call, after
     // `declare`'s --dispatch where it applies, so the brief and the spec are handed as they stand then.

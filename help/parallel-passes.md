@@ -42,8 +42,15 @@ run's included, it looks at the unit's pass branch first:
 
 | The pass branch | What the run does |
 |---|---|
-| holds a commit | brings it back with `pass-tree.sh --merge` |
+| holds a commit | brings it back with `pass-tree.sh --merge`, then starts its pass legs in the background with `pass-legs.sh --base <its fork point> --at <that commit>`, since no return carries them |
 | holds none | takes it away with `pass-tree.sh --remove`, then dispatches the unit again or defers it with `--rescope --act defer` |
+| does not exist, because the pass was built in the run's own tree or never started | reads that tree and settles what it left, then dispatches the unit again or defers it with `--rescope --act defer` |
+
+A pass commit can also be on the run's branch already with no check behind it, one built in the run's own
+tree included. Where this session cannot show a verdict for it, because its check was never started or left
+none, the run starts its pass legs with
+`pass-legs.sh --base <the commit the pass started from> --at <the pass commit>`, before any unit that
+consumes from it or shares a declared file with it. [The pass legs](pass-legs.md) says what that check runs.
 
 A pass does not declare the build's own README, even where its spec names it. It changes that file only
 inside the generated regions, which need no declaration.

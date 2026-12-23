@@ -809,8 +809,31 @@ has  "CH39 AC5 declare leaves the build README out too" "$o" "the build's own RE
 # in flight means, whom the run waits for, and that the pass branch is read before the unit is built again.
 has  "CH39 H4 ...and startGroup says what in flight means" "$ch39_sg" 'dispatched with no pass commit on the run'"'"'s branch yet'
 has  "CH39 H4 ...and waits only for a running call" "$ch39_sg" 'wait only for a unit with a running call in this session'
-has  "CH39 H4 ...and reads the pass branch of any other first" "$ch39_sg" 'look at its pass branch first: where it holds a commit, bring it back with `--merge`; where it holds none, take it away with `--remove`'
+has  "CH39 H4 ...and reads the pass branch of any other first" "$ch39_sg" 'look at its pass branch first: where it holds a commit, bring it back with `--merge`, then start its pass legs'
 has  "CH39 H4 ...and only then dispatches or defers it" "$ch39_sg" 'then dispatch the unit again or defer it with `--rescope --act defer`'
+# Round 2 of that review, M2 and M3: a pass built in the run's own tree has no branch to look at, and neither a
+# recovered commit nor one merged before the session died has a return that starts its check.
+has  "CH39 H4 M2 ...and names the run's own tree where there is no branch" "$ch39_sg" 'where it holds none, take it away with `--remove`; where there is no branch, because the pass was built in the run'"'"'s own tree or never started, read that tree and settle what it left'
+has  "CH39 H4 M3 ...and starts the legs of a recovered commit" "$ch39_sg" 'pass-legs.sh --base <its fork point> --at <that commit>`, since no return carries them'
+has  "CH39 H4 M3 ...and of a pass commit already on the run's branch with no verdict" "$ch39_sg" 'pass-legs.sh --base <the commit the pass started from> --at <the pass commit>`, before any unit that consumes from it or shares a declared file with it'
+# ONE RULE IN FOUR TEXTS: the three written ones, line wraps joined, hold the same cases as `startGroup`. The help
+# page is this repository's own, so an install without it is said and not counted.
+check_ch39_recovery() { # <name> <text>
+  local _t _k _miss=""
+  _t=$(printf '%s' "$2" | tr -s ' \n' ' ')
+  for _k in 'pass-legs.sh --base <its fork point> --at <that commit>`, since no return carries them' \
+            'the pass was built in the run'"'"'s own tree or never started' \
+            'cannot show a verdict' \
+            'pass-legs.sh --base <the commit the pass started from> --at <the pass commit>`, before any unit that consumes from it or shares a declared file with it'; do
+    case "$_t" in *"$_k"*) ;; *) _miss="$_miss [$_k]" ;; esac
+  done
+  same "CH39 H4 M2 M3 $1 states the same recovery" "$_miss" ""
+}
+ch39_v="$ROOT/${UNATTENDED_DIR}/VERBS.template.md"
+check_ch39_recovery "the between-dispatches bullet" "$(sed -n '/\*\*Between dispatches re-read/,/^- /p' "$ch39_v")"
+check_ch39_recovery "Resume step 7" "$(sed -n '/^7\. \*\*Then settle each unit in flight/,/^### /p' "$ch39_v")"
+if [ -f "$ROOT/help/parallel-passes.md" ]; then check_ch39_recovery "the help page" "$(cat "$ROOT/help/parallel-passes.md")"
+else echo "SKIP CH39 H4 M2 M3 the help page — no help/parallel-passes.md here, so its row was NOT exercised"; fi
 
 # ---- AC1: attended mode reaches BUILD and spawns NO recorder agent.
 A_UNITS='{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s","specAudit":"2026-09-20","base":"5eed5eed5eed5eed5eed5eed5eed5eed5eed5eed","mode":"attended","subjects":[{"path":"s1","blob":"abc1234","id":"A-tBFix-1","rev":1}],"units":[{"id":"A-tBFix-1","order":1,"specPath":"s1","briefPath":"b1","planState":"READY"}]}'
@@ -4637,7 +4660,10 @@ hasnt_ "TW1 AC5 ...and hands out no roster" "$o" '"roster":[{'
 # RAISED 1162 -> 1169 by TOOL-aCountedHours-39's fix pass: its 4 `CH39 H4` rows on `startGroup` and 3 `CH39 M7`
 # rows, the READY absence and the two attended sentences; six older rows changed their text and keep their count.
 # Counted by reading, not measured by a run: the pass that wrote it runs no suite.
-FLOOR_ASSERTIONS=1169
+# RAISED 1169 -> 1174 by TOOL-aCountedHours-39's second fix pass: its `CH39 H4 M2` and `M3` rows, three on
+# `startGroup` and two on the verbs guide; the help page's row is not counted, since an install may lack the page.
+# Counted by reading, not measured by a run: the pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=1174
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

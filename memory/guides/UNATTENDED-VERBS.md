@@ -1520,9 +1520,16 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
     `start: none · unreadable: <why>` goes on one unit at a time by `next:`, which can name a unit already in
     flight. `held: <id> (<why>)` is told, not acted on. In flight means dispatched with no pass commit on the
     run's branch yet, so wait only for a unit with a running call in this session. For any other unit in
-    flight, look at its pass branch first: where it holds a commit, bring it back with `pass-tree.sh --merge`;
-    where it holds none, take it away with `--remove`, then dispatch the unit again or defer it with
-    `--rescope --act defer`. Then
+    flight, look at its pass branch first: where it holds a commit, bring it back with `pass-tree.sh --merge`,
+    then start its pass legs in the background with `pass-legs.sh --base <its fork point> --at <that commit>`,
+    since no return carries them; where it holds none, take it away with `--remove`; where there is no
+    branch, because the pass was built in the run's own tree or never started, read that tree and settle what
+    it left. Once it is taken away or settled, then dispatch the unit again or defer it with
+    `--rescope --act defer`. For every pass commit already on the run's branch, one built in the run's own
+    tree included, where this session cannot show a verdict, because its check was never started or left
+    none, start its pass legs with
+    `pass-legs.sh --base <the commit the pass started from> --at <the pass commit>`, before any unit that
+    consumes from it or shares a declared file with it. Then
     `next: <id> (READY - build it)` dispatches; `(MISSING - spec it first)`, `(THIN)` and `(FORKED)`
     do NOT; `(UNDECIDED - plan a unit that closes it, or dispose it)` is oriented, never dispatched
     (`UNATTENDED-ASKS.md` §3); `next: none - every tracked spec is terminal` ends the loop;
@@ -1663,9 +1670,15 @@ Read the run-state file before anything else (`UNATTENDED-STOPS.md` §8 and §9 
    `--plan <slug> --paths` names after `in flight:`. In flight means dispatched with no pass commit on the
    run's branch yet, and only a unit with a running call in this session is waited for, so after a session
    death none is. Look at the unit's pass branch first, in `git worktree list`: where it holds a commit,
-   bring it back with `pass-tree.sh --merge`, since dispatching again would rebuild finished work. Where it
-   holds none, take it away with `--remove`, then dispatch the unit again or defer it with
-   `--rescope --act defer`. A pass built in the run's own tree has no branch, so read that tree instead.
+   bring it back with `pass-tree.sh --merge`, since dispatching again would rebuild finished work, then start
+   its pass legs in the background with `pass-legs.sh --base <its fork point> --at <that commit>`, since no
+   return carries them. Where it holds none, take it away with `--remove`. Where there is no branch, because
+   the pass was built in the run's own tree or never started, read that tree and settle what it left. Once
+   it is taken away or settled, then dispatch the unit again or defer it with `--rescope --act defer`.
+   **Then give every pass commit already on the run's branch its check**, one built in the run's own tree
+   included: where this session cannot show a verdict, because its check was never started or left none,
+   start its pass legs with `pass-legs.sh --base <the commit the pass started from> --at <the pass commit>`,
+   before any unit that consumes from it or shares a declared file with it.
 
 ### Close
 
