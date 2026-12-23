@@ -132,7 +132,7 @@ ids TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 T
 | [TOOL-dFurnishedOrders-33 — an unreadable posture inside a run's window reads away unless an owner turn after the run's start shows the owner there, so the stall an unread posture holds is closed](spec/2026-10-26-spec-TOOL-dFurnishedOrders-33.md) | 22 | 2 | CLOSED | rev-3 | 2026-12-23 |
 | [TOOL-dFurnishedOrders-34 — the posture read's failures named and bounded: a `lifecycle.py attendance` that fails, hangs or prints nothing, and a policy read that fails, each an unreadable posture with its cause](spec/2026-10-26-spec-TOOL-dFurnishedOrders-34.md) | 22 | 2 | CLOSED | rev-5 | 2026-12-23 |
 | [TOOL-dFurnishedOrders-37 — the second spec audit's 37 minors: readers that tell a missing input from an empty one, one bounded runner, the retired-key scan's shapes and conf, the card's map cell bounded and never re-derived, and criteria that read what they claim](spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md) | 23 | 2 | CLOSED | rev-9 | 2026-12-23 |
-| [TOOL-dFurnishedOrders-38 — the per-pass line's absence arms graded on their content: a named `miss` helper, and a probe whose red pattern reads each arm's text, never git grep's prefixed line](spec/2026-10-27-spec-TOOL-dFurnishedOrders-38.md) | 24 | 2 | INPROGRESS | rev-3 | 2026-12-23 |
+| [TOOL-dFurnishedOrders-38 — the per-pass line's absence arms graded on their content: a named `miss` helper, and a probe whose red pattern reads each arm's text, never git grep's prefixed line](spec/2026-10-27-spec-TOOL-dFurnishedOrders-38.md) | 24 | 2 | CLOSED | rev-3 | 2026-12-23 |
 | [TOOL-dFurnishedOrders-39 — the roles kit's one bounded runner writes its child's output to files, never a pipe, so a descendant holding stdout cannot outlive the bound, from one canonical block the run-gates kit already proves](spec/2026-10-27-spec-TOOL-dFurnishedOrders-39.md) | 24 | 2 | INPROGRESS | rev-5 | 2026-12-23 |
 | [TOOL-dFurnishedOrders-41 — the third spec audit's 12 upgrade-step minors: the walk run on the repository root, kit source narrowed to kit homes, kit homes matched to gov's descriptors, `project-owned` suites derived and mapped, and a scan that skips links and caps a read](spec/2026-10-27-spec-TOOL-dFurnishedOrders-41.md) | 25 | 2 | DEFERRED | rev-3 | 2026-12-22 |
 | [TOOL-dFurnishedOrders-42 — the third spec audit's 19 roles, runlog, hooks, unattended and kickoff minors: criteria that read what they claim, one output for an empty transcript, imports gated as a class, the posture read decoded and bounded, and a runner bound a suite can lower](spec/2026-10-27-spec-TOOL-dFurnishedOrders-42.md) | 25 | 2 | DEFERRED | rev-6 | 2026-12-23 |
@@ -155,7 +155,7 @@ ids TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 T
 | [TOOL-dFurnishedOrders-63 — the commit hook's python loader defined ahead of its first refusing exit, so a commit the driver refuses reaches the refusal journal](spec/2026-12-22-spec-TOOL-dFurnishedOrders-63.md) | 34 | 1 | OPEN | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 693 bound to this build, across 4 record folder(s).
+Records: 694 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -254,7 +254,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | red-fix | `2026-12-23-build-TOOL-dFurnishedOrders-37-red-fix-29.md`, `2026-12-23-build-TOOL-dFurnishedOrders-30-red-fix-28.md` and 27 more under build/ |
 | widen | `2026-12-23-build-TOOL-dFurnishedOrders-37-widen-54.md`, `2026-12-23-build-TOOL-dFurnishedOrders-37-widen-53.md` and 52 more under build/ |
 | research | `2026-12-04-build-TOOL-dFurnishedOrders-1-askfold.md`, `2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck.md` and 14 more under build/ |
-| logs | `2026-12-23-build-TOOL-dFurnishedOrders-37-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-dFurnishedOrders-34-1-acceptance-ledger.md` and 40 more under build/ |
+| logs | `2026-12-23-build-TOOL-dFurnishedOrders-38-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-dFurnishedOrders-37-1-acceptance-ledger.md` and 41 more under build/ |
 | open asks | `BACKLOG.md`, 4 open |
 | card ref | `refs/gov/builds/dFurnishedOrders/card` |
 <!-- /gen:build-routes -->

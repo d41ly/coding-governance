@@ -5084,6 +5084,7 @@ tools/settings-merge.py::write_pack_table	none	1	2a8455a8a737cd33be6609fe7768b7b
 tools/unattended/adopt-unattended.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/adopt-unattended.test.sh::absent	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/adopt-unattended.test.sh::hit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/adopt-unattended.test.sh::miss	none	1	5c7a031c1f5ba84b68f457667502072ba382cb91	seeded
 tools/unattended/adopt-unattended.test.sh::present	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/adopt-unattended.test.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/adopt-unattended.test.sh::same	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

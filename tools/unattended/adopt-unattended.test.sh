@@ -293,6 +293,7 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 st=0; n=0
 hit()  { n=$((n+1)); grep -qF -- "$2" <<<"$1" || { echo "FAIL missing: $2"; st=1; }; }
+miss() { n=$((n+1)); if grep -qF -- "$2" <<<"$1"; then echo "FAIL unexpected: $2"; st=1; fi; }
 same() { n=$((n+1)); [ "$2" = "$3" ] || { echo "FAIL $1: expected [$3], got [$2]"; st=1; }; }
 absent() { n=$((n+1)); [ ! -e "$1" ] || { echo "FAIL $2: $1 exists and should not"; st=1; }; }
 present() { n=$((n+1)); [ -e "$1" ] || { echo "FAIL $2: $1 is missing"; st=1; }; }
@@ -389,7 +390,7 @@ hit "$(cat "$A/.claude/skills/unattended/SKILL.md")" "bash "$KIT_REL"/unattended
 hit "$(cat "$A/.claude/skills/unattended/SKILL.md")" "\`${TR_T}${MT_KIT}/migrate_backlog.py --recipe\`"
 # TOOL-dFurnishedOrders-30 S4: no Skill orders the per-pass bug-class command, retired by TOOL-dFurnishedOrders-4, here
 # and in arms 7 and 9. Staged red by a template line carrying it.
-same "arm 1 the Skill orders no per-pass bug-class command" "$(grep -c 'for-diff HEAD~1' "$A/.claude/skills/unattended/SKILL.md" || true)" "0"
+miss "$(cat "$A/.claude/skills/unattended/SKILL.md")" "for-diff HEAD~1"
 same "arm 1 left no placeholder" \
   "$(grep -cE '\{\{[A-Z_]+\}\}' "$A/.claude/skills/unattended/SKILL.md" || true)" "0"
 ( cd "$A" && bash "$KIT_REL"/adopt-unattended.sh --check >/dev/null 2>&1 )
@@ -634,7 +635,7 @@ same "arm 7 a flat memory-tree adopts" "$rc" "0"
 hit "$(cat "$H7/.claude/skills/unattended/SKILL.md")" "\`${TR_T:-./}migrate_backlog.py --recipe\`"
 same "arm 7 the flat Skill names no nested memory-tree path" \
   "$(grep -c "${ROOTPFX}${MT_KIT}/migrate_backlog.py" "$H7/.claude/skills/unattended/SKILL.md" || true)" "0"   # the nested spelling the flat render must NOT contain
-same "arm 7 the flat Skill orders no per-pass bug-class command" "$(grep -c 'for-diff HEAD~1' "$H7/.claude/skills/unattended/SKILL.md" || true)" "0"
+miss "$(cat "$H7/.claude/skills/unattended/SKILL.md")" "for-diff HEAD~1"
 ( cd "$H7" && bash "$KIT_REL"/adopt-unattended.sh --check >/dev/null 2>&1 )
 same "arm 7 --check agrees with the flat render" "$?" "0"
 
@@ -655,7 +656,7 @@ mkdir -p "$H9/vendor/mt" && printf '# a stub checklist\n' > "$H9/vendor/mt/gotch
 out=$( cd "$H9" && MEMORY_TREE_DIR=vendor/mt bash "$KIT_REL"/adopt-unattended.sh 2>&1 ); rc=$?
 same "arm 9 the override adopts" "$rc" "0"
 hit "$(cat "$H9/.claude/skills/unattended/SKILL.md")" "\`vendor/mt/migrate_backlog.py --recipe\`"
-same "arm 9 the override's Skill orders no per-pass bug-class command" "$(grep -c 'for-diff HEAD~1' "$H9/.claude/skills/unattended/SKILL.md" || true)" "0"
+miss "$(cat "$H9/.claude/skills/unattended/SKILL.md")" "for-diff HEAD~1"
 ( cd "$H9" && MEMORY_TREE_DIR=vendor/mt bash "$KIT_REL"/adopt-unattended.sh --check >/dev/null 2>&1 )
 same "arm 9 --check agrees under the same override" "$?" "0"
 H9b="$TMP/overridebad"; seed "$H9b"

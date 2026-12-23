@@ -28055,6 +28055,11 @@
     {
       "id": "miss",
       "kind": "function",
+      "file": "tools/unattended/adopt-unattended.test.sh"
+    },
+    {
+      "id": "miss",
+      "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
     },
     {
