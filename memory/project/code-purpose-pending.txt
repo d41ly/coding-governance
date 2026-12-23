@@ -5114,6 +5114,7 @@ tools/unattended/check-unattended.sh::report	none	1	a052fc6b1c3de8f630a8aa83d166
 tools/unattended/check-unattended.sh::resolve_full_sha	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.sh::run_ask_query	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.sh::scan_foreign_anchors	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/check-unattended.sh::scan_held_writes	none	1	d50cf7459399c50ea932f80b35ba1b771edaa6f6	seeded
 tools/unattended/check-unattended.sh::splice	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.test.sh::_bm31	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.test.sh::_bm_sections	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5192,6 +5193,7 @@ tools/unattended/check-unattended.test.sh::write_rot_stub	none	1	a052fc6b1c3de8f
 tools/unattended/check-unattended.test.sh::write_round_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.test.sh::write_rounds_line	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.test.sh::write_run_branch	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/check-unattended.test.sh::write_unit_status	none	1	d50cf7459399c50ea932f80b35ba1b771edaa6f6	seeded
 tools/unattended/commit_trailers.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/commit_trailers.py::remove_tree.set_writable	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/cross-component.test.sh::drive	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5234,6 +5236,7 @@ tools/unattended/lib-unattended.sh::baseline_units	none	1	a052fc6b1c3de8f630a8aa
 tools/unattended/lib-unattended.sh::check_dir_lock_stale	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/unattended/lib-unattended.sh::check_feed	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/unattended/lib-unattended.sh::check_gate_wall	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/lib-unattended.sh::check_held_overlap	none	1	d50cf7459399c50ea932f80b35ba1b771edaa6f6	seeded
 tools/unattended/lib-unattended.sh::check_path_held	none	1	e4c95185f8e77df3e79cd2e969f3bee47d9da190	seeded
 tools/unattended/lib-unattended.sh::check_work_landed	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/lib-unattended.sh::check_work_landed_fact	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5277,6 +5280,7 @@ tools/unattended/pass-tree.test.sh::check_lacks	none	1	a052fc6b1c3de8f630a8aa83d
 tools/unattended/pass-tree.test.sh::check_merge_refused	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/pass-tree.test.sh::check_same	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/pass-tree.test.sh::measure_refusals	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/pass-tree.test.sh::run_failing_diff	none	1	d50cf7459399c50ea932f80b35ba1b771edaa6f6	seeded
 tools/unattended/pass-tree.test.sh::write_fixture_pass	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/replay.py::build_fixture_repo.write_commit	none	1	915170f0140833c6e007fb5a73ad4a202dabd67c	seeded
 tools/unattended/replay.py::main	none	1	915170f0140833c6e007fb5a73ad4a202dabd67c	seeded

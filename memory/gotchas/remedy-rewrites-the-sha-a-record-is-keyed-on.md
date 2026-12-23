@@ -19,7 +19,7 @@ closes it, and the commit that lands has no verdict.
 
 ## The instance
 
-The closing review of units 36 to 39, round 1, item M6: the held-path refusal of `tools/unattended/pass-tree.sh --merge`
+The closing review of units 36 to 39, round 1, item M6: the held-path refusal of `--merge` in `tools/unattended/pass-tree.sh`
 ordered a rebase and a second merge, and said nothing of the check already started over the old commit.
 
 ## The fix
