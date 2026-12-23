@@ -81,7 +81,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 61 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** INPROGRESS · 61 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12
 ids TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-21 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23
 ids TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34
@@ -136,8 +136,8 @@ ids TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 T
 | [TOOL-dFurnishedOrders-39 — the roles kit's one bounded runner writes its child's output to files, never a pipe, so a descendant holding stdout cannot outlive the bound, from one canonical block the run-gates kit already proves](spec/2026-10-27-spec-TOOL-dFurnishedOrders-39.md) | 24 | 2 | CLOSED | rev-6 | 2026-12-23 |
 | [TOOL-dFurnishedOrders-41 — the third spec audit's 12 upgrade-step minors: the walk run on the repository root, kit source narrowed to kit homes, kit homes matched to gov's descriptors, `project-owned` suites derived and mapped, and a scan that skips links and caps a read](spec/2026-10-27-spec-TOOL-dFurnishedOrders-41.md) | 25 | 2 | CLOSED | rev-4 | 2026-12-23 |
 | [TOOL-dFurnishedOrders-42 — the third spec audit's 19 roles, runlog, hooks, unattended and kickoff minors: criteria that read what they claim, one output for an empty transcript, imports gated as a class, the posture read decoded and bounded, and a runner bound a suite can lower](spec/2026-10-27-spec-TOOL-dFurnishedOrders-42.md) | 25 | 2 | CLOSED | rev-6 | 2026-12-23 |
-| [TOOL-dFurnishedOrders-45 — the fourth spec audit's 8 upgrade-step minors: a copied kit.toml matched on its own `home`, a top level compared as a file, every git child stripped of the leaking variables, live fixtures, one tool-root search and a deploy descriptor refused by name](spec/2026-10-27-spec-TOOL-dFurnishedOrders-45.md) | 26 | 2 | DEFERRED | rev-3 | 2026-12-23 |
-| [TOOL-dFurnishedOrders-46 — the fourth spec audit's 18 roles, run-gates, process-monitor, unattended and kickoff minors: a re-stamp beside the watched edit, one bounded runner that kills on any exception in every file that carries it, criteria that read the real gate, and the guards and pins the new arms move](spec/2026-10-27-spec-TOOL-dFurnishedOrders-46.md) | 26 | 2 | DEFERRED | rev-9 | 2026-12-23 |
+| [TOOL-dFurnishedOrders-45 — the fourth spec audit's 8 upgrade-step minors: a copied kit.toml matched on its own `home`, a top level compared as a file, every git child stripped of the leaking variables, live fixtures, one tool-root search and a deploy descriptor refused by name](spec/2026-10-27-spec-TOOL-dFurnishedOrders-45.md) | 26 | 2 | INPROGRESS | rev-3 | 2026-12-23 |
+| [TOOL-dFurnishedOrders-46 — the fourth spec audit's 18 roles, run-gates, process-monitor, unattended and kickoff minors: a re-stamp beside the watched edit, one bounded runner that kills on any exception in every file that carries it, criteria that read the real gate, and the guards and pins the new arms move](spec/2026-10-27-spec-TOOL-dFurnishedOrders-46.md) | 26 | 2 | INPROGRESS | rev-9 | 2026-12-23 |
 | [TOOL-dFurnishedOrders-48 — the fifth spec audit's 26 govkit, parity-arm, guard and ratchet minors: the ratchet's own predicate and a landing re-stamp, two tool-root answers, one environment strip, isolated DEAD PROBE clauses, a guard derived from the registry, homes from the receipt, and a deploy descriptor refused at its boundary](spec/2026-10-27-spec-TOOL-dFurnishedOrders-48.md) | 27 | 2 | DEFERRED | rev-6 | 2026-12-22 |
 | [TOOL-dFurnishedOrders-49 — the fifth spec audit's 6 roles-suite, budget and write-set minors: a disjointness read from what units 45 and 46 wrote, a budget re-pinned from every worktree's readings by an expression, and an interrupt probe that waits for its child](spec/2026-10-27-spec-TOOL-dFurnishedOrders-49.md) | 27 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dFurnishedOrders-50 — unit 48's `govkit selftest` home rows priced in the guards join: a home only where `apply` runs or renders from it, no guard pushed into the broad set, and every live spec the rows reach carrying the leg or a waived, asked row](spec/2026-10-27-spec-TOOL-dFurnishedOrders-50.md) | 28 | 2 | DEFERRED | rev-4 | 2026-12-22 |
@@ -155,7 +155,7 @@ ids TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 T
 | [TOOL-dFurnishedOrders-63 — the commit hook's python loader defined ahead of its first refusing exit, so a commit the driver refuses reaches the refusal journal](spec/2026-12-22-spec-TOOL-dFurnishedOrders-63.md) | 34 | 1 | OPEN | rev-1 | 2026-12-22 |
 <!-- /gen:build-units -->
 
-Records: 717 bound to this build, across 4 record folder(s).
+Records: 719 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -248,7 +248,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-dFurnishedOrders-46-landed-block.md`, `2026-12-23-prompt-TOOL-dFurnishedOrders-46-2-spec-writer.md` and 224 more under prompts/ |
+| briefs | `2026-12-23-prompt-TOOL-dFurnishedOrders-46-landed-block.md`, `2026-12-23-prompt-TOOL-dFurnishedOrders-46-2-spec-writer.md` and 226 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dFurnishedOrders-59-spec-audit-round1.md` (CLEAN WITH FIXES), `2026-10-27-review-TOOL-dFurnishedOrders-53-spec-audit-round1.md` (BLOCKED) and 7 more under reviews/ |
 | deviation | `2026-12-23-build-TOOL-dFurnishedOrders-42-deviation-860.md`, `2026-12-23-build-TOOL-dFurnishedOrders-42-deviation-859.md` and 329 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-dFurnishedOrders-37-red-fix-29.md`, `2026-12-23-build-TOOL-dFurnishedOrders-30-red-fix-28.md` and 27 more under build/ |

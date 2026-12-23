@@ -416,3 +416,11 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-23T06:41:02Z dispatch · item cb650bc0 TOOL-dFurnishedOrders-41 · reason tools/govkit/steps/retired_dispatch_args.py tools/govkit/selftest.py tools/govkit/govkit.py memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-41.md memory/builds/dFurnishedOrders/build/2026-12-23-build-TOOL-dFurnishedOrders-41-1-acceptance-ledger.md
 
 2026-12-23T06:41:05Z brief · item TOOL-dFurnishedOrders-41 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+
+2026-12-23T07:27:39Z dispatch · item 0c275592 TOOL-dFurnishedOrders-45 · reason tools/govkit/steps/retired_dispatch_args.py tools/govkit/selftest.py tools/govkit/upgrade_steps.py memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-45.md memory/builds/dFurnishedOrders/build/2026-12-23-build-TOOL-dFurnishedOrders-45-1-acceptance-ledger.md memory/builds/dFurnishedOrders/build/2026-12-22-build-TOOL-dFurnishedOrders-40-1-acceptance-ledger.md memory/builds/dFurnishedOrders/build/2026-12-23-build-TOOL-dFurnishedOrders-41-1-acceptance-ledger.md
+
+2026-12-23T07:27:42Z brief · item TOOL-dFurnishedOrders-45 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+
+2026-12-23T07:29:48Z dispatch · item 0c275592 TOOL-dFurnishedOrders-46 · reason tools/lib/run_bounded.py tools/lib/run_tree_kill.py tools/lib/resolve-python.test.sh tools/run-gates/regen.py tools/run-gates/selftest-budgets.txt tools/roles/roles_lib.py tools/roles/adopt-roles.test.sh tools/process-monitor/census.py tools/process-monitor/selftest.py tools/lexicon/lexicon.py tools/lexicon/selftest.py tools/govkit/registry.toml tools/gate-legs.json memory/guides/SESSION-KICKOFF.md memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-46.md .lexicon.conf memory/builds/dFurnishedOrders/build/2026-12-23-build-TOOL-dFurnishedOrders-46-1-acceptance-ledger.md
+
+2026-12-23T07:29:53Z brief · item TOOL-dFurnishedOrders-46 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
