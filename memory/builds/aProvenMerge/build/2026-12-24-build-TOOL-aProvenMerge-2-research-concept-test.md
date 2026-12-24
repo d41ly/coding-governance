@@ -41,5 +41,5 @@ The 15 merges of unit 1's `repro.sh` and the two merges of its review's item H1 
 ## 4. Real history
 
 Over the 14470 commits on local main that are no merge (PINNED, 2026-12-24), `--no-renames` changes the folder set of none, and no path
-under a build folder is quoted. The probe can see a move: 7 moves out of a build folder are in that history, in 2 commits,
+under a build folder is quoted. The probe can see a move: 7 moves out of a build folder are in that history, in commits 987920377b and 4752f83dc9,
 and each of those commits also changed another file in the folder it moved from. So the change would have refused nothing more.
