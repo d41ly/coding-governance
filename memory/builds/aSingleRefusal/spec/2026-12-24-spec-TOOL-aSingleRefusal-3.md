@@ -1,11 +1,13 @@
 # TOOL-aSingleRefusal-3 — the build index is graded and rendered from the index git hands the hook
 
-**Status:** INPROGRESS · rev-1 · 2026-12-24 · node a · Tier-2 · base e0f261ed · streams tooling · order 3
+**Status:** CLOSED · rev-1 · 2026-12-24 · node a · Tier-2 · base e0f261ed · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-aSingleRefusal-1-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-aSingleRefusal-1-1-acceptance-ledger.md) | log | TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-4 |
+| [2026-12-24-build-TOOL-aSingleRefusal-1-agent-ledger.md](../build/2026-12-24-build-TOOL-aSingleRefusal-1-agent-ledger.md) | log | TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-4 |
 | [2026-12-24-build-TOOL-aSingleRefusal-3-deviation-1.md](../build/2026-12-24-build-TOOL-aSingleRefusal-3-deviation-1.md) | deviation | — |
 | [2026-12-24-build-TOOL-aSingleRefusal-3-widen-3.md](../build/2026-12-24-build-TOOL-aSingleRefusal-3-widen-3.md) | widen | — |
 | [2026-12-24-prompt-TOOL-aSingleRefusal-3-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aSingleRefusal-3-1-prompt-writer.md) | log | — |

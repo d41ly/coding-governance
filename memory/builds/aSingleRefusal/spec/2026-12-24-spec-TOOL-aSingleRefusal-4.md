@@ -1,13 +1,17 @@
 # TOOL-aSingleRefusal-4 — a crashed limits check is not read as a breach, and each rule of the two hooks has an arm that can fail
 
-**Status:** INPROGRESS · rev-2 · 2026-12-24 · node a · Tier-2 · base e0f261ed · streams tooling · order 4
+**Status:** CLOSED · rev-2 · 2026-12-24 · node a · Tier-2 · base e0f261ed · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-aSingleRefusal-1-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-aSingleRefusal-1-1-acceptance-ledger.md) | log | TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 |
+| [2026-12-24-build-TOOL-aSingleRefusal-1-agent-ledger.md](../build/2026-12-24-build-TOOL-aSingleRefusal-1-agent-ledger.md) | log | TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 |
 | [2026-12-24-build-TOOL-aSingleRefusal-4-deviation-1.md](../build/2026-12-24-build-TOOL-aSingleRefusal-4-deviation-1.md) | deviation | — |
 | [2026-12-24-build-TOOL-aSingleRefusal-4-widen-4.md](../build/2026-12-24-build-TOOL-aSingleRefusal-4-widen-4.md) | widen | — |
+| [2026-12-24-prompt-TOOL-aSingleRefusal-4-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aSingleRefusal-4-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aSingleRefusal-4-2-builder.md](../prompts/2026-12-24-prompt-TOOL-aSingleRefusal-4-2-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 
