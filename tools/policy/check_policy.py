@@ -29,7 +29,9 @@ open prints `reader coverage: <key> (owner <o>) declared outside the scan at <pa
 is never counted as read. A graded, unread, undeclared key that tracked specs of its owner's spec
 folder carry as `**Carries:** node:policy-key.<key>`, every one reading DEFERRED in the working tree,
 prints `reader coverage: <key> (owner <o>) has no reader, and every spec carrying it is DEFERRED:
-<paths>` instead of a finding (TOOL-aDeferredReader-1). Findings keep the list true: a line that is not a row, a key no
+<paths>` instead of a finding (TOOL-aDeferredReader-1). A key the branch adds over its compare base is
+graded too before its owner lands, `read_added_keys`, and one that a live unit declaring other files
+carries is announced and not red (TOOL-aPunctualDriver-4). Findings keep the list true: a line that is not a row, a key no
 catalogue row names, a key on a second row, and, for a graded key, a row the scan now reads, a path
 not tracked, or a path the scan reads. The list is withheld from installs, where it is absent and
 reads as no rows. The mirror's
@@ -178,7 +180,10 @@ unit 2's working-tree token rewritten where the sub-case names one, and its plan
 one, written in the working tree after the push and `git add`-ed where staged (TOOL-aDeferredReader-2
 S3). It judges whether the planted key is disposed, every carrier DEFERRED, or stays the one finding,
 a disposed sub-case by one stdout line equal to the disposition naming its carriers in the order the
-fixture spells. Each sub-case of the six runners that build a kit copy runs inside
+fixture spells. `reader-coverage-added` (TOOL-aPunctualDriver-4) pushes a catalogue to the remote's
+main and adds the planted key on a branch, per sub-case of RC_ADDED, and judges the count added, the
+finding, the announcement and the disposition, or, per sub-case of RC_UNCOMPARED, the printed reason no
+key was compared. Each sub-case of the seven runners that build a kit copy runs inside
 `read_import_state`'s hold, so `sys.modules` and `sys.path` are put back after it, and `run_fixture`'s
 module-state arm reds a case that leaves a memory-tree module bound outside the real kit.
 
@@ -293,6 +298,7 @@ Later units add arms to ARMS and cases to CASES.
 """
 import ast
 import contextlib
+import fnmatch
 import hashlib
 import importlib.util
 import io
@@ -735,6 +741,7 @@ RUN_RECORD = re.compile(r"^RUN(?:\.LANDED\.[0-9a-f]{8})?\.md$")  # a build's run
 # from installs by its kit.toml (TOOL-dLandedOwners-3 S1).
 UNSCANNED_LIST = "unscanned-readers.txt"
 CARRIED_KEY_NODE = "policy-key"  # the design view's node namespace for a catalogue key (TOOL-aDeferredReader-1)
+LIVE_TOKENS = ("OPEN", "SPECCED", "INPROGRESS", "BLOCKED")  # a unit still to be built (TOOL-aPunctualDriver-4)
 
 
 def load_or_refuse(load, kit=KIT):
@@ -1062,24 +1069,80 @@ def read_unscanned_readers(kit, names):
     return rows, findings
 
 
+def read_added_keys(repo, kit=KIT):
+    """-> (rows, base, why): the catalogue rows of `kit` the branch adds over `policy.resolve_compare_base`,
+    the working tree included, and the base's sha; `why` is None, or the reason nothing was compared, with
+    no rows (TOOL-aPunctualDriver-4 S1). A row is added where the catalogue at the kit's own path in the
+    base lacks its key and its owner has a tracked spec in `repo`. A kit update in an adopter adds keys whose
+    owners are gov's builds, so none is graded there. Nor is a key whose owner is misspelled."""
+    with policy.run_without_git_env():
+        base, why = policy.resolve_compare_base(repo)
+    if base is None:
+        return [], None, why
+    prefix = policy.run_git(kit, "rev-parse", "--show-prefix")
+    if prefix is None:
+        return [], base, "this kit sits in no git repository"
+    path = prefix.strip() + policy.CATALOGUE
+    try:
+        text = policy.read_blob_at(repo, base, path)
+        held = None if text is None else {str(r.get("name")) for r in tomllib.loads(text).get("key", [])}
+    except (ValueError, AttributeError, TypeError) as exc:  # not UTF-8, not TOML, or no list of tables
+        return [], base, f"{path} at {base[:8]} does not parse: {' '.join(str(exc).split())}"
+    if held is None:
+        return [], base, f"{base[:8]} holds no {path}"
+    rows = [r for r in policy.load_catalogue(kit) if r.get("owner") and str(r.get("name")) not in held]
+    if not rows:  # an ls-files with no pathspec would list the whole tree
+        return [], base, None
+    root = read_memory_root(repo)
+    is_spec = load_or_refuse(policy.load_design_lib, kit).build_spec_file_re(root).fullmatch
+    listed = read_git_or_refuse(repo, "--literal-pathspecs", "ls-files", "-z", "--",
+                                *sorted({f"{root}/builds/{r['owner']}/spec/" for r in rows}))
+    specced = {p[len(root) + len("/builds/"):].split("/", 1)[0] for p in listed.split("\0") if p and is_spec(p)}
+    return [r for r in rows if r["owner"] in specced], base, None
+
+
+def derive_live_readers(repo, held, kit=KIT):
+    """-> the sorted paths of `held`, one key's `{path: token}` from `read_key_carriers`, that name a unit
+    which will ship the key's reader: its token is one of LIVE_TOKENS, and its Files touched declares a
+    path and neither the catalogue nor a directory above it. A pass that adds a key declares the
+    catalogue, so its own spec never answers for its key (TOOL-aPunctualDriver-4 S2)."""
+    design_lib = load_or_refuse(policy.load_design_lib, kit)
+    catalogue = read_git_or_refuse(kit, "rev-parse", "--show-prefix").strip() + policy.CATALOGUE
+    live = []
+    for p in sorted(p for p, token in held.items() if token in LIVE_TOKENS):
+        try:
+            words = design_lib.read_spec_writes(Path(repo, p).read_text(encoding="utf-8", errors="replace"))
+        except OSError:
+            continue
+        paths = [posixpath.normpath(w) for w in words or () if "/" in w or re.search(r"\.[A-Za-z0-9]+$", w)]
+        if paths and not any(w in (".", catalogue) or catalogue.startswith(w + "/") or fnmatch.fnmatchcase(catalogue, w)
+                             for w in paths):
+            live.append(p)
+    return live
+
+
 def check_reader_coverage(repo, landed=None, kit=KIT):
     """-> (the count of keys graded, one finding per graded key with no reader): a key is graded when
-    its catalogue owner has landed, `derive_landed_owners` unless `landed` names the set, and read
-    when `scan_reader_keys` finds a call passing it. A graded key with no reader that a row of
-    `read_unscanned_readers` declares is disposed instead: one line naming its path and reason, printed
+    its catalogue owner has landed, `derive_landed_owners` unless `landed` names the set, or when
+    `read_added_keys` says the branch adds it (TOOL-aPunctualDriver-4), and read when
+    `scan_reader_keys` finds a call passing it. A graded key with no reader that a row of `read_unscanned_readers` declares is disposed instead: one line naming its path and reason, printed
     after the summary, and no finding, where the path is a tracked file `derive_scanned_files` does
     not select; a declared key the scan reads, at an untracked path or at a scanned file is a finding
     (TOOL-dLandedOwners-3 S3), and so is each finding of the list's shape, graded or not. A graded,
     unread, undeclared key that `read_key_carriers` finds carried by at least one spec of its owner,
     every carrier's working-tree token `DEFERRED`, is disposed too, one line naming the carriers'
-    paths, and any other carrier token, or no carrier, leaves the finding (TOOL-aDeferredReader-1). Prints the
-    summary line on every run, and the announce line when it graded nothing. A Refusal reading the
+    paths, and any other carrier token, or no carrier, leaves the finding (TOOL-aDeferredReader-1). An
+    added key whose owner has not landed is announced instead where `derive_live_readers` names a carrier,
+    and its finding names the three ways out. Prints the summary line and the count of added keys, or why
+    none was compared, on every run, and the announce line when it graded nothing. A Refusal reading the
     landed revision passes through, and so does a git read of this check that fails, by
     `read_git_or_refuse` (TOOL-dLandedOwners-4 S7)."""
     rows = policy.load_catalogue(kit)
     sha, _how = policy.derive_landed_revision(repo)
     owners = derive_landed_owners(repo, kit) if landed is None else set(landed)
-    graded = [r for r in rows if r.get("owner") in owners]
+    added, base, why = read_added_keys(repo, kit)
+    new = {str(r["name"]) for r in added}
+    graded = [r for r in rows if r.get("owner") in owners or str(r.get("name")) in new]
     spelled = scan_reader_keys(repo, kit) if graded else set()
     names = {str(r.get("name")) for r in rows}
     declared, findings = read_unscanned_readers(kit, names)
@@ -1091,7 +1154,8 @@ def check_reader_coverage(repo, landed=None, kit=KIT):
     carriers = {}  # owner -> {key: {path: token}}, read on the owner's first unread, undeclared key
     for r in graded:
         key, owner = str(r["name"]), r["owner"]
-        said = f"reader coverage: {key} (owner {owner}, landed at {sha[:8]})"
+        unlanded = owner not in owners  # graded only because the branch adds it
+        said = f"reader coverage: {key} (owner {owner}, " + (f"added since {base[:8]})" if unlanded else f"landed at {sha[:8]})")
         read = check_key_read(key, spelled, names)
         if key not in declared:
             if not read:
@@ -1101,8 +1165,14 @@ def check_reader_coverage(repo, landed=None, kit=KIT):
                 if held and all(t == "DEFERRED" for t in held.values()):
                     disposed.append(f"reader coverage: {key} (owner {owner}) has no reader, and every spec "
                                     f"carrying it is DEFERRED: {', '.join(sorted(held))}")
+                    continue
+                live = derive_live_readers(repo, held, kit) if unlanded else []
+                if live:
+                    disposed.append(f"{said} has no reader yet, and a live unit carries it: {', '.join(live)}")
                 else:
-                    findings.append(f"{said} has no reader")
+                    findings.append(f"{said} has no reader" + (": ship its reader in this unit, or leave the row out and "
+                                                               "file an ask, or let a DEFERRED unit alone carry the key"
+                                                               if unlanded else ""))
             continue
         _n, path, reason = declared[key]
         if read:
@@ -1115,6 +1185,8 @@ def check_reader_coverage(repo, landed=None, kit=KIT):
             disposed.append(f"reader coverage: {key} (owner {owner}) declared outside the scan at {path}: {reason}")
     print(f"reader coverage: graded {len(graded)} of {len(rows)} catalogue key(s); "
           f"landed owners: {', '.join(sorted(owners)) or 'none'}")
+    print(f"reader coverage: no added key was graded: {why}" if why else
+          f"reader coverage: {len(added)} key(s) added since {base[:8]}")
     for line in disposed:
         print(line)
     if not graded:
@@ -1124,7 +1196,8 @@ def check_reader_coverage(repo, landed=None, kit=KIT):
 
 def arm_reader_coverage(repo, kit):
     """`check_reader_coverage` over the repository: its population the catalogue's keys whose owner
-    has landed, so before any Owner build lands it is 0, which this arm announces, never a finding
+    has landed or that the branch adds, so before any Owner build lands and with no key added it is 0,
+    which this arm announces, never a finding
     (TOOL-dGroundRules-21 S5), and so is a landed revision that does not resolve, before any landing
     (TOOL-dGroundRules-25 S26). A Refusal, a landed build, a memory-tree kit or a git read of reader
     coverage that does not read, is the one finding."""
@@ -4942,6 +5015,104 @@ def run_reader_deferred(name):
     return print_checks(name, checks)
 
 
+# `reader-coverage-added` (TOOL-aPunctualDriver-4): a key the branch adds before its owner has landed.
+RC_WAYS_OUT = ("ship its reader in this unit", "leave the row out and file an ask", "let a DEFERRED unit alone carry the key")
+RC_LIVE = "has no reader yet, and a live unit carries it: "
+RC_PARKED_LINE = "has no reader, and every spec carrying it is DEFERRED: "
+# sub-case -> (the key's owner, whether main holds the key already, the carriers {unit: (token, the paths its
+# Files touched declares, `{0}` the catalogue's, or None for no such sub-head)}, whether tracked code reads the
+# key, the count graded, the text stdout holds or None, whether the key is a finding)
+RC_ADDED = {
+    "added-unread": (RC_OWNER, False, {}, False, 1, None, True),
+    "added-read": (RC_OWNER, False, {}, True, 1, None, False),
+    "added-by-own-spec": (RC_OWNER, False, {2: ("INPROGRESS", ("{0}", "consumer.py"))}, False, 1, None, True),
+    "added-under-own-directory": (RC_OWNER, False, {2: ("INPROGRESS", ("{0}/../", "consumer.py"))}, False, 1, None, True),
+    "added-under-own-glob": (RC_OWNER, False, {2: ("INPROGRESS", ("{0}/../*.toml", "consumer.py"))}, False, 1, None, True),
+    "added-live-reader": (RC_OWNER, False, {2: ("SPECCED", ("consumer.py",)), 3: ("INPROGRESS", ("{0}",))}, False, 1,
+                          RC_LIVE + RC_UNIT_SPEC.format(2), False),
+    "added-no-path": (RC_OWNER, False, {2: ("SPECCED", None)}, False, 1, None, True),
+    "added-deferred": (RC_OWNER, False, {2: ("DEFERRED", ("consumer.py",))}, False, 1,
+                       RC_PARKED_LINE + RC_UNIT_SPEC.format(2), False),
+    "added-closed-beside-deferred": (RC_OWNER, False, {2: ("CLOSED", ("consumer.py",)), 3: ("DEFERRED", ("consumer.py",))},
+                                     False, 1, None, True),
+    "added-foreign-owner": ("bAbsent", False, {}, False, 0, None, False),
+    "added-on-main": (RC_OWNER, True, {}, False, 0, None, False),
+}
+# sub-case -> (the bytes main's catalogue holds, None for no catalogue there, or RC_NO_REMOTE for a clone with its
+# remote removed, the reason nothing was compared, `{0}` the base's short sha and `{1}` the catalogue's path)
+RC_NO_REMOTE = object()
+RC_UNCOMPARED = {
+    "added-no-remote": (RC_NO_REMOTE, "no remote to compare against"),
+    "added-no-catalogue": (None, "{0} holds no {1}"),
+    "added-not-toml": (b"[[key\n", "{1} at {0} does not parse: "),
+    "added-not-utf8": (b"# \xff\n", "{1} at {0} does not parse: "),
+}
+
+
+def run_reader_added(name):
+    """`check_reader_coverage` over one repository per RC_ADDED sub-case, printing `case <name>: red|green`:
+    `build_reader_coverage_repo`'s, its owner build not landed, then a branch whose commit appends RC_KEY's
+    row to the catalogue where main lacks it, with the carriers and the consumer. Each sub-case is judged by
+    the count graded, equal to the count the added line prints, by the one finding, which holds each of
+    RC_WAYS_OUT, and by the line stdout holds, the only one of its kind. An RC_UNCOMPARED sub-case adds an
+    unread key over a main no catalogue is read from: it grades none, finds none, and prints its reason in
+    the one line that says so, in place of the added line. Each runs inside
+    `read_import_state`'s hold, closed first in its `finally` (TOOL-aDeferredReader-2 S1)."""
+    checks = []
+    uncompared = dict.fromkeys(RC_UNCOMPARED, (RC_OWNER, False, {}, False, 0, None, False))
+    for case, (owner, on_main, carriers, read, want_n, told, red) in {**RC_ADDED, **uncompared}.items():
+        t = Path(tempfile.mkdtemp(prefix="pol-"))
+        held = read_import_state()
+        try:
+            rows = [("fixture.standing", "bAbsent"), *([(RC_KEY, owner)] if on_main else [])]
+            kit = build_reader_coverage_repo(t, name, spec=(rows, "OPEN", "OPEN", {}, None, want_n))
+            repo, catalogue = t / "r", kit / policy.CATALOGUE
+            path, standing = catalogue.relative_to(repo).as_posix(), catalogue.read_text(encoding="utf-8")
+            on_base, reason = RC_UNCOMPARED.get(case, (None, None))
+            if reason and on_base is RC_NO_REMOTE:
+                run_fixture_git(repo, "remote", "remove", FIXTURE_REMOTE)
+            elif reason:
+                catalogue.unlink() if on_base is None else catalogue.write_bytes(on_base)
+                run_fixture_git(repo, "add", "-A", "--", path)
+                run_fixture_git(repo, "commit", "-q", "-m", "main's catalogue is not read")
+                run_fixture_git(repo, "push", "-q", FIXTURE_REMOTE, "main")
+            base = run_fixture_git(repo, "rev-parse", "HEAD")
+            run_fixture_git(repo, "checkout", "-q", "-b", "unit")
+            files = {RC_UNIT_SPEC.format(u): RC_UNIT_HEADER.format(u, token) + RC_CARRIES + ("" if paths is None else
+                     "\n### Files touched\n\n" + "".join(f"- `{x.format(path)}`\n" for x in paths))
+                     for u, (token, paths) in carriers.items()}
+            files["consumer.py"] = RC_CALL if read else "value = 1\n"
+            if not on_main:
+                files[path] = standing + f'[[key]]\nname = "{RC_KEY}"\nallowed = ["a"]\ndefault = "a"\nowner = "{owner}"\n\n'
+            for rel, text in files.items():
+                Path(repo, rel).write_text(text, encoding="utf-8", newline="\n")
+            run_fixture_git(repo, "add", "--", *files)
+            run_fixture_git(repo, "commit", "-q", "-m", "the unit's pass")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                n, findings = check_reader_coverage(repo, kit=kit)
+            lines = out.getvalue().splitlines()
+            told_lines = [x for x in lines if RC_LIVE in x or RC_PARKED_LINE in x]
+            said = [x for x in lines if x.startswith("reader coverage: no added key was graded: ") or " key(s) added since " in x]
+            want = (f"reader coverage: no added key was graded: {reason.format(base[:8], path)}" if reason else
+                    f"reader coverage: {want_n} key(s) added since {base[:8]}")
+            ok = (n == want_n and len(said) == 1 and (said[0].startswith(want) if reason else said[0] == want)
+                  and len(told_lines) == (told is not None) and all(x.endswith(told) for x in told_lines)
+                  and (len(findings) == 1 and f": {RC_KEY} (owner {owner}, added since {base[:8]}) has no reader: " in findings[0]
+                       and all(w in findings[0] for w in RC_WAYS_OUT) if red else not findings))
+            checks.append((f"case {case}: {'red' if findings else 'green'}", "check_reader_coverage", bool(ok),
+                           f"graded {n} · " + ("; ".join(findings) or " · ".join(lines))))
+        except subprocess.CalledProcessError as exc:
+            checks.append((f"case {case}: not built", "the fixture's git", False,
+                           f"git exited {exc.returncode}: {(exc.stderr or '').strip() or '(no stderr)'}"))
+        except policy.Refusal as exc:
+            checks.append((f"case {case}: refused", "check_reader_coverage", False, str(exc)))
+        finally:
+            held.close()
+            remove_repo(t)
+    return print_checks(name, checks)
+
+
 # `reader-coverage-declared` (TOOL-dLandedOwners-3): a key read only outside the scanned code, declared
 # in UNSCANNED_LIST. The planted instrument sits under the memory root, which the scan never reads.
 RD_INSTRUMENT = "memory/builds/bPlanted/build/instrument.py"
@@ -8060,6 +8231,7 @@ CASES = [
     ("reader-quoted-pattern", None, run_reader_quoted),  # a pattern key read through a quoted segment
     ("reader-coverage-carried", None, run_reader_carried),  # a build run landed with a unit carried forward
     ("reader-coverage-deferred", None, run_reader_deferred),  # a key every carrying spec of its owner defers
+    ("reader-coverage-added", None, run_reader_added),  # a key the branch adds before its owner has landed
     ("reader-join", None, run_reader_join),  # an outcome case: the unnamed-keys list over the case's own design
     ("reader-join-blank", None, run_reader_join),  # arm_reader_join over a conf leaving every DESIGN_* key blank
     *((c, None, run_limit_case) for c in LIMIT_CASES),  # outcome cases: the agent limit, one repository each

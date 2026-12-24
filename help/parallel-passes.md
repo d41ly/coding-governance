@@ -35,6 +35,12 @@ and then calls the unit harness with that commit as `passBase` and the declared 
 pass comes back through `pass-tree.sh --merge` when it returns, or is taken away with `--remove`. Then
 the run reads the line again.
 
+The first `--dispatch` of a build also writes the build's route on the orientation card, which the write
+gate reads. It does that once for each build, where the session's card does not route it yet. If the route
+cannot be written, the dispatch still stands and one line says why. No append by hand is needed for a later
+unit, because the gate admits it by its dispatch row. A spawn whose marker names an `item=` tag still needs
+its unit on the card. An attended build has no run-state file, so it still appends for each unit.
+
 **In flight** means dispatched with no pass commit on the run's branch yet. A pass that died, or came back
 with no commit, still counts, and so does one that committed on its own branch and was never merged. So the
 run waits only for a unit with a running call in this session. For any other unit in flight, a resumed
@@ -72,12 +78,12 @@ A pass may write the paths it declared, and any other path that nothing holds. A
 | A generated index another open pass declared | the script that generates the index |
 
 A pass stops holding its paths once it has committed, once its unit's spec reads CLOSED or WONTDO, or
-once its unit is deferred, until that unit is dispatched again. CLOSED and WONTDO count for a unit
-dispatched again too. All of it is read as the pass commit itself holds it, or for a pass built in a
-worktree of its own, where its merge joins the run's own line. So a deferral staged into the pass commit
-counts, and a deferred unit dispatched again after that write does not hold it. A shared record is always
-held. Generated outputs, the run-state file, the unit's own brief and the unit's own deviation records need
-no declaration at all.
+once its unit is deferred, until that unit is dispatched again, which needs its spec set back to
+INPROGRESS first. CLOSED and WONTDO count for a unit dispatched again too. All of it is read as the pass
+commit itself holds it, or for a pass built in a worktree of its own, where its merge joins the run's own
+line. So a deferral staged into the pass commit counts, and a deferred unit dispatched again after that
+write does not hold it. A shared record is always held. Generated outputs, the run-state file, the unit's
+own brief and the unit's own deviation records need no declaration at all.
 
 One function in the unattended kit's library, `check_path_held`, gives the answer in all three places
 below, so a write that the commit admits is not counted against the run at its close. Where git ignores
@@ -127,8 +133,9 @@ This is where a commit made with `--no-verify`, which skips the hook, is caught.
 ## When two passes wait for each other
 
 Two passes built side by side can each write a path the other declared, and then neither merges first.
-Defer one unit with `--rescope --act defer`, which frees its paths. Merge the other, then dispatch the
-first again.
+Defer one unit with `--rescope --act defer`, which frees its paths. Merge the other, then set the first
+one's spec back to INPROGRESS and dispatch it again: `--dispatch` refuses a unit whose spec reads DEFERRED,
+because the write gate would deny its builder.
 
 ## What it does not check
 

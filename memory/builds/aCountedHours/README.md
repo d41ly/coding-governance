@@ -118,6 +118,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | widen | `2026-12-23-build-TOOL-aCountedHours-39-widen-18.md`, `2026-12-23-build-TOOL-aCountedHours-39-widen-16.md` and 18 more under build/ |
 | research | `2026-12-22-build-TOOL-aCountedHours-36-research-concept-tests.md`, `2026-12-22-build-TOOL-aCountedHours-25-research-where-the-hours-went.md` |
 | logs | `2026-12-23-build-TOOL-aCountedHours-39-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-aCountedHours-38-1-acceptance-ledger.md` and 9 more under build/ |
-| open asks | `BACKLOG.md`, 13 open |
+| open asks | `BACKLOG.md`, 9 open |
 | card ref | `refs/gov/builds/aCountedHours/card` |
 <!-- /gen:build-routes -->

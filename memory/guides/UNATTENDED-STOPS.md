@@ -414,7 +414,9 @@ over a landed hand-off or an abandoned working record, and none over a legacy
 and never failing its verb. A `--settle` re-run over a record it already settled rewrites no record
 and retries that status write, only over a claim of the record's own lease still `held` or `live`,
 so a first write that did not complete is retried by running the verb again. The resume tick
-renews a `LIVE` run's claim through `--beat`, which writes only the none and `mine` rows.
+renews a `LIVE` run's claim through `--beat`, which writes only the none and `mine` rows, and the
+idle-wake's `--wake` renews a due claim through that same write, as its last act and only where
+nothing else needs the full tick.
 
 ## 8. The resume matrix
 
@@ -646,6 +648,18 @@ carrying `abandoned`, `--resume` refuses it (§8), and the next `--preflight` re
 lease, an unanswered remote and an undecidable predicate; it STAGES the record and never commits,
 so the settle commit rides the next landing from that tree or a batched owner pass. A live `RUN.md`
 only: an archived record is immutable.
+
+**A hand-off whose product is on the tip, though the record's own commit is not, settles too.** A run
+that hands off after its product merge leaves the hand-off commit on its branch. `--settle` then writes
+the same facts, the record's own `witness` standing as the landing commit, where all three hold: the
+witness is on the advertised tip; no commit HEAD holds and the tip does not changes a path outside the
+build folder; and the content predicate below reads the run's work landed there. Anything else is refused
+with the reason. Until it is settled, every reader reads such a record as HELD.
+
+**An owed owner value is carried by an ask.** A value only the owner may write holds no landing. The run
+files an open ask that names the key, the file `.governance/policy.toml` and the command the owner runs at
+a terminal, `policy_edit.py set <key> <value>` of the loop kit. The key ships with its reader and its
+default, so the bar is green without the value. No run writes the value, and no red is waived for it.
 
 **Where an `ABORTED` run's work went is decided by CONTENT, never by witness ancestry.** `--abort`
 commits the record on top of its witness, so every record read from the tip has its witness there.
