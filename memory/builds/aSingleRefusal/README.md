@@ -58,9 +58,9 @@ ids TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSing
 | [TOOL-aSingleRefusal-5 — a render never writes into a foreign index, and a limits check that crashes refuses the push](spec/2026-12-24-spec-TOOL-aSingleRefusal-5.md) | 5 | 2 | INPROGRESS | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 28 bound to this build, across 4 record folder(s).
+Records: 31 bound to this build, across 4 record folder(s).
 
-Ids no record names: TOOL-aSingleRefusal-5.
+Ids no record names: none — every unit id is named by a record.
 
 Ids no `spec-audit` record has ever named: TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4 TOOL-aSingleRefusal-5.
 
@@ -92,8 +92,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-24-prompt-TOOL-aSingleRefusal-4-2-builder.md`, `2026-12-24-prompt-TOOL-aSingleRefusal-4-1-prompt-writer.md` and 11 more under prompts/ |
 | reviews | `2026-12-24-review-TOOL-aSingleRefusal-1-closing-diff-round1.md` (CLEAN WITH FIXES) |
-| deviation | `2026-12-24-build-TOOL-aSingleRefusal-4-deviation-1.md`, `2026-12-24-build-TOOL-aSingleRefusal-3-deviation-1.md` and 4 more under build/ |
-| widen | `2026-12-24-build-TOOL-aSingleRefusal-4-widen-4.md`, `2026-12-24-build-TOOL-aSingleRefusal-3-widen-3.md` and 2 more under build/ |
+| deviation | `2026-12-24-build-TOOL-aSingleRefusal-5-deviation-2.md`, `2026-12-24-build-TOOL-aSingleRefusal-5-deviation-1.md` and 6 more under build/ |
+| widen | `2026-12-24-build-TOOL-aSingleRefusal-5-widen-5.md`, `2026-12-24-build-TOOL-aSingleRefusal-4-widen-4.md` and 3 more under build/ |
 | research | `2026-12-23-build-TOOL-aSingleRefusal-1-research-concept-tests.md`, `2026-12-23-build-TOOL-aSingleRefusal-1-concept-tests-instruments.md` |
 | logs | `2026-12-24-build-TOOL-aSingleRefusal-1-agent-ledger.md`, `2026-12-24-build-TOOL-aSingleRefusal-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aSingleRefusal/card` |
