@@ -1248,7 +1248,8 @@ Every row the driver's `--park <slug> --item <text> --reason <text>` writes ends
   answer it.
 
 `run.on-owner-question` decides which the run may write. Under its default, `best-effort-recorded`, a park
-with neither flag is refused. Under any other value the question stays yours: `--pick` is refused, and a
+with neither flag is refused. Under any other value, and [while you attend](roles.md) whatever the value, the
+question stays yours: `--pick` is refused, and a
 park with neither flag ends ` · withheld policy`, a class only the driver writes. `--withheld` is admitted
 under every value. An older row with no tail reads as open, as it always did.
 
@@ -1438,8 +1439,9 @@ version, so after a bump an input still pinned at the old version is refused unt
   `version-stale-input`, `patch-witness`, `patch-outcomes`,
   `patch-actor-repo`, `patch-actor-gov`, `patch-allowance`, `supersede-floor`, `supersede-exit`, `exclude-needed`, `exclude-breakpoint`, `patch-remove-need`,
   `patch-add-need`, `patch-routes`, `amended-cycle` (an `amends` whose added need closes a cycle the
-  overlay text does not hold), `exit-unfixed`, `schema-absent` and `definition-uncommitted` (a
-  first install's state, where the render composes no item and refuses nothing). The rest run the
+  overlay text does not hold), `exit-unfixed`, `schema-absent`, `definition-uncommitted` (a
+  first install's state, where the render composes no item and refuses nothing) and `ghost-actor` (an item
+  whose role no catalogue holds, which `matrix` lists as undeclared). The rest run the
   `declaration` command below in place of `check` and exit 0 when each run answers as owed:
   `declaration-repo`, `declaration-inputs`, `declaration-actor`, `declaration-join` (a declaration for
   every composed item, the two counts printed), `declaration-refused`, `declaration-role-refused` (a
@@ -1491,7 +1493,7 @@ and `seed-scope` show a refusal and each source.
 
 **Read one item's declaration:** `python tools/loop/loop_lib.py declaration --item item.build.unit-pass --json` <!-- usage: script:tools/loop/loop_lib.py#declaration f5755a0f -->
 prints that item as one line of JSON: its `tag`, `actor`, `step`, `outcomes` (the disposition set
-where the row names it), `witness`, its `script` and `allow`, null where the row has none, and its
+where the row names it), `witness`, its `script`, `allow`, `map` and `unfolds`, null where the row has none, and its
 `inputs`, `allowance` and `returns`, a role item's
 absent ones taken from its role, with `source` saying where each came from. The row and the role are
 the composed ones of your repository at its last commit: an item your overlay adds, a patch it makes to
@@ -2050,8 +2052,9 @@ shows instead of reading as an ordinary hold; a build with no held gate prints n
   line ` · authorization`, ` · held`, ` · released <record> <word>` or ` · passed before placement`.
   `--spec-audit` lists Design's opted-in audit, and `--delegated-fork` the owner item. Under an
   `attendance` value that adds anything, one more line follows the breakpoints,
-  `breakpoints: attendance · <value> · adds <members> · ask-live: stand-in dFurnishedOrders`,
-  naming what the value adds and which of it is still a stand-in; under `unattended` none prints. The unattended driver's `--plan <slug>` prints
+  `breakpoints: attendance · <value> · adds <members>`, naming what the value adds; under `unattended`
+  none prints. `ask-live`, which every other value adds, means a question or a step-exit gate raised while you
+  attend is asked of you at once and never decided by the run. The unattended driver's `--plan <slug>` prints
   the same lines after its `frontier:` line. It exits 2 printing `breakpoints: refused` and why on a
   value outside its key's set, an `attendance` value no `[[attendance]]` row of the loop file declares, or
   an undeclared tag, and `breakpoints: unarmed` where the policy or memory-tree kit is not installed.
@@ -2095,6 +2098,16 @@ Who places is the key `placement` in `.governance/policy.toml`:
 - `owner-places`: `place` writes no disposition and prints the scout's return as evidence and
   `placement: owner item — <key>`; your disposition record naming `item.entry.place-owner` is the
   placement, read by `placement.py place --request <key> --owner <record>`.
+
+**A late answer**, yours to a fork the run decided at raise, is placed under any value of `placement` by
+`placement.py place --late <record>`: your disposition record names `item.entry.place-owner`, its word is
+`amend` and its reason opens with the fork, `<unit id>#<F-id>`. The placement is `amend` on the record's
+build, its `reenters` line that fork, and it draws one `route-back` lap of the build's rework budget; a spent
+budget writes nothing, names `flow.on-exhausted` and exits 3. The `placed` line prints the key `check` and
+`record` take. A record whose fork is still open, was decided by you, or is in no spec of the build is
+refused naming that, with nothing written or drawn. An open fork takes your answer as its owner mark instead.
+Who decided a fork is read by `bash tools/unattended/unattended.sh --fork-state <slug> <unit>#<F-id>`, which
+prints `open`, `agent`, `owner` or `absent`. <!-- usage: verb:unattended.sh:--fork-state 13bcf94b -->
 
 An alias is written as the member it means, `attach` as `amend`, and any other word is refused with no
 block written. Where the return names an observation and `probe.observations` reads

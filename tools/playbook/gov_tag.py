@@ -3,6 +3,7 @@
     python gov_tag.py show|where|refs|check <address> [--json]
     python gov_tag.py bundle <address> [--inline --bytes <n>] [--under <dir>] [--json]
     python gov_tag.py anchors <path>
+    python gov_tag.py namespaces --json
     python gov_tag.py check [--base <rev>] [--only type-registered|target-resolves]
     python gov_tag.py --rebuild | --gc | --list-positional
     python gov_tag.py --fixture --plant <case> [--set <key>=<value>]
@@ -17,11 +18,13 @@ tree's positional references against `positional-refs.txt` with every pinned lin
 (PLAY-dOrderedCharter-26, `positional.py`), the list under `<MEMORY_ROOT>/project/` (PLAY-dOrderedCharter-72).
 `bundle` prints the node and every inbound edge as ranges to pull, and `check --only` runs one edge arm alone (PLAY-dOrderedCharter-25, `tag_bundle.py`). `anchors`
 prints each untagged `##` heading of one file outside fences and generated regions with its derived anchor,
-`tags: anchor <line> <anchor>`, opening no index (TOOL-dTotalRecall-20). An address is a tag, `doc.<name>#<seg>`, or a
+`tags: anchor <line> <anchor>`, opening no index (TOOL-dTotalRecall-20). `namespaces --json` prints the kit's
+own `namespaces.toml` as one JSON list, every row whole and unfiltered, opening no index either
+(TOOL-dFurnishedOrders-29 S32). An address is a tag, `doc.<name>#<seg>`, or a
 positional label `aliases.toml` maps. `--gc` collects the index rows of every extractor version no live
 worktree derives (PLAY-dOrderedCharter-51 S5); it skips, naming it, a worktree that predates the registry,
 holding none on disk or in its HEAD tree, and refuses when any other worktree's registry or conf cannot be
-read (TOOL-aPrunedIndex-4). Every line opens `tags:`; `--json` is the index's only JSON.
+read (TOOL-aPrunedIndex-4). Every line opens `tags:`; `--json` is the only JSON.
 Exit 0 green, 1 red, 2 a refusal (an unreadable registry, a refused policy read, a locked index).
 
 The policy keys are read through `policy_value.read_policy_value`, the committed policy at its landed
@@ -2655,7 +2658,7 @@ def print_heading_anchors(path) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="gov_tag.py", description="the tag resolver (gov tag)")
-    ap.add_argument("verb", nargs="?", choices=("show", "where", "refs", "check", "bundle", "anchors"))
+    ap.add_argument("verb", nargs="?", choices=("show", "where", "refs", "check", "bundle", "anchors", "namespaces"))
     ap.add_argument("address", nargs="?")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--base")
@@ -2684,6 +2687,11 @@ def main(argv=None) -> int:
             return run_fixture(a.plant, sets)
         if a.verb == "anchors":
             return print_heading_anchors(a.address)
+        if a.verb == "namespaces":
+            if not a.json:
+                ap.error("namespaces prints JSON alone: pass --json")
+            print(json.dumps(ti.read_namespaces(KIT_DIR / "namespaces.toml")))
+            return 0
         root = resolve_repo_root()
         if a.list_positional:
             for row in read_positional(root):

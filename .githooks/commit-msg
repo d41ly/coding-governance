@@ -73,6 +73,25 @@ write_commit_witness() { # hook name · message file or "" -> the one witness li
 top=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 # The ONE success exit: every path below that admits the commit leaves through it.
 finish_ok() { write_commit_witness commit-msg "$1"; exit 0; }
+# The python launcher, through the repo's ONE resolver. Sourced from a DERIVED path rather than
+# carried inline: an inline copy is a second set of bytes to keep byte-identical, and this file is
+# gov-side only — an adopter wires its own carrier, which is what the runbook's switch section says.
+# Loaded once, by whichever arm below needs it first.
+py=""
+load_python() {  # -> 0 with py set · 1 no resolver · 2 the wrong shell · 3 no usable launcher
+  [ -n "$py" ] && return 0
+  local base resolver=""
+  for base in "$top/$tool_root/lib" "$top/lib"; do
+    if [ -f "$base/resolve-python.sh" ]; then resolver="$base/resolve-python.sh"; break; fi
+  done
+  [ -n "$resolver" ] || return 1
+  # shellcheck source=/dev/null
+  . "$resolver"
+  . "${resolver%/*}/refuse-wrong-shell.sh"
+  refuse_wrong_shell || return 2
+  py=$(resolve_python) || { py=""; return 3; }
+}
+
 # THE REFUSAL JOURNAL (TOOL-dWellOiledMachine-49 S3): each refusing exit below runs the runtime kit's `breaker.py
 # refusal` once, `--pack git:commit-msg --actor self`, naming the check that refused, through the python
 # `load_python` resolves, then exits with that check's status. With neither GOV_ACT nor CLAUDE_CODE_SESSION_ID
@@ -122,25 +141,6 @@ done
 if [ -z "$un_ran" ] && [ -f "$top/.unattended.conf" ]; then
   echo "commit-msg: .unattended.conf is here but the unattended kit is not, so the commit-time check did NOT run; check 23 still grades this commit at the close."
 fi
-
-# The python launcher, through the repo's ONE resolver. Sourced from a DERIVED path rather than
-# carried inline: an inline copy is a second set of bytes to keep byte-identical, and this file is
-# gov-side only — an adopter wires its own carrier, which is what the runbook's switch section says.
-# Loaded once, by whichever arm below needs it first.
-py=""
-load_python() {  # -> 0 with py set · 1 no resolver · 2 the wrong shell · 3 no usable launcher
-  [ -n "$py" ] && return 0
-  local base resolver=""
-  for base in "$top/$tool_root/lib" "$top/lib"; do
-    if [ -f "$base/resolve-python.sh" ]; then resolver="$base/resolve-python.sh"; break; fi
-  done
-  [ -n "$resolver" ] || return 1
-  # shellcheck source=/dev/null
-  . "$resolver"
-  . "${resolver%/*}/refuse-wrong-shell.sh"
-  refuse_wrong_shell || return 2
-  py=$(resolve_python) || { py=""; return 3; }
-}
 
 # THE COMMIT-KEY ARM (TOOL-dWellOiledMachine-33 S9), on every commit ahead of the merge-only exit: where
 # `commits.edge-check` reads `commit-msg`, strict's cell, the runtime kit's `commit_keys.py --message` grades

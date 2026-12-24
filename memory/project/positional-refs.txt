@@ -39,7 +39,6 @@ help/tags.md	BUILD-METHOD M5	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/DECISIONS.md	BUILD-METHOD M12	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/DECISIONS.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/DECISIONS.md	BUILD-METHOD M7	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/TEMPLATE-SPEC.md	BUILD-METHOD M7	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/TEMPLATE-SPEC.md	HYGIENE check 8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/archive/ledger/README.md	tools/memory-tree/check-memory-hygiene.sh:47	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/backlog/TOOL.md	run-selftests.sh:37	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -19238,133 +19237,35 @@ memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md	t
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md	tools/memory-recall/query.py:172	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md	tools/roles/check_roles.py:51-53	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-1.md	tools/roles/roles_lib.py:632	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-10.md	extract.py:43-49	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-10.md	extract.py:532	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-10.md	extract.py:535	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-10.md	extract.py:94	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-10.md	handoff.py:755	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-10.md	handoff.py:808	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-10.md	handoff.py:909-913	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-10.md	tools/memory-tree/check-memory-hygiene.sh:957	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-10.md	tools/roles/handoff.py:626	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-10.md	tools/runlog/runlog.py:497-564	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-11.md	handoff.py:412-414	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-11.md	handoff.py:417-421	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-11.md	roles_lib.py:36-40	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-11.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-11.md	tools/policy/catalogue.toml:1386	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-11.md	tools/roles/handoff.py:312	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-11.md	tools/roles/kit.toml:12	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-11.md	tools/roles/kit.toml:19	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-12.md	tools/policy/catalogue.toml:1446	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-12.md	tools/policy/catalogue.toml:1446-1449	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-13.md	skills/session-kickoff/manifest-check.sh:546-553	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-14.md	tools/hooks/scratch-guard.js:1279	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-14.md	tools/memory-recall/bench.py:165	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-14.md	tools/memory-tree/backlog.py:2306-2312	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-14.md	tools/roles/handoff.py:312	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-14.md	tools/roles/kit.toml:12	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-14.md	tools/runlog/extract.py:48	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-15.md	tools/roles/workflows.toml:72-78	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-16.md	tools/policy/catalogue.toml:60-63	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-16.md	tools/runlog/extract.py:52	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-16.md	tools/runlog/extract.py:946-949	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-16.md	tools/runlog/runlog.py:318-342	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-16.md	tools/runlog/selftest.py:1736-1754	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-17.md	map_lib.py:318	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-17.md	tools/policy/catalogue.toml:1398	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-17.md	tools/roles/handoff.py:1001-1040	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-17.md	tools/roles/handoff.py:312-424	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-18.md	tools/policy/catalogue.toml:1349-1353	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-18.md	tools/policy/catalogue.toml:1350	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-19.md	tools/workflows/unattended-build.template.js:2460-2490	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-2.md	tools/policy/catalogue.toml:610-614	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-20.md	tools/memory-tree/design_lib.py:601	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-20.md	tools/memory-tree/design_lib.py:718-720	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-20.md	tools/unattended/lib-unattended.sh:737-750	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-20.md	tools/unattended/lib-unattended.sh:750	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-20.md	tools/unattended/unattended.sh:114	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-20.md	tools/unattended/unattended.sh:2118-2150	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-20.md	tools/unattended/unattended.sh:2118-2192	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-20.md	tools/unattended/unattended.sh:2151-2170	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-20.md	tools/unattended/unattended.sh:3404	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-20.md	tools/unattended/unattended.sh:671-676	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-22.md	check_roles.py:200-210	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-22.md	tools/roles/check_roles.py:200-210	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-22.md	tools/roles/render_agents.py:207-216	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-23.md	tools/hooks/scratch-guard.js:952	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-25.md	check_policy.py:383-390	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-25.md	runlog_lib.py:393-408	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-25.md	tools/govkit/govkit.py:3145	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-25.md	tools/memory-tree/tree_lib.py:135-147	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-26.md	extract.py:52	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-26.md	extract.py:815-817	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-26.md	tools/runlog/extract.py:946-949	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-26.md	tools/unattended/unattended.sh:2406	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-27.md	tools/unattended/unattended.sh:1359	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-28.md	tools/runlog/extract.py:185-198	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-28.md	tools/runlog/extract.py:946-949	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-29.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-29.md	extract.py:619-627	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-29.md	skills/session-kickoff/manifest-check.sh:413	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-29.md	tools/hooks/scratch-guard.js:1113	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-29.md	tools/hooks/scratch-guard.js:952	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-29.md	tools/hooks/scratch-guard.js:952-988	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-29.md	tools/policy/policy.py:752-756	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-29.md	tools/roles/roles_lib.py:77	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-3.md	extract.py:46-47	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-3.md	extract.py:6-9	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-3.md	extract.py:63	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-3.md	handoff.py:708-719	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-3.md	tools/roles/handoff.py:576	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-3.md	tools/roles/handoff.py:808	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-3.md	tools/runlog/extract.py:1-23	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-3.md	tools/runlog/extract.py:678	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-3.md	tools/runlog/runlog.py:271	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-3.md	tools/runlog/runlog.py:497-564	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-3.md	tools/runlog/runlog_lib.py:27	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-30.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-30.md	manifest-check.sh:1141-1191	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-30.md	manifest-check.sh:1170-1171	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-30.md	tier2-review.template.js:16	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-30.md	tools/memory-tree/kit.toml:433-439	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-30.md	unattended-unit.js:43-49	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-31.md	tools/roles/roles_lib.py:604	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-32.md	tools/roles/check_roles.py:200-210	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-32.md	tools/roles/render_agents.py:207-216	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-33.md	tools/roles/roles_lib.py:97	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-34.md	tools/roles/handoff.py:102	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-34.md	tools/roles/handoff.py:268-276	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-35.md	tools/govkit/govkit.py:154-175	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-35.md	tools/govkit/govkit.py:3145	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-35.md	tools/workflows/kit.toml:35-37	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-36.md	tools/workflows/kit.toml:31-33	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-36.md	tools/workflows/kit.toml:35-37	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	check_roles.py:426	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	check_roles.py:83	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	handoff.py:249	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	handoff.py:268-276	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	handoff.py:91	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	manifest-check.sh:1525-1541	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	render_agents.py:113	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	render_agents.py:72	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	roles_lib.py:149	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	skills/session-kickoff/manifest-check.sh:1168-1169	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	skills/session-kickoff/manifest-check.sh:220-228	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	tier2-review.template.js:883-887	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	tools/govkit/govkit.py:5143-5155	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	tools/hooks/agent-cap.js:1626	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	tools/hooks/scratch-guard.js:952-988	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	tools/roles/handoff.py:102	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	tools/runlog/extract.py:756-757	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	tools/runlog/extract.py:883-891	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	tools/runlog/runlog_lib.py:393-410	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	tools/unattended/unattended.sh:548	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	tools/workflows/check-protocol-parity.test.sh:96	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	tools/workflows/unattended-build.js:2485	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	tools/workflows/unattended-build.js:769	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-37.md	unattended.sh:100-101	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-4.md	BUILD-METHOD M5	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-4.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-4.md	adopt-unattended.sh:596-622	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -19380,12 +19281,8 @@ memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-4.md	t
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-4.md	tools/unattended/kit.toml:57-61	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-4.md	unattended-build.template.js:588	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-4.md	unattended.sh:8262	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-5.md	tier2-review.template.js:1114-1128	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-5.md	tier2-review.template.js:94	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-5.md	tools/policy/catalogue.toml:272-275	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-5.md	tools/workflows/check-protocol-parity.test.sh:541-564	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-5.md	tools/workflows/tier2-review.template.js:1114-1164	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-5.md	tools/workflows/tier2-review.template.js:1126	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-6.md	skills/session-kickoff/manifest-check.sh:406-415	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-6.md	tools/hooks/scratch-guard.js:1529	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-6.md	tools/hooks/scratch-guard.js:952	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -19393,18 +19290,8 @@ memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-6.md	t
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-6.md	tools/policy/policy-mirror.js:160-186	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-6.md	tools/roles/render_agents.py:207	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-6.md	tools/unattended/unattended.sh:8936	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-7.md	backlog.py:95	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-7.md	tools/memory-tree/backlog.py:1039-1045	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-7.md	tools/memory-tree/backlog.py:1198	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-7.md	tools/memory-tree/backlog.py:1516-1540	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-7.md	tools/memory-tree/backlog.py:2306-2312	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-7.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-7.md	tools/roles/kit.toml:12	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-7.md	tools/unattended/lib-unattended.sh:132	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-7.md	tools/unattended/lib-unattended.sh:692	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-7.md	tools/unattended/unattended.sh:9780	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-7.md	tools/unattended/unattended.sh:9966	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-7.md	tools/unattended/unattended.sh:9984	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	check_roles.py:110-111	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	check_roles.py:171-172	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	extract.py:259	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -19416,210 +19303,28 @@ memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	t
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	tools/roles/roles_lib.py:216-221	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	tools/roles/roles_lib.py:325-327	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-26-spec-TOOL-dFurnishedOrders-8.md	tools/roles/roles_lib.py:67	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-38.md	tools/unattended/adopt-unattended.test.sh:141-144	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-39.md	check_roles.py:426	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-39.md	handoff.py:250	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-39.md	regen.py:249-267	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-39.md	regen.py:289	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-39.md	render_agents.py:113	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-39.md	skills/session-kickoff/manifest-check.sh:405-406	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-39.md	skills/session-kickoff/manifest-check.test.sh:1741-1751	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-39.md	tools/lib/resolve-python.test.sh:168-187	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-39.md	tools/lib/resolve-python.test.sh:221	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-39.md	tools/process-monitor/reap.py:12-13	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-39.md	tools/roles/handoff.py:268-271	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-39.md	tools/run-gates/regen.py:249-302	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-39.md	tools/run-gates/regen.py:270	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-39.md	tools/run-gates/regen.py:270-302	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-40.md	tools/govkit/entries/check-wiring.kit.toml:6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-40.md	tools/govkit/govkit.py:13283	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-40.md	tools/govkit/govkit.py:7787-7794	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-40.md	tools/process-monitor/kit.toml:39-42	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-40.md	tools/pytest-parallel-guardrails/kit.toml:35-38	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-41.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-41.md	govkit.py:13283	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-41.md	govkit.py:406	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-41.md	govkit.py:452-496	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-41.md	tools/govkit/govkit.py:154-175	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-41.md	tools/govkit/govkit.py:166-169	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-42.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-42.md	skills/session-kickoff/manifest-check.sh:1525-1534	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-42.md	skills/session-kickoff/manifest-check.test.sh:1741-1751	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-42.md	tools/hooks/scratch-guard.js:1100-1110	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-42.md	tools/policy/budgets.py:360-399	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-42.md	tools/policy/budgets.py:4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-42.md	tools/roles/roles_lib.py:140-156	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-43.md	tools/govkit/govkit.py:13256-13280	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-43.md	tools/govkit/govkit.py:13283	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-43.md	tools/govkit/govkit.py:452	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-43.md	tools/govkit/govkit.py:6617-6644	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-43.md	tools/hooks/kit.toml:24	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-43.md	tools/playbook/kit.toml:9	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-43.md	tools/workflows/kit.toml:3-4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-44.md	tools/govkit/govkit.py:13728	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-44.md	tools/govkit/selftest.py:679	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-45.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-45.md	tools/govkit/govkit.py:13232-13280	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-45.md	tools/govkit/govkit.py:13283	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-45.md	tools/govkit/govkit.py:154-175	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-45.md	tools/govkit/govkit.py:285-292	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-45.md	tools/lib/git_env_leaks.py:13	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-45.md	tools/lib/resolve-python.test.sh:185	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-45.md	tools/run-gates/regen.py:281-283	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-46.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-46.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-46.md	skills/session-kickoff/manifest-check.sh:403-409	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-46.md	tools/govkit/registry.toml:439	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-46.md	tools/lib/resolve-python.test.sh:168-187	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-46.md	tools/roles/handoff.py:269-270	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-46.md	tools/roles/kit.toml:46-48	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-46.md	tools/run-gates/run-gates.sh:36	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-46.md	tools/unattended/unattended.test.sh:145	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-47.md	tools/govkit/govkit.py:8406	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-47.md	tools/govkit/govkit.py:93-102	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-47.md	tools/govkit/selftest.py:220	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-48.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-48.md	skills/session-kickoff/manifest-check.sh:1433	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-48.md	skills/session-kickoff/manifest-check.sh:1524-1535	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-48.md	tools/govkit/govkit.py:13443-13447	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-48.md	tools/govkit/govkit.py:1436-1497	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-48.md	tools/govkit/govkit.py:153	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-48.md	tools/govkit/govkit.py:153-175	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-48.md	tools/govkit/govkit.py:170-172	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-48.md	tools/govkit/govkit.py:197-206	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-48.md	tools/govkit/govkit.py:271-275	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-48.md	tools/govkit/govkit.py:452	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-48.md	tools/govkit/govkit.py:6647-6669	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-48.md	tools/govkit/govkit.py:7709	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-48.md	tools/govkit/registry.toml:439	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-48.md	tools/hooks/kit.toml:13-15	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-48.md	tools/push-main.sh:33	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-48.md	tools/run-gates/run-gates.sh:36	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-49.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-49.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-49.md	tools/unattended/unattended.sh:20	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-50.md	tools/check-spec-tokens.py:353-355	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-50.md	tools/check-spec-tokens.py:358-359	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-50.md	tools/check-spec-tokens.py:589-608	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-50.md	tools/check-spec-tokens.py:99-100	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-50.md	tools/gate-lint/kit.toml:32-35	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-50.md	tools/govkit/govkit.py:1926-1930	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-50.md	tools/govkit/govkit.py:1928	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-50.md	tools/govkit/registry.toml:439	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-50.md	tools/hooks/kit.toml:102	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-50.md	tools/memory-tree/design_lib.py:528	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-50.md	tools/pytest-parallel-guardrails/kit.toml:42-45	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-51.md	tools/roles/kit.toml:47	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-51.md	tools/run-gates/measure_legs.py:1474	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-51.md	tools/run-gates/measure_legs.py:1474-1493	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-51.md	tools/run-gates/regen.py:249-267	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-51.md	tools/run-gates/regen.py:252-257	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-52.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-52.md	check_policy.py:3903-3905	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-52.md	skills/session-kickoff/manifest-check.sh:1524-1535	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-52.md	skills/session-kickoff/manifest-check.sh:1527-1533	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-52.md	tools/govkit/govkit.py:1400	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-52.md	tools/govkit/govkit.py:1436-1497	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-52.md	tools/govkit/govkit.py:1641-1649	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-52.md	tools/govkit/govkit.py:94-102	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-52.md	tools/govkit/selftest.py:6769-6771	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-52.md	tools/memory-tree/design_lib.py:589	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-52.md	tools/memory-tree/design_lib.py:589-598	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-52.md	tools/memory-tree/deviation_join.py:50-55	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-52.md	tools/policy/check_policy.py:3902	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-52.md	tools/run-gates/measure_legs.py:3194	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-52.md	tools/run-gates/regen.py:249-267	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-52.md	tools/run-gates/run-selftests.sh:430-432	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-52.md	tools/run-gates/run-selftests.sh:430-435	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-52.md	tools/unattended/lib-unattended.sh:1149	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-53.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-53.md	design_lib.py:592-595	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-53.md	design_lib.py:596-597	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-53.md	tools/check-spec-tokens.py:621-630	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-53.md	tools/check-spec-tokens.py:626-627	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-53.md	tools/memory-tree/design_lib.py:589-598	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-54.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-54.md	tools/check-spec-tokens.py:300-311	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-54.md	tools/check-spec-tokens.py:621-630	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-54.md	tools/govkit/selftest.py:769-772	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-54.md	tools/policy/check_policy.py:3902-3921	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-55.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-55.md	tools/check-spec-tokens.py:616-617	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-55.md	tools/check-spec-tokens.py:618	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-55.md	tools/check-spec-tokens.py:661	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-55.md	tools/policy/check_policy.py:3902-3921	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-55.md	tools/policy/check_policy.py:3915	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-56.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-56.md	tools/check-spec-tokens.py:621-630	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-57.md	tools/check-spec-tokens.py:1592-1618	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-57.md	tools/check-spec-tokens.py:1613-1618	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-57.md	tools/check-spec-tokens.py:1733-1734	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-57.md	tools/check-spec-tokens.py:99-100	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-57.md	tools/govkit/entries/kickoff-manifest.kit.toml:5	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-57.md	tools/unattended/unattended.sh:13670-13683	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-58.md	BUILD-METHOD M3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-58.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-58.md	tools/check-spec-tokens.py:1756	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-58.md	tools/govkit/govkit.py:1436-1497	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-58.md	tools/govkit/govkit.py:1641-1649	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-58.md	tools/govkit/registry.toml:439	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-58.md	tools/memory-tree/deviation_join.py:49-51	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-58.md	tools/run-gates/measure_legs.py:1474-1493	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-58.md	tools/run-gates/measure_legs.py:883-886	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-58.md	tools/run-gates/regen.py:252-257	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-58.md	tools/unattended/lib-unattended.sh:1116	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-58.md	tools/unattended/unattended.sh:13670-13683	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-59.md	design_lib.py:596-597	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-59.md	tools/check-spec-tokens.py:626-627	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-59.md	tools/govkit/registry.toml:96-98	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-59.md	tools/memory-tree/design_lib.py:589-598	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md	tools/check-spec-tokens.py:1620	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md	tools/check-spec-tokens.py:1734	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md	tools/check-spec-tokens.py:424-428	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md	tools/check-spec-tokens.py:589-608	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md	tools/check-spec-tokens.py:666	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md	tools/govkit/govkit.py:1475	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md	tools/govkit/govkit.py:1479-1481	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md	tools/govkit/govkit.py:1540-1548	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md	tools/govkit/govkit.py:255	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md	tools/govkit/selftest.py:5530-5531	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md	tools/memory-tree/deviation_join.py:325-340	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md	tools/memory-tree/deviation_join.py:525	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md	tools/memory-tree/routed_commits.py:181-186	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md	tools/memory-tree/routed_commits.py:228-239	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md	tools/run-gates/derive-ceilings.py:272-279	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md	tools/run-gates/measure_legs.py:1474-1493	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md	tools/unattended/lib-unattended.sh:1149-1155	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	deviation_join.py:525-529	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	selftest.py:5530	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/check-spec-tokens.py:1623-1626	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/check-spec-tokens.py:1719-1722	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/check-spec-tokens.py:1733-1736	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/check-spec-tokens.py:228-237	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/check-spec-tokens.py:621-627	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/check-spec-tokens.py:829-863	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/check-spec-tokens.py:846-848	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/govkit/govkit.py:1436	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/govkit/govkit.py:1475	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/govkit/govkit.py:153-175	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/govkit/govkit.py:4893	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/govkit/govkit.py:4938	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/govkit/govkit.py:6106	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/govkit/govkit.py:7668	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/govkit/matrix.py:165	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/govkit/selftest.py:1	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/govkit/selftest.py:2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/govkit/selftest.py:5530-5539	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/memory-tree/design_lib.py:595-598	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/memory-tree/deviation_join.py:525-529	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/memory-tree/routed_commits.py:136-179	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/playbook/render_playbook.py:303-309	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/run-gates/derive-ceilings.py:199	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/settings-merge.py:169-176	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md	tools/settings-merge.py:175	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGatedProse/build/2026-09-21-build-TOOL-dGatedProse-1-dry-run-research.md	BUILD-METHOD M3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGatedProse/build/2026-09-21-build-TOOL-dGatedProse-1-dry-run-research.md	tools/codebase-map/gen_map.py:119	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGatedProse/build/2026-09-21-build-TOOL-dGatedProse-1-dry-run-research.md	tools/codebase-map/map_lib.py:10	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -36294,7 +35999,6 @@ tools/lib/resolve-python.test.sh	unmarked.sh:1	1	9e21ac760dc0a43d6ed007396922722
 tools/memory-recall/adopt-memory-recall.sh	/check-wiring.sh:69	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/memory-tree/BUILD-METHOD.template.md	HYGIENE check 5	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/memory-tree/README.md	BUILD-METHOD M7	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-tools/memory-tree/SPEC-TEMPLATE.template.md	BUILD-METHOD M7	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/memory-tree/SPEC-TEMPLATE.template.md	HYGIENE check 8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/memory-tree/asbuilt_view.py	asbuilt.py:54-79	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/memory-tree/asbuilt_view.py	asbuilt.py:59	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -36384,3 +36088,9 @@ tools/workflows/tier2-review.test.sh	p.js:9	1	9e21ac760dc0a43d6ed007396922722cce
 tools/workflows/tier2-review.test.sh	security.js:1	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/unattended-build.test.sh	gh32-pathless.js:3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/unattended-build.test.sh	gh36-mid.js:2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dFurnishedOrders/build/2026-12-24-build-TOOL-dFurnishedOrders-1-departures-build.md	BUILD-METHOD M4	1	4e4acaa11ca0be70e9fe729dcb0ebadd9482da8f	widened:2026-12-24-build-TOOL-dFurnishedOrders-1-widen-74
+memory/builds/dFurnishedOrders/build/2026-12-24-build-TOOL-dFurnishedOrders-1-departures-build.md	BUILD-METHOD M6	1	4e4acaa11ca0be70e9fe729dcb0ebadd9482da8f	widened:2026-12-24-build-TOOL-dFurnishedOrders-1-widen-74
+memory/builds/dFurnishedOrders/build/2026-12-24-build-TOOL-dFurnishedOrders-1-departures-build.md	tools/memory-tree/check-memory-hygiene.sh:957	1	4e4acaa11ca0be70e9fe729dcb0ebadd9482da8f	widened:2026-12-24-build-TOOL-dFurnishedOrders-1-widen-74
+memory/builds/dFurnishedOrders/build/2026-12-24-build-TOOL-dFurnishedOrders-1-widen-74.md	BUILD-METHOD M4	1	4e4acaa11ca0be70e9fe729dcb0ebadd9482da8f	widened:2026-12-24-build-TOOL-dFurnishedOrders-1-widen-74
+memory/builds/dFurnishedOrders/build/2026-12-24-build-TOOL-dFurnishedOrders-1-widen-74.md	BUILD-METHOD M6	1	4e4acaa11ca0be70e9fe729dcb0ebadd9482da8f	widened:2026-12-24-build-TOOL-dFurnishedOrders-1-widen-74
+memory/builds/dFurnishedOrders/build/2026-12-24-build-TOOL-dFurnishedOrders-1-widen-74.md	tools/memory-tree/check-memory-hygiene.sh:957	1	4e4acaa11ca0be70e9fe729dcb0ebadd9482da8f	widened:2026-12-24-build-TOOL-dFurnishedOrders-1-widen-74

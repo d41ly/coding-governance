@@ -4,7 +4,7 @@ the silence rule past it, and the push to an owner with no session open.
 
     python owner_items.py raise <kind> <build> --option <name>... --recommend <name> [--change <key>=<value>]
                                 [--flow-change] [--attended] [--key <text>]
-    python owner_items.py ask <kind> <build> [--attended] --option <name>... --recommend <name> [the raise's flags]
+    python owner_items.py ask <kind> <build> --option <name>... --recommend <name> [the raise's flags but --attended]
     python owner_items.py decide [--build <slug>]
     python owner_items.py answer <id> <option>
     python owner_items.py channel
@@ -515,19 +515,18 @@ def run_answer(item, option, repo):
 
 
 def run_ask(args, repo):
-    """S2: `handoff.py owner-question`, then an item for every answer but `resolve` -> the exit."""
-    rc, out, err = run_kit_verb("roles", "handoff.py",
-                                ["owner-question", "--kind", args.kind, *(["--attended"] if args.attended else [])],
-                                repo)
+    """S2: `handoff.py owner-question`, its line `<answer> · <source>`, then an item for every answer but `resolve`,
+    its body's `attended` read off the source, which opens `away` for an owner who does not attend -> the exit."""
+    rc, out, err = run_kit_verb("roles", "handoff.py", ["owner-question", "--kind", args.kind, f"--build={args.build}"], repo)
     if rc != 0:
         print(read_last_line(err or out, f"handoff: owner-question: exit {rc}"))
         return 2
-    answer = out.strip()
+    answer, _sep, source = out.strip().partition(" · ")
     if answer == "resolve":
         print(f"{SAY} — not raised · {args.kind} · {args.build} · owner-question resolve")
         return 0
     return raise_owner_item(args.kind, args.build, args.option, args.recommend, args.change, args.flow_change,
-                            args.attended, args.key)
+                            not source.startswith("away"), args.key)
 
 
 def print_channel(repo):
@@ -576,7 +575,8 @@ def build_parser():
         p.add_argument("--recommend", required=True)
         p.add_argument("--change")
         p.add_argument("--flow-change", action="store_true")
-        p.add_argument("--attended", action="store_true")
+        if name == "raise":   # ask takes it from the door, so typing it there is a usage error
+            p.add_argument("--attended", action="store_true")
         p.add_argument("--key", default="")
     sub.add_parser("decide").add_argument("--build")
     p = sub.add_parser("answer")

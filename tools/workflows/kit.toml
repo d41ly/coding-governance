@@ -60,7 +60,7 @@ placeholders = ["TOOL_ROOT"]
 
 # THE BUILD HARNESS IS RENDERED, not shipped. It went out as an engine file under the `**` rule
 # above, and apply writes those verbatim, so the four install paths it spells reached every adopter
-# at another prefix naming files that adopter does not have: the driver, the bug-class checklist, the
+# at another prefix naming files that adopter does not have: the driver, the spec commit's checklist, the
 # review sub-workflow it awaits and the child it hands the caller. A workflow script has no filesystem
 # at run time, so it cannot find its siblings itself; the render is the one derivation it can have.
 # The owner chose it on 2026-09-12 over having each caller pass the paths in.
@@ -93,11 +93,13 @@ placeholders = ["KIT_DIR", "TOOL_ROOT", "MEMORY_TREE_DIR", "FANOUT_CAP", "SLUG_C
 # lens literal marked `gov:lens-slots`, filled from this kit's `lenses.toml` by `render_lenses.py`.
 # And a third, `TOOL_ROOT` (TOOL-dFairHearing-8), for the default of its `gateManifest` argument, the leg
 # manifest its resume probe reads: the drift-audit-state harness's idiom, `{{TOOL_ROOT}}gate-legs.json`.
+# And `VERIFIER_CONTEXT` (TOOL-dFurnishedOrders-5): the policy key `roles.verifier-context` as the policy reader answers
+# it at HEAD, which decides whether a diff review's finders and skeptics are handed the range's commit messages.
 [[files]]
 include = ["tier2-review.template.js"]
 role = "rendered"
 to = "{kit}/tier2-review.js"
-placeholders = ["FANOUT_CAP", "LENS_SLOTS", "TOOL_ROOT", "SLUG_CLASS"]
+placeholders = ["FANOUT_CAP", "LENS_SLOTS", "TOOL_ROOT", "SLUG_CLASS", "VERIFIER_CONTEXT"]
 
 [[files]]
 include = ["drift-audit-code.template.js"]
@@ -163,8 +165,7 @@ name = "review-protocol parity (kit vs dogfood)"
 subject = "repo"
 purpose = "holds each review kit render equal to its dogfood copy"
 argv = ["bash", "{kit}/check-protocol-parity.test.sh"]
-# UNGUARDED, like the unattended wiring leg that grades the other carrier of the same checklist
-# command. The verdict reads the memory-tree kit's `gotchas.py` through `git ls-files`, and no
+# UNGUARDED, like the unattended wiring leg, which probes for the same directory. The verdict reads the memory-tree kit's `gotchas.py` through `git ls-files`, and no
 # sibling-kit guard token exists to name it (TOOL-aCollapsedScan-11), so a guard scoped to this kit
 # let a memory-tree move skip this leg inside the pre-push window. It costs about a second.
 guard = []
@@ -234,6 +235,18 @@ stage = ["step.test"]
 guard = []
 chunk = "selftests"
 ceiling = 300
+
+# TOOL-dFurnishedOrders-4 S7: the unit harness's `prebuild` argument retired, and with it the two instruction units its
+# paragraph rendered from. `update` renders this kit's files; what it cannot move is the adopter's own code, so up writes
+# nothing and exits 1 listing each tracked file that still passes the key. The per-pass `checklist` argument's step is the
+# unattended kit's, `unattended/retire-pass-checklist`.
+[[upgrade]]
+id = "review-harness/retire-prebuild"
+up = ["python", "{gov}/govkit/steps/retired_dispatch_args.py", "up", "{target}", "prebuild"]
+down = ["python", "{gov}/govkit/steps/retired_dispatch_args.py", "down", "{target}", "prebuild"]
+witness = ["python", "{gov}/govkit/steps/retired_dispatch_args.py", "witness", "{target}", "prebuild"]
+surfaces = ["workflow-arg:unattended-unit.js#prebuild", "unit:unit.harness.unattended-unit.prebuild-attended.p1", "unit:unit.harness.unattended-unit.prebuild-declared.p1"]
+needs-target = false
 
 [[lf_pin]]
 pattern = "{kit}/*.js"

@@ -21,7 +21,9 @@
 #   manifest-check.sh --card --path [--session <sid>]     # print where it lives, touch nothing
 #   manifest-check.sh --card --append --session <sid>     # stdin = the kickoff's body: check every
 #                                         # cited path, range and id for EXISTENCE in two spawns,
-#                                         # annotate each miss `UNVERIFIED — <token>`, store it
+#                                         # annotate each miss `UNVERIFIED — <token>`, and each
+#                                         # `## records` path older than a source it cites
+#                                         # `RECALL — stale <record> stale=<source>@<blob12>`, store it
 #   manifest-check.sh --card --check --session <sid>      # the same check over the stored card
 #   manifest-check.sh --card --path --build <slug>        # the build card's cache path, touch nothing
 #   manifest-check.sh --card --publish --build <slug> --session <sid>   # the build card, from the
@@ -67,7 +69,7 @@
 #          READY line pins a BASE that is not HEAD, an id reader that could not answer, or a route
 #          the tree cannot check: no MEMORY_ROOT, or no defined-id set).
 set -u
-KIT_MANIFEST_VERSION="1.50"   # gov:kit kickoff-manifest@1.50 — the registry id
+KIT_MANIFEST_VERSION="1.52"   # gov:kit kickoff-manifest@1.52 — the registry id
 # TWO NUMBERS, not one (TOOL-aRepatriatedFork-15 S4). KIT_MANIFEST_VERSION above is the kit's
 # VINTAGE: it bumps whenever a shipped byte of this kit moves, which is what `govkit.py epoch` grades.
 # MANIFEST_FORMAT is the manifest FORMAT, the only number an adopter's `kickoff-manifest: v<N>`
@@ -325,6 +327,10 @@ CARD_NEXT_BOUND=${CARD_NEXT_BOUND:-10}
 # self-test's slow-stub arm and is not an adopter knob.
 CARD_RETROFIT_BOUND=${CARD_RETROFIT_BOUND:-10}
 CARD_RETROFIT_ROWS=5
+# The append's bound on the codebase-map kit's `map_diff.py --stale-records`, in seconds (TOOL-dFurnishedOrders-1),
+# PINNED 2026-12-22 at ten times the 1.9 s measured over gov's own history. The env override exists for the
+# self-test's slow-stub arm and is not an adopter knob.
+CARD_RECALL_BOUND=${CARD_RECALL_BOUND:-20}
 # Two bounds in seconds: the replay's `position —` cell, `position.py <slug> --json` (KICK-dKeptSession-15),
 # PINNED 2026-11-21 above the 7.3 s measured over dKeptSession; and the `## pointers` section's records
 # reader, `gen_build_index.py --latest-records` (KICK-dKeptSession-13). The env overrides exist for the
@@ -1304,6 +1310,7 @@ derive_drift_line() {
 # after `live —`, is `derive_claims_line`, and the `health —` cell after it, above `recent —`, is
 # `render_health_cell`. The `retrofit —` cell, between `health —` and `recent —`, is
 # `derive_retrofit_line`. The `memory —` cell, between `live —` and `claims —`, is `derive_memory_line`.
+# The `project-map —` cell, directly after `live —`, is not rendered here: a kickoff's append places it.
 # A named tree is read with GIT_DIR and GIT_WORK_TREE unset, as it was located, since an exported GIT_DIR
 # overrides -C's discovery; with no argument the caller's environment is kept (KICK-dReboundCard-5 S2).
 derive_head_state() {   # [tree] → HEAD_BRANCH HEAD_SHA HEAD_DIRTY read in that tree, else the current directory
@@ -2178,11 +2185,13 @@ write_card_file() {
 #   item-at <sha8>       the stored tail with its `item —` line's ` · at` moved, a section holding
 #                        `item — none` written where the tail has none
 #   body <annotated>     `--card --append`'s merge: a real-READY body replaces the whole tail and
-#                        re-renders the `tree —` cell; any other goes in before the READY line, its route
-#                        taking the stored one's place
+#                        re-renders the `tree —` cell, `$CARD_TMP/map` becoming the `project-map —` cell after
+#                        `live —`; any other goes in before the READY line, its route taking the stored one's place
 #   rebind <tree line>   the file's `tree —` line in the startup's place, and the stored tail with its one
 #                        real READY line's pair set by CARD_REBIND_AWK (KICK-dReboundCard-2 S3)
 #   render               no stored write: the lock, then the card file alone
+# A freshly rendered startup carries no `project-map —` cell, so `keep` and `adopt` carry the stored card's into it
+# wherever its real READY line stands: the cell belongs to that kickoff, and a replay's re-key must not drop it.
 # The breach lines sit outside the cap check and the pockets room in every mode, and end the card.
 # `pointers`, `item-at`, `body` and `rebind` need a stored card. Returns 1 with nothing written and CARD_DOOR_WHY
 # one of `lock <dir> <seconds>`, `cap <bytes>`, `write <path>`, `absent`, `shape <n>` and `shape ready`. Never exits; it
@@ -2217,7 +2226,7 @@ CARD_REBIND_AWK='BEGIN { nt = split(tl, t, / · /); br = t[3]; sub(/^branch /, "
     { print }
     END { exit bad }'
 write_session_card() { # startup file, or - for the stored card's · mode · [arg] -> 0 written; 1 not, CARD_DOOR_WHY naming why
-  local start=$1 mode=$2 arg=${3:-} t=$CARD_TMP had=0 n=0 real=0 bytes tmp tree l home_why="runtime kit not installed"
+  local start=$1 mode=$2 arg=${3:-} t=$CARD_TMP had=0 n=0 real=0 bytes tmp tree map l home_why="runtime kit not installed"
   CARD_DOOR_WHY=""; CARD_DOOR_ADOPTED=0
   mkdir -p "$CARD_DIR" 2>/dev/null || { CARD_DOOR_WHY="write $CARD_DIR"; return 1; }
   CARD_LOCK_DIR="$CARD_DIR/$CARD_SID.lock"; CARD_LOCK_TOKEN="$CARD_SID.$$.$RANDOM"
@@ -2281,6 +2290,22 @@ write_session_card() { # startup file, or - for the stored card's · mode · [ar
     if [ -n "$tree" ]; then
       while IFS= read -r l; do case "$l" in "tree — "*) printf '%s\n' "$tree" ;; *) printf '%s\n' "$l" ;; esac; done < "$t/startup" > "$t/door.start"
       start="$t/door.start"
+    fi
+    map=""
+    case "$mode" in
+      body) [ "$CARD_APPEND_READY" != 1 ] || map="$t/map" ;;
+      keep|adopt)
+        if [ "$start" != "$t/startup" ] && [ "$n:$real" = 1:1 ]; then
+          LC_ALL=C awk -v want=cell "$CARD_MAP_AWK" "$t/startup" > "$t/door.map"; map="$t/door.map"
+        fi ;;
+    esac
+    if [ -n "$map" ]; then
+      LC_ALL=C awk -v want=rest "$CARD_MAP_AWK" "$start" | MAP_CELL="$map" LC_ALL=C awk '
+        BEGIN { while ((getline l < ENVIRON["MAP_CELL"]) > 0) c = c l "\n" }
+        !done && /^recent —/ { printf "%s", c; done = 1 }
+        { print }
+        !done && /^live — / { printf "%s", c; done = 1 }' > "$t/door.mapped"
+      start="$t/door.mapped"
     fi
     grep '^injected — breach' "$t/door.tail" > "$t/door.breach"
     { cat "$start"; grep -v '^injected — breach' "$t/door.tail"; } | derive_pockets_block > "$t/door.new"
@@ -2650,7 +2675,7 @@ resolve_id_reader() {
 # handed is read: the CARD_OUTSIDE_CELLS exemption is `check_card`'s, over a stored card alone.
 extract_card_tokens() {
   local filtered="$CARD_TMP/filtered"
-  tr -d '\r' < "$1" | awk '/^UNVERIFIED — / { print ""; next } { print }' > "$filtered"
+  tr -d '\r' < "$1" | awk '/^(UNVERIFIED|RECALL) — / { print ""; next } { print }' > "$filtered"
   awk -v q="'" '
     { ln=$0; gsub(/`/, " ", ln); gsub(/[()]/, " ", ln); gsub(/\[/, " ", ln); gsub(/\]/, " ", ln)
       gsub(/"/, " ", ln); gsub(q, " ", ln)
@@ -2736,6 +2761,47 @@ check_card_citations() {
     fi
     printf '%s\tUNVERIFIED — %s%s\n' "$ln" "$tok${rng:+:$rng}" "$note" >> "$CARD_TMP/misses"
   done < "$CARD_TMP/tokens"
+  return 0
+}
+
+# Recall re-verified once, at the append (TOOL-dFurnishedOrders-1 S4), after `check_card_citations`, whose token
+# and tracked sets it reads: every tracked path under MEMORY_ROOT the body's `## records` section cites is handed
+# to the codebase-map kit's `map_diff.py --stale-records`, through `read_kit_bounded`. `$CARD_TMP/recall` takes
+# `<line>\t<annotation>` as `misses` does: `RECALL — stale <record> stale=<source>@<blob12>` for each row citing a
+# record a source of which moved after it, and at most one `RECALL — unchecked: <why>` at the heading, for a verb
+# that did not answer or the records it could not measure. CARD_STALE is the count of stale records, `?` where
+# the verb did not answer, so an unread record is never counted fresh. A section citing no record path runs nothing.
+# WHAT THIS DOES NOT CHECK: a record cited only by its id, or whether the source that moved matters to it.
+CARD_STALE=0
+check_card_recall() { # body file -> 0 always, CARD_STALE set
+  local memroot out rec
+  local -a recs=()
+  CARD_STALE=0; : > "$CARD_TMP/recall"
+  memroot=$(read_memory_root) || memroot=""
+  [ -n "$memroot" ] || return 0
+  LC_ALL=C awk -F '\t' -v mr="$memroot/" -v body="$1" -v trf="$CARD_TMP/tracked" '
+    BEGIN { while ((getline l < trf) > 0) T[l] = 1
+      while ((getline l < body) > 0) { n++
+        if (l ~ /^## records[[:space:]]*$/) { inr = 1; if (!head) head = n; continue }
+        if (l ~ /^## / || l ~ /^(- )?READY — /) inr = 0
+        if (inr) R[n] = 1 } }
+    $2 == "path" && ($1 in R) && ($3 in T) && index($3, mr) == 1 && !D[$1, $3]++ { print $1 "\t" $3 "\t" head }' "$CARD_TMP/tokens" > "$CARD_TMP/records"
+  [ -s "$CARD_TMP/records" ] || return 0
+  while IFS= read -r rec; do recs+=("$rec"); done < <(cut -f2 "$CARD_TMP/records" | LC_ALL=C sort -u)
+  if ! out=$(read_kit_bounded recall 'the staleness read' "$CARD_RECALL_BOUND" codebase-map map_diff.py --stale-records "${recs[@]}"); then
+    CARD_STALE='?'
+    printf '%s\tRECALL — unchecked: %s\n' "$(head -1 "$CARD_TMP/records" | cut -f3)" "${out#recall — skipped: }" > "$CARD_TMP/recall"
+    return 0
+  fi
+  printf '%s\n' "$out" > "$CARD_TMP/recall.out"
+  LC_ALL=C awk -F '\t' -v out="$CARD_TMP/recall.out" '
+    BEGIN { while ((getline l < out) > 0) { k = index(l, " "); if (k) A[substr(l, 1, k - 1)] = substr(l, k + 1) } }
+    { head = $3 }
+    A[$2] == "fresh" { next }
+    index(A[$2], "stale=") == 1 { print $1 "\tRECALL — stale " $2 " " A[$2]; next }
+    !($2 in U) { U[$2] = 1; if (!u++) why = $2 " " (A[$2] == "" ? "unanswered" : A[$2]) }
+    END { if (u) print head "\tRECALL — unchecked: " why (u > 1 ? ", and " u - 1 " more" : "") }' "$CARD_TMP/records" > "$CARD_TMP/recall"
+  CARD_STALE=$(grep -c ' stale=' "$CARD_TMP/recall.out"); CARD_STALE=${CARD_STALE:-0}
   return 0
 }
 
@@ -2940,19 +3006,57 @@ check_card_task() {
   [ -z "$verdict" ] || { echo "MANIFEST task REFUSED — the '## task' section $verdict; every field --task-skeleton prints is filled before a kickoff lands, and nothing was appended"; exit 1; }
 }
 
+# The `project-map —` cell (TOOL-dFurnishedOrders-13): the project map's header and the build's neighbourhood as
+# rows indented two spaces, composed by the orientation scout into a READY body and placed by the door after
+# `live —`. With no `gov_map.py` resolved, a body carrying a cell is refused, a map composed from nothing, and
+# `$CARD_TMP/map` takes CARD_MAP_ABSENT. With one, the body is read first: exactly one cell whose head is the
+# renderer's header line is accepted, `$CARD_TMP/map` staying empty for `add_card_body` to lift the cell into, and any
+# other cell is refused, and neither runs anything, so no second run judges what the scout's own run composed
+# (TOOL-dFurnishedOrders-37 S15). A body with no cell runs level 0 under CARD_LOAD_BOUND: any answer but exit 0 writes
+# CARD_MAP_FAILED with that exit, 124 or 137 the cut-off run and 125 one never started (TOOL-dFurnishedOrders-30 S6),
+# and exit 0 refuses the body for the cell the scout could have composed. A body with no real READY
+# line, the route-only append, carries none. A `- ` before the head counts as a cell, so it is refused, never kept
+# as prose. WHAT THIS DOES NOT CHECK: that the head is the header the renderer prints now, or that the rows name
+# the right layer, features and gaps, which are the scout's judgment.
+CARD_MAP_ABSENT='project-map — not-installed: no gov_map.py in this tree (TOOL-dTotalRecall-14)'
+CARD_MAP_FAILED='project-map — unavailable: gov_map.py exited '
+# A cell is its head, the indented rows directly beneath it, and any annotation line keyed to one of those lines.
+CARD_MAP_AWK='{ sub(/\r$/, "") }
+  /^project-map — / { inmap = 1 }
+  inmap && !/^(project-map — |  |UNVERIFIED — |RECALL — )/ { inmap = 0 }
+  (want == "cell") == (inmap == 1) { print }'
+check_card_map() { # body file · its READY-line count -> 0 with $CARD_TMP/map written; exit 1 on a refusal
+  local n src rc
+  : > "$CARD_TMP/map"
+  n=$(grep -cE '^(- )?project-map — ' "$1"); n=${n:-0}
+  if [ "$2" = 0 ]; then
+    [ "$n" = 0 ] || { echo "MANIFEST map REFUSED — the body carries a 'project-map —' cell and no READY line; the cell lands with the kickoff's READY body, and nothing was appended"; exit 1; }
+  elif src=$(resolve_kit_file memory-tree gov_map.py); [ -z "$src" ]; then
+    [ "$n" = 0 ] || { echo "MANIFEST map REFUSED — the body carries a 'project-map —' cell, and the map is not installed: no gov_map.py in this tree, so the append writes that state itself; drop the cell, and nothing was appended"; exit 1; }
+    printf '%s\n' "$CARD_MAP_ABSENT" > "$CARD_TMP/map"
+  elif [ "$n" = 1 ] && LC_ALL=C grep -qE '^project-map — map [^[:space:]]+ · nodes [0-9]+ · lines [0-9]+( · |$)' "$1"; then
+    :
+  elif [ "$n" = 0 ] && { run_verb_bounded "$CARD_LOAD_BOUND" "$CARD_TMP/map.raw" "$src"; rc=$?; [ "$rc" != 0 ]; }; then
+    printf '%s\n' "$CARD_MAP_FAILED$rc" > "$CARD_TMP/map"
+  else
+    echo "MANIFEST map REFUSED — the body carries $n 'project-map —' cells, and takes exactly one whose head is 'project-map — map <tree> · nodes <n> · lines <n>', the header line gov_map.py prints, copied verbatim; nothing was appended"; exit 1
+  fi
+}
+
 # `--card --append`: the body on stdin, checked, annotated, and stored — or refused with the file
 # byte-identical. Order: the body's READY-line count, the citation check (its refusals come from a
-# reader that could not answer), DEAD PROBE on zero tokens, the `## task` refusal, the task fields,
-# the stale-BASE refusal, the card's own shape, the route rules, the cap. A real-READY body replaces the whole TAIL and re-renders the `tree —` cell; a body
-# without one goes in before the TAIL's READY line, so the card always ends with its one READY line.
+# reader that could not answer), the recall check, which refuses nothing, DEAD PROBE on zero tokens, the `## task` refusal, the task fields,
+# the stale-BASE refusal, the card's own shape, the route rules, the map cell, the cap. A real-READY body replaces the whole TAIL and re-renders the `tree —`
+# and `project-map —` cells; a body without one goes in before the TAIL's READY line, so the card always ends with its one READY line.
 add_card_body() {
-  local body="$CARD_TMP/body" nready ready sha bytes
+  local body="$CARD_TMP/body" whole="$CARD_TMP/annotated" nready ready sha bytes
   [ -f "$CARD_FILE" ] || { echo "MANIFEST env ERROR — no card for session $CARD_SID at $CARD_BINDING; write one with --card --write --session $CARD_SID before appending to it"; exit 2; }
   tr -d '\r' > "$body"
   grep -v "${CARD_READY_RE}none yet\$" "$body" > "$body.x"; mv "$body.x" "$body"
   nready=$(grep -c "$CARD_READY_RE" "$body"); nready=${nready:-0}; CARD_APPEND_READY=$nready
   [ "$nready" -le 1 ] || { echo "MANIFEST env ERROR — the body carries $nready READY lines; one card holds one kickoff, so exactly one is accepted and nothing was appended"; exit 2; }
   check_card_citations "$body"
+  check_card_recall "$body"
   [ "$CARD_TOKENS" -gt 0 ] || { echo "MANIFEST env ERROR — DEAD PROBE: nothing to check — the body carries no path-shaped and no id-shaped token, so nothing was appended"; exit 1; }
   # The write-boundary half of `--card --check`'s `## task` refusal (TOOL-aReplayedCard-11): a kickoff
   # that left no scope does not land. After DEAD PROBE, so a token-free body keeps that verdict.
@@ -2972,11 +3076,18 @@ add_card_body() {
   [ "$(grep -c "$CARD_READY_RE" "$CARD_TMP/tail")" = 1 ] \
     || { echo "MANIFEST env ERROR — $CARD_BINDING holds $(grep -c "$CARD_READY_RE" "$CARD_TMP/tail") READY lines after its startup lines, not one; rewrite it with --card --write --session $CARD_SID, and nothing was appended"; exit 2; }
   check_card_route "$body" "$nready"
-  awk -F '\t' -v m="$CARD_TMP/misses" 'BEGIN { while ((getline l < m) > 0) { split(l, p, "\t"); a[p[1]] = a[p[1]] p[2] "\n" } }
+  check_card_map "$body" "$nready"
+  cat "$CARD_TMP/misses" "$CARD_TMP/recall" > "$CARD_TMP/notes"
+  awk -F '\t' -v m="$CARD_TMP/notes" 'BEGIN { while ((getline l < m) > 0) { split(l, p, "\t"); a[p[1]] = a[p[1]] p[2] "\n" } }
     { print; if (FNR in a) printf "%s", a[FNR] }' "$body" > "$CARD_TMP/annotated"
+  # The composed cell is lifted after the annotation, never before: the notes are keyed by the body's line numbers.
+  if [ "$nready" = 1 ] && [ ! -s "$CARD_TMP/map" ]; then
+    LC_ALL=C awk -v want=cell "$CARD_MAP_AWK" "$CARD_TMP/annotated" > "$CARD_TMP/map"
+    LC_ALL=C awk -v want=rest "$CARD_MAP_AWK" "$CARD_TMP/annotated" > "$CARD_TMP/composed" && whole="$CARD_TMP/composed"
+  fi
   # The merge runs in the door, over the tail it reads under the card's lock, so a writer that landed
   # since the read above is kept (KICK-aKeptRoute-1 S3); the door refits the `## pockets` section too.
-  if ! write_session_card - body "$CARD_TMP/annotated"; then
+  if ! write_session_card - body "$whole"; then
     case "$CARD_DOOR_WHY" in
       cap\ *) bytes=${CARD_DOOR_WHY#cap }
         echo "MANIFEST env ERROR — the card would be $bytes bytes, $((bytes - CARD_CAP_BYTES)) over the $CARD_CAP_BYTES-byte cap ($CARD_CAP_NAME), with a $(wc -c < "$CARD_TMP/body" | tr -d '[:space:]')-byte body, so nothing was appended" ;;
@@ -2988,8 +3099,8 @@ add_card_body() {
     exit 2
   fi
   bytes=$(wc -c < "$CARD_FILE" | tr -d '[:space:]')
-  cut -f2 "$CARD_TMP/misses"
-  printf 'appended — %s · %s tokens · %s unverified · %s/%s bytes\n' "$CARD_BINDING" "$CARD_TOKENS" "$(grep -c . "$CARD_TMP/misses")" "$bytes" "$CARD_CAP_BYTES"
+  cut -f2 "$CARD_TMP/notes"
+  printf 'appended — %s · %s tokens · %s unverified · %s stale · %s/%s bytes\n' "$CARD_BINDING" "$CARD_TOKENS" "$(grep -c . "$CARD_TMP/misses")" "$CARD_STALE" "$bytes" "$CARD_CAP_BYTES"
 }
 
 # `--card --rebind` (KICK-dReboundCard-2): the stored card re-pointed to the tree the verb runs in, its
@@ -3043,6 +3154,8 @@ write_card_rebind() { # -> one rebound — line; exit 1 for a none-yet card, 2 f
 # what a session typed. `$CARD_TMP/outside` holds how many lines went ungraded, which the failing check and
 # the DEAD PROBE refusal print and a clean check, which prints nothing, does not.
 # WHAT THIS DOES NOT CHECK: a tree path such a cell's line names.
+# The not-installed and unavailable `project-map —` cells are blanked wherever they stand: this script wrote them, and
+# neither the id nor the file they name is a citation.
 check_card() {
   local real lacks ungraded
   [ -f "$CARD_FILE" ] || { echo "MANIFEST env ERROR — no card for session $CARD_SID at $CARD_BINDING; write one with --card --write --session $CARD_SID"; exit 2; }
@@ -3050,9 +3163,11 @@ check_card() {
   if [ "$real" -gt 0 ] && ! grep -q '^## task' "$CARD_FILE"; then
     echo "MANIFEST env ERROR — $CARD_BINDING carries a real READY line and no '## task' section: a kickoff ran and left no scope on disk"; exit 1
   fi
-  OUTSIDE_COUNT="$CARD_TMP/outside" awk -v cells="$CARD_OUTSIDE_CELLS" '
+  MAP_ABSENT="$CARD_MAP_ABSENT" MAP_FAILED="$CARD_MAP_FAILED" OUTSIDE_COUNT="$CARD_TMP/outside" awk -v cells="$CARD_OUTSIDE_CELLS" '
        BEGIN { n = split(cells, c, " "); for (i = 1; i <= n; i++) out[c[i]] = 1 }
        { ln=$0; sub(/\r$/, "", ln) }
+       ln == ENVIRON["MAP_ABSENT"] { print ""; next }
+       index(ln, ENVIRON["MAP_FAILED"]) == 1 && substr(ln, length(ENVIRON["MAP_FAILED"]) + 1) ~ /^[0-9]+$/ { print ""; next }
        ln ~ /^recent —/ { inlog=1; print ""; next }
        inlog && ln ~ /^[0-9a-f]{7,40} / { print ""; next }
        inlog { inlog=0; intail=1 }

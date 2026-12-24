@@ -230,8 +230,10 @@ function renderPointerLine(rel, line) {
 
 // TOOL-dBoundRoles-13 S4 - a handed fact's line, the roles kit's `FACT_RE` spelled again with the same
 // named groups, since a kit imports no sibling kit: the key `derive_fact_key` cut and the class
-// `derive_fact_class` gave it, written atop each `reads` block of the `## Task` section.
-const FACT_RE = /^<!-- gov:fact key=(?<key>\S+) class=(?<class>witnessed|decided|claimed) -->$/
+// `derive_fact_class` gave it, written atop each `reads` block of the `## Task` section. The optional `stale=`
+// names the moved source of a claimed record (TOOL-dFurnishedOrders-1 S6), or reads `unchecked` where nothing
+// checked it (TOOL-dFurnishedOrders-29 S23); the re-cut compares the key alone.
+const FACT_RE = /^<!-- gov:fact key=(?<key>\S+) class=(?<class>witnessed|decided|claimed)(?: stale=(?<stale>.+@(?:[0-9a-f]{12}|absent)|unchecked))? -->$/
 const FACT_SOURCE_RE = /^(?<form>blob|record):(?<ref>.+)@(?<sha>[0-9a-f]{12})(?::[0-9]+-[0-9]+)?$/
 // TOOL-dBoundRoles-46 S1 - the typed inputs: `handoff.py`'s `INPUT_NAMES` less its `PATH_INPUTS`, which this
 // set equals, spelled again since a kit imports no sibling kit. A typed value is authored text, not handed
@@ -355,6 +357,9 @@ function deriveBlobId(buf) {
 // repo-relative path from the checkout root; a `cmd:` key is covered by the task-sha and not re-run.
 // null when every key holds, else the refusal naming the key, both blobs and the re-render. Only the lines
 // `readUnfencedLines` yields are read, so a fact line quoted inside handed content is content (TOOL-dBoundRoles-38 S4).
+// A fact whose `stale=` names its own source, which only a carried repair's does (TOOL-dFurnishedOrders-14 S6), moved
+// before the render and says so: it is held to the blob that mark names, `absent` where no source reads, so an open
+// repair does not refuse every spawn and a source that moved again after the render still does.
 function checkFactKeys(section, root) {
   const fs = require('fs')
   const { renderMessage } = loadMessages()
@@ -375,7 +380,9 @@ function checkFactKeys(section, root) {
     } else {
       try { now = deriveBlobId(fs.readFileSync(path.join(root, ...g.ref.split('/')))) } catch { now = renderMessage('hooks.spawn-guard.role-handoff.fact-no-file', {}, __dirname) }
     }
-    if (now !== g.sha) return renderMessage('hooks.spawn-guard.role-handoff.fact-cut', { key: f.groups.key, sha: g.sha, now }, __dirname)
+    const mark = /^(.+)@([^@]+)$/.exec(f.groups.stale || '')
+    const sha = mark && mark[1] === g.ref ? mark[2] : g.sha
+    if ((/^[0-9a-f]{12}$/.test(now) ? now : 'absent') !== sha) return renderMessage('hooks.spawn-guard.role-handoff.fact-cut', { key: f.groups.key, sha, now }, __dirname)
   }
   return null
 }
@@ -1110,8 +1117,10 @@ function main() {
 }
 // TOOL-dBoundRoles-25 S4 - THE PACK'S EXPORTS, each read by the roles kit alone: rule 8's resolver and check, for
 // that kit's adopter suite (arm 20) and a probe of the rule alone, and rule 6's typed inputs and prompts.author
-// reader, for this kit's suite. `main()` runs only when this file is the entry point, so requiring it judges nothing.
-module.exports = { resolveModelProfile, checkEffortLevel, TYPED_INPUTS, resolvePromptsAuthor, checkHarnessLanded, readHarnessBlobs }
+// reader, for this kit's suite. TOOL-dFurnishedOrders-14 S5: the blob derivation, the fact grammar and the hooks kit's
+// loader, for `answered-calls.js` beside this file, and the re-cut, for the adopter suite's arm over a carried repair.
+// `main()` runs only when this file is the entry point, so requiring it judges nothing.
+module.exports = { resolveModelProfile, checkEffortLevel, TYPED_INPUTS, resolvePromptsAuthor, checkHarnessLanded, readHarnessBlobs, deriveBlobId, FACT_RE, loadScratchGuard, checkFactKeys }
 if (require.main === module) main()
 
 // TOOL-dGroundRules-61 S1 — the settings layers rule 7 reads, highest precedence first: the local file

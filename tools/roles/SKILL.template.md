@@ -105,6 +105,9 @@ follow it instead.
   `job` and no `spawn`, render the role yourself and spawn that:
   `python {{KIT_DIR}}/handoff.py render --role <role> --build <slug> --unit <id> --input <key>=<value> --framed-by <the prompt writer's agent id> --part pointer`
   This render reads the prompt writer's return from its transcript, so you retype none of it.
+  Several tasks of one role at one item take one prompt-writer call while `prompts.batch` is `per-batch`, its
+  default: give the first line `--item <tag>`, one `--unit <id>` per unit and no `--input spec=`, spawn it once, then
+  run the second line once per unit with that one agent id. Under `per-task` each unit takes its own calls.
   Under `requesting-worker-rendered` that line alone, with no `--framed-by`, is the spawn.
   Each `Agent` call also carries `effort`: its role's value in the JSON
   `handoff.py role-efforts --model <id>` prints, on every direct spawn and for any model.

@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-5 — each role's trust profile and context temperature declared and rendered
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 2 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-6 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 2 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0196@f158a89c whole
 **Carries:** node:policy-key.roles.trust
@@ -15,11 +15,28 @@
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-build-TOOL-dFurnishedOrders-5-deviation-51.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-5-deviation-51.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-5-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-5-1-acceptance-ledger.md) | journal | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-5-deviation-623.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-5-deviation-623.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-5-deviation-624.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-5-deviation-624.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-5-deviation-625.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-5-deviation-625.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-5-deviation-626.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-5-deviation-626.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-5-deviation-627.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-5-deviation-627.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-5-red-fix-3.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-5-red-fix-3.md) | red-fix | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-5-widen-2.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-5-widen-2.md) | widen | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-5-deviation-892.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-5-deviation-892.md) | deviation | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-73-2-seen-red.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-2-seen-red.md) | log | TOOL-dFurnishedOrders-73 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-46 |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-fix-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-fix-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-58 |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-5-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-5-1-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-5-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-5-2-spec-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-5-3-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-5-3-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-5-4-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-5-4-spec-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-5-fold.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-5-fold.md) | research | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-5-forkfold-brief.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-5-forkfold-brief.md) | research | TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-15 |
 | [2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-16 |
+| [2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md) | diff-review | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 TOOL-dFurnishedOrders-63 |
 
 <!-- /gen:spec-records -->
 
@@ -67,13 +84,15 @@ stages to what `roles.verifier-context` allows.
 - **S5** — The verifier stages held to the key. `tools/workflows/tier2-review.template.js` gains the
   token `{{VERIFIER_CONTEXT}}`, rendered by the review-harness kit's renderer from
   `policy.py get roles.verifier-context --rev HEAD`, the read and the refusal it already makes for
-  `{{FANOUT_CAP}}` (`tools/workflows/check-protocol-parity.test.sh:541-564`); `tools/workflows/kit.toml`'s
-  `tier2-review.template.js` row lists the token. Under `cold` every finder and skeptic brief omits the
-  author's reasoning, the instruction to read the range's commit messages
-  (`tools/workflows/tier2-review.template.js:1126`), and carries one line `VERIFIER CONTEXT: cold —
+  `{{FANOUT_CAP}}` (`tools/workflows/check-protocol-parity.test.sh#read_policy_token`);
+  `tools/workflows/kit.toml`'s `tier2-review.template.js` row lists the token. In a diff review under
+  `cold` every finder and skeptic brief omits the author's reasoning, the instruction to read the
+  range's commit messages (`tools/workflows/tier2-review.template.js#renderIntent`), and carries one
+  line `VERIFIER CONTEXT: cold —
   the artifact, the criterion and the claim; the author's commit messages are withheld
-  (roles.verifier-context)`. Under `warm` the brief is today's. A rendered value outside `cold` and
-  `warm` throws at load, naming the token. Observed by AC6 and AC7.
+  (roles.verifier-context)`, its text a prompt unit (§4 "### The verifier stage"). Under `warm` the
+  brief orders that read and carries no context line. A spec audit's prompts are the same under both. A
+  rendered value outside `cold` and `warm` throws at load, naming the token. Observed by AC6 and AC7.
 - **S6** — The kit's text: `tools/roles/README.md`'s field table and render section, `help/roles.md`'s
   "What each agent line tells you", and `tools/workflows/README.md`'s token paragraph name `verifies`,
   the `## Trust` block and the two keys. Observed by AC8.
@@ -116,7 +135,10 @@ each red of the verdict.
 | every other role | `none` | a producer acts on what it is handed |
 
 The pass writes the value into every role file present then, TOOL-dBoundRoles-1's new roles among
-them.
+them. A role the loop kit's factory writes carries `verifies: none` until its author says otherwise
+(`tools/loop/factories.py#write_role`), since a role file without the field is an R2 defect; the
+factory's fixture ceiling rises by the block's size, and the fixture role rows of `factories.py` and
+`tools/loop/loop_items.py` carry the field.
 
 ### The block
 
@@ -150,12 +172,29 @@ The lines are the design's own sentences (`layer-roles.md:263-289`, v2:847), so 
 and never a summary of it. The block is rendered from fields and keys, so the base-body prohibition arm
 of TOOL-dBoundRoles-2 S3 does not grade it.
 
+`tools/roles/render_agents.py#run_mode` keeps the run's own mode in one name and the
+`instructions.slices` value in another, so `--check` writes nothing and exits 1 on an agent file that
+drifted from its render. TOOL-dFurnishedOrders-8 had assigned the slices value to the name holding the
+mode, so every `--check` ran as `--write` and exited 0.
+
 ### The verifier stage
 
 `tier2-review`'s finders and skeptics are its verifier stages; the synthesis judges no subject. Cold
-withholds the one carrier of the author's reasoning the brief holds today, the commit-message read in
-`renderIntent` for a diff review (`tier2-review.template.js:1114-1128`); a spec audit's brief carries
-none, so cold changes no spec-audit prompt. `context`, `specs`, `byDesign` and `priorFindings` stay:
+withholds the one carrier of the author's reasoning, the commit-message read in
+`tools/workflows/tier2-review.template.js#renderIntent` for a diff review. The `intent` lens's brief in
+`tools/workflows/lenses.toml` gave the same order; it now reads what the `INTENT` block names, so
+`renderIntent` is the one carrier under either value, and `REVIEW_SHAPE` moves to `lenses5-r5`, so no
+lens file written under the old brief is reused. A spec audit is handed no commit messages, so the
+context line and the review key's `verifierContext` field are written on the diff kind only, under
+`cold`, and cold changes no spec-audit prompt.
+
+The cold line's text is the unit `unit.harness.tier2-review.verifier-cold.p1` in
+`tools/workflows/instructions.toml`, selected by the `harness.tier2-review.verifier-cold` section of
+`tools/playbook/templates/harness-prompt.template.md` and rendered into the template's `PROMPTS`
+region by `tools/playbook/render_playbook.py#run_messages_scope`; a hand edit of that region is
+overwritten by the next render.
+
+`context`, `specs`, `byDesign` and `priorFindings` stay:
 they are the caller's statement of the criterion and the claims, never the author's packet (§8 F2).
 
 ### Data model
@@ -186,7 +225,9 @@ The index entry shows the added key beside two existing ones; its other keys are
 
 Minted: the `verifies` front-matter key and index field; `VERIFY_CLASSES` and its members `subject`,
 `claim`, `verdict`; `render_trust_block`; the `## Trust` heading and its lines; the
-`{{VERIFIER_CONTEXT}}` token and the `VERIFIER CONTEXT:` brief line. `python tools/lexicon/lexicon.py
+`{{VERIFIER_CONTEXT}}` token and the `VERIFIER CONTEXT:` brief line, with its unit
+`unit.harness.tier2-review.verifier-cold.p1` and its harness-prompt section; the review key's
+`verifierContext` field. `python tools/lexicon/lexicon.py
 --suggest render_trust_block --as py.function` answered OK.
 
 ### Migration
@@ -197,7 +238,7 @@ file without it is an R2 defect naming the file. A repository's own role is no r
 TOOL-dBoundRoles-20 built it, it is an overlay `[[role]]` row graded by
 `tools/roles/role-row-schema.toml`, so that row carries `verifies` under the row schema's new field
 and R2 grades the composed role as it grades gov's. The rendered `tier2-review.js` changes
-under `cold`, the default; an adopter that wants today's prompts sets `warm`.
+under `cold`, the default; an adopter that wants its reviewers to read the commit messages sets `warm`.
 
 ### Rollout
 
@@ -217,12 +258,17 @@ the pass, by TOOL-dBoundRoles-15 §4 "Pricing"'s rule, so the authored body gain
 - `tools/roles/adopt-roles.test.sh`
 - `tools/workflows/tier2-review.template.js`
 - `tools/workflows/tier2-review.js` (its render)
+- `tools/workflows/instructions.toml` (the cold line's unit)
+- `tools/workflows/lenses.toml` (the `intent` lens's brief)
+- `tools/playbook/templates/harness-prompt.template.md` (the section selecting that unit)
 - `tools/workflows/check-protocol-parity.test.sh` (the renderer's second token)
 - `tools/workflows/kit.toml`
 - `tools/workflows/tier2-review.test.sh`
 - `tools/workflows/README.md`
 - `.claude/agents/` and `.claude/roles.json` (renders, by `render_agents.py --write`)
 - `help/roles.md`
+- `tools/loop/factories.py` (a new role's `verifies`, the fixture ceiling and the fixture role)
+- `tools/loop/loop_items.py` (the fixture role row)
 
 ### Alternatives rejected
 
@@ -288,7 +334,7 @@ the pass, by TOOL-dBoundRoles-15 §4 "Pricing"'s rule, so the authored body gain
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `policy fixtures` · `tier2-review self-test` · `verifier fan-out self-test` · `review-join self-test` · `unattended-build self-test` · `review-protocol parity (kit vs dogfood)` · `workflow script syntax` · `check-wiring self-test` · `lexicon naming predicates` · `spawn-guard self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `policy fixtures` · `tier2-review self-test` · `verifier fan-out self-test` · `review-join self-test` · `unattended-build self-test` · `review-protocol parity (kit vs dogfood)` · `govkit selftest` · `workflow script syntax` · `check-wiring self-test` · `lexicon naming predicates` · `spawn-guard self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC2 AC3 AC4 · a scratch role with `verifies: none, subject` and a policy file setting both keys, staged by rendering a producer with a context line · none
 New arm: tools/workflows/tier2-review.test.sh · covers AC6 AC7 · the stub-agent run under `cold` and `warm`, staged by leaving the commit-message line in the cold brief · none
@@ -332,8 +378,9 @@ New arm: tools/workflows/check-protocol-parity.test.sh · covers AC7 · the rend
   states its `verifies` and no row patches a gov role's; (b) `widens = "add"`: a repository may add a
   class to a gov role, turning a producer into a verifier. (b) lets an overlay change which reads
   TOOL-dFurnishedOrders-6's hook leaves unanswered, which no clause asks. Recommended: (a), the
-  grammar's default and the narrowest grant. OPEN (2026-12-03, the owner's): S1 and §4 "Data model"
-  are written to (a) until it is answered.
+  grammar's default and the narrowest grant. RESOLVED (agent, 2026-12-22, delegated): (a), rung 3, the
+  survivor once veto 3 ranks (b) last: the row grammar's default and the narrowest grant, and no clause
+  asks for the wider one. S1 and §4 "Data model" are written to it. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -345,15 +392,18 @@ New arm: tools/workflows/check-protocol-parity.test.sh · covers AC7 · the rend
   with `with_default=True` (TOOL-dBoundRoles-21 S1, TOOL-dBoundRoles-43 S21), and the typed `keyed` and
   `cold` stay only as the no-policy-kit fallback, with its note; nothing else moved.
 - rev-4 · 2026-12-03 · §2 S1 S2 S3 S4, §3 Edges, §4 Data model, Migration and Files touched, §7, §8 F5 F6, §10 · S1 adds the matching `verifies` row to `tools/roles/role-row-schema.toml`, which Files touched gains, and its fixed-or-widening class is the open fork F6; the Migration sentence names the overlay `[[role]]` row; `render_role`, `render_role_fields`, `render_agent_file`, `render_handoff` and `render_roles_index` are cited by symbol and `## Trust` sits after `render_role_fields`' output; F5 and the Edges line state the parents as built; the leg line gains `spawn-guard self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 11, 12, 13, 14.
+- rev-5 · 2026-12-22 · §7, §8 F6 · F6 resolved to (a), `verifies` fixed with no `widens`, as S1 and §4 "Data model" already say; the leg line gains `govkit selftest`, whose guard `tools/workflows/check-protocol-parity.test.sh` trips, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-5-forkfold-brief, item 1.
+- rev-6 · 2026-12-22 · §2 S5, §4 The values, The block, The verifier stage, Inventory, Migration and Files touched, §10 · folds five deviation records of the built unit: `2026-12-22-build-TOOL-dFurnishedOrders-5-deviation-623` (the intent lens's brief reads the `INTENT` block, `REVIEW_SHAPE` at r5), `2026-12-22-build-TOOL-dFurnishedOrders-5-deviation-624` (the cold line a prompt unit, the moved line citations now by symbol), `2026-12-22-build-TOOL-dFurnishedOrders-5-deviation-625` (the loop kit's role factory and fixtures carry `verifies`), `2026-12-22-build-TOOL-dFurnishedOrders-5-deviation-626` (the context line and the key field on a diff review alone) and `2026-12-22-build-TOOL-dFurnishedOrders-5-deviation-627` (`render_agents.py --check` writes nothing again).
 
 ## 10. Reuse audit
 
 The seams extended: `tools/roles/roles_lib.py#render_role`, which composes the field blocks through
 `tools/roles/roles_lib.py#render_role_fields` (TOOL-dBoundRoles-2 S6) and appends `## Trust` after
 them; `tools/roles/render_agents.py#render_roles_index`, the one writer of the index hooks read; the review-harness
-renderer's policy read for `{{FANOUT_CAP}}` (`tools/workflows/check-protocol-parity.test.sh:541-564`),
-whose second token this is; `renderBrief` and `renderIntent`
-(`tools/workflows/tier2-review.template.js:1114-1164`), the one brief every finder and skeptic opens
+renderer's policy read for `{{FANOUT_CAP}}`
+(`tools/workflows/check-protocol-parity.test.sh#read_policy_token`), whose second token this is;
+`tools/workflows/tier2-review.template.js#renderBrief` and
+`tools/workflows/tier2-review.template.js#renderIntent`, the one brief every finder and skeptic opens
 with. `python tools/codebase-map/reuse_lookup.py "declare which inputs a role verifies and keep the
 author's reasoning out of a verifier's packet"` returned name-stem candidates only (`declares`,
 `RolesError`, `load_roles`, `render_role`), none of them a trust or packet seam, as scout A found;
