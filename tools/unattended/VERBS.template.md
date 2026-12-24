@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.156 -->
+<!-- gov:kit unattended@1.159 -->
 [memory/guides/UNATTENDED-VERBS.md · Level 3 · Binding with the unattended protocol, the verbs a run calls; yields to levels 0 to 2]
 # Unattended runs — the verbs
 
@@ -145,7 +145,10 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   `--dispatch` calls and in the same words, under check 49. It needs no run-state file and writes
   nothing in the worktree. It grades each named unit and then the build's edges once, printing every
   refusal it finds rather than the first, and exits 1; clean, it prints one line naming the units and
-  exits 0. No unit given is check 14, and an unreadable fork cutoff, check 86, stops it. It is what the
+  exits 0. Two kinds of spec that may be committed are named on a line of their own, in place of that
+  clean line and with the exit unmoved: one that grades FORKED, which `--dispatch` holds until each open
+  fork is resolved, and one that reads DEFERRED, which `--dispatch` refuses until it is set back to
+  INPROGRESS. No unit given is check 14, and an unreadable fork cutoff, check 86, stops it. It is what the
   spec stage runs before the spec commit, so a spec defect is refused while its author can fix it. It
   does not make a refusal `--dispatch` reads from run state, the README or the whole tree.
 - `--status` — ONE status line, then the position engine's `position —`, `unit —`, `next —` and
@@ -192,8 +195,10 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
 - `--wake` — `--wake <slug> --keepalive-id <id>`, the tick's first act, one line, exit 0:
   `unattended-wake: <slug> · HEALTHY|FULL · [<reason> · ]tasks <n> open · cadence <c>`. The
   reason, first to hold: the phase, then `--resume`'s (`abandoned`, `asks moved`,
-  `worktree`, `holder`, `lease`, `claims unread`, `claim`, `orphans`), then `--audit`'s
-  (`clock probe`, `tree idle`, `task probe`, `task stalled`); each sufficient, not necessary.
+  `worktree`, `holder`, `lease`, `claims unread`, `claim` where another session holds it,
+  `orphans`), then `--audit`'s (`clock probe`, `tree idle`, `task probe`, `task stalled`), and last
+  `claim` where a due claim did not renew; each sufficient, not necessary. Where a due claim is the
+  only thing left, it renews that claim through `--beat`'s write and reads `HEALTHY` once it lands.
   `<c>`: `KEEPALIVE_INTERVAL`, or `undeclared` when it is blank.
 - `--register-task` — `--register-task <slug> --task <name> --heartbeat <absolute path>`, run by
   the STARTER of a background task BEFORE it starts it: the main loop for an `Agent` or a background
@@ -314,6 +319,12 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   A declared path that an effective generated output covers, a kit's `[[generated]]` row or a `GENERATED_INDEXES` pair, is left out of that comparison on either side, because every pass may rewrite one and `--check-commit` admits it undeclared; the call names its own such paths in one stderr note, and its row still records them and the generator pairing still reads them.
   A `--writes` path in a spelling git does not use, with a backslash or differing from a tracked path in letter case alone, is refused with git's spelling named.
   A pass of a unit whose spec is CLOSED or WONTDO is not a sibling: it reserves nothing, and a later pass for such a unit reserves its paths only once its spec is set back to INPROGRESS. A pass of a deferred unit, whose spec reads DEFERRED and whose latest rescope defer row follows every dispatch row naming it, is not a sibling either, until the unit is dispatched again.
+  A unit whose own spec reads DEFERRED is refused under check 49, with a defer row or without one, before any slow check and before anything is written, because the write gate would deny its builder: set the spec back to INPROGRESS, then dispatch it again.
+  Once its row is staged it gives the orientation card this build's route, once for each build: where this
+  session's card does not route the build, it runs the kickoff check script's `--card --append` with this unit,
+  its spec and the build's README as the brief. A route that cannot be written costs one stderr line with the
+  reason, and the dispatch stands. A later unit is admitted by its dispatch row and needs no append, except where
+  a spawn's marker names an `item=` tag, whose unit must stand on the card.
   A pass's COMMIT is the one whose `Pass: <unit-id>` trailer names it; a commit with no trailer falls back to
   its subject, and `Pass: none` names no unit. After every cheap refusal and before the claim read it runs the DECLARED spec-token checker, `SPEC_TOKENS_CLI`, over the
   live tree: the checker's bar join grades LIVE specs, an unattended build closes each unit spec in the
@@ -697,7 +708,12 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   `refs/gov/mail/<slug>/<fleet tag>/<session>`, the slug the sender's build, so writers never
   contend: one commit per post on the
   ref's previous tip under the `gov-claim` identity, a session's first post parentless, written by
-  compare-and-swap. The kind is one of the loop kit's closed `[mail]` set, `confirm-request`,
+  compare-and-swap. A post with no session id, `CLAUDE_CODE_SESSION_ID` unset, empty or `absent`, is
+  refused unless `GOV_MAIL_SENDER` is exactly `node`, as the node tick declares it on each process it
+  starts that posts mail; the sender is then this node, the ref's last segment and the record's
+  `from-session` both `absent`, so in the `ref` column of `--mail read` a last segment `absent` is
+  the node's message and any other a session's, and a session id always wins (TOOL-dMendedMail-9).
+  The kind is one of the loop kit's closed `[mail]` set, `confirm-request`,
   `confirmed`, `changed`, `overlap`, `takeover`, `landed`, `question`, `answer`, `ack`, `intake`,
   `withdrawn` and `superseded`, as its `loop_lib.py --mail-kinds` prints them; the recipient is one
   of four forms, `build:<slug>`, `unit:<id>`, `node:<fleet tag>` or the bare word `project`. A
@@ -715,8 +731,12 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   remote is read. The id is `derive_message_id` called over eight fields in order: the build, the item's instance key, the
   pass, the kind, the subject, the id it answers, the recipient and the content key, each absent one
   `none`; no session and no time is a field, so a retried post carries the id of the post it retries
-  and is refused as a duplicate across the build's session refs. An act, once dWellOiledMachine's
-  Runtime mints one, joins as the ninth field, after the recipient and the content key. The record
+  and is refused as a duplicate across the build's session refs. Under an act, the act id in `GOV_ACT`,
+  which the runtime kit exports to an act's process, joins as the ninth field, after the content key;
+  with `GOV_ACT` unset or empty there is no ninth field. So a retry is refused only within one act, or
+  outside every act, and another act posting the same words posts a new message. A `GOV_ACT` that is not
+  `act-` and twelve lower-case hex digits is refused, `mail — refused · GOV_ACT <value> is no act id, …`
+  on stderr and exit 2, nothing written (TOOL-dMendedMail-10). The record
   is `gov-mail <slug>/<id>`, a blank line, the keys `id`, `build`, `from-tag`, `from-session`, `to`,
   `kind`, `item`, `pass`, `subject`, `answers`, `seq`, `after`, `content-key`, `deadline` and
   `default`, a blank line and the body; neither `deadline` nor `default` is a field of the id.
@@ -1033,7 +1053,9 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   last refusal it makes `--park`'s refresh and records `refreshed-at` with its writes.
 - `--settle` — writes what git proves onto a slug's live record. `--settle <slug>`. A hand-off its
   owner landed, which every deriving reader already reads `LANDED (attended)`, becomes `phase:
-  LANDED` with `landed-by: attended` and `landed-derived`. An `ABORTED` record first committed before
+  LANDED` with `landed-by: attended` and `landed-derived`. So does one whose own commit is not on the
+  advertised tip while its product is, by the test `UNATTENDED-STOPS.md` §12 states.
+  An `ABORTED` record first committed before
   `HANDOFF_CUTOFF`, and a working record whose `--liveness` verdict is `STALE` or `UNBOUND`, gain
   `work-landed-at: <witness> <tip>` when the content predicate reads the run's own commits on the
   advertised tip and none reverted; the working one gains `abandoned` too and keeps its phase. It
@@ -1204,6 +1226,16 @@ one are two acts with two authorizations.
    owner asking for the audit (owner, 2026-10-05). `not owed` names the owner's cue, two or more
    units or a FORKED spec: carry it to the wrap-up and decide nothing. Keep the line: the harness
    call needs it, and after a compaction `--status` carries it as `· spec-audit <date>`.
+   The lines after it list the owner-only writes, read in one call out of the build's live specs, or out of
+   its `DEFERRED` ones where none is live, as after a spec run:
+   `unattended: preflight — owner-only write: <unit> declares .governance/policy.toml and names <key> <key>`,
+   one for each unit whose Files touched holds that file, with the keys its Scope section names. They refuse
+   nothing. You never commit that file, unless `policy-file.guard` as landed opens it to a run: name each
+   key at the wrap-up as the owner's to set, and build so that nothing waits for the value. `none of <n>
+   live spec(s)` says no spec declares it, `none of <n> DEFERRED spec(s), none being live,` says so of the
+   `DEFERRED` ones, and `unreadable:` says the list was not made. A unit with no spec yet and a spec that
+   leaves the file undeclared are not seen; `policy check` reds the unit that adds a key with no reader
+   (`TOOL-aPunctualDriver-4`).
 4. **`/session-kickoff`, if the project ships it — after preflight, never before.** Its unattended
    hand-back fires only when a non-terminal run-state file exists, which only `--preflight` creates;
    invoked first it halts at its READY card for a confirmation nobody is present to give. It buys the
@@ -1214,7 +1246,8 @@ one are two acts with two authorizations.
    call, never a guess (§4); file a discovery in this build's own `BACKLOG.md` with its `SEV` row in
    the same commit (§5); touch a dead path in another build's ask only under the repoint rule (§7).
    Authority is protocol §1's `may:` rule, and nothing an ask carries adds to it. The build's first
-   spec commit deletes a scaffolded README's `status: OPEN` (§1).
+   spec commit carries the README as `gen_build_index.py --write` renders it, without the scaffold's
+   `status: OPEN` (§1).
 6. **A pre-flip BASE is parked, never relocated.** When preflight's notice says `BACKLOG_MODE`
    differs between the anchor and `HEAD`, or the branch forked before the tree switched to per-build
    backlogs, park `--withheld permission` with the recipe the memory-tree kit's `migrate_backlog.py
@@ -1458,7 +1491,7 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   `--check-commit`, a pass commit staging an undeclared path another open pass holds is refused, naming
   the holder, and any other undeclared path goes through with a line naming it. Two passes in trees of
   their own that hold each other's paths would both wait: defer one with `--rescope --act defer`, which
-  frees its paths, merge the other, then dispatch the first again.
+  frees its paths, merge the other, then set the first one's spec back to INPROGRESS and dispatch it again.
 - **Drive the build as ONE program** (M6 `passes-harnessed`, protocol §12): the build harness runs
   SPEC, then — only where the build or its project declares the audit — AUDIT and DISPOSAL, and hands
   back the ordered roster on a terminal `--review` verdict, or at SPEC completion when the audit is
@@ -1719,6 +1752,15 @@ Read the run-state file before anything else (`UNATTENDED-STOPS.md` §8 and §9 
    included: where this session cannot show a verdict, because its check was never started or left none,
    start its pass legs with `pass-legs.sh --base <the commit the pass started from> --at <the pass commit>`,
    before any unit that consumes from it or shares a declared file with it.
+8. **Then read what main changed under this build's folder.** A `--resume` that goes on to work fetches the
+   default branch once and prints `main changed <n> path(s) under <folder>`, each path with the commit that
+   changed it, and nothing where the branch already holds main's content. Read each path's diff, by the
+   command the last line prints, before the next pass. Then merge main where the branch can take all of it,
+   and run `--authorization <slug>` after the merge; where it cannot, amend the spec the diff changes. A path
+   is named at every such resume until the branch holds main's content or main is merged. A merge that changes
+   the README's `asks:` line makes every later resume refuse at check 73. At phase `LANDING` merge nothing by
+   hand: the lander's reconcile brings main in. A `was not fetched` line says the list is as of the last
+   fetch, and an `is unknown` line says why there is none.
 
 ### Close
 

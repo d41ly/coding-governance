@@ -4,16 +4,17 @@
 Derived, never authored: a build leaves this file when every one of its units reaches a
 terminal status. Nothing here is edited by hand.
 
-Dormant: no record dated within 21 days of 2026-12-24, the newest record date in this tree (aLighterUnit).
+Dormant: no record dated within 21 days of 2026-12-24, the newest record date in this tree (aBusyIdler).
 
 Landed-unclosed: the build's non-terminal units whose id tracked product source cites, by drift-audit's non_terminal_specs_cited_by_product_source join. A candidate to close, not a verdict.
 
 | Build | Status | Node | Opened | Streams | Ids (n) | Last record | Activity | Landed-unclosed |
 |---|---|---|---|---|---|---|---|---|
+| [aBusyIdler](builds/aBusyIdler/README.md) | OPEN | a | 2026-12-23 | tooling | 6 | 2026-12-24 | active | 0 |
 | [aDietedBar](builds/aDietedBar/README.md) | OPEN | a | 2026-12-02 | tooling | 4 | 2026-12-20 | active | 0 |
 | [aScoutedSeam](builds/aScoutedSeam/README.md) | SPECCED | a | 2026-10-11 | deployer+kickoff+tooling | 6 | 2026-12-13 | active | 0 |
 | [dCalibratedLens](builds/dCalibratedLens/README.md) | DEFERRED | d | 2026-10-21 | tooling | 57 | 2026-12-04 | active | 0 |
-| [dClosedLoop](builds/dClosedLoop/README.md) | INPROGRESS | d | 2026-10-14 | playbook+tooling | 47 | 2026-12-22 | active | 0 |
+| [dClosedLoop](builds/dClosedLoop/README.md) | INPROGRESS | d | 2026-10-14 | playbook+tooling | 47 | 2026-12-23 | active | 0 |
 | [dConvergedCharter](builds/dConvergedCharter/README.md) | DEFERRED | d | 2026-10-21 | playbook | 45 | 2026-12-04 | active | 0 |
 | [dDeclaredLoop](builds/dDeclaredLoop/README.md) | DEFERRED | d | 2026-10-21 | tooling | 124 | 2026-12-15 | active | 0 |
 | [dFurnishedOrders](builds/dFurnishedOrders/README.md) | DEFERRED | d | 2026-10-21 | tooling | 62 | 2026-12-04 | active | 0 |
@@ -21,6 +22,7 @@ Landed-unclosed: the build's non-terminal units whose id tracked product source 
 | [dMindYourWords](builds/dMindYourWords/README.md) | DEFERRED | d | 2026-10-21 | tooling | 52 | 2026-12-04 | active | 0 |
 | [dRankedPlan](builds/dRankedPlan/README.md) | DEFERRED | d | 2026-10-21 | tooling | 83 | 2026-12-04 | active | 0 |
 | [dScopedBuild](builds/dScopedBuild/README.md) | DEFERRED | d | 2026-10-21 | tooling | 43 | 2026-12-04 | active | 0 |
+| [dSettledAccounts](builds/dSettledAccounts/README.md) | OPEN | d | 2026-12-23 | deployer+playbook+tooling | 0 | 2026-12-23 | active | 0 |
 | [dShippedRelease](builds/dShippedRelease/README.md) | DEFERRED | d | 2026-10-21 | deployer | 145 | 2026-12-04 | active | 0 |
 | [dTendedCadence](builds/dTendedCadence/README.md) | DEFERRED | d | 2026-10-21 | tooling | 74 | 2026-12-04 | active | 0 |
 | [dTotalRecall](builds/dTotalRecall/README.md) | DEFERRED | d | 2026-10-21 | tooling | 128 | 2026-12-04 | active | 0 |
@@ -52,9 +54,3 @@ Landed-unclosed: the build's non-terminal units whose id tracked product source 
 | [dRetiredFork](builds/dRetiredFork/README.md) | DEFERRED | d | 2026-09-02 | deployer+tooling | 56 | 2026-09-03 | dormant | 0 |
 | [dSafePassage](builds/dSafePassage/README.md) | DEFERRED | d | 2026-10-21 | tooling | 104 | 2026-11-02 | dormant | 0 |
 | [dScaffoldedMirror](builds/dScaffoldedMirror/README.md) | DEFERRED | d | 2026-08-24 | tooling | 22 | 2026-08-25 | dormant | 0 |
-
-## Open BLOCKER asks
-
-- [TOOL-aBriskPreflight-18](builds/aBriskPreflight/BACKLOG.md) · aBriskPreflight · inherited red: leg playbook render wiring red at 37200355, older than…
-- [TOOL-dEasedEffort-3](builds/dEasedEffort/BACKLOG.md) · dEasedEffort · inherited red: leg recall floor arms red at 529b98a4, older than the…
-- [TOOL-dOwnedPocket-3](builds/dOwnedPocket/BACKLOG.md) · dOwnedPocket · inherited red: leg product-test contract (tests.product) red at…

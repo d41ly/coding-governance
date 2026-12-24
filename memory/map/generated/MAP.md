@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 209 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 211 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -398,6 +398,7 @@ Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · 
 | `absence-assertion-over-whole-file-text.md` | baseline |
 | `absence-read-from-one-of-several-homes.md` | build-method |
 | `adopter-migration-sweep.md` | review-harnesses |
+| `advisory-line-no-caller-relays.md` | memory-tree-hygiene |
 | `agent-output-interpolated-into-an-instruction.md` | unattended |
 | `allocation-knob-without-a-ceiling.md` | run-gates-turnstile |
 | `allowlist-narrower-than-the-root-it-guards.md` | agent-cap |
@@ -556,6 +557,7 @@ Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · 
 | `staged-break-substitutes-a-synthetic-value.md` | unattended |
 | `status-set-in-a-subshell.md` | unattended |
 | `step-depends-on-a-later-build.md` | build-method |
+| `stray-spacing-edit-rides-along.md` | memory-tree-hygiene |
 | `structured-record-split-on-whitespace.md` | unattended |
 | `subagent-scratch-overwrites-the-parents-files.md` | build-method |
 | `subprocess-resolves-a-different-shell.md` | baseline |

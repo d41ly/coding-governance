@@ -79,7 +79,7 @@ ids PLAY-dClosedLoop-1003 PLAY-dClosedLoop-1004 PLAY-dClosedLoop-1005 TOOL-dClos
 | [TOOL-dClosedLoop-1 — the chain-packet door's carries pin moves to the batched carries blob](spec/2026-12-21-spec-TOOL-dClosedLoop-1.md) | — | 1 | CLOSED | rev-1 | 2026-12-21 |
 <!-- /gen:build-units -->
 
-Records: 630 bound to this build, across 4 record folder(s).
+Records: 631 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -109,8 +109,8 @@ Ids whose spec moved past its audited revision: none — 0 of 4 unit id(s) carry
 | override | `2026-12-04-build-PLAY-dClosedLoop-1-override-3.md`, `2026-12-04-build-PLAY-dClosedLoop-1-override-2.md` and 1 more under build/ |
 | red-fix | `2026-12-21-build-PLAY-dClosedLoop-40-red-fix-1.md` |
 | widen | `2026-12-22-build-TOOL-dClosedLoop-1-widen-2.md`, `2026-12-21-build-PLAY-dClosedLoop-40-widen-1.md` |
-| research | `2026-12-04-build-PLAY-dClosedLoop-1-askfold.md`, `2026-10-21-build-PLAY-dClosedLoop-1-phase0-decisions.md` and 368 more under build/ |
+| research | `2026-12-23-build-PLAY-dClosedLoop-1-instrument-pins.md`, `2026-12-04-build-PLAY-dClosedLoop-1-askfold.md` and 369 more under build/ |
 | logs | `2026-10-21-build-PLAY-dClosedLoop-1-agent-ledger.md` |
-| open asks | `BACKLOG.md`, 25 open |
+| open asks | `BACKLOG.md`, 24 open |
 | card ref | `refs/gov/builds/dClosedLoop/card` |
 <!-- /gen:build-routes -->

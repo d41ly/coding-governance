@@ -1,4 +1,4 @@
-<!-- gov:kit roles@1.34 -->
+<!-- gov:kit roles@1.36 -->
 # roles — the role catalogue: one agent definition per role, the workflow table, and the checker
 
 A governed session runs its LLM work through twelve declared WORKFLOWS — `orient`, `research`, `reuse`,
@@ -299,7 +299,10 @@ example key belongs in a fence, and so the upstream rows, inside their fence, ar
 closing backtick is not on its line.
 
 The file is written under the build's `prompts/` folder as
-`<date>-prompt-<id>-<n>-<role without gov->.md`, and its `gov:handoff` marker line carries a hash of
+`<date>-prompt-<id>-<n>-<role without gov->.md`, `<n>` one above the highest that date and id use there. The file is
+created only where none stands: when another render took the name first, `render` and `frame` render again under the
+next number, so two started together leave two files (TOOL-aSharpLatch-2, `handoff.write_prompt_file`). A path given
+with `--out` is overwritten. The file's `gov:handoff` marker line carries a hash of
 each section: `<!-- gov:handoff role=<slot> build=<slug> unit=<id|-> item=<item.step.name|-> path=<rel>
 role-sha=<12hex> task-sha=<12hex> -->`. `item=` names the item the work order was cut for, the
 `--item <tag>` flag's value or `-` without it; a tag outside `item.<step>.<name>` refuses with exit 1

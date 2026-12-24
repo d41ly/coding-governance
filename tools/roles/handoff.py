@@ -69,7 +69,8 @@ Where the playbook kit's document registry reads, each block sits in the envelop
 level 5; first under `## Task` the practices block at level 0, doc `<charter>#practices-at-<step>` and the
 charter row's direction; then the rest of the task at level 6, doc the prompt file's path. With no playbook
 kit it renders unranked and prints one `envelope — unarmed` note; a registry that does not read refuses.
-It writes the file under the build's `prompts/` folder, printing its repo-relative path. `--part task` prints
+It writes the file under the build's `prompts/` folder, printing its repo-relative path; a derived name another
+render took first is rendered again under the next number (TOOL-aSharpLatch-2). `--part task` prints
 the marker line, a blank line and the `## Task` section instead; `--stdout` writes nothing and prints.
 `--part pointer` writes the file and prints the two lines a direct spawn passes as its prompt (TOOL-aCountedHours-25):
 the marker line and `render_pointer_prompt`'s line naming the file and where its task starts. With `--stdout`
@@ -890,10 +891,13 @@ def resolve_brief_record(prompts_dir, prompt_path):
 
 def derive_prompt_name(prompts_dir, date, unit_id, role, tail=""):
     """`<date>-prompt-<id>-<n>-<role without gov-><tail>.md`, `<n>` one above the highest that date
-    and id already use under the folder, by any role, so the derived path never overwrites a file."""
+    and id already use under the folder, by any role. Two renders at one moment derive one name, so it is
+    `write_prompt_file`'s exclusive open that keeps a file from being overwritten, not this number."""
     stem = "%s-prompt-%s-" % (date, unit_id)
-    seq_re = re.compile(re.escape(stem) + r"([0-9]+)-")
-    used = [int(m.group(1)) for p in prompts_dir.glob(stem + "*") if (m := seq_re.match(p.name))]
+    # in any letter case, as a Windows or macOS folder matches: a taken name left uncounted would be derived again for
+    # ever. The folder is listed whole, since `glob` minds the case on macOS
+    seq_re = re.compile(re.escape(stem) + r"([0-9]+)-", re.IGNORECASE)
+    used = [int(m.group(1)) for p in (prompts_dir.iterdir() if prompts_dir.is_dir() else ()) if (m := seq_re.match(p.name))]
     return "%s%d-%s%s.md" % (stem, max(used, default=0) + 1,
                              role[4:] if role.startswith("gov-") else role, tail)
 
@@ -1989,17 +1993,30 @@ def check_handoff(root, path):
     return not bad, bad or ["%s role-sha=%s task-sha=%s" % (rel, role_sha, task_sha), levels]
 
 
-def write_prompt_file(path, text, notes, name):
-    """The end of a render, `render`'s and `frame`'s: each of `notes`, then the spawn's `name` where it has one, on
-    stderr, then `text` written to `path`, its folder made; `path` None, `--stdout`'s, writes no file."""
+def write_prompt_file(render, name, mode):
+    """The end of a render, `render`'s and `frame`'s (TOOL-aSharpLatch-2): what `render(notes)` answered, `(path, text,
+    task)`, its text written to `path` opened with `mode`, the folder made; then each of `notes` and the spawn's `name`
+    where it has one, on stderr. `mode` is `x` for a derived name, `w` for `--out`'s and None for `--stdout`, which
+    writes no file. Where `x` finds the name taken the render runs again, since the path stands in the marker and in
+    the hashed task; the file that took it is on disk by then, so the next number is higher and the loop ends."""
+    while True:
+        notes = []
+        path, text, task = render(notes)
+        if mode is None:
+            break
+        path.parent.mkdir(exist_ok=True)   # outside the catch: `prompts` being a file raises the same error for ever
+        try:
+            fh = open(path, mode, encoding="utf-8", newline="\n")
+        except FileExistsError:
+            continue
+        with fh:
+            fh.write(text)
+        break
     for line in notes:
         print("handoff: note — %s" % line, file=sys.stderr)
     if name:
         print("handoff: description — %s" % name, file=sys.stderr)
-    if path is not None:
-        path.parent.mkdir(exist_ok=True)
-        with open(path, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(text)
+    return path, text, task
 
 
 def print_framed_spawn(root, memory_root, charter_path, path, text):
@@ -2037,13 +2054,13 @@ def print_framed_spawn(root, memory_root, charter_path, path, text):
     if dest.get("origin", "gov") != "gov":
         raise lib.RolesError("frame: no role '%s' with a body in the catalogue; render the prompt writer again with "
                              "--for <role>" % args["role"])
-    notes = []
-    out, shown, _task = render_handoff(root, memory_root, charter_path, args["role"], dest["keys"], slug, unit,
-                                       args.get("card"), args.get("input", {}), None, notes, "", args.get("upstream"),
-                                       item=args.get("item"), allowance=args.get("allowance", ()),
-                                       memory_reads=args.get("read", ()),
-                                       framed=(fields, lib.derive_answers_value(*work_order), None))
-    write_prompt_file(out, shown, notes, render_spawn_name(slug, unit, dest["keys"]["workflow"]))
+    _out, shown, _task = write_prompt_file(
+        lambda notes: render_handoff(root, memory_root, charter_path, args["role"], dest["keys"], slug, unit,
+                                     args.get("card"), args.get("input", {}), None, notes, "", args.get("upstream"),
+                                     item=args.get("item"), allowance=args.get("allowance", ()),
+                                     memory_reads=args.get("read", ()),
+                                     framed=(fields, lib.derive_answers_value(*work_order), None)),
+        render_spawn_name(slug, unit, dest["keys"]["workflow"]), "x")
     sys.stdout.buffer.write(render_pointer_prompt(shown).encode("utf-8"))
 
 
@@ -3613,14 +3630,14 @@ def main(argv):
                     "stand-in is not the owner's; the owner adds the TAB-separated row "
                     "'<date> owner <who> %s %s <reason>'" % (memory_root, lib.STAND_IN_WAIVER, a.role,
                                                                a.build, a.role, a.build)] + bad))
-        notes = []
-        path, text, task_part = render_handoff(root, memory_root, charter_path, a.role, keys, a.build,
-                                               a.unit, a.card, inputs, out, notes,
-                                               lib.STAND_IN_TAIL if a.stand_in else "", a.upstream, item=a.item,
-                                               allowance=a.allowance, for_role=a.for_role, framed_by=a.framed_by,
-                                               memory_reads=a.read)
-        write_prompt_file(None if a.stdout else path, text, notes,
-                          None if a.stand_in else render_spawn_name(a.build, a.unit, keys["workflow"]))
+        path, text, task_part = write_prompt_file(
+            lambda notes: render_handoff(root, memory_root, charter_path, a.role, keys, a.build,
+                                         a.unit, a.card, inputs, out, notes,
+                                         lib.STAND_IN_TAIL if a.stand_in else "", a.upstream, item=a.item,
+                                         allowance=a.allowance, for_role=a.for_role, framed_by=a.framed_by,
+                                         memory_reads=a.read),
+            None if a.stand_in else render_spawn_name(a.build, a.unit, keys["workflow"]),
+            None if a.stdout else "w" if out else "x")
     except ReadRefused as e:
         print("\n".join("handoff: " + ln for ln in str(e).split("\n")), file=sys.stderr)
         return 2

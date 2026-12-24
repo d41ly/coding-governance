@@ -5,7 +5,7 @@
  * `AskUserQuestion` call, or a `mcp__ccd_turn__wrap_up` call that asks (a non-empty `ask`, or
  * `blocked: true`), from the session holding a non-terminal run's lease.
  *
- * gov:kit runtime@1.3 — the runtime kit's marker, which `govkit selfcheck` pairs with the
+ * gov:kit runtime@1.5 — the runtime kit's marker, which `govkit selfcheck` pairs with the
  * `KIT_RUNTIME_VERSION` constant the kit's descriptor names in `version_from`.
  *
  * Contract: the spec for TOOL-aDeferredBar-3 under the build folder of that slug.

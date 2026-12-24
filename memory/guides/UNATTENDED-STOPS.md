@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.156 -->
+<!-- gov:kit unattended@1.159 -->
 [memory/guides/UNATTENDED-STOPS.md · Level 3 · Binding for an unattended run that stops without finishing; yields to levels 0 to 2]
 # The unattended stop contract — HELD, the hold codes and the lease
 
@@ -414,7 +414,9 @@ over a landed hand-off or an abandoned working record, and none over a legacy
 and never failing its verb. A `--settle` re-run over a record it already settled rewrites no record
 and retries that status write, only over a claim of the record's own lease still `held` or `live`,
 so a first write that did not complete is retried by running the verb again. The resume tick
-renews a `LIVE` run's claim through `--beat`, which writes only the none and `mine` rows.
+renews a `LIVE` run's claim through `--beat`, which writes only the none and `mine` rows, and the
+idle-wake's `--wake` renews a due claim through that same write, as its last act and only where
+nothing else needs the full tick.
 
 ## 8. The resume matrix
 
@@ -647,6 +649,18 @@ lease, an unanswered remote and an undecidable predicate; it STAGES the record a
 so the settle commit rides the next landing from that tree or a batched owner pass. A live `RUN.md`
 only: an archived record is immutable.
 
+**A hand-off whose product is on the tip, though the record's own commit is not, settles too.** A run
+that hands off after its product merge leaves the hand-off commit on its branch. `--settle` then writes
+the same facts, the record's own `witness` standing as the landing commit, where all three hold: the
+witness is on the advertised tip; no commit HEAD holds and the tip does not changes a path outside the
+build folder; and the content predicate below reads the run's work landed there. Anything else is refused
+with the reason. Until it is settled, every reader reads such a record as HELD.
+
+**An owed owner value is carried by an ask.** A value only the owner may write holds no landing. The run
+files an open ask that names the key, the file `.governance/policy.toml` and the command the owner runs at
+a terminal, `policy_edit.py set <key> <value>` of the loop kit. The key ships with its reader and its
+default, so the bar is green without the value. No run writes the value, and no red is waived for it.
+
 **Where an `ABORTED` run's work went is decided by CONTENT, never by witness ancestry.** `--abort`
 commits the record on top of its witness, so every record read from the tip has its witness there.
 Landed is all three: the witness is not an ancestor of the record's `base` and `base..witness` holds a
@@ -728,6 +742,21 @@ beside the bar's attribution.
   `--hold` with that code, condition and reason and `--reaped`. It refuses a dirty tree otherwise.
 - **Any other blocking red, or a moved tree:** UNMET with the attribution lines. That red is the
   run's, and so is every red on a bar whose diff edited its own grader (KF3).
+
+**A red that contention alone blocked is counted, and the count ends.** Such a bar, blocked only by legs
+that flaked or found no quiet host, is a lap (`TOOL-dMendedMail-15`). After one the record holds
+`gate-laps: <state> <n> <run id>@<base>/<restarts> · <leg> · <leg>`, the state the build's newest product
+commit and the base the newest commit of the default branch that HEAD held. Before each bar the item runs
+the run-gates kit's `verdict_flow.py laps`, which reads the limit, `flow.route-backs`, at R and prints
+`laps  <n> of <limit>  <state>`, then one `restart  <k> of <limit>  <leg>  <what changed>` line per leg
+where a merged grader change restarted a spent count. Once the laps pass the limit no bar starts: the item
+is UNMET, names the legs and files one HIGH ask per leg, `contention laps spent: leg <leg>`. A count that
+does not read starts no bar either. A records commit or a merge prepared again leaves the count as it was.
+Past the limit these are the ways out: a commit on the run's branch outside the memory root, which starts a
+new count; a change on the default branch, merged in, to the grader of every leg named, which starts a new
+count at most `flow.route-backs` times; the owner raising `flow.route-backs` on the default branch; or the
+run's own abort. A leg's grader is its manifest row, the directory of a script it runs, and each root file
+that script names: a fix merged from the default branch outside them starts no new count.
 
 **Every red that passes gets an owner on the record, and its age escalates it.** Once `ASKS_CMD` is
 declared, the item files one ask per red reading `pass`, an ENVIRONMENT one excepted because no commit at R

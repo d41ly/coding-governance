@@ -1,6 +1,6 @@
 export const meta = {
   name: 'tier2-review',
-  version: '1.79', // gov:kit tier2-review@1.79 // gov:kit review-harness@1.79 — BOTH ids: the
+  version: '1.81', // gov:kit tier2-review@1.81 // gov:kit review-harness@1.81 — BOTH ids: the
   // second is this entry's REGISTRY id, and without it a deployer grepping the id the
   // registry uses finds nothing. DEPL-dGaugedVintage-5. — engine identity (deployed verbatim; this field is the deployer's version marker)
   description:
@@ -632,7 +632,7 @@ const PROMPTS = {
     ]
   },
   "harness.tier2-review.probe-rest": {
-    "text": "4. Otherwise Read every file in it named find-<lens>.json or verify-batch-<n>.json. Return each find file's JSON in finds and each verify file's JSON in verifies, EXACTLY as it is on disk plus a name field holding its file name. Do not repair, complete or re-judge anything: a file that does not parse, or lacks a field the schema requires, is left out and its name listed in skipped.\n5. Whatever steps 3 and 4 found, Read {repo}/{manifest}, the leg manifest. When it parses as JSON whose top level is an array, return legs: the name field of every object in that array, in file order, and legCount: the number of elements of that array. When it is absent, does not parse, or its top level is not an array, leave both out.\nReturn JSON {commonDir, {shape}finds:[...], verifies:[...], skipped:[...], legs:[...], legCount}.\n{repo}\n{manifest}\n{shape}",
+    "text": "4. Otherwise Read every file in it named find-<lens>.json or verify-batch-<n>.json. Return each find file's JSON in finds and each verify file's JSON in verifies, EXACTLY as it is on disk plus a name field holding its file name. Do not repair, complete or re-judge anything: a file that does not parse, or lacks a field the schema requires, is left out and its name listed in skipped.\n5. Whatever steps 3 and 4 found, Read {repo}/{manifest}, the leg manifest. When it parses as JSON whose top level is an array, return legs: the name field of every object in that array, in file order, and legCount: the number of elements of that array. When it is absent, does not parse, or its top level is not an array, leave both out.\n6. Read the MEMORY_ROOT value in {repo}/.memory-tree.conf, without its quotes, and run `git -C \"{repo}\" ls-files -- \"<that value>/gotchas/\"`. Return classes: the file name without `.md` of every line ending in .md but INDEX.md, in order, and classCount: the number of those lines. No such line is classes: [] and classCount: 0. When the file or the value is missing, or the command fails, leave both out.\nReturn JSON {commonDir, {shape}finds:[...], verifies:[...], skipped:[...], legs:[...], legCount, classes:[...], classCount}.\n{repo}\n{manifest}\n{shape}",
     "slots": [
       "repo",
       "manifest",
@@ -788,6 +788,10 @@ const PROMPTS = {
     "slots": [
       "absence"
     ]
+  },
+  "harness.tier2-review.synth-classes-none": {
+    "text": "`Bug-class` records: the list of names on file did not arrive whole, so every new: disposition is refused.",
+    "slots": []
   },
   "harness.tier2-review.synth-confirmed": {
     "text": "`CONFIRMED` findings (survived an adversarial skeptic; the bracketed grade is BINDING):\n{confirmed-items}\n{unverified-block}",
@@ -3141,6 +3145,9 @@ const probe = await runWithRetries(
         // S31 - its members are untyped, so the harness's check below, not the schema, judges a non-string.
         legs: { type: 'array' },
         legCount: { type: 'integer' },
+        // TOOL-aSharpLatch-3 S1 - optional and untyped as `legs` is: the name of every tracked bug-class record.
+        classes: { type: 'array' },
+        classCount: { type: 'integer' },
         // Optional (spec F2): a probe that omits it reads as every subject UNCHECKED, never as none moved.
         ...(isSpec ? { blobs: { type: 'array', items: { type: 'object', required: ['path', 'now'], properties: { path: { type: 'string' }, now: { type: 'string' } } } } } : {}),
       },
@@ -3165,11 +3172,21 @@ if (!probeLive) log('WARNING: the resume probe died — nothing could be reused,
 // `legs` read no manifest, and then every `gate:` disposition is refused and the log and RUN INTEGRITY say so.
 // TOOL-dFairHearing-23 S31 - and the list is used WHOLE or not at all: empty, a length other than the probe's `legCount`,
 // a non-string, an empty string or a duplicate reads as no leg manifest, so a truncated list never stands as one.
-const probeLegs = probeLive && Array.isArray(probe.legs) ? probe.legs : []
-const legs = probeLegs.length && probeLegs.length === probe.legCount &&
-  probeLegs.every((x, i) => typeof x === 'string' && x && probeLegs.indexOf(x) === i) ? probeLegs.slice() : null
+// TOOL-aSharpLatch-3 S2 - the rule as one function, since the bug-class names below are judged by it too. It answers an
+// empty list as whole; a leg manifest with no leg is none, so `legs` alone reads that as null.
+function readWholeList(list, count) {
+  return Array.isArray(list) && list.length === count &&
+    list.every((x, i) => typeof x === 'string' && x && list.indexOf(x) === i) ? list.slice() : null
+}
+const wholeLegs = probeLive ? readWholeList(probe.legs, probe.legCount) : null
+const legs = wholeLegs && wholeLegs.length ? wholeLegs : null
 log(legs ? `leg manifest: ${legs.length} leg name(s) read from ${gateManifest}`
   : `WARNING: no leg manifest was read from ${gateManifest} — every gate: disposition is refused`)
+// TOOL-aSharpLatch-3 S2/S5 - the name of every bug-class record on file, or null where the list did not arrive whole. An
+// empty list is a folder with no record. HONEST LIMIT: a list and a count that are wrong together pass.
+const classesOnFile = probeLive ? readWholeList(probe.classes, probe.classCount) : null
+log(classesOnFile ? `bug-class records: ${classesOnFile.length} name(s) on file`
+  : 'WARNING: the list of bug-class names on file did not arrive whole — every new: disposition is refused')
 // TOOL-aEvidencedLens-4 S4/S6 - the move check's judging half. A subject is MOVED when the probe read a
 // 40-hex hash that does not begin with the pinned blob, and UNCHECKED when no usable hash came back: a
 // dead probe, a missing `blobs` key or row, or an empty `now` never reads as "none moved".
@@ -3881,8 +3898,10 @@ function extractFindingClasses(claim, items) {
   }
   return names
 }
-// The class slugs the disposition check hands over: each slug-led item's, once, in item order. A `C<n>` is no class.
-const classSlugs = CHECKLIST_ITEMS.map(extractItemSlug).filter((s, i, all) => s && all.indexOf(s) === i)
+// The class slugs the disposition check hands over: each slug-led item's in item order, then every bug-class name on file
+// (TOOL-aSharpLatch-3 S3), each once. A `C<n>` is no class. RUN INTEGRITY counts the first group alone as handed.
+const handedSlugs = CHECKLIST_ITEMS.map(extractItemSlug).filter((s, i, all) => s && all.indexOf(s) === i)
+const classSlugs = handedSlugs.concat((classesOnFile || []).filter((s) => handedSlugs.indexOf(s) === -1))
 
 // TOOL-aSightedSkeptic-8 S3 - THE LEDGER, every finding and its verdict in id order, refuted ones
 // included: the only place a refuted finding reaches a record. Read through verdictById by the
@@ -4164,15 +4183,17 @@ const facts = [
     // TOOL-dFairHearing-7 S3 - what the twin blocks held, so a run that flagged nothing is told from one handed nothing.
     addressTwins === 'shown' ? renderHarnessPrompt('harness.tier2-review.synth-shown', { refuted: refuted.length, pairs: twinPairs.length }) : null,
     // TOOL-dFairHearing-8 S4-S6 - what the disposition check below is handed, on every run.
-    legs ? renderHarnessPrompt('harness.tier2-review.synth-legs-line', { unclassed: unclassed, slugs: classSlugs.length, legs: legs.length, manifest: gateManifest })
-      : renderHarnessPrompt('harness.tier2-review.synth-legs-line-none', { unclassed: unclassed, slugs: classSlugs.length, manifest: gateManifest }),
+    legs ? renderHarnessPrompt('harness.tier2-review.synth-legs-line', { unclassed: unclassed, slugs: handedSlugs.length, legs: legs.length, manifest: gateManifest })
+      : renderHarnessPrompt('harness.tier2-review.synth-legs-line-none', { unclassed: unclassed, slugs: handedSlugs.length, manifest: gateManifest }),
+    // TOOL-aSharpLatch-3 S5 - no whole list of names on file, so no `new:` is legal.
+    classesOnFile ? null : renderHarnessPrompt('harness.tier2-review.synth-classes-none', {}),
     // TOOL-dFairHearing-8 S6 - THE DISPOSITIONS, `review.report`'s grammar, the report step's to assign (spec section 8
     // F1). The harness checks what comes back against exactly what this block names.
     renderHarnessPrompt('harness.tier2-review.synth-dispositions', { 'class-slug': CLASS_SLUG,
       'unclassed-line': renderHarnessPrompt('harness.tier2-review.synth-unclassed', { unclassed: unclassed, rule: unclassed === 'refuse'
         ? renderHarnessPrompt('harness.tier2-review.unclassed-refuse', {}) : unclassed === 'reason'
           ? renderHarnessPrompt('harness.tier2-review.unclassed-reason', {}) : renderHarnessPrompt('harness.tier2-review.unclassed-owner', {}) }),
-      'slugs-line': classSlugs.length ? renderHarnessPrompt('harness.tier2-review.synth-slugs', { count: classSlugs.length, slugs: classSlugs.join(', ') })
+      'slugs-line': classSlugs.length ? renderHarnessPrompt('harness.tier2-review.synth-slugs', { count: classSlugs.length, slugs: classSlugs.map(renderPromptLine).join(', ') })
         : renderHarnessPrompt('harness.tier2-review.synth-slugs-none', {}),
       'legs-block': legs ? renderHarnessPrompt('harness.tier2-review.synth-legs', { count: legs.length, 'leg-lines': legs.map((x) => `  - ${renderPromptLine(x)}`).join('\n') })
         : renderHarnessPrompt('harness.tier2-review.synth-legs-none', { manifest: gateManifest }),
@@ -4388,8 +4409,9 @@ if (synth) {
 }
 
 // TOOL-dFairHearing-8 S7 - THE DISPOSITION CHECK, after the tally, over confirmed ids only. One disposition's fault,
-// '' when it is legal: `class:` a handed slug, `gate:` a handed leg name, `new:` a slug in the grammar that is no handed
-// slug, or `none` where `unclassed` admits it, with a non-empty reason.
+// '' when it is legal: `class:` a handed slug, `gate:` a handed leg name, `new:` a slug in the grammar that names no
+// bug-class record on file and no handed slug (TOOL-aSharpLatch-3 S4), or `none` where `unclassed` admits it, with a
+// non-empty reason.
 const NEW_SLUG = new RegExp('^' + CLASS_SLUG + '$')
 function checkDisposition(d) {
   const s = typeof d.disposition === 'string' ? d.disposition : ''
@@ -4405,6 +4427,8 @@ function checkDisposition(d) {
   if (form === 'gate') return !legs ? `is ${said}, and no leg manifest was read, so no gate: disposition is legal`
     : legs.indexOf(name) !== -1 ? '' : `is ${said}, and ${JSON.stringify(name)} is no leg of ${gateManifest}`
   if (form === 'new') return !NEW_SLUG.test(name) ? `is ${said}, and ${JSON.stringify(name)} is no slug matching ${CLASS_SLUG}`
+    : !classesOnFile ? `is ${said}, and the bug-class names on file did not arrive whole, so no new: disposition is legal`
+    : classesOnFile.indexOf(name) !== -1 ? `is ${said}, and the record ${name}.md exists, so the finding is an instance to add to that file: dispose it as class:${name}`
     : classSlugs.indexOf(name) !== -1 ? `is ${said}, a handed class slug, so it is class:${name}` : ''
   return `is ${said}, outside the forms class:<slug> | gate:<leg> | new:<slug> | none`
 }

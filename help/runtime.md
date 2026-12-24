@@ -972,10 +972,19 @@ python run.py <slug>
 
 **The verb.** It decides who drives, takes the build lease (`unattended.sh --lease acquire build
 <slug>`; a refusal prints the lease's own line and exits 1), and hands the build over. When the
-supervisor drives, it runs the node tick once, which starts the build's supervisor or finds it live,
-and prints `run — <slug> · supervisor · epoch <n>`. Its last line is always the `next —` line
-`next.py --tail` prints. Running it again is safe: the lease is yours already and the tick finds the
-supervisor live, so a second one never starts.
+supervisor drives, it runs the node tick for that build alone, `resume-tick.sh --build <slug>`, which
+starts the build's supervisor or finds it live, and prints `run — <slug> · supervisor · epoch <n>`. No
+other build's supervisor is started, and the tick's other steps wait for the scheduled tick. Its last line
+is always the `next —` line `next.py --tail` prints. Running it again is safe: the lease is yours already
+and the tick finds the supervisor live, so a second one never starts.
+
+The line `run — <slug> · supervisor · epoch <n>` says who drives the build, not that its supervisor
+started. Read all the lines above it together. If any reads `· started` or `· live`, the supervisor runs,
+whatever else is printed. If none does, `· starting elsewhere` means another tick is starting it,
+`· liveness unknown` means the tick could not tell whether it runs and started none, and `resume-tick:
+timed out` means the tick outlasted its bound and may have started it all the same, so run the verb again
+and look for `· live`. Otherwise the remaining `supervisor —` and `resume-tick:` lines say why none was
+started; `resume-tick: exited <n>` carries the tick's own reason.
 
 **Who drives.** `run.py` reads `runtime.act-harness` through the policy kit and then two rows of that
 harness's capability table, `subagent-start` and `schema-return`: the spike's proof that a role-typed
@@ -1138,10 +1147,14 @@ line:
 supervisor — <slug> · started · adopted <n> · killed <m>
 supervisor — <slug> · live
 supervisor — <slug> · not started: run.host os-scheduler not registered
+supervisor — <slug> · not started: this node holds no live or held build lease of it
 ```
 
 `live` means the pid file `.git/gov/supervisors/<slug>.pid` names a supervisor that is still running.
-`--dry-run` names the row and starts nothing.
+`--dry-run` names the row and starts nothing. `--build <slug>` serves that build's lease alone and runs no
+other step of the tick; `run.py <slug>` passes it. The last line above is its answer where this node holds no
+such lease. A value that is no build slug is refused, exit 2, and starts nothing. Leave `--build` out of the
+task you register: that tick must serve every lease.
 
 **Where it may run: `run.host`.** The tick starts a supervisor only where the host `run.host` names is
 ready, as `hosts.py ready <name>` answers. `requesting-node` (the default) and `os-scheduler` are both
@@ -1810,6 +1823,29 @@ loosens <key or flow>`, and is refused when it offers no `decline`. Silence neve
 **Answering.** `python owner_items.py answer <id> <option>` posts your answer, `owner <option>`, only from your
 own terminal. Run from anywhere else, it prints the proposal and exits 2, and the item stays open. An option the
 item does not offer is refused.
+
+**A run stopped by its login or its limit.** Each node tick reads the end of the transcript of every run it finds
+`LIVE` or `STALE`. Where the last reply is an API error for an expired login or a usage limit, it raises one item of
+kind `session-stopped`, offering `resume` (recommended) and `withdraw`. Two things have to be registered first, and
+neither ships: without the scheduled task `gov-resume-tick` nothing is reported, and without a channel row at
+`point.notification-adapters` nothing is pushed, so the item only waits in the mailbox.
+
+The tick prints the stop, `session stop — <slug> · <error> · since <utc>`, with ` · resets <utc>` where the error
+names when the limit resets. One stop is one item, however many ticks see it, and a new error after a normal reply is
+a new one. The item is pushed also while you count as present, since the stopped session has just written its own
+transcript; `turn-end-only` still pushes nothing. A new item leaves a `session-stopped` line in the health log, which
+the session card counts for 24 hours.
+
+Your answer runs nothing: sign in or wait for the reset and let the run go on, or withdraw the build yourself. A run
+that went on by itself leaves its item open. Past the deadline the silence table applies to it as to any ordinary
+item, so under `remind-then-park` and `wait` an unanswered one parks its build.
+
+A post that is refused prints `resume-tick: <slug> · session stop — exited <n>` on standard error and leaves a
+`session-stop-unreported` line in the health log, which holds that exit alone; the reason is in the tick's own output.
+`python owner_items.py stopped <build> <transcript> [--dry-run]` is the tick's own call. A transcript it cannot
+judge prints `session stop — <build> · not read · <why>` and raises nothing. It sees no stop that began and ended
+between two ticks and none inside a sub-agent, and a stop with over 1 MiB of other records behind its last error
+reads as `not read`. A `HELD` run is not reported: it already waits on a recorded reason.
 
 **No push channel.** No channel row ships. `python owner_items.py channel` prints `notify — <channel> · <value>`.
 When the value pushes and no row is registered, it also prints this and exits 0:
@@ -2490,6 +2526,14 @@ the session of the run this host holds, read from the build's `RUN.md` where its
 no fleet row gets no `--node`, and its sessionless write is refused `no-session`. The limit: a process on this host
 that unsets its session id writes as the node writer, for this node's records and the hosted run's session only,
 the reach the claim table's `mine` row already grants the tick.
+
+Mail needs one thing more: a sender declared by name. The tick sets `GOV_MAIL_SENDER=node` on each process it
+starts that posts mail, which are the owner-item decision, the session-stop report, the waits sweep, the
+`restarts` item and the supervisor, and the driver then posts as your node. A post with neither a session id
+nor that declaration prints `mail — not written: no session id` and exits 2, and a session id always wins over the declaration. To tell the
+two apart, read the `ref` column of `unattended.sh --mail read <who>`: a ref ending in `/absent`, such as
+`refs/gov/mail/dFoo/a/absent`, is the node's, its record reading `from-session: absent`; any other ending is the
+session that wrote it. The tick never passes the declaration to a session it resumes.
 
 **Closing a build's leases: `--quiesce`, then `--unlease`.** `unattended.sh --quiesce <slug>` is the build-lease
 holder's wait before a close: it asks each live unit lease's holder to stop, waits for each answer or the act

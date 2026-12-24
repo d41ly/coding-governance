@@ -130,7 +130,7 @@ ids TOOL-dTrueNorth-32 TOOL-dTrueNorth-33 TOOL-dTrueNorth-98 TOOL-dTrueNorth-99 
 | [TOOL-dTrueNorth-33 — the two legs the close's bar redded: a fixture remote named through one constant, and the manifest re-stamped past the merge](spec/2026-10-22-spec-TOOL-dTrueNorth-33.md) | 16 | 2 | CLOSED | rev-1 | 2026-10-22 |
 <!-- /gen:build-units -->
 
-Records: 145 bound to this build, across 4 record folder(s).
+Records: 144 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -195,10 +195,10 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-10-22-prompt-TOOL-dTrueNorth-33-spec-brief.md`, `2026-10-22-prompt-TOOL-dTrueNorth-33-1-spec-writer.md` and 62 more under prompts/ |
+| briefs | `2026-10-22-prompt-TOOL-dTrueNorth-33-spec-brief.md`, `2026-10-22-prompt-TOOL-dTrueNorth-33-1-spec-writer.md` and 61 more under prompts/ |
 | reviews | `2026-10-22-review-TOOL-dTrueNorth-31-closing-diff-review-round3.md` (CLEAN WITH FIXES), `2026-10-22-review-TOOL-dTrueNorth-23-closing-diff-review-round2.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-10-22-build-TOOL-dTrueNorth-8-deviation-37.md`, `2026-10-22-build-TOOL-dTrueNorth-33-deviation-41.md` and 39 more under build/ |
 | logs | `2026-10-22-build-TOOL-dTrueNorth-29-flagged-bar.md`, `2026-10-22-build-TOOL-dTrueNorth-29-arm-breaks.md` and 33 more under build/ |
-| open asks | `BACKLOG.md`, 7 open |
+| open asks | `BACKLOG.md`, 4 open |
 | card ref | `refs/gov/builds/dTrueNorth/card` |
 <!-- /gen:build-routes -->

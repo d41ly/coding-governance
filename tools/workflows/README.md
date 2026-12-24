@@ -459,9 +459,19 @@ key from then on, and no lens or verify file an earlier default run wrote is reu
 `'instance'` for the skeptic prompts and the key of before.
 
 Every confirmed finding is given one DISPOSITION from the report step's grammar: `class:<slug>`, a
-class this run was handed; `gate:<leg>`, a leg of the leg manifest; `new:<slug>`, a slug matching
-`[a-z][a-z0-9]*(-[a-z0-9]+)*` that is no handed slug; or `none`. The handed class slugs are the
+class this run was handed or one on file; `gate:<leg>`, a leg of the leg manifest; `new:<slug>`, a slug
+matching `[a-z][a-z0-9]*(-[a-z0-9]+)*` that is neither; or `none`. The handed class slugs are the
 checklist items' slugs, read by the rule `classes` reads, so a `C<n>` label with no slug is no class.
+The names on file come from the resume probe (TOOL-aSharpLatch-3): it reads `MEMORY_ROOT` from
+`.memory-tree.conf` at the top of the reviewed repository, lists the tracked records of that root's
+`gotchas/` folder, and returns `classes`, every file name without `.md` but `INDEX.md`, beside
+`classCount`, their count. A missing file or value leaves both out, and no default root is tried. The
+list is used whole or not at all, by the rule below for `legs`, but an empty one is whole: a folder with
+no record. The names join the class slugs the synthesis is handed. A `new:` name on file is refused, and
+the refusal names the record `<name>.md`: the finding is an instance to add to that file, disposed as
+`class:<name>`. Without a whole list every `new:` is refused, and the log and RUN INTEGRITY say so. What
+this does not check: a list and a count that are wrong together, a record not tracked or added on another
+branch, and what kind a record is, since the folder also holds invariants.
 The leg names come from `gateManifest`, the name drift-audit-state's harness gives the same input
 (TOOL-dFairHearing-23), a repo-relative path refused on the `specs` rule, defaulting to the kit root's
 `gate-legs.json` as rendered at install: the resume probe reads it and returns `legs`, the `name` of

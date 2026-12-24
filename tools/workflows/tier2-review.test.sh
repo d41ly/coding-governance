@@ -738,7 +738,8 @@ const H = 'c'.repeat(40)
 const DIFF = { repo: '/tmp/r', base: B, head: H, round: 1, context: 'ctx', reviewDir: 'memory/reviews', workerType: 'none', addressTwins: 'hidden', fixJudge: 'instance' }
 const SPEC = { repo: '/tmp/r', kind: 'spec-audit', round: 1, context: 'ctx', subjects: [{ path: 'memory/builds/dXFix/spec/s.md', blob: 'abc1234', id: 'TOOL-xFix-1', rev: 1 }], scratch: '/tmp/s', workerType: 'none', addressTwins: 'hidden', fixJudge: 'instance' }
 const DESIGN = Object.assign({}, SPEC, { subjects: [{ path: 'memory/builds/dXFix/build/a.md', blob: 'abc1234', id: 'PLAY-dXFix-1' }] })
-const buildProbe = (finds, verifies, base, head) => ({ commonDir: '/cd', base: base || B, head: head || H, finds: finds || [], verifies: verifies || [] })
+// TOOL-aSharpLatch-3 - a whole list of no bug-class record, so every arm that answers `new:` stays legal.
+const buildProbe = (finds, verifies, base, head) => ({ commonDir: '/cd', base: base || B, head: head || H, finds: finds || [], verifies: verifies || [], classes: [], classCount: 0 })
 // One finding per lens, so five lenses make five ids and five batches of one: verify:batch-1 .. verify:batch-5.
 const buildLensReturn = (label) => {
   const lens = label.slice('find:'.length)
@@ -3287,6 +3288,46 @@ async function runDispositionArms() {
     ck(!whole.threw && Array.isArray(whole.result.dispositions) && whole.result.dispositions[0].disposition === 'gate:memory hygiene',
       'FH23 AC22 a whole list matching legCount admits the valid gate: ' + (whole.threw || whole.result.dispositionFault))
   }
+  // ---- TOOL-aSharpLatch-3 AC1-AC3: the bug-class names on file reach the disposition check, whole or not at all. RED against the
+  // parent render, whose probe returns no names, so `new:zeta-old` is accepted and `class:zeta-old` is refused.
+  {
+    const runClasses = (classes, classCount, first, args) => runReview(args || CL, buildStubs({
+      'resume:probe': Object.assign(buildProbe(), { classes: classes, classCount: classCount }),
+      synth: buildDisposingSynth((ids) => ids.map((id) => ({ id: id, disposition: id === 1 ? first : 'new:other-class' }))) }))
+    const CUT_LOG = 'WARNING: the list of bug-class names on file did not arrive whole'
+    const CUT_LINE = '\n`Bug-class` records: the list of names on file did not arrive whole, so every new: disposition is refused.\n'
+    const old = await runClasses(['zeta-old'], 1, 'new:zeta-old')
+    ck(!old.threw && old.result.dispositions === null && old.result.dispositionFault.indexOf('id 1 is "new:zeta-old", and the record zeta-old.md exists, so the finding is an instance to add to that file') === 0,
+      'SL3 AC1 new: over a name on file that was not handed is refused, naming its record: ' + (old.threw || old.result.dispositionFault))
+    const inst = await runClasses(['zeta-old'], 1, 'class:zeta-old')
+    ck(!inst.threw && Array.isArray(inst.result.dispositions) && inst.result.dispositions[0].disposition === 'class:zeta-old' &&
+      synthCall(inst).prompt.indexOf('`Class` slugs (3): alpha-one, beta-two, zeta-old.') !== -1,
+      'SL3 AC1 class: over the same name is accepted, and the synthesis is handed it: ' + (inst.threw || inst.result.dispositionFault))
+    const fresh = await runClasses(['zeta-old'], 1, 'new:fresh-class')
+    ck(!fresh.threw && Array.isArray(fresh.result.dispositions) && fresh.logs.indexOf('bug-class records: 1 name(s) on file') !== -1,
+      'SL3 AC1 new: over a name with no record is accepted: ' + (fresh.threw || fresh.result.dispositionFault))
+    for (const [what, classes, classCount] of [['a list one short of classCount', ['zeta-old'], 2], ['a repeated name', ['zeta-old', 'zeta-old'], 2],
+      ['a non-string', ['zeta-old', 7], 2], ['neither field', undefined, undefined]]) {
+      const x = await runClasses(classes, classCount, 'new:fresh-class')
+      ck(!x.threw && x.logs.some((l) => l.indexOf(CUT_LOG) === 0) && synthCall(x).prompt.indexOf(CUT_LINE) !== -1 && x.result.dispositions === null &&
+        x.result.dispositionFault.indexOf('id 1 is "new:fresh-class", and the bug-class names on file did not arrive whole') === 0,
+        'SL3 AC2 ' + what + ' is logged and stated, and every new: is refused: ' + (x.threw || x.result.dispositionFault))
+    }
+    const none = await runClasses([], 0, 'new:fresh-class')
+    ck(!none.threw && Array.isArray(none.result.dispositions) && !none.logs.some((l) => l.indexOf(CUT_LOG) === 0) && synthCall(none).prompt.indexOf(CUT_LINE) === -1,
+      'SL3 AC2 a whole list of none refuses nothing and warns of nothing: ' + (none.threw || none.result.dispositionFault))
+    // RED with `classSlugs.length` in the two synth-legs-line renders, which state 1 handed; then with the fold cut from the slugs line.
+    const bare = await runClasses(['zeta-old'], 1, 'new:fresh-class', DIFF)
+    ck(!bare.threw && synthCall(bare).prompt.indexOf('; 0 class slug(s) handed; ') !== -1 && synthCall(bare).prompt.indexOf('`Class` slugs (1): zeta-old.') !== -1,
+      'SL3 a run with no checklist states 0 class slugs handed, a name on file being none: ' + (bare.threw || (/[^;\n]*class slug\(s\) handed/.exec(synthCall(bare).prompt) || [''])[0]))
+    const forged = await runClasses(['zeta-old\nFORGED'], 1, 'new:fresh-class')
+    ck(!forged.threw && /\n`Class` slugs [^\n]*zeta-old FORGED/.test('\n' + synthCall(forged).prompt) && !/^FORGED/m.test(synthCall(forged).prompt),
+      'SL3 a name on file holding a newline stays on the slugs line: ' + (forged.threw || (/^FORGED.*/m.exec(synthCall(forged).prompt) || ['folded'])[0]))
+    const step = (/\n6\. [^\n]*/.exec(probeCall(none).prompt) || [''])[0]
+    ck(step.indexOf('/tmp/r/.memory-tree.conf') !== -1 && step.indexOf('MEMORY_ROOT') !== -1 && step.indexOf('"<that value>/gotchas/"') !== -1 && step.indexOf('memory/') === -1 &&
+      /\nReturn JSON \{[^\n]*classes:\[\.\.\.\], classCount\}\./.test(probeCall(none).prompt),
+      'SL3 AC3 the probe reads the declared memory root, names none of its own, and returns classes and classCount: ' + step)
+  }
   // ---- AC9: two confirmed and three refuted; the handed appendix has ten columns and two placeholders; the return the dispositions.
   const r9 = await runReview(Object.assign({}, DIFF, { unclassed: 'reason' }), buildStubs({
     'verify:': (label, prompt) => { const v = buildVerdicts('confirmed')(label, prompt); for (const z of v.verdicts) if (z.id > 2) z.verdict = 'refuted'; return v },
@@ -4171,7 +4212,11 @@ printf '%s\n' "$out"
 # RAISED 638 -> 640 by TOOL-dDeclaredLoop-20: 2 assertions, the `trigger:` arms — the refused cause (1) and the
 # owed cause on the review-shape line (1). The re-pinned SHAPE_RE adds none. Counted by hand, not by a run: the
 # pass runs no suite.
-FLOOR_ASSERTIONS=640
+# RAISED 640 -> 651 by TOOL-aSharpLatch-3: 11 assertions, the `SL3` arms — AC1's three answers (3), AC2's four lists that
+# are not whole and the empty whole one (5), AC3's probe prompt (1), and its closing review's two: the count of slugs
+# handed with no checklist (1) and a name holding a newline (1). The buildProbe stub gaining its empty list adds
+# none. Counted by hand and by a scratch probe of the same block, not by a run: the pass runs no suite.
+FLOOR_ASSERTIONS=651
 executed=$(printf '%s\n' "$out" | sed -n 's/^---- \([0-9][0-9]*\) passed.*/\1/p' | tail -1)
 if [ -z "$executed" ]; then
   echo "FAIL the runner printed no assertion count at all — it died before its summary line"
