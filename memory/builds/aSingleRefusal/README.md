@@ -1,7 +1,7 @@
 ---
 slug: aSingleRefusal
 opened: 2026-12-23
-ids: TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4 TOOL-aSingleRefusal-5
+ids: TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4 TOOL-aSingleRefusal-5 TOOL-aSingleRefusal-6
 ---
 
 # aSingleRefusal — a commit is refused once, and the red-fix limits come before the push
@@ -26,7 +26,8 @@ override, because the push graded its own pushed fixes by a rule the close had n
 
 - The units are built one after the other, in number order. TOOL-aSingleRefusal-3 and TOOL-aSingleRefusal-4 are what the
   closing review of the first two promoted, and TOOL-aSingleRefusal-5 is what its second round promoted.
-- The owner declared no spec audit. Round 1 of the closing diff review covers the first two units, and round 2 the next two.
+- The owner declared no spec audit. Round 1 of the closing diff review covers the first two units, round 2 the next
+  two, and round 3 the last.
 - The build is attended. It does not merge and does not push: the owner decides the landing.
 - No change here may weaken what a hook refuses.
 
@@ -45,8 +46,8 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 5 unit(s) · node a · opened 2026-12-23 · streams tooling
-ids TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4 TOOL-aSingleRefusal-5
+**Build status:** CLOSED · 5 unit(s) · node a · opened 2026-12-23 · streams tooling
+ids TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4 TOOL-aSingleRefusal-5 TOOL-aSingleRefusal-6
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -55,10 +56,10 @@ ids TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSing
 | [TOOL-aSingleRefusal-2 — the red-fix limits are graded at the commit and at every push, and the close's bar is given the push base](spec/2026-12-23-spec-TOOL-aSingleRefusal-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-23 |
 | [TOOL-aSingleRefusal-3 — the build index is graded and rendered from the index git hands the hook](spec/2026-12-24-spec-TOOL-aSingleRefusal-3.md) | 3 | 2 | CLOSED | rev-2 | 2026-12-24 |
 | [TOOL-aSingleRefusal-4 — a crashed limits check is not read as a breach, and each rule of the two hooks has an arm that can fail](spec/2026-12-24-spec-TOOL-aSingleRefusal-4.md) | 4 | 2 | CLOSED | rev-3 | 2026-12-24 |
-| [TOOL-aSingleRefusal-5 — a render never writes into a foreign index, and a limits check that crashes refuses the push](spec/2026-12-24-spec-TOOL-aSingleRefusal-5.md) | 5 | 2 | INPROGRESS | rev-1 | 2026-12-24 |
+| [TOOL-aSingleRefusal-5 — a render never writes into a foreign index, and a limits check that crashes refuses the push](spec/2026-12-24-spec-TOOL-aSingleRefusal-5.md) | 5 | 2 | CLOSED | rev-2 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 31 bound to this build, across 4 record folder(s).
+Records: 34 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -90,11 +91,12 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-aSingleRefusal-4-2-builder.md`, `2026-12-24-prompt-TOOL-aSingleRefusal-4-1-prompt-writer.md` and 11 more under prompts/ |
-| reviews | `2026-12-24-review-TOOL-aSingleRefusal-1-closing-diff-round1.md` (CLEAN WITH FIXES) |
+| briefs | `2026-12-24-prompt-TOOL-aSingleRefusal-5-2-builder.md`, `2026-12-24-prompt-TOOL-aSingleRefusal-5-1-prompt-writer.md` and 13 more under prompts/ |
+| reviews | `2026-12-24-review-TOOL-aSingleRefusal-5-closing-diff-round3.md` (CLEAN WITH FIXES), `2026-12-24-review-TOOL-aSingleRefusal-1-closing-diff-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-24-build-TOOL-aSingleRefusal-5-deviation-2.md`, `2026-12-24-build-TOOL-aSingleRefusal-5-deviation-1.md` and 6 more under build/ |
 | widen | `2026-12-24-build-TOOL-aSingleRefusal-5-widen-5.md`, `2026-12-24-build-TOOL-aSingleRefusal-4-widen-4.md` and 3 more under build/ |
 | research | `2026-12-23-build-TOOL-aSingleRefusal-1-research-concept-tests.md`, `2026-12-23-build-TOOL-aSingleRefusal-1-concept-tests-instruments.md` |
 | logs | `2026-12-24-build-TOOL-aSingleRefusal-1-agent-ledger.md`, `2026-12-24-build-TOOL-aSingleRefusal-1-1-acceptance-ledger.md` |
+| open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/aSingleRefusal/card` |
 <!-- /gen:build-routes -->

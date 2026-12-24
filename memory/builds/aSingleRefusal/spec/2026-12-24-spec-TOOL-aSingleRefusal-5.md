@@ -1,14 +1,19 @@
 # TOOL-aSingleRefusal-5 — a render never writes into a foreign index, and a limits check that crashes refuses the push
 
-**Status:** INPROGRESS · rev-1 · 2026-12-24 · node a · Tier-2 · base aa826102 · streams tooling · order 5
+**Status:** CLOSED · rev-2 · 2026-12-24 · node a · Tier-2 · base aa826102 · streams tooling · order 5
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-aSingleRefusal-1-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-aSingleRefusal-1-1-acceptance-ledger.md) | log | TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4 |
+| [2026-12-24-build-TOOL-aSingleRefusal-1-agent-ledger.md](../build/2026-12-24-build-TOOL-aSingleRefusal-1-agent-ledger.md) | log | TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4 |
 | [2026-12-24-build-TOOL-aSingleRefusal-5-deviation-1.md](../build/2026-12-24-build-TOOL-aSingleRefusal-5-deviation-1.md) | deviation | — |
 | [2026-12-24-build-TOOL-aSingleRefusal-5-deviation-2.md](../build/2026-12-24-build-TOOL-aSingleRefusal-5-deviation-2.md) | deviation | — |
 | [2026-12-24-build-TOOL-aSingleRefusal-5-widen-5.md](../build/2026-12-24-build-TOOL-aSingleRefusal-5-widen-5.md) | widen | — |
+| [2026-12-24-prompt-TOOL-aSingleRefusal-5-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aSingleRefusal-5-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aSingleRefusal-5-2-builder.md](../prompts/2026-12-24-prompt-TOOL-aSingleRefusal-5-2-builder.md) | log | — |
+| [2026-12-24-review-TOOL-aSingleRefusal-5-closing-diff-round3.md](../reviews/2026-12-24-review-TOOL-aSingleRefusal-5-closing-diff-round3.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 
@@ -86,6 +91,9 @@ The last row is a case the review did not name, and the first half of the line c
 until it is removed by hand. Every row was seen on the suite's fixtures on 2026-12-24 with both changes in,
 but for `-a` under a foreign index, which takes the plain form's branch. At `aa8261027d` the two foreign rows land the commit, the plain one with the map's renderer and with the index's.
 
+For a commit given paths the hook tests only that `$own.lock` exists, so where another git process holds that lock while the
+user commits paths under a foreign index, the render is not declined, and no arm covers it.
+
 ### H2, the exits
 
 | What the check answers | What the hook does |
@@ -147,10 +155,13 @@ answers exit 2 to the verb, so a push in such a repository goes on as before.
 - `.githooks/pre-push.test.sh`
 - `.githooks/pre-push.runlog.test.sh`
 - `help/red-fix-lane.md`
+- `help/commit-render.md`
 - `memory/project/shell-role.txt`
 
 `memory/project/shell-role.txt` holds a row for each of the five shell files. Those that grow take their new count through
-`ratchet.py widen`.
+`ratchet.py widen`. The unit's commit also carries the widen record that verb writes, the two deviation records that section 9
+names, and the index files the generator renders over them. `help/commit-render.md` gains one item in its list of the reasons
+every render declines: a commit that does not write this repository's own index.
 
 ### Alternatives rejected
 
@@ -168,7 +179,8 @@ answers exit 2 to the verb, so a push in such a repository goes on as before.
   broke.
 - testing — Arms in three suites and in the generator's self-test, each seen to fail on its staged break.
 - migration — N/A: no stored shape changes.
-- user docs — `help/red-fix-lane.md`, under "Where a fix over a limit is refused".
+- user docs — `help/red-fix-lane.md`, under "Where a fix over a limit is refused", and `help/commit-render.md`, under
+  "When it declines".
 
 ## 6. Acceptance criteria
 
@@ -221,6 +233,9 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-24 · initial draft, from H1 and H2 of `2026-12-24-review-TOOL-aSingleRefusal-3-closing-diff-round2`.
+- rev-2 · 2026-12-24 · §4 · §5 user docs · fold: the records the unit's commit also carries and the second help page, per
+  `2026-12-24-build-TOOL-aSingleRefusal-5-deviation-1` and `2026-12-24-build-TOOL-aSingleRefusal-5-deviation-2`, and one
+  known limit of the test for a commit given paths; no design change.
 
 ## 10. Reuse audit
 
