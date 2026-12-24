@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""selftest.py — the runlog kit's arms. gov:kit runlog@1.25
+"""selftest.py — the runlog kit's arms. gov:kit runlog@1.26
 
     python <this kit>/selftest.py
 
@@ -564,10 +564,33 @@ from collections import Counter  # noqa: E402
 # `test_follow_through_plants`' three AC6 plants, each its reads, cross-build and same-build, and AC7's three
 # verdicts. Its decoy checks move it by 3.
 # 6 + 3 = 9
+# RAISED 1759 -> 1772 by TOOL-dFurnishedOrders-3, the harness notices: ONE new arm with 10 checks —
+# `test_extract_notices`' recognizer under each value (AC1, AC2), its key read through the policy kit (AC3), its
+# scenario extracted under each value and the servers field that does not read (AC4), the `notices` verb's rows,
+# its unread key and its absent file, and the stored session. Its decoy checks move it by 3.
+# 10 + 3 = 13
+# RAISED 1772 -> 1779 by TOOL-dFurnishedOrders-10, the orientation class: ONE new arm with 4 checks,
+# `test_extract_orientation`'s rows, its closed list both ways, the `orientation` verb over the same calls as one
+# transcript, and its absent file. Its decoy checks move it by 3.
+# 4 + 3 = 7
+# RAISED 1779 -> 1785 by TOOL-dFurnishedOrders-16, the turns verb: ONE new arm with 3 checks,
+# `test_extract_turns`' three lines in time order, its absent transcript and its malformed id. Its decoy checks
+# move it by 3.
+# 3 + 3 = 6
+# RAISED 1785 -> 1787 by TOOL-dFurnishedOrders-29: two checks in the existing `test_extract_notices` arm, a list
+# of names past the lead and a workflow's labelled log lines; no arm is added, so no decoy checks.
+# 2 + 0 = 2
+# RAISED 1787 -> 1788 by TOOL-dFurnishedOrders-37: one check in the existing `test_extract_turns` arm, the `untimed`
+# line over a prompt whose time does not read; no arm is added, so no decoy checks.
+# 1 + 0 = 1
+# RAISED 1788 -> 1789 by TOOL-dFurnishedOrders-42: one check in the existing `test_extract_turns` arm, a transcript
+# holding no event; no arm is added, so no decoy checks.
+# 1 + 0 = 1
 # RAISED 1759 -> 1761 by TOOL-dSteadyHold-11: the staged wall's two checks in `test_record_time_population`, the
 # token's reach and the rule's verdict on it; no arm is added, so no decoy checks.
 # 1 + 1 = 2
-ASSERTION_FLOOR = 1761
+# 1789 and 1761 joined over 1759 at dFurnishedOrders' merge of main: disjoint checks, so both increments count.
+ASSERTION_FLOOR = 1791
 
 PASS = []
 FAIL = []
@@ -1836,10 +1859,10 @@ def scan_named(roots, needle):
     return sorted(hits)
 
 
-def read_events(projects, name, **kw):
+def read_events(projects, name, notices="none", **kw):
     sid = build_scenario(projects, name, **kw)
     tree = rx.resolve_session_tree(sid, projects)
-    return sid, tree, rx.extract_session(tree)
+    return sid, tree, rx.extract_session(tree, notices=notices)
 
 
 def read_tools(session):
@@ -1972,7 +1995,7 @@ def test_extract_ac2_dedupe_order():
 def test_extract_ac3_owner_turns():
     base, projects = build_projects("runlog-ac3-")
     sid, tree, _session = read_events(projects, "owner")
-    turns = rx.scan_owner_turns(tree)
+    turns, _untimed = rx.scan_owner_turns(tree)
     vias = sorted(e["via"] for e in turns if e["kind"] == "owner")
     check("extract AC3: four owner turns: two typed, one absorbed, one interrupt", vias,
           ["interrupt", "queued", "typed", "typed"])
@@ -1981,7 +2004,7 @@ def test_extract_ac3_owner_turns():
     # The near misses: the same fire with no CronCreate in its session is NOT a keepalive, so nothing
     # matches the fire by its wording; and a CronCreate in ANOTHER session does not join.
     alone = rx.resolve_session_tree(build_scenario(projects, "owner", drop=("w-a1", "w-u1")), projects)
-    got = rx.scan_owner_turns(alone)
+    got, _untimed = rx.scan_owner_turns(alone)
     check("extract AC3 near miss: with no CronCreate the fire is no keepalive, and still no turn",
           (sum(1 for e in got if e["kind"] == "keepalive"), sum(1 for e in got if e["kind"] == "owner")),
           (0, 4))
@@ -1990,7 +2013,7 @@ def test_extract_ac3_owner_turns():
     check_true("extract AC3 near miss: ...the CronCreate-only session exists beside it",
                rx.resolve_session_tree(other, projects).main is not None)
     check("extract AC3 near miss: a CronCreate in another session joins nothing",
-          sum(1 for e in rx.scan_owner_turns(alone) if e["kind"] == "keepalive"), 0)
+          sum(1 for e in rx.scan_owner_turns(alone)[0] if e["kind"] == "keepalive"), 0)
     clone_base, primary, _linked, made = build_scratch_clone()
     env = build_arm_env(base)
     r = run_runlog(["extract", "--session", sid, "--transcripts", str(projects)], primary, env)
@@ -2006,6 +2029,45 @@ def test_extract_ac3_owner_turns():
           scan_leaks(written, leaves), [])
     check_true("extract AC3: ...and it is the owner session's extract", sid in written and
                '"keepalive"' in written, written[:120])
+
+
+def test_extract_turns():
+    """TOOL-dFurnishedOrders-16 AC2: the `turns` verb over two owner prompts and one keepalive fire, a session with
+    no transcript, and a malformed id. The classing is `scan_owner_turns`', which the arm above grades.
+    TOOL-dFurnishedOrders-37 AC1: the missing transcript exits 3, and a prompt whose time does not read is counted on
+    the last line. The failing case, owed at the close: exit 0 for the first and no `untimed` line.
+    TOOL-dFurnishedOrders-42 AC3: a transcript holding no event prints `untimed 0` alone and exits 0. Its failing case,
+    owed at the close: the verb printing nothing where it read no event."""
+    base, projects = build_projects("runlog-turns-")
+    wake = {"type": "tool_use", "id": "toolu_t1", "name": "CronCreate", "input": {"cron": "*/5 * * * *", "prompt": "wake"}}
+    rows = [{"type": "assistant", "uuid": "t-a1", "timestamp": "2026-09-13T10:00:00.000Z",
+             "message": {"id": "msg-t1", "role": "assistant", "content": [wake]}},
+            *({"type": "user", "uuid": f"t-u{m}", "timestamp": f"2026-09-13T10:0{m}:00.000Z",
+               "message": {"role": "user", "content": text}} for m, text in ((1, "go"), (2, "wake"), (3, "hold on")))]
+    sid, env = str(uuid.uuid4()), build_arm_env(base)
+    write_transcript_lines(projects / FIXTURE_PROJECT / f"{sid}.jsonl", rows)
+    r = run_runlog(["turns", "--session", sid, "--transcripts", str(projects)], base, env)
+    check("extract turns AC2: one line per turn, oldest first, a keepalive fire no owner turn",
+          (r.returncode, r.stdout.splitlines()),
+          (0, ["2026-09-13T10:01:00Z owner typed", "2026-09-13T10:02:00Z keepalive", "2026-09-13T10:03:00Z owner typed",
+               "untimed 0"]))
+    rows[-1]["timestamp"] = "not-a-time"
+    write_transcript_lines(projects / FIXTURE_PROJECT / f"{sid}.jsonl", rows)
+    r = run_runlog(["turns", "--session", sid, "--transcripts", str(projects)], base, env)
+    check("extract turns dFO37 AC1: an owner prompt whose time does not read is counted on the last line",
+          (r.returncode, r.stdout.splitlines()),
+          (0, ["2026-09-13T10:01:00Z owner typed", "2026-09-13T10:02:00Z keepalive", "untimed 1"]))
+    empty = str(uuid.uuid4())
+    write_transcript_lines(projects / FIXTURE_PROJECT / f"{empty}.jsonl", [])
+    r = run_runlog(["turns", "--session", empty, "--transcripts", str(projects)], base, env)
+    check("extract turns dFO42 AC3: a transcript holding no event prints the untimed line alone and exits 0",
+          (r.returncode, r.stdout), (0, "untimed 0\n"))
+    absent = str(uuid.uuid4())
+    r = run_runlog(["turns", "--session", absent, "--transcripts", str(projects)], base, env)
+    check("extract turns dFO37 AC1: a session with no transcript prints nothing, names itself on stderr and exits 3",
+          (r.returncode, r.stdout, absent in r.stderr), (3, "", True))
+    r = run_runlog(["turns", "--session", "no-uuid", "--transcripts", str(projects)], base, env)
+    check("extract turns S2: a malformed session id exits 2", (r.returncode, r.stdout), (2, ""))
 
 
 def test_extract_ac4_background_end():
@@ -2811,6 +2873,124 @@ def test_extract_context_fill_root():
           got, ("raised", True))
 
 
+def test_extract_notices():
+    """TOOL-dFurnishedOrders-3 AC1 to AC4: the recognizer over the guard's bracket, an unknown one and a servers
+    attachment, under each value of `notices.record`; that key read through the policy kit in a repository whose
+    commits set it; and the `notices` scenario extracted under each value, its near misses (a shell result
+    quoting the bracket, a servers field that is no list) recording nothing. TOOL-dFurnishedOrders-29 AC4: a
+    workflow's logged line behind its label, its red a reader of a result's head alone, and a list past
+    RESULT_LEAD, whose red is a last name kept as cut. WHAT THIS DOES NOT CHECK: that the harness still spells
+    its bracket this way."""
+    both, every = "security-and-failures", "all"
+    guard = ("[harness: subagent output matched instruction-shaped pattern(s): settings-json, "
+             "permissions-allow-deny. Control tags")
+    matched = ("security", ("settings-json", "permissions-allow-deny"))
+    check("extract notices AC1: the guard's match is a security notice naming its patterns, and nothing under none",
+          (rx.derive_notices(guard, both), rx.derive_notices(guard, "none")), ([matched], []))
+    check("extract notices AC1: another bracket is a notice under all alone, and plain text is none",
+          (rx.derive_notices("[harness: something new]", every), rx.derive_notices("[harness: something new]", both),
+           rx.derive_notices("The agent quoted " + guard, every)), ([("other", ())], [], []))
+    whole = [f"pattern-name-{i:02d}" for i in range(20)]
+    cut = rx.derive_notices((guard.partition("settings-json")[0] + ", ".join(whole))[:rx.RESULT_LEAD], both)
+    labels = cut[0][1] if cut else ()
+    check("extract notices FO29 AC4: a list past the lead keeps whole names alone and ends in truncated",
+          (len(cut), 1 < len(labels) < len(whole), labels), (1, True, (*whole[:len(labels) - 1], "truncated")))
+    servers = {"type": "deferred_tools_delta", "needsAuthMcpServers": [{"name": "x"}],
+               "failedMcpServers": [{"name": "incms-test", "errorCode": "ECONNREFUSED", "error": "free text"}]}
+    failed = ("failure", ("incms-test:ECONNREFUSED",))
+    check("extract notices AC2: a failed server is a failure, one awaiting authorisation is other, under all alone",
+          [rx.derive_mcp_notices(servers, v) for v in ("none", both, every)],
+          [[], [failed], [failed, ("other", ("x",))]])
+    base, projects = build_projects("runlog-notices-")
+    repo, write_policy = build_orient_repo(base)
+    unset = rx.read_notices_value(repo)
+    write_policy('notices.record = "all"\n')
+    check("extract notices AC3: the key reads none in a repository that never set it and all once a commit sets it",
+          (unset, rx.read_notices_value(repo)), ("none", "all"))
+    want = {"none": [], both: [failed + (None,), matched + (1,)],
+            every: [failed + (None,), ("other", ("x",), None), matched + (1,), ("other", (), 2)]}
+    got = {v: [(e["class"], tuple(e["labels"]), e["call"])
+               for e in read_events(projects, "notices", notices=v)[2]["events"] if e["kind"] == "notice"] for v in want}
+    check("extract notices AC4: the scenario's session holds what each value admits, each notice once, joined to its "
+          "call, and none from a shell result", got, want)
+    sid, tree, session = read_events(projects, "notices", notices=every)
+    check("extract notices AC4: the servers attachment that does not read is counted",
+          session["coverage"]["bad_notices"], 1)
+    env = build_arm_env(base)
+    wf_sid, wf_tree, _session = read_events(projects, "events")
+    sdir = wf_tree.main.with_suffix("")
+    flows = sdir / "workflows"
+    flows.mkdir(parents=True, exist_ok=True)
+    head = guard.partition("settings-json")[0]
+    (flows / "wf_fo29.json").write_bytes(json.dumps({"startTime": 1789000000000, "logs": [
+        f"[verify:ids-1] {head}a, b.", f"[verify:ids-1] {head}a, b.", f"[verify:ids-2] {head}a, b.",
+        f"[a label · with spaces] {head}c.", f"quoted: [verify:ids-3] {head}d.", 7]}).encode())
+    write_policy('notices.record = "security-and-failures"\n')
+    run_runlog(["extract", "--session", wf_sid, "--transcripts", str(projects)], repo, env)
+    check("extract notices FO29 AC4: a labelled log line is its agent's security notice, once per label, and a "
+          "bracket behind other text is none",
+          [(e["class"], e["labels"], e["src"], e["call"])
+           for e in read_store_json(base / "store", wf_sid).get("events", []) if e["kind"] == "notice"],
+          [("security", ["a", "b"], "verify:ids-1", None), ("security", ["a", "b"], "verify:ids-2", None),
+           ("security", ["c"], "workflow", None)])
+    write_policy('notices.record = "all"\n')
+    r = run_runlog(["notices", "--transcript", str(tree.main), "--json"], repo, env)
+    check("extract notices S4: the notices verb prints one object per notice, the agent call's tool-use id its call",
+          (r.returncode, [json.loads(ln) for ln in r.stdout.splitlines()]),
+          (0, [{"call": tid, "class": cls, "labels": labels} for tid, cls, labels in (
+              (None, "failure", ["incms-test:ECONNREFUSED"]), (None, "other", ["x"]),
+              ("toolu_nt_ag", "security", list(matched[1])), ("toolu_nt_sync", "other", []))]))
+    r = run_runlog(["notices", "--transcript", str(tree.main), "--json"], base, env)
+    check("extract notices S2: where the policy kit refuses, nothing prints and stderr says the key is unread",
+          (r.returncode, r.stdout, "notices.record unread" in r.stderr), (0, "", True))
+    r = run_runlog(["notices", "--transcript", str(base / "absent.jsonl"), "--json"], repo, env)
+    check("extract notices S4: a transcript path naming no file exits 2", (r.returncode, r.stdout), (2, ""))
+    run_runlog(["extract", "--session", sid, "--transcripts", str(projects)], repo, env)
+    check("extract notices S3: the extract verb stores the session with the notices the repository's key admits",
+          [e["class"] for e in read_store_json(base / "store", sid).get("events", []) if e["kind"] == "notice"],
+          [cls for cls, _labels, _call in want[every]])
+
+
+def test_extract_orientation():
+    """TOOL-dFurnishedOrders-10 AC1: a call per branch the orientation class is decided on, the git subcommands,
+    each alternation and `content`, with the near misses that are pointed nowhere, a body and a heredoc naming a
+    locating file; ORIENTATION_CLASSES held to those rows both ways; and the `orientation` verb counting them as one
+    transcript, a call written twice under its id once. WHAT THIS DOES NOT CHECK: that the alternations still equal
+    the baseline instrument's, which lives in a record this kit does not ship."""
+    shell = {"state": ("cd /x && git -C /x status --short", "make; git log -1 | cat",
+                       *("git " + sub for sub in sorted(rx.ORIENTATION_GIT_STATE))),
+             "locate": ("python gen_build_index.py --asks", "ls memory/builds"),
+             "content": ("cat <<E\nBACKLOG\nE", "git commit -m status", "")}
+    rows = [*((cls, ("Bash", {"command": c})) for cls, commands in shell.items() for c in commands),
+            ("state", ("PowerShell", {"command": "git worktree list"})),
+            *(("locate", ("Read", {"file_path": p})) for p in (
+                "C:\\r\\memory\\LIVE.md", "memory/builds/aFix/README.md", "memory/ledger/2026-01.md", "memory/plan/x.md")),
+            *(("locate", ("Grep", {"pattern": p, "path": "."})) for p in ("BACKLOG", "ASKS")),
+            ("locate", ("PowerShell", {"command": "ls memory\\builds"})),
+            *(("method", ("Read", {"file_path": p})) for p in (
+                "memory/guides/BUILD-METHOD.md", "memory/TEMPLATE-SPEC.md", "memory/HYGIENE.md", "AGENTS.md", "CLAUDE.md",
+                "x-agents.template.md", "s/SKILL.md", "s/SKILL.template.md", "memory/DECISIONS.md",
+                ".claude/rules/x.md", ".claude/agents/x.md")),
+            ("content", ("Read", {"file_path": "src/app.py"})), ("content", ("Workflow", {"scriptPath": "AGENTS.md"})),
+            ("content", ("Write", {"file_path": "a.md", "content": "see LIVE.md"}))]
+    check("extract orientation AC1: each planted call is classed where it is pointed",
+          [(row, got) for row in rows if (got := rx.derive_orientation_class(*row[1])) != row[0]], [])
+    check("extract orientation AC1: the rows produce every orientation class, and nothing else",
+          sorted({cls for cls, _call in rows}), sorted(rx.ORIENTATION_CLASSES))
+    base, projects = build_projects("runlog-orientation-")
+    calls = [{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": f"toolu_o{i}", "name": name,
+                                                            "input": given}]}}
+             for i, (_cls, (name, given)) in enumerate(rows)]
+    path, env = projects / FIXTURE_PROJECT / "agent-o.jsonl", build_arm_env(base)
+    write_transcript_lines(path, [*calls, calls[0]])
+    r = run_runlog(["orientation", "--transcript", str(path), "--json"], base, env)
+    check("extract orientation S2: the orientation verb prints one count per class over one transcript, a repeated "
+          "call once", (r.returncode, json.loads(r.stdout or "null")),
+          (0, {cls: sum(row[0] == cls for row in rows) for cls in rx.ORIENTATION_CLASSES}))
+    r = run_runlog(["orientation", "--transcript", str(base / "absent.jsonl"), "--json"], base, env)
+    check("extract orientation S2: a transcript path naming no file exits 2", (r.returncode, r.stdout), (2, ""))
+
+
 def test_extract_ac10_members():
     for row in TOOL_CLASS_ROWS:
         got = rx.derive_tool_class(row["tool"], row["input"])
@@ -2841,7 +3021,7 @@ def test_extract_ac10_members():
           got, [(r["cls"], r["flags"]) for r in TOOL_CLASS_ROWS])
     kinds, srcs, vias = set(), set(), set()
     for name in TRANSCRIPTS["scenarios"]:
-        _sid, _tree, s = read_events(projects, name)
+        _sid, _tree, s = read_events(projects, name, notices="all")
         for e in s["events"]:
             kinds.add(e["kind"])
             srcs.add(e.get("src", "main"))

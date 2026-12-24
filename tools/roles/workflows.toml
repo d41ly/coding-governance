@@ -83,14 +83,14 @@ twin = "never"
 
 [[workflow]]
 name = "orient"
-driver = "main-loop"
+driver = "agent"
 harness = "/session-kickoff"
 roles = ["gov-orienter"]
 kind = "single"
 checklist = "none"
 orientation = "unit.orient.reader"
 enforced-by = ["manifest-check.sh --card --append"]
-trigger = "once per session, at kickoff, before the first work-unit is opened"
+trigger = "once per session, at session start, in a sidechain, before the first work-unit is opened"
 
 [[workflow]]
 name = "reuse"
@@ -215,7 +215,7 @@ driver = "workflow"
 harness = "{prefix}/workflows/unattended-unit.js"
 roles = ["gov-builder"]
 kind = "per-unit"
-checklist = "unit.checklist.for-paths"
+checklist = "unit.checklist.named"
 orientation = "unit.orient.producer"
 enforced-by = ["scratch-guard.js role arm", "routed commits name a specced unit"]
 trigger = "once per unit, in stage order, after its spec is READY"

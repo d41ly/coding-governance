@@ -183,14 +183,14 @@
 ## Agent roles — hand the work to its role
 
 <!-- one-line -->
-- `gov-orienter`: Orients one session for one task, read-only. Optional, the main loop may orient itself. Output: the card, to the main loop.
+- `gov-orienter`: Orients one session for one task, read-only. Mandatory at session start — unenforced — no gate sees a session that oriented inline. Output: the card, to the main loop.
 - `gov-reuse-scout`: Finds the seam a new behaviour should extend. Optional, when kickoff asks for one. Output: the seam, to its caller.
 - `gov-spec-writer`: Writes each unit's spec, never code. Mandatory for every spec written. Output: specs in `memory/builds/<slug>/spec/`.
 - `gov-builder`: Builds one unit from its spec and commits it. Mandatory for every unit built. Output: commits under `ROUTED_PATHS`.
 - `gov-reviewer`: Reviews a spec set or a diff through one lens, read-only. Mandatory for every spec audit owed and every closing review. Output: findings, to its harness.
 - `gov-skeptic`: Tries to refute each finding it is handed. Mandatory for every review's findings. Output: verdicts, to its harness.
 - `gov-synthesizer`: Merges verified findings into one report. Mandatory for every review's report. Output: a report in `memory/builds/<slug>/reviews/`.
-- `gov-tester`: Judges a red the bar attributed to this build. Optional, when Test hands it an OWN or blocking MIXED red, or a fix pass or the reason stage asks. Output: judgments, to its harness.
+- `gov-tester`: Attributes the reds handed to it, answers the Test step's question, and designs and judges probes. Optional, when Test, a fix pass or a probe asks. Output: judgments, to its harness.
 - `gov-researcher`: Finds candidates and the test each could lose. Optional, when no seam decides a design. Output: candidates, to its caller.
 - `gov-prompt-writer`: Frames the task a role agent is handed. Optional, before each direct spawn of another role under prompts.author prompt-writer. Output: a framing, to the driver.
 - `gov-planner`: Drafts and judges a build's plan. Optional, when a build's plan is drafted or judged. Output: a plan record under `memory/`.

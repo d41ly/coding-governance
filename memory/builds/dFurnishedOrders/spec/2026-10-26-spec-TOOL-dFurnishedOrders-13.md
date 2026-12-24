@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-13 — the orientation scout composing the card's project-map cell, placed and shape-checked at the append, not installed until the map renderer lands
 
-**Status:** DEFERRED · rev-3 · 2026-10-26 · node d · Tier-2 · base 2193e25d · streams tooling · order 6 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-5 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 6 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0204@34f664ed whole
 
@@ -11,10 +11,32 @@
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-reuse-scout-a.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-reuse-scout-a.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-14 |
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
+| [2026-12-22-build-TOOL-dFurnishedOrders-13-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-13-1-acceptance-ledger.md) | journal | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-665.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-665.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-666.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-666.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-667.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-667.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-668.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-668.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-669.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-669.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-670.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-670.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-671.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-671.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-672.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-672.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-673.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-673.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-13-red-fix-8.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-13-red-fix-8.md) | red-fix | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-13-widen-7.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-13-widen-7.md) | widen | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-13-widen-8.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-13-widen-8.md) | widen | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-13-deviation-898.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-13-deviation-898.md) | deviation | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-13-deviation-899.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-13-deviation-899.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-13-1-spec-reviewer.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-13-1-spec-reviewer.md) | journal | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-13-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-13-1-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-13-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-13-2-spec-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-13-3-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-13-3-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-13-4-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-13-4-spec-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-13-fold-2.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-13-fold-2.md) | research | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-13-fold.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-13-fold.md) | research | — |
 | [2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-16 |
+| [2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md) | diff-review | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 TOOL-dFurnishedOrders-63 |
 
 <!-- /gen:spec-records -->
 
@@ -33,30 +55,36 @@ TOOL-dTotalRecall-14's renderer lands.
 
 - **S1** — The cell, shared interface J8 respelled by §8 F1: `project-map — <the level-0 header>`,
   then the neighbourhood as rows indented two spaces, the multi-line form the `overlaps —` cell
-  already takes (`skills/session-kickoff/manifest-check.sh:546-553`). The header is
+  already takes (`skills/session-kickoff/manifest-check.sh#derive_overlaps_line`). The header is
   TOOL-dTotalRecall-14 S5's first line, `map <tree-id> · nodes <n> · lines <n> · …`, copied
   verbatim. Observed by AC3.
 - **S2** — The not-installed state. `check_card_map` in `skills/session-kickoff/manifest-check.sh`,
-  called by `add_card_body` (`:1141`) on a body carrying a READY line, resolves
-  `resolve_kit_file memory-tree gov_map.py` (`:854`). With none resolved, the stored card's startup
+  called by `add_card_body` on a body carrying a READY line, resolves
+  `resolve_kit_file memory-tree gov_map.py`. With none resolved, the stored card's startup
   gains `project-map — not installed: no gov_map.py in this tree (TOOL-dTotalRecall-14)` after its
-  `live —` cell. Observed by AC1.
+  `live —` cell. `check_card`, the card check, blanks that one line before it reads citations, because
+  no adopter's tree defines the id it names. Observed by AC1.
 - **S3** — An invented map is refused. With no `gov_map.py` resolved, a body carrying a
   `project-map —` cell exits 1 naming the not-installed state, and nothing is appended. Observed by
   AC2.
 - **S4** — The composed cell placed and checked. With `gov_map.py` resolved, the body must carry
   exactly one `project-map —` cell whose head matches `^project-map — map \S+ · nodes [0-9]+ · lines
   [0-9]+( · |$)`; the cell, its head and every indented row beneath it, is lifted out of the body and
-  placed after the startup's `live —` cell, as the append already re-renders the `tree —` cell
-  there (`:1171-1172`). A body with no cell, two cells or a head off the grammar exits 1 naming the
-  shape, and nothing is appended. Observed by AC3 and AC4.
-- **S5** — Under the card cap. The cell is placed before the append measures the card against
-  `CARD_CAP_BYTES` (`:216`, `:1183-1185`), so a cell that takes the card over its cap is refused by
-  the cap the card already keeps. Observed by AC5.
+  placed after the startup's `live —` cell by the card's one door, `write_session_card`, which
+  re-renders the `tree —` cell there. A body with no cell, two cells or a head off the grammar exits 1
+  naming the shape, and nothing is appended. A head written behind a `- ` list marker counts as a cell,
+  so it is refused as off the grammar here, and as an invented map under S3. The door carries the stored
+  cell into any freshly rendered startup while the card's real READY line stands, resolving no kit file
+  again, so a replay that re-renders the startup lines keeps it. Observed by AC3 and AC4, the carry by
+  §7's arm alone.
+- **S5** — Under the card cap. The cell is placed before `write_session_card` measures the card
+  against `CARD_CAP_BYTES`, so a cell that takes the card over its cap is refused by the cap the card
+  already keeps. Observed by AC5.
 - **S6** — The scout composes it. `tools/roles/agents/gov-orienter.agent.md`'s job gains the cell:
   run `gov_map.py` for level 0 and `gov_map.py <ns>` for the namespaces the neighbourhood needs,
   copy the header line verbatim, and write the five neighbourhood rows project-map.md:620 names;
-  where the append reports the map not installed, compose none. `skills/session-kickoff/SKILL.md`'s
+  where the append reports the map not installed, compose none. The role file's `budget` key rises by
+  the bytes its static block gained, so its headroom is unchanged. `skills/session-kickoff/SKILL.md`'s
   Step 5 card list names the cell beside the six sections. Observed by AC6.
 
 ## 3. Non-goals (OUT)
@@ -110,11 +138,13 @@ card and a reader of a work order's slot see one spelling for one state.
 ### The append's order
 
 `add_card_body` already checks citations, then the task, then the base, then the route, then
-annotates, then rebuilds the startup with the `tree —` cell re-rendered, then measures the cap.
-`check_card_map` runs after the route check and before the annotation, so a refusal leaves the card
-untouched; the startup rebuild writes the cell after `live —`, and the cap is measured over the
-result. A body with no READY line, the route-only append, carries no cell and is refused if it
-does: one card holds one kickoff, as its READY rule already says (`:1147`).
+annotates, then calls the card's door, `write_session_card`, which rebuilds the startup with the
+`tree —` cell re-rendered and measures the cap. `check_card_map` runs after the route check and before
+the annotation, so a refusal leaves the card untouched. The composed cell is lifted out of the
+annotated body, never before the annotation: the notes are keyed by the body's line numbers, and a miss
+keyed to a lifted row travels with the cell. The door writes the cell after `live —` and measures the
+cap over the result. A body with no READY line, the route-only append, carries no cell and is refused
+if it does: one card holds one kickoff, as `add_card_body`'s READY rule already says.
 
 ### Inventory
 
@@ -125,25 +155,31 @@ does: one card holds one kickoff, as its READY rule already says (`:1147`).
 
 ### Migration
 
-Additive. A card appended before this unit carries no `project-map —` cell and reads as today; the
-replay prints the stored card as it is.
+Additive. A card appended before this unit carries no `project-map —` cell and reads as today. A replay
+adds none: it prints the stored card as it is unless the view key moved or the card stores none, and then
+it re-renders the startup lines and finds no cell to carry. The next kickoff's append places one.
 
 ### Rollout
 
-Live at landing. `KIT_MANIFEST_VERSION` and `KIT_ROLES_VERSION` move with their kits' bytes for the
-kit epoch leg. The engine's row in `tools/template-size-limits.txt` is raised only by the terms
+Live at landing. Neither `KIT_MANIFEST_VERSION` nor `KIT_ROLES_VERSION` moves in the unit's pass: a kit
+version line is the lander's alone. The engine's row in `tools/template-size-limits.txt` is raised only by the terms
 TOOL-dFurnishedOrders-1 §8 F3 follows, if this unit's line takes the engine past it.
 
 ### Files touched (estimate)
 
 - `skills/session-kickoff/manifest-check.sh`
-- `skills/session-kickoff/manifest-check.test.sh`
+- `skills/session-kickoff/manifest-check.test.sh`: the new arm, and two landed ones, of which the arm
+  comparing startup lines across an append reads past the added cell, and the arm counting tracked-file
+  lookups leaves out the renderer's
 - `skills/session-kickoff/SKILL.md`
+- `memory/guides/SESSION-KICKOFF.md`, the kickoff manifest, re-stamped over its watched files
+- `memory/map/generated/symbols.json`, re-rendered
 - `tools/template-size-limits.txt`
 - `memory/DECISIONS.md`
 - `tools/roles/agents/gov-orienter.agent.md`, rendered to `.claude/agents/gov-orienter.md` and
   `.claude/roles.json`
 - `help/roles.md`
+- `help/orientation-card.md`, the card's help page, which states the cell
 
 ### Alternatives rejected
 
@@ -164,7 +200,8 @@ TOOL-dFurnishedOrders-1 §8 F3 follows, if this unit's line takes the engine pas
 - risks — a cell whose rows are wrong passes the shape check; the header line is the part checked.
 - testing — AC1 to AC6 by a pass over scratch adopters; the arm of §7 at the close.
 - migration — additive.
-- user docs — `help/roles.md`, step 1, names the cell beside the card's sections.
+- user docs — `help/roles.md`, step 1, names the cell beside the card's sections, and
+  `help/orientation-card.md` states it as the one cell that is composed, not derived.
 
 ## 6. Acceptance criteria
 
@@ -225,20 +262,33 @@ New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 AC2 AC3 AC4
   cl-0204, project-map.md's delivery table, and the source at `2193e25d`.
 - rev-2 · 2026-10-26 · §3 · the Edges block gains the **hands-off** bullet mirroring TOOL-dFurnishedOrders-30, promoted from the round-1 spec audit (`memory/builds/dFurnishedOrders/reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md`); nothing else moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test`, whose guard `.claude/roles.json` in Files touched trips, as the spec-token checker named it at 7c685cecc; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief.
+- rev-4 · 2026-12-22 · §2 S1 S2 S4 S5 S6, §4 The append's order, Rollout and Files touched, §5, §10 · folds
+  eight deviation records of the built unit: `2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-665`
+  (the cell lifted after the annotation), `2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-667` (the
+  card check passes over the not-installed cell),
+  `2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-668` (a list-marked head counts as a cell),
+  `2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-669` (no version line moves in the pass),
+  `2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-670` (the card's help page, the manifest stamp and
+  the symbols file), `2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-671` (the orienter's budget),
+  `2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-672` (the two landed suite arms) and
+  `2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-673` (the checker cited by name, not by line).
+- rev-5 · 2026-12-22 · §2 S4, §4 Migration · folds `2026-12-22-build-TOOL-dFurnishedOrders-13-deviation-666`
+  (the door carries the stored cell into a freshly rendered startup); Migration no longer says every
+  replay prints the stored card as it is.
 
 ## 10. Reuse audit
 
 The seam extended is the card pipeline in `skills/session-kickoff/manifest-check.sh`: the
-`<cell> — <value>` form with indented rows of `derive_overlaps_line` (`:555`) and its `skipped:`
-idiom, `add_card_body`'s startup rebuild that already re-renders `tree —` (`:1141`, `:1171-1172`),
-its cap (`:216`) and the sibling resolver `resolve_kit_file` (`:854`). `python
+`<cell> — <value>` form with indented rows of `derive_overlaps_line` and its `skipped:` idiom,
+`add_card_body` and the card's one door, `write_session_card`, whose startup rebuild already re-renders
+`tree —`, the cap `CARD_CAP_BYTES` and the sibling resolver `resolve_kit_file`. `python
 tools/codebase-map/reuse_lookup.py "render one cell of the session orientation card from an optional
 component or say it is not installed"` ranked `render_cards_md` and `render_map_md`
 (`tools/codebase-map/map_lib.py`), which render the codebase map's dossiers, not the project map,
 as scout A found and TOOL-dTotalRecall-14 §3 keeps apart; no seam renders a project map, so the cell
 reads the later build's header and renders nothing itself. The recall probe returned
 TOOL-dTotalRecall-14, scout A's row and project-map.md's delivery table; scout A's
-`render_card` `:517` and its cell idiom `:520-531` agree with source, and its proposed
+`render_card` and its cell idiom agree with source, and its proposed
 `map — not installed` spelling is the one §8 F1 moves.
 
 Recall terms used: `python tools/memory-recall/query.py "how does the orientation card carry the

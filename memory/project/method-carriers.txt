@@ -22,7 +22,6 @@ coding-governance-agents.template.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	
 .claude/agents/gov-builder.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 .claude/agents/gov-orienter.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 .claude/agents/gov-researcher.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-.claude/agents/gov-reuse-scout.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 .claude/agents/gov-skeptic.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 .claude/agents/gov-spec-writer.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 .claude/agents/gov-synthesizer.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -40,7 +39,6 @@ tools/playbook/documents.toml	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/playbook/instruction_units.py	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/loop/loop_witness.py	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/govkit/registry.toml	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-.claude/agents/gov-tester.md	1	7c4e1570dd3d8367c64f679c4be9e18f00aaf69b	widened:memory/builds/dWitnessedBar/build/2026-11-19-build-TOOL-dWitnessedBar-23-1-builder-return.md
 tools/run-gates/README.md	1	79a4f9c2088e5dc309444202257321bfe66b6c7e	widened:memory/builds/dWitnessedBar/build/2026-11-19-build-TOOL-dWitnessedBar-29-1-builder-return.md
 tools/unattended/fix_keeps.py	1	744515922c1c6e32cac838a3dd6029abd992092d	widened:memory/builds/dWitnessedBar/build/2026-11-19-build-TOOL-dWitnessedBar-21-1-builder-return.md
 .governance/instructions.toml	1	c2a407b0390f3d57a118b58e376c326aeb207c13	seeded
@@ -48,7 +46,8 @@ help/orientation-card.md	1	c2a407b0390f3d57a118b58e376c326aeb207c13	seeded
 tools/loop/placement.py	1	c2a407b0390f3d57a118b58e376c326aeb207c13	seeded
 .claude/agents/gov-architect.md	1	3b479f2fe8ee3e76efb1352e1b61e1e66295460f	widened:2026-11-22-build-TOOL-dBoundRoles-1-widen-5
 .claude/agents/gov-planner.md	1	3b479f2fe8ee3e76efb1352e1b61e1e66295460f	widened:2026-11-22-build-TOOL-dBoundRoles-1-widen-5
-.claude/agents/gov-prompt-writer.md	1	3b479f2fe8ee3e76efb1352e1b61e1e66295460f	widened:2026-11-22-build-TOOL-dBoundRoles-1-widen-5
 .claude/agents/gov-reviewer.md	1	3b479f2fe8ee3e76efb1352e1b61e1e66295460f	widened:2026-11-22-build-TOOL-dBoundRoles-1-widen-5
 tools/workflows/instructions.toml	1	648298d536442b5e365d95ff4c80b4186ee786b2	widened:2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-92
 tools/unattended/landing_run.py	1	a34696d00c134ac47e5fa1b65cf724d9052dcff3	widened:2026-12-21-build-TOOL-dSettledFork-6-widen-13
+.claude/agents/gov-tester.md	1	cf38060b36077f1720632cbaa1185ddc99537ded	widened:2026-12-22-build-TOOL-dFurnishedOrders-15-widen-4
+tools/runlog/selftest.py	1	563418264da113100ace9895ee77dda64f331369	widened:2026-12-22-build-TOOL-dFurnishedOrders-10-widen-25

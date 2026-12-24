@@ -48,7 +48,7 @@
 # GIT_SSH, which the `ok` and `note` cases grade as they find it because the arm cannot tell who
 # wrote it; HTTPS remotes, which hold no ssh socket; and whether the remote's own idle timeout is
 # shorter than the silence the keepalive tolerates.
-KIT_CHECK_WIRING_VERSION=1.43   # gov:kit check-wiring@1.43 — the deployer's read
+KIT_CHECK_WIRING_VERSION=1.44   # gov:kit check-wiring@1.44 — the deployer's read
 set -u
 # ---- S6: this file's own install prefix, DERIVED ------------------------------------------------
 # TOOL-dRetiredFork-8. Six `tools/<kit>/` literals were spelled here, and `govkit apply` ships these
@@ -2308,9 +2308,13 @@ EOF
   echo "ok       roles     — $n agent types, the role index and the /build Skill are rendered"
   # TOOL-dBoundRoles-5 S5 - the return check's SubagentStop fragment, graded by the one per-fragment
   # grader the scratch and spec-audit arms call; the spawn guard's fragment beside it is the spawn arm's
-  # (TOOL-dBoundRoles-25). A kit that ships none, one older than the return check, adds no line.
+  # (TOOL-dBoundRoles-25). A kit that ships none, one older than the return check, adds no line. The answered-call
+  # hook's fragment is graded by its own call, since each call grades the one fragment it names (TOOL-dFurnishedOrders-6).
   if [ -f "$kit/return-check.fragment.json" ]; then
     check_fragments "roles    " "$kit/return-check.fragment.json" return-check.fragment.json
+  fi
+  if [ -f "$kit/answered-calls.fragment.json" ]; then
+    check_fragments "roles    " "$kit/answered-calls.fragment.json" answered-calls.fragment.json
   fi
 }
 
