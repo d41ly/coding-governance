@@ -1,0 +1,34 @@
+# dRedeemedHarness - run state
+
+Created by `unattended.sh --preflight`. The unit list is NOT copied here — it is DERIVED
+from the build README on every read, so it cannot go stale between them. This file holds
+only what nothing else does: the phase and its witness, the keepalive id and the lease — the
+session and pid holding the run — the pinned BASE with its anchor evidence, and the parked decisions.
+
+<!-- run:generated -->
+<!-- /run:generated -->
+
+## Run facts
+gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
+witness: ecaffd7ab0f6f4b01e22275fc01065fc13c91bee
+phase: RUNNING
+asks-ready: TOOL-aBriskPreflight-16=yes TOOL-aBriskPreflight-17=yes TOOL-aLevelledCopy-20=yes TOOL-aLevelledCopy-21=yes TOOL-aLevelledCopy-22=yes TOOL-aLevelledCopy-23=no TOOL-aMeasuredDrag-13=no TOOL-aPairedSlots-19=yes TOOL-aPairedSlots-20=yes TOOL-aPrimedIndex-14=yes TOOL-aPrimedIndex-15=yes TOOL-dCalibratedLens-54=yes TOOL-dCalibratedLens-55=yes TOOL-dGroundRules-102=yes TOOL-dGroundRules-103=yes TOOL-dGroundRules-104=yes TOOL-dGroundRules-105=yes TOOL-dGroundRules-106=yes TOOL-dGroundRules-107=yes TOOL-dHomedResolver-6=yes TOOL-dHomedResolver-7=yes TOOL-dTrackedAtlas-15=yes TOOL-dTrackedAtlas-16=yes TOOL-dTrackedAtlas-17=yes TOOL-dTrueNorth-104=yes TOOL-dTrueNorth-106=yes TOOL-dWitnessedBar-1000=yes
+asks: TOOL-aBriskPreflight-16..17 TOOL-aLevelledCopy-20..23 TOOL-aMeasuredDrag-13 TOOL-aPairedSlots-19..20 TOOL-aPrimedIndex-14..15 TOOL-dCalibratedLens-54..55 TOOL-dGroundRules-102..107 TOOL-dHomedResolver-6..7 TOOL-dTrackedAtlas-15..17 TOOL-dTrueNorth-104 TOOL-dTrueNorth-106 TOOL-dWitnessedBar-1000
+m-base: ecaffd7ab0f6f4b01e22275fc01065fc13c91bee
+may: none
+mode: slug
+run-branch: refs/heads/branch/unattended-held-reds-cce4fe
+anchor-kind: default-branch
+cli-version: 2.1.355
+lease-utc: 2026-12-24T19:26:48Z
+pid-image: claude.exe
+host: compeeto
+pid: 18392
+session: 013270d9-531d-479d-9712-b423297b7552
+keepalive: dbf498e1
+anchor-url: https://github.com/d41ly/coding-governance
+anchor-sha: ecaffd7ab0f6f4b01e22275fc01065fc13c91bee
+anchor-ref: refs/heads/main
+base: ecaffd7ab0f6f4b01e22275fc01065fc13c91bee
+
+## Parked
