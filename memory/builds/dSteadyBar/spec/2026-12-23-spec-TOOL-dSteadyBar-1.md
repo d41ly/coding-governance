@@ -10,6 +10,7 @@
 | [2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dSteadyBar-1-agent-ledger.md) | log | TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 TOOL-dSteadyBar-12 |
 | [2026-12-23-build-TOOL-dSteadyBar-1-deviation-1.md](../build/2026-12-23-build-TOOL-dSteadyBar-1-deviation-1.md) | deviation | — |
 | [2026-12-23-build-TOOL-dSteadyBar-1-deviation-2.md](../build/2026-12-23-build-TOOL-dSteadyBar-1-deviation-2.md) | deviation | — |
+| [2026-12-24-build-TOOL-dSteadyBar-1-reuse-scout.md](../build/2026-12-24-build-TOOL-dSteadyBar-1-reuse-scout.md) | research | TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 TOOL-dSteadyBar-12 |
 | [2026-12-23-prompt-TOOL-dSteadyBar-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dSteadyBar-1-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-1-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md) | research | TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 |
