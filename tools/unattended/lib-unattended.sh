@@ -1298,6 +1298,19 @@ id_rows() {  # haystack-text · id  -> the lines carrying that id as a whole tok
 id_in() {    # haystack-text · id  -> 0 when the id appears as a whole token
   [[ $1 =~ (^|[^A-Za-z0-9-])"$2"([^A-Za-z0-9-]|$) ]]
 }
+# A ROW'S OWN ID IS THE FIRST ON IT (TOOL-dRedeemedHarness-3 S5): a generated unit row leads with its
+# link label, and its title may name any other unit. The two tests above ask whether a text MENTIONS an
+# id; this asks which units a set of rows IS, which is what the driver's closing checks and check 24 ask.
+# A bare id on its line is its own row, the shape `baseline_units` prints for a spec run. The match is
+# the leftmost, as `grep -o | head -1` took it, with no process per row.
+# WHAT THIS DOES NOT CHECK: that the line is a unit row. A line of prose yields its first id too.
+read_row_ids() { # stdin: unit rows -> each row's own id, one per line, sorted and unique
+  load_slug_class || return 2
+  local _ri_row
+  while IFS= read -r _ri_row || [ -n "$_ri_row" ]; do
+    [[ $_ri_row =~ $UNIT_ID_ERE ]] && printf '%s\n' "${BASH_REMATCH[0]}"
+  done | sort -u
+}
 
 # --------------------------------------------------------------------------- paths, normalised
 # `memory`, `memory/` and `./memory` are ONE path. Compared as raw strings they are three, and a
@@ -2801,12 +2814,12 @@ next_anchor() {  # anchor · newline-separated candidate anchors
 # There, and only there, the authored `roster:units` pair at the SAME commit answers instead, through
 # `read_roster_at`, and what prints is that pair's slug-scoped IDS, one per line, not region rows.
 # Two shapes from one producer is the format-derived-from-arity class, so every reader was checked
-# against both: condition 2, `--rescope --act add` and check 24's ADD arm ask membership through
-# `id_in`, which a bare id answers. Check 24's RETIRE arm falls back to this output for a unit the
-# pinned roster lacks and asks `id_rows … | grep '| WONTDO |'`; a bare id carries no status, so it
-# takes its strict direction and asks for the row, which is right, because a region naming no unit
-# held no WONTDO unit. A region naming SOME unit is the roster as before: the union of the two was
-# rejected (the unit's section 4).
+# against both: condition 2 asks membership through `id_in`, and `--rescope --act add` and check 24's
+# ADD arm through `read_row_ids`, and a bare id answers either. Check 24's RETIRE arm falls back to this
+# output for a unit the pinned roster lacks and asks it for the own ids of its WONTDO rows; a bare id
+# carries no status, so it takes its strict direction and asks for the row, which is right, because a
+# region naming no unit held no WONTDO unit. A region naming SOME unit is the roster as before: the
+# union of the two was rejected (the unit's section 4).
 # When the authored pair refuses too, one reason names both regions; every refusal above it, the
 # `UNITS_REGION_CUTOFF` grandfather included, still comes first.
 # The units region as it stood at a NAMED commit. A SEPARATE PREDICATE from `baseline_units`, not a

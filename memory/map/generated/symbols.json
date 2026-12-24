@@ -1338,6 +1338,11 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "add_chain_row",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.test.sh"
+    },
+    {
       "id": "add_claim_key",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -14981,6 +14986,11 @@
       "id": "check_witness_classes",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
+    },
+    {
+      "id": "check_witness_sha",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.sh"
     },
     {
       "id": "check_work_landed",
@@ -39573,6 +39583,11 @@
       "file": "tools/memory-tree/adopt_program.py"
     },
     {
+      "id": "read_round_dates",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.sh"
+    },
+    {
       "id": "read_rounds_of",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
@@ -39631,6 +39646,11 @@
       "id": "read_row_hold",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "read_row_ids",
+      "kind": "function",
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "read_row_kinds",
@@ -50808,11 +50828,6 @@
       "file": "tools/memory-tree/merge-rows.py"
     },
     {
-      "id": "row_ids_of",
-      "kind": "function",
-      "file": "tools/unattended/unattended.sh"
-    },
-    {
       "id": "rownorm",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.test.sh"
@@ -59103,6 +59118,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "scan_chain_rounds",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.sh"
+    },
+    {
       "id": "scan_chain_specs",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
@@ -59961,6 +59981,11 @@
       "id": "scan_replaced_spellings",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "scan_rescope_gaps",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.sh"
     },
     {
       "id": "scan_retired_args",
@@ -68411,6 +68436,11 @@
       "id": "write_scratch_unit",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
+    },
+    {
+      "id": "write_second_run_round",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.test.sh"
     },
     {
       "id": "write_second_spec",

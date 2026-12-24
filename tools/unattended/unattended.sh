@@ -8941,18 +8941,7 @@ nonterminal_units() { unit_rows "$1" | grep -vE '\| (CLOSED|WONTDO) \|'; }
 # TOOL-aBoundedVerdict-11 S6 - ids out of whatever row text it is handed, sorted and deduplicated so
 # two callers cannot disagree about order. Reads stdin, so it composes with either side of the compare.
 _ids_of() { load_slug_class || return 2; grep -oE "$UNIT_ID_ERE" | sort -u; }
-# The FIRST id on each row, which is the row's OWN id: a generated unit row leads with its link label
-# and may mention another id in the title text. `_ids_of` over a row SET cannot tell the two apart,
-# and a foreign id there would put a unit into a population it is not in. Measured over this corpus:
-# 80 generated regions, zero foreign ids — so this closes a shape rather than a live instance, which
-# is stated rather than implied.
-row_ids_of() { # stdin: unit rows -> each row's own id, one per line, sorted
-  load_slug_class || return 2
-  while IFS= read -r _ri_row; do
-    [ -n "$_ri_row" ] || continue
-    printf '%s\n' "$_ri_row" | grep -oE "$UNIT_ID_ERE" | head -1
-  done | sort -u
-}
+# A row SET's OWN ids are the library's `read_row_ids`: `_ids_of` takes a foreign id a title names too.
 # `expand_id_runs` USED TO BE DEFINED HERE. TOOL-dDerivedDocket-18 moved it, unchanged, into
 # `lib-unattended.sh` beside `ask_filed_in`, because the gate leg re-derives this run's pinned
 # mandate and has to expand the same ranges into the same tokens - and the leg can source no
@@ -9423,10 +9412,10 @@ check_carry_forward() { # slug · run-state file · unit rows · non-terminal ro
   # 1 - re-asserted. The caller filters on the same row shape; a caller that stops filtering must
   # not turn this into a way to carry an OPEN or INPROGRESS unit.
   if [ -n "$(printf '%s\n' "$_cf_non" | grep -vE '\| DEFERRED \|' | grep -v '^$' || true)" ]; then
-    DOD_OUT="the carry-forward term was handed a unit that is not DEFERRED, and only a DEFERRED unit can be carried forward: $(printf '%s\n' "$_cf_non" | grep -vE '\| DEFERRED \|' | row_ids_of | tr '\n' ' ')"
+    DOD_OUT="the carry-forward term was handed a unit that is not DEFERRED, and only a DEFERRED unit can be carried forward: $(printf '%s\n' "$_cf_non" | grep -vE '\| DEFERRED \|' | read_row_ids | tr '\n' ' ')"
     return 1
   fi
-  _cf_ids=$(printf '%s\n' "$_cf_non" | row_ids_of)
+  _cf_ids=$(printf '%s\n' "$_cf_non" | read_row_ids)
   if ! load_spec_facts $(GIT ls-files -- "$M/builds/$_cf_slug/spec/*.md" 2>/dev/null) >/dev/null 2>&1; then
     DOD_OUT="the spec-fact reader refused over this build's specs, so no DEFERRED unit's ask or edges could be read and none can be carried forward: $M/builds/$_cf_slug/spec/"
     return 1
@@ -9502,7 +9491,7 @@ check_carry_forward() { # slug · run-state file · unit rows · non-terminal ro
     DOD_OUT="the ask witness did not answer for the asks the DEFERRED units are set aside against, so whether any is still open cannot be read: $AW_WHY"
     return 1
   fi
-  _cf_closed=$(printf '%s\n' "$_cf_rows" | grep -E '\| CLOSED \|' | row_ids_of)
+  _cf_closed=$(printf '%s\n' "$_cf_rows" | grep -E '\| CLOSED \|' | read_row_ids)
   for _cf_id in $_cf_ids; do
     _cf_open=""
     for _cf_a in ${_cf_cand[$_cf_id]}; do
@@ -17334,7 +17323,7 @@ $_bcopen"
       if ! load_spec_facts $(GIT ls-files -- "$M/builds/$slug/spec/*.md" 2>/dev/null) >/dev/null 2>&1; then
         _bcskip="$_bcskip · the spec-fact reader refused, so no unit could be graded"
       fi
-      for _bcid in $(printf '%s\n' "$_bcrows" | grep -E '\| CLOSED \|' | row_ids_of); do
+      for _bcid in $(printf '%s\n' "$_bcrows" | grep -E '\| CLOSED \|' | read_row_ids); do
         _bcsp="${SPEC_PATH[$_bcid]:-}"
         if [ -z "$_bcsp" ] || [ ! -r "$_bcsp" ]; then
           _bcskip="$_bcskip · $_bcid (no readable spec)"; continue
@@ -17556,7 +17545,7 @@ $_bcopen"
         readme_of "$slug" >/dev/null; DOD_OUT="the build README carries no well-formed units marker pair, and this item reads the roster from that region: $_readme · repair: $(derive_index_repair)"
         return 1
       fi
-      _sa_ids=$(printf '%s\n' "$_sa_rows" | grep -E '\| CLOSED \|' | row_ids_of)
+      _sa_ids=$(printf '%s\n' "$_sa_rows" | grep -E '\| CLOSED \|' | read_row_ids)
       if [ -z "$_sa_ids" ]; then
         # ANNOUNCED, not silent. A met-with-nothing-to-check is indistinguishable from coverage
         # unless it says so, which is this repo's own named class.
@@ -20138,7 +20127,9 @@ RESCOPED
       if printf '%s\n' "$ids" | grep -qxF -- "$unit"; then
         readme_of "$slug" >/dev/null; _rs_base=$(baseline_units "$rel" "$_readme" "${UNITS_REGION_CUTOFF:-}") || {
           fail 48 "a rescope adds a unit the generated units region already carries, and the roster this run entered its live phase with cannot be derived, so there is no way to tell a late record from a transition that did not happen: $unit ($_rs_base)"; return 1; }
-        if id_in "$_rs_base" "$unit"; then
+        # OWN IDS, as check 24's ADD arm reads the same baseline: a unit a baseline TITLE names is no unit
+        # of it, and refusing its row while the leg demands one leaves no legal move (TOOL-dRedeemedHarness-3).
+        if [[ $'\n'$(read_row_ids <<<"$_rs_base")$'\n' == *$'\n'"$unit"$'\n'* ]]; then
           fail 48 "a rescope adds a unit that was already in the roster this run entered its live phase with, so this records a transition that did not happen: $unit"; return 1
         fi
         echo "unattended: LATE record — $unit entered the roster after this run went live and is only being recorded now"

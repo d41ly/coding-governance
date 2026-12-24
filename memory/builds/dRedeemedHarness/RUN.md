@@ -65,3 +65,12 @@ base: ecaffd7ab0f6f4b01e22275fc01065fc13c91bee
 2026-12-24T22:13:21Z brief · item TOOL-dRedeemedHarness-3 · reason 0f7d1cf6d332 memory/builds/dRedeemedHarness/prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md
 
 2026-12-24T22:18:04Z dispatch · item 96b4f31b TOOL-dRedeemedHarness-3 · reason tools/unattended/check-unattended.sh tools/unattended/lib-unattended.sh tools/unattended/unattended.sh tools/unattended/check-unattended.test.sh memory/project/shell-role.txt memory/builds/dRedeemedHarness/build/2026-12-24-build-TOOL-dRedeemedHarness-3-widen-1.md memory/builds/dRedeemedHarness/build/2026-12-24-build-TOOL-dRedeemedHarness-3-1-acceptance-ledger.md memory/builds/dRedeemedHarness/README.md memory/builds/dRedeemedHarness/spec/2026-12-24-spec-TOOL-dRedeemedHarness-3.md
+2026-12-24T22:59:41Z draw · re-dispatch · TOOL-dRedeemedHarness-3 · 5/26 · 20261224T225941Z-5fe3c5
+
+2026-12-24T22:59:41Z dispatch · item e5ee497d TOOL-dRedeemedHarness-3 · reason .lexicon.conf
+2026-12-24T23:01:10Z draw · re-dispatch · TOOL-dRedeemedHarness-3 · 6/26 · 20261224T230110Z-71f940
+
+2026-12-24T23:01:10Z dispatch · item e5ee497d TOOL-dRedeemedHarness-3 · reason memory/builds/dRedeemedHarness/build/2026-12-25-build-TOOL-dRedeemedHarness-3-widen-1.md
+2026-12-24T23:23:45Z draw · re-dispatch · TOOL-dRedeemedHarness-3 · 7/26 · 20261224T232345Z-83ced0
+
+2026-12-24T23:23:46Z dispatch · item e5ee497d TOOL-dRedeemedHarness-3 · reason tools/unattended/check-unattended.sh tools/unattended/lib-unattended.sh tools/unattended/unattended.sh tools/unattended/check-unattended.test.sh memory/project/shell-role.txt .lexicon.conf memory/builds/dRedeemedHarness/build/2026-12-25-build-TOOL-dRedeemedHarness-3-widen-1.md memory/builds/dRedeemedHarness/build/2026-12-24-build-TOOL-dRedeemedHarness-3-1-acceptance-ledger.md memory/builds/dRedeemedHarness/README.md memory/builds/dRedeemedHarness/spec/2026-12-24-spec-TOOL-dRedeemedHarness-3.md

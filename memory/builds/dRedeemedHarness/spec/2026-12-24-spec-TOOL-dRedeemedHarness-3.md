@@ -1,11 +1,17 @@
 # TOOL-dRedeemedHarness-3 — the kit gate reads each landed record as the run that wrote it left it
 
-**Status:** INPROGRESS · rev-1 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 3 · closes TOOL-aMeasuredDrag-13 · ratified 2026-12-24
+**Status:** CLOSED · rev-1 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 3 · closes TOOL-aMeasuredDrag-13 · ratified 2026-12-24
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-dRedeemedHarness-3-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dRedeemedHarness-3-1-acceptance-ledger.md) | journal | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-3-deviation-11.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-3-deviation-11.md) | deviation | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-3-deviation-12.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-3-deviation-12.md) | deviation | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-3-deviation-13.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-3-deviation-13.md) | deviation | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-3-deviation-14.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-3-deviation-14.md) | deviation | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-3-widen-1.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-3-widen-1.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 
 <!-- /gen:spec-records -->

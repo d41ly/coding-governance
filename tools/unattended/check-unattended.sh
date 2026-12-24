@@ -28,7 +28,10 @@
 # contract line above is written to admit them; so do check 23's `check 23 EXCLUDED` and
 # `check 23 exclusion UNAVAILABLE`, which share check 7's predicate (TOOL-aSightedSkeptic-13), and
 # check 24's `check 24 EXCLUDED` and `check 24 exclusion UNAVAILABLE`, over the same predicate
-# (TOOL-dFinishedRecord-1), and check 23's `check 23 SOLO` line with its run's graded-and-overlapped count, an undeclared write the
+# (TOOL-dFinishedRecord-1), and check 6's `check 6 EXCLUDED` and `check 6 exclusion UNAVAILABLE`, over
+# the same predicate again, for a landed record whose witness no longer resolves, and check 2's
+# `set aside the audited ids` line, for a chain the owner stopped (TOOL-dRedeemedHarness-3), and check 23's
+# `check 23 SOLO` line with its run's graded-and-overlapped count, an undeclared write the
 # check found and did not count because its pass overlapped no sibling (TOOL-aWindowedPass-1), its
 # `check 23 OTHER RUN` and `check 23 UNBOUND` lines, counted writes of a run this tree does not drive
 # (TOOL-aWindowedPass-5), and its `check 23 fleet` line, which reports the whole fleet's
@@ -776,8 +779,8 @@ check_adv_reaches() {  # rev -> 0 an ancestor of the advertised HEAD · 1 not
 }
 # DERIVED LANDED, ONE PREDICATE FOR EVERY CHECK THAT EXCLUDES ON IT (TOOL-aSightedSkeptic-13). A
 # LANDING record whose landing commit - the one `read_landing_commit` FINDS, never a field the run
-# authors - is an ancestor of the advertised default-branch tip is a finished run. Checks 7 and 23
-# both ask it, and two inline copies of one question is how check 23 was left out of it.
+# authors - is an ancestor of the advertised default-branch tip is a finished run. Checks 6, 7, 23
+# and 24 ask it, and two inline copies of one question is how check 23 was left out of it.
 # CALLED AS A PLAIN COMMAND, never inside `$(...)`: a substitution discards both the global below
 # and the reach set `check_adv_reaches` warms, so every record would re-walk the advertised history.
 # MODE-INDEPENDENT, as check 7 and the driver's `read_derived_phase` are: ruling D12-i2 derives
@@ -798,6 +801,131 @@ check_derived_landed() { # run-state file -> 0 derived LANDED (sets DERIVED_LAND
   [ "${ADV_HEAD_OK:-0}" = 1 ] || return 2
   check_adv_reaches "$_dl_c" || return 1
   DERIVED_LANDING_COMMIT=$_dl_c
+}
+# CHECK 2'S TWO READERS OF A CHAIN RECORD (TOOL-dRedeemedHarness-3 S1, S2); the comment above their loop
+# says what they are for. A round's stamp is the committer date of the commit that added its subject line,
+# in the shape a review row's stamp has. One blame and one log per record. `--root` keeps a root or a
+# shallow boundary commit's sha whole, and an uncommitted line, whose sha is all zeros, prints no pair.
+read_round_dates() { # chain record -> `<round>=<stamp>` per committed round, one per line
+  local _rd_c _rd_v
+  local -a _rd_rows=()
+  local -A _rd_at=()
+  mapfile -t _rd_rows < <(GIT blame -l -s --root -- "$1" 2>/dev/null | awk '
+    $1 !~ /^0+$/ && match($0, / [0-9]+\) round [0-9]+ · subject /) {
+      split(substr($0, RSTART, RLENGTH), w, " "); print $1, w[3]
+    }')
+  [ "${#_rd_rows[@]}" -gt 0 ] || return 0
+  while read -r _rd_c _rd_v; do _rd_at[$_rd_c]=$_rd_v; done < <(printf '%s\n' "${_rd_rows[@]%% *}" \
+    | TZ=UTC0 GIT log --no-walk --stdin --date=format-local:%Y-%m-%dT%H:%M:%SZ --format='%H %cd' 2>/dev/null)
+  for _rd_v in "${_rd_rows[@]}"; do
+    _rd_c=${_rd_v%% *}
+    [ -z "${_rd_at[$_rd_c]:-}" ] || printf '%s=%s\n' "${_rd_v#* }" "${_rd_at[$_rd_c]}"
+  done
+}
+# ONE AWK OVER THE RECORD AND THEN THE RUN-STATE FILES, told apart by FILENAME, so the sets are built
+# once. Its first line is the count of rounds left alone as attended and the count whose audited ids the
+# owner's stop set aside, and each fault follows it.
+scan_chain_rounds() { # chain record · spec-audit ids · round dates · owner stop, or empty · run-state file… -> `<attended> <set aside>`, then the faults
+  local _sc_rec=$1 _sc_named=$2 _sc_dates=$3 _sc_stop=$4; shift 4
+  awk -v rec="$_sc_rec" -v named="${_sc_named//$'\n'/ }" -v dates="${_sc_dates//$'\n'/ }" -v stop="$_sc_stop" '
+    BEGIN { c = split(named, w, " "); for (i = 1; i <= c; i++) has[w[i]] = 1
+      c = split(dates, w, " "); for (i = 1; i <= c; i++) { j = index(w[i], "="); lim[substr(w[i], 1, j - 1) + 0] = substr(w[i], j + 1) } }
+    { sub(/\r$/, "") }
+    FILENAME == rec {
+      if ($0 !~ /^round [0-9]+ · /) next
+      split($0, f, " · "); split(f[1], w, " "); r = w[2] + 0
+      if (f[2] ~ /^subject /) { nr++; ord[nr] = r; subj[r] = substr(f[2], 9); aud[r] = substr(f[3], 9) }
+      else if (f[2] ~ /^finding / && (f[3] == "BLOCKER" || f[3] == "HIGH") && !((r, f[3], f[2]) in seen)) {
+        seen[r, f[3], f[2]] = 1
+        if (f[3] == "BLOCKER") rb[r]++; else rh[r]++
+      }
+      next
+    }
+    /^[0-9][0-9-]*T[0-9:]*Z review · item / {
+      rest = substr($0, index($0, " · item ") + length(" · item "))
+      j = index(rest, " · reason "); if (j == 0) next
+      rs = substr(rest, j + length(" · reason "))
+      if (rs !~ /CONVERGED|NON-CONVERGENT|CEILING|BOUNDED/) next
+      it = substr(rest, 1, j - 1)
+      k = ++rows[it]; at[it, k] = $1; bl[it, k] = 0; hi[it, k] = 0
+      if (match(rs, /blockers [0-9]+/)) bl[it, k] = substr(rs, RSTART + 9, RLENGTH - 9) + 0
+      if (match(rs, / · highs [0-9]+/)) { h = substr(rs, RSTART, RLENGTH); sub(/^.* /, "", h); hi[it, k] = h + 0 }
+    }
+    END {
+      out = ""
+      for (o = 1; o <= nr; o++) {
+        r = ord[o]; s = subj[r]
+        if (!(s in rows)) { att++; continue }
+        k = 0; e = 1
+        for (i = 1; i <= rows[s]; i++) {
+          if (at[s, i] < at[s, e]) e = i
+          if ((lim[r] == "" || at[s, i] <= lim[r]) && (k == 0 || at[s, i] >= at[s, k])) k = i
+        }
+        if (k == 0) k = e
+        if (bl[s, k] > rb[r] + 0 || hi[s, k] > rh[r] + 0)
+          out = out sprintf("\n  %s (round %d, subject %s: its answering terminal review row counts %d blocker(s) and %d high(s), and the round disposes %d and %d, so a confirmed finding reached no row the chain verdict reads)", rec, r, s, bl[s, k], hi[s, k], rb[r], rh[r])
+        c = split(aud[r], a, " "); lost = ""
+        for (i = 1; i <= c; i++) if (!(a[i] in has)) lost = lost (lost == "" ? "" : " ") a[i]
+        if (lost != "" && stop != "") aside++
+        else if (lost != "")
+          out = out sprintf("\n  %s (round %d, subject %s: audited %s named by no tracked spec-audit record, so the round claims an audit that left no evidence)", rec, r, s, lost)
+      }
+      printf "%d %d%s\n", att, aside, out
+    }' "$_sc_rec" ${@+"$@"}
+}
+# CHECK 6'S QUESTION (TOOL-dRedeemedHarness-3 S3): does this record's sha-shaped witness stand? It does
+# where it resolves, and where the record is derived LANDED, because a run that rebuilds its reconcile
+# merge after VERIFYING strands the commit it named and no verb rewrites a finished record. Everything
+# else answers 1 and the caller fails. CALLED AS A PLAIN COMMAND, for the predicate's own reason.
+# WHAT THIS DOES NOT CHECK: that a landed record's witness ever existed, so an invented sha on one is
+# excluded by the same line. A record whose PHASE reads LANDED is never derived, so it owes its witness.
+c6_unavail=0
+check_witness_sha() { # run-state file · sha-shaped witness -> 0 it resolves or its record is derived LANDED · 1 neither
+  check_rev "$2" && return 0
+  local _cw_dl
+  check_derived_landed "$1"; _cw_dl=$?
+  if [ "$_cw_dl" = 0 ]; then
+    printf 'unattended: check 6 EXCLUDED %s — derived LANDED: its landing commit %s is an ancestor of the advertised default-branch tip %s, so the landing is the record'\''s evidence and the witness %s, which resolves to no commit here, was rewritten before it\n' "$1" "$DERIVED_LANDING_COMMIT" "$ADV_HEAD" "$2"
+    return 0
+  fi
+  if [ "$_cw_dl" = 2 ] && [ "$c6_unavail" = 0 ]; then
+    c6_unavail=1
+    printf 'unattended: check 6 exclusion UNAVAILABLE — no advertised default-branch tip resolves in this clone, so a LANDING record already on the remote cannot be told from a live one; every LANDING record owes a witness that resolves\n'
+  fi
+  return 1
+}
+# CHECK 24'S TWO UNACCOUNTED AMENDMENTS (TOOL-dRedeemedHarness-3 S4), each joined on a row's OWN id. Over
+# every id a row names, a title citing another build's unit read as a dropped unit, and a unit dropped
+# with no row was excused by any title naming it. An empty baseline argument is one that could not be
+# read, and its arm prints nothing here; the loop that calls this says so on the report channel.
+#   add <id>     the executing rows hold it, the baseline rows do not, and no row adds or supersedes into it
+#   retire <id>  its executing row is WONTDO, its row in the pinned roster is not, or in the baseline where
+#                the pinned roster lacks the unit, and no row retires or supersedes it
+# A baseline of bare ids carries no status, so a unit read there owes its retire row, the strict direction.
+# WHAT THIS DOES NOT CHECK: that a rescope row's reason is true, or a row whose link label hides its id.
+scan_rescope_gaps() { # executing rows · baseline rows · pinned rows · rescope rows -> `add <id>` and `retire <id>` lines
+  local _rg_id _rg_re _rg_was _rg_pin _rg_out _rg_wasout _rg_pinout _rg_nl=$'\n'
+  _rg_was=$_rg_nl$(read_row_ids <<<"$2")$_rg_nl
+  _rg_pin=$_rg_nl$(read_row_ids <<<"$3")$_rg_nl
+  _rg_wasout=$_rg_nl$(grep -F '| WONTDO |' <<<"$2" | read_row_ids)$_rg_nl
+  _rg_pinout=$_rg_nl$(grep -F '| WONTDO |' <<<"$3" | read_row_ids)$_rg_nl
+  if [ -n "$2" ]; then
+    while IFS= read -r _rg_id; do
+      [[ $_rg_was == *"$_rg_nl$_rg_id$_rg_nl"* ]] && continue
+      _rg_re="item (add|supersede [A-Za-z0-9-]+ ->) $_rg_id([[:space:]]|\$)"
+      [[ $4 =~ $_rg_re ]] && continue
+      printf 'add %s\n' "$_rg_id"
+    done < <(read_row_ids <<<"$1")
+  fi
+  [ -n "$3" ] || return 0
+  while IFS= read -r _rg_id; do
+    _rg_out=$_rg_pinout
+    [[ $_rg_pin == *"$_rg_nl$_rg_id$_rg_nl"* ]] || _rg_out=$_rg_wasout
+    [[ $_rg_out == *"$_rg_nl$_rg_id$_rg_nl"* ]] && continue
+    _rg_re="item (retire|supersede) $_rg_id([[:space:]]|\$)"
+    [[ $4 =~ $_rg_re ]] && continue
+    printf 'retire %s\n' "$_rg_id"
+  done < <(grep -F '| WONTDO |' <<<"$1" | read_row_ids)
 }
 for k in LANDER BYPASS_BAN GATE_CMD WIRING_CHECK KEEPALIVE_CREATE KEEPALIVE_DELETE; do
   eval "v=\${$k}"
@@ -1377,19 +1505,28 @@ else
   # id and a count of rows would pass a HIGH that stood twice over. The test is "exceeds", never "differs",
   # because a finding the disposal adjudicated from UNVERIFIED adds a row above the count. A row with no
   # `highs` field is an older shape, so its zero leaves only the blockers to compare.
-  # THE FIRST ROW BY TIMESTAMP ANSWERS, across every RUN*.md, an archive included. `--review` refuses a
-  # second terminal row per subject by reading the live record alone, so a later run can write another
-  # after a rotation, and `--record-round` refuses that subject as a replay, so the later row has no round
-  # to answer for, and reading it would put a permanent red on two append-only records. The stamps are ISO
-  # UTC, so they compare as strings.
+  # THE LATEST ROW AT OR BEFORE THE ROUND'S COMMIT ANSWERS (TOOL-dRedeemedHarness-3 S1), across every
+  # RUN*.md, an archive included. A build may run twice under one set of subject names, and `--review`
+  # refuses a second terminal row per subject by reading the live record alone, so a subject may hold one
+  # row per run; the round belongs to the run that had just written its row when the round was committed.
+  # A later run's row is stamped after the round, so it cannot red a finished chain. `read_round_dates`
+  # gives each round its date. A round no commit holds yet has no limit, because it is the live run's, and
+  # where every row is later than the date the earliest answers, so a round with any terminal row is
+  # always compared. The stamps are ISO UTC, so they compare as strings.
   # THE AUDITED JOIN tests each id as a whole key, so `FIX-tFix-31` does not satisfy `FIX-tFix-3`, and only
   # a round with a terminal row is joined. Both routes that write a round leave such a record.
+  # AN OWNER'S STOP SETS THAT JOIN ASIDE (TOOL-dRedeemedHarness-3 S2), where the record's LAST row is the
+  # stop and git tracks the record it cites. The ids feed one reader, the chain verdict, and it answers
+  # STOP from that row before it reads them. A round appended after the stop takes the verdict back, and
+  # then the last row is no stop and the join runs again. The counts join runs either way.
   # WHAT THESE DO NOT CHECK: a round with no terminal row, whether attended or a run that skipped
   # `--review`, which is announced, because an attended round makes no driver call and treating it as
   # forged would red every attended chain. That the terminal row itself is true: the row and the round are
   # two acts of one run, so a run forging both passes, and the closing review reads that diff. That the
   # audit read the spec at its current rev: like `specs-audited`, the join is a `has ever named` lower
-  # bound, so a re-audit round's ids pass on round 1's record. MEDIUM and LOW counts.
+  # bound, so a re-audit round's ids pass on round 1's record. MEDIUM and LOW counts. A round's date is
+  # its line's committer date, so a rebase moves it later, and it picks another row only where a later run
+  # wrote one for that subject before the rebase. That the record a stop cites holds the owner's words.
   # THE RECORD IS APPEND-ONLY, AND THIS IS WHAT HOLDS IT (TOOL-dFoldedAudit-15 S5): the verdict's skip list
   # cannot see a row that is gone. The worktree bytes must extend every first-parent committed revision, so
   # a deleted row reds through the older revision that held it, a commit deleting the whole file answers
@@ -1413,51 +1550,20 @@ else
       [ ! -f "$rvf" ] || rv_runs+=("$rvf")
     done
     rv_named=$(read_spec_audit_ids "$rv_dir")
-    # ONE AWK OVER THE RECORD AND THEN THE RUN-STATE FILES, told apart by FILENAME, so the sets are built
-    # once. Its first line is the count of rounds left alone, and each fault follows it.
-    rv_out=$(awk -v rec="$rv_cr" -v named="${rv_named//$'\n'/ }" '
-      BEGIN { c = split(named, w, " "); for (i = 1; i <= c; i++) has[w[i]] = 1 }
-      { sub(/\r$/, "") }
-      FILENAME == rec {
-        if ($0 !~ /^round [0-9]+ · /) next
-        split($0, f, " · "); split(f[1], w, " "); r = w[2] + 0
-        if (f[2] ~ /^subject /) { nr++; ord[nr] = r; subj[r] = substr(f[2], 9); aud[r] = substr(f[3], 9) }
-        else if (f[2] ~ /^finding / && (f[3] == "BLOCKER" || f[3] == "HIGH") && !((r, f[3], f[2]) in seen)) {
-          seen[r, f[3], f[2]] = 1
-          if (f[3] == "BLOCKER") rb[r]++; else rh[r]++
-        }
-        next
-      }
-      /^[0-9][0-9-]*T[0-9:]*Z review · item / {
-        rest = substr($0, index($0, " · item ") + length(" · item "))
-        j = index(rest, " · reason "); if (j == 0) next
-        rs = substr(rest, j + length(" · reason "))
-        if (rs !~ /CONVERGED|NON-CONVERGENT|CEILING|BOUNDED/) next
-        it = substr(rest, 1, j - 1)
-        if ((it in first) && first[it] <= $1) next
-        first[it] = $1; bl[it] = 0; hi[it] = 0
-        if (match(rs, /blockers [0-9]+/)) bl[it] = substr(rs, RSTART + 9, RLENGTH - 9) + 0
-        if (match(rs, / · highs [0-9]+/)) { h = substr(rs, RSTART, RLENGTH); sub(/^.* /, "", h); hi[it] = h + 0 }
-      }
-      END {
-        out = ""
-        for (o = 1; o <= nr; o++) {
-          r = ord[o]; s = subj[r]
-          if (!(s in first)) { att++; continue }
-          if (bl[s] > rb[r] + 0 || hi[s] > rh[r] + 0)
-            out = out sprintf("\n  %s (round %d, subject %s: its first terminal review row counts %d blocker(s) and %d high(s), and the round disposes %d and %d, so a confirmed finding reached no row the chain verdict reads)", rec, r, s, bl[s], hi[s], rb[r], rh[r])
-          c = split(aud[r], a, " "); lost = ""
-          for (i = 1; i <= c; i++) if (!(a[i] in has)) lost = lost (lost == "" ? "" : " ") a[i]
-          if (lost != "")
-            out = out sprintf("\n  %s (round %d, subject %s: audited %s named by no tracked spec-audit record, so the round claims an audit that left no evidence)", rec, r, s, lost)
-        }
-        printf "%d%s\n", att, out
-      }' "$rv_cr" ${rv_runs[@]+"${rv_runs[@]}"})
-    rv_att=${rv_out%%$'\n'*}
-    rv_bad="$rv_bad${rv_out#"$rv_att"}"
+    # THE OWNER'S STOP, read off the record's last line and only where git tracks the record it cites.
+    rv_stop=""; rv_last=${_rv_now##*$'\n'}
+    if [[ $rv_last =~ ^round\ [0-9]+\ ·\ owner-stop\ ·\ record\ ([^\ ]+)$ ]]; then
+      rv_stop=${BASH_REMATCH[1]}
+      [ "$(GIT ls-files -- ":(literal)$rv_stop" 2>/dev/null)" = "$rv_stop" ] || rv_stop=""
+    fi
+    rv_out=$(scan_chain_rounds "$rv_cr" "$rv_named" "$(read_round_dates "$rv_cr")" "$rv_stop" ${rv_runs[@]+"${rv_runs[@]}"})
+    rv_head=${rv_out%%$'\n'*}
+    rv_bad="$rv_bad${rv_out#"$rv_head"}"
+    rv_att=${rv_head% *}; rv_aside=${rv_head#* }
     # ANNOUNCED, outside report() as the blank-cutoff lines are: a round left alone reads exactly like one
     # that passed.
     [ "$rv_att" = 0 ] || echo "unattended: check 2 read $rv_att chain round(s) in $rv_cr with no terminal review row and took each as attended, so nothing grades their counts or their audited ids"
+    [ "$rv_aside" = 0 ] || echo "unattended: check 2 set aside the audited ids of $rv_aside round(s) in $rv_cr — the owner stopped this chain, $rv_stop, so no verdict reads them"
   done
   [ -z "${rv_bad//[[:space:]]/}" ] || fail 2 "review loops that ran past the ceiling, stalled without recording it, or exited without accounting for their blockers:$rv_bad"
 fi
@@ -2637,10 +2743,11 @@ while IFS= read -r f; do
     fail 5 "a phase claim carries no witness, and presence is its own refusal because an oracle that skips an unwitnessed claim can never fire on one: $ph in $f"
   else
     # ---- 6: a PRESENT witness must resolve. Unjudgeable shapes (a workflow id, a tag this clone has
-    # ---- not fetched) are skipped, which is legal ONLY because check 5 already refused absence.
+    # ---- not fetched) are skipped, which is legal ONLY because check 5 already refused absence. A
+    # ---- derived LANDED record is left alone and named, in `check_witness_sha`.
     case "$w" in
       [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]*)
-        check_rev "$w" \
+        check_witness_sha "$f" "$w" \
           || fail 6 "a witness looks like a sha and resolves to no commit in this history: $w in $f" ;;
       *) ;;   # not sha-shaped: unjudgeable, and skipping it is the discipline, not an omission
     esac
@@ -4391,7 +4498,7 @@ for f in $RUNS; do
   # ---- `roster:units` pair at the same commit there (TOOL-dTrueNorth-7 S2) and prints that pair's
   # ---- slug-scoped ids, one per line, so a unit the run specced beyond the authored roster owes its
   # ---- `add` row here exactly as the driver's carry-forward term reads it added. Membership below is
-  # ---- `id_in`, which a bare id answers; a bare id carries no status, so the RETIRE arm's fallback
+  # ---- by own id, which a bare id answers; a bare id carries no status, so the RETIRE arm's fallback
   # ---- read of it takes the strict direction. Both regions refusing is still a skip, its reason
   # ---- naming both.
   # ONE DERIVATION, in lib-unattended.sh, called by the driver too. Deciding "what roster did this
@@ -4430,42 +4537,33 @@ for f in $RUNS; do
     # below keep running on their own baseline.
     if [ -n "$rs_why" ]; then
       report "check 24's ADD arm skipped for $f — $rs_why (the RETIRE and supersession arms still ran)"
-    else
-    for rsid in $(printf '%s\n' "$rs_now" | grep -oE "$UNIT_ID_ERE" | sort -u); do
-      id_in "$rs_was" "$rsid" && continue
-      printf '%s\n' "$rs_rows" | grep -qE "item add $rsid( |\$)" && continue
-      printf '%s\n' "$rs_rows" | grep -qE "item supersede [A-Za-z0-9-]+ -> $rsid( |\$)" && continue
-      fail 24 "a unit is in the roster this run is executing and was not in the roster it entered BUILDING with, and no rescope row adds or supersedes into it, so the scope moved with nothing on the record saying so: $rsid in $f"
-    done
     fi
     # RETIRED units: a status that is WONTDO now and was not so at the PINNED BASE owes a retire or
     # a supersede. Reported SEPARATELY when its own baseline is unreadable, because the whole-check
     # skip this replaces took the ADD arm and the supersession arm down with it.
     if [ -n "$rs_pwhy" ]; then
       report "check 24's RETIRE arm skipped for $f — $rs_pwhy (the ADD arm still ran)"
-    else
-      # ABSENCE FROM THE PINNED ROSTER IS NOT AN EXEMPTION, and a first cut of this arm made it one.
-      # A unit ADDED after the pinned BASE and flipped to WONTDO during the run would then owe a row
-      # nowhere: the ADD arm exempts it because `baseline_units`' roster already carries it, and
-      # `check_authorization` is a subset test that refuses only REMOVALS, which a status flip is
-      # not. Added-then-retired would have been silent — the exact drop units 5 and 6 exist to close,
-      # reintroduced by the fix for it.
-      #
-      # So absence falls back to the LIVE-PHASE baseline instead: a unit that was already WONTDO
-      # there was retired before building and owes nothing, and one that was not owes its row. When
-      # that baseline is unreadable the fallback is unavailable and the arm asks for the row, which
-      # is the strict direction and is the behaviour this arm had before the rekey.
-      load_slug_class || exit 2
-      for rsid in $(printf '%s\n' "$rs_now" | grep -E '\| WONTDO \|' | grep -oE "$UNIT_ID_ERE" | sort -u); do
-        if id_in "$rs_pinned" "$rsid"; then
-          id_rows "$rs_pinned" "$rsid" | grep -q '| WONTDO |' && continue
-        elif [ -z "$rs_why" ]; then
-          id_rows "$rs_was" "$rsid" | grep -q '| WONTDO |' && continue
-        fi
-        printf '%s\n' "$rs_rows" | grep -qE "item (retire|supersede) $rsid( |\$)" && continue
-        fail 24 "a unit is WONTDO now and was not at the BASE this run pinned, and no rescope row retires or supersedes it, so declared scope was dropped with nothing on the record saying so: $rsid in $f"
-      done
     fi
+    # ABSENCE FROM THE PINNED ROSTER IS NOT AN EXEMPTION, and a first cut of this arm made it one.
+    # A unit ADDED after the pinned BASE and flipped to WONTDO during the run would then owe a row
+    # nowhere: the ADD arm exempts it because `baseline_units`' roster already carries it, and
+    # `check_authorization` is a subset test that refuses only REMOVALS, which a status flip is
+    # not. Added-then-retired would have been silent — the exact drop units 5 and 6 exist to close,
+    # reintroduced by the fix for it.
+    #
+    # So absence falls back to the LIVE-PHASE baseline instead: a unit that was already WONTDO
+    # there was retired before building and owes nothing, and one that was not owes its row. When
+    # that baseline is unreadable the fallback is unavailable and the arm asks for the row, which
+    # is the strict direction and is the behaviour this arm had before the rekey.
+    #
+    # EACH ARM READS A ROW'S OWN ID, on both sides, in `scan_rescope_gaps` (TOOL-dRedeemedHarness-3 S4).
+    # An arm whose baseline did not read was handed an empty one above, so it prints nothing here.
+    while read -r rsarm rsid; do
+      case "$rsarm" in
+        add) fail 24 "a unit is in the roster this run is executing and was not in the roster it entered BUILDING with, and no rescope row adds or supersedes into it, so the scope moved with nothing on the record saying so: $rsid in $f" ;;
+        retire) fail 24 "a unit is WONTDO now and was not at the BASE this run pinned, and no rescope row retires or supersedes it, so declared scope was dropped with nothing on the record saying so: $rsid in $f" ;;
+      esac
+    done < <(scan_rescope_gaps "$rs_now" "$rs_was" "$rs_pinned" "$rs_rows")
     # A SUPERSESSION THAT NEVER LANDED ITS REPLACEMENT is a retirement wearing a better name.
     # A `for`, never a `| while`: `fail` in a pipeline subshell sets a status the parent never
     # sees, so the leg reports the violation and exits 0 — the shape this whole build is about.

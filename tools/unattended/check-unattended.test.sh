@@ -616,9 +616,23 @@ write_round_fixture() { # run rows · the binding line, or nothing · the flags 
   reset_tree; dispconf 2000-01-01; set_fold_conf 2026-11-01
   DISPDATE="$FR_DATED" mkdisp "$D_ONE" "$D_ONE" "$_cr_rows"
   if [ -n "$_cr_bind" ]; then mkdir -p "${CR_REC%/*}"; printf '%s\n' "$_cr_bind" > "$CR_REC"; fi
-  env -u GOV_REMOTE -u GOV_DEFAULT_BRANCH bash "$TMP/$KIT_REL/unattended.sh" --record-round tDisp --subject S1 "$@" >/dev/null 2>&1 \
+  add_chain_row 2026-11-02 --subject S1 "$@"
+}
+add_chain_row() { # the row's commit date · the flags --record-round takes
+  local _ac_day=$1; shift
+  env -u GOV_REMOTE -u GOV_DEFAULT_BRANCH bash "$TMP/$KIT_REL/unattended.sh" --record-round tDisp "$@" >/dev/null 2>&1 \
     || { echo "FAIL the fixture round refused: $*"; st=1; }
-  write_rot_commit 2026-11-02 round
+  write_rot_commit "$_ac_day" round
+}
+# ---- TOOL-dRedeemedHarness-3: ONE SUBJECT, TWO RUNS. `FR_DATED`, `D_ONE` and the `CR_*` names are the calling
+# ---- block's.
+write_second_run_round() { # the flags after --subject S1 --audited
+  reset_tree; dispconf 2000-01-01; set_fold_conf 2026-11-01
+  DISPPHASE=LANDED DISPDATE="$FR_DATED" mkdisp "$D_ONE" "$D_ONE" "${ROT_FILLER}2026-11-02T01:00:00Z $CR_ROW3\n"
+  write_rot_archive LANDED RUNNING second 2026-11-20 rotate
+  printf '%b' "${CR_ROW1/2026-11-02T/2026-11-21T}" >> "$ROT_R"
+  mkdir -p "${CR_REC%/*}"; printf '%s\n' "$CR_BIND" > "$CR_REC"; write_rot_commit 2026-11-21 row
+  add_chain_row 2026-11-22 --subject S1 --audited "$CR_ONE" "$@"
 }
 # ---- TOOL-dFoldedAudit-9: ONE FOLD ROW IN A RECORD WHOSE KEY A RUN COMMIT MOVED ABOVE BASE. `FR_DATED`,
 # ---- `D_ONE` and `FR_FOLD` are the calling block's.
@@ -1879,7 +1893,7 @@ CR_LOST="audited FIX-tFix-3 named by no tracked spec-audit record"
 write_round_fixture "$CR_ROW1" "$CR_BIND" --audited "$CR_ONE" --blockers 0 --highs 0
 out=$(run)
 hit "$out" "UNATTENDED check 2 FAILED"
-hit "$out" "$(git ls-files '*-chain-rounds.md') (round 1, subject S1: its first terminal review row $CR_COUNTS, so a confirmed finding reached no row the chain verdict reads)"
+hit "$out" "$(git ls-files '*-chain-rounds.md') (round 1, subject S1: its answering terminal review row $CR_COUNTS, so a confirmed finding reached no row the chain verdict reads)"
 # AC2: the blockers half, and one HIGH id on two rows counts once, as the verb counts it.
 write_round_fixture '2026-11-02T01:00:00Z review · item S1 · reason verdict BLOCKED · blockers 2 · BOUNDED · highs 0 · minors 0 · folded 2 · promoted 0 · disposition fold\n' "$CR_BIND" \
   --audited "$CR_ONE" --blockers 1 --highs 0 --finding 5/BLOCKER/new-mechanism/FIX-tFix-1/FIX-tFix-4/1
@@ -1922,7 +1936,8 @@ sed '/ review · item /d' "${ROT_R%/*}/RUN.LANDED.0bd0bd00.md" > "$ROT_R"
 write_rot_commit 2026-11-03 rotate
 hit "$(run)" "$CR_COUNTS"
 # AC7: an honest rotation, because a stub would red check 2 by name, and a later row for one subject. The
-# earlier stamp answers either way round, wherever it sits, so a run after the rotation cannot red a chain.
+# row stamped before the round's commit answers either way round, wherever it sits, so a run after the
+# rotation cannot red a chain.
 CR_ROW3='review · item S1 · reason verdict CLEAN WITH FIXES · blockers 0 · CONVERGED · highs 3 · minors 0 · folded 3 · promoted 0 · disposition fold'
 write_round_fixture "$CR_ROW1" "$CR_BIND" --audited "$CR_ONE" --blockers 0 --highs 1 --finding "$CR_H4"
 sed -i 's/^phase: .*/phase: LANDED/' "$ROT_R"; write_rot_commit 2026-11-03 landed
@@ -1934,6 +1949,29 @@ sed -i 's/^phase: .*/phase: LANDED/' "$ROT_R"; write_rot_commit 2026-11-03 lande
 write_rot_archive LANDED RUNNING second 2026-11-20 rotate
 printf '2026-11-02T01:00:00Z %s\n' "$CR_ROW3" >> "$ROT_R"; write_rot_commit 2026-11-20 row
 hit "$(run)" "counts 0 blocker(s) and 3 high(s), and the round disposes 0 and 1"
+reset_tree
+
+# ---- TOOL-dRedeemedHarness-3 AC5 and AC6: A SUBJECT TWO RUNS USED, AND A CHAIN ITS OWNER STOPPED. The first
+# ---- run's row, 3 highs, is in an honest archive; the second run's row, 1 high, is live, and the round is
+# ---- committed after both. A round disposing one is the second run's and passes; a round disposing none is
+# ---- named with the 1 the second row counts. The failing case, observed at the close and not by the pass
+# ---- that wrote this: the first row by timestamp answering reds the first arm and names 3 in the second.
+write_second_run_round --blockers 0 --highs 1 --finding "$CR_H4"
+miss "$(run)" "UNATTENDED check 2 FAILED"
+write_second_run_round --blockers 0 --highs 0
+hit "$(run)" "counts 0 blocker(s) and 1 high(s), and the round disposes 0 and 0"
+# The stopped chain claims an id no record names. It is set aside while the stop is its last row, and the
+# claim is faulted again once a round follows the stop. The failing cases: at the base the stopped claim
+# reds the `miss`; a stop read from anywhere in the record silences the last `hit`.
+CR_STOP=memory/builds/tDisp/prompts/2026-11-03-prompt-FIX-tFix-1-owner-stop.md
+write_round_fixture "$CR_ROW0" "$CR_BIND" --audited "FIX-tFix-1 FIX-tFix-3" --blockers 0 --highs 0
+mkdir -p "${CR_STOP%/*}"; printf 'Stop the chain.\n' > "$CR_STOP"; write_rot_commit 2026-11-03 ruling
+add_chain_row 2026-11-03 --owner-stop "$CR_STOP"
+out=$(run)
+miss "$out" "UNATTENDED check 2 FAILED"
+hit "$out" "check 2 set aside the audited ids of 1 round(s) in $(git ls-files '*-chain-rounds.md') — the owner stopped this chain, $CR_STOP, so no verdict reads them"
+add_chain_row 2026-11-04 --subject S2 --audited FIX-tFix-1 --blockers 0 --highs 0
+hit "$(run)" "$CR_LOST"
 reset_tree
 
 # ---- TOOL-dFoldedAudit-15 AC7: A CHAIN RECORD EXTENDS EVERY EARLIER COMMITTED STATE OF ITSELF. An appended
@@ -4227,6 +4265,28 @@ miss "$(run)" "check 24 FAILED"
 # the loop selected nothing rather than because the exemption fired.
 same "the already-WONTDO fixture carries the row the exemption reads" \
   "$(grep -c '| WONTDO |' memory/builds/tRos/README.md)" "1"
+
+# ---- TOOL-dRedeemedHarness-3 AC2: EACH ARM READS A ROW'S OWN ID, and a title may name any other. The
+# ---- failing case, observed at the close and not by the pass that wrote this: at the base all three read
+# ---- the title, so the first arm reds on ARCH-tZed-24 and the other two print nothing.
+# A retired unit WITH its row, whose title names another build's unit, owes nothing for that unit.
+URO='| [ARCH-tRos-1 — reads what ARCH-tZed-24 owns](spec/one.md) | OPEN | rev-1 | 2026-08-01 |' seed_ros
+sed -i 's#(spec/one.md) | OPEN |#(spec/one.md) | WONTDO |#' memory/builds/tRos/README.md
+rrow "retire ARCH-tRos-1" "the probe cannot see this tree"
+git add -A && git commit -q -m "retired on the record, its title naming another unit" --no-verify
+miss "$(run)" "check 24 FAILED"
+# A unit dropped with NO row, while a unit retired before the run names it in its title.
+URO="$URO"'\n| [ARCH-tRos-8 — replaced by ARCH-tRos-1](spec/eight.md) | WONTDO | rev-1 | 2026-08-01 |' seed_ros
+sed -i 's#(spec/one.md) | OPEN |#(spec/one.md) | WONTDO |#' memory/builds/tRos/README.md
+git add -A && git commit -q -m "dropped behind a title" --no-verify
+hit "$(run)" "so declared scope was dropped with nothing on the record saying so: ARCH-tRos-1 in memory/builds/tRos/RUN.md"
+# A unit added with NO row, while a unit of the baseline names it in its title, and the driver records the
+# row the leg asks for: refusing it as already in the baseline would leave the run no legal move.
+URO='| [ARCH-tRos-1 — comes before ARCH-tRos-7](spec/one.md) | OPEN | rev-1 | 2026-08-01 |' seed_ros
+add_u7
+git add -A && git commit -q -m "added behind a title" --no-verify
+hit "$(run)" "so the scope moved with nothing on the record saying so: ARCH-tRos-7 in memory/builds/tRos/RUN.md"
+hit "$(drive --rescope tRos --act add --item ARCH-tRos-7 --reason "the build needed it")" "LATE record — ARCH-tRos-7 entered the roster"
 
 # ---- A RE-RUN BUILD's ADD baseline is THIS run's, not the finished run's (TOOL-aRepatriatedFork-50).
 # ---- The run-state path keeps the first run's history, so a walk over all of it stopped at that run's
@@ -6604,6 +6664,21 @@ hit  "$out" "check 7 EXCLUDED memory/builds/tLand/RUN.md — derived LANDED: its
 miss "$out" "concurrent unattended run(s)"
 git push -q -f origin "$ANCHOR0":main
 
+# ---- TOOL-dRedeemedHarness-3 AC7: A WITNESS THAT RESOLVES TO NOTHING, on a LANDING record. Unpushed, the
+# ---- record is a live run's and check 6 reds it; with its landing commit on the default branch it is
+# ---- derived LANDED and named instead. The failing case, observed at the close and not by the pass that
+# ---- wrote this: at the base both runs red.
+reset_tree
+c6_dead=dead0dead0dead0dead0dead0dead0dead0dead0
+write_lg_record tDead LANDING "$c6_dead"
+git add -A >/dev/null && write_lg_commit "tDead closes"
+hit  "$(run)" "a witness looks like a sha and resolves to no commit in this history: $c6_dead in memory/builds/tDead/RUN.md"
+git push -q -f origin HEAD:main
+out=$(run)
+hit  "$out" "check 6 EXCLUDED memory/builds/tDead/RUN.md — derived LANDED: its landing commit $(git rev-parse HEAD)"
+miss "$out" "resolves to no commit in this history: $c6_dead"
+git push -q -f origin "$ANCHOR0":main
+
 # ---- AC18: a rotated record's `landed-derived` is TESTED, not trusted. The witness is pinned on the
 # ---- advertised tip, so the witness ancestry test cannot red the record in this arm's place.
 reset_tree
@@ -7479,19 +7554,24 @@ fi   # ---- end of the region-8 span, re-cut across the eight regions by TOOL-aG
 # ---- go with the typed list, region 1, so FLOOR_SHARD_1 carries -34, and check 52's arm after the nested
 # ---- `case` arrives, one `mutate` and one `hit`, region 7, so FLOOR_SHARD_7 carries +2. COUNTED off the
 # ---- blocks' own lines; this pass runs no suite, and their observation inside the suite is the close's.
-FLOOR_ASSERTIONS=1111
+# ---- RAISED 1111 -> 1123 by exactly the arms, TOOL-dRedeemedHarness-3: a subject two runs used and a chain
+# ---- its owner stopped, three `hit` and two `miss` in region 2; a landed record's dead witness, two `hit`
+# ---- and one `miss` in region 1; a title naming another unit, three `hit` and one `miss` in region 8. So
+# ---- FLOOR_SHARD_2 carries +5, FLOOR_SHARD_1 +3 and FLOOR_SHARD_8 +4. COUNTED off the blocks' own lines;
+# ---- this pass runs no suite, and their RED-first observation is the close's.
+FLOOR_ASSERTIONS=1123
 # THE FLOOR IS MODE-SELECTED, or every shard leg reds forever against the unsharded floor. The
 # per-shard floors carry the SAME proportional discount the unsharded pin does rather than pinning
 # at 100 % of observation, which would red on the first arm anyone legitimately removes. The
 # figure every floor reads is the FLOOR-GRADED count — `$n` at the grade below — never the PASS line.
-FLOOR_SHARD_1=126
-FLOOR_SHARD_2=150
+FLOOR_SHARD_1=129
+FLOOR_SHARD_2=155
 FLOOR_SHARD_3=127
 FLOOR_SHARD_4=101
 FLOOR_SHARD_5=133
 FLOOR_SHARD_6=147
 FLOOR_SHARD_7=303
-FLOOR_SHARD_8=229
+FLOOR_SHARD_8=233
 case "$SH_I" in
   0) FLOOR=$FLOOR_ASSERTIONS; MODE="unsharded" ;;
   *) _fv="FLOOR_SHARD_$SH_I"; FLOOR=${!_fv}; MODE="shard $SH_I/$SHARD_ARITY" ;;
