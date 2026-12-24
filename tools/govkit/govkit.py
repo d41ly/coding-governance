@@ -1655,6 +1655,28 @@ def resolve_adopter_argv(target: pathlib.Path, deploy: dict, eid: str,
             in scan_entry_argv(descs, [eid], target, deploy, ("[adopt]",))]
 
 
+def check_deploy_shapes(deploy: dict, path: pathlib.Path) -> None:
+    """TOOL-dFurnishedOrders-60 S15. Refuse, naming `path` and the key, a top-level key of a target's
+    descriptor that is present in a shape its readers dereference blind. `load_deploy` calls this over
+    what it read, so a verb stops before it writes a file. A table is a `dict` and an array a `list`,
+    never whatever iterates, so `inert = "x"` is refused rather than read as one-letter ids.
+
+    IT DOES NOT CHECK `prefix`, `kit`, `answers`, `kits` or `own`, each refused where a verb first reads
+    it, nor any key inside a table or a `[[decline]]` row.
+    """
+    for key in ("gate_runner", "policy", "charter"):
+        if not isinstance(deploy.get(key, {}), dict):
+            raise Refusal(f"{path.as_posix()}: '{key}' is not a table. "
+                          f"Its answers go under `[{key}]`; write that table or remove the key")
+    for key, form in (("inert", 'inert = ["<entry>"]'), ("decline", "[[decline]]")):
+        if not isinstance(deploy.get(key, []), list):
+            raise Refusal(f"{path.as_posix()}: '{key}' is not an array. Write `{form}` or remove the key")
+    for i, row in enumerate(deploy.get("decline", []), 1):
+        if not isinstance(row, dict):
+            raise Refusal(f"{path.as_posix()}: 'decline[{i}]' is not a table. "
+                          f"Write each declined file as its own `[[decline]]` table, or remove the row")
+
+
 def load_deploy(target: pathlib.Path) -> dict:
     p = target / ".governance" / "deploy.toml"
     if not p.is_file():
@@ -1663,7 +1685,9 @@ def load_deploy(target: pathlib.Path) -> dict:
             f"reads every answer from it. Refusing to guess: an answer this tool invents is one the "
             f"operator never made and cannot audit"
         )
-    return load_toml(p)
+    deploy = load_toml(p)
+    check_deploy_shapes(deploy, p)
+    return deploy
 
 
 def resolve_owned_rows(root: pathlib.Path, target: pathlib.Path, deploy: dict,

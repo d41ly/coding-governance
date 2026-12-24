@@ -8803,6 +8803,11 @@
       "file": "tools/runtime/act_binding.py"
     },
     {
+      "id": "check_deploy_shapes",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "check_derive",
       "kind": "function",
       "file": "tools/playbook/code_enrich.py"
