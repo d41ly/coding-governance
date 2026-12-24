@@ -254,9 +254,14 @@ NT = os.name == "nt"
 SCRUBBED = ("CLAUDE", "GIT_", "GATE_", "GOV_", "PROCMON_")
 KEPT_NAMES = ("GOV_BASH", "GOV_PYTHON")
 SETUP_AT_ONCE = 8
-# Workers alive at once, three a core: every shape together starved a 4-core node's Git Bash reads past
-# their bound, so members it should have ended read as survivors (TOOL-cFencedWalk-10).
-LIVE_AT_ONCE = 3 * (os.cpu_count() or 4)
+# Workers alive at once, three a core and twelve at most: every shape together starved the Git Bash reads
+# past their bound, so members it should have ended read as survivors (TOOL-cFencedWalk-10). Three a core
+# alone is hardly a limit on a 16-core node, where it lets 48 of the host's 51 rows run at once.
+LIVE_AT_ONCE = min(12, 3 * (os.cpu_count() or 4))
+# Run one at a time once the pool is done. A `timeout` ends a native program through Git Bash's own
+# getprocaddr64.exe, and on a loaded host its parent can end first and leave that helper suspended for good:
+# a leak of Git Bash's, not of the shape. WHAT THIS DOES NOT CHECK: that leak, which a loaded host still makes.
+RUN_ALONE = ("timeout-native-grandchild", "timeout-native-spawns-native")
 SETTLE_BOUND_S = 30
 SETTLE_TICK_S = 0.5
 SHELL_STEMS = ("bash", "sh")
@@ -1586,7 +1591,10 @@ def run_pool(jobs, cleanup, loud):
     wall.daemon = True
     wall.start()
     with concurrent.futures.ThreadPoolExecutor(LIVE_AT_ONCE) as pool:
-        list(pool.map(run_one, jobs))
+        list(pool.map(run_one, [job for job in jobs if job[1] not in RUN_ALONE]))
+    for job in jobs:
+        if job[1] in RUN_ALONE:
+            run_one(job)
     wall.cancel()
     return out
 
