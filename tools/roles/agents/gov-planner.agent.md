@@ -7,7 +7,7 @@ workflow: plan
 layer: layer.roles
 acts-as: item
 shapes: single
-reads: field.input.question, field.brief.goal?, field.brief.non-goals?, field.card.route?
+reads: field.input.question, field.brief.goal?, field.brief.non-goals?, field.brief.limitations?, field.card.route?
 writes: records
 rules: yagni, reuse, derive, verify, memory
 mandatory: no — when a build's plan is drafted or judged
