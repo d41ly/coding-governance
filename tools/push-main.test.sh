@@ -295,7 +295,9 @@ fail=0
 # 172 = 163 + its closing review's nine rows, F7aa to F7af, whose one site runs four times by its loop, counted
 # off the block; no suite ran in the pass.
 # 176 = 172 + TOOL-aProvenMerge-2's four rows, F7ag to F7aj, counted off the block; no suite ran in the pass.
-FLOOR_ASSERTIONS=176
+# 181 = 176 + the second round of TOOL-aQueuedLanding-1's closing review, five rows, 87 to 91, counted off the
+# block; no suite ran in the pass.
+FLOOR_ASSERTIONS=181
 # An arm that meets another landing's ticket fails at once instead of waiting for it (TOOL-aQueuedLanding-1).
 # The life is the lander's default: one inherited from the machine would red arms 65 and 66.
 export GOV_LANDING_TICKET_WAIT=0; unset GOV_LANDING_TICKET_LIFE
@@ -2600,13 +2602,14 @@ echo "fence — refs/gov/leases/fxFix/build $t $b"'
   fi
 fi
 
-# 64-86 — TOOL-aQueuedLanding-1: THE LANDING TICKET. The fenced-push fixture once more, with the door's kits in
+# 64-91 — TOOL-aQueuedLanding-1: THE LANDING TICKET. The fenced-push fixture once more, with the door's kits in
 #      clone B too, the driver taken out of the tree so no arm reads a fence, and one stub hook in both
 #      clones: on a push of main it writes down the ticket the remote holds, leaves the allow record, runs
-#      `race-once` once where it stands, and exits 1 while `hook-red` does. Arms 76 to 78 and 81 put a `git`
+#      `race-once` once where it stands, and exits 1 while `hook-red` does. Arms 76 to 78, 81 and 87 to 90 put a `git`
 #      first on the lander's PATH that sources `on-<verb>` before a call that names the ticket's ref. Clone A lands build tOne from branch one, clone B build tTwo from
-#      branch two. A ticket no arm waits out is planted with the expiry the arm needs, so no arm sleeps
-#      through a life or depends on how fast this machine is.
+#      branch two. A ticket no arm waits out is planted with the expiry the arm needs. Arm 87 sleeps
+#      through a life of 25 s, which its first read must fit in, and arm 90 through a wait of 60 s. No other arm
+#      depends on how fast this machine is.
 #      Staged, each on a copy of the lander: 64 the take moved below `resolve_tip`; 65 the live rule always
 #      false, then always true; 66 the upper bound taken out, then its 300 s; 67 and 68 TICKET_DROP never
 #      set, then never cleared, and for 67 the host and git dir as the holder; 69 TICKET_DROP set before the push; 70 the take called for every flag;
@@ -2615,7 +2618,10 @@ fi
 #      authored `gov-claim`; 76 a failed poll ending the wait; 77 and 78 no second read before the drop; 79
 #      the merge's first parent as the breach's old tip; 80 the take writing no `base:`; 81 `--force` for the
 #      lease, then a lost write returning 1; 82 and 83 the breach call of that race branch taken out; 84 the
-#      read before `already held` taken out; 85 the digits test, then the zero test; 86 exit 1 for exit 3.
+#      read before `already held` taken out; 85 the digits test, then the zero test; 86 exit 1 for exit 3; 87 the
+#      last holder's expiry not tested; 88 the holder a lost write read not recorded; 89 a failed read inside
+#      the write ending the take; 90 a second failed read ending the wait, then the hint taken out; 91 the
+#      merge's first parent where the ticket holds no base.
 #      WHAT THIS DOES NOT CHECK: two machines whose clocks differ, a remote over a network, and an
 #      attended landing that waits.
 # Prints the ticket on the fixture's remote.
@@ -2640,7 +2646,7 @@ check_ticket_wait() { # output file -> 0 once the line is there; 1 after 180 s
   for ((i = 0; i < 360; i++)); do grep -q 'landing ticket — .* holds it until .*; waiting up to' "$1" 2>/dev/null && return 0; sleep 0.5; done
   return 1
 }
-# Makes the fixture of 64 to 86.
+# Makes the fixture of 64 to 91.
 write_ticket_fixture() { # -> rc 1 with the failed step's own line in fx_line
   write_fence_fixture || return 1
   fx_line="the landing ticket's clones could not be made ready under $FX"
@@ -2660,9 +2666,9 @@ write_ticket_fixture() { # -> rc 1 with the failed step's own line in fx_line
   ( cd "$FX/b" && git pull -q && set_trusted_hooks "$FX/tk-hooks" && git checkout -q -b two && git commit -q --allow-empty -m "TOOL-tTwo-1: work" ) || return 1
 }
 if [ -z "$_fn_k" ] || [ -z "$_py_arms" ] || [ ! -f "$HERE/$_mt_rc/gov_record.py" ] || [ ! -d "$HERE/runtime" ]; then
-  skipped=1; echo "  skip — 64-86 no unattended, memory-tree or runtime kit beside this lander, or no python launcher, so the landing-ticket arms did not run"
+  skipped=1; echo "  skip — 64-91 no unattended, memory-tree or runtime kit beside this lander, or no python launcher, so the landing-ticket arms did not run"
 elif ! write_ticket_fixture; then
-  bad "64-86 the landing-ticket fixture could not be made, so its arms did not run: ${fx_line//$'\n'/ · }"
+  bad "64-91 the landing-ticket fixture could not be made, so its arms did not run: ${fx_line//$'\n'/ · }"
 else
   # 64 — AC1: B's --prepare waits for A's landing, naming its holder, then prepares onto what A landed.
   out64=$(run_ticket_land a --prepare --slug tOne); m64=$(git -C "$FX/a" rev-parse HEAD)
@@ -2795,8 +2801,9 @@ else
     && ok "75 AQL1 AC12 a taken, renewed, dropped and retaken ticket leaves a change feed that checks clean" \
     || bad "75 AQL1 AC12 the feed does not check after a renewal, or a write was missed: [$g75$r75] $f75 | $out75"
   # 76 — M2: B waits for A's ticket and its second read fails. The wait goes on, and B takes the ticket at the third
-  #      read, which finds it dropped. The polls are counted, never timed, so a slow machine reads the same.
-  write_ticket_plant build:tOne 3600; git -C "$FX/b" checkout -q two; rm -f "$FX/polls"
+  #      read, which finds it dropped. The polls are counted, never timed, so a slow machine reads the same. Arm 71
+  #      landed all of branch two, so it gets a commit to prepare.
+  write_ticket_plant build:tOne 3600; git -C "$FX/b" checkout -q two && git -C "$FX/b" commit -q --allow-empty -m "TOOL-tTwo-12: work"; rm -f "$FX/polls"
   printf 'echo x >> "%s/polls"\ncase $(wc -l < "%s/polls") in *2) exit 1 ;; *3) "%s" --git-dir="%s/o.git" update-ref -d refs/gov/landing-ticket/main ;; esac\n' \
     "$FX" "$FX" "$(type -P git)" "$FX" > "$FX/on-ls-remote"
   out76=$(PATH=$tk_path GOV_LANDING_TICKET_WAIT=900 run_ticket_land b --prepare --slug tTwo); g76="$? $(($(wc -l < "$FX/polls")))"; rm -f "$FX/on-ls-remote"
@@ -2904,6 +2911,69 @@ else
   [[ $g86 == "3 same" && $out86 == *"landing ticket — not released: origin did not answer the read"* ]] \
     && ok "86 AQL1 M9 --release exits 3 where the remote did not answer" \
     || bad "86 AQL1 M9 --release did not say that the remote was never read: [$g86] $out86"
+  # 87 to 91 answer the review's second round, whose items are numbered from one again.
+  # 87 — round 2 M1: every read after the first fails. A's ticket counts until its own expiry, then B lands without
+  #      one. The stub plants the ticket at B's first read, so a slow start does not use up its life.
+  ( cd "$FX/b" && git fetch -q && git checkout -q -B two origin/main && git commit -q --allow-empty -m "TOOL-tTwo-10: work" )
+  printf 'echo x >> "%s/polls"; [ "$(wc -l < "%s/polls")" -eq 1 ] || exit 1\n%s\nwrite_ticket_plant build:tOne 25\n' \
+    "$FX" "$FX" "FX='$FX'; $(declare -f write_ticket_plant)" > "$FX/on-ls-remote"
+  rm -f "$FX/polls"; out87=$(PATH=$tk_path GOV_LANDING_TICKET_WAIT=240 run_ticket_land b --prepare --slug tTwo); g87=$?; rm -f "$FX/on-ls-remote"
+  case "$g87 $(read_ticket_line)|$out87" in
+    "0 "*" build:tOne|"*"build:tOne holds it until"*"waiting up to"*"landing ticket — not taken: origin did not answer the read"*"landing without one"*)
+      ok "87 AQL1 round 2 M1 reads that go on failing keep a ticket alive until its own expiry and no longer" ;;
+    *) bad "87 AQL1 round 2 M1 failed reads kept an expired ticket alive, or its holder was never seen: [$g87 $(read_ticket_line)] $out87" ;;
+  esac
+  # 88 — round 2 M2: B's write loses to A's ticket, and the read after it fails. B has seen A, so it polls again, and
+  #      takes the ticket at the fourth read, which finds it dropped.
+  git --git-dir="$FX/o.git" update-ref -d refs/gov/landing-ticket/main; rm -f "$FX/polls" "$FX/lost-once"
+  write_ticket_plant build:tOne 3600; t88=$(read_ticket_line); git --git-dir="$FX/o.git" update-ref -d refs/gov/landing-ticket/main
+  printf 'mv -f "%s/on-push" "%s/lost-once"; "%s" --git-dir="%s/o.git" update-ref refs/gov/landing-ticket/main %s\n' "$FX" "$FX" "$(type -P git)" "$FX" "${t88%% *}" > "$FX/push-body"
+  cp "$FX/push-body" "$FX/on-push"
+  printf 'echo x >> "%s/polls"\ncase $(wc -l < "%s/polls") in *3) exit 1 ;; *4) "%s" --git-dir="%s/o.git" update-ref -d refs/gov/landing-ticket/main ;; esac\n' \
+    "$FX" "$FX" "$(type -P git)" "$FX" > "$FX/on-ls-remote"
+  out88=$(PATH=$tk_path GOV_LANDING_TICKET_WAIT=900 run_ticket_land b --prepare --slug tTwo); g88="$? $(($(wc -l < "$FX/polls")))"; rm -f "$FX/on-ls-remote" "$FX/on-push"
+  [ -f "$FX/lost-once" ] && g88="$g88 fired"
+  case "$g88 $(read_ticket_line)|$out88" in
+    *"landing without one"*) bad "88 AQL1 round 2 M2 a failed read after a lost write ended the wait: [$g88] $out88" ;;
+    "0 4 fired "*" build:tTwo|"*"build:tOne holds it until"*"waiting up to"*"landing ticket — taken by build:tTwo"*)
+      ok "88 AQL1 round 2 M2 a holder met by a lost write is a holder seen, so a failed read after it is one more poll" ;;
+    *) bad "88 AQL1 round 2 M2 the write was not lost, or the wait did not go on: [$g88 $(read_ticket_line)] $out88" ;;
+  esac
+  # 89 — round 2 M2: B waits for A, A drops its ticket and takes it again before B's push connects, and the read
+  #      inside B's lost write fails. It is one more poll too, and the next read finds the ticket dropped.
+  write_ticket_plant build:tOne 3600; rm -f "$FX/polls" "$FX/lost-once"; cp "$FX/push-body" "$FX/on-push"
+  printf 'echo x >> "%s/polls"\ncase $(wc -l < "%s/polls") in *3) exit 1 ;; *[24]) "%s" --git-dir="%s/o.git" update-ref -d refs/gov/landing-ticket/main ;; esac\n' \
+    "$FX" "$FX" "$(type -P git)" "$FX" > "$FX/on-ls-remote"
+  out89=$(PATH=$tk_path GOV_LANDING_TICKET_WAIT=900 run_ticket_land b --prepare --slug tTwo); g89="$? $(($(wc -l < "$FX/polls")))"; rm -f "$FX/on-ls-remote" "$FX/on-push"
+  [ -f "$FX/lost-once" ] && g89="$g89 fired"
+  case "$g89 $(read_ticket_line)|$out89" in
+    *"landing without one"*) bad "89 AQL1 round 2 M2 a failed read inside a lost write ended the wait: [$g89] $out89" ;;
+    "0 4 fired "*" build:tTwo|"*"build:tOne holds it until"*"waiting up to"*"landing ticket — taken by build:tTwo"*)
+      ok "89 AQL1 round 2 M2 a read that fails inside a lost write is one more poll where a holder was seen" ;;
+    *) bad "89 AQL1 round 2 M2 the write was not lost, or the wait did not go on: [$g89 $(read_ticket_line)] $out89" ;;
+  esac
+  # 90 — round 2 L1: every read after the first fails, and A's ticket outlives the wait. At least two failed reads in
+  #      a row end nothing, and the line at the end of the wait says that the last read failed.
+  write_ticket_plant build:tOne 3600; t90=$(read_ticket_line); rm -f "$FX/polls"
+  printf 'echo x >> "%s/polls"; [ "$(wc -l < "%s/polls")" -eq 1 ] || exit 1\n' "$FX" "$FX" > "$FX/on-ls-remote"
+  out90=$(PATH=$tk_path GOV_LANDING_TICKET_WAIT=60 run_ticket_land b --prepare --slug tTwo); g90=$?; rm -f "$FX/on-ls-remote"
+  [ "$(wc -l < "$FX/polls")" -ge 3 ] && g90="$g90 polled"; [ "$(read_ticket_line)" = "$t90" ] && g90="$g90 same"
+  [[ $g90 == "6 polled same" && $out90 == *"(exit 6)"*"The last read failed: origin did not answer the read"* && $out90 != *"landing without one"* ]] \
+    && ok "90 AQL1 round 2 L1 reads that fail until the wait is over end it at exit 6, and its line says so" \
+    || bad "90 AQL1 round 2 L1 a wait whose reads went on failing did not end at exit 6, or hid why: [$g90] $out90"
+  # 91 — round 2 L2: A renews a ticket that holds no base, as a lander from before the base wrote it. Main moved under
+  #      it, and nothing says since when A held it, so no commit is named.
+  git --git-dir="$FX/o.git" update-ref -d refs/gov/landing-ticket/main
+  ( cd "$FX/a" && git fetch -q && git checkout -q -B one origin/main && git commit -q --allow-empty -m "TOOL-tOne-15: work" )
+  out91=$(run_ticket_land a --prepare --slug tOne); g91=$?; write_ticket_plant build:tOne 3600
+  ( cd "$FX/b" && git fetch -q && git checkout -q --detach origin/main && git commit -q --allow-empty -m "TOOL-tTwo-11: under a ticket with no base" && git push -q --no-verify origin HEAD:refs/heads/main ); g91="$g91 $?"
+  out91b=$(run_ticket_land a --land --slug tOne); g91="$g91 $?"
+  case "$g91|$out91b" in
+    *"did not wait for the ticket"*) bad "91 AQL1 round 2 L2 a ticket with no base was read as held since the merge: $out91b" ;;
+    "0 0 1|"*"landing ticket — renewed by build:tOne"*"not the advertised tip"*)
+      ok "91 AQL1 round 2 L2 a renewed ticket that holds no base names no commit" ;;
+    *) bad "91 AQL1 round 2 L2 the ticket was not renewed, or main did not move under it: [$g91] $out91 | $out91b" ;;
+  esac
 fi
 unset GOV_RUNLOG; export USERNAME="$_fn_u" CLAUDE_CODE_SESSION_ID="$_fn_sid"
 [ -z "$_fn_gct" ] || export GOV_GATE_CMD_TEST="$_fn_gct"

@@ -112,3 +112,44 @@ Each new arm was seen red first, on the lander from before the fix or with its b
 What this does not check: a digest is no secret, so someone who can guess the machine and the path can check the guess.
 The suite's leg now runs eleven more rows under the ceiling it had. On the shared machine rows 77 to 86 with 67 took
 1156 s (PINNED, 2026-12-23), most of it load: rows 75, 84 and 85 took 116 s once the other runs had ended (PINNED, 2026-12-23).
+
+**The closing review's fixes, round 2, 2026-12-24.** The items are M1, M2, L1 and L2 of
+`2026-12-24-review-TOOL-aQueuedLanding-1-diff-review-round2.md`. A scratch script cut the fixture and the arms out of
+`tools/push-main.test.sh` and ran them against scratch clones and a scratch bare remote outside this tree: on the fixed
+lander, on the lander at 4fe65d1594 and on copies with one break staged. No suite, gate leg or bar ran but the naming
+lexicon. Deviations 25 to 27 are recorded beside this file.
+
+- M1 — `push-main.sh --prepare --slug tTwo` — its first read saw a live ticket with 25 s left (PINNED, 2026-12-24), and
+  every later read failed. After that expiry it printed `landing without one`, exited 0 and left the ticket. On the lander
+  from before the fix it waited out its whole wait of 240 s (PINNED, 2026-12-24) and exited 6, naming an expiry that
+  had passed. Arm 87.
+- M2 — `push-main.sh --prepare --slug tTwo` — its write lost to another build's ticket and the read after that failed. It
+  printed the holder once, polled again and took the ticket at the fourth read, which found it dropped. Arm 88. The same
+  holds where it had waited for a holder and the read inside the lost write failed. Arm 89. On the lander from before the
+  fix both printed `landing without one` after the failed read.
+- L1 — `push-main.sh --prepare --slug tTwo` — with every read after the first failing and a ticket that outlives its wait of
+  60 s (PINNED, 2026-12-24), it exited 6 after three reads or more. Its line said that the last read failed, and the ticket
+  was as it was. This is the arm that round 1's note on M2 above says was missing. Arm 90.
+- L2 — `push-main.sh --land --slug tOne` — it renewed a planted ticket with no `base:` line after main had moved, exited 1
+  and named no commit. Arm 91.
+- In a probe with no arm, every read from the one inside a lost write on failed, over a wait of
+  20 s (PINNED, 2026-12-24). The lander read the ticket five times, printed the holder once and exited 6, so a remote that
+  is down is not polled without a pause.
+
+Each new arm was seen red first:
+
+- 87, 88 and 89: the lander from before the fix, and each again on the fixed lander with that one part taken out: the
+  test of the expiry, the use of the lost write's own read, and the arm for a failed read inside the write.
+- 90: a second failed read ending the wait, then the hint taken out. The code was right before this pass.
+- 91: the merge's first parent where the ticket holds no base. The code was right before this pass.
+
+One run of the rows 64 to 91 on the fixed lander passed but for row 76, which was red on the lander from before the fix
+too. Arm 71 lands all of branch two, so in the suite's own order arm 76 took the ticket and then had nothing to prepare.
+Arm 76 now makes a commit first, and passed after arm 71.
+
+Owed to the main loop: `push-main self-test` on the owner's typed opt-in, with its floor of 181 observed there, and the
+pass legs over the commit.
+
+What this does not check: arm 87 needs its first read of the ticket to end within the ticket's life of
+25 s (PINNED, 2026-12-24), so a machine slower than that reds it falsely. A holder that dropped its ticket still counts
+until its expiry where the write after the drop is lost and every read from there on fails.

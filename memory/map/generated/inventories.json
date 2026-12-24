@@ -514,6 +514,7 @@
       "remedy-offered-before-the-check-that-refuses-it.md",
       "remedy-probe-opens-an-unchecked-path.md",
       "remedy-rewrites-the-sha-a-record-is-keyed-on.md",
+      "remembered-state-used-past-its-own-expiry.md",
       "remote-write-without-an-unreachable-outcome.md",
       "reseed-at-a-later-sha-launders-the-base.md",
       "retired-name-reintroduced-by-a-fix-pass.md",

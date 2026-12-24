@@ -31,7 +31,7 @@
 # branch under the merge it prepared. `--prepare` takes it before it reads the tip and keeps it, or gives
 # back what it took when it fails; `--land` renews it, gives it back once the push landed and keeps it on a
 # failure; the attended landing holds it until it exits. Another holder's live ticket is waited for, then
-# exit 6; once it was seen, a read that fails is one more poll and never ends the wait. A remote that
+# exit 6; until that ticket's own expiry a read that fails is one more poll of the wait. A remote that
 # refuses the ref costs one line, and the landing goes on without a ticket: the fast-forward push stays the
 # check. The ticket names a build, or a digest of the clone for a landing with no slug, and never the machine
 # or a path, since anyone who reads the remote reads it. Two variables, one to six digits of seconds each,
@@ -1469,19 +1469,27 @@ remove_landing_ticket() { # -> 0 dropped, or, in silence, none of this landing's
 # ahead than one life plus 300 s of clock drift between two machines; any other reads as expired, so a
 # dead holder or a wrong clock never keeps the branch. THE WAIT ENDS ON A SIGNAL: this lander's trap
 # resumes, so the default stands from the first line that says it waits until just before a write. ONE FAILED
-# POLL DOES NOT END IT: the holder last seen counts as holding on, until a read answers or the wait is over.
+# POLL DOES NOT END IT: the holder last seen counts as holding on until its own expiry, and past that a failed
+# read takes the exit a failed first read does. A write that lost has just read the ticket, so that read is judged
+# here as a poll's is: its holder is recorded, and its failure reaches the sleep.
 run_ticket_take() { # -> 0 go on, TICKET_STATE set; 6 another holder kept it past the wait, its line printed
-  local now end left live c state since base rc hint utc said="" nap=2
+  local now end left live c state since base hint utc nap=2
+  local rc=""       # the last write's answer; set where that write has already read the ticket again
+  local seen="|0"   # the other holder last read live, and its expiry
+  local said=""     # the same pair as the line that says it waits last printed it
   TICKET_STATE=""
   [ "$TICKET_ON" = on ] || return 0
   printf -v now '%(%s)T' -1; end=$((now + TICKET_WAIT))
   while :; do
-    read_landing_ticket || [ -n "$said" ] || break
-    printf -v now '%(%s)T' -1; live=""
-    if [ -n "$TICKET_UNREAD" ]; then live=1; TICKET_HOLDER=${said%|*}; TICKET_UNTIL=${said##*|}
+    [ -n "$rc" ] || read_landing_ticket || :   # a failed read is judged below, by TICKET_UNREAD
+    rc=""; printf -v now '%(%s)T' -1; live=""
+    if [ -n "$TICKET_UNREAD" ]; then
+      TICKET_HOLDER=${seen%|*}; TICKET_UNTIL=${seen##*|}
+      [ "$TICKET_UNTIL" -gt "$now" ] || break
+      live=1
     elif [ "$TICKET_UNTIL" -gt "$now" ] && [ "$TICKET_UNTIL" -le $((now + TICKET_LIFE + 300)) ]; then live=1; fi
     if [ -n "$live" ] && [ "$TICKET_HOLDER" != "$TICKET_ME" ]; then
-      left=$((end - now)); print_utc utc "$TICKET_UNTIL"
+      seen="$TICKET_HOLDER|$TICKET_UNTIL"; left=$((end - now)); print_utc utc "$TICKET_UNTIL"
       if [ "$left" -le 0 ]; then
         # The holder is remote text, so it enters a command line only as a slug.
         hint="An attended landing's ticket has no release verb; it expires"
@@ -1491,8 +1499,8 @@ run_ticket_take() { # -> 0 go on, TICKET_STATE set; 6 another holder kept it pas
         return 6
       fi
       trap - INT TERM
-      if [ "$said" != "$TICKET_HOLDER|$TICKET_UNTIL" ]; then
-        said="$TICKET_HOLDER|$TICKET_UNTIL"
+      if [ "$said" != "$seen" ]; then
+        said=$seen
         echo "push-main: landing ticket — $TICKET_HOLDER holds it until $utc; waiting up to ${left}s more for it" >&2
       fi
       [ "$nap" -le "$left" ] || nap=$left
@@ -1517,6 +1525,7 @@ run_ticket_take() { # -> 0 go on, TICKET_STATE set; 6 another holder kept it pas
          echo "push-main: landing ticket — ${state/took/taken} by $TICKET_ME, until $utc${TICKET_CLONE:+; this clone is $TICKET_CLONE}" >&2
          return 0 ;;
       2) continue ;;
+      1) [ -z "$TICKET_UNREAD" ] || continue ;;
     esac
     break
   done

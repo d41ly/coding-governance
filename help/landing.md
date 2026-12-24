@@ -34,8 +34,9 @@ push-main: landing ticket — build:aBuild holds it until 2026-12-23T14:03:07Z; 
 When the ticket is dropped or expires, the lander takes it and goes on. Ctrl-C ends the wait. If the wait
 runs out, the lander exits 6 and nothing was pushed: run the same command again.
 
-While it waits, one failed read of the remote is only one more poll. The wait goes on as if the holder were
-still there, until a read answers or the wait runs out.
+While it waits, a failed read of the remote is only one more poll. The wait goes on as if the holder were still
+there, until a read answers, the wait runs out or the holder's ticket reaches its own expiry. If reads still fail
+after that expiry, the lander goes on without a ticket and says so.
 
 Waiting landings have no order. The first one to ask after a drop gets the ticket.
 
