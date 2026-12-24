@@ -260,3 +260,4 @@ memory/builds/cFencedWalk/README.md	bound	1	31a5a0f7477ed368564e784a9276dabd2d1e
 memory/builds/dMendedMail/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
 memory/builds/dSettledAccounts/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
 memory/builds/dPinnedCorpus/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
+memory/builds/dRedeemedHarness/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
