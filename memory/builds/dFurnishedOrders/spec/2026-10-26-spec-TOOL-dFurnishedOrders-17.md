@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-17 — the `code` slot rendered per item from its declared seed, as ranges under `memory.code-budget`
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 16 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-8 · 2026-12-24 · node d · Tier-2 · base 2193e25d · streams tooling · order 16 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0208@b6c1dedb whole
 **Carries:** node:policy-key.memory.code-budget
@@ -14,12 +14,30 @@
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-build-TOOL-dFurnishedOrders-17-deviation-171.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-17-deviation-171.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-17-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-17-1-acceptance-ledger.md) | journal | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-815.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-815.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-816.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-816.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-817.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-817.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-818.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-818.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-819.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-819.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-820.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-820.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-821.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-821.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-17-red-fix-20.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-17-red-fix-20.md) | red-fix | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-17-red-fix-21.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-17-red-fix-21.md) | red-fix | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-17-widen-31.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-17-widen-31.md) | widen | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-17-widen-32.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-17-widen-32.md) | widen | — |
+| [2026-12-23-build-TOOL-dFurnishedOrders-17-deviation-870.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-17-deviation-870.md) | deviation | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-17-deviation-902.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-17-deviation-902.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-58 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-17-1-spec-reviewer.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-17-1-spec-reviewer.md) | journal | — |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-17-2-spec-writer.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-17-2-spec-writer.md) | journal | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-17-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-17-1-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-17-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-17-2-spec-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-17-fold.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-17-fold.md) | research | — |
 | [2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-16 |
+| [2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md) | diff-review | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 TOOL-dFurnishedOrders-63 |
 
 <!-- /gen:spec-records -->
 
@@ -48,30 +66,41 @@ files the spec writer read and all 12 of the builder's
   TOOL-dBoundRoles-3 S1 refuses the `--item` render with exit 1 before any slot is built, so the
   slot has no missing-loop-kit state. Observed by AC2.
 - **S3** — The rows and their source: the slot's body is the rows `python code_record.py
-  neighbourhood <path>…` prints for the seed, the reader landed as
+  neighbourhood <path>…` prints for the seed's files HEAD tracks, the reader landed as
   `tools/playbook/code_record.py#print_neighbourhood` (TOOL-dTotalRecall-8, CLOSED) and found by
   `resolve_kit_dir("playbook", "code_record.py", KIT_DIR)`, each row in the grammar of §4 "The rows",
-  ordered `def`, `caller`, `callee`, `test`, `sibling`. No `code_record.py` resolved, or one answering
-  the verb with exit 2, its degraded or refused answer, renders `not-installed: no code_record.py
-  answers (dTotalRecall's code record)`; a record that prints no row for
-  the seed renders `searched-empty`. A printed row outside the grammar, a body line among them, is
-  not handed, and the block's last line counts it. Observed by AC3 and AC4.
+  ordered `def`, `caller`, `callee`, `test`, `sibling`. The seed is resolved once per work order,
+  shared with the `### legacy` slot. The reader refuses its whole call for one path HEAD does not
+  track, so `tools/roles/roles_lib.py#read_tracked_paths` first keeps the seed's files HEAD tracks, a
+  directory standing for each file under it, by one git run; a seed HEAD holds none of renders
+  `searched-empty`. Where no `code_record.py` resolves, or `run_slot_reader` answers a reason, which it
+  does for a non-zero exit of any code and for a reader past its bound, the slot renders
+  `not-installed: no code_record.py answers (dTotalRecall's code record)` and the reason stands in the
+  render's notes. A record that exits clean and prints no line for the seed renders `searched-empty`. A
+  printed row outside the grammar, a body line among them, is not handed, and the block's last line
+  counts it; where every printed line is outside the grammar the slot renders `not-installed`, its
+  reason counting the lines. Observed by AC3 and AC4; the two
+  states no criterion names, a seed HEAD holds none of and lines all outside the grammar, by §7's arm.
 - **S4** — The budget, `memory.code-budget`, a `<n>k` value read as n × 1,024 bytes (default `16k`,
   NP-8). Both keys are read through `read_policy_setting(<key>, root, with_default=True)`
   (TOOL-dBoundRoles-21 S1), the roles kit's one runner of `policy.py get` (TOOL-dBoundRoles-43 S21),
   so the catalogue answers each default; a None then means only that no policy kit was found, and
   only then does the slot read `every-role` and `16k`, with that read's note naming the missing kit.
   Over the budget, unit 11's `derive_slot_cut` keeps whole rows in S3's
-  order and its cut line names the query that lists the rest, `python code_record.py neighbourhood
-  <path>…`. Observed by AC5.
+  order and its cut line gives the command that lists the rest, run from the repository root: `python`, the
+  script by its path from that root, `neighbourhood` and the seed paths, each quoted. Where only some seed
+  paths are shown, the command ends at the last one and the line counts the others after it as text. The
+  key has a second reader, the load-set check (`tools/playbook/load_sets.py#CODE_KEY`), which reads it at
+  1,000 bytes a `k` for the text `--input code=` hands, a block apart from this slot; `tools/roles/README.md` and `help/roles.md` name
+  both readings. Observed by AC5.
 - **S5** — The map's delivery extended: `gov-researcher` joins `ROLE_SETS`' `structural-roles` row
   (`project-map.md:627`), so the researcher's work order carries `### map` under unit 12's rule; and
   the prompt writer reaches its actor's `map` and `code` slots through the work order it frames
   (`project-map.md:628`): `render --for <dest>` (TOOL-dBoundRoles-4 S1) computes `### map` and
   `### code` for `<dest>`, so both sit inside the prompt writer's `### input:work-order`, while
   `gov-prompt-writer` itself is in no set. Observed by AC6.
-- **S6** — The docs: `help/roles.md` "How a task reaches an agent" (`:13-27`) names the `code`
-  slot, its budget, `memory.code-roles` and the researcher and prompt writer's map;
+- **S6** — The docs: `help/roles.md` "How a task reaches an agent" names the `code` slot,
+  its budget, `memory.code-roles` and the researcher and prompt writer's map;
   `tools/roles/README.md`'s handoff section names `render_code_slot` and the row grammar. Observed by
   AC7.
 
@@ -86,7 +115,8 @@ files the spec writer read and all 12 of the builder's
 - The map slot itself and `memory.project-map`: unit 12. Purposes enriched by an agent workflow
   (night pass point 3, item 3): dTotalRecall's `memory.code-enrich`.
 - The not-in-view cause computed from the `code` slot: dCalibratedLens (`cl-dClosedLoop-0465`).
-- A catalogue row: both keys have one (`tools/policy/catalogue.toml:1398`, `:1404`).
+- A catalogue row: both keys have one
+  (`tools/policy/catalogue.toml#memory.code-budget`, `tools/policy/catalogue.toml#memory.code-roles`).
 
 ### Edges
 
@@ -123,7 +153,7 @@ then who calls them, then what they call, then what tests them.
 slot code · filled
 tools/roles/handoff.py:312-424 · function render_handoff · def
 tools/roles/handoff.py:1001-1040 · function main · caller render_handoff
-… 41 row(s) past 16384 B: python code_record.py neighbourhood tools/roles/handoff.py
+… 41 row(s) past 16384 B: python tools/playbook/code_record.py neighbourhood tools/roles/handoff.py
 ```
 
 ### Who gets which slot
@@ -160,6 +190,7 @@ reads `not-installed` only where no `code_record.py` answers.
 
 - `tools/roles/roles_lib.py`
 - `tools/roles/handoff.py`
+- `tools/roles/render_agents.py`, whose `FRAME_ORDER` lists the `### code` heading after `### legacy`
 - `tools/roles/adopt-roles.test.sh`
 - `tools/roles/README.md`
 - `help/roles.md`
@@ -176,13 +207,16 @@ reads `not-installed` only where no `code_record.py` answers.
 
 - security — no new write path; the rows are ranges and names from the repository's own record,
   and S3 refuses body lines, so no file content reaches a work order through this slot.
-- perf / scale — four subprocesses per work order, the two policy reads, the seed and the reader;
-  the body is bounded by `memory.code-budget`.
-- error / empty / loading states — `not-installed` for an unarmed seed, no item, no record or no
-  reader; `searched-empty` for a seed with no definition; a dropped row counted.
+- perf / scale — at most five subprocesses per work order: the two policy reads, the seed, which the
+  `### legacy` slot shares, the git run over HEAD's files and the reader; the body is bounded by
+  `memory.code-budget`.
+- error / empty / loading states — `not-installed` for an unarmed seed, no item, no record, no
+  reader, a reader that fails or passes its bound, or one printing no row of the grammar;
+  `searched-empty` for a seed with no definition or one HEAD holds none of; a dropped row counted.
 - observability — the state line names its reason, and the cut line names the query for the rest.
 - risks — every work order grows by one block under the default, bounded by `memory.code-budget`.
-- testing — AC1 to AC7 by a scratch adopter with planted stub kits; the arm of §7 at the close.
+- testing — AC1 to AC7 by a scratch adopter whose loop kit has its `seed` verb alone stubbed, with a
+  stub record reader; the arm of §7 at the close.
 - migration — as §4 says.
 - user docs — `help/roles.md` by S6.
 
@@ -196,17 +230,17 @@ reads `not-installed` only where no `code_record.py` answers.
   Red when: the key is ignored and every role gets the slot under every value.
   fixture: the policy file is committed, since `get` reads the landed revision (TOOL-dBoundRoles-21
   S1).
-- **AC2** — When the AC1 render for `gov-builder` names `--item item.build.unit-pass` and a stub
-  `loop_lib.py` answers `declaration --item item.build.unit-pass --json --root <root>`, the argument
+- **AC2** — When the AC1 render for `gov-builder` names `--item item.build.unit-pass`, the fixture's own
+  loop kit answers `declaration --item item.build.unit-pass --json --root <root>`, the argument
   list `read_item_declaration` in `tools/roles/handoff.py` calls it with, with a declaration whose
-  `actor` is `role:gov-builder`, and `seed` with `unarmed — write-set: no spec`, the block reads `slot
-  code · not-installed:` followed by that line; with no `--item`, it reads `not-installed` naming the
-  missing item.
+  `actor` is `role:gov-builder`, and its stubbed `seed` verb prints `unarmed — write-set: no spec`, the
+  block reads `slot code · not-installed:` followed by that line; with no `--item`, it reads
+  `not-installed` naming the missing item.
   Red when: an unarmed seed renders `searched-empty`, so a slot that never ran reads as empty code.
-  fixture: the stub answers TOOL-dBoundRoles-3 S1's `declaration` verb, which that unit built in
-  `tools/loop/loop_lib.py`, and accepts the trailing `--root <root>`; the render refuses unless the
-  declaration's `actor` maps through `derive_repository_slot` to the `--role` slot, so the stub
-  prints `role:gov-builder` and the render reaches the slot.
+  fixture: the `seed` verb alone is a stub. The loop kit keeps its own `declaration` verb,
+  TOOL-dBoundRoles-3 S1's `run_declaration_command` in `tools/loop/loop_lib.py`; the render refuses unless
+  the declaration's `actor` maps through `derive_repository_slot` to the `--role` slot, and that verb
+  answers this item with `role:gov-builder`, so the render reaches the slot.
 - **AC3** — When the AC2 render has a stub seed printing `tools/roles/handoff.py` and no
   `code_record.py` resolves, the block reads `not-installed` naming dTotalRecall's code record; with
   a stub `code_record.py` exiting 2 on `neighbourhood`, it reads the same; with the stub printing no
@@ -235,7 +269,7 @@ reads `not-installed` only where no `code_record.py` answers.
 
 `policy fixtures` · `roles adopter self-test` · `roles catalogue` · `roles render selftest` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `spawn-guard self-test` · `unattended-build self-test`
 
-New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC4 · a scratch adopter with a stub loop kit answering `declaration` and `seed`, a stub record reader, each `memory.code-roles` value, and a planted body line · none
+New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC4 · a scratch adopter whose own loop kit answers `declaration` and has its `seed` verb alone stubbed, a stub record reader, each `memory.code-roles` value, and a planted body line · none
 
 ## 8. Open questions
 
@@ -285,6 +319,9 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC4 · a scratch adop
   kit, and AC1's fixture names `get`.
 - rev-4 · 2026-12-03 · §3 Edges · §6 AC2 · §7 · §10 · AC2's stub takes the `--root <root>` the landed render passes and prints the `role:gov-builder` actor the render checks, the `declaration` verb restated as built by TOOL-dBoundRoles-3, the `--item` flag cited at TOOL-dBoundRoles-17 S3, `render_handoff` and `resolve_kit_dir` cited by symbol, and the leg line gains `spawn-guard self-test` and `unattended-build self-test`, legs whose guard a Files touched path trips, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 40, 41, 42.
 - rev-5 · 2026-12-04 · §2 S3, §3 Non-goals and Edges, §4 Inventory, Migration and Rollout, §5 risks, §8 F1, §10 · the code record's `neighbourhood` reader re-cited to the landed `tools/playbook/code_record.py#print_neighbourhood`, found in the playbook kit, and the hand-over that waited on dTotalRecall becomes a consumes-from of it; the slot renders `not-installed` only where no `code_record.py` answers, by the brief 2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief and the record 2026-12-04-build-TOOL-dFurnishedOrders-1-askfold, rows 10.
+- rev-6 · 2026-12-22 · §2 S3 S4 S6, §3, §4 Files touched, §5, §6 AC2, §7 the New arm line, §10 · folds the deviation records of the built unit, read at `57accd137c`: `2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-815`, `2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-816`, `2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-817`, `2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-818`, `2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-819`, `2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-820` and `2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-821`; by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-17-fold.
+- rev-7 · 2026-12-24 · §2 S3, §5 error states · folds the deviation record of the built unit `2026-12-23-build-TOOL-dFurnishedOrders-17-deviation-870`: `not-installed` for every reader failure, not exit 2 alone, by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-57-closing-folds.
+- rev-8 · 2026-12-24 · §2 S4, §4 The slot · folds the deviation record `2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-884`, read at `8009ed3aa0`: the cut line gives a command that runs from the repository root; by the brief 2026-12-24-prompt-TOOL-dFurnishedOrders-73-last-folds.
 
 ## 10. Reuse audit
 
@@ -292,7 +329,7 @@ The seams extended: `render_handoff`'s `## Task` composition (`tools/roles/hando
 unit 4's `render_slot`, unit 11's `derive_slot_cut` and unit 12's `derive_role_set` and
 `ROLE_SETS`, each reused rather than copied; TOOL-dBoundRoles-21 S1's `read_policy_setting` for
 both keys; `resolve_kit_dir` (`tools/roles/roles_lib.py#resolve_kit_dir`) for the
-loop kit's seed and the memory-tree kit's record reader. `python tools/codebase-map/reuse_lookup.py
+loop kit's seed and the playbook kit's record reader. `python tools/codebase-map/reuse_lookup.py
 "render the code neighbourhood of an item's seed as ranges under a byte budget"` ranked name-stem
 noise (`seed`, `render`, `derive_budget_cut`, `read_history_range`); the closest code at base,
 `python_symbols`, `scan_js_definitions` and `fan_in` in `tools/codebase-map/map_lib.py` (scout B,

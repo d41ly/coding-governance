@@ -1117,3 +1117,17 @@ readers-none = "no work-order read key hands the tables; record find and query.p
 lifecycle = "generated"
 check = "recall floor"
 purpose = { text = "the FTS tables record find ranks for recall's why-search", source = "owner" }
+
+[[record-kind]]
+name = "answered-calls"
+tag = "record.answered-calls"
+layer = "layer.roles"
+home = "<git-common-dir>/gov/answered-calls/*"
+id-rule = ""
+schema = { form = "generated", fields = [] }
+writer = "answered-calls.js"
+readers = []
+readers-none = "roles_lib's read_answered_calls reads it for the role metrics, and no work order is filled from it"
+lifecycle = "out"
+check = "answered-calls self-test"
+purpose = { text = "one line per role agent's call its work order already answered, with what the hook did, and per hook failure", source = "owner" }

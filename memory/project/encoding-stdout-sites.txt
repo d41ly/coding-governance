@@ -22,7 +22,6 @@ tools/memory-recall/query.py	stdout	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	s
 tools/memory-recall/recall_conf.py	stdout	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-recall/test_recall_floor.py	stdout	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-recall/union.py	stdout	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/memory-tree/backlog.py	stdout	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/check-arms.py	stdout	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/design_lib.py	stdout	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/legacy_ledger.py	stdout	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded

@@ -6,7 +6,7 @@ universal: false
 cause: method
 language: none
 platform: any
-from: 2026-11-12-review-TOOL-aNimbleMend-1-closing-diff-review-round1#L3
+from: 2026-11-12-review-TOOL-aNimbleMend-1-closing-diff-review-round1#L3, 2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1#L1
 ---
 
 # A budget row not re-measured after arms were added
@@ -34,6 +34,12 @@ adopter of its own and one `adopt census` through the record door, while the `ad
 row kept the TOOL-dLinkedLibrary-47 reading and the proxies of TOOL-dLinkedLibrary-71 and
 TOOL-dLinkedLibrary-72. The leg projected above its ceiling in `tools/gate-legs.json`, and
 TOOL-dLinkedLibrary-117 cut the plant and re-read the row.
+
+dFurnishedOrders bit it across many suites at once
+(`memory/builds/dFurnishedOrders/reviews/2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md`, L1): its units raised floors and left the rows, and the
+leg `roles adopter self-test` kept a `ceiling` in `tools/gate-legs.json` below its own budget row, so the runner
+would have cut the suite before the price it had been given. A row that moves past its leg's ceiling moves the
+ceiling in the same commit.
 
 ## The fix
 

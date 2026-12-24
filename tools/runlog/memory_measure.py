@@ -1,5 +1,5 @@
 """memory_measure.py — the acceptance re-measure: memory bytes per memory-reading agent over every read
-channel (TOOL-dTotalRecall-12). gov:kit runlog@1.25
+channel (TOOL-dTotalRecall-12). gov:kit runlog@1.27
 
     python <this kit>/runlog.py memory [--from <utc>] [--to <utc>] [--transcripts <projects dir>]
     python <this kit>/runlog.py memory --landed <rev> [--transcripts <projects dir>]

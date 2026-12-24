@@ -1295,6 +1295,10 @@ key = "PreToolUse {prefix}/hooks/scratch-guard.js"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
 [[hook]]
+key = "PreToolUse {prefix}/roles/answered-calls.js"
+stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
+
+[[hook]]
 key = "PreToolUse {prefix}/roles/spawn-guard.js"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
