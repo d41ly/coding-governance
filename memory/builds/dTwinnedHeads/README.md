@@ -2,7 +2,7 @@
 slug: dTwinnedHeads
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-24
-ids: TOOL-dTwinnedHeads-1
+ids: TOOL-dTwinnedHeads-1 TOOL-dTwinnedHeads-2
 authorized-by: slug
 caused-by: 618ea5b7-b88f-467c-8215-b48dff9c85ef
 ---
@@ -28,6 +28,7 @@ sub-head added to the skeleton is still dropped the same way: with `### Deadline
 - A held self-test suite runs only on the owner's typed `slow suites:`, else it is named owed.
 - No spec audit is declared.
 - The build stands on `branch/exciting-allen-1df2b7`, build dUncutBrief, which has not landed: landing this branch lands that build too.
+- Unit 2 is the closing review's: round 1 converged with no BLOCKER and no HIGH, and its three MEDIUM items are that one unit.
 
 ## Parked decisions
 
@@ -38,11 +39,12 @@ none
 | # | Unit | Mechanism |
 |---|---|---|
 | 1 | `TOOL-dTwinnedHeads-1` | the roles catalogue checker joins the brief skeleton's sub-heads with the `brief` read family, a sub-head no role is handed being declared with its reason |
+| 2 | `TOOL-dTwinnedHeads-2` | the closing review's batch over R18: a checker run whose bound holds, remedies that clear the red they are printed for, and a case for every branch |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 1 unit(s) · node d · opened 2026-12-24 · streams tooling
-ids TOOL-dTwinnedHeads-1
+ids TOOL-dTwinnedHeads-1 TOOL-dTwinnedHeads-2
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -50,7 +52,7 @@ ids TOOL-dTwinnedHeads-1
 | [TOOL-dTwinnedHeads-1 — the roles catalogue checker joins the brief skeleton's sub-heads with the `brief` read family](spec/2026-12-24-spec-TOOL-dTwinnedHeads-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 7 bound to this build, across 3 record folder(s).
+Records: 10 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -78,7 +80,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-dTwinnedHeads-1-brief.md`, `2026-12-24-prompt-TOOL-dTwinnedHeads-1-2-spec-writer.md` and 1 more under prompts/ |
+| briefs | `2026-12-24-prompt-TOOL-dTwinnedHeads-2-brief.md`, `2026-12-24-prompt-TOOL-dTwinnedHeads-1-fold.md` and 3 more under prompts/ |
+| reviews | `2026-12-24-review-TOOL-dTwinnedHeads-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-24-build-TOOL-dTwinnedHeads-1-deviation-2.md`, `2026-12-24-build-TOOL-dTwinnedHeads-1-deviation-1.md` |
 | logs | `2026-12-24-build-TOOL-dTwinnedHeads-1-seen-red.md`, `2026-12-24-build-TOOL-dTwinnedHeads-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/dTwinnedHeads/card` |

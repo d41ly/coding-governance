@@ -13,6 +13,8 @@
 | [2026-12-24-prompt-TOOL-dTwinnedHeads-1-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dTwinnedHeads-1-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dTwinnedHeads-1-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dTwinnedHeads-1-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dTwinnedHeads-1-brief.md](../prompts/2026-12-24-prompt-TOOL-dTwinnedHeads-1-brief.md) | research | — |
+| [2026-12-24-prompt-TOOL-dTwinnedHeads-1-fold.md](../prompts/2026-12-24-prompt-TOOL-dTwinnedHeads-1-fold.md) | research | — |
+| [2026-12-24-review-TOOL-dTwinnedHeads-1-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-dTwinnedHeads-1-diff-review-round1.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 
