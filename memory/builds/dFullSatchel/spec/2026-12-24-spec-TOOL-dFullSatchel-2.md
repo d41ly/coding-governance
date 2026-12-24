@@ -15,6 +15,7 @@
 | [2026-12-24-prompt-TOOL-dFullSatchel-2-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dFullSatchel-2-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dFullSatchel-2-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dFullSatchel-2-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dFullSatchel-2-fold.md](../prompts/2026-12-24-prompt-TOOL-dFullSatchel-2-fold.md) | research | — |
+| [2026-12-24-review-TOOL-dFullSatchel-1-closing-diff-round1.md](../reviews/2026-12-24-review-TOOL-dFullSatchel-1-closing-diff-round1.md) | diff-review | TOOL-dFullSatchel-1 |
 
 <!-- /gen:spec-records -->
 

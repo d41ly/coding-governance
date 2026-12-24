@@ -11,6 +11,7 @@
 | [2026-12-24-build-TOOL-dFullSatchel-1-red-fix-1.md](../build/2026-12-24-build-TOOL-dFullSatchel-1-red-fix-1.md) | red-fix | — |
 | [2026-12-24-build-TOOL-dFullSatchel-1-widen-1.md](../build/2026-12-24-build-TOOL-dFullSatchel-1-widen-1.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dFullSatchel-1-brief.md](../prompts/2026-12-24-prompt-TOOL-dFullSatchel-1-brief.md) | research | TOOL-dFullSatchel-2 |
+| [2026-12-24-review-TOOL-dFullSatchel-1-closing-diff-round1.md](../reviews/2026-12-24-review-TOOL-dFullSatchel-1-closing-diff-round1.md) | diff-review | TOOL-dFullSatchel-2 |
 
 <!-- /gen:spec-records -->
 
