@@ -1,6 +1,6 @@
 # TOOL-dRedeemedHarness-1 — every suite fixture that copies this kit gets the files its reads load, from one helper
 
-**Status:** SPECCED · rev-1 · 2026-12-24 · node d · Tier-2 · base ecaffd7a · streams tooling · order 1 · closes TOOL-dTrackedAtlas-15 TOOL-dTrackedAtlas-16
+**Status:** INPROGRESS · rev-1 · 2026-12-24 · node d · Tier-2 · base ecaffd7a · streams tooling · order 1 · closes TOOL-dTrackedAtlas-15 TOOL-dTrackedAtlas-16
 
 <!-- gen:spec-records -->
 

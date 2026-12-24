@@ -40,3 +40,7 @@ base: ecaffd7ab0f6f4b01e22275fc01065fc13c91bee
 2026-12-24T19:35:48Z rescope · item add TOOL-dRedeemedHarness-10 · reason the gates-green arms' stub no longer answers what the close reads; one mechanism of its own, split from unit 7
 
 2026-12-24T19:35:50Z rescope · item add TOOL-dRedeemedHarness-11 · reason the settle arms stop at check 103's content predicate; one mechanism of its own, split from unit 7
+
+2026-12-24T20:45:33Z brief · item TOOL-dRedeemedHarness-1 · reason 0f7d1cf6d332 memory/builds/dRedeemedHarness/prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md
+
+2026-12-24T20:46:10Z dispatch · item 25fa27c3 TOOL-dRedeemedHarness-1 · reason tools/unattended/fixture-kits.sh tools/unattended/check-brief-recorded.test.sh tools/unattended/check-pass-order.test.sh tools/unattended/check-unattended.test.sh tools/unattended/cross-component.test.sh tools/unattended/runlog-writer.test.sh tools/unattended/unattended.test.sh tools/unattended/fix_keeps.py
