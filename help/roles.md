@@ -696,7 +696,8 @@ needs the kickoff and memory-tree kits.
   a role can be handed no longer agree, and it names the sub-head or the key. In the repository that
   develops the kits there are two remedies for a new sub-head: add its key to the `brief` family of
   `READ_FAMILIES` in `roles_lib.py` and to the `reads` of each role that needs it, or declare it with its
-  reason in `UNHANDED_BRIEF_HEADS` beside that list. In your repository both files belong to the kits
+  reason in `UNHANDED_BRIEF_HEADS` beside that list. Neither works for a `### Prompt` sub-head, whose
+  matter belongs under `## The prompt`: remove the sub-head. In your repository both files belong to the kits
   and an update brings them together, so a red means one was edited or left behind: restore that file.
   With no kickoff checker, or no bash to run it, the check prints `R18 unarmed` and grades no sub-head.
 - The upgrade step `roles/reviewers-to-gov-reviewer` renames the `gov-spec-reviewer` and `gov-diff-reviewer` agents to `gov-reviewer`, and stops writing nothing where the two reviewers differ.

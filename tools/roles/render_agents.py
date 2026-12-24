@@ -96,6 +96,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import tomllib
 
 KIT_DIR = pathlib.Path(__file__).absolute().parent
@@ -1303,12 +1304,16 @@ def check_agent_root_arms(state, roles):
 
 
 def check_brief_heads_arm(state):
-    """Arm 28 (TOOL-dTwinnedHeads-1 AC3): `check_roles.py`'s R18 over a fixture kit whose one role reads every
-    `brief` key and whose kickoff checker holds the text of this repository's own, one assertion per case. A case
-    staging a defect expects exactly one R18 line, opening with the file that holds the unmatched item and naming
-    it; `clean` compares the summary's counts with the two tables, never with a typed number. With no kickoff
-    checker in this repository the arm fails and says so. WHAT IT DOES NOT CHECK: the leg's exit code, nor the
-    shipped roles' own `reads`, which the leg itself grades."""
+    """Arm 28 (TOOL-dTwinnedHeads-1 AC3, TOOL-dTwinnedHeads-2 AC1 to AC4): `check_roles.py`'s R18 over a fixture
+    kit whose one role reads every `brief` key and whose kickoff checker holds the text of this repository's own,
+    one assertion per case. A case expects its R18 lines in order, each opening with the file that holds the
+    unmatched item, or as the unarmed note, and naming what the case lists; `clean` compares the summary's counts
+    with the two tables, never with a typed number. The two hang cases also end in under half the checker's sleep,
+    and `tree-kill` reads that the runner ended each child; `card-caller` and `task-caller` read that the two other
+    runs of the checker go through `handoff.run_kickoff_checker`. An error a case raises is that case's failure.
+    With no kickoff checker in this repository the arm fails and says so. WHAT IT DOES NOT CHECK: the leg's exit
+    code, nor the shipped roles' own `reads`, which the leg itself grades, nor a process an MSYS bash forked,
+    which the kill does not reach."""
     import handoff
     import check_roles
     real = handoff.resolve_kickoff_checker(derive_tool_root(KIT_DIR)[2])
@@ -1319,32 +1324,57 @@ def check_brief_heads_arm(state):
     reads = ["brief:" + k for k in keys]
     verb, summary = "--brief-skeleton", "; R18 %d sub-head(s), %d key(s), %d declared; " % (
         len(keys) - 1 + len(unhanded), len(keys), len(unhanded))   # `prompt` is a section, not a sub-head
-    # case -> the checker's text (None for no file), the names bound, whether the role drops `limitations`, the file
-    # its one line opens with (None for no line), what that line names, and what the note or the summary holds
+    nothing, unarmed = "; R18 graded nothing; ", "; R18 unarmed; "
+    sleep_s, own_kill, ended = 60, handoff.run_tree_kill, []
+
+    def run_recorded_kill(proc):
+        """The runner's own tree kill, then what the child it was given answers to `poll`."""
+        own_kill(proc)
+        ended.append(proc.poll())
+
+    def run_expired(_root, _bash, checker, *argv):
+        """A run of the kickoff checker whose bound expired."""
+        raise subprocess.TimeoutExpired([str(checker), *argv], 1)
+
+    hung = {"CHECKER_BOUND_S": 1, "run_tree_kill": run_recorded_kill}
+    headed = text.replace("\n### Reuse\n", "\n### Prompt\n<the prompt>\n\n### Reuse\n")
+    head_line = ("checker", "`### Prompt`", "remove this sub-head")
+    # case -> the checker's text (None for no file), the names bound, whether the role drops `limitations`, the
+    # lines expected, each what it opens with and then the words it names, and what the summary holds
     plants = {
-        "clean": (text, {}, False, None, (), summary),
-        "extra": (text.replace("\n### Reuse\n", "\n### Deadline\n<a date>\n\n### Reuse\n"), {}, False, "checker",
-                  ("`### Deadline`", "READ_FAMILIES", "UNHANDED_BRIEF_HEADS"), ""),
-        "dropped": (text.replace("\n### Limitations\n", "\n"), {}, False, "lib", ("`limitations`",), ""),
-        "no-prompt": (text.replace("\n## The prompt\n", "\n"), {}, False, "lib", ("`prompt`",), ""),
-        "undeclared": (text, {"UNHANDED_BRIEF_HEADS": {}}, False, "checker", ("`### Reuse`",), ""),
-        "reasonless": (text, {"UNHANDED_BRIEF_HEADS": dict(unhanded, Reuse=" ")}, False, "lib",
-                       ("`Reuse`", "no reason"), ""),
-        "stale": (text, {"UNHANDED_BRIEF_HEADS": dict(unhanded, Retired="a reason")}, False, "lib",
-                  ("`Retired`",), ""),
-        "held": (text, {"UNHANDED_BRIEF_HEADS": dict(unhanded, goal="a reason")}, False, "lib", ("`goal`",), ""),
-        "unread": (text, {}, True, "lib", ("`limitations`", "reaches no role"), ""),
-        "excluded": (text, {"build_roles": lambda *a, **k: ({}, [], [])}, False, None, (), summary),
-        "no-checker": (None, {}, False, None, (), "; R18 unarmed; "),
-        "no-bash": (text, {"resolve_bash": lambda: None}, False, None, (), "; R18 unarmed; "),
-        "exits": ("exit 1\n", {}, False, "checker", (verb, "exited 1"), "; R18 graded nothing; "),
-        "silent": (":\n", {}, False, "checker", ("printed no sub-head",), "; R18 graded nothing; "),
-        "hang": ("exec sleep 3\n", {"CHECKER_BOUND_S": 1}, False, "checker", (verb, "did not answer"),
-                 "; R18 graded nothing; ")}
+        "clean": (text, {}, False, (), summary),
+        "extra": (text.replace("\n### Reuse\n", "\n### Deadline\n<a date>\n\n### Reuse\n"), {}, False,
+                  (("checker", "`### Deadline`", "READ_FAMILIES", "UNHANDED_BRIEF_HEADS"),), ""),
+        "dropped": (text.replace("\n### Limitations\n", "\n"), {}, False,
+                    (("lib", "`limitations`", "`### limitations`"),), ""),
+        "no-prompt": (text.replace("\n## The prompt\n", "\n"), {}, False,
+                      (("lib", "`prompt`", "`## The prompt`"),), ""),
+        "outside": (text.replace("\n## Drawn from the session\n", "\n## Drawn from the session\n\n### Stray\n"), {},
+                    False, (), summary),
+        "prompt-head": (headed, {}, False, (head_line,), ""),
+        "prompt-declared": (headed, {"UNHANDED_BRIEF_HEADS": dict(unhanded, Prompt="a reason")}, False,
+                            (head_line, ("lib", "`Prompt`", "remove this declaration")), ""),
+        "undeclared": (text, {"UNHANDED_BRIEF_HEADS": {}}, False, (("checker", "`### Reuse`"),), ""),
+        "reasonless": (text, {"UNHANDED_BRIEF_HEADS": dict(unhanded, Reuse=" ")}, False,
+                       (("lib", "`Reuse`", "no reason"),), ""),
+        "stale": (text, {"UNHANDED_BRIEF_HEADS": dict(unhanded, Retired="a reason")}, False,
+                  (("lib", "`Retired`"),), ""),
+        "held": (text, {"UNHANDED_BRIEF_HEADS": dict(unhanded, goal="a reason")}, False, (("lib", "`goal`"),), ""),
+        "unread": (text, {}, True, (("lib", "`limitations`", "reaches no role"),), ""),
+        "excluded": (text, {"build_roles": lambda *a, **k: ({}, [], [])}, False, (), summary),
+        "no-checker": (None, {}, False, (("note", "no kickoff checker resolves"),), unarmed),
+        "no-bash": (text, {"resolve_bash": lambda: None}, False, (("note", "no bash runs"),), unarmed),
+        "no-start": (text, {"resolve_bash": lambda: str(KIT_DIR / "no-such-bash")}, False,
+                     (("checker", verb, "did not answer"),), nothing),
+        "exits": ("exit 1\n", {}, False, (("checker", verb, "exited 1"),), nothing),
+        "silent": (":\n", {}, False, (("checker", "printed no sub-head"),), nothing),
+        "hang": ("exec sleep %d\n" % sleep_s, hung, False, (("checker", verb, "did not answer"),), nothing),
+        "hang-fork": ("sleep %d; :\n" % sleep_s, hung, False, (("checker", verb, "did not answer"),), nothing)}
+    wrong = ("add its key", "declare it", "roles are handed it")   # the remedies no `Prompt` line may offer
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)
         role = "workflow: w1\nreads: %s\nwrites: none\n"
-        for case, (body, bound, drops, opens, names, said) in plants.items():
+        for case, (body, bound, drops, expected, said) in plants.items():
             kit, tool_root = build_fixture(root, {"r-brief": (role % ", ".join(
                 k for k in reads if not (drops and k == "brief:limitations")), "")})
             checker = tool_root / handoff.KICKOFF_HOME / handoff.KICKOFF_CHECKER
@@ -1352,26 +1382,69 @@ def check_brief_heads_arm(state):
             checker.unlink(missing_ok=True)
             if body is not None:
                 checker.write_text(body, encoding="utf-8", newline="\n")
-            # each name is bound in the module that holds it, `handoff`'s two there and the rest in the library
+            # each name is bound in the module that holds it, `handoff`'s own there and the rest in the library
             saved = {n: (handoff if hasattr(handoff, n) else lib) for n in bound}
             saved = [(module, n, getattr(module, n)) for n, module in saved.items()]
+            error, began = None, time.monotonic()
             try:
                 for module, name, _own in saved:
                     setattr(module, name, bound[name])
                 defects, notes, line = check_roles.check_roles(root, kit)
+            except Exception as e:   # a branch taken out may raise: the case fails by name and the arm goes on
+                defects, notes, line, error = [], [], "", e
             finally:
                 for module, name, own in saved:
                     setattr(module, name, own)
-            found = [ln for ln in defects if ": R18 — " in ln]
-            noted = [ln for ln in notes if "R18" in ln]
-            start = "roles: %s: R18 — " % check_roles.resolve_display_path(
-                root, checker if opens == "checker" else lib.__file__)
+            took = time.monotonic() - began
+            found = [ln for ln in defects if ": R18 — " in ln] + [ln for ln in notes if "R18" in ln]
+            starts = {"checker": "roles: %s: R18 — " % check_roles.resolve_display_path(root, checker),
+                      "lib": "roles: %s: R18 — " % check_roles.resolve_display_path(root, lib.__file__),
+                      "note": "roles: note: R18 unarmed — "}
             staged = body != text or bool(bound) or drops or case == "clean"   # a plant that changed nothing is none
-            unarmed = "R18 unarmed" in said
-            check_arm(state, 28, staged and said in line and len(found) == (opens is not None)
-                      and all(ln.startswith(start) and all(n in ln for n in names) for ln in found)
-                      and len(noted) == unarmed and all(ln.startswith("roles: note: R18 unarmed — ") for ln in noted),
-                      "%s: R18 printed %r with the notes %r and the summary %r" % (case, found, noted, line))
+            check_arm(state, 28, staged and error is None and said in line and len(found) == len(expected)
+                      and all(ln.startswith(starts[opens]) and all(n in ln for n in names)
+                              for ln, (opens, *names) in zip(found, expected))
+                      and not (body == headed and any(w in ln for w in wrong for ln in found))
+                      and (bound is not hung or took < sleep_s / 2),
+                      "%s: R18 printed %r and the summary %r in %.1f s, with the error %r" % (
+                          case, found, line, took, error))
+        check_arm(state, 28, len(ended) == 2 and None not in ended,
+                  "tree-kill: the two hang cases ended their children as %r" % ended)
+        # the two other runs of the checker, over one that answers at once: a call making its own run is no timeout
+        kit, _tool_root = build_fixture(root, {"r-task": (role % "task:title", "")})
+        checker.write_text(":\n", encoding="utf-8", newline="\n")
+        (root / "mem" / "builds" / "fxFix" / "prompts").mkdir(parents=True)
+        (root / "spec.md").write_text("spec\n", encoding="utf-8")
+        saved = (handoff.KIT_DIR, handoff.WORK_ORDER, handoff.resolve_kickoff_checker, handoff.run_kickoff_checker,
+                 lib.read_policy_setting, os.environ.get("CLAUDE_CODE_SESSION_ID"))
+        handoff.KIT_DIR, handoff.WORK_ORDER = kit, KIT_DIR / lib.WORK_ORDER_REL
+        handoff.resolve_kickoff_checker, handoff.run_kickoff_checker = lambda *a, **k: checker, run_expired
+        lib.read_policy_setting = lambda key, at, with_default=False: None
+        os.environ["CLAUDE_CODE_SESSION_ID"] = "fixture-session"
+        try:
+            try:
+                card, why = handoff.resolve_card_path(root, None)
+            except Exception as e:
+                card, why = None, repr(e)
+            check_arm(state, 28, card is None and "--card --path did not answer" in why,
+                      "card-caller: resolve_card_path answered %r, %r" % (card, why))
+            try:
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    handoff.render_handoff(root, "mem", root / "DOC.md", "r-task",
+                                           lib.load_roles(kit)["r-task"]["keys"], "fxFix", "PLAY-fxFix-1", None,
+                                           {"spec": "spec.md"}, None, [])
+                why = "no refusal"
+            except Exception as e:
+                why = "%s: %s" % (type(e).__name__, e)
+            check_arm(state, 28, why.startswith("RolesError") and "--task-skeleton did not answer" in why,
+                      "task-caller: render_handoff answered %s" % why)
+        finally:
+            (handoff.KIT_DIR, handoff.WORK_ORDER, handoff.resolve_kickoff_checker, handoff.run_kickoff_checker,
+             lib.read_policy_setting) = saved[:5]
+            if saved[5] is None:
+                os.environ.pop("CLAUDE_CODE_SESSION_ID", None)
+            else:
+                os.environ["CLAUDE_CODE_SESSION_ID"] = saved[5]
 
 
 def run_selftest():

@@ -53648,6 +53648,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "run_kickoff_checker",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "run_kill",
       "kind": "function",
       "file": "tools/process-monitor/reap.py"
@@ -57256,6 +57261,11 @@
       "id": "run_tree_kill",
       "kind": "function",
       "file": "tools/memory-tree/gotchas.py"
+    },
+    {
+      "id": "run_tree_kill",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "run_tree_kill",

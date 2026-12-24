@@ -1,11 +1,13 @@
 # TOOL-dTwinnedHeads-2 — the closing review's batch over R18: a bounded checker run, remedies that clear their red, and a case for every branch
 
-**Status:** INPROGRESS · rev-1 · 2026-12-24 · node d · Tier-2 · base 45493d9c · streams tooling · order 2
+**Status:** CLOSED · rev-1 · 2026-12-24 · node d · Tier-2 · base 45493d9c · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-dTwinnedHeads-2-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dTwinnedHeads-2-1-acceptance-ledger.md) | log | — |
+| [2026-12-24-build-TOOL-dTwinnedHeads-2-deviation-3.md](../build/2026-12-24-build-TOOL-dTwinnedHeads-2-deviation-3.md) | deviation | — |
 | [2026-12-24-prompt-TOOL-dTwinnedHeads-2-brief.md](../prompts/2026-12-24-prompt-TOOL-dTwinnedHeads-2-brief.md) | research | — |
 
 <!-- /gen:spec-records -->

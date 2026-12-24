@@ -187,7 +187,8 @@ grades nothing: the seed the memory-tree kit's `legacy_ledger.py seed --home` ru
       a sub-head that is no key and that `roles_lib.UNHANDED_BRIEF_HEADS` does not declare; a key with
       no sub-head; a key no role file gov ships names in its `reads`, an excluded role's included; and a
       declaration whose reason is blank, whose sub-head the skeleton does not write, or that names a key
-      the family holds. A checker that exits non-zero, does not answer in its bound or prints no
+      the family holds. A `### Prompt` sub-head is refused whatever is declared, and a declaration of it
+      is a defect, since `prompt` is read from `## The prompt`. A checker that exits non-zero, does not answer in its bound or prints no
       sub-head is one defect and grades nothing more. With no kickoff checker or no bash, one `roles:
       note: R18 unarmed` line and nothing is graded; the summary counts the sub-heads, the keys and the
       declarations (TOOL-dTwinnedHeads-1)
@@ -1328,8 +1329,7 @@ def check_brief_heads(root, kit_dir, reads):
         defects.append("roles: %s: R18 — %s" % (path, what))
 
     try:
-        r = subprocess.run([bash, str(checker), verb], cwd=root, stdin=subprocess.DEVNULL, capture_output=True,
-                           encoding="utf-8", errors="replace", timeout=handoff.CHECKER_BOUND_S)
+        r = handoff.run_kickoff_checker(root, bash, checker, verb)
     except (OSError, subprocess.TimeoutExpired) as e:
         add_defect(checker_rel, "%s did not answer, so nothing was graded: %s" % (verb, e))
         return defects, [], nothing
@@ -1349,8 +1349,12 @@ def check_brief_heads(root, kit_dir, reads):
     keys, unhanded = lib.READ_FAMILIES["brief"], lib.UNHANDED_BRIEF_HEADS
     written, declared = {h.lower() for h in heads}, {h.lower() for h in unhanded}
     for head in heads:
-        # `prompt` is read from its own section, so a sub-head of that name is one no key hands on
-        if (head.lower() not in keys or head.lower() == "prompt") and head.lower() not in declared:
+        # `prompt` is read from its own section, so no key and no declaration hands on a sub-head of that name
+        if head.lower() == "prompt":
+            add_defect(checker_rel, "the brief sub-head `### %s` is handed to no role, and no key or declaration "
+                       "changes that, since `prompt` is read from `## The prompt`: remove this sub-head; under "
+                       "another name it is graded as any new one" % head)
+        elif head.lower() not in keys and head.lower() not in declared:
             add_defect(checker_rel, "the brief sub-head `### %s` is handed to no role: add its key to READ_FAMILIES "
                        "in %s and to a role's `reads`, or declare it with its reason in UNHANDED_BRIEF_HEADS there"
                        % (head, lib_rel))
@@ -1362,14 +1366,17 @@ def check_brief_heads(root, kit_dir, reads):
             add_defect(lib_rel, "READ_FAMILIES holds the brief key `%s`, which no role file gov ships names in its "
                        "`reads`, so it reaches no role" % key)
     for head, reason in unhanded.items():
-        if not reason.strip():
-            add_defect(lib_rel, "UNHANDED_BRIEF_HEADS declares `%s` with no reason" % head)
-        if head.lower() in keys:
+        if head.lower() == "prompt":
+            add_defect(lib_rel, "UNHANDED_BRIEF_HEADS declares `%s`, and a declaration clears no sub-head of that "
+                       "name, since `prompt` is read from `## The prompt`: remove this declaration" % head)
+        elif head.lower() in keys:
             add_defect(lib_rel, "UNHANDED_BRIEF_HEADS declares `%s`, which READ_FAMILIES holds as a brief key, so "
                        "roles are handed it" % head)
         elif head.lower() not in written:
             add_defect(lib_rel, "UNHANDED_BRIEF_HEADS declares `%s`, and the skeleton %s prints has no such sub-head"
                        % (head, checker_rel))
+        if not reason.strip():
+            add_defect(lib_rel, "UNHANDED_BRIEF_HEADS declares `%s` with no reason" % head)
     return defects, [], "R18 %d sub-head(s), %d key(s), %d declared" % (len(heads), len(keys), len(unhanded))
 
 
