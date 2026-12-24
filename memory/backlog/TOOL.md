@@ -66,7 +66,6 @@ Cite ids, never line numbers.
 | [TOOL-aCollapsedScan-12](../builds/aCollapsedScan/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-26 | tools/govkit/govkit.py's repo_root() walks its ancestors for… |
 | [TOOL-aCountedHours-1](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | FIND WHERE THE HOURS OF dWellOiledMachine AND dLinkedLibrary WENT, and… |
 | [TOOL-aCountedHours-6](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | ONE RECORDS COMMIT PER UNIT. L made 5.7 commits per unit and W 2.9,… |
-| [TOOL-aCountedHours-13](../builds/aCountedHours/BACKLOG.md) | INPROGRESS | MED | TOOL-aLeashedReaper-1 | 2026-12-22 | OWNER DECISION. LET A RUN END A PARENTLESS PROCESS THAT RUNS THIS… |
 | [TOOL-aCountedHours-14](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | A LANDING TICKET HELD FROM PREPARE TO PUSH, and a list of owed reds… |
 | [TOOL-aCountedHours-15](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | SWEEP OPEN ROSTERS FOR OLD AUDIT UNITS before their runs start. Fold… |
 | [TOOL-aCountedHours-16](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | OWNER DECISION. SPEC ONLY THE NEXT FEW UNITS IN FULL and keep later… |

@@ -35,7 +35,7 @@ their answer limit.
 - A kill is tested only on a process the test itself started. No sweep of the machine is run.
 - No spec audit is declared: the owner chose to go straight to code for this family of fixes.
 - One closing diff review through the role agents, with at most 5 verifiers, then one full bar at the end.
-- Nothing here merges into main or pushes. The owner decides the landing.
+- The owner decided the landing on 2026-12-24: "land it", and "Land as is" for the start limit. One push by another session carries it.
 
 ## Parked decisions
 
@@ -45,18 +45,18 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 3 unit(s) · node a · opened 2026-12-23 · streams tooling
+**Build status:** CLOSED · 3 unit(s) · node a · opened 2026-12-23 · streams tooling
 ids TOOL-aLeashedReaper-1 TOOL-aLeashedReaper-2 TOOL-aLeashedReaper-3
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aLeashedReaper-1 — a run ends its own wedged leftover and goes on, and a pass-leg run that starts no leg says so](spec/2026-12-23-spec-TOOL-aLeashedReaper-1.md) | 1 | 2 | INPROGRESS | rev-2 | 2026-12-23 |
+| [TOOL-aLeashedReaper-1 — a run ends its own wedged leftover and goes on, and a pass-leg run that starts no leg says so](spec/2026-12-23-spec-TOOL-aLeashedReaper-1.md) | 1 | 2 | CLOSED | rev-3 | 2026-12-24 |
 | [TOOL-aLeashedReaper-2 — the quick check counts fork sites over the bar's own files](spec/2026-12-23-spec-TOOL-aLeashedReaper-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-23 |
 | [TOOL-aLeashedReaper-3 — the session watchers of one repository share one Git Bash scan per tick](spec/2026-12-23-spec-TOOL-aLeashedReaper-3.md) | 3 | 2 | CLOSED | rev-3 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 47 bound to this build, across 4 record folder(s).
+Records: 54 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -86,8 +86,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-aLeashedReaper-3-4-builder.md`, `2026-12-24-prompt-TOOL-aLeashedReaper-3-3-prompt-writer.md` and 19 more under prompts/ |
-| reviews | `2026-12-24-review-TOOL-aLeashedReaper-3-diff-review-round2.md` (CLEAN WITH FIXES), `2026-12-23-review-TOOL-aLeashedReaper-1-diff-review-round1.md` (CLEAN WITH FIXES) |
+| briefs | `2026-12-24-prompt-TOOL-aLeashedReaper-3-4-builder.md`, `2026-12-24-prompt-TOOL-aLeashedReaper-3-3-prompt-writer.md` and 25 more under prompts/ |
+| reviews | `2026-12-24-review-TOOL-aLeashedReaper-3-diff-review-round2.md` (CLEAN WITH FIXES), `2026-12-24-review-TOOL-aLeashedReaper-1-diff-review-round3.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
 | deviation | `2026-12-24-build-TOOL-aLeashedReaper-3-deviation-9.md`, `2026-12-24-build-TOOL-aLeashedReaper-3-deviation-8.md` and 9 more under build/ |
 | widen | `2026-12-24-build-TOOL-aLeashedReaper-1-widen-7.md`, `2026-12-24-build-TOOL-aLeashedReaper-1-widen-6.md` and 5 more under build/ |
 | research | `2026-12-23-build-TOOL-aLeashedReaper-3-research-shared-scan.md`, `2026-12-23-build-TOOL-aLeashedReaper-1-research-concept-tests.md` |

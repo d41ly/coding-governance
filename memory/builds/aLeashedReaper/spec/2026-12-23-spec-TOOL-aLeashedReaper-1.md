@@ -1,6 +1,6 @@
 # TOOL-aLeashedReaper-1 — a run ends its own wedged leftover and goes on, and a pass-leg run that starts no leg says so
 
-**Status:** INPROGRESS · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-13
+**Status:** CLOSED · rev-3 · 2026-12-24 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-13
 
 <!-- gen:spec-records -->
 
@@ -35,8 +35,15 @@
 | [2026-12-23-prompt-TOOL-aLeashedReaper-1-fix-brief.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-1-fix-brief.md) | research | — |
 | [2026-12-23-prompt-TOOL-aLeashedReaper-1-fold.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-1-fold.md) | research | TOOL-aLeashedReaper-2 |
 | [2026-12-24-prompt-TOOL-aLeashedReaper-1-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aLeashedReaper-1-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aLeashedReaper-1-2-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aLeashedReaper-1-2-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aLeashedReaper-1-3-builder.md](../prompts/2026-12-24-prompt-TOOL-aLeashedReaper-1-3-builder.md) | log | — |
+| [2026-12-24-prompt-TOOL-aLeashedReaper-1-4-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aLeashedReaper-1-4-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aLeashedReaper-1-5-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aLeashedReaper-1-5-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aLeashedReaper-1-6-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aLeashedReaper-1-6-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aLeashedReaper-1-fix-brief.md](../prompts/2026-12-24-prompt-TOOL-aLeashedReaper-1-fix-brief.md) | research | — |
+| [2026-12-24-prompt-TOOL-aLeashedReaper-1-fold.md](../prompts/2026-12-24-prompt-TOOL-aLeashedReaper-1-fold.md) | research | — |
 | [2026-12-23-review-TOOL-aLeashedReaper-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aLeashedReaper-1-diff-review-round1.md) | diff-review | TOOL-aLeashedReaper-2 |
+| [2026-12-24-review-TOOL-aLeashedReaper-1-diff-review-round3.md](../reviews/2026-12-24-review-TOOL-aLeashedReaper-1-diff-review-round3.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 
@@ -188,7 +195,7 @@ no `census.py` and no `ps`. In order:
 |---|---|
 | (a) no parent | `owner.build_owner_edges` finds no live msys parent and no live Windows parent, and the msys parent id names no msys process listed in the same read. A listed parent is a live one whatever its age, one with a partial row included: a parent that called `exec` is younger than its child, and the edges drop it. A parent id of 1 is msys's word for none. The caller's own chain, by `owner.scan_kin`, is never a candidate |
 | (b) this repository's own script | The image is `bash`, `sh`, `python`, `python3` or `node`. On its Windows command line, the first word after the image that does not open with `-` names a file that exists, resolved against the process's directory when relative and with `/c/` read as a drive. `owner.derive_repo_common` of that file equals this repository's. A file that is gone still counts where its path is `<git common dir>/<name>.<digits>/` and more, a scratch copy that a pass-leg run at a commit makes and removes. A `-c`, `-m` or `-e` before that word means no script |
-| (c) past its limit | Now is later than the record's start plus its limit. A limit of `0` never passes |
+| (c) past its limit | Now is later than the record's start plus its limit. A limit of `0` never passes. The clock alone is not enough: `timeout` starts after the recorded start and then grants a grace, so the leg can still run. `timeout` leads the leg's group. So a candidate that meets every condition is still left, with the reason `its leg still runs`, while its group's id is an msys pid of the same listing, one with a partial row included |
 | (d) started by this run | At least one start record of any worktree of this repository has the process's group id and a window that holds its start time. Every such record is this run's: the same session, neither being `-`, or the same cause where that cause is `run:<slug>` |
 
 **All, not newest, in (d).** The rule asks that no newer record of another run fit better. Asking that every fitting
@@ -239,22 +246,31 @@ integer in the python call that reads the others. `--figures` prints what it pri
 
 The wrapper starts the runner in the background and is itself the watcher, so no watcher can outlive it:
 
-1. Once a second, by `sleep 1`, it looks for any `*.start` file in the run directory of its own run id, and for the end of
-   the runner. Either one ends the watch, and it waits for the runner as before.
-2. At the limit with neither, `remove_runner_tree` walks the runner's descendants. It reads `ppid` and `exename` from
-   `/proc` by builtins, or takes a `ps` table under a `timeout` of the same grace where `/proc/$$/ppid` is absent. The deepest one found is
-   what the run waits on.
+1. Once a second, by `sleep 1`, it looks for any `*.start` file in the run directory of its own run id, and asks
+   `check_runner_job` whether the runner still runs. A start file, or the answer no, ends the watch, and it waits for the runner as
+   before.
+2. At the limit with neither, it calls `remove_runner_tree`, which asks `check_runner_job` first. Where the answer is no,
+   the runner has ended by itself: nothing is walked, printed or sent, and the runner's own code and verdict stand. Else it
+   walks the runner's descendants. It reads `ppid` and `exename` from `/proc` by builtins, or takes a `ps` table under a
+   `timeout` of the same grace where `/proc/$$/ppid` is absent. The deepest one found is what the run waits on.
 3. It prints `pass-legs: FINDING no leg started: <n>s passed and the runner waits on <name> (pid <pid>), so the run was ended`.
-4. It sends TERM to the runner, then `kill -9` to the descendants it listed, the deepest first. The runner's own trap can
-   then run, and it releases what the runner held. It waits up to the grace of the runner for the runner and all of those
-   descendants to go. A runner that is still there then gets `kill -9` too. A pid that is still there is named in a NOTE.
+4. It sends TERM to the runner where `check_runner_job` still says yes, then `kill -9` to the descendants it listed, the
+   deepest first. The runner's own trap can then run, and it releases what the runner held. It waits up to the grace of the
+   runner for the runner and all of those descendants to go. The runner then gets `kill -9` too, only where
+   `check_runner_job` says yes once more. A pid that is still there is named in a NOTE.
 5. `PL_RC` becomes 1 and the record's `verdict` reads `NOT-STARTED`. The shell scans and the record follow as today.
 
-A runner that ends by itself with no leg started, because each leg's guard skipped it, keeps its own code and verdict.
+`check_runner_job` looks for the runner's pid in bash's own job table, `jobs -pr`. Once bash has reaped the runner, its pid
+can name a process of anyone, which `kill -0` cannot tell. So the runner is signalled only while that table lists it as
+running. The descendants were listed from a live runner, so their `kill -9` does not ask.
+
+A runner that ends by itself with no leg started, because each leg's guard skipped it, keeps its own code and verdict. So
+does one that ends by itself right at the limit.
 
 A shell starts a background child with INT ignored, and it holds a trap until a foreground child ends. So the wrapper traps
 INT, TERM and HUP while the runner lives. The trap calls `remove_runner_tree` too, with no FINDING line. So it takes the
-same bounded steps, which wait for the children as well as the runner, and then exits 130, 143 or 129.
+same bounded steps, which wait for the children as well as the runner, or sends nothing where the runner has ended. It then
+exits 130, 143 or 129.
 
 ### 7. The rule's text
 
@@ -295,13 +311,15 @@ These lines join the headers of the verb and of `pass-legs.sh`:
 | `run_own_residue` | function in `tools/run-gates/run-gates.sh` | `sh.function` | OK |
 | `write_start_record` | function in `tools/run-gates/run-gates.sh` | `sh.function` | OK |
 | `remove_runner_tree` | function in `tools/run-gates/pass-legs.sh` | `sh.function` | OK |
+| `check_runner_job` | function in `tools/run-gates/pass-legs.sh` | `sh.function` | OK |
 | `read_command` | function in `tools/process-monitor/owner.py` | `py.function` | OK |
 | `read_msys_rows`, `read_script`, `read_start_records`, `derive_leg_window`, `check_own_record`, `cmd_residue` | functions in `tools/process-monitor/tether.py` | `py.function` | OK |
 | `OwnerUndeclared` | class in `tools/process-monitor/tether.py` | `py.type` | OK |
 | `PASS_START_LIMIT_SECONDS` | constant in `tools/run-gates/pass_legs.py` | none declared | not graded |
 | `residue`, `--cause` | verb and flag | none declared | not graded |
 
-The answer is `python tools/lexicon/lexicon.py --suggest <name> --as <cell>`, run on 2026-12-23.
+The answer is `python tools/lexicon/lexicon.py --suggest <name> --as <cell>`, run on 2026-12-23, and on 2026-12-24 for
+`check_runner_job`.
 
 ### Rollout
 
@@ -399,23 +417,25 @@ the path ends it, logs it and stays green.
   passed, a limit of `0`, a start after the leg's end, no `.leg` row with a last write before the start, and mode `report`.
   A plant with a live parent, and one whose script lies in another repository, are alive too and are no candidates. The
   same holds where that live parent has called `exec` since. A plant whose script went with its removed scratch copy is
-  ended with a matching record, and is named in a `residue left` line without one.
-  Red when: any one condition is taken out of the verb.
+  ended with a matching record, and is named in a `residue left` line without one. A plant that meets every condition while
+  its group's id is an msys pid of the same listing is alive, and its `residue left` line says `its leg still runs`.
+  Red when: any one condition is taken out of the verb, or the listing is not asked for the group's id.
 - **AC6** — When a probe runs `run_own_residue`, cut from the built runner, with a stub `tether.py` that sleeps past a bound
   lowered in the cut copy, exits 1, or is absent, it returns 0 within the lowered bound and its KILL delay. The first two
   print one `run-gates: NOTE` line, and the third prints nothing about it.
   Red when: the output is read through `$(…)` while a child of the stub holds the pipe.
-- **AC7** — When a probe runs `remove_runner_tree` and sections 4 to 8, cut from `tools/run-gates/pass-legs.sh`, with a stub
-  runner that waits on a sleeping child and writes no start record, and with the limit set to 3 in the scratch
-  `pass_legs.py`, the exit is 1. The FINDING line names `sleep`. The record's `verdict` reads `NOT-STARTED`. The runner and
-  its child are gone, and a second sleeper the probe started beside them is alive.
+- **AC7** — When a probe runs `check_runner_job`, `remove_runner_tree` and sections 4 to 8, cut from
+  `tools/run-gates/pass-legs.sh`, with a stub runner that waits on a sleeping child and writes no start record, and with
+  the limit set to 3 in the scratch `pass_legs.py`, the exit is 1. The FINDING line names `sleep`. The record's `verdict`
+  reads `NOT-STARTED`. The runner and its child are gone, and a second sleeper the probe started beside them is alive.
   Red when: the watch is cut, or the end reaches past the runner's descendants.
 - **AC8** — When the stub runner of AC7 ends at once with no start record, its own exit code stands and the verdict is not
-  `NOT-STARTED`. When it writes a start record in the second second and runs on past the limit, it is left to finish. When
-  the wrapper gets TERM while its runner waits on a long child, it exits 143 within the grace of the runner, and neither the
-  runner nor that child is left.
-  Red when: a run with every leg skipped is failed, the runner or its child outlives the wrapper, or the trap waits with no
-  bound.
+  `NOT-STARTED`. The same holds when it ends by itself right at the limit, after the watch last saw it run and before
+  `remove_runner_tree` first asks, and no FINDING line is printed. When it writes a start record in the second second and
+  runs on past the limit, it is left to finish. When the wrapper gets TERM while its runner waits on a long child, it
+  exits 143 within the grace of the runner, and neither the runner nor that child is left.
+  Red when: a run with every leg skipped is failed, a runner that ended at the limit is failed or signalled, the runner or
+  its child outlives the wrapper, or the trap waits with no bound.
 - **AC9** — When `grep -c "One exception: at its start a bar"` runs over `tools/unattended/STOPS.template.md` and
   `memory/guides/UNATTENDED-STOPS.md`, each prints 1. `git diff --stat 2199c446 -- tools/unattended` names the two
   templates and no other file.
@@ -469,6 +489,9 @@ The held suites start only on the owner's typed opt-in, so their arms are writte
   replaces deviation 2. The runner ends nothing by a Windows id and asks the verb a second time, the start limit is five
   minutes, and `python3` and a removed scratch copy are in the verb's reach. The listed parent, the conf with no owner key
   and the bounded trap are items 2, 7 and 5 of `2026-12-23-prompt-TOOL-aLeashedReaper-1-fix-brief`.
+- rev-3 · 2026-12-24 · §4 AC5 AC7 AC8 · folds `2026-12-24-build-TOOL-aLeashedReaper-1-deviation-10` and
+  `2026-12-24-build-TOOL-aLeashedReaper-1-deviation-11`. A candidate is left while its leg still runs, and the runner of a
+  pass-leg run is signalled only while bash's own job table lists it as running.
 
 ## 10. Reuse audit
 
