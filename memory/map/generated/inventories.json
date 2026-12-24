@@ -560,6 +560,7 @@
       "vacuous-any-over-an-empty-input.md",
       "vacuous-selector-empty-population.md",
       "verdict-printed-before-the-step-that-reverts-it.md",
+      "verdict-reads-unpinned-git-settings.md",
       "waiver-row-that-hides-nothing-reds.md",
       "withheld-value-recovered-from-a-derived-one.md",
       "witness-graded-against-a-fact-written-after-it.md",

@@ -292,7 +292,9 @@ fail=0
 # in the pass.
 # 155 = 120 + the 1 row of one side and the 34 of the other, added at the merge of branch/fix-landing-b9d878.
 # 163 = 155 + TOOL-aProvenMerge-1's eight rows, F7s to F7z, counted off the block; no suite ran in the pass.
-FLOOR_ASSERTIONS=163
+# 172 = 163 + its closing review's nine rows, F7aa to F7af, whose one site runs four times by its loop, counted
+# off the block; no suite ran in the pass.
+FLOOR_ASSERTIONS=172
 # An arm that meets another landing's ticket fails at once instead of waiting for it (TOOL-aQueuedLanding-1).
 # The life is the lander's default: one inherited from the machine would red arms 65 and 66.
 export GOV_LANDING_TICKET_WAIT=0; unset GOV_LANDING_TICKET_LIFE
@@ -925,7 +927,8 @@ echo g1 > "$tmp/racer2/gen.txt"; echo "gen.txt merge=ours" > "$tmp/racer2/.gitat
 git -C "$tmp/racer2" add gen.txt .gitattributes; git -C "$tmp/racer2" commit -q -m "TOOL-zOther-5: a generated file"
 for v in 1 2; do
   echo "v$v" > "$tmp/racer2/memory/builds/zOther/BACKLOG.md"; echo "v$v" > "$tmp/racer2/src-zother.txt"
-  git -C "$tmp/racer2" add memory/builds/zOther/BACKLOG.md src-zother.txt
+  printf '%s\n' "v$v" 2 3 4 5 6 7 8 9 > "$tmp/racer2/src-long.txt"   # room for a second edit that does not conflict
+  git -C "$tmp/racer2" add memory/builds/zOther/BACKLOG.md src-zother.txt src-long.txt
   git -C "$tmp/racer2" commit -q -m "TOOL-zOther-5: version $v"
 done
 git -C "$tmp/racer2" push -q origin main
@@ -994,6 +997,49 @@ check_foreign_merge F7y unknown "a named merge that resolves a conflict in anoth
 # F7z — an octopus, its tree git's own and its third parent another build's unlanded commit.
 build_own; write_loose_merge -m "$named" origin/main "$f7side"
 check_foreign_merge F7z unknown "a named octopus with the tip second and that commit third is FOREIGN"
+# F7aa to F7af — the closing review of that unit, round 1. F7aa and F7ab: this build's own unlanded word that a
+#       file is generated makes git drop the landed edit without a conflict, once the driver is set as
+#       check-wiring sets it. A re-merge that reads the same word drops it too, and finds the merge clean.
+git -C "$tmp/work2" config merge.ours.driver true
+build_own .gitattributes "src-long.txt merge=ours"
+echo mine >> "$tmp/work2/src-long.txt"; git -C "$tmp/work2" commit -q -a -m "TOOL-tFix-2: own too"
+f7mark=$(git -C "$tmp/work2" rev-parse HEAD)
+write_loose_merge -m "$named" origin/main
+check_foreign_merge F7aa unknown "a named merge that this build's own unlanded merge=ours made drop a landed edit is FOREIGN"
+build_main "$f7mark"; write_loose_merge origin/main
+check_foreign_merge F7ab unknown "the same merge under a subject naming nothing is FOREIGN"
+git -C "$tmp/work2" config --unset merge.ours.driver
+# F7ac — a merge that keeps the old pointer of a submodule whose own setting hides it from `git diff`. Both
+#       pointers are this build's and unlanded, so no later case meets a submodule.
+build_own .gitmodules $'[submodule "sub"]\n\tpath = sub\n\turl = ./sub\n\tignore = all'
+git -C "$tmp/work2" update-index --add --cacheinfo "160000,$ownc,sub"; git -C "$tmp/work2" commit -q -m "TOOL-tFix-2: a submodule"
+f7old=$(git -C "$tmp/work2" rev-parse HEAD)
+git -C "$tmp/work2" update-index --cacheinfo "160000,$f7side,sub"; git -C "$tmp/work2" commit -q -m "TOOL-tFix-3: its pointer moves"
+f7new=$(git -C "$tmp/work2" rev-parse HEAD)
+build_main "$f7old"; write_loose_merge -m "$named" -s ours "$f7new"
+check_foreign_merge F7ac unknown "a named merge that keeps the old pointer of a submodule set to ignore = all is FOREIGN"
+# F7ad — A CREDIT ARM: the second parent brings a commit, this build's own. F7s and F7w bring none, so they pass on
+#       a rule that refuses every named merge that does.
+build_main origin/main^; echo unit > "$tmp/work2/src-unit.txt"; git -C "$tmp/work2" add src-unit.txt
+git -C "$tmp/work2" commit -q -m "TOOL-tFix-3: unit"; f7unit=$(git -C "$tmp/work2" rev-parse HEAD)
+build_own; write_loose_merge -m "merge: TOOL-tFix-3 the unit" "$f7unit"
+check_own_merge F7ad "a named merge of this build's own unlanded unit is this build's and does not refuse"
+# F7ae — a landed file moved into this build's folder, which a diff that follows renames lists only at its new place.
+build_own; write_loose_merge -m "$named" origin/main
+git -C "$tmp/work2" mv src-seed.txt memory/builds/tFix/; git -C "$tmp/work2" commit -q --amend --no-edit
+check_foreign_merge F7ae unknown "a named merge that moves a landed file into this build's folder is FOREIGN"
+# F7af — A FAILED READ REFUSES: F7s's merge, with one of the check's four git reads failing at a time. The shim
+#       prints the real answer and then exits 128, so only the test of the exit can refuse.
+mkdir -p "$tmp/git-bin"
+printf '#!/usr/bin/env bash\ncase " $* " in *"$F7AF_FAILS"*) "%s" "$@"; exit 128 ;; esac\nexec "%s" "$@"\n' "$(type -P git)" "$(type -P git)" > "$tmp/git-bin/git"
+chmod +x "$tmp/git-bin/git"; f7path=$(cd "$tmp/git-bin" && pwd):$PATH
+build_own; write_loose_merge -m "$named" origin/main; f7af=$(git -C "$tmp/work2" rev-parse HEAD)
+build_carry_branch
+for f7call in '^@ ' ' --no-merges ' ' merge-tree ' ' --no-renames '; do
+  outf7af=$(PATH=$f7path F7AF_FAILS=$f7call run_wt --carry --slug tFix 2>&1); rcf7af=$?
+  [ "$rcf7af" = 1 ] && case "$outf7af" in *"carry ${f7af:0:8} · unknown · $named  FOREIGN"*) true ;; *) false ;; esac \
+    && ok "F7af a named merge is FOREIGN while the git read with '$f7call' fails" || bad "F7af '$f7call' rc=$rcf7af $outf7af"
+done
 
 # 16 — a single-parent records commit on top of T is accepted, and HEAD is what gets pushed
 build_main; build_feat

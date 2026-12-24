@@ -225,12 +225,13 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [vacuous-any-over-an-empty-input](vacuous-any-over-an-empty-input.md) | class | 2 | yes | an any() or all() guard read as "something in the input was judged" is vacuous on an empty input, so the branch it guards runs on input it was never meant for |
 | [vacuous-selector-empty-population](vacuous-selector-empty-population.md) | class | 3 |  | a path selector that matches nothing prints nothing, and nothing is what a passing check prints |
 | [verdict-printed-before-the-step-that-reverts-it](verdict-printed-before-the-step-that-reverts-it.md) | class | 2 |  | a verb prints a verdict about bytes it just wrote, and a later step of the same run can revert those bytes, so the operator reads a verdict about a tree the run did not leave |
+| [verdict-reads-unpinned-git-settings](verdict-reads-unpinned-git-settings.md) | class | 3 |  | a git call whose output decides a verdict reads attributes or configuration that the graded party, or the machine, can set, so the verdict changes with a line the graded party wrote or with what is checked out |
 | [waiver-row-that-hides-nothing-reds](waiver-row-that-hides-nothing-reds.md) | class | 3 |  | a curation-debt row whose file would pass unwaived is itself a failure, and check 8's population is the backlog shards alone — so a row listed for a fault it does not earn reds instead of protecting |
 | [withheld-value-recovered-from-a-derived-one](withheld-value-recovered-from-a-derived-one.md) | class | 2 |  | a schema withholds a value by name and still publishes one derived from it, so a reader recovers the withheld value from the rendered one by arithmetic |
 | [witness-graded-against-a-fact-written-after-it](witness-graded-against-a-fact-written-after-it.md) | class | 2 |  | a sidecar line that outlives the lease it was written under is graded against the id the new lease replaced, so a dead incarnation's witness passes the check the live one owes |
 | [worktree-crlf-outside-the-gated-population](worktree-crlf-outside-the-gated-population.md) | class | 3 |  | a worktree checkout lands CRLF on eol-pinned files, no wiring gate sees it, and the reader that breaks is a consumer no gate byte-compares |
 | [zero-witness-over-an-unnamed-population](zero-witness-over-an-unnamed-population.md) | class | 5 |  | a scan whose zero is the witness names no population, so a skipped scan and a scan over less than the guarded boundary publishes both read as clean |
 
-215 record(s): 212 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
+216 record(s): 213 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
 
 <!-- END GENERATED -->

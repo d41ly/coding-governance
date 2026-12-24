@@ -91,6 +91,15 @@ So your own clean merge of the default branch into your work is yours, whatever 
 that names no build stays `FOREIGN`. That includes a merge where you resolved a conflict, used `-s ours` or changed a
 file by hand, because such a merge can undo what another build landed.
 
+For both kinds of merge, the check makes git's own merge with the `.gitattributes` of the remote's default branch. Where
+your branch has other merge rules, your own clean merge can be refused:
+
+- If your branch changes a merge rule, land that change first.
+- If the default branch has just marked a file `merge=ours` that you also changed, name your unit in the merge's
+  subject, `merge: <unit id> <text>`. The file then counts as generated.
+
+With a git that has no `--attr-source` option, every merge of either kind is refused.
+
 ## Release an abandoned landing
 
 A build that prepared and will not land keeps others waiting until its ticket expires. Drop it by name:

@@ -57,5 +57,45 @@ Owed to the main loop: `push-main self-test` on the owner's typed opt-in, with i
 pass legs `record door fixtures`, `portability (shell lines only shrink)`, `docs`, `help page commands`, `recall floor` and
 `recall floor arms`.
 
-What this does not check: the suite's own run of the arms after its earlier cases, and its time. The arms add eight prepared
-merges to a suite whose leg ceiling is unchanged.
+## The fixes of the closing review, round 1
+
+The review is `2026-12-24-review-TOOL-aProvenMerge-1-diff-review-round1.md`. The pass that fixed it ran on 2026-12-24, node a,
+with the same kind of scratch script, cut again from `tools/push-main.test.sh` with the arms F7h to F7af. No suite and no
+gate leg ran but the naming lexicon.
+
+On the fixed lander every row of the script passed, 29 of 29 (PINNED, 2026-12-24): case 14, F7h to F7z again, and the new
+rows below.
+
+| Row | Fix | Red on | Its merge there |
+|---|---|---|---|
+| F7aa | H1, the named rule | the lander before this pass; its re-merge without `--attr-source` | `tFix`, exit 0 |
+| F7ab | H1, the unnamed rule | the lander before this pass; its re-merge without `--attr-source` | `tFix`, exit 0 |
+| F7ac | M1 | the lander before this pass; the diff without `--ignore-submodules=none` | `tFix`, exit 0 |
+| F7ad | M2 | the check refusing every merge; one refusing every merge that brings a commit | `unknown` |
+| F7ae | M3 | the diff without `--no-renames` | `tFix` |
+| F7af, `^@` | M4 | the parent read's guard removed | `tFix` |
+| F7af, `--no-merges` | M4 | the commit list's guard removed | `tFix` |
+| F7af, `merge-tree` | M4 | the re-merge's guard removed | `tFix` |
+| F7af, `--no-renames` | M4 | the diff's guard removed | `tFix` |
+
+F7aa to F7ac were read on the arms' own merges, through `--carry`. A second reading called `resolve_commit_build` on merges of
+the same shapes in another scratch repository, and the rows F7ad to F7af rest on it. There each break turned its own row
+and no other, and the honest merge read `tFix` under all of them.
+
+The shim of F7af prints the real answer before it exits 128. With no answer at all, a failed `merge-tree` is refused by the
+diff after it, and that row could not turn red on its own guard.
+
+The path loop was changed for the leg `shell hygiene (a loop fed by a command substitution)`. A probe of
+`resolve_commit_build` read merges whose file is named `src-[z].txt`, `src-*.txt` or `a b.txt`. Each was credited where git
+reported a conflict in it. The first two were refused where a hand rewrote them without one. So was `src-z.txt`, the name the
+first would glob to, rewritten beside a conflict in the first.
+
+The pin of H1 has one cost, seen in a probe. The tip marks a file `merge=ours` in the same landing that a clean merge brings
+in, and this build changed that file too. Under a subject naming nothing the merge now reads `unknown`. Under
+`merge: <unit id>` it reads `tFix`, since the file counts as generated. `help/landing.md` says so.
+
+Owed to the main loop: that leg, whose script the role gate refuses to the builder, and `push-main self-test` with its
+floor of 172. The spec has no criterion for M4's rule, and the deviation records name what it does not say.
+
+What this does not check: the suite's own run of the arms after its earlier cases, and its time. The arms of the
+first pass add eight prepared merges, and those of the fix pass six more, to a suite whose leg ceiling is unchanged.

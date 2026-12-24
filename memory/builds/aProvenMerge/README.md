@@ -46,7 +46,7 @@ ids TOOL-aProvenMerge-1
 | [TOOL-aProvenMerge-1 — the carry check credits a named merge only when its content is this build's](spec/2026-12-24-spec-TOOL-aProvenMerge-1.md) | — | 1 | SPECCED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 10 bound to this build, across 4 record folder(s).
+Records: 19 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -70,9 +70,10 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-aProvenMerge-1-brief.md`, `2026-12-24-prompt-TOOL-aProvenMerge-1-4-builder.md` and 3 more under prompts/ |
+| briefs | `2026-12-24-prompt-TOOL-aProvenMerge-1-brief.md`, `2026-12-24-prompt-TOOL-aProvenMerge-1-6-builder.md` and 5 more under prompts/ |
 | reviews | `2026-12-24-review-TOOL-aProvenMerge-1-diff-review-round1.md` (CLEAN WITH FIXES) |
-| widen | `2026-12-24-build-TOOL-aProvenMerge-1-widen-1.md` |
+| deviation | `2026-12-24-build-TOOL-aProvenMerge-1-deviation-6.md`, `2026-12-24-build-TOOL-aProvenMerge-1-deviation-5.md` and 4 more under build/ |
+| widen | `2026-12-24-build-TOOL-aProvenMerge-1-widen-2.md`, `2026-12-24-build-TOOL-aProvenMerge-1-widen-1.md` |
 | research | `2026-12-24-build-TOOL-aProvenMerge-1-research-concept-test.md`, `2026-12-24-build-TOOL-aProvenMerge-1-concept-test-instruments.md` |
 | logs | `2026-12-24-build-TOOL-aProvenMerge-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aProvenMerge/card` |
