@@ -10575,7 +10575,6 @@ memory/builds/dFurnishedOrders/build/2026-10-28-build-TOOL-dFurnishedOrders-1-re
 memory/builds/dFurnishedOrders/build/2026-12-22-build-TOOL-dFurnishedOrders-17-1-acceptance-ledger.md	1,024 bytes	1	57accd137cc98c491491ec6602483b26f73078a2	widened:2026-12-22-build-TOOL-dFurnishedOrders-17-widen-32
 memory/builds/dFurnishedOrders/build/2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-817.md	1,024 bytes	1	57accd137cc98c491491ec6602483b26f73078a2	widened:2026-12-22-build-TOOL-dFurnishedOrders-17-widen-32
 memory/builds/dFurnishedOrders/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	16KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	61 specs	1	59a7e826631c559cc67ae6b17fb4a39f3cc6ed88	widened:2026-12-22-build-TOOL-dFurnishedOrders-36-widen-9
 memory/builds/dFurnishedOrders/prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-spec-writer.md	20 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md	2 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md	49152 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded

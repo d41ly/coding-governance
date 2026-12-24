@@ -490,3 +490,19 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-24T02:05:07Z dispatch · item dd8e6524 TOOL-dFurnishedOrders-61 · reason tools/govkit/govkit.py tools/govkit/selftest.py tools/govkit/matrix.py WIRE-INTO-PROJECT.md memory/map/generated/symbols.json memory/builds/dFurnishedOrders/build/2026-12-23-build-TOOL-dFurnishedOrders-61-1-acceptance-ledger.md memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md
 
 2026-12-24T02:05:16Z brief · item TOOL-dFurnishedOrders-61 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+
+2026-12-24T04:22:04Z review · item dFurnishedOrders · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 0 · round-minors 14 · CONVERGED · highs 0 · minors 14 · to units · disposition promote
+
+2026-12-24T04:22:46Z rescope · item add TOOL-dFurnishedOrders-72 · reason promoted from the closing diff review round 1, items M1, M4 and M5: a held owner question is recorded again after each owner message, and two driver verbs escape the free-text gate or have no arm
+
+2026-12-24T04:22:49Z rescope · item add TOOL-dFurnishedOrders-73 · reason promoted from the closing diff review round 1, items M2, M3, M6 to M9 and L1 to L3, with the three leftovers the review was told of: verifier exemption, printed commands, leg guards, stubbed producers, budget rows and dead helpers
+
+2026-12-24T05:18:42Z decision · item TOOL-dFurnishedOrders-72#F1 · reason held for the owner: fork raised while the owner attends (owner-turn typed at 2026-12-24T01:56:49Z) · asked live · withheld policy
+
+2026-12-24T05:27:53Z dispatch · item ea5fdf2b TOOL-dFurnishedOrders-72 · reason tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/check-driver-populations.sh tools/unattended/check-driver-populations.test.sh tools/unattended/README.md memory/builds/dFurnishedOrders/spec/2026-12-24-spec-TOOL-dFurnishedOrders-72.md memory/builds/dFurnishedOrders/build/2026-12-24-build-TOOL-dFurnishedOrders-72-1-acceptance-ledger.md
+
+2026-12-24T05:28:37Z brief · item TOOL-dFurnishedOrders-72 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+
+2026-12-24T05:47:25Z dispatch · item ea5fdf2b TOOL-dFurnishedOrders-73 · reason tools/roles/answered-calls.js tools/roles/answered-calls.test.sh tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/README.md tools/govkit/registry.toml tools/gate-legs.json tools/lib/resolve-python.test.sh tools/playbook/adopt-playbook.sh tools/memory-tree/backlog.py tools/run-gates/selftest-budgets.txt help/roles.md memory/gotchas memory/guides/SESSION-KICKOFF.md memory/project/spec-token-waivers.txt memory/builds/dFurnishedOrders/BACKLOG.md memory/map/generated/symbols.json memory/builds/dFurnishedOrders/spec/2026-12-24-spec-TOOL-dFurnishedOrders-73.md memory/builds/dFurnishedOrders/build/2026-12-24-build-TOOL-dFurnishedOrders-73-1-acceptance-ledger.md
+
+2026-12-24T05:47:28Z brief · item TOOL-dFurnishedOrders-73 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
