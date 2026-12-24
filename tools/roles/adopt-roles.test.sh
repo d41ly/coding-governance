@@ -6508,7 +6508,7 @@ for slot, role in lib.load_roles(handoff.KIT_DIR).items():
 brief = fx / sys.argv[3] / "builds" / "bxFix" / "prompts" / "2026-12-24-prompt-TOOL-bxFix-1-brief.md"
 brief.parent.mkdir(parents=True, exist_ok=True)
 value = "- No push.\n  - Not to a branch either.\n\n```\n- quoted, not a limit\n```\n\n- No new dependency."
-handed = re.compile(r"\n### brief:limitations\n\n<!-- gov:fact key=record:\S+ class=\w+ -->\n\n````\n"
+handed = re.compile(r"\n### brief:limitations\n\n<!-- gov:fact key=record:\S+ class=\w+(?: stale=unchecked)? -->\n\n````\n"
                     + re.escape(value) + r"\n````\n")
 heads = ("Goal", "Items", "Acceptance", "Gates", "Non-goals", "Limitations", "Reuse")
 for case, held in (("filled", value), ("absent", None), ("placeholder", "<every constraint the build must respect>")):
