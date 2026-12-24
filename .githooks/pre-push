@@ -1046,30 +1046,41 @@ fi
 # before any bar, by the memory-tree kit's `routed_commits.py --red-fix-limits`. This is the half that sees
 # an amend, a rebase and a cherry-pick, which no commit hook is told of. The listing is git's alone, so a
 # push publishing no such commit starts no python. Exit 1 beside a line opening `routed-commits FAILED` refuses
-# as `red-fix-limits`, once every commit is graded; a commit, or a push, that cannot be graded, a crash
-# included, prints its output and one line and refuses nothing, since the bar grades it (TOOL-aSingleRefusal-4).
+# as `red-fix-limits`, once every commit is graded. Any other exit but 0 and 2, a crash or a signal's included,
+# refuses as `red-fix-limits-unjudged`: published, the commit is hidden from this check for good
+# (TOOL-aSingleRefusal-5). Beside a breach both reasons print and the breach's name is written. Exit 2, which a
+# `Red-fix:` line outside the trailer block and an older kit both answer, a missing kit or python, and a failed
+# listing print one line and refuse nothing.
 # WHAT THIS DOES NOT SEE: a push with --no-verify; a merge's own content; a commit this clone does not know
 # to be published, which is graded as new. `--decide` runs no push and skips it.
 if [ -z "$DECIDE" ]; then
-  _rl_tips=""
+  _rl_tips="" _rl_goes="a bar grades it only on a push to the default branch, and on any other it goes out ungraded."
   while read -r _ _rl_s _; do [ -z "${_rl_s//0/}" ] || _rl_tips+="$_rl_s"$'\n'; done <<< "$push_refs"
   _rl_new=$(git -c log.showSignature=false log --stdin --no-merges --format=%H -i -E --grep='^red-fix[[:space:]]*:' --not --remotes 2>/dev/null <<< "$_rl_tips"); _rl_rc=$?
   if [ "$_rl_rc" != 0 ]; then
-    echo "pre-push: the red-fix limits were NOT checked — git log could not list what this push publishes (exit $_rl_rc); the bar still grades them." >&2
+    echo "pre-push: the red-fix limits were NOT checked — git log could not list what this push publishes (exit $_rl_rc); $_rl_goes" >&2
   elif [ -n "$_rl_new" ]; then
-    _rl_py=${_rg_py:-$(resolve_python 2>/dev/null || true)}; _rl_bad=""
+    _rl_py=${_rg_py:-$(resolve_python 2>/dev/null || true)}; _rl_bad="" _rl_dead=""
     if [ -n "$_rl_py" ] && _rl_dir=$(resolve_kit_dir "$_rl_py" memory-tree routed_commits.py "$top/${GOV_KITROOT:-.}" 2>/dev/null); then
       for _rl_s in $_rl_new; do   # shas, so the split is safe
         _rl_out=$(cd "$top" && "$_rl_py" "$top/${_rl_dir%$'\r'}/routed_commits.py" --red-fix-limits "$_rl_s" 2>&1); _rl_rc=$?
         case $_rl_rc:$'\n'${_rl_out//$'\r'/} in
           0:*) ;;
           1:*$'\n''routed-commits FAILED'*) printf '%s\n' "${_rl_out//$'\r'/}" >&2; _rl_bad=1 ;;
-          *) printf '%s\n' "${_rl_out//$'\r'/}" >&2
-             echo "pre-push: the red-fix limits were NOT checked for ${_rl_s:0:8} (exit $_rl_rc); the bar still grades it." >&2 ;;
+          2:*) printf '%s\n' "${_rl_out//$'\r'/}" >&2
+             echo "pre-push: the red-fix limits were NOT checked for ${_rl_s:0:8} (exit 2); $_rl_goes" >&2 ;;
+          *) printf '%s\n' "${_rl_out//$'\r'/}" >&2; _rl_dead+="${_rl_dead:+, }${_rl_s:0:8} (exit $_rl_rc)" ;;
         esac
       done
     else
-      echo "pre-push: the red-fix limits were NOT checked — no usable python, or no memory-tree kit under '$top'; the bar still grades them." >&2
+      echo "pre-push: the red-fix limits were NOT checked — no usable python, or no memory-tree kit under '$top'; $_rl_goes" >&2
+    fi
+    if [ -n "$_rl_dead" ]; then
+      why="pre-push: REFUSING — the red-fix limits check could not judge $_rl_dead, which this push would publish. Its output is above: repair the memory-tree kit and push again (TOOL-aSingleRefusal-5)."
+      echo "$why" >&2
+      if [ -z "$_rl_bad" ]; then
+        write_refusal red-fix-limits-unjudged "$why"; RUNLOG_CLEAN=1; exit 1
+      fi
     fi
     if [ -n "$_rl_bad" ]; then
       why="pre-push: REFUSING — a Red-fix: commit this push would publish is over the inline lane's limits, and once it is published no waiver excuses it (TOOL-aSingleRefusal-2)."
