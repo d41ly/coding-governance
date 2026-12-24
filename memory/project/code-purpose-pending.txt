@@ -5717,6 +5717,8 @@ tools/unattended/unattended.test.sh::write_moved_fixture	none	1	a052fc6b1c3de8f6
 tools/unattended/unattended.test.sh::write_pg6_lock	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_pg6_pid	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_published_conf	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::write_rp_asks_cmd	none	1	b9027557c9dbe13aed78007492c4c1d85cfdbaa7	seeded
+tools/unattended/unattended.test.sh::write_rp_return	none	1	b9027557c9dbe13aed78007492c4c1d85cfdbaa7	seeded
 tools/unattended/unattended.test.sh::write_rq_checker	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_rq_main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_sf4_case	none	1	4979df695ad98fd204a0026db3f04bbe8ad68bfe	seeded

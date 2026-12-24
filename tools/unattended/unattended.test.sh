@@ -4736,6 +4736,10 @@ run_hostile_verb() { # verb · value
     park)         run --park tRun --item "$2" --reason "a hostile item" --withheld safety ;;
     propose)      run --propose tRun --item "$2" --step F4 --reason "a hostile item" ;;
     refused)      run --refused tRun --item item.build.base --key "item.build.base@ARCH-tRun-1#0123abcd" --reason "$2" ;;
+    repaired)     run --repaired tRun --return "$2" ;;
+    # release-task follows register-task in the matrix, so it releases the name the row before it stored.
+    register-task) run --register-task tRun --task "$2" --heartbeat "$TMP/hostile-task.beat" ;;
+    release-task) run --release-task tRun --task "$2" ;;
     brief)        run --brief tRun --unit ARCH-tRun-1 --path "$2" ;;
     # The counts since TOOL-aEvidencedLens-7: a terminal exit with none is refused before park(), so
     # this row passed by a refusal unrelated to the value (closing review M3, TOOL-aEvidencedLens-21).
@@ -4768,7 +4772,7 @@ run_hostile_verb() { # verb · value
   esac
 }
 # check-driver-populations.sh reads this assignment as text, so its opening spelling is a contract.
-_rf_matrix="attest resume park propose refused brief review dispatch record-piece record-set record-round wake trigger recommend fix-pass problems-for register mail card-ref request request-draw entry-claim feed lease quiesce rescope close abort hold handoff preflight"
+_rf_matrix="attest resume park propose refused repaired register-task release-task brief review dispatch record-piece record-set record-round wake trigger recommend fix-pass problems-for register mail card-ref request request-draw entry-claim feed lease quiesce rescope close abort hold handoff preflight"
 # THE CARRIAGE RETURN is the third form (closing review round 2 M1): a CR is a line end to the JS
 # hooks, so a verb that stores one has written a key-shaped line gate-guard.js reads. Graded on the
 # BYTE, not a phase count - `grep -c '^phase: '` splits on line feeds only and cannot see it. Carried
@@ -4856,7 +4860,8 @@ done
 # ---- this block, not typed from the spec.
 # ---- A verb the fixture keeps dark, or short of its record, is listed by the check that refuses it
 # ---- first, and a named `hit` after these arms pins that refusal (TOOL-aHoistedArms-5).
-_rf_exempt='brief|check 49: the value is the --path, and a path that is not a file in the tree has nothing to hash
+_rf_exempt='repaired|the value is the --return path, and the roles kit refuses a path it cannot read before a repair is routed
+brief|check 49: the value is the --path, and a path that is not a file in the tree has nothing to hash
 record-round|check 118: the --subject is the round'\''s generation key, held to [A-Za-z0-9-]+ before any byte is written, so no hostile form is a subject
 recommend|check 37: the --stage is held to plan, design, build, test and deploy before any record is written
 fix-pass|check 37: the --unit is held to the driver own unit-id spelling before any row is parked
@@ -4889,6 +4894,7 @@ done
 bcopen
 hit "$(run_hostile_verb record-round 'yes\nphase: LANDED')" "--subject is outside [A-Za-z0-9-]+"
 # ...and each TOOL-aHoistedArms-5 exemption by the refusal it names, with --card-ref's off line, on the same run.
+hit "$(run_hostile_verb repaired 'yes\nphase: LANDED')" "the roles kit refused the return"
 hit "$(run_hostile_verb recommend 'yes\nphase: LANDED')" "is none of plan, design, build, test and deploy"
 hit "$(run_hostile_verb fix-pass 'yes\nphase: LANDED')" "--fix-pass names a unit that is not id-shaped by the driver's own spelling"
 hit "$(run_hostile_verb problems-for 'yes\nphase: LANDED')" "problems-for not read — the form is --problems-for <item>"
@@ -9455,6 +9461,9 @@ o=$(run_stub_dispatch)
 hit "$o" "unattended: NOTE - no roles kit resolves beside this kit, so run.on-owner-question takes its catalogue default"
 hit "$o" "run.on-owner-question answers resolve: resolve each open F-item by principle.p18"
 same "fork hold: the stubbed owner answer alone held a row" "$(measure_decision_rows)" "$((_fk0 + 3))"
+# That row is dropped, since one row stands for a question whatever its source (TOOL-dFurnishedOrders-72): left in the
+# record, no attended dispatch below would write one, and the arms that read the row they wrote would read this one.
+sed -i '/ · item ARCH-tRun-1#F1 · /d' memory/builds/tRun/RUN.md; git add memory/builds/tRun/RUN.md
 # ---- TOOL-dFurnishedOrders-27 AC1 AC2 AC3 - THE RUN'S WINDOW, over a stub that records its argv and answers `owner`:
 # ---- a FORKED dispatch, a gated phase, a pick and a rendered clause each ask with the session and the lease start of
 # ---- the record. A record with no `lease-utc` leaves `--since` off and says so on stderr alone, never in the row or
@@ -9514,9 +9523,25 @@ same "asked live: the refused pick wrote no row" "$(measure_decision_rows)" "$((
 run --park tRun --item q --reason r >/dev/null
 hit "$(tail -n 1 memory/builds/tRun/RUN.md)" " decision · item q · reason r · withheld policy"
 git update-ref refs/remotes/origin/main "$BASE"; write_away_transcript "hold on"
+git cat-file blob "$_fa_keep" > memory/builds/tRun/RUN.md; git add memory/builds/tRun/RUN.md
 o=$(run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh); write_away_transcript wake
 hit "$o" "owner question — asked live · ARCH-tRun-1#F1 · fork"
 hit "$(tail -n 1 memory/builds/tRun/RUN.md)" "raised while the owner attends (owner-turn typed) · asked live · withheld policy"
+# ---- TOOL-dFurnishedOrders-72 S2 - ONE QUESTION, ONE ROW. With the run's session and lease start on record the source
+# ---- carries the newest owner turn's time, so the same fork dispatched under two such times asks live twice and holds
+# ---- one row, its first source kept. The failing case, owed at the close: the whole row compared in `write_owner_hold`,
+# ---- under which the second dispatch adds a row. WHAT IT DOES NOT CHECK: a question answered and raised again.
+git cat-file blob "$_fa_keep" > memory/builds/tRun/RUN.md
+add_facts memory/builds/tRun/RUN.md "$(printf 'session: %s\nlease-utc: 2026-01-01T00:01:00Z' "$CLAUDE_CODE_SESSION_ID")"
+git add memory/builds/tRun/RUN.md; write_away_transcript "hold on"
+o=$(run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh)
+hit "$o" "owner question — asked live · ARCH-tRun-1#F1 · fork"
+sed -i 's/T00:05:00/T00:07:00/' "$AWAY_CFG/projects/away/$CLAUDE_CODE_SESSION_ID.jsonl"
+o=$(run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh); write_away_transcript wake
+hit "$o" "owner question — asked live · ARCH-tRun-1#F1 · fork"
+hit "$o" "(owner-turn typed at 2026-01-01T00:07:00Z)"
+same "one question: two owner turns hold one row" "$(measure_decision_rows)" "$((_fa0 + 1))"
+hit "$(tail -n 1 memory/builds/tRun/RUN.md)" "raised while the owner attends (owner-turn typed at 2026-01-01T00:05:00Z) · asked live · withheld policy"
 git cat-file blob "$_fa_keep" > memory/builds/tRun/RUN.md; git add memory/builds/tRun/RUN.md
 FK_SPEC4=${FK_SPEC/ARCH-tRun-1/ARCH-tRun-4}
 { sed -n '1,/^## 8/p' "$FK_SPEC" | sed 's/ARCH-tRun-1/ARCH-tRun-4/'
@@ -17622,6 +17647,70 @@ unset -f write_deviation_asks write_leg_ask write_ask_rows write_backlog_rows re
   read_ask_back write_ask_views resolve_kit_dir run_ff3_filer run_ff3_rows write_ff3_record
 rm -rf "$ff3_dir" "$TMP/ff3-first.md"
 . "$SCRIPT"
+
+# ---- BEGIN TOOL-dFurnishedOrders-72: the --repaired arms
+# FIVE CALLS OF `--repaired` over a repository of its own that holds no kit, driven from HERE, so the real roles and
+# memory-tree kits answer: a repair filed LOW in the producer's backlog, the same call reused, another found line for
+# the same handed fact filed as a contradiction, a blank ASKS_CMD dark, and a malformed repair refused. It reads HERE,
+# MT_KIT, n, st, hit, miss and same of this suite and no more, so it runs cut out and alone. The failing case, owed at
+# the close: the `reused` branch of `write_repair_asks` skipped, under which call 2 files a second ask. WHAT IT DOES NOT
+# CHECK: the views line, which this fixture has no generator for, a minted id of a clone that has a remote, and a
+# hostile value inside a return.
+rp_dir=$(mktemp -d); rp_bl="$rp_dir/memory/builds/tProd/BACKLOG.md"
+rp_key="record:memory/builds/tProd/spec/2026-12-01-spec-TOOL-tProd-1.md@3b18e512cc0f"
+rp_py=$( . "$HERE/unattended.sh" >/dev/null 2>&1; resolve_python )
+write_rp_return() { # name · found line -> <name>.md, a return whose one row repairs the fact of tProd's spec
+  printf 'outcome: returned\n\n## Establishes\n\n- r1 · repair · handed=%s · found=%s · read=%s\n' "$rp_key" "$2" "$rp_key" > "$rp_dir/$1.md"
+}
+write_rp_asks_cmd() { printf 'MEMORY_ROOT=memory\nASKS_CMD="%s"\n' "$1" > "$rp_dir/.unattended.conf"; } # the ask generator's command, or blank
+run_repaired() { ( unset GIT_DIR GIT_WORK_TREE; cd "$rp_dir" && bash "$HERE/unattended.sh" --repaired tFix --return "$1.md" 2>&1; echo "rp-rc=$?" ); } # return's name
+derive_rp_hash() { git hash-object --no-filters "$rp_bl"; }
+for rp_b in tFix tProd; do
+  mkdir -p "$rp_dir/memory/builds/$rp_b/spec"
+  printf -- '---\nslug: %s\nopened: 2026-12-01\nids: TOOL-%s-1\n---\n\n# %s\n' $rp_b $rp_b $rp_b > "$rp_dir/memory/builds/$rp_b/README.md"
+  printf '# TOOL-%s-1 — a unit\n\n**Status:** OPEN · rev-1 · 2026-12-01 · node t · Tier-1 · base 0123abcd · streams tooling · order 1\n' $rp_b \
+    > "$rp_dir/memory/builds/$rp_b/spec/2026-12-01-spec-TOOL-$rp_b-1.md"
+done
+printf '# tProd — backlog\n\n## Asks\n\n## Dispositions\n' > "$rp_bl"
+mkdir -p "$rp_dir/memory/project"; : > "$rp_dir/memory/project/stale-header-waiver.txt"
+printf 'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\nDISCIPLINES="tooling"\nBACKLOG_MODE="builds"\n' > "$rp_dir/.memory-tree.conf"
+write_rp_asks_cmd "$rp_py $HERE/../$MT_KIT/gen_build_index.py --asks"
+write_rp_return one 'the limit is 8'; write_rp_return two 'the limit is 9'; write_rp_return bad 'a → b'
+( unset GIT_DIR GIT_WORK_TREE; cd "$rp_dir" && git init -q -b main . && git config user.email t@t.test && git config user.name t \
+    && git config core.autocrlf false && git add -A && git commit -q -m base --no-verify ) >/dev/null 2>&1
+# 1. filed, LOW, under the producer's id
+out=$(run_repaired one)
+hit  "$out" "repaired: repair 1 · build:tProd · route ask · re-offer never"
+hit  "$out" "repaired: filed ask TOOL-tProd-2 for repair 1 of one.md, LOW, staged in memory/builds/tProd/BACKLOG.md"
+hit  "$out" "rp-rc=0"
+hit  "$(cat "$rp_bl")" "- SEV · TOOL-tProd-2 · LOW · "
+# 2. the same call again: named, and nothing written
+rp_h=$(derive_rp_hash); out=$(run_repaired one)
+hit  "$out" "repaired: reused TOOL-tProd-2 · the producer's open ask already carries repair 1"
+hit  "$out" "rp-rc=0"
+same "RP a repair already asked moves no backlog byte" "$(derive_rp_hash)" "$rp_h"
+# 3. another found line for the same handed key: one more ask, carrying both, and the producer named
+out=$(run_repaired two)
+hit  "$out" "repaired: repair 1 contradicts TOOL-tProd-2, an earlier repair of the same fact · producer tProd · route route-back · re-offer never"
+hit  "$out" "rp-rc=0"
+same "RP a contradiction files one ask" "$(grep -c '^- TOOL-tProd-[0-9]* · filed ' "$rp_bl")" "2"
+rp_h=$(grep '^- TOOL-tProd-3 · filed ' "$rp_bl")
+hit  "$rp_h" "the limit is 8"
+hit  "$rp_h" "the limit is 9"
+# 4. ASKS_CMD blank: the rows printed, and nothing written
+write_rp_asks_cmd ""; rp_h=$(derive_rp_hash); out=$(run_repaired one)
+hit  "$out" "repaired: ASKS_CMD is blank, so the filing is DARK and writes nothing; it would have filed, in memory/builds/tProd/BACKLOG.md:"
+hit  "$out" "    - SEV · TOOL-tProd-4 · LOW · "
+hit  "$out" "rp-rc=0"
+same "RP a blank ASKS_CMD moves no backlog byte" "$(derive_rp_hash)" "$rp_h"
+# 5. a malformed repair: refused whole, exit 1
+out=$(run_repaired bad)
+hit  "$out" "repaired: not routed — the roles kit refused the return bad.md, and nothing is filed"
+hit  "$out" "rp-rc=1"
+miss "$out" "· route ask"
+same "RP a malformed repair moves no backlog byte" "$(derive_rp_hash)" "$rp_h"
+unset -f write_rp_return write_rp_asks_cmd run_repaired derive_rp_hash; rm -rf "$rp_dir"
+# ---- END TOOL-dFurnishedOrders-72
 
 # TOOL-dSettledFork-4 AC1 AC2 AC3 - A HELD LEG A RED FIX NAMES LANDS OWED. One scratch repository a case,
 # its leg manifest holding a `selftests` leg and a `records` one, one fix commit a leg with its red-fix
@@ -27048,7 +27137,11 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # reading; no suite ran.
 # RAISED 4588 -> 4589 by TOOL-dFurnishedOrders-42: its 1 region-four wrapped-call assertion, counted by reading; no suite
 # ran.
-FLOOR_ASSERTIONS=4589
+# RAISED 4589 -> 4646 by TOOL-dFurnishedOrders-72: its 32 region-two matrix assertions - `repaired`, `register-task` and
+# `release-task` at 9 across the three forms and an exit status each, and `repaired`'s exemption member and `hit` - its 5
+# region-four one-question assertions, and its 20 region-eight `--repaired` ones, every one unconditional. Counted off the
+# blocks' own lines; no suite ran, and the arms' RED-first observation is the close's.
+FLOOR_ASSERTIONS=4646
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27257,7 +27350,8 @@ FLOOR_SHARD_1=748
 # LOWERED 229 -> 200 at aHoistedArms' merge of origin/main d2b98b96e: the probe's liveness line and main's 28 usage verbs.
 # RAISED 200 -> 315 by TOOL-aHoistedArms-5: the same 115 region-two matrix assertions, see FLOOR_ASSERTIONS.
 # RAISED 315 -> 330 by TOOL-dFurnishedOrders-20: the same 15 region-two `--problems-for` assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_2=330
+# RAISED 330 -> 362 by TOOL-dFurnishedOrders-72: the same 32 region-two matrix assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_2=362
 # RAISED 255 -> 279 by TOOL-aQuotedBrief-1: the same 24 region-three prompt-record assertions, see FLOOR_ASSERTIONS.
 # RAISED 279 -> 295 by TOOL-aQuotedBrief-2: the same 16 region-three carried-branch assertions, see FLOOR_ASSERTIONS.
 # RAISED 295 -> 323 by TOOL-aQuotedBrief-3: the same 28 region-three brief-item assertions, see FLOOR_ASSERTIONS.
@@ -27307,7 +27401,8 @@ FLOOR_SHARD_3=505
 # RAISED 470 -> 495 by TOOL-dFurnishedOrders-16: the same 25 region-four asked-live assertions, see FLOOR_ASSERTIONS.
 # RAISED 495 -> 502 by TOOL-dFurnishedOrders-37: the same 7 region-four silent-door assertions, see FLOOR_ASSERTIONS.
 # RAISED 502 -> 503 by TOOL-dFurnishedOrders-42: the same 1 region-four wrapped-call assertion, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_4=503
+# RAISED 503 -> 508 by TOOL-dFurnishedOrders-72: the same 5 region-four one-question assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_4=508
 FLOOR_SHARD_5=293
 # RAISED 127 -> 130 by TOOL-dPlacedRequest-16: the same 3 region-six settle-over-a-tombstone assertions, see FLOOR_ASSERTIONS.
 # RAISED 130 -> 144 by TOOL-dSettledFork-8: the same 14 region-six open-decision reader assertions, see FLOOR_ASSERTIONS.
@@ -27388,7 +27483,8 @@ FLOOR_SHARD_7=296
 # RAISED 1568 -> 1599 by TOOL-dSettledFork-5: the same 31 region-eight `--pay-leg` assertions, see FLOOR_ASSERTIONS.
 # RAISED 1599 -> 1601 by TOOL-dSettledFork-8: the same 2 region-eight legacy-veto assertions, see FLOOR_ASSERTIONS.
 # RAISED 1601 -> 1611 by TOOL-dFurnishedOrders-20: the same 10 region-eight `--problems-for` assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_8=1611
+# RAISED 1611 -> 1631 by TOOL-dFurnishedOrders-72: the same 20 region-eight `--repaired` assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_8=1631
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.

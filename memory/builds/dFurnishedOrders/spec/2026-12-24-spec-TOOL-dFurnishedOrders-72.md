@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-72 — one held owner question stays one row whatever its attendance source reads, every placeholder of a driver usage line is classified, and `--repaired` gains arms
 
-**Status:** INPROGRESS · rev-1 · 2026-12-24 · node a · Tier-2 · base 5a2644f0 · streams tooling · order 34
+**Status:** CLOSED · rev-1 · 2026-12-24 · node a · Tier-2 · base 5a2644f0 · streams tooling · order 34
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -8,6 +8,9 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-dFurnishedOrders-72-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-72-1-acceptance-ledger.md) | journal | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-72-deviation-880.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-72-deviation-880.md) | deviation | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-72-deviation-881.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-72-deviation-881.md) | deviation | — |
 | [2026-12-24-prompt-TOOL-dFurnishedOrders-72-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dFurnishedOrders-72-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dFurnishedOrders-72-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dFurnishedOrders-72-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dFurnishedOrders-72-promoted-fixes.md](../prompts/2026-12-24-prompt-TOOL-dFurnishedOrders-72-promoted-fixes.md) | research | TOOL-dFurnishedOrders-73 |

@@ -50,6 +50,17 @@ check_same "AC3 a free-text verb left out of the matrix exits 1" "$rc" "1"
 check_has  "AC3 the miss names the population, the verb and _rf_matrix" "$o" "driver-populations: matrix: the free-text verb --wake is not in _rf_matrix — add it, with its run_hostile_verb case, in "
 check_has  "AC3 the miss names the suite to edit" "$o" "unattended.test.sh"
 
+# ---- TOOL-dFurnishedOrders-72 S5 · matrix: a usage line spells a placeholder of neither class, then a verb the
+# ---- classes name is left out of the matrix. The first is the passing-over this checker did before the classes.
+seed_next_kit; sed -i '/^#   unattended[.]sh --repaired /s/<file>/<return file>/' "$K/unattended.sh"
+o=$(bash "$K/check-driver-populations.sh"); rc=$?
+check_same "DFO72 a placeholder in neither class exits 1" "$rc" "1"
+check_has  "DFO72 the miss names the verb and the placeholder" "$o" "driver-populations: matrix: the usage line of --repaired spells <return file>, a placeholder in neither class — add it to "
+seed_next_kit; sed -i '/^_rf_matrix=/s/ register-task / /' "$K/unattended.test.sh"
+o=$(bash "$K/check-driver-populations.sh"); rc=$?
+check_same "DFO72 a newly classed free-text verb left out of the matrix exits 1" "$rc" "1"
+check_has  "DFO72 the miss names the verb" "$o" "driver-populations: matrix: the free-text verb --register-task is not in _rf_matrix — add it, with its run_hostile_verb case, in "
+
 # ---- AC4 · init block: KEEPALIVE_INTERVAL's default dropped
 seed_next_kit; sed -i 's/KEEPALIVE_INTERVAL=""; //' "$K/unattended.sh"
 o=$(bash "$K/check-driver-populations.sh"); rc=$?
@@ -77,7 +88,8 @@ check_refusal "a renamed init-block opening" unattended.sh 's/^MEMORY_ROOT=memor
 
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count, AC6's arms excluded because they SKIP
 # where the revision is absent: every arm above ran, and a block stranded past an exit would lower it.
-FLOOR_ASSERTIONS=22
+# 22 -> 26 by TOOL-dFurnishedOrders-72: the two arms of the placeholder classes.
+FLOOR_ASSERTIONS=26
 
 # ---- AC6 · the inputs at 78cc7c112, before the --check-specs row: the copy, not the live driver, is read
 R=78cc7c112
