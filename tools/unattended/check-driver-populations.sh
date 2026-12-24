@@ -83,7 +83,7 @@ while read -r v rest; do
       *) unknown="$unknown--$v spells <$ph>"$'\n' ;;
     esac
   done
-done <<<"$(sed -n '/^#   unattended[.]sh --/{s///;s/ # .*$//;p;}' "$D")"
+done < <(sed -n '/^#   unattended[.]sh --/{s///;s/ # .*$//;p;}' "$D")
 case " $usage " in *" attest "*) ;; *)
   echo "driver-populations: REFUSED — matrix: the usage probe matched no --attest line in $D"; exit 2 ;; esac
 matrix=$(sed -n 's/^_rf_matrix="\(.*\)"$/\1/p' "$T")

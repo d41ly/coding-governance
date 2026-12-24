@@ -55,7 +55,7 @@ check_has  "AC3 the miss names the suite to edit" "$o" "unattended.test.sh"
 seed_next_kit; sed -i '/^#   unattended[.]sh --repaired /s/<file>/<return file>/' "$K/unattended.sh"
 o=$(bash "$K/check-driver-populations.sh"); rc=$?
 check_same "DFO72 a placeholder in neither class exits 1" "$rc" "1"
-check_has  "DFO72 the miss names the verb and the placeholder" "$o" "driver-populations: matrix: the usage line of --repaired spells <return file>, a placeholder in neither class — add it to "
+check_has  "DFO72 the miss names the verb and the placeholder" "$o" "driver-populations: matrix: the usage line of --repaired spells <return file>, a placeholder in neither class — add it to PH_FREE, or to PH_CLOSED where every verb that spells it holds the value to a fixed form, in "
 seed_next_kit; sed -i '/^_rf_matrix=/s/ register-task / /' "$K/unattended.test.sh"
 o=$(bash "$K/check-driver-populations.sh"); rc=$?
 check_same "DFO72 a newly classed free-text verb left out of the matrix exits 1" "$rc" "1"
