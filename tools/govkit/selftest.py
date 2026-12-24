@@ -6163,6 +6163,8 @@ def check_retired_args_step(tmp: pathlib.Path,
     TOOL-dFurnishedOrders-52 AC8: a per-entry `kit` or `prefix` that is no string or names no directory, and an answer an
     entry names as a token that is no string, are refused by name; a key no token names is skipped whatever it holds.
     The failing case: the replaced lines of `target_context` put back.
+    TOOL-dFurnishedOrders-60 AC14: a deploy key read as a table or an array and holding another shape is refused by name
+    at the load, and the five keys, each in its own shape, load. The failing case: the call taken out of `load_deploy`.
     WHAT IT DOES NOT CHECK: a call the target does not track, or the walk over gov's own tree."""
     shipped = step_py
     command ="gotchas.py --for-diff HEAD~1..HEAD"
@@ -6515,6 +6517,27 @@ def check_retired_args_step(tmp: pathlib.Path,
         check(f"[dFO-{ac}] a deploy descriptor holding {body!r} is refused by name, with no traceback and no scan",
               w.returncode == 1 and ".governance/deploy.toml" in w.stderr and key in w.stderr
               and "Traceback" not in w.stderr and "scanned" not in w.stdout, w.stdout + w.stderr)
+    descriptor = t / ".governance" / "deploy.toml"
+
+    def read_load(body: str) -> str:
+        """What `load_deploy` answers over the target holding `body`: the refusal's text, or the keys it returned."""
+        descriptor.write_text(body, encoding="utf-8", newline="\n")
+        try:
+            return "loaded " + " ".join(sorted(G.load_deploy(t)))
+        except G.Refusal as e:
+            return str(e)
+
+    for body, key in (("gate_runner = 5\n", "'gate_runner' is not a table"), ("policy = 5\n", "'policy' is not a table"),
+                      ("charter = 5\n", "'charter' is not a table"), ("inert = 5\n", "'inert' is not an array"),
+                      ('inert = "x"\n', "'inert' is not an array"), ("decline = 5\n", "'decline' is not an array"),
+                      ('decline = "x"\n', "'decline' is not an array"), ("decline = [5]\n", "'decline[1]' is not a table"),
+                      ("decline = [{}, 5]\n", "'decline[2]' is not a table")):
+        said = read_load(body)
+        check(f"[dFO-60 AC14] a deploy descriptor holding {body!r} is refused at the load, naming the file and the key",
+              f"{descriptor.as_posix()}: {key}" in said, said)
+    said = read_load('inert = ["x"]\n[gate_runner]\nkind = "none"\n[policy]\n[charter]\n[[decline]]\nkit = "x"\n')
+    check("[dFO-60 AC14] a descriptor holding all five keys, each in its own shape, loads",
+          said == "loaded charter decline gate_runner inert policy", said)
     write_tracked(".governance/deploy.toml", "[kit.memory-recall]\nwith_hook = true\n")
     w = run_step("witness", "checklist")
     check("[dFO-52 AC8] an opt-in key written as a boolean, which no token of the entry names, moves nothing",
