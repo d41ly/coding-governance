@@ -1,5 +1,7 @@
 # ledger · code-purpose-pending · key key definition,reason · direction declared-set · drain none
+.githooks/pre-commit.test.sh::check_reason_line	none	1	e71493d07501e41ee27a8a26e1721a2dcf51de36	seeded
 .githooks/pre-commit.test.sh::ck	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+.githooks/pre-commit.test.sh::run_form_commit	none	1	e71493d07501e41ee27a8a26e1721a2dcf51de36	seeded
 .githooks/pre-commit.test.sh::run_prefix_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre-commit.test.sh::run_render_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre-push.runlog.test.sh::add_seen	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
