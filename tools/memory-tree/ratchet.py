@@ -88,7 +88,7 @@ if str(KIT) not in sys.path:
     sys.path.insert(0, str(KIT))
 import legacy_ledger as LL  # noqa: E402  the ledger factory, this kit's copy
 from build_records import derive_record_name, read_record, write_record  # noqa: E402  the record factory
-from tree_lib import parse_conf_line, read_policy_value  # noqa: E402  the kit's one conf line and policy read
+from tree_lib import parse_conf_line, read_git_output, read_policy_value  # noqa: E402  the kit's one conf line, mode-stripped git read and policy read
 from id_grammar import SlugPattern  # noqa: E402  the slug grammar, bound at first use
 from seen_red import read_seen_red_records  # noqa: E402  the one seen-red record reader (unit 7)
 import atexit
@@ -723,11 +723,14 @@ def read_root_confs(root):
     only when it is a regular file in the work tree: a staged conf removed from the work tree is
     printed `not in the work tree <path>` on stderr and not read (TOOL-dWitnessedBar-62 S23). WHAT IT
     DOES NOT CHECK: a root conf the repository ignores is never read, so a pin assigned only in a
-    machine-local ignored conf is neither seeded nor held."""
-    rc, out = LL._run_git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--",
-                          ":(glob).*.conf")
-    if rc != 0:
-        raise ValueError("git ls-files of the root confs failed at %s" % root)
+    machine-local ignored conf is neither seeded nor held. Read through `tree_lib.read_git_output`, which drops
+    the four pathspec-mode variables, so a caller's `GIT_LITERAL_PATHSPECS` never turns the glob into a literal
+    name that lists nothing (TOOL-dSteadyHold-2 S5)."""
+    try:
+        out = read_git_output(root, ("ls-files", "-z", "--cached", "--others", "--exclude-standard", "--",
+                                     ":(glob).*.conf")).decode("utf-8", "surrogateescape")
+    except OSError:
+        raise ValueError("git ls-files of the root confs failed at %s" % root) from None
     kept = []
     for p in sorted({p for p in out.split("\0") if p}):
         if pathlib.Path(root, p).is_file():
