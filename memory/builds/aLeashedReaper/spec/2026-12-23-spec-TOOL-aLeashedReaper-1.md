@@ -31,6 +31,7 @@
 | [2026-12-23-prompt-TOOL-aLeashedReaper-1-fix-brief.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-1-fix-brief.md) | research | — |
 | [2026-12-23-prompt-TOOL-aLeashedReaper-1-fold.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-1-fold.md) | research | TOOL-aLeashedReaper-2 |
 | [2026-12-23-review-TOOL-aLeashedReaper-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aLeashedReaper-1-diff-review-round1.md) | diff-review | TOOL-aLeashedReaper-2 |
+| [2026-12-24-review-TOOL-aLeashedReaper-1-diff-review-round2.md](../reviews/2026-12-24-review-TOOL-aLeashedReaper-1-diff-review-round2.md) | diff-review | TOOL-aLeashedReaper-2 |
 
 <!-- /gen:spec-records -->
 
