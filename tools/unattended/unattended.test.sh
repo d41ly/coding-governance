@@ -2646,8 +2646,8 @@ same "AC8 each of the three keys reaches get as a literal" "$(grep -c 'policy.py
 # ---- repository of its own, because the policy reader takes the landed revision and this suite's tree
 # ---- has a remote: with none, it reads the local `main`. The driver runs from a COPY, beside a copy of
 # ---- the policy kit or beside nothing, sitting at the <home> its resolver asks for, held once so no
-# ---- line spells a kit path. The fixture holds budgets.py because `validate` imports it whenever a
-# ---- policy file is committed. The reader's stderr lands in a file, so stdout is the answer alone.
+# ---- line spells a kit path. The fixture holds the kit's *.py and *.toml files, its descriptor aside,
+# ---- for what `validate` imports. The reader's stderr lands in a file, so stdout is the answer alone.
 # ---- The probe clears the ambient ladder, because a push's bar can carry GOV_REMOTE and a fixture with
 # ---- no remote refuses that name on every read: 16 of these arms red on it, observed on a scratch copy.
 _sw_home=policy
@@ -2659,7 +2659,7 @@ write_switch_fixture() { # dir · 1 for the policy kit beside the driver, 0 for 
   printf 'MEMORY_ROOT=memory\n' > "$1/.unattended.conf"
   if [ "$2" = 1 ]; then
     mkdir -p "$1/$_sw_home"
-    cp "$_sw_src/policy.py" "$_sw_src/budgets.py" "$_sw_src/catalogue.toml" "$1/$_sw_home/"
+    cp "$_sw_src"/*.py "$_sw_src"/*.toml "$1/$_sw_home/" && rm -f "$1/$_sw_home/kit.toml"
   fi
   if [ -n "$3" ]; then mkdir -p "$1/.governance"; printf '%s' "$3" > "$1/.governance/policy.toml"; fi
   ( cd "$1" && git init -q -b main . && git config user.email t@t.test && git config user.name t \

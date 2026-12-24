@@ -50,9 +50,10 @@ kit does not resolve, each exit 2. `check_review_bounds(root)` is the same read 
 `--fixture` runs every plant of `PLANTS`, `--plant <case>` one, each in a scratch repository of its
 own under the system temp directory: a policy file committed there, then `show --rev HEAD` run in it,
 or `pin --rev HEAD` for the `pin` and `opt-in-set` plants.
-The `no-driver` plant copies this module and the policy kit's three files into a tree holding no
-unattended kit, and the `no-policy-kit` plant this module alone. Each prints `review-bounds: fixture ·
-<case> · held` or `· MISSED <why>`. Exit 0 held, 1 missed, 2 where a scratch could not be built.
+The `no-driver` plant copies this module and the policy kit's `*.py` and `*.toml` files, its descriptor
+aside, into a tree holding no unattended kit, and the `no-policy-kit` plant this module alone. Each
+prints `review-bounds: fixture · <case> · held` or `· MISSED <why>`. Exit 0 held, 1 missed, 2 where a
+scratch could not be built.
 
 WHAT THIS DOES NOT CHECK: that the driver or the unattended leg reads the bound it prints, nor that
 a round's recorded counts are true, nor that a raise was the owner's.
@@ -72,7 +73,7 @@ DESIGN_ROUNDS = ("one", "until-no-blocker", "until-no-high", "until-clean", "fix
 FOLLOW_UPS = ("after-high", "while-finding", "never")
 SPEC_TARGETS = {"until-no-high": "highs", "until-clean": "all"}        # every other value: blockers
 CLOSING_TARGETS = {"after-high": "highs", "while-finding": "all", "never": "blockers"}
-POLICY_FILES = ("policy.py", "budgets.py", "catalogue.toml")
+POLICY_FILES = ("*.py", "*.toml")   # the policy kit by pattern, so a module its reader gains is copied
 
 
 class BoundsRefused(ValueError):
@@ -273,8 +274,8 @@ def build_plant_repo(scratch, case):
         if case == "no-driver":
             policy_dir = read_policy_module().KIT
             (scratch / "kits" / policy_dir.name).mkdir()
-            for name in POLICY_FILES:
-                shutil.copy2(policy_dir / name, scratch / "kits" / policy_dir.name / name)
+            for src in (p for pattern in POLICY_FILES for p in policy_dir.glob(pattern) if p.name != "kit.toml"):
+                shutil.copy2(src, scratch / "kits" / policy_dir.name / src.name)
     if text is not None:
         (scratch / ".governance").mkdir()
         (scratch / ".governance" / "policy.toml").write_bytes(text.encode("utf-8"))

@@ -66598,6 +66598,11 @@
       "file": "tools/loop/factories.py"
     },
     {
+      "id": "write_policy_kit",
+      "kind": "function",
+      "file": "tools/roles/spawn-guard.test.sh"
+    },
+    {
       "id": "write_policy_plant",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"

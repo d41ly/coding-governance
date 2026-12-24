@@ -960,8 +960,8 @@ seed_witness_fixture() { # hooks.bypass value · [noanchor] -> prints the fixtur
     cp "$KIT/lib-unattended.sh" "$KIT/unattended.sh" "$KIT/check-pass-order.sh" "$KIT/commit_trailers.py" ${PFX}${KIT_NAME}/
     # A driver that never carried the trailer: no commit of this history adds it, so no anchor.
     [ "${2:-}" != noanchor ] || sed -i 's/Commit-Checked/Commit-Unchecked/g' "${PFX}${KIT_NAME}/unattended.sh"
-    cp "$SRC_ROOT/$PK_DIR/policy.py" "$SRC_ROOT/$PK_DIR/budgets.py" "$SRC_ROOT/$PK_DIR/caps.toml" \
-       "$SRC_ROOT/$PK_DIR/catalogue.toml" "${PFX}${PK_DIR##*/}/"
+    cp "$SRC_ROOT/$PK_DIR"/*.py "$SRC_ROOT/$PK_DIR"/*.toml "${PFX}${PK_DIR##*/}/"
+    rm -f "${PFX}${PK_DIR##*/}/kit.toml"
     printf '[hooks]\nbypass = "%s"\n' "$1" > .governance/policy.toml
     printf 'MEMORY_ROOT=memory\nPASS_ORDER_CUTOFF="2026-01-01"\nSHARED_RECORDS="memory/DECISIONS.md memory/backlog"\n' > .unattended.conf
     { printf -- '---\nslug: tWit\nnode: t\nopened: 2026-06-01\nstreams: tooling\nroster: ARCH\nids: ARCH-tWit-1\n---\n# tWit\n'

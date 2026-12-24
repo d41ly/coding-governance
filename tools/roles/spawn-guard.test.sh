@@ -515,6 +515,8 @@ check "limit: boundedParallel(thunks, 50) -> allow" 0 '{"tool_name":"Workflow","
 # RULE 7, armed: a real repository whose policy lands a limit of 2, the hook copy with a copy of the
 # policy kit beside it, and the settings the harness would start from first above the limit, then at it.
 LIMPK=$(resolve_kit_dir "$TESTPY" policy policy.py "$HERE") || LIMPK=""
+# The policy kit without its descriptor, by pattern, so a module its reader gains is copied.
+write_policy_kit() { cp "$ROOTDIR/$LIMPK"/*.py "$ROOTDIR/$LIMPK"/*.toml "$ROOTDIR/$LIMPK"/policy-* "$1/" && rm -f "$1/kit.toml"; } # <dest dir>
 if [ -z "$LIMPK" ] || [ -z "$ROOTDIR" ]; then
   echo "FAIL limit: no policy kit beside this hooks kit, so rule 7 has nothing to arm with"; fail=$((fail+1))
 else
@@ -522,7 +524,7 @@ else
   R7_HOOK=$(build_pack "$R7/kits")
   # The harness rule 8's order arm names below, committed so its blob is the landed one (S3).
   printf 'const s = await agent("one")\n' > "$R7/$LBW/h.js"
-  for f in policy.py budgets.py caps.toml catalogue.toml policy-mirror.js policy-shim.sh; do cp "$ROOTDIR/$LIMPK/$f" "$R7/kits/policy/"; done
+  write_policy_kit "$R7/kits/policy"
   printf '[runtime]\nagents-in-flight = 2\n' > "$R7/.governance/policy.toml"
   ( cd "$R7" && git init -q . && git symbolic-ref HEAD refs/heads/main && git config user.email t@t.test \
       && git config user.name t && git add -A && git commit -qm limit --no-verify )
@@ -561,7 +563,7 @@ else
   PA="$TMP/pa"; mkdir -p "$PA/.governance" "$PA/kits/policy" "$PA/.claude"
   PA_HOOK=$(build_pack "$PA/kits")
   PA_NODE_HOOK="$(cd "$PA/kits/roles" && pwd -W 2>/dev/null || printf '%s' "$PA/kits/roles")/spawn-guard.js"
-  for f in policy.py budgets.py caps.toml catalogue.toml policy-mirror.js policy-shim.sh; do cp "$ROOTDIR/$LIMPK/$f" "$PA/kits/policy/"; done
+  write_policy_kit "$PA/kits/policy"
   printf '[prompts]\nauthor = "requesting-worker-rendered"\n' > "$PA/.governance/policy.toml"
   printf '%s\n' '{"roles":{"gov-researcher":{"agent":true,"workflow":"research","writes":"none"}},"harnesses":[]}' > "$PA/.claude/roles.json"
   ( cd "$PA" && git init -q . && git symbolic-ref HEAD refs/heads/main && git config user.email t@t.test \
@@ -596,7 +598,7 @@ if [ -z "$LIMPK" ] || [ -z "$ROOTDIR" ]; then
 else
   PF="$TMP/pf"; mkdir -p "$PF/.governance" "$PF/kits/policy" "$PF/.claude" "$PF/memory/builds/bxFix/prompts"
   PF_HOOK=$(build_pack "$PF/kits")
-  for f in policy.py budgets.py caps.toml catalogue.toml policy-mirror.js policy-shim.sh; do cp "$ROOTDIR/$LIMPK/$f" "$PF/kits/policy/"; done
+  write_policy_kit "$PF/kits/policy"
   printf '[prompts]\nauthor = "requesting-worker-rendered"\n' > "$PF/.governance/policy.toml"
   printf '{"env":{"CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS":"2","CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS":"2"}}\n' > "$PF/.claude/settings.json"
   "$TESTPY" -c '
@@ -699,7 +701,7 @@ for _h in h2 h3 h4; do printf 'const s = await agent("one")\n' > "$HOREPO/tools/
 printf '[runtime]\nagents-in-flight = 2\n' > "$HOREPO/.governance/policy.toml"
 printf '{"env":{"CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS":"2","CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS":"2"}}\n' > "$HOREPO/.claude/settings.json"
 HOOKL=$(build_pack "$HOREPO/kits"); mkdir -p "$HOREPO/kits/policy"
-for f in policy.py budgets.py caps.toml catalogue.toml policy-mirror.js policy-shim.sh; do [ -n "$LIMPK" ] && cp "$ROOTDIR/$LIMPK/$f" "$HOREPO/kits/policy/"; done
+[ -z "$LIMPK" ] || write_policy_kit "$HOREPO/kits/policy"
 ( cd "$HOREPO" && git init -q . && git symbolic-ref HEAD refs/heads/main && git config user.email t@t.test \
     && git config user.name t && git add -A && git commit -qm landed --no-verify )
 # TOOL-dBoundRoles-6 S6: the researcher's `role-sha` is the hash of the role section write_handoff gives
@@ -1370,7 +1372,7 @@ else
   LB="$TMP/lb"; LBR="$TMP/lb-remote.git"; LBJ="$NODEDIR/lb"
   mkdir -p "$LB/.claude" "$LB/.governance" "$LB/$LBW"
   LB_HOOK=$(build_pack "$LB/kits"); mkdir -p "$LB/kits/policy"
-  for f in policy.py budgets.py caps.toml catalogue.toml policy-mirror.js policy-shim.sh; do cp "$ROOTDIR/$LIMPK/$f" "$LB/kits/policy/"; done
+  write_policy_kit "$LB/kits/policy"
   printf '[runtime]\nagents-in-flight = 2\n' > "$LB/.governance/policy.toml"
   printf '{"env":{"CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS":"2","CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS":"2"}}\n' > "$LB/.claude/settings.json"
   printf '%s\n' '{"roles":{"gov-builder":{"agent":true,"workflow":"build","writes":"product"}},"harnesses":["'"$LBW"'/h.js","'"$LBW"'/h5.js"]}' > "$LB/.claude/roles.json"
@@ -1466,7 +1468,7 @@ json.dump(i, open(p, "w", encoding="utf-8"))' "$LB/.claude/roles.json" "$LBW" "$
   AD="$TMP/ad"; ADR="$TMP/ad-remote.git"; ADJ="$NODEDIR/ad"
   mkdir -p "$AD/.claude" "$AD/.governance" "$AD/scripts/$WKN"
   AD_HOOK=$(build_pack "$AD/scripts"); mkdir -p "$AD/scripts/policy"
-  for f in policy.py budgets.py caps.toml catalogue.toml policy-mirror.js policy-shim.sh; do cp "$ROOTDIR/$LIMPK/$f" "$AD/scripts/policy/"; done
+  write_policy_kit "$AD/scripts/policy"
   printf '[runtime]\nagents-in-flight = 2\n' > "$AD/.governance/policy.toml"
   printf '{"env":{"CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS":"2","CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS":"2"}}\n' > "$AD/.claude/settings.json"
   printf '%s\n' '{"roles":{"gov-reviewer":{"agent":true,"workflow":"review","writes":"none"}},"harnesses":["scripts/'"$WKN"'/tier2-review.js"]}' > "$AD/.claude/roles.json"

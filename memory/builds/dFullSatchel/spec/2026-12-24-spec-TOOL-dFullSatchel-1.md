@@ -1,12 +1,14 @@
 # TOOL-dFullSatchel-1 — each fixture's copy of the policy kit is taken by pattern
 
-**Status:** INPROGRESS · rev-1 · 2026-12-24 · node d · Tier-2 · base 45493d9c · streams tooling · order 1 · advances TOOL-dKeptSession-11
+**Status:** CLOSED · rev-1 · 2026-12-24 · node d · Tier-2 · base 45493d9c · streams tooling · order 1 · advances TOOL-dKeptSession-11
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-dFullSatchel-1-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dFullSatchel-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-24-build-TOOL-dFullSatchel-1-agent-ledger.md](../build/2026-12-24-build-TOOL-dFullSatchel-1-agent-ledger.md) | log | TOOL-dFullSatchel-2 |
+| [2026-12-24-build-TOOL-dFullSatchel-1-widen-1.md](../build/2026-12-24-build-TOOL-dFullSatchel-1-widen-1.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dFullSatchel-1-brief.md](../prompts/2026-12-24-prompt-TOOL-dFullSatchel-1-brief.md) | research | TOOL-dFullSatchel-2 |
 
 <!-- /gen:spec-records -->

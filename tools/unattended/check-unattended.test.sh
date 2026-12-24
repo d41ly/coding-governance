@@ -252,14 +252,14 @@ seed_loop_kit() { # tree -> the loop kit's three files copied into <tree>/$LOOP_
 }
 # TOOL-dDeclaredLoop-21 S6: THE REVIEW BOUNDS' MODULE AND THE POLICY KIT IT READS, for the trees whose
 # check 19 reads a raise in the policy file: the loop kit's review_bounds.py beside the three files above,
-# and the policy kit's policy.py, budgets.py and catalogue.toml at their sibling home, the kit found by
+# and the policy kit's *.py and *.toml files but its descriptor at their sibling home, the kit found by
 # budgets.py, the file only it holds. Every other tree holds neither, so its leg reads the driver's kit defaults.
 _pk_rel=$(git -C "$HERE" ls-files --full-name -- ':(top)*budgets.py' | head -n 1)
 _pk_src="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/${_pk_rel%/*}"
 POLICY_KIT_REL=$(dirname "$KIT_REL")/${_pk_src##*/}; POLICY_KIT_REL=${POLICY_KIT_REL#./}
-seed_bound_kits() { # tree -> review_bounds.py beside the loop kit's files, and the policy kit's three
+seed_bound_kits() { # tree -> review_bounds.py beside the loop kit's files, and the policy kit without its descriptor
   mkdir -p "$1/$LOOP_REL" "$1/$POLICY_KIT_REL" && cp "$_lk_src/review_bounds.py" "$1/$LOOP_REL/" \
-    && cp "$_pk_src/policy.py" "$_pk_src/budgets.py" "$_pk_src/catalogue.toml" "$1/$POLICY_KIT_REL/"
+    && cp "$_pk_src"/*.py "$_pk_src"/*.toml "$1/$POLICY_KIT_REL/" && rm -f "$1/$POLICY_KIT_REL/kit.toml"
 }
 seed_loop_kit .
 SCRIPT="$TMP/$KIT_REL/check-unattended.sh"

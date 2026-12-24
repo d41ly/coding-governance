@@ -458,7 +458,7 @@ sys.stdout.buffer.write(("build · %s · " % sorted(roles)[0]).encode("utf-8"))
 sys.path.insert(0, sys.argv[1])
 import roles_lib
 print(roles_lib.resolve_kit_dir("policy", "policy.py", sys.argv[1]).as_posix())' "$HERE" 2>/dev/null); A6PK=${A6PK%$'\r'}
-  for f in policy.py budgets.py caps.toml catalogue.toml policy-mirror.js policy-shim.sh; do [ -n "$A6PK" ] && cp "$A6PK/$f" "$TMP_ROOT/pack-landed/policy/"; done
+  [ -z "$A6PK" ] || { cp "$A6PK"/*.py "$A6PK"/*.toml "$A6PK"/policy-* "$TMP_ROOT/pack-landed/policy/" && rm -f "$TMP_ROOT/pack-landed/policy/kit.toml"; }
   printf '{"env":{"CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS":"1","CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS":"1"}}\n' > "$FX/.claude/settings.local.json"
   ( cd "$FX" && git add -- "$(<"$TMP_ROOT/a6.harness")" && git -c user.email=t@t.test -c user.name=t commit -qm "the build harness, landed" --no-verify ) >/dev/null 2>&1
   A6BR=$(git -C "$FX" symbolic-ref --short HEAD 2>/dev/null)
