@@ -187,6 +187,8 @@ Cite ids, never line numbers.
 | [TOOL-aLexedStripper-7](../builds/aLexedStripper/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | scan_js_definitions in tools/codebase-map/map_lib.py strips BLOCK… |
 | [TOOL-aLexedStripper-8](../builds/aLexedStripper/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | the codebase-map 1.3 and agent-cap 1.9 fixes land upstream, but an… |
 | [TOOL-aLighterUnit-5](../builds/aLighterUnit/BACKLOG.md) | OPEN | LOW | — | 2026-12-23 | THE SCRATCH GUARD AND THE DRIVER STILL SAY A SPEC CLOSES IN ITS OWN… |
+| [TOOL-aLighterUnit-6](../builds/aLighterUnit/BACKLOG.md) | OPEN | MED | — | 2026-12-24 | AN ATTENDED BUILD STOPS ON A DEFERRED UNIT, OR HANDS IT OUT. The build… |
+| [TOOL-aLighterUnit-7](../builds/aLighterUnit/BACKLOG.md) | OPEN | MED | — | 2026-12-24 | SEVEN ITEMS OF THE SECOND DIFF REVIEW WAIT FOR AFTER THE PUSH: M1, a… |
 | [TOOL-aLoweredFloor-11](../builds/aLoweredFloor/BACKLOG.md) | OPEN | MED | — | 2026-12-03 | Decide which further git forms the path-set trace admits as proof, then… |
 | [TOOL-aMeasuredDrag-13](../builds/aMeasuredDrag/BACKLOG.md) | OPEN | HIGH | — | 2026-11-15 | held red: suite unattended kit gate red at 846d51d3 on the daily held… |
 | [TOOL-aMeasuredDrag-14](../builds/aMeasuredDrag/BACKLOG.md) | DEFERRED | MED | TOOL-aMeasuredDrag-2 | 2026-11-15 | the stop-guard spawns the driver's --liveness on every Stop of a bound… |
