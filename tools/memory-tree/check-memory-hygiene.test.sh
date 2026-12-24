@@ -3200,6 +3200,14 @@ done
 # ---- (TOOL-dWitnessedBar-17 S1, AC2). The control is green with its one duplicate keyed; a planted new
 # ---- duplicate is named by its key, and with the keyed duplicate repaired its row is named stale. A
 # ---- scalar pin of 1 reads the second run green, a new duplicate and a repaired one netting to zero.
+# ---- Check 20 prints no `HYGIENE check 20 FAILED` heading: row_grammar.py --check prints each
+# ---- finding as a `check 20: ` line, its rows indented under it, and the engine prints that capture
+# ---- as is. So `chit`, which reads only under the heading, read nothing and every arm below said
+# ---- `did not report` against a correct gate (TOOL-dSteadyHold-1 S2). These arms read check 20's
+# ---- own lines: each `check 20: ` line and the indented lines that follow it, nothing else.
+check_c20_line() { n=$((n+1)); awk 'index($0, "check 20: ") == 1 { g = 1; print; next }
+    g && /^[[:space:]]/ { print; next } { g = 0 }' <<<"$out" | grep -qF "$1" \
+  || { echo "FAIL check 20 did not report: $1"; st=1; }; }
 D20=$TMP/c20
 mkdir -p "$D20"
 ( cd "$D20" && git init -q --template= .
@@ -3219,12 +3227,12 @@ hitl 'exit=0'
 ( cd "$D20" && printf -- '- ARCH-tOne-2 · two, planted twice\n' >> memory/DECISIONS.md )
 out=$(cd "$D20" && bash "$SCRIPT" --only 20 2>&1; echo "exit=$?")
 hitl 'exit=1'
-chit 20 'with no row in memory/project/row-duplicates.txt'
-chit 20 'memory/DECISIONS.md: ARCH-tOne-2 at lines'
+check_c20_line 'with no row in memory/project/row-duplicates.txt'
+check_c20_line 'memory/DECISIONS.md: ARCH-tOne-2 at lines'
 ( cd "$D20" && printf '# d\n\n- ARCH-tOne-1 · one\n- ARCH-tOne-2 · two\n- ARCH-tOne-2 · two, planted twice\n' > memory/DECISIONS.md )
 out=$(cd "$D20" && bash "$SCRIPT" --only 20 2>&1; echo "exit=$?")
 hitl 'exit=1'
-chit 20 'memory/project/row-duplicates.txt holds the row memory/DECISIONS.md ARCH-tOne-1, which no duplicate matches'
+check_c20_line 'memory/project/row-duplicates.txt holds the row memory/DECISIONS.md ARCH-tOne-1, which no duplicate matches'
 
 # ---- CHECK 6 — the per-class caps are DECLARATIONS (TOOL-aLoosenedCeiling-2).
 # ---- Every arm runs BOTH DIRECTIONS OVER ONE FIXTURE: the same file is silent at a loose cap and
@@ -3464,7 +3472,9 @@ _engreads=$( { derive_engreads "$HERE/check-memory-hygiene.sh"
 # NOT a conf key, and it says why. MAP_ROOT is the codebase-map kit's key, read from ITS conf by a
 # check that integrates with it. Declaring it here would tell adopters to set a key this kit does
 # not own.
-_engexempt="MAP_ROOT"
+# WSL_DISTRO_NAME is environment, not a conf key: the resolver's wrong-shell probe reads it to tell
+# WSL from another POSIX shell, and an adopter never sets it (TOOL-dSteadyHold-1 S1).
+_engexempt="MAP_ROOT WSL_DISTRO_NAME"
 n=$((n+1))
 [ -n "$_engreads" ] || { echo "FAIL could not derive the engine's conf reads; the cutoff-parity arm below would pass by finding nothing"; st=1; }
 for _k in $_engexempt; do
@@ -3541,7 +3551,19 @@ _pyparity() {  # $1 module directory · $2 example conf · $3 exemption names
 #     on purpose: adopt-memory-tree.sh copies the example and appends the first two only when neither
 #     is assigned, so an uncommented blank would skip that append and leave the write gate unarmed on
 #     every new adopter. Discoverable in the example's comments, not by `^KEY=` (TOOL-dHomedResolver-8).
-_pyexempt="EXMP GATE_PUSH_BASE GIT_AUTHOR_DATE GIT_COMMITTER_DATE GIT_DIR GIT_GRAFT_FILE GIT_INDEX_FILE GOV_BASH GOV_DEFAULT_BRANCH GOV_INDEX_SET_STDIN GOV_REMOTE GRAMMAR_DIR GRAMMAR_WHERE PATH READ_PATH_RULES_GATE ROUTED_COMMIT_CUTOFF ROUTED_COMMIT_WAIVED ROUTED_PATHS"
+#   CLAUDECODE CLAUDE_CODE_SESSION_ID — environment: the harness sets them, and the record doors read
+#     them through os.environ to stamp a record's origin and session (TOOL-dSteadyHold-1 S1).
+#   COMPUTERNAME — environment: build_records.py names the node by it, door_fixture.py sets it.
+#   FOREIGN_PREFIX_PROBE GOV_DOOR_VERB HS_RESOLVED TEMP — environment, read through os.environ by
+#     annotations.py's probe arm, gov_record.py's door, history_store.py and door_fixture.py's temp root.
+#   WSL_DISTRO_NAME — environment: the wrong-shell probe in tree_lib.py and legacy_ledger.py.
+#   MAP_ROOT — the codebase-map kit's key, which annotations.py reads from `.codebase-map.conf`;
+#     the same reason `_engexempt` gives.
+#   CODEOWNERS NPM_TOKEN — fixture text in adopt_program.py's selftest: a practice name keyed in a
+#     dict, and a workflow secret written into a fixture file.
+#   HEAD — a revision name: seen_red.py keys the leg manifest's blobs by rev.
+#   MEMO_PROBE — a fixture conf key corpus_ids.py's selftest plants to prove the walk memo keys on conf.
+_pyexempt="CLAUDECODE CLAUDE_CODE_SESSION_ID CODEOWNERS COMPUTERNAME EXMP FOREIGN_PREFIX_PROBE GATE_PUSH_BASE GIT_AUTHOR_DATE GIT_COMMITTER_DATE GIT_DIR GIT_GRAFT_FILE GIT_INDEX_FILE GOV_BASH GOV_DEFAULT_BRANCH GOV_DOOR_VERB GOV_INDEX_SET_STDIN GOV_REMOTE GRAMMAR_DIR GRAMMAR_WHERE HEAD HS_RESOLVED MAP_ROOT MEMO_PROBE NPM_TOKEN PATH READ_PATH_RULES_GATE ROUTED_COMMIT_CUTOFF ROUTED_COMMIT_WAIVED ROUTED_PATHS TEMP WSL_DISTRO_NAME"
 _pk_real=$(_pykeys "$HERE")
 n=$((n+1))
 [ -n "$_pk_real" ] || { echo "FAIL could not derive a single conf key from $HERE/*.py; the python example-conf arms below would pass by finding nothing"; st=1; }
@@ -4466,8 +4488,12 @@ case "$_ixo" in
 esac
 
 # ---- TOOL-aHastenedSweep-4: an unscoped run takes checks 13-16 and 17-19 from ONE interpreter and
-# ---- SPLITS its two frames. A pinned orphan reds check 14 and a class record naming no gate reds check
-# ---- 18 in one run, so a split handing either block to the other's variables keys a line wrongly.
+# ---- SPLITS its two frames. A pinned orphan reds check 14 and an invariant citing no decision reds
+# ---- check 18 in one run, so a split handing either block to the other's variables keys a line wrongly.
+# ---- The check 18 red is an invariant with no `decision:`: a class record naming no gate reds nothing
+# ---- since TOOL-dLinkedLibrary-24 AC13 retired that demand (TOOL-dSteadyHold-1 S4).
+_ixinv='---\nname: x\ndescription: d\nkind: invariant\n---\n\n## Looks wrong\nIt looks wrong in `AGENTS.md`.\n\n## Actually\nIt is the ruling.\n\n## Do\nKeep it.\n\n## Do not\nChange it.\n\n## Guarded by\nno machine gate\n'
+_ixred=$'check 17-19\tHYGIENE check 18: memory/gotchas/x.md is an invariant with no `decision:`'
 _ixt=$(mktemp -d)
 cp -R "$_b1/." "$_ixt/"
 (
@@ -4475,7 +4501,7 @@ cp -R "$_b1/." "$_ixt/"
   : > memory/project/id-orphan-waiver.txt   # the orphan waiver, empty, arms check 14 (TOOL-dWitnessedBar-17 S4)
   printf '# r\n\nContext lives in ARCH-tNone-9 upstream.\n' > memory/README.md
   mkdir -p memory/gotchas
-  printf -- '---\nname: x\ndescription: d\n---\n\nFires on `AGENTS.md`. Nothing said about a gate.\n' > memory/gotchas/x.md
+  printf -- "$_ixinv" > memory/gotchas/x.md
   "$_PY" "$HERE/gotchas.py" --write
   git add -A && git -c commit.gpgsign=false commit -q -m t --no-verify
 ) >/dev/null 2>&1
@@ -4487,8 +4513,8 @@ case "$_ixo" in
 esac
 n=$((n+1))
 case "$_ixo" in
-  *$'check 17-19\tHYGIENE check 18: memory/gotchas/x.md names no gate'*) echo "ok   the one-process run keys check 18's ungated record under 17-19" ;;
-  *) echo "FAIL the one-process run did not key check 18's ungated record under 17-19:"; printf '%s\n' "$_ixo" | sed 's/^/      /'; st=1 ;;
+  *"$_ixred"*) echo "ok   the one-process run keys check 18's undecided invariant under 17-19" ;;
+  *) echo "FAIL the one-process run did not key check 18's undecided invariant under 17-19:"; printf '%s\n' "$_ixo" | sed 's/^/      /'; st=1 ;;
 esac
 rm -rf "$_ixt"
 
@@ -4500,7 +4526,7 @@ cp -R "$_b1/." "$_ixt/"
 (
   cd "$_ixt" || exit 1
   mkdir -p memory/gotchas
-  printf -- '---\nname: x\ndescription: d\n---\n\nFires on `AGENTS.md`. Nothing said about a gate.\n' > memory/gotchas/x.md
+  printf -- "$_ixinv" > memory/gotchas/x.md
   "$_PY" "$HERE/gotchas.py" --write
   git add -A && git -c commit.gpgsign=false commit -q -m t --no-verify
 ) >/dev/null 2>&1
@@ -4508,8 +4534,8 @@ _ixo=$(cd "$_ixt" && bash "$HERE/check-memory-hygiene.sh" --offenders 2>&1)
 n=$((n+1))
 case "$_ixo" in
   *$'check 13-16\t'*) echo "FAIL a bug-class-only red keyed a line under 13-16, so the split read the gotchas rc for corpus_ids':"; printf '%s\n' "$_ixo" | sed 's/^/      /'; st=1 ;;
-  *$'check 17-19\tHYGIENE check 18: memory/gotchas/x.md names no gate'*) echo "ok   a bug-class-only red keys check 18 under 17-19 and nothing under 13-16" ;;
-  *) echo "FAIL a bug-class-only red did not key check 18's ungated record under 17-19:"; printf '%s\n' "$_ixo" | sed 's/^/      /'; st=1 ;;
+  *"$_ixred"*) echo "ok   a bug-class-only red keys check 18 under 17-19 and nothing under 13-16" ;;
+  *) echo "FAIL a bug-class-only red did not key check 18's undecided invariant under 17-19:"; printf '%s\n' "$_ixo" | sed 's/^/      /'; st=1 ;;
 esac
 rm -rf "$_ixt"
 _ixt=$(mktemp -d)

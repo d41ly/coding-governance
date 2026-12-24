@@ -49,7 +49,9 @@ write. The register's factory verb runs it: `python <prefix>/playbook/core.py ne
 the kits the check reaches from this working tree, loop, playbook, memory-tree, policy and roles, at
 their places under the tool root, committed, so a plant reads this tree's code and not HEAD's; it writes
 the plant, commits it, runs `check` there as a subprocess and relays its output and its exit, 1 where a
-step the plant owes beside `check` does not answer as owed. The cases are `PLANTS`. A `declaration-` plant
+step the plant owes beside `check` does not answer as owed. The cases are `PLANTS`. A `JOIN_PLANTS` case
+runs `check` once more with the overlay removed and committed, and owes the difference of the two joined
+counts, 1, never the count itself, which gov's own rows move (TOOL-dMendedMail-5). A `declaration-` plant
 (TOOL-dBoundRoles-91) runs `loop_lib.py declaration` there in place of `check`, one `loop: fixture · declaration`
 line per run, and exits 0 where every run answers as owed, whatever the scratch's `check` would answer;
 `declaration-join` resolves every composed row instead, and counts the rows resolved beside the rows composed.
@@ -110,6 +112,7 @@ PLANTS = {
     "repo-unresolved-need": "a repository item needing an item no row declares",
     "repo-input-unproduced": "a repository item reading record-kind.acceptance@1 with no needed item returning it",
     "repo-input-produced": "the same item needing item.build.acceptance",
+    "repo-input-produced-gov-row": "that item, beside a gov item reading the same input from the same producer",
     "version-unbumped": "the acceptance kind's required fields changed in the record table at version 1",
     "version-bumped": "the same change, the version 2 and the hash re-pinned",
     "version-stale-input": "that bump, beside the produced item's input still at @1",
@@ -150,7 +153,8 @@ CASES = (("check", 0, "loop: items composed", "row(s)"),
          ("repo-cycle", 1, "loop: refused", "cycle"),
          ("repo-unresolved-need", 1, "loop: refused", "item.test.adopter.nosuch"),
          ("repo-input-unproduced", 1, "loop: refused", "layer.memory:record-kind.acceptance@1"),
-         ("repo-input-produced", 0, "loop: record inputs", "1 joined"),
+         ("repo-input-produced", 0, "loop: fixture · join", "· 1 planted"),
+         ("repo-input-produced-gov-row", 0, "loop: fixture · join", "· 1 planted"),
          ("version-unbumped", 1, "loop: refused", "record-kind.acceptance"),
          ("version-bumped", 0, "loop: record-version record-kind.acceptance", "· 2 ·"),
          ("version-stale-input", 1, "loop: refused", "layer.memory:record-kind.acceptance@1"),
@@ -181,6 +185,9 @@ CASES = (("check", 0, "loop: items composed", "row(s)"),
          ("declaration-role-refused", 0, "loop: fixture · declaration · exit 1", "the role composition does not read"),
          ("declaration-root", 0, "loop: fixture · declaration · exit 1", "sits in no git work tree"),
          ("declaration-unarmed", 0, "loop: fixture · declaration · exit 1", "no [[item]] row declares"))
+#: The cases owing what their one repository row adds to `check`'s joined count, read with the row and without it,
+#: so no gov row that joins moves their verdict (TOOL-dMendedMail-5).
+JOIN_PLANTS = ("repo-input-produced", "repo-input-produced-gov-row")
 #: The render probe a plant runs in its scratch: the item rows `read_kind_rows` composes, or the `gov:item`
 #: lines of `render_delta_report`, argv[1] the scratch's playbook kit.
 RENDER_PROBE = """import pathlib, sys
@@ -868,14 +875,21 @@ def write_fixture_plant(top, case, pins, bad):
         (top / defn).write_text(body.replace(old.group(0), 'kind = "record-kind.acceptance"\nversion = 2\n'
                                              'fields = "%s"\n' % now), encoding="utf-8", newline="")
 
+    def add_definition_rows(rows):
+        body = (top / defn).read_text(encoding="utf-8")
+        (top / defn).write_text(body.rstrip("\n") + "\n\n" + "\n".join(render_item_row(r) for r in rows),
+                                encoding="utf-8", newline="")
+
     reader = "layer.memory:record-kind.acceptance@1"
+    produced = derive_repo_item("reader", ["item.build.acceptance"], [reader])
     overlay = {
         "repo-cycle": [derive_repo_item("cycle-a", ["item.test.adopter.cycle-b"]),
                        derive_repo_item("cycle-b", ["item.test.adopter.cycle-a"])],
         "repo-unresolved-need": [derive_repo_item("needy", ["item.test.adopter.nosuch"])],
         "repo-input-unproduced": [derive_repo_item("reader", [], [reader])],
-        "repo-input-produced": [derive_repo_item("reader", ["item.build.acceptance"], [reader])],
-        "version-stale-input": [derive_repo_item("reader", ["item.build.acceptance"], [reader])],
+        "repo-input-produced": [produced],
+        "repo-input-produced-gov-row": [produced],
+        "version-stale-input": [produced],
     }.get(case)
     text = "\n".join(render_item_row(r) for r in overlay) if overlay else {
         "patch-witness": render_patch_row("select-seen", "amends", "item.test.select",
@@ -930,13 +944,12 @@ def write_fixture_plant(top, case, pins, bad):
         # TOOL-dBoundRoles-1 AC6: two gov items in the scratch definition and one repository item in its overlay.
         actors = (("role:gov-deployer", "role:gov-prompt-writer", "role:gov-deployer") if case == "role-layer"
                   else ("role:gov-builder",) * 3)
-        planted = [derive_role_item("item.build.fx-deploy", actors[0]),
-                   derive_role_item("item.build.fx-prompt", actors[1])]
-        body = (top / defn).read_text(encoding="utf-8")
-        (top / defn).write_text(body.rstrip("\n") + "\n\n" + "\n".join(render_item_row(r) for r in planted),
-                                encoding="utf-8", newline="")
+        add_definition_rows([derive_role_item("item.build.fx-deploy", actors[0]),
+                             derive_role_item("item.build.fx-prompt", actors[1])])
         write_fixture_files(top, {OVERLAY: render_item_row(derive_role_item("item.build.%s.ship" % ADOPTER,
                                                                             actors[2]))})
+    elif case == "repo-input-produced-gov-row":
+        add_definition_rows([dict(produced, tag="item.test.fx-reader")])
     elif case == "factory":
         rc, line = run_factory(top)
         print("%s: fixture · new · exit %d · %s" % (SAY, rc, line))
@@ -978,8 +991,25 @@ def run_fixture(case, base):
         if got != owed or needle not in line:
             bad.append("%s exited %d, owed %d and a line naming %r" % (step, got, owed, needle))
 
+    def read_joined(lines):
+        found = [m for ln in lines if (m := re.fullmatch(r"%s: record inputs · (\d+) joined" % SAY, ln))]
+        return int(found[0].group(1)) if len(found) == 1 else None
+
     defn = derive_definition_rel()
-    if case == "factory":
+    if case in JOIN_PLANTS:
+        (top / OVERLAY).unlink()
+        run_fixture_git(top, "add", "-A")
+        run_fixture_git(top, "commit", "-qm", "plant %s, its repository row removed" % case)
+        rc, _p, bare = run_scratch_check(top)
+        held, left = read_joined(said), read_joined(bare)
+        # A figure no line gives is a miss, never a 0: two unread counts would differ by nothing.
+        planted = None if None in (held, left) else held - left
+        print("%s: fixture · join · %s joined with the plant · %s without its repository row · %s planted" % (
+            SAY, *("unread" if n is None else n for n in (held, left, planted))))
+        if code or rc or planted != 1:
+            bad.append("the check with the repository row exited %d and joined %s, and without it exited %d and "
+                       "joined %s, owed exit 0 twice and one more join with the row" % (code, held, rc, left))
+    elif case == "factory":
         rc, line = run_factory(top)
         check_owed_step("new again", rc, 2, "item.test.demo", line)
     elif case in ("schema-absent", "definition-uncommitted"):

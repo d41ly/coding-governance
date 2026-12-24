@@ -539,10 +539,11 @@ its first run of the new gate. Skip this whole section if you are scaffolding fr
    it can rot.
 3. **Front matter is the prerequisite, and it is per build.** `slug` · `node` · `opened` · `streams` ·
    `roster` · `ids` are ALL REQUIRED on every `builds/<slug>/README.md`. `status:` is required *only*
-   when no spec under that build carries a parseable `**Status:**` header; a `status:` key alongside a
-   spec that does carry one is a HARD ERROR, because that is two answers to one question. A build with
-   no README front matter is invisible to the index — it does not fail loudly, it simply does not
-   appear.
+   when no spec under that build carries a parseable `**Status:**` header. Once one does,
+   `gen_build_index.py --write` takes the scaffold's `status: OPEN` out, and `--check` names the README
+   as drift until it has. Any other `status:` value beside such a spec is refused, because that is two
+   answers to one question. A build with no README front matter is invisible to the index — it does not
+   fail loudly, it simply does not appear.
 4. **Budget it as its own unit.** Measured on the one adopter on this node (`swydee`): kit 1.4, a
    pre-flatten tree, three live ledger rows, no `LIVE.md`, no `ledger/`, and **zero** build READMEs
    carrying front matter. For that repo the migration is a flatten plus a front-matter backfill across
