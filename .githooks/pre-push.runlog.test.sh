@@ -410,7 +410,9 @@ remove_scratch() {
 }
 trap remove_scratch EXIT
 REPO="$WORK/work"
-HOOK="$WORK/hooks/pre-push"
+# Two levels down, as the real trusted copy at <git-common-dir>/gov/hooks: what sits beside the hook copy
+# is then never in the clone's parent, where the kit resolver would read it as the pushing tree's own.
+HOOK="$WORK/gov/hooks/pre-push"
 JOURNAL="$REPO/.git/runlog/pushes.log"
 GATES="$REPO/.git/runlog/gates.log"
 ZERO=0000000000000000000000000000000000000000
@@ -460,12 +462,13 @@ elif mode == "legs":
 PYEOF
 
 build_scratch() {
-  mkdir -p "$WORK/hooks" || return 1
+  # The empty `.git` is the resolver's anchor: it prints a kit relative to the nearest one above it.
+  mkdir -p "$WORK/gov/hooks" "$WORK/gov/.git" || return 1
   cp "$HERE/pre-push" "$HOOK" || return 1
   git init -q --template= --bare "$WORK/remote.git" || return 1
   git init -q --template= -b main "$REPO" || return 1
   cd "$REPO" || return 1
-  git config core.hooksPath "$WORK/hooks"
+  git config core.hooksPath "$WORK/gov/hooks"
   git commit -q --allow-empty -m base || return 1
   git remote add origin "$WORK/remote.git" || return 1
   printf '#!/usr/bin/env bash\nexit 0\n' > "$WORK/green.sh"
@@ -1169,16 +1172,22 @@ check_byp_refused() {
   local kr="$SRC/$KIT_REL" k r head l0 l rel
   cd "$REPO" || return 1
   git checkout -q main || return 1
-  for k in "policy policy.py budgets.py catalogue.toml caps.toml" "memory-tree commit_trailers.py" \
-           "run-gates verdict_backends.py remote_verdict.py leg_factory.py regen.py"; do
+  for k in "memory-tree commit_trailers.py" "run-gates verdict_backends.py remote_verdict.py leg_factory.py regen.py"; do
     set -- $k
     rel=$(resolve_kit_dir "$PY" "$1" "$2" "$kr") || { check "BYP the $1 kit resolves" missing found; return 1; }
-    mkdir -p "$WORK/$1"; shift
-    for r in "$@"; do cp "$SRC/$rel/$r" "$WORK/${k%% *}/" || return 1; done
+    mkdir -p "$WORK/gov/$1"; shift
+    for r in "$@"; do cp "$SRC/$rel/$r" "$WORK/gov/${k%% *}/" || return 1; done
   done
+  # The policy kit's list is DERIVED: its reader, each module beside it that it imports, and its data.
+  rel=$(resolve_kit_dir "$PY" policy policy.py "$kr") || { check "BYP the policy kit resolves" missing found; return 1; }
+  mkdir -p "$WORK/gov/policy"
+  for r in policy $(sed -nE 's/^ *(import|from) ([a-z_]+).*/\2/p' "$SRC/$rel/policy.py" | sort -u); do
+    [ ! -f "$SRC/$rel/$r.py" ] || cp "$SRC/$rel/$r.py" "$WORK/gov/policy/" || return 1
+  done
+  for r in "$SRC/$rel"/*.toml; do [ "${r##*/}" = kit.toml ] || cp "$r" "$WORK/gov/policy/" || return 1; done
   rgk=run-gates  # the runner kit, named once
   printf '[[verdict_backend]]\nname = "%s"\nreader = "verdict_backends:read_local_verdict"\noff_node = %s\nowner = "tFix"\n\n' \
-    local-hook false peer-node true > "$WORK/$rgk/kit.toml"
+    local-hook false peer-node true > "$WORK/gov/$rgk/kit.toml"
   mkdir -p .governance && printf 'verdict = "peer-node"\n\n[hooks]\nbypass = "refused"\n' > .governance/policy.toml
   git add .governance/policy.toml && git commit -q -m "the policy at R" || return 1
   : > "$REPO/.git/push-main-active"; rm -f "$REPO/.git/gate-full-green"
@@ -1204,7 +1213,7 @@ check_byp_refused() {
   # The runlog kit's reader, not `check_journal`: its password probe greps `pass`, which `bypass` holds.
   check "BYP the journal reads, no bad line, every END paired" \
     "$("$PY" "$WORK/jl.py" "$RUNLOG_KIT" grade "$JOURNAL" | head -1)" "state=read bad=0 orphan=0"
-  rm -rf "$WORK/policy" "$WORK/memory-tree" "$WORK/run-gates" "$REPO/.git/push-main-active"
+  rm -rf "$WORK/gov/policy" "$WORK/gov/memory-tree" "$WORK/gov/run-gates" "$REPO/.git/push-main-active"
 }
 
 # ---------------------------------------------------------------------------------------- EXITS
@@ -1270,9 +1279,10 @@ scan_exit_sites() { # file -> one TAB-separated row per shell exit
   printf '%s\t%s\t%s\n' 'RUNLOG_DECISION=refuse-straggler; RUNLOG_CLEAN=1; exit 1' 1 'exempt: the straggler refusal, reachable only with straggler-guard.sh beside the hook and a transition-merge fixture this suite does not build; armed by straggler-guard.test.sh'
   printf '%s\t%s\t%s\n' 'write_refusal merge-loss "$why"; RUNLOG_CLEAN=1; exit 1' 1 'exempt: the merge-loss refusal, reachable only with a merge losing a definition under an armed .lexicon.conf, which this suite does not build; armed by pre-push.test.sh (TOOL-aMendedFleet-3)'
   printf '%s\t%s\t%s\n' 'write_refusal policy-unrecorded "$why"; RUNLOG_CLEAN=1; exit 1' 1 'exempt: the policy push arm refusal, whose token pairs with no run-log decision and which is reachable only with the loop kit beside the hook, which this suite does not build; armed by pre-push.test.sh AC19 (TOOL-dDeclaredLoop-2)'
+  printf '%s\t%s\t%s\n' 'write_refusal secret-value "$why"; RUNLOG_CLEAN=1; exit 1' 1 'exempt: the secret value scan refusal, whose token pairs with no run-log decision and which is reachable only with the runtime kit secret scan beside the hook, which this suite does not build; armed by pre-push.test.sh (TOOL-dWellOiledMachine-17 AC3)'
   printf '%s\t%s\t%s\n' 'write_refusal bypass-refused "$why"; RUNLOG_CLEAN=1; exit 1' 2 refuse-bypass
   printf '%s\t%s\t%s\n' 'write_refusal dirty-tree "$why"; RUNLOG_CLEAN=1; exit 1' 1 refuse-dirty
-  printf '%s\t%s\t%s\n' 'write_refusal bar-refused "$why"; RUNLOG_CLEAN=1; exit 1' 5 refuse-bar
+  printf '%s\t%s\t%s\n' 'write_refusal bar-refused "$why"; RUNLOG_CLEAN=1; exit 1' 6 refuse-bar
   printf '%s\t%s\t%s\n' 'RUNLOG_DECISION=covered; RUNLOG_CLEAN=1; exit 0' 1 covered
   printf '%s\t%s\t%s\n' 'write_refusal head-moved "$why"; RUNLOG_CLEAN=1; exit 1' 1 'full|scoped'
   printf '%s\t%s\t%s\n' 'RUNLOG_CLEAN=1; exit "$2"' 1 refuse-signal

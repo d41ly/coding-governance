@@ -18118,7 +18118,7 @@ slice_fn read_policy_key; slice_fn read_gate_policy; slice_fn read_gate_blocks; 
 eval "$(sed -n '/^resolve_kit_dir() {/,/^}/p' "$HERE/lib-unattended.sh")"
 IH_PK=policy  # the policy kit, named once
 _ih_top=$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)
-_w=$( cd "$_ih_top" && python "$HERE/../$IH_PK/policy.py" get verdict.blocks --rev HEAD 2>/dev/null ); _w=${_w%$'\r'}
+_w=$( cd "$_ih_top" && "$_rkd_py" "$HERE/../$IH_PK/policy.py" get verdict.blocks --rev HEAD 2>/dev/null ); _w=${_w%$'\r'}
 _o=$( cd "$_ih_top" && CONF=".unattended.conf" KIT_DIR="$HERE" \
       && read_gate_policy "$(git rev-parse HEAD)" && printf '%s %s' "$GP_POLICY" "$GP_MAX_AGE" )
 same "AC11 this repository at HEAD reads its own verdict.blocks with a bound of 10" "$_o" "${_w:-own-only} 10"

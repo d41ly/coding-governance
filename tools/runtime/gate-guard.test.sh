@@ -892,8 +892,8 @@ build_manifest() {
   printf '[{"name":"planted flag suite","chunk":"selftests","ceiling":%s,"argv":["python3","{prefix}/zz-kit/planted_suite.py","--selftest"]},\n {"name":"planted fixture suite","chunk":"selftests","ceiling":%s,"argv":["python","{prefix}/zz-kit/planted_cases.py","--fixture","--strict-from","zz/cases/"]}%s]\n' \
     "$1" "$1" "${2:+,$2}" > "$TMP/gate-legs.json"
 }
-M_FLAG='python3 '"${PFX}"'zz-kit/planted_suite.py --selftest'
-M_FIX='python '"${PFX}"'zz-kit/planted_cases.py --fixture'
+M_FLAG='python3 '"${PFX}"'zz-kit/planted_suite.py --selftest'   # gov:literal-python — a command string the guard judges, never run
+M_FIX='python '"${PFX}"'zz-kit/planted_cases.py --fixture'   # gov:literal-python — a command string the guard judges, never run
 build_manifest 900
 run_planted "D6 a --selftest leg above the bound -> deny"                 2 "$B" "$M_FLAG"
 if grep -q 'planted flag suite' "$TMP/err"; then echo "ok   D6 the deny names the manifest leg"; pass=$((pass+1))
@@ -915,7 +915,7 @@ run_planted "D6 the leg as an if condition -> deny"                       2 "$B"
 run_planted "D6 the leg behind /usr/bin/python3 -> deny"                  2 "$B" "/usr/bin/python3 $M_REST"
 run_planted "D6 the --fixture leg with another option value -> deny"      2 "$B" "$M_FIX --strict-from other/"
 run_planted "D6 the same with a case word after the full argv -> allow"   0 "$B" "$M_FIX --strict-from other/ one-case"
-run_planted "D6 the leg by its file name after a cd -> deny"              2 "$B" "cd ${PFX}zz-kit && python3 planted_suite.py --selftest"
+run_planted "D6 the leg by its file name after a cd -> deny"              2 "$B" "cd ${PFX}zz-kit && python3 planted_suite.py --selftest"   # gov:literal-python — a command string the guard judges, never run
 run_planted "D6 the leg by a ./ path -> deny"                             2 "$B" "python3 ./planted_suite.py --selftest"
 run_planted "D6 the --fixture leg with a glued redirection -> deny"       2 "$B" "$M_FIX>x.log"
 run "D4 a suite word with a glued redirection -> deny"                    2 "$B" "$D4>x.log"
@@ -962,7 +962,7 @@ run_planted "D6 the over-bound leg, manifest unparsable -> allow"         0 "$B"
 run_planted "D6 a runner beside the leg, manifest unparsable -> deny"     2 "$B" "$M_BOTH"
 # TOOL-dWellOiledMachine-1016: a leg above the bound in NO direct-check form, read at the command word
 # alone: its whole argv is the leg, a case word scopes it, and a command that only names it passes.
-M_BARE='python3 '"${PFX}"'zz-kit/planted_bare.py'
+M_BARE='python3 '"${PFX}"'zz-kit/planted_bare.py'   # gov:literal-python — a command string the guard judges, never run
 build_manifest 900 '{"name":"planted bare suite","chunk":"selftests","ceiling":900,"argv":["python3","{prefix}/zz-kit/planted_bare.py"]},{"name":"planted node suite","chunk":"selftests","ceiling":900,"argv":["node",".githooks/planted_bare.js"]}'
 run_planted "D6 a bare script above the bound -> deny"                    2 "$B" "$M_BARE"
 run_planted "D6 the bare script with a case word -> allow"                0 "$B" "$M_BARE one-case"
