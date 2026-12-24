@@ -73,7 +73,6 @@ Cite ids, never line numbers.
 | [TOOL-aCountedHours-11](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | CHECK THE RED-FIX LIMITS BEFORE THE COMMIT IS PUSHED, and give the… |
 | [TOOL-aCountedHours-12](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | SETTLE A RUN ON ITS PRODUCT MERGE, grade a new policy key at its own… |
 | [TOOL-aCountedHours-13](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | OWNER DECISION. LET A RUN END A PARENTLESS PROCESS THAT RUNS THIS… |
-| [TOOL-aCountedHours-14](../builds/aCountedHours/BACKLOG.md) | INPROGRESS | MED | TOOL-aQueuedLanding-1 | 2026-12-22 | A LANDING TICKET HELD FROM PREPARE TO PUSH, and a list of owed reds… |
 | [TOOL-aCountedHours-15](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | SWEEP OPEN ROSTERS FOR OLD AUDIT UNITS before their runs start. Fold… |
 | [TOOL-aCountedHours-16](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | OWNER DECISION. SPEC ONLY THE NEXT FEW UNITS IN FULL and keep later… |
 | [TOOL-aCountedHours-17](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | OWNER DECISION. A REPAIR OF A JUST-BUILT UNIT OR A FINDING BELOW A… |

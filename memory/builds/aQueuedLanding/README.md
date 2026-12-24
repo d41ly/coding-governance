@@ -37,18 +37,18 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 3 unit(s) · node a · opened 2026-12-23 · streams tooling
+**Build status:** CLOSED · 3 unit(s) · node a · opened 2026-12-23 · streams tooling
 ids TOOL-aQueuedLanding-1 TOOL-aQueuedLanding-2 TOOL-aQueuedLanding-3
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aQueuedLanding-1 — the landing ticket: one build at a time holds the right to land](spec/2026-12-23-spec-TOOL-aQueuedLanding-1.md) | 1 | 2 | INPROGRESS | rev-3 | 2026-12-24 |
-| [TOOL-aQueuedLanding-2 — an override of the bar files the reds it leaves as one ask of the overriding build](spec/2026-12-23-spec-TOOL-aQueuedLanding-2.md) | 1 | 2 | INPROGRESS | rev-2 | 2026-12-24 |
+| [TOOL-aQueuedLanding-1 — the landing ticket: one build at a time holds the right to land](spec/2026-12-23-spec-TOOL-aQueuedLanding-1.md) | 1 | 2 | CLOSED | rev-4 | 2026-12-24 |
+| [TOOL-aQueuedLanding-2 — an override of the bar files the reds it leaves as one ask of the overriding build](spec/2026-12-23-spec-TOOL-aQueuedLanding-2.md) | 1 | 2 | CLOSED | rev-3 | 2026-12-24 |
 | [TOOL-aQueuedLanding-3 — the carry check reads a build's own merge of the default branch by its first parent](spec/2026-12-23-spec-TOOL-aQueuedLanding-3.md) | 2 | 1 | CLOSED | rev-2 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 73 bound to this build, across 4 record folder(s).
+Records: 77 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -77,7 +77,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-aQueuedLanding-2-2-builder.md`, `2026-12-24-prompt-TOOL-aQueuedLanding-2-1-prompt-writer.md` and 30 more under prompts/ |
+| briefs | `2026-12-24-prompt-TOOL-aQueuedLanding-2-2-builder.md`, `2026-12-24-prompt-TOOL-aQueuedLanding-2-1-prompt-writer.md` and 34 more under prompts/ |
 | reviews | `2026-12-24-review-TOOL-aQueuedLanding-1-diff-review-round2.md` (CLEAN WITH FIXES), `2026-12-23-review-TOOL-aQueuedLanding-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-24-build-TOOL-aQueuedLanding-2-deviation-24.md`, `2026-12-24-build-TOOL-aQueuedLanding-2-deviation-23.md` and 25 more under build/ |
 | widen | `2026-12-24-build-TOOL-aQueuedLanding-1-widen-6.md`, `2026-12-23-build-TOOL-aQueuedLanding-3-widen-4.md` and 4 more under build/ |

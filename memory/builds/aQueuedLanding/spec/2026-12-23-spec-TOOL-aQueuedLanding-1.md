@@ -1,6 +1,6 @@
 # TOOL-aQueuedLanding-1 — the landing ticket: one build at a time holds the right to land
 
-**Status:** INPROGRESS · rev-3 · 2026-12-24 · node a · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aCountedHours-14
+**Status:** CLOSED · rev-4 · 2026-12-24 · node a · Tier-2 · base e0f261ed · streams tooling · order 1 · closes TOOL-aCountedHours-14
 
 <!-- gen:spec-records -->
 
@@ -42,6 +42,10 @@
 | [2026-12-24-prompt-TOOL-aQueuedLanding-1-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aQueuedLanding-1-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aQueuedLanding-1-3-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aQueuedLanding-1-3-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aQueuedLanding-1-4-builder.md](../prompts/2026-12-24-prompt-TOOL-aQueuedLanding-1-4-builder.md) | log | — |
+| [2026-12-24-prompt-TOOL-aQueuedLanding-1-5-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aQueuedLanding-1-5-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aQueuedLanding-1-6-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aQueuedLanding-1-6-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aQueuedLanding-1-7-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aQueuedLanding-1-7-spec-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aQueuedLanding-1-fold-2.md](../prompts/2026-12-24-prompt-TOOL-aQueuedLanding-1-fold-2.md) | research | TOOL-aQueuedLanding-2 |
 | [2026-12-24-prompt-TOOL-aQueuedLanding-1-fold.md](../prompts/2026-12-24-prompt-TOOL-aQueuedLanding-1-fold.md) | research | TOOL-aQueuedLanding-2 TOOL-aQueuedLanding-3 |
 | [2026-12-23-review-TOOL-aQueuedLanding-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aQueuedLanding-1-diff-review-round1.md) | diff-review | TOOL-aQueuedLanding-2 TOOL-aQueuedLanding-3 |
 | [2026-12-24-review-TOOL-aQueuedLanding-1-diff-review-round2.md](../reviews/2026-12-24-review-TOOL-aQueuedLanding-1-diff-review-round2.md) | diff-review | TOOL-aQueuedLanding-2 TOOL-aQueuedLanding-3 |
@@ -65,7 +69,8 @@ fast-forward push stays the correctness check: the ticket saves work and never d
 - **S4** — The attended landing takes it before its fetch and drops it when the process exits. Observed by AC4.
 - **S5** — A taker that finds another live holder waits, then exits 6. Observed by AC1, AC2 and AC11.
 - **S6** — With `RUN_CLAIMS` not `on` nothing changes. Where the ticket cannot be read or written, the lander
-  says so in one line and lands as today. A failed read never ends a wait for another holder. Observed by AC8.
+  says so in one line and lands as today. During a wait, a failed read does this only past the expiry of the
+  holder last seen. Observed by AC8.
 - **S7** — Where main moved under a live ticket, its holder is told which commits moved it. Observed by AC9.
 - **S8** — `push-main.sh --release --slug <slug>` drops that build's ticket and creates none. Observed by AC10.
 - **S9** — `--prepared` and `--carry` neither read nor write the ticket. Observed by AC7.
@@ -168,16 +173,22 @@ it sources the conf, so an inherited value decides nothing. Then it loops:
    fetch does not bring the tip the listing named, the ref is listed again, since a holder that drops its ticket
    between the two makes the fetch fail, and a waiter polls for that very moment. Only a listing that fails, or the
    same tip missing twice, is a failed read.
-2. A failed read takes S6's exit only while no live ticket of another holder was seen. Once one was seen, it is one
-   more poll: that holder counts as holding on, until a read answers or the wait ends at exit 6.
+2. A failed read takes S6's exit where no live ticket of another holder was seen. Where one was seen, the holder last
+   seen counts as holding on while the expiry read with it is ahead of now, so the failed read is one more poll. Past
+   that expiry a failed read takes S6's exit, as a failed first read does.
 3. A live ticket of another holder: print the holder, its expiry in UTC and the wait left, once and again when
-   either of the first two changes. Past the bound, return 6. Else sleep, from `2 s` doubling to `30 s` and never
-   past the bound, and loop.
+   either of the first two changes. Past the bound, return 6, and where the last read failed the line says so. Else
+   sleep, from `2 s` doubling to `30 s` and never past the bound, and loop.
 4. Otherwise mint the commit and push it under `--force-with-lease=<ref>:<tip read>`, an empty tip for none.
    The state is `renewed` where the ticket read was live and this holder's, else `took`. A take writes as `base` the
    default branch's tip that step 1 read. A renewal keeps the ticket's own, a missing one included.
-5. A push that fails is judged by a second read, never by its output. The tip is our commit: taken. The tip
-   moved: another taker won, so loop. The tip is unchanged, or that read fails: S6's exit.
+5. A push that fails is judged by a second read, never by its output. The tip is our commit: taken. The tip is
+   unchanged: S6's exit. The tip moved, or that read fails: loop, and steps 2 and 3 judge this read in place of a new
+   one. So the holder it found is recorded as seen, and its failure is one more poll, with its sleep, while the expiry
+   of a holder seen is ahead. With none seen, its failure takes S6's exit.
+
+A holder that dropped its ticket before the lost write still counts until its expiry where every read from the lost
+write's own on fails. Such a wait can end at exit 6 naming that holder.
 
 S6's exit prints `push-main: landing ticket — not taken: <why>; landing without one` and returns 0.
 
@@ -232,12 +243,13 @@ abandoned landing. It is 6 because DEPL-dShippedRelease-12 reserves 5.
 - `help/landing.md`
 - `help/README.md`
 - `memory/map/generated/symbols.json`, which the new shell functions move
-- `memory/project/shell-role.txt`, the rows of the lander and its suite, with this unit's two widen records
+- `memory/project/shell-role.txt`, the rows of the lander and its suite, with this unit's three widen records
 - `memory/gotchas/local-identity-written-to-a-published-ref.md`
 - `memory/gotchas/one-failed-poll-ends-a-bounded-wait.md`
 - `memory/gotchas/held-now-read-as-held-throughout.md`
+- `memory/gotchas/remembered-state-used-past-its-own-expiry.md`
 - `memory/gotchas/INDEX.md`
-- `memory/map/features/push-main.md`, which claims the three classes
+- `memory/map/features/push-main.md`, which claims the four classes
 - the rest of the regenerated codebase map
 
 The commits also hold the build's regenerated index, this unit's records and its prompts. The commit hook refuses a
@@ -323,13 +335,14 @@ prints. The builder drives it from a scratch script outside the tree.
 
 ## 7. Gates
 
-`push-main self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `record door fixtures` · `docs` · `help page commands` · `lexicon naming predicates`
+`push-main self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `record door fixtures` · `docs` · `help page commands` · `lexicon naming predicates` · `recall floor` · `recall floor arms`
 
 The builder runs no suite. `push-main self-test` is owed, and starts only on the owner's typed opt-in. Its leg
 keeps its declared ceiling. The suite exports `GOV_LANDING_TICKET_WAIT=0` at its top, so an arm that meets
-another holder fails at once instead of waiting three hours. The arms are the rows 64 to 86. They sit after case
+another holder fails at once instead of waiting three hours. The arms are the rows 64 to 91. They sit after case
 63, reuse `write_fence_fixture`, and copy the kits into clone B. Each is seen red on a lander copy with its break
-staged. The rows 76 to 86 answer the closing review, and `FLOOR_ASSERTIONS` rises by twenty-three in all.
+staged. The rows 76 to 86 answer the closing review's first round and the rows 87 to 91 its second.
+`FLOOR_ASSERTIONS` rises by twenty-eight in all, the last five of them to 181 (PINNED 2026-12-24).
 
 The arm of AC2 waits out no life, because a prepare on a loaded machine can take longer than the one AC2 sets. It
 checks that a take under a life of `40 s` writes an `until` that is `40 s` after `since`. Then it plants one live
@@ -349,6 +362,10 @@ New arm: tools/push-main.test.sh · covers none · row 81, `--force` in place of
 New arm: tools/push-main.test.sh · covers none · rows 82 and 83, the breach call of each path's race removed · FLOOR_ASSERTIONS +2
 New arm: tools/push-main.test.sh · covers none · row 84, the read before `already held` removed · FLOOR_ASSERTIONS +1
 New arm: tools/push-main.test.sh · covers none · row 85, the digits test and then the zero test removed, and row 86, a failed read in `--release` exiting 1 · FLOOR_ASSERTIONS +2
+New arm: tools/push-main.test.sh · covers none · row 87, the last holder's expiry not tested · FLOOR_ASSERTIONS +1
+New arm: tools/push-main.test.sh · covers none · row 88, the holder a lost write read not recorded, and row 89, a failed read inside the lost write ending the take · FLOOR_ASSERTIONS +2
+New arm: tools/push-main.test.sh · covers none · row 90, a second failed read ending the wait, then the exit-6 line silent on the failed read · FLOOR_ASSERTIONS +1
+New arm: tools/push-main.test.sh · covers none · row 91, the merge's first parent as the old tip where the ticket holds no `base` · FLOOR_ASSERTIONS +1
 
 ## 8. Open questions
 
@@ -388,6 +405,12 @@ New arm: tools/push-main.test.sh · covers none · row 85, the digits test and t
   2026-12-23-build-TOOL-aQueuedLanding-1-deviation-19,
   2026-12-23-build-TOOL-aQueuedLanding-1-deviation-20,
   2026-12-23-build-TOOL-aQueuedLanding-1-deviation-21.
+- rev-4 · 2026-12-24 · S6 · §4 · §7 · fold: a failed read counts the last holder only until that holder's own expiry, a
+  read that fails after a lost write is one more poll where a holder was seen, and the files touched and the arms take
+  in the second fix pass, per
+  2026-12-24-build-TOOL-aQueuedLanding-1-deviation-25,
+  2026-12-24-build-TOOL-aQueuedLanding-1-deviation-26,
+  2026-12-24-build-TOOL-aQueuedLanding-1-deviation-27.
 
 ## 10. Reuse audit
 

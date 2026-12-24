@@ -1,6 +1,6 @@
 # TOOL-aQueuedLanding-2 — an override of the bar files the reds it leaves as one ask of the overriding build
 
-**Status:** INPROGRESS · rev-2 · 2026-12-24 · node a · Tier-2 · base e0f261ed · streams tooling · order 1 · advances TOOL-aCountedHours-14
+**Status:** CLOSED · rev-3 · 2026-12-24 · node a · Tier-2 · base e0f261ed · streams tooling · order 1 · advances TOOL-aCountedHours-14
 
 <!-- gen:spec-records -->
 
@@ -28,6 +28,7 @@
 | [2026-12-23-prompt-TOOL-aQueuedLanding-2-4-builder.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-2-4-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aQueuedLanding-2-5-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-2-5-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aQueuedLanding-2-6-builder.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-2-6-builder.md) | log | — |
+| [2026-12-24-prompt-TOOL-aQueuedLanding-1-fold-2.md](../prompts/2026-12-24-prompt-TOOL-aQueuedLanding-1-fold-2.md) | research | TOOL-aQueuedLanding-1 |
 | [2026-12-24-prompt-TOOL-aQueuedLanding-1-fold.md](../prompts/2026-12-24-prompt-TOOL-aQueuedLanding-1-fold.md) | research | TOOL-aQueuedLanding-1 TOOL-aQueuedLanding-3 |
 | [2026-12-24-prompt-TOOL-aQueuedLanding-2-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aQueuedLanding-2-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aQueuedLanding-2-2-builder.md](../prompts/2026-12-24-prompt-TOOL-aQueuedLanding-2-2-builder.md) | log | — |
@@ -40,15 +41,17 @@
 
 A build that lands on an owner override leaves reds that nobody lists, and the next build pays for them. With this
 unit, `build_records.py new override` also files one ask in the overriding build's own `BACKLOG.md`. The ask names each
-red leg with its sha, and says so where no whole bar judged HEAD. The unit serves the second half of `TOOL-aCountedHours-14`.
+red leg with its sha, and says that the whole bar is owed where no whole bar judged HEAD or one that did was not green.
+The unit serves the second half of `TOOL-aCountedHours-14`.
 
 ## 2. Scope (IN)
 
 - **S1** — After an override of `practice.bar` or `practice.land` is written, the command files one ask that names the
   red legs of the gate ledger. Observed by AC1.
-- **S2** — Where no whole bar judged HEAD, the ask says that the whole bar is owed. Observed by AC2.
-- **S3** — A whole bar at HEAD that left no leg red files nothing and says so. An override of any other rule files
-  nothing and prints nothing more than today. Observed by AC3.
+- **S2** — Where no whole bar judged HEAD, or one that did was not green, the ask says that the whole bar is owed.
+  Observed by AC2.
+- **S3** — Where a whole bar judged HEAD, each one that did was green and no leg is red, nothing is filed and the line
+  says so. An override of any other rule files nothing and prints nothing more than today. Observed by AC3.
 - **S4** — The same override recorded twice at one HEAD files one ask. Observed by AC4.
 - **S5** — A filing that fails leaves the override record in place and the exit at 0, and is said in one line that
   carries the ask's text. Observed by AC5.
@@ -56,7 +59,8 @@ red leg with its sha, and says so where no whole bar judged HEAD. The unit serve
 - **S7** — One reader parses the ledger. `read_ledger_row` becomes a lookup in it and answers as before.
   Observed by AC7.
 - **S8** — `gov_record.py new ask` takes an optional `--keep <why>` and writes a `KEEP` row beside the `SEV` row. It
-  refuses a replay whose `SEV` or `KEEP` row the filed ask does not hold. Observed by AC1 and AC7.
+  refuses a replay whose `SEV` or `KEEP` row the filed ask does not hold, and names the filed row to edit or the row to
+  write. Observed by AC1 and AC7.
 - **S9** — `help/charter.md` and the kit's README describe the new behaviour. Observed by AC8.
 
 ## 3. Non-goals (OUT)
@@ -103,15 +107,19 @@ records are read by one function, `read_git_file`.
 
 - **Red** is a row whose status is neither `ok` nor `retried`, the test `derive_rerun` already makes. Both read
   `GREEN_STATUSES`.
-- **A whole bar judged HEAD** where `check_bar_judged` finds a row at HEAD that passes three tests. One row proves its own
-  leg alone, so where any test fails the whole bar is owed.
+- **A whole bar judged HEAD** where a row at HEAD passes three tests. One row proves its own leg alone, so a row that
+  fails any of them names no whole bar. `check_bar_judged` returns the verdicts of the bars so named, as a set.
   1. Its `full` is true. The runner writes that only under `GATE_FULL`, on a clean tree that did not move.
   2. Its run id opens with neither `pass-` nor `pay-`. Those two are the quick checks of a pass and a single paid leg. The
      runner's own constant is `tools/run-gates/pass_legs.py#PASS_RUN_PREFIX`, and the driver writes the other in
      `write_ledger_row`.
   3. The record of that run, `gate-run/<run>/verdict` beside the ledger, holds the verdict GREEN, RED or HOST and no
      `wall_breach`. A record the runner has swept is no proof.
-- **Not checked:** a leg that a whole bar held back, and a bar handed another manifest than this tree's.
+- **HEAD is clear**, and nothing is filed, only where that set is not empty, each verdict in it is GREEN and no row is
+  red. Under a RED or HOST verdict the whole bar is owed whatever the rows say. The ledger keeps one row for each leg, so
+  a RED bar can leave no red row: a later run wrote over it, or the leg's worker died and never wrote one.
+- **Not checked:** a leg that a whole bar held back, a bar handed another manifest than this tree's, and a bar at HEAD
+  whose rows were all written over, or whose run the wall cut, beside another that was GREEN.
 - **A row at another head is stale, and is still listed when it is red.** The ledger holds one row for each leg, so that
   row is the leg's last known answer. Its sha beside HEAD's shows the reader that it is stale.
 
@@ -130,6 +138,7 @@ has printed the `wrote` line, so the record is on disk and named before the fili
 | family | the unit id's first part |
 | text | `OWED REDS of the override of <rule> for <unit> at <HEAD sha8>.` |
 | then, where no whole bar judged HEAD | `No bar judged that commit, so the whole bar is owed.` |
+| or, where one that did was RED or HOST, a red leg listed or not | `A whole bar at that commit was not green, so the whole bar is owed.` |
 | then, where a leg is red | `Red at its newest ledger row: <leg> <status> at <sha8>, <leg> <status> at <sha8>` |
 | severity | `HIGH`, as the driver files an inherited red |
 | accept | `<command> at the landed tip or a descendant is green, and each leg named here reads ok` |
@@ -176,9 +185,15 @@ red at the next bar, which is the harm this build removes. The driver writes tha
 and `check_rows_added` expects it exactly where it was asked for. It is not in the content key, as the `SEV` row is not.
 
 So a second filing of a key compares those rows before it answers. It prints `exists` only where the filed ask's rows in
-that file hold the severity level and reason supplied and any `--keep`. Else it exits 2 and names the ask id and each row
-that was not written. An identical replay is still `exists`. A `SEV` or `KEEP` row that sits in another build's file is not
-seen, and reads as missing.
+that file hold the severity level and reason supplied and any `--keep`. Else it exits 2 and names the ask id and the way to
+write each row that is not held:
+
+- Where the ask has a row of the same class in that file, severity or status, that row is printed and the caller is told
+  to edit it to the new one. A second row of one class on one ask is verdict V4, a red of memory hygiene.
+- Only where the ask has none of that class is the caller told to write the row by hand.
+
+An identical replay is still `exists`. A `SEV` or `KEEP` row that sits in another build's file is not seen, and reads as
+missing.
 
 ### Inventory
 
@@ -227,8 +242,9 @@ stale map or index, and a class that no dossier claims.
 - observability — The line says what was filed, what was not, and how many rows did not read.
 - risks — A leg answered from the reuse cache writes no ledger row. Its old red is then still listed, and a bar answered
   wholly from the cache reads as no bar. Both ask for too much. A scoped run, a run on a dirty or moved tree, a bar its
-  wall cut and a bar whose run record is gone each ask for the whole bar. Two shapes can still ask for too little: a run
-  handed another manifest under `GATE_FULL`, and a leg that a whole bar held back. `check_bar_judged` says so.
+  wall cut, a bar whose run record is gone and a bar that was not green each ask for the whole bar. Three shapes can still
+  ask for too little: a run handed another manifest under `GATE_FULL`, a leg that a whole bar held back, and a bar at HEAD
+  whose rows were all written over or whose run the wall cut, beside another that was GREEN. `check_bar_judged` says so.
 - testing — A fixture plant in scratch repositories, each with a scratch remote. The suite runs at the close.
 - migration — N/A: no stored shape changes, and `KEEP` is a row the backlog already reads.
 - user docs — `help/charter.md`, the section on a conflict between the charter and a live instruction.
@@ -246,8 +262,10 @@ for each case, and SKIP where a kit the command needs does not resolve.
   Red when: only the first red leg is read, or the `KEEP` row is not written.
 - **AC2** — When `--rule practice.bar` runs with no ledger, with a green bar at HEAD's parent alone, and with only `pass-`
   and `pay-` rows at HEAD, each ask says `the whole bar is owed`. With a red leg at the parent, it also names that leg
-  with the parent's sha. `--rule practice.land` with no ledger files the same ask.
-  Red when: any row at HEAD counts as a bar, or a stale red is dropped.
+  with the parent's sha. `--rule practice.land` with no ledger files the same ask. With a whole bar at HEAD whose record
+  is RED, the ask says that the bar was not green and that the whole bar is owed, with a red row left in the ledger or
+  with none.
+  Red when: any row at HEAD counts as a bar, a RED bar counts as a green one, or a stale red is dropped.
 - **AC3** — When `--rule practice.bar` runs over a ledger whose whole bar at HEAD is green, no `BACKLOG.md` exists and the line
   reads `none`. When `--rule practice.verify` runs with no ledger, no `BACKLOG.md` exists and no `owed reds` line is printed.
   Red when: the rule or the green ledger is not asked.
@@ -264,23 +282,25 @@ for each case, and SKIP where a kit the command needs does not resolve.
   figure: the count of legs is DERIVED from the manifest when the plant runs. Where the manifest is absent, as in an
   adopter's tree, the case plants 300 names of its own.
 - **AC7** — When `build_records.py --fixture` runs with `--plant red-fix-rerun`, `--plant red-fix-seen` and
-  `--plant ask-door`, each prints its PASS line. `ask-door` prints 23 cases, three of them a replay that is refused
-  because the filed ask lacks a row it supplies. `--plant override-reds` prints 19 cases.
-  Red when: the shared reader changes an answer, the ask door expects a `KEEP` row nobody asked for, or a replay whose
-  row was dropped reads `exists`.
-  figure: both counts are PINNED 2026-12-23, and the suite asserts each.
+  `--plant ask-door`, each prints its PASS line. `ask-door` prints 25 cases, five of them a replay that is refused
+  because the filed ask lacks a row it supplies. Each of the five applies the printed remedy and parses the backlog again.
+  `--plant override-reds` prints 24 cases.
+  Red when: the shared reader changes an answer, the ask door expects a `KEEP` row nobody asked for, a replay whose
+  row was dropped reads `exists`, or a printed remedy leaves two rows of one class.
+  figure: both counts are PINNED 2026-12-24, and the suite asserts each.
 - **AC8** — When `grep -n "owed reds" help/charter.md` and `grep -n -e "--keep" tools/memory-tree/README.md` run, each
   prints a line.
   Red when: the page still says that an override writes the record alone.
 
 ## 7. Gates
 
-No pass runs a suite. The memory-hygiene self-test is owed at the close, and the bar runs once, at the end.
+No pass runs a suite. The memory-hygiene self-test is owed at the close, and the bar runs once, at the end. The cases that
+the second fix pass added run inside the two arms below, so the suite's floor stays at 929 (PINNED 2026-12-24).
 
 `memory hygiene` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `writing practice (records and units)` · `help page commands` · `record door fixtures` · `policy fixtures` · `recall floor` · `recall floor arms`
 
-New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC1 AC2 AC3 AC4 AC5 AC6 · one call of the plant `override-reds`, its PASS line with 19 cases hit and no FAIL line, or its SKIP counted; staged by the call of `write_owed_ask` cut from `main` · FLOOR_ASSERTIONS up by 2
-New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC7 · the `ask-door` plant's PASS line, now with 23 cases; staged by the ask door from before the row comparison · none
+New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC1 AC2 AC3 AC4 AC5 AC6 · one call of the plant `override-reds`, its PASS line with 24 cases hit and no FAIL line, or its SKIP counted; staged by the call of `write_owed_ask` cut from `main` · FLOOR_ASSERTIONS up by 2
+New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC7 · the `ask-door` plant's PASS line, now with 25 cases; staged by the ask door from before the row comparison · none
 
 ## 8. Open questions
 
@@ -305,6 +325,11 @@ New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC7 · the `as
   2026-12-23-build-TOOL-aQueuedLanding-2-deviation-15,
   2026-12-23-build-TOOL-aQueuedLanding-2-deviation-16,
   2026-12-23-build-TOOL-aQueuedLanding-2-deviation-17.
+- rev-3 · 2026-12-24 · §1 · S2 · S3 · S8 · §4 · §5 · AC2 · AC7 · §7 · fold: a whole bar at HEAD that was not green owes
+  the whole bar, a refused replay names the filed row to edit, and the case counts are the built ones, per
+  2026-12-24-build-TOOL-aQueuedLanding-2-deviation-22,
+  2026-12-24-build-TOOL-aQueuedLanding-2-deviation-23,
+  2026-12-24-build-TOOL-aQueuedLanding-2-deviation-24.
 
 ## 10. Reuse audit
 

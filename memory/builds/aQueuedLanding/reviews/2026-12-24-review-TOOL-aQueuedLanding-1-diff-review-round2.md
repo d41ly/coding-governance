@@ -123,7 +123,7 @@ The finder's proposal, returning the verdict of the one run that was accepted, c
 
 **What is wrong:** This is new in the repair of round 1 item M2. Once another holder has been seen, every failed read sets the ticket live and restores the last-seen holder and expiry. It never compares that expiry with the present time.
 
-**Consequence:** A lander that already knows the ticket has expired goes on waiting, then exits 6 and says the dead ticket still `holds it`. A skeptic ran the extracted function with 3 s left on the ticket and a 12 s wait: it was refused 9 s after the expiry. With the defaults, a holder with one minute left can cost up to three hours. The attended no-flag path calls the same function. It needs reads that keep failing from the expiry to the end of the wait. The wait is bounded, Ctrl-C ends it, a second run recovers and nothing wrong is pushed, hence MEDIUM. It need not stop the landing.
+**Consequence:** A lander that already knows the ticket has expired goes on waiting, then exits 6 and says the dead ticket still `holds it`. A skeptic ran the extracted function with 3 s left on the ticket and a 12 s wait: it was refused 9 s after the expiry (PINNED, 2026-12-24). With the defaults, a holder with one minute left can cost up to three hours. The attended no-flag path calls the same function. It needs reads that keep failing from the expiry to the end of the wait. The wait is bounded, Ctrl-C ends it, a second run recovers and nothing wrong is pushed, hence MEDIUM. It need not stop the landing.
 
 **Fix (judged SOUND by the skeptic):** Count a failed poll as live only while the last-seen expiry is ahead of now:
 
