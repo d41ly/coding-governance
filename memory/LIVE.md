@@ -4,7 +4,7 @@
 Derived, never authored: a build leaves this file when every one of its units reaches a
 terminal status. Nothing here is edited by hand.
 
-Dormant: no record dated within 21 days of 2026-12-24, the newest record date in this tree (dSteadyBar).
+Dormant: no record dated within 21 days of 2026-12-24, the newest record date in this tree (dLinkedLibrary).
 
 Landed-unclosed: the build's non-terminal units whose id tracked product source cites, by drift-audit's non_terminal_specs_cited_by_product_source join. A candidate to close, not a verdict.
 
@@ -24,6 +24,7 @@ Landed-unclosed: the build's non-terminal units whose id tracked product source 
 | [dSettledAccounts](builds/dSettledAccounts/README.md) | OPEN | d | 2026-12-23 | deployer+playbook+tooling | 0 | 2026-12-23 | active | 0 |
 | [dShippedRelease](builds/dShippedRelease/README.md) | DEFERRED | d | 2026-10-21 | deployer | 145 | 2026-12-04 | active | 0 |
 | [dTendedCadence](builds/dTendedCadence/README.md) | DEFERRED | d | 2026-10-21 | tooling | 74 | 2026-12-04 | active | 0 |
+| [dTimedGlance](builds/dTimedGlance/README.md) | OPEN | d | 2026-12-24 | tooling | 1 | 2026-12-24 | active | 0 |
 | [dTotalRecall](builds/dTotalRecall/README.md) | DEFERRED | d | 2026-10-21 | tooling | 128 | 2026-12-04 | active | 0 |
 | [dWitnessedBar](builds/dWitnessedBar/README.md) | DEFERRED | d | 2026-10-21 | tooling | 119 | 2026-12-13 | active | 0 |
 | [aBatchedLintel](builds/aBatchedLintel/README.md) | INPROGRESS | a | 2026-08-03 | tooling | 2 | 2026-08-08 | dormant | 1 |

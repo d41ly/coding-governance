@@ -1,0 +1,78 @@
+---
+slug: dTimedGlance
+slug-grammar: words=1-3 style=humorous date=none
+opened: 2026-12-24
+ids: TOOL-dTimedGlance-1
+status: OPEN
+authorized-by: slug
+asks: TOOL-dLinkedLibrary-133
+caused-by: fd3aa413-1249-4828-9aa9-a640ae3b569f
+---
+
+# dTimedGlance — the runner's other process-table reads get the census's bound, and an unanswered one reads unknown
+
+## The problem this build exists to solve
+Units 10 and 12 of dSteadyBar bounded the census read in `measure_foreign`, and `tools/run-gates/run-gates.sh` still starts `ps` with no bound in four other places: `remove_descendants`, `scan_group`, `check_residue_gone` and the start-up `ps -W` lookup. A `ps` that never answers, as on node a since 2026-12-15, hangs each of them and so the bar. A bound alone would trade the hang for a wrong answer: today a failed read becomes an empty table, which says nothing is running. The ask is TOOL-dLinkedLibrary-133.
+
+## Expected improvements
+- A hung `ps` costs the reap, the retry verdict and the start of a bar one bounded read each, never the bar.
+- An unanswered read is reported as unknown, so a reap never claims it cleared a tree it could not see, and a leg never reads HOST beside processes nobody counted.
+- One helper owns the bound, so the next `ps` read in the runner has a seam to call.
+
+## Detriments if this is not built
+- One wedged process table still stalls every bar on its host, at a breach, at a retry or at start-up.
+- The census is safe while the reap beside it is not, and the next reader copies whichever it sees first.
+
+## Build-level rules
+- One unit, Tier 2 (a shipped kit edit).
+- Built on dSteadyBar's prepared landing `3ee136935d`, not on main (owner, 2026-12-24). It cannot land before that build does.
+- No spec audit is declared: one unit, and the owner's go named none.
+- M2 at `3ee136935d`: unit 1 MISSING.
+- The build edits `tools/run-gates/run-gates.sh`, so its red attribution reads every red OWN; the landing is the owner's (manifest correction 2026-11-08).
+- No slow suite runs without the owner's typed `slow suites:`; an arm is verified by a hermetic probe built from its suite's own setup, and the suite run is warned owed.
+
+## Parked decisions
+
+none
+
+<!-- roster:units -->
+
+| # | Unit | Status | Mechanism |
+|---|---|---|---|
+| 1 | `TOOL-dTimedGlance-1` | MISSING | one bounded process-table read that five callers share, and an unanswered read that each reports as unknown (closes TOOL-dLinkedLibrary-133) |
+<!-- /roster:units -->
+
+<!-- gen:build-index -->
+**Build status:** OPEN · 0 unit(s) · node d · opened 2026-12-24 · streams tooling
+ids TOOL-dTimedGlance-1
+
+<!-- gen:build-units -->
+*No spec under this build carries a status header; the status above is declared in the front matter.*
+<!-- /gen:build-units -->
+
+Records: 1 bound to this build, across 1 record folder(s).
+
+Ids no record names: none — every unit id is named by a record.
+
+Ids no `spec-audit` record has ever named: none — every unit id has one.
+
+Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+<!-- /gen:build-index -->
+
+<!-- gen:build-order -->
+
+*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+<!-- /gen:build-order -->
+
+<!-- gen:build-edges -->
+
+*This build declares no parent and no build declares it as one.*
+<!-- /gen:build-edges -->
+
+<!-- gen:build-routes -->
+
+| Purpose | Read |
+|---|---|
+| briefs | `2026-12-24-prompt-TOOL-dTimedGlance-1-brief.md` |
+| card ref | `refs/gov/builds/dTimedGlance/card` |
+<!-- /gen:build-routes -->
