@@ -3531,9 +3531,9 @@ o=$(run_wf "${OC_CT/'"specPath":"s1"'/'"specPath":"s9"'}" '{}' "$C")
 has    "BR13 AC5 a facts cut from another spec throws naming both specs" "$o" "the spec s1, and this call names the brief b1 and the spec s9"
 hasnt_ "BR13 AC5 ...before any spawn" "$o" "agent:"
 # ---- TOOL-dFreeFlow-2 AC2-AC5: `divergence` SELECTS THE TYPED BUILDER'S RULE. Under proceed-recorded the
-# ---- prompt orders the record-and-build rule and not the hand-back; under hand-back the prompt, the schema
-# ---- and the spawn options are the base harness's, blob 763faf6e, byte for byte, the text
-# ---- TOOL-dWellOiledMachine-972 left before the divergence rule joined it; a typed call with no
+# ---- prompt orders the record-and-build rule and not the hand-back; under hand-back it carries the hand-back
+# ---- and no record order, and its schema asks for no `deviations` (the byte comparison with blob 763faf6e went
+# ---- when TOOL-dFurnishedOrders-4 retired the `checklist` key that blob requires); a typed call with no
 # ---- value, an unknown value and an untyped call with one each throw before any spawn; and the return's
 # ---- `deviations` holds only the unit's own record paths in its own build. Against the typed branch with
 # ---- the base sentence restored, AC2's hand-back row reds; each refusal cut, its AC4 rows; the shape test
@@ -3547,21 +3547,17 @@ for _n in 'gov_record.py new deviation' 'spec-to-code' 'builder discovery' 'usag
 done
 hasnt_ "FF2 AC2 ...and not the hand-back sentence" "$_p" "The caller has the spec revised by the spec-writer role and dispatches this unit again"
 has    "FF2 AC2 ...and the log names the value" "$o" "log:unit A-tBFix-1: divergence proceed-recorded — build.divergence"
-_ff2b=$(mktemp); git -C "$ROOT" cat-file -p 763faf6e4244cd3295c724076fc75358601a125e > "$_ff2b" 2>/dev/null
 _ff2n=${OC_CT/'"divergence":"hand-back",'/}
-o=$(run_wf "$OC_CT" '{}' "$C"); _b=$(run_wf "$_ff2n" '{}' "$_ff2b")
-has    "FF2 AC3 the base harness 763faf6e is read and spawns" "$(printf '%s\n' "$_b" | grep '^prompt:')" "\`This\` stage runs as the gov-builder agent type"
-same   "FF2 AC3 hand-back: the prompt is the base harness's, byte for byte" "$(printf '%s\n' "$o" | grep '^promptjson:')" "$(printf '%s\n' "$_b" | grep '^promptjson:')"
-# the schema reached through the strict double: a return lacking `deviations` survives under both
+_p=$(run_wf "$OC_CT" '{}' "$C" | grep '^prompt:')
+has    "FF2 AC3 hand-back: the typed prompt carries the hand-back sentence" "$_p" "The caller has the spec revised by the spec-writer role and dispatches this unit again"
+hasnt_ "FF2 AC3 ...and orders no deviation record" "$_p" "gov_record.py new deviation"
+# the schema reached through the strict double: a return lacking `deviations` survives under hand-back
 _ff2r='{"build":{"committed":true,"sha":"abc1234","why":"","summary":"s"}}'
-same   "FF2 AC3 ...and so are the spawn options and the schema the return is shaped by" \
-  "$(RUN_WF_SCHEMA=strict run_wf "$OC_CT" "$_ff2r" "$C" | grep -E '^(type|effort|isolation):|^RESULT')" \
-  "$(RUN_WF_SCHEMA=strict run_wf "$_ff2n" "$_ff2r" "$_ff2b" | grep -E '^(type|effort|isolation):|^RESULT')"
+has    "FF2 AC3 ...and a return lacking \`deviations\` passes the hand-back schema" \
+  "$(RUN_WF_SCHEMA=strict run_wf "$OC_CT" "$_ff2r" "$C" | grep '^RESULT')" '"committed":true,"sha":"abc1234"'
 _ff2pb='"slug":"tBFix","passBase":"abc1234","writes":"P1",'
-same   "FF2 AC3 ...and with passBase, prompt and options too" \
-  "$(run_wf "${OC_CT/'"slug":"tBFix",'/$_ff2pb}" '{}' "$C" | grep -E '^(promptjson|type|isolation):')" \
-  "$(run_wf "${_ff2n/'"slug":"tBFix",'/$_ff2pb}" '{}' "$_ff2b" | grep -E '^(promptjson|type|isolation):')"
-rm -f "$_ff2b"
+has    "FF2 AC3 ...and with passBase the hand-back write rule stands" \
+  "$(run_wf "${OC_CT/'"slug":"tBFix",'/$_ff2pb}" '{}' "$C" | grep '^prompt:')" "Write no path outside it. Where you need one, stop"
 # TOOL-dFreeFlow-14 AC15 - the passBase paragraph's proceed-recorded value, the row the hand-back one above
 # lacked a twin of: the prompt admits the unit's own deviation records under the fixture build's build/
 # folder. RED with the ternary collapsed to the hand-back text.
