@@ -405,6 +405,7 @@ import json
 import os
 import pathlib
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -795,18 +796,65 @@ def resolve_bash():
     return scan_bash()[0] or None
 
 
-def resolve_kickoff_checker(root):
-    """The kickoff checker: through the inline kit resolver from this tool root, else the ONE file of
-    that name the repository tracks — gov homes that kit under `skills/`, which no probe walks to,
-    and keeps no receipt. None when neither answers, or the index names two."""
+def resolve_kickoff_checker(root, kit_dir=None):
+    """The kickoff checker: through the inline kit resolver from the tool root of `kit_dir`, this kit where
+    none is given, else the ONE file of that name the repository tracks — gov homes that kit under
+    `skills/`, which no probe walks to, and keeps no receipt. None when neither answers, or the index names
+    two. `check_roles.py`'s R18 passes the kit it grades (TOOL-dTwinnedHeads-1 S5)."""
+    kit_dir = KIT_DIR if kit_dir is None else pathlib.Path(kit_dir)   # KIT_DIR at call time: the arms rebind it
     try:
-        return lib.resolve_kit_dir(KICKOFF_HOME, KICKOFF_CHECKER, KIT_DIR.parent) / KICKOFF_CHECKER
+        return lib.resolve_kit_dir(KICKOFF_HOME, KICKOFF_CHECKER, kit_dir.parent) / KICKOFF_CHECKER
     except LookupError:
         pass
     r = subprocess.run(["git", "-C", str(root), "ls-files", "--", KICKOFF_CHECKER, "*/" + KICKOFF_CHECKER],
                        capture_output=True, encoding="utf-8")
     hits = [ln for ln in r.stdout.splitlines() if ln.strip()] if r.returncode == 0 else []
     return root / hits[0] if len(hits) == 1 and (root / hits[0]).is_file() else None
+
+
+# >>> run_tree_kill_py -- canonical copy: run_tree_kill.py in the gov lib dir (byte-identical; gated)
+def run_tree_kill(proc):
+    """Kill a timed-out child and what it started, then reap it: `taskkill /T` on Windows, the child's
+    own process group on POSIX. Each step is best-effort, because the child may already be gone."""
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=30)
+        else:
+            os.killpg(proc.pid, signal.SIGKILL)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        proc.kill()
+    except OSError:
+        pass
+    try:
+        proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        pass
+# <<< run_tree_kill_py
+
+
+def run_kickoff_checker(root, bash, checker, *argv):
+    """The finished run of the kickoff checker `checker` with `argv`, under `bash` in `root`, stdin closed: a
+    `CompletedProcess` whose `stdout` and `stderr` are text with every line end folded to LF. OSError where it
+    does not start; past `CHECKER_BOUND_S`, read at call time, `run_tree_kill` ends it and TimeoutExpired is
+    raised (TOOL-dTwinnedHeads-2 S1, S2). Its output goes to files and no pipe, since a process it started would
+    hold a pipe open past the bound. The kill does not reach a process an MSYS bash forked, which runs on until
+    it ends by itself; a file it still holds blocks nobody."""
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        proc = subprocess.Popen([bash, str(checker), *argv], cwd=root, stdin=subprocess.DEVNULL, stdout=out,
+                                stderr=err, **({} if os.name == "nt" else {"start_new_session": True}))
+        try:
+            code = proc.wait(timeout=CHECKER_BOUND_S)
+        except subprocess.TimeoutExpired:
+            run_tree_kill(proc)
+            raise
+        said = []
+        for sink in (out, err):
+            sink.seek(0)
+            said.append(sink.read().decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n"))
+    return subprocess.CompletedProcess(proc.args, code, *said)
 
 
 def resolve_card_path(root, card_arg):
@@ -823,9 +871,7 @@ def resolve_card_path(root, card_arg):
     if checker is None or bash is None:
         return None, "no %s resolved to locate the card" % ("kickoff checker" if checker is None else "bash")
     try:
-        r = subprocess.run([bash, str(checker), "--card", "--path", "--session", sid], cwd=root,
-                           stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8",
-                           errors="replace", timeout=CHECKER_BOUND_S)
+        r = run_kickoff_checker(root, bash, checker, "--card", "--path", "--session", sid)
     except (OSError, subprocess.TimeoutExpired) as e:
         return None, "the kickoff checker's --card --path did not answer: %s" % e
     out = r.stdout.strip()
@@ -1466,8 +1512,7 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
             raise lib.RolesError("task: — no %s resolved to read the card labels from --task-skeleton"
                                  % ("kickoff checker" if checker is None else "bash"))
         try:
-            r = subprocess.run([bash, str(checker), "--task-skeleton"], cwd=root, stdin=subprocess.DEVNULL,
-                               capture_output=True, encoding="utf-8", errors="replace", timeout=CHECKER_BOUND_S)
+            r = run_kickoff_checker(root, bash, checker, "--task-skeleton")
         except (OSError, subprocess.TimeoutExpired) as e:
             raise lib.RolesError("task: — the kickoff checker %s --task-skeleton did not answer: %s"
                                  % (checker.as_posix(), e))

@@ -7953,6 +7953,16 @@
       "file": "tools/playbook/code_enrich.py"
     },
     {
+      "id": "check_brief_heads",
+      "kind": "function",
+      "file": "tools/roles/check_roles.py"
+    },
+    {
+      "id": "check_brief_heads_arm",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
+    },
+    {
       "id": "check_brief_items",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -53638,6 +53648,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "run_kickoff_checker",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "run_kill",
       "kind": "function",
       "file": "tools/process-monitor/reap.py"
@@ -57246,6 +57261,11 @@
       "id": "run_tree_kill",
       "kind": "function",
       "file": "tools/memory-tree/gotchas.py"
+    },
+    {
+      "id": "run_tree_kill",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "run_tree_kill",
