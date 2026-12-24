@@ -281,6 +281,8 @@ refuse_wrong_shell() {
 }
 # <<< refuse_wrong_shell
 refuse_wrong_shell || exit 2
+# The sibling kits' files a driver copy's reads load, put beside it by one helper (TOOL-dRedeemedHarness-1).
+. "$HERE/fixture-kits.sh"
 _rkd_py=$(resolve_python) || { echo "FAIL no usable python, so the sibling kits cannot be resolved"; exit 2; }
 # THE HEALTH LOG is the journal's `health` producer (TOOL-dWellOiledMachine-34 S8), so its lines are read
 # through the runtime kit's read verb and never by TAB position or at the old home (§8 F6):
@@ -2656,27 +2658,47 @@ hit "$_sw_body" "SPEC_FOLD_CUTOFF is declared as"
 same "AC8 the loader never calls the switch reader" "$(grep -c read_spec_audit_switch <<<"$_sw_body")" "0"
 same "AC8 each of the three keys reaches get as a literal" "$(grep -c 'policy.py" get review.spec-audit\.' "$SCRIPT")" "3"
 
+# ---- TOOL-dRedeemedHarness-1: THE FIXTURE SEEDER every driver copy below stands on. A home it declares no
+# ---- read for is refused before anything is written; a module a kit gains reaches the derived list with no
+# ---- edit to the helper; and a copy that cannot answer the read it was derived from is refused naming its
+# ---- home. The failing cases, owed at the close: the home test cut, a typed list, and the copy's read cut.
+_fx_d=$(mktemp -d); git init -q "$_fx_d"; mkdir "$_fx_d/kit" "$_fx_d/t"
+out=$(seed_fixture_kits "$_fx_d/t/u" memory-tree playbook 2>&1); rc=$?
+same "fixture-kits: a home with no declared read exits 1" "$rc" "1"
+same "fixture-kits: the refusal is one line naming the home" "$out" "FAIL fixture-kits: playbook: no read of this home is declared, so only --whole copies it"
+same "fixture-kits: a refused home leaves nothing copied" "$(ls -A "$_fx_d/t")" ""
+cp "$HERE/../$MT_KIT/"*.py "$_fx_d/kit/"
+printf 'X = 1\n' > "$_fx_d/kit/fxk_probe.py"; printf '\nload_sibling("fxk_probe")\n' >> "$_fx_d/kit/id_grammar.py"
+hit "$(derive_kit_files "$_rkd_py" "$_fx_d/kit" memory-tree)" "fxk_probe.py"
+rm "$_fx_d/kit/tree_lib.py"; out=$(derive_kit_files "$_rkd_py" "$_fx_d/kit" memory-tree 2>&1); rc=$?
+same "fixture-kits: the read of a copy that lost a module exits 1" "$rc" "1"
+hit "$out" "FAIL fixture-kits: memory-tree: the read of "
+# ...and the seeding makes that read of its own copy: a package planted at the destination shadows the module
+# copied beside it, so the source answers and the copy cannot.
+mkdir -p "$_fx_d/t/memory-tree/tree_lib"; printf 'raise ImportError("planted")\n' > "$_fx_d/t/memory-tree/tree_lib/__init__.py"
+out=$(_FXK_LIST=(); seed_fixture_kits "$_fx_d/t/u" memory-tree 2>&1); rc=$?
+same "fixture-kits: a copy that does not answer is not seeded" "$rc ${out##*: }" "1 planted"
+rm -rf "$_fx_d"
+
 # ---- TOOL-dFoldedAudit-7 AC1 to AC5 and AC10: THE SPEC-AUDIT SWITCHES' READER, each case over a
 # ---- repository of its own, because the policy reader takes the landed revision and this suite's tree
 # ---- has a remote: with none, it reads the local `main`. The driver runs from a COPY, beside a copy of
 # ---- the policy kit or beside nothing, sitting at the <home> its resolver asks for, held once so no
-# ---- line spells a kit path. The fixture holds budgets.py because `validate` imports it whenever a
-# ---- policy file is committed. The reader's stderr lands in a file, so stdout is the answer alone.
+# ---- line spells a kit path. The files of each kit are `seed_fixture_kits`'s. The reader's stderr lands
+# ---- in a file, so stdout is the answer alone.
 # ---- The probe clears the ambient ladder, because a push's bar can carry GOV_REMOTE and a fixture with
 # ---- no remote refuses that name on every read: 16 of these arms red on it, observed on a scratch copy.
 _sw_home=policy
 _sw_rel=$(resolve_kit_dir "$_rkd_py" "$_sw_home" policy.py "$HERE" 2>/dev/null) || _sw_rel=""
 _sw_tmp=$(mktemp -d)
 write_switch_fixture() { # dir · 1 for the policy kit beside the driver, 0 for none · the policy file's text, or nothing
-  mkdir -p "$1/u"
+  mkdir -p "$1/u"; git init -q -b main "$1" || exit 2
   cp "$HERE/unattended.sh" "$HERE/lib-unattended.sh" "$1/u/"
   printf 'MEMORY_ROOT=memory\n' > "$1/.unattended.conf"
-  if [ "$2" = 1 ]; then
-    mkdir -p "$1/$_sw_home"
-    cp "$_sw_src/policy.py" "$_sw_src/budgets.py" "$_sw_src/catalogue.toml" "$1/$_sw_home/"
-  fi
+  if [ "$2" = 1 ]; then seed_fixture_kits "$1/u" memory-tree "$_sw_home" || exit 2
+  else seed_fixture_kits "$1/u" memory-tree || exit 2; fi
   if [ -n "$3" ]; then mkdir -p "$1/.governance"; printf '%s' "$3" > "$1/.governance/policy.toml"; fi
-  ( cd "$1" && git init -q -b main . && git config user.email t@t.test && git config user.name t \
+  ( cd "$1" && git config user.email t@t.test && git config user.name t \
     && git config core.autocrlf false && git add -A >/dev/null && git commit -q -m fixture --no-verify )
 }
 run_switch_probe() { # fixture · switch -> the reader's stdout and status, its stderr in $_sw_tmp/err
@@ -2702,7 +2724,6 @@ if [ -z "$_sw_rel" ]; then
   n=$((n+24))   # COUNTED EITHER WAY, so the floor grades this suite and not which kits sit beside it
   echo "  SKIP the spec-audit switch arms over a policy kit: no policy kit resolves beside this one, so nothing answers them; their 24 assertions are counted, not run"
 else
-  _sw_src="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/$_sw_rel"
   # AC1 and AC5: with no policy file the reader answers the catalogue's defaults, and those are the
   # constants an install with no policy kit answers. A gate over the two, because the driver repeats them.
   write_switch_fixture "$_sw_tmp/k" 1 ""
@@ -8108,13 +8129,10 @@ STC="$HERE/../check-spec-tokens.py"
 if [ -f "$STC" ]; then
   mkdir -p "./${PFX}" memory/project
   cp "$STC" ${PFX}check-spec-tokens.py
-  # The checker's spec filename date is the memory-tree kit's one pattern (TOOL-dTrueNorth-16 S32), so
-  # its design_lib.py and the tree_lib.py that imports sit beside it, where the checker loads them,
-  # and so does the ledger factory its waiver registry is read through, with the two modules that
-  # imports (TOOL-dWitnessedBar-16).
-  mkdir -p "./${PFX}memory-tree"
-  cp "$HERE/../$MT_KIT/design_lib.py" "$HERE/../$MT_KIT/tree_lib.py" "$HERE/../$MT_KIT/legacy_ledger.py" \
-    "$HERE/../$MT_KIT/backlog.py" "$HERE/../$MT_KIT/coverage_join.py" "./${PFX}memory-tree/"
+  # The checker's spec filename date is the memory-tree kit's one pattern (TOOL-dTrueNorth-16 S32), and its
+  # waiver registry is read through that kit's ledger factory (TOOL-dWitnessedBar-16), so the kit's files sit
+  # beside it, where the checker loads them.
+  seed_fixture_kits "./$KIT_REL" memory-tree || exit 2
   printf '[{"name":"g"}]\n' > ${PFX}gate-legs.json
   printf '# waivers\n' > memory/project/spec-token-waivers.txt
   printf 'SPEC_DIRECT_CUTOFF="2026-08-01"\n' > .memory-tree.conf
@@ -8505,7 +8523,7 @@ if [ -f "$STC" ]; then
   sed -i '/^SPEC_TOKENS_CLI=/d' .unattended.conf
   git mv memory/builds/tRun/spec/2026-08-20-spec-ARCH-tRun-1.md memory/builds/tRun/spec/one.md
   rm -f ${PFX}check-spec-tokens.py ${PFX}stub-tokens.py ${PFX}gate-legs.json memory/project/spec-token-waivers.txt .memory-tree.conf
-  rm -rf "./${PFX}memory-tree"
+  rm -rf "./${PFX}memory-tree" "./$KIT_REL"
 elif [ -n "$GOVKIT_DIR" ] && [ -f "$GOVKIT_DIR/registry.toml" ]; then
   # A KIT SOURCE, whose govkit registry sits beside this kit: there the checker belongs, and losing
   # it is a real red. This suite is not a leg in the bar's manifest, so no assertion floor would.
@@ -9398,7 +9416,7 @@ git update-ref refs/remotes/origin/main "$BASE"
 _fk_home=roles; _fk_c=$(mktemp -d); git init -q "$_fk_c"; mkdir -p "$_fk_c/u" "$_fk_c/$_fk_home"
 cp "$HERE/unattended.sh" "$HERE/lib-unattended.sh" "$_fk_c/u/"
 # ...and its memory-tree kit, whose slug grammar every verb below reads first (TOOL-dFurnishedOrders-27)
-mkdir "$_fk_c/$MT_KIT"; cp "$HERE/../$MT_KIT/"*.py "$_fk_c/$MT_KIT/"
+seed_fixture_kits "$_fk_c/u" memory-tree || exit 2
 run_stub_dispatch() { # the stub reader's one line of Python, or nothing for no roles kit -> the copy's output
   if [ -n "${1:-}" ]; then printf '%s\n' "$1" > "$_fk_c/$_fk_home/handoff.py"; else rm -f "$_fk_c/$_fk_home/handoff.py"; fi
   run_main_at_head bash "$_fk_c/u/unattended.sh" --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh 2>&1
@@ -10091,6 +10109,7 @@ write_rc_tree "$RC2" none
 miss "$(run --recommend tRun --stage build)" "--trigger tRun"
 # ...AC7: a driver copy with no policy kit beside it refuses through the relay, naming the kit
 _rc_kc=$(mktemp -d); mkdir -p "$_rc_kc/u"; cp "$HERE/unattended.sh" "$HERE/lib-unattended.sh" "$_rc_kc/u/"
+seed_fixture_kits "$_rc_kc/u" memory-tree || exit 2
 out=$(bash "$_rc_kc/u/unattended.sh" --recommend tRun --stage design 2>&1); rc=$?
 same "AC7 a copy with no policy kit exits 1" "$rc" "1"
 hit "$out" "--recommend wrote no record, because the policy reader or the record factory refused or a kit did not resolve: the policy kit does not resolve"
@@ -10389,7 +10408,7 @@ REAL_ROOT=${HERE%/"$KIT_REL"}
 printf 'b\n' > ${PFX}stray.sh; git add -A >/dev/null
 printf 'ARCH-tRun-1 builds its lane\n\nPass: ARCH-tRun-1\n' > "$CCM"
 # the hook finds the kit inside the tree it runs in; the fixture runs the real driver from outside it
-_cckit=""; [ -e "./$KIT_REL/unattended.sh" ] || { mkdir -p "./$KIT_REL" && cp "$HERE"/*.sh "./$KIT_REL/"; _cckit=1; }
+_cckit=""; [ -e "./$KIT_REL/unattended.sh" ] || { mkdir -p "./$KIT_REL" && cp "$HERE"/*.sh "./$KIT_REL/"; seed_fixture_kits "./$KIT_REL" memory-tree || exit 2; _cckit=1; }
 out=$(bash "$REAL_ROOT/.githooks/commit-msg" "$CCM" 2>&1); rc=$?
 same "the commit-msg hook blocks an undeclared staged path with no MERGE_HEAD, exit code" "$rc" "1"
 hit  "$out" "pass ARCH-tRun-1 stages paths outside the set it declared before dispatch"
@@ -10398,7 +10417,7 @@ out=$(bash "$REAL_ROOT/.githooks/commit-msg" "$CCM" 2>&1); rc=$?
 same "the commit-msg hook lets a commit through when no run is bound, exit code" "$rc" "0"
 git checkout -q unit; git branch -q -D cc-hook-unbound
 # closing review r2, L4: a conf with no kit beside it is announced, and the commit goes through
-[ -z "$_cckit" ] || rm -rf "./$KIT_REL"
+[ -z "$_cckit" ] || rm -rf "./$KIT_REL" "./${PFX}memory-tree"
 if [ -n "$_cckit" ]; then
   out=$(bash "$REAL_ROOT/.githooks/commit-msg" "$CCM" 2>&1); rc=$?
   same "the commit-msg hook lets a commit through when the kit is absent, exit code" "$rc" "0"
@@ -12065,6 +12084,7 @@ else
   mkdir -p dk/u
   # shellcheck disable=SC2086
   cp $_cl_kit dk/u/
+  seed_fixture_kits dk/u memory-tree || exit 2
   mutate dk/u/unattended.sh 's/^WIRING_CEILING="[0-9]*"$/WIRING_CEILING="2"/'
   fixture
   before=$(sum)
@@ -12112,7 +12132,7 @@ printf '#!/usr/bin/env bash\nsleep 3\n' > slowwire.sh
 mkconf "bash slowwire.sh --check"
 mkdir -p dk/u dk/v dk/w
 # shellcheck disable=SC2086
-{ cp $_cl_kit dk/u/; cp $_cl_kit dk/v/; cp $_cl_kit dk/w/; }
+for _cl_d in u v w; do cp $_cl_kit "dk/$_cl_d/"; seed_fixture_kits "dk/$_cl_d" memory-tree || exit 2; done
 mutate dk/u/unattended.sh 's/^PREFLIGHT_CEILING="[0-9]*"$/PREFLIGHT_CEILING="1"/'
 mutate dk/w/unattended.sh 's/^readonly DRIVER_T0_US$/DRIVER_T0_US=notanumber; readonly DRIVER_T0_US/'
 fixture
@@ -15590,6 +15610,7 @@ else
   build_hold_fixture
   mkdir -p dk/u "dk/$_da_home"
   cp "$HERE/unattended.sh" "$HERE/lib-unattended.sh" "$HERE/check-playbook.sh" dk/u/
+  seed_fixture_kits dk/u memory-tree || exit 2
   cp "$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/$_da_rel/drift_report.py" "dk/$_da_home/"
   git add -A >/dev/null && git commit -q -m dk --no-verify
   _dh="$(git rev-parse --git-common-dir)/drift-history.tsv"
@@ -27288,7 +27309,9 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 4544 -> 4555 by TOOL-dMendedMail-16: its hold-lap block's 5 region-eight assertions and its in-place
 # lap block's 6 region-seven ones, each unconditional. Counted on each block cut out and run alone.
 # 4646 and 4555 joined over 4525 at dFurnishedOrders' merge of main: the two builds' assertions are disjoint, so both increments count.
-FLOOR_ASSERTIONS=4676
+# RAISED 4676 -> 4683 by TOOL-dRedeemedHarness-1: the fixture seeder's 7 region-one assertions, each
+# unconditional. Counted on the block cut out and run alone; its observation inside the suite is the close's.
+FLOOR_ASSERTIONS=4683
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27444,7 +27467,8 @@ PROLOGUE_ARMS=20
 # RAISED 739 -> 742 by TOOL-dSettledFork-5: the same 3 region-one `--pay-leg` parity assertions, see FLOOR_ASSERTIONS.
 # RAISED 742 -> 745 by TOOL-dFurnishedOrders-20: the same 3 region-one `--problems-for` parity assertions, see FLOOR_ASSERTIONS.
 # RAISED 745 -> 748 by TOOL-dFurnishedOrders-16: the same 3 region-one `--fork-state` parity assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_1=748
+# RAISED 748 -> 755 by TOOL-dRedeemedHarness-1: the same 7 region-one fixture seeder assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_1=755
 # RAISED 738 -> 739 by TOOL-dEarlyRed-12: the same 1 region-one grant-authority `same`, see FLOOR_ASSERTIONS.
 # +6 for the run_bounded and verb arms, which sit above the REGION TWO terminator and are therefore
 # paid by shard 2 as well as by an unsharded run.

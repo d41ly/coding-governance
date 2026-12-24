@@ -19293,6 +19293,11 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "derive_kit_files",
+      "kind": "function",
+      "file": "tools/unattended/fixture-kits.sh"
+    },
+    {
       "id": "derive_kit_glob",
       "kind": "function",
       "file": "tools/check-kit-placeholders.py"
@@ -25228,6 +25233,11 @@
       "file": "tools/run-gates/keep_tails.py"
     },
     {
+      "id": "load_fixture_home",
+      "kind": "function",
+      "file": "tools/unattended/fixture-kits.sh"
+    },
+    {
       "id": "load_fixture_report",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
@@ -30011,6 +30021,11 @@
       "id": "print_fixture_log",
       "kind": "function",
       "file": "tools/hooks/actions-free.fixture.sh"
+    },
+    {
+      "id": "print_fixture_refusal",
+      "kind": "function",
+      "file": "tools/unattended/fixture-kits.sh"
     },
     {
       "id": "print_follow_fixture",
@@ -60556,6 +60571,11 @@
       "id": "seed_fixture_commit",
       "kind": "function",
       "file": "tools/hooks/format-guard.test.sh"
+    },
+    {
+      "id": "seed_fixture_kits",
+      "kind": "function",
+      "file": "tools/unattended/fixture-kits.sh"
     },
     {
       "id": "seed_gates_run",

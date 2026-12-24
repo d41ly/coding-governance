@@ -240,26 +240,21 @@ cp "$HERE/ASKS.template.md" memory/guides/UNATTENDED-ASKS.md
 # probe tests only that the FILE exists, so a stub at the sibling home is the whole dependency.
 MT_REL=$(dirname "$KIT_REL")/memory-tree; MT_REL=${MT_REL#./}
 mkdir -p "$MT_REL" && printf '# fixture stub: the probe target of derive_index_repair\n' > "$MT_REL/gen_build_index.py"
-# THE LOOP KIT, BESIDE THIS KIT WHERE CHECK 53'S SIBLING-KIT RESOLVER PROBES (TOOL-dDeclaredLoop-5): its
-# reader, its definition and its actor-witness list, the three files `--grade-site` reads. FOUND by the
-# file only that kit holds, never by a typed kit directory, as the ask block finds the id grammar. Every
-# tree below that runs the leg is seeded the same way, or check 53 reds there on a missing kit.
-_lk_rel=$(git -C "$HERE" ls-files --full-name -- ':(top)*loop_lib.py' | head -n 1)
-_lk_src="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/${_lk_rel%/*}"
-LOOP_REL=$(dirname "$KIT_REL")/${_lk_src##*/}; LOOP_REL=${LOOP_REL#./}
-seed_loop_kit() { # tree -> the loop kit's three files copied into <tree>/$LOOP_REL
-  mkdir -p "$1/$LOOP_REL" && cp "$_lk_src/loop_lib.py" "$_lk_src/loop.toml" "$_lk_src/actor-witnesses.txt" "$1/$LOOP_REL/"
+# THE SIBLING KITS EVERY TREE BELOW NEEDS, from the one helper (TOOL-dRedeemedHarness-1): the loop kit check 53
+# grades entries through (TOOL-dDeclaredLoop-5), the memory-tree kit whose slug grammar every id reader asks,
+# and this kit's own commit reader. The tree is made a repository here when it is none yet, because the helper
+# would otherwise make one of the tool root alone.
+. "$HERE/fixture-kits.sh"
+LOOP_REL=${MT_REL%memory-tree}loop
+seed_loop_kit() { # tree -> the loop and memory-tree files the kit's reads load, beside <tree>/$KIT_REL
+  git -C "$1" rev-parse --git-dir >/dev/null 2>&1 || git init -q -b main "$1" || exit 2
+  seed_fixture_kits "$1/$KIT_REL" memory-tree loop || exit 2
 }
-# TOOL-dDeclaredLoop-21 S6: THE REVIEW BOUNDS' MODULE AND THE POLICY KIT IT READS, for the trees whose
-# check 19 reads a raise in the policy file: the loop kit's review_bounds.py beside the three files above,
-# and the policy kit's policy.py, budgets.py and catalogue.toml at their sibling home, the kit found by
-# budgets.py, the file only it holds. Every other tree holds neither, so its leg reads the driver's kit defaults.
-_pk_rel=$(git -C "$HERE" ls-files --full-name -- ':(top)*budgets.py' | head -n 1)
-_pk_src="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/${_pk_rel%/*}"
-POLICY_KIT_REL=$(dirname "$KIT_REL")/${_pk_src##*/}; POLICY_KIT_REL=${POLICY_KIT_REL#./}
-seed_bound_kits() { # tree -> review_bounds.py beside the loop kit's files, and the policy kit's three
-  mkdir -p "$1/$LOOP_REL" "$1/$POLICY_KIT_REL" && cp "$_lk_src/review_bounds.py" "$1/$LOOP_REL/" \
-    && cp "$_pk_src/policy.py" "$_pk_src/budgets.py" "$_pk_src/catalogue.toml" "$1/$POLICY_KIT_REL/"
+# TOOL-dDeclaredLoop-21 S6: THE POLICY KIT, for the trees whose check 19 reads a raise in the policy file
+# through the loop kit's review_bounds.py. Every other tree holds no policy kit, so its leg reads the driver's
+# kit defaults.
+seed_bound_kits() { # tree -> the policy kit's files beside <tree>/$KIT_REL
+  seed_fixture_kits "$1/$KIT_REL" policy || exit 2
 }
 seed_loop_kit .
 SCRIPT="$TMP/$KIT_REL/check-unattended.sh"
@@ -5898,14 +5893,7 @@ cp "$TMP/$KIT_REL/PROTOCOL.template.md" "$ak/memory/guides/UNATTENDED-PROTOCOL.m
 cp "$TMP/$KIT_REL/VERBS.template.md" "$ak/memory/guides/UNATTENDED-VERBS.md"
 cp "$TMP/$KIT_REL/ASKS.template.md" "$ak/$KIT_REL/"
 cp "$TMP/$KIT_REL/ASKS.template.md" "$ak/memory/guides/UNATTENDED-ASKS.md"
-# the memory-tree kit's id grammar, beside this kit where the leg's sibling-kit resolver probes
-# (PLAY-dOrderedCharter-18, amended under dOrderedCharter's README rule 8). FOUND by the file only
-# that kit holds, never by a typed kit directory (the carried-prefix ban).
-_ig_rel=$(git -C "$HERE" ls-files --full-name -- ':(top)*id_grammar.py' | head -n 1)
-_ig_src="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/${_ig_rel%/*}"
-_ig_dst="$ak/$_b1tr${_ig_src##*/}"
-mkdir -p "$_ig_dst" && cp "$_ig_src/id_grammar.py" "$_ig_dst/"
-n=$((n+1)); [ -f "$_ig_dst/id_grammar.py" ] || { echo "FAIL the ask block could not copy the memory-tree kit's id grammar, so every S3 arm below would grade a missing grammar"; st=1; }
+n=$((n+1)); [ -f "$ak/$MT_REL/id_grammar.py" ] || { echo "FAIL the ask block holds no memory-tree id grammar, so every S3 arm below would grade a missing grammar"; st=1; }
 printf 'MEMORY_ROOT=memory\nFAMILIES="example:EXMP tooling:TOOL"\n' > "$ak/.memory-tree.conf"
 cat > "$ak/.unattended.conf" <<AKCONF
 MEMORY_ROOT=memory
@@ -6066,7 +6054,7 @@ hit  "$out" "ANCHORS a record id belonging to another build"
 
 # PLAY-dOrderedCharter-70 S14: with the id grammar gone the check SKIPS, naming why, and claims no scan;
 # set_ak_pristine's reset restores the file for every arm below
-set_ak_pristine; rm -f "$_ig_dst/id_grammar.py"; out=$(run_ak_leg)
+set_ak_pristine; rm -f "$ak/$MT_REL/id_grammar.py"; out=$(run_ak_leg)
 hit  "$out" "check 37 SKIPPED for memory/builds/tRun"
 hit  "$out" "resolved through neither"
 miss "$out" "found no foreign anchor"

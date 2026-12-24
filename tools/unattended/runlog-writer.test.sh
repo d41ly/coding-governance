@@ -374,6 +374,7 @@ elif mode == "render":
         print(fields["ev"], len(raw.encode("utf-8")), "SAME" if same else "DIFF")
 PY
 
+. "$HERE/fixture-kits.sh"
 build_sandbox() {
   mkdir -p "$WORK/nohooks"
   git init -q --bare "$WORK/origin.git" || return 1
@@ -387,6 +388,7 @@ build_sandbox() {
   git checkout -q -b main
   mkdir -p "$KR" "memory/builds/$SLUG/spec"
   cp "$HERE/unattended.sh" "$HERE/lib-unattended.sh" "$KR/"
+  seed_fixture_kits "$KR" memory-tree || return 1
   # THE CONF IS A FIXTURE WITH SWITCHES. Each arm that needs a hostile or a particular conf sets an
   # RLW_ variable for one call; the conf itself never changes, so no arm inherits another's.
   cat > .unattended.conf <<'CONF'

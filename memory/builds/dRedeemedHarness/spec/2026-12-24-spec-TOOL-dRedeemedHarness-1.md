@@ -1,11 +1,18 @@
 # TOOL-dRedeemedHarness-1 — every suite fixture that copies this kit gets the files its reads load, from one helper
 
-**Status:** INPROGRESS · rev-1 · 2026-12-24 · node d · Tier-2 · base ecaffd7a · streams tooling · order 1 · closes TOOL-dTrackedAtlas-15 TOOL-dTrackedAtlas-16
+**Status:** CLOSED · rev-1 · 2026-12-24 · node d · Tier-2 · base ecaffd7a · streams tooling · order 1 · closes TOOL-dTrackedAtlas-15 TOOL-dTrackedAtlas-16
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-dRedeemedHarness-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dRedeemedHarness-1-acceptance-ledger.md) | journal | — |
+| [2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-1.md](../build/2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-1.md) | deviation | — |
+| [2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-2.md](../build/2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-2.md) | deviation | — |
+| [2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-3.md](../build/2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-3.md) | deviation | — |
+| [2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-4.md](../build/2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-4.md) | deviation | — |
+| [2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-5.md](../build/2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-5.md) | deviation | — |
+| [2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-6.md](../build/2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-6.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dRedeemedHarness-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dRedeemedHarness-1-brief.md) | research | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 
