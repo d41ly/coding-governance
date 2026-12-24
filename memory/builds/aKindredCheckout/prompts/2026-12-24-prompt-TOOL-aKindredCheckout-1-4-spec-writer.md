@@ -221,7 +221,7 @@ build aKindredCheckout · unit TOOL-aKindredCheckout-1 · spec memory/builds/aKi
 The clauses of the spec found to state the resolution or the case's reads, each to be judged against the record's After:
 - §4 The rule, the paragraph on readCheckout: common resolved against dir, and the reason given for it
 - §4 The case, the numbered steps: no step reads over a link
-- §5 testing: 'Its four reads took 40 seconds', a figure pinned to the run of four reads
+- §5 testing: 'Its four reads took 40 seconds' (PINNED 2026-12-23), a figure pinned to the run of four reads
 - §2 S5: the sides the case holds
 
 ### row contract
