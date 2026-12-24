@@ -1,6 +1,6 @@
 # TOOL-aBusyIdler-4 — the first-commit reader starts its rename walk at the commits that add the path, not at HEAD
 
-**Status:** INPROGRESS · rev-4 · 2026-12-24 · node a · Tier-1 · base c98353bda3 · streams tooling · order 3 · ratified 2026-12-24
+**Status:** CLOSED · rev-4 · 2026-12-24 · node a · Tier-1 · base c98353bda3 · streams tooling · order 3 · ratified 2026-12-24
 
 <!-- gen:spec-records -->
 

@@ -4,16 +4,23 @@
 # Acceptance ledger — TOOL-aBusyIdler-4, the first-commit reader starts its rename walk at the commits that add the path
 
 Node `a`, 2026-12-24, git 2.56.1. The unit's base is `08be5df807`, whose tree holds local main `03cbee4b6b`.
-The builder took the readings of AC3 and AC4 in its pass, before the commit that carries this record. AC1 and AC2 are
-owed.
+The builder took the readings of AC3 and AC4 in its pass. It started the run of AC1 and AC2 there too, and the main loop
+read its end after the pass commit `9e97885ec0`.
 
 **Evidences:** TOOL-aBusyIdler-4
 
-- AC1 — `same date on` — at the pass, the program of the spec's section 4 was started over the built library and had not
-  ended, so nothing is claimed from it. OWED: that program saved as `ac1.sh` and run from the worktree's root under
-  bash 5 as `bash ac1.sh 08be5df807`, for its `same date on <n> reads` line and its count of distinct dates.
-- AC2 — `first.live` — at the pass, the same run had not ended. OWED: the four timing lines `bash ac1.sh 08be5df807`
-  prints last, and the two ratios of their medians.
+- AC1 — `same date on` — the program of the spec's section 4, run as `bash ac1.sh 08be5df807` in the unit's worktree,
+  exited 0. `cmp` printed nothing and the program printed `same date on 312 reads, 60 distinct dates, 0 empty`. That is
+  twice the 156 tracked run records (PINNED 2026-12-24, node a).
+- AC2 — `first.live` — the same run printed four timing lines. The live median fell to 0.53 of the base's and the archive
+  median to 0.54, both under three quarters (PINNED 2026-12-24, node a). The run shared the node with other sessions:
+
+  | Line | Reads | Median | Max | Total |
+  |---|---|---|---|---|
+  | `landed.live` | 270 | 3043 ms | 22199 ms | 1064 s |
+  | `first.live` | 270 | 1598 ms | 4770 ms | 475 s |
+  | `landed.archive` | 42 | 7631 ms | 33383 ms | 414 s |
+  | `first.archive` | 42 | 4112 ms | 8609 ms | 179 s |
 - AC3 — `read_first_commit_date` — one scratch repository per reader held the four paths of the criterion, and the walk
   from HEAD was read beside each. The variants were seen first, then the built library. Every call exited 0 under
   `set -u`:
