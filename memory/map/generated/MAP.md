@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 210 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 215 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -379,6 +379,7 @@ Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · 
 | key | claimant |
 |---|---|
 | `a-cmd-percent-var-in-a-bash-criterion-stays-literal.md` | build-method |
+| `a-combined-diff-read-as-what-a-merge-changed.md` | push-main |
 | `a-folded-field-leaves-its-row-shape-docs-behind.md` | build-method |
 | `a-gate-that-walks-the-repo-root-reads-other-worktrees.md` | gate-lint |
 | `a-grep-for-a-word-is-a-presence-probe.md` | memory-tree-hygiene |
@@ -466,6 +467,7 @@ Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · 
 | `hand-named-gate-list-green-while-the-bar-reds.md` | build-method |
 | `hand-typed-count-of-an-enumerated-population.md` | run-gates |
 | `header-rationale-contradicts-the-registration.md` | unattended |
+| `held-now-read-as-held-throughout.md` | push-main |
 | `held-suite-guard-misses-a-sibling-kit.md` | agent-cap |
 | `helper-whose-only-caller-is-its-selftest.md` | memory-tree-hygiene |
 | `heredoc-escape-reaches-the-regex.md` | baseline |
@@ -489,6 +491,7 @@ Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · 
 | `line-count-reads-empty-capture-as-one.md` | unattended |
 | `line-keyed-registry-reds-on-a-file-that-grew.md` | lexicon |
 | `liveness-negative-from-another-population.md` | unattended-stops |
+| `local-identity-written-to-a-published-ref.md` | push-main |
 | `merge-keeps-both-sides-of-one-derivation.md` | process-monitor |
 | `move-inventory-misses-readers-by-path.md` | build-method |
 | `msys-grep-counts-cr-on-every-line.md` | session-kickoff |
@@ -501,7 +504,9 @@ Inventories: gate-legs: 258 · kits: 21 · git-hooks: 5 · harness-hooks: 23 · 
 | `observed-by-claim-no-arm-discharges.md` | review-harnesses |
 | `off-switch-leaves-new-output-standing.md` | policy |
 | `one-crlf-line-sets-the-whole-file-ending.md` | memory-tree-hygiene |
+| `one-failed-poll-ends-a-bounded-wait.md` | push-main |
 | `one-raising-case-ends-the-whole-run.md` | memory-tree-hygiene |
+| `one-row-of-a-partial-run-read-as-the-whole-run.md` | memory-tree-hygiene |
 | `one-run-claim-recorded-as-agreed.md` | build-method |
 | `one-value-field-records-a-mixed-outcome.md` | build-method |
 | `orchestrator-hand-off-owed-a-disposition.md` | unattended-stops |

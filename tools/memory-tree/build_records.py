@@ -36,6 +36,18 @@ is taken, with any field empty, where no policy kit answers the key, and where `
 playbook kit's practice catalogue, a practice or its `<practice>.<rule>`. It is a door the memory plan lists
 until dTotalRecall's record door adopts it.
 
+THE REDS AN OVERRIDE LEAVES (TOOL-aQueuedLanding-2): once the record is written and named, an override of one of
+`BAR_RULES` files one ask in the same build's `BACKLOG.md`, through `write_owed_ask`: each leg whose row of the
+gate ledger is red, with that row's status and sha, and `the whole bar is owed` where no whole bar judged HEAD.
+`check_bar_judged` holds what a whole bar is: a scoped run, one on a dirty or moved tree, one its wall cut and one
+whose run record is gone are none. Its text holds HEAD's sha, so the same override recorded twice at one HEAD files
+one ask. One `build-records: owed reds` line follows the `wrote` line: what was filed, or `none` where the bar at
+HEAD left no leg red, or `NOT FILED` with the reason and the whole command that files the ask, or its text alone
+where the tree's backlog is not the one that command writes. The record stands and the exit is 0
+whatever the filing did. NOT CHECKED: that a listed leg is still in the manifest, or that a leg answered from the
+reuse cache, which writes no ledger row, has turned green since its row. `--fixture --plant override-reds` stages
+each answer.
+
 THE RED-FIX KIND, its door and its join (TOOL-aNimbleMend-9): `build_records.py new red-fix --build <slug>
 --unit <id> --leg <leg name> --red-line <line> --commit <rev>` writes the next
 `<date>-build-<unit id>-red-fix-<n>.md`, the record of an inline red fix, after the fix: `Leg`, `Red line`,
@@ -408,7 +420,7 @@ if set(KINDS) != set(TYPED_RECORD_KINDS):
                       + ", ".join(sorted(set(KINDS) ^ set(TYPED_RECORD_KINDS))))
 DOORS = ("exception", "change", "override", "red-fix", "disposition", "recommendation")  # the kinds `new <kind>` writes; every other kind is `write_record`'s alone
 PLANTS = ("typed-kinds", "pending-kind", "red-fix-join", "red-fix-rerun", "red-fix-seen", "recommendation", "ask-door",
-          "door-header", "node-writer", "fold")
+          "door-header", "node-writer", "fold", "override-reds")
 #: THE SPEC FOLD (TOOL-dQuickFold-1): the revision-log entry's wrap width, the one width that reproduces every
 #: multi-line entry of dFreeFlow spec 3's section 9; the default clause, never a copy of a record's `After`; and
 #: the one stable line a caller keys on to route a record to the spec writer
@@ -446,8 +458,15 @@ SAY_SEEN = "build-records: red-fix seen"
 #: the bar runner's gate ledger, a file of the worktree's own git dir, and the two `Rerun` forms derived from it
 #: (TOOL-dLinkedLibrary-112 S2): `read_rerun` parses them, and any other text is legacy
 GATE_LEDGER = "gate-ledger.tsv"
+GREEN_STATUSES = ("ok", "retried")
 RERUN_GREEN = re.compile(r"green · run (\S+) · head ([0-9a-f]{40})")
 RERUN_OWED = re.compile(r"OWED · (VERIFYING) · (\S.*)")
+#: the rules whose override leaves a bar unproven (TOOL-aQueuedLanding-2), the run ids that judged less than a
+#: bar: a pass's quick checks, `pass_legs.py`'s PASS_RUN_PREFIX, and one paid leg, `unattended.sh`'s write_ledger_row,
+#: and the verdicts of a run record that finished: `run-gates.sh` also writes REFUSED and TREE MOVED, which judged nothing
+BAR_RULES = ("practice.bar", "practice.land")
+PARTIAL_RUNS = ("pass-", "pay-")
+BAR_VERDICTS = ("GREEN", "RED", "HOST")
 #: PLAY-dOrderedCharter-55 S8's `pending-kind`: the exception kind's entry staged pending, in a copy of this module
 PENDING_ENTRY = ('    "exception": {\n        "required": ("Principle", "Excuses", "Reason", "Caused-by"),\n'
                  '        "closed": (),\n    },\n', '    "exception": {"pending": "ARCH-tKinds-9"},\n')
@@ -700,6 +719,68 @@ def write_override(root, build, unit, rule, words, session, today=None):
     return write_record(root, build, unit, "override", f"{rule} set aside by the owner", fields, today)
 
 
+def write_owed_ask(root, build, unit, rule):
+    """The reds an override of `rule` leaves, filed as one ask of `build` through the ask door
+    (TOOL-aQueuedLanding-2). -> the one line to print, or an empty string where `rule` is none of `BAR_RULES`.
+    It never raises: the override record is already on disk, and a caller that retried on a failure would
+    write a second one, so every failure is a NOT FILED line that carries the ask's text, in the whole command
+    that files it where this tree's backlog is the one the door writes."""
+    if rule not in BAR_RULES:
+        return ""
+    import contextlib
+    import io
+    import shlex
+    text, said, why = f"OWED REDS of the override of {rule} for {unit}.", io.StringIO(), ""
+    mode, flags = "", []
+    try:
+        import backlog             # noqa: E402  the mode's one reader and the sibling resolver
+        import gov_record          # noqa: E402  the ask door, imported here since it imports this module
+        import routed_commits      # noqa: E402  imported here so no cycle forms at load
+        from id_grammar import parse_id_parts   # noqa: E402  the one id parser
+        head = routed_commits.run_git(root, "rev-parse", "HEAD").decode("utf-8", "replace").strip()
+        rows = read_ledger_rows(root)
+        # sorted, so a ledger rewritten in another order gives the same text and so the same content key
+        red = [f"{leg} {row['status']} at {row['head'][:8]}" for leg, row in sorted(rows.items())
+               if row and row["status"] not in GREEN_STATUSES]
+        judged = check_bar_judged(root, head, rows)
+        unread = f"{sum(row is None for row in rows.values())} unreadable ledger row(s)"
+        if judged and not red:
+            return f"build-records: owed reds · none, the bar at {head[:8]} left no leg red · {unread}"
+        text = (f"OWED REDS of the override of {rule} for {unit} at {head[:8]}."
+                + ("" if judged else " No bar judged that commit, so the whole bar is owed.")
+                + (" Red at its newest ledger row: " + ", ".join(red) if red else ""))
+        mode = backlog.read_conf(read_design_conf(root)).mode
+        if mode != "builds":
+            raise ValueError(f"{backlog.MODE_KEY} is {mode}, so this tree keeps no BACKLOG.md")
+        try:
+            top = next(up for up in KIT.parents if (up / ".git").exists())
+            runner = backlog.resolve_kit_dir("run-gates", "run-gates.sh", KIT) / "run-gates.sh"
+            bar = f"GATE_FULL=1 bash {runner.relative_to(top).as_posix()}"
+        except (LookupError, StopIteration, ValueError):
+            bar = "the whole merge bar"
+        flags = ["--build", build, "--family", parse_id_parts(unit, root)[0], "--text", text,
+                 "--sev", "HIGH", "an override set the bar aside, so nothing else holds what it left red",
+                 "--clause", "accept", f"{bar} at the landed tip or a descendant is green, and each leg named here reads ok",
+                 "--keep", "the reds are this build's own debt, filed with its override"]
+        with contextlib.redirect_stdout(said), contextlib.redirect_stderr(said):
+            rc = gov_record.write_new_ask(root, flags)
+    except (Exception, SystemExit) as exc:   # noqa: BLE001  whatever stopped the filing, the record stands
+        rc, why = None, "" if isinstance(exc, SystemExit) else str(exc) or type(exc).__name__
+    last = (said.getvalue().strip().splitlines() or [""])[-1]
+    if rc == 0:
+        return f"build-records: owed reds · {last} · {len(red)} red · {unread}"
+    if flags:   # the arguments the filing was handed, so the ask filed by hand has the key a later override derives
+        door, top = KIT / "gov_record.py", pathlib.Path(root).resolve()
+        door = door.relative_to(top) if door.is_relative_to(top) else door
+        hand = f"once that is cured, file it with: {shlex.join(['python', door.as_posix(), 'new', 'ask', *flags])}"
+    elif mode not in ("", "builds"):   # the door writes a BACKLOG.md, which such a tree does not read
+        hand = f"file it in this tree's own backlog: {text}"
+    else:
+        hand = f"file it with gov_record.py new ask, which owes --build, --family, --sev, --clause accept and --keep: {text}"
+    return (f"build-records: owed reds · NOT FILED · {' '.join((why or last or 'no reason was printed').split())} · "
+            f"{hand}")
+
+
 # -------------------------------------------------------------------------------- the red-fix kind
 def read_red_fix(path, text):
     """One red-fix record: its fields under their own names, and `id`, `path`, `build`, `n` and `malformed`.
@@ -713,23 +794,50 @@ def read_red_fix(path, text):
             "malformed": bad}
 
 
-def read_ledger_row(root, leg):
-    """The gate ledger's row of `leg` in `root`'s worktree git dir, `{"status", "run", "head"}` from fields 3,
-    6 and 9 of the runner's nine-field grammar; None for no file, an unreadable one, no row, a row short of
-    the grammar, a run id that is not one token or a head that is not 40 hex, so no ledger text reaches a
-    record unchecked."""
+def read_git_file(root, rel):
+    """The text of `rel` in `root`'s worktree git dir, where the bar runner keeps its ledger and its run records;
+    an empty string for no git dir, no file or one that does not read."""
     import routed_commits   # noqa: E402  imported here so no cycle forms at load
     got = routed_commits.run_git(root, "rev-parse", "--absolute-git-dir", may_fail=True)
     if not got:
-        return None
+        return ""
     try:
-        text = (pathlib.Path(got.decode("utf-8", "replace").strip()) / GATE_LEDGER).read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError):
-        return None
-    row = next((cells for cells in (ln.split("\t") for ln in text.splitlines()) if cells[0] == leg), None)
-    if row is None or len(row) < 9 or not re.fullmatch(r"\S+", row[5]) or not SHA40.fullmatch(row[8]):
-        return None
-    return {"status": row[2], "run": row[5], "head": row[8]}
+        return (pathlib.Path(got.decode("utf-8", "replace").strip()) / rel).read_text(encoding="utf-8")
+    except (OSError, ValueError):   # ValueError: bytes that are no UTF-8, or a name no path can hold
+        return ""
+
+
+def read_ledger_rows(root):
+    """The gate ledger in `root`'s worktree git dir, by leg: `{"status", "run", "full", "head"}` from fields 3, 6, 7
+    and 9 of the runner's nine-field grammar, `full` true where field 7 is `1`, the first row of a name deciding; None
+    for a row short of the grammar, a run id that is not one token or a head that is not 40 hex, so no run or head
+    reaches a record unchecked. Empty for no file or an unreadable one. A leg's name and status are as written, for
+    the writer to check."""
+    rows = {}
+    for row in (ln.split("\t") for ln in read_git_file(root, GATE_LEDGER).splitlines() if ln.strip()):
+        whole = len(row) >= 9 and re.fullmatch(r"\S+", row[5]) and SHA40.fullmatch(row[8])
+        rows.setdefault(row[0], {"status": row[2], "run": row[5], "full": row[6] == "1", "head": row[8]} if whole else None)
+    return rows
+
+
+def check_bar_judged(root, head, rows):
+    """Whether a whole bar judged the commit `head`. One row proves its own leg alone, so a row of `rows`, the map of
+    `read_ledger_rows`, counts only where all of these hold: it is at `head`; its `full` is true, which the runner
+    writes under GATE_FULL on a clean tree that did not move; its run is none of `PARTIAL_RUNS`; and that run's record,
+    `gate-run/<run>/verdict` beside the ledger, holds a verdict of `BAR_VERDICTS` and no `wall_breach`. A record the
+    runner has swept is no proof, so the bar is then owed.
+    WHAT IT DOES NOT CHECK: a leg that bar held back, or a bar handed another manifest than this tree's."""
+    for run in {row["run"] for row in rows.values() if row and row["head"] == head and row["full"]
+                and not row["run"].startswith(PARTIAL_RUNS)}:
+        record = dict(ln.partition("\t")[::2] for ln in read_git_file(root, f"gate-run/{run}/verdict").splitlines())
+        if record.get("verdict") in BAR_VERDICTS and "wall_breach" not in record:
+            return True
+    return False
+
+
+def read_ledger_row(root, leg):
+    """The gate ledger's row of `leg` as `read_ledger_rows` reads it; None for no row or one that does not read."""
+    return read_ledger_rows(root).get(leg)
 
 
 def derive_rerun(root, leg, sha):
@@ -741,7 +849,7 @@ def derive_rerun(root, leg, sha):
     if row is None:
         return "OWED · VERIFYING · no ledger row for the leg"
     head8 = row["head"][:8]
-    if row["status"] not in ("ok", "retried"):
+    if row["status"] not in GREEN_STATUSES:
         return f"OWED · VERIFYING · its last run was {row['status']} at {head8}"
     if routed_commits.run_git(root, "merge-base", "--is-ancestor", sha, row["head"], may_fail=True) is None:
         return f"OWED · VERIFYING · its last green at {head8} does not follow the fix"
@@ -914,7 +1022,7 @@ def check_red_fix_seen(root, build, base):
         row = read_ledger_row(root, leg)
         if rerun[0] == "green" and check_after(fix, rerun[2]):
             state, why = "SEEN", f"record run {rerun[1]}"
-        elif row and row["status"] in ("ok", "retried") and check_after(fix, row["head"]):
+        elif row and row["status"] in GREEN_STATUSES and check_after(fix, row["head"]):
             state, why = "SEEN", f"ledger run {row['run']}"
         elif row and row["status"] in ("fail", "timeout") and check_after(fix, row["head"]):
             state, why = "RED", f"its last run was {row['status']} at {row['head'][:8]}"
@@ -2067,6 +2175,18 @@ def check_red_fix_seen_plant(root, unit, run_git):
     return bad
 
 
+def check_door_kits(*kits):
+    """`no <home> kit beside this one` for the first `(home, anchor)` of `kits` that does not resolve, the reason a
+    door's plant is skipped, else an empty string."""
+    from backlog import resolve_kit_dir   # noqa: E402  the kit's inline copy of the sibling resolver
+    for home, anchor in kits:
+        try:
+            resolve_kit_dir(home, anchor, KIT)
+        except LookupError:
+            return f"no {home} kit beside this one"
+    return ""
+
+
 def seed_ask_repo(top, name, policy=None):
     """The `ask-door` plant's seed (TOOL-dTotalRecall-7 AC4): a git repository `top/name` whose one commit on
     `main` holds a `.memory-tree.conf` declaring `example:EXMP`, this kit's `record-kinds.toml` at its kit
@@ -2133,11 +2253,8 @@ def check_node_writer_plant():
     import backlog  # noqa: E402  the sibling resolver
     import record_kinds  # noqa: E402  the registry's kit path
     from deviation_join import remove_tree   # noqa: E402  the kit's fixture helper
-    for home, anchor in (("unattended", "unattended.sh"), ("loop", "breakpoints.py")):
-        try:
-            backlog.resolve_kit_dir(home, anchor, KIT)
-        except LookupError:
-            return None, f"no {home} kit beside this one"
+    if absent := check_door_kits(("unattended", "unattended.sh"), ("loop", "breakpoints.py")):
+        return None, absent
     bad, cases, top = [], [0], pathlib.Path(tempfile.mkdtemp(prefix="nw-"))
     unit = "TOOL-xLeased-2"
 
@@ -2250,11 +2367,9 @@ def check_door_header_plant():
     import record_kinds  # noqa: E402  the registry's kit path
     from deviation_join import remove_tree   # noqa: E402  the kit's fixture helper
     from tree_lib import read_bindings, read_header_edges, read_text
-    for home, anchor in (("unattended", "unattended.sh"), ("loop", "breakpoints.py"), ("playbook", "edge_grammar.py")):
-        try:
-            backlog.resolve_kit_dir(home, anchor, KIT)
-        except LookupError:
-            return None, f"no {home} kit beside this one"
+    if absent := check_door_kits(("unattended", "unattended.sh"), ("loop", "breakpoints.py"),
+                                 ("playbook", "edge_grammar.py")):
+        return None, absent
     bad, cases, top = [], [0], pathlib.Path(tempfile.mkdtemp(prefix="hdr-"))
     unit, folder = "TOOL-dTotalRecall-2", "memory/builds/dTotalRecall/prompts"
     conf = {"MEMORY_ROOT": "memory", "FAMILIES": "tooling:TOOL"}
@@ -2493,11 +2608,8 @@ def check_ask_plant():
     import tempfile
     import backlog  # noqa: E402  the parser, the predicate and the verdicts the cases read
     from deviation_join import remove_tree   # noqa: E402  the kit's fixture helper
-    for home, anchor in (("policy", "policy.py"), ("unattended", "unattended.sh"), ("loop", "breakpoints.py")):
-        try:
-            backlog.resolve_kit_dir(home, anchor, KIT)
-        except LookupError:
-            return None, f"no {home} kit beside this one"
+    if absent := check_door_kits(("policy", "policy.py"), ("unattended", "unattended.sh"), ("loop", "breakpoints.py")):
+        return None, absent
     bad, cases = [], [0]
     rel, first = "memory/builds/tDoor/BACKLOG.md", "EXMP-tDoor-1"
     base = ["--family", "EXMP", "--text", "x", "--sev", "LOW", "a fixture ask"]
@@ -2576,6 +2688,16 @@ def check_ask_plant():
         if (a / rel).read_bytes() != held or len(read_backlog(a)[0].asks) != 1:
             bad.append("replay: the backlog's bytes moved, or it no longer reads one ask")
         status = run_git(a, "status", "--porcelain")
+        # TOOL-aQueuedLanding-2, the closing review's M5: a replay whose --keep or --sev the filed rows do not hold
+        for case, flags, row in (
+                ("replay adding a KEEP", [*base, *accept, "--keep", "its own debt"], f"- KEEP · {first} · its own debt"),
+                ("replay at another level", derive_flags([*base, *accept], "--sev", "HIGH"),
+                 f"- SEV · {first} · HIGH · a fixture ask"),
+                ("replay for another reason", [*base[:-1], "another reason", *accept],
+                 f"- SEV · {first} · LOW · another reason")):
+            check_case(case, run_ask_door(a, *flags), 2, [f"already holds this ask as {first}", f"not written: {row}"])
+            if (a / rel).read_bytes() != held or run_git(a, "status", "--porcelain") != status:
+                bad.append(f"{case}: the backlog's bytes or the status moved on a refused replay")
         check_case("two-rows-added", run_planted_door(a, "second-ask", *base, *accept), 2,
                    ["add 2 ask(s)", "nothing was minted or written"])   # TOOL-dTotalRecall-41 AC4
         if (a / rel).read_bytes() != held or run_git(a, "status", "--porcelain") != status:
@@ -2620,6 +2742,171 @@ def check_ask_plant():
         refs = run_git(c, "ls-remote", rem, "refs/gov/claims/asks/*").strip().splitlines()
         if len(refs) != 1 or not refs[0].endswith("refs/gov/claims/asks/EXMP-tDoor"):
             bad.append(f"filed on a remote: origin holds {refs}, not the one counter ref of EXMP-tDoor")
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError, ValueError) as exc:
+        bad.append(f"the fixture could not be built: {exc}")
+    finally:
+        remove_tree(top)
+    return bad, cases[0]
+
+
+def check_owed_plant():
+    """`--fixture --plant override-reds` (TOOL-aQueuedLanding-2 AC1 to AC6): `new override` run from this kit over a
+    planted gate ledger, each case a copy of one seed with a bare remote of its own, under `BACKLOG_MODE="builds"`
+    unless it says otherwise. -> `(failures, cases)`, or `(None, why)` where a kit the command runs beside does
+    not resolve."""
+    import shlex
+    import shutil
+    import tempfile
+    import backlog          # noqa: E402  the parser and the verdicts the cases read
+    import routed_commits   # noqa: E402  the leg manifest's one resolver
+    from deviation_join import remove_tree   # noqa: E402  the kit's fixture helper
+    if absent := check_door_kits(("policy", "policy.py"), ("playbook", "practices.toml"),
+                                 ("unattended", "unattended.sh"), ("loop", "breakpoints.py")):
+        return None, absent
+    bad, cases, unit = [], [0], "EXMP-tDoor-7"
+    rel, whole = "memory/builds/tDoor/BACKLOG.md", "the whole bar is owed"
+    top = pathlib.Path(tempfile.mkdtemp(prefix="owed-"))
+
+    def run_git(root, *args):
+        return subprocess.run(["git", *args], cwd=str(root), capture_output=True, text=True, encoding="utf-8",
+                              check=True).stdout
+
+    def write_ledger(root, rows, full="1"):   # (leg, status, run, head) each, field 7 a whole bar's unless it says
+        (root / ".git" / GATE_LEDGER).write_text("".join(
+            f"{leg}\t1.0\t{status}\tk\t1\t{run}\t{full}\tb\t{sha}\n" for leg, status, run, sha in rows),
+            encoding="utf-8", newline="\n")
+
+    def build_case(name, rows=(), full="1", record="verdict\tGREEN\n"):
+        """A copy of the seed over the ledger `rows`, each of their runs with the run record `record`, or none for an
+        empty one."""
+        root, bare = top / name, top / f"{name}.git"
+        shutil.copytree(top / "seed", root)
+        shutil.copytree(top / "seed.git", bare)
+        run_git(root, "remote", "set-url", FX_REMOTE, bare.as_posix())
+        if rows:
+            write_ledger(root, rows, full)
+        for run in {row[2] for row in rows} if record else ():
+            (root / ".git/gate-run" / run).mkdir(parents=True)
+            (root / ".git/gate-run" / run / "verdict").write_text(f"ended\tz\n{record}", encoding="utf-8", newline="\n")
+        return root
+
+    def read_asks(root):
+        """The case's one-build backlog parsed under `EXMP`, or None where the file is absent."""
+        if not (root / rel).is_file():
+            return None
+        return backlog.parse_file(rel, (root / rel).read_bytes().decode("utf-8"), backlog.build_grammar(("EXMP",)))
+
+    def check_case(case, root, says, holds=(), lacks=(), asks=1, records=1, rule="practice.bar"):
+        """One override of `rule` in `root`: exit 0 with its record on disk, a first line naming it, then one line
+        holding each of `says`, or none where `says` is empty; and `asks` asks, 0 for no BACKLOG.md, the one ask's
+        text, or the line where none was filed, holding each of `holds` and none of `lacks`."""
+        p = subprocess.run([sys.executable, str(KIT / "build_records.py"), "new", "override", "--root", str(root),
+                            "--build", "tDoor", "--unit", unit, "--rule", rule, "--words", "skip the bar on this one",
+                            "--session", "fixture"], cwd=str(root), capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", stdin=subprocess.DEVNULL, timeout=600)
+        lines, parsed = p.stdout.splitlines() or [""], read_asks(root)
+        owed = lines[1] if len(lines) == 2 else ""
+        found = len(list((root / "memory/builds/tDoor/build").glob("*-override-*.md")))
+        body = parsed.asks[0].text if parsed is not None and parsed.asks else owed
+        wrong = [f"exited {p.returncode}"] if p.returncode else []
+        wrong += [] if lines[0].startswith("build-records: wrote ") else [f"its first line is {lines[0]!r}"]
+        wrong += [] if len(lines) == 1 + bool(says) else [f"{len(lines)} line(s) printed"]
+        wrong += [f"its line lacks {s!r}" for s in says if s not in owed]
+        wrong += [] if found == records else [f"{found} override record(s), not {records}"]
+        wrong += [] if (len(parsed.asks) if parsed else 0) == asks and (parsed is None) == (asks == 0) else [
+            f"{len(parsed.asks) if parsed else 'no'} ask(s), not {asks}"]
+        wrong += [f"the ask lacks {s!r}" for s in holds if s not in body]
+        wrong += [f"the ask holds {s!r}" for s in lacks if s in body]
+        cases[0] += 1
+        if wrong:
+            bad.append(f"{case}: {'; '.join(w[:200] for w in wrong[:4])}: {(p.stdout + p.stderr).strip()[-400:]}")
+        print(f"build-records: override-reds · {case} · exit {p.returncode} · {owed[:150]}")
+        return owed
+
+    try:
+        seed = seed_ask_repo(top, "seed")
+        with open(seed / ".memory-tree.conf", "a", encoding="utf-8", newline="\n") as fh:
+            fh.write('BACKLOG_MODE="builds"\n')
+        run_git(seed, "commit", "-qam", "asks live in the builds")
+        run_git(top, "init", "-q", "--bare", "--template=", "seed.git")
+        run_git(top / "seed.git", "symbolic-ref", "HEAD", "refs/heads/main")
+        run_git(seed, "remote", "add", FX_REMOTE, (top / "seed.git").as_posix())
+        run_git(seed, "push", "-q", FX_REMOTE, "main")
+        parent, head = run_git(seed, "rev-parse", "HEAD~1", "HEAD").split()
+        rows = [("leg b", "fail", "run-1", head), ("leg green", "ok", "run-1", head), ("leg a", "timeout", "run-1", head)]
+        both = (f"leg a timeout at {head[:8]}, leg b fail at {head[:8]}",)
+
+        a = build_case("reds", rows, record="verdict\tRED\n")   # AC1
+        check_case("two red legs", a, [f"· wrote {rel} EXMP-tDoor-1 key ", "· 2 red · 0 unreadable"], both,
+                   ("leg green", whole))
+        parsed = read_asks(a)
+        if parsed is not None:
+            verbs = [(r.verb, r.value) for r in parsed.rows]
+            corpus = backlog.build_corpus([parsed], builds={"tDoor": "CLOSED"})
+            named = sorted({v.code for v in backlog.derive_verdicts(corpus, backlog._CLEAN_CONF)} & {10, 12, 14})
+            if ("SEV", "HIGH") not in verbs or "KEEP" not in [v for v, _ in verbs] or named or not any(
+                    label == "accept" and "each leg named here reads ok" in value for label, value in parsed.asks[0].clauses):
+                bad.append(f"two red legs: the rows read {verbs}, the clauses {parsed.asks[0].clauses}, and a closed "
+                           f"build is named under {named}")
+        write_ledger(a, rows[::-1])   # AC4
+        check_case("a second record", a, [f"· exists {rel} EXMP-tDoor-1 key "], both, records=2)
+
+        check_case("no ledger", build_case("none"), ["· 0 red ·"], (whole,), ("Red at",))   # AC2
+        check_case("a green bar at the parent", build_case("parent", [("leg a", "ok", "run-1", parent)]), ["· 0 red ·"],
+                   (whole,), ("Red at",))
+        check_case("partial runs alone", build_case("partial", [("leg a", "ok", "pass-1", head),
+                                                                ("leg b", "retried", "pay-1", head)]), ["· 0 red ·"], (whole,))
+        check_case("a red leg at the parent", build_case("stale", [("leg a", "fail", "run-1", parent)]), ["· 1 red ·"],
+                   (whole, f"leg a fail at {parent[:8]}"))
+        check_case("the landing rule", build_case("land"), ["· 0 red ·"], (whole, "practice.land"), rule="practice.land")
+
+        green = build_case("green", [("leg a", "ok", "run-1", head), ("leg b", "retried", "run-1", head)])   # AC3
+        with open(green / ".git" / GATE_LEDGER, "a", encoding="utf-8", newline="\n") as fh:
+            fh.write("leg short\t1.0\tfail\n")
+        check_case("a green bar", green, [f"none, the bar at {head[:8]}", "· 1 unreadable"], asks=0)
+        check_case("another rule", build_case("verify"), [], asks=0, rule="practice.verify")
+
+        # the closing review's H2: a row at HEAD whose run was no whole bar, in the five ways a run falls short
+        greens = [("leg a", "ok", "run-1", head)]
+        check_case("a green row of a scoped bar", build_case("scoped", greens, full=""), ["· 0 red ·"], (whole,))
+        check_case("a red row of a scoped bar", build_case("scoped-red", [("leg a", "fail", "run-1", head)], full="",
+                                                           record="verdict\tRED\n"), ["· 1 red ·"],
+                   (whole, f"leg a fail at {head[:8]}"))
+        check_case("a bar its wall cut", build_case("wall", greens, record="verdict\tRED\nwall_breach\t900\n"),
+                   ["· 0 red ·"], (whole,))
+        check_case("a bar with no run record", build_case("swept", greens, record=""), ["· 0 red ·"], (whole,))
+        check_case("a bar that refused", build_case("refused", greens, record="verdict\tREFUSED\n"), ["· 0 red ·"],
+                   (whole,))
+
+        locked = build_case("locked", rows)   # AC5
+        (locked / ".git/index.lock").write_bytes(b"")
+        owed = check_case("the index locked", locked, ["NOT FILED", "index.lock", " --keep "], both, asks=0)
+        # the closing review's L1: the line's own command, run as printed once the lock is gone, files the very ask a
+        # later override at this HEAD finds
+        (locked / ".git/index.lock").unlink()
+        told = shlex.split(owed.partition("file it with: ")[2])
+        ran = subprocess.run([sys.executable, *told[1:]], cwd=str(locked), capture_output=True, text=True, encoding="utf-8",
+                             errors="replace", stdin=subprocess.DEVNULL, timeout=600) if told[:1] == ["python"] else None
+        if ran is None or ran.returncode or f"wrote {rel} " not in ran.stdout:
+            bad.append(f"the printed command: {(ran.stdout + ran.stderr).strip()[-300:] if ran else 'the line holds none'}")
+        check_case("the printed command", locked, [f"· exists {rel} "], both, records=2)
+        gone = build_case("gone", rows)
+        remove_tree(top / "gone.git")
+        check_case("the remote gone", gone, ["NOT FILED", " --keep "], both, asks=0)
+        shards = build_case("shards", rows)
+        conf = (shards / ".memory-tree.conf").read_text(encoding="utf-8")
+        (shards / ".memory-tree.conf").write_text(conf.replace('"builds"', '"shards"'), encoding="utf-8", newline="\n")
+        check_case("asks kept in shards", shards, ["NOT FILED", "BACKLOG_MODE is shards", "in this tree's own backlog: "],
+                   both, ("gov_record.py",), asks=0)
+
+        legs = []   # AC6
+        if home := next((up for up in KIT.parents if (up / ".git").exists()), None):
+            manifest = routed_commits.resolve_leg_manifest(home, read_design_conf(home))
+            if manifest and (home / manifest).is_file():
+                legs = sorted(parse_leg_rows((home / manifest).read_text(encoding="utf-8")))
+        legs = legs or [f"fixture leg {n}" for n in range(300)]
+        check_case("every leg red", build_case("every", [(leg, "fail", "run-1", head) for leg in legs]),
+                   [f"· {len(legs)} red ·"], [f" {leg} fail at {head[:8]}" for leg in legs])
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError, ValueError) as exc:
         bad.append(f"the fixture could not be built: {exc}")
     finally:
@@ -3098,10 +3385,10 @@ def run_fixture(plant):
         if not skipped:
             print("build-records: PASS fold replay — 4 cases: replay, body, retry, default")
         return 0
-    if plant in ("ask-door", "door-header", "node-writer"):   # TOOL-dTotalRecall-7, -19, TOOL-dWellOiledMachine-32: a door's cases, each in a seed of its own
+    if plant in ("ask-door", "door-header", "node-writer", "override-reds"):   # TOOL-dTotalRecall-7, -19, TOOL-dWellOiledMachine-32: a door's cases, each in a seed of its own
         with set_env_aside(GIT_ENV_LEAKS):
             bad, cases = {"ask-door": check_ask_plant, "door-header": check_door_header_plant,
-                          "node-writer": check_node_writer_plant}[plant]()
+                          "node-writer": check_node_writer_plant, "override-reds": check_owed_plant}[plant]()
         if bad is None:
             print(f"build-records: SKIP {plant} — {cases}, so its cases are UNEXERCISED here")
             return 0
@@ -3110,8 +3397,10 @@ def run_fixture(plant):
         if bad:
             return 1
         print(f"build-records: PASS {plant} — {cases} cases: " + (
-            "refuse, family, index-lock, foreign row, foreign read-back, file, replay, grade, refused read, remote" if plant == "ask-door"
+            "refuse, family, index-lock, foreign row, foreign read-back, file, four replays, grade, refused read, remote" if plant == "ask-door"
             else "another session's lease, another node's lease, a session of its own, the run's own lease, its Made-by" if plant == "node-writer"
+            else "red legs, no bar, green bar, five bars short of whole, another rule, a second record, three failed "
+                 "filings, the command a failed one prints, every leg red" if plant == "override-reds"
             else "causeless, unresolved cause, three edge refusals, field-newline, edge-newline, field-name-newline, "
                  "field-name-twice, index-lock, index-lock gone, foreign line, made-by owner, "
                  "replay, unit, title, cause, edge, no edge, build, unread header, typed, made-by lease, root log, mint beside a draft, mint-collision"))
@@ -3456,7 +3745,11 @@ def main(argv):
         except (ValueError, OSError) as exc:
             print(f"build-records: refused · {exc}", file=sys.stderr)
             return 1
-        print(f"build-records: wrote {rel}")
+        print(f"build-records: wrote {rel}", flush=True)   # the record is named before the filing starts
+        if args.kind == "override" and (owed := write_owed_ask(root, args.build, args.unit, args.rule)):
+            if hasattr(sys.stdout, "reconfigure"):   # a leg's name may hold what the host's code page does not
+                sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+            print(owed)
         return 0
     rel = args.path.replace("\\", "/")
     kind = next((k for k in KINDS if derive_record_name(k).search(rel)), None)

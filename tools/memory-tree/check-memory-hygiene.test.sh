@@ -4241,7 +4241,19 @@ out=$("$_PY" "$HERE/build_records.py" --fixture --plant ask-door 2>&1)
 if grep -qF 'build-records: SKIP ask-door' <<<"$out"; then
   echo "skip the ask door's plant: $(grep -F 'build-records: SKIP ask-door' <<<"$out"), so its 2 arms are UNEXERCISED here"; n_skip=$((${n_skip:-0}+2))
 else
-  hit 'build-records: PASS ask-door — 20 cases'
+  hit 'build-records: PASS ask-door — 23 cases'
+  miss 'build-records: FAIL'
+fi
+
+# --- TOOL-aQueuedLanding-2 (AC1 to AC6) — an override of the bar files the reds it leaves as one ask of its build:
+# --- the plant runs `new override` over a planted gate ledger, each case in a scratch repository with a bare remote
+# --- of its own. Red with the call of `write_owed_ask` cut from `main`. It needs the policy, playbook, unattended
+# --- and loop kits beside this one and skips ALOUD without them.
+out=$("$_PY" "$HERE/build_records.py" --fixture --plant override-reds 2>&1)
+if grep -qF 'build-records: SKIP override-reds' <<<"$out"; then
+  echo "skip the override's plant: $(grep -F 'build-records: SKIP override-reds' <<<"$out"), so its 2 arms are UNEXERCISED here"; n_skip=$((${n_skip:-0}+2))
+else
+  hit 'build-records: PASS override-reds — 19 cases'
   miss 'build-records: FAIL'
 fi
 
@@ -6232,7 +6244,10 @@ done
 # made-by-not-local plant's four, each top-level and never skipped. Counted by reading; OWED: observed at the close.
 # RAISED 926 -> 927 by TOOL-dWellOiledMachine-1011 on 2026-12-20: the lookup cutoff's merge case names the spec
 # staged beside the merge, one top-level hit, never skipped. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=927
+# RAISED 927 -> 929 by TOOL-aQueuedLanding-2 on 2026-12-23: the override-reds plant's two assertions, its PASS line and
+# no FAIL line, top-level and skipped aloud with n_skip carrying them where a kit the command runs beside is absent.
+# Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=929
 [ "$((n + ${n_skip:-0}))" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 
 [ "$st" = 0 ] && echo "PASS ($n assertions)"

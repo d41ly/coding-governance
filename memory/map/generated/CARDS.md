@@ -184,9 +184,9 @@ check-memory-hygiene.sh: the memory tree's structural gate, its per-class size c
 - gate-legs 29: `memory hygiene`, `memory hygiene (the pass checks)`, `memory-hygiene self-test`, `verdict epoch (kit version dates the engine)`, `verdict-epoch self-test`, `kit version markers`, `kit/dogfood doc parity`, `transition-audit arms`, `backlog migration selftest`, `straggler-guard arms`, `routed commits name a specced unit`, `routed-commits selftest`, `ratchet (never gains)`, `ratchet (both ways)`, `ratchet (unarmed)`, `ratchet (populated)`, `ratchet (seed laundering)`, `ratchet (rename)`, `ratchet (keys, not a scalar)`, `ratchet (key shape)`
 - kits 1
 - git-hooks 2
-- gotcha-classes 29
+- gotcha-classes 30
 - globs 11
-- cut 52 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 53 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## memory-tree-merge-driver
 
@@ -251,7 +251,7 @@ the lander that reconciles, gates and pushes the default branch, and the pre-pus
 - decisions 4: `TOOL-aLeasedGauntlet-1`, `TOOL-dLoggedFlight-4`, `TOOL-dDerivedDocket-26`, `TOOL-aSignalledHook-1`
 - gate-legs 2: `pre-push self-test`, `push-main self-test`
 - git-hooks 1: `pre-push`
-- gotcha-classes 2: `signal-killed-hook-reads-as-success.md`, `failed-stage-reads-as-nothing-staged.md`
+- gotcha-classes 6: `signal-killed-hook-reads-as-success.md`, `failed-stage-reads-as-nothing-staged.md`, `a-combined-diff-read-as-what-a-merge-changed.md`, `local-identity-written-to-a-published-ref.md`, `one-failed-poll-ends-a-bounded-wait.md`, `held-now-read-as-held-throughout.md`
 - globs 4: `tools/push-main.sh`, `tools/push-main.test.sh`, `.githooks/pre-push`, `.githooks/pre-push.test.sh`
 
 ## review-harnesses

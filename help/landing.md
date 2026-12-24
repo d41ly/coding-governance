@@ -1,0 +1,109 @@
+# Landings take turns
+
+**What it is.** The lander, `push-main.sh`, lets one landing at a time hold the right to land. The right is
+the **landing ticket**, one ref on the remote. A landing holds it from its prepared merge to its push, so no
+other landing moves the default branch in between and voids that merge.
+
+The ticket saves work. It never decides whether a push is right: the merge bar and the fast-forward rule do.
+
+It is on where `.unattended.conf` reads `RUN_CLAIMS="on"`. Anywhere else the lander says nothing about it
+and lands as it always did.
+
+## How to use it
+
+You do nothing new. Each landing command takes the ticket by itself:
+
+| Command | What it does with the ticket |
+|---|---|
+| `push-main.sh --prepare --slug <slug>` | takes it, and keeps it once the merge is prepared; if it fails, it gives back what it took |
+| `push-main.sh --land --slug <slug>` | renews it, drops it once the push landed, and keeps it if the landing failed |
+| `push-main.sh`, the attended landing | takes it before it fetches, and drops it when it exits |
+| `push-main.sh --prepared` and `--carry` | nothing |
+
+After a red bar the ticket is still yours, so you can fix the red and run `--land` again. The ticket does
+not cover a fix that takes longer than its life.
+
+## When another build holds it
+
+The lander waits, and prints who holds the ticket and until when:
+
+```text
+push-main: landing ticket — build:aBuild holds it until 2026-12-23T14:03:07Z; waiting up to 10800s more for it
+```
+
+When the ticket is dropped or expires, the lander takes it and goes on. Ctrl-C ends the wait. If the wait
+runs out, the lander exits 6 and nothing was pushed: run the same command again.
+
+While it waits, one failed read of the remote is only one more poll. The wait goes on as if the holder were
+still there, until a read answers or the wait runs out.
+
+Waiting landings have no order. The first one to ask after a drop gets the ticket.
+
+### Who the holder is
+
+The ticket is on the remote, so everyone who can read the remote can read it. It names one of these:
+
+| Holder | Landing |
+|---|---|
+| `build:<slug>` | one run with `--slug` |
+| `attended:<12 characters>` | an attended landing with no `--slug`; the characters are a digest of the machine name and the clone's git directory |
+
+The machine name and the path are never in the ticket. The attended landing prints them beside its digest in its
+own terminal, on the line that says the ticket was taken, so you can match a digest to a clone.
+
+## Whose commit a merge is
+
+`push-main.sh --carry --slug <slug>` lists the commits a landing would publish that came in through your local
+default branch, and the build each one belongs to. A commit of another build is marked `FOREIGN`. So is one that
+names no build, shown as `unknown`. One such line makes `--carry` exit 1, and `--land` refuses.
+
+The build folders a commit touches decide first, then a claim at the head of its subject. A merge that has neither
+belongs to the build of its first parent when all four of these hold:
+
+1. It has exactly two parents.
+2. Its first parent is not on the remote's default branch yet.
+3. Its second parent is already on the remote's default branch.
+4. Its content is what `git merge` makes of the two parents by itself, with no conflict.
+
+So your own clean merge of the default branch into your work is yours, whatever its subject says. Any other commit
+that names no build stays `FOREIGN`. That includes a merge where you resolved a conflict, used `-s ours` or changed a
+file by hand, because such a merge can undo what another build landed. The rule does not check who made the merge.
+
+## Release an abandoned landing
+
+A build that prepared and will not land keeps others waiting until its ticket expires. Drop it by name:
+
+```text
+push-main.sh --release --slug <slug>
+```
+
+It prints the ticket it dropped and exits 0. It exits 1, and changes nothing, when the remote holds no
+ticket, when another build holds it, or when the ticket is off here. It exits 3 when the remote did not
+answer. An attended landing's ticket has no release verb: it is dropped at exit, or it expires.
+
+## Settings
+
+Both are environment variables, one to six digits of seconds. Any other value stops the lander with exit 2.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `GOV_LANDING_TICKET_LIFE` | `10800`, three hours | how long a ticket lives after its last write; every machine must use the same value |
+| `GOV_LANDING_TICKET_WAIT` | the life | how long to wait for another holder; `0` stops at once with exit 6 |
+
+## What the other lines mean
+
+- `landing ticket — not taken: <why>; landing without one` — the ticket could not be read or written, for
+  instance because the remote refuses the ref. The landing goes on without it.
+- `landing ticket — not dropped: <why>` — the landing is over and its ticket may still be there: the remote
+  refused to drop it, or could not be read. The ticket expires, or `--release` drops a build's.
+- `<remote>/<branch> moved while <holder> held the ticket` — a push did not wait for the ticket, by
+  `git push --no-verify` or from a lander older than the ticket. The commits listed below the line reached the
+  branch after the ticket was taken. Run `--prepare` again.
+
+## What it does not do
+
+It does not order the landings that wait, and it does not refuse a push that ignores it. It cannot help a bar
+that runs longer than the ticket's life: the ticket expires, and the landing is then as it was without one.
+Anyone who may push to the remote may write or drop the ticket.
+
+The ref is `refs/gov/landing-ticket/<branch>`.
