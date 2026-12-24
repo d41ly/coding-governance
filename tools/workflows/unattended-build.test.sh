@@ -3650,6 +3650,14 @@ for m in childU childA _lu4h _lu4r; do
 done
 # The opening the verbs guide and the build Skill route on: an untyped builder's drop, and never a stop of the run.
 has "LU4 M3 the untyped builder names a unit to drop by WONTDO:" "$childU" 'with a `why` that opens `WONTDO:`'
+# ...and the second closing review's H1: that route is closed to a unit that answers a finding, in each text that
+# carries it. Each is read from its `WONTDO:` opening to the words that end the route, line wraps joined.
+lu4_v=$(sed -n '/that opens `WONTDO:`/,/Any other `committed:false` stops/p' "$ch39_v" | tr -s ' \n' ' ')
+lu4_s=$(sed -n '/that opens `WONTDO:`/,/stop and bring the `why`/p' "$ROOT/${ROLES_DIR}/SKILL.template.md" | tr -s ' \n' ' ')
+lu4_x='The route is closed to a unit promoted from a review finding, added for a closing-review BLOCKER or reopened for a fix pass: '
+has "LU4 H1 the untyped prompt closes the route to a unit that answers a finding" "$childU" "that opens \`WONTDO:\` and gives the reason. ${lu4_x}there, and where you cannot tell which kind yours is, the \`why\` is the plain reason"
+has "LU4 H1 ...and so does the verbs guide" "$lu4_v" "${lu4_x}its return is any other \`committed:false\`, and its spec keeps its status."
+has "LU4 H1 ...and so does the build Skill" "$lu4_s" "${lu4_x}its spec keeps its status. There, and on any other \`committed: false\`, stop and bring the \`why\`"
 _ff2b=$(mktemp); git -C "$ROOT" cat-file -p 763faf6e4244cd3295c724076fc75358601a125e > "$_ff2b" 2>/dev/null
 _ff2n=${OC_CT/'"divergence":"hand-back",'/}
 # a trace's prompt and options, one prompt line each, without the write-set rule's lines, the checklist line, the
@@ -4805,7 +4813,9 @@ check_refused_lu2 "$(build_args_lu2 '"commitSpecs":false,"specAudit":"2026-09-20
 # RAISED 1249 -> 1261 by TOOL-aLighterUnit-4's fix pass: its 11 new `LU2` rows, two each on H1 and M2, four on M7
 # and one each on L1, L2 and L4, and the `LU4 M3` row; the older row it moved keeps its count. Measured by running
 # those groups alone against the render. The whole suite was not run: the pass that wrote it runs no suite.
-FLOOR_ASSERTIONS=1261
+# RAISED 1261 -> 1264 by TOOL-aLighterUnit-4's second fix pass: its three `LU4 H1` rows. Measured by running those
+# rows alone against the render. The whole suite was not run: the pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=1264
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The
