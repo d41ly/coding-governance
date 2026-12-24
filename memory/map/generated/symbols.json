@@ -3653,6 +3653,11 @@
       "file": "tools/workflows/unattended-build.test.sh"
     },
     {
+      "id": "build_args_lu2",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
       "id": "build_arm_env",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -7306,6 +7311,16 @@
       "id": "checkValue",
       "kind": "function",
       "file": "tools/hooks/annotations-read.js"
+    },
+    {
+      "id": "checkWaiting",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.js"
+    },
+    {
+      "id": "checkWaiting",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.template.js"
     },
     {
       "id": "checkWalk",
@@ -12518,6 +12533,11 @@
       "file": "tools/workflows/unattended-build.test.sh"
     },
     {
+      "id": "check_refused_lu2",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
       "id": "check_refused_return",
       "kind": "function",
       "file": "tools/loop/placement.py"
@@ -16646,6 +16666,16 @@
       "id": "deriveInputPrint",
       "kind": "function",
       "file": "tools/workflows/unattended-unit.js"
+    },
+    {
+      "id": "deriveLaterUnits",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.js"
+    },
+    {
+      "id": "deriveLaterUnits",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.template.js"
     },
     {
       "id": "deriveLensYield",
@@ -41988,6 +42018,11 @@
       "file": ".githooks/pre-push.runlog.test.sh"
     },
     {
+      "id": "read_writers_lu2",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
       "id": "read_written_kinds",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
@@ -57196,6 +57231,11 @@
       "id": "run_set",
       "kind": "function",
       "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "run_settings_stage",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
     },
     {
       "id": "run_settle",

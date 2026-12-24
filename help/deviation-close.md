@@ -9,7 +9,7 @@ builder:
 - the unattended `--close` files one ask per loosening or breaking record, for the owner to review
   after the landing;
 - after each pass, the unit harness orders the main loop to fold that pass's records into the unit's
-  spec, beside the next dispatch, or before the build's close where no dispatch follows. The fold
+  spec, in the next records commit, or before the build's close where no dispatch follows. The fold
   verb runs first, and the spec writer is spawned only when the verb routes a record to it or
   refuses the call.
 
@@ -46,8 +46,10 @@ resolve and a blank `ASKS_CMD` each print one `deviations:` line and file nothin
 and a node that hands the landing off, file no asks.
 
 **Answering an ask.** Approve the record with a decision row naming its unit, then close the ask. Or
-run the revert the ask names, then revert the fold commit that cites the record in its spec's
-section 9.
+run the revert the ask names, then undo the fold in the unit's spec by hand: raise the header's rev and
+add a section 9 line that says the record was reverted. Do not revert the whole commit that carries the
+fold, though the ask's text still names one: it is a records commit, and it also holds the next unit's
+dispatch.
 
 ## The fold order after a pass
 
@@ -58,9 +60,25 @@ the main loop acts on. It lists the deviation records the pass added from the pa
 git diff --name-only --diff-filter=A <from> <sha> -- ':(glob)<build>/build/*-build-<unit>-deviation-*.md'
 ```
 
-When that lists none, there is nothing to fold. Otherwise the fold runs beside the next dispatch,
-never before it. The build's last unit has no next dispatch, so its fold runs before the build's
-close, and there the fold commit lands before `--close` runs.
+When that lists none, there is nothing to fold. Otherwise the fold is made just before the next records
+commit and rides it. A unit takes two commits, apart from its fix passes:
+
+| Commit | What it holds |
+|---|---|
+| the pass, `Pass: <unit-id>` | the code, the docs, the unit's own deviation, widen and acceptance records, and the kickoff stamp |
+| records, `Pass: none`, between two passes | the last unit's fold and CLOSED status, its late records and agent ledger lines; the next unit's spec, INPROGRESS status, dispatch row, brief row and prompt files; the rendered indexes |
+
+The subject of the second is `records(<unit>): folded and closed; <next unit> dispatched`. Stage its changes
+before the next `--plan` and `--dispatch`, which read tracked files, and commit it before the next pass starts.
+
+Four cases stand beside the two commits:
+
+- A pass in a worktree of its own also gets the merge commit `pass-tree.sh --merge` makes.
+- Where a spec audit is declared, the build harness commits the specs itself, because the audit reads them
+  at `HEAD`.
+- Two units started together share one records commit. Each is folded and closed in the next one.
+- The build's last unit has no next dispatch. Its fold and status ride the build's closing records commit,
+  which lands before `--close` runs.
 
 The main loop first runs the fold verb (below) over every listed record, at the repository root,
 with no agent:
@@ -69,21 +87,19 @@ with no agent:
 build_records.py fold <each listed record>
 ```
 
-Where it exits 0, the main loop renders the build index with `gen_build_index.py --write`, because
-the fold moved the spec header's rev and date, which the build README's units table shows. It then
-runs `git add` on the spec and the build README and commits those two alone,
-`git commit -- <spec> <build>README.md`, under the subject
-`records(<unit>): fold <n> deviation record(s)` and `Pass: none`. That fold costs one command, one
-render and one commit, with no fold record. A spec committed without its README is refused by the
-pre-commit hook wherever [its render](commit-render.md) is off or declines.
+Where it exits 0, the spec it changed rides the records commit, with no fold record. The records commit
+renders the build index with `gen_build_index.py --write` and stages the build README with the rest,
+because the fold moved the spec header's rev and date, which the README's units table shows. A spec
+committed without its README is refused by the pre-commit hook wherever [its render](commit-render.md)
+is off or declines.
 
 Where it exits 3, every listed record is already folded, so nothing is owed and no agent is spawned.
 
 Where it exits 1, its `the spec writer folds it` lines, or exits 2, its `refused` line naming what it
 could not fold, or the kit has no `fold` verb, the main loop writes a fold record under the build's
-`prompts/`, its Goal opening `FOLD:`, and spawns the spec writer on it in the background. When the
-spec writer returns, the main loop renders the build index again and commits the spec, the fold
-record and the build README alone, under the same subject and `Pass: none`. So every listed record
+`prompts/`, its Goal opening `FOLD:`, and spawns the spec writer on it in the background, beside the
+next dispatch. When the spec writer returns, the spec and the fold record ride the next records commit.
+So every listed record
 is folded by the verb or by the spec writer, and none is dropped. The spec writer bumps the rev
 once, writes one section 9 line naming each record, and rewrites each section a record departs from
 to the record's `After`. It may edit a CLOSED spec for a fold and for nothing else, and it changes no
@@ -149,7 +165,7 @@ deviation:   FAILED — a cutoff build's deviation record is not folded into its
 ```
 
 Each such line reds the leg. Fold the record as the order says, and the spec's next revision clears
-it. The leg is no pass leg, so a fold that runs beside the next dispatch never waits on it.
+it. The leg is no pass leg, so a fold that waits for the next records commit never waits on it.
 
 ## A frozen spec's edit, at the commit
 

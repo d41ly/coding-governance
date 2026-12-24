@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-24T20:10:28+02:00 @ 65715b9a36d9bd48689ae8453f75aabf77449f3b
+last-audit: 2026-12-24T19:49:03+02:00 @ 1e984d5d57cff5b259b1591bdf7d10e08d6ab00f
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: b1c3ba082229af529829daae9b2251a8e6230b37
+last-body-change: 1e984d5d57cff5b259b1591bdf7d10e08d6ab00f
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -225,8 +225,7 @@ probe under a hook's `GIT_DIR`; a leg bans it now). The 2026-09-14 eviction is `
 - A clone of a run's worktree takes the run branch as `origin/HEAD`, so a render made there names that branch as the
   default one; the charter of `ce47cf6a0` did. Run `git remote set-head origin main` in the clone, and commit no render
   made in one. `TOOL-dWellOiledMachine-1010`.
-- A pass built beside another works in a clone under `%TEMP%/<short>` and hands back a patch: the harness refuses its
-  Edit and Write in a sibling worktree of the same session. The main loop then dispatches and lands the patches in the
-  specs' declared `order`, which `--dispatch` check 49 enforces. `TOOL-dWellOiledMachine-1009`.
+- A pass built beside another works in a worktree of its own, cut at the records commit handed over as `passBase`.
+  The main loop brings each back with `pass-tree.sh --merge` when it returns (`help/parallel-passes.md`).
 - Every gate, hook and the lander resolve python through `tools/lib/resolve-python.sh`, which refuses a launcher below the floor `tools/lib/python-floor.txt` declares; `bash tools/lib/python-floor.sh preflight` names each candidate and the install command (`help/python-floor.md`, `TOOL-dSafePassage-11`).
 [/memory/guides/SESSION-KICKOFF.md]

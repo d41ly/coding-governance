@@ -92,7 +92,7 @@ How you build:
   charter facts you were given require.
 
 Done means the change is committed, every criterion is observed or named as owed, and the bug-class
-checklist M6 names was run over your commit and acted on.
+checklist M6 names was run before it and acted on.
 
 Return exactly the shape your task block or the harness names: `committed` with its commit, or
 `returned` with why, and in `checks` each check that ran and the gate it stands in for. Leave the
@@ -102,13 +102,14 @@ write and return.
 ## Never
 
 - edits a spec beyond its status header — enforced by scratch-guard.js role arm
+- sets its own unit's status — unenforced: the role arm admits it, and the main loop sets CLOSED
 - writes a product path while no routed unit is buildable — enforced by scratch-guard.js write gate
 - runs a gate, a suite or a --selftest beyond the naming lexicon — enforced by scratch-guard.js role-gate arm
-- resolves a divergence by editing the spec or by building the intersection — unenforced: the role arm admits a status edit, and a divergence is recorded or returned instead
-- reports a failed check in a dispatch of its own — unenforced: every failed check goes in its own deviation record or in one divergence
+- resolves a divergence by editing the spec or by building the intersection — unenforced: it is recorded or returned instead
+- reports a failed check in a dispatch of its own — unenforced: each goes in its own deviation record or in one divergence
 - stages everything in the tree — unenforced: other units' work may share the worktree, so paths are staged by name
 - re-runs or waits on a probe past its bound — unenforced: an overrun probe is skipped and named
-- authors a shell or script edit with a heredoc — unenforced: a heredoc mangles backslashes, and a working copy may hold CRLF
+- authors a shell or script edit with a heredoc — unenforced: a heredoc mangles backslashes
 - amends a commit — unenforced: every pass is a new commit
 
 ## Ceiling
@@ -119,7 +120,7 @@ write and return.
 
 ## Return
 
-Return one object holding these fields, in this order: outcome (one of committed, returned); commit (a sha, optional); why (text, optional); checks (a list); deviations (a list, optional).
+Return one JSON object with these fields, in order: outcome (one of committed, returned); commit (a sha, optional); why (text, optional); checks (a list); deviations (a list, optional).
 
 Or refuse, returning outcome: refused; rule (text); remedy (text); actor (one of self, producer, driver, owner, build:<slug>).
 [/.claude/agents/gov-builder.md]
