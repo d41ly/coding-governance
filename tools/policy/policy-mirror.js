@@ -11,9 +11,8 @@
 //      relative to the top of the checkout holding this file where that checkout and <repo> share one
 //      git common dir, as two worktrees of one repository do, and relative to top otherwise: a clone,
 //      a submodule, a plain copy (TOOL-aKindredCheckout-1).
-//   2. L, the landed revision: `bash <kit>/policy-shim.sh landed`, run in top, found once per process
-//      for each top (TOOL-aSharedAnswer-1), so a landing during the process is seen by the next one.
-//      Its refusal is a PolicyRefusal carrying the shim's reason, and is not kept: the next read asks again.
+//   2. L, the landed revision: `bash <kit>/policy-shim.sh landed`, run in top (TOOL-aSharedAnswer-1).
+//      Its refusal is a PolicyRefusal carrying the shim's reason.
 //   3. The mirror text, `git cat-file blob L:.governance/policy.json`, and the blob ids of
 //      `.governance/policy.toml`, `<kit>/catalogue.toml`, each name of MIRROR_KIT_INPUTS as
 //      `<kit>/<name>`, and each path of MIRROR_LEGACY_INPUTS, at L, null where absent: the reader's
@@ -35,9 +34,12 @@
 // PolicyRefusal with that line, so a stale mirror over an invalid file with no valid revision
 // refuses exactly as the TOML reader does. Every other shim outcome, exit 1 or 127, a null status, a
 // signal or a spawn error, is a PolicyRefusal naming the status, the signal and the shim's stderr
-// (TOOL-dGroundRules-21 S16). Each read spawns git, and the shim where it falls back; L and the bash
-// that runs the shim are found once per process, the bash by running each candidate as the policy
-// kit's checker finds it.
+// (TOOL-dGroundRules-21 S16). Steps 1 to 3 are answered once per process for the same arguments, by
+// `readOnce` (TOOL-aBusyIdler-2): the checkout by directory, L by top, the mirror and ids by top, L and
+// the kit's place. So a landing during the process is seen by the next one. A failed read, a refusal
+// among them, is not kept and the next read asks again. A fallback starts the shim every time. The bash
+// that runs the shim is found once per process too, by running each candidate as the policy kit's
+// checker finds it.
 "use strict";
 const { spawnSync } = require("child_process");
 const fs = require("fs");
@@ -168,23 +170,29 @@ function runShim(top, args) {
     `signal ${r.signal || "none"}: ${err || (r.error ? r.error.message : "no stderr")}`);
 }
 
-// Each landed revision found, by the checkout's resolved top, so git's forward slashes and a native path
-// are one entry. Found once per process (TOOL-aSharedAnswer-1): `runShim` throws before `set` runs, so a
-// refusal is never kept. The key is the top and not the common dir, since the shim's remote ladder can
-// read the current branch, and two worktrees of one repository may answer differently.
-const LANDED = new Map();
-
-function readLandedRevision(top) {
-  const key = path.resolve(top);
-  if (!LANDED.has(key)) LANDED.set(key, runShim(top, ["landed"]).trim());
-  return LANDED.get(key);
+const KEPT = new Map();
+// One answer per key for the life of the process (TOOL-aBusyIdler-2). What `checkKept` refuses is
+// returned and not kept, and a throw keeps nothing. A key's parts are joined with a NUL, which no path
+// holds, and a directory is resolved, so git's forward slashes and a native path are one entry.
+function readOnce(key, read, checkKept = Boolean) {
+  if (KEPT.has(key)) return KEPT.get(key);
+  const got = read();
+  if (checkKept(got)) KEPT.set(key, got);
+  return got;
 }
 
-// -> { doc, policyBlob, catalogueBlob, legacyStale } at the landed revision L: the parsed mirror or
-// null (ABSENT), the two blob ids, null where absent, and whether any input of the expected list,
+function readLandedRevision(top) {
+  // The key is the top and not the common dir, since the shim's remote ladder can read the current
+  // branch, and two worktrees of one repository may answer differently (TOOL-aSharedAnswer-1).
+  return readOnce(`landed\0${path.resolve(top)}`, () => runShim(top, ["landed"]).trim());
+}
+
+// -> { doc, policyBlob, catalogueBlob, legacyStale, whole } at the landed revision L: the parsed mirror
+// or null (ABSENT), the two blob ids, null where absent, whether any input of the expected list,
 // each name of MIRROR_KIT_INPUTS by the kit's place and then each path of MIRROR_LEGACY_INPUTS, has
 // a recorded id differing from L, an input the map does not record differing from every id, or the
-// map is absent. A key the map records beyond that list is never read.
+// map is absent, and whether both reads succeeded: a failed id read looks like a stale mirror, so an
+// answer that is not `whole` is never kept. A key the map records beyond that list is never read.
 function readMirrorAt(top, landed, kitRel) {
   const m = runGit(top, ["cat-file", "blob", `${landed}:${MIRROR_REL}`]);
   let doc = null;
@@ -207,7 +215,8 @@ function readMirrorAt(top, landed, kitRel) {
   // An input the map does not record is `undefined`, which differs from every id, null included.
   const legacyStale = !!doc && (!recorded || legacy.some((p, i) =>
     (Object.prototype.hasOwnProperty.call(recorded, p) ? recorded[p] : undefined) !== (legacyIds[i] || null)));
-  return { doc, policyBlob: policyBlob || null, catalogueBlob: catalogueBlob || null, legacyStale };
+  return { doc, policyBlob: policyBlob || null, catalogueBlob: catalogueBlob || null, legacyStale,
+    whole: !!doc && ids.status === 0 };
 }
 
 function runReader(top, key) {
@@ -224,10 +233,12 @@ function runReader(top, key) {
 // dir relative to `dir` in a primary checkout and absolute in a linked worktree, so it is resolved. Its
 // `../` steps climb from the real directory, so a link to a subdirectory is resolved to its target first.
 function readCheckout(dir) {
-  const r = runGit(dir, ["rev-parse", "--show-toplevel", "--git-common-dir"]);
-  if (r.status !== 0) return null;
-  const [top, common] = r.stdout.trim().split(/\r?\n/);
-  return { top, common: fs.realpathSync.native(path.resolve(fs.realpathSync.native(dir), common)) };
+  return readOnce(`checkout\0${path.resolve(dir)}`, () => {
+    const r = runGit(dir, ["rev-parse", "--show-toplevel", "--git-common-dir"]);
+    if (r.status !== 0) return null;
+    const [top, common] = r.stdout.trim().split(/\r?\n/);
+    return { top, common: fs.realpathSync.native(path.resolve(fs.realpathSync.native(dir), common)) };
+  });
 }
 
 function readPolicy(key, { repo = process.cwd() } = {}) {
@@ -241,7 +252,7 @@ function readPolicy(key, { repo = process.cwd() } = {}) {
   // realpath on both sides: git and node may spell one directory differently (an 8.3 name on Windows).
   const kitRel = path.relative(fs.realpathSync.native(base), fs.realpathSync.native(__dirname)).split(path.sep).join("/");
   const landed = readLandedRevision(top);
-  const m = readMirrorAt(top, landed, kitRel);
+  const m = readOnce(["mirror", path.resolve(top), landed, kitRel].join("\0"), () => readMirrorAt(top, landed, kitRel), (r) => r.whole);
   let failed = "";
   if (!m.doc) failed = "absent";
   else if (m.doc.policy_blob !== m.policyBlob || m.doc.catalogue_blob !== m.catalogueBlob || m.legacyStale) failed = "stale";

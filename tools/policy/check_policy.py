@@ -3148,10 +3148,13 @@ def run_mirror_landed(name):
     worktree's over the primary read it fresh, a separate clone's helper reads it stale, the primary's
     over a link from outside the repository to its kit directory reads it fresh, and the primary's over
     the worktree reads it stale once the store alone is changed and pushed. `mirror-landed-once`
-    (TOOL-aSharedAnswer-1): one node process reads two keys and calls `readLandedRevision` over a stale L,
-    then over a linked worktree of the repository, then over a clone holding an earlier L whose first
+    (TOOL-aSharedAnswer-1): one node process reads three keys and calls `readLandedRevision` over a stale
+    L, then over a linked worktree of the repository, then over a clone holding an earlier L whose first
     lookup is refused: the shim's `landed` starts once for the repository, once for the worktree's own
-    top and twice for the clone, and each answer names its own repository's L.
+    top and twice for the clone, and each answer names its own repository's L. The first id read over the
+    repository fails, so each `cat-file` form starts twice there, and `rev-parse` starts once for the
+    repository and once for the kit's directory (TOOL-aBusyIdler-2). No landing during the process and no
+    checkout read that fails once is staged here.
     A failed git step is a WRONG naming the step."""
     rows = policy.load_catalogue(KIT)
     repo, kit, bare = build_landed_repo(rows)
@@ -3397,7 +3400,9 @@ def run_mirror_landed(name):
         elif name == "mirror-landed-once":
             # TOOL-aSharedAnswer-1: the reader keeps each landed revision for the life of its process, one
             # per top. `spawnSync` is wrapped before the reader loads, since it destructures it at load; the
-            # wrapper counts the `landed` starts per top and refuses the clone's first one.
+            # wrapper counts the `landed` starts per top and refuses the clone's first one. It counts the git
+            # reads over the repository and the kit's own directory too, and answers the first id read over
+            # the repository with exit 128, which must not be kept (TOOL-aBusyIdler-2).
             first = set_landed(repo, "last-valid", 2, False)
             clone = Path(tempfile.mkdtemp(prefix="pol-"))
             scratch.append(clone)
@@ -3411,21 +3416,30 @@ def run_mirror_landed(name):
 const cp = require("child_process"), path = require("path");
 const [reader, repo, clone, tree, planted, agents] = process.argv.slice(1);
 const real = cp.spawnSync, starts = Object.fromEntries([repo, clone, tree].map((t) => [path.resolve(t), 0]));
+const reads = { checkout: 0, own: 0, mirror: 0, ids: 0 };
+const countRead = (args, top) => {
+  if (args[0] === "rev-parse" && !(top in starts)) reads.own += 1;
+  if (top !== path.resolve(repo)) return null;
+  const kind = args[0] === "rev-parse" ? "checkout" : args[0] !== "cat-file" ? "" : args[1] === "blob" ? "mirror" : "ids";
+  if (kind) reads[kind] += 1;
+  return kind === "ids" && reads.ids === 1 ? { status: 128, signal: null, stdout: "", stderr: "" } : null;
+};
 cp.spawnSync = (cmd, args, opts) => {
-  if (!Array.isArray(args) || args[1] !== "landed") return real(cmd, args, opts);
+  if (!Array.isArray(args) || !opts || !opts.cwd) return real(cmd, args, opts);
   const top = path.resolve(opts.cwd);
+  if (args[1] !== "landed") return countRead(args, top) || real(cmd, args, opts);
   starts[top] += 1;
   if (top === path.resolve(clone) && starts[top] === 1) return { status: 2, signal: null, stdout: "", stderr: planted + "\\n" };
   return real(cmd, args, opts);
 };
 const { readPolicy, readLandedRevision } = require(reader);
-const reasons = [agents, "budgets.enforce"].map((key) => readPolicy(key, { repo }).reason);
+const reasons = [agents, "budgets.enforce", "prompts.author"].map((key) => readPolicy(key, { repo }).reason);
 const landed = readLandedRevision(path.resolve(repo));
 const linked = readLandedRevision(tree);
 let refusal = "";
 try { readLandedRevision(clone); } catch (e) { refusal = e.message; }
 const other = readPolicy(agents, { repo: clone });
-console.log(JSON.stringify({ reasons, landed, linked, refusal, other, starts: Object.values(starts) }));
+console.log(JSON.stringify({ reasons, landed, linked, refusal, other, reads, starts: Object.values(starts) }));
 """
             checks.append(check_run("one process over both repositories", "node -e over policy-mirror.js",
                                     ["node", "-e", script, str(kit / "policy-mirror.js"), *tops, planted, AGENTS_KEY],
@@ -3435,13 +3449,22 @@ console.log(JSON.stringify({ reasons, landed, linked, refusal, other, starts: Ob
             except (IndexError, ValueError):
                 got = {}  # the run failed or printed no JSON: every line below is WRONG, never skipped
             starts, reasons, other = got.get("starts"), got.get("reasons") or [], got.get("other") or {}
+            reads = got.get("reads") or {}
             checks += [
-                ("two keys and one native-path call", "policy-shim.sh landed started once",
+                ("three keys and one native-path call", "policy-shim.sh landed started once",
                  bool(starts) and starts[0] == 1, f"starts, the repository, the clone, the worktree: {starts}"),
+                ("three keys over the repository", "git rev-parse started once", reads.get("checkout") == 1,
+                 f"starts {reads.get('checkout')}"),
+                ("every key read, the kit's directory", "git rev-parse started once", reads.get("own") == 1,
+                 f"starts {reads.get('own')}"),
+                ("three keys, the first id read refused", "git cat-file blob started twice", reads.get("mirror") == 2,
+                 f"starts {reads.get('mirror')}"),
+                ("three keys, the first id read refused", "git cat-file --batch-check started twice",
+                 reads.get("ids") == 2, f"starts {reads.get('ids')}"),
                 ("a linked worktree, its own top", "policy-shim.sh landed started once, at the repository's L",
                  bool(starts) and starts[2] == 1 and got.get("linked", "").startswith(at),
                  f"L {at} · starts {starts} · {got.get('linked')}"),
-                ("the kept revision is stale", "both reasons open `mirror stale at` its L", len(reasons) == 2
+                ("the kept revision is stale", "all three reasons open `mirror stale at` its L", len(reasons) == 3
                  and all(r.startswith(f"mirror stale at {at}; ") for r in reasons)
                  and got.get("landed", "").startswith(at), f"L {at} · {reasons}"),
                 ("the clone, at its own L", "its reason opens `mirror absent at` that L", first != at
