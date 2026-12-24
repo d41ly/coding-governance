@@ -1,11 +1,12 @@
 # TOOL-dFullSatchel-3 — the copy-list arm reads no comment as a list, leaves an installed kit's files alone, and each copy is checked
 
-**Status:** SPECCED · rev-1 · 2026-12-24 · node d · Tier-2 · base 45493d9c · streams tooling · order 3
+**Status:** INPROGRESS · rev-1 · 2026-12-24 · node d · Tier-2 · base 45493d9c · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-dFullSatchel-1-agent-ledger.md](../build/2026-12-24-build-TOOL-dFullSatchel-1-agent-ledger.md) | log | TOOL-dFullSatchel-1 TOOL-dFullSatchel-2 |
 | [2026-12-24-prompt-TOOL-dFullSatchel-3-brief.md](../prompts/2026-12-24-prompt-TOOL-dFullSatchel-3-brief.md) | research | — |
 
 <!-- /gen:spec-records -->

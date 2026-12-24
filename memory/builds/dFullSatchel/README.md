@@ -38,12 +38,12 @@ none
 |---|---|---|---|
 | 1 | `TOOL-dFullSatchel-1` | CLOSED | each fixture's copy of the policy kit is taken by pattern, so it holds every module the reader imports |
 | 2 | `TOOL-dFullSatchel-2` | CLOSED | an arm of the policy check reds a tracked list naming the reader and only some of the modules it imports |
-| 3 | `TOOL-dFullSatchel-3` | MISSING | the closing review's five mediums and one low: the arm reads no comment as a list, reds no installed kit's file in an adopter, and each copy is checked |
+| 3 | `TOOL-dFullSatchel-3` | INPROGRESS | the closing review's five mediums and one low: the arm reads no comment as a list, reds no installed kit's file in an adopter, and each copy is checked |
 
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 3 unit(s) · node d · opened 2026-12-24 · streams tooling
+**Build status:** INPROGRESS · 3 unit(s) · node d · opened 2026-12-24 · streams tooling
 ids TOOL-dFullSatchel-1 TOOL-dFullSatchel-2 TOOL-dFullSatchel-3
 
 <!-- gen:build-units -->
@@ -51,7 +51,7 @@ ids TOOL-dFullSatchel-1 TOOL-dFullSatchel-2 TOOL-dFullSatchel-3
 |---|---|---|---|---|---|
 | [TOOL-dFullSatchel-1 — each fixture's copy of the policy kit is taken by pattern](spec/2026-12-24-spec-TOOL-dFullSatchel-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-24 |
 | [TOOL-dFullSatchel-2 — an arm of the policy check reds a list naming the reader and only some of the modules it imports](spec/2026-12-24-spec-TOOL-dFullSatchel-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-24 |
-| [TOOL-dFullSatchel-3 — the copy-list arm reads no comment as a list, leaves an installed kit's files alone, and each copy is checked](spec/2026-12-24-spec-TOOL-dFullSatchel-3.md) | 3 | 2 | SPECCED | rev-1 | 2026-12-24 |
+| [TOOL-dFullSatchel-3 — the copy-list arm reads no comment as a list, leaves an installed kit's files alone, and each copy is checked](spec/2026-12-24-spec-TOOL-dFullSatchel-3.md) | 3 | 2 | INPROGRESS | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
 Records: 14 bound to this build, across 4 record folder(s).
