@@ -13,6 +13,7 @@
 | [2026-12-24-prompt-TOOL-aSingleRefusal-3-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aSingleRefusal-3-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aSingleRefusal-3-2-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aSingleRefusal-3-2-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aSingleRefusal-3-3-builder.md](../prompts/2026-12-24-prompt-TOOL-aSingleRefusal-3-3-builder.md) | log | — |
+| [2026-12-24-review-TOOL-aSingleRefusal-3-closing-diff-round2.md](../reviews/2026-12-24-review-TOOL-aSingleRefusal-3-closing-diff-round2.md) | diff-review | TOOL-aSingleRefusal-4 |
 
 <!-- /gen:spec-records -->
 
