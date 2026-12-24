@@ -42,13 +42,13 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 1 unit(s) · node d · opened 2026-12-24 · streams tooling
+**Build status:** INPROGRESS · 1 unit(s) · node d · opened 2026-12-24 · streams tooling
 ids TOOL-dTimedGlance-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dTimedGlance-1 — every ps read of the bar runner goes through one bounded read, and an unanswered one is reported as unknown](spec/2026-12-24-spec-TOOL-dTimedGlance-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-24 |
+| [TOOL-dTimedGlance-1 — every ps read of the bar runner goes through one bounded read, and an unanswered one is reported as unknown](spec/2026-12-24-spec-TOOL-dTimedGlance-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
 Records: 1 bound to this build, across 2 record folder(s).

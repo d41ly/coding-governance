@@ -1,6 +1,6 @@
 # TOOL-dTimedGlance-1 — every ps read of the bar runner goes through one bounded read, and an unanswered one is reported as unknown
 
-**Status:** SPECCED · rev-1 · 2026-12-24 · node d · Tier-2 · base 3ee13693 · streams tooling · order 1 · closes TOOL-dLinkedLibrary-133
+**Status:** INPROGRESS · rev-1 · 2026-12-24 · node d · Tier-2 · base 3ee13693 · streams tooling · order 1 · closes TOOL-dLinkedLibrary-133
 
 <!-- gen:spec-records -->
 
