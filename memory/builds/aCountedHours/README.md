@@ -73,7 +73,7 @@ ids TOOL-aCountedHours-40 TOOL-aCountedHours-41
 | [TOOL-aCountedHours-39 — a run starts two units at once where they share no declared file and neither consumes the other](spec/2026-12-23-spec-TOOL-aCountedHours-39.md) | 11 | 2 | CLOSED | rev-2 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 174 bound to this build, across 4 record folder(s).
+Records: 175 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -114,7 +114,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | briefs | `2026-12-23-prompt-TOOL-aCountedHours-39-fold.md`, `2026-12-23-prompt-TOOL-aCountedHours-39-9-spec-writer.md` and 68 more under prompts/ |
 | reviews | `2026-12-23-review-TOOL-aCountedHours-36-diff-review-round3.md`, `2026-12-23-review-TOOL-aCountedHours-36-diff-review-round2.md` and 4 more under reviews/ |
 | deviation | `2026-12-23-build-TOOL-aCountedHours-39-deviation-51.md`, `2026-12-23-build-TOOL-aCountedHours-39-deviation-50.md` and 50 more under build/ |
-| red-fix | `2026-12-23-build-TOOL-aCountedHours-39-red-fix-4.md`, `2026-12-23-build-TOOL-aCountedHours-38-red-fix-8.md` and 8 more under build/ |
+| red-fix | `2026-12-24-build-TOOL-aCountedHours-38-red-fix-11.md`, `2026-12-23-build-TOOL-aCountedHours-39-red-fix-4.md` and 9 more under build/ |
 | widen | `2026-12-23-build-TOOL-aCountedHours-39-widen-18.md`, `2026-12-23-build-TOOL-aCountedHours-39-widen-16.md` and 18 more under build/ |
 | research | `2026-12-22-build-TOOL-aCountedHours-36-research-concept-tests.md`, `2026-12-22-build-TOOL-aCountedHours-25-research-where-the-hours-went.md` |
 | logs | `2026-12-23-build-TOOL-aCountedHours-39-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-aCountedHours-38-1-acceptance-ledger.md` and 9 more under build/ |
