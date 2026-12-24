@@ -625,7 +625,7 @@ gov's own red/green proof of the reference branch-guard block. The runbook presc
 tag = "leg.gov.branch-guard-self-test"
 purpose = "tests the pre-commit branch guard in a throwaway repo"
 argv = ["bash", ".githooks/pre-commit.test.sh"]
-guard = [".githooks/", "{prefix}/memory-tree/check-memory-hygiene.sh", "{prefix}/lib/"]
+guard = [".githooks/", "{prefix}/memory-tree/check-memory-hygiene.sh", "{prefix}/memory-tree/tree_lib.py", "{prefix}/memory-tree/gen_build_index.py", "{prefix}/codebase-map/test_codebase_map.py", "{prefix}/lib/"]
 chunk = "selftests"
 subject = "repo"
 ceiling = 300

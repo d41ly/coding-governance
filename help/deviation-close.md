@@ -75,7 +75,7 @@ runs `git add` on the spec and the build README and commits those two alone,
 `git commit -- <spec> <build>README.md`, under the subject
 `records(<unit>): fold <n> deviation record(s)` and `Pass: none`. That fold costs one command, one
 render and one commit, with no fold record. A spec committed without its README is refused by the
-pre-commit hook, which does not render into a partial commit.
+pre-commit hook wherever [its render](commit-render.md) is off or declines.
 
 Where it exits 3, every listed record is already folded, so nothing is owed and no agent is spawned.
 
