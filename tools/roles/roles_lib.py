@@ -522,7 +522,7 @@ def render_role_fields(keys, gates=()):
         for name, kind, optional in parse_return_template(keys["return"]):
             what = "one of " + ", ".join(kind) if isinstance(kind, tuple) else RETURN_TYPE_WORDS[kind]
             fields.append("%s (%s%s)" % (name, what, ", optional" if optional else ""))
-        out.append("## Return\n\nReturn one object holding these fields, in this order: %s.\n\n%s"
+        out.append("## Return\n\nReturn one JSON object with these fields, in order: %s.\n\n%s"
                    % ("; ".join(fields), render_refusal_arm(load_refusal_arm())))
     return "\n\n".join(out)
 

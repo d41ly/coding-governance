@@ -327,8 +327,8 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   a spawn's marker names an `item=` tag, whose unit must stand on the card.
   A pass's COMMIT is the one whose `Pass: <unit-id>` trailer names it; a commit with no trailer falls back to
   its subject, and `Pass: none` names no unit. After every cheap refusal and before the claim read it runs the DECLARED spec-token checker, `SPEC_TOKENS_CLI`, over the
-  live tree: the checker's bar join grades LIVE specs, an unattended build closes each unit spec in its
-  own build commit, and this verb is the one point that sees a spec before its unit builds.
+  live tree: the checker's bar join grades LIVE specs, an unattended build closes each unit spec in the
+  records commit after its pass, and this verb is the one point that sees a spec before its unit builds.
   Its packet join checks this build's packet alone, because a red in another build's never refuses here.
   It is started just before the open-pass reader and read after condition 1, because it costs a tree-wide
   scan: it runs beside the reader, a refusal between the two waits for it and discards its answer,
@@ -382,11 +382,13 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   subject, spec subjects included, the round REQUIRES `--highs <n>` and `--minors <n>`, the confirmed
   HIGH and MEDIUM-plus-LOW findings standing at the exit, and writes them before the disposition.
   The build slug, and a spec subject before `SPEC_FOLD_CUTOFF` or under a blank one, write
-  `blockers <b> · <EXIT> · highs <h> · minors <m>[ · disposition promote]`. Owner rulings of
-  2026-10-04 for the closing diff review, the build-slug subject, and of 2026-10-05 for a spec
-  subject before that cutoff: every finding such an exit confirms is promoted, one unit per BLOCKER
-  and HIGH and the MEDIUMs and LOWs batched into one unit, two only across disjoint write sets. So
-  `promote` is the ONLY value such an exit can record. It is REQUIRED whenever anything stood,
+  `blockers <b> · <EXIT> · highs <h> · minors <m>[ · disposition promote]`. On the closing diff
+  review, the build-slug subject, a BLOCKER alone is promoted (owner, 2026-12-22): one fix pass
+  repairs everything below it, or the run files it as an ask, before this call, so what stands is
+  `--highs 0 --minors 0`. On a spec subject before that cutoff every finding is promoted (owner,
+  2026-10-05), one unit per BLOCKER and HIGH and the MEDIUMs and LOWs batched into one unit, two
+  only across disjoint write sets. `promote` is the ONLY value either exit can record. It is
+  REQUIRED whenever anything stood,
   "because every confirmed finding there is promoted", and refused when nothing did, since it
   "promotes nothing, and the gate would read the row as owing a unit". `fold` is refused there, which
   "folds nothing: every confirmed finding is promoted, the MEDIUMs and LOWs batched into one unit or
@@ -1453,6 +1455,9 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   and survives M3's vetoes joins this build now through `--rescope --act add`. One failing the first
   two clauses, or tripping a veto, is an ask filed in this build, and the run goes on. A BLOCKER
   between you and your own landing is a discovery.
+  Scope that lands on the default branch during the build, an ask or a ruling, is no discovery: it
+  joins a later build. A repair of a unit this build has just built is a fix pass of that unit, not
+  a new one (M4).
 - **A playbook you FOLLOW is not one you may edit**: `--propose <slug> --item "<amendment>" --step
   "<step>" --reason "<what provoked it>"`. Nothing blocks on a proposal, `--status` counts them
   apart, and one amendment against two steps is two rows.
@@ -1502,6 +1507,17 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   `by-nature` every `units[]` entry also carries its `planState` and `rev` from
   `--plan <slug> --paths`, because a disposal naming a unit with no `planState` is refused and its
   hand-out carries no roster, and a fold into a unit no audit read compares against that `rev`.
+  The harness writes a spec only for a unit that is DUE: each of its parents is terminal or in flight. A
+  unit's parents are the ids its scope row names, passed as `units[].parents`, else every unit of a lower
+  order. Pass `inFlight`, the ids after `in flight:` on the `start:` line, and `deferred`, the ids whose
+  status column in that `--plan` reads DEFERRED: a deferred unit does not hold back a unit whose parents
+  come from `order`, and one that names it in `parents` stays held. The hand-out's `later` names
+  each unit held back and what it waits for. Call the harness again, fresh, once a unit is dispatched or
+  terminal and nothing is being built in the run's own tree. Under a declared audit that call also passes
+  as `round` the next round no call of this build has used, and as `auditIds` the due units that get their
+  specs in it. Where no spec audit is declared, pass
+  `commitSpecs: false` too: the harness then leaves the specs it orders to the next records commit, and
+  its `nextAction` says so. It refuses that value beside `specAudit`.
   The unit harness then builds ONE unit per call from its brief and its spec. The units the `start:` line
   names build at once, at most two, each pass on a branch of its own: `--dispatch` and `--brief` for
   each unit, one records commit, then one harness call per unit carrying that commit as `passBase`
@@ -1565,7 +1581,8 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
     `pass-legs.sh --base <the commit the pass started from> --at <the pass commit>`, before any unit that
     consumes from it or shares a declared file with it. Then
     `next: <id> (READY - build it)` dispatches; `(MISSING - spec it first)`, `(THIN)` and `(FORKED)`
-    do NOT; `(UNDECIDED - plan a unit that closes it, or dispose it)` is oriented, never dispatched
+    do NOT. `(MISSING - spec it first)` on a unit of `later` that is not due yet waits: go on with what
+    `start:` names. `(UNDECIDED - plan a unit that closes it, or dispose it)` is oriented, never dispatched
     (`UNATTENDED-ASKS.md` §3); `next: none - every tracked spec is terminal` ends the loop;
     `next: none - no tracked spec grades as a unit` does NOT — halt and read the NOT A UNIT rows, the
     verb still exits 0. A child returning `diverged: true` stopped before its code on the spec
@@ -1580,17 +1597,33 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
     A child returning `exit: 'deferred-platform'` returned nothing, its builder dead or limited: dispatch
     it again ONCE with identical args, and on a second `deferred-platform` hold as a deferred review
     holds above.
-    A child return carrying `fold` is acted on as it says, beside the next dispatch, or before `--close`
+    A child return carrying `fold` is acted on as it says, in the next records commit, or before `--close`
     where no dispatch follows: launching the spec writer is the act, and waiting on it is not, except
-    before `--close`, where the fold commit lands first.
+    before `--close`, where the commit carrying the fold lands first.
+    A child returning `committed:false` with a `why` that opens `WONTDO:` found that its unit should be
+    dropped: set that spec's status to WONTDO with the reason and its tail pointer in the next records
+    commit, record it with `--rescope --act retire`, go on to the next unit, and do not dispatch this one
+    again. The spec-writer role writes the tail where the write guard admits only a status edit.
     Any other `committed:false` stops the loop. Nothing refuses the next dispatch for you: the one refusal of an early stop is `build-complete` at `--close`, and its
     escapes are a unit carried forward against an open ask or a recorded `--override build-complete`.
-- **Run the bug-class checklist after every commit**, before the next pass: the memory-tree kit's
-  `gotchas.py --for-diff HEAD~1..HEAD`. It takes a COMMITTED range, so before the commit it prints
-  "touches no file", which reads like a clean checklist and is not one. Its stdout IS the checklist
-  and it exits 0 whenever it prints one, and 1 with a `HYGIENE gotchas:` line when it refuses the
-  range, so finish it rather than reading its status; a class already violated is the next pass. An adopter without that kit
-  follows whatever its own build method names.
+- **A unit takes two commits**, fix passes aside. The PASS commit, `Pass: <unit-id>`, holds the code, the
+  docs, the unit's own deviation, widen and acceptance records, and the kickoff stamp. One RECORDS commit
+  between two passes, `Pass: none`, holds the last unit's fold and CLOSED status, its late records and agent
+  ledger lines, then the next unit's spec, INPROGRESS status, dispatch row, brief row and prompt files, and
+  the rendered indexes. Its subject is `records(<unit>): folded and closed; <next unit> dispatched`. Stage
+  its changes before the next `--plan` and `--dispatch`, which read tracked files. Commit it before the next
+  pass starts and before the next `pass-tree.sh --merge`, while no pass is being built in the run's own
+  tree. Cut a direct spawn's framed prompt after this commit, never before it: the commit re-renders the
+  spec's record table, and the spawn guard then refuses the older frame. Four cases stand beside it:
+  - a pass in a worktree of its own also gets the merge commit `pass-tree.sh --merge` makes;
+  - where a spec audit is declared, the build harness commits the specs itself, because the audit reads
+    them at `HEAD`;
+  - two units started together share one records commit, and each is folded and closed in the next one;
+  - the last unit's fold and status ride the build's closing records commit, which lands before `--close`.
+- **Run the bug-class checklist before every pass commit**, over the files it writes: the memory-tree kit's
+  `gotchas.py --for-paths --base HEAD <file>...`. Its stdout IS the checklist and it exits 0 whenever it
+  prints one, so finish it rather than reading its status; fix a class already violated before you commit. An
+  adopter without that kit follows whatever its own build method names.
 - **Check yourself** with `--status <slug>`, the units with `--audit <slug>` and what is left with
   `--plan <slug>`, which joins the README's roster against the tracked specs so a planned unit nobody
   specced reads MISSING. Out-of-session readers share `--liveness <slug>`. `--version` prints which
@@ -1607,17 +1640,19 @@ is `CLEAN`, `CLEAN WITH FIXES` or `BLOCKED`; `--blockers` is THIS round's confir
 state it answers (the rule is M4 and M8; the verb entry above states the recording):
 
 - **CONVERGING** — strictly smaller than the round before. Fold and go again: on a SPEC subject the
-  fold fixes what that round confirmed and only the exit promotes; on the closing diff review it
-  fixes BLOCKERS only, and the rest carries to the exit (M8).
-- **CONVERGED** — zero blockers; its confirmed highs, mediums and lows are still disposed, by
-  severity on the closing diff review and a spec subject before `SPEC_FOLD_CUTOFF`, and by nature
-  past it, as **BOUNDED** states. The round records `--highs` and `--minors` on every subject, and
-  `--disposition promote` whenever anything stood, a spec subject past the cutoff recording the
-  disposition its `--folded` and `--promoted` derive instead.
-- **NON-CONVERGENT** — the count did not shrink. The loop STOPS and every CONFIRMED finding is
-  DISPOSED BY SEVERITY: a BLOCKER or HIGH becomes a UNIT whose mechanism closes it, specced, audited
-  as a SPEC, built and closed; a MEDIUM or LOW is PROMOTED too, batched as the
-  paragraph below states. Never folded, parked, waived, RETIRED or re-reviewed — a promoted unit
+  fold fixes what that round confirmed and only the exit promotes; on the closing diff review
+  one fix pass repairs everything below a BLOCKER before the round is recorded, each BLOCKER is
+  built as a unit of its own, and the next round reads both (M8).
+- **CONVERGED** — zero blockers. On the closing diff review its highs, mediums and lows are already
+  repaired or filed. On a spec subject they are still disposed, by severity before
+  `SPEC_FOLD_CUTOFF` and by nature past it, as **BOUNDED** states. The round records `--highs` and
+  `--minors` on every subject, and `--disposition promote` whenever anything stood, a spec subject
+  past the cutoff recording the disposition its `--folded` and `--promoted` derive instead.
+- **NON-CONVERGENT** — the count did not shrink, and the loop STOPS. On the closing diff review each
+  BLOCKER still standing becomes a UNIT whose mechanism closes it, specced, built and closed. On a
+  spec subject before `SPEC_FOLD_CUTOFF` every CONFIRMED finding is DISPOSED BY SEVERITY: a BLOCKER
+  or HIGH becomes such a UNIT, audited as a SPEC; a MEDIUM or LOW is PROMOTED too, batched. A
+  promoted finding is never parked, waived, RETIRED or re-reviewed — a promoted unit
   flipped to `WONTDO` would satisfy both the promotion count and `build-complete` — and never
   DEFERRED to be carried forward, except once by a spec run: `build-complete` carries a unit the
   run added only from a spec run whose `--rescope --act add` row stands, and the build run after it
@@ -1638,17 +1673,21 @@ state it answers (the rule is M4 and M8; the verb entry above states the recordi
   record it in the build README. A chain's `review.spec-audit.chain-ceiling` is another bound, which
   HOLDs a chain of subjects for the owner and is a `--chain-verdict` word, never this state.
 
-**The closing diff review's exit promotes EVERY confirmed finding, and COUNTS them** (owner ruling of
-2026-10-04, and of 2026-10-05 for a spec subject before `SPEC_FOLD_CUTOFF`): a unit per BLOCKER and
-HIGH, the MEDIUMs and LOWs batched into ONE unit, TWO only across disjoint write sets by M6. The
-terminal round carries `--highs <H> --minors <M> --disposition promote`, refused on
-a round that is not one. On a spec subject the build harness records them itself. Otherwise derive
-both from the harness returns, never the report: on the closing diff review, per round, `<H>` adds
-that round's `highs` and `<M>` adds `confirmed - blockers - highs`, summed over every round; on a
-spec subject recorded by hand they are that exit round's `highs`, and its `confirmed - blockers -
-highs` plus every UNVERIFIED finding the disposal promoted, with no summing, because a spec round's
-fold fixes everything that round confirmed. Strictly smaller, never merely different: 2, 1, 2
-changes forever. A subject whose loop ended takes no further round.
+**The closing diff review's exit promotes its BLOCKERS alone, and COUNTS what stands** (owner,
+2026-12-22). Below a BLOCKER, one fix pass repairs the round's findings before the round is
+recorded: a pass of the unit most of them land in, two only across disjoint write sets by M6. Set
+that unit back to INPROGRESS and dispatch it with a brief naming each finding. One that needs a
+mechanism no unit's Scope names is filed as an ask in the build's `BACKLOG.md`, with its severity.
+Record every round with what it CONFIRMED: `--round-highs` its `highs`, `--round-minors` its
+`confirmed - blockers - highs`. The terminal round carries `--highs 0 --minors 0`, and
+`--disposition promote` where a BLOCKER stands, each then a unit added with `--rescope --act add`.
+Where a round with no BLOCKER is refused as a flat, bounded or ceiling exit that requires
+`--disposition promote`, record it again without `--round-highs`, and under a `review.follow-up` of
+`while-finding` without `--round-minors` too: it reads CONVERGED, and the review report keeps the
+count. On a spec subject before `SPEC_FOLD_CUTOFF` the rule of 2026-10-05 stands: a unit per BLOCKER
+and HIGH, the rest batched into ONE, TWO only across disjoint write sets. There `<H>` is that exit round's `highs`, and `<M>` its `confirmed - blockers - highs` plus every
+UNVERIFIED finding the disposal promoted, with no summing. Strictly smaller, never merely
+different: 2, 1, 2 changes forever. A subject whose loop ended takes no further round.
 
 **The count is blockers plus the round's highs, and each subject has a target** (TOOL-dDeclaredLoop-32).
 Every state above reads `blockers + round-highs` where it says blockers, and `CONVERGED` is the
