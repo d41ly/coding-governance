@@ -27,6 +27,7 @@ a scratch repository with no ignore file, its helpers cut from the text of
   (PINNED 2026-12-23).
 - AC6 — `grep -n 'bytecode' tools/run-gates/README.md` — printed the exit 3 paragraph's new sentences, and over
   the two suites it printed one comment each, both naming the proof verbs as the writer.
+- seen-red — `run-gates canary` — red `facf0c1c33` — green `facf0c1c33` — `-B` taken out of the manifest program: section 14's green-exit and finding arms read exit 3; excerpt run alone and cut at its limit, no arm red over the restored runner before the cut
 
 Owed to the close: the arm of `tools/run-gates/run-gates.test.sh` section 14 observed RED on its staged break,
 `-B` taken out of the manifest program, and GREEN restored, as a seen-red line. The whole runs of the

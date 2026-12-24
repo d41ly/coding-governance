@@ -15,6 +15,7 @@
 | [2026-12-24-prompt-TOOL-dSteadyBar-12-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-12-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dSteadyBar-12-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-12-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dSteadyBar-12-3-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-12-3-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dSteadyBar-12-4-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-12-4-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dSteadyBar-12-brief.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-12-brief.md) | research | — |
 | [2026-12-24-prompt-TOOL-dSteadyBar-12-fold.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-12-fold.md) | research | — |
 

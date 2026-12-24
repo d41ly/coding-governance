@@ -36,6 +36,13 @@ code and the stubs those arms rest on were probed directly, and each arm's own r
   each of its two, and the floors read 418 and 635.
 - AC11 — `census.tsv` — a `--serial --census-every 2` run over two short legs in a scratch repository exited 0, and both
   `foreign` cells held a number.
+- seen-red — `measure-legs selftest` — red `facf0c1c33` — green `facf0c1c33` — the first job read, the second, the known ids, the start test, the print, the latch and the catch taken out one at a time, each red by its own case; `test_tick_members` called alone
+- seen-red — `run-gates evidence` — red `facf0c1c33` — green `facf0c1c33` — the kill put back in the caller, by the runner at `1f557695`: the three caller-stopped arms; excerpt run alone, the suite itself not run
+- seen-red — `run-gates evidence` — red `facf0c1c33` — green `facf0c1c33` — the `trap` line taken out: the group arm, red in two of three runs, since the inner shell may kill the `ps` before the group's TERM reaches it
+- seen-red — `run-gates evidence` — red `facf0c1c33` — green `facf0c1c33` — the exit test weakened to `[ -z "$rc" ]`: the `failrows` case
+- seen-red — `run-gates evidence` — red `facf0c1c33` — green `facf0c1c33` — the kill line taken out: both sleep cases and the three caller-stopped arms
+- seen-red — `run-gates canary` — red `facf0c1c33` — green `facf0c1c33` — the `env=` taken off the `govkit.py shipped` child, then `-B` in its place: 13b's bytecode assertion; excerpt run alone, the suite itself not run
+- seen-red — `run-gates canary` — red `facf0c1c33` — green `facf0c1c33` — `-B` taken off each of the three process-monitor spawns in turn: that spawn's own assertion of section 17
 
 Owed to the close: the direct RED check of each `New arm:` line of §7 in the two shell suites, on the breaks it names,
 and the whole runs of `run-gates evidence`, `run-gates canary` and `measure-legs selftest`, which wait for the owner's

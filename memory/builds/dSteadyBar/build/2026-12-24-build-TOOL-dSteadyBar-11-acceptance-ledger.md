@@ -18,6 +18,9 @@ the lexicon kit, never an edit of the tree. The base's text of the block printed
 - AC4 — `.git/pre-push-refusal` — through a copy of this tree's hooks, the losing merge read `merge-loss`, its output
   held `LOSS 4a00b813 parent 2: a.sh: fb`, and the remote did not move. The merge keeping both, and that merge with
   `fb` taken out by a later commit, each read `raw-push` with `losses=0`.
+- seen-red — `lexicon selftest` — red `facf0c1c33` — green `facf0c1c33` — the loss printed without the merge's hash; the merge-loss block run alone
+- seen-red — `lexicon selftest` — red `facf0c1c33` — green `facf0c1c33` — the definition also required in the range tip; the merge-loss block run alone
+- seen-red — `lexicon selftest` — red `facf0c1c33` — green `facf0c1c33` — the merge-base clause applied to parent 1 only; the merge-loss block run alone
 
 The `later` check also asserts that the removing commit exists, because a commit that failed would leave the range
 ending at the merge and pass the check for nothing.

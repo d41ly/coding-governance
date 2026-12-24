@@ -24,6 +24,7 @@ then the sections named, cut from the suite's text and run under `bash` in a sho
   it failed with `unclassified-or-twice GOV_ACT (0)`.
 - AC6 — `read_native_dir` — printed `C:/Program Files` for `C:/PROGRA~1` and for the long name, and nothing for a
   directory that does not exist or an empty argument.
+- seen-red — `pre-push self-test` — red `facf0c1c33` — green `facf0c1c33` — `presets.py` dropped from `POLICY_COPY`; the PK arm's excerpt run alone, the suite itself not run
 
 The `DOCS` excerpt printed the same 13 `ok` lines at the base (PINNED 2026-12-23), as the spec says of its park arm.
 

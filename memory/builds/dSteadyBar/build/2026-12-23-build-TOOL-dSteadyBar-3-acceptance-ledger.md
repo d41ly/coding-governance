@@ -14,6 +14,7 @@ heading to the `GATE_CAUSE` arm, cut from the suite's text and run over a scratc
   failed that arm, its text printing the header line and `0` (PINNED 2026-12-23).
 - AC2 — `cause_seen 1` — printed by the failing arm when the fixture's copy of the runner held `:` in place
   of its `unset GATE_CAUSE` line; the block's two other arms passed on that run (PINNED 2026-12-23).
+- seen-red — `run-gates evidence` — red `facf0c1c33` — green `facf0c1c33` — the fixture runner's `unset GATE_CAUSE` replaced by `:`; the arm's excerpt run alone, the suite itself not run
 
 Owed to the close: the `GATE_CAUSE` arm of `tools/run-gates/run-gates.evidence.test.sh` observed RED on that
 staged break and GREEN restored, as a seen-red line. The whole run of the `run-gates evidence` suite waits for

@@ -28,6 +28,11 @@ fresh temp folder. None called `cmd_selftest`.
   versions wrote through both.
 - AC8 — `process list` — the README holds it on one line and the kit file on two (PINNED 2026-12-23), and
   `test_signal_docs` passed.
+- seen-red — `measure-legs selftest` — red `facf0c1c33` — green `facf0c1c33` — `scan_leg_trees` returning the walk alone; `test_leg_trees` called alone
+- seen-red — `measure-legs selftest` — red `facf0c1c33` — green `facf0c1c33` — an empty `members` map; `test_turnstile_run` called alone
+- seen-red — `measure-legs selftest` — red `facf0c1c33` — green `facf0c1c33` — `steady.py` named in the churn row; `test_stall_run` called alone
+- seen-red — `measure-legs selftest` — red `facf0c1c33` — green `facf0c1c33` — the bash spelling handed back when the conversion fails; `test_turnstile_key` called alone
+- seen-red — `measure-legs selftest` — red `facf0c1c33` — green `facf0c1c33` — a fixed temp name in `write_routing`; `test_write_atomic_temp` called alone
 
 A first form of the AC7 probe, over a clone of this whole repository, did not return within its bound. It was
 dropped for the small fixture repository `verdict_flow.py` builds for its own arms.

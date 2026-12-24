@@ -17,6 +17,7 @@ the policy kit, never an edit of the tree.
   `warn` policy beside the gate for every arm it printed `FAIL` with `rc=0`, and the breach read `BUDGET WARN`.
 - AC4 — `POLICY_DIR` — the grep printed the comment above the copy line, which gives a module missing beside the reader
   as the reason the copy names no file.
+- seen-red — `line-length gate selftest` — red `facf0c1c33` — green `facf0c1c33` — the copy line of the suite at `e0f261ed`; the `budgets.enforce warn` arm run alone, the suite itself not run
 
 The suite's code lines are unchanged at its `shell-role` row, so the unit owes no widening.
 

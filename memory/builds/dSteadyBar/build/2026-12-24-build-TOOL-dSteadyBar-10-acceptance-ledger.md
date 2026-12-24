@@ -27,6 +27,7 @@ edit of the tree. "The base runner" is `tools/run-gates/run-gates.sh` at `9b75e2
   `slot point.flow.version · filled` line, `gates GREEN` and no `.pyc` row. The base runner printed `rc=3`,
   `gates TREE MOVED` and the `sib` row, and with `GRAND=1` the `far` row too. A child given `-B` alone printed `rc=3`
   and the `far` row with `GRAND=1`. The variable exported to the legs printed `rc=1` and `gates RED`.
+- seen-red — `run-gates evidence` — red `facf0c1c33` — green `facf0c1c33` — the runner at `e0f261ed` under the AC3 loop's `sleep-notimeout` case, which then took 323 s (PINNED 2026-12-24); excerpt run alone, the suite itself not run
 
 The V3 arm, cut out with its `ps` stub and run without `CEILINGS_LIVE`, printed `ok` for both of its cases.
 

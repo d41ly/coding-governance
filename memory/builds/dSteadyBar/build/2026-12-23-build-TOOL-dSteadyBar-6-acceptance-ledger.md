@@ -28,6 +28,7 @@ break of the lander is a copy committed into the arm's clone.
 - AC9 — `write_stale_index 58` — the arm 58 excerpt printed both `ok` lines.
 - AC10 — `grep -c 'needs-target = false' tools/push-main.test.sh` — printed 1, and the floor line reads 137 (PINNED
   2026-12-23, from the held log of run 51049694464 plus the new row).
+- seen-red — `push-main self-test` — red `facf0c1c33` — green `facf0c1c33` — a lander whose first fold ignores its exit; arm 37's fold row run alone, the suite itself not run
 
 The regeneration arm 42 in its new directory, arm 41 and arm 37's `gov-first` row, which the helper also changed,
 printed their `ok` lines.
