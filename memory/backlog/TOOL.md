@@ -70,7 +70,6 @@ Cite ids, never line numbers.
 | [TOOL-aCountedHours-6](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | ONE RECORDS COMMIT PER UNIT. L made 5.7 commits per unit and W 2.9,… |
 | [TOOL-aCountedHours-7](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | LET --dispatch WRITE THE ORIENTATION CARD for the unit it admits |
 | [TOOL-aCountedHours-8](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | RENEW THE CLAIM INSIDE --wake when the claim is the only reason a tick… |
-| [TOOL-aCountedHours-9](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | RUN THE TEXT CHECKS OVER THE PASS'S OWN FILES BEFORE THE COMMIT.… |
 | [TOOL-aCountedHours-11](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | CHECK THE RED-FIX LIMITS BEFORE THE COMMIT IS PUSHED, and give the… |
 | [TOOL-aCountedHours-12](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | SETTLE A RUN ON ITS PRODUCT MERGE, grade a new policy key at its own… |
 | [TOOL-aCountedHours-13](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | OWNER DECISION. LET A RUN END A PARENTLESS PROCESS THAT RUNS THIS… |
@@ -78,17 +77,9 @@ Cite ids, never line numbers.
 | [TOOL-aCountedHours-15](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | SWEEP OPEN ROSTERS FOR OLD AUDIT UNITS before their runs start. Fold… |
 | [TOOL-aCountedHours-16](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | OWNER DECISION. SPEC ONLY THE NEXT FEW UNITS IN FULL and keep later… |
 | [TOOL-aCountedHours-17](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | OWNER DECISION. A REPAIR OF A JUST-BUILT UNIT OR A FINDING BELOW A… |
-| [TOOL-aCountedHours-18](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | OWNER DECISION. STOP COMMITTING THE CHAIN PACKET AND THE DEPARTURES… |
 | [TOOL-aCountedHours-19](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | SHOW WHAT MAIN CHANGED UNDER A RUNNING BUILD'S OWN FOLDER on each full… |
 | [TOOL-aCountedHours-20](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | SMALL TEXT AND GUARD FIXES. The JSON answer in each role's Return… |
-| [TOOL-aCountedHours-21](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | ONE COMMAND FOR THE FOUR SPEC CHECKS a spec writer runs |
-| [TOOL-aCountedHours-22](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | TELL THE OWNER WHEN A RUN'S LAST EVENT IS A LOGIN OR LIMIT ERROR, from… |
-| [TOOL-aCountedHours-24](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | OWNER DECISION. DROP THE PROMPT-WRITER STEP through prompts.author, and… |
-| [TOOL-aCountedHours-28](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | STARTING ONE BUILD MUST NOT WALK OR DRIVE THE OTHERS. run.py runs the… |
-| [TOOL-aCountedHours-32](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | THE ROLE GATE READS A POWERSHELL ASSIGNMENT AS A COMMAND NAME. A role… |
-| [TOOL-aCountedHours-34](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-22 | TWO PROMPT WRITERS AT ONCE MUST NOT WRITE ONE FILE. derive_prompt_name… |
 | [TOOL-aCountedHours-40](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-23 | THE QUICK CHECK'S FORK COUNT READS LOW. It scans the touched shell… |
-| [TOOL-aCountedHours-41](../builds/aCountedHours/BACKLOG.md) | OPEN | MED | — | 2026-12-23 | A NEW BUG CLASS CAN OVERWRITE AN OLD ONE. The review compares a new:… |
 | [TOOL-aDeclaredBound-6](../builds/aDeclaredBound/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-18 | tools/workflows/tier2-review.js describes its own find phase twice and… |
 | [TOOL-aDeferredBar-4](../builds/aDeferredBar/BACKLOG.md) | OPEN | — | — | 2026-09-14 | A *.test.sh UNDER A KIT DIRECTORY WITH A BUDGET ROW AND NO… |
 | [TOOL-aDeferredBar-5](../builds/aDeferredBar/BACKLOG.md) | OPEN | — | — | 2026-09-14 | HYGIENE CHECK 12'S ACCEPTANCE-WITNESS ARM ACCEPTS A *.test.sh-SHAPED… |
@@ -229,6 +220,10 @@ Cite ids, never line numbers.
 | [TOOL-aNamedGesture-2](../builds/aNamedGesture/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | the kickoff manifest's last-audit stamp read 2026-08-26T10:10:00+03:00… |
 | [TOOL-aNamedWedge-3](../builds/aNamedWedge/BACKLOG.md) | OPEN | HIGH | — | 2026-12-16 | A PLACED BUILD DEADLOCKS ITS OWN SESSION ONCE A ROUTE IS APPENDED.… |
 | [TOOL-aNamedWedge-4](../builds/aNamedWedge/BACKLOG.md) | OPEN | MED | — | 2026-12-16 | THE AWK-LISTING SCALAR PARSER IS AN OPEN GRAMMAR. Three review rounds… |
+| [TOOL-aNarrowedTick-3](../builds/aNarrowedTick/BACKLOG.md) | OPEN | MED | — | 2026-12-23 | A SCOPED START STILL TAKES ABOUT A MINUTE ON A LOADED NODE. run.py… |
+| [TOOL-aNarrowedTick-5](../builds/aNarrowedTick/BACKLOG.md) | OPEN | LOW | — | 2026-12-23 | THE FLEET TAG IS READ FROM THE WORKING FOLDER FIRST. resolve_fleet_tag… |
+| [TOOL-aNarrowedTick-6](../builds/aNarrowedTick/BACKLOG.md) | OPEN | MED | — | 2026-12-23 | THE DRIVER PRINTS THE REMOTE URL WITH ITS CREDENTIAL. A failed fetch… |
+| [TOOL-aNarrowedTick-7](../builds/aNarrowedTick/BACKLOG.md) | OPEN | MED | — | 2026-12-23 | THE OWNER FIXTURES CANNOT HOLD THEIR CEILING ON A LOADED NODE. The five… |
 | [TOOL-aNimbleMend-22](../builds/aNimbleMend/BACKLOG.md) | DEFERRED | LOW | TOOL-aClearedLedger-10 | 2026-11-13 | FOUR SUITES RAN PAST THEIR DECLARED COST BUDGETS AT THIS BUILD'S CLOSE.… |
 | [TOOL-aNimbleMend-28](../builds/aNimbleMend/BACKLOG.md) | OPEN | LOW | — | 2026-11-13 | THREE SUITES' FORK-IDIOM ROWS WERE RE-DECLARED UPWARD, NOT DRAINED.… |
 | [TOOL-aNumeralWarden-2](../builds/aNumeralWarden/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-10 | agent-cap's enclosing-opener walk is defeated by two nested wrappers or… |
@@ -333,6 +328,8 @@ Cite ids, never line numbers.
 | [TOOL-aScannedThrottle-9](../builds/aScannedThrottle/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-21 | LEFT-SHIFT from TOOL-aScannedThrottle-1's closing review: eight of… |
 | [TOOL-aScannedThrottle-10](../builds/aScannedThrottle/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-21 | LEFT-SHIFT, four gates that review proposed, none built and none seen… |
 | [TOOL-aScannedThrottle-11](../builds/aScannedThrottle/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-21 | LEFT-SHIFT, three classes both review rounds named UNGATEABLE, for the… |
+| [TOOL-aScopedCheck-4](../builds/aScopedCheck/BACKLOG.md) | OPEN | LOW | — | 2026-12-23 | THE docs LEG READS A COMMAND THAT WRAPS OVER TWO LINES.… |
+| [TOOL-aScopedCheck-5](../builds/aScopedCheck/BACKLOG.md) | OPEN | MED | — | 2026-12-23 | A KILLED STAMP OF THE LAST FETCH REDS record-kinds IN EVERY WORKTREE.… |
 | [TOOL-aScouredKit-10](../builds/aScouredKit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | THE LEG-HOLD PREDICATE IS NOW WRITTEN TWICE AND NOTHING ASSERTS THE… |
 | [TOOL-aScouredKit-16](../builds/aScouredKit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | THE SEAM RANKING IS 63% NOISE AND TWO SHIPPED CONSUMERS ACT ON IT.… |
 | [TOOL-aScouredKit-18](../builds/aScouredKit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | tools/govkit/govkit.py's read_descriptors is load_toml and nothing else… |
@@ -739,7 +736,6 @@ Cite ids, never line numbers.
 | [TOOL-dReboundCard-2](../builds/dReboundCard/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | handoff.py render --framed-by and placement.py place --agent read the… |
 | [TOOL-dReboundCard-3](../builds/dReboundCard/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | handoff.py render --for <role> with --read <key> writes the reads: list… |
 | [TOOL-dReboundCard-4](../builds/dReboundCard/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | scratch-guard's tree deny, renderOrientationDeny, names cd <tree> &&… |
-| [TOOL-dReboundCard-5](../builds/dReboundCard/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | a rendered handoff copies its brief's and its question's figures, such… |
 | [TOOL-dReboundCard-6](../builds/dReboundCard/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | the manifest-check self-test's budget row in… |
 | [TOOL-dReboundCard-7](../builds/dReboundCard/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | tools/check-testsuite-counts.sh passes a range that adds ok rows to a… |
 | [TOOL-dReboundCard-8](../builds/dReboundCard/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | tools/memory-tree/check-memory-hygiene.sh check 23, the… |

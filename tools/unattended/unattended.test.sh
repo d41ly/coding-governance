@@ -8245,12 +8245,12 @@ if [ -f "$STC" ]; then
   same "both calls that start the spec-token checker scope its packets to the dispatched build" "$(tr -d '\r' <.git/dl5-scope 2>/dev/null | tr '\n' ' ')" "tRun tRun "
   rm -f ${PFX}stub-scope.py .git/dl5-scope
   dl5_r=$TMP/.git/dl5; rm -rf "$dl5_r"
-  mkdir -p "$dl5_r/${PFX}" "$dl5_r/memory/project" "$dl5_r/memory/builds/tOne/spec" "$dl5_r/memory/builds/tA/prompts" "$dl5_r/memory/builds/dClosedLoop/build"
+  mkdir -p "$dl5_r/${PFX}" "$dl5_r/memory/project" "$dl5_r/memory/builds/tOne/spec" "$dl5_r/memory/builds/tA" "$dl5_r/memory/builds/dClosedLoop/build"
   git init -q "$dl5_r"; git -C "$dl5_r" symbolic-ref HEAD refs/heads/main
   cp ${PFX}gate-legs.json "$dl5_r/${PFX}"; printf '# waivers\n' > "$dl5_r/memory/project/spec-token-waivers.txt"
   printf '%s\n' "${sd_clean//tRun/tOne}" > "$dl5_r/memory/builds/tOne/spec/2026-08-20-spec-ARCH-tOne-1.md"
   printf 'print("packet: red")\nraise SystemExit(1)\n' > "$dl5_r/memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-packet.py"
-  printf '# packet\n' > "$dl5_r/memory/builds/tA/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md"
+  printf '[[build]]\nslug = "tA"\n' > "$dl5_r/memory/project/chain.toml"
   printf '# run state\n\nphase: BUILDING\n' > "$dl5_r/memory/builds/tA/RUN.md"
   git -C "$dl5_r" add -A >/dev/null 2>&1
   git -C "$dl5_r" -c user.email=t@t.test -c user.name=t commit -qm dl5 --no-verify

@@ -49,10 +49,10 @@ ids TOOL-aSharedAnswer-1
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aSharedAnswer-1 — the policy mirror's reader keeps the landed revision it found for the life of its process](spec/2026-12-23-spec-TOOL-aSharedAnswer-1.md) | 1 | 1 | CLOSED | rev-1 | 2026-12-24 |
+| [TOOL-aSharedAnswer-1 — the policy mirror's reader keeps the landed revision it found for the life of its process](spec/2026-12-23-spec-TOOL-aSharedAnswer-1.md) | 1 | 1 | CLOSED | rev-2 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 12 bound to this build, across 4 record folder(s).
+Records: 15 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -80,7 +80,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-aSharedAnswer-1-fix-brief.md`, `2026-12-24-prompt-TOOL-aSharedAnswer-1-2-builder.md` and 6 more under prompts/ |
+| briefs | `2026-12-24-prompt-TOOL-aSharedAnswer-1-fold.md`, `2026-12-24-prompt-TOOL-aSharedAnswer-1-fix-brief.md` and 9 more under prompts/ |
 | reviews | `2026-12-24-review-TOOL-aSharedAnswer-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-24-build-TOOL-aSharedAnswer-1-deviation-1.md` |
 | logs | `2026-12-23-build-TOOL-aSharedAnswer-1-agent-ledger.md`, `2026-12-23-build-TOOL-aSharedAnswer-1-1-acceptance-ledger.md` |

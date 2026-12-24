@@ -1,6 +1,7 @@
 # Brief — aKindredCheckout: the policy mirror reads fresh across the worktrees of one repository
 
 **Serves:** research TOOL-aKindredCheckout-1
+**Caused-by:** TOOL-aKindredCheckout-1
 
 ## The prompt
 

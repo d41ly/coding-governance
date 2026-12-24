@@ -1142,3 +1142,17 @@ id = "script:{prefix}/check-wiring.sh"
 shape = "verb"
 entry = "{prefix}/check-wiring.sh"
 flags = ["--check", "--fix", "--session", "--resolve-fragment="]
+
+[[usage]]
+id = "script:{prefix}/playbook/positional.py#check"
+shape = "verb"
+entry = "{prefix}/playbook/positional.py"
+verb = "check"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/playbook/writing_practice.py#check"
+shape = "verb"
+entry = "{prefix}/playbook/writing_practice.py"
+verb = "check"
+flags = ["--explain", "--seed", "--shrink", "--list"]

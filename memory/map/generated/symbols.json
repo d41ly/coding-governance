@@ -6208,6 +6208,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "build_stop_record",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
       "id": "build_store_commit",
       "kind": "function",
       "file": "tools/runtime/lease_store.py"
@@ -12968,6 +12973,11 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "check_run_verdicts",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.test.sh"
+    },
+    {
       "id": "check_runner",
       "kind": "function",
       "file": "tools/run-gates/product_tests.py"
@@ -18548,22 +18558,7 @@
       "file": "tools/runtime/waits.py"
     },
     {
-      "id": "derive_handed_block",
-      "kind": "function",
-      "file": "tools/playbook/gov_tag.py"
-    },
-    {
-      "id": "derive_handed_lines",
-      "kind": "function",
-      "file": "tools/playbook/positional.py"
-    },
-    {
       "id": "derive_handoff_files",
-      "kind": "function",
-      "file": "tools/playbook/gov_tag.py"
-    },
-    {
-      "id": "derive_handoff_head",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
     },
@@ -19676,6 +19671,11 @@
       "id": "derive_named_paths",
       "kind": "function",
       "file": "tools/playbook/practice_census.py"
+    },
+    {
+      "id": "derive_named_rows",
+      "kind": "function",
+      "file": "tools/playbook/positional.py"
     },
     {
       "id": "derive_names",
@@ -30230,6 +30230,11 @@
     {
       "id": "print_usage",
       "kind": "function",
+      "file": "tools/check-spec-tokens.py"
+    },
+    {
+      "id": "print_usage",
+      "kind": "function",
       "file": "tools/lib/extract-arms.sh"
     },
     {
@@ -31006,6 +31011,16 @@
       "id": "readVerdict",
       "kind": "function",
       "file": "tools/runtime/dispatch.js"
+    },
+    {
+      "id": "readWholeList",
+      "kind": "function",
+      "file": "tools/workflows/tier2-review.js"
+    },
+    {
+      "id": "readWholeList",
+      "kind": "function",
+      "file": "tools/workflows/tier2-review.template.js"
     },
     {
       "id": "readWordText",
@@ -34493,11 +34508,6 @@
       "file": "tools/runtime/admission.py"
     },
     {
-      "id": "read_handed_lines",
-      "kind": "function",
-      "file": "tools/playbook/positional.py"
-    },
-    {
       "id": "read_handoff_edges",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
@@ -37918,6 +37928,11 @@
       "file": "tools/runtime/progress.py"
     },
     {
+      "id": "read_prompt_logs",
+      "kind": "function",
+      "file": "tools/playbook/positional.py"
+    },
+    {
       "id": "read_proof_tree",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -39556,6 +39571,11 @@
       "id": "read_session_route",
       "kind": "function",
       "file": "tools/loop/placement.py"
+    },
+    {
+      "id": "read_session_stop",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
     },
     {
       "id": "read_set",
@@ -48363,6 +48383,11 @@
       "file": "tools/runtime/wait_graph.py"
     },
     {
+      "id": "resolve_named_files",
+      "kind": "function",
+      "file": "tools/playbook/positional.py"
+    },
+    {
       "id": "resolve_named_path",
       "kind": "function",
       "file": "tools/runtime/act_binding.py"
@@ -50743,6 +50768,11 @@
       "file": "tools/run-gates/py_reads.py"
     },
     {
+      "id": "run_both_checks",
+      "kind": "function",
+      "file": "tools/chain-packet.test.sh"
+    },
+    {
       "id": "run_both_ways",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -51426,6 +51456,31 @@
       "id": "run_case_split",
       "kind": "function",
       "file": "tools/runtime/admission.py"
+    },
+    {
+      "id": "run_case_stopped_cleared",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "run_case_stopped_dry",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "run_case_stopped_refused",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "run_case_stopped_tick",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "run_case_stopped_turn_end",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
     },
     {
       "id": "run_case_supersede",
@@ -55198,6 +55253,11 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "run_plant_one_build",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
+    },
+    {
       "id": "run_plant_open_handle",
       "kind": "function",
       "file": "tools/runtime/slots.py"
@@ -55561,6 +55621,11 @@
       "id": "run_plant_void_exit",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "run_plant_whole_tick",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
     },
     {
       "id": "run_plant_widen_measured",
@@ -56858,6 +56923,11 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "run_session_stop",
+      "kind": "function",
+      "file": "tools/runtime/resume-tick.sh"
+    },
+    {
       "id": "run_set",
       "kind": "function",
       "file": "tools/loop/policy_edit.py"
@@ -57073,6 +57143,11 @@
       "file": "tools/memory-tree/gov_record.py"
     },
     {
+      "id": "run_spec_checks",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.py"
+    },
+    {
       "id": "run_spec_commit_block",
       "kind": "function",
       "file": "tools/workflows/unattended-build.test.sh"
@@ -57196,6 +57271,11 @@
       "id": "run_stop",
       "kind": "function",
       "file": "tools/runtime/returns.py"
+    },
+    {
+      "id": "run_stopped",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
     },
     {
       "id": "run_store_git",
