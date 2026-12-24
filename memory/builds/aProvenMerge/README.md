@@ -1,7 +1,7 @@
 ---
 slug: aProvenMerge
 opened: 2026-12-24
-ids: TOOL-aProvenMerge-1
+ids: TOOL-aProvenMerge-1 TOOL-aProvenMerge-2
 ---
 
 # aProvenMerge — a merge earns its build's name by its content
@@ -37,22 +37,23 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 1 unit(s) · node a · opened 2026-12-24 · streams tooling
-ids TOOL-aProvenMerge-1
+**Build status:** SPECCED · 2 unit(s) · node a · opened 2026-12-24 · streams tooling
+ids TOOL-aProvenMerge-1 TOOL-aProvenMerge-2
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-aProvenMerge-1 — the carry check credits a named merge only when its content is this build's](spec/2026-12-24-spec-TOOL-aProvenMerge-1.md) | — | 1 | CLOSED | rev-2 | 2026-12-24 |
+| [TOOL-aProvenMerge-2 — a commit that takes another build's file away is that build's](spec/2026-12-24-spec-TOOL-aProvenMerge-2.md) | — | 1 | SPECCED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 22 bound to this build, across 4 record folder(s).
+Records: 26 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-aProvenMerge-1.
+Ids no `spec-audit` record has ever named: TOOL-aProvenMerge-1 TOOL-aProvenMerge-2.
 
-Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -70,11 +71,11 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-aProvenMerge-1-fold.md`, `2026-12-24-prompt-TOOL-aProvenMerge-1-brief.md` and 8 more under prompts/ |
+| briefs | `2026-12-24-prompt-TOOL-aProvenMerge-2-brief.md`, `2026-12-24-prompt-TOOL-aProvenMerge-2-2-spec-writer.md` and 11 more under prompts/ |
 | reviews | `2026-12-24-review-TOOL-aProvenMerge-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-24-build-TOOL-aProvenMerge-1-deviation-6.md`, `2026-12-24-build-TOOL-aProvenMerge-1-deviation-5.md` and 4 more under build/ |
 | widen | `2026-12-24-build-TOOL-aProvenMerge-1-widen-2.md`, `2026-12-24-build-TOOL-aProvenMerge-1-widen-1.md` |
-| research | `2026-12-24-build-TOOL-aProvenMerge-1-research-concept-test.md`, `2026-12-24-build-TOOL-aProvenMerge-1-concept-test-instruments.md` |
+| research | `2026-12-24-build-TOOL-aProvenMerge-2-research-concept-test.md`, `2026-12-24-build-TOOL-aProvenMerge-1-research-concept-test.md` and 1 more under build/ |
 | logs | `2026-12-24-build-TOOL-aProvenMerge-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aProvenMerge/card` |
 <!-- /gen:build-routes -->
