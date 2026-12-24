@@ -1,6 +1,6 @@
 # TOOL-dRedeemedHarness-3 — the kit gate reads each landed record as the run that wrote it left it
 
-**Status:** SPECCED · rev-1 · 2026-12-24 · node d · Tier-2 · base ecaffd7a · streams tooling · order 3 · closes TOOL-aMeasuredDrag-13 · ratified 2026-12-24
+**Status:** INPROGRESS · rev-1 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 3 · closes TOOL-aMeasuredDrag-13 · ratified 2026-12-24
 
 <!-- gen:spec-records -->
 
