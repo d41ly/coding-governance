@@ -23,7 +23,8 @@ Every held suite the mandate's asks name goes green on the daily held job, each 
 The newest daily held run is remote-ci.yml run 51577803004 at `1142b3cb26`. It reds the same suites as
 the run the first brief read, so the first brief's causes C1 to C8 stand. Reading its driver shards
 split C8 into five causes. Each lead below is read off a log line or the code. It is not proved by a
-run: the writer confirms it, or replaces it, before designing on it.
+run: the writer confirms it, or replaces it, before designing on it. The run's logs, one cleaned file
+per suite, are under `held-logs/` in the scratch folder the harness names.
 
 1. `TOOL-dRedeemedHarness-1` (C1, C2). A fixture that copies this kit alone holds no sibling kit, so
    `load_slug_class` in `tools/unattended/lib-unattended.sh` answers nothing and every legal slug is
