@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-59 — unit 53's one-way case planted: the guard arm grades a copy whose roles home row is replaced by a row for the `kit.toml` below it, and the home is the one path it names
 
-**Status:** DEFERRED · rev-3 · 2026-12-23 · node d · Tier-2 · base dee9e867 · streams tooling · order 31 · advances TOOL-dFurnishedOrders-21
+**Status:** INPROGRESS · rev-3 · 2026-12-24 · node d · Tier-2 · base dee9e867 · streams tooling · order 31 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
