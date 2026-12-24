@@ -169,5 +169,5 @@ tools/runtime/bindings.sh	708	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2
 tools/runtime/dispatch.test.sh	207	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/runtime/driver.sh	189	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/runtime/pyrun.sh	161	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
-tools/runtime/resume-tick.sh	724	ee37d2433ae0c6ebfa7617c9bf5cc251413fa310	widened:2026-12-23-build-TOOL-dMendedMail-15-widen-1
+tools/runtime/resume-tick.sh	761	281f3e208ffa21c9c557dcbc7eb8a9c04bb89b0a	widened:2026-12-23-build-TOOL-aNarrowedTick-1-widen-2
 tools/runtime/session-binding.sh	160	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
