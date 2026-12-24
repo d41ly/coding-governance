@@ -37,14 +37,14 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 2 unit(s) · node a · opened 2026-12-24 · streams tooling
+**Build status:** CLOSED · 2 unit(s) · node a · opened 2026-12-24 · streams tooling
 ids TOOL-aProvenMerge-1 TOOL-aProvenMerge-2
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-aProvenMerge-1 — the carry check credits a named merge only when its content is this build's](spec/2026-12-24-spec-TOOL-aProvenMerge-1.md) | — | 1 | CLOSED | rev-2 | 2026-12-24 |
-| [TOOL-aProvenMerge-2 — a commit that takes another build's file away is that build's](spec/2026-12-24-spec-TOOL-aProvenMerge-2.md) | — | 1 | SPECCED | rev-1 | 2026-12-24 |
+| [TOOL-aProvenMerge-2 — a commit that takes another build's file away is that build's](spec/2026-12-24-spec-TOOL-aProvenMerge-2.md) | — | 1 | CLOSED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
 Records: 30 bound to this build, across 4 record folder(s).

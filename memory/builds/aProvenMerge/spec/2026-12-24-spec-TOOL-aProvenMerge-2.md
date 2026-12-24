@@ -1,6 +1,6 @@
 # TOOL-aProvenMerge-2 — a commit that takes another build's file away is that build's
 
-**Status:** SPECCED · rev-1 · 2026-12-24 · node a · Tier-1 · base ba7db1a0 · streams tooling
+**Status:** CLOSED · rev-1 · 2026-12-24 · node a · Tier-1 · base ba7db1a0 · streams tooling
 
 <!-- gen:spec-records -->
 
