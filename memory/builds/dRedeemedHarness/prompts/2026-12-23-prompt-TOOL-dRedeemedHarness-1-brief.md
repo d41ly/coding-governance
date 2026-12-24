@@ -1,7 +1,7 @@
 # Brief — dRedeemedHarness: the unattended kit's held suites, red on the daily held job
 
 **Serves:** research TOOL-dRedeemedHarness-1
-**Caused-by:** TOOL-dRedeemedHarness-1
+**Caused-by:** TOOL-aBriskPreflight-16
 
 ## The prompt
 
@@ -33,7 +33,7 @@ The causes, each shared by several suites:
 | C2 — a fixture tree resolves no review bounds | `check 2 grades each subject's review rounds against the driver's REVIEW_*_DEFAULT kit defaults, because python, the loop kit's review_bounds.py or the policy kit it reads does not resolve beside this kit`, printed where the arm wants silence | gate shards, cross-component |
 | C3 — the shipped kit fails its own gate | the kit gate over the real tree: check 16 (`others-work` in the DoD table, no driver item), check 26 (`--restart-prompt` absent from the verbs carrier and the Skill, `--request-publish` absent from the Skill, `--with-key` documented with no parser token, `--verify` parsed with no header line, `--any-status` and `--deadline` on no line of `unattended.test.sh`), check 28 (five sha reads without the replace-ref pin: `lib-unattended.sh` 383, 426, 458, 484 and `unattended.sh` 21430), check 39 (`print_restart_prompt` reads the recorded phase outside the allow-list), check 52 (claim mode `draw`, an arm at `unattended.sh` 3034). Fixtures copy the real kit, so every "conforming tree" arm inherits these | kit gate, gate shards, cross-component, driver shards |
 | C4 — records the kit gate reds on | check 2 (`aTetheredBrood-21` round 1 audits with no spec-audit record; `dPlacedRequest-11` rounds 1-3 dispose fewer findings than their terminal rows count), check 6 (witness `03ace026…` in `aMeasuredDrag/RUN.md` resolves to no commit), check 24 (`TOOL-dPlacedRequest-24` WONTDO in `dWellOiledMachine/RUN.md` with no rescope row) | kit gate |
-| C5 — the run-log writer's census | AC2 names unmarked exit sites `unattended.sh:617` and `lib-unattended.sh` 338-360; AC7 counts two python execs the writer did not have (C1's resolver); AC1/AC3/AC4 fail on the refused verbs | runlog-writer |
+| C5 — the run-log writer's census | AC2 names unmarked exit sites `tools/unattended/unattended.sh#refuse_wrong_shell` (its call at file scope) and `lib-unattended.sh` 338-360; AC7 counts two python execs the writer did not have (C1's resolver); AC1/AC3/AC4 fail on the refused verbs | runlog-writer |
 | C6 — the pass-tree merge fixture | pass 3's `--merge` exits 1 on a conflicting region, its worktree and branch stay, and `?? tools/run-gates/__pycache__/` dirties the tree | pass-tree |
 | C7 — the build harness's prompt text | `scratch:` arms want `goes under /tmp/s`, `a bare mktemp, or any OTHER path outside the repository` and the `%TEMP%/<short-name>` clone clause in spec-write and audit prompts; `one dead writer` wants `DEGRADED — 1 of 3 writer(s) returned nothing` | unattended-build self-test |
 | C8 — the driver suite's own residue | `tools/unattended/unattended.test.sh: eval: line 23356: syntax error near unexpected token` 200 times in shard 8/8, plus arms whose expected text moved (settle claim retries, drift-delta, preflight ceiling, spec-token cache) that C1 and C3 do not explain | driver shards |
@@ -54,5 +54,5 @@ The causes, each shared by several suites:
 - unattended-build self-test: TOOL-aLevelledCopy-23
 - unattended kit gate: TOOL-aMeasuredDrag-13
 
-The failed-job log is 14 MB; it is not kept here. It is re-read with
+The failed-job log is too large to keep here. It is re-read with
 `gh run view 51049694464 --repo d41ly/coding-governance --log-failed`, split on the first tab field.
