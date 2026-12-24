@@ -52,9 +52,20 @@ and the benchmark under [build/](build/2026-10-11-build-TOOL-aScoutedSeam-1-2-be
 ## Parked decisions
 
 None. The five specs were retired unbuilt on 2026-12-24, on the owner's request. The house index and the
-scout ship through TOOL-dLinkedLibrary-2 and TOOL-dLinkedLibrary-3. The seams contract, the section 10 join
+scout ship through TOOL-dLinkedLibrary-2 and TOOL-dLinkedLibrary-3, as one scout role that reads the index and
+not as the two-pass harness of TOOL-aScoutedSeam-1. The seams contract, the section 10 join
 and the diff check are not in the product: TOOL-dIndexedDesign-13, TOOL-dIndexedDesign-4 and
-TOOL-dScopedBuild-12 hold them, all three DEFERRED. The adopter runbook's reuse section has no owner.
+TOOL-dScopedBuild-12 hold them, all three DEFERRED.
+
+Three parts were retired with no owner:
+
+- **The attended kickoff opt-in** (KICK-aScoutedSeam-1 S1 to S5): the question at kickoff, the graded
+  `## reuse` section on the READY card, and the brief and card fields that would carry it. The `reuse-probed` check of TOOL-dLinkedLibrary-3 covers unattended runs
+  only.
+- **Host-tree resolution** (DEPL-aScoutedSeam-1 S1 to S3): finding the host repository from the superproject, from
+  `GOV_REUSE_HOSTS` or from a conf key, and passing it to the scout. The house index takes `--host`; nothing
+  resolves or passes one.
+- **The adopter runbook's reuse section** (DEPL-aScoutedSeam-1 S4).
 
 <!-- roster:units -->
 
@@ -75,13 +86,13 @@ ids DEPL-aScoutedSeam-1 KICK-aScoutedSeam-1 TOOL-aScoutedSeam-1 TOOL-aScoutedSea
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-aScoutedSeam-1 — the reuse scout: a checklist role and a harness running a code and a design pass, merged into a capped `## reuse` section](spec/2026-10-11-spec-TOOL-aScoutedSeam-1.md) | 1 | 2 | WONTDO | rev-11 | 2026-12-24 |
-| [KICK-aScoutedSeam-1 — kickoff asks once, runs the scout on opt-in, and carries its seams onto the card and into the brief](spec/2026-10-11-spec-KICK-aScoutedSeam-1.md) | 2 | 2 | WONTDO | rev-5 | 2026-12-24 |
+| [KICK-aScoutedSeam-1 — kickoff asks once, runs the scout on opt-in, and carries its seams onto the card and into the brief](spec/2026-10-11-spec-KICK-aScoutedSeam-1.md) | 2 | 2 | WONTDO | rev-6 | 2026-12-24 |
 | [TOOL-aScoutedSeam-3 — the scout's diff mode: a landed diff checked against the tree and the `## reuse` seams](spec/2026-10-11-spec-TOOL-aScoutedSeam-3.md) | 3 | 2 | WONTDO | rev-6 | 2026-12-24 |
 | [TOOL-aScoutedSeam-2 — a spec's §10 names every MUST seam its brief carries, or overrides it with a reason, and check 12 grades it](spec/2026-10-11-spec-TOOL-aScoutedSeam-2.md) | 4 | 2 | WONTDO | rev-3 | 2026-12-24 |
-| [DEPL-aScoutedSeam-1 — adopters get the scout and a resolved host tree, and the adopter-side gaps the research found are handed over](spec/2026-10-11-spec-DEPL-aScoutedSeam-1.md) | 5 | 2 | WONTDO | rev-6 | 2026-12-24 |
+| [DEPL-aScoutedSeam-1 — adopters get the scout and a resolved host tree, and the adopter-side gaps the research found are handed over](spec/2026-10-11-spec-DEPL-aScoutedSeam-1.md) | 5 | 2 | WONTDO | rev-7 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 229 bound to this build, across 3 record folder(s).
+Records: 233 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -113,7 +124,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-aScoutedSeam-1-brief-3.md`, `2026-12-24-prompt-DEPL-aScoutedSeam-1-2-spec-writer.md` and 195 more under prompts/ |
+| briefs | `2026-12-24-prompt-TOOL-aScoutedSeam-1-brief-3.md`, `2026-12-24-prompt-KICK-aScoutedSeam-1-brief.md` and 198 more under prompts/ |
+| widen | `2026-12-24-build-KICK-aScoutedSeam-1-widen-1.md` |
 | research | `2026-10-19-build-TOOL-aScoutedSeam-3-3-agent-prompt-principles.md`, `2026-10-18-build-TOOL-aScoutedSeam-3-2-workflow-design-set.md` and 30 more under build/ |
 | open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/aScoutedSeam/card` |

@@ -1,15 +1,18 @@
 # KICK-aScoutedSeam-1 — kickoff asks once, runs the scout on opt-in, and carries its seams onto the card and into the brief
 
-**Status:** WONTDO · rev-5 · 2026-12-24 · node a · Tier-2 · base ebce889c · streams kickoff · order 2 · retired: TOOL-dLinkedLibrary-3 grades a scout record for every unattended build, so the opt-in has no subject
+**Status:** WONTDO · rev-6 · 2026-12-24 · node a · Tier-2 · base ebce889c · streams kickoff · order 2 · retired: the `reuse-probed` check of TOOL-dLinkedLibrary-3 covers the unattended half, and the attended kickoff question (S1) and the READY card's graded `## reuse` section (S3) are retired with no successor
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-review-TOOL-aMendedLedger-1-diff-review-round1.md](../../aMendedLedger/reviews/2026-12-24-review-TOOL-aMendedLedger-1-diff-review-round1.md) | diff-review | TOOL-aMendedLedger-1 TOOL-aMendedLedger-2 TOOL-aMendedLedger-3 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-6 TOOL-aMendedLedger-7 TOOL-aMendedLedger-8 TOOL-bConvergentLodestar-1 TOOL-aScoutedSeam-1 TOOL-aScoutedSeam-2 TOOL-aScoutedSeam-3 DEPL-aScoutedSeam-1 DEPL-aDeployScout-1 TOOL-aPortableWarden-1 |
 | [2026-10-11-build-TOOL-aScoutedSeam-1-1-failure-analysis.md](../build/2026-10-11-build-TOOL-aScoutedSeam-1-1-failure-analysis.md) | research | TOOL-aScoutedSeam-1 TOOL-aScoutedSeam-2 TOOL-aScoutedSeam-3 DEPL-aScoutedSeam-1 |
 | [2026-10-11-build-TOOL-aScoutedSeam-1-7-m1c-trial.md](../build/2026-10-11-build-TOOL-aScoutedSeam-1-7-m1c-trial.md) | research | TOOL-aScoutedSeam-1 |
+| [2026-12-24-build-KICK-aScoutedSeam-1-widen-1.md](../build/2026-12-24-build-KICK-aScoutedSeam-1-widen-1.md) | widen | — |
 | [2026-10-13-prompt-TOOL-aScoutedSeam-1-brief.md](../prompts/2026-10-13-prompt-TOOL-aScoutedSeam-1-brief.md) | research | TOOL-aScoutedSeam-1 TOOL-aScoutedSeam-3 DEPL-aScoutedSeam-1 |
 | [2026-10-18-prompt-DEPL-aScoutedSeam-1-brief.md](../prompts/2026-10-18-prompt-DEPL-aScoutedSeam-1-brief.md) | research | DEPL-aScoutedSeam-1 TOOL-aScoutedSeam-1 TOOL-aScoutedSeam-2 TOOL-aScoutedSeam-3 |
+| [2026-12-24-prompt-KICK-aScoutedSeam-1-brief.md](../prompts/2026-12-24-prompt-KICK-aScoutedSeam-1-brief.md) | log | DEPL-aScoutedSeam-1 |
 | [2026-12-24-prompt-TOOL-aScoutedSeam-1-brief-3.md](../prompts/2026-12-24-prompt-TOOL-aScoutedSeam-1-brief-3.md) | log | TOOL-aScoutedSeam-1 TOOL-aScoutedSeam-2 TOOL-aScoutedSeam-3 DEPL-aScoutedSeam-1 |
 
 <!-- /gen:spec-records -->
@@ -249,6 +252,10 @@ New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 AC3 AC4 AC5
   `design skipped (no UI)` clause, AC3 appends a skipped-design section, and §5's cost is the
   serial wall.
 - rev-5 · 2026-12-24 · header · §9 · retired unbuilt on the owner's request of 2026-12-24; TOOL-dLinkedLibrary-3 grades a scout record for every unattended build, so the opt-in has no subject.
+- rev-6 · 2026-12-24 · header · §9 · the retirement reason is corrected; the status stays WONTDO. The
+  rev-5 reason was wrong: `reuse-probed` runs only in the unattended driver, so it never covered the
+  attended kickoff question (S1) or the graded card section (S3), which have no successor
+  (`2026-12-24-review-TOOL-aMendedLedger-1-diff-review-round1.md`, M3).
 
 ## 10. Reuse audit
 

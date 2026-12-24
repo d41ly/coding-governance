@@ -548,7 +548,6 @@ Cite ids, never line numbers.
 | [TOOL-dEarlyVerdict-13](../builds/dEarlyVerdict/BACKLOG.md) | OPEN | LOW | — | 2026-12-20 | THE CODE-REPLAY CORPUS PLANT NEEDS A MAIN BRANCH IT NEVER MAKES.… |
 | [TOOL-dFairHearing-41](../builds/dFairHearing/BACKLOG.md) | OPEN | LOW | — | 2026-11-03 | A LIVE SPEC OF ANOTHER BUILD CITES tools/hooks/agent-cap.js BY LINES… |
 | [TOOL-dFairHearing-42](../builds/dFairHearing/BACKLOG.md) | OPEN | MED | — | 2026-11-04 | REPLAY 1 MISSED ITS BAR IN BOTH RUNS, SO R-1 IS REOPENED WITH ITS… |
-| [TOOL-dFairHearing-49](../builds/dFairHearing/BACKLOG.md) | OPEN | LOW | — | 2026-11-05 | A LIVE SPEC OF ANOTHER BUILD OWES A LEG ITS FILES NOW TRIP.… |
 | [TOOL-dFairHearing-51](../builds/dFairHearing/BACKLOG.md) | OPEN | LOW | — | 2026-11-05 | THREE POLICY KEYS HAVE NO PLANNED READER. TOOL-dFairHearing-50 moves… |
 | [TOOL-dFairHearing-52](../builds/dFairHearing/BACKLOG.md) | OPEN | LOW | — | 2026-11-08 | A BUILDER KILLED A PROCESS IT DID NOT START. Unit 43's builder killed… |
 | [TOOL-dFairHearing-53](../builds/dFairHearing/BACKLOG.md) | OPEN | LOW | — | 2026-11-08 | THE ARM-LABELS JOIN REDS A SPEC BEFORE ITS ARMS EXIST.… |
@@ -597,7 +596,6 @@ Cite ids, never line numbers.
 | [TOOL-dGroundRules-107](../builds/dGroundRules/BACKLOG.md) | OPEN | HIGH | — | 2026-10-23 | held red: suite unattended gate selftest shard 4/8 red at ce13efbe on… |
 | [TOOL-dGroundRules-108](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-10-24 | TWO SPECS OF OTHER BUILDS CITE tools/hooks/agent-cap.js BY LINES THAT… |
 | [TOOL-dGroundRules-109](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-10-24 | A LIVE SPEC OF ANOTHER BUILD WRITES A FILE THE policy fixtures GUARD… |
-| [TOOL-dGroundRules-110](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-10-24 | FIVE LIVE SPECS OF ANOTHER BUILD WRITE FILES THE policy fixtures GUARD… |
 | [TOOL-dGroundRules-111](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-10-24 | THREE LIVE SPECS OF ANOTHER BUILD WRITE FILES THE policy fixtures GUARD… |
 | [TOOL-dGroundRules-113](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-12-05 | policy.py get prints a key's allowed set, asked by dLinkedLibrary:… |
 | [TOOL-dHomedResolver-6](../builds/dHomedResolver/BACKLOG.md) | OPEN | HIGH | — | 2026-10-11 | held red: suite unattended gate selftest shard 6/8 red at d006cfc5 on… |
@@ -614,7 +612,6 @@ Cite ids, never line numbers.
 | [TOOL-dIndexedDesign-21](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-3 | 2026-10-28 | THE DESIGN AUDIT'S POLICY KEY IS READ AT THE LANDED REVISION.… |
 | [TOOL-dIndexedDesign-22](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-3 | 2026-10-28 | AN UNSET DERIVED-DEFAULT KEY IS A ROLES ERROR. TOOL-dBoundRoles-21 S1… |
 | [TOOL-dIndexedDesign-23](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-1 | 2026-10-28 | AN OWNING BUILD HAS NO WITNESS-READER CONTRACT TO ARM ITS STAND-IN… |
-| [TOOL-dIndexedDesign-24](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-13 | 2026-10-28 | THE SCOUT'S RETURN WOULD LAND A THIRD GRAMMAR. TOOL-aScoutedSeam-1 S5… |
 | [TOOL-dIndexedDesign-25](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-9 | 2026-10-28 | THE SECTION TABLE KEYS ON THE ORDINAL. TOOL-dTotalRecall-9's sections… |
 | [TOOL-dIndexedDesign-26](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | MED | TOOL-dIndexedDesign-12 | 2026-10-28 | implements ADMITS NO PINNED CLAUSE. PLAY-dOrderedCharter-28 S3 allows a… |
 | [TOOL-dIndexedDesign-27](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-15 | 2026-10-28 | THE plan WORKFLOW HAS NO HARNESS. TOOL-dBoundRoles-1 S4 gives the plan… |
@@ -625,7 +622,6 @@ Cite ids, never line numbers.
 | [TOOL-dLandedOwners-5](../builds/dLandedOwners/BACKLOG.md) | OPEN | MED | — | 2026-11-19 | DDECLAREDLOOP'S PENDING REVIEW CYCLE ROW READS STALE NOW THAT ITS BUILD… |
 | [TOOL-dLightToll-7](../builds/dLightToll/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | THE CLOSING REVIEW'S FOUR MEDIUMS, BATCHED. Round 1 of the closing diff… |
 | [TOOL-dLinkedLibrary-27](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | A REUSE ENTRY BESIDE ITS DOSSIER IS NO OVERLAY PART.… |
-| [TOOL-dLinkedLibrary-28](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | THE HOUSE INDEX HAS TWO SPECCED HOMES. TOOL-aScoutedSeam-1 S10 specs a… |
 | [TOOL-dLinkedLibrary-29](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | A [[retired]] ROW CANNOT NAME A PART OF A LIVE ENTRY.… |
 | [TOOL-dLinkedLibrary-30](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | MEMORY-RECALL'S BENCH AND UNION HAVE NO experiment ENTRY.… |
 | [TOOL-dLinkedLibrary-31](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | PLAY-dOrderedCharter-28 §3 GIVES THE gov:note GRAMMAR TO dTotalRecall.… |

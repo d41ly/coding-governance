@@ -58,6 +58,7 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [changed-mode-selection-ignores-doc-reads](changed-mode-selection-ignores-doc-reads.md) | class | 7 |  | a kit-subject leg that declares doc_reads is selected under changed mode by its kit's shipped sources alone, so a change that moves only the records it reads leaves it held |
 | [check-format-grades-two-populations](check-format-grades-two-populations.md) | class | 3 |  | the build README slot gate binds every tracked README on one axis and only the declared ones on the other, so a new folder can red on a rule its author never opted into |
 | [check-grades-one-layer-of-a-layered-config](check-grades-one-layer-of-a-layered-config.md) | class | 6 |  | an enforcement check reads one layer of a configuration its consumer layers, often through a resolver built to pick a write target, so a value in a layer it never reads runs past the check while the layer it grades is clean |
+| [cited-successor-does-not-hold-the-work](cited-successor-does-not-hold-the-work.md) | class | 1 |  | a closing row or a retired spec names another id as the owner of what is left, and that id's own scope leaves the work out, so live work ends with no owner and a record that says it has one |
 | [comment-claims-a-check-the-case-does-not-run](comment-claims-a-check-the-case-does-not-run.md) | class | 1 |  | a comment credits a test case with checks it does not run, so a reader takes a rule for exercised there and a later edit that drops the real arm looks covered |
 | [commit-time-diff-blind-to-amend](commit-time-diff-blind-to-amend.md) | class | 5 |  | a commit-time check reads only the index against HEAD, so a message-only `git commit --amend` of the commit that made the change stages nothing and the check passes what the push refuses |
 | [concurrency-is-not-a-budget](concurrency-is-not-a-budget.md) | class | 6 |  | a per-item verify fan-out passes a concurrency cap and still spawns one agent per finding |
@@ -219,6 +220,6 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [worktree-crlf-outside-the-gated-population](worktree-crlf-outside-the-gated-population.md) | class | 3 |  | a worktree checkout lands CRLF on eol-pinned files, no wiring gate sees it, and the reader that breaks is a consumer no gate byte-compares |
 | [zero-witness-over-an-unnamed-population](zero-witness-over-an-unnamed-population.md) | class | 5 |  | a scan whose zero is the witness names no population, so a skipped scan and a scan over less than the guarded boundary publishes both read as clean |
 
-203 record(s): 200 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
+204 record(s): 201 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
 
 <!-- END GENERATED -->

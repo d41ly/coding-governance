@@ -16,6 +16,7 @@ Cite ids, never line numbers.
 
 | Ask | Status | Sev | Decided by | Filed | Summary |
 |---|---|---|---|---|---|
+| [DEPL-aFerriedDossier-4](../builds/aFerriedDossier/BACKLOG.md) | OPEN | LOW | — | 2026-12-24 | govkit intake WRITES ONE MACHINE'S ABSOLUTE PATH INTO A COMMITTED FILE.… |
 | [DEPL-aHoistedPass-2](../builds/aHoistedPass/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | THE ADOPTER GAP IS NARROWED, NOT CLOSED — three clauses left: an… |
 | [DEPL-aHoistedPass-5](../builds/aHoistedPass/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | A MIS-SPELLED KEY IS INVISIBLE TO BOTH ARMS. requires and requires_if… |
 | [DEPL-aHoistedPass-6](../builds/aHoistedPass/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | cmd_apply's installed-set arm has no standing BEHAVIOURAL reader: its… |

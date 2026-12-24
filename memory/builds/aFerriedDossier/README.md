@@ -5,7 +5,7 @@ opened: 2026-08-16
 status: CLOSED
 streams: deployer
 roster: DEPL
-ids: DEPL-aFerriedDossier-1 DEPL-aFerriedDossier-2 DEPL-aFerriedDossier-3
+ids: DEPL-aFerriedDossier-1 DEPL-aFerriedDossier-2 DEPL-aFerriedDossier-3 DEPL-aFerriedDossier-4
 ---
 
 # aFerriedDossier — an adopter's dossier, carried in from inCMS
@@ -46,7 +46,9 @@ unit 3 is built.
 
 ## Open
 
-None. All three rows were closed by 2026-12-24, each at its evidence in [BACKLOG.md](BACKLOG.md).
+One. The three original asks were closed by 2026-12-24, each at its evidence in [BACKLOG.md](BACKLOG.md).
+DEPL-aFerriedDossier-4 carries the one defect half that no other id owned: the absolute `gov_source` that
+`intake` writes into `deploy.toml`.
 
 ## Work state
 
@@ -60,7 +62,7 @@ Rendered by `gen_build_index.py` from this file's front matter — do not hand-e
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 0 unit(s) · node a · opened 2026-08-16 · streams deployer
-ids DEPL-aFerriedDossier-1 DEPL-aFerriedDossier-2 DEPL-aFerriedDossier-3
+ids DEPL-aFerriedDossier-1 DEPL-aFerriedDossier-2 DEPL-aFerriedDossier-3 DEPL-aFerriedDossier-4
 
 <!-- gen:build-units -->
 *No spec under this build carries a status header; the status above is declared in the front matter.*
@@ -89,6 +91,6 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
-| open asks | `BACKLOG.md`, 0 open |
+| open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/aFerriedDossier/card` |
 <!-- /gen:build-routes -->

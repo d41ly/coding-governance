@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-review-TOOL-aMendedLedger-1-diff-review-round1.md](../../aMendedLedger/reviews/2026-12-24-review-TOOL-aMendedLedger-1-diff-review-round1.md) | diff-review | TOOL-aMendedLedger-1 TOOL-aMendedLedger-2 TOOL-aMendedLedger-3 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-6 TOOL-aMendedLedger-7 TOOL-aMendedLedger-8 TOOL-aScoutedSeam-1 TOOL-aScoutedSeam-2 TOOL-aScoutedSeam-3 KICK-aScoutedSeam-1 DEPL-aScoutedSeam-1 DEPL-aDeployScout-1 TOOL-aPortableWarden-1 |
 | [2026-12-24-build-TOOL-bConvergentLodestar-1-widen-1.md](../build/2026-12-24-build-TOOL-bConvergentLodestar-1-widen-1.md) | widen | — |
 | [2026-12-24-build-TOOL-bConvergentLodestar-1-widen-2.md](../build/2026-12-24-build-TOOL-bConvergentLodestar-1-widen-2.md) | widen | — |
 | [2026-12-24-prompt-TOOL-bConvergentLodestar-1-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-bConvergentLodestar-1-1-prompt-writer.md) | log | — |

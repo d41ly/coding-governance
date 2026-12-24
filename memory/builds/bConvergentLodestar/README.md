@@ -31,7 +31,9 @@ by inCMS (ARCH-bThriftyCompass-1, which shipped the prevention-forward half).
 
 rev-2 reframed S5 around the shipped-reinvention closing loop (rev-1's metric was not falsifiable and the design had no force on the reinvention rate — the review's two blockers).
 
-## Owner scope-approval menu (the §8 forks — decide before build)
+## The §8 forks, settled at the build of 2026-07-22
+
+The menu as it stood before the build. Section 8 of the spec holds each resolution.
 
 - **F1** symbol recall depth: (a) grep-`fanin` heuristic *(rec)* · (b) resolved import graph.
 - **F2** affordance enforcement: (a) presence-gated + shrink-only grace + parsed first line *(rec)* · (b) advisory · (c) strict grammar gate.
