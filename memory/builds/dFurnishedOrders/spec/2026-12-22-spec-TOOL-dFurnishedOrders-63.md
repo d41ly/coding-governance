@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-63 — the commit hook's python loader defined ahead of its first refusing exit, so a commit the driver refuses reaches the refusal journal
 
-**Status:** INPROGRESS · rev-2 · 2026-12-24 · node a · Tier-1 · base 5a2644f0 · streams tooling · order 31
+**Status:** CLOSED · rev-2 · 2026-12-24 · node a · Tier-1 · base 5a2644f0 · streams tooling · order 31
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -8,6 +8,8 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-dFurnishedOrders-63-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-63-1-acceptance-ledger.md) | journal | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-63-deviation-872.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-63-deviation-872.md) | deviation | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-63-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-63-1-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-63-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-63-2-spec-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-63-spec.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-63-spec.md) | research | — |
