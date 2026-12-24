@@ -6,6 +6,9 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-dKeyedImage-1-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dKeyedImage-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-24-build-TOOL-dKeyedImage-1-deviation-1.md](../build/2026-12-24-build-TOOL-dKeyedImage-1-deviation-1.md) | deviation | — |
+| [2026-12-24-build-TOOL-dKeyedImage-1-deviation-2.md](../build/2026-12-24-build-TOOL-dKeyedImage-1-deviation-2.md) | deviation | — |
 | [2026-12-24-prompt-TOOL-dKeyedImage-1-1-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dKeyedImage-1-1-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dKeyedImage-1-2-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dKeyedImage-1-2-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dKeyedImage-1-3-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dKeyedImage-1-3-spec-writer.md) | log | — |

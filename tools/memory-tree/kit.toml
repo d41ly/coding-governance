@@ -1098,11 +1098,13 @@ needs-target = false
 
 # TOOL-dMendedShelf-5: a counted pin's `-2` succeeds its landed row, retired to it in the govkit registry. Its
 # up first creates the home's directory, which the seed refuses to be without and a release older than
-# `memory/project` lacks, then runs the frozen predecessor's up; the down and the witness are the predecessor's.
+# `memory/project` lacks, then runs the frozen predecessor's up. TOOL-dKeyedImage-1: the up and the down are
+# conf_pins_home_dir.py's, its before-image at the `-2` id and its down restoring only that image; the witness is
+# the predecessor's.
 [[upgrade]]
 id = "memory-tree/row-duplicate-pin-to-ledger-2"
 up = ["python", "{gov}/govkit/steps/conf_pins_home_dir.py", "up", "{target}", "--key", "ROW_DUPLICATE_PIN"]
-down = ["python", "{gov}/govkit/steps/conf_pins_to_ledger.py", "down", "{target}", "--key", "ROW_DUPLICATE_PIN"]
+down = ["python", "{gov}/govkit/steps/conf_pins_home_dir.py", "down", "{target}", "--key", "ROW_DUPLICATE_PIN"]
 witness = ["python", "{gov}/govkit/steps/conf_pins_to_ledger.py", "witness", "{target}", "--key", "ROW_DUPLICATE_PIN"]
 surfaces = ["conf-key:.memory-tree.conf#ROW_DUPLICATE_PIN", "file:memory/project/conf-scalar-pins.txt", "file:memory/project/row-duplicates.txt"]
 needs-target = false
@@ -1110,7 +1112,7 @@ needs-target = false
 [[upgrade]]
 id = "memory-tree/record-unbound-pin-to-ledger-2"
 up = ["python", "{gov}/govkit/steps/conf_pins_home_dir.py", "up", "{target}", "--key", "RECORD_UNBOUND_PIN"]
-down = ["python", "{gov}/govkit/steps/conf_pins_to_ledger.py", "down", "{target}", "--key", "RECORD_UNBOUND_PIN"]
+down = ["python", "{gov}/govkit/steps/conf_pins_home_dir.py", "down", "{target}", "--key", "RECORD_UNBOUND_PIN"]
 witness = ["python", "{gov}/govkit/steps/conf_pins_to_ledger.py", "witness", "{target}", "--key", "RECORD_UNBOUND_PIN"]
 surfaces = ["conf-key:.memory-tree.conf#RECORD_UNBOUND_PIN", "file:memory/project/conf-scalar-pins.txt", "file:memory/project/unbound-records.txt"]
 needs-target = false

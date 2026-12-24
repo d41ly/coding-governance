@@ -11458,6 +11458,16 @@
       "file": "tools/run-gates/remote_verdict.py"
     },
     {
+      "id": "check_pin_successor_phases",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "check_pin_successor_staging",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_pinned_facts",
       "kind": "function",
       "file": "tools/playbook/writing_practice.py"
@@ -12574,6 +12584,11 @@
     },
     {
       "id": "check_retired_flags",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "check_retired_pin_rollback",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
     },
@@ -15236,6 +15251,11 @@
       "id": "cmd_down",
       "kind": "function",
       "file": "tools/govkit/steps/adopter_rules_to_overlay.py"
+    },
+    {
+      "id": "cmd_down",
+      "kind": "function",
+      "file": "tools/govkit/steps/conf_pins_home_dir.py"
     },
     {
       "id": "cmd_down",
@@ -19761,6 +19781,11 @@
       "id": "derive_owed_units",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "derive_own_id",
+      "kind": "function",
+      "file": "tools/govkit/steps/conf_pins_home_dir.py"
     },
     {
       "id": "derive_owned_engine_refusals",
@@ -39931,6 +39956,11 @@
       "id": "read_staged",
       "kind": "function",
       "file": "tools/run-gates/precommit.py"
+    },
+    {
+      "id": "read_staged_paths",
+      "kind": "function",
+      "file": "tools/govkit/upgrade_walk.py"
     },
     {
       "id": "read_staged_paths",

@@ -53,7 +53,7 @@ ids TOOL-dKeyedImage-1
 | [TOOL-dKeyedImage-1 — a counted pin's `-2` step writes, restores and stages its before-image under its own id](spec/2026-12-24-spec-TOOL-dKeyedImage-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 4 bound to this build, across 2 record folder(s).
+Records: 7 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -82,5 +82,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-24-prompt-TOOL-dKeyedImage-1-brief.md`, `2026-12-24-prompt-TOOL-dKeyedImage-1-3-spec-writer.md` and 2 more under prompts/ |
+| deviation | `2026-12-24-build-TOOL-dKeyedImage-1-deviation-2.md`, `2026-12-24-build-TOOL-dKeyedImage-1-deviation-1.md` |
+| logs | `2026-12-24-build-TOOL-dKeyedImage-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/dKeyedImage/card` |
 <!-- /gen:build-routes -->
