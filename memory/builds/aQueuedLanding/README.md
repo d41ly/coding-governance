@@ -37,18 +37,18 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 3 unit(s) · node a · opened 2026-12-23 · streams tooling
+**Build status:** INPROGRESS · 3 unit(s) · node a · opened 2026-12-23 · streams tooling
 ids TOOL-aQueuedLanding-1 TOOL-aQueuedLanding-2 TOOL-aQueuedLanding-3
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aQueuedLanding-1 — the landing ticket: one build at a time holds the right to land](spec/2026-12-23-spec-TOOL-aQueuedLanding-1.md) | 1 | 2 | CLOSED | rev-3 | 2026-12-24 |
-| [TOOL-aQueuedLanding-2 — an override of the bar files the reds it leaves as one ask of the overriding build](spec/2026-12-23-spec-TOOL-aQueuedLanding-2.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-24 |
+| [TOOL-aQueuedLanding-1 — the landing ticket: one build at a time holds the right to land](spec/2026-12-23-spec-TOOL-aQueuedLanding-1.md) | 1 | 2 | INPROGRESS | rev-3 | 2026-12-24 |
+| [TOOL-aQueuedLanding-2 — an override of the bar files the reds it leaves as one ask of the overriding build](spec/2026-12-23-spec-TOOL-aQueuedLanding-2.md) | 1 | 2 | INPROGRESS | rev-2 | 2026-12-24 |
 | [TOOL-aQueuedLanding-3 — the carry check reads a build's own merge of the default branch by its first parent](spec/2026-12-23-spec-TOOL-aQueuedLanding-3.md) | 2 | 1 | CLOSED | rev-2 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 61 bound to this build, across 4 record folder(s).
+Records: 62 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -78,7 +78,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-24-prompt-TOOL-aQueuedLanding-1-fold.md`, `2026-12-24-prompt-TOOL-aQueuedLanding-1-2-spec-writer.md` and 26 more under prompts/ |
-| reviews | `2026-12-23-review-TOOL-aQueuedLanding-1-diff-review-round1.md` (CLEAN WITH FIXES) |
+| reviews | `2026-12-24-review-TOOL-aQueuedLanding-1-diff-review-round2.md` (CLEAN WITH FIXES), `2026-12-23-review-TOOL-aQueuedLanding-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-23-build-TOOL-aQueuedLanding-3-deviation-9.md`, `2026-12-23-build-TOOL-aQueuedLanding-3-deviation-8.md` and 19 more under build/ |
 | widen | `2026-12-23-build-TOOL-aQueuedLanding-3-widen-4.md`, `2026-12-23-build-TOOL-aQueuedLanding-3-widen-3.md` and 3 more under build/ |
 | research | `2026-12-23-build-TOOL-aQueuedLanding-1-reuse-scout.md`, `2026-12-23-build-TOOL-aQueuedLanding-1-research-concept-test.md` and 1 more under build/ |

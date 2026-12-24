@@ -24,6 +24,7 @@
 | [2026-12-23-prompt-TOOL-aQueuedLanding-3-6-builder.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-3-6-builder.md) | log | — |
 | [2026-12-24-prompt-TOOL-aQueuedLanding-1-fold.md](../prompts/2026-12-24-prompt-TOOL-aQueuedLanding-1-fold.md) | research | TOOL-aQueuedLanding-1 TOOL-aQueuedLanding-2 |
 | [2026-12-23-review-TOOL-aQueuedLanding-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aQueuedLanding-1-diff-review-round1.md) | diff-review | TOOL-aQueuedLanding-1 TOOL-aQueuedLanding-2 |
+| [2026-12-24-review-TOOL-aQueuedLanding-1-diff-review-round2.md](../reviews/2026-12-24-review-TOOL-aQueuedLanding-1-diff-review-round2.md) | diff-review | TOOL-aQueuedLanding-1 TOOL-aQueuedLanding-2 |
 
 <!-- /gen:spec-records -->
 
