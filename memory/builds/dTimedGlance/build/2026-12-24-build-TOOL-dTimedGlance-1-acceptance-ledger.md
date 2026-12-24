@@ -34,5 +34,11 @@ What stays uncertain: in 21 runs of the block beside a loop that ran `ps` withou
 silent with a child still alive, which fits an MSYS `ps` that answered with rows missing. The cause was not
 established, and no run without that loop showed it once the children were waited for.
 
-Owed to the close: the direct RED check of §7's `New arm:` line and its seen-red record, and the whole runs of
-`run-gates evidence`, `run-gates canary` and `measure-legs selftest`, which wait for the owner's typed opt-in.
+Owed to the close: the whole runs of `run-gates evidence`, `run-gates canary` and `measure-legs selftest`, which wait
+for the owner's typed opt-in.
+
+Seen red at the main loop, the block of §4 cut out and run alone, the suite itself not run:
+
+- seen-red — `run-gates evidence` — red `460bcef539` — green `460bcef539` — the runner at `5d9d49a8a6`: all eight `sleep` cases and all three `failrows` cases; no `steady` case
+- seen-red — `run-gates evidence` — red `460bcef539` — green `460bcef539` — `read_ps_table` answering 3 before it asks: all eight `steady` cases and all eight `sleep` cases
+- seen-red — `run-gates evidence` — red `460bcef539` — green `460bcef539` — the `PS_BREACHED` declaration taken out of `run_outstanding_reap`, `arm_wall` and `check_residue_gone` in turn: `sleep:teardown`, `sleep:wall` and `sleep:live`, each alone

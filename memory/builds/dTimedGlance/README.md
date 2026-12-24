@@ -51,7 +51,7 @@ ids TOOL-dTimedGlance-1
 | [TOOL-dTimedGlance-1 — every ps read of the bar runner goes through one bounded read, and an unanswered one is reported as unknown](spec/2026-12-24-spec-TOOL-dTimedGlance-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 6 bound to this build, across 3 record folder(s).
+Records: 7 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -82,6 +82,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | briefs | `2026-12-24-prompt-TOOL-dTimedGlance-1-brief.md` |
 | deviation | `2026-12-24-build-TOOL-dTimedGlance-1-deviation-3.md`, `2026-12-24-build-TOOL-dTimedGlance-1-deviation-2.md` and 1 more under build/ |
 | widen | `2026-12-24-build-TOOL-dTimedGlance-1-widen-1.md` |
-| logs | `2026-12-24-build-TOOL-dTimedGlance-1-acceptance-ledger.md` |
+| logs | `2026-12-24-build-TOOL-dTimedGlance-1-agent-ledger.md`, `2026-12-24-build-TOOL-dTimedGlance-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/dTimedGlance/card` |
 <!-- /gen:build-routes -->
