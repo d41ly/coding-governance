@@ -1,5 +1,6 @@
 **Serves:** research TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 TOOL-dSteadyBar-12
 **Caused-by:** TOOL-dSteadyBar-1
+**Answers:** memory/builds/dSteadyBar/prompts/2026-12-24-prompt-TOOL-dSteadyBar-1-2-reuse-scout.md task-sha=e93346a69c6b
 
 # Reuse scout: dSteadyBar's twelve units, its return
 
