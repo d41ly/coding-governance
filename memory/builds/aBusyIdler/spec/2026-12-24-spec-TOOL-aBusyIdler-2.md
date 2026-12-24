@@ -9,6 +9,7 @@
 | [2026-12-23-build-TOOL-aBusyIdler-2-research-spawn-guard.md](../build/2026-12-23-build-TOOL-aBusyIdler-2-research-spawn-guard.md) | research | — |
 | [2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md](../build/2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md) | research | TOOL-aBusyIdler-1 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 |
 | [2026-12-24-build-TOOL-aBusyIdler-2-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-aBusyIdler-2-1-acceptance-ledger.md) | log | — |
+| [2026-12-24-build-TOOL-aBusyIdler-2-deviation-1.md](../build/2026-12-24-build-TOOL-aBusyIdler-2-deviation-1.md) | deviation | — |
 | [2026-12-24-build-TOOL-aBusyIdler-2-widen-1.md](../build/2026-12-24-build-TOOL-aBusyIdler-2-widen-1.md) | widen | — |
 | [2026-12-24-build-TOOL-aBusyIdler-2-widen-2.md](../build/2026-12-24-build-TOOL-aBusyIdler-2-widen-2.md) | widen | — |
 | [2026-12-24-build-TOOL-aBusyIdler-2-widen-3.md](../build/2026-12-24-build-TOOL-aBusyIdler-2-widen-3.md) | widen | — |

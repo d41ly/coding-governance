@@ -65,7 +65,7 @@ ids TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL
 | [TOOL-aBusyIdler-5 — retired: sibling pass trees are not merged under one run of the hooks](spec/2026-12-24-spec-TOOL-aBusyIdler-5.md) | 5 | 1 | WONTDO | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 33 bound to this build, across 3 record folder(s).
+Records: 34 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -98,6 +98,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-24-prompt-TOOL-aBusyIdler-5-2-spec-writer.md`, `2026-12-24-prompt-TOOL-aBusyIdler-5-1-prompt-writer.md` and 21 more under prompts/ |
+| deviation | `2026-12-24-build-TOOL-aBusyIdler-2-deviation-1.md` |
 | widen | `2026-12-24-build-TOOL-aBusyIdler-2-widen-3.md`, `2026-12-24-build-TOOL-aBusyIdler-2-widen-2.md` and 1 more under build/ |
 | research | `2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md`, `2026-12-23-build-TOOL-aBusyIdler-5-research-merges-and-load.md` and 4 more under build/ |
 | logs | `2026-12-24-build-TOOL-aBusyIdler-2-1-acceptance-ledger.md` |
