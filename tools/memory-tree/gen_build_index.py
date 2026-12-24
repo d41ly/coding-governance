@@ -1458,11 +1458,11 @@ def check_staged_render(root: str, conf: dict, here: str | None = None) -> tuple
     """
     m = conf["MEMORY_ROOT"]
     kit, carries = resolve_render_inputs(root, conf, here)
-    # THE INDEX THE HOOK WAS HANDED (TOOL-aTrimmedHook-4). `_build_git_env()` drops GIT_INDEX_FILE for
-    # every other caller, because an inherited pointer names a different tree. Here the staged set IS
-    # that index: under `git commit -a`, `commit <paths>` or `commit -i` git hands the hook a temporary
-    # one, and the hygiene shell that decides this function runs at all reads it through its own
-    # `git diff --cached`. Carrying it keeps the two readers on one index.
+    # THE INDEX THE HOOK WAS HANDED (TOOL-aTrimmedHook-4). `_build_git_env()` drops GIT_INDEX_FILE,
+    # because an inherited pointer names a different tree, unless GOV_HOOK_INDEX names the same path.
+    # Here the staged set IS that index: under `git commit -a`, `commit <paths>` or `commit -i` git
+    # hands the hook a temporary one, and the hygiene shell that decides this function runs at all reads
+    # it through its own `git diff --cached`. Carrying it keeps the two readers on one index.
     env = _build_git_env()
     if os.environ.get("GIT_INDEX_FILE"):
         env["GIT_INDEX_FILE"] = os.environ["GIT_INDEX_FILE"]
@@ -4508,7 +4508,8 @@ def cmd_write(root: str, conf: dict, staged: bool = False) -> int:
             print(f"build-index: WARNING unmanaged file under ledger/ left in place: {p}")
         print(f"build-index: wrote {len(artifacts)} artifact(s), {rendered - len(artifacts)} unchanged")
         if staged:
-            # `run()` drops GIT_INDEX_FILE; under `git commit -a` only an add through the hook's index lands.
+            # `run()` drops GIT_INDEX_FILE unless GOV_HOOK_INDEX names the same path; under `git commit -a`
+            # only an add through the hook's index lands.
             env = _build_git_env()
             if os.environ.get("GIT_INDEX_FILE"):
                 env["GIT_INDEX_FILE"] = os.environ["GIT_INDEX_FILE"]

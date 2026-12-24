@@ -16815,6 +16815,7 @@ dod_met() { # slug · run-state file · item · checker
         # the lander this arm reaches afterwards keep GATE_BOUND.
         if [ "$LANDER_MODE" = in-place ]; then
           check_inplace_preconditions "$slug" || { GG_HARD=1; return 1; }
+          [ -n "$_gr" ] && _genv+=(GATE_PUSH_BASE="$_gr")
           run_orphan_reap "$slug"
           # TOOL-aFrugalTurnstile-9 S2-S4 - WHERE A POST-MERGE BAR IS DECLARED AT R, THE PUSH BOUNDARY
           # DECIDES THIS BAR. The hook git will run is resolved the way git resolves it, honouring

@@ -51,6 +51,12 @@ reaches a process with no declared root and a dead ancestry as long as it carrie
 Each session's watcher, started by the SessionStart hook, ends a leftover once two reads a grace
 apart agree, through a handle that pins it.
 
+On Windows the watchers of one repository normally share one Git Bash scan per tick: one takes it and leaves
+it in `scan.json` of the registry `procmon/` under the git common directory, and the others judge over it. A
+watcher that can use no shared scan takes its own. The file holds the owner names and the output paths of
+every Git Bash process of the machine, and no other environment value and no command line. The read right
+before an end is always the watcher's own.
+
 It is on only where the conf assigns its keys: `PROCMON_OWNER_MODE`, `PROCMON_OWNER_BOUND_S`,
 `PROCMON_OWNER_TICK_S`, `PROCMON_OWNER_GRACE_S` and, optionally, `PROCMON_KEEP`. Copy the block "the
 owner's leftovers" of `process-monitor.template.conf`, which states each key's meaning and its value
@@ -58,14 +64,38 @@ set; nothing here restates them. A conf older than the cleanup assigns none of t
 then prints one line saying so and where the block is, and stays green. A conf that assigns any of
 them is read by `tether.py status --check-conf`, the keys' one reader, and its refusal is `--check`'s.
 
+### A bar's own leftover — `tether.py residue`
+
+A wedged process gives up no environment, so the watcher cannot tell whose it is. A bar of the run-gates
+kit therefore asks another way (TOOL-aLeashedReaper-1), at its start and where a timed-out leg left a
+process that no signal ended, with
+`python <prefix>/process-monitor/tether.py residue --root <dir> --cause <run cause>`. It ends a Git Bash
+process only when all four hold:
+
+| Condition | Its proof |
+|---|---|
+| it has no parent | no live parent in either process graph, and its msys parent id is 1 or names no listed process |
+| it runs this repository's own script | its Windows command line names a file of this repository, run by `bash`, `sh`, `python`, `python3` or `node`; a deleted file counts only in a scratch copy `<git common dir>/<name>.<digits>/` |
+| it is past its limit | the start plus the limit of its leg's start record has passed |
+| this run started it | every start record that holds its process group and its start time is of this session, or of this `run:<slug>` cause |
+
+It obeys `PROCMON_OWNER_MODE`: `reap` ends, `report` names what it would end, `off` reads nothing. An image
+`PROCMON_KEEP` names is left. Each end is one `tree-killed` line of source `tether` in the health log, and
+each candidate one output line, `residue ended` or `residue left` with the condition it failed. Exit 0
+when it ran to its end, 1 on a refusal. A conf that assigns no `PROCMON_OWNER_` key is one line and exit 0.
+It does nothing off Windows. It does not reach a leftover whose script was deleted anywhere but in such a
+copy, nor a Windows `python` or `node` while the `bash.exe` that Git Bash forked to start it still stands,
+which is a live parent. The module's header lists the rest.
+
 The leak shapes the cleanup is measured against are gov's own gate and are not shipped. The page for
 a person at a session is `help/process-cleanup.md` in gov.
 
 ## Taking it out
 
 1. Set `PROCMON_OWNER_MODE` to `off`.
-2. Let each watcher exit at its next tick, `PROCMON_OWNER_TICK_S` seconds at most: a watcher stands in
-   the registry directory, which Windows will not remove under it. While a session still runs, its
+2. Let each watcher exit. It does so when its current tick ends, which can take one and a half times
+   `PROCMON_OWNER_TICK_S` plus one scan, since a tick may wait for another watcher's scan: a watcher stands
+   in the registry directory, which Windows will not remove under it. While a session still runs, its
    hook starts a watcher again once the last off heartbeat is three ticks old, and that watcher exits
    at once; this repeats until step 3 unwires the fragments, since nothing refreshes an off beat.
 3. Unwire both hook fragments through the settings merger, once each:

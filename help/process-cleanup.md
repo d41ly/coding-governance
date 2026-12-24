@@ -47,12 +47,51 @@ At the start of each session the reporting hook registers the session and starts
 background process that reads the process table every `PROCMON_OWNER_TICK_S` seconds. A launcher of
 this repository, the lander, the pre-push hook and the post-merge bar, registers itself the same way
 and its children inherit its name. Under `PROCMON_OWNER_MODE` set to `reap`, a watcher ends a process
-when two reads `PROCMON_OWNER_GRACE_S` apart both found it a leftover, so everything an ended owner
-left is gone within `PROCMON_OWNER_BOUND_S` of the end. After its own owner ends, a watcher goes on
+when two reads `PROCMON_OWNER_GRACE_S` apart both found it a leftover. `PROCMON_OWNER_BOUND_S` is the
+target for how soon after the end everything an ended owner left is gone. A shared scan up to two ticks old,
+or a wait for a slow scanner, can make an end later than that. After its own owner ends, a watcher goes on
 for that bound and then exits.
+
+On Windows the watchers of one repository share one scan of the machine's Git Bash processes: one watcher
+takes it and leaves it in `scan.json` of the registry, with the owner names and the output paths of those
+processes and no command line. Normally about one scan runs per tick however many sessions are open. When a
+scan fails, or takes longer than one and a half ticks, other watchers scan for themselves, so a busy machine
+can show several per tick. Before a watcher ends anything, it reads everything again for itself.
 
 Each end goes through one handle that pins the process, so a reused process number is never ended in
 its place, and each is logged in `sweeps.log` of the registry under the git common directory.
+
+### A bar's own wedged leftover
+
+A process that hangs so hard that nobody can read what it inherited is no watcher's to end. A merge bar
+ends such a process when it can prove that the process is this same run's own. It looks at its start, and
+again when a leg that ran out of time leaves a process that no signal ended. All four of these must hold: it has no living parent, it runs a script of this repository, it is past the time limit
+of the leg that started it, and the start record of that leg names this session or this unattended run.
+<!-- usage: script:tools/process-monitor/tether.py#residue 91d43e1a -->
+
+The bar prints one line for each such process, and goes on whatever the answer is:
+
+```text
+tether: residue ended <winpid> <script> group <group>
+tether: residue left <winpid> <script>: <the condition that did not hold>
+tether: residue: <n> candidate(s), <n> ended, <n> left
+```
+
+A process of another run is left alone, and so is one whose starter cannot be proved. One whose script was
+deleted is not found at all, unless it ran in a copy that `pass-legs.sh --at` made. `report` and `off`
+of `PROCMON_OWNER_MODE` hold here too. To see what a bar would end, set the mode to `report` and run this
+inside the session that ran the bar, or add `--cause run:<slug>` for an unattended run:
+
+<!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
+```bash
+python tools/process-monitor/tether.py residue
+```
+
+Anywhere else it can prove nothing, reads no process and prints this line:
+
+```text
+tether: residue: no session and no run cause, so no process can be proved this run's
+```
 
 ## What is only reported
 

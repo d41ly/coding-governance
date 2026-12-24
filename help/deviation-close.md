@@ -90,8 +90,8 @@ build_records.py fold <each listed record>
 Where it exits 0, the spec it changed rides the records commit, with no fold record. The records commit
 renders the build index with `gen_build_index.py --write` and stages the build README with the rest,
 because the fold moved the spec header's rev and date, which the README's units table shows. A spec
-committed without its README is refused by the pre-commit hook, which does not render into a partial
-commit.
+committed without its README is refused by the pre-commit hook wherever [its render](commit-render.md)
+is off or declines.
 
 Where it exits 3, every listed record is already folded, so nothing is owed and no agent is spawned.
 
