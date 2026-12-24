@@ -199,7 +199,7 @@ const PROMPTS = {
     "slots": []
   },
   "harness.unattended-unit.close-untyped": {
-    "text": "`Leave` the status word of this unit's header alone: the main loop sets it to CLOSED in its next records commit. A rev bump for a divergence is still yours. Where the unit should be WONTDO, commit nothing and return committed:false with a `why` that opens `WONTDO:` and gives the reason.",
+    "text": "`Leave` the status word of this unit's header alone: the main loop sets it to CLOSED in its next records commit. A rev bump for a divergence is still yours. Where the unit should be WONTDO, commit nothing and return committed:false with a `why` that opens `WONTDO:` and gives the reason. The route is closed to a unit promoted from a review finding, added for a closing-review BLOCKER or reopened for a fix pass: there, and where you cannot tell which kind yours is, the `why` is the plain reason without that opening.",
     "slots": []
   },
   "harness.unattended-unit.craft-recorded": {

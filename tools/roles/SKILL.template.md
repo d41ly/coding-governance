@@ -169,7 +169,9 @@ Until `python {{TOOL_ROOT}}runtime/next.py <slug>` ends with `next — none · t
    `deferred-platform` hold, as a deferred review is held. On a `why` that opens `WONTDO:`, set the spec to
    WONTDO with that reason and its tail pointer in the next records commit, go on to the next unit, and do
    not dispatch this one again; `gov-spec-writer` writes the tail where the write guard admits only a
-   status edit. On any other `committed: false`, stop and bring the `why` to the owner.
+   status edit. The route is closed to a unit promoted from a review finding, added for a closing-review
+   BLOCKER or reopened for a fix pass: its spec keeps its status. There, and on any other
+   `committed: false`, stop and bring the `why` to the owner.
 
 ### Hosted closing review and bar
 

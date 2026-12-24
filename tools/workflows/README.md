@@ -377,7 +377,10 @@ to call again. Under a declared audit that call passes as `round` the next round
 used, and as `auditIds` the due units that get their specs in it, and `nextAction` says so. A list
 of another shape, an id the roster lacks, an `auditIds` entry naming a held unit, and parents that form a
 cycle are each refused by name before any agent. A unit whose `planState` opens with `DONE` stands in
-`skippedTerminal` and never in `roster`, in either mode.
+`skippedTerminal` and never in `roster`, in either mode. A unit in `deferred` is never in `roster` either, and
+attended mode does not grade it: every return lists the ids under `setAside`. Where nothing is left to build,
+the `note` says that every unit is terminal only when `setAside` and `later` are both empty, and names those
+units otherwise.
 
 Under a declared `disposal`, every hand-out past the disposal carries `chainRecord`, the one command
 that records the round through the driver's `--record-round`. The harness renders it and never runs

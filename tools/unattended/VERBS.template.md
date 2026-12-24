@@ -1603,7 +1603,9 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
     A child returning `committed:false` with a `why` that opens `WONTDO:` found that its unit should be
     dropped: set that spec's status to WONTDO with the reason and its tail pointer in the next records
     commit, record it with `--rescope --act retire`, go on to the next unit, and do not dispatch this one
-    again. The spec-writer role writes the tail where the write guard admits only a status edit.
+    again. The spec-writer role writes the tail where the write guard admits only a status edit. The route
+    is closed to a unit promoted from a review finding, added for a closing-review BLOCKER or reopened for
+    a fix pass: its return is any other `committed:false`, and its spec keeps its status.
     Any other `committed:false` stops the loop. Nothing refuses the next dispatch for you: the one refusal of an early stop is `build-complete` at `--close`, and its
     escapes are a unit carried forward against an open ask or a recorded `--override build-complete`.
 - **A unit takes two commits**, fix passes aside. The PASS commit, `Pass: <unit-id>`, holds the code, the
