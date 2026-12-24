@@ -22118,6 +22118,11 @@
       "file": "tools/playbook/edge_grammar.py"
     },
     {
+      "id": "derive_target_prefix",
+      "kind": "function",
+      "file": "tools/govkit/matrix.py"
+    },
+    {
       "id": "derive_target_runner",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
