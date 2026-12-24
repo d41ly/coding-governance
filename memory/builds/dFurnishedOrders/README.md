@@ -156,7 +156,7 @@ ids TOOL-dFurnishedOrders-68 TOOL-dFurnishedOrders-69
 | [TOOL-dFurnishedOrders-61 — the ninth spec audit's 27 minors: each field of a `[[decline]]` row refused by shape at the one load, an empty deploy prefix documented and tested as `tools`, and the other 25 observed as units 47 to 60 leave them](spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md) | 33 | 2 | DEFERRED | rev-2 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 777 bound to this build, across 4 record folder(s).
+Records: 778 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -253,7 +253,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | reviews | `2026-10-27-review-TOOL-dFurnishedOrders-59-spec-audit-round1.md` (CLEAN WITH FIXES), `2026-10-27-review-TOOL-dFurnishedOrders-53-spec-audit-round1.md` (BLOCKED) and 7 more under reviews/ |
 | deviation | `2026-12-24-build-TOOL-dFurnishedOrders-63-deviation-872.md`, `2026-12-24-build-TOOL-dFurnishedOrders-4-deviation-871.md` and 341 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-dFurnishedOrders-48-red-fix-31.md`, `2026-12-23-build-TOOL-dFurnishedOrders-45-red-fix-30.md` and 29 more under build/ |
-| widen | `2026-12-23-build-TOOL-dFurnishedOrders-52-widen-65.md`, `2026-12-23-build-TOOL-dFurnishedOrders-51-widen-64.md` and 63 more under build/ |
+| widen | `2026-12-24-build-TOOL-dFurnishedOrders-63-widen-66.md`, `2026-12-23-build-TOOL-dFurnishedOrders-52-widen-65.md` and 64 more under build/ |
 | research | `2026-12-04-build-TOOL-dFurnishedOrders-1-askfold.md`, `2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck.md` and 14 more under build/ |
 | logs | `2026-12-24-build-TOOL-dFurnishedOrders-63-1-acceptance-ledger.md`, `2026-12-24-build-TOOL-dFurnishedOrders-55-1-acceptance-ledger.md` and 58 more under build/ |
 | open asks | `BACKLOG.md`, 7 open |
