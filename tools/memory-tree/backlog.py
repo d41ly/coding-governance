@@ -68,7 +68,9 @@ raise are configuration, not content: an unknown `BACKLOG_MODE` value and a malf
 from __future__ import annotations
 
 import collections
+import contextlib
 import inspect
+import io
 import itertools
 import json
 import os
@@ -2414,6 +2416,29 @@ def run_arms(report: bool = True) -> list:
     arm("the fold returns the counts, and `verdicts` is None when nobody asked",
         "{'files': 1, 'asks': 1, 'rows': 1, 'links': 1, 'live': 1, 'verdicts': None}",
         lambda: str(_read_fold(clean, perm_specs)[0].counts))
+
+    # ---- `render --json`: each input `cmd_render` refuses exits 2, names itself and prints no row, a row already
+    # ---- rendered before the refused entry included (TOOL-dFurnishedOrders-73 S11).
+    def run_render(given):
+        out, err = io.TextIOWrapper(io.BytesIO(), encoding="utf-8"), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = cmd_render(json.dumps(given))
+        return f"exit {code}, stdout {out.buffer.getvalue()!r}, {err.getvalue()}"
+
+    row = {"target": "EXMP-aFoo-1", "level": "LOW", "why": "a plain reason"}
+    asked = {"ask_id": "EXMP-aFoo-1", "filed": "2026-02-01", "text": "a plain ask"}
+    unlabelled = {"shape": "ask", "args": {**asked, "clauses": [["nope", "a value"]]}}
+    for label, given, why in (
+            ("text that is no list", {"shape": "sev", "args": row}, "stdin is no JSON list"),
+            ("an entry that is no {shape, args}", [{"shape": "sev"}], "entry 1 is not {shape, args}"),
+            ("an unknown shape", [{"shape": "keep", "args": row}], "entry 1: the shape 'keep' is none of"),
+            ("an unknown argument", [{"shape": "sev", "args": {**row, "note": "x"}}], "entry 1: a sev row takes no argument 'note'"),
+            ("a missing argument", [{"shape": "sev", "args": {"target": "EXMP-aFoo-1"}}], "missing 2 required positional arguments"),
+            ("a value of a wrong type", [{"shape": "sev", "args": {**row, "why": 1}}], "entry 1: why is 1"),
+            ("a clause label outside CLAUSE_LABELS", [unlabelled], "entry 1: the clause label 'nope' is none of"),
+            ("a valid entry followed by a bad one", [{"shape": "sev", "args": row}, unlabelled], "entry 2: the clause label 'nope'")):
+        arm(f"render refuses {label}", "True", lambda given=given, why=why: (
+            lambda said: said.startswith("exit 2, stdout b'', backlog: render — ") and why in said or said)(run_render(given)))
     return fails
 
 

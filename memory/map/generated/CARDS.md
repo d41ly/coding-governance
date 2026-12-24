@@ -277,9 +277,9 @@ The role catalogue: one owner-editable agent definition per role with an empty h
 - kits 1: `roles`
 - harness-hooks 3: `PreToolUse tools/roles/answered-calls.js`, `PreToolUse tools/roles/spawn-guard.js`
 - rendered-skills 1: `build`
-- gotcha-classes 1
+- gotcha-classes 3
 - globs 1
-- cut 3 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 5 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## row-grammar
 

@@ -1481,8 +1481,7 @@ def read_house_index_slot(root, notes=None):
         return lib.render_slot("house-index", "not-installed",
                                "no codebase-map kit holds house_index.py in this install"), None
     if value == "pointer":
-        shown = script.relative_to(root) if root in script.parents else script
-        return lib.render_slot("house-index", "filled", "python %s" % shown.as_posix()), None
+        return lib.render_slot("house-index", "filled", "python %s" % lib.render_script_path(root, script)), None
     text, why = lib.run_slot_reader([script], root, HOUSE_INDEX_BOUND_S)
     if why is None and not text.strip():
         why = "house_index.py printed nothing"
@@ -1679,9 +1678,8 @@ def read_bug_class_slot(root, inputs):
 
 def render_tag_command(root, kit, verb, tag):
     """The command line that runs `verb` of the tag reader in the playbook kit at `kit` over `tag`, its script's path
-    relative to `root` where it sits inside it."""
-    script = kit / "gov_tag.py"
-    return "python %s %s %s" % ((script.relative_to(root) if root in script.parents else script).as_posix(), verb, tag)
+    `lib.render_script_path`'s."""
+    return "python %s %s %s" % (lib.render_script_path(root, kit / "gov_tag.py"), verb, tag)
 
 
 def render_order_instructions(root, role, item, features):

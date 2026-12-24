@@ -110,7 +110,9 @@ reference; this page is the short version.
      The working roles are the spec writer, the builder, the tester, the researcher, the architect and the reviewer. A
      second key is the most it may take, counted in units of 1,024 bytes:
      `memory.code-budget`: `<n>k`, `16k` by default, so 16,384 bytes.
-     Past it, a line says how many rows were left out and gives the `code_record.py neighbourhood` command that lists them.
+     Past it, a line says how many rows were left out and gives the `code_record.py neighbourhood` command that lists them,
+     ready to run from the repository root; where the files are too many for the line, ` (and <n> more seed path(s))` after
+     the command counts the ones it leaves out.
      It reads `not-installed` with the reason where the prompt names no item, the item names no files, or git or
      `code_record.py` does not answer, and `searched-empty` where those files define nothing.
    - `### problems`, in every prompt cut for an item with `--item`: the problems other sessions filed on the remote
@@ -491,7 +493,9 @@ An agent's own text says what it trusts. Its role file's `verifies` names the in
 check again: `subject`, the artifact a reviewer reads; `claim`, a finding a skeptic judges or a claimed
 probe verdict a tester judges; `verdict`, a red a tester judges; or `none`, for a role that acts on what
 it is handed. Beside it, `subject-reads` names the slots a verifier re-checks, `input:diff` for one, or
-`none`: these are the only reads the answered-call hook never refuses it. Slots joined by `|`, as the
+`none`: these, and the code handed under `input:code`, are the only reads the answered-call hook never refuses it. Every
+role that verifies something may read its `input:code` again with nothing to declare, and a role that verifies nothing is
+refused it. No prompt hands a `subject-reads` slot by line range today, so that half waits until one does. Slots joined by `|`, as the
 reviewer's `input:diff|input:spec`, are a group and name one subject, the first slot the work order hands:
 a diff review checks its diff again and takes the spec as given, and a spec review checks its spec. The `## Trust` block at the end of its role text states that, and two policy keys word it:
 
@@ -816,7 +820,7 @@ keeps it and names it.
   there. The policy key `roles.answered-calls` decides it: `refuse`, the default; `warn`, which runs the call;
   or `record`, which runs it and says nothing. Under each, one line goes to the session's file under
   `.git/gov/answered-calls/`. Never counted: a read of any line the work order does not hold, a file that changed, a
-  verifier's read of what it verifies, an agent holding no rendered work order, and the main session. If the
+  verifier's read of what it verifies or of the code handed under `input:code`, an agent holding no rendered work order, and the main session. If the
   hook itself fails it records that, and the call runs on Claude Code below 2.1.295. With no hooks kit installed it
   checks nothing, prints one line naming the kit, and the call runs.
   <!-- usage: hook:answered-calls 6869b5bd -->

@@ -155,10 +155,10 @@ ids TOOL-dFurnishedOrders-68 TOOL-dFurnishedOrders-69 TOOL-dFurnishedOrders-70 T
 | [TOOL-dFurnishedOrders-60 — the eighth spec audit's 24 minors: the deploy keys no boundary reads yet refused by shape at the one load, and the other 23 observed as units 47 to 57 left them](spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md) | 32 | 2 | CLOSED | rev-5 | 2026-12-24 |
 | [TOOL-dFurnishedOrders-61 — the ninth spec audit's 27 minors: each field of a `[[decline]]` row refused by shape at the one load, an empty deploy prefix documented and tested as `tools`, and the other 25 observed as units 47 to 60 leave them](spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md) | 33 | 2 | CLOSED | rev-3 | 2026-12-24 |
 | [TOOL-dFurnishedOrders-72 — one held owner question stays one row whatever its attendance source reads, every placeholder of a driver usage line is classified, and `--repaired` gains arms](spec/2026-12-24-spec-TOOL-dFurnishedOrders-72.md) | 34 | 2 | INPROGRESS | rev-1 | 2026-12-24 |
-| [TOOL-dFurnishedOrders-73 — a verifier may re-read the code it was handed, a slot's cut line prints a command that runs, two leg guards cover what their suites read, and the closing review's test, price and record gaps close](spec/2026-12-24-spec-TOOL-dFurnishedOrders-73.md) | 34 | 2 | INPROGRESS | rev-1 | 2026-12-24 |
+| [TOOL-dFurnishedOrders-73 — a verifier may re-read the code it was handed, a slot's cut line prints a command that runs, two leg guards cover what their suites read, and the closing review's test, price and record gaps close](spec/2026-12-24-spec-TOOL-dFurnishedOrders-73.md) | 34 | 2 | CLOSED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 798 bound to this build, across 4 record folder(s).
+Records: 805 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -254,11 +254,11 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-24-prompt-TOOL-dFurnishedOrders-72-promoted-fixes.md`, `2026-12-24-prompt-TOOL-dFurnishedOrders-72-2-spec-writer.md` and 260 more under prompts/ |
 | reviews | `2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md` (CLEAN WITH FIXES), `2026-10-27-review-TOOL-dFurnishedOrders-59-spec-audit-round1.md` (CLEAN WITH FIXES) and 8 more under reviews/ |
-| deviation | `2026-12-24-build-TOOL-dFurnishedOrders-63-deviation-872.md`, `2026-12-24-build-TOOL-dFurnishedOrders-61-deviation-879.md` and 348 more under build/ |
+| deviation | `2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-884.md`, `2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-883.md` and 353 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-dFurnishedOrders-48-red-fix-31.md`, `2026-12-23-build-TOOL-dFurnishedOrders-45-red-fix-30.md` and 29 more under build/ |
-| widen | `2026-12-24-build-TOOL-dFurnishedOrders-63-widen-66.md`, `2026-12-23-build-TOOL-dFurnishedOrders-52-widen-65.md` and 64 more under build/ |
+| widen | `2026-12-24-build-TOOL-dFurnishedOrders-73-widen-67.md`, `2026-12-24-build-TOOL-dFurnishedOrders-63-widen-66.md` and 65 more under build/ |
 | research | `2026-12-04-build-TOOL-dFurnishedOrders-1-askfold.md`, `2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck.md` and 14 more under build/ |
-| logs | `2026-12-24-build-TOOL-dFurnishedOrders-63-1-acceptance-ledger.md`, `2026-12-24-build-TOOL-dFurnishedOrders-59-1-acceptance-ledger.md` and 61 more under build/ |
+| logs | `2026-12-24-build-TOOL-dFurnishedOrders-73-1-acceptance-ledger.md`, `2026-12-24-build-TOOL-dFurnishedOrders-63-1-acceptance-ledger.md` and 62 more under build/ |
 | open asks | `BACKLOG.md`, 10 open |
 | card ref | `refs/gov/builds/dFurnishedOrders/card` |
 <!-- /gen:build-routes -->

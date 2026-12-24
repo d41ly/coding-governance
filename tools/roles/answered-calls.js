@@ -11,7 +11,10 @@
  * `blob:` range at the file's blob now, a `Read` of a whole method document whose slice the work order holds, and a
  * STATE_READERS command whose handed `cmd:` value still holds. A verifier's read of a range handed under a
  * `### <slot>` heading its role's `subject-reads` lists is its subject, and runs (TOOL-dFurnishedOrders-23). Of a group
- * entry, slots joined by `|`, only the first one the work order hands is (TOOL-dFurnishedOrders-32).
+ * entry, slots joined by `|`, only the first one the work order hands is (TOOL-dFurnishedOrders-32). So is a range
+ * handed under `### input:code` to a role whose `verifies` names a class (TOOL-dFurnishedOrders-73). No renderer keys a
+ * `subject-reads` slot by lines today, so that half of the exemption waits for one that does, as the method and state
+ * classes wait for theirs.
  *
  * THE RECORD. One JSON line per decision in `<git common dir>/gov/answered-calls/<session_id>.jsonl`, which
  * `roles_lib.read_answered_calls` reads. A throw is a `hook-failed` line: below CLI 2.1.295, where a rule on an ungated
@@ -105,8 +108,8 @@ function deriveCallRead(data, root) {
 }
 
 /**
- * The file ranges a rendered work order's <text> hands (S4), `roles_lib.read_handed_ranges`' copy: one `{ key, path,
- * blob12, lo, hi, block, section }` per unfenced fact line keyed `blob:`, `block` the nearest `### ` heading above it
+ * The file ranges a rendered work order's <text> hands (S4), this file's alone: one `{ key, path, blob12, lo, hi,
+ * block, section }` per unfenced fact line keyed `blob:`, `block` the nearest `### ` heading above it
  * and `section` the nearest `## ` one, null where there is none. A `blob:` fact classed `claimed` is left out: only a
  * carried repair's is, and it hands a finding, not the lines its key names.
  */
@@ -231,11 +234,12 @@ function readAnsweredPolicy(top) {
 
 /**
  * Where the work order <text> answers the payload <data> of the index role <role>: `{ call, block, key }`, `call` the
- * call in words, or null where it runs. In order: a range handed under a slot the role's `subject-reads` lists, which
- * runs; a handed range; a whole method document whose slices are handed; a state command. A `subject-reads` that is
- * absent or no list of strings exempts nothing (TOOL-dFurnishedOrders-23 S2). A group entry `a|b` names one slot, the
- * first member with an unfenced `### ` heading in the order, whatever that block holds: `readHandedRanges` would miss a
- * subject handed as text and take the criterion beside it for the subject (TOOL-dFurnishedOrders-32 S3).
+ * call in words, or null where it runs. In order: a range handed under one of the role's subject slots, which runs; a
+ * handed range; a whole method document whose slices are handed; a state command. The subject slots are those its
+ * `subject-reads` lists, none where that is absent or no list of strings (TOOL-dFurnishedOrders-23 S2), and
+ * `input:code` where its `verifies` is a non-empty list (TOOL-dFurnishedOrders-73 S1). A group entry `a|b` names one
+ * slot, the first member with an unfenced `### ` heading in the order, whatever that block holds: `readHandedRanges`
+ * would miss a subject handed as text and take the criterion beside it for the subject (TOOL-dFurnishedOrders-32 S3).
  */
 function deriveAnswer(data, top, text, role) {
   const read = deriveCallRead(data, top)
@@ -249,6 +253,7 @@ function deriveAnswer(data, top, text, role) {
       for (const [, line] of loadScratchGuard().readUnfencedLines(String(text).replace(/\r/g, ''))) if (line !== null && line.startsWith('### ')) slots.add(line.slice(4).trim())
       subjects = subjects.map((s) => s.split('|').find((slot) => slots.has(slot)))
     }
+    if (Array.isArray(role.verifies) && role.verifies.length) subjects = [...subjects, 'input:code']
     if (checkAnsweredRange(handed.filter((h) => subjects.includes(h.block)), ...at)) return null
     const call = `${data.tool_name} of ${read.path} lines ${read.lo}-${read.hi}`
     const hit = checkAnsweredRange(handed, ...at)

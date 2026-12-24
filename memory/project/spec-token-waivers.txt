@@ -50,3 +50,7 @@ govkit selftest <- skills/session-kickoff/manifest-check.sh	1	87042588c419fcb94a
 govkit selftest <- skills/session-kickoff/SKILL.md	1	87042588c419fcb94af06e30a6d0f6e4e360c651	widened:2026-12-23-build-TOOL-dFurnishedOrders-50-widen-63
 spawn-guard self-test <- tools/workflows/reuse-scout.js	1	87042588c419fcb94af06e30a6d0f6e4e360c651	widened:2026-12-23-build-TOOL-dFurnishedOrders-50-widen-63
 govkit selftest <- tools/workflows/README.md	1	87042588c419fcb94af06e30a6d0f6e4e360c651	widened:2026-12-23-build-TOOL-dFurnishedOrders-50-widen-63
+answered-calls self-test <- tools/roles/roles_lib.py	1	248624b77751918c6864c7e6636dd88cdc2859c4	widened:2026-12-24-build-TOOL-dFurnishedOrders-73-widen-67
+answered-calls self-test <- tools/roles/agents/gov-reuse-scout.agent.md	1	248624b77751918c6864c7e6636dd88cdc2859c4	widened:2026-12-24-build-TOOL-dFurnishedOrders-73-widen-67
+manifest-check self-test <- tools/codebase-map/map_lib.py	1	248624b77751918c6864c7e6636dd88cdc2859c4	widened:2026-12-24-build-TOOL-dFurnishedOrders-73-widen-67
+manifest-check self-test <- tools/codebase-map/map_diff.py	1	248624b77751918c6864c7e6636dd88cdc2859c4	widened:2026-12-24-build-TOOL-dFurnishedOrders-73-widen-67

@@ -3395,11 +3395,17 @@
     "guard": [
       "skills/session-kickoff/",
       "{prefix}/lib/",
-      "{prefix}/runtime/session_binding.py"
+      "{prefix}/runtime/session_binding.py",
+      "{prefix}/codebase-map/map_diff.py",
+      "{prefix}/codebase-map/map_lib.py",
+      "{prefix}/codebase-map/extract_code.py",
+      "{prefix}/memory-tree/coverage_join.py",
+      "{prefix}/memory-tree/legacy_ledger.py",
+      "{prefix}/memory-tree/backlog.py"
     ],
     "chunk": "selftests",
     "subject": "kit",
-    "ceiling": 6480,
+    "ceiling": 9860,
     "stage": [
       "step.test"
     ]
@@ -4735,7 +4741,7 @@
     ],
     "chunk": "selftests",
     "subject": "kit",
-    "ceiling": 300,
+    "ceiling": 1310,
     "stage": [
       "step.test"
     ]
@@ -6721,10 +6727,16 @@
       "{prefix}/roles/answered-calls.test.sh"
     ],
     "guard": [
+      ".claude/roles.json",
       "{prefix}/roles/answered-calls.js",
       "{prefix}/roles/answered-calls.test.sh",
       "{prefix}/roles/spawn-guard.js",
       "{prefix}/roles/messages.json",
+      "{prefix}/roles/agents/",
+      "{prefix}/roles/handoff.py",
+      "{prefix}/roles/roles_lib.py",
+      "{prefix}/roles/role-schema.toml",
+      "{prefix}/roles/role-row-schema.toml",
       "{prefix}/hooks/scratch-guard.js",
       "{prefix}/hooks/render-message.js",
       "{prefix}/policy/",
