@@ -10,10 +10,12 @@
 | [2026-12-24-build-TOOL-dSteadyBar-12-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dSteadyBar-12-acceptance-ledger.md) | log | — |
 | [2026-12-24-build-TOOL-dSteadyBar-12-deviation-17.md](../build/2026-12-24-build-TOOL-dSteadyBar-12-deviation-17.md) | deviation | — |
 | [2026-12-24-build-TOOL-dSteadyBar-12-deviation-18.md](../build/2026-12-24-build-TOOL-dSteadyBar-12-deviation-18.md) | deviation | — |
+| [2026-12-24-build-TOOL-dSteadyBar-12-red-fix-3.md](../build/2026-12-24-build-TOOL-dSteadyBar-12-red-fix-3.md) | red-fix | — |
 | [2026-12-24-build-TOOL-dSteadyBar-12-widen-6.md](../build/2026-12-24-build-TOOL-dSteadyBar-12-widen-6.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dSteadyBar-12-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-12-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dSteadyBar-12-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-12-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dSteadyBar-12-brief.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-12-brief.md) | research | — |
+| [2026-12-24-prompt-TOOL-dSteadyBar-12-fold.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-12-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
