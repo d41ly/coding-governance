@@ -42,17 +42,17 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 2 unit(s) · node d · opened 2026-12-24 · streams tooling
+**Build status:** INPROGRESS · 2 unit(s) · node d · opened 2026-12-24 · streams tooling
 ids TOOL-dFullSatchel-1 TOOL-dFullSatchel-2
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dFullSatchel-1 — each fixture's copy of the policy kit is taken by pattern](spec/2026-12-24-spec-TOOL-dFullSatchel-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-24 |
+| [TOOL-dFullSatchel-1 — each fixture's copy of the policy kit is taken by pattern](spec/2026-12-24-spec-TOOL-dFullSatchel-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-24 |
 | [TOOL-dFullSatchel-2 — an arm of the policy check reds a list naming the reader and only some of the modules it imports](spec/2026-12-24-spec-TOOL-dFullSatchel-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 1 bound to this build, across 2 record folder(s).
+Records: 2 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -82,5 +82,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-24-prompt-TOOL-dFullSatchel-1-brief.md` |
+| logs | `2026-12-24-build-TOOL-dFullSatchel-1-agent-ledger.md` |
 | card ref | `refs/gov/builds/dFullSatchel/card` |
 <!-- /gen:build-routes -->
