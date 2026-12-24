@@ -14771,8 +14771,10 @@ def read_delegates(root: pathlib.Path, desc: dict) -> tuple[list[str], str]:
         text = (root / src).read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as exc:
         return [], f"{src} does not read as UTF-8 text ({type(exc).__name__})"
-    # An indented or `+=` assignment counts too: it changes the list the first line states.
-    lines = [ln for ln in text.split("\n") if re.match(r"[ \t]*DELEGATES\+?=", ln)]
+    # Every line that is no comment and holds a `DELEGATES=` or `DELEGATES+=` counts, wherever on the
+    # line it stands (indented, after `&&` or `export`): it changes the list the first line states.
+    lines = [ln for ln in text.split("\n") if not ln.lstrip().startswith("#")
+             and re.search(r"(?<![A-Za-z0-9_])DELEGATES\+?=", ln)]
     if len(lines) != 1:
         return [], f"{src} holds {len(lines)} DELEGATES= lines, not one"
     m = re.fullmatch(r'DELEGATES="([^"]*)"[ \t]*', lines[0])

@@ -911,7 +911,7 @@ the deployer grading gov's own history: it reads this registry, the descriptors'
 """
 tag = "leg.gov.kit-epoch-shipped-bytes-move-the-version-moves"
 tests = ["feature.govkit"]
-purpose = "requires a kit's version to move when its shipped bytes do"
+purpose = "requires a kit's version to move when its shipped or delegate bytes do"
 argv = ["python", "{prefix}/govkit/govkit.py", "epoch"]
 reads = { base = "it grades from GATE_PUSH_BASE, else the merge-base with the default branch (TOOL-aSparedSpawn-13 S3).", history = "it asks `merge-base --is-ancestor` of the commits HEAD carries (TOOL-aSparedSpawn-13 S3)." }
 chunk = "declarations"
@@ -962,7 +962,9 @@ guard = [
   "{prefix}/memory-tree/tree_lib.py",
   "{prefix}/memory-tree/gen_build_index.py",
   "{prefix}/memory-tree/kit-dogfood-parity.test.sh",
+  "{prefix}/memory-tree/check-verdict-epoch.sh",
   "{prefix}/memory-tree/check-verdict-epoch.test.sh",
+  "{prefix}/check-spec-tokens.py",
   "{prefix}/memory-tree/.memory-tree.conf.example",
   "{prefix}/drift-audit/kit.toml",
   "{prefix}/drift-audit/drift_signals.py",

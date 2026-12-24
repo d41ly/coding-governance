@@ -1468,9 +1468,9 @@ def check_mint_verb(tmp: pathlib.Path) -> None:
     printed FAILED with exit 1 off the boundary.
 
     TOOL-aDatedDelegate-1 S5: `dk` names a delegate no kit ships, through a `..` segment on its gate's
-    `DELEGATES` line. A move of it alone owes `dk` a version, and a line the reader does not cover is
-    FAILED from both verbs over a range that moved nothing. Observed RED against the base govkit,
-    which ignores the key and reads `dk` clean.
+    `DELEGATES` line. A move of it alone owes `dk` a version, and a line the reader does not cover, or a
+    gate it cannot read, is FAILED from both verbs over a range that moved nothing. Observed RED against
+    the base govkit, which ignores the key and reads `dk` clean.
     """
     fx = tmp / "mint-fx"
     for d in (f"{PFX}{KIT_NAMES['govkit']}/entries", f"{PFX}vk", f"{PFX}nk", f"{PFX}dk"):
@@ -1505,6 +1505,8 @@ def check_mint_verb(tmp: pathlib.Path) -> None:
     }
     for rel, text in files.items():
         (fx / rel).write_text(text, encoding="utf-8", newline="\n")
+    # The file above the repository exists, so the `..` rule alone passes its word over.
+    (tmp / "out.py").write_text("out = 1\n", encoding="utf-8", newline="\n")
     git(fx, "init", "-q")
     git(fx, "config", "user.email", "fixture@example.invalid")
     git(fx, "config", "user.name", "fixture")
@@ -1578,8 +1580,18 @@ def check_mint_verb(tmp: pathlib.Path) -> None:
                        ("an appending line", f'DELEGATES={good}\nDELEGATES+=" ${{_kit}}x.py"\n'),
                        ("an empty value", 'DELEGATES=""\n'),
                        ("an unquoted value", "DELEGATES=${_kit}../side.py\n"),
-                       ("a word not opening with ${_kit}", 'DELEGATES="${_kit}../side.py side.py"\n')):
-        (fx / PFX / "dk" / "gate.sh").write_text(text, encoding="utf-8", newline="\n")
+                       ("a word not opening with ${_kit}", 'DELEGATES="${_kit}../side.py side.py"\n'),
+                       ("a second assignment after `&&`",
+                        f'DELEGATES={good}\n[ -f x ] && DELEGATES="$DELEGATES ${{_kit}}x.py"\n'),
+                       ("an exported second line", f'DELEGATES={good}\nexport DELEGATES="${{_kit}}x.py"\n'),
+                       ("an indented second line", f'DELEGATES={good}\n  DELEGATES="${{_kit}}x.py"\n'),
+                       ("a byte that is not UTF-8", b'DELEGATES="\xff"\n'),
+                       ("no file", None)):
+        gate = fx / PFX / "dk" / "gate.sh"
+        if text is None:
+            gate.unlink()
+        else:
+            gate.write_bytes(text if isinstance(text, bytes) else text.encode("utf-8"))
         for verb, p in (("epoch", run_gk("epoch", push_base=base)), ("mint", run_gk("mint", "--base", base))):
             check(f"[aDD-1 AC3] {form}: `{verb}` prints FAILED naming the kit and the file, exit 1",
                   p.returncode == 1 and f"{verb}: dk · FAILED · delegates: {PFX}dk/gate.sh" in p.stdout,
