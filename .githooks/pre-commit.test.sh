@@ -604,7 +604,7 @@ ck "aSR-1 AC1 three faults of two legs are the hook's last lines, counted and nu
 # TOOL-aSingleRefusal-4 AC6: the shapes of an entry, compared whole. A leg that prints no refusal line is listed by the
 # runner's own line for it; an entry joins three lines and not the fourth, stops at a passing test's line, and is cut at
 # 300 characters. Each red with its own branch of `add_refused_gate` cut.
-init_refusal_repo entry-shapes; long="FAIL test_long $(printf 'x%.0s' {1..400})"
+init_refusal_repo entry-shapes; printf -v long 'x%.0s' {1..400}; long="FAIL test_long $long"
 printf '%s\n' "pre-commit: other FAILED (rc 1)" "FAIL test_four" "    one" "    two" "    three" "    four" \
   "FAIL test_one" "    one" "ok   test_between" "$long" > .say
 run_form_commit plain .say; mapfile -t got < <(tail -n 5 <<< "$out")
