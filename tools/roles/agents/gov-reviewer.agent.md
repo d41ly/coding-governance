@@ -7,7 +7,7 @@ workflow: closing-review
 layer: layer.roles
 acts-as: item
 shapes: panel, twin
-reads: field.input.spec?, field.input.diff?, field.brief.goal?, field.brief.non-goals?
+reads: field.input.spec?, field.input.diff?, field.brief.goal?, field.brief.non-goals?, field.brief.limitations?
 writes: none
 verifies: subject
 subject-reads: input:diff|input:spec

@@ -158,15 +158,15 @@ Where you finish instead, declare it in `establishes` as a `repair` row, its tex
 ## Items
 
 - item.plan.research
-  - inputs: field.input.question, field.brief.goal?, field.brief.non-goals?
+  - inputs: field.input.question, field.brief.goal?, field.brief.non-goals?, field.brief.limitations?
   - return: outcome:picked|none, candidates:list, pick:text?, reason:text
 - item.design.research
-  - inputs: field.input.question, field.brief.goal?, field.brief.non-goals?
+  - inputs: field.input.question, field.brief.goal?, field.brief.non-goals?, field.brief.limitations?
   - return: outcome:picked|none, candidates:list, pick:text?, reason:text
 - item.probe.experiment
-  - inputs: field.input.question, field.brief.goal?, field.brief.non-goals?
+  - inputs: field.input.question, field.brief.goal?, field.brief.non-goals?, field.brief.limitations?
   - return: outcome:picked|none, candidates:list, pick:text?, reason:text
 - item.adopt.decisions
-  - inputs: field.input.question, field.brief.goal?, field.brief.non-goals?
+  - inputs: field.input.question, field.brief.goal?, field.brief.non-goals?, field.brief.limitations?
   - return: record-kind.research@1
 [/.claude/agents/gov-researcher.md]

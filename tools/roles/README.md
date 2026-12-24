@@ -464,7 +464,9 @@ writer's return mechanically, `handoff.read_framing`: `agent-<id>.jsonl` under t
 session `resolve_session_file` finds with no `--session`, the id in `PATH_ID_RE`'s shape, its `.meta.json`
 `agentType` `gov-prompt-writer`, its first record's marker a `gov-prompt-writer` work order of the same build,
 and its last assistant text passing `roles_lib.check_return` against that work order with `outcome` `framed`,
-`job` and `nostop`; each failed condition refuses with exit 1, writing nothing. That text is
+`job` and `nostop`; each failed condition refuses with exit 1, writing nothing. So does a framed return written
+as `key: value` lines that holds a line outside every field, such as prose before the first one or a field
+named twice: the refusal names each such line by its number in the reply (TOOL-dUncutBrief-2). That text is
 `handoff.load_agent_transcript`'s `last`, the one walk of an agent transcript, where a `SubagentHandback`
 tool use's string `message` counts as the agent's last assistant text, a later hand-back winning over an
 earlier text and a later text over an earlier hand-back, and a non-string message adding nothing
@@ -479,7 +481,7 @@ prompt writer, and `--for` naming it, refuse: its own task is the driver's detai
 key `prompts.author` is `prompt-writer`, this kit's spawn guard admits a spawn of any other role only
 with that framing (its `checkFraming`). WHAT THIS DOES NOT CHECK: that the framing says anything the work
 order supports, of which TOOL-dBoundRoles-24's anchor check grades only that each anchor resolves to a handed fact,
-nor a forged line inside a framing field.
+nor that a line following a field was meant for it.
 THE BATCH (TOOL-dFurnishedOrders-2): the policy key `prompts.batch` says how many tasks one prompt-writer call frames,
 `per-batch`, its default, one step's tasks of one role, or `per-task`, one. Under `per-batch`, `render --role
 gov-prompt-writer --for <role> --item <tag>` with `--unit` given once per unit writes one batch work order: a
@@ -489,8 +491,8 @@ gov-prompt-writer --for <role> --item <tag>` with `--unit` given once per unit w
 `handoff.check_batch_bound` refuses, exit 1, a second unit under `per-task` or with no policy kit, a batch with no `--item`,
 one whose role `roles_lib.read_item_matrix` does not list at that item, one of more units than
 `runtime.agents-in-flight`, and one whose matrix or limit nobody answers; one render per unit is always open. The prompt
-writer returns `tasks`, one `{"unit", "job", "nostop"[, "population"][, "added"]}` per unit, in JSON, as every return of
-its template is since that field is a list. THE SPLIT: `render --role <dest> --unit <id> --framed-by <agent id>` finds the
+writer returns `tasks`, one `{"unit", "job", "nostop"[, "population"][, "added"]}` per unit, in JSON; a return
+framing one unit may be `key: value` lines, since an optional `list` field forces no JSON. THE SPLIT: `render --role <dest> --unit <id> --framed-by <agent id>` finds the
 batch by those heads, `roles_lib.read_batch_units`, and places that unit's entry alone, each destination's `Framed by:`
 naming the one batch file. The batch is joined by the return check (TOOL-dFurnishedOrders-29): the order's
 `### return-schema` shapes `tasks` over its units, required on the prompt writer's own outcome alone, and
@@ -754,7 +756,14 @@ text, root=None, work_order=None)` is the one checker, shared interface I16: it 
 through `load_roles` and `load_return_template` and returns a list of defect lines, each naming a field,
 or `return object`, and the rule, an empty list being a valid return. The return object is the reply's last
 fenced `json` block, else the reply itself where it parses as one JSON object, else, for a template with no
-`list` field, the `key: value` lines naming the template's fields. A value passes by its type: `text` a
+required `list` field, the `key: value` lines naming the template's fields. In those lines a `text` field holds its
+opening line and every line after it, up to the next line outside a fence that names a field of the template
+(TOOL-dUncutBrief-2): blank lines, fenced blocks and a `note:` line naming no field are kept, and only the blank
+lines at the value's two ends are cut. Every other field is one line, `answers` too. A line before the first
+field, after a one-line field, or naming a field a second time is said to belong to no field:
+`extract_return_object` names it beside the object, `check_return` does not report it, and
+`handoff.read_framing` refuses on it. The refusal arm's `rule`, `remedy` and `actor` are read the same way, so
+one wrapped over two lines is a defect naming the field. A value passes by its type: `text` a
 non-empty string; `sha` 7 to 40 hex digits that `git cat-file -e <sha>^{commit}` resolves in `root`; `path`
 a repo-relative string with no `..` segment naming a file under `root`; `list` a JSON array; `int` a JSON
 integer; a closed set one of its values. A field the template does not name is a defect, `answers`
@@ -1340,16 +1349,16 @@ key holds.
 
 | role | workflow | writes | reads | rules | agent | return |
 |---|---|---|---|---|---|---|
-| `gov-architect` | design | records | field.input.question, field.input.spec?, field.brief.goal?, field.brief.non-goals?, field.task.reuse? | yagni, reuse, core, derive, verify, small, memory | true | outcome:inventoried\|decomposed\|fact-fork\|goal-fork, record:path?, reason:text |
-| `gov-builder` | build | product | field.input.spec, field.card.route?, field.brief.non-goals?, field.upstream.rows? | yagni, reuse, core, derive, verify, gate, docs, security, portable, tools | true | outcome:committed\|returned, commit:sha?, why:text?, checks:list, deviations:list? |
+| `gov-architect` | design | records | field.input.question, field.input.spec?, field.brief.goal?, field.brief.non-goals?, field.brief.limitations?, field.task.reuse? | yagni, reuse, core, derive, verify, small, memory | true | outcome:inventoried\|decomposed\|fact-fork\|goal-fork, record:path?, reason:text |
+| `gov-builder` | build | product | field.input.spec, field.card.route?, field.brief.non-goals?, field.brief.limitations?, field.upstream.rows? | yagni, reuse, core, derive, verify, gate, docs, security, portable, tools | true | outcome:committed\|returned, commit:sha?, why:text?, checks:list, deviations:list? |
 | `gov-orienter` | orient | none | field.input.question, field.input.prompt? | small, ids, memory, tokens, tools | true | outcome:oriented\|placed, card:text?, disposition:text?, build:text?, breakpoint:text?, playbook:text?, reason:text?, evidence:text?, observations:text?, scenarios:text?, facts:text? |
-| `gov-planner` | plan | records | field.input.question, field.brief.goal?, field.brief.non-goals?, field.card.route? | yagni, reuse, derive, verify, memory | true | outcome:select\|defer\|retire\|refuse\|drafted\|research\|owner-question\|review\|no-review\|grouped, record:path?, reason:text |
+| `gov-planner` | plan | records | field.input.question, field.brief.goal?, field.brief.non-goals?, field.brief.limitations?, field.card.route? | yagni, reuse, derive, verify, memory | true | outcome:select\|defer\|retire\|refuse\|drafted\|research\|owner-question\|review\|no-review\|grouped, record:path?, reason:text |
 | `gov-prompt-writer` | handoff | none | field.input.question, field.input.work-order | small, ids, tokens | true | outcome:framed, job:text?, population:text?, added:text?, nostop:text?, tasks:list? |
-| `gov-researcher` | research | none | field.input.question, field.brief.goal?, field.brief.non-goals? | reuse, verify, class, memory | true | outcome:picked\|none, candidates:list, pick:text?, reason:text |
+| `gov-researcher` | research | none | field.input.question, field.brief.goal?, field.brief.non-goals?, field.brief.limitations? | reuse, verify, class, memory | true | outcome:picked\|none, candidates:list, pick:text?, reason:text |
 | `gov-reuse-scout` | reuse | none | field.input.question, field.task.in?, field.card.reuse? | reuse | true | outcome:seam\|none-fits, matches:text, index:text, seam:path?, evidence:text |
-| `gov-reviewer` | closing-review | none | field.input.spec?, field.input.diff?, field.brief.goal?, field.brief.non-goals? | spec?, verify, gate, class, docs, left-shift, security, risk, portable | true | outcome:findings\|clean, findings:list |
+| `gov-reviewer` | closing-review | none | field.input.spec?, field.input.diff?, field.brief.goal?, field.brief.non-goals?, field.brief.limitations? | spec?, verify, gate, class, docs, left-shift, security, risk, portable | true | outcome:findings\|clean, findings:list |
 | `gov-skeptic` | closing-review | none | field.input.diff?, field.input.spec? | verify, class, risk | true | outcome:judged, verdicts:list |
-| `gov-spec-writer` | spec-write | spec | field.brief.prompt, field.brief.goal, field.brief.items, field.brief.acceptance, field.brief.gates, field.brief.non-goals, field.input.spec?, field.task.reuse?, field.card.route? | yagni, reuse, core, contract, derive, one-fact, spec?, verify, gate, class, small, docs, security | true | outcome:done, authored:list, alreadyPresent:list, refused:list, summary:text |
+| `gov-spec-writer` | spec-write | spec | field.brief.prompt, field.brief.goal, field.brief.items, field.brief.acceptance, field.brief.gates, field.brief.non-goals, field.brief.limitations?, field.input.spec?, field.task.reuse?, field.card.route? | yagni, reuse, core, contract, derive, one-fact, spec?, verify, gate, class, small, docs, security | true | outcome:done, authored:list, alreadyPresent:list, refused:list, summary:text |
 | `gov-synthesizer` | closing-review | review | field.input.diff?, field.input.spec? | left-shift, risk, signal | true | outcome:reported, report:path, items:list |
 | `gov-tester` | gate-bar | none | field.input.spec, field.input.diff?, field.input.question? | verify, spec, gate, class, risk | true | outcome:code-miss\|spec-wrong\|answered\|designed\|judged, evidence:text, answer:text?, method:text?, losing:text? |
 

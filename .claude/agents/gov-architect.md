@@ -143,9 +143,9 @@ Where you finish instead, declare it in `establishes` as a `repair` row, its tex
 ## Items
 
 - item.design.inventory
-  - inputs: field.input.question, field.input.spec?, field.brief.goal?, field.brief.non-goals?, field.task.reuse?
+  - inputs: field.input.question, field.input.spec?, field.brief.goal?, field.brief.non-goals?, field.brief.limitations?, field.task.reuse?
   - return: outcome:inventoried|decomposed|fact-fork|goal-fork, record:path?, reason:text
 - item.design.decompose
-  - inputs: field.input.question, field.input.spec?, field.brief.goal?, field.brief.non-goals?, field.task.reuse?
+  - inputs: field.input.question, field.input.spec?, field.brief.goal?, field.brief.non-goals?, field.brief.limitations?, field.task.reuse?
   - return: outcome:inventoried|decomposed|fact-fork|goal-fork, record:path?, reason:text
 [/.claude/agents/gov-architect.md]

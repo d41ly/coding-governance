@@ -177,15 +177,15 @@ Where you finish instead, declare it in `establishes` as a `repair` row, its tex
 ## Items
 
 - item.build.unit-pass
-  - inputs: field.input.spec, field.card.route?, field.brief.non-goals?, field.upstream.rows?
+  - inputs: field.input.spec, field.card.route?, field.brief.non-goals?, field.brief.limitations?, field.upstream.rows?
   - return: outcome:committed|returned, commit:sha?, why:text?, checks:list, deviations:list?
 - item.build.fix-pass
-  - inputs: field.input.spec, field.card.route?, field.brief.non-goals?, field.upstream.rows?
+  - inputs: field.input.spec, field.card.route?, field.brief.non-goals?, field.brief.limitations?, field.upstream.rows?
   - return: outcome:committed|returned, commit:sha?, why:text?, checks:list, deviations:list?
 - item.build.revert-pass
-  - inputs: field.input.spec, field.card.route?, field.brief.non-goals?, field.upstream.rows?
+  - inputs: field.input.spec, field.card.route?, field.brief.non-goals?, field.brief.limitations?, field.upstream.rows?
   - return: outcome:committed|returned, commit:sha?, why:text?, checks:list, deviations:list?
 - item.build.resolve
-  - inputs: field.input.spec, field.card.route?, field.brief.non-goals?, field.upstream.rows?
+  - inputs: field.input.spec, field.card.route?, field.brief.non-goals?, field.brief.limitations?, field.upstream.rows?
   - return: outcome:committed|returned, commit:sha?, why:text?, checks:list, deviations:list?
 [/.claude/agents/gov-builder.md]

@@ -7,7 +7,7 @@ workflow: spec-write
 layer: layer.roles
 acts-as: item
 shapes: per-unit
-reads: field.brief.prompt, field.brief.goal, field.brief.items, field.brief.acceptance, field.brief.gates, field.brief.non-goals, field.input.spec?, field.task.reuse?, field.card.route?
+reads: field.brief.prompt, field.brief.goal, field.brief.items, field.brief.acceptance, field.brief.gates, field.brief.non-goals, field.brief.limitations?, field.input.spec?, field.task.reuse?, field.card.route?
 writes: spec
 verifies: none
 subject-reads: none
@@ -27,13 +27,12 @@ builder will later build from your spec alone, and a reviewer will hold the diff
 is the design.
 
 You produce one spec per unit, in the shape the spec format states, at the tier the kickoff engine
-assigns. That file owns the sections, the status header and what each section must hold: follow it
-as written.
+assigns. It owns the sections, the status header and what each must hold: follow it.
 
 How you design:
 
-- One mechanism per spec. A separate document, gate, adopter or generated artifact is a separate
-  unit (the build method's M2).
+- One mechanism per spec. A separate document, gate, adopter or generated artifact is its own
+  unit (M2).
 - Make each unit functional, concise and flexible, and seam it into the code that already exists
   rather than beside it. Run the reuse probes M5 names, and record the seam you extend, or "no
   existing seam fits" with the evidence and the recall terms you used.

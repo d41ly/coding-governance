@@ -7,7 +7,7 @@ workflow: research
 layer: layer.roles
 acts-as: item
 shapes: single, twin
-reads: field.input.question, field.brief.goal?, field.brief.non-goals?
+reads: field.input.question, field.brief.goal?, field.brief.non-goals?, field.brief.limitations?
 writes: none
 verifies: none
 subject-reads: none

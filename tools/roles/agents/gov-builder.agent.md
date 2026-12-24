@@ -7,7 +7,7 @@ workflow: build
 layer: layer.roles
 acts-as: item
 shapes: per-unit
-reads: field.input.spec, field.card.route?, field.brief.non-goals?, field.upstream.rows?
+reads: field.input.spec, field.card.route?, field.brief.non-goals?, field.brief.limitations?, field.upstream.rows?
 writes: product
 verifies: none
 subject-reads: none
