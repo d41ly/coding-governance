@@ -1,11 +1,16 @@
 # TOOL-dTimedGlance-1 — every ps read of the bar runner goes through one bounded read, and an unanswered one is reported as unknown
 
-**Status:** INPROGRESS · rev-1 · 2026-12-24 · node d · Tier-2 · base 3ee13693 · streams tooling · order 1 · closes TOOL-dLinkedLibrary-133
+**Status:** CLOSED · rev-1 · 2026-12-24 · node d · Tier-2 · base 3ee13693 · streams tooling · order 1 · closes TOOL-dLinkedLibrary-133
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-dTimedGlance-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dTimedGlance-1-acceptance-ledger.md) | log | — |
+| [2026-12-24-build-TOOL-dTimedGlance-1-deviation-1.md](../build/2026-12-24-build-TOOL-dTimedGlance-1-deviation-1.md) | deviation | — |
+| [2026-12-24-build-TOOL-dTimedGlance-1-deviation-2.md](../build/2026-12-24-build-TOOL-dTimedGlance-1-deviation-2.md) | deviation | — |
+| [2026-12-24-build-TOOL-dTimedGlance-1-deviation-3.md](../build/2026-12-24-build-TOOL-dTimedGlance-1-deviation-3.md) | deviation | — |
+| [2026-12-24-build-TOOL-dTimedGlance-1-widen-1.md](../build/2026-12-24-build-TOOL-dTimedGlance-1-widen-1.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dTimedGlance-1-brief.md](../prompts/2026-12-24-prompt-TOOL-dTimedGlance-1-brief.md) | research | — |
 
 <!-- /gen:spec-records -->

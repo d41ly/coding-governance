@@ -2848,7 +2848,7 @@ n=$((n+1))
   # PYBIN is inherited from the enclosing suite scope.
   WORK="$_tdw"
   # shellcheck disable=SC1090
-  eval "$(sed -n '/^scan_descendants() {/,/^}/p;/^remove_descendants() {/,/^}/p;/^run_leg_reap() {/,/^}/p;/^GATE_REAP_BOUND=/p;/^run_outstanding_reap() {/,/^}/p' "$KITDIR/run-gates.sh")"
+  eval "$(sed -n '/^read_ps_table() {/,/^}/p;/^scan_descendants() {/,/^}/p;/^remove_descendants() {/,/^}/p;/^run_leg_reap() {/,/^}/p;/^GATE_REAP_BOUND=/p;/^run_outstanding_reap() {/,/^}/p' "$KITDIR/run-gates.sh")"
   bash -c "bash -c 'sleep 300 # $_tdm-gc' & sleep 300 # $_tdm-leg" &
   _tdleg=$!
   sleep 2
@@ -4085,7 +4085,7 @@ check_hv_value "S18 an unmeasurable key is named once on a reusing bar" \
 # 9e. AC11's second arm — THE WALK DIES ON A DEAD ROOT. `run_leg_reap`, sliced out of the runner, run
 #     against a root that has ALREADY exited leaves its orphan ALIVE; the same reap against a LIVE root
 #     reaches it. This is the measurement that rules out placing the reap after the pool drains.
-awk '/^scan_descendants\(\) \{/,/^}/; /^remove_descendants\(\) \{/,/^}/; /^run_leg_reap\(\) \{/,/^}/' \
+awk '/^read_ps_table\(\) \{/,/^}/; /^scan_descendants\(\) \{/,/^}/; /^remove_descendants\(\) \{/,/^}/; /^run_leg_reap\(\) \{/,/^}/' \
   "$KITDIR/run-gates.sh" > "$HV/reap.sh"
 bash -c '( trap "" TERM; while :; do sleep 1; done ) & echo $! > "$1"; exit 0' _ "$HV/gc.dead" &
 _hvroot=$!; wait "$_hvroot" 2>/dev/null
@@ -5520,7 +5520,7 @@ if ps -W >/dev/null 2>&1; then
 else
   echo "canary: SKIP the process-monitor scope probe — this host's ps has no -W, so the runner never spawns it"; n=$((n+2))
 fi
-awk '/^scan_descendants\(\) \{/,/^}/; /^remove_descendants\(\) \{/,/^}/; /^run_leg_reap\(\) \{/,/^}/' "$KITDIR/run-gates.sh" > "$PM/reap.sh"; _pmb=$(cygpath -u "$PM" 2>/dev/null) || _pmb=$PM
+awk '/^read_ps_table\(\) \{/,/^}/; /^scan_descendants\(\) \{/,/^}/; /^remove_descendants\(\) \{/,/^}/; /^run_leg_reap\(\) \{/,/^}/' "$KITDIR/run-gates.sh" > "$PM/reap.sh"; _pmb=$(cygpath -u "$PM" 2>/dev/null) || _pmb=$PM
 for _pml in 1 0; do
   sleep 60 & _pmp=$!
   _pmo=$( PROCMON_OK=1; CEILINGS_LIVE=$_pml; ROOT="$PM/r"; PROCMON_REAP="$PMK/reap.py"
