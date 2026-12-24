@@ -1,12 +1,15 @@
 # TOOL-dRedeemedHarness-2 — the shipped unattended kit passes its own gate's code checks
 
-**Status:** SPECCED · rev-1 · 2026-12-24 · node d · Tier-2 · base ecaffd7a · streams tooling · order 2 · closes TOOL-aLevelledCopy-22 TOOL-dGroundRules-102 TOOL-dGroundRules-103 TOOL-dGroundRules-104 TOOL-dGroundRules-105 TOOL-dGroundRules-106 TOOL-dGroundRules-107 TOOL-dHomedResolver-6 TOOL-dHomedResolver-7
+**Status:** SPECCED · rev-2 · 2026-12-24 · node d · Tier-2 · base ecaffd7a · streams tooling · order 2 · closes TOOL-aLevelledCopy-22 TOOL-dGroundRules-102 TOOL-dGroundRules-103 TOOL-dGroundRules-104 TOOL-dGroundRules-105 TOOL-dGroundRules-106 TOOL-dGroundRules-107 TOOL-dHomedResolver-6 TOOL-dHomedResolver-7
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
+| [2026-12-24-prompt-TOOL-dRedeemedHarness-2-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-2-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dRedeemedHarness-2-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-2-2-spec-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dRedeemedHarness-2-leg-line-revision.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-2-leg-line-revision.md) | research | TOOL-dRedeemedHarness-6 |
 
 <!-- /gen:spec-records -->
 
@@ -274,7 +277,7 @@ driver shards 1, 2 and 8.
 
 ## 7. Gates
 
-`driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `unattended skill wiring` · `unattended skill size` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `install-prefix (shipped surface)` · `check-wiring self-test` · `routed-commits selftest` · `runtime bindings fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `recall floor` · `recall floor arms` · `scratch-guard self-test` · `tier2-review self-test` · `policy fixtures` · `record door fixtures`
+`driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `unattended skill wiring` · `unattended skill size` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `install-prefix (shipped surface)` · `check-wiring self-test` · `routed-commits selftest` · `runtime bindings fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `recall floor` · `recall floor arms` · `scratch-guard self-test` · `tier2-review self-test` · `policy fixtures` · `record door fixtures` · `govkit selftest`
 
 New arm: `tools/unattended/check-unattended.test.sh` · covers AC7 · a `scratch:same)` arm added after the nested `case` of the fixture's driver · shard 7's assertion floor, by two
 New arm: `tools/unattended/check-unattended.test.sh` · covers AC5 · the empty raw population, moved: it also routes the library's pinned reads through the wrapper · none
@@ -291,6 +294,9 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-24 · initial draft.
+- rev-2 · 2026-12-24 · §7 names the leg `govkit selftest`, whose guard covers
+  `tools/push-main.sh`, per
+  `2026-12-24-prompt-TOOL-dRedeemedHarness-2-leg-line-revision`.
 
 ## 10. Reuse audit
 

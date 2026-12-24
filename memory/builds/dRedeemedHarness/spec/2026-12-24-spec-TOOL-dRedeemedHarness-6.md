@@ -1,12 +1,13 @@
 # TOOL-dRedeemedHarness-6 — the build-harness suite reads the harness as it is, and the unit harness's failed return leads with its identity
 
-**Status:** SPECCED · rev-1 · 2026-12-24 · node d · Tier-2 · base ecaffd7a · streams tooling · order 6 · closes TOOL-aLevelledCopy-23
+**Status:** SPECCED · rev-2 · 2026-12-24 · node d · Tier-2 · base ecaffd7a · streams tooling · order 6 · closes TOOL-aLevelledCopy-23
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
+| [2026-12-24-prompt-TOOL-dRedeemedHarness-2-leg-line-revision.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-2-leg-line-revision.md) | research | TOOL-dRedeemedHarness-2 |
 
 <!-- /gen:spec-records -->
 
@@ -231,7 +232,7 @@ owner's typed opt-in covers it. No pass runs it. The other legs are named becaus
 trips their guards. `tier2-review self-test` is red on the daily held job today, and this unit does not
 turn it green.
 
-`unattended-build self-test` · `workflow script syntax` · `spawn-guard self-test` · `verifier fan-out self-test` · `tier2-review self-test` · `review-join self-test` · `policy fixtures`
+`unattended-build self-test` · `workflow script syntax` · `spawn-guard self-test` · `verifier fan-out self-test` · `tier2-review self-test` · `review-join self-test` · `policy fixtures` · `govkit selftest`
 
 New arm: tools/workflows/unattended-build.test.sh · covers AC7 · the shipped `DBR90_JS`, which prints nothing over the planted order · FLOOR_ASSERTIONS up by 1
 
@@ -242,6 +243,9 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-24 · initial draft.
+- rev-2 · 2026-12-24 · §7 names the leg `govkit selftest`, whose guard covers
+  `tools/workflows/unattended-build.test.sh`, per
+  `2026-12-24-prompt-TOOL-dRedeemedHarness-2-leg-line-revision`.
 
 ## 10. Reuse audit
 
