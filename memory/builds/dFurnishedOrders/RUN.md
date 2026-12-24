@@ -9,6 +9,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+parked-surfaced: yes, 10 surfaced
+keepalive-reaped: yes
 refreshed-at: 2c86de819999ea8233cc37e6fd537768dd185885 · park · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 5618f49bc825e02154b192f8b5525f4f8faad9f5
