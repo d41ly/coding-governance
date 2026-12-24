@@ -2776,9 +2776,7 @@ else
   out73b=$(run_ticket_land a --release --slug tOne); g73="$g73 $? $(read_ticket_line)"
   out73c=$(run_ticket_land a --release --slug tOne); g73="$g73 $? $(read_ticket_line)"
   case "$g73|$out73|$out73d|$out73e|$out73b|$out73c" in
-    "1 same 1 same 1 same 0  1 |push-main: landing ticket — held by 'build:tOne', not by build:tTwo"*\
-"|push-main: landing ticket — none is taken here: RUN_CLAIMS reads 'off' in"*"|push-main: landing ticket — not released: origin, or"*\
-"|push-main: landing ticket — released: build:tOne"*"|push-main: landing ticket — origin holds no "*", so there is nothing to release")
+    "1 same 1 same 1 same 0  1 |push-main: landing ticket — held by 'build:tOne', not by build:tTwo"*"|push-main: landing ticket — none is taken here: RUN_CLAIMS reads 'off' in"*"|push-main: landing ticket — not released: origin, or"*"|push-main: landing ticket — released: build:tOne"*"|push-main: landing ticket — origin holds no "*", so there is nothing to release")
       ok "73 AQL1 AC10 --release drops its own build's ticket once, and refuses another build's, a switch that is off, a refused deletion and a remote with none" ;;
     *) bad "73 AQL1 AC10 --release did not hold to its build, or a refusal was not its own: [$g73] $out73 | $out73d | $out73e | $out73b | $out73c" ;;
   esac
