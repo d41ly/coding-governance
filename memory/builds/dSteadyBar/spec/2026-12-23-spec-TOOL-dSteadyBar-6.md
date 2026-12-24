@@ -1,6 +1,6 @@
 # TOOL-dSteadyBar-6 — the push-main self-test's stale arms meet the lander and the receipt as they stand
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 6 · closes TOOL-aBriskPreflight-13 TOOL-aPairedSlots-16 TOOL-aPrimedIndex-11
+**Status:** CLOSED · rev-2 · 2026-12-24 · node d · Tier-2 · base e0f261ed · streams tooling · order 6 · closes TOOL-aBriskPreflight-13 TOOL-aPairedSlots-16 TOOL-aPrimedIndex-11
 
 <!-- gen:spec-records -->
 
@@ -12,6 +12,7 @@
 | [2026-12-23-build-TOOL-dSteadyBar-6-widen-2.md](../build/2026-12-23-build-TOOL-dSteadyBar-6-widen-2.md) | widen | — |
 | [2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md) | research | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 |
 | [2026-12-24-prompt-TOOL-dSteadyBar-6-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-6-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dSteadyBar-6-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-6-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dSteadyBar-6-fold.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-6-fold.md) | research | — |
 | [2026-12-24-review-TOOL-dSteadyBar-1-closing-diff-round1.md](../reviews/2026-12-24-review-TOOL-dSteadyBar-1-closing-diff-round1.md) | diff-review | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 |
 
@@ -187,8 +188,11 @@ written under the scratchpad and run under `bash`. It is never the whole suite.
   Red when: `write_merge_fold`'s first call in a lander copy ignores its exit, so the prepare goes on.
 - **AC4** — When the arm 39 excerpt runs, both of its `ok` lines print, with `receipt=unwalked` and
   `land-receipt=unwalked`.
-  Red when: a lander copy drops the snapshot refusal and falls through to the walk, whose receipt then
-  names `planted-walk`.
+  Red when: a lander copy drops the snapshot refusal and falls through to the walk. The attended half then
+  reads `land-receipt=walked`. The prepare half still reads `receipt=unwalked` and reds on the absent
+  refusal text alone: under the same `TMPDIR` the regeneration after the walk fails too, and its refusal,
+  in `write_prepared_merge` of `tools/push-main.sh`, checks the branch out again, which takes the walked
+  receipt away.
 - **AC5** — When the arm 40 excerpt runs, it prints its `ok` line with `commits=` above zero.
   Red when: the retry plants no passing step; the walk owes nothing and the arm reads `commits=0`.
 - **AC6** — When the arm 36 excerpt runs, it prints its `ok` line with `walk-receipt=1`.
@@ -222,6 +226,9 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-24 · §6 AC4 · under the fold record `2026-12-24-prompt-TOOL-dSteadyBar-6-fold`, folds
+  `2026-12-23-build-TOOL-dSteadyBar-6-deviation-10` (editorial): AC4's red names what each half of arm 39
+  reads on the lander copy. The arm is as designed, and no scope item or criterion label moves.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dSteadyBar-3 — the evidence suite's GATE_CAUSE arm reads its leg's line, not the whole output file
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 3 · closes TOOL-dQuietDisk-52
+**Status:** CLOSED · rev-2 · 2026-12-24 · node d · Tier-2 · base e0f261ed · streams tooling · order 3 · closes TOOL-dQuietDisk-52
 
 <!-- gen:spec-records -->
 
@@ -11,6 +11,7 @@
 | [2026-12-23-build-TOOL-dSteadyBar-3-deviation-4.md](../build/2026-12-23-build-TOOL-dSteadyBar-3-deviation-4.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md) | research | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 |
 | [2026-12-24-prompt-TOOL-dSteadyBar-3-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-3-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dSteadyBar-3-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-3-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dSteadyBar-3-fold.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-3-fold.md) | research | — |
 | [2026-12-24-review-TOOL-dSteadyBar-1-closing-diff-round1.md](../reviews/2026-12-24-review-TOOL-dSteadyBar-1-closing-diff-round1.md) | diff-review | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 |
 
@@ -99,6 +100,10 @@ the runner builds from the same unset shell.
 ### Files touched (estimate)
 
 - `tools/run-gates/run-gates.evidence.test.sh`
+- `memory/builds/dSteadyBar/build/2026-12-23-build-TOOL-dSteadyBar-3-acceptance-ledger.md`, the unit's
+  acceptance ledger: hygiene check 23 refuses the closing commit without it
+- `memory/LIVE.md`, `memory/backlog/TOOL.md` and `memory/builds/dSteadyBar/README.md`, as the index
+  generator renders them on the status flip
 
 ### Alternatives rejected
 
@@ -135,7 +140,7 @@ Both probes run an excerpt under a short folder in `%TEMP%`: the suite's `rec_re
 
 ## 7. Gates
 
-`run-gates evidence`
+`run-gates evidence` · `recall floor` · `recall floor arms`
 
 New arm: tools/run-gates/run-gates.evidence.test.sh · covers AC1 AC2 · the existing `GATE_CAUSE` arm, rewritten; its failing case is a fixture runner whose `unset GATE_CAUSE` is replaced by `:` · none
 
@@ -148,6 +153,10 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft, from the build's brief, item 3, and the held job's log.
+- rev-2 · 2026-12-24 · §4 · §7 · §10 · under the fold record `2026-12-24-prompt-TOOL-dSteadyBar-3-fold`, folds
+  `2026-12-23-build-TOOL-dSteadyBar-3-deviation-4` (additive): Files touched gains the acceptance ledger and
+  the three index renders. §7 names the two legs those `memory/` paths trip. The recall query's figure in
+  §10 gains a pin on its own line, unchanged. No scope item or criterion moves.
 
 ## 10. Reuse audit
 
@@ -155,7 +164,7 @@ The seam is the labelled line of the same suite's `fx/basefrom.sh` leg, read by 
 `GATE_BASE_FROM` arms. No reuse scout record exists for this build at the time of writing, and no
 existing seam fits better: a search of `tools/` and `.githooks/` for readers of a run record's `.out`
 file found no other arm that compares one whole with a leg's answer. The arms that compare whole files
-write the header into the file they expect. The recall query timed out on node d after 100 seconds, so
-its hits are not recorded.
+write the header into the file they expect.
+The recall query timed out on node d after 100 seconds (PINNED 2026-12-23), so its hits are not recorded.
 
 Recall terms used: GATE_CAUSE run-gates.evidence RUNDIR .out logged header gate-logs base_from_seen verdict cause write_redacted
