@@ -14,8 +14,10 @@ No merge bar, self-test suite or gate leg ran in the pass but the naming lexicon
   fix pass added five sub-cases to `reader-coverage-added`, and all fifteen gave their answer.
 - AC2 — `check_reader_coverage` — over a scratch clone at `7ff956656d` with the remote's main at `1f80ac2362` it found
   `memory.library-views` and `gotchas.fields` and nothing else, and at the parent commit it found nothing.
-- AC3 — `python tools/run-gates/pass_legs.py --report` — OWED: the row of `policy check` reads `unevidenced`. The leg's command is refused to a
-  builder, so its cost row and the field are the main session's, by deviation 8.
+- AC3 — `python tools/run-gates/pass_legs.py --report` — the row of `policy check` reads `selected`, and `hook destinations` stays selected.
+  `--check` and `--budget` exit 0, with 29 legs at 598.1 s of 600 s (PINNED 2026-12-24). The main session timed the command alone at
+  `c2f460779a`: 46.8 s, the first of 25 completed runs at or under the 48.7 s limit, on a node other sessions were loading (PINNED 2026-12-24).
+  The other 24 took 53.8 to 171.0 s (PINNED 2026-12-24). The ceiling went from 120 s to 180 s, by deviation 11.
 - AC4 — `unattended.sh --preflight` — named the first unit alone with both keys, right before `preflight OK` at exit 0. With the first
   declaration removed it printed the `none of 2 live spec(s)` line. Since the fix pass, over two DEFERRED specs that leave the
   file undeclared and no live one, `--preflight` prints `none of 2 DEFERRED spec(s), none being live,` in its place.

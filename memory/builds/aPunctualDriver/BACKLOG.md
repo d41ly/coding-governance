@@ -5,3 +5,4 @@
 
 ## Dispositions
 - SEV · TOOL-aPunctualDriver-7 · MED · the unit is still held or refused at its dispatch, so the cost is a late discovery
+- KEEP · TOOL-aPunctualDriver-7 · carried open past this build's close: its fix sits in the build harness and its writer prompt, files two sibling builds hold

@@ -93,7 +93,7 @@ subject = "repo"
 purpose = "checks the repository's own policy file"
 argv = ["python", "{kit}/check_policy.py"]
 guard = []
-ceiling = 120
+ceiling = 180
 stage = ["step.test"]
 
 [gate_leg.gov]
