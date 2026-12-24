@@ -15,12 +15,12 @@ read its end after the pass commit `9e97885ec0`.
 - AC2 — `first.live` — the same run printed four timing lines. The live median fell to 0.53 of the base's and the archive
   median to 0.54, both under three quarters (PINNED 2026-12-24, node a). The run shared the node with other sessions:
 
-  | Line | Reads | Median | Max | Total |
-  |---|---|---|---|---|
-  | `landed.live` | 270 | 3043 ms | 22199 ms | 1064 s |
-  | `first.live` | 270 | 1598 ms | 4770 ms | 475 s |
-  | `landed.archive` | 42 | 7631 ms | 33383 ms | 414 s |
-  | `first.archive` | 42 | 4112 ms | 8609 ms | 179 s |
+  | Line | Reads | Median | Max | Total | Read |
+  |---|---|---|---|---|---|
+  | `landed.live` | 270 | 3043 ms | 22199 ms | 1064 s | PINNED 2026-12-24 |
+  | `first.live` | 270 | 1598 ms | 4770 ms | 475 s | PINNED 2026-12-24 |
+  | `landed.archive` | 42 | 7631 ms | 33383 ms | 414 s | PINNED 2026-12-24 |
+  | `first.archive` | 42 | 4112 ms | 8609 ms | 179 s | PINNED 2026-12-24 |
 - AC3 — `read_first_commit_date` — one scratch repository per reader held the four paths of the criterion, and the walk
   from HEAD was read beside each. The variants were seen first, then the built library. Every call exited 0 under
   `set -u`:
