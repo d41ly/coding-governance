@@ -3598,6 +3598,11 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "build_acts_table",
+      "kind": "function",
+      "file": "tools/runlog/selftest.py"
+    },
+    {
       "id": "build_adapt_base",
       "kind": "function",
       "file": "tools/loop/adapt.py"
@@ -8053,6 +8058,11 @@
       "file": ".githooks/pre-push.runlog.test.sh"
     },
     {
+      "id": "check_c20_line",
+      "kind": "function",
+      "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
       "id": "check_cache_wt",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
@@ -9831,6 +9841,11 @@
       "id": "check_head",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "check_head_born",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
     },
     {
       "id": "check_head_reaches",
@@ -22248,6 +22263,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "derive_tree_files",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
       "id": "derive_tree_holds",
       "kind": "function",
       "file": "tools/runlog/model.py"
@@ -28651,6 +28671,11 @@
       "id": "parse_front_matter",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "parse_front_matter_key",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
     },
     {
       "id": "parse_gate",
@@ -41023,6 +41048,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "read_tree_modules",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
       "id": "read_tree_of",
       "kind": "function",
       "file": "tools/run-gates/verdict_backends.py"
@@ -42691,6 +42721,11 @@
       "id": "remove_fresh_workspace",
       "kind": "function",
       "file": "tools/runtime/workspace.py"
+    },
+    {
+      "id": "remove_front_matter_status",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
     },
     {
       "id": "remove_gate_runner",
@@ -45138,6 +45173,11 @@
       "file": "tools/runtime/limits_fixture.py"
     },
     {
+      "id": "render_limit_seen",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
       "id": "render_line",
       "kind": "function",
       "file": "tools/runlog/runlog_lib.py"
@@ -45386,6 +45426,16 @@
       "id": "render_path",
       "kind": "function",
       "file": "tools/run-gates/held_halves.py"
+    },
+    {
+      "id": "render_path_entry",
+      "kind": "function",
+      "file": "skills/session-kickoff/card-store.fixture.sh"
+    },
+    {
+      "id": "render_path_entry",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
       "id": "render_path_spellings",
@@ -46461,6 +46511,11 @@
       "id": "render_wall",
       "kind": "function",
       "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "render_wall",
+      "kind": "function",
+      "file": "tools/runlog/selftest.py"
     },
     {
       "id": "render_wall",
@@ -60183,6 +60238,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "seed_sighting",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
       "id": "seed_skeleton_links",
       "kind": "function",
       "file": "tools/branch-reconcile/selftest.py"
@@ -62049,6 +62109,16 @@
     },
     {
       "id": "test_gate_health",
+      "kind": "function",
+      "file": "tools/drift-audit/selftest.py"
+    },
+    {
+      "id": "test_gate_health_guard",
+      "kind": "function",
+      "file": "tools/drift-audit/selftest.py"
+    },
+    {
+      "id": "test_gate_health_unparsable",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
     },
