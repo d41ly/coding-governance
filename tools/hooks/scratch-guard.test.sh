@@ -1291,6 +1291,14 @@ run_edit "R-AC4 an index holding { : a Write to the build's README.md -> allow, 
 write_roles nospec
 run_edit "R-AC4 an index naming no spec role: gov-spec-writer writes a spec -> deny naming UNARMED and the class" 2 "any;;UNARMED for this write's class;;$SG_ROLES_SHOWN" Write "$SG_OS" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-spec-writer
 run_edit "R-AC4 an index naming no spec role: gov-builder's product write -> allow, stderr EMPTY" 0 empty Write "$SG_T" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-builder
+# ---- TOOL-dFurnishedOrders-37 AC14: `subject-reads` is graded by the loader as `gates` is ---------
+# A string denies as a broken index naming the key; a list of strings, and every index above with no such key, loads.
+# Staged red by dropping the key from the loader's loop. WHAT IT DOES NOT CHECK: which slots a role may name, the
+# roles kit's own leg's to say.
+printf '{"harnesses":[],"roles":{"gov-spec-writer":{"agent":true,"workflow":"spec","writes":"spec","subject-reads":"input:diff"}}}\n' > "$SG_ROLES"
+run_edit "FO37-AC14 subject-reads a string: a spec write -> deny naming the index and the key" 2 "any;;$SG_ROLES_SHOWN;;gov-spec-writer's subject-reads is not a list of strings" Write "$SG_OS" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-spec-writer
+printf '{"harnesses":[],"roles":{"gov-spec-writer":{"agent":true,"workflow":"spec","writes":"spec","subject-reads":["input:diff"]}}}\n' > "$SG_ROLES"
+run_edit "FO37-AC14 subject-reads a list of strings: gov-spec-writer writes a spec -> allow, stderr EMPTY" 0 empty Write "$SG_OS" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-spec-writer
 write_roles absent
 
 # ---- TOOL-dBoundRoles-9: the `none` and `review` write classes, at step 6b on a target in neither ---
@@ -1852,6 +1860,31 @@ y > f
 scan_targets "BR93-AC8 PowerShell: a command after a block comment" 'q:touch' '<# c #> touch q' '' PowerShell
 scan_targets "BR93-AC8 PowerShell: *>&1 is a copy" 'd:mkdir' 'mkdir d *>&1' '' PowerShell
 scan_targets "BR93-AC8 no tool: a quote left open takes the rest" 'C:\x\:cp destination' 'cp a "C:\x\"'
+# ---- the shell-read scan (TOOL-dFurnishedOrders-14 AC2) ----
+# scan_reads <name> <want> <command> — scanShellReads' answer over a file of nine lines, `<file> <lo>-<hi>` or `none`.
+# RED, owed at the close: scanShellReads reading the first entry of a command of several, under which the pipe, list and
+# redirect rows read a range. The last eight rows are no read, so each runs.
+scan_reads() {
+  local got
+  got=$(node -e 'const r=require(process.argv[1]).scanShellReads(process.argv[2]);console.log(r?r.file+" "+r.span(9).join("-"):"none")' "$HOOK" "$3" 2>&1)
+  if [ "$got" = "$2" ]; then echo "ok   $1"; pass=$((pass+1)); else echo "FAIL $1 (read '$got', want '$2')"; fail=$((fail+1)); fi
+}
+scan_reads "FO14-AC2 cat" 'a.txt 1-9' "cat a.txt"
+scan_reads "FO14-AC2 head -n" 'a.txt 1-4' "head -n 4 a.txt"
+scan_reads "FO14-AC2 head with no count" 'a.txt 1-9' "head a.txt"
+scan_reads "FO14-AC2 tail -n" 'a.txt 8-9' "tail -n 2 a.txt"
+scan_reads "FO14-AC2 tail -n +k" 'a.txt 7-9' "tail -n +7 a.txt"
+scan_reads "FO14-AC2 sed -n one range" 'a.txt 5-7' "sed -n '5,7p' a.txt"
+scan_reads "FO14-AC2 grep over one file" 'a.txt 1-9' "grep x a.txt"
+scan_reads "FO14-AC2 a bash -c body" 'a.txt 1-9' "bash -c 'cat a.txt'"
+scan_reads "FO14-AC2 a pipe is no read" 'none' "cat a.txt | grep x"
+scan_reads "FO14-AC2 a list is no read" 'none' "cat a.txt; cat b.txt"
+scan_reads "FO14-AC2 sed -i is a write, never a read" 'none' "sed -i 's/x/y/' a.txt"
+scan_reads "FO14-AC2 two files are no read" 'none' "cat a.txt b.txt"
+scan_reads "FO14-AC2 an option outside the table is no read" 'none' "grep -n x a.txt"
+scan_reads "FO14-AC2 a redirected output is no read" 'none' "cat a.txt > b.txt"
+scan_reads "FO14-AC2 a command that moves its directory is no read" 'none' "env -C sub cat a.txt"
+scan_reads "FO14-AC2 a program outside the table is no read" 'none' "awk 1 a.txt"
 sg7_k=$(HOME="$FIX_HOME" USERPROFILE="$FIX_PROFILE" TEMP="$FIX_TEMP" TMP="$FIX_TEMP" TMPDIR= \
   node -e 'console.log(require(process.argv[1]).checkCommand(process.argv[2],process.env).bad.map((b)=>b.kind+":"+b.why).join(";"))' "$HOOK" "sed -i 's/a/b/' ~/x" 2>&1)
 [ "$sg7_k" = 'home:sed -i' ] && { echo "ok   BR7-AC8 home-sed: checkCommand reads sed -i on ~/x as a home finding"; pass=$((pass+1)); } \
@@ -2604,6 +2637,14 @@ fs.writeFileSync(path.join(dir, "sess", "subagents", "agent-br50.jsonl"), JSON.s
 try { got = sg.readWorkOrderAllowance({ transcript_path: path.join(dir, "sess.jsonl"), agent_id: "br50" }) } catch (e) { got = { threw: String(e) } }
 say("BR50-AC17 readWorkOrderAllowance: a prompt ending inside a fence denies the write, naming the line it opened at, and throws nothing",
     typeof got.deny === "string" && got.deny.includes("a fence opened at line 10") && !got.entries, got)
+// TOOL-dFurnishedOrders-6 S2: the locator the allowance reader shares with the answered-call hook.
+got = sg.readWorkOrderText({ transcript_path: path.join(dir, "sess.jsonl"), agent_id: "br50" })
+say("FO6-S2 readWorkOrderText: the first user record, whole, with the transcript it came from",
+    got.text === prompt && String(got.from).endsWith("agent-br50.jsonl"), got)
+fs.writeFileSync(path.join(dir, "sess", "subagents", "agent-fo6.jsonl"), "{\n")
+got = sg.readWorkOrderText({ transcript_path: path.join(dir, "sess.jsonl"), agent_id: "fo6" })
+say("FO6-S2 readWorkOrderText: a first record that does not parse is broken, and yields no text",
+    typeof got.broken === "string" && got.broken.includes("does not parse") && got.text === undefined, got)
 ' "$HOOK" "$SGBR50" > "$TMP/br50.out" 2>&1
 while IFS= read -r sgbr50_l; do
   case $sgbr50_l in
@@ -3505,10 +3546,14 @@ n=$((pass+fail))
 # arms (1 for AC3, 1 for AC5, 2 for AC6), counted by hand under the same rule.
 # MERGED 902 / 947 -> 960 at dWellOiledMachine's reconcile with origin/main 7ed4584d: dSettledFork's 947 and this
 # branch's 13 over 889 (964's 8, 38's 5), counted by reading; no suite ran.
-# 978 = 960 + 18: TOOL-dMendedShelf-1's closing fix, the 8 B1 rows of the SW94 program at 2 verdicts each,
-# its unread row and its body row; the leak table's 150 moves none. Counted by hand; no suite ran.
+# 976 = 960 + the 16 scan_reads rows TOOL-dFurnishedOrders-14 added for its AC2, counted by hand under the same rule.
+# 978 = 976 + the 2 readWorkOrderText rows TOOL-dFurnishedOrders-6 added for its S2, counted by hand under the same rule.
+# 980 = 978 + the 2 subject-reads rows TOOL-dFurnishedOrders-37 added for its AC14, counted by hand under the same rule.
+# 998 = 980 + 18: TOOL-dMendedShelf-1's closing fix, the 8 B1 rows of the SW94 program at 2 verdicts each,
+# its unread row and its body row; the leak table's 150 moves none. Summed at dMendedShelf's reconcile with
+# origin/main 88098bab, counted by reading; no suite ran.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=978
+FLOOR_ASSERTIONS=998
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

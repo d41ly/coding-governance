@@ -2504,7 +2504,19 @@ if [ -n "$ROLES_DIR" ]; then
   out=$(bash "./${KP}check-wiring.sh" --check 2>/dev/null); rc=$?
   ck "BR92 AC17 ...and ok naming the entry once the settings hold it" \
      "$([ "$rc" = 0 ] && printf '%s' "$out" | grep -q '^ok       roles .*SubagentStop entry wired' && echo 1 || echo 0)"
-  rm -f .claude/settings.json "./${KP}$RL/return-check.fragment.json" "./${KP}$RL/return-check.sh" "./${KP}settings-merge.py"
+  rm -f .claude/settings.json "./${KP}$RL/return-check.fragment.json" "./${KP}$RL/return-check.sh"
+  # TOOL-dFurnishedOrders-6 AC9 - the answered-call hook's fragment, graded by a call of its own in that arm. With the
+  # call cut, or its fragment filter misspelled, both rows red. NOT CHECKED HERE: that settings-merge.py writes the entry.
+  cp "$REPO/$ROLES_DIR/answered-calls.fragment.json" "$REPO/$ROLES_DIR/answered-calls.js" "./${KP}$RL/"
+  out=$(bash "./${KP}check-wiring.sh" --check 2>/dev/null); rc=$?
+  ck "FO6 AC9 the answered-call hook present with no PreToolUse entry -> UNWIRED roles naming its fragment, exit 1" \
+     "$([ "$rc" = 1 ] && printf '%s\n' "$out" | grep '^UNWIRED  roles ' | grep -qF "${KP}$RL/answered-calls.fragment.json" && echo 1 || echo 0)"
+  printf '{"hooks": {"PreToolUse": [{"matcher": "Read|Grep|Bash", "hooks": [{"type": "command", "command": "node \\"${CLAUDE_PROJECT_DIR}/%s\\""}]}]}}\n' \
+    "${KP}$RL/answered-calls.js" > .claude/settings.json
+  out=$(bash "./${KP}check-wiring.sh" --check 2>/dev/null); rc=$?
+  ck "FO6 AC9 ...and ok naming the entry once the settings hold it" \
+     "$(re=$'\n''ok       roles [^'$'\n'']*PreToolUse entry wired'; [ "$rc" = 0 ] && [[ $'\n'"$out" =~ $re ]] && echo 1 || echo 0)"
+  rm -f .claude/settings.json "./${KP}$RL/answered-calls.fragment.json" "./${KP}$RL/answered-calls.js" "./${KP}settings-merge.py"
   printf '.claude/agents/*.md eol=lf\n.claude/roles.json eol=lf\n' > .gitattributes
   git add -A; git commit -q -m rendered
   for _a in .claude/agents/*.md; do break; done

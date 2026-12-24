@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-14 — the answered-call hook's range matching, the excerpt keys it matches and a repair's carry, designed as RC-7 asks
 
-**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 2193e25d · streams tooling · order 10 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-7 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 10 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0205@5bbb1b2c whole
 
@@ -14,12 +14,30 @@
 | [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-build-TOOL-dFurnishedOrders-14-deviation-141.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-14-deviation-141.md) | deviation | — |
 | [2026-11-05-build-TOOL-dFurnishedOrders-14-deviation-142.md](../build/2026-11-05-build-TOOL-dFurnishedOrders-14-deviation-142.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-14-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-14-1-acceptance-ledger.md) | journal | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-739.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-739.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-740.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-740.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-741.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-741.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-742.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-742.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-743.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-743.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-744.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-744.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-745.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-745.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-746.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-746.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-747.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-747.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-14-red-fix-16.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-14-red-fix-16.md) | red-fix | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-14-widen-17.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-14-widen-17.md) | widen | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-14-widen-18.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-14-widen-18.md) | widen | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-14-deviation-901.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-14-deviation-901.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-fix-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-fix-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-15 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-58 |
 | [2026-11-05-prompt-TOOL-dFurnishedOrders-7-owner-forks.md](../prompts/2026-11-05-prompt-TOOL-dFurnishedOrders-7-owner-forks.md) | research | TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-46 |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-14-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-14-1-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-14-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-14-2-spec-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-14-fold.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-14-fold.md) | research | — |
 | [2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-16 |
+| [2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md) | diff-review | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 TOOL-dFurnishedOrders-63 |
 
 <!-- /gen:spec-records -->
 
@@ -51,7 +69,7 @@ reader; nothing here refuses a call.
   The path is resolved against the payload's `cwd` and made repo-relative with `/` separators.
   Observed by AC2.
 - **S3** — The shell readers, one table `SHELL_READERS` beside `scanCommandHeads`
-  (`tools/hooks/scratch-guard.js:1279`), exported with `scanShellReads(cmd)`, which walks
+  (`tools/hooks/scratch-guard.js#scanCommandHeads`), exported with `scanShellReads(cmd)`, which walks
   `scanCommandHeads`' argv: `cat <file>`, `head [-n <k>|-<k>] <file>`, `tail [-n <k>|-n +<k>] <file>`,
   `sed -n '<a>[,<b>]p' <file>` and `grep <pattern> <file>`, each with one file operand and no other
   option. A command of more than one simple command is no read, and a `sed` carrying `-i` is a write,
@@ -61,29 +79,42 @@ reader; nothing here refuses a call.
   `readHandedRanges(text)` in `answered-calls.js`: every fact line of a rendered work order, read
   through TOOL-dBoundRoles-13's `FACT_RE` and its JavaScript copy, whose key opens `blob:`, as
   `{key, path, blob12, lo, hi, block, section}`, `block` the nearest `### ` heading above it and
-  `section` the nearest `## ` heading. Observed by AC3.
+  `section` the nearest `## ` heading. Both readers leave out a `blob:` line classed `claimed`: only a
+  carried repair (S6) gives a `blob:` key that class, and its body is a finding, not the lines its key
+  names, so a read of those lines runs. Observed by AC3.
 - **S5** — The matcher (shared interface J11), `check_answered_range(handed, path, blob12, lo, hi)` in
   `roles_lib.py` and its JavaScript copy `checkAnsweredRange`: the first handed entry with the same
   path, the same `blob12`, `lo_h <= lo` and `hi <= hi_h`, else none. A read that only partly overlaps
   a handed range, or reads its file at another blob, is not answered. The blob at the call is
   `deriveBlobId(buf)`, the git blob id of the LF-folded bytes, 12 hex digits, the derivation
-  TOOL-dBoundRoles-13 S4 makes at the spawn, which as built sits in `tools/roles/spawn-guard.js`
-  unexported, as that file's `const FACT_RE` does. S5 adds both names to that file's `module.exports`,
-  and `answered-calls.js`, a file of the same kit, requires them: no second derivation and no second
-  copy of the fact grammar is minted. The two copies
-  are held to one case table. Observed by AC2 and AC4.
-- **S6** — The repair's carry. `read_open_repairs(root, memory_root)` in `roles_lib.py` reads every
-  OPEN ask whose `data` clause opens `handed=` (TOOL-dFurnishedOrders-7's repair ask, the `repair:`
+  TOOL-dBoundRoles-13 S4 makes at the spawn, in `tools/roles/spawn-guard.js`. S5 adds four names to
+  that file's `module.exports`: `deriveBlobId`; `FACT_RE`; `loadScratchGuard`, the loader through
+  which `answered-calls.js` reaches the hooks kit; and `checkFactKeys`, the re-cut S6 changes, which
+  arm 65 of `tools/roles/adopt-roles.test.sh` reads. `answered-calls.js`, a file of the same kit,
+  requires the first three: no second derivation, no second copy of the fact grammar and no second way
+  to find the hooks kit is minted. The two copies of the matcher are held to one case table. Observed
+  by AC2 and AC4.
+- **S6** — The repair's carry. `read_open_repairs(root, notes)` in `tools/roles/handoff.py` reads every
+  open ask whose `data` clause opens `handed=` (TOOL-dFurnishedOrders-7's repair ask, the `repair:`
   line in its parts) from memory-tree's ask verb, `python <memory-tree kit>/gen_build_index.py --asks
   --json` (`tools/memory-tree/gen_build_index.py#cmd_asks`), run once per render as a subprocess found by
   `resolve_kit_dir`, since a kit imports no sibling kit (TOOL-dGroundRules-1 §4, PLAY-dOrderedCharter-7
-  §4). It keeps the rows whose `status`, which that verb folds by `derive_statuses`, reads `OPEN`. A
+  §4). It reads the rows through `tools/roles/handoff.py#extract_repair_asks`, which
+  TOOL-dFurnishedOrders-7's `read_open_repair` shares, and the verb finds the memory root itself. It
+  keeps every row the verb lists, which leaves out `CLOSED` and `WONTDO` alone, the `status` the verb
+  folds by `derive_statuses`: an ask a unit picked up reads `INPROGRESS` while the record is still
+  wrong, so its repair is still open here and still carried. A
   row carries the ask's `data` clause in the field TOOL-dFurnishedOrders-7 S11 adds to
   `tools/memory-tree/gen_build_index.py#build_ask_row`. Where the verb exits non-zero, no repair is
-  carried and the render prints one `roles: note — repairs unread: <why>` line. `render_handoff` (`tools/roles/handoff.py:312`)
-  checks each fact it cuts against them by §4 "The carry", and hands each open repair the fact covers,
-  classed `claimed`, keyed by the repair's `read=` key and carrying TOOL-dFurnishedOrders-1's
-  ` stale=<source path>@<blob12>` mark when that source moved. Observed by AC5.
+  carried and the render prints one `handoff: note — repairs unread: <why>` line, the form of every
+  note `render` prints. `tools/roles/handoff.py#render_handoff`
+  checks each fact it cuts against them by §4 "The carry", and hands each open repair once, with the
+  first fact that covers it, classed `claimed`, keyed by the last `read=` key its ask holds and carrying
+  TOOL-dFurnishedOrders-1's ` stale=<source path>@<blob12>` mark when that source moved. The re-cut at
+  the spawn, `tools/roles/spawn-guard.js#checkFactKeys`, holds a fact whose `stale=` names its own
+  source to the blob that mark names, not the blob in its key, so an open repair whose read source
+  moved before the render does not refuse every spawn of the orders carrying it, and a source that
+  moves again after the render still refuses. Observed by AC5.
 - **S7** — The docs: `tools/roles/README.md`'s handoff section (the excerpt cut and the carry) and
   `tools/hooks/README.md`'s section on scratch-guard's scanner (`SHELL_READERS`, and that a read
   scan claims no write shape). Observed by AC6.
@@ -94,8 +125,8 @@ reader; nothing here refuses a call.
   classes, the record and the failure path are TOOL-dFurnishedOrders-6's. This unit decides whether a
   read is covered and never refuses one.
 - Filing the repair ask and its id: TOOL-dFurnishedOrders-7's. The carry reads the ask as filed.
-- The fact line, its three key forms and the re-cut at the spawn: TOOL-dBoundRoles-13's. The work
-  order's input blocks: TOOL-dBoundRoles-3's.
+- The fact line, its three key forms and the re-cut at the spawn: TOOL-dBoundRoles-13's, but for the
+  one comparison S6 adds to that re-cut. The work order's input blocks: TOOL-dBoundRoles-3's.
 - PowerShell readers. The hook's matcher covers `Bash`; a PowerShell `Get-Content` is no read here and
   runs (§4 "What it does not check").
 - Answering a whole-document read by a handed slice, and a state call by a handed value: the hook's
@@ -155,21 +186,27 @@ with its expected answer, lives in `tools/roles/adopt-roles.test.sh` and runs th
 
 ### The carry
 
-For each fact `render_handoff` cuts with key `K`, an open repair whose `handed` is `H`:
+For each fact `render_handoff` cuts with key `K`, an open repair whose `handed` is `H` and which no
+earlier fact of the order took, by `tools/roles/handoff.py#derive_repair_carry`:
 
 | `K` against `H` | What the work order hands |
 |---|---|
-| `K == H` | the repaired fact in place of the original, under the original's heading |
+| `K == H`, a `blob:` excerpt | the repaired fact in place of the original, under the original's heading |
+| `K == H`, a `record:` or `cmd:` key, a value handed whole | the original, then a `### repair:<ask id>` block |
 | `K` is a `blob:` whose range `check_answered_range` finds covering `H` at the same blob | the original, then a `### repair:<ask id>` block |
 | `K` is the `record:` of the file `H` names, at the same blob | the original, then a `### repair:<ask id>` block |
 | otherwise | the original alone |
 
-The repaired fact's fact line is `<!-- gov:fact key=<read key> class=claimed -->`, with
+An order hands a repair once, with the first fact it covers: several blocks of one brief share a key,
+and a block after each would repeat one heading. The repaired fact's fact line is
+`<!-- gov:fact key=<read key> class=claimed -->`, with
 ` stale=<source path>@<blob12>` when the `read` key's source now has another blob, and its body is
-`handed <H> · found <found line> · ask <ask id>`. A repair of a `witnessed` fact is handed `claimed`:
+`handed <H> · found <found line> · ask <ask id>`. An ask holding two `read=` keys, the one
+TOOL-dFurnishedOrders-7 files for two disagreeing findings, is keyed by the last, and its body holds
+both found lines. A repair of a `witnessed` fact is handed `claimed`:
 a role's correction is a judgment until its producer's record is fixed (the roles round's review L2,
-`2026-10-15-review-PLAY-dClosedLoop-1-roles-b.md:222`). The carry ends when the ask is CLOSED, which
-`derive_statuses` reads, so nothing removes a carried block by hand.
+`2026-10-15-review-PLAY-dClosedLoop-1-roles-b.md:222`). The carry ends when the ask is CLOSED or
+WONTDO, which `derive_statuses` reads, and at no status between, so nothing removes a carried block by hand.
 
 ### What it does not check
 
@@ -184,9 +221,11 @@ Each of these errs toward running the call, never toward refusing one the packet
 
 ### Inventory
 
-Minted: `read_excerpt`, `read_handed_ranges`, `check_answered_range`, `read_open_repairs` (Python);
+Minted: `read_excerpt`, `read_handed_ranges`, `check_answered_range` in `tools/roles/roles_lib.py`, and
+`read_open_repairs`, `extract_repair_asks` in `tools/roles/handoff.py` (Python);
 `deriveCallRead`, `readHandedRanges`, `checkAnsweredRange`, `scanShellReads`, `SHELL_READERS`
-(JavaScript), beside the two names S5 exports and does not mint, `deriveBlobId` and `FACT_RE`; the module
+(JavaScript), beside the four names S5 exports and does not mint, `deriveBlobId`, `FACT_RE`,
+`loadScratchGuard` and `checkFactKeys`; the module
 `tools/roles/answered-calls.js`; the block heading `### repair:<ask id>`. Each function name was asked
 of `python tools/lexicon/lexicon.py --suggest <name> --as py.function` or `--as js.function` and
 answered OK.
@@ -205,12 +244,15 @@ Live at landing in the renderer. The matcher is inert until TOOL-dFurnishedOrder
 - `tools/roles/roles_lib.py`
 - `tools/roles/handoff.py`
 - `tools/roles/answered-calls.js` (new)
-- `tools/roles/spawn-guard.js` (two names added to its exports)
+- `tools/roles/spawn-guard.js` (four names added to its exports, and the re-cut's stale comparison)
 - `tools/roles/README.md`
 - `tools/roles/adopt-roles.test.sh`
 - `tools/hooks/scratch-guard.js`
 - `tools/hooks/scratch-guard.test.sh`
 - `tools/hooks/README.md`
+- `memory/map/generated/symbols.json`, the symbol map a new module moves (generated)
+- the build's generated records: `memory/LIVE.md`, `memory/backlog/TOOL.md` and
+  `memory/builds/dFurnishedOrders/README.md` (generated)
 
 ### Alternatives rejected
 
@@ -274,7 +316,7 @@ Live at landing in the renderer. The matcher is inert until TOOL-dFurnishedOrder
 
 ## 7. Gates
 
-`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `unattended-build self-test` · `hook destinations self-test` · `check-wiring self-test` · `format-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `unattended-build self-test` · `hook destinations self-test` · `check-wiring self-test` · `format-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `recall floor` · `recall floor arms`
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC4 AC5 · the case table through both matcher copies, the CRLF excerpt, the planted work order and the open repair ask, staged by letting `check_answered_range` answer a partial overlap · none
 New arm: tools/hooks/scratch-guard.test.sh · covers AC2 · the compound `cat | grep` and the `sed -i` cases, staged by letting `scanShellReads` read every segment of a command · none
@@ -318,7 +360,9 @@ New arm: tools/hooks/scratch-guard.test.sh · covers AC2 · the compound `cat | 
   the repair's handed key, beside when the cut fact is wider. (a) drops the rest of a record handed
   whole to replace one statement of it; (b) leaves an exactly repaired excerpt handed twice, once
   false. RESOLVED (agent, 2026-10-26, delegated): (c), rung 3, and item 7's "in place of the original"
-  for the fact the repair names. widens: none · relaxes: none
+  for the fact the repair names. As built, in place holds for a `blob:` excerpt alone: an equal
+  `record:` or `cmd:` key is a value handed whole, and replacing it would drop the rest of it, the
+  fault of (a), so its repair stands beside it (§4 "The carry"). widens: none · relaxes: none
 - **F7 — The parents this unit calls are unbuilt.** TOOL-dBoundRoles-13, -7 and -25 are specced and
   DEFERRED at `2193e25d`; TOOL-dFurnishedOrders-1 and -7 precede this unit. RESOLVED (agent,
   2026-10-26, delegated): this spec calls them as their specs name them; the build run re-grounds on
@@ -357,11 +401,12 @@ New arm: tools/hooks/scratch-guard.test.sh · covers AC2 · the compound `cat | 
   in the owning build's `BACKLOG.md`; nothing else moved.
 - rev-5 · 2026-12-03 · §2 S5, §4 Inventory and Files touched, §7, §10 · the blob derivation is named `deriveBlobId`, which S5 exports from `tools/roles/spawn-guard.js` with `FACT_RE` in place of minting `deriveBlob12`, and Files touched gains that file; `render_handoff` is cited by symbol; the leg line names `spawn-guard self-test` where it named `agent-cap self-test` and gains `unattended-build self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 32.
 - rev-6 · 2026-12-04 · §2 S6, §3 Edges, §8 F8, §10 · the `data` field of the `--asks` rows is no longer an ask of memory-tree: TOOL-dFurnishedOrders-7 S11 builds it, S6 reads it from there with no wait, and the Edges block consumes it from that unit, by the brief 2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief and the record 2026-12-04-build-TOOL-dFurnishedOrders-1-askfold, rows 9.
+- rev-7 · 2026-12-22 · §2 S3 S4 S5 S6, §3, §4 The carry, Inventory and Files touched, §7, §8 F6, §10 · folds nine deviation records of the built unit: `2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-739`, `2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-740`, `2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-741`, `2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-742`, `2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-743`, `2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-744`, `2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-745`, `2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-746` and `2026-12-22-build-TOOL-dFurnishedOrders-14-deviation-747`.
 
 ## 10. Reuse audit
 
-The seams extended: `scanCommandHeads` (`tools/hooks/scratch-guard.js:1279`) and the view it builds
-(`buildCommandView`, `:260`), already exported (`:1615`), which resolve launchers, prefixes and `-c`
+The seams extended: `tools/hooks/scratch-guard.js#scanCommandHeads` and the view it builds
+(`tools/hooks/scratch-guard.js#buildCommandView`), both already exported, which resolve launchers, prefixes and `-c`
 bodies, so the shell-reader table reads its argv rather than re-parsing; TOOL-dBoundRoles-13's
 `derive_fact_key`, `FACT_RE` and its JavaScript copy; `tools/roles/handoff.py#render_handoff`'s reads walk
 for the carry; and memory-tree's `gen_build_index.py --asks --json`

@@ -1145,6 +1145,8 @@ _TYPED_COUNT_DETERMINERS = ("the", "a", "an", "its", "this", "that", "their")
 _TYPED_COUNT_EXTRA_NOUNS = ("key", "keys", "dossier", "dossiers")
 _FENCE_LINE_RE = re.compile(r"^ {0,3}(```|~~~)")
 _CODE_SPAN_RE = re.compile(r"(`+)(?:(?!\n[ \t]*\n).)+?(?<!`)\1(?!`)", re.DOTALL)
+#: The tail a cited path carries: `:<line>`, `:<lo>-<hi>` or `#<symbol>` (TOOL-dFurnishedOrders-1 S2).
+_CITE_TAIL_RE = re.compile(r"(?::\d+(?:-\d+)?|#\S+)$")
 _SENTENCE_END_RE = re.compile(r"(?<=[.;])\s+")
 _PARAGRAPH_RE = re.compile(r"(?:[ \t]*\S[^\n]*(?:\n|$))+")
 
@@ -1705,6 +1707,47 @@ def read_refreshed(commits: list, map_rel: str, feature: str) -> str | None:
     return next((sha for sha, _, ps in commits if dossier in ps), None)
 
 
+def measure_claim_staleness(commits, owner: str, claimed, *, scope: frozenset[str] | None = None) -> dict:
+    """Is the file ``owner`` older than the paths ``claimed``, the one staleness rule a dossier and a recalled
+    record are both read by (TOOL-dFurnishedOrders-1 S1)?
+
+    ``commits`` is `(sha, parents, touched paths)` newest first in TOPOLOGICAL order, and ``scope`` the shas a
+    range covers, ``None`` for all of them. ``refreshed`` is the owner's own last commit, None where no commit
+    carries it; ``stale`` is true when a commit in scope touching a path of ``claimed`` is not an ancestor of it,
+    ancestry and never dates; ``behind`` counts those commits, ``newest`` is the newest of them and
+    ``newest_path`` the claimed path that one touched, both None when none is behind."""
+    refreshed = next((sha for sha, _, ps in commits if owner in ps), None)
+    # Topological order puts every descendant first, so a commit is an ancestor of `refreshed` exactly
+    # when some commit already known to be one names it as a parent.
+    seen = {refreshed} if refreshed else set()
+    behind = []
+    for sha, parents, ps in commits:
+        if sha in seen:
+            seen.update(parents)
+        elif (scope is None or sha in scope) and not claimed.isdisjoint(ps):
+            behind.append((sha, ps))
+    newest, touched = behind[0] if behind else (None, ())
+    return {"refreshed": refreshed, "stale": bool(behind), "behind": len(behind), "newest": newest,
+            "newest_path": next((p for p in touched if p in claimed), None)}
+
+
+def read_cited_paths(root: Path, record: str, refreshed: str) -> set[str]:
+    """The sources ``record`` cites (TOOL-dFurnishedOrders-1 S2): each code span of its text on disk that names a
+    path tracked at ``refreshed``, the record's own last commit, so a source gone from HEAD since is still
+    cited. A span's `:<lo>[-<hi>]` or `#<symbol>` tail is cut off first, and the record is no source of
+    itself. Raises ``MapError`` when the record does not read or git cannot list the tree."""
+    try:
+        text = (root / record).read_text(encoding="utf-8", errors="replace")
+    except OSError as exc:
+        raise MapError(f"{record} does not read: {exc.strerror}") from None
+    out = subprocess.run(["git", "-C", str(root), "ls-tree", "-r", "-z", "--name-only", refreshed],
+                         capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if out.returncode != 0:
+        raise MapError(f"git ls-tree failed: {(out.stderr.strip().splitlines() or ['no output'])[-1]}")
+    spans = {_CITE_TAIL_RE.sub("", mt.group(0).strip("`").strip()) for mt in _CODE_SPAN_RE.finditer(text)}
+    return spans & set(out.stdout.split("\0")) - {record}
+
+
 def measure_dossier_staleness(
     commits: list[tuple[str, tuple[str, ...], tuple[str, ...]]],
     tree: MapTree,
@@ -1720,9 +1763,9 @@ def measure_dossier_staleness(
     child before its parents, which is what lets ancestry be one forward pass with no graph walk.
     ``scope`` is the set of shas a range covers; ``None`` is the whole list.
 
-    A dossier is STALE when a commit in scope touching a path it claims is not an ancestor of the
-    dossier's own last commit (``refreshed``). Ancestry, never dates: a dossier refreshed on a
-    parallel branch did not see code that landed beside it. Claims are ``attribute_paths``'s, so
+    A dossier is STALE by ``measure_claim_staleness``: a commit in scope touching a path it claims is
+    not an ancestor of the dossier's own last commit (``refreshed``). Ancestry, never dates: a dossier
+    refreshed on a parallel branch did not see code that landed beside it. Claims are ``attribute_paths``'s, so
     the map keeps ONE answer to which feature owns a path. Every path under ``map_rel`` is left
     out of the claimed side: the map's own records are not the code a dossier describes, and
     refreshing one dossier must never stale another. A merge commit carries no paths here (the
@@ -1741,35 +1784,28 @@ def measure_dossier_staleness(
     prefix = map_rel.strip("/") + "/"
     paths = sorted({p for _, _, ps in commits for p in ps if not p.startswith(prefix)})
     owners: dict[str, set[str]] = {}
-    for feature, claimed in attribute_paths(paths, tree, keyed_attributors=keyed_attributors).items():
+    claims = attribute_paths(paths, tree, keyed_attributors=keyed_attributors)
+    for feature, claimed in claims.items():
         for p in claimed:
             owners.setdefault(p, set()).add(feature)
     touched_by = {sha: set().union(*(owners.get(p, ()) for p in ps)) for sha, _, ps in commits
                   if scope is None or sha in scope}
-    touched = {sha: ps for sha, _, ps in commits}
     rows: list[dict] = []
     for d in tree.dossiers:
         dossier = f"{prefix}features/{d.feature}.md"
-        refreshed = read_refreshed(commits, map_rel, d.feature)
-        # Topological order puts every descendant first, so a commit is an ancestor of
-        # `refreshed` exactly when some commit already known to be one names it as a parent.
-        seen = {refreshed} if refreshed else set()
-        for sha, parents, _ in commits:
-            if sha in seen:
-                seen.update(parents)
-        touches = [sha for sha, _, _ in commits if d.feature in touched_by.get(sha, ())]
-        behind = [sha for sha in touches if sha not in seen]
-        stale = bool(behind)
+        claimed = frozenset(claims.get(d.feature, ()))
+        read = measure_claim_staleness(commits, dossier, claimed, scope=scope)
+        stale = read["stale"]
         if anchors and d.feature in anchors:
             now, then = anchors[d.feature]
             # TOOL-dTotalRecall-125 S3: the hashes grade the anchored files alone; every other claimed path
             # stays on ancestry, so a commit behind the dossier touching one of them still stales it.
             held = {key.split("::")[0] for key in now}
-            loose = [sha for sha in behind if any(p not in held and d.feature in owners.get(p, ()) for p in touched[sha])]
-            stale = bool(loose) or (now != then and (scope is None or bool(behind)))
-        rows.append({"feature": d.feature, "dossier": dossier, "refreshed": refreshed,
-                     "stale": stale, "behind": len(behind),
-                     "newest": behind[0] if behind else None, "touched": len(touches)})
+            loose = measure_claim_staleness(commits, dossier, claimed - held, scope=scope)["stale"]
+            stale = loose or (now != then and (scope is None or read["behind"] > 0))
+        rows.append({"feature": d.feature, "dossier": dossier, "refreshed": read["refreshed"],
+                     "stale": stale, "behind": read["behind"], "newest": read["newest"],
+                     "touched": sum(d.feature in fs for fs in touched_by.values())})
     return rows
 
 

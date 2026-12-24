@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """wait.py — wait for one condition, in one process, and always end at a declared bound.
 
-gov:kit process-monitor@0.30
+gov:kit process-monitor@0.31
 
 Contract: memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-4.md
 

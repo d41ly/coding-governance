@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-26 — presence read inside a run's window: `derive_attended` counts only owner turns after the run started, so the prompt that launched an unattended run never reads as the owner attending
 
-**Status:** DEFERRED · rev-3 · 2026-10-26 · node d · Tier-2 · base 5ff43572 · streams tooling · order 21 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-5 · 2026-12-23 · node d · Tier-2 · base 5ff43572 · streams tooling · order 21 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -10,8 +10,19 @@
 |---|---|---|
 | [2026-10-27-build-TOOL-dFurnishedOrders-26-deviation-261.md](../build/2026-10-27-build-TOOL-dFurnishedOrders-26-deviation-261.md) | deviation | — |
 | [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
+| [2026-12-23-build-TOOL-dFurnishedOrders-26-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-26-1-acceptance-ledger.md) | journal | — |
+| [2026-12-23-build-TOOL-dFurnishedOrders-26-deviation-848.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-26-deviation-848.md) | deviation | — |
+| [2026-12-23-build-TOOL-dFurnishedOrders-26-widen-37.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-26-widen-37.md) | widen | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-26-deviation-910.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-26-deviation-910.md) | deviation | — |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-26-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-26-1-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-26-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-26-2-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-26-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-26-3-prompt-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-26-4-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-26-4-spec-writer.md) | log | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-26-fold.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-26-fold.md) | research | — |
+| [2026-12-23-prompt-TOOL-dFurnishedOrders-26-landed-door.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-26-landed-door.md) | research | TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 |
 | [2026-10-26-review-TOOL-dFurnishedOrders-22-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-22-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 |
+| [2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md) | diff-review | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 TOOL-dFurnishedOrders-63 |
 
 <!-- /gen:spec-records -->
 
@@ -22,13 +33,14 @@ The round-1 spec audit of the 20 unit specs
 confirmed finding **id 3 at HIGH**, report item **H1**. Ids 19 and 52 share that item and take
 `TOOL-dFurnishedOrders-27` and `TOOL-dFurnishedOrders-28`.
 
-`TOOL-dFurnishedOrders-16` S1 answers attended whenever the session's newest turn was opened by the
-owner, read through `scan_owner_turns` (`tools/runlog/extract.py:946-949`), whose `OWNER_VIA` counts
-`typed` (`extract.py:52`). An unattended run is launched by the owner's typed prompt, and a keepalive
-fires only when the session idles, so every owner question raised before the first fire reads
-`owner-turn typed`, and on a host with cron disabled the whole run does. Unit 16's paragraph after "The
-attended table" ("an unattended run's turns are opened by keepalive fires") and its Rollout ("nothing
-changes for it") are false for that whole stretch. The audit's skeptic reproduced it on this run's own
+`TOOL-dFurnishedOrders-16` landed CLOSED at `7472e071f8`. Its
+`tools/roles/roles_lib.py#derive_attended` answers attended whenever the session's newest turn was
+opened by the owner. It reads that turn through `tools/runlog/runlog.py#cmd_turns`, which prints what
+`tools/runlog/extract.py#scan_owner_turns` returns, and `tools/runlog/extract.py#OWNER_VIA` counts
+`typed`. An unattended run is launched by the owner's typed prompt, and a keepalive fires only when the
+session idles, so every owner question raised before the first fire reads `owner-turn typed`, and on a
+host with cron disabled the whole run does. Unit 16's spec says so under "The attended table" and
+names this unit for the window that ends it. The audit's skeptic reproduced it on this run's own
 session: its first event is `owner typed` and every later one `keepalive`.
 
 This unit gives presence a window: the owner attends a run when an owner turn falls after the run's
@@ -38,31 +50,43 @@ and unit 28 decides what an unreadable turn means inside a window.
 
 ## 2. Scope (IN)
 
-- **S1** — The window. `derive_attended(root, session=None, since=None)` in `tools/roles/roles_lib.py`
-  (`TOOL-dFurnishedOrders-16` S1) takes `since`, a UTC stamp. Given, the turn half reads only the
-  events whose time is strictly after `since`: an `owner` event among them answers attended, source
-  `owner-turn <via> at <utc>`; none answers away, source `away: attendance=<value>, no owner turn since
-  <since>`. Not given, unit 16's table stands unchanged. The posture half is read first either way, so
-  an `attendance` that adds `ask-live` still answers attended. Observed by AC1, AC2 and AC3.
-- **S2** — Times compared as instants. Each event's time and `since` are parsed to UTC instants before
-  the compare, so `2026-10-26T17:14:46Z` and `2026-10-26T17:14:46.000Z` are one instant, and an event
-  time that does not parse is skipped and counted in the source, ` (<n> unparsed)`. Observed by AC3.
-- **S3** — The door's flag. `python tools/roles/handoff.py owner-question --kind <kind> [--session
-  <sid>] [--since <utc>]` (`TOOL-dFurnishedOrders-16` S3) passes `since` through. A value that is not a UTC stamp,
-  a four-digit year through whole seconds and a trailing `Z`, exits 2 naming `--since` and the value,
-  before any read. Observed by AC4.
-- **S4** — The docs: `help/roles.md`'s paragraph on the one site, and `tools/roles/README.md`'s door
-  line, say that inside a run the owner attends only by a turn after the run started. Observed by AC5.
+- **S1** — The window. `derive_attended(root, session=None, build=None, since=None)` in
+  `tools/roles/roles_lib.py`, the landed function with one more argument, takes `since`, a UTC stamp.
+  Given, the turn half reads every event `runlog.py turns` prints, not the newest alone, and counts
+  those whose time is after `since`. An `owner` event among them answers attended, source
+  `owner-turn <via> at <utc>`, the newest such event's; none answers away, source
+  `away: attendance=<value>, no owner turn since <since>`. For that, the function's inner
+  `run_posture_reader` returns every line its process printed on stdout, where the landed one returns
+  the last alone. The posture half takes the last of them, and so does the turn half when `since` is
+  not given, so unit 16's table stands unchanged there. The posture half is read first either way, for
+  `build` as landed, so a value in force that adds `ask-live` still answers attended. Observed by AC1,
+  AC2 and AC3.
+- **S2** — Times compared as instants. An event is one printed line, `<utc> owner <via>` or
+  `<utc> keepalive`. Its `<utc>` and `since` are parsed to UTC instants before the compare, so
+  `2026-10-26T17:14:46Z` and `2026-10-26T17:14:46.000Z` are one instant. The verb prints whole seconds,
+  rounded down, so an event in the same second as `since` prints as equal to it and falls
+  before the window. The turn that launched the run precedes the lease it caused, so it reads as
+  before the run even where both fall in one second; an owner turn typed later in that second reads as
+  before it too, until the owner types again. An event line whose `<utc>` does not parse is skipped and
+  counted in the source, ` (<n> unparsed)`. The landed verb formats every stamp it prints, so the count
+  is 0 over it; a record the verb could not time is not printed, and counting those is
+  `TOOL-dFurnishedOrders-37` S10's. Observed by AC3.
+- **S3** — The door's flag. `python tools/roles/handoff.py owner-question --kind <kind> [--build <slug>]
+  [--session <sid>] [--since <utc>]`, the landed door with one more flag, passes `since` through. A
+  value that is not a UTC stamp, a four-digit year through whole seconds and a trailing `Z`, exits 2
+  naming `--since` and the value, before any read. Observed by AC4.
+- **S4** — The docs. `help/roles.md`'s paragraph on the one site says that inside a run the owner
+  attends only by a turn after the run started, and `tools/roles/README.md`, which names no door at
+  `7472e071f8`, gains one line on the door that says so. Observed by AC5.
 
 ## 3. Non-goals (OUT)
 
-- Handing the run's start to the door from the driver's `--dispatch` and `--phase`:
+- Handing the run's start to the door from the driver, on each path it asks it:
   `TOOL-dFurnishedOrders-27`, for id 19.
 - What an unreadable turn answers inside a window: `TOOL-dFurnishedOrders-28`, for id 52. Here an
   unreadable turn keeps unit 16's `unread` row.
 - The deadline and silence that end a hold: dWellOiledMachine's, as unit 16 §3 states.
-- Rewording unit 16's paragraph and Rollout. Its ledger answers the criteria they bear on in the AMENDED
-  form, naming units 26 to 28.
+- Unit 16's spec, which is CLOSED and already names this unit for the window.
 
 ### Edges
 
@@ -80,7 +104,8 @@ and unit 28 decides what an unreadable turn means inside a window.
 | yes | any | yes | `attendance=<value>` |
 | no | an `owner` event | yes | `owner-turn <via> at <utc>` |
 | no | `keepalive` events only, or none | no | `away: attendance=<value>, no owner turn since <since>` |
-| no | unreadable | as `TOOL-dFurnishedOrders-28` decides | |
+| no | unreadable | as `TOOL-dFurnishedOrders-28` decides; until it lands, yes | `unread: <why>` |
+| unreadable | any | yes, as unit 16 landed it | `unread: <why>` |
 
 With no `since`, the rows are unit 16's own. A session no run holds passes no `since`, so the owner's
 own session reads attended by its newest turn exactly as before.
@@ -88,9 +113,9 @@ own session reads attended by its newest turn exactly as before.
 ### Why the run's start and not the newest turn
 
 The launching turn is the one owner turn every unattended run carries, and it is older than the run
-by construction: the driver writes `lease-utc` (`tools/unattended/unattended.sh:2406` reads it) inside
-the turn the owner typed. An owner who types into the run's session later produces a turn after it,
-which is the presence the clause asks the run to honour. A keepalive arm or fire is not used as the
+by construction: the driver writes `lease-utc` (`tools/unattended/unattended.sh#write_lease`), in whole
+seconds, inside the turn the owner typed. An owner who types into the run's session later produces a
+turn after it, which is the presence the clause asks the run to honour. A keepalive arm or fire is not used as the
 start, because a host with cron disabled has neither.
 
 ### Inventory
@@ -104,7 +129,8 @@ None: no answer is stored, and a caller that passes no `since` gets unit 16's ta
 ### Rollout
 
 Live at landing; inert until `TOOL-dFurnishedOrders-27` passes the window, which follows in the same
-order by the dispatch's id sort. `KIT_ROLES_VERSION` moves for the kit epoch leg.
+order by the dispatch's id sort. The pass leaves `KIT_ROLES_VERSION` in `tools/roles/roles_lib.py` as it
+found it, and the lander mints the move.
 
 ### Files touched (estimate)
 
@@ -127,9 +153,9 @@ order by the dispatch's id sort. `KIT_ROLES_VERSION` moves for the kit epoch leg
 ## 5. Production-readiness checklist
 
 - security — no new write path; the flag is validated at the door before any read (S3).
-- perf / scale — one comparison per event already read; no extra subprocess.
-- error / empty / loading states — an unparsed event time is skipped and counted in the source; an
-  unreadable turn is unit 28's row.
+- perf / scale — one comparison per event the verb already prints; no extra subprocess.
+- error / empty / loading states — an event line whose time does not parse is skipped and counted in
+  the source; an unreadable turn is unit 28's row.
 - observability — every answer names its source, including the window and the turn that decided it.
 - risks — an owner who watches a run without typing reads away; that is the clause's own line, since
   presence is a turn, and `attendance` sets an attended posture without one.
@@ -151,9 +177,11 @@ order by the dispatch's id sort. `KIT_ROLES_VERSION` moves for the kit epoch leg
   returns `True` and a source naming that turn's time.
   Red when: an owner who types into a running session is not seen.
 - **AC3** — When the AC1 transcript gains only `keepalive` events after T1, and `since` is spelled with
-  milliseconds, `.000Z`, the call returns `False`; an event whose time does not parse adds
-  `(1 unparsed)` to the source.
-  Red when: keepalive fires read as presence, or two spellings of one instant compare unequal.
+  milliseconds, `.000Z`, the call returns `False`; it returns `False` too when the transcript gains a
+  `typed` owner turn half a second after T1. With `runlog.py` replaced by a stub that prints
+  `not-a-time owner typed` before a `keepalive` line, the source ends `(1 unparsed)`.
+  Red when: keepalive fires read as presence, two spellings of one instant compare unequal, or a turn
+  of the second the lease was written in reads as after it.
 - **AC4** — When `python handoff.py owner-question --kind fork --session <sid> --since <T1>` runs in
   the AC1 fixture, it prints the away answer with the AC1 source; with `--since yesterday` it exits 2
   naming `--since`.
@@ -178,10 +206,10 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 AC3 AC4 · a launch-o
 - **F2 — Which binding line does a unit the spec audit promoted carry?** RESOLVED (agent, 2026-10-26,
   delegated): `**Derived:**` naming `PLAY-dClosedLoop-2`, rung 3, the precedent `TOOL-dBoundRoles-39`
   §8 F1 records. widens: none · relaxes: none
-- **F3 — The unit this one extends is unbuilt.** `TOOL-dFurnishedOrders-16` is specced and unbuilt at
-  `5ff43572`. RESOLVED (agent, 2026-10-26, delegated): the build run re-grounds on it at the pass and
-  stops this unit if a named section is still absent then, rung 1, the brief's rule for unbuilt parents.
-  widens: none · relaxes: none
+- **F3 — What code does this unit extend?** `TOOL-dFurnishedOrders-16` was unbuilt when rev-1 was
+  written, and the pass was to re-ground on it. It landed CLOSED at `7472e071f8`, and rev-4 is that
+  re-grounding. RESOLVED (agent, 2026-12-23, delegated): (a), the code at that commit. options: (a) ·
+  pick: (a) · admitted-by: principle.p18. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -189,12 +217,14 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 AC3 AC4 · a launch-o
   (HIGH, item H1, shared with ids 19 and 52).
 - rev-2 · 2026-10-26 · §3 · a hands-off edge to unit 37 (id 13 of the second audit).
 - rev-3 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test` and `unattended-build self-test`, legs whose guard a Files touched path trips, as the spec-token checker named them at 7c685cecc; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief, no row of the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck naming this spec.
+- rev-4 · 2026-12-23 · §1 §2 §3 §4 §5 §6 §8 §10 · AC3 · re-grounded on unit 16 as landed at `7472e071f8`: the function and the door carry `build`, S1 reads every printed event where the landed reader keeps the last line, S2 puts an event of the lease's own second before the window and bounds the unparsed count to a printed line, the text on unit 16's false paragraph and its being unbuilt is gone, and code is cited by symbol; by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-26-landed-door.
+- rev-5 · 2026-12-23 · §4 Rollout · folds one deviation record of the built unit: `2026-12-23-build-TOOL-dFurnishedOrders-26-deviation-848` (the pass moves no kit version line, the lander mints the move); no criterion moved, by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-26-fold.
 
 ## 10. Reuse audit
 
 The seams extended: `derive_attended` and the `owner-question` door (`TOOL-dFurnishedOrders-16` S1 and
-S3), and `scan_owner_turns` (`tools/runlog/extract.py:946-949`), whose events already carry their time
-`t` (`extract.py:815-817`), so the window needs no new read. `python
+S3), and the `turns` verb over `tools/runlog/extract.py#scan_owner_turns`, which already prints each
+event's time, so the window needs no new read. `python
 tools/codebase-map/reuse_lookup.py "read whether the owner attends from owner turns after the run
 started"` ranked `read`, `read_text`, `run`, `run_git` and `read_journal`, none a presence reader, so no
 existing seam fits beyond the ones named. The recall probe returned the dBoundRoles ask

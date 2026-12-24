@@ -1,4 +1,4 @@
-<!-- gov:kit memory-tree@2.207 -->
+<!-- gov:kit memory-tree@2.208 -->
 [memory/HYGIENE.md · Level 3 · Read before writing any record, index or id under the memory root; yields to levels 0 to 2]
 # memory/ retention & hygiene
 
@@ -896,7 +896,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-74 kinds · 28 purposes pending
+75 kinds · 28 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -974,6 +974,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `ruling` | `record.ruling` | `memory/builds/*/build/*-build-*-ruling-*.md` | `gov_record.py new ruling` | — | `gov-architect`, `gov-planner`, `item.adopt.practices`, `item.adopt.decisions-ratify`, `item.adopt.instructions` | `memory hygiene` | the owner's ruling on one practice or one candidate, written by adopt practices and adopt decisions |
 | `baseline` | `record.baseline` | `ledger` | `legacy_ledger.py seed` | — | — | `ledger` | a ledger's population file, one row per kept key, written by legacy_ledger.py seed |
 | `recall-index` | `record.recall-index` | `<git-common-dir>/gov/index-s*.db` | `generator:{prefix}/memory-recall/query.py` | — | — | `recall floor` | the FTS tables record find ranks for recall's why-search |
+| `answered-calls` | `record.answered-calls` | `<git-common-dir>/gov/answered-calls/*` | `answered-calls.js` | — | — | `answered-calls self-test` | one line per role agent's call its work order already answered, with what the hook did, and per hook failure |
 
 <!-- /gen:record-kinds -->
 

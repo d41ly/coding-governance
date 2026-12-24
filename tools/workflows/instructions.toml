@@ -4485,28 +4485,6 @@ help = "If a unit goes wrong, the first question is what its builder was told, a
 owner = "dWellOiledMachine"
 
 [[unit]]
-tag = "unit.harness.unattended-unit.prebuild-attended.p1"
-level = 6
-type = "constraint"
-scope = ["message.harness.unattended-unit.prebuild-attended"]
-budget = "block"
-text = "Once your write set is written down, and before you write any code, run `{prebuild}` followed by every FILE path in that write set, never a directory. An item the checklist prints in full is a bug class to design against now. A one-line item is a pointer: read it when its class matches what you are about to write. The checklist after your commit still runs as well."
-enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
-help = "Learning of a trap before the code is written costs a minute, and learning of it afterwards costs a rewrite."
-owner = "dWellOiledMachine"
-
-[[unit]]
-tag = "unit.harness.unattended-unit.prebuild-declared.p1"
-level = 6
-type = "constraint"
-scope = ["message.harness.unattended-unit.prebuild-declared"]
-budget = "block"
-text = "Once your write set is declared, and before you write any code, run `{prebuild}` followed by every FILE path in that write set, never a directory. An item the checklist prints in full is a bug class to design against now. A one-line item is a pointer: read it when its class matches what you are about to write. The checklist after your commit still runs as well."
-enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
-help = "The list is chosen by file, so it can be drawn up only after the files have been declared."
-owner = "dWellOiledMachine"
-
-[[unit]]
 tag = "unit.harness.unattended-unit.orders.p1"
 level = 6
 type = "constraint"
@@ -4555,10 +4533,10 @@ tag = "unit.harness.unattended-unit.orders.p5"
 level = 6
 type = "constraint"
 scope = ["message.harness.unattended-unit.orders"]
-budget = "line"
-text = "Then run `{checklist}` and act on what it names before you return. Return committed:false with a `why` rather than a commit you cannot stand behind."
+budget = "block"
+text = "Before you return, check your change against each bug class in the `### bug-classes` block of your work order, or, where you were handed no such block, against each class your spec names under `### Bug classes`, reading the bug-class catalogue's record of that name, and act on what you find. Return committed:false with a `why` rather than a commit you cannot stand behind."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
-help = "The commit has just touched real files, so the classes that apply to it are now known and cheap to check."
+help = "Whoever wrote the spec already named the traps this change can fall into, so the builder checks for exactly those."
 owner = "dWellOiledMachine"
 
 [[unit]]
@@ -4664,3 +4642,13 @@ budget = "line"
 text = "OUT — skip it and say so in the card"
 help = "The arm without the probe says that it skipped it, so the gap is not read later as a failed search."
 owner = "dWellOiledMachine"
+[[unit]]
+tag = "unit.harness.tier2-review.verifier-cold.p1"
+level = 6
+type = "definition"
+scope = ["message.harness.tier2-review.verifier-cold"]
+budget = "line"
+text = "VERIFIER CONTEXT: cold — the artifact, the criterion and the claim; the author's commit messages are withheld (roles.verifier-context)"
+help = "Under a cold verifier context a diff review hands no reader the range's commit messages, and the line says so rather than leaving the reader to look for them."
+owner = "dFurnishedOrders"
+

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """owner.py — which session, call or launcher every process was started for, and one verdict for it.
 
-gov:kit process-monitor@0.30
+gov:kit process-monitor@0.31
 
 Contract: memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-2.md
 

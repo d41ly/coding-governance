@@ -989,10 +989,96 @@ guard = [
   "{prefix}/codebase-map/map_extractors.py",
   "{prefix}/hooks/scratch-guard.js",
   "{prefix}/memory-recall/recall-opened.js",
+  # Read by a literal join of the selftest, or as the descriptor of an entry of this registry, each of which its
+  # `apply --all` arm reads (TOOL-dFurnishedOrders-46 S8).
+  "{prefix}/branch-reconcile/kit.toml",
+  "{prefix}/gate-lint/kit.toml",
+  "{prefix}/lexicon/kit.toml",
+  "{prefix}/loop/kit.toml",
+  "{prefix}/memory-recall/kit.toml",
+  "{prefix}/runlog/kit.toml",
+  "{prefix}/runtime/kit.toml",
+  "{prefix}/runtime/dispatch.js",
+  "{prefix}/runtime/harnesses/claude-code.toml",
+  "{prefix}/unattended/resume-tick.sh",
   "AGENTS.md",
   "WIRE-INTO-PROJECT.md",
   ".governance/deploy.toml",
   ".githooks/pre-push",
+  # Read by no literal join: the retired-key step derives the withheld suites from gov's tracked files
+  # (TOOL-dFurnishedOrders-46 S8), and the derivation the next comment names holds this row too.
+  ".githooks/pre-push.runlog.test.sh",
+  # What an `apply --all` reads through this registry: the home of each selected kit whose adopter it runs, and each
+  # source of an entry that is flat, or that regenerates or renders with no adopter. A kit it only copies has its
+  # descriptor above. The selftest's `derive_apply_inputs` derives the set on each run (TOOL-dFurnishedOrders-48 S18,
+  # TOOL-dFurnishedOrders-50 S1).
+  ".githooks/pre-commit",
+  ".githooks/pre-push.test.sh",
+  ".githooks/pre_push_bar_selftest.py",
+  "skills/session-kickoff/MANIFEST-TEMPLATE.md",
+  "skills/session-kickoff/RESUME.md",
+  "skills/session-kickoff/SKILL.md",
+  "skills/session-kickoff/manifest-check.sh",
+  "skills/session-kickoff/manifest-check.test.sh",
+  "skills/session-kickoff/orientation-card.fragment.json",
+  "skills/session-kickoff/orientation-replay.fragment.json",
+  "{prefix}/agent-cap-restatement-waivers.txt",
+  "{prefix}/branch-reconcile/",
+  "{prefix}/check-agent-cap-restatement.sh",
+  "{prefix}/check-agent-cap-restatement.test.sh",
+  "{prefix}/check-kit-versions.sh",
+  "{prefix}/check-microformats.sh",
+  "{prefix}/check-microformats.test.sh",
+  "{prefix}/check-testsuite-counts.sh",
+  "{prefix}/check-testsuite-counts.test.sh",
+  "{prefix}/check-wiring.fragment.json",
+  "{prefix}/check-wiring.sh",
+  "{prefix}/check-wiring.test.sh",
+  "{prefix}/codebase-map/",
+  "{prefix}/drift-audit/",
+  "{prefix}/lexicon/",
+  "{prefix}/loop/",
+  "{prefix}/memory-recall/",
+  "{prefix}/memory-tree/",
+  "{prefix}/playbook/",
+  "{prefix}/process-monitor/",
+  "{prefix}/push-main.sh",
+  "{prefix}/push-main.test.sh",
+  "{prefix}/run-gates/",
+  "{prefix}/runlog/",
+  "{prefix}/runtime/",
+  "{prefix}/unattended/",
+  "{prefix}/workflows/README.md",
+  "{prefix}/workflows/REVIEW-PROTOCOL.template.md",
+  "{prefix}/workflows/check-review-join.js",
+  "{prefix}/workflows/check-review-join.sh",
+  "{prefix}/workflows/check-review-join.test.sh",
+  "{prefix}/workflows/check-verifier-fanout.js",
+  "{prefix}/workflows/check-verifier-fanout.test.sh",
+  "{prefix}/workflows/check-workflow-syntax.js",
+  "{prefix}/workflows/drift-audit-code.template.js",
+  "{prefix}/workflows/drift-audit-state.template.js",
+  "{prefix}/workflows/instructions.toml",
+  "{prefix}/workflows/lenses.toml",
+  "{prefix}/workflows/messages.json",
+  "{prefix}/workflows/orient-counterfactual.js",
+  "{prefix}/workflows/orient.agent.md",
+  "{prefix}/workflows/render_lenses.py",
+  "{prefix}/workflows/replay_scorer.py",
+  "{prefix}/workflows/reuse-bench.js",
+  "{prefix}/workflows/review_dispose.py",
+  "{prefix}/workflows/review_pin.py",
+  "{prefix}/workflows/review_replay.py",
+  "{prefix}/workflows/script-views.js",
+  "{prefix}/workflows/spec-audit-optin.fragment.json",
+  "{prefix}/workflows/spec-audit-optin.js",
+  "{prefix}/workflows/spec-audit-optin.test.sh",
+  "{prefix}/workflows/tier2-review.template.js",
+  "{prefix}/workflows/tier2-review.test.sh",
+  "{prefix}/workflows/unattended-build.template.js",
+  "{prefix}/workflows/unattended-build.test.sh",
+  "{prefix}/workflows/unattended-unit.js",
+  "{prefix}/workflows/unit-harness-probe.js",
 ]
 chunk = "selftests"
 subject = "kit"
@@ -1008,10 +1094,23 @@ gov's own red/green proof of the ratchet. The ratchet ITSELF is deployed and is 
 tag = "leg.gov.manifest-check-self-test"
 purpose = "runs the kickoff manifest check's scenario suite"
 argv = ["bash", "skills/session-kickoff/manifest-check.test.sh"]
-guard = ["skills/session-kickoff/", "{prefix}/lib/", "{prefix}/runtime/session_binding.py"]
+# The last six are the import closure of the map kit's `map_diff.py`, which the suite runs: its own two siblings, and the
+# memory-tree modules they load (TOOL-dFurnishedOrders-73). Files and not the two kit directories, since this is the
+# longest self-test of the bar.
+guard = [
+  "skills/session-kickoff/",
+  "{prefix}/lib/",
+  "{prefix}/runtime/session_binding.py",
+  "{prefix}/codebase-map/map_diff.py",
+  "{prefix}/codebase-map/map_lib.py",
+  "{prefix}/codebase-map/extract_code.py",
+  "{prefix}/memory-tree/coverage_join.py",
+  "{prefix}/memory-tree/legacy_ledger.py",
+  "{prefix}/memory-tree/backlog.py",
+]
 chunk = "selftests"
 subject = "kit"
-ceiling = 6480
+ceiling = 9860
 stage = ["step.test"]
 
 [[exempt_leg]]
@@ -1885,7 +1984,7 @@ argv = ["bash", "{prefix}/roles/adopt-roles.test.sh"]
 unguarded_why = "a guard naming the roles kit would make every live spec whose Files touched trips it name this leg, so it runs whole whenever GATE_SELFTESTS asks"
 chunk = "selftests"
 subject = "kit"
-ceiling = 300
+ceiling = 1310
 stage = ["step.test"]
 
 [[exempt_leg]]
@@ -3343,4 +3442,36 @@ chunk = "selftests"
 ceiling = 300
 subject = "kit"
 enforces = ["practice.gate"]
+stage = ["step.test"]
+
+[[exempt_leg]]
+name = "answered-calls self-test"
+tag = "leg.gov.answered-calls-self-test"
+why = "it runs answered-calls.test.sh, which <prefix>/roles/kit.toml withholds with role = project-owned: the suite's subject is the hook beside it, so it has a job only where that source changes, as spawn-guard self-test's row says. NOT a [[gate_leg]] in the descriptor: a descriptor row naming a leg the target cannot carry is what reds the deployer. TOOL-dFurnishedOrders-6."
+tests = ["feature.roles"]
+purpose = "tests the hook judging a role's call its work order answers"
+argv = ["bash", "{prefix}/roles/answered-calls.test.sh"]
+guard = [
+  ".claude/roles.json",
+  "{prefix}/roles/answered-calls.js",
+  "{prefix}/roles/answered-calls.test.sh",
+  "{prefix}/roles/spawn-guard.js",
+  "{prefix}/roles/messages.json",
+  # What its orders are cut from: the suite runs `handoff.py facts` over the shipped roles (TOOL-dFurnishedOrders-73).
+  # The memory-tree modules the library loads for the slug grammar stay off: `backlog.py` here would be one guard of too
+  # many legs, and the guards join would set it aside. A change to one of them alone does not select this suite.
+  "{prefix}/roles/agents/",
+  "{prefix}/roles/handoff.py",
+  "{prefix}/roles/roles_lib.py",
+  "{prefix}/roles/role-schema.toml",
+  "{prefix}/roles/role-row-schema.toml",
+  "{prefix}/hooks/scratch-guard.js",
+  "{prefix}/hooks/render-message.js",
+  "{prefix}/policy/",
+  "{prefix}/lib/",
+]
+chunk = "selftests"
+ceiling = 300
+subject = "kit"
+enforces = ["principle.p29"]
 stage = ["step.test"]

@@ -1338,6 +1338,64 @@ def test_dossier_staleness_from_git(tmp: Path):
         "a whole history touching no claimed path is not a clean all-fresh answer"
 
 
+def test_record_staleness(tmp: Path):
+    """TOOL-dFurnishedOrders-1 AC1 AC2 AC3: `measure_claim_staleness` reads ancestry over a literal commit
+    list, and `--stale-records`, run as a subprocess in a REAL git fixture with no conf, names the moved source
+    and its blob, reads a record refreshed after the move as fresh, a source gone from HEAD as `@absent`, and
+    an untracked or uncommitted record as unmeasured. Staged red by reading the cited paths at HEAD, which
+    loses the deleted source, and by a rule returning every record fresh."""
+    import os
+    import subprocess
+
+    log = [("c", ("b",), ("a.py",)), ("b", ("a",), ("rec.md",)), ("a", (), ("a.py", "rec.md"))]
+    got = m.measure_claim_staleness(log, "rec.md", {"a.py"})
+    assert got["stale"] and got["newest_path"] == "a.py" and got["refreshed"] == "b", got
+    swapped = [("c", ("b",), ("rec.md",)), ("b", ("a",), ("a.py",)), log[2]]
+    assert not m.measure_claim_staleness(swapped, "rec.md", {"a.py"})["stale"], "an ancestor read as behind"
+    # Beside, not after: the record's commit is newer in the list and has never seen the source's.
+    forked = [("d", ("b", "c"), ()), ("c", ("a",), ("rec.md",)), ("b", ("a",), ("a.py",)), log[2]]
+    assert m.measure_claim_staleness(forked, "rec.md", {"a.py"})["stale"], "a parallel change read as seen"
+
+    env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull,
+               GIT_CONFIG_NOSYSTEM="1", CODEBASE_MAP_ROOT=str(tmp))
+
+    def run_git(*a):
+        r = subprocess.run(["git", "-C", str(tmp), *a], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", env=env)
+        assert r.returncode == 0, f"git {' '.join(a)} failed: {r.stderr.strip()[:200]}"
+        return r.stdout.strip()
+
+    def write_commit(rel, text):
+        (tmp / rel).write_text(text, encoding="utf-8", newline="\n")
+        run_git("add", "-A")
+        run_git("commit", "-qm", rel)
+
+    def read_lines(*records):
+        script = Path(os.path.abspath(__file__)).parent / "map_diff.py"
+        r = subprocess.run([sys.executable, str(script), "--stale-records", *records], capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", env=env, cwd=str(tmp))
+        assert r.returncode == 0, (r.returncode, r.stderr)
+        return r.stdout.splitlines()
+
+    run_git("init", "--template=", "-q")
+    for key, value in (("user.email", "t@t"), ("user.name", "t"), ("commit.gpgsign", "false")):
+        run_git("config", key, value)
+    write_commit("a.py", "1\n")
+    write_commit("rec.md", "Cites `a.py:%s` and `a.py#f`, and `rec.md` itself.\n" % "1-2")
+    assert read_lines("rec.md") == ["rec.md fresh"], read_lines("rec.md")
+    write_commit("a.py", "2\n")
+    moved = f"rec.md stale=a.py@{run_git('rev-parse', 'HEAD:a.py')[:12]}"
+    assert read_lines("rec.md", "none.md") == [moved, "none.md unmeasured: not tracked"], read_lines("rec.md")
+    write_commit("rec.md", "Cites `a.py#f` alone, read again.\n")
+    assert read_lines("rec.md") == ["rec.md fresh"], read_lines("rec.md")
+    run_git("rm", "-q", "a.py")
+    run_git("commit", "-qm", "gone")
+    (tmp / "new.md").write_text("x\n", encoding="utf-8")
+    run_git("add", "new.md")
+    got = read_lines("rec.md", "new.md")
+    assert got == ["rec.md stale=a.py@absent", "new.md unmeasured: never committed"], got
+
+
 def test_anchored_dossier_staleness(tmp: Path):
     """TOOL-dTotalRecall-8 S12: a dossier anchoring `a.py::f` is stale when f's body changes and fresh when
     another definition of the same file does, over a REAL git fixture; a key HEAD does not define answers
@@ -1961,6 +2019,11 @@ def main() -> int:
         failures += check(
             "stale dossiers: ancestry, whole and by range, map-root excluded (aMendedFleet-37)",
             lambda: test_dossier_staleness_from_git(Path(td)),
+        )
+    with tempfile.TemporaryDirectory() as td:
+        failures += check(
+            "stale records: a record older than a source it cites, by the dossier rule (dFurnishedOrders-1)",
+            lambda: test_record_staleness(Path(td)),
         )
     with tempfile.TemporaryDirectory() as td:
         failures += check(

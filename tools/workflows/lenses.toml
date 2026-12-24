@@ -48,7 +48,7 @@ kinds = ["diff-review"]
 presets = ["diff-review"]
 default_in = ["diff-review"]
 optin = false
-brief = "Intent: does the diff do what its stated intent says? Read the range's commit messages and any spec or design document the diff touches or those messages name, then report an acceptance criterion with no code behind it, a stated mechanism that is not the one built, and scope beyond what was asked."
+brief = "Intent: does the diff do what its stated intent says? Read what the INTENT block above names and any spec or design document the diff touches, then report an acceptance criterion with no code behind it, a stated mechanism that is not the one built, and scope beyond what was asked."
 
 [[lens]]
 key = "coherence"
