@@ -36740,3 +36740,5 @@ memory/builds/dOwnedPocket/build/2026-12-22-build-TOOL-dOwnedPocket-2-widen-1.md
 memory/builds/dOwnedPocket/build/2026-12-22-build-TOOL-dOwnedPocket-2-widen-3.md	tools/memory-tree/record_kinds.py:372	1	88e364bb9d8c8defe8f90a2a2bb8f56874705568	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-3
 memory/builds/dOwnedPocket/build/2026-12-22-build-TOOL-dOwnedPocket-2-widen-1.md	tools/workflows/unattended-unit.js:205	1	88e364bb9d8c8defe8f90a2a2bb8f56874705568	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-3
 memory/builds/dOwnedPocket/build/2026-12-22-build-TOOL-dOwnedPocket-2-widen-3.md	tools/workflows/unattended-unit.js:205	1	88e364bb9d8c8defe8f90a2a2bb8f56874705568	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-3
+memory/builds/aBusyIdler/prompts/2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md	BUILD-METHOD M2	1	d936222f8b94ae3f5571fc97b5978756af7c5b5a	widened:2026-12-24-build-TOOL-aBusyIdler-2-widen-2
+memory/builds/aBusyIdler/prompts/2026-12-23-prompt-TOOL-aBusyIdler-5-2-researcher.md	tools/run-gates/run-gates.sh:1685-1692	1	d936222f8b94ae3f5571fc97b5978756af7c5b5a	widened:2026-12-24-build-TOOL-aBusyIdler-2-widen-2

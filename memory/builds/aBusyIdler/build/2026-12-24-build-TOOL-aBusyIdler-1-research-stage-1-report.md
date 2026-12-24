@@ -1,6 +1,6 @@
 # Stage 1 report: what is left to build of the six items
 
-**Serves:** research TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 TOOL-aBusyIdler-6
+**Serves:** research TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5
 **Caused-by:** TOOL-aBusyIdler-1
 
 kind: research-return

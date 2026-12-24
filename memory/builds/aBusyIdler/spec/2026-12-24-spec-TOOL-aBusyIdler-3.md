@@ -7,8 +7,8 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-aBusyIdler-3-research-claim-and-dispatch.md](../build/2026-12-23-build-TOOL-aBusyIdler-3-research-claim-and-dispatch.md) | research | TOOL-aBusyIdler-4 |
-| [2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md](../build/2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md) | research | TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 TOOL-aBusyIdler-6 |
-| [2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md) | research | TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 TOOL-aBusyIdler-6 |
+| [2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md](../build/2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md) | research | TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 |
+| [2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md) | research | TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 |
 | [2026-12-23-prompt-TOOL-aBusyIdler-3-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-3-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aBusyIdler-3-2-researcher.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-3-2-researcher.md) | log | — |
 | [2026-12-24-prompt-TOOL-aBusyIdler-3-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-3-1-prompt-writer.md) | log | — |

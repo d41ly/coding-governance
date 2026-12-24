@@ -32,7 +32,7 @@ request and its figures are under `prompts/`.
 - Units touching `tools/unattended/`, `tools/roles/`, `tools/workflows/` or `tools/hooks/` build only on a main that holds `dFurnishedOrders`.
 - No budget is raised, no timeout passes, and no refusal or rule is dropped.
 - Slow self-test suites are named owed: the owner has not typed `slow suites:`.
-- Items 5 and 6 of the request get no unit: their research, bound to TOOL-aBusyIdler-5 and TOOL-aBusyIdler-6, found nothing worth building.
+- Items 5 and 6 of the request are not built: one research record found neither worth it. Unit 5 is its retired spec, and item 6 has no unit.
 - Unit 2 waits for TOOL-aSharedAnswer-1, which built the larger half of it on another branch.
 - The spec audit is not declared. It is the owner's to declare before a build starts.
 
@@ -48,10 +48,11 @@ none
 | 2 | `TOOL-aBusyIdler-3` | retired unbuilt: TOOL-aPunctualDriver-1 built the same renewal on its own branch |
 | 3 | `TOOL-aBusyIdler-4` | the first-commit reader starts its rename walk at the commits that add the path, not at HEAD |
 | 4 | `TOOL-aBusyIdler-2` | the policy reader keeps each successful read for the life of its process |
+| 5 | `TOOL-aBusyIdler-5` | retired unbuilt: sibling pass trees merged under one run of the hooks |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 4 unit(s) · node a · opened 2026-12-23 · streams tooling
+**Build status:** OPEN · 5 unit(s) · node a · opened 2026-12-23 · streams tooling
 ids TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 TOOL-aBusyIdler-6
 
 <!-- gen:build-units -->
@@ -60,16 +61,17 @@ ids TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL
 | [TOOL-aBusyIdler-1 — the remaining specs are compared with one commit, and a satisfied unit closes in a records commit](spec/2026-12-24-spec-TOOL-aBusyIdler-1.md) | 1 | 2 | OPEN | rev-1 | 2026-12-24 |
 | [TOOL-aBusyIdler-3 — a wake renews its own aged claim last, where every other check passed](spec/2026-12-24-spec-TOOL-aBusyIdler-3.md) | 2 | 2 | WONTDO | rev-2 | 2026-12-24 |
 | [TOOL-aBusyIdler-4 — the first-commit reader starts its rename walk at the commits that add the path, not at HEAD](spec/2026-12-24-spec-TOOL-aBusyIdler-4.md) | 3 | 1 | OPEN | rev-2 | 2026-12-24 |
-| [TOOL-aBusyIdler-2 — the policy reader keeps each successful read for the life of its process](spec/2026-12-24-spec-TOOL-aBusyIdler-2.md) | 4 | 1 | INPROGRESS | rev-3 | 2026-12-24 |
+| [TOOL-aBusyIdler-2 — the policy reader keeps each successful read for the life of its process](spec/2026-12-24-spec-TOOL-aBusyIdler-2.md) | 4 | 1 | CLOSED | rev-3 | 2026-12-24 |
+| [TOOL-aBusyIdler-5 — retired: sibling pass trees are not merged under one run of the hooks](spec/2026-12-24-spec-TOOL-aBusyIdler-5.md) | 5 | 1 | WONTDO | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 27 bound to this build, across 3 record folder(s).
+Records: 32 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4.
+Ids no `spec-audit` record has ever named: TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5.
 
-Ids whose spec moved past its audited revision: none — 0 of 4 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 5 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -80,6 +82,7 @@ Ids whose spec moved past its audited revision: none — 0 of 4 unit id(s) carry
 | 2 | `TOOL-aBusyIdler-3` | no |
 | 3 | `TOOL-aBusyIdler-4` | no |
 | 4 | `TOOL-aBusyIdler-2` | no |
+| 5 | `TOOL-aBusyIdler-5` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
@@ -94,8 +97,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-aBusyIdler-4-4-spec-writer.md`, `2026-12-24-prompt-TOOL-aBusyIdler-4-3-prompt-writer.md` and 19 more under prompts/ |
-| research | `2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md`, `2026-12-23-build-TOOL-aBusyIdler-5-research-merges-and-load.md` and 3 more under build/ |
+| briefs | `2026-12-24-prompt-TOOL-aBusyIdler-5-2-spec-writer.md`, `2026-12-24-prompt-TOOL-aBusyIdler-5-1-prompt-writer.md` and 21 more under prompts/ |
+| widen | `2026-12-24-build-TOOL-aBusyIdler-2-widen-2.md`, `2026-12-24-build-TOOL-aBusyIdler-2-widen-1.md` |
+| research | `2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md`, `2026-12-23-build-TOOL-aBusyIdler-5-research-merges-and-load.md` and 4 more under build/ |
 | logs | `2026-12-24-build-TOOL-aBusyIdler-2-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aBusyIdler/card` |
 <!-- /gen:build-routes -->

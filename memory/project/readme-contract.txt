@@ -263,3 +263,4 @@ memory/builds/dSettledAccounts/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c
 memory/builds/aKindredCheckout/README.md	bound	1	a9998ae55a6bbd2e199a9b2dfb7c299a020cfed5	seeded
 memory/builds/dPinnedCorpus/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
 memory/builds/aSharedAnswer/README.md	bound	1	f87f5fb747a02fb9407f5bd91a23f6b7194d997f	seeded
+memory/builds/aBusyIdler/README.md	bound	1	d936222f8b94ae3f5571fc97b5978756af7c5b5a	seeded

@@ -1,15 +1,17 @@
 # TOOL-aBusyIdler-2 — the policy reader keeps each successful read for the life of its process
 
-**Status:** INPROGRESS · rev-3 · 2026-12-24 · node a · Tier-1 · base c98353bda3 · streams tooling · order 4
+**Status:** CLOSED · rev-3 · 2026-12-24 · node a · Tier-1 · base c98353bda3 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-aBusyIdler-2-research-spawn-guard.md](../build/2026-12-23-build-TOOL-aBusyIdler-2-research-spawn-guard.md) | research | — |
-| [2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md](../build/2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md) | research | TOOL-aBusyIdler-1 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 TOOL-aBusyIdler-6 |
+| [2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md](../build/2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md) | research | TOOL-aBusyIdler-1 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 |
 | [2026-12-24-build-TOOL-aBusyIdler-2-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-aBusyIdler-2-1-acceptance-ledger.md) | log | — |
-| [2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md) | research | TOOL-aBusyIdler-1 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 TOOL-aBusyIdler-6 |
+| [2026-12-24-build-TOOL-aBusyIdler-2-widen-1.md](../build/2026-12-24-build-TOOL-aBusyIdler-2-widen-1.md) | widen | — |
+| [2026-12-24-build-TOOL-aBusyIdler-2-widen-2.md](../build/2026-12-24-build-TOOL-aBusyIdler-2-widen-2.md) | widen | — |
+| [2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md) | research | TOOL-aBusyIdler-1 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 |
 | [2026-12-23-prompt-TOOL-aBusyIdler-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-2-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aBusyIdler-2-2-researcher.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-2-2-researcher.md) | log | — |
 | [2026-12-24-prompt-TOOL-aBusyIdler-2-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-2-1-prompt-writer.md) | log | — |

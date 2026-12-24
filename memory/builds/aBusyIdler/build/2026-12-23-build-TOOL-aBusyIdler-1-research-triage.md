@@ -69,16 +69,16 @@ Paths are relative to `C:\projects\coding-governance\.claude\worktrees\gallant-m
 
 | Check | Refuses this close? |
 |---|---|
-| Acceptance ledger, `tools/memory-tree/check-memory-hygiene.sh:3718` | No, if every criterion has an answer. It never checks a sha or that the observation happened, so the rule must ask for both. |
-| Pass-order history, `tools/unattended/check-pass-order.sh:975` | No. A unit with no product commit counts as `unbuilt`. |
-| Brief record, `tools/unattended/check-brief-recorded.sh:950` | No, same count. **Yes** if the commit touches a path outside the record surface, for example `memory/project/positional-refs.txt`: it then becomes the build commit and owes a brief. |
-| Commit binding, `tools/unattended/unattended.sh:20232` | No, with no trailer and no open dispatch. **Yes** with `Pass: <unit>` and no dispatch. **Yes** if the unit has an open dispatch and the trailer is missing. |
-| Dispatch comparison, `tools/unattended/check-unattended.sh:4685` | No. It walks dispatch rows only. |
-| `build-complete`, `tools/unattended/unattended.sh:17141` | No, unless the spec grades THIN. |
-| `asks-disposed`, `tools/unattended/unattended.sh:17656` | Only if a mandated ask is closed by this commit's sha. Close it through the spec's `closes` instead. |
-| `specs-audited`, `tools/unattended/unattended.sh:17400` | Only where an audit is owed and missing, as for any unit. |
-| Frozen spec, `tools/memory-tree/deviation_join.py:109` | Not the flip itself. It refuses a later unrecorded material edit. |
-| Next-step engine, `tools/loop/position.py:665` | Not a refusal, but a trap. With `Pass: none` the closing commit does not count, so the unit can read `designed` and be offered again. A `loop_witness.py acceptance` record made at S does the same, because its sha is not the closing commit's. |
+| Acceptance ledger, `tools/memory-tree/check-memory-hygiene.sh@5967ee02:3718` | No, if every criterion has an answer. It never checks a sha or that the observation happened, so the rule must ask for both. |
+| Pass-order history, `tools/unattended/check-pass-order.sh@3f32ee14:975` | No. A unit with no product commit counts as `unbuilt`. |
+| Brief record, `tools/unattended/check-brief-recorded.sh@61a1acf9:950` | No, same count. **Yes** if the commit touches a path outside the record surface, for example `memory/project/positional-refs.txt`: it then becomes the build commit and owes a brief. |
+| Commit binding, `tools/unattended/unattended.sh@ea412806:20232` | No, with no trailer and no open dispatch. **Yes** with `Pass: <unit>` and no dispatch. **Yes** if the unit has an open dispatch and the trailer is missing. |
+| Dispatch comparison, `tools/unattended/check-unattended.sh@96e03240:4685` | No. It walks dispatch rows only. |
+| `build-complete`, `tools/unattended/unattended.sh@ea412806:17141` | No, unless the spec grades THIN. |
+| `asks-disposed`, `tools/unattended/unattended.sh@ea412806:17656` | Only if a mandated ask is closed by this commit's sha. Close it through the spec's `closes` instead. |
+| `specs-audited`, `tools/unattended/unattended.sh@ea412806:17400` | Only where an audit is owed and missing, as for any unit. |
+| Frozen spec, `tools/memory-tree/deviation_join.py@61f3d9b8:109` | Not the flip itself. It refuses a later unrecorded material edit. |
+| Next-step engine, `tools/loop/position.py@b2a0028f:665` | Not a refusal, but a trap. With `Pass: none` the closing commit does not count, so the unit can read `designed` and be offered again. A `loop_witness.py acceptance` record made at S does the same, because its sha is not the closing commit's. |
 
 One protection is lost: without `--dispatch`, nothing checks that the unit's producers are closed. That is why the rule states it.
 

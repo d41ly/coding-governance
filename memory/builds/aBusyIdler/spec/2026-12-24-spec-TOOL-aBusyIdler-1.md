@@ -7,10 +7,11 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-aBusyIdler-1-research-triage.md](../build/2026-12-23-build-TOOL-aBusyIdler-1-research-triage.md) | research | — |
-| [2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md](../build/2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md) | research | TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 TOOL-aBusyIdler-6 |
+| [2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md](../build/2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md) | research | TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 |
+| [verb_times.py](../build/verb_times.py) | research | — |
 | [2026-12-23-prompt-TOOL-aBusyIdler-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aBusyIdler-1-2-researcher.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-1-2-researcher.md) | log | — |
-| [2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md) | research | TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 TOOL-aBusyIdler-6 |
+| [2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md) | research | TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 |
 | [2026-12-24-prompt-TOOL-aBusyIdler-1-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-1-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aBusyIdler-1-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-1-2-spec-writer.md) | log | — |
 

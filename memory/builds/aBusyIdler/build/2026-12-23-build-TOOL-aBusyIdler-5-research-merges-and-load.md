@@ -1,6 +1,6 @@
 # Sibling merges and machine load: neither batching nor a load queue is worth building
 
-**Serves:** research TOOL-aBusyIdler-5 TOOL-aBusyIdler-6
+**Serves:** research TOOL-aBusyIdler-5
 **Caused-by:** TOOL-aBusyIdler-5
 
 kind: research-return
@@ -65,7 +65,7 @@ LIMITS
 - **mechanism:** Merge sibling 1 as a provisional commit, merge sibling 2 on top, then regenerate and run the hooks once. A red undoes both and falls back to one merge at a time.
 - **files:** tools/unattended/pass-tree.sh (cmd_merge_tree, run_pass_tree_regen, remove_merge_attempt), its suite, the verbs guide and template
 - **losing test:** It loses if the second sibling was rarely ready before the first merge began, or if any commit would land without its hooks.
-- **result:** LOST on both. Frequency: since 1 December 85 pass trees were merged. 14 followed another within 15 minutes, and in 10 the second sibling was already committed before the first merge (dFurnishedOrders 4 of 14, dLinkedLibrary 6 of 62, dSettledFork 0 of 8, dEarlyRed 0 of 1). Contract: the first merge commit would land with stale generated files, no hook run and no commit-witness line. pass-tree.sh:49-50 promises 'hooks running and never --no-verify'.
+- **result:** LOST on both. Frequency: since 1 December 85 pass trees were merged. 14 followed another within 15 minutes, and in 10 the second sibling was already committed before the first merge (dFurnishedOrders 4 of 14, dLinkedLibrary 6 of 62, dSettledFork 0 of 8, dEarlyRed 0 of 1). Contract: the first merge commit would land with stale generated files, no hook run and no commit-witness line. tools/unattended/pass-tree.sh@9db328f6:49-50 promises 'hooks running and never --no-verify'.
 - **before:** Regeneration plus hooks, 14 merges of dFurnishedOrders: 95 to 634 s, median about 207 s (PINNED 2026-12-23)
 - **saving:** The second merges of the four pairs cost 179 + 125 + 361 + 634 = 1299 s. Over 14 units that is 93 s, or 1.5 min per unit, under that day's load. At the quiet cost of 97 s it is 4 x 97 / 14 = 28 s per unit. Ceiling if every unit were paired and ready: half a merge, 0.8 min quiet and 5.3 min at the worst load seen. (PINNED 2026-12-23)
 - **must hold:** What survives: the --no-ff join, and pass_commit, which reads the builder's own commit by its Pass: trailer. What is lost: a red names two siblings, not one, and a red batch pays the full cost again.
@@ -95,7 +95,7 @@ LIMITS
 - **mechanism:** One heavy bar per host at a time.
 - **files:** None
 - **losing test:** It loses if it already exists.
-- **result:** ALREADY BUILT. run-gates.sh:1740 keys the turnstile on GATE_TURNSTILE_DIR or ~/.gov/gate-turnstile, so it is per host, not per repository. Slots default to 1 (run-gates.sh:1002). One bar-with-bar overlap is logged since 1 December: on 23 December a bar waited 7201 s, passed the 7200 s bound and ran beside another for about 55 minutes. (PINNED 2026-12-23)
+- **result:** ALREADY BUILT. tools/run-gates/run-gates.sh@5231a691:1740 keys the turnstile on GATE_TURNSTILE_DIR or ~/.gov/gate-turnstile, so it is per host, not per repository. Slots default to 1 (tools/run-gates/run-gates.sh@5231a691:1002). One bar-with-bar overlap is logged since 1 December: on 23 December a bar waited 7201 s, passed the 7200 s bound and ran beside another for about 55 minutes. (PINNED 2026-12-23)
 - **before:** Since 1 December 7 of 34 timed bars started more than 120 s after their run id, 7.6 h in all (PINNED 2026-12-23)
 - **saving:** 0
 - **must hold:** The FIFO queue, the fail-open bound, nesting and the docs-only lane
@@ -108,7 +108,7 @@ LIMITS
 - **result:** LOST. Since 16 December 40 of 177 pass runs started during a bar. Queued, they would have waited a median of 1847 s, 26.1 h in all. The most it could give back is 48 overlapped runs x (577 - 102 s) = 6.3 h, and that blames all their slowness on the overlap. The cleaner comparison is far smaller: from 22 December to noon on the 23rd, a run beside another took 118 s (11 runs) against 98 s alone (88 runs). (PINNED 2026-12-23)
 - **before:** 28-leg pass run: 98 s quiet and alone (PINNED 2026-12-23)
 - **saving:** Negative: about 20 s saved per overlapped run against a median wait of about 31 min (PINNED 2026-12-23)
-- **must hold:** pass-legs.sh:39-41 bypasses the queue on purpose, so its time budget stays its own
+- **must hold:** tools/run-gates/pass-legs.sh@d57055ba:39-41 bypasses the queue on purpose, so its time budget stays its own
 
 ## Candidate: unit 6 G. Admit a heavy run only when processor load is low
 
@@ -122,7 +122,7 @@ LIMITS
 
 ## Candidate: unit 6 H. Turn on the existing spawnpause knob
 
-- **mechanism:** check_dispatch_pause (run-gates.sh:848) can already hold a bar's next leg while a process start costs over N times this clone's floor. It releases when nothing is running, or at the first leg to finish after 300 s, so it cannot deadlock.
+- **mechanism:** check_dispatch_pause (tools/run-gates/run-gates.sh@5231a691:848) can already hold a bar's next leg while a process start costs over N times this clone's floor. It releases when nothing is running, or at the first leg to finish after 300 s, so it cannot deadlock.
 - **files:** tools/run-gates/gate-profiles.txt
 - **losing test:** The A/B owed by TOOL-aSparedSpawn-30: six bars, which the owner runs or authorises.
 - **result:** NOT RUN, and owned elsewhere. Every row ships spawnpause=0, and all 82 run records I read show 0.
