@@ -2,7 +2,7 @@
 slug: dRedeemedHarness
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-23
-ids: TOOL-dRedeemedHarness-1
+ids: TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11
 status: OPEN
 authorized-by: slug
 asks: TOOL-aBriskPreflight-16..17 TOOL-aLevelledCopy-20..23 TOOL-aMeasuredDrag-13 TOOL-aPairedSlots-19..20 TOOL-aPrimedIndex-14..15 TOOL-dCalibratedLens-54..55 TOOL-dGroundRules-102..107 TOOL-dHomedResolver-6..7 TOOL-dTrackedAtlas-15..17 TOOL-dTrueNorth-104 TOOL-dTrueNorth-106 TOOL-dWitnessedBar-1000
@@ -27,7 +27,7 @@ TOOL-dHomedResolver-6 TOOL-dHomedResolver-7 TOOL-dTrackedAtlas-15 TOOL-dTrackedA
 ## Build-level rules
 - Scaffolded from the `asks:` key above; the owner's commit of this folder IS the authorization a run asserts.
 - This README carries no grant key, so it grants nothing that a spec does not.
-- **Triage (M2)**: every suite is OWN code; the causes C1-C8 and the asks per suite are `prompts/2026-12-23-prompt-TOOL-dRedeemedHarness-1-brief.md`.
+- **Triage (M2)**: every suite is OWN code; the causes C1-C8 and the asks per suite are `prompts/2026-12-23-prompt-TOOL-dRedeemedHarness-1-brief.md`, and C9-C12, split out of C8 at the run's start, are `prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md`.
 - **Classification (M2)**: every unit below is MISSING at open, specced by the spec-writer role and built by the builder role.
 - Every unit edits a shipped kit (unattended, workflows), so each is Tier-2.
 - No spec audit: none is declared, and a run may not opt itself in.
@@ -48,18 +48,22 @@ TOOL-dHomedResolver-6 TOOL-dHomedResolver-7 TOOL-dTrackedAtlas-15 TOOL-dTrackedA
 | 4 | `TOOL-dRedeemedHarness-4` | the run-log writer's census arms agree with the driver's exit sites and execs (C5) |
 | 5 | `TOOL-dRedeemedHarness-5` | the pass-tree merge fixture merges a conflicting pass and leaves a clean tree (C6) |
 | 6 | `TOOL-dRedeemedHarness-6` | the build harness's prompts carry the scratch clauses and the dead-writer report its suite grades (C7) |
-| 7 | `TOOL-dRedeemedHarness-7` | the driver suite's own residue: the shard 8/8 eval syntax error and the arms whose expected text moved (C8) |
+| 7 | `TOOL-dRedeemedHarness-7` | the driver suite's residue: every arm that lifts driver text or sources one function, and every arm whose expected text moved, reads the driver as it is (C8) |
+| 8 | `TOOL-dRedeemedHarness-8` | the driver suite's claim, lease and mail fixtures bind their writer's session, so the record door judges the write the arm means (C9) |
+| 9 | `TOOL-dRedeemedHarness-9` | a fixture spec meant READY carries a resolved section 8, so `--dispatch` reaches the refusal its arm names (C10) |
+| 10 | `TOOL-dRedeemedHarness-10` | the gates-green arms' stub bar and policy answer what the close now reads: verdict policy, attribution route, the pre-push decision (C11) |
+| 11 | `TOOL-dRedeemedHarness-11` | the settle arms' fixture gives the content predicate a landing it can decide (C12) |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
 **Build status:** OPEN · 0 unit(s) · node d · opened 2026-12-23 · streams tooling
-ids TOOL-dRedeemedHarness-1
+ids TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11
 
 <!-- gen:build-units -->
 *No spec under this build carries a status header; the status above is declared in the front matter.*
 <!-- /gen:build-units -->
 
-Records: 1 bound to this build, across 1 record folder(s).
+Records: 2 bound to this build, across 1 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -83,6 +87,6 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | run state | `RUN.md` |
-| briefs | `2026-12-23-prompt-TOOL-dRedeemedHarness-1-brief.md` |
+| briefs | `2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md`, `2026-12-23-prompt-TOOL-dRedeemedHarness-1-brief.md` |
 | card ref | `refs/gov/builds/dRedeemedHarness/card` |
 <!-- /gen:build-routes -->

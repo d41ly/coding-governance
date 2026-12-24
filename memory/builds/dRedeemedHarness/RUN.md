@@ -32,3 +32,11 @@ anchor-ref: refs/heads/main
 base: ecaffd7ab0f6f4b01e22275fc01065fc13c91bee
 
 ## Parked
+
+2026-12-24T19:35:45Z rescope · item add TOOL-dRedeemedHarness-8 · reason the driver suite's claim, lease and mail arms fail at the record door on a session no fixture bound; one mechanism of its own, split from unit 7
+
+2026-12-24T19:35:46Z rescope · item add TOOL-dRedeemedHarness-9 · reason a fixture spec with no section 8 grades FORKED and --dispatch now holds it; one mechanism of its own, split from unit 7
+
+2026-12-24T19:35:48Z rescope · item add TOOL-dRedeemedHarness-10 · reason the gates-green arms' stub no longer answers what the close reads; one mechanism of its own, split from unit 7
+
+2026-12-24T19:35:50Z rescope · item add TOOL-dRedeemedHarness-11 · reason the settle arms stop at check 103's content predicate; one mechanism of its own, split from unit 7
