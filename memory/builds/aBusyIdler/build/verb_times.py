@@ -11,6 +11,7 @@ import statistics
 
 
 def read_calls(path):
+    """Each driver call of the log as one merged row, its start and end joined on `n`."""
     calls = {}
     with open(path, encoding="utf-8", errors="replace") as handle:
         for line in handle:
@@ -22,6 +23,7 @@ def read_calls(path):
 
 
 def main():
+    """Print the count and the median, p90, maximum and total wall time per verb."""
     parser = argparse.ArgumentParser()
     parser.add_argument("log")
     parser.add_argument("--slug")

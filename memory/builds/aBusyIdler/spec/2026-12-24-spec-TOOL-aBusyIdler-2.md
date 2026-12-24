@@ -14,6 +14,8 @@
 | [2026-12-23-prompt-TOOL-aBusyIdler-2-2-researcher.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-2-2-researcher.md) | log | — |
 | [2026-12-24-prompt-TOOL-aBusyIdler-2-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-2-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aBusyIdler-2-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-2-2-spec-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aBusyIdler-2-3-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-2-3-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aBusyIdler-2-4-builder.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-2-4-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 

@@ -63,7 +63,7 @@ ids TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL
 | [TOOL-aBusyIdler-2 — the policy reader keeps each successful read for the life of its process](spec/2026-12-24-spec-TOOL-aBusyIdler-2.md) | 4 | 1 | INPROGRESS | rev-3 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 25 bound to this build, across 3 record folder(s).
+Records: 27 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -94,7 +94,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-aBusyIdler-4-4-spec-writer.md`, `2026-12-24-prompt-TOOL-aBusyIdler-4-3-prompt-writer.md` and 17 more under prompts/ |
+| briefs | `2026-12-24-prompt-TOOL-aBusyIdler-4-4-spec-writer.md`, `2026-12-24-prompt-TOOL-aBusyIdler-4-3-prompt-writer.md` and 19 more under prompts/ |
 | research | `2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md`, `2026-12-23-build-TOOL-aBusyIdler-5-research-merges-and-load.md` and 3 more under build/ |
 | logs | `2026-12-24-build-TOOL-aBusyIdler-2-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aBusyIdler/card` |
