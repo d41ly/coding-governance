@@ -44,4 +44,4 @@
 - SEV · TOOL-dFurnishedOrders-74 · MED · a held question names a turn the owner never took, and a run can wait on it
 - KEEP · TOOL-dFurnishedOrders-74 · carried open past its build's close: found while the closing review's units were registered, and the reader is the runlog kit's, which no unit after the review touches
 - SEV · TOOL-dFurnishedOrders-75 · MED · no bar runs a held suite, so nobody is told, and a new failure in one of the three reads as the old one
-- KEEP · TOOL-dFurnishedOrders-75 · carried open past its build's close: the three suites failed the same way at this run's base, so no unit of this build broke them
+- WONTDO · TOOL-dFurnishedOrders-75 · a duplicate: the daily held job had filed all three, as TOOL-aHomedAnchor-8, TOOL-aCarriedStop-6 and TOOL-dQuietDisk-45, which stay live; its severity row says nobody is told, and that is wrong
