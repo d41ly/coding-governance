@@ -6165,6 +6165,8 @@ def check_retired_args_step(tmp: pathlib.Path,
     The failing case: the replaced lines of `target_context` put back.
     TOOL-dFurnishedOrders-60 AC14: a deploy key read as a table or an array and holding another shape is refused by name
     at the load, and the five keys, each in its own shape, load. The failing case: the call taken out of `load_deploy`.
+    TOOL-dFurnishedOrders-61 AC10: so is a `[[decline]]` field of the wrong shape, by its row and its name, and a row
+    of well-formed fields loads. The failing case: the field tests taken out of `check_deploy_shapes`.
     WHAT IT DOES NOT CHECK: a call the target does not track, or the walk over gov's own tree."""
     shipped = step_py
     command ="gotchas.py --for-diff HEAD~1..HEAD"
@@ -6538,6 +6540,19 @@ def check_retired_args_step(tmp: pathlib.Path,
     said = read_load('inert = ["x"]\n[gate_runner]\nkind = "none"\n[policy]\n[charter]\n[[decline]]\nkit = "x"\n')
     check("[dFO-60 AC14] a descriptor holding all five keys, each in its own shape, loads",
           said == "loaded charter decline gate_runner inert policy", said)
+    for body, key in (('kit = ["a"]\n', "kit' is not a string"), ('dest = ["a"]\n', "dest' is not a string"),
+                      ("why = 5\n", "why' is not a string"), ("taken_as = 5\n", "taken_as' is not a string"),
+                      ("consumed_into = 5\n", "consumed_into' is not a string"),
+                      ('discharge = "x"\n', "discharge' is not a table")):
+        for i, before in ((1, ""), (2, '[[decline]]\nkit = "a"\n')):
+            said = read_load(f"{before}[[decline]]\n{body}")
+            check(f"[dFO-61 AC10] row {i} of a deploy descriptor's `decline` holding {body!r} is refused at the load, "
+                  "naming the file, the row and the field",
+                  f"{descriptor.as_posix()}: 'decline[{i}].{key}" in said, said)
+    said = read_load('[[decline]]\nkit = "a"\ndest = "b"\nwhy = "c"\ntaken_as = "d"\nconsumed_into = "e"\n'
+                     'discharge = { command = ["true"] }\n')
+    check("[dFO-61 AC10] a `[[decline]]` row holding every field, each in its own shape, loads",
+          said == "loaded decline", said)
     write_tracked(".governance/deploy.toml", "[kit.memory-recall]\nwith_hook = true\n")
     w = run_step("witness", "checklist")
     check("[dFO-52 AC8] an opt-in key written as a boolean, which no token of the entry names, moves nothing",

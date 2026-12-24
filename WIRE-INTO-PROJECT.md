@@ -23,9 +23,10 @@ ownership, tier policy, which optional kits to adopt). Keep it tight — this is
 
 **Definitions:** `<gov>` = the `coding-governance` checkout (the repo this file lives in); `<project>` =
 the target repo root. `<prefix>` = the one directory a tree keeps its kits in: under `<project>` it
-is the one you choose, once, for every kit (empty for a root install), and the `prefix` key of
-`govkit`'s `deploy.toml` takes the same value; under `<gov>` it is whatever gov's checkout uses
-(`ls <gov>`). Commands are bash (git-bash on Windows). If `<gov>` is unknown, ask.
+is the one you choose, once, for every kit (empty for a root install); under `<gov>` it is whatever
+gov's checkout uses (`ls <gov>`). The `prefix` key of `govkit`'s `deploy.toml` names it for a prefixed
+install. An empty or absent `prefix` there means `tools`, so `deploy.toml` cannot express a root install.
+Commands are bash (git-bash on Windows). If `<gov>` is unknown, ask.
 
 ---
 

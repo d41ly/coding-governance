@@ -1662,7 +1662,11 @@ def check_deploy_shapes(deploy: dict, path: pathlib.Path) -> None:
     never whatever iterates, so `inert = "x"` is refused rather than read as one-letter ids.
 
     IT DOES NOT CHECK `prefix`, `kit`, `answers`, `kits` or `own`, each refused where a verb first reads
-    it, nor any key inside a table or a `[[decline]]` row.
+    it, nor any key inside a table.
+
+    TOOL-dFurnishedOrders-61 S13: each field of a `[[decline]]` row that is present is graded too, since
+    `apply` runs over a row it never reads. A field that is absent, or a value that names nothing, is
+    `decline_findings`' to report.
     """
     for key in ("gate_runner", "policy", "charter"):
         if not isinstance(deploy.get(key, {}), dict):
@@ -1675,6 +1679,12 @@ def check_deploy_shapes(deploy: dict, path: pathlib.Path) -> None:
         if not isinstance(row, dict):
             raise Refusal(f"{path.as_posix()}: 'decline[{i}]' is not a table. "
                           f"Write each declined file as its own `[[decline]]` table, or remove the row")
+        for field in ("kit", "dest", "why", "taken_as", "consumed_into"):
+            if not isinstance(row.get(field, ""), str):
+                raise Refusal(f"{path.as_posix()}: 'decline[{i}].{field}' is not a string. Quote it or remove the key")
+        if not isinstance(row.get("discharge", {}), dict):
+            raise Refusal(f"{path.as_posix()}: 'decline[{i}].discharge' is not a table. "
+                          f"Write `discharge = {{ command = [...] }}` or remove the key")
 
 
 def load_deploy(target: pathlib.Path) -> dict:
