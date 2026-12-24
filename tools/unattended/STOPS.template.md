@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.156 -->
+<!-- gov:kit unattended@1.158 -->
 [memory/guides/UNATTENDED-STOPS.md · Level 3 · Binding for an unattended run that stops without finishing; yields to levels 0 to 2]
 # The unattended stop contract — HELD, the hold codes and the lease
 
@@ -728,6 +728,21 @@ beside the bar's attribution.
   `--hold` with that code, condition and reason and `--reaped`. It refuses a dirty tree otherwise.
 - **Any other blocking red, or a moved tree:** UNMET with the attribution lines. That red is the
   run's, and so is every red on a bar whose diff edited its own grader (KF3).
+
+**A red that contention alone blocked is counted, and the count ends.** Such a bar, blocked only by legs
+that flaked or found no quiet host, is a lap (`TOOL-dMendedMail-15`). After one the record holds
+`gate-laps: <state> <n> <run id>@<base>/<restarts> · <leg> · <leg>`, the state the build's newest product
+commit and the base the newest commit of the default branch that HEAD held. Before each bar the item runs
+the run-gates kit's `verdict_flow.py laps`, which reads the limit, `flow.route-backs`, at R and prints
+`laps  <n> of <limit>  <state>`, then one `restart  <k> of <limit>  <leg>  <what changed>` line per leg
+where a merged grader change restarted a spent count. Once the laps pass the limit no bar starts: the item
+is UNMET, names the legs and files one HIGH ask per leg, `contention laps spent: leg <leg>`. A count that
+does not read starts no bar either. A records commit or a merge prepared again leaves the count as it was.
+Past the limit these are the ways out: a commit on the run's branch outside the memory root, which starts a
+new count; a change on the default branch, merged in, to the grader of every leg named, which starts a new
+count at most `flow.route-backs` times; the owner raising `flow.route-backs` on the default branch; or the
+run's own abort. A leg's grader is its manifest row, the directory of a script it runs, and each root file
+that script names: a fix merged from the default branch outside them starts no new count.
 
 **Every red that passes gets an owner on the record, and its age escalates it.** Once `ASKS_CMD` is
 declared, the item files one ask per red reading `pass`, an ENVIRONMENT one excepted because no commit at R

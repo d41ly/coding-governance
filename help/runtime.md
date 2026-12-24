@@ -2496,6 +2496,14 @@ no fleet row gets no `--node`, and its sessionless write is refused `no-session`
 that unsets its session id writes as the node writer, for this node's records and the hosted run's session only,
 the reach the claim table's `mine` row already grants the tick.
 
+Mail needs one thing more: a sender declared by name. The tick sets `GOV_MAIL_SENDER=node` on each process it
+starts that posts mail, which are the owner-item decision, the waits sweep, the `restarts` item and the
+supervisor, and the driver then posts as your node. A post with neither a session id nor that declaration prints
+`mail — not written: no session id` and exits 2, and a session id always wins over the declaration. To tell the
+two apart, read the `ref` column of `unattended.sh --mail read <who>`: a ref ending in `/absent`, such as
+`refs/gov/mail/dFoo/a/absent`, is the node's, its record reading `from-session: absent`; any other ending is the
+session that wrote it. The tick never passes the declaration to a session it resumes.
+
 **Closing a build's leases: `--quiesce`, then `--unlease`.** `unattended.sh --quiesce <slug>` is the build-lease
 holder's wait before a close: it asks each live unit lease's holder to stop, waits for each answer or the act
 ceiling, and writes one `quiesce` record naming the unit leases it judged. It exits 3 while any holder is still

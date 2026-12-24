@@ -304,6 +304,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | widen | `2026-12-01-build-TOOL-dBoundRoles-111-widen-59.md`, `2026-11-30-build-TOOL-dBoundRoles-96-widen-58.md` and 58 more under build/ |
 | research | `2026-10-26-build-TOOL-dBoundRoles-65-round7-fix-return.md`, `2026-10-26-build-TOOL-dBoundRoles-64-round6-fix-return.md` and 14 more under build/ |
 | logs | `2026-11-29-build-TOOL-dBoundRoles-96-3-main-loop-state.md`, `2026-11-29-build-TOOL-dBoundRoles-1-runlog-062906ff.md` and 111 more under build/ |
-| open asks | `BACKLOG.md`, 22 open |
+| open asks | `BACKLOG.md`, 14 open |
 | card ref | `refs/gov/builds/dBoundRoles/card` |
 <!-- /gen:build-routes -->

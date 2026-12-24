@@ -2,7 +2,7 @@
 """Build the retrieval document sets from the tracked corpus under ``$MEMORY_ROOT``.
 
 Ported from adopter ic ``scripts/recall/extract.py`` at 5318064 (file last changed 958bd35c3; fd6274d
-is that revision's tip and never touched this file). The fork is SEVEN constructs wide, so a future
+is that revision's tip and never touched this file). The fork is EIGHT constructs wide, so a future
 re-pull is a three-way merge rather than archaeology: (1) ``FAMILIES``; (2) BOTH halves of the
 session era inside ``ERAS`` -- the node-tag class, and the trailing ``[a-z]*`` that keys this
 corpus's ratified correction-id form (``TOOL-aDrainedSluice-<n>b``), which upstream never mints and
@@ -15,8 +15,10 @@ the kit's "writes nothing inside your worktree" property on this file and a re-p
 silence -- the .pyc lands next to the source, inside the adopter's tree, and ``git status`` is
 clean anyway because ``__pycache__/`` is a near-universal ignore rule; (7) the supersession
 derivation, ``extract_supersessions`` and ``derive_supersession_map`` beside ``extract_records``
-and the ``superseded`` report line (TOOL-aGraftedHelix-4). Everything else is upstream's, byte for
-byte.
+and the ``superseded`` report line (TOOL-aGraftedHelix-4); (8) the batched blob read under
+``--rev``: ``read`` asks the memory-tree kit's ``history_store.BatchReader``, one held-open
+``git cat-file --batch`` process that ``main`` builds and ends, where upstream spawned one
+``git show`` per file (TOOL-dPinnedCorpus-1). Everything else is upstream's, byte for byte.
 
 Rebuilt instrument for the upstream recall measurement. The original harness lived in a session
 scratchpad and was lost with the session, which made every number it produced unfalsifiable. This
@@ -37,7 +39,8 @@ from the conf beside THIS kit, so run it inside the repo you are extracting.
 
 Writes ``spine.jsonl``, ``records.jsonl``, ``chunks.jsonl``, ``anchors.json`` and
 ``orphan-ids.txt``.
-Reading at a git rev (rather than the worktree) keeps a measurement reproducible against a sha.
+Reading at a git rev (rather than the worktree) keeps a measurement reproducible against a sha, and
+its blobs come through one ``git cat-file --batch`` process rather than one ``git show`` per file.
 
 THE GRAMMAR IS THE MEMORY-TREE KIT'S since PLAY-dOrderedCharter-18: the eras, ``Grammar``,
 ``grammar_for``, ``anchor_at``, the corpus walk and the four record readers check 27 imports live
@@ -271,12 +274,15 @@ def extract_declarations(path: str, text: str) -> list[dict]:
     return out
 
 
-def read(repo: pathlib.Path, path: str, rev: str | None) -> str:
+def read(repo: pathlib.Path, path: str, rev: str | None, reader) -> str:
+    # Under a rev the blob comes from `reader`, the one held-open `cat-file --batch` process `main`
+    # builds, decoded as `id_grammar.git`'s text mode decodes `git show`: strict UTF-8, then CRLF and
+    # then a lone CR to LF, in that order. A `missing` reply is where `git show` exits non-zero.
     if rev:
-        try:
-            return git(repo, "show", f"{rev}:{path}")
-        except subprocess.CalledProcessError:
+        raw = reader.read(f"{rev}:{path}")
+        if raw is None:
             return ""
+        return raw.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
     try:
         return (repo / path).read_text(encoding="utf-8", errors="replace")
     except OSError:
@@ -510,6 +516,19 @@ def main() -> int:
     if "--aliases" in sys.argv:
         asrc = sys.argv[sys.argv.index("--aliases") + 1]
 
+    # Imported HERE, never at module level: `query.py` imports this module and never calls `main`, so
+    # its served path gains no import, and a memory-tree kit that predates `BatchReader` is refused
+    # only on `--rev`, before the alias load and the corpus scan.
+    reader = None
+    if rev:
+        try:
+            from history_store import BatchReader  # the memory-tree kit's, on sys.path as _GRAMMAR_KIT
+        except ImportError:
+            print("extract.py: --rev reads blobs through history_store.BatchReader of the memory-tree "
+                  "kit, absent from " + _GRAMMAR_KIT + "; update that kit", file=sys.stderr)
+            return 1
+        reader = BatchReader(repo)
+
     # BEFORE the corpus scan: a refusal a caller waits 4.5 s for is one they will route around.
     try:
         by_id, alias_src, alias_digest = load_aliases(asrc, repo, rev)
@@ -523,26 +542,30 @@ def main() -> int:
     cited: set[str] = set()
     sup_edges: list[tuple[str, str, str, str]] = []
 
-    for path in files:
-        text = read(repo, path, rev)
-        if not text:
-            continue
-        cited.update(ID_RE.findall(text))
-        recs = extract_records(path, text)
-        for d in recs:
-            records.append(d)
-            anchors[d["id"]].append(path)
-        sup_edges += extract_supersessions(path, text, recs)
-        chunks.extend(extract_chunks(path, text, chunk_max, overlap))
+    try:
+        for path in files:
+            text = read(repo, path, rev, reader)
+            if not text:
+                continue
+            cited.update(ID_RE.findall(text))
+            recs = extract_records(path, text)
+            for d in recs:
+                records.append(d)
+                anchors[d["id"]].append(path)
+            sup_edges += extract_supersessions(path, text, recs)
+            chunks.extend(extract_chunks(path, text, chunk_max, overlap))
 
-    # The DECLARED extra sources. Chunks only, and separate from the loop above because these are
-    # not markdown: a conf swept as prose would put shell syntax and section banners into
-    # retrieval, where the unit of value is the declaration plus its justification.
-    for path in resolve_declared_sources(repo, rev):
-        text = read(repo, path, rev)
-        if not text:
-            continue
-        chunks.extend(extract_declarations(path, text))
+        # The DECLARED extra sources. Chunks only, and separate from the loop above because these
+        # are not markdown: a conf swept as prose would put shell syntax and section banners into
+        # retrieval, where the unit of value is the declaration plus its justification.
+        for path in resolve_declared_sources(repo, rev):
+            text = read(repo, path, rev, reader)
+            if not text:
+                continue
+            chunks.extend(extract_declarations(path, text))
+    finally:
+        if reader is not None:
+            reader.remove()
 
     # COPIES, and BEFORE the join: spine is a filter over the same dict objects and `dump()` writes
     # every key, so a join applied first would silently alias 2 505 of spine's 2 959 documents --
