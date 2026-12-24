@@ -16,6 +16,7 @@
 | [2026-12-23-build-TOOL-aNarrowedTick-2-research-login-stop.md](../build/2026-12-23-build-TOOL-aNarrowedTick-2-research-login-stop.md) | research | — |
 | [2026-12-23-build-TOOL-aNarrowedTick-2-widen-1.md](../build/2026-12-23-build-TOOL-aNarrowedTick-2-widen-1.md) | widen | — |
 | [2026-12-23-build-TOOL-aNarrowedTick-2-widen-2.md](../build/2026-12-23-build-TOOL-aNarrowedTick-2-widen-2.md) | widen | — |
+| [2026-12-24-build-TOOL-aNarrowedTick-2-red-fix-1.md](../build/2026-12-24-build-TOOL-aNarrowedTick-2-red-fix-1.md) | red-fix | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-1-brief.md) | research | TOOL-aNarrowedTick-1 |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-2-10-builder.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-2-10-builder.md) | log | — |

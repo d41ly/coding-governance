@@ -228,7 +228,6 @@ Cite ids, never line numbers.
 | [TOOL-aNamedWedge-3](../builds/aNamedWedge/BACKLOG.md) | OPEN | HIGH | — | 2026-12-16 | A PLACED BUILD DEADLOCKS ITS OWN SESSION ONCE A ROUTE IS APPENDED.… |
 | [TOOL-aNamedWedge-4](../builds/aNamedWedge/BACKLOG.md) | OPEN | MED | — | 2026-12-16 | THE AWK-LISTING SCALAR PARSER IS AN OPEN GRAMMAR. Three review rounds… |
 | [TOOL-aNarrowedTick-3](../builds/aNarrowedTick/BACKLOG.md) | OPEN | MED | — | 2026-12-23 | A SCOPED START STILL TAKES ABOUT A MINUTE ON A LOADED NODE. run.py… |
-| [TOOL-aNarrowedTick-4](../builds/aNarrowedTick/BACKLOG.md) | OPEN | HIGH | — | 2026-12-23 | THE TICK OWN RAISES CARRY NO SESSION ID. resume-tick.sh runs… |
 | [TOOL-aNarrowedTick-5](../builds/aNarrowedTick/BACKLOG.md) | OPEN | LOW | — | 2026-12-23 | THE FLEET TAG IS READ FROM THE WORKING FOLDER FIRST. resolve_fleet_tag… |
 | [TOOL-aNarrowedTick-6](../builds/aNarrowedTick/BACKLOG.md) | OPEN | MED | — | 2026-12-23 | THE DRIVER PRINTS THE REMOTE URL WITH ITS CREDENTIAL. A failed fetch… |
 | [TOOL-aNarrowedTick-7](../builds/aNarrowedTick/BACKLOG.md) | OPEN | MED | — | 2026-12-23 | THE OWNER FIXTURES CANNOT HOLD THEIR CEILING ON A LOADED NODE. The five… |

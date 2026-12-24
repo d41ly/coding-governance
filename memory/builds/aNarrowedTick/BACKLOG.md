@@ -10,7 +10,7 @@
 ## Dispositions
 - KEEP · TOOL-aNarrowedTick-3 · carried open past this build's close: it stands outside the two asks this build answers
 - SEV · TOOL-aNarrowedTick-3 · MED · the owner waits, and no wrong build is started
-- KEEP · TOOL-aNarrowedTick-4 · carried open past this build's close: it stands outside the two asks this build answers
+- CLOSED · TOOL-aNarrowedTick-4 · by TOOL-dMendedMail-9 · the tick hands GOV_MAIL_SENDER=node to the restarts raise and to the decide pass, so both post with no session id; its AC4 and AC5 observe the two
 - SEV · TOOL-aNarrowedTick-4 · HIGH · a build that spent its restarts tells no owner
 - KEEP · TOOL-aNarrowedTick-5 · carried open past this build's close: it stands outside the two asks this build answers
 - SEV · TOOL-aNarrowedTick-5 · LOW · both checkouts normally hold one registry
