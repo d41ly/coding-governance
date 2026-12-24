@@ -43,7 +43,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 2 unit(s) · node d · opened 2026-12-24 · streams tooling
+**Build status:** SPECCED · 3 unit(s) · node d · opened 2026-12-24 · streams tooling
 ids TOOL-dFullSatchel-1 TOOL-dFullSatchel-2 TOOL-dFullSatchel-3
 
 <!-- gen:build-units -->
@@ -51,15 +51,16 @@ ids TOOL-dFullSatchel-1 TOOL-dFullSatchel-2 TOOL-dFullSatchel-3
 |---|---|---|---|---|---|
 | [TOOL-dFullSatchel-1 — each fixture's copy of the policy kit is taken by pattern](spec/2026-12-24-spec-TOOL-dFullSatchel-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-24 |
 | [TOOL-dFullSatchel-2 — an arm of the policy check reds a list naming the reader and only some of the modules it imports](spec/2026-12-24-spec-TOOL-dFullSatchel-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-24 |
+| [TOOL-dFullSatchel-3 — the copy-list arm reads no comment as a list, leaves an installed kit's files alone, and each copy is checked](spec/2026-12-24-spec-TOOL-dFullSatchel-3.md) | 3 | 2 | SPECCED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
 Records: 14 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-dFullSatchel-1 TOOL-dFullSatchel-2.
+Ids no `spec-audit` record has ever named: TOOL-dFullSatchel-1 TOOL-dFullSatchel-2 TOOL-dFullSatchel-3.
 
-Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -68,6 +69,7 @@ Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry
 |---|---|---|
 | 1 | `TOOL-dFullSatchel-1` | no |
 | 2 | `TOOL-dFullSatchel-2` | no |
+| 3 | `TOOL-dFullSatchel-3` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
