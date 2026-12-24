@@ -875,6 +875,15 @@ read; a duplication, a process substitution, a comparison in `[[ ]]` or `(( ))` 
 no target. The tool's name says whether the command is PowerShell, where the last two are redirects and
 the inside of a block is read as a command of its own, the block standing for no word of the command that
 holds it (`TOOL-dBoundRoles-93`): `{cp a q}` writes `q` and never a brace, while `${d}/x` and `@{}` stay whole.
+The command is read in one left-to-right walk in the tool's own order, `readCommandWalk`
+(`TOOL-dMendedShelf-1`), so a comment, an escape and a here-string are read before quotes pair: an
+apostrophe in a `#` or `<# #>` comment, a Bash `\'`, a PowerShell backtick, a `@' '@` here-string and an
+arithmetic `(( 1<<k ))` hide no later write, an escaped quote opens none, and a heredoc opens only outside
+quotes, comments and an arithmetic span; a Bash `$'` run is ANSI-C quoting, so its `\'` closes nothing.
+A `$( )` or backtick pair inside a `"` run is read by the same walk to its own closer, so a heredoc, a
+comment, a here-string or an escape inside `x="$(cat <<EOF ...)"` hides no later write either; where
+such a substitution is left open, a role agent's call is refused, since the walk cannot read where it ends.
+PowerShell's own rules are a backtick escape and a doubled quote.
 It reads, beside the shapes the write-target guard below always read:
 
 - the file operands of `sed -i` and `sed --in-place`, and of `perl -i`;

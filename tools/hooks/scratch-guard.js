@@ -205,7 +205,12 @@
  * (checkRoutedEntry, the matcher the product class reads); a `none` allowance admits no repository
  * write. No transcript, no readable first record or no block holds the write to its class alone,
  * with one witness line. `checkShellWrites` is the predicate and its comment is the ONE evaluation
- * order; a throw refuses a role agent, and the main loop is never judged by it. WHAT STILL ESCAPES:
+ * order; a throw refuses a role agent, and the main loop is never judged by it. The scan reads the
+ * view of readCommandWalk, the one left-to-right reading in the tool's own order (TOOL-dMendedShelf-1):
+ * a comment, an escape and a here-string are read where they stand, before quotes pair, so a comment's
+ * apostrophe, `\'`, a PowerShell backtick, `<# #>` or `@' '@`, and an arithmetic `1<<k` hide no later
+ * write; a Bash `$( )` or backtick pair inside a `"` run is read by the same walk to its closer, so a
+ * heredoc there hides none either, and one left open fails closed for a role agent. WHAT STILL ESCAPES:
  * a write from inside a script file the command runs; a target computed at run time (a variable,
  * `os.path.join`, a template literal); a heredoc fed to an interpreter the list does not name; a
  * `sed`, `perl`, `git` or interpreter that does not head its simple command (`xargs sed -i`,
@@ -280,10 +285,10 @@
 // The one module-wide `path`: loadMessages, a byte copy of run-lease.js's, reads it at the top level.
 const path = require('path')
 
-const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.64 — ships inside the hooks kit entry
+const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.65 — ships inside the hooks kit entry
 // TOOL-dBoundRoles-25 S8: the hooks kit's version, which the retired hook file carried until TOOL-dBoundRoles-25; the kit keeps its
 // registry id `agent-cap` (§8 F5), and its `version_from` reads this constant.
-const KIT_AGENT_CAP_VERSION = '1.64' // gov:kit agent-cap@1.64 — engine identity (this file is deployed verbatim; the constant is the deployer's version marker)
+const KIT_AGENT_CAP_VERSION = '1.65' // gov:kit agent-cap@1.65 — engine identity (this file is deployed verbatim; the constant is the deployer's version marker)
 
 const TOOLS = ['Bash', 'PowerShell']
 const MAX_FINDINGS = 6
@@ -395,6 +400,154 @@ function checkUnderRoot(pathC, rootC) {
   return pathC === rootC || pathC.startsWith(rootC + '/')
 }
 
+/** A Bash heredoc opener at the walk's index: its `-`, its delimiter's quote and its tag. */
+const HEREDOC_OPENER = /<<(-?)[ \t]*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\2/y
+
+/**
+ * THE ONE LEFT-TO-RIGHT READING of <cmd> (TOOL-dMendedShelf-1): `{ view, bodies }`. One index moves
+ * over the text, and at each place outside a quote the first rule of the tool's table that matches
+ * is applied, so a comment, an escape and a here-string are read where they stand, before quotes pair.
+ * Every consumed run is blanked to spaces of its own length, so offsets line up with the original.
+ * Bash, and every tool but PowerShell: a `\` escapes the next character; a `'` run ends at the next
+ * `'`, and a `$'` run at the next `'` no `\` escapes; a `"` run at the next `"` no `\` escapes; a `#` at a word start (the start, or after
+ * whitespace or one of `;&|()<>`) is a comment to the end of the line; a `<<<` is a here-string; a
+ * `<<` or `<<-` then a tag opens a heredoc whose body starts at the next unquoted newline, several
+ * openers on one line taking their bodies in turn; and a `((` or `$((` is an arithmetic span to its
+ * balancing `))`, where `<<` is a shift and `#` no comment. PowerShell: a backtick escapes the next
+ * character and one before a newline is blanked with it; a `'` run ends at a `'` not doubled; a `"`
+ * run at a `"` not doubled and not after a backtick; a `#` at a word start is a comment to the end of
+ * the line, a `<#` one to the next `#>`; and a `@'` or `@"` ending its line opens a here-string whose
+ * body runs to a line opening `'@` or `"@`. A quote, a block comment or a here-string left open takes
+ * the rest. An escaped quote reads as `_` in the view, so no later reader pairs it either.
+ * A Bash `$(` or backtick inside a `"` run is read by the same walk to its own closer, so a heredoc,
+ * a comment, a here-string and an escape inside it are read as bash reads them, and a `"` they hold
+ * closes nothing outside (TOOL-dMendedShelf-1, the closing review's B1). The whole run is still
+ * blanked, and a heredoc opened inside one is no entry of `bodies`. `unread` is true when such a
+ * substitution, or the `"` run holding one, is left open at the end of the text: the walk could not
+ * read where it ends, and checkShellWrites fails closed on it for a role agent.
+ */
+function readCommandWalk(cmd, tool) {
+  const ps = tool === 'PowerShell'
+  const v = cmd.split('')
+  const bodies = []
+  let unread = false
+  const buildBlankedRun = (from, to) => { for (let k = from; k < to; k++) v[k] = ' ' }
+  const readLineEnd = (k) => { const e = cmd.indexOf('\n', k); return e === -1 ? cmd.length : e }
+  const checkWordStart = (k) => k === 0 || /[\s;&|()<>]/.test(cmd[k - 1])
+  // readSpan <from> <stop> — walks from <from>; <stop> '' to the end, `)` or a backtick to the closer of
+  // a substitution inside a `"` run, whose index it returns, cmd.length when there is none
+  const readSpan = (from, stop) => {
+    const pending = []
+    let arith = -1
+    let escapedTo = -1
+    let depth = 0
+    let i = from
+    while (i < cmd.length) {
+      const ch = cmd[i]
+      if (ch === '\n' && pending.length) {
+        let start = i
+        let resume = i + 1
+        for (const h of pending) {
+          if (start === -1) break
+          const end = cmd.slice(start).search(new RegExp('\\n[ \\t]*' + h.tag + '[ \\t]*(?:\\n|$)'))
+          const to = end === -1 ? cmd.length : start + end
+          if (!stop) bodies.push({ open: h.open, from: start + 1, to, quoted: h.quoted })
+          buildBlankedRun(start + 1, to)
+          resume = to
+          start = to >= cmd.length ? -1 : cmd.indexOf('\n', to + 1)
+        }
+        pending.length = 0
+        i = Math.max(resume, i + 1)
+        continue
+      }
+      if (ch === (ps ? '`' : '\\')) {
+        const nl = ps && /^`\r?\n/.exec(cmd.slice(i, i + 3))
+        if (nl) buildBlankedRun(i, i + nl[0].length)
+        else if (cmd[i + 1] === "'" || cmd[i + 1] === '"') v[i + 1] = '_'
+        i += nl ? nl[0].length : 2
+        escapedTo = i
+        continue
+      }
+      if (stop === '`' && ch === '`') return i
+      if (ch === "'" || ch === '"') {
+        // a Bash `$'` run is ANSI-C quoting, where a `\` escapes inside, a `\'` among them
+        const ansi = !ps && ch === "'" && cmd[i - 1] === '$' && escapedTo !== i
+        let held = false
+        let j = i + 1
+        while (j < cmd.length) {
+          if (ps && ch === '"' && cmd[j] === '`') j += 2
+          else if (!ps && (ch === '"' || ansi) && cmd[j] === '\\') j += 2
+          else if (!ps && ch === '"' && cmd.startsWith('$(', j) && cmd[j + 2] !== '(') { held = true; j = readSpan(j + 2, ')') + 1 }
+          else if (!ps && ch === '"' && cmd[j] === '`') { held = true; j = readSpan(j + 1, '`') + 1 }
+          else if (cmd[j] !== ch) j++
+          else if (ps && cmd[j + 1] === ch) j += 2
+          else break
+        }
+        if (held && j >= cmd.length) unread = true
+        const close = Math.min(j, cmd.length)
+        buildBlankedRun(i + 1, close)
+        i = close + 1
+        continue
+      }
+      if (ps) {
+        if (ch === '<' && cmd[i + 1] === '#') {
+          const e = cmd.indexOf('#>', i + 2)
+          const to = e === -1 ? cmd.length : e + 2
+          buildBlankedRun(i, to)
+          i = to
+          continue
+        }
+        if (ch === '@' && (cmd[i + 1] === "'" || cmd[i + 1] === '"') && /^[ \t\r]*$/.test(cmd.slice(i + 2, readLineEnd(i + 2))) && readLineEnd(i + 2) < cmd.length) {
+          const e = cmd.indexOf('\n' + cmd[i + 1] + '@', readLineEnd(i + 2))
+          buildBlankedRun(i + 2, e === -1 ? cmd.length : e + 1)
+          i = e === -1 ? cmd.length : e + 3
+          continue
+        }
+      } else if (arith >= 0) {
+        if (ch === '(') arith++
+        else if (ch === ')' && arith > 0) arith--
+        else if (ch === ')') {
+          arith = -1
+          if (cmd[i + 1] === ')') i++
+        }
+        i++
+        continue
+      } else if (ch === '$' && cmd.startsWith('$((', i)) {
+        arith = 0
+        i += 3
+        continue
+      } else if (ch === '(' && cmd[i + 1] === '(' && !(i > 0 && '<>'.includes(cmd[i - 1]))) {
+        arith = 0
+        i += 2
+        continue
+      } else if (cmd.startsWith('<<<', i)) {
+        i += 3
+        continue
+      } else if (cmd.startsWith('<<', i)) {
+        HEREDOC_OPENER.lastIndex = i
+        const m = HEREDOC_OPENER.exec(cmd)
+        if (m) pending.push({ open: i, tag: m[3], quoted: m[2] !== '' })
+        // the tag is walked as a word, so a quoted one is blanked as any quoted run is
+        i += 2 + (m ? m[1].length : 0)
+        continue
+      }
+      if (ch === '#' && checkWordStart(i)) {
+        const e = readLineEnd(i)
+        buildBlankedRun(i, e)
+        i = e
+        continue
+      }
+      if (stop === ')' && ch === '(') depth++
+      else if (stop === ')' && ch === ')' && depth-- === 0) return i
+      i++
+    }
+    if (stop) unread = true
+    return cmd.length
+  }
+  readSpan(0, '')
+  return { view: v.join(''), bodies, unread }
+}
+
 /**
  * Every heredoc of <cmd>, left to right: `[{ open, from, to, quoted }]`, `open` the offset of its `<<`
  * opener, and `cmd.slice(from, to)` its body, the lines between the opener's line and the line
@@ -404,63 +557,22 @@ function checkUnderRoot(pathC, rootC) {
  * spelled inside one is not read as another. buildCommandView blanks these bodies, and the
  * shell-write scan reads the one a simple command opens (TOOL-dBoundRoles-7 S1). `quoted` is whether
  * the delimiter is, and `leak-rows.js` reads it. A here-string `<<<` opens no body
- * (TOOL-aTetheredBrood-4), so the text after one is never blanked as if it were.
+ * (TOOL-aTetheredBrood-4), so the text after one is never blanked as if it were. An opener counts only
+ * where readCommandWalk stands outside a quote, a comment and an arithmetic span (TOOL-dMendedShelf-1),
+ * and PowerShell, <tool> `PowerShell`, has none.
  */
-function readHeredocBodies(cmd) {
-  const out = []
-  const here = /(?<!<)<<(?!<)-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1/g
-  let hm
-  while ((hm = here.exec(cmd)) !== null) {
-    const bodyStart = cmd.indexOf('\n', hm.index)
-    if (bodyStart === -1) break
-    const end = cmd.slice(bodyStart).search(new RegExp('\\n[ \\t]*' + hm[2] + '[ \\t]*(?:\\n|$)'))
-    const bodyEnd = end === -1 ? cmd.length : bodyStart + end
-    out.push({ open: hm.index, from: bodyStart + 1, to: bodyEnd, quoted: hm[1] !== '' })
-    here.lastIndex = Math.max(bodyEnd, hm.index + hm[0].length)
-  }
-  return out
+function readHeredocBodies(cmd, tool) {
+  return readCommandWalk(cmd, tool).bodies
 }
 
 /**
- * Blank the CONTENTS of quoted strings and heredoc bodies, preserving length so offsets still line
- * up with the original. Operators are then located in this view and targets read from the original.
- * A backslash escapes a quote in a double-quoted run, except where <tool> is `PowerShell`; there a `<# #>`
- * comment, a `#` comment and a backtick line continuation are blanked too, in that order, as a PowerShell
- * reader of the view needs them, the git-shape readers among them.
+ * Blank the CONTENTS of quoted strings, heredoc and here-string bodies and comments, preserving length
+ * so offsets still line up with the original. Operators are then located in this view and targets read
+ * from the original. The reading is readCommandWalk's, its rules <tool>'s: PowerShell's, or Bash's for
+ * every other tool, so a comment, an escape and a here-string are read before quotes pair.
  */
 function buildCommandView(cmd, tool) {
-  const buildBlankedRun = (s, from, to) =>
-    to <= from ? s : s.slice(0, from) + ' '.repeat(to - from) + s.slice(to)
-  let view = cmd
-
-  // Heredoc bodies first: their contents can hold anything, including quotes that would desync a
-  // naive quote scanner.
-  for (const h of readHeredocBodies(cmd)) view = buildBlankedRun(view, h.from, h.to)
-
-  // Then quoted runs, single and double, left to right.
-  let out = ''
-  let i = 0
-  while (i < view.length) {
-    const ch = view[i]
-    if (ch === "'" || ch === '"') {
-      let j = i + 1
-      while (j < view.length && view[j] !== ch) {
-        if (ch === '"' && view[j] === '\\' && tool !== 'PowerShell') j++
-        j++
-      }
-      const close = j < view.length ? j : view.length
-      out += ch + ' '.repeat(Math.max(0, close - i - 1)) + (j < view.length ? ch : '')
-      i = close + 1
-    } else {
-      out += ch
-      i++
-    }
-  }
-  if (tool !== 'PowerShell') return out
-  const buildBlank = (w) => ' '.repeat(w.length)
-  return out.replace(/<#[\s\S]*?#>/g, buildBlank)
-    .replace(/(^|[\s;&|()<>])#[^\n]*/g, (w, p) => p + ' '.repeat(w.length - p.length))
-    .replace(/`\r?\n/g, buildBlank)
+  return readCommandWalk(cmd, tool).view
 }
 
 /** Read the whitespace-delimited token starting at `from` in the ORIGINAL text, unquoted. */
@@ -775,7 +887,7 @@ function scanPatchTargets(argv, here, cwd) {
  * the payload's, places a relative patch file; without it only an absolute one is read.
  */
 function scanWriteTargets(cmd, cwd, tool) {
-  const view = buildCommandView(cmd)
+  const view = buildCommandView(cmd, tool)
   const found = []
   const pairs = new Set()
   const addTarget = (value, why) => {
@@ -1175,8 +1287,9 @@ function resolveCardBash(checker) {
  * THE CARD'S HOME IS THE SESSION BINDING (TOOL-dWellOiledMachine-38 S3): where the file that path names
  * opens with a binding header, `text` is its card view (extractBindingCard), `path` and `shown` the
  * binding's, and `owner` the header's. Where it holds no card view, or does not exist, the retired
- * `<common dir>/orientation/<sid>.md` is read as an upgrade step (S5), `shown` ending `(legacy card)`;
- * with neither, a binding reads as an empty card (S4) and no binding as `text: null`, `shown` the path.
+ * `<common dir>/orientation/<sid>.md` is read as an upgrade step (S5), `shown` ending `(legacy card)`.
+ * That label is on both routes to the retired file: where the checker printed it, and where this
+ * fallback read it. With neither, a binding reads as an empty card (S4) and no binding as `text: null`, `shown` the path.
  */
 function readCard(commonDir, sessionId, checker) {
   const fs = require('fs')
@@ -1222,6 +1335,9 @@ function readCard(commonDir, sessionId, checker) {
     }
     card.path = native
     card.shown = buildComparablePath(card.path)
+    // The checker prints the retired file itself wherever no binding exists (TOOL-dWellOiledMachine-73 F2 (b)),
+    // so that route carries the label the fallback below gives the same file.
+    if (card.shown === buildComparablePath(path.join(commonDir, 'orientation', `${sid}.md`))) card.shown = `${card.shown} ${LEGACY_CARD}`
     let text = null
     try { text = fs.readFileSync(card.path, 'utf8') } catch (e) {
       if (e && e.code !== 'ENOENT') card.shown = `${card.shown} (unreadable: ${e.code || e}, read as absent)`
@@ -2522,6 +2638,8 @@ function readWorkOrderAllowance(data) {
  * THE ONE EVALUATION ORDER of the shell-write arm (TOOL-dBoundRoles-7). Returns null to admit,
  * `{ witness }` to admit with one stderr line, `{ deny }` to refuse.
  *  1. `agent_type` absent or empty → null (the main loop meets checkCommand and checkOriented alone)
+ *  1a. readCommandWalk reads a substitution inside a quoted run left open (`unread`) → a throw, which
+ *     main refuses for a role agent: the walk cannot read where that run ends (TOOL-dMendedShelf-1)
  *  2. scanWriteTargets(cmd, cwd, tool_name) finds no target but a temp-root assignment → null, with no
  *     file read
  *  3. each target, with `~` and `$HOME` expanded; one still holding `$` or a backtick (a computed
@@ -2549,6 +2667,7 @@ function checkShellWrites(cmd, data, env) {
   if (!type) return null
   const cwd = typeof data.cwd === 'string' ? data.cwd : ''
   const tool = typeof data.tool_name === 'string' ? data.tool_name : 'Bash'
+  if (readCommandWalk(cmd, tool).unread) throw new Error('a substitution inside a quoted run is left open, so the walk cannot read where it ends')
   const targets = scanWriteTargets(cmd, cwd, tool).filter((t) => t.why !== 'temp-root assignment')
   if (targets.length === 0) return null
   const sessionStart = env.CLAUDE_PROJECT_DIR || cwd
@@ -2708,11 +2827,9 @@ function scanLauncherOptions(a, k, rule, depth, out, opts) {
 function scanCommandHeads(cmd, depth = 0, opts = {}) {
   const ps = opts.tool === 'PowerShell'
   const buildBlank = (w) => ' '.repeat(w.length)
+  // the view blanks a comment already (TOOL-dMendedShelf-1), read where it stands before quotes pair
   let view = buildCommandView(cmd, opts.tool)
-  if (!ps) {
-    view = view.replace(/(^|[\s;&|()<>])#[^\n]*/g, (w, p) => p + ' '.repeat(w.length - p.length))
-      .replace(/\\(?:\r?\n|[\s\S])/g, (w) => (w.endsWith('\n') ? buildBlank(w) : w))
-  }
+  if (!ps) view = view.replace(/\\(?:\r?\n|[\s\S])/g, (w) => (w.endsWith('\n') ? buildBlank(w) : w))
   const out = []
   const subs = opts.inline ? scanSubstitutions(view, opts.tool) : []
   let masked = ''
@@ -2733,7 +2850,7 @@ function scanCommandHeads(cmd, depth = 0, opts = {}) {
   view = red.view
   if (opts.inline) for (const v of red.targets) out.push({ redirect: v })
   const seg = /[^;|&()\n]+/g
-  const bodies = opts.inline ? readHeredocBodies(cmd) : []
+  const bodies = opts.inline ? readHeredocBodies(cmd, opts.tool) : []
   let m
   while ((m = seg.exec(view)) !== null) {
     const opened = bodies.find((h) => h.open >= m.index && h.open < m.index + m[0].length)

@@ -15400,3 +15400,4 @@ memory/guides/UNATTENDED-PROTOCOL.md	8 KB	1	9e21ac760dc0a43d6ed007396922722ccee9
 memory/guides/UNATTENDED-STOPS.md	60 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/map/generated/CARDS.md	1024 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/instructions.toml	120 seconds	1	dbc00100f5faf2a7c1e01fd116ca687831fa2591	widened:2026-12-18-build-TOOL-dWellOiledMachine-968-widen-78
+memory/builds/dMendedShelf/prompts/2026-12-23-prompt-TOOL-dMendedShelf-1-2-spec-writer.md	3 records	1	2f976ca5fe63face357627cb206fe6089a057d00	widened:2026-12-23-build-TOOL-dMendedShelf-1-widen-2

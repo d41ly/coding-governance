@@ -57,9 +57,9 @@ from extract_code import (DEFINITION_CARRYING_EXTS, _DATA_EXTS, _IDENT_TOKEN_RE,
                           _LEX_PROFILES, _PROFILE_C, _PROFILE_PY, _PROFILE_SH, _PY_PREFIX_CHARS,
                           _TRIPLE_QUOTES, _identifier_tokens)
 
-#: gov:kit codebase-map@1.45 — engine identity. Bump on any engine/render change; mirrored into the
+#: gov:kit codebase-map@1.46 — engine identity. Bump on any engine/render change; mirrored into the
 #: generated artifacts as `codebase-map@<v>` so the deployer can grep the installed version.
-KIT_CODEBASE_MAP_VERSION = "1.45"
+KIT_CODEBASE_MAP_VERSION = "1.46"
 
 #: The per-repo conf, at the adopting repo's ROOT. Also the MARKER resolve_root walks up for: a
 #: repo that has adopted the kit has this file, and the kit needs no other declaration of where
@@ -418,7 +418,42 @@ JS_EXPORT_RULES: tuple[tuple[re.Pattern[str], str | None], ...] = (
     (re.compile(r"export\s+default\b"), None),                # anonymous default / default <expr>
 )
 
-_BLOCK_COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
+def _remove_js_comments(text: str) -> str:
+    """``text`` with every JS comment blanked, read in one walk that knows a string (TOOL-dMendedShelf-6 S1).
+
+    Outside a ``'``, ``"`` or backtick string, a ``/* */`` span and a ``//`` comment to the end of its line
+    become spaces, every newline they held kept, so line numbers hold and no two statements merge. Inside
+    a string nothing is blanked: a quote opens one, a backslash escapes the next character, and the same
+    quote closes it; a backtick string's ``${ }`` is read as part of the string. The regex strip this
+    replaces read a prompt string's ``/*`` as a comment running to a ``*/`` hundreds of lines on, and the
+    definitions between went unindexed. Ceiling: a regular-expression literal holding a quote opens a
+    string here, because telling a regex literal from a division needs a parser."""
+    out = list(text)
+    i, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        if ch in "'\"`":
+            i += 1
+            while i < n and text[i] != ch:
+                i += 2 if text[i] == "\\" else 1
+            i += 1
+        elif text.startswith("/*", i):
+            end = text.find("*/", i + 2)
+            end = n if end < 0 else end + 2
+            for j in range(i, end):
+                if out[j] != "\n":
+                    out[j] = " "
+            i = end
+        elif text.startswith("//", i):
+            end = text.find("\n", i)
+            end = n if end < 0 else end
+            for j in range(i, end):
+                out[j] = " "
+            i = end
+        else:
+            i += 1
+    return "".join(out)
+
 
 #: Statement-leading DEFINITION forms for a JS/TS layer — the companion to JS_EXPORT_RULES, which
 #: sees only what a file exports. (regex, kind). `export` prefixes are optional here: a form that is
@@ -466,8 +501,11 @@ def scan_js_definitions(
     least one definition when this was written (19, 4, 1, 2, 2, 2), so the floor is a measurement
     rather than an assumption.
 
-    Comments are stripped the same way ``enumerate_exports`` strips them — block spans replaced by
-    their own newline count so removing one never merges two statements onto one line.
+    Comments are stripped by ``_remove_js_comments``, the string-aware walk ``enumerate_exports`` shares:
+    a ``/*`` or ``//`` inside a string stays text, and a comment's span keeps its own newlines so
+    removing one never merges two statements onto one line. Its ceiling: a
+    regular-expression literal holding a quote opens a string there, because telling one from a
+    division needs a parser.
     """
     root = root or repo_root()
     if not base.is_dir():
@@ -480,10 +518,7 @@ def scan_js_definitions(
                 continue
             path = Path(dirpath) / name
             rel = path.relative_to(root).as_posix()
-            text = _BLOCK_COMMENT_RE.sub(
-                lambda mm: "\n" * mm.group(0).count("\n"), path.read_text(encoding="utf-8")
-            )
-            text = "\n".join(ln.split("//", 1)[0] for ln in text.splitlines())
+            text = _remove_js_comments(path.read_text(encoding="utf-8"))
             seen: set[str] = set()
             for rx, kind in rules:
                 for mm in rx.finditer(text):
@@ -538,7 +573,8 @@ def enumerate_exports(
     vanishing (stronger than a parsed-vs-keyword count check, which cannot name the offender).
 
     ``file`` is POSIX-relative to ``root``. Ceilings (documented, not silent): comments are
-    stripped naively (``/* */`` spans and trailing ``//``), and only statement-leading markers
+    stripped by the string-aware ``_remove_js_comments``, which reads a regular-expression literal
+    holding a quote as a string, and only statement-leading markers
     are scanned — a ``marker`` inside a multi-line template literal would false-positive RAISE
     (fail-closed direction) and a multi-name ``export { a, b }`` is recognized-not-indexed
     (the names are indexed at their def sites). Use a real parser (tsc/tree-sitter) for full
@@ -555,14 +591,11 @@ def enumerate_exports(
                 continue
             path = Path(dirpath) / name
             rel = path.relative_to(root).as_posix()
-            # Replace each block-comment span with as many newlines as it spanned, so removing a
-            # multi-line /* */ never MERGES two statements onto one line (which would push a then-
-            # non-leading export out of the statement-leading scan silently).
-            text = _BLOCK_COMMENT_RE.sub(
-                lambda mm: "\n" * mm.group(0).count("\n"), path.read_text(encoding="utf-8")
-            )
-            for raw in text.splitlines():
-                line = raw.split("//", 1)[0]
+            # Every comment blanked in place, newlines kept, so removing a multi-line /* */ never
+            # MERGES two statements onto one line (which would push a then-non-leading export out
+            # of the statement-leading scan silently).
+            text = _remove_js_comments(path.read_text(encoding="utf-8"))
+            for line in text.splitlines():
                 if not marker_re.match(line):
                     continue
                 stripped = line.strip()
