@@ -24,6 +24,7 @@
 | [2026-12-24-build-TOOL-aQueuedLanding-1-deviation-25.md](../build/2026-12-24-build-TOOL-aQueuedLanding-1-deviation-25.md) | deviation | — |
 | [2026-12-24-build-TOOL-aQueuedLanding-1-deviation-26.md](../build/2026-12-24-build-TOOL-aQueuedLanding-1-deviation-26.md) | deviation | — |
 | [2026-12-24-build-TOOL-aQueuedLanding-1-deviation-27.md](../build/2026-12-24-build-TOOL-aQueuedLanding-1-deviation-27.md) | deviation | — |
+| [2026-12-24-build-TOOL-aQueuedLanding-1-red-fix-1.md](../build/2026-12-24-build-TOOL-aQueuedLanding-1-red-fix-1.md) | red-fix | — |
 | [2026-12-24-build-TOOL-aQueuedLanding-1-widen-6.md](../build/2026-12-24-build-TOOL-aQueuedLanding-1-widen-6.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aQueuedLanding-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aQueuedLanding-1-10-builder.md](../prompts/2026-12-23-prompt-TOOL-aQueuedLanding-1-10-builder.md) | log | — |
