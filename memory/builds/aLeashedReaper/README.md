@@ -56,7 +56,7 @@ ids TOOL-aLeashedReaper-1 TOOL-aLeashedReaper-2 TOOL-aLeashedReaper-3
 | [TOOL-aLeashedReaper-3 — the session watchers of one repository share one Git Bash scan per tick](spec/2026-12-23-spec-TOOL-aLeashedReaper-3.md) | 3 | 2 | INPROGRESS | rev-2 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 38 bound to this build, across 4 record folder(s).
+Records: 39 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -91,6 +91,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | deviation | `2026-12-23-build-TOOL-aLeashedReaper-2-deviation-3.md`, `2026-12-23-build-TOOL-aLeashedReaper-1-deviation-7.md` and 5 more under build/ |
 | widen | `2026-12-23-build-TOOL-aLeashedReaper-2-widen-2.md`, `2026-12-23-build-TOOL-aLeashedReaper-1-widen-5.md` and 3 more under build/ |
 | research | `2026-12-23-build-TOOL-aLeashedReaper-3-research-shared-scan.md`, `2026-12-23-build-TOOL-aLeashedReaper-1-research-concept-tests.md` |
-| logs | `2026-12-23-build-TOOL-aLeashedReaper-2-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-aLeashedReaper-1-agent-ledger.md` and 1 more under build/ |
+| logs | `2026-12-24-build-TOOL-aLeashedReaper-3-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-aLeashedReaper-2-1-acceptance-ledger.md` and 2 more under build/ |
 | card ref | `refs/gov/builds/aLeashedReaper/card` |
 <!-- /gen:build-routes -->
