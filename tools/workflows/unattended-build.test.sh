@@ -4354,7 +4354,7 @@ has    "DL20 AC6 under ask a promoted unverified finding is refused naming revie
 has    "DL20 AC6 ...with an empty roster" "$o" '"roster":[]'
 p=$(printf '%s\n' "$o" | grep '^prompt:dispose:')
 has    "DL20 AC6 the prompt files an unrefuted unverified finding as an ask" "$p" 'FILE each one you do not refute as an ask in `memory/builds/tBFix/BACKLOG.md`'
-has    "DL20 AC7 the prompt runs the class count under the left-shift value" "$p" "RUN \`python ${PFX}${KIT}/review_dispose.py classes --builds memory/builds --record r.md --left-shift second-occurrence\`"
+has    "DL20 AC7 the prompt runs the class count under the left-shift value" "$p" "RUN \`python ${PFX}${KIT}/review_dispose.py classes --builds memory/builds --record r.md --left-shift second-occurrence\`"   # gov:literal-python — the prompt text the arm expects, never run
 o=$(run_wf "$UNITS" "$(printf '{"spec-write":%s,"workflow":%s,"record":%s,"dispose":%s}' "$SPEC_OK" "$_review_out" "$_rec" "$DL20_ROUTED")")
 has    "DL20 AC6 the same finding returned as routed hands the roster out" "$o" '"roster":[{'
 has    "DL20 AC6 ...and routed travels out" "$o" '"routed":1'

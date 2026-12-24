@@ -1,6 +1,6 @@
 # run-gates kit
 
-`gov:kit run-gates@1.80` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
+`gov:kit run-gates@1.81` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
 `run-gates.sh` and asserted EQUAL by `<prefix>/check-kit-versions.sh`. Presence of a marker is not
 agreement between a marker and a constant, and this repo has twice had a half-bumped pair pass a
 presence-only check.
@@ -34,7 +34,9 @@ moved exits 1, and its RED line ends `(the tree moved while the bar ran)`. A mov
 the `gate-full-green` stamp, and its run record says `verdict TREE MOVED`. Every caller that reads
 any non-zero exit as "not green" — the pre-push hook is one — reads exit 3 correctly without
 learning it. What to do about a moved tree, such as re-running once on a tree that has stopped
-moving, is the caller's decision and not the runner's.
+moving, is the caller's decision and not the runner's. From its start fingerprint on, the runner writes
+no bytecode into the tree, so a repository that does not ignore `__pycache__/` gets no exit 3 from it.
+A leg that writes bytecode, or any other file git does not ignore, still moves the tree.
 
 ## A leg killed by its own ceiling gets one serial retry
 
@@ -941,7 +943,13 @@ python <prefix>/run-gates/measure_legs.py --selftest      # its arms, over fixtu
 **What each reading comes from.** Each leg's root starts suspended inside its own Windows Job
 Object, so the kernel counts every process the leg starts, with its CPU, peak commit and I/O,
 short-lived processes included. The process-monitor census is polled every `--census-every` seconds
-(default 5) for per-process rows, and the job's count minus the census rows is recorded as `unseen`.
+(default 5) for per-process rows. A leg's tree is the census walk from its root joined with the job's
+process list, so a process whose parents have exited after an `exec` still counts as the leg's and
+never as foreign gate work. The list is read just before and just after each scan and either read's
+ids count, so a process that ends or starts during the scan is the leg's too, and one an earlier scan
+put in the tree stays in it while its start time holds. When either read is refused, the run prints
+`measure-legs: JOB LIST UNREAD  <leg>  (<error>)` once for the leg and uses what the other read
+returned. The job's count minus the census rows is recorded as `unseen`.
 The runner's own `measure_spawn_cost` is sampled at each census tick. Host CPU and memory are read
 every second with calls that spawn nothing. The runner's foreign-census predicate counts gate work
 beside a leg, and the host turnstile's queue and slot beacons are read but never written.
@@ -1049,8 +1057,10 @@ the record's `census` file, one line each: epoch second, count or `unknown`, and
 `<pid>:<token>`, never its command line, which can carry a credential. The first sample is taken
 before the first leg dispatches, then one every 60 s, which `GATE_CENSUS_EVERY` overrides with a
 positive integer; the header records the period as `census_every`. Each sample's `ps -ef` is written
-to `census.ps` in the run's private work directory, bounded at 10 s where `timeout -k` runs, read by
-awk and truncated after it, so a `ps` that hangs or fails records `unknown` instead of holding the bar.
+to `census.ps` in the run's private work directory, bounded at 10 s by the shell itself on every host,
+read by awk and truncated after it, so a `ps` that hangs or fails records `unknown` instead of holding
+the bar. The shell that starts the `ps` holds that bound and does the kill, so a hung `ps` is gone when
+the bound has passed, however its caller is stopped: the sampler at the bar's exit, or the whole bar.
 A first sample reading `unknown` prints one `run-gates: NOTE` line on stderr.
 
 **What the census counts, and what it cannot see.** One `ps -ef` snapshot per sample: a row is gate

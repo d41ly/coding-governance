@@ -400,12 +400,24 @@ if [ "$MODE" != setup ] && [ -n "${CLAUDECODE:-}" ]; then
   mapfile -t _oi_legs < <("$_oi_py" - "$MANIFEST_REL" "$_oi_tr" <<'PY'
 import json, sys
 sys.stdout.reconfigure(newline="")
+# >>> resolve_prefix_token -- canonical copy: resolve_prefix_token.py in the gov lib dir (byte-identical; gated)
+def resolve_prefix_token(spelled, troot):
+    """<spelled> with its {prefix} token resolved against the tool root <troot>.
+
+    An empty or "." root is a root install: the token drops with its slash, and a bare token
+    becomes ".". Any other root replaces the token. Text with no token passes unchanged.
+    """
+    spelled = str(spelled)
+    if not troot or troot == ".":
+        return spelled.replace("{prefix}/", "").replace("{prefix}", ".")
+    return spelled.replace("{prefix}", troot)
+# <<< resolve_prefix_token
 troot = sys.argv[2]
 for leg in json.load(open(sys.argv[1], encoding="utf-8")):
     if leg.get("subject") == "kit" or leg.get("chunk") == "selftests":
         w = next((a for a in leg.get("argv") or [] if "/" in a), "")
         if w:
-            print(w.replace("{prefix}/", "").replace("{prefix}", ".") if troot in ("", ".") else w.replace("{prefix}", troot))
+            print(resolve_prefix_token(w, troot))
 PY
 )
   _oi_cr=()
