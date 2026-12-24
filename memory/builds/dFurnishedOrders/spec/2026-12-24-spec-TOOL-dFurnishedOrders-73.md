@@ -16,6 +16,8 @@
 | [2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-883.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-883.md) | deviation | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-884.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-884.md) | deviation | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-885.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-885.md) | deviation | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-73-red-fix-37.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-red-fix-37.md) | red-fix | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-73-red-fix-38.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-red-fix-38.md) | red-fix | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-73-widen-67.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-widen-67.md) | widen | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-73-widen-69.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-widen-69.md) | widen | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-73-widen-70.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-widen-70.md) | widen | — |

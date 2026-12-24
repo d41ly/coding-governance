@@ -2577,7 +2577,7 @@ CHECK=$L3_CHECK
   || { echo "FAIL L3 a checker outside the repo grades ids through the repo's flat memory-tree reader (exit $got)"; sed 's/^/    /' "$CARD_OUT"; fail=$((fail+1)); }
 
 # ---- TOOL-dFurnishedOrders-1 AC4 AC5 AC6: recall re-verified once, at the append -----------------
-# A READY body citing `memory/rec.md`, which names `src/a.py` in a code span, a later commit having moved
+# A READY body citing the fixture's one record, which names `src/a.py` in a code span, a later commit having moved
 # `src/a.py`: over the codebase-map kit copied in flat the row gains its `RECALL — stale` line and the append
 # counts one, `--card --check` judges no token of that line, whose source sits in a directory so it would
 # read as a path, and with the kit's `map_diff.py` gone one `RECALL — unchecked:` line sits under the

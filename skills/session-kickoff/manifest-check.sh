@@ -3049,7 +3049,7 @@ check_card_map() { # body file · its READY-line count -> 0 with $CARD_TMP/map w
 # the stale-BASE refusal, the card's own shape, the route rules, the map cell, the cap. A real-READY body replaces the whole TAIL and re-renders the `tree —`
 # and `project-map —` cells; a body without one goes in before the TAIL's READY line, so the card always ends with its one READY line.
 add_card_body() {
-  local body="$CARD_TMP/body" nready ready sha bytes
+  local body="$CARD_TMP/body" whole="$CARD_TMP/annotated" nready ready sha bytes
   [ -f "$CARD_FILE" ] || { echo "MANIFEST env ERROR — no card for session $CARD_SID at $CARD_BINDING; write one with --card --write --session $CARD_SID before appending to it"; exit 2; }
   tr -d '\r' > "$body"
   grep -v "${CARD_READY_RE}none yet\$" "$body" > "$body.x"; mv "$body.x" "$body"
@@ -3083,11 +3083,11 @@ add_card_body() {
   # The composed cell is lifted after the annotation, never before: the notes are keyed by the body's line numbers.
   if [ "$nready" = 1 ] && [ ! -s "$CARD_TMP/map" ]; then
     LC_ALL=C awk -v want=cell "$CARD_MAP_AWK" "$CARD_TMP/annotated" > "$CARD_TMP/map"
-    LC_ALL=C awk -v want=rest "$CARD_MAP_AWK" "$CARD_TMP/annotated" > "$CARD_TMP/annotated.x" && mv "$CARD_TMP/annotated.x" "$CARD_TMP/annotated"
+    LC_ALL=C awk -v want=rest "$CARD_MAP_AWK" "$CARD_TMP/annotated" > "$CARD_TMP/composed" && whole="$CARD_TMP/composed"
   fi
   # The merge runs in the door, over the tail it reads under the card's lock, so a writer that landed
   # since the read above is kept (KICK-aKeptRoute-1 S3); the door refits the `## pockets` section too.
-  if ! write_session_card - body "$CARD_TMP/annotated"; then
+  if ! write_session_card - body "$whole"; then
     case "$CARD_DOOR_WHY" in
       cap\ *) bytes=${CARD_DOOR_WHY#cap }
         echo "MANIFEST env ERROR — the card would be $bytes bytes, $((bytes - CARD_CAP_BYTES)) over the $CARD_CAP_BYTES-byte cap ($CARD_CAP_NAME), with a $(wc -c < "$CARD_TMP/body" | tr -d '[:space:]')-byte body, so nothing was appended" ;;

@@ -202,9 +202,8 @@ event kind's fields and every rule with its evidence are the unit's spec
   pointed at a list of the memory tree; else `method`, one pointed at a method document; else `content`. It
   reads a shell segment's words, or another tool's path and pattern keys, never the text a `Write` or a heredoc
   carries. `runlog.py orientation` counts one transcript by it, for the roles kit's metrics file. Its alternations
-  and their order are those of `role_orientation.py`, the instrument in the record
-  `2026-10-15-build-PLAY-dClosedLoop-1-layer-roles.md` that measured the baseline; that one matched a call's whole
-  input, so a `Write` quoting `LIVE.md` is `content` here and was `locate` there. No event carries this class.
+  and their order are those of `role_orientation.py`, the instrument in the layer-roles record of
+  build `dClosedLoop` that measured the baseline; that one matched a call's whole input, so a `Write` quoting `LIVE.md` is `content` here and was `locate` there. No event carries this class.
 
 **Narration** prints the agent's text blocks and the owner's turns in a window, main file only, each
 through `render_redacted`, inside a frame that says the text is data. Every quoted line sits under a
