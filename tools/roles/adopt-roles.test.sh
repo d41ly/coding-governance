@@ -63,7 +63,8 @@
 # `roles.handoff-inputs`' default `reference`, the builder's spec handed as its reference line and its card neither
 # copied nor pinned, a card append admitted and a spec append refused by the spawn guard (arm 50, which SKIPs out
 # loud as arm 6 does), an item's `### inputs` naming the role's own inputs on one `Handed above:` line (arm 51),
-# and `handoff.py facts` cutting as `render` hands (arm 52). Arms 34, 36, 37, 38, 40, 42 and 48, whose subject is
+# and `handoff.py facts` cutting as `render` hands (arm 52); and every role that reads a brief handed its
+# `### Limitations` verbatim, an absent or unfilled section named not supplied (arm 56). Arms 34, 36, 37, 38, 40, 42 and 48, whose subject is
 # copied content, commit `roles.handoff-inputs = "content"` in their fixture through `write_fixture_policy`.
 # Every arm is a self-contained block below the prologue, so a
 # slice of the prologue and one block runs that arm alone; arm 20 reads arm 19's fixture, and arm 25
@@ -183,7 +184,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +13 for arm 55's cases (TOOL-dGradedGrowth-1).
 # +4 for arm 54's wrapped, unarmed, overlay and excluded cases (TOOL-dGradedGrowth-2).
 # +4 for arm 55's owned, unattributed, pinned and git-dir cases (TOOL-dGradedGrowth-11).
-FLOOR_ASSERTIONS=292
+# +3 for arm 56 (TOOL-dUncutBrief-1).
+FLOOR_ASSERTIONS=295
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -3724,6 +3726,57 @@ _v=0; [[ $A55C == *$'\ninstall-owned 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm
 _v=0; [[ $A55C == *$'\ngit-dir 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 TOOL-dGradedGrowth-11 AC3 git-dir: GIT_DIR naming an empty repository, the same growth graded, one R5 defect" "$_v"
 _v=0; [[ $A55C == *$'\nno-remote 1\n'* ]] && _v=1; _a55+=$_v; check_arm "arm 55 AC8 no-remote: origin removed, growth not graded and the missing remote named" "$_v"
 [ "$_a55" = 11111111111111111 ] || sed 's/^/    /' "$TMP_ROOT/a55.cases"
+
+# ---- arm 56 (TOOL-dUncutBrief-1): every role that reads a brief is handed its `### Limitations` verbatim. The roles
+# ---- are read off the fixture kit, each one whose `reads` names a `brief:` key other than `brief:limitations`, so a role
+# ---- added later that reads a brief and omits the limitations fails here by name, and an empty population fails all
+# ---- three. Each renders with its own `reads` filtered to the `brief:` family, as arm 22's does. Filled: the block
+# ---- holds the section's exact bytes, a nested item, a blank line and a three-backtick fence among them, between two
+# ---- four-backtick lines this arm spells itself. Absent, and the skeleton's `<...>` slot left in place: no block, and
+# ---- the key named on the `Not supplied, optional:` line. The failing case, owed at the close and not observed by the
+# ---- pass that wrote this: the unit's base, where no role reads the key and all three are red.
+# ---- WHAT IT DOES NOT CHECK: a limitations section holding a line that starts with `### ` or `## `, which ends the
+# ---- section there, even inside a fence; the second of two `### Limitations` headings, which is never read; and
+# ---- whether an agent obeys what it is handed.
+build_fixture; _rc56=$?
+A56=$("$PY" -B -c 'import pathlib, re, sys
+fx, kit = pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2]).resolve()
+sys.path.insert(0, str(kit))
+import handoff, roles_lib as lib
+key, readers = "brief:limitations", {}
+for slot, role in lib.load_roles(handoff.KIT_DIR).items():
+    reads = [k.strip() for k in role["keys"].get("reads", "").split(",") if k.strip()]
+    keys = [k for k in reads if lib.parse_read_key(k)[0].startswith("brief:")]
+    if any(lib.parse_read_key(k)[0] != key for k in keys):
+        readers[slot] = {"reads": ", ".join(keys)}
+brief = fx / sys.argv[3] / "builds" / "bxFix" / "prompts" / "2026-12-24-prompt-TOOL-bxFix-1-brief.md"
+brief.parent.mkdir(parents=True, exist_ok=True)
+value = "- No push.\n  - Not to a branch either.\n\n```\n- quoted, not a limit\n```\n\n- No new dependency."
+handed = re.compile(r"\n### brief:limitations\n\n<!-- gov:fact key=record:\S+ class=\w+ -->\n\n````\n"
+                    + re.escape(value) + r"\n````\n")
+heads = ("Goal", "Items", "Acceptance", "Gates", "Non-goals", "Limitations", "Reuse")
+for case, held in (("filled", value), ("absent", None), ("placeholder", "<every constraint the build must respect>")):
+    body = "".join("### %s\n%s\n\n" % (h, held if h == "Limitations" else h + " text")
+                   for h in heads if h != "Limitations" or held is not None)
+    brief.write_bytes(("# Brief\n\n## The prompt\n\n> owner words\n\n## The brief\n\n" + body).encode("utf-8"))
+    bad = []
+    for slot, keys in readers.items():
+        try:
+            task = handoff.render_handoff(fx, sys.argv[3], lib.resolve_charter_path(fx), slot, keys, "bxFix",
+                                          "TOOL-bxFix-1", None, {}, None)[2]
+        except lib.RolesError as e:
+            bad.append("%s (refused: %s)" % (slot, str(e).split("\n")[0]))
+            continue
+        named = any(ln.startswith("Not supplied, optional: ") and "`%s`" % key in ln for ln in task.split("\n"))
+        ok = handed.search(task) and not named if case == "filled" else named and "### " + key not in task
+        bad += [] if ok else [slot]
+    print("%s %s" % (case, "1" if readers and not bad else "0 " + (", ".join(bad) or "no role reads a brief")))
+' "$FX" "$FX/$KREL" "$MR" 2>&1)
+A56=$'\n'${A56//$'\r'/}$'\n'; [ "$_rc56" = 0 ] || A56=$'\n'"the fixture's scaffold exited $_rc56"$'\n'; _a56=""
+_v=0; [[ $A56 == *$'\nfilled 1\n'* ]] && _v=1; _a56+=$_v; check_arm "arm 56 filled: every role that reads a brief is handed its limitations verbatim, fenced" "$_v"
+_v=0; [[ $A56 == *$'\nabsent 1\n'* ]] && _v=1; _a56+=$_v; check_arm "arm 56 absent: with no limitations section each still renders, the key named on its Not supplied line" "$_v"
+_v=0; [[ $A56 == *$'\nplaceholder 1\n'* ]] && _v=1; _a56+=$_v; check_arm "arm 56 placeholder: ...and so with the skeleton's slot left unfilled" "$_v"
+[ "$_a56" = 111 ] || printf '    %s\n' "${A56//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"
