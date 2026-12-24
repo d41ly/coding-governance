@@ -32,5 +32,7 @@ The builder took every reading below in its pass, before the commit that carries
   "Each read spawns git" and "const LANDED" each count 0 in the reader.
 - AC5 — `git diff --name-only a5ec060d9d -- .claude tools/hooks tools/roles tools/runtime` — it printed nothing.
 
-OWED to the main loop: the seen-red line of `policy fixtures` for the new arm, and the slow suites of the spec's section
-6, `policy fixtures` whole, both guard self-tests and `runtime selftest`, until the owner types `slow suites:`.
+- seen-red — `policy fixtures` — red `c5816212eb` — green `c5816212eb` — `checkKept` of the mirror read answering true in `readPolicy`, so a failed id read is kept; `mirror-landed-once` then read 2 wrong of 122, the two `cat-file` counts, and 0 wrong restored; the one case run, the whole suite not
+
+OWED until the owner types `slow suites:`: `policy fixtures` whole, both guard self-tests and `runtime selftest`, the slow
+suites of the spec's section 6.
