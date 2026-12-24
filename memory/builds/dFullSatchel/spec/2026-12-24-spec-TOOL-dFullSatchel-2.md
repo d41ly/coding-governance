@@ -1,6 +1,6 @@
 # TOOL-dFullSatchel-2 — an arm of the policy check reds a list naming the reader and only some of the modules it imports
 
-**Status:** CLOSED · rev-1 · 2026-12-24 · node d · Tier-2 · base 45493d9c · streams tooling · order 2 · closes TOOL-dKeptSession-11
+**Status:** CLOSED · rev-2 · 2026-12-24 · node d · Tier-2 · base 45493d9c · streams tooling · order 2 · closes TOOL-dKeptSession-11
 
 <!-- gen:spec-records -->
 
@@ -12,6 +12,8 @@
 | [2026-12-24-build-TOOL-dFullSatchel-2-deviation-2.md](../build/2026-12-24-build-TOOL-dFullSatchel-2-deviation-2.md) | deviation | — |
 | [2026-12-24-build-TOOL-dFullSatchel-2-deviation-3.md](../build/2026-12-24-build-TOOL-dFullSatchel-2-deviation-3.md) | deviation | — |
 | [2026-12-24-prompt-TOOL-dFullSatchel-1-brief.md](../prompts/2026-12-24-prompt-TOOL-dFullSatchel-1-brief.md) | research | TOOL-dFullSatchel-1 |
+| [2026-12-24-prompt-TOOL-dFullSatchel-2-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dFullSatchel-2-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dFullSatchel-2-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dFullSatchel-2-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dFullSatchel-2-fold.md](../prompts/2026-12-24-prompt-TOOL-dFullSatchel-2-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -56,8 +58,9 @@ then fails at the bar, not in a held suite on the daily job.
 
 - **consumes-from** `TOOL-dFullSatchel-1` — its completed copies; without them the arm reds that
   unit's six files on the real tree
-- **consumes-from** external — dSteadyBar on origin/main and merged into this branch. Until then the
-  arm reds the four files that build mended, so this unit is not built before that merge
+- **consumes-from** external — dSteadyBar's prepared landing 3ee136935d, merged into this branch at
+  ad1e61389d. Without it the arm reds the four files that build mended. The owner ruled on 2026-12-24 not
+  to wait for origin/main, so this branch lands after dSteadyBar and merges any later commit of it first
 
 ## 4. Design
 
@@ -95,8 +98,9 @@ opening with one of `COMMENT_LEADS` where no statement is open is skipped.
 <kit prefix>, the memory root and help/`. Its `empty` is `announce`: a tree with no tracked code is legal,
 as `arm_mirror_readers` declares. The count of matching statements is not the population, because a tree
 whose every copy is by pattern holds none and is the state wanted. The case in S4 is what shows the arm
-can red. Fewer than two modules answers a population of 0 with one finding, which `run_arm` prints as a
-finding under either `empty`.
+can red. Fewer than two modules answers a population of 1, the reader itself, with the one finding naming
+it and the count. A population of 0 would print two, since `run_arm` adds its own finding to a 0 that
+carries one (`tools/policy/check_policy.py#run_arm`).
 
 **The predicate over the real tree.** Read by a probe on 2026-12-24, each figure PINNED to that run:
 
@@ -125,7 +129,8 @@ gate is `lexicon naming predicates`.
 - `help/policy.md`
 - `memory/map/generated/symbols.json`, regenerated for the new functions
 - `memory/builds/dFullSatchel/build/2026-12-24-build-TOOL-dFullSatchel-2-1-acceptance-ledger.md`
-- `memory/builds/dFullSatchel/README.md` and `memory/LIVE.md`, the index generator's renders
+- `memory/builds/dFullSatchel/README.md`, `memory/LIVE.md` and `memory/backlog/TOOL.md`, the index
+  generator's renders; the last changes because the close closes TOOL-dKeptSession-11
 
 ### Alternatives rejected
 
@@ -198,6 +203,14 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-24 · initial draft, from the brief and the code at 45493d9c.
+- rev-2 · 2026-12-24 · §3 Edges · §4 The population · §4 Files touched · folds, by the fold record
+  `memory/builds/dFullSatchel/prompts/2026-12-24-prompt-TOOL-dFullSatchel-2-fold.md`, three records:
+  `memory/builds/dFullSatchel/build/2026-12-24-build-TOOL-dFullSatchel-2-deviation-1.md`
+  (editorial): a reader importing fewer than two modules is a population of 1, not 0;
+  `memory/builds/dFullSatchel/build/2026-12-24-build-TOOL-dFullSatchel-2-deviation-2.md`
+  (additive): the files touched also name the TOOL backlog shard;
+  `memory/builds/dFullSatchel/build/2026-12-24-build-TOOL-dFullSatchel-2-deviation-3.md`
+  (editorial): the unit is built over dSteadyBar's prepared landing, not over origin/main.
 
 ## 10. Reuse audit
 

@@ -3,6 +3,12 @@
 
 # Brief: TOOL-dFullSatchel-2's 3 deviation record(s), folded into its spec
 
+## The prompt
+
+> Open the work with `/session-kickoff`, file the ask, and follow the repository's charter: a spec from `gov-spec-writer`, then a build by `gov-builder`.
+
+— the session that handed this work over, 2026-12-24; the build's brief is `memory/builds/dFullSatchel/prompts/2026-12-24-prompt-TOOL-dFullSatchel-1-brief.md`.
+
 ## The brief
 
 ### Goal
