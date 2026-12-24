@@ -23,9 +23,10 @@ ownership, tier policy, which optional kits to adopt). Keep it tight — this is
 
 **Definitions:** `<gov>` = the `coding-governance` checkout (the repo this file lives in); `<project>` =
 the target repo root. `<prefix>` = the one directory a tree keeps its kits in: under `<project>` it
-is the one you choose, once, for every kit (empty for a root install), and the `prefix` key of
-`govkit`'s `deploy.toml` takes the same value; under `<gov>` it is whatever gov's checkout uses
-(`ls <gov>`). Commands are bash (git-bash on Windows). If `<gov>` is unknown, ask.
+is the one you choose, once, for every kit (empty for a root install); under `<gov>` it is whatever
+gov's checkout uses (`ls <gov>`). The `prefix` key of `govkit`'s `deploy.toml` names it for a prefixed
+install. An empty or absent `prefix` there means `tools`, so `deploy.toml` cannot express a root install.
+Commands are bash (git-bash on Windows). If `<gov>` is unknown, ask.
 
 ---
 
@@ -758,7 +759,7 @@ a tree whose receipt predates it, printing `default-gained`.
    harness. Add `review-harness` to `kits` in `.governance/deploy.toml` to use `/build`.
 
 The roles need the governing doc `.memory-tree.conf` names by `CHARTER` to carry every section 1
-rule tag a role's `rules` key cites bare, and its `## Protocols` and `## Facts` sections;
+rule tag a role's `rules` key cites bare, and its `## Facts` section;
 `roles catalogue` reds naming the missing one, and a tag cited with a trailing `?` is a note. A
 pre-tag (v3.x) charter renders every agent type with no charter text and prints one note: reseed
 the charter template from gov, then re-render. With no file at

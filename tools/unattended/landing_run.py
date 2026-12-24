@@ -73,7 +73,7 @@ STEPS = ("preflight", "park", "position", "dispatch", "fix-write", "fix-commit",
 FX_BUILD = "tRun"
 FX_UNIT = "TOOL-tRun-1"
 FX_LEG = "the held leg"
-FX_SESSION = "fx-landing-session"
+FX_SESSION = "00000000-0000-4000-8000-000000000016"   # a UUID, the one shape the runlog kit reads a session by
 FX_ITEM = FX_UNIT + " which file name"
 FX_PICK = "one.txt"
 FX_OWED_PICK = " · pick land with the leg OWED"
@@ -256,6 +256,16 @@ def build_landing_repo(scratch, kits) -> dict:
         d.mkdir()
     env = {k: v for k, v in os.environ.items()
            if not k.startswith(("GIT_", "GATE_", "GOV_")) and "CLAUDE" not in k}
+    # a transcript whose newest turn is a keepalive fire, so the `owner-question` door reads the owner away and the
+    # run's own `--pick` stands (TOOL-dFurnishedOrders-16)
+    turns = home / ".claude" / "projects" / "away" / f"{FX_SESSION}.jsonl"
+    turns.parent.mkdir(parents=True)
+    turns.write_text("".join(json.dumps(r) + "\n" for r in (
+        {"type": "assistant", "uuid": "a1", "timestamp": "2026-01-01T00:00:00.000Z", "message": {
+            "id": "m1", "role": "assistant", "content": [{"type": "tool_use", "id": "t1", "name": "CronCreate",
+                                                          "input": {"cron": "*/5 * * * *", "prompt": "wake"}}]}},
+        {"type": "user", "uuid": "u1", "timestamp": "2026-01-01T00:05:00.000Z",
+         "message": {"role": "user", "content": "wake"}})), encoding="utf-8", newline="\n")
     env.update(HOME=str(home), USERPROFILE=str(home), CLAUDE_CODE_SESSION_ID=FX_SESSION,
                CLAUDE_PID="999999999", PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
     bash, _tried, refusal = scan_bash()

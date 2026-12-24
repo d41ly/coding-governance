@@ -1,6 +1,6 @@
 # runlog — one line grammar for run logs, and one reader for them
 
-<!-- gov:kit runlog@1.24 -->
+<!-- gov:kit runlog@1.25 -->
 
 Four producers append one line per act to a machine-local journal: the unattended driver, the gate
 runner, the pre-push hook and the runtime. Several consumers read those lines. All of them share ONE
@@ -135,7 +135,10 @@ python <this kit>/runlog.py extract --ready <projects dir>    # spend before REA
 python <this kit>/runlog.py extract --orient <projects dir> --slug <slug> [--repo <dir>]
                                         # spend before the first item action, per stage
 python <this kit>/runlog.py narration --session <sid> --from <t> --to <t>
+python <this kit>/runlog.py turns --session <sid>              # who opened each turn, the owner or a wake
 python <this kit>/runlog.py context <transcript>               # how full the main context window is
+python <this kit>/runlog.py notices --transcript <path> --json  # one transcript's harness notices
+python <this kit>/runlog.py orientation --transcript <path> --json  # its calls per orientation class
 ```
 
 **Where it reads.** A session id is any UUID-shaped `sess.*` value on the slug's `start` lines,
@@ -165,6 +168,10 @@ event kind's fields and every rule with its evidence are the unit's spec
   origin is a turn unless the record is meta, a compact summary, a `<local-command-…>` echo, a task
   notification or a keepalive fire. Absorbed `queued_command` prompts of human origin and interrupts
   are turns too.
+- **`turns` tells a missing transcript from an empty one.** It exits 3, printing nothing on stdout and naming
+  the session on stderr, where the session has no transcript. Otherwise its last line is `untimed <n>`, the main
+  file's records that would yield an event and carry no readable time: `extract` drops them from its events, so a
+  reader deciding on the newest turn is told what it cannot see.
 - **A keepalive fire is joined, never matched by wording**: a null-origin record whose text hashes to
   the prompt of an EARLIER main-file `CronCreate`.
 - **A background or async call ends at the first record carrying its tool-use id**, not at its launch
@@ -178,6 +185,26 @@ event kind's fields and every rule with its evidence are the unit's spec
   through `render_redacted` before its verb and slug are read. The slug is read by `SLUG_RE` in
   `runlog_lib.py`, the kit's one slug grammar and the driver's own spelling, which the self-test holds
   to the driver's `check_slug_shape`.
+- **A harness notice keeps its class and its labels, never its text** (TOOL-dFurnishedOrders-3). A `notice`
+  event is a `[harness: …]` bracket opening an agent's return, or an MCP server the session's tools
+  attachment lists. Its `class` is `security`, the injection guard's match, labelled with the pattern
+  names; `failure`, a server that did not connect, labelled `<server>:<error code>`; or `other`, a bracket
+  of any other wording, without labels, or a server awaiting authorisation, labelled with its name. `call`
+  joins it to the agent call it came back with, null for a server. A line of a Workflow result's `logs` that
+  opens `[<label>] [harness: …]` is one too (TOOL-dFurnishedOrders-29): its `src` is that label, such as
+  `verify:ids-1`, or `workflow` where the label holds a space or is otherwise no label the extract keeps, and its
+  `call` is null. A list of names cut before its closing `.` loses its last name and ends in the label
+  `truncated`. The policy key `notices.record` says
+  which are kept: `none`, the default; `security-and-failures`; or `all`, which adds `other`. Where that
+  key cannot be read, `none` applies and one stderr line says so.
+- **A call has a second class, what it was spent on** (TOOL-dFurnishedOrders-10). `derive_orientation_class`
+  answers `state`, a shell segment running a git subcommand that reads the tree's state; else `locate`, a call
+  pointed at a list of the memory tree; else `method`, one pointed at a method document; else `content`. It
+  reads a shell segment's words, or another tool's path and pattern keys, never the text a `Write` or a heredoc
+  carries. `runlog.py orientation` counts one transcript by it, for the roles kit's metrics file. Its alternations
+  and their order are those of `role_orientation.py`, the instrument in the record
+  `2026-10-15-build-PLAY-dClosedLoop-1-layer-roles.md` that measured the baseline; that one matched a call's whole
+  input, so a `Write` quoting `LIVE.md` is `content` here and was `locate` there. No event carries this class.
 
 **Narration** prints the agent's text blocks and the owner's turns in a window, main file only, each
 through `render_redacted`, inside a frame that says the text is data. Every quoted line sits under a

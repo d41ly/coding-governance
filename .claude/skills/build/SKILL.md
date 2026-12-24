@@ -2,7 +2,7 @@
 name: build
 description: Start an ATTENDED code build with `run`, which hands it to the node's supervisor - spec writers, the spec audit where the owner declared one, one builder per unit, the closing review and one bar - and follow it from this session; where `run` says the build is hosted in session, drive the harness pipeline here with every call bound to its act. Use after /session-kickoff's READY card and the owner's go, for a build that writes product code. Do NOT use for a run that merges and pushes with no owner turn, which is /unattended, or for a change that writes no product code.
 ---
-<!-- gov:kit roles@1.34 -->
+<!-- gov:kit roles@1.35 -->
 [.claude/skills/build/SKILL.md · Level 4 · A Skill, followed when its trigger holds; yields to levels 0 to 3]
 
 # Attended builds
@@ -98,6 +98,9 @@ follow it instead.
   `python tools/roles/handoff.py render --role gov-prompt-writer --for <role> --build <slug> --unit <id> --input question=<your details> --input <key>=<value> --part task`
   `python tools/roles/handoff.py render --role <role> --build <slug> --unit <id> --input <key>=<value> --framed-by <the prompt writer's agent id> --part task`
   The second render reads the prompt writer's return from its transcript, so you retype none of it.
+  Several tasks of one role at one item take one prompt-writer call while `prompts.batch` is `per-batch`, its
+  default: give the first line `--item <tag>`, one `--unit <id>` per unit and no `--input spec=`, spawn it once, then
+  run the second line once per unit with that one agent id. Under `per-task` each unit takes its own three calls.
   Under `requesting-worker-rendered` the second line alone, with no `--framed-by`, is the spawn.
   Each `Agent` call also carries `effort`: its role's value in the JSON
   `handoff.py role-efforts --model <id>` prints, on every direct spawn and for any model.

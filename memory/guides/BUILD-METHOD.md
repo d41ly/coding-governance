@@ -1,4 +1,4 @@
-<!-- gov:kit memory-tree@2.205 -->
+<!-- gov:kit memory-tree@2.206 -->
 [memory/guides/BUILD-METHOD.md · Level 3 · Read whole before a build of more than one pass; yields to levels 0 to 2]
 # The build method — how a multi-pass build runs
 
@@ -165,18 +165,17 @@ The recall CLI is offline and cannot coin terms — you write them, 8–14, or i
 spec's §10** the seam you will extend, cited by its scout record or path, or an explicit "no existing seam fits" with the evidence —
 **and the recall terms you used**, because composing them is the expensive half and M7 re-runs the query.
 
-**The context for a path set** — kickoff's entrypoints, a spec's Files touched — is two more
-commands, and the kickoff engine points here rather than spelling them:
+**The context for a path set**, kickoff's entrypoints or, for the asks, a spec's Files touched:
 
 ```bash
-python tools/memory-tree/gotchas.py --for-paths <paths>            # the bug classes those paths can hit
+python tools/memory-tree/gotchas.py --for-paths <paths>            # entrypoints only; a spec names its own, `### Bug classes`
 python tools/memory-tree/gen_build_index.py --asks --path <paths>  # the open asks targeting them, ranked and capped
 ```
 
-Two rules you cannot afford to look up: **a probe exits 0 on a miss**, so "nothing found" is an ANSWER to record,
-never a failure to retry with softer words; and **a hit can be STALE**, so verify any claim about current code
-against source before building on it and say in §10 where the two disagreed. The rest of the probe-failure
-taxonomy — blind layers, absent tools, which phrasing to try next — is in `tools/memory-tree/README.md`.
+**A probe exits 0 on a miss**, so "nothing found" is an ANSWER to record,
+never a failure to retry with softer words; and **a hit can be STALE**, so verify a claim about current code
+against source first and say in §10 where the two disagreed. The rest of the probe-failure
+taxonomy is in `tools/memory-tree/README.md`.
 
 **"No existing seam fits" is where M12 begins.** A build whose solution is already chosen stops here; one
 started from an owner's prose has not chosen yet, and M12 is how it does.
@@ -187,14 +186,8 @@ started from an owner's prose has not chosen yet, and M12 is how it does.
 closing diff review. Nothing else is a pass.
 
 **Commit at the end of every pass**, on the run's branch, with the unit id in the subject —
-`passes-committed`, and the subject line is what joins the pass to its unit. Then run the bug-class
-checklist over what you just committed, and act on it before the next pass begins:
-
-```bash
-python tools/memory-tree/gotchas.py --for-diff HEAD~1..HEAD
-```
-
-**It takes a COMMITTED range, exits 0 whenever it prints a checklist, and 1 with a `HYGIENE gotchas:` line when it refuses the range**: the trap and the reading are beside its row in `tools/memory-tree/README.md`.
+`passes-committed`; the subject line joins the pass to its unit. The builder checks its change
+against the classes its spec names, its work order's `### bug-classes` block.
 
 **A pass runs no merge bar, no self-test suite and no gate beyond its role's allowlist**, which a
 hook enforces on every role agent. An agent pass verifies with a fixture or a probe of its own code
@@ -255,8 +248,8 @@ the review records outrank your recollection. Keep passes small: a compaction la
 
 ## M8 — Closing the build
 
-Bug classes FIRST — the M6 checklist over `<BASE>..HEAD`, ALWAYS that full range and on EVERY round: a class a
-fold REINTRODUCES stays selected even where the fold's own files would not select it, and the probe costs seconds.
+Bug classes FIRST — `python tools/memory-tree/gotchas.py --for-diff <BASE>..HEAD`, ALWAYS that full range, on EVERY round:
+a class a fold REINTRODUCES stays selected where its own files would not select it.
 Its output is a lens brief, not a report filed after. Then ONE adversarial review, which is `diff-reviewed` — round 1 from the run's pinned
 BASE (an immutable sha, never a moving ref) to the tip; round N>1 from round N-1's RECORDED TIP, so it reads the
 FOLD that round introduced instead of re-reading fixes, and passes the blockers that fold fixed as `priorFindings`.

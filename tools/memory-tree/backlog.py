@@ -2,6 +2,7 @@
 """backlog.py — a build's BACKLOG.md grammar, the two status-header verbs, and the status fold.
 
     python backlog.py --selftest      # run from this kit's own directory
+    python backlog.py render --json   # rows rendered from a JSON list on stdin, `cmd_render`
 
 WHAT THIS IS. Backlog status is the one work-state fact this repo still types by hand, and a typed
 status drifts from the records that decide it. This module is the model that replaces it: one
@@ -67,7 +68,11 @@ raise are configuration, not content: an unknown `BACKLOG_MODE` value and a malf
 from __future__ import annotations
 
 import collections
+import contextlib
+import inspect
+import io
 import itertools
+import json
 import os
 import pathlib
 import re
@@ -2411,6 +2416,29 @@ def run_arms(report: bool = True) -> list:
     arm("the fold returns the counts, and `verdicts` is None when nobody asked",
         "{'files': 1, 'asks': 1, 'rows': 1, 'links': 1, 'live': 1, 'verdicts': None}",
         lambda: str(_read_fold(clean, perm_specs)[0].counts))
+
+    # ---- `render --json`: each input `cmd_render` refuses exits 2, names itself and prints no row, a row already
+    # ---- rendered before the refused entry included (TOOL-dFurnishedOrders-73 S11).
+    def run_render(given):
+        out, err = io.TextIOWrapper(io.BytesIO(), encoding="utf-8"), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = cmd_render(json.dumps(given))
+        return f"exit {code}, stdout {out.buffer.getvalue()!r}, {err.getvalue()}"
+
+    row = {"target": "EXMP-aFoo-1", "level": "LOW", "why": "a plain reason"}
+    asked = {"ask_id": "EXMP-aFoo-1", "filed": "2026-02-01", "text": "a plain ask"}
+    unlabelled = {"shape": "ask", "args": {**asked, "clauses": [["nope", "a value"]]}}
+    for label, given, why in (
+            ("text that is no list", {"shape": "sev", "args": row}, "stdin is no JSON list"),
+            ("an entry that is no {shape, args}", [{"shape": "sev"}], "entry 1 is not {shape, args}"),
+            ("an unknown shape", [{"shape": "keep", "args": row}], "entry 1: the shape 'keep' is none of"),
+            ("an unknown argument", [{"shape": "sev", "args": {**row, "note": "x"}}], "entry 1: a sev row takes no argument 'note'"),
+            ("a missing argument", [{"shape": "sev", "args": {"target": "EXMP-aFoo-1"}}], "missing 2 required positional arguments"),
+            ("a value of a wrong type", [{"shape": "sev", "args": {**row, "why": 1}}], "entry 1: why is 1"),
+            ("a clause label outside CLAUSE_LABELS", [unlabelled], "entry 1: the clause label 'nope' is none of"),
+            ("a valid entry followed by a bad one", [{"shape": "sev", "args": row}, unlabelled], "entry 2: the clause label 'nope'")):
+        arm(f"render refuses {label}", "True", lambda given=given, why=why: (
+            lambda said: said.startswith("exit 2, stdout b'', backlog: render — ") and why in said or said)(run_render(given)))
     return fails
 
 
@@ -2423,11 +2451,58 @@ def cmd_selftest() -> int:
     return 0
 
 
+#: The row shapes `render --json` prints, each through the one renderer of its row (TOOL-dFurnishedOrders-7 S10).
+RENDER_SHAPES = {"ask": render_ask_row, "sev": render_sev_row, "status": render_status_row}
+
+
+def cmd_render(text: str) -> int:
+    """`render --json` (TOOL-dFurnishedOrders-7 S10): `text`, a JSON list of `{shape, args}`, printed as one row per
+    entry in order, `shape` a key of `RENDER_SHAPES` and `args` its renderer's keyword arguments, an ask's `clauses`
+    `[label, value]` pairs. A caller in another kit runs it, so no second spelling of a row exists. Exit 2 naming the
+    entry and printing no row: text that is no such list, a shape outside the three, an argument the renderer does not
+    take or lacks, a value of another type, or a clause label outside `CLAUSE_LABELS`. It reads and writes no file.
+
+    WHAT IT DOES NOT CHECK: a value that would split its row, `check_row_value`'s question, or a date, level or id
+    the grammar refuses, which the reader of the filed row answers."""
+    try:
+        entries = json.loads(text)
+        if not isinstance(entries, list):
+            raise ValueError("stdin is no JSON list of {shape, args}")
+        rows = []
+        for n, entry in enumerate(entries, 1):
+            if not isinstance(entry, dict) or set(entry) != {"shape", "args"} or not isinstance(entry["args"], dict):
+                raise ValueError(f"entry {n} is not {{shape, args}}")
+            shape, args = entry["shape"], dict(entry["args"])
+            if not isinstance(shape, str) or shape not in RENDER_SHAPES:
+                raise ValueError(f"entry {n}: the shape {shape!r} is none of {' '.join(RENDER_SHAPES)}")
+            for name, value in args.items():
+                if name not in inspect.signature(RENDER_SHAPES[shape]).parameters:
+                    raise ValueError(f"entry {n}: a {shape} row takes no argument {name!r}")
+                if name == "clauses":
+                    if not isinstance(value, list) or not all(
+                            isinstance(c, list) and len(c) == 2 and all(isinstance(v, str) for v in c) for c in value):
+                        raise ValueError(f"entry {n}: clauses is no list of [label, value] pairs")
+                    bad = [c[0] for c in value if c[0] not in CLAUSE_LABELS]
+                    if bad:
+                        raise ValueError(f"entry {n}: the clause label {bad[0]!r} is none of {' '.join(CLAUSE_LABELS)}")
+                elif not isinstance(value, bool if name == "unit" else str):
+                    raise ValueError(f"entry {n}: {name} is {value!r}, which is no value of that argument")
+            rows.append(RENDER_SHAPES[shape](**args))
+    except (ValueError, TypeError, KeyError, RecursionError) as exc:
+        print(f"backlog: render — {exc}", file=sys.stderr)
+        return 2
+    sys.stdout.buffer.write("".join(row + "\n" for row in rows).encode("utf-8"))
+    return 0
+
+
 def main(argv: list) -> int:
     mode = argv[1] if len(argv) > 1 else "--help"
     if mode == "--selftest":
         return cmd_selftest()
-    print("usage: backlog.py --selftest")
+    if argv[1:] == ["render", "--json"]:
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+        return cmd_render(sys.stdin.buffer.read().decode("utf-8", errors="replace"))
+    print("usage: backlog.py --selftest | render --json < <JSON list of {shape, args}>")
     print("  the grammar, the fold and the verdicts are a LIBRARY; the view unit prints them")
     return 0 if mode == "--help" else 2
 

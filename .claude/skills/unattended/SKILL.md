@@ -2,7 +2,7 @@
 name: unattended
 description: Start, resume, or close a run that will merge and push with NO owner turn between start and finish. Use when the owner wants a committed build carried to landing unattended, when a previous unattended run needs resuming after compaction or process death, or when one needs closing. Do NOT use for ordinary work where the explicit ask before a merge and a push still applies — that is the default, and this skill is the narrow exception to it.
 ---
-<!-- gov:kit unattended@1.157 -->
+<!-- gov:kit unattended@1.158 -->
 [.claude/skills/unattended/SKILL.md · Level 4 · A Skill, followed when its trigger holds; yields to levels 0 to 3]
 
 # Unattended runs
@@ -67,7 +67,7 @@ A value mixing a slug and ids is refused before any verb.
 4. Then `/session-kickoff`, if the project ships it — after preflight, never before.
 5. A README carrying `asks:`: read `memory/guides/UNATTENDED-ASKS.md` whole first.
 6. A pre-flip BASE is parked with `tools/memory-tree/migrate_backlog.py --recipe`, never relocated.
-7. **Then `run <slug>`**, `python tools/runtime/run.py <slug>`, once: it registers the build with the node's supervisor.
+7. **Then `run <slug>`**, `python tools/runtime/run.py <slug>`, once.
 
 ## Ids go through the scaffold
 
@@ -88,7 +88,7 @@ project declares `local`.
 
 ## Start a PLAYBOOK run
 
-For declared content, and there is no machine half to that limit: an ordinary code build takes the
+For declared content; there is no machine half: an ordinary code build takes the
 slug or the prompt path. Record each piece and the set:
 `unattended.sh --record-piece <slug> --path <piece> --leg <name> --verdict PASS|FAIL|NA` and
 `unattended.sh --record-set <slug> --leg <name> --verdict PASS`.
@@ -107,12 +107,14 @@ Not a run: the record verbs, slug `-`, `--records-root <root>`.
 - **A process not in the ledger is never killed**, whatever its command line says: it is reported
   and left to a person, never killed by name, age or spin rate (`UNATTENDED-STOPS.md` §14).
 - No merge bar or self-test suite in a pass.
+- An `owner question — asked live` line: ask the owner with `AskUserQuestion` now, never answer it.
 
 ```bash
 unattended.sh --phase <slug> BUILDING --witness $(git rev-parse HEAD)
 unattended.sh --park <slug> --item "<the question>" --reason "<why>" --pick "<resolution>"|--withheld <class>
 unattended.sh --propose <slug> --item "<amendment>" --step "<step>" --reason "<why>"
 unattended.sh --refused <slug> --item <item tag> --key <instance key> --reason "<why>"
+unattended.sh --repaired <slug> --return <file>
 unattended.sh --brief <slug> --unit <unit-id> --path <the brief file>
 unattended.sh --rescope <slug> --act retire|supersede|add|defer --item <unit-id> --reason "<why>"
 unattended.sh --dispatch <slug> --pass <unit-id> --writes <path> --writes <path>
@@ -120,6 +122,8 @@ unattended.sh --plan <slug> --paths
 unattended.sh --check-specs <slug> <unit-id>...
 unattended.sh --status <slug>
 unattended.sh --claims  # RUN_CLAIMS on
+unattended.sh --problems-for <item>
+unattended.sh --fork-state <slug> <unit>#<F-id>
 unattended.sh --lease acquire build <slug>
 unattended.sh --register problem <subject> <item> <file>
 unattended.sh --mail read <slug> --open
@@ -132,7 +136,7 @@ unattended.sh --request-check <key>
 unattended.sh --overlaps  # local
 unattended.sh --path-tokens --files-touched HEAD <spec>
 unattended.sh --beat <slug>
-unattended.sh --feed check  # local
+unattended.sh --feed check
 unattended.sh --review <slug> --subject <id-or-slug> --verdict <verdict> --blockers <N>
 unattended.sh --trigger <slug> --subject <s> --cause <cause> --pin <path>
 unattended.sh --recommend <slug> --stage <s>
@@ -142,7 +146,6 @@ unattended.sh --exhausted <slug>
 unattended.sh --record-round <slug> --subject <s> --audited "<ids>" --blockers <N> --highs <N>
 unattended.sh --record-round <slug> --owner-stop <path>
 unattended.sh --chain-verdict <slug>
-python tools/memory-tree/gotchas.py --for-diff HEAD~1..HEAD
 ```
 
 A pass commit's `Pass: <unit-id>` trailer is graded by `unattended.sh --check-commit "$1"`.
@@ -168,11 +171,10 @@ when the bar was killed at its backstop before it acquired the repository, `host
 the policy parks. Take it in this order: commit the staged records, which carry the `gates-run` fact
 and any ask the item filed; push the branch; reap the keepalive; then run `--hold` with the code and
 the condition the line names, its reason, and `--reaped <id>`. `--hold` refuses a dirty tree, and
-under `ANCHOR_SCOPE=published` an unpublished tip, so it comes last. When that branch push fails
-because the remote answers nothing at all, take the hold as `platform-unavailable` instead, the one
-code `--hold` accepts over an unpublished tip.
+under `ANCHOR_SCOPE=published` an unpublished tip, so it comes last. When that push fails as the
+remote answers nothing, take the hold as `platform-unavailable` instead, accepted over an unpublished tip.
 
-Other blocked items: `unattended.sh --close <slug> --override <item> --reason "<why>"`, per item.
+Other items: `unattended.sh --close <slug> --override <item> --reason "<why>"`, per item.
 
 ## Record the run
 
@@ -185,7 +187,7 @@ Under `primary`, `bash tools/push-main.sh`; under `in-place`, after the close's 
 
 ## Mark it landed
 
-After the lander returns; the run is not finished until you do:
+After the lander returns:
 
 ```bash
 unattended.sh --landed <slug>

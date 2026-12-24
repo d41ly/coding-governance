@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""runlog.py — the runlog kit's command line. gov:kit runlog@1.24
+"""runlog.py — the runlog kit's command line. gov:kit runlog@1.25
 
     python <this kit>/runlog.py journal --producer driver|gates|pushes
     python <this kit>/runlog.py journal --producer gates --by-leg [--legs <gate-leg manifest>]
@@ -9,6 +9,7 @@
     python <this kit>/runlog.py extract --ready <projects dir>
     python <this kit>/runlog.py extract --orient <projects dir> --slug <slug> [--repo <dir>]
     python <this kit>/runlog.py narration --session <sid> --from <t> --to <t> [--transcripts <dir>]
+    python <this kit>/runlog.py turns --session <sid> [--transcripts <dir>]
     python <this kit>/runlog.py prose --session <sid> | --transcript <file> [--transcripts <dir>] [--charter <file>]
     python <this kit>/runlog.py context <transcript>
     python <this kit>/runlog.py model <slug> [--run <n>] [--json] [--journals <dir>] [--transcripts <dir>]
@@ -18,6 +19,8 @@
     python <this kit>/runlog.py memory [--from <utc>] [--to <utc>] | --landed <rev> [--transcripts <dir>]
     python <this kit>/runlog.py memory --fixture --plant <case>
     python <this kit>/runlog.py read-paths < <command>
+    python <this kit>/runlog.py notices --transcript <file> --json
+    python <this kit>/runlog.py orientation --transcript <file> --json
 
 `check-records` is the schema leg (TOOL-dLoggedFlight-10): it grades every committed run record's
 STAGED bytes against the closed schema and every tracked run's start and window from git alone, prints
@@ -45,11 +48,27 @@ prints what each session of one build spent before its first item action, per st
 `orient.budget` says (KICK-dKeptSession-9): it exits 0, or 1 where the owner's cap refuses a row, and 2
 on a projects dir holding no session of the slug. `narration` prints a
 window of redacted text framed as data and writes nothing. The extractor's rules are the kit README's.
+`turns` prints one line per turn that opened in one session, `extract.scan_owner_turns`' own, oldest first
+(TOOL-dFurnishedOrders-16): `<utc> owner <via>`, or `<utc> keepalive` for a scheduled wake's fire. The last line is
+`untimed <n>`, the main file's records that would yield an event and carry no readable time, so a turn no line
+holds is counted (TOOL-dFurnishedOrders-37). It classes nothing itself, writes nothing and exits 0; a session with
+no transcript prints nothing on stdout, names itself on stderr and exits 3, and a malformed id exits 2.
 `context` prints how full one transcript's main context window is (KICK-dKeptSession-14): `<n>%`, the
 share of the window `extract.derive_context_window` derives for its model (KICK-dKeptSession-30) that
 its last main `usage` event read, times 100 rounded down, with `context: window <tokens> · <source>` on
 stderr; or `none` with no main usage in it, and nothing on stderr. It parses the main file alone,
 writes nothing and exits 0, or 2 when the path names no file.
+`notices` prints one JSON object per harness notice one transcript holds, `{"call", "class", "labels"}`
+(TOOL-dFurnishedOrders-3): what the injection guard matched on a return and which MCP servers failed, held to
+the policy key `notices.record` read in the repository it runs in, so nothing prints under the default
+`none`. `call` is the tool-use id of the agent call the return came back from, else null. It reads that file
+alone, writes nothing and exits 0, or 2 when the path names no readable file. An unread policy key and a
+servers attachment that does not read are each one stderr line opening `runlog: `, and change no status.
+`orientation` prints one JSON object, how many tool calls of one transcript were spent on each class of
+`extract.ORIENTATION_CLASSES`, zeros included: `state`, `locate`, `method` and `content`
+(TOOL-dFurnishedOrders-10). It reads that file alone, writes nothing and exits 0, or 2 when the path names no
+readable file.
+`extract` holds each stored session's `notice` events to the same key, read once per run.
 `model` joins one run's sources into the run model and prints it, the whole JSON with `--json`, and
 writes a local copy beside the extracts; it exits 2 when the build has no committed run-state file or
 the run number names no run, and a store that does not resolve costs the copy, never the print.
@@ -371,8 +390,9 @@ def cmd_extract(args) -> int:
             refused += 1
             print(str(exc), file=sys.stderr)
     written = absent = failed = 0
+    notices = ex.read_notices_value(".") if jobs else ex.NOTICES_DEFAULT
     for tree, attribution, slugs in jobs:
-        session = ex.extract_session(tree, attribution, slugs)
+        session = ex.extract_session(tree, attribution, slugs, notices)
         row = {"sid": tree.sid, "attribution": attribution, "slugs": session["slugs"]}
         if tree.main is None:
             absent += 1
@@ -434,6 +454,39 @@ def cmd_context(args) -> int:
     return 0
 
 
+def cmd_notices(args) -> int:
+    path = pathlib.Path(args.transcript)
+    if not path.is_file():
+        print(f"runlog: notices {path.as_posix()} names no file", file=sys.stderr)
+        return 2
+    value = ex.read_notices_value(".")
+    if value == ex.NOTICES_DEFAULT:
+        return 0
+    rows, cov = ex.read_transcript_notices(path, value)
+    if cov["unreadable"]:
+        print(f"runlog: notices {path.as_posix()} could not be read", file=sys.stderr)
+        return 2
+    sys.stdout.write("".join(json.dumps(row) + "\n" for row in rows))
+    sys.stdout.flush()
+    if cov["bad_notices"]:
+        print(f"runlog: {cov['bad_notices']} servers attachment(s) of {path.name} did not read and were skipped",
+              file=sys.stderr)
+    return 0
+
+
+def cmd_orientation(args) -> int:
+    path = pathlib.Path(args.transcript)
+    if not path.is_file():
+        print(f"runlog: orientation {path.as_posix()} names no file", file=sys.stderr)
+        return 2
+    counts, cov = ex.read_transcript_orientation(path)
+    if cov["unreadable"]:
+        print(f"runlog: orientation {path.as_posix()} could not be read", file=sys.stderr)
+        return 2
+    print(json.dumps(counts))
+    return 0
+
+
 def cmd_narration(args) -> int:
     t_from, t_to = ex.parse_time(args.t_from), ex.parse_time(args.t_to)
     if t_from is None or t_to is None:
@@ -457,6 +510,23 @@ def cmd_narration(args) -> int:
     sys.stdout.write("\n".join(out) + "\n")
     sys.stdout.flush()
     print(f"runlog: narration session={tree.sid} texts={len(rows)}", file=sys.stderr)
+    return 0
+
+
+def cmd_turns(args) -> int:
+    try:
+        tree = ex.resolve_session_tree(args.session, ex.resolve_projects_root(override=args.transcripts))
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    if tree.main is None:
+        print(f"runlog: session {tree.sid} has no transcript on this machine", file=sys.stderr)
+        return 3
+    turns, untimed = ex.scan_owner_turns(tree)
+    for ev in turns:
+        stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(ev["t"]))
+        print(f"{stamp} owner {ev['via']}" if ev["kind"] == "owner" else f"{stamp} keepalive")
+    print(f"untimed {untimed}")
     return 0
 
 
@@ -680,6 +750,10 @@ def main(argv=None) -> int:
     pn.add_argument("--from", dest="t_from", required=True)
     pn.add_argument("--to", dest="t_to", required=True)
     pn.add_argument("--transcripts", help="the projects dir to read instead of Claude Code's own")
+    ptu = sub.add_parser("turns", help="print who opened each turn of one session, the owner or a keepalive fire, "
+                         "oldest first; writes nothing")
+    ptu.add_argument("--session", required=True)
+    ptu.add_argument("--transcripts", help="the projects dir to read instead of Claude Code's own")
     pp = sub.add_parser("prose", help="measure one session's narration, interjections and BUILD/SPEC "
                         "pair emission; writes nothing")
     src = pp.add_mutually_exclusive_group(required=True)
@@ -719,7 +793,19 @@ def main(argv=None) -> int:
     pmem.add_argument("--plant", choices=mm.FIXTURE_CASES, help="with --fixture: the case to plant")
     sub.add_parser("read-paths", help="print the path words the shell command on stdin reads, one per line; "
                    "writes nothing")
+    pno = sub.add_parser("notices", help="print the harness notices one transcript holds, as notices.record "
+                         "admits them; writes nothing")
+    pno.add_argument("--transcript", required=True, help="one transcript .jsonl, a session's or an agent's")
+    pno.add_argument("--json", action="store_true", required=True, help="one JSON object per notice, the one form")
+    por = sub.add_parser("orientation", help="print how many tool calls of one transcript went to each orientation "
+                         "class; writes nothing")
+    por.add_argument("--transcript", required=True, help="one transcript .jsonl, a session's or an agent's")
+    por.add_argument("--json", action="store_true", required=True, help="one JSON object, the one form")
     args = ap.parse_args(argv)
+    if args.cmd == "notices":
+        return cmd_notices(args)
+    if args.cmd == "orientation":
+        return cmd_orientation(args)
     if args.cmd == "read-paths":   # TOOL-dLinkedLibrary-52 S51: the one definition of a shell read, as a verb
         sys.stdout.write("".join(p + "\n" for p in ex.derive_read_paths(sys.stdin.read())))
         return 0
@@ -755,6 +841,8 @@ def main(argv=None) -> int:
         return cmd_extract(args)
     if args.cmd == "narration":
         return cmd_narration(args)
+    if args.cmd == "turns":
+        return cmd_turns(args)
     if args.cmd == "prose":
         return cmd_prose(args)
     if args.cmd == "context":

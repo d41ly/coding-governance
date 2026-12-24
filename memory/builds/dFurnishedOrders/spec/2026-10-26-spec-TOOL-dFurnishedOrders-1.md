@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-1 — the orientation scout composing the card in a sidechain at session start, its recall re-verified once at entry and a moved-source record handed as stale
 
-**Status:** DEFERRED · rev-3 · 2026-10-26 · node d · Tier-2 · base 2193e25d · streams tooling · order 5 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-6 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 5 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0192@e52307f5 whole
 
@@ -20,6 +20,22 @@
 | [2026-10-28-build-TOOL-dFurnishedOrders-1-reground-returns.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-reground-returns.md) | research | — |
 | [2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck.md](../build/2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck.md) | research | — |
 | [2026-12-04-build-TOOL-dFurnishedOrders-1-askfold.md](../build/2026-12-04-build-TOOL-dFurnishedOrders-1-askfold.md) | research | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-1-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-1-1-acceptance-ledger.md) | journal | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-654.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-654.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-655.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-655.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-656.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-656.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-657.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-657.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-658.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-658.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-659.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-659.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-660.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-660.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-661.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-661.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-662.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-662.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-663.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-663.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-664.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-664.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-1-red-fix-7.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-1-red-fix-7.md) | red-fix | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-1-widen-6.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-1-widen-6.md) | widen | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-1-deviation-887.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-1-deviation-887.md) | deviation | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-1-deviation-888.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-1-deviation-888.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-spec-writer.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-spec-writer.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-2-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-2-reuse-scout.md) | journal | — |
@@ -45,7 +61,17 @@
 | [2026-12-03-prompt-TOOL-dFurnishedOrders-1-asbuilt-crosscheck-a.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-1-asbuilt-crosscheck-a.md) | research | — |
 | [2026-12-03-prompt-TOOL-dFurnishedOrders-1-asbuilt-crosscheck-b.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-1-asbuilt-crosscheck-b.md) | research | — |
 | [2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief.md) | journal | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-1-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-1-1-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-1-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-1-2-spec-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-1-3-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-1-3-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-1-4-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-1-4-spec-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-1-5-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-1-5-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-1-6-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-1-6-spec-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-1-fold-2.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-1-fold-2.md) | research | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-1-fold.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-1-fold.md) | research | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.md) | research | — |
 | [2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-16 |
+| [2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md) | diff-review | TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 TOOL-dFurnishedOrders-63 |
 
 <!-- /gen:spec-records -->
 
@@ -64,23 +90,27 @@ and `:314-316`).
 
 ## 2. Scope (IN)
 
-- **S1** — One staleness rule. `measure_claim_staleness(commits, owner, claimed)` in
+- **S1** — One staleness rule. `measure_claim_staleness(commits, owner, claimed, *, scope=None)` in
   `tools/codebase-map/map_lib.py`, extracted from `tools/codebase-map/map_lib.py#measure_dossier_staleness`,
-  which then calls it once per dossier with the dossier's path and its claimed paths: `owner` is
-  STALE when a commit touching a path of `claimed` is not an ancestor of `owner`'s own last commit.
+  which then calls it once per dossier with the dossier's path and its claimed paths, and for an
+  anchored dossier a second time over its unanchored paths: `owner` is STALE when a commit touching a
+  path of `claimed` is not an ancestor of `owner`'s own last commit. `scope` is the set of shas a
+  range covers, `None` for every commit, and only a commit in it counts.
   It returns the record `{refreshed, stale, behind, newest, newest_path}`, `newest_path` the claimed
   path the newest such commit touched. Ancestry, never dates, as the docstring states today.
   Observed by AC3.
 - **S2** — A record's cited sources. `read_cited_paths(root, record, refreshed)` in `map_lib.py`:
-  every code span of the record's text (`_CODE_SPAN_RE`, `map_lib.py:1208`), its `:<lo>[-<hi>]` tail
-  cut off, that names a path tracked at the record's last commit (`git ls-tree -r --name-only
-  <refreshed>`), so a source gone from HEAD since is still a cited source. Observed by AC1 and AC2.
+  every code span of the record's text (`_CODE_SPAN_RE`, `map_lib.py:1208`), its `:<lo>[-<hi>]` or
+  `#<symbol>` tail cut off, that names a path tracked at the record's last commit (`git ls-tree -r
+  --name-only <refreshed>`), so a source gone from HEAD since is still a cited source. The record's own
+  path is left out of its sources. Observed by AC1 and AC2.
 - **S3** — The verb. `python tools/codebase-map/map_diff.py --stale-records <record>…` reads the
   history once through `read_commit_paths` (`tools/codebase-map/map_diff.py:130`), applies S1 to each
   record over S2's paths, and prints one line per record: `<record> fresh`, `<record>
   stale=<source path>@<blob12>` (`blob12` the first 12 hex digits of the source's blob at HEAD, or
   the word `absent` when HEAD holds none), or `<record> unmeasured: <why>` (untracked, never
-  committed, or a shallow clone). It runs before `require_adopted_root`, because it reads no map.
+  committed, tracked but missing from the working tree, or a shallow clone). It runs before
+  `require_adopted_root`, because it reads no map, and takes git's own top level as its root.
   Exit 0 on answers, 1 when git cannot print the history, 2 on usage. Observed by AC1 and AC2.
 - **S4** — Recall re-verified once, at the append. `check_card_recall` in
   `skills/session-kickoff/manifest-check.sh`, called by `add_card_body` (`:1141`) after
@@ -88,9 +118,11 @@ and `:314-316`).
   the tree's `MEMORY_ROOT` is handed to S3's verb, found by `resolve_kit_file codebase-map
   map_diff.py` (`:854`) and bounded as the `overlaps —` cell bounds its probe. Each stale record gets
   the annotation line `RECALL — stale <record> stale=<source path>@<blob12>` beneath the row citing
-  it, as `UNVERIFIED — ` lines sit beneath theirs; the `appended —` line gains `· <n> stale`. No
-  kit, no Python or a verb that fails writes one `RECALL — unchecked: <why>` line under the
-  `## records` heading and the append proceeds: unknown, never clean. Observed by AC4 and AC5.
+  it, as `UNVERIFIED — ` lines sit beneath theirs; the `appended —` line gains `· <n> stale`,
+  or `· ? stale` where the verb did not answer. No kit, no Python or a verb that fails writes one
+  `RECALL — unchecked: <why>` line under the `## records` heading and the append proceeds: unknown,
+  never clean. Where the verb answered but could not measure some records, that one line names the
+  first of them with its reason and counts the rest. Observed by AC4 and AC5.
 - **S5** — The annotation is not a citation. `extract_card_tokens` (`:886`) blanks a line opening
   `RECALL — ` as it blanks `UNVERIFIED — `, so `--card --check` never judges the `stale=` token as a
   path. Observed by AC6.
@@ -105,13 +137,16 @@ and `:314-316`).
   "agent"` and the trigger "once per session, at session start, in a sidechain, before the first
   work-unit is opened"; `gov-orienter.agent.md` gets `mandatory: at session start — unenforced —
   <why>` (§8 F2) and a job that runs the engine's Steps 0 to 4, composes the card body, appends it
-  with `--card --append --session <sid>` and returns the appended card. Observed by AC8.
+  with `--card --append --session <sid>` and returns the appended card. Its `budget` key rises by the
+  bytes its static block gained, so its headroom under the role-body budget is unchanged. Observed by
+  AC8.
 - **S8** — The engine says who runs it. `skills/session-kickoff/SKILL.md` gains one paragraph under
   its posture: where the tree ships the roles kit's `gov-orienter`, the main loop spawns it at
-  session start with the owner's message and the session id from the `orientation —` header, puts
-  the returned card's `## open` rows to the owner and gives Step 5's hand-back; a session where the
-  card already carries a READY line returns the stored card through `--card --check`. Where no
-  `gov-orienter` ships, the steps run inline as today. Observed by AC8.
+  session start from a rendered work order whose `question` is the owner's message and the session id
+  from the `orientation —` header, puts the returned card's `## open` rows to the owner and gives
+  Step 5's hand-back; a session where the card already carries a READY line returns the stored card
+  through `--card --check`. Where no `gov-orienter` ships, or no build folder exists to render the
+  work order under, the steps run inline as today. Observed by AC8.
 - **S9** — The user page. `help/roles.md`, "How a task reaches an agent" step 1, says the
   orientation scout writes the card in a sidechain and that a recalled record whose source moved is
   marked `RECALL — stale`. NOT OBSERVED by a criterion: prose, graded by the memory hygiene leg's
@@ -145,13 +180,15 @@ and `:314-316`).
 ### The rule, once
 
 `measure_dossier_staleness` keeps its signature and its rows. Its per-dossier body becomes one call
-of `measure_claim_staleness(commits, dossier, claimed)`, where `claimed` is the set of paths
-`attribute_paths` gives the dossier's feature. `touched_by` stays the per-commit set it is today for
+of `measure_claim_staleness(commits, dossier, claimed, scope=scope)`, where `claimed` is the set of
+paths `attribute_paths` gives the dossier's feature and `scope` is the dossier read's own. An anchored
+dossier makes a second call over `claimed` less the files its anchors hold, since its anchors' hashes
+grade those files alone. `touched_by` stays the per-commit set it is today for
 the dossier loop; the new function recomputes the touches for its own `claimed`, so a lone record
 pays one pass over the commit list.
 
 ```
-measure_claim_staleness(commits, owner, claimed) -> {"refreshed", "stale", "behind", "newest", "newest_path"}
+measure_claim_staleness(commits, owner, claimed, *, scope=None) -> {"refreshed", "stale", "behind", "newest", "newest_path"}
 ```
 
 `refreshed` is the first commit in topological order naming `owner`; `None` means never committed,
@@ -181,8 +218,11 @@ a kill into a file, never a `$( )` capture.
 
 ### The sidechain
 
-The main loop's first act is one `Agent` call, `subagent_type: gov-orienter`, whose prompt names the
-owner's message and the session id. The scout holds Bash, so it runs the engine's commands and the
+The main loop's first act is one `Agent` call, `subagent_type: gov-orienter`, whose prompt is a work
+order `handoff.py render` wrote with the owner's message and the session id as its `question`:
+`tools/roles/spawn-guard.js#checkHandoffSpawn` refuses a role spawn whose prompt is no rendered
+handoff. A render needs a build folder, so where none exists the main loop runs the steps inline. The
+scout holds Bash, so it runs the engine's commands and the
 append, whose card lives under `<git-common-dir>/orientation/`, outside the tree; scratch-guard's role
 arm already admits a `gov-orienter` running `manifest-check.sh --card`
 (`tools/hooks/scratch-guard.test.sh:1117`). The scout never asks: each question becomes an `## open`
@@ -207,13 +247,18 @@ line without the attribute matches the widened `FACT_RE` unchanged.
 
 ### Rollout
 
-Live at landing. The kit epoch leg needs the version constants to move with their kits' shipped
-bytes: `KIT_CODEBASE_MAP_VERSION` (`map_lib.py`), `KIT_MANIFEST_VERSION` (`manifest-check.sh`),
-and `KIT_ROLES_VERSION` (`roles_lib.py`), the constant `tools/roles/kit.toml`'s `version_from` names,
-which `tools/roles/spawn-guard.js`'s bytes move with since that file ships in the roles kit. The engine
-measures 18310 of its 18432-byte row (`tools/template-size-limits.txt:63`, PINNED 2026-10-26 by
-`wc -c`); a pass whose edit takes it past the row raises the row to 19456 under that file's
-run-may-raise terms (§8 F3), argued in place, with the unit's row in `memory/DECISIONS.md`.
+Live at landing. No version line moves in the unit's pass: the lander mints, at the landing, the
+version constants of the three kits whose shipped bytes move, `KIT_CODEBASE_MAP_VERSION`
+(`map_lib.py`), `KIT_MANIFEST_VERSION` (`manifest-check.sh`) and `KIT_ROLES_VERSION` (`roles_lib.py`),
+the constant `tools/roles/kit.toml`'s `version_from` names, whose kit ships
+`tools/roles/spawn-guard.js`.
+
+The engine measured 18310 bytes at the base (PINNED 2026-10-26 by `wc -c`) and measures 19014 after the
+pass (PINNED at a6fcc05b2e by `wc -c`), past its 18432-byte row in `tools/template-size-limits.txt`.
+The pass writes neither the row nor the decision, since the driver refuses a pass that declares
+`memory/DECISIONS.md`, a shared record (`SHARED_RECORDS` in `.unattended.conf`). It leaves the raise to
+19456 owed to the main loop, which logs the unit's row in `memory/DECISIONS.md` before or with the
+raise and argues the raise in place, under that file's run-may-raise terms (§8 F3).
 
 ### Files touched (estimate)
 
@@ -224,8 +269,11 @@ run-may-raise terms (§8 F3), argued in place, with the unit's row in `memory/DE
 - `skills/session-kickoff/manifest-check.sh`
 - `skills/session-kickoff/manifest-check.test.sh`
 - `skills/session-kickoff/SKILL.md`
-- `tools/template-size-limits.txt`
-- `memory/DECISIONS.md`
+- `memory/guides/SESSION-KICKOFF.md`, the kickoff manifest, re-stamped over its watched checker
+- `memory/map/generated/symbols.json`, re-rendered
+- `tools/template-size-limits.txt`, by the main loop after the pass
+- `memory/DECISIONS.md`, by the main loop after the pass
+- `tools/hooks/README.md`, the hooks page, which states the widened fact line
 - `tools/roles/agents/gov-orienter.agent.md`, rendered to `.claude/agents/gov-orienter.md`,
   `.claude/roles.json`, the catalogue region of `tools/roles/README.md` and the role line of `AGENTS.md`
 - `tools/roles/workflows.toml`
@@ -251,7 +299,8 @@ run-may-raise terms (§8 F3), argued in place, with the unit's row in `memory/DE
   7,085 commits on node d (PINNED 2026-10-26, `time git log --topo-order --name-only HEAD`).
 - error / empty / loading states — every failure is one `RECALL — unchecked: <why>` line; a shallow
   clone is `unmeasured`, never fresh.
-- observability — the `appended —` line counts stale records; the verb names the source and blob.
+- observability — the `appended —` line counts stale records, or prints `?` for the count where the verb
+  did not answer; the verb names the source and blob.
 - risks — a record citing a path in a code span it only mentions is marked stale when that path
   moves; the mark is evidence for the reader, never a refusal.
 - testing — AC1 to AC8 by a pass over scratch fixtures; the arms of §7 at the close.
@@ -277,23 +326,26 @@ run-may-raise terms (§8 F3), argued in place, with the unit's row in `memory/DE
   the first two commits' paths swapped, `stale` is false.
   Red when: the predicate reads dates or order instead of ancestry.
 - **AC4** — When `bash manifest-check.sh --card --append --session s1` runs in a scratch adopter
-  holding the kickoff and codebase-map kits and the AC1 history, with a READY body whose
-  `## records` row cites `rec.md`, the stored card carries
-  `RECALL — stale rec.md stale=a.py@<12 hex>` beneath that row and the `appended —` line reads
-  `1 stale`.
+  holding the kickoff and codebase-map kits and the AC1 history, its record at `<MEMORY_ROOT>/rec.md`,
+  with a READY body whose `## records` row cites that path, the stored card carries
+  `RECALL — stale <MEMORY_ROOT>/rec.md stale=a.py@<12 hex>` beneath that row and the `appended —` line
+  reads `1 stale`.
   Red when: the planted stale recall is appended unmarked, which is the clause's seen case.
-  fixture: the scratch adopter under `%TEMP%`, its `MEMORY_ROOT` holding `rec.md`.
+  fixture: the scratch adopter under `%TEMP%`, its `MEMORY_ROOT` holding `rec.md`, since the check
+  reads records under the memory root alone.
 - **AC5** — When the AC4 adopter has no `map_diff.py`, the same append exits 0 and the card carries
   one `RECALL — unchecked:` line under `## records` naming the absent kit.
   Red when: a tree that cannot verify recall reads as verified.
 - **AC6** — When `bash manifest-check.sh --card --check --session s1` runs over the AC4 card, it
   reports no `UNVERIFIED` line for the `RECALL — stale` annotation.
   Red when: the annotation's `stale=` token is judged as a cited path.
-- **AC7** — When `python handoff.py render --role gov-spec-writer --build tFix --unit TOOL-tFix-1
+- **AC7** — When `python handoff.py render --role gov-builder --build tFix --unit TOOL-tFix-1
   --input spec=<a scratch spec citing a.py> --stdout` runs after `a.py` moved, the
   `input:spec` block's fact line ends ` stale=a.py@<12 hex>`, and `roles_lib.FACT_RE` matches it.
   Red when: a claimed record whose source moved is handed with no mark.
-  fixture: TOOL-dBoundRoles-13's fact cut, built before this unit by the chain's order (§8 F4).
+  fixture: TOOL-dBoundRoles-13's fact cut, built before this unit by the chain's order (§8 F4). The
+  order is the builder's, since the spec writer's needs a filled brief and a session card a roles-kit
+  fixture lacks, and the mark is cut without reading the role.
 - **AC8** — When `python -c` reads `roles_lib.load_workflows` and the orienter's front matter, the
   `orient` entry's driver is `agent` and its `mandatory` value carries `unenforced — `; and
   `grep -n 'gov-orienter' SKILL.md` in `skills/session-kickoff/` prints the sidechain paragraph.
@@ -301,7 +353,7 @@ run-may-raise terms (§8 F3), argued in place, with the unit's row in `memory/DE
 
 ## 7. Gates
 
-`codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `manifest-check self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `check-wiring self-test` · `lexicon naming predicates` · `policy fixtures` · `kickoff engine size <=18KiB` · `roles catalogue` · `roles render wiring` · `roles adopter self-test` · `kit epoch (shipped bytes move, the version moves)` · `recall floor` · `recall floor arms` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `manifest-check self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `check-wiring self-test` · `lexicon naming predicates` · `policy fixtures` · `kickoff engine size <=18KiB` · `roles catalogue` · `roles render wiring` · `roles adopter self-test` · `kit epoch (shipped bytes move, the version moves)` · `recall floor` · `recall floor arms` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `govkit selftest`
 
 New arm: tools/codebase-map/selftest.py · covers AC1 AC2 AC3 · a scratch history whose cited source moves after the record, then a refresh, then a deletion · none
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC4 AC5 AC6 · a READY body citing a record whose source moved, appended with and without the map kit · none
@@ -342,6 +394,9 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC7 · a render of a scratch 
   row for cl-0192, P29 items 3 and 8, and the source at `2193e25d`.
 - rev-2 · 2026-10-26 · §3 · the Edges block gains the **hands-off** bullets mirroring TOOL-dFurnishedOrders-29, TOOL-dFurnishedOrders-30, promoted from the round-1 spec audit (`memory/builds/dFurnishedOrders/reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md`); nothing else moved.
 - rev-3 · 2026-12-03 · §2 S1 S6, §4 Rollout and Files touched, §7, §10 · the JavaScript `FACT_RE` copy, the Files touched entry and the version constant point at `tools/roles/spawn-guard.js` and `KIT_ROLES_VERSION`, since `tools/hooks/agent-cap.js` is gone; `render_handoff` and `measure_dossier_staleness` are cited by symbol; the leg line names `spawn-guard self-test` where it named `agent-cap self-test` and gains `unattended-build self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 1, 2.
+- rev-4 · 2026-12-22 · §7 · the leg line gains `govkit selftest`, whose guard the Files touched path `AGENTS.md` trips; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.
+- rev-5 · 2026-12-22 · §2 S1 S2 S3 S7 S8, §4 The rule, once, The sidechain, Rollout and Files touched, §6 AC4 AC7 · folds ten deviation records of the built unit: `2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-654` (no version line moves in the pass), `2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-655` (the size row and its decision row are the main loop's), `2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-656` (the `scope` keyword and the second call), `2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-657` (the symbol tail, and no record its own source), `2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-658` (a record missing from the working tree, and git's top level), `2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-660` (AC4's record under the memory root), `2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-661` (the scout spawned from a rendered work order), `2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-662` (the orienter's budget), `2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-663` (AC7 renders the builder's order) and `2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-664` (three more files touched).
+- rev-6 · 2026-12-22 · §2 S4, §5 observability · folds the deviation record `2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-659` of the built unit: the count is a question mark where the verb did not answer, and the one unchecked line names the first record it could not measure and counts the rest.
 
 ## 10. Reuse audit
 
