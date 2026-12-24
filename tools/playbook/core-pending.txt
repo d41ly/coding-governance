@@ -14,7 +14,6 @@ principle	principle.p17	dIndexedDesign
 principle	principle.p18	dBoundRoles
 principle	principle.p19	dScopedBuild
 principle	principle.p25	dBoundRoles
-principle	principle.p29	dBoundRoles
 principle	principle.p30	dTotalRecall
 principle	principle.p34	dOrderedCharter
 principle	principle.p37	dSafePassage
