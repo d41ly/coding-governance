@@ -1,19 +1,26 @@
 # TOOL-aDatedDelegate-1 — the minter owes a version for the delegates the verdict-epoch gate scans
 
-**Status:** INPROGRESS · rev-1 · 2026-12-24 · node a · Tier-2 · base 00ac1f245f · streams tooling · order 1 · closes TOOL-aBatchedPacket-3
+**Status:** CLOSED · rev-2 · 2026-12-24 · node a · Tier-2 · base 00ac1f245f · streams tooling · order 1 · closes TOOL-aBatchedPacket-3
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-aDatedDelegate-1-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-aDatedDelegate-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-24-build-TOOL-aDatedDelegate-1-agent-ledger.md](../build/2026-12-24-build-TOOL-aDatedDelegate-1-agent-ledger.md) | log | — |
 | [2026-12-24-build-TOOL-aDatedDelegate-1-deviation-1.md](../build/2026-12-24-build-TOOL-aDatedDelegate-1-deviation-1.md) | deviation | — |
 | [2026-12-24-build-TOOL-aDatedDelegate-1-deviation-2.md](../build/2026-12-24-build-TOOL-aDatedDelegate-1-deviation-2.md) | deviation | — |
 | [2026-12-24-prompt-TOOL-aDatedDelegate-1-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aDatedDelegate-1-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aDatedDelegate-1-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aDatedDelegate-1-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aDatedDelegate-1-3-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aDatedDelegate-1-3-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aDatedDelegate-1-4-builder.md](../prompts/2026-12-24-prompt-TOOL-aDatedDelegate-1-4-builder.md) | log | — |
+| [2026-12-24-prompt-TOOL-aDatedDelegate-1-5-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aDatedDelegate-1-5-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aDatedDelegate-1-6-builder.md](../prompts/2026-12-24-prompt-TOOL-aDatedDelegate-1-6-builder.md) | log | — |
+| [2026-12-24-prompt-TOOL-aDatedDelegate-1-7-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aDatedDelegate-1-7-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aDatedDelegate-1-8-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aDatedDelegate-1-8-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aDatedDelegate-1-brief.md](../prompts/2026-12-24-prompt-TOOL-aDatedDelegate-1-brief.md) | research | — |
 | [2026-12-24-prompt-TOOL-aDatedDelegate-1-fix-brief.md](../prompts/2026-12-24-prompt-TOOL-aDatedDelegate-1-fix-brief.md) | research | — |
+| [2026-12-24-prompt-TOOL-aDatedDelegate-1-fold.md](../prompts/2026-12-24-prompt-TOOL-aDatedDelegate-1-fold.md) | research | — |
 | [2026-12-24-review-TOOL-aDatedDelegate-1-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-aDatedDelegate-1-diff-review-round1.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
@@ -76,9 +83,10 @@ today. An entry declaring `none` mints nothing, so its `delegates` would not be 
 ### Reading the line
 
 `read_delegates(root, desc)` stands beside `derive_epoch_state` and returns `(paths, why)`. With no `delegates` key it
-returns no path and an empty `why`. It reads the working tree, as `resolve_entry` does for the shipped sources. The parse
-binds to one physical line that begins `DELEGATES=` at column 0 and holds one double-quoted value and nothing after it but
-blanks. A continued line, a second assignment or a value built at run time is outside it.
+returns no path and an empty `why`. It reads the working tree, as `resolve_entry` does for the shipped sources. A
+`DELEGATES=` or `DELEGATES+=` counts wherever it stands on a line that is no comment: indented, after `&&` or after `export`.
+Exactly one line may hold one. That line begins `DELEGATES=` at column 0 and holds one double-quoted value and nothing after it
+but blanks. A continued line, a second assignment or a value built at run time is outside the parse.
 
 The words resolve by these rules, which are the gate's:
 
@@ -92,8 +100,8 @@ The words resolve by these rules, which are the gate's:
 | Case | Why it is not clean |
 |---|---|
 | The file is missing or does not decode as UTF-8 | nothing was read |
-| No line begins `DELEGATES=`, or more than one does | the list is absent, or a second line changes it |
-| The line is not one double-quoted value | the parse does not cover it |
+| No line that is no comment holds a `DELEGATES=` or `DELEGATES+=`, or more than one does | the list is absent, or a second line changes it |
+| The one line is not `DELEGATES=` at column 0 and one double-quoted value | the parse does not cover it |
 | The value holds no word | an empty list is no coverage; a kit with no delegate drops the key |
 | A word is not `${_kit}` and then a relative path of letters, digits, `_`, `.`, `-` and `/` | the shell would expand it to something this reader cannot name |
 
@@ -143,6 +151,16 @@ both read it alike.
 - The comment above `DELEGATES` in the gate: the minter reads this line as text, so it stays one line of `${_kit}` words.
 - The `check-spec-tokens.py` exemption in `tools/govkit/registry.toml`: no kit ships it, and a move of it is dated by the
   memory-tree version through this key.
+- The purpose of the `kit epoch` leg in `tools/govkit/registry.toml`, and in `tools/gate-legs.json` as rendered from it: a
+  kit's version moves when its shipped or delegate bytes do.
+- The `govkit.py epoch` line of `memory/guides/SESSION-KICKOFF.md`: shipped or delegate bytes.
+
+Four texts of other kits keep the old wording and are left to a unit that holds those kits:
+
+- `tools/runtime/points.toml`, the `kits.version` purpose.
+- `tools/push-main.sh`, the comment of `run_minter`.
+- `tools/run-gates/README.md`, the held-tier paragraph.
+- `tools/run-gates/run-gates.sh`, the selection comment.
 
 ### The ask this closes
 
@@ -163,9 +181,13 @@ at the base (PINNED 2026-12-24). That was a hand bump, and this unit removes the
 - `tools/govkit/registry.toml`
 - `tools/memory-tree/kit.toml`
 - `tools/memory-tree/check-verdict-epoch.sh`
+- `tools/gate-legs.json`
+- `memory/guides/SESSION-KICKOFF.md`
 - `memory/map/generated/symbols.json`
 
-No path here is on the kickoff manifest's `watch:` line, so no re-stamp is owed.
+`tools/gate-legs.json` is rendered from `tools/govkit/registry.toml`, for the purpose of the `kit epoch` leg and for the guard of
+the `govkit selftest` leg, which gains the gate and the checker. It is on the kickoff manifest's `watch:` line, so the commit
+that changes it carries the re-stamp of `memory/guides/SESSION-KICKOFF.md`.
 
 ### Alternatives rejected
 
@@ -223,7 +245,7 @@ The probes are scratch scripts that import `tools/govkit/govkit.py` and call it.
 The pass legs run after the unit, and the full bar runs once, at the push boundary. The self-test suites on this line are held
 and are named as owed: this build observes its new arms by calling their one function.
 
-`verdict epoch (kit version dates the engine)` · `kit epoch (shipped bytes move, the version moves)` · `govkit selfcheck` · `govkit refusal join` · `govkit acceptance matrix` · `govkit selftest` · `verdict-epoch self-test` · `policy fixtures` · `adopt instructions selftest` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `memory hygiene`
+`verdict epoch (kit version dates the engine)` · `kit epoch (shipped bytes move, the version moves)` · `govkit selfcheck` · `govkit refusal join` · `govkit acceptance matrix` · `govkit selftest` · `verdict-epoch self-test` · `policy fixtures` · `adopt instructions selftest` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `memory hygiene` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest`
 
 New arm: tools/govkit/selftest.py · covers AC2 AC3 · `check_mint_verb`'s delegate kit, staged by the base's `govkit.py`, which ignores the key · none
 New arm: tools/govkit/selftest.py · covers AC4 · `read_delegates` over this repository's descriptor returns one path per word of the line, the checker among them; staged by removing the key from the descriptor · none
@@ -238,6 +260,10 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-24 · initial draft, from `2026-12-24-prompt-TOOL-aDatedDelegate-1-brief`.
+- rev-2 · 2026-12-24 · §4 §7 · folds `2026-12-24-build-TOOL-aDatedDelegate-1-deviation-1` and
+  `2026-12-24-build-TOOL-aDatedDelegate-1-deviation-2`. Files touched gains two paths and the manifest's re-stamp. The texts gain
+  two entries and name the four left to other kits. Reading the line counts an assignment wherever it stands on its line, as the
+  fix pass `a40611aaa1` built it. The §7 leg line names the three legs whose guard `tools/gate-legs.json` trips.
 
 ## 10. Reuse audit
 
