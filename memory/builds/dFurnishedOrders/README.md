@@ -163,7 +163,7 @@ ids TOOL-dFurnishedOrders-123 TOOL-dFurnishedOrders-124
 | [TOOL-dFurnishedOrders-73 — a verifier may re-read the code it was handed, a slot's cut line prints a command that runs, two leg guards cover what their suites read, and the closing review's test, price and record gaps close](spec/2026-12-24-spec-TOOL-dFurnishedOrders-73.md) | 34 | 2 | CLOSED | rev-2 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 900 bound to this build, across 4 record folder(s).
+Records: 901 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -262,6 +262,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | deviation | `2026-12-24-build-TOOL-dFurnishedOrders-9-deviation-895.md`, `2026-12-24-build-TOOL-dFurnishedOrders-8-deviation-894.md` and 409 more under build/ |
 | override | `2026-12-24-build-TOOL-dFurnishedOrders-73-override-1.md` |
 | red-fix | `2026-12-24-build-TOOL-dFurnishedOrders-73-red-fix-49.md`, `2026-12-24-build-TOOL-dFurnishedOrders-73-red-fix-48.md` and 47 more under build/ |
+| disposition | `2026-12-25-build-TOOL-dFurnishedOrders-72-disposition-1.md` |
 | widen | `2026-12-24-build-TOOL-dFurnishedOrders-73-widen-75.md`, `2026-12-24-build-TOOL-dFurnishedOrders-73-widen-71.md` and 74 more under build/ |
 | leg-tail | `2026-12-24-build-TOOL-dFurnishedOrders-1-leg-tail-2.md`, `2026-12-24-build-TOOL-dFurnishedOrders-1-leg-tail-1.md` |
 | flake | `2026-12-25-build-TOOL-dFurnishedOrders-1-flake-2.md`, `2026-12-24-build-TOOL-dFurnishedOrders-1-flake-1.md` |
