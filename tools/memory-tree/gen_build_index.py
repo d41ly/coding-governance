@@ -64,7 +64,8 @@ source the renderer WRITES must not also be read, or a wrong value defends itsel
 
 ONE SOURCE OF TRUTH PER BUILD
   * any spec carries a parseable header -> the status is DERIVED, and an authored `status:` is an
-    ERROR (two answers to one question is the drift this file exists to remove);
+    ERROR (two answers to one question is the drift this file exists to remove), save the scaffolds'
+    `status: OPEN`, which `--write` removes from the README instead (TOOL-dSteadyHold-3);
   * no spec carries one -> `status:` is REQUIRED, and its absence is a named error.
 Three builds in the originating corpus are grandfathered recordings with no status header at all;
 every plausible default for them was wrong, so the fallback is explicit and gated instead.
@@ -613,6 +614,13 @@ def read_conf_at_rev(root: str, rev: str) -> dict:
 
 
 # ----------------------------------------------------------------------------------------- parsing
+def parse_front_matter_key(line: str) -> str:
+    """The key a front-matter line carries: the text before its first colon, stripped, so `status : OPEN` is the
+    key `status`. The one rule `parse_front_matter` and `remove_front_matter_status` both read
+    (TOOL-dSteadyHold-11 S6)."""
+    return line.partition(":")[0].strip()
+
+
 def parse_front_matter(path: str, slug: str) -> dict:
     """Front matter opens at LINE 1 and nowhere else.
 
@@ -649,20 +657,20 @@ def parse_front_matter(path: str, slug: str) -> dict:
             )
         if ":" not in line:
             raise StaleHeader(path, _extract_region(i + 1), f"line {i + 1}: not 'key: value'")
-        k, _, v = line.partition(":")
+        k = parse_front_matter_key(line)
         # TOOL-dTotalRecall-4 S2 — A KEY THE SCHEMA DOES NOT NAME IS REFUSED, so a misspelled
         # `parent:` is a named error rather than a value nobody reads; graded by the one grader
         # `collect` and the findings mode read too (TOOL-dTotalRecall-43 S20).
-        if check_front_matter(k.strip(), path, None) == "unknown":
+        if check_front_matter(k, path, None) == "unknown":
             raise StaleHeader(path, _extract_region(i + 1),
-                              f"line {i + 1}: key '{k.strip()}' is not a front-matter key; the declared "
+                              f"line {i + 1}: key '{k}' is not a front-matter key; the declared "
                               f"set is {' '.join(FRONT_MATTER_KEYS)}")
         # TOOL-dTotalRecall-43 S40 — a key given twice is refused, never the last value silently winning.
-        if k.strip() in at:
+        if k in at:
             raise StaleHeader(path, _extract_region(i + 1),
-                              f"line {i + 1}: key '{k.strip()}' is given twice, at lines {at[k.strip()]} and {i + 1}")
-        at[k.strip()] = i + 1
-        fm[k.strip()] = v.strip()
+                              f"line {i + 1}: key '{k}' is given twice, at lines {at[k]} and {i + 1}")
+        at[k] = i + 1
+        fm[k] = line.partition(":")[2].strip()
     if end is None:
         raise StaleHeader(path, _extract_region(), "front matter opened at line 1 but never closed with '---'")
     missing = [k for k in REQUIRED_KEYS if k not in fm]
@@ -1008,7 +1016,8 @@ def derive_audit_writers(root: str, memory_root: str, rels, resolve=None) -> set
 
 def cmd_latest_records(root: str, conf: dict, slug: str) -> int:
     """READ-ONLY (KICK-dKeptSession-13 S3): one `<kind> <path>` line for each base kind the build's bound
-    records carry, `RECORD_KIND_TOKENS` less `TYPED_RECORD_KINDS`, the newest of that kind by filename,
+    records carry, `RECORD_KIND_TOKENS` less `TYPED_RECORD_KINDS`, each kind read through `resolve_kind` so a
+    retired token counts as its alias, the newest of that kind by filename,
     sorted by kind. `read_bindings` runs over the build folder's tracked paths alone, and a typed kind is
     never printed, so a kind `TYPED_RECORD_KINDS` gains never lengthens the card's `records —` line
     (KICK-dKeptSession-44 S22). Exit 0, a build with no bound record printing nothing; 2 on a slug that
@@ -1023,8 +1032,8 @@ def cmd_latest_records(root: str, conf: dict, slug: str) -> int:
     newest: dict = {}
     base = set(RECORD_KIND_TOKENS) - set(TYPED_RECORD_KINDS)
     for rel, rec in read_bindings(root, tracked, conf).items():
-        kind = rec["kind"] if rec["state"] == "bound" and rec["kind"] in base else None
-        if kind and (kind not in newest or os.path.basename(rel) > os.path.basename(newest[kind])):
+        kind = resolve_kind(rec["kind"]) if rec["state"] == "bound" else None
+        if kind in base and (kind not in newest or os.path.basename(rel) > os.path.basename(newest[kind])):
             newest[kind] = rel
     for kind in sorted(newest):
         print(f"{kind} {newest[kind]}")
@@ -1174,6 +1183,13 @@ def cmd_print_bindings(root: str, conf: dict, resolve=None) -> int:
     return 0
 
 
+#: The `status:` value both scaffolds write, `render_new_build_readme` and `render_placed_build_readme`,
+#: each reading it here, so the value written and the value retired are one spelling (TOOL-dSteadyHold-3). Beside a parseable spec header it is retired, never refused: `derive_status`
+#: derives past it and `remove_front_matter_status` takes the line out under `plan`. Any other typed
+#: value there is an author's declaration contradicting the specs, and stays a refusal.
+SCAFFOLD_STATUS = "OPEN"
+
+
 def derive_status(units: list, fm: dict, readme: str) -> str:
     parsed = [u for u in units if u]
     if not parsed:
@@ -1183,7 +1199,7 @@ def derive_status(units: list, fm: dict, readme: str) -> str:
                 f"build status cannot be derived — declare it explicitly with a 'status:' front-matter key"
             )
         return fm["status"]
-    if "status" in fm:
+    if "status" in fm and fm["status"] != SCAFFOLD_STATUS:
         raise Problem(
             f"{readme}: front matter declares 'status: {fm['status']}' but {len(parsed)} spec(s) "
             f"carry a status header — the build status is DERIVED from them, and two answers to one "
@@ -1820,6 +1836,9 @@ def collect(root: str, conf: dict, backlog_out: dict | None = None) -> list:
                 "relation_types": relation_types,
                 "units": [u for u in units if u],
                 "status": derive_status(units, fm, readme),
+                # TOOL-dSteadyHold-3 S1 — the scaffold's key beside a spec header, which `derive_status`
+                # has just derived past rather than refused, so `plan` rewrites the README without it.
+                "status_retired": "status" in fm and any(units),
             }
         )
     # TOOL-dTotalRecall-4 S3, S4 — the derived keys, written over each build's `fm` after the walk so
@@ -2932,6 +2951,24 @@ def apply_front_matter_ids(readme_text: str, roster: list, readme: str) -> str:
     raise Problem(f"{readme}: front matter has no 'ids:' line to rewrite")
 
 
+def remove_front_matter_status(readme_text: str, readme: str) -> str:
+    """Take the scaffold's `status:` line out of the front matter, that one line and nothing else
+    (TOOL-dSteadyHold-3 S2). `plan` calls it only for a build `collect` flagged `status_retired`.
+
+    Bounded exactly like `apply_front_matter_ids`: the walk starts below line 1's `---` and stops at
+    the first closing `---`, so a `status:` line in the prose below the front matter is never read. The
+    line is found by `parse_front_matter_key`, the rule that flagged the build, and an absent key is
+    refused, since a flagged build with no line to take out means the two readers disagree again.
+    """
+    lines = readme_text.split("\n")
+    for i, line in enumerate(lines[1:], start=1):
+        if line.strip() == "---":
+            break
+        if ":" in line and parse_front_matter_key(line) == "status":
+            return "\n".join(lines[:i] + lines[i + 1:])
+    raise Problem(f"{readme}: front matter has no 'status:' line to take out")
+
+
 def apply_region(readme_text: str, region: str, readme: str,
                  mark_open: str = MARK_OPEN, mark_close: str = MARK_CLOSE) -> str:
     """Replace the marked slice EXACTLY. Never a regex substitution over the whole file: this
@@ -3856,6 +3893,8 @@ def plan(root: str, conf: dict, create_missing: bool = False, resolve=None) -> t
         path = os.path.join(root, b["readme"])
         text = remove_dead_regions(read_text(path))
         text = apply_front_matter_ids(text, b["roster"], b["readme"])
+        if b["status_retired"]:
+            text = remove_front_matter_status(text, b["readme"])
         if create_missing:
             for name, mo, mc in GEN_REGIONS:
                 # CREATION IS CHAIN-ONLY for the coverage pair; the render loop below renders it in
@@ -5383,7 +5422,7 @@ def render_new_build_readme(slug: str, ids: list, opened: str, at: str, grammar:
         f"slug-grammar: {grammar}",
         f"opened: {opened}",
         "ids:",
-        "status: OPEN",
+        f"status: {SCAFFOLD_STATUS}",
         f"authorized-by: {AUTHORIZED_BY_SLUG}",
         f"{ASKS_KEY}: {_render_id_ranges(ids)}",
         *([f"caused-by: {caused_by}"] if caused_by else []),
@@ -5645,7 +5684,7 @@ def render_placed_build_readme(slug: str, args: dict, opened: str, grammar: str)
     types no derived key (TOOL-dTotalRecall-4 S3): a patch's roster derives from its `parents:`, a
     repeat's from the conf's first `FAMILIES` pair."""
     key = args["request"]
-    head = ["---", f"slug: {slug}", f"slug-grammar: {grammar}", f"opened: {opened}", "ids:", "status: OPEN",
+    head = ["---", f"slug: {slug}", f"slug-grammar: {grammar}", f"opened: {opened}", "ids:", f"status: {SCAFFOLD_STATUS}",
             f"caused-by: {key}"]   # TOOL-dWellOiledMachine-27 S5: the claim's content key, its request
     if args["origin"]:
         head.append(f"parents: {args['origin']}")
@@ -6279,9 +6318,12 @@ def test_relations(arm) -> None:
         arm("TOOL-dTotalRecall-6 AC3 — a target on a held lease prints pending, naming the ref",
             "xAlpha\tafter\txRemote\tpending\trefs/gov/leases/xRemote/build",
             lambda t=t, conf=conf: _read_mode(cmd_print_relations, t, conf)[1])
+        # The render arms read `plan` as `--write` calls it, `create_missing` true: no fixture README here holds
+        # the edges pair, and `plan` adds one only then (TOOL-dSteadyHold-2 S4). The ref this arm refuses is the
+        # target's lease ref, never the build's own card ref the routes region names.
         arm("TOOL-dTotalRecall-6 AC3 — a pending target renders and never names its ref", "True",
-            lambda t=t, conf=conf: str("xRemote (not in this tree)" in plan(t, conf)[0][alpha]
-                                       and "refs/gov" not in plan(t, conf)[0][alpha]))
+            lambda t=t, conf=conf: (lambda r: str("xRemote (not in this tree)" in r and "refs/gov/leases/" not in r))(
+                plan(t, conf, create_missing=True)[0][alpha]))
         write_lease(t, "xRemote", "withdrawn")
         arm("TOOL-dTotalRecall-6 AC5 — a target whose lease reads withdrawn is red, named",
             "names 'xRemote', which is red: the build xRemote is withdrawn", lambda t=t, conf=conf: plan(t, conf))
@@ -6296,9 +6338,9 @@ def test_relations(arm) -> None:
         t, conf = write_relation_tree("inverse", [("xAlpha", ["amends: ARCH-xBeta-1"], "OPEN"), ("xBeta", [], "OPEN")])
         arm("TOOL-dTotalRecall-6 AC7 — the inverse renders in the target's README",
             "- **amended-by:** [xAlpha](../xAlpha/README.md)",
-            lambda t=t, conf=conf: plan(t, conf)[0]["memory/builds/xBeta/README.md"])
+            lambda t=t, conf=conf: plan(t, conf, create_missing=True)[0]["memory/builds/xBeta/README.md"])
         arm("TOOL-dTotalRecall-6 AC7 — the edge renders in the source's README", "- **amends:** `ARCH-xBeta-1`",
-            lambda t=t, conf=conf: plan(t, conf)[0][alpha])
+            lambda t=t, conf=conf: plan(t, conf, create_missing=True)[0][alpha])
         _read_mode(cmd_write, t, conf)
         run("git", "add", "-A", cwd=t)
         beta = os.path.join(t, "memory", "builds", "xBeta", "README.md")
@@ -8033,7 +8075,9 @@ def cmd_selftest() -> int:
         conf2 = _fixture(t2, spec_status="CLOSED")
         arm("terminal build leaves LIVE.md", "*No live build.*",
             lambda: plan(t2, conf2)[0]["memory/LIVE.md"])
-        arm("terminal build still appears in its month shard", "| [tOne](../builds/tOne/README.md) | a | 2026-08-01 |",
+        # The Node cell is the DERIVED node, the slug's first letter (TOOL-dTotalRecall-4 S3), never the typed
+        # `node: a` the fixture's README still carries (TOOL-dSteadyHold-2 S3).
+        arm("terminal build still appears in its month shard", "| [tOne](../builds/tOne/README.md) | t | 2026-08-01 |",
             lambda: plan(t2, conf2)[0]["memory/ledger/2026-08.md"])
 
         # TOOL-aMendedFleet-81 AC2 — the month shard is FROZEN: a status flip and an added unit move
@@ -8545,8 +8589,10 @@ def cmd_selftest() -> int:
         rd15 = os.path.join(t15, "memory", "builds", "tOne", "README.md")
         write_text(rd15, read_text(rd15).replace("ids: ARCH-tOne-1", "ids: ARCH-tOne-1\nparents: tGhost"))
         run("git", "add", "-A", cwd=t15)
+        # Rendered as `--write` renders it, `create_missing` true, since the fixture's README holds no edges
+        # pair and `plan` adds one only then (TOOL-dSteadyHold-2 S4).
         arm("an edge to a build found nowhere renders as not in this tree", "tGhost (not in this tree)",
-            lambda: plan(t15, conf15)[0]["memory/builds/tOne/README.md"])
+            lambda: plan(t15, conf15, create_missing=True)[0]["memory/builds/tOne/README.md"])
         arm("an edge to a build found nowhere prints pending, found nowhere", "tOne\tafter\ttGhost\tpending\tfound nowhere",
             lambda: _read_mode(cmd_print_relations, t15, conf15)[1])
         test_relations(arm)
@@ -9190,6 +9236,20 @@ def cmd_selftest() -> int:
             tally = _dl23.read_carried_tallies(t23, [spec23], conf23["MEMORY_ROOT"])[spec23]
             return (texts, tally) if texts and tally else ()
 
+        # TOOL-dSteadyHold-2 S5: the five readers the walk names that landed after this table. ratchet's root
+        # confs and record_kinds' tracked paths read t23; `check_home` reds a directory home only where its
+        # `<home>/**` glob lists a tracked file; record_origin's check reads its `written-same-build` plant and
+        # answers only where no record reads uncommitted, which its landing-commit glob decides; the retrofit
+        # progress reads its `two-populations` plant and answers only where `pa`'s seed commit was found.
+        import ratchet as _ra23
+        import record_kinds as _rk23
+        import record_origin as _ro23
+        import retrofit_progress as _rp23
+
+        with _dj20.set_fixture_env():
+            ro23 = _ro23.build_fixture(pathlib.Path(base, "record-origin"), "written-same-build")
+        rp23 = _rp23.build_plant(pathlib.Path(base, "retrofit-progress"), "two-populations")
+
         probes23 = {
             "design_lib.resolve_revision_paths": _read_revisions23,
             "deviation_join.read_population":
@@ -9202,6 +9262,14 @@ def cmd_selftest() -> int:
             "row_grammar._build_backlog_pathspecs":
                 lambda: (lambda seen: seen if {"ARCH-tOne-8", "ARCH-tOne-9"} <= set(seen) else {})(
                     _rg23.derive_first_seen(t23, conf23)),
+            "ratchet.read_root_confs": lambda: _ra23.read_root_confs(t23),
+            "record_kinds.read_tracked": lambda: _rk23.read_tracked(t23, "memory/builds/*/README.md"),
+            "record_kinds.check_home": lambda: _rk23.check_home("memory/builds", "row probe23", "", t23),
+            "record_origin.check_origin":
+                lambda: (lambda got: got[0] if not any("uncommitted" in ln for ln in got[0]) else [])(
+                    _ro23.check_origin(ro23)),
+            "retrofit_progress.derive_progress":
+                lambda: (lambda got: got if ("pa", "armed", 9, 5, 2) in got else [])(_rp23.derive_progress(rp23, 30)),
             "gen_build_index.cmd_selftest": None,    # the suite's own fixtures, exempt by name
         }
 
@@ -9232,7 +9300,7 @@ def cmd_selftest() -> int:
         try:
             arm("TOOL-dTrueNorth-23 AC1 AC2 AC4 TOOL-dTrueNorth-31 AC7 — every glob-pathspec reader's probe, each "
                 "calling the reader it names, gives its unset answer, never empty, under each of the four pathspec "
-                "modes", "probed=4 empty=[] moved=[]", _read_under_modes23)
+                "modes", "probed=9 empty=[] moved=[]", _read_under_modes23)
         finally:
             _dj20.set_gen_strip(None)
 
@@ -10732,6 +10800,40 @@ def cmd_selftest() -> int:
             lambda: _read_placed_fm(_sg_dated, ["--request", "3f9c2a7d01be", "--origin", "aFoo"]))
         arm("a placed patch's --origin `A_b`, which no grammar admits, is refused", "is not a build slug: it matches no grammar",
             lambda: _read_placed_fm("zOtherPatch", ["--request", "3f9c2a7d01be", "--origin", "A_b"]))
+
+        # TOOL-dSteadyHold-3 AC1 — a placed patch with one staged spec renders through --write: the
+        # scaffold's `status: OPEN` retires on the first spec header instead of wedging the render.
+        # RED, observed at the close, is the derive_status of e0f261ed restored, which refuses the key.
+        _sh_conf = _build_backlog_fixture(sc, _pb_files)
+        _read_mode(cmd_placed_build, sc, _sh_conf, read_placed_build_args(
+            ["zHeldPatch", "--request", "3f9c2a7d01be", "--origin", "aFoo"]))
+        _sh_dir = os.path.join(sc, "memory", "builds", "zHeldPatch")
+        write_text(os.path.join(_sh_dir, "spec", "2026-09-01-spec-zHeldPatch-1.md"),
+                   _render_backlog_spec("EXMP-zHeldPatch-1", status="OPEN"))
+        run("git", "add", "-A", cwd=sc)
+        _sh_rc, _sh_out = _read_mode(cmd_write, sc, load_conf(sc))
+        _sh_text = read_text(os.path.join(_sh_dir, "README.md"))
+        arm("TOOL-dSteadyHold-3 AC1 — --write over a placed patch with a staged OPEN spec exits 0, renders the "
+            "units pair and leaves no status: line", "rc=0 units=True status=[]",
+            lambda: f"rc={_sh_rc} units={UNITS_OPEN in _sh_text} "
+                    f"status={[x for x in _sh_text.split(chr(10)) if x.startswith('status:')]}"
+                    + ("" if _sh_rc == 0 else f" :: {_sh_out}"))
+        # TOOL-dSteadyHold-11 AC6 — the same build with the key typed `status : OPEN`, one key to the parser and
+        # so to the remover; and a front matter holding no such line, which the remover refuses by name.
+        # RED, observed at the close, is the remover's match on `status:` restored, then its refusal removed.
+        write_text(os.path.join(_sh_dir, "README.md"), _sh_text.replace("\nids:", "\nstatus : OPEN\nids:", 1))
+        run("git", "add", "-A", cwd=sc)
+        _sk_flagged = [b["status_retired"] for b in collect(sc, load_conf(sc)) if b["slug"] == "zHeldPatch"]
+        _sk_rc, _sk_out = _read_mode(cmd_write, sc, load_conf(sc))
+        _sk_text = read_text(os.path.join(_sh_dir, "README.md"))
+        arm("TOOL-dSteadyHold-11 AC6 — --write over a README whose key reads `status : OPEN` exits 0 and leaves no "
+            "status key", "flagged=[True] rc=0 status=[]",
+            lambda: f"flagged={_sk_flagged} rc={_sk_rc} "
+                    f"status={[x for x in _sk_text.split(chr(10)) if parse_front_matter_key(x) == 'status']}"
+                    + ("" if _sk_rc == 0 else f" :: {_sk_out}"))
+        arm("TOOL-dSteadyHold-11 AC6 — front matter with no status line to take out is refused by the README's name",
+            "memory/builds/zHeldPatch/README.md: front matter has no 'status:' line to take out",
+            lambda: remove_front_matter_status(_sk_text, "memory/builds/zHeldPatch/README.md"))
         test_slug_claims(arm, _build_sc_tree([_build_sc_ask(3, "the claimed ask")]))
 
 
@@ -11275,6 +11377,24 @@ def cmd_selftest() -> int:
     for case in (None, *library_views.PLANTS):
         arm(f"TOOL-dLinkedLibrary-6 — library_views.py --fixture{' --plant ' + case if case else ''}",
             f"fixture {case or 'none'} · PASS", lambda case=case: "\n".join(library_views.run_fixture(case)[0]))
+    # TOOL-dSteadyHold-11 AC7 — a branch ref holding garbage beside an unborn one: `git rev-parse --verify --quiet`
+    # exits 1 for both, and only the unborn one arms no view. RED, observed at the close, is that exit-1 reading
+    # restored in `check_head_born`.
+    with tempfile.TemporaryDirectory() as hb:
+        _hb = {name: os.path.join(hb, name) for name in ("unborn", "garbage")}
+        for name, path in _hb.items():
+            os.makedirs(path)
+            run("git", "init", "-q", cwd=path)
+        _hb_ref = os.path.join(_hb["garbage"], ".git", *read_text(
+            os.path.join(_hb["garbage"], ".git", "HEAD")).split()[1].split("/"))
+        os.makedirs(os.path.dirname(_hb_ref), exist_ok=True)
+        write_text(_hb_ref, "garbage\n")
+        arm("TOOL-dSteadyHold-11 AC7 — a garbage branch ref is no unborn HEAD", "unborn=False garbage=True",
+            lambda: " ".join(f"{name}={library_views.check_head_born(path)}" for name, path in _hb.items()))
+        arm("TOOL-dSteadyHold-11 AC7 — a tree with no commit arms no view", "armed=[]",
+            lambda: f"armed={library_views.read_armed_views(_hb['unborn'])}")
+        arm("TOOL-dSteadyHold-11 AC7 — a garbage branch ref meets the policy reader's own refusal",
+            "ValueError: memory.library-views did not read:", lambda: library_views.read_armed_views(_hb["garbage"]))
     # TOOL-dLinkedLibrary-1 S12 — the reuse entries' and the decision rubric's fixtures, one arm per case, each
     # reading the case's PASS line; the `accept-unproven` case fails where an unproven accept writes a part.
     for module in (reuse_entries, decision_rubric):

@@ -365,6 +365,11 @@ CARD_LOCK_WAIT=${CARD_LOCK_WAIT:-25}
 # session unit appends its own word (KICK-dKeptSession-26 `budget`, KICK-dKeptSession-5 `mail`,
 # TOOL-dWellOiledMachine-35 `sessions`).
 POINTER_LINES="records forks item budget mail sessions"
+# The cells whose inputs sit outside the tree: PATH, the worktree list, the common dir's drift history and
+# health log, and the harness's own memory folder. A path such a cell names is no claim about the tree, so
+# `check_card` grades none of their lines in the stored card's startup part, where every cell sits, and a typed
+# line is graded whatever it opens with; a later cell of that kind adds its word here (TOOL-dSteadyHold-11 S1).
+CARD_OUTSIDE_CELLS="cli worktrees drift memory health"
 # The `claims —` cell's three constants (TOOL-aGraftedHelix-2): the read's bound in seconds, the
 # second clock's hide age, and the row cap. The bound's env override exists for the self-test's
 # slow-driver arm, as CARD_CAP_BYTES's does; none of the three is an adopter knob.
@@ -1378,8 +1383,8 @@ render_card() {
 # cell joins one of the two keys by its class, declared in that module's CARD_CELL_CLASSES: `overlaps —`
 # and `claims —` the remote key, every other cell the view key. No loop kit, no python or a key read
 # that fails is one `keys — skipped:` line, and the card still writes.
-# WHAT THIS DOES NOT CHECK: the `cli —`, `worktrees —`, `drift —`, `memory —` and `health —` cells' own
-# inputs, which sit outside the commit and the refs, so the view key does not move with them.
+# WHAT THIS DOES NOT CHECK: the CARD_OUTSIDE_CELLS cells' own inputs, which sit outside the commit and the
+# refs, so the view key does not move with them.
 render_keys_cell() {
   local ck py out rc
   ck=$(resolve_kit_file loop claims.py)
@@ -2666,10 +2671,11 @@ resolve_id_reader() {
 # absolute path — the `tree —` cell carries one, and a checkout location is not a claim about the
 # tree. Backticks, brackets and quotes separate; trailing sentence punctuation is dropped.
 # A line that is itself an annotation is BLANKED, not deleted, so line numbers still address the
-# rows they belong to — which is what lets `--check` re-run over a card it annotated.
+# rows they belong to — which is what lets `--check` re-run over a card it annotated. Every other line it is
+# handed is read: the CARD_OUTSIDE_CELLS exemption is `check_card`'s, over a stored card alone.
 extract_card_tokens() {
   local filtered="$CARD_TMP/filtered"
-  awk '/^(UNVERIFIED|RECALL) — /{print ""; next} {print}' "$1" | tr -d '\r' > "$filtered"
+  tr -d '\r' < "$1" | awk '/^(UNVERIFIED|RECALL) — / { print ""; next } { print }' > "$filtered"
   awk -v q="'" '
     { ln=$0; gsub(/`/, " ", ln); gsub(/[()]/, " ", ln); gsub(/\[/, " ", ln); gsub(/\]/, " ", ln)
       gsub(/"/, " ", ln); gsub(q, " ", ln)
@@ -3143,26 +3149,41 @@ write_card_rebind() { # -> one rebound — line; exit 1 for a none-yet card, 2 f
 # The `recent —` run — git's own `<sha> <subject>` lines, which the session never wrote and cannot
 # fix — is BLANKED before the check, the way annotation lines are (blanked, not deleted, so line
 # numbers still address the rows they belong to): a commit subject naming a since-removed path is
-# not a citation (the aReplayedCard closing review, F9). The not-installed and unavailable `project-map —` cells are
-# blanked too: this script wrote them, and neither the id nor the file they name is a citation.
+# not a citation (the aReplayedCard closing review, F9). A CARD_OUTSIDE_CELLS cell's line is blanked too, in
+# the startup part alone: the tail opens at the first line after that run, as CARD_PARTS_AWK has it, and holds
+# what a session typed. `$CARD_TMP/outside` holds how many lines went ungraded, which the failing check and
+# the DEAD PROBE refusal print and a clean check, which prints nothing, does not.
+# WHAT THIS DOES NOT CHECK: a tree path such a cell's line names.
+# The not-installed and unavailable `project-map —` cells are blanked wherever they stand: this script wrote them, and
+# neither the id nor the file they name is a citation.
 check_card() {
-  local real lacks
+  local real lacks ungraded
   [ -f "$CARD_FILE" ] || { echo "MANIFEST env ERROR — no card for session $CARD_SID at $CARD_BINDING; write one with --card --write --session $CARD_SID"; exit 2; }
   real=$(grep "$CARD_READY_RE" "$CARD_FILE" | grep -vc "${CARD_READY_RE}none yet"); real=${real:-0}
   if [ "$real" -gt 0 ] && ! grep -q '^## task' "$CARD_FILE"; then
     echo "MANIFEST env ERROR — $CARD_BINDING carries a real READY line and no '## task' section: a kickoff ran and left no scope on disk"; exit 1
   fi
-  MAP_ABSENT="$CARD_MAP_ABSENT" MAP_FAILED="$CARD_MAP_FAILED" awk '{ ln=$0; sub(/\r$/, "", ln) }
+  MAP_ABSENT="$CARD_MAP_ABSENT" MAP_FAILED="$CARD_MAP_FAILED" OUTSIDE_COUNT="$CARD_TMP/outside" awk -v cells="$CARD_OUTSIDE_CELLS" '
+       BEGIN { n = split(cells, c, " "); for (i = 1; i <= n; i++) out[c[i]] = 1 }
+       { ln=$0; sub(/\r$/, "", ln) }
        ln == ENVIRON["MAP_ABSENT"] { print ""; next }
        index(ln, ENVIRON["MAP_FAILED"]) == 1 && substr(ln, length(ENVIRON["MAP_FAILED"]) + 1) ~ /^[0-9]+$/ { print ""; next }
        ln ~ /^recent —/ { inlog=1; print ""; next }
        inlog && ln ~ /^[0-9a-f]{7,40} / { print ""; next }
-       { inlog=0; print ln }' "$CARD_FILE" > "$CARD_TMP/checked"
+       inlog { inlog=0; intail=1 }
+       !intail { split(ln, w, " "); if (w[2] == "—" && (w[1] in out)) { k++; print ""; next } }
+       { print ln }
+       END { print k + 0 > ENVIRON["OUTSIDE_COUNT"] }' "$CARD_FILE" > "$CARD_TMP/checked"
   check_card_citations "$CARD_TMP/checked"
-  [ "$CARD_TOKENS" -gt 0 ] || { echo "MANIFEST env ERROR — DEAD PROBE: nothing to check — $CARD_BINDING carries no path-shaped and no id-shaped token"; exit 1; }
+  ungraded="$(<"$CARD_TMP/outside") line(s) of the cells whose inputs sit outside the tree: $CARD_OUTSIDE_CELLS"
+  if [ "$CARD_TOKENS" -le 0 ]; then
+    if [ "$(<"$CARD_TMP/outside")" = 0 ]; then ungraded=""; else ungraded=" on a line the check grades; not graded — $ungraded"; fi
+    echo "MANIFEST env ERROR — DEAD PROBE: nothing to check — $CARD_BINDING carries no path-shaped and no id-shaped token$ungraded"; exit 1
+  fi
   lacks=$(check_card_pointers "$CARD_FILE")
   if [ -s "$CARD_TMP/misses" ] || [ -n "$lacks" ]; then
     awk -F '\t' '{print $2 " · line " $1}' "$CARD_TMP/misses"
+    printf 'not graded — %s\n' "$ungraded"
     for real in $lacks; do printf "POINTERS — the '## pointers' section has no '%s —' line, which POINTER_LINES lists; --card --pointers --build <slug> --session %s renders it\n" "$real" "$CARD_SID"; done
     exit 1
   fi

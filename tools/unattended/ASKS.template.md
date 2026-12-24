@@ -34,10 +34,11 @@ scaffold writes and stages a README whose `asks:` line is the list, and the OWNE
 it. Then `/unattended <slug>` is the first row of the table. The run never mints that slug, never
 writes into a filing home, and never guesses which of a home's asks the owner meant.
 
-**The scaffold's `status: OPEN` is deleted by the build's first spec commit.** The generator needs an
-authored status while no spec exists to derive one from, and refuses an authored status beside a
-parseable spec header as two answers to one question. So the commit that adds the first spec removes
-that front-matter line in the same commit, or the generated index reds on it.
+**The scaffold's `status: OPEN` ends with the build's first spec header.** The generator needs an
+authored status while no spec exists to derive one from. Once a spec carries a parseable header,
+`gen_build_index.py --write` takes that line out, and `--check` names the README as drift until it
+has. No hand edit is owed. Any other authored value beside a spec header is refused, as two answers
+to one question.
 
 ## 2. The mandate's six properties
 

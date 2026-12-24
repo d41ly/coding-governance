@@ -27,6 +27,16 @@ renderer, bounded: one that fails or does not answer in time never blocks the ki
 `project-map — unavailable: gov_map.py exited <code>`; one that answers refuses the body, since the scout
 could have composed the cell. The cell stays with its kickoff: a replay carries it, and the next kickoff replaces it.
 
+`manifest-check.sh --card --check` grades the paths and ids the stored card names against the tree, one
+`UNVERIFIED —` line per miss and exit 1. It does not grade the lines of five cells, whose inputs sit outside
+the tree: `cli —`, `worktrees —`, `drift —`, `memory —` and `health —`. So
+`health — none recorded: no runlog/health.log in the git common dir`, what the cell reads on a machine with
+no health log, is no miss. A check that finds a miss prints how many lines went ungraded, as
+`not graded — <n> line(s) …`; a clean check prints nothing. Only the card's own cells are left out. A line you
+type is graded whatever word it opens with, above your text's first `## ` heading and below it, by
+`--card --append` and by every check after it. A card whose only paths sit in those five cells is refused
+with a `DEAD PROBE` line, which says how many lines went ungraded and names the cells.
+
 The `node —` cell names your machine's row of the node registry: the row whose tag `GOV_NODE` names
 when you set it, as the gate runner and the unattended driver read it, else the row whose user is
 yours; a `GOV_NODE` that names no row reads `node — UNKNOWN:` with the reason.
