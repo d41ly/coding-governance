@@ -134,8 +134,10 @@ exit 1, writing nothing, naming each failed condition: an id off `PATH_ID_RE`, n
 `agent-<id>.jsonl` in its `subagents` folder, a `.meta.json` type other than `gov-prompt-writer`, a first record
 opening with no marker of a `gov-prompt-writer` work order of this build, no return text (a `SubagentHandback`
 message counting as the agent's last assistant text, TOOL-dQuickFold-3), a return
-`roles_lib.check_return` refuses, an outcome other than `framed`, and a return lacking `job` or `nostop`. The
-task's `reads` fill then carries `render_framing_blocks`: `### framing:job`, `### framing:open`,
+`roles_lib.check_return` refuses, an outcome other than `framed`, a return written as `key: value` lines holding
+a line that belongs to no field, each named by its number (TOOL-dUncutBrief-2), and a return lacking `job` or
+`nostop`. A framing field of such a return holds every line up to the next field, `roles_lib.extract_return_object`'s
+read. The task's `reads` fill then carries `render_framing_blocks`: `### framing:job`, `### framing:open`,
 `### framing:population`, `### framing:added` and `### framing:no-stop`, one per field the return carries, each
 verbatim, the first closing with `Framed by: <the prompt writer's prompt path> task-sha=<12hex>`, inside the bytes `task-sha`
 covers. The prompt writer's own task is framed by no prompt writer: `--framed-by` on it and `--for` naming it
@@ -1225,21 +1227,30 @@ def check_framing_return(text, root, work_order, said):
     """The return object of the framing `text`, graded by the one rule both routes share, `--framed-by`'s over a
     transcript and `frame`'s over stdin (TOOL-aCountedHours-26 S3): `lib.check_return` for the prompt writer against its
     `work_order`, a `(path, task_sha)` pair, the `outcome` `framed` and not the refusal arm's, both `job` and
-    `nostop`, and `lib.check_authored_lines` over each field of `FRAMING_FIELDS`. RolesError naming the first
-    condition that fails, opening with `said`, the route the text came by."""
+    `nostop`, no line of a `key: value` return left out of every field (TOOL-dUncutBrief-2 S3), and
+    `lib.check_authored_lines` over each field of `FRAMING_FIELDS`, a continuation line included. The object is read
+    under the template and `answers`, so a line naming a refusal-arm field stays in the framing field it follows; a
+    return that is not `framed` is read again beside the arm's fields, its optional ones and `answers`, for its
+    `remedy`, so a line naming any of them ends it (TOOL-dUncutBrief-3 S4). RolesError naming the first condition
+    that fails, opening with `said`, the route the text came by."""
     defects = lib.check_return(PROMPT_WRITER, text, root, work_order)
     if defects:
         raise lib.RolesError("%s: the prompt writer's return fails its template: %s"
                              % (said, "; ".join(defects)))
-    # TOOL-dBoundRoles-26: the prompt writer refuses through the refusal arm, so its fields are read beside the
-    # template's and a refusal is named by its `remedy`
-    arm = lib.load_refusal_arm()
     template = lib.parse_return_template(lib.load_roles(KIT_DIR)[PROMPT_WRITER]["keys"].get("return"))
-    fields, _why = lib.extract_return_object(text, [t for t in template if t[0] not in arm["fields"]]
-                                             + [(f, "text", True) for f in arm["fields"]])
+    fields, left = lib.extract_return_object(text, template + [("answers", "text", True)])
     if fields.get("outcome") != "framed":
+        # TOOL-dBoundRoles-26: the prompt writer refuses through the refusal arm, so its fields are read beside the
+        # template's and a refusal is named by its `remedy`
+        arm = lib.load_refusal_arm()
+        fields, _why = lib.extract_return_object(text, [t for t in template if t[0] not in arm["fields"]]
+                                                 + [(f, "text", True) for f in arm["fields"]]
+                                                 + arm["optional"] + [("answers", "text", True)])
         raise lib.RolesError("%s: the prompt writer returned outcome %s, not framed: %s"
                              % (said, fields.get("outcome"), fields.get("remedy") or "it gave no remedy"))
+    if left:
+        raise lib.RolesError("%s: %s, so the framing would lose text; every line of a framed return "
+                             "sits under one of its fields, each named once" % (said, left))
     lacking = [f for f in ("job", "nostop") if f not in fields]
     if lacking:
         raise lib.RolesError("%s: the prompt writer's framed return lacks %s, which every framing "

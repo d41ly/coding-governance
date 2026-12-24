@@ -5861,6 +5861,7 @@ tools/workflows/tier2-review.template.js::renderVerifyPrompt	none	1	2a8455a8a737
 tools/workflows/tier2-review.test.sh::build_bd_record	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/tier2-review.test.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.template.js::chunk	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/workflows/unattended-build.template.js::deriveLaterUnits.checkWaiting	none	1	0ca4624f5cbc9dc208f39c8372ddd80268e35f6a	seeded
 tools/workflows/unattended-build.template.js::deriveRepoPath	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.template.js::readKeptReturn	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/workflows/unattended-build.template.js::renderChecklistUnion	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5874,11 +5875,13 @@ tools/workflows/unattended-build.test.sh::build_gh35_repo	none	1	a052fc6b1c3de8f
 tools/workflows/unattended-build.test.sh::build_layout	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.test.sh::build_spec_commit_repo	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.test.sh::check_layout	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/workflows/unattended-build.test.sh::check_refused_lu2	none	1	0ca4624f5cbc9dc208f39c8372ddd80268e35f6a	seeded
 tools/workflows/unattended-build.test.sh::has	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.test.sh::hasnt_	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.test.sh::read_field	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.test.sh::read_fold	none	1	2c97cf8dc77e74b56665c3b0e49700ceae6354c5	seeded
 tools/workflows/unattended-build.test.sh::read_next_action	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/workflows/unattended-build.test.sh::read_writers_lu2	none	1	0ca4624f5cbc9dc208f39c8372ddd80268e35f6a	seeded
 tools/workflows/unattended-build.test.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.test.sh::render_pass_returns	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.test.sh::run_attended_fa15	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

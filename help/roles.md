@@ -45,7 +45,10 @@ reference; this page is the short version.
 4. **The handoff renderer joins them.** `handoff.py render` writes one prompt file under the build's
    `prompts/` folder, with `## Role` and then `## Task`, filled from the card, the build's brief and
    any `--input` values. A spec writer's task also carries the brief's `## The prompt`, the owner's
-   own words, as its `brief:prompt` block. A role reading `upstream:rows?` is handed, beside any
+   own words, as its `brief:prompt` block. Every shipped role that reads the brief is also handed its
+   `### Limitations`, word for word, as its `brief:limitations` block. When the brief has none, or
+   still holds the skeleton's placeholder there, the task names `brief:limitations` as not supplied
+   and renders all the same. A role reading `upstream:rows?` is handed, beside any
    `--input`, the rows file `--upstream` names: the commitments its upstream items established, which
    the loop kit's `upstream.py rows` prints, then the line telling the agent to answer each row
    `used`, `bypassed` or `not-applicable` in its return. Without `--upstream` the task names the key as
@@ -143,7 +146,10 @@ reference; this page is the short version.
    return from the prompt writer's own transcript in your session, so you retype none of it, and you spawn the
    role with the two lines it prints. The agent must be typed `gov-prompt-writer`, its first message a prompt writer's
    work order of the same build, and its return must pass the return check with `outcome` `framed`,
-   `job` and `nostop`; anything else is refused, naming what failed. The role's task then ends with one
+   `job` and `nostop`; anything else is refused, naming what failed. Where either return is `key: value`
+   lines, each framing field runs on to the next line naming a field, so a stop list arrives with all
+   its items, and a framing holding lines that belong to no field is refused with those lines named.
+   The role's task then ends with one
    block per field, `### framing:job`, `### framing:open`, `### framing:population`, `### framing:added` and
    `### framing:no-stop`, each holding the field as the prompt writer wrote it, and the job block closes
    with `Framed by: <the prompt writer's prompt path> task-sha=<12hex>`. The blocks sit inside the bytes
