@@ -35,6 +35,9 @@ verb that will refuse later.
 
 [[filter-term-no-fixture-reaches]] — there a term changes nothing any arm sees; here a line changes nothing any caller sees.
 
+- It coexists-with `usage-exit-list-lags-its-function`: there a verb's usage line misstates an exit it takes; here the exit is right and
+  the line printed beside it reaches no reader.
+
 ## Its gate
 
 No machine gate. Whether a caller passes a line on is a fact of its prompt or its schema, and nothing in the tree joins a

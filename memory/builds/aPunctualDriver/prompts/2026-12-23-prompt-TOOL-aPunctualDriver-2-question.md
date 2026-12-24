@@ -1,6 +1,7 @@
 # Question — the card written by dispatch, and deferred specs refused early
 
 **Serves:** research TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-6
+**Caused-by:** TOOL-aPunctualDriver-2
 
 Read items 2 and 6 of `memory/builds/aPunctualDriver/prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md`, and rows 4, 55 and 56 of
 `memory/builds/aCountedHours/build/2026-12-22-build-TOOL-aCountedHours-25-research-where-the-hours-went.md`.
