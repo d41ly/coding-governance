@@ -17,6 +17,7 @@ The `roles catalogue` leg reds, naming the sub-head, when the kickoff kit's brie
 2. A sub-head no role is handed on purpose is declared once, beside `READ_FAMILIES` in `tools/roles/roles_lib.py`, as the sub-head and its reason. `### Reuse` is the one entry today: the reuse slot hands the same matter through `task:reuse`. A declaration with an empty reason, one naming a sub-head the skeleton does not write, and one naming a key the family holds are each a defect.
 3. A `brief` key that no role file gov ships reads, in its `reads`, is a defect naming the key: such a section is in the vocabulary and still reaches no role.
 4. Where no kickoff checker resolves, or no bash to run it, one `roles: note:` line calls the rule unarmed and nothing is graded. Where the checker resolves and exits non-zero, does not answer in its bound, or prints no sub-head, that is a defect, since a check that read nothing is no pass. The summary line counts what the rule graded.
+5. The spec settles, each against the code: how item 3 reads the roles gov ships where an adopter's overlay excludes one; what the rule does over an adopter's tree whose kickoff checker is a copy under its tool root; which file a defect line names on each side; and whether a scoped bar, a reused leg or the pass-leg selection would skip the `roles catalogue` leg on a diff that touches the kickoff kit alone, which must not happen.
 
 ### Acceptance
 1. With `### Deadline` added to `BRIEF_SKELETON`, `python tools/roles/check_roles.py` exits 1 and names `Deadline`; with `### Limitations` removed from it, it exits 1 and names `limitations`.
@@ -24,7 +25,7 @@ The `roles catalogue` leg reds, naming the sub-head, when the kickoff kit's brie
 3. With `limitations` taken out of every role's `reads`, the leg names the key.
 4. With no `manifest-check.sh` in the tree the leg prints the unarmed note and exits as it would without the rule; with a checker that exits 1 on the verb, or prints nothing, it exits 1.
 5. The shipped tree exits 0, its summary counting seven sub-heads, seven keys and one declared.
-6. The cases of 1 to 4 are committed as plants a later edit reds, over the real skeleton text wherever a case does not need another.
+6. The cases of 1 to 4 are committed as plants a later edit reds, over the real skeleton text wherever a case does not need another. Each plant runs by calling its one arm function alone.
 
 ### Gates
 roles catalogue · roles render wiring · roles render selftest · spec tokens · writing practice · memory hygiene · lexicon naming predicates · docs · the full bar at the push boundary.
