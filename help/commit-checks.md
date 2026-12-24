@@ -5,6 +5,24 @@ hook, at the commit that would break them. Each runs only when the staged set se
 what the commit stages, and refuses the commit with a line naming what to fix. A fix made there is
 one edit; the same fix found at the push can need a history rewrite or an owner grant.
 
+## How a refusal reads
+
+Every check runs before the hook refuses, and the last thing it prints is one numbered list of every
+fault found, so the end of the output is enough to fix them all and commit once:
+
+```text
+pre-commit: REFUSED — 2 fault(s). Every check ran, so this is the whole list; fix them all, then commit once:
+  1. FAIL test_dossier_holds_no_prose · memory/map/features/x.md:12 holds prose
+  2. ratchet refused; its own lines are above
+```
+
+An entry is a check's own refusal line with up to three lines after it, cut at 300 characters. A check
+that prints no such line is listed by its name. Under a stale map or index stands the reason it
+was not rendered into the commit ([the commit render](commit-render.md)). The `commit-msg` hook runs only
+after this one passes, so its refusals are not in the list.
+
+Every check reads what the commit holds, under `git commit -a` and `git commit -- <path>` too.
+
 ## A date-cutoffs row's value
 
 `memory/project/date-cutoffs.txt` holds one row per `*_CUTOFF` key of a root conf. Its value column
@@ -46,8 +64,6 @@ case, as bash reads it.
 - A conf's own `*_CUTOFF` value.
 - A cutoff ledger stored under another file name. The hook does not select it, though the check
   grades it when run, and the bar still grades it.
-- A path staged only in a temporary index, under `git commit -a` or `git commit <path>`: the hook
-  selects from the real index.
 
 ## The names a build instrument adds
 
@@ -92,5 +108,4 @@ that ran, `git commit --no-verify` keeps it, and the bar's pin still counts its 
 - A `.js` instrument, or any file outside `memory/builds/*/build/`.
 - The naming-convention and vocabulary cells, the pin's count, and a name the commit removes.
 - A file whose staged copy does not parse: it reads as holding no definition, and the bar grades it.
-- A path staged only in a temporary index, or a name git quotes because it holds non-ASCII
-  characters: the hook selects from the real index by the unquoted spelling.
+- A name git quotes because it holds non-ASCII characters: the hook selects by the unquoted spelling.

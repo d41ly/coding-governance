@@ -15199,6 +15199,7 @@ IPL
 #!/usr/bin/env bash
 { printf 'GATE_FULL=%s\n' "${GATE_FULL-<unset>}"
   printf 'GATE_SELFTESTS=%s\n' "${GATE_SELFTESTS-<unset>}"
+  printf 'GATE_PUSH_BASE=%s\n' "${GATE_PUSH_BASE-<unset>}"
   printf 'KNOBS=%s %s %s\n' "${GATE_LEGS-<unset>}" "${GATE_REUSE-<unset>}" "${GATE_DOCS_BASE-<unset>}"; } > "$IPOUT/barenv.txt"
 echo "bar-stub ran"
 [ -f poison.txt ] && { echo "bar-stub: leg no-poison FAILED"; exit 1; }
@@ -15563,10 +15564,15 @@ for ip_mode in primary in-place; do
   fi
   rm -f "$ip_out/barenv.txt"
   # shellcheck disable=SC2086
-  ( cd "$ip_dir" && env -u GATE_FULL -u GATE_SELFTESTS GOV_DEFAULT_BRANCH=main IPOUT="$ip_out" \
+  ( cd "$ip_dir" && env -u GATE_FULL -u GATE_SELFTESTS -u GATE_PUSH_BASE GOV_DEFAULT_BRANCH=main IPOUT="$ip_out" \
       STUB_PREPARED=0 STUB_CARRY=0 $ip_exp bash "$SCRIPT" --close tRun $IPOVR ) >/dev/null 2>&1
   same "$ip_mode: the printed export reaches the close's bar as GATE_FULL=1" "$(grep -c '^GATE_FULL=1$' "$ip_out/barenv.txt" 2>/dev/null)" "1"
   same "$ip_mode: the printed export reaches the close's bar as GATE_SELFTESTS=1" "$(grep -c '^GATE_SELFTESTS=1$' "$ip_out/barenv.txt" 2>/dev/null)" "1"
+  # TOOL-aSingleRefusal-2 AC6: the push base is the advertised tip in-place, where the bar grades the prepared
+  # merge, and unset under `primary`, whose close runs before the kit versions are minted.
+  ip_pb="<unset>"; [ "$ip_mode" = primary ] || ip_pb=$(ipgit ls-remote origin refs/heads/main | cut -f1)
+  same "TOOL-aSingleRefusal-2 AC6 $ip_mode: the push base the close's bar receives" \
+    "$(grep '^GATE_PUSH_BASE=' "$ip_out/barenv.txt" 2>/dev/null)" "GATE_PUSH_BASE=$ip_pb"
 done
 
 # ---- AC1, the whole reason this mode exists: a branch that is GREEN ALONE and RED once merged onto
@@ -27576,7 +27582,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # DEFERRED count, 16 region-five assertions of `check_main_unchanged` and 12 region-six ones on the hand-off check's reads,
 # 8 `hit` and 4 `same`, each unconditional, so FLOOR_SHARD_4 carries +3, FLOOR_SHARD_5 +16 and FLOOR_SHARD_6 +12. The arms
 # ran alone over the suite's own fixture functions, and each was seen red on the break its block names.
-FLOOR_ASSERTIONS=4745
+# RAISED 4745 -> 4747 by TOOL-aSingleRefusal-2: the push base's one region-seven `same` over the loop's two landing
+# modes, unconditional, so FLOOR_SHARD_7 carries the same +2. The loop ran alone, cut from this file, and each
+# was seen red on its staged break.
+FLOOR_ASSERTIONS=4747
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27851,7 +27860,8 @@ FLOOR_SHARD_5=331
 FLOOR_SHARD_6=178
 # LOWERED 311 -> 296 by TOOL-dWellOiledMachine-28: the same 15, all in region 7
 # RAISED 296 -> 302 by TOOL-dMendedMail-16: the same 6 region-seven in-place lap assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_7=302
+# RAISED 302 -> 304 by TOOL-aSingleRefusal-2: the same 2 region-seven push-base assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_7=304
 # LOWERED 646 -> 638 by TOOL-dPlacedRequest-11: the same 8 region-eight lock assertions, see FLOOR_ASSERTIONS.
 # RAISED 638 -> 668 by TOOL-dPlacedRequest-13: the same 30 region-eight change feed assertions, see FLOOR_ASSERTIONS.
 # RAISED 668 -> 673 by TOOL-dPlacedRequest-13: the same 5 region-eight `--feed` refusal assertions, see FLOOR_ASSERTIONS.

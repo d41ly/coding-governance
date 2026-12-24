@@ -19,8 +19,8 @@ THE MANIFEST is `--legs <path>`, else the one beside this kit dir. `GATE_LEGS` i
 fired by a fixture commit inside a bar would inherit the bar's manifest and run legs this tree never
 declared (memory/gotchas/inherited-env-retargets-a-check.md). `{prefix}` resolves against the
 manifest's own directory, the tool root. The staged set is
-listed once, from the index this process sees: the hook runs this outside the index git handed it,
-as the hand-named legs ran.
+listed once, from the index this process sees: the hook runs this under the index git handed it, so
+it is what the commit holds under `git commit -a` and `git commit -- <path>` too.
 
 PER ROW, in manifest order, one line: `pre-commit: <name> not tripped`, `pre-commit: <name> ok`, or
 `pre-commit: <name> FAILED (rc <n>)`. A row whose argv names a script absent from the tree prints the

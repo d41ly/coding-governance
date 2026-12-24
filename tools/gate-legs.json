@@ -2827,6 +2827,9 @@
     "guard": [
       ".githooks/",
       "{prefix}/memory-tree/check-memory-hygiene.sh",
+      "{prefix}/memory-tree/tree_lib.py",
+      "{prefix}/memory-tree/gen_build_index.py",
+      "{prefix}/codebase-map/test_codebase_map.py",
       "{prefix}/lib/"
     ],
     "chunk": "selftests",

@@ -24,7 +24,7 @@ consumers today, each family documented on its own page:
 - `pass.fast-legs`, which the pass-leg runner reads ([the pass legs](pass-legs.md));
 - `bar.inline-red-fixes`, which the write gate and the commit grader read
   ([the red-fix lane](red-fix-lane.md));
-- `memory.staged-render`, which the build-index generator's `--write-staged` reads
+- `memory.staged-render`, which the pre-commit hook and the build-index generator's `--write-staged` read
   ([the commit render](commit-render.md));
 - `build.divergence`, which the main loop reads before it dispatches a typed builder, deciding
   whether that builder records a spec mismatch and keeps building or hands back
