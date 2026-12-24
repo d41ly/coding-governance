@@ -52,8 +52,8 @@ Cite ids, never line numbers.
 | [TOOL-aBriskPreflight-9](../builds/aBriskPreflight/BACKLOG.md) | OPEN | MED | — | 2026-10-11 | owner call: preflight reads the unattended kit's own hook wiring before… |
 | [TOOL-aBriskPreflight-13](../builds/aBriskPreflight/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite push-main self-test red at 9b743831 on the daily held… |
 | [TOOL-aBriskPreflight-14](../builds/aBriskPreflight/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite pre-push self-test red at 9b743831 on the daily held… |
-| [TOOL-aBriskPreflight-16](../builds/aBriskPreflight/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite unattended driver selftest shard 5/8 red at 9b743831 on… |
-| [TOOL-aBriskPreflight-17](../builds/aBriskPreflight/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite unattended driver selftest shard 7/8 red at 9b743831 on… |
+| [TOOL-aBriskPreflight-16](../builds/aBriskPreflight/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-7 | 2026-10-12 | held red: suite unattended driver selftest shard 5/8 red at 9b743831 on… |
+| [TOOL-aBriskPreflight-17](../builds/aBriskPreflight/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-10 | 2026-10-12 | held red: suite unattended driver selftest shard 7/8 red at 9b743831 on… |
 | [TOOL-aCandidStub-1](../builds/aCandidStub/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-10 | tools/hooks/agent-cap.js blesses an identifier bound from an EMPTY… |
 | [TOOL-aCandidStub-2](../builds/aCandidStub/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-10 | tools/memory-tree/adopt-memory-tree.sh scaffolds no gotchas/, and… |
 | [TOOL-aCarriedStop-5](../builds/aCarriedStop/BACKLOG.md) | OPEN | HIGH | — | 2026-11-13 | held red: suite check-wiring self-test red at 8db6f4be on the daily… |
@@ -174,16 +174,16 @@ Cite ids, never line numbers.
 | [TOOL-aLevelledCopy-15](../builds/aLevelledCopy/BACKLOG.md) | OPEN | HIGH | — | 2026-10-09 | held red: suite python resolver (behaviour + inline parity + idiom ban)… |
 | [TOOL-aLevelledCopy-17](../builds/aLevelledCopy/BACKLOG.md) | OPEN | HIGH | — | 2026-10-09 | held red: suite run-gates gov canary red at 40a8b8c3 on the daily held… |
 | [TOOL-aLevelledCopy-18](../builds/aLevelledCopy/BACKLOG.md) | OPEN | HIGH | — | 2026-10-09 | held red: suite run-gates canary red at 40a8b8c3 on the daily held job,… |
-| [TOOL-aLevelledCopy-20](../builds/aLevelledCopy/BACKLOG.md) | OPEN | HIGH | — | 2026-10-09 | held red: suite unattended driver selftest shard 2/8 red at 40a8b8c3 on… |
-| [TOOL-aLevelledCopy-21](../builds/aLevelledCopy/BACKLOG.md) | OPEN | HIGH | — | 2026-10-09 | held red: suite unattended driver selftest shard 8/8 red at 40a8b8c3 on… |
-| [TOOL-aLevelledCopy-22](../builds/aLevelledCopy/BACKLOG.md) | OPEN | HIGH | — | 2026-10-09 | held red: suite unattended gate selftest shard 1/8 red at 40a8b8c3 on… |
-| [TOOL-aLevelledCopy-23](../builds/aLevelledCopy/BACKLOG.md) | OPEN | HIGH | — | 2026-10-09 | held red: suite unattended-build self-test red at 40a8b8c3 on the daily… |
+| [TOOL-aLevelledCopy-20](../builds/aLevelledCopy/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-7 | 2026-10-09 | held red: suite unattended driver selftest shard 2/8 red at 40a8b8c3 on… |
+| [TOOL-aLevelledCopy-21](../builds/aLevelledCopy/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-10 | 2026-10-09 | held red: suite unattended driver selftest shard 8/8 red at 40a8b8c3 on… |
+| [TOOL-aLevelledCopy-22](../builds/aLevelledCopy/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-09 | held red: suite unattended gate selftest shard 1/8 red at 40a8b8c3 on… |
+| [TOOL-aLevelledCopy-23](../builds/aLevelledCopy/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-6 | 2026-10-09 | held red: suite unattended-build self-test red at 40a8b8c3 on the daily… |
 | [TOOL-aLexedStripper-3](../builds/aLexedStripper/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | STILL OPEN after TOOL-dMispairedQuote-1, which deliberately left this… |
 | [TOOL-aLexedStripper-4](../builds/aLexedStripper/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | STILL OPEN after TOOL-dMispairedQuote-1, which changed that function's… |
 | [TOOL-aLexedStripper-7](../builds/aLexedStripper/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | scan_js_definitions in tools/codebase-map/map_lib.py strips BLOCK… |
 | [TOOL-aLexedStripper-8](../builds/aLexedStripper/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | the codebase-map 1.3 and agent-cap 1.9 fixes land upstream, but an… |
 | [TOOL-aLoweredFloor-11](../builds/aLoweredFloor/BACKLOG.md) | OPEN | MED | — | 2026-12-03 | Decide which further git forms the path-set trace admits as proof, then… |
-| [TOOL-aMeasuredDrag-13](../builds/aMeasuredDrag/BACKLOG.md) | OPEN | HIGH | — | 2026-11-15 | held red: suite unattended kit gate red at 846d51d3 on the daily held… |
+| [TOOL-aMeasuredDrag-13](../builds/aMeasuredDrag/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-3 | 2026-11-15 | held red: suite unattended kit gate red at 846d51d3 on the daily held… |
 | [TOOL-aMeasuredDrag-14](../builds/aMeasuredDrag/BACKLOG.md) | DEFERRED | MED | TOOL-aMeasuredDrag-2 | 2026-11-15 | the stop-guard spawns the driver's --liveness on every Stop of a bound… |
 | [TOOL-aMendedFleet-95](../builds/aMendedFleet/BACKLOG.md) | OPEN | LOW | — | 2026-10-04 | WIRE-INTO-PROJECT.md tells an adopter that the charter's node registry… |
 | [TOOL-aMendedFleet-96](../builds/aMendedFleet/BACKLOG.md) | OPEN | LOW | — | 2026-10-05 | tools/drift-audit/drift_report.py keeps its own _read_defs_at_sha, a… |
@@ -214,16 +214,16 @@ Cite ids, never line numbers.
 | [TOOL-aPairedSlots-10](../builds/aPairedSlots/BACKLOG.md) | OPEN | LOW | — | 2026-10-11 | the health log's trim is a tail-and-mv copy-and-replace in the… |
 | [TOOL-aPairedSlots-16](../builds/aPairedSlots/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite push-main self-test red at 9b743831 on the daily held… |
 | [TOOL-aPairedSlots-17](../builds/aPairedSlots/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite pre-push self-test red at 9b743831 on the daily held… |
-| [TOOL-aPairedSlots-19](../builds/aPairedSlots/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite unattended driver selftest shard 5/8 red at 9b743831 on… |
-| [TOOL-aPairedSlots-20](../builds/aPairedSlots/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite unattended driver selftest shard 7/8 red at 9b743831 on… |
+| [TOOL-aPairedSlots-19](../builds/aPairedSlots/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-7 | 2026-10-12 | held red: suite unattended driver selftest shard 5/8 red at 9b743831 on… |
+| [TOOL-aPairedSlots-20](../builds/aPairedSlots/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-10 | 2026-10-12 | held red: suite unattended driver selftest shard 7/8 red at 9b743831 on… |
 | [TOOL-aPooledSweep-4](../builds/aPooledSweep/BACKLOG.md) | OPEN | — | — | 2026-09-07 | THREE HELD SUITES ARE RED AT HEAD AND THIS BUILD DID NOT CAUSE ANY OF… |
 | [TOOL-aPooledSweep-5](../builds/aPooledSweep/BACKLOG.md) | OPEN | — | — | 2026-09-07 | THE WHOLE-POPULATION SWEEP IS UNMEASURED, and the 4.0x figure this… |
 | [TOOL-aPooledSweep-6](../builds/aPooledSweep/BACKLOG.md) | OPEN | — | — | 2026-09-07 | THE PEAK-CONCURRENCY ARM DOES NOT DISCRIMINATE THE COMPARISON IT EXISTS… |
 | [TOOL-aPooledSweep-7](../builds/aPooledSweep/BACKLOG.md) | OPEN | — | — | 2026-09-07 | THE PORT PROGRAMME TOOL-aQuenchedHarness-6 OPENED IS SUPERSEDED FOR… |
 | [TOOL-aPrimedIndex-11](../builds/aPrimedIndex/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite push-main self-test red at 9b743831 on the daily held… |
 | [TOOL-aPrimedIndex-12](../builds/aPrimedIndex/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite pre-push self-test red at 9b743831 on the daily held… |
-| [TOOL-aPrimedIndex-14](../builds/aPrimedIndex/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite unattended driver selftest shard 5/8 red at 9b743831 on… |
-| [TOOL-aPrimedIndex-15](../builds/aPrimedIndex/BACKLOG.md) | OPEN | HIGH | — | 2026-10-12 | held red: suite unattended driver selftest shard 7/8 red at 9b743831 on… |
+| [TOOL-aPrimedIndex-14](../builds/aPrimedIndex/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-7 | 2026-10-12 | held red: suite unattended driver selftest shard 5/8 red at 9b743831 on… |
+| [TOOL-aPrimedIndex-15](../builds/aPrimedIndex/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-10 | 2026-10-12 | held red: suite unattended driver selftest shard 7/8 red at 9b743831 on… |
 | [TOOL-aProbedToolkit-2](../builds/aProbedToolkit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-03 | A SKIP READS AS A PASS IN EVERY ADOPTER. check() at… |
 | [TOOL-aProbedToolkit-4](../builds/aProbedToolkit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-03 | THE LEXICON RATCHET CAN ONLY LOOSEN, AND ITS REMEDY ANSWERS 1.5% OF… |
 | [TOOL-aProbedToolkit-5](../builds/aProbedToolkit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-03 | THE LEXICON PREDICATE GRADES A POPULATION THE TABLE WAS NEVER WRITTEN… |
@@ -487,8 +487,8 @@ Cite ids, never line numbers.
 | [TOOL-dCalibratedLens-50](../builds/dCalibratedLens/BACKLOG.md) | OPEN | HIGH | — | 2026-11-03 | held red: suite memory-recall kit selftest red at 84acebdc on the daily… |
 | [TOOL-dCalibratedLens-52](../builds/dCalibratedLens/BACKLOG.md) | OPEN | HIGH | — | 2026-11-03 | held red: suite upgrade-walk red at 84acebdc on the daily held job, run… |
 | [TOOL-dCalibratedLens-53](../builds/dCalibratedLens/BACKLOG.md) | OPEN | MED | — | 2026-11-03 | CHECK 24 READS A SPEC TITLE'S FOREIGN ID AS A ROSTER UNIT. The… |
-| [TOOL-dCalibratedLens-54](../builds/dCalibratedLens/BACKLOG.md) | OPEN | HIGH | — | 2026-11-03 | held red: suite unattended driver selftest shard 4/8 red at 2c50ab31 on… |
-| [TOOL-dCalibratedLens-55](../builds/dCalibratedLens/BACKLOG.md) | OPEN | HIGH | — | 2026-11-03 | held red: suite unattended runlog-writer selftest red at 2c50ab31 on… |
+| [TOOL-dCalibratedLens-54](../builds/dCalibratedLens/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-7 | 2026-11-03 | held red: suite unattended driver selftest shard 4/8 red at 2c50ab31 on… |
+| [TOOL-dCalibratedLens-55](../builds/dCalibratedLens/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-4 | 2026-11-03 | held red: suite unattended runlog-writer selftest red at 2c50ab31 on… |
 | [TOOL-dCalibratedLens-56](../builds/dCalibratedLens/BACKLOG.md) | OPEN | LOW | — | 2026-11-02 | run the losing test of each of the six opt-in review lenses… |
 | [TOOL-dCalibratedLens-57](../builds/dCalibratedLens/BACKLOG.md) | OPEN | MED | — | 2026-11-23 | TOOL-dTotalRecall-17's map replay lost on recall, so no map is built:… |
 | [TOOL-dCarriedReceipt-1](../builds/dCarriedReceipt/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | --review's convergence predicate is scoped to ONE run's run-state file… |
@@ -582,19 +582,19 @@ Cite ids, never line numbers.
 | [TOOL-dGradedGrowth-19](../builds/dGradedGrowth/BACKLOG.md) | OPEN | MED | — | 2026-12-21 | THE CLOSE'S LEG-TAIL RECORDS QUOTE BARE path:line CITATIONS, SO THE… |
 | [TOOL-dGroundRules-13](../builds/dGroundRules/BACKLOG.md) | OPEN | MED | — | 2026-10-23 | let the minimal guard of cl-dClosedLoop-0012 admit the agent write a… |
 | [TOOL-dGroundRules-100](../builds/dGroundRules/BACKLOG.md) | OPEN | HIGH | — | 2026-10-23 | held red: suite recall floor arms red at ce13efbe on the daily held… |
-| [TOOL-dGroundRules-102](../builds/dGroundRules/BACKLOG.md) | OPEN | HIGH | — | 2026-10-23 | held red: suite unattended gate selftest shard 7/8 red at ce13efbe on… |
-| [TOOL-dGroundRules-103](../builds/dGroundRules/BACKLOG.md) | OPEN | HIGH | — | 2026-10-23 | held red: suite unattended gate selftest shard 3/8 red at ce13efbe on… |
-| [TOOL-dGroundRules-104](../builds/dGroundRules/BACKLOG.md) | OPEN | HIGH | — | 2026-10-23 | held red: suite unattended gate selftest shard 8/8 red at ce13efbe on… |
-| [TOOL-dGroundRules-105](../builds/dGroundRules/BACKLOG.md) | OPEN | HIGH | — | 2026-10-23 | held red: suite unattended gate selftest shard 5/8 red at ce13efbe on… |
-| [TOOL-dGroundRules-106](../builds/dGroundRules/BACKLOG.md) | OPEN | HIGH | — | 2026-10-23 | held red: suite unattended gate selftest shard 2/8 red at ce13efbe on… |
-| [TOOL-dGroundRules-107](../builds/dGroundRules/BACKLOG.md) | OPEN | HIGH | — | 2026-10-23 | held red: suite unattended gate selftest shard 4/8 red at ce13efbe on… |
+| [TOOL-dGroundRules-102](../builds/dGroundRules/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-23 | held red: suite unattended gate selftest shard 7/8 red at ce13efbe on… |
+| [TOOL-dGroundRules-103](../builds/dGroundRules/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-23 | held red: suite unattended gate selftest shard 3/8 red at ce13efbe on… |
+| [TOOL-dGroundRules-104](../builds/dGroundRules/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-23 | held red: suite unattended gate selftest shard 8/8 red at ce13efbe on… |
+| [TOOL-dGroundRules-105](../builds/dGroundRules/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-23 | held red: suite unattended gate selftest shard 5/8 red at ce13efbe on… |
+| [TOOL-dGroundRules-106](../builds/dGroundRules/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-23 | held red: suite unattended gate selftest shard 2/8 red at ce13efbe on… |
+| [TOOL-dGroundRules-107](../builds/dGroundRules/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-23 | held red: suite unattended gate selftest shard 4/8 red at ce13efbe on… |
 | [TOOL-dGroundRules-108](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-10-24 | TWO SPECS OF OTHER BUILDS CITE tools/hooks/agent-cap.js BY LINES THAT… |
 | [TOOL-dGroundRules-109](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-10-24 | A LIVE SPEC OF ANOTHER BUILD WRITES A FILE THE policy fixtures GUARD… |
 | [TOOL-dGroundRules-110](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-10-24 | FIVE LIVE SPECS OF ANOTHER BUILD WRITE FILES THE policy fixtures GUARD… |
 | [TOOL-dGroundRules-111](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-10-24 | THREE LIVE SPECS OF ANOTHER BUILD WRITE FILES THE policy fixtures GUARD… |
 | [TOOL-dGroundRules-113](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-12-05 | policy.py get prints a key's allowed set, asked by dLinkedLibrary:… |
-| [TOOL-dHomedResolver-6](../builds/dHomedResolver/BACKLOG.md) | OPEN | HIGH | — | 2026-10-11 | held red: suite unattended gate selftest shard 6/8 red at d006cfc5 on… |
-| [TOOL-dHomedResolver-7](../builds/dHomedResolver/BACKLOG.md) | OPEN | HIGH | — | 2026-10-11 | held red: suite unattended cross-component red at d006cfc5 on the daily… |
+| [TOOL-dHomedResolver-6](../builds/dHomedResolver/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-11 | held red: suite unattended gate selftest shard 6/8 red at d006cfc5 on… |
+| [TOOL-dHomedResolver-7](../builds/dHomedResolver/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-11 | held red: suite unattended cross-component red at d006cfc5 on the daily… |
 | [TOOL-dHonouredPark-5](../builds/dHonouredPark/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | A bespoke review fan-out must assign finding ids in the ORCHESTRATOR,… |
 | [TOOL-dHonouredPark-6](../builds/dHonouredPark/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | The engine tolerates a build folder whose specs carry another build's… |
 | [TOOL-dHonouredPark-7](../builds/dHonouredPark/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | plan_state cannot tell a spec that DISCUSSES a resolution mark from one… |
@@ -801,15 +801,15 @@ Cite ids, never line numbers.
 | [TOOL-dTracedLedger-2](../builds/dTracedLedger/BACKLOG.md) | OPEN | MED | — | 2026-10-14 | aSparedSpawn's owner: memory hygiene check 23 is red at origin/main… |
 | [TOOL-dTracedLedger-3](../builds/dTracedLedger/BACKLOG.md) | OPEN | MED | — | 2026-10-14 | aOrientedCast's owner: memory hygiene check 23 is red at origin/main… |
 | [TOOL-dTrackedAtlas-13](../builds/dTrackedAtlas/BACKLOG.md) | OPEN | HIGH | — | 2026-11-19 | held red: suite pre-push run-log line red at 9e21ac76 on the daily held… |
-| [TOOL-dTrackedAtlas-15](../builds/dTrackedAtlas/BACKLOG.md) | OPEN | HIGH | — | 2026-11-19 | held red: suite unattended brief-recorded selftest red at 9e21ac76 on… |
-| [TOOL-dTrackedAtlas-16](../builds/dTrackedAtlas/BACKLOG.md) | OPEN | HIGH | — | 2026-11-19 | held red: suite unattended pass-order selftest red at 9e21ac76 on the… |
-| [TOOL-dTrackedAtlas-17](../builds/dTrackedAtlas/BACKLOG.md) | OPEN | HIGH | — | 2026-11-19 | held red: suite unattended pass-tree selftest red at 9e21ac76 on the… |
+| [TOOL-dTrackedAtlas-15](../builds/dTrackedAtlas/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-1 | 2026-11-19 | held red: suite unattended brief-recorded selftest red at 9e21ac76 on… |
+| [TOOL-dTrackedAtlas-16](../builds/dTrackedAtlas/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-1 | 2026-11-19 | held red: suite unattended pass-order selftest red at 9e21ac76 on the… |
+| [TOOL-dTrackedAtlas-17](../builds/dTrackedAtlas/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-5 | 2026-11-19 | held red: suite unattended pass-tree selftest red at 9e21ac76 on the… |
 | [TOOL-dTrueNorth-21](../builds/dTrueNorth/BACKLOG.md) | DEFERRED | LOW | TOOL-dPinnedHandoff-2 | 2026-10-21 | TWO LIVE SPECS OF dPinnedHandoff OMIT TWO LEGS THEIR FILES TRIP. Since… |
 | [TOOL-dTrueNorth-22](../builds/dTrueNorth/BACKLOG.md) | DEFERRED | LOW | TOOL-aOrientedCast-28 | 2026-10-22 | A LIVE SPEC OF aOrientedCast OMITS A LEG ITS FILES TRIP. Since… |
 | [TOOL-dTrueNorth-101](../builds/dTrueNorth/BACKLOG.md) | OPEN | HIGH | — | 2026-10-22 | held red: suite measure-legs selftest red at 271aa59d on the daily held… |
-| [TOOL-dTrueNorth-104](../builds/dTrueNorth/BACKLOG.md) | OPEN | HIGH | — | 2026-10-22 | held red: suite unattended driver selftest shard 3/8 red at 271aa59d on… |
+| [TOOL-dTrueNorth-104](../builds/dTrueNorth/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-7 | 2026-10-22 | held red: suite unattended driver selftest shard 3/8 red at 271aa59d on… |
 | [TOOL-dTrueNorth-105](../builds/dTrueNorth/BACKLOG.md) | OPEN | HIGH | — | 2026-10-22 | held red: suite unattended gate-guard selftest red at 271aa59d on the… |
-| [TOOL-dTrueNorth-106](../builds/dTrueNorth/BACKLOG.md) | OPEN | HIGH | — | 2026-10-22 | held red: suite unattended driver selftest shard 1/8 red at 271aa59d on… |
+| [TOOL-dTrueNorth-106](../builds/dTrueNorth/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-7 | 2026-10-22 | held red: suite unattended driver selftest shard 1/8 red at 271aa59d on… |
 | [TOOL-dUnstalledConvoy-14](../builds/dUnstalledConvoy/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-20 | hygiene check 12 asserts the HEADER rev appears in section 9 and says… |
 | [TOOL-dUnstalledConvoy-15](../builds/dUnstalledConvoy/BACKLOG.md) | OPEN | — | — | 2026-08-20 | the bare-interpreter class survives outside govkit:… |
 | [TOOL-dUnstalledConvoy-16](../builds/dUnstalledConvoy/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-20 | a correction to a claim held by SEVERAL carriers lands in one of them… |
@@ -854,7 +854,7 @@ Cite ids, never line numbers.
 | [TOOL-dWitnessedBar-105](../builds/dWitnessedBar/BACKLOG.md) | OPEN | LOW | — | 2026-11-21 | THE GOV CANARY DOES NOT GUARD ITS manifest-check READS. Its reverse… |
 | [TOOL-dWitnessedBar-113](../builds/dWitnessedBar/BACKLOG.md) | OPEN | LOW | — | 2026-11-21 | THE SCRATCH-GUARD'S resolveCardBash PORTS THE OLD BASH ORDER.… |
 | [TOOL-dWitnessedBar-114](../builds/dWitnessedBar/BACKLOG.md) | OPEN | MED | — | 2026-11-21 | AN ADOPTER'S INSTRUCTIONS-LEGACY LIST READS EMPTY AFTER ITS UPDATE.… |
-| [TOOL-dWitnessedBar-1000](../builds/dWitnessedBar/BACKLOG.md) | OPEN | HIGH | — | 2026-11-21 | held red: suite unattended driver selftest shard 6/8 red at c2a407b0 on… |
+| [TOOL-dWitnessedBar-1000](../builds/dWitnessedBar/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-11 | 2026-11-21 | held red: suite unattended driver selftest shard 6/8 red at c2a407b0 on… |
 | [TOOL-dWitnessedBar-1001](../builds/dWitnessedBar/BACKLOG.md) | OPEN | LOW | — | 2026-11-24 | THE FACTORY READS A LEDGER HOME LITERALLY. The ratchet pack's never… |
 | [TOOL-dWitnessedBar-1002](../builds/dWitnessedBar/BACKLOG.md) | OPEN | LOW | — | 2026-12-13 | A GATE: LEG NEED NOT TAG ITS CLASS. gotchas.py --check reds a… |
 | [TOOL-dWitnessedBar-1003](../builds/dWitnessedBar/BACKLOG.md) | OPEN | LOW | — | 2026-12-13 | OBSERVED: IS NOT YET A SEEN-RED RECORD. a class's observed: line… |

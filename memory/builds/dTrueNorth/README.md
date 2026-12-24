@@ -199,6 +199,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | reviews | `2026-10-22-review-TOOL-dTrueNorth-31-closing-diff-review-round3.md` (CLEAN WITH FIXES), `2026-10-22-review-TOOL-dTrueNorth-23-closing-diff-review-round2.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-10-22-build-TOOL-dTrueNorth-8-deviation-37.md`, `2026-10-22-build-TOOL-dTrueNorth-33-deviation-41.md` and 39 more under build/ |
 | logs | `2026-10-22-build-TOOL-dTrueNorth-29-flagged-bar.md`, `2026-10-22-build-TOOL-dTrueNorth-29-arm-breaks.md` and 33 more under build/ |
-| open asks | `BACKLOG.md`, 4 open |
+| open asks | `BACKLOG.md`, 2 open |
 | card ref | `refs/gov/builds/dTrueNorth/card` |
 <!-- /gen:build-routes -->

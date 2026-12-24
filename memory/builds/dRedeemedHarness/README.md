@@ -3,7 +3,6 @@ slug: dRedeemedHarness
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-23
 ids: TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11
-status: OPEN
 authorized-by: slug
 asks: TOOL-aBriskPreflight-16..17 TOOL-aLevelledCopy-20..23 TOOL-aMeasuredDrag-13 TOOL-aPairedSlots-19..20 TOOL-aPrimedIndex-14..15 TOOL-dCalibratedLens-54..55 TOOL-dGroundRules-102..107 TOOL-dHomedResolver-6..7 TOOL-dTrackedAtlas-15..17 TOOL-dTrueNorth-104 TOOL-dTrueNorth-106 TOOL-dWitnessedBar-1000
 caused-by: 013270d9-531d-479d-9712-b423297b7552
@@ -56,25 +55,52 @@ TOOL-dHomedResolver-6 TOOL-dHomedResolver-7 TOOL-dTrackedAtlas-15 TOOL-dTrackedA
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node d · opened 2026-12-23 · streams tooling
+**Build status:** SPECCED · 11 unit(s) · node d · opened 2026-12-23 · streams tooling
 ids TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-dRedeemedHarness-1 — every suite fixture that copies this kit gets the files its reads load, from one helper](spec/2026-12-24-spec-TOOL-dRedeemedHarness-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-24 |
+| [TOOL-dRedeemedHarness-2 — the shipped unattended kit passes its own gate's code checks](spec/2026-12-24-spec-TOOL-dRedeemedHarness-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-24 |
+| [TOOL-dRedeemedHarness-3 — the kit gate reads each landed record as the run that wrote it left it](spec/2026-12-24-spec-TOOL-dRedeemedHarness-3.md) | 3 | 2 | SPECCED | rev-1 | 2026-12-24 |
+| [TOOL-dRedeemedHarness-4 — the run-log writer's suite reads the driver's exits, close, id grammar and legs as they are](spec/2026-12-24-spec-TOOL-dRedeemedHarness-4.md) | 4 | 2 | SPECCED | rev-1 | 2026-12-24 |
+| [TOOL-dRedeemedHarness-5 — a pass-tree merge leaves no python bytecode, so the next merge finds a clean tree](spec/2026-12-24-spec-TOOL-dRedeemedHarness-5.md) | 5 | 2 | SPECCED | rev-1 | 2026-12-24 |
+| [TOOL-dRedeemedHarness-6 — the build-harness suite reads the harness as it is, and the unit harness's failed return leads with its identity](spec/2026-12-24-spec-TOOL-dRedeemedHarness-6.md) | 6 | 2 | SPECCED | rev-1 | 2026-12-24 |
+| [TOOL-dRedeemedHarness-8 — the driver suite's coordination fixtures state their whole writer, so the record door judges the write the arm means](spec/2026-12-24-spec-TOOL-dRedeemedHarness-8.md) | 7 | 2 | SPECCED | rev-1 | 2026-12-24 |
+| [TOOL-dRedeemedHarness-9 — a fixture spec meant READY carries a resolved section 8, from one writer, so `--dispatch` reaches the refusal its arm names](spec/2026-12-24-spec-TOOL-dRedeemedHarness-9.md) | 8 | 2 | SPECCED | rev-1 | 2026-12-24 |
+| [TOOL-dRedeemedHarness-10 — a close reads its sibling kits from the tree its driver sits in, and the gates-green fixtures answer what it asks](spec/2026-12-24-spec-TOOL-dRedeemedHarness-10.md) | 9 | 2 | SPECCED | rev-1 | 2026-12-24 |
+| [TOOL-dRedeemedHarness-11 — the settle arms' claims are written by a writer the record door admits](spec/2026-12-24-spec-TOOL-dRedeemedHarness-11.md) | 10 | 2 | SPECCED | rev-1 | 2026-12-24 |
+| [TOOL-dRedeemedHarness-7 — the driver can be sourced twice, and the driver suite's leftover arms read the driver as it is](spec/2026-12-24-spec-TOOL-dRedeemedHarness-7.md) | 11 | 2 | SPECCED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 2 bound to this build, across 1 record folder(s).
+Records: 2 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8
+TOOL-dRedeemedHarness-9.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 11 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
 
-*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+| Step | Units | Parallel |
+|---|---|---|
+| 1 | `TOOL-dRedeemedHarness-1` | no |
+| 2 | `TOOL-dRedeemedHarness-2` | no |
+| 3 | `TOOL-dRedeemedHarness-3` | no |
+| 4 | `TOOL-dRedeemedHarness-4` | no |
+| 5 | `TOOL-dRedeemedHarness-5` | no |
+| 6 | `TOOL-dRedeemedHarness-6` | no |
+| 7 | `TOOL-dRedeemedHarness-8` | no |
+| 8 | `TOOL-dRedeemedHarness-9` | no |
+| 9 | `TOOL-dRedeemedHarness-10` | no |
+| 10 | `TOOL-dRedeemedHarness-11` | no |
+| 11 | `TOOL-dRedeemedHarness-7` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
@@ -87,6 +113,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | run state | `RUN.md` |
+| the units | the units table above |
 | briefs | `2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md`, `2026-12-23-prompt-TOOL-dRedeemedHarness-1-brief.md` |
 | card ref | `refs/gov/builds/dRedeemedHarness/card` |
 <!-- /gen:build-routes -->
