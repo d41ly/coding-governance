@@ -1396,10 +1396,13 @@ def check_staged_write(root: str, conf: dict) -> tuple:
     env = _build_git_env()
     hook_index = os.environ.get("GIT_INDEX_FILE")
     if hook_index:
+        # Asked with no GIT_INDEX_FILE: git answers this question with that very path when it is set, and the
+        # kit keeps it where GOV_HOOK_INDEX names it, so the index would be compared with itself
+        # (TOOL-aSingleRefusal-5 S1).
         try:
             own = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-path", "index"],
                                  cwd=root, capture_output=True, text=True, encoding="utf-8", check=True,
-                                 env=env).stdout.strip()
+                                 env={k: v for k, v in env.items() if k != "GIT_INDEX_FILE"}).stdout.strip()
         except (OSError, subprocess.CalledProcessError) as exc:
             return False, f"git could not name this repository's index ({exc})"
         # "The same file", so `realpath` over `abspath`: git prints the long form of a path a Windows
@@ -6867,10 +6870,18 @@ def test_staged_write(arm) -> None:
         foreign = os.path.join(base, "other-index")
         shutil.copyfile(os.path.join(t, ".git", "index"), foreign)
         before = read_porcelain()
-        rc, out = run_write_staged(t, GIT_INDEX_FILE=foreign)
-        arm("TOOL-aTrimmedWait-3 AC3 — a foreign GIT_INDEX_FILE is declined by name", "ARM-PASS",
-            lambda: build_arm_result(rc == 1 and "render NOT staged" in out and "other-index" in out
-                                     and read_porcelain() == before, rc, out))
+        # The second run is the commit hook's: GOV_HOOK_INDEX names the handed index, so the kit keeps
+        # GIT_INDEX_FILE in git's environment (TOOL-aSingleRefusal-5 AC1). Red with the guard's
+        # `rev-parse` back under `env`.
+        for label, extra in (("TOOL-aTrimmedWait-3 AC3 — a foreign GIT_INDEX_FILE is declined by name", {}),
+                             ("TOOL-aSingleRefusal-5 AC1 — and so is one GOV_HOOK_INDEX names too, no file moved",
+                              {"GOV_HOOK_INDEX": foreign})):
+            held = pathlib.Path(foreign).read_bytes()
+            rc, out = run_write_staged(t, GIT_INDEX_FILE=foreign, **extra)
+            arm(label, "ARM-PASS",
+                lambda: build_arm_result(rc == 1 and "render NOT staged" in out and "other-index" in out
+                                         and read_porcelain() == before
+                                         and pathlib.Path(foreign).read_bytes() == held, rc, out))
         rc, out = run_write_staged(t, GIT_INDEX_FILE=os.path.join(t, ".git", "index"))
         arm("TOOL-aTrimmedWait-3 AC3 — the repository's own index under an absolute path proceeds", "ARM-PASS",
             lambda: build_arm_result(rc == 0 and f"build-index: staged {readme}" in out, rc, out))

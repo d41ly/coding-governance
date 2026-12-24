@@ -275,6 +275,8 @@ Cite ids, never line numbers.
 | [TOOL-aPrunedIndex-25](../builds/aPrunedIndex/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE CLASS fixture-passes-by-finding-nothing EARNED A GATE AT ITS SECOND… |
 | [TOOL-aPrunedIndex-26](../builds/aPrunedIndex/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE CLASS observed-by-claim-no-arm-discharges EARNED A GATE AT ITS… |
 | [TOOL-aPunctualDriver-7](../builds/aPunctualDriver/BACKLOG.md) | OPEN | MED | — | 2026-12-23 | THE HARNESS DROPS THE LINES THAT NAME A FORKED OR DEFERRED SPEC.… |
+| [TOOL-aPunctualDriver-8](../builds/aPunctualDriver/BACKLOG.md) | OPEN | MED | — | 2026-12-24 | RUN policy check AT THE PASS THAT ADDS A POLICY KEY. It grades an added… |
+| [TOOL-aPunctualDriver-9](../builds/aPunctualDriver/BACKLOG.md) | OPEN | MED | — | 2026-12-24 | PRICE THE TEST ARMS THIS BUILD ADDED. The rows of policy fixtures and… |
 | [TOOL-aQuenchedHarness-9](../builds/aQuenchedHarness/BACKLOG.md) | OPEN | — | — | 2026-09-07 | govkit selftest HAS TWO ARMS RED AT 274aa39b AND NOBODY KNEW, which is… |
 | [TOOL-aQuenchedHarness-12](../builds/aQuenchedHarness/BACKLOG.md) | OPEN | — | — | 2026-09-08 | THE REUSE PROBE CANNOT SEE SIBLING WORKTREES, so it cannot answer the… |
 | [TOOL-aReapedSpinner-11](../builds/aReapedSpinner/BACKLOG.md) | OPEN | — | — | 2026-09-08 | run-selftests.sh:37 CARRIES THE BANNED PYTHON-LAUNCHER IDIOM, AND THE… |
@@ -341,6 +343,7 @@ Cite ids, never line numbers.
 | [TOOL-aSiftedFork-6](../builds/aSiftedFork/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-28 | THE CANARY'S CLAMP ARMS USE timeout UNGUARDED, so a host that has none… |
 | [TOOL-aSiftedFork-7](../builds/aSiftedFork/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-28 | THE RUN-GATES CANARY IS NON-DETERMINISTIC ON THIS HOST AND NAMES A… |
 | [TOOL-aSignalledHook-2](../builds/aSignalledHook/BACKLOG.md) | OPEN | MED | — | 2026-10-11 | the unattended kit does not handle push-main's exit 4 (landed UNGATED):… |
+| [TOOL-aSingleRefusal-6](../builds/aSingleRefusal/BACKLOG.md) | OPEN | MED | — | 2026-12-24 | ARM AND WORD WHAT ROUNDS 2 AND 3 OF THE CLOSING REVIEW LEFT. Round 2 of… |
 | [TOOL-aSmoothedDispatch-11](../builds/aSmoothedDispatch/BACKLOG.md) | OPEN | LOW | — | 2026-11-10 | INHERITED RED: THE BAR-SCRUB PARITY ARMS NAME GATE_REGEN_CHECK. Region… |
 | [TOOL-aSmoothedDispatch-12](../builds/aSmoothedDispatch/BACKLOG.md) | OPEN | LOW | — | 2026-11-10 | INHERITED RED: THE PROLOGUE TAMPER CHECK NAMES write_bar_green. Region… |
 | [TOOL-aSmoothedDispatch-13](../builds/aSmoothedDispatch/BACKLOG.md) | OPEN | MED | — | 2026-11-10 | INHERITED RED: FIVE REGION-FOUR DISPATCH ARMS ARE ANSWERED BY CHECK… |

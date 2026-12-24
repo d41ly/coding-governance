@@ -1,11 +1,11 @@
 # ledger · shell-role · key site path · direction shrink-only · drain hunk
 .githooks/commit-msg	124	907037074f13fb44635bec10031b2c7517723c49	widened:2026-12-20-build-TOOL-dWellOiledMachine-1-widen-105
 .githooks/gate-env.sh	5	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-.githooks/pre-commit	389	061c4e9b63cfac0f462374ee8da12af79fb64232	widened:2026-12-24-build-TOOL-aSingleRefusal-4-widen-4
-.githooks/pre-commit.test.sh	586	061c4e9b63cfac0f462374ee8da12af79fb64232	widened:2026-12-24-build-TOOL-aSingleRefusal-4-widen-4
-.githooks/pre-push	1927	061c4e9b63cfac0f462374ee8da12af79fb64232	widened:2026-12-24-build-TOOL-aSingleRefusal-4-widen-4
-.githooks/pre-push.runlog.test.sh	1105	ae3ba28ea51052e9e1bd07e5bf00619bd68071a2	widened:2026-12-03-build-TOOL-aMendedHold-23-widen-2
-.githooks/pre-push.test.sh	2977	061c4e9b63cfac0f462374ee8da12af79fb64232	widened:2026-12-24-build-TOOL-aSingleRefusal-4-widen-4
+.githooks/pre-commit	391	e95c6f382d78c3a02fb5d0c749afdf2e13c1356f	widened:2026-12-24-build-TOOL-aSingleRefusal-5-widen-5
+.githooks/pre-commit.test.sh	601	e95c6f382d78c3a02fb5d0c749afdf2e13c1356f	widened:2026-12-24-build-TOOL-aSingleRefusal-5-widen-5
+.githooks/pre-push	1935	e95c6f382d78c3a02fb5d0c749afdf2e13c1356f	widened:2026-12-24-build-TOOL-aSingleRefusal-5-widen-5
+.githooks/pre-push.runlog.test.sh	1107	e95c6f382d78c3a02fb5d0c749afdf2e13c1356f	widened:2026-12-24-build-TOOL-aSingleRefusal-5-widen-5
+.githooks/pre-push.test.sh	2994	e95c6f382d78c3a02fb5d0c749afdf2e13c1356f	widened:2026-12-24-build-TOOL-aSingleRefusal-5-widen-5
 .githooks/pre-rebase	61	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 .githooks/straggler-guard.sh	204	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 .githooks/straggler-guard.test.sh	450	52bd8411dd2337b770ccd98f0417c398d8680c16	widened:2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-95
@@ -14,7 +14,7 @@ skills/session-kickoff/card-store.fixture.sh	1022	e6fb9846679ee0ff03d4533f2f692d
 skills/session-kickoff/manifest-check.sh	3175	0b8eff07250816ab7861807bd880784bf206731b	widened:2026-12-23-build-TOOL-dSteadyHold-11-widen-7
 skills/session-kickoff/manifest-check.test.sh	2137	0b8eff07250816ab7861807bd880784bf206731b	widened:2026-12-23-build-TOOL-dSteadyHold-11-widen-8
 tools/branch-reconcile/adopt-branch-reconcile.sh	106	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/chain-packet.test.sh	732	7ce3543243661df3b2784646eff32dbf5512d3a7	widened:2026-12-23-build-TOOL-aUntrackedPacket-1-widen-1
+tools/chain-packet.test.sh	782	aa8261027d5caf454d8e94d03540aa66731efbaf	widened:2026-12-24-build-TOOL-aUntrackedPacket-1-widen-2
 tools/check-agent-cap-restatement.sh	78	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/check-agent-cap-restatement.test.sh	368	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/check-dead-paths.sh	312	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded

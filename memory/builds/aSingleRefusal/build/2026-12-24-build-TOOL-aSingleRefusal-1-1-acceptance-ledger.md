@@ -1,7 +1,7 @@
-**Serves:** log TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4
+**Serves:** log TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4 TOOL-aSingleRefusal-5
 **Caused-by:** TOOL-aSingleRefusal-1
 
-# Acceptance ledger — aSingleRefusal, the two hook fixes and the two units its closing review promoted
+# Acceptance ledger — aSingleRefusal, the two hook fixes and the three units its closing review promoted
 
 Node `a`, 2026-12-23 and 2026-12-24, on a machine about ten sessions shared. The unit's builder made each observation unless
 the line names the main loop. No suite ran whole: each arm was cut from its suite with the suite's own fixture and run by itself.
@@ -84,10 +84,28 @@ the line names the main loop. No suite ran whole: each arm was cut from its suit
 - seen-red — `branch-guard self-test` — red `061c4e9b` — green `99bb20f5` — each branch of the fault list, each declined reason, the second grading and the join's index broken in turn
 - seen-red — `pre-push self-test` — red `061c4e9b` — green `99bb20f5` — the test of the finding line cut, the published exclusion cut, and the signature pin cut
 
+**Evidences:** TOOL-aSingleRefusal-5
+
+- AC1 — `gen_build_index.py --write-staged` — with both variables naming a foreign index it exited 1 with that path, and no
+  file moved. With both naming the own index's `.lock` under a real `git commit -a`, the render landed.
+- AC2 — `git ls-files -s` — the same for both indexes after the plain commit was refused, once by the map's entry and once by
+  the build index's. Each entry names the foreign index, and `git rev-parse HEAD` did not move.
+- AC3 — `index.lock` — none was left after the refused commit given paths. The plain form, `-a` and the form given paths still
+  landed with a render under the own index.
+- AC4 — `pre-push-refusal` — it held `red-fix-limits-unjudged` after the crash and `red-fix-limits` after the crash beside a
+  breach, with no branch on the remote either time.
+- AC5 — `git push` — it landed with one line in the shared text over an exit 2, a missing kit and a `Red-fix:` line in the body.
+- AC6 — `grep -c "still grades" .githooks/pre-push` — it printed 0, and `check_exit_table` reported no unknown exit that holds
+  `red-fix-limits`.
+- seen-red — `branch-guard self-test` — red `aa826102` — green `a94d0c94` — each half of the comparison cut, and the generator's own question asked with the handed index
+- seen-red — `pre-push self-test` — red `aa826102` — green `a94d0c94` — the crash let through, the breach's name dropped, and exit 2 refused
+- seen-red — `pre-push run-log line` — red `aa826102` — green `a94d0c94` — either new row of the table of exits cut
+- seen-red — `build-index selftest` — red `aa826102` — green `a94d0c94` — the guard's question asked with the handed index still in the environment
+
 ## What is owed
 
 - These suites are held at the bar and were not run whole: `branch-guard self-test`, `pre-push self-test`, `routed-commits
   selftest`, `memory-hygiene self-test`, `build-index selftest`, `policy fixtures`, `govkit selftest`, `run-gates canary`,
-  `tier2-review self-test` and the driver's suite. Each needs the owner's `slow suites:` opt-in.
+  `tier2-review self-test`, `pre-push run-log line` and the driver's suite. Each needs the owner's `slow suites:` opt-in.
 - `branch-guard self-test` and `pre-push self-test` owe a time on a free machine.
 - The changed hooks grade this repository's commits only after the landing, since `core.hooksPath` names a shared folder.

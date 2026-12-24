@@ -36,10 +36,13 @@
 #   CP12       the re-pin's output compare (TOOL-aUntrackedPacket-1), through the instrument's three
 #              `repin-*` plants: the same output, a different one, and two equal runs that measured
 #              nothing, which must never read as the same.
-#   CP13       the rest of the re-pin, in one probe: the graded command table against a literal one and
-#              against the loads between the instruments, each rule of the compare, a packet two
-#              commands share a folder with, `cmd_repin`'s refusal and pins write over a copy of the
-#              pins file, and both scratch fixtures under a foreign `GIT_DIR` and a signing config.
+#   CP13       the rest of the re-pin, in one probe: the graded command table, each row's exits and
+#              opening with it, against a literal one and against the instruments each command really
+#              executes over $SLUG in T, recorded by an audit hook that reaches its children; a second
+#              version of `asbuilt.py` and of `open.py` whose render alone differs, below a stale
+#              file's first differing line; each rule of the compare, a packet two commands share a
+#              folder with, `cmd_repin`'s refusal and pins write over a copy of the pins file, and
+#              both scratch fixtures under a foreign `GIT_DIR` and a signing config.
 #
 # CP3, CP4 and CP5 also assert that the door's stderr holds no `chain-packet:` line at all, so a
 # run that fell back cannot pass as a fast one: that covers the shortcuts-off line, the in-process
@@ -52,10 +55,11 @@
 # never written. Their content is this tree's records at HEAD.
 #
 # What it does not check: the full tree, speed, the door's `--fixture` route, a real `--repin` over a
-# live run (CP12 and CP13 grade its compare over a stub and its command table as a list, and never that
-# a graded command's real output opens as its row says, which would read as unmeasured), a load an
-# instrument makes inside a function, and a moved `carries` or `packet` role on real bytes, which CP6
-# shows for the schedule role only. Nor
+# live run (CP12 and CP13 grade its compare over a stub, and its command table as a list and as run in T
+# over one build), the end of a `bare-ids.py` run, which no limit reaches, so CP13 records it over 30
+# seconds and sees no instrument it would execute later, a load CP13's one build does not cause or a
+# child python started with `-E`, `-I` or `-S` makes, which its recorder never enters, and a moved
+# `carries` or `packet` role on real bytes, which CP6 shows for the schedule role only. Nor
 # (TOOL-aBatchedPacket-2): a git variable outside `tree_lib.GIT_ENV_LEAKS`, a graft file among
 # them, under which the batch reader and the instrument's git still run under different
 # environments; a leak variable that is set and harmless, on which the door declines by presence,
@@ -73,8 +77,9 @@
 # leg is not selected under changed mode by a change that moves only records. The records fixture T
 # reads are the tracked specs of $SLUG and $PARENT, the chain registry `memory/project/chain.toml`,
 # the first line and front matter of the README of every build it names, the instrument pins file,
-# the v2 design file the instruments name, and `memory/DECISIONS.md`. After a change to any of them the
-# route is the bar with `GATE_FULL=1`.
+# the v2 design file the instruments name, `memory/DECISIONS.md`, and, since CP13 runs every graded
+# command, what those read too, each build's deviation records and the chain builds' `BACKLOG.md` files
+# among them. After a change to any of them the route is the bar with `GATE_FULL=1`.
 set -u
 # THE OWNER'S OPT-IN (TOOL-aWarnedSuite-2), INLINED byte-identically from the canonical copy named
 # on its marker line and gated by the resolve-python self-test. Under an agent this suite starts
@@ -408,7 +413,7 @@ done < <(git -C "$T" grep -lE '^\*\*(Carries|Moved|Retired|Deferred):\*\* cl-' -
 parent_kept=$(( ${#keep[@]} - slug_kept ))
 chain=()
 while IFS= read -r b; do
-  chain+=("${b%$'\r'}")
+  b=${b%$'\r'}; chain+=("$b")      # two steps: bash 5.3.15 keeps the CR inside `+=("${b%...}")`
 done < <("$PY" -c 'import sys, tomllib; print("\n".join(r["slug"] for r in tomllib.load(open(sys.argv[1], "rb"))["build"]))' "$T/memory/project/chain.toml")
 [ "$slug_kept" = 2 ] && [ "$parent_kept" -ge 1 ] && [ "${#chain[@]}" -ge 2 ] || { echo "chain-packet.test: fixture T found $slug_kept spec(s) of $SLUG and $parent_kept carry-holding spec(s) of $PARENT to keep and ${#chain[@]} chain build(s), so its arms would read nothing"; exit 2; }
 PARENT_SPEC=${keep[2]}      # the first kept parent spec: it takes the lone CR, and CP9's OPEN status
@@ -767,11 +772,11 @@ else
 fi
 
 # CP13 — what CP12's three plants do not reach, in one probe over the real instruments: the graded command
-# table against a literal one and against the loads between the instruments, each rule of
+# table against a literal one and against what each command executes, a render that alone differs, each rule of
 # `check_outcomes`, `run_compare`'s own returns and packets over a scratch repository, both scratch
 # fixtures under a foreign GIT_DIR, and `cmd_repin`'s refusal and its write to a copy of the pins file.
 IFS= read -r -d '' CP13_PROBE <<'PROBE' || :
-import contextlib, importlib.util, io, os, pathlib, re, subprocess, sys, tempfile, types
+import contextlib, importlib.util, io, os, pathlib, re, subprocess, sys, tempfile
 sys.stdout.reconfigure(encoding="utf-8")
 LOAD = """import importlib.util, sys
 spec = importlib.util.spec_from_file_location("packet", sys.argv[1])
@@ -793,46 +798,101 @@ def short(path):        # an instrument's own name, with no unit id spelled here
     return re.sub(r"^.*-\d+-", "", pathlib.Path(path).name)
 
 
-# The command table, literal, for two live builds; then every loader's own outputs in its loaded one's row.
+# The command table, literal, for two live builds: each command with the exits that measured something and its opening.
 slugs, instruments = ["tOne", "tTwo"], {short(p): p for p in packet.INSTRUMENTS}
-reports, view = ["deviations.py --report tOne", "deviations.py --report tTwo"], ["asbuilt.py --check"]
-opened = ["open.py --check", "open.py --summary"]
+ANSWERS = {"packet.py --check tOne": ((0, 1), rb"packet: tOne "), "carries.py --report tOne": ((0,), rb"Coverage of "),
+           "carries.py --build tOne --exit": ((0, 1), rb"carries: chain builds "),
+           "deviations.py --report tOne": ((0, 1), rb"# Departures: "), "asbuilt.py --check": ((0, 1), rb"asbuilt: findings "),
+           "asbuilt.py --write --out ../as-built.md": ((0, 1), rb"asbuilt: wrote "), "schedule.py": ((0,), rb"read at "),
+           "open.py --check": ((0, 1), rb"open: check of "), "open.py --summary": ((0,), rb"open: summary of "),
+           "open.py derive_opening": ((0,), rb"open: renders of "), "bare-ids.py": ((0, 1), rb"memory/|\Z"),
+           "bare-ids.py --opened": ((0, 1), rb"memory/|\Z")}
+ANSWERS.update({c.replace("tOne", "tTwo"): (codes, head.replace(b"tOne", b"tTwo")) for c, (codes, head) in ANSWERS.items()})
+WRITTEN = {"asbuilt.py --write --out ../as-built.md": "../as-built.md",
+           **{f"packet.py --check {s}": f"memory/builds/{s}/prompts/{packet.PACKET_NAME}" for s in slugs}}
+reports = ["deviations.py --report tOne", "deviations.py --report tTwo"]
+view, table = ["asbuilt.py --check", "asbuilt.py --write --out ../as-built.md"], ["schedule.py"]
+opened = ["open.py --check", "open.py --summary", "open.py derive_opening"]
 TABLE = {"carries.py": ["carries.py --report tOne", "carries.py --build tOne --exit", "carries.py --report tTwo",
-                        "carries.py --build tTwo --exit", *reports, *view, *opened],
-         "deviations.py": [*reports, *view, *opened], "asbuilt.py": [*view, *opened], "packet.py": opened,
-         "schedule.py": ["schedule.py", *opened], "open.py": opened,
-         "bare-ids.py": ["bare-ids.py", "bare-ids.py --opened", *reports, *view, *opened]}
+                        "carries.py --build tTwo --exit", *reports, *view, *table, *opened],
+         "deviations.py": [*reports, *view, *table, *opened], "asbuilt.py": [*view, *opened], "packet.py": opened,
+         "schedule.py": [*table, *opened], "open.py": opened,
+         "bare-ids.py": ["bare-ids.py", "bare-ids.py --opened", *reports, *view, *table, *opened]}
 check("the instruments", sorted(instruments), sorted(TABLE))
 rows = {name: packet.derive_graded_commands(path, slugs) for name, path in instruments.items()}
 for name, got in rows.items():
-    ran = [" ".join([short(r[1][1]), *r[1][2:]]) for r in got if r[1][0] == sys.executable and r[1][1] in packet.INSTRUMENTS]
-    check(f"{name}'s commands", ran, ["packet.py --check tOne", "packet.py --check tTwo", *TABLE[name]])
-    check(f"{name}'s labels and slugs", [(r[0], r[2]) for r in got], [(c, s) for c, s in zip(ran, slugs + [None] * 99)])
-spec = importlib.util.spec_from_file_location("opening", instruments["open.py"])
-opening = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(opening)
-files, loads, todo = {os.path.abspath(p): n for n, p in instruments.items()}, {}, [opening]
-while todo:
-    mod = todo.pop()
-    held = [m for m in vars(mod).values() if isinstance(m, types.ModuleType)
-            and os.path.abspath(getattr(m, "__file__", None) or "") in files]
-    loads.setdefault(files[os.path.abspath(mod.__file__)], set()).update(files[os.path.abspath(m.__file__)] for m in held)
-    todo += held
-check("the instruments open.py reaches", sorted(loads), sorted(TABLE))
-for name in TABLE:
-    loaders = {name}
-    while more := {n for n, held in loads.items() if held & loaders} - loaders:
-        loaders |= more
-    owed = {r[0] for n in loaders for r in rows[n] if short(r[1][1]) == n}
-    check(f"outputs of {name}'s loaders left out of its row", sorted(owed - {r[0] for r in rows[name]}), [])
+    # The label is what the argument list runs; the driver over open.py is named by the function it prints.
+    ran = [" ".join([short(r[1][3]), "derive_opening"] if r[1][1] == "-c" else [short(r[1][1]), *r[1][2:]])
+           for r in got if r[1][0] == sys.executable and {r[1][1], r[1][-1]} & set(packet.INSTRUMENTS)]
+    want = ["packet.py --check tOne", "packet.py --check tTwo", *TABLE.get(name, [])]
+    check(f"{name}'s commands", ran, want)
+    for r, c in zip(got, want):
+        check(f"{name}'s row {c}", (r[0], *r[2:]), (c, WRITTEN.get(c), *ANSWERS[c]))
+
+# What each command really executes, for one real build: a `sitecustomize.py` on PYTHONPATH adds an audit hook on `exec`,
+# so a load made inside a function, through a helper module or in a child process is seen as one at the top is. Every
+# instrument a command executes must hold that command in its row. `bare-ids.py` reads the whole tree past any limit, so
+# it runs over a short one. The view and one opened file are made stale first, and then each of `asbuilt.py` and
+# `open.py` is run again with a render that differs in its last line alone, below where the stale file differs, so its
+# `--check` prints the same bytes and only the whole render tells the two apart.
+RECORDER = f"""import os, sys
+if "graded" in sys._xoptions:       # the graded command itself, and through its environment each child
+    os.environ["GRADED_LOADS"] = sys._xoptions["graded"]
+def write_load(event, args):
+    name = os.path.basename(getattr(args[0], "co_filename", "")) if event == "exec" else ""
+    if name in {[pathlib.Path(p).name for p in packet.INSTRUMENTS]!a}:
+        with open(os.path.join(os.environ["GRADED_LOADS"], str(os.getpid())), "a", encoding="utf-8") as fh:
+            fh.write(name + "\\n")
+if "GRADED_LOADS" in os.environ:
+    sys.addaudithook(write_load)
+"""
+LATER = {"asbuilt.py": "\nfirst = render\n\n\ndef render(*args):\n    body, findings = first(*args)\n    return body + 'planted\\n', findings\n",
+         "open.py": "\nfirst = render_readme\n\n\ndef render_readme(b, date):\n    return first(b, date) + 'planted\\n' * (b['slug'] == "
+                    f"{sys.argv[2]!r})\n"}
+real, main = {n: packet.derive_graded_commands(p, [sys.argv[2]]) for n, p in instruments.items()}, "\n\nif __name__ =="
+for stale, mark in ((packet.asbuilt.OUT, "# As built"), (f"memory/builds/{sys.argv[2]}/README.md", f"\n# {sys.argv[2]} ")):
+    text = pathlib.Path(stale).read_bytes()
+    at = text.index(b"\n", text.index(mark.encode()) + len(mark)) + 1
+    pathlib.Path(stale).write_bytes(text[:at] + b"\nplanted\n" + text[at:])
+limit, clean = packet.COMPARE_SECONDS, packet.SCRATCH_ENV
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+    pathlib.Path(tmp, "sitecustomize.py").write_text(RECORDER, encoding="utf-8")
+    packet.SCRATCH_ENV = dict(clean, PYTHONPATH=tmp)
+    each = {r[0]: r for got in real.values() for r in got}
+    each = {c: (c, [r[1][0], "-X", f"graded={pathlib.Path(tmp, str(n))}", *r[1][1:]], *r[2:]) for n, (c, r) in enumerate(each.items())}
+    for n in range(len(each)):
+        pathlib.Path(tmp, str(n)).mkdir()
+    outs = {}
+    for packet.COMPARE_SECONDS, some in ((limit, [c for c in each if not c.startswith("bare-ids.py")]),
+                                         (30, [c for c in each if c.startswith("bare-ids.py")])):
+        outs.update(zip(some, packet.run_graded(os.getcwd(), [each[c] for c in some])))
+    packet.COMPARE_SECONDS, missing = limit, {}
+    for n, c in enumerate(each):
+        seen = {short(ln) for f in pathlib.Path(tmp, str(n)).iterdir() for ln in f.read_text(encoding="utf-8").split()}
+        check(f"{c} seen executing its own instrument", c.split()[0] in seen, True)
+        for name in sorted(seen):
+            if c not in [r[0] for r in real[name]]:
+                missing.setdefault(name, []).append(c)
+        if outs[c]["code"] is not None or not c.startswith("bare-ids.py"):
+            check(f"{c} as it runs, against itself", packet.check_outcomes([each[c]], [outs[c]], [outs[c]]), ("same", [], []))
+    check("the commands that execute an instrument and are not in its row", missing, {})
+    for name, only in (("asbuilt.py", "asbuilt.py --write --out ../as-built.md"), ("open.py", "open.py derive_opening")):
+        own, spot = [r for c, r in each.items() if c.startswith(name)], pathlib.Path(instruments[name])
+        text = spot.read_text(encoding="utf-8")
+        spot.write_text(text.replace(main, LATER[name] + main), encoding="utf-8", newline="\n")
+        got = packet.check_outcomes(own, packet.run_graded(os.getcwd(), own), [outs[r[0]] for r in own])
+        spot.write_text(text, encoding="utf-8", newline="\n")
+        check(f"two versions of {name} whose renders differ below a stale file's first line",
+              (got[0], [c for c, _what in got[1]], got[2]), ("different", [only], []))
+packet.SCRATCH_ENV = clean
 
 
 # Each rule of the compare, over equal pairs, then over pairs that differ.
 def answer(code=0, out=b"report: x", err=b"", packed=None):
-    return {"code": code, "stdout": out, "stderr": err, "packet": packed}
+    return {"code": code, "stdout": out, "stderr": err, "file": packed}
 
 
-plain, packs = ("c", [], None, (0, 1), rb"report: "), ("c", [], "tOne", (0, 1), rb"report: ")
+plain, packs = ("c", [], None, (0, 1), rb"report: "), ("c", [], "../spot", (0, 1), rb"report: ")
 silent, table = ("c", [], None, (0, 1), rb"hit|\Z"), ("c", [], None, (0,), rb"report: ")
 good, late = answer(), answer(None)
 for row, new, old, verdict, why in [
@@ -847,11 +907,11 @@ for row, new, old, verdict, why in [
             (plain, answer(0, b""), "exit 0 without the opening of a report"),
             (plain, answer(1, b"stub: refused: x"), "exit 1 without the opening of a report"),
             (plain, answer(1, b"stub: x"), "exit 1 without the opening of a report"),
-            (packs, good, "no packet written")]),
+            (packs, good, "no file written")]),
         (plain, good, answer(1), "different", "HEAD exits 0, pinned exits 1"),
         (plain, good, answer(0, b"report: y"), "different", "stdout line 1: HEAD 'report: x', pinned 'report: y'"),
         (plain, good, answer(err=b"e"), "different", "stderr line 1: HEAD '', pinned 'e'"),
-        (packs, answer(packed=b"p\nq"), answer(packed=b"p\nr"), "different", "packet line 2: HEAD 'q', pinned 'r'")]:
+        (packs, answer(packed=b"p\nq"), answer(packed=b"p\nr"), "different", "file line 2: HEAD 'q', pinned 'r'")]:
     got, differs, unmeasured = packet.check_outcomes([row], [new], [old])
     check(f"a pair {new} {old}", (got, (differs + unmeasured or [("c", "")])[0][1]), (verdict, why))
 check("a differing pair beside an unmeasured one", packet.check_outcomes([plain, plain], [late, good], [late, answer(1)]),
@@ -859,9 +919,10 @@ check("a differing pair beside an unmeasured one", packet.check_outcomes([plain,
        [("c", "HEAD: the time limit was reached; pinned: the time limit was reached")]))
 check("no command at all", packet.check_outcomes([], [], [])[0], "unmeasured")
 for row in {r[0]: r for got in rows.values() for r in got}.values():
-    for text in (b"open: refused: x", b"schedule: x", b"packet: refused: x"):
-        bad = answer(1, text, packed=b"p")
-        check(f"two equal refusals of {row[0]}", packet.check_outcomes([row], [bad], [bad])[0], "unmeasured")
+    head = row[4].split(b"|")[0]        # what a real run prints first, on exit 2
+    for bad in [answer(2, head, packed=b"p"), *(answer(code, text, packed=b"p") for code in {1, *row[3]} for text in (
+            b"open: refused: x", b"schedule: x", b"packet: refused: x"))]:
+        check(f"two equal runs of {row[0]} that measured nothing, {bad}", packet.check_outcomes([row], [bad], [bad])[0], "unmeasured")
 
 # `run_compare` itself, over a stub.
 stub = ("stub", [sys.executable, "stub.py"], None, (0,), rb"one")
@@ -877,11 +938,12 @@ check("a stub that sleeps past the limit", packet.run_stub_compare(sleeper, slee
 packet.COMPARE_SECONDS = limit
 spot = "import pathlib, sys, time\nspot = pathlib.Path('memory/builds/tOne/prompts')\nspot.mkdir(parents=True, exist_ok=True)\n"
 write = spot + f"(spot / {packet.PACKET_NAME!r}).write_text('%s')\n" + once
-packs = ("stub", [sys.executable, "stub.py"], "tOne", (0,), rb"one")
+spot_file = f"memory/builds/tOne/prompts/{packet.PACKET_NAME}"
+packs = ("stub", [sys.executable, "stub.py"], spot_file, (0,), rb"one")
 check("two packets that differ", packet.run_stub_compare(write % "old", write % "new", [packs]),
-      ("different", [("stub", "packet line 1: HEAD 'new', pinned 'old'")], []))
+      ("different", [("stub", "file line 1: HEAD 'new', pinned 'old'")], []))
 check("a packet the pinned version does not write", packet.run_stub_compare(once, write % "new", [packs]),
-      ("unmeasured", [], [("stub", "pinned: no packet written")]))
+      ("unmeasured", [], [("stub", "pinned: no file written")]))
 race = spot + f"""if sys.argv[1] == "write":
     (spot / {packet.PACKET_NAME!r}).write_text("x")
     time.sleep(1)
@@ -897,7 +959,7 @@ print(sys.argv[1])
 """
 check("a command reading the folder another writes its packet to", packet.run_stub_compare(race, race + "# later\n", [
     ("read", [sys.executable, "stub.py", "read"], None, (0,), rb"read"),
-    ("write", [sys.executable, "stub.py", "write"], "tOne", (0,), rb"write")]), ("same", [], []))
+    ("write", [sys.executable, "stub.py", "write"], spot_file, (0,), rb"write")]), ("same", [], []))
 
 # Both scratch fixtures under a GIT_DIR naming a throwaway repository, and a git config that signs with no signer.
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
@@ -960,12 +1022,13 @@ if wrong:
     sys.exit("chain-packet.test: " + " | ".join(wrong))
 print(f"chain-packet.test: {graded} re-pin check(s) hold")
 PROBE
-out=$(cd "$T" && printf '%s' "$CP13_PROBE" | "$PY" - "$INST" 2>"$base/stderr"); rc=$?
+out=$(cd "$T" && printf '%s' "$CP13_PROBE" | "$PY" - "$INST" "$SLUG" 2>"$base/stderr"); rc=$?
+git -C "$T" checkout -q -- memory
 err=$(<"$base/stderr"); out=${out//$'\r'/}; err=${err//$'\r'/}
 if [ "$rc" = 0 ] && [[ $out =~ ^"chain-packet.test: "[1-9][0-9]*" re-pin check(s) hold"$ ]]; then
-  print_pass "CP13 a re-pin grades every instrument that loads the moved one, reads an answer it does not know as unmeasured, and moves an unproven pin only with a reason it records"
+  print_pass "CP13 a re-pin grades every instrument that executes the moved one and compares its whole render, reads an answer it does not know as unmeasured, and moves an unproven pin only with a reason it records"
 else
-  print_fail "CP13 a re-pin grades every instrument that loads the moved one, reads an answer it does not know as unmeasured, and moves an unproven pin only with a reason it records" "rc $rc, stdout '${out:0:300}', stderr '${err:0:900}'"
+  print_fail "CP13 a re-pin grades every instrument that executes the moved one and compares its whole render, reads an answer it does not know as unmeasured, and moves an unproven pin only with a reason it records" "rc $rc, stdout '${out:0:300}', stderr '${err:0:900}'"
 fi
 
 # CP7 — a kept spec committed with a non-UTF-8 byte and committed again restored: neither the door
