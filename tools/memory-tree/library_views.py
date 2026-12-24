@@ -6,7 +6,8 @@
 
 THE SEAM. `VIEWS` holds one entry per view name: its file under the memory root, its renderer and whether
 an empty render is red. The policy list key `memory.library-views` names the views a tree renders, read at
-HEAD by `read_armed_views` alone (TOOL-dLinkedLibrary-52 S26): blank turns every view off with one line, and a name `VIEWS`
+HEAD by `read_armed_views` alone (TOOL-dLinkedLibrary-52 S26): blank, or a HEAD naming no commit yet
+(TOOL-dSteadyHold-2 S1), turns every view off with one line naming which, and a name `VIEWS`
 does not hold is a ValueError the generator raises as its Problem before anything renders. The generator
 (`gen_build_index.py`) calls `render_library_views` once from `--check` and once from `--write`, beside the
 as-built view: an armed view's file missing or differing from its render is DRIFT `--write` cures, and each
@@ -48,6 +49,7 @@ import tomllib
 KIT = pathlib.Path(__file__).resolve().parent
 if str(KIT) not in sys.path:
     sys.path.insert(0, str(KIT))
+import legacy_ledger  # noqa: E402  the unborn-HEAD reading (TOOL-dSteadyHold-11 S7)
 import research_returns  # noqa: E402  the research view's selector and the fixture's tree
 import reuse_entries  # noqa: E402  the reuse view's entries (TOOL-dLinkedLibrary-1)
 import row_grammar  # noqa: E402  the log's archives and each row's decides targets (TOOL-dLinkedLibrary-22)
@@ -57,6 +59,7 @@ from id_grammar import derive_supersession_map, extract_records, extract_superse
 SAY = "library-views"
 KEY = "memory.library-views"
 OFF_LINE = f"build-index: library views off — {KEY} is empty"
+OFF_UNBORN_LINE = f"build-index: library views off — HEAD names no commit, so no committed {KEY} arms a view"
 VERDICT = "build-index VERDICT — library view"
 POSITIONAL_RE = re.compile(r"(BUILD-METHOD|HYGIENE)(?:\.md)?`? (M[0-9]+|check [0-9]+)")
 
@@ -210,12 +213,22 @@ VIEWS = {
 }
 
 
+def check_head_born(root) -> bool:
+    """Whether `root`'s HEAD is anything but unborn (TOOL-dSteadyHold-2 S1): False only where
+    `legacy_ledger.read_head_sha` answers `NULL_SHA`, an unborn HEAD, which holds no committed policy file and so
+    arms no view. Any other answer is True, a damaged branch ref among them, so a tree git cannot read meets the
+    policy reader's own refusal (TOOL-dSteadyHold-11 S7)."""
+    return legacy_ledger.read_head_sha(root)[0] != legacy_ledger.NULL_SHA
+
+
 def read_armed_views(root, extra=()) -> list:
     """The names the policy list key `memory.library-views` arms at `root`'s HEAD, in its order, then
-    `extra`, a fixture's plant; [] when empty, or, its catalogue default, where no policy kit resolves.
+    `extra`, a fixture's plant; [] when empty, where HEAD names no commit yet (S1: the runbook scaffolds before
+    the first commit), or, its catalogue default, where no policy kit resolves.
     ValueError naming each name `VIEWS` does not hold, or the policy reader's refusal."""
     try:
-        armed = tree_lib.read_policy_value("memory.library-views", root, many=True, rev="HEAD")
+        armed = (tree_lib.read_policy_value("memory.library-views", root, many=True, rev="HEAD")
+                 if check_head_born(root) else [])
     except LookupError:
         armed = []
     names = list(dict.fromkeys([*armed, *extra]))
@@ -261,7 +274,7 @@ def render_library_views(root, conf, extra=()) -> dict:
     check_views_home(conf)
     names = read_armed_views(root, extra)
     if not names:
-        return {"state": "off", "line": OFF_LINE}
+        return {"state": "off", "line": OFF_LINE if check_head_born(root) else OFF_UNBORN_LINE}
     views, findings = {}, []
     for name in names:
         text, rows = render_view(name, root, conf)
