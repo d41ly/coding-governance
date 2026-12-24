@@ -3737,7 +3737,7 @@ def print_repair_routes(root, memory_root, path, build, row=None, asks=None, ask
             out = render_repair_rows(root, repair, build, seen, ask_id, filed, prior)
         sys.stdout.buffer.write(out.encode("utf-8"))
         return
-    value = lib.read_policy_setting(lib.CONTRADICTION_KEY, root, with_default=True) if repairs else None
+    value = lib.read_policy_setting("roles.on-contradiction", root, with_default=True) if repairs else None
     out = []
     for n, repair in enumerate(repairs, 1):
         producer = lib.derive_repair_producer(repair["handed"], root, memory_root, own or build)

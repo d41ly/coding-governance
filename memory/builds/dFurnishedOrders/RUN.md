@@ -9,12 +9,15 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+asks-at-landing: TOOL-dFurnishedOrders-21=CLOSED TOOL-dFurnishedOrders-62=CLOSED TOOL-dFurnishedOrders-64=OPEN TOOL-dFurnishedOrders-65=OPEN TOOL-dFurnishedOrders-66=OPEN TOOL-dFurnishedOrders-67=OPEN TOOL-dFurnishedOrders-68=OPEN TOOL-dFurnishedOrders-69=OPEN TOOL-dFurnishedOrders-70=OPEN TOOL-dFurnishedOrders-71=OPEN TOOL-dFurnishedOrders-74=OPEN TOOL-dFurnishedOrders-75=WONTDO TOOL-dFurnishedOrders-76=OPEN TOOL-dFurnishedOrders-77=OPEN TOOL-dFurnishedOrders-78=OPEN TOOL-dFurnishedOrders-79=OPEN TOOL-dFurnishedOrders-80=OPEN TOOL-dFurnishedOrders-81=OPEN TOOL-dFurnishedOrders-82=OPEN TOOL-dFurnishedOrders-83=OPEN TOOL-dFurnishedOrders-84=OPEN TOOL-dFurnishedOrders-85=OPEN TOOL-dFurnishedOrders-86=OPEN TOOL-dFurnishedOrders-87=OPEN TOOL-dFurnishedOrders-88=OPEN TOOL-dFurnishedOrders-89=OPEN TOOL-dFurnishedOrders-90=OPEN TOOL-dFurnishedOrders-91=OPEN TOOL-dFurnishedOrders-92=OPEN TOOL-dFurnishedOrders-93=OPEN TOOL-dFurnishedOrders-94=OPEN TOOL-dFurnishedOrders-95=OPEN TOOL-dFurnishedOrders-96=OPEN TOOL-dFurnishedOrders-97=OPEN TOOL-dFurnishedOrders-98=OPEN TOOL-dFurnishedOrders-99=OPEN TOOL-dFurnishedOrders-100=OPEN
+units-at-landing: TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-63 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 TOOL-dFurnishedOrders-72 TOOL-dFurnishedOrders-73
+gates-run: unattended-179814913564245420313-701481 4d4f33c0
 parked-surfaced: yes, 1 surfaced
 keepalive-reaped: yes
 refreshed-at: 2c86de819999ea8233cc37e6fd537768dd185885 · park · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 5618f49bc825e02154b192f8b5525f4f8faad9f5
-phase: VERIFYING
+phase: LANDING
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/magical-burnell-7d2738
@@ -513,3 +516,13 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-24T06:01:53Z dispatch · item 4d602773 TOOL-dFurnishedOrders-73 · reason tools/roles/answered-calls.js tools/roles/answered-calls.test.sh tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/README.md tools/govkit/registry.toml tools/gate-legs.json tools/lib/resolve-python.test.sh tools/playbook/adopt-playbook.sh tools/memory-tree/backlog.py tools/run-gates/selftest-budgets.txt help/roles.md memory/gotchas memory/guides/SESSION-KICKOFF.md memory/project/spec-token-waivers.txt memory/builds/dFurnishedOrders/BACKLOG.md memory/map/generated/symbols.json memory/builds/dFurnishedOrders/spec/2026-12-24-spec-TOOL-dFurnishedOrders-73.md memory/builds/dFurnishedOrders/build/2026-12-24-build-TOOL-dFurnishedOrders-73-1-acceptance-ledger.md memory/builds/dFurnishedOrders/build/2026-12-24-build-TOOL-dFurnishedOrders-73-widen-67.md memory/map/features/roles.md memory/project/unarmed-branches.txt
 
 2026-12-24T17:25:56Z resume · item dFurnishedOrders · reason working · keepalive e8c25570 · manual
+
+2026-12-24T22:20:32Z decision · item 2026-12-24-build-TOOL-dFurnishedOrders-29-red-fix-34 leg roles render selftest · reason no green run of this held leg at or after its fix stands on this branch, as none was allowed or none was made · pick land with the leg OWED
+
+2026-12-24T22:20:33Z decision · item 2026-12-24-build-TOOL-dFurnishedOrders-29-red-fix-36 leg roles adopter self-test · reason no green run of this held leg at or after its fix stands on this branch, as none was allowed or none was made · pick land with the leg OWED
+
+2026-12-24T22:20:33Z decision · item 2026-12-24-build-TOOL-dFurnishedOrders-4-red-fix-35 leg unattended-build self-test · reason no green run of this held leg at or after its fix stands on this branch, as none was allowed or none was made · pick land with the leg OWED
+
+2026-12-24T22:20:33Z decision · item 2026-12-24-build-TOOL-dFurnishedOrders-42-red-fix-46 leg roles adopter self-test · reason no green run of this held leg at or after its fix stands on this branch, as none was allowed or none was made · pick land with the leg OWED
+
+2026-12-24T22:29:04Z override · item reuse-probed · reason three early reuse scouts of this build read no house index, so their records carry no probe line; their units are built, reviewed and landed, and a scout run after the fact would certify nothing, so none was run

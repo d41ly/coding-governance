@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-25T00:33:31+02:00 @ 3b8d22a71bbf8139d7d4a14028d60713a13e7836
+last-audit: 2026-12-25T00:52:25+02:00 @ 55558bac9536364b0e66b66ce59e8ac9cfb26f54
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: 3b8d22a71bbf8139d7d4a14028d60713a13e7836
+last-body-change: 55558bac9536364b0e66b66ce59e8ac9cfb26f54
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -141,6 +141,14 @@ correction> · prune when <condition>`. Starts empty; prune per-entry, never del
   leg sits in a sentence under the line until the pass commits, then moves onto the line, and the builder
   never re-runs `--dispatch` mid-pass (dWellOiledMachine units 11, 33) · prune when the checker reads a
   leg the spec itself declares.
+- 2026-12-24 · a green bar over a build that adds a policy key · `policy check`'s reader coverage grades a key only
+  once its owner build has landed, so a reader spelled in a form the scan does not know reds main after the landing
+  and never the build; pass the key as a literal, or as a constant of the same file, in the call that reads it
+  (TOOL-dFurnishedOrders-73) · prune when the arm grades an unlanded owner's keys.
+- 2026-12-24 · `ROUTED_COMMIT_WAIVED` as the way past a red-fix commit over the lane's limits · the pushed range reads
+  no waiver, so such a commit blocks the push of every commit after it; run `routed_commits.py --red-fix-limits HEAD`
+  before the next commit, `.claude/roles.json` and the rendered role files being guarded (TOOL-dFurnishedOrders-73) ·
+  prune when the commit hook grades the limits.
 
 
 ### Environment traps worth front-loading
