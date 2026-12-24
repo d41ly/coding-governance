@@ -7,7 +7,10 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-24-build-TOOL-dWaggedTail-1-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dWaggedTail-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-24-build-TOOL-dWaggedTail-1-agent-ledger.md](../build/2026-12-24-build-TOOL-dWaggedTail-1-agent-ledger.md) | log | — |
+| [2026-12-24-build-TOOL-dWaggedTail-1-seen-red.md](../build/2026-12-24-build-TOOL-dWaggedTail-1-seen-red.md) | log | — |
 | [2026-12-24-prompt-TOOL-dWaggedTail-1-brief.md](../prompts/2026-12-24-prompt-TOOL-dWaggedTail-1-brief.md) | research | — |
+| [2026-12-24-review-TOOL-dWaggedTail-1-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-dWaggedTail-1-diff-review-round1.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 

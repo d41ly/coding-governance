@@ -52,7 +52,7 @@ ids TOOL-dWaggedTail-1
 | [TOOL-dWaggedTail-1 — the readers of the exhaustion row expect the tail the driver writes](spec/2026-12-24-spec-TOOL-dWaggedTail-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 2 bound to this build, across 3 record folder(s).
+Records: 5 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -81,6 +81,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-24-prompt-TOOL-dWaggedTail-1-brief.md` |
-| logs | `2026-12-24-build-TOOL-dWaggedTail-1-1-acceptance-ledger.md` |
+| reviews | `2026-12-24-review-TOOL-dWaggedTail-1-diff-review-round1.md` |
+| logs | `2026-12-24-build-TOOL-dWaggedTail-1-seen-red.md`, `2026-12-24-build-TOOL-dWaggedTail-1-agent-ledger.md` and 1 more under build/ |
 | card ref | `refs/gov/builds/dWaggedTail/card` |
 <!-- /gen:build-routes -->
