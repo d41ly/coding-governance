@@ -158,7 +158,7 @@ ids TOOL-dFurnishedOrders-68 TOOL-dFurnishedOrders-69 TOOL-dFurnishedOrders-70 T
 | [TOOL-dFurnishedOrders-73 — a verifier may re-read the code it was handed, a slot's cut line prints a command that runs, two leg guards cover what their suites read, and the closing review's test, price and record gaps close](spec/2026-12-24-spec-TOOL-dFurnishedOrders-73.md) | 34 | 2 | CLOSED | rev-2 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 818 bound to this build, across 4 record folder(s).
+Records: 819 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -258,7 +258,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | red-fix | `2026-12-24-build-TOOL-dFurnishedOrders-72-red-fix-33.md`, `2026-12-24-build-TOOL-dFurnishedOrders-72-red-fix-32.md` and 32 more under build/ |
 | widen | `2026-12-24-build-TOOL-dFurnishedOrders-73-widen-70.md`, `2026-12-24-build-TOOL-dFurnishedOrders-73-widen-69.md` and 68 more under build/ |
 | research | `2026-12-04-build-TOOL-dFurnishedOrders-1-askfold.md`, `2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck.md` and 14 more under build/ |
-| logs | `2026-12-24-build-TOOL-dFurnishedOrders-73-1-acceptance-ledger.md`, `2026-12-24-build-TOOL-dFurnishedOrders-72-1-acceptance-ledger.md` and 63 more under build/ |
+| logs | `2026-12-24-build-TOOL-dFurnishedOrders-73-2-seen-red.md`, `2026-12-24-build-TOOL-dFurnishedOrders-73-1-acceptance-ledger.md` and 64 more under build/ |
 | open asks | `BACKLOG.md`, 10 open |
 | card ref | `refs/gov/builds/dFurnishedOrders/card` |
 <!-- /gen:build-routes -->
