@@ -2661,8 +2661,8 @@ def check_selftest_guard_inputs() -> None:
     the modules the run registered from gov or a gov copy and the paths `apply --all` reads through the
     registry (`derive_apply_inputs`, TOOL-dFurnishedOrders-48 S16), each covered by the guard of the
     `govkit selftest` row of gov's manifest, read through `precommit.read_manifest`. A staged break
-    cuts two inputs' entries from the guard, three more each cut a row or grow the registry, and a
-    stand-in module under a throwaway root maps only when that
+    cuts two inputs' entries from the guard, four more each cut a row, replace one or grow the
+    registry, and a stand-in module under a throwaway root maps only when that
     root is among the roots. A descriptor given an adopter in memory adds its home and nothing else
     (TOOL-dFurnishedOrders-50 S1). A guard row that holds a glob is printed as unevaluated, and is never itself a miss
     (TOOL-dFurnishedOrders-52 S16). WHAT IT DOES NOT CHECK: a path built from a variable or an f-string; a
@@ -2699,9 +2699,14 @@ def check_selftest_guard_inputs() -> None:
           got == sorted([dak, regen]), str(got))
     home, flat, late = (PFX + tail for tail in (f"{KIT_NAMES['process-monitor']}/", "check-wiring.sh", "check-spec-tokens.py"))
     grown = {**reg, "entry": [*reg["entry"], {"id": "late", "descriptor": late}]}
+    # TOOL-dFurnishedOrders-59 S1 S3: the planted row covers the descriptor below the home and never the home above it.
+    own = f"{{prefix}}/{KIT_NAMES['roles']}/"
+    below = [own + "kit.toml" if g == own else g for g in guard]
     for why, rows, inputs, want in (
             ("without a kit's home row", [g for g in guard if g != "{prefix}/" + home[len(PFX):]], required, home),
             ("without a flat source's row", [g for g in guard if g != "{prefix}/" + flat[len(PFX):]], required, flat),
+            ("with a home's row replaced by the row of a file below it", below, required,
+             f"{PFX}{KIT_NAMES['roles']}/"),
             ("under a registry with one more entry", guard, derive_apply_inputs(GOV_ROOT, grown), late)):
         got = derive_guard_misses(inputs, rows)
         check(f"[dFO-48 AC6] the guard {why} names the one path it lacks", got == [want], str(got))
