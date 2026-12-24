@@ -21,7 +21,7 @@ Rendered from the run model by the runlog kit's `record` command. Every value be
 - merged: yes
 - units served: 63
 - sources present: 7 of 7
-- owner turns: launch 2 · pre-run 0 · in-window 91 · post-close 0
+- owner turns: launch 2 · pre-run 0 · in-window 92 · post-close 0
 - usage main: requests 3472 · in 8114 · out 3575341 · cache-read 1120724403 · cache-write 17434788
 - usage agent: requests 2020 · in 4100 · out 3317313 · cache-read 258550091 · cache-write 23362256
 - usage workflow: requests 3867 · in 7810 · out 5913424 · cache-read 549332017 · cache-write 47097694
@@ -187,7 +187,7 @@ Rendered from the run model by the runlog kit's `record` command. Every value be
 
 ```json
 {"schema":1,"sections":{
-"Summary":{"facts":{"run-state":"memory/builds/dFurnishedOrders/RUN.md","run":"2 of 2","start":"f4d57a71ed5e334a6c2a770d7152af1c033545eb","phase":"LANDING","terminal":"no","window":"2026-12-22T01:50:53Z to 2026-12-24T22:29:06Z","window opened by":"git","window closed by":"last-activity","duration":"247093s · DERIVED from the window","own commits":"155","last own commit":"09557cdefdb95cdc72b6cdfbcf53fbd42a617482","merged":"yes","units served":"63","sources present":"7 of 7","owner turns":"launch 2 · pre-run 0 · in-window 91 · post-close 0","usage main":"requests 3472 · in 8114 · out 3575341 · cache-read 1120724403 · cache-write 17434788","usage agent":"requests 2020 · in 4100 · out 3317313 · cache-read 258550091 · cache-write 23362256","usage workflow":"requests 3867 · in 7810 · out 5913424 · cache-read 549332017 · cache-write 47097694","attributed calls":"4878 of 15442","values withheld":"0","commitment":"sha256 8faa0e3a8b85ad42e755e6247d8e2b668b94e3eb6d11b5fa54e00127494e8866 · lines 2638"},"tables":[]},
+"Summary":{"facts":{"run-state":"memory/builds/dFurnishedOrders/RUN.md","run":"2 of 2","start":"f4d57a71ed5e334a6c2a770d7152af1c033545eb","phase":"LANDING","terminal":"no","window":"2026-12-22T01:50:53Z to 2026-12-24T22:29:06Z","window opened by":"git","window closed by":"last-activity","duration":"247093s · DERIVED from the window","own commits":"155","last own commit":"09557cdefdb95cdc72b6cdfbcf53fbd42a617482","merged":"yes","units served":"63","sources present":"7 of 7","owner turns":"launch 2 · pre-run 0 · in-window 92 · post-close 0","usage main":"requests 3472 · in 8114 · out 3575341 · cache-read 1120724403 · cache-write 17434788","usage agent":"requests 2020 · in 4100 · out 3317313 · cache-read 258550091 · cache-write 23362256","usage workflow":"requests 3867 · in 7810 · out 5913424 · cache-read 549332017 · cache-write 47097694","attributed calls":"4878 of 15442","values withheld":"0","commitment":"sha256 8faa0e3a8b85ad42e755e6247d8e2b668b94e3eb6d11b5fa54e00127494e8866 · lines 2638"},"tables":[]},
 "Timeline":{"facts":{"events":"357 · shown 60 · elided 297","elided":"297 events from 2026-12-22T05:18:36Z to 2026-12-24T00:38:56Z","withheld rows":"verb 1023 · push 259 · push-refused 0 · gate 76 · compact 76 · limit 0 · idle 0 · workflow 97"},"tables":[{"name":"events","header":["UTC","source","event","value","phase","rc","more"],"rows":[
 ["2026-12-22T01:50:53Z","run-state","phase","5a2644f0e346","RUNNING","-","-"],
 ["2026-12-22T02:16:16Z","run-state","dispatch","TOOL-dFurnishedOrders-8","-","-","-"],
