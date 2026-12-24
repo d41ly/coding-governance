@@ -52,7 +52,7 @@ ids TOOL-dFullSatchel-1 TOOL-dFullSatchel-2
 | [TOOL-dFullSatchel-2 — an arm of the policy check reds a list naming the reader and only some of the modules it imports](spec/2026-12-24-spec-TOOL-dFullSatchel-2.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 8 bound to this build, across 3 record folder(s).
+Records: 10 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -81,8 +81,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-dFullSatchel-1-brief.md` |
-| deviation | `2026-12-24-build-TOOL-dFullSatchel-2-deviation-2.md`, `2026-12-24-build-TOOL-dFullSatchel-2-deviation-1.md` |
+| briefs | `2026-12-24-prompt-TOOL-dFullSatchel-2-fold.md`, `2026-12-24-prompt-TOOL-dFullSatchel-1-brief.md` |
+| deviation | `2026-12-24-build-TOOL-dFullSatchel-2-deviation-3.md`, `2026-12-24-build-TOOL-dFullSatchel-2-deviation-2.md` and 1 more under build/ |
 | red-fix | `2026-12-24-build-TOOL-dFullSatchel-1-red-fix-1.md` |
 | widen | `2026-12-24-build-TOOL-dFullSatchel-1-widen-1.md` |
 | logs | `2026-12-24-build-TOOL-dFullSatchel-2-1-acceptance-ledger.md`, `2026-12-24-build-TOOL-dFullSatchel-1-agent-ledger.md` and 1 more under build/ |

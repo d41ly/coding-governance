@@ -10,7 +10,9 @@
 | [2026-12-24-build-TOOL-dFullSatchel-2-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dFullSatchel-2-1-acceptance-ledger.md) | log | — |
 | [2026-12-24-build-TOOL-dFullSatchel-2-deviation-1.md](../build/2026-12-24-build-TOOL-dFullSatchel-2-deviation-1.md) | deviation | — |
 | [2026-12-24-build-TOOL-dFullSatchel-2-deviation-2.md](../build/2026-12-24-build-TOOL-dFullSatchel-2-deviation-2.md) | deviation | — |
+| [2026-12-24-build-TOOL-dFullSatchel-2-deviation-3.md](../build/2026-12-24-build-TOOL-dFullSatchel-2-deviation-3.md) | deviation | — |
 | [2026-12-24-prompt-TOOL-dFullSatchel-1-brief.md](../prompts/2026-12-24-prompt-TOOL-dFullSatchel-1-brief.md) | research | TOOL-dFullSatchel-1 |
+| [2026-12-24-prompt-TOOL-dFullSatchel-2-fold.md](../prompts/2026-12-24-prompt-TOOL-dFullSatchel-2-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
