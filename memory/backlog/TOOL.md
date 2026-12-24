@@ -176,7 +176,7 @@ Cite ids, never line numbers.
 | [TOOL-aLevelledCopy-18](../builds/aLevelledCopy/BACKLOG.md) | OPEN | HIGH | — | 2026-10-09 | held red: suite run-gates canary red at 40a8b8c3 on the daily held job,… |
 | [TOOL-aLevelledCopy-20](../builds/aLevelledCopy/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-7 | 2026-10-09 | held red: suite unattended driver selftest shard 2/8 red at 40a8b8c3 on… |
 | [TOOL-aLevelledCopy-21](../builds/aLevelledCopy/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-10 | 2026-10-09 | held red: suite unattended driver selftest shard 8/8 red at 40a8b8c3 on… |
-| [TOOL-aLevelledCopy-22](../builds/aLevelledCopy/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-09 | held red: suite unattended gate selftest shard 1/8 red at 40a8b8c3 on… |
+| [TOOL-aLevelledCopy-22](../builds/aLevelledCopy/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-09 | held red: suite unattended gate selftest shard 1/8 red at 40a8b8c3 on… |
 | [TOOL-aLevelledCopy-23](../builds/aLevelledCopy/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-6 | 2026-10-09 | held red: suite unattended-build self-test red at 40a8b8c3 on the daily… |
 | [TOOL-aLexedStripper-3](../builds/aLexedStripper/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | STILL OPEN after TOOL-dMispairedQuote-1, which deliberately left this… |
 | [TOOL-aLexedStripper-4](../builds/aLexedStripper/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-30 | STILL OPEN after TOOL-dMispairedQuote-1, which changed that function's… |
@@ -595,19 +595,19 @@ Cite ids, never line numbers.
 | [TOOL-dGradedGrowth-19](../builds/dGradedGrowth/BACKLOG.md) | OPEN | MED | — | 2026-12-21 | THE CLOSE'S LEG-TAIL RECORDS QUOTE BARE path:line CITATIONS, SO THE… |
 | [TOOL-dGroundRules-13](../builds/dGroundRules/BACKLOG.md) | OPEN | MED | — | 2026-10-23 | let the minimal guard of cl-dClosedLoop-0012 admit the agent write a… |
 | [TOOL-dGroundRules-100](../builds/dGroundRules/BACKLOG.md) | OPEN | HIGH | — | 2026-10-23 | held red: suite recall floor arms red at ce13efbe on the daily held… |
-| [TOOL-dGroundRules-102](../builds/dGroundRules/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-23 | held red: suite unattended gate selftest shard 7/8 red at ce13efbe on… |
-| [TOOL-dGroundRules-103](../builds/dGroundRules/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-23 | held red: suite unattended gate selftest shard 3/8 red at ce13efbe on… |
-| [TOOL-dGroundRules-104](../builds/dGroundRules/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-23 | held red: suite unattended gate selftest shard 8/8 red at ce13efbe on… |
-| [TOOL-dGroundRules-105](../builds/dGroundRules/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-23 | held red: suite unattended gate selftest shard 5/8 red at ce13efbe on… |
-| [TOOL-dGroundRules-106](../builds/dGroundRules/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-23 | held red: suite unattended gate selftest shard 2/8 red at ce13efbe on… |
-| [TOOL-dGroundRules-107](../builds/dGroundRules/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-23 | held red: suite unattended gate selftest shard 4/8 red at ce13efbe on… |
+| [TOOL-dGroundRules-102](../builds/dGroundRules/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-23 | held red: suite unattended gate selftest shard 7/8 red at ce13efbe on… |
+| [TOOL-dGroundRules-103](../builds/dGroundRules/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-23 | held red: suite unattended gate selftest shard 3/8 red at ce13efbe on… |
+| [TOOL-dGroundRules-104](../builds/dGroundRules/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-23 | held red: suite unattended gate selftest shard 8/8 red at ce13efbe on… |
+| [TOOL-dGroundRules-105](../builds/dGroundRules/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-23 | held red: suite unattended gate selftest shard 5/8 red at ce13efbe on… |
+| [TOOL-dGroundRules-106](../builds/dGroundRules/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-23 | held red: suite unattended gate selftest shard 2/8 red at ce13efbe on… |
+| [TOOL-dGroundRules-107](../builds/dGroundRules/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-23 | held red: suite unattended gate selftest shard 4/8 red at ce13efbe on… |
 | [TOOL-dGroundRules-108](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-10-24 | TWO SPECS OF OTHER BUILDS CITE tools/hooks/agent-cap.js BY LINES THAT… |
 | [TOOL-dGroundRules-109](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-10-24 | A LIVE SPEC OF ANOTHER BUILD WRITES A FILE THE policy fixtures GUARD… |
 | [TOOL-dGroundRules-110](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-10-24 | FIVE LIVE SPECS OF ANOTHER BUILD WRITE FILES THE policy fixtures GUARD… |
 | [TOOL-dGroundRules-111](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-10-24 | THREE LIVE SPECS OF ANOTHER BUILD WRITE FILES THE policy fixtures GUARD… |
 | [TOOL-dGroundRules-113](../builds/dGroundRules/BACKLOG.md) | OPEN | LOW | — | 2026-12-05 | policy.py get prints a key's allowed set, asked by dLinkedLibrary:… |
-| [TOOL-dHomedResolver-6](../builds/dHomedResolver/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-11 | held red: suite unattended gate selftest shard 6/8 red at d006cfc5 on… |
-| [TOOL-dHomedResolver-7](../builds/dHomedResolver/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-11 | held red: suite unattended cross-component red at d006cfc5 on the daily… |
+| [TOOL-dHomedResolver-6](../builds/dHomedResolver/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-11 | held red: suite unattended gate selftest shard 6/8 red at d006cfc5 on… |
+| [TOOL-dHomedResolver-7](../builds/dHomedResolver/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dRedeemedHarness-2 | 2026-10-11 | held red: suite unattended cross-component red at d006cfc5 on the daily… |
 | [TOOL-dHonouredPark-5](../builds/dHonouredPark/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | A bespoke review fan-out must assign finding ids in the ORCHESTRATOR,… |
 | [TOOL-dHonouredPark-6](../builds/dHonouredPark/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | The engine tolerates a build folder whose specs carry another build's… |
 | [TOOL-dHonouredPark-7](../builds/dHonouredPark/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | plan_state cannot tell a spec that DISCUSSES a resolution mark from one… |

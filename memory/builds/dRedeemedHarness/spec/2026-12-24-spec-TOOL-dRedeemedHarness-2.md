@@ -1,6 +1,6 @@
 # TOOL-dRedeemedHarness-2 — the shipped unattended kit passes its own gate's code checks
 
-**Status:** SPECCED · rev-2 · 2026-12-24 · node d · Tier-2 · base ecaffd7a · streams tooling · order 2 · closes TOOL-aLevelledCopy-22 TOOL-dGroundRules-102 TOOL-dGroundRules-103 TOOL-dGroundRules-104 TOOL-dGroundRules-105 TOOL-dGroundRules-106 TOOL-dGroundRules-107 TOOL-dHomedResolver-6 TOOL-dHomedResolver-7
+**Status:** INPROGRESS · rev-2 · 2026-12-24 · node d · Tier-2 · base ecaffd7a · streams tooling · order 2 · closes TOOL-aLevelledCopy-22 TOOL-dGroundRules-102 TOOL-dGroundRules-103 TOOL-dGroundRules-104 TOOL-dGroundRules-105 TOOL-dGroundRules-106 TOOL-dGroundRules-107 TOOL-dHomedResolver-6 TOOL-dHomedResolver-7
 
 <!-- gen:spec-records -->
 
