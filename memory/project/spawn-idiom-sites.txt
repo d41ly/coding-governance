@@ -186,7 +186,7 @@ tools/run-gates/run-gates.runlog.test.sh	var-pipe	10	ef4d5554d8e7475fc1fe2e78af0
 tools/run-gates/run-gates.sh	cat-file	13	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/run-gates.sh	date-fmt	11	ea0c6868d78283c542daa710e6678851292b9c86	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-37
 tools/run-gates/run-gates.sh	path-subst	7	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/run-gates/run-gates.sh	pure-fn-subst	8	ea0c6868d78283c542daa710e6678851292b9c86	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-37
+tools/run-gates/run-gates.sh	pure-fn-subst	7	ea0c6868d78283c542daa710e6678851292b9c86	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-37
 tools/run-gates/run-gates.sh	var-pipe	6	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/run-gates.test.sh	cat-file	18	ea0c6868d78283c542daa710e6678851292b9c86	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-37
 tools/run-gates/run-gates.test.sh	date-fmt	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
