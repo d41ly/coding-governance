@@ -1,6 +1,6 @@
 # TOOL-aLighterUnit-4 — four texts that sent agents into a refusal say the right thing
 
-**Status:** CLOSED · rev-4 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 4 · advances TOOL-aCountedHours-20
+**Status:** CLOSED · rev-5 · 2026-12-24 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 4 · advances TOOL-aCountedHours-20
 
 <!-- gen:spec-records -->
 
@@ -20,9 +20,11 @@
 | [2026-12-23-build-TOOL-aLighterUnit-4-deviation-19.md](../build/2026-12-23-build-TOOL-aLighterUnit-4-deviation-19.md) | deviation | — |
 | [2026-12-23-build-TOOL-aLighterUnit-4-widen-3.md](../build/2026-12-23-build-TOOL-aLighterUnit-4-widen-3.md) | widen | — |
 | [2026-12-23-build-TOOL-aLighterUnit-4-widen-4.md](../build/2026-12-23-build-TOOL-aLighterUnit-4-widen-4.md) | widen | — |
+| [2026-12-24-build-TOOL-aLighterUnit-4-deviation-21.md](../build/2026-12-24-build-TOOL-aLighterUnit-4-deviation-21.md) | deviation | — |
 | [2026-12-24-build-TOOL-aLighterUnit-4-red-fix-4.md](../build/2026-12-24-build-TOOL-aLighterUnit-4-red-fix-4.md) | red-fix | — |
 | [2026-12-24-build-TOOL-aLighterUnit-4-red-fix-5.md](../build/2026-12-24-build-TOOL-aLighterUnit-4-red-fix-5.md) | red-fix | — |
 | [2026-12-24-build-TOOL-aLighterUnit-4-red-fix-6.md](../build/2026-12-24-build-TOOL-aLighterUnit-4-red-fix-6.md) | red-fix | — |
+| [2026-12-24-build-TOOL-aLighterUnit-4-widen-5.md](../build/2026-12-24-build-TOOL-aLighterUnit-4-widen-5.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-1-brief.md) | research | TOOL-aLighterUnit-1 TOOL-aLighterUnit-2 TOOL-aLighterUnit-3 |
 | [2026-12-23-prompt-TOOL-aLighterUnit-4-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-4-10-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-10-prompt-writer.md) | log | — |
@@ -36,7 +38,16 @@
 | [2026-12-23-prompt-TOOL-aLighterUnit-4-8-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-8-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-4-9-builder.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-9-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLighterUnit-4-fix-1.md](../prompts/2026-12-23-prompt-TOOL-aLighterUnit-4-fix-1.md) | journal | — |
+| [2026-12-24-prompt-TOOL-aLighterUnit-4-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aLighterUnit-4-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aLighterUnit-4-2-builder.md](../prompts/2026-12-24-prompt-TOOL-aLighterUnit-4-2-builder.md) | log | — |
+| [2026-12-24-prompt-TOOL-aLighterUnit-4-3-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aLighterUnit-4-3-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aLighterUnit-4-4-builder.md](../prompts/2026-12-24-prompt-TOOL-aLighterUnit-4-4-builder.md) | log | — |
+| [2026-12-24-prompt-TOOL-aLighterUnit-4-5-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aLighterUnit-4-5-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aLighterUnit-4-6-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aLighterUnit-4-6-spec-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aLighterUnit-4-fix-2.md](../prompts/2026-12-24-prompt-TOOL-aLighterUnit-4-fix-2.md) | journal | — |
+| [2026-12-24-prompt-TOOL-aLighterUnit-4-fix-3.md](../prompts/2026-12-24-prompt-TOOL-aLighterUnit-4-fix-3.md) | journal | — |
 | [2026-12-23-review-TOOL-aLighterUnit-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aLighterUnit-1-diff-review-round1.md) | diff-review | TOOL-aLighterUnit-1 TOOL-aLighterUnit-2 TOOL-aLighterUnit-3 |
+| [2026-12-24-review-TOOL-aLighterUnit-4-diff-review-round3.md](../reviews/2026-12-24-review-TOOL-aLighterUnit-4-diff-review-round3.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 
@@ -77,7 +88,7 @@ status change the write guard blocks, and a worktree route nobody uses any more.
 | 25 | `tools/roles/roles_lib.py`, the render of `## Return` | "Return one object holding these fields, in this order: %s." | "Return one JSON object with these fields, in order: %s." |
 | 26 | `.claude/settings.json` | no `attribution` key, so the harness adds a second line of its own | `attribution.commit` holds the charter's trailer line |
 | 27 | `tools/workflows/instructions.toml`, the typed close | "`IN` THAT SAME COMMIT, set this unit's spec status header to CLOSED and its date to today, in an edit that changes nothing else in the spec: that is the one spec edit a builder makes. A unit you would close as WONTDO is a divergence, returned as one, because WONTDO carries a tail pointer only the spec writer writes." | "`Leave` this unit's spec alone, its status header included: the main loop sets it to CLOSED in its next records commit. A unit you would close as WONTDO is a divergence, returned as one, because WONTDO carries a tail pointer only the spec writer writes." |
-| 27 | the same, the untyped close | "IN THAT SAME COMMIT, set this unit's spec status header to CLOSED — or to WONTDO with a reason." | "Leave the status word of this unit's header alone: the main loop sets it to CLOSED in its next records commit. A rev bump for a divergence is still yours. Where the unit should be WONTDO, commit nothing and return committed:false with a `why` that opens `WONTDO:` and gives the reason." |
+| 27 | the same, the untyped close | "IN THAT SAME COMMIT, set this unit's spec status header to CLOSED — or to WONTDO with a reason." | "`Leave` the status word of this unit's header alone: the main loop sets it to CLOSED in its next records commit. A rev bump for a divergence is still yours. Where the unit should be WONTDO, commit nothing and return committed:false with a `why` that opens `WONTDO:` and gives the reason. The route is closed to a unit promoted from a review finding, added for a closing-review BLOCKER or reopened for a fix pass: there, and where you cannot tell which kind yours is, the `why` is the plain reason without that opening." |
 | 27 | the same, the commit order `orders.p4`, its last sentence | "That header is the only fact the driver's --plan verb reads to decide a unit is finished, so a unit built without it leaves the run's own loop counter naming this unit again, forever." | none. It explained an order the builder no longer gets. |
 | 27 | the same, the sentence that opens the builder's divergence rule | "The spec is the design and you edit it only in its status header." | "The spec is the design and you do not edit it." |
 | 27 | `tools/roles/agents/gov-builder.agent.md`, its first `never` | "edits a spec beyond its status header" | that clause as it was, enforced by the role arm of `scratch-guard.js`, and a second one, "sets its own unit's status", unenforced: the role arm admits it, and the main loop sets CLOSED |
@@ -91,7 +102,9 @@ shorter, so no role's budget moves.
 The main loop's half of row 27 already stands: unit 3's texts put the CLOSED status into the records commit, and the write
 guard admits a status-only edit from the main loop on any spec (`tools/hooks/scratch-guard.js#checkRoleWrite`). On a `why`
 that opens `WONTDO:`, the verbs guide and the build Skill have the main loop set the spec to WONTDO, with the reason and its
-tail pointer, in the next records commit, go on to the next unit and not dispatch this one again.
+tail pointer, in the next records commit, go on to the next unit and not dispatch this one again. That route is closed to a
+unit promoted from a review finding, added for a closing-review BLOCKER or reopened for a fix pass: its builder gives the plain
+reason, the loop stops and the spec keeps its status. The guide, the Skill and the untyped close each say so.
 
 The fix pass after the closing review also corrects the texts that still closed a spec in its pass commit: the index
 generator, with the arm that pins its printed line, the spec-token checker, both unattended conf files and the verbs guide.
@@ -228,11 +241,11 @@ The fix pass after the closing review also writes:
 
 The legs over the touched files run after the pass. The bar runs once, at the close. No pass runs a suite.
 
-`memory hygiene` · `lexicon naming predicates` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `memory-hygiene self-test` · `govkit selftest` · `policy fixtures` · `roles render wiring` · `roles render selftest` · `spawn-guard self-test` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `docs`
+`memory hygiene` · `lexicon naming predicates` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `memory-hygiene self-test` · `branch-guard self-test` · `govkit selftest` · `policy fixtures` · `roles render wiring` · `roles render selftest` · `spawn-guard self-test` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `docs`
 
 New arm: tools/policy/check_policy.py · covers AC3 · one fixture beside `limit-settings-render`: a changed trailer, the write that keeps the other keys, and a charter with no trailer; staged by the settings verb of the base · none
 New arm: tools/workflows/unattended-build.test.sh · covers AC5 · the close words in the typed and the untyped prompt, staged by the prompt units of the base; the three OC4 rows that pin the retired close take the new words, and the filter behind the two FF2 AC3 rows, `read_outside_write_rule`, leaves out the checklist line and the close · FLOOR_ASSERTIONS up by the added assertions
-New arm: tools/workflows/unattended-build.test.sh · covers none · the `LU2` rows of the closing review's H1, M2, M7, L1, L2 and L4 and the `LU4 M3` row on the `WONTDO:` opening, each staged by its own break of the harness · FLOOR_ASSERTIONS up by the added assertions
+New arm: tools/workflows/unattended-build.test.sh · covers none · the `LU2` rows of the closing review's H1, M2, M7, L1, L2 and L4 and the `LU4 M3` row on the `WONTDO:` opening, each staged by its own break of the harness; the three `LU4 H1` rows, which hold the units that route is closed to in the untyped prompt, the verbs guide and the build Skill, staged by those texts as they stood at `4ef43d1bdf` · FLOOR_ASSERTIONS up by the added assertions
 New arm: tools/policy/check_policy.py · covers none · `settings-after-charter`, staged by the settings row put back at stage 1 · none
 New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers none · the row that pins the line check 29 prints over an empty population takes the new words, staged by the generator of the base · none
 
@@ -263,6 +276,10 @@ New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers none · the ro
   TOOL-aCountedHours-20 stay with other sessions. The pass's other three records are folded into the specs they depart from:
   `2026-12-23-build-TOOL-aLighterUnit-4-deviation-15` in unit 2's, `2026-12-23-build-TOOL-aLighterUnit-4-deviation-16` in
   unit 3's and `2026-12-23-build-TOOL-aLighterUnit-4-deviation-17` in unit 1's.
+- rev-5 · 2026-12-24 · the header · §4 Each text · §7 the leg line and a New arm line · folds one stricter deviation record of
+  the second fix pass, `2026-12-24-build-TOOL-aLighterUnit-4-deviation-21`, which answers H1 of the second closing review. The
+  repair of the same review's M3 was made in `40c92527fb` and taken back out in `f4e0ab9f26`, so no spec changes for it, and
+  TOOL-aLighterUnit-6 carries it. The leg line gains `branch-guard self-test`, whose guard the index generator of §4 trips.
 
 ## 10. Reuse audit
 
