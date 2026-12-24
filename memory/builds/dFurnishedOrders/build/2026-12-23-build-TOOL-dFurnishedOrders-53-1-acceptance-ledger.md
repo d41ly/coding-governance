@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-53 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-53
+**Caused-by:** TOOL-dFurnishedOrders-53
 
 No merge bar, no self-test suite and no gate leg was run by this pass, and it moved no code. The observations are `python -B` probes over a scratch clone of `2bbb5dbcc0`, the commit this pass started from, under `%TEMP%`, on node a, 2026-12-23. Nothing under `tools/` differs between that commit and `27ef06cc6e`. Each probe imported the suite and called its functions; no arm of the suite was called. OWED at the close: the gates of the spec's section 7, and the `govkit selftest` leg, which re-runs the landed `[dFO-48 AC6]` case. No arm is added, so no RED-first observation is owed.
 

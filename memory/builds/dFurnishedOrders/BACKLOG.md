@@ -15,6 +15,15 @@
 - TOOL-dFurnishedOrders-74 · filed 2026-12-24 · ATTENDANCE READS AN APP NOTICE AS AN OWNER TURN. The transcript line of 2026-12-24T01:56:49Z in session 3590dc8b is the desktop app's own note that a side session finished, its text opening with a system-reminder tag and its promptSource sdk, and derive_attended answered owner-turn typed for it, so a fork was held for an owner who had said nothing · accept a transcript line whose whole text is an app notice derives no owner turn, and one the owner typed after such a notice still does
 - TOOL-dFurnishedOrders-75 · filed 2026-12-24 · THREE HELD SELF-TESTS WERE RED BEFORE THIS BUILD AND STILL ARE. Run on 2026-12-24 at 5a2644f0e3 and at 8297510c51, with the same failures at both: codebase-map kit selftest, over an old-spelled map README read as fresh and over a JS definition probe missing renderHarnessPrompt and renderSlots; playbook render selftest, whose memory-records plant prints marker 3 where its row wants 1; loop item kind, whose repo-input-produced case prints 4 joined where it wants 1 · accept each of the three legs exits 0 over main, its rows or its code corrected by the kit that owns it
 - TOOL-dFurnishedOrders-76 · filed 2026-12-24 · THE ORIENTATION SCOUT RUNS INLINE WHERE NO BUILD FOLDER EXISTS. TOOL-dFurnishedOrders-1 deviation 661 loosens its S8: the spawn guard admits only a rendered work order, and a render needs a build folder, so a kickoff with no build runs the scout's steps in the main loop, where the unit meant a sidechain. The owner has not ruled on it · accept the owner keeps the inline route, or a work order renders with no build folder and the scout spawns there
+- TOOL-dFurnishedOrders-77 · filed 2026-12-24 · held red: suite spawn-guard self-test red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/roles/spawn-guard.test.sh`@1142b3cb run `bash {prefix}/roles/spawn-guard.test.sh` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-78 · filed 2026-12-24 · held red: suite build-index selftest red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/memory-tree/gen_build_index.py`@1142b3cb run `python3 {prefix}/memory-tree/gen_build_index.py --selftest` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-79 · filed 2026-12-24 · held red: suite instruction units selftest red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/playbook/instruction_units.py`@1142b3cb run `python {prefix}/playbook/instruction_units.py fixture` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-80 · filed 2026-12-24 · held red: suite install-prefix self-test red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/check-install-prefix.test.sh`@1142b3cb run `bash {prefix}/check-install-prefix.test.sh` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-81 · filed 2026-12-24 · held red: suite drift-audit selftest red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/drift-audit/selftest.py`@1142b3cb run `python {prefix}/drift-audit/selftest.py` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-82 · filed 2026-12-24 · held red: suite hook destinations self-test red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/check-hook-destinations.test.sh`@1142b3cb run `bash {prefix}/check-hook-destinations.test.sh` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-83 · filed 2026-12-24 · held red: suite loop review bounds fixtures red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/loop/review_bounds.py`@1142b3cb run `python {prefix}/loop/review_bounds.py --fixture` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-84 · filed 2026-12-24 · held red: suite loop factories fixtures red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/loop/factories.py`@1142b3cb run `python {prefix}/loop/factories.py --selftest` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-85 · filed 2026-12-24 · held red: suite policy fixtures red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/policy/check_policy.py`@1142b3cb run `python {prefix}/policy/check_policy.py --fixture --strict-from memory/builds/dClosedLoop/build/` · accept the suite is green on the daily held job at the default branch's tip
 
 ## Dispositions
 
@@ -44,3 +53,21 @@
 - WONTDO · TOOL-dFurnishedOrders-75 · a duplicate: the daily held job had filed all three, as TOOL-aHomedAnchor-8, TOOL-aCarriedStop-6 and TOOL-dQuietDisk-45, which stay live; its severity row says nobody is told, and that is wrong
 - SEV · TOOL-dFurnishedOrders-76 · LOW · a kickoff with no build folder spends the main loop's window on the scout's reads
 - KEEP · TOOL-dFurnishedOrders-76 · the owner's to rule: a loosening a builder recorded, which this run surfaces and does not decide
+- SEV · TOOL-dFurnishedOrders-77 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dFurnishedOrders-77 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-78 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dFurnishedOrders-78 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-79 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dFurnishedOrders-79 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-80 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dFurnishedOrders-80 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-81 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dFurnishedOrders-81 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-82 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dFurnishedOrders-82 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-83 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dFurnishedOrders-83 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-84 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dFurnishedOrders-84 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-85 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dFurnishedOrders-85 · filed by an unattended run for the owning build; outside this build's goal

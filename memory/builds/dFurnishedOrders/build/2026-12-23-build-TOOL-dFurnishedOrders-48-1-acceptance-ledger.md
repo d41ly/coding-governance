@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-48 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-48
+**Caused-by:** TOOL-dFurnishedOrders-48
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run in this pass. The observations are probes over scratch target repositories, built under `%TEMP%` and removed, and over this repository, on node d, 2026-12-23, from base `84747fe3d5`. `check_retired_args_step` was called alone, outside its suite: it passed over this pass's tree. Over a scratch clone holding the engine and the step of the base it failed on the cases of AC3, AC8, AC9 and AC12 this unit adds and on nothing else; over a clone with the strip of `main` dropped and the prefix guard out it failed on both leaked-variable cases and on AC11's. `check_receipt_home_parity` and `check_selftest_guard_inputs` were called alone too, run-gates' `regen.py` loaded first for the second. OWED at the close, none of them run: the gates of the spec's section 7, AC2, AC10, and the RED-first observation of each arm inside `govkit selftest`.
 

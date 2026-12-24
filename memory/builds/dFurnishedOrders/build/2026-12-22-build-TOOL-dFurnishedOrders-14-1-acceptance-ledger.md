@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-14 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-14
+**Caused-by:** TOOL-dFurnishedOrders-14
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run in this pass, and `check_roles.py` was not run. The observations are probes over scratch files and over a scratch adopter under `%TEMP%`, scaffolded from this tree's kits, on node d, 2026-12-22, from base `a0d13aadc3`. The body of arm 65 of `tools/roles/adopt-roles.test.sh` ran as a script of its own over that adopter, and the `scan_reads` rows of `tools/hooks/scratch-guard.test.sh` ran as a script of their own; neither suite ran. OWED at the close, none of them run: the gates of the spec's section 7, `check_roles.py`, both raised floors inside their suites, and the RED-first observation of the two arms, arm 65 with `check_answered_range` answering a partial overlap and the `scan_reads` rows with `scanShellReads` reading the first entry of a command of several.
 

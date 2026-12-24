@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-24 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-24
+**Caused-by:** TOOL-dFurnishedOrders-24
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run in this pass, and `check_roles.py` was not run. The observations are probes of the library and of `handoff.py` over a scratch clone of this repository under `%TEMP%` carrying the change, on node d, 2026-12-22, from base `2fe9120fdc`. The text of arms 62 and 63 of `tools/roles/adopt-roles.test.sh` was compiled and not executed. OWED at the close, none of them run: the gates of the spec's section 7, `check_roles.py`, the RED-first observation of arm 63 inside its suite, arm 62 over its re-pointed readers, and the raised floor.
 

@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-10 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-10
+**Caused-by:** TOOL-dFurnishedOrders-10
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run by this pass, and `check_roles.py` was not run. The observations are direct calls of the changed functions and runs of the kits' own verbs, over scratch transcripts and one scratch adopter under `%TEMP%` holding copies of the kits, on node d, 2026-12-22, from base `5e9f795b08`. OWED at the close, none of them run: the legs of the spec's section 7, `check_roles.py`, and the RED-first observation of `test_extract_orientation` inside `tools/runlog/selftest.py` and of arm 67 inside `tools/roles/adopt-roles.test.sh`, with their two raised floors.
 

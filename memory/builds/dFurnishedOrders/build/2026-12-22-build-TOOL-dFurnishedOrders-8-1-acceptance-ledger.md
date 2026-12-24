@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-8 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-8
+**Caused-by:** TOOL-dFurnishedOrders-8
 
 No merge bar, no self-test suite and no gate leg ran in this pass. The observations below are probes over a scratch repository holding the roles, playbook, policy, loop, memory-tree and lib kits, the charter and the three protocol documents, and `python -c` style calls into `roles_lib`, on node d, 2026-12-22, from base `ebaa4b12e3`. The scratch-guard hook refuses `check_roles.py` to a role agent, so each line that needs that command is marked OWED: it is the main loop's at the close. Owed there too are both new arms seen red: arm 4's slice half in `render_agents.py`, staged by cutting at every heading line, and arm 56 in `adopt-roles.test.sh`, staged by dropping the R3 slice join. Neither arm has run.
 

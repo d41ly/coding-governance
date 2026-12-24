@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-4 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-4
+**Caused-by:** TOOL-dFurnishedOrders-4
 
 No merge bar and no gate leg but the naming lexicon was run as such in this pass. The observations are probes over the working tree and over scratch fixtures, on node d, 2026-12-22, from base `444f040513`. One slip: an extraction meant for a few lines of `unattended-build.test.sh` never closed and ran a long stretch of that suite in the background, against a harness missing its helpers; its output is evidence of nothing here, and it changed no tracked file. OWED at the close, none of them run: the gates of the spec's §7, `check_roles.py` over gov, `adopt-unattended.test.sh`, and the RED-first observation, over each suite, of the `--for-names` arms of `gotchas.py`, of arm 59 of `adopt-roles.test.sh` and of the `FO4` rows of `unattended-build.test.sh`.
 

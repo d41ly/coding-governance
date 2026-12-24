@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-6 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-6
+**Caused-by:** TOOL-dFurnishedOrders-6
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run in this pass, and `check_roles.py` was not run. The observations are probes over fixture repositories under `%TEMP%`, holding copies of this tree's kits, on node d, 2026-12-22, from base `0c2ae80ed1`. A scratch script piped each payload to a copy of the hook; `tools/roles/answered-calls.test.sh` holds the same arms and did not run. OWED at the close, none of them run: the gates of the spec's section 7, `check_roles.py`, the new suite itself, the raised floor of `tools/hooks/scratch-guard.test.sh` inside its suite, and the RED-first observation of the new arms: `answered-calls.test.sh` with `deriveAnswer` exempting no role and `checkAnsweredRange` answering every read of a handed path, and the two AC9 rows of `tools/check-wiring.test.sh` with the answered-calls call cut from the roles arm.
 

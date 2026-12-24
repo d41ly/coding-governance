@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-49 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-49
+**Caused-by:** TOOL-dFurnishedOrders-49
 
 No merge bar, no self-test suite and no gate leg was run by this pass. The observations are probes over this work tree, the retained `gate-run` windows and a scratch fixture under `%TEMP%`, removed after, on node d, 2026-12-23, from base `84747fe3d5`. OWED at the close: the gates of the spec's section 7, and the RED-first observation, inside its suite, of the case `interrupt` of arm 75 of `adopt-roles.test.sh` with a stub that exits before writing its pid.
 

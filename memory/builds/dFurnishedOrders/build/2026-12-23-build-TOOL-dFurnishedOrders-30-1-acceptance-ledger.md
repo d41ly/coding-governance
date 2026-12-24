@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-30 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-30
+**Caused-by:** TOOL-dFurnishedOrders-30
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run by this pass, and `check_roles.py` was not run, which the scratch-guard hook refuses to a role agent. The observations are a `node` probe evaluating the two harnesses over stub agents, a scratch repository under `%TEMP%` for the card, and `grep`, on node d, 2026-12-23, from base `7ce32cabca`. The review template's render was made by applying the same token-free edit to `tools/workflows/tier2-review.js`, since the renderer is a mode of a suite file; the probe filled the template's tokens and lens slots and got the live file byte for byte. OWED at the close: the gates of the spec's section 7, `check_roles.py`, and the RED-first observation of the new arms, the `FO30` rows of `tools/workflows/unattended-build.test.sh`, the cold and warm rows after the no-intent arm of `tools/workflows/tier2-review.test.sh`, the three absence rows of `tools/unattended/adopt-unattended.test.sh`, waived at landing and owed to PLAY-dClosedLoop-18's clean reading, and the `dFO30` rows of `skills/session-kickoff/manifest-check.test.sh`.
 

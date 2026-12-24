@@ -97,7 +97,7 @@ function deriveCallRead(data, root) {
     // both ends through the native realpath, so a drive's or a name's case on Windows does not part one file from its key
     rel = path.relative(fs.realpathSync.native(root), fs.realpathSync.native(abs))
     if (rel === '' || path.isAbsolute(rel) || rel.split(path.sep)[0] === '..') return null
-    buf = fs.readFileSync(abs)
+    buf = fs.readFileSync(abs, { encoding: null }) // the bytes: the blob id is taken over them
   } catch {
     return null // a directory, a missing file or one this process cannot read
   }
@@ -175,7 +175,7 @@ function checkStateCall(data, text) {
     const m = f && CMD_KEY_RE.exec(f.groups.key)
     if (!m || m.groups.argv12 !== argv12) continue
     if (out12 === null) {
-      const r = spawnSync('git', argv.slice(1), { cwd: sg.buildNativePath(data.cwd || process.cwd()), timeout: SPAWN_BOUND_MS, windowsHide: true })
+      const r = spawnSync('git', argv.slice(1), { encoding: 'buffer', cwd:sg.buildNativePath(data.cwd || process.cwd()), timeout: SPAWN_BOUND_MS, windowsHide: true })
       if (r.error || r.status !== 0) return null
       out12 = derive12(r.stdout)
     }
@@ -215,7 +215,7 @@ function writeAnsweredCall(data, top, row) {
   while (anchor && Buffer.byteLength(renderLine()) > RECORD_LINE_CAP) anchor = anchor.slice(0, -1)
   const dir = path.join(common, 'gov', 'answered-calls')
   fs.mkdirSync(dir, { recursive: true })
-  fs.appendFileSync(path.join(dir, `${data.session_id}.jsonl`), renderLine())
+  fs.appendFileSync(path.join(dir, `${data.session_id}.jsonl`), renderLine(), 'utf8')
 }
 
 /**

@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-19 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-19
+**Caused-by:** TOOL-dFurnishedOrders-19
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run in this pass, and `check_roles.py` was not run. The observations are probes over a scratch clone of this repository under `%TEMP%` carrying the change, on node d, 2026-12-22, from base `e7450a3e0e`. The text of arm 62 and of the `FO19` rows was run outside its suite, over that clone and over copies each carrying a staged break; the text of arms 23 and 58, and the arm functions `check_return_arm`, `check_framing_arm` and `check_frame_arm` of the renderer's self-test, were run the same way and held. OWED at the close, none of them run: the gates of the spec's section 7, `check_roles.py`, the RED-first observation of arm 62 inside `tools/roles/adopt-roles.test.sh` and of the `FO19` rows inside `tools/workflows/unattended-build.test.sh`, and the two raised floors. The `refusals` plant of `placement.py --fixture` misses its `ask filed` case at the base too, in an unchanged clone, so this unit did not cause it.
 

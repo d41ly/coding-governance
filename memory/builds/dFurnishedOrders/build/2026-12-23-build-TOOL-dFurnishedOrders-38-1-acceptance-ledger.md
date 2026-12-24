@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-38 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-38
+**Caused-by:** TOOL-dFurnishedOrders-38
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run by this pass, and the adopter suite was parsed with `bash -n` and not run. The observations are probes over the suite file and scratch copies of the Skill template under the run's scratchpad, on node d, 2026-12-23, from base `cd55381a13`. Beside the criteria, the converted arms, lifted from the suite and evaluated alone over copies of `tools/unattended/SKILL.template.md`, passed with `st` at 0, and each printed `FAIL unexpected: for-diff HEAD~1` once every copy gained a line carrying the per-pass command. The naming lexicon reads RED: the `miss` of `tools/unattended/adopt-unattended.test.sh` is a new verb offender that puts the count past `.lexicon.conf#VERB_OFFENDER_PIN`, the offender key the spec's Edges hand to TOOL-dFurnishedOrders-46, whose S7 moves the pin. OWED at the close: the gates of the spec's section 7. The arm of its `New arm:` line inside the suite stays waived at landing and is owed with PLAY-dClosedLoop-18.
 

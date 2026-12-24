@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-5 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-5
+**Caused-by:** TOOL-dFurnishedOrders-5
 
 No merge bar, no self-test suite and no gate leg ran in this pass. The observations below are probes over a scratch repository holding the roles, workflows, hooks, playbook, policy, loop, memory-tree and lib kits and the charter, a stub `agent` run of the review harness under node, and `python -c` style calls into `roles_lib`, on node d, 2026-12-22, from base `4d934dc548`. The render cases of AC3, AC4, AC5 and AC9 ran arm 57's own python driver, cut before its `check_roles.py` cases. The scratch-guard hook refuses `check_roles.py` to a role agent, so each line that needs that command is marked OWED: it is the main loop's at the close. Owed there too are the suites of section 7 and three arms seen red by their own suite: arm 57 of `adopt-roles.test.sh`, the verifier-context arms of `tier2-review.test.sh`, and the verifier-context arm of `check-protocol-parity.test.sh`.
 

@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-18 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-18
+**Caused-by:** TOOL-dFurnishedOrders-18
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run by this pass, and `check_roles.py` was not run, which the scratch-guard hook refuses to a role agent. The observations are direct calls of the functions over `load_sets.build_plant_tree`'s own trees and this repository's tag index, a scratch adopter holding copies of this tree's kits under `%TEMP%`, the Python body of arm 72 of `tools/roles/adopt-roles.test.sh` run by itself over that adopter, each load-set plant row of `tools/playbook/adopt-playbook.sh` run and graded by a scratch reader of the rows, and one render of this unit's own order to a scratch file, on node d, 2026-12-23, from base `c56889d64d`. OWED at the close: the gates of the spec's section 7, with the RED-first observation of the new `feature-registered` row inside `adopt-playbook.sh`, of arm 25 of `tools/roles/render_agents.py` over the moved `FRAME_ORDER`, and of arm 72 inside its suite.
 

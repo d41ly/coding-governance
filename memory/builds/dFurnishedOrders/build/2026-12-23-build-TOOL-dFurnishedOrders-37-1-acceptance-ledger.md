@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-37 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-37
+**Caused-by:** TOOL-dFurnishedOrders-37
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run by this pass, and `check_roles.py` was not run, which the scratch-guard hook refuses to a role agent. The observations are probes over scratch repositories under `%TEMP%` holding copies of the kits, their transcripts root and session id redirected so no live session was read, on node d, 2026-12-23, from base `507b3cf9a6`. OWED at the close: the gates of the spec's section 7, `check_roles.py` over this repository, and the RED-first observation of each arm the spec's `New arm:` lines name inside its suite, whose bodies were parsed here and not run. The retired-key step of the base, run over the same scratch target, hit on every comment, label and schema shape and scanned the records under a blank root, so that arm's failing case was seen by hand.
 

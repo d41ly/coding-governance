@@ -89,6 +89,55 @@
 # Withheld from the payload by the kit's descriptor (`project-owned`): its subject is the adopter in
 # this directory, so it has a job only where that source changes.
 set -u
+# THE OWNER'S OPT-IN (TOOL-aWarnedSuite-2), as spawn-guard.test.sh carries it.
+# >>> check_suite_grant — canonical copy: suite-grant.sh in gov's lib dir (byte-identical; gated)
+check_suite_grant() { # <suite name> <what it covers>
+  [ -n "${CLAUDECODE:-}" ] || return 0
+  local _csg_life=43200 _csg_sid=${CLAUDE_CODE_SESSION_ID:-} _csg_now=${EPOCHSECONDS:-}
+  local _csg_here=$PWD _csg_d=. _csg_g="" _csg_c="" _csg_l="" _csg_at="" _csg_s="" _csg_n=""
+  # 1. the session id must be id-shaped and the clock must read; otherwise refuse
+  case $_csg_sid in ''|[!A-Za-z0-9]*|*[!A-Za-z0-9._-]*) _csg_sid="" ;; esac
+  case $_csg_now in ''|*[!0-9]*) _csg_now="" ;; esac
+  # 2. the suite's own directory, from $0, made absolute with the builtin cd and back
+  case $0 in */*) _csg_d=${0%/*} ;; esac
+  if [ -n "$_csg_sid" ] && [ -n "$_csg_now" ] && CDPATH= cd -- "${_csg_d:-/}" 2>/dev/null; then
+    _csg_d=$PWD
+    CDPATH= cd -- "$_csg_here" 2>/dev/null || :
+    # 3. walk up to the nearest .git; a FILE means a linked worktree: read its gitdir line,
+    #    then the commondir file beside it; relative paths resolve against the file's directory
+    while :; do
+      if [ -d "$_csg_d/.git" ]; then _csg_c=$_csg_d/.git; break; fi
+      if [ -f "$_csg_d/.git" ]; then
+        { read -r _csg_l || :; } 2>/dev/null < "$_csg_d/.git" || :
+        _csg_l=${_csg_l%$'\r'}
+        case $_csg_l in "gitdir: "?*) _csg_g=${_csg_l#gitdir: } ;; *) break ;; esac
+        case $_csg_g in /*|[A-Za-z]:*) ;; *) _csg_g=$_csg_d/$_csg_g ;; esac
+        _csg_l=""
+        { read -r _csg_l || :; } 2>/dev/null < "$_csg_g/commondir" || :
+        _csg_l=${_csg_l%$'\r'}
+        case $_csg_l in '') _csg_c=$_csg_g ;; /*|[A-Za-z]:*) _csg_c=$_csg_l ;; *) _csg_c=$_csg_g/$_csg_l ;; esac
+        break
+      fi
+      [ "${_csg_d%/*}" != "$_csg_d" ] || break
+      _csg_d=${_csg_d%/*}
+    done
+  fi
+  # 4. one read of <common>/suite-grants/<sid>.tsv; a live line naming "$1" or all returns 0
+  if [ -n "$_csg_c" ]; then
+    while IFS=$'\t' read -r _csg_at _csg_s _csg_n || [ -n "$_csg_at" ]; do
+      _csg_n=${_csg_n%$'\r'}
+      case $_csg_at in ''|*[!0-9]*) continue ;; esac
+      if [ "$_csg_s" = "$_csg_sid" ] && [ $((_csg_now - 10#$_csg_at)) -ge 0 ] && [ $((_csg_now - 10#$_csg_at)) -le "$_csg_life" ]; then
+        case " $_csg_n " in *" ${1:-} "*|*" all "*) return 0 ;; esac
+      fi
+    done 2>/dev/null < "$_csg_c/suite-grants/$_csg_sid.tsv" || :
+  fi
+  printf 'skipped — %s · owner opt-in absent\n' "${1:-}"
+  printf '  %s covers %s. To let an agent run it in this session, the owner types this line in chat: slow suites: %s\n' "${1:-}" "${2:-}" "${1:-}"
+  exit 77
+}
+# <<< check_suite_grant
+check_suite_grant "${0##*/}" "the roles adopter self-test leg"
 HERE=.; [[ $0 == */* ]] && HERE=${0%/*}; HERE="$(cd "$HERE" && pwd)"
 ADOPTER="${ROLES_ADOPTER:-$HERE/adopt-roles.sh}"
 REPO=$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel 2>/dev/null) || { echo "adopt-roles.test: not inside a git repository"; exit 2; }
@@ -6248,7 +6297,7 @@ text = "premi\u00e8re ligne\n\u4e8c \u0442\u0435\u0441\u0442\n"
 got = lib.run_slot_reader([fx / "handed.py"], fx, 60, stdin=text)
 say("handed", got == (text, None), got)
 
-(fx / "sleeps.py").write_text("import os, sys, time\nwith open(sys.argv[1] + \"~\", \"w\", encoding=\"utf-8\") as f:\n    f.write(str(os.getpid()))\n"
+(fx / "sleeps.py").write_text("import os, sys, time\nwith open(sys.argv[1] + \"~\", \"w\", encoding=\"utf-8\") as f: f.write(str(os.getpid()))\n"
                               "os.replace(sys.argv[1] + \"~\", sys.argv[1])\ntime.sleep(60)\n", encoding="utf-8", newline="\n")
 pid, held, back, landed, kill = fx / "sleeps.pid", [], [], subprocess.Popen.wait, lib.run_tree_kill
 def interrupt(self, timeout=None):   # the first wait, the child the runner started; every later one is the landed wait

@@ -20,12 +20,12 @@ mode: slug
 run-branch: refs/heads/branch/magical-burnell-7d2738
 anchor-kind: default-branch
 cli-version: 2.1.352
-lease-utc: 2026-12-22T01:48:40Z
+lease-utc: 2026-12-24T17:25:09Z
 pid-image: claude.exe
 host: desktop-v6fbsjd
-pid: 294748
+pid: 12036
 session: 3590dc8b-dbe1-4ae6-a729-bd2101afed30
-keepalive: cb80191e
+keepalive: e8c25570
 anchor-url: https://github.com/d41ly/coding-governance.git
 anchor-sha: 5a2644f0e346660060483771500537e46ac944e2
 anchor-ref: refs/heads/main
@@ -511,3 +511,5 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-24T06:01:53Z draw · re-dispatch · TOOL-dFurnishedOrders-73 · 66/124 · 20261224T060153Z-51d41e
 
 2026-12-24T06:01:53Z dispatch · item 4d602773 TOOL-dFurnishedOrders-73 · reason tools/roles/answered-calls.js tools/roles/answered-calls.test.sh tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/README.md tools/govkit/registry.toml tools/gate-legs.json tools/lib/resolve-python.test.sh tools/playbook/adopt-playbook.sh tools/memory-tree/backlog.py tools/run-gates/selftest-budgets.txt help/roles.md memory/gotchas memory/guides/SESSION-KICKOFF.md memory/project/spec-token-waivers.txt memory/builds/dFurnishedOrders/BACKLOG.md memory/map/generated/symbols.json memory/builds/dFurnishedOrders/spec/2026-12-24-spec-TOOL-dFurnishedOrders-73.md memory/builds/dFurnishedOrders/build/2026-12-24-build-TOOL-dFurnishedOrders-73-1-acceptance-ledger.md memory/builds/dFurnishedOrders/build/2026-12-24-build-TOOL-dFurnishedOrders-73-widen-67.md memory/map/features/roles.md memory/project/unarmed-branches.txt
+
+2026-12-24T17:25:56Z resume · item dFurnishedOrders · reason working · keepalive e8c25570 · manual

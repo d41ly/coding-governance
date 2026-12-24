@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-15 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-15
+**Caused-by:** TOOL-dFurnishedOrders-15
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon ran in this pass. The observations are probes over the working tree and over one scaffolded fixture, on node d, 2026-12-22, from base `be237a876c`. The fixture ran arm 58 of `adopt-roles.test.sh` with its `redeclared` case cut, since that case runs `check_roles.py`, which the scratch-guard hook refuses to a role agent. OWED at the close: `check_roles.py` over gov, the whole of arm 58 seen red by its own suite, and the suites of the spec's section 7.
 

@@ -37,6 +37,7 @@
 | [2026-12-24-build-TOOL-dFurnishedOrders-1-departures-build.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-1-departures-build.md) | journal | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-1-deviation-887.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-1-deviation-887.md) | deviation | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-1-deviation-888.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-1-deviation-888.md) | deviation | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-1-widen-74.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-1-widen-74.md) | widen | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-spec-writer.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-spec-writer.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-2-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-2-reuse-scout.md) | journal | — |

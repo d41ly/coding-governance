@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-46 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-46
+**Caused-by:** TOOL-dFurnishedOrders-46
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run by this pass. The observations are probes over this work tree and over scratch copies, on node d, 2026-12-23, from base `fbfd2762f6`. OWED at the close: the gates of the spec's section 7, `check_roles.py` over this repository, AC6 and AC12, and the RED-first observation of each arm the spec's `New arm:` lines name, inside its suite. The new bodies of arms 75 and 76 of `adopt-roles.test.sh`, of the mode's arm in the lexicon selftest and of the census arm were run by themselves, over the real kits, and held.
 

@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-43 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-43
+**Caused-by:** TOOL-dFurnishedOrders-43
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run in this pass. The observations are probes over scratch target repositories, built under `%TEMP%` and removed, and over this repository, on node d, 2026-12-22, from base `8b791d64e4`. The arm `check_retired_args_step` was called alone, outside its suite, over the step program and over copies of it each carrying a staged break. OWED at the close, none of them run: the gates of the spec's section 7, and the arm's RED-first observation inside `govkit selftest`.
 

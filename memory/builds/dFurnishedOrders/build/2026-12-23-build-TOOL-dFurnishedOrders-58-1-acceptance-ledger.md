@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-58 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-58
+**Caused-by:** TOOL-dFurnishedOrders-58
 
 No merge bar, no self-test suite and no gate leg was run by this pass. The observations are probes and reads on node a, 2026-12-24, from base `35696d6024`, the file name being the one the spec declares. The probe of the case `interrupt` cuts its body out of `tools/roles/adopt-roles.test.sh` and runs it by `python -B` over `tools/roles/roles_lib.py#run_bounded`, with stubs, pid files and venvs in the run's scratch directory. OWED at the close: the gates of the spec's section 7, and the RED-first observation, inside its suite, of the case `interrupt` of arm 75 under the break the `New arm:` line stages, the landed launch word under a venv's interpreter.
 

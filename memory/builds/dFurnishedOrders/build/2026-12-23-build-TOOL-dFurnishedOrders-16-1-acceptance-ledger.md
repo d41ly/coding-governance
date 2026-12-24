@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-16 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-16
+**Caused-by:** TOOL-dFurnishedOrders-16
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run by this pass, and `check_roles.py` was not run, which the scratch-guard hook refuses to a role agent. One new function of `tools/runlog/selftest.py`, `test_extract_turns`, was called alone in process. The observations are probes over scratch repositories with a local remote under `%TEMP%`, built by `tools/runtime/owner_fixture.py#World`, single `--plant` runs of the loop and runtime fixtures, and `grep`, on node d, 2026-12-23, from base `a3f127cd6f`. OWED at the close: the gates of the spec's section 7, `check_roles.py`, and the RED-first observation of each new arm inside its suite.
 

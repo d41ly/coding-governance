@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-41 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-41
+**Caused-by:** TOOL-dFurnishedOrders-41
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run in this pass. The observations are probes over scratch target repositories, built under `%TEMP%` and removed, and over this repository, on node d, 2026-12-23, from base `59a8b7ad9f`. The arm `check_retired_args_step` was called alone, outside its suite: it passed over this pass's step, and over the step of the base it failed on the cases of AC2 to AC7 that S2, S4 to S6, S8 to S10 and S12 build, while the root, renamed and other-prefix targets passed there too, as the spec's `New arm:` line says. OWED at the close, none of them run: the gates of the spec's section 7, and the arm's RED-first observation inside `govkit selftest`.
 

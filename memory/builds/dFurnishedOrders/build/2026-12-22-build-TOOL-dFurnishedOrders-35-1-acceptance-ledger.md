@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-35 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-35
+**Caused-by:** TOOL-dFurnishedOrders-35
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run in this pass. The observations are probes over scratch target repositories, built under `%TEMP%` and removed, and over this repository, on node d, 2026-12-22, from base `19d2c6b74d`. The arm `check_retired_args_step` was called alone, outside its suite, over the step program and over copies of it each carrying a staged break. OWED at the close, none of them run: the gates of the spec's section 7, and the arm's RED-first observation inside `govkit selftest`. OWED last: the spec's status flip to CLOSED, which `tools/hooks/scratch-guard.js#checkRoleWrite` refused this pass, since the session card routes `TOOL-dFurnishedOrders-8`; it admits the flip from the main loop.
 

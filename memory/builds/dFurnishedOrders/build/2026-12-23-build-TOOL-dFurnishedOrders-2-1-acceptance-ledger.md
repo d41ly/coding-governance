@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-2 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-2
+**Caused-by:** TOOL-dFurnishedOrders-2
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run by this pass, and `check_roles.py` was not run, which the scratch-guard hook refuses to a role agent. The observations are the Python body of arm 73 of `tools/roles/adopt-roles.test.sh` run by itself over a scratch copy of this tree's kits under `%TEMP%`, one batch render of this build's own units to a scratch file, and `grep`, on node d, 2026-12-23, from base `24163eae7c`. OWED at the close: the gates of the spec's section 7, with the RED-first observation of arm 73 inside its suite.
 

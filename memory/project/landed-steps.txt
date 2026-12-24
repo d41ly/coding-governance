@@ -47,3 +47,5 @@ unattended/resume-schedule-retired	1	49e8d0c543969383d60bc30c00b1048479a7623f	ca
 unattended/hook-files	1	49e8d0c543969383d60bc30c00b1048479a7623f	carried:TOOL-dWellOiledMachine-28
 memory-tree/shape-run-review-fields	1	b05c7e2fab715a2e1bbfd3cb4f92b229a0d9f4a7	carried:TOOL-dWellOiledMachine-962
 agent-cap/spawn-guard-to-roles-pack-2	1	d2061657facd58000d511c0383e170eecd13610b	carried:TOOL-dWellOiledMachine-1019
+unattended/retire-pass-checklist	1	8d07fb0a5f9382c9078da043b7f6a3362951895c	carried:TOOL-dFurnishedOrders-4
+review-harness/retire-prebuild	1	8d07fb0a5f9382c9078da043b7f6a3362951895c	carried:TOOL-dFurnishedOrders-4

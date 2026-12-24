@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-1 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-1
+**Caused-by:** TOOL-dFurnishedOrders-1
 
 No merge bar and no gate leg but the naming lexicon was run in this pass. The observations are probes over the working tree, over scratch repositories and over one clone of this repository, on node d, 2026-12-22, from base `e6af824ee2`. One slip: the new record arm of `tools/codebase-map/selftest.py`, and three dossier arms beside it, were called as functions in one probe, which is a slice of a self-test the pass was told not to run. They held, and the new arm failed with the rule returning every record fresh; read that as a probe, never as the suite. A first render probe over the clone ran past its bound twice; a later timed run of the same render answered inside it. OWED at the close, none of them run: the gates of the spec's §7, `check_roles.py` over gov, and the RED-first observation, over each suite, of the record arm of `selftest.py`, of the recall rows of `manifest-check.test.sh` and of arm 60 of `adopt-roles.test.sh`. OWED too: the raise of the engine's size row and its decision row, which deviation 655 leaves to the main loop, and until then the engine's size leg reads red. OWED last: the spec's status flip to CLOSED, which `tools/hooks/scratch-guard.js#checkRoleWrite` refused this pass, since the session card routes `TOOL-dFurnishedOrders-8`; it admits the flip from the main loop.
 

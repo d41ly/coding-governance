@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-59 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-59
+**Caused-by:** TOOL-dFurnishedOrders-59
 
 One case was added to the loop over edited guards in `tools/govkit/selftest.py#check_selftest_guard_inputs`, and the count in its docstring moved with it. No merge bar, no self-test suite and no gate leg was run by this pass. The observations are `python -B` probes on node a, 2026-12-24, over a scratch clone of the pass's base `2c888dd5ca` under `%TEMP%` holding this pass's `tools/govkit/selftest.py`, with `tools/govkit/__pycache__` deleted before each; the arm was called alone, outside its suite, run-gates' `regen.py` loaded first. Each probe read `tools/roles/` and `tools/roles/kit.toml` in the set of `derive_apply_inputs` before it called the arm. OWED at the close, not run: the gates of the spec's section 7, and the seen-red line of the arm that section declares.
 

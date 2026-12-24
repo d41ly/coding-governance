@@ -305,7 +305,7 @@ check_call "AC3: an order with no marker runs" 0 - -
 # the repository's own rendered index each role then reads its `input:code` range: a verifier's read runs unrecorded, any
 # other role's is refused. Each row of $TMP/pairs is one of three: `<slot> keyed -`, a slot the renderer keyed `blob:`;
 # `<role> verifier -` or `<role> other -`; and `<role> group <entry>`, a group entry of its `subject-reads`.
-SHIPPED="$(git -C "$HERE" rev-parse --show-toplevel)/.claude/roles.json"
+SHIPPED="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/.claude/roles.json"
 cp "$SHIPPED" "$R/.claude/roles.json"
 mkdir -p "$R/memory/builds/bFix"; printf 'MEMORY_ROOT=memory\n' > "$R/.memory-tree.conf"
 "$PY" -B -c '

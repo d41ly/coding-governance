@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-73 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-73
+**Caused-by:** TOOL-dFurnishedOrders-73
 
 No merge bar and no self-test suite was run in this pass. The observations are probes over this repository on node a, 2026-12-24, from base `248624b777`, their fixtures scratch repositories. OWED at the close, none of them run: the gates of the spec's section 7, the RED-first observation of the seven arms it declares. The main loop ran AC2's `--check`, AC3's whole run and AC9's `--selftest` door over `09557cdefd`, and each exited 0. The reach of S4 was read by the main loop, which staged both guard rows over a copy of `4d60277376` and ran `tools/check-spec-tokens.py` whole: it printed the unwaived `[guards]` hits of the table in the spec's section 4 and no other, and no stale row. The widen record holds each token of that run.
 

@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-63 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-63
+**Caused-by:** TOOL-dFurnishedOrders-63
 
 No merge bar, no self-test suite and no gate leg was run by this pass. The observations are probes on node a, 2026-12-24, from base `35696d6024`, each in scratch repositories outside the tree. OWED to the main loop: the gates of the spec's section 6, the whole-suite run of `tools/memory-tree/transition-audit.test.sh`, and the widen record of that suite's `shell-role` row.
 

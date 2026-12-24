@@ -19,6 +19,8 @@
 | [2026-12-24-build-TOOL-dFurnishedOrders-73-widen-67.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-widen-67.md) | widen | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-73-widen-69.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-widen-69.md) | widen | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-73-widen-70.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-widen-70.md) | widen | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-73-widen-71.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-widen-71.md) | widen | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-73-widen-75.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-widen-75.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dFurnishedOrders-72-promoted-fixes.md](../prompts/2026-12-24-prompt-TOOL-dFurnishedOrders-72-promoted-fixes.md) | research | TOOL-dFurnishedOrders-72 |
 | [2026-12-24-prompt-TOOL-dFurnishedOrders-73-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dFurnishedOrders-73-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dFurnishedOrders-73-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dFurnishedOrders-73-2-spec-writer.md) | log | — |

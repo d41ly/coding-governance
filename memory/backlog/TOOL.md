@@ -567,6 +567,15 @@ Cite ids, never line numbers.
 | [TOOL-dFurnishedOrders-71](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-24 | ROOT of tools/govkit/matrix.py climbs one directory too high where the… |
 | [TOOL-dFurnishedOrders-74](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | MED | — | 2026-12-24 | ATTENDANCE READS AN APP NOTICE AS AN OWNER TURN. The transcript line of… |
 | [TOOL-dFurnishedOrders-76](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-24 | THE ORIENTATION SCOUT RUNS INLINE WHERE NO BUILD FOLDER EXISTS.… |
+| [TOOL-dFurnishedOrders-77](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite spawn-guard self-test red at 1142b3cb on the daily held… |
+| [TOOL-dFurnishedOrders-78](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite build-index selftest red at 1142b3cb on the daily held… |
+| [TOOL-dFurnishedOrders-79](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite instruction units selftest red at 1142b3cb on the daily… |
+| [TOOL-dFurnishedOrders-80](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite install-prefix self-test red at 1142b3cb on the daily… |
+| [TOOL-dFurnishedOrders-81](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite drift-audit selftest red at 1142b3cb on the daily held… |
+| [TOOL-dFurnishedOrders-82](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite hook destinations self-test red at 1142b3cb on the… |
+| [TOOL-dFurnishedOrders-83](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite loop review bounds fixtures red at 1142b3cb on the… |
+| [TOOL-dFurnishedOrders-84](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite loop factories fixtures red at 1142b3cb on the daily… |
+| [TOOL-dFurnishedOrders-85](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite policy fixtures red at 1142b3cb on the daily held job,… |
 | [TOOL-dGatedProse-6](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | the join count in memory/map/features/spec-tokens.md is typed prose… |
 | [TOOL-dGatedProse-7](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | tools/template-size-limits.txt lines 69-70 misstate the build method's… |
 | [TOOL-dGatedProse-8](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | every existing memory-tree adopter keeps the retired guide cap after… |

@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-29 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-29
+**Caused-by:** TOOL-dFurnishedOrders-29
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run by this pass, and `check_roles.py` was not run over the repository. The observations are probes over scratch repositories under `%TEMP%` holding copies of the kits, and `grep`, on node d, 2026-12-23, from base `31f9beacbb`. OWED at the close: the gates of the spec's section 7, `check_roles.py`, and the RED-first observation of each new or changed arm, in `tools/roles/adopt-roles.test.sh` the arms 60, 69, 70, 72, 73 and 74, in `tools/roles/answered-calls.test.sh` the arm of a tree with no hooks kit, and in `tools/runlog/selftest.py` the two checks of `test_extract_notices`, each staged as its own comment says.
 

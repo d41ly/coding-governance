@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-45 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-45
+**Caused-by:** TOOL-dFurnishedOrders-45
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run in this pass. The observations are probes over scratch target repositories, built under `%TEMP%` and removed, and over this repository, on node d, 2026-12-23, from base `fbfd2762f6`. The arm `check_retired_args_step` was called alone, outside its suite: it passed over this pass's tree, and over the step and `target_context` of the base it failed on AC3 and on the last two cases of AC7 alone. With the harness test of the hit dropped and the copied `home` compared as it is spelled, each control copy and the renamed copy failed. OWED at the close, none of them run: the gates of the spec's section 7, and the arm's RED-first observation inside `govkit selftest`.
 

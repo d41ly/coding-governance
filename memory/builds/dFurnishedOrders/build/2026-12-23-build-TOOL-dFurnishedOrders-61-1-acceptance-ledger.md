@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-61 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-61
+**Caused-by:** TOOL-dFurnishedOrders-61
 
 No merge bar, no self-test suite and no gate leg was run by this unit's passes but the naming lexicon, which passed. Three passes observed it, all on node a, 2026-12-24, the file name being the one the spec declares. The first, from base `2143bea312`, built the unit; the second, from base `4d327e1568`, applied its files under `tools/govkit/` and its runbook edit unchanged. Neither could commit: check 9 of the hygiene gate refused the build's open asks once its last unit closed. The third, from base `ccc5fd4e5f`, applied the same bytes over a base that had moved records alone and disposed of those asks, repeated what the lines below name it for, and committed. What the third pass is not named for it did not repeat. The probes that need a repository ran over scratch clones under `%TEMP%`, one holding the unit's files under `tools/govkit/` and one at `27ef06cc6e` as the control, and over scratch targets beside them. The items built are S11 and S13; every other criterion observes an item the spec calls held or gone. A figure marked PINNED was read off a run; one marked DERIVED is what the command it names prints on this tree. OWED at the close: the gates of the spec's section 7, and the RED-first observation, inside each suite, of the cases its two `New arm:` lines stage.
 

@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-52 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-52
+**Caused-by:** TOOL-dFurnishedOrders-52
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run by this pass. The observations are probes over this repository on node a, 2026-12-23, from base `8799e92225`. `check_retired_args_step` and `check_selftest_guard_inputs` were called alone, outside their suite, run-gates' `regen.py` loaded first for the second, and `check_receipt_home_parity` was called alone as far as its `apply --all`, which was not run; every check they made passed. The machine was loaded by other sessions all day, so the runs S1 prices were each taken three times and the lowest kept. OWED at the close, none of them run: the gates of the spec's section 7, and the RED-first observation of the two arms that section declares.
 

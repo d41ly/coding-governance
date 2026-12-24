@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-57 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-57
+**Caused-by:** TOOL-dFurnishedOrders-57
 
 No merge bar, no self-test suite and no gate leg was run by this pass, and no code, waiver row or ask was written. The observations are reads of the tree and its history on node a, 2026-12-23, from base `8799e92225`. The whole-tree runs of the checker are refused to this role, so the main loop took those of AC1 and AC2 over this pass's commit, after it, and wrote their results here. OWED at the close: the gates of the spec's section 7.
 

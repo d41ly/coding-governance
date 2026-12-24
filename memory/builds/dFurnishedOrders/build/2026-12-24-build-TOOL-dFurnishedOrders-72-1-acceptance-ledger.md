@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-72 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-72
+**Caused-by:** TOOL-dFurnishedOrders-72
 
 No merge bar, no self-test suite and no gate leg was run by this pass. The observations are probes on node a, 2026-12-24, from base `4d60277376`, each in a scratch repository under `%TEMP%`, now removed; the failing cases were read over a scratch clone whose driver carried the break. A cut of the driver suite's own prologue was refused by its owner opt-in guard and was not run: the arm bodies were driven over a fixture written by hand instead. OWED to the main loop: the gates of the spec's section 7, the seen-red line of each arm that section declares, and the `shell-role` rows of the grown scripts.
 

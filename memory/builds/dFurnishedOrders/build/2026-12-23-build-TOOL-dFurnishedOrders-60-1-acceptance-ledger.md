@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-60 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-60
+**Caused-by:** TOOL-dFurnishedOrders-60
 
 No merge bar, no self-test suite and no gate leg was run by this pass. The observations are probes and reads on node a, 2026-12-24, from base `6b1e35afab`, the file name being the one the spec declares. The probes that need a repository ran over a scratch clone under `%TEMP%` holding this pass's `tools/govkit/govkit.py` and `tools/govkit/selftest.py`, and over scratch targets beside it; the control of AC14 ran the base's `govkit.py` over targets of the same content. The one item built is S15; every other criterion observes an item the spec calls held or gone. OWED at the close: the gates of the spec's section 7, and the RED-first observation, inside its suite, of the cases the `New arm:` line stages.
 

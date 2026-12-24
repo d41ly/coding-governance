@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-50 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-50
+**Caused-by:** TOOL-dFurnishedOrders-50
 
 No merge bar and no self-test suite was run in this pass, and no gate but the `leg_factory.py --check` AC1 names. The observations are probes over this repository on node d, 2026-12-23, from base `87042588c4`. `check_selftest_guard_inputs` was called alone, outside its suite, run-gates' `regen.py` loaded first, and every check it makes passed. The reach of S3 is the main loop's run, taken in a scratch worktree at `83131d0570` with this unit's rows in place, since the checker's whole-tree run is refused to this role; the pass widened and deleted by the lines it printed. OWED at the close, none of them run: the gates of the spec's section 7 and the RED-first observation of the arm the spec's section 7 declares.
 

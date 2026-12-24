@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-54 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-54
+**Caused-by:** TOOL-dFurnishedOrders-54
 
 The pass wrote no code: every scope item is held as landed by `TOOL-dFurnishedOrders-52`, or settled with none. No merge bar, no self-test suite and no gate leg was run by it. The observations are one `python -B -c` probe on node a, 2026-12-23, over a scratch clone of the pass's base `2bbb5dbcc0` under `%TEMP%`; it imported the clone's `tools/govkit/selftest.py`, called `derive_guard_misses` over the arguments each line names, and left the clone clean. The set of `derive_apply_inputs` was not empty and held `tools/process-monitor/`. OWED at the close, not run: the gates of the spec's section 7. The spec declares no new arm, so no RED-first observation is owed.
 

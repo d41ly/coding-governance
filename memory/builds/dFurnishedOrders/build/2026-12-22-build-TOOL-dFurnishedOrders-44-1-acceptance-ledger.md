@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-44 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-44
+**Caused-by:** TOOL-dFurnishedOrders-44
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run in this pass. The observations are probes over scratch target repositories, built under `%TEMP%` and removed, on node d, 2026-12-22, from base `21e147a705`. The arm `check_receipt_home_parity` was called alone, outside its suite, over the step program and over copies of it each carrying a staged break, with bytecode writing off. OWED at the close, none of them run: the gates of the spec's section 7, and the arm's RED-first observation inside `govkit selftest`.
 

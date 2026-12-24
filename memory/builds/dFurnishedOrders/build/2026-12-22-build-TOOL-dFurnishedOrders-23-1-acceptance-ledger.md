@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-23 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-23
+**Caused-by:** TOOL-dFurnishedOrders-23
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run by this pass, and `check_roles.py` was not run. The observations are a scratch probe over a fixture repository under `%TEMP%`, holding copies of this tree's hook, its sibling kits and the rendered `.claude/roles.json`, on node d, 2026-12-22, from base `806c87f73c`. The probe is no copy of the suite; the suite's own pair generator was run by itself and yielded the same pairs. OWED at the close: the gates of the spec's section 7, `check_roles.py`, `tools/roles/answered-calls.test.sh` itself, and the RED-first observation of its FO23 arm, staged by keying `deriveAnswer`'s exemption on `verifies` again.
 

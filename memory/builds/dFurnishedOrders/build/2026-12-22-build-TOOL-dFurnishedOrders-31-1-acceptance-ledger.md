@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-31 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-31
+**Caused-by:** TOOL-dFurnishedOrders-31
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run in this pass, and `check_roles.py` was not run. The observations are probes of this tree's library, and the body of arm 63 of `tools/roles/adopt-roles.test.sh` run as a script of its own over a scratch adopter under `%TEMP%` scaffolded from this tree's kits, on node d, 2026-12-22, from base `c8fd615793`. The suite did not run. OWED at the close, none of them run: the gates of the spec's section 7, `check_roles.py`, the raised floor inside the suite, and the RED-first observation of the `fields` and `rendered` cases of arm 63 there.
 

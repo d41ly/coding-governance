@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-51 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-51
+**Caused-by:** TOOL-dFurnishedOrders-51
 
 No merge bar, no self-test suite and no gate leg was run by this pass. The observations are one probe on node d, 2026-12-23, from base `b3a92ba538`: it cuts the body of the case `interrupt` out of `tools/roles/adopt-roles.test.sh` and runs it by `python -B -c` over the `run_bounded` of `tools/roles/roles_lib.py`. Its stubs and pid files stood in the run's scratch directory rather than under `%TEMP%`, and are removed. The same probe over the body at `c5a6a3a28e` gives the earlier reading. OWED at the close: the gates of the spec's section 7, and the RED-first observation, inside its suite, of the case `interrupt` of arm 75 of `adopt-roles.test.sh` under each break its `New arm:` line stages.
 

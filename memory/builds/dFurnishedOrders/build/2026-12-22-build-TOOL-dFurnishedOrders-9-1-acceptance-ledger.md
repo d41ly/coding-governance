@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-9 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-9
+**Caused-by:** TOOL-dFurnishedOrders-9
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run by this pass. The observations are direct runs of the loop kit's own verb and plant, and probes of the render over a scratch repository under `%TEMP%` holding copies of the kits, on node d, 2026-12-22, from base `b54f057fb7`. `check_roles.py` was not run, since the scratch-guard hook refuses it to a role agent. OWED at the close: `check_roles.py` over gov and over arm 46's idle role, the `loop item kind` leg's `check --selftest` and arm 66 of `adopt-roles.test.sh`, each seen red on the break its line names, and the legs of the spec's section 7.
 

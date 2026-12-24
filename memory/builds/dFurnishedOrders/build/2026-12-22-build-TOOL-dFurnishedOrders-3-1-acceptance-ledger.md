@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-3 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-3
+**Caused-by:** TOOL-dFurnishedOrders-3
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run in this pass, and `check_roles.py` was not run. The observations are probes over scratch repositories, built under `%TEMP%` and removed, on node d, 2026-12-22, from base `8104944639`. Each new arm's text was run outside its suite, whole and over scratch copies of the kits each carrying a staged break: `test_extract_notices` over the suite's own helper definitions, and arm 61 over a stand-in for `build_fixture` and `write_fixture_policy`. OWED at the close, none of them run: the gates of the spec's section 7, the RED-first observation of `test_extract_notices` inside `tools/runlog/selftest.py` and of arm 61 inside `tools/roles/adopt-roles.test.sh`, and the two raised floors. OWED last: the spec's status flip to CLOSED, which `tools/hooks/scratch-guard.js#checkRoleWrite` refused this pass and admits from the main loop.
 

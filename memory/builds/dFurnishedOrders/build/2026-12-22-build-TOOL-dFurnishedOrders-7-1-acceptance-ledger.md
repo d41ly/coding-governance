@@ -1,6 +1,7 @@
 # TOOL-dFurnishedOrders-7 — acceptance ledger
 
 **Serves:** journal TOOL-dFurnishedOrders-7
+**Caused-by:** TOOL-dFurnishedOrders-7
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon was run in this pass, and `check_roles.py` was not run. The observations are probes of the library and runs of `handoff.py`, `backlog.py`, `gen_build_index.py` and the driver over two scratch repositories under `%TEMP%` carrying the change, on node d, 2026-12-22, from base `3134953bee`. The slices of arms 58 and 64 of `tools/roles/adopt-roles.test.sh` were compiled and not executed. OWED at the close, none of them run: the gates of the spec's section 7, `check_roles.py`, the RED-first observation of arm 64 (`derive_repair_route` answering `ask` for every value) and of the build-index selftest's `data` arm (`data` dropped from `build_ask_row`), arm 58 over its re-pointed lists, and the raised floor.
 
