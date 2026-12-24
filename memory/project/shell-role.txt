@@ -149,7 +149,7 @@ tools/workflows/check-verifier-fanout.sh	275	85a1c45076fd9093f1b9a08a2d720c8146a
 tools/workflows/check-verifier-fanout.test.sh	1472	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-26
 tools/workflows/spec-audit-optin.test.sh	500	52bd8411dd2337b770ccd98f0417c398d8680c16	widened:2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-95
 tools/workflows/tier2-review.test.sh	3899	7403c14b23c190270ffa72f00619b56515ba11c2	widened:2026-12-23-build-TOOL-dFurnishedOrders-30-widen-46
-tools/workflows/unattended-build.test.sh	3311	4ef43d1bdf66c1ad97f92492a0da15465cf70e7e	widened:2026-12-24-build-TOOL-aLighterUnit-4-widen-5
+tools/workflows/unattended-build.test.sh	3308	4ef43d1bdf66c1ad97f92492a0da15465cf70e7e	widened:2026-12-24-build-TOOL-aLighterUnit-4-widen-5
 tools/lib/template-cache.sh	81	f40895118614da5291bbeefa1701f88caaca8aa3	widened:2026-11-22-build-TOOL-dQuietDisk-37-widen-22
 tools/lib/owned-scratch.sh	39	3470633ba7207796277d51f89fca8329073ba9d3	widened:2026-11-22-build-TOOL-dQuietDisk-9-widen-15
 tools/hooks/actions-free.fixture.sh	259	b264004e43504305095783cd1b412bc84568d9d7	widened:2026-12-21-build-TOOL-dWellOiledMachine-1-widen-110
