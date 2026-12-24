@@ -1,6 +1,6 @@
 # TOOL-dKeyedImage-1 — a counted pin's `-2` step writes, restores and stages its before-image under its own id
 
-**Status:** INPROGRESS · rev-1 · 2026-12-24 · node d · Tier-2 · base 8674b893 · streams tooling · order 1
+**Status:** INPROGRESS · rev-2 · 2026-12-24 · node d · Tier-2 · base 8674b893 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -14,7 +14,10 @@
 | [2026-12-24-prompt-TOOL-dKeyedImage-1-3-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dKeyedImage-1-3-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dKeyedImage-1-4-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dKeyedImage-1-4-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dKeyedImage-1-5-builder.md](../prompts/2026-12-24-prompt-TOOL-dKeyedImage-1-5-builder.md) | log | — |
+| [2026-12-24-prompt-TOOL-dKeyedImage-1-6-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dKeyedImage-1-6-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dKeyedImage-1-7-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dKeyedImage-1-7-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dKeyedImage-1-brief.md](../prompts/2026-12-24-prompt-TOOL-dKeyedImage-1-brief.md) | research | — |
+| [2026-12-24-prompt-TOOL-dKeyedImage-1-fold.md](../prompts/2026-12-24-prompt-TOOL-dKeyedImage-1-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -166,6 +169,12 @@ That `down` line replaces the current one in the three rows
 (`tools/memory-tree/kit.toml@bb836a3f:1105`, `tools/memory-tree/kit.toml@bb836a3f:1113`,
 `tools/codebase-map/kit.toml@621c1e05:236`). `up`, `witness`, `surfaces` and `needs-target` stay.
 
+The comment above the three `[[retired]]` rows in `tools/govkit/registry.toml`
+(`tools/govkit/registry.toml@ad9da1dc:265`) says which program runs each verb of the `-2` rows, so it
+moves with the down. It no longer says the successors' down is the predecessor's. It names the image
+the `-2` up writes at the `-2` id and the `-2` down that restores only that image. No row's field
+moves.
+
 ### The arms
 
 All three selftest arms share one scratch clone of `GOV_ROOT`, made by the same `run_gitc ... clone`
@@ -193,8 +202,15 @@ and runs `run_step_walk(GOV_ROOT, clone, receipt, receipt_doc, [row])`, then com
 
 | receipt | tree before the walk | after `run_step_walk` | after `run_reverse_walk` |
 |---|---|---|---|
-| fresh: `{"schema": 4, "steps": []}` | the key assigned | `applied`; `git diff --cached --name-only` holds every path `read_image_paths(clone, row.id)` lists, `.memory-tree.conf` among them, and the `-2` image | `rolled-back`; `git diff --cached --name-status` holds `M .memory-tree.conf` and `D` of the `-2` image; the conf equals the pre-walk bytes |
+| fresh: `{"schema": 4, "steps": []}` | the key assigned | `applied`; `read_staged_paths(clone)` reads `M ` for `.memory-tree.conf` and `A ` for the `-2` image, both among the paths `read_image_paths(clone, row.id)` lists, and no listed path is unstaged | `rolled-back`; `read_staged_paths(clone)` reads `M ` for `.memory-tree.conf` and `D ` for the `-2` image, and no listed path is unstaged; the conf equals the pre-walk bytes |
 | the predecessor `applied` | `conf_pins_to_ledger.py up` run, the key line appended again, committed | as the fresh row, and the predecessor image's bytes unchanged | as the fresh row, and the predecessor image's bytes unchanged |
+
+The arm reuses the walk leg's `read_staged_paths` (S7, below). A listed path is unstaged where its
+working-tree status is not a space. "Staged" is not read as a path in the cached diff. The image
+lists `memory/project/row-duplicates.txt`, and over gov's clone the seed writes the bytes gov
+already commits there. The path is staged with no difference from HEAD, so the cached diff omits it
+and would red a correct tree (`tools/govkit/upgrade_steps.py#write_step_staged`). The status reading
+still reds at `8674b893`, where the conf reads ` M` and no `-2` image exists.
 
 The walk's witness spawns are `conf_pins_to_ledger.py witness`, which pays that exemption row.
 
@@ -206,17 +222,20 @@ The refusal holds in a shallow clone too, since an unresolved introducing commit
 (`tools/govkit/upgrade_steps.py@8fbdc4c6:2385`). A probe of both receipts at `8674b893` printed the
 refusal and then a returned row list.
 
-In `tools/govkit/upgrade_walk.py` (S7), `read_staged_paths(tree)` returns
-`git diff --cached --name-status` as `{path: status}`. `run_up_walk` stores it in `ctx` between the
-walk and `write_commit(t, "up")` (`tools/govkit/upgrade_walk.py@bf1ca7c3:804`,
-`tools/govkit/upgrade_walk.py@bf1ca7c3:811`). The `down` case reads its staging the same way before
-`write_commit(t, "down")` (`tools/govkit/upgrade_walk.py@bf1ca7c3:839`).
+In `tools/govkit/upgrade_walk.py` (S7), `read_staged_paths(tree)` returns every path
+`git status --porcelain=v2 --untracked-files=all --ignored=matching` names, as `{path: XY}`: its
+index status, then its working-tree status (`tools/govkit/upgrade_walk.py#read_staged_paths`).
+`run_up_walk` stores it in `ctx` between the walk and `write_commit(t, "up")`
+(`tools/govkit/upgrade_walk.py@bf1ca7c3:804`, `tools/govkit/upgrade_walk.py@bf1ca7c3:811`). The
+`down` case reads its staging the same way before `write_commit(t, "down")`
+(`tools/govkit/upgrade_walk.py@bf1ca7c3:839`).
 
-- In the `up` case, the row must be recorded `applied` with no `via`. Its image must exist, and every
-  path `read_image_paths(t, row.id)` lists must be staged. Each miss is an `add_red` line naming the
-  path.
+- In the `up` case, the row must be recorded `applied` with no `via`. Its image must exist, and no
+  path `read_image_paths(t, row.id)` lists may be unstaged: a listed path is unstaged where its
+  working-tree status is not a space, and the image must also carry an index status. Each miss is an
+  `add_red` line naming the path.
 - In the `down` case, the paths are read from the up tree before the rollback and must not be empty,
-  which is the red at `8674b893`. Each must be staged after it.
+  which is the red at `8674b893`. None may be unstaged after it, by the same reading.
 
 Release-0 assigns `ROW_DUPLICATE_PIN`. The pin's `.memory-tree.conf.example` holds
 `ROW_DUPLICATE_PIN="0"` at its line 283, and TOOL-dMendedShelf-5's walk stopped at that step's up.
@@ -276,6 +295,7 @@ is settled at dMendedShelf's merge with main, and the builder confirms it on the
 - `tools/govkit/steps/conf_pins_home_dir.py` — the image id, `cmd_down`, usage and docstring
 - `tools/memory-tree/kit.toml` — two `-2` rows' `down` and comment
 - `tools/codebase-map/kit.toml` — one `-2` row's `down` and comment
+- `tools/govkit/registry.toml` — the comment above the three `[[retired]]` rows, no row's field
 - `tools/govkit/selftest.py` — three arms, their `main` calls, and three `STEP_RUN_EXEMPT` pairs out
 - `tools/govkit/upgrade_walk.py` — `read_staged_paths` and the `up` and `down` case assertions
 - `help/upgrade-steps.md` — the refusal under "Rolling back", and the two case lines
@@ -385,7 +405,7 @@ is settled at dMendedShelf's merge with main, and the builder confirms it on the
 
 ## 7. Gates
 
-`step-rows-frozen` · `step-gate` · `govkit selftest` · `upgrade-walk` · `docs` · `kit epoch (shipped bytes move, the version moves)` · `memory hygiene` · `writing practice (records and units)` · `lexicon naming predicates` · `codebase-map gate coverage` · `codebase-map kit selftest` · `codebase-map adopter e2e` · `recall floor arms` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures`
+`step-rows-frozen` · `step-gate` · `govkit selftest` · `upgrade-walk` · `docs` · `kit epoch (shipped bytes move, the version moves)` · `memory hygiene` · `writing practice (records and units)` · `lexicon naming predicates` · `codebase-map gate coverage` · `codebase-map kit selftest` · `codebase-map adopter e2e` · `recall floor arms` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `adopt instructions selftest`
 
 `govkit selftest` and `upgrade-walk` are held legs. Their red-first and green runs are owed to the
 owner's typed `slow suites:`. Without that opt-in, the red-first observation is the direct probe of
@@ -403,6 +423,10 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-24 · initial draft.
+- rev-2 · 2026-12-24 · §4 §7 · fold: "staged" is read as no listed path left with an unstaged change,
+  and the registry's `[[retired]]` comment moves with the rows' down, so §7 names the leg whose guard
+  that file trips, per 2026-12-24-build-TOOL-dKeyedImage-1-deviation-1,
+  2026-12-24-build-TOOL-dKeyedImage-1-deviation-2.
 
 ## 10. Reuse audit
 
