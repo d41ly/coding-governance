@@ -458,8 +458,14 @@ def main() -> int:
     tmp = tempfile.mkdtemp()
     try:
         fx = Fixture(tmp, hook_text)
-        # 0 — THE NON-VACUITY CONTROL FIRST. With no GOV_GATE_CMD the default bar runs and it is
-        #     RED, so the fixture is one where a real bar decides the push.
+        # 0 — THE NON-VACUITY CONTROL FIRST. With no GOV_GATE_CMD and no GATE_CMD declared the
+        #     default bar runs and it is RED, so the fixture is one where a real bar decides the push.
+        #     The declaration is held out for this arm alone: since TOOL-cFencedWalk-2 an unset
+        #     GOV_GATE_CMD defaults to it, which arm 0c grades.
+        conf = os.path.join(fx.work, ".unattended.conf")
+        os.replace(conf, conf + ".held")
+        run(["git", "add", "-A"], cwd=fx.work)
+        run(["git", "commit", "-qm", "no declaration, for the control"], cwd=fx.work)
         rc, out, moved = fx.run_push(None)
         if moved or "DEFAULT BAR RAN - RED" not in out:
             print_fail("0 control — the default RED bar did not decide this fixture's pushes, so "
@@ -472,6 +478,16 @@ def main() -> int:
             print("FAIL (1 assertions)" if FAILURES else "PASS (1 assertions)")
             return 1 if FAILURES else 0
         check_end(fx, "bar", "default", "0b the run log records the default bar as `bar=default`")
+        # 0c — TOOL-cFencedWalk-2: the declaration back and still no GOV_GATE_CMD. The DECLARED bar
+        #      is the default now, so the GREEN tracked bar runs and lands where the RED runner blocked.
+        os.replace(conf + ".held", conf)
+        run(["git", "add", "-A"], cwd=fx.work)
+        run(["git", "commit", "-qm", "the declaration restored"], cwd=fx.work)
+        check_landed(fx, None,
+                     "GOV_GATE_CMD is unset, so the bar is the GATE_CMD .unattended.conf declares at",
+                     "0c with no GOV_GATE_CMD the declared GATE_CMD is the bar, and the hook says so")
+        check_end(fx, "bar_path", "scripts/unattended-bar.sh",
+                  "0d and the run log names the declared script it vetted as `bar_path`")
         # 1 — a tracked bar, no escape, is ACCEPTED. Without this the rest is an outage, not a gate.
         check_landed(fx, "bash scripts/unattended-bar.sh",
                      "bar: bash scripts/unattended-bar.sh",

@@ -3017,7 +3017,8 @@ check_attr_line "$a1out" "absent" "DEAD PROBE · R's argv file" "AC3 an argv fil
 check_attr_line "$a1out" "empty" "DEAD PROBE" "AC3 an empty L output with a non-zero exit"
 # AC14 — every classifier branch.
 check_attr_line "$a1out" "newrow" "OWN · no row in R's manifest" "AC14 a leg absent from R's manifest"
-check_attr_line "$a1out" "greenr" "OWN · green at R" "AC14 a leg green at R"
+check_attr_line "$a1out" "greenr" "OWN · green at R; the tracked tree differs from HEAD" \
+  "AC14 a leg green at R, from a tree whose staged edits no commit holds (TOOL-cFencedWalk-1 AC1)"
 check_attr_line "$a1out" "kill0" "INHERITED" "AC14 a bound-0 rc-137 kill falls through to rule 5"
 if [ "$HAVE_TIMEOUT" = 1 ]; then
   check_attr_line "$a1out" "timed" "CONTENDED · timed out after 2s; not re-run at R" "AC14 rc 124 under a positive bound"
@@ -3036,7 +3037,7 @@ _a1sha=$(git -C "$A1" rev-parse HEAD)
 _a1red=$(printf '%s\n' "$a1out" | grep -c '^GATE FAIL  ')
 if [ -f "${_a1rec}attribution" ]; then
   awk -F'\t' -v sha="$_a1sha" -v m="$_a1red" '
-    NF != 10 || $5 != sha || $2 !~ /^(OWN|INHERITED|MIXED|CONTENDED|DEAD PROBE)$/ || $9 != "block" { bad = 1 }
+    NF != 10 || $5 != sha || $2 !~ /^(OWN|INHERITED|ENVIRONMENT|MIXED|CONTENDED|DEAD PROBE)$/ || $9 != "block" { bad = 1 }
     END { exit (bad || NR != m) }' "${_a1rec}attribution" \
     || { echo "canary: attribution — AC3 the run record's attribution file is not one leg·verdict·inherited·own·R-sha·age·owner·owner-id·blocks·reason row per red leg, blocks reading block"; head -3 "${_a1rec}attribution" | sed 's/^/    /'; fail=1; }
 else
@@ -3075,6 +3076,63 @@ a3out=$(run_attr_bar "$A3" GATE_ATTRIBUTE=HEAD)
 n=$((n+1))
 printf '%s\n' "$a3out" | grep -qE '^attributed 0 of 1 red legs against [0-9a-f]{8} · DEAD PROBE 1 · verdict.blocks every-red, none handed · 1 blocking$' \
   || { echo "canary: attribution — AC3 a leg that cannot run at R did not read \`attributed 0 of 1 red legs\`"; printf '%s\n' "$a3out" | grep -E '^(GATE attr|attributed)' | sed 's/^/    /'; fail=1; }
+
+# TOOL-cFencedWalk-1 — THE CONTROL AT L'S OWN COMMIT. A leg green at R used to read OWN, which is
+# wrong where only content the commit does not hold reds it: R and the control both run in a clean
+# checkout. `env leg` reds while an ignored, untracked `junk/x` exists; `own leg` reds once `own/z`
+# is committed at L, so its control is red. The second leg also proves the worktree went back to R
+# after the first one's control: graded at L's commit instead of R, it would read INHERITED.
+build_env_fixture() { # dir -> sets ENV_R; L is one commit past R, with junk/x on disk
+  local d=$1
+  mkdir -p "$d/$KIT_REL" "$d/fe" "$d/fo"
+  cp "$KITDIR/run-gates.sh" "$KITDIR/lib-attribute.sh" "$KITDIR/lib-verdict.sh" "$KITDIR/gate-profiles.txt" "$d/$KIT_REL/" 2>/dev/null
+  cp "$KITDIR/gate-fingerprint.sh" "$d/$KIT_REL/" 2>/dev/null || true
+  ( cd "$d" && git init -q --template= -b main . && git config user.email a@t.invalid && git config user.name a \
+      && git config core.autocrlf false ) >/dev/null 2>&1
+  printf '#!/usr/bin/env bash\nif [ -e junk/x ]; then echo "FAIL junk"; exit 1; fi\nexit 0\n' > "$d/fe/u.sh"
+  printf '#!/usr/bin/env bash\nif [ -e own/z ]; then echo "FAIL own"; exit 1; fi\nexit 0\n' > "$d/fo/o.sh"
+  printf '[\n  {"name": "env leg", "argv": ["bash", "fe/u.sh"]},\n  {"name": "own leg", "argv": ["bash", "fo/o.sh"]}\n]\n' > "$d/$ATL"
+  printf 'junk/\n' > "$d/.gitignore"
+  ( cd "$d" && git add -A && git commit -qm R ) >/dev/null 2>&1
+  ENV_R=$(git -C "$d" rev-parse HEAD)
+  mkdir -p "$d/own" "$d/junk"; printf 'z\n' > "$d/own/z"
+  ( cd "$d" && git add -A && git commit -qm "L, past R" ) >/dev/null 2>&1
+  printf 'x\n' > "$d/junk/x"
+}
+AE="$AT/ae"; build_env_fixture "$AE"
+_ae_l=$(git -C "$AE" rev-parse HEAD)
+aeout=$(run_attr_bar "$AE" GATE_ATTRIBUTE="$ENV_R")
+check_attr_line "$aeout" "env leg" "ENVIRONMENT · green at R and at its own commit ${_ae_l:0:8} in a clean checkout" \
+  "TOOL-cFencedWalk-1 AC1 a red only an untracked file causes reads ENVIRONMENT"
+check_attr_line "$aeout" "own leg" "OWN · green at R and red at its own commit ${_ae_l:0:8}" \
+  "TOOL-cFencedWalk-1 AC1/AC2 a red the commit holds reads OWN, graded at R after the first leg's control"
+n=$((n+1))
+[[ $aeout == *'run-gates: a red leg green at R runs once more at its own commit, under its R ceiling'* ]] \
+  || { echo "canary: attribution — TOOL-cFencedWalk-8 AC4 the prologue does not print the control's cost"; fail=1; }
+n=$((n+1))
+[ "$(git -C "$AE" worktree list | grep -c .)" = 1 ] \
+  || { echo "canary: attribution — TOOL-cFencedWalk-1 AC2 the R worktree outlived a run whose control moved it"; fail=1; }
+aehout=$(run_attr_bar "$AE" GATE_ATTRIBUTE=HEAD)
+check_attr_line "$aehout" "env leg" "ENVIRONMENT · green at R and at its own commit" \
+  "TOOL-cFencedWalk-1 AC1 with R at HEAD the control still runs, on the branch"
+# TOOL-cFencedWalk-10 AC5 — THE OUTRUN WARNING COUNTS THE CONTROL. One red leg of a 1000 s ceiling under
+# a 1600 s wall: once it fits with 600 s to spare, twice it does not, so only the doubled sum warns.
+AO="$AT/ao"; build_env_fixture "$AO"
+printf '[\n  {"name": "env leg", "argv": ["bash", "fe/u.sh"], "ceiling": 1000}\n]\n' > "$AO/$ATL"
+( cd "$AO" && git add -A && git commit -qm "a ceiling" ) >/dev/null 2>&1
+aoout=$(run_attr_bar "$AO" GATE_ATTRIBUTE=HEAD GATE_WALL=1600)
+n=$((n+1))
+[[ $aoout == *'bound 1000s, the sum of their R ceilings — it can outrun the '* ]] \
+  || { echo "canary: attribution — TOOL-cFencedWalk-10 AC5 a wall between one and two times the bound printed no outrun warning"; grep -F 'attributing red legs' <<<"$aoout" | sed 's/^/    /'; fail=1; }
+# AC3 — only the ENVIRONMENT leg red, on a tree whose porcelain is empty (junk/ is ignored): under
+# own-only the inherited-green stamp is written and names it.
+( cd "$AE" && git rm -q own/z && git commit -qm "L drops own/z" ) >/dev/null 2>&1
+aesout=$(run_attr_bar "$AE" GATE_ATTRIBUTE=HEAD~1 GATE_VERDICT_BLOCKS=own-only)
+check_attr_line "$aesout" "env leg" "ENVIRONMENT" "TOOL-cFencedWalk-1 AC3 the lone red leg"
+n=$((n+1))
+{ [ -f "$AE/.git/gate-inherited-green" ] \
+    && [ "$(awk -F'\t' '$1=="legs"{print $2}' "$AE/.git/gate-inherited-green")" = "env leg" ]; } \
+  || { echo "canary: attribution — TOOL-cFencedWalk-1 AC3 an ENVIRONMENT-only red under own-only wrote no gate-inherited-green naming the leg"; printf '%s\n' "$aesout" | grep -E '^(GATE attr|run-gates: inherited)' | sed 's/^/    /'; fail=1; }
 
 # AC9 — THE TWO REDS THIS UNIT EXISTS TO CLOSE, replayed from the pairs their records MEASURED rather
 # than from the sentences that claimed them away. The leg reads `<offenders> <graded> <pin>` and reds
@@ -3174,7 +3232,7 @@ n=$((n+1))
 rm -rf "$AP"/.git/gate-run/*/
 add_cache_b "$AP"
 apout=$(run_attr_bar "$AP" GATE_ATTRIBUTE="$CF_A")
-check_attr_line "$apout" "branch only" "OWN · green at R" "TOOL-dEarlyRed-9 AC7 an entry whose run record is gone misses and the leg runs at R"
+check_attr_line "$apout" "branch only" "OWN · green at R and red at its own commit" "TOOL-dEarlyRed-9 AC7 an entry whose run record is gone misses and the leg runs at R; TOOL-cFencedWalk-1 its control runs on L's branch, so a leg green on any detached HEAD stays OWN"
 n=$((n+1))
 case "$apout" in
   *"R worktree"*) : ;;
@@ -3213,7 +3271,8 @@ check_attr_line "$CC_OUT" "two exits" "INHERITED" "TOOL-dEarlyRed-13 AC8 one out
 check_cache_wt "$CC_OUT" none "TOOL-dEarlyRed-13 AC8 ...answered from the cache"
 run_cache_case "$AT/ck" "cached ok" '0\n' '1\nbad\n'
 check_attr_line "$CC_OUT" "cached ok" "OWN · green at R, cached from run" "TOOL-dEarlyRed-13 AC8 a leg the bar at R kept green reads OWN from the cache"
-check_cache_wt "$CC_OUT" none "TOOL-dEarlyRed-13 AC8 ...with no R worktree"
+check_cache_wt "$CC_OUT" one "TOOL-cFencedWalk-1 ...and one worktree, the control's at its own commit"
+check_attr_line "$CC_OUT" "cached ok" "and red at its own commit" "TOOL-cFencedWalk-1 a cached green at R still takes the control"
 run_cache_case "$AT/cm" "cached mixed" '1\nx\ny\n' '1\nx\nz\n'
 check_attr_line "$CC_OUT" "cached mixed" "MIXED · inherited 1 · own 1" "TOOL-dEarlyRed-13 AC8 a cached MIXED counts the header-free bodies"
 check_attr_line "$CC_OUT" "cached mixed" "from R's cached run" "TOOL-dEarlyRed-13 AC8 ...and names the cached run"

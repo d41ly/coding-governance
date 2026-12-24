@@ -2,7 +2,8 @@
 
 **What it is.** A red bar names the legs that failed, never whose failure each one is. Attribution
 answers that against a base `R`, normally the landing base: for each red leg it says whether the red
-was already there at `R` (`INHERITED`), is yours (`OWN`), or both (`MIXED`). It changes no exit
+was already there at `R` (`INHERITED`), is yours (`OWN`), or both (`MIXED`), or comes from files
+your commit does not hold (`ENVIRONMENT`). It changes no exit
 code: a red bar stays red. The policy key `verdict.blocks` decides which of those reds blocks a
 landing.
 
@@ -42,8 +43,14 @@ The first rule that matches wins:
 3. **OWN**, when `R` has no row for the leg, its argv differs from `R`'s, or the diff touches its
    comparator: the files beside its script, and the root files the script names.
 4. **The cache**, for a leg whose row at `R` declares no `signature`. See the next section.
-5. **The run at `R`**: the leg runs again, alone, in a scratch worktree of `R`. Green there is OWN.
-   Red there is INHERITED when the two outputs are identical after normalising, or MIXED.
+5. **The run at `R`**: the leg runs again, alone, in a scratch worktree of `R`. Red there is
+   INHERITED when the two outputs are identical after normalising, or MIXED. Green there goes to
+   rule 6.
+6. **The control**, for a leg green at `R`: it runs once more at your own commit, on your branch, in
+   the same scratch worktree, cleaned. Red there is OWN. Green there is **ENVIRONMENT**: the commit is
+   fine, and something in your working folder that it does not hold makes the leg red, such as another
+   worktree parked inside the repository or a generated file. It lands wherever an INHERITED red
+   lands. With uncommitted changes to tracked files there is no control and the red stays OWN.
 
 ## What the cache answers
 
@@ -68,7 +75,7 @@ When the cache holds the leg at `R`:
 
 | At `R` | Verdict | Reason |
 |---|---|---|
-| green | OWN | `green at R, cached from run <run id>` |
+| green | OWN or ENVIRONMENT, by rule 6's control | `green at R, cached from run <run id> and …` |
 | red, no output at `R` | DEAD PROBE | `R's output normalises to nothing while it exits <rc>, cached from run <run id>` |
 | red, no output at L | DEAD PROBE | `L's output normalises to nothing while it exits <rc> (KF14)` |
 | red, same output | INHERITED | `byte-identical output at L and at R's cached run <run id>` |
@@ -79,7 +86,7 @@ A red entry is compared as the run at `R` compares it. The outputs are compared,
 and "no output" means output that is empty or only whitespace after normalising. A red with nothing
 to compare is a DEAD PROBE, never INHERITED, whether the cache answered or the run at `R` did.
 
-A verdict from the cache needs no scratch worktree. A leg that reads git history or the checkout
+A red answered from the cache needs no scratch worktree; a green one needs it for the control. A leg that reads git history or the checkout
 can answer differently in a detached worktree than it did on `R`'s branch, so a red cached at `R`
 is compared with the verdict `R`'s own bar measured. A leg with no entry is still re-run in the
 detached worktree. With `GATE_INHERITED_RED_MAX_AGE` set, an INHERITED verdict from the cache is aged
@@ -87,6 +94,8 @@ like any other, so the worktree is made for that probe.
 
 ## What it does not do
 
+- It does not name the file behind an ENVIRONMENT red. It shows only that the commit is green without
+  it. A leg that fails now and then can pass its one control run and read ENVIRONMENT.
 - It does not relax the forced OWN. The cache replaces the run at `R`, never rules 1 to 3.
 - It does not answer for a row with a `signature`. Such a leg is always re-run at `R`.
 - It does not check that the bar at `R` ran in your environment. A leg whose output differs in a way

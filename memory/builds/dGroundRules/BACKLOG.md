@@ -27,6 +27,7 @@
 - DEFERRED · TOOL-dGroundRules-13 · until TOOL-dGroundRules-6 · filed by dSafePassage after this spec run audited its specs; the build run re-grounds TOOL-dGroundRules-6, the minimal guard, against it before that unit's first pass, as the execution plan's build-run step re-grounds every spec against what landed
 - SEV · TOOL-dGroundRules-100 · HIGH · a held self-test is red on the default branch's daily job
 - KEEP · TOOL-dGroundRules-100 · filed by an unattended run for the owning build; outside this build's goal
+- SCOPE · TOOL-dGroundRules-100 · seen `tools/memory-recall/test_recall_floor.py`@e0f261ed run `python3 tools/memory-recall/test_recall_floor.py`
 - SEV · TOOL-dGroundRules-101 · HIGH · a held self-test is red on the default branch's daily job
 - KEEP · TOOL-dGroundRules-101 · filed by an unattended run for the owning build; outside this build's goal
 - SEV · TOOL-dGroundRules-102 · HIGH · a held self-test is red on the default branch's daily job

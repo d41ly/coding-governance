@@ -9,8 +9,9 @@
 #
 # WHAT IT DOES. It makes a detached scratch worktree of <sha> at `<common-dir>/gate-pm.<pid>`, runs
 # the bar that <sha> declares (`GOV_GATE_CMD` in `.githooks/gate-env.sh` as committed there, else
-# this kit's runner) with `GATE_FULL=1` through this kit's own `run-gates.sh --hold`, so it queues on
-# the host turnstile like any bar, and publishes: a RED pushes `<sha>:refs/gov/bar-red` when that ref
+# the `GATE_CMD` `.unattended.conf` declares there when it is not this kit's runner, else this kit's
+# runner: the pre-push hook's default, TOOL-cFencedWalk-2) with `GATE_FULL=1` through this kit's own
+# `run-gates.sh --hold`, so it queues on the host turnstile like any bar, and publishes: a RED pushes `<sha>:refs/gov/bar-red` when that ref
 # is absent or an ancestor of <sha>; a GREEN deletes the ref when it names <sha> or an ancestor of it.
 # Every push is leased on the sha it observed, so a ref that moved in between is a lost race, never
 # an overwrite. It keeps the last verdict in `<common-dir>/gate-post-merge` and copies the bar's run
@@ -26,7 +27,7 @@
 #
 # WHAT THIS DOES NOT CHECK: it grades the tree at `<sha>` alone, never the push that landed it; it
 # trusts this clone's remote-tracking ref for "landed"; it applies three keys of the gate-env file
-# and no other assignment in it; it retries nothing; and two runs racing on the ref are serialised by
+# and no other assignment in it, and `GATE_CMD` alone of `.unattended.conf`; it retries nothing; and two runs racing on the ref are serialised by
 # the lease, never ordered by when their shas landed, so a red that finishes after a descendant's
 # green is still published and binds until the next green that descends from it.
 set -u
@@ -179,6 +180,32 @@ git merge-base --is-ancestor "$SHA" "$PM_LANDED" 2>/dev/null \
   || write_refusal "${SHA:0:8} is not on $REMOTE/$RR_BRANCH as this clone last fetched it, so it has not landed"
 
 # ---- 3. the bar, read at <sha> and never sourced ---------------------------------------------------
+# >>> read_declared_gate_cmd -- canonical copy: .githooks/pre-push; the run-gates kit's post-merge.sh carries it byte-identical (gated)
+# read_declared_gate_cmd <conf text> — the GATE_CMD a `.unattended.conf` declares, PARSED and never
+# sourced (TOOL-cFencedWalk-7). Sets DG_CMD to the last `GATE_CMD=` value, empty when none is
+# declared, and returns 0; or sets DG_WHY naming the line and returns 1. The unattended driver SOURCES
+# this file, so a conf is admitted only where the two must agree (TOOL-cFencedWalk-10): every line that
+# is neither blank nor a comment is ONE column-0 assignment of a value sourcing reads literally, which is
+# a double-quoted string with no `$`, backtick, backslash or `"` inside, a single-quoted string, or one
+# unquoted word, then at most a comment. Whatever key a line sets, any other line refuses: an `if`, a
+# heredoc, a continuation or an `eval` can move GATE_CMD with no line this reader could tell it by.
+read_declared_gate_cmd() {
+  local line v re='^([A-Za-z_][A-Za-z0-9_]*)=("[^"$`\\]*"|'"'[^']*'"'|[A-Za-z0-9_./:,@%+=-]*)([[:space:]]+#.*|[[:space:]]*)$'
+  DG_CMD=""; DG_WHY=""
+  while IFS= read -r line || [ -n "$line" ]; do
+    line=${line%$'\r'}
+    [[ "$line" =~ ^[[:space:]]*(#|$) ]] && continue
+    if ! [[ "$line" =~ $re ]]; then
+      DG_WHY="a line of .unattended.conf is in a shape this reader does not apply: $line"; return 1
+    fi
+    [ "${BASH_REMATCH[1]}" = GATE_CMD ] || continue
+    v=${BASH_REMATCH[2]}
+    case "$v" in \"*|\'*) v=${v:1:${#v}-2} ;; esac
+    DG_CMD=$v
+  done <<< "$1"
+  return 0
+}
+# <<< read_declared_gate_cmd
 # read_policy_key is the hook's, byte for byte: the hook ships verbatim and sources no kit.
 read_policy_key() { # file text · key -> the LAST `<key>=` line's value, cleaned; nothing when none assigns it
   local line v="" hit=""
@@ -232,6 +259,17 @@ done <"$PM_ENV_FILE"
 rm -f "$PM_ENV_FILE"
 PM_DEFAULT_BAR="bash ${KIT_REL:+$KIT_REL/}run-gates.sh"
 BAR=$(read_policy_key "$PM_ENV" GOV_GATE_CMD)
+# THE DECLARED GATE_CMD IS THE DEFAULT, as at the pre-push hook (TOOL-cFencedWalk-2), read by the
+# hook's own parser, carried above byte-identical (TOOL-cFencedWalk-7): one reader, so the two cannot
+# choose different bars, and a shape it does not apply is a refusal on both sides.
+if [ -z "$BAR" ]; then
+  read_declared_gate_cmd "$(git show "$SHA:.unattended.conf" 2>/dev/null)" || write_refusal "$DG_WHY (at ${SHA:0:8})"
+  _v=$DG_CMD
+  if [ -n "$_v" ] && [ "$_v" != "$PM_DEFAULT_BAR" ]; then
+    BAR=$_v
+    echo "post-merge: bar — no GOV_GATE_CMD at ${SHA:0:8}, so the bar is the GATE_CMD .unattended.conf declares there: '$BAR'"
+  fi
+fi
 if [ -n "$BAR" ]; then
   check_bar_value "$BAR" "$SHA" || write_refusal "$PM_WHY"
 else

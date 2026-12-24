@@ -64,7 +64,9 @@ read the durable summary instead.
 section names classifies on the remote ref, the validated tree must be the pushed tip, and
 `--no-verify` bypasses. `GOV_GATE_CMD` may
 name only a script this repo tracks, unmodified, and it must also EQUAL the kit's own runner or the
-`GATE_CMD` a committed `.unattended.conf` declares at the pushed sha. Anything else is refused before a bar runs;
+`GATE_CMD` a committed `.unattended.conf` declares at the pushed sha. Anything else is refused before a bar runs.
+Unset, it defaults to that declared `GATE_CMD` when it is not the runner, and the push says so
+(`TOOL-cFencedWalk-2`); the hook parses the file and never sources it (`TOOL-cFencedWalk-7`).
 `GOV_GATE_CMD_TEST=1` is the one test escape, labelled `bar: STUB` and denied a lander marker
 (`TOOL-aRepatriatedFork-5`). The hook reads the default branch from the remote it is pushing to,
 refuses a dirty tree and a `HEAD` the bar moved, hands the bar `GATE_PUSH_BASE` from git's own ref

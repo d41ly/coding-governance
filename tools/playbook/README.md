@@ -539,4 +539,8 @@ first sentence of its docstring or header comment, cached per blob in the index,
 `memory.code-enrich` names, a slot of `code-purposes.tsv` keyed to the body hash by default, stale once the hash
 moves. `pending --brief` prints an agent's task over the definitions with none, `write <file>` is the slots' one
 writer, and the `code-purpose-pending` population, rendered by `--write` and joined both ways by `--check`, holds
-the definitions still without one. The user page is `help/code.md` in gov.
+the definitions still without one. A row the working list lacks, such as one a `merge=ours` merge dropped, is
+rendered with the values the compare base holds for its key, so a committed merge or `push-main.sh --prepare`
+re-dates no row nobody changed; only a key that base lacks takes HEAD's sha (TOOL-dHeldStamp-1). A render during a
+merge still in progress reads the fork point as its base and stamps HEAD's sha on a row main added after it
+(TOOL-dHeldStamp-2). The user page is `help/code.md` in gov.

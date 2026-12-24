@@ -14,6 +14,7 @@
 #   MIXED                        pass      block                block
 #   CONTENDED                    pass      block                block
 #   INHERITED                    pass      pass                 block
+#   ENVIRONMENT                  pass      pass                 block
 #   DEAD PROBE                   block     block                block
 #   no row, or an unknown class  block     block                block
 #
@@ -27,7 +28,7 @@ derive_red_blocks() { # value · class -> prints block or pass
   case "$v" in own-only|own-mixed-contended|every-red) ;; *) v=every-red ;; esac
   case "$v:$c" in
     every-red:*) echo block ;;
-    *:INHERITED) echo pass ;;
+    *:INHERITED|*:ENVIRONMENT) echo pass ;;   # ENVIRONMENT: the commit itself is green (TOOL-cFencedWalk-1)
     own-only:MIXED|own-only:CONTENDED) echo pass ;;
     *) echo block ;;
   esac

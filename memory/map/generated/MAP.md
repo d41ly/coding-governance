@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 204 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 205 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -451,6 +451,7 @@ Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `fixture-passes-by-finding-nothing.md` | baseline |
 | `fixture-plants-a-state-no-writer-makes.md` | memory-tree-hygiene |
 | `fixture-removes-the-path-under-test.md` | run-gates |
+| `fixture-value-equals-the-fallback-it-must-tell-apart.md` | playbook |
 | `floor-left-below-the-arms-it-guards.md` | run-gates-turnstile |
 | `fold-text-is-unreviewed-surface.md` | build-method |
 | `foreign-code-runs-on-the-ambient-credential.md` | build-method |

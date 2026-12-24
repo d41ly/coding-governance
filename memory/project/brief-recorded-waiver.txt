@@ -127,3 +127,5 @@ TOOL-dEarlyRed-12	1	3f56e650460088422d77b99ebcc239a14e67f822	widened:2026-12-19-
 TOOL-dEarlyRed-13	1	3f56e650460088422d77b99ebcc239a14e67f822	widened:2026-12-19-build-TOOL-dEarlyRed-8-widen-19
 TOOL-dEarlyVerdict-1	1	d2ccfd8882aa8093ea70debd022cd760ceb6492c	widened:2026-12-19-build-TOOL-dEarlyVerdict-1-widen-9
 TOOL-dWellOiledMachine-1019	1	1ed6a65b36b840c54ead89c64839c3ae529eaf04	widened:2026-12-20-build-TOOL-dWellOiledMachine-1019-widen-107
+TOOL-dOwnedPocket-1	1	88e364bb9d8c8defe8f90a2a2bb8f56874705568	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-2
+TOOL-dOwnedPocket-2	1	88e364bb9d8c8defe8f90a2a2bb8f56874705568	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-2

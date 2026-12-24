@@ -167,9 +167,17 @@ row per key, `<key fields> TAB <count> TAB <sha> TAB <disposition>`. Its home is
 than path-shaped, so the driver's ledger class recognises it by that header on all three sides and
 never by `%P`; headers that disagree are a whole-file conflict. Over a ledger every line that is
 neither blank nor `#` is a row, keyed by the header's key fields, every postcondition reads that row
-plane, and the audit line's census field reads `ledger-keyed`. Two rows meet by one rule: a key one
-side drained and the other left alone is removed, and a key both sides changed keeps the lower count
-with that side's sha and disposition; equal counts that differ otherwise conflict. A ledger's
+plane, and the audit line's census field reads `ledger-keyed`. A key one side drained and the other
+left alone is removed. A key both sides changed, or both added, differently merges by the reconcile
+rule `RECONCILE_RULES` in `merge-rows.py` maps the header's direction to (TOOL-dSummedRow-1). `sum`,
+for `shrink-only` and `declared-set`, writes `%A + %B - %O` into the fields of the side that moved
+the way the net change did, writes no row at zero, and conflicts on a net change of zero, a negative
+sum or a key absent from `%O`. `lower`, for `ceiling`, keeps the lower cap with its sha and
+disposition and conflicts where either side raised it or the counts tie. `conflict`, for
+`append-only`, conflicts. A direction the table lacks fails the merge closed as a whole-file
+conflict, and the audit line counts the keys a rule settled as `<n> reconciled by <rule>`, `none` off
+the ledger plane. A sum is exact only where the two sides' changes are disjoint; the ledger's own leg
+reds a wrong one at the bar. A ledger's
 attribute is one line beside the ones above, `<home> merge=rows`, which the unit that converts a
 population into a ledger adds; no second driver and no second `git config` line exist.
 
@@ -367,7 +375,7 @@ kit's `SERVES_ALIASES` is held to it.
 
 | Verb | What it does |
 |---|---|
-| `--check` | the `record-kinds` leg: every row's columns and their grammar, its readers against the roles, its `check` leg and its `source` both ways, the factory's `TYPED_RECORD_KINDS` joined to the rows both ways, every `fields` record outside the legacy ledger carrying its fields in order, each deviation's `Follow-through: gap <key>` resolved, the view byte for byte against a fresh read of the roles and items, the common git dir's entries each matched by a witness row's home, and the runlog kit's alias literal; one `view · <kind> · read by … · written by …` line per row |
+| `--check` | the `record-kinds` leg: every row's columns and their grammar, its readers against the roles, its `check` leg and its `source` both ways, the factory's `TYPED_RECORD_KINDS` joined to the rows both ways, every `fields` record outside the legacy ledger carrying its fields in order, each deviation's `Follow-through: gap <key>` resolved, the view byte for byte against a fresh read of the roles and items, the common git dir's entries each matched by a witness row's home or, where none matches, read as another branch's where a local branch's committed registry adds a matching home since its merge-base with HEAD (TOOL-dOwnedPocket-1), and the runlog kit's alias literal; one `view · <kind> · read by … · written by …` line per row |
 | `--write` | renders the `gen:record-kinds` region of `HYGIENE.template.md`, which `adopt-memory-tree.sh --render` carries into `<memory root>/HYGIENE.md` |
 | `--template <kind>` | prints the skeleton one `fields` row defines, the layout `build_records.py` writes |
 | `new <name> --tag record.<name> --writer <door> --check <leg> --home <glob> --layer <tag> --lifecycle <value> --purpose <text> (--reader <key>... \| --readers-none <reason>) (--field <Key>... \| --form fence --validator <module>:<function> \| --form generated)` | the factory: appends one conforming `fields` row, with `--form fence` a `fence` row naming its validator, or with `--form generated` a row carrying no field, which its writer's own check grades, its purpose `source = "owner"`, a typed kind's `source` the factory's `KINDS.<name>.required` and its `id-rule` the typed name, and re-renders the view, exit 2 writing nothing on a missing column or one outside its grammar, a `--field` on a `fence` or a `generated` row, a `--validator` on a `fields` or a `generated` row, or a validator that does not resolve |
@@ -397,8 +405,11 @@ gate's `record-kind-schema` class holds `<kind>.<field>` per field of every row,
 a vanished member; `journal.Serves`, which left with the rename, is named by a `[[retired]]` row of
 the govkit registry. What it does not check: whether a `writer` writes its kind, a field's value, a
 `header`, `rows` or `generated` row's records, which its `check` leg's owner grades, a pocket's
-contents, whether a `layer` tag is a row of the layer register, whether a derived purpose describes
-its node, and an ask closed only by a spec header's `closes`, which reads as open.
+contents, a pocket's row another branch has not committed, a detached HEAD's rows or a
+remote-tracking ref's, so that entry reds every branch until the row is committed, or which code writes
+a pocket, so an entry this branch writes and another branch adds a row for reads as that branch's,
+whether a `layer` tag is a row of the layer register, whether a derived purpose describes its node, and
+an ask closed only by a spec header's `closes`, which reads as open.
 
 ### The record door — `gov_record.py new <kind>` (TOOL-dTotalRecall-2)
 

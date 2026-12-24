@@ -60,7 +60,11 @@
 #   GOV_GATE_CMD=<cmd>        the merge bar, when it is not `run-gates.sh`. It must run a script this
 #                             repo tracks, unmodified in the working tree, at word 1 or after bash/sh,
 #                             AND equal the GATE_CMD `.unattended.conf` declares at the pushed sha; the
-#                             hook refuses anything else. An adopter's bar may read GATE_PUSH_BASE,
+#                             hook refuses anything else. UNSET, it defaults to that declared GATE_CMD
+#                             when one differs from the resolved runner, and the hook prints the line
+#                             saying so (TOOL-cFencedWalk-2). The hook PARSES that file and never
+#                             sources it: write the value double-quoted, single-quoted or as one bare
+#                             word (TOOL-cFencedWalk-7). An adopter's bar may read GATE_PUSH_BASE,
 #                             the remote's sha for the default branch before the push, which the hook
 #                             sets from git's own ref line and never inherits (TOOL-aRepatriatedFork-8
 #                             S5).

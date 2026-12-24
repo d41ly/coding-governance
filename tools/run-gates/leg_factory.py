@@ -992,7 +992,7 @@ def write_fixture(top):
         p = pathlib.Path(top, rel)
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(text.encode("utf-8"))
-    run_fixture_git(top, "init", "-q", "--template=")
+    run_fixture_git(top, "init", "-q", "--template=", "-b", "main")  # never the host's init.defaultBranch
 
 
 def run_fixture_git(top, *args):

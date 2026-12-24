@@ -17,7 +17,7 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 |---|---|---:|---|---|
 | [a-cmd-percent-var-in-a-bash-criterion-stays-literal](a-cmd-percent-var-in-a-bash-criterion-stays-literal.md) | class | 2 |  | a spec criterion spells a cmd.exe `%VAR%` inside a bash command, bash leaves it literal, and the probe reads a path or value nobody meant |
 | [a-folded-field-leaves-its-row-shape-docs-behind](a-folded-field-leaves-its-row-shape-docs-behind.md) | class | 4 |  | a review fold adds a key to a declared row shape in the code and its gate, and the spec body and the README that describe that shape keep the old key set |
-| [a-gate-that-walks-the-repo-root-reads-other-worktrees](a-gate-that-walks-the-repo-root-reads-other-worktrees.md) | class | 8 |  | a gate that lists its files by walking the disk from the repo root also reads every untracked worktree an adopter parks inside the tree, so it reds on files the commit does not hold, and an attribution re-run in a fresh worktree calls that red OWN |
+| [a-gate-that-walks-the-repo-root-reads-other-worktrees](a-gate-that-walks-the-repo-root-reads-other-worktrees.md) | class | 48 |  | a gate that lists its files by walking the disk from the repo root also reads every untracked worktree an adopter parks inside the tree, so it reds on files the commit does not hold, and an attribution re-run in a fresh worktree calls that red OWN |
 | [a-grep-for-a-word-is-a-presence-probe](a-grep-for-a-word-is-a-presence-probe.md) | class | 3 |  | a grep for a word over a source file proves the word is there, not that the code around it runs, so a comment or a dead block satisfies the criterion it was written to observe |
 | [a-helper-extraction-blinds-a-per-function-rule](a-helper-extraction-blinds-a-per-function-rule.md) | class | 3 |  | a source rule that pairs two facts on lines of ONE function goes blind when a refactor moves one half into a new helper, naming a correct function or exempting one that no longer holds the half |
 | [a-merge-of-the-default-branch-read-as-additions](a-merge-of-the-default-branch-read-as-additions.md) | class | 9 |  | a check that lists the files a range or a commit ADDS reads a merge of the default branch into a feature branch as adding every file the default branch gained, unless its git invocation is one of the shapes that cannot |
@@ -86,6 +86,7 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [fixture-passes-by-finding-nothing](fixture-passes-by-finding-nothing.md) | class | 6 | yes | a test arm whose fixture never triggers the rule passes, and proves nothing |
 | [fixture-plants-a-state-no-writer-makes](fixture-plants-a-state-no-writer-makes.md) | class | 9 |  | a fixture writes by hand the ref, file or row its reader reads, in a place no production writer fills, so the arm is green over a state no real tree reaches and the reader selects nothing there |
 | [fixture-removes-the-path-under-test](fixture-removes-the-path-under-test.md) | class | 1 |  | a fixture stabilised by DELETING a dependency stops the branch under test from executing, so both A/B arms run the other code twice and agree |
+| [fixture-value-equals-the-fallback-it-must-tell-apart](fixture-value-equals-the-fallback-it-must-tell-apart.md) | class | 3 |  | an arm that must tell a carried value from a fallback stages a row equal to the fallback in some promised field, so a carry that loses that field passes |
 | [floor-left-below-the-arms-it-guards](floor-left-below-the-arms-it-guards.md) | class | 4 |  | a suite's assertion floor not raised when arms land leaves those arms stranded, so deleting them keeps the suite green |
 | [fold-text-is-unreviewed-surface](fold-text-is-unreviewed-surface.md) | class | 8 |  | a review round's fixes are folded into fresh prose nobody has reviewed, and that prose is where the next round's findings are |
 | [foreign-code-runs-on-the-ambient-credential](foreign-code-runs-on-the-ambient-credential.md) | class | 14 |  | an unattended item runs code another repository authored, on the node's whole environment and ambient credential, so that repository's committers gain the node's rights |
@@ -220,6 +221,6 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [worktree-crlf-outside-the-gated-population](worktree-crlf-outside-the-gated-population.md) | class | 3 |  | a worktree checkout lands CRLF on eol-pinned files, no wiring gate sees it, and the reader that breaks is a consumer no gate byte-compares |
 | [zero-witness-over-an-unnamed-population](zero-witness-over-an-unnamed-population.md) | class | 5 |  | a scan whose zero is the witness names no population, so a skipped scan and a scan over less than the guarded boundary publishes both read as clean |
 
-204 record(s): 201 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
+205 record(s): 202 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
 
 <!-- END GENERATED -->

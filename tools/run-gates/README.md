@@ -1,6 +1,6 @@
 # run-gates kit
 
-`gov:kit run-gates@1.78` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
+`gov:kit run-gates@1.80` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
 `run-gates.sh` and asserted EQUAL by `<prefix>/check-kit-versions.sh`. Presence of a marker is not
 agreement between a marker and a constant, and this repo has twice had a half-bumped pair pass a
 presence-only check.
@@ -235,7 +235,7 @@ file that had one, byte-identically, under the markers `<prefix>/lib/resolve-pyt
 |---|---|
 | `run-gates.sh` | the runner. Legs run through a bounded pool, at the width `gate-profiles.txt` declares for the detected hardware; `GATE_JOBS` overrides the width alone |
 | `gate-profiles.txt` | the DECLARED knob table: rows of name, minimum cores, minimum RAM MB, knobs, most-capable-first with a zero-threshold catch-all last. `GATE_PROFILE=<row>` selects one by name and skips detection; `GATE_PROFILES=<path>` reads a different table, and an absent path falls back to the built-in formula — which is the rollback. `GATE_CORES` / `GATE_RAM_MB` replace the detected readings and bypass detection, and `GATE_CGROUP_ROOT` relocates the cgroup files the RAM chain reads |
-| `lib-attribute.sh` | the attribution's two shared halves, SOURCED and never run: the normaliser (`write_normaliser`) and the detached scratch worktree at a base (`add_scratch_worktree` / `remove_scratch_worktree`). The runner sources it only when `GATE_ATTRIBUTE` is set and a leg is red, and `run-selftests.sh` only under `--attribute`, so a copy of either runner without it still runs every other mode |
+| `lib-attribute.sh` | the attribution's three shared parts, SOURCED and never run: the normaliser (`write_normaliser`), the detached scratch worktree at a base (`add_scratch_worktree` / `remove_scratch_worktree`) and the comparator (`derive_comparator`), the file set that is a leg's own grader. The runner sources it only when `GATE_ATTRIBUTE` is set and a leg is red, `run-selftests.sh` only under `--attribute`, and `verdict_flow.py laps` only past its limit, so a copy of either runner without it still runs every other mode |
 | `attr_cache.py` | the attribution cache: `write` keeps each leg's verdict and redacted output a clean bar measured at its `HEAD` under `<common dir>/gate-attr-cache/`, and `read` answers an attributed bar's red leg from it before any re-run at `R`; a runner copied without it writes and reads nothing. See "The attribution cache" |
 | `lib-verdict.sh` | the block table, SOURCED and never run: `derive_red_blocks <value> <class>` prints `block` or `pass` for one attributed red under a `verdict.blocks` value. The runner sources it beside `lib-attribute.sh`, and it is in KF3's list; see "Which red blocks" |
 | `verdict_flow.py` | a red bar's reds routed (`route --run <run dir>`, the routing record) and the tester's judgment of an `attribute` route recorded (`judge`), see "Which red blocks"; and the selection record a bar holds legs by, written at R (`select --rev <R> --out <path>`) and re-derived there (`select --check --run <run dir> --rev <R>`, or `--selection <path>` for a per-tree verdict's rebuilt rows), see "Held by policy"; and a red bar's `flake` record with the holds it justifies (`flakes --run <run dir> --build <slug> --unit <id>`, and `flakes --check`), see "Which red blocks" |
@@ -732,10 +732,17 @@ and this script pays the one full bar afterwards, in place of the boundary's.
 
 It makes a detached scratch worktree of `<sha>` at `<common-dir>/gate-pm.<pid>`, reads the bar that
 `<sha>` declares (`GOV_GATE_CMD` in `.githooks/gate-env.sh` as committed there, never sourced, else
-`bash <kit>/run-gates.sh`) and runs it with `GATE_FULL=1` through this kit's own
+the `GATE_CMD` `.unattended.conf` declares there when it is not this kit's runner, the pre-push
+hook's default since `TOOL-cFencedWalk-2`, else `bash <kit>/run-gates.sh`) and runs it with `GATE_FULL=1` through this kit's own
 `run-gates.sh --hold`, so it queues on the host turnstile like any other bar. Only three keys of that
 file apply: `GOV_GATE_CMD`, `GATE_SELFTESTS` and `GOV_PYTHON`, and a line naming `GOV_GATE_CMD` in
-any other shape, such as `export GOV_GATE_CMD=…`, is a refusal. Every knob `PM_SCRUB` in
+any other shape, such as `export GOV_GATE_CMD=…`, is a refusal. The `.unattended.conf` declaration
+is read by the hook's own parser, `read_declared_gate_cmd`, carried here byte-identical and never
+sourcing the file (`TOOL-cFencedWalk-7`). Every line there that is neither blank nor a comment must be
+one plain `NAME=value` at column 0, the value double-quoted with no `$`, backtick or backslash inside,
+single-quoted, or one bare word. Any other line, whatever key it sets, refuses on both sides
+(`TOOL-cFencedWalk-10`). A conf that must compute a value names this kit's runner as `GOV_GATE_CMD` in
+`gate-env.sh`, the one bar that needs no declaration. Every knob `PM_SCRUB` in
 `post-merge.sh` lists is dropped and named on one `post-merge: not honoured from the environment:`
 line: the caller's `GIT_DIR` family, interpreter knobs, arm seams, the reuse modes, `GATE_RUN_ID`,
 `GATE_TURNSTILE_HOLDER`, and every knob the pre-push hook scrubs or clears for a bar, which the gov
@@ -1831,13 +1838,15 @@ red leg in manifest order, then a summary:
 GATE attr  <leg>  INHERITED · offenders <n> · at <R8> · passes
 GATE attr  <leg>  MIXED · inherited <i> · own <o> · at <R8> · blocks
 GATE attr  <leg>  OWN · <reason> · blocks
+GATE attr  <leg>  ENVIRONMENT · <reason> · passes
 GATE attr  <leg>  CONTENDED · timed out after <n>s; not re-run at R · blocks
 GATE attr  <leg>  DEAD PROBE · <reason> · blocks
 attributed <N> of <M> red legs against <R8>[ · DEAD PROBE <k>] · verdict.blocks <value>[, none handed] · <b> blocking[ · <c> from the cache]
 ```
 
 An INHERITED or MIXED line whose verdict the attribution cache answered adds `· from R's cached run
-<run id>` before its `passes` or `blocks`, and an OWN one reads `green at R, cached from run <run id>`.
+<run id>` before its `passes` or `blocks`, and an OWN one reads `green at R, cached from run <run id>`
+and then what the control found.
 
 The same rows land in the run record as `attribution`, TAB-separated: leg, verdict, inherited, own,
 the full `R` sha, age, owner sha8, owner id, blocks, reason — the reason LAST, the three age columns
@@ -1850,7 +1859,13 @@ names — a run that edited its grader cannot vouch for any verdict. **CONTENDED
 ceiling fired (124 under a positive bound, or 137 under one whose seconds reached it); it is not
 re-run. **OWN** when `R` has no row for the leg, its argv differs from `R`'s, the diff touches its
 COMPARATOR — every tracked file under the directory of a tracked file in its argv or in `R`'s
-`signature`, plus each tracked root-level file those files' bytes name — or it is green at `R`.
+`signature`, plus each tracked root-level file those files' bytes name — or it is green at `R` and
+the CONTROL does not clear it. The control runs the leg once more at L's own commit, on L's
+own branch where it has one, in the `R` worktree moved there and cleaned: green there too is
+**ENVIRONMENT**, a red only content the commit does not hold causes (an adopter's nested worktrees, a
+generated file), and it lands wherever an INHERITED red lands. It runs only when the tracked tree equals `HEAD`; a dirty one, a control red
+or past its ceiling stays OWN and says which. A comparator hit reads OWN before any control runs,
+which is the safe direction and deliberate.
 **DEAD PROBE** when `R` cannot answer, including an `R` run the whole-run wall cuts, or when the
 leg's own output at L normalises to nothing. Otherwise **INHERITED** or **MIXED**, by the rule below.
 
@@ -1880,7 +1895,8 @@ id found at `<common dir>/gate-run/<run>` or a linked worktree's `<common dir>/w
 never a path the entry spells; that record's `header` names the sha, `tree_clean yes` and the entry's
 `root`; its leg row at `index` holds the entry's status and rc; and its output copy, and a failed
 entry's `<key>.out`, hash to the entry's `digest`. Anything else, a version-1 entry without the two
-fields included, is a miss. So a planted entry alone no longer answers. `ok` reads OWN, `fail` is rule 5,
+fields included, is a miss. So a planted entry alone no longer answers. `ok` goes to rule 3's
+control, OWN or ENVIRONMENT (TOOL-cFencedWalk-1), `fail` is rule 5,
 guards included, over L's run-record output and the cached one (TOOL-dEarlyRed-8): each copy is read
 past its `# run-gates | leg NAME | exit RC` header line and normalised over its own bar's root, a
 cached body that normalises to nothing reads DEAD PROBE naming R's exit and the cached run, then an
@@ -1913,7 +1929,8 @@ durations and trailing whitespace, and nothing else: an unknown variation reads 
 WHAT IT DOES NOT CHECK: the comparator reads each grader's own directory and the root files its
 bytes name, so a module imported from ANOTHER directory, or a conf named only at run time, is outside
 it; an edit there that hides the run's own offender can read INHERITED. An untracked file is
-invisible to the diff. A repository at a very deep path on Windows may fail to make the worktree,
+invisible to the diff; the control shows the commit green without it and never names it. A leg that
+passes once in a clean checkout reads ENVIRONMENT and lands, flaky or not. A repository at a very deep path on Windows may fail to make the worktree,
 which reads every red DEAD PROBE rather than guessing.
 
 ### The age of an INHERITED red — `GATE_INHERITED_RED_MAX_AGE=<n>`
@@ -1944,6 +1961,7 @@ does `GATE_ATTRIBUTE`. Each attributed red's class is joined to `block` or `pass
 | MIXED | pass | block | block |
 | CONTENDED | pass | block | block |
 | INHERITED | pass | pass | block |
+| ENVIRONMENT | pass | pass | block |
 | DEAD PROBE | block | block | block |
 | no row, or an unknown class | block | block | block |
 
@@ -1955,8 +1973,8 @@ list, so a diff that edits the table reads every red OWN.
 `python verdict_flow.py route --run <run dir>` joins each red to one route by its class and writes the
 routing record `<run dir>/routing` (leg, class, blocks, route, judgment, next): a red whose same-tree
 re-run reads `ok` routes `flakes`, ahead of every other row; a passing red routes
-`ask`; a blocking OWN or MIXED red `attribute`, the tester's; CONTENDED `quiet-rerun`; DEAD PROBE, or a
-red the attribution omits, `probe-repair`; INHERITED `fix-unit`. The unattended driver's `gates-green`
+`ask`; a blocking OWN or MIXED red `attribute`, the tester's; CONTENDED `quiet-rerun`; DEAD PROBE, a
+blocking ENVIRONMENT, or a red the attribution omits, `probe-repair`; INHERITED `fix-unit`. The unattended driver's `gates-green`
 runs it on every red bar it reads. `verdict_flow.py judge --run <run dir> --leg <name> --judgment
 <word>` records the tester's `code-miss` or `spec-wrong` on an `attribute` row and fills `next` by
 `verdict.red-route`; it reads the judgments through the loop kit's `loop_lib.py items --tag`, the verb
@@ -1976,6 +1994,20 @@ it by its new class, `rerun red <class>`. Otherwise it prints `awaiting quiet ho
 within <h> h`, writing `rerun owner`. A state other than `waiting` is final and never re-run. The
 unattended driver runs it after `route` on every red bar it reads and files each `owner` line as a HIGH
 `contended red, no quiet host: leg <leg>` ask through `write_leg_ask`, once per leg while it is OPEN.
+
+THE LAP LIMIT (TOOL-dMendedMail-15). A lap is a red bar that only contention blocked: every blocking row
+routes `flakes` or `quiet-rerun`, and one at least is a flake or a quiet re-run in a final state. `python
+verdict_flow.py laps --rev <R> --records <memory root> [--held=<fact>]` counts the laps of one product state,
+the build's newest commit off R that is no merge and touches a path outside the memory root, against
+`flow.route-backs` read at R. It prints `laps  <n> of <limit>  <state>` and exits 0 where another bar may run,
+3 with one `spent  <leg>` line per leg of the last lap once the count passes the limit, and 2 where it
+cannot count. With `--run <run dir>` it prints the fact that bar leaves, `laps  fact <state> <n> <run
+id>@<base>/<restarts> · <leg> · <leg>`, or `laps  none`. `<base>` is the newest commit of the default branch
+that HEAD held. Past the limit the count restarts where the grader of every spent leg, its manifest row or
+the file set `derive_comparator` gives, changed between that base and today's, at most `flow.route-backs`
+times on one product state (TOOL-dMendedMail-16): `laps` then prints a count of 0, one `restart  <k> of
+<limit>  <leg>  <what changed>` line per leg, and exits 0. It stores nothing: the unattended driver keeps
+the fact in the run's `RUN.md`, so an attended push has no such limit.
 
 `python verdict_flow.py flakes --run <run dir> --build <slug> --unit <id>` is `test.flakes`
 (TOOL-dWitnessedBar-8), and acts as `verdict.flakes` reads: under `retry-only` it writes nothing; under

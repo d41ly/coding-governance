@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.155 -->
+<!-- gov:kit unattended@1.157 -->
 [memory/guides/UNATTENDED-STOPS.md · Level 3 · Binding for an unattended run that stops without finishing; yields to levels 0 to 2]
 # The unattended stop contract — HELD, the hold codes and the lease
 
@@ -111,8 +111,8 @@ of its own, each before any write:
 
 - **The attribution guard, on `owner-landing`.** The bar the record's `gates-run` fact names must
   read GREEN, on a clean tree that did not move, at HEAD or at a commit differing from HEAD in the
-  run-state file alone; otherwise every red leg must read INHERITED, the refusal an override of
-  `gates-green` meets at `--close`. An OWN red is the run's to fix.
+  run-state file alone; otherwise every red leg must read INHERITED or ENVIRONMENT, the
+  refusal an override of `gates-green` meets at `--close`. An OWN red is the run's to fix.
 - **An OPEN decision, under `owner-decision`.** A row withheld or legacy that no disposition record
   answers, or a pick the owner overruled, is the question the owner is handed. A record whose every
   decision row is picked or answered is refused, and the refusal tells the run to land.
@@ -708,25 +708,45 @@ pre-push hook reads, `.githooks/gate-env.sh` at R, so the two readers cannot dis
 
 **Which red blocks is the policy key `verdict.blocks`**, read at R by `policy.py get --rev`, by the
 driver and the hook alike, and handed to the bar. The runner writes each red's `blocks`, `block` or
-`pass`, by its class: `own-only` passes `MIXED`, `CONTENDED` and `INHERITED`; `own-mixed-contended`
-passes `INHERITED`; `every-red` passes none; `OWN` and `DEAD PROBE` block under every value. No
+`pass`, by its class: `own-only` passes `MIXED`, `CONTENDED`, `INHERITED` and `ENVIRONMENT`;
+`own-mixed-contended` passes `INHERITED` and `ENVIRONMENT`; `every-red` passes none; `OWN` and
+`DEAD PROBE` block under every value. ENVIRONMENT is a leg green at R and at the run's own commit in
+a clean checkout, so content no commit holds reds it. No
 policy kit reads the catalogue default `own-only`; a read that fails or answers outside the three
 reads `every-red`. The item announces which, and `verdict_flow.py route` writes each red's route
 beside the bar's attribution.
 
 - **Every red's `blocks` reads `pass`, at any age, on a bar whose verdict reads `tree_moved no`:**
-  MET, and the record gains `gates-inherited: <R8> <legs>`; the MET line names the legs read `aged`.
+  MET, and the record gains `gates-inherited: <R8> <legs>`, followed by ` · ENVIRONMENT <legs>` when
+  any leg read it; the MET line names the ENVIRONMENT legs and the legs read `aged`.
   The pre-push hook reads the same value at the same R and lands the push, printing the legs. An
   attended push lands over it too.
-- **Every red INHERITED and one blocking:** UNMET, printing
-  `hold · inherited-red · until probe gate · <legs> red at <R8>, INHERITED; verdict.blocks=<value>`.
+- **Every red INHERITED or ENVIRONMENT and one blocking:** UNMET, printing
+  `hold · inherited-red · until probe gate · <legs> red at <R8>, INHERITED; verdict.blocks=<value>`,
+  with the ENVIRONMENT legs named after `INHERITED` when any leg read it.
   Take that hold in this order: commit the staged records, push the branch, reap the keepalive, then
   `--hold` with that code, condition and reason and `--reaped`. It refuses a dirty tree otherwise.
 - **Any other blocking red, or a moved tree:** UNMET with the attribution lines. That red is the
   run's, and so is every red on a bar whose diff edited its own grader (KF3).
 
+**A red that contention alone blocked is counted, and the count ends.** Such a bar, blocked only by legs
+that flaked or found no quiet host, is a lap (`TOOL-dMendedMail-15`). After one the record holds
+`gate-laps: <state> <n> <run id>@<base>/<restarts> · <leg> · <leg>`, the state the build's newest product
+commit and the base the newest commit of the default branch that HEAD held. Before each bar the item runs
+the run-gates kit's `verdict_flow.py laps`, which reads the limit, `flow.route-backs`, at R and prints
+`laps  <n> of <limit>  <state>`, then one `restart  <k> of <limit>  <leg>  <what changed>` line per leg
+where a merged grader change restarted a spent count. Once the laps pass the limit no bar starts: the item
+is UNMET, names the legs and files one HIGH ask per leg, `contention laps spent: leg <leg>`. A count that
+does not read starts no bar either. A records commit or a merge prepared again leaves the count as it was.
+Past the limit these are the ways out: a commit on the run's branch outside the memory root, which starts a
+new count; a change on the default branch, merged in, to the grader of every leg named, which starts a new
+count at most `flow.route-backs` times; the owner raising `flow.route-backs` on the default branch; or the
+run's own abort. A leg's grader is its manifest row, the directory of a script it runs, and each root file
+that script names: a fix merged from the default branch outside them starts no new count.
+
 **Every red that passes gets an owner on the record, and its age escalates it.** Once `ASKS_CMD` is
-declared, the item files one ask per red reading `pass`, its text naming the class, in the closing build's `BACKLOG.md`: a `seen`
+declared, the item files one ask per red reading `pass`, an ENVIRONMENT one excepted because no commit at R
+owns it, its text naming the class, in the closing build's `BACKLOG.md`: a `seen`
 locator pinned at R with the leg's `run` command, an `accept` clause, a SEV HIGH row and a KEEP row,
 staged and read back through `ASKS_CMD`. An `aged` leg's ask is SEV BLOCKER instead, its text
 `inherited red: leg <leg> red at <R8>, older than the <n>-landing age bound`, and the memory tree's
@@ -752,7 +772,7 @@ that files nothing, and blank `HELD_CI_WORKFLOW` is DARK, announced, with no req
 
 **The two escape routes are backed or refused.** `--close --override gates-green` and
 `--abort --code gate-red-out-of-scope` are refused, numbered, unless the record the `gates-run` fact
-names reads every red leg INHERITED, on a bar whose header shows `head` equal to HEAD and
+names reads every red leg INHERITED or ENVIRONMENT, on a bar whose header shows `head` equal to HEAD and
 `tree_clean yes` and whose verdict shows `tree_moved no`. The refusal names the condition that
 failed, and the remedy is `gates-green` on HEAD first.
 

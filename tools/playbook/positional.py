@@ -158,10 +158,27 @@ def read_list(root, path) -> list[str] | None:
     return ["\t".join(key) for key in rows]
 
 
+def read_base_list(root, reg) -> dict:
+    """The rows of `reg`'s home at the compare base the seed-laundering leg grades against, each key to
+    its (count, values, ...) as the ledger factory reads them; {} where no base resolves, the base holds
+    no home, its rows do not parse, or a rename read fails."""
+    load_ledger()
+    import ratchet
+    try:
+        rows, _why = ratchet.read_base_rows(root, reg, *ratchet.LL.resolve_compare_base(root))
+    except ValueError:
+        return {}
+    return rows or {}
+
+
 def write_list(root, path, rows) -> None:
     """Write `rows`, each key's fields TAB-joined, through the factory's `write_rows` to the home of the
-    registration naming `path`: a row the list holds keeps its count, sha and disposition, a new one is
-    written with the count 1, HEAD's sha and `seeded`. With no registration naming it, refused, writing nothing."""
+    registration naming `path`: a row the list holds keeps its count, sha and disposition; a row the list
+    lacks takes the values the compare base holds for its key, the base the seed-laundering leg grades
+    against, so a row a merge dropped returns unchanged (TOOL-dHeldStamp-1); only a key the base lacks is
+    written with the count 1, HEAD's sha and `seeded`, and with no readable base every new key takes
+    HEAD's sha. The base is read once, and only when some key is not held. With no registration naming
+    it, refused, writing nothing."""
     LL, reg, population = read_list_registration(root, path)
     if reg is None:
         raise ti.TagError(f"no [[ledger]] registration names {pathlib.Path(path).name}, so the population "
@@ -172,12 +189,14 @@ def write_list(root, path, rows) -> None:
         if bad:
             raise ti.TagError(f"{reg.home} · population {reg.population} · {LL.render_malformed(bad[0])}")
     keys = sorted({tuple(r.split("\t", len(reg.fields) - 1)) for r in rows})
-    sha = None
+    sha, base = None, {}
     if any(k not in held for k in keys):
         sha, why = LL.read_head_sha(root)
         if not sha:
             raise ti.TagError(f"{reg.home}: {why}, so no sha can be stamped; nothing written")
-    LL.write_rows(root, reg, {k: held[k][:2] if k in held else (1, (sha, "seeded")) for k in keys})
+        base = read_base_list(root, reg)
+    LL.write_rows(root, reg, {k: held[k][:2] if k in held else base[k][:2] if k in base
+                              else (1, (sha, "seeded")) for k in keys})
 
 
 def load_converter():

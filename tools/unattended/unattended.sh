@@ -109,7 +109,7 @@ set -u
 if [ -n "${EPOCHREALTIME:-}" ]; then DRIVER_T0_US=${EPOCHREALTIME//[!0-9]/}
 else printf -v DRIVER_T0_US '%(%s)T' -1; DRIVER_T0_US="${DRIVER_T0_US}000000"; fi
 readonly DRIVER_T0_US
-KIT_UNATTENDED_VERSION=1.155 # gov:kit unattended@1.155 — kit identity; set HERE, never from .unattended.conf
+KIT_UNATTENDED_VERSION=1.157 # gov:kit unattended@1.157 — kit identity; set HERE, never from .unattended.conf
 
 # ------------------------------------------------------------------------------ the dereference pin
 # A sha is a NAME, and turning a name into bytes or into ancestry happens in the run's own object
@@ -3531,10 +3531,18 @@ check_mail_addressed() { # to · who -> 0 when <to> addresses <who>, 1 otherwise
 # content key, in that order, each absent one written `none`. No session and no time is a field, so a
 # post retried from the same session or a new one carries the id of the post it retries; two answers
 # to two messages carry two ids, and so do one notice to two recipients and one recipient's two keys.
-# An act, once dWellOiledMachine's Runtime mints one, is appended as the ninth field, after the
-# recipient and the content key (KICK-dKeptSession-51).
-derive_message_id() { # build · item · pass · kind · subject · answers · to · content-key -> the first 12 hex digits; rc 1 when git cannot hash
-  derive_gov_id "${1:-none}" "${2:-none}" "${3:-none}" "${4:-none}" "${5:-none}" "${6:-none}" "${7:-none}" "${8:-none}"
+# THE ACT (TOOL-dMendedMail-10) is the ninth field, after the recipient and the content key, read from
+# GOV_ACT, which the runtime kit's act.py exports to an act's process. Outside an act, GOV_ACT unset or
+# empty, no ninth field is hashed, so such a post keeps its eight-field id. A GOV_ACT outside act.py's
+# ACT_RE is refused on stderr, rc 2. So a retry is refused within one act, or outside every act; another
+# act saying the same is a new message. WHAT THIS DOES NOT CHECK: that the act named is live.
+derive_message_id() { # build · item · pass · kind · subject · answers · to · content-key -> the first 12 hex digits; rc 1 when git cannot hash, 2 when GOV_ACT is no act id
+  local LC_ALL=C act="${GOV_ACT:-}"
+  if [ -n "$act" ] && ! [[ $act =~ ^act-[0-9a-f]{12}$ ]]; then
+    printf 'mail — refused · GOV_ACT %q is no act id, act- and twelve lower-case hex digits\n' "${act:0:40}" >&2
+    return 2
+  fi
+  derive_gov_id "${1:-none}" "${2:-none}" "${3:-none}" "${4:-none}" "${5:-none}" "${6:-none}" "${7:-none}" "${8:-none}" ${act:+"$act"}
 }
 
 # A RETRIED POST (KICK-dKeptSession-22 S3): every ref this node's cache holds under
@@ -3643,9 +3651,12 @@ read_mail_kinds() { # -> 0 with one kind per line; 2 with the cause
 }
 
 # --mail post, ONE MESSAGE ON THIS SESSION'S OWN MAIL REF (KICK-dKeptSession-5 S5), in this order: the
-# switch (`mail — off`, exit 2, nothing read or written); the slug; the session and this node's fleet
-# tag, which name the ref; the kind, one of the loop kit's closed `[mail]` set as its `--mail-kinds`
-# prints it; the default (KICK-dKeptSession-24 S2), the tenth argument, absent from a `question` or a
+# switch (`mail — off`, exit 2, nothing read or written); the slug; the sender (TOOL-dMendedMail-9 S1),
+# the session, or with none, unset, empty or `absent`, this node where GOV_MAIL_SENDER is `node`, its
+# `from-session` and the ref's last segment then `absent`, any other sessionless post refused; and this
+# node's fleet tag, which with the sender names the ref; the kind, one of the loop kit's closed
+# `[mail]` set as its `--mail-kinds` prints it; the default (KICK-dKeptSession-24 S2),
+# the tenth argument, absent from a `question` or a
 # `confirm-request` refused and on any other kind `ack`; `check_mail_recipient`; the body and the
 # values, the default among them, built by `build_gov_message` and held to the record factory's field
 # shapes (§8 F7), so a disposal can never be refused by a line of the body; the deadline, the hours
@@ -3689,6 +3700,8 @@ write_mail_post() { # slug · to · kind · subject · item · pass · answers �
   MAIL_DUPLICATE=""
   [ "$RUN_CLAIMS" = on ] || { echo "mail — off"; return 2; }
   check_slug_shape "$slug" || { echo "mail — not written · the build is no build-folder name: $slug"; return 2; }
+  [ "$sid" != absent ] || sid=""
+  [ -n "$sid" ] || [ "${GOV_MAIL_SENDER:-}" != node ] || sid=absent
   [ -n "$sid" ] || { echo "mail — not written: no session id"; return 2; }
   tag=$(resolve_fleet_tag) || { echo "mail — not written: $tag"; return 2; }
   derive_mail_ref "$slug" "$tag" "$sid" >/dev/null || { echo "mail — not written: $MAIL_WHY"; return 2; }
@@ -11126,7 +11139,8 @@ verb_abort() { # slug · reason · code
     return 1
   fi
   # TOOL-dDerivedDocket-24 S7 - "the red is outside the mandate" is the same claim an override on
-  # `gates-green` makes, and it is backed by the same record or refused: every red leg INHERITED, on
+  # `gates-green` makes, and it is backed by the same record or refused: every red leg INHERITED or
+  # ENVIRONMENT, on
   # a bar that ran at HEAD over a clean tree that did not move.
   if [ "$code" = gate-red-out-of-scope ]; then
     check_inherited_override "$rel" "--abort --code gate-red-out-of-scope" || return 1
@@ -11289,7 +11303,7 @@ run_hold() { # slug · code · until · reason · reaped · unreachable · pendi
   fi
   # TOOL-dDeclaredLoop-17 S5 - THE RED ATTRIBUTION JOINED TO THE HOLD. `inherited-red` is a claim about
   # the bar, so the runner's attribution decides it and never the code the run types: the record the
-  # `gates-run` fact names must read every red leg INHERITED, under the `record-only` tie, because the
+  # `gates-run` fact names must read every red leg INHERITED or ENVIRONMENT, under the `record-only` tie, because the
   # hold line the close prints has the run commit its staged records before it holds.
   if [ "$code" = inherited-red ]; then
     check_inherited_override "$rel" "--hold --code inherited-red" record-only || return 1
@@ -14269,13 +14283,74 @@ run_verdict_route() { # run dir · slug
   return 0
 }
 
+# THE LAP LIMIT (TOOL-dMendedMail-15 S5). A bar red by contention alone, a flake or a contended leg, sends
+# nothing back to building, so nothing charged to the build ends its re-runs. The run-gates kit's
+# `verdict_flow.py laps` counts such bars on one product state, off the `gate-laps` fact, against
+# `flow.route-backs` read at R. This asks it before a bar starts: past the limit no bar starts, and each
+# leg of the last lap is filed as a HIGH ask through `write_leg_ask`, reused while one is OPEN. A count
+# that does not read starts no bar either, naming the refusal, since it is never a count of zero. With no
+# run-gates kit there is no routing record and so no lap, and the bar runs, announced. The verb restarts
+# a spent count itself, over a merged grader change, and its `restart` lines are printed with the rest.
+check_gate_laps() { # slug · run-state file · R -> 0 a bar may start, 1 none does, DOD_OUT saying why
+  local slug=$1 rel=$2 r=$3 py k out rc=0 line leg legs=""
+  if ! py=$(resolve_python 2>/dev/null) || [ -z "$py" ] \
+     || ! k=$(resolve_kit_dir "$py" run-gates verdict_flow.py "$KIT_DIR" 2>/dev/null) || [ -z "$k" ]; then
+    echo "unattended: gates-green — no run-gates kit holding verdict_flow.py resolves beside this kit, so no contention lap is counted and the bar runs"
+    return 0
+  fi
+  [ -f "$k/verdict_flow.py" ] || k="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$k"
+  fact "$rel" gate-laps >/dev/null
+  out=$("$py" "$k/verdict_flow.py" laps --rev "$r" --records "$M" --held="$_fact" 2>&1) || rc=$?
+  out=${out//$'\r'/}
+  [ -z "$out" ] || printf '%s\n' "$out" | sed 's/^/unattended: gates-green — /'
+  [ "$rc" != 0 ] || return 0
+  if [ "$rc" != 3 ]; then
+    DOD_OUT="no bar was started: verdict_flow.py laps exited $rc, so the contention laps of this run cannot be counted, and a count that does not read is not a count of zero: $out"
+    return 1
+  fi
+  while IFS= read -r line; do
+    case "$line" in "spent  "*) ;; *) continue ;; esac
+    leg=${line#spent  }; legs="$legs${legs:+ · }$leg"
+    write_leg_ask "$slug" "$leg" "contention laps spent: leg" \
+      "past flow.route-backs · ${out%%$'\n'*} · accept the leg is green on the merge bar, its flake or its contention fixed" \
+      HIGH "contention alone kept this leg from a green bar until the build's re-runs were spent" \
+      "filed by an unattended run whose merge bar no longer starts over this leg; outside this build's goal" || :
+  done <<<"$out"
+  DOD_OUT="no bar was started: contention alone blocked more bars on this product state than flow.route-backs allows: ${out%%$'\n'*}"
+  DOD_OUT="$DOD_OUT"$'\n'"  the last one was blocked by: $legs"
+  DOD_OUT="$DOD_OUT"$'\n'"  the ways out: a commit on the run's branch outside the memory root, which starts a new count;
+  a change on the default branch, merged in, to the grader of every leg named, which starts a new count
+  at most flow.route-backs times; the owner raising flow.route-backs on the default branch; or the run's own abort.
+  A leg's grader is its manifest row, the directory of a script it runs, and each root file that script
+  names: a fix merged from the default branch outside them starts no new count"
+  return 1
+}
+
+# THE LAP A RED BAR LEAVES (TOOL-dMendedMail-15 S5): the fact `laps --run` prints, stored and staged, since
+# the runner keeps only its newest run records. A bar that was no lap, or a read that fails, stores nothing.
+write_gate_laps() { # run-state file · R · run dir -> 0 always
+  local rel=$1 r=$2 d=$3 py k out
+  if ! py=$(resolve_python 2>/dev/null) || [ -z "$py" ] \
+     || ! k=$(resolve_kit_dir "$py" run-gates verdict_flow.py "$KIT_DIR" 2>/dev/null) || [ -z "$k" ]; then
+    return 0   # `run_verdict_route` has already named the kit that does not resolve
+  fi
+  [ -f "$k/verdict_flow.py" ] || k="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$k"
+  fact "$rel" gate-laps >/dev/null
+  out=$("$py" "$k/verdict_flow.py" laps --rev "$r" --records "$M" --held="$_fact" --run "$d" 2>&1) \
+    || { echo "unattended: gates-green — no contention lap is recorded: $out"; return 0; }
+  out=${out//$'\r'/}
+  echo "unattended: gates-green — $out"
+  case "$out" in "laps  fact "*) set_fact "$rel" gate-laps "${out#laps  fact }" && stage_or_fail "$rel" ;; esac
+  return 0
+}
+
 # THE RECORD OF ONE BAR, read by the decision table `gates-green` applies to a red exit. The first
 # matching row decides, in this order:
 #
 #   the verdict reads tree_moved yes                  moved   UNMET, naming the move
 #   no usable record (see below)                      none    UNMET exactly as before this unit
 #   every row's `blocks` reads pass, at any age        land    MET, a gates-inherited fact
-#   every red INHERITED, one reading block             hold    UNMET, the hold line
+#   every red INHERITED or ENVIRONMENT, one blocking   hold    UNMET, the hold line
 #   anything else                                      other   UNMET, the attribution lines
 #
 # A USABLE RECORD is a RED verdict with no wall breach and `tree_moved no`, beside an attribution
@@ -14284,11 +14359,13 @@ run_verdict_route() { # run dir · slug
 # `verdict.blocks` value this driver handed it (TOOL-dWitnessedBar-3 S5); anything but `pass` blocks.
 # THE AGE DECIDES NO ROW (TOOL-dUnstuckLanding-16 S3): an aged leg, and one whose age is unproven,
 # land like any other. GR_AGED names the legs whose age reads `aged` — never an unproven one, since
-# nothing proves it aged — for the BLOCKER escalation and the MET line.
-GR_STATE=none; GR_LEGS=""; GR_WHY=""; GR_AGED=""
-read_gates_record() { # run dir · policy -> GR_STATE, GR_LEGS and GR_AGED (comma-joined) and GR_WHY
+# nothing proves it aged — for the BLOCKER escalation and the MET line. GR_ENV names the ENVIRONMENT
+# legs, green at R and at their own commit in a clean checkout (TOOL-cFencedWalk-1), for the same line;
+# `write_inherited_asks` files none for them, because no commit at R owns one.
+GR_STATE=none; GR_LEGS=""; GR_WHY=""; GR_AGED=""; GR_ENV=""
+read_gates_record() { # run dir · policy -> GR_STATE, GR_LEGS, GR_AGED and GR_ENV (comma-joined) and GR_WHY
   local d=$1 pol=$2 v tm fl wb n=0 inh=0 pass=0 leg ver age blk
-  GR_STATE=none; GR_LEGS=""; GR_WHY=""; GR_AGED=""
+  GR_STATE=none; GR_LEGS=""; GR_WHY=""; GR_AGED=""; GR_ENV=""
   if [ -z "$d" ] || [ ! -f "$d/verdict" ]; then
     GR_WHY="the bar left no run record under the id this driver pinned"; return 0
   fi
@@ -14309,7 +14386,10 @@ read_gates_record() { # run dir · policy -> GR_STATE, GR_LEGS and GR_AGED (comm
     n=$((n + 1)); GR_LEGS="$GR_LEGS${GR_LEGS:+,}$leg"
     [ "$blk" = pass ] && pass=$((pass + 1))
     [ "$age" = aged ] && GR_AGED="$GR_AGED${GR_AGED:+,}$leg"
-    [ "$ver" = INHERITED ] && inh=$((inh + 1))
+    case "$ver" in
+      INHERITED)   inh=$((inh + 1)) ;;
+      ENVIRONMENT) inh=$((inh + 1)); GR_ENV="$GR_ENV${GR_ENV:+,}$leg" ;;
+    esac
   done < "$d/attribution"
   if [ "$n" = 0 ] || [ "$n" != "${fl:-}" ]; then
     GR_WHY="the attribution names $n red leg(s) and the verdict counts ${fl:-none} failed"; return 0
@@ -14317,7 +14397,7 @@ read_gates_record() { # run dir · policy -> GR_STATE, GR_LEGS and GR_AGED (comm
   if [ "$pass" = "$n" ]; then GR_STATE=land; return 0; fi
   if [ "$inh" = "$n" ]; then GR_STATE=hold; return 0; fi
   GR_STATE=other
-  GR_WHY="a red leg blocks under verdict.blocks ${pol:-every-red} and not every red is INHERITED, so this red is the run's to fix"
+  GR_WHY="a red leg blocks under verdict.blocks ${pol:-every-red} and not every red is INHERITED or ENVIRONMENT, so this red is the run's to fix"
   return 0
 }
 
@@ -14390,7 +14470,7 @@ print_gate_backstop() { # where the bound came from -> the line, from GB_SUM and
 }
 
 # ---- THE AUTO-FILE, DARK UNTIL `ASKS_CMD` IS DECLARED. S10.
-# Every INHERITED leg gets an OWNER ON THE RECORD: one ask in the build's own `BACKLOG.md`, a SEV row
+# Every leg that passes but an ENVIRONMENT one gets an OWNER ON THE RECORD: one ask in the build's own `BACKLOG.md`, a SEV row
 # and a KEEP row, in the grammar the memory-tree kit's parser reads. This driver is shell and has no
 # declared route to that kit's Python renderers, so it writes the rows in their grammar and has the
 # parser, reached through `ASKS_CMD` in call shape 1 with no `--at` (the rows are staged and exist at
@@ -14797,6 +14877,7 @@ write_inherited_asks() { # slug · R · run dir
   # has an owner on the record. Its text names the class, `inherited red` for an INHERITED one.
   while IFS=$'\t' read -r leg ver _ _ _ age own8 ownid blk _; do
     [ "$blk" = pass ] || continue
+    [ "$ver" != ENVIRONMENT ] || continue   # no commit at R owns it (TOOL-cFencedWalk-1)
     cls=${ver,,}
     # THE SEV OWED: BLOCKER for an aged leg, HIGH for every other one, an unproven age included.
     sev=HIGH; [ "$age" = aged ] && sev=BLOCKER
@@ -15264,7 +15345,7 @@ write_pin_ask() { # slug · R -> at most one line: the slot's state, or the ask 
 # ---- S7: THE TWO ESCAPE ROUTES, BACKED BY THE ATTRIBUTION OR REFUSED.
 # `--close --override gates-green` and `--abort --code gate-red-out-of-scope` are the two ways a run
 # can say "that red is not mine" without the bar agreeing. Both are refused unless the attribution
-# record the `gates-run` fact names reads EVERY red leg INHERITED, and it counts only when its header
+# record the `gates-run` fact names reads EVERY red leg INHERITED or ENVIRONMENT, and it counts only when its header
 # shows `head` equal to HEAD and `tree_clean yes` and its verdict shows `tree_moved no`. An override
 # runs no bar — the item is skipped — so the record is always an EARLIER one, and those three fields
 # are what tie it to the tree being closed: an all-INHERITED record from before the run committed its
@@ -15302,13 +15383,13 @@ check_inherited_override() { # run-state file · the verb as the refusal names i
       while IFS=$'\t' read -r leg ver _; do
         [ -n "$leg" ] || continue
         n=$((n + 1))
-        [ "$ver" = INHERITED ] || { why="its attribution reads $leg $ver"; break; }
+        case "$ver" in INHERITED|ENVIRONMENT) : ;; *) why="its attribution reads $leg $ver"; break ;; esac
       done < "$d/attribution"
       [ -n "$why" ] || [ "$n" -gt 0 ] || why="its attribution record names no red leg"
     fi
   fi
   [ -z "$why" ] && return 0
-  fail 83 "$verb is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED on the tree being closed, so gates-green must run on HEAD first; the condition that failed: $why"
+  fail 83 "$verb is refused unless the attribution record of the last gates-green bar reads every red leg INHERITED or ENVIRONMENT on the tree being closed, so gates-green must run on HEAD first; the condition that failed: $why"
   return 1
 }
 
@@ -15445,7 +15526,7 @@ write_gates_staged() { # the bar's run record dir · paths staged beside the rec
 # TOOL-dUnstuckLanding-13 S3 - THE ATTRIBUTION GUARD ON `owner-landing`. "Only the landing remains"
 # is a claim about the bar, so it is backed by the bar's own record: a GREEN verdict tied to this
 # tree is admitted here, and anything else - a red, an untied or dirty bar, no bar at all - goes to
-# `check_inherited_override`, whose fail 83 admits only an all-INHERITED red. An OWN red is the
+# `check_inherited_override`, whose fail 83 admits only a red whose every leg is INHERITED or ENVIRONMENT. An OWN red is the
 # run's to fix, never a finished landing waiting for an owner. WHAT IT DOES NOT BUY is what that function's header states: the run
 # writes both records under its own uid.
 check_handoff_bar() { # run-state file -> 0 when owner-landing is admitted; 1 after fail 83
@@ -16731,6 +16812,8 @@ dod_met() { # slug · run-state file · item · checker
               *) echo "unattended: gates-green — GATE_POST_MERGE at ${_gr:0:8} is '$GP_POST_MERGE', outside 'local ci', so it reads undeclared and the bar runs with GATE_FULL=1" ;;
             esac
           fi
+          # TOOL-dMendedMail-15 S5 - THE LAP LIMIT, asked once per close and never where no bar runs.
+          if [ "$_gtry" = 1 ] && [ "$_gdec" != covered ]; then check_gate_laps "$slug" "$rel" "$_gr" || return 1; fi
           RB_BOUND=$_gbound
           # shellcheck disable=SC2086
           # TOOL-dWitnessedBar-40 S2 - a `-` full base is an inherited green, which the runner cannot
@@ -16744,6 +16827,7 @@ dod_met() { # slug · run-state file · item · checker
           RB_BOUND=""
         else
           run_orphan_reap "$slug"
+          if [ "$_gtry" = 1 ]; then check_gate_laps "$slug" "$rel" "$_gr" || return 1; fi
           # BOUNDED. TOOL-aBoundedCeiling-6. $GATE_CMD is deliberately unquoted here, as it always
           # was: the project declares a command line, not a path.
           RB_BOUND=$_gbound
@@ -16853,7 +16937,7 @@ dod_met() { # slug · run-state file · item · checker
           # TOOL-dDerivedDocket-24 S6 - THE DECISION TABLE over this bar's own record;
           # `read_gates_record` states it, first matching row wins. Every red row reading `pass`, at
           # any age, is MET (TOOL-dWitnessedBar-3 S5, TOOL-dUnstuckLanding-16); every red INHERITED
-          # and one blocking is UNMET and prints the hold line the Skill acts on; anything else is
+          # or ENVIRONMENT and one blocking is UNMET and prints the hold line the Skill acts on; anything else is
           # UNMET with the attribution lines. The MET line names the aged legs, whose asks are BLOCKER.
           # TOOL-dWitnessedBar-3 S6 - every red bar read here is ROUTED first, its routing record
           # written beside the attribution, each route printed.
@@ -16890,9 +16974,10 @@ dod_met() { # slug · run-state file · item · checker
             land|hold|other)
               # S10 - an owner on the record for every red that passes, on every path whose record is usable.
               write_inherited_asks "$slug" "$_gr" "$_gdir"
+              _grenv=""; [ -z "$GR_ENV" ] || _grenv="ENVIRONMENT, green at its own commit in a clean checkout: $GR_ENV"
               if [ "$GR_STATE" = land ]; then
                 GG_RUN_FACT="$_gid ${_gh:0:8}"
-                GG_INH_FACT="${_gr:0:8} $GR_LEGS"
+                GG_INH_FACT="${_gr:0:8} $GR_LEGS${GR_ENV:+ · ENVIRONMENT $GR_ENV}"
                 write_gates_staged "$_gdir" "$WI_STAGED"
                 if [ -z "$GP_MAX_AGE" ]; then
                   _gesc="no age bound is declared, so no leg is aged and nothing is escalated"
@@ -16901,19 +16986,22 @@ dod_met() { # slug · run-state file · item · checker
                 else
                   _gesc="none aged past the ${GP_MAX_AGE}-landing age bound"
                 fi
-                DOD_OUT="gates-green MET over a red every row of which passes under verdict.blocks $GP_POLICY: $GR_LEGS red at ${_gr:0:8}; $_gesc"
+                DOD_OUT="gates-green MET over a red every row of which passes under verdict.blocks $GP_POLICY: $GR_LEGS red at ${_gr:0:8}${_grenv:+; $_grenv}; $_gesc"
                 check_red_fixes_seen "$slug" "$rel" || return 1
                 return 0
               fi
               if [ "$GR_STATE" = hold ]; then
                 # TOOL-dDeclaredLoop-17 S6: the hold's join reads this set, as the hand-off's does.
                 write_gates_staged "$_gdir" "$WI_STAGED"
-                _hold="$GR_LEGS red at ${_gr:0:8}, INHERITED; verdict.blocks=$GP_POLICY"
+                _hold="$GR_LEGS red at ${_gr:0:8}, INHERITED${_grenv:+ or $_grenv}; verdict.blocks=$GP_POLICY"
                 DOD_OUT="hold · inherited-red · until probe gate · $_hold"
                 [ -z "$GR_WHY" ] || DOD_OUT="$DOD_OUT"$'\n'"  $GR_WHY"
                 DOD_OUT="$DOD_OUT"$'\n'"  commit the staged records, push the branch, reap the keepalive, then: bash $DRIVER_ARGV0 --hold $slug --code inherited-red --until \"probe gate\" --reason \"$_hold\" --reaped <the keepalive id you deleted>"
                 DOD_OUT="$DOD_OUT"$'\n'"$_gout"
-              fi ;;
+              fi
+              # TOOL-dMendedMail-16 S1 - a hold is asked too: under `every-red` a flake may class INHERITED
+              # or ENVIRONMENT, and the verb alone decides what a lap is, so a real hold prints `laps  none`.
+              case "$GR_STATE" in other|hold) write_gate_laps "$rel" "$_gr" "$_gdir" ;; esac ;;
           esac ;;
       esac
       return 1 ;;

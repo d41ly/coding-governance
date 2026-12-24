@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.155 -->
+<!-- gov:kit unattended@1.157 -->
 [memory/guides/UNATTENDED-VERBS.md · Level 3 · Binding with the unattended protocol, the verbs a run calls; yields to levels 0 to 2]
 # Unattended runs — the verbs
 
@@ -730,7 +730,12 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   `refs/gov/mail/<slug>/<fleet tag>/<session>`, the slug the sender's build, so writers never
   contend: one commit per post on the
   ref's previous tip under the `gov-claim` identity, a session's first post parentless, written by
-  compare-and-swap. The kind is one of the loop kit's closed `[mail]` set, `confirm-request`,
+  compare-and-swap. A post with no session id, `CLAUDE_CODE_SESSION_ID` unset, empty or `absent`, is
+  refused unless `GOV_MAIL_SENDER` is exactly `node`, as the node tick declares it on each process it
+  starts that posts mail; the sender is then this node, the ref's last segment and the record's
+  `from-session` both `absent`, so in the `ref` column of `--mail read` a last segment `absent` is
+  the node's message and any other a session's, and a session id always wins (TOOL-dMendedMail-9).
+  The kind is one of the loop kit's closed `[mail]` set, `confirm-request`,
   `confirmed`, `changed`, `overlap`, `takeover`, `landed`, `question`, `answer`, `ack`, `intake`,
   `withdrawn` and `superseded`, as its `loop_lib.py --mail-kinds` prints them; the recipient is one
   of four forms, `build:<slug>`, `unit:<id>`, `node:<fleet tag>` or the bare word `project`. A
@@ -748,8 +753,12 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   remote is read. The id is `derive_message_id` called over eight fields in order: the build, the item's instance key, the
   pass, the kind, the subject, the id it answers, the recipient and the content key, each absent one
   `none`; no session and no time is a field, so a retried post carries the id of the post it retries
-  and is refused as a duplicate across the build's session refs. An act, once dWellOiledMachine's
-  Runtime mints one, joins as the ninth field, after the recipient and the content key. The record
+  and is refused as a duplicate across the build's session refs. Under an act, the act id in `GOV_ACT`,
+  which the runtime kit exports to an act's process, joins as the ninth field, after the content key;
+  with `GOV_ACT` unset or empty there is no ninth field. So a retry is refused only within one act, or
+  outside every act, and another act posting the same words posts a new message. A `GOV_ACT` that is not
+  `act-` and twelve lower-case hex digits is refused, `mail — refused · GOV_ACT <value> is no act id, …`
+  on stderr and exit 2, nothing written (TOOL-dMendedMail-10). The record
   is `gov-mail <slug>/<id>`, a blank line, the keys `id`, `build`, `from-tag`, `from-session`, `to`,
   `kind`, `item`, `pass`, `subject`, `answers`, `seq`, `after`, `content-key`, `deadline` and
   `default`, a blank line and the body; neither `deadline` nor `default` is a field of the id.
@@ -1040,7 +1049,7 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   because a job still firing into a held run re-dispatches its units at the next tick, and a
   process the slug's driver recorded still alive once its orphans are reaped. `--code inherited-red`
   is the red attribution's to decide, never the run's: it is refused, check 83, unless the attribution
-  record of the bar the `gates-run` fact names reads every red leg INHERITED on this tree, the
+  record of the bar the `gates-run` fact names reads every red leg INHERITED or ENVIRONMENT on this tree, the
   run-state file and the paths that close staged excepted, as `--handoff --code owner-landing` is. One
   exception to the published-tip clause: under `--code platform-unavailable`, and only when the
   remote does not ANSWER, it accepts the unpublished tip and records it as `hold-unpushed`. In the
@@ -1058,7 +1067,8 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   `owner`, so every refusal a hold makes applies and no durable restart is owed, and it is the only
   producer of the two hand-off codes, which `--hold` refuses. It adds the landing recipe as a
   `handoff` row the owner is shown, and `units-at-landing` and `asks-at-landing` as `--close` writes
-  them. `owner-landing` is refused over a bar that is not GREEN unless every red leg reads INHERITED;
+  them. `owner-landing` is refused over a bar that is not GREEN unless every red leg reads INHERITED
+  or ENVIRONMENT;
   `owner-decision` is refused, check 91, over a record whose every decision row is picked or answered: it
   needs one still OPEN, withheld or legacy, or a pick the owner overruled. The contract is `UNATTENDED-STOPS.md` §2 and §4.
   The recipe's last command is `--settle`, through this kit's own repo-relative path. After its
@@ -1713,10 +1723,10 @@ Read the run-state file before anything else (`UNATTENDED-STOPS.md` §8 and §9 
    each; it never refuses for them, and the staged asks ride the close's records commit.
 6. **A bar exiting 3, TREE MOVED, is re-run once by the item**; a second is unmet and yours to find.
 7. **An INHERITED red is not yours to override.** Under `land`, the kit default, an inherited-only
-   red is met at any age, and a leg older than the age bound has its ask filed BLOCKER; under a
+   red is met at any age, an ENVIRONMENT leg counting as inherited and getting no ask, and a leg older than the age bound has its ask filed BLOCKER; under a
    declared `park` the item prints the inherited-red hold, and the Skill's hold routing applies.
    `--override gates-green` and `--abort --code gate-red-out-of-scope` are refused unless every red
-   leg reads INHERITED at HEAD. You may instead ABSORB the red on
+   leg reads INHERITED or ENVIRONMENT at HEAD. You may instead ABSORB the red on
    `UNATTENDED-STOPS.md` §13's four conditions, in a commit of its own.
 8. **An override names its item and a reason, one pair per unmet item**:
    `--close <slug> --override <item> --reason "<why>"`, repeated. A `--override` without its own
@@ -1808,7 +1818,7 @@ and the one step left is the owner's: the landing itself, from a node that may n
 order only the owner sets, or an act that list withholds and the landing needs. `ABORTED` means
 DISCARD, and a run whose work then lands anyway leaves a record that contradicts git for good.
 `owner-landing` means nothing to decide, and is refused unless the last bar the record names reads
-GREEN on this tree or every red leg reads INHERITED: an OWN red is yours to fix. `owner-decision`
+GREEN on this tree or every red leg reads INHERITED or ENVIRONMENT: an OWN red is yours to fix. `owner-decision`
 means an open decision stands first, the withheld act the landing needs or a `policy` row holding the
 whole build, and it is refused over a record holding none open; a unit an open row holds is deferred
 and the rest landed instead. A hand-off is a hold with the condition fixed at `owner`, so everything

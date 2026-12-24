@@ -253,3 +253,10 @@ memory/builds/dLeanLanding/README.md	bound	1	c628af340e44f84a18b80628f8ebd7928d3
 memory/builds/dGradedGrowth/README.md	bound	1	af9ec99b4165adb15f567e8a5ca47de79630ed92	seeded
 memory/builds/dSettledFork/README.md	bound	1	b381b7bc843824bb423d0961a62014163709c9d0	seeded
 memory/builds/dLightToll/README.md	bound	1	5de5f342fef17ab851b9e309c4eb4b304af725ad	seeded
+memory/builds/dHeldStamp/README.md	bound	1	e1b1363c3fd852910f8268739c55d9301c556416	seeded
+memory/builds/dSummedRow/README.md	bound	1	e424d79c0863b9c7a3fa2fb87a9a1f449471ab4d	seeded
+memory/builds/dOwnedPocket/README.md	bound	1	f2236caf4556826f7fb86fa936693bb5442ce288	seeded
+memory/builds/cFencedWalk/README.md	bound	1	31a5a0f7477ed368564e784a9276dabd2d1e27f9	seeded
+memory/builds/dMendedMail/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
+memory/builds/dSettledAccounts/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
+memory/builds/dPinnedCorpus/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded

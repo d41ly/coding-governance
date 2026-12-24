@@ -836,8 +836,21 @@ _seed_sha=$(git rev-parse --verify --quiet HEAD 2>/dev/null) || _seed_sha=000000
 # scaffold silently — which is exactly what happened: this block landed unterminated, the script died
 # before rendering LIVE.md, and the adopter self-test caught it as a broken relative link rather than
 # as a dead scaffolder. The charter names this class; the fix is `|| true`, not a cleverer pipeline.
-_rc=$({ git ls-files 2>/dev/null || true; find . -type f -not -path './.git/*' 2>/dev/null | sed 's|^\./||' || true; } \
-      | sort -u | grep -E "^$M/builds/[^/]+/README\.md$" || true)
+#
+# ONE LISTING FEEDS BOTH SEEDS: every tracked path, then every file on disk, minus every path inside a
+# NESTED CHECKOUT, a directory below the root holding its own `.git` (a linked worktree's file or a
+# clone's directory). The disk half exists because the runbook scaffolds before the first commit;
+# without the cut it also lists every worktree an adopter parks inside its tree, and seeded rows for
+# another checkout's files (TOOL-cFencedWalk-3). The roots reach awk through the environment, never
+# `-v`, which would process the backslash escapes a path may carry.
+_nested=$(find . -mindepth 2 -name .git -prune 2>/dev/null | sed 's|^\./||; s|\.git$||' || true)
+# Print each tracked or on-disk path, sorted, none of them inside a nested checkout.
+read_tree_files() {
+  { git ls-files 2>/dev/null || true; find . -type f -not -path './.git/*' 2>/dev/null | sed 's|^\./||' || true; } \
+    | sort -u | NESTED="$_nested" awk 'BEGIN { c = split(ENVIRON["NESTED"], p, "\n") }
+        { for (i = 1; i <= c; i++) if (p[i] != "" && index($0, p[i]) == 1) next; print }'
+}
+_rc=$(read_tree_files | grep -E "^$M/builds/[^/]+/README\.md$" || true)
 _rn=$(printf '%s\n' "$_rc" | grep -c . || true)
 {
   render_ledger_header readme-contract
@@ -866,9 +879,8 @@ _rn=$(printf '%s\n' "$_rc" | grep -c . || true)
   # a tracked-only seed writes a header and nothing else — after which the adopter's first run reds
   # on carriers they never wrote. Fall back to the working tree, which is what actually exists at
   # scaffold time. This is the vacuous-selector-empty-population class, met inside the block whose
-  # own comment claims to prevent it.
-  { git ls-files 2>/dev/null; find . -type f -not -path './.git/*' 2>/dev/null | sed 's|^\./||'; } \
-    | sort -u | while IFS= read -r f; do
+  # own comment claims to prevent it. The listing is `read_tree_files`, above.
+  read_tree_files | while IFS= read -r f; do
     case "$f" in
       "$M"/*) continue ;;
       "$KIT_REL"/BUILD-METHOD.template.md) continue ;;

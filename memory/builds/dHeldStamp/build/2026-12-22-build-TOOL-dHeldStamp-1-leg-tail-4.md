@@ -1,0 +1,43 @@
+# TOOL-dHeldStamp-1 leg-tail 4 — tags (the resolver's checks) failed in run unattended-17979065214864419480-485454
+
+**Serves:** leg-tail TOOL-dHeldStamp-1
+
+- **Leg:** tags (the resolver's checks)
+- **Hash:** 880b3bdc3e46f72c0d2c2e90001e9bb169bf351d
+- **Run:** unattended-17979065214864419480-485454
+- **Sha:** ff3f7cd7c8a6f18fd94dd47092042c4560986c85
+- **Cause:** run:dHeldStamp
+
+```
+ol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/playbook/gov_tag.py@4c23162e:537 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/policy/check_policy.py@14bfeabb:5055 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/policy/check_policy.py@14bfeabb:5710 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/runlog/record.py@46a149e4:1208 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/runlog/record.py@46a149e4:1668 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/runtime/pick.py@bb051b3f:268 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/runtime/session_binding.py@9802512f:792 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/workflows/replay_scorer.py@5633e5eb:103 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/workflows/replay_scorer.py@5633e5eb:104 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/workflows/replay_scorer.py@5633e5eb:2457 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/workflows/replay_scorer.py@5633e5eb:2478 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/workflows/replay_scorer.py@5633e5eb:2479 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/workflows/replay_scorer.py@5633e5eb:2504 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/workflows/replay_scorer.py@5633e5eb:2511 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/workflows/replay_scorer.py@5633e5eb:2584 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/workflows/replay_scorer.py@5633e5eb:2593 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/workflows/replay_scorer.py@5633e5eb:2699 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/workflows/replay_scorer.py@5633e5eb:2745 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/workflows/review_replay.py@9b75a42f:205 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/workflows/review_replay.py@9b75a42f:258 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/workflows/tier2-review.js@8a49653a:2164 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/workflows/tier2-review.template.js@9dddcdce:2164 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/workflows/unattended-build.js@52cbd2fe:3734 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/workflows/unattended-build.js@52cbd2fe:3765 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/workflows/unattended-build.template.js@f7f90795:3734 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: positional · unlisted · memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md · tools/workflows/unattended-build.template.js@f7f90795:3765 · cite `path#symbol` or a blob-pinned line: positional.py pin memory/builds/dHeldStamp/build/2026-12-22-build-TOOL-dHeldStamp-1-leg-tail-2.md
+tags: slot point.instruction.name-check · searched-empty
+tags: 29 namespaces, 152913 tags, 153748 shape-graded, 438 citations graded, 0 unresolved, 0 retired-cited, 305 bare refs; 73 file names not graded; 9776 in build records not graded; 1074 paths outside Markdown not read; 0 blobs parsed, 0 extractor runs, 0 skipped as fresh
+tags: unarmed check (0 not graded)
+tags: RED · 53 red
+```

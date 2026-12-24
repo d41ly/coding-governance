@@ -423,6 +423,7 @@
       "fixture-passes-by-finding-nothing.md",
       "fixture-plants-a-state-no-writer-makes.md",
       "fixture-removes-the-path-under-test.md",
+      "fixture-value-equals-the-fallback-it-must-tell-apart.md",
       "floor-left-below-the-arms-it-guards.md",
       "fold-text-is-unreviewed-surface.md",
       "foreign-code-runs-on-the-ambient-credential.md",

@@ -916,6 +916,16 @@ case "$msg" in
   *) bad "27 'true' was accepted as the merge bar, got: ${msg:-<push SUCCEEDED with no bar at all>}" ;;
 esac
 
+# TOOL-cFencedWalk-7 AC4 — THE DEFAULT WAITS FOR THE RUNNER. This fixture resolves no kit runner, so with GOV_GATE_CMD unset the push must still be refused as "resolved
+#      nowhere", even though `.unattended.conf` declares a tracked bar. Compared with an empty runner,
+#      any declaration reads as "another bar", which is how the default used to skip that refusal.
+git commit -q --allow-empty -m c-unresolved >/dev/null 2>&1
+msg=$( ( unset GOV_GATE_CMD_TEST GOV_GATE_CMD; git push -q origin main 2>&1 1>/dev/null ) )
+case "$msg" in
+  *"the default bar is this tree's kit runner, and"*"resolved nowhere"*) ok "cFencedWalk-7 AC4 with the runner unresolved the declared default is not taken, and the push is refused" ;;
+  *) bad "cFencedWalk-7 AC4 an unresolved runner must still refuse with GOV_GATE_CMD unset, got: ${msg:-<push SUCCEEDED>}" ;;
+esac
+
 # 28 — the escape DECLARES ITSELF. Under GOV_GATE_CMD_TEST the untracked stub is let through, and
 #      the decision line says so. A silent waiver would be the defect wearing a test's name.
 line=$(decide)
@@ -1752,6 +1762,13 @@ case "$_o" in
   *"verdict.blocks at ${IR_R:0:8} reads own-only"*"every red passes — landing under verdict.blocks own-only: x"*"rc=0")
     ok "IR TOOL-dWitnessedBar-3 AC4 a MIXED leg lands under the own-only read at R" ;;
   *) bad "IR TOOL-dWitnessedBar-3 AC4 a MIXED leg must land under the own-only read at R, got: $_o" ;;
+esac
+
+# TOOL-cFencedWalk-1 AC4: an ENVIRONMENT row lands where an INHERITED one does, and says so first.
+_o=$(run_ir_push IR_VERDICT=ENVIRONMENT)
+case "$_o" in
+  *"pre-push: ENVIRONMENT legs are green at R and at the pushed commit"*": x"*"every red passes — landing under verdict.blocks "*": x"*"rc=0") ok "IR cFencedWalk-1 AC4 an ENVIRONMENT leg lands, named first" ;;
+  *) bad "IR cFencedWalk-1 AC4 an ENVIRONMENT leg must land, named, got: $_o" ;;
 esac
 
 # AC15: the same inherited-only record on a bar whose verdict reads tree_moved yes is blocked, naming it.
@@ -2738,7 +2755,6 @@ BGSTUB
   printf '#!/usr/bin/env bash\nexport GATE_LEGS="$(git rev-parse --git-dir)/wrap-legs.json"\nexec bash %s "$@"\n' \
     "$KIT_REL/$RUN_GATES/run-gates.sh" > wrap-bar.sh
   printf '#!/usr/bin/env bash\nexec bash %s "$@"\n' "$KIT_REL/$RUN_GATES/run-gates.sh" > other-bar.sh
-  printf 'GATE_CMD="bash wrap-bar.sh"\n' > .unattended.conf
   printf 'GOV_KITROOT=%s\nGATE_DOC_PATHS="notes/"\n%b' "$KIT_REL" "${3:-}" > .githooks/gate-env.sh
   printf 'a\n' > notes/a.md; printf 'x\n' > src/x.sh; printf '* text eol=lf\n' > .gitattributes
   git add -A >/dev/null 2>&1; git commit -q -m init; git branch -M main
@@ -2777,6 +2793,124 @@ write_bg_stamp() { # sha -> a runner gate-full-green with a reproducible fingerp
     "$KIT_REL/gate-legs.json" > "$bg_gd/gate-full-green"
 }
 BG_RUNNER="bash $KIT_REL/$RUN_GATES/run-gates.sh"; BG_WRAP="bash wrap-bar.sh"
+
+# TOOL-cFencedWalk-2 AC2 — AN UNSET GOV_GATE_CMD RUNS THE DECLARED GATE_CMD, in a fixture whose runner
+# resolves. The declared bar is tracked and RED, so a push that ran the runner would not print its text;
+# a declaration naming an untracked script is refused, since the default is vetted as a set value is.
+FX_TEMPLATE=1 build_bg_fixture fw2 || bad "BG could not build its fixture"
+printf '#!/usr/bin/env bash\necho "DECLARED RED BAR RAN"; exit 1\n' > red-bar.sh; printf 'GATE_CMD="bash red-bar.sh"\n' > .unattended.conf
+git add -A >/dev/null 2>&1; git commit -qm "a tracked red bar" >/dev/null 2>&1
+run_bg_push
+case "$BG_RC|$BG_OUT" in
+  0\|*) bad "cFencedWalk-2 AC2 a push with GOV_GATE_CMD unset landed over a declared RED bar: $BG_OUT" ;;
+  *"pre-push: bar — GOV_GATE_CMD is unset, so the bar is the GATE_CMD .unattended.conf declares at"*"DECLARED RED BAR RAN"*) ok "cFencedWalk-2 AC2 an unset GOV_GATE_CMD runs the declared bar, and says so" ;;
+  *) bad "cFencedWalk-2 AC2 expected the declared RED bar to run and be named, got rc $BG_RC: $BG_OUT" ;;
+esac
+printf 'GATE_CMD="bash %s"\n' "$green" > .unattended.conf
+git add -A >/dev/null 2>&1; git commit -qm "declare an untracked bar" >/dev/null 2>&1
+run_bg_push
+case "$BG_RC|$BG_OUT" in
+  0\|*) bad "cFencedWalk-2 AC2 a declared untracked bar landed: $BG_OUT" ;;
+  *"does not track"*) ok "cFencedWalk-2 AC2 a declared untracked bar is refused as a default too" ;;
+  *) bad "cFencedWalk-2 AC2 a declared untracked bar must be refused naming it, got: $BG_OUT" ;;
+esac
+# TOOL-cFencedWalk-7 AC1 — THE DECLARATION IS PARSED, NEVER SOURCED. A commit that is NOT checked out
+# declares its bar on a line that would touch a sentinel if evaluated; pushed with GOV_GATE_CMD unset,
+# it is refused and the sentinel never appears. The hook at 512c937f evals that line first and only
+# then refuses the push. An unquoted declaration is refused as a shape the parser does not apply.
+_fw7_s="$BG_D/fw7-sentinel"; rm -f "$_fw7_s"
+git checkout -q -b fw7-side
+printf 'GATE_CMD="bash red-bar.sh"; touch "%s"\n' "$_fw7_s" > .unattended.conf
+git add -A >/dev/null 2>&1; git commit -qm "a conf that runs shell when sourced" >/dev/null 2>&1
+_fw7_c=$(git rev-parse HEAD); git checkout -q main
+_fw7_r=$(git ls-remote origin refs/heads/main | cut -f1); touch "$bg_gd/push-main-active"
+BG_OUT=$(env -u GOV_GATE_CMD_TEST -u GOV_GATE_CMD -u GATE_RUN_ID GATE_SELFTESTS= BG_MARK="$BG_MARK" \
+  bash "$BG_D/hooks/pre-push" origin "$BG_D/remote.git" <<<"refs/heads/fw7-side $_fw7_c refs/heads/main $_fw7_r" 2>&1); BG_RC=$?
+case "$BG_RC|$([ -e "$_fw7_s" ] && echo touched)|$BG_OUT" in
+  0\|*) bad "cFencedWalk-7 AC1 a push of a commit that is not checked out landed: $BG_OUT" ;;
+  *"|touched|"*) bad "cFencedWalk-7 AC1 the hook RAN the pushed commit's .unattended.conf: the sentinel exists" ;;
+  *"is in a shape this reader does not apply"*) ok "cFencedWalk-7 AC1 a sourcing-only conf line is refused by shape and never run" ;;
+  *) bad "cFencedWalk-7 AC1 expected a shape refusal and no sentinel, got rc $BG_RC: $BG_OUT" ;;
+esac
+printf 'GATE_CMD=bash red-bar.sh\n' > .unattended.conf
+git add -A >/dev/null 2>&1; git commit -qm "an unquoted declaration" >/dev/null 2>&1
+run_bg_push
+case "$BG_RC|$BG_OUT" in
+  0\|*) bad "cFencedWalk-7 AC1 an unquoted declaration landed: $BG_OUT" ;;
+  *"is in a shape this reader does not apply: GATE_CMD=bash red-bar.sh"*) ok "cFencedWalk-7 AC1 an unquoted GATE_CMD is refused by shape" ;;
+  *) bad "cFencedWalk-7 AC1 an unquoted GATE_CMD must be refused naming its line, got rc $BG_RC: $BG_OUT" ;;
+esac
+# TOOL-cFencedWalk-7 AC2 — ONE PARSER, AND IT READS WHAT SOURCING READS. The marked regions of the hook
+# and post-merge.sh are byte-identical, and over a corpus every admitted line gives the value a sourcing
+# subshell gives; only admitted lines are sourced, so no refused payload runs here.
+_fw7_h=$(sed -n '/^# >>> read_declared_gate_cmd/,/^# <<< read_declared_gate_cmd/p' "$SRC/.githooks/pre-push")
+_fw7_p=$(sed -n '/^# >>> read_declared_gate_cmd/,/^# <<< read_declared_gate_cmd/p' "$SRC/$RUN_GATES_DIR/post-merge.sh")
+if [ -n "$_fw7_h" ] && [ "$_fw7_h" = "$_fw7_p" ]; then ok "cFencedWalk-7 AC2 the hook and post-merge carry one parser, byte-identical"
+else bad "cFencedWalk-7 AC2 the parser regions of the hook and post-merge.sh differ, or one is missing"; fi
+_fw7_bad=""
+while IFS='|' read -r _w _l; do
+  [ -n "$_w" ] || continue
+  if ( eval "$_fw7_h"; read_declared_gate_cmd "$_l" ) >/dev/null 2>&1; then _g=admit; else _g=refuse; fi
+  [ "$_g" = "$_w" ] || { _fw7_bad="$_fw7_bad [$_l wanted $_w]"; continue; }
+  [ "$_g" = admit ] || continue
+  _pv=$( eval "$_fw7_h"; read_declared_gate_cmd "$_l"; printf '%s' "$DG_CMD" )
+  _sv=$( unset GATE_CMD; eval "$_l" >/dev/null 2>&1 </dev/null; printf '%s' "${GATE_CMD-}" )
+  [ "$_pv" = "$_sv" ] || _fw7_bad="$_fw7_bad [$_l parser '$_pv' source '$_sv']"
+done <<'FW7CORPUS'
+admit|GATE_CMD="bash scripts/run-gates.sh"
+admit|GATE_CMD="bash scripts/unattended-bar.sh"   # the bar
+admit|GATE_CMD='bash x.sh'
+admit|GATE_CMD=
+admit|GATE_CMD=scripts/gate.sh
+admit|# GATE_CMD=bash evil.sh
+admit|LANDER="bash scripts/land.sh"
+refuse|GATE_CMD=bash scripts/bar.sh
+refuse|GATE_CMD= "bash bar.sh"
+refuse|GATE_CMD="bash $(echo x) x.sh"
+refuse|GATE_CMD="bash ${X:-x.sh}"
+refuse|export GATE_CMD="bash x.sh"
+refuse|  GATE_CMD="bash x.sh"
+refuse|. ./gate.conf
+refuse|source gate.conf
+refuse|GATE_CMD="bash x.sh"; echo x
+refuse|printf -v GATE_CMD %s x.sh
+refuse|_k=GATE_ eval "${_k}CMD=x.sh"
+refuse|builtin source gate.conf
+refuse|OTHER=a GATE_CMD=x.sh
+admit|OTHER='a b' # GATE_CMD=x.sh
+admit|GATE_CMD="bash x.sh #not a comment"
+FW7CORPUS
+[ -z "$_fw7_bad" ] && ok "cFencedWalk-7 AC2 over the corpus the parser admits only what sourcing reads identically" \
+  || bad "cFencedWalk-7 AC2 the parser and sourcing disagree:$_fw7_bad"
+# TOOL-cFencedWalk-10 AC1 — WHOLE CONFS, since a line-by-line corpus cannot see a split that spans lines.
+# In each the parser of a4fa0146 read one bar and sourcing another. AC2 — and the two
+# real confs, this repository's and the shipped example, are admitted with their declaration.
+_fw10_bad=""; _fw10_n=0
+for _l in $'if false; then\nGATE_CMD="bash a.sh"\nfi' $': <<\'X\'\nGATE_CMD=a.sh\nX' $'echo \\\nGATE_CMD=a.sh' \
+          $'GATE_CMD="bash a.sh"\nif [ -n "${FW10_CI:-}" ]; then\nGATE_CMD="bash b.sh"\nfi' \
+          $'GATE_CMD="bash a.sh"\neval "GATE""_CMD=b.sh"' $'X="\nGATE_CMD=a.sh\n"'; do
+  _fw10_n=$((_fw10_n + 1))
+  ( eval "$_fw7_h"; read_declared_gate_cmd "$_l" ) >/dev/null 2>&1 && _fw10_bad="$_fw10_bad [conf $_fw10_n admitted]"
+done
+for _l in .unattended.conf "$(git -C "$SRC" ls-files '*.unattended.conf.example' | head -1)"; do
+  [ -f "$SRC/$_l" ] || continue
+  _pv=$( eval "$_fw7_h"; read_declared_gate_cmd "$(<"$SRC/$_l")" || printf 'refused: %s' "$DG_WHY"; printf '%s' "$DG_CMD" )
+  _sv=$(sed -n 's/^GATE_CMD="\(.*\)"$/\1/p' "$SRC/$_l")
+  [ -n "$_sv" ] && [ "$_pv" = "$_sv" ] || _fw10_bad="$_fw10_bad [$_l parser '$_pv' declared '$_sv']"
+done
+[ -z "$_fw10_bad" ] && ok "cFencedWalk-10 AC1/AC2 $_fw10_n confs whose lines move GATE_CMD out of sight refuse, and the real ones are read" \
+  || bad "cFencedWalk-10 AC1/AC2 whole confs:$_fw10_bad"
+# TOOL-cFencedWalk-10 AC3 — A CONF THAT DECLARES THE KIT'S OWN RUNNER, this repository's shape and the
+# shipped example's, leaves the runner the DEFAULT bar: it runs, and the hook names no declared bar.
+printf 'GATE_CMD="%s"\n' "$BG_RUNNER" > .unattended.conf
+git add -A >/dev/null 2>&1; git commit -qm "declare the runner itself" >/dev/null 2>&1
+: > "$BG_MARK"; run_bg_push
+case "$BG_RC|$(read_bg_marks)|$BG_OUT" in
+  *"so the bar is the GATE_CMD"*) bad "cFencedWalk-10 AC3 a conf naming the runner was read as another bar: $BG_OUT" ;;
+  "0|1|"*) ok "cFencedWalk-10 AC3 a conf naming the runner leaves it the default bar" ;;
+  *) bad "cFencedWalk-10 AC3 expected the runner to run once and land, got rc $BG_RC, $(read_bg_marks) run(s): $BG_OUT" ;;
+esac
+cd "$pfx_home" || exit 2
 
 # AC1 (TOOL-dWitnessedBar-4 AC6) — a green push leaves no record of the hook's own: the runner writes
 # the verdict per tree, and the stand-in runner here writes none, so the git dir holds no gate-bar-green
@@ -3024,6 +3158,9 @@ cd "$pfx_home" || exit 2
 # command: even the runner's GREEN verdict of the very tree it pushes is no candidate, so it runs FULL
 # and says why. Red against a hook that offers the runner's verdict to any bar.
 FX_TEMPLATE=1 build_bg_fixture ac17 || bad "BG could not build its fixture"
+# Declared here and not in the tree half: an unset GOV_GATE_CMD defaults to it (TOOL-cFencedWalk-2),
+# so declaring it everywhere would grade every default push above with the wrapper.
+printf 'GATE_CMD="%s"\n' "$BG_WRAP" > .unattended.conf; git add .unattended.conf; git commit -qm declare; set_bg_remote
 git checkout -q -b X; echo 1 >> src/x.sh; git commit -qam X; git checkout -q main
 git merge -q --no-ff X -m "merge X" >/dev/null 2>&1; write_bg_verdict "$(git rev-parse HEAD)" full ""
 _m0=$(read_bg_marks); run_bg_push GOV_GATE_CMD="$BG_WRAP"
