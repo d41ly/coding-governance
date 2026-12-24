@@ -64,8 +64,10 @@ Staged-but-uncommitted work is not in `HEAD`, so the pre-commit spelling `<pass-
 resolves to an empty range and prints "touches no file" — which reads as a clean checklist and is
 not one. Its stdout IS the checklist and it exits 0 whenever it prints one — finish it, do not read
 its status. A range git cannot resolve, or one opening `-` that git would read as an option, is
-refused with a `HYGIENE gotchas:` line at exit 1. If a class it names is already violated, that is
-the next pass. Its by-design block is read at the commit the range diffs from, the left side of
+refused with a `HYGIENE gotchas:` line at exit 1. It serves a commit already made, such as the whole
+range a closing review reads. Before a commit the path form serves: `--for-paths --base HEAD <file>...`
+over the files the commit writes, which M6 orders before a pass commit, so a class already violated is
+fixed in that commit. The range form's by-design block is read at the commit the range diffs from, the left side of
 `A..B` or the merge base of `A...B`, which a header line names: an invariant the range adds, edits or
 takes out prints as a `NEW/CHANGED invariant` item rather than as an exemption. Moved here from the build method's M6 by
 TOOL-dDerivedDocket-20, because it is prose about this tool rather than a rule of the method; M6

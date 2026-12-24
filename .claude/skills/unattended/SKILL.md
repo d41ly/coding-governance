@@ -142,7 +142,7 @@ unattended.sh --exhausted <slug>
 unattended.sh --record-round <slug> --subject <s> --audited "<ids>" --blockers <N> --highs <N>
 unattended.sh --record-round <slug> --owner-stop <path>
 unattended.sh --chain-verdict <slug>
-python tools/memory-tree/gotchas.py --for-diff HEAD~1..HEAD
+python tools/memory-tree/gotchas.py --for-paths --base HEAD <file>...
 ```
 
 A pass commit's `Pass: <unit-id>` trailer is graded by `unattended.sh --check-commit "$1"`.

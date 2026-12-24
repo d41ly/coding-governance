@@ -26,7 +26,7 @@ namespaces no `[[namespace]]` row of the catalogue gives a purpose (KICK-dKeptSe
     python <this kit>/policy.py get <key> --row   # the key's catalogue row, one line of sorted JSON
     python <this kit>/policy.py check [--rev <rev>]   # the file at a revision, HEAD by default
     python <this kit>/policy.py mirror --write | --check | --print   # .governance/policy.json, rendered at HEAD
-    python <this kit>/policy.py settings [--write|--check] [<file>]  # the harness's two concurrency settings
+    python <this kit>/policy.py settings [--write|--check] [<file>]  # the harness's agent limit and commit line
     python <this kit>/policy.py preset --diff [--section | --line] [--rev <rev>]   # the preset and the keys off it
 
 The catalogue, `catalogue.toml` beside this file, is the schema: one row per policy key. A file key
@@ -65,7 +65,8 @@ THE AGENT LIMIT, `runtime.agents-in-flight` (TOOL-dGroundRules-10), is lowered b
 it, so `get`, the mirror and the settings render read one value (TOOL-dGroundRules-15).
 `settings --write` renders the resolved limit at HEAD into the harness's two concurrency settings
 in the settings file in force, `GOV_SETTINGS_JSON` else `.claude/settings.json`, which this kit's
-`[[generated]]` row regenerates at every landing (TOOL-dGroundRules-21 S34).
+`[[generated]]` row regenerates at every landing (TOOL-dGroundRules-21 S34). It renders the charter's
+commit trailer into that file's `attribution.commit` beside them (TOOL-aLighterUnit-4).
 
 Exit 0 green, 1 red, 2 usage or a refused read.
 """
@@ -1186,12 +1187,15 @@ def derive_settings_values(n):
     return direct, n - direct
 
 
-def render_settings(obj, values):
+def render_settings(obj, values, trailer):
     """A copy of the parsed settings object `obj` whose `env` sets SETTINGS_VARS to `values`,
-    `derive_settings_values`' pair, as decimal strings, every other key and its order kept, `env`
-    created when absent."""
+    `derive_settings_values`' pair, as decimal strings, and whose `attribution.commit` is `trailer`,
+    or stays as it is where `trailer` is empty (TOOL-aLighterUnit-4 S2); every other key and its
+    order kept, `env` and `attribution` created when absent."""
     out = dict(obj)
     out["env"] = {**(out.get("env") or {}), **{v: str(x) for v, x in zip(SETTINGS_VARS, values)}}
+    if trailer:
+        out["attribution"] = {**(out.get("attribution") or {}), "commit": trailer}
     return out
 
 
@@ -1208,7 +1212,13 @@ def cmd_settings(argv):
     default, exits 1 printing one line per variable that is absent or differs, 0 when both match;
     `--write` writes the render only when they differ, the two `env` keys alone and every other key
     kept, through a temporary file beside it and `os.replace`, so no reader meets half a file (S40).
-    A Refusal, or a file that is not a JSON object holding an `env` object, exits 2 printing its line."""
+    `attribution.commit`, the line the harness ends an agent's commit message with, is written and
+    compared beside them against the commit trailer the root AGENTS.md of the working tree names, read
+    by the memory-tree kit's `read_charter_trailer`, which the commit check reads too; where that kit
+    or the trailer is absent the key is left alone and one line says why (TOOL-aLighterUnit-4 S2).
+    A Refusal, or a file that is not a JSON object whose `env` and `attribution` are objects, exits 2
+    printing its line. WHAT IT DOES NOT CHECK: whether the harness honours the key, or another settings
+    layer overrides it."""
     mode = next((a for a in argv if a in ("--write", "--check")), "--check")
     rest = [a for a in argv if a not in ("--write", "--check")]
     if len(rest) > 1 or any(a.startswith("-") for a in rest):
@@ -1232,14 +1242,33 @@ def cmd_settings(argv):
             raise Refusal(rel, 0, f"does not read as JSON: {exc}") from None
         if not isinstance(obj, dict) or not isinstance(obj.get("env", {}), dict):
             raise Refusal(rel, 0, "is not a JSON object whose env is an object")
+        if not isinstance(obj.get("attribution", {}), dict):
+            raise Refusal(rel, 0, "is not a JSON object whose attribution is an object")
     except Refusal as exc:
         print(exc, file=sys.stderr)
         return 2
+    try:
+        lib = str(resolve_kit_dir("memory-tree", "commit_trailers.py", KIT))
+        if lib not in sys.path:
+            sys.path.insert(0, lib)
+        import commit_trailers
+        trailer, why = commit_trailers.read_charter_trailer(Path(top, "AGENTS.md"))
+    except (LookupError, ImportError) as exc:
+        trailer, why = "", str(exc)
+    if not trailer:
+        print(f"policy: settings · {rel} · attribution.commit not {'compared' if mode == '--check' else 'written'}: {why}")
     env, values = obj.get("env", {}), derive_settings_values(n)
     want = dict(zip(SETTINGS_VARS, values))
     stale = [v for v in SETTINGS_VARS if env.get(v) != str(want[v])]
+    said = obj.get("attribution", {}).get("commit")
+    if trailer and said != trailer:
+        stale.append("attribution.commit")
     if mode == "--check":
         for v in stale:
+            if v not in want:
+                have = "absent" if said is None else f'"{said}"'
+                print(f"policy: settings · {rel} · {v} is {have}, the charter says {trailer}")
+                continue
             have = f'"{env[v]}"' if v in env else "absent"
             split = f" · split expects {want[v]}" if want[v] != n else ""
             print(f"policy: settings · {rel} · env.{v} is {have}, {'.'.join(AGENTS_PATH)} resolves {n}{split}")
@@ -1251,13 +1280,14 @@ def cmd_settings(argv):
         fd, tmp = tempfile.mkstemp(prefix=".settings-", suffix=".tmp", dir=path.parent)
         try:
             with os.fdopen(fd, "wb") as f:
-                f.write((json.dumps(render_settings(obj, values), indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+                f.write((json.dumps(render_settings(obj, values, trailer), indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
             os.replace(tmp, path)
         except BaseException:
             Path(tmp).unlink(missing_ok=True)
             raise
         print(f"policy: settings written · {rel} · " + (f"both variables at {n}" if values == (n, n) else
-              f"the variables at {values[0]} and {values[1]}, the split of {n}"))
+              f"the variables at {values[0]} and {values[1]}, the split of {n}")
+              + (f" · attribution.commit {trailer}" if trailer else ""))
     else:
         print(f"policy: settings fresh · {rel}")
     return 0

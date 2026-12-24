@@ -53,6 +53,8 @@ Every render declines when:
 
 - `memory.staged-render` reads anything but `on`;
 - the renderer, the policy reader or a python does not resolve;
+- the commit does not write this repository's own index, as when you set `GIT_INDEX_FILE` to another file
+  yourself; the reason names the index git handed the hook;
 - the renderer fails, which the reason names with its exit code and its last line;
 - the render moves nothing, so the refusal is not drift a render cures.
 
