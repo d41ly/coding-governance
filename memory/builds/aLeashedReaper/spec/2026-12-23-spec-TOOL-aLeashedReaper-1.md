@@ -1,6 +1,6 @@
 # TOOL-aLeashedReaper-1 — a run ends its own wedged leftover and goes on, and a pass-leg run that starts no leg says so
 
-**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-13
+**Status:** INPROGRESS · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-13
 
 <!-- gen:spec-records -->
 
@@ -30,6 +30,8 @@
 | [2026-12-23-prompt-TOOL-aLeashedReaper-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-1-brief.md) | research | TOOL-aLeashedReaper-2 |
 | [2026-12-23-prompt-TOOL-aLeashedReaper-1-fix-brief.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-1-fix-brief.md) | research | — |
 | [2026-12-23-prompt-TOOL-aLeashedReaper-1-fold.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-1-fold.md) | research | TOOL-aLeashedReaper-2 |
+| [2026-12-24-prompt-TOOL-aLeashedReaper-1-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aLeashedReaper-1-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aLeashedReaper-1-fix-brief.md](../prompts/2026-12-24-prompt-TOOL-aLeashedReaper-1-fix-brief.md) | research | — |
 | [2026-12-23-review-TOOL-aLeashedReaper-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aLeashedReaper-1-diff-review-round1.md) | diff-review | TOOL-aLeashedReaper-2 |
 
 <!-- /gen:spec-records -->
