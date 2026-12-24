@@ -53,7 +53,7 @@ ids TOOL-dTwinnedHeads-1 TOOL-dTwinnedHeads-2
 | [TOOL-dTwinnedHeads-2 — the closing review's batch over R18: a bounded checker run, remedies that clear their red, and a case for every branch](spec/2026-12-24-spec-TOOL-dTwinnedHeads-2.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 14 bound to this build, across 4 record folder(s).
+Records: 16 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -82,9 +82,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-dTwinnedHeads-2-brief.md`, `2026-12-24-prompt-TOOL-dTwinnedHeads-1-fold.md` and 5 more under prompts/ |
+| briefs | `2026-12-24-prompt-TOOL-dTwinnedHeads-2-fold.md`, `2026-12-24-prompt-TOOL-dTwinnedHeads-2-brief.md` and 6 more under prompts/ |
 | reviews | `2026-12-24-review-TOOL-dTwinnedHeads-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-24-build-TOOL-dTwinnedHeads-2-deviation-3.md`, `2026-12-24-build-TOOL-dTwinnedHeads-1-deviation-2.md` and 1 more under build/ |
-| logs | `2026-12-24-build-TOOL-dTwinnedHeads-2-1-acceptance-ledger.md`, `2026-12-24-build-TOOL-dTwinnedHeads-1-seen-red.md` and 1 more under build/ |
+| logs | `2026-12-24-build-TOOL-dTwinnedHeads-2-seen-red.md`, `2026-12-24-build-TOOL-dTwinnedHeads-2-1-acceptance-ledger.md` and 2 more under build/ |
 | card ref | `refs/gov/builds/dTwinnedHeads/card` |
 <!-- /gen:build-routes -->

@@ -8,7 +8,9 @@
 |---|---|---|
 | [2026-12-24-build-TOOL-dTwinnedHeads-2-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dTwinnedHeads-2-1-acceptance-ledger.md) | log | — |
 | [2026-12-24-build-TOOL-dTwinnedHeads-2-deviation-3.md](../build/2026-12-24-build-TOOL-dTwinnedHeads-2-deviation-3.md) | deviation | — |
+| [2026-12-24-build-TOOL-dTwinnedHeads-2-seen-red.md](../build/2026-12-24-build-TOOL-dTwinnedHeads-2-seen-red.md) | log | — |
 | [2026-12-24-prompt-TOOL-dTwinnedHeads-2-brief.md](../prompts/2026-12-24-prompt-TOOL-dTwinnedHeads-2-brief.md) | research | — |
+| [2026-12-24-prompt-TOOL-dTwinnedHeads-2-fold.md](../prompts/2026-12-24-prompt-TOOL-dTwinnedHeads-2-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
