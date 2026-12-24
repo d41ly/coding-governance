@@ -8,6 +8,9 @@
 |---|---|---|
 | [2026-12-24-build-TOOL-aSingleRefusal-3-deviation-1.md](../build/2026-12-24-build-TOOL-aSingleRefusal-3-deviation-1.md) | deviation | — |
 | [2026-12-24-build-TOOL-aSingleRefusal-3-widen-3.md](../build/2026-12-24-build-TOOL-aSingleRefusal-3-widen-3.md) | widen | — |
+| [2026-12-24-prompt-TOOL-aSingleRefusal-3-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aSingleRefusal-3-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aSingleRefusal-3-2-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aSingleRefusal-3-2-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aSingleRefusal-3-3-builder.md](../prompts/2026-12-24-prompt-TOOL-aSingleRefusal-3-3-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 

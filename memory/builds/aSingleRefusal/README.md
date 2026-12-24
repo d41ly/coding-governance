@@ -53,10 +53,10 @@ ids TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSing
 | [TOOL-aSingleRefusal-1 — a commit is refused once, with every fault in one last list, and its map and index are rendered into it](spec/2026-12-23-spec-TOOL-aSingleRefusal-1.md) | 1 | 2 | INPROGRESS | rev-2 | 2026-12-23 |
 | [TOOL-aSingleRefusal-2 — the red-fix limits are graded at the commit and at every push, and the close's bar is given the push base](spec/2026-12-23-spec-TOOL-aSingleRefusal-2.md) | 2 | 2 | INPROGRESS | rev-2 | 2026-12-23 |
 | [TOOL-aSingleRefusal-3 — the build index is graded and rendered from the index git hands the hook](spec/2026-12-24-spec-TOOL-aSingleRefusal-3.md) | 3 | 2 | INPROGRESS | rev-1 | 2026-12-24 |
-| [TOOL-aSingleRefusal-4 — a crashed limits check is not read as a breach, and each rule of the two hooks has an arm that can fail](spec/2026-12-24-spec-TOOL-aSingleRefusal-4.md) | 4 | 2 | SPECCED | rev-1 | 2026-12-24 |
+| [TOOL-aSingleRefusal-4 — a crashed limits check is not read as a breach, and each rule of the two hooks has an arm that can fail](spec/2026-12-24-spec-TOOL-aSingleRefusal-4.md) | 4 | 2 | INPROGRESS | rev-2 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 19 bound to this build, across 4 record folder(s).
+Records: 22 bound to this build, across 4 record folder(s).
 
 Ids no record names: TOOL-aSingleRefusal-4.
 
@@ -87,7 +87,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-aSingleRefusal-2-3-builder.md`, `2026-12-23-prompt-TOOL-aSingleRefusal-2-2-builder.md` and 6 more under prompts/ |
+| briefs | `2026-12-24-prompt-TOOL-aSingleRefusal-3-3-builder.md`, `2026-12-24-prompt-TOOL-aSingleRefusal-3-2-prompt-writer.md` and 9 more under prompts/ |
 | reviews | `2026-12-24-review-TOOL-aSingleRefusal-1-closing-diff-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-24-build-TOOL-aSingleRefusal-3-deviation-1.md`, `2026-12-23-build-TOOL-aSingleRefusal-2-deviation-2.md` and 3 more under build/ |
 | widen | `2026-12-24-build-TOOL-aSingleRefusal-3-widen-3.md`, `2026-12-23-build-TOOL-aSingleRefusal-2-widen-2.md` and 1 more under build/ |
