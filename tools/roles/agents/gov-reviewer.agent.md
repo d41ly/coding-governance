@@ -7,7 +7,7 @@ workflow: closing-review
 layer: layer.roles
 acts-as: item
 shapes: panel, twin
-reads: field.input.spec?, field.input.diff?, field.brief.goal?, field.brief.non-goals?
+reads: field.input.spec?, field.input.diff?, field.brief.goal?, field.brief.non-goals?, field.brief.limitations?
 writes: none
 rules: spec?, verify, gate, class, docs, left-shift, security, risk, portable
 mandatory: for every spec audit owed and every closing review
