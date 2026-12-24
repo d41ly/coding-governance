@@ -1,6 +1,6 @@
 # TOOL-aKindredCheckout-1 — the policy mirror's reader finds the kit's place across the worktrees of one repository
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node a · Tier-2 · base ff414327 · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-24 · node a · Tier-2 · base ff414327 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -17,6 +17,9 @@
 | [2026-12-23-prompt-TOOL-aKindredCheckout-1-6-builder.md](../prompts/2026-12-23-prompt-TOOL-aKindredCheckout-1-6-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aKindredCheckout-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aKindredCheckout-1-brief.md) | research | — |
 | [2026-12-23-prompt-TOOL-aKindredCheckout-1-fix-brief.md](../prompts/2026-12-23-prompt-TOOL-aKindredCheckout-1-fix-brief.md) | research | — |
+| [2026-12-24-prompt-TOOL-aKindredCheckout-1-3-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aKindredCheckout-1-3-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aKindredCheckout-1-4-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aKindredCheckout-1-4-spec-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aKindredCheckout-1-fold.md](../prompts/2026-12-24-prompt-TOOL-aKindredCheckout-1-fold.md) | research | — |
 | [2026-12-23-review-TOOL-aKindredCheckout-1-closing-diff-round1.md](../reviews/2026-12-23-review-TOOL-aKindredCheckout-1-closing-diff-round1.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
@@ -42,8 +45,9 @@ both are worktrees of one repository, so the spawn guard finishes inside its bud
 - **S4** — The reader's header, step 1 of its evaluation order, and the README's paragraph
   "Read from the landed blob only." state the rule as built. Observed by AC4.
 - **S5** — One outcome case, `mirror-linked-worktree`, in `tools/policy/check_policy.py`, holds the
-  fresh side, the stale side and the separate clone. Its README line sits beside its siblings'.
-  Observed by AC1, AC2, AC3 and AC4.
+  fresh side, the stale side, the separate clone, and a link outside the repository to its kit
+  directory. Its README line sits beside its siblings'. Observed by AC1, AC2, AC3 and AC4. No
+  criterion names the link's read, which the case itself holds.
 - **S6** — The builder reports the reader's time and the spawn guard's time before and after, on this
   node, for a reader in one checkout over another worktree. Observed by AC5.
 
@@ -81,8 +85,9 @@ reader sits in the checkout it reads.
 
 One new function, `readCheckout(dir)`, runs `git rev-parse --show-toplevel --git-common-dir` in `dir`
 through the file's `runGit`. It returns `{ top, common }`, or null where git exits other than 0.
-`common` is the real path of git's second line resolved against `dir`, because git prints that line
-relative to `dir` in a primary checkout and absolute in a linked worktree.
+`common` is the real path of git's second line resolved against the real path of `dir`. Git prints
+that line relative to the real directory in a primary checkout, and absolute in a linked worktree.
+Where `dir` is a link to a subdirectory, a climb from the link's own place would miss the repository.
 
 `readPolicy` then changes in three places:
 
@@ -146,7 +151,10 @@ the fixture that function builds. Its steps, in order:
    worktree's over the primary. Each must print `2` with no `mirror stale at` and no `mirror absent at`.
 4. Clone the bare remote into a directory of its own and read from the clone's kit over the scratch
    repository. It must print `2` with `mirror stale at <L8>`, today's answer.
-5. Append a comment line to the kit's `presets.toml`, then stage, commit and push that file alone,
+5. Make a link in the clone's scratch directory, outside the scratch repository, to that repository's
+   kit directory: a junction on Windows, a symlink elsewhere. The primary's reader over the link must
+   print `2` with no `mirror stale at` and no `mirror absent at`. The link is removed right after.
+6. Append a comment line to the kit's `presets.toml`, then stage, commit and push that file alone,
    since `git add -A` would stage the worktree. The primary's reader over the worktree must print `2`
    with `mirror stale at <L8>`. The store is reached only through `kitRel`, so this side fails if the
    path stops being compared.
@@ -185,7 +193,8 @@ The last is generated. It is re-rendered because `readCheckout` is a new functio
   would read stale, where the real path does not.
 - **Reading a `../` prefix as the sign of the fault.** The worktree over the primary checkout yields a
   path with no `..`, and is just as wrong.
-- **`--path-format=absolute`.** One `path.resolve` does the same and needs no newer git.
+- **`--path-format=absolute`.** One `path.resolve` from the real path of `dir` does the same and needs
+  no newer git.
 - **Asking git once per process for the reader's own checkout.** One call took 239 to 489 ms on this
   loaded node, PINNED 2026-12-23, against 7 seconds or more for a fresh read.
 
@@ -201,8 +210,9 @@ The last is generated. It is re-rendered because `readCheckout` is a new functio
   apart.
 - **risks** — A mirror read fresh that should be stale. §4 says why the rule cannot cause it, and AC2
   watches it.
-- **testing** — One case, §7, seen red on the reader at BASE. Its four reads took
-  40 seconds in a scratch run, PINNED 2026-12-23, inside the leg's declared ceiling.
+- **testing** — One case, §7, seen red on the reader at BASE. It makes five reads. The four
+  other than the link's took 40 seconds in a scratch run, PINNED 2026-12-23, inside the leg's
+  declared ceiling. No time is recorded for the five.
 - **migration** — None. No stored shape changes, and reverting the commit restores today's reader.
 - **user docs** — N/A — no page under `help/` names the reader or its rule. The kit README is S4.
 
@@ -258,6 +268,10 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-24 · §2 S5 · §4 The rule, The case, Alternatives rejected · §5 testing · folds
+  `2026-12-23-build-TOOL-aKindredCheckout-1-deviation-1`: `common` is resolved against the real path of
+  `dir`, and the case makes a fifth read, over a link outside the scratch repository to its kit
+  directory, which must be fresh. No status, criterion label or criterion number moves.
 
 ## 10. Reuse audit
 
