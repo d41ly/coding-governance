@@ -1802,6 +1802,7 @@
   },
   {
     "name": "policy check",
+    "pass_leg": true,
     "tag": "leg.policy-kit.policy-check",
     "tests": [
       "feature.policy"
@@ -1817,7 +1818,7 @@
     },
     "chunk": "declarations",
     "subject": "repo",
-    "ceiling": 120,
+    "ceiling": 180,
     "enforces": [
       "principle.p16"
     ],

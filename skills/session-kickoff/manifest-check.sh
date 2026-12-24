@@ -183,7 +183,7 @@ read -r -d '' BRIEF_SKELETON <<'KICKOFF_BRIEF_SKELETON' || true
 Asked: <the hand-back question, verbatim>
 Answer: <the owner's reply, verbatim>
 
-<!-- the card's route: once every spec it names is tracked, pipe from the heading down to --card --append --session <sid>; append again when that set changes -->
+<!-- the card's route: once every spec it names is tracked, pipe from the heading down to --card --append --session <sid>; append again when the build changes, or, in a build with no run-state file, when that set changes -->
 ## route
 - build: <build>
 - unit: <FAMILY-slug-seq> · spec <repo-relative path>

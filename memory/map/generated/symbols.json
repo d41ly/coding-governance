@@ -3833,6 +3833,11 @@
       "file": "tools/runtime/session_binding.py"
     },
     {
+      "id": "build_card_run",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "build_carried_repo",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -4941,6 +4946,11 @@
       "id": "build_main",
       "kind": "function",
       "file": "tools/push-main.test.sh"
+    },
+    {
+      "id": "build_main_run",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "build_manifest",
@@ -9793,6 +9803,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_handoff_product",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "check_handoffs",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
@@ -10703,6 +10718,11 @@
       "file": "tools/gate-lint/encoding_posture.py"
     },
     {
+      "id": "check_main_unchanged",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "check_malformed_only_block",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -11226,6 +11246,11 @@
       "id": "check_order_fa12",
       "kind": "function",
       "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
+      "id": "check_order_verb",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "check_orienting_arm",
@@ -19443,6 +19468,11 @@
       "file": "tools/gate-lint/sh_hygiene.py"
     },
     {
+      "id": "derive_live_readers",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
       "id": "derive_liveness",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -24354,6 +24384,11 @@
     },
     {
       "id": "init_su_fixture",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "init_su_split",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
     },
@@ -29763,6 +29798,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "print_main_changes",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "print_map",
       "kind": "function",
       "file": "tools/playbook/gov_code.py"
@@ -29866,6 +29906,11 @@
       "id": "print_own_spec",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "print_owner_writes",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "print_pass",
@@ -31211,6 +31256,11 @@
       "id": "read_adapter_table",
       "kind": "function",
       "file": "tools/runtime/harness.py"
+    },
+    {
+      "id": "read_added_keys",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
     },
     {
       "id": "read_added_times",
@@ -36963,6 +37013,11 @@
       "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
+      "id": "read_owner_lines",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "read_owner_question",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -39251,6 +39306,11 @@
       "id": "read_run_state",
       "kind": "function",
       "file": "tools/runtime/lifecycle.py"
+    },
+    {
+      "id": "read_run_state",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "read_run_tails",
@@ -41626,6 +41686,11 @@
       "id": "read_waivers",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
+    },
+    {
+      "id": "read_wake_ref",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "read_where",
@@ -44321,6 +44386,11 @@
       "id": "render_card",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "render_card_append",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "render_card_block",
@@ -56113,6 +56183,11 @@
       "file": "tools/memory-tree/gov_record.py"
     },
     {
+      "id": "run_reader_added",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
       "id": "run_reader_carried",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -60688,6 +60763,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "set_wake_claim_due",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "set_wake_claims_off",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -60698,7 +60778,22 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "set_wake_idle_due",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "set_wake_push_refused",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "set_wake_stale",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "set_wake_stale_due",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
     },
@@ -64693,6 +64788,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "write_card_route",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "write_card_snapshot",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -65521,6 +65621,11 @@
       "id": "write_fixture_card",
       "kind": "function",
       "file": "tools/hooks/actions-free.fixture.sh"
+    },
+    {
+      "id": "write_fixture_card",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "write_fixture_claim",
@@ -66628,6 +66733,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "write_main_change",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "write_manifest",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
@@ -66801,6 +66911,11 @@
       "id": "write_owner_payload",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
+      "id": "write_owner_spec",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "write_pack_table",

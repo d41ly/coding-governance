@@ -31,6 +31,10 @@ Every arm stayed green with the term reverted, because the `check_row` plant gre
 corpus-ids fixtures put `claims` on the `log` row only. TOOL-dUnclaimedCitation-3 added the corpus-ids
 self-test arm whose `spec` row only that term excludes.
 
+TOOL-aPunctualDriver-4 added a pattern test to `derive_live_readers` in `tools/policy/check_policy.py`, and no sub-case declared the
+catalogue by a pattern. The closing review of that build found it, L1 of
+memory/builds/aPunctualDriver/reviews/2026-12-23-review-TOOL-aPunctualDriver-1-diff-review-round1.md.
+
 ## The fix
 
 Add one arm per term, fed a row that passes every other term and fails this one, with a control row
