@@ -1,6 +1,6 @@
 # TOOL-aBusyIdler-4 — the first-commit reader starts its rename walk at the commits that add the path, not at HEAD
 
-**Status:** OPEN · rev-3 · 2026-12-24 · node a · Tier-1 · base c98353bda3 · streams tooling · order 3 · ratified 2026-12-24
+**Status:** CLOSED · rev-4 · 2026-12-24 · node a · Tier-1 · base c98353bda3 · streams tooling · order 3 · ratified 2026-12-24
 
 <!-- gen:spec-records -->
 
@@ -8,11 +8,14 @@
 |---|---|---|
 | [2026-12-23-build-TOOL-aBusyIdler-3-research-claim-and-dispatch.md](../build/2026-12-23-build-TOOL-aBusyIdler-3-research-claim-and-dispatch.md) | research | TOOL-aBusyIdler-3 |
 | [2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md](../build/2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md) | research | TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-5 |
+| [2026-12-24-build-TOOL-aBusyIdler-4-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-aBusyIdler-4-1-acceptance-ledger.md) | log | — |
 | [2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md) | research | TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-5 |
 | [2026-12-24-prompt-TOOL-aBusyIdler-4-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-4-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aBusyIdler-4-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-4-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aBusyIdler-4-3-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-4-3-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aBusyIdler-4-4-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-4-4-spec-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aBusyIdler-4-5-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-4-5-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aBusyIdler-4-6-builder.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-4-6-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 
@@ -149,8 +152,9 @@ the same median for the first run after landing, and no criterion grades it.
 
 ### Rollout
 
-The unit is built only on a main that holds `dFurnishedOrders`. The base's copy of the function is read
-again there first. The change is one function, and undoing it is one revert.
+The unit is built on local main at `03cbee4b6b`, without waiting for `dFurnishedOrders`: the owner lifted
+that wait on 2026-12-24. The branch of that build changes nothing in the library (observed 2026-12-24 at
+`4e4acaa11c`). The change is one function, and undoing it is one revert.
 
 ### Files touched (estimate)
 
@@ -232,6 +236,7 @@ checks the speed after this unit lands.
   needs the oldest touch, which may be a merge. The ledger row and the two recall legs it brought are gone
   too, because the change keeps the count of code lines.
 - rev-3 · 2026-12-24 · section 4 · the timing instrument's file is renamed to the dated form; nothing else moves.
+- rev-4 · 2026-12-24 · section 4 · the owner lifted the wait for `dFurnishedOrders`, so the rollout names the base it is built on.
 
 ## 9. Reuse audit
 
