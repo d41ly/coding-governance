@@ -1,6 +1,6 @@
 # TOOL-aBusyIdler-1 — the remaining specs are compared with one commit, and a satisfied unit closes in a records commit
 
-**Status:** OPEN · rev-2 · 2026-12-24 · node a · Tier-2 · base c98353bda3 · streams tooling · order 1
+**Status:** INPROGRESS · rev-2 · 2026-12-25 · node a · Tier-2 · base c98353bda3 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
