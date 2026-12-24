@@ -1,6 +1,6 @@
-# TOOL-aPunctualDriver-4 — a new policy key is graded for its reader at its own unit, and preflight lists the owner-only writes
+# TOOL-aPunctualDriver-4 — a new policy key is graded for its reader before its build lands, and preflight lists the owner-only writes
 
-**Status:** CLOSED · rev-3 · 2026-12-24 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 4 · closes TOOL-aCountedHours-12
+**Status:** CLOSED · rev-4 · 2026-12-24 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 4 · closes TOOL-aCountedHours-12
 
 <!-- gen:spec-records -->
 
@@ -37,6 +37,8 @@
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-question.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-question.md) | research | TOOL-aPunctualDriver-5 |
 | [2026-12-24-prompt-TOOL-aPunctualDriver-4-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aPunctualDriver-4-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aPunctualDriver-4-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aPunctualDriver-4-2-spec-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aPunctualDriver-4-3-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aPunctualDriver-4-3-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aPunctualDriver-4-4-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aPunctualDriver-4-4-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aPunctualDriver-4-fold-2.md](../prompts/2026-12-24-prompt-TOOL-aPunctualDriver-4-fold-2.md) | research | — |
 | [2026-12-24-prompt-TOOL-aPunctualDriver-4-fold.md](../prompts/2026-12-24-prompt-TOOL-aPunctualDriver-4-fold.md) | research | — |
 | [2026-12-23-review-TOOL-aPunctualDriver-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aPunctualDriver-1-diff-review-round1.md) | diff-review | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-5 TOOL-aPunctualDriver-6 |
@@ -46,7 +48,8 @@
 ## 1. Goal
 
 A key added to the policy catalogue with no reader turns the bar red only after its build has landed. This unit grades the key at
-the pass that adds it. It also makes `--preflight` list the units whose specs need a write only the owner may make.
+the bar that runs before the build lands. It does not yet grade it at the pass that adds it, and TOOL-aPunctualDriver-8 carries that.
+It also makes `--preflight` list the units whose specs need a write only the owner may make.
 
 ## 2. Scope (IN)
 
@@ -54,7 +57,7 @@ the pass that adds it. It also makes `--preflight` list the units whose specs ne
   key names the three ways out. Observed by AC1 and AC2.
 - **S2** — An added key that another live unit of the owner build will read is announced and is no finding. The spec that adds the
   key never disposes it. Observed by AC1.
-- **S3** — `policy check` becomes a fast leg. Observed by AC3.
+- **S3** — `policy check` becomes a fast leg. Observed by AC3. Not met: it is no fast leg yet, and TOOL-aPunctualDriver-8 carries it.
 - **S4** — `--preflight` lists each live unit whose spec declares `.governance/policy.toml`, with the keys its Scope names, in one
   call over all specs. Observed by AC4. Where the build has no live unit it lists the `DEFERRED` ones the same way. AC4 stages no such
   build, and the acceptance ledger records that case.
@@ -118,8 +121,8 @@ A key is asked in this order, and the first answer stands:
 touched declares paths but not the catalogue, nor a directory above it. A pass that adds a key must declare the catalogue. So its own
 spec never counts, and neither does a spec that declares no path.
 
-A closed spec that carries the key beside a `DEFERRED` one stays a finding. That is what the landed grade answers today, so the pass
-now hears what the bar would say after the merge. The announcement ends when the reader's unit closes or is deferred.
+A closed spec that carries the key beside a `DEFERRED` one stays a finding. That is what the landed grade answers today, so the bar
+before the merge now says what the bar after it would say. The announcement ends when the reader's unit closes or is deferred.
 
 The finding reads:
 
@@ -131,18 +134,26 @@ A landed key keeps its text, `<key> (owner <o>, landed at <sha8>) has no reader`
 
 ### The fast leg
 
-`pass_leg` is derived and never typed. The leg has 10 recorded reds (PINNED 2026-12-23) and lacks only its cost row. The pass
+`policy check` is no fast leg yet. It runs at the bar and at no unit's pass, so S3 and AC3 are not met, and TOOL-aPunctualDriver-8
+carries them.
+
+`pass_leg` is derived and never typed. The leg has 10 recorded reds (PINNED 2026-12-23) and lacked only its cost row. The pass
 commit holds neither that row nor the field, because the scratch guard refuses the leg's command to a builder. The main session times
 the command alone over that commit, records it with `GOV_NODE=a python tools/run-gates/derive-ceilings.py --write --observed 'policy check=<seconds>' --how '<how>'`,
 runs `python tools/run-gates/pass_legs.py --apply`, and stamps the kickoff manifest again.
 
-The main session also raises the leg's `ceiling` from 120 s to 180 s (PINNED 2026-12-24), in `tools/gate-legs.json` and
-`tools/policy/kit.toml`. A leg with a cost row needs a ceiling that clears its worst reading by the margin in
-`tools/run-gates/ceiling-margin.txt`, which is 120 s (PINNED 2026-12-24). The old ceiling does not clear the reading of
-46.8 s (PINNED 2026-12-24) by that much, so `derive-ceilings.py --check` refuses the row under it.
+The cost row holds 171.0 s (PINNED 2026-12-24), the slowest of the 25 completed runs (PINNED 2026-12-24). The fastest took
+46.8 s (PINNED 2026-12-24), and the row first held that one because it fitted the limit. The file holds the recorded maximum.
+The pass-leg rule answers `over-cap` for the row, because it is above `PASS_LEG_CAP_SECONDS` in `tools/run-gates/pass_legs.py`.
 
-The 28 fast legs sum to 551.3 s of a 600 s budget (PINNED 2026-12-23). At 13, 33 and 48 s the rule selects the leg and drops none. At
-60 s it selects the leg and drops `hook destinations` (PINNED 2026-12-23). A reading above 48.7 s is recorded as a deviation.
+The main session also raises the leg's `ceiling` to 342 s (PINNED 2026-12-24), in `tools/gate-legs.json` and `tools/policy/kit.toml`.
+A leg with a cost row needs a ceiling that clears its worst reading by the margin in `tools/run-gates/ceiling-margin.txt`: its floor
+in seconds, or its fraction of that reading where that is more. Under a ceiling of 180 s (PINNED 2026-12-24)
+`derive-ceilings.py --check` refuses the row.
+
+The 28 fast legs, without this one, sum to 551.3 s of a 600 s budget (PINNED 2026-12-24). At 13, 33 and 48 s the rule would select the
+leg and drop none. At 60 s it would select the leg and drop `hook destinations` (PINNED 2026-12-23). A reading above 48.7 s is recorded
+as a deviation, and the row's is.
 
 ### The list at preflight
 
@@ -218,7 +229,7 @@ The kickoff manifest watches `tools/gate-legs.json`, so its `last-audit` is stam
   python call.
 - error / empty / loading states — No base, an absent catalogue at the base and an unreadable spec each print a line with the reason.
 - observability — Each run prints how many keys it saw added.
-- risks — A branch that already holds an added key with no reader turns red at its next pass. The finding names the ways out.
+- risks — A branch that already holds an added key with no reader turns red at its next bar. The finding names the ways out.
 - testing — One fixture case with a repository per sub-case, a replay of the real commit, and new driver arms.
 - migration — N/A: no stored shape changes, and a revert of the commit restores the old grade.
 - user docs — `help/policy.md` and the verbs guide.
@@ -250,6 +261,8 @@ Every probe runs in a scratch repository under `%TEMP%` with a short path.
 - **AC3** — When `python tools/run-gates/pass_legs.py --report` runs, the row of `policy check` reads `selected`. `--check` and
   `--budget` of the same tool exit 0.
   Red when: the cost row is missing, or the field was typed by hand.
+  Not met: the row reads `over-cap`, so `policy check` is no fast leg yet. `--check` and `--budget` exit 0. TOOL-aPunctualDriver-8
+  carries the criterion.
 - **AC4** — When `unattended.sh --preflight` runs over a fixture build with three specs, one that declares the policy file and names two
   keys, one that declares it and is `DEFERRED`, and one that does not, it names the first unit alone, with both keys, and ends with
   `preflight OK`. With the first spec's declaration removed it prints the `none of 2 live spec(s)` line.
@@ -280,7 +293,7 @@ New arm: tools/unattended/unattended.test.sh · covers AC4 AC5 · the three-spec
   options: (a) > (b) · pick: (a) · admitted-by: principle.p18
 - **F2 — does `--plan` print the owner-only list too?** (a) No. (b) Under `--paths`.
   RESOLVED (agent, 2026-12-23, delegated): (a). A run reads `--plan --paths` before every dispatch, and each read would pay one more python
-  call for a list that preflight has printed. S1 tells the unit itself.
+  call for a list that preflight has printed. S1 tells the build at its bar.
   options: (a) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
@@ -294,6 +307,11 @@ New arm: tools/unattended/unattended.test.sh · covers AC4 AC5 · the three-spec
 - rev-3 · 2026-12-24 · §4 The fast leg, Files touched · folds one deviation record, with no design change of its own:
   `2026-12-24-build-TOOL-aPunctualDriver-4-deviation-11` (the main session also raises the ceiling of the leg).
   The record makes no sentence elsewhere in the spec false.
+- rev-4 · 2026-12-24 · §2 S3, §4 The fast leg, §6 AC3 · folds one deviation record, with no design change of its own:
+  `2026-12-24-build-TOOL-aPunctualDriver-4-deviation-12` (the cost row holds the slowest run, so `policy check` is no fast leg).
+  The record cites AC3 under section 7, and it stands in section 6. The record also made false the sentences that put the grade at a
+  unit's pass, and they now name the bar: the title, §1, §4 What disposes an added key, the risks line of §5 and the reason of F2 in §8.
+  The pick of F2 stands.
 
 ## 10. Reuse audit
 

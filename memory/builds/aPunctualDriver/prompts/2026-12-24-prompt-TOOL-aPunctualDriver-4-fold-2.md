@@ -18,7 +18,7 @@ The code stands as this branch holds it and does not change.
 
 ### Items
 
-Work in the worktree `C:/projects/coding-governance/.claude/worktrees/fix-driver-cost-row`, and in no other. The record is
+Work in the session's own worktree, and in no other. The record is
 `memory/builds/aPunctualDriver/build/2026-12-24-build-TOOL-aPunctualDriver-4-deviation-12.md`, the spec
 `memory/builds/aPunctualDriver/spec/2026-12-23-spec-TOOL-aPunctualDriver-4.md`.
 
