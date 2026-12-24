@@ -6243,7 +6243,7 @@ def run_kill(proc):
     back.append("return")
 subprocess.Popen.wait, lib.run_tree_kill = interrupt, run_kill
 try:
-    got = lib.run_bounded([sys.executable, str(fx / "sleeps.py"), str(pid)], str(fx), 90)
+    got = lib.run_bounded([getattr(sys, "_base_executable", None) or sys.executable, str(fx / "sleeps.py"), str(pid)], str(fx), 90)   # a venv python.exe may start another, whose pid the stub writes
 except KeyboardInterrupt:
     got = "interrupted"
 finally:
