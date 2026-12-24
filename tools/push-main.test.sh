@@ -284,7 +284,8 @@ fail=0
 # 115 = 113 + TOOL-dWellOiledMachine-33's two rows of 58, the owner's landing and the act's, counted off the
 # block; no suite ran in the pass.
 # 120 = 115 + TOOL-dWellOiledMachine-60's five rows, 59 to 63, counted off the block; no suite ran in the pass.
-FLOOR_ASSERTIONS=120
+# 121 = 120 + TOOL-dMendedMail-15's row 20b, counted off the block; no suite ran in the pass.
+FLOOR_ASSERTIONS=121
 n=0; skipped=0
 ok()  { echo "  ok   — $1"; n=$((n + 1)); }
 bad() { echo "  FAIL — $1"; fail=1; }
@@ -295,6 +296,8 @@ cat > "$tmp/stub.sh" <<STUB
 #!/usr/bin/env bash
 if [ -f "$tmp/race-once" ]; then rm -f "$tmp/race-once"; git -C "$tmp/racer" commit -q --allow-empty -m race; git -C "$tmp/racer" push -q origin main; fi
 if [ -f "$tmp/race2-once" ]; then rm -f "$tmp/race2-once"; git -C "$tmp/racer2" commit -q --allow-empty -m race2; git -C "$tmp/racer2" push -q origin main; fi
+# race2-left holds how many more gates the remote moves during, so a lander that never counts still ends.
+if [ -s "$tmp/race2-left" ]; then r=\$(cat "$tmp/race2-left"); if [ "\$r" -gt 0 ]; then echo \$((r - 1)) > "$tmp/race2-left"; git -C "$tmp/racer2" commit -q --allow-empty -m "race2 \$r"; git -C "$tmp/racer2" push -q origin main; fi; fi
 [ -f "$tmp/gate-fail" ] && { echo "FAKE LEG: lost its connection to the test database"; exit 1; } || exit 0
 STUB
 chmod +x "$tmp/stub.sh"
@@ -883,6 +886,21 @@ rem=$(git ls-remote "$tmp/remote2.git" refs/heads/main | awk '{print $1}')
   && git -C "$tmp/wt" merge-base --is-ancestor "$t20" "$rem" \
   && ok "20 raced, re-prepared, landed; the first prepared merge is an ancestor of the pushed tip" \
   || bad "20 rc=$rc20 $out20"
+
+# 20b — TOOL-dMendedMail-15 AC5: a remote that moves during EVERY gate ends the landing at the default three
+#      attempts, exit 1, never re-preparing without end. The stub moves it for six gates at most, so a lander
+#      that leaves the attempt count where it was after a race lands on the seventh and this row reds.
+build_main; build_feat
+git -C "$tmp/racer2" pull -q
+run_wt --prepare --slug tFix >/dev/null 2>&1
+echo 6 > "$tmp/race2-left"
+out20b=$( unset GOV_PUSH_MAIN_MAX_RETRIES; run_wt --land --slug tFix 2>&1 ); rc20b=$?
+left20b=$(cat "$tmp/race2-left"); rm -f "$tmp/race2-left"
+case "$rc20b|$left20b|$out20b" in
+  "1|3|"*"attempt 1/3"*"attempt 2/3"*"attempt 3/3"*"moving faster than the gate (3 attempts exhausted)"*)
+    ok "20b a remote moving during every gate ends --land after three attempts, exit 1" ;;
+  *) bad "20b rc=$rc20b, $left20b of 6 races left: $out20b" ;;
+esac
 
 # SG AC3b (TOOL-aSignalledHook-1, closing review round 1) — the --land path, the one 69e0ff0f took: a
 #      prepared merge pushed through the killed-hook stand-in from SG AC3 is reported landed UNGATED

@@ -259,3 +259,12 @@ memory/builds/dOwnedPocket/README.md	bound	1	f2236caf4556826f7fb86fa936693bb5442
 memory/builds/aCountedHours/README.md	bound	1	e6e9a7ae6e1c8d86fe989305747b16c6dd5f1b67	seeded
 memory/builds/cFencedWalk/README.md	bound	1	31a5a0f7477ed368564e784a9276dabd2d1e27f9	seeded
 memory/builds/aSingleRefusal/README.md	bound	1	0ba493ed8a31f4eac8dec9e99a79ccdee34ca1f9	seeded
+memory/builds/aNarrowedTick/README.md	bound	1	e0c5b1ef9c7a8d825234984a36f9864ffd56e2f0	seeded
+memory/builds/dMendedMail/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
+memory/builds/dSettledAccounts/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
+memory/builds/aKindredCheckout/README.md	bound	1	a9998ae55a6bbd2e199a9b2dfb7c299a020cfed5	seeded
+memory/builds/dPinnedCorpus/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
+memory/builds/aScopedCheck/README.md	bound	1	2199c446a025c1c1743a60dfb45e5780cb695556	seeded
+memory/builds/aUntrackedPacket/README.md	bound	1	36c4a2ea8026c6604eb5d2b62de3635baf98c62a	seeded
+memory/builds/aSharpLatch/README.md	bound	1	54ffc280fea324050e97be4dc00691d08bd9f978	seeded
+memory/builds/aSharedAnswer/README.md	bound	1	f87f5fb747a02fb9407f5bd91a23f6b7194d997f	seeded

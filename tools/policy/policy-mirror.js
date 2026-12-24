@@ -8,9 +8,12 @@
 // A hook cannot parse TOML, so it reads policy through `.governance/policy.json`, which
 // `policy.py mirror --write` renders and every landing regenerates. THE ONE EVALUATION ORDER:
 //   1. top is `git -C <repo> rev-parse --show-toplevel`; the kit's place is this file's directory
-//      relative to it.
-//   2. L, the landed revision: `bash <kit>/policy-shim.sh landed`, run in top. Its refusal is a
-//      PolicyRefusal carrying the shim's reason.
+//      relative to the top of the checkout holding this file where that checkout and <repo> share one
+//      git common dir, as two worktrees of one repository do, and relative to top otherwise: a clone,
+//      a submodule, a plain copy (TOOL-aKindredCheckout-1).
+//   2. L, the landed revision: `bash <kit>/policy-shim.sh landed`, run in top, found once per process
+//      for each top (TOOL-aSharedAnswer-1), so a landing during the process is seen by the next one.
+//      Its refusal is a PolicyRefusal carrying the shim's reason, and is not kept: the next read asks again.
 //   3. The mirror text, `git cat-file blob L:.governance/policy.json`, and the blob ids of
 //      `.governance/policy.toml`, `<kit>/catalogue.toml`, each name of MIRROR_KIT_INPUTS as
 //      `<kit>/<name>`, and each path of MIRROR_LEGACY_INPUTS, at L, null where absent: the reader's
@@ -32,8 +35,9 @@
 // PolicyRefusal with that line, so a stale mirror over an invalid file with no valid revision
 // refuses exactly as the TOML reader does. Every other shim outcome, exit 1 or 127, a null status, a
 // signal or a spawn error, is a PolicyRefusal naming the status, the signal and the shim's stderr
-// (TOOL-dGroundRules-21 S16). Each read spawns git and the shim; only the bash that runs the shim is
-// found once per process, by running each candidate as the policy kit's checker finds it.
+// (TOOL-dGroundRules-21 S16). Each read spawns git, and the shim where it falls back; L and the bash
+// that runs the shim are found once per process, the bash by running each candidate as the policy
+// kit's checker finds it.
 "use strict";
 const { spawnSync } = require("child_process");
 const fs = require("fs");
@@ -164,8 +168,16 @@ function runShim(top, args) {
     `signal ${r.signal || "none"}: ${err || (r.error ? r.error.message : "no stderr")}`);
 }
 
+// Each landed revision found, by the checkout's resolved top, so git's forward slashes and a native path
+// are one entry. Found once per process (TOOL-aSharedAnswer-1): `runShim` throws before `set` runs, so a
+// refusal is never kept. The key is the top and not the common dir, since the shim's remote ladder can
+// read the current branch, and two worktrees of one repository may answer differently.
+const LANDED = new Map();
+
 function readLandedRevision(top) {
-  return runShim(top, ["landed"]).trim();
+  const key = path.resolve(top);
+  if (!LANDED.has(key)) LANDED.set(key, runShim(top, ["landed"]).trim());
+  return LANDED.get(key);
 }
 
 // -> { doc, policyBlob, catalogueBlob, legacyStale } at the landed revision L: the parsed mirror or
@@ -208,12 +220,26 @@ function runReader(top, key) {
   }
 }
 
+// -> { top, common } of the checkout holding `dir`, or null where git finds none. git prints the common
+// dir relative to `dir` in a primary checkout and absolute in a linked worktree, so it is resolved. Its
+// `../` steps climb from the real directory, so a link to a subdirectory is resolved to its target first.
+function readCheckout(dir) {
+  const r = runGit(dir, ["rev-parse", "--show-toplevel", "--git-common-dir"]);
+  if (r.status !== 0) return null;
+  const [top, common] = r.stdout.trim().split(/\r?\n/);
+  return { top, common: fs.realpathSync.native(path.resolve(fs.realpathSync.native(dir), common)) };
+}
+
 function readPolicy(key, { repo = process.cwd() } = {}) {
-  const t = runGit(repo, ["rev-parse", "--show-toplevel"]);
-  if (t.status !== 0) throw new PolicyRefusal(`policy: refused · ${MIRROR_REL}:0 · ${repo} is in no git repository`);
-  const top = t.stdout.trim();
+  const asked = readCheckout(repo);
+  if (!asked) throw new PolicyRefusal(`policy: refused · ${MIRROR_REL}:0 · ${repo} is in no git repository`);
+  const top = asked.top;
+  // One common dir is one repository, whose commits hold the kit at its place in the reader's own
+  // checkout, never at the path between two worktrees (TOOL-aKindredCheckout-1).
+  const own = readCheckout(__dirname);
+  const base = own && own.common === asked.common ? own.top : top;
   // realpath on both sides: git and node may spell one directory differently (an 8.3 name on Windows).
-  const kitRel = path.relative(fs.realpathSync.native(top), fs.realpathSync.native(__dirname)).split(path.sep).join("/");
+  const kitRel = path.relative(fs.realpathSync.native(base), fs.realpathSync.native(__dirname)).split(path.sep).join("/");
   const landed = readLandedRevision(top);
   const m = readMirrorAt(top, landed, kitRel);
   let failed = "";

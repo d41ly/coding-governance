@@ -217,7 +217,7 @@ ids TOOL-dDeclaredLoop-117 TOOL-dDeclaredLoop-118 TOOL-dDeclaredLoop-119 TOOL-dD
 | [TOOL-dDeclaredLoop-117 — the conf-opener derivation reads a conf path passed straight to its open, and every refusal of the `conf-readers-declared` plant is a standing case](spec/2026-11-17-spec-TOOL-dDeclaredLoop-117.md) | 54 | 2 | CLOSED | rev-1 | 2026-11-17 |
 <!-- /gen:build-units -->
 
-Records: 936 bound to this build, across 4 record folder(s).
+Records: 935 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -342,7 +342,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-11-17-prompt-TOOL-dDeclaredLoop-99-reground-brief.md`, `2026-11-17-prompt-TOOL-dDeclaredLoop-99-build-brief.md` and 403 more under prompts/ |
+| briefs | `2026-11-17-prompt-TOOL-dDeclaredLoop-99-reground-brief.md`, `2026-11-17-prompt-TOOL-dDeclaredLoop-99-build-brief.md` and 402 more under prompts/ |
 | reviews | `2026-11-17-review-TOOL-dDeclaredLoop-1-closing-diff-round2.md` (CLEAN WITH FIXES), `2026-11-17-review-TOOL-dDeclaredLoop-1-closing-diff-round1.md` (CLEAN WITH FIXES) and 12 more under reviews/ |
 | deviation | `2026-11-17-build-TOOL-dDeclaredLoop-95-deviation-952.md`, `2026-11-17-build-TOOL-dDeclaredLoop-93-deviation-932.md` and 284 more under build/ |
 | red-fix | `2026-11-18-build-TOOL-dDeclaredLoop-68-red-fix-74.md`, `2026-11-18-build-TOOL-dDeclaredLoop-67-red-fix-72.md` and 78 more under build/ |

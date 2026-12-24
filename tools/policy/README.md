@@ -435,11 +435,15 @@ update unless `GOVKIT_RERENDER=0` is exported; with it exported the mirror stays
 
 **Read from the landed blob only.** `policy-mirror.js`'s `readPolicy(key, { repo })` finds the
 landed revision L through `policy-shim.sh landed`, reads the mirror's blob at L and the two blob ids
-there, and takes a key from the mirror only while both ids match, each `{rev}` in its reason filled
+there, the catalogue's by the kit's place, which is the kit's path in the reader's own checkout where
+that checkout and `repo` share one git common dir, as two worktrees of one repository do, and its path
+relative to `repo`'s top otherwise (TOOL-aKindredCheckout-1). It takes a key from the mirror only while both ids match, each `{rev}` in its reason filled
 with `<L8>, the landed revision`. A stale or absent mirror, or a key
 it does not hold, is read through the reader by `policy-shim.sh get <key>`; a mirror failure first
 reads `policy-file.on-invalid`, and any value but `last-valid` refuses naming the mirror. A fallback's
-reason opens `mirror absent at <L8>` or `mirror stale at <L8>`. The working-tree mirror is never
+reason opens `mirror absent at <L8>` or `mirror stale at <L8>`. L is found once per process for each
+repository top, a refusal is not kept, and a landing during the process is seen by the next process
+(TOOL-aSharedAnswer-1). The working-tree mirror is never
 opened. The shim carries the remote ladder and the python resolver inline, byte-identical to their
 canonicals, and runs under the bash `readPolicy` finds once per process by running each candidate,
 `GOV_BASH`, each bash PATH names in PATH order, then Git for Windows' two and the bare name, the first
@@ -791,7 +795,15 @@ the working-tree mirror to 8, where a four-line fixture hook asked for 3 must re
 print `2`; `mirror-stale-last-valid` lands 3 with the mirror rendered at 2, read as `3` from `file`
 with a reason opening `mirror stale at`; `mirror-stale-refuse` lands the same under `refuse`, which
 must refuse naming `.governance/policy.json:0` and red `arm_mirror_landed`; `mirror-absent-refuse`
-lands no mirror, refused under `refuse` and read as the reader reads it under `last-valid`. Every
+lands no mirror, refused under `refuse` and read as the reader reads it under `last-valid`;
+`mirror-linked-worktree` reads one fresh mirror from the primary checkout over a linked worktree and
+from the worktree over the primary, both fresh, then from a separate clone, `mirror stale at`, from
+the primary over a link outside the repository to its kit directory, fresh, and from the primary once
+the preset store alone has landed a change, `mirror stale at` (TOOL-aKindredCheckout-1);
+`mirror-landed-once` reads two keys and calls `readLandedRevision` in one process over a stale L, then
+calls it over a linked worktree of the same repository, then reads a clone holding an earlier L whose
+first lookup is refused: the shim's `landed` must start once for the first, once for the worktree's own
+top and again after the refusal, each answer naming its own L (TOOL-aSharedAnswer-1). Every
 other outcome case must leave `arm_mirror_landed` green. `mirror-landed-parity` runs the shim's
 `landed` beside `derive_landed_revision` in six states, with two remotes and `GOV_REMOTE`, two
 without, one, none, none on `master`, and one on `master` with no remote HEAD: the same sha, or both

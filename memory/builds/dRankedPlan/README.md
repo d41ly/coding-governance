@@ -169,7 +169,7 @@ ids TOOL-dRankedPlan-72 TOOL-dRankedPlan-73 TOOL-dRankedPlan-74 TOOL-dRankedPlan
 | [TOOL-dRankedPlan-83 — the routed commits leg's ceiling covers this run's close, sized through `derive-ceilings.py --observed` from the main loop's reading of the leg alone](spec/2026-10-28-spec-TOOL-dRankedPlan-83.md) | — | 1 | CLOSED | rev-1 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 213 bound to this build, across 4 record folder(s).
+Records: 212 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -262,7 +262,7 @@ Unordered: `TOOL-dRankedPlan-82`, `TOOL-dRankedPlan-83`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-04-prompt-TOOL-dRankedPlan-2-askfold-brief.md`, `2026-12-04-prompt-TOOL-dRankedPlan-2-2-spec-writer.md` and 65 more under prompts/ |
+| briefs | `2026-12-04-prompt-TOOL-dRankedPlan-2-askfold-brief.md`, `2026-12-04-prompt-TOOL-dRankedPlan-2-2-spec-writer.md` and 64 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dRankedPlan-68-spec-audit.md` (CLEAN WITH FIXES), `2026-10-27-review-TOOL-dRankedPlan-63-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-12-04-build-TOOL-dRankedPlan-3-deviation-833.md`, `2026-12-04-build-TOOL-dRankedPlan-10-deviation-832.md` and 112 more under build/ |
 | research | `2026-12-04-build-TOOL-dRankedPlan-1-askfold.md`, `2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck.md` and 18 more under build/ |
