@@ -42,6 +42,7 @@
 | [2026-12-24-build-TOOL-dFurnishedOrders-1-leg-tail-2.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-1-leg-tail-2.md) | leg-tail | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-1-red-fix-42.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-1-red-fix-42.md) | red-fix | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-1-widen-74.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-1-widen-74.md) | widen | — |
+| [2026-12-25-build-TOOL-dFurnishedOrders-1-flake-2.md](../build/2026-12-25-build-TOOL-dFurnishedOrders-1-flake-2.md) | flake | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-spec-writer.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-spec-writer.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-2-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-2-reuse-scout.md) | journal | — |
