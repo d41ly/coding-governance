@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-60 — the eighth spec audit's 24 minors: the deploy keys no boundary reads yet refused by shape at the one load, and the other 23 observed as units 47 to 57 left them
 
-**Status:** CLOSED · rev-3 · 2026-12-24 · node d · Tier-2 · base dee9e867 · streams tooling · order 32 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-4 · 2026-12-24 · node d · Tier-2 · base dee9e867 · streams tooling · order 32 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -15,9 +15,13 @@
 | [2026-12-24-build-TOOL-dFurnishedOrders-60-deviation-873.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-60-deviation-873.md) | deviation | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-60-deviation-874.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-60-deviation-874.md) | deviation | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-60-deviation-875.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-60-deviation-875.md) | deviation | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-60-deviation-876.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-60-deviation-876.md) | deviation | — |
 | [2026-10-27-prompt-TOOL-dFurnishedOrders-59-round8-fix-brief.md](../prompts/2026-10-27-prompt-TOOL-dFurnishedOrders-59-round8-fix-brief.md) | research | TOOL-dFurnishedOrders-59 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-61 |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-58-landed-minors.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-58-landed-minors.md) | research | TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-61 |
+| [2026-12-24-prompt-TOOL-dFurnishedOrders-60-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dFurnishedOrders-60-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dFurnishedOrders-60-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dFurnishedOrders-60-2-spec-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dFurnishedOrders-60-last-folds.md](../prompts/2026-12-24-prompt-TOOL-dFurnishedOrders-60-last-folds.md) | research | — |
 | [2026-10-27-review-TOOL-dFurnishedOrders-59-spec-audit-round1.md](../reviews/2026-10-27-review-TOOL-dFurnishedOrders-59-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-59 |
 
 <!-- /gen:spec-records -->
@@ -301,7 +305,9 @@ One is red at `27ef06cc6e`, AC14. Each other criterion observes a held or gone i
   Red when: a path only a broad row covers is read as reached. It observes S8, held.
 - **AC8** — When the reason column of each `govkit selftest <- ` row `ec8714d53a` added is read, it is
   `widened:2026-12-23-build-TOOL-dFurnishedOrders-50-widen-63`. For each spec asks `TOOL-dFurnishedOrders-68` and
-  `TOOL-dFurnishedOrders-69` name, the command of AC5 prints a `WAIVED` line under one of those tokens.
+  `TOOL-dFurnishedOrders-69` name, the command of AC5 prints a `WAIVED` line under the token its ask gives it:
+  `TOOL-aScoutedSeam-1` under `spawn-guard self-test`, by `reuse-scout.js`, and each other spec
+  under one of those `govkit selftest <- ` tokens.
   Red when: a row waives a spec no ask names, or a reason holds prose. It observes S9, held.
 - **AC9** — When unit 61 AC2's walk, which reads `git show <c>:tools/gate-legs.json`, runs over this unit's own pass commit,
   it finds no guard row gained.
@@ -325,13 +331,15 @@ One is red at `27ef06cc6e`, AC14. Each other criterion observes a held or gone i
   naming `kit.check-wiring.prefix`, with no `Traceback`.
   Red when: an empty prefix is refused, or a non-string per-kit prefix is read. It observes S14, held.
   fixture: two scratch targets, `kits = ["check-wiring"]`, under the run's scratch directory.
-- **AC14** — When the same command, and `check --target <t>`, run over scratch targets whose `deploy.toml` holds, one
-  each, `gate_runner = 5`, `policy = 5`, `charter = 5`, `inert = 5`, `decline = 5` and `decline = [5]`, each exits 1 or 2
-  naming the file and the key, the last as `decline[1]`, with no `Traceback`, and `apply` leaves no install receipt.
+- **AC14** — When the same command runs over fresh scratch targets whose `deploy.toml` holds, one each,
+  `gate_runner = 5`, `policy = 5`, `charter = 5`, `inert = 5`, `decline = 5` and `decline = [5]`, and
+  `check --target <t>` runs over a target installed first, its `deploy.toml` then rewritten to hold each of those
+  values in turn, each run exits 1 or 2 naming the file and the key, the last as `decline[1]`, with no `Traceback`,
+  and `apply` leaves no install receipt.
   gov's own descriptor passes. `grep -ohE 'deploy\.get\("[a-z_]+"'` over the two modules S15 names prints no key outside
   its table and the six keys refused elsewhere.
   Red when: a wrong-typed key reaches a dereference, or is applied over, as each of the six is at `27ef06cc6e`.
-  fixture: six scratch targets under the run's scratch directory.
+  fixture: six fresh scratch targets and one installed, under the run's scratch directory.
 - **AC15** — When `git grep -n -F '/RECEIPT]' -- tools/govkit/selftest.py` runs, every line it prints stands in
   `read_receipt_lines` or its own case.
   Red when: an arm keeps a needle of its own. It observes S16, gone, as unit 58 AC15 does.
@@ -394,6 +402,7 @@ New arm: tools/govkit/selftest.py · covers AC14 · in `check_retired_args_step`
   MEDIUM and 13 LOW.
 - rev-2 · 2026-10-27 · §3 · the Edges block gains the **hands-off** bullet mirroring TOOL-dFurnishedOrders-61, promoted from the spec audit of the round-8 promotions (`memory/builds/dFurnishedOrders/reviews/2026-10-27-review-TOOL-dFurnishedOrders-59-spec-audit-round1.md`); nothing else moved.
 - rev-3 · 2026-12-23 · title, §1 to §8, §10 · re-grounded on units 47 to 52 and 57 at `27ef06cc6e`: S15 is the one item left and every other reads held or gone; `check_deploy_shapes` is called by `load_deploy` alone for the five keys no boundary refuses, so F2 is resolved again; no `derive_pass_units` and no `read_leg_row` is built, and the roles suite, `deviation_join.py`, `derive-ceilings.py`, the budgets and the waivers leave the write set; S4 names unit 50's records; S9 reads the widen record's name; S10's walk is unit 61's; no ledger owes an answer; the kit-epoch leg leaves the leg line; F5 is new; by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-58-landed-minors.
+- rev-4 · 2026-12-24 · §6 AC8 AC14 · folds the deviation records of the built unit: `2026-12-24-build-TOOL-dFurnishedOrders-60-deviation-873` (AC14's `check` half runs over an installed target, since `check` stops at NOT LANDED before it loads the descriptor of a target with no receipt) and `2026-12-24-build-TOOL-dFurnishedOrders-60-deviation-875` (AC8 reads each spec under the token its ask gives it), by the brief 2026-12-24-prompt-TOOL-dFurnishedOrders-60-last-folds.
 
 ## 10. Reuse audit
 

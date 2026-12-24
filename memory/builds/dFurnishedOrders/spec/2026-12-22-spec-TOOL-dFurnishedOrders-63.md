@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-63 — the commit hook's python loader defined ahead of its first refusing exit, so a commit the driver refuses reaches the refusal journal
 
-**Status:** CLOSED · rev-2 · 2026-12-24 · node a · Tier-1 · base 5a2644f0 · streams tooling · order 31
+**Status:** CLOSED · rev-3 · 2026-12-24 · node a · Tier-1 · base 5a2644f0 · streams tooling · order 31
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -131,10 +131,11 @@ lines.
 
 - `.githooks/commit-msg`
 - `tools/memory-tree/transition-audit.test.sh`
-- `memory/project/shell-role.txt`
 
-The last is the suite's own row, which its gate widens by a record when the arm grows the file. The
-hook's row does not move, because its line count does not.
+The arm grows the suite, whose row in `memory/project/shell-role.txt` the pass commit leaves unmoved.
+The main loop runs the widen door, `tools/memory-tree/ratchet.py#run_widen`, after that commit, and the
+door writes the row and its widen record together. The hook's row does not move, because its line
+count does not.
 
 ### Alternatives rejected
 
@@ -185,3 +186,4 @@ none
 
 - rev-1 · 2026-12-22 · initial draft.
 - rev-2 · 2026-12-24 · the status line · `order 34` becomes `order 31`: the unit shares no file with units 58 and 59 of that step and names no producer, so it runs beside them; §1 to §7 stand as they were, by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-57-closing-folds.
+- rev-3 · 2026-12-24 · §4 Files touched · folds the deviation record of the built unit `2026-12-24-build-TOOL-dFurnishedOrders-63-deviation-872`: the suite's shell-role row leaves the write set, since the widen door writes it with its record after the pass commit, by the brief 2026-12-24-prompt-TOOL-dFurnishedOrders-60-last-folds.
