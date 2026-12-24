@@ -3918,7 +3918,6 @@ tools/run-gates/run-gates.sh::measure_held_slots	none	1	a052fc6b1c3de8f630a8aa83
 tools/run-gates/run-gates.sh::prof_die	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.sh::remove_census_watcher	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/run-gates/run-gates.sh::remove_descendants	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.sh::remove_wall_watcher	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.sh::render_same_holder	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.sh::report_one	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
