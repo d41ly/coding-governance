@@ -918,18 +918,34 @@ def resolve_bash():
     return scan_bash()[0] or None
 
 
-def resolve_kickoff_checker(root):
-    """The kickoff checker: through the inline kit resolver from this tool root, else the ONE file of
-    that name the repository tracks — gov homes that kit under `skills/`, which no probe walks to,
-    and keeps no receipt. None when neither answers, or the index names two."""
+def resolve_kickoff_checker(root, kit_dir=None):
+    """The kickoff checker: through the inline kit resolver from the tool root of `kit_dir`, this kit where
+    none is given, else the ONE file of that name the repository tracks — gov homes that kit under
+    `skills/`, which no probe walks to, and keeps no receipt. None when neither answers, or the index names
+    two. `check_roles.py`'s R18 passes the kit it grades (TOOL-dTwinnedHeads-1 S5)."""
+    kit_dir = KIT_DIR if kit_dir is None else pathlib.Path(kit_dir)   # KIT_DIR at call time: the arms rebind it
     try:
-        return lib.resolve_kit_dir(KICKOFF_HOME, KICKOFF_CHECKER, KIT_DIR.parent) / KICKOFF_CHECKER
+        return lib.resolve_kit_dir(KICKOFF_HOME, KICKOFF_CHECKER, kit_dir.parent) / KICKOFF_CHECKER
     except LookupError:
         pass
     text, why = lib.run_slot_reader(["ls-files", "--", KICKOFF_CHECKER, "*/" + KICKOFF_CHECKER], root, lib.CODE_BOUND_S,
                                     program="git")
     hits = [] if why else [ln for ln in text.splitlines() if ln.strip()]
     return root / hits[0] if len(hits) == 1 and (root / hits[0]).is_file() else None
+
+
+def run_kickoff_checker(root, bash, checker, *argv):
+    """The finished run of the kickoff checker `checker` with `argv`, under `bash` in `root`, stdin closed: a
+    `CompletedProcess` whose `stdout` and `stderr` are text with every line end folded to LF. OSError where it
+    does not start; past `CHECKER_BOUND_S`, read at call time, TimeoutExpired (TOOL-dTwinnedHeads-2 S1). R18 of
+    `check_roles.py` calls it, since that rule tells a start that failed, an expired bound and an exit code
+    apart, which `lib.run_slot_reader` folds into one line. The run is `lib.run_bounded`'s: its output goes to
+    files and its tree is killed, but the kill does not reach a process an MSYS bash forked."""
+    argv = [bash, str(checker), *argv]
+    status, out, err = lib.run_bounded(argv, root, CHECKER_BOUND_S)
+    if status == "TIMEOUT":
+        raise subprocess.TimeoutExpired(argv, CHECKER_BOUND_S)
+    return subprocess.CompletedProcess(argv, status, out, err)
 
 
 def resolve_card_path(root, card_arg, sid=None):
