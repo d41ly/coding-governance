@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-12-24-build-TOOL-dFullSatchel-1-agent-ledger.md](../build/2026-12-24-build-TOOL-dFullSatchel-1-agent-ledger.md) | log | TOOL-dFullSatchel-1 TOOL-dFullSatchel-2 |
 | [2026-12-24-build-TOOL-dFullSatchel-3-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dFullSatchel-3-1-acceptance-ledger.md) | log | — |
+| [2026-12-24-build-TOOL-dFullSatchel-3-red-fix-2.md](../build/2026-12-24-build-TOOL-dFullSatchel-3-red-fix-2.md) | red-fix | — |
 | [2026-12-24-build-TOOL-dFullSatchel-3-widen-2.md](../build/2026-12-24-build-TOOL-dFullSatchel-3-widen-2.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dFullSatchel-3-brief.md](../prompts/2026-12-24-prompt-TOOL-dFullSatchel-3-brief.md) | research | — |
 
