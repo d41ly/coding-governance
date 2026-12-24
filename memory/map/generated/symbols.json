@@ -21248,6 +21248,11 @@
       "file": "tools/runtime/spike.py"
     },
     {
+      "id": "derive_rp_hash",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "derive_rule_homes",
       "kind": "function",
       "file": "tools/govkit/steps/retired_dispatch_args.py"
@@ -56668,6 +56673,11 @@
       "file": "tools/loop/loop_items.py"
     },
     {
+      "id": "run_repaired",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "run_replay",
       "kind": "function",
       "file": "tools/runtime/progress.py"
@@ -67981,6 +67991,16 @@
       "id": "write_rows_spec",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
+      "id": "write_rp_asks_cmd",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_rp_return",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "write_rq_checker",

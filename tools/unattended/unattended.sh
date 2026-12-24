@@ -18,7 +18,7 @@
 #   unattended.sh --park <slug> --item <text> --reason <text> [--pick <resolution> | --withheld <class>]   # record a decision MID-RUN: what the run picked, or why it may not
 #   unattended.sh --propose <slug> --item <text> --step <s> --reason <text>  # amend a playbook LATER
 #   unattended.sh --refused <slug> --item <tag> --key <key> --reason <text> [--rule <r> --remedy <m> --actor <a>]  # record a refused item; --plan prints the frontier
-#   unattended.sh --repaired <slug> --return <return file>  # route each repair of a handed fact a return declares, and file its ask in the producing build's BACKLOG.md
+#   unattended.sh --repaired <slug> --return <file>  # route each repair of a handed fact a return declares, and file its ask in the producing build's BACKLOG.md
 #   unattended.sh --rescope <slug> --act <retire|supersede|add|defer> --item <id> [--successor <id>] --reason <text>
 #   unattended.sh --rescope <slug> --flow <tag> --act <add|amend|exclude|supersede> --item <id> [--row <path>] --reason <text>
 #   unattended.sh --dispatch <slug> --pass <id> --writes <path> [<path> ...] [--writes <path> ...] [--fix-of <red>]
@@ -19110,11 +19110,15 @@ PROPOSED
 
 # TOOL-dBoundRoles-92 S15 - THE EXACT LINE COMPARE, verb_propose's, read in this shell: the timestamp is a
 # row's first token and the reason is line-final, so a row whose reason merely STARTS with this one is not it.
-check_row_recorded() { # run-state path · the row's text after its timestamp -> 0 where the row stands
+# With a third argument the second is the row's HEAD and the third its TAIL, and the text between them is not
+# compared: the key of a row that carries a value no reader keys on, a clock say (TOOL-dFurnishedOrders-72 S1).
+check_row_recorded() { # run-state path · the row's text after its timestamp, or its head · its tail, optional -> 0 where the row stands
   local pl
   while IFS= read -r pl || [ -n "$pl" ]; do
     pl=${pl%$'\r'}
-    [ "${pl#* }" = "$2" ] && return 0
+    if [ $# -gt 2 ]; then
+      case "${pl#* }" in "$2"*"$3") return 0 ;; esac
+    elif [ "${pl#* }" = "$2" ]; then return 0; fi
   done < "$1"
   return 1
 }
@@ -20718,10 +20722,12 @@ read_owner_question() { # kind · slug -> OQ_VALUE: resolve|park-item|park-build
 # there to answer, so it is written as an open decision row in the landed `withheld policy` tail and put to them
 # now, by the line the Skill reads; nothing is resolved here. A row the file already holds is not written twice,
 # and the line prints either way, since the question still stands. Each caller keeps its own refusal.
+# THE KEY IS THE ITEM AND THE KIND (TOOL-dFurnishedOrders-72 S1): the source carries the owner's turn and its time,
+# so a compare that read it wrote the same question again after each new owner message. The row keeps its first source.
 write_owner_hold() { # run-state file · item · kind · source -> 0 with the row standing and the asked-live line printed; 1 after a refusal of park or the stage
-  local _oh_row="held for the owner: $3 raised while the owner attends (${4:-no source given}) · asked live · withheld policy"
-  if ! check_row_recorded "$1" "decision · item $2 · reason $_oh_row"; then
-    park "$1" decision "$2" "$_oh_row" || return 1
+  local _oh_head="held for the owner: $3 raised while the owner attends (" _oh_tail=") · asked live · withheld policy"
+  if ! check_row_recorded "$1" "decision · item $2 · reason $_oh_head" "$_oh_tail"; then
+    park "$1" decision "$2" "$_oh_head${4:-no source given}$_oh_tail" || return 1
     stage_or_fail "$1" || return 1
   fi
   echo "owner question — asked live · $2 · $3"
