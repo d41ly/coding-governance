@@ -36,6 +36,17 @@ help = "The bug classes a change's paths have met are read before the first chan
 owner = "dBoundRoles"
 
 [[unit]]
+tag = "unit.checklist.named"
+level = 5
+type = "directive"
+scope = ["role.gov-builder"]
+trigger = "Before a builder returns its commit"
+budget = "line"
+text = "MUST check the change against each bug class the work order's `### bug-classes` block carries."
+help = "The classes are the ones the unit's spec names, since the paths a change touches seldom select the class it goes on to hit."
+owner = "dFurnishedOrders"
+
+[[unit]]
 tag = "unit.checklist.for-diff"
 level = 5
 type = "pointer"
@@ -56,8 +67,8 @@ text = "MUST act on the handed task alone, re-verify what it is handed against t
 owner = "dBoundRoles"
 help = "A role that acts past the task it was handed, takes a handed fact without the tree, or returns more than its return names changes the work it only serves."
 
-# THE HOOK MESSAGES (TOOL-dWellOiledMachine-965): the fixed text of spawn-guard.js's refusals and of the return
-# check's send-back in handoff.py, each scoped to the `message.<key>` section of the playbook kit's hook-message
+# THE HOOK MESSAGES (TOOL-dWellOiledMachine-965): the fixed text of spawn-guard.js's and answered-calls.js's refusals
+# and of the return check's send-back in handoff.py, each scoped to the `message.<key>` section of the playbook kit's hook-message
 # template that selects it; `render_playbook.py --render-scope messages` renders them into messages.json beside this
 # file. Edit a unit here, then re-render; never edit messages.json.
 
@@ -1075,6 +1086,19 @@ text = "BLOCKED by spawn-guard: the spec-audit pack check (TOOL-dFairHearing-22)
 enforced-by = ["spawn-guard.js refuses a spec-audit Workflow call while the spec-audit opt-in pack is absent"]
 help = "An audit fans out to many paid agents, so doubt about the opt-in is settled against running it."
 owner = "dWellOiledMachine"
+
+# ---- answered-call -------------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.answered-calls.answered-call.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.answered-calls.answered-call"]
+budget = "block"
+text = "BLOCKED by answered-calls: this call is answered in your work order (P29). Use the text or value handed there. A read of lines the work order does not hold runs, and `roles.answered-calls` decides this refusal. Below, in order: the call, the work order's block that answers it, and the fact key or slice tag it is handed under."
+enforced-by = ["answered-calls.js refuses a role agent's call its work order already answers, under roles.answered-calls = refuse"]
+help = "A fact fetched again costs the agent a turn and its context, and the handed copy is the one its sender vouched for."
+owner = "dFurnishedOrders"
 
 # ---- return-shape --------------------------------------------------------------------------------------------------
 

@@ -299,7 +299,7 @@ NEW_ARGV = {
     "hook-new": ["hook", "fixture-hook", "--kit", "agent-cap", "--event", "Stop"],
     "role-new": ["role", "gov-fixture", "--workflow", "build", "--writes", "none", "--description",
                  "A fixture role.", "--reads", "input:question", "--never", FIXTURE_ROLE_NEVER, "--return",
-                 FIXTURE_ROLE_RETURN, "--output", "the answer, to its caller", "--ceiling", "3658", "--layer",
+                 FIXTURE_ROLE_RETURN, "--output", "the answer, to its caller", "--ceiling", "4512", "--layer",
                  "layer.roles", "--acts-as", "item"],
     "workflow-new": ["workflow", "fixture", "--driver", "program", "--harness", "none", "--roles", "",
                      "--enforced-by", "none — a fixture", "--trigger", "never, a fixture", "--order", "0",
@@ -785,9 +785,11 @@ def write_role(top, kit_rel, slot, workflow, writes, description, reads, never, 
     table = roles / "workflows.toml"
     values = dict(name=slot, description=description, tools=ROLE_TOOLS, model=ROLE_MODEL, workflow=workflow,
                   layer=layer, reads=reads, writes=writes, rules="", mandatory="no", output=output, never=never,
-                  effort=ROLE_EFFORT, shapes=kind, budget=ceiling)
+                  effort=ROLE_EFFORT, shapes=kind, budget=ceiling,
+                  verifies="none")   # TOOL-dFurnishedOrders-5 S1: a new role verifies nothing until its author says
     values["return"] = template   # `return` is a Python keyword, so the key is set by subscript
     values["acts-as"] = acts_as   # a hyphenated key, so it is set by subscript as `return` is
+    values["subject-reads"] = "none"   # TOOL-dFurnishedOrders-22: no subject slot, as `verifies` is none
     body = "You are the %s role of the %s workflow; what it does beyond its front matter is its author's to write.\n" % (
         slot, workflow)
     # TOOL-dBoundRoles-15 §8 F8: `--ceiling` is the role's `budget`, the byte ceiling of its whole static block
@@ -858,7 +860,7 @@ def write_hand_plant(clone, kit_rel, case):
         p = resolve_kit_dir("roles", "check_roles.py", here) / "agents" / "gov-hand.agent.md"
         text = ("---\nname: gov-hand\ndescription: A hand role.\ntools: Read\nmodel: inherit\nworkflow: build\n"
                 "layer: layer.roles\nacts-as: item\n"
-                "reads: input:question\nrules:\nmandatory: no\noutput: x\nnever: edits a file — unenforced — a hand role\n"
+                "reads: input:question\nverifies: none\nsubject-reads: none\nrules:\nmandatory: no\noutput: x\nnever: edits a file — unenforced — a hand role\n"
                 "return: outcome:answered|none, answer:text?\n---\n\nA hand body.\n")
     elif case == "scenario-hand":
         p = here / "scenarios.toml"

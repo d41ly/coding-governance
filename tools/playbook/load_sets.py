@@ -15,7 +15,9 @@ role's `rules:` value cites, read off the roles kit's agent file, and the units 
 namespace registry holds a `role` row whose `role` is `selects`; the item's units once an `item` row selects;
 and the units scoped to a `feature.*` tag the caller names once a `feature` row selects. A part whose
 namespace no row registers as a selector selects nothing and is reported `unarmed — <ns>.*`, never empty and
-green. The registry is the target's own, under its tool root, else the one beside this module. The set keeps
+green. After its count the feature part prints one `feature · <unit tag> · <text>` line, the text on one line,
+per unit it adds, one no earlier part picked, which the roles kit's handoff reads (TOOL-dFurnishedOrders-18
+S1). The registry is the target's own, under its tool root, else the one beside this module. The set keeps
 the unit registry's order.
 
 THE REACH UNITS (PLAY-dOrderedCharter-21), `derive_reach_units`: a `role.<name>` reader's step is the reach
@@ -277,10 +279,12 @@ def derive_load_set(units, reader, item=None, features=(), namespaces=None, root
     rows = read_namespace_rows() if namespaces is None else namespaces
     picked, report = set(), []
 
-    def add_part(part, wanted):
-        hit = [u.tag for u in units if u.tag and wanted & set(u.scope)]
-        picked.update(hit)
+    def add_part(part, wanted):   # -> the units this part adds, those no earlier part picked
+        hit = [u for u in units if u.tag and wanted & set(u.scope)]
+        added = [u for u in hit if u.tag not in picked]
+        picked.update(u.tag for u in hit)
         report.append(f"{part} — {len(hit)} unit(s)")
+        return added
 
     def add_unarmed(part, ns):
         report.append(f"{part} — unarmed — {ns}.*: no {ns} namespace is registered")
@@ -308,7 +312,8 @@ def derive_load_set(units, reader, item=None, features=(), namespaces=None, root
         add_unarmed("item", item.partition(".")[0])
     if features:
         if check_selector_armed(rows, "feature"):
-            add_part("feature", set(features))
+            report += [f"feature · {u.tag} · {' '.join((u.text or '').splitlines())}"
+                       for u in add_part("feature", set(features))]
         else:
             add_unarmed("feature", "feature")
     reach = []
@@ -582,8 +587,12 @@ PLANT_UNITS = {
                       '[[unit]]\ntag = "unit.needed"\nscope = ["role.gov-skeptic"]\nrequired-by = ["role.gov-builder"]\n'),
     "role": ('[[unit]]\ntag = "unit.every"\nscope = ["reader.every"]\n\n[[unit]]\ntag = "unit.builder"\n'
              'scope = ["role.gov-builder"]\n\n[[unit]]\ntag = "unit.skeptic"\nscope = ["role.gov-skeptic"]\n'),
-    "feature": '[[unit]]\ntag = "unit.roles"\nscope = ["feature.roles"]\n',
+    "feature": ('[[unit]]\ntag = "unit.roles"\nscope = ["feature.roles"]\ntext = """Read the role file\nfirst."""\n\n'
+                '[[unit]]\ntag = "unit.shared"\nscope = ["feature.roles", "reader.every"]\ntext = "Read it all."\n'),
 }
+#: The shipped registry's rows a plant registers for itself or leaves out, each cut from every plant tree
+#: (TOOL-dFurnishedOrders-18): all three select by now, so a plant's own row would register a namespace twice.
+PLANT_NAMESPACES_RE = re.compile(r'(?ms)^\[\[namespace\]\]\nns = "(?:role|item|feature)"\n.*?(?=^\[\[|^#|\Z)')
 PLANTS = {"required-away": ("required-away", "role"), "role-unregistered": ("role", None),
           "role-registered": ("role", "role"), "feature-unregistered": ("feature", None),
           "feature-registered": ("feature", "feature"), "charter-over": (None, None),
@@ -597,12 +606,14 @@ PLANT_CHARTER_BYTES, PLANT_CHARTER_CAP = 40000, 50000
 
 def build_plant_tree(top, plant) -> tuple[pathlib.Path, pathlib.Path]:
     """`(root, manifest)`: a repository on `main` holding the plant's unit manifest, the shipped namespace
-    registry with the plant's row, and what the plant's verb reads, every path derived from this kit's own."""
+    registry less its `PLANT_NAMESPACES_RE` rows and with the plant's own, and what the plant's verb reads, every
+    path derived from this kit's own."""
     import instruction_units as iu
     from gov_tag import derive_fixture_row
     root = pathlib.Path(top) / "t"
     units, ns = PLANTS[plant]
-    files = {iu.derive_kit_rel("namespaces.toml"): (KIT_DIR / "namespaces.toml").read_text(encoding="utf-8")
+    shipped = (KIT_DIR / "namespaces.toml").read_text(encoding="utf-8")
+    files = {iu.derive_kit_rel("namespaces.toml"): PLANT_NAMESPACES_RE.sub("", shipped)
              + (derive_fixture_row(ns, "fixture_tags:extract_declared", "selects") if ns else ""),
              ".memory-tree.conf": 'MEMORY_ROOT=memory\nCHARTER="AGENTS.md"\n',
              "AGENTS.md": "x" * (PLANT_CHARTER_BYTES - 1 if plant == "charter-over" else 10) + "\n",

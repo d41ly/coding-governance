@@ -1769,8 +1769,10 @@ owner item — fork · dFoo · deadline 2026-12-16T09:30:00Z
 Raising the same kind for the same build and key a second time does not post again. It prints `owner item —
 already open · <id>`. From the runtime kit's folder, `python owner_items.py raise <kind> <build> --option <name>...
 --recommend <name> [--key <text>]` raises one by hand. `python owner_items.py ask <kind> <build> ...` asks
-`handoff.py owner-question` first and raises an item for every answer but `resolve`. `--attended` raises one
-whatever `run.on-owner-question` says, and an item raised while you attend waits for its deadline like any other.
+`handoff.py owner-question` first and raises an item for every answer but `resolve`. Whether you attend comes from
+that door alone: `ask` takes no `--attended`, and while you attend it raises the item whatever
+`run.on-owner-question` says; `raise --attended` only says so of an item you raise by hand. An item raised
+while you attend waits for its deadline like any other.
 
 **The four keys.**
 - `run.owner-deadline`: the hours an item waits for you, 24 by default. A raise of it loosens.

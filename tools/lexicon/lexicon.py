@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# gov:kit lexicon@1.35
+# gov:kit lexicon@1.36
 """lexicon.py — two naming predicates over a DECLARED vocabulary, plus one self-containment refusal.
 
 THE INVOCATIONS ARE NOT LISTED HERE. Run the file with no recognised mode and it prints them, with
@@ -102,7 +102,7 @@ from extract_code import (PARSERS, PATTERN_SETS, _SH_BREAK, _SH_NAME,  # noqa: E
                           read_ts_jsx_defs, read_ts_paren_end, read_ts_type_end, resolve_extractor,
                           scan_shell_tokens, scan_ts_tokens)
 
-KIT_LEXICON_VERSION = "1.35"
+KIT_LEXICON_VERSION = "1.36"
 
 CONF_NAME = ".lexicon.conf"
 #: the playbook kit's home under the tool root, where `read_tag_words` resolves the namespace registry
@@ -2810,12 +2810,14 @@ def main(argv: list[str]) -> int:
     me = resolve_self_path()
     mode = argv[1] if len(argv) > 1 else "--check"
     if mode not in ("--check", "--list", "--measure", "--suggest", "--expand", "--offenders",
-                    "--merge-losses", "--tags", "--staged"):
+                    "--merge-losses", "--tags", "--staged", "--self-containment") \
+            or mode == "--self-containment" and not (len(argv) == 3 and Path(argv[2]).is_dir()):
         # THE USAGE BLOCK LIVES HERE AND NOWHERE ELSE. It moved out of the module docstring, whose
         # copy spelled the install prefix six times and reached every adopter unchanged.
         sys.stderr.write(
             f"usage: python {me} "
-            "[--check|--list|--offenders|--measure|--suggest <name>|--expand|--staged -- <path>...]\n"
+            "[--check|--list|--offenders|--measure|--suggest <name>|--expand|--staged -- <path>...|\n"
+            "        --self-containment <kit-dir>]\n"
             "  --check            assert; non-zero on an unwaived offender\n"
             "  --list             print every offender, waived or not (authoring aid)\n"
             "  --offenders        one <path> TAB <rule> TAB <identifier> key per offender, no\n"
@@ -2834,7 +2836,11 @@ def main(argv: list[str]) -> int:
             "  --staged -- <path>...\n"
             "                     grade the functions and types each path's index blob adds over\n"
             "                     HEAD (a rename against its source) by the verb and suffix\n"
-            "                     predicates; 1 on an offender, 2 when git cannot be read\n")
+            "                     predicates; 1 on an offender, 2 when git cannot be read\n"
+            "  --self-containment <kit-dir>\n"
+            "                     1 when a `.py` file in that directory imports a module that is\n"
+            "                     neither the standard library's nor beside it, or when no import\n"
+            "                     was judged; this kit's optional siblings pass beside any kit\n")
         return 2
     if mode == "--staged" and (len(argv) < 4 or argv[2] != "--"):
         sys.stderr.write(f"usage: python {me} --staged -- <path>...\n"
@@ -2872,6 +2878,15 @@ def main(argv: list[str]) -> int:
     if mode == "--tags":
         # A SUPPLY verb like `--suggest`: it reads stdin and the registry, never the corpus or a pin.
         return run_tags(sys.stdin.read())
+    if mode == "--self-containment":
+        # Reads the directory it is handed and nothing else: no repository, conf or pin.
+        # TOOL-dFurnishedOrders-46.
+        problems, walked, judged = check_self_containment(Path(argv[2]))
+        for line in problems:
+            print(line)
+        print(f"lexicon: self-containment — {walked} module(s) walked, {judged} import(s) judged, "
+              f"{len(problems)} problem(s)")
+        return 1 if problems else 0
     out = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, encoding="utf-8")
     if out.returncode != 0:
         sys.stderr.write("lexicon: not a git repo\n")

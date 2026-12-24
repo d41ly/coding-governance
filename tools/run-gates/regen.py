@@ -296,6 +296,36 @@ def run_tree_kill(proc):
 # <<< run_tree_kill_py
 
 
+# >>> run_bounded_py -- canonical copy: run_bounded.py in the gov lib dir (byte-identical; gated)
+def run_bounded(argv, cwd, bound, env=None, merge=False, stdin=None, text=True):
+    """`(status, out, err)` of `argv` run in `cwd` for at most `bound` seconds: status the exit code, or
+    'TIMEOUT' for a run cut off, its tree killed. Output goes to files, so a descendant holding it never
+    holds the call. `merge` puts stderr in `out`, `stdin` is a text to hand over, `text=False` gives bytes.
+    A start that fails raises OSError."""
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err, tempfile.TemporaryFile() as sent:
+        if stdin is not None:
+            sent.write(stdin.encode("utf-8", "replace"))
+            sent.seek(0)
+        proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL if stdin is None else sent,
+                                stdout=out, stderr=subprocess.STDOUT if merge else err,
+                                **({} if os.name == "nt" else {"start_new_session": True}))
+        try:
+            status = proc.wait(timeout=bound)
+        except subprocess.TimeoutExpired:
+            run_tree_kill(proc)
+            status = "TIMEOUT"
+        except BaseException:   # an interrupt or any other exit: no child outlives the caller
+            run_tree_kill(proc)
+            raise
+        said = []
+        for sink in (out, err):
+            sink.seek(0)
+            data = sink.read()
+            said.append(data.decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n") if text else data)
+    return status, said[0], said[1]
+# <<< run_bounded_py
+
+
 def run_command(argv, root, bound):
     """`(status, output, seconds)`: status is the exit code, or 'TIMEOUT', or 127 when it cannot start."""
     run = list(argv)
@@ -316,23 +346,13 @@ def run_command(argv, root, bound):
     # rendered `../../../../../DAILY-~1/...` paths into a Skill (measured 2026-10-11 in a clone there).
     env.pop("PWD", None)
     t0 = time.monotonic()
-    # OUTPUT THROUGH A FILE, NEVER A PIPE (review M1). On Windows `subprocess.run`'s timeout handler
-    # kills the child and then reads the pipe to EOF with no bound, so a grandchild holding it kept the
-    # verb waiting past GATE_REGEN_BOUND: measured 6.5 s for `sleep 6 & wait` under a 1 s bound.
-    with tempfile.TemporaryFile() as sink:
-        try:
-            proc = subprocess.Popen(run, cwd=root, stdin=subprocess.DEVNULL, stdout=sink,
-                                    stderr=subprocess.STDOUT, env=env,
-                                    **({} if os.name == "nt" else {"start_new_session": True}))
-        except OSError as e:
-            return 127, f"cannot start {run[0]}: {e}", round(time.monotonic() - t0)
-        try:
-            status = proc.wait(timeout=bound)
-        except subprocess.TimeoutExpired:
-            run_tree_kill(proc)
-            status = "TIMEOUT"
-        sink.seek(0)
-        out = sink.read().decode("utf-8", "replace")
+    # OUTPUT THROUGH A FILE, NEVER A PIPE (review M1), `run_bounded`'s shape. On Windows `subprocess.run`'s
+    # timeout handler kills the child and then reads the pipe to EOF with no bound, so a grandchild holding it
+    # kept the verb waiting past GATE_REGEN_BOUND: measured 6.5 s for `sleep 6 & wait` under a 1 s bound.
+    try:
+        status, out, _err = run_bounded(run, root, bound, env=env, merge=True)
+    except OSError as e:
+        return 127, f"cannot start {run[0]}: {e}", round(time.monotonic() - t0)
     return status, out, round(time.monotonic() - t0)
 
 

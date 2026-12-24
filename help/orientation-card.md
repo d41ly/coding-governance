@@ -14,8 +14,18 @@ binding store, the first write in a run prints `card — legacy home · runtime 
 runtime kit is installed, and closing the upgrade row above keeps it wherever the kit is not.
 Its cells say where the session stands, the tree, the worktrees, the drift, the overlaps, the claims,
 the health log and the retrofit's progress, then `recent —`, the last commits, and the kickoff's `READY` line once one is
-appended. A resumed or compacted session reads it back through the replay. Every cell is derived;
-nothing on the card is typed by hand.
+appended. A resumed or compacted session reads it back through the replay. Every cell is derived but one,
+and nothing on the card is typed by hand.
+
+That one is the `project-map —` cell, directly below `live —`, which a kickoff's append adds. The
+orientation scout composes it: the header line the memory-tree kit's `gov_map.py` prints, then the build's
+neighbourhood as indented rows. The append refuses a kickoff whose cell is missing, repeated or opens on
+anything but that header, and checks no row. Where no `gov_map.py` resolves the append writes
+`project-map — not-installed: …` itself and refuses a cell the scout composed. Where one resolves, a cell
+with that header is taken as composed and nothing is run. Only a body with no cell makes the append run the
+renderer, bounded: one that fails or does not answer in time never blocks the kickoff, the append writes
+`project-map — unavailable: gov_map.py exited <code>`; one that answers refuses the body, since the scout
+could have composed the cell. The cell stays with its kickoff: a replay carries it, and the next kickoff replaces it.
 
 `manifest-check.sh --card --check` grades the paths and ids the stored card names against the tree, one
 `UNVERIFIED —` line per miss and exit 1. It does not grade the lines of five cells, whose inputs sit outside

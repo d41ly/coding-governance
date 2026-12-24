@@ -100,7 +100,7 @@ def derive_slug_pattern(build, flags=0):
         return re.compile(build(SLUG_LEGACY % "a-z"), flags)
     return _SLUG_GRAMMAR.SlugPattern(lambda g: build(g.slug_class), flags)
 
-KIT_RUNLOG_VERSION = "1.25"  # gov:kit runlog@1.25
+KIT_RUNLOG_VERSION = "1.27"  # gov:kit runlog@1.27
 
 # >>> journal_grammar_py — canonical copy: journal.py in the runtime kit (byte-identical; gated)
 # The grammar versions this reader knows. A set, so a v2 reader can keep reading v1 lines.
