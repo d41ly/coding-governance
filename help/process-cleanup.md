@@ -65,8 +65,9 @@ its place, and each is logged in `sweeps.log` of the registry under the git comm
 
 A process that hangs so hard that nobody can read what it inherited is no watcher's to end. A merge bar
 ends such a process when it can prove that the process is this same run's own. It looks at its start, and
-again when a leg that ran out of time leaves a process that no signal ended. All four of these must hold: it has no living parent, it runs a script of this repository, it is past the time limit
-of the leg that started it, and the start record of that leg names this session or this unattended run.
+again when a leg that ran out of time leaves a process that no signal ended. All four of these must hold: it
+has no living parent, it runs a script of this repository, it is past the time limit of the leg that started
+it and that leg's `timeout` is gone, and the start record of that leg names this session or this unattended run.
 <!-- usage: script:tools/process-monitor/tether.py#residue 91d43e1a -->
 
 The bar prints one line for each such process, and goes on whatever the answer is:

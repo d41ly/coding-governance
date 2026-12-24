@@ -50,10 +50,10 @@ Usage (from the worktree root):
       that instrument's pin set to its blob at HEAD in the pins file. Outside a chain run it moves with no compare.
       Inside one, `run_compare` first runs the instrument's graded commands (`derive_graded_commands`: its own outputs
       and those of every instrument that loads it) in a detached worktree of HEAD, on HEAD's version and then on the
-      pinned one, and compares exit code, stdout, stderr and each packet written. The same output moves the pin and
-      records it. An output that differs, or that nothing measured, moves nothing and exits 1 naming it; with --reason
-      it moves, and the record holds the verdict, the outputs and the reason. It takes minutes, so a caller runs it in
-      the background. The commit is the caller's.
+      pinned one, and compares exit code, stdout, stderr and the bytes of each file written, a packet or the as-built
+      view. The same output moves the pin and records it. An output that differs, or that nothing measured, moves
+      nothing and exits 1 naming it; with --reason it moves, and the record holds the verdict, the outputs and the
+      reason. It takes minutes, so a caller runs it in the background. The commit is the caller's.
   python packet.py --fixture [--build <slug>] [--plant <case>] [--control no-pin-arm|repin]
       the checks over a packet rendered in memory from the tree (default dTrueNorth), every arm's population seeded
       where the tree holds none, damaged one way: clause, gap, parent, owed, roster or ask (that item dropped from
@@ -77,8 +77,8 @@ read; a source-reading defect the renderer and the arms share, since both read t
 and not committed, since the pin arm reads HEAD; whether v2's `Baseline:` line agrees with the pin, which
 `deviations.py` lists as a member and `asbuilt.py --check` reports; a hand edit of the pins file or of this file, which
 the tracked diff shows its reviewer until a chain unit's merge-bar check (the execution plan's `[cannot]`); whether a
---reason is a good one, which that reviewer reads too; a change the graded commands do not print; and a compare
-weakened inside this file, since the judge is the version at hand.
+--reason is a good one, which that reviewer reads too; a change the graded commands neither print nor write; and a
+compare weakened inside this file, since the judge is the version at hand.
 """
 import argparse
 import concurrent.futures
@@ -119,8 +119,23 @@ STANDIN = r"stand(s|ing)?[- ]in|until {o}|before {o}|{o}'s [\w-]+ (lands|land)" 
 PIN = re.compile(r"^- instrument: `([^`]+)` blob `([0-9a-f]{40,64})`$", re.M)
 REPIN = re.compile(r"^- repinned inside a live chain run: `([^`]+)` blob `([0-9a-f]{40,64})` at `[0-9a-f]{40,64}` "
                    r"by (?:an owner at a console|the output compare), over .+$", re.M)
-COMPARE_SECONDS = 1200     # one graded command's limit: twice the slowest measured, on a loaded node
+# One graded command's limit: twice the slowest, on a loaded node, of those that end inside it. A run of `bare-ids.py`
+# over the whole tree does not end inside it, so it reads as unmeasured.
+COMPARE_SECONDS = 1200
 COMPARE_WORKERS = 4        # graded commands at once
+VIEW_COPY = "../as-built.md"       # the graded as-built view, beside the scratch tree a graded command runs in
+# `open.py`'s renders whole, since its --check prints only the first line where an opened file differs from its render.
+OPENING_DRIVER = """import importlib.util, sys
+spec = importlib.util.spec_from_file_location("opening", sys.argv[1])
+opening = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(opening)
+date = opening.read_opening_date(opening.derive_chain())
+_chain, files, contract = opening.derive_opening(date)
+print(f"open: renders of the opening of {date}")
+for path, text in files.items():
+    print(path, text, sep="\\n")
+print("contract rows", *contract, sep="\\n")
+"""
 PLANTS = ("clause", "gap", "parent", "owed", "roster", "ask", "pin", "run-live", "run-landed", "run-pushed",
           "run-unpushed", "run-dirty", "repin-same", "repin-different", "repin-unmeasured")
 CONTROLS = ("no-pin-arm", "repin")
@@ -593,39 +608,48 @@ def scan_live_run(chain, read, landed=read_landed_derivation):
 
 
 def derive_graded_commands(inst, live):
-    """[(label, argv, slug, codes, head)] of the commands whose output a re-pin of `inst` compares, over the live
-    builds: `packet.py --check`, then the outputs of `inst` and of every instrument that loads it, directly or through
-    another. `slug` is set where the command writes that build's packet, whose bytes are compared too. `codes` are the
-    exits that measured something, and `head` matches the start of what such a run prints, so a refusal printed on
-    stdout is no answer."""
+    """[(label, argv, written, codes, head)] of the commands whose output a re-pin of `inst` compares, over the live
+    builds: `packet.py --check`, then the outputs of `inst` and of every instrument that loads it, directly, through
+    another or through a helper module. `written` is the path, from the tree the command runs in, of the file it writes,
+    a packet or the as-built view, whose bytes are compared too: a `--check` of a stale file prints only the first line
+    that differs. `codes` are the exits that measured something, and `head` matches the start of what such a run prints,
+    so a refusal printed on stdout is no answer."""
     carries_py, deviations_py, asbuilt_py, _self, schedule_py, open_py, bare_ids_py = INSTRUMENTS
     outputs = {
-        carries_py: [row for s in live for row in ((["--report", s], (0,), rb"Coverage of "),
-                                                   (["--build", s, "--exit"], (0, 1), rb"carries: chain builds "))],
-        deviations_py: [(["--report", s], (0, 1), rb"# Departures: ") for s in live],
-        asbuilt_py: [(["--check"], (0, 1), rb"asbuilt: findings ")],
-        schedule_py: [([], (0,), rb"read at ")],
-        open_py: [(["--check"], (0, 1), rb"open: check of "), (["--summary"], (0,), rb"open: summary of ")],
-        bare_ids_py: [(args, (0, 1), rb"memory/|\Z") for args in ([], ["--opened"])]}     # no hit prints nothing
-    loaders = {carries_py: (deviations_py, asbuilt_py, open_py), deviations_py: (asbuilt_py, open_py),
-               bare_ids_py: (deviations_py, asbuilt_py, open_py), open_py: ()}      # open.py alone loads any other
-    return ([(f"packet.py --check {s}", [sys.executable, SELF, "--check", s], s, (0, 1),
-              rb"packet: " + re.escape(s.encode()) + rb" ") for s in live]
-            + [(" ".join([path.split(f"{SERVES}-")[1], *args]), [sys.executable, path, *args], None, codes, head)
-               for path in (inst, *loaders.get(inst, (open_py,))) for args, codes, head in outputs.get(path, [])])
+        carries_py: [row for s in live for row in (
+            (["--report", s], None, (0,), rb"Coverage of "),
+            (["--build", s, "--exit"], None, (0, 1), rb"carries: chain builds "))],
+        deviations_py: [(["--report", s], None, (0, 1), rb"# Departures: ") for s in live],
+        asbuilt_py: [(["--check"], None, (0, 1), rb"asbuilt: findings "),
+                     (["--write", "--out", VIEW_COPY], VIEW_COPY, (0, 1), rb"asbuilt: wrote ")],
+        schedule_py: [([], None, (0,), rb"read at ")],
+        open_py: [(["--check"], None, (0, 1), rb"open: check of "), (["--summary"], None, (0,), rb"open: summary of "),
+                  (["derive_opening"], None, (0,), rb"open: renders of ")],       # run by OPENING_DRIVER
+        bare_ids_py: [(args, None, (0, 1), rb"memory/|\Z") for args in ([], ["--opened"])]}     # no hit prints nothing
+    # `schedule.py` loads `deviations.py`, and so the two it loads, inside a function of its build-state helper.
+    loaders = {carries_py: (deviations_py, asbuilt_py, schedule_py, open_py),
+               deviations_py: (asbuilt_py, schedule_py, open_py), asbuilt_py: (open_py,), SELF: (open_py,),
+               schedule_py: (open_py,), open_py: (), bare_ids_py: (deviations_py, asbuilt_py, schedule_py, open_py)}
+    return ([(f"packet.py --check {s}", [sys.executable, SELF, "--check", s],
+              f"memory/builds/{s}/prompts/{PACKET_NAME}", (0, 1), rb"packet: " + re.escape(s.encode()) + rb" ")
+             for s in live]
+            + [(" ".join([path.split(f"{SERVES}-")[1], *args]),
+                [sys.executable, *(["-c", OPENING_DRIVER, path] if args == ["derive_opening"] else [path, *args])],
+                written, codes, head)
+               for path in (inst, *loaders[inst]) for args, written, codes, head in outputs.get(path, [])])
 
 
 def run_graded(tree, commands):
-    """[{code, stdout, stderr, packet}] of each command run in `tree`, `code` None at the time limit. Output goes to
+    """[{code, stdout, stderr, file}] of each command run in `tree`, `code` None at the time limit. Output goes to
     files beside the tree and never to a pipe, which a grandchild could hold open past the limit. The commands that
-    write a packet run first, and their packets go once all of them have ended, so no other command reads a folder a
-    packet comes to or leaves."""
+    write a file run first, and their files go once all of them have ended, so no other command reads a folder a packet
+    comes to or leaves."""
     env = dict(SCRATCH_ENV, PYTHONDONTWRITEBYTECODE="1", GIT_OPTIONAL_LOCKS="0")
-    packets = {slug: Path(tree, f"memory/builds/{slug}/prompts", PACKET_NAME) for _l, _a, slug, *_ in commands if slug}
+    files = {written: Path(tree, written) for _label, _argv, written, *_answer in commands if written}
 
     def run(job):
-        """One command's outcome, with the bytes of the packet it wrote."""
-        n, (_label, argv, slug, *_answer) = job
+        """One command's outcome, with the bytes of the file it wrote."""
+        n, (_label, argv, written, *_answer) = job
         outs = [Path(tree).with_name(f"{n}.{kind}") for kind in ("out", "err")]
         with open(outs[0], "wb") as out, open(outs[1], "wb") as err:
             child = subprocess.Popen(argv, cwd=tree, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
@@ -635,30 +659,30 @@ def run_graded(tree, commands):
             except subprocess.TimeoutExpired:
                 code = None
                 tree_kill.run_tree_kill(child)
-        packet = packets.get(slug)
+        file = files.get(written)
         return {"code": code, "stdout": outs[0].read_bytes(), "stderr": outs[1].read_bytes(),
-                "packet": packet.read_bytes() if packet and packet.is_file() else None}
+                "file": file.read_bytes() if file and file.is_file() else None}
 
     jobs, outcomes = list(enumerate(commands)), {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=COMPARE_WORKERS) as pool:
         for batch in ([j for j in jobs if j[1][2]], [j for j in jobs if not j[1][2]]):
             outcomes.update(zip((n for n, _c in batch), pool.map(run, batch)))      # drains the pool
-            for packet in packets.values():
-                packet.unlink(missing_ok=True)
+            for file in files.values():
+                file.unlink(missing_ok=True)
     return [outcomes[n] for n, _c in jobs]
 
 
 def check_outcomes(commands, new, old):
     """(verdict, [(label, what differs)], [(label, why unmeasured)]) of HEAD's outcomes against the pinned version's. A
     pair either side of which measured nothing is unmeasured, whatever its bytes, so two equal failures never match."""
-    def derive_no_answer(o, slug, codes, head):
+    def derive_no_answer(o, written, codes, head):
         """Why an outcome measured nothing, or None: only an exit and an opening its command declares is an answer."""
         return ("the time limit was reached" if o["code"] is None else
                 "a traceback" if b"Traceback (most recent call last)" in o["stderr"] else
                 f"exit {o['code']}, nothing measured" if o["code"] not in codes else
                 f"exit {o['code']} with an empty stdout" if o["code"] and not o["stdout"].strip() else
                 f"exit {o['code']} without the opening of a report" if not re.match(head, o["stdout"]) else
-                "no packet written" if slug and o["packet"] is None else None)
+                "no file written" if written and o["file"] is None else None)
 
     differs, unmeasured = [], []
     for (label, _argv, *answer), a, b in zip(commands, new, old):
@@ -668,7 +692,7 @@ def check_outcomes(commands, new, old):
         elif a["code"] != b["code"]:
             differs.append((label, f"HEAD exits {a['code']}, pinned exits {b['code']}"))
         elif a != b:
-            stream = next(k for k in ("stdout", "stderr", "packet") if a[k] != b[k])
+            stream = next(k for k in ("stdout", "stderr", "file") if a[k] != b[k])
             x, y = a[stream].split(b"\n"), b[stream].split(b"\n")
             n = next((i for i, (p, q) in enumerate(zip(x, y)) if p != q), min(len(x), len(y)))
             cut = [side[n].decode("utf-8", "backslashreplace")[:90] if n < len(side) else "EOF" for side in (x, y)]

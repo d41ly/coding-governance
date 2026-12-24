@@ -39,8 +39,8 @@ Every module is imported when this one starts, so a running watcher survives the
 
 `residue` JUDGES ANOTHER WAY (TOOL-aLeashedReaper-1), since a wedged process gives up no environment. It ends
 a Git Bash process only when all four hold: no live parent; it runs a script of this repository; it is past
-its leg's limit; and the start records the bars write prove that this same run started it. It names each
-candidate it leaves, and it does not reach:
+its leg's limit, with the `timeout` that led the leg gone too; and the start records the bars write prove that
+this same run started it. It names each candidate it leaves, and it does not reach:
 - a wedge of another run, which still stands and can still slow this bar;
 - a process that a killed bar's leg started after that bar's last write;
 - a leftover started through `bash -c`, and one that left the leg's group;
@@ -1185,6 +1185,10 @@ def cmd_residue(args):
         winpid, group = row["winpid"], msys[row["winpid"]]["group"]
         born = row["start"] / 1e7 - 11644473600  # a FILETIME counts from 1601
         why = derive_residue_fault(group, born, records, session, args.cause, time.time())
+        # `timeout` leads the leg's group, starts after the recorded start and grants a grace: while it is listed,
+        # a passed limit does not show that the leg has ended.
+        if not why and group in listed:
+            why = "its leg still runs"
         if not why and row["image"].lower() in {name.lower() for name in conf["keep"]}:
             why = "PROCMON_KEEP names its image"
         if not why and conf["mode"] == "report":

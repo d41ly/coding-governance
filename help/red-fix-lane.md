@@ -156,8 +156,16 @@ cherry-pick and a commit made with `--no-verify`. Over a limit it prints the fin
 pre-push: REFUSING — a Red-fix: commit this push would publish is over the inline lane's limits, and once it is published no waiver excuses it (TOOL-aSingleRefusal-2).
 ```
 
-A fix it cannot grade, with the kit or python missing or a check that crashes, is one line that says the
-limits were not checked, below whatever the check printed, and the push goes on to its bar. An unattended
+A check that crashes, or ends in any other way that is no answer, refuses the push too. Its output is above
+the refusal, which names each commit it could not judge. Repair the memory-tree kit and push again:
+
+```text
+pre-push: REFUSING — the red-fix limits check could not judge <sha8> (exit <n>), which this push would publish. Its output is above: repair the memory-tree kit and push again (TOOL-aSingleRefusal-5).
+```
+
+With the kit or python missing, a commit whose `Red-fix:` line is no trailer, or a listing that fails, the
+push goes on, and one line says that the limits were not checked. A bar then grades the fix only on a push
+to the default branch; on any other branch it goes out ungraded. An unattended
 close under `LANDER_MODE = in-place` hands its bar the same base the push will use, so a green close means
 what the push means. Under `primary` the push is the first to grade the range.
 
