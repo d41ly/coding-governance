@@ -380,7 +380,7 @@ add_feed_event() {   # ref · commit, or empty for a deletion -> 0 always, the e
   if [ -z "$c" ]; then
     c=0000000000000000000000000000000000000000
   else
-    r=$(git rev-parse "$c^{commit}" "$c^{tree}" 2>/dev/null) || r=""
+    r=$(git -c core.useReplaceRefs=false rev-parse "$c^{commit}" "$c^{tree}" 2>/dev/null) || r=""
     r=${r//$'\r'/}; c=${r%%$'\n'*}; t=${r#*$'\n'}
     [ "${#c}:${#t}" = 40:40 ] || c=""
     case "$c$t" in *[!0-9a-f]*|"") printf 'feed: NOTE - %s names no commit this clone holds, so the write is not in the feed\n' "$ref" >&2; return 0 ;; esac
@@ -423,7 +423,7 @@ derive_record_events() { # ref · tip · [from] -> `ref TAB record TAB blob TAB 
   root=$(read_record_root) || return 2
   top=$(git rev-parse --show-toplevel 2>/dev/null) || return 1
   top=${top%$'\r'}
-  out=$(git -C "$top" -c core.quotePath=false log --reverse --topo-order --no-merges --no-renames --raw --no-abbrev \
+  out=$(git -c core.useReplaceRefs=false -C "$top" -c core.quotePath=false log --reverse --topo-order --no-merges --no-renames --raw --no-abbrev \
     --root --no-color --format=%H "${3:+$3..}$2" -- "$root/" 2>/dev/null) || return 1
   [ -n "$out" ] || return 0
   printf '%s\n' "$out" | awk -v ref="$1" '
@@ -455,7 +455,7 @@ add_record_events() { # ref · tip -> 0 always; the record events of every commi
   d=${GOVFEED_DIR%$'\r'}
   [ -n "$d" ] || { printf 'feed: NOTE - no git common dir resolves here, so the record events of %s are not in the feed\n' "$ref" >&2; return 0; }
   r=$(read_record_root) || { printf 'feed: NOTE - MEMORY_ROOT %s is no plain relative path, so no record event of %s was appended\n' "$r" "$ref" >&2; return 0; }
-  c=$(git rev-parse --verify -q "${2:-}^{commit}" 2>/dev/null) || c=""
+  c=$(git -c core.useReplaceRefs=false rev-parse --verify -q "${2:-}^{commit}" 2>/dev/null) || c=""
   c=${c%$'\r'}
   case "$c" in *[!0-9a-f]*) c="" ;; esac
   [ "${#c}" = 40 ] || { printf 'feed: NOTE - %s names no commit this clone holds, so no record event of %s was appended\n' "${2:-}" "$ref" >&2; return 0; }
@@ -481,7 +481,7 @@ derive_feed_events() { # cache prefix · [feed file] -> `ref TAB kind TAB blob T
       print $2, g, (g in newest ? newest[g] : "-") }')
   [ -n "$rows" ] || return 0
   printf '%s\n' "$rows" | while read -r t g s; do
-    git log --first-parent --format='%H %T %an' "$t" 2>/dev/null | awk -v ref="$g" -v stop="$s" '
+    git -c core.useReplaceRefs=false log --first-parent --format='%H %T %an' "$t" 2>/dev/null | awk -v ref="$g" -v stop="$s" '
       { sub(/\r$/, "") }
       $1 == stop { exit }
       { a = $0; sub(/^[^ ]+ [^ ]+ /, "", a); n++; h[n] = $1; tr[n] = $2; if (a != "gov-claim") exit }

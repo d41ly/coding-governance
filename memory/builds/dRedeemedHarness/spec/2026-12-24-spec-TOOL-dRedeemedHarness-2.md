@@ -1,11 +1,16 @@
 # TOOL-dRedeemedHarness-2 — the shipped unattended kit passes its own gate's code checks
 
-**Status:** INPROGRESS · rev-2 · 2026-12-24 · node d · Tier-2 · base ecaffd7a · streams tooling · order 2 · closes TOOL-aLevelledCopy-22 TOOL-dGroundRules-102 TOOL-dGroundRules-103 TOOL-dGroundRules-104 TOOL-dGroundRules-105 TOOL-dGroundRules-106 TOOL-dGroundRules-107 TOOL-dHomedResolver-6 TOOL-dHomedResolver-7
+**Status:** CLOSED · rev-2 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 2 · closes TOOL-aLevelledCopy-22 TOOL-dGroundRules-102 TOOL-dGroundRules-103 TOOL-dGroundRules-104 TOOL-dGroundRules-105 TOOL-dGroundRules-106 TOOL-dGroundRules-107 TOOL-dHomedResolver-6 TOOL-dHomedResolver-7
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-dRedeemedHarness-2-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dRedeemedHarness-2-acceptance-ledger.md) | journal | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-2-deviation-10.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-2-deviation-10.md) | deviation | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-2-deviation-7.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-2-deviation-7.md) | deviation | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-2-deviation-8.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-2-deviation-8.md) | deviation | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-2-deviation-9.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-2-deviation-9.md) | deviation | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-2-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-2-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-2-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-2-2-spec-writer.md) | log | — |

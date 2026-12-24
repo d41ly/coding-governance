@@ -121,14 +121,18 @@ unattended.sh --dispatch <slug> --pass <unit-id> --writes <path> --writes <path>
 unattended.sh --plan <slug> --paths
 unattended.sh --check-specs <slug> <unit-id>...
 unattended.sh --status <slug>
+unattended.sh --restart-prompt <slug>
 unattended.sh --claims  # RUN_CLAIMS on
 unattended.sh --problems-for <item>
 unattended.sh --fork-state <slug> <unit>#<F-id>
 unattended.sh --lease acquire build <slug>
+unattended.sh --quiesce <slug>
+unattended.sh --unlease <slug>
 unattended.sh --register problem <subject> <item> <file>
 unattended.sh --mail read <slug> --open
 unattended.sh --card-ref write <slug> --message <file>
 unattended.sh --request <file>
+unattended.sh --request-publish <key>
 unattended.sh --request-draw <key> --cause <c> --item <i>
 unattended.sh --entry-claim <slug> --request <key> [--pieces <n>]
 unattended.sh --request-consent <key>

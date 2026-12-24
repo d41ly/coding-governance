@@ -94,9 +94,10 @@ same() { n=$((n+1)); [ "$2" = "$3" ] || { echo "FAIL $1: expected [$3], got [$2]
 # suites share no sourced helper, so a new announcement shape in the leg is owed to both.
 # Check 23's FLEET line is one too, printed on every run that grades a pass and never failing the
 # leg; arm 3b redded on it from its landing until TOOL-aGraftedHelix-34 S4 added it here and asserted
-# it in that arm instead.
-remove_announcements() { # leg output -> the same output without the check-23/45/46 announcement lines
-  printf '%s\n' "$1" | grep -v -E '^unattended: (LANDER_MODE [^ ]+ \((declared|defaulted)\) — |SELFTESTS_OWED_PATHS is blank — |SELFTESTS_OWED_PATHS entry [^ ]+ — resolves to tracked paths$|check 23 fleet — )'
+# it in that arm instead. Check 2's bounds line, which names the source the review bounds came from on
+# every run, is one more (TOOL-dRedeemedHarness-2 S10).
+remove_announcements() { # leg output -> the same output without the check-2/23/45/46 announcement lines
+  printf '%s\n' "$1" | grep -v -E '^unattended: (LANDER_MODE [^ ]+ \((declared|defaulted)\) — |SELFTESTS_OWED_PATHS is blank — |SELFTESTS_OWED_PATHS entry [^ ]+ — resolves to tracked paths$|check 23 fleet — |check 2 grades each subject.s review rounds against )'
 }
 
 # ---- THE KIT RUNNER'S PARSER, before the fixture because it needs none: --checks takes no mode,

@@ -435,10 +435,13 @@ splice()   { awk -v o="$2" -v c="$3" -v pf="$4" '
 # <file> -> every `--<name>` token on a non-comment line between the file's bare argv sentinel pair,
 # one per line and sorted; NOTHING when that pair is absent, doubled or out of order, which check 26
 # refuses by name rather than reading as a parser that takes no flag. TOOL-dDerivedDocket-30 S4.
+# The words of a `GIT` call are git's own options, so each run from the word `GIT` to the next `;`, `|`
+# or `&` is dropped before the match: `GIT rev-parse --verify` in the `--feed` arm read as a parser flag.
 read_argv_flags() {
   local _raf
   _raf=$(region "$1" '# gov:argv-begin' '# gov:argv-end' 2>/dev/null) || return 0
-  printf '%s\n' "$_raf" | grep -vE '^[[:space:]]*#' | grep -oE -- '--[a-z][a-z0-9-]*' | sort -u
+  printf '%s\n' "$_raf" | grep -vE '^[[:space:]]*#' | sed -E 's/(^|[^A-Za-z0-9_])GIT[[:space:]][^;|&]*/\1/g' \
+    | grep -oE -- '--[a-z][a-z0-9-]*' | sort -u
   return 0
 }
 
@@ -4231,7 +4234,11 @@ if [ -f "$proto" ]; then
   # `machine, PRE-LANDING` or `agent-attested` against the constant's `machine`/`agent`, and those
   # spellings say something true the constant has no room for. Joining them would need a
   # normalisation table, which is a third spelling of a two-value fact.
-  pdod=$(tr -d '\r' < "$proto" | sed -n 's/^| `\([a-z][a-z-]*\)` |.*/\1/p' | sort -u)
+  # Read from the table under the `Item`, `Checked by`, `Asserts` head and no other: the protocol's
+  # table of withheld classes has rows of the same shape, and its five classes read as items. A
+  # reworded head leaves the block empty, which the refusal below names.
+  pdod=$(tr -d '\r' < "$proto" | awk '/^\| Item \| Checked by \| Asserts \|$/ { f = 1; next } f && !/^\|/ { exit } f' \
+    | sed -n 's/^| `\([a-z][a-z-]*\)` |.*/\1/p' | sort -u)
   if [ -z "$pdod" ]; then
     fail 16 "the protocol's Definition-of-Done table yields no item row, so the DoD join would compare the driver's set against nothing and pass by finding nothing"
   else
@@ -6395,13 +6402,15 @@ if check_selected 39; then
 # ---- a staged edit, and an arm whose failing case cannot be staged is an assertion about nothing.
 # print_liveness arrived with origin/main (aWokenSentinel); it reads the RECORDED phase because it
 # takes no network.
+# print_restart_prompt (TOOL-dWellOiledMachine-28 S6) is the node tick's read of a HELD record, and
+# the tick takes no network, so it reads the phase as recorded.
 # check_commit_message (TOOL-aWindowedPass-3) runs on every commit, and a hook takes no network either.
 # main reads it once after --close or --abort to decide whether to render the run record: a read of
 # the fact as written, after the verb that wrote it. It used to read it nested inside a runmd_of
 # substitution, a spelling this classifier could not see; the fork-free form made it visible
 # (TOOL-aSparedSpawn-8).
 # print_wake (TOOL-aLightenedLoop-2) is --wake, offline, so it reads the RECORDED phase; it answers FULL on LANDING and HELD, the two phases where the derived phase can differ.
-PHASE_RECORDED_FNS="refuse_if_terminal archive_name_of verb_landed print_liveness run_settle check_commit_message print_wake main"
+PHASE_RECORDED_FNS="refuse_if_terminal archive_name_of verb_landed print_liveness print_restart_prompt run_settle check_commit_message print_wake main"
 # ---- LIVENESS: the classifier must RECOGNISE the readers' own reads. The two readers are the one
 # ---- place a read of the fact is certain to exist, so each must hold a line the read predicate
 # ---- matches, or the driver reads the fact in a spelling this check no longer sees and the routing
@@ -6852,7 +6861,9 @@ if check_selected 52; then
 # ----   CLAIMS (row 4): every mode a `check_claim_writable` caller passes as a literal or a
 # ----   `case "$mode:$cls"` arm of that function names is a CLAIM_MODES member, and every class an arm
 # ----   names or a `cls=<literal>` assigns is a CLAIM_READS member - statically, where the run-time
-# ----   refusals it replaces (driver checks 110 and 111) fired at nobody.
+# ----   refusals it replaces (driver checks 110 and 111) fired at nobody. The table is read at depth 0: a
+# ----   `case` line inside an arm opens a depth and its `esac` closes it, so a nested table neither adds
+# ----   arms nor ends the read (TOOL-dRedeemedHarness-2 S9).
 # ---- LIVENESS, on the same line: an empty population is a hit - no table row, no flag call, no claim
 # ---- declaration, no case arm or no caller. Measured before it was wired, on the batch's own tree:
 # ---- every join empty of hits, and the route's near-misses are four presence tests on OTHER files
@@ -6886,9 +6897,10 @@ _c52_out=$(awk '
   match(c, /check_claim_writable "[^"]*" [a-z-]+[ \t]/) {
     s = substr(c, RSTART, RLENGTH); sub(/^check_claim_writable "[^"]*" /, "", s); sub(/[ \t]$/, "", s)
     used["mode " s] = "a caller at line " NR; ncaller++ }
-  fn == "check_claim_writable" && c ~ /^case "\$mode:\$cls" in/ { incase = 1; next }
-  incase && c ~ /^esac/ { incase = 0 }
-  incase && match(c, /^[a-z*|:-]+\)/) {
+  fn == "check_claim_writable" && c ~ /^case "\$mode:\$cls" in/ { incase = 1; depth = 0; next }
+  incase && c ~ /^case[ \t]/ && c !~ /(^|[ \t;])esac([ \t;]|$)/ { depth++; next }
+  incase && c ~ /^esac/ { if (depth) depth--; else incase = 0; next }
+  incase && !depth && match(c, /^[a-z*|:-]+\)/) {
     s = substr(c, 1, RLENGTH - 1); k = split(s, w, "|"); narm++
     for (i = 1; i <= k; i++) { split(w[i], mc, ":")   # a bare `*` arm is the catch-all, naming neither axis
       if (mc[1] != "*" && mc[1] != "") used["mode " mc[1]] = "an arm at line " NR

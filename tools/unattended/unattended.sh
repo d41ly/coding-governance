@@ -157,7 +157,7 @@ KIT_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 VERBS_SLUG="--preflight --status --audit --wake --register-task --release-task --liveness --restart-prompt --resume --close --authorization --landed --abort --hold --handoff --settle --park --propose --refused --repaired --attest --record-piece --record-set --record-round --chain-verdict --rescope --dispatch --review --trigger --recommend --fix-pass --pay-leg --exhausted --brief --beat"
 # The verbs whose argument is POSITIONAL and which exit inside the parse loop. Separate because the
 # dispatch cannot treat them alike, and merged again for every reader, who does not care.
-VERBS_INLINE="--plan --check-specs --phase --check-commit --claims --problems-for --fork-state --lease --register --mail --card-ref --request --request-publish --request-draw --entry-claim --request-consent --request-check --feed --overlaps --path-tokens --version"
+VERBS_INLINE="--plan --check-specs --phase --check-commit --claims --problems-for --fork-state --lease --register --mail --card-ref --request --request-publish --request-draw --entry-claim --request-consent --request-check --quiesce --unlease --feed --overlaps --path-tokens --version"
 verbs_all()   { printf '%s %s' "$VERBS_SLUG" "$VERBS_INLINE"; }
 is_slug_verb(){ case " $VERBS_SLUG " in *" $1 "*) return 0 ;; esac; return 1; }
 verb_list() { # -> "--a, --b and --c", for a human reading a refusal
@@ -21793,7 +21793,7 @@ write_run_record() { # slug -> 0 always; one line per miss
       0) echo "unattended: run record unchanged — re-rendering it staged no change, so no commit was made; the record was last committed at $(GIT log -1 --format=%h -- "$rec" 2>/dev/null)"
          return 0 ;;
       1) ;;
-      *) echo "unattended: run record staged, but git could not test whether the stage holds a change (git diff --cached exited $dq), so no commit was attempted"
+      *) echo "unattended: run record staged, but git could not test whether the stage holds a change: git diff --cached exited $dq, so no commit was attempted"
          return 0 ;;
     esac
     if run_bounded git -c "$GIT_PIN_REPLACE" -c "$GIT_PIN_GRAFTADV" commit -q -m "records($slug): the run record"; then
@@ -22024,7 +22024,11 @@ while [ $# -gt 0 ]; do
                     check_commit_message "${1:-}"; _rl_rc=$?; rm -f "$CC_TMP"; RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-aGraftedHelix-1 - the remote's claims, read and printed; no slug, because it lists them all.
     --claims)       refuse_waive_unless_preflight --claims
-                    print_claims "${2:-}"; _rl_rc=$?; RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
+                    case "${2:-}" in
+                      ""|--with-key) print_claims "${2:-}"; _rl_rc=$? ;;
+                      *) echo "claims — not read · --claims takes --with-key or nothing, not $2"; _rl_rc=2 ;;
+                    esac
+                    RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-dFurnishedOrders-20 S2 - the problems filed against an item's seed, for the work order the roles kit
     # renders; no slug, because the item and the paths on stdin are all it asks about.
     --problems-for) refuse_waive_unless_preflight --problems-for

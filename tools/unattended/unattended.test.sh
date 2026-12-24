@@ -1327,6 +1327,16 @@ pt_ref=$(load_driver_conf >/dev/null 2>&1 && read_files_touched HEAD .git/pt-lis
 same "DPR8 AC7 --path-tokens --files-touched exits 0" "$pt_rc" "0"
 same "DPR8 AC7 --path-tokens --files-touched prints the declared path alone" "$pt_out" "src/pt.sh"
 same "DPR8 AC7 --path-tokens --files-touched prints what read_files_touched prints" "$pt_out" "$pt_ref"
+# ---- TOOL-dRedeemedHarness-2 AC10: a CLOSED copy of that spec declares nothing to a plain read and its
+# ---- path under `--any-status`. Staged red by a verb that no longer parses the flag, which reads the
+# ---- word as the revision and prints git's refusal.
+pt_closed=memory/builds/tPt/spec/2026-11-20-spec-X-tPt-2.md
+pt_ctxt=${pt_txt/ OPEN / CLOSED }
+add_overlap_commit "$pt_closed" "${pt_ctxt%$'\n'}"
+pt_out=$(GOV_RUNLOG=0 bash "$SCRIPT" --path-tokens --files-touched --any-status HEAD "$pt_closed" 2>/dev/null); pt_rc=$?
+same "DRH2 AC10 --path-tokens --files-touched --any-status prints a CLOSED spec's declared path" "$pt_rc $pt_out" "0 src/pt.sh"
+pt_out=$(GOV_RUNLOG=0 bash "$SCRIPT" --path-tokens --files-touched HEAD "$pt_closed" 2>/dev/null); pt_rc=$?
+same "DRH2 AC10 ...and without the flag it prints nothing" "$pt_rc [$pt_out]" "0 []"
 pt_out=$(printf 'is `src/a.sh` racing `src/b.sh`, or `read_path_tokens` and `two words.md`?\n' | GOV_RUNLOG=0 bash "$SCRIPT" --path-tokens 2>/dev/null); pt_rc=$?
 same "DPR8 AC7 --path-tokens prints the path tokens of stdin" "$pt_rc $pt_out" $'0 src/a.sh\nsrc/b.sh'
 pt_out=$(GOV_RUNLOG=0 bash "$SCRIPT" --path-tokens --files-touched HEAD 2>/dev/null); pt_rc=$?
@@ -2609,6 +2619,8 @@ entry-claim | : | --entry-claim tRun --request 0123456789ab
 request-consent | : | --request-consent 0123456789ab
 request-publish | : | --request-publish 0123456789ab
 request-check | : | --request-check 0123456789ab
+quiesce | : | --quiesce tRun
+unlease | : | --unlease tRun
 feed | : | --feed check
 no conf, rc 2 | rm -f .unattended.conf | --status tRun
 a conf holding declare, rc 2 | printf 'declare LANDER_MODE=\"bogus\"\\n' >> .unattended.conf | --status tRun
@@ -18694,7 +18706,7 @@ hit  "$out" "git could not stage what the index render moved: memory/LIVE.md"
 hit  "$out" "HEAD: same"
 miss "$out" "run record committed at"
 out=$(run_render_helper "" write_run_record difffail)
-hit  "$out" "git could not test whether the stage holds a change (git diff --cached exited 128)"
+hit  "$out" "git could not test whether the stage holds a change: git diff --cached exited 128, so no commit was attempted"
 hit  "$out" "HEAD: same"
 reset_tree; unset -f run_render_helper
 
@@ -19021,6 +19033,10 @@ same "AC2 --claims --with-key prints five rows" "$(printf '%s\n' "$out" | grep -
 same "AC2 ...of six TAB-separated fields each, the sixth a k1: key" "$(printf '%s\n' "$out" | awk -F'\t' 'NF != 6 || $6 !~ /^k1:/' | grep -c '')" "0"
 same "AC2 ...with one verdict per claim, in slug order" "$(printf '%s\n' "$out" | cut -f1,5 | tr '\t\n' ': ')" "gA:live gB:stale gC:held gD:terminal gE:unknown "
 same "AC2 ...and the unparsed claim's age is -" "$(printf '%s\n' "$out" | awk -F'\t' '$1 == "gE" { print $4 }')" "-"
+# ---- TOOL-dRedeemedHarness-2 AC3: any other second word is refused, never passed on unread. RED against
+# ---- the driver that handed it to `print_claims`, which printed the five rows and exited 0.
+out=$(bash "$SCRIPT" --claims --frob 2>/dev/null); rc=$?
+same "DRH2 AC3 --claims with a word it does not take prints its form and exits 2" "$rc $out" "2 claims — not read · --claims takes --with-key or nothing, not --frob"
 # ---- AC16: a stamp-shaped but invalid beat sorting first turns every claim of that one date call
 # ---- unknown, never an age shifted onto its neighbour.
 remove_claim_refs
@@ -22856,6 +22872,17 @@ dl_v=$( cd "$LF/c1" && "$_rkd_py" "$dl_pk/policy.py" get flow.wait-ceiling 2>&1 
 run_deadline_arm c1 d5 post tFix --to build:fy --kind landed --subject strict "$LF/body.txt" >/dev/null
 same "KDS24 AC1 with the file landed as preset = strict alone, a post records the deadline get answers, 168" \
   "$(read_deadline_keys refs/gov/mail/tFix/a/d5)$dl_v" "168 ack 168"
+# ---- TOOL-dRedeemedHarness-2 AC10: a post's own `--deadline`. A value that is no UTC stamp exits 2 naming the
+# ---- flag, the remote unmoved; a stamp is recorded as typed, in place of the policy's hours. The session is
+# ---- bound first, so the record door judges the post by its rule and not by a missing binding. RED against a
+# ---- verb that no longer parses the flag, under which both posts print the `--mail` flag refusal.
+( cd "$LF/c1" && write_writer_binding d6 daily-agent )
+dl_n=$(read_mail_refs "$LF/origin.git")
+dl_out=$(run_deadline_arm c1 d6 post tFix --to build:tDep --kind landed --subject stamped --deadline soon "$LF/body.txt"); dl_rc=$?
+same "DRH2 AC10 --mail post --deadline soon exits 2 naming the stamp it takes, and the remote gains no ref" \
+  "$dl_rc $(grep -c '^mail — not written · --deadline takes a UTC stamp in whole seconds, .* not soon$' <<<"$dl_out") $(read_mail_refs "$LF/origin.git")" "2 1 $dl_n"
+run_deadline_arm c1 d6 post tFix --to build:tDep --kind landed --subject stamped --deadline 2099-01-01T00:00:00Z "$LF/body.txt" >/dev/null
+same "DRH2 AC10 ...and a well-formed --deadline is the deadline the message records" "$(read_deadline_keys refs/gov/mail/tFix/a/d6)" "2099-01-01T00:00:00Z ack "
 # ---- AC2
 write_lease_policy '[flow]
 wait-ceiling = 30'
@@ -27311,7 +27338,11 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # 4646 and 4555 joined over 4525 at dFurnishedOrders' merge of main: the two builds' assertions are disjoint, so both increments count.
 # RAISED 4676 -> 4683 by TOOL-dRedeemedHarness-1: the fixture seeder's 7 region-one assertions, each
 # unconditional. Counted on the block cut out and run alone; its observation inside the suite is the close's.
-FLOOR_ASSERTIONS=4683
+# RAISED 4683 -> 4688 by TOOL-dRedeemedHarness-2: 2 region-one `--any-status` assertions and 3 region-eight ones, one
+# for `--claims` and two for `--deadline`, each unconditional. The 6 its two parity rows run and the 6 the usage loop
+# runs over the two verbs sit above the floor. Counted by reading; no suite ran, and the arms' observation inside the
+# suite is the close's.
+FLOOR_ASSERTIONS=4688
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27468,7 +27499,8 @@ PROLOGUE_ARMS=20
 # RAISED 742 -> 745 by TOOL-dFurnishedOrders-20: the same 3 region-one `--problems-for` parity assertions, see FLOOR_ASSERTIONS.
 # RAISED 745 -> 748 by TOOL-dFurnishedOrders-16: the same 3 region-one `--fork-state` parity assertions, see FLOOR_ASSERTIONS.
 # RAISED 748 -> 755 by TOOL-dRedeemedHarness-1: the same 7 region-one fixture seeder assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_1=755
+# RAISED 755 -> 757 by TOOL-dRedeemedHarness-2: the same 2 region-one `--any-status` assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_1=757
 # RAISED 738 -> 739 by TOOL-dEarlyRed-12: the same 1 region-one grant-authority `same`, see FLOOR_ASSERTIONS.
 # +6 for the run_bounded and verb arms, which sit above the REGION TWO terminator and are therefore
 # paid by shard 2 as well as by an unsharded run.
@@ -27660,7 +27692,8 @@ FLOOR_SHARD_7=302
 # RAISED 1606 -> 1620 by TOOL-dMendedMail-15: the same 14 region-eight lap-limit assertions, see FLOOR_ASSERTIONS.
 # RAISED 1620 -> 1625 by TOOL-dMendedMail-16: the same 5 region-eight hold-lap assertions, see FLOOR_ASSERTIONS.
 # 1631 and 1625 joined over 1601 at dFurnishedOrders' merge of main: the two builds' assertions are disjoint, so both increments count.
-FLOOR_SHARD_8=1655
+# RAISED 1655 -> 1658 by TOOL-dRedeemedHarness-2: the same 3 region-eight `--claims` and `--deadline` assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_8=1658
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.

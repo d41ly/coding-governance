@@ -474,9 +474,10 @@ run_scoped() { # selection
 # Check 23's FLEET line is the same kind (header exception TWO: it reports and never fails the leg),
 # printed on every run that grades a pass, so it is removed too (TOOL-aGraftedHelix-34 S4); the arms
 # that are about it read it off the whole output. The cross-component suite carries a byte-identical
-# copy, and a new announcement shape is owed to both.
-remove_announcements() { # leg output -> the same output without the check-23/45/46 announcement lines
-  printf '%s\n' "$1" | grep -v -E '^unattended: (LANDER_MODE [^ ]+ \((declared|defaulted)\) — |SELFTESTS_OWED_PATHS is blank — |SELFTESTS_OWED_PATHS entry [^ ]+ — resolves to tracked paths$|check 23 fleet — )'
+# copy, and a new announcement shape is owed to both. Check 2's bounds line is printed on every run and
+# says which source the bounds came from, so it is one too (TOOL-dRedeemedHarness-2 S10).
+remove_announcements() { # leg output -> the same output without the check-2/23/45/46 announcement lines
+  printf '%s\n' "$1" | grep -v -E '^unattended: (LANDER_MODE [^ ]+ \((declared|defaulted)\) — |SELFTESTS_OWED_PATHS is blank — |SELFTESTS_OWED_PATHS entry [^ ]+ — resolves to tracked paths$|check 23 fleet — |check 2 grades each subject.s review rounds against )'
 }
 # A scratch dir for STUBBED BINARIES, prepended to PATH by the arms that need one. Used to fire a
 # code path whose real trigger is a network partition, which no fixture can arrange.
@@ -1138,88 +1139,32 @@ reset_tree
 
 
 
-# ---- EVERY DISPATCHED VERB IS DOCUMENTED, joined from the driver's own `case "$VERB"` arms to the
-# ---- three synopsis strings and the Skill template. `--review` shipped reachable and named NOWHERE:
-# ---- not in the Skill, not in the protocol's verb list, and missing from all three driver strings —
-# ---- directly under a comment claiming "THE SAME SET, in all three places". A verb no procedure
-# ---- mentions is a verb no run uses, and its gate check then grades a population nothing creates.
+# ---- EVERY DOCUMENTED VERB IS DECLARED, DISPATCHED AND IN THE SKILL. `--review` shipped reachable and
+# ---- named NOWHERE an agent reads, and `--quiesce` and `--unlease` shipped with a header line, a carrier
+# ---- entry and a dispatch arm and in no verb declaration, so refusal 14 never listed them and check 26,
+# ---- which joins the declarations, never asked the Skill for them.
 D="$HERE/unattended.sh"
-# THE POPULATION IS BOTH DISPATCH SITES, not one. The first cut scanned only `case "$VERB" in` for
-# 2-space-indented arms and found nine verbs; `--plan` and `--phase` are dispatched from the ARGV
-# loop at a different indent and were invisible to it. An arm that grades nine of eleven verbs
-# reports full coverage of a set it never saw - the same could-not-fail shape one level up, and the
-# reason this derives the set from every `--verb)` case arm in the file rather than from one block.
-verbs=$(grep -oE '^ +--[a-z]+\)' "$D" | tr -d ' )' | sort -u)
-# ...minus the FLAGS, which are arguments rather than verbs and are documented by the verb they
-# belong to. Named explicitly, because a flag silently treated as a verb would demand a Skill
-# section nobody should write.
-# `--witness` is NOT here: it is read inside the --phase handler rather than dispatched as its own
-# case arm, so it never enters the derived population and exempting it removed nothing. The
-# assertion below caught that on its first run, which is the entire reason it exists.
-# `--framed` and `--paths` are flags of `--plan`: each selects an output MODE and dispatches
-# nothing, so demanding either a Skill section would demand a section nobody should write.
-# TOOL-aQuenchedHarness-10.
-#
-# BOTH ARE HERE BECAUSE THAT UNIT PUT THEM IN THE POPULATION. Rewriting `--plan`'s argument
-# loop turned `[ "${1:-}" = "--paths" ]` into a `--paths)` case arm, and this population is
-# derived from case arms - so a refactor that changed no behaviour added a verb to a set it
-# never meant to touch. I first recorded `--paths` as a pre-existing red on the strength of it
-# appearing equally in both trees; a baseline run of this suite against main named only
-# `--disposition` and `--unit`, which is what settled it. Counting occurrences of a flag is not
-# the same question as whether it is DISPATCHED.
-#
-# FIXED 2026-09-22, at the aBatchedArm landing, on the owner's instruction to clear the
-# pre-existing reds: `--unit` is a flag of `--brief` and `--disposition` one of `--review`, both
-# dispatched as case arms and both documented by the verb they belong to, so both are denied and
-# the floor below is re-derived over the population they were inflating.
-#
-# FIVE MORE FLAGS, from dDerivedDocket, each a case arm that assigns and documented on its verb's
-# header line: `--asks` is an output mode of `--plan` as `--paths` is (TOOL-dDerivedDocket-16 S8);
-# `--until` and `--reaped` are arguments of `--hold` (TOOL-dDerivedDocket-4 S2); `--replaces` and
-# `--scheduled` are arguments of `--resume` (TOOL-dDerivedDocket-4 S6, TOOL-dDerivedDocket-5 S6).
-# Undenied, each demanded a Skill section, a synopsis line and a VERBS_ entry of its own.
-# TWO MORE, found red at aWindowedPass's VERIFYING and already red at its base: `--task` and
-# `--heartbeat` are arguments of `--register-task`/`--release-task`, documented on their header lines.
-# TWO MORE, `--highs` and `--minors`, arguments of `--review` as `--disposition` is, case arms since
-# the review verb took its severity counts; red from then until TOOL-aGraftedHelix-34 S3 denied them.
-_denied='--keepalive-id --item --value --override --waive --reason --code --subject --verdict --blockers --act --pass --successor --writes --leg --path --step --records-root --playbook-sha --run --set --framed --paths --unit --disposition --asks --until --reaped --replaces --scheduled --task --heartbeat --highs --minors'
-for _f in $_denied; do
-  verbs=$(printf '%s
-' "$verbs" | grep -vxF -- "$_f" || true)
-done
+# THE POPULATION IS THE DRIVER'S OWN HEADER: the first flag of each `#   unattended.sh --<verb>` line, less
+# `--help`, which lists the verbs and is none. It was every `--x)` case arm less a list of flags typed here,
+# and that list fell more than twenty flags behind the driver, so the arm named flags as verbs and the two
+# undeclared verbs hid among them (TOOL-dRedeemedHarness-2 S11). A flag needs no list: check 26 joins every
+# parsed flag to a header line, and a verb with no header line reds there through the declarations.
+verbs=$(sed -n 's/^#   unattended[.]sh \(--[a-z][a-z-]*\).*/\1/p' "$D" | grep -vxF -- --help | sort -u)
 # A FLOOR, NOT A NON-EMPTINESS TEST. The old guard refused only an EMPTY population, which is exactly
 # how a nine-of-eleven population passed while reporting full coverage. The floor is shrink-only and
-# is the number of verbs this kit dispatches; adding one and forgetting to document it now reds here
-# rather than widening the set the join grades.
-_nverbs=$(printf '%s
-' "$verbs" | grep -c .)
-# EIGHTEEN, the verbs this kit actually dispatches, DERIVED at the aBatchedArm landing by running
-# this file's own derivation over the driver and counting: 20 case arms less `--unit` and
-# `--disposition`, the two flags the line above now denies. It was 14 against a polluted population
-# of 20, so six verbs could have stopped being dispatched with the floor still green. A floor set
-# against a polluted population pins nothing.
-# NINETEEN since dDerivedDocket, re-derived the same way: `--hold` is a verb it added
-# (TOOL-dDerivedDocket-4 S2), and the five flags it added are denied above. The assertion count is
-# unchanged; only the number it compares against moved.
-n=$((n+1)); [ "$_nverbs" -ge 19 ] || { echo "FAIL the dispatched-verb population read $_nverbs verbs against a floor of 19, so the documentation join below would grade a set smaller than the kit actually ships"; st=1; }
-# ...and every DENYLIST entry must really be a flag, or a stale exemption silently narrows the
-# population the join covers. A name is a flag when it is dispatched but assigns rather than acting;
-# the cheap proxy is that it must still appear as a case arm in the driver.
-for _f in $_denied; do
-  n=$((n+1)); grep -qE "^ +\Q$_f\E\)" "$D" 2>/dev/null || grep -qE "^ +$_f\)" "$D" || { echo "FAIL the flag denylist exempts $_f, which the driver no longer dispatches - a stale exemption narrows the verb set this join grades and nothing else would notice"; st=1; }
-done
+# is the number of verbs the header documents, counted on 2026-12-24 by this same derivation.
+_nverbs=$(grep -c . <<<"$verbs")
+n=$((n+1)); [ "$_nverbs" -ge 58 ] || { echo "FAIL the documented-verb population read $_nverbs verbs against a floor of 58, so the join below would grade a set smaller than the kit actually ships"; st=1; }
 undoc=""
 for v in $verbs; do
-  grep -q -- "$v" "$HERE/SKILL.template.md" 2>/dev/null || undoc="$undoc $v(skill)"
-  # THE USAGE SURFACE is the driver's own header block, which `usage()` self-reads and prints; the
-  # REFUSAL SURFACE is the verb DECLARATION, which `verb_list()` renders into the refusal text. Both
-  # used to be greps for a literal single-line `echo` and a typed `the verbs are --a, --b` string -
-  # exactly the two hand-maintained lists this kit replaced with derivations, so an arm pinned to
-  # their spelling calls a driver that fixed the drift broken.
-  grep -qE "^#   unattended[.]sh $v( |\$)" "$D" || undoc="$undoc $v(usage)"
-  grep -qE "^VERBS_(SLUG|INLINE)=.*$v( |\")" "$D" || undoc="$undoc $v(refusal)"
+  # THE SKILL'S INVOCATION, with the space after the verb, so `--request` is not read off `--request-draw`.
+  grep -qF -- "unattended.sh $v " "$HERE/SKILL.template.md" 2>/dev/null || undoc="$undoc $v(skill)"
+  # THE REFUSAL SURFACE is the verb DECLARATION, which `verb_list()` renders into the refusal text.
+  grep -qE "^VERBS_(SLUG|INLINE)=.*[\" ]$v[\" ]" "$D" || undoc="$undoc $v(refusal)"
+  # THE DISPATCH: a `case` arm of the argument loop or of the verb table, at either indent.
+  grep -qE "^ +$v\)" "$D" || undoc="$undoc $v(dispatch)"
 done
-n=$((n+1)); [ -z "$undoc" ] || { echo "FAIL a dispatched verb is absent from a surface an agent reads, so no run can learn it exists:$undoc"; st=1; }
+n=$((n+1)); [ -z "$undoc" ] || { echo "FAIL a documented verb is absent from a surface an agent reads or from the dispatch, so no run can learn it exists or none can call it:$undoc"; st=1; }
 
 
 # ---- THE REVIEW-LOOP CHECK. Its three clauses cannot be exercised by the corpus, which is exactly why
@@ -4154,8 +4099,10 @@ reset_tree; mutate $KIT_REL/unattended.sh 's@^export GIT_GRAFT_FILE=/dev/null@ex
 hit "$(run)" "a sha is dereferenced without the replace-ref pin, so a replace ref this run may install at any moment substitutes the committed bytes the census grades - and the run then supplies the playbook it is measured against, on an item no waiver can move. Site and read follow"
 
 # ...and the raw arm reaching NO graded candidate, which must not look like a pass. Routing the kit's
-# last bare dereference through the wrapper leaves only exempt candidates behind.
-reset_tree; mutate $KIT_REL/check-playbook.sh 's@^GITSHOW() { git -c core.useReplaceRefs=false -c advice.graftFileDeprecated=false show@GITSHOW() { GIT show@'
+# last bare dereferences through the wrapper leaves only exempt candidates behind: the census reader's, and
+# the change feed block's pinned reads in the library, which count in the same population.
+reset_tree; mutate $KIT_REL/lib-unattended.sh 's@git -c core[.]useReplaceRefs=false @GIT @'
+mutate $KIT_REL/check-playbook.sh 's@^GITSHOW() { git -c core.useReplaceRefs=false -c advice.graftFileDeprecated=false show@GITSHOW() { GIT show@'
 # ---- 28c's three liveness statements. The wrapper DEFINITION going missing, the bare spelling going
 # ---- missing, and the wrapped spelling going missing are three different blindnesses, and round 5's
 # ---- cut reported a clean nothing for two of them.
@@ -7149,6 +7096,11 @@ hit  "$(bash "$SCRIPT" --only 52 2>&1)" "claim mode scratch (an arm at line "
 reset_tree
 mutate $KIT_REL/unattended.sh 's/^  case "\$mode:\$cls" in$/&\n    holder:foreign-scratch) CW_ACT=take ;;/'
 hit  "$(bash "$SCRIPT" --only 52 2>&1)" "claim class foreign-scratch (an arm at line "
+# ...and an arm AFTER the table's nested `case` is read too: the nested `esac` once ended the read, so
+# every arm below it went ungraded (TOOL-dRedeemedHarness-2 S9).
+reset_tree
+mutate $KIT_REL/unattended.sh 's/^    lease:foreign-terminal) .*$/&\n    scratch:same) CW_ACT=renew ;;/'
+hit  "$(bash "$SCRIPT" --only 52 2>&1)" "claim mode scratch (an arm at line "
 # ---- LIVENESS: a driver with no VERB_REQUIRES row has nothing to join, and says so rather than
 # ---- passing over the empty set.
 reset_tree
@@ -7523,18 +7475,22 @@ fi   # ---- end of the region-8 span, re-cut across the eight regions by TOOL-aG
 # ---- after FF2 AC8 in region 8, two `same`, so FLOOR_SHARD_8 carries the same +2 and the other seven are
 # ---- untouched. COUNTED off the block's own lines; this pass runs no suite, and their RED-first observation is
 # ---- the close's.
-FLOOR_ASSERTIONS=1143
+# ---- LOWERED 1143 -> 1111 by TOOL-dRedeemedHarness-2: the verb-population arm's 34 denied-flag assertions
+# ---- go with the typed list, region 1, so FLOOR_SHARD_1 carries -34, and check 52's arm after the nested
+# ---- `case` arrives, one `mutate` and one `hit`, region 7, so FLOOR_SHARD_7 carries +2. COUNTED off the
+# ---- blocks' own lines; this pass runs no suite, and their observation inside the suite is the close's.
+FLOOR_ASSERTIONS=1111
 # THE FLOOR IS MODE-SELECTED, or every shard leg reds forever against the unsharded floor. The
 # per-shard floors carry the SAME proportional discount the unsharded pin does rather than pinning
 # at 100 % of observation, which would red on the first arm anyone legitimately removes. The
 # figure every floor reads is the FLOOR-GRADED count — `$n` at the grade below — never the PASS line.
-FLOOR_SHARD_1=160
+FLOOR_SHARD_1=126
 FLOOR_SHARD_2=150
 FLOOR_SHARD_3=127
 FLOOR_SHARD_4=101
 FLOOR_SHARD_5=133
 FLOOR_SHARD_6=147
-FLOOR_SHARD_7=301
+FLOOR_SHARD_7=303
 FLOOR_SHARD_8=229
 case "$SH_I" in
   0) FLOOR=$FLOOR_ASSERTIONS; MODE="unsharded" ;;
