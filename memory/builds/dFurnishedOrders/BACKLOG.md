@@ -24,6 +24,21 @@
 - TOOL-dFurnishedOrders-83 · filed 2026-12-24 · held red: suite loop review bounds fixtures red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/loop/review_bounds.py`@1142b3cb run `python {prefix}/loop/review_bounds.py --fixture` · accept the suite is green on the daily held job at the default branch's tip
 - TOOL-dFurnishedOrders-84 · filed 2026-12-24 · held red: suite loop factories fixtures red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/loop/factories.py`@1142b3cb run `python {prefix}/loop/factories.py --selftest` · accept the suite is green on the daily held job at the default branch's tip
 - TOOL-dFurnishedOrders-85 · filed 2026-12-24 · held red: suite policy fixtures red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/policy/check_policy.py`@1142b3cb run `python {prefix}/policy/check_policy.py --fixture --strict-from memory/builds/dClosedLoop/build/` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-86 · filed 2026-12-24 · held red: suite manifest-check self-test red at 1142b3cb on the daily held job, run 51577803004 · seen `skills/session-kickoff/manifest-check.test.sh`@1142b3cb run `bash skills/session-kickoff/manifest-check.test.sh` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-87 · filed 2026-12-24 · held red: suite memory-hygiene self-test red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/memory-tree/check-memory-hygiene.test.sh`@1142b3cb run `bash {prefix}/memory-tree/check-memory-hygiene.test.sh` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-88 · filed 2026-12-24 · held red: suite process-monitor adopter selftest red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/process-monitor/adopt-process-monitor.test.sh`@1142b3cb run `bash {prefix}/process-monitor/adopt-process-monitor.test.sh` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-89 · filed 2026-12-24 · held red: suite branch-reconcile selftest red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/branch-reconcile/selftest.py`@1142b3cb run `python {prefix}/branch-reconcile/selftest.py` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-90 · filed 2026-12-24 · held red: suite process-monitor census selftest red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/process-monitor/selftest.py`@1142b3cb run `python {prefix}/process-monitor/selftest.py` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-91 · filed 2026-12-24 · held red: suite runtime selftest red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/runtime/selftest.py`@1142b3cb run `python {prefix}/runtime/selftest.py --modules` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-92 · filed 2026-12-24 · held red: suite commit-keys selftest red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/runtime/commit_keys.py`@1142b3cb run `python {prefix}/runtime/commit_keys.py --selftest` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-93 · filed 2026-12-24 · held red: suite record door fixtures red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/memory-tree/door_fixture.py`@1142b3cb run `python {prefix}/memory-tree/door_fixture.py` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-94 · filed 2026-12-24 · held red: suite runtime workspace fixtures red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/runtime/workspace.py`@1142b3cb run `python {prefix}/runtime/workspace.py --fixture` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-95 · filed 2026-12-24 · held red: suite spec-tokens self-test red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/check-spec-tokens.test.sh`@1142b3cb run `bash {prefix}/check-spec-tokens.test.sh` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-96 · filed 2026-12-24 · held red: suite unattended adopter e2e red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-97 · filed 2026-12-24 · held red: suite runlog selftest red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/runlog/selftest.py`@1142b3cb run `python {prefix}/runlog/selftest.py` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-98 · filed 2026-12-24 · held red: suite runtime stop-guard selftest red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-99 · filed 2026-12-24 · held red: suite runtime resume-tick selftest red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-100 · filed 2026-12-24 · THE LANDER CALLS EVERY FAILED MERGE A CONFLICT. `write_prepared_merge` in `tools/push-main.sh` throws away the output of `git merge` and prints CONFLICTS for any non-zero exit; twice on 2026-12-24 `--prepare` said so where none existed, once with the tip already an ancestor of the branch, and each time a later run merged clean · accept a failed merge prints git's own last lines, and says CONFLICTS only where the index holds an unmerged path
 
 ## Dispositions
 
@@ -71,3 +86,33 @@
 - KEEP · TOOL-dFurnishedOrders-84 · filed by an unattended run for the owning build; outside this build's goal
 - SEV · TOOL-dFurnishedOrders-85 · HIGH · a held self-test is red on the default branch's daily job
 - KEEP · TOOL-dFurnishedOrders-85 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-86 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dFurnishedOrders-86 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-87 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dFurnishedOrders-87 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-88 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dFurnishedOrders-88 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-89 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dFurnishedOrders-89 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-90 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dFurnishedOrders-90 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-91 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dFurnishedOrders-91 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-92 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dFurnishedOrders-92 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-93 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dFurnishedOrders-93 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-94 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dFurnishedOrders-94 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-95 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dFurnishedOrders-95 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-96 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dFurnishedOrders-96 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-97 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dFurnishedOrders-97 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-98 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dFurnishedOrders-98 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-99 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dFurnishedOrders-99 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-100 · LOW · the message sends a run to resolve a conflict that is not there
+- KEEP · TOOL-dFurnishedOrders-100 · found at this build's landing; outside its goal
