@@ -26,6 +26,7 @@ agent: 60 of 60 assertions held, 16 of them new (PINNED 2026-12-23).
 - seen-red — `unattended-build self-test` — red `3c4d339ee4aec9d8f709c6a8e3f0e96585d2c2e2` — green `3c4d339ee4aec9d8f709c6a8e3f0e96585d2c2e2` — the twelve rows of the fix pass (PINNED 2026-12-23), run alone by its builder, each under its own break of the harness
 - seen-red — `policy fixtures` — red `3c4d339ee4aec9d8f709c6a8e3f0e96585d2c2e2` — green `3c4d339ee4aec9d8f709c6a8e3f0e96585d2c2e2` — the settings row put back at the charter's stage in a scratch copy, under `settings-after-charter` run alone by the builder
 - seen-red — `memory-hygiene self-test` — red `3c4d339ee4aec9d8f709c6a8e3f0e96585d2c2e2` — green `3c4d339ee4aec9d8f709c6a8e3f0e96585d2c2e2` — `gen_build_index.py` replaced by the one of `2199c446a0` in a scratch copy, under the row on an empty population run alone by the main loop
+- seen-red — `unattended-build self-test` — red `f4e0ab9f262d90c8d6185333f45b94bbb8621471` — green `f4e0ab9f262d90c8d6185333f45b94bbb8621471` — the three `LU4 H1` rows, run by the builder in a scratch copy with the files of `4ef43d1bdf` in place, among 68 assertions of the LU2 and LU4 groups run alone (PINNED 2026-12-24)
 
 Seen red: against the base's policy verb 7 of the fixture's 11 checks fail, and against the base's unit harness 13 of the 16
 `LU4` rows (PINNED 2026-12-23). The other three look for a sentence that only the prompt under `proceed-recorded` held.
