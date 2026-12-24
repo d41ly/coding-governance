@@ -153,8 +153,8 @@ with `--slug dFurnishedOrders --since 2026-12-23 --by unit`. The elapsed time ru
 
 | Unit (PINNED 2026-12-24) | `--dispatch` | `--brief` | Together | Dispatch to merge |
 |---|---|---|---|---|
-| `TOOL-dFurnishedOrders-57`, merged by `27ef06cc6e` | 475.2 s | 6.3 s | 8.0 min | 92 min |
-| `TOOL-dFurnishedOrders-53`, merged by `9849ca8b53` | 954.8 s | 8.6 s | 16.1 min | 94 min |
+| unit `TOOL-dFurnishedOrders-57`, merged by `27ef06cc6e` | 475.2 s | 6.3 s | 8.0 min | 92 min |
+| unit `TOOL-dFurnishedOrders-53`, merged by `9849ca8b53` | 954.8 s | 8.6 s | 16.1 min | 94 min |
 
 The elapsed times include a sibling's pass and the load of other sessions, so they are upper bounds.
 

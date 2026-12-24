@@ -1,6 +1,6 @@
 # TOOL-aBusyIdler-2 — the policy reader keeps each successful read for the life of its process
 
-**Status:** CLOSED · rev-3 · 2026-12-24 · node a · Tier-1 · base c98353bda3 · streams tooling · order 4
+**Status:** CLOSED · rev-4 · 2026-12-24 · node a · Tier-1 · base c98353bda3 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
@@ -128,7 +128,7 @@ A draft of this change ran in a scratch directory over one admitted `Agent` payl
 | Reader | Child starts | Of them the landed shim | Guard's time in three runs |
 |---|---|---|---|
 | the base | 13 | 2 | 10.4, 14.7 and 17.6 s |
-| TOOL-aSharedAnswer-1 | 12 | 1 | 8.1, 8.7 and 10.6 s |
+| with TOOL-aSharedAnswer-1 | 12 | 1 | 8.1, 8.7 and 10.6 s |
 | this unit | 8 | 1 | 5.4, 8.0 and 8.5 s |
 
 All nine runs exited 0. The four starts that only this unit removes took 1.4 to 1.7 s (PINNED 2026-12-24)
@@ -313,6 +313,7 @@ owed until the owner types `slow suites:`. AC1 to AC3 observe the change directl
 - rev-1 · 2026-12-24 · initial draft.
 - rev-2 · 2026-12-24 · section 9 · the recall query's answer, which came after the draft was returned.
 - rev-3 · 2026-12-24 · section 7, F1 · the owner picked (a) by answering that all units are built.
+- rev-4 · 2026-12-24 · section 4 · the measurement row of TOOL-aSharedAnswer-1 no longer opens with its id, which the id check read as a claim.
 
 ## 9. Reuse audit
 

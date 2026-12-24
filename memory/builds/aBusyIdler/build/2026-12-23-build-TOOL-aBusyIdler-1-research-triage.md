@@ -83,11 +83,11 @@ Paths are relative to `C:\projects\coding-governance\.claude\worktrees\gallant-m
 One protection is lost: without `--dispatch`, nothing checks that the unit's producers are closed. That is why the rule states it.
 
 **The five units**, each spec as it stood before the run corrected it
-- `TOOL-dFurnishedOrders-52` · AC3 and AC12 need `read_emit_problems` and `check_receipt_reached`, both absent at 6fa1afaf85 · none · Real build, as reported.
-- `TOOL-dFurnishedOrders-53` · probe at 27ef06cc6e: home row removed and child row kept names `tools/process-monitor/`; a file under a directory row is covered; a symmetric match makes the miss vanish · picked · Nothing left, as reported; one function name drifted.
-- `TOOL-dFurnishedOrders-54` · AC1 and AC2 behaviour holds; AC3's `DEAD PROBE` line does not exist, and a `LookupError` is raised instead · none · Small edit. **Differs from the report:** AC3 is false as written.
-- `TOOL-dFurnishedOrders-56` · the staged break reds through the cut copy, but no map of covering rows is returned, which S1 and AC1 require · none · Small edit. **Differs from the report:** the run settled it with a new fork that drops the map.
-- `TOOL-dFurnishedOrders-57` · four waiver rows from unit 50 and asks 68 and 69 were already present at 6fa1afaf85; I took the checker runs of AC1 and AC2 from the unit's own ledger, not from a run of mine · picked · Nothing left, as reported.
+- unit `TOOL-dFurnishedOrders-52` · AC3 and AC12 need `read_emit_problems` and `check_receipt_reached`, both absent at 6fa1afaf85 · none · Real build, as reported.
+- unit `TOOL-dFurnishedOrders-53` · probe at 27ef06cc6e: home row removed and child row kept names `tools/process-monitor/`; a file under a directory row is covered; a symmetric match makes the miss vanish · picked · Nothing left, as reported; one function name drifted.
+- unit `TOOL-dFurnishedOrders-54` · AC1 and AC2 behaviour holds; AC3's `DEAD PROBE` line does not exist, and a `LookupError` is raised instead · none · Small edit. **Differs from the report:** AC3 is false as written.
+- unit `TOOL-dFurnishedOrders-56` · the staged break reds through the cut copy, but no map of covering rows is returned, which S1 and AC1 require · none · Small edit. **Differs from the report:** the run settled it with a new fork that drops the map.
+- unit `TOOL-dFurnishedOrders-57` · four waiver rows from unit 50 and asks 68 and 69 were already present at 6fa1afaf85; I took the checker runs of AC1 and AC2 from the unit's own ledger, not from a run of mine · picked · Nothing left, as reported.
 
 **Cost of one nothing-left unit (57)**
 - **Its own work:** 31 min.
