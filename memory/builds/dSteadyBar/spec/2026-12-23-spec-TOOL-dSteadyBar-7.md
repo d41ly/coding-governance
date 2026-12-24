@@ -1,6 +1,6 @@
 # TOOL-dSteadyBar-7 — the run-log suite's bypass arm gets a trusted copy laid out as the real one, and its exit table gains the two sites it lacks
 
-**Status:** CLOSED · rev-1 · 2026-12-23 · node d · Tier-2 · base e0f261ed · streams tooling · order 7 · closes TOOL-dTrackedAtlas-13
+**Status:** CLOSED · rev-2 · 2026-12-24 · node d · Tier-2 · base e0f261ed · streams tooling · order 7 · closes TOOL-dTrackedAtlas-13
 
 <!-- gen:spec-records -->
 
@@ -11,9 +11,8 @@
 | [2026-12-23-build-TOOL-dSteadyBar-7-deviation-11.md](../build/2026-12-23-build-TOOL-dSteadyBar-7-deviation-11.md) | deviation | — |
 | [2026-12-23-build-TOOL-dSteadyBar-7-widen-3.md](../build/2026-12-23-build-TOOL-dSteadyBar-7-widen-3.md) | widen | — |
 | [2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-1-brief.md) | research | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 |
-| [2026-12-24-prompt-TOOL-dSteadyBar-7-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-7-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dSteadyBar-7-2-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-7-2-prompt-writer.md) | log | — |
-| [2026-12-24-prompt-TOOL-dSteadyBar-7-3-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-7-3-spec-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dSteadyBar-7-4-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-7-4-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dSteadyBar-7-fold.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-7-fold.md) | research | — |
 | [2026-12-24-review-TOOL-dSteadyBar-1-closing-diff-round1.md](../reviews/2026-12-24-review-TOOL-dSteadyBar-1-closing-diff-round1.md) | diff-review | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-10 TOOL-dSteadyBar-11 |
 
@@ -167,8 +166,10 @@ none — no name is added: the change moves paths, one copy loop, one table row 
 
 - **AC1** — When an excerpt holding the suite's setup and `check_byp_refused` runs, it prints no `FAIL` line, and
   the fixture's `pre-push-refusal` file opens with `bypass-refused`.
-  Red when: `HOOK` is put back at `$WORK/hooks` with the kits in `$WORK`; six `FAIL` lines print and the refusal is
-  `bar-refused`.
+  Red when: `HOOK` is put back at `$WORK/hooks` with the kits in `$WORK`; the refusal is `bar-refused`. That excerpt
+  alone prints five `FAIL` lines, and six once it pushes `main` before the arm, as `check_ac1_decisions` does in
+  a whole run. On a first push the remote has no `main` tip, so the hook reads no policy at it and the arm's
+  own push of `main` lands; the refusal of that push is the sixth line.
   cost: about 70 s, PINNED on 2026-12-23.
   fixture: the excerpt lives under the scratchpad, and it is never the whole suite.
 - **AC2** — When `$WORK/gov/policy` is listed after the arm's copy loop, it holds `presets.py` and no `kit.toml`.
@@ -197,6 +198,9 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-24 · §6 AC1 · under the fold record `2026-12-24-prompt-TOOL-dSteadyBar-7-fold`, folds
+  `2026-12-23-build-TOOL-dSteadyBar-7-deviation-11` (editorial): AC1's red states the count of `FAIL` lines with
+  and without `main` pushed first. The change is as designed, and no scope item or criterion label moves.
 
 ## 10. Reuse audit
 

@@ -3,7 +3,7 @@
 
 # gov-spec-writer handoff — TOOL-dSteadyBar-10
 
-<!-- gov:handoff role=gov-spec-writer build=dSteadyBar unit=TOOL-dSteadyBar-10 item=- path=memory/builds/dSteadyBar/prompts/2026-12-24-prompt-TOOL-dSteadyBar-10-2-spec-writer.md role-sha=dafc6ad3b3c1 task-sha=f3f8ba0895e8 -->
+<!-- gov:handoff role=gov-spec-writer build=dSteadyBar unit=TOOL-dSteadyBar-10 item=- path=memory/builds/dSteadyBar/prompts/2026-12-24-prompt-TOOL-dSteadyBar-10-3-spec-writer.md role-sha=dafc6ad3b3c1 task-sha=5db612a8d9ca -->
 
 ## Role
 
@@ -110,7 +110,7 @@ Or refuse, returning outcome: refused; rule (text); remedy (text); actor (one of
 - [security] deny by default and give automation the narrowest grant
 - [bound] a fan-out declares its bound
 [/AGENTS.md#practices-at-design]
-[memory/builds/dSteadyBar/prompts/2026-12-24-prompt-TOOL-dSteadyBar-10-2-spec-writer.md · Level 6 · The task: this unit's goal, scope and acceptance; yields to levels 0 to 5]
+[memory/builds/dSteadyBar/prompts/2026-12-24-prompt-TOOL-dSteadyBar-10-3-spec-writer.md · Level 6 · The task: this unit's goal, scope and acceptance; yields to levels 0 to 5]
 This handoff is for build `dSteadyBar`, unit `TOOL-dSteadyBar-10`.
 Your root is this work order: read past it only for what your own work produces from.
 Not supplied, optional: `input:code`.
@@ -174,7 +174,7 @@ Every other held suite red in run 51049694464; remote CI's workflow file; the as
 
 ### input:spec
 
-<!-- gov:fact key=record:memory/builds/dSteadyBar/spec/2026-12-23-spec-TOOL-dSteadyBar-10.md@7e1831e8c170 class=decided -->
+<!-- gov:fact key=record:memory/builds/dSteadyBar/spec/2026-12-23-spec-TOOL-dSteadyBar-10.md@e64e7c8a4bc1 class=decided -->
 
 ```
 Handed by reference, not copied: read memory/builds/dSteadyBar/spec/2026-12-23-spec-TOOL-dSteadyBar-10.md whole before you act on it; the fact key above names the blob it was cut at.
@@ -207,4 +207,4 @@ Per member of the population, in its order, one row: `<member id> · <evidence o
 Keep on until every section the deviation record departs from reads as its `After`, the rev bump and its revision-log line are in place, and your four gates have run on the spec with every finding fixed. Then return TOOL-dSteadyBar-10 in `authored`, `alreadyPresent` or `refused`, with the `summary`.
 
 Incomplete means a member of the population, its full list included, left with no row: the task is not done while one is left.
-[/memory/builds/dSteadyBar/prompts/2026-12-24-prompt-TOOL-dSteadyBar-10-2-spec-writer.md]
+[/memory/builds/dSteadyBar/prompts/2026-12-24-prompt-TOOL-dSteadyBar-10-3-spec-writer.md]

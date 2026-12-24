@@ -1,6 +1,6 @@
 # TOOL-dSteadyBar-12 — the census's ps dies on its bound whoever is stopped, the profiler reads a leg's job beside its scan, and the arms both lacked
 
-**Status:** CLOSED · rev-1 · 2026-12-24 · node d · Tier-2 · base e0f261ed · streams tooling · order 12
+**Status:** CLOSED · rev-2 · 2026-12-24 · node d · Tier-2 · base e0f261ed · streams tooling · order 12
 
 <!-- gen:spec-records -->
 
@@ -15,7 +15,7 @@
 | [2026-12-24-prompt-TOOL-dSteadyBar-12-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-12-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dSteadyBar-12-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-12-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dSteadyBar-12-3-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-12-3-prompt-writer.md) | log | — |
-| [2026-12-24-prompt-TOOL-dSteadyBar-12-4-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-12-4-spec-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dSteadyBar-12-5-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-12-5-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dSteadyBar-12-brief.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-12-brief.md) | research | — |
 | [2026-12-24-prompt-TOOL-dSteadyBar-12-fold.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-12-fold.md) | research | — |
 
@@ -90,7 +90,7 @@ Each item names the finding it closes, by its label in
 | The sampler is stopped with a plain TERM and sets no trap | `tools/run-gates/run-gates.sh@88661b9799:5061` |
 | `ps-fail` prints nothing, so awk answers `unknown` whatever the exit code | `tools/run-gates/run-gates.evidence.test.sh@0a2bdccd3a:1282` |
 | The process-monitor spawns that carry `-B` | `tools/run-gates/run-gates.sh@88661b9799:2572`, `2575` and `3366` |
-| The `govkit` stub of section 13 imports no sibling and starts no program | `tools/run-gates/run-gates.test.sh@f1821e14ff:5006` |
+| The `govkit` stub of section 13 imports no sibling and starts no program | `tools/run-gates/run-gates.test.sh@f1821e14ff:5007` |
 
 ### The census: the bound moves to the process that starts ps
 
@@ -150,8 +150,8 @@ def read_tick_members(tick, api, legs):
 
 **The second source.** An id already in `lg["procs"]` joins when this scan holds a row for it and that row's
 start, `t0 - age_s`, matches the recorded `start`. The two are stamped at the start of a tick and read later
-in it, so they differ by up to one scan. They match within the longest `scan_s` of the run's ticks plus 1 s
-(PINNED, 2026-12-24, a declared bound for the rounding). A recycled id starts later than that and stays out.
+in it, so they differ by up to one scan. They match within the longest `scan_s` of the run's ticks
+plus 1 s (PINNED, 2026-12-24, a declared bound for the rounding). A recycled id starts later than that and stays out.
 This keeps a leg's process known when the list is unread, and one that an alias launcher put outside the job.
 
 ### The evidence suite
@@ -230,10 +230,11 @@ assertion follows the first changed run, in 13b: the exit is 0, `kid.py` ran, an
 #    `scope.py` and `reap.py` each import a sibling. The bar's own scope probe is read off a whole run; the
 #    two reap calls, bounded and not, off `run_leg_reap` sliced out of the runner and driven at a live
 #    process. Each half starts with no `.pyc` in the tree, so a lost `-B` reds its own line. The two
-#    variables that would hide one are taken out of this shell: this is the suite's last section.
+#    variables that would hide one are taken out of this shell: this is the suite's last section. On a
+#    host with no `timeout`, the bounded call finds a stand-in on PATH that only runs its command.
 PM=$(mktemp -d) || { echo "canary: cannot create a scratch dir for the process-monitor arm"; exit 2; }
 unset PYTHONDONTWRITEBYTECODE PYTHONPYCACHEPREFIX
-build_hv_repo "$PM/r"; PMK="$PM/r/${PFX}process-monitor"; mkdir -p "$PMK"
+build_hv_repo "$PM/r"; PMK="$PM/r/${PFX}process-monitor"; mkdir -p "$PMK" "$PM/bin"
 printf '# fixture\n' > "$PM/r/.process-monitor.conf"
 for f in scope reap; do printf 'import %s_sib\nprint("IN SCOPE, the %s stub ran")\n' "$f" "$f" > "$PMK/$f.py"; printf 'X = 1\n' > "$PMK/${f}_sib.py"; done
 printf '[{"name": "ok", "argv": ["bash", "fx/ok.sh"]}]\n' > "$PM/legs.json"
@@ -246,11 +247,11 @@ if ps -W >/dev/null 2>&1; then
 else
   echo "canary: SKIP the process-monitor scope probe — this host's ps has no -W, so the runner never spawns it"; n=$((n+2))
 fi
-awk '/^scan_descendants\(\) \{/,/^}/; /^remove_descendants\(\) \{/,/^}/; /^run_leg_reap\(\) \{/,/^}/' "$KITDIR/run-gates.sh" > "$PM/reap.sh"
+awk '/^scan_descendants\(\) \{/,/^}/; /^remove_descendants\(\) \{/,/^}/; /^run_leg_reap\(\) \{/,/^}/' "$KITDIR/run-gates.sh" > "$PM/reap.sh"; _pmb=$(cygpath -u "$PM" 2>/dev/null) || _pmb=$PM
 for _pml in 1 0; do
   sleep 60 & _pmp=$!
   _pmo=$( PROCMON_OK=1; CEILINGS_LIVE=$_pml; ROOT="$PM/r"; PROCMON_REAP="$PMK/reap.py"
-          [ "$_pml" = 0 ] || command -v timeout >/dev/null 2>&1 || timeout() { shift 3; "$@"; }
+          [ "$_pml" = 0 ] || command -v timeout >/dev/null 2>&1 || { printf '#!/bin/sh\nshift 3\nexec "$@"\n' > "$PM/bin/timeout"; chmod +x "$PM/bin/timeout"; PATH="$PATH:$_pmb/bin"; }
           . "$PM/reap.sh"; run_leg_reap "$_pmp" 2>&1 )
   wait "$_pmp" 2>/dev/null; _pmr=silent; [[ $_pmo == *"the reap stub ran"* ]] && _pmr=ran
   check_hv_value "M5 run_leg_reap at CEILINGS_LIVE=$_pml ran the reap stub and left no bytecode" \
@@ -261,6 +262,11 @@ rm -rf "$PM" 2>/dev/null || true
 
 A reap is driven through the sliced function and not through a breached wall, because one bar can take only
 one of the two `CEILINGS_LIVE` branches and a wall costs its whole length.
+
+On a host with no `timeout`, the bounded reap call finds a stub program of that name, last on `PATH`, which drops
+the three bound arguments and runs the rest. It is a program and not a shell function, because the lexicon counts
+a function named `timeout` as a verb offender. `_pmb` spells the scratch folder without a drive letter, whose
+colon would split `PATH`.
 
 ### What was observed
 
@@ -288,7 +294,7 @@ A live `--serial` run of the changed profiler over two short legs wrote a number
 |---|---|---|---|
 | run-gates evidence | 12 s for the three stopped callers, at most 8 s for `failrows` (PINNED) | 2250, from a worst reading of 1500 (PINNED) | 7040 (PINNED) |
 | run-gates canary | 32 s for section 17 (PINNED), and under 10 s for section 13's `kid.py` starts (PINNED, an ESTIMATE) | 4173 (PINNED) | 13200 (PINNED) |
-| measure-legs selftest | under 1 s (PINNED) | 380 (PINNED) | 500 (PINNED) |
+| measure-legs selftest | under 1 s (PINNED, 2026-12-24) | 380 (PINNED) | 500 (PINNED) |
 
 Each addition fits inside its row's own margin, so no budget row and no ceiling moves. The budgets are in
 `tools/run-gates/selftest-budgets.txt` and the ceilings in `tools/gate-legs.json`.
@@ -518,6 +524,11 @@ none
 
 - rev-1 · 2026-12-24 · initial draft, from the closing review's seven findings, each fix and each arm's red
   prototyped on node d.
+- rev-2 · 2026-12-24 · §4 · under the fold record `2026-12-24-prompt-TOOL-dSteadyBar-12-fold`, folds
+  `2026-12-24-build-TOOL-dSteadyBar-12-deviation-17` (editorial): the table cites the `govkit` stub at the line it
+  starts on; and `2026-12-24-build-TOOL-dSteadyBar-12-deviation-18` (stricter): section 17's stand-in for an
+  absent `timeout` is a stub program on `PATH`, not a function. Two lines of §4 carry their pin beside the
+  figure, and no figure, scope item or criterion moves.
 
 ## 10. Reuse audit
 

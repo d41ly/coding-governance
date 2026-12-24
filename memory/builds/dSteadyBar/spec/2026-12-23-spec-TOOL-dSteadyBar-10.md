@@ -1,6 +1,6 @@
 # TOOL-dSteadyBar-10 — the census bounds its ps read with the shell alone, on every host
 
-**Status:** CLOSED · rev-3 · 2026-12-24 · node d · Tier-2 · base e0f261ed · streams tooling · order 10 · closes TOOL-dLinkedLibrary-131 · ratified 2026-12-23
+**Status:** CLOSED · rev-4 · 2026-12-24 · node d · Tier-2 · base e0f261ed · streams tooling · order 10 · closes TOOL-dLinkedLibrary-131 · ratified 2026-12-23
 
 <!-- gen:spec-records -->
 
@@ -18,7 +18,7 @@
 | [2026-12-23-prompt-TOOL-dSteadyBar-10-revision-2.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-10-revision-2.md) | research | — |
 | [2026-12-23-prompt-TOOL-dSteadyBar-10-revision.md](../prompts/2026-12-23-prompt-TOOL-dSteadyBar-10-revision.md) | research | — |
 | [2026-12-24-prompt-TOOL-dSteadyBar-10-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-10-1-prompt-writer.md) | log | — |
-| [2026-12-24-prompt-TOOL-dSteadyBar-10-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-10-2-spec-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dSteadyBar-10-3-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-10-3-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dSteadyBar-10-fold.md](../prompts/2026-12-24-prompt-TOOL-dSteadyBar-10-fold.md) | research | — |
 | [2026-12-24-review-TOOL-dSteadyBar-1-closing-diff-round1.md](../reviews/2026-12-24-review-TOOL-dSteadyBar-1-closing-diff-round1.md) | diff-review | TOOL-dSteadyBar-1 TOOL-dSteadyBar-2 TOOL-dSteadyBar-3 TOOL-dSteadyBar-4 TOOL-dSteadyBar-5 TOOL-dSteadyBar-6 TOOL-dSteadyBar-7 TOOL-dSteadyBar-8 TOOL-dSteadyBar-9 TOOL-dSteadyBar-11 |
 
@@ -130,12 +130,13 @@ With the BASE runner it took 63 s (PINNED): the stub's whole life, set to 60 s, 
 
 ### The function probe
 
-Run from the repository root in Git Bash. `PS` is `hang`, `real` or `fail`, and `TO` is `none` or `host`:
+Run from the repository root in Git Bash. `PS` is `hang`, `real` or `fail`, and `TO` is `none` or `host`.
+The `fail` stub prints the real rows before its exit 1, so that only the exit code tells it from a census:
 
 ```bash
 d=$(cygpath -u "$TEMP")/sb10; rm -rf "$d"; mkdir -p "$d/bin"; printf 'fx/none.sh\n' > "$d/tokens"
 [ "$PS" = hang ] && printf '#!/bin/sh\necho "UID PID PPID CMD"; echo $$ > "%s/self"; sleep 40 & echo $! > "%s/kid"; wait\n' "$d" "$d" > "$d/bin/ps"
-[ "$PS" = fail ] && printf '#!/bin/sh\nexit 1\n' > "$d/bin/ps"
+[ "$PS" = fail ] && printf '#!/bin/sh\n"%s" "$@"\nexit 1\n' "$(command -v ps)" > "$d/bin/ps"
 [ "$TO" = none ] && printf '#!/bin/sh\nexit 127\n' > "$d/bin/timeout"
 chmod +x "$d"/bin/* 2>/dev/null; outer=$(command -v timeout)
 sed -n '/^measure_foreign() {/,/^}/p' tools/run-gates/run-gates.sh > "$d/fn.sh"; s=$SECONDS
@@ -277,8 +278,11 @@ One commit and no knob. A host whose `timeout -k` runs keeps its readings and it
   Red when: the read depends on a working `timeout`; the `TO=none` run prints `unknown`.
 - **AC3** — When the probe runs with `PS=hang`, with either `TO`, its last line reads `ps gone`.
   Red when: the breach path kills the waiting shell alone, and the line reads `ps alive`.
-- **AC4** — When the probe runs with `PS=fail TO=none`, it prints `unknown` with `took=` under 5 s (PINNED).
-  Red when: the exit code is not read, and an empty snapshot goes to awk as a census.
+- **AC4** — When the probe runs with `PS=fail TO=none`, whose `ps` prints the real rows and then exits 1, it
+  prints `unknown` with `took=` under 5 s (PINNED).
+  Red when: the exit code is not read, and the rows go to awk as a census; the second field is a number.
+  - fixture: the rows are what makes the red visible. Over an empty snapshot awk finds no `PID` column and
+    prints `unknown` whether the exit code is read or not.
 - **AC5** — When an excerpt of the evidence suite, its `rec_*` helpers and the AC3 block, runs with the
   `sleep-notimeout` case, both of that case's assertions print `ok`.
   Red when: the fixture holds the BASE runner; the run lasts the stub's 300 s (PINNED) and the wall assertion fails.
@@ -339,6 +343,10 @@ are owed until the owner's typed opt-in.
   `govkit.py` child takes `PYTHONDONTWRITEBYTECODE` in its environment in place of `-B`, the README sentence
   stands, and AC7 is observed with `GRAND` empty and with `GRAND=1`. The probe's leg now fails where the
   variable reaches it. No label or number moves.
+- rev-4 · 2026-12-24 · §4 · §6 AC4 · under the fold record `2026-12-24-prompt-TOOL-dSteadyBar-10-fold`, folds
+  `2026-12-24-build-TOOL-dSteadyBar-10-deviation-16` (stricter): AC4 is observed with a `ps` that prints the
+  real rows and then exits 1, and the function probe's `fail` stub in §4 does so. The function is as
+  designed, and no label or number moves.
 
 ## 10. Reuse audit
 
