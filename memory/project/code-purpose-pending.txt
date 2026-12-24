@@ -3954,12 +3954,14 @@ tools/run-gates/run-gates.test.sh::check_mp_value	none	1	a052fc6b1c3de8f630a8aa8
 tools/run-gates/run-gates.test.sh::check_pl_refused	none	1	915170f0140833c6e007fb5a73ad4a202dabd67c	seeded
 tools/run-gates/run-gates.test.sh::check_pl_value	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::check_pp_value	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/run-gates/run-gates.test.sh::check_runner_job	none	1	b75024c61156860c6954dbe02f728f04aef5e230	seeded
 tools/run-gates/run-gates.test.sh::check_sc_line	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::check_sc_value	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::check_sp_value	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::keyset_probe	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::measure_ex_overlaps	none	1	824d4b8aab37fef4a4235ab8156e87651fee58c7	seeded
 tools/run-gates/run-gates.test.sh::npeaks_now	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/run-gates/run-gates.test.sh::print_finding	none	1	b75024c61156860c6954dbe02f728f04aef5e230	seeded
 tools/run-gates/run-gates.test.sh::profline	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::profname	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::read_health_detail	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
@@ -3989,6 +3991,7 @@ tools/run-gates/run-gates.test.sh::run_pl_killed	none	1	c0522da08c79618c061012df
 tools/run-gates/run-gates.test.sh::run_pl_legs	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::run_regen_bar	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::run_sc_bar	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/run-gates/run-gates.test.sh::run_signal	none	1	b75024c61156860c6954dbe02f728f04aef5e230	seeded
 tools/run-gates/run-gates.test.sh::run_sp_bar	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::run_sp_verb	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::run_warn_once	none	1	c628af340e44f84a18b80628f8ebd7928d3ffa95	seeded
