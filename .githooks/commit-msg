@@ -12,7 +12,8 @@
 # business; the two steps that grade an ordinary commit are the unattended one described below and
 # THE RED-FIX TRAILER block (TOOL-dEarlyVerdict-1), which, only where the message holds a `Red-fix:`
 # line, runs the memory-tree kit's `routed_commits.py --red-fix-message` and refuses a value naming no
-# leg of the manifest the index holds, as the push's RANGE half would. With one, it hands the pending merge to the memory-tree kit's transition audit,
+# leg of the manifest the index holds, as the push's RANGE half would, and a commit over one of the lane's
+# four limits (TOOL-aSingleRefusal-2). With one, it hands the pending merge to the memory-tree kit's transition audit,
 # which parents it on HEAD and every `MERGE_HEAD` line and trees it on the INDEX, and refuses the
 # commit when a row change crosses the mode boundary with no `RELOCATED` provenance row.
 #
@@ -167,8 +168,10 @@ fi
 git_dir=$(git rev-parse --git-dir 2>/dev/null) || finish_ok "$1"
 
 # THE RED-FIX TRAILER, at the commit that writes it (TOOL-dEarlyVerdict-1). The RANGE half's own
-# predicate over this message and the index. No `Red-fix:` line starts no python.
-# WHAT IT DOES NOT CHECK: the lane key, the four limits, and a merge's message; the push grades those.
+# predicate over this message and the index, and the lane's four limits over what this commit adds to HEAD
+# (TOOL-aSingleRefusal-2). No `Red-fix:` line starts no python.
+# WHAT IT DOES NOT CHECK: the lane key, an amend against the commit it replaces, and a merge's message;
+# the push grades those.
 if [ ! -f "$git_dir/MERGE_HEAD" ] && grep -qiE '^red-fix[[:space:]]*:' "$1" 2>/dev/null; then
   rf_module=""
   for base in "$top/$tool_root/$kit_name" "$top/$kit_name"; do
