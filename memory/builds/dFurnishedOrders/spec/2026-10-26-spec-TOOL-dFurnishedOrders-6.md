@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-6 — the answered-call hook: a role agent's call its work order already answers refused, warned or recorded by `roles.answered-calls`, a verifier's read of its subject exempt, and each hook failure recorded
 
-**Status:** CLOSED · rev-7 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 11 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-8 · 2026-12-24 · node d · Tier-2 · base 2193e25d · streams tooling · order 11 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0197@ced122c4 whole
 **Carries:** node:policy-key.roles.answered-calls
@@ -130,10 +130,12 @@ cover. Below CLI 2.1.295, where a rule on an ungated tool stays open when its ho
   `enforces` is `["principle.p29"]`: v2's P29 `[enforcement]` row names `cl-dClosedLoop-0197`, which
   this unit carries (v2:1851), by step 1 of TOOL-dWitnessedBar-11 §4 "The enforces rule". Its `guard`
   names the hook, its suite, `spawn-guard.js`, the message catalogue `tools/roles/messages.json`, the
-  hooks kit's `scratch-guard.js` and `render-message.js`, the policy kit and `tools/lib/`. It leaves out
-  `tools/roles/roles_lib.py`, whose `read_answered_calls` one arm calls, so a change to that file alone
-  does not run the leg: a guard on it would trip the guards join for live specs of other builds that touch
-  it and do not name this leg.
+  hooks kit's `scratch-guard.js` and `render-message.js`, the policy kit and `tools/lib/`. Since
+  TOOL-dFurnishedOrders-73 it also names the files later units built the suite's rows from:
+  `tools/roles/roles_lib.py`, `tools/roles/handoff.py`, the role files under `tools/roles/agents/`, their
+  two schemas `tools/roles/role-schema.toml` and `tools/roles/role-row-schema.toml`, and the rendered role
+  index `.claude/roles.json`. The guards join then hits live specs of other builds that touch one of them
+  and do not name this leg, and each hit is waived in `memory/project/spec-token-waivers.txt` and asked.
   `tools/gate-legs.json` is rendered by `leg_factory.py --write`, never edited, beside the other rows
   a new leg owes (`tools/govkit/subject-pins.tsv`,
   `tools/run-gates/selftest-budgets.txt`). Where `leg_factory.py` is not built at the pass, the pass
@@ -425,6 +427,7 @@ New arm: tools/check-wiring.test.sh · covers AC9 · a fixture settings file lac
 - rev-5 · 2026-12-22 · §7 · the leg line gains `adopt instructions selftest`, whose guard the Files touched path `tools/govkit/registry.toml` trips; nothing else moved, by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-1-leg-lines.
 - rev-6 · 2026-12-22 · §2 S2 S3 S6 S8 S9, §4 The decision, The refusal, Inventory and Files touched, §6 AC9, §7 · folds the deviation records of the built unit: `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-753`, `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-754`, `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-755`, `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-756`, `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-757`, `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-758`, `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-760` and `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-761`; the leg line gains the three legs whose guard a Files touched path trips.
 - rev-7 · 2026-12-22 · §2 S7, §3 · folds the deviation record `2026-12-22-build-TOOL-dFurnishedOrders-6-deviation-768`: the fragment's `failure` word, `open`, is taken where no source sets `runtime.hook-failure`; S7 points at it.
+- rev-8 · 2026-12-24 · §2 S9 · folds the deviation record `2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-883`, read at `8009ed3aa0`: the leg's guard holds the roles library and the other files its suite reads; by the brief 2026-12-24-prompt-TOOL-dFurnishedOrders-73-last-folds.
 
 ## 10. Reuse audit
 

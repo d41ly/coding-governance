@@ -112,7 +112,7 @@ ids TOOL-dFurnishedOrders-68 TOOL-dFurnishedOrders-69 TOOL-dFurnishedOrders-70 T
 | [TOOL-dFurnishedOrders-7 — a false handed fact repaired in the return and filed as an ask against its producer's record, routed by `roles.on-contradiction` through the refusal outcome table](spec/2026-10-26-spec-TOOL-dFurnishedOrders-7.md) | 9 | 2 | CLOSED | rev-8 | 2026-12-22 |
 | [TOOL-dFurnishedOrders-14 — the answered-call hook's range matching, the excerpt keys it matches and a repair's carry, designed as RC-7 asks](spec/2026-10-26-spec-TOOL-dFurnishedOrders-14.md) | 10 | 2 | CLOSED | rev-7 | 2026-12-22 |
 | [TOOL-dFurnishedOrders-31 — a field table is no outcome arm: `derive_return_arms` yields only tables carrying `outcome`, so every branch of the per-order schema names an outcome from the step unit 24 builds at](spec/2026-10-26-spec-TOOL-dFurnishedOrders-31.md) | 10 | 2 | CLOSED | rev-5 | 2026-12-24 |
-| [TOOL-dFurnishedOrders-6 — the answered-call hook: a role agent's call its work order already answers refused, warned or recorded by `roles.answered-calls`, a verifier's read of its subject exempt, and each hook failure recorded](spec/2026-10-26-spec-TOOL-dFurnishedOrders-6.md) | 11 | 2 | CLOSED | rev-7 | 2026-12-22 |
+| [TOOL-dFurnishedOrders-6 — the answered-call hook: a role agent's call its work order already answers refused, warned or recorded by `roles.answered-calls`, a verifier's read of its subject exempt, and each hook failure recorded](spec/2026-10-26-spec-TOOL-dFurnishedOrders-6.md) | 11 | 2 | CLOSED | rev-8 | 2026-12-24 |
 | [TOOL-dFurnishedOrders-22 — a verifier's subject declared as the input slots it reads, `subject-reads`, checked against `reads` and `verifies` and written into the role index](spec/2026-10-26-spec-TOOL-dFurnishedOrders-22.md) | 12 | 2 | CLOSED | rev-5 | 2026-12-24 |
 | [TOOL-dFurnishedOrders-23 — the answered-call hook's verifier exemption keyed on `subject-reads`, and certified on every verifier the shipped role index holds, never on a planted block name](spec/2026-10-26-spec-TOOL-dFurnishedOrders-23.md) | 12 | 2 | CLOSED | rev-4 | 2026-12-22 |
 | [TOOL-dFurnishedOrders-9 — the role-by-step matrix derived from the item declarations, joined both ways, and rendered to each role as its own row](spec/2026-10-26-spec-TOOL-dFurnishedOrders-9.md) | 12 | 2 | CLOSED | rev-6 | 2026-12-22 |
@@ -120,7 +120,7 @@ ids TOOL-dFurnishedOrders-68 TOOL-dFurnishedOrders-69 TOOL-dFurnishedOrders-70 T
 | [TOOL-dFurnishedOrders-32 — a reviewer's subject read from the roster present at the pass: the merged reviewer's subject is the first slot of a `subject-reads` group its work order hands, so its criterion stays non-exempt](spec/2026-10-26-spec-TOOL-dFurnishedOrders-32.md) | 13 | 2 | CLOSED | rev-6 | 2026-12-22 |
 | [TOOL-dFurnishedOrders-11 — the work order's memory, code-notes, legacy and house-index slots, each under its own budget and its own answer](spec/2026-10-26-spec-TOOL-dFurnishedOrders-11.md) | 14 | 2 | CLOSED | rev-10 | 2026-12-24 |
 | [TOOL-dFurnishedOrders-12 — the work order's `map` slot for the roles `memory.project-map` names, with each item's unfolds](spec/2026-10-26-spec-TOOL-dFurnishedOrders-12.md) | 15 | 2 | CLOSED | rev-6 | 2026-12-22 |
-| [TOOL-dFurnishedOrders-17 — the `code` slot rendered per item from its declared seed, as ranges under `memory.code-budget`](spec/2026-10-26-spec-TOOL-dFurnishedOrders-17.md) | 16 | 2 | CLOSED | rev-7 | 2026-12-24 |
+| [TOOL-dFurnishedOrders-17 — the `code` slot rendered per item from its declared seed, as ranges under `memory.code-budget`](spec/2026-10-26-spec-TOOL-dFurnishedOrders-17.md) | 16 | 2 | CLOSED | rev-8 | 2026-12-24 |
 | [TOOL-dFurnishedOrders-20 — the problems whose subject meets an item's seed, read from the register when the order is cut and handed as rows](spec/2026-10-26-spec-TOOL-dFurnishedOrders-20.md) | 17 | 2 | CLOSED | rev-6 | 2026-12-22 |
 | [TOOL-dFurnishedOrders-18 — the work order selecting instruction units by `feature.*`, and its code-notes slot filled from the tag's bundle as `annotations.delivery` says](spec/2026-10-26-spec-TOOL-dFurnishedOrders-18.md) | 18 | 2 | CLOSED | rev-8 | 2026-12-23 |
 | [TOOL-dFurnishedOrders-2 — prompt-writer calls batched by `prompts.batch`: one call frames a step's tasks of one role, split per task at render](spec/2026-10-26-spec-TOOL-dFurnishedOrders-2.md) | 19 | 2 | CLOSED | rev-6 | 2026-12-23 |
@@ -154,11 +154,11 @@ ids TOOL-dFurnishedOrders-68 TOOL-dFurnishedOrders-69 TOOL-dFurnishedOrders-70 T
 | [TOOL-dFurnishedOrders-63 — the commit hook's python loader defined ahead of its first refusing exit, so a commit the driver refuses reaches the refusal journal](spec/2026-12-22-spec-TOOL-dFurnishedOrders-63.md) | 31 | 1 | CLOSED | rev-3 | 2026-12-24 |
 | [TOOL-dFurnishedOrders-60 — the eighth spec audit's 24 minors: the deploy keys no boundary reads yet refused by shape at the one load, and the other 23 observed as units 47 to 57 left them](spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md) | 32 | 2 | CLOSED | rev-5 | 2026-12-24 |
 | [TOOL-dFurnishedOrders-61 — the ninth spec audit's 27 minors: each field of a `[[decline]]` row refused by shape at the one load, an empty deploy prefix documented and tested as `tools`, and the other 25 observed as units 47 to 60 leave them](spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md) | 33 | 2 | CLOSED | rev-3 | 2026-12-24 |
-| [TOOL-dFurnishedOrders-72 — one held owner question stays one row whatever its attendance source reads, every placeholder of a driver usage line is classified, and `--repaired` gains arms](spec/2026-12-24-spec-TOOL-dFurnishedOrders-72.md) | 34 | 2 | CLOSED | rev-1 | 2026-12-24 |
-| [TOOL-dFurnishedOrders-73 — a verifier may re-read the code it was handed, a slot's cut line prints a command that runs, two leg guards cover what their suites read, and the closing review's test, price and record gaps close](spec/2026-12-24-spec-TOOL-dFurnishedOrders-73.md) | 34 | 2 | CLOSED | rev-1 | 2026-12-24 |
+| [TOOL-dFurnishedOrders-72 — one held owner question stays one row whatever its attendance source reads, every placeholder of a driver usage line is classified, and `--repaired` gains arms](spec/2026-12-24-spec-TOOL-dFurnishedOrders-72.md) | 34 | 2 | CLOSED | rev-2 | 2026-12-24 |
+| [TOOL-dFurnishedOrders-73 — a verifier may re-read the code it was handed, a slot's cut line prints a command that runs, two leg guards cover what their suites read, and the closing review's test, price and record gaps close](spec/2026-12-24-spec-TOOL-dFurnishedOrders-73.md) | 34 | 2 | CLOSED | rev-2 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 814 bound to this build, across 4 record folder(s).
+Records: 817 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -252,9 +252,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-dFurnishedOrders-73-last-folds.md`, `2026-12-24-prompt-TOOL-dFurnishedOrders-72-promoted-fixes.md` and 261 more under prompts/ |
+| briefs | `2026-12-24-prompt-TOOL-dFurnishedOrders-73-last-folds.md`, `2026-12-24-prompt-TOOL-dFurnishedOrders-73-2-spec-writer.md` and 263 more under prompts/ |
 | reviews | `2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md` (CLEAN WITH FIXES), `2026-10-27-review-TOOL-dFurnishedOrders-59-spec-audit-round1.md` (CLEAN WITH FIXES) and 8 more under reviews/ |
-| deviation | `2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-884.md`, `2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-883.md` and 355 more under build/ |
+| deviation | `2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-885.md`, `2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-884.md` and 356 more under build/ |
 | red-fix | `2026-12-24-build-TOOL-dFurnishedOrders-72-red-fix-33.md`, `2026-12-24-build-TOOL-dFurnishedOrders-72-red-fix-32.md` and 31 more under build/ |
 | widen | `2026-12-24-build-TOOL-dFurnishedOrders-73-widen-70.md`, `2026-12-24-build-TOOL-dFurnishedOrders-73-widen-69.md` and 68 more under build/ |
 | research | `2026-12-04-build-TOOL-dFurnishedOrders-1-askfold.md`, `2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck.md` and 14 more under build/ |

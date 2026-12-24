@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-72 — one held owner question stays one row whatever its attendance source reads, every placeholder of a driver usage line is classified, and `--repaired` gains arms
 
-**Status:** CLOSED · rev-1 · 2026-12-24 · node a · Tier-2 · base 5a2644f0 · streams tooling · order 34
+**Status:** CLOSED · rev-2 · 2026-12-24 · node a · Tier-2 · base 5a2644f0 · streams tooling · order 34
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -38,13 +38,18 @@ Each item was read at `ea5fdf2bce`, and no item contradicts the code there.
   asked-live line prints on every call, as today. The compare is one optional third argument of
   `tools/unattended/unattended.sh#check_row_recorded`, the row's tail: with it, a row matches when it
   opens with the second argument and ends with the third. With two arguments the function compares the
-  whole row, as its four other callers need. Both callers of `write_owner_hold` gain the fix, since
-  neither compares for itself. Observed by AC1.
+  whole row, as its three other callers need: `write_refusal`, and the park-item and park-build arms of
+  `verb_dispatch`. Both callers of `write_owner_hold` gain the fix, since neither compares for itself.
+  Observed by AC1.
 - **S2** — M1, the arms, in region four of `tools/unattended/unattended.test.sh`. NOT OBSERVED by a
   criterion: the kit's suites are waived for this landing, so both are OWED with PLAY-dClosedLoop-18.
   AC1 observes the function they grade.
   - The owner-turn dispatch of the TOOL-dFurnishedOrders-16 block restores the run-state file from
     `_fa_keep` first. Its last-row assertion then reads the row that dispatch wrote.
+    The row the stubbed bare `owner` answer writes earlier for the same fork, through
+    `run_stub_dispatch`, is removed from the run-state file before the window arms, and so before
+    `_fa_keep` is taken. Left standing, it would answer for every later attended dispatch, and the
+    announce arm would find no row of its own.
   - A new arm records `session` and `lease-utc` in the run-state file, dispatches the FORKED unit under
     an owner turn of one time, moves that turn's time in the transcript, and dispatches again. It
     expects both asked-live lines, one row more than before the pair, and the first time in that row.
@@ -300,6 +305,7 @@ The kit's own suites are waived for this landing by the build README's rule (own
 ## 9. Revision log
 
 - rev-1 · 2026-12-24 · initial draft, promoted from items M1, M4 and M5 of the closing diff review, by the brief 2026-12-24-prompt-TOOL-dFurnishedOrders-72-promoted-fixes.
+- rev-2 · 2026-12-24 · §2 S1 S2 · folds the deviation records of the built unit, read at `29dade0ccb`: `2026-12-24-build-TOOL-dFurnishedOrders-72-deviation-880` and `2026-12-24-build-TOOL-dFurnishedOrders-72-deviation-881`; by the brief 2026-12-24-prompt-TOOL-dFurnishedOrders-73-last-folds.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-17 — the `code` slot rendered per item from its declared seed, as ranges under `memory.code-budget`
 
-**Status:** CLOSED · rev-7 · 2026-12-24 · node d · Tier-2 · base 2193e25d · streams tooling · order 16 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-8 · 2026-12-24 · node d · Tier-2 · base 2193e25d · streams tooling · order 16 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0208@b6c1dedb whole
 **Carries:** node:policy-key.memory.code-budget
@@ -86,10 +86,11 @@ files the spec writer read and all 12 of the builder's
   so the catalogue answers each default; a None then means only that no policy kit was found, and
   only then does the slot read `every-role` and `16k`, with that read's note naming the missing kit.
   Over the budget, unit 11's `derive_slot_cut` keeps whole rows in S3's
-  order and its cut line names the query that lists the rest, `python code_record.py neighbourhood
-  <path>…`. The key has a second reader, the load-set check
-  (`tools/playbook/load_sets.py#CODE_KEY`), which reads it at 1,000 bytes a `k` for the text
-  `--input code=` hands, a block apart from this slot; `tools/roles/README.md` and `help/roles.md` name
+  order and its cut line gives the command that lists the rest, run from the repository root: `python`, the
+  script by its path from that root, `neighbourhood` and the seed paths, each quoted. Where only some seed
+  paths are shown, the command ends at the last one and the line counts the others after it as text. The
+  key has a second reader, the load-set check (`tools/playbook/load_sets.py#CODE_KEY`), which reads it at
+  1,000 bytes a `k` for the text `--input code=` hands, a block apart from this slot; `tools/roles/README.md` and `help/roles.md` name
   both readings. Observed by AC5.
 - **S5** — The map's delivery extended: `gov-researcher` joins `ROLE_SETS`' `structural-roles` row
   (`project-map.md:627`), so the researcher's work order carries `### map` under unit 12's rule; and
@@ -151,7 +152,7 @@ then who calls them, then what they call, then what tests them.
 slot code · filled
 tools/roles/handoff.py:312-424 · function render_handoff · def
 tools/roles/handoff.py:1001-1040 · function main · caller render_handoff
-… 41 row(s) past 16384 B: python code_record.py neighbourhood tools/roles/handoff.py
+… 41 row(s) past 16384 B: python tools/playbook/code_record.py neighbourhood tools/roles/handoff.py
 ```
 
 ### Who gets which slot
@@ -319,6 +320,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC4 · a scratch adop
 - rev-5 · 2026-12-04 · §2 S3, §3 Non-goals and Edges, §4 Inventory, Migration and Rollout, §5 risks, §8 F1, §10 · the code record's `neighbourhood` reader re-cited to the landed `tools/playbook/code_record.py#print_neighbourhood`, found in the playbook kit, and the hand-over that waited on dTotalRecall becomes a consumes-from of it; the slot renders `not-installed` only where no `code_record.py` answers, by the brief 2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief and the record 2026-12-04-build-TOOL-dFurnishedOrders-1-askfold, rows 10.
 - rev-6 · 2026-12-22 · §2 S3 S4 S6, §3, §4 Files touched, §5, §6 AC2, §7 the New arm line, §10 · folds the deviation records of the built unit, read at `57accd137c`: `2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-815`, `2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-816`, `2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-817`, `2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-818`, `2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-819`, `2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-820` and `2026-12-22-build-TOOL-dFurnishedOrders-17-deviation-821`; by the brief 2026-12-22-prompt-TOOL-dFurnishedOrders-17-fold.
 - rev-7 · 2026-12-24 · §2 S3, §5 error states · folds the deviation record of the built unit `2026-12-23-build-TOOL-dFurnishedOrders-17-deviation-870`: `not-installed` for every reader failure, not exit 2 alone, by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-57-closing-folds.
+- rev-8 · 2026-12-24 · §2 S4, §4 The slot · folds the deviation record `2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-884`, read at `8009ed3aa0`: the cut line gives a command that runs from the repository root; by the brief 2026-12-24-prompt-TOOL-dFurnishedOrders-73-last-folds.
 
 ## 10. Reuse audit
 

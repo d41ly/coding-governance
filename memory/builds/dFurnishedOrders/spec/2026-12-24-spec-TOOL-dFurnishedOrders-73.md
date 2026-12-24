@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-73 — a verifier may re-read the code it was handed, a slot's cut line prints a command that runs, two leg guards cover what their suites read, and the closing review's test, price and record gaps close
 
-**Status:** CLOSED · rev-1 · 2026-12-24 · node a · Tier-2 · base 5a2644f0 · streams tooling · order 34
+**Status:** CLOSED · rev-2 · 2026-12-24 · node a · Tier-2 · base 5a2644f0 · streams tooling · order 34
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -14,10 +14,13 @@
 | [2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-882.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-882.md) | deviation | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-883.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-883.md) | deviation | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-884.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-884.md) | deviation | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-885.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-885.md) | deviation | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-73-widen-67.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-widen-67.md) | widen | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-73-widen-69.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-widen-69.md) | widen | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-73-widen-70.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-widen-70.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dFurnishedOrders-72-promoted-fixes.md](../prompts/2026-12-24-prompt-TOOL-dFurnishedOrders-72-promoted-fixes.md) | research | TOOL-dFurnishedOrders-72 |
+| [2026-12-24-prompt-TOOL-dFurnishedOrders-73-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dFurnishedOrders-73-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dFurnishedOrders-73-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dFurnishedOrders-73-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dFurnishedOrders-73-last-folds.md](../prompts/2026-12-24-prompt-TOOL-dFurnishedOrders-73-last-folds.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -42,9 +45,10 @@ Each item was read at `ea5fdf2bce`, and none contradicts the code there.
   no order keys a `subject-reads` slot by lines today, so that half of the exemption waits for a producer,
   as the method and state classes do. Observed by AC1 and AC11.
 - **S2** — M2, the arms. The FO23 rows of `tools/roles/answered-calls.test.sh` build their orders from what
-  `handoff.py facts` prints over the suite's fixture, one call for every `input:` slot a shipped role reads
-  and `input:code`. NOT OBSERVED by a criterion, since a suite is no criterion's command: the main loop
-  observes each arm RED and then GREEN at the close. AC1 observes the hook over the same order.
+  `handoff.py facts` prints over the suite's fixture, one call for `input:code` and every `input:` slot a
+  shipped role reads but `input:work-order`. The verb refuses that one, since only `render --for` fills it, and
+  a comment of the suite says so. NOT OBSERVED by a criterion, since a suite is no criterion's command: the main
+  loop observes each arm RED and then GREEN at the close. AC1 observes the hook over the same order.
   - Each shipped role reads its `input:code` range: a verifier's read runs unrecorded, any other role's is
     refused naming `### input:code`.
   - No other slot of the output is keyed `blob:`. The row reds when a renderer starts to key one, which is
@@ -177,13 +181,13 @@ be carried by a sixth leg. A change to one of those three modules alone does not
 Both guards were staged in a scratch clone of `ea5fdf2bce` on 2026-12-24. The set the join prints as broad was
 the same before and after, and the run named these hits:
 
-| spec | token |
+| token | spec |
 |---|---|
-| `TOOL-aOrientedCast-28` | `answered-calls self-test <- tools/roles/roles_lib.py` |
-| `TOOL-aScoutedSeam-1` | `manifest-check self-test <- tools/codebase-map/map_lib.py` |
-| `TOOL-aScoutedSeam-1` | `answered-calls self-test <- tools/roles/agents/gov-reuse-scout.agent.md` |
-| `TOOL-aScoutedSeam-3` | `manifest-check self-test <- tools/codebase-map/map_diff.py` |
-| `TOOL-aScoutedSeam-3` | `answered-calls self-test <- tools/roles/roles_lib.py` |
+| `answered-calls self-test <- tools/roles/roles_lib.py` | `TOOL-aOrientedCast-28` |
+| `manifest-check self-test <- tools/codebase-map/map_lib.py` | `TOOL-aScoutedSeam-1` |
+| `answered-calls self-test <- tools/roles/agents/gov-reuse-scout.agent.md` | `TOOL-aScoutedSeam-1` |
+| `manifest-check self-test <- tools/codebase-map/map_diff.py` | `TOOL-aScoutedSeam-3` |
+| `answered-calls self-test <- tools/roles/roles_lib.py` | `TOOL-aScoutedSeam-3` |
 
 The pass reads the reach again and takes the tokens as printed. This table is no authority over that run.
 
@@ -296,8 +300,9 @@ main loop runs after it.
 - `memory/guides/SESSION-KICKOFF.md`
 - `memory/project/spec-token-waivers.txt`
 - `memory/builds/dFurnishedOrders/BACKLOG.md`
-- `memory/builds/dFurnishedOrders/build/` (the widen and deviation records, each named by its door)
+- `memory/builds/dFurnishedOrders/build/` (the widen and deviation records, each named by its door, and the pass's acceptance ledger)
 - `memory/builds/dFurnishedOrders/README.md` and `memory/backlog/TOOL.md` (rendered, by the asks)
+- `memory/map/features/roles.md` (its `gotcha-classes` list claims the two new records of S14)
 - `memory/map/generated/symbols.json` (regenerated by the map's writer when a `.py` edit moves it)
 
 ### Bug classes
@@ -440,6 +445,7 @@ The close's `spec tokens` leg is the whole-tree reading of AC3.
 ## 9. Revision log
 
 - rev-1 · 2026-12-24 · initial draft, promoted from items M2, M3, M6 to M9 and L1 to L3 of the closing diff review and the brief's four leftovers, by the brief 2026-12-24-prompt-TOOL-dFurnishedOrders-72-promoted-fixes.
+- rev-2 · 2026-12-24 · §2 S2, §4 The two guards and Files touched · folds the deviation records of the built unit, read at `8009ed3aa0`: `2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-881`, `2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-882` and `2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-885`; by the brief 2026-12-24-prompt-TOOL-dFurnishedOrders-73-last-folds.
 
 ## 10. Reuse audit
 
