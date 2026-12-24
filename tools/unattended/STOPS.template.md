@@ -804,7 +804,12 @@ subject that names a unit id are still the anomaly.
 found six abandoned processes matching this kit's commands, and five were another repository's.*
 
 **A process not in the ledger is never killed**, whatever its command line says: it is reported, by
-the process-monitor kit where one is adopted, and left to a person. The ledger is what makes a
+the process-monitor kit where one is adopted, and left to a person.
+One exception: at its start a bar ends a process that has no live parent, runs a script of this
+repository, is past its declared limit, and was started by this same run, which the start record of its
+leg proves. It asks once more, by the same proof, where a timed-out leg left a process behind. Each end is
+logged, and a process that fails one of the four conditions, or whose starter cannot be proved, is left
+alone. The ledger is what makes a
 process this run's. Every command the driver starts through its bounded runner is appended, by
 identity, to `<git-common-dir>/unattended/<slug>.procs`, beside the landed log (§12):
 
