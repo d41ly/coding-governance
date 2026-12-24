@@ -57,8 +57,30 @@ own terminal, on the line that says the ticket was taken, so you can match a dig
 default branch, and the build each one belongs to. A commit of another build is marked `FOREIGN`. So is one that
 names no build, shown as `unknown`. One such line makes `--carry` exit 1, and `--land` refuses.
 
-The build folders a commit touches decide first, then a claim at the head of its subject. A merge that has neither
-belongs to the build of its first parent when all four of these hold:
+The build folders a commit touches decide first, then a claim at the head of its subject.
+
+**A merge that its folders or its subject give to your build** keeps that only when all three of these hold.
+Otherwise it is `unknown`, and so `FOREIGN`:
+
+1. It has exactly two parents.
+2. Every commit its second parent brings in is your build's. Commits already on the remote do not count, and a merge
+   among the rest is listed on its own line.
+3. Its content is what `git merge` makes of the two parents by itself, apart from these files:
+   - files in your build's own folder;
+   - generated files: those marked `merge=ours` in `.gitattributes` on the remote's default branch, and all under
+     `map/generated/` in the memory folder;
+   - files git reported a conflict in, unless they are in another build's folder.
+
+When your merge is refused, make it again and put any extra edit in a commit of its own.
+
+The check has three limits:
+
+- A conflict you resolve wrongly in shared code passes unnoticed.
+- A bad edit inside a generated file passes unnoticed. A generated file in another build's folder can pass the same
+  way.
+- It does not check who made the merge.
+
+**A merge that has neither** belongs to the build of its first parent when all four of these hold:
 
 1. It has exactly two parents.
 2. Its first parent is not on the remote's default branch yet.
@@ -67,7 +89,7 @@ belongs to the build of its first parent when all four of these hold:
 
 So your own clean merge of the default branch into your work is yours, whatever its subject says. Any other commit
 that names no build stays `FOREIGN`. That includes a merge where you resolved a conflict, used `-s ours` or changed a
-file by hand, because such a merge can undo what another build landed. The rule does not check who made the merge.
+file by hand, because such a merge can undo what another build landed.
 
 ## Release an abandoned landing
 

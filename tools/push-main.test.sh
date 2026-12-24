@@ -291,7 +291,8 @@ fail=0
 # 154 = 143 + TOOL-aQueuedLanding-1's closing review, eleven rows, 76 to 86, counted off the block; no suite ran
 # in the pass.
 # 155 = 120 + the 1 row of one side and the 34 of the other, added at the merge of branch/fix-landing-b9d878.
-FLOOR_ASSERTIONS=155
+# 163 = 155 + TOOL-aProvenMerge-1's eight rows, F7s to F7z, counted off the block; no suite ran in the pass.
+FLOOR_ASSERTIONS=163
 # An arm that meets another landing's ticket fails at once instead of waiting for it (TOOL-aQueuedLanding-1).
 # The life is the lander's default: one inherited from the machine would red arms 65 and 66.
 export GOV_LANDING_TICKET_WAIT=0; unset GOV_LANDING_TICKET_LIFE
@@ -833,17 +834,28 @@ outf7g=$(run_wt --carry --slug tFix 2>&1); rcf7g=$?
 #      Each arm to F7o starts local main at $ownc, this build's commit that case 14 landed, and makes there one
 #      merge whose subject names no build. It reads that merge's own carry line whole, since another
 #      build's side commit prints a FOREIGN line of its own.
-write_loose_merge() {  # rev… -> local main merges them under a subject that names nothing
-  git -C "$tmp/work2" merge -q --no-ff -m "a merge naming nothing" "$@" >/dev/null 2>&1
+write_loose_merge() {  # [-m subject] rev… -> local main merges them, by default under a subject that names nothing
+  local subj="a merge naming nothing"
+  [ "$1" != -m ] || { subj=$2; shift 2; }
+  git -C "$tmp/work2" merge -q --no-ff -m "$subj" "$@" >/dev/null 2>&1
 }
 # One refusal arm: --carry exits 1 and the merge's own line names the build given and says FOREIGN.
 check_foreign_merge() {  # arm · that build · what the arm shows
+  local m s out rc
+  m=$(git -C "$tmp/work2" rev-parse HEAD); s=$(git -C "$tmp/work2" log -1 --format=%s)
+  build_carry_branch
+  out=$(run_wt --carry --slug tFix 2>&1); rc=$?
+  [ "$rc" = 1 ] && case "$out" in *"carry ${m:0:8} · $2 · $s  FOREIGN"*) true ;; *) false ;; esac \
+    && ok "$1 $3" || bad "$1 rc=$rc merge=${m:0:8} $out"
+}
+# Its counterpart: HEAD is a merge, --carry exits 0, the merge's own line names this build, and no line says FOREIGN.
+check_own_merge() {  # arm · what the arm shows
   local m out rc
   m=$(git -C "$tmp/work2" rev-parse HEAD)
   build_carry_branch
   out=$(run_wt --carry --slug tFix 2>&1); rc=$?
-  [ "$rc" = 1 ] && case "$out" in *"carry ${m:0:8} · $2 · a merge naming nothing  FOREIGN"*) true ;; *) false ;; esac \
-    && ok "$1 $3" || bad "$1 rc=$rc merge=${m:0:8} $out"
+  [ "$rc" = 0 ] && git -C "$tmp/work2" rev-parse -q --verify "$m^2" >/dev/null && case "$out" in *FOREIGN*) false ;; *"carry ${m:0:8} · tFix · "*) true ;; *) false ;; esac \
+    && ok "$1 $2" || bad "$1 rc=$rc merge=${m:0:8} $out"
 }
 # F7h — the false alarm itself: an own commit merged with the tip is this build's, and it lands.
 build_main "$ownc"
@@ -906,8 +918,11 @@ write_loose_merge origin/main
 check_foreign_merge F7o unknown "a merge onto this build's landed commit stays unknown and FOREIGN"
 # F7p to F7r — A MERGE WHOSE TREE IS NOT GIT'S OWN stays unknown (closing review round 1, H1). Another build
 #      lands two versions of a file in its folder and of one outside. Each arm starts at the first version,
-#      merges the second in and puts something back, which `git show` on the merge does not list.
+#      merges the second in and puts something back, which `git show` on the merge does not list. Before both
+#      versions lands a file the remote marks generated, which F7w re-renders.
 git -C "$tmp/racer2" pull -q; mkdir -p "$tmp/racer2/memory/builds/zOther"
+echo g1 > "$tmp/racer2/gen.txt"; echo "gen.txt merge=ours" > "$tmp/racer2/.gitattributes"
+git -C "$tmp/racer2" add gen.txt .gitattributes; git -C "$tmp/racer2" commit -q -m "TOOL-zOther-5: a generated file"
 for v in 1 2; do
   echo "v$v" > "$tmp/racer2/memory/builds/zOther/BACKLOG.md"; echo "v$v" > "$tmp/racer2/src-zother.txt"
   git -C "$tmp/racer2" add memory/builds/zOther/BACKLOG.md src-zother.txt
@@ -930,6 +945,55 @@ write_loose_merge origin/main
 git -C "$tmp/work2" checkout -q HEAD^1 -- src-zother.txt
 git -C "$tmp/work2" commit -q --amend --no-edit
 check_foreign_merge F7r unknown "a clean merge amended to revert a landed file outside every build folder is FOREIGN"
+# F7s to F7z — A MERGE THAT NAMES THIS BUILD KEEPS THE NAME ONLY BY ITS CONTENT (TOOL-aProvenMerge-1). Each arm
+#      starts at the first version, as F7p does. Its merge claims this build by subject, but F7u's by folder.
+named="merge: TOOL-tFix-2 the default branch"
+build_own() {  # [file · line] -> local main at the first version, plus this build's commit, which appends the line
+  build_main origin/main^
+  [ "$#" = 0 ] || { echo "$2" >> "$tmp/work2/$1"; git -C "$tmp/work2" add "$1"; }
+  git -C "$tmp/work2" commit -q --allow-empty -m "TOOL-tFix-2: own"
+}
+# F7s — THE CONTROL: the honest merge. Without it, F7t to F7z pass on a rule that refuses every named merge.
+build_own; write_loose_merge -m "$named" origin/main
+check_own_merge F7s "control — a named clean merge of the default branch is this build's and does not refuse"
+# F7t — git's own merge, amended to put a landed file back.
+build_own; write_loose_merge -m "$named" origin/main
+git -C "$tmp/work2" checkout -q HEAD^1 -- src-zother.txt
+git -C "$tmp/work2" commit -q --amend --no-edit
+check_foreign_merge F7t unknown "a named merge that puts a landed file back is FOREIGN"
+# F7u — the subject claims nothing, this build's folder answers, and another build's folder is put back unlisted.
+build_own; write_loose_merge --no-commit origin/main
+git -C "$tmp/work2" checkout -q HEAD -- memory/builds/zOther
+echo u >> "$tmp/work2/memory/builds/tFix/NOTE.md"
+git -C "$tmp/work2" commit -q -a -m "a merge naming nothing"
+check_foreign_merge F7u unknown "a merge this build's folder answers for, putting another build's folder back, is FOREIGN"
+# F7v — git's own merge again, but of a commit that is another build's and has not landed.
+build_own; write_loose_merge -m "$named" "$f7side"
+check_foreign_merge F7v unknown "a named merge of another build's unlanded commit is FOREIGN"
+# F7w — every hand edit the rule allows, in one merge: a conflict outside the build folders, this build's folder,
+#       a file the remote marks generated, and the generated map.
+build_own src-zother.txt mine; write_loose_merge -m "$named" origin/main
+echo "v2 and mine" > "$tmp/work2/src-zother.txt"; echo g2 > "$tmp/work2/gen.txt"
+echo w >> "$tmp/work2/memory/builds/tFix/NOTE.md"
+mkdir -p "$tmp/work2/memory/map/generated"; echo m > "$tmp/work2/memory/map/generated/MAP.md"
+git -C "$tmp/work2" add -A; git -C "$tmp/work2" commit -q -m "$named"
+check_own_merge F7w "a named merge holding only the allowed hand edits is this build's and does not refuse"
+# F7x — a conflict resolved by hand excuses no other file, and neither does this build's own unlanded word that
+#       the other file is generated.
+build_own .gitattributes "src-seed.txt merge=ours"
+echo mine >> "$tmp/work2/src-zother.txt"; git -C "$tmp/work2" commit -q -a -m "TOOL-tFix-2: own too"
+write_loose_merge -m "$named" origin/main
+echo "v2 and mine" > "$tmp/work2/src-zother.txt"; echo rewritten > "$tmp/work2/src-seed.txt"
+git -C "$tmp/work2" commit -q -a -m "$named"
+check_foreign_merge F7x unknown "a file rewritten beside a resolved conflict is FOREIGN, though this build marks it generated"
+# F7y — a conflict in another build's folder, kept whole at the first parent's copy, which `git show` does not list.
+build_own memory/builds/zOther/BACKLOG.md mine; write_loose_merge -m "$named" origin/main
+git -C "$tmp/work2" checkout -q --ours -- memory/builds/zOther
+git -C "$tmp/work2" commit -q -a -m "$named"
+check_foreign_merge F7y unknown "a named merge that resolves a conflict in another build's folder is FOREIGN"
+# F7z — an octopus, its tree git's own and its third parent another build's unlanded commit.
+build_own; write_loose_merge -m "$named" origin/main "$f7side"
+check_foreign_merge F7z unknown "a named octopus with the tip second and that commit third is FOREIGN"
 
 # 16 — a single-parent records commit on top of T is accepted, and HEAD is what gets pushed
 build_main; build_feat

@@ -1656,6 +1656,29 @@ derive_carry_set() {  # R · output-file
   return 0
 }
 
+# Does a merge given to this build hold only that build's work: the content rule that the comment of
+# `resolve_commit_build` states. It answers 0 for a commit that is no merge, and any failed read refuses.
+check_merge_content() {  # sha · memory-root · advertised tip -> 1 when a merge carries what is not this build's
+  local parents out paths gen one lf=$'\n'
+  parents=$(git rev-parse "$1^@" 2>/dev/null) || return 1
+  set -- "$1" "$2" "$3" $parents   # $4 the first parent, $5 the second
+  [ "$#" -gt 4 ] || return 0
+  [ "$#" = 5 ] || return 1
+  out=$(git rev-list --no-merges "$5" --not "$4" "$3" 2>/dev/null) || return 1
+  for one in $out; do [ "$(resolve_commit_build "$one" "$2" "$3")" = "$SLUG" ] || return 1; done
+  out=$(git -c core.quotePath=false merge-tree --write-tree --name-only --no-messages "$4" "$5" 2>/dev/null)
+  [ "$?" -le 1 ] || return 1
+  paths=$(git -c core.quotePath=false diff --no-renames --name-only "${out%%$lf*}" "$1" -- 2>/dev/null) || return 1
+  [ -n "$paths" ] || return 0
+  gen=$(printf '%s\n' "$paths" | git -c core.quotePath=false check-attr --source="$3" --stdin merge 2>/dev/null | sed -n 's/: merge: ours$//p')
+  while IFS= read -r one; do
+    case "$one" in "$2/builds/$SLUG/"* | "$2/map/generated/"*) continue ;; esac
+    case "$lf$gen$lf" in *"$lf$one$lf"*) continue ;; esac
+    case "$one" in '"'* | "$2/builds/"*/*) return 1 ;; esac
+    case "$lf${out#*$lf}$lf" in *"$lf$one$lf"*) ;; *) return 1 ;; esac
+  done <<< "$paths"
+}
+
 # WHICH BUILD A COMMIT BELONGS TO. A commit is this build's only when every signal it carries says
 # so; `unknown` counts as FOREIGN, because a landing may publish what it can account for and failing
 # open here would give back the hazard this refusal exists to close.
@@ -1681,8 +1704,18 @@ derive_carry_set() {  # R · output-file
 # that has landed says nothing about who made the merge: any session can start from it. And its tree is the
 # one git itself makes of the two parents, with no conflict: a tree a hand decided can revert what another
 # build landed, and the folder read above cannot see that, because `git show` on a merge omits every path
-# equal to one parent. Only stdout's first line is read, the tree. NOT CHECKED: who typed the merge, and the
-# tree of a merge that a folder or a claim answered for.
+# equal to one parent. Only stdout's first line is read, the tree.
+#
+# A MERGE THAT A FOLDER OR A CLAIM GIVES TO THIS BUILD KEEPS THAT ONLY BY ITS CONTENT (TOOL-aProvenMerge-1);
+# otherwise it is `unknown`. `check_merge_content` holds the rule. The merge has exactly two parents. Every
+# commit that is no merge and that only its second parent brings, reachable from neither the first parent nor
+# the advertised tip, is this build's; a merge among them is in the carry set and is graded on its own line.
+# And its tree is the one git makes of the two parents, apart from this build's own folder, generated files
+# (`merge=ours` at the advertised tip, so a build cannot widen its own allowance in the landing that uses it,
+# and all under `<memory-root>/map/generated/`), and files git reported a conflict in that no other build's
+# folder holds.
+# NOT CHECKED: a conflict resolved wrongly in shared code, a bad edit inside a generated file, one in another
+# build's folder included, and who typed the merge.
 resolve_commit_build() {  # sha · memory-root · advertised tip -> a build slug, or `unknown`
   local subj claim folders one clean
   load_slug_class || return 2
@@ -1700,11 +1733,13 @@ resolve_commit_build() {  # sha · memory-root · advertised tip -> a build slug
       [ "$one" = "$SLUG" ] || { printf '%s\n' "$one"; return 0; }
     done
     # Every folder is this build's, and a head claim naming another build still contradicts them.
-    if [ -n "$claim" ] && [ "$claim" != "$SLUG" ]; then printf '%s\n' "$claim"; return 0; fi
-    printf '%s\n' "$SLUG"
+    claim=${claim:-$SLUG}
+  fi
+  if [ -n "$claim" ]; then
+    [ "$claim" != "$SLUG" ] || check_merge_content "$1" "$2" "$3" || claim=unknown
+    printf '%s\n' "$claim"
     return 0
   fi
-  if [ -n "$claim" ]; then printf '%s\n' "$claim"; return 0; fi
   set -- "$1" "$2" "$3" $(git rev-parse "$1^@" 2>/dev/null)   # $4 the first parent, $5 the second
   if [ "$#" = 5 ] && [ -n "$(git rev-list -n 1 "$4" --not "$3" 2>/dev/null)" ] \
     && git merge-base --is-ancestor "$5" "$3" 2>/dev/null \

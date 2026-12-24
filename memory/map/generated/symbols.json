@@ -5088,6 +5088,11 @@
       "file": "tools/playbook/tag_index.py"
     },
     {
+      "id": "build_own",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
       "id": "build_owned_fixture",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
@@ -10848,6 +10853,11 @@
       "file": "tools/branch-reconcile/branch_reconcile.py"
     },
     {
+      "id": "check_merge_content",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
       "id": "check_merge_head_builds",
       "kind": "function",
       "file": ".githooks/straggler-guard.sh"
@@ -11306,6 +11316,11 @@
       "id": "check_owed_plant",
       "kind": "function",
       "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
+      "id": "check_own_merge",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
     },
     {
       "id": "check_owned",

@@ -41,7 +41,8 @@ Two real merges, the paths each read lists:
 `resolve_commit_build` in `tools/push-main.sh` reads a merge's build folders this way. While a merge with no
 folder and no claim answered `unknown`, the empty list refused. `TOOL-aQueuedLanding-3` then gave such a merge
 to its first parent's build, and the empty list became a pass: a merge that reverted another build's records
-would have been published. A merge whose subject claims a build is still answered by the claim alone.
+would have been published. A merge whose subject or folder claimed the build kept passing that way until
+`TOOL-aProvenMerge-1`, which compares its tree with git's own re-merge too.
 
 ## The fix
 
@@ -66,5 +67,6 @@ The second read lists everything the default branch gained too, which is the tra
 ## Gate
 
 No machine gate covers the class: whether a list of paths decides anything is settled lines away from the git
-call. The one instance is held by the arms F7p, F7q and F7r of `tools/push-main.test.sh`, each red on the
-lander from before the fix.
+call. The one instance is held by arms of `tools/push-main.test.sh`: F7p, F7q and F7r for a merge that names
+no build, and F7s to F7z for one that names this build. Each was seen red, on the lander from before its fix
+or, for F7s and F7w, on a staged break.

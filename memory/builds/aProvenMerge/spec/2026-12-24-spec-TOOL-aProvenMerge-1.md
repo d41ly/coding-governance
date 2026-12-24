@@ -6,10 +6,14 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-aProvenMerge-1-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-aProvenMerge-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-24-build-TOOL-aProvenMerge-1-concept-test-instruments.md](../build/2026-12-24-build-TOOL-aProvenMerge-1-concept-test-instruments.md) | research | — |
 | [2026-12-24-build-TOOL-aProvenMerge-1-research-concept-test.md](../build/2026-12-24-build-TOOL-aProvenMerge-1-research-concept-test.md) | research | — |
+| [2026-12-24-build-TOOL-aProvenMerge-1-widen-1.md](../build/2026-12-24-build-TOOL-aProvenMerge-1-widen-1.md) | widen | — |
 | [2026-12-24-prompt-TOOL-aProvenMerge-1-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aProvenMerge-1-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aProvenMerge-1-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aProvenMerge-1-2-spec-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aProvenMerge-1-3-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aProvenMerge-1-3-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aProvenMerge-1-4-builder.md](../prompts/2026-12-24-prompt-TOOL-aProvenMerge-1-4-builder.md) | log | — |
 | [2026-12-24-prompt-TOOL-aProvenMerge-1-brief.md](../prompts/2026-12-24-prompt-TOOL-aProvenMerge-1-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
