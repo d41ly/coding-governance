@@ -93,7 +93,7 @@ tools/push-main.sh	1771	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12
 tools/push-main.test.sh	2057	ee37d2433ae0c6ebfa7617c9bf5cc251413fa310	widened:2026-12-23-build-TOOL-dMendedMail-15-widen-1
 tools/pytest-parallel-guardrails/pytest-parallel-guardrails.test.sh	203	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/roles/adopt-roles.sh	297	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-17-widen-34
-tools/roles/adopt-roles.test.sh	2843	b264004e43504305095783cd1b412bc84568d9d7	widened:2026-12-21-build-TOOL-dWellOiledMachine-1-widen-110
+tools/roles/adopt-roles.test.sh	2882	38e1fb79766c4a65a93a080bfe4d4dd504f3afa8	widened:2026-12-24-build-TOOL-dUncutBrief-1-widen-1
 tools/run-gates/adopt-run-gates.sh	103	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/run-gates/adopt-run-gates.test.sh	376	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/run-gates/fixtures/measure-legs/forks.sh	9	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded

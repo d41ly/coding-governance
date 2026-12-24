@@ -128,7 +128,7 @@ home = "memory/builds/*/prompts/*.md"
 id-rule = ""
 schema = { form = "fields", fields = ["Serves"] }
 writer = "gov_record.py new log"
-readers = ["brief:prompt", "brief:goal", "brief:items", "brief:acceptance", "brief:gates", "brief:non-goals", "input:prompt"]
+readers = ["brief:prompt", "brief:goal", "brief:items", "brief:acceptance", "brief:gates", "brief:non-goals", "brief:limitations", "input:prompt"]
 lifecycle = "append-only"
 check = "memory hygiene"
 purpose = { text = "the journal grammar moved into the core; writer item not named", source = "memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-layer-memory.md:446" }
