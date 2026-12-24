@@ -527,6 +527,7 @@ arm() {              # $1 label · $2 expected rc · $3 dir · $4 expected subst
 }
 
 base=$(mktemp -d)
+if command -v cygpath >/dev/null 2>&1; then base=$(cygpath -m "$base"); fi   # native: python reads these paths inside files, where Git Bash converts nothing
 trap 'rm -rf "$base"' EXIT
 
 # 1 — the clean case, and it must GRADE something rather than pass on an empty population
@@ -2419,7 +2420,7 @@ ARM_ARGS=()
 #      TOOL-aSmoothedDispatch-22's reconcile and re-pointed at main's --spec output. The named spec
 #      is written and NEVER added. The overlay-parity arms below read the same scratch repo.
 sc_spec="$SPECDIR/$HCUT-spec-TOOL-tOne-7.md"
-d=$base/scope; scratch "$d"
+d=$base/specmode; scratch "$d"   # its own repo: a red spec left here must not reach the packet arms' `scope`
 write_handoff_spec "$d" "$sc_spec" TOOL-tOne-7 OPEN '## 7. Gates' '' '`real leg`.'
 sed -i 's|^`real leg`\.|`imaginary leg`.|' "$d/memory/builds/tOne/spec/2026-09-02-spec-TOOL-tOne-1.md"
 ARM_ARGS=(--spec "$sc_spec")
@@ -2448,7 +2449,7 @@ sp_sum=$(printf '%s\n' "$sp_text" | grep -o '`spec-tokens: <N> unwaived[^`]*`' |
 if [ -z "$sp_row" ] || [ -z "$sp_sum" ]; then
   echo "arm FAIL  SD8 AC2 the overlay unit $sp_tag of $sp_overlay quotes no row span or no summary span"; fail=$((fail+1))
 else
-  d=$base/scope
+  d=$base/specmode
   write_handoff_spec "$d" "$sc_spec" TOOL-tOne-7 OPEN '## 7. Gates' '' '`imaginary leg`.'
   sp_row=${sp_row//'<spec path>'/$sc_spec}; sp_row=${sp_row//'<kind>'/leg}
   sp_sum=${sp_sum//'<N>'/1}
@@ -2583,7 +2584,7 @@ run_packet_checker() {
   sc_out=$(cd "$d" && env -u SPEC_TOKENS_PACKETS_OF -u SPEC_TOKENS_INPUTS "$@" "$PY" "$LINT" 2>&1); sc_rc=$?
   sc_out=${sc_out//$'\r'/}
   sc_hits=$(sed -n 's/.*\[packet\] .*exited 1: packet: \(.*\)$/\1/p' <<<"$sc_out" | tr '\n' ' ')
-  sc_runs=$(tr -d '\r' < "$d/.git/pk/runs" 2>/dev/null | tr '\n' ' ')
+  sc_runs=$(tr -d '\r' 2>/dev/null < "$d/.git/pk/runs" | tr '\n' ' ')   # silenced before the `<`: the file may be absent
 }
 run_packet_checker A=1
 [ "$sc_rc" = 1 ] && [ "$sc_hits" = "tA met tB met " ] && [[ $sc_out$'\n' == *"2 live chain run(s) · 2 packet(s) checked"$'\n'* ]]
@@ -2631,7 +2632,8 @@ cp "$LINT" "$pd/${PFX}check-spec-tokens.py"; cp -r "$MEMORY_TREE" "$pd/${PFX}mem
 printf '[{"name":"real leg"}]\n' > "$pd/${PFX}gate-legs.json"
 printf '#!/bin/sh\n' > "$pd/${PFX}gate.sh"
 printf 'one\ntwo\nthree\n' > "$pd/${PFX}cited.txt"
-printf '# waivers\nghost leg\t[leg] the closed step\n%snope2.sh\t[path] the retired step\nrun-gates.sh\t[bar] the cutoff step\n' "$PFX" \
+# Three ledger rows, one per seeded hit, each stale after its own step: [leg] closed, [path] retired, [bar] cutoff.
+printf '# waivers\nghost leg\t1\tabcdef12\tseeded\n%snope2.sh\t1\tabcdef12\tseeded\nrun-gates.sh\t1\tabcdef12\tseeded\n' "$PFX" \
   > "$pd/memory/project/spec-token-waivers.txt"
 pg_a=memory/builds/tOne/spec/2026-09-02-spec-TOOL-tOne-1.md; pg_b=memory/builds/tOne/spec/2026-09-02-spec-TOOL-tOne-2.md
 pg_s=memory/builds/tTwo/spec/2026-09-03-spec-TOOL-tTwo-1.md; pg_x=memory/builds/dAlpha/spec/2026-09-02-spec-TOOL-dAlpha-1.md
