@@ -11,8 +11,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 ## Run facts
 refreshed-at: 2c86de819999ea8233cc37e6fd537768dd185885 · park · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 5a2644f0e346660060483771500537e46ac944e2
-phase: RUNNING
+witness: 5618f49bc825e02154b192f8b5525f4f8faad9f5
+phase: VERIFYING
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/magical-burnell-7d2738
