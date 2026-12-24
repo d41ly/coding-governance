@@ -32533,6 +32533,11 @@
       "file": "tools/memory-tree/record_causes.py"
     },
     {
+      "id": "read_claimed_files",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
       "id": "read_claims",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"

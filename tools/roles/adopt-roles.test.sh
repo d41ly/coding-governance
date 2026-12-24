@@ -185,7 +185,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +4 for arm 54's wrapped, unarmed, overlay and excluded cases (TOOL-dGradedGrowth-2).
 # +4 for arm 55's owned, unattributed, pinned and git-dir cases (TOOL-dGradedGrowth-11).
 # +3 for arm 56 (TOOL-dUncutBrief-1).
-FLOOR_ASSERTIONS=295
+# +1 for arm 6's check of its copy of the policy kit (TOOL-dFullSatchel-3).
+FLOOR_ASSERTIONS=296
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -357,9 +358,9 @@ try:
 except LookupError:
     pass' "$HERE"); HK=${HK%$'\r'}
 if [ -z "$HK" ]; then
-  echo "SKIP arm 6 — no hooks kit holding scratch-guard.js was found from $KREL"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-6))
+  echo "SKIP arm 6 — no hooks kit holding scratch-guard.js was found from $KREL"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-7))
 elif ! command -v node >/dev/null 2>&1; then
-  echo "SKIP arm 6 — no node on PATH to run $HERE/spawn-guard.js"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-6))
+  echo "SKIP arm 6 — no node on PATH to run $HERE/spawn-guard.js"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-7))
 else
   build_fixture
   # TOOL-aGuardedEffort-1: the rendered index carries `effort`, so the hook's rule 8 grades this
@@ -461,6 +462,8 @@ sys.path.insert(0, sys.argv[1])
 import roles_lib
 print(roles_lib.resolve_kit_dir("policy", "policy.py", sys.argv[1]).as_posix())' "$HERE" 2>/dev/null); A6PK=${A6PK%$'\r'}
   [ -z "$A6PK" ] || { cp "$A6PK"/*.py "$A6PK"/*.toml "$A6PK"/policy-* "$TMP_ROOT/pack-landed/policy/" && rm -f "$TMP_ROOT/pack-landed/policy"/kit.toml; }
+  _v=0; [ -f "$TMP_ROOT/pack-landed/policy/presets.py" ] && [ ! -e "$TMP_ROOT/pack-landed/policy/kit.toml" ] && _v=1
+  check_arm "arm 6 the policy kit's copy holds presets.py and no kit.toml" "$_v"
   printf '{"env":{"CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS":"1","CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS":"1"}}\n' > "$FX/.claude/settings.local.json"
   ( cd "$FX" && git add -- "$(<"$TMP_ROOT/a6.harness")" && git -c user.email=t@t.test -c user.name=t commit -qm "the build harness, landed" --no-verify ) >/dev/null 2>&1
   A6BR=$(git -C "$FX" symbolic-ref --short HEAD 2>/dev/null)

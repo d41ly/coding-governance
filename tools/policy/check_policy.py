@@ -1240,6 +1240,10 @@ REQUEST_SHAPES = re.compile(
 ASKS_SHAPE = re.compile(r"budgets\.py|resolve_caps\(|read_cap_answer\(|budgets\.main\(")
 LITERAL_SHAPE = re.compile(r"""[fFrRbB]{0,2}(["'])([^"'\n]*)\1""")
 COMMENT_LEADS = ("#", "//")
+JS_SUFFIXES = (".js", ".mjs", ".cjs")
+# An escape, a quoted run, or a comment. A quote the statement never closes opens no run.
+SHELL_TOKEN = re.compile(r"""\\[\s\S]|'[^']*'|"(?:\\[\s\S]|[^"\\])*"|(?<!\S)#.*""")
+CONTINUED = re.compile(r"(?<!\\)(?:\\\\)*\\$")  # an odd number of trailing backslashes
 
 
 def scan_cap_requests(text):
@@ -1337,9 +1341,12 @@ def derive_reader_modules(reader):
 
 def scan_statements(path, text):
     """-> (first line, text) per statement of the file `path` names. A Python file's is one logical
-    line, its comments left out, and one of string tokens alone, a docstring, is none. In any other
-    file, and in a Python file that does not tokenize, it is one line with each line a trailing
-    backslash continues it onto, and a COMMENT_LEADS line where no statement is open is none."""
+    line, its comments left out, and one of string tokens alone, a docstring, is none. Any other
+    file, and a Python file that does not tokenize, is read by line. A COMMENT_LEADS line where no
+    statement is open is none, and a `#` that starts a line or follows whitespace, outside quotes, is
+    a comment, which is no part of the statement. A quote opened on one line and closed on its
+    continuation is one run, and one the statement never closes opens none. The next line belongs to the
+    statement where, its comment stripped, it ends in an odd number of backslashes."""
     out, held = [], []
     if path.endswith(".py"):
         try:
@@ -1352,16 +1359,30 @@ def scan_statements(path, text):
                     held.append(tok)
             return out
         except (tokenize.TokenError, SyntaxError):
-            out, held = [], []
-    lines = text.splitlines()
+            out = []
+    held, first, lines = "", 0, text.splitlines()
     for n, line in enumerate(lines, 1):
-        if not held and line.lstrip().startswith(COMMENT_LEADS):
+        if not first and line.lstrip().startswith(COMMENT_LEADS):
             continue
-        held.append(line)
-        if not line.endswith("\\") or n == len(lines):
-            out.append((n - len(held) + 1, "\n".join(held)))
-            held = []
+        held, first = SHELL_TOKEN.sub(lambda m: "" if m[0].startswith("#") else m[0], held + line), first or n
+        if CONTINUED.search(held) and n < len(lines):
+            held += "\n"
+            continue
+        out.append((first, held))
+        held, first = "", 0
     return out
+
+
+def read_claimed_files(repo):
+    """The paths an adopter's install receipt records as `engine`, the files gov's updates overwrite;
+    none for gov's own source-mode receipt, for no receipt and for one that does not read, which
+    `arm_cap_census` reds."""
+    try:
+        tree, held = policy.derive_census_tree(repo)
+    except policy.Refusal:
+        return set()
+    rows = held.get("files") if tree == "adopter" else None
+    return {r.get("path") for r in rows if isinstance(r, dict) and r.get("role") == "engine"} if isinstance(rows, list) else set()
 
 
 def arm_kit_copies(repo, kit, reader=policy.__file__):
@@ -1372,15 +1393,23 @@ def arm_kit_copies(repo, kit, reader=policy.__file__):
     than two modules is the one finding and the population the reader itself, since no list can then name
     some and not all and `run_arm` adds a finding to a population of 0.
 
-    WHAT IT DOES NOT SEE: a list naming no module, a list split over several statements, a list of
-    names without `.py`, a JavaScript or shell array over several lines, and a shell list whose
-    trailing comment names the module it leaves out."""
+    A typed list names every module in one statement, so a whole copy over several statements is red by
+    design, and a copy by pattern leaves the kit's `kit.toml` out. Two groups of files are left out: the
+    JavaScript ones, by JS_SUFFIXES, and in an adopter those `read_claimed_files` answers, another
+    installed kit's, which gov's own bar grades before they ship. The population counts the second.
+
+    WHAT IT DOES NOT SEE: a list naming no module; a list split so that no statement names the reader and
+    a module; a list of names without `.py`; a shell array over several lines; a JavaScript file; an
+    adopter's own edit of a file the receipt claims; and the names after a ` #` whose quotes nest inside a
+    command substitution. TWO TEXTS THAT ARE NO COPY AND RED: a message outside a comment, and a line
+    inside a `/* */` block of a program held in a shell file."""
     name, modules = Path(reader).name, derive_reader_modules(reader)
     if len(modules) < 2:
         return 1, f"1 reader, {name}, its imports read and no tracked code graded", [
             (Path(reader).as_posix(), f"imports {len(modules)} module(s) beside it, and this arm needs two: a list naming one names all")]
     shapes = {n: re.compile(rf"(?<![\w.-]){re.escape(n)}(?![\w-])") for n in (name, *modules)}
-    files = derive_code_files(repo, kit, tests=True)
+    read, claimed = [f for f in derive_code_files(repo, kit, tests=True) if not f.endswith(JS_SUFFIXES)], read_claimed_files(repo)
+    files = [f for f in read if f not in claimed]
     out = []
     for f in files:
         text = policy.read_text_or_none(Path(repo, f))
@@ -1389,12 +1418,12 @@ def arm_kit_copies(repo, kit, reader=policy.__file__):
         for line, statement in scan_statements(f, text):
             held = [m for m in modules if shapes[m].search(statement)]
             if held and len(held) < len(modules) and shapes[name].search(statement):
-                out.append((f"{f}:{line}", f"names {name} and {' and '.join(held)} without "
+                out.append((f"{f}:{line}", f"this statement names {name} and {' and '.join(held)} and not "
                             f"{' and '.join(m for m in modules if m not in held)}, which {name} imports too; copy the "
-                            "kit's *.py and *.toml by pattern, or name every module"))
+                            "kit's *.py and *.toml by pattern, its kit.toml left out, or name every module in one statement"))
     prefix = (policy.run_git(kit, "rev-parse", "--show-prefix") or "").strip()
     return len(files), (f"{len(files)} tracked code file(s), self-tests included, outside {prefix or 'the kit'}, "
-                        "the memory root and help/"), out
+                        f"the memory root and help/, JavaScript unread · {len(read) - len(files)} file(s) of an installed kit left out"), out
 
 
 RECEIPT_REL, REGISTRY_REL = policy.RECEIPT_REL, policy.REGISTRY_REL  # the census tree is the core module's (TOOL-dGroundRules-76)
@@ -3149,11 +3178,20 @@ def run_reader_refusals(name):
 
 
 # `kit-copies`' tracked files, name -> text: the short lists, each red at its second line, then the
-# lists, copies and mentions that must stay green (TOOL-dFullSatchel-2).
+# lists, copies and mentions that must stay green (TOOL-dFullSatchel-2, TOOL-dFullSatchel-3).
 SHORT_COPIES = {
     "copies/two-lines.test.sh": '#!/usr/bin/env bash\ncp "$KIT/policy.py" \\\n   "$KIT/budgets.py" "$T/"\n',
     "copies/tuple.py": '"""The files a fixture copies."""\nFILES = (\n    "policy.py",\n    "budgets.py",  # and not presets.py\n'
                        '    "catalogue.toml",\n)\n',
+    "copies/split.test.sh": '#!/usr/bin/env bash\ncp "$KIT/policy.py" "$KIT/budgets.py" "$T/"\ncp "$KIT/presets.py" "$T/"\n',
+    "copies/comment-names.test.sh": '#!/usr/bin/env bash\ncp "$KIT/policy.py" "$KIT/budgets.py" "$T/"  # and not presets.py\n',
+    "copies/comment-backslash.test.sh": '#!/usr/bin/env bash\ncp "$KIT/policy.py" "$KIT/budgets.py" "$T/"  # copy \\\n'
+                                        'test -f "$T/presets.py"\n',
+    "copies/two-backslashes.test.sh": '#!/usr/bin/env bash\ncp "$KIT/policy.py" "$KIT/budgets.py" $T/\\\\\ntest -f "$T/presets.py"\n',
+    "copies/open-quote.py": '"""A file that never closes a quote, which raises TokenError."""\n'
+                            'FILES = ("policy.py", "budgets.py")\nTEXT = """open\n',
+    "copies/bad-dedent.py": '"""A file that dedents to no outer level, which raises IndentationError."""\n'
+                            'FILES = ("policy.py", "budgets.py")\nif FILES:\n        READ = True\n    READ = False\n',
 }
 WHOLE_COPIES = {
     "copies/both.test.sh": 'cp "$KIT/policy.py" "$KIT/budgets.py" \\\n   "$KIT/presets.py" "$T/"\n',
@@ -3162,15 +3200,22 @@ WHOLE_COPIES = {
     "copies/comment.test.sh": '# policy.py reads budgets.py\ntrue\n',
     "copies/docstring.py": '"""policy.py reads budgets.py."""\nREAD = True\n',
     "copies/part-of-a-name.test.sh": 'cp "$KIT/check_policy.py" "$KIT/budgets.py" "$T/"\n',
+    "copies/trailing.test.sh": 'run_it   # policy.py asks budgets.py\n',
+    "copies/quoted-hash.test.sh": 'cp "$KIT/policy.py" "$KIT/budgets.py" "$T/a # b" \\\n   "$KIT/presets.py" "$T/"\n',
+    "copies/mid-word-hash.test.sh": 'cp "$KIT/policy.py" "$KIT/budgets.py" $T/a#b "$KIT/presets.py" "$T/"\n',
+    "copies/embedded.test.sh": "node - <<'EOF'\n// policy.py asks budgets.py\nrun();\nEOF\n",
+    "copies/script.js": '/**\n * policy.py asks budgets.py for the cap\n */\nconst FILES = ["policy.py", "budgets.py"];\n',
 }
 
 
 def run_kit_copies(name):
     """`kit-copies` (TOOL-dFullSatchel-2): `arm_kit_copies` over a repository tracking SHORT_COPIES and
     WHOLE_COPIES names each short list by its file, its first line and the module it leaves out, and
-    no other file; with the short lists untracked it finds nothing over the files still tracked; and
-    handed a reader importing one module beside it, it prints one finding naming that reader and the
-    count."""
+    no other file. An adopter's receipt leaves out the file it records as `engine` and counts it, while
+    an `adopter-owned` one stays red; a source-mode receipt, and one that does not parse, each leave
+    nothing out (TOOL-dFullSatchel-3). With the short lists untracked it finds nothing over the files
+    still tracked; and handed a reader importing one module beside it, it prints one finding naming that
+    reader and the count."""
     checks, repo = [], None
     try:
         repo, kit = build_repo(policy.load_catalogue(KIT))
@@ -3182,14 +3227,31 @@ def run_kit_copies(name):
         for rel in SHORT_COPIES:
             said = [f"{k}: {w}" for k, w in findings if k.startswith(rel + ":")]
             checks.append(("a short list", f"one finding at {rel}:2 naming presets.py",
-                           len(said) == 1 and said[0].startswith(f"{rel}:2: ") and "without presets.py" in said[0],
+                           len(said) == 1 and said[0].startswith(f"{rel}:2: this statement names ") and all(
+                               w in said[0] for w in ("and not presets.py", "its kit.toml left out", "in one statement")),
                            "; ".join(said) or f"no finding · {verdict}"))
         for rel in WHOLE_COPIES:
             said = [f"{k}: {w}" for k, w in findings if k.startswith(rel + ":")]
             checks.append(("a control", f"no finding at {rel}", not said, "; ".join(said) or "no finding"))
+        troot, (engine, owned) = budgets.derive_tool_root(), ("copies/two-lines.test.sh", "copies/tuple.py")
+        write_case_file(repo, posixpath.join(troot, REGISTRY_REL), "")
+        receipt = {"schema": 4, "prefix": troot, "kits": ["loop"],
+                   "files": [{"path": engine, "kit": "loop", "role": "engine"},
+                             {"path": owned, "kit": "loop", "role": "adopter-owned"}]}
+        for label, held, k in (("an adopter's receipt", json.dumps(receipt), 1),
+                               ("a source-mode receipt", json.dumps({**receipt, "mode": "source"}), 0),
+                               ("a receipt that does not parse", "{", 0)):
+            write_case_file(repo, RECEIPT_REL, held)
+            verdict, findings = run_arm(ARM["arm_kit_copies"], repo, kit)
+            red = [f for f in (engine, owned) if any(at.startswith(f + ":") for at, _w in findings)]
+            owed, left = ([owned] if k else [engine, owned]), f"{k} file(s) of an installed kit left out"
+            checks.append((label, f"red at {' and '.join(owed)}, {left}", red == owed and verdict.endswith(f" · {left}"),
+                           f"red at {' and '.join(red) or 'neither'} · {verdict}"))
+        Path(repo, RECEIPT_REL).unlink()
         run_fixture_git(repo, "rm", "-q", "--cached", "--", *SHORT_COPIES)
         verdict, findings = run_arm(ARM["arm_kit_copies"], repo, kit)
-        left = f"0 finding(s) · {len(WHOLE_COPIES) + 1} tracked code file(s)"  # the controls and build_repo's consumer
+        # the controls that are not JavaScript, which the arm does not read, nor build_repo's consumer
+        left = f"0 finding(s) · {sum(not r.endswith(JS_SUFFIXES) for r in WHOLE_COPIES)} tracked code file(s)"
         checks.append(("the short lists untracked", left, not findings and verdict.startswith(left),
                        "; ".join(f"{k}: {w}" for k, w in findings) or verdict))
         lone = repo / "lone" / "policy.py"

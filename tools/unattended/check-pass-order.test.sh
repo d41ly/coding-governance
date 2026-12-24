@@ -986,6 +986,8 @@ for wv in refused allowed; do
   W_UN=$(git -C "$T" rev-parse --short=12 HEAD~1); W_OK=$(git -C "$T" rev-parse --short=12 HEAD)
   o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
   if [ "$wv" = refused ]; then
+    _v=0; [ -f "$T/${PFX}${PK_DIR##*/}/presets.py" ] && [ ! -e "$T/${PFX}${PK_DIR##*/}/kit.toml" ] && _v=1
+    same  "fixture: the policy kit's copy holds presets.py and no kit.toml" "$_v" "1"
     same  "unwitnessed under refused: the leg reds" "$rc" "1"
     has   "unwitnessed under refused: it names the commit made past the hooks" "$o" "$W_UN — a pass commit naming ARCH-tWit-1"
     has   "unwitnessed under refused: the FAILED line says why" "$o" "pass-order FAILED — hooks.bypass is refused at HEAD, and these pass commits carry no Commit-Checked: trailer, so each was made past the commit check"

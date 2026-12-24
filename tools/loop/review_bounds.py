@@ -276,6 +276,9 @@ def build_plant_repo(scratch, case):
             (scratch / "kits" / policy_dir.name).mkdir()
             for src in (p for pattern in POLICY_FILES for p in policy_dir.glob(pattern) if p.name != "kit.toml"):
                 shutil.copy2(src, scratch / "kits" / policy_dir.name / src.name)
+            held = sorted(p.name for p in (scratch / "kits" / policy_dir.name).iterdir())
+            if "presets.py" not in held or "kit.toml" in held:
+                raise LookupError("the policy kit's copy holds presets.py and no kit.toml, and this one holds %s" % " ".join(held))
     if text is not None:
         (scratch / ".governance").mkdir()
         (scratch / ".governance" / "policy.toml").write_bytes(text.encode("utf-8"))

@@ -2685,13 +2685,15 @@ hit "$out" "disposal"
 hit "$out" "chain-stop"
 hit "$out" "chain-ceiling"
 if [ -z "$_sw_rel" ]; then
-  n=$((n+24))   # COUNTED EITHER WAY, so the floor grades this suite and not which kits sit beside it
-  echo "  SKIP the spec-audit switch arms over a policy kit: no policy kit resolves beside this one, so nothing answers them; their 24 assertions are counted, not run"
+  n=$((n+25))   # COUNTED EITHER WAY, so the floor grades this suite and not which kits sit beside it
+  echo "  SKIP the spec-audit switch arms over a policy kit: no policy kit resolves beside this one, so nothing answers them; their 25 assertions are counted, not run"
 else
   _sw_src="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/$_sw_rel"
   # AC1 and AC5: with no policy file the reader answers the catalogue's defaults, and those are the
   # constants an install with no policy kit answers. A gate over the two, because the driver repeats them.
   write_switch_fixture "$_sw_tmp/k" 1 ""
+  _v=0; [ -f "$_sw_tmp/k/$_sw_home/presets.py" ] && [ ! -e "$_sw_tmp/k/$_sw_home/kit.toml" ] && _v=1
+  same "fixture: the policy kit's copy holds presets.py and no kit.toml" "$_v" "1"
   _sw_answers=""
   for _sw_row in disposal:by-nature chain-stop:own-work chain-ceiling:4; do
     out=$(run_switch_probe "$_sw_tmp/k" "${_sw_row%%:*}"); rc=$?
@@ -26990,7 +26992,9 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # Counted by reading; no suite ran, and the arm's observation inside the suite is the close's.
 # RAISED 4544 -> 4555 by TOOL-dMendedMail-16: its hold-lap block's 5 region-eight assertions and its in-place
 # lap block's 6 region-seven ones, each unconditional. Counted on each block cut out and run alone.
-FLOOR_ASSERTIONS=4555
+# RAISED 4555 -> 4556 by TOOL-dFullSatchel-3: its 1 region-one check of the policy kit's copy, counted either way by
+# the skip branch above it. Counted by reading; no suite ran, and the arm's RED-first observation is the close's.
+FLOOR_ASSERTIONS=4556
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27144,7 +27148,8 @@ PROLOGUE_ARMS=20
 # LOWERED 754 -> 702 at aHoistedArms' merge of origin/main d2b98b96e: the parity loop's 50 and the init-block arm's 2.
 # RAISED 702 -> 738 by TOOL-aHoistedArms-5: the same 36 region-one parity assertions, see FLOOR_ASSERTIONS.
 # RAISED 739 -> 742 by TOOL-dSettledFork-5: the same 3 region-one `--pay-leg` parity assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_1=742
+# RAISED 742 -> 743 by TOOL-dFullSatchel-3: the same 1 region-one policy-kit copy assertion, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_1=743
 # RAISED 738 -> 739 by TOOL-dEarlyRed-12: the same 1 region-one grant-authority `same`, see FLOOR_ASSERTIONS.
 # +6 for the run_bounded and verb arms, which sit above the REGION TWO terminator and are therefore
 # paid by shard 2 as well as by an unsharded run.

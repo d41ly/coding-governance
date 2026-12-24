@@ -525,6 +525,7 @@ else
   # The harness rule 8's order arm names below, committed so its blob is the landed one (S3).
   printf 'const s = await agent("one")\n' > "$R7/$LBW/h.js"
   write_policy_kit "$R7/kits/policy"
+  if [ -f "$R7/kits/policy/presets.py" ] && [ ! -e "$R7/kits/policy/kit.toml" ]; then echo "ok   fixture: the policy kit's copy holds presets.py and no kit.toml"; pass=$((pass+1)); else echo "FAIL fixture: the policy kit's copy holds presets.py and no kit.toml"; fail=$((fail+1)); fi
   printf '[runtime]\nagents-in-flight = 2\n' > "$R7/.governance/policy.toml"
   ( cd "$R7" && git init -q . && git symbolic-ref HEAD refs/heads/main && git config user.email t@t.test \
       && git config user.name t && git add -A && git commit -qm limit --no-verify )
@@ -1534,8 +1535,9 @@ n=$((pass+fail))
 # +20 for the twelve framing refusals and the eight rows of the other fact sources (TOOL-dBoundRoles-92).
 # +3 for rule 9's three rows over the hooks kit's actions.free fixture (KICK-dKeptSession-8, KICK-dKeptSession-43),
 # carried from the retired hook's suite at dBoundRoles' merge of origin/main.
+# +1 for the check of the policy kit's first copy (TOOL-dFullSatchel-3).
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=225
+FLOOR_ASSERTIONS=226
 [ "$pass" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL $pass assertions passed against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"
