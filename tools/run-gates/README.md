@@ -1066,8 +1066,8 @@ the bound has passed, however its caller is stopped: the sampler at the bar's ex
 Every other `ps` the runner starts goes through the same bounded read: the tree kill of the wall and
 the teardown, the reap of a timed-out leg's group, the check before a serial retry, and the start-up
 question whether the process monitor admits this runner. Each says so when `ps` did not answer. The
-tree kill then still kills each leg's own root process and names its descendants as unknown, and one
-pass over many legs waits for one unanswered `ps`, not one per leg.
+tree kill then still sends KILL to each leg's own root process, says whether that reached it, and names
+its descendants as unknown, and one pass over many legs waits for one unanswered `ps`, not one per leg.
 A first sample reading `unknown` prints one `run-gates: NOTE` line on stderr.
 
 **What the census counts, and what it cannot see.** One `ps -ef` snapshot per sample: a row is gate

@@ -1332,15 +1332,20 @@ scan_descendants() {
   printf '%s' "$out"
 }
 
-# A TABLE IT COULD NOT READ still costs the pid it was given its life, and the line says the descendants
-# are unknown, because silence here means the tree is gone. A snapshot file that cannot be made is the
-# same case.
+# A TABLE IT COULD NOT READ still sends KILL to the pid it was given. The line says what that kill did,
+# from its own status, and that the descendants are unknown, because silence here means the tree is
+# gone. A snapshot file that cannot be made is the same case.
 remove_descendants() {
   local snap="" p left=""
   if ! { snap=$(mktemp 2>/dev/null) && read_ps_table "$snap" -ef; }; then
-    case "$1" in ''|*[!0-9]*) ;; *) kill -9 "$1" 2>/dev/null || true ;; esac
+    case "$1" in
+      ''|*[!0-9]*) left="nothing was killed, since '$1' is not a pid" ;;
+      *) if kill -9 "$1" 2>/dev/null; then left="only $1 was sent KILL"
+         elif kill -0 "$1" 2>/dev/null; then left="$1 could not be killed"
+         else left="$1 was already gone or cannot be signalled"; fi ;;
+    esac
     [ -z "$snap" ] || rm -f "$snap" 2>/dev/null || true
-    printf 'run-gates: the process table did not answer, so only %s was killed and its descendants are unknown\n' "$1" >&2
+    printf 'run-gates: the process table did not answer: %s, and its descendants are unknown\n' "$left" >&2
     return 0
   fi
   for p in $(scan_descendants "$1" "$snap"); do

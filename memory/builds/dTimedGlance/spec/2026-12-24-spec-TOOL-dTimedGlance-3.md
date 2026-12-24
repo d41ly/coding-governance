@@ -1,12 +1,14 @@
 # TOOL-dTimedGlance-3 — the tree kill words its line from its own kill, and each half of the bounded read has an arm of its own
 
-**Status:** INPROGRESS · rev-1 · 2026-12-24 · node d · Tier-2 · base a8e0631e · streams tooling · order 2
+**Status:** CLOSED · rev-1 · 2026-12-24 · node d · Tier-2 · base a8e0631e · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-24-build-TOOL-dTimedGlance-1-agent-ledger.md](../build/2026-12-24-build-TOOL-dTimedGlance-1-agent-ledger.md) | log | TOOL-dTimedGlance-1 |
+| [2026-12-24-build-TOOL-dTimedGlance-3-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dTimedGlance-3-acceptance-ledger.md) | log | — |
+| [2026-12-24-build-TOOL-dTimedGlance-3-widen-2.md](../build/2026-12-24-build-TOOL-dTimedGlance-3-widen-2.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dTimedGlance-3-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dTimedGlance-3-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dTimedGlance-3-2-builder.md](../prompts/2026-12-24-prompt-TOOL-dTimedGlance-3-2-builder.md) | log | — |
 | [2026-12-24-prompt-TOOL-dTimedGlance-3-brief.md](../prompts/2026-12-24-prompt-TOOL-dTimedGlance-3-brief.md) | research | — |

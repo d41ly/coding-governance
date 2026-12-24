@@ -368,7 +368,8 @@ bad=0
 # two helpers every arm routes through -- so it can never drift from the arms the way a hardcoded
 # literal does. That drift is the recorded failure this leg exists for: a suite printed a fixed
 # `PASS (130 assertions)` for its whole life with no counter behind it.
-FLOOR_ASSERTIONS=437
+FLOOR_ASSERTIONS=441
+# RAISED 437 -> 441 by TOOL-dTimedGlance-3 on 2026-12-24: the block's four new cases, one assertion each.
 # RAISED 418 -> 437 by TOOL-dTimedGlance-1 on 2026-12-24: the process-table block's 19 cases, one
 # assertion each. Counted one per executed `ok … || nope` pair; this pass runs no suite.
 # RAISED 412 -> 418 by TOOL-dSteadyBar-12 on 2026-12-24: the AC3 loop's `failrows` case, one, the check
@@ -1518,7 +1519,10 @@ done
 
 # TOOL-dTimedGlance-1: every other `ps` read of the runner, by its caller, under a `ps` that never answers,
 # one that fails after its rows, and the real one. All cases run at once, each over process groups of its own.
-awk '/^(read_ps_table|scan_descendants|remove_descendants|scan_group|remove_group_residue|run_leg_reap|run_outstanding_reap|arm_wall|check_residue_gone|resolve_procmon_scope)\(\) \{/,/^}/; /^GATE_REAP_BOUND=/' "$RUNNER" > "$tmp/tg-fns.sh"
+# The `unset` is taken only from the line under its function's closing brace, so a deleted one and a moved
+# one are both missing here, and the steady cases, which start with PS_BREACHED exported, then red.
+awk '/^(read_ps_table|scan_descendants|remove_descendants|scan_group|remove_group_residue|run_leg_reap|run_outstanding_reap|arm_wall|check_residue_gone|resolve_procmon_scope)\(\) \{/,/^}/; /^GATE_REAP_BOUND=/
+  /^read_ps_table\(\) \{/ {b=1} b && /^}/ {e=NR; b=0} e && NR==e+1 && /^unset PS_BREACHED$/' "$RUNNER" > "$tmp/tg-fns.sh"
 awk '/^if \[ -f "\$PROCMON_REAP" \]/,/^fi$/' "$RUNNER" > "$tmp/tg-start.sh"
 cat > "$tmp/tg-case.sh" <<'TG'
 d=$3 WORK=$3/work CEILINGS_LIVE=0 PROCMON_OK=0 PROCMON_WHY="" WALL=1 WALL_ARMED=0 GATE_REAP_BOUND=120 ROOT=$3
@@ -1534,14 +1538,16 @@ r=$(<"$d/root.1")
 check_alive() { local f a=""; for f in "$d/$1".*; do kill -0 "$(<"$f")" 2>/dev/null && a="$a${f##*.}"; done; printf '%s' "${a:-none}"; }
 case "$2" in
   walk)     remove_descendants "$r" 2> "$d/said" ;;
+  dead)     kill -9 "$r"; while kill -0 "$r" 2>/dev/null; do sleep 0.1; done; remove_descendants "$r" 2> "$d/said" ;;
   group)    scan_group "$r" > "$d/said"; rc=$? ;;
   residue)  remove_group_residue "$r" 2> "$d/said" >/dev/null ;;
   live)     echo "$r" > "$WORK/1.pid"; echo "$r" > "$WORK/1.tpid"; check_residue_gone 1 ""; rc=$?; echo "$RESIDUE" > "$d/said" ;;
+  worker)   echo "$r" > "$WORK/1.pid"; check_residue_gone 1 ""; rc=$?; echo "$RESIDUE" > "$d/said" ;;
   clean)    echo "$r" > "$WORK/1.tpid"; kill -9 "$r" "$(<"$d/kid.1")"; sleep 0.3
             check_residue_gone 1 ""; rc=$?; echo "$RESIDUE" > "$d/said" ;;
   teardown) for n in 1 2 3; do cp "$d/root.$n" "$WORK/$n.pid"; done; run_outstanding_reap 2> "$d/said" ;;
   wall)     for n in 1 2 3; do cp "$d/root.$n" "$WORK/$n.pid"; done; arm_wall 2> "$d/said"
-            while [ "$(check_alive root)" != none ]; do sleep 0.1; done ;;
+            while kill -0 "$WALL_PID" 2>/dev/null; do sleep 0.1; done ;;
   start)    PROCMON_REAP=$d/reap.py PROCMON_SCOPE=$d/scope.py PYBIN=$d/py; : > "$PROCMON_REAP"; : > "$PROCMON_SCOPE"
             printf '#!/bin/sh\necho "IN SCOPE"\n' > "$PYBIN"; chmod +x "$PYBIN"; . "$4"; echo "$PROCMON_WHY" > "$d/said" ;;
 esac
@@ -1549,6 +1555,7 @@ sleep 0.3
 said=other; read -r line < "$d/said"
 case " $line " in
   "  ") said=silent ;;
+  *"did not answer"*" already gone "*"its descendants are unknown"*) said=gone ;;
   *"did not answer"*) said=unknown$(grep -c 'did not answer' "$d/said") ;;
   *" delegating "*) said=delegating ;;
   *" $(<"$d/kid.1") "*) said=listed ;;
@@ -1568,26 +1575,29 @@ exit "$rc"
 PS
 } > "$tmp/ps-steady/ps"
 chmod +x "$tmp/ps-steady/ps"
-tg_all="failrows:walk failrows:group failrows:clean"
-for tg_c in walk group residue live clean teardown wall start; do tg_all="sleep:$tg_c steady:$tg_c $tg_all"; done
+tg_all="failrows:walk failrows:dead failrows:group failrows:worker failrows:clean"
+for tg_c in walk group residue live worker clean teardown wall start; do tg_all="sleep:$tg_c steady:$tg_c $tg_all"; done
 for tg_k in $tg_all; do
   tg_d="$cn_pd/tg-${tg_k/:/-}"; mkdir -p "$tg_d"
-  CN_PS_SELF="$tg_d/self" PATH="$cn_pd/ps-${tg_k%:*}:$PATH" bash "$tmp/tg-case.sh" "$tmp/tg-fns.sh" "${tg_k#*:}" "$tg_d" "$tmp/tg-start.sh" >/dev/null 2>&1 & echo "$!" > "$tg_d/pid"
+  tg_b=""; [ "${tg_k%:*}" = steady ] && tg_b=PS_BREACHED=1   # which the runner's own `unset` must undo
+  env $tg_b CN_PS_SELF="$tg_d/self" PATH="$cn_pd/ps-${tg_k%:*}:$PATH" bash "$tmp/tg-case.sh" "$tmp/tg-fns.sh" "${tg_k#*:}" "$tg_d" "$tmp/tg-start.sh" >/dev/null 2>&1 & echo "$!" > "$tg_d/pid"
 done
 tg_start=delegating; ps -W >/dev/null 2>&1 || tg_start=other   # only an MSYS ps has -W
 read_tg_want() { # <stub>:<case> -> TG_WANT, what that caller answers
   case "$1" in
     sleep:walk)                  TG_WANT="rc=0 roots=23 kids=123 asked=1 said=unknown1" ;;
     failrows:walk)               TG_WANT="rc=0 roots=23 kids=123 asked=0 said=unknown1" ;;
+    failrows:dead)               TG_WANT="rc=0 roots=23 kids=123 asked=0 said=gone" ;;
+    failrows:worker)             TG_WANT="rc=1 roots=123 kids=123 asked=0 said=unknown1" ;;
     sleep:group)                 TG_WANT="rc=3 roots=123 kids=123 asked=1 said=silent" ;;
     failrows:group)              TG_WANT="rc=3 roots=123 kids=123 asked=0 said=silent" ;;
     sleep:residue|sleep:start)   TG_WANT="rc=0 roots=123 kids=123 asked=1 said=unknown1" ;;
-    sleep:live)                  TG_WANT="rc=1 roots=123 kids=123 asked=1 said=unknown1" ;;
+    sleep:live|sleep:worker)     TG_WANT="rc=1 roots=123 kids=123 asked=1 said=unknown1" ;;
     sleep:clean)                 TG_WANT="rc=1 roots=23 kids=23 asked=1 said=unknown1" ;;
     failrows:clean)              TG_WANT="rc=1 roots=23 kids=23 asked=0 said=unknown1" ;;
     sleep:teardown|sleep:wall)   TG_WANT="rc=0 roots=none kids=123 asked=1 said=unknown3" ;;
     steady:group)                TG_WANT="rc=0 roots=123 kids=123 asked=0 said=listed" ;;
-    steady:live)                 TG_WANT="rc=1 roots=123 kids=123 asked=0 said=listed" ;;
+    steady:live|steady:worker)   TG_WANT="rc=1 roots=123 kids=123 asked=0 said=listed" ;;
     steady:teardown|steady:wall) TG_WANT="rc=0 roots=none kids=none asked=0 said=silent" ;;
     steady:start)                TG_WANT="rc=0 roots=123 kids=123 asked=0 said=$tg_start" ;;
     *)                           TG_WANT="rc=0 roots=23 kids=23 asked=0 said=silent" ;;

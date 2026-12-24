@@ -43,17 +43,17 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 2 unit(s) · node d · opened 2026-12-24 · streams tooling
+**Build status:** CLOSED · 2 unit(s) · node d · opened 2026-12-24 · streams tooling
 ids TOOL-dTimedGlance-1 TOOL-dTimedGlance-2 TOOL-dTimedGlance-3
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-dTimedGlance-1 — every ps read of the bar runner goes through one bounded read, and an unanswered one is reported as unknown](spec/2026-12-24-spec-TOOL-dTimedGlance-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-24 |
-| [TOOL-dTimedGlance-3 — the tree kill words its line from its own kill, and each half of the bounded read has an arm of its own](spec/2026-12-24-spec-TOOL-dTimedGlance-3.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-24 |
+| [TOOL-dTimedGlance-3 — the tree kill words its line from its own kill, and each half of the bounded read has an arm of its own](spec/2026-12-24-spec-TOOL-dTimedGlance-3.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 12 bound to this build, across 4 record folder(s).
+Records: 14 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -85,8 +85,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | briefs | `2026-12-24-prompt-TOOL-dTimedGlance-3-brief.md`, `2026-12-24-prompt-TOOL-dTimedGlance-3-2-builder.md` and 3 more under prompts/ |
 | reviews | `2026-12-24-review-TOOL-dTimedGlance-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-24-build-TOOL-dTimedGlance-1-deviation-3.md`, `2026-12-24-build-TOOL-dTimedGlance-1-deviation-2.md` and 1 more under build/ |
-| widen | `2026-12-24-build-TOOL-dTimedGlance-1-widen-1.md` |
-| logs | `2026-12-24-build-TOOL-dTimedGlance-1-agent-ledger.md`, `2026-12-24-build-TOOL-dTimedGlance-1-acceptance-ledger.md` |
+| widen | `2026-12-24-build-TOOL-dTimedGlance-3-widen-2.md`, `2026-12-24-build-TOOL-dTimedGlance-1-widen-1.md` |
+| logs | `2026-12-24-build-TOOL-dTimedGlance-3-acceptance-ledger.md`, `2026-12-24-build-TOOL-dTimedGlance-1-agent-ledger.md` and 1 more under build/ |
 | open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/dTimedGlance/card` |
 <!-- /gen:build-routes -->
