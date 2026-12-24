@@ -422,7 +422,9 @@ fail=0
 # 22 + 4 = 26. None gated. Counted off its `check_pl_value` calls; this pass runs no suite.
 # 668 -> 674, the build's review fold: arm 14h2's two, a touched path later in a line and inside a longer one,
 # its skip counting 26 + 2 = 28, and arm 14h4's four: a bystander, a late runner and an interrupted one, two.
-FLOOR_ASSERTIONS=674
+# 674 -> 677, the second review's H1: arm 14h4's three, a runner that has ended gets no signal. None gated.
+# 677 -> 679, the third review's M1 and M2: arm 14h4's two, a git dir that is gone and an end at the limit. None gated.
+FLOOR_ASSERTIONS=679
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -5499,6 +5501,12 @@ for _k in "$PLR"/.git/gate-pass.*; do git -C "$PLR" worktree remove --force "$_k
 #      runner over one leg its guard skips. Between them, under the shipped limit, the first stub again: TERM to
 #      the wrapper ends it within its grace. Red when the watch is cut, when it takes no `*.start` file for a leg,
 #      when the end reaches past the runner's tree, and when the trap waits for the stub's child.
+#      Last, the end alone, cut from the script with a grace of 3 s, over a runner that exits on TERM beside a child
+#      whose KILL does nothing: a runner that has ended, before the end, inside it or at a second entry, gets no
+#      signal, since its pid can name another process by then. Red with any one of the three job checks cut.
+#      A live runner gets its TERM though the git dir is gone: red when the job check asks a file. And the watch loop,
+#      cut too, over a runner that is alive as the watch asks and has ended as the end does: its own code stands. Red
+#      with the `|| break` cut, with the end's 1 made 0, and with the watch back on `kill -0`.
 write_pl_legs '"pass_leg": true, ' ''
 sed 's/^PASS_START_LIMIT_SECONDS = .*/PASS_START_LIMIT_SECONDS = 3/' "$KITDIR/pass_legs.py" > "$PLR/$KIT_REL/pass_legs.py"
 printf '#!/usr/bin/env bash\ntrap "exit 143" TERM\n( echo "$$ $BASHPID" > "%s/stub"; exec sleep 60 )\n' "$PL" > "$PLR/$KIT_REL/run-gates.sh"
@@ -5527,6 +5535,51 @@ check_pl_value "aLR1 AC8 TERM to a wrapper whose runner waits on a long child ex
 _pl_hit=""; read -r _pl_run _pl_kid < "$PL/stub"
 for _k in "$_pl_run" "$_pl_kid"; do kill -0 "$_k" 2>/dev/null && { _pl_hit="$_pl_hit $_k"; kill -9 "$_k"; }; done
 check_pl_value "aLR1 AC8 ...and neither the runner nor its child is left" "${_pl_kid:+seen}$_pl_hit" seen
+awk '/^(check_runner_job|remove_runner_tree)\(\) \{/,/^}/' "$KITDIR/pass-legs.sh" \
+  | sed 's/SECONDS + 10/SECONDS + 3/; s/kill -/run_signal -/g; s/|| echo "pass-legs: FINDING/|| print_finding "pass-legs: FINDING/' > "$PL/tree.sh"
+printf 'trap "exit 143" TERM\nsleep 60 &\necho "$!" > "$1"; wait\n' > "$PL/held.sh"
+( . "$PL/tree.sh"; PL_GD=$PL
+  # Each signal to the runner is printed, and only the first is sent: by the next one its pid may be another's.
+  run_signal() {
+    case "$1 $2" in
+      -0*) kill "$@" ;;
+      *" $_pl_held") ;;
+      *" $PL_RUNNER") echo "sent $1"; [ -n "$_pl_over" ] || { _pl_over=1; kill "$@"; } ;;
+      *) kill "$@" ;;
+    esac
+  }
+  # The free runner ends as its finding is printed, after its tree was listed and before the TERM.
+  print_finding() { echo "$@"; [ -n "$_pl_held" ] || { _pl_over=1; kill -9 "$PL_RUNNER"; wait "$PL_RUNNER"; }; }
+  for _k in held free lost; do
+    bash "$PL/held.sh" "$PL/$_k.kid" & PL_RUNNER=$!; _pl_over=""; _pl_held=""
+    for ((_i = 0; _i < 100; _i++)); do [ -s "$PL/$_k.kid" ] && break; sleep 0.1; done
+    if [ "$_k" = held ]; then
+      read -r _pl_held < "$PL/held.kid"
+      remove_runner_tree > "$PL/end.1"; remove_runner_tree 3 > "$PL/end.2"; echo "rc $?" >> "$PL/end.2"
+      kill -9 "$_pl_held"
+    elif [ "$_k" = free ]; then
+      remove_runner_tree 3 > "$PL/end.3"
+    else
+      PL_GD=$PL/none; remove_runner_tree > "$PL/end.4"
+    fi
+  done ) 2>/dev/null
+sed -n '/^  PL_RUNNER=\$!/,/^  \[ -n "\$PL_VERDICT" \]/p' "$KITDIR/pass-legs.sh" > "$PL/watch.sh"
+( . "$PL/tree.sh"; run_signal() { kill "$@"; }; print_finding() { echo "$@"; }
+  _pl_over=""; check_runner_job() { [ -z "$_pl_over" ] || return 1; _pl_over=1; }
+  PL_GD=$PL; PL_RUN=none; PL_START=0; PL_VERDICT=""; PL_RC=-; _pl_t0=$SECONDS
+  bash -c 'sleep 2; exit 5' &
+  . "$PL/watch.sh"; echo "$PL_RC ${PL_VERDICT:-own}" ) > "$PL/end.5" 2>/dev/null
+PL_OUT=$(<"$PL/end.1"); read -r _pl_kid < "$PL/held.kid"
+check_pl_value "aLR1 H1 a runner that ended on its TERM gets no KILL, though a child of it is left" "$PL_OUT" \
+  "sent -TERM"$'\n'"pass-legs: NOTE still running after the run was ended: $_pl_kid"
+PL_OUT=$(<"$PL/end.2")
+check_pl_value "aLR1 H1 a second end of a runner that is gone sends nothing, names nothing and says so by its code" "$PL_OUT" "rc 1"
+PL_OUT=$(<"$PL/end.3"); _pl_hit=0; [[ $PL_OUT == "pass-legs: FINDING no leg started: 3s passed and "*", so the run was ended" ]] && _pl_hit=1
+check_pl_value "aLR1 H1 a runner that ends while its tree is listed gets no TERM" "$_pl_hit" 1
+PL_OUT=$(<"$PL/end.4")
+check_pl_value "aLR1 M1 a live runner gets its TERM though the git dir is gone" "$PL_OUT" "sent -TERM"
+PL_OUT=$(<"$PL/end.5")
+check_pl_value "aLR1 M2 a runner that ends by itself right at the limit keeps its own code" "$PL_OUT" "5 own"
 cp "$KITDIR/run-gates.sh" "$PLR/$KIT_REL/run-gates.sh"
 write_pl_legs '' ''; write_pl_commit "only the guarded row is declared"; printf 'o4\n' > "$PLR/fx/other.txt"; write_pl_commit "nothing watched moves"
 run_pl_legs -- --base HEAD~1

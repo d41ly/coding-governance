@@ -2832,7 +2832,8 @@ def run_residue_stubbed(repo, msys="90 1 7 900", command="bash.exe wedge.sh", im
 def test_residue_guards_keep_the_verb_off():
     """TOOL-aLeashedReaper-1, the review's H2 H3 M1 M4 L1: a process that every record proves is ended, and one
     guard alone keeps each other one. A parent is live where msys lists it: after an `exec`, with a partial
-    row, or with another Windows pid by the second read. Red with that guard cut."""
+    row, or with another Windows pid by the second read. A leg still runs while msys lists its group's leader,
+    whose row may be partial too. Red with that guard cut."""
     if os.name != "nt":
         print("  SKIP test_residue_guards_keep_the_verb_off (the verb does nothing here)")
         return
@@ -2848,6 +2849,8 @@ def test_residue_guards_keep_the_verb_off():
             "windows parent": {"parent": 901, "more": [(901, 1, "bash.exe", 1001)]},
             "exec parent": {"msys": "90 91 7 900\n91 1 7 901", "more": [(901, 1, "sleep.exe", 1007)]},
             "partial parent": {"msys": "90 91 7 900\n91"}, "moved parent": {"msys": "90 91 7 900\n91 1 7 950"},
+            "leader listed": {"msys": "90 1 7 900\n7 1 7 950"}, "partial leader": {"msys": "90 1 7 900\n7"},
+            "leader listed, report": {"msys": "90 1 7 900\n7 1 7 950", "conf": conf.replace("reap", "report")},
             "own chain": {"caller": 900}, "image": {"image": "cat.exe"},
             "other repository": {"command": "bash.exe " + os.path.join(other, "wedge.sh").replace("\\", "/")},
             "script gone": {"command": "bash.exe gone.sh"},
@@ -2864,6 +2867,9 @@ def test_residue_guards_keep_the_verb_off():
         want[name] = (["tether: residue ended 900 %s group 7" % script, said + "1 candidate(s), 1 ended, 0 left"], [900])
     for name, script, why in (("keep", "wedge.sh", "PROCMON_KEEP names its image"),
                               ("report", "wedge.sh", "report mode, else it would be ended"),
+                              ("leader listed", "wedge.sh", "its leg still runs"),
+                              ("partial leader", "wedge.sh", "its leg still runs"),
+                              ("leader listed, report", "wedge.sh", "its leg still runs"),
                               ("copy gone, no record", "fx/leg.sh", "no start record holds its group and its start")):
         want[name] = (["tether: residue left 900 %s: %s" % (script, why), left], [])
     want["off"] = ([said + "PROCMON_OWNER_MODE is off, so nothing was read or ended"], [])
@@ -2871,6 +2877,27 @@ def test_residue_guards_keep_the_verb_off():
     want["some keys"] = (["refused: PROCMON_OWNER_BOUND_S is not declared, and it has no default"], [])
     for name in cases:
         check("test_residue_guards_keep_the_verb_off: " + name, got[name], want[name])
+
+
+def test_residue_end_spares_a_reused_pid():
+    """TOOL-aLeashedReaper-1, the second review's H2, live: the real end leaves a process whose start is not the
+    one judged, or was never read, and ends it by its true start. Red when the start is not read again, and, as
+    the pinned read fails too in the None case, when None is let match None."""
+    if os.name != "nt":
+        print("  SKIP test_residue_end_spares_a_reused_pid (Windows handles)")
+        return
+    job, got = build_kill_job(), []
+    try:
+        idle = run_gated(job, "import time; time.sleep(300)", env=derive_scrubbed_env())
+        born = {r["winpid"]: r["start"] for r in owner.read_process_table()}[idle.pid]
+        for start in (born + 1, None, born):
+            with mock.patch.object(tether.WindowsPin, "read_start", lambda self: None) if start is None \
+                    else contextlib.nullcontext():
+                got.append((tether.run_residue_end(idle.pid, start), idle.poll() is None))
+    finally:
+        owner.K32.CloseHandle(job)
+    check("test_residue_end_spares_a_reused_pid", got,
+          [(("reused", False), True), (("reused", False), True), (("ended", True), False)])
 
 
 def test_residue_ends_its_own_leftover():

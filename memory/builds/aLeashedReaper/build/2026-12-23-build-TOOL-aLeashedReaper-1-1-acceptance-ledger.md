@@ -40,5 +40,17 @@ leftover was ended and logged and the bar read GREEN, the two others lived, and 
   the two templates alone.
 - AC10 — `grep -c "NOT-STARTED"` — 2 and 2; `residue` 5, 3 and 2; the old sentence on the exit code is gone.
 
+The fixes of the second review, built at 4fe77d2718 and 5c521fe963, were observed on 2026-12-24 by probes over functions cut from the
+scripts, each signal going only to a process the probe had started:
+
+- AC5 — `its leg still runs` — over stubs, a candidate whose group's leader is still listed, with a whole or a partial row, was left with
+  that reason; with the guard cut the case went red. The real end answered `reused` for a start that differs and for one that could not be
+  read, and ended the test's own idle process by its true start.
+- AC7 — `remove_runner_tree` — over the shipped code before the fix, a `-9` went to the runner's pid after its end. After it none did, and a
+  second entry sent nothing. With the git dir missing, a live runner still read as live.
+- AC8 — `NOT-STARTED` — absent where the runner ended by itself right at the limit, whose own code stood. Red with that rule cut.
+- In the main loop, a healthy run on a host at full load was ended at the 300 s limit (PINNED 2026-12-24): the proof of the generated files
+  alone had taken 229 s (PINNED 2026-12-24). The owner was asked to raise the limit and answered "Land as is".
+
 What this does not check: the arms in `run-gates.test.sh`, `run-gates.evidence.test.sh` and the kit's `selftest.py` as suites, which start
 only on the owner's typed opt-in, and the `ps` fallback of a host whose `/proc` has no `pgid` file, which never ran here.

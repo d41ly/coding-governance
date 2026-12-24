@@ -528,13 +528,24 @@ fi
 # rewrite this file. Nothing below it is read.
 if [ -n "$PL_AT" ]; then run_copy_check; exit; fi
 
+# check_runner_job — is the runner still a running job of this shell? Once bash has reaped it, its pid can name
+# any process, which `kill -0` cannot tell. Each ask is one fork: an answer kept in a file fails with the file, or
+# outlives the runner. `jobs -pr` prints one pid a line, and each is compared whole.
+check_runner_job() {
+  local p
+  for p in $(jobs -pr); do [ "$p" != "$PL_RUNNER" ] || return 0; done
+  return 1
+}
+
 # remove_runner_tree [seconds] — ends the runner and its descendants, each step bounded. With the seconds a run
 # took to start no leg, the finding names what the runner waits on first, the deepest descendant. TERM goes to
 # the runner, then KILL to the descendants, the deepest first, so its trap runs once nothing holds it; after ten
 # seconds it gets KILL. `/proc` is read by builtins; `ps`, where it has no `ppid` file, is bounded, through a file.
+# The runner is signalled only while it is this shell's job, and a runner that has ended is a 1 with nothing sent.
 remove_runner_tree() {
   local d p n i left="" stop tree=("$PL_RUNNER")
   local -a par=() name=()
+  check_runner_job || return 1
   if [ -r "/proc/$$/ppid" ]; then
     for d in /proc/[0-9]*; do
       n=""; { read -r p < "$d/ppid" || continue; IFS= read -r n < "$d/exename"; } 2>/dev/null  # no newline ends it
@@ -553,11 +564,11 @@ remove_runner_tree() {
   done
   p=${tree[-1]}
   [ -z "${1:-}" ] || echo "pass-legs: FINDING no leg started: ${1}s passed and the runner waits on ${name[p]:-a process} (pid $p), so the run was ended"
-  kill -TERM "$PL_RUNNER" 2>/dev/null
+  ! check_runner_job || kill -TERM "$PL_RUNNER" 2>/dev/null
   for ((i=${#tree[@]}-1; i>0; i--)); do kill -9 "${tree[i]}" 2>/dev/null; done
   stop=$((SECONDS + 10))
   while kill -0 "${tree[@]}" 2>/dev/null && [ "$SECONDS" -lt "$stop" ]; do sleep 0.2; done
-  ! kill -9 "$PL_RUNNER" 2>/dev/null || sleep 1
+  ! check_runner_job || ! kill -9 "$PL_RUNNER" 2>/dev/null || sleep 1
   for p in "${tree[@]}"; do ! kill -0 "$p" 2>/dev/null || left="$left $p"; done
   [ -z "$left" ] || echo "pass-legs: NOTE still running after the run was ended:$left"
 }
@@ -607,10 +618,10 @@ if [ "$PL_DECLARED" -gt 0 ]; then
   GATE_LEGS="$PL_GD/gate-pass-legs.json" GATE_BASE="$PL_BASE" GATE_RUN_ID="$PL_RUN" GATE_CAUSE="pass:$PL_HEAD" \
     GATE_FULL= GATE_SELFTESTS= GATE_TURNSTILE=0 "${BASH:-bash}" "$KITDIR/run-gates.sh" &
   PL_RUNNER=$!
-  while kill -0 "$PL_RUNNER" 2>/dev/null; do
+  while check_runner_job; do
     for _pl_f in "$PL_GD/gate-run/$PL_RUN"/*.start; do [ ! -e "$_pl_f" ] || break 2; done
     if [ $((SECONDS - _pl_t0)) -ge "$PL_START" ]; then
-      remove_runner_tree $((SECONDS - _pl_t0))
+      remove_runner_tree $((SECONDS - _pl_t0)) || break  # it ended by itself, so its own code stands
       PL_RC=1; PL_VERDICT=NOT-STARTED
       break
     fi
