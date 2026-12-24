@@ -257,7 +257,7 @@ Per member of the population, in its order, one row: `<member id> · <evidence o
 
 ### framing:no-stop
 
-Complete when all 21 records are folded, no spec states a behaviour a later record of its unit replaced, and the fold check exits 3 for each of the three units.
+Complete when all 21 records (PINNED, 2026-12-24) are folded, no spec states a behaviour a later record of its unit replaced, and the fold check exits 3 for each of the three units.
 
 Incomplete means a member of the population, its full list included, left with no row: the task is not done while one is left.
 [/memory/builds/aQueuedLanding/prompts/2026-12-24-prompt-TOOL-aQueuedLanding-1-2-spec-writer.md]
