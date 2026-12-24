@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """selftest.py — the process-monitor engine's arms.
 
-gov:kit process-monitor@0.30
+gov:kit process-monitor@0.32
 
 Two kinds of arm and the split is deliberate. PARSING arms run over captured fixtures, so they grade
 column contracts without a live table. LIVENESS arms run over a live read, because a property like
@@ -417,15 +417,15 @@ def test_no_backend_refuses():
 
 def test_empty_read_refuses_rather_than_reporting_zero():
     """The green-by-absence guard, staged: a backend answering nothing must RAISE."""
-    saved = census.run_bounded
-    census.run_bounded = lambda argv, timeout=0: ""
+    saved = census.run_backend
+    census.run_backend = lambda argv, timeout=0: ""
     try:
         census.scan_processes("windows-join")
         got = "returned an empty table"
     except census.CensusRefused:
         got = "refused"
     finally:
-        census.run_bounded = saved
+        census.run_backend = saved
     check("test_empty_read_refuses_rather_than_reporting_zero", got, "refused")
 
 
@@ -439,11 +439,27 @@ def test_hung_backend_is_bounded():
     started = time.time()
     got = "did not refuse"
     try:
-        census.run_bounded([sys.executable, "-c", "import time; time.sleep(30)"], timeout=2)
+        census.run_backend([sys.executable, "-c", "import time; time.sleep(30)"], timeout=2)
     except census.CensusRefused as exc:
         got = "refused" if "did not answer" in str(exc) else "refused for the wrong reason"
     elapsed = time.time() - started
     check("test_hung_backend_is_bounded", (got, elapsed < 20), ("refused", True))
+
+
+def test_backend_answers_bytes_or_names_why_not():
+    """`run_backend` off its pipe (TOOL-dFurnishedOrders-46): a descendant that inherits the output and
+    outlives the bound holds nothing, a lone carriage return comes back as written, and a program that is
+    not there refuses saying so. This does not check that the descendant ends: it exits by itself.
+    """
+    held = ("import subprocess, sys; subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)']); "
+            "sys.stdout.buffer.write(b'a' + bytes([13]) + b'b')")
+    got = []
+    for argv in ([sys.executable, "-c", held], ["no-such-census-backend"]):
+        try:
+            got.append(census.run_backend(argv, timeout=45))
+        except census.CensusRefused as exc:
+            got.append("not runnable" if "not runnable" in str(exc) else str(exc))
+    check("test_backend_answers_bytes_or_names_why_not", got, ["a\rb", "not runnable"])
 
 
 # ---------------------------------------------------------------- liveness arms

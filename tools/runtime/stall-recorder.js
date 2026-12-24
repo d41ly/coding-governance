@@ -3,7 +3,7 @@
  * stall-recorder — a `StopFailure` hook that writes an API-error stall of a session bound to an
  * unattended run to disk, at zero API cost, after the turn the API refused.
  *
- * gov:kit runtime@1.5 — the runtime kit's marker, which `govkit selfcheck` pairs with the
+ * gov:kit runtime@1.6 — the runtime kit's marker, which `govkit selfcheck` pairs with the
  * `KIT_RUNTIME_VERSION` constant the kit's descriptor names in `version_from`.
  *
  * Contract: the spec for TOOL-aWokenSentinel-4 under the build folder of that slug.

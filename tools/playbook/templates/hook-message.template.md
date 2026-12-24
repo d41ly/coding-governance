@@ -1168,6 +1168,13 @@
 <!-- units: message.hooks.spawn-guard.spec-audit-pack.threw -->
 <!-- slot: error -->
 
+## hooks.answered-calls.answered-call
+
+<!-- units: message.hooks.answered-calls.answered-call -->
+<!-- slot: call -->
+<!-- slot: block -->
+<!-- slot: key -->
+
 ## hooks.return-check.return-shape
 
 <!-- units: message.hooks.return-check.return-shape -->

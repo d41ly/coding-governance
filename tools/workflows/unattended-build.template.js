@@ -1293,12 +1293,8 @@ if (attended && a.runStateExists === true) {
 }
 
 const DRIVER = 'bash {{TOOL_ROOT}}unattended/unattended.sh'
-// THE BUG-CLASS CHECKLIST TRAVELS IN `dispatch.args`, as `PASS_CHECKLIST` below. It used to be spelled inside
-// the BUILD prompt this unit deletes, and the child cannot carry it: a shipped kit file names nothing outside
-// itself by literal, so it lives in the parent, whose install paths are filled in when it is rendered. This
-// one is the spec commit's fallback, read over a commit just made.
-const CHECKLIST = 'python {{MEMORY_TREE_DIR}}/gotchas.py --for-diff HEAD~1..HEAD'
-// TOOL-aNimbleMend-7 - THE PASS LEGS TRAVEL THE SAME WAY, always: the runner asks `pass.fast-legs`
+// TOOL-aNimbleMend-7 - THE PASS LEGS TRAVEL IN `dispatch.args`, always: a shipped kit file names nothing outside
+// itself by literal, so the child cannot spell them and the rendered parent does. The runner asks `pass.fast-legs`
 // itself, so no caller can switch it off by forgetting an arg. It carries NO base (TOOL-aNimbleMend-15):
 // a pass can make more than one commit, so the child appends the commit its builder started from.
 const PASS_LEGS = 'bash {{TOOL_ROOT}}run-gates/pass-legs.sh'
@@ -1325,9 +1321,6 @@ const resumeRemedy =
 // TOOL-aEvidencedLens-5 S3 - the spec audit's checklist. A spec precedes its code, so there is no diff:
 // the resolver runs this over the paths the subjects' `Files touched (estimate)` sections declare.
 const AUDIT_CHECKLIST = 'python {{MEMORY_TREE_DIR}}/gotchas.py --for-paths'
-// TOOL-aLighterUnit-3 S4 - THE BUILDER'S CHECKLIST, the same verb pinned at the commit its pass starts from. The
-// builder appends the files it is about to commit, so what the list finds needs no second commit.
-const PASS_CHECKLIST = AUDIT_CHECKLIST + ' --base HEAD'
 // TOOL-aGraftedHelix-29 S9 - the checker reads the audit's by-design block AT THE RUN'S PINNED BASE, so
 // an invariant this build added or edited is an item on its own audit and never an exemption. Only a
 // `base` of the shape `badSubject` tests is forwarded; beside a declared audit any other value is
@@ -1340,13 +1333,14 @@ const auditBase = /^[0-9a-f]{7,40}$/.test(base) ? base : ''
 // TOOL-aGraftedHelix-35 S3 - THE SPEC COMMIT'S CHECKLIST, ONE constant read by the commit stage's step 6,
 // the union's label and the `checklist from` line. With `auditBase` set it is the resolver's verb pinned
 // at that base over the paths the spec commit wrote, so an invariant an earlier pass of this build added
-// is an item, never by design; with none it is `CHECKLIST`, whose block is read at the spec commit's
+// is an item, never by design; with none it is the spec commit's own `--for-diff` (TOOL-dFurnishedOrders-4 F1),
+// a review of what the writers committed and no pass's checklist, whose block is read at that commit's
 // parent, inside the build, and the audit-OFF route warns where `specCommit` is stored. `--no-renames`
 // lists a renamed path's source too. The command substitution splits on whitespace, so a path carrying
 // a space is split, which the commit block's own `for f in $changed` loop already assumes away.
 const SPEC_COMMIT_CHECKLIST = auditBase
   ? AUDIT_CHECKLIST + ' --base ' + auditBase + ' $(git diff --no-renames --name-only HEAD~1..HEAD)'
-  : CHECKLIST
+  : 'python {{MEMORY_TREE_DIR}}/gotchas.py --for-diff HEAD~1..HEAD'
 const allUnits = units.slice().sort(function (x, y) {
   const ox = Number.isInteger(x.order) ? x.order : 1e9
   const oy = Number.isInteger(y.order) ? y.order : 1e9
@@ -2110,7 +2104,7 @@ if (!authoredIds.length) {
   log('spec stage: committed ' + committedSpecs.length + ' spec(s) at ' + sc.sha)
   // TOOL-aGraftedHelix-35 S4 - the audit-OFF hand-out carries this checklist whole, so an unpinned one is
   // said out loud; on the audit route the union leaves its block out and the resolver warns instead.
-  if (!specAudit && SPEC_COMMIT_CHECKLIST === CHECKLIST) {
+  if (!specAudit && !auditBase) {
     log('WARNING: the spec commit\'s checklist reads invariants at its parent — no pinned `base` was passed, ' +
       'so an invariant this build added in an earlier pass can stand as by design in `specCommit.checklist`')
   }
@@ -2419,16 +2413,15 @@ for (const u of ordered) {
   if (typeof u.specPath === 'string' && u.specPath && subjectPaths.indexOf(u.specPath) === -1 &&
       auditSpecs.indexOf(u.specPath) === -1) auditSpecs.push(u.specPath)
 }
-// TOOL-aGraftedHelix-15 S10 — THE SPEC COMMIT'S CHECKLIST REACHES THE AUDIT. BUILD-METHOD M6 owes the
-// checklist over every pass's commit, acted on before the next pass, and the next pass here is this
-// audit. Merged after the caller's or the resolver's, never appended (`renderChecklistUnion` says why),
+// TOOL-aGraftedHelix-15 S10 — THE SPEC COMMIT'S CHECKLIST REACHES THE AUDIT, the review that reads what the
+// writers committed. Merged after the caller's or the resolver's, never appended (`renderChecklistUnion` says why),
 // and held to the same `- ` item rule: a union with no item is not passed, and the absence says so.
 // TOOL-aGraftedHelix-35 - its ITEMS join the audit and its by-design block is left out, so the audit's
 // block is the first input's alone; the `checklist from` line says so and names where it was read.
 // Off the audit route the hand-out carries it instead, as `specCommit`, block and all.
 if (specAudit && specCommit && specCommit.checklist) {
   const commitFrom = 'the spec commit ' + specCommit.sha.slice(0, 12) +
-    (SPEC_COMMIT_CHECKLIST === CHECKLIST ? '\'s --for-diff' : '\'s --for-paths at base ' + auditBase.slice(0, 12)) +
+    (auditBase ? '\'s --for-paths at base ' + auditBase.slice(0, 12) : '\'s --for-diff') +
     ' (its by-design block left out)'
   const merged = renderChecklistUnion(checklist || '',
     'the spec commit ' + specCommit.sha + ' — ' + SPEC_COMMIT_CHECKLIST, specCommit.checklist)
@@ -3786,7 +3779,7 @@ const handOut = {
     // TOOL-dWellOiledMachine-969 - `ground` ends on a line break, where it ended on a space: GROUND now closes on its
     // value lines (spec 968 R3), so the child's next sentence opens a line of its own rather than joining the last.
     args: {
-      repo: repo, slug: slug, scratch: scratch, mode: mode, driver: DRIVER, ground: GROUND + '\n', checklist: PASS_CHECKLIST,
+      repo: repo, slug: slug, scratch: scratch, mode: mode, driver: DRIVER, ground: GROUND + '\n',
       passLegs: PASS_LEGS,
       ...(roles.builder ? { roles: { builder: roles.builder } } : {}),
       // TOOL-aOrientedCast-10 S7 - `efforts.builder` travels the same way, and alone.
@@ -3835,6 +3828,14 @@ const handOut = {
         ' run `python {{TOOL_ROOT}}roles/handoff.py facts --build ' + slug + ' --unit <unitId> --input prompt=<briefPath> ' +
         '--input spec=<specPath>` in the foreground and pass the one JSON list it prints as that call\'s `facts`. ' +
         'A refusal is binding: make no Workflow call for that unit, and act on what the refusal names.',
+    } : {}),
+    // TOOL-dFurnishedOrders-19 S8 - THE ROWS FIELDS OF THE CHILD'S SCHEMA, cut by the kit that renders them: the
+    // child reads no file, and a call without `returnRows` holds the return to no upstream row.
+    ...(roles.builder ? {
+      cutRows: "Beside `cutFacts`, run `python {{TOOL_ROOT}}roles/handoff.py return-schema --role " + roles.builder +
+        ' --part rows` in the foreground, with `--upstream <rows file>` where the unit is handed upstream rows, and ' +
+        'pass the one JSON object it prints as that call\'s `returnRows`. A refusal is binding: make no Workflow ' +
+        'call for that unit, and act on what the refusal names.',
     } : {}),
     // TOOL-dFreeFlow-2 S4 - THE KEY IS READ ONCE, BY THE MAIN LOOP: a workflow script reads no file, and the
     // child refuses a typed call without `divergence`, so the read travels as an instruction beside `cutFacts`.

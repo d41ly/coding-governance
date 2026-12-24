@@ -43,6 +43,7 @@
 | [2026-12-24-prompt-TOOL-aPunctualDriver-4-fold-2.md](../prompts/2026-12-24-prompt-TOOL-aPunctualDriver-4-fold-2.md) | research | — |
 | [2026-12-24-prompt-TOOL-aPunctualDriver-4-fold.md](../prompts/2026-12-24-prompt-TOOL-aPunctualDriver-4-fold.md) | research | — |
 | [2026-12-23-review-TOOL-aPunctualDriver-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aPunctualDriver-1-diff-review-round1.md) | diff-review | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-5 TOOL-aPunctualDriver-6 |
+| [2026-12-24-review-TOOL-aPunctualDriver-1-diff-review-round2.md](../reviews/2026-12-24-review-TOOL-aPunctualDriver-1-diff-review-round2.md) | diff-review | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-5 TOOL-aPunctualDriver-6 |
 
 <!-- /gen:spec-records -->
 

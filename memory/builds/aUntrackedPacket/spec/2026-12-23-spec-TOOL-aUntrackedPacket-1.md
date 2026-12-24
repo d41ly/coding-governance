@@ -38,6 +38,7 @@
 | [2026-12-24-prompt-TOOL-aUntrackedPacket-1-fix-brief-2.md](../prompts/2026-12-24-prompt-TOOL-aUntrackedPacket-1-fix-brief-2.md) | research | — |
 | [2026-12-24-prompt-TOOL-aUntrackedPacket-1-fold-2.md](../prompts/2026-12-24-prompt-TOOL-aUntrackedPacket-1-fold-2.md) | research | — |
 | [2026-12-23-review-TOOL-aUntrackedPacket-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aUntrackedPacket-1-diff-review-round1.md) | diff-review | — |
+| [2026-12-24-review-TOOL-aUntrackedPacket-1-diff-review-round2.md](../reviews/2026-12-24-review-TOOL-aUntrackedPacket-1-diff-review-round2.md) | diff-review | — |
 | [2026-12-24-review-TOOL-aUntrackedPacket-1-diff-review-round3.md](../reviews/2026-12-24-review-TOOL-aUntrackedPacket-1-diff-review-round3.md) | diff-review | — |
 
 <!-- /gen:spec-records -->

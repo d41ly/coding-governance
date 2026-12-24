@@ -781,8 +781,29 @@ def target_context(target: pathlib.Path, deploy: dict, eid: str, desc: dict) -> 
     #                way to say so, and before this it had none at all. `kit_id` stays refused
     #                everywhere: that is the ENTRY's identity, joined to the receipt's `kit` field,
     #                and not a path.
-    per_kit = (deploy.get("kit") or {}).get(eid) or {}
-    for _tbl, _label, _allowed in ((deploy.get("answers") or {}, "answers", ()),
+    kits = deploy.get("kit") or {}
+    per_kit = (kits.get(eid) or {}) if isinstance(kits, dict) else None
+    descriptor = (target / ".governance" / "deploy.toml").as_posix()
+    if not isinstance(per_kit, dict):
+        key = f"kit.{eid}" if isinstance(kits, dict) else "kit"
+        raise Refusal(f"{descriptor}: '{key}' is not a table. "
+                      f"An entry's own answers go under `[kit.<entry>]`; write that table or remove the key")
+    # TOOL-dFurnishedOrders-48 S25: every other shape dereferenced below, refused by name here.
+    answers = deploy.get("answers")
+    if not isinstance(answers, (dict, type(None))):
+        raise Refusal(f"{descriptor}: 'answers' is not a table. "
+                      f"The target's answers go under `[answers]`; write that table or remove the key")
+    # TOOL-dFurnishedOrders-52 S18: a per-entry home is graded with them, and refused where it names no directory.
+    for key, value in (("prefix", deploy.get("prefix")),
+                       *((f"kit.{eid}.{k}", per_kit.get(k)) for k in PER_KIT_PATH_TOKENS)):
+        if not isinstance(value, (str, type(None))):
+            raise Refusal(f"{descriptor}: '{key}' is not a string. "
+                          f"It names a directory of the target; quote it or remove the key")
+        if key != "prefix" and value is not None and not value.strip("/"):
+            raise Refusal(f"{descriptor}: '{key}' is empty once its slashes are stripped. "
+                          f"It names a directory of the target; name one or remove the key")
+    answers = answers or {}
+    for _tbl, _label, _allowed in ((answers, "answers", ()),
                                    (per_kit, f"kit.{eid}", PER_KIT_PATH_TOKENS)):
         for k in _tbl:
             if k in SEEDED_TOKENS and k not in _allowed:
@@ -801,7 +822,7 @@ def target_context(target: pathlib.Path, deploy: dict, eid: str, desc: dict) -> 
     # given, so an adopter who moves a whole kit family says it once.
     _kit = per_kit.get("kit")
     kit = (demand_safe_token(f"kit.{eid}.kit", _kit.strip("/"), f"entry '{eid}'")
-           if isinstance(_kit, str) and _kit else f"{prefix}/{eid}")
+           if _kit else f"{prefix}/{eid}")
     ctx: dict[str, str] = {
         "prefix": prefix,
         "kit_id": eid,
@@ -821,7 +842,12 @@ def target_context(target: pathlib.Path, deploy: dict, eid: str, desc: dict) -> 
             _todo += _v
         elif isinstance(_v, str):
             named.update(TOKEN_RX.findall(_v))
-    for k, v in (deploy.get("answers") or {}).items():
+    for _label, _tbl in (("answers", answers), (f"kit.{eid}", per_kit)):
+        for k, v in _tbl.items():
+            if k in named and not isinstance(v, str):
+                raise Refusal(f"{descriptor}: '{_label}.{k}' is not a string. "
+                              f"Entry '{eid}' names it as `{{{k}}}`; quote it or remove the key")
+    for k, v in answers.items():
         if isinstance(v, str) and k in named:
             ctx[k] = demand_safe_token(f"answers.{k}", v, f"entry '{eid}'", prose=True)
     for k, v in per_kit.items():

@@ -2,7 +2,7 @@
 name: build
 description: Start an ATTENDED code build with `run`, which hands it to the node's supervisor - spec writers, the spec audit where the owner declared one, one builder per unit, the closing review and one bar - and follow it from this session; where `run` says the build is hosted in session, drive the harness pipeline here with every call bound to its act. Use after /session-kickoff's READY card and the owner's go, for a build that writes product code. Do NOT use for a run that merges and pushes with no owner turn, which is /unattended, or for a change that writes no product code.
 ---
-<!-- gov:kit roles@1.36 -->
+<!-- gov:kit roles@1.38 -->
 [.claude/skills/build/SKILL.md · Level 4 · A Skill, followed when its trigger holds; yields to levels 0 to 3]
 
 # Attended builds
@@ -105,6 +105,9 @@ follow it instead.
   `job` and no `spawn`, render the role yourself and spawn that:
   `python tools/roles/handoff.py render --role <role> --build <slug> --unit <id> --input <key>=<value> --framed-by <the prompt writer's agent id> --part pointer`
   This render reads the prompt writer's return from its transcript, so you retype none of it.
+  Several tasks of one role at one item take one prompt-writer call while `prompts.batch` is `per-batch`, its
+  default: give the first line `--item <tag>`, one `--unit <id>` per unit and no `--input spec=`, spawn it once, then
+  run the second line once per unit with that one agent id. Under `per-task` each unit takes its own calls.
   Under `requesting-worker-rendered` that line alone, with no `--framed-by`, is the spawn.
   Each `Agent` call also carries `effort`: its role's value in the JSON
   `handoff.py role-efforts --model <id>` prints, on every direct spawn and for any model.
@@ -169,7 +172,9 @@ Until `python tools/runtime/next.py <slug>` ends with `next — none · terminal
    `deferred-platform` hold, as a deferred review is held. On a `why` that opens `WONTDO:`, set the spec to
    WONTDO with that reason and its tail pointer in the next records commit, go on to the next unit, and do
    not dispatch this one again; `gov-spec-writer` writes the tail where the write guard admits only a
-   status edit. On any other `committed: false`, stop and bring the `why` to the owner.
+   status edit. The route is closed to a unit promoted from a review finding, added for a closing-review
+   BLOCKER or reopened for a fix pass: its spec keeps its status. There, and on any other
+   `committed: false`, stop and bring the `why` to the owner.
 
 ### Hosted closing review and bar
 

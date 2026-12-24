@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """tether.py — end what an ended owner left behind, through handles that cannot name another process.
 
-gov:kit process-monitor@0.30
+gov:kit process-monitor@0.32
 
 Contract: memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-3.md
 

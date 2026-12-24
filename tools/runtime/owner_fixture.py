@@ -7,8 +7,9 @@
 Each case builds a scratch world under %TEMP% with a short name: a bare remote and one clone `a` holding the build
 `fxOwn` (its README, one spec and a running run-state file), the unattended kit's conf with `RUN_CLAIMS` on and the
 case's planted `.governance/policy.toml`, committed and pushed so `policy.py get` reads it at the landed revision;
-`run.owner-deadline` planted at 0.0003 hours unless the case says otherwise. It runs as the session `o48-s1` on fleet
-tag `a` with a scratch `GOV_NODE_HOME`, holds the build lease, and plants an owner's I17 binding whose transcript is
+`run.owner-deadline` planted at 0.0003 hours unless the case says otherwise. It runs as the session `SID` on fleet
+tag `a` with a scratch `GOV_NODE_HOME`, its transcript planted under a scratch `CLAUDE_CONFIG_DIR` with a keepalive
+fire as its newest turn, so the `owner-question` door reads the owner away (TOOL-dFurnishedOrders-16); holds the build lease, and plants an owner's I17 binding whose transcript is
 fresh or stale. A recording channel row is planted at `point.notification-adapters` in a copy of the point registry,
 which `owner_items.py`'s POINTS_FILE names for the run, so every push lands in the world's `pushes.txt`. The verbs
 run in this process, `owner_items.main`, in the clone; the unattended driver, the policy kit and the roles kit are
@@ -25,7 +26,8 @@ ticked with `--dry-run` alone, since its real row launches the CLI.
 
 THE PLANTS, each a break the cases it names must catch, red: `silence-always-apply`, a silence table that applies
 the recommendation under every value and to every kind (AC1, AC2, AC7); `push-ignores-presence`, a push that reads
-the owner away whatever the binding says (AC3). A mailbox that reads `project` as `build:project`, one refusing an
+the owner away whatever the binding says (AC3); `ask-whole-line`, an `ask` comparing the door's whole line with
+`resolve`, so a question the key resolves is raised (TOOL-dFurnishedOrders-16 AC3). A mailbox that reads `project` as `build:project`, one refusing an
 answer to an acked or expired question, and a `--mail post` whose deadline is always `flow.wait-ceiling` are breaks
 of the unattended driver, staged there by whoever observes this arm (AC12, AC13).
 
@@ -61,7 +63,7 @@ import session_binding  # noqa: E402  the I17 binding shape
 
 SAY = "owner-fixture"
 FX = "fxOwn"
-SID, OWNER_SID = "o48-s1", "o48-owner"
+SID, OWNER_SID = "00000000-0000-4000-8000-000000000048", "o48-owner"   # the first a UUID, as the runlog kit reads one
 #: The user fleet.toml gives tag `a`, which GOV_NODE names outright.
 FLEET_USER = "daily-agent"
 #: How long a case waits past a deadline it planted: the stamp is whole seconds, judged strictly after.
@@ -166,7 +168,9 @@ class World:
                                                                          "GOV_ACT")]:
             del os.environ[k]
         os.environ.update(CLAUDE_CODE_SESSION_ID=SID, GOV_NODE="a", GOV_RUNLOG="0", USERNAME=FLEET_USER,
-                          USER=FLEET_USER, GOV_NODE_HOME=str(self.top / "node-home"), PYTHONIOENCODING="utf-8")
+                          USER=FLEET_USER, GOV_NODE_HOME=str(self.top / "node-home"), PYTHONIOENCODING="utf-8",
+                          CLAUDE_CONFIG_DIR=str(self.top / "claude"))
+        self.write_turns("wake")
         files = {".unattended.conf": conf, ".memory-tree.conf": 'MEMORY_ROOT=memory\nDISCIPLINES="tooling"\n'
                  'FAMILIES="tooling:TOOL"\n', ".governance/policy.toml": policy}
         children = {}
@@ -231,6 +235,21 @@ class World:
         path = session_binding.resolve_binding_path(sid, self.clone)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(session_binding.render_binding(header, []), encoding="utf-8", newline="\n")
+
+    def write_turns(self, newest):
+        """This session's transcript: a cron job whose prompt is `wake`, then the turn `newest` opened, a keepalive
+        fire where it is that prompt and an owner's typed turn otherwise; None leaves no transcript."""
+        path = self.top / "claude" / "projects" / "fx" / f"{SID}.jsonl"
+        if newest is None:
+            path.unlink()
+            return
+        path.parent.mkdir(parents=True, exist_ok=True)
+        rows = ({"type": "assistant", "uuid": "a1", "timestamp": "2026-01-01T00:00:00.000Z", "message": {
+                    "id": "m1", "role": "assistant", "content": [{"type": "tool_use", "id": "t1", "name": "CronCreate",
+                                                                 "input": {"cron": "*/5 * * * *", "prompt": "wake"}}]}},
+                {"type": "user", "uuid": "u1", "timestamp": "2026-01-01T00:05:00.000Z",
+                 "message": {"role": "user", "content": newest}})
+        path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8", newline="\n")
 
     def set_presence(self, present):
         """The owner's transcript fresh, or an hour stale."""
@@ -450,26 +469,40 @@ def run_case_push(value):
 
 
 def run_case_question(value):
-    """AC4: ask a fork under one value of run.on-owner-question, away and attended; the attended item stays open
-    before its deadline."""
+    """AC4: ask a fork under one value of run.on-owner-question, away and attended by the newest turn; the attended item
+    stays open before its deadline. Under the default, an unread transcript raises too, and no flag types attendance
+    (TOOL-dFurnishedOrders-16 AC3)."""
     name = f"question-{value}"
     with build_world(name, render_policy(**{"run.on-owner-question": value, "run.owner-deadline": LONG_HOURS})) as w:
         rc, out = w.run_items("ask", "fork", FX, "--option", "fix", "skip", "--recommend", "fix", "--key", "away")
         raised = "owner item — fork" in out
-        rc2, out2 = w.run_items("ask", "fork", FX, "--attended", "--option", "fix", "skip", "--recommend", "fix",
-                                "--key", "attended")
+        w.write_turns("please hold that")
+        rc2, out2 = w.run_items("ask", "fork", FX, "--option", "fix", "skip", "--recommend", "fix", "--key", "attended")
         m = re.search(r"^mail — posted ([0-9a-f]{12}) ", out2, re.M)
         decide = w.run_items("decide")
         state = w.read_state(m[1]) if m else "-"
         want = value != "best-effort-recorded"
-        return [(f"AC4 {value}: away {'raises one item' if want else 'raises none'}", rc == 0 and raised == want,
+        more = []
+        if not want:
+            w.write_turns(None)
+            unread = w.run_items("ask", "fork", FX, "--option", "fix", "--recommend", "fix", "--key", "unread")
+            try:
+                typed = w.run_items("ask", "fork", FX, "--attended", "--option", "fix", "--recommend", "fix")[0]
+            except SystemExit as exc:
+                typed = exc.code
+            more = [("AC3 no transcript raises one, the owner read as attending",
+                     unread[0] == 0 and "owner item — fork" in unread[1], unread),
+                    ("AC3 ask --attended is a usage error", typed == 2, typed)]
+        return more + [(f"AC4 {value}: away {'raises one item' if want else 'raises none'}", rc == 0 and raised == want,
                  (rc, out)),
                 (f"AC4 {value}: attended raises one, left open by decide before its deadline",
                  rc2 == 0 and m and decide[0] == 0 and state == "open", (rc2, out2, decide, state))]
 
 
 def run_case_question_no_policy():
-    """AC4: the policy kit hidden from the roles kit: ask prints owner-question's refusal, exits 2, posts nothing."""
+    """AC4: the policy kit hidden from the roles kit: the posture is unread, so ask raises the item though the newest
+    turn is a keepalive fire (TOOL-dFurnishedOrders-16 S3); a kind the door refuses exits 2 with its line, nothing
+    posted."""
     with build_world("question-no-policy", render_policy()) as w:
         # the roles kit and the memory-tree kit it reads, and no policy kit beside: each copy keeps its
         # resolved directory's own name, so no kit directory is spelled here
@@ -485,12 +518,15 @@ def run_case_question_no_policy():
             return roles if home == "roles" else real(home, anchor, here)
         launch.resolve_kit_dir = resolve_hidden_kit
         try:
-            rc, out = w.run_items("ask", "fork", FX, "--option", "fix", "--recommend", "fix")
+            rc, out = w.run_items("ask", "nonsense", FX, "--option", "fix", "--recommend", "fix")
+            rows = w.read_rows()
+            unread = w.run_items("ask", "fork", FX, "--option", "fix", "--recommend", "fix")
         finally:
             launch.resolve_kit_dir = real
-        rows = w.read_rows()
         return [("AC4 a refused owner-question: its line, exit 2, nothing posted",
-                 rc == 2 and "handoff: owner-question:" in out and not rows, (rc, out, rows))]
+                 rc == 2 and "handoff: owner-question:" in out and not rows, (rc, out, rows)),
+                ("AC3 no policy kit: the posture is unread, so the item is raised",
+                 unread[0] == 0 and "owner item — fork" in unread[1], unread)]
 
 
 def run_case_guarded_approval():
@@ -860,12 +896,13 @@ CASES = {"stopped-tick": run_case_stopped_tick, "stopped-cleared": run_case_stop
          "push-token": run_case_push_token, "notify-dependents": run_case_notify_dependents,
          "project-recipient": run_case_project_recipient, "project-expired": run_case_project_expired,
          "owner-deadline": run_case_owner_deadline}
-PLANTS = ("silence-always-apply", "push-ignores-presence")
+PLANTS = ("silence-always-apply", "push-ignores-presence", "ask-whole-line")
 
 
 @contextlib.contextmanager
 def set_plant(plant):
-    saved = {n: getattr(owner_items, n) for n in ("OWNER_ONLY_KINDS", "read_policy_value", "check_owner_present")}
+    saved = {n: getattr(owner_items, n) for n in ("OWNER_ONLY_KINDS", "read_policy_value", "check_owner_present",
+                                                  "run_kit_verb")}
     if plant == "silence-always-apply":
         owner_items.OWNER_ONLY_KINDS = ()
         real = saved["read_policy_value"]
@@ -873,6 +910,13 @@ def set_plant(plant):
                                                            if key == "run.on-owner-silence" else real(key, repo))
     elif plant == "push-ignores-presence":
         owner_items.check_owner_present = lambda repo: "no"
+    elif plant == "ask-whole-line":   # the door's line with no separator left to cut at
+        verb = saved["run_kit_verb"]
+
+        def run_uncut_verb(*args, **kw):
+            rc, out, err = verb(*args, **kw)
+            return rc, out.replace(" · ", " - ") if args[1] == "handoff.py" else out, err
+        owner_items.run_kit_verb = run_uncut_verb
     try:
         yield
     finally:
