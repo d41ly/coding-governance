@@ -41,16 +41,16 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 1 unit(s) · node d · opened 2026-12-24 · streams tooling
+**Build status:** INPROGRESS · 1 unit(s) · node d · opened 2026-12-24 · streams tooling
 ids TOOL-dTwinnedHeads-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dTwinnedHeads-1 — the roles catalogue checker joins the brief skeleton's sub-heads with the `brief` read family](spec/2026-12-24-spec-TOOL-dTwinnedHeads-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-24 |
+| [TOOL-dTwinnedHeads-1 — the roles catalogue checker joins the brief skeleton's sub-heads with the `brief` read family](spec/2026-12-24-spec-TOOL-dTwinnedHeads-1.md) | 1 | 2 | INPROGRESS | rev-2 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 1 bound to this build, across 2 record folder(s).
+Records: 3 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -78,6 +78,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-dTwinnedHeads-1-brief.md` |
+| briefs | `2026-12-24-prompt-TOOL-dTwinnedHeads-1-brief.md`, `2026-12-24-prompt-TOOL-dTwinnedHeads-1-2-spec-writer.md` and 1 more under prompts/ |
 | card ref | `refs/gov/builds/dTwinnedHeads/card` |
 <!-- /gen:build-routes -->

@@ -1,11 +1,13 @@
 # TOOL-dTwinnedHeads-1 — the roles catalogue checker joins the brief skeleton's sub-heads with the `brief` read family
 
-**Status:** SPECCED · rev-1 · 2026-12-24 · node d · Tier-2 · base 45493d9c · streams tooling · order 1
+**Status:** INPROGRESS · rev-2 · 2026-12-24 · node d · Tier-2 · base 45493d9c · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-prompt-TOOL-dTwinnedHeads-1-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dTwinnedHeads-1-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dTwinnedHeads-1-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dTwinnedHeads-1-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dTwinnedHeads-1-brief.md](../prompts/2026-12-24-prompt-TOOL-dTwinnedHeads-1-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -144,11 +146,11 @@ there means one of the two engine files was edited or left behind; the help page
 | a scoped bar | no | the row carries no `guard` and no `scope_of` |
 | the docs mode of a push | no | `skills/` is in no `GATE_DOC_PATHS` entry of `.githooks/gate-env.sh`, and only a leg declaring `doc_reads` can be skipped; this row declares none |
 | a reused verdict, cache or lineage | no | the row has no `guard` and no `reads.paths`, so its key takes the fingerprint of the whole tree, which any edit moves; its one class, `base`, only adds to the key |
-| the pass legs after a unit pass | yes, on every diff | the row has no `pass_leg`: `pass_legs.py --report` calls it `unevidenced`, with one recorded red and no row in `ceiling-evidence.txt` |
+| the pass legs after a unit pass | yes, on every diff, as the brief's item 5 allows | the row has no `pass_leg`: `pass_legs.py --report` calls it `unevidenced`, with one recorded red and no row in `ceiling-evidence.txt` |
 
-So no kickoff change lands without R18 running: every bar runs the leg, the push boundary's included. The
-pass legs give no verdict, but leave the red to the bar. The brief says such a skip must not happen, so
-what to do about the pass legs is F1.
+So no kickoff change lands without R18 running: every bar runs the leg, the push boundary's included. That
+is what the brief's item 5 requires, that every bar that can land a change runs it. The same item lets the
+pass legs leave the leg to the bar, since they land nothing and give no verdict. This unit changes neither.
 
 ### The checker of the kit being graded
 
@@ -309,22 +311,14 @@ New arm: tools/roles/render_agents.py · covers AC3 · the call to `check_brief_
 
 ## 8. Open questions
 
-- **F1 — The pass legs do not run `roles catalogue`, so after a pass that edits the kickoff kit alone the
-  red waits for the bar. Is that acceptable?** The brief says such a skip must not happen. No answer
-  changes this unit's diff.
-  - (a) Accept it. The bar gives the verdict and always runs the leg. The leg joins the pass legs by
-    itself once a routine `derive-ceilings.py --write` gives it an evidence row.
-  - (b) Add a second unit to this build that writes that row after a bar and applies it with
-    `pass_legs.py --apply`. A probe on 2026-12-24 gave the leg the brief's measured cost in memory: it is
-    selected and displaces no other leg. The price is about 8 s (PINNED, the brief's run) on every pass, a
-    refresh of this node's other evidence rows, and a move of `tools/gate-legs.json`, which owes a kickoff manifest re-stamp.
-  - Typing `pass_leg` on the row is no option: `pass_legs.py --check` refuses a field it did not derive.
-  - Recommendation: (a). Nothing lands unseen, and (b) is a generated artifact of its own.
-  - Held for the owner: `handoff.py owner-question --kind fork --attended` answers `owner`.
+none
 
 ## 9. Revision log
 
 - rev-1 · 2026-12-24 · initial draft.
+- rev-2 · 2026-12-24 · §4 the pass-leg row and the paragraph after it · §8 · folded the brief's correction of
+  its item 5 in `2026-12-24-prompt-TOOL-dTwinnedHeads-1-brief`: every bar that can land a change must run
+  the leg, and the pass legs may leave it to the bar. F1, which asked that, is closed.
 
 ## 10. Reuse audit
 
