@@ -865,11 +865,15 @@ run_journal_prune() {
 # `owner_items.py decide`, run in the root, decides each owner item the mailbox reads past its own deadline as
 # `run.on-owner-silence` says. Its lines go straight to stdout; a miss or a non-zero exit prints ONE line on
 # stderr and leaves the tick's exit as it was, as the journal prune's does.
+# THE MAIL SENDER (TOOL-dMendedMail-9 S2): the tick holds no session, and the driver refuses a sessionless mail
+# post nobody declared, so each process this tick starts that posts mail is handed GOV_MAIL_SENDER=node and
+# posts as this node: this decision, the waits sweep, the `restarts` raise and the supervisor's launcher. It is
+# never exported here, since a resumed session's launcher would inherit it.
 run_owner_items() {
   local rc
   resolve_runtime_kit owner_items.py || { echo "resume-tick: owner items — not decided · $RK_WHY" >&2; return 0; }
   if [ "$DRY_RUN" = 1 ]; then echo "owner items — would decide · $ROOT (dry-run)"; return 0; fi
-  (cd "$ROOT" && "$RK_PY" "$RK_DIR/owner_items.py" decide </dev/null); rc=$?
+  (cd "$ROOT" && GOV_MAIL_SENDER=node "$RK_PY" "$RK_DIR/owner_items.py" decide </dev/null); rc=$?
   [ "$rc" = 0 ] || echo "resume-tick: owner items — decide exited $rc; the tick's exit is unchanged" >&2
   return 0
 }
@@ -883,7 +887,7 @@ run_waits() {
   local rc
   resolve_runtime_kit waits.py || { echo "resume-tick: waits — not swept · $RK_WHY" >&2; return 0; }
   if [ "$DRY_RUN" = 1 ]; then (cd "$ROOT" && "$RK_PY" "$RK_DIR/waits.py" sweep --dry-run </dev/null); rc=$?
-  else (cd "$ROOT" && "$RK_PY" "$RK_DIR/waits.py" sweep </dev/null); rc=$?; fi
+  else (cd "$ROOT" && GOV_MAIL_SENDER=node "$RK_PY" "$RK_DIR/waits.py" sweep </dev/null); rc=$?; fi
   [ "$rc" = 0 ] || echo "resume-tick: waits — sweep exited $rc; the tick's exit is unchanged" >&2
   return 0
 }
@@ -1058,6 +1062,7 @@ run_supervisor_start() { # slug · pid file · lease scratch file
   {
     printf 'export PATH=%q\n' "$PATH"
     printf 'export RESUME_ATTEMPTS=%q RESUME_TURNS=%q\n' "$RESUME_ATTEMPTS" "$RESUME_TURNS"
+    printf 'export GOV_MAIL_SENDER=node\n'
     printf 'cd %q || exit 2\n' "$ROOT"
     printf '%q %q run %q --epoch %q' "$RK_PY" "$RK_DIR/supervise.py" "$1" "$epoch"
     [ "${#RC_ADOPT[@]}" -eq 0 ] || printf ' %q' "${RC_ADOPT[@]}"
@@ -1093,8 +1098,8 @@ check_supervisor_restarts() { # slug · starts file
   [ "${n:-0}" -gt "$cap" ] || return 0
   echo "supervisor — $1 · stopped: $n restart(s) in an hour"
   TZ=UTC printf -v hour '%(%Y-%m-%dT%H)T' -1
-  (cd "$ROOT" && "$RK_PY" "$RK_DIR/owner_items.py" raise restarts "$1" --option restart withdraw --recommend restart \
-    --key "$1@$hour" </dev/null)
+  (cd "$ROOT" && GOV_MAIL_SENDER=node "$RK_PY" "$RK_DIR/owner_items.py" raise restarts "$1" \
+    --option restart withdraw --recommend restart --key "$1@$hour" </dev/null)
   return 1
 }
 
