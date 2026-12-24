@@ -738,7 +738,6 @@ skills/session-kickoff/manifest-check.test.sh::check_card_unchanged	none	1	a052f
 skills/session-kickoff/manifest-check.test.sh::cli_card	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 skills/session-kickoff/manifest-check.test.sh::cli_cell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 skills/session-kickoff/manifest-check.test.sh::commit_all	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-skills/session-kickoff/manifest-check.test.sh::extract_unrebound_lines	none	1	fc3dd5a5ddb2eecc4968de397da7c3228601ec63	seeded
 skills/session-kickoff/manifest-check.test.sh::head_sha	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 skills/session-kickoff/manifest-check.test.sh::mkrepo	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 skills/session-kickoff/manifest-check.test.sh::print_route_body	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -803,7 +802,6 @@ tools/branch-reconcile/selftest.py::arm_remover.run_spied	none	1	a052fc6b1c3de8f
 tools/branch-reconcile/selftest.py::arm_remover.seed_worktree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/branch-reconcile/selftest.py::arm_write.remove_busy	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/branch-reconcile/selftest.py::arm_write.remove_one_failing	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/branch-reconcile/selftest.py::build_dir	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/branch-reconcile/selftest.py::check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/branch-reconcile/selftest.py::load_module	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/branch-reconcile/selftest.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3294,8 +3292,8 @@ tools/policy/check_policy.py::run_guard_run_policy.write_record	none	1	a052fc6b1
 tools/policy/check_policy.py::run_guard_run_policy.write_staged	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/policy/check_policy.py::run_limit_case.check_case	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/policy/check_policy.py::run_lists_population.run_lists	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
-tools/policy/check_policy.py::run_mirror_landed.check_fresh	none	1	c15b0eade3965ee225b3df980ab530a34f43f10d	seeded
-tools/policy/check_policy.py::run_mirror_landed.check_reader	none	1	c15b0eade3965ee225b3df980ab530a34f43f10d	seeded
+tools/policy/check_policy.py::run_mirror_landed.check_fresh	none	1	a027d758ac64c85a1506d300ee9edb93b462ea3a	seeded
+tools/policy/check_policy.py::run_mirror_landed.check_reader	none	1	a027d758ac64c85a1506d300ee9edb93b462ea3a	seeded
 tools/policy/check_policy.py::run_on_invalid_classes.build_fallback	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/policy/check_policy.py::run_preset_every_key.read_outcome	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/policy/check_policy.py::run_presets_core_only.derive_load_check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -4631,7 +4629,7 @@ tools/runtime/owner_fixture.py::World.write_binding	none	1	2a8455a8a737cd33be660
 tools/runtime/owner_fixture.py::build_world	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/owner_fixture.py::main	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/owner_fixture.py::run_case_question_no_policy.resolve_hidden_kit	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
-tools/runtime/owner_fixture.py::run_case_stopped_cleared.read_over	none	1	ab1459fe99f82f9369f75d8b8fec996765bc08d6	seeded
+tools/runtime/owner_fixture.py::run_case_stopped_cleared.read_over	none	1	e03eb0e3a5f1f358373185caabb7b503eb070366	seeded
 tools/runtime/owner_fixture.py::run_fixture	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/owner_fixture.py::set_plant	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/owner_items.py::build_parser	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
