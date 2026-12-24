@@ -258,5 +258,6 @@ memory/builds/dSummedRow/README.md	bound	1	e424d79c0863b9c7a3fa2fb87a9a1f449471a
 memory/builds/dOwnedPocket/README.md	bound	1	f2236caf4556826f7fb86fa936693bb5442ce288	seeded
 memory/builds/cFencedWalk/README.md	bound	1	31a5a0f7477ed368564e784a9276dabd2d1e27f9	seeded
 memory/builds/dSteadyHold/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
+memory/builds/dMendedMail/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
 memory/builds/dSettledAccounts/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
 memory/builds/dPinnedCorpus/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded

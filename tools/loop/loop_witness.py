@@ -433,12 +433,22 @@ def run_rerun(args):
 
 
 # -------------------------------------------------------------------------------- the plants
+#: the `-c` pairs every fixture git call runs under, so no plant reads the host's git identity
+FIXTURE_GIT_CONFIG = ("-c", "user.name=fx", "-c", "user.email=fx@example.invalid", "-c", "commit.gpgsign=false",
+                      "-c", "core.autocrlf=false")
+
+
 def run_fixture_git(repo, *args):
     """A git command in a fixture repository, under a fixed identity; CalledProcessError on a failure."""
-    return subprocess.run(["git", "-c", "user.name=fx", "-c", "user.email=fx@example.invalid", "-c",
-                           "commit.gpgsign=false", "-c", "core.autocrlf=false", *args], cwd=repo, check=True,
-                          capture_output=True, text=True, encoding="utf-8", errors="replace",
-                          env=read_clean_env()).stdout.strip()
+    return subprocess.run(["git", *FIXTURE_GIT_CONFIG, *args], cwd=repo, check=True, capture_output=True,
+                          text=True, encoding="utf-8", errors="replace", env=read_clean_env()).stdout.strip()
+
+
+def read_fixture_git(repo, *args):
+    """`run_fixture_git` for a command that may fail, a conflicting merge say: `(exit, stdout stripped)`."""
+    p = subprocess.run(["git", *FIXTURE_GIT_CONFIG, *args], cwd=repo, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", env=read_clean_env())
+    return p.returncode, p.stdout.strip()
 
 
 def write_fixture_files(root, files):
