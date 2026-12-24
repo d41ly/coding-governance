@@ -1251,7 +1251,7 @@ for prompt in (lines, ""):
         task = handoff.render_handoff(fx, sys.argv[3], lib.resolve_charter_path(fx),
                                       "gov-spec-writer", keys, "bxFix", "TOOL-bxFix-1", None, {}, None)[2]
         # the fact line of the block (TOOL-dBoundRoles-13) and the fence its content sits in (TOOL-dBoundRoles-38)
-        print("rendered %d" % bool(re.search(r"### brief:prompt\n\n<!-- gov:fact key=record:\S+ class=\w+ -->\n\n```\n"
+        print("rendered %d" % bool(re.search(r"### brief:prompt\n\n<!-- gov:fact key=record:\S+ class=\w+ stale=unchecked -->\n\n```\n"
                                              + re.escape(lines) + r"```\n\n### brief:goal\n", task)))
     except lib.RolesError as e:
         print("refused %d" % str(e).split("\n")[0].startswith("brief:prompt — "))
@@ -1293,7 +1293,7 @@ for up in ("rows.txt", None):
                                   None, {}, None, upstream=up)[2]
     block = task.split("### upstream:rows\n\n", 1)[1] if "### upstream:rows\n\n" in task else ""
     # past the fact line of the block (TOOL-dBoundRoles-13) and the opening line of its fence (TOOL-dBoundRoles-38)
-    block = re.sub(r"\A<!-- gov:fact key=record:\S+ class=\w+ -->\n\n```\n", "", block)
+    block = re.sub(r"\A<!-- gov:fact key=record:\S+ class=\w+(?: stale=unchecked)? -->\n\n```\n", "", block)
     if up:
         print("rendered %d" % (block.startswith(rows) and all(w in block for w in ("## Upstream", "used", "bypassed", "not-applicable"))))
     else:
@@ -1464,7 +1464,7 @@ got = plant(schema, lambda t: re.sub(r"\[\[field\]\]\r?\nkey = \"never\"\r?\n(?:
 roles = len(list((kit / "agents").glob("*.agent.md")))
 # the repository-row schema names the same field, one line more (TOOL-dBoundRoles-20)
 row = [g for g in got if "role-row-schema.toml" in g]
-got = [g for g in got if g not in row]
+got = [g for g in got if g not in row and ": R2 " in g]   # and not the loop matrix, which a broken schema leaves unread: one R5
 print("schema %d" % int(roles > 0 and len(row) == 1 and len(got) == roles
                         and all("unknown front-matter key " + chr(39) + "never" + chr(39) in g for g in got)))
 ' "$FX" "$FX/$KREL" 2>&1)
@@ -2462,7 +2462,7 @@ kit = pathlib.Path(sys.argv[1]); src = (kit / "handoff.py").read_text(encoding="
 anchor = "    if declaration is not None:\n        # TOOL-dBoundRoles-3 S2"
 bar = chr(96)
 assert src.count(anchor) == 1
-flip = src.replace(anchor, "    blocks += [(\"role\", \"### framing:job\\n\\n%s\", None), (\"added\", \"### framing:added\\n\\n%s\", None)]\n%s"
+flip = src.replace(anchor, "    blocks += [(\"role\", \"### framing:job\\n\\n%s\", None), (\"population\", \"### framing:population\\n\\n%s\", None)]\n%s"
                    % (bar * 3, bar * 5, anchor), 1)
 (kit / "handoff_a38f.py").write_text(flip, encoding="utf-8", newline="\n")
 (kit / "handoff_a38e.py").write_text(flip.replace("import roles_lib as lib", "import roles_lib as lib\nlib.check_block_fences = lambda section, extents: []", 1),
@@ -3559,7 +3559,7 @@ spec, card = sys.argv[2], sys.argv[3]
 line = ("Handed by reference, not copied: read %s whole before you act on it; the fact key above names the blob it was "
         "cut at." % spec)
 block = task.split("\n### input:spec\n\n", 1)[-1].split("\n")
-print("ref %d" % (bool(re.fullmatch(r"<!-- gov:fact key=record:%s@[0-9a-f]{12} class=claimed -->" % re.escape(spec), block[0]))
+print("ref %d" % (bool(re.fullmatch(r"<!-- gov:fact key=record:%s@[0-9a-f]{12} class=claimed stale=unchecked -->" % re.escape(spec), block[0]))
                   and block[1:5] == ["", "```", line, "```"] and "The spec line one." not in task.split("\n")))
 route = task.split("\n### card:route\n\n", 1)[-1].split("\n")[0]
 print("card %d" % ("\n## Card\n" not in task and "record:card/" not in task and "record:%s@" % card not in task
@@ -3853,8 +3853,8 @@ write_fixture_policy '[budgets]' 'enforce = "warn"' || _rc55=2
    || _rc55=2
 A55R="$FX/$FXK/agents/gov-spec-writer.agent.md"; cp "$A55R" "$TMP_ROOT/a55-role"
 _b55=$(git -C "$FX" rev-parse origin/main 2>/dev/null); _b55=${_b55:0:8}
-# 64 body lines of 64 bytes, 4096 bytes in all: past the budget whatever the fixture's charter excerpt measures
-for _l in $(seq 64); do printf '%s\n' 'A body line the source grew by since the compare base, past budget.'; done >> "$A55R"
+# as many body lines as the role's own budget holds: past it whatever the fixture's charter excerpt measures
+for _l in $(seq $(( $(sed -n 's/^budget: \([0-9]*\).*/\1/p' "$A55R") / 64 + 1 ))); do printf '%s\n' 'A body line the source grew by since the compare base, past budget.'; done >> "$A55R"
 (cd "$FX" && "$PY" -B "$FXK/check_roles.py" > "$TMP_ROOT/a55.out" 2>&1); rc=$?
 A55=$(grep -F ': R5 ' "$TMP_ROOT/a55.out" | tr -d '\r')
 check_arm "arm 55 AC8 a role over its budget whose source grew since the base is one R5 defect naming it, its growth and the base" \
@@ -3881,7 +3881,7 @@ role, receipt = kit / "agents/gov-spec-writer.agent.md", fx / ".governance/insta
 rel, home = role.relative_to(fx).as_posix(), kit.relative_to(fx).as_posix()
 clean, source = saved.read_bytes().replace(b"\r\n", b"\n"), receipt.read_bytes()  # one ending, whatever the checkout wrote
 line = b"A body line the source grew by since the compare base.\n"
-grown, low = clean + line * 80, re.sub(rb"(?m)^budget: [0-9]+", b"budget: 0000000100", clean)
+grown, low = clean + line * (int(re.search(rb"(?m)^budget: ([0-9]+)", clean)[1]) // len(line) + 1), re.sub(rb"(?m)^budget: [0-9]+", b"budget: 0000000100", clean)
 def git(*args):
     return subprocess.run(["git", "-C", str(fx), "-c", "user.name=fx", "-c", "user.email=fx@fx", *args], check=True,
                           capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.strip()
@@ -3918,7 +3918,7 @@ def restore_base():
     git("reset", "-q", "--mixed", tip)
     git("update-ref", "refs/remotes/origin/main", tip)
 grade("crlf", render_crlf(low), source)
-grade("body-key", clean + b"budget: " + b"x" * 4096 + b"\n", source, defect="grew from")
+grade("body-key", clean + b"budget: " + b"x" * (len(grown) - len(clean)) + b"\n", source, defect="grew from")
 kept = "kit-owned source, its bytes the ones .governance/install.json records"
 grade("update", grown, render_receipt(grown), kept)
 grade("update-crlf", render_crlf(grown), render_receipt(grown), kept)
@@ -4008,6 +4008,7 @@ for home in ("loop", "playbook", "memory-tree", "lib"):
     shutil.copytree(source.parent / home, tools / home, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
 (fx / guide).mkdir(parents=True, exist_ok=True)
 shutil.copyfile(repo / guide / guide_name, fx / guide / guide_name)
+shutil.copyfile(repo / ".memory-tree.conf", fx / ".memory-tree.conf")   # the resolver reads its FAMILIES
 git("add", "-A")
 git("commit", "-q", "--no-verify", "-m", "the whole kits and the build method")
 rc, got, notes, out = grade("R3")
@@ -4375,7 +4376,8 @@ if [ -z "$A60K" ]; then
 else
 build_fixture; _rc60=$?
 A60M="$FX/codebase-map"; [[ $FXK == */* ]] && A60M="$FX/${FXK%/*}/codebase-map"
-mkdir -p "$A60M" "$FX/$MR/builds/tFix/spec" "$FX/$MR/builds/tFix/prompts" && cp "$A60K"/*.py "$A60M/" || _rc60=2
+mkdir -p "$A60M" "$FX/$MR/builds/tFix/spec" "$FX/$MR/builds/tFix/prompts" && cp "$A60K"/*.py "$A60M/" \
+   && cp "$MT_SRC"/*.py "${A60M%/*}/memory-tree/" || _rc60=2
 A60=$("$PY" -B -c 'import os, pathlib, shutil, subprocess, sys
 fx, kit, cm = (pathlib.Path(p).resolve() for p in sys.argv[1:4])
 mr = sys.argv[4]
