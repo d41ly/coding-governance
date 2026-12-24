@@ -44,13 +44,13 @@ The same record's M1 and M2 found no bar check runs the program, and a rollback 
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 1 unit(s) · node d · opened 2026-12-24 · streams tooling
+**Build status:** CLOSED · 1 unit(s) · node d · opened 2026-12-24 · streams tooling
 ids TOOL-dKeyedImage-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dKeyedImage-1 — a counted pin's `-2` step writes, restores and stages its before-image under its own id](spec/2026-12-24-spec-TOOL-dKeyedImage-1.md) | 1 | 2 | INPROGRESS | rev-2 | 2026-12-24 |
+| [TOOL-dKeyedImage-1 — a counted pin's `-2` step writes, restores and stages its before-image under its own id](spec/2026-12-24-spec-TOOL-dKeyedImage-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-24 |
 <!-- /gen:build-units -->
 
 Records: 12 bound to this build, across 3 record folder(s).

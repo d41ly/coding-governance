@@ -1,6 +1,6 @@
 # TOOL-dKeyedImage-1 — a counted pin's `-2` step writes, restores and stages its before-image under its own id
 
-**Status:** INPROGRESS · rev-2 · 2026-12-24 · node d · Tier-2 · base 8674b893 · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-24 · node d · Tier-2 · base 8674b893 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
