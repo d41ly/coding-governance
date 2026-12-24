@@ -1,6 +1,6 @@
 # TOOL-aBusyIdler-3 — a wake renews its own aged claim last, where every other check passed
 
-**Status:** WONTDO · rev-2 · 2026-12-24 · node a · Tier-2 · base c98353bda3 · streams tooling · order 2
+**Status:** WONTDO · rev-3 · 2026-12-24 · node a · Tier-2 · base c98353bda3 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
@@ -256,7 +256,7 @@ wake" is `unattended.sh --wake <slug> --keepalive-id k1`.
   `tools/unattended/SKILL.template.md` nor `tools/unattended/PROTOCOL.template.md`.
   Red when: the guide is not rendered again, or a page still says that a due claim is `FULL`.
 - **AC7** — When one aged tick is run on the scratch repository with the driver at `c98353bda3`, as the
-  wake, `--resume` and `--audit`, and one with the new driver, `verb_times.py` over each `driver.log`
+  wake, `--resume` and `--audit`, and one with the new driver, `2026-12-23-build-TOOL-aBusyIdler-1-verb-times.py` over each `driver.log`
   shows three calls before and one after, and a smaller total after.
   Red when: the new tick still needs the pair, or costs as much as it.
   figure: DERIVED at the observation, from the two logs of one sitting.
@@ -296,6 +296,7 @@ is slow, so its run is owed until the owner types `slow suites:`.
 
 - rev-1 · 2026-12-24 · initial draft.
 - rev-2 · 2026-12-24 · S1 to S5 · retired unbuilt. TOOL-aPunctualDriver-1 had already built the same renewal, last in `print_wake`, on `branch/fix-driver-ceaa6d`, and it answers TOOL-aCountedHours-8, so this header closes no ask.
+- rev-3 · 2026-12-24 · AC7 · the timing instrument's file is renamed to the dated form; nothing else moves.
 
 ## 10. Reuse audit
 

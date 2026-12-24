@@ -1,6 +1,6 @@
 # TOOL-aBusyIdler-4 — the first-commit reader starts its rename walk at the commits that add the path, not at HEAD
 
-**Status:** OPEN · rev-2 · 2026-12-24 · node a · Tier-1 · base c98353bda3 · streams tooling · order 3 · ratified 2026-12-24
+**Status:** OPEN · rev-3 · 2026-12-24 · node a · Tier-1 · base c98353bda3 · streams tooling · order 3 · ratified 2026-12-24
 
 <!-- gen:spec-records -->
 
@@ -144,7 +144,7 @@ The two modes per record cover all three. `tenancy` reads a live `RUN.md` as the
 
 The driver's own figure is a median `--dispatch` of 55.2 s over 141 calls (PINNED 2026-12-24) of
 `dFurnishedOrders`, with a ninetieth percentile of 105.8 s. It comes from
-`memory/builds/aBusyIdler/build/verb_times.py` over `.git/runlog/driver.log`. A saving of a few seconds is inside that spread. So the unit's ledger reports
+`memory/builds/aBusyIdler/build/2026-12-23-build-TOOL-aBusyIdler-1-verb-times.py` over `.git/runlog/driver.log`. A saving of a few seconds is inside that spread. So the unit's ledger reports
 the same median for the first run after landing, and no criterion grades it.
 
 ### Rollout
@@ -231,6 +231,7 @@ checks the speed after this unit lands.
   S1, S3, AC1 to AC4, the code block, the table and the figures follow it. S2 is gone: the `tenancy` read
   needs the oldest touch, which may be a merge. The ledger row and the two recall legs it brought are gone
   too, because the change keeps the count of code lines.
+- rev-3 · 2026-12-24 · section 4 · the timing instrument's file is renamed to the dated form; nothing else moves.
 
 ## 9. Reuse audit
 

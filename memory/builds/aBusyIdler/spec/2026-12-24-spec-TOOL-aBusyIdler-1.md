@@ -1,14 +1,14 @@
 # TOOL-aBusyIdler-1 — the remaining specs are compared with one commit, and a satisfied unit closes in a records commit
 
-**Status:** OPEN · rev-1 · 2026-12-24 · node a · Tier-2 · base c98353bda3 · streams tooling · order 1
+**Status:** OPEN · rev-2 · 2026-12-24 · node a · Tier-2 · base c98353bda3 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-aBusyIdler-1-research-triage.md](../build/2026-12-23-build-TOOL-aBusyIdler-1-research-triage.md) | research | — |
+| [2026-12-23-build-TOOL-aBusyIdler-1-verb-times.py](../build/2026-12-23-build-TOOL-aBusyIdler-1-verb-times.py) | research | — |
 | [2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md](../build/2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md) | research | TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 |
-| [verb_times.py](../build/verb_times.py) | research | — |
 | [2026-12-23-prompt-TOOL-aBusyIdler-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aBusyIdler-1-2-researcher.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-1-2-researcher.md) | log | — |
 | [2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md) | research | TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 |
@@ -147,7 +147,7 @@ The history legs and check 23 were not run there, because this role may run no s
 ### Measurement
 
 The before figures are two units of `dFurnishedOrders` that changed no code. The instrument is
-`memory/builds/aBusyIdler/build/verb_times.py` over `driver.log`, the run log of the main checkout, called
+`memory/builds/aBusyIdler/build/2026-12-23-build-TOOL-aBusyIdler-1-verb-times.py` over `driver.log`, the run log of the main checkout, called
 with `--slug dFurnishedOrders --since 2026-12-23 --by unit`. The elapsed time runs from the start of the
 `--dispatch` call in that log to the commit time of the unit's merge in `git log`.
 
@@ -254,7 +254,7 @@ ledger. Every case starts again from a fresh fixture.
 - **AC8** — When the first unit's spec consumes from the second, which is INPROGRESS, `--check-commit`, `next:`
   and the three checks of AC6 answer as they do without the edge. The ledger of this unit records that no check stops it.
   Red when: a check does refuse it, so the last sentence of the rule is false and is corrected.
-- **AC9** — When `verb_times.py` runs with `--by unit` over the fixture's own `driver.log`
+- **AC9** — When `2026-12-23-build-TOOL-aBusyIdler-1-verb-times.py` runs with `--by unit` over the fixture's own `driver.log`
   after AC4, it prints no `--dispatch` row and no `--brief` row for the unit. So the driver time that was
   8.0 and 16.1 minutes in section 4 is 0. The ledger also records the seconds of the close's one
   `--check-commit` row.
@@ -277,6 +277,7 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-24 · initial draft.
+- rev-2 · 2026-12-24 · AC9 · the timing instrument's file is renamed to the dated form; nothing else moves.
 
 ## 10. Reuse audit
 

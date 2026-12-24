@@ -58,14 +58,14 @@ ids TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aBusyIdler-1 — the remaining specs are compared with one commit, and a satisfied unit closes in a records commit](spec/2026-12-24-spec-TOOL-aBusyIdler-1.md) | 1 | 2 | OPEN | rev-1 | 2026-12-24 |
-| [TOOL-aBusyIdler-3 — a wake renews its own aged claim last, where every other check passed](spec/2026-12-24-spec-TOOL-aBusyIdler-3.md) | 2 | 2 | WONTDO | rev-2 | 2026-12-24 |
-| [TOOL-aBusyIdler-4 — the first-commit reader starts its rename walk at the commits that add the path, not at HEAD](spec/2026-12-24-spec-TOOL-aBusyIdler-4.md) | 3 | 1 | OPEN | rev-2 | 2026-12-24 |
+| [TOOL-aBusyIdler-1 — the remaining specs are compared with one commit, and a satisfied unit closes in a records commit](spec/2026-12-24-spec-TOOL-aBusyIdler-1.md) | 1 | 2 | OPEN | rev-2 | 2026-12-24 |
+| [TOOL-aBusyIdler-3 — a wake renews its own aged claim last, where every other check passed](spec/2026-12-24-spec-TOOL-aBusyIdler-3.md) | 2 | 2 | WONTDO | rev-3 | 2026-12-24 |
+| [TOOL-aBusyIdler-4 — the first-commit reader starts its rename walk at the commits that add the path, not at HEAD](spec/2026-12-24-spec-TOOL-aBusyIdler-4.md) | 3 | 1 | OPEN | rev-3 | 2026-12-24 |
 | [TOOL-aBusyIdler-2 — the policy reader keeps each successful read for the life of its process](spec/2026-12-24-spec-TOOL-aBusyIdler-2.md) | 4 | 1 | CLOSED | rev-3 | 2026-12-24 |
 | [TOOL-aBusyIdler-5 — retired: sibling pass trees are not merged under one run of the hooks](spec/2026-12-24-spec-TOOL-aBusyIdler-5.md) | 5 | 1 | WONTDO | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 32 bound to this build, across 3 record folder(s).
+Records: 33 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -98,7 +98,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-24-prompt-TOOL-aBusyIdler-5-2-spec-writer.md`, `2026-12-24-prompt-TOOL-aBusyIdler-5-1-prompt-writer.md` and 21 more under prompts/ |
-| widen | `2026-12-24-build-TOOL-aBusyIdler-2-widen-2.md`, `2026-12-24-build-TOOL-aBusyIdler-2-widen-1.md` |
+| widen | `2026-12-24-build-TOOL-aBusyIdler-2-widen-3.md`, `2026-12-24-build-TOOL-aBusyIdler-2-widen-2.md` and 1 more under build/ |
 | research | `2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md`, `2026-12-23-build-TOOL-aBusyIdler-5-research-merges-and-load.md` and 4 more under build/ |
 | logs | `2026-12-24-build-TOOL-aBusyIdler-2-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aBusyIdler/card` |

@@ -2,7 +2,7 @@
 # **Caused-by:** TOOL-aBusyIdler-1
 """Per-verb wall times from .git/runlog/driver.log: the before and after figures of aBusyIdler.
 
-    python verb_times.py <driver.log> [--slug S] [--since ISO] [--until ISO] [--by day|unit|rc]
+    python 2026-12-23-build-TOOL-aBusyIdler-1-verb-times.py <driver.log> [--slug S] [--since ISO] [--until ISO] [--by day|unit|rc]
 
 Times are local. A call with no `ev=end` row was killed or still runs: it is counted, never timed.
 """
