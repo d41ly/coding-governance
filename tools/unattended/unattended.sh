@@ -12462,7 +12462,7 @@ derive_review_signals() { # slug · stage -> sets _rs_why _rs_tier2 _rs_anchor; 
 # WHAT IT DOES NOT SEE: a unit with no spec, a spec that leaves the file undeclared or declares a directory above
 # it, and a key named outside the Scope section. A dotted word that is no key may be named.
 print_owner_writes() { # slug
-  local _ow_file=".governance/policy.toml" _ow_specs _ow_live="" _ow_late="" _ow_kept="" _ow_out _ow_p _ow_k _ow_n _ow_kind="live spec(s)"
+  local _ow_file=".governance/policy.toml" _ow_specs _ow_live="" _ow_late="" _ow_kept="" _ow_out _ow_l _ow_p _ow_k _ow_n _ow_kind="live spec(s)"
   local -A _ow_keys=()
   _ow_specs=$(git ls-files "$M/builds/$1/spec/*.md" 2>/dev/null | drop_working_specs)
   if ! load_spec_facts $_ow_specs 2>/dev/null; then
@@ -12480,16 +12480,16 @@ print_owner_writes() { # slug
       echo "unattended: preflight — owner-only writes: unreadable: ${_ow_out##*$'\n'}"
       return 0
     fi
-    while IFS=$'\t' read -r _ow_p _ow_k; do
-      case "$_ow_k" in *"\`$_ow_file\`"*) _ow_kept="$_ow_kept $_ow_p" ;; esac
+    while IFS= read -r _ow_l; do
+      case "${_ow_l#*$'\t'}" in *"\`$_ow_file\`"*) _ow_kept="$_ow_kept ${_ow_l%%$'\t'*}" ;; esac
     done <<<"$_ow_out"
   fi
   if [ -z "$_ow_kept" ]; then
     echo "unattended: preflight — owner-only writes: none of $_ow_n $_ow_kind declares $_ow_file"
     return 0
   fi
-  while IFS=$'\t' read -r _ow_p _ow_k; do
-    [ -z "$_ow_p" ] || _ow_keys[$_ow_p]="${_ow_keys[$_ow_p]:-} $_ow_k"
+  while IFS= read -r _ow_l; do
+    _ow_p=${_ow_l%%$'\t'*}; [ -z "$_ow_p" ] || _ow_keys[$_ow_p]="${_ow_keys[$_ow_p]:-} ${_ow_l#*$'\t'}"
   done < <(awk '
     { sub(/\r$/, "") }
     FNR == 1 { inside = 0 }
