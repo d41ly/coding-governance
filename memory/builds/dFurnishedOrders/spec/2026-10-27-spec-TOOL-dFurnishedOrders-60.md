@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-60 — the eighth spec audit's 24 minors: the deploy keys no boundary reads yet refused by shape at the one load, and the other 23 observed as units 47 to 57 left them
 
-**Status:** DEFERRED · rev-3 · 2026-12-23 · node d · Tier-2 · base dee9e867 · streams tooling · order 32 · advances TOOL-dFurnishedOrders-21
+**Status:** INPROGRESS · rev-3 · 2026-12-24 · node d · Tier-2 · base dee9e867 · streams tooling · order 32 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
