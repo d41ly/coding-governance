@@ -2363,6 +2363,11 @@
       "file": "tools/playbook/core.py"
     },
     {
+      "id": "arm_kit_copies",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
       "id": "arm_landing",
       "kind": "function",
       "file": "tools/branch-reconcile/selftest.py"
@@ -20396,6 +20401,11 @@
       "id": "derive_read_paths",
       "kind": "function",
       "file": "tools/runlog/extract.py"
+    },
+    {
+      "id": "derive_reader_modules",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
     },
     {
       "id": "derive_readme_cause",
@@ -53723,6 +53733,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "run_kit_copies",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
       "id": "run_kit_tool",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
@@ -59211,6 +59226,11 @@
       "id": "scan_stand_in_declarations",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "scan_statements",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
     },
     {
       "id": "scan_static_names",

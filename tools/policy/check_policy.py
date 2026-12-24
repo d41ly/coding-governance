@@ -200,7 +200,9 @@ that kit's `check-review-join.js`, which holds rule 5, over a case holding a ref
 THE SIZE CAPS (TOOL-dGroundRules-9) add two arms and three kinds of case. `arm_limits_readers` reds a
 tracked code file outside this kit, the memory root, `help/` and the self-tests that reads the
 template-size limits file on a line that is not a comment or a docstring, or names `LIMITS_NAME`,
-the second row of `arm_single_reader` (TOOL-dGroundRules-21 S20, S29); `arm_cap_census` joins
+the second row of `arm_single_reader` (TOOL-dGroundRules-21 S20, S29); `arm_kit_copies` reds a
+statement of that code or of a self-test naming the reader and some, not all, of the modules it
+imports (TOOL-dFullSatchel-2); `arm_cap_census` joins
 `caps.toml` to the tree both ways, announcing a row whose enforcer does not ship or whose kit is not
 installed (TOOL-dGroundRules-17). `budgets-pinned-outside`, `budgets-pinned-exempt`,
 `budgets-pinned-unknown` and `budgets-family-value` are plant cases of `arm_schema`. The other named
@@ -306,6 +308,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tokenize
 import tomllib
 import unittest.mock
 from collections import namedtuple
@@ -1278,13 +1281,14 @@ def derive_docstring_lines(text):
     return out
 
 
-def derive_code_files(repo, kit):
+def derive_code_files(repo, kit, tests=False):
     """The tracked code files, CODE_PATHSPECS, outside this kit's directory, the memory root and
-    `help/`, and not a self-test by READER_SKIPPED: the population both size-cap arms read."""
+    `help/`, and not a self-test by READER_SKIPPED: the population both size-cap arms read. With
+    `tests` the self-tests too, where most copies of this kit live (TOOL-dFullSatchel-2)."""
     skip = tuple(p for p in ((policy.run_git(kit, "rev-parse", "--show-prefix") or "").strip(),
                              read_memory_root(repo) + "/", "help/") if p)
     return [f for f in (policy.run_git(repo, "ls-files", "-z", "--", *CODE_PATHSPECS) or "").split("\0")
-            if f and not f.startswith(skip) and not READER_SKIPPED.search(f)]
+            if f and not f.startswith(skip) and (tests or not READER_SKIPPED.search(f))]
 
 
 # A READ of a file, never a mention (TOOL-dGroundRules-21 S18): a call or command that opens it,
@@ -1316,6 +1320,81 @@ def arm_single_reader(repo, path, reader_dir, const=""):
             out.append((f, f"reads {name} at line {', '.join(hits)}; its one reader is in {prefix or 'this kit'}, "
                            "so ask that reader rather than reading the file"))
     return len(files), f"{len(files)} tracked code file(s) outside {prefix or 'the kit'}, the memory root, help/ and the self-tests", out
+
+
+def derive_reader_modules(reader):
+    """The file names of the modules `reader` imports from its own directory, sorted: every import
+    statement of the file, one inside a function included, whose `<name>.py` sits beside it."""
+    reader = Path(reader)
+    names = set()
+    for node in ast.walk(ast.parse(reader.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Import):
+            names.update(a.name.split(".")[0] for a in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            names.add(node.module.split(".")[0])
+    return sorted(f"{n}.py" for n in names if n != reader.stem and reader.with_name(f"{n}.py").is_file())
+
+
+def scan_statements(path, text):
+    """-> (first line, text) per statement of the file `path` names. A Python file's is one logical
+    line, its comments left out, and one of string tokens alone, a docstring, is none. In any other
+    file, and in a Python file that does not tokenize, it is one line with each line a trailing
+    backslash continues it onto, and a COMMENT_LEADS line where no statement is open is none."""
+    out, held = [], []
+    if path.endswith(".py"):
+        try:
+            for tok in tokenize.generate_tokens(io.StringIO(text).readline):
+                if tok.type in (tokenize.NEWLINE, tokenize.ENDMARKER):
+                    if any(t.type != tokenize.STRING for t in held):
+                        out.append((held[0].start[0], " ".join(t.string for t in held)))
+                    held = []
+                elif tok.type not in (tokenize.COMMENT, tokenize.NL, tokenize.INDENT, tokenize.DEDENT):
+                    held.append(tok)
+            return out
+        except (tokenize.TokenError, SyntaxError):
+            out, held = [], []
+    lines = text.splitlines()
+    for n, line in enumerate(lines, 1):
+        if not held and line.lstrip().startswith(COMMENT_LEADS):
+            continue
+        held.append(line)
+        if not line.endswith("\\") or n == len(lines):
+            out.append((n - len(held) + 1, "\n".join(held)))
+            held = []
+    return out
+
+
+def arm_kit_copies(repo, kit, reader=policy.__file__):
+    """Each statement of the tracked code outside `kit`, self-tests included, that names the reader
+    and at least one, not all, of the modules `derive_reader_modules` answers for it: a typed copy of
+    this kit that leaves a module behind, whose reader refuses every committed policy file
+    (TOOL-dFullSatchel-2). One finding per statement, keyed `<file>:<line>`. A reader importing fewer
+    than two modules is the one finding and the population the reader itself, since no list can then name
+    some and not all and `run_arm` adds a finding to a population of 0.
+
+    WHAT IT DOES NOT SEE: a list naming no module, a list split over several statements, a list of
+    names without `.py`, a JavaScript or shell array over several lines, and a shell list whose
+    trailing comment names the module it leaves out."""
+    name, modules = Path(reader).name, derive_reader_modules(reader)
+    if len(modules) < 2:
+        return 1, f"1 reader, {name}, its imports read and no tracked code graded", [
+            (Path(reader).as_posix(), f"imports {len(modules)} module(s) beside it, and this arm needs two: a list naming one names all")]
+    shapes = {n: re.compile(rf"(?<![\w.-]){re.escape(n)}(?![\w-])") for n in (name, *modules)}
+    files = derive_code_files(repo, kit, tests=True)
+    out = []
+    for f in files:
+        text = policy.read_text_or_none(Path(repo, f))
+        if text is None or name not in text:
+            continue
+        for line, statement in scan_statements(f, text):
+            held = [m for m in modules if shapes[m].search(statement)]
+            if held and len(held) < len(modules) and shapes[name].search(statement):
+                out.append((f"{f}:{line}", f"names {name} and {' and '.join(held)} without "
+                            f"{' and '.join(m for m in modules if m not in held)}, which {name} imports too; copy the "
+                            "kit's *.py and *.toml by pattern, or name every module"))
+    prefix = (policy.run_git(kit, "rev-parse", "--show-prefix") or "").strip()
+    return len(files), (f"{len(files)} tracked code file(s), self-tests included, outside {prefix or 'the kit'}, "
+                        "the memory root and help/"), out
 
 
 RECEIPT_REL, REGISTRY_REL = policy.RECEIPT_REL, policy.REGISTRY_REL  # the census tree is the core module's (TOOL-dGroundRules-76)
@@ -1517,6 +1596,7 @@ ARMS = [
         why="every DESIGN_* key blank, as in every adopter, or the list withheld from installs, is legal"),
     Arm("arm_limits_readers", lambda repo, kit: arm_single_reader(repo, budgets.LIMITS_NAME, kit, "LIMITS_NAME"),
         empty="announce", why="a tree with no tracked code is legal"),
+    Arm("arm_kit_copies", arm_kit_copies, empty="announce", why="a tree with no tracked code is legal"),
     Arm("arm_cap_census", arm_cap_census, empty="finding", why="the census ships in the kit, so it always has rows"),
     Arm("arm_presets", arm_presets, empty="finding", why="the presets ship in the kit, so the store always holds them"),
     Arm("arm_purposes", arm_purposes, empty="finding",
@@ -3065,6 +3145,66 @@ def run_reader_refusals(name):
         checks.append((name, "the fixture's git", False, f"git exited {exc.returncode}: {(exc.stderr or '').strip()}"))
     finally:
         remove_repo(t)
+    return print_checks(name, checks)
+
+
+# `kit-copies`' tracked files, name -> text: the short lists, each red at its second line, then the
+# lists, copies and mentions that must stay green (TOOL-dFullSatchel-2).
+SHORT_COPIES = {
+    "copies/two-lines.test.sh": '#!/usr/bin/env bash\ncp "$KIT/policy.py" \\\n   "$KIT/budgets.py" "$T/"\n',
+    "copies/tuple.py": '"""The files a fixture copies."""\nFILES = (\n    "policy.py",\n    "budgets.py",  # and not presets.py\n'
+                       '    "catalogue.toml",\n)\n',
+}
+WHOLE_COPIES = {
+    "copies/both.test.sh": 'cp "$KIT/policy.py" "$KIT/budgets.py" \\\n   "$KIT/presets.py" "$T/"\n',
+    "copies/neither.test.sh": 'cp "$KIT/policy.py" "$KIT/catalogue.toml" "$T/"\n',
+    "copies/pattern.test.sh": 'cp "$KIT"/*.py "$KIT"/*.toml "$T/"\ntest -f "$T/policy.py"\n',
+    "copies/comment.test.sh": '# policy.py reads budgets.py\ntrue\n',
+    "copies/docstring.py": '"""policy.py reads budgets.py."""\nREAD = True\n',
+    "copies/part-of-a-name.test.sh": 'cp "$KIT/check_policy.py" "$KIT/budgets.py" "$T/"\n',
+}
+
+
+def run_kit_copies(name):
+    """`kit-copies` (TOOL-dFullSatchel-2): `arm_kit_copies` over a repository tracking SHORT_COPIES and
+    WHOLE_COPIES names each short list by its file, its first line and the module it leaves out, and
+    no other file; with the short lists untracked it finds nothing over the files still tracked; and
+    handed a reader importing one module beside it, it prints one finding naming that reader and the
+    count."""
+    checks, repo = [], None
+    try:
+        repo, kit = build_repo(policy.load_catalogue(KIT))
+        (repo / "copies").mkdir()
+        for rel, text in {**SHORT_COPIES, **WHOLE_COPIES}.items():
+            (repo / rel).write_text(text, encoding="utf-8", newline="\n")
+        run_fixture_git(repo, "add", "--", "copies")
+        verdict, findings = run_arm(ARM["arm_kit_copies"], repo, kit)
+        for rel in SHORT_COPIES:
+            said = [f"{k}: {w}" for k, w in findings if k.startswith(rel + ":")]
+            checks.append(("a short list", f"one finding at {rel}:2 naming presets.py",
+                           len(said) == 1 and said[0].startswith(f"{rel}:2: ") and "without presets.py" in said[0],
+                           "; ".join(said) or f"no finding · {verdict}"))
+        for rel in WHOLE_COPIES:
+            said = [f"{k}: {w}" for k, w in findings if k.startswith(rel + ":")]
+            checks.append(("a control", f"no finding at {rel}", not said, "; ".join(said) or "no finding"))
+        run_fixture_git(repo, "rm", "-q", "--cached", "--", *SHORT_COPIES)
+        verdict, findings = run_arm(ARM["arm_kit_copies"], repo, kit)
+        left = f"0 finding(s) · {len(WHOLE_COPIES) + 1} tracked code file(s)"  # the controls and build_repo's consumer
+        checks.append(("the short lists untracked", left, not findings and verdict.startswith(left),
+                       "; ".join(f"{k}: {w}" for k, w in findings) or verdict))
+        lone = repo / "lone" / "policy.py"
+        lone.parent.mkdir()
+        lone.write_text("import json\n\n\ndef read():\n    import budgets\n    return json, budgets\n", encoding="utf-8", newline="\n")
+        lone.with_name("budgets.py").write_text("CAPS = {}\n", encoding="utf-8", newline="\n")
+        verdict, findings = run_arm(ARM["arm_kit_copies"]._replace(run=lambda r, k: arm_kit_copies(r, k, lone)), repo, kit)
+        checks.append(("a reader importing one module", "one finding naming the reader and the count",
+                       len(findings) == 1 and findings[0][0] == lone.as_posix() and "imports 1 module(s)" in findings[0][1]
+                       and verdict.startswith("1 finding(s) · "), "; ".join(f"{k}: {w}" for k, w in findings) or verdict))
+    except subprocess.CalledProcessError as exc:
+        checks.append((name, "the fixture's git", False, f"git exited {exc.returncode}: {(exc.stderr or '').strip()}"))
+    finally:
+        if repo is not None:
+            remove_repo(repo)
     return print_checks(name, checks)
 
 
@@ -7900,6 +8040,7 @@ CASES = [
     ("mirror-hand-edited", ARM["arm_mirror_parity"], seed_mirror_hand_edited),
     ("mirror-absent", ARM["arm_mirror_parity"], seed_mirror_absent),
     ("mirror-direct-reader", ARM["arm_mirror_readers"], seed_mirror_direct_reader),
+    ("kit-copies", None, run_kit_copies),  # an outcome case: typed copies of this kit, short and whole (TOOL-dFullSatchel-2)
     ("mirror-worktree-loosened", None, run_mirror_landed),  # outcome cases: the helper over a landed L
     ("mirror-stale-last-valid", None, run_mirror_landed),
     ("mirror-stale-refuse", None, run_mirror_landed),
