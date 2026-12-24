@@ -3,6 +3,10 @@
 **Serves:** research TOOL-dTwinnedHeads-1
 **Caused-by:** TOOL-dTwinnedHeads-1
 
+## The prompt
+
+> Add a check that the sub-heads of a build brief and the roles kit's `brief` read family agree […] It is a shipped kit edit, so Tier-2: spec by gov-spec-writer, build by gov-builder. […] Merge and push only on the owner's explicit ask.
+
 ## The brief
 
 ### Goal

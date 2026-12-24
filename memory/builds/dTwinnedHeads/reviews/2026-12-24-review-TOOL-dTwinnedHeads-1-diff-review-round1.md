@@ -61,9 +61,9 @@ No lens or skeptic batch died and no finding is outstanding, so this run is comp
 - `tools/roles/render_agents.py@aa7fcb85:1342`: the `hang` case of arm 28, the self-test for R18.
 - `tools/roles/handoff.py@ac78154f:828` and `tools/roles/handoff.py@ac78154f:1471`: two older calls of the same shape, which predate this diff.
 
-**What is wrong:** On Windows, `handoff.resolve_bash()` returned Git's `bin/bash.exe`, a launcher that runs the real bash as a child process. When the timeout expires, Python kills only the launcher. It then waits, with no limit, for the output pipes that the surviving child still holds open. The timeout error is therefore raised only once the child ends by itself. With a 1-second limit, a checker that slept 9 seconds held `check_brief_heads` for 9.1 seconds.
+**What is wrong:** On Windows, `handoff.resolve_bash()` returned Git's `bin/bash.exe`, a launcher that runs the real bash as a child process. When the timeout expires, Python kills only the launcher. It then waits, with no limit, for the output pipes that the surviving child still holds open. The timeout error is therefore raised only once the child ends by itself. With a 1-second limit, a checker that slept 9 seconds held `check_brief_heads` for 9.1 seconds. (PINNED, the skeptics' probes of 2026-12-24.)
 
-The `hang` case cannot show this. Its fixture sleeps 3 seconds and then ends by itself, and the case checks only the message, never the elapsed time.
+The `hang` case cannot show this. Its fixture sleeps 3 seconds and then ends by itself, and the case checks only the message, never the elapsed time. (PINNED, the fixture as reviewed.)
 
 **Consequence:** If the kickoff checker ever hangs, `check_roles.py` hangs with it until the leg's own 120-second ceiling. The promised `did not answer` line never prints. The findings of R1 to R17 are lost too, because all output comes after the rules return. The effect is contained: the leg still goes red at its ceiling, so the diagnosis is lost and not the verdict. Today `--brief-skeleton` prints and exits at once, so only a future broken checker would hang.
 
@@ -72,11 +72,11 @@ The `hang` case cannot show this. Its fixture sleeps 3 seconds and then ends by 
 1. Add one bounded checker runner in `tools/roles/handoff.py`. It starts the checker with `Popen`, with stdin closed and in its own session on POSIX. It sends stdout to a temporary file and stderr to a file or `DEVNULL`, never to a pipe.
 2. It waits `CHECKER_BOUND_S`, read at call time. On timeout it calls an inline, byte-identical copy of `run_tree_kill`, registered in the parity table of `tools/lib/resolve-python.test.sh`, and then raises `TimeoutExpired`. Otherwise it reads the file back as UTF-8 with `errors="replace"`.
 3. Use it at all three calls: R18's, the `--card --path` run and the `--task-skeleton` run.
-4. Give arm 28 two hang cases, `exec sleep 20` and the forking `sleep 20; :`, each with the limit at 1 second. Assert that each call returns well under 20 seconds. See both red against the current code first.
+4. Give arm 28 two hang cases, `exec sleep 20` and the forking `sleep 20; :`, each with the limit at 1 second. Assert that each call returns well under 20 seconds. See both red against the current code first. (PINNED, the values proposed here.)
 
 How each finding's fix was judged:
 
-- **Finding 4:** the finder's proposal was REJECTED, and the steps above are the skeptic's corrected fix. Ending the process tree while keeping pipes is not enough: that form still took 9.2 seconds on a checker that forks. Output to a file plus the tree kill returned in about 2 seconds for both shapes.
+- **Finding 4:** the finder's proposal was REJECTED, and the steps above are the skeptic's corrected fix. Ending the process tree while keeping pipes is not enough: that form still took 9.2 seconds on a checker that forks. Output to a file plus the tree kill returned in about 2 seconds for both shapes. (PINNED, the skeptics' probes of 2026-12-24.)
 - **Finding 2:** judged INSTANCE-ONLY. The class-level fix is the shared runner used at all three calls. The finder's proposal, a tree kill or a temporary file at R18's call plus an elapsed-time assertion, cures that call alone.
 - **Finding 6:** judged INSTANCE-ONLY, with the same class-level fix. The finder's proposal likewise cures R18's call alone.
 

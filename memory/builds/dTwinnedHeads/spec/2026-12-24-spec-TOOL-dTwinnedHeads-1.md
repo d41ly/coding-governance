@@ -1,6 +1,6 @@
 # TOOL-dTwinnedHeads-1 — the roles catalogue checker joins the brief skeleton's sub-heads with the `brief` read family
 
-**Status:** CLOSED · rev-2 · 2026-12-24 · node d · Tier-2 · base 45493d9c · streams tooling · order 1
+**Status:** CLOSED · rev-3 · 2026-12-24 · node d · Tier-2 · base 45493d9c · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -12,6 +12,8 @@
 | [2026-12-24-build-TOOL-dTwinnedHeads-1-seen-red.md](../build/2026-12-24-build-TOOL-dTwinnedHeads-1-seen-red.md) | log | — |
 | [2026-12-24-prompt-TOOL-dTwinnedHeads-1-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dTwinnedHeads-1-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dTwinnedHeads-1-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dTwinnedHeads-1-2-spec-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dTwinnedHeads-1-3-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dTwinnedHeads-1-3-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dTwinnedHeads-1-4-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dTwinnedHeads-1-4-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dTwinnedHeads-1-brief.md](../prompts/2026-12-24-prompt-TOOL-dTwinnedHeads-1-brief.md) | research | — |
 | [2026-12-24-prompt-TOOL-dTwinnedHeads-1-fold.md](../prompts/2026-12-24-prompt-TOOL-dTwinnedHeads-1-fold.md) | research | — |
 | [2026-12-24-review-TOOL-dTwinnedHeads-1-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-dTwinnedHeads-1-diff-review-round1.md) | diff-review | — |
@@ -234,6 +236,8 @@ The header states each of these:
 - `tools/roles/README.md`
 - `help/roles.md`
 - `memory/builds/dTwinnedHeads/README.md`
+- `memory/LIVE.md`
+- `memory/map/generated/symbols.json`
 
 The unit's acceptance ledger and any widen record land in the build's `build/` folder. No path here is in
 the kickoff manifest's `watch:` line, so no re-stamp is owed.
@@ -325,6 +329,10 @@ none
 - rev-2 · 2026-12-24 · §4 the pass-leg row and the paragraph after it · §8 · folded the brief's correction of
   its item 5 in `2026-12-24-prompt-TOOL-dTwinnedHeads-1-brief`: every bar that can land a change must run
   the leg, and the pass legs may leave it to the bar. F1, which asked that, is closed.
+- rev-3 · 2026-12-24 · §4 Files touched · folds `2026-12-24-build-TOOL-dTwinnedHeads-1-deviation-1` and
+  `2026-12-24-build-TOOL-dTwinnedHeads-1-deviation-2` (both additive), as
+  `2026-12-24-prompt-TOOL-dTwinnedHeads-1-fold` asks: the list gains the two generated files the pass
+  re-rendered. No criterion, scope item or design clause moves.
 
 ## 10. Reuse audit
 
