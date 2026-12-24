@@ -37,6 +37,9 @@
 | [2026-12-24-build-TOOL-dFurnishedOrders-1-departures-build.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-1-departures-build.md) | journal | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-1-deviation-887.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-1-deviation-887.md) | deviation | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-1-deviation-888.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-1-deviation-888.md) | deviation | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-1-flake-1.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-1-flake-1.md) | flake | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-1-leg-tail-1.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-1-leg-tail-1.md) | leg-tail | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-1-leg-tail-2.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-1-leg-tail-2.md) | leg-tail | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-1-red-fix-42.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-1-red-fix-42.md) | red-fix | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-1-widen-74.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-1-widen-74.md) | widen | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-reuse-scout.md) | journal | — |

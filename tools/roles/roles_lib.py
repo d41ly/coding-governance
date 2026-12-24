@@ -828,8 +828,8 @@ def check_role_subject(keys):
 def read_role_posture(root):
     """`(roles.trust, roles.verifier-context)` in the repository at `root`, each its catalogue default where
     unset; with no policy kit, which `read_policy_setting` notes, ROLE_POSTURE (TOOL-dFurnishedOrders-5 S3)."""
-    return tuple(read_policy_setting(key, root, with_default=True) or fallback
-                 for key, fallback in zip(("roles.trust", "roles.verifier-context"), ROLE_POSTURE))
+    return (read_policy_setting("roles.trust", root, with_default=True) or ROLE_POSTURE[0],
+            read_policy_setting("roles.verifier-context", root, with_default=True) or ROLE_POSTURE[1])
 
 
 def render_trust_block(keys, trust, context):

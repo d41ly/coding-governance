@@ -576,6 +576,20 @@ Cite ids, never line numbers.
 | [TOOL-dFurnishedOrders-83](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite loop review bounds fixtures red at 1142b3cb on the… |
 | [TOOL-dFurnishedOrders-84](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite loop factories fixtures red at 1142b3cb on the daily… |
 | [TOOL-dFurnishedOrders-85](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite policy fixtures red at 1142b3cb on the daily held job,… |
+| [TOOL-dFurnishedOrders-86](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite manifest-check self-test red at 1142b3cb on the daily… |
+| [TOOL-dFurnishedOrders-87](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite memory-hygiene self-test red at 1142b3cb on the daily… |
+| [TOOL-dFurnishedOrders-88](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite process-monitor adopter selftest red at 1142b3cb on the… |
+| [TOOL-dFurnishedOrders-89](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite branch-reconcile selftest red at 1142b3cb on the daily… |
+| [TOOL-dFurnishedOrders-90](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite process-monitor census selftest red at 1142b3cb on the… |
+| [TOOL-dFurnishedOrders-91](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite runtime selftest red at 1142b3cb on the daily held job,… |
+| [TOOL-dFurnishedOrders-92](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite commit-keys selftest red at 1142b3cb on the daily held… |
+| [TOOL-dFurnishedOrders-93](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite record door fixtures red at 1142b3cb on the daily held… |
+| [TOOL-dFurnishedOrders-94](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite runtime workspace fixtures red at 1142b3cb on the daily… |
+| [TOOL-dFurnishedOrders-95](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite spec-tokens self-test red at 1142b3cb on the daily held… |
+| [TOOL-dFurnishedOrders-96](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite unattended adopter e2e red at 1142b3cb on the daily… |
+| [TOOL-dFurnishedOrders-97](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite runlog selftest red at 1142b3cb on the daily held job,… |
+| [TOOL-dFurnishedOrders-98](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite runtime stop-guard selftest red at 1142b3cb on the… |
+| [TOOL-dFurnishedOrders-99](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite runtime resume-tick selftest red at 1142b3cb on the… |
 | [TOOL-dGatedProse-6](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | the join count in memory/map/features/spec-tokens.md is typed prose… |
 | [TOOL-dGatedProse-7](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | tools/template-size-limits.txt lines 69-70 misstate the build method's… |
 | [TOOL-dGatedProse-8](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | every existing memory-tree adopter keeps the retired guide cap after… |

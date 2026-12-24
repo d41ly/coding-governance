@@ -51,6 +51,7 @@ const CMD_KEY_RE = /^cmd:(?<argv12>[0-9a-f]{12}):(?<out12>[0-9a-f]{12})$/
 const SLICE_HEAD_RE = /^#### (?<tag>\S+) — (?<path>\S+):[0-9]+-[0-9]+$/
 // The bound on the policy read and on a state command's re-run, in milliseconds each.
 const SPAWN_BOUND_MS = 5000
+const ANSWERED_CALLS_KEY = 'roles.answered-calls'
 // From this Claude Code version the harness acts on a failed hook; below it the call runs.
 const FAIL_CLOSED_CLI = '2.1.295'
 const RECORD_LINE_CAP = 1024
@@ -225,7 +226,7 @@ function writeAnsweredCall(data, top, row) {
 function readAnsweredPolicy(top) {
   const helper = loadScratchGuard().resolvePolicyHelper()
   if (!helper) throw new Error('no policy kit resolves, so roles.answered-calls is not read')
-  const r = spawnSync(process.execPath, [helper, 'get', 'roles.answered-calls', '--repo', top], { encoding: 'utf8', timeout: SPAWN_BOUND_MS, windowsHide: true })
+  const r = spawnSync(process.execPath, [helper, 'get', ANSWERED_CALLS_KEY, '--repo', top], { encoding: 'utf8', timeout: SPAWN_BOUND_MS, windowsHide: true })
   if (r.error || r.status !== 0) throw new Error(`roles.answered-calls is not read: ${r.error ? r.error.message : (r.stderr || '').trim() || `exit ${r.status}`}`)
   const v = r.stdout.trim()
   if (!['refuse', 'warn', 'record'].includes(v)) throw new Error(`roles.answered-calls reads ${JSON.stringify(v)}, none of refuse, warn and record`)
