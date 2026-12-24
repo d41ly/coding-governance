@@ -37,7 +37,7 @@
 - KEEP · TOOL-dFurnishedOrders-67 · carried open past its build's close: found while spec 48 was corrected, and no unit of this roster changes which receipt rows the witness reads
 - SEV · TOOL-dFurnishedOrders-70 · LOW · an adopter who types it gets a half-made install, and no adopter has
 - SEV · TOOL-dFurnishedOrders-71 · LOW · no checkout of gov keeps its kits at the root, so the matrix never runs there today
-- KEEP · TOOL-dFurnishedOrders-21 · carried open past its unit's close: TOOL-dFurnishedOrders-61 is the last unit of today's roster, and the closing review promotes its findings to units after it. A CLOSED row naming the last unit built replaces this one
+- CLOSED · TOOL-dFurnishedOrders-21 · by TOOL-dFurnishedOrders-73 · every unit of the roster is built from its spec and CLOSED, unit 73 the last; a builder may not write the `closes` cell its accept names, so this row closes it
 - KEEP · TOOL-dFurnishedOrders-70 · carried open past its build's close: the engine's prefix check is outside every unit of this roster, and TOOL-dFurnishedOrders-61's deviation record names the gap
 - KEEP · TOOL-dFurnishedOrders-71 · carried open past its build's close: TOOL-dFurnishedOrders-61's deviation record names the gap, and no checkout meets it
 - SEV · TOOL-dFurnishedOrders-74 · MED · a held question names a turn the owner never took, and a run can wait on it

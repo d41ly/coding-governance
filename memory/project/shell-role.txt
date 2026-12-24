@@ -65,7 +65,7 @@ tools/lib/python-floor.sh	24	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/lib/refuse-wrong-shell.sh	119	60ca5ed4d6d66b8c8f0715ee8b1d6d4ee6cab066	widened:2026-11-20-build-TOOL-dWitnessedBar-62-widen-5
 tools/lib/render-doc.sh	205	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/lib/resolve-python.sh	133	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/lib/resolve-python.test.sh	1898	f4840bca37d39819a63ec41e4bdf9e15e9a7a33d	widened:2026-12-23-build-TOOL-dFurnishedOrders-39-widen-56
+tools/lib/resolve-python.test.sh	1923	09557cdefdb95cdc72b6cdfbcf53fbd42a617482	widened:2026-12-24-build-TOOL-dFurnishedOrders-73-widen-69
 tools/lib/resolve-remote.sh	33	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/loop/adopt-loop.sh	154	ae3ba28ea51052e9e1bd07e5bf00619bd68071a2	widened:2026-12-03-build-TOOL-aMendedHold-25-widen-4
 tools/memory-recall/adopt-memory-recall.sh	240	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
@@ -83,7 +83,7 @@ tools/memory-tree/marker-contract.test.sh	483	5d48ce2e2a042c7068cc5fa95ff8055d12
 tools/memory-tree/merge-rows.sh	153	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/merge-rows.test.sh	1620	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/memory-tree/transition-audit.test.sh	535	a4f97c073009b83d100df356b805a4c76ffa69c4	widened:2026-12-24-build-TOOL-dFurnishedOrders-63-widen-66
-tools/playbook/adopt-playbook.sh	508	f64c917c92b6e85b0557e5239b0f430d7fb17d87	widened:2026-12-23-build-TOOL-dFurnishedOrders-18-widen-34
+tools/playbook/adopt-playbook.sh	529	09557cdefdb95cdc72b6cdfbcf53fbd42a617482	widened:2026-12-24-build-TOOL-dFurnishedOrders-73-widen-69
 tools/policy/adopt-policy.sh	238	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
 tools/policy/adopt-policy.test.sh	69	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
 tools/policy/policy-shim.sh	205	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
@@ -93,7 +93,7 @@ tools/push-main.sh	1771	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12
 tools/push-main.test.sh	2045	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/pytest-parallel-guardrails/pytest-parallel-guardrails.test.sh	203	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/roles/adopt-roles.sh	297	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-17-widen-34
-tools/roles/adopt-roles.test.sh	5026	27ef06cc6e58239501b8715f5666f37b329d384c	widened:2026-12-23-build-TOOL-dFurnishedOrders-52-widen-65
+tools/roles/adopt-roles.test.sh	5041	09557cdefdb95cdc72b6cdfbcf53fbd42a617482	widened:2026-12-24-build-TOOL-dFurnishedOrders-73-widen-69
 tools/run-gates/adopt-run-gates.sh	103	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/run-gates/adopt-run-gates.test.sh	376	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/run-gates/fixtures/measure-legs/forks.sh	9	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
@@ -140,8 +140,8 @@ tools/unattended/run-unattended-gates.sh	381	b2f64d07b37ddad277fa13d3e4339253612
 tools/unattended/runlog-writer.test.sh	738	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/runtime/stall-recorder.test.sh	401	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/runtime/stop-guard.test.sh	692	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
-tools/unattended/unattended.sh	13314	2ec6aa2793c7cbf6ce53f3bfb5a4be7479452aca	widened:2026-12-23-build-TOOL-dFurnishedOrders-37-widen-54
-tools/unattended/unattended.test.sh	18620	64b3636aa1e204394b9ee5524dccd7d1a43298cd	widened:2026-12-23-build-TOOL-dFurnishedOrders-42-widen-60
+tools/unattended/unattended.sh	13316	09557cdefdb95cdc72b6cdfbcf53fbd42a617482	widened:2026-12-24-build-TOOL-dFurnishedOrders-72-widen-68
+tools/unattended/unattended.test.sh	18687	09557cdefdb95cdc72b6cdfbcf53fbd42a617482	widened:2026-12-24-build-TOOL-dFurnishedOrders-72-widen-68
 tools/workflows/check-protocol-parity.test.sh	731	435d79e24994ea28cfd48b342d6db627418961c0	widened:2026-12-22-build-TOOL-dFurnishedOrders-5-widen-2
 tools/workflows/check-review-join.sh	219	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/workflows/check-review-join.test.sh	531	ae3ba28ea51052e9e1bd07e5bf00619bd68071a2	widened:2026-12-03-build-TOOL-aMendedHold-3-widen-6
@@ -158,8 +158,8 @@ tools/roles/spawn-guard.test.sh	1122	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	wi
 tools/roles/return-check.sh	156	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-5-widen-36
 tools/lib/launcher-owner.sh	12	6a683c7ead765015bcbcf5dc294fef3fa95ab952	widened:2026-12-01-build-TOOL-aTetheredBrood-5-widen-17
 tools/lib/suite-grant.sh	40	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
-tools/unattended/check-driver-populations.sh	59	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
-tools/unattended/check-driver-populations.test.sh	68	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
+tools/unattended/check-driver-populations.sh	76	09557cdefdb95cdc72b6cdfbcf53fbd42a617482	widened:2026-12-24-build-TOOL-dFurnishedOrders-72-widen-68
+tools/unattended/check-driver-populations.test.sh	76	09557cdefdb95cdc72b6cdfbcf53fbd42a617482	widened:2026-12-24-build-TOOL-dFurnishedOrders-72-widen-68
 tools/hooks/annotations-read.test.sh	172	9bea2c4daefe9a813f447151431eb4a496cbdea4	widened:2026-12-21-build-TOOL-dLightToll-6-widen-9
 tools/lib/region.sh	23	b7c771e600ac892c85b6977500c7783fdd96d80f	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-27
 tools/memory-tree/annotations.sh	153	b7c771e600ac892c85b6977500c7783fdd96d80f	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-27
@@ -171,4 +171,4 @@ tools/runtime/driver.sh	189	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:202
 tools/runtime/pyrun.sh	161	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/runtime/resume-tick.sh	723	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/runtime/session-binding.sh	160	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
-tools/roles/answered-calls.test.sh	357	2ad14ea0d06c02b95db9df314c410f8b1500a57e	widened:2026-12-23-build-TOOL-dFurnishedOrders-37-widen-53
+tools/roles/answered-calls.test.sh	368	09557cdefdb95cdc72b6cdfbcf53fbd42a617482	widened:2026-12-24-build-TOOL-dFurnishedOrders-73-widen-69

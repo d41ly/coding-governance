@@ -13,6 +13,7 @@
 | [2026-12-24-build-TOOL-dFurnishedOrders-72-deviation-881.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-72-deviation-881.md) | deviation | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-72-red-fix-32.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-72-red-fix-32.md) | red-fix | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-72-red-fix-33.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-72-red-fix-33.md) | red-fix | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-72-widen-68.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-72-widen-68.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dFurnishedOrders-72-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dFurnishedOrders-72-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dFurnishedOrders-72-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dFurnishedOrders-72-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dFurnishedOrders-72-promoted-fixes.md](../prompts/2026-12-24-prompt-TOOL-dFurnishedOrders-72-promoted-fixes.md) | research | TOOL-dFurnishedOrders-73 |
