@@ -597,6 +597,8 @@ Cite ids, never line numbers.
 | [TOOL-dFurnishedOrders-67](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-23 | read_kit_files of tools/govkit/steps/retired_dispatch_args.py takes… |
 | [TOOL-dFurnishedOrders-68](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-23 | A SPEC OF aOrientedCast OMITS LEGS ITS FILES TRIP. Since… |
 | [TOOL-dFurnishedOrders-69](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-23 | SPECS OF aScoutedSeam OMIT LEGS THEIR FILES TRIP. Since… |
+| [TOOL-dFurnishedOrders-70](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-24 | a deploy prefix of "." is accepted: apply lands every kit at the… |
+| [TOOL-dFurnishedOrders-71](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-24 | ROOT of tools/govkit/matrix.py climbs one directory too high where the… |
 | [TOOL-dGatedProse-6](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | the join count in memory/map/features/spec-tokens.md is typed prose… |
 | [TOOL-dGatedProse-7](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | tools/template-size-limits.txt lines 69-70 misstate the build method's… |
 | [TOOL-dGatedProse-8](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | every existing memory-tree adopter keeps the retired guide cap after… |
