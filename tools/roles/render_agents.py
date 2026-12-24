@@ -1302,6 +1302,78 @@ def check_agent_root_arms(state, roles):
             sys.path[:] = saved[5]
 
 
+def check_brief_heads_arm(state):
+    """Arm 28 (TOOL-dTwinnedHeads-1 AC3): `check_roles.py`'s R18 over a fixture kit whose one role reads every
+    `brief` key and whose kickoff checker holds the text of this repository's own, one assertion per case. A case
+    staging a defect expects exactly one R18 line, opening with the file that holds the unmatched item and naming
+    it; `clean` compares the summary's counts with the two tables, never with a typed number. With no kickoff
+    checker in this repository the arm fails and says so. WHAT IT DOES NOT CHECK: the leg's exit code, nor the
+    shipped roles' own `reads`, which the leg itself grades."""
+    import handoff
+    import check_roles
+    real = handoff.resolve_kickoff_checker(derive_tool_root(KIT_DIR)[2])
+    if real is None:
+        check_arm(state, 28, False, "no kickoff checker resolves for this repository, so no case ran")
+        return
+    text, keys, unhanded = lib.load_text(real), lib.READ_FAMILIES["brief"], dict(lib.UNHANDED_BRIEF_HEADS)
+    reads = ["brief:" + k for k in keys]
+    verb, summary = "--brief-skeleton", "; R18 %d sub-head(s), %d key(s), %d declared; " % (
+        len(keys) - 1 + len(unhanded), len(keys), len(unhanded))   # `prompt` is a section, not a sub-head
+    # case -> the checker's text (None for no file), the names bound, whether the role drops `limitations`, the file
+    # its one line opens with (None for no line), what that line names, and what the note or the summary holds
+    plants = {
+        "clean": (text, {}, False, None, (), summary),
+        "extra": (text.replace("\n### Reuse\n", "\n### Deadline\n<a date>\n\n### Reuse\n"), {}, False, "checker",
+                  ("`### Deadline`", "READ_FAMILIES", "UNHANDED_BRIEF_HEADS"), ""),
+        "dropped": (text.replace("\n### Limitations\n", "\n"), {}, False, "lib", ("`limitations`",), ""),
+        "no-prompt": (text.replace("\n## The prompt\n", "\n"), {}, False, "lib", ("`prompt`",), ""),
+        "undeclared": (text, {"UNHANDED_BRIEF_HEADS": {}}, False, "checker", ("`### Reuse`",), ""),
+        "reasonless": (text, {"UNHANDED_BRIEF_HEADS": dict(unhanded, Reuse=" ")}, False, "lib",
+                       ("`Reuse`", "no reason"), ""),
+        "stale": (text, {"UNHANDED_BRIEF_HEADS": dict(unhanded, Retired="a reason")}, False, "lib",
+                  ("`Retired`",), ""),
+        "held": (text, {"UNHANDED_BRIEF_HEADS": dict(unhanded, goal="a reason")}, False, "lib", ("`goal`",), ""),
+        "unread": (text, {}, True, "lib", ("`limitations`", "reaches no role"), ""),
+        "excluded": (text, {"build_roles": lambda *a, **k: ({}, [], [])}, False, None, (), summary),
+        "no-checker": (None, {}, False, None, (), "; R18 unarmed; "),
+        "no-bash": (text, {"resolve_bash": lambda: None}, False, None, (), "; R18 unarmed; "),
+        "exits": ("exit 1\n", {}, False, "checker", (verb, "exited 1"), "; R18 graded nothing; "),
+        "silent": (":\n", {}, False, "checker", ("printed no sub-head",), "; R18 graded nothing; "),
+        "hang": ("exec sleep 3\n", {"CHECKER_BOUND_S": 1}, False, "checker", (verb, "did not answer"),
+                 "; R18 graded nothing; ")}
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        role = "workflow: w1\nreads: %s\nwrites: none\n"
+        for case, (body, bound, drops, opens, names, said) in plants.items():
+            kit, tool_root = build_fixture(root, {"r-brief": (role % ", ".join(
+                k for k in reads if not (drops and k == "brief:limitations")), "")})
+            checker = tool_root / handoff.KICKOFF_HOME / handoff.KICKOFF_CHECKER
+            checker.parent.mkdir(exist_ok=True)
+            checker.unlink(missing_ok=True)
+            if body is not None:
+                checker.write_text(body, encoding="utf-8", newline="\n")
+            # each name is bound in the module that holds it, `handoff`'s two there and the rest in the library
+            saved = {n: (handoff if hasattr(handoff, n) else lib) for n in bound}
+            saved = [(module, n, getattr(module, n)) for n, module in saved.items()]
+            try:
+                for module, name, _own in saved:
+                    setattr(module, name, bound[name])
+                defects, notes, line = check_roles.check_roles(root, kit)
+            finally:
+                for module, name, own in saved:
+                    setattr(module, name, own)
+            found = [ln for ln in defects if ": R18 — " in ln]
+            noted = [ln for ln in notes if "R18" in ln]
+            start = "roles: %s: R18 — " % check_roles.resolve_display_path(
+                root, checker if opens == "checker" else lib.__file__)
+            staged = body != text or bool(bound) or drops or case == "clean"   # a plant that changed nothing is none
+            unarmed = "R18 unarmed" in said
+            check_arm(state, 28, staged and said in line and len(found) == (opens is not None)
+                      and all(ln.startswith(start) and all(n in ln for n in names) for ln in found)
+                      and len(noted) == unarmed and all(ln.startswith("roles: note: R18 unarmed — ") for ln in noted),
+                      "%s: R18 printed %r with the notes %r and the summary %r" % (case, found, noted, line))
+
+
 def run_selftest():
     """The arms over fixture catalogues; prints PASS or FAIL with the assertion count. Each fixture is a
     non-git temporary directory, where the policy kit's reader names no commit, so the run binds
@@ -1730,6 +1802,7 @@ def run_selftest():
     check_no_spawn_arm(state, roles)
     check_framing_arm(state)
     check_frame_arm(state)
+    check_brief_heads_arm(state)
     lib.read_policy_setting = own_reader
     for line in state["fail"]:
         print("render_agents selftest: FAIL %s" % line)

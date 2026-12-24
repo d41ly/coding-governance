@@ -182,6 +182,15 @@ grades nothing: the seed the memory-tree kit's `legacy_ledger.py seed --home` ru
       is one `roles: note:` line per unit and key naming the unit's tag and each such route, and it
       counts nowhere else (TOOL-dGradedGrowth-2 S4). With no catalogue read, one `roles: note: R17
       unarmed` line and nothing is graded; the summary counts gov's citations and the routes graded
+  R18 the sub-heads under `## The brief` that the kickoff checker's `--brief-skeleton` prints, joined
+      ignoring case with `roles_lib.READ_FAMILIES["brief"]`, `prompt` with the `## The prompt` section:
+      a sub-head that is no key and that `roles_lib.UNHANDED_BRIEF_HEADS` does not declare; a key with
+      no sub-head; a key no role file gov ships names in its `reads`, an excluded role's included; and a
+      declaration whose reason is blank, whose sub-head the skeleton does not write, or that names a key
+      the family holds. A checker that exits non-zero, does not answer in its bound or prints no
+      sub-head is one defect and grades nothing more. With no kickoff checker or no bash, one `roles:
+      note: R18 unarmed` line and nothing is graded; the summary counts the sub-heads, the keys and the
+      declarations (TOOL-dTwinnedHeads-1)
 
 WHAT THIS DOES NOT CHECK, because a structural check reads as a semantic one to everybody who did not
 write it: the MEANING of a body; the truth of an `enforced-by` entry; a `tools:` name, which moves
@@ -212,6 +221,10 @@ branch; that a role obeys a value it is handed; and it does not see a citation o
 overlay declares outside gov's catalogue, a citation in a repository's own role row, which carries no body, or
 a route that is neither `handoff.py render` nor a stage row's harness, such as the build
 Skill's steps.
+R18 joins only sub-heads and `## The prompt`, so it does not see a new `## ` section of the skeleton; nor a
+second sub-head of one name, which `extract_brief_section` never reads; nor whether a declared reason is
+true; nor whether the right roles read a key, only that one does; nor a filled brief, which the unattended
+kit's own check grades; nor anything at all where it printed its unarmed note.
 """
 import functools
 import hashlib
@@ -1216,6 +1229,13 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
                            "role's text cites it, so no render hands it" % key)
         r17_summary = "R17 %d citation(s) over %d route(s)" % (len(citations), n_routes)
 
+    # R18 — the kickoff kit's brief sub-heads and the `brief` read family name each other (TOOL-dTwinnedHeads-1),
+    # the `reads` taken from every role file gov ships, so an exclusion reds no key.
+    r18_defects, r18_notes, r18_summary = check_brief_heads(root, kit_dir, {
+        lib.parse_read_key(x)[0] for r in parsed.values() for x in r["keys"].get("reads", "").split(",") if x.strip()})
+    defects.extend(r18_defects)
+    notes.extend(r18_notes)
+
     readme = kit_dir / "README.md"
     region = render_catalogue_region(parsed, own_workflows)   # the kit's README renders gov's own catalogue
     text = lib.load_text(readme) if readme.is_file() else ""
@@ -1234,7 +1254,7 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
                "runtime.agents-in-flight %s, %d reads keys, %d mandatory roles, "
                "%d writer outputs, %d never entries (%d unenforced), %d rule tags and %d protocol file "
                "names against %s, a %s charter; roles by layer %s, by acts-as %s; "
-               "role unit bytes %s; %d stand-in waiver(s), %d stand-in declaration(s); %s; %s; %d defect(s)" % (
+               "role unit bytes %s; %d stand-in waiver(s), %d stand-in declaration(s); %s; %s; %s; %d defect(s)" % (
                    len(files) + sum(1 for r in roles.values() if r.get("origin") != "gov"), len(overlays),
                    len(workflows),
                    ", ".join("%s=%d" % kv for kv in sorted(by_kind.items())) or "none",
@@ -1247,7 +1267,7 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
                    ", ".join("%s=%d" % kv for kv in sorted(by_layer.items())) or "none",
                    ", ".join("%s=%d" % kv for kv in sorted(by_acts.items())) or "none",
                    ", ".join("%s=%d" % kv for kv in overlays.items()) or "none",
-                   len(waivers), len(declared), r16_summary, r17_summary, len(defects)))
+                   len(waivers), len(declared), r16_summary, r17_summary, r18_summary, len(defects)))
     return defects, notes, summary
 
 
@@ -1283,6 +1303,74 @@ def check_work_orders(root, kit_dir, memory_root):
     stale = len(rows - offending)
     return defects, [], ("R16 %d handoff(s) and %d return(s) graded, %d legacy row(s), %d stale"
                          % (counts["handoffs"], counts["returns"], len(rows), stale))
+
+
+def check_brief_heads(root, kit_dir, reads):
+    """`(defects, notes, summary)` of R18 (TOOL-dTwinnedHeads-1): the sub-heads the kickoff checker's
+    `--brief-skeleton` prints under `## The brief`, joined both ways with `lib.READ_FAMILIES["brief"]` by the
+    lower-cased match `handoff.extract_brief_section` uses, `prompt` with the `## The prompt` section, and
+    `lib.UNHANDED_BRIEF_HEADS` declaring each sub-head no role is handed. `reads` is the set of native keys the
+    role files gov ships name. With no checker or no bash, one unarmed note and nothing graded; a checker that
+    fails, does not answer or prints no sub-head is one defect, since a run that read nothing is no pass."""
+    import handoff  # noqa: PLC0415 — it imports this module lazily too, so neither load waits on the other
+    checker = handoff.resolve_kickoff_checker(root, kit_dir)
+    bash = handoff.resolve_bash() if checker is not None else None
+    if bash is None:
+        why = ("no kickoff checker resolves, or the index tracks more than one" if checker is None
+               else "no bash runs the kickoff checker")
+        return [], ["roles: note: R18 unarmed — %s, so no brief sub-head is graded" % why], "R18 unarmed"
+    verb, nothing = "--brief-skeleton", "R18 graded nothing"
+    checker_rel, lib_rel = resolve_display_path(root, checker), resolve_display_path(root, lib.__file__)
+    defects = []
+
+    def add_defect(path, what):
+        """Add one R18 line opening with `path`, the file holding the item with no partner."""
+        defects.append("roles: %s: R18 — %s" % (path, what))
+
+    try:
+        r = subprocess.run([bash, str(checker), verb], cwd=root, stdin=subprocess.DEVNULL, capture_output=True,
+                           encoding="utf-8", errors="replace", timeout=handoff.CHECKER_BOUND_S)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        add_defect(checker_rel, "%s did not answer, so nothing was graded: %s" % (verb, e))
+        return defects, [], nothing
+    if r.returncode != 0:
+        add_defect(checker_rel, "%s exited %d, so nothing was graded" % (verb, r.returncode))
+        return defects, [], nothing
+    heads, in_brief, has_prompt = [], False, False
+    for line in r.stdout.split("\n"):
+        if line.startswith("## "):
+            in_brief = line.rstrip() == "## The brief"
+            has_prompt = has_prompt or line.rstrip() == "## The prompt"
+        elif in_brief and line.startswith("### "):
+            heads.append(line[4:].strip())
+    if not heads:
+        add_defect(checker_rel, "%s printed no sub-head under `## The brief`, so nothing was graded" % verb)
+        return defects, [], nothing
+    keys, unhanded = lib.READ_FAMILIES["brief"], lib.UNHANDED_BRIEF_HEADS
+    written, declared = {h.lower() for h in heads}, {h.lower() for h in unhanded}
+    for head in heads:
+        # `prompt` is read from its own section, so a sub-head of that name is one no key hands on
+        if (head.lower() not in keys or head.lower() == "prompt") and head.lower() not in declared:
+            add_defect(checker_rel, "the brief sub-head `### %s` is handed to no role: add its key to READ_FAMILIES "
+                       "in %s and to a role's `reads`, or declare it with its reason in UNHANDED_BRIEF_HEADS there"
+                       % (head, lib_rel))
+    for key in keys:
+        if not (has_prompt if key == "prompt" else key in written):
+            add_defect(lib_rel, "READ_FAMILIES holds the brief key `%s`, and the skeleton %s prints has no `%s`"
+                       % (key, checker_rel, "## The prompt" if key == "prompt" else "### " + key))
+        if "brief:" + key not in reads:
+            add_defect(lib_rel, "READ_FAMILIES holds the brief key `%s`, which no role file gov ships names in its "
+                       "`reads`, so it reaches no role" % key)
+    for head, reason in unhanded.items():
+        if not reason.strip():
+            add_defect(lib_rel, "UNHANDED_BRIEF_HEADS declares `%s` with no reason" % head)
+        if head.lower() in keys:
+            add_defect(lib_rel, "UNHANDED_BRIEF_HEADS declares `%s`, which READ_FAMILIES holds as a brief key, so "
+                       "roles are handed it" % head)
+        elif head.lower() not in written:
+            add_defect(lib_rel, "UNHANDED_BRIEF_HEADS declares `%s`, and the skeleton %s prints has no such sub-head"
+                       % (head, checker_rel))
+    return defects, [], "R18 %d sub-head(s), %d key(s), %d declared" % (len(heads), len(keys), len(unhanded))
 
 
 def write_legacy_rows(root, kit_dir, out):

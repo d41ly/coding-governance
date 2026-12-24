@@ -7953,6 +7953,16 @@
       "file": "tools/playbook/code_enrich.py"
     },
     {
+      "id": "check_brief_heads",
+      "kind": "function",
+      "file": "tools/roles/check_roles.py"
+    },
+    {
+      "id": "check_brief_heads_arm",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
+    },
+    {
       "id": "check_brief_items",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"

@@ -795,12 +795,14 @@ def resolve_bash():
     return scan_bash()[0] or None
 
 
-def resolve_kickoff_checker(root):
-    """The kickoff checker: through the inline kit resolver from this tool root, else the ONE file of
-    that name the repository tracks — gov homes that kit under `skills/`, which no probe walks to,
-    and keeps no receipt. None when neither answers, or the index names two."""
+def resolve_kickoff_checker(root, kit_dir=None):
+    """The kickoff checker: through the inline kit resolver from the tool root of `kit_dir`, this kit where
+    none is given, else the ONE file of that name the repository tracks — gov homes that kit under
+    `skills/`, which no probe walks to, and keeps no receipt. None when neither answers, or the index names
+    two. `check_roles.py`'s R18 passes the kit it grades (TOOL-dTwinnedHeads-1 S5)."""
+    kit_dir = KIT_DIR if kit_dir is None else pathlib.Path(kit_dir)   # KIT_DIR at call time: the arms rebind it
     try:
-        return lib.resolve_kit_dir(KICKOFF_HOME, KICKOFF_CHECKER, KIT_DIR.parent) / KICKOFF_CHECKER
+        return lib.resolve_kit_dir(KICKOFF_HOME, KICKOFF_CHECKER, kit_dir.parent) / KICKOFF_CHECKER
     except LookupError:
         pass
     r = subprocess.run(["git", "-C", str(root), "ls-files", "--", KICKOFF_CHECKER, "*/" + KICKOFF_CHECKER],

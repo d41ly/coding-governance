@@ -954,7 +954,15 @@ defect (TOOL-dGradedGrowth-2): one `roles: note:` line per unit and key names th
 spawns the role without handing the value, so the unit states the value itself; it counts in no total. With no
 catalogue, one `roles: note: R17 unarmed` line and nothing graded; the summary counts gov's citations and the
 routes. R17 grades spelling, not that a harness hands the value, and sees no route beside the render and the
-stage rows, such as the build Skill's steps. It prints one line per defect naming the file and the rule (the rules are listed in its
+stage rows, such as the build Skill's steps. The brief's sub-heads are graded as R18 (TOOL-dTwinnedHeads-1):
+the ones the kickoff checker's `--brief-skeleton` prints under `## The brief` are joined, ignoring case, with
+the `brief` family of `roles_lib.READ_FAMILIES`, and `prompt` with the `## The prompt` section. It is red when a
+sub-head is no key and `roles_lib.UNHANDED_BRIEF_HEADS` does not declare it with a reason; when a key has no
+sub-head, or no role file gov ships names it in its `reads`; and when a declaration has a blank reason, names a
+sub-head the skeleton does not write, or names a key the family holds. A checker that fails, does not answer in
+its bound or prints no sub-head is one defect. With no kickoff checker or no bash, one `roles: note: R18 unarmed`
+line and nothing graded; the summary counts the sub-heads, the keys and the declarations. R18 does not see a new
+`## ` section, whether a declared reason is true, or whether the right roles read a key. The checker prints one line per defect naming the file and the rule (the rules are listed in its
 header, with what it does not check), then a summary of every count it graded, the charter's shape among
 them. Exit 0 clean, 1 on a defect or an empty catalogue (DEAD PROBE), 2 when the conf, its
 `CHARTER` or its `MEMORY_ROOT` is missing, or the doc is no charter this kit reads. `--write` re-renders the region below from the table and the front matter, and nothing
