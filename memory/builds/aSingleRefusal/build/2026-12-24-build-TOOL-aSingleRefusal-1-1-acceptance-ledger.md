@@ -14,7 +14,7 @@ the line names the main loop. No suite ran whole: each arm was cut from its suit
 - AC2 — `git commit -- <paths>` — in the clone that commit and the plain one each landed in one try. Both hold `symbols.json` and
   `memory/LIVE.md`, and `git status --short` printed nothing.
 - AC3 — `git commit -a` — a new record under a bad name, given by path and under `-a`, was refused in the clone by
-  `HYGIENE check 5 FAILED — recording-file names not matching`.
+  the hygiene line `recording-file names not matching`.
 - AC4 — `memory.staged-render` — with the key `off` and in the four other states the clone refused the commit, with the reason
   under the stale check's entry.
 - AC5 — `git cat-file -p <id>` — in the clone the refusal held one fault, the rendered files kept their bytes, and the command

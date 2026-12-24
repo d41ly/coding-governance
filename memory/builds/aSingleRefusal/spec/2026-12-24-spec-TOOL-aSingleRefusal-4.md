@@ -1,6 +1,6 @@
 # TOOL-aSingleRefusal-4 — a crashed limits check is not read as a breach, and each rule of the two hooks has an arm that can fail
 
-**Status:** CLOSED · rev-2 · 2026-12-24 · node a · Tier-2 · base e0f261ed · streams tooling · order 4
+**Status:** CLOSED · rev-3 · 2026-12-24 · node a · Tier-2 · base e0f261ed · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
@@ -288,7 +288,9 @@ versions of the kits whose files moved.
 - `help/red-fix-lane.md`
 - `memory/project/shell-role.txt`
 
-`memory/project/shell-role.txt` takes the grown rows through `ratchet.py widen`.
+`memory/project/shell-role.txt` takes the grown rows through `ratchet.py widen`. The unit's first commit also carries the
+widen record that verb writes, the deviation record that section 9 names, the index files the generator renders over both,
+and the re-stamp of the kickoff manifest.
 
 ### Alternatives rejected
 
@@ -382,6 +384,8 @@ none
 - rev-2 · 2026-12-24 · §2 S12 to S14 · §3 · §4 · AC10 to AC13 · §7 · three items that the build of `TOOL-aSingleRefusal-3`
   turned up: an arm for the join under the handed index, two comments that its opt-in made false, and the time of the hook's
   suite. §7 also says that the owed suites are held at the bar.
+- rev-3 · 2026-12-24 · §4 Files touched · fold: the records that the unit's first commit also carries, per
+  `2026-12-24-build-TOOL-aSingleRefusal-4-deviation-1`; no design change.
 
 ## 10. Reuse audit
 

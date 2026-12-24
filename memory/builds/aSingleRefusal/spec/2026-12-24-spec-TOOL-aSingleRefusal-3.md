@@ -1,6 +1,6 @@
 # TOOL-aSingleRefusal-3 — the build index is graded and rendered from the index git hands the hook
 
-**Status:** CLOSED · rev-1 · 2026-12-24 · node a · Tier-2 · base e0f261ed · streams tooling · order 3
+**Status:** CLOSED · rev-2 · 2026-12-24 · node a · Tier-2 · base e0f261ed · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
@@ -71,6 +71,7 @@ The readers that take the tuple of `tree_lib.py`, and so follow it without an ed
 | the as-built view, and the record list of `build_records.py` | `tools/memory-tree/design_lib.py#run_git` |
 | the library views and the research returns | `tools/memory-tree/research_returns.py#run_git` |
 | the origin of a record | `tools/memory-tree/record_origin.py#run_git` |
+| the commits that `build_records.py join red-fix --staged` reads | `tools/memory-tree/routed_commits.py#run_git` |
 
 `commit_trailers.py` and `history_store.py` hold the list as a literal of their own. A trace of every git child of
 `gen_build_index.py --check --staged`, with S1 and S2 applied, shows two calls that still drop the index: the `git log` of
@@ -236,6 +237,8 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-24 · initial draft, from H1 of `2026-12-24-review-TOOL-aSingleRefusal-1-closing-diff-round1`.
+- rev-2 · 2026-12-24 · §4 · fold: the table of readers names the red-fix join's own git runner, per
+  `2026-12-24-build-TOOL-aSingleRefusal-3-deviation-1`; no design change.
 
 ## 10. Reuse audit
 
