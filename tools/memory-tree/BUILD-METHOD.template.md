@@ -60,6 +60,9 @@ diverge, change the spec first (rev bump + §9 line), then code. **AMEND → RET
 recorded amendment. An id in the units region at the pinned BASE may never LEAVE it, so retiring is a status
 flip.
 
+**Before a spec is rewritten or a unit dispatched, compare the remaining specs with one commit**; a unit with nothing left
+to build closes in a records commit, which is no pass. The rule is the unattended verbs guide's, "While it runs".
+
 **Hard floor.** Never build a MISSING or THIN unit, nor spec it afterwards. When ACCEPTANCE or GATES cannot be *derived* from the goal, the code or the prior records, the
 disposition is the unattended protocol's §13 exit 5 — read it there. This file does not restate it and must not
 contradict it.

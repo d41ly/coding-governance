@@ -39,13 +39,15 @@ That records commit is one of the two commits a unit takes, apart from its fix p
 commit. The records commit, `Pass: none`, holds the fold and the CLOSED status of each unit finished before
 it, and the spec, the INPROGRESS status, the dispatch row, the brief row and the prompt files of each unit
 it starts. It is made while no pass is being built in the run's own tree, and before the next
-`pass-tree.sh --merge`, which wants a clean tree. Four cases stand beside the two commits:
+`pass-tree.sh --merge`, which wants a clean tree. Five cases stand beside the two commits:
 
 - A pass in a worktree of its own also gets the merge commit `pass-tree.sh --merge` makes.
 - Where a spec audit is declared, the build harness commits the specs itself, because the audit reads them
   at `HEAD`. Where none is, the run passes `commitSpecs: false`, and the specs ride the records commit.
 - Two units started together share one records commit. Each is folded and closed in the next one.
 - The last unit's fold and status ride the build's closing records commit, which lands before `--close`.
+- A unit that landed code already satisfies takes one commit and no pass. See
+  [A unit with nothing left to build](#a-unit-with-nothing-left-to-build).
 
 The first `--dispatch` of a build also writes the build's route on the orientation card, which the write
 gate reads. It does that once for each build, where the session's card does not route it yet. If the route
@@ -106,6 +108,37 @@ build that declares a spec audit, that call also passes `round`, the next round 
 `auditIds`, the due units that get their specs in it. Until then `next:` can show a held unit as
 `(MISSING - spec it first)`. That is no reason to stop: go on with what `start:` names. A held
 unit is not forgotten, because a run cannot close while a planned unit has no spec.
+
+## A unit with nothing left to build
+
+Not every unit is built by a pass. Code that lands while a build runs can satisfy a later unit's spec, and
+such a unit needs no dispatch, builder, worktree or merge. So before the run rewrites a spec or dispatches a
+unit, one read-only agent compares every unit that is still open with one commit. It makes each criterion's
+observation there, and the main loop makes those that need a gate. The result is one research record, which
+gives each unit one of three sorts:
+
+| Sort | What the run does |
+|---|---|
+| nothing left | closes the unit in a records commit of its own |
+| small edit | corrects the spec, with a rev bump, and compares that unit again |
+| real build | dispatches the unit as usual. A unit that fits neither other sort is one too |
+
+The closing commit holds the unit's acceptance ledger, whose first lines name who observed and at which
+commit. It also holds a deviation record for each name that changed, the spec's CLOSED status and the
+rendered indexes. Every path in it is in the record surface: the build's folder, the shared records and the
+generated indexes. A product path in it makes the unit a built one, and the brief check at the bar then
+fails, because the unit has no brief.
+
+The subject names that unit and no other, and the message carries no `Pass:` trailer. Neither form of it works:
+
+| Trailer | What happens |
+|---|---|
+| `Pass: <unit-id>` | the commit is refused, because the unit has no open dispatched pass |
+| `Pass: none` | the commit goes through, and `next:` then offers the closed unit again as `READY - build it` |
+
+The run closes a unit this way only where three things hold. Every unit its spec consumes from is CLOSED,
+the unit has no open dispatch, and no path its spec names has moved since the compared commit. No check
+reads the first or the last of these, nor who made the observations.
 
 ## What a pass may write
 

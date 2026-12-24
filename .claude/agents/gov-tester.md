@@ -37,7 +37,7 @@ writes: none
 
 ### Method slices
 
-#### doc.build-method#m6-passes-commits-parallelism — memory/guides/BUILD-METHOD.md:182-233
+#### doc.build-method#m6-passes-commits-parallelism — memory/guides/BUILD-METHOD.md:185-236
 
 **A PASS is exactly one of:** a spec authored · a spec reviewed · a review's fixes folded in · a unit built · the
 closing diff review. Nothing else is a pass.
@@ -89,7 +89,7 @@ code; nothing in either script refuses a pass. What refuses is `--dispatch` at t
 on a MISSING or THIN unit and on nothing else, and the pass-order history leg afterwards, which
 refuses spec-after-code for CLOSED units. The route is the harness's; the refusals are not.
 
-#### doc.build-method#m12-research-test-choose-when-the-solution-is-not-given — memory/guides/BUILD-METHOD.md:340-368
+#### doc.build-method#m12-research-test-choose-when-the-solution-is-not-given — memory/guides/BUILD-METHOD.md:343-371
 
 Reached from M5's "no existing seam fits", and only there. A build whose specs already name a solution passes
 through unchanged; one started from an owner's prose does not, because nobody has chosen yet.

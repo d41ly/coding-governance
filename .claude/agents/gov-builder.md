@@ -42,7 +42,7 @@ writes: product
 
 ### Method slices
 
-#### doc.build-method#m6-passes-commits-parallelism — memory/guides/BUILD-METHOD.md:182-233
+#### doc.build-method#m6-passes-commits-parallelism — memory/guides/BUILD-METHOD.md:185-236
 
 **A PASS is exactly one of:** a spec authored · a spec reviewed · a review's fixes folded in · a unit built · the
 closing diff review. Nothing else is a pass.

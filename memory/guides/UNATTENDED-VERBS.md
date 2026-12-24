@@ -1517,6 +1517,27 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   successor or reason, because the authorization compares BASE against HEAD as a subset. `retire`,
   `supersede` and `defer` are surfaced-class rows your `parked-decisions-surfaced` attestation must
   cover; `add` stays history.
+- **Before a spec is rewritten or a unit dispatched, COMPARE the remaining specs with one commit** (M2).
+  One read-only role agent, `gov-researcher` where the roles kit is installed, reads every unit that is
+  neither CLOSED nor WONTDO against one sha. It makes each criterion's observation there, or probes the
+  landed function that took its place, and tests the `Red when:`. The main loop makes the observations
+  that need a gate or a leg's command, at the same sha. The return is one research record, committed
+  with `Pass: none`. Each unit gets one sort, and a unit that fits neither of the first two is a real
+  build:
+  - **nothing left** — every criterion is observed and every scope item is there, at most under another
+    name. Close it, as the next bullet says.
+  - **small edit** — a criterion is false as written, or a scope item was settled another way. Correct
+    the spec first, with a rev bump, then compare that unit again.
+  - **real build** — a behaviour or an arm the spec asks for is absent, or any product path must change.
+    Dispatch it.
+- **Close a unit with nothing left in a records commit of its own.** It is no pass. It is legal only
+  where every unit its spec consumes from is CLOSED, the unit has no open dispatch, and no path its spec
+  names has moved since that sha; where one has, compare the unit again. The commit holds the acceptance
+  ledger, whose head names the observer and the sha, one deviation record per changed name, the spec's
+  CLOSED header and the rendered indexes. It holds no path outside the record surface: the build's
+  folder, the shared records and the generated indexes. Its subject names that unit and no other, and it
+  carries NO `Pass:` trailer: `Pass: <unit-id>` is refused without an open dispatch, and `Pass: none`
+  makes `next:` offer the closed unit again. No check reads the observer, the sha or the producers.
 - **Before dispatching a pass, DECLARE its write set** (M6): `--dispatch <slug> --pass <unit-id>
   --writes <path> <path>`. `--writes` takes every path up to the next flag: a whitespace-joined
   value splits into its paths, and the flag may repeat. It refuses two passes claiming one file other than a generated output
@@ -1529,7 +1550,8 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   anchor stands and the pass may write their union, which `--dispatch` prints as `dispatch effective`.
   A narrower row is accepted and frees nothing, and a row at a LATER anchor is a new pass, graded on
   its own. **End the pass commit's message with a `Pass: <unit-id>` trailer**,
-  and a commit naming a unit but no pass with `Pass: none`. Where the `commit-msg` hook runs
+  and a commit naming a unit but no pass with `Pass: none`,
+  except the records commit that closes a unit with nothing left. Where the `commit-msg` hook runs
   `--check-commit`, a pass commit staging an undeclared path another open pass holds is refused, naming
   the holder, and any other undeclared path goes through with a line naming it. Two passes in trees of
   their own that hold each other's paths would both wait: defer one with `--rescope --act defer`, which

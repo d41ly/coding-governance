@@ -39,7 +39,7 @@ writes: records
 
 ### Method slices
 
-#### doc.build-method#m2-the-spec-set-decompose-detect-classify-act — memory/guides/BUILD-METHOD.md:32-73
+#### doc.build-method#m2-the-spec-set-decompose-detect-classify-act — memory/guides/BUILD-METHOD.md:32-76
 
 **Decompose first**, before anything is classified: **one mechanism per spec**, a spec audit's minors batch (M4) excepted. A separate document, gate, adopter
 or generated artifact is a separate unit with its own id and spec. Two mechanisms in one spec make a "unit built"
@@ -69,6 +69,9 @@ diverge, change the spec first (rev bump + §9 line), then code. **AMEND → RET
 (replacement authored, original retired) or ADD**, when building uncovers what speccing could not; each owes a
 recorded amendment. An id in the units region at the pinned BASE may never LEAVE it, so retiring is a status
 flip.
+
+**Before a spec is rewritten or a unit dispatched, compare the remaining specs with one commit**; a unit with nothing left
+to build closes in a records commit, which is no pass. The rule is the unattended verbs guide's, "While it runs".
 
 **Hard floor.** Never build a MISSING or THIN unit, nor spec it afterwards. When ACCEPTANCE or GATES cannot be *derived* from the goal, the code or the prior records, the
 disposition is the unattended protocol's §13 exit 5 — read it there. This file does not restate it and must not

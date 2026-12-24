@@ -88,7 +88,7 @@ re-run it once, and hold on a second.
   prose about the design rather than in the design. Building is both cheaper and stricter — upstream
   measured a build that found four defects a seventh review had not.
 
-#### doc.build-method#m6-passes-commits-parallelism — memory/guides/BUILD-METHOD.md:182-233
+#### doc.build-method#m6-passes-commits-parallelism — memory/guides/BUILD-METHOD.md:185-236
 
 **A PASS is exactly one of:** a spec authored · a spec reviewed · a review's fixes folded in · a unit built · the
 closing diff review. Nothing else is a pass.
