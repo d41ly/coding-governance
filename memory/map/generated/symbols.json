@@ -37718,6 +37718,11 @@
       "file": "tools/check-slow-suites.py"
     },
     {
+      "id": "read_outside_write_rule",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
       "id": "read_over_cap_findings",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
