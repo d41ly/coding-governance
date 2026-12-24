@@ -1,23 +1,28 @@
 # TOOL-dMendedMail-17 — the placement leg's ceiling rises to 524 over a 206.1 second reading, and the suite takes the opt-in block that ceiling owes
 
-**Status:** CLOSED · rev-1 · 2026-12-24 · node d · Tier-1 · base 1142b3cb · streams tooling · order 7 · ratified 2026-12-24
+**Status:** CLOSED · rev-2 · 2026-12-24 · node d · Tier-1 · base 1142b3cb · streams tooling · order 7 · ratified 2026-12-24
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-23-build-TOOL-dMendedMail-1-agent-ledger.md](../build/2026-12-23-build-TOOL-dMendedMail-1-agent-ledger.md) | log | TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 TOOL-dMendedMail-15 TOOL-dMendedMail-16 |
+| [2026-12-24-build-TOOL-dMendedMail-17-deviation-15.md](../build/2026-12-24-build-TOOL-dMendedMail-17-deviation-15.md) | deviation | — |
+| [2026-12-24-build-TOOL-dMendedMail-17-widen-4.md](../build/2026-12-24-build-TOOL-dMendedMail-17-widen-4.md) | widen | — |
 | [2026-12-23-prompt-TOOL-dMendedMail-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dMendedMail-1-brief.md) | research | TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 TOOL-dMendedMail-15 TOOL-dMendedMail-16 |
 | [2026-12-24-prompt-TOOL-dMendedMail-17-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dMendedMail-17-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dMendedMail-17-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dMendedMail-17-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dMendedMail-17-3-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dMendedMail-17-3-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dMendedMail-17-4-builder.md](../prompts/2026-12-24-prompt-TOOL-dMendedMail-17-4-builder.md) | log | — |
+| [2026-12-24-prompt-TOOL-dMendedMail-17-5-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dMendedMail-17-5-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dMendedMail-17-6-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dMendedMail-17-6-spec-writer.md) | log | — |
 
 <!-- /gen:spec-records -->
 
 ## 1. Goal
 
-The merge bar's hang bound on the leg `loop placement fixtures` is 200 seconds, under both readings
+The merge bar's hang bound on the leg `loop placement fixtures` is
+200 seconds, PINNED at `tools/gate-legs.json@b3a57800dcba:5468`, under both readings
 TOOL-dMendedMail-8 records, so an opted-in bar can kill a healthy run. The owner decided 524 on
 2026-12-24. This unit sets it, records the 206.1 second reading that backs it, and adds the opt-in
 block that every suite with a ceiling above 300 must carry.
@@ -39,8 +44,9 @@ block that every suite with a ceiling above 300 must carry.
 
 - The leg's row in `tools/run-gates/selftest-budgets.txt`. TOOL-dMendedMail-8 set it to 524, and it
   is the held job's only input for this suite's bound. Its note still says the leg's ceiling is
-  200s and the owner's to raise. That sentence goes stale here, and the re-price the note already
-  owes rewrites it. Observed untouched by AC7.
+  200s, PINNED at `tools/run-gates/selftest-budgets.txt@7de7640bc57f:88`, and the owner's to
+  raise. That sentence goes stale here, and the re-price the note already owes rewrites it.
+  Observed untouched by AC7.
 - `.github/workflows/remote-ci.yml`, `tools/run-gates/ceiling-margin.txt`, and any other leg's
   ceiling or evidence row.
 - Any plant, case, check or verb of the suite. S3 adds a launch guard and nothing a plant reads.
@@ -72,11 +78,11 @@ Read in the code at base `1142b3cb`:
   `run-selftests.sh --list` (`.github/workflows/remote-ci.yml@66d4b6a07059:206`) and derives the
   bound as the budget plus the margin (`:274`). The `held` job applies that number (`:371`). The
   budget comes from `selftest-budgets.txt`. The manifest supplies only the argv
-  (`tools/run-gates/run-selftests.sh@3ee7b2fd0a2c:749`). So the held bound stays 1048 seconds,
-  DERIVED from the 524 budget row by that rule.
+  (`tools/run-gates/run-selftests.sh@3ee7b2fd0a2c:749`). So the held bound stays
+  1048 seconds, DERIVED from the 524 budget row by that rule.
 
-Both halves of the claim this unit was handed therefore hold. The two 524s are separate facts that
-happen to be equal: one is a hang bound on the bar, the other a budget.
+Both halves of the claim this unit was handed therefore hold. The two values of 524 are
+separate facts that happen to be equal: one is a hang bound on the bar, the other a budget.
 
 **The ceiling has a second reader class, which the claim did not name.** A `selftests` leg whose
 ceiling is above `DIRECT_CHECK_BOUND`, 300 seconds PINNED at
@@ -244,6 +250,8 @@ it does not check.
 ## 8. Revision log
 
 - rev-1 · 2026-12-24 · initial draft.
+- rev-2 · 2026-12-24 · §1, §3, §4 · folds `2026-12-24-build-TOOL-dMendedMail-17-deviation-15`, the
+  pins on the ceiling's and the held bound's figures. No design, criterion or code moves.
 
 ## 9. Reuse audit
 

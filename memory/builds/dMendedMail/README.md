@@ -55,10 +55,10 @@ ids TOOL-dMendedMail-16 TOOL-dMendedMail-17
 | [TOOL-dMendedMail-15 — the test step's four contention cycles each name the limit that code enforces, and none draws the rework budget](spec/2026-12-23-spec-TOOL-dMendedMail-15.md) | 4 | 2 | CLOSED | rev-4 | 2026-12-23 |
 | [TOOL-dMendedMail-6 — the termination pending list loses the seven rows its landed builds name, once units 12 to 15 bound what each row parks](spec/2026-12-23-spec-TOOL-dMendedMail-6.md) | 5 | 1 | CLOSED | rev-3 | 2026-12-23 |
 | [TOOL-dMendedMail-16 — the lap limit counts every contended bar, restarts on a merged grader fix, and has each of its rules planted](spec/2026-12-23-spec-TOOL-dMendedMail-16.md) | 6 | 2 | CLOSED | rev-2 | 2026-12-23 |
-| [TOOL-dMendedMail-17 — the placement leg's ceiling rises to 524 over a 206.1 second reading, and the suite takes the opt-in block that ceiling owes](spec/2026-12-24-spec-TOOL-dMendedMail-17.md) | 7 | 1 | CLOSED | rev-1 | 2026-12-24 |
+| [TOOL-dMendedMail-17 — the placement leg's ceiling rises to 524 over a 206.1 second reading, and the suite takes the opt-in block that ceiling owes](spec/2026-12-24-spec-TOOL-dMendedMail-17.md) | 7 | 1 | CLOSED | rev-2 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 112 bound to this build, across 4 record folder(s).
+Records: 116 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -93,11 +93,11 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-dMendedMail-17-4-builder.md`, `2026-12-24-prompt-TOOL-dMendedMail-17-3-prompt-writer.md` and 85 more under prompts/ |
+| briefs | `2026-12-24-prompt-TOOL-dMendedMail-17-6-spec-writer.md`, `2026-12-24-prompt-TOOL-dMendedMail-17-5-prompt-writer.md` and 87 more under prompts/ |
 | reviews | `2026-12-23-review-TOOL-dMendedMail-1-diff-review-round1.md` (CLEAN WITH FIXES) |
-| deviation | `2026-12-23-build-TOOL-dMendedMail-7-deviation-2.md`, `2026-12-23-build-TOOL-dMendedMail-7-deviation-1.md` and 12 more under build/ |
+| deviation | `2026-12-24-build-TOOL-dMendedMail-17-deviation-15.md`, `2026-12-23-build-TOOL-dMendedMail-7-deviation-2.md` and 13 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-dMendedMail-5-red-fix-1.md` |
-| widen | `2026-12-23-build-TOOL-dMendedMail-16-widen-3.md`, `2026-12-23-build-TOOL-dMendedMail-15-widen-2.md` and 1 more under build/ |
+| widen | `2026-12-24-build-TOOL-dMendedMail-17-widen-4.md`, `2026-12-23-build-TOOL-dMendedMail-16-widen-3.md` and 2 more under build/ |
 | logs | `2026-12-23-build-TOOL-dMendedMail-9-acceptance-ledger.md`, `2026-12-23-build-TOOL-dMendedMail-16-acceptance-ledger.md` and 4 more under build/ |
 | card ref | `refs/gov/builds/dMendedMail/card` |
 <!-- /gen:build-routes -->
