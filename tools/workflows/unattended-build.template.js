@@ -756,9 +756,7 @@ function renderHarnessPrompt(key, slots) {
 //                                                   //   which hold no later unit back. ABSENT = none
 //   deferred: [<unit id>],                          // optional (TOOL-aLighterUnit-4): the units whose status
 //                                                   //   `--plan` prints DEFERRED, left out of the parents a
-//                                                   //   unit takes from `order`. Never graded nor in a
-//                                                   //   `roster`, and returned as `setAside` on every
-//                                                   //   exit. ABSENT = none
+//                                                   //   unit takes from `order`. ABSENT = none
 //   roles: { <stage key>: "<agent type>" }          // optional (TOOL-aOrientedCast-4): the catalogue's
 //                                                   //   harness arguments. Keys: specWriter, committer,
 //                                                   //   disposal (spawned here as that type), builder
@@ -2563,7 +2561,6 @@ if (specAudit && auRaw.exit === 'deferred-platform') {
     specRefused: specRefused,
     subjectRound: subjectRound,
     auditIds: auditIds,
-    setAside: deferred,
     roster: [],
     next:
       'Re-run this workflow ONCE with identical args: ' +
@@ -2593,7 +2590,7 @@ if (walkGaps.length > 0) {
     identity: identity, slug: slug, mode: mode, base: base, stage: 'Audit', exit: 'walk-red',
     round: roundNo, walkGaps: walkGaps, report: auRaw.report || '', units: ordered.length,
     specced: speccedCount, specRefused: specRefused, subjectRound: subjectRound, auditIds: auditIds,
-    setAside: deferred, roster: [],
+    roster: [],
     next: 'Read the review report, have the walkers return every cell of the slice each gap names, and re-run this workflow.',
     note: 'BLOCKED AT AUDIT — ' + walkGaps.length + ' walk gap(s), so the round is unrecorded and no unit was built',
   }
@@ -2861,8 +2858,6 @@ const audit = { ran: specAudit, verdict: verdict, blockers: au.blockers, highs: 
 // UNFILTERED roster. A handed-out roster maps `buildUnits` and never `ordered`, or that defect returns one
 // layer over, in a per-unit dispatch loop. The skip runs in EITHER mode, because calling again is routine
 // once units are held in `later`. The full prose roster stays with the subject resolver, which wants every spec.
-// TOOL-aLighterUnit-4 - `deferred` LEAVES HERE TOO, a unit specced by this call included, so neither the attended
-// grading nor a roster meets a unit that was set aside. It stays in `allUnits`, whose orders the placement check reads.
 //
 // THE ENTRY-TIME VALUE IS STALE BY CONSTRUCTION for the units stage 1 authors: a fresh build
 // reports MISSING for every one of them. So a unit this invocation SPECCED is treated as READY
@@ -2876,9 +2871,8 @@ const speccedNow = Array.isArray(specced.authored) ? specced.authored : []
 const skippedDone = ordered
   .filter(function (u) { return speccedNow.indexOf(u.id) === -1 && typeof u.planState === 'string' && checkPlanDone(u.planState) })
   .map(function (u) { return u.id })
-const buildUnits = ordered.filter(function (u) { return skippedDone.concat(deferred).indexOf(u.id) === -1 })
+const buildUnits = ordered.filter(function (u) { return skippedDone.indexOf(u.id) === -1 })
 if (skippedDone.length) log(mode + ' mode: SKIPPING ' + skippedDone.length + ' terminal unit(s) — ' + skippedDone.join(', '))
-if (deferred.length) log(mode + ' mode: SETTING ASIDE ' + deferred.length + ' deferred unit(s) — ' + deferred.join(', '))
 if (verdict === 'CONVERGING') {
   // TOOL-dDeclaredLoop-20 S7 - UNDER `reviewPolicy.blocks` `no` THE ROSTER RIDES THIS RETURN, the one the terminal
   // hand-out renders over the units the spec stage committed, and the review runs alongside; the fold is still ordered.
@@ -2914,7 +2908,6 @@ if (verdict === 'CONVERGING') {
     lastReport: lastReport,
     skippedTerminal: alongside ? skippedDone : [],
     later: laterUnits,
-    setAside: deferred,
     // THE SUBJECT KEY TRAVELS BACK, so the fold re-invoke lands on the SAME driver subject and the
     // sequence keeps its predecessor to shrink against; `auditIds` rides with it for the same reason.
     subjectRound: subjectRound,
@@ -3506,7 +3499,7 @@ if (!specAudit) {
       slug: slug, mode: mode, base: base, round: roundNo, units: ordered.length,
       specced: speccedCount, specRefused: specRefused, verdict: verdict, audit: audit, blockers: au.blockers,
       unverified: au.unverified,
-      lastReport: lastReport, skippedTerminal: [], setAside: deferred,
+      lastReport: lastReport, skippedTerminal: [],
       roster: [],
       // THE ONE PATH WHERE `stood` CAN BE NON-EMPTY, and it is the one the field was missing from.
       // F4 added `standing` to the hand-out alone, where the guard above proves it always `[]` — the
@@ -3666,21 +3659,16 @@ if (attended) {
 // the child is the MODE, which now travels in `dispatch.args` below; the two texts are the child's.
 // TOOL-aLighterUnit-2 S3 - EITHER MODE TAKES THE RETURN FOR NOTHING TO BUILD, but never over an act an
 // unattended run still owes: the audit of a promoted spec, or the record a clean round left unwritten. The
-// hand-out below orders both, over an empty roster. With `deferred` empty, `later` is empty here too, since a
-// unit held while every other one is terminal waits on a held one, which the entry refused as a cycle. A unit
-// that waits for a deferred one is still held here, so `unbuiltText` names both lists, and every unit is
-// called terminal only where both are empty.
+// hand-out below orders both, over an empty roster. `later` is empty here, since a unit held while every
+// other one is terminal waits on a held one, which the entry refused as a cycle.
 if (!buildUnits.length && (attended || !(promotedIds.length || cleanRound))) {
-  const unbuiltText = [deferred.length ? 'set aside as deferred: ' + deferred.join(', ') : '',
-    laterUnits.length ? 'held back: ' + laterText : ''].filter(Boolean).join('; ')
-  log(mode + ' mode: ' + (unbuiltText ? 'no unit is left to dispatch, ' + unbuiltText : 'every unit is already terminal') +
-    ' — nothing to build')
+  log(mode + ' mode: every unit is already terminal — nothing to build')
   return {
     identity: identity,
     slug: slug, mode: mode, base: base, round: roundNo, units: ordered.length,
     specced: speccedCount, specRefused: specRefused, verdict: verdict, audit: audit, blockers: au.blockers,
     unverified: au.unverified,
-    lastReport: lastReport, skippedTerminal: skippedDone, later: laterUnits, setAside: deferred, roster: [],
+    lastReport: lastReport, skippedTerminal: skippedDone, later: laterUnits, roster: [],
     // POST-DISPOSAL, so `stood` is in scope and the key belongs here for the same reason it belongs
     // on the DEGRADED return: every non-throwing exit past the stage says what stood, out loud —
     // and what it promoted and folded, as stated zeros rather than missing keys.
@@ -3693,8 +3681,7 @@ if (!buildUnits.length && (attended || !(promotedIds.length || cleanRound))) {
     dispositions: dispositions,
     siblingEdits: siblingEdits,
     ...(chainRecord
-      ? { chainRecord: chainRecord, nextAction: renderChainAction('no unit awaits dispatch, ' +
-          (unbuiltText ? 'every other one being terminal, ' + unbuiltText : 'because every one is terminal')) }
+      ? { chainRecord: chainRecord, nextAction: renderChainAction('no unit awaits dispatch, because every one is terminal') }
       : {}),
     // THE DEGRADED TERM IS NOT SKIPPED HERE. This return was written with a hard-coded clean note,
     // which bypasses the composition the main return performs — and `specRefused` is live on this
@@ -3703,10 +3690,8 @@ if (!buildUnits.length && (attended || !(promotedIds.length || cleanRound))) {
       (specRefused.length
         ? 'DEGRADED — ' + specRefused.length + ' spec(s) refused. '
         : '') +
-      (unbuiltText
-        ? 'nothing to build in ' + mode.toUpperCase() + ' mode — every other unit is terminal, ' + unbuiltText
-        : 'complete for ' + mode.toUpperCase() + ' mode — every unit was already terminal') +
-      ', so the roster is empty by FILTERING rather than by this program finding nothing',
+      'complete for ' + mode.toUpperCase() + ' mode — every unit was already terminal, so the roster is empty by ' +
+      'FILTERING rather than by this program finding nothing',
   }
 }
 // THE RUN-INTEGRITY BLOCK. `memory/gotchas/degradation-known-but-unreported` is the class where a
@@ -3715,7 +3700,7 @@ if (!buildUnits.length && (attended || !(promotedIds.length || cleanRound))) {
 //
 // `units` COUNTS `ordered` AND `roster` MAPS `buildUnits`, on purpose. The first is the SET SIZE, the
 // units of `later` left out, and the second is the WORK LIST; they differ exactly when some but not all
-// units are terminal or set aside.
+// units are terminal.
 //
 // THE COMMIT STAGE FILLS `specPath` for every unit the SPEC stage authored (TOOL-aGraftedHelix-15 S2),
 // so it stays empty only on a call whose commit stage did not run — caller `subjects`, or nothing
@@ -3742,7 +3727,6 @@ const handOut = {
   lastReport: lastReport,
   skippedTerminal: skippedDone,
   later: laterUnits,
-  setAside: deferred,
   // WHAT STOOD, and it is REQUIRED rather than conditional. The guard above means this is always
   // empty by the time the hand-out is reached — that is the point: an empty list said out loud is a
   // different fact from a missing key, which is indistinguishable from a disposal stage that never

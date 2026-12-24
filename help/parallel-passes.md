@@ -97,7 +97,7 @@ come from the order. Three optional arguments tell the harness what is due:
 | Argument | What to pass |
 |---|---|
 | `inFlight` | the ids after `in flight:` on the `start:` line. In an attended build, the units whose spec reads INPROGRESS |
-| `deferred` | the ids whose status column in `--plan` reads DEFERRED. A unit that names one in its `Parents` cell still waits. The harness hands none of them out, and lists them in `setAside` |
+| `deferred` | the ids whose status column in `--plan` reads DEFERRED. A unit that names one in its `Parents` cell still waits |
 | `units[].parents` | the ids in the unit's `Parents` cell. Left out, every unit of a lower order is a parent. An empty list makes the unit due at once |
 
 What the harness returns names each unit it held in `later`, with the units it waits for. Call the harness
