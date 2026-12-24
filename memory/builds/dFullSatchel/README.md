@@ -1,0 +1,78 @@
+---
+slug: dFullSatchel
+slug-grammar: words=1-3 style=humorous date=none
+opened: 2026-12-24
+ids: TOOL-dFullSatchel-1 TOOL-dFullSatchel-2
+status: OPEN
+authorized-by: slug
+asks: TOOL-dKeptSession-11
+caused-by: de68b4bf-b376-4504-8686-4ba52baa079c
+---
+
+# dFullSatchel — every fixture that copies the policy kit copies the modules its reader imports
+
+## The problem this build exists to solve
+`policy.py` imports `budgets.py` and `presets.py` to judge any committed policy file. Five files that copy the kit into a fixture type its file list by hand and leave `presets.py` behind, so each fixture's read refuses and the arm above it grades that refusal in place of its own rule. They are the loop kit's review bounds, the spawn-guard suite, and the unattended kit's pass-order, gate and driver suites. dSteadyBar mended the same lists in the run-gates, pre-push and line-length suites alone.
+
+## Expected improvements
+- Each copied kit reads its fixture's policy file, so its arm grades the rule it names.
+- The next typed list that leaves an imported module behind reds the bar at once, not a held suite on the daily job.
+
+## Detriments if this is not built
+- The suites that hold the spawn guard and the review bounds stay red for a reason of their own fixture, and hide a real break.
+- The next module `policy.py` imports breaks the same copies again.
+
+## Build-level rules
+- Two units, both Tier 2: the copies, then the check. No spec audit was declared.
+- Unit 2 is built only once dSteadyBar is on origin/main and merged here, since its predicate reds that build's files until then.
+- No slow suite runs without the owner's typed `slow suites:`; an arm is verified by a hermetic probe built from its suite's own setup, and the suite run is named owed.
+- Every other red of those held suites belongs to dRedeemedHarness and dMendedShelf.
+- Merge and push each wait for the owner's explicit ask.
+
+## Parked decisions
+
+none
+
+<!-- roster:units -->
+
+| # | Unit | Status | Mechanism |
+|---|---|---|---|
+| 1 | `TOOL-dFullSatchel-1` | MISSING | each fixture's copy of the policy kit is taken by pattern, so it holds every module the reader imports |
+| 2 | `TOOL-dFullSatchel-2` | MISSING | an arm of the policy check reds a tracked list naming the reader and only some of the modules it imports |
+
+<!-- /roster:units -->
+
+<!-- gen:build-index -->
+**Build status:** OPEN · 0 unit(s) · node d · opened 2026-12-24 · streams tooling
+ids TOOL-dFullSatchel-1 TOOL-dFullSatchel-2
+
+<!-- gen:build-units -->
+*No spec under this build carries a status header; the status above is declared in the front matter.*
+<!-- /gen:build-units -->
+
+Records: 1 bound to this build, across 1 record folder(s).
+
+Ids no record names: none — every unit id is named by a record.
+
+Ids no `spec-audit` record has ever named: none — every unit id has one.
+
+Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+<!-- /gen:build-index -->
+
+<!-- gen:build-order -->
+
+*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+<!-- /gen:build-order -->
+
+<!-- gen:build-edges -->
+
+*This build declares no parent and no build declares it as one.*
+<!-- /gen:build-edges -->
+
+<!-- gen:build-routes -->
+
+| Purpose | Read |
+|---|---|
+| briefs | `2026-12-24-prompt-TOOL-dFullSatchel-1-brief.md` |
+| card ref | `refs/gov/builds/dFullSatchel/card` |
+<!-- /gen:build-routes -->

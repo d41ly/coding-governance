@@ -261,3 +261,4 @@ memory/builds/dSteadyHold/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf9
 memory/builds/dMendedMail/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
 memory/builds/dSettledAccounts/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
 memory/builds/dPinnedCorpus/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
+memory/builds/dFullSatchel/README.md	bound	1	5ec880778920204dac08dcbcbe084d85adcdb128	seeded
