@@ -1,6 +1,6 @@
 # TOOL-aPunctualDriver-4 — a new policy key is graded for its reader at its own unit, and preflight lists the owner-only writes
 
-**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 4 · closes TOOL-aCountedHours-12
+**Status:** CLOSED · rev-3 · 2026-12-24 · node a · Tier-2 · base 2199c446a0 · streams tooling · order 4 · closes TOOL-aCountedHours-12
 
 <!-- gen:spec-records -->
 
@@ -16,6 +16,9 @@
 | [2026-12-23-build-TOOL-aPunctualDriver-4-widen-8.md](../build/2026-12-23-build-TOOL-aPunctualDriver-4-widen-8.md) | widen | — |
 | [2026-12-24-build-TOOL-aPunctualDriver-4-deviation-11.md](../build/2026-12-24-build-TOOL-aPunctualDriver-4-deviation-11.md) | deviation | — |
 | [2026-12-24-build-TOOL-aPunctualDriver-4-red-fix-2.md](../build/2026-12-24-build-TOOL-aPunctualDriver-4-red-fix-2.md) | red-fix | — |
+| [2026-12-24-build-TOOL-aPunctualDriver-4-red-fix-3.md](../build/2026-12-24-build-TOOL-aPunctualDriver-4-red-fix-3.md) | red-fix | — |
+| [2026-12-24-build-TOOL-aPunctualDriver-4-red-fix-4.md](../build/2026-12-24-build-TOOL-aPunctualDriver-4-red-fix-4.md) | red-fix | — |
+| [2026-12-24-build-TOOL-aPunctualDriver-4-red-fix-5.md](../build/2026-12-24-build-TOOL-aPunctualDriver-4-red-fix-5.md) | red-fix | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md) | research | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-5 TOOL-aPunctualDriver-6 |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-fold.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-fold.md) | research | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-5 |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-1-prompt-writer.md) | log | — |
@@ -29,6 +32,9 @@
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-9-builder.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-9-builder.md) | log | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-fix-brief.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-fix-brief.md) | research | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-question.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-question.md) | research | TOOL-aPunctualDriver-5 |
+| [2026-12-24-prompt-TOOL-aPunctualDriver-4-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aPunctualDriver-4-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aPunctualDriver-4-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aPunctualDriver-4-2-spec-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aPunctualDriver-4-fold.md](../prompts/2026-12-24-prompt-TOOL-aPunctualDriver-4-fold.md) | research | — |
 | [2026-12-23-review-TOOL-aPunctualDriver-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aPunctualDriver-1-diff-review-round1.md) | diff-review | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-5 TOOL-aPunctualDriver-6 |
 
 <!-- /gen:spec-records -->
@@ -126,6 +132,11 @@ commit holds neither that row nor the field, because the scratch guard refuses t
 the command alone over that commit, records it with `GOV_NODE=a python tools/run-gates/derive-ceilings.py --write --observed 'policy check=<seconds>' --how '<how>'`,
 runs `python tools/run-gates/pass_legs.py --apply`, and stamps the kickoff manifest again.
 
+The main session also raises the leg's `ceiling` from 120 s to 180 s (PINNED 2026-12-24), in `tools/gate-legs.json` and
+`tools/policy/kit.toml`. A leg with a cost row needs a ceiling that clears its worst reading by the margin in
+`tools/run-gates/ceiling-margin.txt`, which is 120 s (PINNED 2026-12-24). The old ceiling does not clear the reading of
+46.8 s (PINNED 2026-12-24) by that much, so `derive-ceilings.py --check` refuses the row under it.
+
 The 28 fast legs sum to 551.3 s of a 600 s budget (PINNED 2026-12-23). At 13, 33 and 48 s the rule selects the leg and drops none. At
 60 s it selects the leg and drops `hook destinations` (PINNED 2026-12-23). A reading above 48.7 s is recorded as a deviation.
 
@@ -174,6 +185,7 @@ part writes a policy file, reads a red as green or changes who may commit.
 ### Files touched (estimate)
 
 - `tools/policy/check_policy.py`
+- `tools/policy/kit.toml`
 - `tools/policy/README.md`
 - `help/policy.md`
 - `tools/run-gates/ceiling-evidence.txt`
@@ -275,6 +287,9 @@ New arm: tools/unattended/unattended.test.sh · covers AC4 AC5 · the three-spec
   `2026-12-23-build-TOOL-aPunctualDriver-4-deviation-8` (the main session writes the cost row and the field),
   `2026-12-23-build-TOOL-aPunctualDriver-4-deviation-10` (the second form of the count line).
   The first one also made S4 false, since S4 named live units alone, and S4 is corrected.
+- rev-3 · 2026-12-24 · §4 The fast leg, Files touched · folds one deviation record, with no design change of its own:
+  `2026-12-24-build-TOOL-aPunctualDriver-4-deviation-11` (the main session also raises the ceiling of the leg).
+  The record makes no sentence elsewhere in the spec false.
 
 ## 10. Reuse audit
 
