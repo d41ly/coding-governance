@@ -76,7 +76,7 @@ process only when all four hold:
 |---|---|
 | it has no parent | no live parent in either process graph, and its msys parent id is 1 or names no listed process |
 | it runs this repository's own script | its Windows command line names a file of this repository, run by `bash`, `sh`, `python`, `python3` or `node`; a deleted file counts only in a scratch copy `<git common dir>/<name>.<digits>/` |
-| it is past its limit | the start plus the limit of its leg's start record has passed |
+| it is past its limit | the start plus the limit of its leg's start record has passed, and msys lists no process with the group's id: the leg's `timeout`, which leads the group, is gone |
 | this run started it | every start record that holds its process group and its start time is of this session, or of this `run:<slug>` cause |
 
 It obeys `PROCMON_OWNER_MODE`: `reap` ends, `report` names what it would end, `off` reads nothing. An image

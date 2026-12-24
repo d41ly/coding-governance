@@ -13073,6 +13073,16 @@
       "file": "tools/run-gates/product_tests.py"
     },
     {
+      "id": "check_runner_job",
+      "kind": "function",
+      "file": "tools/run-gates/pass-legs.sh"
+    },
+    {
+      "id": "check_runner_job",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "check_rv_commit",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -29726,6 +29736,11 @@
       "id": "print_feed",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
+      "id": "print_finding",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
     },
     {
       "id": "print_fixture_log",
@@ -57343,6 +57358,11 @@
       "file": "tools/runtime/step.py"
     },
     {
+      "id": "run_signal",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "run_site_scan",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
@@ -63426,6 +63446,11 @@
       "id": "test_require_adopted_root_refuses",
       "kind": "function",
       "file": "tools/codebase-map/selftest.py"
+    },
+    {
+      "id": "test_residue_end_spares_a_reused_pid",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "test_residue_ends_its_own_leftover",
