@@ -1,6 +1,6 @@
 # TOOL-dTimedGlance-1 — every ps read of the bar runner goes through one bounded read, and an unanswered one is reported as unknown
 
-**Status:** CLOSED · rev-1 · 2026-12-24 · node d · Tier-2 · base 3ee13693 · streams tooling · order 1 · closes TOOL-dLinkedLibrary-133
+**Status:** CLOSED · rev-2 · 2026-12-24 · node d · Tier-2 · base 3ee13693 · streams tooling · order 1 · closes TOOL-dLinkedLibrary-133
 
 <!-- gen:spec-records -->
 
@@ -12,6 +12,8 @@
 | [2026-12-24-build-TOOL-dTimedGlance-1-deviation-2.md](../build/2026-12-24-build-TOOL-dTimedGlance-1-deviation-2.md) | deviation | — |
 | [2026-12-24-build-TOOL-dTimedGlance-1-deviation-3.md](../build/2026-12-24-build-TOOL-dTimedGlance-1-deviation-3.md) | deviation | — |
 | [2026-12-24-build-TOOL-dTimedGlance-1-widen-1.md](../build/2026-12-24-build-TOOL-dTimedGlance-1-widen-1.md) | widen | — |
+| [2026-12-24-prompt-TOOL-dTimedGlance-1-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dTimedGlance-1-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dTimedGlance-1-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dTimedGlance-1-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dTimedGlance-1-brief.md](../prompts/2026-12-24-prompt-TOOL-dTimedGlance-1-brief.md) | research | — |
 | [2026-12-24-prompt-TOOL-dTimedGlance-1-fold.md](../prompts/2026-12-24-prompt-TOOL-dTimedGlance-1-fold.md) | research | — |
 | [2026-12-24-review-TOOL-dTimedGlance-1-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-dTimedGlance-1-diff-review-round1.md) | diff-review | — |
@@ -307,7 +309,11 @@ d=$3 WORK=$3/work CEILINGS_LIVE=0 PROCMON_OK=0 PROCMON_WHY="" WALL=1 WALL_ARMED=
 export TMPDIR="$d"; mkdir -p "$WORK"; . "$1"; set -m
 for n in 1 2 3; do bash -c 'sleep 90 & echo $! > "$1"; wait' _ "$d/kid.$n" & echo $! > "$d/root.$n"; done
 set +m; disown -a
-until [ -s "$d/kid.1" ] && [ -s "$d/kid.2" ] && [ -s "$d/kid.3" ]; do sleep 0.1; done
+# Each kid is waited for until it RUNS its `sleep`: MSYS neither lists nor kills a pid between its fork and
+# its exec, so a kid caught there outlived a kill on a loaded host. A host with no /proc waits for the pid.
+for n in 1 2 3; do
+  until a0=""; [ -s "$d/kid.$n" ] && { [ ! -r "/proc/$$/cmdline" ] || { read -rd '' a0 < "/proc/$(<"$d/kid.$n")/cmdline"; [ "${a0##*/}" = sleep ]; }; } 2>/dev/null; do sleep 0.1; done
+done
 r=$(<"$d/root.1")
 check_alive() { local f a=""; for f in "$d/$1".*; do kill -0 "$(<"$f")" 2>/dev/null && a="$a${f##*.}"; done; printf '%s' "${a:-none}"; }
 case "$2" in
@@ -334,8 +340,17 @@ esac
 asked=0; [ -s "$CN_PS_SELF" ] && asked=$(grep -c . "$CN_PS_SELF")
 echo "rc=${rc:-0} roots=$(check_alive root) kids=$(check_alive kid) asked=$asked said=$said" > "$d/got"
 TG
+# `ps-steady` is the real `ps`, asked again when a signal ended it. The MSYS `ps -ef` can abort on every try
+# for seconds at a time while its `ps -e` answers, so after three tries the same live table is read from that.
 mkdir -p "$tmp/ps-steady"
-printf '#!/bin/sh\nfor t in 1 2 3; do "%s" "$@" > "$CN_PS_SELF.out" 2>/dev/null; rc=$?; [ "$rc" -gt 127 ] || break; done\ncat "$CN_PS_SELF.out"; exit "$rc"\n' "$(command -v ps)" > "$tmp/ps-steady/ps"
+{ printf '#!/bin/sh\np="%s"\n' "$(command -v ps)"; cat <<'PS'
+for t in 1 2 3; do "$p" "$@" > "$CN_PS_SELF.out" 2>/dev/null; rc=$?; [ "$rc" -gt 127 ] || break; done
+if [ "$rc" -gt 127 ] && [ "$1" = -ef ] && "$p" -e > "$CN_PS_SELF.out" 2>/dev/null; then
+  rc=0; awk 'NR == 1 { print "UID PID PPID"; next } { o = ($1 ~ /^[0-9]+$/) ? 0 : 1; print "u", $(1 + o), $(2 + o) }' "$CN_PS_SELF.out"
+else cat "$CN_PS_SELF.out"; fi
+exit "$rc"
+PS
+} > "$tmp/ps-steady/ps"
 chmod +x "$tmp/ps-steady/ps"
 tg_all="failrows:walk failrows:group failrows:clean"
 for tg_c in walk group residue live clean teardown wall start; do tg_all="sleep:$tg_c steady:$tg_c $tg_all"; done
@@ -378,8 +393,16 @@ done
 
 - Each case has three process groups of its own, each a root with one child. `roots=` and `kids=` name those
   still alive. `asked=` counts the times the stub was started.
-- **`ps-steady` is the real `ps`**, run again when a signal ended it. Without it a crash of the MSYS `ps` reds a
-  control.
+- **A case starts once each child runs its `sleep`**, read as the first word of the child's `/proc` cmdline. MSYS
+  neither lists nor kills a pid between its fork and its exec, so a pid file alone let a child outlive the kill
+  on a loaded host and red a case over a correct runner. A host with no `/proc` waits for the pid files alone.
+- **`ps-steady` is the real `ps`**, run again, up to three tries in all, when a signal ended it. When `ps -ef`
+  died of a signal on all three, the stub prints the PID and PPID columns of `ps -e` and exits 0, because the
+  MSYS `ps -ef` can abort on every try for seconds at a time while `ps -e` answers. Any other call exits with its
+  last code.
+  Without the stub a crash of the MSYS `ps` reds a control.
+- The runs under "What was observed" used the block as rev-1 held it, without the wait for `sleep` and
+  the `ps -e` read.
 - A case that hangs is waited for once, 60 s for the whole block (PINNED, a declared wait), and then killed with
   what it started.
 - The stub's edit is its pattern, `-ef)` to `-ef|-e|-W)`. `ps-failrows` and `check_ps_gone` are used as they
@@ -437,8 +460,9 @@ helper in its slice and failed without it.
 - `tools/run-gates/measure_legs.py`, `test_foreign_parity`, which joins the two extracted functions
 - `tools/run-gates/README.md`, the paragraph on HOST and the one on the census's `ps`
 - `memory/guides/SESSION-KICKOFF.md`, its `last-audit` re-stamp: the manifest watches the runner
-- `memory/project/shell-role.txt`, the rows of the three shell files, by the ledger's widen verb, and that
-  verb's record under `memory/builds/dTimedGlance/build/`
+- `memory/project/shell-role.txt`, the rows of the runner and the evidence suite, by the ledger's widen verb, and
+  that verb's record under `memory/builds/dTimedGlance/build/`. The canary's row stays: its three slices change
+  within their lines, so its measured count does not rise and the verb refuses a widen that raises nothing
 - `memory/project/code-purpose-pending.txt` and `memory/map/generated/symbols.json`, both generated
 - `memory/LIVE.md`, `memory/backlog/TOOL.md` and `memory/builds/dTimedGlance/README.md`, the index generator's
   renders
@@ -537,6 +561,12 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-24 · initial draft, each function and each arm's red prototyped on node d.
+- rev-2 · 2026-12-24 · §4 The arms, and the table probe · §4 Files touched (estimate) · folds
+  `2026-12-24-build-TOOL-dTimedGlance-1-deviation-1`: a case waits until each child runs its `sleep`;
+  `2026-12-24-build-TOOL-dTimedGlance-1-deviation-2`: the steady stub reads `ps -e` when `ps -ef` dies of a signal
+  three times; and `2026-12-24-build-TOOL-dTimedGlance-1-deviation-3`: the canary's shell-role row does not move.
+  The block reads as the evidence suite holds it at `a8e0631e`. Asked for by
+  `2026-12-24-prompt-TOOL-dTimedGlance-1-fold`.
 
 ## 10. Reuse audit
 
