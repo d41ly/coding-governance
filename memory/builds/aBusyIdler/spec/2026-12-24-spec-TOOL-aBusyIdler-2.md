@@ -1,6 +1,6 @@
 # TOOL-aBusyIdler-2 — the policy reader keeps each successful read for the life of its process
 
-**Status:** OPEN · rev-2 · 2026-12-24 · node a · Tier-1 · base c98353bda3 · streams tooling · order 4
+**Status:** OPEN · rev-3 · 2026-12-24 · node a · Tier-1 · base c98353bda3 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
@@ -300,11 +300,13 @@ owed until the owner types `slow suites:`. AC1 to AC3 observe the change directl
   Recommendation: (a), and last in the ranking of this build. The change is about 15 lines (DERIVED from the
   draft) and adds little risk, but the larger half of the saving is already built elsewhere. If (b) is
   picked, S4 writes the case as the spec of TOOL-aSharedAnswer-1 describes it, and then extends it.
+  RESOLVED (owner, 2026-12-24): (a). The unit is built once TOOL-aSharedAnswer-1 is on `main`.
 
 ## 8. Revision log
 
 - rev-1 · 2026-12-24 · initial draft.
 - rev-2 · 2026-12-24 · section 9 · the recall query's answer, which came after the draft was returned.
+- rev-3 · 2026-12-24 · section 7, F1 · the owner picked (a) by answering that all units are built.
 
 ## 9. Reuse audit
 

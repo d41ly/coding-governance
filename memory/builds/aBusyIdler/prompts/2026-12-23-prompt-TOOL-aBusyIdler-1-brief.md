@@ -73,4 +73,7 @@ The memory-hygiene check over the staged records for stage 1. Each unit's spec n
 
 ## Owner confirmation
 
-not asked — the request itself orders stage 1, and stage 1 ends by asking the owner which units to build
+Asked: Which units should be built?
+Answer: all units
+
+Read as units 1, 4 and 2, the three left on the roster, with the defaults the same message named: unit 4 takes option (b) of its F1, and no spec audit is declared. Unit 2 keeps its place after TOOL-aSharedAnswer-1, option (a) of its F1. The answer gives no go for a merge or a push to main.

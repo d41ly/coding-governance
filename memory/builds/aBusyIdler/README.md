@@ -26,7 +26,8 @@ request and its figures are under `prompts/`.
 
 ## Build-level rules
 
-- **Stage 1 only**: measure, report and spec. No product code until the owner picks which units to build.
+- Stage 1, measuring and speccing, is done. The owner answered on 2026-12-24 that all units are built: 1, 4 and 2.
+- Unit 1 builds on a main that holds `dFurnishedOrders` and aLighterUnit, unit 4 on one that holds `dFurnishedOrders`, and unit 2 on one that holds aSharedAnswer.
 - This folder authorizes no unattended run, no merge and no push.
 - Units touching `tools/unattended/`, `tools/roles/`, `tools/workflows/` or `tools/hooks/` build only on a main that holds `dFurnishedOrders`.
 - No budget is raised, no timeout passes, and no refusal or rule is dropped.
@@ -37,7 +38,7 @@ request and its figures are under `prompts/`.
 
 ## Parked decisions
 
-- which of units 1, 4 and 2 to build, for the owner; the stage-1 report under `build/` ranks them
+none
 
 <!-- roster:units -->
 
@@ -45,7 +46,7 @@ request and its figures are under `prompts/`.
 |---|---|---|
 | 1 | `TOOL-aBusyIdler-1` | the remaining specs are compared with one commit, and a unit already satisfied there closes in a records commit of its own |
 | 2 | `TOOL-aBusyIdler-3` | retired unbuilt: TOOL-aPunctualDriver-1 built the same renewal on its own branch |
-| 3 | `TOOL-aBusyIdler-4` | the first-commit reader starts its rename walk at the oldest touch, not at HEAD |
+| 3 | `TOOL-aBusyIdler-4` | the first-commit reader starts its rename walk at the commits that add the path, not at HEAD |
 | 4 | `TOOL-aBusyIdler-2` | the policy reader keeps each successful read for the life of its process |
 <!-- /roster:units -->
 
@@ -58,11 +59,11 @@ ids TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL
 |---|---|---|---|---|---|
 | [TOOL-aBusyIdler-1 — the remaining specs are compared with one commit, and a satisfied unit closes in a records commit](spec/2026-12-24-spec-TOOL-aBusyIdler-1.md) | 1 | 2 | OPEN | rev-1 | 2026-12-24 |
 | [TOOL-aBusyIdler-3 — a wake renews its own aged claim last, where every other check passed](spec/2026-12-24-spec-TOOL-aBusyIdler-3.md) | 2 | 2 | WONTDO | rev-2 | 2026-12-24 |
-| [TOOL-aBusyIdler-4 — the first-commit reader starts its rename walk at the oldest touch, not at HEAD](spec/2026-12-24-spec-TOOL-aBusyIdler-4.md) | 3 | 1 | OPEN | rev-1 | 2026-12-24 |
-| [TOOL-aBusyIdler-2 — the policy reader keeps each successful read for the life of its process](spec/2026-12-24-spec-TOOL-aBusyIdler-2.md) | 4 | 1 | OPEN | rev-2 | 2026-12-24 |
+| [TOOL-aBusyIdler-4 — the first-commit reader starts its rename walk at the commits that add the path, not at HEAD](spec/2026-12-24-spec-TOOL-aBusyIdler-4.md) | 3 | 1 | OPEN | rev-2 | 2026-12-24 |
+| [TOOL-aBusyIdler-2 — the policy reader keeps each successful read for the life of its process](spec/2026-12-24-spec-TOOL-aBusyIdler-2.md) | 4 | 1 | OPEN | rev-3 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 22 bound to this build, across 3 record folder(s).
+Records: 24 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -93,7 +94,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-aBusyIdler-4-2-spec-writer.md`, `2026-12-24-prompt-TOOL-aBusyIdler-4-1-prompt-writer.md` and 15 more under prompts/ |
+| briefs | `2026-12-24-prompt-TOOL-aBusyIdler-4-4-spec-writer.md`, `2026-12-24-prompt-TOOL-aBusyIdler-4-3-prompt-writer.md` and 17 more under prompts/ |
 | research | `2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md`, `2026-12-23-build-TOOL-aBusyIdler-5-research-merges-and-load.md` and 3 more under build/ |
 | card ref | `refs/gov/builds/aBusyIdler/card` |
 <!-- /gen:build-routes -->
