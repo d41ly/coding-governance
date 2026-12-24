@@ -13,7 +13,7 @@
 - **Approver:** author, the gov-builder pass of dFurnishedOrders under build.divergence proceed-recorded, citing ER:388 as TOOL-dFurnishedOrders-50 §8 F1 records
 - **Follow-through:** ask TOOL-dFurnishedOrders-69
 - **Caused-by:** TOOL-dFurnishedOrders-50
-- **Bound:** spec-token-waivers shrink-only count
+- **Bound:** spec-token-waivers shrink-only count — this build may not write another build's spec
 - **Tier:** middle
 - **Surface:** memory/project/spec-token-waivers.txt
 - **Made-by:** owner
