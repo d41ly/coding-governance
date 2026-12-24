@@ -6,8 +6,10 @@
 # It reads the three files beside itself and never sources or runs any of them:
 #   parity      every verb on the driver's VERBS_SLUG= and VERBS_INLINE= lines has a row in the
 #               suite's PARITY_ROWS block;
-#   matrix      every verb whose usage line in the driver takes a free-text placeholder is a word of
-#               the suite's _rf_matrix= line;
+#   matrix      every `<...>` placeholder of a usage line's command part, the text before its ` # `
+#               description, is in PH_FREE or PH_CLOSED below, and every verb that takes a free one is
+#               a word of the suite's _rf_matrix= line. One in neither class is a miss naming the verb
+#               and the placeholder (TOOL-dFurnishedOrders-72);
 #   init block  every key the example declares and the driver reads outside a comment is assigned in
 #               the driver's init block, the contiguous assignment lines from `MEMORY_ROOT=memory; `.
 # These were three text arms of unattended.test.sh, moved here so a miss reds in seconds and not at
@@ -23,8 +25,9 @@
 #     setup column included. The suite's table run grades the behaviour.
 #   - whether a matrix verb has a run_hostile_verb case: the suite's one-line-form arm reds a verb that
 #     recorded no exit status.
-#   - a free-text placeholder outside the probe's set, `<unit>` or `<ids>` say. The set is the
-#     suite's, carried as written.
+#   - that a closed-form value is really held by the driver: PH_CLOSED is a declaration, and so is a
+#     placeholder that spells its own choices with a `|`. A spelling in both lists reads as closed.
+#   - a verb with no usage line, or a value the line describes in words only.
 #   - a key the driver reads that the example does not declare, and a key matched inside a longer name
 #     on its right side. The match is the suite's, carried as written.
 #   - a default that sits below a comment line inside the block: the block ends at the first line that
@@ -45,6 +48,14 @@ for f in "$D" "$T" "$E"; do
 done
 status=0
 
+# THE PLACEHOLDER CLASSES. Closed where every verb spelling it holds the value to a fixed grammar or a
+# closed set, or only looks something up by it; free otherwise, so a doubtful spelling costs a matrix case.
+# `leg name` is compared with the legs the run's red-fix records name, and `message file` is git's own
+# argument to the commit-msg hook. A placeholder that spells its own choices with a `|` is closed too.
+PH_CLOSED="slug|unit|F-id|sha|landed sha|tip|rev|spec|phase|c|cause|class|kind|v|content key|leg name|message file|held-at|seq|utc"
+PH_FREE="text|id|path|p|file|item|n|s"
+PH_FREE="$PH_FREE|ids|name|absolute path|a|m|r|b|h|N|body file|build|cond|dir|fleet tag|fork|hashes|instance key|key|node|pass|question id|recipient|red|ref|resolution|row|runId|session|status|sub|subject|tag|who"
+
 # ---- the reads, each with its liveness refusal, before any member is graded
 slug=$(sed -n 's/^VERBS_SLUG="\(.*\)"$/\1/p' "$D")
 inline=$(sed -n 's/^VERBS_INLINE="\(.*\)"$/\1/p' "$D")
@@ -61,8 +72,18 @@ case $? in
   3) echo "driver-populations: REFUSED — parity: no PARITY_ROWS=\" line in $T"; exit 2 ;;
   *) echo "driver-populations: REFUSED — parity: the PARITY_ROWS block has no closing line in $T"; exit 2 ;;
 esac
-usage=$(sed -n 's/^#   unattended[.]sh --\([a-z-]*\) .*<\(text\|id\|path\|p\|file\|item\|n\|s\)>.*/\1/p' "$D" | sort -u)
-usage=${usage//$'\n'/ }
+usage=""; unknown=""
+while read -r v rest; do
+  while case $rest in *"<"*">"*) ;; *) false ;; esac; do
+    rest=${rest#*<}; ph=${rest%%>*}; rest=${rest#*>}
+    case $ph in *"|"*) continue ;; esac
+    case "|$PH_CLOSED|" in *"|$ph|"*) continue ;; esac
+    case "|$PH_FREE|" in
+      *"|$ph|"*) case " $usage " in *" $v "*) ;; *) usage="$usage $v" ;; esac ;;
+      *) unknown="$unknown--$v spells <$ph>"$'\n' ;;
+    esac
+  done
+done < <(sed -n '/^#   unattended[.]sh --/{s///;s/ # .*$//;p;}' "$D")
 case " $usage " in *" attest "*) ;; *)
   echo "driver-populations: REFUSED — matrix: the usage probe matched no --attest line in $D"; exit 2 ;; esac
 matrix=$(sed -n 's/^_rf_matrix="\(.*\)"$/\1/p' "$T")
@@ -92,6 +113,10 @@ for v in $slug $inline; do
   case $rows in *"| $v "*) ;; *)
     echo "driver-populations: parity: the verb $v has no row in PARITY_ROWS — add one in $T"; status=1 ;; esac
 done
+while IFS= read -r u; do
+  [ -n "$u" ] || continue
+  echo "driver-populations: matrix: the usage line of $u, a placeholder in neither class — add it to PH_FREE, or to PH_CLOSED where every verb that spells it holds the value to a fixed form, in $HERE/${0##*/}"; status=1
+done <<<"$unknown"
 nmat=0
 for u in $usage; do
   nmat=$((nmat + 1))

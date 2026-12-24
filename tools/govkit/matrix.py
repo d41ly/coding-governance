@@ -45,7 +45,15 @@ def derive_install_prefix() -> str:
                      "install prefix to derive")
 
 
+def derive_target_prefix(pfx: str) -> str:
+    """The prefix, WITH its trailing slash, `apply` lands the kits under in a target whose descriptor is
+    written from the host prefix `pfx`: an empty deploy `prefix` means `tools`, so at a root install the
+    two differ. A path of the host or of a fixture gov stays on `PFX` (TOOL-dFurnishedOrders-61 S11)."""
+    return pfx or "tools/"
+
+
 PFX = derive_install_prefix()
+TARGET_PREFIX = derive_target_prefix(PFX)
 
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -136,7 +144,7 @@ def run(*args: str) -> subprocess.CompletedProcess:
                           encoding="utf-8", errors="replace")
 
 
-DEPLOY = ('gov_source = "l"' + NL + f'prefix = "{PFX[:-1]}"' + NL + 'kits = ["check-wiring"]' + NL
+DEPLOY = ('gov_source = "l"' + NL + f'prefix = "{TARGET_PREFIX[:-1]}"' + NL + 'kits = ["check-wiring"]' + NL
           + "[answers]" + NL + 'memory_root = "memory"' + NL)
 
 
@@ -402,7 +410,7 @@ ROLE_KIT_MOVED = ROLE_KIT + (NL + "[[files]]" + NL + 'include = ["moved.txt", "g
 #: that stands back here is not protected, it is only ungraded, and this argv then puts its own bytes
 #: at the same path later in the same run. Python's own interpreter rather than a shell, so the
 #: fixture needs no shell on the host and no quoting dialect.
-REGEN_ARGV = (f"import pathlib; pathlib.Path('{PFX}demo/moved.txt')"
+REGEN_ARGV = (f"import pathlib; pathlib.Path('{TARGET_PREFIX}demo/moved.txt')"
               ".write_text('the regenerate output' + chr(10), newline=chr(10))")
 ROLE_KIT_RENDERED = ('id = "demo"' + NL + 'home = "demo"' + NL
                      + "version_from = { none = \"fixture\" }" + NL + NL
@@ -485,7 +493,7 @@ def build_role_pair(tmp: pathlib.Path, tag: str, *, schema: int, edits: dict[str
     (t / "README.md").write_text("t" + NL, encoding="utf-8", newline=NL)
     (t / ".governance").mkdir(exist_ok=True)
     (t / ".governance" / "deploy.toml").write_text(
-        'gov_source = "local"' + NL + f'prefix = "{PFX[:-1]}"' + NL + 'kits = ["demo"]' + NL,
+        'gov_source = "local"' + NL + f'prefix = "{TARGET_PREFIX[:-1]}"' + NL + 'kits = ["demo"]' + NL,
         encoding="utf-8", newline=NL)
     git(t, "init", "-q", "-b", "main"); git(t, "config", "user.email", "t@e")
     git(t, "config", "user.name", "t"); git(t, "config", "core.autocrlf", "false")
@@ -499,9 +507,9 @@ def build_role_pair(tmp: pathlib.Path, tag: str, *, schema: int, edits: dict[str
     # BASE, so an arm built on that alone stays green over the very restore it was written to stop.
     for _n, _body in edits.items():
         if _body is None:
-            (t / PFX / "demo" / _n).unlink()
+            (t / TARGET_PREFIX / "demo" / _n).unlink()
         else:
-            (t / PFX / "demo" / _n).write_text(_body, encoding="utf-8", newline=NL)
+            (t / TARGET_PREFIX / "demo" / _n).write_text(_body, encoding="utf-8", newline=NL)
     if edits:
         git(t, "add", "-A"); git(t, "commit", "-qm", "the adopter works on its own copies")
     rec = t / ".governance" / "install.json"
@@ -556,7 +564,7 @@ def check_role_move(tmp: pathlib.Path) -> None:
     rows = {w["path"]: w for w in json.loads(
         (t3 / ".governance" / "install.json").read_text(encoding="utf-8")).get("files", [])}
     check("role move: the aged receipt really records the moved destination as `engine`",
-          (rows.get(f"{PFX}demo/moved.txt") or {}).get("role") == "engine",
+          (rows.get(f"{TARGET_PREFIX}demo/moved.txt") or {}).get("role") == "engine",
           str(sorted(rows)))
 
     up = run_in_gov(g3, "update", "--target", str(t3), "--write")
@@ -565,21 +573,21 @@ def check_role_move(tmp: pathlib.Path) -> None:
           up.returncode == 0, out[-400:])
     # AC2 — the moved row is REPORTED, naming both roles and the path.
     check("role move: the moved row reports `role-moved`, not the recorded role's disposition",
-          read_verdict(out, f"{PFX}demo/moved.txt") == "role-moved", out[-800:])
+          read_verdict(out, f"{TARGET_PREFIX}demo/moved.txt") == "role-moved", out[-800:])
     check("role move: ...and the line names the role it landed under AND the one gov declares now",
-          any(ln.rstrip().endswith(f" {PFX}demo/moved.txt")
+          any(ln.rstrip().endswith(f" {TARGET_PREFIX}demo/moved.txt")
               and "engine" in ln and "project-owned" in ln for ln in out.splitlines()),
           out[-800:])
     check("role move: ...and the bytes on disk are the adopter's, untouched",
-          (t3 / PFX / "demo" / "moved.txt").read_text(encoding="utf-8") == OWN,
-          repr((t3 / PFX / "demo" / "moved.txt").read_text(encoding="utf-8")))
+          (t3 / TARGET_PREFIX / "demo" / "moved.txt").read_text(encoding="utf-8") == OWN,
+          repr((t3 / TARGET_PREFIX / "demo" / "moved.txt").read_text(encoding="utf-8")))
     # THE RESTORE, which is the defect this whole unit exists to stop and the one an edited-in-place
     # row cannot reach. At BASE this path grades `missing` and gov writes its own bytes back over a
     # destination the adopter emptied on purpose.
     check("role move: the renamed-away destination also reports `role-moved`",
-          read_verdict(out, f"{PFX}demo/gone.txt") == "role-moved", out[-800:])
+          read_verdict(out, f"{TARGET_PREFIX}demo/gone.txt") == "role-moved", out[-800:])
     check("role move: ...and gov does NOT put its bytes back at a path the adopter emptied",
-          not (t3 / PFX / "demo" / "gone.txt").exists(), "the file was restored")
+          not (t3 / TARGET_PREFIX / "demo" / "gone.txt").exists(), "the file was restored")
     check("role move: ...and the run says what is now true rather than naming a disposition",
           # The remedy is `--accept-role-moves` since DEPL-aRepatriatedFork-17 S6 replaced `apply`.
           "NOTHING was written for them" in out and "--accept-role-moves" in out, out[-800:])
@@ -587,20 +595,20 @@ def check_role_move(tmp: pathlib.Path) -> None:
     after = {w["path"]: w for w in json.loads(
         (t3 / ".governance" / "install.json").read_text(encoding="utf-8")).get("files", [])}
     check("role move: the receipt row still records the role it landed under",
-          (after.get(f"{PFX}demo/moved.txt") or {}).get("role") == "engine",
-          str(after.get(f"{PFX}demo/moved.txt")))
+          (after.get(f"{TARGET_PREFIX}demo/moved.txt") or {}).get("role") == "engine",
+          str(after.get(f"{TARGET_PREFIX}demo/moved.txt")))
     check("role move: ...and the run counted NO change at all — the write tally reads zero",
           "wrote 0, moved 0, deleted 0" in out, out[-800:])
     # THE ROW ITSELF, field for field, rather than a word-absence over the whole run. The verdict
     # names are ordinary English and this run prints several sentences containing them, so an
     # absence assertion over the output would be graded by the wrong text.
     check("role move: ...and not one field of the moved row was rewritten",
-          after.get(f"{PFX}demo/moved.txt") == rows.get(f"{PFX}demo/moved.txt"),
-          "%r -> %r" % (rows.get(f"{PFX}demo/moved.txt"), after.get(f"{PFX}demo/moved.txt")))
+          after.get(f"{TARGET_PREFIX}demo/moved.txt") == rows.get(f"{TARGET_PREFIX}demo/moved.txt"),
+          "%r -> %r" % (rows.get(f"{TARGET_PREFIX}demo/moved.txt"), after.get(f"{TARGET_PREFIX}demo/moved.txt")))
     # AC1 — the CONTROL. A row whose descriptor still resolves the role it landed under is graded
     # exactly as before, which is what makes the branch above a new path and not a new default.
     check("role move CONTROL: a row whose role did NOT move reports `current` as it always did",
-          read_verdict(out, f"{PFX}demo/kept.txt") == "current", out[-800:])
+          read_verdict(out, f"{TARGET_PREFIX}demo/kept.txt") == "current", out[-800:])
 
     # AC4 — the schema-1 branch SURVIVES. Same disagreement, untrusted role, still a refusal.
     g1, t1 = build_role_pair(tmp, "s1", schema=1, aged_kit=ROLE_KIT_MOVED, aged_blobs={},
@@ -610,7 +618,7 @@ def check_role_move(tmp: pathlib.Path) -> None:
     check("role move: a schema-1 receipt carrying the same disagreement still REFUSES",
           "cannot be trusted about" in o1, o1[-800:])
     check("role move: ...and does NOT take the reporting path",
-          read_verdict(o1, f"{PFX}demo/moved.txt") != "role-moved", o1[-800:])
+          read_verdict(o1, f"{TARGET_PREFIX}demo/moved.txt") != "role-moved", o1[-800:])
 
     # ---- DEPL-cMendedVintage-27. THE OTHER DIRECTION, which the arms above cannot reach: the same
     # ---- aged schema-3 receipt, but gov's descriptor now serves that destination from its own
@@ -626,7 +634,7 @@ def check_role_move(tmp: pathlib.Path) -> None:
     check("role move to a rendered row: the run REFUSES rather than standing back",
           ur.returncode != 0, orr[-500:])
     check("role move to a rendered row: ...naming that path and the three-way conflict",
-          any(f"{PFX}demo/moved.txt" in ln and "diverged and the three-way conflicts" in ln
+          any(f"{TARGET_PREFIX}demo/moved.txt" in ln and "diverged and the three-way conflicts" in ln
               for ln in orr.splitlines()), orr[-900:])
     # THE OPERATOR'S BYTES, IN THE GIT DIRECTORY AND NOT IN THE WORKTREE, and the distinction is the
     # measurement rather than a convenience. gov writes nothing for a conflicted row, so the index
@@ -634,12 +642,12 @@ def check_role_move(tmp: pathlib.Path) -> None:
     # puts its render at the same path. That overwrite is a standing ceiling, unchanged by this
     # unit and refused as a non-goal by it; what changed is that the run now NAMES the row, refuses,
     # and leaves an order, where before it exited 0 saying nothing.
-    _idx = git(tr, "show", f":{PFX}demo/moved.txt")
+    _idx = git(tr, "show", f":{TARGET_PREFIX}demo/moved.txt")
     check("role move to a rendered row: ...and the adopter's bytes stand in the git directory",
           _idx.stdout == OWN, repr(_idx.stdout))
     _orders = sorted((tr / ".governance" / "outbox").glob("update-conflict-*.md"))
     check("role move to a rendered row: ...and one conflict order names the row",
-          len(_orders) == 1 and f"{PFX}demo/moved.txt" in _orders[0].read_text(encoding="utf-8"),
+          len(_orders) == 1 and f"{TARGET_PREFIX}demo/moved.txt" in _orders[0].read_text(encoding="utf-8"),
           str([o.name for o in _orders]))
     # THE CEILING THIS ARM USED TO RECORD IS CLOSED by DEPL-aHalvedInstall-4. A refused row now
     # holds its whole kit back, and a held kit's regenerate is DECLINED, so the render no longer
@@ -647,9 +655,9 @@ def check_role_move(tmp: pathlib.Path) -> None:
     # well as the index, and the run names the hold.
     check("role move to a rendered row: the refused row HOLDS the kit back, so its regenerate is "
           "declined and the worktree copy keeps the adopter's bytes",
-          (tr / PFX / "demo" / "moved.txt").read_text(encoding="utf-8") == OWN
+          (tr / TARGET_PREFIX / "demo" / "moved.txt").read_text(encoding="utf-8") == OWN
           and "HELD BACK demo" in orr and "DECLINED demo: a row of this kit was refused" in orr,
-          repr((tr / PFX / "demo" / "moved.txt").read_text(encoding="utf-8")) + orr[-900:])
+          repr((tr / TARGET_PREFIX / "demo" / "moved.txt").read_text(encoding="utf-8")) + orr[-900:])
 
     # DEPL-aRepatriatedFork-17 S6, closing review round 1 M2. THE SAME EDITED FIXTURE UNDER
     # `--accept-role-moves`. The flag's branch sat ABOVE the reconciliation this unit built, so for
@@ -663,12 +671,12 @@ def check_role_move(tmp: pathlib.Path) -> None:
     check("role move to a rendered row under --accept-role-moves: the run still REFUSES, naming "
           "the three-way conflict, and records no role",
           ua.returncode != 0 and "role-recorded" not in oa
-          and any(f"{PFX}demo/moved.txt" in ln and "diverged and the three-way conflicts" in ln
+          and any(f"{TARGET_PREFIX}demo/moved.txt" in ln and "diverged and the three-way conflicts" in ln
                   for ln in oa.splitlines()), oa[-900:])
     check("role move to a rendered row under --accept-role-moves: ...and the adopter's bytes stand "
           "in the git directory",
-          git(ta, "show", f":{PFX}demo/moved.txt").stdout == OWN,
-          repr(git(ta, "show", f":{PFX}demo/moved.txt").stdout))
+          git(ta, "show", f":{TARGET_PREFIX}demo/moved.txt").stdout == OWN,
+          repr(git(ta, "show", f":{TARGET_PREFIX}demo/moved.txt").stdout))
 
     # AND THE SAME FIXTURE WITH NO LOCAL EDIT, which is the half the migration runbook's block 1
     # depends on: the row takes the RECORDED role's raw write and gov's bytes are staged for it.
@@ -677,8 +685,8 @@ def check_role_move(tmp: pathlib.Path) -> None:
     uc = run_in_gov(gc, "update", "--target", str(tc), "--write")
     oc = uc.stdout + uc.stderr
     check("role move to a rendered row, unedited: the row takes the recorded role's raw write",
-          read_verdict(oc, f"{PFX}demo/moved.txt") == "stale", oc[-900:])
-    _idxc = git(tc, "show", f":{PFX}demo/moved.txt")
+          read_verdict(oc, f"{TARGET_PREFIX}demo/moved.txt") == "stale", oc[-900:])
+    _idxc = git(tc, "show", f":{TARGET_PREFIX}demo/moved.txt")
     check("role move to a rendered row, unedited: ...and the target's INDEX holds gov's bytes",
           _idxc.stdout == ROLE_V2, repr(_idxc.stdout))
     # THE MOVE IS STILL SAID, and said ONCE, OFF the row channel. A second row line would shadow the
@@ -687,10 +695,10 @@ def check_role_move(tmp: pathlib.Path) -> None:
     check("role move to a rendered row: exactly one printed line opens with two spaces and ends "
           "with that row's path",
           sum(1 for ln in oc.splitlines()
-              if ln.startswith("  ") and ln.rstrip().endswith(f" {PFX}demo/moved.txt")) == 1,
+              if ln.startswith("  ") and ln.rstrip().endswith(f" {TARGET_PREFIX}demo/moved.txt")) == 1,
           oc[-900:])
     check("role move to a rendered row: ...and a further line names both roles and the path",
-          any("engine" in ln and "rendered" in ln and f"{PFX}demo/moved.txt" in ln
+          any("engine" in ln and "rendered" in ln and f"{TARGET_PREFIX}demo/moved.txt" in ln
               and not ln.startswith("  ") for ln in oc.splitlines()), oc[-900:])
 
 
@@ -703,6 +711,12 @@ def main() -> int:
         # the accepted-stop hole says so in milliseconds rather than after five scratch installs.
         check_outcome_probes(tmp)
         check_role_move(tmp)
+        # TOOL-dFurnishedOrders-61 AC7. EXPECTED: an empty prefix is spelled `tools/`, a set one unchanged,
+        # and the engine reads the same out of the descriptor each one writes.
+        for pfx, want in (("", "tools/"), ("x/", "x/")):
+            read = govkit.target_context(tmp, {"prefix": pfx[:-1]}, "demo", {})["prefix"] + "/"
+            check(f"target prefix: a host prefix of {pfx!r} lands a target's kits under {want!r}",
+                  derive_target_prefix(pfx) == want == read, f"{derive_target_prefix(pfx)!r}, the engine {read!r}")
 
         # SHAPE 1 — a fresh, empty repository.
         # EXPECTED: the install COMPLETES and the receipt exists. This is the base case and every
@@ -714,7 +728,7 @@ def main() -> int:
         check("empty repo: a receipt exists",
               (g / ".governance" / "install.json").is_file(), "")
         check("empty repo: the landed file is on disk, not merely recorded",
-              (g / PFX / "check-wiring.sh").is_file(), "")
+              (g / TARGET_PREFIX / "check-wiring.sh").is_file(), "")
 
         # SHAPE 2 — a repository with no Python of its own.
         # EXPECTED: the DEPLOYER runs on the deployer's interpreter regardless; the target having no
@@ -723,7 +737,7 @@ def main() -> int:
         g = shape(tmp, "nopython", lang="none")
         p = run("apply", "--target", str(g), "--kits", "check-wiring")
         check("no-python repo: the deployer runs on ITS OWN interpreter and lands anyway",
-              p.returncode == 0 and (g / PFX / "check-wiring.sh").is_file(),
+              p.returncode == 0 and (g / TARGET_PREFIX / "check-wiring.sh").is_file(),
               p.stdout + p.stderr)
 
         # SHAPE 3 — a repository whose pre-commit hook REFUSES.
@@ -758,23 +772,23 @@ def main() -> int:
         # and leaves NO receipt, because the refusal happens at the baseline, before any write.
         shapes += 1
         runner = ("import json, subprocess" + NL +
-                  f"legs = json.load(open('{PFX}legs.json'))" + NL +
+                  f"legs = json.load(open('{TARGET_PREFIX}legs.json'))" + NL +
                   "for l in legs:" + NL +
                   "    c = subprocess.run(l['argv'], capture_output=True).returncode" + NL +
                   "    print(('GATE ok    ' if c == 0 else 'GATE FAIL  ') + l['name'])" + NL)
         decl = (NL + "[gate_runner]" + NL + 'kind = "manifest"' + NL +
-                f'file = "{PFX}legs.json"' + NL + 'grammar = "json-array"' + NL +
+                f'file = "{TARGET_PREFIX}legs.json"' + NL + 'grammar = "json-array"' + NL +
                 'dedupe_key = "name"' + NL +
-                f'command = ["%s", "{PFX}runner.py"]' % sys.executable.replace(chr(92), "/") + NL +
+                f'command = ["%s", "{TARGET_PREFIX}runner.py"]' % sys.executable.replace(chr(92), "/") + NL +
                 'run_all_env = { GATE_FULL = "1" }' + NL +
                 'observed_ran = ["GATE ok    {name}"]' + NL +
                 'observed_failed = ["GATE FAIL  {name}"]' + NL)
 
         for policy_val, label in (("proceed", "default"), ("refuse", "refuse")):
             g = tmp / ("prered-" + policy_val)
-            (g / PFX).mkdir(parents=True, exist_ok=True)
-            (g / PFX / "runner.py").write_text(runner, encoding="utf-8", newline=NL)
-            (g / PFX / "legs.json").write_text(
+            (g / TARGET_PREFIX).mkdir(parents=True, exist_ok=True)
+            (g / TARGET_PREFIX / "runner.py").write_text(runner, encoding="utf-8", newline=NL)
+            (g / TARGET_PREFIX / "legs.json").write_text(
                 json.dumps([{"name": "theirs", "argv": ["false"]}], indent=2) + NL,
                 encoding="utf-8", newline=NL)
             (g / ".governance").mkdir(exist_ok=True)
@@ -794,7 +808,7 @@ def main() -> int:
                 # arrives as an ordinary bar leg and the adopter runs the kit's self-test on every
                 # push, which is the whole defect the unit exists to remove.
                 _emitted = json.loads(
-                    (g / PFX / "legs.json").read_text(encoding="utf-8"))
+                    (g / TARGET_PREFIX / "legs.json").read_text(encoding="utf-8"))
                 _by = {l.get("name"): l for l in _emitted}
                 _wiring = _by.get("check-wiring self-test")
                 check("AC9: the emitted leg reached the target's manifest at all",
@@ -845,7 +859,7 @@ def main() -> int:
             install += sorted({dep for _eid, dep in gap})
         (g / ".governance").mkdir(exist_ok=True)
         (g / ".governance" / "deploy.toml").write_text(
-            'gov_source = "."' + NL + f'prefix = "{PFX[:-1]}"' + NL + "drop_blocks = []" + NL
+            'gov_source = "."' + NL + f'prefix = "{TARGET_PREFIX[:-1]}"' + NL + "drop_blocks = []" + NL
             + render_deploy_tail(install, {"playbook_path": "docs/PARALLEL.md", "preset": "standard"}),
             encoding="utf-8", newline=NL)
         git(g, "add", "-A"); git(g, "commit", "-qm", "governance")
@@ -922,7 +936,7 @@ def main() -> int:
         g.mkdir(parents=True, exist_ok=True)
         (g / ".governance").mkdir(exist_ok=True)
         (g / ".governance" / "deploy.toml").write_text(
-            'gov_source = "local"' + NL + f'prefix = "{PFX[:-1]}"' + NL
+            'gov_source = "local"' + NL + f'prefix = "{TARGET_PREFIX[:-1]}"' + NL
             + render_deploy_tail(govkit.default_kits(govkit.load_toml(
                 ROOT / PFX / KIT_NAMES["govkit"] / "registry.toml")), INSTALL_ANSWERS),
             encoding="utf-8", newline=NL)
@@ -946,7 +960,7 @@ def main() -> int:
               hooks and not any("landed UNWIRED" in ln or "REFUSED" in ln for ln in hooks),
               NL.join(hooks))
         # Through govkit's shell resolver: a bare `bash` from a Windows python is the WSL launcher.
-        cw = subprocess.run(govkit.resolve_shell_argv(["bash", f"{PFX}check-wiring.sh", "--check"]),
+        cw = subprocess.run(govkit.resolve_shell_argv(["bash", f"{TARGET_PREFIX}check-wiring.sh", "--check"]),
                             cwd=str(g), capture_output=True, encoding="utf-8", errors="replace",
                             stdin=subprocess.DEVNULL)
         for arm in ("spawn", "scratch", "card"):
@@ -991,7 +1005,7 @@ def main() -> int:
         tg = tmp.resolve() / "aged-install"
         (tg / ".governance").mkdir(parents=True, exist_ok=True)
         (tg / ".governance" / "deploy.toml").write_text(
-            'gov_source = "local"' + NL + f'prefix = "{PFX[:-1]}"' + NL
+            'gov_source = "local"' + NL + f'prefix = "{TARGET_PREFIX[:-1]}"' + NL
             + render_deploy_tail(aged_default, INSTALL_ANSWERS), encoding="utf-8", newline=NL)
         (tg / "README.md").write_text("t" + NL, encoding="utf-8", newline=NL)
         git(tg, "init", "-q", "-b", "main"); git(tg, "config", "user.email", "t@e")
@@ -1037,7 +1051,7 @@ def main() -> int:
               not any("scratch-guard.fragment.json" in ln and ln.endswith(" wired")
                       for ln in out.splitlines() if " — hooks: " in ln) and chk.returncode == 1,
               out + chk.stdout + chk.stderr)
-        cw = subprocess.run(govkit.resolve_shell_argv(["bash", f"{PFX}check-wiring.sh", "--check"]),
+        cw = subprocess.run(govkit.resolve_shell_argv(["bash", f"{TARGET_PREFIX}check-wiring.sh", "--check"]),
                             cwd=str(tg), capture_output=True, encoding="utf-8", errors="replace",
                             stdin=subprocess.DEVNULL)
         check("aged update: the target's check-wiring names the unwired gate UNWIRED",

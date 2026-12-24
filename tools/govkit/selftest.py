@@ -17,6 +17,7 @@ from __future__ import annotations
 import ast as _ast
 import base64
 import contextlib
+import glob
 import hashlib
 import importlib.util
 import io
@@ -2627,17 +2628,48 @@ def derive_guard_misses(inputs: set, guard: list) -> list[str]:
                   if (GOV_ROOT / p).exists() and not any(pc.check_guard_trips(p, g) for g in guards))
 
 
+def derive_glob_rows(guard: list) -> list[str]:
+    """TOOL-dFurnishedOrders-52 S16: each row of `guard` that holds a glob, in its order. The runner's match is literal,
+    so such a row covers nothing `derive_guard_misses` reads. WHAT IT DOES NOT CHECK: what the glob would match."""
+    return [row for row in guard if glob.has_magic(row)]
+
+
+def derive_apply_inputs(gov_root: pathlib.Path, reg: dict) -> set[str]:
+    """TOOL-dFurnishedOrders-48 S14 S16 S18, TOOL-dFurnishedOrders-50 S1 — the paths of gov an `apply --all` reads
+    through the registry `reg`, which no literal join spells: the descriptor of each entry outside this kit, one gov
+    cannot read included, then, for each entry `--all` selects, its home as `<dir>/` where its `[adopt]` declares an
+    argv, since an adopter may read any file of its kit; each source its rules reach where it is flat, or runs no
+    adopter and regenerates or renders; and nothing for a kit `apply` only copies."""
+    G = govkit_module()
+    descs = G.read_shipped_descriptors(gov_root)
+    out = {str(e["descriptor"]) for e in reg.get("entry") or [] if e.get("descriptor")}
+    out = {d for d in out if not d.startswith(PFX + HERE.name + "/")}
+    for eid in G.resolve_selection(reg, descs, "all", []):
+        desc = descs[eid][0]
+        flat = desc.get("kind") == "flat"
+        if not flat and (desc.get("adopt") or {}).get("argv"):
+            out.add(desc["home"] + "/")
+        elif flat or desc.get("regenerate") or any(f.get("role") == "rendered" for f in desc.get("files") or []):
+            out |= {r["src"] for r in G.resolve_entry(gov_root, desc, G.canonical_ctx(eid))["survivors"] if r["src"]}
+    return out
+
+
 def check_selftest_guard_inputs() -> None:
     """DEPL-dBlankedReceipt-4 S10 — the `govkit selftest` leg's guard holds every input of this run.
 
-    Called last in `main`, when every arm has run: the union of the literal joins this file spells and
-    the modules the run registered from gov or a gov copy, each covered by the guard of the
+    Called last in `main`, when every arm has run: the union of the literal joins this file spells,
+    the modules the run registered from gov or a gov copy and the paths `apply --all` reads through the
+    registry (`derive_apply_inputs`, TOOL-dFurnishedOrders-48 S16), each covered by the guard of the
     `govkit selftest` row of gov's manifest, read through `precommit.read_manifest`. A staged break
-    cuts two entries from the guard, and a stand-in module under a throwaway root maps only when that
-    root is among the roots. WHAT IT DOES NOT CHECK: a path built from a variable or an f-string; a
+    cuts two inputs' entries from the guard, four more each cut a row, replace one or grow the
+    registry, and a stand-in module under a throwaway root maps only when that
+    root is among the roots. A descriptor given an adopter in memory adds its home and nothing else
+    (TOOL-dFurnishedOrders-50 S1). A guard row that holds a glob is printed as unevaluated, and is never itself a miss
+    (TOOL-dFurnishedOrders-52 S16). WHAT IT DOES NOT CHECK: a path built from a variable or an f-string; a
     by-file load that never registers in `sys.modules`; what a child process loads or reads, and a gov
     copy's tree as a whole; a literal join in a govkit module other than this one; a guard entry no
-    reading names; whether an input moves the verdict; a run without the held leg."""
+    reading names; whether an input moves the verdict; a run without the held leg; a registry entry
+    `--all` leaves out, or a kit `apply` only copies, but for its descriptor; a path gov does not hold."""
     pc = load_catalog_module(GOV_ROOT, f"{{prefix}}/{KIT_NAMES['run-gates']}/precommit.py")
     rows = pc.read_manifest(GOV_ROOT / PFX / "gate-legs.json")
     row = next((r for r in rows if r.get("name") == "govkit selftest"), None)
@@ -2649,14 +2681,58 @@ def check_selftest_guard_inputs() -> None:
     regen = f"{PFX}{KIT_NAMES['run-gates']}/regen.py"
     check("[dBR-4 S10] LIVENESS the scan names drift-audit's kit.toml, and the run loaded the leg factory's regen.py",
           dak in scanned and regen in loaded, f"scanned {len(scanned)}; loaded {len(loaded)}")
-    misses = derive_guard_misses(scanned | loaded, guard)
+    G = govkit_module()
+    reg = G.load_registry(GOV_ROOT)
+    required = derive_apply_inputs(GOV_ROOT, reg)
+    print(f"guard coverage: {len(required)} path(s) required, {len(derive_guard_misses(required, guard))} uncovered")
+    for held in derive_glob_rows(guard):
+        print(f"guard coverage: unevaluated {held}")
+    check("[dFO-48 AC6] the registry names paths `apply --all` reads, or the guard check over them is a DEAD PROBE",
+          bool(required), "DEAD PROBE: no path required")
+    misses = derive_guard_misses(scanned | loaded | required, guard)
     check("[dBR-4 S10] every input of the govkit selftest is inside its guard", not misses,
           "; ".join(f"{m} is an input of the govkit selftest and outside its guard" for m in misses))
-    cut = [g for g in guard if not g.endswith((f"/{KIT_NAMES['drift-audit']}/kit.toml",
-                                               f"/{KIT_NAMES['run-gates']}/regen.py"))]
+    cut = [g for g in guard if not g.endswith((f"/{KIT_NAMES['drift-audit']}/kit.toml", f"/{KIT_NAMES['drift-audit']}/",
+                                               f"/{KIT_NAMES['run-gates']}/regen.py", f"/{KIT_NAMES['run-gates']}/"))]
     got = derive_guard_misses(scanned | loaded, cut)
     check("[dBR-4 S10] a guard with drift-audit's kit.toml and regen.py cut names exactly those two",
           got == sorted([dak, regen]), str(got))
+    home, flat, late = (PFX + tail for tail in (f"{KIT_NAMES['process-monitor']}/", "check-wiring.sh", "check-spec-tokens.py"))
+    grown = {**reg, "entry": [*reg["entry"], {"id": "late", "descriptor": late}]}
+    # TOOL-dFurnishedOrders-59 S1 S3: the planted row covers the descriptor below the home and never the home above it.
+    own = f"{{prefix}}/{KIT_NAMES['roles']}/"
+    below = [own + "kit.toml" if g == own else g for g in guard]
+    for why, rows, inputs, want in (
+            ("without a kit's home row", [g for g in guard if g != "{prefix}/" + home[len(PFX):]], required, home),
+            ("without a flat source's row", [g for g in guard if g != "{prefix}/" + flat[len(PFX):]], required, flat),
+            ("with a home's row replaced by the row of a file below it", below, required,
+             f"{PFX}{KIT_NAMES['roles']}/"),
+            ("under a registry with one more entry", guard, derive_apply_inputs(GOV_ROOT, grown), late)):
+        got = derive_guard_misses(inputs, rows)
+        check(f"[dFO-48 AC6] the guard {why} names the one path it lacks", got == [want], str(got))
+    row = "{prefix}/" + home[len(PFX):]
+    for why, spelled, misses, globs in (("a glob", f"{row}*.py", [home], [f"{row}*.py"]),
+                                        ("no trailing slash", row.rstrip("/"), [], [])):
+        rows = [spelled if g == row else g for g in guard if g not in derive_glob_rows(guard)]
+        got = derive_guard_misses(required, rows), derive_glob_rows(rows)
+        check(f"[dFO-52 AC6] a kit's home row spelled with {why} answers its misses, and the rows it leaves unevaluated",
+              row in guard and got == (misses, globs), str(got))
+    # TOOL-dFurnishedOrders-50 S1: a home is required only where `apply` runs an adopter from it.
+    shipped = G.read_shipped_descriptors
+    descs = shipped(GOV_ROOT)
+    wf, hk, gl, pg, ro = (descs[e][0]["home"] for e in (
+        "review-harness", "agent-cap", "gate-lint", "pytest-parallel-guardrails", "roles"))
+    check("[dFO-50 AC1] a kit that renders and runs no adopter is read by its sources, and a kit `apply` only copies "
+          "by its descriptor", {f"{wf}/unattended-build.template.js", f"{hk}/kit.toml", f"{ro}/"} <= required
+          and not required & {f"{d}/" for d in (wf, hk, gl, pg)}, str(sorted(required)))
+    descs["gate-lint"] = ({**descs["gate-lint"][0], "adopt": {"argv": ["bash", "x.sh"]}}, descs["gate-lint"][1])
+    try:
+        G.read_shipped_descriptors = lambda _root: descs
+        got = derive_apply_inputs(GOV_ROOT, reg) ^ required
+    finally:
+        G.read_shipped_descriptors = shipped
+    check("[dFO-50 AC1] a gate-lint descriptor that declares an adopter adds its home and nothing else",
+          got == {f"{gl}/"}, str(sorted(got)))
     throw = pathlib.Path(os.path.abspath(GOV_ROOT.parent / "dbr4-throwaway-root"))
     stand_in = {"x": types.SimpleNamespace(__file__=str(throw / PFX / KIT_NAMES["run-gates"] / "x.py"))}
     want = {f"{PFX}{KIT_NAMES['run-gates']}/x.py"}
@@ -6040,6 +6116,600 @@ def check_retire_reuse_step(tmp: pathlib.Path, step_py: pathlib.Path = HERE / "s
           up.stdout + up.stderr + w1.stdout + w1.stderr)
 
 
+def run_receipt_homes(step_py: pathlib.Path, t: pathlib.Path, receipt: dict, deploy: dict,
+                      *roles: str) -> subprocess.CompletedProcess:
+    """The step's `derive_receipt_homes` over `t`, or its `derive_rule_homes` over `roles` where any is given, the answer
+    as JSON on stdout, in a child process so the engine the step loads never meets this one. The receipt goes in on
+    stdin: a whole one is longer than an argv may be."""
+    probe = ("import json, pathlib, runpy, sys\nstep, name, gov, t = sys.argv[1:]\n"
+             "print(json.dumps(runpy.run_path(step)[name](\n"
+             "    pathlib.Path(gov), pathlib.Path(t), *json.load(sys.stdin))))\n")
+    return subprocess.run([sys.executable, "-I", "-c", probe, str(step_py),
+                           "derive_rule_homes" if roles else "derive_receipt_homes", str(GOV_ROOT), str(t)],
+                          input=json.dumps([receipt, deploy, *([roles] if roles else [])]), capture_output=True,
+                          text=True, encoding="utf-8", errors="replace")
+
+
+def check_retired_args_step(tmp: pathlib.Path,
+                            step_py: pathlib.Path = HERE / "steps" / "retired_dispatch_args.py") -> None:
+    """TOOL-dFurnishedOrders-25 AC1 AC2 AC3 AC4: the scan of the retired-argument steps reads an adopter's call
+    sites, never its records or its markdown. One target gains a file per case, each phase run under `-I` as the
+    runner runs it. The failing case: `derive_call_sites` with its memory-root and markdown subtractions dropped,
+    which reds the records and the moved-root cases.
+    TOOL-dFurnishedOrders-35 AC1 AC3: nor a kit's own files, on a second target holding a copied kit, then a
+    receipt, then gov's registry. The failing case: the kit-source and `kit.toml` rules dropped, so the kit's own
+    file hits.
+    TOOL-dFurnishedOrders-36 AC1: nor a kit's own suites, on a third target whose receipt names none of them. The
+    failing case: the suite subtraction dropped, so the suite hits.
+    TOOL-dFurnishedOrders-40 AC1 AC2 AC3: a kit home is never where a receipt row landed. The failing case: each
+    row's directory taken as a home, the root included, which hides the adopter's suite.
+    TOOL-dFurnishedOrders-43 AC1 AC2: a kit home is where `apply` lands gov's home of that kit. The failing case:
+    gov's home put under the target's prefix, which hides an adopter's suite at gov's own layout path.
+    TOOL-dFurnishedOrders-37 AC4 AC5 AC6: a comment, a `case` label and a schema property are no call site, the memory
+    root is the driver's conf's first, and a file that does not read is counted. The failing case: the key's regex
+    matched over the raw text of each line.
+    TOOL-dFurnishedOrders-41 AC2 to AC7: a subdirectory refuses; kit source is the kit homes under the tool root, read
+    from the target's index; a kit home's `kit.toml` names a gov kit; only suites leave by a `project-owned` row; a
+    link is never opened and a long file never read whole. The failing case: the whole tool root subtracted and
+    the withheld names read off gov's `kit.toml` by the directory's name.
+    TOOL-dFurnishedOrders-45 AC1 AC2 AC3 AC4 AC6 AC7: a copied `kit.toml` is matched on its own `home`; `.` and a native
+    spelling are a top level; a caller's `GIT_INDEX_FILE` moves nothing; a deploy descriptor whose `kit` or
+    `kit.<entry>` is no table is refused by name; and a fixture lacking only the harness's name is no hit. The failing
+    cases: the environment strip of `main` dropped, the harness test of the hit, the guard of `target_context`.
+    TOOL-dFurnishedOrders-48 AC3 AC4 AC8 AC9 AC11 AC12: two tracked copies are named by path; a caller's `GIT_DIR` moves
+    nothing; the deployer's own row names no kit; a kit's homes are where its receipt rows put them, never its prefix;
+    and a `prefix` or `answers` of the wrong shape and a file that is not UTF-8 are refused by name. The failing cases:
+    each replaced line put back, and the strip of `main` dropped for `GIT_DIR`.
+    TOOL-dFurnishedOrders-52 AC8: a per-entry `kit` or `prefix` that is no string or names no directory, and an answer an
+    entry names as a token that is no string, are refused by name; a key no token names is skipped whatever it holds.
+    The failing case: the replaced lines of `target_context` put back.
+    TOOL-dFurnishedOrders-60 AC14: a deploy key read as a table or an array and holding another shape is refused by name
+    at the load, and the five keys, each in its own shape, load. The failing case: the call taken out of `load_deploy`.
+    TOOL-dFurnishedOrders-61 AC10: so is a `[[decline]]` field of the wrong shape, by its row and its name, and a row
+    of well-formed fields loads. The failing case: the field tests taken out of `check_deploy_shapes`.
+    WHAT IT DOES NOT CHECK: a call the target does not track, or the walk over gov's own tree."""
+    shipped = step_py
+    command ="gotchas.py --for-diff HEAD~1..HEAD"
+    call = "// unattended-unit.js\nrun({ checklist: 'x' })\n"
+
+    def run_step(verb: str, key: str, spelled: str = "", **leaked: str) -> subprocess.CompletedProcess:
+        """One phase of the step over the target for `key`: the target as `spelled` from inside it where that is
+        given, and the environment with `leaked` added."""
+        return subprocess.run([sys.executable, "-I", str(step_py), verb, spelled or str(t), key], capture_output=True,
+                              text=True, encoding="utf-8", errors="replace", cwd=str(t) if spelled else None,
+                              env={**os.environ, **leaked})
+
+    def write_tracked(rel: str, body: str) -> None:
+        """Write one file of the target and stage it, so the scan lists it as tracked."""
+        (t / rel).parent.mkdir(parents=True, exist_ok=True)
+        (t / rel).write_text(body, encoding="utf-8", newline="\n")
+        run_gov_git(t, "add", "-A")
+
+    def check_control(ac: str, *plants: str) -> None:
+        """The witness over a copy of the target whose `plants` lack only the harness's name exits 0."""
+        nonlocal t
+        planted, t = t, shutil.copytree(t, t.with_name(t.name + "-control"))
+        for rel in plants:
+            write_tracked(rel, (t / rel).read_text(encoding="utf-8").replace("unattended-unit.js", ""))
+        w = run_step("witness", "checklist")
+        check(f"[dFO-45 AC4] {ac}: with the harness's name alone gone from each plant the witness exits 0",
+              w.returncode == 0 and "0 file(s) still pass it" in w.stdout, w.stdout + w.stderr)
+        t = planted
+
+    t = build_target(tmp, None, "ra-target", {
+        "memory/builds/xOne/prompts/p.md": f"run `{command}`\n", "memory/builds/xOne/build/probe.py": call,
+        "notes.md": f"we ran `{command}`\n"})
+    w = run_step("witness", "checklist")
+    check("[dFO-25 AC1] a record quoting the command, a probe under the memory root passing the key and a root "
+          "markdown are no call site: the witness exits 0 and its scan line counts each subtraction",
+          w.returncode == 0 and "excluded 2 under memory/ and 2 markdown" in w.stdout, w.stdout + w.stderr)
+
+    script = "scripts/run-unit.js"
+    write_tracked(script, call)
+    w, up, down = (run_step(v, "checklist") for v in ("witness", "up", "down"))
+    check("[dFO-25 AC2] a script passing the key is named by the witness and by the up, each exiting 1, the up "
+          "with its remedy, and the down exits 0",
+          w.returncode == 1 and f"{script}:2 " in w.stdout and up.returncode == 1 and f"{script}:2 " in up.stdout
+          and "drop the key" in up.stdout and down.returncode == 0, w.stdout + up.stdout + down.stdout)
+    write_tracked(script, "// unattended-unit.js\n// checklist was retired\nrun({})\n")
+    w, up = run_step("witness", "checklist"), run_step("up", "checklist")
+    check("[dFO-25 AC2] with the key gone and a comment naming it left, the witness and the up exit 0",
+          w.returncode == 0 and up.returncode == 0, w.stdout + w.stderr + up.stdout + up.stderr)
+
+    write_tracked("scripts/ci.sh", f"python {command}\n")
+    w, other = run_step("witness", "checklist"), run_step("witness", "prebuild")
+    check("[dFO-25 AC3] a script spelling the per-pass command is named for `checklist` and is no hit for `prebuild`",
+          w.returncode == 1 and "scripts/ci.sh:%d " % 1 in w.stdout and other.returncode == 0,
+          w.stdout + w.stderr + other.stdout + other.stderr)
+
+    run_gov_git(t, "rm", "-qf", "scripts/ci.sh")
+    run_gov_git(t, "mv", "memory", "records")
+    write_tracked(".memory-tree.conf", "MEMORY_ROOT=records\n")
+    w = run_step("witness", "checklist")
+    check("[dFO-25 AC4] the memory root is the target's own: records moved under MEMORY_ROOT=records stay excluded",
+          w.returncode == 0 and "excluded 2 under records/" in w.stdout, w.stdout + w.stderr)
+    for bad in ("../records", "/records", "C:/records"):
+        write_tracked(".memory-tree.conf", f"MEMORY_ROOT={bad}\n")
+        w = run_step("witness", "checklist")
+        check(f"[dFO-25 AC4] MEMORY_ROOT={bad} leaves the target: the witness exits 1 naming the key and scans nothing",
+              w.returncode == 1 and f"MEMORY_ROOT={bad}" in w.stderr and "scanned" not in w.stdout,
+              w.stdout + w.stderr)
+
+    for bad in ("", ".", "..\\x", "a:b"):
+        write_tracked(".memory-tree.conf", f"MEMORY_ROOT={bad}\n")
+        w = run_step("witness", "checklist")
+        check(f"[dFO-37 AC5] MEMORY_ROOT={bad!r} names no directory of the target: exit 1 naming the key, no scan",
+              w.returncode == 1 and f"MEMORY_ROOT={bad} " in w.stderr and "scanned" not in w.stdout, w.stdout + w.stderr)
+    write_tracked(".memory-tree.conf", "MEMORY_ROOT=records/\n")
+    w = run_step("witness", "checklist")
+    check("[dFO-37 AC5] a trailing slash is dropped, so the records stay excluded",
+          w.returncode == 0 and "excluded 2 under records/ and" in w.stdout, w.stdout + w.stderr)
+    write_tracked(".unattended.conf", "MEMORY_ROOT=records\n")
+    write_tracked(".memory-tree.conf", "MEMORY_ROOT=memory\n")
+    w = run_step("witness", "checklist")
+    check("[dFO-37 AC5] two confs naming two roots exit 1 naming both files, and nothing is scanned",
+          w.returncode == 1 and ".unattended.conf" in w.stderr and ".memory-tree.conf" in w.stderr
+          and "scanned" not in w.stdout, w.stdout + w.stderr)
+    run_gov_git(t, "rm", "-qf", ".memory-tree.conf")
+    w = run_step("witness", "checklist")
+    check("[dFO-37 AC5] the driver's conf alone names the root, on a target with no memory-tree kit",
+          w.returncode == 0 and "excluded 2 under records/" in w.stdout, w.stdout + w.stderr)
+
+    for key, line, hits in (("checklist", "// checklist: retired", 0), ("checklist", " * @param checklist: the list", 0),
+                            ("checklist", 'case "checklist":', 0), ("checklist", "checklist: { type: 'string' }", 0),
+                            ("checklist", "run({})  // checklist: 'x'", 0), ("prebuild", "# prebuild: x", 0),
+                            ("checklist", "checklist: 'x'", 1), ("prebuild", "prebuild: 'x'", 1),
+                            ("checklist", "case \"checklist\": run({ checklist: 'x' })", 1)):
+        write_tracked(script, f"// unattended-unit.js\n{line}\n")
+        w = run_step("witness", key)
+        check(f"[dFO-37 AC4] `{line}` is {'a hand-out, named' if hits else 'no call site'} for `{key}`",
+              w.returncode == hits and (f"{script}:2 " in w.stdout) == bool(hits), w.stdout + w.stderr)
+    write_tracked(script, "// unattended-unit.js\nrun({})\n")
+    odd = "scripts/run-\u00e9.js"
+    for rel, body in ((odd, call.encode()), ("scripts/latin.js", b"// unattended-unit.js \xe9\xff\n"),
+                      ("scripts/blob.bin", b"\0" + call.encode()), ("scripts/gone.js", call.encode())):
+        (t / rel).write_bytes(body)
+    run_gov_git(t, "add", "-A")
+    run_gov_git(t, "update-index", "--add", "--cacheinfo", "160000," + "1" * 40 + ",scripts/sub")
+    (t / "scripts/gone.js").unlink()
+    w = run_step("witness", "checklist")
+    check("[dFO-37 AC6] over invalid UTF-8, a binary, a submodule and a file gone from the work tree the scan ends, "
+          "counts the one it could not read, and names the call under a non-ASCII path alone",
+          w.returncode == 1 and "Traceback" not in w.stderr and ", 1 unreadable;" in w.stdout
+          and "1 file(s) still pass it" in w.stdout and "scripts/run-" in w.stdout, w.stdout + w.stderr)
+    (tmp / "ra-link").write_text(str(tmp / "ra-outside.js"), encoding="utf-8", newline="")
+    (tmp / "ra-outside.js").write_text(call, encoding="utf-8", newline="\n")
+    blob = run_gov_git(t, "hash-object", "-w", "--no-filters", str(tmp / "ra-link"))
+    run_gov_git(t, "update-index", "--add", "--cacheinfo", f"120000,{blob},scripts/link.js")
+    counts, linked = _re.compile(r"scanned (\d+) .* (\d+) unreadable"), run_step("witness", "checklist")
+    check("[dFO-41 AC7] a tracked link is left out by its mode: the scanned and unreadable counts are the ones before it",
+          "scripts/link.js" in run_gov_git(t, "ls-files") and linked.returncode == 1
+          and counts.search(linked.stdout).groups() == counts.search(w.stdout).groups(), linked.stdout + linked.stderr)
+    (t / "scripts/big.js").write_text(call + "// pad\n" * (5 * 1024 * 1024 // 7 + 1), encoding="utf-8", newline="\n")
+    run_gov_git(t, "add", "scripts/big.js")
+    w = run_step("witness", "checklist")
+    check("[dFO-41 AC7] a text file past the read cap is counted unreadable and never named, though it passes the key",
+          w.returncode == 1 and "Traceback" not in w.stderr and ", 2 unreadable;" in w.stdout
+          and "big.js" not in w.stdout, w.stdout + w.stderr)
+
+    outer = t.resolve()  # as the step and git spell it, whatever short or linked name the temp root has
+    t = outer / "scripts"
+    w = run_step("witness", "checklist")
+    check("[dFO-41 AC2] a subdirectory is no target: exit 1 naming it and its repository's top level, no scan line",
+          w.returncode == 1 and t.as_posix() in w.stderr and w.stderr.count(outer.as_posix()) == 2
+          and "scanned" not in w.stdout, w.stdout + w.stderr)
+
+    gov_kit = (KIT_DIRS["memory-recall"] / "kit.toml").read_text(encoding="utf-8")
+    registry = f"{HERE.name}/registry.toml"
+    foreign = 'id = "%s"\nhome = "%s"\n'
+    for ac, files, hit, said in (
+            ("copied-govkit", {f"scripts/{registry}": "", "scripts/run.js": call}, "scripts/run.js", "kit source scripts/"),
+            ("root-kit-toml", {"kit.toml": gov_kit, "run.js": call}, "run.js", "0 kit file(s) by kit.toml homes"),
+            ("foreign-id", {"vendor/x/kit.toml": foreign % ("no-such-kit", "x"), "vendor/x/run.js": call},
+             "vendor/x/run.js", "0 kit file(s) by kit.toml homes"),
+            ("foreign-home", {"vendor/x/kit.toml": foreign % ("memory-recall", "x"), "vendor/x/run.js": call},
+             "vendor/x/run.js", "0 kit file(s) by kit.toml homes"),
+            ("flat-id", {"vendor/x/kit.toml": foreign % ("check-wiring", "."), "vendor/x/run.js": call},
+             "vendor/x/run.js", "0 kit file(s) by kit.toml homes"),
+            ("odd-shape", {"vendor/x/kit.toml": 'id = ["a"]\nfiles = "x"\n', "vendor/x/run.js": call},
+             "vendor/x/run.js", "0 kit file(s) by kit.toml homes"),
+            ("no-toml", {f"vendor/{KIT_NAMES['memory-recall']}/kit.toml": "id =\n",
+                         f"vendor/{KIT_NAMES['memory-recall']}/run.js": call},
+             f"vendor/{KIT_NAMES['memory-recall']}/run.js", "0 kit file(s) by kit.toml homes"),
+            ("renamed", {"scripts/recall/kit.toml": gov_kit, "scripts/recall/x.test.sh": call}, "", "1 kit suite(s)"),
+            ("moved-home", {"scripts/recall/kit.toml": _re.sub(r'(?m)^home = .*$', 'home = "elsewhere"', gov_kit),
+                            "scripts/recall/x.test.sh": call}, "scripts/recall/x.test.sh", "0 kit suite(s)"),
+            ("other-prefix", {f"scripts/gov/{KIT_NAMES['workflows']}/kit.toml":
+                              (KIT_DIRS["workflows"] / "kit.toml").read_text(encoding="utf-8"),
+                              f"scripts/gov/{KIT_NAMES['workflows']}/unattended-build.test.sh":
+                              '// unattended-unit.js\n{"checklist": "CK"}\n'}, "", "1 kit suite(s)")):
+        t = build_target(tmp, None, f"ra-tree-{ac}", files)
+        w = run_step("witness", "checklist")
+        served = {"other-prefix": "41 AC6", "moved-home": "45 AC1"}.get(ac, "41 AC3")
+        check(f"[dFO-{served}] {ac}: " + (
+              "the adopter's script is named, and it alone" if hit else "the kit's suite leaves the scan"),
+              w.returncode == bool(hit) and said in w.stdout and f"{int(bool(hit))} file(s) still pass it" in w.stdout
+              and (not hit or f"{hit}:2 " in w.stdout), w.stdout + w.stderr)
+        if ac in ("root-kit-toml", "foreign-id"):
+            check_control(f"dFO-41 AC3 {ac}", hit)
+
+    for spelled in (".", str(t)):
+        w = run_step("witness", "checklist", spelled)
+        check(f"[dFO-45 AC2] a top level spelled {'`.`' if spelled == '.' else 'as the platform spells it'} is a target",
+              w.returncode == 0 and "scanned" in w.stdout, w.stdout + w.stderr)
+    other = build_target(tmp, None, "ra-other", {"README.md": "x\n"})
+    caller = "scripts/run.js"
+    t = build_target(tmp, None, "ra-leaked", {f"tools/{registry}": "", caller: call})
+    w, leaked = (run_step("witness", "checklist", **env) for env in ({}, {"GIT_INDEX_FILE": str(other / ".git" / "index")}))
+    check("[dFO-45 AC3] a caller's `GIT_INDEX_FILE` naming another repository's index moves neither the hit nor the scan line",
+          w.returncode == 1 and f"{caller}:2 " in w.stdout and "by kit source tools/" in w.stdout
+          and (leaked.returncode, leaked.stdout) == (w.returncode, w.stdout), w.stdout + leaked.stdout + leaked.stderr)
+
+    t = build_target(tmp, None, "ra-nested", {f"tools/{registry}": "", ".gitignore": "nested/\n"})
+    nested = t / "nested" / HERE.name
+    shutil.copytree(HERE, nested, ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copy2(step_py, nested / "steps" / step_py.name)
+    step_py = nested / "steps" / step_py.name
+    w = run_step("witness", "checklist")
+    check("[dFO-41 AC4] the tool root is the one the target's index lists, never the untracked checkout the step sits in",
+          w.returncode == 0 and "by kit source tools/" in w.stdout, w.stdout + w.stderr)
+    G = govkit_module()
+    try:
+        untracked = G.derive_tool_root(t)
+    except G.Refusal as e:
+        untracked = str(e)
+    check("[dFO-45 AC6] the tracked search answers the one root the index lists, where the plain one refuses on two copies",
+          G.derive_tool_root(t, tracked=True) == "tools" and f"2 {registry} candidate(s) found" in untracked, untracked)
+    step_py = shipped
+    write_tracked(f"scripts/{registry}", "")
+    w = run_step("witness", "checklist")
+    check("[dFO-41 AC4] [dFO-48 AC3] two tracked copies of govkit refuse, counted and each named, and nothing is scanned",
+          w.returncode == 1 and f"2 {registry} candidate(s)" in w.stderr and "scanned" not in w.stdout
+          and f"scripts/{registry}, tools/{registry}" in w.stderr, w.stdout + w.stderr)
+
+    audit, lander_suite = f"scripts/{KIT_NAMES['drift-audit']}", ".githooks/pre-push.runlog.test.sh"
+    held_rows = [{"path": "scripts/check-wiring.sh", "role": "engine", "kit": "check-wiring"},
+                 {"path": f"{audit}/drift_report.py", "role": "engine", "kit": "drift-audit"},
+                 {"path": "scripts/push-main.sh", "role": "engine", "kit": "push-main"}]
+    mine, filled = "scripts/mine.test.sh", f"{audit}/drift_signals.py"
+    t = build_target(tmp, None, "ra-owned", {
+        **{r["path"]: "" for r in held_rows}, mine: call, filled: call, f"{audit}/selftest.py": call, lander_suite: call,
+        ".governance/install.json": json.dumps({"prefix": "scripts", "files": held_rows})})
+    w = run_step("witness", "checklist")
+    check("[dFO-41 AC5] an adopter's suite beside a flat entry and an adopter-filled `project-owned` file are named, and "
+          "the two suites gov withholds are not, one of them kept outside its kit's home",
+          w.returncode == 1 and f"{mine}:2 " in w.stdout and f"{filled}:2 " in w.stdout
+          and "2 file(s) still pass it" in w.stdout and "2 kit suite(s)" in w.stdout, w.stdout + w.stderr)
+    check_control("dFO-41 AC5", mine, filled)
+    write_tracked(".governance/install.json", json.dumps(
+        {"prefix": "scripts", "files": [*held_rows, {"path": "scripts/gone.sh", "role": "engine", "kit": "no-such-kit"}]}))
+    w = run_step("witness", "checklist")
+    check("[dFO-41 AC6] a receipt kit gov has no descriptor for is named on the scan line, and changes no exit",
+          w.returncode == 1 and "by receipt; no gov descriptor: no-such-kit\n" in w.stdout
+          and "2 file(s) still pass it" in w.stdout, w.stdout + w.stderr)
+    leaked = run_step("witness", "checklist", GIT_DIR=str(other / ".git"))
+    check("[dFO-48 AC4] over a receipt target a caller's `GIT_DIR` naming another repository moves neither the hits nor "
+          "the scan line", (leaked.returncode, leaked.stdout) == (w.returncode, w.stdout),
+          w.stdout + leaked.stdout + leaked.stderr)
+    write_tracked(".governance/install.json", json.dumps({"prefix": "scripts", "files": [
+        *held_rows, {"path": ".gitattributes", "role": "attributes", "kit": "(govkit)"},
+        {"path": "scripts/gone.sh", "role": "engine", "kit": "no-such-kit"}]}))
+    marked = run_step("witness", "checklist")
+    check("[dFO-48 AC8] the row the deployer writes under its own mark is no kit gov lacks a descriptor for",
+          (marked.returncode, marked.stdout.splitlines()[1:]) == (w.returncode, w.stdout.splitlines()[1:])
+          and "by receipt; no gov descriptor: no-such-kit\n" in marked.stdout, marked.stdout + marked.stderr)
+
+    kit, script = f"{PFX}demo", "scripts/run.js"
+    t = build_target(tmp, None, "ra-copied", {f"{kit}/kit.toml": gov_kit, f"{kit}/build.js": call})
+    w = run_step("witness", "checklist")
+    check("[dFO-35 AC1] a copied kit's own file is no call site on a target with no receipt, and the scan line "
+          "names the rule", w.returncode == 0 and "2 kit file(s) by kit.toml homes" in w.stdout, w.stdout + w.stderr)
+    write_tracked(script, call)
+    w = run_step("witness", "checklist")
+    check("[dFO-35 AC1] an adopter's script beside the copied kit is named, and it alone",
+          w.returncode == 1 and f"{script}:2 " in w.stdout and "1 file(s) still pass it" in w.stdout,
+          w.stdout + w.stderr)
+    write_tracked(".governance/install.json", json.dumps({"files": [{"path": f"{kit}/build.js"}]}))
+    w = run_step("witness", "checklist")
+    check("[dFO-35 S2] a target holding a receipt keeps the receipt's own rule",
+          w.returncode == 1 and "1 kit file(s) by receipt" in w.stdout, w.stdout + w.stderr)
+    write_tracked(f"{PFX}{KIT_NAMES['govkit']}/registry.toml", "")
+    w = run_step("witness", "checklist")
+    check("[dFO-35 AC3] a tree holding gov's registry is kit source under its tool root, whatever receipt it holds",
+          w.returncode == 1 and f"3 kit file(s) by kit source {PFX or './'}" in w.stdout, w.stdout + w.stderr)
+
+    lone = tmp / "ra-lone"
+    for src, dest in ((step_py, lone / HERE.name / "steps" / step_py.name),
+                      (HERE / "upgrade_steps.py", lone / HERE.name / "upgrade_steps.py")):
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dest)
+    step_py = lone / HERE.name / "steps" / step_py.name
+    w = run_step("witness", "checklist")
+    check("[dFO-35 AC3] a step whose govkit.py is missing exits 1 naming that file and scans nothing",
+          w.returncode == 1 and "govkit.py" in w.stderr and "scanned" not in w.stdout, w.stdout + w.stderr)
+    shutil.copy2(HERE / "govkit.py", lone / HERE.name / "govkit.py")
+    broken = lone / pathlib.PurePosixPath(kit).name / "kit.toml"
+    broken.parent.mkdir()
+    broken.write_text("id =\n", encoding="utf-8", newline="\n")
+    (lone / registry).write_text(f'[[entry]]\nid = "demo"\ndescriptor = "{{prefix}}/{broken.parent.name}/kit.toml"\n',
+                                 encoding="utf-8", newline="\n")
+    w = run_step("witness", "checklist")
+    check("[dFO-36 S1] a kit descriptor of gov's that does not parse refuses the step, naming it, before any scan",
+          w.returncode == 1 and broken.as_posix() in w.stderr and "scanned" not in w.stdout, w.stdout + w.stderr)
+    step_py = shipped
+
+    kit, suite_call = f"{PFX}review-harness", '// unattended-unit.js\n{"checklist": "CK", "prebuild": true}\n'
+    rows = [{"path": f"{kit}/unattended-unit.js", "role": "engine", "kit": "review-harness"},
+            {"path": "seeded.conf", "role": "seed", "kit": "review-harness"}]
+    t = build_target(tmp, None, "ra-suites", {
+        ".governance/install.json": json.dumps({"prefix": PFX or ".", "files": rows}), rows[0]["path"]: suite_call,
+        f"{kit}/unattended-build.test.sh": suite_call})
+    for key in ("checklist", "prebuild"):
+        w = run_step("witness", key)
+        check(f"[dFO-36 AC1] a kit's own suite, which no receipt row names, is no call site for `{key}`",
+              w.returncode == 0 and "1 kit suite(s), 1 kit file(s) by receipt" in w.stdout, w.stdout + w.stderr)
+    script = f"{kit}/run-mine.js"
+    write_tracked(script, call)
+    w = run_step("witness", "checklist")
+    check("[dFO-36 AC1] an adopter's script beside the kit's suite is named, and it alone",
+          w.returncode == 1 and f"{script}:2 " in w.stdout and "1 file(s) still pass it" in w.stdout,
+          w.stdout + w.stderr)
+    held = next(n for n in govkit_module().derive_withheld_names(KIT_DIRS["workflows"]) if not n.endswith(".test.sh"))
+    write_tracked(f"{kit}/{held}", suite_call)
+    own = "scripts/own.test.sh"
+    write_tracked(own, suite_call)
+    w = run_step("witness", "checklist")
+    check("[dFO-36 S1] [dFO-41 AC5] a withheld name that is no suite is named, and so is an adopter's suite outside "
+          "every kit home, though a receipt row landed at the target's root",
+          "1 kit suite(s)" in w.stdout and f"{own}:2 " in w.stdout and f"{kit}/{held}:2 " in w.stdout
+          and "3 file(s) still pass it" in w.stdout, w.stdout + w.stderr)
+
+    landed = [rows[0], {"path": "pyproject.toml", "role": "merged", "kit": "pytest-parallel-guardrails"},
+              {"path": ".process-monitor.conf", "role": "seed", "kit": "process-monitor"}]
+    flat = [{"path": "check-wiring.sh", "role": "engine", "kit": "check-wiring"}]
+    capped = {"path": f"{PFX}{KIT_NAMES['hooks']}/scratch-guard.js", "role": "engine", "kit": "agent-cap"}
+    outside = ".claude/workflows"
+    moved = [{"path": f"{outside}/drift-audit-code.js", "role": "engine", "kit": "review-harness"}]
+    for ac, prefix, held_rows, mine, suites, why in (
+            ("40 AC1", PFX or ".", landed, "scripts/run.test.sh", 1, "merged and seed rows landed at the root"),
+            ("43 AC1", PFX or ".", [*landed, capped], f"{PFX}{KIT_NAMES['workflows']}/run.test.sh", 1,
+             "it sits where gov homes a kit `apply` lands elsewhere"),
+            ("40 AC2", ".", flat, "mine.test.sh", 0, "a flat entry is installed at the root"),
+            ("40 S3", "vendor", [{**flat[0], "path": "vendor/check-wiring.sh"}], "vendor/mine.test.sh", 0,
+             "a flat entry is installed at that prefix"),
+            ("40 S3-root", ".", flat, f"{PFX}mine.test.sh", 0, "a flat entry's home in gov is a directory of that name"),
+            ("40 AC3", PFX or ".", moved, f"{outside}/mine.test.sh", 0, "a kit's row landed beside it")):
+        files = {r["path"]: "" for r in held_rows}
+        if suites:
+            files[f"{kit}/unattended-build.test.sh"] = suite_call
+        t = build_target(tmp, None, f"ra-home-{ac.lower().replace(' ', '-')}", {
+            **files, ".governance/install.json": json.dumps({"prefix": prefix, "files": held_rows}), mine: call})
+        w = run_step("witness", "checklist")
+        check(f"[dFO-{ac}] an adopter's suite is named, and it alone, though {why}",
+              w.returncode == 1 and f"{mine}:2 " in w.stdout and "1 file(s) still pass it" in w.stdout
+              and f"{suites} kit suite(s)" in w.stdout, w.stdout + w.stderr)
+        if ac in ("40 AC2", "40 AC3"):
+            check_control(f"dFO-{ac}", mine)
+        if ac == "40 AC2":
+            write_tracked(".governance/deploy.toml", '[kit.check-wiring]\nprefix = "a b"\n')
+            w = run_step("witness", "checklist")
+            check("[dFO-40 AC2] a prefix the engine refuses refuses the step, naming its key, before any scan",
+                  w.returncode == 1 and "kit.check-wiring.prefix" in w.stderr and "scanned" not in w.stdout,
+                  w.stdout + w.stderr)
+
+    t = build_target(tmp, None, "ra-deploy", {".governance/install.json": json.dumps(
+        {"prefix": "scripts", "files": [{"path": "scripts/recall/query.py", "role": "engine", "kit": "memory-recall"},
+                                        {"path": "scripts/tree/gotchas.py", "role": "engine", "kit": "memory-tree"}]})})
+    for ac, body, key in (("45 AC7", "[kit.memory-recall\n", ""),
+                          ("45 AC7", '[kit]\nmemory-recall = "x"\n', "'kit.memory-recall' is not a table"),
+                          ("45 AC7", 'kit = "x"\n', "'kit' is not a table"),
+                          ("48 AC12", "prefix = 5\n", "'prefix' is not a string"),
+                          ("48 AC12", "[kit.memory-recall]\nprefix = 5\n", "'kit.memory-recall.prefix' is not a string"),
+                          ("48 AC12", 'answers = "x"\n', "'answers' is not a table"),
+                          ("52 AC8", "[kit.memory-recall]\nkit = 5\n", "'kit.memory-recall.kit' is not a string"),
+                          ("52 AC8", '[kit.memory-recall]\nkit = "/"\n', "'kit.memory-recall.kit' is empty"),
+                          ("52 AC8", '[kit.memory-recall]\nprefix = ""\n', "'kit.memory-recall.prefix' is empty"),
+                          ("52 AC8", "[answers]\nmemory_root = 5\n", "'answers.memory_root' is not a string"),
+                          ("52 AC8", "[kit.memory-tree]\nmemory_root = 5\n", "'kit.memory-tree.memory_root' is not a string"),
+                          ("48 AC12", 'prefix = "scripts"\n', "cannot be read as UTF-8 text")):
+        write_tracked(".governance/deploy.toml", body)
+        if "UTF-8" in key:
+            (t / ".governance/deploy.toml").write_text(body, encoding="utf-16", newline="\n")
+        w = run_step("witness", "checklist")
+        check(f"[dFO-{ac}] a deploy descriptor holding {body!r} is refused by name, with no traceback and no scan",
+              w.returncode == 1 and ".governance/deploy.toml" in w.stderr and key in w.stderr
+              and "Traceback" not in w.stderr and "scanned" not in w.stdout, w.stdout + w.stderr)
+    descriptor = t / ".governance" / "deploy.toml"
+
+    def read_load(body: str) -> str:
+        """What `load_deploy` answers over the target holding `body`: the refusal's text, or the keys it returned."""
+        descriptor.write_text(body, encoding="utf-8", newline="\n")
+        try:
+            return "loaded " + " ".join(sorted(G.load_deploy(t)))
+        except G.Refusal as e:
+            return str(e)
+
+    for body, key in (("gate_runner = 5\n", "'gate_runner' is not a table"), ("policy = 5\n", "'policy' is not a table"),
+                      ("charter = 5\n", "'charter' is not a table"), ("inert = 5\n", "'inert' is not an array"),
+                      ('inert = "x"\n', "'inert' is not an array"), ("decline = 5\n", "'decline' is not an array"),
+                      ('decline = "x"\n', "'decline' is not an array"), ("decline = [5]\n", "'decline[1]' is not a table"),
+                      ("decline = [{}, 5]\n", "'decline[2]' is not a table")):
+        said = read_load(body)
+        check(f"[dFO-60 AC14] a deploy descriptor holding {body!r} is refused at the load, naming the file and the key",
+              f"{descriptor.as_posix()}: {key}" in said, said)
+    said = read_load('inert = ["x"]\n[gate_runner]\nkind = "none"\n[policy]\n[charter]\n[[decline]]\nkit = "x"\n')
+    check("[dFO-60 AC14] a descriptor holding all five keys, each in its own shape, loads",
+          said == "loaded charter decline gate_runner inert policy", said)
+    for body, key in (('kit = ["a"]\n', "kit' is not a string"), ('dest = ["a"]\n', "dest' is not a string"),
+                      ("why = 5\n", "why' is not a string"), ("taken_as = 5\n", "taken_as' is not a string"),
+                      ("consumed_into = 5\n", "consumed_into' is not a string"),
+                      ('discharge = "x"\n', "discharge' is not a table")):
+        for i, before in ((1, ""), (2, '[[decline]]\nkit = "a"\n')):
+            said = read_load(f"{before}[[decline]]\n{body}")
+            check(f"[dFO-61 AC10] row {i} of a deploy descriptor's `decline` holding {body!r} is refused at the load, "
+                  "naming the file, the row and the field",
+                  f"{descriptor.as_posix()}: 'decline[{i}].{key}" in said, said)
+    said = read_load('[[decline]]\nkit = "a"\ndest = "b"\nwhy = "c"\ntaken_as = "d"\nconsumed_into = "e"\n'
+                     'discharge = { command = ["true"] }\n')
+    check("[dFO-61 AC10] a `[[decline]]` row holding every field, each in its own shape, loads",
+          said == "loaded decline", said)
+    write_tracked(".governance/deploy.toml", "[kit.memory-recall]\nwith_hook = true\n")
+    w = run_step("witness", "checklist")
+    check("[dFO-52 AC8] an opt-in key written as a boolean, which no token of the entry names, moves nothing",
+          w.returncode == 0 and "scanned" in w.stdout, w.stdout + w.stderr)
+
+    want = {"memory-recall": ["scripts/recall"], "agent-cap": [f"{PFX}{KIT_NAMES['hooks']}"],
+            "playbook-render": [f"{PFX}{KIT_NAMES['playbook']}"], "review-harness": [f"{PFX}review-harness"],
+            "check-wiring": [], "no-such-kit": []}
+    t = build_target(tmp, None, "ra-homes", {f"{home}/held": "" for found in want.values() for home in found})
+    p = run_receipt_homes(step_py, t, {"files": [{"kit": eid} for eid in want]},
+                          {"prefix": PFX or ".", "kit": {"memory-recall": {"kit": "scripts/recall"}}})
+    check("[dFO-43 AC2] each receipt kit's homes are the directories `apply` lands it at, a per-kit `kit` and a rule's "
+          "own `to` followed, and a flat entry and a kit gov does not know answer none",
+          p.returncode == 0 and json.loads(p.stdout) == want, p.stdout + p.stderr)
+
+    hook, unit = f"{PFX}{KIT_NAMES['hooks']}/scratch-guard.js", f"{PFX}{KIT_NAMES['workflows']}/unattended-unit.js"
+    t = build_target(tmp, None, "ra-older", {".claude/hooks/scratch-guard.js": "", "vendor/unattended-unit.js": ""})
+    for ac, eid, source, path, homes, why in (
+            ("AC9", "agent-cap", hook, ".claude/hooks/scratch-guard.js", [".claude/hooks"],
+             "a layout an older gov laid down answers the home its row landed at"),
+            ("AC11", "review-harness", unit, "vendor/unattended-unit.js", [], "a row that puts a home at the prefix answers none")):
+        p = run_receipt_homes(step_py, t, {"files": [
+            {"kit": eid, "role": "engine", "source": source, "path": path}]}, {"prefix": "vendor"})
+        check(f"[dFO-48 {ac}] {why}", p.returncode == 0 and json.loads(p.stdout) == {eid: homes}, p.stdout + p.stderr)
+
+
+def scan_home_parity(step_py: pathlib.Path, t: pathlib.Path, receipt: dict,
+                     deploy: dict) -> tuple[list[str], str, set[str]]:
+    """`(problems, counts line, moved kits)`: the `engine` homes the step's rules derive against the directories the
+    receipt's engine rows sit in, both ways, then a `DEAD PROBE` for each sign that the compare could not have told
+    `apply`'s layout from gov's (TOOL-dFurnishedOrders-48 S10). A kit is moved where a row of it sits in another
+    directory than gov's own name for its home; memory-recall is left out, since its override always moves it. Over no
+    row compared, that clause is the only one read."""
+    p = run_receipt_homes(step_py, t, receipt, deploy, "engine")
+    if p.returncode:
+        return [f"home parity: the step answered nothing: {p.stderr.strip()[-600:]}"], "", set()
+    want, descs = json.loads(p.stdout), govkit_module().read_shipped_descriptors(GOV_ROOT)
+    seen, moved, compared = {}, set(), 0
+    for row in receipt["files"]:
+        desc = descs.get(row["kit"], ({},))[0]
+        if row["role"] != "engine" or not desc or desc.get("kind") == "flat":
+            continue
+        under, src = desc["home"] + "/", resolve_prefix_token(row["source"], PFX[:-1])
+        tail = "/" + src[len(under):]
+        if src.startswith(under) and row["path"].endswith(tail):
+            home, compared = row["path"][:-len(tail)], compared + 1
+            seen.setdefault(row["kit"], set()).add(home)
+            if row["kit"] != "memory-recall" and home != f"{deploy['prefix']}/{pathlib.PurePosixPath(desc['home']).name}":
+                moved.add(row["kit"])
+    problems = []
+    for eid in sorted({*seen, *want}):
+        landed, derived = seen.get(eid, set()), set(want.get(eid, []))
+        problems += [f"home parity: {eid} {home} receipt-only" for home in sorted(landed - derived)]
+        problems += [f"home parity: {eid} {home} derived-only" for home in sorted(derived - landed)]
+    recall = want.get("memory-recall")
+    problems += [f"DEAD PROBE: {why}" for dead, why in (
+        (not compared, "no receipt row was compared"),
+        (compared and not moved, "no compared kit landed anywhere but under gov's own directory name"),
+        (compared and recall != ["scripts/recall"], f"memory-recall answers {recall}, not its per-kit override")) if dead]
+    return problems, f"home parity: {len(seen)} kit(s), {compared} row(s) compared", moved
+
+
+def read_receipt_lines(stdout: str) -> list[str]:
+    """TOOL-dFurnishedOrders-52 S22: the lines `apply` printed for its receipt step, by the step's name and never its index."""
+    return [ln for ln in stdout.splitlines() if ln.startswith("govkit apply — [") and "/RECEIPT]" in ln]
+
+
+def read_emit_problems(stdout: str) -> tuple[int, list[str], list[str]]:
+    """TOOL-dFurnishedOrders-52 S8 to S11: `(n, ids, others)` of what `Report.emit` printed, `n` the total its last line
+    states, `ids` the entries its problems quote and `others` each problem that quotes none, verbatim. It prints notes
+    under the problems' own prefix, so the problems are the `n` such lines before the total; no total is no problem."""
+    said = [ln for ln in stdout.splitlines() if ln.startswith("govkit: ")]
+    total = _re.fullmatch(r"govkit: (\d+) problem\(s\)", said[-1]) if said else None
+    n = int(total[1]) if total else 0
+    quoted = [(ln, _re.findall(r"\b(?:kit|entry) '([^']+)'", ln)) for ln in said[-1 - n:-1]]
+    return n, sorted({eid for _ln, eids in quoted for eid in eids}), [ln for ln, eids in quoted if not eids]
+
+
+def scan_apply_outcome(p: subprocess.CompletedProcess, held: pathlib.Path) -> tuple[str, str]:
+    """TOOL-dFurnishedOrders-47 S1 S2: `(failure, line)` for one `apply`, the failure empty where the receipt at
+    `held` is the one it finished: exit 0, or exit 1 with the final receipt step's line on stdout. The line counts the
+    problems an exit 1 printed and names the entries they quote, and each problem that quotes none follows on a line of
+    its own (TOOL-dFurnishedOrders-52 S10). WHAT IT DOES NOT CHECK: which problems."""
+    finished = read_receipt_lines(p.stdout)
+    if p.returncode not in (0, 1) or (p.returncode and not finished) or not held.is_file():
+        why = ("" if p.returncode not in (0, 1) else ", no final receipt line" if p.returncode and not finished
+               else f", no {held.name}")
+        return f"home parity: apply exit {p.returncode}{why}: " + " / ".join(p.stderr.splitlines()[-3:]), ""
+    if not p.returncode:
+        return "", ""
+    n, ids, others = read_emit_problems(p.stdout)
+    return "", "\n".join([f"home parity: apply exit 1, {n} problem(s) outside home parity: {', '.join(ids)}", *others])
+
+
+def check_receipt_home_parity(tmp: pathlib.Path,
+                              step_py: pathlib.Path = HERE / "steps" / "retired_dispatch_args.py") -> None:
+    """TOOL-dFurnishedOrders-44 AC1 AC2: the homes the retired-argument steps derive are the directories a real
+    `apply --all` recorded, for every shipped kit, at a prefix gov does not use and with one kit moved by its own
+    `kit` key. The failing case: gov's home put under the target's prefix, which misses every kit's directory.
+    TOOL-dFurnishedOrders-48 AC5: each `DEAD PROBE` clause fires alone over the case that owns it. The failing case:
+    memory-recall counted as moved, which silences the moved-home clause.
+    TOOL-dFurnishedOrders-52 AC3 AC12: apply's problems are read by its total, and its receipt step by one needle. The
+    failing cases: every `govkit: ` line counted, and the needle read without the opening of its line.
+    WHAT IT DOES NOT CHECK: a directory only `project-owned` rows name, an entry `--all` leaves out, or `apply`'s own
+    problems. An exit 1 is an adopter or a render this bare target cannot satisfy: `scan_apply_outcome` prints its
+    problems and the receipt is graded all the same, where `apply` finished writing it."""
+    note, decline, quoting = "kit 'ghost' is only noted", "[[decline]] entry 'ghost' declines x", "entry 'roles' exited 3"
+    others = ["the gate leg `x y` resolves nothing", "nothing is quoted here"]
+    for why, notes, fails, want in (
+            ("one note and a decline", [note, decline], [quoting, *others], (3, ["roles"], [f"govkit: {x}" for x in others])),
+            ("two more notes", [note, decline, note, "y"], [quoting, *others], (3, ["roles"], [f"govkit: {x}" for x in others])),
+            ("no problem", [note, decline], [], (0, [], []))):
+        report, said = govkit_module().Report(), io.StringIO()
+        report.notes, report.problems = notes, fails
+        with contextlib.redirect_stdout(said):
+            report.emit()
+        got = read_emit_problems(said.getvalue())
+        check(f"[dFO-52 AC3] over a report with {why} the count is the total, each quoted entry is named once and the "
+              "problems that quote none are handed back whole", got == want, str(got))
+    steps = [f"govkit apply — [{n}/RECEIPT] 5 row(s), 1 kit(s)" for n in (7, 12)]
+    got = [read_receipt_lines(f"govkit: a line quoting [{n}/RECEIPT]\n{ln}\nend\n") for n, ln in zip((7, 12), steps)]
+    check("[dFO-52 AC12] the receipt step's line is read whatever its index, and a line that only quotes it is not",
+          got == [[ln] for ln in steps], str(got))
+    override = '\n[kit.memory-recall]\nkit = "scripts/recall"\n'
+    t = build_target(tmp, _re.sub(r'(?m)^prefix = .*$', 'prefix = "scripts"', DEPLOY_REGISTRY_DEFAULT) + override,
+                     "home-parity")
+    held, began = t / ".governance" / "install.json", time.monotonic()
+    p = run("apply", "--target", str(t), "--all")
+    took = time.monotonic() - began
+    failure, outcome = scan_apply_outcome(p, held)
+    check("[dFO-47 AC1] `apply --all` into a scratch target finishes its receipt, whatever adopter or render problem "
+          "it exits 1 on", not failure, failure)
+    if outcome:
+        print(outcome)
+    cut = "\n".join(ln for ln in p.stdout.splitlines() if ln not in read_receipt_lines(p.stdout))
+    for why, code, stdout, want in (("refused", 2, p.stdout, "apply exit 2"),
+                                    ("stopped before its final receipt", 1, cut, "no final receipt line")):
+        got, _line = scan_apply_outcome(subprocess.CompletedProcess(p.args, code, stdout, p.stderr), held)
+        check(f"[dFO-47 AC2] an `apply` that {why} fails by name, though a receipt file is there", want in got, got)
+    if failure:
+        return
+    receipt, deploy = json.loads(held.read_text(encoding="utf-8")), govkit_module().load_deploy(t)
+    problems, counts, moved = scan_home_parity(step_py, t, receipt, deploy)
+    print("\n".join([*problems, f"{counts}, apply {took:.0f}s"]))
+    check("[dFO-44 AC1] each shipped kit's derived homes are the directories `apply` recorded its engine files in, "
+          "and no other", not problems, "; ".join(problems))
+    unmoved = [r for r in receipt["files"] if r["kit"] not in moved]
+    for why, rows, answers, clause in (
+            ("no kit whose home moved", unmoved, deploy, "no compared kit landed anywhere but under gov's own directory name"),
+            ("no row", [], deploy, "no receipt row was compared"),
+            ("no per-kit override", receipt["files"], {**deploy, "kit": {}}, "not its per-kit override")):
+        problems, _counts, _moved = scan_home_parity(step_py, t, {**receipt, "files": rows}, answers)
+        dead = [x for x in problems if x.startswith("DEAD PROBE")]
+        check(f"[dFO-44 AC2] [dFO-48 AC5] over {why} the compare is a DEAD PROBE for that alone, never a pass",
+              len(dead) == 1 and dead[0].endswith(clause), "; ".join(problems))
+
+
 # ============ TOOL-dLinkedLibrary-115 S2 — EVERY STEP PHASE RUN, OR EXEMPTED BY NAME ============
 # The finding: a step whose up, down and witness no suite spawned was recorded `OWED: govkit selftest`.
 # The census reads the `[[upgrade]]` rows, the population the walker runs, and every step spawn this
@@ -8974,6 +9644,8 @@ def main() -> int:
         check_house_step(tmp / "dhs")
         check_spawn_guard_step(tmp / "dsg")
         check_retire_reuse_step(tmp / "drl")
+        check_retired_args_step(tmp / "dra")
+        check_receipt_home_parity(tmp / "dhp")
         check_memory_tree_steps(tmp / "dmt")
         check_unattended_dissolve_steps(tmp / "dud")
         check_kickoff_facts_step()
@@ -9451,7 +10123,7 @@ def main() -> int:
         # carried rows included. Spec 12 claimed both and no check read either, so a sidecar written
         # from this run's `rows` alone, or a step line counting `rows` and `selection`, passed. The
         # sidecar is parsed as `check` parses it, and `check` itself is asked last.
-        _rb12step = [ln for ln in _rb12p2.stdout.splitlines() if "/RECEIPT]" in ln]
+        _rb12step = read_receipt_lines(_rb12p2.stdout)
         check("[dRB-12] AC2 the narrower apply's RECEIPT step line counts the receipt's files and kits",
               len(_rb12step) == 1 and f"{len(_rb12r2['files'])} row(s), {len(_rb12r2['kits'])} kit(s)"
               in _rb12step[0],
@@ -12787,7 +13459,7 @@ user_skills = "/tmp/gk-fake-skills"
             # apply that refused and wrote nothing — is that it reached the LAND phase and reported
             # landing, and that it got as far as writing a receipt.
             check("the re-apply actually ran",
-                  "landed" in second.stdout and "/RECEIPT]" in second.stdout,
+                  "landed" in second.stdout and bool(read_receipt_lines(second.stdout)),
                   second.stdout + second.stderr)
             check("a re-apply PRESERVES an adopter's edit to a project-owned/seeded file",
                   "ADOPTER EDIT" in seeded.read_text(encoding="utf-8"),

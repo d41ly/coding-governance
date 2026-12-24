@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.158 -->
+<!-- gov:kit unattended@1.159 -->
 [memory/guides/UNATTENDED-VERBS.md · Level 3 · Binding with the unattended protocol, the verbs a run calls; yields to levels 0 to 2]
 # Unattended runs — the verbs
 
@@ -37,13 +37,20 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   written, while an owner gate at that exit reads `held` in the loop kit's breakpoint list, or while
   that kit's phase map refuses either phase; the refusal names the gate and the act that releases it,
   as at `--close`. Where the loop kit does not resolve, nothing is read and the move goes on.
+  While the owner attends, by `handoff.py owner-question` asked with the run's session and lease start, each held
+  gate is also written as a `decision` row
+  ending ` · asked live · withheld policy`, and `owner question — asked live · <item tag> · owner-gate` prints
+  before the refusal: put the question to the owner now. Their disposition record naming the tag releases the
+  gate, never an answer the run writes.
 - `--park` — records a decision: the question, the reason, and either the run's own pick, `--pick
   "<resolution>"`, or the class that withholds it, `--withheld <class>`. Refused on a terminal
   record, and with no run-state file: a park minted for a run that never started records nothing
   about a run. **A fork is recorded THROUGH THE VERB, and the run continues.** Not noted in prose,
   not left for the wrap-up to notice: `--park` is what a gate reads. The classes, and what each
   withholds, are the closed list under the protocol's "What still waits for the owner"; every other
-  fork is picked. An open row that holds a unit never ends the build in a hand-off: the run files an
+  fork is picked. While the owner attends, the same door asked with the run's lease start, a park is held
+  for them: `--pick` is refused, neither flag writes
+  the row ` · withheld policy`, and `--withheld <class>` is admitted as always. An open row that holds a unit never ends the build in a hand-off: the run files an
   ask, defers that unit against it by `--rescope --act defer`, and lands the rest, also where EVERY
   remaining unit waits on such a row. A held unit the carry-forward term cannot carry takes the
   partial-build row of `UNATTENDED-STOPS.md` §15's close-decision table. Two cases do hand off under
@@ -82,6 +89,16 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   root from <conf>` line names the path looked for and the conf its root came from, `.unattended.conf`,
   `.memory-tree.conf` or `default` (`TOOL-dDeclaredLoop-64`, `TOOL-dDeclaredLoop-75`); no hold reads it. Fire a review line through `--trigger` with its
   cause. None print under `--paths` or `--framed`, nor where the loop kit does not resolve.
+- `--repaired` — routes each repair of a handed fact a role's return declares, and files the ones the policy
+  key `roles.on-contradiction` sends to the producing build (`TOOL-dFurnishedOrders-7`): `--repaired <slug>
+  --return <file>`, the slug the build whose role returned it. The roles kit's `handoff.py route-repair` reads
+  and refuses the return, and one route line prints per repair. For an `ask` route the verb files one LOW ask in the
+  producing build's `BACKLOG.md`, with its SEV and KEEP rows, through the auto-filers' one backup, write,
+  read-back and rollback, then re-renders the views and stages both. Its id is minted in the producer's own family. A second repair of
+  the same fact with the same finding prints `reused <id>` and files nothing; one with another finding files one
+  ask carrying both and prints `route route-back · re-offer never`, naming the producer. With `ASKS_CMD` blank it
+  prints the rows and writes nothing. A `route-back`, `driver` or `owner` route files nothing: record it with
+  `--refused`. It exits 1 where a repair was refused, naming why.
 - `--attest` — **the two agent-attested items have a VERB, and it is the only way to write one.**
   `--attest <slug> --item <item> [--value <text>]` derives the record key so no operator spells
   one, and REFUSES a machine-checked item by reading its declared CHECKER — so a project
@@ -294,6 +311,12 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   writes its change record and its `rescope · flow` row; this verb stages the run-state file, and any
   refusal of that verb is its one refusal, naming the verb's first line. The change applies, waits for
   the owner or is refused at the build's next step boundary under `flow.adapt`.
+- `--fork-state` — `--fork-state <slug> <unit>#<F-id>`, who decided one F-item of a unit's section 8, read
+  from the unit's tracked spec: `agent` or `owner`, the resolver of its first conforming mark; `open` where it
+  carries none, or its fork record does not hold; and `absent` for no such unit or F-item, or a spec dated
+  before the memory tree's `FORK_ITEM_CUTOFF`. One word on stdout, exit 0; exit 2 for an item of another shape,
+  exit 1 for a slug that is no build-folder name. It writes nothing. The loop kit's `placement.py place --late`
+  asks it whether an owner's answer came after the run had decided.
 - `--dispatch` — records the WRITE-SET DECLARATION a concurrent dispatch owes: `--pass <unit-id>`
   and `--writes`, which takes every path up to the next flag: a whitespace-joined value splits into
   its paths, and the flag may repeat. The build method requires two path
@@ -310,6 +333,12 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   one thing here that is unchanged; a unit's own rows are never siblings of each other.
   A declared path that an effective generated output covers, a kit's `[[generated]]` row or a `GENERATED_INDEXES` pair, is left out of that comparison on either side, because every pass may rewrite one and `--check-commit` admits it undeclared; the call names its own such paths in one stderr note, and its row still records them and the generator pairing still reads them.
   A pass of a unit whose spec is CLOSED or WONTDO is not a sibling: it reserves nothing, and a later pass for such a unit reserves its paths only once its spec is set back to INPROGRESS. A pass of a deferred unit, whose spec reads DEFERRED and whose latest rescope defer row follows every dispatch row naming it, is not a sibling either, until the unit is dispatched again.
+  A unit whose spec grades FORKED is refused at check 49, `run.on-owner-question` naming the next act. While the
+  owner attends, by `handoff.py owner-question` asked with the run's session and lease start,
+  that act is theirs whatever the key reads: each open F-item is
+  written as a `decision` row on `<unit>#<F-id>` ending ` · asked live · withheld policy`, never twice, and
+  `owner question — asked live · <unit>#<F-id> · fork` prints before the refusal. Put the question to the owner
+  now, write their answer in the F-item as its mark, `RESOLVED (owner, <date>)`, and dispatch again.
   A pass's COMMIT is the one whose `Pass: <unit-id>` trailer names it; a commit with no trailer falls back to
   its subject, and `Pass: none` names no unit. After every cheap refusal and before the claim read it runs the DECLARED spec-token checker, `SPEC_TOKENS_CLI`, over the
   live tree: the checker's bar join grades LIVE specs, an unattended build closes each unit spec in its
@@ -562,6 +591,19 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   and reads nothing, since no verb writes or reads a claim then; `git ls-remote <remote>
   'refs/gov/*'` still shows a leftover one. It takes no slug and decides nothing about who
   drives: `UNATTENDED-STOPS.md` §7 is what the verdicts mean.
+- `--problems-for` — `--problems-for <item>`, the problems `--register problem` filed whose subject meets
+  the item's seed, for the work order the roles kit cuts. It reads the seed paths on stdin, one per line,
+  then every `refs/gov/problems/*` ref by one bounded fetch, afresh on each call. It prints one state line,
+  `problems-for <item> · <state>`, and for a register it read the counts of records read, met, non-path and
+  malformed; then one row per problem met, `- problem#<id> · finding · <subject> — <the body's first
+  line>`, that line cut to 200 bytes, sorted by subject and then id. The state is `filled` where a row
+  prints; `searched-empty` where the register was read and nothing met, an empty stdin included; and
+  `not-installed: <why>` where it was not read, `RUN_CLAIMS` not `on` or a remote that did not answer, so
+  an unread register never reads as one holding no problem. A subject meets a seed path when either is the
+  other or holds it. A subject that is no path, a definition or a tag say, is counted `non-path`, and a
+  record with no `subject:` line or no 12-hex id `malformed`; neither prints a row. It takes no slug,
+  writes only this clone's private cache and the feed's sightings, and exits 0 in every state, or 2 for a
+  missing item or one that is no tag. No record says a problem is resolved, so a stale one still prints.
 - `--lease` — one lease of a build, a unit, a cadence run or a request: `--lease acquire|renew|release|take-over
   build <slug>`, `unit <slug> <id>`, `run <cadence> <period>` or `request <content key>`, the key twelve
   lower-case hex digits (PINNED) that `--request` printed, `--witness <sha>` on a renewal and
@@ -1530,12 +1572,6 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
     before `--close`, where the fold commit lands first.
     Any other `committed:false` stops the loop. Nothing refuses the next dispatch for you: the one refusal of an early stop is `build-complete` at `--close`, and its
     escapes are a unit carried forward against an open ask or a recorded `--override build-complete`.
-- **Run the bug-class checklist after every commit**, before the next pass: the memory-tree kit's
-  `gotchas.py --for-diff HEAD~1..HEAD`. It takes a COMMITTED range, so before the commit it prints
-  "touches no file", which reads like a clean checklist and is not one. Its stdout IS the checklist
-  and it exits 0 whenever it prints one, and 1 with a `HYGIENE gotchas:` line when it refuses the
-  range, so finish it rather than reading its status; a class already violated is the next pass. An adopter without that kit
-  follows whatever its own build method names.
 - **Check yourself** with `--status <slug>`, the units with `--audit <slug>` and what is left with
   `--plan <slug>`, which joins the README's roster against the tracked specs so a planned unit nobody
   specced reads MISSING. Out-of-session readers share `--liveness <slug>`. `--version` prints which
