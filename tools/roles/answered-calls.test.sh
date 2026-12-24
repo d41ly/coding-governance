@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runnable check for answered-calls.js, the roles kit's PreToolUse hook on Read, Grep and Bash that refuses, warns on
 # or records a role agent's call its work order already answers (TOOL-dFurnishedOrders-6). Labels name that unit's
-# criteria, an `FO23` label those of TOOL-dFurnishedOrders-23, and an `FO29` or `FO32` one likewise. Run: bash answered-calls.test.sh, from any directory   (exit 0 = all pass)
+# criteria, an `FO23` label those of TOOL-dFurnishedOrders-23, and an `FO29`, `FO32` or `FO73` one likewise. Run: bash answered-calls.test.sh, from any directory   (exit 0 = all pass)
 #
 # Every arm pipes one payload to a COPY of the hook in a fixture repository holding copies of the hooks and policy kits
 # it reads, since the policy value is the landed revision's of the repository the call is made in. The work order is an
@@ -12,9 +12,10 @@
 # fact, that the repository's `.claude/roles.json` is a fresh render, and the range matcher's own case table, which is
 # the adopter suite's arm 65.
 #
-# The staged breaks the close observes RED: `deriveAnswer` keying its exemption on `verifies` again, each class under an
-# `input:` prefix, under which every FO23 subject row and the FO23 floor row red; `deriveAnswer` exempting every member
-# of a group, under which each FO32 refused row reds; and `checkAnsweredRange` answering every read of a handed path,
+# The staged breaks the close observes RED: `deriveAnswer` with `input:code` taken out of a verifier's subjects, under
+# which each verifier's FO73 row, the FO73 floor row and the row with no `subject-reads` red; `handoff.py` keying
+# `input:code` as a `record:`, under which each other role's FO73 row, the `keyed` row and that floor row do; `deriveAnswer`
+# exempting every member of a group, under which each FO32 refused row reds; and `checkAnsweredRange` answering every read of a handed path,
 # under which the AC3 partial row reds; and `checkAnsweredCall` letting the loader's throw through to its catch, under
 # which the FO29 row of a tree with no hooks kit reds.
 set -u
@@ -299,37 +300,49 @@ write_order gov-builder "$(render_block spec "$KEY")" bare
 run_call gov-builder Read "$READ23"
 check_call "AC3: an order with no marker runs" 0 - -
 
-# ---- FO23 AC1, AC2, AC4: every `input:` slot each shipped role reads, under the repository's own rendered index: a slot
-# its `subject-reads` lists runs unrecorded, any other is refused. The pairs come from the index and the role files, so
-# no heading is typed here. Each row of $TMP/pairs is <role> <verifier|group|subject|handed> <slot>, the slot `-` on a
-# verifier row and the whole entry on a group row. A subject or handed row's order hands its one slot, so there every
-# member of a group is the subject. FO32 AC3: a group row's order hands every member, each its own line of a.txt and the
-# first member last, so the entry's order and not the order's decides; and one more hands the first member as text alone.
+# ---- FO73 S2, over FO23 and FO32: one work order whose blocks `handoff.py facts` cut in the fixture, one call for every
+# `input:` slot a shipped role reads that an `--input` supplies, which `input:work-order` is not, and `input:code`. Under
+# the repository's own rendered index each role then reads its `input:code` range: a verifier's read runs unrecorded, any
+# other role's is refused. Each row of $TMP/pairs is one of three: `<slot> keyed -`, a slot the renderer keyed `blob:`;
+# `<role> verifier -` or `<role> other -`; and `<role> group <entry>`, a group entry of its `subject-reads`.
 SHIPPED="$(git -C "$HERE" rev-parse --show-toplevel)/.claude/roles.json"
 cp "$SHIPPED" "$R/.claude/roles.json"
+mkdir -p "$R/memory/builds/bFix"; printf 'MEMORY_ROOT=memory\n' > "$R/.memory-tree.conf"
 "$PY" -B -c '
-import json, sys
-sys.path.insert(0, sys.argv[1])
-import roles_lib as lib
+import json, subprocess, sys
+kit, repo, order = sys.argv[1:4]
+sys.path.insert(0, kit)
+import handoff, roles_lib as lib
 sys.stdout.reconfigure(newline="\n")
-roles = lib.load_roles(sys.argv[1])
-with open(sys.argv[2], encoding="utf-8") as fh:
+roles = lib.load_roles(kit)
+with open(repo + "/.claude/roles.json", encoding="utf-8") as fh:
     index = json.load(fh)["roles"]
+read = {lib.parse_read_key(e)[0] for name in index for e in roles[name]["keys"]["reads"].split(",")}
+argv = [sys.executable, "-B", kit + "/handoff.py", "facts", "--build", "bFix"]
+for name in handoff.INPUT_NAMES:
+    if name == handoff.CODE_INPUT or "input:" + name in read:
+        argv += ["--input", "%s=%s" % (name, "a.txt" if name in handoff.PATH_INPUTS else "a typed value")]
+facts = json.loads(subprocess.run(argv, cwd=repo, stdout=subprocess.PIPE, encoding="utf-8").stdout)
+with open(order, "w", encoding="utf-8", newline="\n") as fh:
+    for f in facts:
+        fh.write("### %(name)s\n\n<!-- gov:fact key=%(key)s class=%(class)s -->\n\n%(text)s\n\n" % f)
+for f in facts:
+    if f["key"].startswith("blob:"):
+        print(f["name"], "keyed -")
 for name, entry in index.items():
-    if entry["verifies"]:
-        print(name, "verifier -")
     for group in (e for e in entry["subject-reads"] if "|" in e):
         print(name, "group", group)
-    subjects = [slot for e in entry["subject-reads"] for slot in e.split("|")]
-    for slot in (lib.parse_read_key(e)[0] for e in roles[name]["keys"]["reads"].split(",")):
-        if slot.startswith("input:"):
-            print(name, "subject" if slot in subjects else "handed", slot)' \
-  "$(read_native_dir "$HERE")" "$RW/.claude/roles.json" > "$TMP/pairs" || : > "$TMP/pairs"
-ORDER=$(render_block @SLOT@ "$KEY")
-verifiers=0; handed=0; groups=0; unmet=" "; S_ROLE=""; S_SLOT=""
+    print(name, "verifier" if entry["verifies"] else "other", "-")' \
+  "$(read_native_dir "$HERE")" "$RW" "$SW/order" > "$TMP/pairs" || : > "$TMP/pairs"
+ORDER=""; [ ! -f "$TMP/order" ] || ORDER=$(<"$TMP/order")
+keyed=""; ran=0; refused=0; groups=0; S_ROLE=""
 while read -r -u 3 role kind slot; do
-  if [ "$kind" = verifier ]; then verifiers=$((verifiers+1)); unmet+="$role "; continue; fi
+  if [ "$kind" = keyed ]; then keyed+="$role "; continue; fi
   if [ "$kind" = group ]; then
+    # PLANTED, and no writer makes this state: `handoff.py` keys no `subject-reads` slot by lines, so these orders hold
+    # the group rule until a renderer does, which the FO73 `keyed` row reds on. FO32 AC3: the order hands every member,
+    # each its own line of a.txt and the first member last, so the entry's order and not the order's decides; and one
+    # more hands the first member as text alone.
     groups=$((groups+1)); body=""
     IFS='|' read -r -a members <<< "$slot"
     for i in "${!members[@]}"; do
@@ -346,37 +359,42 @@ while read -r -u 3 role kind slot; do
     check_call "FO32: $role is refused it too where ${members[0]} is handed as text" 2 refused "### ${members[i]}"$'\n'
     continue
   fi
-  write_order "$role" "${ORDER/@SLOT@/${slot#input:}}"
+  write_order "$role" "$ORDER"
   run_call "$role" Read "$READ23"
-  if [ "$kind" = subject ]; then
-    check_call "FO23: $role runs its read of its subject under $slot" 0 - -
-    [ "$RC" != 0 ] || unmet=${unmet/ $role / }
-    S_ROLE=$role; S_SLOT=$slot
+  if [ "$kind" = verifier ]; then
+    check_call "FO73: $role, a verifier, runs its read of the code its order hands" 0 - -
+    [ "$RC" != 0 ] || ran=$((ran+1))
+    S_ROLE=$role
   else
-    handed=$((handed+1))
-    check_call "FO23: $role is refused the range handed under $slot" 2 refused "### $slot"$'\n'
+    check_call "FO73: $role, which verifies nothing, is refused it" 2 refused '### input:code'$'\n'
+    [ "$RC" != 2 ] || refused=$((refused+1))
   fi
 done 3< "$TMP/pairs"
-# The arm's own floor, derived from the index: a verifier, a subject read that ran for each one, a refused slot, a group.
-if [ "$verifiers" -gt 0 ] && [ "$unmet" = " " ] && [ "$handed" -gt 0 ] && [ "$groups" -gt 0 ]; then pass=$((pass+1)); else
-  fail=$((fail+1)); echo "FAIL FO23: $verifiers verifiers planted, no subject read ran for '$unmet', $handed other slots and $groups groups planted"; fi
-# ---- FO23 AC3: an entry with no `subject-reads` exempts nothing, and is no hook failure. One that is no list of
-# ---- strings is a broken index, the loader's to name (TOOL-dFurnishedOrders-37 S35), so it is a recorded failure as
-# ---- AC5's are and the call is admitted below 2.1.295.
-write_order "$S_ROLE" "${ORDER/@SLOT@/${S_SLOT#input:}}"
-for shape in absent string mixed; do
+# ---- The one slot the renderer keys by lines. RED once a second one is, when the `subject-reads` half of the exemption
+# ---- has its producer and the planted group rows above give way to that renderer's own orders.
+if [ "$keyed" = 'input:code ' ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL FO73: the renderer keyed '$keyed' by lines, not input:code alone"; fi
+# The arm's own floor: a verifier that ran, a role that was refused, a `blob:` key on `input:code` and a group.
+if [ "$ran" -gt 0 ] && [ "$refused" -gt 0 ] && [[ $ORDER == *$'### input:code\n\n<!-- gov:fact key=blob:'* ]] && [ "$groups" -gt 0 ]; then pass=$((pass+1)); else
+  fail=$((fail+1)); echo "FAIL FO73: $ran verifiers ran, $refused roles were refused and $groups groups were planted, over the order '$ORDER'"; fi
+# ---- FO23 AC3: a verifier's entry with no `subject-reads` still reads its code again, and one whose `verifies` is
+# ---- emptied is refused it (FO73). A `subject-reads` that is no list of strings is a broken index, the loader's to
+# ---- name (TOOL-dFurnishedOrders-37 S35), so it is a recorded failure as AC5's are and the call is admitted below
+# ---- 2.1.295.
+write_order "$S_ROLE" "$ORDER"
+for shape in absent unverified string mixed; do
   node -e '
-const [from, to, role, slot, shape] = process.argv.slice(1)
+const [from, to, role, shape] = process.argv.slice(1)
 const fs = require("fs")
 const d = JSON.parse(fs.readFileSync(from, "utf8"))
-d.roles[role]["subject-reads"] = { absent: undefined, string: slot, mixed: [slot, 1] }[shape]
-fs.writeFileSync(to, JSON.stringify(d) + "\n")' "$SHIPPED" "$RW/.claude/roles.json" "$S_ROLE" "$S_SLOT" "$shape"
+if (shape === "unverified") d.roles[role].verifies = []
+else d.roles[role]["subject-reads"] = { absent: undefined, string: "input:diff", mixed: ["input:diff", 1] }[shape]
+fs.writeFileSync(to, JSON.stringify(d) + "\n")' "$SHIPPED" "$RW/.claude/roles.json" "$S_ROLE" "$shape"
   run_call "$S_ROLE" Read "$READ23"
-  if [ "$shape" = absent ]; then
-    check_call "FO23 AC3: $S_ROLE with its subject-reads $shape is refused its subject" 2 refused "### $S_SLOT"$'\n'
-  else
-    check_call "FO37 AC14: $S_ROLE with its subject-reads $shape is a broken index naming the key" 0 hook-failed "$S_ROLE's subject-reads is not a list of strings"
-  fi
+  case "$shape" in
+    absent) check_call "FO23 AC3: $S_ROLE with its subject-reads absent runs its read of the code" 0 - - ;;
+    unverified) check_call "FO73: $S_ROLE with its verifies emptied is refused the code" 2 refused '### input:code'$'\n' ;;
+    *) check_call "FO37 AC14: $S_ROLE with its subject-reads $shape is a broken index naming the key" 0 hook-failed "$S_ROLE's subject-reads is not a list of strings" ;;
+  esac
 done
 printf '%s\n' "$INDEX" > "$R/.claude/roles.json"
 
@@ -441,11 +459,11 @@ run_call gov-builder Read "$READ23"
 check_call "FO29 AC15: a tree with no hooks kit judges nothing and names it" 0 - 'answered-calls: no hooks kit'
 
 n=$((pass+fail))
-# FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count: one per typed check_call, the three FO23 AC3 shapes, AC8's
-# and the FO23 floor's. The FO23 pairs and FO32 groups are not in it: the index sets their count, and that floor row
-# holds them.
+# FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count: one per typed check_call, the four FO23 AC3 shapes, AC8's,
+# the FO73 `keyed` row's and the FO73 floor's. The FO73 roles and FO32 groups are not in it: the index sets their count,
+# and that floor row holds them.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=27
+FLOOR_ASSERTIONS=29
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

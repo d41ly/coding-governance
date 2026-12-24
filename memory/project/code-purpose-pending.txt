@@ -1923,6 +1923,7 @@ tools/lib/resolve-python.test.sh::check_rb_row	none	1	a052fc6b1c3de8f630a8aa83d1
 tools/lib/resolve-python.test.sh::mkfake	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lib/resolve-python.test.sh::ok	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lib/resolve-python.test.sh::read_kit_block	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/lib/resolve-python.test.sh::read_ll_registrations	none	1	e2fbdeffb2796e5eefc9a0b672a8e73a86bcc1b2	seeded
 tools/lib/resolve-python.test.sh::run_census	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lib/resolve-python.test.sh::run_down	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lib/resolve-python.test.sh::run_down_git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -2231,6 +2232,7 @@ tools/memory-tree/backlog.py::run_arms.measure_permutations	none	1	a052fc6b1c3de
 tools/memory-tree/backlog.py::run_arms.read_legacy	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/backlog.py::run_arms.read_mode	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/backlog.py::run_arms.read_rule	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/backlog.py::run_arms.run_render	none	1	e2fbdeffb2796e5eefc9a0b672a8e73a86bcc1b2	seeded
 tools/memory-tree/build_records.py::check_ask_plant.run_git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/build_records.py::check_door_header_plant.check_case	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/build_records.py::check_door_header_plant.read_header	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

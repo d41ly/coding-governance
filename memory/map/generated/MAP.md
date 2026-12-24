@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 202 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 204 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -428,6 +428,7 @@ Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `concurrency-is-not-a-budget.md` | baseline |
 | `concurrent-runs-are-announced-not-refused.md` | unattended-mandate |
 | `conf-value-interpolated-into-a-regex.md` | agent-cap |
+| `consumer-armed-against-a-stub-of-its-producer.md` | roles |
 | `containment-tested-one-way.md` | unattended |
 | `content-key-omits-a-supplied-input.md` | row-grammar |
 | `core-depends-on-an-optional-part.md` | build-method |
@@ -517,6 +518,7 @@ Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `predicate-bounded-by-its-own-count.md` | run-gates-turnstile |
 | `predicate-designed-without-a-run-over-the-tree.md` | build-method |
 | `prefix-allowance-guard-speaks-one-shell.md` | runtime |
+| `printed-command-fails-as-spelled.md` | roles |
 | `process-creation-is-the-suite-cost.md` | unattended |
 | `ratchet-migration-ignores-how-each-source-grows.md` | build-method |
 | `rate-quoted-without-its-denominator.md` | build-method |

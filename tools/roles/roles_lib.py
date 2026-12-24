@@ -41,6 +41,7 @@ import json
 import os
 import pathlib
 import re
+import shlex
 import signal
 import subprocess
 import tempfile
@@ -1234,6 +1235,13 @@ ATTENDANCE_KEY, ASK_LIVE, ATTENDANCE_BOUND = "attendance", "ask-live", 120
 #: TOOL-dFurnishedOrders-28 S3: the bound in seconds on the turn read. PINNED 2026-12-23 by its spec's fork F2, and
 #: revisited by the hung read of arm 41 of `adopt-roles.test.sh`.
 TURNS_BOUND = 10
+#: A machine path or a remote's address inside a cause `derive_attended` writes into a committed record, each masked
+#: whole (TOOL-dFurnishedOrders-73 S13). A rooted path, opened by a drive, a slash or two backslashes, runs over its
+#: spaces to the next comma, semicolon or quote, or a colon no slash follows, and stops before ` and ` where another
+#: rooted path opens. It errs toward masking: words after an unquoted path with no mark between go with it.
+CAUSE_PATH_RE = re.compile(
+    r"\S*@\S*|(?:\S*:[\\/]|(?<![\w\\.])\\\\+(?=\w)|(?<![\w.])/(?=\S))\S*"
+    r"(?:(?<![,;:'\"`)])(?: (?!and (?:[A-Za-z]:)?[\\/])(?:[^,;:'\"`]|:(?=[\\/]))*))?")
 
 
 def derive_attended(root, session=None, build=None, since=None, transcripts=None):
@@ -1279,7 +1287,7 @@ def derive_attended(root, session=None, build=None, since=None, transcripts=None
         return out
 
     def render_cause(exc):   # a caller writes the source into a committed record: no remote URL or machine path in it
-        return re.sub(r"\S*(?:@|:[\\/])\S*|(?<![\w.])/\S+", "<path>", " ".join(str(exc).split()))
+        return CAUSE_PATH_RE.sub("<path>", " ".join(str(exc).split()))
 
     causes = []   # why the posture, then the turns, could not be read
     try:
@@ -3051,9 +3059,16 @@ def render_slot(point, state, body=""):
     return "%s\n\n%s" % (line, body) if state == "filled" else line
 
 
+def render_script_path(root, script):
+    """`script`'s path as a command run from `root` spells it (TOOL-dFurnishedOrders-73 S7): relative to `root` where it
+    sits inside it, absolute otherwise, with `/` separators and quoted for a POSIX shell where it needs it."""
+    root = pathlib.Path(root)
+    return shlex.quote((script.relative_to(root) if root in script.parents else script).as_posix())
+
+
 def derive_slot_cut(rows, cap, rest, tail=()):
-    """`rows`, one text line each, as one text of at most `cap` UTF-8 bytes (TOOL-dFurnishedOrders-11 S5): whole rows
-    kept in order, then, where any is left out, the line `… <n> row(s) past <cap> B: <rest>`, `rest` saying where the
+    """`rows`, one text per row, which may span several lines, as one text of at most `cap` UTF-8 bytes
+    (TOOL-dFurnishedOrders-11 S5): whole rows kept in order, then, where any is left out, the line `… <n> row(s) past <cap> B: <rest>`, `rest` saying where the
     remaining rows are read, then the lines of `tail`, which are never cut. RolesError where the cut line and `tail`
     alone pass `cap`, so no caller's text passes it without a word."""
     rows, tail = list(rows), list(tail)
@@ -3191,9 +3206,9 @@ def render_memory_slot(reads):
 
 
 def render_code_notes_slot(rows, rest):
-    """The `### code-notes` slot (TOOL-dFurnishedOrders-11 S2): `rows`, one line per note, cut at CODE_NOTES_BYTES with
-    `rest` naming where the others are read; `searched-empty` for no row, and `not-installed` for None, `rest` then
-    why its source did not answer (TOOL-dFurnishedOrders-29 S24), empty where it has none."""
+    """The `### code-notes` slot (TOOL-dFurnishedOrders-11 S2): `rows`, one text per note, which may span several
+    lines, cut at CODE_NOTES_BYTES with `rest` naming where the others are read; `searched-empty` for no row, and
+    `not-installed` for None, `rest` then why its source did not answer (TOOL-dFurnishedOrders-29 S24), empty where it has none."""
     if rows is None:
         return render_slot("code-notes", "not-installed", rest or "no code-notes source; the tag's bundle fills this slot")
     return render_slot("code-notes", "filled" if rows else "searched-empty", derive_slot_cut(rows, CODE_NOTES_BYTES, rest))
@@ -3263,8 +3278,8 @@ def render_legacy_slot(root, seed, notes=None):
         return render_slot("legacy", "not-seeded" if unseeded else "searched-empty", ",".join(unseeded))
     cap = read_slot_setting("retrofit.slot-bytes", root, 1024, notes)
     rows = [" · ".join([path] + ["%s %d" % c for c in held[path].items()]) for path in sorted(held)]
-    rest = "the rest in %s" % (homes[0] if len(homes) == 1 else "each population's ledger, `legacy_ledger.py read "
-                               "<population>`")
+    rest = "the rest in %s" % (homes[0] if len(homes) == 1 else "each population's ledger, `python %s read "
+                               "<population>`" % render_script_path(root, script))
     tail = [render_slot_names(lead, names, cap // 4) for lead, names in
             (("not seeded", unseeded), ("not read whole", [u[0] for u in unread])) if names]
     return render_slot("legacy", "filled", derive_slot_cut(rows, cap, rest, tail))
@@ -3373,8 +3388,9 @@ def render_code_slot(root, role, read_seed, roles, notes=None):
     The playbook kit's `code_record.py neighbourhood` prints the rows around the definitions of the seed's files HEAD
     tracks; a seed path HEAD does not hold yet has no definition, and a seed of nothing else reads `searched-empty`, as
     does a seed the reader prints no row for. Rows are handed in CODE_RELATIONS' order, whole, within `memory.code-budget`,
-    a `<n>k` of n times 1,024 bytes, the cut line naming the query that lists the rest. A line outside CODE_ROW_RE, a body
-    line among them, is never handed, and the last line counts them. No reader reads `not-installed`, its places looked
+    a `<n>k` of n times 1,024 bytes, the cut line giving the command, run from `root`, that lists the rest,
+    its paths quoted and those it leaves out counted after it. A line outside CODE_ROW_RE, a body line among them, is
+    never handed, and the last line counts them. No reader reads `not-installed`, its places looked
     in `notes`; so do a git or a reader that did not answer, each naming why, and one that printed no row of the
     grammar. WHAT THIS DOES NOT
     CHECK: that a row in the grammar is true."""
@@ -3406,10 +3422,12 @@ def render_code_slot(root, role, read_seed, roles, notes=None):
         return render_slot("code", "not-installed", "code_record.py printed %d line(s), none a row of its grammar" % len(lines))
     rows.sort(key=lambda ln: CODE_RELATIONS.index(ln.split(" · ")[-1].split(" ")[0]))
     cap = int(read_slot_setting("memory.code-budget", root, "16k", notes).rstrip("k")) * 1024
-    shown = list(held)
+    shown = [shlex.quote(f) for f in held]
     while len(shown) > 1 and len(" ".join(shown).encode("utf-8")) > cap // 4:   # so the cut line is itself bounded
         shown.pop()
-    rest = "python code_record.py neighbourhood %s%s" % (" ".join(shown), " …" if len(shown) < len(held) else "")
+    rest = "python %s neighbourhood %s" % (render_script_path(root, script), " ".join(shown))
+    if len(shown) < len(held):
+        rest += " (and %d more seed path(s))" % (len(held) - len(shown))
     dropped = len(lines) - len(rows)
     tail = ["%d row(s) not handed: outside the row grammar, a range and a name" % dropped] if dropped else []
     return render_slot("code", "filled", derive_slot_cut(rows, cap, rest, tail))
@@ -3955,49 +3973,8 @@ def parse_blob_key(key):
     return dict(m.groupdict(), key=key, lo=int(m.group("lo")), hi=int(m.group("hi"))) if m else None
 
 
-def read_excerpt(root, path, lo, hi):
-    """`(key, text)` of lines `lo` to `hi` of the repo-relative file `path` under `root` (TOOL-dFurnishedOrders-14 S1),
-    1-based and inclusive, CRLF folded to LF, `key` `derive_fact_key`'s. A whole file is `1-<N>`; an anchor is resolved
-    to its lines by the caller. RolesError naming a path that is no UTF-8 file inside the repository, or a range that
-    opens below line 1, runs backwards or passes the last line."""
-    rel = pathlib.PurePosixPath(str(path).replace("\\", "/"))
-    base = pathlib.Path(root).absolute()
-    file = base / rel
-    if ".." in rel.parts or base not in file.parents or not file.is_file():
-        raise RolesError("the excerpt %s:%s-%s — the path names no file inside the repository" % (path, lo, hi))
-    raw = file.read_bytes().replace(b"\r\n", b"\n")
-    try:
-        lines = re.findall(r"[^\n]*\n|[^\n]+", raw.decode("utf-8"))
-    except UnicodeDecodeError as e:
-        raise RolesError("the excerpt %s:%s-%s — the file does not read as UTF-8: %s" % (rel, lo, hi, e))
-    if not 1 <= lo <= hi <= len(lines):
-        raise RolesError("the excerpt %s:%s-%s — the range is not within lines 1-%d of the file" % (rel, lo, hi, len(lines)))
-    return derive_fact_key("blob", rel.as_posix(), raw, (lo, hi)), "".join(lines[lo - 1:hi])
-
-
-def read_handed_ranges(text):
-    """The file ranges a rendered work order hands (TOOL-dFurnishedOrders-14 S4), in order: `parse_blob_key`'s dict of
-    each unfenced fact line keyed `blob:`, with `block` the nearest `### ` heading above it and `section` the nearest
-    `## ` one, None where there is none. A `blob:` fact classed `claimed` is left out: `derive_fact_class` gives a
-    `blob:` key no such class, so the line is a carried repair's (S6), which hands a finding and not the lines its key
-    names. `answered-calls.js`'s `readHandedRanges` is the same reader."""
-    out, block, section = [], None, None
-    for _n, line in read_unfenced_lines(str(text).replace("\r", "")):
-        if line is None:
-            continue
-        if line.startswith("### "):
-            block = line[4:].strip()
-        elif line.startswith("## "):
-            section = line[3:].strip()
-        m = FACT_RE.match(line)
-        at = parse_blob_key(m.group("key")) if m and m.group("class") != "claimed" else None
-        if at:
-            out.append(dict(at, block=block, section=section))
-    return out
-
-
 def check_answered_range(handed, path, blob12, lo, hi):
-    """The first entry of `handed`, `read_handed_ranges`' or `parse_blob_key`'s, that answers a read of lines `lo` to
+    """The first entry of `handed`, dicts of `parse_blob_key`'s shape, that answers a read of lines `lo` to
     `hi` of `path` at the blob `blob12` (TOOL-dFurnishedOrders-14 S5), else None: the same path, the same blob and the
     whole read inside its lines. A read that only partly overlaps it, or whose file moved, is not answered.
     `answered-calls.js`'s `checkAnsweredRange` is the same matcher, held to this one by one case table."""

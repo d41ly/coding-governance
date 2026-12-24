@@ -96,7 +96,8 @@ later key is one row there. Each row's `shape` is one of this closed table (TOOL
   `none` beside a class and a class named twice. A role file of your own that lacks it is an R2 defect on
   update; `core.py new role` writes `none`. The role index lists it, an empty list for `none`.
 - `subject-reads` names the slots a verifier re-checks: the `input:` slots its subject arrives in, comma-separated,
-  each one its `reads` lists, or `none` (TOOL-dFurnishedOrders-22). They are the only reads the answered-calls hook
+  each one its `reads` lists, or `none` (TOOL-dFurnishedOrders-22). With `input:code`, which every verifier may read
+  again and which this key never lists, they are the only reads the answered-calls hook
   never refuses it, so a slot holding its criterion stays off the list: the tester's `input:spec` is one. Write an
   entry as `input:diff`, the spelling of a work order's heading, never `field.input.diff`. R3 refuses an entry that
   is no such key, that `reads` lacks or that is named twice, `none` on a verifier, and a slot on a role that
@@ -194,9 +195,13 @@ answered: a read whose every line sits inside a handed `blob:` range at the blob
 method document while the task's `### Method slices` block holds one of its slices in full; and one of four read-only git
 commands, `rev-parse`, `branch --show-current`, `merge-base` and `ls-files`, whose handed `cmd:` value still holds when
 the hook runs it again. A read of a range handed under a `### <slot>` heading the role's `subject-reads` lists is a
-verifier's own subject and runs, unrecorded; a role index entry with no such list exempts nothing
-(TOOL-dFurnishedOrders-23). Of a group entry only the first slot with a heading in the work order is the subject, and a
-read under another member's heading is judged as any other (TOOL-dFurnishedOrders-32).
+verifier's own subject and runs, unrecorded; a role index entry with no such list exempts no slot by that
+key (TOOL-dFurnishedOrders-23). Of a group entry only the first slot with a heading in the work order is the subject, and a
+read under another member's heading is judged as any other (TOOL-dFurnishedOrders-32). A range handed under
+`### input:code` is a subject of every role whose `verifies` names a class, with nothing to declare; a role that verifies
+nothing is refused it (TOOL-dFurnishedOrders-73). That slot is the only one an order keys by lines today: no renderer
+keys a `subject-reads` slot so, and that half of the exemption waits for one that does, as the method slice and the git
+command wait for theirs.
 
 The policy key `roles.answered-calls` decides an answered call, as the landed revision sets it: `refuse`, the default,
 refuses it naming the block and the key; `warn` runs it with one stderr line, which the runtime kit's dispatcher does not
@@ -299,13 +304,12 @@ order the inputs were given, each `text` inside its handed fence, refusing as `r
 holding whitespace refuses, since `FACT_RE` could not read its key back. What it does not check: that
 a fact is true, only where it was cut from; a `cmd:` key is never re-run.
 
-**The excerpt cut and what it answers** (TOOL-dFurnishedOrders-14). `roles_lib.read_excerpt(root, path, lo, hi)`
-cuts lines `lo` to `hi` of a file, 1-based and inclusive, CRLF folded, under the key
-`blob:<path>@<blob12>:<lo>-<hi>`; a whole file is `1-<n>`, an anchor is resolved to its lines by the caller, and a
-range outside the file refuses. `roles_lib.read_handed_ranges` reads those keys back off a rendered work order, and
+**The handed range and what it answers** (TOOL-dFurnishedOrders-14). A file's text is handed under the key
+`blob:<path>@<blob12>:<lo>-<hi>`, its lines 1-based and inclusive, CRLF folded; a whole file is `1-<n>`. The hook's
+`readHandedRanges` in `answered-calls.js` reads those keys back off a rendered work order, and
 `roles_lib.check_answered_range` says whether a read is answered by one: the same path, the same blob and the
 whole read inside its lines, so a partial overlap and a moved file are not. `answered-calls.js` holds the
-JavaScript copies of both, and `deriveCallRead`, the range a `Read`, a `Grep` in content mode over one file or a
+JavaScript copy of that matcher, and `deriveCallRead`, the range a `Read`, a `Grep` in content mode over one file or a
 one-command `Bash` reader makes, the last from the hooks kit's `SHELL_READERS`. The same file is the hook that
 judges a call by them, described under "The answered-call hook".
 
@@ -521,7 +525,9 @@ paths, the loop kit's `loop_lib.py seed`, and asks the memory-tree kit's `legacy
 `registrations --json` and each seeded population's rows, one line per path, within `retrofit.slot-bytes`. It reads
 `not-seeded` where a population has no armed ledger and no row is held, so an unarmed check never reads as clean, and
 `not-installed` where a read failed and no row is held. `roles_lib.derive_slot_cut` makes every cut: whole rows in order,
-then one line saying how many are left out and where they are read. `handoff.read_house_index_slot` follows
+then one line saying how many are left out and where they are read. A command on such a line, or handed in place of a
+text, names its script by `roles_lib.render_script_path`, so it runs as printed from the repository root; the legacy
+line's `<population>` is yours to fill (TOOL-dFurnishedOrders-73). `handoff.read_house_index_slot` follows
 `roles.orientation.house-index`: `handed` runs the codebase-map kit's `house_index.py` under `HOUSE_INDEX_BOUND_S` and
 carries its output in a handed fence, so its headings are content; `pointer` writes the command; `off` writes nothing.
 Give a caller of the scout's render a timeout above that bound. Both keys are read by `roles_lib.read_slot_setting`, which
@@ -546,7 +552,8 @@ set `memory.code-roles` names. `roles_lib.render_code_slot` takes `handoff.read_
 and hands the rows the playbook kit's `code_record.py neighbourhood` prints for them, each one of `CODE_ROW_RE`:
 `<path>:<line>-<end> · <kind> <name> · def`, the same closing `caller`, `callee` or `test` and the seed's definition, or
 `<path> · sibling`, in `CODE_RELATIONS`' order. A line outside that grammar, a body line among them, is never handed and is
-counted on the last line. `memory.code-budget`, `<n>k` of 1,024 bytes a `k`, caps the body through `derive_slot_cut`; the
+counted on the last line. `memory.code-budget`, `<n>k` of 1,024 bytes a `k`, caps the body through `derive_slot_cut`, whose
+line gives the `neighbourhood` command over the seed paths it has room for and counts the rest after it; the
 load-set check reads the same key at 1,000 a `k` for the text `--input code=` hands, which is another block. No item, an
 unarmed seed, a git or a reader that did not answer, each named, or no reader reads `not-installed`; a seed with no row, or one HEAD holds nothing of, reads
 `searched-empty`. `gov-prompt-writer` is in no set: `render --for <role>` carries that role's `### map` and `### code` inside

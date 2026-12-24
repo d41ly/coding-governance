@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-73 — a verifier may re-read the code it was handed, a slot's cut line prints a command that runs, two leg guards cover what their suites read, and the closing review's test, price and record gaps close
 
-**Status:** INPROGRESS · rev-1 · 2026-12-24 · node a · Tier-2 · base 5a2644f0 · streams tooling · order 34
+**Status:** CLOSED · rev-1 · 2026-12-24 · node a · Tier-2 · base 5a2644f0 · streams tooling · order 34
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -8,6 +8,13 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-dFurnishedOrders-73-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-1-acceptance-ledger.md) | journal | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-880.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-880.md) | deviation | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-881.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-881.md) | deviation | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-882.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-882.md) | deviation | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-883.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-883.md) | deviation | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-884.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-884.md) | deviation | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-73-widen-67.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-73-widen-67.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dFurnishedOrders-72-promoted-fixes.md](../prompts/2026-12-24-prompt-TOOL-dFurnishedOrders-72-promoted-fixes.md) | research | TOOL-dFurnishedOrders-72 |
 
 <!-- /gen:spec-records -->

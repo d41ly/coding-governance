@@ -211,7 +211,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +5 for arm 75 (TOOL-dFurnishedOrders-39).
 # +2 for arm 41's bytes and holder cases, +1 for arm 57's doubled case and +5 for arm 76 (TOOL-dFurnishedOrders-42).
 # +1 for arm 75's interrupt case (TOOL-dFurnishedOrders-46).
-FLOOR_ASSERTIONS=436
+# +1 for arm 70's command case, +1 for arm 68's twohomes case and -1 for arm 65's excerpt case (TOOL-dFurnishedOrders-73).
+FLOOR_ASSERTIONS=437
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -2606,6 +2607,9 @@ check_arm "arm 40 AC2 the orienter's typed question planting an anchor the order
 # ----             it, the source naming the cause. A stub that answers after the turn read's landed bound, inside the
 # ----             posture's, is the value in force. Its failing case, owed at the close over the suite: `if not printed:`
 # ----             read as `if False:` in `roles_lib.py`, under which the silent verb is no cause and causes prints 0
+# ----             TOOL-dFurnishedOrders-73 AC11 adds two causes that hold a machine path, a UNC one and one with a
+# ----             space in it, each masked whole. Their failing case, owed at the close over the suite: the mask before
+# ----             that unit, which took a word at a time, under which causes prints 0
 # ----   bytes     TOOL-dFurnishedOrders-42 AC9: a cause outside ASCII a stub `lifecycle.py` prints reaches the source
 # ----             unchanged, with neither encoding variable in this process. Its failing case, owed at the close over the
 # ----             suite: the `PYTHONIOENCODING` entry cut from `run_slot_reader`, under which it prints 0 on a host whose
@@ -2766,6 +2770,9 @@ roles_lib.ATTENDANCE_BOUND = bound
 python, sys.executable = sys.executable, str(fx / "absent")
 got += posed("lifecycle.py did not run:")
 sys.executable = python
+for cause, masked in ((r"cannot open \\srv\share\x.json", "cannot open <path>"), ("C:/Users/A B/x.json: is not JSON", "<path>: is not JSON")):
+    life.write_text(stub + "print(%r, file=sys.stderr)\nsys.exit(2)\n" % cause, encoding="utf-8")
+    got += posed("lifecycle.py: " + masked)
 def refuse(*_a, **_k):
     raise roles_lib.RolesError("attendance — the policy reader refused: stub")
 kept, roles_lib.read_policy_setting = roles_lib.read_policy_setting, refuse
@@ -4828,13 +4835,11 @@ check_arm "arm 64 AC4 return goes back to the producing item, and to the driver 
 check_arm "arm 64 AC4 ask goes to the owner" "$([[ $A64 == *'owner 1'* ]] && echo 1 || echo 0)"
 [ "$A64" = $'parsed 1\nreturned 1\ndefault 1\nrefused 1\nrows 1\nasked 1\nreturns 1\ndriver 1\nowner 1' ] || printf '    %s\n' "${A64//$'\n'/$'\n'    }"
 
-# ---- arm 65 (TOOL-dFurnishedOrders-14 AC1 to AC5): the excerpt cut, the read a call makes, the ranges a work order
+# ---- arm 65 (TOOL-dFurnishedOrders-14 AC2 to AC5): the read a call makes, the ranges a work order
 # ---- hands, the matcher in both its copies and the repair's carry, over a scaffolded fixture holding the whole memory-tree kit and an
 # ---- open repair ask in a producing build tProd. The slice prints `<case> <0|1>`:
-# ----   excerpt     lines 2 to 3 of a CRLF file come back with LF endings, keyed by the blob `git hash-object` gives
-# ----               the LF copy, and a range below line 1, past the last line or running backwards raises naming it
 # ----   calls       the range `deriveCallRead` gives each of a list of `Read`, `Grep` and `Bash` payloads, or none
-# ----   ranges      the library's `read_handed_ranges` and `answered-calls.js`'s `readHandedRanges` read one planted order alike: its two
+# ----   ranges      `answered-calls.js`'s `readHandedRanges` reads one planted order as the entries spelled here: its two
 # ----               `blob:` facts with their block and section, never a fenced one, a `record:` one or a carried one
 # ----   table       one table of reads answers alike through `check_answered_range` and `checkAnsweredRange`, as written
 # ----   carried     a repair of the spec's `record:` key is handed as a `### repair:<ask id>` block right after
@@ -4844,10 +4849,10 @@ check_arm "arm 64 AC4 ask goes to the owner" "$([[ $A64 == *'owner 1'* ]] && ech
 # ----   closed      an ask a live spec picked up is still carried, and a CLOSED one is not
 # ----   placed      a repair of a whole `input:code` excerpt stands in its place, and one of two lines of it beside it
 # ----   unread      with no `gen_build_index.py` nothing is carried and one note says why, exit 0
-# ---- The failing case, owed at the close: `check_answered_range` answering a partial overlap, under which table prints
-# ---- 0. WHAT IT DOES NOT CHECK: that the role obeys a carried repair, or a real spawn of the order.
+# ---- The failing cases, owed at the close: `check_answered_range` answering a partial overlap, under which table prints
+# ---- 0, and `readHandedRanges` giving a fact a line it does not name, under which ranges does. WHAT IT DOES NOT CHECK: that the role obeys a carried repair, or a real spawn of the order.
 if [ -z "$HK" ] || ! command -v node >/dev/null 2>&1; then
-  echo "SKIP arm 65 — no hooks kit holding scratch-guard.js was found from $KREL, or no node on PATH"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-9))
+  echo "SKIP arm 65 — no hooks kit holding scratch-guard.js was found from $KREL, or no node on PATH"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-8))
 else
 build_fixture; _rc65=$?
 _mt=memory-tree; [[ $FXK == */* ]] && _mt=${FXK%/*}/memory-tree
@@ -4877,14 +4882,6 @@ def write(rel, text):
 write("five.txt", "one\r\ntwo\r\nthree\r\nfour\r\nfive\r\n")
 write("five-lf.txt", "one\ntwo\nthree\nfour\nfive\n")
 blob = run("git", "hash-object", "--no-filters", "five-lf.txt")[1][:12]
-got = [lib.read_excerpt(fx, "five.txt", 2, 3)]
-for lo, hi in ((0, 3), (3, 99), (3, 2)):
-    try:
-        got.append(lib.read_excerpt(fx, "five.txt", lo, hi))
-    except lib.RolesError as e:
-        got.append("%d-%d" % (lo, hi) in str(e))
-say("excerpt", got == [("blob:five.txt@%s:2-3" % blob, "two\nthree\n"), True, True, True], got)
-
 write("sub/x.txt", "x\n")
 calls = [("Read", dict(file_path=str(fx / "five.txt"), offset=2, limit=3), "five.txt 2-4"), ("Read", dict(file_path=str(fx / "five.txt")), "five.txt 1-5"),
          ("Read", dict(file_path=str(fx.parent / "none.txt")), None), ("Read", dict(file_path=str(fx / "sub")), None),
@@ -4901,9 +4898,9 @@ order = ("## Role\n\n### x\n\n## Task\n\n### input:spec\n\n" + fact("blob:a.py@%
          + fact("blob:quoted.py@%s:1-2" % b, "witnessed") + "```\n\n" + fact("blob:b.py@%s:1-5" % b, "witnessed")
          + "\n### input:prompt\n\n" + fact("record:c.md@" + b, "claimed") + "\n### repair:TOOL-x-1\n\n"
          + fact("blob:d.py@%s:1-5" % b, "claimed"))
-ours, theirs = lib.read_handed_ranges(order), ask_node("answered-calls.js", "M.readHandedRanges(g)", order)
-say("ranges", ours == theirs and [(h["path"], h["lo"], h["hi"], h["block"], h["section"]) for h in ours]
-    == [("a.py", 10, 20, "input:spec", "Task"), ("b.py", 1, 5, "input:spec", "Task")], (ours, theirs))
+got = ask_node("answered-calls.js", "M.readHandedRanges(g)", order)
+say("ranges", got == [dict(key="blob:%s@%s:%d-%d" % (rel, b, lo, hi), path=rel, blob12=b, lo=lo, hi=hi, block="input:spec", section="Task")
+                      for rel, lo, hi in (("a.py", 10, 20), ("b.py", 1, 5))], got)
 
 H = [dict(key=k, path=p, blob12=s, lo=lo, hi=hi) for k, p, s, lo, hi in
      (("k1", "a.py", b, 10, 20), ("k2", "a.py", b, 1, 40), ("k3", "b.py", b, 1, 5))]
@@ -4977,11 +4974,9 @@ asks_verb.unlink()
 rc, text, err = render()
 say("unread", rc == 0 and "repair:" not in text and err.count("note — repairs unread: ") == 1, (rc, text, err))
 ' "$FX" "$FX/$FXK" "$MR" "$HERE" 2>&1); A65=${A65//$'\r'/}
-check_arm "arm 65 AC1 an excerpt is cut with LF endings under the blob of the LF copy, and a range outside the file refuses" \
-   "$([ "$_rc65" = 0 ] && [[ $A65 == *'excerpt 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 65 AC2 a call is read as the file range it makes, and one the scan cannot range as none" \
-   "$([[ $A65 == *'calls 1'* ]] && echo 1 || echo 0)"
-check_arm "arm 65 AC3 both readers find the two blob facts of one work order, with their block and section" \
+   "$([ "$_rc65" = 0 ] && [[ $A65 == *'calls 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 65 AC3 the hook's reader finds the two blob facts of one work order, with their block and section" \
    "$([[ $A65 == *'ranges 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 65 AC4 one case table answers alike through both matchers, a partial overlap never" \
    "$([[ $A65 == *'table 1'* ]] && echo 1 || echo 0)"
@@ -4995,7 +4990,7 @@ check_arm "arm 65 S6 an excerpt repaired whole is replaced, and one repaired in 
    "$([[ $A65 == *'placed 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 65 S6 an ask verb that does not answer carries nothing and leaves one note" \
    "$([[ $A65 == *'unread 1'* ]] && echo 1 || echo 0)"
-[ "$A65" = $'excerpt 1\ncalls 1\nranges 1\ntable 1\ncarried 1\nstale 1\nclosed 1\nplaced 1\nunread 1' ] || printf '    %s\n' "${A65//$'\n'/$'\n'    }"
+[ "$A65" = $'calls 1\nranges 1\ntable 1\ncarried 1\nstale 1\nclosed 1\nplaced 1\nunread 1' ] || printf '    %s\n' "${A65//$'\n'/$'\n'    }"
 fi
 
 # ---- arm 66 (TOOL-dFurnishedOrders-9 AC4 AC5): the `## Items` block of each agent type, over a fresh fixture whose
@@ -5123,6 +5118,8 @@ check_arm "arm 67 AC4 with no answered-call record no answered row is written an
 # ----   legacy    a builder's order reads not-installed, not-seeded naming the population, searched-empty, and filled with
 # ----             the rows under the seed alone, an unseeded population named last; a read that fails is no clean answer
 # ----   unarmed   a seed that prints an `unarmed` line is not-installed with that line
+# ----   twohomes  rows of two populations past the budget end in a line that gives the ledger reader's own path to read
+# ----             each with (TOOL-dFurnishedOrders-73 AC7)
 # ----   fallback  with no policy kit the legacy body is within 1024 bytes, the index is handed, and a note names each key
 # ----   budget    each value of `retrofit.slot-bytes` holds the body within it, a larger value holds more, the cut line
 # ----             names it
@@ -5131,7 +5128,8 @@ check_arm "arm 67 AC4 with no answered-call record no answered row is written an
 # ----   failed    no program, a refusal, an empty output and a run past its bound each read not-installed with that reason
 # ---- The failing cases, seen by the pass that wrote this over its own probe and owed at the close over the suite: the
 # ---- state `searched-empty` given where a population is unseeded prints legacy 0, and `read_house_index_slot` without
-# ---- its `off` branch prints index 0. WHAT IT DOES NOT CHECK: the real ledgers, the real index or the driver's seed.
+# ---- its `off` branch prints index 0. Owed at the close too: the ledger's bare name put back in `render_legacy_slot`,
+# ---- under which twohomes prints 0. WHAT IT DOES NOT CHECK: the real ledgers, the real index or the driver's seed.
 build_fixture; _rc68=$?
 A68=$("$PY" -B -c 'import json, os, pathlib, re, subprocess, sys
 fx, kit = (pathlib.Path(p).resolve() for p in sys.argv[1:3])
@@ -5221,6 +5219,8 @@ got = legacy()[0]
 say("unarmed", got == "slot legacy · not-installed: unarmed — write-set: the spec lists no path", got)
 put(loop_home / "seed.txt", "src\n")
 many = dict(one=[["src/a_file_with_a_long_name_%02d.py" % n, "x", 1] for n in range(30)])
+got = legacy(dict(many, two=many["one"]))[0]
+say("twohomes", got.endswith("s ledger, `python %s read <population>`" % ledger.relative_to(fx).as_posix()), got)
 bare, err = legacy(many)
 note = "retrofit.slot-bytes unread: no policy kit; the slot takes 1024"
 fell = [bare, err]
@@ -5286,6 +5286,8 @@ check_arm "arm 68 AC3 the legacy slot's states keep an unseeded, an unread and a
    "$([[ $A68 == *'legacy 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 68 AC3 an unarmed seed is the legacy slot's not-installed reason" \
    "$([[ $A68 == *'unarmed 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 68 FO73 AC7 a cut legacy slot of two populations names the ledger reader by its path" \
+   "$([[ $A68 == *'twohomes 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 68 AC4 with no policy kit each slot takes its default and a note names the key" \
    "$([[ $A68 == *'fallback 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 68 AC4 the legacy slot's body stays within each value of retrofit.slot-bytes and its cut line names it" \
@@ -5294,12 +5296,13 @@ check_arm "arm 68 AC5 the scout is handed the index first, its command, or nothi
    "$([[ $A68 == *'index 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 68 AC5 an absent, refusing, silent or hung index program is not-installed with its reason" \
    "$([[ $A68 == *'failed 1'* ]] && echo 1 || echo 0)"
-[ "$A68" = $'memory 1\nlegacy 1\nunarmed 1\nfallback 1\nbudget 1\nindex 1\nfailed 1' ] || printf '    %s\n' "${A68//$'\n'/$'\n'    }"
+[ "$A68" = $'memory 1\nlegacy 1\nunarmed 1\ntwohomes 1\nfallback 1\nbudget 1\nindex 1\nfailed 1' ] || printf '    %s\n' "${A68//$'\n'/$'\n'    }"
 
 # ---- arm 69 (TOOL-dFurnishedOrders-12 AC1 to AC5): the `### map` slot of a work order, over a scaffolded fixture whose
 # ---- loop definition, namespace registry, policy and map renderer are planted as each case needs them, the item's row read
 # ---- through the loop kit's `declaration` verb. The slice prints `<case> <0|1>`:
-# ----   sets      each role-set value's slots over the kit's role files; an unknown value refuses by name, and a missing
+# ----   sets      each role-set value's slots over the kit's role files, `acts-as` read above a file's closing `---`
+# ----             alone, so a role text that spells the key line is no such role; an unknown value refuses by name, and a missing
 # ----             slot is left out with one line naming it, once over two reads (TOOL-dFurnishedOrders-29 AC18)
 # ----   fallback  with no policy kit the spec writer gets the slot and the builder none, and a note names each key read
 # ----   roles     `structural-roles`, `every-role` and `owner-only` give the slot to the roles each names
@@ -5374,13 +5377,14 @@ def refuse(*args):
         return str(e)
 
 roles = lib.load_roles(kit)
+front = lambda r: r["path"].read_text(encoding="utf-8").split("\n---\n", 1)[0] + "\n"
 less = {s: r for s, r in roles.items() if s != "gov-planner"}
 got = {v: set(lib.derive_role_set(v, roles)) for v in ("structural-roles", "working-roles", "every-role", "owner-only")}
 said, notes = refuse("some-roles", roles), []
 short = [set(lib.derive_role_set("structural-roles", less, notes)) for _ in range(2)]
 say("sets", got["structural-roles"] == {"gov-orienter", "gov-planner", "gov-architect", "gov-spec-writer", "gov-reviewer", "gov-researcher"}
     and got["working-roles"] == {"gov-spec-writer", "gov-builder", "gov-tester", "gov-researcher", "gov-architect", "gov-reviewer"}
-    and got["every-role"] == {s for s, r in roles.items() if "\nacts-as: item\n" in r["path"].read_text(encoding="utf-8")}
+    and got["every-role"] == {s for s, r in roles.items() if "\nacts-as: item\n" in front(r)}
     and "gov-prompt-writer" not in got["every-role"] and not got["owner-only"] and got["every-role"] > got["working-roles"]
     and not said.startswith("answered") and "some-roles" in said and short == [got["structural-roles"] - {"gov-planner"}] * 2
     and len(notes) == 1 and "gov-planner" in notes[0], (got, said, short, notes))
@@ -5476,13 +5480,18 @@ check_arm "arm 69 FO29 AC18 a lost member of a role set refuses no order, and re
 # ----   rows      rows printed out of order are handed as def, caller, callee, test, sibling, a body line is dropped and
 # ----             counted on the last line, and a seed path HEAD does not hold is not asked for
 # ----   budget    each value of `memory.code-budget`, 1,024 bytes a `k`, holds the body within it, and the cut line names
-# ----             the query and the seed
+# ----             the query by its script's path, and the seed
+# ----   command   TOOL-dFurnishedOrders-73 AC7: over more seed paths than a quarter of the budget holds, each with a space
+# ----             in it, the command cut out of the line exits 0 from the fixture root, the reader a stand-in that exits
+# ----             2 on an argument naming no file, and the paths it names and the count after it sum to the seed. The
+# ----             words are split as a POSIX shell splits them. Its failing case, owed at the close over the suite: the
+# ----             script's bare name put back in `render_code_slot`, under which budget and command print 0
 # ----   framed    a prompt writer's order holds its actor's `### map` and `### code` inside `### input:work-order` alone
 # ---- The failing case, owed at the close over the suite: `if CODE_ROW_RE.match(ln)` read as `if True` in the kit's
 # ---- `render_code_slot`, under which states and rows print 0. WHAT IT DOES NOT CHECK: the real code record's rows, the
 # ---- driver's seed, or a reader run past its bound.
 build_fixture; _rc70=$?
-A70=$("$PY" -B -c 'import os, pathlib, re, shutil, subprocess, sys
+A70=$("$PY" -B -c 'import os, pathlib, re, shlex, shutil, subprocess, sys
 fx, kit, loop, playbook = (pathlib.Path(p).resolve() for p in sys.argv[1:5])
 mr, policy_src = sys.argv[5:7]
 env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k != "CLAUDE_CODE_SESSION_ID"}
@@ -5582,8 +5591,23 @@ for k in (4, 8, 16):
     commit("memory.code-budget = \"%dk\"" % k)
     body = code().partition("\n\n")[2]
     got.append((k * 1024, len(body.encode("utf-8")), body.split("\n")[-1]))
-say("budget", all(cap - 81 < size <= cap and line.endswith(" row(s) past %d B: python code_record.py neighbourhood %s" % (cap, seeded))
+say("budget", all(cap - 81 < size <= cap and line.endswith(" row(s) past %d B: python %s neighbourhood %s" % (cap, reader.relative_to(fx).as_posix(), seeded))
                   for cap, size, line in got), got)
+
+many = ["src/many %03d.py" % n for n in range(120)]
+for path in many:
+    put(fx / path, "x = 1\n")
+put(reader, "import pathlib, sys\nsys.stdout.reconfigure(encoding=\"utf-8\")\nif sys.argv[1] != \"neighbourhood\" or not all(pathlib.Path(p).is_file() for p in sys.argv[2:]):\n"
+            "    sys.exit(2)\nprint(open(__file__[:-14] + \"rows.txt\", encoding=\"utf-8\").read(), end=\"\")\n")
+seed(*many)
+commit("memory.code-budget = \"4k\"")
+line = code().split("\n")[-1]
+command, _sep, more = line.partition(" B: ")[2].rpartition(" (and ")
+argv = shlex.split(command)
+ran = subprocess.run([sys.executable, "-B", *argv[1:]], cwd=str(fx), env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+say("command", argv[:1] == ["python"] and ran.returncode == 0 and ran.stdout.startswith("src/") and more.endswith(" more seed path(s))")
+    and len(argv) - 3 + int(more.split(" ")[0]) == len(many), (line, ran.returncode, ran.stderr))
+seed(seeded)
 
 rc, task, err = render(FRAMER, "--for", WRITER, "--input", "question=frame it")
 inner = str(cut(task, "input:work-order"))
@@ -5601,9 +5625,11 @@ check_arm "arm 70 AC4 the rows are handed in relation order, and a body line is 
    "$([[ $A70 == *'rows 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 70 AC5 the body stays within each value of memory.code-budget and its cut line names the query" \
    "$([[ $A70 == *'budget 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 70 FO73 AC7 the command a cut line prints runs from the repository root over the seed paths it names" \
+   "$([[ $A70 == *'command 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 70 AC6 the prompt writer carries its actor's map and code inside the work order alone" \
    "$([[ $A70 == *'framed 1'* ]] && echo 1 || echo 0)"
-[ "$A70" = $'fallback 1\nroles 1\nunarmed 1\nstates 1\nrows 1\nbudget 1\nframed 1' ] || printf '    %s\n' "${A70//$'\n'/$'\n'    }"
+[ "$A70" = $'fallback 1\nroles 1\nunarmed 1\nstates 1\nrows 1\nbudget 1\ncommand 1\nframed 1' ] || printf '    %s\n' "${A70//$'\n'/$'\n'    }"
 
 # ---- arm 71 (TOOL-dFurnishedOrders-20 AC4 to AC6): the `### problems` slot of a work order, over a scaffolded fixture whose
 # ---- loop kit answers `seed` and whose unattended driver is a stub that logs its call and its stdin and prints a file, both

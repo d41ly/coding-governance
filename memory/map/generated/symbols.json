@@ -33893,11 +33893,6 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
-      "id": "read_excerpt",
-      "kind": "function",
-      "file": "tools/roles/roles_lib.py"
-    },
-    {
       "id": "read_excerpt_chars",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
@@ -34816,11 +34811,6 @@
       "id": "read_handed_lines",
       "kind": "function",
       "file": "tools/playbook/positional.py"
-    },
-    {
-      "id": "read_handed_ranges",
-      "kind": "function",
-      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "read_handed_rows",
@@ -36366,6 +36356,11 @@
       "id": "read_liveness",
       "kind": "function",
       "file": "tools/runtime/resume-tick.sh"
+    },
+    {
+      "id": "read_ll_registrations",
+      "kind": "function",
+      "file": "tools/lib/resolve-python.test.sh"
     },
     {
       "id": "read_ll_starts",
@@ -46296,6 +46291,11 @@
       "id": "render_scope_row",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
+    },
+    {
+      "id": "render_script_path",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "render_seed",
