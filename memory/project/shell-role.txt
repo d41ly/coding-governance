@@ -14,7 +14,7 @@ skills/session-kickoff/card-store.fixture.sh	1022	e6fb9846679ee0ff03d4533f2f692d
 skills/session-kickoff/manifest-check.sh	3175	0b8eff07250816ab7861807bd880784bf206731b	widened:2026-12-23-build-TOOL-dSteadyHold-11-widen-7
 skills/session-kickoff/manifest-check.test.sh	2137	0b8eff07250816ab7861807bd880784bf206731b	widened:2026-12-23-build-TOOL-dSteadyHold-11-widen-8
 tools/branch-reconcile/adopt-branch-reconcile.sh	106	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/chain-packet.test.sh	732	7ce3543243661df3b2784646eff32dbf5512d3a7	widened:2026-12-23-build-TOOL-aUntrackedPacket-1-widen-1
+tools/chain-packet.test.sh	782	aa8261027d5caf454d8e94d03540aa66731efbaf	widened:2026-12-24-build-TOOL-aUntrackedPacket-1-widen-2
 tools/check-agent-cap-restatement.sh	78	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/check-agent-cap-restatement.test.sh	368	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/check-dead-paths.sh	312	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
