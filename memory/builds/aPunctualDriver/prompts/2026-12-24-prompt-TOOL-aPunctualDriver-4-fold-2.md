@@ -13,7 +13,7 @@
 
 ### Goal
 
-FOLD: the closing review found that unit 4 rests on a picked reading. Deviation 12 records the correction. Fold its After into the spec.
+FOLD: the closing review found that unit 4 rests on a picked reading. The correction is on record as deviation 12. Fold its After into the spec.
 The code stands as this branch holds it and does not change.
 
 ### Items
