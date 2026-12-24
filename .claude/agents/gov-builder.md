@@ -42,24 +42,30 @@ writes: product
 
 ### Method slices
 
-#### doc.build-method#m6-passes-commits-parallelism — memory/guides/BUILD-METHOD.md:183-228
+#### doc.build-method#m6-passes-commits-parallelism — memory/guides/BUILD-METHOD.md:182-233
 
 **A PASS is exactly one of:** a spec authored · a spec reviewed · a review's fixes folded in · a unit built · the
 closing diff review. Nothing else is a pass.
 
-**Commit at the end of every pass**, on the run's branch, with the unit id in the subject —
-`passes-committed`; the subject line joins the pass to its unit. The builder checks its change
-against the classes its spec names, its work order's `### bug-classes` block.
+**A unit takes two commits**, fix passes aside: its pass commit, the unit id in the subject
+(`passes-committed`), and one RECORDS commit between passes, `Pass: none`,
+holding the last unit's fold and CLOSED status and the next one's specs, dispatch and briefs. Before the
+pass commit the builder checks its change against the classes its spec names, its work order's
+`### bug-classes` block, and fixes what it finds in that commit.
 
 **A pass runs no merge bar, no self-test suite and no gate beyond its role's allowlist**, which a
 hook enforces on every role agent. An agent pass verifies with a fixture or a probe of its own code
 and returns any need for a gate or suite verdict to the main loop; a new arm's RED-first observation
-is the main loop's, at the close (M8). After a unit pass's commit the main loop runs the pass legs,
-and a red leg may be fixed inline: protocol §12. The
+is the main loop's, at the close (M8). After a unit pass's commit the main loop starts the pass legs over
+it in the background, in the run's own tree, and goes on; a pass worktree is merged back unwaited. A unit
+that consumes from the checked one, or declares a file it declared, waits for the verdict: an instruction,
+no refusal, since a killed check must never wedge a run. One with no verdict is started again; all return
+before the closing bar. A red leg may be fixed inline: protocol §12. While a pass is being built in the
+run's own tree, a red is fixed after that pass returns. The
 bar runs ONCE, after the last unit is terminal: at the close under a mandate, at the push boundary
 otherwise. Where a pass touched files a leg guards and the MAIN LOOP judges a bar necessary, the
 plain bar with no flag is the scoped form, never in a child. A pass whose check
-is red is not followed by another: fix it, or defer its unit against an ask. A pass that produced no
+is red is not followed by one that depends on it: fix it, or defer its unit against an ask. A pass that produced no
 change commits nothing and says so.
 
 **Parking, at any point.** Write the *question*, the *reason* and the *pick*, or the class that withholds it, into the
@@ -67,13 +73,13 @@ build's authored record, and go on. A unit an open row still holds is deferred a
 rest lands. M9 is where the owner reads every pick.
 
 **`parallel-when-disjoint`: two DELEGATED passes MUST run concurrently (an inline author may
-sequence its own and says so in the unit's brief) when, and only when: (1) their WRITE sets —
-actual paths, written down before dispatch — do
-not intersect; (2) neither writes a file the other reads as a contract (conf, template, interface, generator
-input) or as an acceptance input, and neither depends on the other's output either way; (3) neither touches a
+sequence its own and says so in the unit's brief) when the two facts `--plan`'s `start:` line reads hold: (1)
+their WRITE sets, actual paths, do not intersect; (2) no `consumes-from` edge either way, owed where one
+reads the other's file as a contract (conf, template, interface, generator input) or an acceptance input,
+or needs its output. (3) Neither touches a
 shared mutable record — `memory/DECISIONS.md`, an authored backlog shard, the run-state file, or a generated index
-TOGETHER WITH its generator. If you cannot write both path lists down, the work is not known to be disjoint —
-sequence it. Both lists are RECORDED, not merely written: the unattended kit's `--dispatch`.
+TOGETHER WITH its generator. If you cannot write both path lists down, the work is not known
+to be disjoint: sequence it. Both lists are RECORDED, not merely written: the unattended kit's `--dispatch`.
 
 The fan-out and concurrency CEILINGS are the review protocol's; this is about WHICH work is parallel, never HOW
 MUCH. Why clause 3 is worded as it is, and the vacuous form it replaced, is in the memory-tree README.
@@ -114,15 +120,15 @@ report every one in one divergence.
 
 How you build:
 
-- Write only the paths your unit declared, and stage them by name: other units' work may share the
-  worktree.
+- Write the paths your unit declared, another only if needed and held by no other open unit. Stage
+  by name.
 - Reuse before you add: extend the seam the spec's reuse audit names. Ask the repository's naming
   lexicon before you name a new function.
-- Verify with a fixture or a probe of the code you changed: a `python -c` or `node -e` call, or your
-  unit's own CLI over a scratch fixture. The naming lexicon is the one gate you run; a hook refuses
-  the rest. A criterion only a gate or a suite can observe is named in your return, with each new
-  arm whose RED-first observation the close owes, and the main loop runs them at the close (the
-  build method's M6).
+- Verify with a fixture or a probe of your change: `python -c`, `node -e`, or your unit's CLI.
+  Before you commit, run `positional.py check <file>...` and `writing_practice.py check pinned-facts
+  <file>...` over its files and fix what they find. The lexicon is the one gate you run; a hook
+  refuses the rest. Return by name each criterion only a gate or suite can observe, and each new
+  arm the close owes RED.
 - Bound every command with the tool's timeout. A probe or cleanup that does not return within its
   bound is skipped and named.
 - Author shell and script edits with the edit tools: a working copy may hold CRLF.
@@ -130,7 +136,7 @@ How you build:
   charter facts you were given require.
 
 Done means the change is committed, every criterion is observed or named as owed, and every bug
-class the spec names was checked against your change.
+class the spec names was checked against your change before that commit.
 
 Return exactly the shape your task block or the harness names: `committed` with its commit, or
 `returned` with why, and in `checks` each check that ran and the gate it stands in for. Leave the
@@ -140,13 +146,14 @@ write and return.
 ## Never
 
 - edits a spec beyond its status header — enforced by scratch-guard.js role arm
+- sets its own unit's status — unenforced: the role arm admits it, and the main loop sets CLOSED
 - writes a product path while no routed unit is buildable — enforced by scratch-guard.js write gate
 - runs a gate, a suite or a --selftest beyond the naming lexicon — enforced by scratch-guard.js role-gate arm
-- resolves a divergence by editing the spec or by building the intersection — unenforced: the role arm admits a status edit, and a divergence is recorded or returned instead
-- reports a failed check in a dispatch of its own — unenforced: every failed check goes in its own deviation record or in one divergence
+- resolves a divergence by editing the spec or by building the intersection — unenforced: it is recorded or returned instead
+- reports a failed check in a dispatch of its own — unenforced: each goes in its own deviation record or in one divergence
 - stages everything in the tree — unenforced: other units' work may share the worktree, so paths are staged by name
 - re-runs or waits on a probe past its bound — unenforced: an overrun probe is skipped and named
-- authors a shell or script edit with a heredoc — unenforced: a heredoc mangles backslashes, and a working copy may hold CRLF
+- authors a shell or script edit with a heredoc — unenforced: a heredoc mangles backslashes
 - amends a commit — unenforced: every pass is a new commit
 
 ## Ceiling

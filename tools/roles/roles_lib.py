@@ -47,7 +47,7 @@ import subprocess
 import tempfile
 import tomllib
 
-KIT_ROLES_VERSION = "1.36"
+KIT_ROLES_VERSION = "1.37"
 
 #: The closed `reads` vocabulary, one literal: each family and its field names. A key is
 #: `<family>:<field>`, its tag `field.<family>.<field>` (TOOL-dBoundRoles-14), either spelling legal in a
