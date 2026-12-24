@@ -1,6 +1,6 @@
 # TOOL-aBusyIdler-1 — the remaining specs are compared with one commit, and a satisfied unit closes in a records commit
 
-**Status:** INPROGRESS · rev-2 · 2026-12-25 · node a · Tier-2 · base c98353bda3 · streams tooling · order 1
+**Status:** CLOSED · rev-3 · 2026-12-25 · node a · Tier-2 · base c98353bda3 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -10,6 +10,7 @@
 | [2026-12-23-build-TOOL-aBusyIdler-1-verb-times.py](../build/2026-12-23-build-TOOL-aBusyIdler-1-verb-times.py) | research | — |
 | [2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md](../build/2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md) | research | TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 |
 | [2026-12-25-build-TOOL-aBusyIdler-1-1-acceptance-ledger.md](../build/2026-12-25-build-TOOL-aBusyIdler-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-25-build-TOOL-aBusyIdler-1-agent-ledger.md](../build/2026-12-25-build-TOOL-aBusyIdler-1-agent-ledger.md) | log | TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 |
 | [2026-12-25-build-TOOL-aBusyIdler-1-deviation-2.md](../build/2026-12-25-build-TOOL-aBusyIdler-1-deviation-2.md) | deviation | — |
 | [2026-12-25-build-TOOL-aBusyIdler-1-deviation-3.md](../build/2026-12-25-build-TOOL-aBusyIdler-1-deviation-3.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-aBusyIdler-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-1-1-prompt-writer.md) | log | — |
@@ -17,6 +18,10 @@
 | [2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md) | research | TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 |
 | [2026-12-24-prompt-TOOL-aBusyIdler-1-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-1-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aBusyIdler-1-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-1-2-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-1-1-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-1-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-1-2-builder.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-2-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-1-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-3-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-1-4-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-4-spec-writer.md) | log | — |
 
 <!-- /gen:spec-records -->
 
@@ -103,10 +108,10 @@ It stands before the paragraph that opens "**Hard floor.**":
 to build closes in a records commit, which is no pass. The rule is the unattended verbs guide's, "While it runs".
 ```
 
-It adds 237 bytes (PINNED 2026-12-24). The render of `memory/guides/BUILD-METHOD.md` holds 31649 bytes at
-the base and 30713 on the unlanded branch (PINNED 2026-12-24), against a cap of 31744. So the pointer
-fits only after that branch lands, and the rule itself fits in neither. M6 needs no edit: its list of
-passes is closed, and this commit is not one.
+It adds 238 bytes, its blank line included (PINNED 2026-12-25). The render of
+`memory/guides/BUILD-METHOD.md` held 31320 bytes when the unit was built (PINNED 2026-12-25). It holds
+31558 with the pointer (PINNED 2026-12-25), against a cap of 31744. The rule itself does not fit there.
+M6 needs no edit: its list of passes is closed, and this commit is not one.
 
 ### Why the comparison can run again
 
@@ -179,6 +184,11 @@ count are read again there first. Undoing the unit is one revert, and units clos
 - `memory/guides/BUILD-METHOD.md`
 - `memory/guides/SESSION-KICKOFF.md`
 - `help/parallel-passes.md`
+- `.claude/agents/gov-*.md`, ten files, written by `render_agents.py --write` and by nothing else
+
+Two agent types carry the M2 slice of the build method and the others carry line ranges of it, so the M2
+edit makes all ten renders stale. The pass commits them too. `gov-prompt-writer.md` and
+`gov-reuse-scout.md` match the pattern and do not change.
 
 The kickoff manifest watches `memory/guides/BUILD-METHOD.md`, so its `last-audit` stamp moves in the same
 commit. `TOOL-aBusyIdler-3` edits the verbs template too and follows by its order.
@@ -281,6 +291,9 @@ none
 
 - rev-1 · 2026-12-24 · initial draft.
 - rev-2 · 2026-12-24 · AC9 · the timing instrument's file is renamed to the dated form; nothing else moves.
+- rev-3 · 2026-12-25 · section 4, Files touched and The pointer · the M2 edit makes ten rendered agent types
+  stale, and the pointer's bytes are counted again on the guide as it was when the unit was built. Folds
+  `2026-12-25-build-TOOL-aBusyIdler-1-deviation-2` and `2026-12-25-build-TOOL-aBusyIdler-1-deviation-3`.
 
 ## 10. Reuse audit
 

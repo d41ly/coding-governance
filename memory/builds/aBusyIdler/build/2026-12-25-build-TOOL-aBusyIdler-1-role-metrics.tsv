@@ -1,0 +1,17 @@
+role	item	task-sha	agent	class	count
+gov-prompt-writer	-	14d870ac267f	a4be3f104e16065fe	state	1
+gov-prompt-writer	-	14d870ac267f	a4be3f104e16065fe	locate	0
+gov-prompt-writer	-	14d870ac267f	a4be3f104e16065fe	method	1
+gov-prompt-writer	-	14d870ac267f	a4be3f104e16065fe	content	5
+gov-builder	-	f615fbd2cfb4	a2566b7712dc55f8f	state	10
+gov-builder	-	f615fbd2cfb4	a2566b7712dc55f8f	locate	1
+gov-builder	-	f615fbd2cfb4	a2566b7712dc55f8f	method	9
+gov-builder	-	f615fbd2cfb4	a2566b7712dc55f8f	content	19
+gov-prompt-writer	-	7f0fc5ba7d3a	a690f1d50e0e6467c	state	1
+gov-prompt-writer	-	7f0fc5ba7d3a	a690f1d50e0e6467c	locate	0
+gov-prompt-writer	-	7f0fc5ba7d3a	a690f1d50e0e6467c	method	0
+gov-prompt-writer	-	7f0fc5ba7d3a	a690f1d50e0e6467c	content	3
+gov-spec-writer	-	9d69b1c69184	a8e7bc2a1c6bbc47f	state	3
+gov-spec-writer	-	9d69b1c69184	a8e7bc2a1c6bbc47f	locate	0
+gov-spec-writer	-	9d69b1c69184	a8e7bc2a1c6bbc47f	method	2
+gov-spec-writer	-	9d69b1c69184	a8e7bc2a1c6bbc47f	content	3
