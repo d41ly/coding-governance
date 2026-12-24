@@ -74,3 +74,7 @@ base: ecaffd7ab0f6f4b01e22275fc01065fc13c91bee
 2026-12-24T23:23:45Z draw · re-dispatch · TOOL-dRedeemedHarness-3 · 7/26 · 20261224T232345Z-83ced0
 
 2026-12-24T23:23:46Z dispatch · item e5ee497d TOOL-dRedeemedHarness-3 · reason tools/unattended/check-unattended.sh tools/unattended/lib-unattended.sh tools/unattended/unattended.sh tools/unattended/check-unattended.test.sh memory/project/shell-role.txt .lexicon.conf memory/builds/dRedeemedHarness/build/2026-12-25-build-TOOL-dRedeemedHarness-3-widen-1.md memory/builds/dRedeemedHarness/build/2026-12-24-build-TOOL-dRedeemedHarness-3-1-acceptance-ledger.md memory/builds/dRedeemedHarness/README.md memory/builds/dRedeemedHarness/spec/2026-12-24-spec-TOOL-dRedeemedHarness-3.md
+
+2026-12-24T23:33:32Z brief · item TOOL-dRedeemedHarness-4 · reason 0f7d1cf6d332 memory/builds/dRedeemedHarness/prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md
+
+2026-12-24T23:34:07Z dispatch · item 741390e1 TOOL-dRedeemedHarness-4 · reason tools/unattended/runlog-writer.test.sh memory/gotchas/trapped-signal-waits-for-the-foreground-child.md memory/project/shell-role.txt memory/builds/dRedeemedHarness/build/2026-12-24-build-TOOL-dRedeemedHarness-4-widen-1.md memory/builds/dRedeemedHarness/build/2026-12-24-build-TOOL-dRedeemedHarness-4-1-acceptance-ledger.md memory/builds/dRedeemedHarness/README.md memory/builds/dRedeemedHarness/spec/2026-12-24-spec-TOOL-dRedeemedHarness-4.md

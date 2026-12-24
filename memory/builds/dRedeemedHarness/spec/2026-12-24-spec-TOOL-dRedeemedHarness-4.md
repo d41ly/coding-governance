@@ -1,6 +1,6 @@
 # TOOL-dRedeemedHarness-4 — the run-log writer's suite reads the driver's exits, close, id grammar and legs as they are
 
-**Status:** SPECCED · rev-1 · 2026-12-24 · node d · Tier-2 · base ecaffd7a · streams tooling · order 4 · closes TOOL-dCalibratedLens-55 · ratified 2026-12-24
+**Status:** INPROGRESS · rev-1 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 4 · closes TOOL-dCalibratedLens-55 · ratified 2026-12-24
 
 <!-- gen:spec-records -->
 

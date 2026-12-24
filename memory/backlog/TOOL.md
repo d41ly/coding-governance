@@ -482,7 +482,7 @@ Cite ids, never line numbers.
 | [TOOL-dCalibratedLens-52](../builds/dCalibratedLens/BACKLOG.md) | OPEN | HIGH | — | 2026-11-03 | held red: suite upgrade-walk red at 84acebdc on the daily held job, run… |
 | [TOOL-dCalibratedLens-53](../builds/dCalibratedLens/BACKLOG.md) | OPEN | MED | — | 2026-11-03 | CHECK 24 READS A SPEC TITLE'S FOREIGN ID AS A ROSTER UNIT. The… |
 | [TOOL-dCalibratedLens-54](../builds/dCalibratedLens/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-7 | 2026-11-03 | held red: suite unattended driver selftest shard 4/8 red at 2c50ab31 on… |
-| [TOOL-dCalibratedLens-55](../builds/dCalibratedLens/BACKLOG.md) | SPECCED | HIGH | TOOL-dRedeemedHarness-4 | 2026-11-03 | held red: suite unattended runlog-writer selftest red at 2c50ab31 on… |
+| [TOOL-dCalibratedLens-55](../builds/dCalibratedLens/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dRedeemedHarness-4 | 2026-11-03 | held red: suite unattended runlog-writer selftest red at 2c50ab31 on… |
 | [TOOL-dCalibratedLens-56](../builds/dCalibratedLens/BACKLOG.md) | OPEN | LOW | — | 2026-11-02 | run the losing test of each of the six opt-in review lenses… |
 | [TOOL-dCalibratedLens-57](../builds/dCalibratedLens/BACKLOG.md) | OPEN | MED | — | 2026-11-23 | TOOL-dTotalRecall-17's map replay lost on recall, so no map is built:… |
 | [TOOL-dCarriedReceipt-1](../builds/dCarriedReceipt/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | --review's convergence predicate is scoped to ONE run's run-state file… |
