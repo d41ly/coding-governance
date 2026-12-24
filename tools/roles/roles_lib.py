@@ -47,7 +47,7 @@ KIT_ROLES_VERSION = "1.34"
 #: committed blob, so it stays one literal.
 READ_FAMILIES = {"task": ("title", "goal", "in", "out", "todo", "reuse", "acceptance", "gates"),
                  "card": ("route", "records", "classes", "read", "open", "reuse"),
-                 "brief": ("prompt", "goal", "items", "acceptance", "gates", "non-goals"),
+                 "brief": ("prompt", "goal", "items", "acceptance", "gates", "non-goals", "limitations"),
                  # `work-order`, the destination's resolved work order, is filled only by `handoff.py render
                  # --for <role>`, never by an `--input` (TOOL-dBoundRoles-4 S1)
                  "input": ("spec", "diff", "question", "prompt", "work-order"),
@@ -342,6 +342,9 @@ RETURN_TYPE_WORDS = {"text": "text", "sha": "a sha", "path": "a path", "list": "
 RETURN_SHA_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
 RETURN_JSON_FENCE_RE = re.compile(r"^ {0,3}(`{3,})json[ \t]*\n(.*?)^ {0,3}\1[ \t]*$", re.M | re.S)
 RETURN_LINE_RE = re.compile(r"^(%s):[ \t]*(.*?)[ \t]*$" % RETURN_NAME_RE.pattern[1:-1])
+#: The blank lines at either end of a `text` value read over several lines (TOOL-dUncutBrief-2 S1). Each side holds
+#: a newline, so a value on one line never matches, and the first line kept keeps its indent.
+RETURN_EDGE_RE = re.compile(r"\n\s*\Z|\A\s*\n")
 #: A body line carrying a limit, which belongs in `never` (R5's body arm).
 PROHIBITION_RE = re.compile(r"(?i)\b(never|do not|don't|must not)\b")
 
@@ -1847,7 +1850,19 @@ def extract_return_object(text, template):
     else the whole reply where it parses as one JSON object; else, for a template with no `list` field,
     the `key: value` lines outside every fence naming the template's fields, the block shape the
     orientation return takes, the first line naming a field winning and an `int` field's digits read as
-    an integer. `(None, why)` where none of the three holds, `why` saying which."""
+    an integer. `(None, why)` where none of the three holds, `why` saying which.
+
+    Of those lines a `text` field holds its opening line and every line after it, up to the next line outside
+    a fence that names a field of the template (TOOL-dUncutBrief-2 S1): a blank line, a fenced block and a word
+    and a colon naming no field are kept as written, and `RETURN_EDGE_RE` cuts the blank lines at the value's two
+    ends. Every other kind is one line, and so is `answers`, which its callers type `text` and
+    `ANSWERS_VALUE_RE` holds to one line. A non-blank line belonging to no field, one before the first field, one
+    after a one-line field, or one naming a field already found and what follows it, is left out, and beside an
+    object read from lines the second item names those lines by number, empty where there is none (S2).
+
+    WHAT THIS DOES NOT CHECK: whether a joined line was meant for the field it follows, a sign-off after the
+    last field included; that a line opening with a field's name and a colon was meant to open that field; and
+    prose outside a JSON return's block, which is dropped unnamed."""
     text = str(text or "").replace("\r\n", "\n")
     blocks = RETURN_JSON_FENCE_RE.findall(text)
     if blocks:
@@ -1866,15 +1881,24 @@ def extract_return_object(text, template):
         return None, ("the reply holds no `json` block and is no JSON object, and a template with a `list` "
                       "field is read from JSON alone")
     kinds = {name: kind for name, kind, _optional in template}
-    found = {}
-    for _n, line in read_unfenced_lines(text):
-        m = RETURN_LINE_RE.match((line or "").strip())
-        if m and m.group(1) in kinds and m.group(1) not in found:
+    unfenced = {n for n, line in read_unfenced_lines(text) if line is not None}
+    found, held, left = {}, None, []   # `held` names the `text` field still open, `left` the lines of no field
+    for n, line in enumerate(text.split("\n"), 1):
+        m = RETURN_LINE_RE.match(line.strip()) if n in unfenced else None
+        name = m.group(1) if m and m.group(1) in kinds else None
+        if name and name not in found:
             value = m.group(2)
-            found[m.group(1)] = int(value) if kinds[m.group(1)] == "int" and re.fullmatch(r"-?[0-9]+", value) \
-                else value
+            found[name] = int(value) if kinds[name] == "int" and re.fullmatch(r"-?[0-9]+", value) else value
+            held = name if kinds[name] == "text" and name != "answers" else None
+        elif held and not name:
+            found[held] += "\n" + line
+        else:
+            held = None
+            left += [n] if line.strip() else []
     if found:
-        return found, ""
+        return ({name: RETURN_EDGE_RE.sub("", value) if isinstance(value, str) else value
+                 for name, value in found.items()},
+                "line(s) %s of the reply belong to no field" % ", ".join(map(str, left)) if left else "")
     return None, ("the reply holds no `json` block, is no JSON object, and names none of the template's "
                   "fields on a `key: value` line")
 
@@ -1931,9 +1955,10 @@ def check_return(role, text, root=None, work_order=None):
     object; a required field absent; a field the template does not name; a value `check_return_value`
     refuses, a `sha` naming no commit in `root` and a `path` naming no file under it included; an
     `answers` value off `ANSWERS_VALUE_RE`; and, with `work_order` a `(path, task_sha)` pair, an
-    `answers` other than `derive_answers_value`'s for it, `answers` then admitted beside the template's
-    fields. `root` defaults to the toplevel of the working directory. RolesError on a slot the catalogue
-    lacks, or a role file or template that does not parse.
+    `answers` other than `derive_answers_value`'s for it, `answers` then read and admitted beside the template's
+    fields, from `key: value` lines as from JSON (TOOL-dUncutBrief-2 S4). `root` defaults to the toplevel of
+    the working directory. RolesError on a slot the catalogue lacks, or a role file or template that does not
+    parse.
 
     With `work_order` given, a `list` field longer than the bound the work order's return contract states
     for it, `read_return_bounds`' read of that file under `root`, is a defect naming the field and the
@@ -1947,7 +1972,9 @@ def check_return(role, text, root=None, work_order=None):
 
     WHAT THIS DOES NOT CHECK: that an `answers` is present where the work order is given, the field's
     presence being TOOL-dBoundRoles-17's; what a `text` value says; nor which commit a `sha` names; nor a
-    bound where the work order file does not read or its `### return` block states none."""
+    bound where the work order file does not read or its `### return` block states none; nor a line of a
+    `key: value` return belonging to no field, which `extract_return_object` names and
+    `handoff.read_framing` alone refuses."""
     import subprocess
     roles = load_roles(pathlib.Path(__file__).absolute().parent)
     if role not in roles:
@@ -1960,7 +1987,7 @@ def check_return(role, text, root=None, work_order=None):
             root = g.stdout.strip() if g.returncode == 0 and g.stdout.strip() else "."
         except OSError:
             root = "."
-    obj, why = extract_return_object(text, template)
+    obj, why = extract_return_object(text, template + ([("answers", "text", True)] if work_order is not None else []))
     # TOOL-dBoundRoles-26 S2: a return whose `outcome` is the refusal arm's is read against the arm, not the
     # role's template: its fields read again under the arm's names, the role's own `answers` kept beside them,
     # and each arm field graded by `check_refusal_arm` alone
