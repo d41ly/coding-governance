@@ -13,6 +13,8 @@
 | [2026-12-24-build-TOOL-dTimedGlance-1-deviation-3.md](../build/2026-12-24-build-TOOL-dTimedGlance-1-deviation-3.md) | deviation | — |
 | [2026-12-24-build-TOOL-dTimedGlance-1-widen-1.md](../build/2026-12-24-build-TOOL-dTimedGlance-1-widen-1.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dTimedGlance-1-brief.md](../prompts/2026-12-24-prompt-TOOL-dTimedGlance-1-brief.md) | research | — |
+| [2026-12-24-prompt-TOOL-dTimedGlance-1-fold.md](../prompts/2026-12-24-prompt-TOOL-dTimedGlance-1-fold.md) | research | — |
+| [2026-12-24-review-TOOL-dTimedGlance-1-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-dTimedGlance-1-diff-review-round1.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 

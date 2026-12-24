@@ -30,7 +30,16 @@ ready file as its first act, the test polls for that file under a BOUND, and it 
 alive before sending anything. Where the child should outlive the signalled parent, assert that
 afterwards too: "the child is still running" is a verdict that does not depend on timing at all.
 
+**The same guess on the reading side.** A test that reads what a DETACHED process writes waits for that
+process to exit, never for an earlier effect of it plus a fixed pause. The process may still be between
+the effect the test saw and the line the test counts.
+
 ## Where it applies
+
+The `wall` case of TOOL-dTimedGlance-1's block in `tools/run-gates/run-gates.evidence.test.sh`. It waited
+for the wall watcher's three roots to die, slept 0.3 s, and counted the watcher's lines, each written after a
+kill and a forked `rm`. Under an `rm` that took 1 s it counted two of three over a correct runner (the closing
+review, round 1, L2). TOOL-dTimedGlance-3 owns the wait on the watcher's own pid.
 
 `tools/unattended/runlog-writer.test.sh`, arm AC3, which interrupts `--close` of
 `tools/unattended/unattended.sh` inside its gate command. That arm's first draft slept a fixed time
