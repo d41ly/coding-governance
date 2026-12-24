@@ -18,16 +18,6 @@ writes: none
 - [ids] Every tracked id is `FAMILY-<slug>-<seq>`, minted by the session that owns it: never a shared counter, never a renumber.
 - [tokens] Spend tokens on new judgment: never re-read what is in context, bound every output, pin a diff base to a sha, and stop once verified.
 
-### Protocols — read the one whose trigger holds
-
-<!-- one-line -->
-- A build of more than one pass: `memory/guides/BUILD-METHOD.md`.
-- Writing a spec, or adding a write path or surface: `memory/TEMPLATE-SPEC.md`.
-- Any record, index or id under `memory/`: `memory/HYGIENE.md`.
-- Any review or `Workflow` fan-out: `memory/guides/REVIEW-PROTOCOL.md`.
-- A run that merges and pushes with no owner turn: `memory/guides/UNATTENDED-PROTOCOL.md`.
-<!-- /one-line -->
-
 ### Facts
 
 - **Product:** coding-governance ships project-agnostic governance and tooling for running agents across several machines on one repo, and dogfoods every kit it ships.
@@ -65,6 +55,10 @@ How you frame:
   then.
 - Keep each field short, one fact in one place, with every id and path spelled as the driver gave it.
   A field holds prose alone: no heading, fact, marker or framing line.
+- Handed several work orders, each under `input:work-order:<unit id>`, frame each unit's task from its own
+  block and return `tasks`, one object per unit with `unit`, `job`, `nostop` and any of `population` and
+  `added`, and leave the top-level `job` and `nostop` out.
+- Return JSON for one unit and for several: a return in any other form is not read.
 - Where a detail the task needs is absent or contradicts the work order, return the refusal arm, its
   `remedy` naming what is missing.
 
@@ -72,8 +66,8 @@ Done means `job` and `nostop` carry the task, and every field carries the driver
 work order and nothing else.
 
 Return exactly the shape your task block or the driver's schema names: `framed` with `job`, `nostop`
-and any of `population` and `added`, or the refusal arm. Leave the owner's wider prose out of what you
-write and return.
+and any of `population` and `added`, `framed` with `tasks` for several units, or the refusal arm.
+Leave the owner's wider prose out of what you write and return.
 
 ## Never
 
@@ -92,7 +86,20 @@ write and return.
 
 ## Return
 
-Return one object holding these fields, in this order: outcome (one of framed); job (text, optional); population (text, optional); added (text, optional); nostop (text, optional).
+Return one object holding these fields, in this order: outcome (one of framed); job (text, optional); population (text, optional); added (text, optional); nostop (text, optional); tasks (a list, optional); establishes (a list of rows, each `<row id> · <kind> · <text>`, the kind one of seam, criterion, interface, fork, finding, repair).
 
 Or refuse, returning outcome: refused; rule (text); remedy (text); actor (one of self, producer, driver, owner, build:<slug>).
+
+Or raise a probe, returning outcome: probe; subject (text); question (text); kind (one of verification, reproduction, experiment).
+
+Or stop on a false handed fact, returning outcome: contradicted; handed (text); found (text); read (text).
+
+Where you finish instead, declare it in `establishes` as a `repair` row, its text `handed=<key> · found=<one line> · read=<key>`. A repair whose correction would change what you were asked to produce is a divergence: return diverged. A repair changes no record but your own return.
+
+## Trust
+
+- Acts on: every keyed fact its work order hands it, as given (roles.trust: keyed).
+- A claim about code counts as verified when this item read that code, or was handed it with its key.
+- A claimed fact guides and decides nothing: a verdict, a position, a landing or a gate rests on a re-derivation.
+- Verifies: none.
 [/.claude/agents/gov-prompt-writer.md]

@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-8 — the role files' protocol pointers and re-verification orders replaced by rendered slices
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 1 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-5 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 1 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0199@871337bc whole
 **Carries:** node:policy-key.instructions.slices
@@ -14,11 +14,32 @@
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-build-TOOL-dFurnishedOrders-8-deviation-81.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-8-deviation-81.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-8-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-8-1-acceptance-ledger.md) | journal | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-613.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-613.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-614.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-614.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-615.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-615.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-616.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-616.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-617.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-617.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-618.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-618.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-619.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-619.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-620.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-620.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-621.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-621.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-622.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-622.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-8-red-fix-1.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-8-red-fix-1.md) | red-fix | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-8-red-fix-2.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-8-red-fix-2.md) | red-fix | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-8-widen-1.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-8-widen-1.md) | widen | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-1-runlog-f4d57a71.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-1-runlog-f4d57a71.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 TOOL-dFurnishedOrders-63 TOOL-dFurnishedOrders-72 TOOL-dFurnishedOrders-73 |
+| [2026-12-24-build-TOOL-dFurnishedOrders-8-deviation-894.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-8-deviation-894.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-fix-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-fix-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-58 |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-8-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-8-1-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-8-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-8-2-spec-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-8-build-brief.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-8-build-brief.md) | research | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-8-fold.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-8-fold.md) | research | — |
 | [2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-16 |
+| [2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md) | diff-review | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 TOOL-dFurnishedOrders-63 |
 
 <!-- /gen:spec-records -->
 
@@ -46,8 +67,12 @@ and R10, `render_agents.py`'s self-test arm 4), and deletes the re-verification 
   tag through PLAY-dOrderedCharter-19 S6's `gov_tag.py where <tag>`, run as a subprocess from the
   playbook kit found by `resolve_kit_dir("playbook", "gov_tag.py", KIT_DIR)`, to `path:line`, then
   reads that file and cuts from the line to the line before the next `## ` heading outside a fenced
-  block, or the end of file. It returns one `(tag, path, lo, hi, text)` per entry, in declaration
-  order. The section split `parse_charter` does today (`tools/roles/roles_lib.py:216-221`) moves into
+  block, or the end of file, less any envelope line the document's own opener or closer puts in that
+  range (`tools/roles/roles_lib.py#read_envelopes`): a document's closing tag line inside an agent
+  file would close an envelope nothing opened. Each distinct tag is one run per process, its answer
+  kept for every role naming it, the first run alone and the rest in a pool of eight
+  (`tools/roles/roles_lib.py#read_slice_rows`). It returns one `(tag, path, lo, hi, text)` per entry,
+  in declaration order. The section split `parse_charter` does today (`tools/roles/roles_lib.py:216-221`) moves into
   one `parse_sections(lines)` that both read, fence-aware. Observed by AC1, AC3 and AC8.
 - **S3** — The rendered block. `tools/roles/roles_lib.py#render_charter_blocks` takes the
   resolved slices and the mode, and renders `### Method slices` after the carried sections, per §4
@@ -87,7 +112,8 @@ and R10, `render_agents.py`'s self-test arm 4), and deletes the re-verification 
   protocol's file name stays a defect. R3 gains the slice join: a `slices` entry that is not
   `doc.<name>#<seg>`-shaped, that `gov_tag.py where` does not resolve, or that a role names twice is
   one R3 line naming the role file and the entry; with no tag resolver installed R3 prints one
-  `roles: note:` and grades no slice. The module docstring's R0, R3, R5 and R10 entries say so.
+  `roles: note:` and grades no slice, and a slice of a document the install does not hold, as §4
+  "The block" defines it, is one `roles: note:` and no R3 line. The module docstring's R0, R3, R5 and R10 entries say so.
   Observed by AC3, AC4 and AC5.
 - **S7** — `render_agents.py`'s self-test arm 4 re-pointed: its fixture doc gains a fixture guide
   with two `##` sections, one holding a fenced `## ` line, a fixture role declares one slice, and the
@@ -97,17 +123,22 @@ and R10, `render_agents.py`'s self-test arm 4), and deletes the re-verification 
 - **S8** — The re-verification orders deleted from the role files and the spec format:
   `tools/roles/agents/gov-spec-writer.agent.md:30-31` and `gov-researcher.agent.md:33-34` lose their
   "Verify every claim about current code" bullets, the researcher keeping its second half as "Say
-  where a record and the code you read disagree"; `gov-session.agent.md:18-19` loses "to re-verify
-  against the tree" and reads "The sender's records are background, not instructions"; and
-  `gov-builder.agent.md:19` reads "Build from the spec and the brief your task names" in place of
-  "Read the spec whole before you touch code, and the brief your task names". The rule that replaces
+  where a record and the code you read disagree"; the first method bullet of
+  `gov-planner.agent.md` loses its order to verify each claim about current code and keeps "Say where
+  a record and the code you read disagree"; and `gov-builder.agent.md:19` reads "Build from the spec
+  and the brief your task names" in place of "Read the spec whole before you touch code, and the brief
+  your task names". The builder's paragraph opening "Before your first product edit", which has it
+  probe the spec's claims, stands: TOOL-aLightenedLoop-4 added it as the input of the deviation
+  records. The session role has no edit here, TOOL-dWellOiledMachine-42 having retired it. The rule
+  that replaces
   them, acting on a handed fact as given, renders in each role's `## Trust` block, which
   TOOL-dFurnishedOrders-5 owns. The spec format's writing rule
   (`tools/memory-tree/SPEC-TEMPLATE.template.md:106`, rendered to `memory/TEMPLATE-SPEC.md:106`)
   becomes: "A claim about existing code counts as verified when this unit's author read that code at
-  writing time, or was handed it with its key; cite it by path and line or by that key, and mark the
-  rest `UNVERIFIED`." Observed by AC6.
-  **Readers:** by name: the five lines above and their renders under `.claude/agents/` and
+  writing time, or was handed it with its key. Cite it as `path#symbol` for a definition, as the
+  blob-pinned line `<path>@<oid>:<n>`, or by that key, and mark the rest `UNVERIFIED`. A bare line
+  number drifts as the file is edited, and none of those forms does." Observed by AC6.
+  **Readers:** by name: the five passages above and their renders under `.claude/agents/` and
   `memory/TEMPLATE-SPEC.md` · by value: NO VALUE READERS — prose a role reads, which no code
   compares, counts or derives from.
 - **S9** — Each role's `budget` (TOOL-dBoundRoles-15 S2) re-derived by that unit's §4 "Pricing" rule
@@ -150,16 +181,20 @@ hyphen (PLAY-dOrderedCharter-19 S3). The pass derives the sets over every role f
 thirteen at `7c685cecc`: TOOL-dBoundRoles-1 added `gov-prompt-writer`, `gov-planner`, `gov-architect`
 and `gov-reviewer` and merged the two reviewers into the last (its S2 and S3), `gov-tester` is
 TOOL-dWitnessedBar-23's, and TOOL-dBoundRoles-18 only renames an adopter's rendered reviewer agents; a role whose body
-cites no protocol section declares none. The sets at base, read from gov's bodies at `1a3ce03d`:
+cites no protocol section declares none. TOOL-dWellOiledMachine-42 has since retired `gov-session`. The
+sets as built, read from gov's bodies at `6ffdd71fa6`:
 
-| Role | `slices` | Cited at |
+| Role | `slices` | Cited in the body as |
 |---|---|---|
-| `gov-spec-writer` | `doc.build-method#m2-the-spec-set-decompose-detect-classify-act`, `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`, `doc.build-method#m5-recall-and-reuse`, `doc.template-spec#3-edges-what-this-unit-takes-and-what-it-leaves`, `doc.template-spec#7-gates-the-shape-the-leg-join-reads-and-where-a-new-arm-lives`, `doc.template-spec#10-reuse-audit-the-two-facts-and-what-satisfies-each`, `doc.template-spec#fork-item-cutoff-8-is-f-item-shaped-and-each-fork-is-graded-alone` | body :19-38 |
-| `gov-builder` | `doc.build-method#m6-passes-commits-parallelism` | body :34, :43 |
-| `gov-researcher` | `doc.build-method#m12-research-test-choose-when-the-solution-is-not-given`, `doc.build-method#m5-recall-and-reuse` | body :23, :28 |
-| `gov-orienter` | `doc.build-method#m5-recall-and-reuse` | body :33 |
-| `gov-reviewer` (today `gov-spec-reviewer` and `gov-diff-reviewer`), `gov-skeptic`, `gov-synthesizer` | `doc.review-protocol#the-tier-2-pattern` | "by the review protocol" |
-| `gov-reuse-scout`, `gov-session` | none | no protocol section cited |
+| `gov-spec-writer` | `doc.build-method#m2-the-spec-set-decompose-detect-classify-act`, `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`, `doc.build-method#m5-recall-and-reuse`, `doc.template-spec#3-edges-what-this-unit-takes-and-what-it-leaves`, `doc.template-spec#7-gates-the-shape-the-leg-join-reads-and-where-a-new-arm-lives`, `doc.template-spec#10-reuse-audit-the-two-facts-and-what-satisfies-each`, `doc.template-spec#fork-item-cutoff-8-is-f-item-shaped-and-each-fork-is-graded-alone` | M2, M3, M5 and "the spec format" |
+| `gov-builder` | `doc.build-method#m6-passes-commits-parallelism` | M6 |
+| `gov-researcher` | `doc.build-method#m12-research-test-choose-when-the-solution-is-not-given`, `doc.build-method#m5-recall-and-reuse` | M12, M5 |
+| `gov-orienter` | `doc.build-method#m5-recall-and-reuse` | M5 |
+| `gov-architect` | `doc.build-method#m2-the-spec-set-decompose-detect-classify-act` | M2 |
+| `gov-planner` | `doc.build-method#m5-recall-and-reuse` | "the reuse probes the build method names" |
+| `gov-reviewer`, `gov-skeptic`, `gov-synthesizer` | `doc.review-protocol#the-tier-2-pattern`, `doc.build-method#m6-passes-commits-parallelism` | "by the review protocol", M6 |
+| `gov-reuse-scout`, `gov-prompt-writer` | none | no protocol section cited |
+| `gov-tester` | none in this unit | M6 |
 
 TOOL-dFurnishedOrders-15 declares the tester's set when it re-founds that role.
 
@@ -172,7 +207,7 @@ Under `handed`, after the carried `### Facts`:
 
 #### doc.build-method#m6-passes-commits-parallelism — memory/guides/BUILD-METHOD.md:180-230
 
-<the section's lines after its heading; each heading line inside it demoted two levels, a fenced block untouched>
+<the section's lines after its heading, the document's own envelope lines left out; each heading line inside it demoted two levels, a fenced block untouched>
 ```
 
 Under `pointer`:
@@ -186,8 +221,17 @@ Under `pointer`:
 A role with no `slices` renders no `### Method slices` heading. With no tag resolver found,
 `resolve_kit_dir` raises `LookupError`, the render prints one note, `roles: note — doc tags
 unresolved: no gov_tag.py; each slice renders as its tag alone`, and each entry renders as
-`- \`<tag>\` — not installed: no tag resolver`. A resolver that answers but does not resolve a tag is a
-refusal, the render's exit 1 naming the role and the tag, since R3 grades the same join.
+`- \`<tag>\` — not installed: no tag resolver`.
+
+A document the install does not hold is one the document registry, `tools/playbook/documents.toml`,
+places at a path the tree lacks. Each slice of it renders as `- \`<tag>\` — not installed: no <path>`,
+beside one note, `<path> is not installed here; each slice of it renders as its tag alone`. The review
+protocol is the case: it ships only in the `review-harness` kit, which is not a default, so a refusal
+there would stop every render of a default install.
+
+Any other tag the resolver does not resolve, a missing section of a present document among them, is a
+refusal naming the role and the tag. `render_agents.py` exits 2, the exit it gives every catalogue it
+cannot read, since 1 is its stale-render answer. `check_roles.py` grades the same join as R3 and exits 1.
 
 ### Data model
 
@@ -247,6 +291,8 @@ help page say so (S10).
 - `memory/TEMPLATE-SPEC.md` (its render)
 - `.claude/agents/` and `.claude/roles.json` (renders, by `render_agents.py --write`)
 - `help/roles.md`
+- `WIRE-INTO-PROJECT.md` (loses the statement that the governing doc must carry a `## Protocols`
+  section, which R0 no longer asks for)
 
 ### Alternatives rejected
 
@@ -259,10 +305,10 @@ help page say so (S10).
 
 - security — no new write path; the renders read tracked protocol documents and the policy file
   through their own readers, and a subprocess runs a tracked kit script with argv, never a shell string.
-- perf / scale — one `gov_tag.py where` call per declared slice per render, fifteen over
-  the sets at base.
-- error / empty / loading states — no resolver is a note and tag-only lines; an unresolved tag is a
-  refusal; a role with no slices renders no heading; no policy kit renders the `handed` fallback with
+- perf / scale — one `gov_tag.py where` call per distinct tag per process, the first alone and the
+  rest side by side, so a tag several roles declare costs one call.
+- error / empty / loading states — no resolver, or a document the install does not hold, is a note and
+  tag-only lines; any other unresolved tag is a refusal; a role with no slices renders no heading; no policy kit renders the `handed` fallback with
   its note.
 - observability — the note and the refusal name the key, the role and the tag.
 - risks — a protocol edit stales role files, which the render wiring leg names; the spec writer's
@@ -298,7 +344,7 @@ help page say so (S10).
   Red when: re-pointing the protocol file list off the carried body leaves it empty, so both bans go
   quiet.
 - **AC6** — When `grep -rn "Verify every claim about current code" tools/roles/agents/` runs it
-  prints nothing, `grep -c "re-verify" gov-session.agent.md` in that directory prints 0, and
+  prints nothing, `grep -rn "re-verify" tools/roles/agents/` prints nothing, and
   `grep -c "counts as verified when" memory/TEMPLATE-SPEC.md` prints 1.
   Red when: an order survives in one role file, or the template and its render disagree.
 - **AC7** — When `python check_roles.py` runs over gov after the pass, it exits 0, and for each
@@ -375,6 +421,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC3 AC5 · a scratch role dec
   `handed` goes, and a None means only the absent policy kit, whose `handed` fallback AC9 already
   holds, with its note; nothing else moved.
 - rev-4 · 2026-12-03 · §2 S1 S3 S4 S5, §3 Edges, §4 The declared slices, Data model, Migration and Files touched, §7, §8 F1 F3, §10 · S1 adds the matching `slices` row to `tools/roles/role-row-schema.toml`, which Files touched gains; the inline carry goes, `### Method slices` riding in the agent file's static block alone while `render_handoff` only measures that block; the renderers and `extract_chunks` are cited by symbol; the roster sentence re-attributes the four files and the merge to TOOL-dBoundRoles-1; F3 and the Edges line state the parents as built; the leg line gains `spawn-guard self-test` and `unattended-build self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 20, 21, 22, 23, 24.
+- rev-5 · 2026-12-22 · §2 S2 S6 S8, §4 The declared slices, The block and Files touched, §5, §6 AC6 · folds ten deviation records of the built unit: `2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-613` (the retired session role leaves S8 and AC6), `2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-614` (the slice sets as built), `2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-615` (the planner's order deleted), `2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-616` (the builder's spec check stands), `2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-617` (the writing rule's citation forms), `2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-618` (a document not installed is a note), `2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-619` (the renderer's exit 2), `2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-620` (envelope lines cut), `2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-621` (one run per distinct tag) and `2026-12-22-build-TOOL-dFurnishedOrders-8-deviation-622` (`WIRE-INTO-PROJECT.md` in Files touched).
 
 ## 10. Reuse audit
 

@@ -5,6 +5,7 @@
     python <kit>/map_diff.py [<base>..<head>] --stale-dossiers [--json]
     python <kit>/map_diff.py --tree
     python <kit>/map_diff.py --list-empty-decisions
+    python <kit>/map_diff.py --stale-records <record>...
 
 Attributes every changed file to its claiming feature(s) — keyed attributors first (from
 map_extractors.KEYED_ATTRIBUTORS), then dossier path globs, then foundation globs — and rolls
@@ -42,6 +43,14 @@ by its anchored definitions' hashes: a change to that file stales it only when a
 body hash at HEAD differs from its hash at the dossier's last commit, read from both blobs through this
 kit's `extract_ranges`. Every other claimed path stays on commit ancestry (TOOL-dTotalRecall-125 S3). A key
 HEAD's blob does not define exits 1 naming it (TOOL-dTotalRecall-8 S12).
+
+--stale-records <record>...: is each memory record older than the sources it cites, by the rule a dossier is
+read by (TOOL-dFurnishedOrders-1)? A record's sources are the tracked paths its code spans name. One line
+per record, repo-relative as given: `<record> fresh`, `<record> stale=<source>@<blob12>`, the source its
+newest unseen commit touched and that source's blob at HEAD, or `@absent` where HEAD holds none, or
+`<record> unmeasured: <why>` for a record untracked, unread or never committed, or a shallow clone. It
+reads no map, so it needs no conf; exit 1 when git cannot answer. What it does not check: whether the
+moved source matters to the record, since a path only mentioned counts, or a record cited by its id.
 
 Exit 2 is the one exception, and it is a REFUSAL rather than a result: the resolved repo root
 carries no .codebase-map.conf. At a root that was never adopted the digest would report every
@@ -209,6 +218,42 @@ def read_commit_paths(root: Path, base: str | None, head: str = "HEAD"):
     return [c for c in commits if c[0] in from_head], frozenset(from_head - from_base)
 
 
+def measure_stale_records(root: Path, records: list[str]) -> list[str]:
+    """One ``--stale-records`` line per record of ``records``, in order (TOOL-dFurnishedOrders-1 S3), under the
+    repository top level ``root``: one history read, then ``measure_claim_staleness`` over each record's
+    ``read_cited_paths``. Raises ``MapError`` when git cannot list the tree or print the history."""
+    def read_rows(*args) -> list[str]:
+        out = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True,
+                             encoding="utf-8", errors="replace")
+        if out.returncode != 0:
+            raise m.MapError(f"git {args[0]} failed: {(out.stderr.strip().splitlines() or ['no output'])[-1]}")
+        return [row for row in out.stdout.split("\0") if row]
+
+    read = read_commit_paths(root, None)
+    if read is None:
+        return [f"{r} unmeasured: the clone is shallow, so its history is cut" for r in records]
+    tracked = set(read_rows("ls-files", "-z"))
+    blobs = {path: meta.split()[2] for meta, _, path in
+             (row.partition("\t") for row in read_rows("ls-tree", "-r", "-z", "HEAD"))}
+    lines = []
+    for record in records:
+        if record not in tracked:
+            lines.append(f"{record} unmeasured: not tracked")
+            continue
+        refreshed = m.measure_claim_staleness(read[0], record, frozenset())["refreshed"]
+        if refreshed is None:
+            lines.append(f"{record} unmeasured: never committed")
+            continue
+        if not (root / record).is_file():
+            lines.append(f"{record} unmeasured: not in the working tree")
+            continue
+        got = m.measure_claim_staleness(read[0], record, m.read_cited_paths(root, record, refreshed))
+        source = got["newest_path"]
+        lines.append(f"{record} stale={source}@{blobs.get(source, 'absent')[:12]}" if got["stale"]
+                     else f"{record} fresh")
+    return lines
+
+
 def read_anchor_hashes(root: Path, commits, tree, map_rel: str, head: str = "HEAD") -> dict:
     """``measure_dossier_staleness``'s ``anchors``: each anchored dossier's `(hashes at head, hashes at the
     dossier's own last commit)`, `{symbol key: body hash, or None where that blob defines no such name}`.
@@ -339,7 +384,31 @@ def main() -> int:
         "`dossier-decisions-empty` seed; writes nothing. Takes no range, --stale-dossiers, --tree or "
         "--drop-affordance-exempt.",
     )
+    parser.add_argument(
+        "--stale-records",
+        nargs="+",
+        metavar="RECORD",
+        help="print one line per memory record, repo-relative: fresh, stale=<source>@<blob12> or "
+        "unmeasured: <why>, by the rule --stale-dossiers reads. Reads no map and takes no other argument.",
+    )
     args = parser.parse_args()
+
+    if args.stale_records:
+        if (args.range or args.stale_dossiers or args.tree or args.list_empty_decisions or args.json
+                or args.verbose or args.drop_affordance_exempt):
+            parser.error("--stale-records takes records and no other argument")
+        # Before `require_adopted_root`: it reads no map. The top level is git's, since with no conf
+        # `repo_root` of a prefixed install is the prefix directory, where no repo-relative path holds.
+        top = subprocess.run(["git", "-C", str(m.repo_root()), "rev-parse", "--show-toplevel"],
+                             capture_output=True, text=True, encoding="utf-8", errors="replace")
+        try:
+            if top.returncode != 0:
+                raise m.MapError(f"{m.repo_root()} is in no git checkout")
+            print("\n".join(measure_stale_records(Path(top.stdout.strip()), args.stale_records)))
+        except m.MapError as exc:
+            print(f"map-diff: {exc}", file=sys.stderr)
+            return 1
+        return 0
 
     if args.list_empty_decisions:
         if args.range or args.stale_dossiers or args.tree or args.drop_affordance_exempt:
