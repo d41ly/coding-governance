@@ -152,11 +152,11 @@ ids TOOL-dFurnishedOrders-68 TOOL-dFurnishedOrders-69 TOOL-dFurnishedOrders-70 T
 | [TOOL-dFurnishedOrders-58 — the seventh spec audit's 27 minors: the interrupt stub started on the base interpreter, a roles reading that counts only the rows that passed, and the other 25 observed as units 47 to 57 left them](spec/2026-10-27-spec-TOOL-dFurnishedOrders-58.md) | 31 | 2 | CLOSED | rev-6 | 2026-12-24 |
 | [TOOL-dFurnishedOrders-59 — unit 53's one-way case planted: the guard arm grades a copy whose roles home row is replaced by a row for the `kit.toml` below it, and the home is the one path it names](spec/2026-10-27-spec-TOOL-dFurnishedOrders-59.md) | 31 | 2 | CLOSED | rev-3 | 2026-12-24 |
 | [TOOL-dFurnishedOrders-63 — the commit hook's python loader defined ahead of its first refusing exit, so a commit the driver refuses reaches the refusal journal](spec/2026-12-22-spec-TOOL-dFurnishedOrders-63.md) | 31 | 1 | CLOSED | rev-3 | 2026-12-24 |
-| [TOOL-dFurnishedOrders-60 — the eighth spec audit's 24 minors: the deploy keys no boundary reads yet refused by shape at the one load, and the other 23 observed as units 47 to 57 left them](spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md) | 32 | 2 | CLOSED | rev-4 | 2026-12-24 |
-| [TOOL-dFurnishedOrders-61 — the ninth spec audit's 27 minors: each field of a `[[decline]]` row refused by shape at the one load, an empty deploy prefix documented and tested as `tools`, and the other 25 observed as units 47 to 60 leave them](spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md) | 33 | 2 | CLOSED | rev-2 | 2026-12-24 |
+| [TOOL-dFurnishedOrders-60 — the eighth spec audit's 24 minors: the deploy keys no boundary reads yet refused by shape at the one load, and the other 23 observed as units 47 to 57 left them](spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md) | 32 | 2 | CLOSED | rev-5 | 2026-12-24 |
+| [TOOL-dFurnishedOrders-61 — the ninth spec audit's 27 minors: each field of a `[[decline]]` row refused by shape at the one load, an empty deploy prefix documented and tested as `tools`, and the other 25 observed as units 47 to 60 leave them](spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md) | 33 | 2 | CLOSED | rev-3 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 791 bound to this build, across 4 record folder(s).
+Records: 795 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -249,8 +249,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-dFurnishedOrders-60-last-folds.md`, `2026-12-24-prompt-TOOL-dFurnishedOrders-60-2-spec-writer.md` and 254 more under prompts/ |
-| reviews | `2026-10-27-review-TOOL-dFurnishedOrders-59-spec-audit-round1.md` (CLEAN WITH FIXES), `2026-10-27-review-TOOL-dFurnishedOrders-53-spec-audit-round1.md` (BLOCKED) and 7 more under reviews/ |
+| briefs | `2026-12-24-prompt-TOOL-dFurnishedOrders-61-last-folds.md`, `2026-12-24-prompt-TOOL-dFurnishedOrders-61-2-spec-writer.md` and 257 more under prompts/ |
+| reviews | `2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md` (CLEAN WITH FIXES), `2026-10-27-review-TOOL-dFurnishedOrders-59-spec-audit-round1.md` (CLEAN WITH FIXES) and 8 more under reviews/ |
 | deviation | `2026-12-24-build-TOOL-dFurnishedOrders-63-deviation-872.md`, `2026-12-24-build-TOOL-dFurnishedOrders-61-deviation-879.md` and 348 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-dFurnishedOrders-48-red-fix-31.md`, `2026-12-23-build-TOOL-dFurnishedOrders-45-red-fix-30.md` and 29 more under build/ |
 | widen | `2026-12-24-build-TOOL-dFurnishedOrders-63-widen-66.md`, `2026-12-23-build-TOOL-dFurnishedOrders-52-widen-65.md` and 64 more under build/ |

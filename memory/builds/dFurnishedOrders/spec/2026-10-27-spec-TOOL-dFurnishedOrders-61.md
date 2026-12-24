@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-61 — the ninth spec audit's 27 minors: each field of a `[[decline]]` row refused by shape at the one load, an empty deploy prefix documented and tested as `tools`, and the other 25 observed as units 47 to 60 leave them
 
-**Status:** CLOSED · rev-2 · 2026-12-24 · node d · Tier-2 · base 8f5d36ad · streams tooling · order 33 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-3 · 2026-12-24 · node d · Tier-2 · base 8f5d36ad · streams tooling · order 33 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -18,6 +18,10 @@
 | [2026-10-27-prompt-TOOL-dFurnishedOrders-61-round9-fix-brief.md](../prompts/2026-10-27-prompt-TOOL-dFurnishedOrders-61-round9-fix-brief.md) | research | — |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-58-landed-minors.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-58-landed-minors.md) | research | TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-60 |
+| [2026-12-24-prompt-TOOL-dFurnishedOrders-61-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dFurnishedOrders-61-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dFurnishedOrders-61-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dFurnishedOrders-61-2-spec-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dFurnishedOrders-61-last-folds.md](../prompts/2026-12-24-prompt-TOOL-dFurnishedOrders-61-last-folds.md) | research | — |
+| [2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md) | diff-review | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-63 |
 
 <!-- /gen:spec-records -->
 
@@ -137,6 +141,9 @@ These, and the four of the next group, read the landed functions unit 59's plant
     and each such expectation is wrong. The pass adds `derive_target_prefix(pfx)`, which answers `pfx` where it is not
     empty and `tools/` otherwise. The five descriptors, and every path the matrix expects under a target `apply` wrote,
     are spelled through it. A path in a fixture gov stays on `PFX`.
+  - `ROOT` of the same file is left as it was. It climbs two directories from the kit, which at a root install is the
+    parent of the repository, so the arms that read gov's registry through it still fail there. The role-move arm does
+    not read it, and holds at a root install with this change.
 
   No page under `help/` states what an empty `prefix` means. Observed by AC7.
 - **S21** — id 15. An arm is cited for what it asserts. Gone; the pass owes its observation alone. Unit 60 S14 names
@@ -334,22 +341,24 @@ item and says which.
   `git grep -n "check_deploy_shapes(" -- tools/govkit/govkit.py` prints its definition and one call, in `load_deploy`.
   Red when: a reader of a target's descriptor meets a bad shape without the named refusal. It observes S12.
   fixture: a receipt target under the run's scratch directory.
-- **AC10** — When `python tools/govkit/govkit.py apply --target <t>`, and `check --target <t>`, run over scratch targets
-  whose `deploy.toml` holds, one each, a `[[decline]]` row with `dest = ["a"]`, `kit = ["a"]`, `why = 5`, `taken_as = 5`,
-  `consumed_into = 5` and `discharge = "x"`, each exits 1 or 2 naming `decline[1].<field>`, with no `Traceback`, and
-  `apply` leaves no install receipt. `inert = "x"` and `decline = "x"` are refused the same way, naming the key. A row
-  whose fields are well formed passes the load.
+- **AC10** — When `python tools/govkit/govkit.py apply --target <t>` runs over fresh scratch targets whose `deploy.toml`
+  holds, one each, a `[[decline]]` row with `dest = ["a"]`, `kit = ["a"]`, `why = 5`, `taken_as = 5`,
+  `consumed_into = 5` and `discharge = "x"`, and `check --target <t>` runs over a target installed first, its
+  `deploy.toml` then rewritten to hold each of those rows in turn, each run exits 1 or 2 naming `decline[1].<field>`,
+  with no `Traceback`, and `apply` leaves no install receipt. `inert = "x"` and
+  `decline = "x"` are refused the same way, naming the key. A row whose fields are well formed passes the load.
   Red when: a wrong-typed field reaches a dereference or is applied over, as each is at `27ef06cc6e`, or a string passes
   for an array.
-  fixture: scratch targets under the run's scratch directory.
+  fixture: fresh scratch targets and one installed, under the run's scratch directory.
 - **AC11** — When `git grep -n -e _load_declared_prefix -e 'get("kit")' -- tools/settings-merge.py` runs, it prints
   nothing, and unit 60 §3 names `tools/settings-merge.py` and `tools/playbook/render_playbook.py`.
   Red when: a wrong-typed `kit` can raise in settings-merge. It observes S26, gone.
-- **AC12** — When `python tools/govkit/govkit.py` of a scratch clone at `27ef06cc6e` runs `apply`, `check` and
-  `plan --coverage` over a target for each key of unit 60 S15's table, each outcome is the one that table and unit 60's
-  Migration state, `policy = 5` among those `apply` runs over.
+- **AC12** — When `python tools/govkit/govkit.py` of a scratch clone at `27ef06cc6e` runs `apply` and `plan --coverage`
+  over a fresh target for each key of unit 60 S15's table, and `check` over a target installed first, its `deploy.toml`
+  then rewritten to hold each key in turn, each outcome is the one that table and unit 60's Migration state,
+  `policy = 5` among those `apply` runs over.
   Red when: a "today" claim names a crash the base does not show. It observes S16 and S17, held.
-  fixture: a scratch clone and one target per key, under the run's scratch directory.
+  fixture: a scratch clone, one fresh target per key and one installed, under the run's scratch directory.
 - **AC13** — When the ledgers of units 52 and 58 are read under `**Evidences:**`, the AC13 line of the first and the AC8
   line of the second each name `read_attribution_tokens`.
   Red when: the two read attribution by different readers. It observes S15, gone.
@@ -388,7 +397,10 @@ New arm: tools/govkit/matrix.py · covers AC7 · `derive_target_prefix` over an 
 - **F3 — An empty prefix's documented meaning (S11).** Options: (a) the runbook says `deploy.toml`
   cannot express a root install, and the matrix spells the prefix govkit applies; (b) a non-empty
   root-install value every reader accepts. (b) needs a new install location, which M3 veto 2
-  discards. RESOLVED (agent, 2026-10-27, delegated): (a), rung 3, the first option of the skeptic's
+  discards. The value `.` is no such value: `apply` does not refuse it by name, writes the kits at the
+  repository root with a `./` before each path, then exits 1 because no gate leg's argv matches a
+  tracked path, and leaves a receipt behind. So (a)'s sentence holds, since no value gives an install
+  that completes. RESOLVED (agent, 2026-10-27, delegated): (a), rung 3, the first option of the skeptic's
   corrected fix of id 22. widens: none · relaxes: none
 - **F4 — The `[[decline]]` row fields (S13).** Options: (a) refuse each present wrong-typed field in
   `check_deploy_shapes`; (b) test the top-level keys alone. (b) leaves rows crashing.
@@ -414,6 +426,7 @@ New arm: tools/govkit/matrix.py · covers AC7 · `derive_target_prefix` over an 
 - rev-1 · 2026-10-27 · initial draft, the spec audit of the round-8 promotions' minors batched: 13
   MEDIUM and 14 LOW.
 - rev-2 · 2026-12-23 · title, §2 to §8, §10 · re-grounded on units 47 to 52 and 57 at `27ef06cc6e` and on units 58 and 60 as restated beside it: S11 and S13 are left, S27 is unit 60's, and every other item reads held or gone; `check_deploy_shapes` has one caller, since the upgrade step reads through `load_deploy`, so F2 is resolved again; the walk of S4 and S14 is owned here and starts at `ec8714d53a`; S7 to S9 and S18 to S20 read the landed match in place of a loaded checker; settings-merge leaves the write set with the reader it lost; no ledger owes an answer; the kit-epoch and settings-merge legs leave the leg line; F8 is new; by the brief 2026-12-23-prompt-TOOL-dFurnishedOrders-58-landed-minors.
+- rev-3 · 2026-12-24 · §2 S11, §6 AC10 AC12, §8 F3 · folds the deviation records of the built unit: `2026-12-24-build-TOOL-dFurnishedOrders-61-deviation-877` (the `check` half of AC10 and AC12 runs over an installed target, since `check` stops at NOT LANDED before it loads the descriptor of a target with no receipt), `2026-12-24-build-TOOL-dFurnishedOrders-61-deviation-878` (the matrix's `ROOT` is left one directory too high at a root install) and `2026-12-24-build-TOOL-dFurnishedOrders-61-deviation-879` (a prefix of a single dot lands the kits at the root and `apply` exits 1), by the brief 2026-12-24-prompt-TOOL-dFurnishedOrders-61-last-folds.
 
 ## 10. Reuse audit
 
