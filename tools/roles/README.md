@@ -195,8 +195,8 @@ answered: a read whose every line sits inside a handed `blob:` range at the blob
 method document while the task's `### Method slices` block holds one of its slices in full; and one of four read-only git
 commands, `rev-parse`, `branch --show-current`, `merge-base` and `ls-files`, whose handed `cmd:` value still holds when
 the hook runs it again. A read of a range handed under a `### <slot>` heading the role's `subject-reads` lists is a
-verifier's own subject and runs, unrecorded; a role index entry with no such list exempts nothing
-(TOOL-dFurnishedOrders-23). Of a group entry only the first slot with a heading in the work order is the subject, and a
+verifier's own subject and runs, unrecorded; a role index entry with no such list exempts no slot by that
+key (TOOL-dFurnishedOrders-23). Of a group entry only the first slot with a heading in the work order is the subject, and a
 read under another member's heading is judged as any other (TOOL-dFurnishedOrders-32). A range handed under
 `### input:code` is a subject of every role whose `verifies` names a class, with nothing to declare; a role that verifies
 nothing is refused it (TOOL-dFurnishedOrders-73). That slot is the only one an order keys by lines today: no renderer
