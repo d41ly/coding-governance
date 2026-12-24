@@ -294,7 +294,8 @@ fail=0
 # 163 = 155 + TOOL-aProvenMerge-1's eight rows, F7s to F7z, counted off the block; no suite ran in the pass.
 # 172 = 163 + its closing review's nine rows, F7aa to F7af, whose one site runs four times by its loop, counted
 # off the block; no suite ran in the pass.
-FLOOR_ASSERTIONS=172
+# 176 = 172 + TOOL-aProvenMerge-2's four rows, F7ag to F7aj, counted off the block; no suite ran in the pass.
+FLOOR_ASSERTIONS=176
 # An arm that meets another landing's ticket fails at once instead of waiting for it (TOOL-aQueuedLanding-1).
 # The life is the lander's default: one inherited from the machine would red arms 65 and 66.
 export GOV_LANDING_TICKET_WAIT=0; unset GOV_LANDING_TICKET_LIFE
@@ -1040,6 +1041,27 @@ for f7call in '^@ ' ' --no-merges ' ' merge-tree ' ' --no-renames '; do
   [ "$rcf7af" = 1 ] && case "$outf7af" in *"carry ${f7af:0:8} · unknown · $named  FOREIGN"*) true ;; *) false ;; esac \
     && ok "F7af a named merge is FOREIGN while the git read with '$f7call' fails" || bad "F7af '$f7call' rc=$rcf7af $outf7af"
 done
+# F7ag to F7aj — A COMMIT TOUCHES THE FOLDER A MOVED FILE LEFT, AND A FILE WHOSE NAME GIT QUOTES (TOOL-aProvenMerge-2).
+#      Each arm is one commit on the remote tip that is no merge. Git's defaults list a moved file only at its new
+#      place, and put a non-ASCII name in quotes, so the first three read as this build's.
+build_main; git -C "$tmp/work2" mv memory/builds/zOther/BACKLOG.md memory/builds/tFix/MOVED.md
+git -C "$tmp/work2" commit -q -m "records(tFix): moves it"
+check_foreign_merge F7ag zOther "a commit claiming this build that moves another build's file into this build's folder is FOREIGN"
+build_main; git -C "$tmp/work2" mv memory/builds/zOther/BACKLOG.md memory/builds/tFix/MOVED.md
+git -C "$tmp/work2" commit -q -m "records: moves it"
+check_foreign_merge F7ah zOther "the same move under a subject that claims nothing is FOREIGN"
+build_main; f7name=memory/builds/zOther/$'\303\251.md'; echo e > "$tmp/work2/$f7name"
+git -C "$tmp/work2" add "$f7name"; git -C "$tmp/work2" commit -q -m "records(tFix): writes it"
+check_foreign_merge F7ai zOther "a commit claiming this build that writes a file with a non-ASCII name in another build's folder is FOREIGN"
+# F7aj — THEIR CONTROL: a move inside this build's folder. Its subject claims nothing, so the folder list alone
+#        answers. Without it, the arms above pass on a rule that refuses every move.
+build_main; git -C "$tmp/work2" mv memory/builds/tFix/NOTE.md memory/builds/tFix/NOTE2.md
+git -C "$tmp/work2" commit -q -m "records: moves it inside"; f7aj=$(git -C "$tmp/work2" rev-parse HEAD)
+build_carry_branch
+outf7aj=$(run_wt --carry --slug tFix 2>&1); rcf7aj=$?
+[ "$rcf7aj" = 0 ] && case "$outf7aj" in *FOREIGN*) false ;; *"carry ${f7aj:0:8} · tFix · records: moves it inside"*) true ;; *) false ;; esac \
+  && ok "F7aj control — a move inside this build's own folder is this build's and does not refuse" \
+  || bad "F7aj rc=$rcf7aj $outf7aj"
 
 # 16 — a single-parent records commit on top of T is accepted, and HEAD is what gets pushed
 build_main; build_feat

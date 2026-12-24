@@ -1686,7 +1686,8 @@ check_merge_content() {  # sha · memory-root · advertised tip -> 1 when a merg
 # open here would give back the hazard this refusal exists to close.
 #
 # THE BUILD FOLDERS IT TOUCHES DECIDE FIRST. Any `<memory-root>/builds/<slug>/` other than this
-# build's makes it that build's.
+# build's makes it that build's. A moved file touches both the folder it left and the one it came to, and every
+# name is read unquoted (TOOL-aProvenMerge-2).
 #
 # A SUBJECT CLAIMS OWNERSHIP ONLY AT ITS HEAD: a `<verb>(<slug>):` prefix, a `<verb>(<unit id>):`
 # prefix, which claims the build the id names, a unit id followed by a colon, or `merge: <unit id>`.
@@ -1729,7 +1730,7 @@ resolve_commit_build() {  # sha · memory-root · advertised tip -> a build slug
     -e 's/^[a-z][a-z-]*\(([A-Za-z0-9_.-]+)\):.*/\1/p' -e 't' \
     -e "s/^[A-Z][A-Z]+-($SLUG_CLASS)-[0-9]+:.*/\\1/p" -e 't' \
     -e "s/^merge: [A-Z][A-Z]+-($SLUG_CLASS)-[0-9]+( .*)?\$/\\1/p" | head -n 1)
-  folders=$(git show --pretty=format: --name-only "$1" 2>/dev/null \
+  folders=$(git show --no-renames --pretty=format: --name-only -z "$1" 2>/dev/null | tr '\0' '\n' \
     | awk -v p="$2/builds/" 'index($0,p)==1 { r=substr($0,length(p)+1); i=index(r,"/"); if (i>1) print substr(r,1,i-1) }' \
     | sort -u)
   if [ -n "$folders" ]; then

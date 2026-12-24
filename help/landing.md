@@ -57,7 +57,8 @@ own terminal, on the line that says the ticket was taken, so you can match a dig
 default branch, and the build each one belongs to. A commit of another build is marked `FOREIGN`. So is one that
 names no build, shown as `unknown`. One such line makes `--carry` exit 1, and `--land` refuses.
 
-The build folders a commit touches decide first, then a claim at the head of its subject.
+The build folders a commit touches decide first, then a claim at the head of its subject. A file moved from one
+folder to another counts in both.
 
 **A merge that its folders or its subject give to your build** keeps that only when all three of these hold.
 Otherwise it is `unknown`, and so `FOREIGN`:

@@ -47,7 +47,7 @@ ids TOOL-aProvenMerge-1 TOOL-aProvenMerge-2
 | [TOOL-aProvenMerge-2 — a commit that takes another build's file away is that build's](spec/2026-12-24-spec-TOOL-aProvenMerge-2.md) | — | 1 | SPECCED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 26 bound to this build, across 4 record folder(s).
+Records: 30 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -71,11 +71,11 @@ Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-aProvenMerge-2-brief.md`, `2026-12-24-prompt-TOOL-aProvenMerge-2-2-spec-writer.md` and 11 more under prompts/ |
+| briefs | `2026-12-24-prompt-TOOL-aProvenMerge-2-brief.md`, `2026-12-24-prompt-TOOL-aProvenMerge-2-4-builder.md` and 13 more under prompts/ |
 | reviews | `2026-12-24-review-TOOL-aProvenMerge-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-24-build-TOOL-aProvenMerge-1-deviation-6.md`, `2026-12-24-build-TOOL-aProvenMerge-1-deviation-5.md` and 4 more under build/ |
-| widen | `2026-12-24-build-TOOL-aProvenMerge-1-widen-2.md`, `2026-12-24-build-TOOL-aProvenMerge-1-widen-1.md` |
+| widen | `2026-12-24-build-TOOL-aProvenMerge-2-widen-3.md`, `2026-12-24-build-TOOL-aProvenMerge-1-widen-2.md` and 1 more under build/ |
 | research | `2026-12-24-build-TOOL-aProvenMerge-2-research-concept-test.md`, `2026-12-24-build-TOOL-aProvenMerge-1-research-concept-test.md` and 1 more under build/ |
-| logs | `2026-12-24-build-TOOL-aProvenMerge-1-1-acceptance-ledger.md` |
+| logs | `2026-12-24-build-TOOL-aProvenMerge-2-1-acceptance-ledger.md`, `2026-12-24-build-TOOL-aProvenMerge-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aProvenMerge/card` |
 <!-- /gen:build-routes -->
