@@ -60,6 +60,8 @@ LIMITS.
 - A step of the wall clock. A step back makes shared scans and earlier reads count for less, so an end can
   come later. A step forward can bring two scans closer than a grace; the watcher's own clock and its own
   read before an end still hold.
+- An end inside `PROCMON_OWNER_BOUND_S`. The bound is the target. A shared scan up to two ticks old, or a wait
+  for a slow scanner, can make an end later than it, and `read_owner_conf` leaves no room for either.
 """
 import argparse
 import ctypes
@@ -583,12 +585,12 @@ def read_scan(path, me, used, limit):
     """The scan left at `path`, as `(taken, starts, listed)`, or None where this watcher may not use it: it
     does not parse whole, it is no newer than `used`, the last one this watcher took in, it is from the
     future or over `limit` seconds old, or it did not see this watcher, `me`, running."""
-    record = read_record(path) or {}
     try:
+        record = read_record(path) or {}
         taken, starts = record["taken"], {int(pid): start for pid, start in record["starts"].items()}
         if used < taken <= time.time() <= taken + limit and starts.get(me[0]) == me[1]:
             return taken, starts, owner.parse_msys_identities(record["text"], record["kept"])
-    except (KeyError, TypeError, ValueError, AttributeError, owner.OwnerRefused):
+    except Exception:  # a damaged file means an own scan, whatever reading it raises
         pass
     return None
 
@@ -718,13 +720,15 @@ def run_tick(watch, read):
     if conf and conf["mode"] == "off":
         status = 0
     else:
+        # A wait for a scanner can pass between `now` and the table. What is first seen in the table is stamped
+        # with its clock, `at[0]`; the bound is compared on `now`, so a tick that borrowed is never the last.
         at, rows, scan, own = (now, now), None, None, True
         if conf and read.share:
             lent = None
             if now - watch["gone"].get(who, now) < conf["bound"]:
                 try:
                     lent = read.share(watch, conf, read.clock)
-                except OSError:  # no lock file could be opened, so this tick scans for itself
+                except Exception:  # no lock file, or anything else: this tick scans for itself
                     pass
             at, rows, scan, own = lent or ((read.clock(), time.time()), None, None, True)
         try:
@@ -732,12 +736,12 @@ def run_tick(watch, read):
             watch["unread"] = None
         except Exception as exc:
             blind.append(render_fault("process-table", exc))
-            watch["unread"] = now if watch["unread"] is None else watch["unread"]
+            watch["unread"] = at[0] if watch["unread"] is None else watch["unread"]
             status = 1 if now - watch["unread"] >= last["bound"] else None
         else:
             if not check_gone(table, who):
                 watch["gone"].pop(who, None)
-            elif now - watch["gone"].setdefault(who, now) >= last["bound"]:
+            elif now - watch["gone"].setdefault(who, at[0]) >= last["bound"]:
                 status = 0
             if conf:
                 try:
@@ -775,7 +779,7 @@ def run_pass(watch, read, conf, table, now, blind, at, scan, own):
     for one in {derive_owner(r) for r in registry["sessions"] + registry["launchers"]}:
         if not check_gone(table, one):
             watch["gone"].pop(one, None)
-        elif now - watch["gone"].setdefault(one, now) >= conf["bound"] and one not in named and own:
+        elif now - watch["gone"].setdefault(one, at[0]) >= conf["bound"] and one not in named and own:
             remove_spent(watch["home"], one)
     return derive_counts(verdicts, table, registry, watch["authority"], watch["seen"], at,
                          conf["grace"], outcomes, "report mode")

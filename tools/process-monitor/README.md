@@ -51,10 +51,11 @@ reaches a process with no declared root and a dead ancestry as long as it carrie
 Each session's watcher, started by the SessionStart hook, ends a leftover once two reads a grace
 apart agree, through a handle that pins it.
 
-On Windows the watchers of one repository share one Git Bash scan per tick: one takes it and leaves it in
-`scan.json` of the registry `procmon/` under the git common directory, and the others judge over it. The
-file holds the owner names and the output paths of every Git Bash process of the machine, and no other
-environment value and no command line. The read right before an end is always the watcher's own.
+On Windows the watchers of one repository normally share one Git Bash scan per tick: one takes it and leaves
+it in `scan.json` of the registry `procmon/` under the git common directory, and the others judge over it. A
+watcher that can use no shared scan takes its own. The file holds the owner names and the output paths of
+every Git Bash process of the machine, and no other environment value and no command line. The read right
+before an end is always the watcher's own.
 
 It is on only where the conf assigns its keys: `PROCMON_OWNER_MODE`, `PROCMON_OWNER_BOUND_S`,
 `PROCMON_OWNER_TICK_S`, `PROCMON_OWNER_GRACE_S` and, optionally, `PROCMON_KEEP`. Copy the block "the
@@ -92,8 +93,9 @@ a person at a session is `help/process-cleanup.md` in gov.
 ## Taking it out
 
 1. Set `PROCMON_OWNER_MODE` to `off`.
-2. Let each watcher exit at its next tick, `PROCMON_OWNER_TICK_S` seconds at most: a watcher stands in
-   the registry directory, which Windows will not remove under it. While a session still runs, its
+2. Let each watcher exit. It does so when its current tick ends, which can take one and a half times
+   `PROCMON_OWNER_TICK_S` plus one scan, since a tick may wait for another watcher's scan: a watcher stands
+   in the registry directory, which Windows will not remove under it. While a session still runs, its
    hook starts a watcher again once the last off heartbeat is three ticks old, and that watcher exits
    at once; this repeats until step 3 unwires the fragments, since nothing refreshes an off beat.
 3. Unwire both hook fragments through the settings merger, once each:

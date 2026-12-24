@@ -9,6 +9,7 @@
 | [2026-12-23-build-TOOL-aLeashedReaper-1-agent-ledger.md](../build/2026-12-23-build-TOOL-aLeashedReaper-1-agent-ledger.md) | log | TOOL-aLeashedReaper-1 TOOL-aLeashedReaper-2 |
 | [2026-12-23-build-TOOL-aLeashedReaper-3-research-shared-scan.md](../build/2026-12-23-build-TOOL-aLeashedReaper-3-research-shared-scan.md) | research | — |
 | [2026-12-24-build-TOOL-aLeashedReaper-3-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-aLeashedReaper-3-1-acceptance-ledger.md) | log | — |
+| [2026-12-24-build-TOOL-aLeashedReaper-3-deviation-8.md](../build/2026-12-24-build-TOOL-aLeashedReaper-3-deviation-8.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-aLeashedReaper-3-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-3-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLeashedReaper-3-brief.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-3-brief.md) | research | — |
 | [2026-12-24-prompt-TOOL-aLeashedReaper-3-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aLeashedReaper-3-1-prompt-writer.md) | log | — |

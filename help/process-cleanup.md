@@ -47,14 +47,16 @@ At the start of each session the reporting hook registers the session and starts
 background process that reads the process table every `PROCMON_OWNER_TICK_S` seconds. A launcher of
 this repository, the lander, the pre-push hook and the post-merge bar, registers itself the same way
 and its children inherit its name. Under `PROCMON_OWNER_MODE` set to `reap`, a watcher ends a process
-when two reads `PROCMON_OWNER_GRACE_S` apart both found it a leftover, so everything an ended owner
-left is gone within `PROCMON_OWNER_BOUND_S` of the end. After its own owner ends, a watcher goes on
+when two reads `PROCMON_OWNER_GRACE_S` apart both found it a leftover. `PROCMON_OWNER_BOUND_S` is the
+target for how soon after the end everything an ended owner left is gone. A shared scan up to two ticks old,
+or a wait for a slow scanner, can make an end later than that. After its own owner ends, a watcher goes on
 for that bound and then exits.
 
-On Windows the watchers of one repository share one scan of the machine's Git Bash processes per tick,
-so more sessions do not mean more scans. One watcher takes it and leaves it in `scan.json` of the registry, with
-the owner names and the output paths of those processes and no command line. Before a watcher ends
-anything, it reads everything again for itself.
+On Windows the watchers of one repository share one scan of the machine's Git Bash processes: one watcher
+takes it and leaves it in `scan.json` of the registry, with the owner names and the output paths of those
+processes and no command line. Normally about one scan runs per tick however many sessions are open. When a
+scan fails, or takes longer than one and a half ticks, other watchers scan for themselves, so a busy machine
+can show several per tick. Before a watcher ends anything, it reads everything again for itself.
 
 Each end goes through one handle that pins the process, so a reused process number is never ended in
 its place, and each is logged in `sweeps.log` of the registry under the git common directory.

@@ -3039,27 +3039,34 @@ def test_tether_reads_an_ending_target_as_gone():
 SHARE_CONF = {"mode": "report", "bound": 120, "tick": 20, "grace": 40, "keep": ()}
 SHARE_ROW = "r\x1f%d\x1f%d\x1f1\x1f1\x1f0\x1f0\x1f\x1f\x1f\x1e"
 SHARE_TEXT = SHARE_ROW % (os.getpid(), os.getpid()) + "end 1\n"
-SHARE_GONE, SHARE_LIVE = ("session", SGONE, 1, 1), ("session", SOWN, os.getpid(), 5)
+# The same with a process, 9, that the gone session started.
+SHARE_OWNED = SHARE_TEXT.replace("end 1", "r\x1f8\x1f9\x1f1\x1f1\x1f0\x1f4\x1f%s\x1f1\x1f\x1eend 2" % SGONE)
+SHARE_GONE, SHARE_LIVE =("session", SGONE, 1, 1), ("session", SOWN, os.getpid(), 5)
 SHARE_LEFT = {9: ("LEFTOVER", SHARE_GONE, "6a gone")}
 
 
 class ShareFixture:
     """A registry of its own, for one copy of `tether.py`, over a clock that only a stub moves. No shell is
-    started and no live process is read. `took` is how long a scan lasts, and `answer` what it returns."""
+    started and no live process is read. `took` is how long a scan lasts, and `answer` what it returns.
+    `after` is the process table once the shell has run, where it is not `rows`, `fault` what the tick's own
+    table read raises, and `judged` each scan the stub judge was handed."""
 
     def __init__(self, root, kit=tether, who=SHARE_LIVE):
         """The records of `who`, whose watcher this is, and of an owner that is gone."""
-        self.kit, self.home, self.now, self.log = kit, os.path.join(root, uuid.uuid4().hex), 1000.0, []
+        self.kit, self.common, self.now, self.log = kit, os.path.join(root, uuid.uuid4().hex), 1000.0, []
         self.took, self.answer, self.act, self.wall = 0, (SHARE_TEXT, 0), lambda: None, 1.7e9
+        self.after, self.fault, self.judged, self.lent = None, None, [], None
+        self.home = os.path.join(self.common, "procmon")
         for part in ("sessions", "launchers", "watch"):
             os.makedirs(os.path.join(self.home, part))
-        sessions = [{"session": one[1], "owner_pid": one[2], "owner_start": one[3]} for one in {who, SHARE_GONE}]
+        sessions = [{"session": one[1], "owner_pid": one[2], "owner_start": one[3], "owner_image": "x", "root": "",
+                     "registered": 0} for one in {who, SHARE_GONE}]
         for record in sessions:
             tether.write_record(self.resolve_record(record["session"]), record)
         self.registry = {"blind": [], "launchers": [], "sessions": sessions}
         self.path, self.beat = os.path.join(self.home, "scan.json"), tether.derive_beat_path(self.home, who)
-        self.rows = [{"winpid": os.getpid(), "image": "python.exe", "start": 5},
-                     {"winpid": 9, "image": "x.exe", "start": 5}]
+        self.rows = [{"winpid": pid, "win_ppid": 0, "msys_pid": None, "image": image, "start": 5}
+                     for pid, image in ((os.getpid(), "python.exe"), (9, "x.exe"))]
         self.watch = {"owner": who, "record": self.resolve_record(who[1]), "home": self.home, "log": "",
                       "conf": None, "seen": {}, "gone": {}, "unread": None, "ended_total": 0, "used": 0,
                       "me": (os.getpid(), 5), "authority": {"own": who[2:], "session": None}}
@@ -3074,8 +3081,15 @@ class ShareFixture:
         return self.now
 
     def read_table(self):
-        """The process table, logged."""
+        """The process table, logged: `after` once the shell has run, where that is set."""
         self.log.append("table")
+        return self.after if self.after and "shell" in self.log else self.rows
+
+    def read_again(self):
+        """The table a tick reads for itself, logged, or `fault`."""
+        self.log.append("again")
+        if self.fault:
+            raise self.fault
         return self.rows
 
     def read_text(self):
@@ -3113,19 +3127,39 @@ class ShareFixture:
                                                self.read_clock)
         return at, rows, scan, own if own == ("shell" in self.log) else None
 
-    def build_share(self, taken, own=False):
-        """A `share` that hands out a scan taken at `taken` on the fixture's clock."""
-        return lambda watch, conf, clock: ((clock(), self.wall + taken), self.rows if own else None, None, own)
+    def build_share(self, taken, own=False, wait=0):
+        """A `share` that waits, then hands out the scan `lent`, taken at `taken` on the fixture's clock."""
+        self.lent = object()
+
+        def read_lent(_watch, _conf, clock):
+            """The clock is read after the wait, as `read_shared` does."""
+            self.now += wait
+            return (clock(), self.wall + taken), self.rows if own else None, self.lent, own
+        return read_lent
 
     def run_tick(self, share, verdicts=SHARE_LEFT, at=None):
         """`(status, calls of read.table, why the leftover is counted)` of one tick at `at`."""
         self.now = at or self.now
         del self.log[:]
         code = self.run_stubbed(self.kit.run_tick, self.watch, types.SimpleNamespace(
-            conf=lambda: SHARE_CONF, clock=self.read_clock, table=lambda: self.log.append("again") or self.rows,
-            judge=lambda rows, conf, scan=None: (verdicts, self.registry, {}), share=share))
+            conf=lambda: SHARE_CONF, clock=self.read_clock, table=self.read_again, share=share,
+            judge=lambda rows, conf, scan=None: self.judged.append(scan) or (verdicts, self.registry, {})))
         names = (tether.read_record(self.beat) or {}).get("unsure_names", [])
         return code, self.log.count("again"), [one["why"] for one in names]
+
+    def run_built_tick(self):
+        """`(shells started, blind lines, found, seen)` of one tick over the readers `build_readers` makes, with
+        the Windows half stubbed: this process is read, and 9 refuses, so only a scan names its owner."""
+        del self.log[:]
+        read = self.kit.build_readers("", self.common)
+        read.conf, read.clock = lambda: SHARE_CONF, self.read_clock
+        with mock.patch.multiple(
+                owner, read_window_pids=set, read_listener_pids=set, resolve_shell=lambda: ("", ""),
+                read_windows_identity=lambda pid, start: (
+                    "denied" if pid == 9 else "windows", "", self.home, (None, None, []))):
+            self.run_stubbed(self.kit.run_tick, self.watch, read)
+        beat = tether.read_record(self.beat)
+        return self.log.count("shell"), beat["blind"], beat["found"], list(self.watch["seen"])
 
 
 def run_refused_lock(*_args):
@@ -3163,6 +3197,35 @@ def scan_share_faults(kit, owners, tmp, job, only=None):
         with open(world.path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write('{"taken": 1')
         return world.read_shared()[3] is True
+
+    def check_nested():
+        """Is a file that raises no `ValueError` when it is read scanned over?"""
+        world = ShareFixture(tmp, kit)
+        with open(world.path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write('{"taken":' + "[" * 200000)
+        try:
+            return world.read_shared()[3] is True and "text" in tether.read_record(world.path)
+        except RecursionError:
+            return False
+
+    def check_vouched():
+        """Does `starts` leave out a pid reused during the scan, and one that only the second table has?"""
+        world = ShareFixture(tmp, kit)
+        world.after = [world.rows[0], dict(world.rows[1], start=6), dict(world.rows[1], winpid=10)]
+        world.read_shared()
+        return tether.read_record(world.path)["starts"] == {str(os.getpid()): 5}
+
+    def check_startless():
+        """Does a row whose start was refused, so that `starts` cannot hold it, take nothing from the scan?"""
+        rows = [{"winpid": pid, "start": start} for pid, start in ((os.getpid(), 5), (9, None))]
+        old = {"msys_pid": 77, "msys_ppid": 1, "sid": 7, "sid_alive": True, "sighup_ignored": True,
+               "session": SA, "owner_pid": 4, "launchers": [], "count": 9, "task_file": None}
+        with mock.patch.multiple(
+                owners, read_process_table=lambda: rows, read_window_pids=set, read_listener_pids=set,
+                resolve_shell=lambda: ("", ""),
+                read_windows_identity=lambda pid, start: ("denied", "", "", (None, None, []))):
+            got = owners.read_identities(rows, lambda: ({os.getpid(): 5}, {9: old}))[0][9]
+        return [got[k] for k in ("session", "owner_pid", "msys_pid", "source")] == [None, None, None, "denied"]
 
     def check_resumed():
         """Is a scan that kept a row of an ended start left, and borrowed?"""
@@ -3225,6 +3288,8 @@ def scan_share_faults(kit, owners, tmp, job, only=None):
         "four keys only": check_keys, "one scan twice": check_once, "half a file": check_half,
         "a resumed scan": check_resumed, "a refused scan": check_refused, "each clock alone": check_grace,
         "the read before an end": check_reread, "a reused id": check_reused,
+        "a deeply nested file": check_nested, "what a scan vouches for": check_vouched,
+        "a row with no start": check_startless,
         "too old": lambda: check_rescanned(taken=wall - 41),
         "from the future": lambda: check_rescanned(taken=wall + 60),
         "a reader younger than the scan": lambda: check_rescanned(starts={os.getpid(): 4}),
@@ -3235,8 +3300,16 @@ def scan_share_faults(kit, owners, tmp, job, only=None):
     return [name for name in ([only] if only else cases) if not cases[name]()]
 
 
-# Each guard of the shared scan as its line without it, by the case that then fails.
+# Each guard of the shared scan as its line without it, by the case that then fails: `owner.py`'s two, then
+# `tether.py`'s.
+SHARE_OWNER_GUARDS = (
+    ("a reused id", "starts.get(pid) != row", "False and row"),
+    ("a row with no start", 'if starts is not None and row["start"] is None:', "if False:"))
 SHARE_GUARDS = (
+    ("a deeply nested file", "except Exception:  # a damaged file",
+     "except (KeyError, TypeError, ValueError, AttributeError, owner.OwnerRefused):  # a damaged file"),
+    ("what a scan vouches for", '    starts = {r["winpid"]: r["start"] for r in rows\n'
+     '              if r["start"] is not None and after.get(r["winpid"]) == r["start"]}\n', "    starts = after\n"),
     ("one scan twice", "used < taken <=", "used <= taken <="),
     ("each clock alone", "all(b - a >= grace for a, b in zip(first, now))", "now[0] - first[0] >= grace"),
     ("each clock alone", "all(b - a >= grace for a, b in zip(first, now))", "now[1] - first[1] >= grace"),
@@ -3261,12 +3334,12 @@ def test_tether_shares_one_scan():
             whole = scan_share_faults(tether, owner, tmp, job)
             got = [scan_share_faults(build_tether_with(old, new), owner, tmp, job, case)
                    for case, old, new in SHARE_GUARDS]
-            blind = build_tether_with("starts.get(pid) != row", "False and row", "owner.py")
-            got.append(scan_share_faults(tether, blind, tmp, job, "a reused id"))
+            got += [scan_share_faults(tether, build_tether_with(old, new, "owner.py"), tmp, job, case)
+                    for case, old, new in SHARE_OWNER_GUARDS]
     finally:
         owner.K32.CloseHandle(job)
     check("test_tether_shares_one_scan", (whole, got),
-          ([], [[case] for case, _old, _new in SHARE_GUARDS] + [["a reused id"]]))
+          ([], [[case] for case, _old, _new in SHARE_GUARDS + SHARE_OWNER_GUARDS]))
 
 
 def scan_share_tick_faults(kit, tmp):
@@ -3330,6 +3403,50 @@ def scan_share_tick_faults(kit, tmp):
     code = world.run_tick(read_lent, {}, 1121.0)[0]
     got["a last tick"] = (held, code, asked, os.path.exists(world.watch["record"]), os.path.exists(world.beat)) \
         == (True, 0, [], False, False)
+
+    def run_broken_share(*_args):
+        """A share that fails in a way nobody foresaw."""
+        raise RuntimeError("x")
+    world = ShareFixture(tmp, kit)
+    try:
+        seen = world.run_tick(run_broken_share), os.path.exists(world.beat), world.judged
+    except RuntimeError:
+        seen = "it left the tick"
+    got["a share that raises"] = seen == ((None, 1, young), True, [None])
+
+    # An owner is first seen gone, or the table first fails, after a wait of 30 s.
+    for name, who in (("the watcher's owner ends in the wait", SHARE_GONE),
+                      ("another owner ends in the wait", SHARE_LIVE)):
+        world = ShareFixture(tmp, kit, who)
+        world.run_tick(world.build_share(1000, wait=30), {})
+        got[name] = world.watch["gone"] == {SHARE_GONE: 1030.0}
+    world = ShareFixture(tmp, kit)
+    world.fault = owner.OwnerRefused("no table")
+    world.run_tick(world.build_share(1000, wait=30), {})
+    got["the table fails after the wait"] = world.watch["unread"] == 1030.0
+    world = ShareFixture(tmp, kit, SHARE_GONE)
+    world.run_tick(world.build_share(1000), {})
+    seen = [(world.run_tick(world.build_share(1100, wait=30), {}, 1100.0)[0], os.path.exists(world.beat))]
+    seen.append((world.run_tick(run_refused_lock, {}, 1131.0)[0], os.path.exists(world.beat)))
+    got["a wait past the bound"] = seen == [(None, True), (0, False)]
+
+    seen = []
+    for own in (False, True):
+        world = ShareFixture(tmp, kit)
+        world.run_tick(world.build_share(1000, own))
+        seen.append(world.judged == [world.lent])
+    got["the scan the judge is handed"] = seen == [True, True]
+
+    # Its own scan, then the same one as another watcher would borrow it, then a refused one.
+    world = ShareFixture(tmp, kit)
+    world.answer = (SHARE_OWNED, 0)
+    seen = [world.run_built_tick()]
+    world.now, world.watch["used"] = 1005.0, 0
+    seen.append(world.run_built_tick())
+    world.now, world.answer = 1050.0, owner.OwnerRefused("no answer")
+    seen.append(world.run_built_tick())
+    got["the readers of a watcher"] = seen == [(1, [], 1, [(9, 5)]), (0, [], 1, [(9, 5)]),
+                                               (1, ["git-bash: no answer"], None, [])]
     return {name for name, holds in got.items() if not holds}
 
 
@@ -3342,7 +3459,15 @@ SHARE_TICK_GUARDS = (
     ("two own scans of different length", "    return at, rows, starts, listed\n",
      "    return (clock(), at[1]), rows, starts, listed\n"),
     ("a prune on a borrowed scan", " and one not in named and own:", " and one not in named:"),
-    ("a last tick", 'if now - watch["gone"].get(who, now) < conf["bound"]:', "if True:"))
+    ("a last tick", 'if now - watch["gone"].get(who, now) < conf["bound"]:', "if True:"),
+    ("a share that raises", "except Exception:  # no lock file", "except OSError:  # no lock file"),
+    ("the watcher's owner ends in the wait", "setdefault(who, at[0])", "setdefault(who, now)"),
+    ("another owner ends in the wait", "setdefault(one, at[0])", "setdefault(one, now)"),
+    ("the table fails after the wait", 'at[0] if watch["unread"] is None', 'now if watch["unread"] is None'),
+    ("a wait past the bound", 'elif now - watch["gone"].setdefault(who,', 'elif at[0] - watch["gone"].setdefault(who,'),
+    ("the scan the judge is handed", "conf, scan)", "conf)"),
+    ("the readers of a watcher", "read_identities(rows, scan)", "read_identities(rows)"),
+    ("the readers of a watcher", 'share=read_shared if os.name == "nt" else None)', "share=None)"))
 
 
 def test_tether_ticks_over_a_shared_scan():

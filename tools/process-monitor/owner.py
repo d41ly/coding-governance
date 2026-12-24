@@ -751,7 +751,7 @@ def read_posix_identities(rows, proc="/proc"):
 def read_identities(rows, scan=None):
     """`(identities, blind)`: winpid to the identity keys, and one line per source that failed. `scan()`
     answers a Git Bash read taken earlier, `(starts, listed)`, or raises its refusal. A row whose start
-    is not the one `starts` holds is unread."""
+    is not the one `starts` holds is unread, and one whose start was refused takes nothing from the scan."""
     if os.name != "nt":
         return read_posix_identities(rows)
     blind, windows, listeners, starts, listed = [], set(), set(), None, {}
@@ -798,6 +798,8 @@ def read_identities(rows, scan=None):
             # Its start was refused, or `scan` did not see it: nothing says this is the same process.
             out[pid] = build_identity()
             continue
+        if starts is not None and row["start"] is None:
+            seen = None  # `starts` holds no refused start, so what the scan has for this pid may be another's
         # A Git Bash image is one under this Git's `usr`. Its own Windows block is nearly empty, so
         # the shell names its owner; a native image is named by its Windows block alone.
         is_msys = bool(usr) and paths[pid].startswith(usr)
