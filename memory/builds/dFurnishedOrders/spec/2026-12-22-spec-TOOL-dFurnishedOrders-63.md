@@ -10,6 +10,7 @@
 |---|---|---|
 | [2026-12-24-build-TOOL-dFurnishedOrders-63-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-63-1-acceptance-ledger.md) | journal | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-63-deviation-872.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-63-deviation-872.md) | deviation | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-63-deviation-936.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-63-deviation-936.md) | deviation | — |
 | [2026-12-24-build-TOOL-dFurnishedOrders-63-widen-66.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-63-widen-66.md) | widen | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-63-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-63-1-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-63-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-63-2-spec-writer.md) | log | — |

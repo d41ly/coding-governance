@@ -17,6 +17,7 @@
 | [2026-12-22-build-TOOL-dFurnishedOrders-47-deviation-726.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-47-deviation-726.md) | deviation | — |
 | [2026-12-22-build-TOOL-dFurnishedOrders-47-deviation-727.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-47-deviation-727.md) | deviation | — |
 | [2026-12-22-build-TOOL-dFurnishedOrders-47-deviation-728.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-47-deviation-728.md) | deviation | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-47-deviation-926.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-47-deviation-926.md) | deviation | — |
 | [2026-10-27-prompt-TOOL-dFurnishedOrders-47-round5-fix-brief.md](../prompts/2026-10-27-prompt-TOOL-dFurnishedOrders-47-round5-fix-brief.md) | research | TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-47-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-47-1-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-47-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-47-2-spec-writer.md) | log | — |

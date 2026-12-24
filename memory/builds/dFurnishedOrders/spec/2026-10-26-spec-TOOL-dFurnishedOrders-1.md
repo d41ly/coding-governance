@@ -34,6 +34,8 @@
 | [2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-664.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-1-deviation-664.md) | deviation | — |
 | [2026-12-22-build-TOOL-dFurnishedOrders-1-red-fix-7.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-1-red-fix-7.md) | red-fix | — |
 | [2026-12-22-build-TOOL-dFurnishedOrders-1-widen-6.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-1-widen-6.md) | widen | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-1-deviation-887.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-1-deviation-887.md) | deviation | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-1-deviation-888.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-1-deviation-888.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-spec-writer.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-spec-writer.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-2-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-2-reuse-scout.md) | journal | — |

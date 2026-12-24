@@ -18,6 +18,7 @@
 | [2026-12-22-build-TOOL-dFurnishedOrders-36-deviation-685.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-36-deviation-685.md) | deviation | — |
 | [2026-12-22-build-TOOL-dFurnishedOrders-36-red-fix-10.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-36-red-fix-10.md) | red-fix | — |
 | [2026-12-22-build-TOOL-dFurnishedOrders-36-widen-9.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-36-widen-9.md) | widen | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-36-deviation-918.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-36-deviation-918.md) | deviation | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-36-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-36-1-prompt-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-36-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-36-2-spec-writer.md) | log | — |
 | [2026-12-22-prompt-TOOL-dFurnishedOrders-36-fold.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-36-fold.md) | research | — |

@@ -14,6 +14,7 @@
 | [2026-12-23-build-TOOL-dFurnishedOrders-38-1-acceptance-ledger.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-38-1-acceptance-ledger.md) | journal | — |
 | [2026-12-23-build-TOOL-dFurnishedOrders-38-widen-55.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-38-widen-55.md) | widen | — |
 | [2026-12-23-build-TOOL-dFurnishedOrders-38-widen-58.md](../build/2026-12-23-build-TOOL-dFurnishedOrders-38-widen-58.md) | widen | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-38-deviation-919.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-38-deviation-919.md) | deviation | — |
 | [2026-10-27-prompt-TOOL-dFurnishedOrders-38-round3-fix-brief.md](../prompts/2026-10-27-prompt-TOOL-dFurnishedOrders-38-round3-fix-brief.md) | research | TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-38-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-38-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-dFurnishedOrders-38-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-dFurnishedOrders-38-2-spec-writer.md) | log | — |
