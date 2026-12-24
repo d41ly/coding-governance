@@ -81,9 +81,10 @@ rc=0
 # work-tree refusal above exits before any kit or python resolves, so it is not journaled.
 #
 # ONE LIST, LAST (TOOL-aSingleRefusal-1). Each refusal line in a leg's output is one entry of `faults`, joined with up
-# to three lines after it and cut at 300 characters; a leg that prints none is one entry, its name. The refusing exit
-# prints them numbered, after everything else, so `tail` shows every fault. The reason a render did not happen goes
-# under the entry of the check it left red. WHAT IT CANNOT SEE: a refusal line of another shape, listed by its leg's name.
+# to three lines after it, up to a passing test's line, and cut at 300 characters; a leg that prints none is one
+# entry, its name. The refusing exit prints them numbered, after everything else, so `tail` shows every fault. The
+# reason a render did not happen goes under the entry of the check it left red. WHAT IT CANNOT SEE: a refusal line of
+# another shape, listed by its leg's name.
 refused=() faults=()
 add_refused_gate() { # gate path or guard name · the leg's output · why its render did not happen
   rc=1; local b=${1##*/} l open=0 n=${#faults[@]} at=${#faults[@]} i
@@ -94,6 +95,7 @@ add_refused_gate() { # gate path or guard name · the leg's output · why its re
     case $l in
       "pre-commit: "*" FAILED"*) [ "${#faults[@]}" -gt "$at" ] || faults+=("${l#pre-commit: }"); at=${#faults[@]}; open=0 ;;
       front-matter:*|build-index:*|"leg rows:"*|memory-hygiene:*) ;;
+      "ok   "*) open=0 ;;
       *[![:space:]]*) [ "$open" = 0 ] || { faults[-1]+=" · ${l#"${l%%[![:space:]]*}"}"; open=$((open-1)); } ;;
     esac
   done <<< "${2:-}"

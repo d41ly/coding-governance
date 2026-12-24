@@ -3772,6 +3772,10 @@ esac
 # its own path and logs each start's last arguments, so a clean push is read as having started no grader, and
 # the refused one as having. Red with the hook's block cut, and with its listing limited to the default branch.
 # WHAT THIS DOES NOT CHECK: an amend, which takes the path of the first arm.
+# TOOL-aSingleRefusal-4: a fix over a limit sits on the landed main, below every pushed commit, so the clean pushes
+# start a grader unless the listing leaves out what is published (AC3); red with `--not --remotes` cut. A signed fix
+# under log.showSignature is one sha to grade (AC7); red with the pin cut. A script that raises on import refuses
+# nothing (AC1); red with exit 1 alone read as a finding.
 rl_mt=$(resolve_kit_dir "$_rkd_py" memory-tree routed_commits.py "$SRC/$KIT_REL") || exit 2
 rl="$tmp/rl"
 git init -q --template= --bare "$rl/remote.git"
@@ -3784,6 +3788,7 @@ printf 'GOV_KITROOT=%s\n' "$KIT_REL" > .githooks/gate-env.sh
 printf 'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\nROUTED_PATHS="src/"\nROUTED_COMMIT_CUTOFF="2026-01-01"\n' > .memory-tree.conf
 for rl_f in a b c d; do echo 0 > "src/$rl_f.txt"; done
 git add -A >/dev/null 2>&1; git commit -q -m base; git branch -M main
+for rl_f in a b c d; do echo landed > "src/$rl_f.txt"; done; git commit -q -a -m "fix: landed" -m "Red-fix: leg one"
 git remote add origin "$rl/remote.git"; git push -q --no-verify origin main
 rl_b=$(git rev-parse HEAD)
 mkdir "$rl/bin"; printf '#!/usr/bin/env bash\ncase "$*" in *sys.executable*) echo "9.9 $0"; exit ;; esac\nprintf "%%s\\n" "${@: -2}" >> "%s/starts"\nexec "%s" "$@"\n' \
@@ -3810,6 +3815,26 @@ for rl_ref in HEAD:refs/heads/clean :refs/heads/clean; do
     *) bad "TOOL-aSingleRefusal-2 AC5 expected $rl_ref to land with no grader started, got rc $SS_RC: $(<"$rl/starts") $SS_OUT" ;;
   esac
 done
+# The signer is a stub that prints one line, so no arm starts a real one or makes a key ring.
+printf '#!/usr/bin/env bash\necho "signed by nobody" >&2\n' > "$rl/bin/signer"; chmod +x "$rl/bin/signer"
+git config gpg.program "$rl/bin/signer"; git config log.showSignature true
+echo 3 > src/a.txt; git commit -q -a -m "fix: one" -m "Red-fix: leg one"
+rl_signed=$(git cat-file commit HEAD | sed 's/^committer .*/&\ngpgsig -----BEGIN PGP SIGNATURE-----\n \n iQstub\n -----END PGP SIGNATURE-----/' | git hash-object -t commit -w --stdin)
+: > "$rl/starts"
+run_ss_push "$rl_signed:refs/heads/signed" PATH="$rl/bin:$PATH"
+case "$SS_RC|$(git ls-remote origin refs/heads/signed | cut -f1)|$(grep -c -e '--red-fix-limits' "$rl/starts")|$(git log -1 --format=%H "$rl_signed" 2>&1 | grep -c 'signed by nobody')|$SS_OUT" in
+  *"NOT checked for"*) bad "TOOL-aSingleRefusal-4 AC7 a word of the signer was graded as a commit: $SS_OUT" ;;
+  "0|$rl_signed|1|1|"*) ok "TOOL-aSingleRefusal-4 AC7 under log.showSignature a signed fix inside the limits is graded once, and the push lands" ;;
+  *) bad "TOOL-aSingleRefusal-4 AC7 expected the signed fix graded once and the push landed, got rc $SS_RC: $(<"$rl/starts") $SS_OUT" ;;
+esac
+git config --unset log.showSignature
+echo "raise ImportError('x')" > "$KIT_REL/${rl_mt##*/}/routed_commits.py"
+git checkout -q --detach "$rl_over"; git commit -q --amend -m "fix: four, crashed" -m "Red-fix: leg one"; rl_crash=$(git rev-parse HEAD)
+run_ss_push HEAD:refs/heads/crash PATH="$rl/bin:$PATH"
+case "$SS_RC|$(git ls-remote origin refs/heads/crash | cut -f1)|$(grep -c 'red-fix limits were NOT checked' <<< "$SS_OUT")|$SS_OUT" in
+  "0|$rl_crash|1|"*"ImportError: x"*) ok "TOOL-aSingleRefusal-4 AC1 a check that crashes prints its traceback and one line, and the push lands" ;;
+  *) bad "TOOL-aSingleRefusal-4 AC1 expected the push to land over a crashed check, got rc $SS_RC: $SS_OUT" ;;
+esac
 echo 'import sys; sys.exit(2)' > "$KIT_REL/${rl_mt##*/}/routed_commits.py"
 run_ss_push "$rl_over:refs/heads/over" PATH="$rl/bin:$PATH"
 case "$SS_RC|$(git ls-remote origin refs/heads/over | cut -f1)|$(grep -c 'red-fix limits were NOT checked' <<< "$SS_OUT")" in

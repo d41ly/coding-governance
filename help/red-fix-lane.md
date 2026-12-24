@@ -156,10 +156,10 @@ cherry-pick and a commit made with `--no-verify`. Over a limit it prints the fin
 pre-push: REFUSING — a Red-fix: commit this push would publish is over the inline lane's limits, and once it is published no waiver excuses it (TOOL-aSingleRefusal-2).
 ```
 
-A fix it cannot grade, with the kit or python missing, is one line that says the limits were not checked,
-and the push goes on to its bar. An unattended close under `LANDER_MODE = in-place` hands its bar the same
-base the push will use, so a green close means what the push means. Under `primary` the push is the first to
-grade the range.
+A fix it cannot grade, with the kit or python missing or a check that crashes, is one line that says the
+limits were not checked, below whatever the check printed, and the push goes on to its bar. An unattended
+close under `LANDER_MODE = in-place` hands its bar the same base the push will use, so a green close means
+what the push means. Under `primary` the push is the first to grade the range.
 
 Grade one commit yourself with
 `python tools/memory-tree/routed_commits.py --red-fix-limits <rev>`. It exits 0 inside the limits, <!-- usage: script:tools/memory-tree/routed_commits.py f60a87d3 -->
