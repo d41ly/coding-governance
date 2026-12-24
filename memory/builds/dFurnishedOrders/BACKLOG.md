@@ -38,6 +38,7 @@
 - TOOL-dFurnishedOrders-97 · filed 2026-12-24 · held red: suite runlog selftest red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/runlog/selftest.py`@1142b3cb run `python {prefix}/runlog/selftest.py` · accept the suite is green on the daily held job at the default branch's tip
 - TOOL-dFurnishedOrders-98 · filed 2026-12-24 · held red: suite runtime stop-guard selftest red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
 - TOOL-dFurnishedOrders-99 · filed 2026-12-24 · held red: suite runtime resume-tick selftest red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dFurnishedOrders-100 · filed 2026-12-24 · THE LANDER CALLS EVERY FAILED MERGE A CONFLICT. `write_prepared_merge` in `tools/push-main.sh` throws away the output of `git merge` and prints CONFLICTS for any non-zero exit; twice on 2026-12-24 `--prepare` said so where none existed, once with the tip already an ancestor of the branch, and each time a later run merged clean · accept a failed merge prints git's own last lines, and says CONFLICTS only where the index holds an unmerged path
 
 ## Dispositions
 
@@ -113,3 +114,5 @@
 - KEEP · TOOL-dFurnishedOrders-98 · filed by an unattended run for the owning build; outside this build's goal
 - SEV · TOOL-dFurnishedOrders-99 · HIGH · a held self-test is red on the default branch's daily job
 - KEEP · TOOL-dFurnishedOrders-99 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-100 · LOW · the message sends a run to resolve a conflict that is not there
+- KEEP · TOOL-dFurnishedOrders-100 · found at this build's landing; outside its goal
