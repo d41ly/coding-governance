@@ -2,7 +2,7 @@
 name: build
 description: Start an ATTENDED code build with `run`, which hands it to the node's supervisor - spec writers, the spec audit where the owner declared one, one builder per unit, the closing review and one bar - and follow it from this session; where `run` says the build is hosted in session, drive the harness pipeline here with every call bound to its act. Use after /session-kickoff's READY card and the owner's go, for a build that writes product code. Do NOT use for a run that merges and pushes with no owner turn, which is /unattended, or for a change that writes no product code.
 ---
-<!-- gov:kit roles@1.36 -->
+<!-- gov:kit roles@1.37 -->
 [.claude/skills/build/SKILL.md · Level 4 · A Skill, followed when its trigger holds; yields to levels 0 to 3]
 
 # Attended builds
