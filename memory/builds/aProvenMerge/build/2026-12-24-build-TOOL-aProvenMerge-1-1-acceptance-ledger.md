@@ -32,6 +32,8 @@ lander at 152374bd13. The cases `repro.sh` does not hold, AC6, AC8 and AC9, were
   the exceptions and all three limits.
 - AC13 — `grep -c 'answered by the claim alone' memory/gotchas/a-combined-diff-read-as-what-a-merge-changed.md` — it printed 0.
   At the base it printed 1.
+- AC14 — `push-main.sh --carry --slug tFix` — with one of the four git reads exiting 128, F7s's merge read `unknown` and
+  `FOREIGN`, exit 1, in all four rows of F7af. Each row read `tFix` with its own guard removed.
 
 **The new arms, each red and then green.** A scratch script cut the fixture functions, case 14 and the arms F7h to F7z out
 of `tools/push-main.test.sh` and ran them in place of the suite. For F7s to F7z it also read each arm's merge with the base
@@ -94,8 +96,12 @@ The pin of H1 has one cost, seen in a probe. The tip marks a file `merge=ours` i
 in, and this build changed that file too. Under a subject naming nothing the merge now reads `unknown`. Under
 `merge: <unit id>` it reads `tFix`, since the file counts as generated. `help/landing.md` says so.
 
-Owed to the main loop: that leg, whose script the role gate refuses to the builder, and `push-main self-test` with its
-floor of 172. The spec has no criterion for M4's rule, and the deviation records name what it does not say.
+After the commit the staged breaks of F7af were read through `--carry` too, with the same verdicts. The main loop ran the leg
+`shell hygiene (a loop fed by a command substitution)` on the fixed lander, and it passed. So did `portability (shell lines
+only shrink)`, `help page commands` and `recall floor`.
+
+Owed: `push-main self-test`, with its floor of 172, on the owner's typed opt-in. `record door fixtures` and `recall floor
+arms` are self-tests and were not run either.
 
 What this does not check: the suite's own run of the arms after its earlier cases, and its time. The arms of the
 first pass add eight prepared merges, and those of the fix pass six more, to a suite whose leg ceiling is unchanged.

@@ -1,6 +1,6 @@
 # TOOL-aProvenMerge-1 — the carry check credits a named merge only when its content is this build's
 
-**Status:** SPECCED · rev-1 · 2026-12-24 · node a · Tier-1 · base 152374bd · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-24 · node a · Tier-1 · base 152374bd · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -23,7 +23,10 @@
 | [2026-12-24-prompt-TOOL-aProvenMerge-1-4-builder.md](../prompts/2026-12-24-prompt-TOOL-aProvenMerge-1-4-builder.md) | log | — |
 | [2026-12-24-prompt-TOOL-aProvenMerge-1-5-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aProvenMerge-1-5-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aProvenMerge-1-6-builder.md](../prompts/2026-12-24-prompt-TOOL-aProvenMerge-1-6-builder.md) | log | — |
+| [2026-12-24-prompt-TOOL-aProvenMerge-1-7-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aProvenMerge-1-7-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aProvenMerge-1-8-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aProvenMerge-1-8-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aProvenMerge-1-brief.md](../prompts/2026-12-24-prompt-TOOL-aProvenMerge-1-brief.md) | research | — |
+| [2026-12-24-prompt-TOOL-aProvenMerge-1-fold.md](../prompts/2026-12-24-prompt-TOOL-aProvenMerge-1-fold.md) | research | — |
 | [2026-12-24-review-TOOL-aProvenMerge-1-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-aProvenMerge-1-diff-review-round1.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
@@ -37,7 +40,7 @@ credits to this build is FOREIGN, so a merge can no longer carry or undo another
 ## 2. Scope (IN)
 
 - **S1** — A new function `check_merge_content` in `tools/push-main.sh` grades one merge by the rule of §4.
-  Observed by AC1, AC2, AC3, AC5, AC6, AC7, AC8, AC9 and AC10.
+  Observed by AC1, AC2, AC3, AC5, AC6, AC7, AC8, AC9, AC10 and AC14.
 - **S2** — `tools/push-main.sh#resolve_commit_build` calls it at one place, where a folder or a claim would answer
   with this build. A merge that fails answers `unknown`. Observed by AC3, AC4 and AC11.
 - **S3** — The comment above `resolve_commit_build` states the rule and its limits. Its present last sentence says the
@@ -49,7 +52,9 @@ credits to this build is FOREIGN, so a merge can no longer carry or undo another
 
 ## 3. Non-goals (OUT)
 
-- No change to the rule for a merge that names no build. Its block in `resolve_commit_build` stays byte for byte.
+- No change to the rule for a merge that names no build, but for the attributes its reference merge is made with. The
+  `git merge-tree` call in that block of `resolve_commit_build` takes `--attr-source` at the advertised tip, and nothing
+  else in the block changes.
 - No change to `derive_carry_set`, `check_carry_set`, the printed line, the refusal text or any exit code.
 - No flag, no switch and no waiver for a refused merge.
 - No check over every merge of the pushed range. That is the ask `TOOL-dUnstuckLanding-26`, which stays open.
@@ -93,17 +98,19 @@ check_merge_content() {  # sha · memory-root · advertised tip -> 1 when a merg
   [ "$#" = 5 ] || return 1
   out=$(git rev-list --no-merges "$5" --not "$4" "$3" 2>/dev/null) || return 1
   for one in $out; do [ "$(resolve_commit_build "$one" "$2" "$3")" = "$SLUG" ] || return 1; done
-  out=$(git -c core.quotePath=false merge-tree --write-tree --name-only --no-messages "$4" "$5" 2>/dev/null)
+  out=$(git --attr-source="$3" -c core.quotePath=false merge-tree --write-tree --name-only --no-messages "$4" "$5" 2>/dev/null)
   [ "$?" -le 1 ] || return 1
-  paths=$(git -c core.quotePath=false diff --no-renames --name-only "${out%%$lf*}" "$1" -- 2>/dev/null) || return 1
+  paths=$(git -c core.quotePath=false diff --no-renames --ignore-submodules=none --name-only "${out%%$lf*}" "$1" -- 2>/dev/null) || return 1
   [ -n "$paths" ] || return 0
   gen=$(printf '%s\n' "$paths" | git -c core.quotePath=false check-attr --source="$3" --stdin merge 2>/dev/null | sed -n 's/: merge: ours$//p')
-  while IFS= read -r one; do
+  # Split on newlines alone, with no globbing. Every caller reads this function in a `$( )`, so `set -f` does not leak.
+  set -f; local IFS=$lf
+  for one in $paths; do
     case "$one" in "$2/builds/$SLUG/"* | "$2/map/generated/"*) continue ;; esac
     case "$lf$gen$lf" in *"$lf$one$lf"*) continue ;; esac
     case "$one" in '"'* | "$2/builds/"*/*) return 1 ;; esac
     case "$lf${out#*$lf}$lf" in *"$lf$one$lf"*) ;; *) return 1 ;; esac
-  done <<< "$paths"
+  done
 }
 ```
 
@@ -124,17 +131,32 @@ In `resolve_commit_build`, the end of the folder branch and the claim's own retu
   fi
 ```
 
+In the block below that return, for a merge that names no build, one line changes:
+
+```bash
+    && clean=$(git --attr-source="$3" merge-tree --write-tree "$4" "$5" 2>/dev/null) \
+```
+
 Why each part is there:
 
 - `[ "$?" -le 1 ]`: `git merge-tree` exits 0 for a clean merge, 1 for a conflict and higher for a failure. A failed
   read refuses, in every step.
+- `git --attr-source=<tip>` makes both reference merges with the attributes that have landed. Without it git reads the
+  worktree's `.gitattributes`. A build's own unlanded `merge=ours` line would then drop a landed edit from the reference
+  merge just as it did from the merge, and the two trees would be equal. A git without that option fails, so every
+  credited merge is refused, and so is every merge that names no build.
 - `--name-only` prints the tree first, then one conflicted path per line. `${out%%$lf*}` is the tree and
   `${out#*$lf}` the paths.
 - `core.quotePath=false`, and a path that still starts with a quote refuses. A quoted name would slip past the test for
   another build's folder.
 - `--no-renames` lists a moved file at both its places.
+- `--ignore-submodules=none` lists every moved submodule pointer. `ignore = all` in `.gitmodules`, or
+  `diff.ignoreSubmodules`, would leave it out.
 - `check-attr --source=<tip>` reads the rules that have landed, so a build cannot widen its own allowance in the landing
-  that uses it. A git without `--source` finds no generated file, which only refuses more.
+  that uses it. If this call fails, no file counts as generated, which only refuses more.
+- `set -f` and `IFS=$lf` split the paths on newlines alone, with no globbing, so a name with a space or a `*` stays whole.
+  A `while` loop over a here-string is refused by the leg `shell hygiene (a loop fed by a command substitution)`. The
+  function is only called inside a `$( )`, so `set -f` does not leak.
 
 The two functions call each other, and the calls end. `check_merge_content` asks only about commits that are not
 merges, and for those it returns at its parent count. The existing rule for unnamed merges asks about the first parent,
@@ -143,8 +165,8 @@ so an unnamed merge on top of a refused merge is now `unknown` too.
 ### Cost
 
 Each commit that is not a merge is read once more for every credited merge that brings it. That is the bound, and there
-is no fan-out. The answer for the merge of AC11 took 3.5 s with this code and 1.0 s without (PINNED, 2026-12-24, node a,
-one run each).
+is no fan-out. The answer for the merge of AC11 took 3.5 s with the code of rev-1 and 1.0 s without (PINNED, 2026-12-24,
+node a, one run each).
 
 ### Known limits
 
@@ -159,9 +181,10 @@ The comment and `help/landing.md` both state these:
 
 A merge that also carries a fix outside the three exceptions is refused, honest or not. So is one that resolves a conflict
 in another build's folder, whichever side it keeps. Over the merges already on local main that a subject or a folder credits
-to a build, the content test refuses 63 of 382 with the generated-file rules of the measuring day (PINNED, 2026-12-24,
-from section 4 of `2026-12-24-build-TOOL-aProvenMerge-1-research-concept-test.md`). The remedy is to make the
-merge again and put the extra edit in a commit of its own.
+to a build, the content test refuses 63 of 382 with the generated-file rules of the measuring day (PINNED,
+2026-12-24, from section 4 of `2026-12-24-build-TOOL-aProvenMerge-1-research-concept-test.md`). The
+code of rev-1 and of rev-2 give the same figure. The remedy is to make the merge again and put the extra edit in a commit of
+its own.
 
 ### Help and gotcha
 
@@ -169,8 +192,17 @@ merge again and put the extra edit in a commit of its own.
 your build: the three conditions, the exceptions, the three limits and the remedy. The closing sentence on who made
 the merge moves into the limits. The four conditions for a merge that names nothing stay.
 
+One more paragraph there says that both kinds of merge are checked with the `.gitattributes` of the remote's default
+branch. A branch with other merge rules can therefore have its own clean merge refused, and the paragraph gives the two
+remedies: land the rule change first, or name the unit in the merge's subject. It also says that a git without
+`--attr-source` refuses every merge of either kind.
+
 The gotcha's last sentence under "Where it bit" says instead that `TOOL-aProvenMerge-1` closed the claimed case, and its
-"Gate" section adds the new arms of §6.
+"Gate" section adds the arms F7s to F7z.
+
+A new class, `verdict-reads-unpinned-git-settings`, records what the closing review found: a git call that decides a
+verdict read settings the graded build can write. It has its row in the gotcha index and its entry in the lander's map
+dossier.
 
 ### Files touched (estimate)
 
@@ -178,6 +210,8 @@ The gotcha's last sentence under "Where it bit" says instead that `TOOL-aProvenM
 - `tools/push-main.test.sh`
 - `help/landing.md`
 - `memory/gotchas/a-combined-diff-read-as-what-a-merge-changed.md`
+- `memory/gotchas/verdict-reads-unpinned-git-settings.md`, new, with its row in `memory/gotchas/INDEX.md`
+- `memory/map/features/push-main.md`, whose list of gotcha classes gains the new one
 - `memory/project/shell-role.txt`, the rows of the lander and its suite, with this unit's widen records
 - `memory/map/generated/symbols.json`, which the new function moves, and the rest of the regenerated codebase map
 
@@ -247,6 +281,12 @@ merge's own `carry` line. "Refused" means that line says `unknown` and `FOREIGN`
 - **AC13** — When `grep -c 'answered by the claim alone' memory/gotchas/a-combined-diff-read-as-what-a-merge-changed.md`
   runs, it prints 0. At the base it prints 1.
   Red when: the gotcha still describes the old behaviour.
+- **AC14** — When the merge of AC1 is read while one git read of `check_merge_content` fails, it is refused. That holds for
+  each of four reads in turn: the parents, `rev-list --no-merges`, `merge-tree` and `diff --no-renames`. With none of them
+  failing it is credited.
+  Red when: the test of that read's exit is removed.
+  fixture: a `git` put first on `PATH` in the scratch copy. For the chosen read it prints the real answer and then exits
+  128, because an empty answer from `merge-tree` is refused by the `diff` after it.
 
 ## 6. Gates
 
@@ -258,10 +298,15 @@ The new arms sit after F7r and use that block's fixture, where another build has
 folder and of `src-zother.txt`. F7w also needs a file marked `merge=ours` on the scratch remote. The helper
 `check_foreign_merge` reads the subject from the merge in place of its fixed text, and `write_loose_merge` takes an
 optional subject, so the arms F7j to F7r keep their meaning. F7s and F7w pass on the base lander, because they show
-what must stay credited. Their red is a staged break. Every other arm is red on the base lander.
+what must stay credited. Their red is a staged break. Every other arm from F7t to F7z is red on the base lander.
 
-`FLOOR_ASSERTIONS` rises by eight. The leg's ceiling is not changed here. The arms add eight prepared merges to the suite, and
-its time is read at its first owed run.
+The arms F7aa to F7af come from the closing review and follow F7z. "The first build" below is the lander at f5aabdbc4b, which
+that review read. F7ad is a credit arm, and it passes there. So do F7ae and F7af, which hold behaviour that was right but
+that no arm could turn red. The red of these three is a staged break. F7af is one site that a loop runs four times, once
+for each read of AC14. F7ab and F7ae hold rules of §4 that no criterion names.
+
+`FLOOR_ASSERTIONS` rises by 17, from 155 to 172: eight rows for F7s to F7z and nine for F7aa to F7af. The leg's ceiling is not
+changed here. The arms add 14 prepared merges to the suite, and its time is read at its first owed run.
 
 The quoted name of AC9 has no arm, for the reason AC9 gives.
 
@@ -273,6 +318,12 @@ New arm: tools/push-main.test.sh · covers AC6 · F7w, one merge using every exc
 New arm: tools/push-main.test.sh · covers AC7 AC8 · F7x, a hand-resolved conflict beside a rewritten file that this build's own commit marks generated, on the base lander · FLOOR_ASSERTIONS +1
 New arm: tools/push-main.test.sh · covers AC9 · F7y, a conflict in another build's folder kept at the first parent's copy, on the base lander · FLOOR_ASSERTIONS +1
 New arm: tools/push-main.test.sh · covers AC10 · F7z, a named octopus, on the base lander · FLOOR_ASSERTIONS +1
+New arm: tools/push-main.test.sh · covers AC8 · F7aa, a named merge from which this build's own unlanded `merge=ours` dropped a landed edit, on the first build · FLOOR_ASSERTIONS +1
+New arm: tools/push-main.test.sh · covers none · F7ab, the same merge under a subject naming nothing, on the first build · FLOOR_ASSERTIONS +1
+New arm: tools/push-main.test.sh · covers AC3 · F7ac, a named `-s ours` merge that keeps the old pointer of a submodule set to `ignore = all`, on the first build · FLOOR_ASSERTIONS +1
+New arm: tools/push-main.test.sh · covers AC2 · F7ad, a named merge of this build's own unlanded unit, with the check refusing every merge that brings a commit · FLOOR_ASSERTIONS +1
+New arm: tools/push-main.test.sh · covers none · F7ae, a named merge that moves a landed file into this build's folder, with `--no-renames` removed · FLOOR_ASSERTIONS +1
+New arm: tools/push-main.test.sh · covers AC14 · F7af, F7s's merge with each of the four reads failing in turn, with that read's guard removed · FLOOR_ASSERTIONS +4
 
 ## 7. Open questions
 
@@ -281,6 +332,15 @@ none
 ## 8. Revision log
 
 - rev-1 · 2026-12-24 · initial draft.
+- rev-2 · 2026-12-24 · S1 · §3 · §4 · AC14 · §6 · fold: both reference merges read the landed attributes, the path list
+  names every submodule pointer, the path loop splits on newlines, the arms F7aa to F7af and the new bug class are named,
+  and a failed read has a criterion, per
+  2026-12-24-build-TOOL-aProvenMerge-1-deviation-1,
+  2026-12-24-build-TOOL-aProvenMerge-1-deviation-2,
+  2026-12-24-build-TOOL-aProvenMerge-1-deviation-3,
+  2026-12-24-build-TOOL-aProvenMerge-1-deviation-4,
+  2026-12-24-build-TOOL-aProvenMerge-1-deviation-5,
+  2026-12-24-build-TOOL-aProvenMerge-1-deviation-6.
 
 ## 9. Reuse audit
 

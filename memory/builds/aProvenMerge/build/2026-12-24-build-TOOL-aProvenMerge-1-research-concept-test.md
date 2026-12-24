@@ -79,6 +79,11 @@ The figures under today's rules are the ones the owner chose from. All 38 merges
 are read, so the difference is only files that gained `merge=ours` later. With the parent check the columns "at the time"
 read 200 and 40.
 
+**After the closing review** both reference merges read their attributes at the advertised tip, and the same replay ran again
+with that code. By the rules landed at the time, content refuses 78 of 382, and 36 of 122 since 2026-12-01. With the parent
+check the figures are 187 and 40. No merge is refused that the first version credited, and 23 are credited that it refused.
+Under today's rules, those at 0e9701f27e, it refuses the same 63 of 382 and 24 of 122 the owner chose from.
+
 Not known: whether each refused merge was honest. Today's merge drivers were used throughout.
 
 ## 5. Known limits, to state in the spec and in `help/landing.md`
