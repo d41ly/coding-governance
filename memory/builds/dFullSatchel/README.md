@@ -23,7 +23,7 @@ caused-by: de68b4bf-b376-4504-8686-4ba52baa079c
 
 ## Build-level rules
 - Two units, both Tier 2: the copies, then the check. No spec audit was declared.
-- Unit 2 is built only once dSteadyBar is on origin/main and merged here, since its predicate reds that build's files until then.
+- Unit 2 is built over dSteadyBar's prepared landing, merged here at 3ee136935d, since its predicate reds that build's files without it. The owner said on 2026-12-24 to stop waiting for origin/main, so this branch lands after dSteadyBar and merges any later commit of it first.
 - No slow suite runs without the owner's typed `slow suites:`; an arm is verified by a hermetic probe built from its suite's own setup, and the suite run is named owed.
 - Every other red of those held suites belongs to dRedeemedHarness and dMendedShelf.
 - Merge and push each wait for the owner's explicit ask.

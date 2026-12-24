@@ -785,7 +785,8 @@ PLANTS = {
 }
 FIX_ENV = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@e", "GIT_COMMITTER_NAME": "t",
            "GIT_COMMITTER_EMAIL": "t@e", "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.autocrlf",
-           "GIT_CONFIG_VALUE_0": "false", "GOV_DEFAULT_BRANCH": "main"}
+           "GIT_CONFIG_VALUE_0": "false", "GOV_DEFAULT_BRANCH": "main",
+           "PYTHONDONTWRITEBYTECODE": "1"}  # the lander refuses a fixture tree holding untracked bytecode
 FIX_ROWS = (("local-hook", "verdict_backends:read_local_verdict", "false"),
             ("peer-node", "verdict_backends:read_peer_verdict", "true"),
             ("remote-ci", "remote_verdict:read_remote_verdict", "true"))
@@ -821,7 +822,7 @@ def write_fixture_tree(top, files, remote=True, kits=True):
     if kits:
         policy = resolve_kit_dir("policy", "policy.py", HERE)
         put[f"{FIX_TOOLS}/push-main.sh"] = (TOOL_ROOT / "push-main.sh").read_text(encoding="utf-8")
-        for name in ("policy.py", "budgets.py", "caps.toml", "catalogue.toml"):
+        for name in (*sorted(p.name for p in policy.glob("*.py")), "caps.toml", "catalogue.toml"):
             put[f"{FIX_TOOLS}/{policy.name}/" + name] = (policy / name).read_text(encoding="utf-8")
         for name in FIX_KIT_FILES:
             put[f"{FIX_KIT}/" + name] = (HERE / name).read_text(encoding="utf-8")
