@@ -462,7 +462,7 @@ sys.path.insert(0, sys.argv[1])
 import roles_lib
 print(roles_lib.resolve_kit_dir("policy", "policy.py", sys.argv[1]).as_posix())' "$HERE" 2>/dev/null); A6PK=${A6PK%$'\r'}
   [ -z "$A6PK" ] || { cp "$A6PK"/*.py "$A6PK"/*.toml "$A6PK"/policy-* "$TMP_ROOT/pack-landed/policy/" && rm -f "$TMP_ROOT/pack-landed/policy"/kit.toml; }
-  _v=0; [ -f "$TMP_ROOT/pack-landed/policy/presets.py" ] && [ ! -e "$TMP_ROOT/pack-landed/policy/kit.toml" ] && _v=1
+  _v=0; [ -f "$TMP_ROOT/pack-landed/policy"/presets.py ] && [ ! -e "$TMP_ROOT/pack-landed/policy"/kit.toml ] && _v=1
   check_arm "arm 6 the policy kit's copy holds presets.py and no kit.toml" "$_v"
   printf '{"env":{"CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS":"1","CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS":"1"}}\n' > "$FX/.claude/settings.local.json"
   ( cd "$FX" && git add -- "$(<"$TMP_ROOT/a6.harness")" && git -c user.email=t@t.test -c user.name=t commit -qm "the build harness, landed" --no-verify ) >/dev/null 2>&1

@@ -525,7 +525,7 @@ else
   # The harness rule 8's order arm names below, committed so its blob is the landed one (S3).
   printf 'const s = await agent("one")\n' > "$R7/$LBW/h.js"
   write_policy_kit "$R7/kits/policy"
-  if [ -f "$R7/kits/policy/presets.py" ] && [ ! -e "$R7/kits/policy/kit.toml" ]; then echo "ok   fixture: the policy kit's copy holds presets.py and no kit.toml"; pass=$((pass+1)); else echo "FAIL fixture: the policy kit's copy holds presets.py and no kit.toml"; fail=$((fail+1)); fi
+  if [ -f "$R7/kits/policy"/presets.py ] && [ ! -e "$R7/kits/policy"/kit.toml ]; then echo "ok   fixture: the policy kit's copy holds presets.py and no kit.toml"; pass=$((pass+1)); else echo "FAIL fixture: the policy kit's copy holds presets.py and no kit.toml"; fail=$((fail+1)); fi
   printf '[runtime]\nagents-in-flight = 2\n' > "$R7/.governance/policy.toml"
   ( cd "$R7" && git init -q . && git symbolic-ref HEAD refs/heads/main && git config user.email t@t.test \
       && git config user.name t && git add -A && git commit -qm limit --no-verify )
