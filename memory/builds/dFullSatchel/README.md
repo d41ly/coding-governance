@@ -42,14 +42,14 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 2 unit(s) · node d · opened 2026-12-24 · streams tooling
+**Build status:** INPROGRESS · 2 unit(s) · node d · opened 2026-12-24 · streams tooling
 ids TOOL-dFullSatchel-1 TOOL-dFullSatchel-2
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-dFullSatchel-1 — each fixture's copy of the policy kit is taken by pattern](spec/2026-12-24-spec-TOOL-dFullSatchel-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-24 |
-| [TOOL-dFullSatchel-2 — an arm of the policy check reds a list naming the reader and only some of the modules it imports](spec/2026-12-24-spec-TOOL-dFullSatchel-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-24 |
+| [TOOL-dFullSatchel-2 — an arm of the policy check reds a list naming the reader and only some of the modules it imports](spec/2026-12-24-spec-TOOL-dFullSatchel-2.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
 Records: 5 bound to this build, across 3 record folder(s).

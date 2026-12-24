@@ -1,6 +1,6 @@
 # TOOL-dFullSatchel-2 — an arm of the policy check reds a list naming the reader and only some of the modules it imports
 
-**Status:** SPECCED · rev-1 · 2026-12-24 · node d · Tier-2 · base 45493d9c · streams tooling · order 2 · closes TOOL-dKeptSession-11
+**Status:** INPROGRESS · rev-1 · 2026-12-24 · node d · Tier-2 · base 45493d9c · streams tooling · order 2 · closes TOOL-dKeptSession-11
 
 <!-- gen:spec-records -->
 
