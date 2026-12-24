@@ -4150,7 +4150,7 @@ DESCRIPTOR_KEYS: dict[str, dict[str, str]] = {
         "verdict_backend": (("{prefix}/run-gates/verdict_backends.py",
                              "name off_node owner reader workflow"),
                             ("{prefix}/run-gates/remote_verdict.py", "job step")),
-        "version_from": (("{prefix}/govkit/govkit.py", "file none pattern"),),
+        "version_from": (("{prefix}/govkit/govkit.py", "delegates file none pattern"),),
     }.items()
 }
 
@@ -14687,8 +14687,9 @@ def cmd_shipped(root: pathlib.Path, epoch: bool = False) -> int:
     and prints NO row: a reader must not grade a narrowed set as the whole one.
 
     `epoch` (the `--epoch` flag, TOOL-aSparedSpawn-12 S6) keeps only the rows whose role is in
-    `EPOCH_ROLES`, the filter `derive_epoch_state` applies to these same survivors, so "this kit
-    moved" has one answer for the version-bump rule and for the run-gates held-tier selection.
+    `EPOCH_ROLES`, the filter `derive_epoch_state` applies to these same survivors. That is the
+    SHIPPED half of the set the version-bump rule measures: the delegates a descriptor declares are
+    no rows here, so the run-gates held-tier selection does not see a move of one no kit ships.
     """
     try:
         descs = read_shipped_descriptors(root)
@@ -14751,14 +14752,56 @@ def derive_regenerate_argvs(root: pathlib.Path, eid: str, desc: dict) -> list[li
     return out
 
 
+def read_delegates(root: pathlib.Path, desc: dict) -> tuple[list[str], str]:
+    """The files the gate `version_from.delegates` names scans: `(paths, why)` (TOOL-aDatedDelegate-1).
+
+    The key names a file in the entry's home, and its one `DELEGATES="${_kit}<path> ..."` line, read
+    from the working tree as TEXT, is the list: the gate's own line, never a copy. Each word resolves
+    as the gate resolves it: `${_kit}` is the home, `..` is folded, and a path above the repository or
+    absent from the tree is passed over. A non-empty `why` names the file and what this reader does
+    not cover, and the caller answers `broken`, so a list it cannot read is never a shorter one.
+    """
+    name = (desc.get("version_from") or {}).get("delegates")
+    if name is None:
+        return [], ""
+    home = (desc.get("home") or "").rstrip("/")
+    kit = f"{home}/" if home else ""
+    src = f"{kit}{name}"
+    try:
+        text = (root / src).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        return [], f"{src} does not read as UTF-8 text ({type(exc).__name__})"
+    # An indented or `+=` assignment counts too: it changes the list the first line states.
+    lines = [ln for ln in text.split("\n") if re.match(r"[ \t]*DELEGATES\+?=", ln)]
+    if len(lines) != 1:
+        return [], f"{src} holds {len(lines)} DELEGATES= lines, not one"
+    m = re.fullmatch(r'DELEGATES="([^"]*)"[ \t]*', lines[0])
+    if not m:
+        return [], f"{src} has a DELEGATES= line that is not one double-quoted value"
+    words = re.findall(r"[^ \t]+", m.group(1))
+    if not words:
+        return [], f"{src} has an empty DELEGATES list; a kit with no delegate drops the key"
+    paths = set()
+    for w in words:
+        wm = re.fullmatch(r"\$\{_kit\}([A-Za-z0-9_.-][A-Za-z0-9_./-]*)", w)
+        if not wm:
+            return [], f"{src} has the DELEGATES word {w}, which is not ${{_kit}} and a plain relative path"
+        path = posixpath.normpath(kit + wm.group(1))
+        if path.split("/", 1)[0] != ".." and (root / path).is_file():
+            paths.add(path)
+    return sorted(paths), ""
+
+
 def derive_epoch_state(root: pathlib.Path, eid: str, desc: dict, base: str, head: str = "HEAD",
                        now: str | None = None) -> tuple[str, str, str, int]:
     """One entry's epoch verdict over `<base>..<head>`: `(kind, text, mover, files)`.
 
+    The measured paths are the entry's shipped sources in `EPOCH_ROLES` and the delegates its
+    descriptor declares, shipped or not (`read_delegates`, TOOL-aDatedDelegate-1).
     `kind` is `clean`, `skip`, `moved` (a move no bump dates, the one fault a minted value cures) or
-    `broken` (no source to measure, an unreadable version). `text` is the line `epoch` prints after
-    `epoch: <eid> · `. `now` is the value to grade as the head's; None reads it at `head`, and
-    `mint` passes the working tree's. TOOL-aMendedFleet-65 S2: the leg that grades and the verb
+    `broken` (no source to measure, an unreadable version or delegate list). `text` is the line
+    `epoch` prints after `epoch: <eid> · `. `now` is the value to grade as the head's; None reads it
+    at `head`, and `mint` passes the working tree's. TOOL-aMendedFleet-65 S2: the leg that grades and the verb
     that mints call this one function, so they cannot disagree about which entry owes a bump.
     """
     rng = f"{base}..{head}"
@@ -14782,6 +14825,10 @@ def derive_epoch_state(root: pathlib.Path, eid: str, desc: dict, base: str, head
         now = resolve_version_value_at(root, desc, head)
     if now.startswith("("):
         return "broken", f"FAILED · version {now} at {where}", "", 0
+    delegates, why = read_delegates(root, desc)
+    if why:
+        return "broken", f"FAILED · delegates: {why}", "", 0
+    paths = sorted({*paths, *delegates})
     movers = git(root, "rev-list", "--full-history", "--no-merges", rng, "--", *paths).split()
     if not movers:
         return "clean", f"clean · {now}", "", 0
@@ -14820,23 +14867,25 @@ resolve_landing_base = upgrade_steps.resolve_landing_base
 
 
 def cmd_epoch(root: pathlib.Path, base: str | None) -> int:
-    """TOOL-aRepatriatedFork-15 S1, S5 — a kit whose shipped bytes move bumps its version.
+    """TOOL-aRepatriatedFork-15 S1, S5 — a kit whose shipped or delegate bytes move bumps its version.
 
     `check-verdict-epoch.sh`'s TOPOLOGICAL rule, lifted from one engine to every registry entry.
-    Over `<base>..HEAD`, every commit that changes a byte of the entry's shipped set — the
-    `govkit.py shipped` rows in EPOCH_ROLES — must be an ancestor of, or equal to, a commit that
-    changes the entry's version VALUE. Asked as one `rev-list HEAD ^base ^S...`: whatever is left
+    Over `<base>..HEAD`, every commit that changes a byte of the entry's measured set — the
+    `govkit.py shipped` rows in EPOCH_ROLES, and the files its `version_from.delegates` gate scans
+    (`read_delegates`) — must be an ancestor of, or equal to, a commit that changes the entry's
+    version VALUE. Asked as one `rev-list HEAD ^base ^S...`: whatever is left
     is a move no bump dates. That is stricter than "the newest move precedes the newest bump" on a
     branchy range, and identical to it on a line.
 
     BYTES, NOT BEHAVIOUR. An adopter's comparison reads blob ids, so a comment-only move reds it
-    exactly as a logic change does; counting every shipped byte over-counts on purpose.
+    exactly as a logic change does; counting every measured byte over-counts on purpose.
 
     Merges are not moves (`--no-merges`): a merge introduces no byte its parents did not carry.
     An entry declaring no version is not graded: it prints an announced `skip` naming what moved.
 
     DOES NOT CHECK: that the bump is the RIGHT size, that every marker carrying the value moved with
-    it (`<prefix>/check-kit-versions.sh` owns that), or files a descriptor withholds from its survivors.
+    it (`<prefix>/check-kit-versions.sh` owns that), or files a descriptor withholds from its survivors,
+    unless one is a declared delegate, which is measured whether or not a kit ships it.
     Nor a move made inside a merge's own resolution, and a merge that brings a new value in counts
     as a bump for every move it contains: over a long branchy range that is lenient, and on the
     push-boundary range the base check above is what closes it.
@@ -14873,8 +14922,9 @@ def cmd_epoch(root: pathlib.Path, base: str | None) -> int:
 def cmd_mint(root: pathlib.Path, base: str, head: str | None) -> int:
     """TOOL-aMendedFleet-65 S1 — the lander's half of the epoch rule: mint what `epoch` would fail.
 
-    For every entry declaring a version, the `derive_epoch_state` verdict over `<base>..<head>` with
-    the value read from the WORKING TREE, which is the tree the lander is about to commit. A `moved`
+    For every entry declaring a version, the `derive_epoch_state` verdict over `<base>..<head>`, its
+    declared delegates measured beside its shipped sources, with the value read from the WORKING
+    TREE, which is the tree the lander is about to commit. A `moved`
     entry gets its value's last dotted component plus one, written on its `version_from` line; then
     `write_version_carriers` moves every other carrier and each minted entry's `[[regenerate]]`
     argvs run from the repo root. `--head` defaults to `MERGE_HEAD` mid-merge, else `HEAD`.

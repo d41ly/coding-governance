@@ -1,11 +1,12 @@
 # TOOL-aDatedDelegate-1 — the minter owes a version for the delegates the verdict-epoch gate scans
 
-**Status:** SPECCED · rev-1 · 2026-12-24 · node a · Tier-2 · base 00ac1f245f · streams tooling · order 1 · closes TOOL-aBatchedPacket-3
+**Status:** INPROGRESS · rev-1 · 2026-12-24 · node a · Tier-2 · base 00ac1f245f · streams tooling · order 1 · closes TOOL-aBatchedPacket-3
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-aDatedDelegate-1-deviation-1.md](../build/2026-12-24-build-TOOL-aDatedDelegate-1-deviation-1.md) | deviation | — |
 | [2026-12-24-prompt-TOOL-aDatedDelegate-1-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aDatedDelegate-1-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aDatedDelegate-1-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aDatedDelegate-1-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aDatedDelegate-1-brief.md](../prompts/2026-12-24-prompt-TOOL-aDatedDelegate-1-brief.md) | research | — |

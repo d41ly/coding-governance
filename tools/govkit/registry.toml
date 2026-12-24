@@ -349,6 +349,8 @@ grades gov's OWN spec corpus against gov's OWN gate manifest. Its leg join reads
 which registry.toml already exempts as gov-specific by construction, and its waiver registry is seeded
 from THIS tree's measured hits. An adopter's specs are theirs and their manifest lives elsewhere;
 shipping this would red on install day for a population gov never measured. Prescribed for copy nowhere.
+No kit ships it, yet hygiene check 29 runs it, so it is a delegate of memory-tree's verdict-epoch gate:
+a move of it is dated by the memory-tree version, through `version_from.delegates`. TOOL-aDatedDelegate-1.
 """
 
 [[exempt]]

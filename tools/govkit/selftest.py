@@ -1466,9 +1466,14 @@ def check_mint_verb(tmp: pathlib.Path) -> None:
     1.1 on the constant AND its same-line marker, after which `epoch` grades the tree clean and a
     second `mint` writes nothing. Observed RED against the base govkit, which has no `mint` verb and
     printed FAILED with exit 1 off the boundary.
+
+    TOOL-aDatedDelegate-1 S5: `dk` names a delegate no kit ships, through a `..` segment on its gate's
+    `DELEGATES` line. A move of it alone owes `dk` a version, and a line the reader does not cover is
+    FAILED from both verbs over a range that moved nothing. Observed RED against the base govkit,
+    which ignores the key and reads `dk` clean.
     """
     fx = tmp / "mint-fx"
-    for d in (f"{PFX}{KIT_NAMES['govkit']}/entries", f"{PFX}vk", f"{PFX}nk"):
+    for d in (f"{PFX}{KIT_NAMES['govkit']}/entries", f"{PFX}vk", f"{PFX}nk", f"{PFX}dk"):
         (fx / d).mkdir(parents=True, exist_ok=True)
     gk = fx / PFX / KIT_NAMES["govkit"] / "govkit.py"
     shutil.copy(GOVKIT, gk)
@@ -1477,7 +1482,8 @@ def check_mint_verb(tmp: pathlib.Path) -> None:
     files = {
         f"{PFX}{KIT_NAMES['govkit']}/registry.toml":
             '[[entry]]\nid = "vk"\ndescriptor = "{prefix}/govkit/entries/vk.kit.toml"\n\n'
-            '[[entry]]\nid = "nk"\ndescriptor = "{prefix}/govkit/entries/nk.kit.toml"\n',
+            '[[entry]]\nid = "nk"\ndescriptor = "{prefix}/govkit/entries/nk.kit.toml"\n\n'
+            '[[entry]]\nid = "dk"\ndescriptor = "{prefix}/govkit/entries/dk.kit.toml"\n',
         f"{PFX}{KIT_NAMES['govkit']}/entries/vk.kit.toml":
             'id = "vk"\nhome = "vk"\n'
             'version_from = { file = "vk.sh", pattern = "^KIT_VK_VERSION=" }\n\n'
@@ -1485,6 +1491,14 @@ def check_mint_verb(tmp: pathlib.Path) -> None:
         f"{PFX}{KIT_NAMES['govkit']}/entries/nk.kit.toml":
             'id = "nk"\nhome = "nk"\nversion_from = { none = "a fixture kit" }\n\n'
             '[[files]]\ninclude = ["nk.sh"]\nrole = "engine"\nto = "{prefix}/{relpath}"\n',
+        f"{PFX}{KIT_NAMES['govkit']}/entries/dk.kit.toml":
+            'id = "dk"\nhome = "dk"\n'
+            'version_from = { file = "dk.sh", pattern = "^KIT_DK_VERSION=", delegates = "gate.sh" }\n\n'
+            '[[files]]\ninclude = ["dk.sh", "gate.sh"]\nrole = "engine"\nto = "{prefix}/{relpath}"\n',
+        # Beside the delegate, one path no tree holds and one above the repository: both passed over.
+        f"{PFX}dk/gate.sh": 'DELEGATES="${_kit}../side.py ${_kit}gone.py ${_kit}../../../out.py"\n',
+        f"{PFX}dk/dk.sh": "KIT_DK_VERSION=1.0   # gov:kit dk@1.0\n",
+        f"{PFX}side.py": "one = 1\n",
         f"{PFX}vk/vk.sh": "KIT_VK_VERSION=1.0   # gov:kit vk@1.0\n",
         f"{PFX}vk/lib.sh": "echo one\n",
         f"{PFX}nk/nk.sh": "echo nk\n",
@@ -1542,6 +1556,52 @@ def check_mint_verb(tmp: pathlib.Path) -> None:
     p = run_gk("mint", "--base", "no-such-rev")
     check("[aMF-65 S1] an unresolvable base is a FAILED exit 1",
           p.returncode == 1 and "mint: FAILED · no base" in p.stdout, p.stdout + p.stderr)
+
+    base = run_gov_git(fx, "rev-parse", "HEAD")
+    (fx / PFX / "side.py").write_text("two = 2\n", encoding="utf-8", newline="\n")
+    settle(fx, "move a delegate no kit ships")
+    p = run_gk("epoch", push_base=base)
+    check("[aDD-1 AC2] a move of a file only the DELEGATES line names is FAILED at the push boundary",
+          p.returncode == 1 and "epoch: dk · FAILED · moved in" in p.stdout
+          and "epoch: vk · clean" in p.stdout, p.stdout + p.stderr)
+    p = run_gk("mint", "--base", base)
+    check("[aDD-1 AC2] ...`mint` writes the next version for it",
+          p.returncode == 0 and "mint: dk · 1.0 -> 1.1" in p.stdout, p.stdout + p.stderr)
+    settle(fx, "minted for the delegate")
+    p = run_gk("epoch", push_base=base)
+    check("[aDD-1 AC2] ...and `epoch` then reads it clean, exit 0",
+          p.returncode == 0 and "epoch: dk · clean · 1.1" in p.stdout, p.stdout + p.stderr)
+    base = run_gov_git(fx, "rev-parse", "HEAD")   # an empty range: no kit moved at all
+    good = '"${_kit}../side.py"'
+    for form, text in (("no DELEGATES line", "echo gate\n"),
+                       ("two lines", f"DELEGATES={good}\nDELEGATES={good}\n"),
+                       ("an appending line", f'DELEGATES={good}\nDELEGATES+=" ${{_kit}}x.py"\n'),
+                       ("an empty value", 'DELEGATES=""\n'),
+                       ("an unquoted value", "DELEGATES=${_kit}../side.py\n"),
+                       ("a word not opening with ${_kit}", 'DELEGATES="${_kit}../side.py side.py"\n')):
+        (fx / PFX / "dk" / "gate.sh").write_text(text, encoding="utf-8", newline="\n")
+        for verb, p in (("epoch", run_gk("epoch", push_base=base)), ("mint", run_gk("mint", "--base", base))):
+            check(f"[aDD-1 AC3] {form}: `{verb}` prints FAILED naming the kit and the file, exit 1",
+                  p.returncode == 1 and f"{verb}: dk · FAILED · delegates: {PFX}dk/gate.sh" in p.stdout,
+                  p.stdout + p.stderr)
+
+
+def check_own_delegates() -> None:
+    """TOOL-aDatedDelegate-1 AC4 — this repository's memory-tree descriptor reaches its gate's list.
+
+    One path per word of the `DELEGATES` line, the spec-token checker among them, which no kit ships.
+    Observed RED with the `delegates` key removed from the descriptor. DOES NOT run the gate, so it
+    does not check that the gate spells each path the same.
+    """
+    gk = govkit_module()
+    desc = gk.read_shipped_descriptors(GOV_ROOT)["memory-tree"][0]
+    paths, why = gk.read_delegates(GOV_ROOT, desc)
+    line = next(ln for ln in (KIT_DIRS["memory-tree"] / "check-verdict-epoch.sh").read_text(
+        encoding="utf-8").split("\n") if ln.startswith("DELEGATES="))
+    check("[aDD-1 AC4] memory-tree's delegates resolve, one path per word of the gate's line",
+          not why and len(paths) == len(set(paths)) == line.count("${_kit}") > 0, f"{why} {paths}")
+    check("[aDD-1 AC4] ...the spec-token checker among them",
+          f"{PFX}check-spec-tokens.py" in paths, f"{why} {paths}")
 
 
 def check_fix_carriers(tmp: pathlib.Path) -> None:
@@ -8959,6 +9019,7 @@ def main() -> int:
         check_shipped_verb(tmp)
         check_epoch_verb(tmp)
         check_mint_verb(tmp)
+        check_own_delegates()
         check_fix_carriers(tmp)
         check_adopter_owned(tmp / "own")
         check_apply_owned(tmp / "ao")
