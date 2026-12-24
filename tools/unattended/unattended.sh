@@ -18,6 +18,7 @@
 #   unattended.sh --park <slug> --item <text> --reason <text> [--pick <resolution> | --withheld <class>]   # record a decision MID-RUN: what the run picked, or why it may not
 #   unattended.sh --propose <slug> --item <text> --step <s> --reason <text>  # amend a playbook LATER
 #   unattended.sh --refused <slug> --item <tag> --key <key> --reason <text> [--rule <r> --remedy <m> --actor <a>]  # record a refused item; --plan prints the frontier
+#   unattended.sh --repaired <slug> --return <file>  # route each repair of a handed fact a return declares, and file its ask in the producing build's BACKLOG.md
 #   unattended.sh --rescope <slug> --act <retire|supersede|add|defer> --item <id> [--successor <id>] --reason <text>
 #   unattended.sh --rescope <slug> --flow <tag> --act <add|amend|exclude|supersede> --item <id> [--row <path>] --reason <text>
 #   unattended.sh --dispatch <slug> --pass <id> --writes <path> [<path> ...] [--writes <path> ...] [--fix-of <red>]
@@ -43,6 +44,8 @@
 #   unattended.sh --check-commit <message file>                    # from commit-msg: refuse an open pass's undeclared staged path
 #   unattended.sh --check-specs <slug> <unit> [<unit> ...]   # --dispatch's spec-file refusals, before the spec commit
 #   unattended.sh --claims [--with-key]                            # every run claim and lease on the remote: name, node or fleet tag, status, beat-age-s, verdict[, key]
+#   unattended.sh --problems-for <item>                            # the problems on the remote whose subject meets a seed path on stdin: a state line, then one row each; 0 in every state, 2 on a refused item
+#   unattended.sh --fork-state <slug> <unit>#<F-id>                # who decided one F-item of a unit's section 8: agent, owner, open or absent; read-only, 2 on a refused item
 #   unattended.sh --lease acquire|renew|release|take-over|offer <kind> <name> [<sub>] [--witness <sha>] [--as <status>] [--for draw] [--to <fleet tag>[/<session>]]   # one lease of a build, unit, cadence run or request, by compare-and-swap; one line
 #   unattended.sh --lease flush                                    # push this node's queued offline lease writes, oldest first
 #   unattended.sh --lease status <kind> <name> [<sub>]             # one lease read, read-only: tail, fleet tag, session, status, verdict, epoch, TAB-separated; or `lease — none · <tail>`
@@ -151,10 +154,10 @@ KIT_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # read wrong, it does not RUN; the usage text is rendered from the docstring above, which is the only
 # place a verb's arguments are spelled; and the two carriers in other files are joined to this one by
 # the gate leg, because no runtime derivation crosses a file boundary.
-VERBS_SLUG="--preflight --status --audit --wake --register-task --release-task --liveness --restart-prompt --resume --close --authorization --landed --abort --hold --handoff --settle --park --propose --refused --attest --record-piece --record-set --record-round --chain-verdict --rescope --dispatch --review --trigger --recommend --fix-pass --pay-leg --exhausted --brief --beat"
+VERBS_SLUG="--preflight --status --audit --wake --register-task --release-task --liveness --restart-prompt --resume --close --authorization --landed --abort --hold --handoff --settle --park --propose --refused --repaired --attest --record-piece --record-set --record-round --chain-verdict --rescope --dispatch --review --trigger --recommend --fix-pass --pay-leg --exhausted --brief --beat"
 # The verbs whose argument is POSITIONAL and which exit inside the parse loop. Separate because the
 # dispatch cannot treat them alike, and merged again for every reader, who does not care.
-VERBS_INLINE="--plan --check-specs --phase --check-commit --claims --lease --register --mail --card-ref --request --request-publish --request-draw --entry-claim --request-consent --request-check --feed --overlaps --path-tokens --version"
+VERBS_INLINE="--plan --check-specs --phase --check-commit --claims --problems-for --fork-state --lease --register --mail --card-ref --request --request-publish --request-draw --entry-claim --request-consent --request-check --feed --overlaps --path-tokens --version"
 verbs_all()   { printf '%s %s' "$VERBS_SLUG" "$VERBS_INLINE"; }
 is_slug_verb(){ case " $VERBS_SLUG " in *" $1 "*) return 0 ;; esac; return 1; }
 verb_list() { # -> "--a, --b and --c", for a human reading a refusal
@@ -908,7 +911,7 @@ read_bound_key RESUME_STALE_BOUND "$RESUME_STALE_BOUND_DEFAULT" seconds "a run r
 # ARGV STATE, not a conf default. Initialised AFTER the conf is sourced: in the default block above,
 # a tracked `.unattended.conf` could pre-set it and defeat the "--park requires --item" refusal by
 # supplying the item nobody typed.
-PK_ITEM=""; PK_STEP=""; RF_KEY=""; RF_RULE=""; RF_REMEDY=""; RF_ACTOR=""
+PK_ITEM=""; PK_STEP=""; RT_FILE=""; RF_KEY=""; RF_RULE=""; RF_REMEDY=""; RF_ACTOR=""
 # `--park`'s two tails (TOOL-dSettledFork-1). PK_TAILS names each flag given, so one given empty is refused
 # for its value and never read as one not given.
 PK_PICK=""; PK_WITHHELD=""; PK_TAILS=""
@@ -1007,6 +1010,7 @@ VERB_REQUIRES="--abort --reason --code
 --park --item --reason
 --propose --item --step --reason
 --refused --item --key --reason
+--repaired --return
 --rescope --reason
 --brief --unit --path
 --record-set --leg --verdict
@@ -2506,8 +2510,62 @@ CLAIM_KV_AWK='function read_kv(line, keys, v, loose,   s, p, k, x) {
     if ((k in keys) && !(k in v)) { gsub(/\t/, " ", x); v[k] = x } }
 '
 
-# EVERY CLAIM, IN ONE BOUNDED FETCH into this clone's private cache namespace - no FETCH_HEAD, no
-# branch, no remote-tracking ref - then ONE `for-each-ref`, ONE `date` for every age and two `awk`
+# THE ONE READER OF A WHOLE `refs/gov/*` NAMESPACE (TOOL-dFurnishedOrders-20 S1), extracted from
+# `read_claims` at its second instance, the problem register's read. The one remote through
+# `resolve_claim_remote`, then ONE bounded fetch of every namespace named, `+<ns>/*` into this clone's
+# private cache `refs/gov/remote/<the namespace's last component>/*`, no FETCH_HEAD, no branch and no
+# remote-tracking ref, then every cached commit sighted into the feed, then ONE `for-each-ref` over the
+# caches into `$GN_DIR/refs`, each record `\001<cache ref> TAB <commit>` and then its message. The caller
+# removes GN_DIR. `cached` fetches nothing and reads the caches as they stand. A read that failed leaves
+# no directory, its reason in GN_WHY, and GN_OFFLINE 1 where the remote did not answer; it prints
+# nothing but check 24 under `strict`, so each caller's line is its own. WHAT IT DOES NOT SERVE: the
+# mail, card and request reads, which fetch one build's or one key's refs and not a namespace.
+GN_DIR=""; GN_WHY=""; GN_OFFLINE=""
+read_gov_namespace() { # strict|soft|quiet|cached · namespace… -> 0 with GN_DIR, or 1 with GN_WHY
+  local pol="$1" rc ns _st=$status _nc=${#RUNLOG_CHECKS[@]}
+  local -a specs=() caches=()
+  shift
+  GN_DIR=""; GN_WHY=""; GN_OFFLINE=""
+  # QUIET IS QUIET FOR CHECK 24 TOO: `--beat` refuses nothing but a missing record, so the remote
+  # count's own refusal is swallowed, status and run-log entry included, and reaches GN_WHY instead.
+  # SOFT TAKES THE SAME BRANCH (TOOL-aGraftedHelix-32): its callers promise a step announced and never
+  # failing the verb, so check 24 reaches them only as the reason in their own one line.
+  if [ "$pol" = quiet ] || [ "$pol" = soft ] || [ "$pol" = cached ]; then
+    resolve_claim_remote >/dev/null; rc=$?
+    status=$_st; RUNLOG_CHECKS=("${RUNLOG_CHECKS[@]:0:$_nc}")
+  else
+    resolve_claim_remote; rc=$?
+  fi
+  [ "$rc" = 0 ] || { GN_WHY="the clone does not declare exactly one remote, check 24"; return 1; }
+  GN_DIR=$(mktemp -d) || { GN_DIR=""; GN_WHY="cannot create a scratch directory to bound the read in"; return 1; }
+  for ns in "$@"; do
+    caches+=("refs/gov/remote/${ns##*/}/")
+    [ "$pol" != cached ] || continue
+    STORE_REF="$ns/*"
+    # TOOL-dWellOiledMachine-55 S6: the leases are fetched from where `derive_store_ref` writes them, and
+    # no other namespace is mapped, so only a read of them pays its runtime-kit call.
+    [ "$ns" != "$LEASE_NS" ] || derive_store_ref "$ns/*" >/dev/null
+    specs+=("+$STORE_REF:refs/gov/remote/${ns##*/}/*")
+  done
+  if [ "$pol" != cached ]; then
+    observe_remote "$GN_DIR/fetch" fetch --no-tags --no-write-fetch-head --no-auto-maintenance --prune "$CR_URL" "${specs[@]}" && rc=0 || rc=$?
+    case "$rc" in
+      0) ;;
+      124) GN_WHY="the read was killed by this kit's own ${REMOTE_BOUND}s bound, so nothing was learned: $CR_URL" ;;
+      *) GN_WHY="the remote did not answer, git fetch exited $rc: $CR_URL" ;;
+    esac
+    [ -z "$GN_WHY" ] || { GN_OFFLINE=1; rm -rf "$GN_DIR"; GN_DIR=""; return 1; }
+  fi
+  # THE SIGHTINGS (TOOL-dPlacedRequest-13 S4): every cached commit past the change feed's newest line
+  # for its ref, another node's beats included, joins it oldest first; a ref whose tip is that line's
+  # commit costs one awk pass (TOOL-dPlacedRequest-27).
+  add_feed_sightings refs/gov/remote/
+  GIT for-each-ref --format='%01%(refname)%09%(objectname)%0a%(contents)' "${caches[@]}" >"$GN_DIR/refs" 2>/dev/null
+  return 0
+}
+
+# EVERY CLAIM, IN ONE BOUNDED FETCH through `read_gov_namespace`, whose one `for-each-ref` it reads,
+# then ONE `date` for every age and two `awk`
 # passes, so no claim spawns a process of its own (memory/gotchas/process-creation-is-the-suite-cost.md).
 # An empty namespace is a successful read of nothing. One row per claim, TAB-separated, every field
 # non-empty (`-` when unknown), because an empty field collapses under `read`: slug, node, status,
@@ -2550,44 +2608,18 @@ CLAIM_KV_AWK='function read_kv(line, keys, v, loose,   s, p, k, x) {
 # in that order, read from the row's own tip and `-` where it holds none. A key the record repeats, as
 # `node-hold` and `node-plan` do, keeps every value, joined by `; `.
 read_claims() { # strict|soft|quiet|cached -> 0 with CLAIM_ROWS, or 1 with CL_WHY
-  local pol="$1" d rc lf qr alive=1 nask ngot thr now fd="" own=- _st=$status _nc=${#RUNLOG_CHECKS[@]}
+  local pol="$1" d lf qr alive=1 nask ngot thr now fd="" own=-
   CLAIM_ROWS=""; CL_WHY=""; CL_OFFLINE=""
-  # QUIET IS QUIET FOR CHECK 24 TOO: `--beat` refuses nothing but a missing record, so the remote
-  # count's own refusal is swallowed, status and run-log entry included, and reaches CL_WHY instead.
-  # SOFT TAKES THE SAME BRANCH (TOOL-aGraftedHelix-32): its callers promise a claim step announced
-  # and never failing the verb, so check 24 reaches them only as the one `claims not read` line.
-  if [ "$pol" = quiet ] || [ "$pol" = soft ] || [ "$pol" = cached ]; then
-    resolve_claim_remote >/dev/null; rc=$?
-    status=$_st; RUNLOG_CHECKS=("${RUNLOG_CHECKS[@]:0:$_nc}")
-  else
-    resolve_claim_remote; rc=$?
-  fi
-  if [ "$rc" != 0 ]; then
-    CL_WHY="the clone does not declare exactly one remote, check 24"
-  elif ! d=$(mktemp -d); then
-    CL_WHY="cannot create a scratch directory to bound the claim read in"
-  elif [ "$pol" != cached ]; then
-    # TOOL-dWellOiledMachine-55 S6: the lease half of the fetch reads where `derive_store_ref` writes.
-    derive_store_ref "$LEASE_NS/*" >/dev/null
-    observe_remote "$d/fetch" fetch --no-tags --no-write-fetch-head --no-auto-maintenance --prune "$CR_URL" "+$CLAIM_NS/*:$CLAIM_CACHE/*" "+$STORE_REF:$LEASE_CACHE/*" && rc=0 || rc=$?
-    case "$rc" in
-      0) ;;
-      124) CL_WHY="the read was killed by this kit's own ${REMOTE_BOUND}s bound, so nothing was learned: $CR_URL"; CL_OFFLINE=1 ;;
-      *) CL_WHY="the remote did not answer, git fetch exited $rc: $CR_URL"; CL_OFFLINE=1 ;;
-    esac
-  fi
-  if [ -n "$CL_WHY" ]; then
-    [ -z "${d:-}" ] || rm -rf "$d"
+  # THE FETCH, its caches' records and its reasons are `read_gov_namespace`'s; the lines are this reader's.
+  if ! read_gov_namespace "$pol" "$CLAIM_NS" "$LEASE_NS"; then
+    CL_WHY=$GN_WHY; CL_OFFLINE=$GN_OFFLINE
     case "$pol" in
       strict) fail 109 "the claims on the remote could not be read, so whether another session drives this slug is unknown rather than no, and nothing was written: $CL_WHY" ;;
       soft) echo "unattended: claims not read — $CL_WHY" ;;
     esac
     return 1
   fi
-  # THE SIGHTINGS (TOOL-dPlacedRequest-13 S4): every cached commit past the change feed's newest line
-  # for its ref, another node's beats included, joins it oldest first; a ref whose tip is that line's
-  # commit costs one awk pass (TOOL-dPlacedRequest-27).
-  add_feed_sightings refs/gov/remote/
+  d=$GN_DIR
   # THE LAST FETCH (TOOL-dPlacedRequest-16 S6): a read that answered stamps `gov-last-fetch` in the
   # common dir with this node's time, written to a file of this process's own and renamed over it, so
   # a reader sees the old stamp or the new one and never a torn file. The offline queue copies it into
@@ -2599,7 +2631,6 @@ read_claims() { # strict|soft|quiet|cached -> 0 with CLAIM_ROWS, or 1 with CL_WH
       && mv -f "$CL_LFT" "${GOVFEED_DIR%$'\r'}/gov-last-fetch"; } 2>/dev/null \
       || { [ -z "${CL_LFT:-}" ] || rm -f "$CL_LFT"; }
   fi
-  GIT for-each-ref --format='%01%(refname)%09%(objectname)%0a%(contents)' "$CLAIM_CACHE/" "$LEASE_CACHE/" >"$d/refs" 2>/dev/null
   if [ "$pol" = cached ] && [ -n "${CL_QUEUED#*$'\t'}" ]; then
     qr=${CL_QUEUED%%$'\t'*}; qr="$LEASE_CACHE/${qr#"$LEASE_NS"/}"
     derive_temp_path CL_RQ "$d/refs" && { CL_REF="$qr" awk '/^\001/ { split(substr($0, 2), a, "\t"); skip = (a[1] == ENVIRON["CL_REF"]) } !skip' "$d/refs"
@@ -5715,6 +5746,74 @@ write_register() { # decision <build> <item> <fork> <file> | problem <subject> <
   esac
 }
 
+# --problems-for, THE PROBLEMS WHOSE SUBJECT MEETS AN ITEM'S SEED (TOOL-dFurnishedOrders-20). The seed is
+# on stdin, one path per line, and the register is read afresh by `read_gov_namespace`, so no answer is
+# older than its call. It prints ONE state line, then one row per problem met, sorted by subject and id:
+#   problems-for <item> · filled · <n> read · <n> met · <n> non-path · <n> malformed
+#   - problem#<id> · finding · <subject> — <the body's first line that is not blank, cut to 200 bytes>
+# THE STATE is `filled` where a row prints, `searched-empty` where the register was read and nothing met,
+# an empty seed included, and `not-installed: <why>` where it was NOT read: RUN_CLAIMS not on, tested
+# before stdin is read, or the namespace read's own reason. An unread register is never `searched-empty`.
+# THE MEET: a subject `read_path_tokens` takes for a path meets a seed path when `overlaps` holds, the
+# containment of the write-set checks, so `src/lib-extra/y` never meets `src/lib`. Any other subject,
+# a definition, a tag or a node fact, is counted `non-path` and handed nowhere until dTotalRecall's code
+# record gives it a path. A record with no `subject:` line, or whose ref ends in no 12 hex digits, the id
+# `derive_problem_id` writes and a return answers by, is counted `malformed`.
+# Exit 0 in every state, 2 for an item that is missing or no tag. It writes this clone's private cache and
+# the feed's sightings and nothing else. WHAT THIS DOES NOT CHECK: that a problem still holds, since no
+# record carries a closed state, or the text for secrets (gap-rt-44).
+# ponytail: every subject against every seed path in this shell, no fork per pair; sort both and walk them
+# once if a register grows past some thousands of entries.
+read_problems_for() { # item, its seed paths on stdin -> 0 with the state line and its rows; 2 on a refused item
+  local item="${1:-}" d line kind sub id text s paths rows="" n=0 met=0 nonpath=0 bad=0
+  local -a seed=()
+  [[ $item =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] \
+    || { echo "problems-for not read — the form is --problems-for <item>, an item tag, with its seed paths on stdin"; return 2; }
+  [ "$RUN_CLAIMS" = on ] || { echo "problems-for $item · not-installed: RUN_CLAIMS is not on, so the problem register is not read"; return 0; }
+  while IFS= read -r line || [ -n "$line" ]; do
+    line=${line%$'\r'}; [ -z "$line" ] || seed+=("$line")
+  done
+  read_gov_namespace soft refs/gov/problems || { echo "problems-for $item · not-installed: $GN_WHY"; return 0; }
+  d=$GN_DIR
+  # One TAB row per record, `r`, subject, id and text, the text last because it alone may be empty, or `m`.
+  LC_ALL=C awk "$CLAIM_KV_AWK"'
+    function flush(  id) {
+      if (ref == "") return
+      id = ref; sub(/^.*\//, "", id)
+      if (v["subject"] == "" || length(id) != 12 || id !~ /^[0-9a-f]+$/) print "m"
+      else print "r\t" v["subject"] "\t" id "\t" text
+    }
+    BEGIN { K["subject"] = 1 }
+    /^\001/ { flush(); split(substr($0, 2), a, "\t"); ref = a[1]; split("", v); part = 0; text = ""; next }
+    { sub(/\r$/, "") }
+    part == 0 { if ($0 == "") part = 1; next }
+    part == 1 { if ($0 == "") part = 2; else read_kv($0, K, v, 0); next }
+    text == "" {
+      gsub(/[[:cntrl:]]/, " "); sub(/^ +/, ""); sub(/ +$/, ""); text = $0
+      if (length(text) > 200) {   # a character the cut splits leaves whole
+        c = substr(text, 201, 1); text = substr(text, 1, 200)
+        if (c ~ /[\200-\277]/) sub(/[\300-\377]?[\200-\277]*$/, "", text)
+      }
+    }
+    END { flush() }' "$d/refs" | LC_ALL=C sort -t $'\t' -k2,2 -k3,3 >"$d/rows"
+  paths=$'\n'$(awk -F'\t' '$1 == "r" { print "`" $2 "`" }' "$d/rows" | read_path_tokens)$'\n'
+  while IFS=$'\t' read -r kind sub id text; do
+    n=$((n + 1))
+    [ "$kind" = r ] || { bad=$((bad + 1)); continue; }
+    [[ $paths == *$'\n'"$sub"$'\n'* ]] || { nonpath=$((nonpath + 1)); continue; }
+    for s in ${seed[@]+"${seed[@]}"}; do
+      overlaps "$sub" "$s" || continue
+      met=$((met + 1)); rows+="- problem#$id · finding · $sub — ${text:-the problem has no text}"$'\n'
+      break
+    done
+  done <"$d/rows"
+  rm -rf "$d"
+  [ "$met" = 0 ] && s=searched-empty || s=filled
+  echo "problems-for $item · $s · $n read · $met met · $nonpath non-path · $bad malformed"
+  printf '%s' "$rows"
+  return 0
+}
+
 # --card-ref write, THE BUILD CARD'S REMOTE REF (TOOL-dPlacedRequest-33). The kickoff engine's
 # `remote-ref` card store calls it, bounded, with the commit message it rendered in a file, so the
 # switch, the remote and the writer each live once: here. DARK BY DEFAULT: while RUN_CLAIMS is not
@@ -8399,7 +8498,10 @@ refuse_if_terminal() { # run-state file · verb · [--recorded]
 # and reads READY here. An `owner` mark is never graded. The `delegated` mode ignores the record; the
 # `open` mode prints the ids of the F-items the per-item reading leaves open, mark or record, space-
 # separated and possibly none, for `--dispatch`'s FORKED hold to name.
-plan_state() { # spec file · FORK_ITEM_CUTOFF, blank = off · [delegated|open] · [FORK_RECORD_CUTOFF, blank = off] -> prints the M2 state, or DELEGATED or NONE, or the open F-item ids
+# TOOL-dFurnishedOrders-16 S7 - THE `state:<F-id>` MODE: who decided that one F-item, the resolver of its span's
+# FIRST conforming mark, `agent` or `owner`; `open` where the per-item reading leaves it open, mark or record; and
+# `absent` for no such F-item, or a spec before the cutoff, which has no per-item reading.
+plan_state() { # spec file · FORK_ITEM_CUTOFF, blank = off · [delegated|open|state:<F-id>] · [FORK_RECORD_CUTOFF, blank = off] -> prints the M2 state, or DELEGATED or NONE, or the open F-item ids, or one F-item's agent|owner|open|absent
   local _psb="${1##*/}"
   awk -v icut="${2:-}" -v fbase="$_psb" -v mode="${3:-}" -v frcut="${4:-}" '
     BEGIN { fdate = ""
@@ -8410,6 +8512,7 @@ plan_state() { # spec file · FORK_ITEM_CUTOFF, blank = off · [delegated|open] 
     function check_mark(s) { return (s ~ /RESOLVED \((owner|agent), [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9](, delegated)?\)/) }
     function check_fitem_open(s) { return (s ~ /^- \*\*(FACT-QUESTION[^A-Za-z0-9]+)?F[0-9]+(\*\*| )/ || s ~ /^### (FACT-QUESTION[^A-Za-z0-9]+)?F[0-9]+([^A-Za-z0-9]|$)/) }
     function check_span_mark(s) { gsub(/`[^`]*`/, "", s); gsub(/"[^"]*"/, "", s); gsub(/[[:space:]]+/, " ", s); return check_mark(s) }
+    function read_resolver(s) { gsub(/`[^`]*`/, "", s); gsub(/"[^"]*"/, "", s); gsub(/[[:space:]]+/, " ", s); match(s, /RESOLVED \((owner|agent), [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9](, delegated)?\)/); return (substr(s, RSTART + 10, 5) == "owner" ? "owner" : "agent") }
     function check_delegated_mark(s) { gsub(/`[^`]*`/, "", s); gsub(/"[^"]*"/, "", s); gsub(/[[:space:]]+/, " ", s); return (s ~ /RESOLVED \(agent, [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9], delegated\)/) }
     # THE FORK RECORD (TOOL-dBoundRoles-11), the hygiene engine`s two functions spelled the same way: an
     # `agent` mark, and the record read from the span with code and quoted spans removed, the LAST
@@ -8481,16 +8584,20 @@ plan_state() { # spec file · FORK_ITEM_CUTOFF, blank = off · [delegated|open] 
         else found = check_delegated_mark(dblob)
         print (found ? "DELEGATED" : "NONE"); exit
       }
-      if (mode == "open") {
-        ofi = 0; oids = ""
+      if (mode == "open" || mode ~ /^state:/) {
+        ofi = 0; oids = ""; want = substr(mode, 7); who = "absent"
         if (icut != "" && fdate != "" && fdate >= icut) {
           for (i = 1; i <= nf; i++) {
             if (check_fitem_open(fr[i])) { ospan[++ofi] = fl[i]; oid[ofi] = (match(fr[i], /F[0-9]+/) ? substr(fr[i], RSTART, RLENGTH) : "F?") }
             else if (ofi > 0) ospan[ofi] = ospan[ofi] " " fl[i]
           }
-          for (k = 1; k <= ofi; k++) if (!check_span_mark(ospan[k]) || !check_span_record(ospan[k])) oids = oids (oids == "" ? "" : " ") oid[k]
+          for (k = 1; k <= ofi; k++) {
+            held = (!check_span_mark(ospan[k]) || !check_span_record(ospan[k]))
+            if (held) oids = oids (oids == "" ? "" : " ") oid[k]
+            if (who == "absent" && oid[k] == want) who = (held ? "open" : read_resolver(ospan[k]))
+          }
         }
-        print oids; exit
+        print (mode == "open" ? oids : who); exit
       }
       thin = (seen["scope"] == "" || seen["acc"] == "" || seen["gates"] == "")
       # M2 orders the checks and the FIRST match wins, so THIN is decided before FORKED.
@@ -14551,7 +14658,7 @@ write_ask_views() { # count of asks this call filed -> 0 rendered and staged, 1 
     fi
   fi
   if [ -n "$why" ]; then
-    echo "gates-green: the $n filed ask(s) are staged, but the generated views were not re-rendered: $why; until they are, a records commit meets a stale index — repair: $fix$(derive_index_repair)"
+    echo "${ASK_SAY:-gates-green}: the $n filed ask(s) are staged, but the generated views were not re-rendered: $why; until they are, a records commit meets a stale index — repair: $fix$(derive_index_repair)"
     return 1
   fi
   # `-B`, because the render is a Python process and its imports would otherwise leave bytecode
@@ -14574,20 +14681,20 @@ write_ask_views() { # count of asks this call filed -> 0 rendered and staged, 1 
   # unrecorded, so the bar tie did not exclude them and the hand-off fail 105 prescribes failed 83.
   [ "$staged" = 0 ] || [ "${#stage[@]}" = 0 ] || AV_STAGED=$paths
   if [ "$rc" != 0 ]; then
-    echo "gates-green: the $n filed ask(s) are staged, but the generated views were not re-rendered: the generator exited $rc after ${RB_TOOK}s; until they are, a records commit meets a stale index — repair: $(derive_index_repair)"
+    echo "${ASK_SAY:-gates-green}: the $n filed ask(s) are staged, but the generated views were not re-rendered: the generator exited $rc after ${RB_TOOK}s; until they are, a records commit meets a stale index — repair: $(derive_index_repair)"
     [ -z "${RB_OUT:-}" ] || printf '%s\n' "$RB_OUT" | sed 's/^/    /'
   fi
   if [ "$staged" = 0 ]; then
-    echo "gates-green: the generated views for $n filed ask(s) were re-rendered, but git could not stage the ${#stage[@]} path(s) the render moved: $paths; until it does, a records commit meets a stale index — stage them by hand"
+    echo "${ASK_SAY:-gates-green}: the generated views for $n filed ask(s) were re-rendered, but git could not stage the ${#stage[@]} path(s) the render moved: $paths; until it does, a records commit meets a stale index — stage them by hand"
     return 1
   fi
   [ "$rc" = 0 ] || return 1
   if [ "${#stage[@]}" -gt 0 ]; then
-    line="gates-green: re-rendered the generated views for $n filed ask(s) and staged ${#stage[@]} path(s): $paths"
+    line="${ASK_SAY:-gates-green}: re-rendered the generated views for $n filed ask(s) and staged ${#stage[@]} path(s): $paths"
   elif [ -n "$left" ]; then
-    line="gates-green: re-rendered the generated views for $n filed ask(s) and staged 0 path(s): none"
+    line="${ASK_SAY:-gates-green}: re-rendered the generated views for $n filed ask(s) and staged 0 path(s): none"
   else
-    line="gates-green: re-rendered the generated views for $n filed ask(s); the render changed no path"
+    line="${ASK_SAY:-gates-green}: re-rendered the generated views for $n filed ask(s); the render changed no path"
   fi
   echo "$line${left:+; left unstaged, dirty before the render: $left}"
   return 0
@@ -14721,8 +14828,8 @@ read_roster_family() { # slug -> the first family of the build's DERIVED roster;
 # deletion into the close's records commit. A `cp` that failed or stopped short left a backup the
 # restore then copied over the file. `cmp` is the proof: a backup that is not byte for byte the
 # file is not a backup.
-# TOOL-dFreeFlow-3 S3 - THE LINE PREFIX IS `ASK_SAY`'s, here and in `write_leg_ask`, `gates-green` when
-# unset: bash scope is dynamic, so a caller's `local ASK_SAY=...` reaches both and no other caller.
+# TOOL-dFreeFlow-3 S3 - THE LINE PREFIX IS `ASK_SAY`'s, in `write_leg_ask` and in `write_ask_views`, `gates-green`
+# when unset: bash scope is dynamic, so a caller's `local ASK_SAY=...` reaches all three and no other caller.
 write_ask_rows() { # BACKLOG.md path · slug · ask id · subject · sha8 or empty · ask row · SEV row · KEEP row · [SEV, HIGH] -> 0 filed
   local bl=$1 slug=$2 id=$3 what=$4 at8=$5 sev=${9:-HIGH} prior="" had=0 restored rc=0
   if [ -f "$bl" ]; then
@@ -14905,6 +15012,108 @@ write_leg_ask() { # slug · leg · form · ask text · SEV · SEV reason · KEEP
   write_ask_views 1 || :
   [ -z "$AV_STAGED" ] || WI_STAGED="$WI_STAGED $AV_STAGED"
   return 0
+}
+
+# TOOL-dFurnishedOrders-7 S7 - A REPAIRED FACT, filed against the build whose record holds it: the one sanctioned
+# write into another build's BACKLOG.md. The roles kit's `handoff.py route-repair` reads the return, refuses a value
+# that would split a row, names each repair's route and renders its rows; this verb prints the routes and files the
+# `ask` ones. REUSED BEFORE IT IS FILED: an OPEN ask of the producer's carrying the same `handed=` key and found line
+# is named and nothing is written, and one carrying another found line makes the new ask a contradiction, printed as
+# a route-back naming the producer. The id is `gov-claim.sh ask`'s, its claimant the repair's own content, so a
+# replay re-uses it, and `derive_ask_seq`'s where the clone has no remote or no memory-tree kit resolves; an id the
+# tree already names, a replay of a repair whose ask has since closed, is minted again under a further claimant. An
+# offline or refused mint files nothing, by name. With ASKS_CMD blank it is DARK, mints nothing and prints the rows.
+# Its refusals are its own lines and exit 1, one repair refused never stopping the next.
+# WHAT IT DOES NOT CHECK: that the repair is true, or an id the producer's run minted on an unpushed branch
+# (PLAY-dClosedLoop-32's residual, which the backlog fold's V9 surfaces).
+write_repair_asks() { # slug · return file -> 0 each repair routed, and filed or reused where its route asks; 1 one refused
+  local slug=$1 ret=$2 ASK_SAY=repaired py="" d="" r=$KIT_DIR tool mint="" off today out n actor route reoffer prod fam tail
+  local word held key id="" seen said rows a s k list bad=0 filed=0 try
+  check_slug "$slug" || return 1
+  check_verb_flag --repaired --return "$ret" || return 1
+  load_slug_class || return 1
+  while [ -n "$r" ] && [ ! -e "$r/.git" ]; do r=${r%/*}; done
+  if ! py=$(resolve_python 2>/dev/null) || [ -z "$py" ] \
+     || ! d=$(resolve_kit_dir "$py" roles handoff.py "$KIT_DIR" 2>/dev/null) || [ -z "$d" ]; then
+    echo "repaired: not read — no python, or no roles kit's handoff.py, resolves beside this kit, so nothing is routed"; return 1
+  fi
+  tool="${r:-.}/$d/handoff.py"
+  if ! out=$("$py" -B "$tool" route-repair --build="$slug" --return="$ret"); then
+    [ -z "$out" ] || printf '%s\n' "$out"
+    echo "repaired: not routed — the roles kit refused the return $ret, and nothing is filed"; return 1
+  fi
+  [ -n "$out" ] || { echo "repaired: the return $ret declares no repair, so nothing is routed or filed"; return 0; }
+  TZ=UTC printf -v today '%(%Y-%m-%d)T' -1
+  while IFS=$'\t' read -r n actor route reoffer prod fam tail; do
+    [ -n "$n" ] || continue
+    tail=${tail%$'\r'}
+    echo "repaired: repair $n · $actor · route $route · re-offer $reoffer · $tail"
+    [ "$route" = ask ] || continue
+    set -- route-repair --build="$slug" --return="$ret" --row="$n"
+    if [ -z "${ASKS_CMD:-}" ]; then
+      id="$fam-$prod-$(derive_ask_seq "$fam" "$prod")"
+      if ! rows=$("$py" -B "$tool" "$@" --id "$id" --filed "$today" </dev/null 2>&1); then
+        echo "repaired: no ask rendered for repair $n — ${rows##*$'\n'}"; bad=1; continue
+      fi
+      echo "repaired: ASKS_CMD is blank, so the filing is DARK and writes nothing; it would have filed, in $M/builds/$prod/BACKLOG.md:"
+      while IFS= read -r a; do printf '    %s\n' "$a"; done <<<"${rows//$'\r'/}"
+      continue
+    fi
+    if ! run_bounded $ASKS_CMD --build "$prod" --json || [ -z "$RB_STDOUT" ]; then
+      echo "repaired: no ask filed for repair $n — the declared ask generator did not list the asks of $prod: ${RB_OUT%%$'\n'*}"; bad=1; continue
+    fi
+    if ! list=$(mktemp) || ! printf '%s\n' "$RB_STDOUT" >"$list"; then
+      echo "repaired: no ask filed for repair $n — the producer's open asks could not be held in a temp file"; bad=1; continue
+    fi
+    if ! said=$("$py" -B "$tool" "$@" --asks "$list" </dev/null 2>&1); then
+      echo "repaired: no ask filed for repair $n — ${said##*$'\n'}"; bad=1; rm -f -- "$list"; continue
+    fi
+    said=${said%$'\r'}
+    read -r word held key <<<"$said"
+    if [ "$word" = reused ]; then
+      echo "repaired: reused $held · the producer's open ask already carries repair $n"; rm -f -- "$list"; continue
+    fi
+    mint=$(resolve_kit_dir "$py" memory-tree gov-claim.sh "$KIT_DIR" 2>/dev/null) || mint=""
+    id=""
+    for try in 1 2 3; do
+      said="local"
+      if [ -n "$mint" ]; then
+        off=$(read_lease_policy leases.offline) || off=refuse
+        said=$("${BASH:-bash}" "${r:-.}/$mint/gov-claim.sh" ask "$fam" "$prod" --claimant "$key" --offline "$off" </dev/null 2>/dev/null) || :
+      fi
+      case "$said" in
+        "minted $fam-$prod-"*) id=${said#minted } ;;
+        local*) id="$fam-$prod-$(derive_ask_seq "$fam" "$prod")"; break ;;
+        *) id=""; break ;;
+      esac
+      GIT grep -q -w -F --untracked -e "$id" 2>/dev/null || break
+      key=$(printf '%s %s' "$key" "$id" | GIT hash-object --stdin); key=${key:0:12}; id=""
+    done
+    if [ -z "$id" ]; then
+      echo "repaired: no ask filed for repair $n — no id was minted in $fam-$prod: ${said:-gov-claim.sh printed nothing}"; bad=1; rm -f -- "$list"; continue
+    fi
+    if ! rows=$("$py" -B "$tool" "$@" --asks "$list" --id "$id" --filed "$today" </dev/null 2>&1); then
+      echo "repaired: no ask filed for repair $n — ${rows##*$'\n'}"; bad=1; rm -f -- "$list"; continue
+    fi
+    rm -f -- "$list"
+    { IFS= read -r a; IFS= read -r s; IFS= read -r k; } <<<"${rows//$'\r'/}"
+    if write_ask_rows "$M/builds/$prod/BACKLOG.md" "$prod" "$id" "repair $n of $ret" "" "$a" "$s" "$k" LOW; then
+      filed=$((filed + 1))
+      [ "$word" != against ] || echo "repaired: repair $n contradicts $held, an earlier repair of the same fact · producer $prod · route route-back · re-offer never"
+    else
+      bad=1
+    fi
+  done < <(printf '%s\n' "$out" | "$py" -c '
+import json, sys
+for line in sys.stdin.buffer.read().decode("utf-8").splitlines():
+    r = json.loads(line)
+    row = [r["n"], r["actor"], r["route"], r["reoffer"], r["producer"], r["family"] or "-", " · ".join(r["fields"])]
+    sys.stdout.buffer.write(("\t".join(" ".join(str(v).split()) or "-" for v in row) + "\n").encode("utf-8"))')
+  if [ "$filed" -gt 0 ]; then
+    write_ask_views "$filed" || :
+    [ -z "$AV_STAGED" ] || WI_STAGED="$WI_STAGED $AV_STAGED"
+  fi
+  return "$bad"
 }
 
 # TOOL-dFreeFlow-3 S1 - THE OWNER'S DEVIATIONS, filed at the close. One HIGH ask per loosening or
@@ -16349,11 +16558,11 @@ print_breakpoint_lines() { # slug -> prints the list's lines; 0 always
 }
 # TOOL-dDeclaredLoop-52 S4 - THE HELD-GATE READ, extracted at its second reader: `check_owner_gates` reads every
 # owner line, and the `--phase` hold only those positioned `at` a step exit the move crosses. It sets the
-# caller's `_og_why` and refuses nothing, so each caller keeps its own refusal.
-read_held_gates() { # slug · [tags] -> sets _og_why where an owner line reads held, at one of the tags where given, or the list refuses; 1 where the fork cutoff does not load
+# caller's `_og_why` and `_og_tags` and refuses nothing, so each caller keeps its own refusal.
+read_held_gates() { # slug · [tags] -> sets _og_tags to the held tags, and _og_why where an owner line reads held, at one of the tags where given, or the list refuses; 1 where the fork cutoff does not load
   local _og_held="" _og_flag="" _og_ln
   local -a _og_lines=()
-  _og_why=""
+  _og_why=""; _og_tags=""
   load_fork_cutoff || return 1
   check_delegated_fork "$1" && _og_flag=--delegated-fork
   run_loop_verb breakpoints.py list "--build=$1" ${_og_flag:+"$_og_flag"} || return 0
@@ -16373,6 +16582,7 @@ read_held_gates() { # slug · [tags] -> sets _og_why where an owner line reads h
       fi
       _og_held="$_og_held ${_og_ln#* }"
     done
+    _og_tags=$_og_held
     [ -z "$_og_held" ] || _og_why="held at$_og_held; park the question with --park $1 --item <tag> --reason <question> --withheld permission, hand the run over with --handoff $1 --code owner-decision, and the owner's disposition record whose Item is that tag releases it at the next --close"
   fi
   return 0
@@ -16393,7 +16603,7 @@ check_spend_close() { # slug -> 0 where the spend check admits or does not resol
   return 1
 }
 check_owner_gates() { # slug -> 0 where no owner line reads held or the module does not resolve; 1 after its one fail 82
-  local _og_why=""
+  local _og_why="" _og_tags=""
   read_held_gates "$1" || return 1
   [ -n "$_og_why" ] || return 0
   fail 82 "--close is held at an owner breakpoint the policy file places, or the list of them did not answer, so the Definition of Done is not evaluated past a gate only the owner releases: $_og_why"
@@ -16403,8 +16613,11 @@ check_owner_gates() { # slug -> 0 where no owner line reads held or the module d
 # kit's phase map names the step exits the move crosses, and an owner gate `at` one of them reading `held`
 # holds the move, as a map that refuses does. A move crossing no exit reads no list; a loop kit that does
 # not resolve reads nothing, and the move goes on. The values are named locals, never positional ones.
+# TOOL-dFurnishedOrders-16 S5: each held tag is an owner question of kind `owner-gate`, so while the owner attends it
+# is held as a row and asked live before the refusal. No answer here passes a gate: the owner's record does. A door
+# that refuses holds no row, and the refusal ends with its words (TOOL-dFurnishedOrders-37 S20).
 check_phase_gates() { # slug · from · to -> 0 where the move crosses no held exit or the loop kit does not resolve; 1 after its one fail 82
-  local _pg_from="$2" _pg_to="$3" _pg_why="" _og_why=""
+  local _pg_from="$2" _pg_to="$3" _pg_why="" _og_why="" _og_tags="" _pg_tag _pg_door=""
   run_loop_verb loop_table.py phase "--from=$2" "--to=$3" "--extra=$PHASES_EXTRA" >/dev/null || return 0
   if [ "$_bd_rc" != 0 ]; then
     _pg_why=$_bd_why
@@ -16416,7 +16629,15 @@ check_phase_gates() { # slug · from · to -> 0 where the move crosses no held e
     esac
   fi
   [ -n "$_pg_why" ] || return 0
-  fail 82 "the move $_pg_from -> $_pg_to passes a step exit, and the loop kit's phase map or an owner gate at that exit holds it: $_pg_why"
+  if [ -n "$_og_tags" ]; then
+    if ! read_owner_question owner-gate "$1"; then
+      _pg_door=" · the reader of run.on-owner-question refused, so nothing is held for the owner: $OQ_VALUE"
+    elif [ "$OQ_VALUE" = owner ]; then
+      runmd_of "$1" >/dev/null
+      for _pg_tag in $_og_tags; do write_owner_hold "$_runmd" "$_pg_tag" owner-gate "$OQ_SOURCE" || return 1; done
+    fi
+  fi
+  fail 82 "the move $_pg_from -> $_pg_to passes a step exit, and the loop kit's phase map or an owner gate at that exit holds it: $_pg_why$_pg_door"
   return 1
 }
 
@@ -18872,7 +19093,7 @@ verb_park() { # slug · item · reason · the tails given · the pick · the cla
     esac ;;
   esac
   if [ -z "$_tw" ] && [ -z "$held" ]; then
-    if ! read_owner_question fork; then
+    if ! read_owner_question fork "$slug"; then
       _tw="the reader of run.on-owner-question refused, so nothing says whether this run decides: $OQ_VALUE"
     elif [ "$OQ_VALUE" = resolve ]; then
       [ -n "$tails" ] || _tw="run.on-owner-question answers resolve, so this run decides the question itself: pick, or name the class that withholds it"
@@ -18977,11 +19198,15 @@ PROPOSED
 
 # TOOL-dBoundRoles-92 S15 - THE EXACT LINE COMPARE, verb_propose's, read in this shell: the timestamp is a
 # row's first token and the reason is line-final, so a row whose reason merely STARTS with this one is not it.
-check_row_recorded() { # run-state path · the row's text after its timestamp -> 0 where the row stands
+# With a third argument the second is the row's HEAD and the third its TAIL, and the text between them is not
+# compared: the key of a row that carries a value no reader keys on, a clock say (TOOL-dFurnishedOrders-72 S1).
+check_row_recorded() { # run-state path · the row's text after its timestamp, or its head · its tail, optional -> 0 where the row stands
   local pl
   while IFS= read -r pl || [ -n "$pl" ]; do
     pl=${pl%$'\r'}
-    [ "${pl#* }" = "$2" ] && return 0
+    if [ $# -gt 2 ]; then
+      case "${pl#* }" in "$2"*"$3") return 0 ;; esac
+    elif [ "${pl#* }" = "$2" ]; then return 0; fi
   done < "$1"
   return 1
 }
@@ -20535,39 +20760,72 @@ check_unit_spec() { # unit -> 0, or 1 after check 49 (86 from load_fork_cutoff);
 # found by `resolve_kit_dir` as `read_lease_policy` finds the policy kit. The rule lives in that reader;
 # this holds no table of its own. Where no roles kit resolves, the key's catalogue default
 # `best-effort-recorded` is read as `resolve`, with one NOTE line naming the absent kit: the reader being
-# absent is no reason to admit what it would hold. The answer is the door's one stdout line in the closed
-# set; anything else, a refusal included, returns 1 with the door's words in OQ_VALUE. Called directly,
-# never in a substitution, so OQ_VALUE is kept.
-read_owner_question() { # kind -> OQ_VALUE: resolve|park-item|park-build|stop-run|owner; 1 with the refusal in OQ_VALUE
-  local py d out
-  OQ_VALUE=""
+# absent is no reason to admit what it would hold. The answer is the first line of the door whose text before
+# its first ` · ` is in the closed set, and what follows is OQ_SOURCE, why the owner attends or is away, which the
+# door derives for the build named here (TOOL-dFurnishedOrders-16 S4); anything else, a refusal included, returns
+# 1 with the door's words in OQ_VALUE, or its exit where it printed none (TOOL-dFurnishedOrders-37 S20). Called
+# directly, never in a substitution, so both are kept.
+# TOOL-dFurnishedOrders-27 S1 S3 - THE RUN'S WINDOW GOES WITH EVERY QUESTION, attached here so no caller can ask
+# without it: the run's own session and lease start, from the slug's run-state file, so the prompt that launched the
+# run is not read as the owner attending. A value the file does not carry leaves its flag off and is named on stderr,
+# since `render_park_clause`'s callers capture its stdout. Moves `_runmd` and `_fact`.
+read_owner_question() { # kind · slug -> OQ_VALUE: resolve|park-item|park-build|stop-run|owner, OQ_SOURCE; 1 with the refusal in OQ_VALUE
+  local py d out _oq_ln _oq_key rc=0
+  OQ_VALUE=""; OQ_SOURCE=""
   if ! py=$(resolve_python 2>/dev/null) || [ -z "$py" ] \
      || ! d=$(resolve_kit_dir "$py" roles handoff.py "$KIT_DIR" 2>/dev/null) || [ -z "$d" ]; then
     echo "unattended: NOTE - no roles kit resolves beside this kit, so run.on-owner-question takes its catalogue default, best-effort-recorded, read as resolve." >&2
     OQ_VALUE=resolve; return 0
   fi
   [ -f "$d/handoff.py" ] || d="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$d"
-  if ! out=$("$py" -B "$d/handoff.py" owner-question --kind "$1" 2>&1); then
-    OQ_VALUE=${out//$'\r'/}; OQ_VALUE=${OQ_VALUE//$'\n'/ }; return 1
+  runmd_of "$2" >/dev/null
+  set -- owner-question --kind "$1" "--build=$2"
+  for _oq_key in session lease-utc; do
+    fact "$_runmd" "$_oq_key" >/dev/null
+    case "$_oq_key:$_fact" in
+      *:|*:absent) echo "owner question — no run window: $_oq_key absent" >&2 ;;
+      session:*) set -- "$@" "--session=$_fact" ;;
+      *) set -- "$@" "--since=$_fact" ;;
+    esac
+  done
+  out=$("$py" -B "$d/handoff.py" "$@" 2>&1) || rc=$?
+  if [ "$rc" != 0 ]; then
+    OQ_VALUE=${out//$'\r'/}; OQ_VALUE=${OQ_VALUE//$'\n'/ }
+    [ -n "${OQ_VALUE//[[:space:]]/}" ] || OQ_VALUE="handoff.py owner-question exited $rc and printed nothing"
+    return 1
   fi
   out=${out//$'\r'/}
-  case $'\n'"$out"$'\n' in
-    *$'\n'resolve$'\n'*) OQ_VALUE=resolve ;;
-    *$'\n'park-item$'\n'*) OQ_VALUE=park-item ;;
-    *$'\n'park-build$'\n'*) OQ_VALUE=park-build ;;
-    *$'\n'stop-run$'\n'*) OQ_VALUE=stop-run ;;
-    *$'\n'owner$'\n'*) OQ_VALUE=owner ;;
-  esac
-  [ -n "$OQ_VALUE" ] && return 0
+  while IFS= read -r _oq_ln; do
+    case "${_oq_ln%% · *}" in
+      resolve|park-item|park-build|stop-run|owner)
+        OQ_VALUE=${_oq_ln%% · *}
+        case "$_oq_ln" in *" · "*) OQ_SOURCE=${_oq_ln#* · } ;; esac
+        return 0 ;;
+    esac
+  done <<<"$out"
   OQ_VALUE="handoff.py owner-question printed no answer in its closed set: ${out//$'\n'/ }"
   return 1
+}
+# TOOL-dFurnishedOrders-16 S4 - HELD AT RAISE, ASKED LIVE. A question the door answers `owner` is one the owner is
+# there to answer, so it is written as an open decision row in the landed `withheld policy` tail and put to them
+# now, by the line the Skill reads; nothing is resolved here. A row the file already holds is not written twice,
+# and the line prints either way, since the question still stands. Each caller keeps its own refusal.
+# THE KEY IS THE ITEM AND THE KIND (TOOL-dFurnishedOrders-72 S1): the source carries the owner's turn and its time,
+# so a compare that read it wrote the same question again after each new owner message. The row keeps its first source.
+write_owner_hold() { # run-state file · item · kind · source -> 0 with the row standing and the asked-live line printed; 1 after a refusal of park or the stage
+  local _oh_head="held for the owner: $3 raised while the owner attends (" _oh_tail=") · asked live · withheld policy"
+  if ! check_row_recorded "$1" "decision · item $2 · reason $_oh_head" "$_oh_tail"; then
+    park "$1" decision "$2" "$_oh_head${4:-no source given}$_oh_tail" || return 1
+    stage_or_fail "$1" || return 1
+  fi
+  echo "owner question — asked live · $2 · $3"
 }
 # TOOL-dSettledFork-8 S4 - THE PARK FORM A REMEDY NAMES, built at print time from the answer `verb_park` asks
 # for, so following a remedy is never refused: under `resolve` a pick, or the withheld class in its place;
 # under any other answer neither flag; while the reader refuses the `--withheld` form alone, the one form
 # `--park` admits then. The reader's NOTE, where no roles kit resolves, passes through on stderr.
 render_park_clause() { # slug -> the park clause on stdout; 0
-  if ! read_owner_question fork; then
+  if ! read_owner_question fork "$1"; then
     printf '%s' "--park $1 --item <the question> --reason <why> --withheld <class>, the one form --park admits while the reader of run.on-owner-question refuses; --pick, or neither flag, waits on its answer: $OQ_VALUE"
   elif [ "$OQ_VALUE" = resolve ]; then
     printf '%s' "--park $1 --item <the question> --reason <why> --pick <the resolution this run takes>, or --withheld <class> in its place for an act the protocol's section What still waits for the owner names"
@@ -20592,6 +20850,21 @@ check_edge_shape() { # unit spec ... -> 0, or 1 after check 49
     fail 49 "--dispatch declares a build pass while this build's consumes-from edges form a cycle, so no unit on it can be dispatched after its producer closes and the run would wedge here with no named stop: $_c_cycle"
     return 1
   fi
+}
+# TOOL-dFurnishedOrders-16 S7 - WHO DECIDED ONE FORK, for `placement.py place --late`: `plan_state`'s `state:`
+# mode over the unit's tracked spec, so the loop kit asks this driver and the mark grammar gains no third reader.
+# `absent` covers a unit with no tracked spec too. WHAT IT DOES NOT CHECK: that the mark is true, or that
+# the options or the pick it closes are the ones an answer speaks to.
+print_fork_state() { # slug · <unit>#<F-id> -> agent|owner|open|absent on stdout, 0; 1 on a refused slug or cutoff, 2 on a refused item or an unread spec
+  local slug="$1" item="$2" unit
+  check_slug "$slug" || return 1
+  [[ $item =~ ^[A-Za-z0-9][A-Za-z0-9-]*#F[0-9]+$ ]] \
+    || { echo "fork-state not read — the form is --fork-state <slug> <unit>#<F-id>, one F-item of a unit's section 8, and got '$item'"; return 2; }
+  load_fork_cutoff || return 1
+  load_spec_facts $(GIT ls-files -- "$MEMORY_ROOT/builds/$slug/spec/*.md" 2>/dev/null | drop_working_specs) || return 2
+  unit=${item%#*}
+  if [ -z "${SPEC_PATH[$unit]:-}" ]; then echo absent; return 0; fi
+  plan_state "${SPEC_PATH[$unit]}" "$FORK_CUTOFF" "state:${item##*#}" "$FORK_RECORD_CUTOFF"
 }
 # `--check-specs <slug> <unit> ...`: every refusal above, over the build's TRACKED and UNTRACKED specs,
 # with no run-state file, so a spec writer and the spec commit meet them before `--dispatch` does. It
@@ -20736,13 +21009,14 @@ verb_dispatch() { # slug · unit · writes...
   # `check_unit_spec` graded, with the fork record past its cutoff, so the hold sees what check 12 sees.
   # Here and not in `check_unit_spec` (§8 F7): `park-item` and `park-build` write the run-state file,
   # which `--check-specs` runs without. The owner question is asked once per dispatch, as kind `fork`,
-  # never attended: a dispatch has a run-state file. Every answer refuses, through this one check 49. A park
-  # the run-state file already holds appends no second row (TOOL-dBoundRoles-92 S15) and still refuses.
+  # for this build, and `owner`, the answer while the owner attends, holds each open F-item as a row and asks it
+  # live (TOOL-dFurnishedOrders-16 S4). Every answer refuses, through this one check 49. A row the run-state file
+  # already holds is not appended twice (TOOL-dBoundRoles-92 S15) and still refuses.
   if [ "$_cu_state" = FORKED ]; then
     local _fk_ids _fk_list _fk_why _fk_id _fk_sp _fk_row _fk_all=""
     _fk_ids=$(plan_state "$_d_spec" "$FORK_CUTOFF" open "$FORK_RECORD_CUTOFF")
     _fk_list=${_fk_ids// /, }; [ -n "$_fk_list" ] || _fk_list="section 8 as a whole"
-    if ! read_owner_question fork; then
+    if ! read_owner_question fork "$slug"; then
       _fk_why="the reader of run.on-owner-question refused, so nothing answers for the owner: $OQ_VALUE"
     else
       case "$OQ_VALUE" in
@@ -20774,7 +21048,11 @@ verb_dispatch() { # slug · unit · writes...
         stop-run)
           _fk_why="run.on-owner-question answers stop-run, so the run stops here: the next verb is --abort $slug, and $unit holds $_fk_list" ;;
         *)
-          _fk_why="run.on-owner-question answers $OQ_VALUE, so the owner decides $unit's $_fk_list" ;;
+          # one row per open F-item, or the unit's own where section 8 names none
+          for _fk_id in ${_fk_ids:-""}; do
+            write_owner_hold "$rel" "$unit${_fk_id:+#$_fk_id}" fork "$OQ_SOURCE" || return 1
+          done
+          _fk_why="run.on-owner-question answers $OQ_VALUE, so the owner decides $unit's $_fk_list ($OQ_SOURCE), each held as a decision row and asked live: write the owner's answer in the F-item of $_d_spec as its mark, RESOLVED (owner, <date>), then dispatch again" ;;
       esac
     fi
     fail 49 "--dispatch declares a build pass for a unit whose spec grades FORKED, a section 8 fork that no conforming mark or fork record closes, and run.on-owner-question holds it before any code is written: $_fk_why"
@@ -21627,6 +21905,7 @@ while [ $# -gt 0 ]; do
     --rule)         RF_RULE="${2:-}"; shift 2 || shift ;;
     --remedy)       RF_REMEDY="${2:-}"; shift 2 || shift ;;
     --actor)        RF_ACTOR="${2:-}"; shift 2 || shift ;;
+    --return)       RT_FILE="${2:-}"; shift 2 || shift ;;
     --unit)         BR_UNIT="${2:-}"; shift 2 || shift ;;
     --path)         RP_PATH="${2:-}"; shift 2 || shift ;;
     --leg)          RP_LEG="${2:-}"; shift 2 || shift ;;
@@ -21746,6 +22025,15 @@ while [ $# -gt 0 ]; do
     # TOOL-aGraftedHelix-1 - the remote's claims, read and printed; no slug, because it lists them all.
     --claims)       refuse_waive_unless_preflight --claims
                     print_claims "${2:-}"; _rl_rc=$?; RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
+    # TOOL-dFurnishedOrders-20 S2 - the problems filed against an item's seed, for the work order the roles kit
+    # renders; no slug, because the item and the paths on stdin are all it asks about.
+    --problems-for) refuse_waive_unless_preflight --problems-for
+                    if [ $# = 2 ]; then read_problems_for "$2"; else read_problems_for ""; fi
+                    _rl_rc=$?; RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
+    # TOOL-dFurnishedOrders-16 S7 - who decided one F-item, read-only; the item is one word beside the slug.
+    --fork-state)   refuse_waive_unless_preflight --fork-state
+                    if [ $# = 3 ]; then print_fork_state "$2" "$3"; else print_fork_state "${2:-}" ""; fi
+                    _rl_rc=$?; RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-dPlacedRequest-1 S5 - one lease of a build, unit or cadence run; no slug, because a unit or
     # cadence lease is named by its kind and segments, and `flush` names none.
     --lease)        refuse_waive_unless_preflight --lease
@@ -22019,6 +22307,7 @@ case "$VERB" in
   --park)    verb_park "$SLUG" "$PK_ITEM" "$REASON" "$PK_TAILS" "$PK_PICK" "$PK_WITHHELD" ;;
   --propose)   verb_propose "$SLUG" "$PK_ITEM" "$PK_STEP" "$REASON" ;;
   --refused)   write_refusal "$SLUG" "$PK_ITEM" "$RF_KEY" "$REASON" "$RF_RULE" "$RF_REMEDY" "$RF_ACTOR" ;;
+  --repaired)  write_repair_asks "$SLUG" "$RT_FILE"; _pl_rc=$?; [ "$status" != 0 ] || status=$_pl_rc ;;
   --brief)     verb_brief "$SLUG" "$BR_UNIT" "$RP_PATH" ;;
   --review)    verb_review "$SLUG" "$RV_SUBJECT" "$VERDICT" "$RV_BLOCKERS" "$RV_DISPOSITION" "$RV_HIGHS" "$RV_MINORS" "$RV_FOLDED" "$RV_PROMOTED" "$RV_RHIGHS" "$RV_RMINORS" ;;
   --trigger)   run_trigger "$SLUG" "$RV_SUBJECT" "$TR_CAUSE" ${TR_PINS[@]+"${TR_PINS[@]}"} ;;

@@ -4693,8 +4693,12 @@ def build_ask_row(ask, fold, evidence: dict) -> dict:
 
     `pointer` and `summary` were ADDED by TOOL-aMendedFleet-10, so a reader of one row no longer
     has to open the BACKLOG.md it names; every consumer reads by name, so the addition moves none.
+    `data` is the ask row's own `data` clause values in order, `[]` for none, ADDED the same way by
+    TOOL-dFurnishedOrders-7: a repair ask carries the fact it repairs there. A SCOPE row's `data` is
+    not in it.
     """
     return {
+        "data": backlog.read_clause_values(ask.clauses, "data"),
         "pointer": ask.pointer,
         "summary": backlog.render_summary_cell(ask.text, ASK_SUMMARY_BYTES, by_bytes=True),
         "id": ask.id,
@@ -10084,7 +10088,8 @@ def cmd_selftest() -> int:
             foo_asks=[
                 backlog.render_ask_row("EXMP-aFoo-1", "2026-09-01", "dir pointer", pointer="`tools/x/`"),
                 backlog.render_ask_row("EXMP-aFoo-2", "2026-09-02", "pinned seen",
-                                       clauses=(("seen", "`tools/x/run.sh`@abc1234:7"),)),
+                                       clauses=(("seen", "`tools/x/run.sh`@abc1234:7"),
+                                                ("data", "handed=k1 read=k2"))),
                 backlog.render_ask_row("EXMP-aFoo-3", "2026-09-03", _pf_long,
                                        clauses=(("seen", "`tools/x/run.sh` matching `foo`"),)),
                 backlog.render_ask_row("EXMP-aFoo-4", "2026-09-04", "rooted pointer",
@@ -10119,6 +10124,10 @@ def cmd_selftest() -> int:
                     f"text={len(_pf_long.encode('utf-8'))}")
         arm("every row carries its pointer", "`tools/x/`",
             lambda: [r for r in json.loads(_sopf)["asks"] if r["id"] == "EXMP-aFoo-1"][0]["pointer"])
+        # TOOL-dFurnishedOrders-7 AC9 — `data`, the field the repair door and the carry read by name.
+        arm("every row carries its own data clauses, and one with none an empty list",
+            "[('EXMP-aFoo-1', []), ('EXMP-aFoo-2', ['handed=k1 read=k2']), ('EXMP-aFoo-3', [])]",
+            lambda: str(sorted((r["id"], r.get("data")) for r in json.loads(_sopf)["asks"])))
 
         # AC1's second half — the misread `out` value REACHES `--check` as V13, on the real tree.
         _c1 = _build_backlog_fixture(et, _build_env_tree(foo_asks=[_ac1_collide]))

@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-24 — each work order's return schema rendered as one branch per outcome, the template's and each arm's, so a valid refused or probe return passes and a malformed one fails on its own fields
 
-**Status:** DEFERRED · rev-4 · 2026-10-26 · node d · Tier-2 · base 5ff43572 · streams tooling · order 9 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-5 · 2026-12-22 · node d · Tier-2 · base 5ff43572 · streams tooling · order 9 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -10,11 +10,23 @@
 |---|---|---|
 | [2026-10-27-build-TOOL-dFurnishedOrders-24-deviation-241.md](../build/2026-10-27-build-TOOL-dFurnishedOrders-24-deviation-241.md) | deviation | — |
 | [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
+| [2026-12-22-build-TOOL-dFurnishedOrders-24-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-24-1-acceptance-ledger.md) | journal | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-24-deviation-719.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-24-deviation-719.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-24-deviation-720.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-24-deviation-720.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-24-deviation-721.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-24-deviation-721.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-24-deviation-722.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-24-deviation-722.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-24-deviation-723.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-24-deviation-723.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-24-widen-13.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-24-widen-13.md) | widen | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-24-deviation-908.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-24-deviation-908.md) | deviation | — |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-12-03-prompt-TOOL-dFurnishedOrders-24-1-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-24-1-prompt-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dFurnishedOrders-24-2-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-24-2-spec-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dFurnishedOrders-24-handoff-token-brief.md](../prompts/2026-12-03-prompt-TOOL-dFurnishedOrders-24-handoff-token-brief.md) | journal | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-24-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-24-1-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-24-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-24-2-spec-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-24-fold.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-24-fold.md) | research | — |
 | [2026-10-26-review-TOOL-dFurnishedOrders-22-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-22-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 |
+| [2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md) | diff-review | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 TOOL-dFurnishedOrders-63 |
 
 <!-- /gen:spec-records -->
 
@@ -46,8 +58,12 @@ repairs `TOOL-dFurnishedOrders-19` and builds one step after it (order 9).
   the arm's outcome, each of the arm's fields required as a non-empty string. Observed by AC1.
 - **S2** — The shared part. `establishes`, and `upstream` when `rows` is not empty, sit in the one
   `allOf` member every branch shares, with unit 19's row pattern, `enum`, `maxItems` and `contains`
-  unchanged, so a refused or probe return answers its handed rows as a template return does. Observed
-  by AC1 and AC3.
+  unchanged, so a refused or probe return answers its handed rows as a template return does.
+  `check_return` holds it to them too: it grades `upstream` on every outcome wherever the order hands
+  rows, where unit 19 graded it on an arm only when the return carried it. `establishes` stays the
+  schema's alone to require of an arm: `check_return` refuses no refusal or probe for lacking it, since
+  the refusal `tools/runtime/breaker.py#write_breaker_return` writes carries none. Observed by AC1 and
+  AC3, the absent `establishes` by no criterion.
 - **S3** — The keyword. `SCHEMA_KEYWORDS` gains `anyOf`, and `check_return_schema` evaluates it: the
   object passes when at least one branch passes. When none passes, the failures reported are those of
   the branch whose `outcome` the object's `outcome` matches, so a refused return missing `remedy` is
@@ -55,7 +71,7 @@ repairs `TOOL-dFurnishedOrders-19` and builds one step after it (order 9).
   list. `oneOf`, `if` and every other keyword still raise `RolesError`. Observed by AC2 and AC4.
 - **S4** — The arms' value sets stay where they are checked today: the refusal's `actor` set
   (TOOL-dBoundRoles-26 S2) and the probe's `kinds` (`TOOL-dFurnishedOrders-15` S2) are refused by
-  `validate_return`'s arm checks, never by the schema, so one rule keeps one checker. Observed by AC3.
+  `check_return`'s arm checks, never by the schema, so one rule keeps one checker. Observed by AC3.
 - **S5** — The docs: `tools/roles/README.md`'s paragraph on the per-order schema says each outcome is
   one branch and an arm's fields are required on its own outcome only. NOT OBSERVED by a criterion:
   prose, graded by the memory hygiene leg's link checks at the close.
@@ -68,8 +84,9 @@ repairs `TOOL-dFurnishedOrders-19` and builds one step after it (order 9).
   `TOOL-dFurnishedOrders-29`, for id 5.
 - Which properties the Python evaluator checks beside the parent's type checks: the minors batch
   `TOOL-dFurnishedOrders-29`, for id 32. This unit decides only how the alternatives are expressed.
-- The harness route's `--part rows` line: `establishes` and `upstream` only, which every branch shares,
-  so `addUpstreamSchema` (`TOOL-dFurnishedOrders-19` S8) is unchanged.
+- What the harness route's `--part rows` line prints: `establishes` and `upstream` only, which every
+  branch shares, so `addUpstreamSchema` (`TOOL-dFurnishedOrders-19` S8) is unchanged. Where
+  `tools/roles/handoff.py` cuts that line from does move, to the shared member (§4 "Inventory").
 
 ### Edges
 
@@ -111,7 +128,13 @@ branch names is reported as such rather than as every branch's misses.
 
 ### Inventory
 
-Minted: none. `anyOf` joins an existing closed set; S1 and S3 change two existing functions.
+Minted: none. `anyOf` joins an existing closed set, and these existing functions change:
+
+- `render_return_schema` (S1, S2) and `check_return_schema` (S3).
+- `check_return` (S2), which grades `upstream` on an arm's return as on any other.
+- `tools/roles/handoff.py#print_return_schema` and `tools/roles/roles_lib.py#check_upstream_answers`,
+  which read the rows fields from the shared `allOf` member, the schema's top level holding neither
+  now. The `--part rows` line prints as before.
 
 ### Migration
 
@@ -119,12 +142,14 @@ None: no return is stored against a schema; the schema is rendered per order and
 
 ### Rollout
 
-Live at landing. `KIT_ROLES_VERSION` moves for the kit epoch leg.
+Live at landing. The pass leaves `KIT_ROLES_VERSION` as it stands: a kit version line is the lander's
+to mint, so the kit epoch leg's finding on the roles kit is the lander's to clear.
 
 ### Files touched (estimate)
 
 - `tools/roles/roles_lib.py`
-- `tools/roles/adopt-roles.test.sh`
+- `tools/roles/handoff.py`
+- `tools/roles/adopt-roles.test.sh`, the arm of §7 and arm 62, which reads the shared member
 - `tools/roles/README.md`
 
 ### Alternatives rejected
@@ -165,7 +190,7 @@ Live at landing. `KIT_ROLES_VERSION` moves for the kit epoch leg.
   without `remedy` yields a failure naming `remedy`; and a return whose `outcome` is `shrugged` yields
   one failure naming that outcome.
   Red when: a valid refused or probe return fails, or a malformed one passes.
-- **AC3** — When `python -c` calls `roles_lib.validate_return` for `gov-builder` on the AC2 refused
+- **AC3** — When `python -c` calls `roles_lib.check_return` for `gov-builder` on the AC2 refused
   return against a work order handing `d#s1`, the defects name `upstream · dropped · d#s1` and nothing
   about the template's fields; with `actor` set to `nobody`, a defect names the actor, raised by the
   arm check and not by the schema.
@@ -188,7 +213,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 AC3 AC4 · a planted 
   corrected fix in the report and the fewest keywords added to a closed set. widens: none · relaxes:
   none
 - **F2 — Does the schema check an arm's value sets?** Options: (a) presence and non-empty string only,
-  the sets left to `validate_return`'s arm checks; (b) the sets as `enum`s in each branch. The refusal's
+  the sets left to `check_return`'s arm checks; (b) the sets as `enum`s in each branch. The refusal's
   `actor` admits `build:<slug>`, a pattern no closed set holds, and two checkers of one set disagree
   when one moves. RESOLVED (agent, 2026-10-26, delegated): (a), rung 3, one rule one checker.
   widens: none · relaxes: none
@@ -208,6 +233,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 AC3 AC4 · a planted 
   for ids 1, 23, 27 and 16.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test` and `unattended-build self-test`, legs whose guard a Files touched path trips, as the spec-token checker named them at 7c685cecc; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief, no row of the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck naming this spec.
 - rev-4 · 2026-12-03 · §3 · the hands-off bullet to unit 29 respells its token `validate_return` as `check_return`, the name unit 29's rev-6 and `tools/roles/roles_lib.py#check_return` carry; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-24-handoff-token-brief.
+- rev-5 · 2026-12-22 · §2 S2 and S4, §3, §4 Inventory, Rollout and Files touched, §6 AC3, §8 F2 · folds five deviation records of the built unit: `2026-12-22-build-TOOL-dFurnishedOrders-24-deviation-719` (the return check is named `check_return`), `2026-12-22-build-TOOL-dFurnishedOrders-24-deviation-720` (it grades `upstream` on every outcome where rows are handed), `2026-12-22-build-TOOL-dFurnishedOrders-24-deviation-721` (it refuses no arm's return for an absent `establishes`), `2026-12-22-build-TOOL-dFurnishedOrders-24-deviation-722` (the readers of the schema's top level read its shared member) and `2026-12-22-build-TOOL-dFurnishedOrders-24-deviation-723` (the pass moves no kit version line).
 
 ## 10. Reuse audit
 

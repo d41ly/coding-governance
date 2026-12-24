@@ -687,7 +687,13 @@ id = "memory-tree/gotchas"
 [[contract.clause]]
 probe = ["python3", "{own}", "--for-paths", "{own}"]
 expect = "(?m)^# "
-consumer = "kickoff-manifest:SKILL.md unattended:SKILL.template.md"
+consumer = "kickoff-manifest:SKILL.md"
+# TOOL-dFurnishedOrders-30 S10. The kit ships no class record, so the probe names one no tree carries and expects
+# the verb's own refusal; a copy that predates the verb prints its usage line.
+[[contract.clause]]
+probe = ["python3", "{own}", "--for-names", "no-such-class"]
+expect = "gotchas: --for-names: no-such-class: no record carries this name"
+consumer = "roles:handoff.py"
 # TOOL-aHastenedSweep-5 (closing review round 1, H1). One clause per launch the hygiene shell makes of
 # this program: `--check-with-ids` on an unscoped run, `--check` under `--only`. An owned copy that
 # predates the one-process verb lacks `cmd_check_with_ids` and is named here, where the shell would
