@@ -28,3 +28,8 @@
 - SEV · TOOL-dFurnishedOrders-69 · LOW · waiver rows hold the guards-join hits on another build's live specs; no verdict moves
 - KEEP · TOOL-dFurnishedOrders-68 · filed by TOOL-dFurnishedOrders-50's build pass; the cure is a revision of aOrientedCast's own specs, outside this build's writes (README, Build-level rules)
 - KEEP · TOOL-dFurnishedOrders-69 · filed by TOOL-dFurnishedOrders-50's build pass; the cure is a revision of aScoutedSeam's own specs, outside this build's writes (README, Build-level rules)
+- CLOSED · TOOL-dFurnishedOrders-62 · by TOOL-dFurnishedOrders-17 · the slot reads `tools/playbook/code_record.py#print_neighbourhood`, a code source that exists, as that unit's spec was re-grounded to state
+- KEEP · TOOL-dFurnishedOrders-64 · carried open past its build's close: the breaker's refusal is the runtime kit's, no unit of this roster writes it, and the cost is one retry
+- KEEP · TOOL-dFurnishedOrders-65 · carried open past its build's close: no work order hands a whole product file today, so no role meets the refusal yet
+- KEEP · TOOL-dFurnishedOrders-66 · carried open past its build's close: the count reads 0 until a map command lands, which is dTotalRecall's
+- KEEP · TOOL-dFurnishedOrders-67 · carried open past its build's close: found while spec 48 was corrected, and no unit of this roster changes which receipt rows the witness reads

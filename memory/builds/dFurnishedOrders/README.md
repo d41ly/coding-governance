@@ -256,6 +256,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | widen | `2026-12-24-build-TOOL-dFurnishedOrders-63-widen-66.md`, `2026-12-23-build-TOOL-dFurnishedOrders-52-widen-65.md` and 64 more under build/ |
 | research | `2026-12-04-build-TOOL-dFurnishedOrders-1-askfold.md`, `2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck.md` and 14 more under build/ |
 | logs | `2026-12-24-build-TOOL-dFurnishedOrders-63-1-acceptance-ledger.md`, `2026-12-24-build-TOOL-dFurnishedOrders-59-1-acceptance-ledger.md` and 60 more under build/ |
-| open asks | `BACKLOG.md`, 7 open |
+| open asks | `BACKLOG.md`, 6 open |
 | card ref | `refs/gov/builds/dFurnishedOrders/card` |
 <!-- /gen:build-routes -->
