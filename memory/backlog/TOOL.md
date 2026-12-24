@@ -275,6 +275,8 @@ Cite ids, never line numbers.
 | [TOOL-aPrunedIndex-25](../builds/aPrunedIndex/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE CLASS fixture-passes-by-finding-nothing EARNED A GATE AT ITS SECOND… |
 | [TOOL-aPrunedIndex-26](../builds/aPrunedIndex/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE CLASS observed-by-claim-no-arm-discharges EARNED A GATE AT ITS… |
 | [TOOL-aPunctualDriver-7](../builds/aPunctualDriver/BACKLOG.md) | OPEN | MED | — | 2026-12-23 | THE HARNESS DROPS THE LINES THAT NAME A FORKED OR DEFERRED SPEC.… |
+| [TOOL-aPunctualDriver-8](../builds/aPunctualDriver/BACKLOG.md) | OPEN | MED | — | 2026-12-24 | RUN policy check AT THE PASS THAT ADDS A POLICY KEY. It grades an added… |
+| [TOOL-aPunctualDriver-9](../builds/aPunctualDriver/BACKLOG.md) | OPEN | MED | — | 2026-12-24 | PRICE THE TEST ARMS THIS BUILD ADDED. The rows of policy fixtures and… |
 | [TOOL-aQuenchedHarness-9](../builds/aQuenchedHarness/BACKLOG.md) | OPEN | — | — | 2026-09-07 | govkit selftest HAS TWO ARMS RED AT 274aa39b AND NOBODY KNEW, which is… |
 | [TOOL-aQuenchedHarness-12](../builds/aQuenchedHarness/BACKLOG.md) | OPEN | — | — | 2026-09-08 | THE REUSE PROBE CANNOT SEE SIBLING WORKTREES, so it cannot answer the… |
 | [TOOL-aReapedSpinner-11](../builds/aReapedSpinner/BACKLOG.md) | OPEN | — | — | 2026-09-08 | run-selftests.sh:37 CARRIES THE BANNED PYTHON-LAUNCHER IDIOM, AND THE… |
