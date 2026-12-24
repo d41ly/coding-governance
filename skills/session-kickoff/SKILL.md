@@ -23,6 +23,14 @@ Posture: do the mechanical checks yourself (`grep` and `git grep` through Bash, 
 the user ONLY for what you can't derive, use `AskUserQuestion` for genuine forks. Keep it tight —
 this is a launchpad, not a meeting.
 
+**Who runs the steps.** Where the tree ships the roles kit's `gov-orienter`, spawn it once, at session
+start, in place of running Steps 0 to 4 yourself: its rendered work order's `question` is the owner's
+message and the `<sid>` from the `orientation —` header. It appends the card and returns it; put the
+card's `## open` rows to the owner, make the manifest repair one names, and give Step 5's hand-back. A
+session whose card already carries a READY line gets the stored card back, through `--card --check`.
+Where no `gov-orienter` ships, or no build folder exists yet to render its work order under, run the
+steps inline, as written below.
+
 **Efficiency rules (non-negotiable):**
 - Run the whole of Step 1 as **ONE batched shell command**, not a call per check.
 - **Never re-derive what's already in context** — `CLAUDE.md` is auto-loaded; a SessionStart
@@ -199,8 +207,10 @@ Echo a compact **READY card** — repo · remote/default branch · `## task` (ev
 Step 2b ran a repair) · `## read` (governing docs + entrypoints) · `## records` (prior records +
 the `Recall terms used:` line) · `## classes` (the gotcha names) · `## open` (parked items, plus
 Step 3's answer, or what answered for it: `spec audit: declared <date>`,
-`spec audit: not declared (owner)` or `spec audit: project default <date>`) —
-closed by the READY micro-format at branch + `base` = BASE. Pipe the six sections and that line
+`spec audit: not declared (owner)` or `spec audit: project default <date>`) · where a
+`gov_map.py` ships, the `project-map — <its header line>` cell, the build's neighbourhood
+(layer, chain, features, gaps, overlaps) as rows indented two spaces under it —
+closed by the READY micro-format at branch + `base` = BASE. Pipe the six sections, any cell and that line
 into `bash <check-script> --card --append --session <sid>`, `<sid>` from the `orientation —`
 header in context; report a refusal on the card and still stop. Commit Step 2b's staged repair
 AFTER that append, THEN hand control back:

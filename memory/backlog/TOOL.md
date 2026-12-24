@@ -469,10 +469,6 @@ Cite ids, never line numbers.
 | [TOOL-dBoundRoles-34](../builds/dBoundRoles/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | TOOL-dDeclaredLoop-14's REFUSAL ROW CARRIES NO REMEDY OR ACTOR.… |
 | [TOOL-dBoundRoles-35](../builds/dBoundRoles/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | TOOL-dPlacedRequest-4's place --return READS AN UNCHECKED RETURN.… |
 | [TOOL-dBoundRoles-36](../builds/dBoundRoles/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | TOOL-dWitnessedBar-23 WRITES THE TESTER IN THE RETIRING ROLE SHAPE. Its… |
-| [TOOL-dBoundRoles-70](../builds/dBoundRoles/BACKLOG.md) | DEFERRED | LOW | TOOL-dFurnishedOrders-6 | 2026-10-26 | THE ANSWERED-CALL HOOK HAS TWO HOMES. TOOL-dBoundRoles-13 §3 hands the… |
-| [TOOL-dBoundRoles-71](../builds/dBoundRoles/BACKLOG.md) | DEFERRED | LOW | TOOL-dFurnishedOrders-9 | 2026-10-26 | ARM 2 OF THE ROLE MATRIX HAS NO SPEC IN ITS NAMED OWNER.… |
-| [TOOL-dBoundRoles-72](../builds/dBoundRoles/BACKLOG.md) | DEFERRED | MED | TOOL-dFurnishedOrders-16 | 2026-10-26 | THE OWNER-QUESTION READER TAKES ATTENDANCE FROM ITS CALLER.… |
-| [TOOL-dBoundRoles-73](../builds/dBoundRoles/BACKLOG.md) | DEFERRED | LOW | TOOL-dFurnishedOrders-19 | 2026-10-26 | THE PER-ORDER RETURN SCHEMA IS HANDED IN A CIRCLE. TOOL-dBoundRoles-5… |
 | [TOOL-dBoundRoles-94](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-24 | THE SHELL-WRITE SCAN PAIRS QUOTES BEFORE IT BLANKS COMMENTS.… |
 | [TOOL-dBoundRoles-97](../builds/dBoundRoles/BACKLOG.md) | OPEN | MED | — | 2026-11-23 | (filed on main by TOOL-dTotalRecall-17 S7 as TOOL-dBoundRoles-77, an id… |
 | [TOOL-dBoundRoles-105](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite tier2-review self-test red at 9dcc07a9 on the daily… |
@@ -561,8 +557,25 @@ Cite ids, never line numbers.
 | [TOOL-dFreeFlow-18](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | THE DEVIATION JOIN'S EXCEPT HANDLERS ARE OUTSIDE THE ARMS GATE. The… |
 | [TOOL-dFreeFlow-19](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | A PROMPT THAT BRANCHES ON THE DIVERGENCE VALUE HAS NO ROW-PER-VALUE… |
 | [TOOL-dFreeFlow-20](../builds/dFreeFlow/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | the roles suite's arms 8 and 31 red on main and on dFreeFlow alike:… |
-| [TOOL-dFurnishedOrders-21](../builds/dFurnishedOrders/BACKLOG.md) | DEFERRED | MED | TOOL-dFurnishedOrders-1 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
-| [TOOL-dFurnishedOrders-62](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | MED | — | 2026-11-22 | THE CODE SLOT HAS NO RECORD. TOOL-dFurnishedOrders-17 renders the work… |
+| [TOOL-dFurnishedOrders-64](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | THE BREAKER'S REFUSAL ANSWERS NO HANDED ROW.… |
+| [TOOL-dFurnishedOrders-65](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | a writer role handed a whole file as an excerpt cannot edit it:… |
+| [TOOL-dFurnishedOrders-66](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | tools/runtime/map_reads.py judges structural-roles by each role's… |
+| [TOOL-dFurnishedOrders-67](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-23 | read_kit_files of tools/govkit/steps/retired_dispatch_args.py takes… |
+| [TOOL-dFurnishedOrders-68](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-23 | A SPEC OF aOrientedCast OMITS LEGS ITS FILES TRIP. Since… |
+| [TOOL-dFurnishedOrders-69](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-23 | SPECS OF aScoutedSeam OMIT LEGS THEIR FILES TRIP. Since… |
+| [TOOL-dFurnishedOrders-70](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-24 | a deploy prefix of "." is accepted: apply lands every kit at the… |
+| [TOOL-dFurnishedOrders-71](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-24 | ROOT of tools/govkit/matrix.py climbs one directory too high where the… |
+| [TOOL-dFurnishedOrders-74](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | MED | — | 2026-12-24 | ATTENDANCE READS AN APP NOTICE AS AN OWNER TURN. The transcript line of… |
+| [TOOL-dFurnishedOrders-76](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-24 | THE ORIENTATION SCOUT RUNS INLINE WHERE NO BUILD FOLDER EXISTS.… |
+| [TOOL-dFurnishedOrders-77](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite spawn-guard self-test red at 1142b3cb on the daily held… |
+| [TOOL-dFurnishedOrders-78](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite build-index selftest red at 1142b3cb on the daily held… |
+| [TOOL-dFurnishedOrders-79](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite instruction units selftest red at 1142b3cb on the daily… |
+| [TOOL-dFurnishedOrders-80](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite install-prefix self-test red at 1142b3cb on the daily… |
+| [TOOL-dFurnishedOrders-81](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite drift-audit selftest red at 1142b3cb on the daily held… |
+| [TOOL-dFurnishedOrders-82](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite hook destinations self-test red at 1142b3cb on the… |
+| [TOOL-dFurnishedOrders-83](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite loop review bounds fixtures red at 1142b3cb on the… |
+| [TOOL-dFurnishedOrders-84](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite loop factories fixtures red at 1142b3cb on the daily… |
+| [TOOL-dFurnishedOrders-85](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite policy fixtures red at 1142b3cb on the daily held job,… |
 | [TOOL-dGatedProse-6](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | the join count in memory/map/features/spec-tokens.md is typed prose… |
 | [TOOL-dGatedProse-7](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | tools/template-size-limits.txt lines 69-70 misstate the build method's… |
 | [TOOL-dGatedProse-8](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | every existing memory-tree adopter keeps the retired guide cap after… |
