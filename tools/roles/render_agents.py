@@ -631,7 +631,7 @@ def check_fields_arm(state):
                   "before the Charter" % heads)
         check_arm(state, 21, "\n- edits the spec — unenforced: a fixture limit\n- writes elsewhere — enforced by "
                   "a.js stub arm\n" in text and "\n- writes: product, in ROUTED_PATHS\n- gate legs: leg a\n" in text
-                  and "outcome (one of done, failed); note (text, optional)." in text,
+                  and "outcome (one of done, failed); note (text, optional); establishes (a list of rows, " in text,
                   "the three sections do not carry the two entries, the ceiling and the template: %r" % text)
 
 
@@ -1049,7 +1049,7 @@ def check_frame_arm(state):
     returns = "outcome:committed|returned, checks:list"
     roles = {handoff.PROMPT_WRITER: ("workflow: w4\nreads: input:question, input:work-order\nwrites: none\n"
                                      "return: %s\n" % template, ""),
-             "gov-builder": ("workflow: w1\nreads: input:spec, upstream:rows?\nwrites: product\n"
+             "gov-builder": ("workflow: w1\nacts-as: item\nreads: input:spec, upstream:rows?\nwrites: product\n"
                              "return: %s\n" % returns, "")}
     declaration = {"tag": "item.build.unit", "actor": "role:gov-builder", "step": "build", "inputs": ["input:spec"],
                    "outcomes": ["committed", "returned"], "allowance": "spec", "returns": returns,
