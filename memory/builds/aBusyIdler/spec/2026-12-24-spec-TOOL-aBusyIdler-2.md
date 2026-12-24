@@ -20,6 +20,7 @@
 | [2026-12-24-prompt-TOOL-aBusyIdler-2-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-2-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aBusyIdler-2-3-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-2-3-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aBusyIdler-2-4-builder.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-2-4-builder.md) | log | — |
+| [2026-12-24-review-TOOL-aBusyIdler-2-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-aBusyIdler-2-diff-review-round1.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 
