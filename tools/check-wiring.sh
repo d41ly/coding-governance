@@ -48,7 +48,7 @@
 # GIT_SSH, which the `ok` and `note` cases grade as they find it because the arm cannot tell who
 # wrote it; HTTPS remotes, which hold no ssh socket; and whether the remote's own idle timeout is
 # shorter than the silence the keepalive tolerates.
-KIT_CHECK_WIRING_VERSION=1.43   # gov:kit check-wiring@1.43 — the deployer's read
+KIT_CHECK_WIRING_VERSION=1.44   # gov:kit check-wiring@1.44 — the deployer's read
 set -u
 # ---- S6: this file's own install prefix, DERIVED ------------------------------------------------
 # TOOL-dRetiredFork-8. Six `tools/<kit>/` literals were spelled here, and `govkit apply` ships these
@@ -1462,14 +1462,23 @@ check_fragments() { # <label> <a fragment found> [<only this fragment's file nam
     [ -z "$only" ] || [ "${frag##*/}" = "$only" ] || continue
     # ONE read of the fragment, all four keys, before the first test; the subshell below answers from it.
     read_fragment_keys "$frag"; marker=$FRAG_MARKER; sevent=$FRAG_EVENT; smatcher=$FRAG_MATCHER
-    # A REFUSED owned-hook join is UNWIRED naming its reason, never a blank path read as a bad fragment.
-    if ! hookjs=$(resolve_fragment_hook "$frag" 2>&1); then
-      echo "UNWIRED  $label — ${hookjs##*check-wiring: }"
+    # THE FOUR KEYS ARE TESTED BEFORE THE JOIN (TOOL-dMendedShelf-3). The keys come from the merger's
+    # --resolve-pack, which refuses a fragment missing any one of them and so yields all four blank:
+    # asked first, the join below named a matcher-less fragment as one that "declares no hook_path".
+    # With no merger to ask, or no python to run it, nothing was read, and the remedy names the merger
+    # at THIS install's prefix (TOOL-cMendedVintage-4).
+    if [ -z "$marker" ] || [ -z "$FRAG_HOOK_PATH" ] || [ -z "$smatcher" ] || [ -z "$sevent" ]; then
+      if [ -z "${PY_OK:-}" ] || [ ! -f "$smerge" ]; then
+        echo "UNWIRED  $label — $frag was not read: its keys come from $smerge --resolve-pack, and no python runs it or it is not installed. Fix: install settings-merge.py at $smerge, then run it with --fragment $frag"
+      else
+        echo "UNWIRED  $label — $frag declares no marker/matcher/event/hook_path; settings-merge.py refuses it too. Fix: restore the shipped fragment"
+      fi
       unwired=$((unwired+1))
       continue
     fi
-    if [ -z "$marker" ] || [ -z "$hookjs" ] || [ -z "$smatcher" ] || [ -z "$sevent" ]; then
-      echo "UNWIRED  $label — $frag declares no marker/matcher/event/hook_path; settings-merge.py refuses it too. Fix: restore the shipped fragment"
+    # A REFUSED owned-hook join is UNWIRED naming its reason, never a blank path read as a bad fragment.
+    if ! hookjs=$(resolve_fragment_hook "$frag" 2>&1); then
+      echo "UNWIRED  $label — ${hookjs##*check-wiring: }"
       unwired=$((unwired+1))
       continue
     fi

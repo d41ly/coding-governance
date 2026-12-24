@@ -109,6 +109,6 @@ Unordered: `TOOL-aCarriedStop-1`.
 | reviews | `2026-11-13-review-TOOL-aCarriedStop-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | research | `2026-11-13-build-TOOL-aCarriedStop-2-promotions.md`, `2026-11-13-build-TOOL-aCarriedStop-1-candidates.md` |
 | logs | `2026-11-14-build-TOOL-aCarriedStop-9-1-acceptance-ledger.md`, `2026-11-14-build-TOOL-aCarriedStop-10-1-acceptance-ledger.md` and 6 more under build/ |
-| open asks | `BACKLOG.md`, 3 open |
+| open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/aCarriedStop/card` |
 <!-- /gen:build-routes -->

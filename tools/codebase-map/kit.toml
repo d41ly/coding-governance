@@ -227,10 +227,12 @@ surfaces = ["file:memory/map/baseline.txt"]
 needs-target = false
 
 # The conf pin this kit's gate read leaves the conf at the adopter's next update, its population seeded
-# first (TOOL-dWitnessedBar-17 S8).
+# first (TOOL-dWitnessedBar-17 S8). TOOL-dMendedShelf-5: the `-2` succeeds the landed row, retired to it in
+# the govkit registry; its up first creates the home's directory the seed refuses to be without, then runs
+# the frozen predecessor's up, and the down and the witness are the predecessor's.
 [[upgrade]]
-id = "codebase-map/dossier-decisions-empty-pin-to-ledger"
-up = ["python", "{gov}/govkit/steps/conf_pins_to_ledger.py", "up", "{target}", "--key", "DOSSIER_DECISIONS_EMPTY_PIN"]
+id = "codebase-map/dossier-decisions-empty-pin-to-ledger-2"
+up = ["python", "{gov}/govkit/steps/conf_pins_home_dir.py", "up", "{target}", "--key", "DOSSIER_DECISIONS_EMPTY_PIN"]
 down = ["python", "{gov}/govkit/steps/conf_pins_to_ledger.py", "down", "{target}", "--key", "DOSSIER_DECISIONS_EMPTY_PIN"]
 witness = ["python", "{gov}/govkit/steps/conf_pins_to_ledger.py", "witness", "{target}", "--key", "DOSSIER_DECISIONS_EMPTY_PIN"]
 surfaces = ["conf-key:.codebase-map.conf#DOSSIER_DECISIONS_EMPTY_PIN", "file:memory/project/conf-scalar-pins.txt", "file:memory/project/dossier-decisions-empty.txt"]
