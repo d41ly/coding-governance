@@ -1,14 +1,17 @@
 # TOOL-dTwinnedHeads-2 — the closing review's batch over R18: a bounded checker run, remedies that clear their red, and a case for every branch
 
-**Status:** CLOSED · rev-1 · 2026-12-24 · node d · Tier-2 · base 45493d9c · streams tooling · order 2
+**Status:** CLOSED · rev-2 · 2026-12-24 · node d · Tier-2 · base 45493d9c · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-dTwinnedHeads-1-agent-ledger.md](../build/2026-12-24-build-TOOL-dTwinnedHeads-1-agent-ledger.md) | log | TOOL-dTwinnedHeads-1 |
 | [2026-12-24-build-TOOL-dTwinnedHeads-2-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dTwinnedHeads-2-1-acceptance-ledger.md) | log | — |
 | [2026-12-24-build-TOOL-dTwinnedHeads-2-deviation-3.md](../build/2026-12-24-build-TOOL-dTwinnedHeads-2-deviation-3.md) | deviation | — |
 | [2026-12-24-build-TOOL-dTwinnedHeads-2-seen-red.md](../build/2026-12-24-build-TOOL-dTwinnedHeads-2-seen-red.md) | log | — |
+| [2026-12-24-prompt-TOOL-dTwinnedHeads-2-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dTwinnedHeads-2-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dTwinnedHeads-2-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dTwinnedHeads-2-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dTwinnedHeads-2-brief.md](../prompts/2026-12-24-prompt-TOOL-dTwinnedHeads-2-brief.md) | research | — |
 | [2026-12-24-prompt-TOOL-dTwinnedHeads-2-fold.md](../prompts/2026-12-24-prompt-TOOL-dTwinnedHeads-2-fold.md) | research | — |
 
@@ -217,7 +220,8 @@ runner and its POSIX session.
 - `help/roles.md` says, beside the two remedies, that neither works for a `### Prompt` sub-head, whose
   matter belongs under `## The prompt`: remove the sub-head.
 - The module docstring of `tools/lib/run_tree_kill.py` lists three carriers and already misses
-  `tools/memory-tree/gotchas.py`. The list becomes a pointer to the marker each carrier holds.
+  `tools/memory-tree/gotchas.py` and `tools/govkit/steps/unattended_dissolve.py`. The list becomes a
+  pointer to the marker each carrier holds and names no carrier, so it is right for all six.
 
 ### Files touched (estimate)
 
@@ -316,14 +320,17 @@ New arm: tools/roles/render_agents.py · covers AC1 AC2 AC3 AC4 · each branch o
 
 - **F1 — Does the runner end the checker's process tree, or only stop waiting for it?** Options: (a) files
   and `run_tree_kill`, inline; (b) files alone, the direct child killed. Both hold the bound. (b) leaves a
-  hung checker running on Windows, and (a) costs one more graded copy of a block four files carry. The brief
-  hands this choice to the spec.
+  hung checker running on Windows, and (a) costs one more graded copy of a block five files carry inline
+  already, which makes `tools/roles/handoff.py` the sixth. The brief hands this choice to the spec.
   RESOLVED (agent, 2026-12-24, delegated): (a), on §4's probe.
   options: (a) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
 - rev-1 · 2026-12-24 · initial draft.
+- rev-2 · 2026-12-24 · §4 Documents · §8 F1 · folds `2026-12-24-build-TOOL-dTwinnedHeads-2-deviation-3`
+  (editorial), as `2026-12-24-prompt-TOOL-dTwinnedHeads-2-fold` asks: five files carried the tree-kill block
+  inline before this unit, not four. The pick of F1, every criterion and every scope item stand.
 
 ## 10. Reuse audit
 

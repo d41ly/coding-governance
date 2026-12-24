@@ -7,6 +7,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-24-build-TOOL-dTwinnedHeads-1-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dTwinnedHeads-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-24-build-TOOL-dTwinnedHeads-1-agent-ledger.md](../build/2026-12-24-build-TOOL-dTwinnedHeads-1-agent-ledger.md) | log | TOOL-dTwinnedHeads-2 |
 | [2026-12-24-build-TOOL-dTwinnedHeads-1-deviation-1.md](../build/2026-12-24-build-TOOL-dTwinnedHeads-1-deviation-1.md) | deviation | — |
 | [2026-12-24-build-TOOL-dTwinnedHeads-1-deviation-2.md](../build/2026-12-24-build-TOOL-dTwinnedHeads-1-deviation-2.md) | deviation | — |
 | [2026-12-24-build-TOOL-dTwinnedHeads-1-seen-red.md](../build/2026-12-24-build-TOOL-dTwinnedHeads-1-seen-red.md) | log | — |
