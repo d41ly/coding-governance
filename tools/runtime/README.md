@@ -1,6 +1,6 @@
 # runtime — the one act launcher, and the spike that measured what it launches
 
-<!-- gov:kit runtime@1.4 -->
+<!-- gov:kit runtime@1.5 -->
 
 The runtime kit starts a role agent for one act of the loop. It holds `launch.py`, the one launcher
 every act goes through; `spike.py`, the platform spike that measured how a headless act session
