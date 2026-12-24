@@ -12258,6 +12258,11 @@
       "file": "tools/runtime/slots.py"
     },
     {
+      "id": "check_reason_line",
+      "kind": "function",
+      "file": ".githooks/pre-commit.test.sh"
+    },
+    {
       "id": "check_rebased_copy",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
@@ -24386,6 +24391,11 @@
       "id": "init_preflight_probes",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "init_refusal_repo",
+      "kind": "function",
+      "file": ".githooks/pre-commit.test.sh"
     },
     {
       "id": "init_repo",
@@ -53236,6 +53246,11 @@
       "id": "run_follow_plant",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "run_form_commit",
+      "kind": "function",
+      "file": ".githooks/pre-commit.test.sh"
     },
     {
       "id": "run_format",

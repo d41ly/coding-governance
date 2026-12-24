@@ -1527,8 +1527,9 @@ carrying `precommit`, in manifest order, prints `pre-commit: <name> not tripped`
 `pre-commit: <name> FAILED (rc <n>)`. A row
 with no `guard` runs at every commit. A row whose argv names a script absent from the tree prints the
 hook's announced skip and is not a failure. It exits 1 when any run failed; `--list` prints each row's
-name, argv and trigger and runs nothing. The pre-commit hook calls it once, after its memory hygiene
-block, which stays hand-named because its commit-time form is a grade, a check-9 render and a regrade
+name, argv and trigger and runs nothing. The pre-commit hook calls it under the index git handed it,
+before its memory hygiene block, and once more where it rendered a stale codebase map into the commit.
+That block stays hand-named because its commit-time form is a grade, a check-9 render and a regrade
 that no one argv states; the hygiene leg declares no `precommit`. WHAT IT DOES NOT CHECK: a trigger
 narrower than the bar's `guard` — the commit-time trigger IS the guard, so an unguarded leg costs its
 run at every commit.
