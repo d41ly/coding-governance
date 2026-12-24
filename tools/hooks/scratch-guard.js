@@ -183,7 +183,15 @@
  * `sleep` under a shorter `timeout`, a file named like a follow option without `--`, or PowerShell's
  * own wait cmdlets, and they refuse a backgrounded poll too, and a short `sleep` beside a PowerShell loop
  * keyword spelled in a comment. Of PowerShell's blocks (TOOL-dBoundRoles-93) no arm reads as a block a brace
- * with no partner, a block inside quotes, or one a here-string holds. It stops forgetting, not evasion, and
+ * with no partner, a block inside quotes, or one a here-string holds. In PowerShell every row reads the command a
+ * leading assignment runs, `$o = <command>`, stepped under `opts.assigned` (TOOL-aSharpLatch-1), and not where the
+ * value opens as an expression, which runs nothing: with a quote, `$`, `,`, `!`, `+`, `-`, `@{` or a number and a comma.
+ * Not stepped, so admitted: a left side holding a parenthesis, `$h[(Get-X)] = ...`, or opening with no `$`,
+ * `[Console]::Title = ...` and the key of `@{ k = ... }`; an index over three brackets deep or holding an escaped quote
+ * or bracket; a property that is a block, `$h.{k}`, a braced variable, `$h.${k}`, or stands after a space or a `?`; a
+ * `::` after a property, an index or `${x}`; and a name with a letter outside ASCII. Refused in error: `$p="<gate path>"`
+ * with no space around the `=`, as before, `@("<gate path>")`, as before, and a gate path glued by an operator to a
+ * number, `1+"<gate path>"`, or to a type's member, `[T]::P+"<gate path>"`. It stops forgetting, not evasion, and
  * the push-boundary bar is still the guarantee. Directly after this arm, on a Bash payload of any
  * caller, `leak-rows.js` beside this file refuses the two idioms that must leave a process behind
  * them, and a fault in that check admits (TOOL-aTetheredBrood-4).
@@ -316,10 +324,10 @@
 // The one module-wide `path`: loadMessages, a byte copy of run-lease.js's, reads it at the top level.
 const path = require('path')
 
-const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.63 — ships inside the hooks kit entry
+const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.65 — ships inside the hooks kit entry
 // TOOL-dBoundRoles-25 S8: the hooks kit's version, which the retired hook file carried until TOOL-dBoundRoles-25; the kit keeps its
 // registry id `agent-cap` (§8 F5), and its `version_from` reads this constant.
-const KIT_AGENT_CAP_VERSION = '1.63' // gov:kit agent-cap@1.63 — engine identity (this file is deployed verbatim; the constant is the deployer's version marker)
+const KIT_AGENT_CAP_VERSION = '1.65' // gov:kit agent-cap@1.65 — engine identity (this file is deployed verbatim; the constant is the deployer's version marker)
 
 const TOOLS = ['Bash', 'PowerShell']
 const MAX_FINDINGS = 6
@@ -2840,6 +2848,20 @@ const SHELL_RESERVED_WORDS = ['!', '{', 'do', 'then', 'else', 'elif', 'if', 'whi
 const NAMED_COPROC = ['{', 'if', 'while', 'until']
 /** P3's floor in seconds: a flat `sleep` this long or longer is a poll. */
 const POLL_SLEEP_FLOOR_S = 5
+/**
+ * The leading assignments scanCommandHeads steps under `opts.assigned` (TOOL-aSharpLatch-1): one or a chain, each a
+ * list of targets, a target being a run of casts, the variable, then any index, three brackets deep at most, and any
+ * property, a word, a `$name` or a quoted text. Not stepped where the last value opens, past a run of casts, with a
+ * quote, `$`, `,`, `!`, `+`, `-`, `@{` or a number and a comma: that is an expression, and PowerShell runs no command
+ * there. A number alone is no such opener, since `3rd/<script>` runs. A run of casts is one character class and a name
+ * holds no dot, so a text matches one way and a long one does not backtrack. The header names the forms this misses.
+ */
+const ASSIGN_CASTS = String.raw`(?:\[[\w.,+\x60[\]\s]*\]\s*)?`
+const ASSIGN_QUOTED = String.raw`'[^']*'|"[^"]*"`
+const ASSIGN_INNER = String.raw`${ASSIGN_QUOTED}|[^\[\]'"]`
+const ASSIGN_INDEX = String.raw`\[(?:${ASSIGN_INNER}|\[(?:${ASSIGN_INNER}|\[(?:${ASSIGN_INNER})*\])*\])*\]`
+const ASSIGN_TARGET = String.raw`${ASSIGN_CASTS}\$(?:\{[^}]*\}|[\w:]+)(?:${ASSIGN_INDEX}|\.(?:\$?\w+|${ASSIGN_QUOTED}))*`
+const ASSIGN_LEAD = new RegExp(String.raw`^(?:\s*${ASSIGN_TARGET}(?:\s*,\s*${ASSIGN_TARGET})*\s*[-+*/%?]*=(?!=))+(?!\s*${ASSIGN_CASTS}(?:[-+!,"'$]|@\{|\.?\d[\w.]*\s*,))`)
 
 /** The last segment of a word, either slash, lower-cased, `.exe` dropped. */
 function buildBaseName(w) {
@@ -2924,6 +2946,8 @@ function scanLauncherOptions(a, k, rule, depth, out, opts) {
  * `{ text, open: true }`, `text` being <cmd> whole. `opts.hashText` is the reading buildLexedView takes, at every depth
  * the same (TOOL-aCountedHours-33 S1). There too, in PowerShell, the words from a `(` that ends a segment to its
  * matching `)`, or to the end, join the segment's own (S4), the inside still being scanned as commands of its own.
+ * With `opts.assigned` (TOOL-aSharpLatch-1, checkRoleGate and its checkPollWait call alone) a PowerShell segment's
+ * leading assignments are stepped by ASSIGN_LEAD, and nothing else changes.
  */
 function scanCommandHeads(cmd, depth = 0, opts = {}) {
   const ps = opts.tool === 'PowerShell'
@@ -2962,7 +2986,8 @@ function scanCommandHeads(cmd, depth = 0, opts = {}) {
     const here = opened ? cmd.slice(opened.from, Math.max(opened.from, opened.to)) : undefined
     // a quote left open takes the rest: `cp a "C:\x\"` from PowerShell, read as Bash, leaves one
     const tok = new RegExp(opts.inline ? `${VIEW_TOKEN}|["'][\\s\\S]*` : VIEW_TOKEN, 'g')
-    const lead = opts.words && ps ? /^\s*(?:\[[\w.[\]]+\]\s*)*\$(?:\{[^}]*\}|[\w:.]+)\s*[-+]?=(?!=)/.exec(m[0]) : null
+    const step = opts.assigned ? ASSIGN_LEAD : opts.words ? /^\s*(?:\[[\w.[\]]+\]\s*)*\$(?:\{[^}]*\}|[\w:.]+)\s*[-+]?=(?!=)/ : null
+    const lead = ps && step ? step.exec(m[0]) : null
     if (lead) tok.lastIndex = lead[0].length
     const raw = []
     let t
@@ -3057,10 +3082,11 @@ function deriveSleepSeconds(words) {
  * a `while` or `until` loop, or P3 a `sleep` of POLL_SLEEP_FLOOR_S or more, or of a duration that
  * does not read; else null. <tool>, the tool's name, is scanCommandHeads' `opts.tool`. A PowerShell block
  * is scanned apart from its loop, so there a `while`, `until`, `for` or `foreach` before a parenthesis, in
- * any case, is a loop too, read from the view (TOOL-dBoundRoles-93).
+ * any case, is a loop too, read from the view (TOOL-dBoundRoles-93). <assigned> is scanCommandHeads'
+ * `opts.assigned`, which checkRoleGate alone passes.
  */
-function checkPollWait(cmd, tool) {
-  const cs = scanCommandHeads(cmd, 0, { reserved: true, tool })
+function checkPollWait(cmd, tool, assigned) {
+  const cs = scanCommandHeads(cmd, 0, { reserved: true, tool, assigned })
   const loop = cs.some((c) => c.reserved.includes('while') || c.reserved.includes('until')) ||
     (tool === 'PowerShell' && /(?:^|[\s;&|(){}])(?:while|until|for|foreach)\s*\(/i.test(buildCommandView(cmd, tool)))
   for (const c of cs) {
@@ -3176,8 +3202,8 @@ function checkRoleGate(cmd, data, env) {
   const path = require('path')
   const type = typeof data.agent_type === 'string' ? data.agent_type : ''
   if (!type) return null
-  const cands = scanCommandHeads(cmd, 0, { tool: data.tool_name }).filter((c) => c.launched || /[\\/]/.test(c.head) || checkGateRunner(c) || checkGateSuite(c))
-  const poll = checkPollWait(cmd, data.tool_name)
+  const cands = scanCommandHeads(cmd, 0, { tool: data.tool_name, assigned: true }).filter((c) => c.launched || /[\\/]/.test(c.head) || checkGateRunner(c) || checkGateSuite(c))
+  const poll = checkPollWait(cmd, data.tool_name, true)
   if (cands.length === 0 && !poll) return null
   const raw = typeof data.cwd === 'string' ? data.cwd : ''
   const project = env && env.CLAUDE_PROJECT_DIR

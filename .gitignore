@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+# The chain packet, a local render each reader writes for itself (TOOL-aUntrackedPacket-1); no other record has the name
+memory/builds/*/prompts/*-prompt-PLAY-dClosedLoop-1-packet.md

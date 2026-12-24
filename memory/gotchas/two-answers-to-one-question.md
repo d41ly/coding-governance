@@ -139,6 +139,13 @@ first five unfenced lines. A carrier whose header did not parse but whose body h
 `DEFERRED` example was disposed. The fix copies the rule into `read_spec_token`, so the five-line
 bound is now spelled in both, and no gate compares the two.
 
+It bit again in the closing review of aSharpLatch, 2026-12-23
+(`memory/builds/aSharpLatch/reviews/2026-12-23-review-TOOL-aSharpLatch-1-diff-review-round1.md`, item M3).
+`derive_prompt_name` in `tools/roles/handoff.py` listed the taken names by `glob`, whose letter case follows the
+platform, and matched them by a regex that ignores case. On a volume that ignores case under a platform whose `glob`
+does not, a taken name went uncounted and the exclusive create that depends on the count was retried without end. The
+check: the listing that decides whether a name is taken and the filter over it use one letter-case rule.
+
 ## The fix
 
 Ask, do not copy. `tools/memory-tree/check-memory-hygiene.sh` owns the append-only set and the index

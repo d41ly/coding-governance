@@ -246,7 +246,8 @@ PLANTS = {"mint-each-lap": "frozen at two units, a unit minted and fix-pass draw
           "driver-exhausted": "the driver's --exhausted unspent, then spent under close-incomplete with one unit "
                               "open: the rounds, the dispatches and the budget-exhausted abort",
           "driver-exhausted-by": "the driver's --exhausted --by over an open budget: the bare form and an unknown "
-                                 "cause refused, spend-cap parked once, then a fresh plant under on-exhausted = lap",
+                                 "cause refused, spend-cap parked once under its derived pick, then a fresh "
+                                 "plant under on-exhausted = lap, a value the catalogue refuses",
           "unattended-root": "the build moved under records, the driver's conf naming MEMORY_ROOT=records and the "
                              "memory tree's conf none, two draws",
           "confs-disagree": "the driver's conf naming MEMORY_ROOT=records beside the memory tree's memory, one draw",
@@ -781,7 +782,7 @@ def run_request_draw_plant(case):
     """One plant of `REQUEST_PLANTS`: its lines, then `loop: fixture · <case> · held` or `MISSED <why>`; 0 held,
     1 missed, 2 where a kit does not resolve."""
     from placement import (FX_DONE, FX_LIVE, OWNER_ITEM, PLACE_ITEM, parse_placement_blocks, read_fleet_user,
-                           write_placement_fixture)
+                           write_fixture_binding, write_placement_fixture)
     from probe import read_build_records
     top = pathlib.Path(tempfile.mkdtemp(prefix="loop-rq-")).absolute()
     misses, held = [], None
@@ -800,10 +801,7 @@ def run_request_draw_plant(case):
         env = read_clean_env(USERNAME=read_fleet_user(), CLAUDE_CODE_SESSION_ID="s-fx", GOV_RUNLOG="0",
                              PYTHONIOENCODING="utf-8")
         root = write_placement_fixture(top, 'placement = "declared-checked"\n', driver=True, remote=True)
-        binder = resolve_kit_dir("runtime", "session_binding.py", KIT) / "session_binding.py"
-        for field, value in (("node", "a"), ("owner", "machine")):   # the record door's writer; a machine's text is never published
-            subprocess.run([sys.executable, str(binder), "set", "s-fx", field, value], cwd=str(root), env=env, check=True,
-                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        write_fixture_binding(root, env)
         origin = top / "origin.git"
         store = pathlib.Path(run_fixture_git(root, "rev-parse", "--path-format=absolute", "--git-common-dir")) / "requests"
         text = "Keep the lander's push bounded, zq-budget-marker-14\n"
@@ -1168,6 +1166,7 @@ def run_budget_plant(case):
                 print("%s: fixture · step 1 · %s" % (SAY, state))
                 if state.split(" ", 1)[0] != "open":
                     missed.append("step 1: the budget read %s, not open" % state)
+                tail = " · cause spend-cap · pick %s" % read_ending(FX_SLUG, repo, any_state=True).split(" · ")[2]
                 for step, by, owed in ((2, (), ("only once its rework budget is spent",)),
                                        (3, ("--by", "lap"), ("outside the closed set", "spend-cap"))):
                     before = run.read_bytes()
@@ -1180,10 +1179,10 @@ def run_budget_plant(case):
                     out, rc = run_driver(repo, "--exhausted", FX_SLUG, "--by", "spend-cap")
                     print(said % (SAY, step, rc, out.strip().replace("\n", " / ")[:400]))
                     rows = [ln for ln in run.read_text(encoding="utf-8").split("\n") if row in ln]
-                    if rc != 0 or len(rows) != 1 or not rows[0].endswith(" · cause spend-cap") \
+                    if rc != 0 or len(rows) != 1 or not rows[0].endswith(tail) \
                             or " · spent %s · " % state.split(" ", 1)[-1] not in rows[0]:
-                        missed.append("step %d: --by spend-cap did not leave one row ending · cause spend-cap, "
-                                      "spent %s: %s" % (step, state, " | ".join(rows) or "none"))
+                        missed.append("step %d: --by spend-cap did not leave one row ending%s, spent %s: %s" % (
+                            step, tail, state, " | ".join(rows) or "none"))
                     if step == 5 and "already recorded, unchanged" not in out:
                         missed.append("step 5: the second --by spend-cap did not print the standing ending")
                 repo, run = write_driver_plant(top / "lap", policy + '\n[flow]\non-exhausted = "lap"\n')
@@ -1193,8 +1192,8 @@ def run_budget_plant(case):
                 out, rc = run_driver(repo, "--exhausted", FX_SLUG, "--by", "spend-cap")
                 print(said % (SAY, 6, rc, out.strip().replace("\n", " / ")[:400]))
                 if rc != 1 or "budget.py ending --any-state does not answer" not in out or run.read_bytes() != before:
-                    missed.append("step 6: --by spend-cap under on-exhausted = lap was not refused naming "
-                                  "budget.py ending --any-state, the file unchanged")
+                    missed.append("step 6: --by spend-cap under on-exhausted = lap, a value the catalogue refuses, "
+                                  "was not refused naming budget.py ending --any-state, the file unchanged")
             else:
                 run_round(FX_IDS[0], 3)
                 rc, out = run_round(FX_IDS[0], 2)

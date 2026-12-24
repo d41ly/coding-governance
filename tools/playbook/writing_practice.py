@@ -2,6 +2,7 @@
 
     python writing_practice.py check [one-subject|pinned-facts|one-door|rationale-apart|one-owner] [--explain]
     python writing_practice.py check pinned-facts --seed | --shrink | --list
+    python writing_practice.py check pinned-facts <file>...
     python writing_practice.py --fixture --plant <case>
 
 `practice.writing` in practices.toml names eight rules; this module checks five, the rest are the resolver's and
@@ -21,7 +22,11 @@ and never red it; `pinned-facts` holds today's in the keyed list and reds a new 
 facts are the keyed list `unpinned-facts.txt` under `<MEMORY_ROOT>/project/`, a ledger population keyed by path and
 fact, read and written through `positional.read_list` and `write_list` (TOOL-dWitnessedBar-18); a new fact is red,
 a listed one gone from the tree red as stale until `--shrink` takes it off; `--seed` writes the list once, and
-`--list` prints the population's seed, each fact of the tree as its key fields and the count.
+`--list` prints the population's seed, each fact of the tree as its key fields and the count. With files, resolved
+by `positional.resolve_named_files`, it grades those records and unit sources alone, a file git does not track yet
+too, against their own rows of the list, and counts the files that are neither (TOOL-aScopedCheck-1). A saved prompt
+log, as `positional.read_prompt_logs` answers it, is not read: a listed row for one is printed as `listed log`, never
+red, `--shrink` takes it off, and the count line names the logs passed over (TOOL-aScopedCheck-2).
 `one-door`: `doors.toml`, one `[[door]]` row per kind of DOOR_KINDS, each writer a tracked file and each node of a
 kind with a witness carrying it; a record kind's door is its row's `writer` in the memory-tree kit's
 `record-kinds.toml`, read through that kit's `record_kinds.read_record_kinds` and printed, and a `[[door]]` row
@@ -34,6 +39,7 @@ one-owner` is the `one-owner` leg. Exit 0 green, 1 red, 2 a refusal.
 from __future__ import annotations
 
 import argparse
+import io
 import os
 import pathlib
 import re
@@ -108,6 +114,7 @@ EXPLAIN = {
                      f"FACT_UNITS ({', '.join(FACT_UNITS)}), outside fences and inline code, in a record line or a "
                      "unit's text; a pin on the same line: a hex id of 8 to 40 characters, a `path:<n>` or "
                      "`path@<oid>:<n>` citation, or PINNED or DERIVED",
+                     "a saved prompt log; "
                      "a fact spelled in words (\"eight legs\"), a percentage, a number inside code or a fence, a "
                      "pin on a neighbouring line, whether a pin is true, and a number that is no derived fact"),
     "one-door": ("each kind of DOOR_KINDS has one `[[door]]` row; a row's writer is a tracked file; each node its "
@@ -134,11 +141,12 @@ class Refused(Exception):
 
 # ------------------------------------------------------------------------------------------ the populations
 
-def read_records(root, memory_root) -> list:
-    """(path, [(line number, line)]) of every tracked `*.md` under the memory root, outside fences and
-    generated regions, sorted by path."""
+def read_records(root, memory_root, files=None) -> list:
+    """(path, [(line number, line)]) of every tracked `*.md` under the memory root, or of those among `files`,
+    outside fences and generated regions, sorted by path."""
     tree_lib, _ = ti.load_memory_tree()
-    paths = sorted(p for p in iu.run_git(root, "ls-files", "-z", "--", f"{memory_root}/*.md").split("\0") if p)
+    paths = sorted(p for p in iu.run_git(root, "ls-files", "-z", "--", f"{memory_root}/*.md").split("\0") if p) \
+        if files is None else [f for f in files if f.startswith(f"{memory_root}/") and f.endswith(".md")]
     out = []
     for rel in paths:
         try:
@@ -163,8 +171,8 @@ def derive_text_lines(tree_lib, text) -> list:
     return lines
 
 
-def read_populations(root) -> dict:
-    """The three populations and the tree's memory root, read once."""
+def read_populations(root, files=None) -> dict:
+    """The three populations and the tree's memory root, read once; `files` narrows the records to them."""
     root = pathlib.Path(root)
     memory_root = positional.read_memory_root(root)
     units, _faults = iu.read_unit_rows(root)  # a row the reader cannot read is the schema leg's red
@@ -183,8 +191,9 @@ def read_populations(root) -> dict:
         for rel in iu.derive_tracked(root, row["resolved"]):
             text = (root / rel).read_text(encoding="utf-8", errors="replace")
             documents.append((rel, text, derive_text_lines(tree_lib, text)))
-    return {"root": root, "memory_root": memory_root, "units": units, "records": read_records(root, memory_root),
-            "documents": documents, "registry": registry}
+    return {"root": root, "memory_root": memory_root, "units": units,
+            "records": read_records(root, memory_root, files), "documents": documents, "registry": registry,
+            "files": files}
 
 
 def check_frozen(pop, path) -> bool:
@@ -193,10 +202,15 @@ def check_frozen(pop, path) -> bool:
 
 def derive_counts(arm, pop) -> list:
     lines = [f"{arm}: {len(pop['units'])} units · {len(pop['records'])} records · {len(pop['documents'])} documents"]
-    if not pop["records"]:
+    files = pop["files"]
+    if files is not None:  # most files of a pass are no record, so an empty population here is counted, never refused
+        read = {p for p, _ls in pop["records"]} | {u.path for u in pop["units"]}
+        lines.append(f"{arm}: {len(files)} named file(s) read, {sum(f not in read for f in files)} of them no record "
+                     "and no unit source")
+    elif not pop["records"]:
         raise Refused(f"{arm}: refused · the records population is empty: no tracked *.md under "
                       f"{pop['memory_root']}/, and an empty population is no coverage")
-    if not pop["documents"]:
+    elif not pop["documents"]:
         raise Refused(f"{arm}: refused · the documents population is empty: the document registry names no "
                       "tracked file, and an empty population is no coverage")
     if not pop["units"]:
@@ -252,15 +266,23 @@ def derive_facts(line) -> list:
     return facts
 
 
-def read_fact_rows(pop) -> set:
+def read_fact_rows(pop) -> tuple:
+    """(`<path>\\t<fact>` of every unpinned fact, the saved prompt logs `positional.read_prompt_logs` answers, whose
+    facts are left out: TOOL-aScopedCheck-2). A log with no roles kit to read it is a refusal."""
+    try:
+        logs = positional.read_prompt_logs(pop["root"], pop["memory_root"], pop["files"])
+    except ti.TagError as exc:
+        raise Refused(f"pinned-facts: refused · {exc}") from None
     rows = set()
     for path, ls in pop["records"]:
-        for _n, line in ls:
+        for _n, line in ls if path not in logs else ():
             rows.update(f"{path}\t{f}" for f in derive_facts(line))
     for u in pop["units"]:
+        if pop["files"] is not None and u.path not in pop["files"]:
+            continue
         for line in (u.text or "").splitlines():
             rows.update(f"{u.path}\t{f}" for f in derive_facts(line))
-    return rows
+    return rows, logs
 
 
 def derive_facts_path(pop) -> pathlib.Path:
@@ -287,7 +309,7 @@ def write_facts_list(pop, rows) -> None:
 def check_pinned_facts(pop, opts) -> tuple:
     path = derive_facts_path(pop)
     listed = read_facts_list(pop)
-    tree = read_fact_rows(pop)
+    tree, logs = read_fact_rows(pop)
     if opts.seed:
         if listed:
             raise Refused(f"pinned-facts: refused · --seed · {path.name} already holds {len(listed)} rows: the seed "
@@ -297,7 +319,7 @@ def check_pinned_facts(pop, opts) -> tuple:
     if listed is None:
         raise Refused(f"pinned-facts: refused · {pop['memory_root']}/project/{FACTS_NAME} is absent: run `writing_practice.py check "
                       "pinned-facts --seed` once to list today's unpinned facts")
-    listed = set(listed)
+    listed = set(positional.derive_named_rows(listed, pop["files"]))
     if opts.shrink:
         keep = listed & tree
         write_facts_list(pop, keep)
@@ -309,9 +331,14 @@ def check_pinned_facts(pop, opts) -> tuple:
                     "PINNED or DERIVED)")
     for row in sorted(listed - tree):
         p, _, fact = row.partition("\t")
+        if p in logs:
+            lines.append(f"pinned-facts: listed log · {p} · `{fact}` is in a saved prompt log, which no pin check "
+                         "grades: `check pinned-facts --shrink` takes it off")
+            continue
         reds.append(f"pinned-facts: red · stale row {p} · `{fact}` is no unpinned fact of the tree: "
                     "`check pinned-facts --shrink` takes it off")
-    lines.append(f"pinned-facts: {len(tree)} unpinned facts, {len(listed & tree)} listed")
+    lines.append(f"pinned-facts: {len(tree)} unpinned facts, {len(listed & tree)} listed, {len(logs)} saved prompt "
+                 "logs passed over")
     return reds, lines
 
 
@@ -475,9 +502,23 @@ def run_check(root, arm, opts) -> int:
     if (opts.seed or opts.shrink or listed) and arm != "pinned-facts" or opts.seed + opts.shrink + listed > 1:
         print("writing-practice: --seed, --shrink and --list are pinned-facts' alone, one at a time", file=sys.stderr)
         return 2
-    pop = read_populations(root)
+    files = getattr(opts, "files", None) or None
+    if files and (arm != "pinned-facts" or opts.seed or opts.shrink or listed):
+        print("writing-practice: files are read by `check pinned-facts <file>...` alone, with no other arm and no "
+              "--seed, --shrink or --list", file=sys.stderr)
+        return 2
+    try:
+        files = positional.resolve_named_files(root, files) if files else None
+    except ti.TagError as exc:
+        print(f"writing-practice: refused · {exc}", file=sys.stderr)
+        return 2
+    pop = read_populations(root, files)
     if listed:  # the `unpinned-facts` population's seed (TOOL-dWitnessedBar-18 S4): the arm's own measurement
-        positional.print_rows(read_fact_rows(pop))
+        try:
+            positional.print_rows(read_fact_rows(pop)[0])
+        except Refused as exc:
+            print(exc, file=sys.stderr)
+            return 2
         return 0
     rcs = [run_arm(a, pop, opts) for a in ((arm,) if arm else LEG_ARMS)]
     return 2 if 2 in rcs else max(rcs)
@@ -534,6 +575,8 @@ PLANTS = {
     "facts-stale": ("pinned-facts", {"memory/project/unpinned-facts.txt": "memory/guides/ALPHA.md\t9 files\n"}),
     "facts-no-list": ("pinned-facts", {"memory/project/unpinned-facts.txt": None}),
     "facts-seed-twice": ("pinned-facts", "seed-twice"),
+    "named-files": ("pinned-facts", "named"),
+    "log-fact": ("pinned-facts", "log"),
     "door-unlisted": ("one-door", {"memory/orders/2026-01-02-order.md": "## Role\n\nwritten by hand\n"}),
     "door-twice": ("one-door", {"{prefix}/playbook/doors.toml": FX_DOORS + '[[door]]\nkind = "act"\npending = "dFy"\n'}),
     "door-untracked-writer": ("one-door", {"{prefix}/playbook/doors.toml": FX_DOORS.replace(
@@ -586,9 +629,27 @@ def run_plant(root, plant) -> int:
     import gov_tag
     arm, files = PLANTS[plant]
     opts = argparse.Namespace(explain=False, seed=False, shrink=False)
+
+    def run_named(*names):
+        """(the arm's exit over `names`, or over the whole tree with none, its lines), the output echoed."""
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            rc = run_check(root, arm, argparse.Namespace(**vars(opts), files=[root / n for n in names]))
+        print(out.getvalue(), end="")
+        return rc, out.getvalue().split("\n")
     if files == "oid":
         oid = gov_tag.run_git(root, "rev-parse", "HEAD").strip()
         gov_tag.write_commit(root, {"memory/guides/BETA.md": f"# Beta\n\n{FACT} at {oid}\n"}, "the plant")
+    if files == "log":  # TOOL-aScopedCheck-2: one figure in a saved prompt log, the files beside it, a spec and a record
+        texts = {**gov_tag.derive_handoff_files(FACT), "memory/builds/x/spec/s.md": f"{FACT}\n",
+                 "memory/builds/x/build/r.md": f"{FACT}\n"}
+        gov_tag.write_commit(root, texts, "the plant")
+        rc, lines = run_named()
+        red = sorted(ln.split(" · ")[1] for ln in lines if ln.startswith("pinned-facts: red · "))
+        only = red == sorted(set(texts) - {gov_tag.LOG_PATH})
+        counted = any(ln.endswith(", 1 saved prompt logs passed over") for ln in lines)
+        print(f"writing-practice: plant {plant} · rc={rc}, the red files {'are' if only else 'are NOT'} the {len(texts) - 1} "
+              f"beside the log, the log {'counted' if counted else 'NOT counted'} as passed over")
+        return 0 if rc == 1 and only and counted else 1
     if files == "seed-twice":
         gov_tag.write_commit(root, {FX_FACTS: None,
                                     "memory/guides/BETA.md": f"# Beta\n\n{FACT}\n"}, "no list, one fact")
@@ -596,6 +657,24 @@ def run_plant(root, plant) -> int:
         first = run_check(root, arm, argparse.Namespace(explain=False, seed=True, shrink=False))
         print(f"writing-practice: plant {plant} · the first --seed exited {first}; the second")
         return run_check(root, arm, argparse.Namespace(explain=False, seed=True, shrink=False))
+    if files == "named":  # TOOL-aScopedCheck-1: a run over named files prints for them what the whole arm does
+        first, second, fresh = (f"memory/guides/{n}.md" for n in ("BETA", "GAMMA", "NEW"))
+        gov_tag.write_commit(root, {
+            first: f"# Beta\n\n{FACT}\n", second: f"# Gamma\n\n{FACT}\n",
+            FX_FACTS: positional.derive_fixture_list("unpinned-facts", [f"{p}\t9 files" for p in (first, second)])},
+            "an unpinned figure and a stale row for each of two records")
+        gov_tag.write_files(root, {fresh: f"# New\n\n{FACT}\n"})
+        whole = [ln for ln in run_named()[1] if first in ln]
+        rc1, lines = run_named(first)
+        got, other = [ln for ln in lines if first in ln], sum(second in ln for ln in lines)
+        print(f"writing-practice: plant {plant} · the named run: rc={rc1}, its lines "
+              f"{'are' if got == whole else 'DIFFER from'} the whole arm's, {len(got)} of {len(whole)}; the second "
+              f"record named in {other}")
+        rc2, lines = run_named(fresh)
+        read = any(ln.startswith("pinned-facts: red") and fresh in ln for ln in lines)
+        print(f"writing-practice: plant {plant} · the untracked record: rc={rc2}, its figure "
+              f"{'red' if read else 'NOT red'}")
+        return 0 if (rc1, rc2, other, len(got)) == (1, 1, 0, 2) and got == whole and read else 1
     if arm:
         return run_check(root, arm, opts)
     pop = read_populations(root)
@@ -624,6 +703,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="writing_practice.py")
     ap.add_argument("verb", nargs="?", choices=("check",))
     ap.add_argument("arm", nargs="?", choices=ARMS)
+    ap.add_argument("files", nargs="*", metavar="file", help="pinned-facts: the files to read alone")
     ap.add_argument("--explain", action="store_true")
     ap.add_argument("--seed", action="store_true")
     ap.add_argument("--shrink", action="store_true")
