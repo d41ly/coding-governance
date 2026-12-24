@@ -12,6 +12,8 @@
 | [2026-12-24-prompt-TOOL-dKeyedImage-1-1-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dKeyedImage-1-1-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dKeyedImage-1-2-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dKeyedImage-1-2-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dKeyedImage-1-3-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dKeyedImage-1-3-spec-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dKeyedImage-1-4-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dKeyedImage-1-4-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-dKeyedImage-1-5-builder.md](../prompts/2026-12-24-prompt-TOOL-dKeyedImage-1-5-builder.md) | log | — |
 | [2026-12-24-prompt-TOOL-dKeyedImage-1-brief.md](../prompts/2026-12-24-prompt-TOOL-dKeyedImage-1-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
