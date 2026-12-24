@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-61 — the ninth spec audit's 27 minors: each field of a `[[decline]]` row refused by shape at the one load, an empty deploy prefix documented and tested as `tools`, and the other 25 observed as units 47 to 60 leave them
 
-**Status:** DEFERRED · rev-2 · 2026-12-23 · node d · Tier-2 · base 8f5d36ad · streams tooling · order 33 · advances TOOL-dFurnishedOrders-21
+**Status:** INPROGRESS · rev-2 · 2026-12-24 · node d · Tier-2 · base 8f5d36ad · streams tooling · order 33 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 

@@ -486,3 +486,7 @@ base: 5a2644f0e346660060483771500537e46ac944e2
 2026-12-24T01:21:03Z dispatch · item 8fa5135b TOOL-dFurnishedOrders-60 · reason tools/govkit/govkit.py tools/govkit/selftest.py memory/map/generated/symbols.json memory/builds/dFurnishedOrders/build/2026-12-23-build-TOOL-dFurnishedOrders-60-1-acceptance-ledger.md memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md
 
 2026-12-24T01:21:45Z brief · item TOOL-dFurnishedOrders-60 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
+
+2026-12-24T02:05:07Z dispatch · item dd8e6524 TOOL-dFurnishedOrders-61 · reason tools/govkit/govkit.py tools/govkit/selftest.py tools/govkit/matrix.py WIRE-INTO-PROJECT.md memory/map/generated/symbols.json memory/builds/dFurnishedOrders/build/2026-12-23-build-TOOL-dFurnishedOrders-61-1-acceptance-ledger.md memory/builds/dFurnishedOrders/spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md
+
+2026-12-24T02:05:16Z brief · item TOOL-dFurnishedOrders-61 · reason 9d115ab70ede memory/builds/dFurnishedOrders/prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-15-build-brief.md
