@@ -529,6 +529,7 @@
       "staged-break-substitutes-a-synthetic-value.md",
       "status-set-in-a-subshell.md",
       "step-depends-on-a-later-build.md",
+      "stray-spacing-edit-rides-along.md",
       "structured-record-split-on-whitespace.md",
       "subagent-scratch-overwrites-the-parents-files.md",
       "subprocess-resolves-a-different-shell.md",

@@ -1,17 +1,21 @@
 # **Serves:** research PLAY-dClosedLoop-1
 """The packet instrument: one generated packet per chain build, the oriented handoff a session on any node reads
 before it specs or builds that build (the execution plan's P0.3 and `[handoffs]`, built from the handoffs return's
-probe, IR:197-283). A packet is written as `memory/builds/<slug>/prompts/<date>-prompt-PLAY-dClosedLoop-1-packet.md`,
-so its name claims the id its Serves line lists (hygiene check 21), both from `SERVES`; that name alone finds it. It
-carries `## The prompt` and `## The brief`, so `tools/roles/handoff.py render --build <slug> --unit <id> --input
-prompt=<packet>` reads its `brief:*`: Goal, Items, Acceptance, Gates and Non-goals, then one sub-head per field.
+probe, IR:197-283). A packet is rendered as `memory/builds/<slug>/prompts/` and `PACKET_NAME`, a local file `.gitignore`
+names and no commit holds: each reader renders its own copy (TOOL-aUntrackedPacket-1). It carries `## The prompt` and
+`## The brief`, so `tools/roles/handoff.py render --build <slug> --unit <id> --input prompt=<packet>` reads its
+`brief:*`: Goal, Items, Acceptance, Gates and Non-goals, then one sub-head per field.
+
+THE PINS live in one tracked file, `PINS`: one `- instrument:` line per instrument, then the record of each re-pin made
+inside a live chain run, oldest first and only ever appended. `--repin` below is its only writer, and every packet's
+Pins field is read from it.
 
 Its twelve fields, derived and never typed:
   1  Pins: the baseline sha, `deviations.BASELINE` (P0.1 row 5) and never v2's `Baseline:` line, which
      `deviations.py` checks against it; the blobs at HEAD of v2 and of the as-built view; each instrument's pinned blob
-     (`carries.py`, `deviations.py`, `asbuilt.py`, this file, the schedule script, the opening script and
-     `bare-ids.py`, whose `read_roster` reads field 9's roster, those tracked at the first render); the HEAD it was
-     rendered at; and the generator's version, this file's blob at HEAD.
+     from `PINS` (`carries.py`, `deviations.py`, `asbuilt.py`, this file, the schedule script, the opening script and
+     `bare-ids.py`, whose `read_roster` reads field 9's roster), with the last record of a re-pin to that blob; the
+     HEAD it was rendered at; and the generator's version, this file's blob at HEAD.
   2  Items: each clause of the row, its id at its baseline hash, its hash now in the as-built view with the record
      behind any change, its tokens as `carries.py`'s token arm reads them (a clause that arm cannot see is flagged),
      and its text.
@@ -37,52 +41,55 @@ Its twelve fields, derived and never typed:
 
 Usage (from the worktree root):
   python packet.py --write <slug>
-      re-render the build's packet, keeping the instrument pins it carries; with none yet, render the first one,
-      pinning every tracked instrument at HEAD, named for today's date
+      render the build's packet from the pins file and HEAD, and write the local copy
   python packet.py --check <slug>
-      render it again and compare the bytes; the completeness arms (every clause id and hash of the row, every gap
-      it owns, every parent, every `[owed]` line naming it, every roster unit, every open ask); and the pin arm,
-      separate from the byte compare: each pinned instrument's blob against `git rev-parse HEAD:<path>`
-  python packet.py --repin <instrument>
-      the owner's re-pin: that instrument's pin set to its blob at HEAD in every chain build's packet, each re-rendered;
-      inside a chain run it admits only an owner at a console, and records the repin in each packet's Pins
+      render it afresh, write the local copy, and grade what was rendered: the completeness arms (every clause id and
+      hash of the row, every gap it owns, every parent, every `[owed]` line naming it, every roster unit, every open
+      ask) and the pin arm, each pinned instrument's blob against `git rev-parse HEAD:<path>`
+  python packet.py --repin <instrument> [--reason "<why>"]
+      that instrument's pin set to its blob at HEAD in the pins file. Outside a chain run it moves with no compare.
+      Inside one, `run_compare` first runs the instrument's graded commands (`derive_graded_commands`: its own outputs
+      and those of every instrument that loads it) in a detached worktree of HEAD, on HEAD's version and then on the
+      pinned one, and compares exit code, stdout, stderr and each packet written. The same output moves the pin and
+      records it. An output that differs, or that nothing measured, moves nothing and exits 1 naming it; with --reason
+      it moves, and the record holds the verdict, the outputs and the reason. It takes minutes, so a caller runs it in
+      the background. The commit is the caller's.
   python packet.py --fixture [--build <slug>] [--plant <case>] [--control no-pin-arm|repin]
       the checks over a packet rendered in memory from the tree (default dTrueNorth), every arm's population seeded
       where the tree holds none, damaged one way: clause, gap, parent, owed, roster or ask (that item dropped from
-      the renderer's input while the arms read the sources whole); hand-edit; pin (carries.py's blob moved by a
-      one-byte edit, the packet made stale by a new `[owed]` line and re-rendered keeping its pins; the controls
-      drop the pin arm, or re-pin on write); run-live and run-landed (a chain build's `RUN.md` at a live and at a
-      terminal phase, read by the guard --repin and a first render share); run-pushed, run-unpushed and run-dirty (a
-      `RUN.md` at LANDING in a scratch clone of a scratch remote, its close commit pushed to the default branch,
-      committed and never pushed, or pushed and then edited, read by the guard's real LANDED derivation);
-      run-live-owner, run-live-agent and run-live-detached (the live `RUN.md`, read by the caller test with an owner
-      at a console, an agent, and a caller with no terminal on stdin; the owner's render carries its repin record)
-A first render refuses inside a chain run: a chain build's `RUN.md` whose phase is not terminal. Inside a chain run
---repin admits only an owner at a console: no `AI_AGENT` or `CLAUDECODE` in its environment, a terminal on stdin, and
-`yes` typed at the prompt; any other caller is refused, and one it cannot classify is refused by default. A LANDING
-record counts as terminal when the guard derives it LANDED as `unattended.sh --landed` does under an in-place landing,
-which writes LANDED nowhere: committed as it stands, its close commit on the default branch the remote advertises
-(PLAY-dClosedLoop-26).
-`render_packet(slug)` returns the path and the text --write would write; the opening imports it.
+      the renderer's input while the arms read the sources whole); pin (carries.py's blob moved by a one-byte edit,
+      the packet re-rendered over a new `[owed]` line keeping its pins; the controls drop the pin arm, or re-pin on
+      write); run-live and run-landed (a chain build's `RUN.md` at a live and at a terminal phase, read by --repin's
+      own reader of live runs); run-pushed, run-unpushed and run-dirty (a `RUN.md` at LANDING in a scratch clone of a
+      scratch remote, its close commit pushed to the default branch, committed and never pushed, or pushed and then
+      edited, read by that reader's real LANDED derivation); repin-same, repin-different and repin-unmeasured (the
+      real `run_compare` over a scratch repository holding a stub instrument in two versions: one that prints the same,
+      one that prints another word, and one whose versions both exit 2 with the same text)
+A chain run is live while a chain build's `RUN.md` holds a phase that is not terminal. A LANDING
+record counts as terminal when `scan_live_run` derives it LANDED as `unattended.sh --landed` does under an in-place
+landing, which writes LANDED nowhere: committed as it stands, its close commit on the default branch the remote
+advertises (PLAY-dClosedLoop-26).
+`render_packet(slug)` returns the path and the text --write would write.
 Exit 0 green, 1 on a finding or a refusal, 2 when there is nothing to check.
 
 What it does not check: whether a spec builds what a clause means, which the carries join and the semantic lens
 read; a source-reading defect the renderer and the arms share, since both read the same tree; an instrument edited
 and not committed, since the pin arm reads HEAD; whether v2's `Baseline:` line agrees with the pin, which
-`deviations.py` lists as a member and `asbuilt.py --check` reports; and a hand edit of a pin line or of this file,
-which only the owner's landing-diff check guards until a chain unit's merge-bar check (the execution plan's
-`[cannot]`); and a caller that unsets both agent markers and types `yes` through a pseudo-terminal, which the caller
-test cannot tell from the owner.
+`deviations.py` lists as a member and `asbuilt.py --check` reports; a hand edit of the pins file or of this file, which
+the tracked diff shows its reviewer until a chain unit's merge-bar check (the execution plan's `[cannot]`); whether a
+--reason is a good one, which that reviewer reads too; a change the graded commands do not print; and a compare
+weakened inside this file, since the judge is the version at hand.
 """
 import argparse
+import concurrent.futures
 import copy
-import datetime
 import functools
 import hashlib
 import importlib.util
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -93,6 +100,8 @@ sys.dont_write_bytecode = True
 B = "memory/builds/dClosedLoop/build/"
 SELF = B + "2026-10-20-build-PLAY-dClosedLoop-1-packet.py"
 SERVES = "PLAY-dClosedLoop-1"     # the id a packet's Serves line lists, and so the id its file name claims
+PACKET_NAME = f"2026-10-21-prompt-{SERVES}-packet.md"     # the one name `.gitignore` holds, under each prompts/
+PINS = B + f"2026-12-23-build-{SERVES}-instrument-pins.md"
 INSTRUMENTS = (B + "2026-10-19-build-PLAY-dClosedLoop-1-carries.py",
                B + "2026-10-19-build-PLAY-dClosedLoop-1-deviations.py",
                B + "2026-10-19-build-PLAY-dClosedLoop-1-asbuilt.py", SELF,
@@ -108,12 +117,12 @@ SECTIONS = ("owed", "open", "enforcement", "policies")
 ROW = re.compile(r"^\| (d[A-Z]\w+) \| ([^|]+) \| ([^|]+) \| (.+) \| ([^|]+) \|$")
 STANDIN = r"stand(s|ing)?[- ]in|until {o}|before {o}|{o}'s [\w-]+ (lands|land)"     # the probe's pattern
 PIN = re.compile(r"^- instrument: `([^`]+)` blob `([0-9a-f]{40,64})`$", re.M)
-AT = re.compile(r"^- rendered at: `([0-9a-f]{40,64})`$", re.M)
-REPIN = re.compile(r"^- repinned inside a live chain run: `([^`]+)` blob `([0-9a-f]{40,64})` at `([0-9a-f]{40,64})` "
-                   r"by an owner at a console, over (.+)$", re.M)
-AGENT_MARKERS = ("AI_AGENT", "CLAUDECODE")   # set in every tool shell Claude Code starts
-PLANTS = ("clause", "gap", "parent", "owed", "roster", "ask", "hand-edit", "pin", "run-live", "run-landed",
-          "run-pushed", "run-unpushed", "run-dirty", "run-live-owner", "run-live-agent", "run-live-detached")
+REPIN = re.compile(r"^- repinned inside a live chain run: `([^`]+)` blob `([0-9a-f]{40,64})` at `[0-9a-f]{40,64}` "
+                   r"by (?:an owner at a console|the output compare), over .+$", re.M)
+COMPARE_SECONDS = 1200     # one graded command's limit: twice the slowest measured, on a loaded node
+COMPARE_WORKERS = 4        # graded commands at once
+PLANTS = ("clause", "gap", "parent", "owed", "roster", "ask", "pin", "run-live", "run-landed", "run-pushed",
+          "run-unpushed", "run-dirty", "repin-same", "repin-different", "repin-unmeasured")
 CONTROLS = ("no-pin-arm", "repin")
 UTF8 = dict(os.environ, PYTHONIOENCODING="utf-8")
 
@@ -140,6 +149,9 @@ bareids = deviations.bareids        # the module deviations.py loads: `read_rost
 schedule = load_instrument("schedule", INSTRUMENTS[4])
 handoff = load_instrument("handoff", "tools/roles/handoff.py")             # the reader `render` takes brief:* with
 genindex = load_instrument("gen_build_index", "tools/memory-tree/gen_build_index.py")   # the conf and roster id grammar
+tree_lib = load_instrument("tree_lib", "tools/memory-tree/tree_lib.py")    # GIT_ENV_LEAKS, kept from a graded command
+tree_kill = load_instrument("run_tree_kill", "tools/lib/run_tree_kill.py")
+SCRATCH_ENV = {k: v for k, v in UTF8.items() if k not in tree_lib.GIT_ENV_LEAKS}     # git acts on its own folder alone
 
 
 def run_git(*args):
@@ -344,17 +356,17 @@ def derive_sources(slug):
             "v2_blob": t["v2_blob"], "view_blob": t["view_blob"], "version": t["version"]}
 
 
-def render_text(src, pins, at, repins=None):
-    """The packet's bytes, from its sources, the instrument pins it keeps, the HEAD it was rendered at, and the
-    owner's repin records it carries, each rendered only while its blob is that instrument's pin."""
+def render_text(src, pins, at, repins=()):
+    """The packet's bytes, from its sources, the instrument pins, the HEAD it is rendered at, and the re-pin records
+    `[(instrument, blob, line)]`, of which each instrument shows the last one to its pin."""
     s, stage = src["slug"], src["stage"]
     ticks = lambda xs: ", ".join(f"`{x}`" for x in xs)   # noqa: E731
     out = [f"# Packet — {s}: the {stage} build of the dClosedLoop chain", "",
            f"**Serves:** research {SERVES}", "",
-           f"Generated by `{SELF}`, never typed (the execution plan's P0.3 and `[handoffs]`). `packet.py --check {s}` "
-           "renders it again and compares the bytes, reads it for every clause, gap, parent, `[owed]` line, roster "
-           "unit and open ask it must carry, and compares each instrument pin with that instrument's blob at HEAD. "
-           "Only `packet.py --repin <instrument>`, the owner's, moves a pin.", "",
+           f"Generated by `{SELF}`, never typed (the execution plan's P0.3 and `[handoffs]`), and held by no commit: "
+           f"`packet.py --check {s}` renders this local copy afresh, reads it for every clause, gap, parent, `[owed]` "
+           "line, roster unit and open ask it must carry, and compares each instrument pin with that instrument's "
+           "blob at HEAD. Only `packet.py --repin <instrument>` moves a pin.", "",
            "## The prompt", "",
            f"Spec and build {s}, the {stage} build of the dClosedLoop chain, from its row of v2's `[chain]` at the "
            "baseline in Pins, under its README's build-level rules. Read this packet in the order Reading order gives.",
@@ -397,7 +409,7 @@ def render_text(src, pins, at, repins=None):
             "`--dispatch --writes`, an ask row in another build's `BACKLOG.md`, and the shared renders a landing "
             "re-renders (README rule 7).",
             f"- Another build's packet, the instruments under `{B}*.py`, and this packet's pin lines: only "
-            "`packet.py --repin <instrument>`, the owner's, moves a pin."]
+            "`packet.py --repin <instrument>` moves a pin."]
     if standins:
         out.append(f"- The surfaces of {', '.join(standins)}, which this build's clauses use as stand-ins only "
                    "(Later builds named).")
@@ -408,10 +420,7 @@ def render_text(src, pins, at, repins=None):
             + (f"blob `{src['view_blob']}`" if src["view_blob"] else "absent at HEAD")]
     out += [f"- instrument: `{p}` blob `{pins[p]}`" for p in sorted(pins, key=lambda p: (order.get(p, len(order)), p))]
     for p in INSTRUMENTS:
-        b, h, over = (repins or {}).get(p) or (None, None, None)
-        if b and b == pins.get(p):
-            out.append(f"- repinned inside a live chain run: `{p}` blob `{b}` at `{h}` by an owner at a console, "
-                       f"over {over}")
+        out += [line for inst, blob, line in repins if inst == p and blob == pins.get(p)][-1:]
     out += [f"- rendered at: `{at}`", f"- generator: `{SELF}` " + (f"version `{src['version']}`, its blob at HEAD"
                                                                     if src["version"] else "untracked at HEAD"), "",
             "### Owned nodes", ""] + ([f"- `{n}`" for n in src["nodes"]] or ["- none"]) + ["", "### Parents", ""]
@@ -462,17 +471,27 @@ def render_text(src, pins, at, repins=None):
     return "\n".join(out) + "\n"
 
 
-def read_pins(text):
-    """({instrument: blob}, rendered-at sha) from a packet's Pins section."""
-    sec = handoff.extract_brief_section(text, "pins") or ""
-    m = AT.search(sec)
-    return dict(PIN.findall(sec)), m.group(1) if m else None
+def read_pins():
+    """({instrument: blob}, [(instrument, blob, record line)]) of the pins file, its records oldest first."""
+    text = read_file(PINS)
+    pins = dict(PIN.findall(text or ""))
+    if not pins:
+        raise Refusal(f"the pins file {PINS} " + ("does not exist" if text is None else "holds no instrument pin")
+                      + ", so nothing says which instruments grade this chain")
+    return pins, [(m.group(1), m.group(2), m.group(0)) for m in REPIN.finditer(text)]
 
 
-def read_repins(text):
-    """{instrument: (blob, head, over)} of the owner's repin records in a packet's Pins section."""
-    sec = handoff.extract_brief_section(text, "pins") or ""
-    return {p: (b, h, over) for p, b, h, over in REPIN.findall(sec)}
+def write_pins(inst, blob, record=None):
+    """One write of the pins file: `inst` pinned at `blob`, every other line kept, and `record` appended."""
+    pins = dict(read_pins()[0], **{inst: blob})
+    lines = read_file(PINS).rstrip("\n").split("\n")
+    first = next(i for i, ln in enumerate(lines) if PIN.match(ln))
+    order = {p: i for i, p in enumerate(INSTRUMENTS)}
+    lines = (lines[:first]
+             + [f"- instrument: `{p}` blob `{pins[p]}`" for p in sorted(pins, key=lambda p: order.get(p, len(order)))]
+             + [ln for ln in lines[first:] if not PIN.match(ln)] + ([record] if record else []))
+    with open(PINS, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("\n".join(lines) + "\n")
 
 
 def check_complete(text, src):
@@ -494,67 +513,63 @@ def check_complete(text, src):
 
 
 def check_pins(pins, blob_of):
-    """The pin arm: each pinned instrument against its blob now, whatever the byte compare says."""
+    """The pin arm: each pinned instrument against its blob now."""
     if not pins:
         return ["pin arm: the packet pins no instrument, so the arm would read nothing"]
     return [f"pin arm: instrument {p} moved: pinned {b[:12]}, HEAD holds {(now or 'nothing')[:12]}"
             for p, b in pins.items() if (now := blob_of(p)) != b]
 
 
-def check_text(text, rerendered, src, blob_of, pin_arm=True):
-    """(findings, summary): the byte compare, the completeness arms and the pin arm over one packet."""
-    findings = []
-    if text != rerendered:
-        a, b = text.split("\n"), rerendered.split("\n")
-        n = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
-        findings.append(f"byte compare: the packet differs from its render from line {n + 1}: "
-                        f"{a[n][:90] if n < len(a) else 'EOF'}")
+def check_text(text, src, blob_of, pin_arm=True):
+    """(findings, summary): the completeness arms and the pin arm over one packet."""
     arms = check_complete(text, src)
-    pins, _at = read_pins(text)
+    pins = dict(PIN.findall(handoff.extract_brief_section(text, "pins") or ""))
     moved = check_pins(pins, blob_of) if pin_arm else []
     roster = "none (no README)" if src["roster"] is None else len(src["roster"])
-    summary = (f"byte compare {'green' if text == rerendered else 'red'} · completeness {len(arms)} findings over "
+    summary = (f"completeness {len(arms)} findings over "
                f"clauses {len(src['clauses'])}, gaps {len(src['gaps'])}, parents {len(src['parents'])}, owed "
                f"{sum(1 for x in src['lines'] if x[0] == 'owed')}, roster {roster}, asks {len(src['asks'])} · "
                + (f"pin arm {len(pins)} instruments, {len(moved)} findings" if pin_arm else "pin arm removed"))
-    return findings + arms + moved, summary
+    return arms + moved, summary
 
 
-def run_git_in(root, *args, timeout=None):
-    """(exit code, stdout) of git in `root`; a timeout reads as exit 124, an unanswered observation."""
+def run_git_in(root, *args, timeout=None, env=None):
+    """(exit code, stdout) of git in `root`; a timeout reads as exit 124, an unanswered observation. A caller over a
+    scratch repository passes `SCRATCH_ENV`, or an exported `GIT_DIR` would name the repository git acts on."""
     try:
         done = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, encoding="utf-8",
-                              timeout=timeout)
+                              timeout=timeout, env=env)
     except subprocess.TimeoutExpired:
         return 124, ""
     return done.returncode, done.stdout
 
 
-def read_landed_derivation(path, root="."):
+def read_landed_derivation(path, root=".", env=None):
     """(True, why) when the run record at `path` is an in-place landing's terminal, else (False, why). It is the
     derivation `unattended.sh --landed` prints under in-place, `read_derived_phase` (`unattended.sh:1440`) over
     `read_landing_commit` (`lib-unattended.sh:1688`): the record reads LANDING, is committed as it stands, and the
     commit that last wrote it, the run's close commit, is an ancestor of the default branch the first remote
     advertises. Stricter in one place: a working-tree change of any kind refuses, where the driver admits a
     lease-only diff. An unanswered remote, or an advertised tip this clone lacks, is no derivation."""
-    if run_git_in(root, "diff", "--quiet", "HEAD", "--", path)[0]:
+    git = functools.partial(run_git_in, root, env=env)
+    if git("diff", "--quiet", "HEAD", "--", path)[0]:
         return False, "the LANDING record is not committed as it stands, so no commit carries it to any remote"
-    rc, landing = run_git_in(root, "log", "-1", "--format=%H", "HEAD", "--", path)
+    rc, landing = git("log", "-1", "--format=%H", "HEAD", "--", path)
     landing = landing.strip()
     if rc or not landing:
         return False, "no commit at HEAD carries the LANDING record"
-    remote = (run_git_in(root, "remote")[1].split() or [""])[0]
+    remote = (git("remote")[1].split() or [""])[0]
     if not remote:
         return False, "this clone declares no remote to observe"
-    rc, adv = run_git_in(root, "ls-remote", "--symref", "--exit-code", remote, "HEAD", timeout=60)
+    rc, adv = git("ls-remote", "--symref", "--exit-code", remote, "HEAD", timeout=60)
     rows = [ln.split("\t") for ln in adv.split("\n") if ln.endswith("\tHEAD")]
     ref = next((r[0][5:] for r in rows if r[0].startswith("ref: ")), "")
     tip = next((r[0] for r in rows if re.match(r"^[0-9a-f]{40,64}$", r[0])), "")
     if rc or not ref or not tip:
         return False, f"the remote {remote} advertised no default branch (exit {rc}), so the tip is unknown"
-    if run_git_in(root, "cat-file", "-e", f"{tip}^{{commit}}")[0]:
+    if git("cat-file", "-e", f"{tip}^{{commit}}")[0]:
         return False, f"the advertised tip {tip[:8]} of {ref} is not in this clone, an unanswered observation"
-    if run_git_in(root, "merge-base", "--is-ancestor", landing, tip)[0]:
+    if git("merge-base", "--is-ancestor", landing, tip)[0]:
         return False, f"its landing commit {landing[:8]} is not on {ref} at {tip[:8]}"
     return True, f"derived LANDED: {landing[:8]} on {ref} at {tip[:8]}"
 
@@ -577,26 +592,124 @@ def scan_live_run(chain, read, landed=read_landed_derivation):
     return live
 
 
-def derive_caller(env, tty, answer):
-    """(kind, why) of a --repin caller inside a chain run, kind `owner`, `agent` or `unknown`, from its arguments
-    alone; the first match wins, and `answer` is called only once the marker and terminal tests have passed."""
-    found = [k for k in AGENT_MARKERS if k in env]      # presence, so an empty value is still an agent
-    if found:
-        return "agent", f"an agent's call ({', '.join(found)} set in its environment)"
-    if not tty:
-        return "unknown", "no terminal on stdin, so no owner typed this (refused by default)"
-    if answer().strip() != "yes":
-        return "unknown", "the owner's confirmation was not typed (want yes; refused by default)"
-    return "owner", "an owner at a console: no agent marker, a terminal on stdin, and yes typed"
+def derive_graded_commands(inst, live):
+    """[(label, argv, slug, codes, head)] of the commands whose output a re-pin of `inst` compares, over the live
+    builds: `packet.py --check`, then the outputs of `inst` and of every instrument that loads it, directly or through
+    another. `slug` is set where the command writes that build's packet, whose bytes are compared too. `codes` are the
+    exits that measured something, and `head` matches the start of what such a run prints, so a refusal printed on
+    stdout is no answer."""
+    carries_py, deviations_py, asbuilt_py, _self, schedule_py, open_py, bare_ids_py = INSTRUMENTS
+    outputs = {
+        carries_py: [row for s in live for row in ((["--report", s], (0,), rb"Coverage of "),
+                                                   (["--build", s, "--exit"], (0, 1), rb"carries: chain builds "))],
+        deviations_py: [(["--report", s], (0, 1), rb"# Departures: ") for s in live],
+        asbuilt_py: [(["--check"], (0, 1), rb"asbuilt: findings ")],
+        schedule_py: [([], (0,), rb"read at ")],
+        open_py: [(["--check"], (0, 1), rb"open: check of "), (["--summary"], (0,), rb"open: summary of ")],
+        bare_ids_py: [(args, (0, 1), rb"memory/|\Z") for args in ([], ["--opened"])]}     # no hit prints nothing
+    loaders = {carries_py: (deviations_py, asbuilt_py, open_py), deviations_py: (asbuilt_py, open_py),
+               bare_ids_py: (deviations_py, asbuilt_py, open_py), open_py: ()}      # open.py alone loads any other
+    return ([(f"packet.py --check {s}", [sys.executable, SELF, "--check", s], s, (0, 1),
+              rb"packet: " + re.escape(s.encode()) + rb" ") for s in live]
+            + [(" ".join([path.split(f"{SERVES}-")[1], *args]), [sys.executable, path, *args], None, codes, head)
+               for path in (inst, *loaders.get(inst, (open_py,))) for args, codes, head in outputs.get(path, [])])
 
 
-def read_confirmation(name, live):
-    """The line the caller types at the repin prompt, or "" at end of input (NUL and a closed stdin give that)."""
-    try:
-        return input(f"packet: --repin {name} inside the live chain run {'; '.join(live)}; type yes to move the pin "
-                     "in every chain packet: ")
-    except EOFError:
-        return ""
+def run_graded(tree, commands):
+    """[{code, stdout, stderr, packet}] of each command run in `tree`, `code` None at the time limit. Output goes to
+    files beside the tree and never to a pipe, which a grandchild could hold open past the limit. The commands that
+    write a packet run first, and their packets go once all of them have ended, so no other command reads a folder a
+    packet comes to or leaves."""
+    env = dict(SCRATCH_ENV, PYTHONDONTWRITEBYTECODE="1", GIT_OPTIONAL_LOCKS="0")
+    packets = {slug: Path(tree, f"memory/builds/{slug}/prompts", PACKET_NAME) for _l, _a, slug, *_ in commands if slug}
+
+    def run(job):
+        """One command's outcome, with the bytes of the packet it wrote."""
+        n, (_label, argv, slug, *_answer) = job
+        outs = [Path(tree).with_name(f"{n}.{kind}") for kind in ("out", "err")]
+        with open(outs[0], "wb") as out, open(outs[1], "wb") as err:
+            child = subprocess.Popen(argv, cwd=tree, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
+                                     **({} if os.name == "nt" else {"start_new_session": True}))
+            try:
+                code = child.wait(timeout=COMPARE_SECONDS)
+            except subprocess.TimeoutExpired:
+                code = None
+                tree_kill.run_tree_kill(child)
+        packet = packets.get(slug)
+        return {"code": code, "stdout": outs[0].read_bytes(), "stderr": outs[1].read_bytes(),
+                "packet": packet.read_bytes() if packet and packet.is_file() else None}
+
+    jobs, outcomes = list(enumerate(commands)), {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=COMPARE_WORKERS) as pool:
+        for batch in ([j for j in jobs if j[1][2]], [j for j in jobs if not j[1][2]]):
+            outcomes.update(zip((n for n, _c in batch), pool.map(run, batch)))      # drains the pool
+            for packet in packets.values():
+                packet.unlink(missing_ok=True)
+    return [outcomes[n] for n, _c in jobs]
+
+
+def check_outcomes(commands, new, old):
+    """(verdict, [(label, what differs)], [(label, why unmeasured)]) of HEAD's outcomes against the pinned version's. A
+    pair either side of which measured nothing is unmeasured, whatever its bytes, so two equal failures never match."""
+    def derive_no_answer(o, slug, codes, head):
+        """Why an outcome measured nothing, or None: only an exit and an opening its command declares is an answer."""
+        return ("the time limit was reached" if o["code"] is None else
+                "a traceback" if b"Traceback (most recent call last)" in o["stderr"] else
+                f"exit {o['code']}, nothing measured" if o["code"] not in codes else
+                f"exit {o['code']} with an empty stdout" if o["code"] and not o["stdout"].strip() else
+                f"exit {o['code']} without the opening of a report" if not re.match(head, o["stdout"]) else
+                "no packet written" if slug and o["packet"] is None else None)
+
+    differs, unmeasured = [], []
+    for (label, _argv, *answer), a, b in zip(commands, new, old):
+        why = [f"{side}: {w}" for side, o in (("HEAD", a), ("pinned", b)) if (w := derive_no_answer(o, *answer))]
+        if why:
+            unmeasured.append((label, "; ".join(why)))
+        elif a["code"] != b["code"]:
+            differs.append((label, f"HEAD exits {a['code']}, pinned exits {b['code']}"))
+        elif a != b:
+            stream = next(k for k in ("stdout", "stderr", "packet") if a[k] != b[k])
+            x, y = a[stream].split(b"\n"), b[stream].split(b"\n")
+            n = next((i for i, (p, q) in enumerate(zip(x, y)) if p != q), min(len(x), len(y)))
+            cut = [side[n].decode("utf-8", "backslashreplace")[:90] if n < len(side) else "EOF" for side in (x, y)]
+            differs.append((label, f"{stream} line {n + 1}: HEAD '{cut[0]}', pinned '{cut[1]}'"))
+    return "different" if differs else "unmeasured" if unmeasured or not commands else "same", differs, unmeasured
+
+
+def run_compare(inst, pinned, head, commands, root=".", env=None):
+    """`check_outcomes` over `commands` run in one detached worktree of `head`: first as it stands, then with the
+    bytes of the blob `pinned` written over `inst`. One tree serves both, so a path an output prints is equal."""
+    done = subprocess.run(["git", "cat-file", "blob", pinned or "none"], cwd=root, capture_output=True, env=env)
+    if done.returncode:
+        return "unmeasured", [], [(label, "the pinned blob is not in this clone") for label, *_ in commands]
+    with tempfile.TemporaryDirectory(prefix="rp-", ignore_cleanup_errors=True) as tmp:
+        tree = str(Path(tmp, "tree"))
+        try:
+            if run_git_in(root, "worktree", "add", "-q", "--detach", tree, head, env=env)[0]:
+                return "unmeasured", [], [(label, "the worktree could not be added") for label, *_ in commands]
+            new = run_graded(tree, commands)
+            Path(tree, inst).write_bytes(done.stdout)
+            return check_outcomes(commands, new, run_graded(tree, commands))
+        finally:
+            if run_git_in(root, "worktree", "remove", "--force", tree, env=env)[0]:
+                shutil.rmtree(tree, ignore_errors=True)     # git left it, so its folder goes first and then its entry
+                run_git_in(root, "worktree", "prune", env=env)
+
+
+def render_repin(inst, blob, old, head, live, commands, result, reason):
+    """The record line of a re-pin made inside a live chain run. Each text it takes from an output or a caller is folded
+    to one line with no backtick, so none of them can forge a pin line."""
+    def render_folded(text):
+        """The text on one line, with no backtick."""
+        return " ".join(text.replace("`", "").split())
+
+    verdict, differs, unmeasured = result
+    line = (f"- repinned inside a live chain run: `{inst}` blob `{blob}` at `{head}` by the output compare, over "
+            f"{'; '.join(live)}; verdict {verdict}; was `{old or 'nothing'}`; compared "
+            + ", ".join(label for label, *_ in commands))
+    for name, rows in (("differs", differs), ("unmeasured", unmeasured)):
+        line += f"; {name}: " + ", ".join(f"{label} ({render_folded(what)})" for label, what in rows) if rows else ""
+    return line + (f"; reason: {render_folded(reason)}" if reason else "")
 
 
 def run_landing_fixture(slug, plant):
@@ -604,7 +717,7 @@ def run_landing_fixture(slug, plant):
     to the default branch (run-pushed), committed after the pushed tip and never pushed (run-unpushed), or pushed and
     then edited in the working tree (run-dirty)."""
     path = f"memory/builds/{slug}/RUN.md"
-    who = ("-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid")
+    who = ("-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false")
     with tempfile.TemporaryDirectory(prefix="packet-landing-", ignore_cleanup_errors=True) as tmp:
         origin, clone = str(Path(tmp, "origin.git")), str(Path(tmp, "clone"))
         steps = [(tmp, ("init", "-q", "--bare", origin)), (tmp, ("clone", "-q", origin, clone)),
@@ -612,24 +725,21 @@ def run_landing_fixture(slug, plant):
                  (clone, ("push", "-q", "origin", "HEAD:refs/heads/main")),
                  (origin, ("symbolic-ref", "HEAD", "refs/heads/main"))]
         for where, args in steps:
-            if run_git_in(where, *args)[0]:
+            if run_git_in(where, *args, env=SCRATCH_ENV)[0]:
                 raise Refusal(f"git {' '.join(args[:3])} failed in the landing fixture")
         Path(clone, path).parent.mkdir(parents=True)
         Path(clone, path).write_text(f"# {slug} - run state\n\n## Run facts\nphase: LANDING\n", encoding="utf-8")
         steps = [("add", path), (*who, "commit", "-q", "-m", f"records({slug}): close — LANDING")]
         steps += [] if plant == "run-unpushed" else [("push", "-q", "origin", "HEAD:refs/heads/main")]
         for args in steps:
-            if run_git_in(clone, *args)[0]:
+            if run_git_in(clone, *args, env=SCRATCH_ENV)[0]:
                 raise Refusal(f"git {' '.join(args[:3])} failed in the landing fixture")
         if plant == "run-dirty":
             with open(Path(clone, path), "a", encoding="utf-8", newline="\n") as fh:
                 fh.write("a working-tree edit\n")
         return scan_live_run([slug], lambda p: Path(clone, p).read_text(encoding="utf-8")
-                             if Path(clone, p).is_file() else None, lambda p: read_landed_derivation(p, clone))
-
-
-def scan_packets(slug):
-    return sorted(Path(f"memory/builds/{slug}/prompts").glob(f"*-prompt-{SERVES}-packet.md"))
+                             if Path(clone, p).is_file() else None,
+                             lambda p: read_landed_derivation(p, clone, SCRATCH_ENV))
 
 
 def resolve_instrument(name):
@@ -639,103 +749,75 @@ def resolve_instrument(name):
     return hits[0]
 
 
-def render_packet(slug):
-    """(path, text) of the build's packet as --write would write it: the existing packet re-rendered keeping its
-    instrument pins, or the first one, pinning every instrument tracked at HEAD. The opening imports this."""
-    src = derive_sources(slug)
-    found = scan_packets(slug)
-    head = run_git("rev-parse", "HEAD").strip()
-    if len(found) > 1:
-        raise Refusal(f"{slug} has {len(found)} packets ({', '.join(p.name for p in found)}), and a build has one")
-    if found:
-        old = found[0].read_bytes().decode("utf-8")
-        pins, at = read_pins(old)
-        if not pins:
-            raise Refusal(f"{found[0].as_posix()} carries no instrument pin, and only a first render or --repin pins")
-        repins = read_repins(old)
-        kept = render_text(src, pins, at or head, repins)
-        return found[0].as_posix(), old if kept == old else render_text(src, pins, head, repins)
-    live = scan_live_run(src["chain"], read_file)
-    if live:
-        raise Refusal("a first render pins every instrument, and a chain run never pins: " + "; ".join(live))
-    pins = {p: b for p in INSTRUMENTS if (b := read_head_blob(p))}
-    return (f"memory/builds/{slug}/prompts/{datetime.date.today().isoformat()}-prompt-{SERVES}-packet.md",
-            render_text(src, pins, head))
+def render_packet(slug, src=None):
+    """(path, text) of the build's packet as --write would write it, from the pins file and HEAD."""
+    pins, repins = read_pins()
+    text = render_text(src or derive_sources(slug), pins, run_git("rev-parse", "HEAD").strip(), repins)
+    return f"memory/builds/{slug}/prompts/{PACKET_NAME}", text
 
 
 def write_packet(path, text):
+    """True when the local copy was written, False when it already held these bytes."""
+    if Path(path).is_file() and Path(path).read_bytes() == text.encode("utf-8"):
+        return False
     folder = Path(path).parent
     if not folder.parent.is_dir():
         raise Refusal(f"{folder.parent.as_posix()} does not exist: the opening writes a chain build's folder")
     folder.mkdir(exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)
+    return True
 
 
 def cmd_write(slug):
     path, text = render_packet(slug)
-    if Path(path).is_file() and Path(path).read_bytes() == text.encode("utf-8"):
-        print(f"packet: {path} is current, nothing written")
-        return 0
-    write_packet(path, text)
-    print(f"packet: wrote {path}")
+    print(f"packet: wrote {path}" if write_packet(path, text) else f"packet: {path} is current, nothing written")
     return 0
 
 
 def cmd_check(slug):
     src = derive_sources(slug)
-    found = scan_packets(slug)
-    if not found:
-        raise Unmeasured(f"{slug} has no packet under memory/builds/{slug}/prompts/, so there is nothing to check")
-    if len(found) > 1:
-        raise Refusal(f"{slug} has {len(found)} packets ({', '.join(p.name for p in found)}), and a build has one")
-    try:
-        text = found[0].read_bytes().decode("utf-8")
-    except UnicodeDecodeError as e:
-        raise Refusal(f"{found[0].as_posix()} is not UTF-8: {e}")
-    pins, at = read_pins(text)
-    findings, summary = check_text(text, render_text(src, pins, at or "", read_repins(text)), src, read_head_blob)
-    print(f"packet: {slug} · {found[0].as_posix()} · {summary}")
+    path, text = render_packet(slug, src)
+    write_packet(path, text)
+    findings, summary = check_text(text, src, read_head_blob)
+    print(f"packet: {slug} · {path} · {summary}")
     for f in findings:
         print(f"  {f}")
     return 1 if findings else 0
 
 
-def cmd_repin(name):
-    chain = list(read_tree()["rows"])
-    live = scan_live_run(chain, read_file)
-    if live:
-        kind, why = derive_caller(os.environ, sys.stdin.isatty(), lambda: read_confirmation(name, live))
-        if kind != "owner":
-            raise Refusal(f"--repin is the owner's, and inside a chain run only an owner at a console runs it: {why}: "
-                          + "; ".join(live))
+def cmd_repin(name, reason=None):
+    if reason is not None and not reason.replace("`", "").strip():
+        raise Refusal("--reason is empty, and a pin moved over an unproven output says why")
     inst = resolve_instrument(name)
+    head = run_git("rev-parse", "HEAD").strip()
     blob = read_head_blob(inst)
     if not blob:
         raise Refusal(f"{inst} is not tracked at HEAD, so it has no blob to pin")
-    packets = []
-    for s in chain:
-        found = scan_packets(s)
-        if len(found) > 1:
-            raise Refusal(f"{s} has {len(found)} packets, and a build has one")
-        packets += [(s, found[0])] if found else []
-    if not packets:
-        raise Unmeasured("no chain build has a packet, so there is nothing to re-pin")
-    head = run_git("rev-parse", "HEAD").strip()
-    if live:
-        print(f"packet: owner repin inside a live chain run, recorded in each packet's Pins: {'; '.join(live)}")
-    for s, path in packets:
-        text = path.read_bytes().decode("utf-8")
-        pins, _at = read_pins(text)
-        if not pins:
-            raise Refusal(f"{path.as_posix()} carries no instrument pin to keep")
-        repins = read_repins(text)
-        if live:
-            repins[inst] = (blob, head, "; ".join(live))
-        old = pins.get(inst)
-        pins[inst] = blob
-        write_packet(path.as_posix(), render_text(derive_sources(s), pins, head, repins))
-        print(f"packet: {s} · {inst} pinned {(old or 'nothing')[:12]} -> {blob[:12]} · {path.as_posix()}")
+    old = read_pins()[0].get(inst)
+    if old == blob:
+        print(f"packet: {inst} is already pinned at HEAD's blob {blob[:12]}, nothing written")
+        return 0
+    move = f"{inst} pinned {(old or 'nothing')[:12]} -> {blob[:12]} · {PINS}"
+    live = scan_live_run(list(read_tree()["rows"]), read_file)
+    if not live:
+        write_pins(inst, blob)
+        print(f"packet: {move} · no live chain run, so nothing was compared or recorded")
+        return 0
+    commands = derive_graded_commands(inst, [path.split("/")[2] for path in live])
+    print(f"packet: re-pin inside a live chain run, so the outputs are compared: {'; '.join(live)}", flush=True)
+    result = verdict, differs, unmeasured = run_compare(inst, old, head, commands)
+    said = {**{label: f"differs · {what}" for label, what in differs},
+            **{label: f"unmeasured · {why}" for label, why in unmeasured}}
+    print(f"packet: verdict {verdict} · {len(commands)} outputs compared")
+    for label, *_ in commands:
+        print(f"  {label}: {said.get(label, 'same')}")
+    if verdict != "same" and reason is None:
+        print(f"packet: refused: {inst} stays pinned at {(old or 'nothing')[:12]}, HEAD holds {blob[:12]}, and "
+              f"{PINS} is unmoved. Pass --reason \"<why>\" to move the pin and record what is above")
+        return 1
+    write_pins(inst, blob, render_repin(inst, blob, old, head, live, commands, result, reason))
+    print(f"packet: {move} · recorded")
     return 0
 
 
@@ -755,44 +837,53 @@ def seed_fixture(src):
     return s
 
 
+def run_stub_compare(first, second, commands, pinned=None, head=None):
+    """The real `run_compare` over a scratch repository holding `stub.py` in two commits, pinned at the `first`. A
+    `pinned` blob or a `head` given stands in for the repository's own."""
+    with tempfile.TemporaryDirectory(prefix="packet-repin-", ignore_cleanup_errors=True) as tmp:
+        git = functools.partial(run_git_in, tmp, env=SCRATCH_ENV)
+        for args in (("init", "-q"), ("config", "user.name", "fixture"),
+                     ("config", "user.email", "fixture@example.invalid"), ("config", "core.autocrlf", "false"),
+                     ("config", "commit.gpgsign", "false")):
+            if git(*args)[0]:
+                raise Refusal(f"git {' '.join(args[:2])} failed in the re-pin fixture")
+        blobs = []
+        for text in (first, second):
+            Path(tmp, "stub.py").write_bytes(text.encode("utf-8"))
+            if git("add", "stub.py")[0] or git("commit", "-q", "--no-verify", "-m", "stub")[0]:
+                raise Refusal("git commit failed in the re-pin fixture")
+            blobs.append(git("rev-parse", "HEAD:stub.py")[1].strip())
+        head = head or git("rev-parse", "HEAD")[1].strip()
+        return run_compare("stub.py", pinned or blobs[0], head, commands, tmp, SCRATCH_ENV)
+
+
+def run_repin_fixture(plant):
+    """One `repin-*` plant: a stub instrument in two versions, judged by `run_stub_compare`."""
+    first, second = {"repin-same": ("print('one')\n", "print('one')  # a comment\n"),
+                     "repin-different": ("print('one')\n", "print('two')\n"),
+                     "repin-unmeasured": ("print('nothing')\nraise SystemExit(2)\n",
+                                          "print('nothing')\nraise SystemExit(2)  # a comment\n")}[plant]
+    return run_stub_compare(first, second, [("stub.py", [sys.executable, "stub.py"], None, (0,), rb"one|two")])
+
+
 def run_fixture(slug, plant, control):
-    full = seed_fixture(derive_sources(slug))
     label = (f"packet: fixture {slug}" + (f" · plant {plant}" if plant else "")
              + (f" · control {control}" if control else ""))
+    if plant and plant.startswith("repin-"):
+        verdict, differs, unmeasured = run_repin_fixture(plant)
+        print(f"{label} · verdict {verdict}" + "".join(f" · {name}: {what}" for name, what in differs + unmeasured))
+        return 0 if verdict == "same" else 1
+    full = seed_fixture(derive_sources(slug))
     if plant and plant.startswith("run-"):
-        def read_forbidden_answer():
-            raise AssertionError("the caller test prompted a caller it must refuse unasked")
-        callers = {"run-live-owner": ({}, True, lambda: "yes"),
-                   "run-live-agent": ({"AI_AGENT": "claude-code_0-0-0_agent"}, True, read_forbidden_answer),
-                   "run-live-detached": ({}, False, read_forbidden_answer)}
         if plant in ("run-pushed", "run-unpushed", "run-dirty"):
             live = run_landing_fixture(slug, plant)
         else:
             phase = "LANDED" if plant == "run-landed" else "BUILDING"
             tree = {f"memory/builds/{slug}/RUN.md": f"# {slug} - run state\n\n## Run facts\nphase: {phase}\n"}
             live = scan_live_run(full["chain"], tree.get)
-        if not live:
-            print(f"{label} · --repin not refused: no live chain run")
-            return 0
-        kind, why = derive_caller(*callers.get(plant, callers["run-live-agent"]))
-        if kind != "owner":
-            print(f"{label} · --repin refused: " + (f"{why}: " if plant in callers else "") + "; ".join(live))
-            return 1
-        head = run_git("rev-parse", "HEAD").strip()
-        pins = {p: b for p in INSTRUMENTS if (b := read_head_blob(p))}
-        record = (pins[SELF], head, "; ".join(live))
-        written = render_text(full, pins, head, {SELF: record})
-        repins = read_repins(written)
-        pins_w, at_w = read_pins(written)
-        findings, summary = check_text(written, render_text(full, pins_w, at_w, repins), full, read_head_blob)
-        moved = derive_blob(subprocess.run(["git", "show", f"HEAD:{SELF}"], capture_output=True).stdout + b"#")
-        kept = SELF in read_repins(render_text(full, dict(pins, **{SELF: moved}), head, repins))
-        back = repins.get(SELF) == record
-        print(f"{label} · --repin admitted: {why} · {summary} · record read back: {'yes' if back else 'no'} · "
-              f"record once the pin moves: {'kept' if kept else 'none'}")
-        for f in findings:
-            print(f"  {f}")
-        return 0 if back and not kept and not findings else 1
+        print(f"{label} · --repin " + (f"compares outputs first: {'; '.join(live)}" if live
+                                       else "moves the pin with no compare: no live chain run"))
+        return 1 if live else 0
     head = run_git("rev-parse", "HEAD").strip()
     pins = {p: b for p in INSTRUMENTS if (b := read_head_blob(p))}
     blob_of = read_head_blob
@@ -804,18 +895,15 @@ def run_fixture(slug, plant, control):
     elif plant == "owed":
         stub["lines"].remove(next(x for x in stub["lines"] if x[0] == "owed"))
     written = render_text(stub, pins, head)
-    if plant == "hand-edit":
-        written = written.replace("### Goal\n\n", "### Goal\n\nA hand edit.\n", 1)
     if plant == "pin":
         head_bytes = subprocess.run(["git", "show", f"HEAD:{INSTRUMENTS[0]}"], capture_output=True).stdout
         moved = derive_blob(head_bytes + b"#")          # carries.py with one byte added, as a commit would hold it
         blob_of = lambda p: moved if p == INSTRUMENTS[0] else read_head_blob(p)   # noqa: E731
         stub = copy.deepcopy(full)
         stub["lines"].append(("owed", "fixture-2", f"- a second fixture line owed to {slug}, landed after the render"))
-        kept = {p: blob_of(p) for p in read_pins(written)[0]} if control == "repin" else read_pins(written)[0]
+        kept = {p: blob_of(p) for p in pins} if control == "repin" else pins
         written, full = render_text(stub, kept, head), stub     # the re-render --write makes
-    pins_w, at_w = read_pins(written)
-    findings, summary = check_text(written, render_text(stub, pins_w, at_w), full, blob_of, control != "no-pin-arm")
+    findings, summary = check_text(written, full, blob_of, control != "no-pin-arm")
     print(f"{label} · {summary}")
     for f in findings:
         print(f"  {f}")
@@ -830,6 +918,7 @@ def main(argv):
     mode.add_argument("--check", metavar="SLUG")
     mode.add_argument("--repin", metavar="INSTRUMENT")
     mode.add_argument("--fixture", action="store_true")
+    ap.add_argument("--reason", metavar="WHY")
     ap.add_argument("--build", default="dTrueNorth")
     ap.add_argument("--plant", choices=PLANTS)
     ap.add_argument("--control", choices=CONTROLS)
@@ -838,13 +927,15 @@ def main(argv):
         ap.error("--build, --plant and --control go with --fixture")
     if a.control and a.plant != "pin":
         ap.error("--control is a control of the pin plant: pass --plant pin")
+    if a.reason is not None and a.repin is None:
+        ap.error("--reason goes with --repin")
     try:
         if a.write:
             return cmd_write(a.write)
         if a.check:
             return cmd_check(a.check)
-        if a.repin:
-            return cmd_repin(a.repin)
+        if a.repin is not None:
+            return cmd_repin(a.repin, a.reason)
         return run_fixture(a.build, a.plant, a.control)
     except Refusal as e:
         print(f"packet: refused: {e}")

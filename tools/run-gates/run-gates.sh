@@ -43,7 +43,7 @@
 # config only inside it, and never writes into the real tree. Execution order is a scheduling detail;
 # REPORTING is always manifest order, so the output is byte-stable whatever the width.
 set -u
-KIT_RUN_GATES_VERSION=1.79   # gov:kit run-gates@1.79
+KIT_RUN_GATES_VERSION=1.81   # gov:kit run-gates@1.81
 # 1.53 -> 1.54: the canary's one key set, `LEG_KEYS`, admits `level`, govkit's `LEG_KEY_FLOORS["level"]`, and `product_tests.py` grades it (TOOL-dWitnessedBar-9).
 # 1.52 -> 1.53: the canary's one key set, `LEG_KEYS`, admits `precommit`, govkit's `LEG_KEY_FLOORS["precommit"]`, and `--precommit` runs it (TOOL-dWitnessedBar-10).
 # 1.51 -> 1.52: the canary's one key set, `LEG_KEYS`, admits `purpose`, govkit's `LEG_KEY_FLOORS["purpose"]` (TOOL-dWitnessedBar-19).
@@ -5394,48 +5394,6 @@ read_row_at() {
   AT_NAME=$1 awk -F"$ATTR_RS" '$1 == ENVIRON["AT_NAME"] { print; exit }' "$ATTR_ROWS" 2>/dev/null
 }
 
-# derive_comparator <L argv> <R signature argv> — the first comparator path the diff against R
-# touches, or nothing. Both argvs arrive US-joined; argv[0] is the launcher and is not a grader.
-derive_comparator() {
-  local spec tok d r f files="" dirs=""
-  local -a toks
-  for spec in "$1" "$2"; do
-    [ -n "$spec" ] || continue
-    IFS="$ATTR_US" read -ra toks <<<"$spec"
-    for tok in "${toks[@]:1}"; do
-      case "$tok" in ''|-*) continue ;; esac
-      if [ "$(git ls-files --full-name -- "$tok" 2>/dev/null | head -1)" = "$tok" ] \
-         || [ "$(git cat-file -t "$ATTR_RSHA:$tok" 2>/dev/null)" = blob ]; then
-        # The directory by EXPANSION, not `$(dirname …)`: `dirs` feeds a here-string loop below, and
-        # a value assembled from a substitution is the shell-hygiene leg's class one hop away. `tok`
-        # is a tracked FILE path (it passed one of the two tests above), so it has no trailing `/`
-        # and the two spellings agree; a bare name is `.`, as dirname says.
-        d=${tok%/*}; [ "$d" = "$tok" ] && d=.
-        files="$files$tok"$'\n'; dirs="$dirs$d"$'\n'
-      fi
-    done
-  done
-  [ -n "$files" ] || return 0
-  while IFS= read -r d; do
-    [ -n "$d" ] || continue
-    if [ "$d" = . ]; then r=$(printf '%s\n' "$ATTR_CHG" | awk 'NF { print; exit }')
-    else r=$(printf '%s\n' "$ATTR_CHG" | AT_DIR="$d/" awk 'index($0, ENVIRON["AT_DIR"]) == 1 { print; exit }'); fi
-    [ -n "$r" ] && { printf '%s' "$r"; return 0; }
-  done <<<"$dirs"
-  while IFS= read -r r; do
-    case "$r" in ''|*/*) continue ;; esac
-    while IFS= read -r f; do
-      [ -n "$f" ] || continue
-      if [ -f "$f" ]; then
-        grep -qF -- "$r" "$f" 2>/dev/null && { printf '%s' "$r"; return 0; }
-      else
-        git show "$ATTR_RSHA:$f" 2>/dev/null | grep -qF -- "$r" && { printf '%s' "$r"; return 0; }
-      fi
-    done <<<"$files"
-  done <<<"$ATTR_CHG"
-  return 0
-}
-
 # read_offender_set <raw> <set> <set|text> [<normaliser>] — the normalised offender set, or the
 # normalised text, through this bar's normaliser or the one named, which strips another bar's root.
 read_offender_set() {
@@ -5522,7 +5480,7 @@ derive_attribution() {
   if [ -z "$row" ]; then A_V=OWN; A_WHY="no row in R's manifest"; return 0; fi
   IFS="$ATTR_RS" read -r _ rargv rce rsig <<<"$row"
   if [ "$rargv" != "${argvs[$i]}" ]; then A_V=OWN; A_WHY="its argv differs from R's row"; return 0; fi
-  f=$(derive_comparator "${argvs[$i]}" "${rsig:-}")
+  f=$(derive_comparator "${argvs[$i]}" "${rsig:-}" "$ATTR_RSHA" "$ATTR_CHG")
   if [ -n "$f" ]; then A_V=OWN; A_WHY="the diff against R touches its comparator: $f"; return 0; fi
 
   # ---- THE CACHE (TOOL-dEarlyRed-5). A bar that ran clean at R kept each leg's verdict and its

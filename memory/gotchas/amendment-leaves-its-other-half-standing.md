@@ -127,6 +127,12 @@ the member in its scope, its Files touched and its AC8. The repair landed as 23'
 The check, at the close: a repair planned as a ledger answer re-reads the repaired spec's scope, Files touched
 and criteria for the clause the answer contradicts.
 
+It bit again in the closing review of aSharpLatch, 2026-12-23
+(`memory/builds/aSharpLatch/reviews/2026-12-23-review-TOOL-aSharpLatch-1-diff-review-round1.md`, item L4).
+A red-fix commit rewrote `ASSIGN_LEAD` in `tools/hooks/scratch-guard.js`, added two suite rows and raised the floor, and
+left the unit's acceptance ledger with the counts of the old suite and a deviation record naming a false refusal the
+commit had ended. The check: a red fix that changes a pattern or a suite re-reads the unit's ledger and deviations.
+
 ## The fix
 
 **Amend the RULE, not the sentence.** Before writing the new wording, find everything whose truth

@@ -3216,9 +3216,22 @@ def run_mirror_landed(name):
     in the store alone and pushed. `mirror-legacy-expected` (KICK-dKeptSession-62 S24): the same policy
     file and, pushed as L, a mirror rendered at HEAD with `.agent-cap.conf`'s key taken out of
     `legacy_blobs`: the helper reads it stale, never fresh, and answers `refused` through the reader.
+    `mirror-linked-worktree` (TOOL-aKindredCheckout-1): a fresh mirror pushed as L and a linked worktree
+    of the repository, each checkout carrying the kit: the primary's helper over the worktree and the
+    worktree's over the primary read it fresh, a separate clone's helper reads it stale, the primary's
+    over a link from outside the repository to its kit directory reads it fresh, and the primary's over
+    the worktree reads it stale once the store alone is changed and pushed. `mirror-landed-once`
+    (TOOL-aSharedAnswer-1): one node process reads three keys and calls `readLandedRevision` over a stale
+    L, then over a linked worktree of the repository, then over a clone holding an earlier L whose first
+    lookup is refused: the shim's `landed` starts once for the repository, once for the worktree's own
+    top and twice for the clone, and each answer names its own repository's L. The first id read over the
+    repository fails, so each `cat-file` form starts twice there, and `rev-parse` starts once for the
+    repository and once for the kit's directory (TOOL-aBusyIdler-2). No landing during the process and no
+    checkout read that fails once is staged here.
     A failed git step is a WRONG naming the step."""
     rows = policy.load_catalogue(KIT)
     repo, kit, bare = build_landed_repo(rows)
+    scratch = [repo, bare]
     try:
         helper = ["node", str(kit / "policy-mirror.js"), "get", AGENTS_KEY, "--repo", str(repo)]
         what, at_l = "policy-mirror.js get " + AGENTS_KEY, "at L"
@@ -3414,6 +3427,124 @@ def run_mirror_landed(name):
             checks.append(check_run(at_l, "policy-mirror.js get hooks.bypass --explain", bypass,
                                     lambda rc, o, e: rc == 0 and o == "refused\n"
                                     and f"policy: hooks.bypass · preset · mirror stale at {at}; " in e))
+        elif name == "mirror-linked-worktree":
+            # TOOL-aKindredCheckout-1: the reader in one worktree over another of the same repository
+            # finds the kit at its own checkout's place, so a fresh mirror reads fresh both ways; a
+            # separate clone's reader does not, and a moved preset store still reads stale.
+            set_landed(repo, "last-valid", 2, False)
+            at = set_landed(repo, "last-valid", 2, True)
+            tree = repo / ".claude" / "worktrees" / "w"
+            clone = Path(tempfile.mkdtemp(prefix="pol-"))
+            scratch.append(clone)
+            run_fixture_git(repo, "worktree", "add", "-q", "--detach", str(tree))
+            run_fixture_git(repo, "clone", "-q", "-b", "main", str(bare), str(clone / "c"))
+            place = kit.relative_to(repo)
+
+            def check_reader(scenario, reader, over, want):
+                return check_run(scenario, what + " --explain", ["node", str(reader / place / "policy-mirror.js"), "get",
+                                 AGENTS_KEY, "--repo", str(over), "--explain"],
+                                 lambda rc, o, e: rc == 0 and o == "2\n" and want(e))
+
+            def check_fresh(e):
+                return "mirror stale at" not in e and "mirror absent at" not in e
+
+            checks += [check_reader("the primary's reader over the worktree", repo, tree, check_fresh),
+                       check_reader("the worktree's reader over the primary", tree, repo, check_fresh),
+                       check_reader("a separate clone's reader over the primary", clone / "c", repo,
+                                    lambda e: f"mirror stale at {at}; " in e)]
+            link = clone / "link"  # outside the repository, so a climb from the link's own place misses it
+            if os.name == "nt":
+                import _winapi
+                _winapi.CreateJunction(str(kit), str(link))
+            else:
+                link.symlink_to(kit, target_is_directory=True)
+            try:
+                checks.append(check_reader("the primary's reader over a link to its subdirectory", repo, link, check_fresh))
+            finally:
+                os.unlink(link)  # the link alone, before any cleanup could follow it
+            write_edit(kit / presets.STORE, lambda t: t + "# a store-only landing\n")
+            store = (place / presets.STORE).as_posix()
+            run_fixture_git(repo, "add", "--", store)  # never -A, which would stage the worktree
+            run_fixture_git(repo, "commit", "-q", "-m", "a store-only landing")
+            run_fixture_git(repo, "push", "-q", FIXTURE_REMOTE, "main")
+            moved = run_fixture_git(repo, "rev-parse", "HEAD")[:8]
+            checks.append(check_reader("the primary's reader over the worktree, the store changed", repo, tree,
+                                       lambda e: f"mirror stale at {moved}; " in e))
+        elif name == "mirror-landed-once":
+            # TOOL-aSharedAnswer-1: the reader keeps each landed revision for the life of its process, one
+            # per top. `spawnSync` is wrapped before the reader loads, since it destructures it at load; the
+            # wrapper counts the `landed` starts per top and refuses the clone's first one. It counts the git
+            # reads over the repository and the kit's own directory too, and answers the first id read over
+            # the repository with exit 128, which must not be kept (TOOL-aBusyIdler-2).
+            first = set_landed(repo, "last-valid", 2, False)
+            clone = Path(tempfile.mkdtemp(prefix="pol-"))
+            scratch.append(clone)
+            run_fixture_git(repo, "clone", "-q", "-b", "main", str(bare), str(clone / "c"))
+            at = set_landed(repo, "last-valid", 3, True)
+            tree = repo / ".claude" / "worktrees" / "w"  # after the last set_landed, whose add -A would stage it
+            run_fixture_git(repo, "worktree", "add", "-q", "--detach", str(tree))
+            tops = [run_fixture_git(d, "rev-parse", "--show-toplevel").strip() for d in (repo, clone / "c", tree)]
+            planted, out = "policy: refused · planted", []
+            script = """
+const cp = require("child_process"), path = require("path");
+const [reader, repo, clone, tree, planted, agents] = process.argv.slice(1);
+const real = cp.spawnSync, starts = Object.fromEntries([repo, clone, tree].map((t) => [path.resolve(t), 0]));
+const reads = { checkout: 0, own: 0, mirror: 0, ids: 0 };
+const countRead = (args, top) => {
+  if (args[0] === "rev-parse" && !(top in starts)) reads.own += 1;
+  if (top !== path.resolve(repo)) return null;
+  const kind = args[0] === "rev-parse" ? "checkout" : args[0] !== "cat-file" ? "" : args[1] === "blob" ? "mirror" : "ids";
+  if (kind) reads[kind] += 1;
+  return kind === "ids" && reads.ids === 1 ? { status: 128, signal: null, stdout: "", stderr: "" } : null;
+};
+cp.spawnSync = (cmd, args, opts) => {
+  if (!Array.isArray(args) || !opts || !opts.cwd) return real(cmd, args, opts);
+  const top = path.resolve(opts.cwd);
+  if (args[1] !== "landed") return countRead(args, top) || real(cmd, args, opts);
+  starts[top] += 1;
+  if (top === path.resolve(clone) && starts[top] === 1) return { status: 2, signal: null, stdout: "", stderr: planted + "\\n" };
+  return real(cmd, args, opts);
+};
+const { readPolicy, readLandedRevision } = require(reader);
+const reasons = [agents, "budgets.enforce", "prompts.author"].map((key) => readPolicy(key, { repo }).reason);
+const landed = readLandedRevision(path.resolve(repo));
+const linked = readLandedRevision(tree);
+let refusal = "";
+try { readLandedRevision(clone); } catch (e) { refusal = e.message; }
+const other = readPolicy(agents, { repo: clone });
+console.log(JSON.stringify({ reasons, landed, linked, refusal, other, reads, starts: Object.values(starts) }));
+"""
+            checks.append(check_run("one process over both repositories", "node -e over policy-mirror.js",
+                                    ["node", "-e", script, str(kit / "policy-mirror.js"), *tops, planted, AGENTS_KEY],
+                                    lambda rc, o, e: rc == 0 and not out.append(o)))
+            try:
+                got = json.loads(out[0])
+            except (IndexError, ValueError):
+                got = {}  # the run failed or printed no JSON: every line below is WRONG, never skipped
+            starts, reasons, other = got.get("starts"), got.get("reasons") or [], got.get("other") or {}
+            reads = got.get("reads") or {}
+            checks += [
+                ("three keys and one native-path call", "policy-shim.sh landed started once",
+                 bool(starts) and starts[0] == 1, f"starts, the repository, the clone, the worktree: {starts}"),
+                ("three keys over the repository", "git rev-parse started once", reads.get("checkout") == 1,
+                 f"starts {reads.get('checkout')}"),
+                ("every key read, the kit's directory", "git rev-parse started once", reads.get("own") == 1,
+                 f"starts {reads.get('own')}"),
+                ("three keys, the first id read refused", "git cat-file blob started twice", reads.get("mirror") == 2,
+                 f"starts {reads.get('mirror')}"),
+                ("three keys, the first id read refused", "git cat-file --batch-check started twice",
+                 reads.get("ids") == 2, f"starts {reads.get('ids')}"),
+                ("a linked worktree, its own top", "policy-shim.sh landed started once, at the repository's L",
+                 bool(starts) and starts[2] == 1 and got.get("linked", "").startswith(at),
+                 f"L {at} · starts {starts} · {got.get('linked')}"),
+                ("the kept revision is stale", "all three reasons open `mirror stale at` its L", len(reasons) == 3
+                 and all(r.startswith(f"mirror stale at {at}; ") for r in reasons)
+                 and got.get("landed", "").startswith(at), f"L {at} · {reasons}"),
+                ("the clone, at its own L", "its reason opens `mirror absent at` that L", first != at
+                 and other.get("reason", "").startswith(f"mirror absent at {first}; "), f"L {first} · {other}"),
+                ("the clone's first lookup refused", "thrown, never kept, the shim started again",
+                 got.get("refusal") == planted and starts[1] == 2 and other.get("value") == 2,
+                 f"refusal {got.get('refusal')!r} · starts {starts} · then {other.get('value')}")]
         elif name == "mirror-shim-exit-one":
             # TOOL-dGroundRules-21 S16: every shim outcome but exit 0 and its own refusal is a PolicyRefusal
             # naming the status, never an undefined value or another throw.
@@ -3438,8 +3569,8 @@ def run_mirror_landed(name):
         checks.append((at_l, "arm_mirror_landed", ok, f"{len(findings)} finding(s) · "
                        + ("; ".join(f"{k}: {w}" for k, w in findings) or population)))
     finally:
-        remove_repo(repo)
-        remove_repo(bare)
+        for made in scratch:
+            remove_repo(made)
     asserted, wrong = print_checks(name, checks)
     if name == "mirror-landed-merge" and not wrong:
         print(f"policy-fixture: {name} · fresh at the rewrite")
@@ -8019,6 +8150,8 @@ CASES = [
     ("mirror-presets-stale", None, run_mirror_landed),  # the preset store a recorded input (KICK-dKeptSession-40)
     ("mirror-pre-unit-stale", None, run_mirror_landed),  # the reader's own expected inputs (KICK-dKeptSession-49)
     ("mirror-legacy-expected", None, run_mirror_landed),  # the repository-relative inputs expected too (KICK-dKeptSession-62)
+    ("mirror-linked-worktree", None, run_mirror_landed),  # the kit's place across worktrees (TOOL-aKindredCheckout-1)
+    ("mirror-landed-once", None, run_mirror_landed),  # one landed lookup per process and top (TOOL-aSharedAnswer-1)
     ("mirror-shim-exit-one", None, run_mirror_landed),
     ("mirror-absent-adopter", None, run_mirror_absent_adopter),
     ("mirror-landed-parity", None, run_mirror_landed_parity),

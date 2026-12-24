@@ -170,7 +170,7 @@ ids KICK-dKeptSession-85 KICK-dKeptSession-86 KICK-dKeptSession-87 KICK-dKeptSes
 | [KICK-dKeptSession-89 — the four names the first reconcile dropped from policy.py defined again at the tip, so the landing's merge-loss check clears](spec/2026-11-24-spec-KICK-dKeptSession-89.md) | 39 | 1 | CLOSED | rev-1 | 2026-11-24 |
 <!-- /gen:build-units -->
 
-Records: 548 bound to this build, across 4 record folder(s).
+Records: 547 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -268,7 +268,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-11-24-prompt-KICK-dKeptSession-89-spec-brief.md`, `2026-11-24-prompt-KICK-dKeptSession-89-build-brief.md` and 305 more under prompts/ |
+| briefs | `2026-11-24-prompt-KICK-dKeptSession-89-spec-brief.md`, `2026-11-24-prompt-KICK-dKeptSession-89-build-brief.md` and 304 more under prompts/ |
 | reviews | `2026-11-23-review-KICK-dKeptSession-69-closing-diff-review-round1.md` (CLEAN WITH FIXES), `2026-10-26-review-KICK-dKeptSession-64-spec-audit.md` (CLEAN WITH FIXES) and 5 more under reviews/ |
 | deviation | `2026-11-05-build-KICK-dKeptSession-9-deviation-94.md`, `2026-11-05-build-KICK-dKeptSession-7-deviation-73.md` and 94 more under build/ |
 | red-fix | `2026-11-24-build-KICK-dKeptSession-80-red-fix-32.md`, `2026-11-24-build-KICK-dKeptSession-80-red-fix-31.md` and 31 more under build/ |
@@ -276,6 +276,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | flake | `2026-11-24-build-KICK-dKeptSession-1-flake-1.md` |
 | research | `2026-11-24-build-KICK-dKeptSession-80-seen-red.md`, `2026-11-24-build-KICK-dKeptSession-80-close-bar-2-attribution.md` and 20 more under build/ |
 | logs | `2026-11-24-build-KICK-dKeptSession-89-1-acceptance-ledger.md`, `2026-11-24-build-KICK-dKeptSession-1-runlog-31fbb903.md` and 70 more under build/ |
-| open asks | `BACKLOG.md`, 19 open |
+| open asks | `BACKLOG.md`, 18 open |
 | card ref | `refs/gov/builds/dKeptSession/card` |
 <!-- /gen:build-routes -->

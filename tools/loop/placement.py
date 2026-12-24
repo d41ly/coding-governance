@@ -300,7 +300,7 @@ class PlacementRefused(ValueError):
 def check_reenters_item(value):
     """`value` when it is one `<unit id>#<F-id>`, the `<F-id>` `F` and digits; ValueError naming it otherwise.
     The one check of that shape: TOOL-dFurnishedOrders-16 S9's `check_late_answer` calls it."""
-    if not isinstance(value, str) or not re.fullmatch(r"(%s)#F[0-9]+" % read_build_records().ID, value):
+    if not isinstance(value, str) or not re.fullmatch(r"(%s)#F[0-9]+" % read_build_records().ID.pattern, value):
         raise ValueError("%r is no <unit id>#<F-id> item, an F-id being F and digits" % (value,))
     return value
 
@@ -833,7 +833,7 @@ def read_held_prompt(root, build, key):
 
 def check_ask_filed(root, build, evidence):
     """None where an id `evidence` names is an ask row the index generator prints for `build`, else the fact."""
-    ids = set(re.findall(r"\b%s\b" % read_build_records().ID, evidence))
+    ids = set(re.findall(r"\b%s\b" % read_build_records().ID.pattern, evidence))
     gen = pathlib.Path(read_memory_tree("gen_build_index.py")) / "gen_build_index.py"
     p = subprocess.run([sys.executable, str(gen), "--asks", "--build", build], cwd=str(root), capture_output=True,
                        text=True, encoding="utf-8", errors="replace", env=read_clean_env(PYTHONIOENCODING="utf-8"))
@@ -1264,15 +1264,33 @@ def write_fixture_gov_ref(root, ref, msg, remote=FIXTURE_REMOTE, parent=None):
     return sha
 
 
-def read_fleet_user():
-    """The user of the first node row of the playbook kit's fleet registry, whom a pre-claim draw plant runs
-    as, so the driver resolves a fleet tag for the request record it creates. LookupError where the kit or a
-    row naming a user does not resolve."""
+def read_fleet_row():
+    """The first node row of the playbook kit's fleet registry, the one read a fixture's user and its node tag
+    both come from. LookupError where the kit or a row naming a user does not resolve."""
     path = resolve_kit_dir(PLAYBOOK_HOME, "fleet.toml", KIT) / "fleet.toml"
     rows = tomllib.loads(path.read_text(encoding="utf-8")).get("node", [])
     if not rows or not isinstance(rows[0].get("user"), str) or not rows[0]["user"]:
         raise LookupError("%s holds no node row naming a user" % path.as_posix())
-    return rows[0]["user"]
+    return rows[0]
+
+
+def read_fleet_user():
+    """The user of `read_fleet_row`'s row, whom a pre-claim draw plant runs as, so the driver resolves a fleet
+    tag for the request record it creates. LookupError as that read raises it."""
+    return read_fleet_row()["user"]
+
+
+def write_fixture_binding(root, env):
+    """The session `env` names in CLAUDE_CODE_SESSION_ID bound in the clone at `root`, as a real session is
+    before it runs the driver, so the record door reads a writer for it: `node` the tag of `read_fleet_row`'s
+    row, which the driver stamps for `read_fleet_user`, and `owner` machine, whose text is never published.
+    Written by the runtime kit's `session_binding.py set`, the record's one writer, run in `root` under `env`.
+    LookupError where that kit does not resolve; CalledProcessError where the binder refuses."""
+    binder = resolve_kit_dir("runtime", "session_binding.py", KIT) / "session_binding.py"
+    for field, value in (("node", read_fleet_row()["tag"]), ("owner", "machine")):
+        subprocess.run([sys.executable, str(binder), "set", env["CLAUDE_CODE_SESSION_ID"], field, value], cwd=str(root),
+                       env=env, check=True, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       timeout=120)
 
 
 def write_typed_request(root, store, text, typed=True):
@@ -1386,11 +1404,14 @@ def check_audit_request_plant(case, top, seen, bad):
         bad.append("the trigger with cause %s exited %d: %s" % (cause, rc, out[-300:]))
 
 
-def run_placement_command(root, *argv, session="absent"):
-    """This script as a process in `root` under the session id `session`: `(exit, stdout and stderr)`."""
+def run_placement_command(root, *argv, session="absent", user=None):
+    """This script as a process in `root` under the session id `session` and, where given, the user `user`:
+    `(exit, stdout and stderr)`."""
+    env = read_clean_env(PYTHONIOENCODING="utf-8", CLAUDE_CODE_SESSION_ID=session)
+    if user is not None:
+        env["USERNAME"] = user
     p = subprocess.run([sys.executable, str(pathlib.Path(__file__).absolute()), *argv], cwd=str(root),
-                       capture_output=True, text=True, encoding="utf-8", errors="replace",
-                       env=read_clean_env(PYTHONIOENCODING="utf-8", CLAUDE_CODE_SESSION_ID=session))
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
     return p.returncode, (p.stdout + p.stderr).strip()
 
 
@@ -1446,8 +1467,9 @@ def check_placement_plant(case, top, seen, bad):
     def read_newest_block(key=FX_KEY):
         return read_placement(store / ("%s.placement" % key)) or {}
 
-    def run_placed_return(key=FX_KEY, *more, **fields):
-        return run_placement_command(root, "place", "--request", key, "--return", write_return(key, **fields), *more)
+    def run_placed_return(key=FX_KEY, *more, user=None, **fields):
+        return run_placement_command(root, "place", "--request", key, "--return", write_return(key, **fields), *more,
+                                     user=user)
 
     def write_policy_commit(text):
         write_fixture_files(root, {".governance/policy.toml": text})
@@ -1684,7 +1706,7 @@ def check_placement_plant(case, top, seen, bad):
         if case == "predicate-fails":   # the re-placement after a refused check draws the first pre-claim lap
             write_fixture_gov_ref(root, "refs/gov/requests/%s" % FX_KEY, "gov-request %s\n\ncontent-key: %s" % (FX_KEY, FX_KEY))
             check_case("re-placed", run_placed_return(disposition="new", build=FX_NEW, reason="a new widget",
-                                                      scenarios="scenario.feature"),
+                                                      scenarios="scenario.feature", user=read_fleet_user()),
                        0, "draw · route-back · %s · 1/4" % PLACE_ITEM, "placed — new")
             check_case("named right", run_placement_command(root, "check", "--request", FX_KEY), 0, "held-owner — new")
             if read_newest_block().get("check") != "pass":

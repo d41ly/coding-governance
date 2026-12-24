@@ -325,7 +325,7 @@ ids TOOL-dWellOiledMachine-1013 TOOL-dWellOiledMachine-1014 TOOL-dWellOiledMachi
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 1409 bound to this build, across 4 record folder(s).
+Records: 1408 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -525,7 +525,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-20-prompt-TOOL-dWellOiledMachine-1019-adopt-brief.md`, `2026-12-20-prompt-TOOL-dWellOiledMachine-1016-toolchain-brief.md` and 446 more under prompts/ |
+| briefs | `2026-12-20-prompt-TOOL-dWellOiledMachine-1019-adopt-brief.md`, `2026-12-20-prompt-TOOL-dWellOiledMachine-1016-toolchain-brief.md` and 445 more under prompts/ |
 | reviews | `2026-12-19-review-TOOL-dWellOiledMachine-994-closing-diff-round2.md` (CLEAN WITH FIXES), `2026-12-19-review-TOOL-dWellOiledMachine-1-closing-diff-round1.md` (CLEAN WITH FIXES) and 8 more under reviews/ |
 | deviation | `2026-12-20-build-TOOL-dWellOiledMachine-999-deviation-1636.md`, `2026-12-20-build-TOOL-dWellOiledMachine-998-deviation-1635.md` and 569 more under build/ |
 | override | `2026-12-22-build-TOOL-dWellOiledMachine-1-override-2.md`, `2026-12-20-build-TOOL-dWellOiledMachine-1-override-1.md` |
@@ -536,6 +536,6 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | flake | `2026-12-21-build-TOOL-dWellOiledMachine-1-flake-4.md`, `2026-12-21-build-TOOL-dWellOiledMachine-1-flake-3.md` and 2 more under build/ |
 | research | `2026-12-19-build-TOOL-dWellOiledMachine-1-dossier-runtime.md`, `2026-12-15-build-TOOL-dWellOiledMachine-46-progress-replay.md` and 12 more under build/ |
 | logs | `2026-12-21-build-TOOL-dWellOiledMachine-1-departures-build.md`, `2026-12-20-build-TOOL-dWellOiledMachine-1015-seen-red.md` and 174 more under build/ |
-| open asks | `BACKLOG.md`, 16 open |
+| open asks | `BACKLOG.md`, 13 open |
 | card ref | `refs/gov/builds/dWellOiledMachine/card` |
 <!-- /gen:build-routes -->

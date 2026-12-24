@@ -112,6 +112,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | flake | `2026-12-19-build-DEPL-dBlankedReceipt-1-flake-3.md`, `2026-12-19-build-DEPL-dBlankedReceipt-1-flake-2.md` and 1 more under build/ |
 | research | `2026-12-19-build-DEPL-dBlankedReceipt-2-reuse-scout.md` |
 | logs | `2026-12-19-build-DEPL-dBlankedReceipt-6-1-acceptance-ledger.md`, `2026-12-19-build-DEPL-dBlankedReceipt-5-1-acceptance-ledger.md` and 6 more under build/ |
-| open asks | `BACKLOG.md`, 10 open |
+| open asks | `BACKLOG.md`, 7 open |
 | card ref | `refs/gov/builds/dBlankedReceipt/card` |
 <!-- /gen:build-routes -->
