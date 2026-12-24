@@ -25,7 +25,7 @@ Author the spec of TOOL-dTimedGlance-3, order 2, Tier-2, base a8e0631e: one smal
 8. The spec stays short: it changes one message and one block of arms. Every figure with a unit carries PINNED or DERIVED on its own line, red-when clauses included.
 
 ### Acceptance
-The block, cut out of the evidence suite and run alone, reads all ok over the changed runner. Each new or changed case reds on its own staged break: the unread-table assignment and the `scan_descendants` assignment of the first half of `check_residue_gone` taken out in turn, the kill line that claims a kill, an `rm` that takes 1 s under the old wait, and the `unset` deleted and then moved.
+The block, cut out of the evidence suite and run alone, reads all ok over the changed runner. Each new or changed case reds on its own staged break: the unread-table assignment and the `scan_descendants` assignment of the first half of `check_residue_gone` taken out in turn, the kill line that claims a kill, an `rm` that takes 1 s (PINNED, the stub's own value) under the old wait, and the `unset` deleted and then moved.
 
 ### Gates
 The merge bar, at the owner's landing; the legs run-gates evidence and run-gates canary. Held suites run only on the owner's typed `slow suites:` opt-in.

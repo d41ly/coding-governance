@@ -28,5 +28,12 @@ What stays uncertain: the red `steady:walk` that the spec saw in one of 12 runs 
 runs above, and its cause is still not established. The ask TOOL-dTimedGlance-2 holds it.
 
 Owed to the close: the whole run of `run-gates evidence`, `run-gates canary`, `measure-legs selftest` and the other legs
-of the spec's §7, and the main loop's own red observation of the four new arms. The slow suites wait for the owner's
-typed opt-in.
+of the spec's §7. The slow suites wait for the owner's typed opt-in.
+
+Seen red at the main loop, the changed block cut out and run alone, the suite itself not run:
+
+- seen-red — `run-gates evidence` — red `4bb6f9dccf` — green `4bb6f9dccf` — the unread-table `RESIDUE` of `check_residue_gone` taken out: `sleep:worker` and `failrows:worker`
+- seen-red — `run-gates evidence` — red `4bb6f9dccf` — green `4bb6f9dccf` — its `scan_descendants` `RESIDUE` taken out: `steady:worker`
+- seen-red — `run-gates evidence` — red `4bb6f9dccf` — green `4bb6f9dccf` — the runner at `7c0183cf8a`, whose line claims the kill: `failrows:dead`
+- seen-red — `run-gates evidence` — red `4bb6f9dccf` — green `4bb6f9dccf` — an `rm` slowed by 1 s (PINNED, 2026-12-24) under the block at `7c0183cf8a`: `sleep:wall`, reading `said=unknown2`
+- seen-red — `run-gates evidence` — red `4bb6f9dccf` — green `4bb6f9dccf` — `unset PS_BREACHED` deleted, then moved below the start-up lookup: `steady:walk`, `steady:group`, `steady:residue` and `steady:start`, each time

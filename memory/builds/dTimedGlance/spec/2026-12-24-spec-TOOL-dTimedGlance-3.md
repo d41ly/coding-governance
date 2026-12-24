@@ -11,6 +11,7 @@
 | [2026-12-24-build-TOOL-dTimedGlance-3-widen-2.md](../build/2026-12-24-build-TOOL-dTimedGlance-3-widen-2.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dTimedGlance-3-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dTimedGlance-3-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dTimedGlance-3-2-builder.md](../prompts/2026-12-24-prompt-TOOL-dTimedGlance-3-2-builder.md) | log | — |
+| [2026-12-24-prompt-TOOL-dTimedGlance-3-3-builder.md](../prompts/2026-12-24-prompt-TOOL-dTimedGlance-3-3-builder.md) | log | — |
 | [2026-12-24-prompt-TOOL-dTimedGlance-3-brief.md](../prompts/2026-12-24-prompt-TOOL-dTimedGlance-3-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
