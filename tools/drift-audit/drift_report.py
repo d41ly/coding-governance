@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """drift_report.py — does this repo's own RECORD of its state still describe reality?
 
-gov:kit drift-audit@1.42
+gov:kit drift-audit@1.43
 
     python <prefix>/drift-audit/drift_report.py            # human table, always exits 0
     python <prefix>/drift-audit/drift_report.py --json     # machine-readable, always exits 0
@@ -311,7 +311,7 @@ def scan_family(text, families):
 # <<< region_py
 
 
-KIT_DRIFT_AUDIT_VERSION = "1.42"
+KIT_DRIFT_AUDIT_VERSION = "1.43"
 
 CONF_NAME = ".memory-tree.conf"
 
@@ -3894,7 +3894,8 @@ def measure_gate_health(ctx) -> dict:
 
 def run_gate_health_fixture(case: str, selection) -> int:
     """`--gate-health --fixture <case>` (TOOL-dWitnessedBar-1 AC1 to AC4): a scratch repository holding this
-    kit, the memory-tree factory and a manifest of ten bar legs, one `kit` leg and one `selftests` leg, its
+    kit, the memory-tree factory with every module `import_walk.derive_module_closure` finds it reach
+    (TOOL-dSteadyHold-7), and a manifest of ten bar legs, one `kit` leg and one `selftests` leg, its
     flake records planted through the factory and the mode run there as a subprocess, where it finds its
     root, its factory and its manifest as an install does. `differs`: thirty records whose newest ten hold
     eight legs at no flake and two at three, and two legs flaked five times in the twenty before them:
@@ -3908,12 +3909,27 @@ def run_gate_health_fixture(case: str, selection) -> int:
     1/1`, so only the unheld leg is a bar leg; and the mode run with no `--selection` exits 2 naming the
     flag. Every run passes `--selection`, a copy of `selection`, the caller's selection record, the `held`
     case's quarantine row appended to it. Exit 0 when every case reads as planted, 1 naming each that does
-    not, 2 where no factory resolves or `selection` does not read."""
+    not, 2 where no factory resolves, a module of its closure does not parse, or `selection` does not read."""
+    kit = None
     try:
+        # the walk runs before the factory loads, so a lazily imported module is judged as an eager one is
+        walk = load_memory_tree("import_walk.py", "import walk", "the fixture copies the factory's closure by it")
+        kit = pathlib.Path(walk.__file__).resolve().parent
+        closure = [pathlib.Path(p).name for p in
+                   walk.derive_module_closure(str(kit / "build_records.py"), [str(kit)])]
         br = load_memory_tree("build_records.py", "record factory", "the fixture plants its flake records through it")
         given = pathlib.Path(selection).read_bytes()
     except (DriftError, OSError) as exc:
         print(f"drift-report: gate-health fixture {case} refused · {exc}", file=sys.stderr)
+        return 2
+    except (SyntaxError, ValueError) as exc:
+        # a decode error and a null byte carry no filename, so those two are named from the bytes
+        name = getattr(exc, "filename", None) or next(
+            (str(p) for p in sorted(kit.glob("*.py") if kit else ())
+             if b"\0" in p.read_bytes() or p.read_bytes().decode("utf-8", "ignore").encode("utf-8") != p.read_bytes()),
+            "a module of the record factory's closure")
+        print(f"drift-report: gate-health fixture {case} refused · {pathlib.Path(name).as_posix()} does not parse, so the "
+              f"modules the fixture copies are unknown: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 2
     legs = ["leg 01"] if case == "held" else [f"leg {i:02d}" for i in range(1, 11)]
     flaked = {"differs": {"leg 09": (20, 23, 26), "leg 10": (20, 23, 26), "leg 01": (0, 3, 6, 9, 12),
@@ -3927,9 +3943,7 @@ def run_gate_health_fixture(case: str, selection) -> int:
     with tempfile.TemporaryDirectory(prefix="gatehealth-") as td:
         repo = pathlib.Path(td, "repo")
         for home, files, src in (("drift-audit", ("drift_report.py",), pathlib.Path(__file__).resolve().parent),
-                                 ("memory-tree", ("backlog.py", "build_records.py", "design_lib.py",
-                                                  "id_grammar.py", "tree_lib.py"),
-                                  pathlib.Path(br.__file__).resolve().parent)):
+                                 (TREE_KIT, closure, kit)):
             (repo / home).mkdir(parents=True)
             for f in files:
                 (repo / home / f).write_bytes((src / f).read_bytes())

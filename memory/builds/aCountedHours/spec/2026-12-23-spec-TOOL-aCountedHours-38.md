@@ -32,6 +32,7 @@
 | [2026-12-23-build-TOOL-aCountedHours-38-widen-17.md](../build/2026-12-23-build-TOOL-aCountedHours-38-widen-17.md) | widen | — |
 | [2026-12-23-build-TOOL-aCountedHours-38-widen-20.md](../build/2026-12-23-build-TOOL-aCountedHours-38-widen-20.md) | widen | — |
 | [2026-12-24-build-TOOL-aCountedHours-38-red-fix-11.md](../build/2026-12-24-build-TOOL-aCountedHours-38-red-fix-11.md) | red-fix | — |
+| [2026-12-24-build-TOOL-aCountedHours-38-red-fix-12.md](../build/2026-12-24-build-TOOL-aCountedHours-38-red-fix-12.md) | red-fix | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-36-brief.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-36-brief.md) | research | TOOL-aCountedHours-36 TOOL-aCountedHours-37 TOOL-aCountedHours-39 |
 | [2026-12-23-prompt-TOOL-aCountedHours-38-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-38-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aCountedHours-38-2-builder.md](../prompts/2026-12-23-prompt-TOOL-aCountedHours-38-2-builder.md) | log | — |
