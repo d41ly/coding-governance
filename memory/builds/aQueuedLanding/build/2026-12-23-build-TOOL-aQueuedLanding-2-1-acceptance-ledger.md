@@ -98,3 +98,43 @@ there, and the pass legs over the commit.
 
 What this does not check: a leg that a whole bar held back, and a full bar handed another manifest, both of which still
 count as a bar that judged HEAD.
+
+## The fix of the closing review, round 2's items H1 and M3, 2026-12-24
+
+Deviations 22 to 24 record where the code departs from rev-2 of the spec. No suite and no bar ran. The observations are
+the builder's, on node a, from a scratch script outside the tree. It made one copy of the kits for each break and ran
+that copy's plant, each case in a scratch repository with a bare scratch remote. The code before the fix is the one at
+a99b989882, run under the new cases.
+
+**On the fixed code.** `override-reds` printed PASS with 24 cases and `ask-door` PASS with 25.
+
+**H1, a whole bar that was not green.** `check_bar_judged` returns the verdict of each whole bar that still has a full
+row at HEAD, and only a set that holds GREEN alone, with no red row, files nothing. A GREEN bar beside a HOST one was
+probed on the function alone: the set held both, so the whole bar is owed.
+
+- Five new cases, each red on the code before the fix: `a red row written over`, `a red row written over beside another
+  red`, `a green and a red bar`, `a dead leg alone` and `a dead leg beside a failed one`. The three with no other red
+  filed nothing and read `none`. The two with another red filed an ask that did not say the whole bar is owed.
+- `two red legs` models a RED bar, so it now expects `the whole bar is owed`. It was red on the code before the fix.
+- `every leg red` stands for a GREEN bar with later reds, and now also asserts that the ask does not say the whole bar
+  is owed. It was green before the fix. On a copy that always says so it was red.
+- On a copy that asks for one GREEN verdict and not for all of them, `a green and a red bar` was red and no other case.
+
+**M3, a refused replay's remedy.** Each of the five refused replays of `ask-door` now applies the remedy as it was
+printed, then parses the backlog: the row supplied is there, and no verdict is raised.
+
+- On the door before the fix, `replay at another level`, `replay for another reason`, `replay rewording a KEEP` and
+  `replay keeping a deferred ask` were red, and the remedy applied left two rows of one class, V4. The first two are
+  older cases that asserted the wrong advice, and the last two are new.
+- `replay adding a KEEP` is the one shape that is still told to write by hand. On the door before the fix the advice
+  itself held, and the case was red on the message's new wording alone.
+- On a copy that looks for a filed `SEV` row only, the two KEEP cases were red and no other.
+
+**The counts.** The suite asserts 24 and 25. Its floor stays at 929: it counts the suite's own assertions, and the new
+cases run inside two that were already there, so a raised floor would never be met.
+
+Owed to the main loop: the memory-hygiene self-test on the owner's typed opt-in, with both counts and its floor observed
+there, and the pass legs over the commit.
+
+What this does not check: a leg that a whole bar held back, a full bar handed another manifest, and a red bar at HEAD
+whose rows were all written over, or that its wall cut, beside another that was GREEN.

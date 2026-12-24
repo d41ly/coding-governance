@@ -134,12 +134,13 @@ catalogue and no rule of one, or where a value holds a line break or opens like 
 
 An override of `practice.bar` or `practice.land` also files what it leaves unproven, as one ask in the same
 build's `BACKLOG.md`. The ask names each leg that is red in the gate ledger, with the commit it was red at,
-and says that the whole bar is owed where no whole bar judged HEAD. A whole bar ran under `GATE_FULL=1` on a
+and says that the whole bar is owed where no whole bar judged HEAD, or where one that did was not green, whatever
+the ledger still lists. A whole bar ran under `GATE_FULL=1` on a
 clean tree that did not move, reached its verdict before its wall, and still has its run record. A second line, `build-records: owed reds`,
 tells you what happened:
 
 - it names the ask it filed, or the one that already exists for the same commit;
-- it reads `none` where the bar at HEAD left no leg red, and nothing is filed;
+- it reads `none` where each whole bar at HEAD was green and no leg is red, and nothing is filed;
 - it reads `NOT FILED` with the reason, where the remote did not answer, git could not stage the file, or
   your asks are kept in shards. The override record stands and the exit is 0, so do not run the override
   again. The line ends in the whole `gov_record.py new ask` command: cure the reason, then run that command

@@ -51,7 +51,8 @@ it would write by `asks.acceptance` before any mint (TOOL-dTotalRecall-41), then
 into the build's `BACKLOG.md` under an id the `--family` counter mints (TOOL-dTotalRecall-7), and under
 `--keep <why>` a `KEEP` row after them, so a finished build may hold the ask (TOOL-aQueuedLanding-2), printing
 `wrote <path> <id> key <key>` or `exists <path> <id> key <key>`, and `graded: not ready (R5)` under `grade`;
-an ask already filed whose rows lack the `--sev` or the `--keep` supplied is refused, never `exists`;
+an ask already filed whose rows lack the `--sev` or the `--keep` supplied is refused, never `exists`, naming the row
+to edit, or the row to write by hand where the ask has none of its class;
 `shape-run` takes exactly one of two forms: `--review <path>` alone, a tracked review record whose one
 `review-shape` line `shape_run.py` parses, its fields written through `write_new_record` (TOOL-dTotalRecall-11);
 or `--act <act id> --build <slug> --unit <anchor unit id>` with the act form's `--field`s, `Kind` `act`, `Act`
@@ -191,8 +192,9 @@ def write_new_ask(root, argv):
     parsed ask's clauses, through `derive_clauses`, graded by `backlog.check_ask_acceptable`, a false grade
     under `refuse` the refusal, before any listing, mint or write; the listing of the before-parse, an ask of
     the content key `exists` where its rows in this file hold the `--sev` and any `--keep` supplied, and a
-    refusal naming the ask and each row not written where they do not; the counter mint `build_records.write_seq_mint`; both rows rendered under the
-    minted id, written by compare-and-swap (TOOL-dTotalRecall-53 S40): the file re-read just before the
+    refusal where they do not, naming the ask and each row not written, beside the filed row of its class
+    (severity or status) to edit, since two of one class on one ask are V4; the counter mint
+    `build_records.write_seq_mint`; both rows rendered under the minted id, written by compare-and-swap (TOOL-dTotalRecall-53 S40): the file re-read just before the
     write, a refusal where its bytes moved since the parse, then `legacy_ledger._write_atomic`'s temp file
     and `os.replace`; staged and parsed back to the same count, the file put back as it was where git will
     not stage it, the ValueError naming git's refusal (TOOL-dTotalRecall-121 S3), or where the read-back
@@ -289,13 +291,15 @@ def write_new_ask(root, argv):
                          f"each a --clause")
     for ask in before.asks if before is not None else ():
         if derive_ask_key(ask.text, ask.unit, ask.pointer, ask.clauses) == key:
-            rows = {(r.verb, r.value, r.why) for r in before.rows if r.target == ask.id}
-            lost = [r.raw.replace(provisional, ask.id, 1) for r in would.rows
-                    if r.target == provisional and (r.verb, r.value, r.why) not in rows]
-            if lost:   # the key leaves these out, so `exists` alone would drop them unsaid
+            rows, cure = [r for r in before.rows if r.target == ask.id], []
+            for r in would.rows:
+                if r.target == provisional and (r.verb, r.value, r.why) not in {(h.verb, h.value, h.why) for h in rows}:
+                    new, old = r.raw.replace(provisional, ask.id, 1), next((h.raw for h in rows if h.cls == r.cls), "")
+                    cure.append(f"edit its row `{old}` to `{new}`" if old else   # a second row of one class is V4
+                                f"write by hand, under {backlog.H_DISPOSITIONS}, `{new}`")
+            if cure:   # the key leaves these out, so `exists` alone would drop them unsaid
                 raise ValueError(f"{rel} already holds this ask as {ask.id}, and its rows there lack what this call "
-                                 f"supplies, so write by hand, under {backlog.H_DISPOSITIONS}, what was not written: "
-                                 f"{' and '.join(lost)}")
+                                 f"supplies, so {' and '.join(cure)}")
             print(f"exists {rel} {ask.id} key {key}")
             return 0
 

@@ -4241,7 +4241,7 @@ out=$("$_PY" "$HERE/build_records.py" --fixture --plant ask-door 2>&1)
 if grep -qF 'build-records: SKIP ask-door' <<<"$out"; then
   echo "skip the ask door's plant: $(grep -F 'build-records: SKIP ask-door' <<<"$out"), so its 2 arms are UNEXERCISED here"; n_skip=$((${n_skip:-0}+2))
 else
-  hit 'build-records: PASS ask-door — 23 cases'
+  hit 'build-records: PASS ask-door — 25 cases'
   miss 'build-records: FAIL'
 fi
 
@@ -4253,7 +4253,7 @@ out=$("$_PY" "$HERE/build_records.py" --fixture --plant override-reds 2>&1)
 if grep -qF 'build-records: SKIP override-reds' <<<"$out"; then
   echo "skip the override's plant: $(grep -F 'build-records: SKIP override-reds' <<<"$out"), so its 2 arms are UNEXERCISED here"; n_skip=$((${n_skip:-0}+2))
 else
-  hit 'build-records: PASS override-reds — 19 cases'
+  hit 'build-records: PASS override-reds — 24 cases'
   miss 'build-records: FAIL'
 fi
 

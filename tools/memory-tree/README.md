@@ -709,10 +709,11 @@ Forward-only means graded only for an ask filed on or after `ASK_CUTOFF`.
   is minted, refusing (`refuse`, the default) or filing it graded not ready (`grade`). `--keep` writes a `KEEP`
   row beside the `SEV` row, so an ask filed for a finished build is not a `V10`. A second filing of the same ask
   is `exists` only where the filed rows hold the `--sev` and the `--keep` it supplies; else it is refused, exit
-  2, naming the ask and each row to write by hand. The first caller is
+  2, naming the ask, each row to write by hand, and each filed row to edit instead, where a second row of its
+  class would be a `V4`. The first caller is
   `build_records.py new override`: an override of `practice.bar` or `practice.land` files the red legs of the
-  gate ledger as one ask of its build, says the whole bar is owed where no whole bar judged HEAD, and prints one
-  `owed reds` line.
+  gate ledger as one ask of its build, says the whole bar is owed where no whole bar judged HEAD or one that did
+  was not green, and prints one `owed reds` line.
 - `V15` — `ASK_CUTOFF` blank under `builds`, which disarms the forward-only verdicts.
 - `V16` — `ASK_CUTOFF` not a zero-padded date, which disarms them the same way.
 
