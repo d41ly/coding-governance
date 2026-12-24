@@ -1,6 +1,6 @@
 # TOOL-aSharedAnswer-1 — the policy mirror's reader keeps the landed revision it found for the life of its process
 
-**Status:** CLOSED · rev-1 · 2026-12-24 · node a · Tier-1 · base c98353bda3 · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-24 · node a · Tier-1 · base c98353bda3 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -16,7 +16,10 @@
 | [2026-12-23-prompt-TOOL-aSharedAnswer-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aSharedAnswer-1-brief.md) | research | — |
 | [2026-12-24-prompt-TOOL-aSharedAnswer-1-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aSharedAnswer-1-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aSharedAnswer-1-2-builder.md](../prompts/2026-12-24-prompt-TOOL-aSharedAnswer-1-2-builder.md) | log | — |
+| [2026-12-24-prompt-TOOL-aSharedAnswer-1-3-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aSharedAnswer-1-3-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aSharedAnswer-1-4-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aSharedAnswer-1-4-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aSharedAnswer-1-fix-brief.md](../prompts/2026-12-24-prompt-TOOL-aSharedAnswer-1-fix-brief.md) | research | — |
+| [2026-12-24-prompt-TOOL-aSharedAnswer-1-fold.md](../prompts/2026-12-24-prompt-TOOL-aSharedAnswer-1-fold.md) | research | — |
 | [2026-12-24-review-TOOL-aSharedAnswer-1-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-aSharedAnswer-1-diff-review-round1.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
@@ -217,6 +220,10 @@ none
 ## 8. Revision log
 
 - rev-1 · 2026-12-23 · initial draft.
+- rev-2 · 2026-12-24 · folds `2026-12-24-build-TOOL-aSharedAnswer-1-deviation-1`. The fix pass
+  `74490a2a3a` wrote S6's two files, `tools/policy/check_policy.py` and `tools/policy/README.md`, with a
+  script, and the write gate judged neither write. The owner accepted this with the merge on 2026-12-24.
+  The record departs from how the unit was built, so no clause of this spec changes, S6 included.
 
 ## 9. Reuse audit
 
