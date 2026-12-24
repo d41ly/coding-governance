@@ -13058,6 +13058,11 @@
       "file": "tools/run-gates/pass-legs.sh"
     },
     {
+      "id": "check_runner_job",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "check_rv_commit",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"

@@ -2881,7 +2881,8 @@ def test_residue_guards_keep_the_verb_off():
 
 def test_residue_end_spares_a_reused_pid():
     """TOOL-aLeashedReaper-1, the second review's H2, live: the real end leaves a process whose start is not the
-    one judged, or was never read, and ends it by its true start. Red when the start is not read again."""
+    one judged, or was never read, and ends it by its true start. Red when the start is not read again, and, as
+    the pinned read fails too in the None case, when None is let match None."""
     if os.name != "nt":
         print("  SKIP test_residue_end_spares_a_reused_pid (Windows handles)")
         return
@@ -2890,7 +2891,9 @@ def test_residue_end_spares_a_reused_pid():
         idle = run_gated(job, "import time; time.sleep(300)", env=derive_scrubbed_env())
         born = {r["winpid"]: r["start"] for r in owner.read_process_table()}[idle.pid]
         for start in (born + 1, None, born):
-            got.append((tether.run_residue_end(idle.pid, start), idle.poll() is None))
+            with mock.patch.object(tether.WindowsPin, "read_start", lambda self: None) if start is None \
+                    else contextlib.nullcontext():
+                got.append((tether.run_residue_end(idle.pid, start), idle.poll() is None))
     finally:
         owner.K32.CloseHandle(job)
     check("test_residue_end_spares_a_reused_pid", got,

@@ -529,11 +529,11 @@ fi
 if [ -n "$PL_AT" ]; then run_copy_check; exit; fi
 
 # check_runner_job — is the runner still a running job of this shell? Once bash has reaped it, its pid can name
-# any process, which `kill -0` cannot tell. Read through a file, so it forks nothing; whoever asks last removes it.
+# any process, which `kill -0` cannot tell. Each ask is one fork: an answer kept in a file fails with the file, or
+# outlives the runner. `jobs -pr` prints one pid a line, and each is compared whole.
 check_runner_job() {
   local p
-  jobs -pr > "$PL_GD/gate-pass-legs.$$.jobs" || return 1
-  while read -r p; do [ "$p" != "$PL_RUNNER" ] || return 0; done < "$PL_GD/gate-pass-legs.$$.jobs"
+  for p in $(jobs -pr); do [ "$p" != "$PL_RUNNER" ] || return 0; done
   return 1
 }
 
@@ -611,7 +611,7 @@ PL_RUN="-"; PL_RC="-"; PL_WALL=0; PL_RUNNER=""; PL_VERDICT=""
 if [ "$PL_DECLARED" -gt 0 ]; then
   TZ=UTC0 printf -v PL_RUN 'pass-%(%Y%m%dT%H%M%SZ)T-%s' -1 "$$"
   # A background child ignores INT, so whatever ends this script is passed to the runner as TERM.
-  _pl_end='trap "" INT TERM HUP; remove_runner_tree; rm -f "$PL_GD/gate-pass-legs.$$.jobs"; exit'
+  _pl_end='trap "" INT TERM HUP; remove_runner_tree; exit'
   trap "$_pl_end 130" INT; trap "$_pl_end 143" TERM; trap "$_pl_end 129" HUP
   _pl_t0=$SECONDS
   # `GATE_CAUSE` names this pass's head in the runner's verdict (TOOL-dWitnessedBar-25 S2).
@@ -629,7 +629,6 @@ if [ "$PL_DECLARED" -gt 0 ]; then
   done
   [ -n "$PL_VERDICT" ] || { wait "$PL_RUNNER"; PL_RC=$?; }
   trap - INT TERM HUP
-  rm -f "$PL_GD/gate-pass-legs.$$.jobs"
   PL_WALL=$((SECONDS - _pl_t0))
 fi
 

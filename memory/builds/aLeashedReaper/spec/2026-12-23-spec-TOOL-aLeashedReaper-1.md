@@ -22,6 +22,7 @@
 | [2026-12-24-build-TOOL-aLeashedReaper-1-deviation-10.md](../build/2026-12-24-build-TOOL-aLeashedReaper-1-deviation-10.md) | deviation | — |
 | [2026-12-24-build-TOOL-aLeashedReaper-1-deviation-11.md](../build/2026-12-24-build-TOOL-aLeashedReaper-1-deviation-11.md) | deviation | — |
 | [2026-12-24-build-TOOL-aLeashedReaper-1-widen-6.md](../build/2026-12-24-build-TOOL-aLeashedReaper-1-widen-6.md) | widen | — |
+| [2026-12-24-build-TOOL-aLeashedReaper-1-widen-7.md](../build/2026-12-24-build-TOOL-aLeashedReaper-1-widen-7.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aLeashedReaper-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLeashedReaper-1-2-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-1-2-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aLeashedReaper-1-3-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aLeashedReaper-1-3-prompt-writer.md) | log | — |
