@@ -43,22 +43,23 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 1 unit(s) · node d · opened 2026-12-24 · streams tooling
+**Build status:** INPROGRESS · 2 unit(s) · node d · opened 2026-12-24 · streams tooling
 ids TOOL-dTimedGlance-1 TOOL-dTimedGlance-2 TOOL-dTimedGlance-3
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-dTimedGlance-1 — every ps read of the bar runner goes through one bounded read, and an unanswered one is reported as unknown](spec/2026-12-24-spec-TOOL-dTimedGlance-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-24 |
+| [TOOL-dTimedGlance-3 — the tree kill words its line from its own kill, and each half of the bounded read has an arm of its own](spec/2026-12-24-spec-TOOL-dTimedGlance-3.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
 Records: 10 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-dTimedGlance-1.
+Ids no `spec-audit` record has ever named: TOOL-dTimedGlance-1 TOOL-dTimedGlance-3.
 
-Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -66,6 +67,7 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 | Step | Units | Parallel |
 |---|---|---|
 | 1 | `TOOL-dTimedGlance-1` | no |
+| 2 | `TOOL-dTimedGlance-3` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
