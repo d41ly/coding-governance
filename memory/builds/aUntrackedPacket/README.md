@@ -38,16 +38,16 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 1 unit(s) · node a · opened 2026-12-23 · streams tooling
+**Build status:** INPROGRESS · 1 unit(s) · node a · opened 2026-12-23 · streams tooling
 ids TOOL-aUntrackedPacket-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aUntrackedPacket-1 — the chain packet is rendered where it is read, and a re-pin is judged by its output](spec/2026-12-23-spec-TOOL-aUntrackedPacket-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-23 |
+| [TOOL-aUntrackedPacket-1 — the chain packet is rendered where it is read, and a re-pin is judged by its output](spec/2026-12-23-spec-TOOL-aUntrackedPacket-1.md) | 1 | 2 | INPROGRESS | rev-2 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 23 bound to this build, across 4 record folder(s).
+Records: 25 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -77,8 +77,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-23-prompt-TOOL-aUntrackedPacket-1-fold.md`, `2026-12-23-prompt-TOOL-aUntrackedPacket-1-fix-brief.md` and 11 more under prompts/ |
 | reviews | `2026-12-23-review-TOOL-aUntrackedPacket-1-diff-review-round1.md` |
-| deviation | `2026-12-23-build-TOOL-aUntrackedPacket-1-deviation-5.md`, `2026-12-23-build-TOOL-aUntrackedPacket-1-deviation-4.md` and 3 more under build/ |
-| widen | `2026-12-23-build-TOOL-aUntrackedPacket-1-widen-1.md` |
+| deviation | `2026-12-24-build-TOOL-aUntrackedPacket-1-deviation-6.md`, `2026-12-23-build-TOOL-aUntrackedPacket-1-deviation-5.md` and 4 more under build/ |
+| widen | `2026-12-24-build-TOOL-aUntrackedPacket-1-widen-2.md`, `2026-12-23-build-TOOL-aUntrackedPacket-1-widen-1.md` |
 | research | `2026-12-23-build-TOOL-aUntrackedPacket-1-research-repin-check.md` |
 | logs | `2026-12-23-build-TOOL-aUntrackedPacket-1-agent-ledger.md`, `2026-12-23-build-TOOL-aUntrackedPacket-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aUntrackedPacket/card` |
