@@ -19,6 +19,8 @@
 | [2026-12-24-build-TOOL-aPunctualDriver-4-red-fix-3.md](../build/2026-12-24-build-TOOL-aPunctualDriver-4-red-fix-3.md) | red-fix | — |
 | [2026-12-24-build-TOOL-aPunctualDriver-4-red-fix-4.md](../build/2026-12-24-build-TOOL-aPunctualDriver-4-red-fix-4.md) | red-fix | — |
 | [2026-12-24-build-TOOL-aPunctualDriver-4-red-fix-5.md](../build/2026-12-24-build-TOOL-aPunctualDriver-4-red-fix-5.md) | red-fix | — |
+| [2026-12-24-build-TOOL-aPunctualDriver-4-red-fix-6.md](../build/2026-12-24-build-TOOL-aPunctualDriver-4-red-fix-6.md) | red-fix | — |
+| [2026-12-24-build-TOOL-aPunctualDriver-4-red-fix-7.md](../build/2026-12-24-build-TOOL-aPunctualDriver-4-red-fix-7.md) | red-fix | — |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-brief.md) | research | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-5 TOOL-aPunctualDriver-6 |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-1-fold.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-1-fold.md) | research | TOOL-aPunctualDriver-1 TOOL-aPunctualDriver-2 TOOL-aPunctualDriver-3 TOOL-aPunctualDriver-5 |
 | [2026-12-23-prompt-TOOL-aPunctualDriver-4-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aPunctualDriver-4-1-prompt-writer.md) | log | — |
