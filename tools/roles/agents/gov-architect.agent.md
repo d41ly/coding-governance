@@ -7,7 +7,7 @@ workflow: design
 layer: layer.roles
 acts-as: item
 shapes: single
-reads: field.input.question, field.input.spec?, field.brief.goal?, field.brief.non-goals?, field.task.reuse?
+reads: field.input.question, field.input.spec?, field.brief.goal?, field.brief.non-goals?, field.brief.limitations?, field.task.reuse?
 writes: records
 rules: yagni, reuse, core, derive, verify, small, memory
 mandatory: no — when a build's scope is inventoried or decomposed
