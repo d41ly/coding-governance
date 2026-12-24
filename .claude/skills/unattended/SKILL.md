@@ -104,8 +104,8 @@ Not a run: the record verbs, slug `-`, `--records-root <root>`.
 
 ## While it runs
 
-- **A process not in the ledger is never killed**, whatever its command line says: it is reported
-  and left to a person, never killed by name, age or spin rate (`UNATTENDED-STOPS.md` §14).
+- **A process not in the ledger is never killed** by name, age or spin rate: it is reported and left
+  to a person. The one exception, the bar's own leftover, is `UNATTENDED-STOPS.md` §14's.
 - No merge bar or self-test suite in a pass.
 
 ```bash
@@ -142,7 +142,7 @@ unattended.sh --exhausted <slug>
 unattended.sh --record-round <slug> --subject <s> --audited "<ids>" --blockers <N> --highs <N>
 unattended.sh --record-round <slug> --owner-stop <path>
 unattended.sh --chain-verdict <slug>
-python tools/memory-tree/gotchas.py --for-diff HEAD~1..HEAD
+python tools/memory-tree/gotchas.py --for-paths --base HEAD <file>...
 ```
 
 A pass commit's `Pass: <unit-id>` trailer is graded by `unattended.sh --check-commit "$1"`.

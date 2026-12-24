@@ -180,8 +180,8 @@ MAP_CLI=""
 # not resolve. BLANK means no such checker is carried, and the verb ANNOUNCES the skip on stdout
 # rather than passing silently. The checker this repo declares is gov-internal, at its tool root,
 # and no kit ships it: fill the key only where the project carries its own spec-token checker. Declared here because the bar's own run of the
-# checker grades LIVE specs and an unattended build closes every unit spec in its build commit,
-# so the dispatch is the one point that sees a spec while it can still be changed.
+# checker grades LIVE specs and an unattended build closes every unit spec in the records commit after
+# its pass, so the dispatch is the one point that sees a spec while it can still be changed.
 SPEC_TOKENS_CLI=""
 
 # OPTIONAL. The repo-relative GATE POLICY FILE `gates-green` reads the age bound
