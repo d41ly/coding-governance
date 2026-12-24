@@ -194,7 +194,10 @@ last `policy.py mirror --print` too, which must refuse at the same line;
 `limit-conf-mirror` and `limit-conf-last-valid` (TOOL-dGroundRules-15) plant a lowering, the second
 over a malformed file whose last valid revision sets 6, render the mirror and red a `get` or a
 helper reading the fresh mirror that does not answer the lowered value;
-`limit-settings-render` commits two policy values and runs `policy.py settings`; the seven `limit-hook-`
+`limit-settings-render` commits two policy values and runs `policy.py settings`;
+`limit-settings-trailer` (TOOL-aLighterUnit-4) changes and removes the charter's commit trailer and reds a
+render or a check of `attribution.commit` that misses it, or that loses a planted key, and
+`settings-after-charter` reds a settings row that does not name a later stage than the charter's; the seven `limit-hook-`
 cases copy the roles kit's spawn-guard.js and the hooks kit's scratch-guard.js beside a copy of this kit, so rule 7 reads
 the fixture's own limit, and judge each call by its exit code and the text its criterion names;
 `limit-hook-writer-split` (TOOL-dGroundRules-18) runs the workflows kit's build-harness template,
@@ -4572,6 +4575,25 @@ def run_legacy_present(name):
          "withheld from installs" if UNSCANNED_LIST in withheld else wseen)])
 
 
+def run_settings_stage(name):
+    """`settings-after-charter` (TOOL-aLighterUnit-4): this kit's `[[generated]]` row for `.claude/settings.json`
+    names a later `stage` than the playbook kit's `[[regenerate]]` row that writes `AGENTS.md`, whose commit
+    trailer it renders; the items of one stage run at once. A descriptor that does not read, or that holds
+    not exactly one such row with a stage, is a WRONG. It does not check that a landing honours the stages."""
+    target, charter = "/".join(SETTINGS_FILE), "AGENTS.md"
+    try:
+        own = tomllib.loads((KIT / "kit.toml").read_text(encoding="utf-8")).get("generated", [])
+        book = tomllib.loads((resolve_kit_dir("playbook", "render_playbook.py", KIT) / "kit.toml")
+                             .read_text(encoding="utf-8")).get("regenerate", [])
+    except (OSError, LookupError, tomllib.TOMLDecodeError) as exc:
+        return print_checks(name, [(name, "the two descriptors", False, f"{type(exc).__name__}: {exc}")])
+    after = [r.get("stage") for r in own if r.get("path") == target]
+    before = [r.get("stage") for r in book if charter in r.get("writes", [])]
+    held = len(after) == len(before) == 1 and all(isinstance(s, int) for s in after + before) and after[0] > before[0]
+    return print_checks(name, [("the stages", f"{target} renders after {charter}", held,
+                                f"{target} at stage {after}, {charter} at stage {before}")])
+
+
 # ---- reader coverage (TOOL-dGroundRules-8) -----------------------------------------------------
 
 RC_KEY, RC_OWNER = "fixture.planted", "bPlanted"
@@ -5468,6 +5490,42 @@ def run_limit_case(name):
             checks.append(check_get("after 6", repo, ["--write"], lambda rc, o, e: rc == 0, kit=kit, verb="settings"))
             checks.append(("after 6", "both env keys", read_env() == render_limit_env(6), f"env {read_env()}"))
             checks.append(check_get("after 6", repo, ["--check"], lambda rc, o, e: rc == 0, kit=kit, verb="settings"))
+        elif name == "limit-settings-trailer":
+            # TOOL-aLighterUnit-4 S2: `attribution.commit` is rendered from the charter's trailer and compared with it.
+            repo, kit, _hook = build_limit_repo(t / "r", LIMIT_POLICY.format(n=8))
+            settings, charter = Path(repo, *SETTINGS_FILE), Path(repo, "AGENTS.md")
+            line = "- **Commit trailer:** every agent commit ends with `{}`.\n"
+            first, second = (f"Co-Authored-By: Agent {n} <agent@policy-fixture.invalid>" for n in ("One", "Two"))
+            planted = {"hooks": {"Stop": [{"matcher": "*", "hooks": []}]}, "attribution": {"pr": "a pr line"}}
+            settings.parent.mkdir(exist_ok=True)
+            settings.write_text(json.dumps(planted), encoding="utf-8", newline="\n")
+            charter.write_text(line.format(first), encoding="utf-8", newline="\n")
+            run_settings = lambda what, mode, want: checks.append(  # noqa: E731
+                check_get(what, repo, [mode], want, kit=kit, verb="settings"))
+            fresh = lambda rc, o, e: rc == 0 and "attribution.commit" not in o  # noqa: E731
+            unread = lambda rc, o, e: rc == 0 and "attribution.commit not compared: " in o  # noqa: E731
+            run_settings("no memory-tree kit", "--write", lambda rc, o, e: rc == 0 and "attribution.commit not written: " in o)
+            run_settings("no memory-tree kit", "--check", unread)
+            src = resolve_kit_dir("memory-tree", "commit_trailers.py", KIT)
+            dst = repo / (policy.run_git(src, "rev-parse", "--show-prefix") or "").strip()
+            dst.mkdir(parents=True, exist_ok=True)
+            (dst / "commit_trailers.py").write_bytes((src / "commit_trailers.py").read_bytes().replace(b"\r\n", b"\n"))
+            run_settings("the key absent", "--check", lambda rc, o, e: rc == 1
+                         and f"attribution.commit is absent, the charter says {first}" in o)
+            run_settings("the key absent", "--write", lambda rc, o, e: rc == 0)
+            run_settings("the key written", "--check", fresh)
+            charter.write_text(line.format(second), encoding="utf-8", newline="\n")
+            run_settings("the trailer changed", "--check", lambda rc, o, e: rc == 1
+                         and f'attribution.commit is "{first}", the charter says {second}' in o)
+            run_settings("the trailer changed", "--write", lambda rc, o, e: rc == 0)
+            run_settings("the trailer written", "--check", fresh)
+            held = json.loads(settings.read_text(encoding="utf-8"))
+            checks.append(("the trailer written", "the planted hook and attribution.pr kept", held == {
+                **planted, "attribution": {"pr": "a pr line", "commit": second}, "env": render_limit_env(8)}, f"holds {held}"))
+            charter.write_text("# a charter with no trailer\n", encoding="utf-8", newline="\n")
+            run_settings("no trailer in the charter", "--check", unread)
+            settings.write_text('{"attribution": "off"}', encoding="utf-8", newline="\n")
+            run_settings("attribution is a string", "--write", lambda rc, o, e: rc == 2 and "attribution is an object" in e)
         elif name == "limit-hook-admits-eight":
             repo, kit, hook = build_limit_repo(t / "r", LIMIT_POLICY.format(n=8) + LIMIT_AUTHOR, "FANOUT_CAP=8\n")
             checks.append(check_get("at 8", repo, ["--write"], lambda rc, o, e: rc == 0, kit=kit, verb="settings"))
@@ -5713,7 +5771,7 @@ def run_limit_case(name):
 
 
 LIMIT_CASES = ("limit-conf-lowers", "limit-conf-no-raise", "limit-conf-malformed", "limit-conf-mirror",
-               "limit-conf-last-valid", "limit-settings-render",
+               "limit-conf-last-valid", "limit-settings-render", "limit-settings-trailer",
                "limit-hook-admits-eight", "limit-hook-six-spawns", "limit-hook-rules-kept", "limit-hook-env-cap",
                "limit-hook-settings-over", "limit-hook-landed-unread", "limit-hook-local-over", "limit-hook-writer-split",
                "limit-settings-elsewhere", "limit-hook-settings-malformed", "limit-hook-reader-throws",
@@ -8225,6 +8283,7 @@ CASES = [
     ("legacy-homes", None, run_legacy_homes),  # an outcome case: one planted repository per case
     ("legacy-homes-main-dropped", None, run_legacy_main_dropped),  # the base is the merge-base, not the tip
     ("legacy-homes-present", None, run_legacy_present),  # gov's registry registers the list at its home, and no kit holds it
+    ("settings-after-charter", None, run_settings_stage),  # the settings render's stage against the charter's
     ("reader-coverage", None, run_reader_coverage),  # an outcome case: one planted repository per case
     ("reader-coverage-relocated", None, run_reader_relocated),  # the kits at a tool root unlike gov's
     ("reader-coverage-declared", None, run_reader_declared),  # a key read only outside the scan, declared in the list

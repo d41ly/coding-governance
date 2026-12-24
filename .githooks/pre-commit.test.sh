@@ -633,6 +633,21 @@ case "$out" in *"HYGIENE check 5 FAILED"*) r=$rc ;; *) r=0 ;; esac
 ck "aSR-1 AC3 ...and under git commit -a, added and never committed, so is it" "$r" 1
 # /AC2
 
+# TOOL-aSingleRefusal-5 AC2, AC3: under the user's own GIT_INDEX_FILE a stale map is refused, not rendered, and the reason
+# names the index git handed over. Both indexes, the map and HEAD stay as they were, and no `index.lock` is left behind.
+# Red with the comparison cut from `write_commit_render`: plain by its second half, given paths by its first.
+init_refusal_repo foreign-index; alt=$tmp/alt.index; at=$(git rev-parse HEAD)
+for form in plain paths; do
+  git reset -q --hard "$at"; git clean -qfd; cp .git/index "$alt"; echo v1 > src/app.txt; needle=next-index-
+  [ "$form" = paths ] || { needle=alt.index; GIT_INDEX_FILE=$alt git add src/app.txt; }
+  before=$(git ls-files -s; GIT_INDEX_FILE=$alt git ls-files -s)
+  GIT_INDEX_FILE=$alt run_form_commit "$form" src/app.txt; r=$rc; check_reason_line "$map_entry" "$needle" || r=0
+  [ "$(git ls-files -s; GIT_INDEX_FILE=$alt git ls-files -s)" = "$before" ] && [ "$(git rev-parse HEAD)" = "$at" ] || r=0
+  [ "$(<memory/map.txt)" = v0 ] && [ ! -e memory/made.txt ] && [ ! -e .git/index.lock ] || r=0
+  ck "aSR-5 $form: under a foreign index a stale map is refused by name, and neither index, the map nor HEAD moves" "$r" 1
+done
+# /aSR-5
+
 # TOOL-aSingleRefusal-4 AC8: each leg runs once on a clean commit, and once more after a render. Red with the second
 # grading of either leg made unconditional.
 init_refusal_repo run-count; echo x > memory/note.md; run_form_commit plain memory/note.md
@@ -730,6 +745,8 @@ done
 # S14): AC2 stages the record and the README that names it from the commit before, and AC3 takes that name out again.
 # The join arm (TOOL-aSingleRefusal-4 AC10) stages the record of a Red-fix commit and commits another file by path: the
 # commit's index holds no record, so J1 refuses. Red with the prefix and `with_hook_index` cut from the join's line.
+# The last arm (TOOL-aSingleRefusal-5 AC2) commits a new record under a foreign index, with two more starts: the generator
+# declines by name and moves nothing. Red with its guard's `rev-parse` back under `env`.
 init_refusal_repo real-index
 mt_src=$(cd "$repo_src" && git ls-files -- "*$mt/gen_build_index.py" | head -n 1)
 ( cd "$repo_src" && cp $(git ls-files -- ":(glob)${mt_src%/*}/*.py") "$tmp/real-index/$mt/" ) || exit 2  # split on purpose, as $rg_py is
@@ -770,6 +787,11 @@ git diff --cached --name-only | grep -q red-fix || { echo "FAIL no red-fix recor
 echo next >> other.txt; run_form_commit paths other.txt; r=$rc
 case "$out" in *"J1 · ${at:0:8} · leg one"*) [ "$(git rev-parse HEAD)" = "$at" ] || r=0 ;; *) r=0 ;; esac
 ck "aSR-4 AC10 a staged red-fix record the commit leaves out does not answer the join, and the commit is refused by J1" "$r" 1
+git reset -q --hard "$at"; cp .git/index "$alt"; mkdir -p "${rec%/*}"; git show "$base:$rec" > "$rec"; GIT_INDEX_FILE=$alt git add "$rec"
+before=$(git ls-files -s; GIT_INDEX_FILE=$alt git ls-files -s; cat "$tb/README.md")
+GIT_INDEX_FILE=$alt run_form_commit plain "$rec"; r=$rc; check_reason_line "HYGIENE check 9 FAILED" alt.index || r=0
+[ "$(git ls-files -s; GIT_INDEX_FILE=$alt git ls-files -s; cat "$tb/README.md")" = "$before" ] && [ "$(git rev-parse HEAD)" = "$at" ] || r=0
+ck "aSR-5 AC2 under a foreign index a stale build index is refused by name, and neither index, the README nor HEAD moves" "$r" 1
 # /aSR-3
 cd "$tmp" || exit 2
 

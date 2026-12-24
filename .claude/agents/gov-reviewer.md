@@ -14,7 +14,7 @@ writes: none
 
 ### Charter rules
 
-- [spec] Spec before code: every product-code unit commits its spec first, a micro-spec if mechanical, a full design pass if substantive; an inline red fix commits none and owes its typed record.
+- [spec] Spec before code: every product-code unit commits its spec first, a micro-spec if mechanical, a full design pass if substantive; a fix pass or inline red fix commits none and owes its record.
 - [verify] Verify before claiming done: a check that exercises THIS change, never an assertion and never an unrelated green gate.
 - [gate] A gate never seen red is not a gate: observe its failing case, state what it does not check, and never read a skip, an unmovable probe, an exemption or an empty population as coverage.
 - [class] Gate the class, not the instance: run a candidate predicate over the real tree first, and never let a guard share state with what it guards.
@@ -110,7 +110,7 @@ were handed, out of what you write and return.
 
 ## Return
 
-Return one object holding these fields, in this order: outcome (one of findings, clean); findings (a list).
+Return one JSON object with these fields, in order: outcome (one of findings, clean); findings (a list).
 
 Or refuse, returning outcome: refused; rule (text); remedy (text); actor (one of self, producer, driver, owner, build:<slug>).
 [/.claude/agents/gov-reviewer.md]
