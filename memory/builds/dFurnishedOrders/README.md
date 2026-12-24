@@ -149,14 +149,14 @@ ids TOOL-dFurnishedOrders-68 TOOL-dFurnishedOrders-69
 | [TOOL-dFurnishedOrders-54 — the guard arm's answer is computed over the guard it is handed: the runner's own match, run in process over a list passed as an argument, so an edited copy is the guard graded, held as landed and observed here](spec/2026-10-27-spec-TOOL-dFurnishedOrders-54.md) | 30 | 2 | CLOSED | rev-3 | 2026-12-23 |
 | [TOOL-dFurnishedOrders-55 — a glob row of the `govkit selftest` guard is printed as unevaluated and is never a verdict: the two landed cases that count glob rows start from the guard without its own](spec/2026-10-27-spec-TOOL-dFurnishedOrders-55.md) | 30 | 2 | CLOSED | rev-2 | 2026-12-24 |
 | [TOOL-dFurnishedOrders-56 — the guard arm's cases show which guard was graded: each landed case cuts one row of the list it hands over and names the one path lost, so no map from path to covering row is returned](spec/2026-10-27-spec-TOOL-dFurnishedOrders-56.md) | 30 | 2 | CLOSED | rev-3 | 2026-12-24 |
-| [TOOL-dFurnishedOrders-58 — the seventh spec audit's 27 minors: the interrupt stub started on the base interpreter, a roles reading that counts only the rows that passed, and the other 25 observed as units 47 to 57 left them](spec/2026-10-27-spec-TOOL-dFurnishedOrders-58.md) | 31 | 2 | INPROGRESS | rev-6 | 2026-12-24 |
+| [TOOL-dFurnishedOrders-58 — the seventh spec audit's 27 minors: the interrupt stub started on the base interpreter, a roles reading that counts only the rows that passed, and the other 25 observed as units 47 to 57 left them](spec/2026-10-27-spec-TOOL-dFurnishedOrders-58.md) | 31 | 2 | CLOSED | rev-6 | 2026-12-24 |
 | [TOOL-dFurnishedOrders-59 — unit 53's one-way case planted: the guard arm grades a copy whose roles home row is replaced by a row for the `kit.toml` below it, and the home is the one path it names](spec/2026-10-27-spec-TOOL-dFurnishedOrders-59.md) | 31 | 2 | INPROGRESS | rev-3 | 2026-12-24 |
 | [TOOL-dFurnishedOrders-63 — the commit hook's python loader defined ahead of its first refusing exit, so a commit the driver refuses reaches the refusal journal](spec/2026-12-22-spec-TOOL-dFurnishedOrders-63.md) | 31 | 1 | INPROGRESS | rev-2 | 2026-12-24 |
 | [TOOL-dFurnishedOrders-60 — the eighth spec audit's 24 minors: the deploy keys no boundary reads yet refused by shape at the one load, and the other 23 observed as units 47 to 57 left them](spec/2026-10-27-spec-TOOL-dFurnishedOrders-60.md) | 32 | 2 | DEFERRED | rev-3 | 2026-12-23 |
 | [TOOL-dFurnishedOrders-61 — the ninth spec audit's 27 minors: each field of a `[[decline]]` row refused by shape at the one load, an empty deploy prefix documented and tested as `tools`, and the other 25 observed as units 47 to 60 leave them](spec/2026-10-27-spec-TOOL-dFurnishedOrders-61.md) | 33 | 2 | DEFERRED | rev-2 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 774 bound to this build, across 4 record folder(s).
+Records: 775 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -255,7 +255,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | red-fix | `2026-12-23-build-TOOL-dFurnishedOrders-48-red-fix-31.md`, `2026-12-23-build-TOOL-dFurnishedOrders-45-red-fix-30.md` and 29 more under build/ |
 | widen | `2026-12-23-build-TOOL-dFurnishedOrders-52-widen-65.md`, `2026-12-23-build-TOOL-dFurnishedOrders-51-widen-64.md` and 63 more under build/ |
 | research | `2026-12-04-build-TOOL-dFurnishedOrders-1-askfold.md`, `2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck.md` and 14 more under build/ |
-| logs | `2026-12-24-build-TOOL-dFurnishedOrders-55-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-dFurnishedOrders-57-1-acceptance-ledger.md` and 56 more under build/ |
+| logs | `2026-12-24-build-TOOL-dFurnishedOrders-55-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-dFurnishedOrders-58-1-acceptance-ledger.md` and 57 more under build/ |
 | open asks | `BACKLOG.md`, 7 open |
 | card ref | `refs/gov/builds/dFurnishedOrders/card` |
 <!-- /gen:build-routes -->
