@@ -212,7 +212,7 @@ The fix pass after the closing review also writes:
   `attribution.commit`. After `--write` it exits 0, and a hook and an `attribution.pr` planted in the file are still there. With
   the trailer line gone from the charter, `--check` exits 0 and says the key was not compared.
   Red when: the check cannot tell two lines apart, or the write loses a key.
-- **AC4** — When `git show` prints `.claude/settings.json` as it stands at the pass commit, `0de12126c5`, its
+- **AC4** — When `git show` prints `.claude/settings.json` as it stands at the pass commit, `d1de3b7996`, its
   `attribution.commit` is exactly the backticked line of the commit-trailer fact in that commit's `AGENTS.md`.
   Red when: the pass commit lacks the key, or its value differs from the charter's line.
   Not observed by this build: that the harness honours the key, so that a commit made in a fresh session shows one
