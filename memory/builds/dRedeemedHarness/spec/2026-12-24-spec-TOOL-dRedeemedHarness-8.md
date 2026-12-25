@@ -1,11 +1,16 @@
 # TOOL-dRedeemedHarness-8 — the driver suite's coordination fixtures state their whole writer, so the record door judges the write the arm means
 
-**Status:** INPROGRESS · rev-1 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 7 · advances TOOL-aLevelledCopy-21
+**Status:** CLOSED · rev-1 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 7 · advances TOOL-aLevelledCopy-21
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-25-build-TOOL-dRedeemedHarness-8-acceptance-ledger.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-8-acceptance-ledger.md) | journal | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-8-deviation-19.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-8-deviation-19.md) | deviation | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-8-deviation-20.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-8-deviation-20.md) | deviation | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-8-deviation-21.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-8-deviation-21.md) | deviation | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-8-widen-5.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-8-widen-5.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 
 <!-- /gen:spec-records -->

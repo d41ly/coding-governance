@@ -55,7 +55,7 @@ TOOL-dHomedResolver-6 TOOL-dHomedResolver-7 TOOL-dTrackedAtlas-15 TOOL-dTrackedA
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 11 unit(s) · node d · opened 2026-12-23 · streams tooling
+**Build status:** SPECCED · 11 unit(s) · node d · opened 2026-12-23 · streams tooling
 ids TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11
 
 <!-- gen:build-units -->
@@ -67,14 +67,14 @@ ids TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL
 | [TOOL-dRedeemedHarness-4 — the run-log writer's suite reads the driver's exits, close, id grammar and legs as they are](spec/2026-12-24-spec-TOOL-dRedeemedHarness-4.md) | 4 | 2 | CLOSED | rev-1 | 2026-12-25 |
 | [TOOL-dRedeemedHarness-5 — a pass-tree merge leaves no python bytecode, so the next merge finds a clean tree](spec/2026-12-24-spec-TOOL-dRedeemedHarness-5.md) | 5 | 2 | CLOSED | rev-1 | 2026-12-25 |
 | [TOOL-dRedeemedHarness-6 — the build-harness suite reads the harness as it is, and the unit harness's failed return leads with its identity](spec/2026-12-24-spec-TOOL-dRedeemedHarness-6.md) | 6 | 2 | CLOSED | rev-2 | 2026-12-25 |
-| [TOOL-dRedeemedHarness-8 — the driver suite's coordination fixtures state their whole writer, so the record door judges the write the arm means](spec/2026-12-24-spec-TOOL-dRedeemedHarness-8.md) | 7 | 2 | INPROGRESS | rev-1 | 2026-12-25 |
+| [TOOL-dRedeemedHarness-8 — the driver suite's coordination fixtures state their whole writer, so the record door judges the write the arm means](spec/2026-12-24-spec-TOOL-dRedeemedHarness-8.md) | 7 | 2 | CLOSED | rev-1 | 2026-12-25 |
 | [TOOL-dRedeemedHarness-9 — a fixture spec meant READY carries a resolved section 8, from one writer, so `--dispatch` reaches the refusal its arm names](spec/2026-12-24-spec-TOOL-dRedeemedHarness-9.md) | 8 | 2 | SPECCED | rev-1 | 2026-12-24 |
 | [TOOL-dRedeemedHarness-10 — a close reads its sibling kits from the tree its driver sits in, and the gates-green fixtures answer what it asks](spec/2026-12-24-spec-TOOL-dRedeemedHarness-10.md) | 9 | 2 | SPECCED | rev-1 | 2026-12-24 |
 | [TOOL-dRedeemedHarness-11 — the settle arms' claims are written by a writer the record door admits](spec/2026-12-24-spec-TOOL-dRedeemedHarness-11.md) | 10 | 2 | SPECCED | rev-1 | 2026-12-24 |
 | [TOOL-dRedeemedHarness-7 — the driver can be sourced twice, and the driver suite's leftover arms read the driver as it is](spec/2026-12-24-spec-TOOL-dRedeemedHarness-7.md) | 11 | 2 | SPECCED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 33 bound to this build, across 3 record folder(s).
+Records: 38 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -115,8 +115,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2026-12-24-prompt-TOOL-dRedeemedHarness-2-leg-line-revision.md`, `2026-12-24-prompt-TOOL-dRedeemedHarness-2-2-spec-writer.md` and 3 more under prompts/ |
-| deviation | `2026-12-25-build-TOOL-dRedeemedHarness-6-deviation-18.md`, `2026-12-25-build-TOOL-dRedeemedHarness-5-deviation-17.md` and 16 more under build/ |
-| widen | `2026-12-25-build-TOOL-dRedeemedHarness-6-widen-4.md`, `2026-12-25-build-TOOL-dRedeemedHarness-5-widen-3.md` and 2 more under build/ |
-| logs | `2026-12-25-build-TOOL-dRedeemedHarness-6-acceptance-ledger.md`, `2026-12-24-build-TOOL-dRedeemedHarness-5-acceptance-ledger.md` and 4 more under build/ |
+| deviation | `2026-12-25-build-TOOL-dRedeemedHarness-8-deviation-21.md`, `2026-12-25-build-TOOL-dRedeemedHarness-8-deviation-20.md` and 19 more under build/ |
+| widen | `2026-12-25-build-TOOL-dRedeemedHarness-8-widen-5.md`, `2026-12-25-build-TOOL-dRedeemedHarness-6-widen-4.md` and 3 more under build/ |
+| logs | `2026-12-25-build-TOOL-dRedeemedHarness-8-acceptance-ledger.md`, `2026-12-25-build-TOOL-dRedeemedHarness-6-acceptance-ledger.md` and 5 more under build/ |
 | card ref | `refs/gov/builds/dRedeemedHarness/card` |
 <!-- /gen:build-routes -->

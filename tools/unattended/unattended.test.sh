@@ -297,15 +297,16 @@ MT_KIT_DIR=$(resolve_kit_dir "$_rkd_py" memory-tree gen_build_index.py "$HERE") 
 MT_KIT="${MT_KIT_DIR##*/}"
 # THE RECORD DOOR'S WRITER (TOOL-dWellOiledMachine-58 §8 F7). Every coordination write the driver makes is
 # judged by `gov_record.py door` against its writer's session binding, so an arm's verb first binds its session
-# in the clone at the working directory to the fleet tag `fleet.toml` gives its user, through the binding store's
-# one writer. A user with no fleet row, or a session the arm leaves unset, binds nothing: the driver refuses it
-# before any write. WHAT IT DOES NOT CHECK: the arms outside the lease and offer fixtures, which bind nothing.
+# in the clone at the working directory to the fleet tag `fleet.toml` gives its user, or to the tag itself where
+# the arm's node is a `GOV_NODE` tag, through the binding store's one writer. A user with no fleet row, or a
+# session the arm leaves unset, binds nothing: the driver refuses it before any write. WHAT IT DOES NOT CHECK:
+# that an arm's session was bound at all, which shows as the driver's own `no-binding` in that arm's output.
 RT_BINDER=""
 _rt_rel=$(resolve_kit_dir "$_rkd_py" runtime session_binding.py "$HERE" 2>/dev/null) \
   && RT_BINDER="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/$_rt_rel/session_binding.py"
-write_writer_binding() { # session · user -> 0; that session bound in the clone at the working directory
+write_writer_binding() { # session · user or fleet tag -> 0; that session bound in the clone at the working directory
   local tag
-  case "$2" in daily-agent) tag=a ;; agent5) tag=b ;; *) return 0 ;; esac
+  case "$2" in daily-agent|a) tag=a ;; agent5|b) tag=b ;; *) return 0 ;; esac
   [ -z "$RT_BINDER" ] || [ -z "$1" ] || "$_rkd_py" "$RT_BINDER" set "$1" node "$tag" >/dev/null 2>&1 || :
 }
 GOVKIT_DIR=""   # a kit SOURCE only: absent at an adopter, where the dispatch arms announce their skip
@@ -742,6 +743,10 @@ export GOV_DEFAULT_BRANCH=main
 # pid is above anything a Linux box hands out and past any Windows box on this fleet.
 export CLAUDE_CODE_SESSION_ID=00000000-0000-4000-8000-000000000016
 export CLAUDE_PID=999999999
+# ...AND ITS NODE (TOOL-dRedeemedHarness-8): the record door wants the writer's fleet tag, and a runner's own user
+# has no `fleet.toml` row. `daily-agent` is tag `a`; an arm that means another user or node sets it on its call.
+export USERNAME=daily-agent
+unset GOV_NODE
 # THE AWAY SESSION (TOOL-dFurnishedOrders-16). The `owner-question` door reads who opened this session's newest turn,
 # and a transcript it cannot find attends, so every `--park --pick` below would be refused. The id is a UUID, the one
 # shape the run-log kit reads a session by, and its transcript holds one keepalive fire. Its project folder is no
@@ -19003,6 +19008,9 @@ seed_lease() { # slug · session · fleet tag · status · beat-utc (empty omits
 read_claim_ref() { git --git-dir="$ORIGIN" rev-parse -q --verify "refs/gov/leases/$1/build" 2>/dev/null || git --git-dir="$ORIGIN" rev-parse -q --verify "refs/gov/runs/$1" 2>/dev/null; }
 read_claim_field() { local r="refs/gov/leases/$1/build"; git --git-dir="$ORIGIN" rev-parse -q --verify "$r" >/dev/null 2>&1 || r="refs/gov/runs/$1"; git --git-dir="$ORIGIN" log -1 --format=%B "$r" -- 2>/dev/null | sed -n "s/^$2: //p"; }
 arm_claim_fixture() { reset_tree; mutate .unattended.conf 's/^RUN_CLAIMS="off"$/RUN_CLAIMS="on"/'; fixture; remove_claim_refs; rm -f "$GH_BIN/git"; }
+# EVERY SESSION THAT WRITES A COORDINATION REF FROM THIS CLONE, bound once (TOOL-dRedeemedHarness-8): a binding sits
+# under the git directory, so `reset_tree` leaves it. A session not listed here is refused `no-binding`, by name.
+for gh_sid in "$CLAUDE_CODE_SESSION_ID" s1 s2 s3 s-new s-other s-child T t1 t2 t3 t4 u2 u3; do write_writer_binding "$gh_sid" daily-agent; done
 build_claim_held() { arm_claim_fixture; run --preflight tRun --keepalive-id k1 >/dev/null; git add -A >/dev/null && git commit -q -m build_claim_held --no-verify; }
 GH_STOP="$(git rev-parse --git-dir)/unattended/stop.tRun.log"
 GH_LOG="$(cd "$(git rev-parse --git-common-dir)" && pwd)/unattended/landed.tRun.log"
@@ -19651,7 +19659,7 @@ sed -e 's/if ((x\[2\] in last) && last\[x\[2\]\] == k)/if ((x[2] SUBSEP k) in la
 fd_out=$( (
   GOVFEED_DIR=$fd_feed; F="$fd_feed/gov-feed.log"
   run_fd_git() { local o=$1; shift; git "$@" >"$o" 2>/dev/null; }
-  GOVREF_RUNNER=run_fd_git; GOVREF_REMOTE=origin; GOVREF_GITDIR=""
+  GOVREF_RUNNER=run_fd_git; GOVREF_REMOTE=origin; GOVREF_GITDIR=""; GOVREF_DOOR=(true)   # the stub door: these arms grade the feed
   c1=$(build_gov_commit "" f1); write_gov_ref refs/gov/runs/tFeed "" "$c1"
   c2=$(build_gov_commit "$c1" f2); write_gov_ref refs/gov/runs/tFeed "$c1" "$c2"
   echo "ac1.lines=$(grep -c . "$F")"
@@ -20040,13 +20048,15 @@ fi
 
 # ==================================================================================================
 # TOOL-aGraftedHelix-11 — A CLAIM WRITE COPIES ITS IDENTITY FROM THE LEASE RECORD. AC2: `--dispatch`
-# under another session id, as a Workflow child's is, pushes nothing while the beat is young and, with
-# the beat due, renews the claim under the LEASE's session. AC4: `--preflight` hands its claim write
-# and `write_lease` one stamp, so the claim's `lease-utc` is the record's byte for byte and the
-# holder's next `--resume` pushes nothing. A git shim holds the claim push past a second boundary, so
-# a take site whose `write_lease` reads its own clock differs every time rather than by chance. RED
-# against a driver whose claim write reads the session from the environment, and against one whose
-# `--preflight` hands `write_lease` no stamp. It reuses the claim block's gh_ helpers.
+# under another session id, as a Workflow child's is, pushes nothing while the beat is young. With the
+# beat due, the record door compares the claim with its writer alone (TOOL-dWellOiledMachine-58 F9), so
+# the child's renewal is refused `cross-session`, the claim stays as it was, and the dispatch goes on:
+# the holder renews its own. AC4: `--preflight` hands its claim write and `write_lease` one stamp, so
+# the claim's `lease-utc` is the record's byte for byte and the holder's next `--resume` pushes
+# nothing. A git shim holds the claim push past a second boundary, so a take site whose `write_lease`
+# reads its own clock differs every time rather than by chance. RED against a driver whose claim write
+# reads the session from the environment, and against one whose `--preflight` hands `write_lease` no
+# stamp. It reuses the claim block's gh_ helpers.
 # ==================================================================================================
 GI_BIN=$(mktemp -d); GI_GIT=$(command -v git)
 # ---- AC2
@@ -20064,7 +20074,8 @@ seed_claim tRun 00000000-0000-4000-8000-000000000016 k1 live "$(derive_claim_ago
 gi_sha=$(read_claim_ref tRun)
 out=$(CLAUDE_CODE_SESSION_ID=s-child run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh); rc=$?
 same "GH11 AC2 a child's dispatch with the beat due exits 0" "$rc" "0"
-n=$((n+1)); [ "$(read_claim_ref tRun)" != "$gi_sha" ] || { echo "FAIL GH11 AC2 a due beat was not renewed"; st=1; }
+hit  "$out" "unattended: claim not written — tRun · door — refused · refs/gov/leases/tRun/build · cross-session"
+same "GH11 AC2 ...and the door leaves the due claim where it was" "$(read_claim_ref tRun)" "$gi_sha"
 same "GH11 AC2 ...under the lease's session, never the child's" "$(read_claim_field tRun session)" "$(sed -n 's/^session: //p' memory/builds/tRun/RUN.md)"
 # ---- AC4
 arm_claim_fixture
@@ -20799,7 +20810,8 @@ remove_claim_refs; reset_tree
 LF=$(mktemp -d); LF_GIT=$(command -v git)
 write_lease_fixture() { # -> LF/origin.git and LF/c1, RUN_CLAIMS on, the base pushed and the tracking HEAD set
   rm -rf "$LF/origin.git" "$LF/c1"
-  git init -q --bare -b main "$LF/origin.git"
+  git init -q --bare -b main "$LF/origin.git" && git --git-dir="$LF/origin.git" config user.email t@t.test \
+    && git --git-dir="$LF/origin.git" config user.name t   # `seed_lease_at` commits in it, and a runner has no global identity
   git init -q -b main "$LF/c1" && git -C "$LF/c1" config user.email t@t.test && git -C "$LF/c1" config user.name t \
     && git -C "$LF/c1" config core.autocrlf false
   ( cd "$LF/c1" && mkconf && sed -i 's/^RUN_CLAIMS="off"$/RUN_CLAIMS="on"/' .unattended.conf \
@@ -20965,18 +20977,18 @@ same "DPR1 ...and none of them wrote" "$(git --git-dir="$LF/origin.git" for-each
 # ---- to build:tFix on the origin, read by the driver's own `read_mailbox` (KICK-dKeptSession-5 S6), and
 # ---- closed by tFix's `ack`; it carries no deadline, so `check_mail_deadline` (KICK-dKeptSession-24)
 # ---- keeps it open until then.
-la_q=$(seed_mail_at "$LF/origin.git" refs/gov/mail/fy/b/t1 fy a00000000001 build:tFix question none)
+la_q=$(seed_mail_at "$LF/origin.git" refs/gov/mail/tFy/b/t1 tFy a00000000001 build:tFix question none)
 la_got=$(
   run_lease_arm renew build tFix --witness "$la_q" >/dev/null; printf '%s %s;' "$(read_lease_field tFix/build renews)" "$(read_lease_field tFix/build witness)"
   run_lease_arm renew build tFix --witness "$la_q" >/dev/null; printf '%s %s;' "$(read_lease_field tFix/build renews)" "$(read_lease_field tFix/build witness)"
-  seed_mail_at "$LF/origin.git" refs/gov/mail/tFix/a/s1 tFix b00000000001 build:fy ack a00000000001 >/dev/null
+  seed_mail_at "$LF/origin.git" refs/gov/mail/tFix/a/s1 tFix b00000000001 build:tFy ack a00000000001 >/dev/null
   run_lease_arm renew build tFix --witness "$la_q" >/dev/null; printf '%s %s %s;' "$?" "$(read_lease_field tFix/build renews)" "$(read_lease_field tFix/build witness)"
   run_lease_arm renew build tFix --witness 0123456789012345678901234567890123456789 >/dev/null; printf '%s' "$?" )
 same "DPR1 AC11 an open question renews twice, an acknowledged one renews nothing, an absent sha exits 2" "$la_got" \
   "yes $la_q;yes $la_q;0 no $la_q;2"
-la_q=$(seed_mail_at "$LF/origin.git" refs/gov/mail/fy/b/t2 fy a00000000002 build:tFix question none)
+la_q=$(seed_mail_at "$LF/origin.git" refs/gov/mail/tFy/b/t2 tFy a00000000002 build:tFix question none)
 la_got=$( ( cd "$LF/c1" && set +u && . "$SCRIPT" && load_driver_conf >/dev/null 2>&1 && check_lease_witness tFix "$la_q"; printf ' %s;' "$?" ) 2>/dev/null
-  seed_mail_at "$LF/origin.git" refs/gov/mail/tFix/a/s2 tFix b00000000002 build:fy ack a00000000002 >/dev/null
+  seed_mail_at "$LF/origin.git" refs/gov/mail/tFix/a/s2 tFix b00000000002 build:tFy ack a00000000002 >/dev/null
   run_lease_arm renew build tFix --witness "$la_q" >/dev/null; printf '%s %s' "$?" "$(read_lease_field tFix/build renews)" )
 same "DPR1 AC12 the probe reads question, and the renewal after the question closed writes renews: no" "$la_got" "question 0;0 no"
 # ---- TOOL-dPlacedRequest-25: A WRITE THAT OPENS A TENURE RENEWS. AC1: a take-over with no witness of a
@@ -21633,7 +21645,7 @@ same "DPR23 the scratch copy carries its one staged line" \
   "$(grep -c '^    read_claims quiet || { read_lease_policy leases.offline' "$sr_copy/warn.sh")" "1"
 run_strict_preflight() { # [driver] -> the preflight's output over the renamed-away origin, `rc=<exit>` its last line
   mv "$LF/origin.git" "$LF/away.git"
-  ( cd "$LF/c1" && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 bash "${1:-$SCRIPT}" --preflight tOff --keepalive-id k1 2>&1
+  ( cd "$LF/c1" && write_writer_binding s1 daily-agent && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 bash "${1:-$SCRIPT}" --preflight tOff --keepalive-id k1 2>&1
     echo "rc=$?" )
   mv "$LF/away.git" "$LF/origin.git"
 }
@@ -22248,38 +22260,39 @@ if in_shard 8; then
 # ==================================================================================================
 # KICK-dKeptSession-28 — WHO A MAILBOX MESSAGE IS FOR. One subshell sources the tracked driver, so
 # `check_fleet_tag` reads the playbook kit's tracked `fleet.toml`, and prints one line per criterion:
-# `check_mail_recipient` returns 0 on build:fx, unit:KICK-fx-3, node:a and project (AC1); 2 with one
-# `mail — refused · recipient` line on stderr on build:, unit:fx, unit:KICK-fx-x, the leading-digit
+# `check_mail_recipient` returns 0 on build:tFx, unit:KICK-tFx-3, node:a and project (AC1); 2 with one
+# `mail — refused · recipient` line on stderr on build:, unit:tFx, unit:KICK-tFx-x, the leading-digit
 # slug of unit:KICK-3x-3, everyone, Project and the empty text (AC1); 2 on node:z with one line naming
-# fleet.toml, and 0 on node:b (AC2); and, `check_fleet_tag` redefined last to count its calls and
-# answer an unread registry, 2 on node:a carrying that cause and 0 on build:fx, one call counted
-# (AC3). `check_mail_addressed` reads build:fx's unit as the build's and nothing else across the
-# build, node and project readers (AC4). RED, observed at the close, is the base driver, which has
-# no recipient checker. WHAT THIS BLOCK DOES NOT DRIVE: the mailbox post and reader that call these,
+# fleet.toml, and 0 on node:b (AC2); and, `check_fleet_tag` redefined last to count its calls and answer
+# an unread registry, 2 on node:a carrying that cause and 0 on build:tFx, one call counted (AC3).
+
+# `check_mail_addressed` reads build:tFx's unit as the build's and nothing else across the build, node
+# and project readers (AC4). RED, observed at the close, is the base driver, which has no recipient
+# checker. WHAT THIS BLOCK DOES NOT DRIVE: the mailbox post and reader that call these,
 # KICK-dKeptSession-5's.
 # ==================================================================================================
 mr_n=$(mktemp)
 mr_out=$( set +u; . "$SCRIPT" >/dev/null 2>&1
-  for mr_r in build:fx unit:KICK-fx-3 node:a project; do check_mail_recipient "$mr_r" 2>/dev/null; printf '%s ' "$?"; done; echo
-  for mr_r in build: unit:fx unit:KICK-fx-x unit:KICK-3x-3 everyone Project ""; do
+  for mr_r in build:tFx unit:KICK-tFx-3 node:a project; do check_mail_recipient "$mr_r" 2>/dev/null; printf '%s ' "$?"; done; echo
+  for mr_r in build: unit:tFx unit:KICK-tFx-x unit:KICK-3x-3 everyone Project ""; do
     mr_e=$(check_mail_recipient "$mr_r" 2>&1 >/dev/null); mr_c=$?
     printf '%s %s;' "$mr_c" "$(printf '%s\n' "$mr_e" | grep -c '^mail — refused · recipient ')"
   done; echo
   mr_e=$(check_mail_recipient node:z 2>&1 >/dev/null); mr_c=$?
   printf '%s %s %s;' "$mr_c" "$(printf '%s\n' "$mr_e" | grep -c .)" "$(printf '%s\n' "$mr_e" | grep -c '^mail — refused · recipient node:z: .*fleet\.toml')"
   check_mail_recipient node:b 2>/dev/null; echo "$?"
-  for mr_w in build:fx node:a project; do
-    for mr_r in build:fx unit:KICK-fx-3 build:fy unit:KICK-fy-3 node:a project; do check_mail_addressed "$mr_r" "$mr_w"; printf '%s' "$?"; done; printf ' '
+  for mr_w in build:tFx node:a project; do
+    for mr_r in build:tFx unit:KICK-tFx-3 build:tFy unit:KICK-tFy-3 node:a project; do check_mail_addressed "$mr_r" "$mr_w"; printf '%s' "$?"; done; printf ' '
   done; echo
   check_fleet_tag() { echo asked >>"$mr_n"; LEASE_WHY="fleet.toml could not be read: planted"; return 2; }
   mr_e=$(check_mail_recipient node:a 2>&1 >/dev/null); mr_c=$?
-  check_mail_recipient build:fx 2>/dev/null; printf '%s [%s] %s\n' "$mr_c" "$mr_e" "$?" )
-same "KDS28 AC1 build:fx, unit:KICK-fx-3, node:a and project each return 0" "$(sed -n 1p <<<"$mr_out")" "0 0 0 0 "
-same "KDS28 AC1 build:, unit:fx, unit:KICK-fx-x, unit:KICK-3x-3, everyone, Project and empty each return 2 with one refusal line" \
+  check_mail_recipient build:tFx 2>/dev/null; printf '%s [%s] %s\n' "$mr_c" "$mr_e" "$?" )
+same "KDS28 AC1 build:tFx, unit:KICK-tFx-3, node:a and project each return 0" "$(sed -n 1p <<<"$mr_out")" "0 0 0 0 "
+same "KDS28 AC1 build:, unit:tFx, unit:KICK-tFx-x, unit:KICK-3x-3, everyone, Project and empty each return 2 with one refusal line" \
   "$(sed -n 2p <<<"$mr_out")" "2 1;2 1;2 1;2 1;2 1;2 1;2 1;"
 same "KDS28 AC2 node:z returns 2 with one line naming fleet.toml, node:b 0" "$(sed -n 3p <<<"$mr_out")" "2 1 1;0"
-same "KDS28 AC4 build:fx reads its own unit, node:a and project only themselves" "$(sed -n 4p <<<"$mr_out")" "001111 111101 111110 "
-same "KDS28 AC3 an unread registry refuses node:a with its cause, build:fx asks nothing, one call counted" \
+same "KDS28 AC4 build:tFx reads its own unit, node:a and project only themselves" "$(sed -n 4p <<<"$mr_out")" "001111 111101 111110 "
+same "KDS28 AC3 an unread registry refuses node:a with its cause, build:tFx asks nothing, one call counted" \
   "$(sed -n 5p <<<"$mr_out") $(grep -c . "$mr_n")" "2 [mail — refused · recipient node:a: fleet.toml could not be read: planted] 0 1"
 rm -f "$mr_n"
 fi   # ---- region 8 continues below, past a seam of its own for the block above
@@ -22288,14 +22301,15 @@ if in_shard 8; then
 # ==================================================================================================
 # KICK-dKeptSession-22 — A MESSAGE'S ID IS WHAT IT SAYS, AND A RETRY IS REFUSED ACROSS THE BUILD'S
 # SESSION REFS. One subshell sources the tracked driver and prints one line per criterion:
-# `derive_problem_id` equal to the landed hand pipe over a body file, and `derive_gov_id --file` over
-# a missing file rc 1 (AC1); `derive_message_id` one 12-hex id under two sessions, and a new id for a
+# `derive_problem_id` equal to the landed hand pipe over a body file, and `derive_gov_id --file` over a
+# missing file rc 1 (AC1); `derive_message_id` one 12-hex id under two sessions, and a new id for a
 # change to each of its fields, the recipient and the content key KICK-dKeptSession-31 added included
-# (AC2); in a scratch repository whose cache ref
-# `refs/gov/remote/mail/fx/a/s1` holds a planted `gov-mail fx/<id>`, `check_mail_duplicate fx <id>`
-# rc 1 naming that ref (AC3), still so with session s2's ref holding another message, and rc 0 for an
-# id planted only under build fxy (AC4); and, in a fresh repository with no commit and no mail ref,
-# two acks' two ids each rc 0, the second rc 0 and the first rc 1 once the first is planted (AC5).
+# (AC2); in a scratch repository whose cache ref `refs/gov/remote/mail/tFx/a/s1` holds a planted
+# `gov-mail tFx/<id>`, `check_mail_duplicate tFx <id>` rc 1 naming that ref (AC3), still so with session
+# s2's ref holding another message, and rc 0 for an id planted only under build tFxy (AC4); and, in a
+# fresh repository with no commit and no mail ref, two acks' two ids each rc 0, the second rc 0 and the
+# first rc 1 once the first is planted (AC5).
+
 # RED, observed at the close, is the base driver, which has no message id. WHAT THIS BLOCK DOES NOT
 # DRIVE: the post that fetches, calls these and writes, KICK-dKeptSession-5's.
 # ==================================================================================================
@@ -22307,34 +22321,34 @@ md_out=$( set +u; . "$SCRIPT" >/dev/null 2>&1
   md_h=$({ printf 's1\0entry.claim\0push-main.sh\0'; cat body.txt; printf '\0'; } | git hash-object --stdin)
   derive_gov_id --file "$md_d/missing.txt" s1 >/dev/null; md_r=$?
   printf '%s %s\n' "$([ -n "$md_p" ] && [ "$md_p" = "${md_h:0:12}" ] && echo equal || echo "differ $md_p ${md_h:0:12}")" "$md_r"
-  md_i=$(CLAUDE_CODE_SESSION_ID=s1 derive_message_id fx 'item.design.exit@1#0a1b2c3d' 1 question I16 none none none)
-  md_j=$(CLAUDE_CODE_SESSION_ID=s2 derive_message_id fx 'item.design.exit@1#0a1b2c3d' 1 question I16 none none none)
+  md_i=$(CLAUDE_CODE_SESSION_ID=s1 derive_message_id tFx 'item.design.exit@1#0a1b2c3d' 1 question I16 none none none)
+  md_j=$(CLAUDE_CODE_SESSION_ID=s2 derive_message_id tFx 'item.design.exit@1#0a1b2c3d' 1 question I16 none none none)
   printf '%s ' "$([[ $md_i =~ ^[0-9a-f]{12}$ ]] && [ "$md_i" = "$md_j" ] && echo one || echo "two $md_i $md_j")"
   for md_k in 0 1 2 3 4 5 6 7; do
-    md_a=(fx 'item.design.exit@1#0a1b2c3d' 1 question I16 none none none); md_a[md_k]+=x
+    md_a=(tFx 'item.design.exit@1#0a1b2c3d' 1 question I16 none none none); md_a[md_k]+=x
     [ "$(derive_message_id "${md_a[@]}")" != "$md_i" ] && printf 'n' || printf 's'
   done; echo
   git init -q r && cd r || exit 1
-  git update-ref refs/gov/remote/mail/fx/a/s1 "$(build_mail_commit "gov-mail fx/$md_i")" 2>/dev/null
-  md_e=$(check_mail_duplicate fx "$md_i"); printf '%s %s\n' "$?" "${md_e//$md_i/<id>}"
-  git update-ref refs/gov/remote/mail/fx/a/s2 "$(build_mail_commit "gov-mail fx/000000000000")" 2>/dev/null
-  git update-ref refs/gov/remote/mail/fxy/a/s3 "$(build_mail_commit "gov-mail fxy/111111111111")" 2>/dev/null
-  md_e=$(check_mail_duplicate fx "$md_i"); printf '%s %s;' "$?" "${md_e//$md_i/<id>}"
-  check_mail_duplicate fx 111111111111 >/dev/null; echo "$?"
+  git update-ref refs/gov/remote/mail/tFx/a/s1 "$(build_mail_commit "gov-mail tFx/$md_i")" 2>/dev/null
+  md_e=$(check_mail_duplicate tFx "$md_i"); printf '%s %s\n' "$?" "${md_e//$md_i/<id>}"
+  git update-ref refs/gov/remote/mail/tFx/a/s2 "$(build_mail_commit "gov-mail tFx/000000000000")" 2>/dev/null
+  git update-ref refs/gov/remote/mail/tFxy/a/s3 "$(build_mail_commit "gov-mail tFxy/111111111111")" 2>/dev/null
+  md_e=$(check_mail_duplicate tFx "$md_i"); printf '%s %s;' "$?" "${md_e//$md_i/<id>}"
+  check_mail_duplicate tFx 111111111111 >/dev/null; echo "$?"
   cd "$md_d" && git init -q e && cd e || exit 1
-  md_i=$(derive_message_id fx 'item.x@1#00' 2 ack re q1 none none); md_j=$(derive_message_id fx 'item.x@1#00' 2 ack re q2 none none)
+  md_i=$(derive_message_id tFx 'item.x@1#00' 2 ack re q1 none none); md_j=$(derive_message_id tFx 'item.x@1#00' 2 ack re q2 none none)
   printf '%s ' "$([ "$md_i" != "$md_j" ] && echo two || echo one)"
-  check_mail_duplicate fx "$md_i" >/dev/null; printf '%s ' "$?"
-  check_mail_duplicate fx "$md_j" >/dev/null; printf '%s ' "$?"
-  git update-ref refs/gov/remote/mail/fx/a/s1 "$(build_mail_commit "gov-mail fx/$md_i")" 2>/dev/null
-  check_mail_duplicate fx "$md_j" >/dev/null; printf '%s ' "$?"
-  check_mail_duplicate fx "$md_i" >/dev/null; echo "$?" )
+  check_mail_duplicate tFx "$md_i" >/dev/null; printf '%s ' "$?"
+  check_mail_duplicate tFx "$md_j" >/dev/null; printf '%s ' "$?"
+  git update-ref refs/gov/remote/mail/tFx/a/s1 "$(build_mail_commit "gov-mail tFx/$md_i")" 2>/dev/null
+  check_mail_duplicate tFx "$md_j" >/dev/null; printf '%s ' "$?"
+  check_mail_duplicate tFx "$md_i" >/dev/null; echo "$?" )
 same "KDS22 AC1 the problem id equals the landed hand pipe, and a missing file is rc 1" "$(sed -n 1p <<<"$md_out")" "equal 1"
 same "KDS22 AC2 one id under two sessions, a new one for each of the eight fields, the recipient and the content key KDS31's" "$(sed -n 2p <<<"$md_out")" "one nnnnnnnn"
 same "KDS22 AC3 the id planted on s1's ref is refused naming that ref" \
-  "$(sed -n 3p <<<"$md_out")" "1 mail — duplicate <id> · refs/gov/remote/mail/fx/a/s1"
-same "KDS22 AC4 a retry from s2 is refused on s1's ref, and build fxy's ref is not fx's" \
-  "$(sed -n 4p <<<"$md_out")" "1 mail — duplicate <id> · refs/gov/remote/mail/fx/a/s1;0"
+  "$(sed -n 3p <<<"$md_out")" "1 mail — duplicate <id> · refs/gov/remote/mail/tFx/a/s1"
+same "KDS22 AC4 a retry from s2 is refused on s1's ref, and build tFxy's ref is not tFx's" \
+  "$(sed -n 4p <<<"$md_out")" "1 mail — duplicate <id> · refs/gov/remote/mail/tFx/a/s1;0"
 same "KDS22 AC5 two acks are two ids, each 0 over an empty cache, the second 0 once the first lands" \
   "$(sed -n 5p <<<"$md_out")" "two 0 0 0 1"
 rm -rf "$md_d"
@@ -22386,8 +22400,8 @@ if in_shard 8; then
 # driver, as the block above does, and prints one line per criterion: one `confirmed` notice of one
 # Design exit to `build:dA` and to `build:dB` carries two ids, and to `build:dA` under the content keys
 # `k1` and `k2` two more (AC1); the four pairs of those recipients and keys four distinct ids (AC2); in
-# a scratch repository whose cache ref `refs/gov/remote/mail/fx/a/s1` holds the `build:dA` notice as
-# `gov-mail fx/<a>`, `check_mail_duplicate fx <b>`, <b> the `build:dB` notice's id, rc 0 (AC3); and
+# a scratch repository whose cache ref `refs/gov/remote/mail/tFx/a/s1` holds the `build:dA` notice as
+# `gov-mail tFx/<a>`, `check_mail_duplicate tFx <b>`, <b> the `build:dB` notice's id, rc 0 (AC3); and
 # the `build:dA` notice derived again, unchanged, is <a> and refused rc 1 naming s1's ref (AC4).
 # RED, observed at the close, is a copy of the driver whose `derive_message_id` stops at `answers`,
 # unit 22's: its two recipients share one id, so AC1, AC2 and AC3 fail. WHAT THIS BLOCK DOES NOT DRIVE: the
@@ -22396,26 +22410,26 @@ if in_shard 8; then
 mn_d=$(mktemp -d)
 mn_out=$( set +u; . "$SCRIPT" >/dev/null 2>&1
   build_mail_commit() { git -c user.name=t -c user.email=t@t commit-tree "$(git hash-object -t tree -w --stdin </dev/null)" -m "$1" 2>/dev/null; }
-  mn_a=$(derive_message_id fx none none confirmed 'interfaces fx' none build:dA none)
-  mn_b=$(derive_message_id fx none none confirmed 'interfaces fx' none build:dB none)
-  mn_1=$(derive_message_id fx none none confirmed 'interfaces fx' none build:dA k1)
-  mn_2=$(derive_message_id fx none none confirmed 'interfaces fx' none build:dA k2)
+  mn_a=$(derive_message_id tFx none none confirmed 'interfaces tFx' none build:dA none)
+  mn_b=$(derive_message_id tFx none none confirmed 'interfaces tFx' none build:dB none)
+  mn_1=$(derive_message_id tFx none none confirmed 'interfaces tFx' none build:dA k1)
+  mn_2=$(derive_message_id tFx none none confirmed 'interfaces tFx' none build:dA k2)
   printf '%s %s\n' "$([[ $mn_a =~ ^[0-9a-f]{12}$ ]] && [[ $mn_b =~ ^[0-9a-f]{12}$ ]] && [ "$mn_a" != "$mn_b" ] && echo two || echo "one $mn_a $mn_b")" \
     "$([[ $mn_1 =~ ^[0-9a-f]{12}$ ]] && [ "$mn_1" != "$mn_2" ] && echo two || echo "one $mn_1 $mn_2")"
   for mn_t in build:dA build:dB; do
-    for mn_k in k1 k2; do derive_message_id fx none none confirmed 'interfaces fx' none "$mn_t" "$mn_k"; done
+    for mn_k in k1 k2; do derive_message_id tFx none none confirmed 'interfaces tFx' none "$mn_t" "$mn_k"; done
   done | sort -u | grep -c -E '^[0-9a-f]{12}$'
   cd "$mn_d" && git init -q r && cd r || exit 1
-  git update-ref refs/gov/remote/mail/fx/a/s1 "$(build_mail_commit "gov-mail fx/$mn_a")" 2>/dev/null
-  check_mail_duplicate fx "$mn_b" >/dev/null; echo "$?"
-  mn_r=$(derive_message_id fx none none confirmed 'interfaces fx' none build:dA none)
-  mn_e=$(check_mail_duplicate fx "$mn_r"); mn_c=$?
+  git update-ref refs/gov/remote/mail/tFx/a/s1 "$(build_mail_commit "gov-mail tFx/$mn_a")" 2>/dev/null
+  check_mail_duplicate tFx "$mn_b" >/dev/null; echo "$?"
+  mn_r=$(derive_message_id tFx none none confirmed 'interfaces tFx' none build:dA none)
+  mn_e=$(check_mail_duplicate tFx "$mn_r"); mn_c=$?
   printf '%s %s %s\n' "$([ "$mn_r" = "$mn_a" ] && echo same || echo "new $mn_r")" "$mn_c" "${mn_e//$mn_a/<a>}" )
 same "KDS31 AC1 two recipients of one notice are two ids, and one recipient's two content keys two more" "$(sed -n 1p <<<"$mn_out")" "two two"
 same "KDS31 AC2 the four pairs of two recipients and two content keys are four distinct ids" "$(sed -n 2p <<<"$mn_out")" "4"
 same "KDS31 AC3 the second dependent's notice is no duplicate of the first's" "$(sed -n 3p <<<"$mn_out")" "0"
 same "KDS31 AC4 the first notice retried unchanged is its own id, refused on s1's ref" \
-  "$(sed -n 4p <<<"$mn_out")" "same 1 mail — duplicate <a> · refs/gov/remote/mail/fx/a/s1"
+  "$(sed -n 4p <<<"$mn_out")" "same 1 mail — duplicate <a> · refs/gov/remote/mail/tFx/a/s1"
 rm -rf "$mn_d"
 fi   # ---- region 8 continues below, past a seam of its own for the block above
 if in_shard 8; then
@@ -22423,20 +22437,21 @@ if in_shard 8; then
 # ==================================================================================================
 # KICK-dKeptSession-5 — THE MAILBOX PER BUILD. A bare remote and two clones, RUN_CLAIMS on, clone A
 # under GOV_NODE=a and B under b, each post under its own CLAUDE_CODE_SESSION_ID, the loop kit the
-# tracked one beside this kit. AC1: A's session s1 posts twice from fx and s2 once, so s1's ref holds a
-# first-parent chain of two, the first parentless, s2's one, each subject `gov-mail fx/<id>`. AC2: a
+# tracked one beside this kit. AC1: A's session s1 posts twice from tFx and s2 once, so s1's ref holds a
+# first-parent chain of two, the first parentless, s2's one, each subject `gov-mail tFx/<id>`. AC2: a
 # `--kind chat` post exits 2 naming the closed set, the remote unmoved; the loop kit prints the twelve
 # kinds. AC3: `build_gov_message` refuses a 4097-byte body, a NUL and a value holding a newline, rc 2;
-# `--register`'s two records over a fixed input are the base driver's bytes, pinned here. AC4: B's
-# `fy` question to build:fx reads one open row in A's mailbox, `acked` after A's ack with its reply
-# the ack's id, and the ack reads `reply` in fy's. AC5: one id planted on two of fy's session refs,
-# their sightings planted a day apart and the earlier on the greater ref, prints once at the earlier
-# first-seen; the remote renamed away, the read prints `mail — local copy` and the cached rows, exit 0.
-# AC7: RUN_CLAIMS off, a post prints `mail — off`, exit 2, the remote unmoved. AC9: no session id
-# refuses the post, and the namespace is spelled off comment lines only by `derive_mail_ref` and the
-# two fetches. RED, observed at the close, is the base driver, which has no `--mail` verb.
-# WHAT THIS BLOCK DOES NOT DRIVE: the transition guard, the card line and the record kind, which the
-# loop kit's, the kickoff engine's and the record factory's plants hold.
+# `--register`'s two records over a fixed input are the base driver's bytes, pinned here. AC4: B's `tFy`
+# question to build:tFx reads one open row in A's mailbox, `acked` after A's ack with its reply the
+# ack's id, and the ack reads `reply` in tFy's.
+
+# AC5: one id planted on two of tFy's session refs, their sightings planted a day apart and the earlier
+# on the greater ref, prints once at the earlier first-seen; the remote renamed away, the read prints
+# `mail — local copy` and the cached rows, exit 0. AC7: RUN_CLAIMS off, a post prints `mail — off`, exit
+# 2, the remote unmoved. AC9: no session id refuses the post, and the namespace is spelled off comment
+# lines only by `derive_mail_ref` and the two fetches. RED, observed at the close, is the base driver,
+# which has no `--mail` verb. WHAT THIS BLOCK DOES NOT DRIVE: the transition guard, the card line and
+# the record kind, which the loop kit's, the kickoff engine's and the record factory's plants hold.
 # ==================================================================================================
 mb_d=$(mktemp -d)
 git init -q --bare -b main "$mb_d/o.git"
@@ -22449,21 +22464,21 @@ done
 ( cd "$mb_d/B" && git remote add origin "$mb_d/o.git" && git fetch -q origin && git reset -q --hard origin/main )
 printf 'a message body\n' > "$mb_d/body.txt"
 run_mail_arm() { # clone · session · args -> the driver's output and exit
-  local c=$1 s=$2; shift 2
-  ( cd "$mb_d/$c" && GOV_NODE=$(printf '%s' "$c" | tr AB ab) CLAUDE_CODE_SESSION_ID=$s GOV_RUNLOG=0 bash "$SCRIPT" --mail "$@" 2>&1 )
+  local c=$1 s=$2 g; g=$(printf '%s' "$c" | tr AB ab); shift 2
+  ( cd "$mb_d/$c" && write_writer_binding "$s" "$g" && GOV_NODE=$g CLAUDE_CODE_SESSION_ID=$s GOV_RUNLOG=0 bash "$SCRIPT" --mail "$@" 2>&1 )
 }
 read_mail_refs() { git --git-dir="${1:-$mb_d/o.git}" for-each-ref refs/gov | grep -c .; } # [bare remote, the mailbox fixture's]
 # ---- AC1
-run_mail_arm A s1 post fx --to build:fy --kind question --subject one --default no "$mb_d/body.txt" >/dev/null
-run_mail_arm A s1 post fx --to build:fy --kind question --subject two --default no "$mb_d/body.txt" >/dev/null
-run_mail_arm A s2 post fx --to build:fy --kind question --subject three --item 'item.plan.x@1#00' --pass 1 --default no "$mb_d/body.txt" >/dev/null
+run_mail_arm A s1 post tFx --to build:tFy --kind question --subject one --default no "$mb_d/body.txt" >/dev/null
+run_mail_arm A s1 post tFx --to build:tFy --kind question --subject two --default no "$mb_d/body.txt" >/dev/null
+run_mail_arm A s2 post tFx --to build:tFy --kind question --subject three --item 'item.plan.x@1#00' --pass 1 --default no "$mb_d/body.txt" >/dev/null
 same "KDS5 AC1 s1's ref holds a first-parent chain of two, the first parentless, and s2's ref one" \
-  "$(git --git-dir="$mb_d/o.git" rev-list --first-parent --count refs/gov/mail/fx/a/s1 2>&1) $(git --git-dir="$mb_d/o.git" rev-list --first-parent --count refs/gov/mail/fx/a/s2 2>&1) [$(git --git-dir="$mb_d/o.git" log --first-parent --format=%P refs/gov/mail/fx/a/s1 2>/dev/null | tail -n 1)]" "2 1 []"
-same "KDS5 AC1 each of the three commits' subject is gov-mail fx/<id>" \
-  "$(git --git-dir="$mb_d/o.git" log --format=%s refs/gov/mail/fx/a/s1 refs/gov/mail/fx/a/s2 2>/dev/null | grep -cE '^gov-mail fx/[0-9a-f]{12}$')" "3"
+  "$(git --git-dir="$mb_d/o.git" rev-list --first-parent --count refs/gov/mail/tFx/a/s1 2>&1) $(git --git-dir="$mb_d/o.git" rev-list --first-parent --count refs/gov/mail/tFx/a/s2 2>&1) [$(git --git-dir="$mb_d/o.git" log --first-parent --format=%P refs/gov/mail/tFx/a/s1 2>/dev/null | tail -n 1)]" "2 1 []"
+same "KDS5 AC1 each of the three commits' subject is gov-mail tFx/<id>" \
+  "$(git --git-dir="$mb_d/o.git" log --format=%s refs/gov/mail/tFx/a/s1 refs/gov/mail/tFx/a/s2 2>/dev/null | grep -cE '^gov-mail tFx/[0-9a-f]{12}$')" "3"
 # ---- AC2
 mb_n=$(read_mail_refs)
-mb_out=$(run_mail_arm A s1 post fx --to build:fy --kind chat --subject x --answers 000000000000 "$mb_d/body.txt"); mb_rc=$?
+mb_out=$(run_mail_arm A s1 post tFx --to build:tFy --kind chat --subject x --answers 000000000000 "$mb_d/body.txt"); mb_rc=$?
 same "KDS5 AC2 --kind chat exits 2 naming the closed set and the remote gains no ref" \
   "$mb_rc $(grep -c "^mail — not written · the kind 'chat' is none of the closed set: confirm-request " <<<"$mb_out") $(read_mail_refs)" "2 1 $mb_n"
 same "KDS5 AC2 the loop kit's --mail-kinds prints the twelve kinds" \
@@ -22479,55 +22494,55 @@ mb_out=$( cd "$mb_d/A" || exit 1; set +u; . "$SCRIPT" >/dev/null 2>&1; load_driv
   build_gov_message h "$mb_d/nul.txt" k v; printf '%s ' "$?"
   build_gov_message h "$mb_d/body.txt" k $'a\nb'; printf '%s\n' "$?" )
 same "KDS5 AC3 a 4097-byte body, a NUL and a value holding a newline each return 2" "$mb_out" "2 2 2"
-( cd "$mb_d/A" && CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 bash "$SCRIPT" --register decision fx item.plan.x fork-1 "$mb_d/reg.txt" >/dev/null 2>&1
+( cd "$mb_d/A" && CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 bash "$SCRIPT" --register decision tFx item.plan.x fork-1 "$mb_d/reg.txt" >/dev/null 2>&1
   CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 bash "$SCRIPT" --register problem "a subject" item.plan.x "$mb_d/reg.txt" >/dev/null 2>&1 )
-printf 'gov-decision fx/item%%2Eplan%%2Ex+fork-1\n\nbuild: fx\nitem: item.plan.x\nfork: fork-1\nsession: s1\n\nline one\n\nline three\n\n' > "$mb_d/want-decision.msg"
+printf 'gov-decision tFx/item%%2Eplan%%2Ex+fork-1\n\nbuild: tFx\nitem: item.plan.x\nfork: fork-1\nsession: s1\n\nline one\n\nline three\n\n' > "$mb_d/want-decision.msg"
 printf 'gov-problem a%%20subject/e55923a82521\n\nsubject: a subject\nitem: item.plan.x\nsession: s1\n\nline one\n\nline three\n\n' > "$mb_d/want-problem.msg"
-git --git-dir="$mb_d/o.git" log -1 --format=%B 'refs/gov/decisions/fx/item%2Eplan%2Ex+fork-1' -- > "$mb_d/reg-decision.msg" 2>/dev/null
+git --git-dir="$mb_d/o.git" log -1 --format=%B 'refs/gov/decisions/tFx/item%2Eplan%2Ex+fork-1' -- > "$mb_d/reg-decision.msg" 2>/dev/null
 git --git-dir="$mb_d/o.git" log -1 --format=%B 'refs/gov/problems/a%20subject/e55923a82521' -- > "$mb_d/reg-problem.msg" 2>/dev/null
 same "KDS5 AC3 --register's decision and problem records on the remote are the base driver's bytes" \
   "$(cmp -s "$mb_d/want-decision.msg" "$mb_d/reg-decision.msg" && echo equal) $(cmp -s "$mb_d/want-problem.msg" "$mb_d/reg-problem.msg" && echo equal)" "equal equal"
 # ---- AC4
-mb_q=$(run_mail_arm B t1 post fy --to build:fx --kind question --subject 'q to fx' --default no "$mb_d/body.txt" | sed -n 's/^mail — posted \([0-9a-f]*\) · .*/\1/p')
-mb_out=$(run_mail_arm A s1 read fx)
+mb_q=$(run_mail_arm B t1 post tFy --to build:tFx --kind question --subject 'q to tFx' --default no "$mb_d/body.txt" | sed -n 's/^mail — posted \([0-9a-f]*\) · .*/\1/p')
+mb_out=$(run_mail_arm A s1 read tFx)
 same "KDS5 AC4 B's question reads one open row in A's mailbox, its reply -" \
   "$(grep -c . <<<"$mb_out") $(cut -f1,2,4,11 <<<"$mb_out" | tr '\t' ' ')" "1 $mb_q question open -"
-mb_a=$(run_mail_arm A s1 ack fx "$(run_mail_arm A s1 read fx --open --ids)" | sed -n 's/^mail — posted \([0-9a-f]*\) · .*/\1/p')
+mb_a=$(run_mail_arm A s1 ack tFx "$(run_mail_arm A s1 read tFx --open --ids)" | sed -n 's/^mail — posted \([0-9a-f]*\) · .*/\1/p')
 same "KDS5 AC4 after A's ack the question reads acked, its reply the ack's id" \
-  "$(run_mail_arm A s1 read fx | awk -F'\t' -v q="$mb_q" '$1 == q { print $4, $11 }')" "acked $mb_a"
-same "KDS5 AC4 the ack, addressed to build:fy, reads reply in fy's mailbox" \
-  "$(run_mail_arm B t1 read fy | awk -F'\t' -v a="$mb_a" '$1 == a { print $2, $3, $4, $11 }')" "ack build:fy reply -"
+  "$(run_mail_arm A s1 read tFx | awk -F'\t' -v q="$mb_q" '$1 == q { print $4, $11 }')" "acked $mb_a"
+same "KDS5 AC4 the ack, addressed to build:tFy, reads reply in tFy's mailbox" \
+  "$(run_mail_arm B t1 read tFy | awk -F'\t' -v a="$mb_a" '$1 == a { print $2, $3, $4, $11 }')" "ack build:tFy reply -"
 # ---- AC5
-mb_t8=$(seed_mail_at "$mb_d/o.git" refs/gov/mail/fy/b/t8 fy dddddddddddd build:fx question none)
-mb_t9=$(seed_mail_at "$mb_d/o.git" refs/gov/mail/fy/b/t9 fy dddddddddddd build:fx question none)
-add_claim_sighting "$mb_d/A" refs/gov/mail/fy/b/t9 "$(git --git-dir="$mb_d/o.git" rev-parse "$mb_t9^{tree}")" "$mb_t9" 2026-01-01T00:00:00Z
-add_claim_sighting "$mb_d/A" refs/gov/mail/fy/b/t8 "$(git --git-dir="$mb_d/o.git" rev-parse "$mb_t8^{tree}")" "$mb_t8" 2026-01-02T00:00:00Z
-same "KDS5 AC5 one id on two of fy's session refs prints once, at the earlier first-seen and its ref" \
-  "$(run_mail_arm A s1 read fx | awk -F'\t' '$1 == "dddddddddddd" { n++; r = $5 " " $9 } END { print n + 0, r }')" \
-  "1 2026-01-01T00:00:00Z refs/gov/mail/fy/b/t9"
+mb_t8=$(seed_mail_at "$mb_d/o.git" refs/gov/mail/tFy/b/t8 tFy dddddddddddd build:tFx question none)
+mb_t9=$(seed_mail_at "$mb_d/o.git" refs/gov/mail/tFy/b/t9 tFy dddddddddddd build:tFx question none)
+add_claim_sighting "$mb_d/A" refs/gov/mail/tFy/b/t9 "$(git --git-dir="$mb_d/o.git" rev-parse "$mb_t9^{tree}")" "$mb_t9" 2026-01-01T00:00:00Z
+add_claim_sighting "$mb_d/A" refs/gov/mail/tFy/b/t8 "$(git --git-dir="$mb_d/o.git" rev-parse "$mb_t8^{tree}")" "$mb_t8" 2026-01-02T00:00:00Z
+same "KDS5 AC5 one id on two of tFy's session refs prints once, at the earlier first-seen and its ref" \
+  "$(run_mail_arm A s1 read tFx | awk -F'\t' '$1 == "dddddddddddd" { n++; r = $5 " " $9 } END { print n + 0, r }')" \
+  "1 2026-01-01T00:00:00Z refs/gov/mail/tFy/b/t9"
 mv "$mb_d/o.git" "$mb_d/o.gone"
-mb_out=$(run_mail_arm A s1 read fx); mb_rc=$?
+mb_out=$(run_mail_arm A s1 read tFx); mb_rc=$?
 mv "$mb_d/o.gone" "$mb_d/o.git"
 same "KDS5 AC5 the remote unreachable, the read prints mail — local copy and the cached rows, exit 0" \
   "$mb_rc $(grep -c '^mail — local copy: ' <<<"$mb_out") $(awk -F'\t' -v q="$mb_q" '$1 == q { print $4 }' <<<"$mb_out")" "0 1 acked"
 # ---- AC7 and AC9
 sed -i 's/^RUN_CLAIMS="on"$/RUN_CLAIMS="off"/' "$mb_d/A/.unattended.conf"
 mb_n=$(read_mail_refs)
-mb_out=$(run_mail_arm A s1 post fx --to build:fy --kind question --subject off "$mb_d/body.txt"); mb_rc=$?
+mb_out=$(run_mail_arm A s1 post tFx --to build:tFy --kind question --subject off "$mb_d/body.txt"); mb_rc=$?
 same "KDS5 AC7 RUN_CLAIMS off: the post prints mail — off, exits 2, and the remote gains no ref" "$mb_rc [$mb_out] $(read_mail_refs)" "2 [mail — off] $mb_n"
 sed -i 's/^RUN_CLAIMS="off"$/RUN_CLAIMS="on"/' "$mb_d/A/.unattended.conf"
-mb_out=$( cd "$mb_d/A" && GOV_NODE=a GOV_RUNLOG=0 env -u CLAUDE_CODE_SESSION_ID bash "$SCRIPT" --mail post fx --to build:fy --kind question --subject z "$mb_d/body.txt" 2>&1 ); mb_rc=$?
+mb_out=$( cd "$mb_d/A" && GOV_NODE=a GOV_RUNLOG=0 env -u CLAUDE_CODE_SESSION_ID bash "$SCRIPT" --mail post tFx --to build:tFy --kind question --subject z "$mb_d/body.txt" 2>&1 ); mb_rc=$?
 same "KDS5 AC9 with no session id the post prints mail — not written: no session id, exit 2" "$mb_rc [$mb_out]" "2 [mail — not written: no session id]"
 same "KDS5 AC9 the namespace is spelled off comment lines by derive_mail_ref's line and the two fetch refspecs alone" \
   "$(grep -n 'refs/gov/mail/' "$SCRIPT" | grep -v '^[0-9]*:[[:space:]]*#' | awk '{ if (/MAIL_REF="refs\/gov\/mail\//) d++; else if (/"\+refs\/gov\/mail\//) f++; else o++ } END { print d + 0, f + 0, o + 0 }')" "1 2 0"
-# ---- KICK-dKeptSession-64 AC1 AC3 (S1 to S3) - THE ACK BATCH'S ORDER AND EXITS. fy, from B, posts a,
-# ---- c and e to build:fx, and A acks from session s3 through a scratch copy of the driver whose
-# ---- `check_mail_duplicate` prints `DUPCHECK <id>` on stderr. AC1: the first `--mail ack fx a`
+# ---- KICK-dKeptSession-64 AC1 AC3 (S1 to S3) - THE ACK BATCH'S ORDER AND EXITS. tFy, from B, posts a,
+# ---- c and e to build:tFx, and A acks from session s3 through a scratch copy of the driver whose
+# ---- `check_mail_duplicate` prints `DUPCHECK <id>` on stderr. AC1: the first `--mail ack tFx a`
 # ---- prints one DUPCHECK line, the copy's liveness; the second prints `mail — already acked a` and
-# ---- no DUPCHECK line, exits 0, and s3's ref tip is where the first put it. AC3: `--mail ack fx a c`
-# ---- exits 0 and lands one commit, fy's mailbox reading one ack of each; `--mail ack fx a a` exits 0,
-# ---- the tip unmoved. S2: e's ack id planted on a message of fx's that is no ack, so e reads open
-# ---- while the post's duplicate check answers rc 1, and `--mail ack fx e` prints `mail — duplicate`
+# ---- no DUPCHECK line, exits 0, and s3's ref tip is where the first put it. AC3: `--mail ack tFx a c`
+# ---- exits 0 and lands one commit, tFy's mailbox reading one ack of each; `--mail ack tFx a a` exits 0,
+# ---- the tip unmoved. S2: e's ack id planted on a message of tFx's that is no ack, so e reads open
+# ---- while the post's duplicate check answers rc 1, and `--mail ack tFx e` prints `mail — duplicate`
 # ---- and exits 2. RED, observed at the close: a scratch driver running `check_mail_duplicate` before
 # ---- the state read, under which the second ack of a exits 2 with `mail — duplicate`. WHAT THIS
 # ---- DOES NOT DRIVE: a lost write's exit 1, the post's own branch.
@@ -22537,75 +22552,79 @@ kd64_src=${kd64_src/"$kd64_cut"/"KIT_DIR=\"$HERE\""}
 kd64_cut='check_mail_duplicate() {'
 printf '%s\n' "${kd64_src/"$kd64_cut"/"$kd64_cut echo \"DUPCHECK \${2:-}\" >&2;"}" > "$mb_d/kd64-dupcheck.sh"
 kd64_pid='s/^mail — posted \([0-9a-f]*\) · .*/\1/p'
-kd64_a=$(run_mail_arm B t2 post fy --to build:fx --kind question --subject 'q a' --default no "$mb_d/body.txt" | sed -n "$kd64_pid")
-kd64_c=$(run_mail_arm B t2 post fy --to build:fx --kind question --subject 'q c' --default no "$mb_d/body.txt" | sed -n "$kd64_pid")
-kd64_e=$(run_mail_arm B t2 post fy --to build:fx --kind question --subject 'q e' --default no "$mb_d/body.txt" | sed -n "$kd64_pid")
-kd64_r=refs/gov/mail/fx/a/s3
-kd64_out=$(SCRIPT="$mb_d/kd64-dupcheck.sh" run_mail_arm A s3 ack fx "${kd64_a:-unposted}"); kd64_rc=$?
+kd64_a=$(run_mail_arm B t2 post tFy --to build:tFx --kind question --subject 'q a' --default no "$mb_d/body.txt" | sed -n "$kd64_pid")
+kd64_c=$(run_mail_arm B t2 post tFy --to build:tFx --kind question --subject 'q c' --default no "$mb_d/body.txt" | sed -n "$kd64_pid")
+kd64_e=$(run_mail_arm B t2 post tFy --to build:tFx --kind question --subject 'q e' --default no "$mb_d/body.txt" | sed -n "$kd64_pid")
+kd64_r=refs/gov/mail/tFx/a/s3
+kd64_out=$(SCRIPT="$mb_d/kd64-dupcheck.sh" run_mail_arm A s3 ack tFx "${kd64_a:-unposted}"); kd64_rc=$?
 kd64_t0=$(git --git-dir="$mb_d/o.git" rev-parse --verify -q "$kd64_r")
-same "KDS64 AC1 the scratch driver's first --mail ack fx a posts, exit 0, printing one DUPCHECK line, its liveness" \
+same "KDS64 AC1 the scratch driver's first --mail ack tFx a posts, exit 0, printing one DUPCHECK line, its liveness" \
   "$kd64_rc $(grep -c '^mail — posted ' <<<"$kd64_out") $(grep -c '^DUPCHECK ' <<<"$kd64_out")" "0 1 1"
-kd64_out=$(SCRIPT="$mb_d/kd64-dupcheck.sh" run_mail_arm A s3 ack fx "${kd64_a:-unposted}"); kd64_rc=$?
-same "KDS64 AC1 a second --mail ack fx a prints mail — already acked a and no DUPCHECK line, exits 0, the tip unmoved" \
+kd64_out=$(SCRIPT="$mb_d/kd64-dupcheck.sh" run_mail_arm A s3 ack tFx "${kd64_a:-unposted}"); kd64_rc=$?
+same "KDS64 AC1 a second --mail ack tFx a prints mail — already acked a and no DUPCHECK line, exits 0, the tip unmoved" \
   "$kd64_rc [$kd64_out] $(git --git-dir="$mb_d/o.git" rev-parse --verify -q "$kd64_r")" "0 [mail — already acked ${kd64_a:-unposted}] $kd64_t0"
-kd64_out=$(SCRIPT="$mb_d/kd64-dupcheck.sh" run_mail_arm A s3 ack fx "${kd64_a:-unposted}" "${kd64_c:-unposted}"); kd64_rc=$?
+kd64_out=$(SCRIPT="$mb_d/kd64-dupcheck.sh" run_mail_arm A s3 ack tFx "${kd64_a:-unposted}" "${kd64_c:-unposted}"); kd64_rc=$?
 kd64_t1=$(git --git-dir="$mb_d/o.git" rev-parse --verify -q "$kd64_r")
-same "KDS64 AC3 --mail ack fx a c, a acked, exits 0 naming a already acked, and lands one commit" \
+same "KDS64 AC3 --mail ack tFx a c, a acked, exits 0 naming a already acked, and lands one commit" \
   "$kd64_rc $(grep -c "^mail — already acked ${kd64_a:-unposted}$" <<<"$kd64_out") $(git --git-dir="$mb_d/o.git" rev-list --count "$kd64_t0..$kd64_t1" 2>&1)" "0 1 1"
-same "KDS64 AC3 ...and fy's mailbox reads one ack of a and one of c" \
-  "$(run_mail_arm B t2 read fy | awk -F'\t' -v a="${kd64_a:-unposted}" -v c="${kd64_c:-unposted}" '$2 == "ack" && $8 == a { na++ } $2 == "ack" && $8 == c { nc++ } END { print na + 0, nc + 0 }')" "1 1"
-kd64_out=$(SCRIPT="$mb_d/kd64-dupcheck.sh" run_mail_arm A s3 ack fx "${kd64_a:-unposted}" "${kd64_a:-unposted}"); kd64_rc=$?
-same "KDS64 AC3 --mail ack fx a a exits 0, the tip unmoved" "$kd64_rc $(git --git-dir="$mb_d/o.git" rev-parse --verify -q "$kd64_r")" "0 $kd64_t1"
-kd64_id=$( set +u; . "$SCRIPT" >/dev/null 2>&1; derive_message_id fx none none ack 'q e' "${kd64_e:-unposted}" build:fy none )
-seed_mail_at "$mb_d/o.git" refs/gov/mail/fx/b/t9 fx "${kd64_id:-underived}" build:fy landed none >/dev/null
-kd64_out=$(run_mail_arm A s3 ack fx "${kd64_e:-unposted}"); kd64_rc=$?
-same "KDS64 S2 e's ack id planted on a landed message, --mail ack fx e prints mail — duplicate and exits 2, the tip unmoved" \
-  "$kd64_rc $(grep -c "^mail — duplicate ${kd64_id:-underived} · refs/gov/remote/mail/fx/b/t9$" <<<"$kd64_out") $(git --git-dir="$mb_d/o.git" rev-parse --verify -q "$kd64_r")" \
+same "KDS64 AC3 ...and tFy's mailbox reads one ack of a and one of c" \
+  "$(run_mail_arm B t2 read tFy | awk -F'\t' -v a="${kd64_a:-unposted}" -v c="${kd64_c:-unposted}" '$2 == "ack" && $8 == a { na++ } $2 == "ack" && $8 == c { nc++ } END { print na + 0, nc + 0 }')" "1 1"
+kd64_out=$(SCRIPT="$mb_d/kd64-dupcheck.sh" run_mail_arm A s3 ack tFx "${kd64_a:-unposted}" "${kd64_a:-unposted}"); kd64_rc=$?
+same "KDS64 AC3 --mail ack tFx a a exits 0, the tip unmoved" "$kd64_rc $(git --git-dir="$mb_d/o.git" rev-parse --verify -q "$kd64_r")" "0 $kd64_t1"
+kd64_id=$( set +u; . "$SCRIPT" >/dev/null 2>&1; derive_message_id tFx none none ack 'q e' "${kd64_e:-unposted}" build:tFy none )
+seed_mail_at "$mb_d/o.git" refs/gov/mail/tFx/b/t9 tFx "${kd64_id:-underived}" build:tFy landed none >/dev/null
+kd64_out=$(run_mail_arm A s3 ack tFx "${kd64_e:-unposted}"); kd64_rc=$?
+same "KDS64 S2 e's ack id planted on a landed message, --mail ack tFx e prints mail — duplicate and exits 2, the tip unmoved" \
+  "$kd64_rc $(grep -c "^mail — duplicate ${kd64_id:-underived} · refs/gov/remote/mail/tFx/b/t9$" <<<"$kd64_out") $(git --git-dir="$mb_d/o.git" rev-parse --verify -q "$kd64_r")" \
   "2 1 $kd64_t1"
 # ---- KICK-dKeptSession-65 AC1 AC2 (S1, S3, S12) - THE SKIP READS THE ACKS <slug> SENT, AFTER A STRICT
-# ---- FETCH. fy, from B, posts g, h and i to build:fx. AC1: A's session s4 answers g by `--mail answer`
-# ---- and then acks it, so g's row reads `answered` with fx's ack of it beside it; through a scratch
-# ---- driver whose `check_mail_duplicate` prints `DUPCHECK <id>` and whose `read_mailbox` prints FETCH
-# ---- on stderr at its fetch, `--mail ack fx g` prints FETCH and `mail — already acked g` and no
-# ---- DUPCHECK line, exits 0, s4's tip unmoved, and `--mail ack fx g h` names g already acked, reaches
-# ---- no `DUPCHECK g` and lands one commit. AC2: B's session t5 acks i as fx and pushes; A, which has
-# ---- not fetched since, runs `--mail ack fx i` through the same copy, its first line FETCH, then
-# ---- `mail — already acked i` and no DUPCHECK line, exit 0, the tip unmoved; with origin's URL
-# ---- pointed at an absent directory the same call prints `mail — not read · the remote did not
-# ---- answer`, exits 2, the tip unmoved. RED, observed at the close: a scratch driver whose skip reads
-# ---- the state column and whose first read is `soft`, under which the second ack of g exits 2 with
-# ---- `mail — duplicate` and the unreachable remote prints `mail — not written`. WHAT THIS DOES NOT
-# ---- DRIVE: a `local sent` read returning 2, which only a cache git cannot log reaches.
+# ---- FETCH. tFy, from B, posts g, h and i to build:tFx. AC1: A's session s4 answers g by `--mail
+# ---- answer` and then acks it, so g's row reads `answered` with tFx's ack of it beside it; through a
+# ---- scratch driver whose `check_mail_duplicate` prints `DUPCHECK <id>` and whose `read_mailbox`
+# ---- prints FETCH on stderr at its fetch, `--mail ack tFx g` prints FETCH and `mail — already acked g`
+# ---- and no DUPCHECK line, exits 0, s4's tip unmoved, and `--mail ack tFx g h` names g already acked,
+# ---- reaches no `DUPCHECK g` and lands one commit.
+
+# ---- AC2: B's session t5 acks i as tFx and pushes; A, which has not fetched since, runs `--mail ack
+# ---- tFx i` through the same copy, its first line FETCH, then `mail — already acked i` and no DUPCHECK
+# ---- line, exit 0, the tip unmoved; with origin's URL pointed at an absent directory the same call
+# ---- prints `mail — not read · the remote did not answer`, exits 2, the tip unmoved. RED, observed at
+# ---- the close: a scratch driver whose skip reads the state column and whose first read is `soft`,
+# ---- under which the second ack of g exits 2 with `mail — duplicate` and the unreachable remote prints
+# ---- `mail — not written`.
+
+# ---- WHAT THIS DOES NOT DRIVE: a `local sent` read returning 2, which only a cache git cannot log
+# ---- reaches.
 kd65_cut='    observe_remote "$d/fetch" fetch --no-tags --no-write-fetch-head --no-auto-maintenance --prune "$CR_URL" "+refs/gov/mail/*:'
 kd65_src=$(<"$mb_d/kd64-dupcheck.sh")
 printf '%s\n' "${kd65_src/"$kd65_cut"/"    echo FETCH >&2;$kd65_cut"}" > "$mb_d/kd65-fetch.sh"
-kd65_g=$(run_mail_arm B t2 post fy --to build:fx --kind question --subject 'q g' --default no "$mb_d/body.txt" | sed -n "$kd64_pid")
-kd65_h=$(run_mail_arm B t2 post fy --to build:fx --kind question --subject 'q h' --default no "$mb_d/body.txt" | sed -n "$kd64_pid")
-kd65_i=$(run_mail_arm B t2 post fy --to build:fx --kind question --subject 'q i' --default no "$mb_d/body.txt" | sed -n "$kd64_pid")
-kd65_r=refs/gov/mail/fx/a/s4
-run_mail_arm A s4 answer fx "${kd65_g:-unposted}" "$mb_d/body.txt" >/dev/null
-kd65_out=$(run_mail_arm A s4 ack fx "${kd65_g:-unposted}"); kd65_rc=$?
-same "KDS65 AC1 g answered, then acked by fx, the ack exits 0 posting one, and g's row reads answered" \
-  "$kd65_rc $(grep -c '^mail — posted ' <<<"$kd65_out") $(run_mail_arm A s4 read fx | awk -F'\t' -v q="${kd65_g:-unposted}" '$1 == q { print $4 }')" "0 1 answered"
+kd65_g=$(run_mail_arm B t2 post tFy --to build:tFx --kind question --subject 'q g' --default no "$mb_d/body.txt" | sed -n "$kd64_pid")
+kd65_h=$(run_mail_arm B t2 post tFy --to build:tFx --kind question --subject 'q h' --default no "$mb_d/body.txt" | sed -n "$kd64_pid")
+kd65_i=$(run_mail_arm B t2 post tFy --to build:tFx --kind question --subject 'q i' --default no "$mb_d/body.txt" | sed -n "$kd64_pid")
+kd65_r=refs/gov/mail/tFx/a/s4
+run_mail_arm A s4 answer tFx "${kd65_g:-unposted}" "$mb_d/body.txt" >/dev/null
+kd65_out=$(run_mail_arm A s4 ack tFx "${kd65_g:-unposted}"); kd65_rc=$?
+same "KDS65 AC1 g answered, then acked by tFx, the ack exits 0 posting one, and g's row reads answered" \
+  "$kd65_rc $(grep -c '^mail — posted ' <<<"$kd65_out") $(run_mail_arm A s4 read tFx | awk -F'\t' -v q="${kd65_g:-unposted}" '$1 == q { print $4 }')" "0 1 answered"
 kd65_t0=$(git --git-dir="$mb_d/o.git" rev-parse --verify -q "$kd65_r")
-kd65_out=$(SCRIPT="$mb_d/kd65-fetch.sh" run_mail_arm A s4 ack fx "${kd65_g:-unposted}"); kd65_rc=$?
-same "KDS65 AC1 a second --mail ack fx g prints FETCH and mail — already acked g and no DUPCHECK line, exits 0, the tip unmoved" \
+kd65_out=$(SCRIPT="$mb_d/kd65-fetch.sh" run_mail_arm A s4 ack tFx "${kd65_g:-unposted}"); kd65_rc=$?
+same "KDS65 AC1 a second --mail ack tFx g prints FETCH and mail — already acked g and no DUPCHECK line, exits 0, the tip unmoved" \
   "$kd65_rc [$kd65_out] $(git --git-dir="$mb_d/o.git" rev-parse --verify -q "$kd65_r")" \
   "0 [FETCH"$'\n'"mail — already acked ${kd65_g:-unposted}] $kd65_t0"
-kd65_out=$(SCRIPT="$mb_d/kd65-fetch.sh" run_mail_arm A s4 ack fx "${kd65_g:-unposted}" "${kd65_h:-unposted}"); kd65_rc=$?
+kd65_out=$(SCRIPT="$mb_d/kd65-fetch.sh" run_mail_arm A s4 ack tFx "${kd65_g:-unposted}" "${kd65_h:-unposted}"); kd65_rc=$?
 kd65_t1=$(git --git-dir="$mb_d/o.git" rev-parse --verify -q "$kd65_r")
-same "KDS65 AC1 --mail ack fx g h exits 0 naming g already acked, no DUPCHECK g, and lands one commit" \
+same "KDS65 AC1 --mail ack tFx g h exits 0 naming g already acked, no DUPCHECK g, and lands one commit" \
   "$kd65_rc $(grep -c "^mail — already acked ${kd65_g:-unposted}$" <<<"$kd65_out") $(grep -c "^DUPCHECK ${kd65_g:-unposted}$" <<<"$kd65_out") $(git --git-dir="$mb_d/o.git" rev-list --count "$kd65_t0..$kd65_t1" 2>&1)" \
   "0 1 0 1"
-run_mail_arm B t5 ack fx "${kd65_i:-unposted}" >/dev/null
-kd65_out=$(SCRIPT="$mb_d/kd65-fetch.sh" run_mail_arm A s4 ack fx "${kd65_i:-unposted}"); kd65_rc=$?
-same "KDS65 AC2 B's ack of i pushed, A's --mail ack fx i fetches first, names i already acked, no DUPCHECK line, exits 0, the tip unmoved" \
+run_mail_arm B t5 ack tFx "${kd65_i:-unposted}" >/dev/null
+kd65_out=$(SCRIPT="$mb_d/kd65-fetch.sh" run_mail_arm A s4 ack tFx "${kd65_i:-unposted}"); kd65_rc=$?
+same "KDS65 AC2 B's ack of i pushed, A's --mail ack tFx i fetches first, names i already acked, no DUPCHECK line, exits 0, the tip unmoved" \
   "$kd65_rc $(head -n 1 <<<"$kd65_out") $(grep -c "^mail — already acked ${kd65_i:-unposted}$" <<<"$kd65_out") $(grep -c '^DUPCHECK ' <<<"$kd65_out") $(git --git-dir="$mb_d/o.git" rev-parse --verify -q "$kd65_r")" \
   "0 FETCH 1 0 $kd65_t1"
 git -C "$mb_d/A" remote set-url origin "$mb_d/absent.git"
-kd65_out=$(SCRIPT="$mb_d/kd65-fetch.sh" run_mail_arm A s4 ack fx "${kd65_i:-unposted}"); kd65_rc=$?
+kd65_out=$(SCRIPT="$mb_d/kd65-fetch.sh" run_mail_arm A s4 ack tFx "${kd65_i:-unposted}"); kd65_rc=$?
 git -C "$mb_d/A" remote set-url origin "$mb_d/o.git"
-same "KDS65 AC2 origin pointed at an absent directory, the same --mail ack fx i prints mail — not read · the remote did not answer, exits 2, the tip unmoved" \
+same "KDS65 AC2 origin pointed at an absent directory, the same --mail ack tFx i prints mail — not read · the remote did not answer, exits 2, the tip unmoved" \
   "$kd65_rc $(grep -c '^mail — not read · the remote did not answer' <<<"$kd65_out") $(git --git-dir="$mb_d/o.git" rev-parse --verify -q "$kd65_r")" \
   "2 1 $kd65_t1"
 rm -rf "$mb_d"
@@ -22614,20 +22633,21 @@ if in_shard 8; then
 
 # ==================================================================================================
 # KICK-dKeptSession-23 — EVERY MAIL WRITE IS IN THE CHANGE FEED ONCE ITS REF UPDATE LANDS, AND IN NO
-# OTHER CASE. KICK-dKeptSession-5's two-clone fixture, built again here over a fresh bare remote
-# holding no mail ref, its `run_mail_arm` and `read_mail_refs` reused, each clone's feed its git
-# common dir's `gov-feed.log`. AC1: A's session s1 posts one `question` and A's feed gains exactly one
-# line, its ref the remote mail ref, kind `mail`, blob the empty tree and commit the remote ref's tip.
-# AC2: the same post retried is refused as a duplicate, exit 1, and the feed gains no line; then a
-# post on s3 loses its compare-and-swap to a racer that a `git` shim on PATH writes into the bare
-# remote by `update-ref` on the push naming `refs/gov/mail/`, as the run-claim block's AC6 stages one,
-# so the post's fetch never reads it: exit 1, the lost post's own commit, which the shim records,
-# neither on the remote nor in the feed, and every line the feed gained naming a commit the remote
-# holds. AC5: B's `fy` question to build:fx is one line in A's feed after A's `--mail read fx`, its
-# ref under `refs/gov/mail/fy/` and kind `mail`. Every post is kind `question`, which
+# OTHER CASE. KICK-dKeptSession-5's two-clone fixture, built again here over a fresh bare remote holding
+# no mail ref, its `run_mail_arm` and `read_mail_refs` reused, each clone's feed its git common dir's
+# `gov-feed.log`. AC1: A's session s1 posts one `question` and A's feed gains exactly one line, its ref
+# the remote mail ref, kind `mail`, blob the empty tree and commit the remote ref's tip. AC2: the same
+# post retried is refused as a duplicate, exit 1, and the feed gains no line; then a post on s3 loses
+# its compare-and-swap to a racer that a `git` shim on PATH writes into the bare remote by `update-ref`
+# on the push naming `refs/gov/mail/`, as the run-claim block's AC6 stages one, so the post's fetch
+# never reads it: exit 1, the lost post's own commit, which the shim records, neither on the remote nor
+# in the feed, and every line the feed gained naming a commit the remote holds.
+
+# AC5: B's `tFy` question to build:tFx is one line in A's feed after A's `--mail read tFx`, its ref
+# under `refs/gov/mail/tFy/` and kind `mail`. Every post is kind `question`, which
 # KICK-dKeptSession-27's `--interface` refusal never reaches. RED, observed at the close, is a copy of
-# the driver whose `write_mail_ref` pushes around `write_gov_ref`, which leaves AC1's feed unchanged,
-# or appends whatever its push did, which puts AC2's lost commit in the feed. WHAT THIS BLOCK DOES NOT
+# the driver whose `write_mail_ref` pushes around `write_gov_ref`, which leaves AC1's feed unchanged, or
+# appends whatever its push did, which puts AC2's lost commit in the feed. WHAT THIS BLOCK DOES NOT
 # DRIVE: the census over the driver, `scan_feed_writers`'s, probed directly in the unit's acceptance
 # ledger (AC3, AC4); `--mail ack`, which writes through the same `write_mail_ref`.
 # ==================================================================================================
@@ -22644,28 +22664,28 @@ printf 'a message body\n' > "$mb_d/body.txt"
 mf_log="$mb_d/A/.git/gov-feed.log"
 # ---- AC1
 mf_r=$(read_mail_refs); mf_n=$(cat "$mf_log" 2>/dev/null | grep -c .)
-run_mail_arm A s1 post fx --to build:fy --kind question --subject one --default no "$mb_d/body.txt" >/dev/null
-mf_tip=$(git --git-dir="$mb_d/o.git" rev-parse --verify -q refs/gov/mail/fx/a/s1)
+run_mail_arm A s1 post tFx --to build:tFy --kind question --subject one --default no "$mb_d/body.txt" >/dev/null
+mf_tip=$(git --git-dir="$mb_d/o.git" rev-parse --verify -q refs/gov/mail/tFx/a/s1)
 same "KDS23 AC1 a post to a remote holding no mail ref is one feed line: the remote mail ref, kind mail, the empty tree, the remote tip" \
   "$mf_r $(tail -n +$((mf_n + 1)) "$mf_log" 2>/dev/null | cut -f2-5 | tr '\t' ' ' | tr '\n' ';')" \
-  "0 refs/gov/mail/fx/a/s1 mail 4b825dc642cb6eb9a060e54bf8d69288fbee4904 $mf_tip;"
+  "0 refs/gov/mail/tFx/a/s1 mail 4b825dc642cb6eb9a060e54bf8d69288fbee4904 $mf_tip;"
 # ---- AC2
 mf_n=$(cat "$mf_log" 2>/dev/null | grep -c .)
-mf_out=$(run_mail_arm A s1 post fx --to build:fy --kind question --subject one --default no "$mb_d/body.txt"); mf_rc=$?
+mf_out=$(run_mail_arm A s1 post tFx --to build:tFy --kind question --subject one --default no "$mb_d/body.txt"); mf_rc=$?
 same "KDS23 AC2 the retried post is refused as a duplicate, exit 1, and the feed gains no line" \
-  "$mf_rc $(grep -c '^mail — duplicate [0-9a-f]* · refs/gov/remote/mail/fx/a/s1$' <<<"$mf_out") $(cat "$mf_log" 2>/dev/null | grep -c .)" "1 1 $mf_n"
+  "$mf_rc $(grep -c '^mail — duplicate [0-9a-f]* · refs/gov/remote/mail/tFx/a/s1$' <<<"$mf_out") $(cat "$mf_log" 2>/dev/null | grep -c .)" "1 1 $mf_n"
 mf_git=$(command -v git); mkdir -p "$mb_d/bin"
-mf_racer=$(git --git-dir="$mb_d/o.git" -c user.name=t -c user.email=t@t.test commit-tree "$(git --git-dir="$mb_d/o.git" mktree </dev/null)" -m "gov-mail fx/eeeeeeeeeeee")
+mf_racer=$(git --git-dir="$mb_d/o.git" -c user.name=t -c user.email=t@t.test commit-tree "$(git --git-dir="$mb_d/o.git" mktree </dev/null)" -m "gov-mail tFx/eeeeeeeeeeee")
 cat > "$mb_d/bin/git" <<EOF
 #!/usr/bin/env bash
-case " \$* " in *" push "*"refs/gov/mail/"*) printf '%s\n' "\${@: -1}" > "$mb_d/pushed"; "$mf_git" --git-dir="$mb_d/o.git" update-ref refs/gov/mail/fx/a/s3 $mf_racer ;; esac
+case " \$* " in *" push "*"refs/gov/mail/"*) printf '%s\n' "\${@: -1}" > "$mb_d/pushed"; "$mf_git" --git-dir="$mb_d/o.git" update-ref refs/gov/mail/tFx/a/s3 $mf_racer ;; esac
 exec "$mf_git" "\$@"
 EOF
 chmod +x "$mb_d/bin/git"
 mf_n=$(cat "$mf_log" 2>/dev/null | grep -c .)
-mf_out=$(PATH="$mb_d/bin:$PATH" run_mail_arm A s3 post fx --to build:fy --kind question --subject lost --default no "$mb_d/body.txt"); mf_rc=$?
+mf_out=$(PATH="$mb_d/bin:$PATH" run_mail_arm A s3 post tFx --to build:tFy --kind question --subject lost --default no "$mb_d/body.txt"); mf_rc=$?
 same "KDS23 AC2 the post that lost its compare-and-swap exits 1 printing mail — lost, the racer on the remote ref" \
-  "$mf_rc $(grep -c '^mail — lost [0-9a-f]* · refs/gov/mail/fx/a/s3 · lost the race on the lease: ' <<<"$mf_out") $(git --git-dir="$mb_d/o.git" rev-parse --verify -q refs/gov/mail/fx/a/s3)" \
+  "$mf_rc $(grep -c '^mail — lost [0-9a-f]* · refs/gov/mail/tFx/a/s3 · lost the race on the lease: ' <<<"$mf_out") $(git --git-dir="$mb_d/o.git" rev-parse --verify -q refs/gov/mail/tFx/a/s3)" \
   "1 1 $mf_racer"
 mf_l=$(sed -n 's/:.*//p' "$mb_d/pushed" 2>/dev/null)
 mapfile -t mf_g < <(tail -n +$((mf_n + 1)) "$mf_log" 2>/dev/null | cut -f5)
@@ -22674,13 +22694,13 @@ same "KDS23 AC2 the lost commit is neither on the remote nor in A's feed, and no
   "$([[ $mf_l =~ ^[0-9a-f]{40}$ ]] && ! git --git-dir="$mb_d/o.git" cat-file -e "$mf_l" 2>/dev/null && echo absent) $(cut -f5 "$mf_log" 2>/dev/null | grep -cx "${mf_l:-none}") $mf_x" \
   "absent 0 0"
 # ---- AC5
-run_mail_arm B t1 post fy --to build:fx --kind question --subject 'q to fx' --default no "$mb_d/body.txt" >/dev/null
-mf_c=$(git --git-dir="$mb_d/o.git" rev-parse --verify -q refs/gov/mail/fy/b/t1)
+run_mail_arm B t1 post tFy --to build:tFx --kind question --subject 'q to tFx' --default no "$mb_d/body.txt" >/dev/null
+mf_c=$(git --git-dir="$mb_d/o.git" rev-parse --verify -q refs/gov/mail/tFy/b/t1)
 mf_n=$(cat "$mf_log" 2>/dev/null | grep -c .)
-run_mail_arm A s1 read fx >/dev/null
-same "KDS23 AC5 B's question to build:fx is one line in A's feed after A's read, its ref under refs/gov/mail/fy/ and kind mail" \
+run_mail_arm A s1 read tFx >/dev/null
+same "KDS23 AC5 B's question to build:tFx is one line in A's feed after A's read, its ref under refs/gov/mail/tFy/ and kind mail" \
   "$(tail -n +$((mf_n + 1)) "$mf_log" 2>/dev/null | awk -F'\t' -v c="$mf_c" 'c != "" && $5 == c { n++; r = $2 " " $3 } END { print n + 0, r }')" \
-  "1 refs/gov/mail/fy/b/t1 mail"
+  "1 refs/gov/mail/tFy/b/t1 mail"
 rm -rf "$mb_d"
 fi   # ---- region 8 continues below, past a seam of its own for the block above
 if in_shard 8; then
@@ -22688,25 +22708,28 @@ if in_shard 8; then
 # ==================================================================================================
 # KICK-dKeptSession-27 — EACH MESSAGE CARRIES ITS SESSION'S SEQUENCE NUMBER, A TAKE-OVER ITS
 # PREDECESSOR, AND AN INTERFACE NOTICE ITS CONTENT KEY. KICK-dKeptSession-5's two-clone fixture, built
-# again over a fresh bare remote, its `run_mail_arm` and `read_mail_refs` reused; B reads nothing
-# before AC4. A's session s0 posts first, the build's very first message. AC1: A's s1 posts two
-# questions to build:fy and `--mail read fy` on A prints them with `seq` 1 and 2 in column 12. AC2:
-# s0's sighting in A's feed rewritten to 2026-01-01T00:00:00Z so the order holds without a sleep, s2
-# posts twice: column 13 reads s1's second id on s2's first message, `none` on s2's second and on
-# s0's. AC3: a `confirmed` naming `--interface` records the key `derive_gov_id --file` derives over
-# that file, under the id `derive_message_id` derives with that key eighth; a `changed` naming none,
-# a `question` naming one and a `confirmed` naming an absent file each exit 2 with S3's line, the
-# remote unmoved. AC4: s1's `confirmed` over i1.txt and s2's `changed` over i2.txt, both to build:fy
-# under the subject I16, planted in B's feed the `changed` first at 2026-01-01T00:00:00Z and the
-# `confirmed` at 2026-01-01T00:01:00Z, and `check_interface_notice fy I16 i2.txt` on B names the
-# `changed`, exit 0. AC5: an interface matching neither key reads `unconfirmed`, exit 1; an absent
-# file `not read`, exit 2 with no `unconfirmed` line; RUN_CLAIMS off `interface — off`, exit 2. Each
-# check runs in a subshell that sources the driver and runs `load_driver_conf`. RED, observed at the
-# close: a planted writer counting from zero, whose second post reads `seq` 1 (AC1); a planted pair
-# spelled with the cache prefix, every tip then `-` and the tie to s0's lesser ref (AC2); and a
-# planted check choosing the newest `first-seen`, which names the `confirmed` (AC4). WHAT THIS BLOCK
-# DOES NOT DRIVE: the loop kit's guard over the fourteen-column row, its `mail-open` plant's (AC7);
-# the guide, help and usage texts (AC6), probed in the unit's acceptance ledger.
+# again over a fresh bare remote, its `run_mail_arm` and `read_mail_refs` reused; B reads nothing before
+# AC4. A's session s0 posts first, the build's very first message. AC1: A's s1 posts two questions to
+# build:tFy and `--mail read tFy` on A prints them with `seq` 1 and 2 in column 12. AC2: s0's sighting
+# in A's feed rewritten to 2026-01-01T00:00:00Z so the order holds without a sleep, s2 posts twice:
+# column 13 reads s1's second id on s2's first message, `none` on s2's second and on s0's.
+
+# AC3: a `confirmed` naming `--interface` records the key `derive_gov_id --file` derives over that file,
+# under the id `derive_message_id` derives with that key eighth; a `changed` naming none, a `question`
+# naming one and a `confirmed` naming an absent file each exit 2 with S3's line, the remote unmoved.
+# AC4: s1's `confirmed` over i1.txt and s2's `changed` over i2.txt, both to build:tFy under the subject
+# I16, planted in B's feed the `changed` first at 2026-01-01T00:00:00Z and the `confirmed` at
+# 2026-01-01T00:01:00Z, and `check_interface_notice tFy I16 i2.txt` on B names the `changed`, exit 0.
+# AC5: an interface matching neither key reads `unconfirmed`, exit 1; an absent file `not read`, exit 2
+# with no `unconfirmed` line;
+
+# RUN_CLAIMS off `interface — off`, exit 2. Each check runs in a subshell that sources the driver and
+# runs `load_driver_conf`. RED, observed at the close: a planted writer counting from zero, whose second
+# post reads `seq` 1 (AC1); a planted pair spelled with the cache prefix, every tip then `-` and the tie
+# to s0's lesser ref (AC2); and a planted check choosing the newest `first-seen`, which names the
+# `confirmed` (AC4). WHAT THIS BLOCK DOES NOT DRIVE: the loop kit's guard over the fourteen-column row,
+# its `mail-open` plant's (AC7); the guide, help and usage texts (AC6), probed in the unit's acceptance
+# ledger.
 # ==================================================================================================
 mb_d=$(mktemp -d)
 git init -q --bare -b main "$mb_d/o.git"
@@ -22722,55 +22745,55 @@ printf 'interface one\n' > "$mb_d/i1.txt"; printf 'interface two\n' > "$mb_d/i2.
 mq_log="$mb_d/A/.git/gov-feed.log"
 mq_pid='s/^mail — posted \([0-9a-f]*\) · .*/\1/p'
 # ---- AC1, after AC2's first post
-mq_0=$(run_mail_arm A s0 post fx --to build:fy --kind question --subject zero --default no "$mb_d/body.txt" | sed -n "$mq_pid")
-mq_1=$(run_mail_arm A s1 post fx --to build:fy --kind question --subject one --default no "$mb_d/body.txt" | sed -n "$mq_pid")
-mq_2=$(run_mail_arm A s1 post fx --to build:fy --kind question --subject two --default no "$mb_d/body.txt" | sed -n "$mq_pid")
+mq_0=$(run_mail_arm A s0 post tFx --to build:tFy --kind question --subject zero --default no "$mb_d/body.txt" | sed -n "$mq_pid")
+mq_1=$(run_mail_arm A s1 post tFx --to build:tFy --kind question --subject one --default no "$mb_d/body.txt" | sed -n "$mq_pid")
+mq_2=$(run_mail_arm A s1 post tFx --to build:tFy --kind question --subject two --default no "$mb_d/body.txt" | sed -n "$mq_pid")
 same "KDS27 AC1 s1's two posts read seq 1 and 2 in column 12" \
-  "$(run_mail_arm A s1 read fy | awk -F'\t' -v a="${mq_1:-none}" -v b="${mq_2:-none}" '$1 == a { x = $12 } $1 == b { y = $12 } END { print x, y }')" "1 2"
+  "$(run_mail_arm A s1 read tFy | awk -F'\t' -v a="${mq_1:-none}" -v b="${mq_2:-none}" '$1 == a { x = $12 } $1 == b { y = $12 } END { print x, y }')" "1 2"
 # ---- AC2
-mq_c=$(git --git-dir="$mb_d/o.git" rev-parse --verify -q refs/gov/mail/fx/a/s0)
-awk -F'\t' -v OFS='\t' -v c="$mq_c" '$2 == "refs/gov/mail/fx/a/s0" && $5 == c { $6 = "2026-01-01T00:00:00Z" } 1' "$mq_log" > "$mq_log.new" \
+mq_c=$(git --git-dir="$mb_d/o.git" rev-parse --verify -q refs/gov/mail/tFx/a/s0)
+awk -F'\t' -v OFS='\t' -v c="$mq_c" '$2 == "refs/gov/mail/tFx/a/s0" && $5 == c { $6 = "2026-01-01T00:00:00Z" } 1' "$mq_log" > "$mq_log.new" \
   && mv "$mq_log.new" "$mq_log"
-mq_3=$(run_mail_arm A s2 post fx --to build:fy --kind question --subject three --default no "$mb_d/body.txt" | sed -n "$mq_pid")
-mq_4=$(run_mail_arm A s2 post fx --to build:fy --kind question --subject four --default no "$mb_d/body.txt" | sed -n "$mq_pid")
+mq_3=$(run_mail_arm A s2 post tFx --to build:tFy --kind question --subject three --default no "$mb_d/body.txt" | sed -n "$mq_pid")
+mq_4=$(run_mail_arm A s2 post tFx --to build:tFy --kind question --subject four --default no "$mb_d/body.txt" | sed -n "$mq_pid")
 same "KDS27 AC2 column 13 reads s1's second id on s2's first message, none on s2's second and on s0's, the build's first" \
-  "$(run_mail_arm A s1 read fy | awk -F'\t' -v a="${mq_3:-none}" -v b="${mq_4:-none}" -v z="${mq_0:-none}" '$1 == a { x = $13 } $1 == b { y = $13 } $1 == z { w = $13 } END { print x, y, w }')" \
+  "$(run_mail_arm A s1 read tFy | awk -F'\t' -v a="${mq_3:-none}" -v b="${mq_4:-none}" -v z="${mq_0:-none}" '$1 == a { x = $13 } $1 == b { y = $13 } $1 == z { w = $13 } END { print x, y, w }')" \
   "${mq_2:-unposted} none none"
 # ---- AC3
 mq_k=$( set +u; . "$SCRIPT" >/dev/null 2>&1; derive_gov_id --file "$mb_d/i1.txt" )
-mq_w=$( set +u; . "$SCRIPT" >/dev/null 2>&1; derive_message_id fx none none confirmed iface none build:fy "$mq_k" )
-mq_i=$(run_mail_arm A s3 post fx --to build:fy --kind confirmed --subject iface --interface "$mb_d/i1.txt" "$mb_d/body.txt" | sed -n "$mq_pid")
+mq_w=$( set +u; . "$SCRIPT" >/dev/null 2>&1; derive_message_id tFx none none confirmed iface none build:tFy "$mq_k" )
+mq_i=$(run_mail_arm A s3 post tFx --to build:tFy --kind confirmed --subject iface --interface "$mb_d/i1.txt" "$mb_d/body.txt" | sed -n "$mq_pid")
 same "KDS27 AC3 the confirmed post's record carries derive_gov_id's key over the interface file, its id derived with that key eighth" \
-  "$(git --git-dir="$mb_d/o.git" log -1 --format=%B refs/gov/mail/fx/a/s3 2>/dev/null | sed -n 's/^content-key: //p') $mq_i" "$mq_k $mq_w"
+  "$(git --git-dir="$mb_d/o.git" log -1 --format=%B refs/gov/mail/tFx/a/s3 2>/dev/null | sed -n 's/^content-key: //p') $mq_i" "$mq_k $mq_w"
 mq_n=$(read_mail_refs)
-mq_out=$(run_mail_arm A s4 post fx --to build:fy --kind changed --subject x "$mb_d/body.txt"); mq_got="$? [$mq_out];"
-mq_out=$(run_mail_arm A s4 post fx --to build:fy --kind question --subject x --interface "$mb_d/i1.txt" --default no "$mb_d/body.txt"); mq_got="$mq_got$? [$mq_out];"
-mq_out=$(run_mail_arm A s4 post fx --to build:fy --kind confirmed --subject x --interface "$mb_d/absent.txt" "$mb_d/body.txt"); mq_got="$mq_got$? [$mq_out];"
+mq_out=$(run_mail_arm A s4 post tFx --to build:tFy --kind changed --subject x "$mb_d/body.txt"); mq_got="$? [$mq_out];"
+mq_out=$(run_mail_arm A s4 post tFx --to build:tFy --kind question --subject x --interface "$mb_d/i1.txt" --default no "$mb_d/body.txt"); mq_got="$mq_got$? [$mq_out];"
+mq_out=$(run_mail_arm A s4 post tFx --to build:tFy --kind confirmed --subject x --interface "$mb_d/absent.txt" "$mb_d/body.txt"); mq_got="$mq_got$? [$mq_out];"
 same "KDS27 AC3 a changed with no --interface, a question naming one and a confirmed naming an absent file each exit 2 with S3's line, the remote unmoved" \
   "$mq_got $(read_mail_refs)" \
   "2 [mail — not written · a changed post names the interface it announces: --interface <file>];2 [mail — not written · --interface names the interface of a confirmed or changed post, not a question];2 [mail — not written · the interface file cannot be read: $mb_d/absent.txt]; $mq_n"
 # ---- AC4 and AC5
-mq_f=$(run_mail_arm A s1 post fx --to build:fy --kind confirmed --subject I16 --interface "$mb_d/i1.txt" "$mb_d/body.txt" | sed -n "$mq_pid")
-mq_g=$(run_mail_arm A s2 post fx --to build:fy --kind changed --subject I16 --interface "$mb_d/i2.txt" "$mb_d/body.txt" | sed -n "$mq_pid")
+mq_f=$(run_mail_arm A s1 post tFx --to build:tFy --kind confirmed --subject I16 --interface "$mb_d/i1.txt" "$mb_d/body.txt" | sed -n "$mq_pid")
+mq_g=$(run_mail_arm A s2 post tFx --to build:tFy --kind changed --subject I16 --interface "$mb_d/i2.txt" "$mb_d/body.txt" | sed -n "$mq_pid")
 mq_t=$(git --git-dir="$mb_d/o.git" mktree </dev/null)
-add_claim_sighting "$mb_d/B" refs/gov/mail/fx/a/s2 "$mq_t" "$(git --git-dir="$mb_d/o.git" rev-parse --verify -q refs/gov/mail/fx/a/s2)" 2026-01-01T00:00:00Z
-add_claim_sighting "$mb_d/B" refs/gov/mail/fx/a/s1 "$mq_t" "$(git --git-dir="$mb_d/o.git" rev-parse --verify -q refs/gov/mail/fx/a/s1)" 2026-01-01T00:01:00Z
+add_claim_sighting "$mb_d/B" refs/gov/mail/tFx/a/s2 "$mq_t" "$(git --git-dir="$mb_d/o.git" rev-parse --verify -q refs/gov/mail/tFx/a/s2)" 2026-01-01T00:00:00Z
+add_claim_sighting "$mb_d/B" refs/gov/mail/tFx/a/s1 "$mq_t" "$(git --git-dir="$mb_d/o.git" rev-parse --verify -q refs/gov/mail/tFx/a/s1)" 2026-01-01T00:01:00Z
 mq_k=$( set +u; . "$SCRIPT" >/dev/null 2>&1; derive_gov_id --file "$mb_d/i2.txt" )
 mq_out=$( cd "$mb_d/B" || exit 1; set +u; . "$SCRIPT" >/dev/null 2>&1; load_driver_conf >/dev/null 2>&1
-  GOV_RUNLOG=0 check_interface_notice fy I16 "$mb_d/i2.txt" 2>/dev/null; echo "rc $?" )
+  GOV_RUNLOG=0 check_interface_notice tFy I16 "$mb_d/i2.txt" 2>/dev/null; echo "rc $?" )
 same "KDS27 AC4 the changed sighted before the confirmed it supersedes is the one named current, by its key" \
   "$(tr '\n' ' ' <<<"$mq_out")" "interface — current ${mq_g:-unposted} · changed · key $mq_k rc 0 "
 mq_out=$( cd "$mb_d/B" || exit 1; set +u; . "$SCRIPT" >/dev/null 2>&1; load_driver_conf >/dev/null 2>&1
-  GOV_RUNLOG=0 check_interface_notice fy I16 "$mb_d/i3.txt" 2>/dev/null; echo "rc $?" )
+  GOV_RUNLOG=0 check_interface_notice tFy I16 "$mb_d/i3.txt" 2>/dev/null; echo "rc $?" )
 same "KDS27 AC5 an interface matching neither key reads unconfirmed with its key, exit 1" \
   "$(tr '\n' ' ' <<<"$mq_out")" "interface — unconfirmed · key $( set +u; . "$SCRIPT" >/dev/null 2>&1; derive_gov_id --file "$mb_d/i3.txt" ) rc 1 "
 mq_out=$( cd "$mb_d/B" || exit 1; set +u; . "$SCRIPT" >/dev/null 2>&1; load_driver_conf >/dev/null 2>&1
-  GOV_RUNLOG=0 check_interface_notice fy I16 "$mb_d/absent.txt" 2>/dev/null; echo "rc $?" )
+  GOV_RUNLOG=0 check_interface_notice tFy I16 "$mb_d/absent.txt" 2>/dev/null; echo "rc $?" )
 same "KDS27 AC5 an absent interface file reads not read, exit 2, and no unconfirmed line" \
   "$(tr '\n' ' ' <<<"$mq_out") $(grep -c unconfirmed <<<"$mq_out")" "interface — not read · the interface file cannot be read: $mb_d/absent.txt rc 2  0"
 sed -i 's/^RUN_CLAIMS="on"$/RUN_CLAIMS="off"/' "$mb_d/B/.unattended.conf"
 mq_out=$( cd "$mb_d/B" || exit 1; set +u; . "$SCRIPT" >/dev/null 2>&1; load_driver_conf >/dev/null 2>&1
-  GOV_RUNLOG=0 check_interface_notice fy I16 "$mb_d/i2.txt" 2>/dev/null; echo "rc $?" )
+  GOV_RUNLOG=0 check_interface_notice tFy I16 "$mb_d/i2.txt" 2>/dev/null; echo "rc $?" )
 same "KDS27 AC5 RUN_CLAIMS off prints interface — off, exit 2" "$(tr '\n' ' ' <<<"$mq_out")" "interface — off rc 2 "
 rm -rf "$mb_d"
 fi   # ---- region 8 continues below, past a seam of its own for the block above
@@ -22778,17 +22801,18 @@ if in_shard 8; then
 
 # ==================================================================================================
 # KICK-dKeptSession-61 — A BUILD'S SENT MAIL, READ BY THE ONE READER'S `sent` SELECTION. A fresh bare
-# origin and one clone A, RUN_CLAIMS on, KICK-dKeptSession-5's `run_mail_arm` reused. AC7: build fx's
-# session s1 posts a question to build:fy, then one to build:fz, and s2 does the same, so s2's first
-# post's `after` names s1's post to build:fz; `--mail read fy` prints the two rows addressed to fy, and
-# `--mail read fx --local --sent` then prints the four posts' ids from the cache that read fetched,
-# column 13 of s2's first naming s1's post to build:fz, a row `--mail read fy` does not print. AC8:
-# `--mail read build:fx --sent` exits 2 with S1's refusal, and `--mail ack fx <id> --sent` exits 2 with
-# the ack's form. RED, observed at the close: a scratch `unattended.sh` whose `read_mailbox` keeps the
-# address filter under `sent`, which prints no row, no post being addressed to build:fx (AC7). WHAT
-# THIS BLOCK DOES NOT DRIVE: the loop kit's chain over the sent read, its `chain-two-dependents`
-# plant's (AC1 to AC3); a `--sent` read of a build with no mail ref; the guide, help and docstring
-# texts (AC6), probed in the unit's acceptance ledger.
+# origin and one clone A, RUN_CLAIMS on, KICK-dKeptSession-5's `run_mail_arm` reused. AC7: build tFx's
+# session s1 posts a question to build:tFy, then one to build:tFz, and s2 does the same, so s2's first
+# post's `after` names s1's post to build:tFz; `--mail read tFy` prints the two rows addressed to tFy,
+# and `--mail read tFx --local --sent` then prints the four posts' ids from the cache that read fetched,
+# column 13 of s2's first naming s1's post to build:tFz, a row `--mail read tFy` does not print.
+
+# AC8: `--mail read build:tFx --sent` exits 2 with S1's refusal, and `--mail ack tFx <id> --sent` exits
+# 2 with the ack's form. RED, observed at the close: a scratch `unattended.sh` whose `read_mailbox`
+# keeps the address filter under `sent`, which prints no row, no post being addressed to build:tFx
+# (AC7). WHAT THIS BLOCK DOES NOT DRIVE: the loop kit's chain over the sent read, its
+# `chain-two-dependents` plant's (AC1 to AC3); a `--sent` read of a build with no mail ref; the guide,
+# help and docstring texts (AC6), probed in the unit's acceptance ledger.
 # ==================================================================================================
 mb_d=$(mktemp -d)
 git init -q --bare -b main "$mb_d/o.git"
@@ -22798,23 +22822,23 @@ git init -q -b main "$mb_d/A" && git -C "$mb_d/A" config user.email t@t.test && 
   && git commit -q -m base --no-verify && git remote add origin "$mb_d/o.git" && git push -q origin main 2>/dev/null )
 printf 'a message body\n' > "$mb_d/body.txt"
 ms_pid='s/^mail — posted \([0-9a-f]*\) · .*/\1/p'
-ms_1=$(run_mail_arm A s1 post fx --to build:fy --kind question --subject one --default no "$mb_d/body.txt" | sed -n "$ms_pid")
-ms_2=$(run_mail_arm A s1 post fx --to build:fz --kind question --subject two --default no "$mb_d/body.txt" | sed -n "$ms_pid")
-ms_3=$(run_mail_arm A s2 post fx --to build:fy --kind question --subject three --default no "$mb_d/body.txt" | sed -n "$ms_pid")
-ms_4=$(run_mail_arm A s2 post fx --to build:fz --kind question --subject four --default no "$mb_d/body.txt" | sed -n "$ms_pid")
+ms_1=$(run_mail_arm A s1 post tFx --to build:tFy --kind question --subject one --default no "$mb_d/body.txt" | sed -n "$ms_pid")
+ms_2=$(run_mail_arm A s1 post tFx --to build:tFz --kind question --subject two --default no "$mb_d/body.txt" | sed -n "$ms_pid")
+ms_3=$(run_mail_arm A s2 post tFx --to build:tFy --kind question --subject three --default no "$mb_d/body.txt" | sed -n "$ms_pid")
+ms_4=$(run_mail_arm A s2 post tFx --to build:tFz --kind question --subject four --default no "$mb_d/body.txt" | sed -n "$ms_pid")
 # ---- AC7
-ms_fy=$(run_mail_arm A s1 read fy)
-same "KDS61 AC7 --mail read fy prints the two rows addressed to fy" \
+ms_fy=$(run_mail_arm A s1 read tFy)
+same "KDS61 AC7 --mail read tFy prints the two rows addressed to tFy" \
   "$(cut -f1 <<<"$ms_fy" | sort | tr '\n' ' ')" "$(printf '%s\n' "${ms_1:-unposted1}" "${ms_3:-unposted3}" | sort | tr '\n' ' ')"
-ms_out=$(run_mail_arm A s1 read fx --local --sent)
-same "KDS61 AC7 --mail read fx --local --sent prints the four posts' ids, s2's first after s1's post to build:fz, a row --mail read fy does not print" \
+ms_out=$(run_mail_arm A s1 read tFx --local --sent)
+same "KDS61 AC7 --mail read tFx --local --sent prints the four posts' ids, s2's first after s1's post to build:tFz, a row --mail read tFy does not print" \
   "$(cut -f1 <<<"$ms_out" | sort | tr '\n' ' ')$(awk -F'\t' -v a="${ms_3:-none}" '$1 == a { print $13 }' <<<"$ms_out") $(grep -c "^${ms_2:-unposted2}" <<<"$ms_fy")" \
   "$(printf '%s\n' "${ms_1:-unposted1}" "${ms_2:-unposted2}" "${ms_3:-unposted3}" "${ms_4:-unposted4}" | sort | tr '\n' ' ')${ms_2:-unposted2} 0"
 # ---- AC8
-ms_out=$(run_mail_arm A s1 read build:fx --sent); ms_rc=$?
-same "KDS61 AC8 --mail read build:fx --sent exits 2 with S1's refusal" "$ms_rc [$ms_out]" \
-  "2 [mail — not read · --sent reads one build's own mail refs, and 'build:fx' is no build's slug]"
-ms_out=$(run_mail_arm A s1 ack fx "${ms_1:-unposted1}" --sent); ms_rc=$?
+ms_out=$(run_mail_arm A s1 read build:tFx --sent); ms_rc=$?
+same "KDS61 AC8 --mail read build:tFx --sent exits 2 with S1's refusal" "$ms_rc [$ms_out]" \
+  "2 [mail — not read · --sent reads one build's own mail refs, and 'build:tFx' is no build's slug]"
+ms_out=$(run_mail_arm A s1 ack tFx "${ms_1:-unposted1}" --sent); ms_rc=$?
 same "KDS61 AC8 --mail ack with --sent exits 2 printing the ack's form" "$ms_rc [$ms_out]" \
   "2 [mail — not written · the form is --mail ack <slug> [<id> ...]]"
 rm -rf "$mb_d"
@@ -22848,7 +22872,7 @@ printf 'a message body\n' > "$LF/body.txt"
 dl_pid='s/^mail — posted \([0-9a-f]*\) · .*/\1/p'
 run_deadline_arm() { # clone · session · --mail args -> the driver's output and exit; DL_SCRIPT names a scratch driver
   local c=$1 s=$2; shift 2
-  ( cd "$LF/$c" && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=$s GOV_RUNLOG=0 bash "${DL_SCRIPT:-$SCRIPT}" --mail "$@" 2>&1 )
+  ( cd "$LF/$c" && write_writer_binding "$s" daily-agent && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=$s GOV_RUNLOG=0 bash "${DL_SCRIPT:-$SCRIPT}" --mail "$@" 2>&1 )
 }
 read_deadline_keys() { git --git-dir="$LF/origin.git" log -1 --format=%B "$1" -- 2>/dev/null | sed -n 's/^\(deadline\|default\): //p' | tr '\n' ' '; }
 dl_pk=$(resolve_kit_dir "$_rkd_py" policy policy.py "$HERE" 2>/dev/null) || dl_pk=""
@@ -22856,27 +22880,26 @@ dl_pk=$(resolve_kit_dir "$_rkd_py" policy policy.py "$HERE" 2>/dev/null) || dl_p
 # ---- AC1
 write_lease_policy '[flow]
 wait-ceiling = 30'
-run_deadline_arm c1 d1 post tFix --to build:fy --kind question --subject 'q one' --default no "$LF/body.txt" >/dev/null
+run_deadline_arm c1 d1 post tFix --to build:tFy --kind question --subject 'q one' --default no "$LF/body.txt" >/dev/null
 same "KDS24 AC1 a question posted with --default no records deadline: 30 and default: no" "$(read_deadline_keys refs/gov/mail/tFix/a/d1)" "30 no "
 dl_n=$(read_mail_refs "$LF/origin.git")
-dl_out=$(run_deadline_arm c1 d2 post tFix --to build:fy --kind question --subject 'q two' "$LF/body.txt"); dl_rc=$?
+dl_out=$(run_deadline_arm c1 d2 post tFix --to build:tFy --kind question --subject 'q two' "$LF/body.txt"); dl_rc=$?
 same "KDS24 AC1 a question with no --default exits 2 naming the flag, and the remote gains no ref" "$dl_rc [$dl_out] $(read_mail_refs "$LF/origin.git")" \
   "2 [mail — not written · a question declares its default with --default] $dl_n"
-seed_mail_at "$LF/origin.git" refs/gov/mail/fy/b/t1 fy a00000000001 build:tFix question none >/dev/null
-run_deadline_arm c1 d3 post tFix --to build:fy --kind landed --subject landed "$LF/body.txt" >/dev/null
+seed_mail_at "$LF/origin.git" refs/gov/mail/tFy/b/t1 tFy a00000000001 build:tFix question none >/dev/null
+run_deadline_arm c1 d3 post tFix --to build:tFy --kind landed --subject landed "$LF/body.txt" >/dev/null
 run_deadline_arm c1 d4 ack tFix a00000000001 >/dev/null
 same "KDS24 AC1 a landed post and an ack each record default: ack" \
   "$(read_deadline_keys refs/gov/mail/tFix/a/d3)$(read_deadline_keys refs/gov/mail/tFix/a/d4)" "30 ack 30 ack "
 write_lease_policy 'preset = "strict"'
 dl_v=$( cd "$LF/c1" && "$_rkd_py" "$dl_pk/policy.py" get flow.wait-ceiling 2>&1 ); dl_v=${dl_v//$'\r'/}
-run_deadline_arm c1 d5 post tFix --to build:fy --kind landed --subject strict "$LF/body.txt" >/dev/null
+run_deadline_arm c1 d5 post tFix --to build:tFy --kind landed --subject strict "$LF/body.txt" >/dev/null
 same "KDS24 AC1 with the file landed as preset = strict alone, a post records the deadline get answers, 168" \
   "$(read_deadline_keys refs/gov/mail/tFix/a/d5)$dl_v" "168 ack 168"
 # ---- TOOL-dRedeemedHarness-2 AC10: a post's own `--deadline`. A value that is no UTC stamp exits 2 naming the
-# ---- flag, the remote unmoved; a stamp is recorded as typed, in place of the policy's hours. The session is
-# ---- bound first, so the record door judges the post by its rule and not by a missing binding. RED against a
+# ---- flag, the remote unmoved; a stamp is recorded as typed, in place of the policy's hours. The wrapper
+# ---- binds the session, so the record door judges the post by its rule and not by a missing binding. RED against a
 # ---- verb that no longer parses the flag, under which both posts print the `--mail` flag refusal.
-( cd "$LF/c1" && write_writer_binding d6 daily-agent )
 dl_n=$(read_mail_refs "$LF/origin.git")
 dl_out=$(run_deadline_arm c1 d6 post tFix --to build:tDep --kind landed --subject stamped --deadline soon "$LF/body.txt"); dl_rc=$?
 same "DRH2 AC10 --mail post --deadline soon exits 2 naming the stamp it takes, and the remote gains no ref" \
@@ -22887,16 +22910,16 @@ same "DRH2 AC10 ...and a well-formed --deadline is the deadline the message reco
 write_lease_policy '[flow]
 wait-ceiling = 30'
 git -C "$LF/c2" fetch -q origin 2>/dev/null
-dl_q1=$(run_deadline_arm c2 q1 post fy --to build:tFix --kind question --subject 'q expired' --default no "$LF/body.txt" | sed -n "$dl_pid")
-dl_c=$(git --git-dir="$LF/origin.git" rev-parse --verify -q refs/gov/mail/fy/a/q1)
+dl_q1=$(run_deadline_arm c2 q1 post tFy --to build:tFix --kind question --subject 'q expired' --default no "$LF/body.txt" | sed -n "$dl_pid")
+dl_c=$(git --git-dir="$LF/origin.git" rev-parse --verify -q refs/gov/mail/tFy/a/q1)
 dl_t=$(git --git-dir="$LF/origin.git" mktree </dev/null)
-add_claim_sighting "$LF/c1" refs/gov/mail/fy/a/q1 "$dl_t" "$dl_c" "$(derive_claim_ago $((31 * 3600)))"
+add_claim_sighting "$LF/c1" refs/gov/mail/tFy/a/q1 "$dl_t" "$dl_c" "$(derive_claim_ago $((31 * 3600)))"
 same "KDS24 AC2 a question first sighted 31 hours ago, its deadline 30, reads expired with its default no" \
   "$(run_deadline_arm c1 r1 read tFix | awk -F'\t' -v q="${dl_q1:-unposted}" '$1 == q { print $4, $15, $16 }')" "expired 30 no"
 same "KDS24 AC2 ...and --open --ids prints none" "$(run_deadline_arm c1 r1 read tFix --open --ids)" "none"
-dl_q2=$(run_deadline_arm c2 q2 post fy --to build:tFix --kind question --subject 'q open' --default no "$LF/body.txt" | sed -n "$dl_pid")
-dl_c=$(git --git-dir="$LF/origin.git" rev-parse --verify -q refs/gov/mail/fy/a/q2)
-add_claim_sighting "$LF/c1" refs/gov/mail/fy/a/q2 "$dl_t" "$dl_c" "$(derive_claim_ago 3600)"
+dl_q2=$(run_deadline_arm c2 q2 post tFy --to build:tFix --kind question --subject 'q open' --default no "$LF/body.txt" | sed -n "$dl_pid")
+dl_c=$(git --git-dir="$LF/origin.git" rev-parse --verify -q refs/gov/mail/tFy/a/q2)
+add_claim_sighting "$LF/c1" refs/gov/mail/tFy/a/q2 "$dl_t" "$dl_c" "$(derive_claim_ago 3600)"
 same "KDS24 AC2 a question first sighted an hour ago reads open, and --open --ids prints its id alone" \
   "$(run_deadline_arm c1 r1 read tFix | awk -F'\t' -v q="${dl_q2:-unposted}" '$1 == q { print $4 }') $(run_deadline_arm c1 r1 read tFix --open --ids)" \
   "open ${dl_q2:-unposted}"
@@ -22905,9 +22928,9 @@ write_lease_policy '[flow]
 wait-ceiling = 24'
 git -C "$LF/c2" fetch -q origin 2>/dev/null
 dl_q3=$(GIT_COMMITTER_DATE="@$(( $(date -u +%s) - 25 * 3600 )) +0000" \
-  run_deadline_arm c2 q3 post fy --to build:tFix --kind question --subject 'q behind' --default no "$LF/body.txt" | sed -n "$dl_pid")
-dl_c=$(git --git-dir="$LF/origin.git" rev-parse --verify -q refs/gov/mail/fy/a/q3)
-add_claim_sighting "$LF/c1" refs/gov/mail/fy/a/q3 "$dl_t" "$dl_c" "$(derive_claim_ago 60)"
+  run_deadline_arm c2 q3 post tFy --to build:tFix --kind question --subject 'q behind' --default no "$LF/body.txt" | sed -n "$dl_pid")
+dl_c=$(git --git-dir="$LF/origin.git" rev-parse --verify -q refs/gov/mail/tFy/a/q3)
+add_claim_sighting "$LF/c1" refs/gov/mail/tFy/a/q3 "$dl_t" "$dl_c" "$(derive_claim_ago 60)"
 same "KDS24 AC3 a question its holder stamped 25 hours back, its deadline 24, sighted here a minute ago, reads open" \
   "$(run_deadline_arm c1 r1 read tFix | awk -F'\t' -v q="${dl_q3:-unposted}" '$1 == q { print $4, $15 }')" "open 24"
 mkdir -p "$LF/red"; cp "$HERE/lib-unattended.sh" "$LF/red/"
@@ -22919,20 +22942,20 @@ same "KDS24 AC3 RED: a scratch driver whose check_mail_deadline ages now - %ct r
 # ---- AC4
 dl_s1=1111111111111111111111111111111111111111; dl_s2=2222222222222222222222222222222222222222
 dl_s3=3333333333333333333333333333333333333333; dl_s4=4444444444444444444444444444444444444444
-add_claim_sighting "$LF/c1" refs/gov/mail/fy/a/k4 "$dl_t" "$dl_s1" "$(derive_claim_ago 7200)"
-add_claim_sighting "$LF/c1" refs/gov/mail/fy/a/k4 "$dl_t" "$dl_s2" "$(derive_claim_ago 60)"
-add_claim_sighting "$LF/c1" refs/gov/mail/fy/a/k4 "$dl_t" "$dl_s3" "$(derive_claim_ago 5000)"
+add_claim_sighting "$LF/c1" refs/gov/mail/tFy/a/k4 "$dl_t" "$dl_s1" "$(derive_claim_ago 7200)"
+add_claim_sighting "$LF/c1" refs/gov/mail/tFy/a/k4 "$dl_t" "$dl_s2" "$(derive_claim_ago 60)"
+add_claim_sighting "$LF/c1" refs/gov/mail/tFy/a/k4 "$dl_t" "$dl_s3" "$(derive_claim_ago 5000)"
 dl_got=$( cd "$LF/c1" || exit 1; set +u; . "$SCRIPT" >/dev/null 2>&1; load_driver_conf >/dev/null 2>&1
   for dl_a in "$dl_s1 1" "$dl_s2 1" "$dl_s4 1" "$dl_s1 x" "$dl_s1 1.5" "$dl_s3 1.5"; do
-    check_mail_deadline refs/gov/mail/fy/a/k4 ${dl_a% *} "${dl_a#* }"; printf '%s ' "$?"
+    check_mail_deadline refs/gov/mail/tFy/a/k4 ${dl_a% *} "${dl_a#* }"; printf '%s ' "$?"
   done
-  check_mail_deadline refs/gov/remote/mail/fy/a/k4 "$dl_s1" 1; printf '%s ' "$?"
-  check_mail_deadline refs/gov/remote/mail/fy/a/k4 "$dl_s2" 1; printf '%s' "$?" )
+  check_mail_deadline refs/gov/remote/mail/tFy/a/k4 "$dl_s1" 1; printf '%s ' "$?"
+  check_mail_deadline refs/gov/remote/mail/tFy/a/k4 "$dl_s2" 1; printf '%s' "$?" )
 same "KDS24 AC4 7200 s, 60 s, unsighted and x over 1 hour, then 7200 s and 5000 s over 1.5, then the cache spelling over 7200 s and 60 s" \
   "$dl_got" "0 1 2 2 0 1 0 1"
-dl_m=$(git --git-dir="$LF/origin.git" log -1 --format=%B refs/gov/mail/fy/a/q1 -- 2>/dev/null)
+dl_m=$(git --git-dir="$LF/origin.git" log -1 --format=%B refs/gov/mail/tFy/a/q1 -- 2>/dev/null)
 dl_m=${dl_m//${dl_q1:-unposted}/eeeeeeeeeeee}; dl_m=${dl_m/deadline: 30/deadline: 0}
-git --git-dir="$LF/origin.git" update-ref refs/gov/mail/fy/a/u1 \
+git --git-dir="$LF/origin.git" update-ref refs/gov/mail/tFy/a/u1 \
   "$(git --git-dir="$LF/origin.git" -c user.name=t -c user.email=t@t.test commit-tree "$dl_t" -m "$dl_m")"
 git -C "$LF/c1" fetch -q origin '+refs/gov/mail/*:refs/gov/remote/mail/*' 2>/dev/null
 mv "$LF/origin.git" "$LF/origin.away"
@@ -22948,7 +22971,7 @@ for dl_k in "loop loop_lib.py" "playbook render_playbook.py"; do
   [ -z "$dl_d" ] || [ -f "$dl_d/${dl_k#* }" ] || dl_d="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/$dl_d"
   [ -z "$dl_d" ] || cp -r "$dl_d" "$LF/np/${dl_k% *}"
 done
-dl_out=$(DL_SCRIPT="$LF/np/u/unattended.sh" run_deadline_arm c1 d6 post tFix --to build:fy --kind landed --subject bare "$LF/body.txt")
+dl_out=$(DL_SCRIPT="$LF/np/u/unattended.sh" run_deadline_arm c1 d6 post tFix --to build:tFy --kind landed --subject bare "$LF/body.txt")
 same "KDS24 AC5 with no policy kit beside the driver a post records deadline: 72 under one NOTE naming flow.wait-ceiling" \
   "$(read_deadline_keys refs/gov/mail/tFix/a/d6)$(grep -c 'NOTE - no policy kit resolves beside this kit' <<<"$dl_out") $(grep -c 'NOTE - no policy kit .*flow.wait-ceiling' <<<"$dl_out")" \
   "72 ack 1 1"
@@ -22957,7 +22980,7 @@ write_lease_policy '[flow]
 wait-ceiling = 30
 this line does not parse'
 dl_n=$(read_mail_refs "$LF/origin.git")
-dl_out=$(run_deadline_arm c1 d7 post tFix --to build:fy --kind landed --subject refused "$LF/body.txt"); dl_rc=$?
+dl_out=$(run_deadline_arm c1 d7 post tFix --to build:tFy --kind landed --subject refused "$LF/body.txt"); dl_rc=$?
 same "KDS24 AC5 an unparsable first policy revision refuses the post, exit 2 with the refusal, and the remote gains no ref" \
   "$dl_rc $(grep -c '^mail — not written · .' <<<"$dl_out") $(read_mail_refs "$LF/origin.git")" "2 1 $dl_n"
 rm -rf "$LF"
@@ -22965,19 +22988,21 @@ fi   # ---- region 8 continues below, past a seam of its own for the block above
 if in_shard 8; then
 
 # ==================================================================================================
-# KICK-dKeptSession-25 — A QUESTION TO A BUILD ANSWERED, OR DEFAULTED PAST ITS DEADLINE. Unit 24's
-# lease fixture again: c1, RUN_CLAIMS on and USERNAME daily-agent, so its fleet tag is `a`, answering as
-# tFix, and c2, a second clone of the same origin, asking as fy; unit 24's `run_deadline_arm` drives
-# both. AC2: c2's question with `--default no`, answered by c1 with one `--cite` of a file c1's base
-# commit holds, posts an `answer` to build:fy answering it whose body carries the `cites` line, and the
+# KICK-dKeptSession-25 — A QUESTION TO A BUILD ANSWERED, OR DEFAULTED PAST ITS DEADLINE. Unit 24's lease
+# fixture again: c1, RUN_CLAIMS on and USERNAME daily-agent, so its fleet tag is `a`, answering as tFix,
+# and c2, a second clone of the same origin, asking as tFy; unit 24's `run_deadline_arm` drives both.
+# AC2: c2's question with `--default no`, answered by c1 with one `--cite` of a file c1's base commit
+# holds, posts an `answer` to build:tFy answering it whose body carries the `cites` line, and the
 # sourced driver's `derive_mail_answer_outcome` prints `answered`; a second answer exits 1 naming the
 # state; a cite of a path the sha does not hold and one whose sha is `-x` each exit 2, the remote
-# unmoved; an id naming no question exits 2; `--mail read --cite` exits 2 with the read's form. AC3:
-# under `wait-ceiling = 30` (PINNED), a question no one answers whose line c1's feed planted an hour ago
-# reads `awaiting` and is the one `--open --ids` id; that same line re-planted 31 hours ago (PINNED) it
-# reads `defaulted`, `--open --ids` prints `none` and the read shows it `expired`, default `no`. RED,
-# observed at the close, is the base driver, which has no `answer` verb and no outcome. WHAT THIS BLOCK
-# DOES NOT DRIVE: the loop row, which the loop kit's three checks read over gov's composition (AC1).
+# unmoved; an id naming no question exits 2;
+
+# `--mail read --cite` exits 2 with the read's form. AC3: under `wait-ceiling = 30` (PINNED), a question
+# no one answers whose line c1's feed planted an hour ago reads `awaiting` and is the one `--open --ids`
+# id; that same line re-planted 31 hours ago (PINNED) it reads `defaulted`, `--open --ids` prints `none`
+# and the read shows it `expired`, default `no`. RED, observed at the close, is the base driver, which
+# has no `answer` verb and no outcome. WHAT THIS BLOCK DOES NOT DRIVE: the loop row, which the loop
+# kit's three checks read over gov's composition (AC1).
 # ==================================================================================================
 LF=$(mktemp -d); write_lease_fixture
 git clone -q "$LF/origin.git" "$LF/c2" 2>/dev/null && git -C "$LF/c2" config user.email t@t.test \
@@ -22986,18 +23011,18 @@ printf 'an answer body\n' > "$LF/body.txt"
 ma_pid='s/^mail — posted \([0-9a-f]*\) · .*/\1/p'
 ma_sha=$(git -C "$LF/c1" rev-parse HEAD)
 # ---- AC2
-ma_q=$(run_deadline_arm c2 q1 post fy --to build:tFix --kind question --subject 'q answered' --default no "$LF/body.txt" | sed -n "$ma_pid")
+ma_q=$(run_deadline_arm c2 q1 post tFy --to build:tFix --kind question --subject 'q answered' --default no "$LF/body.txt" | sed -n "$ma_pid")
 ma_out=$(run_deadline_arm c1 a1 answer tFix "${ma_q:-unposted}" "$LF/body.txt" --cite "memory/builds/tFix/README.md@$ma_sha"); ma_rc=$?
 ma_m=$(git --git-dir="$LF/origin.git" log -1 --format=%B refs/gov/mail/tFix/a/a1 -- 2>/dev/null)
-same "KDS25 AC2 the answer exits 0, posting kind answer to build:fy that answers the question, its body citing the file" \
-  "$ma_rc $(grep -c '^mail — posted ' <<<"$ma_out") $(grep -c '^kind: answer$' <<<"$ma_m") $(grep -c '^to: build:fy$' <<<"$ma_m") $(grep -c "^answers: ${ma_q:-unposted}$" <<<"$ma_m") $(grep -c "^cites memory/builds/tFix/README.md@$ma_sha$" <<<"$ma_m")" \
+same "KDS25 AC2 the answer exits 0, posting kind answer to build:tFy that answers the question, its body citing the file" \
+  "$ma_rc $(grep -c '^mail — posted ' <<<"$ma_out") $(grep -c '^kind: answer$' <<<"$ma_m") $(grep -c '^to: build:tFy$' <<<"$ma_m") $(grep -c "^answers: ${ma_q:-unposted}$" <<<"$ma_m") $(grep -c "^cites memory/builds/tFix/README.md@$ma_sha$" <<<"$ma_m")" \
   "0 1 1 1 1 1"
 ma_got=$( cd "$LF/c1" || exit 1; set +u; . "$SCRIPT" >/dev/null 2>&1; load_driver_conf >/dev/null 2>&1
   GOV_RUNLOG=0 derive_mail_answer_outcome tFix "${ma_q:-unposted}" 2>/dev/null; printf 'rc %s' "$?" )
 same "KDS25 AC2 the sourced driver's derive_mail_answer_outcome prints answered, exit 0" "$(tr '\n' ' ' <<<"$ma_got")" "answered rc 0"
 ma_out=$(run_deadline_arm c1 a2 answer tFix "${ma_q:-unposted}" "$LF/body.txt"); ma_rc=$?
 same "KDS25 AC2 a second answer exits 1 naming the question answered" "$ma_rc [$ma_out]" "1 [answer — ${ma_q:-unposted} · answered]"
-ma_q2=$(run_deadline_arm c2 q2 post fy --to build:tFix --kind question --subject 'q cited' --default no "$LF/body.txt" | sed -n "$ma_pid")
+ma_q2=$(run_deadline_arm c2 q2 post tFy --to build:tFix --kind question --subject 'q cited' --default no "$LF/body.txt" | sed -n "$ma_pid")
 ma_n=$(read_mail_refs "$LF/origin.git"); ma_got=""
 for ma_c in "memory/builds/tFix/absent.md@$ma_sha|names no file this clone holds at that commit" \
     "memory/builds/tFix/README.md@-x|--cite takes <path>@<sha>, not memory/builds/tFix/README.md@-x"; do
@@ -23014,9 +23039,9 @@ write_lease_policy '[flow]
 wait-ceiling = 30'
 git -C "$LF/c2" fetch -q origin 2>/dev/null
 run_deadline_arm c1 a5 ack tFix "${ma_q2:-unposted}" >/dev/null
-ma_q3=$(run_deadline_arm c2 q3 post fy --to build:tFix --kind question --subject 'q unanswered' --default no "$LF/body.txt" | sed -n "$ma_pid")
-ma_c=$(git --git-dir="$LF/origin.git" rev-parse --verify -q refs/gov/mail/fy/a/q3)
-add_claim_sighting "$LF/c1" refs/gov/mail/fy/a/q3 "$(git --git-dir="$LF/origin.git" mktree </dev/null)" "$ma_c" "$(derive_claim_ago 3600)"
+ma_q3=$(run_deadline_arm c2 q3 post tFy --to build:tFix --kind question --subject 'q unanswered' --default no "$LF/body.txt" | sed -n "$ma_pid")
+ma_c=$(git --git-dir="$LF/origin.git" rev-parse --verify -q refs/gov/mail/tFy/a/q3)
+add_claim_sighting "$LF/c1" refs/gov/mail/tFy/a/q3 "$(git --git-dir="$LF/origin.git" mktree </dev/null)" "$ma_c" "$(derive_claim_ago 3600)"
 ma_got=$( cd "$LF/c1" || exit 1; set +u; . "$SCRIPT" >/dev/null 2>&1; load_driver_conf >/dev/null 2>&1
   GOV_RUNLOG=0 derive_mail_answer_outcome tFix "${ma_q3:-unposted}" 2>/dev/null )
 same "KDS25 AC3 an unanswered question under deadline 30 sighted an hour ago reads awaiting, the one --open --ids id" \
@@ -23035,11 +23060,11 @@ if in_shard 8; then
 
 # ==================================================================================================
 # KICK-dKeptSession-44 AC25, AC27 — A REPLY POSTS THROUGH ITS OWN VERB, AND NO POST WRITES PAST A FAILED
-# FETCH. Unit 24's lease fixture again, c2 a second clone asking as fy. AC25: c2's question to
-# build:tFix; c1, posting as a third build dB, `--mail post dB --to build:fy --kind ack --answers <id>
+# FETCH. Unit 24's lease fixture again, c2 a second clone asking as tFy. AC25: c2's question to
+# build:tFix; c1, posting as a third build dB, `--mail post dB --to build:tFy --kind ack --answers <id>
 # <body>`, the form S28 names, exits 2 naming `--mail ack`, and `--kind answer` names `--mail answer`;
 # `--mail read tFix --open --ids` still prints the id; `--mail ack tFix <id>` then posts, and the id is
-# open no more. AC27: the origin moved away, `--mail post tFix --to build:fy --kind landed` exits 2
+# open no more. AC27: the origin moved away, `--mail post tFix --to build:tFy --kind landed` exits 2
 # naming the failed `git fetch`, and with the origin moved back neither it nor c1 holds the session's
 # mail ref. STAGED: the base driver, which posts the third build's ack and releases the question, and
 # a scratch copy of the driver reading a failed fetch as 0; RED, observed at the close. WHAT THIS BLOCK
@@ -23049,11 +23074,11 @@ LF=$(mktemp -d); write_lease_fixture
 git clone -q "$LF/origin.git" "$LF/c2" 2>/dev/null && git -C "$LF/c2" config user.email t@t.test \
   && git -C "$LF/c2" config user.name t && git -C "$LF/c2" config core.autocrlf false
 printf 'a reply body\n' > "$LF/body.txt"
-kd44_q=$(run_deadline_arm c2 q1 post fy --to build:tFix --kind question --subject 'q held' --default no "$LF/body.txt" \
+kd44_q=$(run_deadline_arm c2 q1 post tFy --to build:tFix --kind question --subject 'q held' --default no "$LF/body.txt" \
   | sed -n 's/^mail — posted \([0-9a-f]*\) · .*/\1/p')
 kd44_got=""
 for kd44_k in ack answer; do
-  kd44_out=$(run_deadline_arm c1 x1 post dB --to build:fy --kind "$kd44_k" --answers "${kd44_q:-unposted}" "$LF/body.txt")
+  kd44_out=$(run_deadline_arm c1 x1 post dB --to build:tFy --kind "$kd44_k" --answers "${kd44_q:-unposted}" "$LF/body.txt")
   kd44_got="$kd44_got$? $(grep -c -- "post it with --mail $kd44_k," <<<"$kd44_out");"
 done
 same "KDS44 AC25 a third build's --mail post of kind ack, then answer, exits 2 naming that reply's own verb" "$kd44_got" "2 1;2 1;"
@@ -23062,7 +23087,7 @@ kd44_out=$(run_deadline_arm c1 x2 ack tFix "${kd44_q:-unposted}"); kd44_rc=$?
 same "KDS44 AC25 --mail ack tFix <id> posts, and no id is open after it" \
   "$kd44_rc $(grep -c '^mail — posted ' <<<"$kd44_out") $(run_deadline_arm c1 r1 read tFix --open --ids)" "0 1 none"
 mv "$LF/origin.git" "$LF/origin.gone"
-kd44_out=$(run_deadline_arm c1 x3 post tFix --to build:fy --kind landed --subject gone "$LF/body.txt"); kd44_rc=$?
+kd44_out=$(run_deadline_arm c1 x3 post tFix --to build:tFy --kind landed --subject gone "$LF/body.txt"); kd44_rc=$?
 mv "$LF/origin.gone" "$LF/origin.git"
 same "KDS44 AC27 an unreachable origin refuses the post, exit 2 naming the fetch, and no mail ref of the session stands" \
   "$kd44_rc $(grep -c '^mail — not written · the remote did not answer, git fetch exited ' <<<"$kd44_out") $(git --git-dir="$LF/origin.git" for-each-ref refs/gov/mail/tFix/a/x3 | grep -c .) $(git -C "$LF/c1" for-each-ref refs/gov | grep -c '/x3$')" \
@@ -23071,7 +23096,7 @@ rm -rf "$LF"
 
 # ==================================================================================================
 # KICK-dKeptSession-62 AC13 (S15) — SEVERAL ACKS LAND TOGETHER OR NOT AT ALL. Unit 24's lease fixture
-# again, c2 asking as fy. a and b posted to build:tFix and a's ack posted by c1's session x1: `--mail
+# again, c2 asking as tFy. a and b posted to build:tFix and a's ack posted by c1's session x1: `--mail
 # ack tFix a b` from x2 skips a, whose row reads `acked`, naming it as `mail — already acked a`, and
 # posts b's ack alone, exit 0, so b reads acked (KICK-dKeptSession-63 S15 supersedes 62 AC13's
 # duplicate exit 1 here; RED, observed at the close: a driver without the skip, under which the
@@ -23086,16 +23111,16 @@ git clone -q "$LF/origin.git" "$LF/c2" 2>/dev/null && git -C "$LF/c2" config use
   && git -C "$LF/c2" config user.name t && git -C "$LF/c2" config core.autocrlf false
 printf 'a question body\n' > "$LF/body.txt"
 kd62_pid='s/^mail — posted \([0-9a-f]*\) · .*/\1/p'
-kd62_a=$(run_deadline_arm c2 q1 post fy --to build:tFix --kind question --subject 'q a' --default no "$LF/body.txt" | sed -n "$kd62_pid")
-kd62_b=$(run_deadline_arm c2 q1 post fy --to build:tFix --kind question --subject 'q b' --default no "$LF/body.txt" | sed -n "$kd62_pid")
+kd62_a=$(run_deadline_arm c2 q1 post tFy --to build:tFix --kind question --subject 'q a' --default no "$LF/body.txt" | sed -n "$kd62_pid")
+kd62_b=$(run_deadline_arm c2 q1 post tFy --to build:tFix --kind question --subject 'q b' --default no "$LF/body.txt" | sed -n "$kd62_pid")
 run_deadline_arm c1 x1 ack tFix "${kd62_a:-unposted}" >/dev/null
 kd62_out=$(run_deadline_arm c1 x2 ack tFix "${kd62_a:-unposted}" "${kd62_b:-unposted}"); kd62_rc=$?
 same "KDS62 AC13 KDS63 S15 with a's ack already posted, --mail ack tFix a b names a already acked, posts b's ack alone and exits 0" \
   "$kd62_rc $(grep -c "^mail — already acked ${kd62_a:-unposted}$" <<<"$kd62_out") $(grep -c '^mail — posted ' <<<"$kd62_out")" "0 1 1"
 same "KDS62 AC13 KDS63 S15 ...and --mail read tFix shows b acked" \
   "$(run_deadline_arm c1 r1 read tFix | awk -F'\t' -v q="${kd62_b:-unposted}" '$1 == q { print $4 }')" "acked"
-kd62_c=$(run_deadline_arm c2 q1 post fy --to build:tFix --kind question --subject 'q c' --default no "$LF/body.txt" | sed -n "$kd62_pid")
-kd62_d=$(run_deadline_arm c2 q1 post fy --to build:tFix --kind question --subject 'q d' --default no "$LF/body.txt" | sed -n "$kd62_pid")
+kd62_c=$(run_deadline_arm c2 q1 post tFy --to build:tFix --kind question --subject 'q c' --default no "$LF/body.txt" | sed -n "$kd62_pid")
+kd62_d=$(run_deadline_arm c2 q1 post tFy --to build:tFix --kind question --subject 'q d' --default no "$LF/body.txt" | sed -n "$kd62_pid")
 kd62_out=$(run_deadline_arm c1 x3 ack tFix "${kd62_c:-unposted}" "${kd62_d:-unposted}"); kd62_rc=$?
 read_kd62_field() { git --git-dir="$LF/origin.git" log -1 --format=%B "$1" -- 2>/dev/null | sed -n "s/^$2: //p"; } # rev · key -> the value its message records
 same "KDS62 AC13 with neither acked, --mail ack tFix c d prints two mail — posted lines and exits 0" \
@@ -23118,10 +23143,10 @@ same "KDS62 AC13 ...the session ref's tip answers d, its parent answers c, and i
 # reads `-` and `--feed check` exits 1. WHAT THIS BLOCK DOES NOT DRIVE: a chain's lost update, a lease
 # flush's queued chain, which names no lower commit, or two sessions acking one id at one instant.
 # ==================================================================================================
-kd63_e=$(run_deadline_arm c2 q1 post fy --to build:tFix --kind question --subject 'q e' --default no "$LF/body.txt" | sed -n "$kd62_pid")
-kd63_f=$(run_deadline_arm c2 q1 post fy --to build:tFix --kind question --subject 'q f' --default no "$LF/body.txt" | sed -n "$kd62_pid")
-kd63_g=$(run_deadline_arm c2 q1 post fy --to build:tFix --kind question --subject 'q g' --default no "$LF/body.txt" | sed -n "$kd62_pid")
-kd63_h=$(run_deadline_arm c2 q1 post fy --to build:tFix --kind question --subject 'q h' --default no "$LF/body.txt" | sed -n "$kd62_pid")
+kd63_e=$(run_deadline_arm c2 q1 post tFy --to build:tFix --kind question --subject 'q e' --default no "$LF/body.txt" | sed -n "$kd62_pid")
+kd63_f=$(run_deadline_arm c2 q1 post tFy --to build:tFix --kind question --subject 'q f' --default no "$LF/body.txt" | sed -n "$kd62_pid")
+kd63_g=$(run_deadline_arm c2 q1 post tFy --to build:tFix --kind question --subject 'q g' --default no "$LF/body.txt" | sed -n "$kd62_pid")
+kd63_h=$(run_deadline_arm c2 q1 post tFy --to build:tFix --kind question --subject 'q h' --default no "$LF/body.txt" | sed -n "$kd62_pid")
 kd63_r=refs/gov/mail/tFix/a/x3
 # ---- AC12
 kd63_out=$(run_deadline_arm c1 x3 ack tFix "${kd63_e:-unposted}" "${kd63_f:-unposted}"); kd63_rc=$?
@@ -23160,10 +23185,11 @@ if in_shard 8; then
 # `build_claim_held` and the aged `mine` claim the landed `--beat` arm seeds, a `Gov-Transition` commit
 # of tRun on the branch, so the first beat creates the build lease with that transition as its
 # `witness`. Each later beat is made due by planting its tip's first sighting in this clone's feed a
-# third of the stale bound ago, and each question is a `--mail post` from fy to build:tRun under the
+# third of the stale bound ago, and each question is a `--mail post` from tFy to build:tRun under the
 # default `flow.wait-ceiling`, 72 hours (PINNED), its feed line re-planted 30 hours ago (PINNED). AC4:
 # with that question open, a due beat under the default `progress` writes `renews: yes`, keeps the
 # transition as its `witness` and ends ` · wait question <id>`, and a second due beat does the same;
+
 # RED, a scratch driver whose `read_lease_renewal` skips the question step, writes `renews: no`. AC5:
 # the question's line re-planted 73 hours ago (PINNED), it reads `defaulted` and the beat writes
 # `renews: no`, the witness unchanged and no wait named; a second question renews a beat, is answered
@@ -23182,9 +23208,9 @@ out=$(run --beat tRun)
 same "KDS25 AC4 the first beat creates the build lease at epoch 1, its witness the newest transition" \
   "$(grep -c '^unattended: beat — tRun · renewed ' <<<"$out") $(read_claim_field tRun epoch) $(read_claim_field tRun witness)" "1 1 $kw_t"
 # ---- AC4
-kw_q1=$(GOV_NODE=a CLAUDE_CODE_SESSION_ID=t1 bash "$SCRIPT" --mail post fy --to build:tRun --kind question --subject 'q one' --default no "$kw_d/body.txt" 2>/dev/null | sed -n "$kw_pid")
+kw_q1=$(GOV_NODE=a CLAUDE_CODE_SESSION_ID=t1 bash "$SCRIPT" --mail post tFy --to build:tRun --kind question --subject 'q one' --default no "$kw_d/body.txt" 2>/dev/null | sed -n "$kw_pid")
 GOV_NODE=a bash "$SCRIPT" --mail read tRun >/dev/null 2>&1
-kw_c=$(git --git-dir="$ORIGIN" rev-parse --verify -q refs/gov/mail/fy/a/t1)
+kw_c=$(git --git-dir="$ORIGIN" rev-parse --verify -q refs/gov/mail/tFy/a/t1)
 awk -F'\t' -v OFS='\t' -v c="$kw_c" -v s="$(derive_claim_ago $((30 * 3600)))" '$5 == c { $6 = s } 1' "$kw_f" > "$kw_f.new" && mv "$kw_f.new" "$kw_f"
 kw_got=""
 for kw_i in 1 2; do
@@ -23214,9 +23240,9 @@ same "KDS25 AC5 the question sighted 73 hours ago reads defaulted, and a due bea
 kw_got=""
 for kw_i in 2 3; do
   kw_drv=$SCRIPT; [ "$kw_i" = 2 ] || kw_drv="$kw_d/store/unattended.sh"
-  kw_q=$(GOV_NODE=a CLAUDE_CODE_SESSION_ID=t$kw_i bash "$SCRIPT" --mail post fy --to build:tRun --kind question --subject "q $kw_i" --default no "$kw_d/body.txt" 2>/dev/null | sed -n "$kw_pid")
+  kw_q=$(GOV_NODE=a CLAUDE_CODE_SESSION_ID=t$kw_i bash "$SCRIPT" --mail post tFy --to build:tRun --kind question --subject "q $kw_i" --default no "$kw_d/body.txt" 2>/dev/null | sed -n "$kw_pid")
   GOV_NODE=a bash "$SCRIPT" --mail read tRun >/dev/null 2>&1
-  kw_c=$(git --git-dir="$ORIGIN" rev-parse --verify -q "refs/gov/mail/fy/a/t$kw_i")
+  kw_c=$(git --git-dir="$ORIGIN" rev-parse --verify -q "refs/gov/mail/tFy/a/t$kw_i")
   awk -F'\t' -v OFS='\t' -v c="$kw_c" -v s="$(derive_claim_ago $((30 * 3600)))" '$5 == c { $6 = s } 1' "$kw_f" > "$kw_f.new" && mv "$kw_f.new" "$kw_f"
   awk -F'\t' -v OFS='\t' -v c="$(read_claim_ref tRun)" -v s="$(derive_claim_ago $((GH_BOUND / 3)))" '$5 == c { $6 = s } 1' "$kw_f" > "$kw_f.new" && mv "$kw_f.new" "$kw_f"
   out=$(bash "$kw_drv" --beat tRun 2>&1)
@@ -23231,9 +23257,9 @@ same "KDS25 AC5 a beat renews on an open question, and after its answer the next
   "${kw_got%%;*}" "yes $kw_t [ · wait question ${kw_q2:-unposted}] no 0"
 same "KDS25 AC5 RED: a scratch driver storing the question's commit as the witness renews once more after the answer" \
   "${kw_got#*;}" "yes ${kw_c3:-unposted} [ · wait question ${kw_q:-unposted}] yes 0;"
-kw_q=$(GOV_NODE=a CLAUDE_CODE_SESSION_ID=t4 bash "$SCRIPT" --mail post fy --to build:tRun --kind question --subject 'q four' --default no "$kw_d/body.txt" 2>/dev/null | sed -n "$kw_pid")
+kw_q=$(GOV_NODE=a CLAUDE_CODE_SESSION_ID=t4 bash "$SCRIPT" --mail post tFy --to build:tRun --kind question --subject 'q four' --default no "$kw_d/body.txt" 2>/dev/null | sed -n "$kw_pid")
 GOV_NODE=a bash "$SCRIPT" --mail read tRun >/dev/null 2>&1
-kw_c=$(git --git-dir="$ORIGIN" rev-parse --verify -q refs/gov/mail/fy/a/t4)
+kw_c=$(git --git-dir="$ORIGIN" rev-parse --verify -q refs/gov/mail/tFy/a/t4)
 awk -F'\t' -v OFS='\t' -v c="$kw_c" -v s="$(derive_claim_ago $((30 * 3600)))" '$5 == c { $6 = s } 1' "$kw_f" > "$kw_f.new" && mv "$kw_f.new" "$kw_f"
 git commit -q --allow-empty -m move -m "Gov-Transition: designing -> building · build=tRun · item=i · sha=def" --no-verify
 kw_t2=$(git rev-parse HEAD)
@@ -23250,27 +23276,29 @@ if in_shard 8; then
 # ==================================================================================================
 # KICK-dKeptSession-21 — NEWS SHOWN AS `mailbox.notice` SAYS. The lease fixture's clone c1 is B, the
 # reader, RUN_CLAIMS on, its policy landed by `write_lease_policy`; c2, a second clone of the origin
-# under GOV_NODE=b, is A, posting from fy to build:tFix with `--default no`. B's stamp is
+# under GOV_NODE=b, is A, posting from tFy to build:tFix with `--default no`. B's stamp is
 # `mail-notice.tFix.log` under c1's sidecar root, and B's session k21 is bound to tFix by a `session:`
 # fact in c1's `memory/builds/tFix/RUN.md`, which the hook's lease scan reads. AC1: B's notice at an
 # item boundary names A's message, ` · fetched · item <key>`; a scratch copy whose notice reads the
-# cache only prints `mail — none`, the RED a boundary that never fetches is. AC2: c1's origin pointed
-# at a missing path, the notice prints the id with ` · local copy <n>s old (` and the fetch's cause,
-# `<n>` within two seconds of the stamp's age by `stat`, the stamp unmoved; `--local` names
-# `(--local)` and prints no cause. AC7: a ring of eleven hex digits, or a ref outside the mail grammar,
-# exits 2 with the origin away and prints no cause, so nothing was read; a valid pair prints S1's line;
-# under `deps.messaging = "live-and-mailbox"` with no ring a new message is still shown. AC5 and AC4,
-# under `notice = "every-tool-call"` and `fetch-seconds = 10` (PINNED, the planted interval): with the
-# origin away and the stamp fresh the hook prints the ids within 500 ms (PINNED), and prints nothing
-# for a subagent's call or an unbound session; fed a payload every two seconds (PINNED) for 22
-# seconds, it names a message posted after the stamp within 20 seconds (PINNED, twice the interval),
-# its marker created one to three times (PINNED, the window over the interval, plus one); a copy whose
-# S6 spawns nothing never names the next one, the RED a hook that never fetches is. AC6: a fresh
-# fixture whose first policy revision does not parse prints one NOTE per key, reads `every-item` and
-# writes it into the stamp, so the hook prints nothing. RED, observed at the close, is the base
-# driver, which has no `--mail notice`. WHAT THIS BLOCK DOES NOT DRIVE: the boundary verb's step, the
-# kickoff engine's `mail-notice-boundary` plant's (AC3); the texts (AC8 to AC10), probed in the unit's
-# acceptance ledger.
+# cache only prints `mail — none`, the RED a boundary that never fetches is.
+
+# AC2: c1's origin pointed at a missing path, the notice prints the id with ` · local copy <n>s old (`
+# and the fetch's cause, `<n>` within two seconds of the stamp's age by `stat`, the stamp unmoved;
+# `--local` names `(--local)` and prints no cause. AC7: a ring of eleven hex digits, or a ref outside
+# the mail grammar, exits 2 with the origin away and prints no cause, so nothing was read; a valid pair
+# prints S1's line; under `deps.messaging = "live-and-mailbox"` with no ring a new message is still
+# shown. AC5 and AC4, under `notice = "every-tool-call"` and `fetch-seconds = 10` (PINNED, the planted
+# interval): with the origin away and the stamp fresh the hook prints the ids within 500 ms (PINNED),
+# and prints nothing for a subagent's call or an unbound session; fed a payload every two seconds
+# (PINNED) for 22 seconds, it names a message posted after the stamp within 20 seconds (PINNED, twice
+# the interval), its marker created one to three times (PINNED, the window over the interval, plus one);
+# a copy whose S6 spawns nothing never names the next one, the RED a hook that never fetches is.
+
+# AC6: a fresh fixture whose first policy revision does not parse prints one NOTE per key, reads
+# `every-item` and writes it into the stamp, so the hook prints nothing. RED, observed at the close, is
+# the base driver, which has no `--mail notice`. WHAT THIS BLOCK DOES NOT DRIVE: the boundary verb's
+# step, the kickoff engine's `mail-notice-boundary` plant's (AC3); the texts (AC8 to AC10), probed in
+# the unit's acceptance ledger.
 # ==================================================================================================
 LF=$(mktemp -d); write_lease_fixture
 git clone -q "$LF/origin.git" "$LF/c2" 2>/dev/null && git -C "$LF/c2" config user.email t@t.test \
@@ -23282,7 +23310,7 @@ nt_pid='s/^mail — posted \([0-9a-f]*\) · .*/\1/p'
 nt_c1=$(cygpath -m "$LF/c1" 2>/dev/null || printf '%s' "$LF/c1")
 run_notice_arm() { # clone · GOV_NODE · --mail args -> the driver's stdout and exit, its stderr in $LF/err; NT_SCRIPT names a scratch driver
   local c=$1 g=$2; shift 2
-  ( cd "$LF/$c" && GOV_NODE=$g CLAUDE_CODE_SESSION_ID=p1 GOV_RUNLOG=0 bash "${NT_SCRIPT:-$SCRIPT}" --mail "$@" 2>"$LF/err" )
+  ( cd "$LF/$c" && write_writer_binding p1 "$g" && GOV_NODE=$g CLAUDE_CODE_SESSION_ID=p1 GOV_RUNLOG=0 bash "${NT_SCRIPT:-$SCRIPT}" --mail "$@" 2>"$LF/err" )
 }
 run_notice_hook() { # hook file · session · [agent id] -> the hook's stdout over one PostToolUse payload with c1 as its cwd
   local p
@@ -23293,7 +23321,7 @@ run_notice_hook() { # hook file · session · [agent id] -> the hook's stdout ov
 nt_out=$(run_notice_arm c1 a notice tFix)
 same "KDS21 AC1 B's first notice prints none, fetched, and writes the stamp" "[$nt_out] $([ -f "$nt_st" ] && echo written)" \
   "[mail — none for tFix · fetched] written"
-nt_q1=$(run_notice_arm c2 b post fy --to build:tFix --kind question --subject 'q one' --default no "$LF/body.txt" | sed -n "$nt_pid")
+nt_q1=$(run_notice_arm c2 b post tFy --to build:tFix --kind question --subject 'q one' --default no "$LF/body.txt" | sed -n "$nt_pid")
 mkdir -p "$LF/sc"; cp "$HERE/lib-unattended.sh" "$LF/sc/"
 sed 's/rows=$(read_mailbox "$slug" soft 2>"$d\/err")/rows=$(read_mailbox "$slug" local 2>"$d\/err")/' "$SCRIPT" > "$LF/sc/unattended.sh"
 same "KDS21 AC1 the scratch copy differs from the driver by its notice's one read line" "$(diff "$SCRIPT" "$LF/sc/unattended.sh" | grep -c '^>')" "1"
@@ -23315,18 +23343,18 @@ nt_out=$(run_notice_arm c1 a notice tFix --local)
 same "KDS21 AC2 --local names (--local) and prints no cause" \
   "$(sed -n 's/^mail — 1 unread for tFix · [0-9a-f]* · local copy [0-9]*s old \((--local)\)$/\1/p' <<<"$nt_out") $(grep -c 'mail — local copy:' "$LF/err")" "(--local) 0"
 # ---- AC7
-nt_out=$(run_notice_arm c1 a notice tFix --ring refs/gov/mail/fy/b/p1 0123456789a); nt_rc=$?
+nt_out=$(run_notice_arm c1 a notice tFix --ring refs/gov/mail/tFy/b/p1 0123456789a); nt_rc=$?
 same "KDS21 AC7 a ring of eleven hex digits exits 2 before any read, the origin away printing no cause" "$nt_rc [$nt_out] [$(<"$LF/err")]" \
   "2 [mail — not read · --ring takes a mail ref and a twelve-hex-digit id] []"
 nt_out=$(run_notice_arm c1 a notice tFix --ring refs/heads/main 0123456789ab); nt_rc=$?
 same "KDS21 AC7 a ref outside the mail grammar exits 2 before any read" "$nt_rc [$nt_out] [$(<"$LF/err")]" \
   "2 [mail — not read · --ring takes a mail ref and a twelve-hex-digit id] []"
 git -C "$LF/c1" remote set-url origin "$LF/origin.git"
-nt_out=$(run_notice_arm c1 a notice tFix --ring refs/gov/mail/fy/b/p1 "${nt_q1:-unposted}")
+nt_out=$(run_notice_arm c1 a notice tFix --ring refs/gov/mail/tFy/b/p1 "${nt_q1:-unposted}")
 same "KDS21 AC7 a valid ring runs the notice, whose line is S1's" "$nt_out" "mail — 1 unread for tFix · ${nt_q1:-unposted} · fetched"
 write_lease_policy '[deps]
 messaging = "live-and-mailbox"'
-nt_q2=$(run_notice_arm c2 b post fy --to build:tFix --kind question --subject 'q two' --default no "$LF/body.txt" | sed -n "$nt_pid")
+nt_q2=$(run_notice_arm c2 b post tFy --to build:tFix --kind question --subject 'q two' --default no "$LF/body.txt" | sed -n "$nt_pid")
 nt_out=$(run_notice_arm c1 a notice tFix --item "$nt_k")
 same "KDS21 AC7 under live-and-mailbox with no ring delivered the boundary still shows the message" "$(grep -c " ${nt_q2:-unposted} · fetched · item " <<<"$nt_out")" "1"
 # ---- AC5
@@ -23382,7 +23410,7 @@ git -C "$LF/c1" remote set-url origin "$LF/origin.git"
 run_notice_arm c1 a notice tFix >/dev/null
 same "KDS79 S3 a fetched notice removes the marker" "$([ -e "$nt_st.fetching" ] && echo kept || echo removed)" "removed"
 # ---- AC4
-nt_q3=$(run_notice_arm c2 b post fy --to build:tFix --kind question --subject 'q three' --default no "$LF/body.txt" | sed -n "$nt_pid")
+nt_q3=$(run_notice_arm c2 b post tFy --to build:tFix --kind question --subject 'q three' --default no "$LF/body.txt" | sed -n "$nt_pid")
 nt_t0=$EPOCHSECONDS; nt_got=""; nt_made=0
 for nt_i in 1 2 3 4 5 6 7 8 9 10 11; do
   nt_pre=0; [ ! -e "$nt_st.fetching" ] || nt_pre=1
@@ -23401,7 +23429,7 @@ cp "$(node -e 'require(process.argv[1]).loadMessages(); process.stdout.write(Obj
 sed 's/= spawn(bash, /= ((...a) => ({ on() {}, unref() {} }))(bash, /' "$RT_HOOKS/mail-notice.js" > "$LF/hk/mail-notice.js"
 same "KDS21 AC4 the stubbed hook differs from the hook by its one spawn line" "$(diff "$RT_HOOKS/mail-notice.js" "$LF/hk/mail-notice.js" | grep -c '^>')" "1"
 for nt_i in $(seq 1 30); do [ -e "$nt_st.fetching" ] || break; sleep 1; done
-nt_q4=$(run_notice_arm c2 b post fy --to build:tFix --kind question --subject 'q four' --default no "$LF/body.txt" | sed -n "$nt_pid")
+nt_q4=$(run_notice_arm c2 b post tFy --to build:tFix --kind question --subject 'q four' --default no "$LF/body.txt" | sed -n "$nt_pid")
 nt_got=0
 for nt_i in 1 2 3 4 5 6 7 8 9 10 11; do
   nt_out=$(run_notice_hook "$LF/hk/mail-notice.js" k21)
@@ -23426,28 +23454,29 @@ if in_shard 8; then
 
 # ==================================================================================================
 # KICK-dKeptSession-6 — A POST'S TAIL RINGS THE CHANNELS `deps.messaging` PICKS, WITH ONLY THE REF AND
-# THE ID. The lease fixture's clone c1, RUN_CLAIMS on and USERNAME daily-agent, so its fleet tag is
-# `a`, each post a `landed` one to build:fy on a session of its own; a value lands through
+# THE ID. The lease fixture's clone c1, RUN_CLAIMS on and USERNAME daily-agent, so its fleet tag is `a`,
+# each post a `landed` one to build:tFy on a session of its own; a value lands through
 # `write_lease_policy`. AC1: with no `deps.messaging` set the post's last two lines are its posted line
 # and `ring — none …`, exit 0; under `mailbox-only` its last line is `ring — off …`, exit 0. AC3: under
 # `live-only` the mail ref still moves on the origin and the ring line is `ring — none …`. AC2: a
 # sourced driver whose `run_mail_ring` is a recorder holds one call of two arguments, the ref and the
 # id, the origin already at the message commit when it runs; with `write_gov_ref` returning 1 the
-# recorder holds nothing and the post prints `mail — lost`, exit 1. AC4: a sourced driver whose
-# `read_lease_policy` refuses `deps.messaging` alone prints S2's NOTE naming the planted refusal and
-# the `live-and-mailbox` ring line, exit 0. RED, observed at the close, is the base driver, which
-# prints no ring line. WHAT THIS BLOCK DOES NOT DRIVE: a live post, which the runtime selftest's
-# session-node arm drives over fixture tables (TOOL-dWellOiledMachine-35 AC5); the texts and generated
-# copies (AC5 to AC7), probed in the unit's acceptance ledger.
+# recorder holds nothing and the post prints `mail — lost`, exit 1.
+
+# AC4: a sourced driver whose `read_lease_policy` refuses `deps.messaging` alone prints S2's NOTE naming
+# the planted refusal and the `live-and-mailbox` ring line, exit 0. RED, observed at the close, is the
+# base driver, which prints no ring line. WHAT THIS BLOCK DOES NOT DRIVE: a live post, which the runtime
+# selftest's session-node arm drives over fixture tables (TOOL-dWellOiledMachine-35 AC5); the texts and
+# generated copies (AC5 to AC7), probed in the unit's acceptance ledger.
 # ==================================================================================================
 LF=$(mktemp -d); write_lease_fixture
 printf 'a message body\n' > "$LF/body.txt"
 # TOOL-dWellOiledMachine-35 S5: the ring runs the runtime kit's live inbox, and no session on c1 is bound
-# to build:fy, so its line is the no-session line; a ring naming no message on its ref says so.
-mr_none='ring — none · no live session bound to build:fy'
+# to build:tFy, so its line is the no-session line; a ring naming no message on its ref says so.
+mr_none='ring — none · no live session bound to build:tFy'
 run_ring_arm() { # session · subject -> the post's stdout and exit
-  ( cd "$LF/c1" && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=$1 GOV_RUNLOG=0 \
-      bash "$SCRIPT" --mail post tFix --to build:fy --kind landed --subject "$2" "$LF/body.txt" 2>/dev/null )
+  ( cd "$LF/c1" && write_writer_binding "$1" daily-agent && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=$1 GOV_RUNLOG=0 \
+      bash "$SCRIPT" --mail post tFix --to build:tFy --kind landed --subject "$2" "$LF/body.txt" 2>/dev/null )
 }
 # ---- AC1
 mr_out=$(run_ring_arm r1 'ring default'); mr_rc=$?
@@ -23467,10 +23496,10 @@ same "KDS6 AC3 under live-only the mail ref still moves on the origin and the ri
   "$mr_rc $(git --git-dir="$LF/origin.git" for-each-ref --format=x refs/gov/mail/tFix/a/r3 | grep -c .) [$(tail -n 1 <<<"$mr_out")]" \
   "0 1 [$mr_none]"
 # ---- AC2
-mr_got=$( cd "$LF/c1" || exit 1; export USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=r4 GOV_RUNLOG=0
+mr_got=$( cd "$LF/c1" || exit 1; write_writer_binding r4 daily-agent; export USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=r4 GOV_RUNLOG=0
   set +u; . "$SCRIPT" >/dev/null 2>&1; load_driver_conf >/dev/null 2>&1
   run_mail_ring() { printf '%s ' "$#" "$@" "$(git ls-remote origin "$1" | cut -f1)" > "$LF/rec"; }
-  write_mail_post tFix build:fy landed 'ring recorded' none none none "$LF/body.txt" none >/dev/null; echo "$?" )
+  write_mail_post tFix build:tFy landed 'ring recorded' none none none "$LF/body.txt" none >/dev/null; echo "$?" )
 mr_id=$(git --git-dir="$LF/origin.git" log -1 --format=%B refs/gov/mail/tFix/a/r4 -- 2>/dev/null | sed -n 's/^id: //p')
 same "KDS6 AC2 the recorder holds one call of the ref and the id, the origin already at the message commit" \
   "$mr_got [$(cat "$LF/rec" 2>/dev/null)]" \
@@ -23480,7 +23509,7 @@ mr_got=$( cd "$LF/c1" || exit 1; export USERNAME=daily-agent CLAUDE_CODE_SESSION
   set +u; . "$SCRIPT" >/dev/null 2>&1; load_driver_conf >/dev/null 2>&1
   run_mail_ring() { printf '%s ' "$#" "$@" > "$LF/rec"; }
   write_gov_ref() { return 1; }
-  mr_o=$(write_mail_post tFix build:fy landed 'ring lost' none none none "$LF/body.txt" none); echo "$? $(grep -c '^mail — lost ' <<<"$mr_o")" )
+  mr_o=$(write_mail_post tFix build:tFy landed 'ring lost' none none none "$LF/body.txt" none); echo "$? $(grep -c '^mail — lost ' <<<"$mr_o")" )
 same "KDS6 AC2 a lost write prints mail — lost, exit 1, and the recorder holds no call" \
   "$mr_got $([ -e "$LF/rec" ] && echo rung || echo silent)" "1 1 silent"
 # ---- AC4
@@ -23488,10 +23517,10 @@ mr_got=$( cd "$LF/c1" || exit 1; set +u; . "$SCRIPT" >/dev/null 2>&1; load_drive
   eval "$(declare -f read_lease_policy | sed '1s/^read_lease_policy /read_lease_policy_once /')"
   read_lease_policy() { [ "${1:-}" = deps.messaging ] || { read_lease_policy_once "$@"; return; }
     LP_VALUE="a planted refusal"; printf '%s\n' "$LP_VALUE"; return 1; }
-  run_mail_ring refs/gov/mail/fx/a/s1 0123456789ab 2>&1; echo "rc=$?" )
+  run_mail_ring refs/gov/mail/tFx/a/s1 0123456789ab 2>&1; echo "rc=$?" )
 same "KDS6 AC4 a refused read prints one NOTE naming the key and the refusal, then the live-and-mailbox line, exit 0" \
   "$mr_got" "unattended: NOTE - deps.messaging did not read, so the ring takes live-and-mailbox: a planted refusal
-ring — none · no message 0123456789ab on refs/gov/mail/fx/a/s1
+ring — none · no message 0123456789ab on refs/gov/mail/tFx/a/s1
 rc=0"
 rm -rf "$LF"
 fi   # ---- region 8 continues below, past a seam of its own for the block above
@@ -23698,7 +23727,7 @@ same "DPR16 AC6 AC10 only the six-day claim reached the origin" \
 git clone -q "$LF/origin.git" "$LF/c2" 2>/dev/null; cp "$LF/c1/.unattended.conf" "$LF/c2/"
 run_lease_arm acquire build tZ >/dev/null
 for dt_a in acquire release; do
-  ( cd "$LF/c2" && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s9 GOV_RUNLOG=0 bash "$SCRIPT" --lease $dt_a build tQ >/dev/null 2>&1 )
+  ( cd "$LF/c2" && write_writer_binding s9 daily-agent && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s9 GOV_RUNLOG=0 bash "$SCRIPT" --lease $dt_a build tQ >/dev/null 2>&1 )
 done
 dt_tip=$(git --git-dir="$LF/origin.git" rev-parse refs/gov/leases/tQ/build)
 mv "$LF/origin.git" "$LF/away.git"; run_lease_arm acquire build tQ >/dev/null; mv "$LF/away.git" "$LF/origin.git"
@@ -23757,7 +23786,7 @@ same "DPR16 AC13 no line of the driver writes gov-last-fetch in place" "$(grep -
 # ---- origin renamed away, refuse it drawing nothing; with RUN_CLAIMS off it draws, no lease moving.
 dt_wr=$(seed_lease_at tWr/build tWr build b s-o landed "$(derive_claim_now)" 5)
 run_draw_arm() { # [off] -> `_bd_rc _bd_why` of one run_budget_draw tPatch re-dispatch u1, the draws logged in $LF/draws
-  ( cd "$LF/c1" && export USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 && set +u && . "$SCRIPT" >/dev/null 2>&1 \
+  ( cd "$LF/c1" && write_writer_binding s1 daily-agent && export USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 && set +u && . "$SCRIPT" >/dev/null 2>&1 \
       && load_driver_conf >/dev/null 2>&1
     [ "${1:-}" != off ] || RUN_CLAIMS=off
     run_loop_verb() {
@@ -24238,7 +24267,7 @@ rm -rf "$LF"
 # ==================================================================================================
 LF=$(mktemp -d); LF_GIT=$(command -v git); write_lease_fixture
 git clone -q "$LF/origin.git" "$LF/c2" 2>/dev/null; cp "$LF/c1/.unattended.conf" "$LF/c2/"
-run_request_arm() { ( cd "$LF/${RQ_CLONE:-c1}" && USERNAME=${RQ_USER:-daily-agent} CLAUDE_CODE_SESSION_ID=${RQ_SID:-qA} GOV_RUNLOG=0 bash "$SCRIPT" "$@" 2>&1 ); }
+run_request_arm() { ( cd "$LF/${RQ_CLONE:-c1}" && write_writer_binding "${RQ_SID:-qA}" "${RQ_USER:-daily-agent}" && USERNAME=${RQ_USER:-daily-agent} CLAUDE_CODE_SESSION_ID=${RQ_SID:-qA} GOV_RUNLOG=0 bash "$SCRIPT" "$@" 2>&1 ); }
 printf 'Fix the lander push, zq-request-marker-7, on 2026-11-19\n' > "$LF/req.md"
 rq_out=$(RQ_USER=nobody run_request_arm --request "$LF/req.md"); rq_rc=$?
 same "DPR19 AC3 a user no fleet row names exits 2 and the origin holds no request" \
@@ -27342,7 +27371,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # for `--claims` and two for `--deadline`, each unconditional. The 6 its two parity rows run and the 6 the usage loop
 # runs over the two verbs sit above the floor. Counted by reading; no suite ran, and the arms' observation inside the
 # suite is the close's.
-FLOOR_ASSERTIONS=4688
+
+# RAISED 4688 -> 4689 by TOOL-dRedeemedHarness-8: 1 region-eight assertion, the refusal line of the child's due
+# beat in the GH11 arm. Counted by reading; its observation inside the suite is the close's.
+FLOOR_ASSERTIONS=4689
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27693,7 +27725,9 @@ FLOOR_SHARD_7=302
 # RAISED 1620 -> 1625 by TOOL-dMendedMail-16: the same 5 region-eight hold-lap assertions, see FLOOR_ASSERTIONS.
 # 1631 and 1625 joined over 1601 at dFurnishedOrders' merge of main: the two builds' assertions are disjoint, so both increments count.
 # RAISED 1655 -> 1658 by TOOL-dRedeemedHarness-2: the same 3 region-eight `--claims` and `--deadline` assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_8=1658
+
+# RAISED 1658 -> 1659 by TOOL-dRedeemedHarness-8: the same 1 region-eight child-beat assertion, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_8=1659
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.
