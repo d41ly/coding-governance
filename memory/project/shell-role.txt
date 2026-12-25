@@ -128,7 +128,7 @@ tools/unattended/check-pass-order.test.sh	833	b3e896d79fd1964956961000d8bb0169b6
 tools/unattended/check-playbook.sh	332	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/unattended/check-playbook.test.sh	553	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/unattended/check-unattended.sh	3813	da96a93f027544c6b3cba7048326cd0478444b42	widened:2026-12-23-build-TOOL-aCountedHours-38-widen-17
-tools/unattended/check-unattended.test.sh	4679	2998316d8ef3890f962fd9fce3aa2a9f14360b2e	widened:2026-12-23-build-TOOL-aCountedHours-38-widen-20
+tools/unattended/check-unattended.test.sh	4701	f21855a5a1210f43c0d5d287ca420ee0e5a77810	widened:2026-12-25-build-TOOL-aBusyIdler-4-widen-4
 tools/unattended/cross-component.test.sh	190	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/runtime/gate-guard.test.sh	826	b264004e43504305095783cd1b412bc84568d9d7	widened:2026-12-21-build-TOOL-dWellOiledMachine-1-widen-110
 tools/unattended/lib-unattended.sh	1846	48604304245642b49686dedcbfddd46672777889	widened:2026-12-23-build-TOOL-aCountedHours-38-widen-14

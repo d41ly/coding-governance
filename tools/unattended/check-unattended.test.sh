@@ -6993,6 +6993,36 @@ out=$(run_lg_leg)
 hit  "$out" "population landed, missing [landed-anchor units-at-landing] in memory/builds/tFloor/RUN.md"
 miss "$out" "names no anchor kind while its own first commit is at or after the declared cutoff, so which history was meant to bless its witness cannot be read at all: memory/builds/tFloor/RUN.md"
 
+# ---- TOOL-aBusyIdler-4: the reader's rename walk starts at EVERY commit that adds the path, and these are
+# ---- the two histories where one start alone answers wrong. The oldest add alone, or the oldest touch, reads
+# ---- 2026-02-01 for tAgain; the oldest touch reads nothing for tMerged, whose first entry is a merge commit
+# ---- and no add. `nofloor`, so the floor cannot hide the walk.
+reset_tree
+mkdir -p memory/builds/tOlder memory/builds/tAgain memory/builds/tMerged
+write_lg_filler tOlder; git add -A >/dev/null && write_lg_commit "the older file" 2026-01-01
+write_lg_filler tAgain; git add -A >/dev/null && write_lg_commit "the path's own first add" 2026-02-01
+git merge -q --no-ff --no-commit "$(GIT_COMMITTER_DATE=2026-02-01T12:00:00Z git commit-tree -p HEAD -m side 'HEAD^{tree}')" >/dev/null 2>&1
+write_lg_filler tMerged; git add -A >/dev/null && write_lg_commit "a path that enters inside a merge" 2026-02-01
+git rm -q memory/builds/tAgain/RUN.md memory/builds/tMerged/RUN.md && write_lg_commit "both removed" 2026-03-01
+mkdir -p memory/builds/tAgain memory/builds/tMerged
+cp memory/builds/tOlder/RUN.md memory/builds/tAgain/RUN.md; write_lg_filler tMerged
+git add -A >/dev/null && write_lg_commit "both added again, one as a copy of the older file" 2026-04-01
+same "a path added again as a copy is dated by the older file it copies" \
+  "$( . "$TMP/$KIT_REL/lib-unattended.sh"; read_first_commit_date memory/builds/tAgain/RUN.md nofloor )" "2026-01-01"
+same "a path that entered inside a merge is dated by its one real add" \
+  "$( . "$TMP/$KIT_REL/lib-unattended.sh"; read_first_commit_date memory/builds/tMerged/RUN.md nofloor )" "2026-04-01"
+# ---- ...and a SIGNED add under `log.showSignature`, whose signature text the reader's first log would hand
+# ---- to its second as revisions. The signature is real, by a key made here; the configuration is one file in
+# ---- this fixture, named by GIT_CONFIG_GLOBAL, so no key or setting of the user's is read or written.
+ssh-keygen -q -t ed25519 -N '' -C t@t.test -f .git/lg-sign </dev/null
+printf 't@t.test %s\n' "$(cat .git/lg-sign.pub)" > .git/lg-sign.signers
+printf '[gpg]\n\tformat = ssh\n[gpg "ssh"]\n\tallowedSignersFile = .git/lg-sign.signers\n[user]\n\tsigningKey = .git/lg-sign\n[commit]\n\tgpgSign = true\n[log]\n\tshowSignature = true\n' > .git/lg-sign.conf
+mkdir -p memory/builds/tSigned; write_lg_filler tSigned; git add -A >/dev/null
+GIT_CONFIG_GLOBAL=.git/lg-sign.conf write_lg_commit "a signed add" 2026-05-01
+hit "$(GIT_CONFIG_GLOBAL=.git/lg-sign.conf git log -1 --format=%H 2>/dev/null)" 'Good "git" signature for t@t.test'
+same "a signed add is dated under log.showSignature" \
+  "$( . "$TMP/$KIT_REL/lib-unattended.sh"; GIT_CONFIG_GLOBAL=.git/lg-sign.conf read_first_commit_date memory/builds/tSigned/RUN.md nofloor )" "2026-05-01"
+
 # ---- AC16: under `in-place` a hand-committed LANDING record with no roster reds, counted as its
 # ---- own population; under `primary` the same record, pushed so it derives LANDED, is REPORTED
 # ---- naming --landed and never graded.
@@ -7792,12 +7822,15 @@ fi   # ---- end of the region-8 span, re-cut across the eight regions by TOOL-aG
 # ---- block alone, cut from this file, over check 23 cut from the leg.
 # ---- RAISED 1201 -> 1215 by exactly the arms, TOOL-aCountedHours-38's third fix pass: the HELD block's 14 more, in
 # ---- region 8, so FLOOR_SHARD_8 carries the same +14 and the other seven are untouched. COUNTED as the pass before.
-FLOOR_ASSERTIONS=1215
+# ---- RAISED 1215 -> 1219 by exactly the arms, TOOL-aBusyIdler-4's fix pass: three `same` and one `hit` after the
+# ---- tFloor arm in region 1, so FLOOR_SHARD_1 carries the same +4 and the other seven are untouched. COUNTED by
+# ---- running that block alone, cut from this file, over the kit library.
+FLOOR_ASSERTIONS=1219
 # THE FLOOR IS MODE-SELECTED, or every shard leg reds forever against the unsharded floor. The
 # per-shard floors carry the SAME proportional discount the unsharded pin does rather than pinning
 # at 100 % of observation, which would red on the first arm anyone legitimately removes. The
 # figure every floor reads is the FLOOR-GRADED count — `$n` at the grade below — never the PASS line.
-FLOOR_SHARD_1=160
+FLOOR_SHARD_1=164
 FLOOR_SHARD_2=150
 FLOOR_SHARD_3=127
 FLOOR_SHARD_4=101
