@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.162 -->
+<!-- gov:kit unattended@1.163 -->
 # Fixture playbook — the kit's own, so the leg's population is never empty
 
 **This is a FIXTURE, not an example to copy.** It exists because `check-playbook.sh` carries the
