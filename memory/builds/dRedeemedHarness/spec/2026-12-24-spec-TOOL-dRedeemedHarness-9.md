@@ -6,6 +6,11 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-25-build-TOOL-dRedeemedHarness-9-acceptance-ledger.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-9-acceptance-ledger.md) | journal | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-9-deviation-22.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-9-deviation-22.md) | deviation | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-9-deviation-23.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-9-deviation-23.md) | deviation | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-9-deviation-24.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-9-deviation-24.md) | deviation | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-9-widen-6.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-9-widen-6.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 
 <!-- /gen:spec-records -->

@@ -847,6 +847,14 @@ run_failing_git() { # a run of git's arguments · the driver's arguments -> `run
 }
 run_proc() { printf . >>"$DRV_PROC_TALLY"; run_main_at_head bash "$SCRIPT" "$@" 2>&1; }
 
+# THE SMALLEST SPEC `plan_state` GRADES READY (TOOL-dRedeemedHarness-9), the one writer every fixture spec
+# meant READY goes through. Its section 8 reads `none`: an empty or absent one grades FORKED, and
+# `--dispatch` holds a FORKED unit before it reaches the refusal an arm names. It writes the file only;
+# the caller makes the directory, stages and commits.
+write_ready_spec() { # <path> <unit id> [header tail, joined to the status line after ` · `]
+  printf '# %s — u\n\n**Status:** SPECCED · rev-1 · 2026-08-20 · node a · Tier-2 · base 0123abcd%s\n\n## 2. Scope (IN)\n\n- s\n\n## 6. Acceptance criteria\n\n- AC1 observable.\n\n## 7. Gates\n\n- g\n\n## 8. Open questions\n\nnone\n' "$2" "${3:+ · $3}" > "$1"
+}
+
 # ---- EVERY `--dispatch` ARM NEEDS A COMMITTED, READY SPEC for the unit it names. The driver refuses
 # ---- a pass for a unit no tracked spec under the build defines (M2's MISSING, check 49) and one
 # ---- whose acceptance section is empty (THIN); at UNIT0 this fixture's build has neither, so every
@@ -860,7 +868,7 @@ build_specced_tree() {
   reset_tree
   mkdir -p memory/builds/tRun/spec
   for _u in 1 2 3 4; do
-    printf '# ARCH-tRun-%s — u\n\n**Status:** SPECCED · rev-1 · 2026-08-20 · node a · Tier-2 · base 0123abcd\n\n## 2. Scope (IN)\n\n- s\n\n## 6. Acceptance criteria\n\n- AC1 observable.\n\n## 7. Gates\n\n- g\n\n## 8. Open questions\n\nnone\n' "$_u" > "memory/builds/tRun/spec/u$_u.md"
+    write_ready_spec "memory/builds/tRun/spec/u$_u.md" "ARCH-tRun-$_u"
   done
   git add -A >/dev/null && git commit -q -m "fixture: READY specs for the dispatch units" --no-verify
 }
@@ -2146,7 +2154,7 @@ _rl_src="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel
 for _rk in $_rl_kits; do
   bcopen
   # A READY spec, because bcopen's is THIN and `--dispatch` refuses a THIN unit (check 49).
-  printf '# ARCH-tRun-1 — the unit\n\n**Status:** SPECCED · rev-1 · 2026-08-20 · node a · Tier-1 · base 0123abcd\n\n## 2. Scope (IN)\n\n- s\n\n## 6. Acceptance criteria\n\n- AC1 observable.\n\n## 7. Gates\n\n- g\n' > memory/builds/tRun/spec/one.md
+  write_ready_spec memory/builds/tRun/spec/one.md ARCH-tRun-1
   fixture
   hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes src/rr.sh)" "dispatch declared"
   if [ "$_rk" = present ]; then
@@ -9798,7 +9806,7 @@ reset_tree
 # ---- round is refused in verb_review's `fail 37` and a unit's second dispatch in verb_dispatch's `fail 49`,
 # ---- each writing no row, while a spec subject's second round is recorded all the same.
 bcopen; crdrop
-printf '# ARCH-tRun-1 — the unit\n\n**Status:** SPECCED · rev-1 · 2026-08-20 · node a · Tier-1 · base 0123abcd\n\n## 2. Scope (IN)\n\n- s\n\n## 6. Acceptance criteria\n\n- AC1 observable.\n\n## 7. Gates\n\n- g\n' > memory/builds/tRun/spec/one.md
+write_ready_spec memory/builds/tRun/spec/one.md ARCH-tRun-1
 # ---- TOOL-dDeclaredLoop-31: under the default budget `--exhausted` is refused in its one `fail 37`, naming
 # ---- the unspent state and writing nothing, and the budget-exhausted abort with no exhaustion row is refused
 # ---- in its guard's one `fail 33`. Against the base driver the verb is unknown and the code is no halt code.
@@ -9844,7 +9852,7 @@ reset_tree
 # ---- flow.on-exhausted outside the three, is refused writing nothing. Against the base driver `--by` is
 # ---- ignored, so each call meets the bare form's refusal and no row names a cause.
 bcopen; crdrop
-printf '# ARCH-tRun-1 — the unit\n\n**Status:** SPECCED · rev-1 · 2026-08-20 · node a · Tier-1 · base 0123abcd\n\n## 2. Scope (IN)\n\n- s\n\n## 6. Acceptance criteria\n\n- AC1 observable.\n\n## 7. Gates\n\n- g\n' > memory/builds/tRun/spec/one.md
+write_ready_spec memory/builds/tRun/spec/one.md ARCH-tRun-1
 fixture; before=$(sum)
 out=$(run --exhausted tRun --by lap); rc=$?
 same "an unknown --by exits 1" "$rc" "1"
@@ -9856,7 +9864,7 @@ hit "$out" " · cause spend-cap"
 same "--by spend-cap parks one row naming its cause" "$(grep -c ' decision · item flow.on-exhausted · reason ending .* · cause spend-cap$' memory/builds/tRun/RUN.md)" "1"
 reset_tree
 bcopen; crdrop
-printf '# ARCH-tRun-1 — the unit\n\n**Status:** SPECCED · rev-1 · 2026-08-20 · node a · Tier-1 · base 0123abcd\n\n## 2. Scope (IN)\n\n- s\n\n## 6. Acceptance criteria\n\n- AC1 observable.\n\n## 7. Gates\n\n- g\n' > memory/builds/tRun/spec/one.md
+write_ready_spec memory/builds/tRun/spec/one.md ARCH-tRun-1
 # the refusal committed first, since an invalid file otherwise reads its last valid revision
 printf '\n[policy-file]\non-invalid = "refuse"\n' >> .governance/policy.toml
 fixture
@@ -9977,7 +9985,7 @@ hit "$(run --review tRun --subject tRun --verdict BLOCKED --blockers 1)" "this s
 reset_tree
 # ...AC4: a budget of one repetition, drawn by round 2, sends the exit's findings to asks
 bcopen; crdrop
-printf '# ARCH-tRun-1 — the unit\n\n**Status:** SPECCED · rev-1 · 2026-08-20 · node a · Tier-1 · base 0123abcd\n\n## 2. Scope (IN)\n\n- s\n\n## 6. Acceptance criteria\n\n- AC1 observable.\n\n## 7. Gates\n\n- g\n' > memory/builds/tRun/spec/one.md
+write_ready_spec memory/builds/tRun/spec/one.md ARCH-tRun-1
 printf '\n[flow]\nrework-budget = 1\n' >> .governance/policy.toml
 fixture
 run --review tRun --subject tRun --verdict BLOCKED --blockers 2 --round-highs 1 --round-minors 0 >/dev/null
@@ -9989,7 +9997,7 @@ same "AC4 a spent budget's exit records to asks" "$(grep -c 'review · item tRun
 reset_tree
 # ...AC5: the never-greening fix pass ends, and its unit takes no further pass and no dispatch
 bcopen
-printf '# ARCH-tRun-1 — the unit\n\n**Status:** SPECCED · rev-1 · 2026-08-20 · node a · Tier-1 · base 0123abcd\n\n## 2. Scope (IN)\n\n- s\n\n## 6. Acceptance criteria\n\n- AC1 observable.\n\n## 7. Gates\n\n- g\n' > memory/builds/tRun/spec/one.md
+write_ready_spec memory/builds/tRun/spec/one.md ARCH-tRun-1
 fixture
 hit "$(run --fix-pass tRun --unit 'ARCH-tRun-1 x' --reds 1)" "--fix-pass names a unit that is not id-shaped by the driver's own spelling, or a reds count that is no decimal of at most nine digits with no leading zero, so no fix pass is recorded"
 hit "$(run --fix-pass tRun --unit ARCH-tRun-1 --reds 01)" "--fix-pass names a unit that is not id-shaped by the driver's own spelling, or a reds count"
@@ -10017,7 +10025,7 @@ reset_tree
 # ...AC11 and AC5's spent budget: a spec subject's exit goes to units, the build slug's to asks, a fix
 # pass's to on-exhausted
 bcopen; crdrop
-printf '# ARCH-tRun-1 — the unit\n\n**Status:** SPECCED · rev-1 · 2026-08-20 · node a · Tier-1 · base 0123abcd\n\n## 2. Scope (IN)\n\n- s\n\n## 6. Acceptance criteria\n\n- AC1 observable.\n\n## 7. Gates\n\n- g\n' > memory/builds/tRun/spec/one.md
+write_ready_spec memory/builds/tRun/spec/one.md ARCH-tRun-1
 printf '\n[flow]\nrework-budget = 0\n' >> .governance/policy.toml
 fixture
 write_tracking_policy '[review]\nmax-rounds = 7\nfollow-up = "never"\n\n[review.design]\nrounds = "one"\n'
@@ -11442,13 +11450,14 @@ UNBORN=$(mktemp -d)
 git -C "$UNBORN" init -q
 cp .unattended.conf "$UNBORN/"
 mkdir -p "$UNBORN/memory/builds/tRun/spec"
-printf 'phase: BUILDING
+# Under its heading, or the record names no `base:` and check 118 answers first.
+printf '## Run facts\n\nphase: BUILDING
 witness: x
 base: y
 ' > "$UNBORN/memory/builds/tRun/RUN.md"
 # A STAGED spec, or the pass is refused as M2's MISSING before the HEAD resolution this arm is
 # about: `ls-files` reads the index, which an unborn repository has, and HEAD still answers nothing.
-printf '# ARCH-tRun-1 — u\n\n**Status:** SPECCED · rev-1 · 2026-08-20 · node a · Tier-2 · base 0123abcd\n\n## 2. Scope (IN)\n\n- s\n\n## 6. Acceptance criteria\n\n- AC1 observable.\n\n## 7. Gates\n\n- g\n' > "$UNBORN/memory/builds/tRun/spec/u1.md"
+write_ready_spec "$UNBORN/memory/builds/tRun/spec/u1.md" ARCH-tRun-1
 git -C "$UNBORN" add -A >/dev/null 2>&1
 hit "$(cd "$UNBORN" && bash "$SCRIPT" --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh 2>&1)" "--dispatch cannot resolve HEAD, and HEAD is the group key two passes declared together share:"
 rm -rf "$UNBORN"
@@ -16459,8 +16468,7 @@ askreset
 askrows 'EXMP-aFoo-3\tOPEN\t-\taFoo\tHIGH\tyes\t-\tEXMP-aFoo-4\t-\t-\nEXMP-aFoo-4\tOPEN\t-\taFoo\tHIGH\tyes\t-\t-\t-\t-\n'
 run --preflight tAskA --keepalive-id KA-1 >/dev/null
 mkdir -p memory/builds/tAskA/spec
-printf '# ARCH-tAskA-1 the unit\n\n**Status:** SPECCED · rev-1 · 2026-08-01 · node a · Tier-1 · base 00000000 · streams architecture · closes EXMP-aFoo-3\n\n## 2. Scope\n\n- S1 do it\n\n## 6. Acceptance criteria\n\n- **AC1** it is done\n\n## 7. Gates\n\nthe bar\n' \
-  > memory/builds/tAskA/spec/one.md
+write_ready_spec memory/builds/tAskA/spec/one.md ARCH-tAskA-1 'streams architecture · closes EXMP-aFoo-3'
 git add -A >/dev/null; git commit -q -m spec --no-verify
 out=$(run --dispatch tAskA --pass ARCH-tAskA-1 --writes ${PFX}x.sh)
 hit "$out" "--dispatch declares a build pass for a unit that closes an ask held on a mandated ask that is not terminal, so the unit would be finished against a question its own dependency has not answered yet"
