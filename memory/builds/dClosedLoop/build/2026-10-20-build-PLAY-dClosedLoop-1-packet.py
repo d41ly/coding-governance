@@ -79,9 +79,10 @@ and not committed, since the pin arm reads HEAD; whether v2's `Baseline:` line a
 `deviations.py` lists as a member and `asbuilt.py --check` reports; a hand edit of the pins file or of this file, which
 the tracked diff shows its reviewer until a chain unit's merge-bar check (the execution plan's `[cannot]`); whether a
 --reason is a good one, which that reviewer reads too; a change the graded commands neither print nor write, among them
-what only an instrument's --fixture, --plant and --control modes print, and what `open.py --write` writes and stages
-past the renders and the owed rows graded here; and a compare weakened inside this file, since the judge is the version
-at hand.
+what only an instrument's --fixture, --plant and --control modes print, what `deviations.py --report <slug>` prints or
+writes with --write or --check, what `carries.py` prints without --exit, but for its --report, and what `open.py
+--write` writes and stages past the renders and the owed rows graded here; and a compare weakened inside this file,
+since the judge is the version at hand.
 """
 import argparse
 import concurrent.futures
@@ -135,12 +136,13 @@ module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 """
 # `open.py`'s renders whole, since its --check prints only the first line where an opened file differs from its render,
-# then the rows only its --write adds to the owed backlog. The opening's last row of each kind is cut from the committed
-# one first, since `add_owed_rows` adds nothing to a backlog that holds them all.
+# then the rows only its --write adds to the owed backlog. They are added to the rendered backlog less the opening's
+# last row of each kind: `add_owed_rows` adds nothing to one that holds them all, and refuses the committed one once an
+# older opening row in it is edited.
 OPENING_DRIVER = DRIVER_HEAD + """date = module.read_opening_date(module.derive_chain())
 chain, files, contract = module.derive_opening(date)
 last = [rows[-1] for rows in module.render_owed_rows(chain, date)]
-cut = [line for line in module.read_file(module.OWED_BACKLOG).split("\\n") if line not in last]
+cut = [line for line in module.render_owed_backlog(chain, date).split("\\n") if line not in last]
 print(f"open: renders of the opening of {date}")
 for path, text in files.items():
     print(path, text, sep="\\n")
@@ -148,8 +150,11 @@ print("owed backlog, its last rows added", module.add_owed_rows("\\n".join(cut),
 print("contract rows", *contract, sep="\\n")
 """
 # `deviations.py` run plain under both policies, the slow read of the population made once. Its exit is the higher of
-# the two, so a run that measured nothing, exit 2, is no answer.
+# the two, so a run that measured nothing, exit 2, is no answer. The decision rows it reads at `origin/main` are read at
+# HEAD, which the compare's detached tree fixes, since a fetch by another session moves that ref between the two sides.
 POPULATION_DRIVER = DRIVER_HEAD + """module.read_population = functools.lru_cache(module.read_population)
+read_rows = module.read_decision_rows
+module.read_decision_rows = lambda root, ref, conf: read_rows(root, "HEAD" if ref == "origin/main" else ref, conf)
 codes = []
 for argv in ([], ["--policy", "refuse"]):
     codes.append(module.main(argv))

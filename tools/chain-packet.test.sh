@@ -39,10 +39,11 @@
 #   CP13       the rest of the re-pin, in one probe: the graded command table, each row's exits and
 #              opening with it, against a literal one and against the instruments each command really
 #              executes over $SLUG in T, recorded by an audit hook that reaches its children; the whole
-#              text the `open.py` render command prints, against what `open.py` itself returns; a second
-#              version of `asbuilt.py` and two of `open.py`, one whose render alone differs, below a stale
-#              file's first differing line, and one that adds other rows to the owed backlog; the driver
-#              of the plain `deviations.py` run, over a stub; each rule of the compare, a packet two
+#              text the `open.py` render command prints, against what `open.py` itself returns, over an
+#              owed backlog with an older opening row edited; a second version of `asbuilt.py` and two of
+#              `open.py`, one whose render alone differs, below a stale file's first differing line, and
+#              one that adds other rows to the owed backlog; the driver of the plain `deviations.py` run,
+#              over a stub that shows the ref it reads; each rule of the compare, a packet two
 #              commands share a folder with, `cmd_repin`'s refusal and pins write over a copy of the
 #              pins file, and both scratch fixtures under a foreign `GIT_DIR` and a signing config.
 #
@@ -844,7 +845,8 @@ for name, got in rows.items():
 # the plain run of `deviations.py` reads every chain build's history, so both run over a short one. The view and one
 # opened file are made stale first, and then each of `asbuilt.py` and `open.py` is run again with a render that differs
 # in its last line alone, below where the stale file differs, so its `--check` prints the same bytes and only the whole
-# render tells the two apart. Then `open.py` is run with an `add_owed_rows` that differs only where it adds a row.
+# render tells the two apart. Then `open.py` is run with an `add_owed_rows` that differs only where it adds a row. An
+# older opening row of the owed backlog is edited too, which `add_owed_rows` refuses over that file and no render reads.
 RECORDER = f"""import os, sys
 if "graded" in sys._xoptions:       # the graded command itself, and through its environment each child
     os.environ["GRADED_LOADS"] = sys._xoptions["graded"]
@@ -866,6 +868,12 @@ for stale, mark in ((packet.asbuilt.OUT, "# As built"), (f"memory/builds/{sys.ar
     text = pathlib.Path(stale).read_bytes()
     at = text.index(b"\n", text.index(mark.encode()) + len(mark)) + 1
     pathlib.Path(stale).write_bytes(text[:at] + b"\nplanted\n" + text[at:])
+opening = packet.load_instrument("opening", instruments["open.py"])
+date = opening.read_opening_date(opening.derive_chain())
+chain, files, contract = opening.derive_opening(date)
+owed, older = opening.read_file(opening.OWED_BACKLOG), opening.render_owed_rows(chain, date)[1][0]
+check("the opening's first SEV row in the owed backlog", owed.count(f"\n{older}\n"), 1)
+pathlib.Path(opening.OWED_BACKLOG).write_text(owed.replace(older, f"{older} planted"), encoding="utf-8", newline="\n")
 limit, clean, slow = packet.COMPARE_SECONDS, packet.SCRATCH_ENV, ("bare-ids.py", "bare-ids.py --opened", "deviations.py print_population")
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     pathlib.Path(tmp, "sitecustomize.py").write_text(RECORDER, encoding="utf-8")
@@ -888,12 +896,8 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             check(f"{c} as it runs, against itself", packet.check_outcomes([each[c]], [outs[c]], [outs[c]]), ("same", [], []))
     check("the commands that execute an instrument and are not in its row", missing, {})
     # The render command of `open.py` prints every byte `open.py` renders, in this order, and nothing else.
-    opening = packet.load_instrument("opening", instruments["open.py"])
-    date = opening.read_opening_date(opening.derive_chain())
-    chain, files, contract = opening.derive_opening(date)
-    owed = opening.read_file(opening.OWED_BACKLOG).split("\n")
-    cut = [ln for ln in owed if ln not in [kind[-1] for kind in opening.render_owed_rows(chain, date)]]
-    check("the rows cut from the owed backlog", len(owed) - len(cut), 2)
+    last = [kind[-1] for kind in opening.render_owed_rows(chain, date)]
+    cut = [ln for ln in opening.render_owed_backlog(chain, date).split("\n") if ln not in last]
     want = "\n".join([f"open: renders of the opening of {date}", *itertools.chain(*files.items()), "owed backlog, its last rows added",
                       opening.add_owed_rows("\n".join(cut), chain, date), "contract rows", *contract, ""])
     got = outs["open.py derive_opening"]["stdout"].decode("utf-8").replace("\r\n", "\n")
@@ -910,13 +914,18 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
               (got[0], [c for c, _what in got[1]], got[2]), ("different", [only], []))
 packet.SCRATCH_ENV = clean
 
-# The driver of the plain `deviations.py` run, over a stub: both policies, one read, each exit printed, the higher one kept.
+# The driver of the plain `deviations.py` run, over a stub: both policies, one read, each exit printed, the higher one
+# kept, and `origin/main` read at HEAD where any other ref is read as given. The three stubs are one file of one length,
+# so each child gets the environment `run_graded` gives, or it could run an earlier stub's bytecode.
 STUB = """reads = []
 def read_population(root):
     reads.append(root)
     return len(reads)
+def read_decision_rows(root, ref, conf):
+    return ref
 def main(argv):
-    print("deviations: baseline", argv, read_population("."))
+    refs = [read_decision_rows(".", ref, None) for ref in ("origin/main", "v1")]
+    print("deviations: baseline", argv, read_population("."), *refs)
     return %d if argv else 0
 """
 driver = next((r[1] for r in rows["deviations.py"] if r[0] == "deviations.py print_population"), [sys.executable, "-c", ""])
@@ -924,9 +933,11 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     for code in (0, 1, 2):
         stub = pathlib.Path(tmp, "stub.py")
         stub.write_text(STUB % code, encoding="utf-8")
-        done = subprocess.run([*driver[:3], str(stub)], capture_output=True, text=True, encoding="utf-8")
+        done = subprocess.run([*driver[:3], str(stub)], capture_output=True, text=True, encoding="utf-8",
+                              env=dict(packet.SCRATCH_ENV, PYTHONDONTWRITEBYTECODE="1"))
         check(f"the plain run whose refusing policy exits {code}", (done.returncode, done.stdout, done.stderr), (
-            code, f"deviations: baseline [] 1\nexit 0\ndeviations: baseline ['--policy', 'refuse'] 1\nexit {code}\n", ""))
+            code, "deviations: baseline [] 1 HEAD v1\nexit 0\n"
+                  f"deviations: baseline ['--policy', 'refuse'] 1 HEAD v1\nexit {code}\n", ""))
 
 
 # Each rule of the compare, over equal pairs, then over pairs that differ.

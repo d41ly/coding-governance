@@ -18,7 +18,9 @@
 | [2026-12-24-build-TOOL-aUntrackedPacket-1-deviation-6.md](../build/2026-12-24-build-TOOL-aUntrackedPacket-1-deviation-6.md) | deviation | — |
 | [2026-12-24-build-TOOL-aUntrackedPacket-1-widen-2.md](../build/2026-12-24-build-TOOL-aUntrackedPacket-1-widen-2.md) | widen | — |
 | [2026-12-25-build-TOOL-aUntrackedPacket-1-deviation-7.md](../build/2026-12-25-build-TOOL-aUntrackedPacket-1-deviation-7.md) | deviation | — |
+| [2026-12-25-build-TOOL-aUntrackedPacket-1-deviation-8.md](../build/2026-12-25-build-TOOL-aUntrackedPacket-1-deviation-8.md) | deviation | — |
 | [2026-12-25-build-TOOL-aUntrackedPacket-1-widen-3.md](../build/2026-12-25-build-TOOL-aUntrackedPacket-1-widen-3.md) | widen | — |
+| [2026-12-25-build-TOOL-aUntrackedPacket-1-widen-4.md](../build/2026-12-25-build-TOOL-aUntrackedPacket-1-widen-4.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-10-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-10-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-2-researcher.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-2-researcher.md) | log | — |
