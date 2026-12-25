@@ -1,6 +1,6 @@
 # TOOL-dRedeemedHarness-5 — a pass-tree merge leaves no python bytecode, so the next merge finds a clean tree
 
-**Status:** SPECCED · rev-1 · 2026-12-24 · node d · Tier-2 · base ecaffd7a · streams tooling · order 5 · closes TOOL-dTrackedAtlas-17
+**Status:** INPROGRESS · rev-1 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 5 · closes TOOL-dTrackedAtlas-17
 
 <!-- gen:spec-records -->
 

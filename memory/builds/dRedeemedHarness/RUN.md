@@ -84,3 +84,7 @@ base: ecaffd7ab0f6f4b01e22275fc01065fc13c91bee
 2026-12-25T00:01:46Z draw · re-dispatch · TOOL-dRedeemedHarness-4 · 9/26 · 20261225T000146Z-23097a
 
 2026-12-25T00:01:46Z dispatch · item 427090f9 TOOL-dRedeemedHarness-4 · reason tools/unattended/runlog-writer.test.sh memory/gotchas/trapped-signal-waits-for-the-foreground-child.md memory/project/shell-role.txt memory/project/untouched-long-blocks.txt memory/map/generated/symbols.json memory/builds/dRedeemedHarness/build/2026-12-25-build-TOOL-dRedeemedHarness-4-widen-2.md memory/builds/dRedeemedHarness/build/2026-12-24-build-TOOL-dRedeemedHarness-4-1-acceptance-ledger.md memory/builds/dRedeemedHarness/README.md memory/builds/dRedeemedHarness/spec/2026-12-24-spec-TOOL-dRedeemedHarness-4.md
+
+2026-12-25T00:05:44Z brief · item TOOL-dRedeemedHarness-5 · reason 0f7d1cf6d332 memory/builds/dRedeemedHarness/prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md
+
+2026-12-25T00:06:20Z dispatch · item 3cb8e49b TOOL-dRedeemedHarness-5 · reason tools/unattended/pass-tree.sh tools/unattended/pass-tree.test.sh tools/unattended/README.md memory/builds/dRedeemedHarness/spec/2026-12-24-spec-TOOL-dRedeemedHarness-5.md memory/builds/dRedeemedHarness/build/2026-12-24-build-TOOL-dRedeemedHarness-5-acceptance-ledger.md
