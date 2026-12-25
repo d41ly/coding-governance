@@ -1735,7 +1735,7 @@ EOF
       [ -n "$f" ] || continue
       # Rewrite in place, then verify: a repair that reports success without checking is the class of
       # bug this whole arm exists to catch one level up.
-      LC_ALL=C tr -d '\r' < "$f" > "$f.eoltmp" && mv -f "$f.eoltmp" "$f"
+      _eol_t=$(mktemp -u "$f.XXXXXXXX") && LC_ALL=C tr -d '\r' < "$f" > "$_eol_t" && mv -f "$_eol_t" "$f"
       if LC_ALL=C grep -qU $'\r' "$f" 2>/dev/null; then
         echo "UNWIRED  eol       — $f still holds CRLF after the repair. Fix by hand: tr -d '\\r'"
         unwired=$((unwired+1))
