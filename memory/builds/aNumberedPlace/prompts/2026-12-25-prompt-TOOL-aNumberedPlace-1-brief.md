@@ -38,7 +38,7 @@ The design the owner approved:
 - **A renewal** of a ticket that is live and this holder's reads no place. A holder whose ticket has expired takes it anew,
   so it waits its turn.
 - **A dead waiter.** A place lives about 15 minutes and its waiter renews it well before that. An expired place counts for
-  nobody. The rule for a wrong clock is the ticket's: an expiry further ahead than one life plus 300 s reads as expired.
+  nobody. The rule for a wrong clock is the ticket's: an expiry further ahead than one life plus 300 s reads as expired. PINNED: TOOL-aQueuedLanding-1 F2.
 - **Exit 6.** The place stays, renewed just before the exit, so the same command run again within its life finds the place of
   its own holder and keeps the number. The exit-6 line says so.
 - **After the take** the landing removes its own place. Expired places are removed by somebody, so the refs do not pile up.
@@ -76,7 +76,7 @@ The legs over the files the unit touches after the pass, and the closing review.
 - No agent of this build writes to this repository's origin, not even a test ref; the build lease that `/build` takes is the one exception. No ticket is released and no other worktree is touched.
 - Suites run only on the owner's typed opt-in, so no builder runs one. A probe of the unit's own code in a scratch
   repository is allowed.
-- A write to the remote runs the pre-push hook and costs about 3 to 8 s on node a, measured on 2026-12-23 by
+- A write to the remote runs the pre-push hook and costs about 3 to 8 s on node a, PINNED 2026-12-23 by
   `TOOL-aQueuedLanding-1`, so the renewals of a place stay few.
 - `branch/vigilant-albattani-7f2607`, unmerged, changes the same three files in other places. Keep the change compact.
 - A place names no machine and no path, as the ticket does not.
@@ -97,7 +97,7 @@ Recall terms used: `landing ticket landing-queue push-main waiter fifo order tur
 > Points the design must settle: waiters are on different computers, so the order must live on the remote; a waiter that died must not block the others; a build that keeps its ticket after a failed landing, or renews it, while others wait; landers of an older version that know no order; what a lander that exits 6 and is run again keeps of its place. Take the smallest change that prevents overtaking.
 — agent, the starting session's task message, 2026-12-25
 
-> The code favours newcomers: a new waiter asks at once, then after 2, 4, 8 and 16 seconds. An old one asks every 30 seconds.
+> The code favours newcomers: a new waiter asks at once, then after 2, 4, 8 and 16 seconds. An old one asks every 30 seconds. [DERIVED: `run_ticket_take` at 465b13c464]
 — agent, this session's report before the owner's answer, 2026-12-25
 
 > `dSettledAccounts` took the ticket at 16:45:38 UTC. At 16:49 `origin/main` was still at 465b13c464.
