@@ -51,12 +51,12 @@ ids TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aLapsedWaiver-1 — the red-fix limits count changed lines, leave a fresh generated file out, and name the way out](spec/2026-12-25-spec-TOOL-aLapsedWaiver-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-25 |
+| [TOOL-aLapsedWaiver-1 — the red-fix limits count changed lines, leave a fresh generated file out, and name the way out](spec/2026-12-25-spec-TOOL-aLapsedWaiver-1.md) | 1 | 2 | SPECCED | rev-2 | 2026-12-25 |
 | [TOOL-aLapsedWaiver-2 — a commit that breaks a rule is refused when it is made, when it is merged and when it is pushed](spec/2026-12-25-spec-TOOL-aLapsedWaiver-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-25 |
 | [TOOL-aLapsedWaiver-3 — a landed commit that breaks a rule is filed once in a debt file, and blocks nobody](spec/2026-12-25-spec-TOOL-aLapsedWaiver-3.md) | 3 | 2 | SPECCED | rev-1 | 2026-12-25 |
 <!-- /gen:build-units -->
 
-Records: 8 bound to this build, across 3 record folder(s).
+Records: 10 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -86,7 +86,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-25-prompt-TOOL-aLapsedWaiver-3-2-spec-writer.md`, `2026-12-25-prompt-TOOL-aLapsedWaiver-3-1-prompt-writer.md` and 4 more under prompts/ |
+| briefs | `2026-12-25-prompt-TOOL-aLapsedWaiver-3-2-spec-writer.md`, `2026-12-25-prompt-TOOL-aLapsedWaiver-3-1-prompt-writer.md` and 6 more under prompts/ |
 | research | `2026-12-25-build-TOOL-aLapsedWaiver-1-research-history-replay.md`, `2026-12-25-build-TOOL-aLapsedWaiver-1-history-replay-instruments.md` |
 | card ref | `refs/gov/builds/aLapsedWaiver/card` |
 <!-- /gen:build-routes -->

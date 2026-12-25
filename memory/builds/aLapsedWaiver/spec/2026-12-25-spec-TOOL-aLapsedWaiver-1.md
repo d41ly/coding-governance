@@ -1,6 +1,6 @@
 # TOOL-aLapsedWaiver-1 — the red-fix limits count changed lines, leave a fresh generated file out, and name the way out
 
-**Status:** SPECCED · rev-1 · 2026-12-25 · node a · Tier-2 · base 0639f35227d4b73ccf257317ddffa299c9d5b0c5 · streams tooling · order 1
+**Status:** SPECCED · rev-2 · 2026-12-25 · node a · Tier-2 · base 0639f35227d4b73ccf257317ddffa299c9d5b0c5 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -10,6 +10,8 @@
 | [2026-12-25-build-TOOL-aLapsedWaiver-1-research-history-replay.md](../build/2026-12-25-build-TOOL-aLapsedWaiver-1-research-history-replay.md) | research | TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-1-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-1-prompt-writer.md) | log | TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-2-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-2-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aLapsedWaiver-1-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-3-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aLapsedWaiver-1-4-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-4-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-brief.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-brief.md) | research | TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 |
 
 <!-- /gen:spec-records -->
@@ -34,8 +36,6 @@ trailer, and a refusal over a limit names both ways out.
   change. Observed by AC4, AC5 and AC6.
 - **S4** — The question of S2 is asked only for a commit that is over L1 or L2 without it, and the checkout is made only
   where one of the counted paths is a declared output. Observed by AC3 and AC6.
-- **S5** — A fresh answer is stored for its commit, so a later run of the leg does not make the checkout again (section 8,
-  F2). Observed by AC7.
 - **S6** — A commit that names only ids no spec defines, and carries a `Red-fix:` trailer, is graded as a red fix. With no
   valid trailer it is refused with the line it gets today. Observed by AC8.
 - **S7** — `--red-fix-message` asks the same question of a message, and reads the specs of the named builds alone. Observed
@@ -145,17 +145,6 @@ routed-commits: red-fix limits · <sha8> is inside all four · bound 69 line(s)
 
 The part after `counted` stands only where a declared output was counted. It tells the author to render the file again.
 
-### The stored answer
-
-A checkout took 13 s, and a roles check 27 s to 185 s (PINNED 2026-12-25, the replay record). Five landed commits need one,
-and the leg grades the whole history on every run. So `read_fresh_outputs` reads and writes the history verdict store,
-through `history_store.resolve_store`, under the leg name `red-fix-fresh`, with `regen.py` as its code path.
-
-The fields are the commit id and the sorted asked paths. The body is the fresh paths. An answer is stored only when no
-declared path was counted, so a check that timed out or could not run is asked again. The store is opened on the first
-commit that needs it and not before. An answer for the message verb's temporary commit is never read again, and the store
-removes it by age. A remote CI run starts with no store, and makes the five checkouts each time.
-
 ### An id that no spec defines
 
 In `check_routed_commits` the lane test reads the pairs of id and spec, and no longer the ids. A commit with no pair and
@@ -229,7 +218,6 @@ What it did not see before stays unseen: whether the change is a fix, and whethe
 | `read_fresh_outputs`, `render_limits_remedy` | `tools/memory-tree/routed_commits.py` | the verb table of `.lexicon.conf` |
 | `run_fresh`, and `build_scratch_tree` for steps 1 and 2 | `tools/run-gates/regen.py` | the verb table of `.lexicon.conf` |
 | the mode `--fresh` | `tools/run-gates/regen.py` | none declared |
-| the store name `red-fix-fresh` | the history verdict store | none declared |
 
 ### Rollout
 
@@ -278,12 +266,15 @@ The lander mints the kit versions.
 - security — A guarded file is left out only when its own check passes. Every failure, an absent kit included, counts the
   path. The checks are the commit's own code, which a bar on that commit runs anyway.
 - perf / scale — A commit inside the limits costs nothing new. One over them costs one `regen.py` process, and a checkout
-  with its checks only where a declared output is counted. Commits are asked one after another.
+  with its checks only where a declared output is counted. Commits are asked one after another. Until TOOL-aLapsedWaiver-3
+  lands, each run of the leg makes the checkouts of the five landed commits that need one. A checkout took
+  13 s, and a roles check 27 s to 185 s (PINNED 2026-12-25, the replay record).
 - error / empty / loading states — A missing kit, exit 2, a timeout, a row with no check and an empty path list are each
   named in section 4.
 - observability — A finding says which generated file was counted. The verb prints one line per declared path.
-- risks — A check that passes on one machine and fails on another gives two answers for one commit. On a landed commit a
-  failure reds the leg until TOOL-aLapsedWaiver-3 lands, so the three units land together.
+- risks — A check that passes on one machine and fails on another gives two answers for one commit. Each run of the leg
+  asks about the landed commits again, so a failure in any run reds it until TOOL-aLapsedWaiver-3 lands. The three units
+  land together.
 - testing — Direct runs over a scratch clone, small fixtures, and new arms in three suites.
 - migration — No stored shape changes. Reverting the commit restores the twelve rows and the old answers.
 - user docs — `help/red-fix-lane.md`.
@@ -318,19 +309,15 @@ The scratch clone is a clone of this repository with the change committed. `fixe
   the limits calls it never and one over L1 calls it once. When `read_fresh_outputs` runs with a `regen.py` that exits 2, and with
   none found, a commit over the bound by `tools/gate-legs.json` alone still exits 1 and one line says why.
   Red when: the question is asked for every commit, or a check that cannot run leaves the path out.
-- **AC7** — When `routed_commits.py --red-fix-limits d1df0f2d9e` runs in a scratch clone with no store under
-  `GATE_REGEN_BOUND=1`, its check is cut and it exits 1. The next run without that variable asks again and exits 0. The run
-  after it starts no `regen.py` and exits 0.
-  Red when: a counted answer is stored, or the key leaves the commit id out.
 - **AC8** — When the leg's own `check_routed_commits` runs in the small fixture over a commit whose subject names `TOOL-tFix-9`,
   with no spec for it and `Red-fix: leg one`, the summary counts `1 red-fix` and the exit is 0. With `Red-fix: leg nine`, and
   with no trailer, it exits 1 with `no spec defines it at HEAD`. With `TOOL-tFix-1` added to the first subject, the commit is
   graded by the spec.
   Red when: the lane test still reads the ids and not the pairs.
 - **AC9** — When `routed_commits.py --red-fix-message <file>` runs over the messages of AC8 with a product file staged, it exits
-  0 with `which no spec defines`, and 1 for `leg nine`. With a spec for `TOOL-tFix-9` staged in the index, it prints
-  `so its trailer is not read` and exits 0.
-  Red when: the verb reads `HEAD` and not the index, or returns early on an unknown id.
+  0 with `which no spec defines`, and 1 for `leg nine`. With a spec for `TOOL-tFix-9` in an earlier commit, it prints
+  `so its trailer is not read` and exits 0. The answer for a spec that is only staged is TOOL-aLapsedWaiver-2's.
+  Red when: the verb returns early on an unknown id, or reads the trailer of a message whose id a spec defines.
 - **AC10** — When a commit is over a limit, the output of `routed_commits.py`, of `--red-fix-limits` and of `--red-fix-message`
   each holds `gov_record.py new spec <ID> --tier 1` and `a smaller commit` once. With every commit inside the limits none does.
   Red when: one of the three refusals keeps its own text.
@@ -365,16 +352,14 @@ New arm: .githooks/pre-push.test.sh · covers none · the commit of the `rl` blo
   - Recommendation: (a). TOOL-aLapsedWaiver-3 files landed violations in a file, and an answer that moves would make its rows
     wrong. Under (a) the checks of `e5b59e23f1`, `d1df0f2d9e` and `1dcad425d4` passed (PINNED 2026-12-25). `f98add18f7`,
     `d6fd2e0922` and both hand edits were run only in a clone with the real remote, as (b). AC4 and AC5 observe them.
-- **F2 — Is a fresh answer stored?** The brief does not name a store.
-  - (a) Yes, in the history verdict store, and only a fresh answer.
-  - (b) No. Every run of the leg makes five checkouts and runs their checks, some minutes on each bar. Remote CI pays this
-    under either option.
-  - Recommendation: (a). The store exists, the leg uses it already, and an answer for one commit does not change under F1 (a).
-    Under F1 (b) a stored answer would hide a later change, so (b) is the safe pick there.
 
 ## 9. Revision log
 
 - rev-1 · 2026-12-25 · initial draft, from `2026-12-25-prompt-TOOL-aLapsedWaiver-1-brief`.
+- rev-2 · 2026-12-25 · the store of fresh answers goes, since the mark of TOOL-aLapsedWaiver-3 makes it needless: S5, AC7, F2,
+  the part "The stored answer", the inventory row `red-fix-fresh` and the `history_store.py` line of section 10. The perf and
+  risks lines say what each run costs without it. The other S and AC numbers stay. AC9 commits its spec first in the last
+  case, since TOOL-aLapsedWaiver-2 refuses one that is only staged.
 
 ## 10. Reuse audit
 
@@ -384,7 +369,6 @@ No scout record of this build names the unit. The seams were read in the code, a
   `tools/memory-tree/routed_commits.py`.
 - `read_descriptors`, `resolve_argv`, `check_when`, `resolve_bash` and `run_command` in `tools/run-gates/regen.py`. Its
   `build_items` is left alone, since it drops a row with no `check`.
-- `tools/memory-tree/history_store.py`, the store the same leg already keeps its commit records in.
 - `resolve_kit_dir` in `tools/memory-tree/backlog.py`, by which the leg already finds the run-gates and policy kits.
 
 For the freshness of one commit's file no existing seam fits. `regen.py --check` answers for a working tree and for every
