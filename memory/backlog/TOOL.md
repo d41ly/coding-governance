@@ -164,6 +164,7 @@ Cite ids, never line numbers.
 | [TOOL-aKeyedAnnotation-11](../builds/aKeyedAnnotation/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | A LIVE SPEC OF THE aMendedLedger BUILD CITES THE CODEBASE-MAP CONF BY… |
 | [TOOL-aKeyedAnnotation-12](../builds/aKeyedAnnotation/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | NO ARM ASSERTS THE LIVENESS OF A SIGNAL WHOSE DECLARATION IS A GLOB… |
 | [TOOL-aKeyedAnnotation-13](../builds/aKeyedAnnotation/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | NOTHING STOPS A SECOND MODULE BINDING THE RECALL EXTRACTOR'S… |
+| [TOOL-aLapsedWaiver-4](../builds/aLapsedWaiver/BACKLOG.md) | OPEN | LOW | — | 2026-12-25 | HAND THE REMOTE TO THE GOV-FIRST WALK. In a clone with two remotes, no… |
 | [TOOL-aLeakedHandle-4](../builds/aLeakedHandle/BACKLOG.md) | OPEN | — | — | 2026-09-10 | THE CARRIED SITES IN memory/project/substitution-fed-loops.txt ARE A… |
 | [TOOL-aLeakedHandle-5](../builds/aLeakedHandle/BACKLOG.md) | OPEN | — | — | 2026-09-10 | A LEG KILLED WITH **NO DECLARED CEILING** STILL NAMES ONLY AN EXIT… |
 | [TOOL-aLevelledCopy-4](../builds/aLevelledCopy/BACKLOG.md) | OPEN | LOW | — | 2026-10-09 | tools/push-main.sh sets GIT_SSH_COMMAND whenever the environment has… |

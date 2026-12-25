@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 223 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 227 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -444,6 +444,7 @@ Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `doc-names-an-argument-the-code-never-reads.md` | memory-tree-hygiene |
 | `docstring-misnames-a-returned-value.md` | runlog |
 | `empty-field-collapses-unless-it-is-last.md` | run-gates |
+| `exemption-declared-by-the-graded-change.md` | build-method |
 | `fail-count-reads-a-pattern-the-row-never-prints.md` | run-gates |
 | `failed-stage-reads-as-nothing-staged.md` | push-main |
 | `fallback-drain-strands-its-witnesses.md` | build-method |
@@ -510,9 +511,11 @@ Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `off-switch-leaves-new-output-standing.md` | policy |
 | `one-crlf-line-sets-the-whole-file-ending.md` | memory-tree-hygiene |
 | `one-failed-poll-ends-a-bounded-wait.md` | push-main |
+| `one-merge-base-read-as-the-only-one.md` | build-method |
 | `one-raising-case-ends-the-whole-run.md` | memory-tree-hygiene |
 | `one-row-of-a-partial-run-read-as-the-whole-run.md` | memory-tree-hygiene |
 | `one-run-claim-recorded-as-agreed.md` | build-method |
+| `one-unreadable-item-voids-the-batch-verdict.md` | build-method |
 | `one-value-field-records-a-mixed-outcome.md` | build-method |
 | `orchestrator-hand-off-owed-a-disposition.md` | unattended-stops |
 | `overlap-judged-from-the-invocation-interval.md` | run-gates-turnstile |
@@ -553,6 +556,7 @@ Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `remote-write-without-an-unreachable-outcome.md` | build-method |
 | `reseed-at-a-later-sha-launders-the-base.md` | build-method |
 | `restated-rule-drops-its-other-arms.md` | build-method |
+| `retired-escape-leaves-a-state-with-no-remedy.md` | build-method |
 | `retired-name-reintroduced-by-a-fix-pass.md` | unattended |
 | `retirement-inventory-misses-readers-by-value.md` | runlog |
 | `route-names-an-output-its-actor-never-emits.md` | build-method |

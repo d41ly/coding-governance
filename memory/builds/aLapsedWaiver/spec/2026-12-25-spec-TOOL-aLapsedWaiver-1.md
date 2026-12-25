@@ -13,6 +13,7 @@
 | [2026-12-25-build-TOOL-aLapsedWaiver-1-widen-1.md](../build/2026-12-25-build-TOOL-aLapsedWaiver-1-widen-1.md) | widen | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-1-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-1-prompt-writer.md) | log | TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-10-builder.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-10-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-aLapsedWaiver-1-11-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-11-prompt-writer.md) | log | TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-2-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-2-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-3-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-4-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-4-spec-writer.md) | log | — |

@@ -1,7 +1,7 @@
 ---
 slug: aLapsedWaiver
 opened: 2026-12-25
-ids: TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3
+ids: TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 TOOL-aLapsedWaiver-4
 spec-audit: 2026-12-25
 ---
 
@@ -47,7 +47,7 @@ none
 
 <!-- gen:build-index -->
 **Build status:** INPROGRESS · 3 unit(s) · node a · opened 2026-12-25 · streams tooling
-ids TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3
+ids TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 TOOL-aLapsedWaiver-4
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -57,7 +57,7 @@ ids TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3
 | [TOOL-aLapsedWaiver-3 — a landed commit that breaks a rule is filed once in a debt file, and blocks nobody](spec/2026-12-25-spec-TOOL-aLapsedWaiver-3.md) | 3 | 2 | INPROGRESS | rev-3 | 2026-12-25 |
 <!-- /gen:build-units -->
 
-Records: 52 bound to this build, across 4 record folder(s).
+Records: 53 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -87,10 +87,11 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-25-prompt-TOOL-aLapsedWaiver-3-6-builder.md`, `2026-12-25-prompt-TOOL-aLapsedWaiver-3-5-prompt-writer.md` and 26 more under prompts/ |
+| briefs | `2026-12-25-prompt-TOOL-aLapsedWaiver-3-6-builder.md`, `2026-12-25-prompt-TOOL-aLapsedWaiver-3-5-prompt-writer.md` and 27 more under prompts/ |
 | reviews | `2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round2.md`, `2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round1.md` and 2 more under reviews/ |
 | deviation | `2026-12-25-build-TOOL-aLapsedWaiver-3-deviation-9.md`, `2026-12-25-build-TOOL-aLapsedWaiver-3-deviation-8.md` and 12 more under build/ |
 | widen | `2026-12-25-build-TOOL-aLapsedWaiver-2-widen-4.md`, `2026-12-25-build-TOOL-aLapsedWaiver-2-widen-3.md` and 2 more under build/ |
 | research | `2026-12-25-build-TOOL-aLapsedWaiver-1-research-history-replay.md`, `2026-12-25-build-TOOL-aLapsedWaiver-1-history-replay-instruments.md` |
+| open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/aLapsedWaiver/card` |
 <!-- /gen:build-routes -->

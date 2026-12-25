@@ -17,7 +17,7 @@ harness-hooks = []
 workflow-scripts = []
 skill-engines = []
 rendered-skills = []
-gotcha-classes = ["fold-text-is-unreviewed-surface.md", "comment-claims-a-complete-list.md", "procedure-omits-a-step-its-gate-demands.md", "restated-rule-drops-its-other-arms.md", "amendment-leaves-its-other-half-standing.md",
+gotcha-classes = ["fold-text-is-unreviewed-surface.md", "comment-claims-a-complete-list.md", "exemption-declared-by-the-graded-change.md", "one-merge-base-read-as-the-only-one.md", "one-unreadable-item-voids-the-batch-verdict.md", "retired-escape-leaves-a-state-with-no-remedy.md", "procedure-omits-a-step-its-gate-demands.md", "restated-rule-drops-its-other-arms.md", "amendment-leaves-its-other-half-standing.md",
   "a-cmd-percent-var-in-a-bash-criterion-stays-literal.md",
   "a-folded-field-leaves-its-row-shape-docs-behind.md",
   "one-value-field-records-a-mixed-outcome.md", "criterion-asserts-what-its-own-command-cannot-show.md",
