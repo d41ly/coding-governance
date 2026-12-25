@@ -27,7 +27,7 @@ The source is memory/builds/aBusyIdler/reviews/2026-12-25-review-TOOL-aBusyIdler
 
 ### Acceptance
 - `grep -rn "Four cases stand" help memory/guides tools` finds nothing, and each of the three copies of the list holds the case.
-- `memory/guides/BUILD-METHOD.md` stays at or under 31744 bytes, and each guide equals its template's render.
+- `memory/guides/BUILD-METHOD.md` stays at or under 31744 bytes (PINNED 2026-12-25), and each guide equals its template's render.
 - On a scratch fixture, or by calling `read_unfolded_records` directly, a close with one `spec-to-code` record and no rev bump is
   named, and the same close with the fold is not.
 

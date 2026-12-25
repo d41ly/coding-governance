@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 213 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 216 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -427,6 +427,7 @@ Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `check-grades-one-layer-of-a-layered-config.md` | policy |
 | `command-guard-reads-one-spelling.md` | agent-cap |
 | `comment-claims-a-check-the-case-does-not-run.md` | memory-tree-hygiene |
+| `comment-claims-a-complete-list.md` | build-method |
 | `commit-time-diff-blind-to-amend.md` | memory-tree-hygiene |
 | `concurrency-is-not-a-budget.md` | baseline |
 | `concurrent-runs-are-announced-not-refused.md` | unattended-mandate |
@@ -526,6 +527,7 @@ Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `predicate-designed-without-a-run-over-the-tree.md` | build-method |
 | `prefix-allowance-guard-speaks-one-shell.md` | runtime |
 | `printed-command-fails-as-spelled.md` | roles |
+| `procedure-omits-a-step-its-gate-demands.md` | build-method |
 | `process-creation-is-the-suite-cost.md` | unattended |
 | `ratchet-migration-ignores-how-each-source-grows.md` | build-method |
 | `rate-quoted-without-its-denominator.md` | build-method |
@@ -544,6 +546,7 @@ Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `remedy-rewrites-the-sha-a-record-is-keyed-on.md` | unattended |
 | `remote-write-without-an-unreachable-outcome.md` | build-method |
 | `reseed-at-a-later-sha-launders-the-base.md` | build-method |
+| `restated-rule-drops-its-other-arms.md` | build-method |
 | `retired-name-reintroduced-by-a-fix-pass.md` | unattended |
 | `retirement-inventory-misses-readers-by-value.md` | runlog |
 | `route-names-an-output-its-actor-never-emits.md` | build-method |

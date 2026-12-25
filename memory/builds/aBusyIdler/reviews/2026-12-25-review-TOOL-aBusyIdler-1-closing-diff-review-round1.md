@@ -67,7 +67,7 @@ The one refuted finding shown, id 8, says the attended build route was not given
 **Fix.** Make all of these edits together:
 1. In `tools/unattended/VERBS.template.md`, change "Four cases stand beside it" to "Five cases stand beside it". Add the case: a unit with nothing left to build takes one records commit with no `Pass:` trailer, and no pass commit. Render `memory/guides/UNATTENDED-VERBS.md`.
 2. Make the same change in `help/deviation-close.md`.
-3. In `tools/memory-tree/BUILD-METHOD.template.md`, M6, change "fix passes aside" to "fix passes and a unit with nothing left to build (M2) aside". In the M2 pointer, write "closes in an untrailed records commit". Render `memory/guides/BUILD-METHOD.md` and the agent types that carry the M6 text. The guide is 31558 bytes against its cap of 31744, so both edits fit.
+3. In `tools/memory-tree/BUILD-METHOD.template.md`, M6, change "fix passes aside" to "fix passes and a unit with nothing left to build (M2) aside". In the M2 pointer, write "closes in an untrailed records commit". Render `memory/guides/BUILD-METHOD.md` and the agent types that carry the M6 text. The guide is 31558 bytes (PINNED 2026-12-25) against its cap of 31744, so both edits fit.
 
 The skeptic judged id 4's fix sound for the copies of the four-case list. It judged the finders' fixes for ids 7, 10 and 13 instance-only: each cures its own copy and leaves another standing. The list above is the skeptics' class-level fix.
 
@@ -126,7 +126,7 @@ The skeptic judged id 4's fix sound for the copies of the four-case list. It jud
 
 Id 14 derived the no-merge shape from git's walk order: `git log --stdin` takes its starting commits by committer date and not by ancestry. In that finding's own example its skeptic expects the new walk to print 02-10, where the finder said 02-01. The two walks differ either way. Id 3's explanation is also partly wrong: the old walk visits both renames, and adding `--full-history` to it does not change its answer. The observed difference stands.
 
-**Consequence.** The date can move earlier, which exempts a record that a cutoff check graded before, or later. This answers the review's live question for unit 4: yes, other history shapes give another date. No tracked record is affected: the spec found the same date from both walks on all 156 records. The harm is that a reader trusts a complete list that is not complete.
+**Consequence.** The date can move earlier, which exempts a record that a cutoff check graded before, or later. This answers the review's live question for unit 4: yes, other history shapes give another date. No tracked record is affected: the spec found the same date from both walks on all 156 records (PINNED 2026-12-24). The harm is that a reader trusts a complete list that is not complete.
 
 **Grades.** Id 3 is medium. Id 14 is low: its shape needs commit dates that run backwards, and the finder found none in this repository.
 

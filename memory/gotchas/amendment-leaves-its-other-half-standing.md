@@ -6,7 +6,7 @@ universal: false
 cause: method
 language: none
 platform: any
-from: 2026-10-22-review-TOOL-dTrueNorth-1-closing-diff-review-round1#10, 2026-10-22-review-TOOL-dTrueNorth-1-closing-diff-review-round1#15, 2026-10-22-review-TOOL-dTrueNorth-1-closing-diff-review-round1#24, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#5, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#11, 2026-11-05-review-TOOL-dFinishedRecord-1-closing-diff-round1#L2, 2026-11-10-review-TOOL-aProfiledEffort-1-closing-diff-round1#5, 2026-10-27-review-TOOL-dLinkedLibrary-37-spec-audit#8
+from: 2026-10-22-review-TOOL-dTrueNorth-1-closing-diff-review-round1#10, 2026-10-22-review-TOOL-dTrueNorth-1-closing-diff-review-round1#15, 2026-10-22-review-TOOL-dTrueNorth-1-closing-diff-review-round1#24, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#5, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#11, 2026-11-05-review-TOOL-dFinishedRecord-1-closing-diff-round1#L2, 2026-11-10-review-TOOL-aProfiledEffort-1-closing-diff-round1#5, 2026-10-27-review-TOOL-dLinkedLibrary-37-spec-audit#8, 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1#4, 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1#7, 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1#10, 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1#13
 ---
 
 # The amendment leaves its other half standing
