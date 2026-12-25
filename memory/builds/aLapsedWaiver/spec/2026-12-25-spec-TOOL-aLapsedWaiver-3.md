@@ -15,6 +15,7 @@
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-3-2-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-3-2-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-3-3-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-3-3-spec-writer.md) | log | — |
 | [2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round1.md](../reviews/2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round1.md) | spec-audit | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 |
+| [2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round2.md](../reviews/2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round2.md) | spec-audit | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 |
 
 <!-- /gen:spec-records -->
 

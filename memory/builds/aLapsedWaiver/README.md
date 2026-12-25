@@ -30,7 +30,8 @@ have complied: the render check demands a generated file that the red-fix lane f
 - The units are built one after the other, in number order.
 - The owner declared the spec audit on 2026-12-25, and approves the specs before any code is written.
 - The build is attended. It does not merge and does not push: the owner decides the landing.
-- `tools/push-main.sh` is not edited. `branch/fix-landing-b9d878` holds it.
+- `tools/push-main.sh` changes in one message alone, by the owner's word of 2026-12-25. So the branch carries local main and
+  cannot land before it.
 
 ## Parked decisions
 
@@ -56,7 +57,7 @@ ids TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3
 | [TOOL-aLapsedWaiver-3 — a landed commit that breaks a rule is filed once in a debt file, and blocks nobody](spec/2026-12-25-spec-TOOL-aLapsedWaiver-3.md) | 3 | 2 | SPECCED | rev-2 | 2026-12-25 |
 <!-- /gen:build-units -->
 
-Records: 15 bound to this build, across 4 record folder(s).
+Records: 16 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -87,7 +88,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-25-prompt-TOOL-aLapsedWaiver-3-3-spec-writer.md`, `2026-12-25-prompt-TOOL-aLapsedWaiver-3-2-spec-writer.md` and 10 more under prompts/ |
-| reviews | `2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round1.md` |
+| reviews | `2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round2.md`, `2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round1.md` |
 | research | `2026-12-25-build-TOOL-aLapsedWaiver-1-research-history-replay.md`, `2026-12-25-build-TOOL-aLapsedWaiver-1-history-replay-instruments.md` |
 | card ref | `refs/gov/builds/aLapsedWaiver/card` |
 <!-- /gen:build-routes -->

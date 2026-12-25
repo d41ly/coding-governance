@@ -38,13 +38,14 @@ The replay behind each choice is in
    - At a push: `.githooks/pre-push` grades every commit the push publishes for the first time, on every ref and before any
      bar. It builds on the block of TOOL-aSingleRefusal-2 and does not add a second one.
    - One predicate answers in all three places and in the leg. The lander's `Gov-Mint:` commit stays admitted.
+   - `tools/push-main.sh --prepare` tells a merge that a hook refused from a conflict, and prints what the hook said.
 3. **TOOL-aLapsedWaiver-3, order 3, Tier-2. What a landed commit costs.**
-   - The leg blocks on the commits that are not on the remote default branch: `GATE_PUSH_BASE..HEAD`, else the commits past
-     the remote default tip. The history is graded beside it and never moves the exit.
+   - The leg blocks on the commits that have not landed: `GATE_PUSH_BASE..HEAD`, else the commits past the landed tip. The
+     history is graded beside it and never moves the exit.
+   - The landed tip is the remote default branch, and the local default branch where the clone holds no ref for that one.
    - A landed violation goes to `memory/project/routed-debt.txt`, one row each: the sha, the landing that brought it in, the
      finding. A filed commit is only counted; one not yet filed is printed.
-   - The file is a `[[generated]]` output, so the lander's `regen.py --write` files the rows and `tools/push-main.sh` is not
-     edited. Its check reds on a row that is not a landed violation and never on a row that is missing.
+   - The file is a `[[generated]]` output, so the lander's `regen.py --write` files the rows. Its check reds on a row that is not a landed violation and never on a row that is missing.
    - `ROUTED_COMMIT_WAIVED` is retired with a reversible `[[upgrade]]` step.
    - Remote CI grades this leg over `github.event.before..github.sha`, so it reds once, on the run of the landing that let the
      commit through, and not on the next.
@@ -66,7 +67,8 @@ The quick checks, `tools/run-gates/pass-legs.sh`, after each unit.
 
 - A waiver under another name. A row of the debt file excuses nothing.
 - Any change to L3, to L4 or to the 69-line bound.
-- An edit of `tools/push-main.sh`.
+- Any other edit of `tools/push-main.sh`.
+- A key that names extra landed branches for a fork.
 - The deviation join, which the leg hosts, and the time it takes.
 - A self-test suite run whole. That waits for the owner's typed `slow suites:`.
 
@@ -100,5 +102,16 @@ Asked: how many files may one red-fix commit touch? Answer: "No file limit (Reco
 Asked: where should a bad commit that is already on the remote default branch be recorded? Answer: "One debt file (Recommended)".
 Asked: should a merge into another branch also check the commits it brings in? Answer: "Check at merge (Recommended)".
 Asked: do you want an independent review of the specs before any code is written? Answer: "Yes, review the specs (Recommended)".
+
+After the second round of the spec audit, 2026-12-25:
+
+Asked: in a repository with no remote, what should count as already landed? Answer: "Local default branch (Recommended)". The
+option read: "Whatever is on local main counts as landed. Simple, and no repository can be blocked for good. But a bad commit
+made directly on main is only recorded there, never refused; work on other branches is still refused."
+Asked: should this build also fix the lander's misleading CONFLICTS message? Answer: "Yes, fix it here (Recommended)".
+Asked: accept the four smaller choices? They were: re-render with the settings in the commit itself; print a line and let the
+merge through where the default branch cannot be determined; remote CI runs only the commit rules; no setting for forks.
+Answer: "Accept all four (Recommended)".
+Asked: close the ask TOOL-dLinkedLibrary-120, with all eight commits staying as they are? Answer: "Close it (Recommended)".
 
 The go for code is not given yet. The owner approves the specs first.
