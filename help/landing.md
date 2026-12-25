@@ -31,14 +31,33 @@ The lander waits, and prints who holds the ticket and until when:
 push-main: landing ticket — build:aBuild holds it until 2026-12-23T14:03:07Z; waiting up to 10800s more for it
 ```
 
-When the ticket is dropped or expires, the lander takes it and goes on. Ctrl-C ends the wait. If the wait
+When the ticket is dropped or expires, the lander takes it in its turn and goes on. Ctrl-C ends the wait. If the wait
 runs out, the lander exits 6 and nothing was pushed: run the same command again.
 
 While it waits, a failed read of the remote is only one more poll. The wait goes on as if the holder were still
 there, until a read answers, the wait runs out or the holder's ticket reaches its own expiry. If reads still fail
 after that expiry, the lander goes on without a ticket and says so.
 
-Waiting landings have no order. The first one to ask after a drop gets the ticket.
+### Who is next
+
+Waiting landings get the ticket in the order they started to wait. Each one holds a numbered place on the remote, and
+only the lowest number may take a free ticket. A landing that comes while the ticket is free waits too if another one
+is ahead of it, and names that one:
+
+```text
+push-main: landing ticket — it is free, and build:aBuild waits ahead at place 1, live until 2026-12-23T14:03:07Z; waiting up to 10800s more for it
+push-main: landing ticket — this landing waits at place 2
+```
+
+A place lives 15 minutes, and its lander renews it while it waits. If that lander died, the place expires and the next
+one goes on. You do nothing.
+
+- **After exit 6** the place stays. The line says until when: run the same command again by then and you keep your number.
+- **After Ctrl-C** the place stays until it expires. Run the command again before that and you keep your number. If you do
+  not come back, the others may wait up to 15 minutes for you.
+- **A lander older than this order** reads no place. It can still take the ticket first, until its checkout has the new
+  version.
+- **Two landings that start within seconds of each other** can get their numbers either way.
 
 ### Who the holder is
 
@@ -121,12 +140,16 @@ Both are environment variables, one to six digits of seconds. Any other value st
 | Variable | Default | Meaning |
 |---|---|---|
 | `GOV_LANDING_TICKET_LIFE` | `10800`, three hours | how long a ticket lives after its last write; every machine must use the same value |
-| `GOV_LANDING_TICKET_WAIT` | the life | how long to wait for another holder; `0` stops at once with exit 6 |
+| `GOV_LANDING_TICKET_WAIT` | the life | how long to wait for another landing; `0` stops at once with exit 6 and takes no place |
 
 ## What the other lines mean
 
 - `landing ticket — not taken: <why>; landing without one` — the ticket could not be read or written, for
   instance because the remote refuses the ref. The landing goes on without it.
+- `landing ticket — no place kept: <why>; waiting on without one` — the remote refused the place three times. The
+  landing still waits for the ticket, behind every landing that has a place.
+- `landing ticket — place <n> not removed: <why>; it expires` — the landing has the ticket, but its place is still
+  there. Once the ticket is dropped it can hold others up, until it expires.
 - `landing ticket — not dropped: <why>` — the landing is over and its ticket may still be there: the remote
   refused to drop it, or could not be read. The ticket expires, or `--release` drops a build's.
 - `<remote>/<branch> moved while <holder> held the ticket` — a push did not wait for the ticket, by
@@ -135,8 +158,8 @@ Both are environment variables, one to six digits of seconds. Any other value st
 
 ## What it does not do
 
-It does not order the landings that wait, and it does not refuse a push that ignores it. It cannot help a bar
+It does not refuse a push that ignores it. It cannot help a bar
 that runs longer than the ticket's life: the ticket expires, and the landing is then as it was without one.
-Anyone who may push to the remote may write or drop the ticket.
+Anyone who may push to the remote may write or drop the ticket and the places.
 
-The ref is `refs/gov/landing-ticket/<branch>`.
+The refs are `refs/gov/landing-ticket/<branch>` and `refs/gov/landing-place/<branch>/<n>`.
