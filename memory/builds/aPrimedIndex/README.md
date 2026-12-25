@@ -125,6 +125,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | reviews | `2026-10-11-review-TOOL-aPrimedIndex-1-4-implementation-diff-round1.md` (CLEAN WITH FIXES) |
 | research | `2026-10-11-build-TOOL-aPrimedIndex-3-m12-probe.md` |
 | logs | `2026-10-11-build-TOOL-aPrimedIndex-8-1-acceptance-ledger.md`, `2026-10-11-build-TOOL-aPrimedIndex-7-1-acceptance-ledger.md` and 6 more under build/ |
-| open asks | `BACKLOG.md`, 2 open |
+| open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/aPrimedIndex/card` |
 <!-- /gen:build-routes -->

@@ -290,6 +290,9 @@ _ve_py=$(resolve_python 2>/dev/null) || _ve_py=""
 # TOOL-dLinkedLibrary-1: and `reuse_entries.py`, the reuse entries' check `gen_build_index.py` imports for `cmd_check`.
 # TOOL-dLinkedLibrary-1: and `decision_rubric.py`, the decision rubric whose fixture `gen_build_index.py` imports for `cmd_selftest`.
 # TOOL-dLinkedLibrary-64: and `annotations.py`, whose `derive_unanchored` `reuse_entries.py` imports for `accept`, and `extract_code.py`, which `annotations.py` imports.
+# TOOL-aDatedDelegate-1: `govkit.py epoch` and `mint` read the next line AS TEXT, through `delegates` in this
+# kit's `kit.toml`, so it stays ONE line, one double-quoted value of `${_kit}<path>` words. Any other form
+# is a FAILED line from both.
 DELEGATES="${_kit}tree_lib.py ${_kit}commit_trailers.py ${_kit}row_grammar.py ${_kit}gen_build_index.py ${_kit}corpus_ids.py ${_kit}gotchas.py ${_kit}id_grammar.py ${_kit}merge-rows.py ${_kit}legacy_ledger.py ${_kit}coverage_join.py ${_kit}design_lib.py ${_kit}asbuilt_view.py ${_kit}deviation_join.py ${_kit}build_records.py ${_kit}record_kinds.py ${_kit}record_causes.py ${_kit}research_returns.py ${_kit}library_views.py ${_kit}reuse_entries.py ${_kit}decision_rubric.py ${_kit}gov_record.py ${_kit}shape_run.py ${_kit}record_find.py ${_kit}import_walk.py ${_kit}routed_commits.py ${_kit}backlog.py ${_kit}history_store.py ${_kit}../check-spec-tokens.py ${_kit}annotations.py ${_kit}extract_code.py ${_kit}ratchet.py ${_kit}record_origin.py ${_kit}retrofit_progress.py ${_kit}seen_red.py ${_kit}adopt_program.py"
 [ -f "$ENGINE" ] || { echo "verdict-epoch: $ENGINE is missing — this gate reads the engine's own source"; exit 2; }
 SCAN="$ENGINE"

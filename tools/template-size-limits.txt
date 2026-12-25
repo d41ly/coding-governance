@@ -308,7 +308,14 @@ memory/guides/UNATTENDED-PROTOCOL.md	68374
 # a block the gate reads and no prose coming back. The render measures 11495 CR-stripped (DERIVED), and
 # the row is that figure, with no headroom. A run's raise, on the four terms above (memory/DECISIONS.md,
 # TOOL-dPlacedRequest-21).
-.claude/skills/unattended/SKILL.md	11495
+# RAISED 11495 -> 11628, 2026-12-24, by TOOL-dRedeemedHarness-2: four lines the fenced verb list gains,
+# `--restart-prompt`, `--request-publish`, `--quiesce` and `--unlease`, which the kit gate's check 26
+# requires of every declared verb, so they are a block the gate reads and no prose coming back. The render
+# measures 11628 CR-stripped (DERIVED), and the row is that figure, with no headroom. A run's raise, on the
+# four terms above (memory/DECISIONS.md, TOOL-dRedeemedHarness-2).
+# RAISED 11628 -> 11629, 2026-12-25, at the merge of main into dRedeemedHarness: both sides reworded the Skill, and
+# the joined render measures one byte more (DERIVED); the row is that figure, with no headroom.
+.claude/skills/unattended/SKILL.md	11629
 
 # --- every LIVE spec, a CLASS row (TOOL-aMendedFleet-25) --------------------------------------
 # 49152 bytes = 48 KiB, CR-stripped, the charter template's own ceiling, so no spec costs more to

@@ -111,6 +111,8 @@ FX_FIXTURE = FX_ROOT + "/fx/fixtures/a.txt"
 FX_SPEC = "memory/builds/tFix/spec/one.md"
 FX_RUN = "memory/builds/tFix/RUN.md"
 KIT_FILES = ("unattended.sh", "lib-unattended.sh", "commit_trailers.py", pathlib.Path(__file__).name)
+#: The kit's one fixture seeder, run from this kit and never from the fixture's copy.
+SEEDER = KIT / "fixture-kits.sh"
 #: The bound of one driver call inside the fixture, in seconds.
 TIMEOUT = 300
 
@@ -485,9 +487,10 @@ def write_fixture_files(root, files):
             fh.write(text)
 
 
-def write_fixture_repo(root):
+def write_fixture_repo(root, bash):
     """The fixture repository under `root`, its run preflighted on the branch `unit` and committed:
-    `(repo, the driver copy)`."""
+    `(repo, the driver copy)`. The sibling kits' files the driver's reads load are put beside its copy by
+    `fixture-kits.sh`, run with `bash` (TOOL-dRedeemedHarness-1); CalledProcessError where it refuses."""
     repo, origin = root / "r", root / "o.git"
     kit = repo / FX_ROOT / KIT.name
     kit.mkdir(parents=True)
@@ -508,6 +511,8 @@ def write_fixture_repo(root):
         FX_PRODUCT: "#!/usr/bin/env bash\n[ -f \"$1\" ] && echo ok\n",
         FX_FIXTURE: "a\n"})
     run_fixture_git(repo, "init", "-q", "-b", "main", "--template=")
+    subprocess.run([bash, SEEDER.as_posix(), kit.as_posix(), "memory-tree"], check=True, capture_output=True, text=True,
+                   encoding="utf-8", errors="replace", env=read_clean_env(), timeout=TIMEOUT, stdin=subprocess.DEVNULL)
     run_fixture_git(repo, "add", "-A")
     run_fixture_git(repo, "commit", "-qm", "base")
     run_fixture_git(root, "init", "-q", "--bare", str(origin))
@@ -549,11 +554,11 @@ def read_run_rows(repo, kind):
 def check_fixture_plant(plant, root, bad):
     """Build the fixture and drive the driver through `plant`, appending each failure to `bad`.
     -> 2 where no bash that can see the driver runs, else None."""
-    repo, driver, base = write_fixture_repo(root)
-    bash = scan_bash(str(driver))[0]
+    bash, _tried, why = scan_bash(str(SEEDER))
     if not bash:
-        print("%s: %s · unarmed · %s" % (SAY, plant, scan_bash(str(driver))[2]))
+        print("%s: %s · unarmed · %s" % (SAY, plant, why))
         return 2
+    repo, driver, base = write_fixture_repo(root, bash)
 
     def run_driver(*argv):
         return run_plant_driver(bash, driver, repo, *argv)

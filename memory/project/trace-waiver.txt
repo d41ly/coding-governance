@@ -8,3 +8,4 @@ memory/builds/dSettledRoster/spec/2026-08-20-spec-TOOL-dSettledRoster-5.md	TOOL-
 memory/builds/aScannedThrottle/spec/2026-08-20-spec-TOOL-aScannedThrottle-1.md	TOOL-aScannedThrottle-1	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 memory/builds/aWeighedCompass/spec/2026-09-04-spec-TOOL-aWeighedCompass-1.md	TOOL-aWeighedCompass-1	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 memory/builds/aProbedToolkit/spec/2026-09-03-spec-TOOL-aProbedToolkit-1.md	TOOL-aProbedToolkit-1	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
+memory/builds/bConvergentLodestar/spec/2026-07-22-spec-bConvergentLodestar-1.md	TOOL-bConvergentLodestar-1	1	1142b3cb2645352decd1a9bf27e5d00dfee6af5c	widened:2026-12-24-build-TOOL-bConvergentLodestar-1-widen-1

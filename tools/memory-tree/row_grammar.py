@@ -2589,7 +2589,7 @@ def cmd_selftest():
         kroot = kdir
         while not os.path.exists(os.path.join(kroot, ".git")) and os.path.dirname(kroot) != kroot:
             kroot = os.path.dirname(kroot)
-        mrel = os.path.relpath(kdir, kroot)
+        mrel = os.path.relpath(kdir, kroot)  # gov:one-root — a walk up from the kit directory
         receipt = os.path.join(".governance", "install.json")
 
         def build_fixture(name):

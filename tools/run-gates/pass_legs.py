@@ -384,10 +384,27 @@ def write_scope_record(rows: dict, home=HERE) -> None:
     (pathlib.Path(home) / SCOPE_PROOF).write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
 
 
+# >>> derive_rel_path -- canonical copy: rel_path.py in the gov lib dir (byte-identical; gated)
+def derive_rel_path(path, root):
+    """<path> relative to <root>, joined with "/"; the absolute path where no relative one exists, as
+    between two Windows drives.
+
+    An answer that is absolute, or whose first segment is "..", names nothing under <root>: a caller that
+    keeps only the paths under it tests both.
+    """
+    import os
+    try:
+        rel = os.path.relpath(path, root)
+    except ValueError:
+        rel = os.path.abspath(path)
+    return rel.replace(os.sep, "/")
+# <<< derive_rel_path
+
+
 def derive_scope_root() -> str:
     """The tool root the manifest's prefix token resolves to: this kit dir's parent, relative to the
-    working directory, which is the root for every caller."""
-    return pathlib.Path(os.path.relpath(HERE.parent, pathlib.Path.cwd().resolve())).as_posix()
+    working directory, which is the root for every caller; absolute where the two sit on two drives."""
+    return derive_rel_path(HERE.parent, pathlib.Path.cwd().resolve())
 
 
 def check_scope_rows() -> int:

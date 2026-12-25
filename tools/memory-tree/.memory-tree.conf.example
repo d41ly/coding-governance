@@ -530,13 +530,11 @@ DEVIATION_BUILDS_CUTOFF=""
 # specced unit` leg, grades every non-merge commit committed on or after it that touches a path under
 # ROUTED_PATHS: one naming no unit id, in its subject or a `Pass:` trailer, whose spec existed at the
 # commit's first parent reds. BLANK OR ABSENT REFUSES (exit 2), as does a blank ROUTED_PATHS, so a
-# tree that installs the leg declares both; the adopter scaffolds them. The leg needs full history:
-# a shallow clone refuses, so a CI checkout sets `fetch-depth: 0`.
+# tree that installs the leg declares both; the adopter scaffolds them. Only commits that have not landed
+# red. A landed one is filed once in <MEMORY_ROOT>/project/routed-debt.txt, which the lander's `regen.py --write`
+# writes, and no key excuses one. The leg needs full history: a shallow clone refuses, so a CI checkout
+# sets `fetch-depth: 0`.
 #   ROUTED_COMMIT_CUTOFF="2026-10-09"
-# ROUTED_COMMIT_WAIVED — landed commit shas (7 to 40 hex) the leg excuses, whitespace-separated. Read
-# only when it grades the WHOLE history, which the push boundary grades beside the pushed range; the
-# pushed range itself reads none. A listed sha that is not a violation reds as stale.
-#   ROUTED_COMMIT_WAIVED=""
 
 # RESEARCH_RETURN_CUTOFF — an ISO date (YYYY-MM-DD), read by `research_returns.py --check`, which
 # `gen_build_index.py --check` runs (TOOL-dLinkedLibrary-13). Set, a research-named record bound

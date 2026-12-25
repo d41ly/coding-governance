@@ -176,6 +176,9 @@ memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-as-built.md 
 # lander's `regen.py --write` re-renders it through the playbook kit's `[[regenerate]]` row, which names it
 # in `writes`, so the merged lock is the render's and never a line merge of two.
 .governance/instructions.lock merge=ours
+# The landed commits that break a rule of the routed-commits leg (TOOL-aLapsedWaiver-3 S6): every landing moves
+# the file's mark, so a merge takes this side, and the lander's `regen.py --write` writes it from the landed copy.
+memory/project/routed-debt.txt merge=ours
 # The pending purposes (TOOL-dLinkedLibrary-15 S6, TOOL-dLinkedLibrary-53 S8): a wholly generated view, so a
 # merge takes this side and the playbook kit's `[[generated]]` row re-renders it at landing.
 memory/project/code-purpose-pending.txt merge=ours

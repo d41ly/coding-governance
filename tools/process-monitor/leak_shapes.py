@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """leak_shapes.py — every way gov-launched work leaks a process, run live and counted by the kernel.
 
-gov:kit process-monitor@0.32
+gov:kit process-monitor@0.33
 
 Contract: memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-1.md
 

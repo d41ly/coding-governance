@@ -1,6 +1,6 @@
 # run-gates kit
 
-`gov:kit run-gates@1.83` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
+`gov:kit run-gates@1.87` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
 `run-gates.sh` and asserted EQUAL by `<prefix>/check-kit-versions.sh`. Presence of a marker is not
 agreement between a marker and a constant, and this repo has twice had a half-bumped pair pass a
 presence-only check.
@@ -76,7 +76,9 @@ READ before this bar measured, so a clone's first bar can never read HOST. The r
 the runner's source, not a conf key, and every HOST tail prints the ratio it measured. The timed-out
 attempts' processes must be gone first: the worker kills whatever is left in the process group its
 `timeout` led, and the retry pass verifies that before it measures, naming any survivor instead of
-calling it another tenant. A descendant that left that group on its own is invisible to both.
+calling it another tenant. A descendant that left that group on its own is invisible to both. A
+process table that did not answer is reported as unknown and never as clear: the reap says so on
+stderr and stops, the attempt reads as not verified clear of processes, and HOST is not read.
 `GATE_SPAWN_CMD` (what is timed), `GATE_SPAWN_FLOOR` (the floor file's path) and `GATE_VERDICT_FAULT`
 (make the verdict write fail) are arm seams for the suites, not conf keys: the runner unsets each
 once read, and the pre-push hook clears all three before the bar it runs.
@@ -262,7 +264,7 @@ file that had one, byte-identically, under the markers `<prefix>/lib/resolve-pyt
 | `run-held-wsl.sh` | the held tier split in two: its Linux-safe legs in WSL2 from an ext4 mirror, the declared Windows-only legs natively, one combined verdict; see below |
 | `held_halves.py` | the split's partition, host resolution, combiner and parity record, with a `--selftest` that builds its own synthetic halves |
 | `windows-only-legs.txt` | gov's declaration of the held legs that run natively, one `<leg> TAB <reason>` row each; withheld from the payload |
-| `regen.py` | the generated-output verb behind `--regen`, `--regen-check` and `--regen-list`: it reads the staged `[[generated]]` and `[[regenerate]]` rows of every tracked kit descriptor and regenerates them in stage order, or proves each fresh without writing; see "Generated outputs" below |
+| `regen.py` | the generated-output verb behind `--regen`, `--regen-check` and `--regen-list`: it reads the staged `[[generated]]` and `[[regenerate]]` rows of every tracked kit descriptor and regenerates them in stage order, or proves each fresh without writing; `regen.py --fresh <rev>` says which of the paths on its standard input are generated files that equal their render in one commit; see "Generated outputs" below |
 | `pass_legs.py` | the pass-leg declaration: derives which legs a unit pass runs from recorded reds per evidenced second and writes `pass_leg` onto their manifest rows; see "The pass legs" below |
 | `pass-legs.sh` | the pass-leg runner: runs the declared pass legs over one pass's diff through `run-gates.sh`, in this tree or with `--at` in a copy of a finished commit, writes a run record and prints an overrun or a held leg as a finding; see "The pass-leg runner" below |
 | `pass-leg-evidence.txt` | gov's recorded reds per leg, written by `pass_legs.py --write`; withheld from the payload |
@@ -345,6 +347,45 @@ holds whatever its children do; a command outliving it is killed with its proces
 `PATH` order, which reaches WSL's first on a default Windows `PATH`. **What it does not check:** that
 a write writes what its row names, or that a check grades it; a check red for a reason a regeneration cannot fix reads as stale, and its output
 tail is printed so a reader can tell.
+
+### `regen.py --fresh <rev>` — is this file, in this commit, its own render?
+
+The memory-tree kit's red-fix limits ask this of a commit over them (TOOL-aLapsedWaiver-1), so a fix whose
+size is a re-rendered file is not refused for it. The paths come on standard input, one per line, relative
+to the repository root:
+
+```bash
+printf '%s\n' <path> <path> | python <prefix>/run-gates/regen.py --fresh <rev>
+```
+
+```text
+regen: fresh · <prefix>/gate-legs.json
+regen: counted · .claude/roles.json · check: bash <prefix>/roles/adopt-roles.sh --check (exit 1, 30s)
+regen: counted · .governance/policy.json · the commit changes <prefix>/policy/kit.toml
+regen: --fresh d1df0f2d · 4 asked · 3 declared · 1 fresh
+```
+
+A path is fresh when all of these hold, and counted otherwise. One that no row covers gets no line:
+
+- the commit's first parent declares it, or a folder above it, in a `[[generated]]` row whose `when` holds.
+  The commit's own rows are not read, since a commit could declare its own hand edit as generated;
+- the commit leaves the `kit.toml` of every covering row alone;
+- the check of every covering row passes in a checkout of the commit: the row's `check`, else its kit's
+  `[check]` argv, both as the parent declares them.
+
+The checkout is a scratch repository that borrows the clone's objects, in an owned temporary folder that the
+next owned program of this repository sweeps after a kill. It is made only where a check has to run. It has no
+remote, and its `main` is the commit, so a check reads the settings in the commit itself and one commit gets one
+answer. The clone gains no ref, config value, worktree entry or file, whatever git variables the verb was
+started with. `GATE_REGEN_JOBS` and `GATE_REGEN_BOUND` bind here too.
+
+| exit | when |
+|---|---|
+| 0 | the question was answered, whatever the answer |
+| 2 | REFUSED: no such commit, a descriptor that does not parse, a malformed row, no bash that can see the checkout, a `held_halves.py` that does not load, a git call that fails |
+
+**What it does not check:** what the declared check does not compare, and whether the generator is honest. The
+checkout runs the commit's own programs, so a commit that changes a generator and its output to match reads fresh.
 
 ### Every bar proves them fresh before it queues
 
@@ -1071,6 +1112,12 @@ to `census.ps` in the run's private work directory, bounded at 10 s by the shell
 read by awk and truncated after it, so a `ps` that hangs or fails records `unknown` instead of holding
 the bar. The shell that starts the `ps` holds that bound and does the kill, so a hung `ps` is gone when
 the bound has passed, however its caller is stopped: the sampler at the bar's exit, or the whole bar.
+Every other listing the runner takes is `read_process_rows`: from `/proc` by builtins where `/proc` names
+process groups, as on MSYS, with no `ps` at all, and from that same bounded `ps` read everywhere else.
+Its callers are the tree kill of the wall and the teardown, the reap of a timed-out leg's group and the
+check before a serial retry, and each says so when `ps` did not answer. The tree kill then still sends
+KILL to each leg's own root process, says whether that reached it, and names its descendants as unknown,
+and one pass over many legs waits for one unanswered `ps`, not one per leg.
 A first sample reading `unknown` prints one `run-gates: NOTE` line on stderr.
 
 **What the census counts, and what it cannot see.** One `ps -ef` snapshot per sample: a row is gate
@@ -1938,7 +1985,8 @@ names — a run that edited its grader cannot vouch for any verdict. **CONTENDED
 ceiling fired (124 under a positive bound, or 137 under one whose seconds reached it); it is not
 re-run. **OWN** when `R` has no row for the leg, its argv differs from `R`'s, the diff touches its
 COMPARATOR — every tracked file under the directory of a tracked file in its argv or in `R`'s
-`signature`, plus each tracked root-level file those files' bytes name — or it is green at `R` and
+`signature`, plus each tracked root-level file those files' bytes name; a file
+moved out of that set counts too, under the path it had at `R` — or it is green at `R` and
 the CONTROL does not clear it. The control runs the leg once more at L's own commit, on L's
 own branch where it has one, in the `R` worktree moved there and cleaned: green there too is
 **ENVIRONMENT**, a red only content the commit does not hold causes (an adopter's nested worktrees, a

@@ -142,6 +142,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | briefs | `2026-10-11-prompt-TOOL-aPairedSlots-1.md`, `2026-10-11-prompt-TOOL-aPairedSlots-1-1-build-brief.md` |
 | reviews | `2026-10-12-review-TOOL-aPairedSlots-1-9-diff-review-round1.md` |
 | logs | `2026-10-12-build-TOOL-aPairedSlots-5-two-bar-check-rows.tsv`, `2026-10-12-build-TOOL-aPairedSlots-5-two-bar-check-results.md` and 21 more under build/ |
-| open asks | `BACKLOG.md`, 3 open |
+| open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/aPairedSlots/card` |
 <!-- /gen:build-routes -->

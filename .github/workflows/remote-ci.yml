@@ -3,7 +3,9 @@
 #
 # WHAT RUNS. On every push to main: `history-audit`, the memory-tree hygiene engine over the full
 # history, which carries check 9 and check 26's transition audit; and `bar`, the merge bar with
-# every leg guard ignored, whose conclusion is this sha's verdict. Daily and on a manual dispatch:
+# every leg guard ignored, whose conclusion is this sha's verdict, and beside it the commits this push
+# brought in, each graded once by the rules of `routed_commits.py` (TOOL-aLapsedWaiver-3): a bad one reds
+# the run of its own landing and no later one. Daily and on a manual dispatch:
 # `held-plan`, which derives one matrix entry per declared self-test from the runner's own resolved
 # population, and `held`, which runs each suite the way the sweep runs one and publishes its output.
 # Each job, once its tree is on disk and before anything runs Python, reads the interpreter floor
@@ -134,6 +136,17 @@ jobs:
       - name: the merge bar, every leg guard ignored, walled inside the job limit
         working-directory: ${{ env.PRIMARY_TREE }}
         run: GATE_FULL=1 GATE_WALL=20400 bash tools/run-gates/run-gates.sh
+      - name: the routed commits this push brought in, graded once
+        # After a red bar too. The leg inside the bar has no base here, so it only reports what landed. A `before`
+        # this clone does not hold, after a forced push, fails the listing and the step.
+        if: ${{ !cancelled() }}
+        working-directory: ${{ env.PRIMARY_TREE }}
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -o pipefail
+          case "$BEFORE" in *[!0]*) range="$BEFORE..$GITHUB_SHA" ;; *) range=$GITHUB_SHA ;; esac
+          git rev-list --no-merges "$range" | python tools/memory-tree/routed_commits.py --grade-commits "$GITHUB_SHA"
       - name: copy the run record into the workspace, after a red bar too
         if: always()
         run: |

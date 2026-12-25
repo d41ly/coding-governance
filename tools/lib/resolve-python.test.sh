@@ -536,6 +536,7 @@ timeline_py|$ROOT/$RUNTIME_DIR/trace.py|$RUNTIME_DIR/trace
 session_glob_py|$ROOT/$RUNLOG_DIR/extract.py|$RUNLOG_DIR/extract
 gov_returns_js|$ROOT/$RUNTIME_DIR/returns-block.js|$RUNTIME_DIR/returns-block
 scan_words_py|$ROOT/$KIT_REL/scan_words.py|$KIT_REL/scan_words
+derive_rel_path|$ROOT/$KIT_REL/rel_path.py|$KIT_REL/rel_path
 "
 # gov_returns_js (TOOL-dWellOiledMachine-79 S29) is the persisted-return deferral block every review and build
 # harness carries between `// >>> ` markers, canonical in the runtime kit's returns-block.js; this row replaced the
@@ -688,6 +689,9 @@ scan_words_py|$ROOT/$KIT_REL/scan_words.py|$KIT_REL/scan_words
 # canonical in the runtime kit's trace.py and carried by runlog's model.py, whose run model sorts through
 # it, and the transcript glob, canonical in runlog's extract.py and carried by trace.py: neither kit
 # imports the other, the runlog kit being copy-installed and the runtime kit importing no sibling kit.
+# derive_rel_path (TOOL-dBridgedDrive-1 S2) is a path relative to a root, absolute between two Windows
+# drives: one file of each kit that needs it carries it, the drift-audit adopter inside a `-c` program,
+# and part 2u below holds the canonical and its callers to their answers.
 #
 # EVERY BLOCK IN A FILE IS GRADED, not the first (TOOL-aRepatriatedFork-47 S5). `blk` takes the
 # block's ordinal: the extractor used to stop at the first closing marker, so a second copy in one
@@ -2504,7 +2508,7 @@ sg_py=$(cd "$SG_FX" && CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=$SG_SID "$REALPY" fxs
 # the parity rows for the block a line reads, never the slicing reader's own contract, which reads the
 # block as loosely as it is written.
 RC_D="$TMP/census"; RC_PLANT="${KIT_REL%/*}/kit/plant.py"; mkdir -p "$RC_D/$KIT_REL" "$RC_D/${RC_PLANT%/*}"
-cp "$HERE/region.py" "$RC_D/$KIT_REL/region.py"
+cp "$HERE/region.py" "$HERE/rel_path.py" "$RC_D/$KIT_REL/"
 printf 'FOO_OPEN = "<!-- foo -->"\n\n\ndef read(text):\n    return text.find(FOO_OPEN)\n' > "$RC_D/$RC_PLANT"
 (unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; cd "$RC_D" && git init -q . && git add -A) >/dev/null 2>&1
 out=$(unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; cd "$RC_D/$KIT_REL" && "$REALPY" region.py --census 2>&1); rc=$?
@@ -2595,6 +2599,98 @@ want="[(2, 'real'), (4, 'doc line'), (5, 'second')]
 .sh None"
 { [ "$rc" = 0 ] && [ "${out//$'\r'/}" = "$want" ]; } \
   || bad "DL4 the lexer's comment half read a string literal as a comment, or missed a comment, a docstring or a shebang: rc=$rc $out"; ok
+
+# ---- 2u. THE TWO-DRIVE RELATIVE PATH, ITS BLOCK AND ITS CALLERS (TOOL-dBridgedDrive-1 AC2 AC3 AC7) --------
+# The canonical block over a table: a path under the root, the root, its sibling, the absolute answer under
+# a `relpath` that raises, so a one-drive node reds too, and on Windows a real path on a second drive letter.
+# Then the callers that must read such an answer as outside, the tree census and the tag index's own fields,
+# once under that raising `relpath` and once under one that answers `../x`, since each caller tests an
+# absolute answer and a `..`-led one apart; `run_gc` is handed the kit path of each shape and an index that
+# must not open. A path inside the root, read under the real `relpath`, is the positive control. Last, the
+# adopter's own `KIT_REL` lines, run under a `sitecustomize` whose `relpath` raises, or answers `..` or
+# `../x`, then without it. RED against the block with no `try`, at a caller that keeps a bare call, and at one
+# with either half of its test removed. WHAT THIS DOES NOT CHECK: a kit reached through a junction to another
+# drive, and the callers that print or join the absolute path.
+out=$(cd "$HERE" && "$REALPY" -c '
+import os
+from rel_path import derive_rel_path as d
+root = os.path.abspath("rp-root")
+print(d(os.path.join(root, "a", "b"), root), d(root, root), d(os.path.join(os.path.dirname(root), "x"), root))
+if os.name == "nt":
+    other = "Y:" if root[:1].upper() == "Z" else "Z:"
+    print(d(other + "\\x\\y", root) == other + "/x/y")
+else:
+    print(True)
+def relpath(path, start=os.curdir):
+    raise ValueError("path is on mount C:, start on mount Z:")
+os.path.relpath = relpath
+print(d(os.path.join(root, "a"), root) == root.replace(os.sep, "/") + "/a")
+' 2>&1); rc=$?
+{ [ "$rc" = 0 ] && [ "${out//$'\r'/}" = $'a/b . ../x\nTrue\nTrue' ]; } \
+  || bad "BD1 AC2 the two-drive block did not answer its table: rc=$rc $out"; ok
+RP_PLAY=$(resolve_kit_dir "$REALPY" playbook tag_index.py "$HERE") || exit 2
+RP_DRIFT=$(resolve_kit_dir "$REALPY" drift-audit adopt-drift-audit.sh "$HERE") || exit 2
+out=$(cd "$ROOT" && "$REALPY" -c '
+import os, pathlib, sys
+root = pathlib.Path.cwd()
+for d in sys.argv[1:]:
+    sys.path.insert(0, str(root / d))
+import annotations, convert_registry, edge_grammar, gov_tag, region, rel_path, tag_index
+import next as next_verb
+play = root / sys.argv[1]
+def relpath(path, start=os.curdir):
+    raise ValueError("path is on mount C:, start on mount Z:")
+def relpath_led(path, start=os.curdir):
+    return os.path.join("..", "x")
+def load_index(*a, **k):
+    raise AssertionError("the index was opened")
+gov_tag.ti.load_index = load_index
+def read_context():
+    ctx = tag_index.derive_context(root, play / "namespaces.toml")
+    return [ctx["kit"], ctx["registry"]]
+print("inside", *annotations.read_command_paths(str(root), "cat README.md"))
+for shape, answer, kit, fields in (
+        ("absolute", relpath, play.as_posix(), [play.as_posix(), play.as_posix() + "/namespaces.toml"]),
+        ("led", relpath_led, "../x/playbook", ["../x", "../x"])):
+    os.path.relpath = answer
+    print(shape)
+    rows = (("context", lambda: read_context() == fields),
+            ("command", lambda: annotations.read_command_paths(str(root), "cat README.md")),
+            ("convert", lambda: convert_registry.main(["convert", "--home", "../rp-no-such-home.txt"])),
+            ("edge", lambda: edge_grammar.resolve_site_root(play / "tag_index.py")),
+            ("next", lambda: next_verb.run_check_commands(None)),
+            ("region", lambda: region.scan_census(str(root))),
+            ("census", lambda: rel_path.scan_bare_calls(str(root))),
+            ("gc", lambda: gov_tag.run_gc(root, kit)))
+    for name, call in rows:
+        try:
+            print(name, call())
+        except Exception as e:
+            print(name, type(e).__name__, "outside the repository" in str(e))
+' "$RP_PLAY" "$MEMTREE_DIR" "$RUNTIME_DIR" "$KIT_REL" 2>"$TMP/rp.err"); rc=$?
+rp_want=$'context True\ncommand []\nconvert 1\nedge EdgeError True\nnext 2\nregion OSError True\ncensus OSError True\ngc TagError True'
+{ [ "$rc" = 0 ] && [ "${out//$'\r'/}" = $'inside README.md\nabsolute\n'"$rp_want"$'\nled\n'"$rp_want" ] \
+  && [ "$(grep -c "sits outside the repository .*nothing written" "$TMP/rp.err")" = 2 ] \
+  && [ "$(grep -c "this kit sits in no repository" "$TMP/rp.err")" = 2 ]; } \
+  || bad "BD1 AC3 AC7 a caller handed a path outside its root did not answer or refuse by name: rc=$rc $out / $(tail -5 "$TMP/rp.err")"; ok
+mkdir -p "$TMP/rp-site" "$TMP/rp-led"
+printf '%s\n' 'import os' 'def relpath(path, start=os.curdir):' '    return os.environ["RP_ANSWER"]' \
+  'os.path.relpath = relpath' > "$TMP/rp-led/sitecustomize.py"
+printf '%s\n' 'import os' 'def relpath(path, start=os.curdir):' \
+  '    raise ValueError("path is on mount C:, start on mount Z:")' 'os.path.relpath = relpath' > "$TMP/rp-site/sitecustomize.py"
+rp_lines=$(awk '/^KIT_REL=/ { on = 1 } on { sub(/\r$/, ""); print } on && /^esac/ { exit }' "$ROOT/$RP_DRIFT/adopt-drift-audit.sh")
+rp_lines+=$'\necho "rel $KIT_REL"'
+out=$(DA_PY="$REALPY" KIT_DIR="$ROOT/$RP_DRIFT" ROOT="$ROOT" PYTHONPATH="$TMP/rp-site" bash -c "$rp_lines" 2>&1); rc=$?
+{ [ "$rc" = 2 ] && [[ $out == "drift-audit: the kit path '"*"$RP_DRIFT' is not under "* ]] && [[ $out != *Traceback* ]]; } \
+  || bad "BD1 AC7 the drift-audit adopter did not refuse a kit on another drive, exit 2: rc=$rc $out"; ok
+for rp_answer in .. ../x; do
+  out=$(RP_ANSWER="$rp_answer" DA_PY="$REALPY" KIT_DIR="$ROOT/$RP_DRIFT" ROOT="$ROOT" PYTHONPATH="$TMP/rp-led" bash -c "$rp_lines" 2>&1); rc=$?
+  { [ "$rc" = 2 ] && [[ $out == "drift-audit: the kit path '$rp_answer' is not under "* ]]; } \
+    || bad "BD1 AC7 the drift-audit adopter did not refuse a kit at $rp_answer, exit 2: rc=$rc $out"; ok
+done
+out=$(DA_PY="$REALPY" KIT_DIR="$ROOT/$RP_DRIFT" ROOT="$ROOT" bash -c "$rp_lines" 2>&1); rc=$?
+{ [ "$rc" = 0 ] && [ "${out//$'\r'/}" = "rel $RP_DRIFT" ]; } \
+  || bad "BD1 AC7 the drift-audit adopter did not derive its own path on one drive: rc=$rc $out"; ok
 
 # ---- 3. THE BAN ---------------------------------------------------------------------------------
 # The retired idiom, in any tracked `*.sh`. Comments are stripped first: this file and the resolver
@@ -2817,6 +2913,38 @@ printf "const p = path.join(path.dirname(__dirname), 'kit', 'a.js')\n" > "$plant
 [ "$(printf '%s\n' "$plant" | scan_sibling_path | wc -l)" = 1 ] || bad "FH43 AC6 the sibling-kit path ban does not fire on a planted line"; ok
 printf "  // path.join(path.dirname(__dirname), 'kit') is the retired form\n" > "$plant"
 [ -z "$(printf '%s\n' "$plant" | scan_sibling_path)" ] || bad "FH43 AC6 the sibling-kit path ban fires on a planted comment"; ok
+
+# ---- 3e. THE BARE RELATIVE-PATH BAN, ITS PLANTS (TOOL-dBridgedDrive-1 AC4) ---------------------------------
+# `rel_path.py --census` over planted files alone: its run over the tree is the leg `portability (a relative
+# path across drives)`, which every bar runs, and this suite is held. Each exemption has its red half, so none
+# clears more than its own lines; the block is exempt by its text, never by its markers alone. WHAT THIS DOES
+# NOT CHECK: the tree, and all the module's docstring names.
+RP_CALL='x = os.path.relpath(a, b)'; RP_PY=rp.py; RP_SH=rp.sh
+RP_BLOCK=$(awk '/^# >>> derive_rel_path/ { on = 1 } on { sub(/\r$/, ""); print } /^# <<< derive_rel_path/ { exit }' "$HERE/rel_path.py")
+RP_NO_TRY=$(awk '/^    try:$/ { next } /^    except ValueError:$/ { getline; next } { sub(/^        rel = /, "    rel = "); print }' <<<"$RP_BLOCK")
+RP_AFTER=$(( $(grep -c '' <<<"$RP_BLOCK") + 1 ))
+check_census() { # <owed exit> <text its output holds> <file name> <what it proves> <line>... -> one arm
+  local want=$1 needle=$2 file="$TMP/$3" why=$4; shift 4
+  printf '%s\n' "$@" > "$file"
+  out=$(cd "$HERE" && "$REALPY" rel_path.py --census "$file" 2>&1); rc=$?
+  { [ "$rc" = "$want" ] && [[ $out == *"$needle"* ]]; } || bad "BD1 AC4 the bare-call census, $why: rc=$rc $out"; ok
+}
+check_census 1 "$RP_PY:2: $RP_CALL" $RP_PY "a bare call is not named by file and line" 'import os' "$RP_CALL"
+check_census 1 "$RP_SH:2: " $RP_SH "a bare call in a shell file is missed" '#!/usr/bin/env bash' "\"\$PY\" -c '$RP_CALL'"
+check_census 1 "$RP_PY:1: " $RP_PY "a bare call held in a string is missed" "TEXT = '$RP_CALL'"
+check_census 0 " · 1 in the block" $RP_PY "the block is not exempt" "$RP_BLOCK"
+check_census 0 " · 1 in the block" $RP_SH "the block is not exempt in a shell file" "$RP_BLOCK"
+check_census 1 "not the canonical text" $RP_PY "a block with its try removed is exempt" "$RP_NO_TRY"
+check_census 1 "not the canonical text" $RP_PY "a block edited around its try is exempt" "${RP_BLOCK/two Windows drives/two drives}"
+check_census 1 "$RP_PY:2: $RP_CALL" $RP_PY "the two markers alone clear a call" '# >>> derive_rel_path' "$RP_CALL" '# <<< derive_rel_path'
+check_census 1 "$RP_PY:$RP_AFTER: $RP_CALL" $RP_PY "the block exemption leaks past its close" "$RP_BLOCK" "$RP_CALL"
+check_census 0 " · 1 guarded" $RP_PY "a try catching ValueError is not exempt" 'try:' "    $RP_CALL" 'except (OSError, ValueError):' '    x = a'
+check_census 1 "$RP_PY:2: " $RP_PY "a try catching another error is exempt" 'try:' "    $RP_CALL" 'except OSError:' '    x = a'
+check_census 1 "$RP_PY:4: " $RP_PY "a call in the handler is exempt" 'try:' '    x = a' 'except ValueError:' "    $RP_CALL"
+check_census 0 " · 1 marked" $RP_PY "a marked call is not exempt" "$RP_CALL  # gov:one-root — a walk up from b"
+check_census 1 "$RP_PY:1: " $RP_PY "a marker with no reason is exempt" "$RP_CALL  # gov:one-root — "
+check_census 1 "census: 1 bare call(s)" $RP_PY "a marker clears more than its own line" "$RP_CALL  # gov:one-root — a walk up from b" "$RP_CALL"
+check_census 2 "no call found" $RP_PY "a comment or posixpath is read as a call, or an empty census passes" "# $RP_CALL" 'x = posixpath.relpath(a, b)'
 
 [ "$st" = 0 ] && echo "PASS — resolve-python: $n assertions held"
 exit "$st"

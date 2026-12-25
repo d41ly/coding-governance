@@ -1,6 +1,6 @@
 # TOOL-aMendedLedger-1 — finish the memory rework: drain the ledger, drive the merge, re-true the docs
 
-**Status:** SPECCED · rev-5 · 2026-08-09 · node a · Tier-2 · base 663ca427 · streams tooling+playbook · ratified 2026-08-09
+**Status:** CLOSED · rev-6 · 2026-12-24 · node a · Tier-2 · base 663ca427 · streams tooling+playbook · ratified 2026-08-09
 
 > **rev-5** — §4's U5 decision table is amended from the shipped code, in both places it appears
 > (here and in the U5 sub-spec). `| id in %B only | append |` was ratified and is WRONG: measured
@@ -16,10 +16,14 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-08-10-build-TOOL-aMendedLedger-1-1-driver-repro-corpus.md](../build/2026-08-10-build-TOOL-aMendedLedger-1-1-driver-repro-corpus.md) | journal | TOOL-aMendedLedger-2 TOOL-aMendedLedger-3 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-6 TOOL-aMendedLedger-7 TOOL-aMendedLedger-8 |
+| [2026-12-24-prompt-TOOL-aMendedLedger-1-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aMendedLedger-1-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aMendedLedger-1-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aMendedLedger-1-2-spec-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aMendedLedger-1-brief.md](../prompts/2026-12-24-prompt-TOOL-aMendedLedger-1-brief.md) | log | TOOL-aMendedLedger-3 TOOL-aMendedLedger-6 TOOL-aMendedLedger-7 TOOL-aMendedLedger-8 |
 | [2026-08-09-review-TOOL-aMendedLedger-1-1-closing-diff.md](../reviews/2026-08-09-review-TOOL-aMendedLedger-1-1-closing-diff.md) | diff-review | TOOL-aMendedLedger-2 TOOL-aMendedLedger-3 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-6 TOOL-aMendedLedger-7 TOOL-aMendedLedger-8 |
 | [2026-08-09-review-TOOL-aMendedLedger-1-2-repair.md](../reviews/2026-08-09-review-TOOL-aMendedLedger-1-2-repair.md) | diff-review | TOOL-aMendedLedger-2 TOOL-aMendedLedger-3 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-6 TOOL-aMendedLedger-7 TOOL-aMendedLedger-8 |
 | [2026-08-09-review-TOOL-aMendedLedger-1-3-regression.md](../reviews/2026-08-09-review-TOOL-aMendedLedger-1-3-regression.md) | diff-review | TOOL-aMendedLedger-2 TOOL-aMendedLedger-3 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-6 TOOL-aMendedLedger-7 TOOL-aMendedLedger-8 |
 | [2026-08-10-review-TOOL-aMendedLedger-1-4-u9-redesign.md](../reviews/2026-08-10-review-TOOL-aMendedLedger-1-4-u9-redesign.md) | diff-review | TOOL-aMendedLedger-2 TOOL-aMendedLedger-3 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-6 TOOL-aMendedLedger-7 TOOL-aMendedLedger-8 |
+| [2026-12-24-review-TOOL-aMendedLedger-1-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-aMendedLedger-1-diff-review-round1.md) | diff-review | TOOL-aMendedLedger-2 TOOL-aMendedLedger-3 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-6 TOOL-aMendedLedger-7 TOOL-aMendedLedger-8 TOOL-bConvergentLodestar-1 TOOL-aScoutedSeam-1 TOOL-aScoutedSeam-2 TOOL-aScoutedSeam-3 KICK-aScoutedSeam-1 DEPL-aScoutedSeam-1 DEPL-aDeployScout-1 TOOL-aPortableWarden-1 |
 
 <!-- /gen:spec-records -->
 
@@ -396,7 +400,8 @@ Run `python tools/memory-tree/gotchas.py --for-diff 663ca427..HEAD` before the r
 
 ## 8. Open questions
 
-- **F1 — the `F:*.md` catch-all at `check-memory-hygiene.sh:229`.** With the machinery gone it is what
+- **F1 — the `F:*.md` catch-all at `check-memory-hygiene.sh:229`.** **RESOLVED (build, 2026-08-09).**
+  With the machinery gone it is what
   would let a stray `.md` creep back. Tightening it turns two hygiene-test fixtures
   (`kickoff-prompt.md`, `links.md`) into check-3 findings with no `cnot 3` covering them, **and** a
   third fixture is affected: `memory/project/in-flight/tnode.md` is check 6's SOLE arm, so dropping
@@ -405,7 +410,8 @@ Run `python tools/memory-tree/gotchas.py --for-diff 663ca427..HEAD` before the r
   **RESOLVED (build, 2026-08-09): tighten the catch-all to the five registry names, repoint the two
   fixtures, and replace check 6's arm with a >250-line `memory/guides/tfixture.md`** — `index_set()` already selects
   `guides/*.md`, so the arm keeps firing without touching the pin.
-- **F2 — does the kit keep scaffolding a session ledger for ADOPTERS?** Dropping it from
+- **F2 — does the kit keep scaffolding a session ledger for ADOPTERS?** **RESOLVED (owner, 2026-08-09).**
+  Dropping it from
   `adopt-memory-tree.sh` while check 3 stops admitting `IN-FLIGHT.md` / `in-flight/` / `journal/` makes
   an adopter who kept the sharded ledger go red on their next hygiene run, and that contract is stated
   to them at `WIRE-INTO-PROJECT.md:119` and `:389`.
@@ -414,15 +420,18 @@ Run `python tools/memory-tree/gotchas.py --for-diff 663ca427..HEAD` before the r
   pre-flatten tree with three live rows and no generated index to fall back on, so retirement obliges
   the S6b upgrade note rather than a silent break. A migration of that repo is its own unit in its own
   repo and is not this unit's work.
-- **F3 — `signal_ledger`'s fate.** Three exits: delete it (upstream did, but 17 selftest references
+- **F3 — `signal_ledger`'s fate.** **RESOLVED (build, 2026-08-09).**
+  Three exits: delete it (upstream did, but 17 selftest references
   ride it); add it to `DECLARED_EMPTY` and retire its pin of 4; or repoint it at
   `memory/archive/ledger/` (where the pin reads 4 forever and the ratchet becomes permanent).
   **RESOLVED (build, 2026-08-09): `DECLARED_EMPTY` + retire the pin**, with AC5's two-direction selftest arm as the
   control, because `DECLARED_EMPTY` alone only relabels the printed line.
-- **F4 — `adopt-memory-tree.sh` scaffolds 2 of the 5 registries.** `id-orphan-waiver.txt`,
+- **F4 — `adopt-memory-tree.sh` scaffolds 2 of the 5 registries.** **RESOLVED (build, 2026-08-09).**
+  `id-orphan-waiver.txt`,
   `corpus-path-unresolved.txt` and `unarmed-branches.txt` are named by three gates and created by
   none. **RESOLVED (build, 2026-08-09): close it in U3**, landing the `memory/HYGIENE.md:81` correction with it.
-- **F5 — does the PLAYBOOK keep mandating a sharded per-node in-flight ledger?** The template is the
+- **F5 — does the PLAYBOOK keep mandating a sharded per-node in-flight ledger?** **RESOLVED (owner, 2026-08-09).**
+  The template is the
   product ruleset: `:86-88` mandates "Shard the in-flight ledger per node … NEVER one shared table",
   `:101-102` says journals and the ledger are per-node files, `:211` requires a ledger row before
   wrap-up, and `:31` and `:68` reference it. Whether adopters keep that ruleset is a product decision,
@@ -432,7 +441,8 @@ Run `python tools/memory-tree/gotchas.py --for-diff 663ca427..HEAD` before the r
   that a shared mutable index "forces a conflict on every land" — which is the question S5's row-keyed
   driver and the generated build index now answer two other ways. Carrying all three would be three
   answers to one question. The line-by-line edit and its byte deltas are in §4 Files touched.
-- **F6 — `check-memory-hygiene.sh:346`.** The `MAP_SUB` branch rewrites `ex7` wholesale and drops the
+- **F6 — `check-memory-hygiene.sh:346`.** **RESOLVED (build, 2026-08-09).**
+  The `MAP_SUB` branch rewrites `ex7` wholesale and drops the
   `guides/` alternative. Dormant until 2026-08-09; this repo now has `.codebase-map.conf` with
   `MAP_ROOT=memory/map`, so it is live, and F1's recommendation puts a `guides/` fixture straight into
   its path. **RESOLVED (build, 2026-08-09): fix it in U3** — append rather than replace — since U3 edits that
@@ -492,6 +502,7 @@ Run `python tools/memory-tree/gotchas.py --for-diff 663ca427..HEAD` before the r
   row filed under a heading no input filed it under — that refuse what no placement rule can decide.
   A ratified table that no longer describes the code is the drift class this repo gates for, so the
   rule change is recorded here rather than only in a commit message.
+- rev-6 · 2026-12-24 · §8 · the resolutions moved onto each item's opening line at closure; no scope or criterion moved.
 
 ## 10. Reuse audit
 

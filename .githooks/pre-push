@@ -106,7 +106,11 @@ trap 'write_signal_refusal TERM 143' TERM
 #
 # GIT_EXEC_PATH is deliberately NOT scrubbed: it locates git's own helpers, and clearing it breaks git
 # rather than protecting it.
+#
+# The four pathspec modes go too: `git --literal-pathspecs push` hands its mode to this hook, and `:/` then names a
+# file, so the listing of the routed-commits block below found no commit and said nothing (TOOL-aLapsedWaiver-2).
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES       GIT_COMMON_DIR GIT_NAMESPACE GIT_PREFIX
+unset GIT_LITERAL_PATHSPECS GIT_GLOB_PATHSPECS GIT_NOGLOB_PATHSPECS GIT_ICASE_PATHSPECS
 
 # ---- S5: A HOOK THAT CANNOT RESOLVE ITS REPO HAS NOT ESTABLISHED THAT THE PUSH IS SAFE -----------
 # This was `|| exit 0`, and exit 0 from a pre-push hook means ALLOW. Measured end to end: with
@@ -1040,53 +1044,62 @@ if [ -z "$DECIDE" ]; then
   fi
 fi
 
-# ---- THE RED-FIX LIMITS, every update alike — TOOL-aSingleRefusal-2 --------------------------------
-# A published `Red-fix:` commit over one of the lane's four limits reds every later bar's range, and no
-# waiver excuses it there. So each one that no remote-tracking ref reaches is graded here, on every ref and
-# before any bar, by the memory-tree kit's `routed_commits.py --red-fix-limits`. This is the half that sees
-# an amend, a rebase and a cherry-pick, which no commit hook is told of. The listing is git's alone, so a
-# push publishing no such commit starts no python. Exit 1 beside a line opening `routed-commits FAILED` refuses
-# as `red-fix-limits`, once every commit is graded. Any other exit but 0 and 2, a crash or a signal's included,
-# refuses as `red-fix-limits-unjudged`: published, the commit is hidden from this check for good
-# (TOOL-aSingleRefusal-5). Beside a breach both reasons print and the breach's name is written. Exit 2, which a
-# `Red-fix:` line outside the trailer block and an older kit both answer, a missing kit or python, and a failed
-# listing print one line and refuse nothing.
-# WHAT THIS DOES NOT SEE: a push with --no-verify; a merge's own content; a commit this clone does not know
-# to be published, which is graded as new. `--decide` runs no push and skips it.
+# ---- THE ROUTED COMMITS, every update alike — TOOL-aLapsedWaiver-2 ---------------------------------
+# A published commit that breaks a rule of the memory-tree kit's `routed_commits.py` reds every later bar, and
+# nobody can change it any more. So each commit that no remote-tracking ref reaches is graded here, on every ref
+# and before any bar, by `--grade-commits <tip>`: every rule the leg asks, the limits of a `Red-fix:` commit among
+# them. This is the half that sees an amend, a rebase and a cherry-pick, which no commit hook is told of. The
+# listing is git's alone, so a push publishing no file change, a run's claim among them, starts no python;
+# `--full-history` keeps a commit whose change a later merge dropped. One process grades one ref. Exit 1 beside a
+# line opening `routed-commits FAILED` refuses as `routed-commits`, once every ref is graded. Any other exit but 0
+# and 2, a crash's, a signal's or the 3 of a listed commit that cannot be read, refuses as
+# `routed-commits-unjudged`: published, the commit is hidden from this check for good (TOOL-aSingleRefusal-5).
+# Beside a finding both reasons print and the finding's name is written. Exit 2, which an unarmed conf and an older
+# kit answer, a missing kit or python, and a failed listing print one line and refuse nothing. An exit 0 is silent,
+# less the line that says what the local default branch left out, where this clone holds no ref for the remote's.
+# WHAT THIS DOES NOT SEE: a push with --no-verify; a merge's own content; a commit another remote-tracking ref
+# already holds. `--decide` runs no push and skips it.
 if [ -z "$DECIDE" ]; then
-  _rl_tips="" _rl_goes="a bar grades it only on a push to the default branch, and on any other it goes out ungraded."
-  while read -r _ _rl_s _; do [ -z "${_rl_s//0/}" ] || _rl_tips+="$_rl_s"$'\n'; done <<< "$push_refs"
-  _rl_new=$(git -c log.showSignature=false log --stdin --no-merges --format=%H -i -E --grep='^red-fix[[:space:]]*:' --not --remotes 2>/dev/null <<< "$_rl_tips"); _rl_rc=$?
-  if [ "$_rl_rc" != 0 ]; then
-    echo "pre-push: the red-fix limits were NOT checked — git log could not list what this push publishes (exit $_rl_rc); $_rl_goes" >&2
-  elif [ -n "$_rl_new" ]; then
-    _rl_py=${_rg_py:-$(resolve_python 2>/dev/null || true)}; _rl_bad="" _rl_dead=""
-    if [ -n "$_rl_py" ] && _rl_dir=$(resolve_kit_dir "$_rl_py" memory-tree routed_commits.py "$top/${GOV_KITROOT:-.}" 2>/dev/null); then
-      for _rl_s in $_rl_new; do   # shas, so the split is safe
-        _rl_out=$(cd "$top" && "$_rl_py" "$top/${_rl_dir%$'\r'}/routed_commits.py" --red-fix-limits "$_rl_s" 2>&1); _rl_rc=$?
-        case $_rl_rc:$'\n'${_rl_out//$'\r'/} in
-          0:*) ;;
-          1:*$'\n''routed-commits FAILED'*) printf '%s\n' "${_rl_out//$'\r'/}" >&2; _rl_bad=1 ;;
-          2:*) printf '%s\n' "${_rl_out//$'\r'/}" >&2
-             echo "pre-push: the red-fix limits were NOT checked for ${_rl_s:0:8} (exit 2); $_rl_goes" >&2 ;;
-          *) printf '%s\n' "${_rl_out//$'\r'/}" >&2; _rl_dead+="${_rl_dead:+, }${_rl_s:0:8} (exit $_rl_rc)" ;;
-        esac
-      done
-    else
-      echo "pre-push: the red-fix limits were NOT checked — no usable python, or no memory-tree kit under '$top'; $_rl_goes" >&2
+  _rl_goes="a bar grades it only on a push to the default branch, and on any other it goes out ungraded."
+  _rl_py="" _rl_dir="" _rl_bad="" _rl_dead=""
+  while read -r _ _rl_s _; do
+    [ -n "${_rl_s//0/}" ] || continue
+    _rl_new=$(git -c log.showSignature=false log --stdin --no-merges --full-history --format=%H --not --remotes -- :/ 2>/dev/null <<< "$_rl_s"); _rl_rc=$?
+    if [ "$_rl_rc" != 0 ]; then
+      echo "pre-push: the routed-commits check did NOT run — git log could not list what this push publishes (exit $_rl_rc); $_rl_goes" >&2
+      continue
     fi
-    if [ -n "$_rl_dead" ]; then
-      why="pre-push: REFUSING — the red-fix limits check could not judge $_rl_dead, which this push would publish. Its output is above: repair the memory-tree kit and push again (TOOL-aSingleRefusal-5)."
-      echo "$why" >&2
-      if [ -z "$_rl_bad" ]; then
-        write_refusal red-fix-limits-unjudged "$why"; RUNLOG_CLEAN=1; exit 1
+    [ -n "$_rl_new" ] || continue
+    if [ -z "$_rl_dir" ]; then   # looked up once, at the first list that holds a commit
+      _rl_py=${_rg_py:-$(resolve_python 2>/dev/null || true)}
+      if [ -z "$_rl_py" ] || ! _rl_dir=$(resolve_kit_dir "$_rl_py" memory-tree routed_commits.py "$top/${GOV_KITROOT:-.}" 2>/dev/null < /dev/null); then
+        echo "pre-push: the routed-commits check did NOT run — no usable python, or no memory-tree kit under '$top'; $_rl_goes" >&2
+        break
       fi
     fi
-    if [ -n "$_rl_bad" ]; then
-      why="pre-push: REFUSING — a Red-fix: commit this push would publish is over the inline lane's limits, and once it is published no waiver excuses it (TOOL-aSingleRefusal-2)."
-      echo "$why" >&2
-      write_refusal red-fix-limits "$why"; RUNLOG_CLEAN=1; exit 1
+    # The remote this push goes to is the one asked what has landed; a push to a URL leaves it to the ladder.
+    _rl_out=$(cd "$top" && env ${push_remote:+"GOV_REMOTE=$push_remote"} "$_rl_py" "$top/${_rl_dir%$'\r'}/routed_commits.py" --grade-commits "$_rl_s" 2>&1 <<< "$_rl_new"); _rl_rc=$?
+    _rl_out=${_rl_out//$'\r'/}
+    case $_rl_rc:$'\n'$_rl_out in
+      0:*" left out, on refs/heads/"*) printf '%s\n' "$_rl_out" >&2 ;;
+      0:*) ;;
+      1:*$'\n''routed-commits FAILED'*) printf '%s\n' "$_rl_out" >&2; _rl_bad=1 ;;
+      2:*) printf '%s\n' "$_rl_out" >&2
+         echo "pre-push: the routed-commits check did NOT run for ${_rl_s:0:8} (exit 2); $_rl_goes" >&2 ;;
+      *) printf '%s\n' "$_rl_out" >&2; _rl_dead+="${_rl_dead:+, }${_rl_s:0:8} (exit $_rl_rc)" ;;
+    esac
+  done <<< "$push_refs"
+  if [ -n "$_rl_dead" ]; then
+    why="pre-push: REFUSING — the routed-commits check could not judge $_rl_dead, which this push would publish. Its output is above: repair the memory-tree kit, or the commit it names, and push again (TOOL-aSingleRefusal-5)."
+    echo "$why" >&2
+    if [ -z "$_rl_bad" ]; then
+      write_refusal routed-commits-unjudged "$why"; RUNLOG_CLEAN=1; exit 1
     fi
+  fi
+  if [ -n "$_rl_bad" ]; then
+    why="pre-push: REFUSING — this push would publish a commit that breaks a rule of routed_commits.py. It is named above and can still be changed (TOOL-aLapsedWaiver-2)."
+    echo "$why" >&2
+    write_refusal routed-commits "$why"; RUNLOG_CLEAN=1; exit 1
   fi
 fi
 

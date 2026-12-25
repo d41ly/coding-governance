@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # adopt-drift-audit.sh — wire the drift-audit kit into a project.
 #
-# gov:kit drift-audit@1.43
+# gov:kit drift-audit@1.44
 #
 # Run from anywhere INSIDE the target repo AFTER copying this kit dir in as `<prefix>/drift-audit/`.
 # The kit dir's NAME is load-bearing; the one-segment prefix is free and every path below is derived
@@ -262,8 +262,28 @@ refuse_wrong_shell() {
 # <<< refuse_wrong_shell
 refuse_wrong_shell || exit 2
 DA_PY=$(resolve_python) || exit 2
-KIT_REL="$("$DA_PY" -c "import os,sys;print(os.path.relpath(sys.argv[1],sys.argv[2]).replace(os.sep,'/'))" "$KIT_DIR" "$ROOT")"
-[ -n "$KIT_REL" ] || { echo "drift-audit: could not derive the kit path — refusing to render a Skill with an empty command prefix"; exit 2; }
+KIT_REL="$("$DA_PY" -c '
+import sys
+# >>> derive_rel_path -- canonical copy: rel_path.py in the gov lib dir (byte-identical; gated)
+def derive_rel_path(path, root):
+    """<path> relative to <root>, joined with "/"; the absolute path where no relative one exists, as
+    between two Windows drives.
+
+    An answer that is absolute, or whose first segment is "..", names nothing under <root>: a caller that
+    keeps only the paths under it tests both.
+    """
+    import os
+    try:
+        rel = os.path.relpath(path, root)
+    except ValueError:
+        rel = os.path.abspath(path)
+    return rel.replace(os.sep, "/")
+# <<< derive_rel_path
+print(derive_rel_path(sys.argv[1], sys.argv[2]))
+' "$KIT_DIR" "$ROOT")"
+case "$KIT_REL" in
+  '' | .. | ../* | /* | [A-Za-z]:*) echo "drift-audit: the kit path '$KIT_REL' is not under $ROOT — refusing to render a Skill whose commands name it"; exit 2 ;;
+esac
 
 # The two deep-tier workflow scripts live in a SIBLING kit, so their path is DERIVED from this kit's
 # own install prefix, never spelled. Measured: the template hardcoded

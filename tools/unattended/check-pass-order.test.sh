@@ -288,6 +288,14 @@ SCRIPT="$(cd "$(dirname "$0")" && pwd)/check-pass-order.sh"
 KIT="$(cd "$(dirname "$0")" && pwd)"
 [ -f "$SCRIPT" ] || { echo "FAIL cannot find check-pass-order.sh beside this test"; exit 2; }
 
+# The kits a fixture's reads load come from the one helper (TOOL-dRedeemedHarness-1). It is asked once here, over
+# a tree thrown away, because every `mkfixture` runs in a subshell: the derived list then reaches each of them,
+# and a kit that does not answer stops the suite with its own line instead of redding every arm.
+. "$KIT/fixture-kits.sh"
+FXK_PRIME=$(mktemp -d) || exit 2
+seed_fixture_kits "$FXK_PRIME/${PFX}$KIT_NAME" memory-tree || exit 2
+rm -rf "$FXK_PRIME"
+
 same() { n=$((n+1)); if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1 -- got '$2' want '$3'"; st=1; fi }
 has()  { n=$((n+1)); case "$2" in *"$3"*) echo "ok   $1" ;; *) echo "FAIL $1 -- output did not carry '$3'"; st=1 ;; esac }
 hasnt(){ n=$((n+1)); case "$2" in *"$3"*) echo "FAIL $1 -- output carried '$3' and must not"; st=1 ;; *) echo "ok   $1" ;; esac }
@@ -305,6 +313,7 @@ mkfixture() { # run-state-mode · staging-order -> prints the fixture root
     cp "$KIT/lib-unattended.sh" ${PFX}${KIT_NAME}/ 2>/dev/null || true
     cp "$KIT/unattended.sh"     ${PFX}${KIT_NAME}/
     cp "$KIT/check-pass-order.sh" ${PFX}${KIT_NAME}/
+    seed_fixture_kits "${PFX}$KIT_NAME" memory-tree || exit 2
     cat > .unattended.conf <<'CONF'
 MEMORY_ROOT=memory
 PASS_ORDER_CUTOFF="2026-01-01"
@@ -960,8 +969,8 @@ seed_witness_fixture() { # hooks.bypass value · [noanchor] -> prints the fixtur
     cp "$KIT/lib-unattended.sh" "$KIT/unattended.sh" "$KIT/check-pass-order.sh" "$KIT/commit_trailers.py" ${PFX}${KIT_NAME}/
     # A driver that never carried the trailer: no commit of this history adds it, so no anchor.
     [ "${2:-}" != noanchor ] || sed -i 's/Commit-Checked/Commit-Unchecked/g' "${PFX}${KIT_NAME}/unattended.sh"
-    cp "$SRC_ROOT/$PK_DIR/policy.py" "$SRC_ROOT/$PK_DIR/budgets.py" "$SRC_ROOT/$PK_DIR/caps.toml" \
-       "$SRC_ROOT/$PK_DIR/catalogue.toml" "${PFX}${PK_DIR##*/}/"
+    cp "$SRC_ROOT/$PK_DIR"/*.py "$SRC_ROOT/$PK_DIR"/*.toml "${PFX}${PK_DIR##*/}/"
+    rm -f "${PFX}${PK_DIR##*/}/kit.toml"
     printf '[hooks]\nbypass = "%s"\n' "$1" > .governance/policy.toml
     printf 'MEMORY_ROOT=memory\nPASS_ORDER_CUTOFF="2026-01-01"\nSHARED_RECORDS="memory/DECISIONS.md memory/backlog"\n' > .unattended.conf
     { printf -- '---\nslug: tWit\nnode: t\nopened: 2026-06-01\nstreams: tooling\nroster: ARCH\nids: ARCH-tWit-1\n---\n# tWit\n'
@@ -986,6 +995,8 @@ for wv in refused allowed; do
   W_UN=$(git -C "$T" rev-parse --short=12 HEAD~1); W_OK=$(git -C "$T" rev-parse --short=12 HEAD)
   o=$(cd "$T" && bash "$LEG" 2>&1); rc=$?
   if [ "$wv" = refused ]; then
+    _v=0; [ -f "$T/${PFX}${PK_DIR##*/}/presets.py" ] && [ ! -e "$T/${PFX}${PK_DIR##*/}/kit.toml" ] && _v=1
+    same  "fixture: the policy kit's copy holds presets.py and no kit.toml" "$_v" "1"
     same  "unwitnessed under refused: the leg reds" "$rc" "1"
     has   "unwitnessed under refused: it names the commit made past the hooks" "$o" "$W_UN — a pass commit naming ARCH-tWit-1"
     has   "unwitnessed under refused: the FAILED line says why" "$o" "pass-order FAILED — hooks.bypass is refused at HEAD, and these pass commits carry no Commit-Checked: trailer, so each was made past the commit check"

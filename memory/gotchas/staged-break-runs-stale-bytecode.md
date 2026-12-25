@@ -32,6 +32,11 @@ loaded the stale cache from `__pycache__`. Run alone, the second break failed it
 break of that pass was re-run with the cache cleared before each run, thirty of them, and each failed
 the check it aims at.
 
+`TOOL-aUntrackedPacket-1`, node `a`, 2026-12-25, in a tracked suite. Arm CP13 of `tools/chain-packet.test.sh` wrote one
+`stub.py` three times, for three exit codes, and ran a child python over it each time. The texts had one length, so a
+later child ran an earlier stub, and the arm failed on correct code wherever `PYTHONDONTWRITEBYTECODE` was unset. The
+agent shell that wrote it exports that variable, which hid the defect until the review unset it.
+
 ## The fix
 
 **Clear the module's cache before each staged run and run the interpreter with `-B`**, so no break is
@@ -41,5 +46,9 @@ break. This is the staging sibling of
 [fixture-passes-by-finding-nothing](fixture-passes-by-finding-nothing.md), whose sub-shape is a
 fixture tripping an earlier guard; here the harness trips an earlier edit.
 
+A tracked suite that rewrites a module between child runs gives each child `PYTHONDONTWRITEBYTECODE=1` itself, and its new
+arm is probed once under `env -u PYTHONDONTWRITEBYTECODE`.
+
 No machine gate: a staging harness is scratch and untracked, so this is a documented check, run when
-a harness that edits a `selftest.py` subject or its modules is written.
+a harness that edits a `selftest.py` subject or its modules is written. The same check runs
+when a suite's arm rewrites a module it then runs.

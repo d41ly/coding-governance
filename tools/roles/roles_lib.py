@@ -47,7 +47,7 @@ import subprocess
 import tempfile
 import tomllib
 
-KIT_ROLES_VERSION = "1.39"
+KIT_ROLES_VERSION = "1.41"
 
 #: The closed `reads` vocabulary, one literal: each family and its field names. A key is
 #: `<family>:<field>`, its tag `field.<family>.<field>` (TOOL-dBoundRoles-14), either spelling legal in a
@@ -64,6 +64,9 @@ READ_FAMILIES = {"task": ("title", "goal", "in", "out", "todo", "reuse", "accept
                  # legal only optional since only an item naming upstream items has them (TOOL-dDeclaredLoop-29)
                  "upstream": ("rows",)}
 READ_KEYS = frozenset("%s:%s" % (f, n) for f, names in READ_FAMILIES.items() for n in names)
+#: The brief sub-heads no role is handed, each with its reason: `check_roles.py`'s R18 refuses a sub-head
+#: that is neither here nor a `brief` key above (TOOL-dTwinnedHeads-1).
+UNHANDED_BRIEF_HEADS = {"Reuse": "the reuse slot hands the same matter to every role given a unit, as `task:reuse`"}
 
 #: The reasoning-effort levels a role or a stage may take (TOOL-aOrientedCast-10). Read from Claude
 #: Code 2.1.292, whose agent loader and `Workflow` `agent()` options both take these five names; the
@@ -922,6 +925,23 @@ def resolve_kit_dir(home, anchor, here):
     raise LookupError("no %s kit holding %s in this install: looked in %s, %s and %s" % (
         home, anchor, receipt.as_posix(), probes[0].as_posix(), probes[1].as_posix()))
 # <<< resolve_kit_dir
+
+
+# >>> derive_rel_path -- canonical copy: rel_path.py in the gov lib dir (byte-identical; gated)
+def derive_rel_path(path, root):
+    """<path> relative to <root>, joined with "/"; the absolute path where no relative one exists, as
+    between two Windows drives.
+
+    An answer that is absolute, or whose first segment is "..", names nothing under <root>: a caller that
+    keeps only the paths under it tests both.
+    """
+    import os
+    try:
+        rel = os.path.relpath(path, root)
+    except ValueError:
+        rel = os.path.abspath(path)
+    return rel.replace(os.sep, "/")
+# <<< derive_rel_path
 
 
 def load_slug_pattern(build, flags=0):

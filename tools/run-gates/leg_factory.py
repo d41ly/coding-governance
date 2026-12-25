@@ -820,7 +820,7 @@ def run_conform_adopter(root):
     """`--conform` in a tree with no govkit (TOOL-dWitnessedBar-45 S3, §8 F4): every field arm over the
     `[[gate_leg]]` rows of this tree's descriptors; `fresh`, `enforces` and `fixture population` are
     gov's and named ungraded."""
-    tool_rel = pathlib.Path(os.path.relpath(HERE.parent, root)).as_posix()
+    tool_rel = load_pass_legs().derive_rel_path(HERE.parent, root)
     tool_rel = "" if tool_rel == "." else tool_rel
     decls, found = read_adopter_declarations(root, tool_rel)
     rows = [dict(dc["base"], name=dc["name"]) for dc in decls]

@@ -426,7 +426,11 @@ fail=0
 # 677 -> 679, the third review's M1 and M2: arm 14h4's two, a git dir that is gone and an end at the limit. None gated.
 # 679 -> 684, TOOL-dSteadyBar-12: 13b's bytecode assertion, one; section 17's four, its two scope-probe
 # checks counted on a host whose `/proc` has no `winpid` as well. Counted by reading; this pass runs no suite.
-FLOOR_ASSERTIONS=684
+# 684 -> 686, TOOL-dPlumbTally-2: section 7's `cmpmoved` leg, one `n=$((n+1))` line on the fixture's own
+# diff and one `check_attr_line` call. Not gated. Counted by reading; this pass runs no suite.
+# 686 -> 691, TOOL-aLapsedWaiver-1: arms 1t-f to 1t-j, one each. None gated. The block, cut from here, ran alone.
+# 691 -> 693, TOOL-aLapsedWaiver-1's closing review, M10: arms 1t-k and 1t-l. None gated. The block ran alone.
+FLOOR_ASSERTIONS=693
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -940,6 +944,81 @@ case "$_re_brc:$_re_bar" in
   *) echo "canary: 1t-e the runner did not refuse a refused declaration with its own line (rc $_re_brc)"; fail=1 ;;
 esac
 rm -rf "$_rt" 2>/dev/null || true
+
+# ---- 1t-f to 1t-l. THE FRESH QUESTION. TOOL-aLapsedWaiver-1 ----------------------------------------
+#     A scratch repo of three fixture kits at THIS kit's tool root: `own` declares own.txt with a check of
+#     its own, `kitwide` a row that takes the kit's `[check]`, `bare` a row with neither. A fourth, `when`, has a
+#     row whose `when` does not hold and two rows for one path, the second one's check failing. Its second commit
+#     makes every file `fresh`; its third edits both checked files by hand and swaps `own`'s check for one that passes.
+#     1t-f: over the second commit both checked files are fresh, the one with no check is counted, and one
+#     checkout is made. 1t-g: an undeclared path makes none, by the same observer. 1t-h: over the third the
+#     self-exempting row counts as a changed kit.toml and the other by its failed check. 1t-i: a commit with
+#     no parent declares nothing. 1t-j: under an exported GIT_DIR the answer is 1t-f's and the repo is as it was.
+#     1t-k: a row whose `when` does not hold covers nothing. 1t-l: of two rows for one path each check must pass.
+#     Staged red by the join cut (1t-g), a check that exits 1 (1t-f), the rows read at the graded commit
+#     (1t-h, 1t-i), git's variables kept (1t-j), the `when` filter dropped (1t-k) and the first check alone (1t-l).
+#     The checkouts are counted by git's own trace, which sees a git that python starts.
+_rq=$(mktemp -d); _rqt=$(mktemp -d)
+mkdir -p "$_rq/${PFX}own" "$_rq/${PFX}kitwide" "$_rq/${PFX}bare" "$_rq/${PFX}when"
+printf '%s\n' 'id = "when"' '[[generated]]' 'path = "off.txt"' 'when = "exists:gone.txt"' 'write = ["bash", "-c", "exit 0"]' \
+  'check = ["bash", "-c", "exit 0"]' 'stage = 1' '[[generated]]' 'path = "two.txt"' 'write = ["bash", "-c", "exit 0"]' \
+  'check = ["bash", "-c", "exit 0"]' 'stage = 1' '[[generated]]' 'path = "two.txt"' 'write = ["bash", "-c", "exit 0"]' \
+  'check = ["bash", "-c", "exit 3"]' 'stage = 1' > "$_rq/${PFX}when/kit.toml"
+printf '%s\n' 'id = "own"' '[[generated]]' 'path = "own.txt"' 'write = ["bash", "-c", "exit 0"]' \
+  'check = ["bash", "-c", "grep -qx fresh own.txt"]' 'stage = 1' > "$_rq/${PFX}own/kit.toml"
+printf '%s\n' 'id = "kitwide"' '[check]' 'argv = ["bash", "-c", "grep -qx fresh kitwide.txt"]' \
+  '[[generated]]' 'path = "kitwide.txt"' > "$_rq/${PFX}kitwide/kit.toml"
+printf '%s\n' 'id = "bare"' '[[generated]]' 'path = "bare.txt"' > "$_rq/${PFX}bare/kit.toml"
+( cd "$_rq" && git init -q . && for f in own kitwide bare other; do echo old > "$f.txt"; done && git add -A && git commit -q -m base \
+  && for f in own kitwide bare other; do echo fresh > "$f.txt"; done && git commit -q -am fresh \
+  && echo hand > own.txt && echo hand > kitwide.txt && sed -i 's/grep -qx fresh own.txt/exit 0/' "${PFX}own/kit.toml" \
+  && git commit -q -am hand ) >/dev/null 2>&1
+_rq_all=$'own.txt\nkitwide.txt\nbare.txt\nother.txt'
+_rf_out=$(cd "$_rq" && GIT_TRACE2_EVENT="$_rqt/f" "$PYBIN" "$KITDIR/regen.py" --fresh HEAD~1 <<< "$_rq_all" 2>&1); _rf_rc=$?
+n=$((n+1))
+case "$_rf_rc:$_rf_out" in
+  0:*"regen: fresh · own.txt"*"regen: fresh · kitwide.txt"*"regen: counted · bare.txt · ${PFX}bare/kit.toml declares no check for it"*" · 4 asked · 3 declared · 2 fresh"*) ;;
+  *) echo "canary: 1t-f the fresh question did not leave out two fresh outputs and count the one with no check (rc $_rf_rc): $_rf_out"; fail=1 ;;
+esac
+_rg_out=$(cd "$_rq" && GIT_TRACE2_EVENT="$_rqt/g" "$PYBIN" "$KITDIR/regen.py" --fresh HEAD~1 <<< other.txt 2>&1)
+_rq_seen="$(grep -c '"event":"cmd_name".*"name":"checkout"' "$_rqt/f" 2>/dev/null)/$(grep -c '"event":"cmd_name".*"name":"checkout"' "$_rqt/g" 2>/dev/null)"
+n=$((n+1))
+case "$_rq_seen:$_rg_out" in
+  1/0:*" · 1 asked · 0 declared · 0 fresh"*) ;;
+  *) echo "canary: 1t-g expected one checkout for a declared path and none for an undeclared one, read $_rq_seen: $_rg_out"; fail=1 ;;
+esac
+_rh_out=$(cd "$_rq" && "$PYBIN" "$KITDIR/regen.py" --fresh HEAD <<< "$_rq_all" 2>&1); _rh_rc=$?
+n=$((n+1))
+case "$_rh_rc:$_rh_out" in
+  0:*"regen: counted · own.txt · the commit changes ${PFX}own/kit.toml"*"regen: counted · kitwide.txt · check: bash -c "*"(exit 1, "*" · 0 fresh"*) ;;
+  *) echo "canary: 1t-h a hand edit beside a check of its own, or one a kit's check fails, was not counted (rc $_rh_rc): $_rh_out"; fail=1 ;;
+esac
+_ri_out=$(cd "$_rq" && "$PYBIN" "$KITDIR/regen.py" --fresh HEAD~2 <<< "$_rq_all" 2>&1); _ri_rc=$?
+n=$((n+1))
+case "$_ri_rc:$_ri_out" in
+  0:*" · 4 asked · 0 declared · 0 fresh"*) ;;
+  *) echo "canary: 1t-i a commit with no parent declared a generated output (rc $_ri_rc): $_ri_out"; fail=1 ;;
+esac
+_rj_was=$(cd "$_rq" && git for-each-ref && git config core.bare && git status --porcelain)
+_rj_out=$(cd "$_rq" && GIT_DIR="$_rq/.git" "$PYBIN" "$KITDIR/regen.py" --fresh HEAD~1 <<< "$_rq_all" 2>&1)
+_rj_now=$(cd "$_rq" && git for-each-ref && git config core.bare && git status --porcelain)
+n=$((n+1))
+if [ "${_rj_out##* · }" != "2 fresh" ] || [ "$_rj_out" != "$_rf_out" ] || [ "$_rj_now" != "$_rj_was" ]; then
+  echo "canary: 1t-j under an exported GIT_DIR the fresh question answered otherwise or moved the caller's repository: $_rj_out / $_rj_now"; fail=1
+fi
+_rk_out=$(cd "$_rq" && "$PYBIN" "$KITDIR/regen.py" --fresh HEAD~1 <<< $'off.txt\ntwo.txt' 2>&1); _rk_rc=$?
+n=$((n+1))
+case "$_rk_rc:$_rk_out" in
+  *"off.txt"*) echo "canary: 1t-k a row whose when does not hold gave its path a verdict: $_rk_out"; fail=1 ;;
+  0:*" · 2 asked · 1 declared · "*) ;;
+  *) echo "canary: 1t-k the fresh question over a row whose when does not hold failed (rc $_rk_rc): $_rk_out"; fail=1 ;;
+esac
+n=$((n+1))
+case "$_rk_out" in
+  *"regen: counted · two.txt · check: bash -c "*"(exit 3, "*" · 0 fresh"*) ;;
+  *) echo "canary: 1t-l of two rows for one path the second one's failing check did not count it: $_rk_out"; fail=1 ;;
+esac
+rm -rf "$_rq" "$_rqt" 2>/dev/null || true
 
 # 1a-control: the same predicate over a manifest with NO `impure` key must PASS, and over one with
 #     a near-miss spelling must FAIL. Both halves, because the arm above is a negative search and a
@@ -2863,7 +2942,7 @@ n=$((n+1))
   # PYBIN is inherited from the enclosing suite scope.
   WORK="$_tdw"
   # shellcheck disable=SC1090
-  eval "$(sed -n '/^print_process_rows() {/,/^}/p;/^scan_descendants() {/,/^}/p;/^remove_descendants() {/,/^}/p;/^run_leg_reap() {/,/^}/p;/^GATE_REAP_BOUND=/p;/^run_outstanding_reap() {/,/^}/p' "$KITDIR/run-gates.sh")"
+  eval "$(sed -n '/^read_ps_table() {/,/^}/p;/^print_process_rows() {/,/^}/p;/^read_process_rows() {/,/^}/p;/^scan_descendants() {/,/^}/p;/^remove_descendants() {/,/^}/p;/^run_leg_reap() {/,/^}/p;/^GATE_REAP_BOUND=/p;/^run_outstanding_reap() {/,/^}/p' "$KITDIR/run-gates.sh")"
   bash -c "bash -c 'sleep 300 # $_tdm-gc' & sleep 300 # $_tdm-leg" &
   _tdleg=$!
   sleep 2
@@ -2897,10 +2976,12 @@ build_attr_fixture() { # dir — R committed, L in the working tree
   local d=$1 k
   mkdir -p "$d/$KIT_REL" "$d/alt" "$d/chk2" "$d/data" "$d/other"
   for k in off c f; do mkdir -p "$d/sig-$k"; done
-  for k in 2 3 5 6 8 9 10 11 12 13 14 15 16; do mkdir -p "$d/fx$k"; done
+  for k in 2 3 5 6 8 9 10 11 12 13 14 15 16 17; do mkdir -p "$d/fx$k"; done
   cp "$KITDIR/run-gates.sh" "$KITDIR/lib-attribute.sh" "$KITDIR/lib-verdict.sh" "$KITDIR/gate-profiles.txt" "$d/$KIT_REL/" 2>/dev/null
   cp "$KITDIR/gate-fingerprint.sh" "$d/$KIT_REL/" 2>/dev/null || true
   ( cd "$d" && git init -q --template= -b main . ) >/dev/null 2>&1
+  # Rename detection ON whatever the host's config says: off, `cmpmoved` would pass on any read.
+  git -C "$d" config diff.renames true
   # THREE SIGNATURE LEGS, each in a directory of its own with its data OUTSIDE it: a checker's
   # directory is its comparator, so a data file beside it would read every change to it as OWN.
   for k in off c f; do
@@ -2931,6 +3012,10 @@ build_attr_fixture() { # dir — R committed, L in the working tree
   printf '#!/usr/bin/env bash\necho "FAIL $(cat rootconf.txt)"\nexit 1\n' > "$d/fx15/r.sh"; printf 'one\n' > "$d/rootconf.txt"
   # TWO lines, so the byte rule (offenders 2) and a wrongly-run L signature (offenders 1) differ.
   printf '#!/usr/bin/env bash\necho "FAIL lonely"\necho "second line"\nexit 1\n' > "$d/fx16/l.sh"
+  # A constant red whose helper L moves out of its directory (TOOL-dPlumbTally-2 S2). The helper's text
+  # is in no other file, so git pairs the move and porcelain names its new path alone.
+  printf '#!/usr/bin/env bash\necho "FAIL seventeen"\nexit 1\n' > "$d/fx17/c.sh"
+  printf 'the helper only the moved-comparator leg has\n' > "$d/fx17/helper.txt"
   # THE HOST DECIDES WHICH CEILING LEGS EXIST. Without a runnable `timeout` no ceiling fires, and
   # the three legs whose verdict IS a fired ceiling would grade the box rather than the rule.
   {
@@ -2948,6 +3033,7 @@ build_attr_fixture() { # dir — R committed, L in the working tree
     printf '%s\n' '  {"name": "cmp", "argv": ["bash", "fx8/c.sh"]},'
     printf '%s\n' '  {"name": "cmpself", "argv": ["bash", "fx14/c.sh"]},'
     printf '%s\n' '  {"name": "rootconf", "argv": ["bash", "fx15/r.sh"]},'
+    printf '%s\n' '  {"name": "cmpmoved", "argv": ["bash", "fx17/c.sh"]},'
     printf '%s\n' '  {"name": "empty", "argv": ["bash", "fx9/e.sh"]},'
     if [ "$HAVE_TIMEOUT" = 1 ]; then
       printf '%s\n' '  {"name": "timed", "argv": ["bash", "fx10/t.sh"], "ceiling": 2},'
@@ -2968,6 +3054,7 @@ build_attr_fixture() { # dir — R committed, L in the working tree
   printf 'two\n' > "$d/fx8/helper.txt"
   printf '#!/usr/bin/env bash\necho "FAIL self"\necho "edited"\nexit 1\n' > "$d/fx14/c.sh"
   printf 'two\n' > "$d/rootconf.txt"
+  mv "$d/fx17/helper.txt" "$d/other/moved.txt"
   : > "$d/data/nine.txt"
   printf 'fail\n' > "$d/data/eleven.txt"
   # L's manifest: a changed argv, a row R never had, and three signature REWRITES that must not run.
@@ -3029,6 +3116,13 @@ check_attr_line "$a1out" "gained" "MIXED" "AC4 one gained line with its FAIL lin
 check_attr_line "$a1out" "cmpself" "OWN · the diff against R touches its comparator: fx14/c.sh" "AC2 the checker itself edited"
 check_attr_line "$a1out" "cmp" "OWN · the diff against R touches its comparator: fx8/helper.txt" "AC11 a helper beside the checker"
 check_attr_line "$a1out" "rootconf" "OWN · the diff against R touches its comparator: rootconf.txt" "AC11 a root conf the checker names"
+# TOOL-dPlumbTally-2 — a helper moved OUT of the checker's directory. The first check is the fixture's
+# own: git must pair the move, or the second would pass on a read that follows renames.
+n=$((n+1))
+_a1chg=$'\n'$(git -C "$A1" diff --name-only HEAD --)$'\n'
+[[ $_a1chg == *$'\nother/moved.txt\n'* && $_a1chg != *$'\nfx17/helper.txt\n'* ]] \
+  || { echo "canary: attribution — the cmpmoved fixture staged no move git reads as a rename, so its arm proves nothing"; fail=1; }
+check_attr_line "$a1out" "cmpmoved" "OWN · the diff against R touches its comparator: fx17/helper.txt" "TOOL-dPlumbTally-2 a helper moved out of the checker's directory"
 # AC3 — an argv file absent at R and an L output that normalises to nothing are both DEAD PROBE.
 check_attr_line "$a1out" "absent" "DEAD PROBE · R's argv file" "AC3 an argv file absent at R"
 check_attr_line "$a1out" "empty" "DEAD PROBE" "AC3 an empty L output with a non-zero exit"
@@ -4100,7 +4194,7 @@ check_hv_value "S18 an unmeasurable key is named once on a reusing bar" \
 # 9e. AC11's second arm — THE WALK DIES ON A DEAD ROOT. `run_leg_reap`, sliced out of the runner, run
 #     against a root that has ALREADY exited leaves its orphan ALIVE; the same reap against a LIVE root
 #     reaches it. This is the measurement that rules out placing the reap after the pool drains.
-awk '/^(print_process_rows|scan_descendants|remove_descendants|run_leg_reap)\(\) \{/,/^}/' \
+awk '/^(read_ps_table|print_process_rows|read_process_rows|scan_descendants|remove_descendants|run_leg_reap)\(\) \{/,/^}/' \
   "$KITDIR/run-gates.sh" > "$HV/reap.sh"
 bash -c '( trap "" TERM; while :; do sleep 1; done ) & echo $! > "$1"; exit 0' _ "$HV/gc.dead" &
 _hvroot=$!; wait "$_hvroot" 2>/dev/null
@@ -4124,7 +4218,7 @@ check_hv_value "AC11 the same reap rooted at a LIVE pid reaches it" "$(kill -0 "
 #      process-monitor kit's self-test covers the end. Red when the second call is cut. With no runnable timeout
 #      no leg leads a group: a counted skip.
 if [ "$HAVE_TIMEOUT" = 1 ]; then
-  awk '/^(print_process_rows|scan_group|remove_group_residue|add_health_event)\(\) \{/,/^}/; /^HEALTH_LOG_CAP_LINES=/' "$KITDIR/run-gates.sh" \
+  awk '/^(read_ps_table|print_process_rows|read_process_rows|scan_group|remove_group_residue|add_health_event)\(\) \{/,/^}/; /^HEALTH_LOG_CAP_LINES=/' "$KITDIR/run-gates.sh" \
     | sed 's/kill -9 /: /' > "$HV/residue.sh"
   sed -n '/^    \[ "\$RESIDUE_ENDED" = 0 \]/,/run_own_residue/p' "$KITDIR/run-gates.sh" > "$HV/residue-log.sh"
   timeout 120 bash -c 'trap "" TERM; echo $$ > "$1"; while :; do sleep 1; done' _ "$HV/residue.pid" & _hvroot=$!
@@ -5780,7 +5874,7 @@ if [ -r "/proc/$$/winpid" ]; then
 else
   echo "canary: SKIP the process-monitor scope probe — this host's /proc names no Windows pid, so the runner never spawns it"; n=$((n+2))
 fi
-awk '/^print_process_rows\(\) \{/,/^}/; /^scan_descendants\(\) \{/,/^}/; /^remove_descendants\(\) \{/,/^}/; /^run_leg_reap\(\) \{/,/^}/' "$KITDIR/run-gates.sh" > "$PM/reap.sh"; _pmb=$(cygpath -u "$PM" 2>/dev/null) || _pmb=$PM
+awk '/^read_ps_table\(\) \{/,/^}/; /^print_process_rows\(\) \{/,/^}/; /^read_process_rows\(\) \{/,/^}/; /^scan_descendants\(\) \{/,/^}/; /^remove_descendants\(\) \{/,/^}/; /^run_leg_reap\(\) \{/,/^}/' "$KITDIR/run-gates.sh" > "$PM/reap.sh"; _pmb=$(cygpath -u "$PM" 2>/dev/null) || _pmb=$PM
 for _pml in 1 0; do
   sleep 60 & _pmp=$!
   _pmo=$( PROCMON_OK=1; CEILINGS_LIVE=$_pml; ROOT="$PM/r"; PROCMON_REAP="$PMK/reap.py"

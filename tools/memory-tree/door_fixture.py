@@ -705,7 +705,7 @@ def check_namespace_coverage():
             resolve_kit_dir("lib", "gov-ref.sh", KIT), resolve_kit_dir("run-gates", "post-merge.sh", KIT),
             *([lander] if lander.is_file() else [])]
     p = subprocess.run(["git", "-C", str(top), "grep", "-ohE", "refs/gov/[a-z-]+/?", "--",
-                        *(pathlib.Path(os.path.relpath(k, top)).as_posix() for k in kits)],
+                        *(pathlib.Path(os.path.relpath(k, top)).as_posix() for k in kits)],  # gov:one-root — the top is git's own of the resolved kit
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     population = sorted(set(p.stdout.split()))
     lines, misses = [f"{SAY}: namespace-coverage · population · {len(population)} ref(s)"], []

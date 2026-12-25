@@ -231,7 +231,7 @@ import sys
 import tempfile
 import tomllib
 
-KIT_LOOP_VERSION = "1.26"
+KIT_LOOP_VERSION = "1.27"
 
 DEFINITION = "loop.toml"
 #: The shrink-only list of actor witnesses beside the definition, `<site>\t<witness>\t<build>` per row.
@@ -802,6 +802,23 @@ def resolve_kit_dir(home, anchor, here):
     raise LookupError("no %s kit holding %s in this install: looked in %s, %s and %s" % (
         home, anchor, receipt.as_posix(), probes[0].as_posix(), probes[1].as_posix()))
 # <<< resolve_kit_dir
+
+
+# >>> derive_rel_path -- canonical copy: rel_path.py in the gov lib dir (byte-identical; gated)
+def derive_rel_path(path, root):
+    """<path> relative to <root>, joined with "/"; the absolute path where no relative one exists, as
+    between two Windows drives.
+
+    An answer that is absolute, or whose first segment is "..", names nothing under <root>: a caller that
+    keeps only the paths under it tests both.
+    """
+    import os
+    try:
+        rel = os.path.relpath(path, root)
+    except ValueError:
+        rel = os.path.abspath(path)
+    return rel.replace(os.sep, "/")
+# <<< derive_rel_path
 
 
 # The order a needs graph allows, and its cycles: `check_program` orders the items through it.

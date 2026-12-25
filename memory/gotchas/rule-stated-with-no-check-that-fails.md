@@ -102,6 +102,11 @@ every arm that parked one, and no arm planted one by `printf`, so deleting the b
 settles it left the suite green. `TOOL-dSettledFork-8` planted the row and its settling pick, each seen
 red with its line deleted.
 
+It bit again in dBridgedDrive's closing review, round 2, 2026-12-25
+(`memory/builds/dBridgedDrive/reviews/2026-12-25-review-TOOL-dBridgedDrive-1-diff-review-round2.md`). A plant said
+`gov_tag.py --gc` collects what an outside kit built, which is two tables, and counted one. With the delete of
+the other taken out it stayed green. `TOOL-dBridgedDrive-1` counts both, before and after the collection.
+
 ## The fix
 
 - A rule lands with the check that fails on its breach, named in the same commit: a pair rule in the

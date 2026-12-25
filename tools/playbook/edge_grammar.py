@@ -620,8 +620,8 @@ def read_note_refs(rows, path) -> list[dict]:
 
 def resolve_site_root(path, root=None) -> tuple:
     """`(repository top, path relative to it)` of a code site: `root` and `path` as given where a root is
-    given, else the repository holding the file. EdgeError where none holds it, since a note is read from
-    the index of tracked files."""
+    given, else the repository holding the file. EdgeError where none holds it, or where the file's own
+    spelling sits outside it, as through a junction, since a note is read from the index of tracked files."""
     if root is not None:
         return pathlib.Path(root), pathlib.PurePath(path).as_posix()
     p = pathlib.Path(path).absolute()
@@ -630,7 +630,11 @@ def resolve_site_root(path, root=None) -> tuple:
     if out.returncode != 0:
         raise EdgeError(f"{path} sits in no repository, and a code note is read from the index of tracked files")
     top = pathlib.Path(out.stdout.strip())
-    return top, pathlib.PurePath(os.path.relpath(p, top)).as_posix()
+    rel = ti.derive_rel_path(p, top)
+    if os.path.isabs(rel) or rel.split("/")[0] == "..":
+        raise EdgeError(f"{rel} sits outside the repository {top.as_posix()}, and a code note is read from the index "
+                        "of tracked files")
+    return top, rel
 
 
 def read_handoff_edges(text, path) -> list[dict]:

@@ -5,7 +5,7 @@ opened: 2026-07-13
 streams: tooling
 roster: TOOL
 ids: TOOL-aPortableWarden-1
-status: SPECCED
+status: WONTDO
 ---
 
 # aPortableWarden — the worktree-guards kit (parked spec)
@@ -15,7 +15,10 @@ preserved and moved into `builds/<slug>/`; its content is untouched. The `status
 because the spec predates `SPEC_FORMAT_CUTOFF` and carries no parseable status header, so nothing is
 derivable — see `memory/HYGIENE.md` check 9.
 
-Still SPECCED and awaiting adversarial review plus owner approval, exactly as it was.
+Retired unbuilt on 2026-12-24, on the owner's request. The push-main kit ships `.githooks/pre-commit` with the
+primary-tree branch guard, and `check-wiring.sh --fix` installs the hooks out of the tree and sets
+`core.hooksPath`. Two parts have no successor: the `new-stream` bootstrap script, which
+`WIRE-INTO-PROJECT.md` leaves to the adopter, and the `post-checkout` alarm.
 
 <!-- roster:units -->
 
@@ -24,7 +27,7 @@ Still SPECCED and awaiting adversarial review plus owner approval, exactly as it
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 0 unit(s) · node a · opened 2026-07-13 · streams tooling
+**Build status:** WONTDO · 0 unit(s) · node a · opened 2026-07-13 · streams tooling
 ids TOOL-aPortableWarden-1
 
 <!-- gen:build-units -->

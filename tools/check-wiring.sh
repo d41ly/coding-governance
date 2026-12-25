@@ -48,7 +48,7 @@
 # GIT_SSH, which the `ok` and `note` cases grade as they find it because the arm cannot tell who
 # wrote it; HTTPS remotes, which hold no ssh socket; and whether the remote's own idle timeout is
 # shorter than the silence the keepalive tolerates.
-KIT_CHECK_WIRING_VERSION=1.44   # gov:kit check-wiring@1.44 — the deployer's read
+KIT_CHECK_WIRING_VERSION=1.46   # gov:kit check-wiring@1.46 — the deployer's read
 set -u
 # ---- S6: this file's own install prefix, DERIVED ------------------------------------------------
 # TOOL-dRetiredFork-8. Six `tools/<kit>/` literals were spelled here, and `govkit apply` ships these
@@ -969,17 +969,20 @@ resolve_default_ref() { # -> the default branch's ref the copy is taken from; rc
   echo "no default branch resolves (${remote:+$remote/}$branch); set GOV_DEFAULT_BRANCH"; return 1
 }
 write_trusted_hooks() { # $1 = the trusted directory -> every hook tracked under .githooks/ at the default ref; rc 1 + a reason
-  local ref mode type oid path n=0
+  local ref mode type oid path tmp files=()
   ref=$(resolve_default_ref) || { printf '%s\n' "$ref"; return 1; }
-  mkdir -p "$1" 2>/dev/null || { echo "cannot create $1"; return 1; }
+  mkdir -p "$1" 2>/dev/null && tmp=$(mktemp -d "$1.XXXXXX" 2>/dev/null) || { echo "cannot create $1"; return 1; }
   # `ls-tree` and `cat-file` by blob id, never `<rev>:.dotpath`, which a POSIX-emulation shell can mangle.
   while read -r mode type oid path; do
     [ "$type" = blob ] || continue
-    git cat-file blob "$oid" > "$1/${path#.githooks/}" 2>/dev/null || { echo "cannot write $1/${path#.githooks/}"; return 1; }
-    chmod +x "$1/${path#.githooks/}" 2>/dev/null
-    n=$((n+1))
+    path=${path#.githooks/}
+    git cat-file blob "$oid" > "$tmp/$path" 2>/dev/null && chmod +x "$tmp/$path" 2>/dev/null ||
+      { rm -rf "$tmp"; echo "cannot write $1/$path"; return 1; }
+    files+=("$tmp/$path")
   done < <(git ls-tree "$ref" -- .githooks/ 2>/dev/null)
-  [ "$n" -gt 0 ] || { echo "$ref tracks no file under .githooks/"; return 1; }
+  [ "${#files[@]}" -gt 0 ] || { rm -rf "$tmp"; echo "$ref tracks no file under .githooks/"; return 1; }
+  mv -f "${files[@]}" "$1/" 2>/dev/null || { rm -rf "$tmp"; echo "cannot move the new hooks into $1"; return 1; }
+  rm -rf "$tmp"
   printf '%s\n' "$ref"
 }
 check_into_checkout() { # $1 = a directory -> the work tree it sits inside (outside any .git), rc 1 when none
@@ -1462,14 +1465,23 @@ check_fragments() { # <label> <a fragment found> [<only this fragment's file nam
     [ -z "$only" ] || [ "${frag##*/}" = "$only" ] || continue
     # ONE read of the fragment, all four keys, before the first test; the subshell below answers from it.
     read_fragment_keys "$frag"; marker=$FRAG_MARKER; sevent=$FRAG_EVENT; smatcher=$FRAG_MATCHER
-    # A REFUSED owned-hook join is UNWIRED naming its reason, never a blank path read as a bad fragment.
-    if ! hookjs=$(resolve_fragment_hook "$frag" 2>&1); then
-      echo "UNWIRED  $label — ${hookjs##*check-wiring: }"
+    # THE FOUR KEYS ARE TESTED BEFORE THE JOIN (TOOL-dMendedShelf-3). The keys come from the merger's
+    # --resolve-pack, which refuses a fragment missing any one of them and so yields all four blank:
+    # asked first, the join below named a matcher-less fragment as one that "declares no hook_path".
+    # With no merger to ask, or no python to run it, nothing was read, and the remedy names the merger
+    # at THIS install's prefix (TOOL-cMendedVintage-4).
+    if [ -z "$marker" ] || [ -z "$FRAG_HOOK_PATH" ] || [ -z "$smatcher" ] || [ -z "$sevent" ]; then
+      if [ -z "${PY_OK:-}" ] || [ ! -f "$smerge" ]; then
+        echo "UNWIRED  $label — $frag was not read: its keys come from $smerge --resolve-pack, and no python runs it or it is not installed. Fix: install settings-merge.py at $smerge, then run it with --fragment $frag"
+      else
+        echo "UNWIRED  $label — $frag declares no marker/matcher/event/hook_path; settings-merge.py refuses it too. Fix: restore the shipped fragment"
+      fi
       unwired=$((unwired+1))
       continue
     fi
-    if [ -z "$marker" ] || [ -z "$hookjs" ] || [ -z "$smatcher" ] || [ -z "$sevent" ]; then
-      echo "UNWIRED  $label — $frag declares no marker/matcher/event/hook_path; settings-merge.py refuses it too. Fix: restore the shipped fragment"
+    # A REFUSED owned-hook join is UNWIRED naming its reason, never a blank path read as a bad fragment.
+    if ! hookjs=$(resolve_fragment_hook "$frag" 2>&1); then
+      echo "UNWIRED  $label — ${hookjs##*check-wiring: }"
       unwired=$((unwired+1))
       continue
     fi
@@ -1732,7 +1744,7 @@ EOF
       [ -n "$f" ] || continue
       # Rewrite in place, then verify: a repair that reports success without checking is the class of
       # bug this whole arm exists to catch one level up.
-      LC_ALL=C tr -d '\r' < "$f" > "$f.eoltmp" && mv -f "$f.eoltmp" "$f"
+      _eol_t=$(mktemp -u "$f.XXXXXXXX") && LC_ALL=C tr -d '\r' < "$f" > "$_eol_t" && mv -f "$_eol_t" "$f"
       if LC_ALL=C grep -qU $'\r' "$f" 2>/dev/null; then
         echo "UNWIRED  eol       — $f still holds CRLF after the repair. Fix by hand: tr -d '\\r'"
         unwired=$((unwired+1))

@@ -29,6 +29,7 @@ gate-legs = [
   "powershell hygiene selftest",
   "portability (the interpreter floor, run for real)",
   "portability (a bare shell name launched)",
+  "portability (a relative path across drives)",
 ]
 kits = ["gate-lint"]
 git-hooks = []

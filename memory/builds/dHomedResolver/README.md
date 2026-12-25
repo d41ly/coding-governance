@@ -108,6 +108,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | briefs | `2026-10-11-prompt-TOOL-dHomedResolver-8-1-build-brief.md`, `2026-10-09-prompt-TOOL-dHomedResolver-5-1-build-brief.md` and 4 more under prompts/ |
 | reviews | `2026-10-09-review-TOOL-dHomedResolver-1-2-3-diff-review-round1.md` |
 | logs | `2026-10-11-build-TOOL-dHomedResolver-8-1-acceptance-ledger.md`, `2026-10-09-build-TOOL-dHomedResolver-5-1-acceptance-ledger.md` and 3 more under build/ |
-| open asks | `BACKLOG.md`, 2 open |
+| open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/dHomedResolver/card` |
 <!-- /gen:build-routes -->

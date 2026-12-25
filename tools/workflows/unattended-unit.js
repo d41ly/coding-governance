@@ -903,9 +903,10 @@ log('unit ' + cfg.unitId + ': ' + (foldOwed ? 'fold: ordered'
 // TOOL-dWellOiledMachine-8 S6 - A NULL IS A DEFERRAL, never a bare `committed: false`: the shared shape
 // with this unit as its key and its one pending site, `why` naming it, and the caller re-runs once with
 // identical args and holds on a second.
+// TOOL-dRedeemedHarness-6 S2 - `identity` precedes the deferral's keys, so every return leads with it.
 return {
-  ...(r ? {} : renderDeferral(identity, [identity], false)),
   identity: identity,
+  ...(r ? {} : renderDeferral(identity, [identity], false)),
   committed: !!(r && r.committed),
   sha: (r && r.sha) || '',
   why: r ? r.why || '' : 'deferred-platform',

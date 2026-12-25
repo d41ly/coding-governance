@@ -82,7 +82,7 @@ esac
 # no key at all, which the bar reads as a probe that could not answer rather than as a clean set.
 OFFENDERS=0; OFFENDER_KEYS=""
 if [ "${1:-}" = "--offenders" ]; then OFFENDERS=1; exec 3>&1 1>/dev/null; fi
-KIT_MEMORY_TREE_VERSION=2.211   # gov:kit memory-tree@2.211 — engine identity; set HERE, never from .memory-tree.conf (a project conf must not spoof it)
+KIT_MEMORY_TREE_VERSION=2.214   # gov:kit memory-tree@2.214 — engine identity; set HERE, never from .memory-tree.conf (a project conf must not spoof it)
 ROOT="$(git rev-parse --show-toplevel)" || exit 2
 cd "$ROOT" || exit 2
 MEMORY_ROOT=memory
@@ -1136,8 +1136,9 @@ bp=$(printf '%s\n' "$p1" | grep . | while IFS= read -r e; do case "$e" in
   # `[[upgrade]]` steps write at this DEFAULT path at every adopter (TOOL-dWitnessedBar-16 S14).
   F:drift-pins.txt|F:drift-baselines.txt) ;;
   # The same class: this kit's `conf-scalar-pins` ledger, which its adopter seeds at this path at
-  # `--scaffold` and at every update's `--seed-pins` (TOOL-dWitnessedBar-46 S4).
-  F:conf-scalar-pins.txt) ;;
+  # `--scaffold` and at every update's `--seed-pins` (TOOL-dWitnessedBar-46 S4), and the landed commits its
+  # routed-commits leg files, which `regen.py --write` writes at every adopter (TOOL-aLapsedWaiver-3 S6).
+  F:conf-scalar-pins.txt|F:routed-debt.txt) ;;
   # The same class: the memory-tree and codebase-map kits' keyed pin populations and the date
   # cutoffs, which their adopter seeds at these paths (TOOL-dWitnessedBar-17 S7). The two unseeded
   # homes, `live-rows.txt` and `severity-unlabelled.txt`, are never written while their seed is

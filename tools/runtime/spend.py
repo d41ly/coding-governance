@@ -419,7 +419,7 @@ def run_fixture(plant=None):
             set_policy('[trace]\ncost = "tokens+wall"\n\n[build]\nspend-cap = 5000\n')
             _a, rc, lines = write_fixture_act(repo, top, HZ, "c", FX_FURTHER, 60000)
             rows = [ln for ln in read_run().splitlines()
-                    if re.search(r" decision · item flow\.on-exhausted · reason ending \S+ .* · cause spend-cap$", ln)]
+                    if re.search(r" decision · item flow\.on-exhausted · reason ending (\S+) · .* · cause spend-cap · pick \1$", ln)]
             check("AC3 under a cap of 5000 the write prints cap reached at 5500 and the exhaustion row names its ending",
                   "spend — cap reached · %s · 5500 of 5000" % HZ in lines and len(rows) == 1, (rc, lines, rows))
     except (OSError, ValueError, LookupError, subprocess.SubprocessError) as exc:

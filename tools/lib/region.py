@@ -382,9 +382,13 @@ def scan_census(root):
     """`(sites, excluded)` over the tracked `tools/` and `skills/` files of the repository at `root`
     outside the factory, each sorted: `sites` every region-parsing `(path, line, why)`, `excluded` every
     `(path, line, rule, why)` hit an exclusion took. The tools root is the parent of this file's
-    directory, wherever the kits are installed, and the parity suite X6 reads sits beside this file."""
+    directory, wherever the kits are installed, and the parity suite X6 reads sits beside this file. OSError where
+    that directory is outside `root`, whose files it then cannot name."""
+    from rel_path import derive_rel_path   # here: rel_path.py imports this module's block
     lib = os.path.dirname(os.path.abspath(__file__))
-    here = os.path.relpath(lib, root).replace(os.sep, "/")
+    here = derive_rel_path(lib, root)
+    if os.path.isabs(here) or here.split("/")[0] == "..":
+        raise OSError("this module's directory %s sits outside the repository %s" % (here, root))
     factory = {"%s/region.%s" % (here, ext) for ext in FACTORY_EXTS}
     stems = read_parity_stems(os.path.join(lib, PARITY_SUITE))
     out = subprocess.run(["git", "-C", root, "ls-files", "-z", "--", os.path.dirname(here) or ".", "skills"],

@@ -257,6 +257,27 @@ id = "agent-cap/spawn-guard-to-roles-pack"
 successor = "agent-cap/spawn-guard-to-roles-pack-2"
 surfaces = []
 
+# TOOL-dMendedShelf-5: a counted pin's landed step seeded into a home whose directory a release older than
+# `memory/project` lacks, and the seed refuses such a home and never makes one. Seven landed rows name the
+# frozen `conf_pins_to_ledger.py`, so each counted pin's successor runs `conf_pins_home_dir.py` as its up,
+# which creates the directory and then runs the predecessor's up. TOOL-dKeyedImage-1: its up writes the
+# before-image at the `-2` id and its down, also `conf_pins_home_dir.py`'s, restores only that image; its
+# witness is the predecessor's.
+[[retired]]
+id = "memory-tree/row-duplicate-pin-to-ledger"
+successor = "memory-tree/row-duplicate-pin-to-ledger-2"
+surfaces = []
+
+[[retired]]
+id = "memory-tree/record-unbound-pin-to-ledger"
+successor = "memory-tree/record-unbound-pin-to-ledger-2"
+surfaces = []
+
+[[retired]]
+id = "codebase-map/dossier-decisions-empty-pin-to-ledger"
+successor = "codebase-map/dossier-decisions-empty-pin-to-ledger-2"
+surfaces = []
+
 # TOOL-dTotalRecall-18 S12: the record kind `journal` became `log`, its old token a read-only alias, so the
 # `record-kind-schema` member `journal.Serves` left the registry with the row's name. No adopter's file
 # moves: every record keeps its bytes. TOOL-dTotalRecall-20 ships the adopter's upgrade step for the alias
@@ -349,6 +370,8 @@ grades gov's OWN spec corpus against gov's OWN gate manifest. Its leg join reads
 which registry.toml already exempts as gov-specific by construction, and its waiver registry is seeded
 from THIS tree's measured hits. An adopter's specs are theirs and their manifest lives elsewhere;
 shipping this would red on install day for a population gov never measured. Prescribed for copy nowhere.
+No kit ships it, yet hygiene check 29 runs it, so it is a delegate of memory-tree's verdict-epoch gate:
+a move of it is dated by the memory-tree version, through `version_from.delegates`. TOOL-aDatedDelegate-1.
 """
 
 [[exempt]]
@@ -813,7 +836,7 @@ enforces = ["practice.gate"]
 name = "chain-packet self-test"
 why = """
 gov's own red/green proof of the chain packet's front door, a registry exemption; it travels with a script that does not travel. TOOL-aBatchedPacket-1.
-Its guard is the tool root and the instrument folder, so the leg is not selected under changed mode by a change that moves only records. The records its fixture T reads are the tracked specs of dGroundRules and dTrueNorth, the first line and front matter of the README of every build `memory/project/chain.toml` names, that registry itself, the instrument pins file beside the instruments, whose blobs fixture T sets to its own HEAD's, the v2 design file the instruments name, and `memory/DECISIONS.md`. After a change to any of them the route is the bar with `GATE_FULL=1`. TOOL-aBatchedPacket-2.
+Its guard is the tool root and the instrument folder, so the leg is not selected under changed mode by a change that moves only records. The records its fixture T reads are the tracked specs of dGroundRules and dTrueNorth, the first line and front matter of the README of every build `memory/project/chain.toml` names, that registry itself, the instrument pins file beside the instruments, whose blobs fixture T sets to its own HEAD's, the v2 design file the instruments name, `memory/DECISIONS.md`, and, since arm CP13 runs every graded command, what those read too, each build's deviation records and the `BACKLOG.md` files of the chain builds and of dClosedLoop among them. After a change to any of them the route is the bar with `GATE_FULL=1`. TOOL-aBatchedPacket-2.
 """
 tag = "leg.gov.chain-packet-self-test"
 tests = ["feature.spec-tokens"]
@@ -909,7 +932,7 @@ the deployer grading gov's own history: it reads this registry, the descriptors'
 """
 tag = "leg.gov.kit-epoch-shipped-bytes-move-the-version-moves"
 tests = ["feature.govkit"]
-purpose = "requires a kit's version to move when its shipped bytes do"
+purpose = "requires a version move when shipped or delegate bytes move"
 argv = ["python", "{prefix}/govkit/govkit.py", "epoch"]
 reads = { base = "it grades from GATE_PUSH_BASE, else the merge-base with the default branch (TOOL-aSparedSpawn-13 S3).", history = "it asks `merge-base --is-ancestor` of the commits HEAD carries (TOOL-aSparedSpawn-13 S3)." }
 chunk = "declarations"
@@ -960,6 +983,7 @@ guard = [
   "{prefix}/memory-tree/tree_lib.py",
   "{prefix}/memory-tree/gen_build_index.py",
   "{prefix}/memory-tree/kit-dogfood-parity.test.sh",
+  "{prefix}/memory-tree/check-verdict-epoch.sh",
   "{prefix}/memory-tree/check-verdict-epoch.test.sh",
   "{prefix}/memory-tree/.memory-tree.conf.example",
   "{prefix}/drift-audit/kit.toml",
@@ -1408,6 +1432,11 @@ guard = [
   "{prefix}/run-gates/held_halves.py",
   "{prefix}/run-gates/measure_legs.py",
   "{prefix}/run-gates/profile_bar.py",
+  "{prefix}/memory-tree/id_grammar.py",
+  "{prefix}/memory-tree/import_walk.py",
+  "{prefix}/run-gates/pass_legs.py",
+  "{prefix}/run-gates/py_reads.py",
+  "{prefix}/run-gates/regen.py",
 ]
 chunk = "selftests"
 subject = "kit"
@@ -1748,6 +1777,11 @@ guard = [
   "{prefix}/process-monitor/reap.py",
   "{prefix}/process-monitor/scope.py",
   "{prefix}/process-monitor/classify.py",
+  "{prefix}/memory-tree/backlog.py",
+  "{prefix}/memory-tree/coverage_join.py",
+  "{prefix}/memory-tree/id_grammar.py",
+  "{prefix}/memory-tree/import_walk.py",
+  "{prefix}/memory-tree/legacy_ledger.py",
 ]
 chunk = "selftests"
 subject = "kit"
@@ -2001,6 +2035,20 @@ subject = "repo"
 ceiling = 300
 pack = "portability"
 enforces = ["practice.portable.launch"]
+stage = ["step.test"]
+
+[[exempt_leg]]
+name = "portability (a relative path across drives)"
+why = "it runs the `--census` verb of the relative-path module, which lives in gov's `<prefix>/lib/` and ships nothing. It grades every call against the `derive_rel_path` block gov's kits carry and the `one-root` marker gov's calls carry; an adopter's own code need use neither, so a shipped leg would red every adopter that calls `relpath`. TOOL-dBridgedDrive-1 S9."
+tag = "leg.gov.portability-a-relative-path-across-drives"
+tests = ["feature.gate-lint"]
+purpose = "catches a relative path that raises across two drives"
+argv = ["python3", "{prefix}/lib/rel_path.py", "--census"]
+chunk = "product"
+subject = "repo"
+ceiling = 300
+pack = "portability"
+enforces = ["practice.portable.paths"]
 stage = ["step.test"]
 
 [[exempt_leg]]

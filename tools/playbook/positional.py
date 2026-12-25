@@ -130,7 +130,7 @@ def read_list_registration(root, path):
     """-> (the factory, the `[[ledger]]` registration whose home is `path` at `root`, or None where none
     names it, the list's population as its file stem names it). A refused registration is a refusal."""
     LL = load_ledger()
-    rel = pathlib.Path(os.path.relpath(os.path.abspath(path), os.path.abspath(root))).as_posix()
+    rel = pathlib.Path(os.path.relpath(os.path.abspath(path), os.path.abspath(root))).as_posix()  # gov:one-root — every caller joins the path onto this root
     try:
         regs = LL.read_registrations(root)
     except ValueError as exc:

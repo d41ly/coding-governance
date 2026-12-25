@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """drift_report.py — does this repo's own RECORD of its state still describe reality?
 
-gov:kit drift-audit@1.43
+gov:kit drift-audit@1.44
 
     python <prefix>/drift-audit/drift_report.py            # human table, always exits 0
     python <prefix>/drift-audit/drift_report.py --json     # machine-readable, always exits 0
@@ -311,7 +311,7 @@ def scan_family(text, families):
 # <<< region_py
 
 
-KIT_DRIFT_AUDIT_VERSION = "1.43"
+KIT_DRIFT_AUDIT_VERSION = "1.44"
 
 CONF_NAME = ".memory-tree.conf"
 

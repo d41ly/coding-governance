@@ -2,7 +2,7 @@
 slug: aWeighedCanon
 node: a
 opened: 2026-09-04
-status: OPEN
+status: CLOSED
 streams: tooling
 roster: TOOL
 ids: TOOL-aWeighedCanon-1 TOOL-aWeighedCanon-2
@@ -49,9 +49,8 @@ loop — not the ceremony everyone assumes.
 
 ## Parked decisions
 
-- **Whether the 29 findings become backlog rows.** None is filed. §7's left-shift rule wants them
-  recorded; 29 rows would flood `memory/backlog/TOOL.md`, and the ranking is the owner's call. The
-  records are committed and reachable, so nothing is lost by deciding later.
+- **Whether the 29 findings become backlog rows.** Moot, closed 2026-12-24: aJoinedCanon was opened from
+  them and landed at 6892a833b7. No row was filed here.
 - **The reading-side cost has no mitigation.** The `aStagedLane` build on the unmerged
   `spec-writing-harness` branch fans spec WRITING over per-unit briefs; its ids are not cited here
   because this tree does not define them. Nothing does the same for the builder that must READ a
@@ -70,7 +69,7 @@ The ids exist so the two records can be cited and so a later build can supersede
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node a · opened 2026-09-04 · streams tooling
+**Build status:** CLOSED · 0 unit(s) · node a · opened 2026-09-04 · streams tooling
 ids TOOL-aWeighedCanon-1 TOOL-aWeighedCanon-2
 
 <!-- gen:build-units -->

@@ -6,13 +6,13 @@
 #   bash <kit>/pass-tree.sh --remove <slug> --branch <branch>                              # prints nothing
 #
 # Exit 0 done · 1 a named refusal on stderr, the tree as it was · 2 misconfigured (a usage line).
-#
+
 # 1. WHAT IT IS. The main loop's tool for a build pass that ran in a worktree and on a branch of its
 #    own. It runs in the RUN'S OWN TREE, the one with the run's branch checked out, by the main loop,
 #    and never in a pass's worktree: both verbs refuse any other tree. It sources the driver beside it
 #    for the run readers and calls `load_driver_conf`, so it answers "which tree drives this run" and
 #    "which paths are generated outputs" exactly as the driver does; it never calls the driver's `main`.
-#
+
 # 2. THE ORDER, for the units the `start:` line of `unattended.sh --plan <slug> --paths` names, at most two
 #    in flight. The second may start while the first runs: it then takes steps a to c for itself, over a
 #    records commit of its own, and step d comes for each pass when it returns.
@@ -23,17 +23,19 @@
 #       space-separated;
 #    d. then, in turn, `--merge` for each pass that returned `committed: true`, with `--branch` the
 #       branch its return carries and `--from` the same sha, and `--remove` for each that did not.
-#
+
 # 3. WHY THE MAIN LOOP, AND NOT THE BUILDER, RECORDS THE DISPATCH AND BRIEF ROWS. Both write the
 #    run-state file, which a concurrent pass may not touch (M6 condition 3), and `--merge` refuses a
 #    pass branch that changed it since its fork point.
-#
+
 # 4. WHAT `--merge` DOES. It refuses a branch whose merge base with HEAD is not `--from`: a builder
 #    that skipped its reset to `passBase` forked from another line, and merging it would carry that
 #    line's history in. Both verbs refuse a branch outside the runtime's two spellings,
 #    `worktree-agent-<id>` and `worktree-wf_<run id>-<n>`, and a worktree holding it anywhere but
 #    `<primary tree>/.claude/worktrees/<name>` for that branch's own `<name>`, the branch less
-#    `worktree-`, so neither ever removes a tree it did not cut. It then refuses a path the pass wrote
+#    `worktree-`, so neither ever removes a tree it did not cut.
+
+#    It then refuses a path the pass wrote
 #    outside its declaration where another open pass holds it, by the predicate the commit check asks,
 #    or where the run's branch changed it since `--from` (`check_pass_paths`). The remedy it prints is a
 #    rebase, which makes a new commit: the pass legs run again over that one, `--base <new fork point>
@@ -41,12 +43,17 @@
 #    merges `--no-ff --no-commit`, and resolves to this side ONLY a conflicted
 #    path an effective generated output covers or one the pass changed inside gen regions alone; any
 #    other conflict is two passes that were not disjoint, so the merge is aborted and refused naming
-#    every such path. It then runs the run-gates kit's `regen.py --write`, found as the lander finds
+#    every such path.
+
+#    It then runs the run-gates kit's `regen.py --write`, found as the lander finds
 #    it and announced and skipped where it is not installed. The regeneration runs with HEAD on a
 #    provisional commit of the merge, the index written as a tree with the merge's two parents and its
 #    message, so a renderer that reads the committed revision, as the policy mirror does, reads the
 #    pass's inputs; HEAD goes back on the run's branch after it, whatever its exit, as the lander's
-#    `--prepare` regenerates detached on its merge. It then stages, and commits a merge whose second
+#    `--prepare` regenerates detached on its merge. The tool writes no python bytecode, so a merge
+#    leaves no `__pycache__/` for the next one to refuse.
+
+#    It then stages, and commits a merge whose second
 #    parent is the builder's own pass commit, hooks running and never `--no-verify`. A failure after
 #    the merge started and before its commit landed restores the pre-merge HEAD with nothing staged,
 #    no merge in progress and no new file: the clean-tree refusal up front is what makes that exact.
@@ -54,7 +61,7 @@
 #    builder's commit on the second parent as the pass commit. Then the pass's worktree and branch go.
 #    `--remove` takes away those of a pass that committed nothing, and refuses a branch holding a
 #    commit no other branch, remote-tracking ref or tag holds, naming `--merge`.
-#
+
 # 5. WHAT IT DOES NOT CHECK.
 #    - A pass's own commits one by one: in its worktree `--check-commit` finds no run. `--merge` grades
 #      the paths they changed together, and check 23 grades the pass commit again at the close. An
@@ -64,6 +71,7 @@
 #    - A generated output no staged `[[generated]]` or `[[regenerate]]` row renders is resolved to
 #      this side and not re-rendered; so is a gen region no staged item renders. A hand edit inside a
 #      gen region is not told from a render.
+
 #    - Two passes that changed one path compatibly, where this pass DECLARED it: they merge with no
 #      conflict and are not looked at. Where it did not, the merge is refused.
 #    - A path the `merge=ours` attribute takes keeps this side's bytes without a conflict.
@@ -71,6 +79,7 @@
 #      stays, since git will not delete a branch a worktree has checked out.
 #    - A pass whose return carried no branch: nothing here can find its worktree.
 #    - How many passes run at once, which the `start:` line counts.
+
 #    - The holder comparison is textual: a worktree registered under another spelling of the same path,
 #      by drive-letter case, an 8.3 short name or a link, is refused, which is the safe direction.
 #    - A branch no worktree holds is deleted by `--remove` without a holder check, since there is no
@@ -81,12 +90,17 @@
 #      with the merge in progress. The next `--merge` refuses at the run check, since the tree no
 #      longer has the run's branch checked out. The recovery is `git symbolic-ref HEAD <run ref>`,
 #      then `git reset --hard` and `git clean -fd`.
+
 #    - A generator that reads HEAD's tree for an output an earlier stage wrote reads the provisional
 #      commit's bytes, from before the regeneration. The lander's `--prepare` has the same property.
 #    - A generator that reads the checked-out branch's name reads none while HEAD is detached. The
 #      lander's `--prepare` regenerates detached too, so such a generator already meets this at every
 #      landing.
 set -u
+# Every python this tool starts, the driver's readers, `regen.py` and each generator it runs, inherits
+# this: a `__pycache__/` left by one merge trips the next one's clean-tree refusal. It precedes the
+# source line because the driver's own readers start python.
+export PYTHONDONTWRITEBYTECODE=1
 case "${BASH_SOURCE[0]}" in */*) _pt_dir=${BASH_SOURCE[0]%/*} ;; *) _pt_dir=. ;; esac
 [ -f "$_pt_dir/unattended.sh" ] || {
   echo "pass-tree: the driver is missing beside this script, so the run readers it shares are unavailable: $_pt_dir/unattended.sh" >&2

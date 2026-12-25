@@ -385,7 +385,7 @@ add_feed_event() {   # ref · commit, or empty for a deletion -> 0 always, the e
   if [ -z "$c" ]; then
     c=0000000000000000000000000000000000000000
   else
-    r=$(git rev-parse "$c^{commit}" "$c^{tree}" 2>/dev/null) || r=""
+    r=$(git -c core.useReplaceRefs=false rev-parse "$c^{commit}" "$c^{tree}" 2>/dev/null) || r=""
     r=${r//$'\r'/}; c=${r%%$'\n'*}; t=${r#*$'\n'}
     [ "${#c}:${#t}" = 40:40 ] || c=""
     case "$c$t" in *[!0-9a-f]*|"") printf 'feed: NOTE - %s names no commit this clone holds, so the write is not in the feed\n' "$ref" >&2; return 0 ;; esac
@@ -428,7 +428,7 @@ derive_record_events() { # ref · tip · [from] -> `ref TAB record TAB blob TAB 
   root=$(read_record_root) || return 2
   top=$(git rev-parse --show-toplevel 2>/dev/null) || return 1
   top=${top%$'\r'}
-  out=$(git -C "$top" -c core.quotePath=false log --reverse --topo-order --no-merges --no-renames --raw --no-abbrev \
+  out=$(git -c core.useReplaceRefs=false -C "$top" -c core.quotePath=false log --reverse --topo-order --no-merges --no-renames --raw --no-abbrev \
     --root --no-color --format=%H "${3:+$3..}$2" -- "$root/" 2>/dev/null) || return 1
   [ -n "$out" ] || return 0
   printf '%s\n' "$out" | awk -v ref="$1" '
@@ -460,7 +460,7 @@ add_record_events() { # ref · tip -> 0 always; the record events of every commi
   d=${GOVFEED_DIR%$'\r'}
   [ -n "$d" ] || { printf 'feed: NOTE - no git common dir resolves here, so the record events of %s are not in the feed\n' "$ref" >&2; return 0; }
   r=$(read_record_root) || { printf 'feed: NOTE - MEMORY_ROOT %s is no plain relative path, so no record event of %s was appended\n' "$r" "$ref" >&2; return 0; }
-  c=$(git rev-parse --verify -q "${2:-}^{commit}" 2>/dev/null) || c=""
+  c=$(git -c core.useReplaceRefs=false rev-parse --verify -q "${2:-}^{commit}" 2>/dev/null) || c=""
   c=${c%$'\r'}
   case "$c" in *[!0-9a-f]*) c="" ;; esac
   [ "${#c}" = 40 ] || { printf 'feed: NOTE - %s names no commit this clone holds, so no record event of %s was appended\n' "${2:-}" "$ref" >&2; return 0; }
@@ -486,7 +486,7 @@ derive_feed_events() { # cache prefix · [feed file] -> `ref TAB kind TAB blob T
       print $2, g, (g in newest ? newest[g] : "-") }')
   [ -n "$rows" ] || return 0
   printf '%s\n' "$rows" | while read -r t g s; do
-    git log --first-parent --format='%H %T %an' "$t" 2>/dev/null | awk -v ref="$g" -v stop="$s" '
+    git -c core.useReplaceRefs=false log --first-parent --format='%H %T %an' "$t" 2>/dev/null | awk -v ref="$g" -v stop="$s" '
       { sub(/\r$/, "") }
       $1 == stop { exit }
       { a = $0; sub(/^[^ ]+ [^ ]+ /, "", a); n++; h[n] = $1; tr[n] = $2; if (a != "gov-claim") exit }
@@ -1302,6 +1302,19 @@ id_rows() {  # haystack-text · id  -> the lines carrying that id as a whole tok
 # not called per commit.
 id_in() {    # haystack-text · id  -> 0 when the id appears as a whole token
   [[ $1 =~ (^|[^A-Za-z0-9-])"$2"([^A-Za-z0-9-]|$) ]]
+}
+# A ROW'S OWN ID IS THE FIRST ON IT (TOOL-dRedeemedHarness-3 S5): a generated unit row leads with its
+# link label, and its title may name any other unit. The two tests above ask whether a text MENTIONS an
+# id; this asks which units a set of rows IS, which is what the driver's closing checks and check 24 ask.
+# A bare id on its line is its own row, the shape `baseline_units` prints for a spec run. The match is
+# the leftmost, as `grep -o | head -1` took it, with no process per row.
+# WHAT THIS DOES NOT CHECK: that the line is a unit row. A line of prose yields its first id too.
+read_row_ids() { # stdin: unit rows -> each row's own id, one per line, sorted and unique
+  load_slug_class || return 2
+  local _ri_row
+  while IFS= read -r _ri_row || [ -n "$_ri_row" ]; do
+    [[ $_ri_row =~ $UNIT_ID_ERE ]] && printf '%s\n' "${BASH_REMATCH[0]}"
+  done | sort -u
 }
 
 # --------------------------------------------------------------------------- paths, normalised
@@ -2897,12 +2910,12 @@ next_anchor() {  # anchor · newline-separated candidate anchors
 # There, and only there, the authored `roster:units` pair at the SAME commit answers instead, through
 # `read_roster_at`, and what prints is that pair's slug-scoped IDS, one per line, not region rows.
 # Two shapes from one producer is the format-derived-from-arity class, so every reader was checked
-# against both: condition 2, `--rescope --act add` and check 24's ADD arm ask membership through
-# `id_in`, which a bare id answers. Check 24's RETIRE arm falls back to this output for a unit the
-# pinned roster lacks and asks `id_rows … | grep '| WONTDO |'`; a bare id carries no status, so it
-# takes its strict direction and asks for the row, which is right, because a region naming no unit
-# held no WONTDO unit. A region naming SOME unit is the roster as before: the union of the two was
-# rejected (the unit's section 4).
+# against both: condition 2 asks membership through `id_in`, and `--rescope --act add` and check 24's
+# ADD arm through `read_row_ids`, and a bare id answers either. Check 24's RETIRE arm falls back to this
+# output for a unit the pinned roster lacks and asks it for the own ids of its WONTDO rows; a bare id
+# carries no status, so it takes its strict direction and asks for the row, which is right, because a
+# region naming no unit held no WONTDO unit. A region naming SOME unit is the roster as before: the
+# union of the two was rejected (the unit's section 4).
 # When the authored pair refuses too, one reason names both regions; every refusal above it, the
 # `UNITS_REGION_CUTOFF` grandfather included, still comes first.
 # The units region as it stood at a NAMED commit. A SEPARATE PREDICATE from `baseline_units`, not a
@@ -3202,6 +3215,25 @@ read_spec_audit_ids() { # build folder -> stdout: ids its tracked spec-audit bin
       n > 12 { exit }
       /^\*\*Serves:\*\*[ \t]*spec-audit([ \t]|$)/ { print }'
   done | expand_id_runs
+}
+# IS THIS CHAIN STOPPED, asked once for `derive_chain_verdict` and for check 2. Each once read the owner's row by a
+# rule of its own, and a row naming an earlier round was a stop to the check and nothing to the verdict, so a
+# forged audit claim passed under a line saying no verdict read it. ONLY THE HIGHEST ROUND'S ROW ANSWERS, wherever
+# it sits: a round recorded after the stop takes the verdict back. A line outside the row shape is skipped here,
+# and naming one a fault stays the verdict's. WHAT IT DOES NOT CHECK: the cited path, which the next function
+# holds to the folder and the index to git (TOOL-dRedeemedHarness-3).
+CHAIN_PATH_CLASS='[A-Za-z0-9._/-]' # a cited path's class, whole, and no quantifier: a refusal prints it and a regex anchors it
+read_owner_stop() { # chain record, or empty -> the path its highest round's owner-stop row cites, or nothing
+  awk -v pathre="^record $CHAIN_PATH_CLASS+\$" '
+    { sub(/\r$/, ""); k = split($0, f, " · ") }
+    split(f[1], w, " ") != 2 || w[1] != "round" || w[2] !~ /^[1-9][0-9]*$/ { next }
+    w[2] + 0 > last { last = w[2] + 0; stop = "" }
+    w[2] + 0 == last && k == 3 && f[2] == "owner-stop" && f[3] ~ pathre { stop = substr(f[3], 8) }
+    END { if (stop != "") print stop }' "${1:-/dev/null}"
+}
+check_stop_path() { # build folder · cited path -> 0 for a name directly under the folder's prompts/ and inside the class
+  local _sp=${2#"$1/prompts/"}
+  [ "$_sp" != "$2" ] && [ -n "$_sp" ] && [[ $_sp != */* ]] && [[ $2 =~ ^$CHAIN_PATH_CLASS+$ ]]
 }
 # ------------------------------------------------------- the IDLIST reader, ALL OR NOTHING
 # THE `asks:` VALUE IS AN IDLIST, NOT A BINDING LINE, and the expander above is the wrong reader for

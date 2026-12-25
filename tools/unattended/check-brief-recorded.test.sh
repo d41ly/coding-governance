@@ -344,6 +344,14 @@ DRV="${LEG%/*}/unattended.sh"
 KIT="$(cd "$(dirname "$0")" && pwd)"
 [ -f "$KIT/check-brief-recorded.sh" ] || { echo "FAIL cannot find check-brief-recorded.sh beside this test"; exit 2; }
 
+# The kits a fixture's reads load come from the one helper (TOOL-dRedeemedHarness-1). It is asked once here, over
+# a tree thrown away, because every `mkfixture` runs in a subshell: the derived list then reaches each of them,
+# and a kit that does not answer stops the suite with its own line instead of redding every arm.
+. "$KIT/fixture-kits.sh"
+FXK_PRIME=$(mktemp -d) || exit 2
+seed_fixture_kits "$FXK_PRIME/${PFX}$KIT_NAME" memory-tree || exit 2
+rm -rf "$FXK_PRIME"
+
 same() { n=$((n+1)); if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1 -- got '$2' want '$3'"; st=1; fi }
 has()  { n=$((n+1)); case "$2" in *"$3"*) echo "ok   $1" ;; *) echo "FAIL $1 -- output did not carry '$3'"; st=1 ;; esac }
 hasnt(){ n=$((n+1)); case "$2" in *"$3"*) echo "FAIL $1 -- output carried '$3' and must not"; st=1 ;; *) echo "ok   $1" ;; esac }
@@ -376,6 +384,7 @@ mkfixture() { # mode -> prints the fixture root
     cp "$KIT/lib-unattended.sh" ${PFX}${KIT_NAME}/
     cp "$KIT/unattended.sh"     ${PFX}${KIT_NAME}/
     cp "$KIT/check-brief-recorded.sh" ${PFX}${KIT_NAME}/
+    seed_fixture_kits "${PFX}$KIT_NAME" memory-tree || exit 2
     cat > .unattended.conf <<'CONF'
 MEMORY_ROOT=memory
 BRIEF_RECORDED_CUTOFF="2026-01-01"

@@ -233,10 +233,10 @@ tools/unattended/check-unattended.sh	cat-file	5	ef4d5554d8e7475fc1fe2e78af0a2fbf
 tools/unattended/check-unattended.sh	path-subst	8	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-unattended.sh	printf-subst	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-unattended.sh	pure-fn-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/check-unattended.sh	var-pipe	24	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
+tools/unattended/check-unattended.sh	var-pipe	21	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-unattended.test.sh	cat-file	16	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/check-unattended.test.sh	path-subst	12	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/check-unattended.test.sh	printf-subst	8	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
+tools/unattended/check-unattended.test.sh	path-subst	10	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
+tools/unattended/check-unattended.test.sh	printf-subst	6	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-unattended.test.sh	pure-fn-subst	1	c5902af2ee989d4554a8b8f98487a513f62387e0	widened:2026-12-14-build-TOOL-dFreeFlow-14-widen-8
 tools/unattended/check-unattended.test.sh	var-pipe	6	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/cross-component.test.sh	cat-file	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -277,7 +277,7 @@ tools/unattended/unattended.test.sh	cat-file	17	ef4d5554d8e7475fc1fe2e78af0a2fbf
 tools/unattended/unattended.test.sh	date-fmt	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/unattended.test.sh	path-subst	12	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/unattended.test.sh	printf-subst	22	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/unattended.test.sh	var-pipe	19	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
+tools/unattended/unattended.test.sh	var-pipe	17	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/workflows/check-protocol-parity.test.sh	path-subst	5	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/workflows/check-protocol-parity.test.sh	var-pipe	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/workflows/check-review-join.sh	path-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded

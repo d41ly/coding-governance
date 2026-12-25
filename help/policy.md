@@ -127,7 +127,10 @@ allowed values and every check.
   allowed values, an empty set for a key that is never empty, and a key no catalogue row names. Each
   check prints one line with the number it read; a check that read nothing is red too, unless reading
   nothing is a legal state, no policy file yet, no tracked code, no owner build landed, or no landed
-  revision yet, which it prints as `not graded`.
+  revision yet, which it prints as `not graded`. It also refuses a script or test that copies only
+  part of the policy kit: a statement naming `policy.py` and some, not all, of the modules it
+  imports. Copy the kit's `*.py` and `*.toml` by pattern, leaving its `kit.toml` out, or name every
+  module in one statement. JavaScript files, and files an installed kit owns, are not read.
 - **Start a file in another repository:** see [Install](#install), below.
 - **See which keys are documented:** a catalogue row with no `summary` or no `usage` is named on
   `tools/policy/unsummarised-keys.txt`. That list may only shrink. To document a key, give its row a

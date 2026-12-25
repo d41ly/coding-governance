@@ -337,6 +337,10 @@ MT_KIT="${MT_KIT_DIR##*/}"
 # (TOOL-aNimbleMend-7): a layout below holds that file under this directory's resolved name.
 RUN_GATES_DIR=$(resolve_kit_dir "$_rkd_py" run-gates pass-legs.sh "$HERE") || exit 2
 RUN_GATES="${RUN_GATES_DIR##*/}"
+# The runtime kit, whose `run.py` and `next.py` the unattended Skill cites: the RA6 and RA7 layouts place both
+# behind a receipt, and their absence counts read its own name as `RTK`.
+RT_DIR=$(resolve_kit_dir "$_rkd_py" runtime run.py "$HERE") || exit 2
+RTK="${RT_DIR##*/}"
 # In this suite KIT_REL names the TOOL ROOT, not the kit dir: the prefix without its slash.
 KIT_REL="${PFX%/}"; KIT_REL="${KIT_REL:-.}"
 # ROOTPFX is a ROOT install's prefix, empty by definition: a fixture that models a root install,
@@ -394,9 +398,10 @@ run_wf() { # args-expr · returns-expr · [script] -> prints the trace, then RES
       // `label:` line before its `agent:` line; every other line and the returns lookup key on the
       // stage after its last ` · `, so a read names the stage and the `label:` line tells two spawns of
       // one stage apart. A returns key spelling a whole label answers that one spawn, before any prefix.
-      // TOOL-dWellOiledMachine-74, -90 - a spawn label carries ` · #<input print>` before its stage; the trace keys
-      // on the label without it, so every read of a `label:` or `agent:` line reads what it read before.
-      const full = ((opts && opts.label) || "(unlabelled)").replace(/ · #[0-9a-f]{8}(?= · )/, "")
+      // TOOL-dWellOiledMachine-90 S17 - a spawn label carries its input print as the ` · #<8 hex>` segment before
+      // the stage; the trace keys on the label without it, so a `label:` line and a whole-label returns key
+      // spell no print.
+      const full = ((opts && opts.label) || "(unlabelled)").replace(/ · #[0-9a-f]{8}(?= · [^·]*$)/, "")
       const label = full.split(" · ").pop()
       trace.push("label:" + full)
       trace.push("agent:" + label)
@@ -1251,7 +1256,7 @@ has    "MT a lowercase severity is the same word" "$au" '"blockers":3,"highs":6'
 # names `items`, and a synthesis double with no `items` key is refused the way the runtime refuses a
 # return missing a required key: the callee reads a dead synthesis, so neither count is invented.
 t2=$(run_merged_review "$(build_merged_returns "$MT_MERGED")")
-has    "MT the synthesis prompt asks for the item list" "$(printf '%s\n' "$t2" | grep '^prompt:synth:')" 'Return JSON {path, items, summary, twinFlags}'
+has    "MT the synthesis prompt asks for the item list" "$(printf '%s\n' "$t2" | grep '^prompt:synth:')" 'Return JSON {path, items, summary, `twinFlags`}'
 t2=$(run_merged_review "$(build_merged_returns absent)")
 au=$(printf '%s\n' "$t2" | sed -n 's/^RESULT //p')
 has    "MT a synthesis return without items is refused by its schema" "$au" 'the synthesis agent died'
@@ -1849,7 +1854,7 @@ has    "C a clean zero-blocker record carries --highs 0 --minors 0" "$(printf '%
 review_out 2 5 1 >/dev/null; rec BOUNDED >/dev/null; o=$(run_wf "$UNITS" "$(printf '{"spec-write":%s,"workflow":%s,"record":%s,"dispose":%s}' \
     "$SPEC_OK" "$_review_out" "$_rec" "$(build_dispose_units 5 4)")")
 p=$(printf '%s\n' "$o" | grep '^prompt:record:')
-has    "C two blockers: the first command ends at --blockers 2" "$p" "--blockers 2  Return"
+has    "C two blockers: the first command ends at --blockers 2" "$p" "--blockers 2  \`Return\`"
 has    "C ...and the retry appends --highs, --minors and --disposition" "$p" "run the SAME command once more with --highs 1 --minors 2 --disposition promote appended"
 has    "C ...triggered by a refusal naming any of the three" "$p" "REFUSES naming --disposition, --highs or --minors"
 
@@ -2726,7 +2731,10 @@ o=$(run_layout "$PK" scripts/$WFK --render)
 has "DGR10 no policy kit: --render refuses" "$o" "rc=2"
 has "DGR10 ...naming the reader it could not find" "$o" "no policy kit answers the agent limit"
 PN="$LAY/nonint"; build_layout "$PN" scripts/$WFK scripts/$UNK scripts/gotchas.py
-printf 'print("abc")\n' > "$PN/scripts/$POLICY_KIT/policy.py"
+# The stub answers `abc` to that one question. Every other one reaches the real reader, the memory-tree kit's own
+# among them, whose slug class the renderer asks for first (TOOL-dRedeemedHarness-6).
+{ printf 'import sys\nif sys.argv[1:3] == ["get", "runtime.agents-in-flight"]:\n    print("abc")\n    sys.exit(0)\n'
+  cat "$ROOT/$POLICY_KIT_DIR/policy.py"; } > "$PN/scripts/$POLICY_KIT/policy.py"
 o=$(run_layout "$PN" scripts/$WFK --render)
 has "DGR10 a reader answering a non-integer: --render refuses" "$o" "rc=2"
 has "DGR10 ...naming the answer" "$o" "answered 'abc' for runtime.agents-in-flight, not a positive integer"
@@ -2984,41 +2992,30 @@ check_layout "PV-AC6 the prefix-only half-fix:" "$HF" scripts/$WFK scripts/ scri
 UK="$ROOT/$KIT_REL/unattended"
 if [ -f "$UK/adopt-unattended.sh" ]; then
   # ---- RA6-1, RA6-2 (TOOL-dRenderedAnchor-6): A RENAMED KIT BEHIND A RECEIPT. govkit homes the
-  # ---- review-harness kit by its entry id, so the protocol and the Skill cited harnesses at the tool
-  # ---- root plus gov's home, which the install does not hold. One layout: the kit at `scripts/rh`,
-  # ---- the nine receipt rows a real install writes, one per file the protocol cites
-  # ---- (TOOL-dFairHearing-50 S9), each `source` under a neutral `g/` and this kit's own segment, and
-  # ---- its `tier2-review.js` deleted, which is the fresh install the parity script's second pass exists for, since the first derivation cannot see a render the same run
-  # ---- writes. Each document's absence count sits beside a positive count, and its check mode runs
-  # ---- after. RA6-1 reds with the parity script's `render_kit_cites` call taken out, and separately
-  # ---- with its second pass taken out; RA6-2 reds with the adopter's call taken out. RA6-1's render
+  # ---- review-harness kit by its entry id, so the protocol cited harnesses at the tool root plus gov's
+  # ---- home, which the install does not hold. One layout: the kit at `scripts/rh`, the runtime kit's two
+  # ---- files the Skill cites at `scripts/rt`, a receipt row for each file either document cites
+  # ---- (TOOL-dFairHearing-50 S9), each `source` under a neutral `g/` and its kit's own segment, and
+  # ---- `tier2-review.js` deleted: the fresh install the parity script's second pass exists for, since the
+  # ---- first derivation cannot see a render the same run writes. Each document's absence count sits beside
+  # ---- a positive count, and its check mode runs after. RA6-1 reds with the parity script's `render_kit_cites`
+  # ---- call taken out, and separately with its second pass taken out; RA6-2 reds with the adopter's call taken out. RA6-1's render
   # ---- keeps its output (TOOL-dRenderedAnchor-7 S6): the re-run line once and the exit passed back.
   # The three helpers below are extracted at their second instance, by the RA7 arms after RA6-2.
-  build_renamed() { # dir -> RA6's layout: the kit at scripts/rh behind ten receipt rows, its tier2-review.js deleted
+  build_renamed() { # dir -> RA6's layout: scripts/rh and scripts/rt behind twelve receipt rows, tier2-review.js deleted
     build_layout "$1" scripts/rh scripts/$UNK scripts/gotchas.py
     cp "$HERE/check-review-join.sh" "$HERE/check-review-join.js" "$HERE/spec-audit-optin.js" "$1/scripts/rh/"
+    mkdir -p "$1/scripts/rt"; cp "$ROOT/$RT_DIR/run.py" "$ROOT/$RT_DIR/next.py" "$1/scripts/rt/"
     rm -f "$1/scripts/rh/tier2-review.js"; mkdir -p "$1/.governance"
-    printf '{"files": [\n {"role": "rendered", "source": "g/%s/tier2-review.template.js", "path": "scripts/rh/tier2-review.js"},\n {"role": "rendered", "source": "g/%s/unattended-build.template.js", "path": "scripts/rh/unattended-build.js"},\n {"role": "engine", "source": "g/%s/unattended-unit.js", "path": "scripts/rh/unattended-unit.js"},\n {"role": "engine", "source": "g/%s/check-verifier-fanout.sh", "path": "scripts/rh/check-verifier-fanout.sh"},\n {"role": "engine", "source": "g/%s/check-verifier-fanout.js", "path": "scripts/rh/check-verifier-fanout.js"},\n {"role": "engine", "source": "g/%s/check-review-join.sh", "path": "scripts/rh/check-review-join.sh"},\n {"role": "engine", "source": "g/%s/check-review-join.js", "path": "scripts/rh/check-review-join.js"},\n {"role": "engine", "source": "g/%s/spec-audit-optin.js", "path": "scripts/rh/spec-audit-optin.js"},\n {"role": "engine", "source": "g/%s/lenses.toml", "path": "scripts/rh/lenses.toml"},\n {"role": "engine", "source": "g/%s/script-views.js", "path": "scripts/rh/script-views.js"}]}\n' \
-      "$WFK" "$WFK" "$WFK" "$WFK" "$WFK" "$WFK" "$WFK" "$WFK" "$WFK" "$WFK" > "$1/.governance/install.json"
+    printf '{"files": [\n {"role": "rendered", "source": "g/%s/tier2-review.template.js", "path": "scripts/rh/tier2-review.js"},\n {"role": "rendered", "source": "g/%s/unattended-build.template.js", "path": "scripts/rh/unattended-build.js"},\n {"role": "engine", "source": "g/%s/unattended-unit.js", "path": "scripts/rh/unattended-unit.js"},\n {"role": "engine", "source": "g/%s/check-verifier-fanout.sh", "path": "scripts/rh/check-verifier-fanout.sh"},\n {"role": "engine", "source": "g/%s/check-verifier-fanout.js", "path": "scripts/rh/check-verifier-fanout.js"},\n {"role": "engine", "source": "g/%s/check-review-join.sh", "path": "scripts/rh/check-review-join.sh"},\n {"role": "engine", "source": "g/%s/check-review-join.js", "path": "scripts/rh/check-review-join.js"},\n {"role": "engine", "source": "g/%s/spec-audit-optin.js", "path": "scripts/rh/spec-audit-optin.js"},\n {"role": "engine", "source": "g/%s/lenses.toml", "path": "scripts/rh/lenses.toml"},\n {"role": "engine", "source": "g/%s/script-views.js", "path": "scripts/rh/script-views.js"},\n {"role": "engine", "source": "g/%s/run.py", "path": "scripts/rt/run.py"},\n {"role": "engine", "source": "g/%s/next.py", "path": "scripts/rt/next.py"}]}\n' \
+      "$WFK" "$WFK" "$WFK" "$WFK" "$WFK" "$WFK" "$WFK" "$WFK" "$WFK" "$WFK" "$RTK" "$RTK" > "$1/.governance/install.json"
     ( cd "$1" && git add -A )
   }
-  seed_unattended_kit() { # dir -> the unattended kit copied into the layout, its conf, and a settings file wiring each fragment
+  seed_unattended_kit() { # dir -> the unattended kit copied into the layout, and its conf
     cp "$UK/adopt-unattended.sh" "$UK/unattended.sh" "$UK/lib-unattended.sh" "$UK/check-unattended.sh" \
-       "$UK"/*.template.md "$UK"/*.fragment.json "$UK"/*.js "$1/scripts/$UNK/"
+       "$UK"/*.template.md "$1/scripts/$UNK/"
     printf 'MEMORY_ROOT=memory\nLANDER="true"\nKEEPALIVE_CREATE="c"\nKEEPALIVE_DELETE="d"\nKEEPALIVE_INTERVAL="i"\nRESUME_SCHEDULE_CREATE="rc"\nRESUME_SCHEDULE_DELETE="rd"\n' \
       > "$1/.unattended.conf"
-    # `--check` grades every hook fragment the kit ships WIRED, so the layout's settings file carries one
-    # entry per fragment under its own event and matcher, each read off the fragment, never spelled.
-    mkdir -p "$1/.claude"; local _r6_sj="" _r6_re='"(event|matcher|marker)":[[:space:]]*"([^"]*)"' _fr _ev _ma _mk _ln
-    for _fr in "$UK"/*.fragment.json; do
-      _ev=""; _ma=""; _mk=""
-      while IFS= read -r _ln || [ -n "$_ln" ]; do
-        [[ $_ln =~ $_r6_re ]] || continue
-        case ${BASH_REMATCH[1]} in event) _ev=${BASH_REMATCH[2]} ;; matcher) _ma=${BASH_REMATCH[2]} ;; *) _mk=${BASH_REMATCH[2]} ;; esac
-      done < "$_fr"
-      _r6_sj="${_r6_sj:+$_r6_sj,}\"$_ev\":[{\"matcher\":\"$_ma\",\"hooks\":[{\"type\":\"command\",\"command\":\"node scripts/$UNK/$_mk\"}]}]"
-    done
-    printf '{"hooks":{%s}}\n' "$_r6_sj" > "$1/.claude/settings.json"
   }
   write_python_stubs() { # dir · always|repass -> python3, python and py there, each exiting 9009; under
     # `repass` only inside the parity script's re-run, and otherwise exec this suite's own python
@@ -3047,9 +3044,9 @@ if [ -f "$UK/adopt-unattended.sh" ]; then
   seed_unattended_kit "$R6"
   ( cd "$R6" && git add -A && bash scripts/$UNK/adopt-unattended.sh >/dev/null 2>&1 )
   S6="$R6/.claude/skills/unattended/SKILL.md"
-  same "RA6-2 the unattended Skill in that layout names its unattended-build.js" "$(grep -cF 'scripts/rh/unattended-build.js' "$S6")" 1
-  same "RA6-2 ...and its unattended-unit.js" "$(grep -cF 'scripts/rh/unattended-unit.js' "$S6")" 1
-  same "RA6-2 ...and the tool root plus gov's home for them nowhere" "$(grep -cF "scripts/$WFK/" "$S6")" 0
+  same "RA6-2 the unattended Skill in that layout names the runtime kit's run.py" "$(grep -cF 'scripts/rt/run.py' "$S6")" 1
+  same "RA6-2 ...and its next.py" "$(grep -cF 'scripts/rt/next.py' "$S6")" 1
+  same "RA6-2 ...and the tool root plus gov's home for them nowhere" "$(grep -cF "scripts/$RTK/" "$S6")" 0
   o=$( (cd "$R6" && GOV_SETTINGS_JSON= bash scripts/$UNK/adopt-unattended.sh --check 2>&1; echo "rc=$?") )
   has "RA6-2 ...and the adopter's --check reads that Skill in sync, at exit 0" "$o" "rc=0"
   # ---- RA7-1 to RA7-4 (TOOL-dRenderedAnchor-7): THE RE-RUN'S EXIT, ITS SUPPRESSION, THE CITATION
@@ -3073,12 +3070,12 @@ if [ -f "$UK/adopt-unattended.sh" ]; then
   o=$( (cd "$R72" && export PROTOCOL_PARITY_REPASS= && bash scripts/rh/check-protocol-parity.test.sh --render 2>&1; echo "rc=$?") )
   same "RA7-2 an inherited empty PROTOCOL_PARITY_REPASS still re-runs, once" "$(grep -c 'rendering once more' <<<"$o")" 1
   same "RA7-2 ...at exit 0" "${o##*$'\n'}" "rc=0"
-  # RA7-3: the receipt's two rows place the protocol's line-92 citation and the Skill's line-125 one
+  # RA7-3: the receipt's two rows place a citation of the protocol and one of the Skill
   # under `q r/`, a directory holding a space, and each file is there, so the resolver admits both.
   R73="$LAY/renamed-unsafe"; build_renamed "$R73"
-  mkdir -p "$R73/q r"; cp "$HERE/check-verifier-fanout.sh" "$HERE/unattended-unit.js" "$R73/q r/"
-  printf '{"files": [\n {"role": "engine", "source": "g/%s/check-verifier-fanout.sh", "path": "q r/check-verifier-fanout.sh"},\n {"role": "engine", "source": "g/%s/unattended-unit.js", "path": "q r/unattended-unit.js"}]}\n' \
-    "$WFK" "$WFK" > "$R73/.governance/install.json"
+  mkdir -p "$R73/q r"; cp "$HERE/check-verifier-fanout.sh" "$ROOT/$RT_DIR/run.py" "$R73/q r/"
+  printf '{"files": [\n {"role": "engine", "source": "g/%s/check-verifier-fanout.sh", "path": "q r/check-verifier-fanout.sh"},\n {"role": "engine", "source": "g/%s/run.py", "path": "q r/run.py"}]}\n' \
+    "$WFK" "$RTK" > "$R73/.governance/install.json"
   seed_unattended_kit "$R73"; ( cd "$R73" && git add -A )
   o=$(run_layout "$R73" scripts/rh --render)
   has "RA7-3 a receipt path holding a space: the parity script refuses its citation by name" "$o" "protocol-parity: the citation {{TOOL_ROOT}}$WFK/check-verifier-fanout.sh resolves to 'q r/check-verifier-fanout.sh'"
@@ -3086,7 +3083,7 @@ if [ -f "$UK/adopt-unattended.sh" ]; then
   ra7_w=absent; [ -e "$R73/memory/guides/REVIEW-PROTOCOL.md" ] && ra7_w=written
   same "RA7-3 ...and writes no protocol" "$ra7_w" absent
   o=$( (cd "$R73" && bash scripts/$UNK/adopt-unattended.sh 2>&1; echo "rc=$?") )
-  has "RA7-3 the adopter refuses the Skill's citation by name" "$o" "unattended: the citation {{TOOL_ROOT}}$WFK/unattended-unit.js resolves to 'q r/unattended-unit.js'"
+  has "RA7-3 the adopter refuses the Skill's citation by name" "$o" "unattended: the citation {{TOOL_ROOT}}$RTK/run.py resolves to 'q r/run.py'"
   same "RA7-3 ...at exit 2" "${o##*$'\n'}" "rc=2"
   ra7_w=absent; [ -e "$R73/.claude/skills/unattended/SKILL.md" ] && ra7_w=written
   same "RA7-3 ...and writes no Skill" "$ra7_w" absent
@@ -3849,29 +3846,67 @@ has    "DBR90 AC5 ...and takes the dead-agent path" "$(printf '%s\n' "$o" | grep
 o=$(run_wf "${EL5_NOSUBJ/'"slug":"tBFix",'/'"slug":"tBFix","retries":2,'}" "$(build_el5_res '{"__seq":[null,{"subjects":[{"path":"s2","blob":"'"$B40"'","tree":"'"$B40"'","rev":1}]}]}')")
 same   "DBR90 AC4 the subject resolver, which reads, is spawned again" "$(printf '%s\n' "$o" | grep -c '^agent:subjects$')" "2"
 has    "DBR90 AC4 ...and the retries line names it" "$o" "log:retries: 2 — the subject resolver"
-# S5 - THE STATIC CHECK, over the template on stdin and the stages declared as arguments. Each re-run
-# call's text, up to its label, is graded for a write, and the stages found are compared with the declared
-# set both ways, so a source holding no call reds rather than reading clean. IT GRADES TEXT: a prompt that
-# orders a write in other words passes the word list, which is why a newly wrapped stage reds by name too.
+# S5 - THE STATIC CHECK, over the template on stdin and the stages declared as arguments. It takes the text of each
+# re-run call alone, names its stage, through the constant's declaration where the label is a kept one, and grades
+# for a write that text, a constant prompt's declaration and slots, and every `harness.` unit those name, read from
+# the PROMPTS region (TOOL-dRedeemedHarness-6). The stages found are compared with the declared set both ways, so a
+# source holding no call reds rather than reading clean. IT GRADES TEXT: a write ordered in other words passes the
+# word list, and so does one in a value it does not follow, a slot constant's own constants or an inline prompt's
+# slot constants, which is why a newly wrapped stage reds by name too.
 DBR90_JS='
   const declared = process.argv.slice(1)
-  const pieces = require("fs").readFileSync(0, "utf8").split("await runWithRetries(").slice(1)
-  const words = [["DRIVER", /\bDRIVER\b/], ["commitBlock", /\bcommitBlock\b/],
+  const src = require("fs").readFileSync(0, "utf8")
+  const OPEN = "await runWithRetries("
+  // the text from `at`, just past an opening parenthesis, to the one that closes it; quotes and comments are skipped
+  const readCall = (at) => {
+    let depth = 1, quote = "", i = at
+    for (; i < src.length && depth; i++) {
+      const c = src[i]
+      if (quote) { if (c === "\\") i++; else if (c === quote) quote = "" }
+      else if (c === "/" && src[i + 1] === "/") while (i + 1 < src.length && src[i + 1] !== "\n") i++
+      else if ("\x27\"`".includes(c)) quote = c
+      else if ("([{".includes(c)) depth++
+      else if (")]}".includes(c)) depth--
+    }
+    return src.slice(at, i)
+  }
+  // the declaration of a constant, up to the next statement at its own indent, or "" for a name none declares
+  const readConst = (name) => {
+    const m = new RegExp("^( *)const " + name + " = ", "m").exec(src)
+    if (!m) return ""
+    const rest = src.slice(m.index + m[0].length)
+    const end = rest.search(new RegExp("\\n" + m[1] + "(?![ })\\]])"))
+    return end < 0 ? rest : rest.slice(0, end)
+  }
+  const readUnit = (id) => {
+    const m = new RegExp("\"" + id.replace(/\./g, "\\.") + "\": \\{\\s*\"text\": (\"(?:[^\"\\\\]|\\\\.)*\")").exec(src)
+    return m ? JSON.parse(m[1]) : ""
+  }
+  const words = [["DRIVER", /\bDRIVER\b|\{driver\}/], ["commitBlock", /\bcommitBlock\b/],
     ["git write", /\bgit (?:add|commit|push|merge)(?![\w-])/], ["--write", /--write(?![\w-])/]]
-  const found = pieces.map((p) => {
-    const at = p.indexOf("renderAgentLabel(")
-    const label = at < 0 ? null : /^renderAgentLabel\(([^)]*)\)/.exec(p.slice(at))
+  const found = []
+  for (let at = src.indexOf(OPEN); at >= 0; at = src.indexOf(OPEN, at + 1)) {
+    const call = readCall(at + OPEN.length)
+    const kept = /renderKeptLabel\((\w+)/.exec(call)
+    const label = /renderAgentLabel\(([^)]*)\)/.exec(kept ? readConst(kept[1]) : call)
     const stage = label ? (label[1].match(/\x27[^\x27]*\x27/g) || ["unlabelled"]).pop().split("\x27").join("") : "unlabelled"
-    for (const [name, re] of words) if (re.test(at < 0 ? p : p.slice(0, at))) console.log(stage + " is re-run and names " + name)
-    return stage
-  })
+    const lines = [call], prompt = /^\s*(\w+),/.exec(call)
+    if (prompt) {
+      lines.push(readConst(prompt[1]))
+      for (const m of lines[1].matchAll(/: (\w+)(?=[,\s}])/g)) if (m[1] !== "GROUND") lines.push(readConst(m[1]))
+    }
+    for (const m of lines.join("\n").matchAll(/\x27(harness\.[\w.-]+)\x27/g)) lines.push(readUnit(m[1]))
+    for (const [name, re] of words) if (re.test(lines.join("\n"))) console.log(stage + " is re-run and names " + name)
+    found.push(stage)
+  }
   for (const s of found) if (!declared.includes(s)) console.log(s + " is re-run and not declared")
   for (const s of declared) if (!found.includes(s)) console.log(s + " is declared and not re-run")
 '
 same   "DBR90 AC4 the build template re-runs its declared reading stage alone" "$(node -e "$DBR90_JS" subjects < "$HERE/unattended-build.template.js" 2>&1)" ""
 same   "DBR90 AC4 ...and the review template its three" "$(node -e "$DBR90_JS" resume:checklist resume:probe synth < "$HERE/tier2-review.template.js" 2>&1)" ""
-same   "DBR90 AC4 a record wrapped again is named" "$(sed 's/: await agent($/: await runWithRetries(/' "$HERE/unattended-build.template.js" | node -e "$DBR90_JS" subjects 2>&1)" "record is re-run and names DRIVER
+same   "DBR90 AC4 a record wrapped again is named" "$(sed '/keptRecord !== undefined/s/: await agent($/: await runWithRetries(/' "$HERE/unattended-build.template.js" | node -e "$DBR90_JS" subjects 2>&1)" "record is re-run and names DRIVER
 record is re-run and not declared"
+same   "DBR90 AC4 a write ordered in a re-run stage's prompt unit is named" "$(sed '/"harness.unattended-build.subjects-rest": {/,/"text":/s/"text": "/&git commit /' "$HERE/unattended-build.template.js" | node -e "$DBR90_JS" subjects 2>&1)" "subjects is re-run and names git write"
 same   "DBR90 AC4 an unwrapped resolver is named missing" "$(sed 's/const res = await runWithRetries(/const res = await agent(/' "$HERE/unattended-build.template.js" | node -e "$DBR90_JS" subjects 2>&1)" "subjects is declared and not re-run"
 same   "DBR90 AC4 a source holding no call is not clean" "$(node -e "$DBR90_JS" subjects < "$C" 2>&1)" "subjects is declared and not re-run"
 same   "DBR90 AC4 the unit harness holds no re-run" "$(grep -cE 'runWithRetries|gov:sequential-agents' "$C")" "0"
@@ -4403,7 +4438,7 @@ DL32_HIGHS="${UNITS/\"specAudit\"/\"specTarget\":\"highs\",\"specAudit\"}"
 review_out 0 1 1 >/dev/null; rec CONVERGING >/dev/null
 o=$(run_wf "$DL32_HIGHS" "$(printf '{"spec-write":%s,"workflow":%s,"record":%s,"dispose":%s}' "$SPEC_C" "$_review_out" "$_rec" "$DISPOSE_OK")")
 p=$(printf '%s\n' "$o" | grep '^prompt:record:')
-has    "DL32 AC8 a highs target records the zero-blocker round" "$p" "--review tBFix --round-highs 1 --round-minors 0 --subject tBFix-spec-set-r1 --verdict \"CLEAN\" --blockers 0  Return"
+has    "DL32 AC8 a highs target records the zero-blocker round" "$p" "--review tBFix --round-highs 1 --round-minors 0 --subject tBFix-spec-set-r1 --verdict \"CLEAN\" --blockers 0  \`Return\`"
 hasnt_ "DL32 AC8 ...bare, with no exit counts" "$p" "--blockers 0 --highs"
 has    "DL32 AC8 ...and returns the driver's CONVERGING" "$o" "log:audit round 1: CONVERGING"
 hasnt_ "DL32 AC8 ...with no disposal before the record" "$(printf '%s\n' "$o" | grep '^agent:')" "agent:dispose"
@@ -4824,7 +4859,11 @@ check_refused_lu2 "$(build_args_lu2 '"commitSpecs":false,"specAudit":"2026-09-20
 # RAISED 1146 -> 1155 by TOOL-dFurnishedOrders-30: its 9 `FO30` rows. Counted by reading, not measured by a run: the
 # pass that wrote it runs no suite.
 # JOINED at 1275 when the two builds met: each side's own increments over the shared base.
-FLOOR_ASSERTIONS=1275
+
+# RAISED 1155 -> 1156 by TOOL-dRedeemedHarness-6: its one `DBR90 AC4` row, a write ordered in a prompt unit. Counted
+# by reading, not measured by a run: the pass that wrote it runs no suite.
+# JOINED at 1276 when dRedeemedHarness merged main: 1275 and that build's 1 over the shared 1155.
+FLOOR_ASSERTIONS=1276
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

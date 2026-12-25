@@ -338,6 +338,7 @@ here would be a kit path the `install-prefix` ban reds on, with no waiver to tak
    memory/LIVE.md merge=ours
    memory/ledger/*.md merge=ours
    memory/gotchas/INDEX.md merge=ours
+   memory/project/routed-debt.txt merge=ours
    ```
    ```bash
    git config merge.ours.driver true

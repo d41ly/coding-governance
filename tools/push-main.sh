@@ -119,7 +119,7 @@
 # The no-argument invocation keeps BASE's codes, its own exit 2 included, and adds the 6.
 set -u
 # The lander's version, read by its descriptor's `version_from` (TOOL-dWellOiledMachine-10 S14).
-PUSH_MAIN_VERSION=1.6   # gov:kit push-main@1.6 — the deployer's read
+PUSH_MAIN_VERSION=1.8   # gov:kit push-main@1.8 — the deployer's read
 
 # ---- ARGUMENTS, parsed before the first git call ------------------------------------------------
 # BASE accepted no arguments and IGNORED any it was given, so a mistyped `--land` ran the attended
@@ -1061,7 +1061,7 @@ add_feed_event() {   # ref · commit, or empty for a deletion -> 0 always, the e
   if [ -z "$c" ]; then
     c=0000000000000000000000000000000000000000
   else
-    r=$(git rev-parse "$c^{commit}" "$c^{tree}" 2>/dev/null) || r=""
+    r=$(git -c core.useReplaceRefs=false rev-parse "$c^{commit}" "$c^{tree}" 2>/dev/null) || r=""
     r=${r//$'\r'/}; c=${r%%$'\n'*}; t=${r#*$'\n'}
     [ "${#c}:${#t}" = 40:40 ] || c=""
     case "$c$t" in *[!0-9a-f]*|"") printf 'feed: NOTE - %s names no commit this clone holds, so the write is not in the feed\n' "$ref" >&2; return 0 ;; esac
@@ -1104,7 +1104,7 @@ derive_record_events() { # ref · tip · [from] -> `ref TAB record TAB blob TAB 
   root=$(read_record_root) || return 2
   top=$(git rev-parse --show-toplevel 2>/dev/null) || return 1
   top=${top%$'\r'}
-  out=$(git -C "$top" -c core.quotePath=false log --reverse --topo-order --no-merges --no-renames --raw --no-abbrev \
+  out=$(git -c core.useReplaceRefs=false -C "$top" -c core.quotePath=false log --reverse --topo-order --no-merges --no-renames --raw --no-abbrev \
     --root --no-color --format=%H "${3:+$3..}$2" -- "$root/" 2>/dev/null) || return 1
   [ -n "$out" ] || return 0
   printf '%s\n' "$out" | awk -v ref="$1" '
@@ -1136,7 +1136,7 @@ add_record_events() { # ref · tip -> 0 always; the record events of every commi
   d=${GOVFEED_DIR%$'\r'}
   [ -n "$d" ] || { printf 'feed: NOTE - no git common dir resolves here, so the record events of %s are not in the feed\n' "$ref" >&2; return 0; }
   r=$(read_record_root) || { printf 'feed: NOTE - MEMORY_ROOT %s is no plain relative path, so no record event of %s was appended\n' "$r" "$ref" >&2; return 0; }
-  c=$(git rev-parse --verify -q "${2:-}^{commit}" 2>/dev/null) || c=""
+  c=$(git -c core.useReplaceRefs=false rev-parse --verify -q "${2:-}^{commit}" 2>/dev/null) || c=""
   c=${c%$'\r'}
   case "$c" in *[!0-9a-f]*) c="" ;; esac
   [ "${#c}" = 40 ] || { printf 'feed: NOTE - %s names no commit this clone holds, so no record event of %s was appended\n' "${2:-}" "$ref" >&2; return 0; }
@@ -1162,7 +1162,7 @@ derive_feed_events() { # cache prefix · [feed file] -> `ref TAB kind TAB blob T
       print $2, g, (g in newest ? newest[g] : "-") }')
   [ -n "$rows" ] || return 0
   printf '%s\n' "$rows" | while read -r t g s; do
-    git log --first-parent --format='%H %T %an' "$t" 2>/dev/null | awk -v ref="$g" -v stop="$s" '
+    git -c core.useReplaceRefs=false log --first-parent --format='%H %T %an' "$t" 2>/dev/null | awk -v ref="$g" -v stop="$s" '
       { sub(/\r$/, "") }
       $1 == stop { exit }
       { a = $0; sub(/^[^ ]+ [^ ]+ /, "", a); n++; h[n] = $1; tr[n] = $2; if (a != "gov-claim") exit }
@@ -2297,7 +2297,9 @@ run_regen() {  # -> 0 regenerated or announced-skipped · 1 a write failed or th
     return 0
   fi
   py=${got%%$'\t'*} dir=${got#*$'\t'}
-  out=$("$py" "$top/$dir/regen.py" --write 2>&1); rc=$?
+  # The remote is handed on: `--prepare` runs this with HEAD detached, where a generator that asks for it again has
+  # no branch to read it from and, of two remotes, can choose none (TOOL-aLapsedWaiver-2).
+  out=$(GOV_REMOTE=$remote "$py" "$top/$dir/regen.py" --write 2>&1); rc=$?
   if [ "$rc" -eq 0 ]; then
     printf '%s\n' "$out" | grep -v -e ' · moved: none$' || true
     return 0
@@ -2652,7 +2654,7 @@ cmd_prepare() {  # -> 0 prepared (or already was) · 1 refused · 3 nothing coul
 # walk and regenerate into the merge, and move the branch to it: `--prepare`'s merge path, which
 # `--land` takes too under `build-tip` (F4).
 write_prepared_merge() {  # -> 0 prepared (or already was) · 1 refused
-  local branch=$1 R=$2 oldb t msg gfsnap
+  local branch=$1 R=$2 oldb t msg gfsnap said unmerged
   oldb=$(git rev-parse --verify HEAD)
   # IDEMPOTENT. A branch whose tip is already a merge onto this very tip is already prepared, and
   # preparing it again would stack a second merge that `--land` then refuses.
@@ -2668,11 +2670,21 @@ write_prepared_merge() {  # -> 0 prepared (or already was) · 1 refused
   fi
   msg="merge: $SLUG — land onto $remote/$def at ${R:0:8}"
   [ -z "$GOV_TRAILERS" ] || msg="$msg"$'\n\n'"$GOV_TRAILERS"
-  if ! git merge --no-ff "$oldb" -m "$msg" >/dev/null 2>&1; then
+  # GOV_REMOTE for the commit-msg hook, which asks what has landed with HEAD detached, as `run_regen` does.
+  if ! said=$(GOV_REMOTE=$remote git merge --no-ff "$oldb" -m "$msg" 2>&1); then
+    # READ BEFORE THE ABORT, which clears it: a merge with no unmerged path was refused by git or by a hook,
+    # and reconciling would not help its author (TOOL-aLapsedWaiver-2 S11).
+    unmerged=$(git ls-files -u 2>/dev/null) || unmerged=""
     git merge --abort >/dev/null 2>&1 || true
     git checkout "$branch" >/dev/null 2>&1 || true
-    echo "push-main: merging '$branch' onto $remote/$def at ${R:0:8} CONFLICTS. Nothing was changed: '$branch' is still ${oldb:0:8} and is checked out." >&2
-    echo "  Reconcile on the branch first — 'git merge $remote/$def' on '$branch', resolve, commit — then run --prepare again." >&2
+    if [ -n "$unmerged" ]; then
+      echo "push-main: merging '$branch' onto $remote/$def at ${R:0:8} CONFLICTS. Nothing was changed: '$branch' is still ${oldb:0:8} and is checked out." >&2
+      echo "  Reconcile on the branch first — 'git merge $remote/$def' on '$branch', resolve, commit — then run --prepare again." >&2
+    else
+      printf '%s\n' "$said" >&2
+      echo "push-main: the merge of '$branch' onto $remote/$def at ${R:0:8} was REFUSED, and not by a conflict: git or a hook said why above. Nothing was changed: '$branch' is still ${oldb:0:8} and is checked out." >&2
+      echo "  Repair what is named there on '$branch', then run --prepare again." >&2
+    fi
     return 1
   fi
   t=$(git rev-parse --verify HEAD)

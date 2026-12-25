@@ -47,7 +47,6 @@
 .memory-tree.conf	RECALL_FLOOR	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .memory-tree.conf	REFUSAL_CEILINGS	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .memory-tree.conf	ROTATION_MODE	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-.memory-tree.conf	ROUTED_COMMIT_WAIVED	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .memory-tree.conf	ROUTED_PATHS	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .memory-tree.conf	TOMBSTONE_ROOTS	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .memory-tree.conf	UNIVERSAL_BUDGET	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded

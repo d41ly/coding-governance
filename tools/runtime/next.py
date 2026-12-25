@@ -159,11 +159,11 @@ def run_check_commands(mode):
     p = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, encoding="utf-8",
                        errors="replace", timeout=60)
     top = pathlib.Path(p.stdout.strip()) if p.returncode == 0 and p.stdout.strip() else None
-    kit_rel = os.path.relpath(HERE, top) if top else os.pardir
-    if top is None or kit_rel.split(os.sep)[0] == os.pardir:
+    kit_rel = launch.derive_rel_path(HERE, top) if top else os.pardir
+    if os.path.isabs(kit_rel) or kit_rel.split("/")[0] == os.pardir:
         print("%s: refused · this kit sits in no repository at the working directory" % SAY, file=sys.stderr)
         return 2
-    rows, terminal, laggards = derive_laggards(top, pathlib.Path(kit_rel).as_posix())
+    rows, terminal, laggards = derive_laggards(top, kit_rel)
     derived = "".join("%s\t1\n" % n for n in laggards)
     if mode == "--derive":
         sys.stdout.write(derived)

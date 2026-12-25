@@ -326,7 +326,8 @@ fi
 # PLAY-dOrderedCharter-51's two plants: worktrees whose extractor bytes differ, three of them since
 # PLAY-dOrderedCharter-55, keep their rows apart,
 # re-parse nothing on a second alternating round, and `--gc` collects the pruned one's version; a worktree
-# is never served another version's rows of a tree already built. Then PLAY-dOrderedCharter-55's four: a
+# is never served another version's rows of a tree already built. Then TOOL-dBridgedDrive-1's: what a kit outside the
+# repository builds first is served to no kit inside it. Then PLAY-dOrderedCharter-55's four: a
 # helper's edit re-runs the extractor importing it, a schema rebuild completes in place under a held
 # reader, a removed extractor's stored rows are never served, and a worktree read under a second spelling
 # of its path keeps its dirty rows while a pruned one's leave. The rows after them are
@@ -412,6 +413,7 @@ schema|0|tag-index — rebuilt: schema 0 to
 two-versions|0|round 2 parsed 0 and 0 and 0 blobs; 3 versions of fixture_tags:extract_declared held side by side|DIFFER
 two-versions|0|--gc left 0 rows of its version; the live dump unchanged
 served-across|0|served 0 rows of one's version, and one serves 1
+outside-kit|0|each kit served its own build|FAILED
 helper-edit|0|after the helper edit fixture_tags:extract_declared re-ran over 2 blobs, 0 skipped as fresh
 held-open|0|the rebuild completed under a held reader|DIFFER
 held-open|0|the file is index-s

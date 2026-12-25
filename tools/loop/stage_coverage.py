@@ -31,7 +31,6 @@ kit, Skill, guide or gotcha class, or FOUNDATION.md's fence.
 """
 import argparse
 import json
-import os
 import pathlib
 import sys
 
@@ -39,7 +38,7 @@ sys.dont_write_bytecode = True
 KIT = pathlib.Path(__file__).absolute().parent
 if str(KIT) not in sys.path:
     sys.path.insert(0, str(KIT))
-from loop_lib import (LoopError, check_loop, check_witness_classes, read_definition,  # noqa: E402
+from loop_lib import (LoopError, check_loop, check_witness_classes, derive_rel_path, read_definition,  # noqa: E402
                       read_memory_tree, read_role_defaults, resolve_kit_dir, run_selftest_cases)
 
 SAY = "stage-coverage"
@@ -85,7 +84,7 @@ def read_stage_parts():
     except (OSError, map_lib.MapError, roles_lib.RolesError) as e:
         raise ValueError(str(e))
     data, where = read_definition(KIT)
-    prefix = pathlib.Path(os.path.relpath(KIT.parent, root)).as_posix()
+    prefix = derive_rel_path(KIT.parent, root)
     return {"dossier": {d.feature: list(d.stage) if d.stage is not None else None for d in tree.dossiers},
             "leg": {r.get("name"): r.get("stage") for r in legs},
             "hook": list(inventories.get("git-hooks", [])) + list(inventories.get("harness-hooks", [])),

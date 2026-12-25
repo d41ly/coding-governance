@@ -49,5 +49,6 @@ child in the background and `wait` on it so the trap is not delayed:
 ## Gate
 
 Gated by `tools/unattended/runlog-writer.test.sh`, arm AC3: TERM sent while `--close` waits on a 20 s
-stub must end the driver while the stub is still alive. The arm was staged RED by adding
-`trap 'exit 143' TERM` to the driver.
+stub must end the driver while the stub is still alive. The stub is that close's merge bar, and a
+close starts no bar while another item is unmet, so the arm first writes the record
+`build_closable_run` gives it. The arm was staged RED by adding `trap 'exit 143' TERM` to the driver.

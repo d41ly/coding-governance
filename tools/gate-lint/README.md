@@ -18,9 +18,9 @@ implicit.
 
 Every leg above carries `pack = "portability"`, and each scan an `enforces` naming the rule of the
 portable practice it grades, `practice.portable.<rule>` (TOOL-dWitnessedBar-24): a pack is a row
-value, so the scanners stay in this kit. The two selftests carry the pack and no rule. Two more pack legs are the home repository's own and do not ship: the interpreter floor's
-census and the bare-shell-name query, whose subjects are that repository's floor declaration and
-its resolver blocks. Each scan's adopter argv passes no registry, so a first run grades against an
+value, so the scanners stay in this kit. The two selftests carry the pack and no rule. Three more pack legs are the home repository's own and
+do not ship: the interpreter floor's census, the bare-shell-name query and the relative-path census, whose
+subjects are that repository's floor declaration, its resolver blocks and its two-drive path block. Each scan's adopter argv passes no registry, so a first run grades against an
 empty declaration and lists every site the tree carries; the ledger factory's `test.seed` seeds the
 adopter's population at the update, and under `retrofit.unseeded: unarmed` a failed seed reads
 unarmed rather than red.
@@ -29,7 +29,7 @@ unarmed rather than red.
 |---|---|---|
 | line endings | `portability (execution-sensitive files are LF by class)` | none |
 | encoding | the three `encoding posture` legs | `encoding-posture-sites`, `encoding-stdout-sites`, `encoding-js-sites` |
-| paths | the location-probe and backslashed-path legs | `location-probe-waivers`, `path-literal-sites` |
+| paths | the location-probe and backslashed-path legs, and the home repository's `portability (a relative path across drives)` | `location-probe-waivers`, `path-literal-sites`; the relative-path census has none, each call it admits carrying its reason on its line |
 | temp files | `shell hygiene (a fixed-name temp renamed into place)` | `temp-name-sites` |
 | quoting | `shell hygiene (a quoting hazard)` | `quoting-sites` |
 | launch | the loop-fed and fork-spent legs | `substitution-fed-loops`, `spawn-idiom-sites` |

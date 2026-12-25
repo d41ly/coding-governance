@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-25T11:42:07+02:00 @ 1d0a39f00d1e1ecefeb4e9bfc77fea4e026f50e6
+last-audit: 2026-12-25T23:34:00+02:00 @ 5984e0cc03e3f45e8bb7ba9ea521ab2bf0a2538b
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: 8acddf37a693f4b590aa936a528f98396d4ced6f
+last-body-change: 5984e0cc03e3f45e8bb7ba9ea521ab2bf0a2538b
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -75,7 +75,7 @@ bash tools/run-gates/run-selftests.sh --serial  # the HELD population, only on t
 bash tools/unattended/run-unattended-gates.sh --pooled   # the verdict tools/unattended/ work owes, run only on the owner's typed opt-in and else named OWED: pooled PARITY against tools/run-gates/selftest-pooled-evidence.txt, or `--selftests --serial --attribute <BASE>` reading `verdict clean`. TOOL-dDerivedDocket-1
 python tools/memory-tree/gotchas.py --for-diff <base>..<head>   # bug-class checklist + by-design block for THIS diff; the review harness acquires it on the diff kind
 python tools/drift-audit/drift_report.py   # ~seconds, no agents: do this repo's own RECORDS still match reality?
-python tools/govkit/govkit.py epoch --base <base>   # a kit whose shipped bytes moved since <base> and whose version did not: run after a commit that touches a kit. TOOL-aRepatriatedFork-15
+python tools/govkit/govkit.py epoch --base <base>   # a kit whose shipped or delegate bytes moved since <base> and whose version did not: run after a commit that touches a kit. TOOL-aRepatriatedFork-15
 python3 tools/gate-lint/encoding_posture.py memory/project/encoding-posture-sites.txt . tools skills ":!memory"   # text IO that names no encoding; the registry may fall and never rise. TOOL-aRepatriatedFork-3
 ```
 
@@ -145,10 +145,6 @@ correction> · prune when <condition>`. Starts empty; prune per-entry, never del
   once its owner build has landed, so a reader spelled in a form the scan does not know reds main after the landing
   and never the build; pass the key as a literal, or as a constant of the same file, in the call that reads it
   (TOOL-dFurnishedOrders-73) · prune when the arm grades an unlanded owner's keys.
-- 2026-12-24 · `ROUTED_COMMIT_WAIVED` as the way past a red-fix commit over the lane's limits · the pushed range reads
-  no waiver, so such a commit blocks the push of every commit after it; run `routed_commits.py --red-fix-limits HEAD`
-  before the next commit, `.claude/roles.json` and the rendered role files being guarded (TOOL-dFurnishedOrders-73) ·
-  prune when the commit hook grades the limits.
 
 
 ### Environment traps worth front-loading
@@ -189,6 +185,9 @@ probe under a hook's `GIT_DIR`; a leg bans it now). The 2026-09-14 eviction is `
   across repos. `both expired ... unproven either way` means contention, and now SKIPS that arm
   loudly rather than redding — re-run quiet before believing a latency claim.
   `TOOL-aPacedTurnstile-2`.
+- Landings take turns: `push-main.sh` holds one ticket on the remote (`--release --slug <slug>` drops yours).
+  Never wait for it inside `run-gates.sh --hold`: that holds the machine's one bar slot, which the
+  ticket's holder needs, so neither finishes (seen 2026-12-25). `TOOL-aQueuedLanding-1`.
 - The pre-commit hook renders a stale codebase map or build index, in every commit form, only where
   `memory.staged-render` reads `on` at the landed revision, so a branch never arms its own switch:
   there, run the generator's `--write` and stage it by hand (`help/commit-render.md`).

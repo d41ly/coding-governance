@@ -521,17 +521,51 @@ def test_remedy_paths_are_real(tmp: Path):
     again = run(f"{PFX}{KIT_NAME}/gen_map.py", "--check")
     assert again.returncode == 0, f"the printed remedy did not fix the staleness: {again.stdout}"
 
-    # TOOL-dLinkedLibrary-25 S1/AC2: the map README is an artifact. A copy carrying an old kit
-    # spelling reads STALE naming the README, and --write restores the render byte for byte.
+    # TOOL-dLinkedLibrary-52 S38, held in two halves (TOOL-dMendedShelf-6 S2): the map README is an
+    # artifact only while it holds a render the kit wrote. AUTHORED: a copy edited to an old kit
+    # spelling is a render of nothing, so --check names it authored and --write leaves it byte for byte.
     readme_path = repo / "memory" / "map" / "README.md"
     good = readme_path.read_bytes()
     kit_dir = f"{PFX}{KIT_NAME}/"
     old_dir = KIT_NAME + "/" if PFX else "old/" + KIT_NAME + "/"
     assert f"`{kit_dir}" in good.decode("utf-8"), "the fixture README names no kit path to turn back"
-    readme_path.write_bytes(good.replace(f"`{kit_dir}".encode(), f"`{old_dir}".encode(), 1))
+    edited = good.replace(f"`{kit_dir}".encode(), f"`{old_dir}".encode(), 1)
+    readme_path.write_bytes(edited)
     got = run(f"{PFX}{KIT_NAME}/gen_map.py", "--check")
-    assert got.returncode == 1 and "STALE:" in got.stdout and "README.md" in got.stdout, (
-        f"--check did not read the old-spelled map README as stale: rc={got.returncode} {got.stdout}")
+    assert got.returncode == 0 and "README.md is authored — not rendered" in got.stdout, (
+        f"--check did not read the old-spelled map README as authored: rc={got.returncode} {got.stdout}")
+    assert not [ln for ln in got.stdout.splitlines() if ln.startswith("STALE:")], (
+        f"--check read the authored map README as stale: {got.stdout}")
+    fixed = run(f"{PFX}{KIT_NAME}/gen_map.py", "--write")
+    assert fixed.returncode == 0, fixed.stdout + fixed.stderr
+    assert readme_path.read_bytes() == edited, "--write overwrote the authored map README"
+
+    # PAST RENDER: the fixture's history holds a `_README` with one extra line, the README is rendered
+    # from it, and the shipped generator is committed over it. That README is a past render, so
+    # --check names it STALE and --write restores today's render byte for byte.
+    readme_path.write_bytes(good)
+    gen = kit / "gen_map.py"
+    shipped = gen.read_bytes()
+    head = '_README = """# {map_root} — the self-verifying codebase map'.encode("utf-8")
+    assert shipped.count(head) == 1, "the fixture's gen_map.py holds no `_README` heading to extend"
+    gen.write_bytes(shipped.replace(head, head + b"\nA line only a past render of this README carried.", 1))
+
+    def write_commit(msg: str) -> None:
+        for a in (("add", "--", str(gen)), ("commit", "-qm", msg, "--no-verify")):
+            g = subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", env=genv)
+            assert g.returncode == 0, f"git {' '.join(a)}: {g.stderr.strip()[:200]}"
+
+    write_commit("a past _README")
+    past = run(f"{PFX}{KIT_NAME}/gen_map.py", "--write")
+    assert past.returncode == 0, past.stdout + past.stderr
+    assert readme_path.read_bytes() != good, "the past _README rendered no README of its own"
+    gen.write_bytes(shipped)
+    write_commit("the shipped _README")
+    got = run(f"{PFX}{KIT_NAME}/gen_map.py", "--check")
+    assert got.returncode == 1 and any(ln.startswith("STALE:") and "README.md" in ln
+                                       for ln in got.stdout.splitlines()), (
+        f"--check did not read a past render of the map README as stale: rc={got.returncode} {got.stdout}")
     fixed = run(f"{PFX}{KIT_NAME}/gen_map.py", "--write")
     assert fixed.returncode == 0, fixed.stdout + fixed.stderr
     assert readme_path.read_bytes() == good, "--write did not restore the map README byte for byte"

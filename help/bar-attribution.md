@@ -41,7 +41,8 @@ The first rule that matches wins:
    cannot vouch for any verdict, so a build that edits the run-gates kit reads every red OWN.
 2. **CONTENDED**, when the leg's own ceiling fired. It is not re-run.
 3. **OWN**, when `R` has no row for the leg, its argv differs from `R`'s, or the diff touches its
-   comparator: the files beside its script, and the root files the script names.
+   comparator: the files beside its script, and the root files the script names. A file
+   moved out of the comparator counts too, under the path it had at `R`.
 4. **The cache**, for a leg whose row at `R` declares no `signature`. See the next section.
 5. **The run at `R`**: the leg runs again, alone, in a scratch worktree of `R`. Red there is
    INHERITED when the two outputs are identical after normalising, or MIXED. Green there goes to

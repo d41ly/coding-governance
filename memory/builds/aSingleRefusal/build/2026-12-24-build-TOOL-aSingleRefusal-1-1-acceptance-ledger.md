@@ -1,7 +1,7 @@
-**Serves:** log TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4 TOOL-aSingleRefusal-5
+**Serves:** log TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4 TOOL-aSingleRefusal-5 TOOL-aSingleRefusal-7
 **Caused-by:** TOOL-aSingleRefusal-1
 
-# Acceptance ledger — aSingleRefusal, the two hook fixes and the three units its closing review promoted
+# Acceptance ledger — aSingleRefusal, the two hook fixes, the three units its closing review promoted, and the hooks refresh
 
 Node `a`, 2026-12-23 and 2026-12-24, on a machine about ten sessions shared. The unit's builder made each observation unless
 the line names the main loop. No suite ran whole: each arm was cut from its suite with the suite's own fixture and run by itself.
@@ -102,10 +102,18 @@ the line names the main loop. No suite ran whole: each arm was cut from its suit
 - seen-red — `pre-push run-log line` — red `aa826102` — green `a94d0c94` — either new row of the table of exits cut
 - seen-red — `build-index selftest` — red `aa826102` — green `a94d0c94` — the guard's question asked with the handed index still in the environment
 
+**Evidences:** TOOL-aSingleRefusal-7
+
+- AC1 — `check-wiring.sh --fix` — the hard link kept the old bytes, the copy held the new hook, and no folder was left beside it.
+- AC2 — `the trusted copy was NOT refreshed` — printed with `cannot write` for the unreadable blob and for a refused `chmod`, and
+  with `cannot move` for a refused `mv`. Each time `diff -r` found the copy unchanged, and no folder was left.
+- AC3 — `grep -n "replaces each hook whole" help/runtime.md` — one line, in the paragraph on the trusted copy.
+- seen-red — `check-wiring self-test` — red `b5f4a5b6` — green `9574d2f8` — the in-place write put back, the chmod dropped or its status ignored, the move's failure ignored, and each clean-up dropped
+
 ## What is owed
 
 - These suites are held at the bar and were not run whole: `branch-guard self-test`, `pre-push self-test`, `routed-commits
   selftest`, `memory-hygiene self-test`, `build-index selftest`, `policy fixtures`, `govkit selftest`, `run-gates canary`,
-  `tier2-review self-test`, `pre-push run-log line` and the driver's suite. Each needs the owner's `slow suites:` opt-in.
+  `tier2-review self-test`, `pre-push run-log line`, `check-wiring self-test`, `recall floor arms` and the driver's suite. Each needs the owner's `slow suites:` opt-in.
 - `branch-guard self-test` and `pre-push self-test` owe a time on a free machine.
 - The changed hooks grade this repository's commits only after the landing, since `core.hooksPath` names a shared folder.

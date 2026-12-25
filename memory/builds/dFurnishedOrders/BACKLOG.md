@@ -63,6 +63,7 @@
 - TOOL-dFurnishedOrders-122 · filed 2026-12-24 · loosening deviation: record 2026-12-24-build-TOOL-dFurnishedOrders-73-deviation-880 of unit TOOL-dFurnishedOrders-73; revert with `git revert --no-edit 8009ed3aa09a3027d91b1a1ca0b7cd6861f5a1e6`, then the fold commit whose section 9 line names this record · accept the owner approves the record by a decision row naming TOOL-dFurnishedOrders-73, or the pass is reverted
 - TOOL-dFurnishedOrders-123 · filed 2026-12-24 · loosening deviation: record 2026-12-24-build-TOOL-dFurnishedOrders-8-deviation-894 of unit TOOL-dFurnishedOrders-8; revert with `git revert --no-edit 14de6ebf4779afb8cef35f281a8f8ad873a39e56`, then the fold commit whose section 9 line names this record · accept the owner approves the record by a decision row naming TOOL-dFurnishedOrders-8, or the pass is reverted
 - TOOL-dFurnishedOrders-124 · filed 2026-12-24 · loosening deviation: record 2026-12-24-build-TOOL-dFurnishedOrders-9-deviation-895 of unit TOOL-dFurnishedOrders-9; revert with `git revert --no-edit 14de6ebf4779afb8cef35f281a8f8ad873a39e56`, then the fold commit whose section 9 line names this record · accept the owner approves the record by a decision row naming TOOL-dFurnishedOrders-9, or the pass is reverted
+- TOOL-dFurnishedOrders-125 · filed 2026-12-25 · the role metrics file `handoff.py agents --write` creates carries no Serves line, so once it is staged check 21 of the memory hygiene gate refuses it: `write_role_metrics` writes a bare tab-separated header, the undated-artifact exemption never covers its dated name, and a build had to type the two comment lines in by hand · seen `tools/roles/handoff.py`@0561beeb run `bash tools/memory-tree/check-memory-hygiene.sh --only 21` · accept a build holding a role metrics file the writer wrote passes the memory hygiene gate with no hand edit, and a dated markdown record with no Serves line still fails check 21
 
 ## Dispositions
 
@@ -188,3 +189,5 @@
 - KEEP · TOOL-dFurnishedOrders-123 · filed by the close for the owner's review of a deviation; outside this build's goal
 - SEV · TOOL-dFurnishedOrders-124 · HIGH · a loosening deviation landed with the build and awaits the owner's approval or revert
 - KEEP · TOOL-dFurnishedOrders-124 · filed by the close for the owner's review of a deviation; outside this build's goal
+- SEV · TOOL-dFurnishedOrders-125 · MED · the documented bookkeeping command reds the memory hygiene leg for every build that commits its output
+- KEEP · TOOL-dFurnishedOrders-125 · the build is closed and its unit 10 owns the writer

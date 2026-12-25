@@ -56,6 +56,12 @@ flag: the spec commit's pinned checklist already passes `--no-renames`, the spec
 `changed=$(git diff --name-only -- ...)` only asks whether anything changed, `row_grammar.py`'s
 gotcha replay walks with `--no-renames`, and the rest are suite assertions comparing a whole listing.
 
+`run_attribution` in `tools/run-gates/run-gates.sh`, the changed paths behind each red's verdict, built
+by TOOL-dDerivedDocket-23. A leg red at both ends whose helper the branch moved out of the checker's
+directory read INHERITED, which a landing may pass, where the same edit in place read OWN. The read now
+passes `--no-renames` (TOOL-dPlumbTally-2). It takes no `-z`: `derive_comparator` compares git's own
+spelling on both sides.
+
 ## The fix
 
 A touched-set read that is PREFIX-MATCHED passes `--no-renames` (so both sides of a rename are named)
@@ -72,8 +78,9 @@ review's own sweep of the kit found the defect and one benign near-miss (`resolv
 four plumbing `diff-tree` sites that are correct as written. A regex over the call site alone would
 red the near-miss or pass the defect. It is a documented check instead: a reviewer of a diff that
 adds a `diff --name-only` feeding a `case` or prefix match asks the rename question. Each live
-instance is held by an arm: the rename-out arm in `tools/unattended/unattended.test.sh`, and the
-rename arm of `gotchas.py --selftest`.
+instance is held by an arm: the rename-out arm in `tools/unattended/unattended.test.sh`, the
+rename arm of `gotchas.py --selftest`, and the `cmpmoved` leg in section 7 of
+`tools/run-gates/run-gates.test.sh`.
 
 ## What this does NOT say
 
