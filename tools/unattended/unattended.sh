@@ -106,10 +106,14 @@ set -u
 # the `timeout` liveness spawn, which an external clock around the verb counts too. Fork-free, in
 # `write_runlog_start`'s spelling, and readonly so the conf sourced below cannot move it. `SECONDS`
 # is not used: bash imports it from the environment, so an inherited value would shift the figure.
-if [ -n "${EPOCHREALTIME:-}" ]; then DRIVER_T0_US=${EPOCHREALTIME//[!0-9]/}
+# A SECOND SOURCING KEEPS THE FIRST STAMP (TOOL-dRedeemedHarness-7 S1). A subshell of a shell that sourced
+# this file holds the name read-only, and an assignment to it there ends the subshell. The test is the
+# attribute, which no environment carries, so an inherited value is still replaced.
+if [[ ${DRIVER_T0_US+${DRIVER_T0_US@a}} == *r* ]]; then :
+elif [ -n "${EPOCHREALTIME:-}" ]; then DRIVER_T0_US=${EPOCHREALTIME//[!0-9]/}
 else printf -v DRIVER_T0_US '%(%s)T' -1; DRIVER_T0_US="${DRIVER_T0_US}000000"; fi
 readonly DRIVER_T0_US
-KIT_UNATTENDED_VERSION=1.161 # gov:kit unattended@1.161 — kit identity; set HERE, never from .unattended.conf
+KIT_UNATTENDED_VERSION=1.162 # gov:kit unattended@1.162 — kit identity; set HERE, never from .unattended.conf
 
 # ------------------------------------------------------------------------------ the dereference pin
 # A sha is a NAME, and turning a name into bytes or into ancestry happens in the run's own object
@@ -139,6 +143,11 @@ export GIT_GRAFT_FILE=/dev/null
 # this pass committed yet". Sourced by absolute path derived from THIS file's location, because the
 # `cd` to the repo root happens below and a relative source would resolve against the caller's cwd.
 KIT_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# THE ROOT OF THE REPOSITORY THIS KIT SITS IN (TOOL-dRedeemedHarness-10 S1), walked up from `KIT_DIR` with
+# no process started. `resolve_kit_dir` prints a path relative to THAT repository, and the driver works in
+# the one it closes, so a reader whose printed path names no file here is looked for under this root.
+KIT_ROOT=$KIT_DIR
+while [ -n "$KIT_ROOT" ] && [ ! -e "$KIT_ROOT/.git" ]; do KIT_ROOT=${KIT_ROOT%/*}; done
 [ -f "$KIT_DIR/lib-unattended.sh" ] || {
   echo "unattended: the kit library is missing beside this script, so the predicates it shares with its own gate leg are unavailable and no answer here would be trustworthy: $KIT_DIR/lib-unattended.sh" >&2
   exit 2
@@ -157,7 +166,7 @@ KIT_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 VERBS_SLUG="--preflight --status --audit --wake --register-task --release-task --liveness --restart-prompt --resume --close --authorization --landed --abort --hold --handoff --settle --park --propose --refused --repaired --attest --record-piece --record-set --record-round --chain-verdict --rescope --dispatch --review --trigger --recommend --fix-pass --pay-leg --exhausted --brief --beat"
 # The verbs whose argument is POSITIONAL and which exit inside the parse loop. Separate because the
 # dispatch cannot treat them alike, and merged again for every reader, who does not care.
-VERBS_INLINE="--plan --check-specs --phase --check-commit --claims --problems-for --fork-state --lease --register --mail --card-ref --request --request-publish --request-draw --entry-claim --request-consent --request-check --feed --overlaps --path-tokens --version"
+VERBS_INLINE="--plan --check-specs --phase --check-commit --claims --problems-for --fork-state --lease --register --mail --card-ref --request --request-publish --request-draw --entry-claim --request-consent --request-check --quiesce --unlease --feed --overlaps --path-tokens --version"
 verbs_all()   { printf '%s %s' "$VERBS_SLUG" "$VERBS_INLINE"; }
 is_slug_verb(){ case " $VERBS_SLUG " in *" $1 "*) return 0 ;; esac; return 1; }
 verb_list() { # -> "--a, --b and --c", for a human reading a refusal
@@ -1274,9 +1283,8 @@ EXHAUSTED_CAUSES="spend-cap"
 # (TOOL-dTotalRecall-5 S7), and every reader below loads it first.
 CHAIN_SEVERITIES='BLOCKER|HIGH|MEDIUM|LOW'
 CHAIN_NATURES='local|new-mechanism'
-# The class of a cited path, whole (TOOL-aCarriedStop-2): the bracket expression and no quantifier, so
-# the writer's refusal prints it and the reader's awk anchors it.
-CHAIN_PATH_CLASS='[A-Za-z0-9._/-]'
+# The class of a cited path, `CHAIN_PATH_CLASS` (TOOL-aCarriedStop-2), is the library's, beside the reader of
+# the row that cites one, because the kit gate reads that row too.
 HALT_CODES_CORE="runaway-ceiling-unclean fork-unresolvable scope-approval-needed external-prerequisite acceptance-underivable repo-state-out-of-mandate gate-red-out-of-scope claim-lost budget-exhausted"
 # THE HOLD VOCABULARY, a SECOND closed set beside the halt one and never an extension of it. Each
 # names a stop the run cannot fix and did not cause; none of them ends the run. A project extends
@@ -8941,18 +8949,7 @@ nonterminal_units() { unit_rows "$1" | grep -vE '\| (CLOSED|WONTDO) \|'; }
 # TOOL-aBoundedVerdict-11 S6 - ids out of whatever row text it is handed, sorted and deduplicated so
 # two callers cannot disagree about order. Reads stdin, so it composes with either side of the compare.
 _ids_of() { load_slug_class || return 2; grep -oE "$UNIT_ID_ERE" | sort -u; }
-# The FIRST id on each row, which is the row's OWN id: a generated unit row leads with its link label
-# and may mention another id in the title text. `_ids_of` over a row SET cannot tell the two apart,
-# and a foreign id there would put a unit into a population it is not in. Measured over this corpus:
-# 80 generated regions, zero foreign ids — so this closes a shape rather than a live instance, which
-# is stated rather than implied.
-row_ids_of() { # stdin: unit rows -> each row's own id, one per line, sorted
-  load_slug_class || return 2
-  while IFS= read -r _ri_row; do
-    [ -n "$_ri_row" ] || continue
-    printf '%s\n' "$_ri_row" | grep -oE "$UNIT_ID_ERE" | head -1
-  done | sort -u
-}
+# A row SET's OWN ids are the library's `read_row_ids`: `_ids_of` takes a foreign id a title names too.
 # `expand_id_runs` USED TO BE DEFINED HERE. TOOL-dDerivedDocket-18 moved it, unchanged, into
 # `lib-unattended.sh` beside `ask_filed_in`, because the gate leg re-derives this run's pinned
 # mandate and has to expand the same ranges into the same tokens - and the leg can source no
@@ -9423,10 +9420,10 @@ check_carry_forward() { # slug · run-state file · unit rows · non-terminal ro
   # 1 - re-asserted. The caller filters on the same row shape; a caller that stops filtering must
   # not turn this into a way to carry an OPEN or INPROGRESS unit.
   if [ -n "$(printf '%s\n' "$_cf_non" | grep -vE '\| DEFERRED \|' | grep -v '^$' || true)" ]; then
-    DOD_OUT="the carry-forward term was handed a unit that is not DEFERRED, and only a DEFERRED unit can be carried forward: $(printf '%s\n' "$_cf_non" | grep -vE '\| DEFERRED \|' | row_ids_of | tr '\n' ' ')"
+    DOD_OUT="the carry-forward term was handed a unit that is not DEFERRED, and only a DEFERRED unit can be carried forward: $(printf '%s\n' "$_cf_non" | grep -vE '\| DEFERRED \|' | read_row_ids | tr '\n' ' ')"
     return 1
   fi
-  _cf_ids=$(printf '%s\n' "$_cf_non" | row_ids_of)
+  _cf_ids=$(printf '%s\n' "$_cf_non" | read_row_ids)
   if ! load_spec_facts $(GIT ls-files -- "$M/builds/$_cf_slug/spec/*.md" 2>/dev/null) >/dev/null 2>&1; then
     DOD_OUT="the spec-fact reader refused over this build's specs, so no DEFERRED unit's ask or edges could be read and none can be carried forward: $M/builds/$_cf_slug/spec/"
     return 1
@@ -9502,7 +9499,7 @@ check_carry_forward() { # slug · run-state file · unit rows · non-terminal ro
     DOD_OUT="the ask witness did not answer for the asks the DEFERRED units are set aside against, so whether any is still open cannot be read: $AW_WHY"
     return 1
   fi
-  _cf_closed=$(printf '%s\n' "$_cf_rows" | grep -E '\| CLOSED \|' | row_ids_of)
+  _cf_closed=$(printf '%s\n' "$_cf_rows" | grep -E '\| CLOSED \|' | read_row_ids)
   for _cf_id in $_cf_ids; do
     _cf_open=""
     for _cf_a in ${_cf_cand[$_cf_id]}; do
@@ -11953,10 +11950,10 @@ run_settle() { # slug
   esac
   stage_or_fail "$rel" || return 1
   # TOOL-aGraftedHelix-31 - THE STATUS WRITE, after the record is staged, as the other terminal verbs
-  # write it: a landed hand-off's `held` claim reads `landed`, and a dead lease's `live` one `aborted`.
-  # Handed the record's own keepalive and session, the claim `run_hold` or the dead holder wrote reads
-  # `mine` whoever settles. The legacy branch writes none: `--abort` wrote that claim when it ended the
-  # run, and the settle adds no phase (spec F1). Announced and never failing the verb.
+  # write it: a landed hand-off's `held` claim and a dead lease's `live` one each read `released`. The
+  # record door admits two writers: the run's own session, and a shell with no session id on the host the
+  # record names. Another session's write is refused and announced, never failing the verb. The legacy
+  # branch writes none: `--abort` wrote that claim when it ended the run (spec F1).
   case "$br" in handed) st_claim=landed ;; lease-dead) st_claim=aborted ;; *) st_claim="" ;; esac
   write_settle_claim "$slug" "$rel" "$st_claim" first
   case "$br" in
@@ -14516,6 +14513,7 @@ read_gate_blocks() { # R -> GP_POLICY (own-only|own-mixed-contended|every-red) a
     GP_POLICY=own-only; GP_WHY="no policy kit resolves beside this kit, so the catalogue default own-only applies"
     return 0
   fi
+  [ -f "$d/policy.py" ] || d=$KIT_ROOT/$d
   out=$("$py" "$d/policy.py" get verdict.blocks --rev "$r" 2>/dev/null) || rc=$?
   out=${out%$'\r'}
   case "$rc:$out" in
@@ -14542,6 +14540,7 @@ run_verdict_route() { # run dir · slug
     echo "unattended: gates-green — no run-gates kit holding verdict_flow.py resolves beside this kit, so the reds are not routed"
     return 0
   fi
+  [ -f "$k/verdict_flow.py" ] || k=$KIT_ROOT/$k
   out=$("$py" "$k/verdict_flow.py" route --run "$d" 2>&1) || rc=$?
   [ -z "$out" ] || printf '%s\n' "$out" | sed 's/^/unattended: gates-green — /'
   if [ "$rc" != 0 ]; then
@@ -15506,6 +15505,7 @@ write_flake_releases() { # R -> one line per release: closed or refused
     echo "gates-green: releases — no run-gates kit holding verdict_flow.py resolves beside this kit, so no quarantined leg is released"
     return 0
   fi
+  [ -f "$k/verdict_flow.py" ] || k=$KIT_ROOT/$k
   tmp=$(mktemp) || { echo "gates-green: releases — no scratch file for the selection, so no quarantined leg is released"; return 0; }
   "$py" "$k/verdict_flow.py" select --rev "$r" --out "$tmp" >"$tmp.lines" 2>&1 || rc=$?
   rm -f -- "$tmp" "$tmp.tmp"
@@ -15554,6 +15554,7 @@ write_held_asks() { # slug · R · bar run dir -> one line per red held suite: f
     echo "gates-green: held reader: DEAD PROBE — no python launcher, or no run-gates kit holding remote_verdict.py beside this kit, so nothing was read"
     return 0
   fi
+  [ -f "$k/remote_verdict.py" ] || k=$KIT_ROOT/$k
   while IFS= read -r line; do
     line=${line%$'\r'}
     case "$line" in
@@ -15611,6 +15612,7 @@ write_pin_ask() { # slug · R -> at most one line: the slot's state, or the ask 
     echo "gates-green: verdict slot — no run-gates kit holding verdict_backends.py resolves beside this kit, so no pin is read"
     return 0
   fi
+  [ -f "$k/verdict_backends.py" ] || k=$KIT_ROOT/$k
   out=$("$py" "$k/verdict_backends.py" read --sha "$r" 2>&1) || rc=$?
   out=${out//$'\r'/}
   case "$out" in
@@ -17620,7 +17622,7 @@ $_bcopen"
       if ! load_spec_facts $(GIT ls-files -- "$M/builds/$slug/spec/*.md" 2>/dev/null) >/dev/null 2>&1; then
         _bcskip="$_bcskip · the spec-fact reader refused, so no unit could be graded"
       fi
-      for _bcid in $(printf '%s\n' "$_bcrows" | grep -E '\| CLOSED \|' | row_ids_of); do
+      for _bcid in $(printf '%s\n' "$_bcrows" | grep -E '\| CLOSED \|' | read_row_ids); do
         _bcsp="${SPEC_PATH[$_bcid]:-}"
         if [ -z "$_bcsp" ] || [ ! -r "$_bcsp" ]; then
           _bcskip="$_bcskip · $_bcid (no readable spec)"; continue
@@ -17842,7 +17844,7 @@ $_bcopen"
         readme_of "$slug" >/dev/null; DOD_OUT="the build README carries no well-formed units marker pair, and this item reads the roster from that region: $_readme · repair: $(derive_index_repair)"
         return 1
       fi
-      _sa_ids=$(printf '%s\n' "$_sa_rows" | grep -E '\| CLOSED \|' | row_ids_of)
+      _sa_ids=$(printf '%s\n' "$_sa_rows" | grep -E '\| CLOSED \|' | read_row_ids)
       if [ -z "$_sa_ids" ]; then
         # ANNOUNCED, not silent. A met-with-nothing-to-check is indistinguishable from coverage
         # unless it says so, which is this repo's own named class.
@@ -19986,8 +19988,7 @@ write_chain_round() { # slug · subject · audited ids · blockers · highs, row
       [ -z "${tok#*:}" ] || mixed="${mixed:+$mixed }${tok%%:*}"
     done
     [ -z "$mixed" ] || { check_chain_fault "--owner-stop records the owner's ruling alone, and a round's flag beside it would mix a ruling with an audit: $mixed"; return 1; }
-    named=${path#"$M/builds/$slug/prompts/"}
-    { [ "$named" != "$path" ] && [ -n "$named" ] && [[ $named != */* ]] && [[ $path =~ ^$CHAIN_PATH_CLASS+$ ]]; } || { check_chain_fault "--owner-stop names no file directly under this build's prompts folder, or its path leaves $CHAIN_PATH_CLASS, so the row would cite nothing a reader can open: $path"; return 1; }
+    check_stop_path "$M/builds/$slug" "$path" || { check_chain_fault "--owner-stop names no file directly under this build's prompts folder, or its path leaves $CHAIN_PATH_CLASS, so the row would cite nothing a reader can open: $path"; return 1; }
     [ "$(git ls-files -- "$path" 2>/dev/null)" = "$path" ] || { check_chain_fault "--owner-stop names a file git does not track, and a ruling no commit holds is one no later run can read: $path"; return 1; }
   else
     [[ $subj =~ ^[A-Za-z0-9-]+$ ]] || { check_chain_fault "--subject is outside [A-Za-z0-9-]+, and a row nothing can parse is prose in a record the verdict reads: $subj"; return 1; }
@@ -20090,9 +20091,9 @@ write_chain_round() { # slug · subject · audited ids · blockers · highs, row
 # S8), only before the first row, so a body row wearing a
 # header's prefix reaches that fault instead of leaving the sets (TOOL-dFoldedAudit-15 S4).
 derive_chain_verdict() { # record or empty · live ids · stop mode · ceiling -> 0 with _cv_* set, else check 118 and 1
-  local out
+  local out ruled
   load_slug_class || return 1
-  out=$(awk -v live="$2" -v stop="$3" -v ceiling="$4" -v idre="^$UNIT_ID_ERE\$" -v sevre="^($CHAIN_SEVERITIES)\$" -v natre="^($CHAIN_NATURES)\$" -v pathre="^record $CHAIN_PATH_CLASS+\$" '
+  ruled=$(read_owner_stop "${1:-}") && out=$(awk -v ruled="$ruled" -v live="$2" -v stop="$3" -v ceiling="$4" -v idre="^$UNIT_ID_ERE\$" -v sevre="^($CHAIN_SEVERITIES)\$" -v natre="^($CHAIN_NATURES)\$" -v pathre="^record $CHAIN_PATH_CLASS+\$" '
     function isid(s) { return s ~ idre }
     function isids(s,   a, k, i) {
       k = split(s, a, " ")
@@ -20131,7 +20132,7 @@ derive_chain_verdict() { # record or empty · live ids · stop mode · ceiling -
       } else if (k == 4 && f[2] == "sibling" && f[3] ~ /^unit / && isid(substr(f[3], 6)) && f[4] ~ /^rev [0-9]+$/) {
         fold[r] = fold[r] " " substr(f[3], 6)
       } else if (k == 3 && f[2] == "owner-stop" && f[3] ~ pathre) {
-        ruled[r] = substr(f[3], 8)
+        # a legal row and no fault; whether it stops the chain came in as `ruled`
       } else if (k == 7 && f[2] ~ /^finding [0-9]+$/ && f[3] ~ sevre &&
                  f[4] ~ natre && f[5] ~ /^specs / && isids(substr(f[5], 7)) &&
                  f[6] ~ /^unit / && isid(substr(f[6], 6)) && f[7] ~ /^rev [0-9]+$/) {
@@ -20145,7 +20146,7 @@ derive_chain_verdict() { # record or empty · live ids · stop mode · ceiling -
     END {
       if (bad != "") { print "BAD|" bad; exit }
       N = last + 0
-      if (ruled[N] != "") { print N "|STOP|owner-stop|||" ruled[N]; exit }
+      if (ruled != "") { print N "|STOP|owner-stop|||" ruled; exit }
       toset(prom[N], P); toset(fold[N], F); toset(prom[N - 1] " " fold[N - 1], prior); toset(audn[N], own)
       c = split(live, L, " ")
       for (i = 1; i <= c; i++) if ((!(L[i] in aud) && !(L[i] in P)) || ((L[i] in prior) && !(L[i] in own))) { U[L[i]] = 1; unreviewed = 1 }
@@ -20424,7 +20425,9 @@ RESCOPED
       if printf '%s\n' "$ids" | grep -qxF -- "$unit"; then
         readme_of "$slug" >/dev/null; _rs_base=$(baseline_units "$rel" "$_readme" "${UNITS_REGION_CUTOFF:-}") || {
           fail 48 "a rescope adds a unit the generated units region already carries, and the roster this run entered its live phase with cannot be derived, so there is no way to tell a late record from a transition that did not happen: $unit ($_rs_base)"; return 1; }
-        if id_in "$_rs_base" "$unit"; then
+        # OWN IDS, as check 24's ADD arm reads the same baseline: a unit a baseline TITLE names is no unit
+        # of it, and refusing its row while the leg demands one leaves no legal move (TOOL-dRedeemedHarness-3).
+        if [[ $'\n'$(read_row_ids <<<"$_rs_base")$'\n' == *$'\n'"$unit"$'\n'* ]]; then
           fail 48 "a rescope adds a unit that was already in the roster this run entered its live phase with, so this records a transition that did not happen: $unit"; return 1
         fi
         echo "unattended: LATE record — $unit entered the roster after this run went live and is only being recorded now"
@@ -22167,7 +22170,7 @@ write_run_record() { # slug -> 0 always; one line per miss
       0) echo "unattended: run record unchanged — re-rendering it staged no change, so no commit was made; the record was last committed at $(GIT log -1 --format=%h -- "$rec" 2>/dev/null)"
          return 0 ;;
       1) ;;
-      *) echo "unattended: run record staged, but git could not test whether the stage holds a change (git diff --cached exited $dq), so no commit was attempted"
+      *) echo "unattended: run record staged, but git could not test whether the stage holds a change: git diff --cached exited $dq, so no commit was attempted"
          return 0 ;;
     esac
     if run_bounded git -c "$GIT_PIN_REPLACE" -c "$GIT_PIN_GRAFTADV" commit -q -m "records($slug): the run record"; then
@@ -22398,7 +22401,11 @@ while [ $# -gt 0 ]; do
                     check_commit_message "${1:-}"; _rl_rc=$?; rm -f "$CC_TMP"; RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-aGraftedHelix-1 - the remote's claims, read and printed; no slug, because it lists them all.
     --claims)       refuse_waive_unless_preflight --claims
-                    print_claims "${2:-}"; _rl_rc=$?; RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
+                    case "${2:-}" in
+                      ""|--with-key) print_claims "${2:-}"; _rl_rc=$? ;;
+                      *) echo "claims — not read · --claims takes --with-key or nothing, not $2"; _rl_rc=2 ;;
+                    esac
+                    RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-dFurnishedOrders-20 S2 - the problems filed against an item's seed, for the work order the roles kit
     # renders; no slug, because the item and the paths on stdin are all it asks about.
     --problems-for) refuse_waive_unless_preflight --problems-for

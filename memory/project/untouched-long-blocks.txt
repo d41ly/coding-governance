@@ -1458,7 +1458,6 @@ tools/unattended/lib-unattended.sh	e1aa4713	17	9bca85ec571a85496a4f7f8645670849e
 tools/unattended/lib-unattended.sh	ebbaec25	13	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/lib-unattended.sh	f38fb5d8	21	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/lib-unattended.sh	fcd79985	14	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
-tools/unattended/pass-tree.sh	4189f864	80	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/pass-tree.test.sh	4189f864	35	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/resume-tick.sh	4189f864	105	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/resume-tick.sh	5c68a3f7	13	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
@@ -1469,7 +1468,6 @@ tools/unattended/run-unattended-gates.sh	38b7c995	44	9bca85ec571a85496a4f7f86456
 tools/unattended/run-unattended-gates.sh	4189f864	51	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/run-unattended-gates.sh	6783fac0	15	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/run-unattended-gates.sh	f57b66b6	15	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
-tools/unattended/runlog-writer.test.sh	4189f864	38	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/runtime/stall-recorder.test.sh	4189f864	22	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/runtime/stop-guard.js	4faa93e6	13	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/runtime/stop-guard.test.sh	4189f864	23	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
@@ -1669,7 +1667,6 @@ tools/unattended/unattended.test.sh	36954763	19	9bca85ec571a85496a4f7f8645670849
 tools/unattended/unattended.test.sh	3bf5aa6b	14	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/unattended.test.sh	475eab9f	13	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/unattended.test.sh	4a5f4d64	18	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
-tools/unattended/unattended.test.sh	4bfb4cd2	13	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/unattended.test.sh	88ca6ab3	15	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/unattended.test.sh	89832537	17	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/unattended.test.sh	8fead801#19	14	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
