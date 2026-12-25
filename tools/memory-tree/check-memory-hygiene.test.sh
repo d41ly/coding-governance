@@ -3549,8 +3549,8 @@ _pyparity() {  # $1 module directory · $2 example conf · $3 exemption names
 #   EXMP — a fixture DISCIPLINE's view key inside a migration summary, not an override.
 #   GATE_PUSH_BASE — environment: the push boundary exports it and routed_commits.py reads it through
 #     os.environ, never from a conf (TOOL-dHomedResolver-8).
-#   ROUTED_PATHS ROUTED_COMMIT_CUTOFF ROUTED_COMMIT_WAIVED — conf keys the example declares COMMENTED,
-#     on purpose: adopt-memory-tree.sh copies the example and appends the first two only when neither
+#   ROUTED_PATHS ROUTED_COMMIT_CUTOFF — conf keys the example declares COMMENTED,
+#     on purpose: adopt-memory-tree.sh copies the example and appends both only when neither
 #     is assigned, so an uncommented blank would skip that append and leave the write gate unarmed on
 #     every new adopter. Discoverable in the example's comments, not by `^KEY=` (TOOL-dHomedResolver-8).
 #   CLAUDECODE CLAUDE_CODE_SESSION_ID — environment: the harness sets them, and the record doors read
@@ -3565,7 +3565,7 @@ _pyparity() {  # $1 module directory · $2 example conf · $3 exemption names
 #     dict, and a workflow secret written into a fixture file.
 #   HEAD — a revision name: seen_red.py keys the leg manifest's blobs by rev.
 #   MEMO_PROBE — a fixture conf key corpus_ids.py's selftest plants to prove the walk memo keys on conf.
-_pyexempt="CLAUDECODE CLAUDE_CODE_SESSION_ID CODEOWNERS COMPUTERNAME EXMP FOREIGN_PREFIX_PROBE GATE_PUSH_BASE GIT_AUTHOR_DATE GIT_COMMITTER_DATE GIT_DIR GIT_GRAFT_FILE GIT_INDEX_FILE GOV_BASH GOV_DEFAULT_BRANCH GOV_DOOR_VERB GOV_HOOK_INDEX GOV_INDEX_SET_STDIN GOV_REMOTE GRAMMAR_DIR GRAMMAR_WHERE HEAD HS_RESOLVED MAP_ROOT MEMO_PROBE NPM_TOKEN PATH READ_PATH_RULES_GATE ROUTED_COMMIT_CUTOFF ROUTED_COMMIT_WAIVED ROUTED_PATHS TEMP WSL_DISTRO_NAME"
+_pyexempt="CLAUDECODE CLAUDE_CODE_SESSION_ID CODEOWNERS COMPUTERNAME EXMP FOREIGN_PREFIX_PROBE GATE_PUSH_BASE GIT_AUTHOR_DATE GIT_COMMITTER_DATE GIT_DIR GIT_GRAFT_FILE GIT_INDEX_FILE GOV_BASH GOV_DEFAULT_BRANCH GOV_DOOR_VERB GOV_HOOK_INDEX GOV_INDEX_SET_STDIN GOV_REMOTE GRAMMAR_DIR GRAMMAR_WHERE HEAD HS_RESOLVED MAP_ROOT MEMO_PROBE NPM_TOKEN PATH READ_PATH_RULES_GATE ROUTED_COMMIT_CUTOFF ROUTED_PATHS TEMP WSL_DISTRO_NAME"
 _pk_real=$(_pykeys "$HERE")
 n=$((n+1))
 [ -n "$_pk_real" ] || { echo "FAIL could not derive a single conf key from $HERE/*.py; the python example-conf arms below would pass by finding nothing"; st=1; }
@@ -4718,7 +4718,7 @@ printf '# a build record\n\nno serves line\n' > "$_b1/memory/builds/tOne/build/2
 printf '{"a": 1}\n' > "$_b1/memory/builds/tOne/build/result.json"
 printf '# pass-order waivers\n' > "$_b1/memory/project/pass-order-waiver.txt"
 printf '# stand-in waivers\n' > "$_b1/memory/project/role-stand-in-waiver.txt"
-printf '# census keep rows\n' > "$_b1/memory/project/census-kept-paths.txt"
+printf '# keep rows, or landed debt\n' | tee "$_b1/memory/project/census-kept-paths.txt" > "$_b1/memory/project/routed-debt.txt"
 printf 'x\n' > "$_b1/memory/project/zz-probe.txt"
 printf '# legacy\n' > "$_b1/memory/project/legacy-files.txt"
 ( cd "$_b1" && git add -A && git -c commit.gpgsign=false commit -q -m rf10 --no-verify ) >/dev/null 2>&1
@@ -4747,8 +4747,8 @@ n=$((n+1))
 case "$o" in
   *"memory/project/pass-order-waiver.txt"*) echo "FAIL check 3 named pass-order-waiver.txt, a registry the unattended kit reads at its default path"; st=1 ;;
   *"memory/project/role-stand-in-waiver.txt"*) echo "FAIL check 3 named role-stand-in-waiver.txt, a registry the roles kit reads at its default path"; st=1 ;;
-  *"memory/project/census-kept-paths.txt"*) echo "FAIL check 3 named census-kept-paths.txt, a registry this kit reads at its default path"; st=1 ;;
-  *"HYGIENE check 3 FAILED"*"memory/project/zz-probe.txt"*) echo "ok   check 3 admits the kit registries pass-order-waiver.txt, role-stand-in-waiver.txt and census-kept-paths.txt by name" ;;
+  *"memory/project/census-kept-paths.txt"*|*"memory/project/routed-debt.txt"*) echo "FAIL check 3 named census-kept-paths.txt or routed-debt.txt, which this kit reads or writes at its default path (TOOL-aLapsedWaiver-3 AC6)"; st=1 ;;
+  *"HYGIENE check 3 FAILED"*"memory/project/zz-probe.txt"*) echo "ok   check 3 admits the kit registries pass-order-waiver.txt, role-stand-in-waiver.txt, census-kept-paths.txt and routed-debt.txt by name" ;;
   *) echo "FAIL check 3 did not name the unlisted zz-probe.txt, so its silence about either kit registry proves nothing"; st=1 ;;
 esac
 printf '# legacy\nmemory/builds/tOne/NOTES.md\nmemory/builds/tOne/build/2026-08-01-build-tOne-1.md\n' > "$_b1/memory/project/legacy-files.txt"

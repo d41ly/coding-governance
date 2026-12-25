@@ -30,8 +30,9 @@ Every check reads what the commit holds, under `git commit -a` and `git commit -
 
 A commit that changes a product path, one under `ROUTED_PATHS` in `.memory-tree.conf`, names a unit id in its
 subject or in a `Pass:` trailer, and an earlier commit holds that unit's spec. A [red fix](red-fix-lane.md) is the
-one exception, and it is held to its own limits. The `routed commits name a specced unit` leg asks this at the
-landing, when a commit can no longer be changed cheaply. The hooks ask the same rules three times before that.
+one exception, and it is held to its own limits. The `routed commits name a specced unit` leg asks this of every
+commit that has not landed. The hooks ask the same rules three times before that. A bad commit that
+[landed anyway](#a-commit-that-landed-anyway) is filed once and blocks nobody.
 
 ### At the commit
 
@@ -116,19 +117,86 @@ A crash refuses the push because a published commit is not listed again.
 - A message typed in an editor with no blank line above git's own comment lines, where one of those names a unit.
 - A commit or a merge where the check could not run.
 
-A commit pushed with `--no-verify` is found by the next merge of its branch, and in the end by the leg.
+A commit pushed with `--no-verify` is found by the next merge of its branch, and by the leg until it lands.
 
 ### Where it refuses more than it should
 
 - **A fork.** What has landed is the default branch of one remote. A merge of `upstream/main` into a fork that tracks
   `origin` is graded for each commit that `origin/main` does not hold, and nobody in the fork can change one.
-  `GOV_REMOTE=upstream` on that one merge lets it through.
+  `GOV_REMOTE=upstream` on that one merge lets it through. The leg refuses the same commits at the landing, and
+  there the push's own range names them, so landing them takes the owner's override. No setting names a second
+  landed branch.
 - **A local default branch that is behind**, in a clone with no ref for the remote's. A merge can then be refused for a
   commit that landed. The commands above end that.
 - **WSL's bash over a Windows checkout.** Every commit is refused there, with a line that names the shell to use.
 
 What it does not check: whether the unit's scope covers the change, and what a merge itself changes, such as a
 conflict resolution that adds product code.
+
+## A commit that landed anyway
+
+A push with `--no-verify`, or the owner's override, can land a commit that breaks a rule. Nobody can change it any
+more, so it blocks no later work. The `routed commits name a specced unit` leg refuses only what has not landed:
+the pushed range at a push to the default branch, and otherwise what your branch holds past
+[what counts as landed](#what-counts-as-landed). It prints the landed ones beside that, and they never fail it:
+
+```text
+routed-commits: UNLANDED past refs/remotes/origin/main 9c0d1e2f · graded 3 · 0 exempt by the 2026-10-09 cutoff · 1 merge(s) · 4 not routed · …
+routed-commits: LANDED on refs/remotes/origin/main 5e6f7a8b..9c0d1e2f · graded 41 · … · 1 not filed · 30 row(s) in memory/project/routed-debt.txt
+routed-commits: LANDED — on refs/remotes/origin/main and against a rule. It blocks nothing, and a later landing files it:
+  1a2b3c4d fix: a — no unit id — names no unit
+```
+
+The next landing files it in `memory/project/routed-debt.txt`, and from then on it is only counted. You do nothing:
+the lander's `regen.py --write` writes the file and commits it. Where remote CI grades each push, as this repository's
+does, it refuses such a commit in the run of the push that brought it in and in no later one.
+
+### What a row means
+
+```text
+judged-through	<sha>
+<sha>	<landing sha>	names no unit
+```
+
+| Line | What it says |
+|---|---|
+| `judged-through` | the landed commit up to which the history was judged; each landing moves it |
+| any other | one commit: its sha, the merge or commit that brought it onto the default branch, and the rule it breaks |
+
+A row is a record and excuses nothing: no check reads it to let a commit through. A landed commit is judged once,
+so a rule that changes later, or a spec that moves, adds no row and takes none away. Do not edit the file.
+`python tools/memory-tree/routed_commits.py --debt-check` refuses a line that is no landed violation, and prints the
+command that repairs it:
+
+<!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
+```bash
+python tools/memory-tree/routed_commits.py --debt-write
+```
+
+Both verbs, and `regen.py` with them, stop with exit 2 in a shallow clone, where the history is cut short. The first
+write in a repository judges its whole landed history from `ROUTED_COMMIT_CUTOFF`. If that outlives
+`GATE_REGEN_BOUND`, run the command by hand once and commit the file.
+
+### A repository with no remote
+
+The local default branch counts as landed there. So a bad commit made directly on it is filed and never refused,
+and one on a branch beside it is refused until it is merged.
+
+Where a remote exists and your clone cannot read its default branch, the local one stands in for the leg, the output
+names `refs/heads/<branch>`, and one more line gives the command that ends it. Until you run it both verbs leave
+the file as it is.
+
+### What is no longer caught
+
+- A landed commit that only a later rule, a later product path or a moved spec would refuse.
+- A verdict that was wrong when it was filed. The row stays, and costs nobody anything.
+- A row deleted by hand, or a mark moved on by hand, once that landed without the lander.
+- A bad commit on the remote's default branch that your clone has not fetched.
+- A bad commit made directly on the default branch of a repository with no remote: it is recorded, not refused.
+- A bad commit that remote CI did not see, after a cancelled run or where no such workflow runs. It is still printed
+  and filed.
+
+A row can name a later landing than the true one, where several pushes went by without the lander.
 
 ## A date-cutoffs row's value
 

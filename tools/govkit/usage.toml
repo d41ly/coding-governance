@@ -228,7 +228,7 @@ flags = ["--build=", "--base=", "--root="]
 id = "script:{prefix}/memory-tree/routed_commits.py"
 shape = "verb"
 entry = "{prefix}/memory-tree/routed_commits.py"
-flags = ["--newest-unit=", "--red-fix-limits=", "--selftest"]
+flags = ["--newest-unit=", "--red-fix-limits=", "--debt-write", "--debt-check", "--selftest"]
 
 [[usage]]
 id = "script:{prefix}/playbook/instruction_units.py#envelopes"
@@ -1020,6 +1020,27 @@ flags = []
 id = "script:{prefix}/govkit/steps/review_rounds.py#down"
 shape = "verb"
 entry = "{prefix}/govkit/steps/review_rounds.py"
+verb = "down"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/govkit/steps/routed_waivers.py#up"
+shape = "verb"
+entry = "{prefix}/govkit/steps/routed_waivers.py"
+verb = "up"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/govkit/steps/routed_waivers.py#witness"
+shape = "verb"
+entry = "{prefix}/govkit/steps/routed_waivers.py"
+verb = "witness"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/govkit/steps/routed_waivers.py#down"
+shape = "verb"
+entry = "{prefix}/govkit/steps/routed_waivers.py"
 verb = "down"
 flags = []
 

@@ -7743,6 +7743,11 @@
       "file": "tools/branch-reconcile/branch_reconcile.py"
     },
     {
+      "id": "check_ancestor",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
       "id": "check_anchor_plant",
       "kind": "function",
       "file": "tools/memory-tree/reuse_entries.py"
@@ -8886,6 +8891,11 @@
       "id": "check_deadline_passed",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_debt_file",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "check_dec_rest",
@@ -13188,6 +13198,11 @@
       "file": "tools/memory-tree/routed_commits.py"
     },
     {
+      "id": "check_routed_waivers_step",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_row",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
@@ -15785,6 +15800,11 @@
     {
       "id": "cmd_down",
       "kind": "function",
+      "file": "tools/govkit/steps/routed_waivers.py"
+    },
+    {
+      "id": "cmd_down",
+      "kind": "function",
       "file": "tools/govkit/steps/spawn_guard_pack.py"
     },
     {
@@ -16385,6 +16405,11 @@
     {
       "id": "cmd_up",
       "kind": "function",
+      "file": "tools/govkit/steps/routed_waivers.py"
+    },
+    {
+      "id": "cmd_up",
+      "kind": "function",
       "file": "tools/govkit/steps/spawn_guard_pack.py"
     },
     {
@@ -16471,6 +16496,11 @@
       "id": "cmd_witness",
       "kind": "function",
       "file": "tools/govkit/steps/reviewer_merge.py"
+    },
+    {
+      "id": "cmd_witness",
+      "kind": "function",
+      "file": "tools/govkit/steps/routed_waivers.py"
     },
     {
       "id": "cmd_witness",
@@ -18148,6 +18178,11 @@
       "file": "tools/drift-audit/drift_report.py"
     },
     {
+      "id": "derive_debt_path",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
       "id": "derive_deciders",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
@@ -19688,9 +19723,19 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "derive_landed_point",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
       "id": "derive_landed_revision",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "derive_landing",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "derive_language",
@@ -25463,6 +25508,11 @@
       "file": "tools/govkit/steps/reviewer_merge.py"
     },
     {
+      "id": "load_conf_to_policy",
+      "kind": "function",
+      "file": "tools/govkit/steps/routed_waivers.py"
+    },
+    {
       "id": "load_conversion",
       "kind": "function",
       "file": "tools/govkit/steps/conf_pins_to_ledger.py"
@@ -26516,6 +26566,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/govkit/steps/reviewer_merge.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/govkit/steps/routed_waivers.py"
     },
     {
       "id": "main",
@@ -29241,6 +29296,16 @@
       "id": "parse_dead_path",
       "kind": "function",
       "file": "tools/memory-tree/convert_registry.py"
+    },
+    {
+      "id": "parse_debt_file",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
+      "id": "parse_debt_mark",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "parse_decision_tail",
@@ -33928,9 +33993,19 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "read_debt_copy",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
       "id": "read_debt_gloss",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
+    },
+    {
+      "id": "read_debt_state",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "read_decision",
@@ -35666,6 +35741,11 @@
       "id": "read_history_range",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
+      "id": "read_history_rules",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "read_hold_beacon",
@@ -42753,6 +42833,11 @@
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
     },
     {
+      "id": "read_whole_range",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
       "id": "read_widen_paths",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -45678,6 +45763,11 @@
       "file": "tools/branch-reconcile/branch_reconcile.py"
     },
     {
+      "id": "render_debt_findings",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
       "id": "render_delta_line",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -46186,6 +46276,11 @@
       "id": "render_kit_cites",
       "kind": "function",
       "file": "tools/workflows/check-protocol-parity.test.sh"
+    },
+    {
+      "id": "render_kit_path",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "render_labels",
@@ -66631,6 +66726,11 @@
       "id": "write_cutoff_fixture",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "write_debt_file",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "write_decl",

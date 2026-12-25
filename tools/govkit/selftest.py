@@ -7097,6 +7097,54 @@ def check_review_rounds_step(tmp: pathlib.Path) -> None:
           got == "[review]\nmax-rounds = 5\n\n[review.design]\nround-count = 5\n", repr(got))
 
 
+def check_routed_waivers_step(tmp: pathlib.Path) -> None:
+    """TOOL-aLapsedWaiver-3 AC9 — the up, down and witness argvs of `routed_waivers.py` over scratch targets, each
+    run under `-I` as the runner runs it, with its one `raise Refusal` site reached. The key stands twice among other
+    lines, one of them CRLF. RED against an up that drops the line below the key, and against a down that
+    writes the key back at the end of the conf."""
+    step_py = HERE / "steps" / "routed_waivers.py"
+
+    def run_step(verb: str, t: pathlib.Path) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, "-I", str(step_py), verb, str(t)], capture_output=True,
+                              text=True, encoding="utf-8")
+
+    def build_waived(tag: str, conf) -> pathlib.Path:
+        t = tmp / tag
+        t.mkdir(parents=True)
+        if conf is not None:
+            (t / ".memory-tree.conf").write_bytes(conf)
+        return t
+
+    def read_files(t: pathlib.Path) -> dict:
+        return {q.relative_to(t).as_posix(): q.read_bytes() for q in t.rglob("*") if q.is_file()}
+
+    conf = (b'MEMORY_ROOT=memory\n# ROUTED_COMMIT_WAIVED \xe2\x80\x94 a note\nROUTED_COMMIT_WAIVED="abc1234"\r\nROUTED_PATHS="src/"\r\n'
+            b"  ROUTED_COMMIT_WAIVED='def5678'  # two\nFAMILIES=\"tooling:TOOL\"")
+    rest = b'MEMORY_ROOT=memory\n# ROUTED_COMMIT_WAIVED \xe2\x80\x94 a note\nROUTED_PATHS="src/"\r\nFAMILIES="tooling:TOOL"'
+    t = build_waived("rw-two", conf)
+    seen = [run_step(v, t) for v in ("witness", "up", "witness")]
+    held = (t / ".memory-tree.conf").read_bytes()
+    check("[aLW-3 AC9] the up takes both assignments of the key out and keeps every other line byte for byte, its "
+          "witness exiting 1 before and 0 after", [p.returncode for p in seen] == [1, 0, 0] and held == rest,
+          repr(held) + "".join(p.stdout + p.stderr for p in seen))
+    seen = [run_step(v, t) for v in ("up", "down", "witness")]
+    check("[aLW-3 AC9] a second up writes nothing, the down restores the conf byte-identical and leaves no other "
+          "file, and the witness exits 1 again", [p.returncode for p in seen] == [0, 0, 1]
+          and read_files(t) == {".memory-tree.conf": conf}, "".join(p.stdout + p.stderr for p in seen))
+    seen = [run_step(v, t) for v in ("up", "witness")]
+    (t / ".memory-tree.conf").write_bytes(rest + b"\nBACKLOG_MODE=builds\n")
+    down = run_step("down", t)
+    check("[aLW-3 AC9] an up after the down applies again, and a conf edited since then makes the down exit 1 and keep it",
+          [p.returncode for p in seen] == [0, 0] and down.returncode == 1 and "changed since the step's up" in down.stderr
+          and (t / ".memory-tree.conf").read_bytes() == rest + b"\nBACKLOG_MODE=builds\n", down.stdout + down.stderr)
+    for tag, data, want in (("a conf with no such line", rest, 0), ("no conf", None, 0), ("a conf that is not UTF-8", b"ROUTED_COMMIT_WAIVED=\xff\n", 1)):
+        t = build_waived("rw-" + tag.replace(" ", "-"), data)
+        up = run_step("up", t)
+        check(f"[aLW-3 AC9] a target with {tag}: the up exits {want} and writes nothing",
+              up.returncode == want and read_files(t) == ({} if data is None else {".memory-tree.conf": data})
+              and (not want or ".memory-tree.conf: not UTF-8" in up.stderr), up.stdout + up.stderr)
+
+
 def check_inherited_red_step(tmp: pathlib.Path) -> None:
     """TOOL-dWitnessedBar-44 AC1 AC2 AC3 — `inherited_red.py` reads `INHERITED_RED` from both files
     the kit before it read, the hook's `.githooks/gate-env.sh` and the driver's `GATE_POLICY_FILE`,
@@ -9650,6 +9698,7 @@ def main() -> int:
         check_unattended_dissolve_steps(tmp / "dud")
         check_kickoff_facts_step()
         check_review_rounds_step(tmp / "drr")
+        check_routed_waivers_step(tmp / "drw")
         check_inherited_red_step(tmp / "dir")
         check_receipt_schema(tmp / "drs")
         check_kit_attestations(tmp / "dka")

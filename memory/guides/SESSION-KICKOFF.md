@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-25T12:08:21+02:00 @ c32506e3e8a066ee1566f5510ae13a21369b1717
+last-audit: 2026-12-25T14:20:05+02:00 @ 63eb43c1e57e9c2c85ce029f6ffe85e048bfd4a3
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: 8acddf37a693f4b590aa936a528f98396d4ced6f
+last-body-change: 63eb43c1e57e9c2c85ce029f6ffe85e048bfd4a3
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -145,10 +145,6 @@ correction> · prune when <condition>`. Starts empty; prune per-entry, never del
   once its owner build has landed, so a reader spelled in a form the scan does not know reds main after the landing
   and never the build; pass the key as a literal, or as a constant of the same file, in the call that reads it
   (TOOL-dFurnishedOrders-73) · prune when the arm grades an unlanded owner's keys.
-- 2026-12-24 · `ROUTED_COMMIT_WAIVED` as the way past a red-fix commit over the lane's limits · the pushed range reads
-  no waiver, so such a commit blocks the push of every commit after it; run `routed_commits.py --red-fix-limits HEAD`
-  before the next commit, `.claude/roles.json` and the rendered role files being guarded (TOOL-dFurnishedOrders-73) ·
-  prune when the commit hook grades the limits.
 
 
 ### Environment traps worth front-loading

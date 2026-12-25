@@ -8,6 +8,9 @@
 |---|---|---|
 | [2026-12-25-build-TOOL-aLapsedWaiver-1-history-replay-instruments.md](../build/2026-12-25-build-TOOL-aLapsedWaiver-1-history-replay-instruments.md) | research | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 |
 | [2026-12-25-build-TOOL-aLapsedWaiver-1-research-history-replay.md](../build/2026-12-25-build-TOOL-aLapsedWaiver-1-research-history-replay.md) | research | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 |
+| [2026-12-25-build-TOOL-aLapsedWaiver-3-deviation-7.md](../build/2026-12-25-build-TOOL-aLapsedWaiver-3-deviation-7.md) | deviation | — |
+| [2026-12-25-build-TOOL-aLapsedWaiver-3-deviation-8.md](../build/2026-12-25-build-TOOL-aLapsedWaiver-3-deviation-8.md) | deviation | — |
+| [2026-12-25-build-TOOL-aLapsedWaiver-3-deviation-9.md](../build/2026-12-25-build-TOOL-aLapsedWaiver-3-deviation-9.md) | deviation | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-1-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-1-prompt-writer.md) | log | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-5-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-5-prompt-writer.md) | log | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-7-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-7-prompt-writer.md) | log | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 |

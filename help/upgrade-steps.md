@@ -427,6 +427,38 @@ python tools/govkit/steps/review_rounds.py down <repo>     # exit 1 if a file ch
 
 Then commit the result, `.governance/steps/unattended/` included.
 
+## Where `ROUTED_COMMIT_WAIVED` went
+
+The key listed landed commits that the `routed commits name a specced unit` leg excused. That leg blocks only on
+commits that have not landed now, and a landed one is [filed once](commit-checks.md#a-commit-that-landed-anyway), so
+nothing reads the key. The step `memory-tree/routed-commit-waivers-retired` takes every assignment of it out of
+`.memory-tree.conf` and keeps each other line, your comments included. A conf that is not UTF-8 is refused, exit 1,
+with nothing written. Its down puts the conf back byte-for-byte. `update --write` runs it as one of its steps; to
+run it by hand, from this checkout: <!-- usage: script:tools/govkit/steps/routed_waivers.py#up 5678133e --> <!-- usage: script:tools/govkit/steps/routed_waivers.py#witness 13dbd000 --> <!-- usage: script:tools/govkit/steps/routed_waivers.py#down a818c2c2 -->
+
+<!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter, and a <repo> placeholder -->
+```sh
+python tools/govkit/steps/routed_waivers.py up <repo>       # exit 1, writing nothing, on a conf that is not UTF-8
+python tools/govkit/steps/routed_waivers.py witness <repo>  # exit 0 once no ROUTED_COMMIT_WAIVED is left
+python tools/govkit/steps/routed_waivers.py down <repo>     # exit 1 if the conf changed since the up
+```
+
+Then commit the result, `.governance/steps/memory-tree/` included, and add this line to `.gitattributes`, so that two
+branches that both moved the file's mark merge with no conflict:
+
+```gitattributes
+memory/project/routed-debt.txt merge=ours
+```
+
+The step does not write the file. Your next `regen.py --write` does, by your own rules, and a landing runs it. In a
+repository with a long history the first write can outlive `GATE_REGEN_BOUND`; run the kit's own command there once
+and commit the file:
+
+<!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
+```sh
+python <prefix>/memory-tree/routed_commits.py --debt-write
+```
+
 ## Where `INHERITED_RED`'s value lives
 
 Which red blocks a landing is the policy key `verdict.blocks` in `.governance/policy.toml` now, and

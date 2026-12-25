@@ -602,7 +602,7 @@ if [ -f "$HOOK" ]; then
   git -C "$F12" config commit.gpgsign false
   git -C "$F12" config core.autocrlf false
   git -C "$F12" config core.hooksPath "$F12/.nohooks"
-  printf 'MEMORY_ROOT="memory"\nROUTED_PATHS="src/"\nROUTED_COMMIT_CUTOFF="2001-01-01"\nFAMILIES="tooling:TOOL"\nROUTED_COMMIT_WAIVED=""\nLEG_MANIFEST="legs.json"\n' \
+  printf 'MEMORY_ROOT="memory"\nROUTED_PATHS="src/"\nROUTED_COMMIT_CUTOFF="2001-01-01"\nFAMILIES="tooling:TOOL"\nLEG_MANIFEST="legs.json"\n' \
     > "$F12/.memory-tree.conf"
   printf '[{"name": "leg one"}]\n' > "$F12/legs.json"
   printf 'a\n' > "$F12/src/a.txt"

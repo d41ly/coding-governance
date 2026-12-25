@@ -1136,8 +1136,9 @@ bp=$(printf '%s\n' "$p1" | grep . | while IFS= read -r e; do case "$e" in
   # `[[upgrade]]` steps write at this DEFAULT path at every adopter (TOOL-dWitnessedBar-16 S14).
   F:drift-pins.txt|F:drift-baselines.txt) ;;
   # The same class: this kit's `conf-scalar-pins` ledger, which its adopter seeds at this path at
-  # `--scaffold` and at every update's `--seed-pins` (TOOL-dWitnessedBar-46 S4).
-  F:conf-scalar-pins.txt) ;;
+  # `--scaffold` and at every update's `--seed-pins` (TOOL-dWitnessedBar-46 S4), and the landed commits its
+  # routed-commits leg files, which `regen.py --write` writes at every adopter (TOOL-aLapsedWaiver-3 S6).
+  F:conf-scalar-pins.txt|F:routed-debt.txt) ;;
   # The same class: the memory-tree and codebase-map kits' keyed pin populations and the date
   # cutoffs, which their adopter seeds at these paths (TOOL-dWitnessedBar-17 S7). The two unseeded
   # homes, `live-rows.txt` and `severity-unlabelled.txt`, are never written while their seed is

@@ -172,7 +172,7 @@ Any other generated region, and any other change under `spec/`, is refused as be
 
 ### Where a fix over a limit is refused
 
-The commit and the push both refuse it, because no waiver excuses a commit once it is published. At the
+The commit and the push both refuse it, while it can still be changed. At the
 commit, the `commit-msg` hook grades what the commit adds to `HEAD`, and one refusal lists every limit it
 is over beside the trailer's own finding:
 
@@ -200,7 +200,7 @@ close under `LANDER_MODE = in-place` hands its bar the same base the push will u
 what the push means. Under `primary` the push is the first to grade the range.
 
 Grade one commit yourself with
-`python tools/memory-tree/routed_commits.py --red-fix-limits <rev>`. It exits 0 inside the limits, <!-- usage: script:tools/memory-tree/routed_commits.py f60a87d3 -->
+`python tools/memory-tree/routed_commits.py --red-fix-limits <rev>`. It exits 0 inside the limits, <!-- usage: script:tools/memory-tree/routed_commits.py 07783827 -->
 1 over one, and 2 when `<rev>` names no commit or the commit carries no trailer:
 
 ```text
@@ -208,7 +208,7 @@ routed-commits: red-fix limits · <sha> is inside all four · bound 69 line(s)
 routed-commits FAILED — a Red-fix commit is outside the inline lane's limits:
 ```
 
-Under the second line it prints one line per limit the commit is over, then the way out. The verb reads no waiver.
+Under the second line it prints one line per limit the commit is over, then the way out.
 
 ## The record
 
@@ -400,18 +400,19 @@ inline-red-fixes = "off"
 ```
 
 Turning the key `off` reds nothing that landed: the commit grader applies the key to the pushed
-range and never to the history, so a lane commit already in history is still admitted. The key is
+range and to what has not landed, so a landed lane commit is still admitted. The key is
 read at the landed revision, so a branch cannot flip its own switch. A read the policy reader
 refuses, or a value that is neither `on` nor `off`, leaves the write gate's refusal standing with
 one line saying why. The write gate reads the key last: with no red open, or for a writer the lane
 never admits, it does not read the key and the refusal carries no such line.
 [The policy file](policy.md) says how a key is set and read.
 
-Two parts of the lane run whatever the key reads, because they grade history and not the write.
+Two parts of the lane run whatever the key reads, because they grade commits and not the write.
 The commit grader's limits pass grades every commit carrying the trailer and prints one
 `red-fix limits · graded <n>` line per graded population on every run, `graded 0` included. The
 join grades every `Red-fix:` commit against its record and prints its summary line on every run.
-With the key `off` both still print, and both can still red. The `seen red-fix` verb and the
+With the key `off` both still print, and both can still red. A fix over a limit that landed anyway reds nothing:
+it is [filed once](commit-checks.md#a-commit-that-landed-anyway). The `seen red-fix` verb and the
 close's reading of it ignore the key too: a red-fix record already in the range is graded either way.
 With the key `off` the `--pay-leg` verb still runs its leg and writes its ledger row. The move into
 `VERIFYING` still prints each `is payable here` line. The close still writes its `OWED` and paid
