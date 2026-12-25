@@ -1,6 +1,6 @@
 # TOOL-dTaggedLuggage-1 — the role metrics file opens with its own Serves and Caused-by lines
 
-**Status:** SPECCED · rev-1 · 2026-12-25 · node d · Tier-2 · base 0561beeb · streams tooling · order 1 · closes TOOL-dFurnishedOrders-125
+**Status:** INPROGRESS · rev-1 · 2026-12-25 · node d · Tier-2 · base 0561beeb · streams tooling · order 1 · closes TOOL-dFurnishedOrders-125
 
 <!-- gen:spec-records -->
 

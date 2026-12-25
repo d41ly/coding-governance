@@ -44,13 +44,13 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 1 unit(s) · node d · opened 2026-12-25 · streams tooling
+**Build status:** INPROGRESS · 1 unit(s) · node d · opened 2026-12-25 · streams tooling
 ids TOOL-dTaggedLuggage-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dTaggedLuggage-1 — the role metrics file opens with its own Serves and Caused-by lines](spec/2026-12-25-spec-TOOL-dTaggedLuggage-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-25 |
+| [TOOL-dTaggedLuggage-1 — the role metrics file opens with its own Serves and Caused-by lines](spec/2026-12-25-spec-TOOL-dTaggedLuggage-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-25 |
 <!-- /gen:build-units -->
 
 Records: 3 bound to this build, across 2 record folder(s).
