@@ -387,6 +387,8 @@ released-rows|0|only replaced edits left, and nothing lost
 released-cost|0|a sweep costs what was released
 gc-predates|0|refused on wt4, wt3 read and then skipped by name, refused on none, refused on a conf
 held-key|0|held keys as listed, failures asked again, every flag read
+shared-rows|0|equal answers stored once, and each served its own
+dead-on-build|0|dead versions left with the build that added one
 """
 
 
