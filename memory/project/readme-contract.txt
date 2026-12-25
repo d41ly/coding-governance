@@ -280,3 +280,4 @@ memory/builds/aBusyIdler/README.md	bound	1	d936222f8b94ae3f5571fc97b5978756af7c5
 memory/builds/dUncutBrief/README.md	bound	1	de682d1fd09700229b22b59c4d6bcc3cd567607b	seeded
 memory/builds/dTwinnedHeads/README.md	bound	1	ab31937ab6436d42534aca1afa5e553ac4f06638	seeded
 memory/builds/dRedeemedHarness/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
+memory/builds/dKeyedImage/README.md	bound	1	8674b893e0c109e6716d4f60b7da71702578b54d	seeded
