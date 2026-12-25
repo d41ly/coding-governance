@@ -1,3 +1,5 @@
+# **Serves:** log TOOL-dRedeemedHarness-1
+# **Caused-by:** TOOL-dRedeemedHarness-1
 role	item	task-sha	agent	class	count
 gov-spec-writer	-	-	ab8499a3e23acfdfd	state	15
 gov-spec-writer	-	-	ab8499a3e23acfdfd	locate	4

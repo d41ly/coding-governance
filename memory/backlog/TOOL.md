@@ -756,6 +756,38 @@ Cite ids, never line numbers.
 | [TOOL-dRedeemedHarness-19](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | LOW | — | 2026-12-25 | derive_kit_files of the fixture seeder hand-writes the rule for which… |
 | [TOOL-dRedeemedHarness-20](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | LOW | — | 2026-12-25 | two helpers repeat part of an older one: the seeder's --whole copy of a… |
 | [TOOL-dRedeemedHarness-21](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | LOW | — | 2026-12-25 | write_ready_spec of the driver suite says it is the one writer of a… |
+| [TOOL-dRedeemedHarness-22](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite line-length gate selftest red at 1142b3cb on the daily… |
+| [TOOL-dRedeemedHarness-23](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite pre-push run-log line red at 1142b3cb on the daily held… |
+| [TOOL-dRedeemedHarness-24](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite measure-legs selftest red at 1142b3cb on the daily held… |
+| [TOOL-dRedeemedHarness-25](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite python resolver (behaviour + inline parity + idiom ban)… |
+| [TOOL-dRedeemedHarness-26](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite pre-push self-test red at 1142b3cb on the daily held… |
+| [TOOL-dRedeemedHarness-27](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite push-main self-test red at 1142b3cb on the daily held… |
+| [TOOL-dRedeemedHarness-28](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite run-gates canary red at 1142b3cb on the daily held job,… |
+| [TOOL-dRedeemedHarness-29](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite run-gates gov canary red at 1142b3cb on the daily held… |
+| [TOOL-dRedeemedHarness-30](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite run-gates evidence red at 1142b3cb on the daily held… |
+| [TOOL-dRedeemedHarness-31](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended driver selftest shard 7/8 red at 1142b3cb on… |
+| [TOOL-dRedeemedHarness-32](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended cross-component red at 1142b3cb on the daily… |
+| [TOOL-dRedeemedHarness-33](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended brief-recorded selftest red at 1142b3cb on… |
+| [TOOL-dRedeemedHarness-34](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended gate selftest shard 1/8 red at 1142b3cb on… |
+| [TOOL-dRedeemedHarness-35](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended driver selftest shard 2/8 red at 1142b3cb on… |
+| [TOOL-dRedeemedHarness-36](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended driver selftest shard 1/8 red at 1142b3cb on… |
+| [TOOL-dRedeemedHarness-37](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended driver selftest shard 4/8 red at 1142b3cb on… |
+| [TOOL-dRedeemedHarness-38](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended driver selftest shard 3/8 red at 1142b3cb on… |
+| [TOOL-dRedeemedHarness-39](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended driver selftest shard 5/8 red at 1142b3cb on… |
+| [TOOL-dRedeemedHarness-40](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended driver selftest shard 8/8 red at 1142b3cb on… |
+| [TOOL-dRedeemedHarness-41](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended driver selftest shard 6/8 red at 1142b3cb on… |
+| [TOOL-dRedeemedHarness-42](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended gate selftest shard 3/8 red at 1142b3cb on… |
+| [TOOL-dRedeemedHarness-43](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended gate selftest shard 4/8 red at 1142b3cb on… |
+| [TOOL-dRedeemedHarness-44](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended gate selftest shard 2/8 red at 1142b3cb on… |
+| [TOOL-dRedeemedHarness-45](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended gate selftest shard 6/8 red at 1142b3cb on… |
+| [TOOL-dRedeemedHarness-46](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended gate selftest shard 5/8 red at 1142b3cb on… |
+| [TOOL-dRedeemedHarness-47](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended kit gate red at 1142b3cb on the daily held… |
+| [TOOL-dRedeemedHarness-48](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended gate selftest shard 7/8 red at 1142b3cb on… |
+| [TOOL-dRedeemedHarness-49](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended pass-order selftest red at 1142b3cb on the… |
+| [TOOL-dRedeemedHarness-50](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended pass-tree selftest red at 1142b3cb on the… |
+| [TOOL-dRedeemedHarness-51](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended runlog-writer selftest red at 1142b3cb on… |
+| [TOOL-dRedeemedHarness-52](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended-build self-test red at 1142b3cb on the daily… |
+| [TOOL-dRedeemedHarness-53](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended gate selftest shard 8/8 red at 1142b3cb on… |
 | [TOOL-dRemeasuredRender-2](../builds/dRemeasuredRender/BACKLOG.md) | OPEN | LOW | — | 2026-10-11 | the location-probe scanner does not see a probe whose cd <dir> carries… |
 | [TOOL-dRetiredFork-22](../builds/dRetiredFork/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-02 | THE BUILD HARNESS'S AUDIT STAGE CANNOT EVER COMPLETE, so BUILD is… |
 | [TOOL-dRetiredFork-23](../builds/dRetiredFork/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-03 | THE GIT-ENV LEAK LIST NOW EXISTS IN THREE COPIES AND NOTHING COMPARES… |

@@ -11,6 +11,38 @@
 - TOOL-dRedeemedHarness-19 · filed 2026-12-25 · `derive_kit_files` of the fixture seeder hand-writes the rule for which open is a read that `tools/lib/read_open.py` owns, and the pre-push suite derives the policy kit's file list a second way · seen `tools/unattended/fixture-kits.sh`@c7ea5382 run `grep -n note_open tools/unattended/fixture-kits.sh` · accept the seeder carries the gated read_open_py block, and one derivation of the policy kit's list serves both suites
 - TOOL-dRedeemedHarness-20 · filed 2026-12-25 · two helpers repeat part of an older one: the seeder's `--whole` copy of a kit's tracked files, and `readCall` of the unattended-build suite · seen `tools/unattended/landing_run.py`@c7ea5382 run `grep -n write_kit_files tools/unattended/landing_run.py` · accept one lister serves the kit copies, and one bracket walk serves both workflow suites
 - TOOL-dRedeemedHarness-21 · filed 2026-12-25 · `write_ready_spec` of the driver suite says it is the one writer of a fixture spec meant READY, while eight places still print the same bytes by hand · seen `tools/unattended/unattended.test.sh`@c7ea5382 run `grep -n write_ready_spec tools/unattended/unattended.test.sh` · accept each of the eight calls the helper, or its comment says which do not
+- TOOL-dRedeemedHarness-22 · filed 2026-12-25 · held red: suite line-length gate selftest red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/check-line-length.test.sh`@1142b3cb run `bash {prefix}/check-line-length.test.sh` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-23 · filed 2026-12-25 · held red: suite pre-push run-log line red at 1142b3cb on the daily held job, run 51577803004 · seen `.githooks/pre-push.runlog.test.sh`@1142b3cb run `bash .githooks/pre-push.runlog.test.sh` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-24 · filed 2026-12-25 · held red: suite measure-legs selftest red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/run-gates/measure_legs.py`@1142b3cb run `python3 {prefix}/run-gates/measure_legs.py --selftest` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-25 · filed 2026-12-25 · held red: suite python resolver (behaviour + inline parity + idiom ban) red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/lib/resolve-python.test.sh`@1142b3cb run `bash {prefix}/lib/resolve-python.test.sh` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-26 · filed 2026-12-25 · held red: suite pre-push self-test red at 1142b3cb on the daily held job, run 51577803004 · seen `.githooks/pre-push.test.sh`@1142b3cb run `bash .githooks/pre-push.test.sh` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-27 · filed 2026-12-25 · held red: suite push-main self-test red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/push-main.test.sh`@1142b3cb run `bash {prefix}/push-main.test.sh` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-28 · filed 2026-12-25 · held red: suite run-gates canary red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/run-gates/run-gates.test.sh`@1142b3cb run `bash {prefix}/run-gates/run-gates.test.sh` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-29 · filed 2026-12-25 · held red: suite run-gates gov canary red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/run-gates/run-gates.gov.test.sh`@1142b3cb run `bash {prefix}/run-gates/run-gates.gov.test.sh` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-30 · filed 2026-12-25 · held red: suite run-gates evidence red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/run-gates/run-gates.evidence.test.sh`@1142b3cb run `bash {prefix}/run-gates/run-gates.evidence.test.sh` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-31 · filed 2026-12-25 · held red: suite unattended driver selftest shard 7/8 red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-32 · filed 2026-12-25 · held red: suite unattended cross-component red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-33 · filed 2026-12-25 · held red: suite unattended brief-recorded selftest red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-34 · filed 2026-12-25 · held red: suite unattended gate selftest shard 1/8 red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-35 · filed 2026-12-25 · held red: suite unattended driver selftest shard 2/8 red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-36 · filed 2026-12-25 · held red: suite unattended driver selftest shard 1/8 red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-37 · filed 2026-12-25 · held red: suite unattended driver selftest shard 4/8 red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-38 · filed 2026-12-25 · held red: suite unattended driver selftest shard 3/8 red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-39 · filed 2026-12-25 · held red: suite unattended driver selftest shard 5/8 red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-40 · filed 2026-12-25 · held red: suite unattended driver selftest shard 8/8 red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-41 · filed 2026-12-25 · held red: suite unattended driver selftest shard 6/8 red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-42 · filed 2026-12-25 · held red: suite unattended gate selftest shard 3/8 red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-43 · filed 2026-12-25 · held red: suite unattended gate selftest shard 4/8 red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-44 · filed 2026-12-25 · held red: suite unattended gate selftest shard 2/8 red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-45 · filed 2026-12-25 · held red: suite unattended gate selftest shard 6/8 red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-46 · filed 2026-12-25 · held red: suite unattended gate selftest shard 5/8 red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-47 · filed 2026-12-25 · held red: suite unattended kit gate red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/unattended/check-unattended.sh`@1142b3cb run `bash {prefix}/unattended/check-unattended.sh` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-48 · filed 2026-12-25 · held red: suite unattended gate selftest shard 7/8 red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-49 · filed 2026-12-25 · held red: suite unattended pass-order selftest red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-50 · filed 2026-12-25 · held red: suite unattended pass-tree selftest red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-51 · filed 2026-12-25 · held red: suite unattended runlog-writer selftest red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-52 · filed 2026-12-25 · held red: suite unattended-build self-test red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/workflows/unattended-build.test.sh`@1142b3cb run `bash {prefix}/workflows/unattended-build.test.sh` · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-53 · filed 2026-12-25 · held red: suite unattended gate selftest shard 8/8 red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
 
 ## Dispositions
 - SEV · TOOL-dRedeemedHarness-12 · HIGH · the driver can refuse a sound write on Windows, and unit 7's arm no longer counts the case there
@@ -33,3 +65,67 @@
 - KEEP · TOOL-dRedeemedHarness-19 · filed by this build's unattended run for a later build; outside this build's goal, which is the held suites its asks name
 - KEEP · TOOL-dRedeemedHarness-20 · filed by this build's unattended run for a later build; outside this build's goal, which is the held suites its asks name
 - KEEP · TOOL-dRedeemedHarness-21 · filed by this build's unattended run for a later build; outside this build's goal, which is the held suites its asks name
+- SEV · TOOL-dRedeemedHarness-22 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-22 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dRedeemedHarness-23 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-23 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dRedeemedHarness-24 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-24 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dRedeemedHarness-25 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-25 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dRedeemedHarness-26 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-26 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dRedeemedHarness-27 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-27 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dRedeemedHarness-28 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-28 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dRedeemedHarness-29 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-29 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dRedeemedHarness-30 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-30 · filed by an unattended run for the owning build; outside this build's goal
+- SEV · TOOL-dRedeemedHarness-31 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-31 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
+- SEV · TOOL-dRedeemedHarness-32 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-32 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
+- SEV · TOOL-dRedeemedHarness-33 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-33 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
+- SEV · TOOL-dRedeemedHarness-34 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-34 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
+- SEV · TOOL-dRedeemedHarness-35 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-35 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
+- SEV · TOOL-dRedeemedHarness-36 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-36 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
+- SEV · TOOL-dRedeemedHarness-37 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-37 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
+- SEV · TOOL-dRedeemedHarness-38 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-38 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
+- SEV · TOOL-dRedeemedHarness-39 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-39 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
+- SEV · TOOL-dRedeemedHarness-40 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-40 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
+- SEV · TOOL-dRedeemedHarness-41 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-41 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
+- SEV · TOOL-dRedeemedHarness-42 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-42 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
+- SEV · TOOL-dRedeemedHarness-43 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-43 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
+- SEV · TOOL-dRedeemedHarness-44 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-44 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
+- SEV · TOOL-dRedeemedHarness-45 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-45 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
+- SEV · TOOL-dRedeemedHarness-46 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-46 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
+- SEV · TOOL-dRedeemedHarness-47 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-47 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
+- SEV · TOOL-dRedeemedHarness-48 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-48 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
+- SEV · TOOL-dRedeemedHarness-49 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-49 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
+- SEV · TOOL-dRedeemedHarness-50 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-50 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
+- SEV · TOOL-dRedeemedHarness-51 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-51 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
+- SEV · TOOL-dRedeemedHarness-52 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-52 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
+- SEV · TOOL-dRedeemedHarness-53 · HIGH · a held self-test is red on the default branch's daily job
+- KEEP · TOOL-dRedeemedHarness-53 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
