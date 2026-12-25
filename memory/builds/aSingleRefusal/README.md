@@ -62,7 +62,7 @@ ids TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSing
 | [TOOL-aSingleRefusal-7 — the refresh of the shared hooks never changes a hook that is running](spec/2026-12-25-spec-TOOL-aSingleRefusal-7.md) | 6 | 1 | INPROGRESS | rev-1 | 2026-12-25 |
 <!-- /gen:build-units -->
 
-Records: 37 bound to this build, across 4 record folder(s).
+Records: 38 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -98,7 +98,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | briefs | `2026-12-24-prompt-TOOL-aSingleRefusal-5-2-builder.md`, `2026-12-24-prompt-TOOL-aSingleRefusal-5-1-prompt-writer.md` and 13 more under prompts/ |
 | reviews | `2026-12-24-review-TOOL-aSingleRefusal-5-closing-diff-round3.md` (CLEAN WITH FIXES), `2026-12-24-review-TOOL-aSingleRefusal-3-closing-diff-round2.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
 | deviation | `2026-12-25-build-TOOL-aSingleRefusal-7-deviation-3.md`, `2026-12-24-build-TOOL-aSingleRefusal-5-deviation-2.md` and 7 more under build/ |
-| widen | `2026-12-25-build-TOOL-aSingleRefusal-7-widen-6.md`, `2026-12-24-build-TOOL-aSingleRefusal-5-widen-5.md` and 4 more under build/ |
+| widen | `2026-12-25-build-TOOL-aSingleRefusal-7-widen-7.md`, `2026-12-25-build-TOOL-aSingleRefusal-7-widen-6.md` and 5 more under build/ |
 | research | `2026-12-23-build-TOOL-aSingleRefusal-1-research-concept-tests.md`, `2026-12-23-build-TOOL-aSingleRefusal-1-concept-tests-instruments.md` |
 | logs | `2026-12-24-build-TOOL-aSingleRefusal-1-agent-ledger.md`, `2026-12-24-build-TOOL-aSingleRefusal-1-1-acceptance-ledger.md` |
 | open asks | `BACKLOG.md`, 1 open |

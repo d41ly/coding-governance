@@ -41,7 +41,7 @@ tools/check-template-size.test.sh	297	b2f64d07b37ddad277fa13d3e43392536127cf67	w
 tools/check-testsuite-counts.sh	85	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/check-testsuite-counts.test.sh	348	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/check-wiring.sh	1646	b5f4a5b6e12357fb6bdc6cf120b9f9b92aa8a304	widened:2026-12-25-build-TOOL-aSingleRefusal-7-widen-6
-tools/check-wiring.test.sh	1926	b5f4a5b6e12357fb6bdc6cf120b9f9b92aa8a304	widened:2026-12-25-build-TOOL-aSingleRefusal-7-widen-6
+tools/check-wiring.test.sh	1933	613edbcb05dd92493afa47e4a70819a3d15dcce7	widened:2026-12-25-build-TOOL-aSingleRefusal-7-widen-7
 tools/codebase-map/adopt-codebase-map.sh	277	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/codebase-map/adopt-codebase-map.test.sh	394	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/drift-audit/adopt-drift-audit.sh	262	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded

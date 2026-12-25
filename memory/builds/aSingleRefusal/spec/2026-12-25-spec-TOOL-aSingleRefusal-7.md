@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-12-25-build-TOOL-aSingleRefusal-7-deviation-3.md](../build/2026-12-25-build-TOOL-aSingleRefusal-7-deviation-3.md) | deviation | — |
 | [2026-12-25-build-TOOL-aSingleRefusal-7-widen-6.md](../build/2026-12-25-build-TOOL-aSingleRefusal-7-widen-6.md) | widen | — |
+| [2026-12-25-build-TOOL-aSingleRefusal-7-widen-7.md](../build/2026-12-25-build-TOOL-aSingleRefusal-7-widen-7.md) | widen | — |
 
 <!-- /gen:spec-records -->
 

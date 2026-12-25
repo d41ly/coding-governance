@@ -2634,6 +2634,7 @@ open(p,"w",encoding="utf-8").write(s[:a]+s[b:])' "./${KP}${RT_KIT}/witnesses.tom
         && cmp -s "$hp/pre-commit" .githooks/pre-commit && ! grep -q BRANCH "$hp/pre-commit" && echo 1 || echo 0)"
   # TOOL-aSingleRefusal-7 AC1 AC2: a refresh moves whole new files over the copy, so a hook that is running keeps
   # the file it opened, which the hard link stands for. The fixture is put back afterwards for the arms below.
+  # On Windows `[ -x ]` is true of any file with a shebang, so there only the refused chmod below shows a lost one.
   _base=$(git rev-parse HEAD); _held=${hp%/*}/held; _was=${hp%/*}/was
   ln "$hp/pre-commit" "$_held"
   printf '#!/bin/sh\n# second\nexit 0\n' > .githooks/pre-commit; git commit -qam "the hook changes"
@@ -2650,6 +2651,14 @@ open(p,"w",encoding="utf-8").write(s[:a]+s[b:])' "./${KP}${RT_KIT}/witnesses.tom
      "$(grep -q 'the trusted copy was NOT refreshed: cannot write' <<<"$out" && diff -r "$_was" "$hp" >/dev/null \
         && ! compgen -G "$hp.*" >/dev/null && echo 1 || echo 0)"
   git hash-object -w .githooks/zz-last >/dev/null
+  # Every blob reads now, and the copy is still behind: a stub first on PATH refuses the chmod, then the move.
+  for _c in "chmod cannot write" "mv cannot move"; do
+    mkdir .git/stub; printf '#!/bin/sh\nexit 1\n' > ".git/stub/${_c%% *}"; chmod +x ".git/stub/${_c%% *}"
+    out=$(PATH="$PWD/.git/stub:$PATH" bash "./${KP}check-wiring.sh" --fix 2>/dev/null); rm -rf .git/stub
+    ck "ASR7 S2 a refused ${_c%% *} refreshes nothing: the note says ${_c#* }, the copy is as it was, no folder left" \
+       "$(grep -q "the trusted copy was NOT refreshed: ${_c#* }" <<<"$out" && diff -r "$_was" "$hp" >/dev/null \
+          && ! compgen -G "$hp.*" >/dev/null && echo 1 || echo 0)"
+  done
   git reset -q --hard "$_base"; mv -f "$_held" "$hp/pre-commit"; rm -rf "$_was"
   git config --unset core.hooksPath; printf '# planted\n' >> "$hp/pre-commit"
   ( cd "$OOT/wt" && bash "./${KP}check-wiring.sh" --session >/dev/null 2>&1 )
