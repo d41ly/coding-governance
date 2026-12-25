@@ -789,6 +789,8 @@ Cite ids, never line numbers.
 | [TOOL-dRedeemedHarness-53](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | held red: suite unattended gate selftest shard 8/8 red at 1142b3cb on… |
 | [TOOL-dRedeemedHarness-54](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | MED | — | 2026-12-25 | write_role_metrics starts a build's role-metrics file with its header… |
 | [TOOL-dRedeemedHarness-55](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | LOW | — | 2026-12-25 | the scratch guard refuses handoff.py frame to a rightly spawned prompt… |
+| [TOOL-dRedeemedHarness-56](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | loosening deviation: record… |
+| [TOOL-dRedeemedHarness-57](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | loosening deviation: record… |
 | [TOOL-dRemeasuredRender-2](../builds/dRemeasuredRender/BACKLOG.md) | OPEN | LOW | — | 2026-10-11 | the location-probe scanner does not see a probe whose cd <dir> carries… |
 | [TOOL-dRetiredFork-22](../builds/dRetiredFork/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-02 | THE BUILD HARNESS'S AUDIT STAGE CANNOT EVER COMPLETE, so BUILD is… |
 | [TOOL-dRetiredFork-23](../builds/dRetiredFork/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-03 | THE GIT-ENV LEAK LIST NOW EXISTS IN THREE COPIES AND NOTHING COMPARES… |

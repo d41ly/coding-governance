@@ -45,6 +45,8 @@
 - TOOL-dRedeemedHarness-53 · filed 2026-12-25 · held red: suite unattended gate selftest shard 8/8 red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
 - TOOL-dRedeemedHarness-54 · filed 2026-12-25 · `write_role_metrics` starts a build's role-metrics file with its header row and no Serves line, and hygiene check 21 refuses that file, so the first build to run `handoff.py agents` over returned agents reds its own bar · seen `tools/roles/handoff.py`@d750b1dd run `grep -n METRIC_FIELDS tools/roles/handoff.py` · accept a file the writer creates passes hygiene check 21 with no hand edit
 - TOOL-dRedeemedHarness-55 · filed 2026-12-25 · the scratch guard refuses `handoff.py frame` to a rightly spawned prompt writer whose transcript opens with a queued-command attachment, because it reads only the first record, so the driver must render the handoff instead · seen `tools/hooks/scratch-guard.js`@27b1bebf run `grep -n 'is no user record' tools/hooks/scratch-guard.js` · accept a transcript whose first user record carries the work order's marker is read past leading attachment records
+- TOOL-dRedeemedHarness-56 · filed 2026-12-25 · loosening deviation: record 2026-12-25-build-TOOL-dRedeemedHarness-3-deviation-12 of unit TOOL-dRedeemedHarness-3; revert with `git revert --no-edit 741390e1127d0b437fc80bcc3ebe08bbbba8924f`, then the fold commit whose section 9 line names this record · accept the owner approves the record by a decision row naming TOOL-dRedeemedHarness-3, or the pass is reverted
+- TOOL-dRedeemedHarness-57 · filed 2026-12-25 · loosening deviation: record 2026-12-25-build-TOOL-dRedeemedHarness-7-deviation-28 of unit TOOL-dRedeemedHarness-7; revert with `git revert --no-edit 0239c82d9d0a286c402905e79b43579137635a51`, then the fold commit whose section 9 line names this record · accept the owner approves the record by a decision row naming TOOL-dRedeemedHarness-7, or the pass is reverted
 
 ## Dispositions
 - SEV · TOOL-dRedeemedHarness-12 · HIGH · the driver can refuse a sound write on Windows, and unit 7's arm no longer counts the case there
@@ -135,3 +137,7 @@
 - SEV · TOOL-dRedeemedHarness-55 · LOW · the driver's own render is the working route
 - KEEP · TOOL-dRedeemedHarness-54 · filed by this build's unattended run for a later build; outside this build's goal, which is the held suites its asks name
 - KEEP · TOOL-dRedeemedHarness-55 · filed by this build's unattended run for a later build; outside this build's goal, which is the held suites its asks name
+- SEV · TOOL-dRedeemedHarness-56 · HIGH · a loosening deviation landed with the build and awaits the owner's approval or revert
+- KEEP · TOOL-dRedeemedHarness-56 · filed by the close for the owner's review of a deviation; outside this build's goal
+- SEV · TOOL-dRedeemedHarness-57 · HIGH · a loosening deviation landed with the build and awaits the owner's approval or revert
+- KEEP · TOOL-dRedeemedHarness-57 · filed by the close for the owner's review of a deviation; outside this build's goal
