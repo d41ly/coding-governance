@@ -1,6 +1,6 @@
 # TOOL-aBusyIdler-4 — the first-commit reader starts its rename walk at the commits that add the path, not at HEAD
 
-**Status:** CLOSED · rev-4 · 2026-12-24 · node a · Tier-1 · base c98353bda3 · streams tooling · order 3 · ratified 2026-12-24
+**Status:** CLOSED · rev-6 · 2026-12-25 · node a · Tier-1 · base c98353bda3 · streams tooling · order 3 · ratified 2026-12-24
 
 <!-- gen:spec-records -->
 
@@ -9,6 +9,17 @@
 | [2026-12-23-build-TOOL-aBusyIdler-3-research-claim-and-dispatch.md](../build/2026-12-23-build-TOOL-aBusyIdler-3-research-claim-and-dispatch.md) | research | TOOL-aBusyIdler-3 |
 | [2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md](../build/2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md) | research | TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-5 |
 | [2026-12-24-build-TOOL-aBusyIdler-4-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-aBusyIdler-4-1-acceptance-ledger.md) | log | — |
+| [2026-12-25-build-TOOL-aBusyIdler-1-agent-ledger.md](../build/2026-12-25-build-TOOL-aBusyIdler-1-agent-ledger.md) | log | TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-5 |
+| [2026-12-25-build-TOOL-aBusyIdler-4-2-acceptance-ledger.md](../build/2026-12-25-build-TOOL-aBusyIdler-4-2-acceptance-ledger.md) | log | — |
+| [2026-12-25-build-TOOL-aBusyIdler-4-3-acceptance-ledger.md](../build/2026-12-25-build-TOOL-aBusyIdler-4-3-acceptance-ledger.md) | log | — |
+| [2026-12-25-build-TOOL-aBusyIdler-4-deviation-10.md](../build/2026-12-25-build-TOOL-aBusyIdler-4-deviation-10.md) | deviation | — |
+| [2026-12-25-build-TOOL-aBusyIdler-4-deviation-11.md](../build/2026-12-25-build-TOOL-aBusyIdler-4-deviation-11.md) | deviation | — |
+| [2026-12-25-build-TOOL-aBusyIdler-4-deviation-12.md](../build/2026-12-25-build-TOOL-aBusyIdler-4-deviation-12.md) | deviation | — |
+| [2026-12-25-build-TOOL-aBusyIdler-4-deviation-13.md](../build/2026-12-25-build-TOOL-aBusyIdler-4-deviation-13.md) | deviation | — |
+| [2026-12-25-build-TOOL-aBusyIdler-4-deviation-9.md](../build/2026-12-25-build-TOOL-aBusyIdler-4-deviation-9.md) | deviation | — |
+| [2026-12-25-build-TOOL-aBusyIdler-4-red-fix-1.md](../build/2026-12-25-build-TOOL-aBusyIdler-4-red-fix-1.md) | red-fix | — |
+| [2026-12-25-build-TOOL-aBusyIdler-4-widen-4.md](../build/2026-12-25-build-TOOL-aBusyIdler-4-widen-4.md) | widen | — |
+| [2026-12-25-build-TOOL-aBusyIdler-4-widen-5.md](../build/2026-12-25-build-TOOL-aBusyIdler-4-widen-5.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md) | research | TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-5 |
 | [2026-12-24-prompt-TOOL-aBusyIdler-4-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-4-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aBusyIdler-4-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-4-2-spec-writer.md) | log | — |
@@ -16,6 +27,18 @@
 | [2026-12-24-prompt-TOOL-aBusyIdler-4-4-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-4-4-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aBusyIdler-4-5-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-4-5-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aBusyIdler-4-6-builder.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-4-6-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-4-1-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-1-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-4-2-builder.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-2-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-4-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-3-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-4-4-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-4-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-4-5-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-5-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-4-6-builder.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-6-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-4-7-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-7-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-4-8-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-8-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-4-fix-brief-2.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-fix-brief-2.md) | research | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-4-fix-brief.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-fix-brief.md) | research | — |
+| [2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1.md](../reviews/2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1.md) | diff-review | TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 |
+| [2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round2.md](../reviews/2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round2.md) | diff-review | TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 |
 
 <!-- /gen:spec-records -->
 
@@ -32,8 +55,10 @@ record's path. The same date comes out in about 37% of the time (PINNED 2026-12-
   `--follow --diff-filter=A` walk as its starting points. A path that no commit adds is still walked
   from HEAD, as today. Observed by AC1, AC2 and AC3.
 - **S3** — The comment above the function says that the walk starts at every commit that adds the path,
-  why neither the oldest touch nor the oldest add alone would do, and on which merges the answer still
-  differs from a walk from HEAD. Observed by AC3 and AC4.
+  and why neither the oldest touch nor the oldest add alone would do. It says that this walk and the walk
+  from HEAD can differ wherever the path has more than one add, or where a merge joins a line of history
+  that lacks the path. It names three shapes seen to differ and calls no list complete. Observed by AC3
+  and AC4.
 
 ## 3. Non-goals (OUT)
 
@@ -73,29 +98,42 @@ commit adds therefore gets today's walk and today's answer, for today's cost and
 
 ### Where the two walks can differ
 
-A walk from HEAD changes its path at the newest add it meets. The new walk starts at every add, so it
-meets the same one. Starting at the oldest touch alone would lose an add made after that touch. A scratch
-repository held two histories where that matters. The line above was run in it through the whole
-function (observed 2026-12-24):
+A walk from HEAD changes its path at the newest add it meets. The new walk starts at every add, so that
+no add is lost. Starting at the oldest touch alone would lose an add made after that touch. A scratch
+repository held two histories where that matters, and on both the new walk reads as HEAD does. The line
+above was run in it through the whole function (observed 2026-12-24):
 
 | History of the path | From HEAD | From every add | From the oldest touch, not built |
 |---|---|---|---|
 | added, removed, then added again as a copy of an older file | the older file's date | the same | the path's own first add |
 | first entered inside a merge commit, removed, then added again | the date of the second add | the same | nothing, which a caller reads as NEW |
 
-The two walks can still differ where a merge joins a line of history that lacks the path. If that line
-holds a similar file, the walk from HEAD follows that file too and can print its date. The new walk
-never enters a line that no add of the path descends from. The smallest case is one line that adds `q`
-on 2026-01-19, another that adds the same text as `p` on 2026-01-10, and a merge. For `q` the walk from
-HEAD reads 2026-01-10, and the new walk reads 2026-01-19, its own add. The oldest-touch walk reads the
-same as the new one. Of 236 paths in 250 random histories with many merges and copies, 20 read differently (PINNED
-2026-12-24). HEAD gave an earlier date, a later one or nothing. So a record of that shape could change
-sides of a cutoff, and AC1 is what shows that no tracked record does.
+It is still not the walk from HEAD. The two can differ wherever the path has more than one add, or where a
+merge joins a line of history that lacks the path. The new walk's date can then be earlier or later than
+HEAD's, and no caller is promised either. The comment above the function says so. It names the three
+shapes below, which were seen to differ, and there may be others:
+
+- **A merge joins a line that lacks the path and holds a similar file.** The walk from HEAD follows that
+  file too and can print its date. The new walk never enters a line that no add of the path descends from.
+  The smallest case is one line that adds `q` on 2026-01-19, another that adds the same text as `p` on
+  2026-01-10, and a merge. For `q` the walk from HEAD reads 2026-01-10, and the new walk reads 2026-01-19,
+  its own add. The oldest-touch walk reads the same as the new one.
+- **A merge joins two lines that both add the path**, each by renaming a different file. HEAD read
+  2026-01-10 and the new walk 2026-01-01. With the dates of the two sources swapped, HEAD read 2026-01-01
+  and the new walk 2026-01-05.
+- **The path is removed and added again with commit dates out of order**, with no merge. HEAD read
+  2026-01-01 and the new walk 2026-01-05. `git log --stdin` takes its starting commits by committer date
+  and not by ancestry.
+
+The dates of the last two shapes are those of item 5 of the closing review, round 1, whose skeptic
+observed them in a scratch repository. Of 236 paths in 250 random histories with many merges and copies,
+20 read differently (PINNED 2026-12-24). HEAD gave an earlier date, a later one or nothing. So a record of
+such a shape could change sides of a cutoff, and AC1 is what shows that no tracked record does.
 
 No tracked record shows a difference. At `8cabe0a122` all 156 records (PINNED 2026-12-24) gave one date
 from both walks. They held 56 distinct dates, and 17 were dated earlier than their own first touch, so
-the rename step was exercised. No record was added twice, so only the scratch repository exercises the
-two histories.
+the rename step was exercised. No record was added twice, so only the scratch repository and the arms of
+section 6 exercise the two histories.
 
 ### Measurement
 
@@ -154,14 +192,25 @@ the same median for the first run after landing, and no criterion grades it.
 
 The unit is built on local main at `03cbee4b6b`, without waiting for `dFurnishedOrders`: the owner lifted
 that wait on 2026-12-24. The branch of that build changes nothing in the library (observed 2026-12-24 at
-`4e4acaa11c`). The change is one function, and undoing it is one revert.
+`4e4acaa11c`). The change is one function and the `GIT` wrapper of the same file, and undoing it is a
+revert of the unit's commits.
+
+The wrapper pins `log.showSignature=false` for each read through it. With that setting on and a signed
+add, the first `git log` would hand signature text to the second, and the reader would print nothing. The
+pin covers both logs and the kit's other reads through the wrapper.
 
 ### Files touched (estimate)
 
 - `tools/unattended/lib-unattended.sh`
+- `tools/unattended/check-unattended.test.sh`
+- `tools/unattended/unattended.test.sh`
+- `memory/project/shell-role.txt`
 
-One code line replaces one code line, so the library's row in the shell-line ledger stays as it is. The
-pass commit also carries the unit's own records and the indexes the pre-commit hook asks for.
+In the library each changed code line replaces one, so its row in the shell-line ledger stays as it is. The
+new arms add lines to `tools/unattended/check-unattended.test.sh`, so the row of that suite is widened, by
+the record `2026-12-25-build-TOOL-aBusyIdler-4-widen-4.md` and after it by
+`2026-12-25-build-TOOL-aBusyIdler-4-widen-5.md`. Each pass commit also carries the unit's own records and
+the indexes the pre-commit hook asks for.
 
 ### Alternatives rejected
 
@@ -200,22 +249,34 @@ pass commit also carries the unit's own records and the indexes the pre-commit h
   on the third, or at the oldest add alone, which reads `2026-02-01` on the second (observed 2026-12-24).
 - **AC4** — When `grep -n "every commit that adds the path" tools/unattended/lib-unattended.sh` runs, it
   finds the comment above the function, and that comment names both histories of section 4's table as the
-  reason, and the merge shape below the table as the difference that is left. `git diff --name-only` of
-  the unit names no caller and no file of `tools/drift-audit/`.
-  Red when: the comment still says only that the walk takes the oldest add, as it does today, or a caller
-  was edited.
+  reason. It says that the two walks can differ wherever the path has more than one add, or where a merge
+  joins a line of history that lacks the path, and it names the three shapes below the table as seen to
+  differ. `git diff --name-only` of the unit names no caller and no file of `tools/drift-audit/`.
+  Red when: the comment still says only that the walk takes the oldest add, as it does today, or it calls
+  one shape the only difference left, or a caller was edited.
 
 ## 6. Gates
 
 The bar runs once, at the close. No pass runs a suite.
 
-`memory hygiene` · `unattended kit gate` · `routed-commits selftest` · `portability (shell lines only shrink)` · `shell hygiene (a fork spent on builtin work)` · `drift-audit selftest`
+`memory hygiene` · `unattended kit gate` · `routed-commits selftest` · `portability (shell lines only shrink)` · `shell hygiene (a fork spent on builtin work)` · `drift-audit selftest` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `recall floor` · `recall floor arms`
 
-This unit adds and moves no arm. The arms of `tools/unattended/check-unattended.test.sh` that date a
-renamed archive, a rotated live record and a twice-rotated folder already hold the reader's answers, and
-`tools/drift-audit/selftest.py` holds them against the Python port. Both suites are slow, so their runs
-are owed until the owner types `slow suites:`. AC1 and AC3 observe the same behaviour directly. No gate
-checks the speed after this unit lands.
+The suite `tools/unattended/check-unattended.test.sh` gains five assertions beside its tFloor arm: the two
+histories of AC3, a third history whose path two parallel lines each add, a signed add, and the probe that
+its signature prints. The arm of `tools/unattended/unattended.test.sh` that matches the whole `GIT` line
+moves with that line.
+
+New arm: `tools/unattended/check-unattended.test.sh` · covers AC3 · the walk started at the oldest touch, which fails both histories of AC3, and `tail -1` after the list of adds, which fails the first · `FLOOR_ASSERTIONS` and `FLOOR_SHARD_1`, each up by two
+New arm: `tools/unattended/check-unattended.test.sh` · covers none · the wrapper without its `log.showSignature` pin, over a signed add · `FLOOR_ASSERTIONS` and `FLOOR_SHARD_1`, each up by two more
+New arm: `tools/unattended/check-unattended.test.sh` · covers none · `head -1` after the list of adds, a walk from the newest add alone, over a path that two parallel lines each add · `FLOOR_ASSERTIONS` and `FLOOR_SHARD_1`, each up by one more
+New arm: `tools/unattended/unattended.test.sh` · covers none · the library of `f21855a5a1`, whose `GIT` line has no such pin · none
+
+The older arms date a renamed archive, a rotated live record and a twice-rotated folder, and
+`tools/drift-audit/selftest.py` holds the reader against the Python port. Each of those fixtures holds a
+path with one add, where the oldest add and every add are the same start, so none of them holds what this
+unit added. No arm pins a date of the three shapes of section 4. The suites are slow, so their runs are
+owed until the owner types `slow suites:`. AC1 and AC3 observe the reader's dates directly, and no
+criterion observes the pin. No gate checks the speed after this unit lands.
 
 ## 7. Open questions
 
@@ -237,10 +298,20 @@ checks the speed after this unit lands.
   too, because the change keeps the count of code lines.
 - rev-3 · 2026-12-24 · section 4 · the timing instrument's file is renamed to the dated form; nothing else moves.
 - rev-4 · 2026-12-24 · section 4 · the owner lifted the wait for `dFurnishedOrders`, so the rollout names the base it is built on.
+- rev-5 · 2026-12-25 · sections 2, 4, 5, 6 and 9 · S3, AC4 · round 1 of the closing review found more
+  differences between the walks than one, no arm for the every-add start, and a reader that signature text
+  silences. The new paths of section 4 bring three guarded legs into section 6. Folds
+  `2026-12-25-build-TOOL-aBusyIdler-4-deviation-9`,
+  `2026-12-25-build-TOOL-aBusyIdler-4-deviation-10`, `2026-12-25-build-TOOL-aBusyIdler-4-deviation-11` and
+  `2026-12-25-build-TOOL-aBusyIdler-4-deviation-12`.
+- rev-6 · 2026-12-25 · section 4 and section 6 · item 2 of round 2 of the closing review found that no arm refused a
+  walk from the newest add alone, so a third history joins the arms, with its floors and its widen record.
+  Folds `2026-12-25-build-TOOL-aBusyIdler-4-deviation-13`.
 
 ## 9. Reuse audit
 
-The seam is `tools/unattended/lib-unattended.sh#read_first_commit_date`, changed in place. The list
+The seam is `tools/unattended/lib-unattended.sh#read_first_commit_date`, changed in place, with the
+`GIT` wrapper of the same file, which pins `log.showSignature=false` for each read through it. The list
 of adds is the pruned `--full-history` read its floor and `tenancy` branches already make, narrowed to
 adds. No reuse scout record names this unit. The callers were read at the base: `check_landed_facts_due`, `print_abort_notice`, `run_settle` and
 two sites of `tools/unattended/check-unattended.sh`. Each takes a date or nothing, so none changes.
@@ -249,6 +320,7 @@ two sites of `tools/unattended/check-unattended.sh`. Each takes a date or nothin
 
 - `fixture-passes-by-finding-nothing` — AC1 counts its reads and its distinct dates.
 - `two-answers-to-one-question` — the Python port keeps the walk from HEAD, so the two can
-  differ on the merge shape of section 4. The port's self-test compares them over its own fixture.
+  differ wherever the path has more than one add, or where a merge joins a line that lacks it, and the
+  date can then be earlier or later (section 4). The port's self-test compares them over its own fixture.
 
 Recall terms used: read_first_commit_date --follow diff-filter=A tenancy floor rotation archive RUN.md oldest add full-history first touch grandfather
