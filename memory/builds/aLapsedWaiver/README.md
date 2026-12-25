@@ -57,7 +57,7 @@ ids TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 TOOL-aLapsedW
 | [TOOL-aLapsedWaiver-3 — a landed commit that breaks a rule is filed once in a debt file, and blocks nobody](spec/2026-12-25-spec-TOOL-aLapsedWaiver-3.md) | 3 | 2 | CLOSED | rev-5 | 2026-12-25 |
 <!-- /gen:build-units -->
 
-Records: 57 bound to this build, across 4 record folder(s).
+Records: 58 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -89,7 +89,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-25-prompt-TOOL-aLapsedWaiver-3-7-spec-writer.md`, `2026-12-25-prompt-TOOL-aLapsedWaiver-3-6-builder.md` and 30 more under prompts/ |
 | reviews | `2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round2.md`, `2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round1.md` and 2 more under reviews/ |
-| deviation | `2026-12-25-build-TOOL-aLapsedWaiver-3-deviation-9.md`, `2026-12-25-build-TOOL-aLapsedWaiver-3-deviation-8.md` and 12 more under build/ |
+| deviation | `2026-12-25-build-TOOL-aLapsedWaiver-3-deviation-9.md`, `2026-12-25-build-TOOL-aLapsedWaiver-3-deviation-8.md` and 13 more under build/ |
 | widen | `2026-12-25-build-TOOL-aLapsedWaiver-2-widen-4.md`, `2026-12-25-build-TOOL-aLapsedWaiver-2-widen-3.md` and 2 more under build/ |
 | research | `2026-12-25-build-TOOL-aLapsedWaiver-1-research-history-replay.md`, `2026-12-25-build-TOOL-aLapsedWaiver-1-history-replay-instruments.md` |
 | logs | `2026-12-25-build-TOOL-aLapsedWaiver-1-1-acceptance-ledger.md` |
