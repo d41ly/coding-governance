@@ -305,7 +305,8 @@ fail=0
 # 198 = 138 + the 60 rows of the other side, its 181 less the 121 both sides started from, added at the merge of
 # origin/main at 1416e63c45; no suite ran in the pass.
 # 209 = 198 + TOOL-aNumberedPlace-1's eleven rows, 92 to 102, counted off the block; no suite ran in the pass.
-FLOOR_ASSERTIONS=209
+# 218 = 209 + its closing review's nine rows, 103 to 111, counted off the block; no suite ran in the pass.
+FLOOR_ASSERTIONS=218
 # An arm that meets another landing's ticket fails at once instead of waiting for it (TOOL-aQueuedLanding-1).
 # The life is the lander's default: one inherited from the machine would red arms 65 and 66.
 export GOV_LANDING_TICKET_WAIT=0; unset GOV_LANDING_TICKET_LIFE
@@ -2652,10 +2653,11 @@ fi
 #      clone B too, the driver taken out of the tree so no arm reads a fence, and one stub hook in both
 #      clones: on a push of main it writes down the ticket the remote holds, leaves the allow record, runs
 #      `race-once` once where it stands, and exits 1 while `hook-red` does. Arms 76 to 78, 81, 87 to 90, 92, 94, 100 and 101 put a `git`
-#      first on the lander's PATH that sources `on-<verb>` before a call that names the ticket's ref and before a fetch of a place. Clone A lands build tOne from branch one, clone B build tTwo from
+#      first on the lander's PATH that sources `on-<verb>` before a call that names the ticket's ref and before a fetch of a place, and `on-place` before a push of one. Clone A lands build tOne from branch one, clone B build tTwo from
 #      branch two. A ticket no arm waits out is planted with the expiry the arm needs. Arm 87 sleeps
 #      through a life of 25 s, which its first read must fit in, and arm 90 through a wait of 60 s. Arms 94, 97 and 100
-#      sleep through a life of 25 s, 60 s and 25 s, and 95, 98 and 102 through a wait of 20 s, 30 s and 5 s. No other arm
+#      sleep through a life of 25 s, 60 s and 25 s, and 95, 98 and 102 through a wait of 20 s, 30 s and 5 s. Arms 104, 105,
+#      107, 108 and 109 sleep through waits of 20 s, twice 20 s, 5 s, 20 s and 45 s, and 110 through three polls. No other arm
 #      depends on how fast this machine is.
 #      Staged, each on a copy of the lander: 64 the take moved below `resolve_tip`; 65 the live rule always
 #      false, then always true; 66 the upper bound taken out, then its 300 s; 67 and 68 TICKET_DROP never
@@ -2666,14 +2668,19 @@ fi
 #      the merge's first parent as the breach's old tip; 80 the take writing no `base:`; 81 `--force` for the
 #      lease, then a lost write returning 1; 82 and 83 the breach call of that race branch taken out; 84 the
 #      read before `already held` taken out; 85 the digits test, then the zero test; 86 exit 1 for exit 3; 87 the
-#      last holder's expiry not tested; 88 the holder a lost write read not recorded; 89 a failed read inside
+#      last holder's expiry not tested, then the place not removed; 88 the holder a lost write read not recorded; 89 a failed read inside
 #      the write ending the take; 90 a second failed read ending the wait, then the hint taken out; 91 the
 #      merge's first parent where the ticket holds no base; 92 the lander at 465b13c464, which has no places; 93 the
-#      place ahead not tested, then tested for a renewal too; 94 a place always live, then its upper bound taken out;
+#      place ahead not tested, then tested for a renewal too, then the hint of a ticket; 94 a place always live, then its upper bound taken out;
 #      95 the own place never found in the listing; 96 the place created above the test of the bound; 97 the bound on
 #      refused writes taken out; 98 the renewal in the loop taken out, then a place removed at its expiry; 99 the
 #      signal defaults taken out, then a TERM trap that removes the place and exits; 100 a place ahead not remembered, then its expiry not tested; 101 the second
-#      read of the listing taken out; 102 a place authored `gov-claim`.
+#      read of the listing taken out; 102 a place authored `gov-claim`; 103 the place removed after a take alone; 104 the
+#      blocker recorded after the second read, then an open turn ended by a failed read; 105 the open turn taken out, then a place created in it;
+#      106 the same listing read again without end; 107 the first listed place, the last, a comparison as text, the next number
+#      off the last line, and the own place the first listed; 108 a lost creation counted as a refusal, then `--force` for the
+#      lease; 109 the refused removal counted, then the `not removed` line taken out; 110 the names set before the removal; 111
+#      the lander at 2f2e70435d.
 #      WHAT THIS DOES NOT CHECK: two machines whose clocks differ, a remote over a network, three or more landings
 #      that wait at once, and an attended landing that waits.
 # Prints the ticket on the fixture's remote.
@@ -2718,7 +2725,7 @@ check_place_wait() { # -> 0 once a place is there; 1 after 30 s, which a lander 
   for ((i = 0; i < 60; i++)); do [ -z "$(read_place_lines)" ] || return 0; sleep 0.5; done
   return 1
 }
-# Makes the fixture of 64 to 102.
+# Makes the fixture of 64 to 111.
 write_ticket_fixture() { # -> rc 1 with the failed step's own line in fx_line
   write_fence_fixture || return 1
   fx_line="the landing ticket's clones could not be made ready under $FX"
@@ -2728,8 +2735,8 @@ write_ticket_fixture() { # -> rc 1 with the failed step's own line in fx_line
   done
   printf '#!/usr/bin/env bash\ngd=$(git rev-parse --git-dir); rc=0\nwhile read -r _l s r _o; do\n  [ "$r" = refs/heads/main ] || continue\n  git ls-remote origin "refs/gov/landing-ticket/*" > "%s/seen"\n  printf "%%s\\tstub\\n" "$s" > "$gd/pre-push-allow"\n  [ ! -f "%s/hook-red" ] || rc=1\n  [ ! -f "%s/race-once" ] || { mv -f "%s/race-once" "%s/race-ran"; ( unset GIT_DIR GIT_WORK_TREE; bash "%s/race-ran" >&2 ); }\ndone\nexit $rc\n' \
     "$FX" "$FX" "$FX" "$FX" "$FX" "$FX" > "$FX/tk-hooks/pre-push"
-  printf '#!/usr/bin/env bash\ncase " $* " in *refs/gov/landing-ticket/main*|" fetch "*refs/gov/landing-place/*) [ ! -f "%s/on-$1" ] || . "%s/on-$1" ;; esac\nexec "%s" "$@"\n' \
-    "$FX" "$FX" "$(type -P git)" > "$FX/tk-bin/git"
+  printf '#!/usr/bin/env bash\ncase " $* " in *refs/gov/landing-ticket/main*|" fetch "*refs/gov/landing-place/*) [ ! -f "%s/on-$1" ] || . "%s/on-$1" ;; " push "*refs/gov/landing-place/*) [ ! -f "%s/on-place" ] || . "%s/on-place" ;; esac\nexec "%s" "$@"\n' \
+    "$FX" "$FX" "$FX" "$FX" "$(type -P git)" > "$FX/tk-bin/git"
   printf '#!/bin/sh\ncase "$1" in refs/gov/landing-ticket/*) exit 1 ;; esac\nexit 0\n' > "$FX/o-refuse/update"
   chmod +x "$FX/tk-hooks/pre-push" "$FX/o-refuse/update" "$FX/tk-bin/git"
   tk_path=$(cd "$FX/tk-bin" && pwd):$PATH   # as this shell spells it, since a drive letter's colon would split the entry
@@ -2738,9 +2745,9 @@ write_ticket_fixture() { # -> rc 1 with the failed step's own line in fx_line
   ( cd "$FX/b" && git pull -q && set_trusted_hooks "$FX/tk-hooks" && git checkout -q -b two && git commit -q --allow-empty -m "TOOL-tTwo-1: work" ) || return 1
 }
 if [ -z "$_fn_k" ] || [ -z "$_py_arms" ] || [ ! -f "$HERE/$_mt_rc/gov_record.py" ] || [ ! -d "$HERE/runtime" ]; then
-  skipped=1; echo "  skip — 64-102 no unattended, memory-tree or runtime kit beside this lander, or no python launcher, so the landing-ticket arms did not run"
+  skipped=1; echo "  skip — 64-111 no unattended, memory-tree or runtime kit beside this lander, or no python launcher, so the landing-ticket arms did not run"
 elif ! write_ticket_fixture; then
-  bad "64-102 the landing-ticket fixture could not be made, so its arms did not run: ${fx_line//$'\n'/ · }"
+  bad "64-111 the landing-ticket fixture could not be made, so its arms did not run: ${fx_line//$'\n'/ · }"
 else
   # 64 — AC1: B's --prepare waits for A's landing, naming its holder, then prepares onto what A landed.
   out64=$(run_ticket_land a --prepare --slug tOne); m64=$(git -C "$FX/a" rev-parse HEAD)
@@ -2985,15 +2992,16 @@ else
     || bad "86 AQL1 M9 --release did not say that the remote was never read: [$g86] $out86"
   # 87 to 91 answer the review's second round, whose items are numbered from one again.
   # 87 — round 2 M1: every read after the first fails. A's ticket counts until its own expiry, then B lands without
-  #      one. The stub plants the ticket at B's first read, so a slow start does not use up its life.
+  #      one, and takes its place with it (TOOL-aNumberedPlace-1). The stub plants the ticket at B's first read, so a
+  #      slow start does not use up its life.
   ( cd "$FX/b" && git fetch -q && git checkout -q -B two origin/main && git commit -q --allow-empty -m "TOOL-tTwo-10: work" )
   printf 'echo x >> "%s/polls"; [ "$(wc -l < "%s/polls")" -eq 1 ] || exit 1\n%s\nwrite_ticket_plant build:tOne 25\n' \
     "$FX" "$FX" "FX='$FX'; $(declare -f write_ticket_plant)" > "$FX/on-ls-remote"
   rm -f "$FX/polls"; out87=$(PATH=$tk_path GOV_LANDING_TICKET_WAIT=240 run_ticket_land b --prepare --slug tTwo); g87=$?; rm -f "$FX/on-ls-remote"
-  case "$g87 $(read_ticket_line)|$out87" in
-    "0 "*" build:tOne|"*"build:tOne holds it until"*"waiting up to"*"landing ticket — not taken: origin did not answer the read"*"landing without one"*)
-      ok "87 AQL1 round 2 M1 reads that go on failing keep a ticket alive until its own expiry and no longer" ;;
-    *) bad "87 AQL1 round 2 M1 failed reads kept an expired ticket alive, or its holder was never seen: [$g87 $(read_ticket_line)] $out87" ;;
+  case "$g87 $(read_ticket_line)|$(read_place_lines)|$out87" in
+    "0 "*" build:tOne||"*"build:tOne holds it until"*"waiting up to"*"landing ticket — not taken: origin did not answer the read"*"landing without one"*)
+      ok "87 AQL1 round 2 M1 reads that go on failing keep a ticket alive until its own expiry and no longer, and the landing that goes on leaves no place" ;;
+    *) bad "87 AQL1 round 2 M1 failed reads kept an expired ticket alive, its holder was never seen, or a place was left: [$g87 $(read_ticket_line) $(read_place_lines)] $out87" ;;
   esac
   # 88 — round 2 M2: B's write loses to A's ticket, and the read after it fails. B has seen A, so it polls again, and
   #      takes the ticket at the fourth read, which finds it dropped.
@@ -3074,7 +3082,8 @@ else
   [ "$(read_ticket_line)" = "$t93" ] && g93="$g93 same"
   write_ticket_plant build:tTwo 600; out93c=$(run_ticket_land b --prepare --slug tTwo); g93="$g93 $? $(read_place_lines)"
   case "$g93|$out93|$out93b|$out93c" in
-    "6 [] 6 same 0 1 build:tOne;|"*"it is free, and build:tOne waits ahead at place 1, live until"*"(exit 6)"*"|"*"build:tOne waits ahead at place 1"*"(exit 6)"*"|"*"landing ticket — renewed by build:tTwo"*)
+    *"--release --slug tOne"*) bad "93 ANP1 AC2 exit 6 names a release for a place, which has none: $out93" ;;
+    "6 [] 6 same 0 1 build:tOne;|"*"it is free, and build:tOne waits ahead at place 1, live until"*"(exit 6)"*"A place has no release verb; it expires"*"|"*"build:tOne waits ahead at place 1"*"(exit 6)"*"|"*"landing ticket — renewed by build:tTwo"*)
       ok "93 ANP1 AC2 a free ticket waits for the landing ahead at exit 6, for the holder of an expired ticket too, and a renewal waits for nobody" ;;
     *) bad "93 ANP1 AC2 a landing passed the place ahead of it, or a renewal waited for one: [$g93] $out93 | $out93b | $out93c" ;;
   esac
@@ -3171,6 +3180,97 @@ else
   [ "$g102" = "6 0 0 [] 3 0" ] \
     && ok "102 ANP1 AC11 a place created, renewed and removed leaves a change feed that checks clean" \
     || bad "102 ANP1 AC11 the feed does not check over a place, or missed one of its writes: [$g102] $out102"
+  # 103 to 111 answer the unit's closing review.
+  # 103 — M1: B waits at place 1, its second read finds the ticket dropped, and its take lands with the answer lost and
+  #       the read after it failed. The next read finds B's own ticket, a renewal, and B's place goes all the same.
+  remove_place_refs; write_ticket_plant build:tOne 3600; rm -f "$FX/polls" "$FX/lost-once"; _r_git=$(type -P git)
+  printf 'mv -f "%s/on-push" "%s/lost-once"; "%s" "$@"; exit 1\n' "$FX" "$FX" "$_r_git" > "$FX/on-push"
+  printf 'echo x >> "%s/polls"\ncase $(wc -l < "%s/polls") in *2) "%s" --git-dir="%s/o.git" update-ref -d refs/gov/landing-ticket/main ;; *3) exit 1 ;; esac\n' "$FX" "$FX" "$_r_git" "$FX" > "$FX/on-ls-remote"
+  out103=$(PATH=$tk_path GOV_LANDING_TICKET_WAIT=600 run_ticket_land b --prepare --slug tTwo); g103="$? $(read_ticket_line | cut -d' ' -f2) [$(read_place_lines)]"; rm -f "$FX/on-ls-remote" "$FX/on-push"
+  [ -f "$FX/lost-once" ] && g103="$g103 fired"
+  [[ $g103 == "0 build:tTwo [] fired" && $out103 == *"this landing waits at place 1"*"landing ticket — renewed by build:tTwo"* ]] \
+    && ok "103 ANP1 M1 a take whose answer was lost still removes the place the landing waited at" \
+    || bad "103 ANP1 M1 a landing that waits no more left its place: [$g103] $out103"
+  # 104 — M2: place 1 is replaced before its fetch, and the read that follows at once fails. The wait goes on behind the
+  #       live ticket the first read saw, and, where the ticket is free, for the place that did not come.
+  g104=""
+  for t104 in held free; do
+    remove_place_refs; write_place_plant 1 build:tThree 600; [ "$t104" = free ] || write_ticket_plant build:tOne 3600; rm -f "$FX/polls" "$FX/moved-once"
+    printf 'case "$*" in *landing-place*) mv -f "%s/on-fetch" "%s/moved-once"\n%s\nwrite_place_plant 1 build:tThree 700 ;; esac\n' "$FX" "$FX" "FX='$FX'; $(declare -f write_place_plant)" > "$FX/on-fetch"
+    printf 'echo x >> "%s/polls"; [ "$(wc -l < "%s/polls")" -ne 2 ] || exit 1\n' "$FX" "$FX" > "$FX/on-ls-remote"
+    out104=$(PATH=$tk_path GOV_LANDING_TICKET_WAIT=20 run_ticket_land b --prepare --slug tTwo); g104="$g104$? "; [ -f "$FX/moved-once" ] && g104="${g104}fired "; rm -f "$FX/on-ls-remote" "$FX/on-fetch"
+    [ "$t104" = free ] || out104h=$out104
+  done
+  [[ $g104 == "6 fired 6 fired " && $out104h == *"build:tOne holds it until"*"(exit 6)"* && $out104h != *"it is free"* && $out104 == *"it is free, but place 1 could not be read; waiting up to"*"build:tThree waits ahead at place 1"*"(exit 6)"* ]] \
+    && ok "104 ANP1 M2 one failed read after a place that did not come ends no wait, behind a live ticket or that place" \
+    || bad "104 ANP1 M2 a failed read ended the wait, or hid the ticket's holder: [$g104] $out104h | $out104"
+  # 105 — M3: the first three fetches of place 1 fail. A free ticket is not taken past it, and with a wait of 0 that is
+  #       exit 6. Where the place is B's own, under another build's live ticket, B creates no second one.
+  printf 'case "$*" in *landing-place*) echo x >> "%s/polls"; [ "$(wc -l < "%s/polls")" -gt 3 ] || exit 1 ;; esac\n' "$FX" "$FX" > "$FX/on-fetch"
+  remove_place_refs; write_place_plant 1 build:tOne 600; rm -f "$FX/polls"
+  out105=$(PATH=$tk_path GOV_LANDING_TICKET_WAIT=20 run_ticket_land b --prepare --slug tTwo); g105="$? [$(read_ticket_line)]"
+  remove_place_refs; write_place_plant 1 build:tOne 600; rm -f "$FX/polls"
+  out105b=$(PATH=$tk_path run_ticket_land b --prepare --slug tTwo); g105="$g105 $? [$(read_ticket_line)]"
+  remove_place_refs; write_place_plant 1 build:tTwo 600; write_ticket_plant build:tOne 3600; rm -f "$FX/polls"
+  out105c=$(PATH=$tk_path GOV_LANDING_TICKET_WAIT=20 run_ticket_land b --prepare --slug tTwo); g105="$g105 $? $(read_place_lines)"; rm -f "$FX/on-fetch"
+  case "$g105|$out105|$out105b|$out105c" in
+    "6 [] 6 [] 6 1 build:tTwo;|"*"place 1 could not be read; waiting up to"*"build:tOne waits ahead at place 1"*"|"*"place 1 could not be read, and the wait of 0s is over"*"A place has no release verb"*"|"*"it keeps place 1."*)
+      ok "105 ANP1 M3 a place whose fetch fails holds a free ticket back, and gets its own landing no second place" ;;
+    *) bad "105 ANP1 M3 a place that could not be read counted for nobody at once: [$g105] $out105 | $out105b | $out105c" ;;
+  esac
+  # 106 — M6: no fetch of place 1 ever succeeds. B reads it once more at once, then sleeps through three polls, says that
+  #       it is left out and takes the ticket: five reads. The timeout kills, since the lander outlives a TERM until it waits, so a lost bound is a red and no hang.
+  remove_place_refs; write_place_plant 1 build:tOne 600; rm -f "$FX/polls"
+  echo 'case "$*" in *landing-place*) exit 1 ;; esac' > "$FX/on-fetch"; printf 'echo x >> "%s/polls"\n' "$FX" > "$FX/on-ls-remote"
+  out106=$(cd "$FX/b" && PATH=$tk_path GOV_LANDING_TICKET_WAIT=600 timeout -s KILL 180 bash "$lander" --prepare --slug tTwo 2>&1); g106="$? $(read_ticket_line | cut -d' ' -f2) $(($(wc -l < "$FX/polls"))) $(grep -c 'landing ticket — place 1 could not be read; going on without it' <<<"$out106")"
+  rm -f "$FX/on-fetch" "$FX/on-ls-remote"
+  [ "$g106" = "0 build:tTwo 5 1" ] \
+    && ok "106 ANP1 M6 a place that never comes is passed after a bounded number of polls, and one line names it" \
+    || bad "106 ANP1 M6 a place that never came was passed in silence, or never: [$g106] $(tail -c 2000 <<<"$out106")"
+  # 107 — M4: the listing sorts 10 before 2 and 3. The lowest live number is the one ahead, a new place is one more than
+  #       the highest, and B's own place is the lowest that names it.
+  remove_place_refs; write_place_plant 10 build:tThree 600; write_place_plant 2 build:tOne 600; write_place_plant 3 build:tThree 600
+  out107=$(run_ticket_land b --prepare --slug tTwo); g107=$?; write_ticket_plant build:tOne 3600
+  out107b=$(GOV_LANDING_TICKET_WAIT=5 run_ticket_land b --prepare --slug tTwo); g107="$g107 $? $(read_place_lines)"
+  remove_place_refs; write_ticket_plant build:tOne 3600; write_place_plant 10 build:tTwo 600; write_place_plant 2 build:tTwo 600
+  out107c=$(run_ticket_land b --prepare --slug tTwo); g107="$g107 $?"
+  case "$g107|$out107|$out107b|$out107c" in
+    "6 6 2 build:tOne;3 build:tThree;10 build:tThree;11 build:tTwo; 6|"*"build:tOne waits ahead at place 2,"*"|"*"it keeps place 11."*"|"*"it keeps place 2."*)
+      ok "107 ANP1 M4 places are compared as numbers: the lowest is ahead, the next is past the highest, and the own is the lowest" ;;
+    *) bad "107 ANP1 M4 places were not compared as numbers: [$g107] $out107 | $out107b | $out107c" ;;
+  esac
+  # 108 — M5: another landing writes places 1, 2 and 3 just before B's creation of each. B takes the next number each
+  #       time, overwrites none and counts none as a refusal.
+  remove_place_refs; write_ticket_plant build:tThree 3600; rm -f "$FX/polls"
+  printf 'echo x >> "%s/polls"; n=$(($(wc -l < "%s/polls")))\n%s\n[ "$n" -gt 3 ] || write_place_plant "$n" build:tOne 600\n' "$FX" "$FX" "FX='$FX'; $(declare -f write_place_plant)" > "$FX/on-place"
+  out108=$(PATH=$tk_path GOV_LANDING_TICKET_WAIT=20 run_ticket_land b --prepare --slug tTwo); g108="$? $(read_place_lines)"; rm -f "$FX/on-place"
+  [[ $g108 == "6 1 build:tOne;2 build:tOne;3 build:tOne;4 build:tTwo;" && $out108 != *"no place kept"* ]] \
+    && ok "108 ANP1 M5 a creation that loses to another landing takes the next number, and three in a row cost no place" \
+    || bad "108 ANP1 M5 a lost creation overwrote a place, or cost this landing its own: [$g108] $out108"
+  # 109 — M5: a remote that refuses to delete a place. The removal of the long-dead place 1 is tried once and costs B
+  #       nothing, and B's own place after the take is left with one line that says so.
+  remove_place_refs; mkdir -p "$FX/o-nodel"; : > "$FX/refs"
+  printf '#!/bin/sh\ncase "$3" in *[!0]*) exit 0 ;; esac\ncase "$1" in refs/gov/landing-place/*) echo "$1" >> "%s/refs"; exit 1 ;; esac\n' "$FX" > "$FX/o-nodel/update"
+  chmod +x "$FX/o-nodel/update"; git --git-dir="$FX/o.git" config core.hooksPath "$FX/o-nodel"
+  write_ticket_plant build:tOne 3600; write_place_plant 1 build:tOne -1000
+  out109=$(GOV_LANDING_TICKET_WAIT=45 run_ticket_land b --prepare --slug tTwo); g109="$? $(read_place_lines) $(grep -c 'main/1$' "$FX/refs")"
+  u109=$(git --git-dir="$FX/o.git" log -1 --format=%B refs/gov/landing-place/main/2 | sed -n 's/^until: //p'); [ $((u109 - EPOCHSECONDS)) -gt 800 ] && g109="$g109 fresh"
+  git --git-dir="$FX/o.git" update-ref -d refs/gov/landing-ticket/main
+  out109b=$(run_ticket_land b --prepare --slug tTwo); g109="$g109 $? $(read_ticket_line | cut -d' ' -f2) $(grep -c 'landing ticket — place 2 not removed: .*; it expires' <<<"$out109b")"
+  [[ $g109 == "6 1 build:tOne;2 build:tTwo; 1 fresh 0 build:tTwo 1" && $out109 == *"it keeps place 2."* && $out109 != *"no place kept"* ]] \
+    && ok "109 ANP1 M5 a remote that refuses to delete a place costs a landing neither its own place nor the ticket" \
+    || bad "109 ANP1 M5 a refused deletion was counted, or passed in silence: [$g109] $out109 | $out109b"
+  # 110 — M5: the same remote, and each read fails from B's take to its end. The landing still knows the ticket it wrote,
+  #       so its exit drops it with no read.
+  git --git-dir="$FX/o.git" update-ref -d refs/gov/landing-ticket/main
+  printf 'case "$("%s" --git-dir="%s/o.git" log -1 --format=%%B refs/gov/landing-ticket/main 2>/dev/null)" in *build:tTwo*) exit 1 ;; esac\n' "$_r_git" "$FX" > "$FX/on-ls-remote"
+  out110=$(PATH=$tk_path run_ticket_land b --land --slug tTwo); g110="$? [$(read_ticket_line)]"; rm -f "$FX/on-ls-remote"; git --git-dir="$FX/o.git" config --unset core.hooksPath
+  [[ $g110 == "0 []" && $out110 == *"landing ticket — taken by build:tTwo"*"place 2 not removed: "*"landed main"*"landing ticket — dropped by build:tTwo"* ]] \
+    && ok "110 ANP1 M5 a removal whose second read fails leaves the landing knowing its own ticket, so its exit drops it" \
+    || bad "110 ANP1 M5 a failed removal lost the ticket the landing had just written: [$g110] $out110"
+  # 111 — L1: the header, the take and --prepare give exit 6 the same meaning.
+  c111=$(grep -cE '^(# 6|run_ticket_take\(\).* 6|cmd_prepare\(\).* 6) another landing holds the ticket, or waits ahead for it' "$FX/b/$lander")
+  [ "$c111" = 3 ] && ok "111 ANP1 L1 the three statements of exit 6 agree" || bad "111 ANP1 L1 $c111 of 3 statements of exit 6 name the waiter ahead"
 fi
 unset GOV_RUNLOG; export USERNAME="$_fn_u" CLAUDE_CODE_SESSION_ID="$_fn_sid"
 [ -z "$_fn_gct" ] || export GOV_GATE_CMD_TEST="$_fn_gct"

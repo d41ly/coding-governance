@@ -145,11 +145,15 @@ Both are environment variables, one to six digits of seconds. Any other value st
 ## What the other lines mean
 
 - `landing ticket — not taken: <why>; landing without one` — the ticket could not be read or written, for
-  instance because the remote refuses the ref. The landing goes on without it.
+  instance because the remote refuses the ref. The landing goes on without it, and removes its own place first, so that
+  nobody waits behind it.
 - `landing ticket — no place kept: <why>; waiting on without one` — the remote refused the place three times. The
   landing still waits for the ticket, behind every landing that has a place.
-- `landing ticket — place <n> not removed: <why>; it expires` — the landing has the ticket, but its place is still
-  there. Once the ticket is dropped it can hold others up, until it expires.
+- `landing ticket — place <n> could not be read; going on without it` — the remote lists that place but did not send it,
+  in several tries. The landing held back while it tried. From here on it ignores that place, so it may go ahead of the
+  landing that waits there.
+- `landing ticket — place <n> not removed: <why>; it expires` — the landing waits no more, but its place is still
+  there. While the ticket is free it can hold others up, until it expires.
 - `landing ticket — not dropped: <why>` — the landing is over and its ticket may still be there: the remote
   refused to drop it, or could not be read. The ticket expires, or `--release` drops a build's.
 - `<remote>/<branch> moved while <holder> held the ticket` — a push did not wait for the ticket, by
