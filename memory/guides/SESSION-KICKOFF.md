@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-24T14:21:03+02:00 @ 57bff58a0f7076f19f030a410f0c0c528a8e605e
+last-audit: 2026-12-25T10:24:49+02:00 @ 9718bb1846bb2fd9626bd717e41ab9a5bd623afb
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: 57bff58a0f7076f19f030a410f0c0c528a8e605e
+last-body-change: 8acddf37a693f4b590aa936a528f98396d4ced6f
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -141,6 +141,14 @@ correction> · prune when <condition>`. Starts empty; prune per-entry, never del
   leg sits in a sentence under the line until the pass commits, then moves onto the line, and the builder
   never re-runs `--dispatch` mid-pass (dWellOiledMachine units 11, 33) · prune when the checker reads a
   leg the spec itself declares.
+- 2026-12-24 · a green bar over a build that adds a policy key · `policy check`'s reader coverage grades a key only
+  once its owner build has landed, so a reader spelled in a form the scan does not know reds main after the landing
+  and never the build; pass the key as a literal, or as a constant of the same file, in the call that reads it
+  (TOOL-dFurnishedOrders-73) · prune when the arm grades an unlanded owner's keys.
+- 2026-12-24 · `ROUTED_COMMIT_WAIVED` as the way past a red-fix commit over the lane's limits · the pushed range reads
+  no waiver, so such a commit blocks the push of every commit after it; run `routed_commits.py --red-fix-limits HEAD`
+  before the next commit, `.claude/roles.json` and the rendered role files being guarded (TOOL-dFurnishedOrders-73) ·
+  prune when the commit hook grades the limits.
 
 
 ### Environment traps worth front-loading
@@ -181,9 +189,9 @@ probe under a hook's `GIT_DIR`; a leg bans it now). The 2026-09-14 eviction is `
   across repos. `both expired ... unproven either way` means contention, and now SKIPS that arm
   loudly rather than redding — re-run quiet before believing a latency claim.
   `TOOL-aPacedTurnstile-2`.
-- The pre-commit hook renders a check 9 refusal's index only where `memory.staged-render` reads
-  `on` at the landed revision, so a branch never arms its own switch: there, clear the refusal
-  with `gen_build_index.py --write` and stage it by hand. `TOOL-aTrimmedWait-10`.
+- The pre-commit hook renders a stale codebase map or build index, in every commit form, only where
+  `memory.staged-render` reads `on` at the landed revision, so a branch never arms its own switch:
+  there, run the generator's `--write` and stage it by hand (`help/commit-render.md`).
 - The memory-hygiene gate grades TRACKED files only, so running it on a new build folder BEFORE
   `git add` returns a clean exit that proves nothing. Stage first, then run it: checks
   5, 9 and 21 all fired only once the folder was staged.
@@ -225,8 +233,8 @@ probe under a hook's `GIT_DIR`; a leg bans it now). The 2026-09-14 eviction is `
 - A clone of a run's worktree takes the run branch as `origin/HEAD`, so a render made there names that branch as the
   default one; the charter of `ce47cf6a0` did. Run `git remote set-head origin main` in the clone, and commit no render
   made in one. `TOOL-dWellOiledMachine-1010`.
-- A pass built beside another works in a clone under `%TEMP%/<short>` and hands back a patch: the harness refuses its
-  Edit and Write in a sibling worktree of the same session. The main loop then dispatches and lands the patches in the
-  specs' declared `order`, which `--dispatch` check 49 enforces. `TOOL-dWellOiledMachine-1009`.
+- A pass built beside another builds in its own worktree, reset to the group's `passBase`, and is brought back by
+  `bash tools/unattended/pass-tree.sh --merge`, which needs a clean run tree. Run its fast legs in that worktree first. An
+  agent spawned with no worktree of its own cannot edit a sibling's: give it a clone under `%TEMP%/<short>` and take a patch.
 - Every gate, hook and the lander resolve python through `tools/lib/resolve-python.sh`, which refuses a launcher below the floor `tools/lib/python-floor.txt` declares; `bash tools/lib/python-floor.sh preflight` names each candidate and the install command (`help/python-floor.md`, `TOOL-dSafePassage-11`).
 [/memory/guides/SESSION-KICKOFF.md]

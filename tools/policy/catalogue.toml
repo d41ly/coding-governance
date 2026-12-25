@@ -849,7 +849,7 @@ owner = "aNimbleMend"
 name = "memory.staged-render"
 allowed = ["on", "off"]
 default = "off"
-summary = "Whether the pre-commit hook renders and stages the build index when check 9 refuses a commit: on, or off, the commit then refused as before."
+summary = "Whether the pre-commit hook renders and stages a stale codebase map or build index: on, or off, the commit then refused as before."
 usage = 'memory.staged-render = "on"'
 owner = "aTrimmedWait"
 
@@ -1980,7 +1980,7 @@ purpose = "How instruction units are written, proved, excluded, pinned and rende
 
 [[namespace]]
 name = "memory"
-purpose = "How the memory tree's generated records are kept, such as whether the pre-commit hook renders and stages the build index."
+purpose = "How the memory tree's generated records are kept, such as whether the pre-commit hook renders and stages the codebase map and the build index."
 
 [[namespace]]
 name = "pass"

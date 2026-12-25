@@ -785,6 +785,31 @@ with build_scratch_dir() as _td:
     check("self-containment: modules that yield NO imports RED too, and the refusal counts them",
           any("DEAD PROBE" in x for x in _probs) and _mods == 1 and _imps == 0, str(_probs))
 
+# THE MODE, `--self-containment <kit-dir>` (TOOL-dFurnishedOrders-46 S19): it grades the directory it is
+# HANDED, so the foreign import below sits in a scratch kit and never in this one. It runs outside any
+# repository. THIS DOES NOT CHECK what `OPTIONAL_SIBLINGS` admits beside a kit that is not the lexicon's.
+with build_scratch_dir() as _td:
+    def run_containment(*args):
+        """The mode run on `args` outside any repository, as (exit status, stdout then stderr)."""
+        _p = subprocess.run([sys.executable, "-B", str(KIT / "lexicon.py"), "--self-containment", *args], cwd=_td,
+                            capture_output=True, text=True, encoding="utf-8", timeout=120)
+        return _p.returncode, _p.stdout + _p.stderr
+    code, out = run_containment(str(KIT))
+    check("self-containment mode: the kit's own directory exits 0, its last line counting what it judged",
+          code == 0 and " 0 module(s)" not in out and " 0 import(s)" not in out
+          and "import(s) judged" in out.splitlines()[-1], out)
+    code, out = run_containment(str(build_kit_copy(Path(_td) / KIT_NAME, {"scaffold_lexicon.py": "\nimport map_lib\n"})))
+    check("self-containment mode: a scratch kit's foreign import exits 1, naming its file and module",
+          code == 1 and "scaffold_lexicon.py" in out and "map_lib" in out and "import(s) judged" in out.splitlines()[-1], out)
+    _empty = Path(_td) / "nothing"
+    _empty.mkdir()
+    code, out = run_containment(str(_empty))
+    check("self-containment mode: an empty directory exits 1 on a DEAD PROBE", code == 1 and "DEAD PROBE" in out, out)
+    for _args in ((), (str(_empty / "absent"),)):
+        code, out = run_containment(*_args)
+        check("self-containment mode: no directory exits 2 on the usage, which names the mode",
+              code == 2 and "usage:" in out and "--self-containment <kit-dir>" in out, out)
+
 # END TO END, and through BOTH modes. The refusal sits above the `measure_mode` return so `--check`
 # and `--measure` see the same thing; this file's own history has three refusals that landed on the
 # wrong side of it, each armed and unreachable from one mode.
@@ -6267,6 +6292,9 @@ check("read_defs_at: a tracked path deleted on disk is counted missing, and a sy
 # committing, WRITES the resolution, and commits — so the resolution is the case, not git's choice.
 # The stub is the rev-4 class: merge `01c22e155` lost `write_ask_views` while a suite stub of the
 # same name stood in another file, and a check clearing by bare name passed it.
+# TOOL-dSteadyBar-11: the `keep` merge carries two histories more. `later` takes `fb` out in a commit
+# on top of it, and `again` then merges side B's branch once more, that branch still carrying `fb`. A
+# definition taken out on purpose is no loss in either.
 with build_scratch_dir() as _td:
     _r = Path(_td)
     _git = lambda *a: subprocess.run(["git", *a], cwd=_r, capture_output=True, text=True, encoding="utf-8")  # noqa: E731
@@ -6301,6 +6329,7 @@ with build_scratch_dir() as _td:
         _git("commit", "-qm", _msg)
         _ml_m = _git("rev-parse", "HEAD").stdout.strip()
         if _case == "lose":
+            _ml_lose = _ml_m
             # The RESTORE: one commit on top of the losing merge, re-adding `fb` where it was.
             (_r / "a.sh").write_text("fa() { echo A; }\nfb() { :; }\nfk() { :; }\n", encoding="utf-8",
                                      newline="\n")
@@ -6308,15 +6337,39 @@ with build_scratch_dir() as _td:
             _ml_runs["restore"] = subprocess.run(
                 [sys.executable, str(KIT / "lexicon.py"), "--merge-losses", f"{_ml_a}..HEAD"],
                 cwd=_r, capture_output=True, text=True, encoding="utf-8")
+        if _case == "keep":
+            # `sideB2` leaves `sideB` where it is, because the later cases merge it.
+            (_r / "a.sh").write_text("fa() { echo A; }\nfk() { :; }\n", encoding="utf-8", newline="\n")
+            _git("commit", "-qam", "take fb out, on purpose")
+            _ml_later = _git("rev-parse", "HEAD").stdout.strip()
+            _git("checkout", "-q", "-b", "sideB2", "sideB")
+            (_r / "c.sh").write_text("fc() { :; }\n", encoding="utf-8", newline="\n")
+            _git("add", "-A")
+            _git("commit", "-qm", "side B, one commit on")
+            _git("checkout", "-q", "--detach", _ml_later)
+            _git("merge", "-q", "--no-ff", "-m", "merge B again", "sideB2")
+            _ml_moved = _ml_later != _ml_m   # a removal that did not commit would pass `later` for nothing
+            for _ml_tag, _ml_tip in (("later", _ml_later), ("again", _git("rev-parse", "HEAD").stdout.strip())):
+                _ml_runs[_ml_tag] = subprocess.run(
+                    [sys.executable, str(KIT / "lexicon.py"), "--merge-losses", f"{_ml_a}..{_ml_tip}"],
+                    cwd=_r, capture_output=True, text=True, encoding="utf-8")
         _ml_runs[_case] = subprocess.run(
             [sys.executable, str(KIT / "lexicon.py"), "--merge-losses", f"{_ml_a}..{_ml_m}"],
             cwd=_r, capture_output=True, text=True, encoding="utf-8")
     _o = {k: (v.returncode, v.stdout + v.stderr) for k, v in _ml_runs.items()}
-    check("AMF3 AC3: a merge resolving to side A and losing side B's `fb` exits 1 naming it, though a "
-          "same-named stub stands in another file",
-          _o["lose"][0] == 1 and "a.sh: fb" in _o["lose"][1] and "parent 2" in _o["lose"][1], f"{_o['lose']}")
+    check("AMF3 AC3: a merge resolving to side A and losing side B's `fb` exits 1 naming the merge, the "
+          "parent, the file and the name, though a same-named stub stands in another file",
+          _o["lose"][0] == 1
+          and f"merge-losses: LOSS {_ml_lose[:8]} parent 2: a.sh: fb" in _o["lose"][1].splitlines(),
+          f"{_ml_lose} {_o['lose']}")
     check("AMF3 AC3/AC4: the same merge keeping both exits 0, and lacking `fz`, which side B took out "
           "since the base, is no loss", _o["keep"][0] == 0 and "losses=0" in _o["keep"][1], f"{_o['keep']}")
+    check("dSteadyBar-11 AC2: `fb`, kept by the merge and taken out by a later commit, is no loss",
+          _o["later"][0] == 0 and _ml_moved and "graded=1 " in _o["later"][1]
+          and "losses=0 masked=0 restored=0" in _o["later"][1], f"{_ml_moved} {_o['later']}")
+    check("dSteadyBar-11 AC3: side B's branch merged again after that commit, still carrying `fb`, is no loss",
+          _o["again"][0] == 0 and "graded=2 " in _o["again"][1]
+          and "losses=0 masked=0 restored=0" in _o["again"][1], f"{_o['again']}")
     check("AMF3 AC3: `superseded: fb -> fa` clears it and is counted",
           _o["sup"][0] == 0 and "superseded=1" in _o["sup"][1], f"{_o['sup']}")
     check("AMF3 AC3: `superseded: fb -> nothere` refuses, naming the successor",

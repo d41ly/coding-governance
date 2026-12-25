@@ -403,9 +403,17 @@ read_template_mode() { # <python> <policy.py> -> per-case or shared: tests.fixtu
 # `git hash-object --stdin-paths` refuses an MSYS path; the suite file stands for the helpers it calls.
 FX_ROOT=$(SELFTEST_ROOT=$tmp resolve_template_root) || exit 2
 _fx_mode=$(read_template_mode "$_rkd_py" "$SRC/$KIT_REL/$PK/policy.py")
+# POLICY_COPY is what a fixture's copy of the policy reader needs to answer (TOOL-dSteadyBar-5): the reader,
+# each module beside it that it imports, and each data file beside it but the kit descriptor. Derived, so an
+# import the reader gains reaches every fixture; the PK arm below reds on one this reading misses.
+POLICY_COPY=()
+for _pk_f in policy $(sed -nE 's/^ *(import|from) ([a-z_]+).*/\2/p' "$SRC/$KIT_REL/$PK/policy.py" | sort -u); do
+  [ ! -f "$SRC/$KIT_REL/$PK/$_pk_f.py" ] || POLICY_COPY+=("$SRC/$KIT_REL/$PK/$_pk_f.py")
+done
+for _pk_f in "$SRC/$KIT_REL/$PK"/*.toml; do [ "${_pk_f##*/}" = kit.toml ] || POLICY_COPY+=("$_pk_f"); done
+write_policy_kit() { mkdir -p "$1" && cp "${POLICY_COPY[@]}" "$1/"; } # <dest dir> -> the policy reader and its data files there
 FX_INPUTS=()
-for _fx_f in "$SRC/.githooks/pre-push.test.sh" "$SRC/.githooks/pre-push" "$SRC/$KIT_REL/$PK/policy.py" \
-             "$SRC/$KIT_REL/$PK/budgets.py" "$SRC/$KIT_REL/$PK/catalogue.toml" "$SRC/$KIT_REL/$PK/caps.toml" \
+for _fx_f in "$SRC/.githooks/pre-push.test.sh" "$SRC/.githooks/pre-push" "${POLICY_COPY[@]}" \
              "$SRC/$RUN_GATES_DIR/gate-fingerprint.sh"; do
   [ ! -f "$_fx_f" ] || FX_INPUTS+=("$_fx_f")
 done
@@ -442,6 +450,7 @@ build_pushed_fixture() { # <dir> <work name> <tree fn> [<arg>...] -> a pushed fi
   printf '%s\n' "$o" > "$d/$w/.git/objects/info/alternates" && printf '%s\n' "$r" > "$d/remote.git/objects/info/alternates" \
     && git -C "$d/$w" config core.hooksPath "$d/hooks" && git -C "$d/$w" config remote.origin.url "$d/remote.git"
 }
+read_native_dir() { ( [ -d "${1:-}" ] && CDPATH= cd -- "$1" && { pwd -W 2>/dev/null || pwd; } ); } # <dir> -> its long native path, or nothing where it is no directory
 fail=0
 ok() { echo "  ok   — $1"; }
 bad() { echo "  FAIL — $1"; fail=1; }
@@ -1655,6 +1664,21 @@ case "$(cat "$dg/gep" 2>/dev/null)" in
   *) ok "TOOL-aSparedSpawn-33 AC3 the legs keep the hook's environment: pa saw GIT_EXEC_PATH during the push" ;;
 esac
 cd "$pfx_home" || exit 2
+# ---- TOOL-dSteadyBar-5: THE POLICY READER A FIXTURE COPIES ANSWERS ---------------------------------
+# The hook reads a reader that refuses as every-red, so a short copy reds the arms below and names none
+# of them. This arm asks a committed copy itself, and its red prints the reader's own message. Red with
+# `presets.py` out of POLICY_COPY. WHAT THIS DOES NOT CHECK: a file only another key's reading needs.
+pk_d="$tmp/pk"
+( git init -q --template= "$pk_d" && write_policy_kit "$pk_d/$KIT_REL/$PK" && mkdir -p "$pk_d/.governance" \
+  && printf '[verdict]\nblocks = "every-red"\n' > "$pk_d/.governance/policy.toml" \
+  && git -C "$pk_d" add -A && git -C "$pk_d" commit -q -m init ) >/dev/null 2>&1 \
+  || bad "PK could not build its fixture"
+_o=$(cd "$pk_d" && "$_rkd_py" "$KIT_REL/$PK/policy.py" get verdict.blocks --rev HEAD 2>"$tmp/pk-err"); _rc=$?
+case "$_rc|${_o%$'\r'}" in
+  "0|every-red") ok "PK the policy reader write_policy_kit copies answers verdict.blocks in a committed fixture" ;;
+  *) bad "PK the copied policy reader (${POLICY_COPY[*]##*/}) did not answer every-red, got rc=$_rc '$_o': $(<"$tmp/pk-err")" ;;
+esac
+
 # ---- TOOL-dWitnessedBar-3, TOOL-dDerivedDocket-24: WHICH RED BLOCKS, READ AT R --------------------
 # A scratch repo whose `.governance/policy.toml` at the pushed remote tip R declares `verdict.blocks`,
 # read through a copy of the policy kit committed beside it, and whose `.githooks/gate-env.sh` there
@@ -1696,9 +1720,7 @@ build_ir_tree() { # fixture dir · work dir · kit · gate-env body -> build_ir_
   mkdir -p .githooks "$KIT_REL"
   printf '%s\n' '[{"name":"x","argv":["bash","a.sh"]}]' > "$KIT_REL/gate-legs.json"
   case "$kit" in
-    kit:*) mkdir -p "$KIT_REL/$PK"
-           cp "$SRC/$KIT_REL/$PK/policy.py" "$SRC/$KIT_REL/$PK/budgets.py" \
-              "$SRC/$KIT_REL/$PK/catalogue.toml" "$SRC/$KIT_REL/$PK/caps.toml" "$KIT_REL/$PK/"
+    kit:*) write_policy_kit "$KIT_REL/$PK"
            write_ir_policy "${kit#kit:}" ;;
     broken) mkdir -p "$KIT_REL/$PK"
             printf 'import sys\nsys.exit(3)\n' > "$KIT_REL/$PK/policy.py" ;;
@@ -1764,10 +1786,12 @@ case "$_o" in
   *) bad "IR TOOL-dWitnessedBar-3 AC4 a MIXED leg must land under the own-only read at R, got: $_o" ;;
 esac
 
-# TOOL-cFencedWalk-1 AC4: an ENVIRONMENT row lands where an INHERITED one does, and says so first.
+# TOOL-cFencedWalk-1 AC4: an ENVIRONMENT row lands where an INHERITED one does, and says so first. Its
+# fixture is its own: the MIXED push above LANDED every-red, which R in that fixture now declares.
+build_ir_fixture env kit:own-only 'INHERITED_RED_MAX_AGE=10\n' || bad "IR cFencedWalk-1 AC4 could not build its fixture"
 _o=$(run_ir_push IR_VERDICT=ENVIRONMENT)
 case "$_o" in
-  *"pre-push: ENVIRONMENT legs are green at R and at the pushed commit"*": x"*"every red passes — landing under verdict.blocks "*": x"*"rc=0") ok "IR cFencedWalk-1 AC4 an ENVIRONMENT leg lands, named first" ;;
+  *"verdict.blocks at ${IR_R:0:8} reads own-only"*"pre-push: ENVIRONMENT legs are green at R and at the pushed commit"*": x"*"every red passes — landing under verdict.blocks own-only: x"*"rc=0") ok "IR cFencedWalk-1 AC4 an ENVIRONMENT leg lands, named first" ;;
   *) bad "IR cFencedWalk-1 AC4 an ENVIRONMENT leg must land, named, got: $_o" ;;
 esac
 
@@ -1931,7 +1955,7 @@ read_ir_policy() { # <repo> <sha> -> "<value> <bound>" as the sliced hook reader
     && read_policy_at "$2" && printf '%s %s' "$PP_POLICY" "$PP_MAX_AGE" )
 }
 _ir_want=$( cd "$SRC" || exit 1
-  _p=$(python "$KIT_REL/$PK/policy.py" get verdict.blocks --rev HEAD 2>/dev/null) || _p=every-red
+  _p=$("$_rkd_py" "$KIT_REL/$PK/policy.py" get verdict.blocks --rev HEAD 2>/dev/null) || _p=every-red
   _p=${_p%$'\r'}
   case "$_p" in own-only|own-mixed-contended|every-red) ;; *) _p=every-red ;; esac
   if _b=$(git show HEAD:.githooks/gate-env.sh 2>/dev/null); then
@@ -1951,8 +1975,7 @@ fi
 # every-red with a bound of 7 and one with no gate-env.sh and no key, which reads own-only, unbounded.
 _d="$tmp/ir-ac11-reader"; mkdir -p "$_d/.githooks" "$_d/$KIT_REL/$PK"
 ( cd "$_d" && git init -q --template= && git config core.autocrlf false \
-  && cp "$SRC/$KIT_REL/$PK/policy.py" "$SRC/$KIT_REL/$PK/budgets.py" \
-        "$SRC/$KIT_REL/$PK/catalogue.toml" "$SRC/$KIT_REL/$PK/caps.toml" "$KIT_REL/$PK/" \
+  && write_policy_kit "$KIT_REL/$PK" \
   && write_ir_policy every-red && printf 'INHERITED_RED_MAX_AGE=7\n' > .githooks/gate-env.sh \
   && git add -A && git commit -q -m every-red7 \
   && write_ir_policy "" && git rm -q .githooks/gate-env.sh && git add -A && git commit -q -m absent ) >/dev/null 2>&1
@@ -1995,8 +2018,7 @@ build_sel_fixture() { # tag · verdict.held value -> a pushed main at R; sets SE
   printf '%s\n' '[{"name":"x","argv":["bash","a.sh"]}]' > "$KIT_REL/gate-legs.json"
   cp "$SRC/$RUN_GATES_DIR/run-gates.sh" "$SRC/$RUN_GATES_DIR/verdict_flow.py" "$SRC/$RUN_GATES_DIR/leg_factory.py" \
      "$SRC/$RUN_GATES_DIR/regen.py" "$RUN_GATES_DIR/"
-  cp "$SRC/$KIT_REL/$PK/policy.py" "$SRC/$KIT_REL/$PK/budgets.py" \
-     "$SRC/$KIT_REL/$PK/catalogue.toml" "$SRC/$KIT_REL/$PK/caps.toml" "$KIT_REL/$PK/"
+  write_policy_kit "$KIT_REL/$PK"
   printf '[verdict]\nheld = "%s"\n' "$held" > .governance/policy.toml
   printf 'GOV_KITROOT=%s\n' "$KIT_REL" > .githooks/gate-env.sh
   git add -A >/dev/null 2>&1; git commit -q -m init; git branch -M main
@@ -2199,7 +2221,9 @@ cd "$pfx_home" || exit 2
 #     once and unset before any leg; it writes `<i>.rerun.*` beside the attempts and moves no verdict and
 #     no exit code, so it can turn no leg into a PASS or a SKIP (TOOL-dWitnessedBar-8 S1, F6).
 # Classified by TOOL-aSparedSpawn-33 S8.
-BAR_INERT_KNOBS="GATE_BASE_FROM GATE_CAUSE GATE_RERUN GOV_REMOTE GOV_DEFAULT_BRANCH GATE_CALIBRATION_RATES GATE_PUSH_BASE GATE_REUSE_DAY GATE_REUSE_DIGEST_ENV GATE_REUSE_LINEAGE GATE_REUSE_PUSH GATE_REUSE_SAMPLE GATE_SELFTESTS_MAX_LAG GATE_SPAWN_NOW GATE_AMBIENT_TMP GATE_OUTER_AMBIENT_TMP GATE_DOCS_BASE GATE_ATTRIBUTE GATE_SELECTION GATE_HOST_RATIO GATE_VERDICT_BLOCKS GATE_INHERITED_RED_MAX_AGE GATE_BASE GATE_CENSUS_EVERY GATE_CGROUP_ROOT GATE_CORES GATE_FULL GATE_JOBS GATE_MEMINFO GATE_MEMPAUSE GATE_MEMPAUSE_HOLD GATE_PROFILE GATE_PROFILES GATE_RAM_MB GATE_REAP_BOUND GATE_RUN_ID GATE_RUN_KEEP GATE_SELFTESTS GATE_TURNSTILE GATE_TURNSTILE_DIR GATE_TURNSTILE_HELD GATE_TURNSTILE_HOLDER GATE_TURNSTILE_SLOTS GATE_TURNSTILE_TICK GATE_TURNSTILE_TTL GATE_WALL GOV_RUNLOG"
+#   GOV_ACT — the act a health-log line is keyed by, read by `add_health_event` alone, GOV_RUNLOG's
+#     sibling: it selects no leg and decides no verdict (TOOL-dSteadyBar-5).
+BAR_INERT_KNOBS="GOV_ACT GATE_BASE_FROM GATE_CAUSE GATE_RERUN GOV_REMOTE GOV_DEFAULT_BRANCH GATE_CALIBRATION_RATES GATE_PUSH_BASE GATE_REUSE_DAY GATE_REUSE_DIGEST_ENV GATE_REUSE_LINEAGE GATE_REUSE_PUSH GATE_REUSE_SAMPLE GATE_SELFTESTS_MAX_LAG GATE_SPAWN_NOW GATE_AMBIENT_TMP GATE_OUTER_AMBIENT_TMP GATE_DOCS_BASE GATE_ATTRIBUTE GATE_SELECTION GATE_HOST_RATIO GATE_VERDICT_BLOCKS GATE_INHERITED_RED_MAX_AGE GATE_BASE GATE_CENSUS_EVERY GATE_CGROUP_ROOT GATE_CORES GATE_FULL GATE_JOBS GATE_MEMINFO GATE_MEMPAUSE GATE_MEMPAUSE_HOLD GATE_PROFILE GATE_PROFILES GATE_RAM_MB GATE_REAP_BOUND GATE_RUN_ID GATE_RUN_KEEP GATE_SELFTESTS GATE_TURNSTILE GATE_TURNSTILE_DIR GATE_TURNSTILE_HELD GATE_TURNSTILE_HOLDER GATE_TURNSTILE_SLOTS GATE_TURNSTILE_TICK GATE_TURNSTILE_TTL GATE_WALL GOV_RUNLOG"
 read_hook_const() { sed -n 's/^'"$1"'="\(.*\)"$/\1/p' "$SRC/.githooks/pre-push"; }
 check_knob_classes() { # <runner file> -> one line per unclassified, doubly classified or stale name; empty when clean
   local knobs cleared scrubbed k n
@@ -2460,9 +2484,8 @@ build_docs_tree() { # fixture dir · work dir · gate-env body · [verdict.block
   mkdir -p .githooks "$KIT_REL" notes src
   printf '%s\n' '[{"name":"x","argv":["bash","a.sh"]}]' > "$KIT_REL/gate-legs.json"
   if [ -n "${4:-}" ]; then
-    git config core.autocrlf false; mkdir -p "$KIT_REL/$PK"
-    cp "$SRC/$KIT_REL/$PK/policy.py" "$SRC/$KIT_REL/$PK/budgets.py" \
-       "$SRC/$KIT_REL/$PK/catalogue.toml" "$SRC/$KIT_REL/$PK/caps.toml" "$KIT_REL/$PK/"
+    git config core.autocrlf false
+    write_policy_kit "$KIT_REL/$PK"
     write_ir_policy "$4"
   fi
   printf '%b' "$3" > .githooks/gate-env.sh
@@ -2919,9 +2942,13 @@ FX_TEMPLATE=1 build_bg_fixture ac1 || bad "BG could not build its fixture"
 # TOOL-dQuietDisk-12 AC2 — a templated fixture is its own: its hooks path and its origin name this call's
 # BG_D, and that remote's main is HEAD. Silent when it holds, so the suite's ok lines stay those of the
 # base. Red against a build_pushed_fixture with no config writes, whose copy names the template's stage.
+# Both sides go through `read_native_dir`, since a hosted runner's temp root is a short 8.3 name that git
+# config keeps and `pwd -W` expands; each value must be non-empty, so two unread sides never agree.
 _fx_h=$(git config core.hooksPath); _fx_u=$(git config remote.origin.url); _fx_m=$(git ls-remote origin refs/heads/main | cut -f1)
-[ "$_fx_h" = "$(cd "$BG_D/hooks" && { pwd -W 2>/dev/null || pwd; })" ] \
-  && [ "$_fx_u" = "$(cd "$BG_D/remote.git" && { pwd -W 2>/dev/null || pwd; })" ] && [ "$_fx_m" = "$(git rev-parse HEAD)" ] \
+_fx_hd=$(read_native_dir "$_fx_h"); _fx_ud=$(read_native_dir "$_fx_u")
+[ -n "$_fx_hd" ] && [ "$_fx_hd" = "$(read_native_dir "$BG_D/hooks")" ] \
+  && [ -n "$_fx_ud" ] && [ "$_fx_ud" = "$(read_native_dir "$BG_D/remote.git")" ] \
+  && [ -n "$_fx_m" ] && [ "$_fx_m" = "$(git rev-parse HEAD)" ] \
   || bad "FX a templated bg fixture must name its own hooks and remote, whose main is HEAD: hooks=$_fx_h url=$_fx_u main=$_fx_m"
 git checkout -q -b X; echo 1 >> src/x.sh; git commit -qam X; _x=$(git rev-parse HEAD)
 run_bg_push
@@ -3052,9 +3079,8 @@ cd "$pfx_home" || exit 2
 FX_TEMPLATE=1 build_bg_fixture sel || bad "BG could not build its fixture"
 cp "$SRC/$RUN_GATES_DIR/verdict_flow.py" "$SRC/$RUN_GATES_DIR/leg_factory.py" "$SRC/$RUN_GATES_DIR/regen.py" \
    "$KIT_REL/$RUN_GATES/"
-mkdir -p "$KIT_REL/$PK" .governance
-cp "$SRC/$KIT_REL/$PK/policy.py" "$SRC/$KIT_REL/$PK/budgets.py" \
-   "$SRC/$KIT_REL/$PK/catalogue.toml" "$SRC/$KIT_REL/$PK/caps.toml" "$KIT_REL/$PK/"
+mkdir -p .governance
+write_policy_kit "$KIT_REL/$PK"
 printf '%s\n' '[{"name":"x","argv":["bash","a.sh"],"level":"e2e"}]' > "$KIT_REL/gate-legs.json"
 printf '[tests]\nlanding-levels = ["unit", "integration"]\nwithout-cadence = "report-unrun"\n' > .governance/policy.toml
 git add -A >/dev/null 2>&1; git commit -qm "the selection reader at R"; set_bg_remote; _r=$(git rev-parse HEAD)
@@ -3429,8 +3455,7 @@ build_bp_fixture() { # tag · hooks.bypass value · verdict value -> a pushed ma
   git config core.autocrlf false
   mkdir -p .githooks .governance "$KIT_REL/$PK" "$MT_DIR" "$RUN_GATES_DIR"
   printf '%s\n' '[{"name":"x","argv":["bash","a.sh"]}]' > "$KIT_REL/gate-legs.json"
-  cp "$SRC/$KIT_REL/$PK/policy.py" "$SRC/$KIT_REL/$PK/budgets.py" \
-     "$SRC/$KIT_REL/$PK/catalogue.toml" "$SRC/$KIT_REL/$PK/caps.toml" "$KIT_REL/$PK/"
+  write_policy_kit "$KIT_REL/$PK"
   cp "$SRC/$MT_DIR/commit_trailers.py" "$MT_DIR/"
   cp "$SRC/$RUN_GATES_DIR/verdict_backends.py" "$SRC/$RUN_GATES_DIR/remote_verdict.py" \
      "$SRC/$RUN_GATES_DIR/leg_factory.py" "$SRC/$RUN_GATES_DIR/regen.py" "$RUN_GATES_DIR/"
@@ -3497,8 +3522,7 @@ fl_d="$tmp/fl"; mkdir -p "$fl_d/kr" "$fl_d/kb" "$fl_d/kt"
 fl_rel=$(sed -n 's/^POLICY_REL = "\(.*\)"\r*$/\1/p' "$SRC/$KIT_REL/$PK/policy.py")
 eval "$(grep -E '^PP_[A-Z]+_ORDER=|^PP_POLICY_REL=' "$SRC/.githooks/pre-push")"
 for fl_k in kr kt; do
-  cp "$SRC/$KIT_REL/$PK/policy.py" "$SRC/$KIT_REL/$PK/budgets.py" \
-     "$SRC/$KIT_REL/$PK/catalogue.toml" "$SRC/$KIT_REL/$PK/caps.toml" "$fl_d/$fl_k/"
+  write_policy_kit "$fl_d/$fl_k"
 done
 printf 'import sys\nsys.exit(3)\n' > "$fl_d/kb/policy.py"
 fl_kt=$("$_rkd_py" -c 'import re, sys
@@ -3650,8 +3674,7 @@ git config core.autocrlf false
 mkdir -p .githooks "$KIT_REL/$RK" "$KIT_REL/$PK" .governance src memory
 cp "$SRC/$ss_rt/secret_scan.py" "$SRC/$ss_rt/points.py" "$SRC/$ss_rt/redaction.py" "$SRC/$ss_rt/redaction.tsv" \
    "$SRC/$ss_rt/launch.py" "$KIT_REL/$RK/"
-cp "$SRC/$KIT_REL/$PK/policy.py" "$SRC/$KIT_REL/$PK/budgets.py" \
-   "$SRC/$KIT_REL/$PK/catalogue.toml" "$SRC/$KIT_REL/$PK/caps.toml" "$KIT_REL/$PK/"
+write_policy_kit "$KIT_REL/$PK"
 printf '[[point]]\nname = "point.fixture"\npurpose = "a fixture point"\ncontract = "none"\n\n[[adapter]]\npoint = "point.fixture"\nname = "fixture"\ntenancy = "local"\nretention = "none"\nregion = "local"\ngrant = { service = "fixture.example", scopes = [], secret = "fixture" }\n' \
   > "$KIT_REL/$RK/points.toml"
 printf '[runtime]\nsecret-home = "env-injected"\n' > .governance/policy.toml
@@ -3764,6 +3787,114 @@ case "$ss_seen|$(grep -c 'scan\.1=secret-scan — pre-push' "$ss_log" 2>/dev/nul
   "0|0"|"0|") bad "TOOL-dWellOiledMachine-17 AC7 the run log kept no witness line, so its count of 0 measured nothing" ;;
   "0|"*) ok "TOOL-dWellOiledMachine-17 AC7 no output, child line or run log line carries the value or an encoding of it" ;;
   *) bad "TOOL-dWellOiledMachine-17 AC7 the value or an encoding of it appeared $ss_seen time(s) in the output or the run log" ;;
+esac
+
+# ---- TOOL-aSingleRefusal-2 AC4 AC5: THE RED-FIX LIMITS AT THE PUSH ---------------------------------------
+# A fixture carrying the memory-tree kit's python and four routed files on a landed main, pushed with the
+# block above's `run_ss_push`. The first `python3` on PATH is a wrapper that answers the resolver's probe with
+# its own path and logs each start's last arguments, so a clean push is read as having started no grader, and
+# the refused one as having. Red with the hook's block cut, and with its listing limited to the default branch.
+# WHAT THIS DOES NOT CHECK: an amend, which takes the path of the first arm.
+# TOOL-aSingleRefusal-4: a fix over a limit sits on the landed main, below every pushed commit, so the clean pushes
+# start a grader unless the listing leaves out what is published (AC3); red with `--not --remotes` cut. A signed fix
+# under log.showSignature is one sha to grade (AC7); red with the pin cut.
+# TOOL-aSingleRefusal-5: a script that crashes refuses the push under its own name, and beside a breach under the
+# breach's with both reasons (AC4); red with the crash sent to the branch that goes on, and with the breach's name
+# dropped. Exit 2, from a stub and from the real script over a `Red-fix:` line in the body, a missing kit and a failed
+# listing each land with one line that promises no bar (AC5); red with exit 2 sent to the refusal.
+rl_mt=$(resolve_kit_dir "$_rkd_py" memory-tree routed_commits.py "$SRC/$KIT_REL") || exit 2
+rl="$tmp/rl"
+git init -q --template= --bare "$rl/remote.git"
+git init -q --template= "$rl/work"
+cd "$rl/work" || exit 2
+git config core.hooksPath "$tmp/hooks"
+mkdir -p .githooks "$KIT_REL/${rl_mt##*/}" src
+cp "$SRC/$rl_mt"/*.py "$KIT_REL/${rl_mt##*/}/"
+printf 'GOV_KITROOT=%s\n' "$KIT_REL" > .githooks/gate-env.sh
+printf 'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\nROUTED_PATHS="src/"\nROUTED_COMMIT_CUTOFF="2026-01-01"\n' > .memory-tree.conf
+for rl_f in a b c d; do echo 0 > "src/$rl_f.txt"; done
+git add -A >/dev/null 2>&1; git commit -q -m base; git branch -M main
+for rl_f in a b c d; do echo landed > "src/$rl_f.txt"; done; git commit -q -a -m "fix: landed" -m "Red-fix: leg one"
+git remote add origin "$rl/remote.git"; git push -q --no-verify origin main
+rl_b=$(git rev-parse HEAD)
+mkdir "$rl/bin"; printf '#!/usr/bin/env bash\ncase "$*" in *sys.executable*) echo "9.9 $0"; exit ;; esac\nprintf "%%s\\n" "${@: -2}" >> "%s/starts"\nexec "%s" "$@"\n' \
+  "$rl" "$_rkd_py" > "$rl/bin/python3"; chmod +x "$rl/bin/python3"
+for rl_f in a b c d; do echo 1 > "src/$rl_f.txt"; done
+git commit -q -a -m "fix: four" -m "Red-fix: leg one"; rl_over=$(git rev-parse HEAD)
+git commit -q --allow-empty -m "a commit over it"
+for rl_ref in "$rl_over:refs/heads/over" HEAD:refs/heads/below; do
+  : > "$rl/starts"
+  run_ss_push "$rl_ref" PATH="$rl/bin:$PATH"
+  case "$SS_RC|$SS_TOK|$(git ls-remote origin "${rl_ref#*:}")|$(grep -c 'routed_commits\.py' "$rl/starts")|$SS_OUT" in
+    [1-9]*"|red-fix-limits||"[1-9]*"L1 size: 4 path(s), 8 line(s)"*)
+      ok "TOOL-aSingleRefusal-2 AC4 a fix over a limit is refused on ${rl_ref#*:} as red-fix-limits, and the branch is absent" ;;
+    *) bad "TOOL-aSingleRefusal-2 AC4 expected ${rl_ref#*:} refused as red-fix-limits, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
+  esac
+done
+git checkout -q --detach "$rl_b"; git commit -q --allow-empty -m "clean"
+for rl_ref in HEAD:refs/heads/clean :refs/heads/clean; do
+  : > "$rl/starts"
+  run_ss_push "$rl_ref" PATH="$rl/bin:$PATH"
+  case "$SS_RC|$(grep -c 'routed_commits\.py' "$rl/starts")|$SS_OUT" in
+    *"red-fix limits"*) bad "TOOL-aSingleRefusal-2 AC5 the push of $rl_ref printed a line of the limits check: $SS_OUT" ;;
+    "0|0|"*) ok "TOOL-aSingleRefusal-2 AC5 the push of $rl_ref, with no fix in it, lands and starts no grader" ;;
+    *) bad "TOOL-aSingleRefusal-2 AC5 expected $rl_ref to land with no grader started, got rc $SS_RC: $(<"$rl/starts") $SS_OUT" ;;
+  esac
+done
+# The signer is a stub that prints one line, so no arm starts a real one or makes a key ring.
+printf '#!/usr/bin/env bash\necho "signed by nobody" >&2\n' > "$rl/bin/signer"; chmod +x "$rl/bin/signer"
+git config gpg.program "$rl/bin/signer"; git config log.showSignature true
+echo 3 > src/a.txt; git commit -q -a -m "fix: one" -m "Red-fix: leg one"
+rl_signed=$(git cat-file commit HEAD | sed 's/^committer .*/&\ngpgsig -----BEGIN PGP SIGNATURE-----\n \n iQstub\n -----END PGP SIGNATURE-----/' | git hash-object -t commit -w --stdin)
+: > "$rl/starts"
+run_ss_push "$rl_signed:refs/heads/signed" PATH="$rl/bin:$PATH"
+case "$SS_RC|$(git ls-remote origin refs/heads/signed | cut -f1)|$(grep -c -e '--red-fix-limits' "$rl/starts")|$(git log -1 --format=%H "$rl_signed" 2>&1 | grep -c 'signed by nobody')|$SS_OUT" in
+  *"NOT checked for"*) bad "TOOL-aSingleRefusal-4 AC7 a word of the signer was graded as a commit: $SS_OUT" ;;
+  "0|$rl_signed|1|1|"*) ok "TOOL-aSingleRefusal-4 AC7 under log.showSignature a signed fix inside the limits is graded once, and the push lands" ;;
+  *) bad "TOOL-aSingleRefusal-4 AC7 expected the signed fix graded once and the push landed, got rc $SS_RC: $(<"$rl/starts") $SS_OUT" ;;
+esac
+git config --unset log.showSignature
+rl_line="red-fix limits were NOT checked.*; a bar grades it only on a push to the default branch, and on any other it goes out ungraded\.$"
+git commit -q --allow-empty -m "fix: in the body" -m "Red-fix: leg one" -m "The last paragraph."; rl_body=$(git rev-parse HEAD)
+run_ss_push "$rl_body:refs/heads/body" PATH="$rl/bin:$PATH"
+case "$SS_RC|$(git ls-remote origin refs/heads/body | cut -f1)|$(grep -c "$rl_line" <<< "$SS_OUT")" in
+  "0|$rl_body|1") ok "TOOL-aSingleRefusal-5 AC5 a Red-fix: line in the body, over the real script, is one line, and the push lands" ;;
+  *) bad "TOOL-aSingleRefusal-5 AC5 expected the push to land over a Red-fix: line in the body, got rc $SS_RC: $SS_OUT" ;;
+esac
+echo "raise ImportError('x')" > "$KIT_REL/${rl_mt##*/}/routed_commits.py"
+git checkout -q --detach "$rl_over"; git commit -q --amend -m "fix: four, crashed" -m "Red-fix: leg one"; rl_crash=$(git rev-parse HEAD)
+run_ss_push HEAD:refs/heads/crash PATH="$rl/bin:$PATH"
+case "$SS_RC|$SS_TOK|$(git ls-remote origin refs/heads/crash)|$SS_OUT" in
+  *"over the inline lane's limits"*) bad "TOOL-aSingleRefusal-5 AC4 a crash was read as a breach: $SS_OUT" ;;
+  [1-9]*"|red-fix-limits-unjudged||"*"ImportError: x"*"could not judge ${rl_crash:0:8} (exit 1)"*)
+    ok "TOOL-aSingleRefusal-5 AC4 a check that crashes prints its traceback and refuses the push as red-fix-limits-unjudged" ;;
+  *) bad "TOOL-aSingleRefusal-5 AC4 expected a crashed check to refuse the push, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
+esac
+printf "import sys\nif sys.argv[-1] == '%s': raise ImportError('x')\nprint('routed-commits FAILED')\nsys.exit(1)\n" "$rl_crash" > "$KIT_REL/${rl_mt##*/}/routed_commits.py"
+git commit -q --allow-empty -m "fix: beside it" -m "Red-fix: leg one"
+run_ss_push HEAD:refs/heads/crash PATH="$rl/bin:$PATH"
+case "$SS_RC|$SS_TOK|$(git ls-remote origin refs/heads/crash)|$SS_OUT" in
+  [1-9]*"|red-fix-limits||"*"could not judge ${rl_crash:0:8} (exit 1), which"*"over the inline lane's limits"*)
+    ok "TOOL-aSingleRefusal-5 AC4 a crash beside a breach prints both reasons and refuses the push as red-fix-limits" ;;
+  *) bad "TOOL-aSingleRefusal-5 AC4 expected both reasons and red-fix-limits, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
+esac
+echo 'import sys; sys.exit(2)' > "$KIT_REL/${rl_mt##*/}/routed_commits.py"
+run_ss_push "$rl_over:refs/heads/over" PATH="$rl/bin:$PATH"
+case "$SS_RC|$(git ls-remote origin refs/heads/over | cut -f1)|$(grep -c "$rl_line" <<< "$SS_OUT")" in
+  "0|$rl_over|1") ok "TOOL-aSingleRefusal-2 AC5 a verb that exits 2 is one line, and the push lands" ;;
+  *) bad "TOOL-aSingleRefusal-2 AC5 expected the push to land with one NOT checked line, got rc $SS_RC: $SS_OUT" ;;
+esac
+git checkout -q --detach "$rl_over"; git commit -q --amend -m "fix: four again" -m "Red-fix: leg one"
+rm -r "${KIT_REL:?}/${rl_mt##*/}"
+run_ss_push HEAD:refs/heads/again
+case "$SS_RC|$(grep -c "$rl_line" <<< "$SS_OUT")|$SS_OUT" in
+  "0|1|"*"no memory-tree kit under"*) ok "TOOL-aSingleRefusal-2 AC5 a kit that is gone is one line, and the push lands" ;;
+  *) bad "TOOL-aSingleRefusal-2 AC5 expected the push to land over a missing kit, got rc $SS_RC: $SS_OUT" ;;
+esac
+SS_OUT=$(bash "$tmp/hooks/pre-push" origin "$rl/remote.git" <<< "refs/heads/x ${rl_b//?/1} refs/heads/x ${rl_b//?/0}" 2>&1); SS_RC=$?
+case "$SS_RC|$(grep -c "$rl_line" <<< "$SS_OUT")|$SS_OUT" in
+  "0|1|"*"git log could not list what this push publishes (exit 128)"*) ok "TOOL-aSingleRefusal-2 AC5 a listing that fails is one line, and no refusal" ;;
+  *) bad "TOOL-aSingleRefusal-2 AC5 expected a failed listing to be one line, got rc $SS_RC: $SS_OUT" ;;
 esac
 
 [ "$fail" = 0 ] && { echo "pre-push.test: all cases ok"; exit 0; } || { echo "pre-push.test: FAILURES"; exit 1; }

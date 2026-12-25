@@ -194,8 +194,10 @@ if str(KIT) not in sys.path:   # the step gate loads this file by path, so its s
     sys.path.insert(0, str(KIT))
 
 from backlog import check_line_break  # noqa: E402  the kit's one line-break rule (TOOL-dTotalRecall-43 S37)
+from coverage_join import resolve_prefix_token  # noqa: E402  the kit's marked copy of the token's one resolution
 from tree_lib import RegionError, check_marker_line, scan_pair  # noqa: E402  the kit's region factory (TOOL-dLinkedLibrary-43 S3)
 from tree_lib import read_batch_objects  # noqa: E402  the kit's one `git cat-file --batch` parser, kinds reported (TOOL-dOwnedPocket-2)
+from tree_lib import GIT_ENV_LEAKS  # noqa: E402  the pathspec modes `run_git` drops (TOOL-dSteadyHold-2 S5)
 
 SAY = "record-kinds"
 REGISTRY = "record-kinds.toml"
@@ -290,18 +292,17 @@ def derive_tool_rel(kit_rel: str) -> str:
     return "" if parent == "." else parent
 
 
-def resolve_prefix(spelled: str, tool_rel: str) -> str:
-    """`spelled` with its `{prefix}` resolved to `tool_rel`."""
-    return spelled.replace("{prefix}/", tool_rel + "/" if tool_rel else "").replace("{prefix}", tool_rel)
-
-
 def run_git(root, *args: str) -> subprocess.CompletedProcess:
     """`git -C <root> <args>`, UTF-8 text, never raising on a non-zero exit. A timeout is exit 124 with the timeout
     named on stderr and no output, any partial answer dropped, so every caller's non-zero path is its timeout path
-    (TOOL-dOwnedPocket-2 S2)."""
+    (TOOL-dOwnedPocket-2 S2). The four pathspec-mode variables of `tree_lib.GIT_ENV_LEAKS` are dropped, so a
+    caller's `GIT_LITERAL_PATHSPECS` never reads `read_tracked`'s `:(glob)` as a literal name that matches nothing
+    (TOOL-dSteadyHold-2 S5); every other variable is inherited as before."""
     argv = ["git", "-C", str(root), *args]
+    env = {k: v for k, v in os.environ.items() if not (k in GIT_ENV_LEAKS and k.endswith("_PATHSPECS"))}
     try:
-        return subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        return subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
+                              env=env)
     except subprocess.TimeoutExpired as e:
         return subprocess.CompletedProcess(argv, 124, "", f"git {' '.join(args)} timed out after {e.timeout} s")
 
@@ -418,7 +419,7 @@ def read_schema_source(root, source: str, tool_rel: str):
     if not path_s or not dotted:
         raise RecordKindsError(f"source {source!r} is not <path>:<NAME>[.<key>]...")
     name, *keys = dotted.split(".")
-    path = pathlib.Path(root, resolve_prefix(path_s, tool_rel))
+    path = pathlib.Path(root, resolve_prefix_token(path_s, tool_rel))
     try:
         tree = ast.parse(path.read_bytes().decode("utf-8"))
     except (OSError, UnicodeDecodeError, SyntaxError) as e:
@@ -1233,7 +1234,7 @@ def check_writer_programs(rows: list[dict], root, tool_rel: str) -> list[str]:
         if not isinstance(cell, str) or not cell.strip() or cell.strip() == "hand":
             continue
         if cell.startswith("generator:"):
-            path = resolve_prefix(cell[len("generator:"):].strip(), tool_rel)
+            path = resolve_prefix_token(cell[len("generator:"):].strip(), tool_rel)
             if path not in tracked:
                 reds.append(f"row {row.get('name')}: its writer {cell!r} names {path}, which is no tracked file")
             continue

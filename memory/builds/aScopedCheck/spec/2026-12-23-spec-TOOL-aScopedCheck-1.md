@@ -29,6 +29,7 @@
 | [2026-12-23-prompt-TOOL-aScopedCheck-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-brief.md) | research | TOOL-aScopedCheck-2 TOOL-aScopedCheck-3 |
 | [2026-12-23-prompt-TOOL-aScopedCheck-1-fix-brief.md](../prompts/2026-12-23-prompt-TOOL-aScopedCheck-1-fix-brief.md) | research | — |
 | [2026-12-23-review-TOOL-aScopedCheck-1-closing-diff-round1.md](../reviews/2026-12-23-review-TOOL-aScopedCheck-1-closing-diff-round1.md) | diff-review | TOOL-aScopedCheck-2 TOOL-aScopedCheck-3 |
+| [2026-12-24-review-TOOL-aScopedCheck-1-closing-diff-round2.md](../reviews/2026-12-24-review-TOOL-aScopedCheck-1-closing-diff-round2.md) | diff-review | TOOL-aScopedCheck-2 TOOL-aScopedCheck-3 |
 
 <!-- /gen:spec-records -->
 

@@ -28,6 +28,7 @@
 | [2026-12-23-prompt-TOOL-aSharpLatch-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-brief.md) | research | TOOL-aSharpLatch-2 TOOL-aSharpLatch-3 |
 | [2026-12-23-prompt-TOOL-aSharpLatch-1-fold.md](../prompts/2026-12-23-prompt-TOOL-aSharpLatch-1-fold.md) | research | TOOL-aSharpLatch-2 TOOL-aSharpLatch-3 |
 | [2026-12-23-review-TOOL-aSharpLatch-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aSharpLatch-1-diff-review-round1.md) | diff-review | TOOL-aSharpLatch-2 TOOL-aSharpLatch-3 |
+| [2026-12-24-review-TOOL-aSharpLatch-1-diff-review-round2.md](../reviews/2026-12-24-review-TOOL-aSharpLatch-1-diff-review-round2.md) | diff-review | TOOL-aSharpLatch-2 TOOL-aSharpLatch-3 |
 
 <!-- /gen:spec-records -->
 

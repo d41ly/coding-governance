@@ -415,7 +415,18 @@ fail=0
 # whose owner line is another's or absent, and a copy under the run's own process id. None gated.
 # 654 -> 657, TOOL-aCountedHours-37's second fix pass: arm 14h3's three, the fields of the owner line, the killed
 # run's copy met under another host name, and a copy of our own whose process lives. None gated.
-FLOOR_ASSERTIONS=657
+# 657 -> 664, TOOL-aLeashedReaper-1: arm 9e1's two, a group member no signal ends, its skip counted the same, and
+# arm 14h4's five, a pass-leg run that starts no leg and two that end by themselves. None gated. Counted off
+# the `check_hv_value` and `check_pl_value` calls; this pass runs no suite.
+# 664 -> 668, TOOL-aLeashedReaper-2: arm 14h2's four, the scan over the bar's own files, its skip counting
+# 22 + 4 = 26. None gated. Counted off its `check_pl_value` calls; this pass runs no suite.
+# 668 -> 674, the build's review fold: arm 14h2's two, a touched path later in a line and inside a longer one,
+# its skip counting 26 + 2 = 28, and arm 14h4's four: a bystander, a late runner and an interrupted one, two.
+# 674 -> 677, the second review's H1: arm 14h4's three, a runner that has ended gets no signal. None gated.
+# 677 -> 679, the third review's M1 and M2: arm 14h4's two, a git dir that is gone and an end at the limit. None gated.
+# 679 -> 684, TOOL-dSteadyBar-12: 13b's bytecode assertion, one; section 17's four, its two scope-probe
+# checks counted on a host whose `/proc` has no `winpid` as well. Counted by reading; this pass runs no suite.
+FLOOR_ASSERTIONS=684
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -2852,7 +2863,7 @@ n=$((n+1))
   # PYBIN is inherited from the enclosing suite scope.
   WORK="$_tdw"
   # shellcheck disable=SC1090
-  eval "$(sed -n '/^scan_descendants() {/,/^}/p;/^remove_descendants() {/,/^}/p;/^run_leg_reap() {/,/^}/p;/^GATE_REAP_BOUND=/p;/^run_outstanding_reap() {/,/^}/p' "$KITDIR/run-gates.sh")"
+  eval "$(sed -n '/^print_process_rows() {/,/^}/p;/^scan_descendants() {/,/^}/p;/^remove_descendants() {/,/^}/p;/^run_leg_reap() {/,/^}/p;/^GATE_REAP_BOUND=/p;/^run_outstanding_reap() {/,/^}/p' "$KITDIR/run-gates.sh")"
   bash -c "bash -c 'sleep 300 # $_tdm-gc' & sleep 300 # $_tdm-leg" &
   _tdleg=$!
   sleep 2
@@ -4089,7 +4100,7 @@ check_hv_value "S18 an unmeasurable key is named once on a reusing bar" \
 # 9e. AC11's second arm — THE WALK DIES ON A DEAD ROOT. `run_leg_reap`, sliced out of the runner, run
 #     against a root that has ALREADY exited leaves its orphan ALIVE; the same reap against a LIVE root
 #     reaches it. This is the measurement that rules out placing the reap after the pool drains.
-awk '/^scan_descendants\(\) \{/,/^}/; /^remove_descendants\(\) \{/,/^}/; /^run_leg_reap\(\) \{/,/^}/' \
+awk '/^(print_process_rows|scan_descendants|remove_descendants|run_leg_reap)\(\) \{/,/^}/' \
   "$KITDIR/run-gates.sh" > "$HV/reap.sh"
 bash -c '( trap "" TERM; while :; do sleep 1; done ) & echo $! > "$1"; exit 0' _ "$HV/gc.dead" &
 _hvroot=$!; wait "$_hvroot" 2>/dev/null
@@ -4106,6 +4117,31 @@ _hvgc=$(cat "$HV/gc.live" 2>/dev/null)
 wait "$_hvroot" 2>/dev/null
 check_hv_value "AC11 the same reap rooted at a LIVE pid reaches it" "$(kill -0 "$_hvgc" 2>/dev/null && echo alive || echo dead)" dead
 [ -n "$_hvgc" ] && kill -9 "$_hvgc" 2>/dev/null
+
+# 9e1. TOOL-aLeashedReaper-1 AC3 — A GROUP MEMBER THAT OUTLIVES `kill -9` IS NAMED, LOGGED AND HANDED TO THE VERB.
+#      `remove_group_residue` and runleg's own lines after it, sliced out, with each `kill -9` made a no-op and
+#      the record and the verb's call as stubs that say so. The runner itself ends nothing by a Windows pid: the
+#      process-monitor kit's self-test covers the end. Red when the second call is cut. With no runnable timeout
+#      no leg leads a group: a counted skip.
+if [ "$HAVE_TIMEOUT" = 1 ]; then
+  awk '/^(print_process_rows|scan_group|remove_group_residue|add_health_event)\(\) \{/,/^}/; /^HEALTH_LOG_CAP_LINES=/' "$KITDIR/run-gates.sh" \
+    | sed 's/kill -9 /: /' > "$HV/residue.sh"
+  sed -n '/^    \[ "\$RESIDUE_ENDED" = 0 \]/,/run_own_residue/p' "$KITDIR/run-gates.sh" > "$HV/residue-log.sh"
+  timeout 120 bash -c 'trap "" TERM; echo $$ > "$1"; while :; do sleep 1; done' _ "$HV/residue.pid" & _hvroot=$!
+  _i=0; while [ ! -s "$HV/residue.pid" ] && [ "$_i" -lt 100 ]; do sleep 0.1; _i=$((_i + 1)); done
+  read -r _hvgc < "$HV/residue.pid"
+  ( . "$HV/residue.sh"; i=0; sfx=""; s=1; bound=2; tpid=$_hvroot; RG_HEALTH_LOG="$HV/residue-log/health.log"
+    write_start_record() { echo "record $*"; }; run_own_residue() { [[ " $RESIDUE_LEFT " != *" $_hvgc "* ]] || echo "verb over it"; }
+    remove_group_residue "$tpid"; . "$HV/residue-log.sh" ) > "$HV/residue.out" 2>&1
+  check_hv_value "aLR1 AC3 a member no signal ends is named and handed to the verb once, after its record is written again" \
+    "$(<"$HV/residue.out")" "record 0 $_hvroot 1 2"$'\n'"verb over it"
+  check_hv_value "aLR1 AC3 ...and is one tree-killed line of run-gates that says it is left" \
+    "$(grep -c "class=tree-killed.source=run-gates.*detail=leg 0 group $_hvroot ended .* left .*$_hvgc" "$HV/residue-log/health.log" 2>/dev/null)" 1
+  [ -n "$_hvgc" ] && kill -9 "$_hvgc" "$_hvroot" 2>/dev/null; wait "$_hvroot" 2>/dev/null
+else
+  echo "canary: 9e1 SKIPPED — no runnable timeout here, so no group member that outlives a kill was handed on"
+  n=$((n+2))
+fi
 
 # 9e2. TOOL-dRedressedBar-24 S9 — A LINK PLANTED IN THE SCRATCH DIR IS NEVER WRITTEN THROUGH. The bar's
 #      scratch dir sits in the shared temp dir, and its leg derives it from the TMPDIR the runner hands
@@ -5010,11 +5046,17 @@ GK_DIR=$(resolve_kit_dir "$_rkd_py" govkit govkit.py "$HERE") || exit 2
 GK="${GK_DIR##*/}"
 SCR="$SC/r"; mkdir -p "$SCR/$KIT_REL" "$SCR/${KIT_REL%/*}/$GK" "$SCR/kx" "$SCR/ky" "$SCR/uz" "$SCR/fx"
 cp "$KITDIR/run-gates.sh" "$KITDIR/gate-profiles.txt" "$KITDIR/gate-fingerprint.sh" "$SCR/$KIT_REL/" 2>/dev/null
+#    The stub imports a sibling and starts `kid.py`, which imports one of its own, so a run whose child
+#    may write bytecode leaves `sib` or `far` untracked in a tree with no ignore file. 13b reads that.
 printf '%s\n' 'import os, sys' 'if os.environ.get("GOVKIT_STUB_OFF"):' '    sys.exit(1)' \
+  'import subprocess, sib' \
+  'subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "kid.py")], check=True)' \
   'rows = [r.split(chr(9)) for r in open(os.path.join("fx", "shipped.tsv")).read().splitlines() if r]' \
   'keep = ("engine", "seed", "rendered", "merged") if sys.argv[2:] == ["--epoch"] else None' \
   'sys.stdout.write("".join(chr(9).join(r) + chr(10) for r in rows if keep is None or r[1] in keep))' \
   > "$SCR/${KIT_REL%/*}/$GK/govkit.py"
+for f in sib far; do printf 'X = 1\n' > "$SCR/${KIT_REL%/*}/$GK/$f.py"; done
+printf '%s\n' 'import os, far' 'open(os.path.join(".git", "kid-ran"), "w").close()' > "$SCR/${KIT_REL%/*}/$GK/kid.py"
 printf 'kx\tengine\tkx/engine.sh\nkx\tengine\tkx/x.test.sh\nkx\tproject-owned\tkx/notes.txt\nky\tengine\tky/engine.sh\nky\tengine\tky/y.test.sh\n' > "$SCR/fx/shipped.tsv"
 for f in kx/engine.sh ky/engine.sh ky/y.test.sh uz/z.test.sh fx/ok.sh; do printf '#!/usr/bin/env bash\nexit 0\n' > "$SCR/$f"; done
 printf '#!/usr/bin/env bash\n[ -n "${KX_RED:-}" ] && { echo "FAIL kx asked to red"; exit 1; }\nexit 0\n' > "$SCR/kx/x.test.sh"
@@ -5024,10 +5066,11 @@ write_sc_legs() { # extra JSON fields for the uz row
 }
 write_sc_legs ""
 ( cd "$SCR" && git init -q --template= -b main . && git add -A && git commit -qm base ) >/dev/null 2>&1
-run_sc_bar() { # VAR=value… -> SC_OUT
-  SC_OUT=$( cd "$SCR" && env GATE_FULL=1 GATE_BASE= GATE_REUSE= GATE_WALL= GATE_ATTRIBUTE= GATE_VERDICT_BLOCKS= \
+run_sc_bar() { # VAR=value… -> SC_OUT and SC_RC; the two variables that would hide a written .pyc are unset
+  SC_OUT=$( cd "$SCR" && env -u PYTHONDONTWRITEBYTECODE -u PYTHONPYCACHEPREFIX \
+      GATE_FULL=1 GATE_BASE= GATE_REUSE= GATE_WALL= GATE_ATTRIBUTE= GATE_VERDICT_BLOCKS= \
       GATE_INHERITED_RED_MAX_AGE= GATE_RUN_ID= GATE_PROFILES= GATE_JOBS=4 GATE_PROFILE=minimal GATE_TURNSTILE=0 \
-      GATE_SELFTESTS_MAX_LAG= GATE_LEGS="$SC/legs.json" "$@" bash $KIT_REL/run-gates.sh 2>&1 )
+      GATE_SELFTESTS_MAX_LAG= GATE_LEGS="$SC/legs.json" "$@" bash $KIT_REL/run-gates.sh 2>&1 ); SC_RC=$?
 }
 write_sc_commit() { ( cd "$SCR" && git add -A && git commit -q --allow-empty -m "$1" ) >/dev/null 2>&1; }
 check_sc_line() { # label · ERE one whole line of SC_OUT must match
@@ -5049,6 +5092,10 @@ check_sc_value "S4 a full run writes a record per held leg" "$(ls "$SCREC" 2>/de
 # 13b. AC1 — only kx's engine moved: kx executes, ky is held naming its sha, and the fallback names uz.
 printf '#!/usr/bin/env bash\n# moved\nexit 0\n' > "$SCR/kx/engine.sh"; write_sc_commit "kx engine moves"
 run_sc_bar GATE_SELFTESTS=changed
+#      TOOL-dSteadyBar-12 M5: the child and the program it starts wrote no bytecode, so the tree did not
+#      move under the bar. `-B` on the child alone would leave `far`, since a flag is not inherited.
+check_sc_value "M5 the bar is green, kid.py ran, and the govkit.py shipped child left the tree clean" \
+  "$SC_RC $([ -f "$SCR/.git/kid-ran" ] && echo ran) $(cd "$SCR" && git status --porcelain --untracked-files=all)" "0 ran "
 check_sc_line "AC1 kx executes when its engine moved" '^run-gates: selftests changed: kx suite runs \(kx/engine.sh moved since [0-9a-f]{8}\)$'
 check_sc_line "AC1 ...and reports ok" '^GATE ok    kx suite$'
 check_sc_line "AC1 ky is held unchanged" '^GATE held  ky suite  \(kit, unchanged since [0-9a-f]{8}\)$'
@@ -5141,7 +5188,10 @@ write_pl_figures() { # budget · limit -> the fixture's own copy of the declarat
     "$KITDIR/pass_legs.py" > "$PLR/$KIT_REL/pass_legs.py"
 }
 write_pl_commit() { ( cd "$PLR" && git add -A && git commit -q --allow-empty -m "$1" ) >/dev/null 2>&1; }
-PL_ENV=(GATE_LEGS= GATE_REUSE= GATE_WALL= GATE_ATTRIBUTE= GATE_VERDICT_BLOCKS= GATE_INHERITED_RED_MAX_AGE=
+# `PYTHONDONTWRITEBYTECODE` is taken out of the adapter's environment (TOOL-dSteadyBar-1): this fixture
+# ignores no `__pycache__/`, so the exit arms red when a program of the runner writes there, and a host
+# exporting that variable would green them over a runner that does.
+PL_ENV=(-u PYTHONDONTWRITEBYTECODE GATE_LEGS= GATE_REUSE= GATE_WALL= GATE_ATTRIBUTE= GATE_VERDICT_BLOCKS= GATE_INHERITED_RED_MAX_AGE=
   GATE_RUN_ID= GATE_PROFILES= GATE_DOCS_BASE= GATE_JOBS=4 GATE_PROFILE=minimal GATE_TURNSTILE_DIR="$PL/ts")
 run_pl_legs() { # VAR=value… -- the adapter's arguments -> PL_OUT (stdout and stderr), PL_RC; markers cleared first
   local _pl_env=()
@@ -5235,7 +5285,7 @@ check_pl_value "AC6 ...and one NOTE line naming the budget" "$(printf '%s\n' "$P
 #      fixture gains the shell-role leg's row, NOT a pass leg, the scanner beside it, and a ledger
 #      holding `fx/grow.sh` at 2 and a row whose file is gone; one commit grows the file to 3. Only the
 #      scan the adapter runs after its green runner can see it, so the finding, the remedy, exit 1 and
-#      the record's `red` are the module's, and the gone file's untouched row is filtered out. The
+#      the record's `red` are the module's, and the gone file's untouched row is no finding of this pass. The
 #      control takes the module out of the fixture kit: one NOTE, the record's `unarmed`, exit 0.
 #      Without the scanner beside this kit the arm is an announced skip, counted the same.
 if GL_DIR=$(resolve_kit_dir "$_rkd_py" gate-lint sh_hygiene.py "$HERE" 2>/dev/null); then
@@ -5253,7 +5303,7 @@ if GL_DIR=$(resolve_kit_dir "$_rkd_py" gate-lint sh_hygiene.py "$HERE" 2>/dev/nu
   check_pl_value "dEarlyRed-1 ...on one FINDING shell line carrying the file, the measured figure and the row" "$_pl_hit" 1
   _pl_hit=0; [[ $PL_OUT == *"pass-legs: remedy: raise the row with "*"ratchet.py widen shell-role --key"* ]] && _pl_hit=1
   check_pl_value "dEarlyRed-1 ...followed by its remedy naming the ledger's widen door" "$_pl_hit" 1
-  _pl_hit=0; [[ $PL_OUT == *"fx/gone.sh"* ]] && _pl_hit=1
+  _pl_hit=0; [[ $PL_OUT == *"FINDING shell: portability (shell lines only shrink): fx/gone.sh"* ]] && _pl_hit=1
   check_pl_value "dEarlyRed-1 ...and no finding naming the untouched row whose file is gone" "$_pl_hit" 0
   check_pl_value "dEarlyRed-1 the runner itself stayed green and the record's shell reads red" "$(read_pl_key exit) $(read_pl_key shell)" "0 red"
   mv "$PLR/$KIT_REL/pass_shell.py" "$PL/pass_shell.py.hidden"
@@ -5265,7 +5315,7 @@ if GL_DIR=$(resolve_kit_dir "$_rkd_py" gate-lint sh_hygiene.py "$HERE" 2>/dev/nu
   mv "$PL/pass_shell.py.hidden" "$PLR/$KIT_REL/pass_shell.py"
   # 14h2, EACH VERDICT OF THE SCAN. TOOL-dEarlyRed-13 AC9. A shrink is told to lower its row and never
   #      to widen it; a pass touching no shell file is `none`; a suite holding a forking `printf`
-  #      substitution reds the spawn-idiom row, through its second run over the bar's population; and
+  #      substitution reds the spawn-idiom row, which scans the bar's own files; and
   #      four refusals each read `refused` on one line with no traceback, exit 1: a ledger the row names
   #      that is no file, a manifest beside the kit that does not parse while the adapter reads a good
   #      copy through `GATE_LEGS`, a scanner stub past its row's ceiling, and a kit copied without
@@ -5286,7 +5336,7 @@ if GL_DIR=$(resolve_kit_dir "$_rkd_py" gate-lint sh_hygiene.py "$HERE" 2>/dev/nu
   run_pl_legs -- --base HEAD~1
   _pl_hit=0; [[ $PL_OUT == *"pass-legs: FINDING shell: portability (shell lines only shrink): fx/grow.sh: count fell, 1 code line(s) under its row's 2 "* ]] && _pl_hit=1
   check_pl_value "dEarlyRed-13 a shell file shrunk under its row is one count fell finding" "$_pl_hit" 1
-  _pl_tail=${PL_OUT#*count fell}
+  _pl_tail=${PL_OUT#*count fell}; _pl_tail=${_pl_tail%%pass-legs: NOTE*}
   _pl_hit=0; [[ $_pl_tail == *"pass-legs: remedy: lower or delete the row"* && $_pl_tail != *widen* ]] && _pl_hit=1
   check_pl_value "dEarlyRed-13 ...told to lower its row, with no widen text after it" "$_pl_hit" 1
   printf 'o3\n' > "$PLR/fx/other.txt"; write_pl_commit "a non-shell file moves"
@@ -5303,6 +5353,35 @@ if GL_DIR=$(resolve_kit_dir "$_rkd_py" gate-lint sh_hygiene.py "$HERE" 2>/dev/nu
   _pl_hit=0; [[ $PL_OUT == *"pass-legs: FINDING shell: shell hygiene (a fork spent on builtin work): fx/s.test.sh: 1 "*"printf-subst"* ]] && _pl_hit=1
   check_pl_value "dEarlyRed-13 a suite's forking printf substitution is one spawn-idiom finding" "$_pl_hit" 1
   check_pl_value "dEarlyRed-13 ...the run exits 1 and the record's shell reads red" "$PL_RC $(read_pl_key shell)" "1 red"
+  # 14h2, THE BAR'S OWN FILES. TOOL-aLeashedReaper-2 AC1 AC2 AC4. A touched file takes a function from a library
+  #      this pass did not touch, and holds one more fork of it than its row; then the row is right and the
+  #      ledger holds a line that does not parse. Red when the touched paths are appended to the scan again,
+  #      which cannot see the function, and when the NOTE is cut, which drops the broken line unsaid.
+  printf 'take_x() {\n  printf x\n}\n' > "$PLR/fx/takes.sh"
+  printf '#!/usr/bin/env bash\n. fx/takes.sh\na=\044(take_x)\n' > "$PLR/fx/s.sh"
+  printf 'fx/s.sh\tpure-fn-subst\t1\t00000000\tseeded\n' >> "$PLR/fx/spawn-sites.txt"
+  write_pl_commit "a file taking a function from a library, at its row"
+  printf 'b=\044(take_x)\n' >> "$PLR/fx/s.sh"; write_pl_commit "fx/s.sh takes it once more"
+  run_pl_legs -- --base HEAD~1
+  _pl_hit=0; [[ $PL_OUT == *"pass-legs: FINDING shell: shell hygiene (a fork spent on builtin work): fx/s.sh: the registry declares 1 "*"the scan measures 2 "*"pass-legs: remedy: raise the row with "*"ratchet.py widen spawn-idiom-sites"* ]] && _pl_hit=1
+  check_pl_value "aLR2 AC2 a site calling an untouched library's function is counted, with the widen remedy" "$_pl_hit" 1
+  check_pl_value "aLR2 AC2 ...the run exits 1 and the record's shell reads red" "$PL_RC $(read_pl_key shell)" "1 red"
+  printf '# ledger · spawn-idiom-sites · key site path,class · direction shrink-only · drain hunk\nfx/s.sh\tpure-fn-subst\t2\t00000000\tseeded\nnot a row\n' > "$PLR/fx/spawn-sites.txt"
+  printf ': more\n' >> "$PLR/fx/s.sh"; write_pl_commit "the row is right, and another line of the ledger does not parse"
+  run_pl_legs -- --base HEAD~1
+  _pl_hit=0; [[ $PL_OUT == *"pass-legs: NOTE shell scan — shell hygiene (a fork spent on builtin work): "*" finding(s) name no touched file, and the bar reds on them; the first: line 3: "*"not a row"* ]] && _pl_hit=1
+  check_pl_value "aLR2 AC4 a ledger line that does not parse is quoted in the one NOTE" "$_pl_hit" 1
+  check_pl_value "aLR2 AC4 ...the run exits 0 and the record's shell reads clean" "$PL_RC $(read_pl_key shell)" "0 clean"
+  #      AC3, a WHOLE path anywhere in the line, over a stub scanner. Red when a finding must open with the touched
+  #      path, and when any text holding it counts.
+  mkdir -p "$PLR/fx/stub"; printf 'print("sh-hygiene: 2 finding(s).\\n  other.sh: names fx/s.sh later\\n  x/fx/s.sh: longer")\nraise SystemExit(1)\n' > "$PLR/fx/stub/sh_hygiene.py"
+  write_pl_scan_row fx/stub/sh_hygiene.py fx/shell-role.txt 60
+  printf ': again\n' >> "$PLR/fx/s.sh"; write_pl_commit "a stub scanner names fx/s.sh later in a line, and inside a longer path"
+  run_pl_legs -- --base HEAD~1
+  _pl_hit=0; [[ $PL_OUT == *"FINDING shell: portability (shell lines only shrink): other.sh: names fx/s.sh later"* ]] && _pl_hit=1
+  check_pl_value "aLR2 AC3 a finding that names a touched path later in its line is the one kept" "$_pl_hit $(grep -c 'FINDING shell' <<<"$PL_OUT")" "1 1"
+  _pl_hit=0; [[ $PL_OUT == *"NOTE shell scan"*": 1 finding(s) name no touched file, and the bar reds on them; the first: x/fx/s.sh: longer"* ]] && _pl_hit=1
+  check_pl_value "aLR2 AC3 ...and one that holds it inside a longer path is only in the NOTE" "$_pl_hit" 1
   write_pl_scan_row "{prefix}/gate-lint/sh_hygiene.py" fx/no-ledger.txt 60
   printf ': two\n' >> "$PLR/fx/grow.sh"; write_pl_commit "the shell-role row names no ledger"
   run_pl_legs -- --base HEAD~1
@@ -5322,7 +5401,7 @@ if GL_DIR=$(resolve_kit_dir "$_rkd_py" gate-lint sh_hygiene.py "$HERE" 2>/dev/nu
   run_pl_legs -- --base HEAD~1
   check_pl_refused "a kit copied without precommit.py" "No module named"
   mv "$PL/precommit.py.hidden" "$PLR/$KIT_REL/precommit.py"
-  rm -rf "$PLR/$GL_DIR" "$PLR/fx/grow.sh" "$PLR/fx/shell-role.txt" "$PLR/fx/spawn-sites.txt" "$PLR/fx/s.test.sh" "$PLR/fx/stub"
+  rm -rf "$PLR/$GL_DIR" "$PLR/fx/grow.sh" "$PLR/fx/shell-role.txt" "$PLR/fx/spawn-sites.txt" "$PLR/fx/s.test.sh" "$PLR/fx/stub" "$PLR/fx/s.sh" "$PLR/fx/takes.sh"
   write_pl_legs '"pass_leg": true, ' ''; write_pl_commit "the shell-role row, its scanner and its ledger gone"
 elif git -C "$ROOT" ls-files --error-unmatch -- ':(glob)**/sh_hygiene.py' >/dev/null 2>&1; then
   # TOOL-dEarlyRed-13 AC10: a skip is honest only where the layout lacks the kit. Here the source
@@ -5331,7 +5410,7 @@ elif git -C "$ROOT" ls-files --error-unmatch -- ':(glob)**/sh_hygiene.py' >/dev/
   echo "canary: 14h2 FAILED — the gate-lint kit is tracked here and resolve_kit_dir did not find it"; fail=1
 else
   echo "canary: 14h2 SKIPPED — the gate-lint kit's sh_hygiene.py does not resolve beside this kit, so the pass's shell scan was not run"
-  n=$((n+22))
+  n=$((n+28))
 fi
 # 14h3. TOOL-aCountedHours-37 AC1 AC2 AC3 AC4 AC5 AC6 — `--at`, a finished commit checked in a copy of its own.
 #      One declared leg, `kappa`, whose verdict is the tracked file `fx/verdict` of the tree it runs in. It leaves
@@ -5431,6 +5510,97 @@ git -C "$PLR" worktree remove --force ".git/gate-pass.$$" >/dev/null 2>&1
 PL_OUT=$( cd "$PLR" && env "${PL_ENV[@]}" bash -c 'git worktree add -q --detach ".git/gate-pass.$$" && exec bash "$0" --base HEAD~1 --at HEAD' "$KIT_REL/pass-legs.sh" 2>&1 ); PL_RC=$?
 check_pl_value "CH37 M1 another's copy under this run's own process id is refused and left" "$PL_RC $(read_pl_copies)" "2 1"
 for _k in "$PLR"/.git/gate-pass.*; do git -C "$PLR" worktree remove --force "$_k" >/dev/null 2>&1; done
+# 14h4. TOOL-aLeashedReaper-1 AC7 AC8 — A RUN THAT STARTS NO LEG SAYS SO. The fixture's runner is a stub that waits on
+#      a sleeping child and writes no start record, and the fixture's own declaration sets the start limit to
+#      3 s. A sleeper this suite started outlives that end, and a stub that writes a start record in time outlives
+#      the limit. Then two runs that end with no leg started keep their own code: a stub that exits 5, and the REAL
+#      runner over one leg its guard skips. Between them, under the shipped limit, the first stub again: TERM to
+#      the wrapper ends it within its grace. Red when the watch is cut, when it takes no `*.start` file for a leg,
+#      when the end reaches past the runner's tree, and when the trap waits for the stub's child.
+#      Last, the end alone, cut from the script with a grace of 3 s, over a runner that exits on TERM beside a child
+#      whose KILL does nothing: a runner that has ended, before the end, inside it or at a second entry, gets no
+#      signal, since its pid can name another process by then. Red with any one of the three job checks cut.
+#      A live runner gets its TERM though the git dir is gone: red when the job check asks a file. And the watch loop,
+#      cut too, over a runner that is alive as the watch asks and has ended as the end does: its own code stands. Red
+#      with the `|| break` cut, with the end's 1 made 0, and with the watch back on `kill -0`.
+write_pl_legs '"pass_leg": true, ' ''
+sed 's/^PASS_START_LIMIT_SECONDS = .*/PASS_START_LIMIT_SECONDS = 3/' "$KITDIR/pass_legs.py" > "$PLR/$KIT_REL/pass_legs.py"
+printf '#!/usr/bin/env bash\ntrap "exit 143" TERM\n( echo "$$ $BASHPID" > "%s/stub"; exec sleep 60 )\n' "$PL" > "$PLR/$KIT_REL/run-gates.sh"
+write_pl_commit "a runner that starts no leg"
+cp "$PLR/$KIT_REL/run-gates.sh" "$PL/stub.sh"; sleep 300 & _pl_by=$!
+run_pl_legs -- --base HEAD~1
+check_pl_value "aLR1 AC7 a process beside the ended run is alive" "$(kill -0 "$_pl_by" 2>/dev/null && echo alive)" alive
+kill -9 "$_pl_by" 2>/dev/null; wait "$_pl_by" 2>/dev/null
+_pl_hit=0; [[ $PL_OUT == *"pass-legs: FINDING no leg started: "*"s passed and the runner waits on sleep (pid "* ]] && _pl_hit=1
+check_pl_value "aLR1 AC7 a run that starts no leg is one finding naming the process it waits on" "$_pl_hit" 1
+check_pl_value "aLR1 AC7 ...it exits 1 and its record reads NOT-STARTED" "$PL_RC $(read_pl_key verdict)" "1 NOT-STARTED"
+_pl_hit=""; read -r _pl_run _pl_kid < "$PL/stub"
+for _k in "$_pl_run" "$_pl_kid"; do kill -0 "$_k" 2>/dev/null && { _pl_hit="$_pl_hit $_k"; kill -9 "$_k"; }; done
+check_pl_value "aLR1 AC7 ...and neither the runner nor its child is left" "${_pl_kid:+seen}$_pl_hit" seen
+printf '#!/usr/bin/env bash\nexit 5\n' > "$PLR/$KIT_REL/run-gates.sh"
+run_pl_legs -- --base HEAD~1
+check_pl_value "aLR1 AC8 a runner that ends by itself with no leg started keeps its code and verdict" "$PL_RC $(read_pl_key verdict)" "5 NO-VERDICT"
+printf '#!/usr/bin/env bash\nd=.git/gate-run/$GATE_RUN_ID; mkdir -p "$d"; sleep 1; : > "$d/0.start"; sleep 5; exit 6\n' > "$PLR/$KIT_REL/run-gates.sh"
+run_pl_legs -- --base HEAD~1
+check_pl_value "aLR1 AC8 a run whose leg started in time runs on past the limit" "$PL_RC $(grep -c 'FINDING no leg started' <<<"$PL_OUT")" "6 0"
+cp "$KITDIR/pass_legs.py" "$PLR/$KIT_REL/pass_legs.py"; cp "$PL/stub.sh" "$PLR/$KIT_REL/run-gates.sh"; rm -f "$PL/stub"
+( cd "$PLR" && exec env "${PL_ENV[@]}" bash $KIT_REL/pass-legs.sh --base HEAD~1 ) > "$PL/term.out" 2>&1 & PL_PID=$!
+for ((_i = 0; _i < 300; _i++)); do [ -s "$PL/stub" ] && break; sleep 0.2; done
+_i=$SECONDS; kill -TERM "$PL_PID"; wait "$PL_PID"; PL_RC=$?; _i=$((SECONDS - _i)); PL_OUT=$(<"$PL/term.out")
+check_pl_value "aLR1 AC8 TERM to a wrapper whose runner waits on a long child exits 143 inside the grace" "$PL_RC $((_i < 20))" "143 1"
+_pl_hit=""; read -r _pl_run _pl_kid < "$PL/stub"
+for _k in "$_pl_run" "$_pl_kid"; do kill -0 "$_k" 2>/dev/null && { _pl_hit="$_pl_hit $_k"; kill -9 "$_k"; }; done
+check_pl_value "aLR1 AC8 ...and neither the runner nor its child is left" "${_pl_kid:+seen}$_pl_hit" seen
+awk '/^(check_runner_job|remove_runner_tree)\(\) \{/,/^}/' "$KITDIR/pass-legs.sh" \
+  | sed 's/SECONDS + 10/SECONDS + 3/; s/kill -/run_signal -/g; s/|| echo "pass-legs: FINDING/|| print_finding "pass-legs: FINDING/' > "$PL/tree.sh"
+printf 'trap "exit 143" TERM\nsleep 60 &\necho "$!" > "$1"; wait\n' > "$PL/held.sh"
+( . "$PL/tree.sh"; PL_GD=$PL
+  # Each signal to the runner is printed, and only the first is sent: by the next one its pid may be another's.
+  run_signal() {
+    case "$1 $2" in
+      -0*) kill "$@" ;;
+      *" $_pl_held") ;;
+      *" $PL_RUNNER") echo "sent $1"; [ -n "$_pl_over" ] || { _pl_over=1; kill "$@"; } ;;
+      *) kill "$@" ;;
+    esac
+  }
+  # The free runner ends as its finding is printed, after its tree was listed and before the TERM.
+  print_finding() { echo "$@"; [ -n "$_pl_held" ] || { _pl_over=1; kill -9 "$PL_RUNNER"; wait "$PL_RUNNER"; }; }
+  for _k in held free lost; do
+    bash "$PL/held.sh" "$PL/$_k.kid" & PL_RUNNER=$!; _pl_over=""; _pl_held=""
+    for ((_i = 0; _i < 100; _i++)); do [ -s "$PL/$_k.kid" ] && break; sleep 0.1; done
+    if [ "$_k" = held ]; then
+      read -r _pl_held < "$PL/held.kid"
+      remove_runner_tree > "$PL/end.1"; remove_runner_tree 3 > "$PL/end.2"; echo "rc $?" >> "$PL/end.2"
+      kill -9 "$_pl_held"
+    elif [ "$_k" = free ]; then
+      remove_runner_tree 3 > "$PL/end.3"
+    else
+      PL_GD=$PL/none; remove_runner_tree > "$PL/end.4"
+    fi
+  done ) 2>/dev/null
+sed -n '/^  PL_RUNNER=\$!/,/^  \[ -n "\$PL_VERDICT" \]/p' "$KITDIR/pass-legs.sh" > "$PL/watch.sh"
+( . "$PL/tree.sh"; run_signal() { kill "$@"; }; print_finding() { echo "$@"; }
+  _pl_over=""; check_runner_job() { [ -z "$_pl_over" ] || return 1; _pl_over=1; }
+  PL_GD=$PL; PL_RUN=none; PL_START=0; PL_VERDICT=""; PL_RC=-; _pl_t0=$SECONDS
+  bash -c 'sleep 2; exit 5' &
+  . "$PL/watch.sh"; echo "$PL_RC ${PL_VERDICT:-own}" ) > "$PL/end.5" 2>/dev/null
+PL_OUT=$(<"$PL/end.1"); read -r _pl_kid < "$PL/held.kid"
+check_pl_value "aLR1 H1 a runner that ended on its TERM gets no KILL, though a child of it is left" "$PL_OUT" \
+  "sent -TERM"$'\n'"pass-legs: NOTE still running after the run was ended: $_pl_kid"
+PL_OUT=$(<"$PL/end.2")
+check_pl_value "aLR1 H1 a second end of a runner that is gone sends nothing, names nothing and says so by its code" "$PL_OUT" "rc 1"
+PL_OUT=$(<"$PL/end.3"); _pl_hit=0; [[ $PL_OUT == "pass-legs: FINDING no leg started: 3s passed and "*", so the run was ended" ]] && _pl_hit=1
+check_pl_value "aLR1 H1 a runner that ends while its tree is listed gets no TERM" "$_pl_hit" 1
+PL_OUT=$(<"$PL/end.4")
+check_pl_value "aLR1 M1 a live runner gets its TERM though the git dir is gone" "$PL_OUT" "sent -TERM"
+PL_OUT=$(<"$PL/end.5")
+check_pl_value "aLR1 M2 a runner that ends by itself right at the limit keeps its own code" "$PL_OUT" "5 own"
+cp "$KITDIR/run-gates.sh" "$PLR/$KIT_REL/run-gates.sh"
+write_pl_legs '' ''; write_pl_commit "only the guarded row is declared"; printf 'o4\n' > "$PLR/fx/other.txt"; write_pl_commit "nothing watched moves"
+run_pl_legs -- --base HEAD~1
+_pl_hit=0; [[ $PL_OUT == *"FINDING no leg started"* ]] && _pl_hit=1
+check_pl_value "aLR1 AC8 a run whose every leg is skipped is not failed" "$PL_RC $(read_pl_leg beta) $_pl_hit" "0 not-run 0"
 # 14i. TOOL-aNimbleMend-15 S6 S10 — the adapter THROUGH the runner's freshness preflight. Every arm
 #      above runs with no `regen.py` beside the runner, so its preflight prints `NOT checked`. Here the
 #      fixture kit gains `regen.py` and the kit's own descriptor, whose staged row runs
@@ -5502,8 +5672,8 @@ SOR="$SO/r"; mkdir -p "$SO/marks"
 build_hv_repo "$SOR"
 cp "$KITDIR/pass_legs.py" "$KITDIR/held_halves.py" "$KITDIR/measure_legs.py" "$KITDIR/profile_bar.py" "$KITDIR/regen.py" "$SOR/$KIT_REL/" 2>/dev/null
 mkdir -p "$SOR/watched"; printf 'w\n' > "$SOR/watched/w.txt"
-#    The runner's manifest program imports the proof module, and its bytecode must not dirty the tree
-#    arm 15a needs clean for the stamp.
+#    The proving verb run below imports its siblings, and the bytecode it writes beside them must not
+#    dirty the tree arm 15a needs clean for the stamp.
 printf '__pycache__/\n' > "$SOR/.gitignore"
 printf '#!/usr/bin/env bash\nrc=0\nfor f in bad/*; do [ -e "$f" ] && { echo "ROW ${f##*/}"; rc=1; }; done\nexit $rc\n' > "$SOR/fx/big.sh"
 printf '#!/usr/bin/env bash\n[ -d "%s" ] && echo ran > "%s/kid"\n[ -e bad/one ] && { echo "ROW one"; exit 1; }\nexit 0\n' "$SO/marks" "$SO/marks" > "$SOR/fx/kid.sh"
@@ -5586,6 +5756,41 @@ run_wr >/dev/null
 check_hv_value "AC8 a dir holding both names moves nothing" \
   "$(<"$WR/c/health.log") $(cmp -s "$WR/orig" "$WR/c/runlog/health.v0.log" && echo same)" "newer same"
 rm -rf "$WR" 2>/dev/null || true
+
+# ---- 17. THE PROCESS-MONITOR SPAWNS WRITE NO BYTECODE. TOOL-dSteadyBar-12 M5 --------------------------
+#    A scratch repository with no ignore file, carrying a `.process-monitor.conf` and a stub kit whose
+#    `scope.py`, `reap.py` and `tether.py` each import a sibling. The bar's scope probe and its residue call are read off a whole run; the
+#    two reap calls, bounded and not, off `run_leg_reap` sliced out of the runner and driven at a live
+#    process. Each half starts with no `.pyc` in the tree, so a lost `-B` reds its own line. The two
+#    variables that would hide one are taken out of this shell: this is the suite's last section. On a
+#    host with no `timeout`, the bounded call finds a stand-in on PATH that only runs its command.
+PM=$(mktemp -d) || { echo "canary: cannot create a scratch dir for the process-monitor arm"; exit 2; }
+unset PYTHONDONTWRITEBYTECODE PYTHONPYCACHEPREFIX
+build_hv_repo "$PM/r"; PMK="$PM/r/${PFX}process-monitor"; mkdir -p "$PMK" "$PM/bin"
+printf '# fixture\n' > "$PM/r/.process-monitor.conf"
+for f in scope reap tether; do printf 'import %s_sib\nprint("IN SCOPE, the %s stub ran")\n' "$f" "$f" > "$PMK/$f.py"; printf 'X = 1\n' > "$PMK/${f}_sib.py"; done
+printf '[{"name": "ok", "argv": ["bash", "fx/ok.sh"]}]\n' > "$PM/legs.json"
+( cd "$PM/r" && git add -A && git commit -qm kit ) >/dev/null 2>&1
+# scan_pm_bytecode — the .pyc files in the stub kit, each name and a space, and the cache dir removed.
+scan_pm_bytecode() { local f; for f in "$PMK"/__pycache__/*.pyc; do [ -e "$f" ] && printf '%s ' "${f##*/}"; done; rm -rf "$PMK/__pycache__"; }
+if [ -r "/proc/$$/winpid" ]; then
+  run_hv_bar "$PM/r" "$PM/legs.json" GATE_FULL=1
+  check_hv_line "M5 the bar's scope probe ran the fixture's stub" '^run-gates: process-monitor: delegating tree kills to process-monitor$'
+  check_hv_value "M5 ...and left the tree unmoved, with no bytecode" "$HV_RC $(scan_pm_bytecode)" "0 "
+else
+  echo "canary: SKIP the process-monitor scope probe — this host's /proc names no Windows pid, so the runner never spawns it"; n=$((n+2))
+fi
+awk '/^print_process_rows\(\) \{/,/^}/; /^scan_descendants\(\) \{/,/^}/; /^remove_descendants\(\) \{/,/^}/; /^run_leg_reap\(\) \{/,/^}/' "$KITDIR/run-gates.sh" > "$PM/reap.sh"; _pmb=$(cygpath -u "$PM" 2>/dev/null) || _pmb=$PM
+for _pml in 1 0; do
+  sleep 60 & _pmp=$!
+  _pmo=$( PROCMON_OK=1; CEILINGS_LIVE=$_pml; ROOT="$PM/r"; PROCMON_REAP="$PMK/reap.py"
+          [ "$_pml" = 0 ] || command -v timeout >/dev/null 2>&1 || { printf '#!/bin/sh\nshift 3\nexec "$@"\n' > "$PM/bin/timeout"; chmod +x "$PM/bin/timeout"; PATH="$PATH:$_pmb/bin"; }
+          . "$PM/reap.sh"; run_leg_reap "$_pmp" 2>&1 )
+  wait "$_pmp" 2>/dev/null; _pmr=silent; [[ $_pmo == *"the reap stub ran"* ]] && _pmr=ran
+  check_hv_value "M5 run_leg_reap at CEILINGS_LIVE=$_pml ran the reap stub and left no bytecode" \
+    "$_pmr $(scan_pm_bytecode)" "ran "
+done
+rm -rf "$PM" 2>/dev/null || true
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "canary: executed $n assertions, below the pinned floor $FLOOR_ASSERTIONS"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

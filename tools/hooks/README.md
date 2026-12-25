@@ -310,8 +310,9 @@ both values, as `role-sha: the handoff was rendered from role text <marker's>, a
 from <index's>; re-render the handoff`. So a handoff rendered before its role's text changed no longer
 spawns.
 Then the handed facts (TOOL-dBoundRoles-13 S4): every line of the section that is a `gov:fact` line,
-`<!-- gov:fact key=<key> class=<class> -->`, the roles kit's `FACT_RE` spelled again as `FACT_RE`
-here, has its `blob:` or `record:` key re-derived from the bytes at its source now: the first 12 hex
+`<!-- gov:fact key=<key> class=<class> -->`, an optional ` stale=<source>@<blob12|absent>` or
+` stale=unchecked` after the class (TOOL-dFurnishedOrders-1, TOOL-dFurnishedOrders-29), the roles kit's `FACT_RE` spelled again as `FACT_RE` in
+`spawn-guard.js`, has its `blob:` or `record:` key re-derived from the bytes at its source now: the first 12 hex
 digits of the git blob id with CRLF folded, `card/<session id>` read through scratch-guard's
 `readCard` and any other key from the checkout root. A key whose source moved, vanished or names a path
 outside the checkout refuses, as `fact: <key> was cut at <old>, and its source now reads <new>:
@@ -1016,6 +1017,13 @@ parenthesis level, one across lines, and an unquoted arrow inside `${ }` read as
 refuse rather than escape; quoting is the remedy. A word such as `install` or `touch` left unquoted as an argument
 (`grep -n install x`) still reads as a write, as the write-target guard reads it; quoting it is the
 agent's remedy. It stops forgetting, not evasion.
+
+The same walk has a read side, which refuses nothing (`TOOL-dFurnishedOrders-14`). `scanShellReads` answers the one
+file a Bash command reads and the lines it prints, from the table `SHELL_READERS`: `cat <file>`, `head` and `tail` with
+`-n <k>` or `-<k>`, `tail -n +<k>`, `sed -n '<a>,<b>p' <file>`, and `grep <pattern> <file>`, which counts as the whole
+file. Each takes one file and no other option. A command of more than one simple command, an output redirect or an
+unquoted substitution among them, is no read, and neither is any other program. A read scan claims no write
+shape: `sed -i` is `scanWriteTargets`' alone. The roles kit's `answered-calls.js` is its reader.
 
 ## scratch-guard's sixth check: the main loop's read tools
 

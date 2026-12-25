@@ -8,7 +8,7 @@
             "type": "command",
             "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/dispatch.js\" PreToolUse",
             "onFailure": "block",
-            "timeout": 135
+            "timeout": 150
           }
         ]
       }
@@ -138,5 +138,8 @@
   "env": {
     "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS": "3",
     "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS": "3"
+  },
+  "attribution": {
+    "commit": "Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
   }
 }

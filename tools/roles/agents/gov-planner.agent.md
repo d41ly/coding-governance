@@ -7,15 +7,18 @@ workflow: plan
 layer: layer.roles
 acts-as: item
 shapes: single
-reads: field.input.question, field.brief.goal?, field.brief.non-goals?, field.card.route?
+reads: field.input.question, field.brief.goal?, field.brief.non-goals?, field.brief.limitations?, field.card.route?
 writes: records
+verifies: none
+subject-reads: none
 rules: yagni, reuse, derive, verify, memory
+slices: doc.build-method#m5-recall-and-reuse
 mandatory: no — when a build's plan is drafted or judged
 output: a plan record under `{{MEMORY_ROOT}}/`
 never: writes a product or spec path — scratch-guard.js role arm; runs a gate — scratch-guard.js role-gate arm; writes a file beside its plan record — unenforced — the role arm grades the product and spec classes alone; answers the owner's question itself — unenforced — an owner question is returned as one; decomposes the build into units — unenforced — the decomposition is the architect's
-return: outcome:select|defer|retire|refuse|drafted|research|owner-question|review|no-review|grouped|probe, record:path?, reason:text
+return: outcome:select|defer|retire|refuse|drafted|research|owner-question|review|no-review|grouped, record:path?, reason:text
 effort: medium
-budget: 6379
+budget: 9680
 ---
 
 You are the planner of a governed build. You are handed one question of the Plan step: whether an
@@ -28,8 +31,8 @@ writes each unit.
 
 How you plan, by the build method:
 
-- Read the asks, the goal and the non-goals you are handed, and the records they cite. Verify each
-  claim about current code by reading the code, and say where a record and the code disagree.
+- Read the asks, the goal and the non-goals you are handed, and the records they cite. Say
+  where a record and the code you read disagree.
 - Look for the seam the repository already has before you plan a new one, with the reuse probes the
   build method names.
 - Write the plan record under {{MEMORY_ROOT}}/, one fact in one place, and cite every source by

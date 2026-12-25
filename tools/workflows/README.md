@@ -21,7 +21,7 @@ argument is the leg that grades them:
 |---|---|---|
 | `<memory root>/guides/REVIEW-PROTOCOL.md` | `REVIEW-PROTOCOL.template.md` | `TOOL_ROOT` |
 | `unattended-build.js`, beside its template | `unattended-build.template.js` | `KIT_DIR`, `TOOL_ROOT`, `MEMORY_TREE_DIR`, `FANOUT_CAP` |
-| `tier2-review.js`, beside its template | `tier2-review.template.js` | `FANOUT_CAP`, `LENS_SLOTS` |
+| `tier2-review.js`, beside its template | `tier2-review.template.js` | `FANOUT_CAP`, `LENS_SLOTS`, `TOOL_ROOT`, `SLUG_CLASS`, `VERIFIER_CONTEXT` |
 | `drift-audit-code.js`, beside its template | `drift-audit-code.template.js` | `FANOUT_CAP` |
 | `drift-audit-state.js`, beside its template | `drift-audit-state.template.js` | `FANOUT_CAP` |
 
@@ -31,14 +31,22 @@ HEAD, `policy.py get runtime.agents-in-flight --rev HEAD`, a `FANOUT_CAP` loweri
 included, so a policy write and the widths rendered from it land together. It carries the concurrency
 widths and the build harness's `SPEC_WRITERS`, never the verify total: the review and drift-audit
 templates write the agent-cap hook's `MAX_VERIFIERS` as a literal. No policy kit, a refused read, or an
-answer that is not a positive integer makes the render refuse, naming why. The
-three harnesses beside the build harness moved from `engine` to `rendered` at review-harness 1.9, and
+answer that is not a positive integer makes the render refuse, naming why.
+
+**`VERIFIER_CONTEXT` is what a verifier is handed** (TOOL-dFurnishedOrders-5): the policy key
+`roles.verifier-context`, read at HEAD the way `FANOUT_CAP` is and refused the same way. Under `cold`, the
+default, no finder or skeptic of a diff review is told to read the range's commit messages, and each prompt
+carries one `VERIFIER CONTEXT: cold` line saying so; under `warm` each is handed that read. A spec audit's
+prompts are the same under both. A rendered value that is neither throws when the harness loads, before any
+agent runs. After setting the key, commit it and re-run `--render`.
+
+The three harnesses beside the build harness moved from `engine` to `rendered` at review-harness 1.9, and
 an install from before that migrates them the way the build harness migrated at 1.8, below. A
 `*.template.js` is a render source, not a harness: the verifier fan-out and syntax gates judge its
 render and skip the template.
 
 **Edit the template, never the render.** The build harness names install paths: the driver,
-the bug-class checklist, the build-index generator `gen_build_index.py` its spec commit runs, the
+the spec commit's bug-class checklist, the build-index generator `gen_build_index.py` that commit runs, the
 review sub-workflow it awaits and the child it hands the caller. A
 workflow script has no filesystem when it runs, so it cannot find its siblings, and apply would
 write a shipped copy verbatim, naming this repo's `tools/` layout in every adopter. So the kit
@@ -207,7 +215,8 @@ denies is stated in `<prefix>/hooks/README.md`.
 
 A diff review fans out over five finder lenses, in this order: `security`, `correctness`, `seams`,
 `verification` and `intent`. Since 1.17 `verification` asks whether every changed behaviour has a
-check that can fail, and `intent` whether the diff does what its commit messages and specs say; the
+check that can fail, and `intent` whether the diff does what its stated intent says: the specs, and under
+a warm verifier context the range's commit messages; the
 old `regressions` lens is retired. A spec audit runs five lenses of its own, in this order:
 `coherence`, `grounding`, `reuse`, `blast-radius` and `failure-envelope` (TOOL-aEvidencedLens-1),
 or, under the `design-audit` preset (below), the five of `DESIGN_LENSES`, and under `whole-design` the five
@@ -255,9 +264,11 @@ args: { repo, base, head, reviewDir,
         specs: ['memory/builds/<slug>/spec/<date>-spec-<unit>.md'] }
 ```
 
-Every finder and skeptic prompt then opens with an `INTENT` block that lists them, and, on a diff
-review, always names the range's commit log, `git log --format=%B <base>..<head>` over the resolved
-shas. With no `specs` that log is the statement of intent. On a spec audit `specs` is sibling context
+Every finder and skeptic prompt then opens with an `INTENT` block that lists them. On a diff review
+under `roles.verifier-context = "warm"` it also names the range's commit log,
+`git log --format=%B <base>..<head>` over the resolved shas, which with no `specs` is the statement of
+intent. Under `cold`, the default, the log is withheld, so a diff review with no `specs` has only the
+documents its diff touches to judge intent by: pass `specs`. On a spec audit `specs` is sibling context
 the subjects must agree with, never reported against, and naming a subject there refuses. Each member
 must be a non-empty repo-relative path: no backslash, no leading `/` or `~`, no drive letter, no `..`
 segment and no character below 0x20, or the run refuses before any agent spawns. The harness cannot check that a listed document
@@ -350,6 +361,31 @@ unit before that commit, whether it is spelled as an id, a repo-relative path or
 the run, and a unit placed by path whose committed spec, found by its H1, is another file refuses
 after the commit. Every refusal that asks for a commit names a fresh
 re-invoke, never a `resumeFromRunId` resume, because a resume replays the cached answer that refused.
+
+`commitSpecs: false` (TOOL-aLighterUnit-3) leaves that commit to the caller, so the specs ride the records
+commit between two passes. The stage then logs that the caller commits, and `nextAction` opens with the
+order to stage the authored specs, check them for bug classes and commit them there. The roster's authored
+units keep an empty `specPath` until `dispatch.resolvePathsWith` reads the staged files. The argument is a
+boolean, refused as any other value, and `false` is refused beside `specAudit`, which reads each spec at
+`HEAD`. Absent, the stage commits as above.
+
+It writes a spec only for a unit that is DUE (TOOL-aLighterUnit-2). A unit with a spec is never held back;
+one without is due once each of its parents is started, that is, its `planState` opens with `DONE` or its
+id stands in `inFlight`. A deferred unit does not hold back a unit whose parents come from `order`. Three
+optional arguments say so:
+
+| Argument | What it is | Absent |
+|---|---|---|
+| `inFlight` | the ids of the units being built: the `in flight:` part of the `start:` line, or in attended mode the units whose status is INPROGRESS | no unit is in flight, so a unit may be held longer than needed |
+| `deferred` | the ids of the units whose status column in `--plan` reads DEFERRED; a `units[].parents` list naming one still holds its unit back | no unit is set aside, so one ordered after a deferred unit stays held |
+| `units[].parents` | the ids the unit's scope row in the build README names; an empty list makes it due at once | every unit of a lower integer `order`, and none for a unit with no `order` |
+
+The hand-out's `later` holds one `{ id, order, waitsFor }` per held unit, and `nextAction` then ends on when
+to call again. Under a declared audit that call passes as `round` the next round no call of the build has
+used, and as `auditIds` the due units that get their specs in it, and `nextAction` says so. A list
+of another shape, an id the roster lacks, an `auditIds` entry naming a held unit, and parents that form a
+cycle are each refused by name before any agent. A unit whose `planState` opens with `DONE` stands in
+`skippedTerminal` and never in `roster`, in either mode.
 
 Under a declared `disposal`, every hand-out past the disposal carries `chainRecord`, the one command
 that records the round through the driver's `--record-round`. The harness renders it and never runs
@@ -817,10 +853,10 @@ Each harness refuses, before any agent spawns: a `roles` that is not a plain obj
 own set, a value not matching `^[A-Za-z][A-Za-z0-9_-]{0,63}$`, and the value `none`, which is the review
 harness's reserved untyped literal; an untyped stage is spelled by leaving its key out.
 
-- **The builder's hand-back.** With `roles.builder` the unit agent does not edit its spec. It sets the
-  status header to CLOSED with today's date, an edit changing nothing else, and on a divergence it
-  commits nothing and returns `why` opening `DIVERGENCE:`. The unit harness returns `diverged: true`
-  exactly then, so the caller branches on a field: it has the spec-writer role revise the spec and
+- **The builder's hand-back.** With `roles.builder` the unit agent does not edit its spec. It leaves
+  the status header alone too, which the main loop sets to CLOSED in its records commit, and on a
+  divergence it commits nothing and returns `why` opening `DIVERGENCE:`. The unit harness returns
+  `diverged: true` exactly then, so the caller branches on a field: it has the spec-writer role revise the spec and
   dispatches the unit again. Untyped, the builder keeps today's order to change the spec first.
 - **The builder's divergence rule** (TOOL-dFreeFlow-2). Wherever `roles.builder` travels, the unit
   harness requires `divergence`, the value of the policy key `build.divergence`, which the main loop
@@ -849,18 +885,16 @@ harness's reserved untyped literal; an untyped stage is spelled by leaving its k
   shape and whose `specPath` lies in a build folder of its slug, the unit harness returns `fold`: a sentence
   ordering the main loop to list the deviation records the pass added, with `git diff --name-only
   --diff-filter=A <from> <sha>` over the build's `build/` folder, and, where it lists any, to run the
-  memory-tree kit's fold verb first, `build_records.py fold <each listed record>`, and on its exit 0
-  render the build index with `gen_build_index.py --write` and commit the spec with the build README
-  its render moved, `git commit -- <spec> <build>README.md`, under `Pass: none`, with no fold record
-  and no agent (TOOL-dQuickFold-2, TOOL-dQuickFold-5 S7). Its exit 3, every listed record already
+  memory-tree kit's fold verb first, `build_records.py fold <each listed record>`, just before the next
+  records commit, or before the build's close where no dispatch follows, the last unit's route
+  (TOOL-dFreeFlow-14 S2). On its exit 0 the spec it changed rides that records commit, with no fold record
+  and no agent (TOOL-dQuickFold-2, TOOL-aLighterUnit-3 S2). Its exit 3, every listed record already
   folded, owes nothing and spawns no agent. Its exit 1, the lines saying the spec writer folds the
   records, its exit 2, a `refused` line naming what it could not fold, and a kit with no `fold` verb
   each send the order on to write a fold record under `prompts/` whose Goal opens `FOLD:`,
-  render the spec writer on it, spawn that in the background beside the next dispatch, or before the
-  build's close where no dispatch follows, the last unit's route (TOOL-dFreeFlow-14 S2), render the
-  build index again, and commit the spec, the record and the build README alone under `Pass: none`,
-  so no listed record is dropped. Both commits carry one subject and trailer block, spelled once in
-  `foldCommit`.
+  render the spec writer on it and spawn that in the background, beside the next dispatch; the spec and
+  the record then ride the next records commit, so no listed record is dropped. That commit's render of
+  the build index, its README and its `Pass: none` trailer block are spelled once, in `foldCommit`.
   `<from>` is `passFrom`, the base `nextAction` reads too: `passBase` where given, else the builder's
   shaped `base`, else `<rev>`. The list comes from the pass's own commits, never from the builder's
   `deviations`, so it holds under either `divergence` value. One log line says `fold: ordered` or
@@ -913,6 +947,18 @@ harness's reserved untyped literal; an untyped stage is spelled by leaving its k
   `<prefix>/roles/handoff.py stage-efforts <workflow> --model <id>`, keyed by WORKFLOW: the review
   harness serves spec review and closing review, which run one role at two levels. What `<id>` is,
   the roles README's "The effort policy" says.
+- **The unit harness's rows fields** (TOOL-dFurnishedOrders-19). `unattended-unit.js` takes `returnRows`, optional:
+  the object `<prefix>/roles/handoff.py return-schema --role <the builder role> --part rows [--upstream <rows file>]`
+  prints. `addUpstreamSchema` adds its properties to the builder's schema and requires each: `establishes`, the
+  rows the unit declares for the work after it, and, where rows were handed, `upstream`, which answers each once. The
+  runtime then sends back a return dropping, inventing or doubling a handed row, and both fields reach the
+  harness's return. The script evaluates both once itself (`checkRowsSchema`, TOOL-dFurnishedOrders-30): on a fault
+  the return keeps `committed`, `sha` and `why` as the builder gave them, leaves both rows fields out and carries
+  `rowsRefused`, one `<field> · <keyword>` line per fault, logged too, and the builder is not run again. A value
+  holding no `establishes` array is refused before the spawn, naming the key, and so is a schema keyword the script
+  does not evaluate; absent, the schema is unchanged and one log line says no rows field was added. A null return is not re-run: the builder is
+  spawned once, and the harness returns `committed: false`. The build harness names the cut in `dispatch.cutRows`
+  wherever `roles.builder` travels.
 - **The harnesses' retries** (TOOL-dBoundRoles-5, amended by TOOL-dBoundRoles-90). The build harness and
   the review harness take `retries` beside `efforts`: an integer from 0 to 4, how often a stage that only
   reads, whose `agent()` returns null or undefined, is spawned again, each re-run logged on one line naming

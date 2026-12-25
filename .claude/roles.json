@@ -139,10 +139,12 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "4e54591cb591",
+      "role-sha": "698558ee1c32",
       "shapes": [
         "single"
       ],
+      "subject-reads": [],
+      "verifies": [],
       "workflow": "design",
       "writes": "records"
     },
@@ -153,10 +155,12 @@
         "lexicon naming predicates"
       ],
       "layer": "layer.roles",
-      "role-sha": "689a12d96fb1",
+      "role-sha": "23f11a9bdec4",
       "shapes": [
         "per-unit"
       ],
+      "subject-reads": [],
+      "verifies": [],
       "workflow": "build",
       "writes": "product"
     },
@@ -165,10 +169,12 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "a33d88eeaa0e",
+      "role-sha": "3ab50f947706",
       "shapes": [
         "single"
       ],
+      "subject-reads": [],
+      "verifies": [],
       "workflow": "orient",
       "writes": "none"
     },
@@ -177,10 +183,12 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "0020106d4370",
+      "role-sha": "6691e461593c",
       "shapes": [
         "single"
       ],
+      "subject-reads": [],
+      "verifies": [],
       "workflow": "plan",
       "writes": "records"
     },
@@ -189,10 +197,12 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "cf772fe5a147",
+      "role-sha": "b5be1e4a0178",
       "shapes": [
         "single"
       ],
+      "subject-reads": [],
+      "verifies": [],
       "workflow": "handoff",
       "writes": "none"
     },
@@ -201,11 +211,13 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "5866fb163998",
+      "role-sha": "5049a5b88d49",
       "shapes": [
         "single",
         "twin"
       ],
+      "subject-reads": [],
+      "verifies": [],
       "workflow": "research",
       "writes": "none"
     },
@@ -214,11 +226,13 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "377096456178",
+      "role-sha": "09d9ce6f4678",
       "shapes": [
         "single",
         "experiment"
       ],
+      "subject-reads": [],
+      "verifies": [],
       "workflow": "reuse",
       "writes": "none"
     },
@@ -227,10 +241,16 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "1b05784bdb5b",
+      "role-sha": "dd59bf06131e",
       "shapes": [
         "panel",
         "twin"
+      ],
+      "subject-reads": [
+        "input:diff|input:spec"
+      ],
+      "verifies": [
+        "subject"
       ],
       "workflow": "closing-review",
       "writes": "none"
@@ -240,10 +260,17 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "6fced8c2e5a0",
+      "role-sha": "ef0ec49627a7",
       "shapes": [
         "panel",
         "twin"
+      ],
+      "subject-reads": [
+        "input:diff",
+        "input:spec"
+      ],
+      "verifies": [
+        "claim"
       ],
       "workflow": "closing-review",
       "writes": "none"
@@ -258,10 +285,12 @@
         "writing practice (records and units)"
       ],
       "layer": "layer.roles",
-      "role-sha": "ddbec7e7429a",
+      "role-sha": "61e3da998111",
       "shapes": [
         "per-unit"
       ],
+      "subject-reads": [],
+      "verifies": [],
       "workflow": "spec-write",
       "writes": "spec"
     },
@@ -270,11 +299,13 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "d6884a72e9b4",
+      "role-sha": "170a74af2f79",
       "shapes": [
         "panel",
         "twin"
       ],
+      "subject-reads": [],
+      "verifies": [],
       "workflow": "closing-review",
       "writes": "review"
     },
@@ -283,9 +314,17 @@
       "agent": true,
       "gates": [],
       "layer": "layer.roles",
-      "role-sha": "e43db65760fd",
+      "role-sha": "6541790f02e2",
       "shapes": [
         "single"
+      ],
+      "subject-reads": [
+        "input:diff",
+        "input:question"
+      ],
+      "verifies": [
+        "verdict",
+        "claim"
       ],
       "workflow": "gate-bar",
       "writes": "none"

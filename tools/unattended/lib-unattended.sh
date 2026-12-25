@@ -60,7 +60,12 @@ GIT_PIN_GRAFTADV=advice.graftFileDeprecated=false
 # The lesson the measurement actually supports: fill tables ONCE in the main shell before the
 # loops, which is what `is_published` now does, rather than caching a wrapper that is mostly
 # called from subshells.
-GIT() { git -c "$GIT_PIN_REPLACE" -c "$GIT_PIN_GRAFTADV" "$@"; }
+#
+# `log.showSignature` IS PINNED OFF HERE (TOOL-aBusyIdler-4): set, it prints the signature text of a
+# signed commit into the stdout this wrapper's callers parse, and a log fed that text on `--stdin` dies on
+# it. No reader of this kit wants the text. It is spelled on this line and not named beside the two
+# above, because the bounded remote observation reads no log and so has no use for it.
+GIT() { git -c "$GIT_PIN_REPLACE" -c "$GIT_PIN_GRAFTADV" -c log.showSignature=false "$@"; }
 
 # >>> health_log_sh — canonical copy: health-log.sh in gov's lib dir (byte-identical; gated)
 # I3, THE HEALTH LOG (TOOL-aGraftedHelix-8), folded into the journal grammar (TOOL-dWellOiledMachine-34
@@ -2522,12 +2527,26 @@ read_landing_commit() { # run-state file · [hand-off codes] -> the commit that 
 # shares more than half its lines, and date by that one's add. On a real history the source is the
 # older file, so the error is again toward grandfathering.
 #
+# THE WALK STARTS AT every commit that adds the path, and not at HEAD (TOOL-aBusyIdler-4). Git cannot
+# prune a `--follow` walk, so from HEAD it compares every commit with its parent, and the ones above
+# the newest add print nothing. The adds come from a pruned read. ALL of them are handed over, because
+# one alone loses an answer HEAD gives. Added, removed, then added again as a copy of an older file: the
+# oldest touch and the oldest add both read the path's own first add, not the older file's date. First
+# entered inside a merge commit, removed, then added again: the oldest touch is that merge, which is no
+# add, and it reads nothing, which a caller takes for NEW. With no add at all, `--stdin` is empty and
+# git starts at HEAD.
+# IT IS NOT THE WALK FROM HEAD, and the two CAN DIFFER wherever the path has more than one add, or where
+# a merge joins a line of history that lacks the path. This walk's date can then be earlier or later than
+# HEAD's, and no caller is promised either. Three shapes were seen to differ: a merge joining a line that
+# lacks the path and holds a similar file, which this walk never enters; a merge of two lines that both
+# add the path; and a path removed and added again with commit dates out of order.
+#
 # NOTHING PRINTED is "this path has no committed history", which a caller reads as NEW - the one
 # thing a record with no first commit certainly is.
 read_first_commit_date() { # record path · [nofloor|tenancy] -> YYYY-MM-DD, or nothing
   local _fd_p="${1:-}" _fd_d _fd_s _fd_h _fd_t _fd_own="" _fd_floor=""
   [ -n "$_fd_p" ] || return 0
-  _fd_d=$(GIT log --follow --diff-filter=A --format=%cs -- "$_fd_p" 2>/dev/null | tail -1)
+  _fd_d=$(GIT log --full-history --diff-filter=A --format=%H -- "$_fd_p" 2>/dev/null | GIT log --stdin --follow --diff-filter=A --format=%cs -- "$_fd_p" 2>/dev/null | tail -1)
   if [ "${_fd_p##*/}" != RUN.md ] && [ "${2:-}" = tenancy ]; then
     _fd_own=$(GIT log --full-history --format=%H -- "$_fd_p" 2>/dev/null | tail -1)
   fi

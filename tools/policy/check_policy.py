@@ -29,7 +29,9 @@ open prints `reader coverage: <key> (owner <o>) declared outside the scan at <pa
 is never counted as read. A graded, unread, undeclared key that tracked specs of its owner's spec
 folder carry as `**Carries:** node:policy-key.<key>`, every one reading DEFERRED in the working tree,
 prints `reader coverage: <key> (owner <o>) has no reader, and every spec carrying it is DEFERRED:
-<paths>` instead of a finding (TOOL-aDeferredReader-1). Findings keep the list true: a line that is not a row, a key no
+<paths>` instead of a finding (TOOL-aDeferredReader-1). A key the branch adds over its compare base is
+graded too before its owner lands, `read_added_keys`, and one that a live unit declaring other files
+carries is announced and not red (TOOL-aPunctualDriver-4). Findings keep the list true: a line that is not a row, a key no
 catalogue row names, a key on a second row, and, for a graded key, a row the scan now reads, a path
 not tracked, or a path the scan reads. The list is withheld from installs, where it is absent and
 reads as no rows. The mirror's
@@ -178,7 +180,10 @@ unit 2's working-tree token rewritten where the sub-case names one, and its plan
 one, written in the working tree after the push and `git add`-ed where staged (TOOL-aDeferredReader-2
 S3). It judges whether the planted key is disposed, every carrier DEFERRED, or stays the one finding,
 a disposed sub-case by one stdout line equal to the disposition naming its carriers in the order the
-fixture spells. Each sub-case of the six runners that build a kit copy runs inside
+fixture spells. `reader-coverage-added` (TOOL-aPunctualDriver-4) pushes a catalogue to the remote's
+main and adds the planted key on a branch, per sub-case of RC_ADDED, and judges the count added, the
+finding, the announcement and the disposition, or, per sub-case of RC_UNCOMPARED, the printed reason no
+key was compared. Each sub-case of the seven runners that build a kit copy runs inside
 `read_import_state`'s hold, so `sys.modules` and `sys.path` are put back after it, and `run_fixture`'s
 module-state arm reds a case that leaves a memory-tree module bound outside the real kit.
 
@@ -189,7 +194,10 @@ last `policy.py mirror --print` too, which must refuse at the same line;
 `limit-conf-mirror` and `limit-conf-last-valid` (TOOL-dGroundRules-15) plant a lowering, the second
 over a malformed file whose last valid revision sets 6, render the mirror and red a `get` or a
 helper reading the fresh mirror that does not answer the lowered value;
-`limit-settings-render` commits two policy values and runs `policy.py settings`; the seven `limit-hook-`
+`limit-settings-render` commits two policy values and runs `policy.py settings`;
+`limit-settings-trailer` (TOOL-aLighterUnit-4) changes and removes the charter's commit trailer and reds a
+render or a check of `attribution.commit` that misses it, or that loses a planted key, and
+`settings-after-charter` reds a settings row that does not name a later stage than the charter's; the seven `limit-hook-`
 cases copy the roles kit's spawn-guard.js and the hooks kit's scratch-guard.js beside a copy of this kit, so rule 7 reads
 the fixture's own limit, and judge each call by its exit code and the text its criterion names;
 `limit-hook-writer-split` (TOOL-dGroundRules-18) runs the workflows kit's build-harness template,
@@ -293,6 +301,7 @@ Later units add arms to ARMS and cases to CASES.
 """
 import ast
 import contextlib
+import fnmatch
 import hashlib
 import importlib.util
 import io
@@ -560,12 +569,12 @@ def arm_on_invalid(repo, kit):
 # ---- the JSON mirror (TOOL-dGroundRules-5) ------------------------------------------------------
 
 MIRROR_FILE = tuple(policy.MIRROR_REL.split("/"))
-# The reader and what `validate` reads beside it: the caps module and its census (TOOL-dGroundRules-9).
-# Every kit copy that runs the reader carries all three. A mirror kit copy carries the preset store
-# and its module too: a stale read falls through to the copy's shim, whose reader refuses a file
-# naming a preset with no `presets.py` beside it (KICK-dKeptSession-49 S3).
-READER_FILES = ("policy.py", "budgets.py", budgets.CENSUS)
-MIRROR_KIT_FILES = (*READER_FILES, "policy-mirror.js", "policy-shim.sh", "presets.py", presets.STORE)
+# The reader and what `validate` reads beside it: the caps module and its census (TOOL-dGroundRules-9), and
+# the presets' module, which it imports for every file (TOOL-dSteadyHold-9). Every kit copy that runs the
+# reader carries all four. A mirror kit copy carries the preset store too: a stale read falls through to
+# the copy's shim, whose reader refuses a file naming a preset with no store (KICK-dKeptSession-49 S3).
+READER_FILES = ("policy.py", "budgets.py", budgets.CENSUS, "presets.py")
+MIRROR_KIT_FILES = (*READER_FILES, "policy-mirror.js", "policy-shim.sh", presets.STORE)
 CODE_PATHSPECS = ("*.js", "*.mjs", "*.cjs", "*.py", "*.sh", ".githooks/*")
 MIRROR_REMEDY = "run: python <this kit>/policy.py mirror --write"
 
@@ -735,6 +744,7 @@ RUN_RECORD = re.compile(r"^RUN(?:\.LANDED\.[0-9a-f]{8})?\.md$")  # a build's run
 # from installs by its kit.toml (TOOL-dLandedOwners-3 S1).
 UNSCANNED_LIST = "unscanned-readers.txt"
 CARRIED_KEY_NODE = "policy-key"  # the design view's node namespace for a catalogue key (TOOL-aDeferredReader-1)
+LIVE_TOKENS = ("OPEN", "SPECCED", "INPROGRESS", "BLOCKED")  # a unit still to be built (TOOL-aPunctualDriver-4)
 
 
 def load_or_refuse(load, kit=KIT):
@@ -1062,24 +1072,80 @@ def read_unscanned_readers(kit, names):
     return rows, findings
 
 
+def read_added_keys(repo, kit=KIT):
+    """-> (rows, base, why): the catalogue rows of `kit` the branch adds over `policy.resolve_compare_base`,
+    the working tree included, and the base's sha; `why` is None, or the reason nothing was compared, with
+    no rows (TOOL-aPunctualDriver-4 S1). A row is added where the catalogue at the kit's own path in the
+    base lacks its key and its owner has a tracked spec in `repo`. A kit update in an adopter adds keys whose
+    owners are gov's builds, so none is graded there. Nor is a key whose owner is misspelled."""
+    with policy.run_without_git_env():
+        base, why = policy.resolve_compare_base(repo)
+    if base is None:
+        return [], None, why
+    prefix = policy.run_git(kit, "rev-parse", "--show-prefix")
+    if prefix is None:
+        return [], base, "this kit sits in no git repository"
+    path = prefix.strip() + policy.CATALOGUE
+    try:
+        text = policy.read_blob_at(repo, base, path)
+        held = None if text is None else {str(r.get("name")) for r in tomllib.loads(text).get("key", [])}
+    except (ValueError, AttributeError, TypeError) as exc:  # not UTF-8, not TOML, or no list of tables
+        return [], base, f"{path} at {base[:8]} does not parse: {' '.join(str(exc).split())}"
+    if held is None:
+        return [], base, f"{base[:8]} holds no {path}"
+    rows = [r for r in policy.load_catalogue(kit) if r.get("owner") and str(r.get("name")) not in held]
+    if not rows:  # an ls-files with no pathspec would list the whole tree
+        return [], base, None
+    root = read_memory_root(repo)
+    is_spec = load_or_refuse(policy.load_design_lib, kit).build_spec_file_re(root).fullmatch
+    listed = read_git_or_refuse(repo, "--literal-pathspecs", "ls-files", "-z", "--",
+                                *sorted({f"{root}/builds/{r['owner']}/spec/" for r in rows}))
+    specced = {p[len(root) + len("/builds/"):].split("/", 1)[0] for p in listed.split("\0") if p and is_spec(p)}
+    return [r for r in rows if r["owner"] in specced], base, None
+
+
+def derive_live_readers(repo, held, kit=KIT):
+    """-> the sorted paths of `held`, one key's `{path: token}` from `read_key_carriers`, that name a unit
+    which will ship the key's reader: its token is one of LIVE_TOKENS, and its Files touched declares a
+    path and neither the catalogue nor a directory above it. A pass that adds a key declares the
+    catalogue, so its own spec never answers for its key (TOOL-aPunctualDriver-4 S2)."""
+    design_lib = load_or_refuse(policy.load_design_lib, kit)
+    catalogue = read_git_or_refuse(kit, "rev-parse", "--show-prefix").strip() + policy.CATALOGUE
+    live = []
+    for p in sorted(p for p, token in held.items() if token in LIVE_TOKENS):
+        try:
+            words = design_lib.read_spec_writes(Path(repo, p).read_text(encoding="utf-8", errors="replace"))
+        except OSError:
+            continue
+        paths = [posixpath.normpath(w) for w in words or () if "/" in w or re.search(r"\.[A-Za-z0-9]+$", w)]
+        if paths and not any(w in (".", catalogue) or catalogue.startswith(w + "/") or fnmatch.fnmatchcase(catalogue, w)
+                             for w in paths):
+            live.append(p)
+    return live
+
+
 def check_reader_coverage(repo, landed=None, kit=KIT):
     """-> (the count of keys graded, one finding per graded key with no reader): a key is graded when
-    its catalogue owner has landed, `derive_landed_owners` unless `landed` names the set, and read
-    when `scan_reader_keys` finds a call passing it. A graded key with no reader that a row of
-    `read_unscanned_readers` declares is disposed instead: one line naming its path and reason, printed
+    its catalogue owner has landed, `derive_landed_owners` unless `landed` names the set, or when
+    `read_added_keys` says the branch adds it (TOOL-aPunctualDriver-4), and read when
+    `scan_reader_keys` finds a call passing it. A graded key with no reader that a row of `read_unscanned_readers` declares is disposed instead: one line naming its path and reason, printed
     after the summary, and no finding, where the path is a tracked file `derive_scanned_files` does
     not select; a declared key the scan reads, at an untracked path or at a scanned file is a finding
     (TOOL-dLandedOwners-3 S3), and so is each finding of the list's shape, graded or not. A graded,
     unread, undeclared key that `read_key_carriers` finds carried by at least one spec of its owner,
     every carrier's working-tree token `DEFERRED`, is disposed too, one line naming the carriers'
-    paths, and any other carrier token, or no carrier, leaves the finding (TOOL-aDeferredReader-1). Prints the
-    summary line on every run, and the announce line when it graded nothing. A Refusal reading the
+    paths, and any other carrier token, or no carrier, leaves the finding (TOOL-aDeferredReader-1). An
+    added key whose owner has not landed is announced instead where `derive_live_readers` names a carrier,
+    and its finding names the three ways out. Prints the summary line and the count of added keys, or why
+    none was compared, on every run, and the announce line when it graded nothing. A Refusal reading the
     landed revision passes through, and so does a git read of this check that fails, by
     `read_git_or_refuse` (TOOL-dLandedOwners-4 S7)."""
     rows = policy.load_catalogue(kit)
     sha, _how = policy.derive_landed_revision(repo)
     owners = derive_landed_owners(repo, kit) if landed is None else set(landed)
-    graded = [r for r in rows if r.get("owner") in owners]
+    added, base, why = read_added_keys(repo, kit)
+    new = {str(r["name"]) for r in added}
+    graded = [r for r in rows if r.get("owner") in owners or str(r.get("name")) in new]
     spelled = scan_reader_keys(repo, kit) if graded else set()
     names = {str(r.get("name")) for r in rows}
     declared, findings = read_unscanned_readers(kit, names)
@@ -1091,7 +1157,8 @@ def check_reader_coverage(repo, landed=None, kit=KIT):
     carriers = {}  # owner -> {key: {path: token}}, read on the owner's first unread, undeclared key
     for r in graded:
         key, owner = str(r["name"]), r["owner"]
-        said = f"reader coverage: {key} (owner {owner}, landed at {sha[:8]})"
+        unlanded = owner not in owners  # graded only because the branch adds it
+        said = f"reader coverage: {key} (owner {owner}, " + (f"added since {base[:8]})" if unlanded else f"landed at {sha[:8]})")
         read = check_key_read(key, spelled, names)
         if key not in declared:
             if not read:
@@ -1101,8 +1168,14 @@ def check_reader_coverage(repo, landed=None, kit=KIT):
                 if held and all(t == "DEFERRED" for t in held.values()):
                     disposed.append(f"reader coverage: {key} (owner {owner}) has no reader, and every spec "
                                     f"carrying it is DEFERRED: {', '.join(sorted(held))}")
+                    continue
+                live = derive_live_readers(repo, held, kit) if unlanded else []
+                if live:
+                    disposed.append(f"{said} has no reader yet, and a live unit carries it: {', '.join(live)}")
                 else:
-                    findings.append(f"{said} has no reader")
+                    findings.append(f"{said} has no reader" + (": ship its reader in this unit, or leave the row out and "
+                                                               "file an ask, or let a DEFERRED unit alone carry the key"
+                                                               if unlanded else ""))
             continue
         _n, path, reason = declared[key]
         if read:
@@ -1115,6 +1188,8 @@ def check_reader_coverage(repo, landed=None, kit=KIT):
             disposed.append(f"reader coverage: {key} (owner {owner}) declared outside the scan at {path}: {reason}")
     print(f"reader coverage: graded {len(graded)} of {len(rows)} catalogue key(s); "
           f"landed owners: {', '.join(sorted(owners)) or 'none'}")
+    print(f"reader coverage: no added key was graded: {why}" if why else
+          f"reader coverage: {len(added)} key(s) added since {base[:8]}")
     for line in disposed:
         print(line)
     if not graded:
@@ -1124,7 +1199,8 @@ def check_reader_coverage(repo, landed=None, kit=KIT):
 
 def arm_reader_coverage(repo, kit):
     """`check_reader_coverage` over the repository: its population the catalogue's keys whose owner
-    has landed, so before any Owner build lands it is 0, which this arm announces, never a finding
+    has landed or that the branch adds, so before any Owner build lands and with no key added it is 0,
+    which this arm announces, never a finding
     (TOOL-dGroundRules-21 S5), and so is a landed revision that does not resolve, before any landing
     (TOOL-dGroundRules-25 S26). A Refusal, a landed build, a memory-tree kit or a git read of reader
     coverage that does not read, is the one finding."""
@@ -1658,6 +1734,19 @@ def load_tree_lib(kit=KIT):
         sys.path.insert(0, lib)
     import tree_lib
     return tree_lib
+
+
+def read_tree_modules(*stems):
+    """{file name: bytes, CRLF folded} of every memory-tree module the modules `stems` reach by static
+    imports, themselves included, as `import_walk.derive_module_closure` finds them, from the kit
+    `resolve_kit_dir` finds: what a fixture copy holds, so a new import in that kit cannot red it
+    (TOOL-dSteadyHold-9)."""
+    lib = resolve_kit_dir("memory-tree", "import_walk.py", KIT)
+    if str(lib) not in sys.path:
+        sys.path.insert(0, str(lib))
+    import import_walk
+    paths = {p for s in stems for p in import_walk.derive_module_closure(str(lib / f"{s}.py"), [str(lib)])}
+    return {Path(p).name: Path(p).read_bytes().replace(b"\r\n", b"\n") for p in sorted(paths)}
 
 
 # The one bash rule, the `resolve_bash_py` block inlined from its canonical (TOOL-dGroundRules-25 S28,
@@ -2632,7 +2721,7 @@ def run_resolution_order(name):
         other = build_reader_repo(t / "other", "[runtime]\nagents-in-flight = 3\n")
         kit = t / "kit"
         kit.mkdir()
-        for f in (*READER_FILES, "presets.py", policy.CATALOGUE):  # presets.py and no store, for `preset-store-absent`
+        for f in (*READER_FILES, policy.CATALOGUE):  # presets.py and no store, for `preset-store-absent`
             (kit / f).write_bytes((KIT / f).read_bytes().replace(b"\r\n", b"\n"))
         write_edit(kit / policy.CATALOGUE, lambda text: set_row_block(
             text, "budgets.enforce", lambda b: re.sub(r"^default = .*\n", "", b, flags=re.M)))
@@ -3148,10 +3237,14 @@ def run_mirror_landed(name):
     worktree's over the primary read it fresh, a separate clone's helper reads it stale, the primary's
     over a link from outside the repository to its kit directory reads it fresh, and the primary's over
     the worktree reads it stale once the store alone is changed and pushed. `mirror-landed-once`
-    (TOOL-aSharedAnswer-1): one node process reads two keys and calls `readLandedRevision` over a stale L,
-    then over a linked worktree of the repository, then over a clone holding an earlier L whose first
+    (TOOL-aSharedAnswer-1): one node process reads three keys and calls `readLandedRevision` over a stale
+    L, then over a linked worktree of the repository, then over a clone holding an earlier L whose first
     lookup is refused: the shim's `landed` starts once for the repository, once for the worktree's own
-    top and twice for the clone, and each answer names its own repository's L.
+    top and twice for the clone, and each answer names its own repository's L. The first id read over the
+    repository fails, so each `cat-file` form starts twice there, and `rev-parse` starts once for the
+    repository and once for the kit's directory (TOOL-aBusyIdler-2). The clone's L carries no mirror and its
+    id reads are answered with exit 0, so two keys read over it start each `cat-file` form twice too: an
+    absent mirror is never kept. No landing during the process and no checkout read that fails once is staged here.
     A failed git step is a WRONG naming the step."""
     rows = policy.load_catalogue(KIT)
     repo, kit, bare = build_landed_repo(rows)
@@ -3173,7 +3266,7 @@ def run_mirror_landed(name):
             hook = write_hook_copies(repo)
             write_settings(repo, render_limit_env(3))
             checks += [check_hook_call(at_l, "spawn-guard.js rule 7 with settings at 3", hook, render_spawn(repo, "u3"),
-                                       lambda rc, err: rc == 2 and "above runtime.agents-in-flight 2" in err),
+                                       lambda rc, err: rc == 2 and render_limit_seen("Agent", 2) in err),
                        check_run(at_l, what, helper, lambda rc, o, e: rc == 0 and o == "2\n")]
         elif name == "mirror-stale-last-valid":
             set_landed(repo, "last-valid", 2, False)
@@ -3397,7 +3490,12 @@ def run_mirror_landed(name):
         elif name == "mirror-landed-once":
             # TOOL-aSharedAnswer-1: the reader keeps each landed revision for the life of its process, one
             # per top. `spawnSync` is wrapped before the reader loads, since it destructures it at load; the
-            # wrapper counts the `landed` starts per top and refuses the clone's first one.
+            # wrapper counts the `landed` starts per top and refuses the clone's first one. It counts the git
+            # reads over the repository and the kit's own directory too, and answers the first id read over
+            # the repository with exit 128, which must not be kept (TOOL-aBusyIdler-2). The clone's `cat-file`
+            # starts are counted apart, since its absent mirror must not be kept either. Its id reads are
+            # answered with exit 0: this reader's kit lies outside the clone, a path git refuses with exit 128,
+            # and that failure alone would keep the counts at two.
             first = set_landed(repo, "last-valid", 2, False)
             clone = Path(tempfile.mkdtemp(prefix="pol-"))
             scratch.append(clone)
@@ -3411,21 +3509,32 @@ def run_mirror_landed(name):
 const cp = require("child_process"), path = require("path");
 const [reader, repo, clone, tree, planted, agents] = process.argv.slice(1);
 const real = cp.spawnSync, starts = Object.fromEntries([repo, clone, tree].map((t) => [path.resolve(t), 0]));
+const reads = { checkout: 0, own: 0, mirror: 0, ids: 0 }, cloned = { mirror: 0, ids: 0 };
+const countRead = (args, top) => {
+  if (args[0] === "rev-parse" && !(top in starts)) reads.own += 1;
+  const seen = top === path.resolve(repo) ? reads : top === path.resolve(clone) ? cloned : {};
+  const kind = args[0] === "rev-parse" ? "checkout" : args[0] !== "cat-file" ? "" : args[1] === "blob" ? "mirror" : "ids";
+  if (kind in seen) seen[kind] += 1;
+  const status = kind !== "ids" ? null : seen === cloned ? 0 : seen === reads && reads.ids === 1 ? 128 : null;
+  return status === null ? null : { status, signal: null, stdout: "", stderr: "" };
+};
 cp.spawnSync = (cmd, args, opts) => {
-  if (!Array.isArray(args) || args[1] !== "landed") return real(cmd, args, opts);
+  if (!Array.isArray(args) || !opts || !opts.cwd) return real(cmd, args, opts);
   const top = path.resolve(opts.cwd);
+  if (args[1] !== "landed") return countRead(args, top) || real(cmd, args, opts);
   starts[top] += 1;
   if (top === path.resolve(clone) && starts[top] === 1) return { status: 2, signal: null, stdout: "", stderr: planted + "\\n" };
   return real(cmd, args, opts);
 };
 const { readPolicy, readLandedRevision } = require(reader);
-const reasons = [agents, "budgets.enforce"].map((key) => readPolicy(key, { repo }).reason);
+const reasons = [agents, "budgets.enforce", "prompts.author"].map((key) => readPolicy(key, { repo }).reason);
 const landed = readLandedRevision(path.resolve(repo));
 const linked = readLandedRevision(tree);
 let refusal = "";
 try { readLandedRevision(clone); } catch (e) { refusal = e.message; }
 const other = readPolicy(agents, { repo: clone });
-console.log(JSON.stringify({ reasons, landed, linked, refusal, other, starts: Object.values(starts) }));
+readPolicy("budgets.enforce", { repo: clone });
+console.log(JSON.stringify({ reasons, landed, linked, refusal, other, reads, cloned, starts: Object.values(starts) }));
 """
             checks.append(check_run("one process over both repositories", "node -e over policy-mirror.js",
                                     ["node", "-e", script, str(kit / "policy-mirror.js"), *tops, planted, AGENTS_KEY],
@@ -3435,20 +3544,33 @@ console.log(JSON.stringify({ reasons, landed, linked, refusal, other, starts: Ob
             except (IndexError, ValueError):
                 got = {}  # the run failed or printed no JSON: every line below is WRONG, never skipped
             starts, reasons, other = got.get("starts"), got.get("reasons") or [], got.get("other") or {}
+            reads, cloned = got.get("reads") or {}, got.get("cloned") or {}
             checks += [
-                ("two keys and one native-path call", "policy-shim.sh landed started once",
+                ("three keys and one native-path call", "policy-shim.sh landed started once",
                  bool(starts) and starts[0] == 1, f"starts, the repository, the clone, the worktree: {starts}"),
+                ("three keys over the repository", "git rev-parse started once", reads.get("checkout") == 1,
+                 f"starts {reads.get('checkout')}"),
+                ("every key read, the kit's directory", "git rev-parse started once", reads.get("own") == 1,
+                 f"starts {reads.get('own')}"),
+                ("three keys, the first id read refused", "git cat-file blob started twice", reads.get("mirror") == 2,
+                 f"starts {reads.get('mirror')}"),
+                ("three keys, the first id read refused", "git cat-file --batch-check started twice",
+                 reads.get("ids") == 2, f"starts {reads.get('ids')}"),
                 ("a linked worktree, its own top", "policy-shim.sh landed started once, at the repository's L",
                  bool(starts) and starts[2] == 1 and got.get("linked", "").startswith(at),
                  f"L {at} · starts {starts} · {got.get('linked')}"),
-                ("the kept revision is stale", "both reasons open `mirror stale at` its L", len(reasons) == 2
+                ("the kept revision is stale", "all three reasons open `mirror stale at` its L", len(reasons) == 3
                  and all(r.startswith(f"mirror stale at {at}; ") for r in reasons)
                  and got.get("landed", "").startswith(at), f"L {at} · {reasons}"),
                 ("the clone, at its own L", "its reason opens `mirror absent at` that L", first != at
                  and other.get("reason", "").startswith(f"mirror absent at {first}; "), f"L {first} · {other}"),
                 ("the clone's first lookup refused", "thrown, never kept, the shim started again",
                  got.get("refusal") == planted and starts[1] == 2 and other.get("value") == 2,
-                 f"refusal {got.get('refusal')!r} · starts {starts} · then {other.get('value')}")]
+                 f"refusal {got.get('refusal')!r} · starts {starts} · then {other.get('value')}"),
+                ("two keys over the clone, its mirror absent", "git cat-file blob started twice",
+                 cloned.get("mirror") == 2, f"starts {cloned.get('mirror')}"),
+                ("two keys over the clone, its mirror absent", "git cat-file --batch-check started twice",
+                 cloned.get("ids") == 2, f"starts {cloned.get('ids')}")]
         elif name == "mirror-shim-exit-one":
             # TOOL-dGroundRules-21 S16: every shim outcome but exit 0 and its own refusal is a PolicyRefusal
             # naming the status, never an undefined value or another throw.
@@ -3725,6 +3847,11 @@ BIG_FILE = ".claude/skills/x/SKILL.md"
 GUARD_POLICY = f'[runtime]\nagents-in-flight = 4\n\n[budgets]\n"{BIG_FILE}" = 100\n"small.md" = 50\n"memory/builds/*/spec/" = 10\n'
 BIG, SMALL, CLASS = f'"{BIG_FILE}" = 100\n', '"small.md" = 50\n', '"memory/builds/*/spec/" = 10\n'
 FLIGHT = "agents-in-flight = 4\n"
+# A census row for each GUARD_POLICY cap the shipped census lacks, in the shape its measured-file rows take:
+# a policy file setting a cap with no row does not validate, so the mirror renders the last valid revision
+# and never this file (TOOL-dSteadyHold-9).
+GUARD_CAPS = "".join(f'\n[[cap]]\nname = "{cap}"\nclass = "switch"\nunit = "bytes"\nenforcer = "{{prefix}}/check-template-size.sh"\n'
+                     f'home = "limits:{cap}"\nfamily = false\nresearch = 0\nships = false\n' for cap in (BIG_FILE, "small.md"))
 RAISED = (POLICY_REL, lambda t: t.replace(BIG, '# RAISED 100 -> 120, 2026-10-23, TOOL-xFix-1, measured 118 bytes\n'
                                                  f'"{BIG_FILE}" = 120\n'))
 UNARGUED = (POLICY_REL, lambda t: t.replace(BIG, f'"{BIG_FILE}" = 120\n'))
@@ -3773,10 +3900,12 @@ def build_guard_repo():
     """build_repo's fixture with guard.py and its list copied beside the catalogue, a tracked BIG_FILE
     and small.md, a deploy.toml, a decision log holding one row, and a policy file whose [budgets]
     table sets BIG_FILE to 100, "small.md" to 50 and the class row "memory/builds/*/spec/" to 10,
-    behind a runtime table setting agents-in-flight to 4, all committed. -> (repo, kit copy)."""
+    behind a runtime table setting agents-in-flight to 4, and GUARD_CAPS appended to the kit copy's
+    census, all committed. -> (repo, kit copy)."""
     repo, kit = build_repo(policy.load_catalogue(KIT))
     for f in GUARD_FILES:
         (kit / f).write_bytes((KIT / f).read_bytes().replace(b"\r\n", b"\n"))
+    write_edit(kit / budgets.CENSUS, lambda t: t + GUARD_CAPS)
     for rel, text in ((BIG_FILE, "big\n"), ("small.md", "small\n"), (DEPLOY_REL, 'deployer = "fixture"\n'),
                       (DECISIONS_REL, "# decisions\n\n- TOOL-xFix-0 · the first row\n"), (POLICY_REL, GUARD_POLICY)):
         Path(repo, rel).parent.mkdir(parents=True, exist_ok=True)
@@ -3791,10 +3920,11 @@ def run_guard_case(name):
     GUARD_PLANTS staged alone, or for `guard-merge-side` a merge of a branch whose policy file differs,
     conflicted, concluded with the branch's side (exit 0, a parent's blob) and then with a third text
     (exit 1). The GUARD_MIRROR cases (TOOL-dGroundRules-19) commit a catalogue row and run
-    `mirror --write`: `guard-mirror-render` stages the mirror alone, exit 0;
-    `guard-mirror-beside-catalogue` first moves the row back into the index, exit 1;
+    `mirror --write`, whose render must hold GUARD_POLICY's own cap: `guard-mirror-render` stages the
+    mirror alone, exit 0; `guard-mirror-beside-catalogue` first moves the row back into the index, exit 1;
     `guard-mirror-branch-green` does it on a branch, commits the admitted mirror, and runs
-    `mirror --check` at the new HEAD, which must be fresh. The GUARD_RUN cases (PLAY-dOrderedCharter-84)
+    `mirror --check` at the new HEAD, which must be fresh, or over an empty index records its own WRONG
+    and commits nothing. The GUARD_RUN cases (PLAY-dOrderedCharter-84)
     commit a driver declaring `PHASES_TERMINAL` on a branch `run/t`, then per scenario a run-state
     record, its own commit or detach, and the staged deploy and instructions edits."""
     repo, kit = build_guard_repo()
@@ -3830,6 +3960,10 @@ def run_guard_case(name):
             run_fixture_git(repo, "commit", "-q", "-m", "a catalogue row")
             checks.append(check_get("the row committed", repo, ["--write"], lambda rc, o, e: rc == 0
                                     and o.startswith("policy: mirror written"), kit=kit, verb="mirror"))
+            # The write exits 0 over an invalid policy file too, rendering the last valid one, the scaffold.
+            cap = policy.render_dotted(("budgets", BIG_FILE))
+            held = json.loads(Path(repo, *MIRROR_FILE).read_bytes())["keys"].get(cap, {}).get("value")
+            checks.append(("the render", f"holds {cap} at the policy file's 100", held == 100, f"value {held}"))
             if beside:  # the row back in the index beside the mirror rendered over it
                 run_fixture_git(repo, "reset", "-q", "--soft", "HEAD~1")
             run_fixture_git(repo, "add", "--", policy.MIRROR_REL)
@@ -3838,9 +3972,15 @@ def run_guard_case(name):
             checks.append(check_run("the mirror staged" + (" beside the row" if beside else " alone"), "guard.py --staged",
                                     guard, lambda rc, o, e: rc == want and needle in o, cwd=repo))
             if name == "guard-mirror-branch-green":
-                run_fixture_git(repo, "commit", "-q", "-m", "the mirror, regenerated")
-                checks.append(check_get("the mirror committed", repo, ["--check"], lambda rc, o, e: rc == 0
-                                        and o == "policy: mirror fresh\n", kit=kit, verb="mirror"))
+                # `--quiet` exits 1 on a staged change, which run_git answers with None. An empty index is this
+                # case's own WRONG, never a commit that raises and takes every later case with it.
+                staged = policy.run_git(repo, "diff", "--cached", "--quiet") is None
+                checks.append(("the mirror to commit", "git diff --cached --quiet", staged,
+                               "a staged change" if staged else "the index is empty, so nothing was committed"))
+                if staged:
+                    run_fixture_git(repo, "commit", "-q", "-m", "the mirror, regenerated")
+                    checks.append(check_get("the mirror committed", repo, ["--check"], lambda rc, o, e: rc == 0
+                                            and o == "policy: mirror fresh\n", kit=kit, verb="mirror"))
         if name in GUARD_INPUTS:
             # TOOL-dGroundRules-25 S19, S21: an input the mirror records, staged changed beside a mirror
             # rendered at HEAD. `-beside-conf` stages `.agent-cap.conf`, an input no guarded path names;
@@ -3985,7 +4125,7 @@ def run_guard_run_policy(name):
     admitted = f"policy-guard: admitted · {POLICY_REL} · the run-branch of {run_rel}, phase BUILDING"
     leaves = f"leaves {POLICY_REL} to the owner, who commits it from a terminal"
     held = f"policy-guard: no run admits it · {run_rel}, phase BUILDING, names this branch, and policy-file.guard "
-    # A landed file `validate` passes: GUARD_POLICY's cap names no census row, so it reads by its last valid one.
+    # A landed file that sets no cap, so no census row decides whether `validate` passes it.
     valid, unset = f"[runtime]\n{FLIGHT}", f"(not set in {POLICY_REL} at "
     closed = [f"refused · {POLICY_REL} · ", f"{held}= owner-only {leaves}", "committed from a terminal."]
     checks = []
@@ -4445,6 +4585,25 @@ def run_legacy_present(name):
          "withheld from installs" if UNSCANNED_LIST in withheld else wseen)])
 
 
+def run_settings_stage(name):
+    """`settings-after-charter` (TOOL-aLighterUnit-4): this kit's `[[generated]]` row for `.claude/settings.json`
+    names a later `stage` than the playbook kit's `[[regenerate]]` row that writes `AGENTS.md`, whose commit
+    trailer it renders; the items of one stage run at once. A descriptor that does not read, or that holds
+    not exactly one such row with a stage, is a WRONG. It does not check that a landing honours the stages."""
+    target, charter = "/".join(SETTINGS_FILE), "AGENTS.md"
+    try:
+        own = tomllib.loads((KIT / "kit.toml").read_text(encoding="utf-8")).get("generated", [])
+        book = tomllib.loads((resolve_kit_dir("playbook", "render_playbook.py", KIT) / "kit.toml")
+                             .read_text(encoding="utf-8")).get("regenerate", [])
+    except (OSError, LookupError, tomllib.TOMLDecodeError) as exc:
+        return print_checks(name, [(name, "the two descriptors", False, f"{type(exc).__name__}: {exc}")])
+    after = [r.get("stage") for r in own if r.get("path") == target]
+    before = [r.get("stage") for r in book if charter in r.get("writes", [])]
+    held = len(after) == len(before) == 1 and all(isinstance(s, int) for s in after + before) and after[0] > before[0]
+    return print_checks(name, [("the stages", f"{target} renders after {charter}", held,
+                                f"{target} at stage {after}, {charter} at stage {before}")])
+
+
 # ---- reader coverage (TOOL-dGroundRules-8) -----------------------------------------------------
 
 RC_KEY, RC_OWNER = "fixture.planted", "bPlanted"
@@ -4717,8 +4876,8 @@ def build_carried_repo(t, case, carries=(), in_tree=None):
     consumer, a `.memory-tree.conf` declaring FAMILIES, the build README's `roster:units` pair at the
     base commit B on main, then a branch `run` committing `RUN.md` with `base: <B>` and the spec edits,
     merged into main with `--no-ff` (`run-unlanded` fast-forwarded) and pushed to one bare remote; then
-    `tree_lib.py` and each of RUN_READER_MODULES (`kit-modules-absent` `tree_lib.py` alone) copied
-    untracked beside the kit copy from the memory-tree kit `resolve_kit_dir` finds. -> the kit copy.
+    `read_tree_modules` of RUN_READER_MODULES (`kit-modules-absent` `tree_lib.py` alone) written
+    untracked beside the kit copy. -> the kit copy.
 
     By sub-case (TOOL-dLandedOwners-4 S4 to S6): `spec-run-landed`, `roster-specced-landed` and
     `disposed-ask-landed` hold `BACKLOG.md` with RC_ASK at B, the last with RC_DISPOSAL after it;
@@ -4777,13 +4936,11 @@ def build_carried_repo(t, case, carries=(), in_tree=None):
                                                       encoding="utf-8", newline="\n")
     lib = resolve_kit_dir("memory-tree", "tree_lib.py", KIT)
     (kit.parent / lib.name).mkdir(parents=True, exist_ok=True)
-    # A lone case resolves from this copy: gen_build_index imports legacy_ledger and its two imports
-    # (LEGACY_FACTORY) and backlog's id_grammar at load (TOOL-aDeferredReader-1 S3).
-    modules = ("tree_lib", *(() if case == "kit-modules-absent" else
-                             (*RUN_READER_MODULES, *(f.removesuffix(".py") for f in LEGACY_FACTORY), "id_grammar")))
-    for module in dict.fromkeys(modules):
-        sys.modules.pop(module, None)  # the next import in this sub-case reads this copy
-        shutil.copyfile(lib / f"{module}.py", kit.parent / lib.name / f"{module}.py")
+    # A lone case resolves from this copy, so it holds every module RUN_READER_MODULES reach.
+    modules = read_tree_modules(*RUN_READER_MODULES)
+    for module, body in modules.items() if case != "kit-modules-absent" else [("tree_lib.py", modules["tree_lib.py"])]:
+        sys.modules.pop(module.removesuffix(".py"), None)  # the next import in this sub-case reads this copy
+        (kit.parent / lib.name / module).write_bytes(body)
     return kit
 
 
@@ -4890,6 +5047,104 @@ def run_reader_deferred(name):
     return print_checks(name, checks)
 
 
+# `reader-coverage-added` (TOOL-aPunctualDriver-4): a key the branch adds before its owner has landed.
+RC_WAYS_OUT = ("ship its reader in this unit", "leave the row out and file an ask", "let a DEFERRED unit alone carry the key")
+RC_LIVE = "has no reader yet, and a live unit carries it: "
+RC_PARKED_LINE = "has no reader, and every spec carrying it is DEFERRED: "
+# sub-case -> (the key's owner, whether main holds the key already, the carriers {unit: (token, the paths its
+# Files touched declares, `{0}` the catalogue's, or None for no such sub-head)}, whether tracked code reads the
+# key, the count graded, the text stdout holds or None, whether the key is a finding)
+RC_ADDED = {
+    "added-unread": (RC_OWNER, False, {}, False, 1, None, True),
+    "added-read": (RC_OWNER, False, {}, True, 1, None, False),
+    "added-by-own-spec": (RC_OWNER, False, {2: ("INPROGRESS", ("{0}", "consumer.py"))}, False, 1, None, True),
+    "added-under-own-directory": (RC_OWNER, False, {2: ("INPROGRESS", ("{0}/../", "consumer.py"))}, False, 1, None, True),
+    "added-under-own-glob": (RC_OWNER, False, {2: ("INPROGRESS", ("{0}/../*.toml", "consumer.py"))}, False, 1, None, True),
+    "added-live-reader": (RC_OWNER, False, {2: ("SPECCED", ("consumer.py",)), 3: ("INPROGRESS", ("{0}",))}, False, 1,
+                          RC_LIVE + RC_UNIT_SPEC.format(2), False),
+    "added-no-path": (RC_OWNER, False, {2: ("SPECCED", None)}, False, 1, None, True),
+    "added-deferred": (RC_OWNER, False, {2: ("DEFERRED", ("consumer.py",))}, False, 1,
+                       RC_PARKED_LINE + RC_UNIT_SPEC.format(2), False),
+    "added-closed-beside-deferred": (RC_OWNER, False, {2: ("CLOSED", ("consumer.py",)), 3: ("DEFERRED", ("consumer.py",))},
+                                     False, 1, None, True),
+    "added-foreign-owner": ("bAbsent", False, {}, False, 0, None, False),
+    "added-on-main": (RC_OWNER, True, {}, False, 0, None, False),
+}
+# sub-case -> (the bytes main's catalogue holds, None for no catalogue there, or RC_NO_REMOTE for a clone with its
+# remote removed, the reason nothing was compared, `{0}` the base's short sha and `{1}` the catalogue's path)
+RC_NO_REMOTE = object()
+RC_UNCOMPARED = {
+    "added-no-remote": (RC_NO_REMOTE, "no remote to compare against"),
+    "added-no-catalogue": (None, "{0} holds no {1}"),
+    "added-not-toml": (b"[[key\n", "{1} at {0} does not parse: "),
+    "added-not-utf8": (b"# \xff\n", "{1} at {0} does not parse: "),
+}
+
+
+def run_reader_added(name):
+    """`check_reader_coverage` over one repository per RC_ADDED sub-case, printing `case <name>: red|green`:
+    `build_reader_coverage_repo`'s, its owner build not landed, then a branch whose commit appends RC_KEY's
+    row to the catalogue where main lacks it, with the carriers and the consumer. Each sub-case is judged by
+    the count graded, equal to the count the added line prints, by the one finding, which holds each of
+    RC_WAYS_OUT, and by the line stdout holds, the only one of its kind. An RC_UNCOMPARED sub-case adds an
+    unread key over a main no catalogue is read from: it grades none, finds none, and prints its reason in
+    the one line that says so, in place of the added line. Each runs inside
+    `read_import_state`'s hold, closed first in its `finally` (TOOL-aDeferredReader-2 S1)."""
+    checks = []
+    uncompared = dict.fromkeys(RC_UNCOMPARED, (RC_OWNER, False, {}, False, 0, None, False))
+    for case, (owner, on_main, carriers, read, want_n, told, red) in {**RC_ADDED, **uncompared}.items():
+        t = Path(tempfile.mkdtemp(prefix="pol-"))
+        held = read_import_state()
+        try:
+            rows = [("fixture.standing", "bAbsent"), *([(RC_KEY, owner)] if on_main else [])]
+            kit = build_reader_coverage_repo(t, name, spec=(rows, "OPEN", "OPEN", {}, None, want_n))
+            repo, catalogue = t / "r", kit / policy.CATALOGUE
+            path, standing = catalogue.relative_to(repo).as_posix(), catalogue.read_text(encoding="utf-8")
+            on_base, reason = RC_UNCOMPARED.get(case, (None, None))
+            if reason and on_base is RC_NO_REMOTE:
+                run_fixture_git(repo, "remote", "remove", FIXTURE_REMOTE)
+            elif reason:
+                catalogue.unlink() if on_base is None else catalogue.write_bytes(on_base)
+                run_fixture_git(repo, "add", "-A", "--", path)
+                run_fixture_git(repo, "commit", "-q", "-m", "main's catalogue is not read")
+                run_fixture_git(repo, "push", "-q", FIXTURE_REMOTE, "main")
+            base = run_fixture_git(repo, "rev-parse", "HEAD")
+            run_fixture_git(repo, "checkout", "-q", "-b", "unit")
+            files = {RC_UNIT_SPEC.format(u): RC_UNIT_HEADER.format(u, token) + RC_CARRIES + ("" if paths is None else
+                     "\n### Files touched\n\n" + "".join(f"- `{x.format(path)}`\n" for x in paths))
+                     for u, (token, paths) in carriers.items()}
+            files["consumer.py"] = RC_CALL if read else "value = 1\n"
+            if not on_main:
+                files[path] = standing + f'[[key]]\nname = "{RC_KEY}"\nallowed = ["a"]\ndefault = "a"\nowner = "{owner}"\n\n'
+            for rel, text in files.items():
+                Path(repo, rel).write_text(text, encoding="utf-8", newline="\n")
+            run_fixture_git(repo, "add", "--", *files)
+            run_fixture_git(repo, "commit", "-q", "-m", "the unit's pass")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                n, findings = check_reader_coverage(repo, kit=kit)
+            lines = out.getvalue().splitlines()
+            told_lines = [x for x in lines if RC_LIVE in x or RC_PARKED_LINE in x]
+            said = [x for x in lines if x.startswith("reader coverage: no added key was graded: ") or " key(s) added since " in x]
+            want = (f"reader coverage: no added key was graded: {reason.format(base[:8], path)}" if reason else
+                    f"reader coverage: {want_n} key(s) added since {base[:8]}")
+            ok = (n == want_n and len(said) == 1 and (said[0].startswith(want) if reason else said[0] == want)
+                  and len(told_lines) == (told is not None) and all(x.endswith(told) for x in told_lines)
+                  and (len(findings) == 1 and f": {RC_KEY} (owner {owner}, added since {base[:8]}) has no reader: " in findings[0]
+                       and all(w in findings[0] for w in RC_WAYS_OUT) if red else not findings))
+            checks.append((f"case {case}: {'red' if findings else 'green'}", "check_reader_coverage", bool(ok),
+                           f"graded {n} · " + ("; ".join(findings) or " · ".join(lines))))
+        except subprocess.CalledProcessError as exc:
+            checks.append((f"case {case}: not built", "the fixture's git", False,
+                           f"git exited {exc.returncode}: {(exc.stderr or '').strip() or '(no stderr)'}"))
+        except policy.Refusal as exc:
+            checks.append((f"case {case}: refused", "check_reader_coverage", False, str(exc)))
+        finally:
+            held.close()
+            remove_repo(t)
+    return print_checks(name, checks)
+
+
 # `reader-coverage-declared` (TOOL-dLandedOwners-3): a key read only outside the scanned code, declared
 # in UNSCANNED_LIST. The planted instrument sits under the memory root, which the scan never reads.
 RD_INSTRUMENT = "memory/builds/bPlanted/build/instrument.py"
@@ -4974,7 +5229,8 @@ def run_reader_join(name):
     `seed_population` over that design, its seed argv printing the case's derivation, committed and
     pushed as its base (KICK-dKeptSession-69 S6). `check_unnamed_list` must be green unplanted; red naming a planted RJ_OWNER row no clause names `unnamed and not listed`; red naming a
     listed key `stale` once a clause on its owner's row names it; and red naming the planted row `added
-    to a shrink-only list above the base` once its name is added to the list copy. `reader-join-blank`
+    to a shrink-only list above the base` once its name is added to the list copy, all inside
+    `read_import_state`'s hold, since the copy's ledger factory is imported here. `reader-join-blank`
     (AC6): `check_policy.py --repo` over a scratch repository whose `.memory-tree.conf` leaves every
     DESIGN_* key blank prints `arm_reader_join · not graded` naming the blank keys, no finding under it."""
     if name == "reader-join-blank":
@@ -5000,6 +5256,7 @@ def run_reader_join(name):
     import dataclasses
     t = Path(tempfile.mkdtemp(prefix="pol-"))
     checks = []
+    held = read_import_state()
     try:
         kit = build_legacy_repo(t, LEGACY_GATE, True)
         repo = t / "r"
@@ -5046,6 +5303,7 @@ def run_reader_join(name):
     except (RuntimeError, policy.Refusal) as exc:
         checks.append((name, "the population's seed", False, str(exc)))
     finally:
+        held.close()
         remove_repo(t)
     return print_checks(name, checks)
 
@@ -5053,10 +5311,14 @@ def run_reader_join(name):
 # ---- the agent limit (TOOL-dGroundRules-10) ------------------------------------------------------
 
 LIMIT_POLICY = "[runtime]\nagents-in-flight = {n}\n"
+# The handoff case's task carries no prompt writer's framing, which rule 6 asks for under the default author.
+LIMIT_AUTHOR = '\n[prompts]\nauthor = "requesting-worker-rendered"\n'
 # TOOL-dBoundRoles-25: the rules the hook cases judge are the roles kit's spawn guard's, which reads the hooks
 # kit's scratch-guard.js exports; each is copied to its own kit's path, so the pack finds the hooks kit and the
-# hooks kit this kit's copy, as they find each other in gov's tree.
-HOOK_FILES = (("roles", "roles_lib.py", "spawn-guard.js"), ("hooks", "scratch-guard.js", "scratch-guard.js"))
+# hooks kit this kit's copy, as they find each other in gov's tree. The spawn guard's refusals are texts of the
+# messages.json beside it, filled by the hooks kit's render-message.js, so both are copied (TOOL-dSteadyHold-9).
+HOOK_FILES = (("roles", "roles_lib.py", "spawn-guard.js"), ("roles", "roles_lib.py", "messages.json"),
+              ("hooks", "scratch-guard.js", "scratch-guard.js"), ("hooks", "scratch-guard.js", "render-message.js"))
 SETTINGS_FILE = (".claude", "settings.json")
 SETTINGS_LOCAL = (".claude", "settings.local.json")
 # The retired print mode's flag in two halves, so the grep `limit-hook-env-cap` runs over the tool root
@@ -5088,8 +5350,14 @@ def render_limit_env(n):
     return {v: str(n) for v in policy.SETTINGS_VARS}
 
 
+def render_limit_seen(tool, n):
+    """The two lines rule 7's refusal prints for the refused `tool` and the landed limit `n` it compared
+    the settings against, the values its message lists in that order (TOOL-dSteadyHold-9)."""
+    return f"\n{tool}\n{n}\n"
+
+
 def write_hook_copies(repo):
-    """The spawn guard and scratch-guard.js copied into `repo` at their kits' own paths, CRLF folded;
+    """HOOK_FILES, the spawn guard first, copied into `repo` at their kits' own paths, CRLF folded;
     -> the spawn guard's copy."""
     hook = None
     for home, anchor, name in HOOK_FILES:
@@ -5232,8 +5500,44 @@ def run_limit_case(name):
             checks.append(check_get("after 6", repo, ["--write"], lambda rc, o, e: rc == 0, kit=kit, verb="settings"))
             checks.append(("after 6", "both env keys", read_env() == render_limit_env(6), f"env {read_env()}"))
             checks.append(check_get("after 6", repo, ["--check"], lambda rc, o, e: rc == 0, kit=kit, verb="settings"))
+        elif name == "limit-settings-trailer":
+            # TOOL-aLighterUnit-4 S2: `attribution.commit` is rendered from the charter's trailer and compared with it.
+            repo, kit, _hook = build_limit_repo(t / "r", LIMIT_POLICY.format(n=8))
+            settings, charter = Path(repo, *SETTINGS_FILE), Path(repo, "AGENTS.md")
+            line = "- **Commit trailer:** every agent commit ends with `{}`.\n"
+            first, second = (f"Co-Authored-By: Agent {n} <agent@policy-fixture.invalid>" for n in ("One", "Two"))
+            planted = {"hooks": {"Stop": [{"matcher": "*", "hooks": []}]}, "attribution": {"pr": "a pr line"}}
+            settings.parent.mkdir(exist_ok=True)
+            settings.write_text(json.dumps(planted), encoding="utf-8", newline="\n")
+            charter.write_text(line.format(first), encoding="utf-8", newline="\n")
+            run_settings = lambda what, mode, want: checks.append(  # noqa: E731
+                check_get(what, repo, [mode], want, kit=kit, verb="settings"))
+            fresh = lambda rc, o, e: rc == 0 and "attribution.commit" not in o  # noqa: E731
+            unread = lambda rc, o, e: rc == 0 and "attribution.commit not compared: " in o  # noqa: E731
+            run_settings("no memory-tree kit", "--write", lambda rc, o, e: rc == 0 and "attribution.commit not written: " in o)
+            run_settings("no memory-tree kit", "--check", unread)
+            src = resolve_kit_dir("memory-tree", "commit_trailers.py", KIT)
+            dst = repo / (policy.run_git(src, "rev-parse", "--show-prefix") or "").strip()
+            dst.mkdir(parents=True, exist_ok=True)
+            (dst / "commit_trailers.py").write_bytes((src / "commit_trailers.py").read_bytes().replace(b"\r\n", b"\n"))
+            run_settings("the key absent", "--check", lambda rc, o, e: rc == 1
+                         and f"attribution.commit is absent, the charter says {first}" in o)
+            run_settings("the key absent", "--write", lambda rc, o, e: rc == 0)
+            run_settings("the key written", "--check", fresh)
+            charter.write_text(line.format(second), encoding="utf-8", newline="\n")
+            run_settings("the trailer changed", "--check", lambda rc, o, e: rc == 1
+                         and f'attribution.commit is "{first}", the charter says {second}' in o)
+            run_settings("the trailer changed", "--write", lambda rc, o, e: rc == 0)
+            run_settings("the trailer written", "--check", fresh)
+            held = json.loads(settings.read_text(encoding="utf-8"))
+            checks.append(("the trailer written", "the planted hook and attribution.pr kept", held == {
+                **planted, "attribution": {"pr": "a pr line", "commit": second}, "env": render_limit_env(8)}, f"holds {held}"))
+            charter.write_text("# a charter with no trailer\n", encoding="utf-8", newline="\n")
+            run_settings("no trailer in the charter", "--check", unread)
+            settings.write_text('{"attribution": "off"}', encoding="utf-8", newline="\n")
+            run_settings("attribution is a string", "--write", lambda rc, o, e: rc == 2 and "attribution is an object" in e)
         elif name == "limit-hook-admits-eight":
-            repo, kit, hook = build_limit_repo(t / "r", LIMIT_POLICY.format(n=8), "FANOUT_CAP=8\n")
+            repo, kit, hook = build_limit_repo(t / "r", LIMIT_POLICY.format(n=8) + LIMIT_AUTHOR, "FANOUT_CAP=8\n")
             checks.append(check_get("at 8", repo, ["--write"], lambda rc, o, e: rc == 0, kit=kit, verb="settings"))
             spawn = write_handoff_fixture(repo)
             # TOOL-dBoundRoles-25 S3: a declared harness is admitted only at its landed blob, and local main is
@@ -5298,7 +5602,9 @@ def run_limit_case(name):
             write_settings(repo, render_limit_env(2))
             run_fixture_git(repo, "branch", "-m", "master")
             call = render_workflow(repo, "const r = await agent('one')\n")
-            unread = lambda *needles: lambda rc, err: has(*needles)(rc, err) and "settings --write" not in err  # noqa: E731
+            # The refused-read text names the settings remedy once, to say it does not clear this.
+            unread = lambda *needles: lambda rc, err: has("`policy.py settings --write` does not clear it", *needles)(  # noqa: E731
+                rc, err) and err.count("settings --write") == 1
             checks += [
                 check_hook_call("no remote, on master", "a Workflow call", hook, call, unread(
                     "rule 7", "the landed agent limit cannot be read", "refs/heads/main names no commit",
@@ -5384,13 +5690,13 @@ def run_limit_case(name):
                            f"left beside it: {left or 'nothing'}"))
             checks += [check_hook_call("GOV_SETTINGS_JSON at 2", "a Workflow call", hook, call, admits, env=env),
                        check_hook_call("GOV_SETTINGS_JSON unset", "a Workflow call", hook, call,
-                                       has("/".join(SETTINGS_FILE), "is absent"))]
+                                       has("/".join(SETTINGS_FILE) + ": env.", " = absent"))]
             # TOOL-dGroundRules-61 S4: the project file planted at 2, so a pick of one value by precedence,
             # the declared file ranked lowest, would take the project's 2 and admit; every layer is bounded.
             write_settings(repo, render_limit_env(2))
             Path(named).write_text(json.dumps({"env": render_limit_env(3)}) + "\n", encoding="utf-8", newline="\n")
             checks.append(check_hook_call("GOV_SETTINGS_JSON at 3", "a Workflow call", hook, call,
-                                          has(named, "above runtime.agents-in-flight 2"), env=env))
+                                          has(named, render_limit_seen("Workflow", 2)), env=env))
         elif name in ("limit-settings-elsewhere-project-over", "limit-settings-declared-absent"):
             # TOOL-dGroundRules-61 S1-S3: a declared file outside the checkout never hides the project's
             # layer, and a declaration that names no file refuses rather than reading as a layer setting nothing.
@@ -5407,7 +5713,7 @@ def run_limit_case(name):
                                               admits, env=env))
                 write_settings(repo, {var: "3"})
                 checks.append(check_hook_call(f"declared at 2, project {var} at 3", "a Workflow call", hook, call,
-                                              has("/".join(SETTINGS_FILE), var, "above runtime.agents-in-flight 2"), env=env))
+                                              has("/".join(SETTINGS_FILE), var, render_limit_seen("Workflow", 2)), env=env))
             else:
                 write_settings(repo, render_limit_env(2))
                 checks.append(check_hook_call("GOV_SETTINGS_JSON names no file, project at 2", "a Workflow call", hook,
@@ -5454,7 +5760,7 @@ def run_limit_case(name):
                 "module.exports = { PolicyRefusal, readPolicy() { throw new TypeError('a planted throw') } }\n",
                 encoding="utf-8", newline="\n")
             checks.append(check_hook_call(name, "an Agent call", hook, render_spawn(repo, "u-throw"),
-                                          has("rule 7", "reading the landed limit", "a planted throw")))
+                                          has("rule 7", "/policy-mirror.js\na planted throw\n")))
         elif name == "limit-fresh-target-spawn":
             # TOOL-dGroundRules-21 S37: --scaffold renders the settings wherever HEAD resolves, so an adopter
             # spawns on install day without running the render by hand.
@@ -5475,7 +5781,7 @@ def run_limit_case(name):
 
 
 LIMIT_CASES = ("limit-conf-lowers", "limit-conf-no-raise", "limit-conf-malformed", "limit-conf-mirror",
-               "limit-conf-last-valid", "limit-settings-render",
+               "limit-conf-last-valid", "limit-settings-render", "limit-settings-trailer",
                "limit-hook-admits-eight", "limit-hook-six-spawns", "limit-hook-rules-kept", "limit-hook-env-cap",
                "limit-hook-settings-over", "limit-hook-landed-unread", "limit-hook-local-over", "limit-hook-writer-split",
                "limit-settings-elsewhere", "limit-hook-settings-malformed", "limit-hook-reader-throws",
@@ -5542,6 +5848,12 @@ def read_source_limits():
 def write_case_file(root, rel, text):
     Path(root, rel).parent.mkdir(parents=True, exist_ok=True)
     Path(root, rel).write_bytes(text if isinstance(text, bytes) else text.encode("utf-8"))
+
+
+def derive_tree_files(*stems):
+    """`read_tree_modules` of `stems` as a plant's `files`: the memory-tree modules an enforcer's copy
+    finds beside its own kit (TOOL-dSteadyHold-9)."""
+    return {posixpath.join(budgets.derive_tool_root(), "memory-tree", n): b for n, b in read_tree_modules(*stems).items()}
 
 
 def build_cap_repo(t, files, mode, extra="", copies=(), post=None):
@@ -5671,15 +5983,20 @@ def derive_readme_slot_plant(cap):
 
 
 def derive_role_body_plant(cap):
-    """The roles kit and the policy kit copied in, and one role body 5000 bytes longer, past every
-    slot's ceiling."""
+    """The roles kit, the policy kit and what the role checker reads of the hooks, loop and memory-tree
+    kits copied in, and one role body 5000 bytes longer, past every slot's ceiling."""
     rel = derive_enforcer_rel(cap)
     roles = posixpath.dirname(rel)
     agent = sorted((derive_source_top() / roles / "agents").glob("*.agent.md"))[0]
     text = agent.read_text(encoding="utf-8").replace("\r\n", "\n") + "\n" + "x" * 5000 + "\n"
+    # the roles' never entries name this hook, and the checker's R13 looks for it under the tool root
+    hook = posixpath.join(budgets.derive_tool_root(), "hooks", "scratch-guard.js")
     return {"files": {".memory-tree.conf": ROLES_CONF, "AGENTS.md": (derive_source_top() / "AGENTS.md").read_bytes(),
-                      f"{roles}/agents/{agent.name}": text},
-            "copies": (roles, budgets.derive_kit_rel().rstrip("/")), "argv": [sys.executable, rel],
+                      f"{roles}/agents/{agent.name}": text, hook: (derive_source_top() / hook).read_bytes(),
+                      **derive_tree_files("id_grammar")},
+            # the loop kit places the workflows, which the checker's R6 asks of it
+            "copies": (roles, posixpath.join(budgets.derive_tool_root(), "loop"), budgets.derive_kit_rel().rstrip("/")),
+            "argv": [sys.executable, rel],
             "warn": "BUDGET WARN — role-body ·", "refuse": "-byte ceiling (budgets.enforce is refuse)"}
 
 
@@ -5695,7 +6012,7 @@ def derive_render_plant(cap, template):
     carried = {f"{eng}/{m}": (derive_source_top() / eng / m).read_bytes()
                for m in ("instruction_units.py", "load_sets.py", "policy_value.py")}
     carried[codex] = (derive_source_top() / codex).read_bytes()
-    return {"files": {**carried, rel: (derive_source_top() / rel).read_bytes(), f"{eng}/playbook.kit.toml": "",
+    return {"files": {**carried, **derive_tree_files("design_lib"), rel: (derive_source_top() / rel).read_bytes(), f"{eng}/playbook.kit.toml": "",
                       f"{eng}/registry.toml": '[[entry]]\nid = "lexicon"\n',
                       ".governance/deploy.toml": 'kits = ["lexicon"]\n',
                       f"{eng}/coding-governance-agents.template.md": template},
@@ -5719,7 +6036,7 @@ def derive_roster_line_plant(cap):
     agent = sorted((derive_source_top() / roles / "agents").glob("*.agent.md"))[0]
     text = re.sub(r"^(description: .*)\.$", lambda m: m[1] + "x" * v + ".",
                   agent.read_text(encoding="utf-8").replace("\r\n", "\n"), count=1, flags=re.M)
-    return {"files": {".memory-tree.conf": ROLES_CONF, f"{roles}/agents/{agent.name}": text},
+    return {"files": {".memory-tree.conf": ROLES_CONF, f"{roles}/agents/{agent.name}": text, **derive_tree_files("id_grammar")},
             "copies": (roles, budgets.derive_kit_rel().rstrip("/")), "argv": [sys.executable, rel, "roster"],
             "warn": f"BUDGET WARN — roster-line · {agent.name[:-len('.agent.md')]}",
             "refuse": "(budgets.enforce is refuse)"}
@@ -5778,13 +6095,12 @@ def derive_universal_plant(cap):
 
 
 def derive_recall_export_plant(cap):
-    """The recall kit and the policy kit copied in, so the kit's repository is the case's, and a query
-    log of one query a day, long enough that its export passes the cap. The memory-tree kit's
-    `id_grammar.py` is planted beside them, the one file the recall kit's sibling lookup needs
-    (TOOL-aClearedLedger-7 S2): the whole kit copied would owe the leg's guard every file of it."""
+    """The recall kit, the playbook kit whose tag index it reads and the policy kit copied in, so the
+    kit's repository is the case's, and a query log of one query a day, long enough that its export
+    passes the cap. The memory-tree modules `tree_lib.py` reaches are planted beside them,
+    `id_grammar.py` among them, the files the recall kit's sibling lookup needs (TOOL-aClearedLedger-7 S2)."""
     rel = derive_enforcer_rel(cap)
     v = read_source_number(rel, "EXPORT_CAP")
-    grammar = posixpath.join(budgets.derive_tool_root(), "memory-tree", "id_grammar.py")
 
     def write_query_log(t):
         log = Path(run_fixture_git(t, "rev-parse", "--path-format=absolute", "--git-common-dir"), "recall", "queries.jsonl")
@@ -5792,10 +6108,10 @@ def derive_recall_export_plant(cap):
         log.write_text("".join(json.dumps({"qid": i + 1, "type": "query", "at": f"{2000 + i // 336:04d}-{i % 336 // 28 + 1:02d}-"
                                            f"{i % 28 + 1:02d}T00:00:00Z", "n_hits": 1, "results": []}) + "\n"
                                for i in range(v // 25)), encoding="utf-8", newline="\n")
-    return {"files": {".memory-tree.conf": HYGIENE_CONF, "memory/README.md": "# r\n",
-                      grammar: (derive_source_top() / grammar).read_bytes().replace(b"\r\n", b"\n")},
+    return {"files": {".memory-tree.conf": HYGIENE_CONF, "memory/README.md": "# r\n", **derive_tree_files("tree_lib")},
             "post": write_query_log,
-            "copies": (posixpath.dirname(rel), budgets.derive_kit_rel().rstrip("/")),
+            "copies": (posixpath.dirname(rel), posixpath.join(budgets.derive_tool_root(), "playbook"),
+                       budgets.derive_kit_rel().rstrip("/")),
             "argv": [sys.executable, rel, "--export", "--tag", "z"],
             "warn": "BUDGET WARN — recall-export", "refuse": "over the"}
 
@@ -5842,7 +6158,7 @@ def derive_outside_probe_plant(cap):
         return {"files": {".memory-tree.conf": 'MEMORY_ROOT=memory\nROUTED_PATHS="tools/"\n'}, "post": write_card,
                 "argv": ["node", src], "env": {"CLAUDE_PROJECT_DIR": None},
                 "stdin": json.dumps({"hook_event_name": "SubagentStart", "session_id": "case", "cwd": "{repo}"}),
-                "warn": f"capped at {v} characters"}
+                "warn": f"/orientation/case.md\\n{v}"}  # the closing text's last two slots, the card and the cap, in JSON
     mod = Path(rel).stem
     return {"files": {}, "argv": [sys.executable, "-B", "-c", f"import sys; sys.path.insert(0, {posixpath.dirname(src)!r}); "
                                   f"import {mod}; print({mod}.{key})"], "warn": str(v)}
@@ -5851,7 +6167,7 @@ def derive_outside_probe_plant(cap):
 def derive_orient_calls_plant(cap):
     """The enforcer's kit and the policy kit copied in, so the copy finds `policy.py` and `budgets.py` beside
     it and the census it reads holds the row, and one planted projects dir: a main transcript running the
-    driver's preflight for `fx`, then more tool calls than `budgets.orient-calls`, then one `Edit`
+    driver's preflight for `fxRun`, then more tool calls than `budgets.orient-calls`, then one `Edit`
     (KICK-dKeptSession-9 S10). The cap's value is the plant's `extra`; `orient.budget = "owner-ceiling"`
     is its `post`, appended and committed, because `derive_zero_plant` replaces `extra` whole and keeps
     `post`, so the zero mode reads the cap too. The window variable is set, so no context read scans
@@ -5868,7 +6184,7 @@ def derive_orient_calls_plant(cap):
                                          "cache_creation_input_tokens": 0}}})
     lines = [json.dumps({"type": "user", "uuid": "o-u0", "timestamp": "2026-01-01T00:00:00.000Z",
                          "message": {"role": "user", "content": "go"}}),
-             render_turn(1, "Bash", {"command": "bash unattended.sh --preflight fx"})]
+             render_turn(1, "Bash", {"command": "bash unattended.sh --preflight fxRun"})]
     lines += [render_turn(i, "Read", {"file_path": "notes.txt"}) for i in range(2, v + 2)]
     lines.append(render_turn(v + 2, "Edit", {"file_path": "notes.txt", "old_string": "a", "new_string": "b"}))
 
@@ -5878,7 +6194,7 @@ def derive_orient_calls_plant(cap):
     return {"files": {f"projects/case/{sid}.jsonl": "\n".join(lines) + "\n"}, "extra": f'"{cap.name}" = {v}\n',
             "post": write_owner_ceiling, "copies": (posixpath.dirname(rel), budgets.derive_kit_rel().rstrip("/")),
             "env": {"CLAUDE_CODE_MAX_CONTEXT_TOKENS": "200000"},
-            "argv": [sys.executable, rel, "extract", "--orient", "projects", "--slug", "fx"],
+            "argv": [sys.executable, rel, "extract", "--orient", "projects", "--slug", "fxRun"],
             "warn": f"BUDGET WARN — {cap.name}", "refuse": "budgets.enforce is refuse"}
 
 
@@ -7628,9 +7944,9 @@ CORE_FLOW_POINT ="point.flow.release"  # the release slot `build.closes = after-
 
 
 def build_core_only_repo(t):
-    """A repository at `t` holding this kit's files, the loop kit whole and the playbook kit's
-    `layers.toml` at their own paths under the tool root, committed on main, the register copy's core
-    rows declaring no CORE_FLOW_POINT. -> (repo, kit copy)."""
+    """A repository at `t` holding this kit's files, the loop kit whole, the memory-tree modules its
+    guard's slug grammar reaches and the playbook kit's `layers.toml` at their own paths under the tool
+    root, committed on main, the register copy's core rows declaring no CORE_FLOW_POINT. -> (repo, kit copy)."""
     repo = t / "core"
     prefix = (policy.run_git(KIT, "rev-parse", "--show-prefix") or "").strip()  # derived, never spelled
     kit = repo / prefix if prefix else repo
@@ -7640,6 +7956,8 @@ def build_core_only_repo(t):
             (kit / p.name).write_bytes(p.read_bytes())
     loop = policy.resolve_kit_dir("loop", "guard.py", KIT)
     shutil.copytree(loop, kit.parent / loop.name, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    for rel, body in derive_tree_files("id_grammar").items():
+        write_case_file(repo, rel, body)
     layers = policy.resolve_kit_dir("playbook", "layers.toml", loop) / "layers.toml"
     register = kit.parent / layers.parent.name / layers.name
     register.parent.mkdir()
@@ -7730,7 +8048,8 @@ def run_purposes_case(name):
     findings, one per row, and leave the `[[key]]` rows and each `[[key]]` arm's verdict as they were.
     `purposes-map-purpose`: `memory.map-purpose = "refuse"` committed at the landed revision prints
     the stand-in line naming `refuse` with the unplanted verdict; with no landed revision the NOTE
-    line prints, the verdict the same again."""
+    line prints, the verdict the same again. Every case runs inside `read_import_state`'s hold, since
+    the copy's ledger factory is imported here."""
     rows, checks = policy.load_catalogue(KIT), []
 
     def run_arm_quietly(repo, kit, arm=ARM["arm_purposes"]):
@@ -7741,6 +8060,7 @@ def run_purposes_case(name):
         return verdict, findings, held.getvalue().replace("\r", "").split("\n")
 
     t = repo = None
+    state = read_import_state()
     try:
         if name in ("purposes-new", "purposes-listed", "purposes-drain"):
             t = Path(tempfile.mkdtemp(prefix="pol-"))
@@ -7846,6 +8166,7 @@ def run_purposes_case(name):
     except subprocess.CalledProcessError as exc:
         checks.append((name, "the fixture's git", False, f"git exited {exc.returncode}: {(exc.stderr or '').strip()}"))
     finally:
+        state.close()
         for root in (t, repo):
             if root is not None:
                 remove_repo(root)
@@ -7860,8 +8181,10 @@ def run_lists_population(name):
     the base reds `added to a shrink-only list above the base`; a derived name the list lacks reds
     `SHRINK_WHY`; the drain over the planted home removes that row alone, leaving the home as seeded;
     an unregistered population, the two-field `legacy-homes`, the append-only `landed-steps` and a
-    derived row with no count each exit 2 naming what they refuse, writing nothing."""
+    derived row with no count each exit 2 naming what they refuse, writing nothing. It runs inside
+    `read_import_state`'s hold, since the copy's ledger factory is imported here."""
     checks, t = [], Path(tempfile.mkdtemp(prefix="pol-"))
+    held = read_import_state()
     pop = policy.UNPURPOSED_POPULATION
     try:
         kit = build_legacy_repo(t, LEGACY_GATE, True, also=(pop,))
@@ -7913,6 +8236,7 @@ def run_lists_population(name):
     except (subprocess.CalledProcessError, RuntimeError) as exc:
         checks.append((name, "the fixture", False, f"{type(exc).__name__}: {exc}"))
     finally:
+        held.close()
         remove_repo(t)
     return print_checks(name, checks)
 
@@ -7969,12 +8293,14 @@ CASES = [
     ("legacy-homes", None, run_legacy_homes),  # an outcome case: one planted repository per case
     ("legacy-homes-main-dropped", None, run_legacy_main_dropped),  # the base is the merge-base, not the tip
     ("legacy-homes-present", None, run_legacy_present),  # gov's registry registers the list at its home, and no kit holds it
+    ("settings-after-charter", None, run_settings_stage),  # the settings render's stage against the charter's
     ("reader-coverage", None, run_reader_coverage),  # an outcome case: one planted repository per case
     ("reader-coverage-relocated", None, run_reader_relocated),  # the kits at a tool root unlike gov's
     ("reader-coverage-declared", None, run_reader_declared),  # a key read only outside the scan, declared in the list
     ("reader-quoted-pattern", None, run_reader_quoted),  # a pattern key read through a quoted segment
     ("reader-coverage-carried", None, run_reader_carried),  # a build run landed with a unit carried forward
     ("reader-coverage-deferred", None, run_reader_deferred),  # a key every carrying spec of its owner defers
+    ("reader-coverage-added", None, run_reader_added),  # a key the branch adds before its owner has landed
     ("reader-join", None, run_reader_join),  # an outcome case: the unnamed-keys list over the case's own design
     ("reader-join-blank", None, run_reader_join),  # arm_reader_join over a conf leaving every DESIGN_* key blank
     *((c, None, run_limit_case) for c in LIMIT_CASES),  # outcome cases: the agent limit, one repository each

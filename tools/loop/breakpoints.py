@@ -563,7 +563,7 @@ def run_breakpoint_plant(case):
         if case in ("values", "ratification", "stage", "confs-disagree", "attendance-values", "attendance-missing"):
             write_transition_plant(top, "default")
         attended = "breakpoint: owner gate · %s %s · owner · attendance · held"
-        announced = "%s: attendance · %%s · adds %%s · ask-live: stand-in dFurnishedOrders" % SAY
+        announced = "%s: attendance · %%s · adds %%s" % SAY
         if case == "values":   # AC1, AC7
             three = [plan, gate % ("at", "item.design.exit"), closing, gate % ("before", "item.deploy.mandate")]
             every = three[:3] + [gate % ("at", "item.build.exit"), gate % ("at", "item.test.exit"), three[3],

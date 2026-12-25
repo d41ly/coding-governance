@@ -660,6 +660,10 @@ def build_git_env() -> dict:
 #: hook, but a caller's own environment can carry one, and `GIT_LITERAL_PATHSPECS` turns every
 #: `:(glob)` pathspec this kit reads into a literal name that matches nothing: the log answers empty,
 #: exit 0, and a join over it reports green over a population it never read (TOOL-dTrueNorth-23).
+#:
+#: `GIT_INDEX_FILE` leaves the list only where `GOV_HOOK_INDEX`, which `.githooks/pre-commit` sets to the
+#: index git handed it, names that same path, so the kit grades and renders what the commit holds
+#: (TOOL-aSingleRefusal-3).
 GIT_ENV_LEAKS = (
     "GIT_DIR",
     "GIT_WORK_TREE",
@@ -674,6 +678,8 @@ GIT_ENV_LEAKS = (
     "GIT_NOGLOB_PATHSPECS",
     "GIT_ICASE_PATHSPECS",
 )
+if os.environ.get("GIT_INDEX_FILE") and os.environ.get("GOV_HOOK_INDEX") == os.environ["GIT_INDEX_FILE"]:
+    GIT_ENV_LEAKS = tuple(name for name in GIT_ENV_LEAKS if name != "GIT_INDEX_FILE")
 
 
 def read_git_output(root, argv, stdin=None) -> bytes:

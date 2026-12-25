@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-3 — a return's harness notices persisted with it, as runlog `notice` events and on the agent ledger's returned line, by `notices.record`
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 7 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-5 · 2026-12-22 · node d · Tier-2 · base 2193e25d · streams tooling · order 7 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0194@48cbc488 whole
 **Carries:** node:policy-key.notices.record
@@ -13,10 +13,25 @@
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-build-TOOL-dFurnishedOrders-3-deviation-31.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-3-deviation-31.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-3-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-3-1-acceptance-ledger.md) | journal | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-3-deviation-691.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-3-deviation-691.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-3-deviation-692.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-3-deviation-692.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-3-deviation-693.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-3-deviation-693.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-3-deviation-694.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-3-deviation-694.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-3-deviation-695.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-3-deviation-695.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-3-red-fix-11.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-3-red-fix-11.md) | red-fix | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-3-widen-10.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-3-widen-10.md) | widen | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-1-runlog-f4d57a71.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-1-runlog-f4d57a71.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 TOOL-dFurnishedOrders-63 TOOL-dFurnishedOrders-72 TOOL-dFurnishedOrders-73 |
+| [2026-12-24-build-TOOL-dFurnishedOrders-3-deviation-890.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-3-deviation-890.md) | deviation | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-3-deviation-938.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-3-deviation-938.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-58 |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-3-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-3-1-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-3-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-3-2-spec-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-3-fold.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-3-fold.md) | research | — |
 | [2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md](../reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-16 |
+| [2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md) | diff-review | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 TOOL-dFurnishedOrders-63 |
 
 <!-- /gen:spec-records -->
 
@@ -40,8 +55,9 @@ notices of each agent's return written on its `returned` line in the agent ledge
   `security`, its labels the pattern names; any other `[harness: ` bracket opening a result is class
   `other`, with no label. `derive_mcp_notices(attachment, value)` reads a `deferred_tools_delta`
   attachment: each `failedMcpServers` entry is class `failure`, labelled `<name>:<errorCode>`; each
-  `needsAuthMcpServers` entry is class `other`, labelled `<name>`. Every label passes `LABEL_RE`
-  (`extract.py:63`) or is left out. Observed by AC1 and AC2.
+  `needsAuthMcpServers` entry is class `other`, labelled `<name>`. Every label passes `LABEL_RE` and
+  the redaction table, through the extractor's own `_derive_label`, or is left out. Observed by AC1
+  and AC2.
 - **S2** — The key decides, inside the recognizer. Both functions return nothing under `none`, the
   `security` and `failure` pairs under `security-and-failures`, and every pair under `all`.
   `read_notices_value(repo)` in `extract.py` reads `notices.record` by running the policy kit's
@@ -57,22 +73,26 @@ notices of each agent's return written on its `returned` line in the agent ledge
   `{"t", "kind": "notice", "src", "class", "labels", "call"}`, `call` the number of the tool call the
   notice rode on, else `null`. `extract_session` (`:843`) takes `notices=<value>`, which
   `runlog.py extract` (`tools/runlog/runlog.py:271`) reads once by S2, so the stored session holds
-  exactly what the key admits. A pair repeated within one source is kept once. Observed by AC4.
+  exactly what the key admits. `build_notice_rows` keeps a pair once per transcript file and agent
+  call: two agents whose returns matched the same patterns are two events, and the queued, attached and
+  delivered copies of one notification are one. Observed by AC4.
 - **S4** — Persisted with the return (shared interface J9). A by-file load is an in-process import,
   which a kit may not make of a sibling kit (TOOL-dGroundRules-1 §4, PLAY-dOrderedCharter-7 §4), so the
   roles kit reaches S1 through runlog's verb `python <runlog kit>/runlog.py notices --transcript <path>
   --json`, minted here as TOOL-dFurnishedOrders-16 S2 mints `turns`. Run in the repository, it reads
   the key once by S2 and prints one JSON object per notice the transcript holds, `{"call", "class",
   "labels"}`, `call` the tool-use id of the `Agent` call whose notification `<result>` or tool result
-  lead carried it, else `null`. `print_agent_lines` (`tools/roles/handoff.py:808`) has it run as a
-  subprocess found by `resolve_kit_dir("runlog", "runlog.py", KIT_DIR)`, under a 30-second bound:
-  `load_session_calls` (`:576`) runs it over the session file and returns, beside its three values,
-  the notices of each `Agent` call by that id; `load_agent_transcript` (`:626`) runs it over the
-  agent's own transcript and gains the key `notices`, its `deferred_tools_delta` attachments' pairs.
+  lead carried it, else `null`. `load_notices` (`tools/roles/handoff.py`) runs it as a subprocess
+  found by `resolve_kit_dir("runlog", "runlog.py", KIT_DIR)`, under a 30-second bound, and
+  `print_agent_lines` alone calls it: over the session file, for the notices of each `Agent` call by
+  that id, and over each returned agent's own transcript, for its `deferred_tools_delta` attachments'
+  pairs. `load_agent_transcript`'s return carries the key `notices` as `None`, which `print_agent_lines`
+  fills, and `load_session_calls` is unchanged, so no other caller of the two readers starts a process.
   Each agent's notices are held as `(class, labels)` pairs, and its `returned` line's `<outcome>`
   gains `render_notice_suffix`'s text, ` + notice <class> <label>,<label>` once per class present.
   With no runlog kit resolved, or a verb exit other than 0, no suffix is written and one
-  `handoff: note — notices unread: <why>` line says so. Observed by AC5 and AC6.
+  `handoff: note — notices unread: <why>` line says so; after a first unread transcript no later one
+  is read. Observed by AC5 and AC6.
 - **S5** — The docs. `tools/runlog/README.md`'s extractor section names the `notice` kind, its
   three classes and the key; `tools/roles/README.md`'s agents section and `help/roles.md`'s
   `returned` bullet (`help/roles.md:81-83`) name the suffix. NOT OBSERVED by a criterion: prose,
@@ -139,12 +159,12 @@ key. Neither reads `.governance/policy.toml` itself.
 
 | Minted | Kind | Lexicon cell |
 |---|---|---|
-| `derive_notices`, `derive_mcp_notices`, `read_notices_value` | functions, `extract.py` | `py.function`, OK |
-| `render_notice_suffix` | function, `handoff.py` | `py.function`, OK |
+| `derive_notices`, `derive_mcp_notices`, `build_notice_rows`, `read_notices_value` | functions, `extract.py` | `py.function`, OK |
+| `load_notices`, `render_notice_suffix` | functions, `handoff.py` | `py.function`, OK |
 | `notices` | verb, `runlog.py` | no verb cell is declared |
 | `notice` | member of `KINDS` | none |
 | `security`, `failure`, `other` | notice classes | none |
-| the key `notices` of `load_agent_transcript`'s return | dict key | none |
+| the key `notices` of `load_agent_transcript`'s return, `None` until `print_agent_lines` fills it | dict key | none |
 
 ### Migration
 
@@ -154,20 +174,19 @@ before it carries no suffix and is never rewritten. Under the default `none` not
 ### Rollout
 
 Live at landing, dark by default: `notices.record` defaults to `none`, so a repository records
-notices only when its owner sets the key. `KIT_RUNLOG_VERSION` (`tools/runlog/runlog_lib.py:27`)
-and `KIT_ROLES_VERSION` move for the kit epoch leg. The inline `resolve_kit_dir` copy lands in
-`runlog_lib.py`, byte-identical to the canonical one.
+notices only when its owner sets the key. The unit moves neither `KIT_RUNLOG_VERSION` nor
+`KIT_ROLES_VERSION`: the kit epoch leg's finding on the two kits is the lander's to clear. It adds no
+inline `resolve_kit_dir` copy: one stood already in `runlog_lib.py` and in `extract.py`, and
+`read_notices_value` runs the policy reader through the extractor's own `run_kit_verb`.
 
 ### Files touched (estimate)
 
 - `tools/runlog/extract.py`
-- `tools/runlog/runlog_lib.py`
 - `tools/runlog/runlog.py`
 - `tools/runlog/selftest.py`
 - `tools/runlog/fixtures/transcripts.json`
 - `tools/runlog/README.md`
 - `tools/roles/handoff.py`
-- `tools/roles/roles_lib.py`
 - `tools/roles/adopt-roles.test.sh`
 - `tools/roles/README.md`
 - `help/roles.md`
@@ -183,10 +202,11 @@ and `KIT_ROLES_VERSION` move for the kit epoch leg. The inline `resolve_kit_dir`
 
 - security — the recorded event is itself the security gain. A subagent whose own output opens with
   the bracket when the guard did not match is recorded as a security notice: a false record, never a
-  suppressed one. Labels are `LABEL_RE` tokens; no output text, error string or URL is kept.
+  suppressed one. Labels are `LABEL_RE` tokens the redaction table finds nothing in; no output text,
+  error string or URL is kept.
 - perf / scale — one regex on a result's first 200 bytes, already read (`_read_result_text`,
-  `:619`), and one dict read per attachment; under `agents`, one bounded runlog subprocess per
-  transcript read.
+  `:619`), and one dict read per attachment; under `agents` alone, one bounded runlog subprocess per
+  transcript read, and none after the first unread one.
 - error / empty / loading states — no policy kit answers `none` with a note; no runlog kit, or a
   failed verb, writes no suffix with a note; a malformed attachment is skipped and counted in `coverage`.
 - observability — the `notice` events and the ledger suffix are the observation.
@@ -273,14 +293,16 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC5 AC6 · an agents run over
   `memory/builds/dFurnishedOrders/build/2026-10-28-build-TOOL-dFurnishedOrders-1-parents-crosscheck.md`,
   rows 11 and 12.
 - rev-4 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test` and `unattended-build self-test`, whose guards `tools/roles/handoff.py` in Files touched trips, as the spec-token checker named them at 7c685cecc; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief.
+- rev-5 · 2026-12-22 · §2 S1 S3 S4, §4 Inventory, Rollout and Files touched, §5, §10 · folds five deviation records of the built unit: `2026-12-22-build-TOOL-dFurnishedOrders-3-deviation-691` (no kit version line moves, and neither library is touched), `2026-12-22-build-TOOL-dFurnishedOrders-3-deviation-692` (the resolver copy stood already, and the policy reader runs through `run_kit_verb`), `2026-12-22-build-TOOL-dFurnishedOrders-3-deviation-693` (`print_agent_lines` alone runs the verb, through `load_notices`), `2026-12-22-build-TOOL-dFurnishedOrders-3-deviation-694` (a pair is kept once per transcript file and agent call) and `2026-12-22-build-TOOL-dFurnishedOrders-3-deviation-695` (a label passes the redaction table too).
 
 ## 10. Reuse audit
 
 The seams extended are runlog's transcript scanner, `_scan_user` and `_scan_record`
 (`tools/runlog/extract.py:678`, `:718`), with its closed `KINDS` list (`:46-47`) and its
-`_read_result_text` lead (`:619`); and the agent ledger's reader and writer, `load_session_calls`,
-`load_agent_transcript` and `print_agent_lines` (`tools/roles/handoff.py:576`, `:626`, `:808`),
-whose `NOTIFICATION_RE` (`:125`) already finds the notification block the notice rides in; and
+`_read_result_text` lead (`:619`), its label function `_derive_label` and its sibling-verb runner
+`run_kit_verb`; and the agent ledger's reader and writer, `load_agent_transcript` and
+`print_agent_lines` (`tools/roles/handoff.py@87614dda:626`, `:808`), beside `load_session_calls` (`:576`),
+unchanged, whose `NOTIFICATION_RE` (`:125`) already finds the notification block the notice rides in; and
 runlog's verb table (`tools/runlog/runlog.py:497-564`), which takes S4's `notices` as it takes
 `turns`. `python
 tools/codebase-map/reuse_lookup.py "persist harness notices from an agent's return such as injection

@@ -139,6 +139,6 @@ Unordered: `TOOL-dUnstuckLanding-25`, `TOOL-dUnstuckLanding-27`.
 | reviews | `2026-10-04-review-TOOL-dUnstuckLanding-27-implementation-diff-round2.md` (CLEAN WITH FIXES), `2026-10-04-review-TOOL-dUnstuckLanding-13-implementation-diff-round1.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
 | research | `2026-10-04-build-TOOL-dUnstuckLanding-2-design.md`, `2026-10-04-build-TOOL-dUnstuckLanding-1-census.md` |
 | logs | `2026-10-04-build-TOOL-dUnstuckLanding-27-1-acceptance-ledger.md`, `2026-10-04-build-TOOL-dUnstuckLanding-25-1-acceptance-ledger.md` and 12 more under build/ |
-| open asks | `BACKLOG.md`, 2 open |
+| open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/dUnstuckLanding/card` |
 <!-- /gen:build-routes -->

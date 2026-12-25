@@ -738,8 +738,28 @@ export GOV_DEFAULT_BRANCH=main
 # without these two lines each fixture record carries the real session's id and names a live
 # process, differently on every box (memory/gotchas/fixture-inherits-ambient-machine-state.md). The
 # pid is above anything a Linux box hands out and past any Windows box on this fleet.
-export CLAUDE_CODE_SESSION_ID=fixture-session
+export CLAUDE_CODE_SESSION_ID=00000000-0000-4000-8000-000000000016
 export CLAUDE_PID=999999999
+# THE ORIENTATION CARD of that session, routing tRun, so a dispatch over it appends no route, starts no path
+# resolver and prints no card line (TOOL-aPunctualDriver-2). Ignored, so it dirties no tree and `git clean` keeps it.
+write_fixture_card() { # route line... -> the fixture session's card file, a kicked-off one, holding those lines
+  mkdir -p .claude
+  printf '%s\n' "orientation — fixture-session" "card-owner — fixture-session · absent" "" "$@" \
+    "READY — fixture · base 0123abcd" > .claude/orientation-card.md
+}
+printf '/.claude/orientation-card.md\n' >> .git/info/exclude
+write_fixture_card "## route" "- build: tRun" "- unit: ARCH-tRun-1 · spec memory/builds/tRun/spec/u1.md"
+# THE AWAY SESSION (TOOL-dFurnishedOrders-16). The `owner-question` door reads who opened this session's newest turn,
+# and a transcript it cannot find attends, so every `--park --pick` below would be refused. The id is a UUID, the one
+# shape the run-log kit reads a session by, and its transcript holds one keepalive fire. Its project folder is no
+# worktree's encoding, so no arm of `--liveness` reads it.
+AWAY_CFG="$ORIGIN_DIR/cfg-away"; mkdir -p "$AWAY_CFG/projects/away"
+write_away_transcript() { # the newest turn's prompt: `wake`, the cron job's own, is a keepalive fire, and any other the owner's
+  printf '%s\n' '{"type":"assistant","uuid":"a1","timestamp":"2026-01-01T00:00:00.000Z","message":{"id":"m1","role":"assistant","content":[{"type":"tool_use","id":"t1","name":"CronCreate","input":{"cron":"*/5 * * * *","prompt":"wake"}}]}}' \
+    "{\"type\":\"user\",\"uuid\":\"u1\",\"timestamp\":\"2026-01-01T00:05:00.000Z\",\"message\":{\"role\":\"user\",\"content\":\"$1\"}}" \
+    > "$AWAY_CFG/projects/away/$CLAUDE_CODE_SESSION_ID.jsonl"
+}
+write_away_transcript wake; export CLAUDE_CONFIG_DIR="$AWAY_CFG"
 
 # Back to the pristine unit-branch tree. A HARD reset, not a checkout: several arms COMMIT their
 # fixture (they have to — preflight refuses a dirty tree, so an uncommitted fixture would be
@@ -2571,6 +2591,7 @@ settle | : | --settle tRun
 park | : | --park tRun --item i --reason r --withheld safety
 propose | : | --propose tRun --item i --step s --reason r
 refused | : | --refused tRun --item i --key k --reason r
+repaired | : | --repaired tRun --return x.md
 rescope | : | --rescope tRun --act retire --item ARCH-tRun-1 --reason r
 dispatch | : | --dispatch tRun --pass ARCH-tRun-1 --writes a.sh
 brief | : | --brief tRun --unit ARCH-tRun-1 --path x.md
@@ -2582,6 +2603,8 @@ record-round | : | --record-round tRun --subject s --audited ARCH-tRun-1 --block
 chain-verdict | : | --chain-verdict tRun
 check-commit | printf 'x\\n' > .git/u6-msg | --check-commit .git/u6-msg
 claims | : | --claims
+problems-for | : | --problems-for item.build.unit-pass
+fork-state | : | --fork-state tRun ARCH-tRun-1#F1
 lease | : | --lease acquire build tRun
 beat | : | --beat tRun
 overlaps | : | --overlaps
@@ -4595,7 +4618,7 @@ LIBSH="$(dirname "$SCRIPT")/lib-unattended.sh"
 n=$((n+1)); [ -f "$LIBSH" ] || { echo "FAIL the kit library is not beside the driver, so the three pin arms below would grade a file that does not exist"; st=1; }
 n=$((n+1)); grep -q '^GIT_PIN_REPLACE=core\.useReplaceRefs=false$' "$LIBSH"   || { echo "FAIL the kit library does not bind the replace-refs pin to a constant with the value that suppresses it"; st=1; }
 n=$((n+1)); grep -q '^GIT_PIN_GRAFTADV=advice\.graftFileDeprecated=false$' "$LIBSH"   || { echo "FAIL the kit library does not bind the graft-advice pin to a constant with the value that suppresses it"; st=1; }
-n=$((n+1)); grep -q '^GIT() { git -c "\$GIT_PIN_REPLACE" -c "\$GIT_PIN_GRAFTADV" "\$@"; }$' "$LIBSH"   || { echo "FAIL the kit library defines no GIT() wrapper expanding both pin constants"; st=1; }
+n=$((n+1)); grep -q '^GIT() { git -c "\$GIT_PIN_REPLACE" -c "\$GIT_PIN_GRAFTADV" -c log\.showSignature=false "\$@"; }$' "$LIBSH"   || { echo "FAIL the kit library defines no GIT() wrapper expanding both pin constants and pinning log.showSignature off"; st=1; }
 # TWO, not three: GIT() moved to the kit library, so what remains in the driver is the bounded
 # remote helper's own pair of call sites - which is exactly what this arm is for.
 n=$((n+1)); [ "$(grep -c 'git -c "\$GIT_PIN_REPLACE" -c "\$GIT_PIN_GRAFTADV"' "$SCRIPT")" -ge 2 ]   || { echo "FAIL the bounded remote helper does not expand both pin constants, so a remote observation dereferences unpinned"; st=1; }
@@ -4729,6 +4752,10 @@ run_hostile_verb() { # verb · value
     park)         run --park tRun --item "$2" --reason "a hostile item" --withheld safety ;;
     propose)      run --propose tRun --item "$2" --step F4 --reason "a hostile item" ;;
     refused)      run --refused tRun --item item.build.base --key "item.build.base@ARCH-tRun-1#0123abcd" --reason "$2" ;;
+    repaired)     run --repaired tRun --return "$2" ;;
+    # release-task follows register-task in the matrix, so it releases the name the row before it stored.
+    register-task) run --register-task tRun --task "$2" --heartbeat "$TMP/hostile-task.beat" ;;
+    release-task) run --release-task tRun --task "$2" ;;
     brief)        run --brief tRun --unit ARCH-tRun-1 --path "$2" ;;
     # The counts since TOOL-aEvidencedLens-7: a terminal exit with none is refused before park(), so
     # this row passed by a refusal unrelated to the value (closing review M3, TOOL-aEvidencedLens-21).
@@ -4741,6 +4768,7 @@ run_hostile_verb() { # verb · value
     trigger)      run --trigger tRun --subject "$2" --cause owed ;;
     recommend)    run --recommend tRun --stage "$2" ;;
     fix-pass)     run --fix-pass tRun --unit "$2" --reds 1 ;;
+    problems-for) run --problems-for "$2" ;;
     register)     run --register decision tRun "$2" F1 memory/builds/tRun/README.md ;;
     mail)         run --mail post tRun --to tRun --kind note --subject "$2" memory/builds/tRun/README.md ;;
     card-ref)     run --card-ref write tRun --message "$2" ;;
@@ -4760,7 +4788,7 @@ run_hostile_verb() { # verb · value
   esac
 }
 # check-driver-populations.sh reads this assignment as text, so its opening spelling is a contract.
-_rf_matrix="attest resume park propose refused brief review dispatch record-piece record-set record-round wake trigger recommend fix-pass register mail card-ref request request-draw entry-claim feed lease quiesce rescope close abort hold handoff preflight"
+_rf_matrix="attest resume park propose refused repaired register-task release-task brief review dispatch record-piece record-set record-round wake trigger recommend fix-pass problems-for register mail card-ref request request-draw entry-claim feed lease quiesce rescope close abort hold handoff preflight"
 # THE CARRIAGE RETURN is the third form (closing review round 2 M1): a CR is a line end to the JS
 # hooks, so a verb that stores one has written a key-shaped line gate-guard.js reads. Graded on the
 # BYTE, not a phase count - `grep -c '^phase: '` splits on line feeds only and cannot see it. Carried
@@ -4848,10 +4876,12 @@ done
 # ---- this block, not typed from the spec.
 # ---- A verb the fixture keeps dark, or short of its record, is listed by the check that refuses it
 # ---- first, and a named `hit` after these arms pins that refusal (TOOL-aHoistedArms-5).
-_rf_exempt='brief|check 49: the value is the --path, and a path that is not a file in the tree has nothing to hash
+_rf_exempt='repaired|the value is the --return path, and the roles kit refuses a path it cannot read before a repair is routed
+brief|check 49: the value is the --path, and a path that is not a file in the tree has nothing to hash
 record-round|check 118: the --subject is the round'\''s generation key, held to [A-Za-z0-9-]+ before any byte is written, so no hostile form is a subject
 recommend|check 37: the --stage is held to plan, design, build, test and deploy before any record is written
 fix-pass|check 37: the --unit is held to the driver own unit-id spelling before any row is parked
+problems-for|the item is held to a tag'\''s letters, digits, dots, dashes and underscores before the switch or stdin is read
 register|the RUN_CLAIMS switch: off in this conf, the verb prints register — off before it reads a word
 mail|the RUN_CLAIMS switch: off in this conf, the post prints mail — off before it reads a word
 request|the value is the request file path, and a path that is not a readable file has no content key to derive
@@ -4880,8 +4910,10 @@ done
 bcopen
 hit "$(run_hostile_verb record-round 'yes\nphase: LANDED')" "--subject is outside [A-Za-z0-9-]+"
 # ...and each TOOL-aHoistedArms-5 exemption by the refusal it names, with --card-ref's off line, on the same run.
+hit "$(run_hostile_verb repaired 'yes\nphase: LANDED')" "the roles kit refused the return"
 hit "$(run_hostile_verb recommend 'yes\nphase: LANDED')" "is none of plan, design, build, test and deploy"
 hit "$(run_hostile_verb fix-pass 'yes\nphase: LANDED')" "--fix-pass names a unit that is not id-shaped by the driver's own spelling"
+hit "$(run_hostile_verb problems-for 'yes\nphase: LANDED')" "problems-for not read — the form is --problems-for <item>"
 hit "$(run_hostile_verb register 'yes\nphase: LANDED')" "register — off"
 hit "$(run_hostile_verb mail 'yes\nphase: LANDED')" "mail — off"
 hit "$(run_hostile_verb card-ref 'yes\nphase: LANDED')" "card-ref — off"
@@ -5282,7 +5314,7 @@ out=$(run --landed tRun)
 hit "$out" "no stop after the close exists to check the reap against"
 n=$((n+1)); command -v node >/dev/null 2>&1 || { echo "FAIL AC14 needs node on PATH, as gate-guard.js already does"; st=1; }
 _root7=$(cygpath -m "$PWD" 2>/dev/null || printf '%s' "$PWD")
-_hook7=$(printf '{"hook_event_name":"Stop","session_id":"fixture-session","cwd":"%s","stop_hook_active":false,"session_crons":[{"id":"other-job"}]}' "$_root7" \
+_hook7=$(printf '{"hook_event_name":"Stop","session_id":"00000000-0000-4000-8000-000000000016","cwd":"%s","stop_hook_active":false,"session_crons":[{"id":"other-job"}]}' "$_root7" \
   | node "$RT_HOOKS/stop-guard.js" 2>"$ORIGIN_DIR/s7.hook.err")
 hit "$_hook7" '"decision":"block"'
 hit "$_hook7" "finished and unstamped"
@@ -5306,7 +5338,7 @@ before=$(sum)
 out=$(CLAUDE_CODE_SESSION_ID=some-other-session bash "$SCRIPT" --landed tRun 2>&1); rc=$?
 same "AC15 an unbound session's --landed exits 1" "$rc" "1"
 hit  "$out" "the stop-guard binds by the lease and this session is not the one the record names, so no stop of this session is ever recorded and ending the turn cannot help — run --resume tRun --keepalive-id"
-hit  "$out" "lease session fixture-session, this session some-other-session"
+hit  "$out" "lease session 00000000-0000-4000-8000-000000000016, this session some-other-session"
 miss "$out" "END THE TURN"
 same "AC15 the unbound --landed wrote nothing" "$(sum)" "$before"
 out=$(env -u CLAUDE_CODE_SESSION_ID bash "$SCRIPT" --landed tRun 2>&1)
@@ -8520,6 +8552,11 @@ git add memory/builds/tRun/spec/swift4.md memory/builds/tRun/spec/swift5.md memo
 o=$(run --dispatch tRun --pass ARCH-tRun-5 --writes ${PFX}swift.sh)
 hit "$o" "and an earlier step still holds a unit that is neither terminal nor dispatched: ARCH-tRun-4 (order 1, SPECCED)"
 miss "$o" "--dispatch refuses: the declared spec-token checker reds over the live tree"
+# ---- A SIBLING whose header spells a malformed order is refused by name, through the check its own dispatch
+# ---- makes (TOOL-aPunctualDriver-6). Red with the order gate's loop reading the verb without that check.
+mutate memory/builds/tRun/spec/swift4.md '/^\*\*Status:/ s/ order 1$/ order 1x/'
+hit "$(run --dispatch tRun --pass ARCH-tRun-5 --writes ${PFX}swift.sh)" "would sequence the build on a value nobody wrote: memory/builds/tRun/spec/swift4.md spells ["
+mutate memory/builds/tRun/spec/swift4.md '/^\*\*Status:/ s/ order 1x$/ order 1/'
 sed -i 's|^SPEC_TOKENS_CLI=.*|SPEC_TOKENS_CLI=""|' .unattended.conf
 o=$(run --dispatch tRun --pass ARCH-tRun-4 --writes ${PFX}swift.sh)
 hit "$o" "dispatch declared"
@@ -8676,7 +8713,29 @@ same "check-specs: both units' refusals are reported, not the first alone" "$(gr
 o=$(run --check-specs tCsA); same "check-specs: no unit id exits 1" "$?" 1
 hit "$o" "--check-specs was given no unit id, so it would grade nothing and print what a clean build prints: tCsA"
 same "check-specs: the verb stages nothing, so every fixture spec stays untracked" "$(git ls-files --others --exclude-standard -- 'memory/builds/tCs*/spec/*.md' | grep -c .)" 8
-rm -rf memory/builds/tCsA memory/builds/tCsB memory/builds/tCsC memory/builds/tCsD memory/builds/tCsE memory/builds/tCsG
+# ---- TOOL-aPunctualDriver-6 AC1 - A FORKED AND A DEFERRED SPEC ARE NAMED, AT THE SAME EXIT. Beside a clean spec
+# ---- one spec holds an open fork and one reads DEFERRED: each is named, the clean unit is not, the exit is 0
+# ---- and no clean line stands beside them. The deferred one forked too is named twice, and a unit no spec
+# ---- carries turns the exit to 1 with the others still named. RED-first: the driver at the base printed the
+# ---- clean line over all three.
+write_cs_spec tCsH 1 '' "$cs_s" 'none'
+write_cs_spec tCsH 2 '' "$cs_s" 'none'
+write_cs_spec tCsH 3 '' "$cs_s" 'none'
+cs_h=memory/builds/tCsH/spec/2026-11-14-spec-ARCH-tCsH
+mutate "$cs_h-2.md" '/^## 8\. /,$ s/^none$/- **F1 — which way?** OPEN/'
+mutate "$cs_h-3.md" 's/^\*\*Status:\*\* SPECCED/**Status:** DEFERRED/'
+cs_f="grades FORKED, so --dispatch holds it until each open fork in its section 8 is resolved: "
+cs_d="reads DEFERRED, so --dispatch refuses it until its spec is set back to INPROGRESS: "
+o=$(run --check-specs tCsH ARCH-tCsH-1 ARCH-tCsH-2 ARCH-tCsH-3); same "check-specs: a forked and a deferred spec leave the exit at 0" "$?" 0
+same "check-specs: the forked and the deferred spec are named, and nothing else is" "$(grep '^unattended: --check-specs' <<<"$o")" \
+  "unattended: --check-specs tCsH — ARCH-tCsH-2 $cs_f$cs_h-2.md
+unattended: --check-specs tCsH — ARCH-tCsH-3 $cs_d$cs_h-3.md"
+mutate "$cs_h-3.md" '/^## 8\. /,$ s/^none$/- **F1 — which way?** OPEN/'
+o=$(run --check-specs tCsH ARCH-tCsH-404 ARCH-tCsH-3); same "check-specs: a refusal beside a named spec exits 1" "$?" 1
+hit "$o" "which is M2's MISSING"
+hit "$o" "ARCH-tCsH-3 $cs_f"
+hit "$o" "ARCH-tCsH-3 $cs_d"
+rm -rf memory/builds/tCsA memory/builds/tCsB memory/builds/tCsC memory/builds/tCsD memory/builds/tCsE memory/builds/tCsG memory/builds/tCsH
 # ---- region 3 ends HERE rather than at the old seam above the spec-token arm group: that group runs
 # ---- over the dispatch fixture the arms before it left, so it cannot open a region (TOOL-aGraftedHelix-41).
 fi   # ---- end REGION 3 ------------------------------------------------------------------------
@@ -9298,8 +9357,7 @@ write_tracking_policy() { # the policy file's text -> refs/remotes/origin/main a
 # ---- unit and F1, `stop-run` names `--abort` and parks nothing, `park-build` parks one row naming the
 # ---- build and every FORKED unit, two of them here. A park dispatched again adds no row and still refuses.
 # ---- Then the driver copied beside a stub of the reader (TOOL-dBoundRoles-92 AC12 AC13): one that refuses, one
-# ---- answering outside the closed set and one answering `owner`, which the real reader never answers a fork
-# ---- raised away from the owner; and beside no roles kit, the NOTE and the `resolve` answer. The passing case:
+# ---- answering outside the closed set and one answering a bare `owner`, which holds the fork as one row; and beside no roles kit, the NOTE and the `resolve` answer. The passing case:
 # ---- the first option picked, the pass is declared. The failing case, owed at the close: the FORKED case
 # ---- removed from `verb_dispatch`, under which the unit is admitted; and the reader's refusal read as admit,
 # ---- the `park-build` loop stopped at its first unit, and the row compare cut, each of which reds its arm.
@@ -9321,6 +9379,12 @@ hit "$o" "then dispatch again; ARCH-tRun-1 ($FK_SPEC) holds F1"
 miss "$o" "dispatch declared"
 same "fork hold: the default answer parks nothing" "$(measure_decision_rows)" "$_fk0"
 write_tracking_policy "run.on-owner-question = \"park-item\"\n$FK_BOUNDS"
+# ---- TOOL-aPunctualDriver-6 AC2: the same spec at DEFERRED is refused above this hold, so no park row is
+# ---- written for it. Red with that refusal moved below the hold.
+mutate "$FK_SPEC" 's/^\*\*Status:\*\* SPECCED/**Status:** DEFERRED/'
+hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh)" "a unit whose spec reads DEFERRED, so it is set aside"
+same "fork hold: a deferred spec that is forked too parks nothing" "$(measure_decision_rows)" "$_fk0"
+mutate "$FK_SPEC" 's/^\*\*Status:\*\* DEFERRED/**Status:** SPECCED/'
 o=$(run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh)
 hit "$o" "UNATTENDED check 49 FAILED — $FK_HOLD"
 hit "$o" "run.on-owner-question answers park-item, so ARCH-tRun-1 is parked as a decision row naming F1, for the owner at the close"
@@ -9382,6 +9446,8 @@ git update-ref refs/remotes/origin/main "$BASE"
 # it, held once so no line spells a kit path.
 _fk_home=roles; _fk_c=$(mktemp -d); git init -q "$_fk_c"; mkdir -p "$_fk_c/u" "$_fk_c/$_fk_home"
 cp "$HERE/unattended.sh" "$HERE/lib-unattended.sh" "$_fk_c/u/"
+# ...and its memory-tree kit, whose slug grammar every verb below reads first (TOOL-dFurnishedOrders-27)
+mkdir "$_fk_c/$MT_KIT"; cp "$HERE/../$MT_KIT/"*.py "$_fk_c/$MT_KIT/"
 run_stub_dispatch() { # the stub reader's one line of Python, or nothing for no roles kit -> the copy's output
   if [ -n "${1:-}" ]; then printf '%s\n' "$1" > "$_fk_c/$_fk_home/handoff.py"; else rm -f "$_fk_c/$_fk_home/handoff.py"; fi
   run_main_at_head bash "$_fk_c/u/unattended.sh" --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh 2>&1
@@ -9389,6 +9455,35 @@ run_stub_dispatch() { # the stub reader's one line of Python, or nothing for no 
 o=$(run_stub_dispatch 'import sys; sys.exit("stub: the reader is away")')
 hit "$o" "UNATTENDED check 49 FAILED — $FK_HOLD"
 hit "$o" "the reader of run.on-owner-question refused, so nothing answers for the owner: stub: the reader is away"
+# ---- TOOL-dFurnishedOrders-37 AC12: a door that fails printing nothing is named with its exit, by the dispatch and by
+# ---- the phase, whose check 82 ends with the words and holds no row; and no line of the kit calls the door outside
+# ---- `read_owner_question`, which a call planted in a sibling copy shows the probe can see. The failing case, owed at
+# ---- the close: the door's words dropped from check 82. TOOL-dFurnishedOrders-42 AC12: a call wrapped after its verb,
+# ---- its script in a variable, is seen too, each line ending in a lone backslash being joined to the next and named by
+# ---- its first. The failing case of that, owed at the close: the join cut from `scan_door_calls`. WHAT IT DOES NOT
+# ---- CHECK: a call whose verb sits in a variable.
+_sd_o=$(run_stub_dispatch 'import sys; sys.exit(2)')
+hit "$_sd_o" "UNATTENDED check 49 FAILED — $FK_HOLD"
+hit "$_sd_o" "so nothing answers for the owner: handoff.py owner-question exited 2 and printed nothing"
+_sd_n=$(measure_decision_rows)
+_sd_o=$( ( . "$_fk_c/u/unattended.sh" && load_driver_conf && run_loop_verb() { _bd_rc=0; _bd_why="x · crosses item.design.exit"; } && read_held_gates() { _og_why="held at item.design.exit"; _og_tags="item.design.exit"; } \
+  && check_phase_gates tRun SPECCING BUILDING ) 2>&1 )
+hit "$_sd_o" "UNATTENDED check 82 FAILED"
+hit "$_sd_o" "the reader of run.on-owner-question refused, so nothing is held for the owner: handoff.py owner-question exited 2 and printed nothing"
+same "silent door: the phase holds no row" "$(measure_decision_rows)" "$_sd_n"
+scan_door_calls() { # <file>... -> each line that calls the door outside read_owner_question, comments skipped
+  awk 'FNR==1 {held=0; part=""} part=="" {at=FNR} {$0=part $0; part=""}
+    !/^[[:space:]]*#/ && /(^|[^\\])(\\\\)*\\$/ {part=substr($0, 1, length($0)-1); next}
+    /^read_owner_question\(\)/ {held=1}
+    !held && !/^[[:space:]]*#/ && (/owner-question[[:space:]]+--kind/ || (/handoff\.py/ && /owner-question/)) {print FILENAME ":" at}
+    /^}/ {held=0}' "$@"
+}
+_sd_files=(); for _sd_f in "$HERE"/*.sh; do case "$_sd_f" in *.test.sh) ;; *) _sd_files+=("$_sd_f") ;; esac; done
+same "no bypass: every call of the owner door stands in read_owner_question" "$(scan_door_calls "${_sd_files[@]}")" ""
+{ cat "$HERE/lib-unattended.sh"; printf 'x() { "$py" "$d/handoff.py" owner-question --kind fork; }\n'; } > "$_fk_c/sibling.sh"
+same "no bypass: a call planted in a sibling file is seen" "$(scan_door_calls "${_sd_files[@]}" "$_fk_c/sibling.sh" | grep -c 'sibling\.sh:')" "1"
+{ cat "$HERE/lib-unattended.sh"; printf 'x() {\n  "$py" "$door" owner-question \\\n    --kind fork\n}\n'; } > "$_fk_c/sibling.sh"
+same "no bypass: a call wrapped after its verb is seen" "$(scan_door_calls "${_sd_files[@]}" "$_fk_c/sibling.sh" | grep -c 'sibling\.sh:')" "1"
 # ---- ...and `--park` refuses the bare form and the pick with the same reader's words (TOOL-dSettledFork-1 F3).
 for _fk_flag in "" "--pick x"; do
   # shellcheck disable=SC2086 # the empty flag is no argument at all
@@ -9398,7 +9493,7 @@ done
 # ---- form parks, the reader not being asked then. The record is put back after, and `o` is left holding the
 # ---- refused dispatch the `miss` below reads.
 _sf8_keep=$(git hash-object -w memory/builds/tRun/RUN.md)
-_sf8_o=$( ( . "$_fk_c/u/unattended.sh" && render_park_clause tRun ) 2>&1 )
+_sf8_o=$( ( . "$_fk_c/u/unattended.sh" && load_driver_conf && render_park_clause tRun ) 2>&1 )
 hit "$_sf8_o" "--park tRun --item <the question> --reason <why> --withheld <class>, the one form --park admits while the reader of run.on-owner-question refuses; --pick, or neither flag, waits on its answer: stub: the reader is away"
 run_main_at_head bash "$_fk_c/u/unattended.sh" --park tRun --item sf8c --reason r --withheld safety >/dev/null 2>&1
 hit "$(tail -n 1 memory/builds/tRun/RUN.md)" " decision · item sf8c · reason r · withheld safety"
@@ -9410,11 +9505,102 @@ hit "$o" "handoff.py owner-question printed no answer in its closed set: perhaps
 o=$(run_stub_dispatch 'print("owner")')
 hit "$o" "UNATTENDED check 49 FAILED — $FK_HOLD"
 hit "$o" "run.on-owner-question answers owner, so the owner decides ARCH-tRun-1's F1"
+hit "$(tail -n 1 memory/builds/tRun/RUN.md)" " decision · item ARCH-tRun-1#F1 · reason held for the owner: fork raised while the owner attends (no source given) · asked live · withheld policy"
 o=$(run_stub_dispatch)
 hit "$o" "unattended: NOTE - no roles kit resolves beside this kit, so run.on-owner-question takes its catalogue default"
 hit "$o" "run.on-owner-question answers resolve: resolve each open F-item by principle.p18"
-same "fork hold: no stubbed answer parked a row" "$(measure_decision_rows)" "$((_fk0 + 2))"
+same "fork hold: the stubbed owner answer alone held a row" "$(measure_decision_rows)" "$((_fk0 + 3))"
+# That row is dropped, since one row stands for a question whatever its source (TOOL-dFurnishedOrders-72): left in the
+# record, no attended dispatch below would write one, and the arms that read the row they wrote would read this one.
+sed -i '/ · item ARCH-tRun-1#F1 · /d' memory/builds/tRun/RUN.md; git add memory/builds/tRun/RUN.md
+# ---- TOOL-dFurnishedOrders-27 AC1 AC2 AC3 - THE RUN'S WINDOW, over a stub that records its argv and answers `owner`:
+# ---- a FORKED dispatch, a gated phase, a pick and a rendered clause each ask with the session and the lease start of
+# ---- the record. A record with no `lease-utc` leaves `--since` off and says so on stderr alone, never in the row or
+# ---- the clause. The failing case, owed at the close: the door called inline in `check_phase_gates` with no window.
+# ---- WHAT IT DOES NOT CHECK: what the door answers for a window, which the roles kit's own suite holds.
+_wn_keep=$(git hash-object -w memory/builds/tRun/RUN.md); _wn_log="$_fk_c/argv"
+_wn_stub='import os, sys; open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "argv"), "w").write(" ".join(sys.argv[1:])); sys.stdout.buffer.write("owner \u00b7 stub\n".encode("utf-8"))'
+add_facts memory/builds/tRun/RUN.md "$(printf 'session: S\nlease-utc: 2026-08-20T00:00:00Z')"
+o=$(run_stub_dispatch "$_wn_stub")
+hit "$o" "run.on-owner-question answers owner, so the owner decides ARCH-tRun-1's F1"
+miss "$o" "no run window"
+same "window: a FORKED dispatch asks with it" "$(cat "$_wn_log")" "owner-question --kind fork --build=tRun --session=S --since=2026-08-20T00:00:00Z"
+rm -f "$_wn_log"
+( . "$_fk_c/u/unattended.sh" && load_driver_conf && run_loop_verb() { _bd_rc=0; _bd_why="x · crosses item.design.exit"; } && read_held_gates() { _og_why="held at item.design.exit"; _og_tags="item.design.exit"; } \
+  && check_phase_gates tRun SPECCING BUILDING ) >/dev/null 2>&1
+same "window: a gated phase asks with it" "$(cat "$_wn_log")" "owner-question --kind owner-gate --build=tRun --session=S --since=2026-08-20T00:00:00Z"
+rm -f "$_wn_log"
+hit "$(run_main_at_head bash "$_fk_c/u/unattended.sh" --park tRun --item q --reason r --pick x 2>&1)" "others-work: run.on-owner-question answers owner, so the owner decides"
+same "window: a pick asks with it" "$(cat "$_wn_log")" "owner-question --kind fork --build=tRun --session=S --since=2026-08-20T00:00:00Z"
+rm -f "$_wn_log"
+( . "$_fk_c/u/unattended.sh" && load_driver_conf && render_park_clause tRun ) >/dev/null 2>&1
+same "window: a rendered clause asks with it" "$(cat "$_wn_log")" "owner-question --kind fork --build=tRun --session=S --since=2026-08-20T00:00:00Z"
+git cat-file blob "$_wn_keep" > memory/builds/tRun/RUN.md; git add memory/builds/tRun/RUN.md
+add_facts memory/builds/tRun/RUN.md "session: S"; rm -f "$_wn_log"
+o=$(run_stub_dispatch "$_wn_stub")
+hit "$o" "owner question — no run window: lease-utc absent"
+miss "$o" "no run window: session absent"
+same "window: a record with no lease start passes no --since" "$(cat "$_wn_log")" "owner-question --kind fork --build=tRun --session=S"
+miss "$(tail -n 1 memory/builds/tRun/RUN.md)" "no run window"
+_wn_o=$( ( . "$_fk_c/u/unattended.sh" && load_driver_conf && render_park_clause tRun ) 2>"$_wn_log.err" )
+hit "$_wn_o" "--park tRun --item <the question>"
+miss "$_wn_o" "no run window"
+hit "$(cat "$_wn_log.err")" "owner question — no run window: lease-utc absent"
+git cat-file blob "$_wn_keep" > memory/builds/tRun/RUN.md; git add memory/builds/tRun/RUN.md
 rm -rf "$_fk_c"
+# ---- TOOL-dFurnishedOrders-16 AC4 AC7 - ASKED LIVE. The same open fork under `attendance = "announce"`, then under the
+# ---- default posture with an owner's turn newest: through the real door each dispatch holds F1 as one row, asks it live
+# ---- and refuses, the spec unmoved; the same dispatch again adds no row; and `--park` refuses a pick and keeps the bare
+# ---- form for the owner. Then `--fork-state` over a spec of four F-items: an agent mark, an owner's, a mark quoted alone
+# ---- and an agent mark whose record picks its second option, and an F-item the spec lacks. The failing case, owed at the
+# ---- close: `derive_attended` cut from the roles kit's door, `attended = False` in its place, under which the dispatch
+# ---- answers `resolve` and holds nothing. WHAT IT DOES NOT CHECK: the build's override, which the roles kit's own suite plants.
+_fa_keep=$(git hash-object -w memory/builds/tRun/RUN.md); _fa_spec=$(git hash-object "$FK_SPEC"); _fa0=$(measure_decision_rows)
+write_tracking_policy "attendance = \"announce\"\nrun.on-owner-question = \"best-effort-recorded\"\n$FK_BOUNDS"
+o=$(run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh); _rc=$?
+same "asked live: the attended dispatch exits non-zero" "$([ "$_rc" -ne 0 ] && echo 1 || echo 0)" "1"
+hit "$o" "owner question — asked live · ARCH-tRun-1#F1 · fork"
+hit "$o" "UNATTENDED check 49 FAILED — $FK_HOLD"
+hit "$o" "as its mark, RESOLVED (owner, <date>), then dispatch again"
+hit "$(tail -n 1 memory/builds/tRun/RUN.md)" " decision · item ARCH-tRun-1#F1 · reason held for the owner: fork raised while the owner attends (attendance=announce) · asked live · withheld policy"
+o=$(run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh)
+hit "$o" "owner question — asked live · ARCH-tRun-1#F1 · fork"
+same "asked live: a second dispatch adds no row" "$(measure_decision_rows)" "$((_fa0 + 1))"
+same "asked live: the spec is left as it was" "$(git hash-object "$FK_SPEC")" "$_fa_spec"
+hit "$(run --park tRun --item q --reason r --pick x)" "others-work: run.on-owner-question answers owner, so the owner decides"
+same "asked live: the refused pick wrote no row" "$(measure_decision_rows)" "$((_fa0 + 1))"
+run --park tRun --item q --reason r >/dev/null
+hit "$(tail -n 1 memory/builds/tRun/RUN.md)" " decision · item q · reason r · withheld policy"
+git update-ref refs/remotes/origin/main "$BASE"; write_away_transcript "hold on"
+git cat-file blob "$_fa_keep" > memory/builds/tRun/RUN.md; git add memory/builds/tRun/RUN.md
+o=$(run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh); write_away_transcript wake
+hit "$o" "owner question — asked live · ARCH-tRun-1#F1 · fork"
+hit "$(tail -n 1 memory/builds/tRun/RUN.md)" "raised while the owner attends (owner-turn typed) · asked live · withheld policy"
+# ---- TOOL-dFurnishedOrders-72 S2 - ONE QUESTION, ONE ROW. With the run's session and lease start on record the source
+# ---- carries the newest owner turn's time, so the same fork dispatched under two such times asks live twice and holds
+# ---- one row, its first source kept. The failing case, owed at the close: the whole row compared in `write_owner_hold`,
+# ---- under which the second dispatch adds a row. WHAT IT DOES NOT CHECK: a question answered and raised again.
+git cat-file blob "$_fa_keep" > memory/builds/tRun/RUN.md
+add_facts memory/builds/tRun/RUN.md "$(printf 'session: %s\nlease-utc: 2026-01-01T00:01:00Z' "$CLAUDE_CODE_SESSION_ID")"
+git add memory/builds/tRun/RUN.md; write_away_transcript "hold on"
+o=$(run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh)
+hit "$o" "owner question — asked live · ARCH-tRun-1#F1 · fork"
+sed -i 's/T00:05:00/T00:07:00/' "$AWAY_CFG/projects/away/$CLAUDE_CODE_SESSION_ID.jsonl"
+o=$(run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh); write_away_transcript wake
+hit "$o" "owner question — asked live · ARCH-tRun-1#F1 · fork"
+hit "$o" "(owner-turn typed at 2026-01-01T00:07:00Z)"
+same "one question: two owner turns hold one row" "$(measure_decision_rows)" "$((_fa0 + 1))"
+hit "$(tail -n 1 memory/builds/tRun/RUN.md)" "raised while the owner attends (owner-turn typed at 2026-01-01T00:05:00Z) · asked live · withheld policy"
+git cat-file blob "$_fa_keep" > memory/builds/tRun/RUN.md; git add memory/builds/tRun/RUN.md
+FK_SPEC4=${FK_SPEC/ARCH-tRun-1/ARCH-tRun-4}
+{ sed -n '1,/^## 8/p' "$FK_SPEC" | sed 's/ARCH-tRun-1/ARCH-tRun-4/'
+  printf '\n- **F1 — a?** RESOLVED (agent, 2026-08-20, delegated): (a). options: (a) > (b) · pick: (a) · admitted-by: principle.p18\n- **F2 — b?** RESOLVED (owner, 2026-08-20): (b).\n- **F3 — c?** A mark reads "RESOLVED (agent, 2026-08-20)".\n- **F4 — d?** RESOLVED (agent, 2026-08-20): (b). options: (a) > (b) · pick: (b) · admitted-by: principle.p18\n'; } > "$FK_SPEC4"
+git add "$FK_SPEC4"
+for _fa_row in "ARCH-tRun-4#F1 agent" "ARCH-tRun-4#F2 owner" "ARCH-tRun-4#F3 open" "ARCH-tRun-4#F4 open" "ARCH-tRun-4#F9 absent" "ARCH-tRun-9#F1 absent"; do
+  same "fork state: ${_fa_row% *}" "$(run --fork-state tRun "${_fa_row% *}")" "${_fa_row#* }"
+done
+hit "$(run --fork-state tRun ARCH-tRun-4)" "fork-state not read — the form is --fork-state <slug> <unit>#<F-id>"
+git rm -qf "$FK_SPEC4"
 sed -i 's/delegated): (b)\./delegated): (a)./; s/pick: (b)/pick: (a)/' "$FK_SPEC"
 git add "$FK_SPEC" >/dev/null 2>&1
 o=$(run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh)
@@ -9975,8 +10161,19 @@ hit "$out" "held at item.design.exit item.deploy.mandate; park the question with
 out=$( load_driver_conf && check_phase_gates tRun SPECCING BUILDING 2>&1 ); rc=$?
 same "AC5 an owner gate at item.design.exit holds the move past it" "$rc" "1"
 hit "$out" "UNATTENDED check 82 FAILED — the move SPECCING -> BUILDING passes a step exit, and the loop kit's phase map or an owner gate at that exit holds it: held at item.design.exit;"
+miss "$out" "asked live"
 out=$( load_driver_conf && check_phase_gates tRun BUILDING VERIFYING 2>&1 ); rc=$?
 same "AC5 a move past an exit no owner gate holds goes on" "$rc" "0"
+# ---- TOOL-dFurnishedOrders-16 AC5: the gate `attendance = "confirm-steps"` places there is held as one row and asked
+# ---- live before the same refusal, where the away reading above asked nothing. WHAT IT DOES NOT CHECK: the owner's
+# ---- record releasing the gate, which the loop kit's breakpoint fixtures hold.
+_pa_keep=$(git hash-object -w memory/builds/tRun/RUN.md)
+write_tracking_policy 'attendance = "confirm-steps"\n\n[review]\nmax-rounds = 7\n\n[review.design]\nrounds = "fixed-count"\nround-count = 7\n'
+out=$( load_driver_conf && check_phase_gates tRun SPECCING BUILDING 2>&1 ); rc=$?
+same "asked live: the attended gate holds the move past it" "$rc" "1"
+hit "$out" "owner question — asked live · item.design.exit · owner-gate"
+hit "$(tail -n 1 memory/builds/tRun/RUN.md)" " decision · item item.design.exit · reason held for the owner: owner-gate raised while the owner attends (attendance=confirm-steps) · asked live · withheld policy"
+git cat-file blob "$_pa_keep" > memory/builds/tRun/RUN.md; git add memory/builds/tRun/RUN.md
 git update-ref refs/remotes/origin/main "$BASE"
 _dr_pol=$(printf '100644 blob %s\tpolicy.toml\n' "$(printf '[review\n' | git hash-object -w --stdin)" | git mktree)
 _dr_tree=$( { git ls-tree "$BASE" | grep -v "	.governance$"; printf '040000 tree %s\t.governance\n' "$_dr_pol"; } | git mktree)
@@ -10425,6 +10622,64 @@ hit  "$out" "unattended: --check-commit did not check attribution: the charter"
 hit  "$out" "holds no line opening"
 rm -f "$CCM"
 
+fi   # ---- region 4 continues below, past a seam of its own for the block above
+if in_shard 4; then
+
+# ---- TOOL-aPunctualDriver-2: A DISPATCH ROUTES THE CARD TO ITS BUILD ONCE. A tracked stub stands for the
+# ---- kickoff checker, found by the one-tracked rung, and logs its arguments and its standard input. RED
+# ---- against the driver at the base, which appends nothing, and, on the other build's card, with the build
+# ---- comparison cut; the failure half is RED where a failure sets the driver's `status`, or prints nothing.
+CR_LOG="$ORIGIN_DIR/cr-append.log"; CR_CK=skills/session-kickoff/manifest-check.sh
+build_card_run() { # -> the stub tracked, tRun preflighted, the log emptied
+  build_specced_tree; mkdir -p "${CR_CK%/*}"
+  printf '%s\n' '#!/usr/bin/env bash' "{ printf '%s\\n' \"\$*\"; cat; } >> '$CR_LOG'" 'echo "a line before it"' \
+    '[ -z "${CR_WHY:-}" ] || { echo "MANIFEST $CR_WHY"; exit 1; }' > "$CR_CK"
+  git add -A >/dev/null && git commit -q -m "fixture: a stub checker" --no-verify
+  run --preflight tRun --keepalive-id k1 >/dev/null; : > "$CR_LOG"
+}
+render_card_append() { # unit number -> what the stub logs for the one append that names it
+  printf '%s\n' "--card --append --session fixture-session" "## route" "- build: tRun" \
+    "- unit: ARCH-tRun-$1 · spec memory/builds/tRun/spec/u$1.md" "- brief: memory/builds/tRun/README.md"
+}
+CR_NOT="unattended: dispatch — the orientation card was not given a route to tRun, so the write gate may refuse this unit's product writes: "
+build_card_run; write_fixture_card "## task" "- build: tRun"
+hit  "$(run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh)" "unattended: dispatch — the orientation card now routes tRun, by ARCH-tRun-1"
+same "card: a card with no route is given this build's, once" "$(cat "$CR_LOG")" "$(render_card_append 1)"
+: > "$CR_LOG"; write_fixture_card "## route" "- build: tOther" "- unit: ARCH-tOther-1 · spec memory/builds/tOther/spec/u1.md"
+hit  "$(run --dispatch tRun --pass ARCH-tRun-2 --writes ${PFX}b.sh)" "unattended: dispatch — the orientation card now routes tRun, by ARCH-tRun-2"
+same "card: a card routing another build is given this one's route" "$(cat "$CR_LOG")" "$(render_card_append 2)"
+: > "$CR_LOG"; write_fixture_card "## route" "- build: tRun" "- unit: ARCH-tRun-1 · spec memory/builds/tRun/spec/u1.md"
+cr_h=$(git hash-object .claude/orientation-card.md); out=$(run --dispatch tRun --pass ARCH-tRun-3 --writes ${PFX}c.sh)
+hit  "$out" "unattended: dispatch declared"
+miss "$out" "orientation card"
+same "card: a card routing this build starts no append" "$(cat "$CR_LOG")" ""
+same "card: and keeps its bytes" "$(git hash-object .claude/orientation-card.md)" "$cr_h"
+# A card that leaves its route section before this build's two lines, RED with the section's reset cut, then another
+# session's card routing this build, RED with the owner line's test cut: each writes no route and prints nothing.
+: > "$CR_LOG"; write_fixture_card "## route" "- build: tOther" "- unit: ARCH-tOther-1 · spec memory/builds/tOther/spec/u1.md" \
+  "## task" "- build: tRun" "- unit: ARCH-tRun-1 · spec memory/builds/tRun/spec/u1.md"
+run --dispatch tRun --pass ARCH-tRun-4 --writes ${PFX}d.sh >/dev/null
+same "card: this build named below the route section is given a route, once" "$(cat "$CR_LOG")" "$(render_card_append 4)"
+: > "$CR_LOG"; write_fixture_card "## route" "- build: tRun" "- unit: ARCH-tRun-1 · spec memory/builds/tRun/spec/u1.md"
+sed -i '2s/.*/card-owner — other-session · absent/' .claude/orientation-card.md
+run --dispatch tRun --pass ARCH-tRun-4 --writes ${PFX}e.sh >/dev/null
+same "card: another session's card routing this build does not answer for this one" "$(cat "$CR_LOG")" "$(render_card_append 4)"
+# The failures: each one line with its own reason, beside a row that stands at exit 0.
+build_card_run; write_fixture_card "## task"; cr_h=$(git hash-object .claude/orientation-card.md)
+out=$(env -u CLAUDE_CODE_SESSION_ID bash "$SCRIPT" --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh 2>&1); rc=$?
+same "card: no session id, the dispatch stands" "$rc" "0"
+hit  "$out" "${CR_NOT}no session id, since CLAUDE_CODE_SESSION_ID is unset, empty or absent"
+out=$(CR_WHY="route R6 REFUSED — none yet" run --dispatch tRun --pass ARCH-tRun-2 --writes ${PFX}b.sh); rc=$?
+same "card: a refused append, the dispatch stands" "$rc" "0"
+hit  "$out" "${CR_NOT}MANIFEST route R6 REFUSED — none yet"
+git rm -qf --cached "$CR_CK"; rm -f "$CR_CK"
+out=$(run --dispatch tRun --pass ARCH-tRun-3 --writes ${PFX}c.sh); rc=$?
+same "card: no checker in the tree, the dispatch stands" "$rc" "0"
+hit  "$out" "${CR_NOT}no single kickoff checker resolves: "
+same "card: the three rows are staged" "$(git show :memory/builds/tRun/RUN.md | grep -c ' dispatch · item ')" "3"
+same "card: no failure moved the card" "$(git hash-object .claude/orientation-card.md)" "$cr_h"
+write_fixture_card "## route" "- build: tRun" "- unit: ARCH-tRun-1 · spec memory/builds/tRun/spec/u1.md"
+
 # ---- TOOL-aGraftedHelix-39: ONE DERIVATION OF THE PATHS A DISPATCHED PASS MAY WRITE. Every row at one
 # ---- anchor stands and the pass may write their union; a row at a later anchor is a new pass. The
 # ---- kit library's `read_pass_declarations` answers it for `--dispatch`, `--check-commit`, `--audit`
@@ -10857,7 +11112,10 @@ hit "$out" "dispatch declared"
 # ---- `rescope · item defer` row in `park`'s grammar and a DEFERRED spec, and the second unit's claim
 # ---- on the same path is admitted with the key left out counted (TOOL-aCountedHours-36). RED-first: the driver at ae6735c1
 # ---- refused it under condition 1. The defer row alone does not release it (INPROGRESS), and a
-# ---- dispatch after the defer row re-takes the unit's OLDER key too. Ten assertions, three `mutate`s.
+# ---- dispatch after the defer row re-takes the unit's OLDER key too. TOOL-aPunctualDriver-6 AC2: the unit
+# ---- itself is refused while its spec reads DEFERRED, with its defer row in force and again once a later
+# ---- dispatch spent that row, and neither refusal writes the run-state file; so it is dispatched at INPROGRESS
+# ---- and set back after. RED-first: the driver at the base declared it. Sixteen assertions, five `mutate`s.
 build_specced_tree; run --preflight tRun --keepalive-id k1 >/dev/null
 run --dispatch tRun --pass ARCH-tRun-1 --writes work/held >/dev/null 2>&1
 printf '2026-11-10T00:00:09Z rescope · item defer ARCH-tRun-1 · reason set aside\n' >> memory/builds/tRun/RUN.md
@@ -10871,7 +11129,16 @@ out=$(run --dispatch tRun --pass ARCH-tRun-2 --writes work/held)
 hit  "$out" "two passes claiming one file are not disjoint: work/held also in"
 miss "$out" "unattended: open passes:"
 mutate memory/builds/tRun/spec/u1.md 's/^\*\*Status:\*\* INPROGRESS/**Status:** DEFERRED/'
+DF_TEXT="--dispatch declares a build pass for a unit whose spec reads DEFERRED, so it is set aside and the write gate would deny its builder; set the spec back to INPROGRESS, then dispatch again: ARCH-tRun-1 (memory/builds/tRun/spec/u1.md)"
+_df0=$(sum)
+hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes work/other)" "UNATTENDED check 49 FAILED — $DF_TEXT"
+same "a refused deferred unit's dispatch leaves the run-state file as it was" "$(sum)" "$_df0"
+mutate memory/builds/tRun/spec/u1.md 's/^\*\*Status:\*\* DEFERRED/**Status:** INPROGRESS/'
 hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes work/other)" "dispatch declared"
+mutate memory/builds/tRun/spec/u1.md 's/^\*\*Status:\*\* INPROGRESS/**Status:** DEFERRED/'
+_df0=$(sum)
+hit "$(run --dispatch tRun --pass ARCH-tRun-1 --writes work/other)" "UNATTENDED check 49 FAILED — $DF_TEXT"
+same "and the same with its defer row spent by a later dispatch" "$(sum)" "$_df0"
 out=$(run --dispatch tRun --pass ARCH-tRun-2 --writes work/held)
 hit  "$out" "two passes claiming one file are not disjoint: work/held also in"
 miss "$out" "unattended: open passes:"
@@ -10996,6 +11263,54 @@ write_start_tree 1 2; mutate "$ST_B/RUN.md" 's/^phase: RUNNING/phase: LANDED/'
 same "CH39 AC4 a landed run gets no line" "$(run --plan tStart --paths | grep -c '^start: ')" "0"
 git rm -qf "$ST_B/RUN.md"
 same "CH39 AC4 a build with no run-state file gets no line" "$(run --plan tStart --paths | grep -c '^start: ')" "0"
+
+# ---- TOOL-aPunctualDriver-4: PREFLIGHT LISTS THE UNITS WHOSE SPECS DECLARE THE OWNER-ONLY POLICY FILE. AC4 is one
+# ---- live unit with two keys beside a DEFERRED one and one that declares another file, then the same build with
+# ---- no live declaration, then a build a spec run left DEFERRED, two units declaring the file and one of them
+# ---- naming no key, then a spec that does not read. AC5 is `--plan` saying none of it. Staged breaks, each red
+# ---- here: the status filter cut lists the parked unit, the one read given the first spec alone misses the
+# ---- second, the DEFERRED units left out where none is live, and a list that moves the exit status. The count
+# ---- over DEFERRED specs that leave the file undeclared is red against a line calling them live.
+write_owner_spec() { # n · status · the Scope line · the declared path -> that unit's spec in tRun
+  printf '# ARCH-tRun-%s — u\n\n**Status:** %s · rev-1 · 2026-08-20 · node a · Tier-2 · base 0123abcd\n\n## 2. Scope (IN)\n\n%s\n\n## 4. Design\n\n`fixture.outside`\n\n### Files touched\n\n- `%s`\n\n## 6. Acceptance criteria\n\n- AC1 observable.\n\n## 7. Gates\n\n- g\n\n## 8. Open questions\n\nnone\n' "$@" > "memory/builds/tRun/spec/u$1.md"
+}
+read_owner_lines() { grep -F ' — owner-only write' <<<"$1" | sed 's/^unattended: preflight — owner-only //'; }   # output -> its list lines, cut to what follows `owner-only`
+OW_F=.governance/policy.toml
+OW_T="writes: the owner commits that file from a terminal, unless policy-file.guard as landed opens it to a run"
+reset_tree; mkdir -p memory/builds/tRun/spec
+write_owner_spec 1 SPECCED '- **S1** — `fixture.first-key`, `fixture.<name>` and `fixture.first-key` again, read by `policy.py`' "$OW_F"
+write_owner_spec 2 DEFERRED '- `fixture.parked`' "$OW_F"
+write_owner_spec 3 SPECCED '- `fixture.other`' work/u3
+fixture
+same "PD4 AC5 --plan prints no list" "$( { run --plan tRun; run --plan tRun --paths; } | grep -c 'owner-only')" "0"
+out=$(run --preflight tRun --keepalive-id k1); rc=$?
+same "PD4 AC4 the one live unit is named with both keys" "$(read_owner_lines "$out")" "write: ARCH-tRun-1 declares $OW_F and names fixture.first-key fixture.<name>
+$OW_T"
+same "PD4 AC4 the list stands right before preflight OK, at exit 0" "$(grep -A1 -F "$OW_T" <<<"$out" | tail -n 1 | cut -d' ' -f1-3) $rc" "unattended: preflight OK 0"
+reset_tree; mkdir -p memory/builds/tRun/spec
+write_owner_spec 1 SPECCED '- `fixture.first-key`' work/u1
+write_owner_spec 2 DEFERRED '- `fixture.parked`' "$OW_F"
+write_owner_spec 3 SPECCED '- `fixture.other`' work/u3
+fixture
+same "PD4 AC4 with no live declaration the count is printed" "$(read_owner_lines "$(run --preflight tRun --keepalive-id k1)")" "writes: none of 2 live spec(s) declares $OW_F"
+reset_tree; mkdir -p memory/builds/tRun/spec
+write_owner_spec 1 DEFERRED '- s' "$OW_F"; write_owner_spec 2 CLOSED '- `fixture.built`' "$OW_F"
+write_owner_spec 3 DEFERRED '- `fixture.other`' "$OW_F"
+fixture
+same "PD4 with no live spec both DEFERRED ones are read, and one that names no key says so" "$(read_owner_lines "$(run --preflight tRun --keepalive-id k1)")" "write: ARCH-tRun-1 declares $OW_F and names no key
+write: ARCH-tRun-3 declares $OW_F and names fixture.other
+$OW_T"
+reset_tree; mkdir -p memory/builds/tRun/spec
+write_owner_spec 1 DEFERRED '- `fixture.parked`' work/u1; write_owner_spec 2 CLOSED '- `fixture.built`' "$OW_F"
+write_owner_spec 3 DEFERRED '- `fixture.other`' work/u3
+fixture
+same "PD4 with no live spec the count names the DEFERRED ones it read" "$(read_owner_lines "$(run --preflight tRun --keepalive-id k1)")" "writes: none of 2 DEFERRED spec(s), none being live, declares $OW_F"
+reset_tree; mkdir -p memory/builds/tRun/spec
+write_owner_spec 1 SPECCED '- `fixture.first-key`' "$OW_F"; printf '\377\n' >> memory/builds/tRun/spec/u1.md
+fixture
+out=$(run --preflight tRun --keepalive-id k1); rc=$?
+hit  "$out" "unattended: preflight — owner-only writes: unreadable: memory/builds/tRun/spec/u1.md does not read: "
+same "PD4 AC4 a spec that does not read leaves the exit at 0" "$(grep -c '^unattended: preflight OK' <<<"$out") $rc" "1 0"
 
 # ---- M1: the generated-index/generator pairing, armed. The `covers` to `overlaps` change at this
 # ---- site reverted with the whole suite still green, which is a repair nothing was holding.
@@ -11379,19 +11694,44 @@ check_wake_full worktree k1 mutate memory/builds/tRun/RUN.md 's|^run-branch: .*|
 check_wake_full holder k2 true
 check_wake_full lease k1 mutate memory/builds/tRun/RUN.md 's/^pid: .*/pid: 999/'
 # A second remote is check 24 inside the claim read, so the read fails without reaching the network.
-# The fixture's own bare origin answers the read, and with no claim of this lease on it a write is
-# due, so `claim` holds whatever an earlier arm left there.
+# The `claim` arm's origin answers the read, holds no claim, so a write is due, and refuses the push,
+# so the beat skips at exit 0. RED against a wake that trusts that status (TOOL-aPunctualDriver-1 AC3).
 set_wake_claims_on() { printf 'RUN_CLAIMS="on"\n' >> .unattended.conf; }
 set_wake_claims_off() { set_wake_claims_on; git remote add wk-second /no/such/remote; }
 check_wake_full "claims unread" k1 set_wake_claims_off
 git remote remove wk-second 2>/dev/null
-check_wake_full claim k1 set_wake_claims_on
+read_wake_ref() { git --git-dir="$ORIGIN" rev-parse -q --verify refs/gov/leases/tRun/build; }
+set_wake_claim_due() { set_wake_claims_on; git --git-dir="$ORIGIN" update-ref -d refs/gov/leases/tRun/build; }
+set_wake_push_refused() { set_wake_claim_due; printf '#!/bin/sh\nexit 1\n' > "$ORIGIN/hooks/pre-receive"; chmod +x "$ORIGIN/hooks/pre-receive"; }
+# Every arm that renews, or could, binds its session and runs as a fleet user, or the door refuses the write.
+write_writer_binding "$CLAUDE_CODE_SESSION_ID" daily-agent
+USERNAME=daily-agent check_wake_full claim k1 set_wake_push_refused
+rm -f "$ORIGIN/hooks/pre-receive"
 set_wake_age() { mkconf "true" "true" "" "3600" "" "60"; printf 'KEEPALIVE_INTERVAL="every 10 minutes"\n' >> .unattended.conf
   git add -A && GIT_COMMITTER_DATE="$(( $(date -u +%s) - 3600 )) +0000" git commit -q -m "fixture: age the clocks" --no-verify; }
 check_wake_full "tree idle" k1 set_wake_age
 set_wake_stale() { mkconf "true" "true" "" "3600" "" "1800" "7" "5400" "" "1800" "6" "60"
   printf 'KEEPALIVE_INTERVAL="every 10 minutes"\n' >> .unattended.conf; touch -d "@$(( $(date -u +%s) - 3600 ))" "$WK_DIR/wkbeat.txt"; }
 check_wake_full "task stalled" k1 set_wake_stale
+# TOOL-aPunctualDriver-1 AC1 — a due claim beside a fresh task is renewed on the bare origin and reads
+# HEALTHY, the record and the tree as before, and the next wake, its claim not due, moves nothing.
+build_wake_fixture; set_wake_claim_due
+wk_h=$(git hash-object memory/builds/tRun/RUN.md); wk_s=$(git status --porcelain)
+same "wake renews a due claim and reads HEALTHY" "$(USERNAME=daily-agent run --wake tRun --keepalive-id k1)" "unattended-wake: tRun · HEALTHY · tasks 1 open · cadence every 10 minutes"
+wk_r=$(read_wake_ref)
+same "wake wrote the claim ref" "${wk_r:+written}" "written"
+same "wake renewed and left the record's hash" "$(git hash-object memory/builds/tRun/RUN.md)" "$wk_h"
+same "wake renewed and left the tree" "$(git status --porcelain)" "$wk_s"
+hit "$(USERNAME=daily-agent run --wake tRun --keepalive-id k1)" "unattended-wake: tRun · HEALTHY · tasks 1 open · "
+same "wake over a claim not due moves no ref" "$(read_wake_ref)" "$wk_r"
+# AC2 — beside a stalled task, then an idle tree, the due claim is not renewed: each last line is RED
+# against a wake that beats where the claim is read.
+set_wake_stale_due() { set_wake_stale; set_wake_claim_due; }
+USERNAME=daily-agent check_wake_full "task stalled" k1 set_wake_stale_due
+same "wake over a stalled task renews nothing" "$(read_wake_ref)" ""
+set_wake_idle_due() { set_wake_age; set_wake_claim_due; touch -d "@$(( $(date -u +%s) - 3600 ))" .unattended.conf; }
+USERNAME=daily-agent check_wake_full "tree idle" k1 set_wake_idle_due
+same "wake over an idle tree renews nothing" "$(read_wake_ref)" ""
 # TOOL-aLightenedLoop-6 AC7 — the phase case's three alternatives, each RED with its own alternative
 # deleted from `print_wake`'s phase case.
 check_wake_full "phase absent" k1 mutate memory/builds/tRun/RUN.md '/^phase: /d'
@@ -11542,7 +11882,7 @@ mutate memory/builds/tRun/RUN.md 's/^phase: .*/phase: BUILDING/'
 out=$(run --liveness tRun); rc=$?
 same "AC2 a LIVE verdict exits 0" "$rc" "0"
 hit "$out" "state: live"
-hit "$out" "session: fixture-session"
+hit "$out" "session: 00000000-0000-4000-8000-000000000016"
 hit "$out" "keepalive: k1"
 hit "$out" "verdict: LIVE"
 same "AC2 fifteen key: value lines on a BUILDING record" "$(printf '%s\n' "$out" | grep -c ':')" "15"
@@ -11705,9 +12045,9 @@ n=$((n+1)); case "$ENC" in *[:/.]*|"") echo "FAIL fixture: the encoded root stil
 # drive colon, every slash and the leading dot of `.claude` each become one `-` — so the arm is an
 # oracle the driver's spelling must match rather than a re-derivation that would agree with it.
 same "AC5 the encoding pins the measured rule" "$(printf '%s' 'D:/some.repo/.claude/wt' | tr ':\\/.' '----')" "D--some-repo--claude-wt"
-mkdir -p "$ORIGIN_DIR/cfg/projects/$ENC" && touch "$ORIGIN_DIR/cfg/projects/$ENC/fixture-session.jsonl"
+mkdir -p "$ORIGIN_DIR/cfg/projects/$ENC" && touch "$ORIGIN_DIR/cfg/projects/$ENC/00000000-0000-4000-8000-000000000016.jsonl"
 out=$(CLAUDE_CONFIG_DIR="$ORIGIN_DIR/cfg" bash "$SCRIPT" --liveness tRun 2>&1)
-hit "$out" "transcript: $ORIGIN_DIR/cfg/projects/$ENC/fixture-session.jsonl"
+hit "$out" "transcript: $ORIGIN_DIR/cfg/projects/$ENC/00000000-0000-4000-8000-000000000016.jsonl"
 hit "$out" "last-move-source: transcript"
 hit "$out" "verdict: LIVE"
 # ---- U65 (TOOL-dDerivedDocket-65) AC1: a session WAITING on its own Workflow writes nothing to its
@@ -11719,8 +12059,8 @@ hit "$out" "verdict: LIVE"
 # ---- matched path of two is check 52's dead probe naming the directory, with no verdict line. RED
 # ---- against a driver copy whose `derive_last_move` lacks the sub-agent term: the fresh file reads
 # ---- `stale: yes` and names the commit, and the partial reading prints a verdict.
-U65_P="$ORIGIN_DIR/cfg/projects/$ENC"; U65_SD="$U65_P/fixture-session/subagents"
-touch -d '2000-01-01T00:00:00Z' "$U65_P/fixture-session.jsonl"
+U65_P="$ORIGIN_DIR/cfg/projects/$ENC"; U65_SD="$U65_P/00000000-0000-4000-8000-000000000016/subagents"
+touch -d '2000-01-01T00:00:00Z' "$U65_P/00000000-0000-4000-8000-000000000016.jsonl"
 mkdir -p "$U65_SD/workflows/wf_x" && touch "$U65_SD/workflows/wf_x/agent-a1.jsonl"
 out=$(CLAUDE_CONFIG_DIR="$ORIGIN_DIR/cfg" bash "$SCRIPT" --liveness tRun 2>&1)
 hit  "$out" "last-move-source: subagent"
@@ -11754,7 +12094,7 @@ same "U65 AC1 a partial sub-agent reading exits 1" "$rc" "1"
 hit  "$out" "UNATTENDED check 52 FAILED"
 hit  "$out" "stat -c %Y over $U65_SD"
 miss "$out" "verdict:"
-rm -rf "$U65_STUB" "$U65_P/fixture-session"
+rm -rf "$U65_STUB" "$U65_P/00000000-0000-4000-8000-000000000016"
 rm -rf "$ORIGIN_DIR/cfg"
 touch scratch.txt
 out=$(run --liveness tRun)
@@ -11771,9 +12111,9 @@ SIDECAR="$(git rev-parse --git-dir)/unattended"; mkdir -p "$SIDECAR"
 printf '2026-09-16T00:00:00Z sidecar-session rate_limit {}\n' > "$SIDECAR/stall.tRun.log"
 "$_rkd_py" "$RT_JOURNAL" write stall session=older-session slug=tRun error=overloaded >/dev/null
 "$_rkd_py" "$RT_JOURNAL" write stall session=other-session slug=tOther error=overloaded >/dev/null
-"$_rkd_py" "$RT_JOURNAL" write stall session=fixture-session slug=tRun error=rate_limit >/dev/null
+"$_rkd_py" "$RT_JOURNAL" write stall session=00000000-0000-4000-8000-000000000016 slug=tRun error=rate_limit >/dev/null
 out=$(run --liveness tRun)
-hit  "$out" " p=runtime ev=once class=stall session=fixture-session slug=tRun error=rate_limit"
+hit  "$out" " p=runtime ev=once class=stall session=00000000-0000-4000-8000-000000000016 slug=tRun error=rate_limit"
 miss "$out" "sidecar-session"
 rm -f "$SIDECAR/stall.tRun.log"
 # AC1 — no slug is check_slug's.
@@ -11798,7 +12138,7 @@ out=$(run --liveness tRun); rc=$?
 same "AC6 a non-integer RESUME_STALE_BOUND exits 2" "$rc" "2"
 hit "$out" "REFUSING - RESUME_STALE_BOUND is declared as"
 miss "$out" "verdict:"
-unset CLAUDE_CONFIG_DIR
+export CLAUDE_CONFIG_DIR="$AWAY_CFG"
 reset_tree
 
 fi   # ---- end REGION 4 ------------------------------------------------------------------------
@@ -13518,7 +13858,7 @@ git checkout -q unit
 build_hold_fixture; drop_lease_facts
 rm -rf "$TMP/.git/unattended"; printf 'x' > "$TMP/.git/unattended"
 out=$(run --resume tRun --keepalive-id k1)
-hit "$out" "lease recorded · keepalive k1 · session none -> fixture-session"
+hit "$out" "lease recorded · keepalive k1 · session none -> 00000000-0000-4000-8000-000000000016"
 rm -f "$TMP/.git/unattended"
 
 
@@ -13552,6 +13892,93 @@ rm -rf "$DSTUB"
 build_hold_fixture
 out=$(run --resume tRun --replaces k1)
 hit "$out" "--replaces says which job is being retired and --keepalive-id says which one takes it on, so a replacement with no new id would leave the lease naming a job that has been reaped: pass --keepalive-id"
+reset_tree
+
+# ---- TOOL-aPunctualDriver-3: A FULL RESUME NAMES WHAT MAIN CHANGED UNDER THE BUILD'S FOLDER. A second clone
+# ---- of the fixture's origin pushes each change, and nothing here fetches by hand before the resume that reads
+# ---- it. RED against the driver at the base, which prints none of it, and with each part of the reads cut: the
+# ---- branch's own contents (AC3), main's contents (AC1), and of the commits `-c` and `--cherry-pick` (AC2).
+MC_D=$(mktemp -d); MC_S=memory/builds/tRun/spec; mc_o=$(git --git-dir="$ORIGIN" rev-parse refs/heads/main)
+git clone -q "$ORIGIN" "$MC_D/c" 2>/dev/null
+git -C "$MC_D/c" config user.email t@t.test; git -C "$MC_D/c" config user.name t; git -C "$MC_D/c" config core.autocrlf false
+build_main_run() { # -> tRun's four specs on main and on the branch, the run live and held by k1
+  build_specced_tree; git push -qf origin HEAD:refs/heads/main
+  git commit -q --allow-empty -m "unit work" --no-verify
+  run --preflight tRun --keepalive-id k1 >/dev/null; fixture
+}
+write_main_change() { # subject · shell text run in the second clone -> one commit pushed to main
+  ( cd "$MC_D/c" && git fetch -q origin && git checkout -q -B main origin/main && eval "$2" \
+    && git add -A && git commit -q -m "$1" && git push -q origin main ) >/dev/null 2>&1 \
+    || { echo "FAIL fixture: main was not given '$1'"; st=1; }
+}
+read_run_state() { printf '%s %s %s' "$(sum)" "$(git rev-parse HEAD)" "$(git status --porcelain)"; }
+MC_NONE="unattended: main changed"; MC_UNK="unattended: what main changed under memory/builds/tRun is unknown — "
+MC_OLD="unattended: origin/main was not fetched"
+check_main_unchanged() { # case -> the resume ran whole, fetched and read main, and named no change
+  local out rc
+  out=$(run --resume tRun --keepalive-id k1); rc=$?
+  same "main: $1, the resume exits 0" "$rc" "0"
+  hit  "$out" "unattended: resume at phase RUNNING"
+  miss "$out" "$MC_UNK"
+  miss "$out" "$MC_OLD"
+  miss "$out" "$MC_NONE"
+}
+MC_ACT="unattended: before the next pass read each with git diff HEAD...origin/main -- <path>, then merge origin/main and run --authorization tRun, or amend the spec it changes"
+# ---- AC1: one amended spec, named with its commit, and the resume writes nothing.
+build_main_run; mc_b=$(read_run_state)
+write_main_change "main amends u1" "echo amended >> $MC_S/u1.md"
+out=$(run --resume tRun --keepalive-id k1); rc=$?
+same "main: a resume over a changed main exits 0" "$rc" "0"
+hit  "$out" "unattended: main changed 1 path(s) under memory/builds/tRun that this branch does not hold"
+hit  "$out" "unattended:   $MC_S/u1.md · $(git -C "$MC_D/c" log -1 --format='%h %s')"
+hit  "$out" "$MC_ACT"
+same "main: the resume moved no record, no HEAD and no tree" "$(read_run_state)" "$mc_b"
+# ---- AC4: the origin away, the list stands as of the last fetch; then no default branch resolves.
+mv "$ORIGIN" "$ORIGIN.away"
+out=$(run --resume tRun --keepalive-id k1); rc=$?
+mv "$ORIGIN.away" "$ORIGIN"
+same "main: a resume whose fetch failed exits 0" "$rc" "0"
+hit  "$out" "unattended: origin/main was not fetched, so what main changed under memory/builds/tRun is as of the last fetch"
+hit  "$out" "unattended:   $MC_S/u1.md · "
+git remote set-head origin -d >/dev/null 2>&1 || true
+out=$(GOV_DEFAULT_BRANCH="" run --resume tRun --keepalive-id k1); rc=$?
+same "main: a resume with no default branch exits 0" "$rc" "0"
+hit  "$out" "${MC_UNK}refs/remotes/origin/HEAD names no default branch and GOV_DEFAULT_BRANCH is unset"
+miss "$out" "$MC_NONE"
+# ---- AC2: a deletion, an edit made inside a merge, main's amendment over a landed copy and one under it.
+build_main_run
+echo ours >> "$MC_S/u3.md"; fixture; mc_3=$(git rev-parse HEAD)
+echo ours >> "$MC_S/u4.md"; fixture; mc_4=$(git rev-parse HEAD); git push -qf origin HEAD:refs/heads/mc-run
+write_main_change "main drops u1" "git rm -q $MC_S/u1.md"
+write_main_change "main edits u2 in a merge" \
+  "git checkout -q -b mc-side && git commit -q --allow-empty -m side && git checkout -q main && git merge -q --no-ff --no-commit mc-side; git branch -qD mc-side; echo merged >> $MC_S/u2.md"
+write_main_change "main amends u3" "git cherry-pick $mc_3 && echo amended >> $MC_S/u3.md"
+write_main_change "main amends u4" "sed -i '1s/\$/ amended/' $MC_S/u4.md"
+write_main_change "main moves on" "git cherry-pick $mc_4 && echo x > elsewhere.txt"
+out=$(run --resume tRun --keepalive-id k1)
+hit  "$out" "unattended: main changed 4 path(s) under memory/builds/tRun that this branch does not hold"
+for mc_l in "u1.md|main drops u1" "u2.md|main edits u2 in a merge" "u3.md|main amends u3" "u4.md|main amends u4"; do
+  same "main: ${mc_l%%|*} is named by main's own commit" \
+    "$(printf '%s\n' "$out" | sed -n "s@^unattended:   $MC_S/${mc_l%%|*} · [0-9a-f]* @@p")" "${mc_l#*|}"
+done
+# ---- AC3: nothing under the folder, a copy by cherry-pick, a squashed copy, and a merge of main each print none.
+# ---- `check_main_unchanged` asks that the read ran, and is red over a failed git read and over the origin away.
+build_main_run; write_main_change "main elsewhere" "echo y > elsewhere.txt"
+check_main_unchanged "nothing under the folder"
+echo one >> "$MC_S/u1.md"; fixture; mc_1=$(git rev-parse HEAD)
+echo two >> "$MC_S/u2.md"; fixture; echo three >> "$MC_S/u2.md"; fixture; git push -qf origin HEAD:refs/heads/mc-run
+write_main_change "main takes a copy" "git cherry-pick $mc_1 && echo z > elsewhere.txt"
+check_main_unchanged "a copy by cherry-pick"
+write_main_change "main takes a squash" "git checkout -q origin/mc-run -- $MC_S/u2.md"
+sed -i '1s/$/ more/' "$MC_S/u2.md"; fixture
+check_main_unchanged "a squashed copy"
+write_main_change "main amends u3" "echo amended >> $MC_S/u3.md"
+hit  "$(run --resume tRun --keepalive-id k1)" "unattended: main changed 1 path(s) under memory/builds/tRun that this branch does not hold"
+git merge -q --no-edit origin/main >/dev/null 2>&1
+same "main: the merge of main is clean" "$(git status --porcelain)" ""
+check_main_unchanged "a merge of main"
+rm -rf "$MC_D"; git push -q origin --delete mc-run 2>/dev/null; git push -qf origin "$mc_o:refs/heads/main"
+git fetch -q origin 2>/dev/null; git update-ref -d refs/remotes/origin/mc-run 2>/dev/null
 reset_tree
 
 # ==================================================================================================
@@ -14069,6 +14496,84 @@ sed -i 's/^phase: .*/phase: LANDING/' "$su_dir/$SU_R"
 run_su_git add -A >/dev/null && run_su_git commit -q -m "records(tRun): close" --no-verify
 hit "$(run_su --settle tRun)" "--settle does not write over a recorded LANDING: a LANDING is completed by --landed, and a derived LANDED is written and retired by the next --preflight of its slug; nothing was written"
 
+# ---- TOOL-aPunctualDriver-5: A HAND-OFF WHOSE PRODUCT IS ON MAIN, though the commit carrying its record
+# ---- is not. The product is a file outside the build folder, landed by a --no-ff merge of all but the
+# ---- hand-off commit, so the witness, the hand-off commit and the tip are three commits. AC1: it settles
+# ---- under the record's own witness, and the leg's check 15 reds nothing (AC4). `merged` has main go on
+# ---- and be merged back after the hand-off, which leaves nothing of the run behind. RED against a driver
+# ---- asking for the record's own commit alone, and `merged` against a read of merges by one parent.
+# ---- One hand-off serves every case, each starting from `init_su_split`.
+init_su_split() { # the branch at the hand-off commit SU_C, and main at the merge SU_L that lacks it
+  run_su_git checkout -qf unit; run_su_git reset -q --hard "$SU_C"
+  run_su_git push -q -f origin "$SU_L":main; SU_T=$SU_L
+}
+su_unit0=$su_unit
+run_su_git checkout -qf --detach "$su_unit"; mkdir -p "$su_dir/src"; printf 'one\n' > "$su_dir/src/product.txt"
+run_su_git add -A >/dev/null && run_su_git commit -q -m "work(tRun): the product" --no-verify
+su_unit=$(run_su_git rev-parse HEAD)
+write_su_handoff owner-landing
+SU_W=$(read_su_fact "$SU_R" witness)
+run_su_git checkout -q --detach "$su_base"
+run_su_git -c core.hooksPath=/dev/null merge -q --no-ff --no-edit -m "land the tRun product" "$SU_C^" >/dev/null 2>&1
+SU_L=$(run_su_git rev-parse HEAD)
+for su_case in alone merged; do
+  init_su_split
+  if [ "$su_case" = merged ]; then
+    run_su_git checkout -q --detach "$SU_T"; printf 'main\n' > "$su_dir/src/other.txt"
+    run_su_git add -A >/dev/null && run_su_git commit -q -m "another build's work" --no-verify
+    SU_T=$(run_su_git rev-parse HEAD); run_su_git push -q origin HEAD:main; run_su_git checkout -q unit
+    run_su_git -c core.hooksPath=/dev/null merge -q --no-ff --no-edit "$SU_T" >/dev/null 2>&1
+  fi
+  su_h=$(run_su_git rev-parse HEAD)
+  out=$(run_su --settle tRun); su_rc=$?
+  same "PD5 AC1 $su_case: the settle exits 0" "$su_rc" "0"
+  hit  "$out" "as a landed hand-off - phase LANDED · landed-by attended · landed-derived ${SU_W:0:8} ${SU_T:0:8}"
+  same "PD5 AC1 $su_case: the facts name the record's own witness and the tip" \
+    "$(for su_s in phase witness landed-derived landed-by; do read_su_fact "$SU_R" "$su_s"; done)" "$(printf 'LANDED\n%s\n%s %s\nattended' "$SU_W" "$SU_W" "$SU_T")"
+  same "PD5 AC1 $su_case: the record is staged and HEAD unmoved" "$(run_su_git diff --cached --name-only) $(run_su_git rev-parse HEAD)" "$SU_R $su_h"
+done
+out=$(run_su_leg)
+hit  "$out" "attended LANDED 1"
+same "PD5 AC4 the leg reds no check 15 on the settled record" \
+  "$(printf '%s\n' "$out" | grep -F "$SU_R" | grep -c 'UNATTENDED check 15 FAILED' || true)" "0"
+# ---- AC2: each test of the rule alone. The product not on main, a product commit made after the
+# ---- hand-off, the product's merge reverted, and a witness that is the base each refuse at check 100
+# ---- with their own reason and leave the tree clean. Each was seen red with its test cut. So do a witness no
+# ---- commit answers, a failed read of the commits the tip lacks and of their paths, each RED with that read's
+# ---- failure ignored, and a merged commit with no parent, RED with `--root` cut.
+for su_case in unlanded left reverted empty unresolved norange nopaths rootless; do
+  init_su_split; su_fail=""
+  case "$su_case" in
+    unlanded) run_su_git push -q -f origin "$su_base":main
+      su_why="its witness ${SU_W:0:8} is not on refs/heads/main at ${su_base:0:8}" ;;
+    left) printf 'two\n' > "$su_dir/src/late.txt"
+      run_su_git add -A >/dev/null && run_su_git commit -q -m "work(tRun): after the hand-off" --no-verify
+      su_h=$(run_su_git rev-parse HEAD); su_why="its commit ${su_h:0:8}, which the tip does not hold, changes src/late.txt, outside memory/builds/tRun/" ;;
+    reverted) run_su_git checkout -q --detach "$SU_T"
+      run_su_git -c core.hooksPath=/dev/null revert -m 1 --no-edit HEAD >/dev/null 2>&1
+      run_su_git push -q origin HEAD:main; run_su_git checkout -q unit
+      su_why="a commit on the tip's first-parent line reverts the merge ${SU_T:0:8}" ;;
+    empty) sed -i "s/^witness: .*/witness: $su_base/" "$su_dir/$SU_R"
+      run_su_git commit -qam "records(tRun): a witness at the base" --no-verify
+      su_why="its witness ${su_base:0:8} is its base ${su_base:0:8} or an ancestor of it" ;;
+    unresolved) su_h=$(printf '%040d' 7); sed -i "s/^witness: .*/witness: $su_h/" "$su_dir/$SU_R"
+      run_su_git commit -qam "records(tRun): a witness nothing resolves" --no-verify
+      su_why="its witness $su_h does not resolve in this clone" ;;
+    norange) su_fail=" rev-list HEAD ^$SU_T "; su_why="the commits HEAD holds and the tip ${SU_T:0:8} does not cannot be read" ;;
+    nopaths) su_fail=" diff-tree --stdin "; su_why="the paths changed by the commits the tip ${SU_T:0:8} does not hold cannot be read" ;;
+    rootless) su_h=$(printf 'three\n' | run_su_git hash-object -w --stdin)
+      su_h=$(run_su_git commit-tree -m "a commit with no parent" "$(printf '100644 blob %s\trootless.txt\n' "$su_h" | run_su_git mktree)")
+      run_su_git -c core.hooksPath=/dev/null merge -q --no-edit --allow-unrelated-histories "$su_h" >/dev/null 2>&1
+      su_why="its commit ${su_h:0:8}, which the tip does not hold, changes rootless.txt, outside memory/builds/tRun/" ;;
+  esac
+  if [ -z "$su_fail" ]; then out=$(run_su --settle tRun)
+  else out=$(cd "$su_dir" && unset GATE_SELFTESTS && run_failing_git "$su_fail" --settle tRun); fi
+  hit  "$out" "UNATTENDED check 100 FAILED"
+  hit  "$out" "; and its product is not read there either: $su_why"
+  same "PD5 AC2 $su_case: the refused settle left the tree clean" "$(run_su_git status --porcelain)" ""
+done
+su_unit=$su_unit0
+
 # ---- AC4: the content predicate over the population it acts on. A witness equal to its base, a
 # ---- witness from another build, and work merged then reverted each read NOT landed and gain nothing;
 # ---- work merged and kept gains `work-landed-at: <witness> <tip>`. With its base removed it is
@@ -14130,7 +14635,7 @@ hit  "$out" "this record carries abandoned: --settle found its lease dead and it
 same "M8 the refused resume wrote nothing" "$(read_su_sum memory/builds/tAwork/RUN.md)" "$su_b"
 same "M8 the refused resume left the tree as it found it" "$(run_su_git status --porcelain)" "$su_st"
 write_su_aborted
-add_facts "$su_dir/memory/builds/tAwork/RUN.md" "$(printf 'keepalive: k1\nsession: fixture-session\nlease-utc: %s' "$(date -u +%Y-%m-%dT%H:%M:%SZ)")"
+add_facts "$su_dir/memory/builds/tAwork/RUN.md" "$(printf 'keepalive: k1\nsession: 00000000-0000-4000-8000-000000000016\nlease-utc: %s' "$(date -u +%Y-%m-%dT%H:%M:%SZ)")"
 run_su_git commit -qam "records(tAwork): a fresh lease" --no-verify
 su_b=$(read_su_sum memory/builds/tAwork/RUN.md)
 hit "$(run_su --settle tAwork)" "--settle reads a working record as abandoned only when --liveness says STALE or UNBOUND, and it says LIVE, so a session may still drive it and settling it would end a live run; nothing was written"
@@ -14268,7 +14773,7 @@ same "GH31 AC2 the dead holder's claim reads released" "$(read_su_claim tAwork s
 # ---- ABORTED record would be written through the status column's `same session` row, so it is the
 # ---- claim a write there would move; it stays at the sha it had.
 SU_CLAIMS=on write_su_aborted
-seed_su_claim tAkept fixture-session k1 aborted "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+seed_su_claim tAkept 00000000-0000-4000-8000-000000000016 k1 aborted "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 su_cr=$(read_su_ref tAkept)
 out=$(run_su --settle tAkept)
 hit  "$out" "unattended: settled memory/builds/tAkept/RUN.md as ABORTED with its work landed - work-landed-at $SU_W_tAkept $SU_REC"
@@ -14376,7 +14881,7 @@ same "AC5 every key still prints, in order" "$(printf '%s\n' "$out" | sed -n 's/
 # ---- (TOOL-dDerivedDocket-63): under the recorded one the caller is the holder's own process.
 build_hold_fixture
 DD_ENC=$(git rev-parse --show-toplevel | tr ':\\/.' '----'); DD_CFG="$ORIGIN_DIR/cfg-dd61"
-mkdir -p "$DD_CFG/projects/$DD_ENC" && touch "$DD_CFG/projects/$DD_ENC/fixture-session.jsonl"
+mkdir -p "$DD_CFG/projects/$DD_ENC" && touch "$DD_CFG/projects/$DD_ENC/00000000-0000-4000-8000-000000000016.jsonl"
 write_aged_commit
 hit "$(CLAUDE_CONFIG_DIR="$DD_CFG" bash "$SCRIPT" --liveness tRun 2>&1)" "verdict: LIVE"
 out=$(CLAUDE_CONFIG_DIR="$DD_CFG" CLAUDE_PID=999999998 run --resume tRun --keepalive-id k2)
@@ -14408,7 +14913,7 @@ out=$(run --resume tRun --keepalive-id k1); rc=$?
 same "AC11 the holder's resume exits 0" "$rc" "0"
 same "AC11 the holder's resume leaves the tree clean" "$(git status --porcelain)" ""
 out=$(CLAUDE_PID=4242 run --resume tRun --keepalive-id k1)
-hit  "$out" "lease recorded · keepalive k1 · session fixture-session -> fixture-session · pid 999999999 -> 4242"
+hit  "$out" "lease recorded · keepalive k1 · session 00000000-0000-4000-8000-000000000016 -> 00000000-0000-4000-8000-000000000016 · pid 999999999 -> 4242"
 same "AC11 a moved pid is staged" "$(git diff --cached --name-only)" "memory/builds/tRun/RUN.md"
 git checkout -q HEAD -- memory/builds/tRun/RUN.md
 out=$(CLAUDE_CODE_SESSION_ID=S2 run --resume tRun --keepalive-id k1)
@@ -14499,8 +15004,8 @@ rm -f "$DD_QHB"
 # ---- `derive_last_move` lacks the sub-agent term, under which the waiting orchestrator is taken over.
 build_hold_fixture; write_aged_commit
 DD_SCFG="$ORIGIN_DIR/cfg-dd65"; DD_SP="$DD_SCFG/projects/$(git rev-parse --show-toplevel | tr ':\\/.' '----')"
-DD_SA="$DD_SP/fixture-session/subagents/workflows/wf_x/agent-a1.jsonl"
-mkdir -p "${DD_SA%/*}" && touch "$DD_SA" && touch -d '2000-01-01T00:00:00Z' "$DD_SP/fixture-session.jsonl"
+DD_SA="$DD_SP/00000000-0000-4000-8000-000000000016/subagents/workflows/wf_x/agent-a1.jsonl"
+mkdir -p "${DD_SA%/*}" && touch "$DD_SA" && touch -d '2000-01-01T00:00:00Z' "$DD_SP/00000000-0000-4000-8000-000000000016.jsonl"
 out=$(CLAUDE_CONFIG_DIR="$DD_SCFG" bash "$SCRIPT" --liveness tRun 2>&1)
 hit  "$out" "last-move-source: subagent"
 hit  "$out" "verdict: LIVE"
@@ -14561,7 +15066,7 @@ reset_tree
 # ---- refuse at check 2, and a hand-edited witness keeps the landing unfound and `--landed` refused.
 build_dd_landing primary
 out=$(CLAUDE_CODE_SESSION_ID=T run --resume tRun --keepalive-id k2)
-hit  "$out" "landing re-bound · keepalive k1 -> k2 · session fixture-session -> T"
+hit  "$out" "landing re-bound · keepalive k1 -> k2 · session 00000000-0000-4000-8000-000000000016 -> T"
 same "AC8 the re-bound record is staged" "$(git diff --cached --name-only)" "memory/builds/tRun/RUN.md"
 same "AC8 ...and not committed" "$(git rev-parse HEAD)" "$DD_C"
 hit  "$(run --status tRun)" "phase LANDED (derived: ${DD_C:0:8}"
@@ -14849,6 +15354,7 @@ IPL
 #!/usr/bin/env bash
 { printf 'GATE_FULL=%s\n' "${GATE_FULL-<unset>}"
   printf 'GATE_SELFTESTS=%s\n' "${GATE_SELFTESTS-<unset>}"
+  printf 'GATE_PUSH_BASE=%s\n' "${GATE_PUSH_BASE-<unset>}"
   printf 'KNOBS=%s %s %s\n' "${GATE_LEGS-<unset>}" "${GATE_REUSE-<unset>}" "${GATE_DOCS_BASE-<unset>}"; } > "$IPOUT/barenv.txt"
 echo "bar-stub ran"
 [ -f poison.txt ] && { echo "bar-stub: leg no-poison FAILED"; exit 1; }
@@ -15213,10 +15719,15 @@ for ip_mode in primary in-place; do
   fi
   rm -f "$ip_out/barenv.txt"
   # shellcheck disable=SC2086
-  ( cd "$ip_dir" && env -u GATE_FULL -u GATE_SELFTESTS GOV_DEFAULT_BRANCH=main IPOUT="$ip_out" \
+  ( cd "$ip_dir" && env -u GATE_FULL -u GATE_SELFTESTS -u GATE_PUSH_BASE GOV_DEFAULT_BRANCH=main IPOUT="$ip_out" \
       STUB_PREPARED=0 STUB_CARRY=0 $ip_exp bash "$SCRIPT" --close tRun $IPOVR ) >/dev/null 2>&1
   same "$ip_mode: the printed export reaches the close's bar as GATE_FULL=1" "$(grep -c '^GATE_FULL=1$' "$ip_out/barenv.txt" 2>/dev/null)" "1"
   same "$ip_mode: the printed export reaches the close's bar as GATE_SELFTESTS=1" "$(grep -c '^GATE_SELFTESTS=1$' "$ip_out/barenv.txt" 2>/dev/null)" "1"
+  # TOOL-aSingleRefusal-2 AC6: the push base is the advertised tip in-place, where the bar grades the prepared
+  # merge, and unset under `primary`, whose close runs before the kit versions are minted.
+  ip_pb="<unset>"; [ "$ip_mode" = primary ] || ip_pb=$(ipgit ls-remote origin refs/heads/main | cut -f1)
+  same "TOOL-aSingleRefusal-2 AC6 $ip_mode: the push base the close's bar receives" \
+    "$(grep '^GATE_PUSH_BASE=' "$ip_out/barenv.txt" 2>/dev/null)" "GATE_PUSH_BASE=$ip_pb"
 done
 
 # ---- AC1, the whole reason this mode exists: a branch that is GREEN ALONE and RED once merged onto
@@ -17785,6 +18296,70 @@ unset -f write_deviation_asks write_leg_ask write_ask_rows write_backlog_rows re
 rm -rf "$ff3_dir" "$TMP/ff3-first.md"
 . "$SCRIPT"
 
+# ---- BEGIN TOOL-dFurnishedOrders-72: the --repaired arms
+# FIVE CALLS OF `--repaired` over a repository of its own that holds no kit, driven from HERE, so the real roles and
+# memory-tree kits answer: a repair filed LOW in the producer's backlog, the same call reused, another found line for
+# the same handed fact filed as a contradiction, a blank ASKS_CMD dark, and a malformed repair refused. It reads HERE,
+# MT_KIT, n, st, hit, miss and same of this suite and no more, so it runs cut out and alone. The failing case, owed at
+# the close: the `reused` branch of `write_repair_asks` skipped, under which call 2 files a second ask. WHAT IT DOES NOT
+# CHECK: the views line, which this fixture has no generator for, a minted id of a clone that has a remote, and a
+# hostile value inside a return.
+rp_dir=$(mktemp -d); rp_bl="$rp_dir/memory/builds/tProd/BACKLOG.md"
+rp_key="record:memory/builds/tProd/spec/2026-12-01-spec-TOOL-tProd-1.md@3b18e512cc0f"
+rp_py=$( . "$HERE/unattended.sh" >/dev/null 2>&1; resolve_python )
+write_rp_return() { # name · found line -> <name>.md, a return whose one row repairs the fact of tProd's spec
+  printf 'outcome: returned\n\n## Establishes\n\n- r1 · repair · handed=%s · found=%s · read=%s\n' "$rp_key" "$2" "$rp_key" > "$rp_dir/$1.md"
+}
+write_rp_asks_cmd() { printf 'MEMORY_ROOT=memory\nASKS_CMD="%s"\n' "$1" > "$rp_dir/.unattended.conf"; } # the ask generator's command, or blank
+run_repaired() { ( unset GIT_DIR GIT_WORK_TREE; cd "$rp_dir" && bash "$HERE/unattended.sh" --repaired tFix --return "$1.md" 2>&1; echo "rp-rc=$?" ); } # return's name
+derive_rp_hash() { git hash-object --no-filters "$rp_bl"; }
+for rp_b in tFix tProd; do
+  mkdir -p "$rp_dir/memory/builds/$rp_b/spec"
+  printf -- '---\nslug: %s\nopened: 2026-12-01\nids: TOOL-%s-1\n---\n\n# %s\n' $rp_b $rp_b $rp_b > "$rp_dir/memory/builds/$rp_b/README.md"
+  printf '# TOOL-%s-1 — a unit\n\n**Status:** OPEN · rev-1 · 2026-12-01 · node t · Tier-1 · base 0123abcd · streams tooling · order 1\n' $rp_b \
+    > "$rp_dir/memory/builds/$rp_b/spec/2026-12-01-spec-TOOL-$rp_b-1.md"
+done
+printf '# tProd — backlog\n\n## Asks\n\n## Dispositions\n' > "$rp_bl"
+mkdir -p "$rp_dir/memory/project"; : > "$rp_dir/memory/project/stale-header-waiver.txt"
+printf 'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\nDISCIPLINES="tooling"\nBACKLOG_MODE="builds"\n' > "$rp_dir/.memory-tree.conf"
+write_rp_asks_cmd "$rp_py $HERE/../$MT_KIT/gen_build_index.py --asks"
+write_rp_return one 'the limit is 8'; write_rp_return two 'the limit is 9'; write_rp_return bad 'a → b'
+( unset GIT_DIR GIT_WORK_TREE; cd "$rp_dir" && git init -q -b main . && git config user.email t@t.test && git config user.name t \
+    && git config core.autocrlf false && git add -A && git commit -q -m base --no-verify ) >/dev/null 2>&1
+# 1. filed, LOW, under the producer's id
+out=$(run_repaired one)
+hit  "$out" "repaired: repair 1 · build:tProd · route ask · re-offer never"
+hit  "$out" "repaired: filed ask TOOL-tProd-2 for repair 1 of one.md, LOW, staged in memory/builds/tProd/BACKLOG.md"
+hit  "$out" "rp-rc=0"
+hit  "$(cat "$rp_bl")" "- SEV · TOOL-tProd-2 · LOW · "
+# 2. the same call again: named, and nothing written
+rp_h=$(derive_rp_hash); out=$(run_repaired one)
+hit  "$out" "repaired: reused TOOL-tProd-2 · the producer's open ask already carries repair 1"
+hit  "$out" "rp-rc=0"
+same "RP a repair already asked moves no backlog byte" "$(derive_rp_hash)" "$rp_h"
+# 3. another found line for the same handed key: one more ask, carrying both, and the producer named
+out=$(run_repaired two)
+hit  "$out" "repaired: repair 1 contradicts TOOL-tProd-2, an earlier repair of the same fact · producer tProd · route route-back · re-offer never"
+hit  "$out" "rp-rc=0"
+same "RP a contradiction files one ask" "$(grep -c '^- TOOL-tProd-[0-9]* · filed ' "$rp_bl")" "2"
+rp_h=$(grep '^- TOOL-tProd-3 · filed ' "$rp_bl")
+hit  "$rp_h" "the limit is 8"
+hit  "$rp_h" "the limit is 9"
+# 4. ASKS_CMD blank: the rows printed, and nothing written
+write_rp_asks_cmd ""; rp_h=$(derive_rp_hash); out=$(run_repaired one)
+hit  "$out" "repaired: ASKS_CMD is blank, so the filing is DARK and writes nothing; it would have filed, in memory/builds/tProd/BACKLOG.md:"
+hit  "$out" "    - SEV · TOOL-tProd-4 · LOW · "
+hit  "$out" "rp-rc=0"
+same "RP a blank ASKS_CMD moves no backlog byte" "$(derive_rp_hash)" "$rp_h"
+# 5. a malformed repair: refused whole, exit 1
+out=$(run_repaired bad)
+hit  "$out" "repaired: not routed — the roles kit refused the return bad.md, and nothing is filed"
+hit  "$out" "rp-rc=1"
+miss "$out" "· route ask"
+same "RP a malformed repair moves no backlog byte" "$(derive_rp_hash)" "$rp_h"
+unset -f write_rp_return write_rp_asks_cmd run_repaired derive_rp_hash; rm -rf "$rp_dir"
+# ---- END TOOL-dFurnishedOrders-72
+
 # TOOL-dSettledFork-4 AC1 AC2 AC3 - A HELD LEG A RED FIX NAMES LANDS OWED. One scratch repository a case,
 # its leg manifest holding a `selftests` leg and a `records` one, one fix commit a leg with its red-fix
 # record written by hand, and the run-state file of build tFix; `check_red_fixes_seen` runs in a subshell
@@ -18310,7 +18885,7 @@ slice_fn read_policy_key; slice_fn read_gate_policy; slice_fn read_gate_blocks; 
 eval "$(sed -n '/^resolve_kit_dir() {/,/^}/p' "$HERE/lib-unattended.sh")"
 IH_PK=policy  # the policy kit, named once
 _ih_top=$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)
-_w=$( cd "$_ih_top" && python "$HERE/../$IH_PK/policy.py" get verdict.blocks --rev HEAD 2>/dev/null ); _w=${_w%$'\r'}
+_w=$( cd "$_ih_top" && "$_rkd_py" "$HERE/../$IH_PK/policy.py" get verdict.blocks --rev HEAD 2>/dev/null ); _w=${_w%$'\r'}
 _o=$( cd "$_ih_top" && CONF=".unattended.conf" KIT_DIR="$HERE" \
       && read_gate_policy "$(git rev-parse HEAD)" && printf '%s %s' "$GP_POLICY" "$GP_MAX_AGE" )
 same "AC11 this repository at HEAD reads its own verdict.blocks with a bound of 10" "$_o" "${_w:-own-only} 10"
@@ -18999,7 +19574,7 @@ miss "$out" "claims: none"
 arm_claim_fixture
 out=$(run --preflight tFresh --keepalive-id k1)
 hit  "$out" "preflight OK"
-same "AC4 the claim names the preflighting session" "$(read_claim_field tFresh session)" "fixture-session"
+same "AC4 the claim names the preflighting session" "$(read_claim_field tFresh session)" "00000000-0000-4000-8000-000000000016"
 same "AC4 ...live" "$(read_claim_field tFresh status)" "live"
 GH_C2=$(mktemp -d); git clone -q "$TMP" "$GH_C2/c" 2>/dev/null
 ( cd "$GH_C2/c" && git config core.autocrlf false && git remote set-url origin "$ORIGIN" )
@@ -19007,7 +19582,7 @@ out=$(cd "$GH_C2/c" && CLAUDE_CODE_SESSION_ID=other-session run_main_at_head bas
 n=$((n+1)); [ "$rc" != 0 ] || { echo "FAIL AC4 a second preflight of a live-claimed slug exited 0"; st=1; }
 hit  "$out" "another session holds this slug's claim on the remote, so a second driver would start beside it; nothing was written, and the claim names its holder"
 hit  "$out" "tFresh · node "
-hit  "$out" "· session fixture-session · beat "
+hit  "$out" "· session 00000000-0000-4000-8000-000000000016 · beat "
 n=$((n+1)); [ ! -e "$GH_C2/c/memory/builds/tFresh/RUN.md" ] || { echo "FAIL AC4 the refused clone wrote its run-state file"; st=1; }
 rm -rf "$GH_C2"
 # ---- AC5: a STALE claim and a LANDED one are both taken over by a new session's --preflight, and only
@@ -19017,14 +19592,14 @@ seed_claim tFresh s-old k-old live "$(derive_claim_ago $((GH_EXPIRY + 600)))"
 out=$(run --preflight tFresh --keepalive-id k1)
 hit  "$out" "preflight OK"
 hit  "$out" "unattended: claim taken over — tFresh · node other · session s-old · beat "
-same "AC5 the stale claim now names this session" "$(read_claim_field tFresh session)" "fixture-session"
+same "AC5 the stale claim now names this session" "$(read_claim_field tFresh session)" "00000000-0000-4000-8000-000000000016"
 same "AC5 ...live" "$(read_claim_field tFresh status)" "live"
 arm_claim_fixture
 seed_claim tFresh s-old k-old landed "$(derive_claim_now)"
 out=$(run --preflight tFresh --keepalive-id k1)
 hit  "$out" "preflight OK"
 miss "$out" "claim taken over"
-same "AC5 the landed claim now names this session" "$(read_claim_field tFresh session)" "fixture-session"
+same "AC5 the landed claim now names this session" "$(read_claim_field tFresh session)" "00000000-0000-4000-8000-000000000016"
 # ---- AC11: the claims of OTHER slugs are announced, live, stale, held and unknown, never terminal,
 # ---- and nothing is printed when there are none.
 arm_claim_fixture
@@ -19099,7 +19674,7 @@ gh_sha=$(read_claim_ref tRun)
 out=$(run --resume tRun --keepalive-id k1); rc=$?
 same "AC7 the holder's resume exits 0" "$rc" "0"
 same "AC7 ...and a young beat is not pushed" "$(read_claim_ref tRun)" "$gh_sha"
-seed_claim tRun fixture-session k1 live "$(derive_claim_ago $((GH_BOUND / 3)))" "${USERNAME:-${USER:-absent}}" "$(read_host_name)"
+seed_claim tRun 00000000-0000-4000-8000-000000000016 k1 live "$(derive_claim_ago $((GH_BOUND / 3)))" "${USERNAME:-${USER:-absent}}" "$(read_host_name)"
 gh_old=$(read_claim_field tRun beat-utc)
 run --resume tRun --keepalive-id k1 >/dev/null
 n=$((n+1)); [ "$(read_claim_field tRun beat-utc)" != "$gh_old" ] || { echo "FAIL AC7 a beat older than a quarter of the bound was not renewed"; st=1; }
@@ -19196,7 +19771,7 @@ out=$(env -u CLAUDE_CODE_SESSION_ID bash "$SCRIPT" --resume tRun --keepalive-id 
 same "AC18 the replaced holder's next resume exits 0" "$rc" "0"
 same "AC18 ...and pushes nothing while the beat is not due" "$(read_claim_ref tRun)" "$gh_sha"
 build_claim_landing
-seed_claim tRun fixture-session k1 live "$(derive_claim_ago $((GH_EXPIRY + 600)))"
+seed_claim tRun 00000000-0000-4000-8000-000000000016 k1 live "$(derive_claim_ago $((GH_EXPIRY + 600)))"
 out=$(CLAUDE_CODE_SESSION_ID=T run --resume tRun --keepalive-id k2)
 hit  "$out" "landing re-bound · keepalive k1 -> k2"
 same "AC18 the re-bind writes its keepalive over the prior session's stale claim" "$(read_claim_field tRun keepalive)" "k2"
@@ -19207,7 +19782,7 @@ hit  "$out" "unattended: claim not written — tRun is held live by session s-ot
 same "AC18 a fresh foreign claim leaves the re-bind exit 0" "$rc" "0"
 remove_claim_landing
 build_claim_held
-seed_claim tRun fixture-session k-older live "$(derive_claim_now)"
+seed_claim tRun 00000000-0000-4000-8000-000000000016 k-older live "$(derive_claim_now)"
 out=$(run --resume tRun --keepalive-id k1); rc=$?
 same "AC18 the same-session row exits 0" "$rc" "0"
 same "AC18 ...and rewrites the claim under the holder's keepalive" "$(read_claim_field tRun keepalive)" "k1"
@@ -19237,7 +19812,7 @@ build_claim_held
 out=$(run --beat tRun)
 hit  "$out" "unattended: beat — tRun · skipped: the beat is not yet due"
 same "--beat prints exactly one beat line" "$(printf '%s\n' "$out" | grep -c '^unattended: beat — ')" "1"
-seed_claim tRun fixture-session k1 live "$(derive_claim_ago $((GH_BOUND / 3)))" "${USERNAME:-${USER:-absent}}" "$(read_host_name)"
+seed_claim tRun 00000000-0000-4000-8000-000000000016 k1 live "$(derive_claim_ago $((GH_BOUND / 3)))" "${USERNAME:-${USER:-absent}}" "$(read_host_name)"
 hit  "$(run --beat tRun)" "unattended: beat — tRun · renewed "
 
 # ---- AC21: undeclared, the switch is off - one NOTE at --preflight and no claim written; a value
@@ -19262,7 +19837,7 @@ if in_shard 8; then
 # KICK-dKeptSession-7 AC8 — A LANDING POSTS `landed` TO EACH DEPENDENT. The claim block's LANDING
 # fixture of tRun, RUN_CLAIMS on, beside a second build tDep whose README names tRun in `parents:`,
 # committed and pushed; `--landed tRun` runs as USERNAME daily-agent, fleet tag `a`, so the notice is
-# on `refs/gov/mail/tRun/a/fixture-session`. It exits 0 and prints the posted line, and the origin's
+# on `refs/gov/mail/tRun/a/00000000-0000-4000-8000-000000000016`. It exits 0 and prints the posted line, and the origin's
 # message is kind `landed` to build:tDep, subject `landing tRun`, its body the landed sha. STAGED: a
 # git shim on PATH failing every call naming `refs/gov/mail`, so the post fails; the verb still exits
 # 0 and prints the post's one line. RED, observed at the close, is the base driver, which posts no
@@ -19283,8 +19858,8 @@ write_landed_dependent
 kd7_head=$(git rev-parse HEAD)
 kd7_out=$(USERNAME=daily-agent bash "$SCRIPT" --landed tRun 2>&1); kd7_rc=$?
 same "KDS7 AC8 --landed exits 0 and prints the landed notice's posted line" \
-  "$kd7_rc $(grep -c '^mail — posted [0-9a-f]* · refs/gov/mail/tRun/a/fixture-session$' <<<"$kd7_out")" "0 1"
-kd7_msg=$(git --git-dir="$ORIGIN" log -1 --format=%B refs/gov/mail/tRun/a/fixture-session -- 2>/dev/null)
+  "$kd7_rc $(grep -c '^mail — posted [0-9a-f]* · refs/gov/mail/tRun/a/00000000-0000-4000-8000-000000000016$' <<<"$kd7_out")" "0 1"
+kd7_msg=$(git --git-dir="$ORIGIN" log -1 --format=%B refs/gov/mail/tRun/a/00000000-0000-4000-8000-000000000016 -- 2>/dev/null)
 same "KDS7 AC8 the origin holds a landed message to build:tDep, its body the landed sha" \
   "$(sed -n 's/^to: //p; s/^kind: //p; s/^subject: //p' <<<"$kd7_msg" | tr '\n' '|')$(grep -cx "$kd7_head" <<<"$kd7_msg")" \
   "build:tDep|landed|landing tRun|1"
@@ -19315,7 +19890,7 @@ if in_shard 8; then
 # second landing prints `mail — duplicate`; RED, observed at the close. WHAT THIS BLOCK DOES NOT DRIVE:
 # the in-place exit, whose call is the same function.
 # ==================================================================================================
-kd35_ref=refs/gov/mail/tRun/a/fixture-session
+kd35_ref=refs/gov/mail/tRun/a/00000000-0000-4000-8000-000000000016
 write_landed_dependent
 kd35_one=$(git rev-parse HEAD)
 kd35_out=$(USERNAME=daily-agent bash "$SCRIPT" --landed tRun 2>&1)
@@ -19345,7 +19920,7 @@ if in_shard 8; then
 # STAND. The claim block's LANDING fixture of tRun beside tDep, tRun's README carrying the
 # `gen:build-edges` region the memory-tree kit's `render_edges` returns for tDep, committed and pushed.
 # `--mail landing tRun <sha>` as USERNAME daily-agent exits 0 printing ONE line, `notice —
-# refs/gov/mail/tRun/a/fixture-session 0 <chain tip>`, and the origin's refs are what they were. Then
+# refs/gov/mail/tRun/a/00000000-0000-4000-8000-000000000016 0 <chain tip>`, and the origin's refs are what they were. Then
 # `--mail post` of one message under pinned author and committer dates writes the commit
 # `build_gov_commit` builds over that record, `git commit-tree` of the empty tree under the gov-claim
 # identity, byte for byte, the bytes the post wrote before `build_mail_chain` was cut from
@@ -19362,12 +19937,12 @@ fixture; git push -q -f origin HEAD:main
 wm60_sha=$(git rev-parse HEAD); wm60_refs=$(git --git-dir="$ORIGIN" for-each-ref)
 wm60_out=$(USERNAME=daily-agent bash "$SCRIPT" --mail landing tRun "$wm60_sha" 2>/dev/null); wm60_rc=$?
 same "WOM60 AC5 --mail landing exits 0, prints one notice line naming the session's mail ref, and the origin gains no ref" \
-  "$wm60_rc $(grep -c . <<<"$wm60_out") $(grep -c '^notice — refs/gov/mail/tRun/a/fixture-session 0 [0-9a-f]\{40\}$' <<<"$wm60_out") $([ "$(git --git-dir="$ORIGIN" for-each-ref)" = "$wm60_refs" ] && echo unmoved)" \
+  "$wm60_rc $(grep -c . <<<"$wm60_out") $(grep -c '^notice — refs/gov/mail/tRun/a/00000000-0000-4000-8000-000000000016 0 [0-9a-f]\{40\}$' <<<"$wm60_out") $([ "$(git --git-dir="$ORIGIN" for-each-ref)" = "$wm60_refs" ] && echo unmoved)" \
   "0 1 1 unmoved"
 wm60_f=$(mktemp); echo "a fixed body" > "$wm60_f"
 wm60_d="2026-01-01T00:00:00Z"
 USERNAME=daily-agent GIT_AUTHOR_DATE=$wm60_d GIT_COMMITTER_DATE=$wm60_d bash "$SCRIPT" --mail post tRun --to build:tDep --kind landed --subject "a fixed post" --pass p60 "$wm60_f" >/dev/null 2>&1
-wm60_c=$(git --git-dir="$ORIGIN" rev-parse -q --verify refs/gov/mail/tRun/a/fixture-session)
+wm60_c=$(git --git-dir="$ORIGIN" rev-parse -q --verify refs/gov/mail/tRun/a/00000000-0000-4000-8000-000000000016)
 wm60_want=$(git --git-dir="$ORIGIN" log -1 --format=%B "$wm60_c" 2>/dev/null | { m=$(cat); GIT_AUTHOR_NAME=gov-claim GIT_AUTHOR_EMAIL=gov-claim@invalid GIT_COMMITTER_NAME=gov-claim GIT_COMMITTER_EMAIL=gov-claim@invalid \
   GIT_AUTHOR_DATE=$wm60_d GIT_COMMITTER_DATE=$wm60_d git --git-dir="$ORIGIN" commit-tree "$(git --git-dir="$ORIGIN" mktree </dev/null)" -m "$m"; })
 same "WOM60 AC5 --mail post writes, byte for byte, the parentless gov-claim commit over its record" \
@@ -19933,7 +20508,7 @@ n=$((n+1)); [ ! -e "$GK_GD/pre-push-refusal" ] || { echo "FAIL AC1 a landed clai
 hit  "$(read_hooked_journal)" "decision=skip-nondefault"
 # ---- AC2: the holder's due beat moves through the hooked compare-and-swap.
 git add -A >/dev/null && git commit -q -m gk_hold --no-verify
-seed_claim tFresh fixture-session k1 live "$(derive_claim_ago $((GH_BOUND / 3)))" "${USERNAME:-${USER:-absent}}" "$(read_host_name)"
+seed_claim tFresh 00000000-0000-4000-8000-000000000016 k1 live "$(derive_claim_ago $((GH_BOUND / 3)))" "${USERNAME:-${USER:-absent}}" "$(read_host_name)"
 gk_old=$(read_claim_field tFresh beat-utc)
 rm -f "$GK_JOURNAL"   # so the journal arm below reads THIS push's line, never AC1's
 out=$(run_hooked --resume tFresh --keepalive-id k1); rc=$?
@@ -19996,7 +20571,7 @@ same "GH11 AC2 a child's dispatch under another session exits 0" "$rc" "0"
 hit  "$out" "dispatch declared"
 same "GH11 AC2 ...and with the beat young pushes nothing" "$(read_claim_ref tRun)" "$gi_sha"
 git add -A >/dev/null && git commit -q -m gi-dispatched --no-verify
-seed_claim tRun fixture-session k1 live "$(derive_claim_ago $((GH_BOUND / 3)))" "${USERNAME:-${USER:-absent}}" "$(read_host_name)"
+seed_claim tRun 00000000-0000-4000-8000-000000000016 k1 live "$(derive_claim_ago $((GH_BOUND / 3)))" "${USERNAME:-${USER:-absent}}" "$(read_host_name)"
 gi_sha=$(read_claim_ref tRun)
 out=$(CLAUDE_CODE_SESSION_ID=s-child run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh); rc=$?
 same "GH11 AC2 a child's dispatch with the beat due exits 0" "$rc" "0"
@@ -20170,7 +20745,7 @@ run_claim_cell() { # row · mode -> GC_GOT
   case "$mode" in
     preflight) base=$GC_FRESH; slug=tFresh; me=s-new; ka=k2 ;;
     take-over) base=$GC_AGED; slug=tRun; me=s-new; ka=k2 ;;
-    holder|status|beat) base=$GC_HELD; slug=tRun; me=fixture-session; ka=k1 ;;
+    holder|status|beat) base=$GC_HELD; slug=tRun; me=00000000-0000-4000-8000-000000000016; ka=k1 ;;
     lease) base=$GC_FRESH; slug=tFresh; me=s-new; ka=- ;;
     *) GC_GOT="no reacher drives mode $mode"; return 1 ;;
   esac
@@ -23099,7 +23674,7 @@ if in_shard 8; then
 # --witness`, whose question witness TOOL-dPlacedRequest-1's AC11 and AC12 arms hold.
 # ==================================================================================================
 build_claim_held
-seed_claim tRun fixture-session k1 live "$(derive_claim_ago $((GH_BOUND / 3)))" "${USERNAME:-${USER:-absent}}" "$(read_host_name)"
+seed_claim tRun 00000000-0000-4000-8000-000000000016 k1 live "$(derive_claim_ago $((GH_BOUND / 3)))" "${USERNAME:-${USER:-absent}}" "$(read_host_name)"
 git commit -q --allow-empty -m move -m "Gov-Transition: planning -> designing · build=tRun · item=i · sha=abc" --no-verify
 kw_t=$(git rev-parse HEAD); kw_f="$TMP/.git/gov-feed.log"; kw_d=$(mktemp -d); printf 'a body\n' > "$kw_d/body.txt"
 kw_pid='s/^mail — posted \([0-9a-f]*\) · .*/\1/p'; kw_ren='s/^unattended: beat — tRun · renewed [^ ]*//p'
@@ -23752,7 +24327,7 @@ out=$(CLAUDE_CODE_SESSION_ID=s-new run --preflight tRun --keepalive-id k2); rc=$
 same "DPR16 AC3 --preflight over the slug's tombstone exits 1" "$rc" "1"
 hit  "$out" "UNATTENDED check 107 FAILED — this slug's lease on the remote is a tombstone, its build landed or withdrawn, which only a patch build's draw takes, so a driver would revive a finished build; nothing was written, and the lease names its last writer: "
 build_claim_held
-seed_lease tRun fixture-session a landed "$(derive_claim_now)" k1
+seed_lease tRun 00000000-0000-4000-8000-000000000016 a landed "$(derive_claim_now)" k1
 out=$(run --resume tRun --keepalive-id k1); rc=$?
 same "DPR16 AC3 the holder's --resume over its own tombstone exits 1" "$rc" "1"
 hit  "$out" "UNATTENDED check 108 FAILED — this run's lease on the remote is a tombstone, its build landed or withdrawn, so the run must not drive the slug and nothing was written; end the run with --abort <slug> --code claim-lost, the halt code for a lost claim: "
@@ -24025,6 +24600,69 @@ sed -i 's/^RUN_CLAIMS="on"$/RUN_CLAIMS="off"/' "$LF/c1/.unattended.conf"
 rg_out=$(run_register_arm decision tFix entry.claim F2 "$LF/a.txt"); rg_rc=$?
 same "DPR12 AC7 with the switch off it prints register — off, exits 2 and the origin gains no ref" \
   "$rg_out|$rg_rc $([ "$rg_before" = "$(git --git-dir="$LF/origin.git" for-each-ref)" ] && echo unchanged || echo changed)" "register — off|2 unchanged"
+rm -rf "$LF"
+
+# ==================================================================================================
+# TOOL-dFurnishedOrders-20 — `--problems-for`, THE PROBLEMS WHOSE SUBJECT MEETS A SEED. Over the lease
+# fixture's origin and its clone c1 under RUN_CLAIMS on, with problems filed by the verb that files them:
+# a seed of `app/src/lib` meets the subject inside it and neither the sibling `app/src/lib-extra` nor `docs`
+# (AC1); a tag subject is counted and not printed (AC2); an empty stdin over a register that was read is
+# `searched-empty`, and the switch off or an origin moved away `not-installed`, naming why (AC3). A record
+# with no subject and one whose ref ends in no 12 hex are counted malformed, and a row's text is the
+# first line of the body that is not blank, a tab a space, cut at 200 bytes with a split character whole
+# out. One read serves both callers (AC7). RED, staged inside the block: a copy whose meet is a bare
+# prefix, under which AC1 hands the sibling. Waived by README rule 8 with the rest of this suite. WHAT THIS
+# BLOCK DOES NOT DRIVE: a fetch killed by its bound, and `--claims`' own rows, which the lease blocks hold.
+# ==================================================================================================
+LF=$(mktemp -d); LF_GIT=$(command -v git); write_lease_fixture
+printf 'the resolver exits 9009\nmore\n' > "$LF/p1.txt"; printf 'the sibling\n' > "$LF/p2.txt"
+for pf_s in app/src/lib/probe:p1 app/src/lib-extra/probe:p2 docs/probe:p2; do
+  run_register_arm problem "${pf_s%:*}" none "$LF/${pf_s#*:}.txt" >/dev/null
+done
+run_problems_arm() { ( cd "$LF/c1" && GOV_RUNLOG=0 bash "${PF_SH:-$SCRIPT}" --problems-for "$@" 2>/dev/null; echo "rc $?" ); }
+pf_id=$(git --git-dir="$LF/origin.git" for-each-ref --format='%(refname)' 'refs/gov/problems/app%2Fsrc%2Flib%2Fprobe/'); pf_id=${pf_id##*/}
+pf_row="- problem#$pf_id · finding · app/src/lib/probe — the resolver exits 9009"
+same "DFO20 AC1 a seed meets the subject inside it and no sibling that shares its prefix" \
+  "$(printf 'app/src/lib\r\n' | run_problems_arm item.build.unit-pass)" \
+  "problems-for item.build.unit-pass · filled · 3 read · 1 met · 0 non-path · 0 malformed"$'\n'"$pf_row"$'\n'"rc 0"
+pf_copy=$(mktemp -d); cp "$HERE/lib-unattended.sh" "$pf_copy/"
+sed 's/^      overlaps "\$sub" "\$s" || continue$/      [[ $sub == "$s"* ]] || continue/' "$SCRIPT" > "$pf_copy/prefix.sh"
+hit "$(printf 'app/src/lib\n' | PF_SH="$pf_copy/prefix.sh" run_problems_arm item.build.unit-pass)" "· filled · 3 read · 2 met ·"
+rm -rf "$pf_copy"
+run_register_arm problem ns:tag none "$LF/p1.txt" >/dev/null
+same "DFO20 AC2 a subject that is no path is counted and prints no row" \
+  "$(printf 'app/src/lib\n' | run_problems_arm item.build.unit-pass)" \
+  "problems-for item.build.unit-pass · filled · 4 read · 1 met · 1 non-path · 0 malformed"$'\n'"$pf_row"$'\n'"rc 0"
+same "DFO20 AC3 an empty seed over a register that was read is searched-empty" \
+  "$(run_problems_arm item.build.unit-pass </dev/null)" \
+  "problems-for item.build.unit-pass · searched-empty · 4 read · 0 met · 1 non-path · 0 malformed"$'\n'"rc 0"
+mv "$LF/origin.git" "$LF/away.git"
+pf_out=$(printf 'app/src/lib\n' | run_problems_arm item.build.unit-pass)
+mv "$LF/away.git" "$LF/origin.git"
+hit  "$pf_out" "problems-for item.build.unit-pass · not-installed: the remote did not answer, git fetch exited "
+same "DFO20 AC3 a remote that did not answer exits 0 and prints no other line" "$(grep -c . <<<"$pf_out") ${pf_out##*$'\n'}" "2 rc 0"
+sed -i 's/^RUN_CLAIMS="on"$/RUN_CLAIMS="off"/' "$LF/c1/.unattended.conf"
+same "DFO20 AC3 with the switch off the register is not read, and says so" \
+  "$(printf 'app/src/lib\n' | run_problems_arm item.build.unit-pass)" \
+  "problems-for item.build.unit-pass · not-installed: RUN_CLAIMS is not on, so the problem register is not read"$'\n'"rc 0"
+sed -i 's/^RUN_CLAIMS="off"$/RUN_CLAIMS="on"/' "$LF/c1/.unattended.conf"
+pf_tree=$(git --git-dir="$LF/origin.git" mktree </dev/null); pf_199=$(printf 'x%.0s' $(seq 199))
+add_problem_record() { # ref tail · message -> the record on the fixture's origin
+  printf '%s\n' "$2" > "$LF/m.txt"
+  git --git-dir="$LF/origin.git" update-ref "refs/gov/problems/$1" "$(GIT_AUTHOR_NAME=g GIT_AUTHOR_EMAIL=g@g GIT_COMMITTER_NAME=g GIT_COMMITTER_EMAIL=g@g \
+    git --git-dir="$LF/origin.git" commit-tree "$pf_tree" -F "$LF/m.txt")"
+}
+add_problem_record a/000000000001 $'gov-problem a/1\n\nitem: none\n\nsubject: app/src/lib/z'
+add_problem_record b/short $'gov-problem b/short\n\nsubject: app/src/lib/b\n\ntext'
+add_problem_record c/000000000003 $'gov-problem c/3\n\nsubject: app/src\nitem: none\n\n\n\ta\ttab'
+add_problem_record d/000000000004 $'gov-problem d/4\n\nsubject: app/src/lib/y\n\n'"$pf_199"$'\xc3\xa9 past the cut'
+same "DFO20 S2 malformed records are counted, and a row's text is its first line, controls spaced, cut whole at 200 bytes" \
+  "$(printf 'app/src/lib\n' | run_problems_arm item.build.unit-pass)" \
+  "problems-for item.build.unit-pass · filled · 8 read · 3 met · 1 non-path · 2 malformed"$'\n'"- problem#000000000003 · finding · app/src — a tab"$'\n'"$pf_row"$'\n'"- problem#000000000004 · finding · app/src/lib/y — $pf_199"$'\n'"rc 0"
+same "DFO20 S2 no item, and a second word, exit 2 naming the form" \
+  "$(run_problems_arm </dev/null | tail -n 1) $(run_problems_arm item.a item.b </dev/null | tail -n 1)" "rc 2 rc 2"
+same "DFO20 AC7 the claims and the problems are read by one reader, and the claims fetch of its own is gone" \
+  "$(sed -n '/^read_claims() {/,/^}/p' "$SCRIPT" | grep -c 'read_gov_namespace "') $(sed -n '/^read_problems_for() {/,/^}/p' "$SCRIPT" | grep -c 'read_gov_namespace soft') $(sed -n '/^read_claims() {/,/^}/p' "$SCRIPT" | grep -c 'observe_remote')" "1 1 0"
 rm -rf "$LF"
 
 # ==================================================================================================
@@ -24617,7 +25255,7 @@ remove_claim_refs; reset_tree
 # ---- in this git dir, takes no lock, and leaves the planted refusal file byte-identical. RED against
 # ---- a driver whose claim write still tests the marker: it skips the beat and the ref stays unmoved.
 build_claim_held
-seed_claim tRun fixture-session k1 live "$(derive_claim_ago $((GH_BOUND / 3)))" "${USERNAME:-${USER:-absent}}" "$(read_host_name)"
+seed_claim tRun 00000000-0000-4000-8000-000000000016 k1 live "$(derive_claim_ago $((GH_BOUND / 3)))" "${USERNAME:-${USER:-absent}}" "$(read_host_name)"
 gu_gd=$(git rev-parse --absolute-git-dir); gu_sha=$(read_claim_ref tRun)
 : > "$gu_gd/push-main-active"; printf 'gate-red\tthe bar went red\n' > "$gu_gd/pre-push-refusal"
 gu_rf=$(git hash-object "$gu_gd/pre-push-refusal")
@@ -27193,12 +27831,61 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # block, two `hit` and one `same` on the two git reads that fail, each unconditional, so FLOOR_SHARD_4 carries the
 # same +3. The block ran alone, cut from this file, and each was seen red on its staged break.
 # RAISED 4583 -> 4588 by TOOL-dMendedMail-10: its act block's 5 region-eight assertions, each unconditional.
+# RAISED 4525 -> 4553 by TOOL-dFurnishedOrders-20: its 3 region-one `--problems-for` parity assertions, its 15
+# region-two ones - the usage loop's 3, and its matrix verb's 9 across the three forms, exit status, exemption member
+# and `hit` - and its 10 region-eight `DFO20` assertions, every one unconditional. Counted by reading; no suite ran, and the arms'
+# RED-first observation is the close's, the staged prefix copy's inside the block.
+# RAISED 4553 -> 4581 by TOOL-dFurnishedOrders-16: its 3 region-one `--fork-state` parity assertions and its 25 region-four
+# ones, the stubbed `owner` answer's row, the attended dispatch's 20, `miss` on the away gate and the attended gate's 3.
+# Counted by reading; no suite ran, and the arms' RED-first observation is the close's.
+# RAISED 4581 -> 4588 by TOOL-dFurnishedOrders-37: its 7 region-four silent-door and no-bypass assertions, counted by
+# reading; no suite ran.
+# RAISED 4588 -> 4589 by TOOL-dFurnishedOrders-42: its 1 region-four wrapped-call assertion, counted by reading; no suite
+# ran.
+# RAISED 4589 -> 4646 by TOOL-dFurnishedOrders-72: its 32 region-two matrix assertions - `repaired`, `register-task` and
+# `release-task` at 9 across the three forms and an exit status each, and `repaired`'s exemption member and `hit` - its 5
+# region-four one-question assertions, and its 20 region-eight `--repaired` ones, every one unconditional. Counted off the
+# blocks' own lines; no suite ran, and the arms' RED-first observation is the close's.
+# RAISED 4525 -> 4530 by TOOL-dMendedMail-10: its act block's 5 region-eight assertions, each unconditional.
 # Counted by reading; no suite ran, and the arm's RED-first observation is the close's.
 # RAISED 4588 -> 4602 by TOOL-dMendedMail-15: its lap-limit block's 14 region-eight assertions, each unconditional.
 # Counted by reading; no suite ran, and the arm's observation inside the suite is the close's.
 # RAISED 4602 -> 4613 by TOOL-dMendedMail-16: its hold-lap block's 5 region-eight assertions and its in-place
 # lap block's 6 region-seven ones, each unconditional. Counted on each block cut out and run alone.
-FLOOR_ASSERTIONS=4613
+# RAISED 4613 -> 4625 by TOOL-aPunctualDriver-1: its 12 region-four assertions on the wake's renewal, 5 `same` and a
+# `hit` beside a fresh task, and `check_wake_full`'s pair with one `same` over a stalled task and over an idle tree,
+# each unconditional, so FLOOR_SHARD_4 carries the same +12. The arms ran alone, cut from this file, and they
+# were seen red on the base driver, on a wake that beats too early and on one that trusts the beat's exit status.
+# RAISED 4625 -> 4641 by TOOL-aPunctualDriver-2: its 16 region-four assertions on the card's route, 6 `hit`, 1 `miss`
+# and 9 `same`, each unconditional, so FLOOR_SHARD_4 carries the same +16. The arms ran alone over a fixture of
+# their own, and were seen red on the base driver, with the build comparison cut, and with a failure that sets `status`.
+# RAISED 4641 -> 4663 by TOOL-aPunctualDriver-3: its 22 region-five assertions on what main changed, 8 `hit`, 5 `miss`
+# and 9 `same`, each unconditional, so FLOOR_SHARD_5 carries the same +22. The arms ran alone over a fixture of their
+# own, and were seen red on the base driver, with each of the three reads cut and with each failure line cut.
+# RAISED 4663 -> 4670 by TOOL-aPunctualDriver-4: its 7 region-four assertions on preflight's owner-only list, one `hit`
+# and 6 `same`, each unconditional, so FLOOR_SHARD_4 carries the same +7. The arms ran alone over a fixture of their
+# own, and were seen red with the status filter cut, with the one read given the first spec alone, with the DEFERRED
+# units left out where none is live and with a list that moves the exit status.
+# RAISED 4670 -> 4692 by TOOL-aPunctualDriver-5: its 22 region-six assertions on a hand-off whose product is on main, 11
+# `hit` and 11 `same`, each unconditional, so FLOOR_SHARD_6 carries the same +22. The arms ran alone over the settle
+# block's own fixture, and were seen red with each test of `check_handoff_product` cut in turn.
+# RAISED 4692 -> 4711 by TOOL-aPunctualDriver-6: 9 region-three assertions on the forked and deferred specs `--check-specs`
+# names, 3 `hit`, 3 `same` and 3 `mutate`, and 10 region-four ones on the refusal of a deferred unit's dispatch, 3 `hit`,
+# 3 `same` and 4 `mutate`, each unconditional, so FLOOR_SHARD_3 carries +9 and FLOOR_SHARD_4 +10. The arms ran alone over
+# the suite's own fixture, and were seen red on the base driver, with the clean line kept beside a named spec, with a named
+# spec moving the exit, with the refusal moved below the FORKED hold and with it asking for the defer row.
+# RAISED 4711 -> 4714 by TOOL-aPunctualDriver-6's red fix: 3 region-three assertions on a sibling's malformed order, 1 `hit`
+# and 2 `mutate`, each unconditional, so FLOOR_SHARD_3 carries the same +3.
+# RAISED 4714 -> 4745 by TOOL-aPunctualDriver-4's fix pass: 3 region-four `same`, 2 on the card's route and 1 on the
+# DEFERRED count, 16 region-five assertions of `check_main_unchanged` and 12 region-six ones on the hand-off check's reads,
+# 8 `hit` and 4 `same`, each unconditional, so FLOOR_SHARD_4 carries +3, FLOOR_SHARD_5 +16 and FLOOR_SHARD_6 +12. The arms
+# ran alone over the suite's own fixture functions, and each was seen red on the break its block names.
+# RAISED 4745 -> 4747 by TOOL-aSingleRefusal-2: the push base's one region-seven `same` over the loop's two landing
+# modes, unconditional, so FLOOR_SHARD_7 carries the same +2. The loop ran alone, cut from this file, and each
+# was seen red on its staged break.
+# 4646 and 4555 joined over 4525 at dFurnishedOrders' merge of main: the two builds' assertions are disjoint, so both increments count.
+# JOINED at 4868 when the two builds met: each side's own increments over the shared base.
+FLOOR_ASSERTIONS=4868
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -27352,7 +28039,9 @@ PROLOGUE_ARMS=20
 # LOWERED 754 -> 702 at aHoistedArms' merge of origin/main d2b98b96e: the parity loop's 50 and the init-block arm's 2.
 # RAISED 702 -> 738 by TOOL-aHoistedArms-5: the same 36 region-one parity assertions, see FLOOR_ASSERTIONS.
 # RAISED 739 -> 742 by TOOL-dSettledFork-5: the same 3 region-one `--pay-leg` parity assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_1=742
+# RAISED 742 -> 745 by TOOL-dFurnishedOrders-20: the same 3 region-one `--problems-for` parity assertions, see FLOOR_ASSERTIONS.
+# RAISED 745 -> 748 by TOOL-dFurnishedOrders-16: the same 3 region-one `--fork-state` parity assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_1=748
 # RAISED 738 -> 739 by TOOL-dEarlyRed-12: the same 1 region-one grant-authority `same`, see FLOOR_ASSERTIONS.
 # +6 for the run_bounded and verb arms, which sit above the REGION TWO terminator and are therefore
 # paid by shard 2 as well as by an unsharded run.
@@ -27404,7 +28093,9 @@ FLOOR_SHARD_1=742
 # LOWERED 229 -> 211 by TOOL-aHoistedArms-1: the usage probe's liveness line and its 17 verbs, see FLOOR_ASSERTIONS.
 # LOWERED 229 -> 200 at aHoistedArms' merge of origin/main d2b98b96e: the probe's liveness line and main's 28 usage verbs.
 # RAISED 200 -> 315 by TOOL-aHoistedArms-5: the same 115 region-two matrix assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_2=315
+# RAISED 315 -> 330 by TOOL-dFurnishedOrders-20: the same 15 region-two `--problems-for` assertions, see FLOOR_ASSERTIONS.
+# RAISED 330 -> 362 by TOOL-dFurnishedOrders-72: the same 32 region-two matrix assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_2=362
 # RAISED 255 -> 279 by TOOL-aQuotedBrief-1: the same 24 region-three prompt-record assertions, see FLOOR_ASSERTIONS.
 # RAISED 279 -> 295 by TOOL-aQuotedBrief-2: the same 16 region-three carried-branch assertions, see FLOOR_ASSERTIONS.
 # RAISED 295 -> 323 by TOOL-aQuotedBrief-3: the same 28 region-three brief-item assertions, see FLOOR_ASSERTIONS.
@@ -27430,7 +28121,8 @@ FLOOR_SHARD_2=315
 # RAISED 471 -> 476 by TOOL-dBoundRoles-26 on 2026-11-23: its AC4 arm, 5 region-three assertions, see FLOOR_ASSERTIONS.
 # RAISED 476 -> 503 by TOOL-dBoundRoles-92 on 2026-11-24: the same 27 region-three assertions, see FLOOR_ASSERTIONS.
 # RAISED 503 -> 505 by TOOL-dLightToll-5: the same 2 region-three packet-scope assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_3=505
+# RAISED 505 -> 517 by TOOL-aPunctualDriver-6: the same 9 and 3 region-three assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_3=517
 # RAISED 373 -> 382 by TOOL-dGroundRules-66: the same 9 region-four terminal-unit assertions, see FLOOR_ASSERTIONS.
 # RAISED 382 -> 383 by TOOL-dGroundRules-70: the same 1 region-four reader assertion, see FLOOR_ASSERTIONS.
 # RAISED 383 -> 386 by TOOL-aSmoothedDispatch-1 on 2026-11-10: the same net 3 region-four --writes split assertions, see FLOOR_ASSERTIONS.
@@ -27456,14 +28148,28 @@ FLOOR_SHARD_3=505
 # RAISED 484 -> 513 by TOOL-aCountedHours-39: the same 29 region-four assertions, see FLOOR_ASSERTIONS.
 # RAISED 513 -> 525 by TOOL-aCountedHours-38's fix pass: the same 12 region-four assertions, see FLOOR_ASSERTIONS.
 # RAISED 525 -> 528 by TOOL-aCountedHours-38's second fix pass: the same 3 region-four assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_4=528
-FLOOR_SHARD_5=293
+# RAISED 528 -> 540 by TOOL-aPunctualDriver-1: the same 12 region-four assertions, see FLOOR_ASSERTIONS.
+# RAISED 540 -> 556 by TOOL-aPunctualDriver-2: the same 16 region-four assertions, see FLOOR_ASSERTIONS.
+# RAISED 556 -> 563 by TOOL-aPunctualDriver-4: the same 7 region-four assertions, see FLOOR_ASSERTIONS.
+# RAISED 563 -> 573 by TOOL-aPunctualDriver-6: the same 10 region-four assertions, see FLOOR_ASSERTIONS.
+# RAISED 573 -> 576 by TOOL-aPunctualDriver-4's fix pass: the same 3 region-four assertions, see FLOOR_ASSERTIONS.
+# RAISED 293 -> 315 by TOOL-aPunctualDriver-3: the same 22 region-five assertions, see FLOOR_ASSERTIONS.
+# RAISED 315 -> 331 by TOOL-aPunctualDriver-4's fix pass: the same 16 region-five assertions, see FLOOR_ASSERTIONS.
+# RAISED 470 -> 495 by TOOL-dFurnishedOrders-16: the same 25 region-four asked-live assertions, see FLOOR_ASSERTIONS.
+# RAISED 495 -> 502 by TOOL-dFurnishedOrders-37: the same 7 region-four silent-door assertions, see FLOOR_ASSERTIONS.
+# RAISED 502 -> 503 by TOOL-dFurnishedOrders-42: the same 1 region-four wrapped-call assertion, see FLOOR_ASSERTIONS.
+# RAISED 503 -> 508 by TOOL-dFurnishedOrders-72: the same 5 region-four one-question assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_4=614
+FLOOR_SHARD_5=331
 # RAISED 127 -> 130 by TOOL-dPlacedRequest-16: the same 3 region-six settle-over-a-tombstone assertions, see FLOOR_ASSERTIONS.
 # RAISED 130 -> 144 by TOOL-dSettledFork-8: the same 14 region-six open-decision reader assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_6=144
+# RAISED 144 -> 166 by TOOL-aPunctualDriver-5: the same 22 region-six assertions, see FLOOR_ASSERTIONS.
+# RAISED 166 -> 178 by TOOL-aPunctualDriver-4's fix pass: the same 12 region-six assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_6=178
 # LOWERED 311 -> 296 by TOOL-dWellOiledMachine-28: the same 15, all in region 7
 # RAISED 296 -> 302 by TOOL-dMendedMail-16: the same 6 region-seven in-place lap assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_7=302
+# RAISED 302 -> 304 by TOOL-aSingleRefusal-2: the same 2 region-seven push-base assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_7=304
 # LOWERED 646 -> 638 by TOOL-dPlacedRequest-11: the same 8 region-eight lock assertions, see FLOOR_ASSERTIONS.
 # RAISED 638 -> 668 by TOOL-dPlacedRequest-13: the same 30 region-eight change feed assertions, see FLOOR_ASSERTIONS.
 # RAISED 668 -> 673 by TOOL-dPlacedRequest-13: the same 5 region-eight `--feed` refusal assertions, see FLOOR_ASSERTIONS.
@@ -27537,10 +28243,13 @@ FLOOR_SHARD_7=302
 # RAISED 1540 -> 1568 by TOOL-dSettledFork-4: the same 28 region-eight held-leg assertions, see FLOOR_ASSERTIONS.
 # RAISED 1568 -> 1599 by TOOL-dSettledFork-5: the same 31 region-eight `--pay-leg` assertions, see FLOOR_ASSERTIONS.
 # RAISED 1599 -> 1601 by TOOL-dSettledFork-8: the same 2 region-eight legacy-veto assertions, see FLOOR_ASSERTIONS.
+# RAISED 1601 -> 1611 by TOOL-dFurnishedOrders-20: the same 10 region-eight `--problems-for` assertions, see FLOOR_ASSERTIONS.
+# RAISED 1611 -> 1631 by TOOL-dFurnishedOrders-72: the same 20 region-eight `--repaired` assertions, see FLOOR_ASSERTIONS.
 # RAISED 1601 -> 1606 by TOOL-dMendedMail-10: the same 5 region-eight act-field assertions, see FLOOR_ASSERTIONS.
 # RAISED 1606 -> 1620 by TOOL-dMendedMail-15: the same 14 region-eight lap-limit assertions, see FLOOR_ASSERTIONS.
 # RAISED 1620 -> 1625 by TOOL-dMendedMail-16: the same 5 region-eight hold-lap assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_8=1625
+# 1631 and 1625 joined over 1601 at dFurnishedOrders' merge of main: the two builds' assertions are disjoint, so both increments count.
+FLOOR_SHARD_8=1655
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.

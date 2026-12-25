@@ -10,10 +10,12 @@ this kit's own `coverage_join.py`, and `resolve_kit_dir`, through which `seed` f
 below between its own markers, which the parity table's `resolve_kit_dir` row holds to its canonical.
 `scan_bash`, through which a seed argv's `bash` head resolves (TOOL-dWitnessedBar-51 S32), is carried
 inline too, as the `resolve_bash_py` block the parity table's row of that name holds.
-The CLI lives on the canonical copy and, for `seed` alone, on the memory-tree kit's.
+The CLI's verbs travel in the block (TOOL-dFurnishedOrders-11 S9), and this copy runs none of them: the canonical
+copy and the memory-tree kit's do.
 """
 from __future__ import annotations
 
+import json
 import os
 import pathlib
 import re
@@ -974,4 +976,159 @@ def run_seed_cli(args, cwd):
         print(line)
         worst = max(worst, 2 if ok is None else 0 if ok else 1)
     return worst
+
+
+def _print_finding(reg, text):
+    print("%s (%s): %s" % (reg.population, reg.direction, text))
+
+
+def cmd_read(root, reg):
+    """`read <population>`: the header compared both ways, each row, each malformed line."""
+    path = pathlib.Path(root, reg.home)
+    try:
+        first = (path.read_text(encoding="utf-8").split("\n") or [""])[0].rstrip("\r")
+        rows, malformed = read_ledger(root, reg)
+    except (OSError, UnicodeDecodeError) as exc:
+        print("legacy_ledger: cannot read %s: %s" % (reg.home, exc), file=sys.stderr)
+        return 2
+    findings = 0
+    want = render_header(reg)
+    if first != want:
+        _print_finding(reg, "line 1: the header %r does not render from %s's [[ledger]] table, which "
+                            "renders %r" % (first, reg.source, want))
+        findings += 1
+    for key, (count, values, _number, _row) in rows.items():
+        print("\t".join([*key, str(count), *values]))
+    for entry in malformed:
+        _print_finding(reg, render_malformed(entry))
+        findings += 1
+    return 1 if findings else 0
+
+
+def cmd_compare(root, reg, measured_path):
+    """`compare <population> [--measured <path>]`: the base compare, then the both-ways half."""
+    findings = 0
+    result, why = compare_to_base(root, reg)
+    if result is None:
+        _print_finding(reg, "unresolved — %s" % why)
+        findings += 1
+    else:
+        for name, key in result:
+            _print_finding(reg, "%s %s" % (name, "\t".join(key)))
+            findings += 1
+    if measured_path is None:
+        print("legacy_ledger: %s: no --measured file, so the both-ways half was not run"
+              % reg.population, file=sys.stderr)
+        return 1 if findings else 0
+    at = tuple(i for i, f in enumerate(reg.fields) if f in reg.verbatim)
+    try:
+        measured, bad_m = read_rows(measured_path, len(reg.fields), tail=(), verbatim=at)
+        declared, bad_d = read_ledger(root, reg)
+    except (OSError, UnicodeDecodeError) as exc:
+        print("legacy_ledger: %s" % exc, file=sys.stderr)
+        return 2
+    for entry in bad_m:
+        _print_finding(reg, "measured %s" % render_malformed(entry))
+        findings += 1
+    for entry in bad_d:
+        _print_finding(reg, render_malformed(entry))
+        findings += 1
+    for name, key, have, want in compare_counts({k: r[0] for k, r in measured.items()},
+                                                {k: r[0] for k, r in declared.items()},
+                                                reg.direction):
+        _print_finding(reg, "%s %s (measured %s, declared %s)"
+                       % (name, "\t".join(key), have if have is not None else "none",
+                          want if want is not None else "none"))
+        findings += 1
+    return 1 if findings else 0
+
+
+def cmd_carry(root, reg):
+    """`carry <population>`: re-key the rows a rename moved and rewrite the tracked home."""
+    rc, _ = _run_git(root, "ls-files", "--error-unmatch", "--", reg.home)
+    if rc != 0:
+        print("legacy_ledger: %s is not a tracked home, so carry writes nothing (a new home is seeded, "
+              "never carried)" % reg.home, file=sys.stderr)
+        return 2
+    sha, why = resolve_compare_base(root)
+    if not sha:
+        print("legacy_ledger: no base to carry renames from: %s" % why, file=sys.stderr)
+        return 2
+    try:
+        rows, applied = carry_renames(root, reg, sha)
+        write_rows(root, reg, rows)
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        print("legacy_ledger: %s" % exc, file=sys.stderr)
+        return 2
+    for old, new in applied:
+        print("%s: carried %s -> %s" % (reg.population, old, new))
+    return 0
+
+
+def cmd_registrations(root):
+    """`registrations --json` (TOOL-dFurnishedOrders-11 S9): one JSON list, an object per registration in
+    `read_registrations`' order: its `population`, its `home`, its key's `fields` in row order, and `seeded`,
+    false where `read_home_state` finds the home absent or unarmed. A home that does not read is seeded, a
+    file being there, and `read` says why it does not."""
+    try:
+        regs = read_registrations(root)
+    except ValueError as exc:
+        print("legacy_ledger: a registration is refused:\n%s" % exc, file=sys.stderr)
+        return 2
+    held = []
+    for reg in regs:
+        try:
+            state = read_home_state(pathlib.Path(root, reg.home))
+        except (OSError, UnicodeDecodeError):
+            state = "unread"
+        held.append({"population": reg.population, "home": reg.home, "fields": list(reg.fields),
+                     "seeded": state not in ("absent", "unarmed")})
+    print(json.dumps(held))
+    return 0
+
+
+def main(argv):
+    args = list(argv[1:])
+    if args[:1] == ["seed"]:
+        return run_seed_cli(args[1:], os.getcwd())
+    measured = None
+    if "--measured" in args:
+        i = args.index("--measured")
+        if i + 1 >= len(args):
+            print("legacy_ledger: --measured takes a path", file=sys.stderr)
+            return 2
+        measured = args[i + 1]
+        del args[i:i + 2]
+    listing = args == ["registrations", "--json"]
+    if (len(args) != 2 or (args[0] not in ("read", "compare", "carry") and not listing)
+            or (measured and args[0] != "compare")):
+        print("usage: legacy_ledger.py read|compare|carry <population> [--measured <path>, compare only]\n"
+              "       legacy_ledger.py registrations --json\n"
+              "       legacy_ledger.py seed ...   (run `seed` bare for its usage)",
+              file=sys.stderr)
+        return 2
+    verb, population = args
+    rc, top = _run_git(os.getcwd(), "rev-parse", "--show-toplevel")
+    if rc != 0 or not top.strip():
+        print("legacy_ledger: not inside a git work tree", file=sys.stderr)
+        return 2
+    root = top.strip()
+    if listing:
+        return cmd_registrations(root)
+    try:
+        regs = read_registrations(root)
+    except ValueError as exc:
+        print("legacy_ledger: a registration is refused:\n%s" % exc, file=sys.stderr)
+        return 2
+    named = [r for r in regs if r.population == population]
+    if len(named) != 1:
+        print("legacy_ledger: %d registrations name %r; the CLI reads exactly one"
+              % (len(named), population), file=sys.stderr)
+        return 2
+    reg = named[0]
+    if verb == "read":
+        return cmd_read(root, reg)
+    if verb == "compare":
+        return cmd_compare(root, reg, measured)
+    return cmd_carry(root, reg)
 # <<< legacy_ledger_py
