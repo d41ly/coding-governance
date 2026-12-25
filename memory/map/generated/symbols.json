@@ -11543,6 +11543,11 @@
       "file": "tools/memory-tree/reuse_entries.py"
     },
     {
+      "id": "check_own_delegates",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_own_merge",
       "kind": "function",
       "file": "tools/push-main.test.sh"
@@ -34176,6 +34181,11 @@
       "id": "read_defs_at_sha",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
+    },
+    {
+      "id": "read_delegates",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "read_dependents",

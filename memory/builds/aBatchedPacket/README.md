@@ -104,6 +104,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | red-fix | `2026-11-14-build-TOOL-aBatchedPacket-2-red-fix-2.md`, `2026-11-14-build-TOOL-aBatchedPacket-1-red-fix-1.md` |
 | research | `2026-11-13-build-TOOL-aBatchedPacket-1-analysis.md` |
 | logs | `2026-12-21-build-TOOL-aBatchedPacket-4-1-acceptance-ledger.md`, `2026-11-14-build-TOOL-aBatchedPacket-2-1-acceptance-ledger.md` and 1 more under build/ |
-| open asks | `BACKLOG.md`, 1 open |
+| open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/aBatchedPacket/card` |
 <!-- /gen:build-routes -->

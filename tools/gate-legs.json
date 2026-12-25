@@ -3230,7 +3230,7 @@
     "tests": [
       "feature.govkit"
     ],
-    "purpose": "requires a kit's version to move when its shipped bytes do",
+    "purpose": "requires a kit's version to move when its shipped or delegate bytes do",
     "argv": [
       "python",
       "{prefix}/govkit/govkit.py",
@@ -3289,6 +3289,7 @@
       "{prefix}/memory-tree/tree_lib.py",
       "{prefix}/memory-tree/gen_build_index.py",
       "{prefix}/memory-tree/kit-dogfood-parity.test.sh",
+      "{prefix}/memory-tree/check-verdict-epoch.sh",
       "{prefix}/memory-tree/check-verdict-epoch.test.sh",
       "{prefix}/memory-tree/.memory-tree.conf.example",
       "{prefix}/drift-audit/kit.toml",
