@@ -1885,12 +1885,13 @@ def run_selftest() -> int:
         print_arm(asked == [(s[2], [f"src/{k}.txt" for k in "abcd"])],
             "TOOL-aLapsedWaiver-1 AC6 a commit inside the limits asks nothing of the generated files, and one over L1 "
             "asks once, naming the paths it counts", repr(asked))
-        stood = []
+        kit_home, anchor, stood = "run-gates", "regen.py", []      # the resolver's own two arguments
         for where, body in (("nokit", None), ("oldkit", b"import sys\nprint('usage: an older verb')\nsys.exit(2)\n")):
             home = root / f"fresh-{where}"
-            (home / "run-gates").mkdir(parents=True)
+            sibling = home / kit_home
+            sibling.mkdir(parents=True)
             if body:
-                (home / "run-gates" / "regen.py").write_bytes(body)
+                (sibling / anchor).write_bytes(body)
             try:
                 globals()[const] = home / orig_kit.name
                 stood.append(run_limits_verb(repo, s[2]))

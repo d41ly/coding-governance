@@ -12,6 +12,7 @@
 | [2026-12-25-build-TOOL-aLapsedWaiver-1-research-history-replay.md](../build/2026-12-25-build-TOOL-aLapsedWaiver-1-research-history-replay.md) | research | TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 |
 | [2026-12-25-build-TOOL-aLapsedWaiver-1-widen-1.md](../build/2026-12-25-build-TOOL-aLapsedWaiver-1-widen-1.md) | widen | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-1-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-1-prompt-writer.md) | log | TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 |
+| [2026-12-25-prompt-TOOL-aLapsedWaiver-1-10-builder.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-10-builder.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-2-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-2-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-3-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-4-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-4-spec-writer.md) | log | — |
@@ -19,6 +20,7 @@
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-6-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-6-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-7-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-7-prompt-writer.md) | log | TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-8-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-8-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aLapsedWaiver-1-9-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-9-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-brief.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-brief.md) | research | TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 |
 | [2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round1.md](../reviews/2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round1.md) | spec-audit | TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 |
 | [2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round2.md](../reviews/2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round2.md) | spec-audit | TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 |

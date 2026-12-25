@@ -26,17 +26,17 @@ that is not waived. The 42 came in through 21 landings.
 
 | Rule | Refused |
 |---|---|
-| Today, 3 files and 69 lines | 15 |
+| Today, 3 files and 69 lines (PINNED 2026-12-25) | 15 |
 | Generated files left out | 11 |
-| 6 files | 9 |
+| 6 files (PINNED 2026-12-25) | 9 |
 | No file count | 9 |
-| Generated files left out, 6 files | 5 |
-| Generated files left out, 7 files | 4 |
+| Generated files left out, 6 files (PINNED 2026-12-25) | 5 |
+| Generated files left out, 7 files (PINNED 2026-12-25) | 4 |
 | Generated files left out, no file count | 4 |
-| The same, 100 lines | 3 |
+| The same, 100 lines (PINNED 2026-12-25) | 3 |
 
-The four still refused under the chosen rule are `a1c58755fb` at 210 lines, `9ddbe4f73e` at 92 lines, and the two spec edits
-`a36f7e939f` and `2257751bb1`. The widest fix inside 69 lines is `d1df0f2d9e`: 7 files and 47 lines once
+The four still refused under the chosen rule are `a1c58755fb` at 210 lines, `9ddbe4f73e` at 92 lines (PINNED 2026-12-25), and the two spec edits
+`a36f7e939f` and `2257751bb1`. The widest fix inside 69 lines is `d1df0f2d9e`: 7 files and 47 lines (PINNED 2026-12-25) once
 `tools/gate-legs.json` is left out.
 
 ## A generated file equals its fresh render
@@ -58,10 +58,10 @@ Real messages were handed to `.githooks/commit-msg` with a product file staged.
 
 ## Cost
 
-- The whole history is graded in 30 s without the deviation join.
+- The whole history is graded in 30 s (PINNED 2026-12-25) without the deviation join.
 - With the join, in a cold clone, the leg was stopped unfinished after 17 minutes.
-- Reading all 3500 specs takes 4.7 s. Every unit's spec lies in its own build's folder, so a commit needs that folder alone.
-- A checkout of one commit takes 13 s, and `render_agents.py --check` took 27 s to 185 s under load.
+- Reading all 3500 specs (PINNED 2026-12-25) takes 4.7 s. Every unit's spec lies in its own build's folder, so a commit needs that folder alone.
+- A checkout of one commit takes 13 s (PINNED 2026-12-25), and `render_agents.py --check` took 27 s to 185 s (PINNED 2026-12-25) under load.
 
 ## What this replay cannot see
 
