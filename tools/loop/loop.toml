@@ -579,7 +579,7 @@ from = ["building"]
 item = "item.review.dispose"
 outcome = "unit"
 to = "designing"
-witness = "the review disposition promoting a unit"
+witness = "the review disposition promoting a blocker to a unit"
 
 # B11
 [[transition]]
@@ -1292,6 +1292,10 @@ stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
 [[hook]]
 key = "PreToolUse {prefix}/hooks/scratch-guard.js"
+stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
+
+[[hook]]
+key = "PreToolUse {prefix}/roles/answered-calls.js"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
 [[hook]]

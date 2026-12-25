@@ -368,16 +368,21 @@ bad=0
 # two helpers every arm routes through -- so it can never drift from the arms the way a hardcoded
 # literal does. That drift is the recorded failure this leg exists for: a suite printed a fixed
 # `PASS (130 assertions)` for its whole life with no counter behind it.
-FLOOR_ASSERTIONS=441
-# RAISED 437 -> 441 by TOOL-dTimedGlance-3 on 2026-12-24: the block's four new cases, one assertion each.
-# RAISED 418 -> 437 by TOOL-dTimedGlance-1 on 2026-12-24: the process-table block's 19 cases, one
-# assertion each. Counted one per executed `ok … || nope` pair; this pass runs no suite.
+FLOOR_ASSERTIONS=447
+# 426 -> 447 at the merge of TOOL-dTimedGlance-1 and -3 with main: the process-table block's 21 cases, one
+# assertion each. Its two start-up cases went, since the scope probe reads its winpid from /proc and runs no `ps`.
+# 418 and 418 -> 426 at the merge of the two builds below: each raised 410 by its own eight.
 # RAISED 412 -> 418 by TOOL-dSteadyBar-12 on 2026-12-24: the AC3 loop's `failrows` case, one, the check
 # that a breached `ps` is gone in its two sleep cases, and the three stopped callers. Counted one per
 # executed `ok … || nope` pair; this pass runs no suite.
 # RAISED 410 -> 412 by TOOL-dSteadyBar-10 on 2026-12-24: the AC3 loop's `sleep-notimeout` case, its
 # shared assertion and its wall-seconds bound. Counted one per executed `ok … || nope` pair; this pass
 # runs no suite.
+# RAISED 415 -> 418 by TOOL-aLeashedReaper-1's review fold on 2026-12-23: `check_residue_gone` beside a hanging
+# `ps`, its skip counted the same, and a residue verb that refuses and one that is absent. Counted as below.
+# RAISED 410 -> 415 by TOOL-aLeashedReaper-1 on 2026-12-23: the listings beside a hanging `ps`, two, the start
+# records, two, and the bounded residue call, one. Counted one per executed `ok … || nope` pair, each skip
+# counted the same; this pass runs no suite.
 # RAISED 409 -> 410 by TOOL-cFencedWalk-10 on 2026-12-22: a conf naming the runner is the default bar.
 # RAISED 405 -> 409 by TOOL-cFencedWalk-7 on 2026-12-22: three refused GATE_CMD shapes and one commented
 # declaration. Counted one per executed `ok … || nope` pair; this pass runs no suite.
@@ -1518,15 +1523,15 @@ done
 [ -s "$tmp/ps-sleep.pids" ] && kill -9 $(<"$tmp/ps-sleep.pids") 2>/dev/null
 
 # TOOL-dTimedGlance-1: every other `ps` read of the runner, by its caller, under a `ps` that never answers,
-# one that fails after its rows, and the real one. All cases run at once, each over process groups of its own.
+# one that fails after its rows, and the real one. The `/proc` table is hidden from the slice, because a host
+# that has one never asks `ps`; the block after this one holds that path. All cases run at once, each over process groups of its own.
 # The `unset` is taken only from the line under its function's closing brace, so a deleted one and a moved
 # one are both missing here, and the steady cases, which start with PS_BREACHED exported, then red.
-awk '/^(read_ps_table|scan_descendants|remove_descendants|scan_group|remove_group_residue|run_leg_reap|run_outstanding_reap|arm_wall|check_residue_gone|resolve_procmon_scope)\(\) \{/,/^}/; /^GATE_REAP_BOUND=/
-  /^read_ps_table\(\) \{/ {b=1} b && /^}/ {e=NR; b=0} e && NR==e+1 && /^unset PS_BREACHED$/' "$RUNNER" > "$tmp/tg-fns.sh"
-awk '/^if \[ -f "\$PROCMON_REAP" \]/,/^fi$/' "$RUNNER" > "$tmp/tg-start.sh"
+awk '/^(read_ps_table|scan_descendants|remove_descendants|scan_group|remove_group_residue|run_leg_reap|run_outstanding_reap|arm_wall|check_residue_gone|print_process_rows|read_process_rows)\(\) \{/,/^}/; /^GATE_REAP_BOUND=/
+  /^read_ps_table\(\) \{/ {b=1} b && /^}/ {e=NR; b=0} e && NR==e+1 && /^unset PS_BREACHED$/' "$RUNNER" | sed 's#"/proc/$$/pgid"#"/proc/none/pgid"#' > "$tmp/tg-fns.sh"
 # Runs one caller over three live process groups and writes what it answered to <dir>/got, in a bash of its own.
-run_tg_case() { # <functions> <case> <dir> <start-up slice>
-d=$3 WORK=$3/work CEILINGS_LIVE=0 PROCMON_OK=0 PROCMON_WHY="" WALL=1 WALL_ARMED=0 GATE_REAP_BOUND=120 ROOT=$3
+run_tg_case() { # <functions> <case> <dir>
+d=$3 WORK=$3/work CEILINGS_LIVE=0 PROCMON_OK=0 WALL=1 WALL_ARMED=0 GATE_REAP_BOUND=120 ROOT=$3
 export TMPDIR="$d"; mkdir -p "$WORK"; . "$1"; set -m
 for n in 1 2 3; do bash -c 'sleep 90 & echo $! > "$1"; wait' _ "$d/kid.$n" & echo $! > "$d/root.$n"; done
 set +m; disown -a
@@ -1550,8 +1555,6 @@ case "$2" in
   teardown) for n in 1 2 3; do cp "$d/root.$n" "$WORK/$n.pid"; done; run_outstanding_reap 2> "$d/said" ;;
   wall)     for n in 1 2 3; do cp "$d/root.$n" "$WORK/$n.pid"; done; arm_wall 2> "$d/said"
             while kill -0 "$WALL_PID" 2>/dev/null; do sleep 0.1; done ;;
-  start)    PROCMON_REAP=$d/reap.py PROCMON_SCOPE=$d/scope.py PYBIN=$d/py; : > "$PROCMON_REAP"; : > "$PROCMON_SCOPE"
-            printf '#!/bin/sh\necho "IN SCOPE"\n' > "$PYBIN"; chmod +x "$PYBIN"; . "$4"; echo "$PROCMON_WHY" > "$d/said" ;;
 esac
 sleep 0.3
 said=other; read -r line < "$d/said"
@@ -1559,49 +1562,48 @@ case " $line " in
   "  ") said=silent ;;
   *"did not answer"*" already gone "*"its descendants are unknown"*) said=gone ;;
   *"did not answer"*) said=unknown$(grep -c 'did not answer' "$d/said") ;;
-  *" delegating "*) said=delegating ;;
   *" $(<"$d/kid.1") "*) said=listed ;;
 esac
 asked=0; [ -s "$CN_PS_SELF" ] && asked=$(grep -c . "$CN_PS_SELF")
 echo "rc=${rc:-0} roots=$(check_alive root) kids=$(check_alive kid) asked=$asked said=$said" > "$d/got"
 }; export -f run_tg_case
-# `ps-steady` is the real `ps`, asked again when a signal ended it. The MSYS `ps -ef` can abort on every try
-# for seconds at a time while its `ps -e` answers, so after three tries the same live table is read from that.
-mkdir -p "$tmp/ps-steady"
+# `ps-steady` is the real `ps`, asked again when a signal ended it. The MSYS `ps` has no `-o`, so there the same
+# four columns come from its `-e`, whose row may open with a state letter. `ps-lastfail` prints that and fails.
+mkdir -p "$tmp/ps-steady" "$tmp/ps-lastfail"
 { printf '#!/bin/sh\np="%s"\n' "$(command -v ps)"; cat <<'PS'
-for t in 1 2 3; do "$p" "$@" > "$CN_PS_SELF.out" 2>/dev/null; rc=$?; [ "$rc" -gt 127 ] || break; done
-if [ "$rc" -gt 127 ] && [ "$1" = -ef ] && "$p" -e > "$CN_PS_SELF.out" 2>/dev/null; then
-  rc=0; awk 'NR == 1 { print "UID PID PPID"; next } { o = ($1 ~ /^[0-9]+$/) ? 0 : 1; print "u", $(1 + o), $(2 + o) }' "$CN_PS_SELF.out"
-else cat "$CN_PS_SELF.out"; fi
-exit "$rc"
+"$p" "$@" > "$CN_PS_SELF.out" 2>/dev/null || {
+  for t in 1 2 3; do "$p" -e > "$CN_PS_SELF.out" 2>/dev/null; rc=$?; [ "$rc" -gt 127 ] || break; done
+  [ "$rc" = 0 ] || exit "$rc"
+  exec awk 'NR == 1 { print "UID PID PPID PGID"; next } { o = ($1 ~ /^[0-9]+$/) ? 0 : 1; print 0, $(1 + o), $(2 + o), $(3 + o) }' "$CN_PS_SELF.out"
+}
+cat "$CN_PS_SELF.out"
 PS
 } > "$tmp/ps-steady/ps"
-chmod +x "$tmp/ps-steady/ps"
-tg_all="failrows:walk failrows:dead failrows:group failrows:worker failrows:clean"
-for tg_c in walk group residue live worker clean teardown wall start; do tg_all="sleep:$tg_c steady:$tg_c $tg_all"; done
+printf '#!/bin/sh\n"%s" "$@"\nexit 1\n' "$cn_pd/ps-steady/ps" > "$tmp/ps-lastfail/ps"
+chmod +x "$tmp/ps-steady/ps" "$tmp/ps-lastfail/ps"
+tg_all="lastfail:walk lastfail:dead lastfail:group lastfail:worker lastfail:clean"
+for tg_c in walk group residue live worker clean teardown wall; do tg_all="sleep:$tg_c steady:$tg_c $tg_all"; done
 for tg_k in $tg_all; do
   tg_d="$cn_pd/tg-${tg_k/:/-}"; mkdir -p "$tg_d"
   tg_b=""; [ "${tg_k%:*}" = steady ] && tg_b=PS_BREACHED=1   # which the runner's own `unset` must undo
-  env $tg_b CN_PS_SELF="$tg_d/self" PATH="$cn_pd/ps-${tg_k%:*}:$PATH" bash -c 'run_tg_case "$@"' _ "$tmp/tg-fns.sh" "${tg_k#*:}" "$tg_d" "$tmp/tg-start.sh" >/dev/null 2>&1 & echo "$!" > "$tg_d/pid"
+  env $tg_b CN_PS_SELF="$tg_d/self" PATH="$cn_pd/ps-${tg_k%:*}:$PATH" bash -c 'run_tg_case "$@"' _ "$tmp/tg-fns.sh" "${tg_k#*:}" "$tg_d" >/dev/null 2>&1 & echo "$!" > "$tg_d/pid"
 done; export -nf run_tg_case
-tg_start=delegating; ps -W >/dev/null 2>&1 || tg_start=other   # only an MSYS ps has -W
 read_tg_want() { # <stub>:<case> -> TG_WANT, what that caller answers
   case "$1" in
     sleep:walk)                  TG_WANT="rc=0 roots=23 kids=123 asked=1 said=unknown1" ;;
-    failrows:walk)               TG_WANT="rc=0 roots=23 kids=123 asked=0 said=unknown1" ;;
-    failrows:dead)               TG_WANT="rc=0 roots=23 kids=123 asked=0 said=gone" ;;
-    failrows:worker)             TG_WANT="rc=1 roots=123 kids=123 asked=0 said=unknown1" ;;
+    lastfail:walk)               TG_WANT="rc=0 roots=23 kids=123 asked=0 said=unknown1" ;;
+    lastfail:dead)               TG_WANT="rc=0 roots=23 kids=123 asked=0 said=gone" ;;
+    lastfail:worker)             TG_WANT="rc=1 roots=123 kids=123 asked=0 said=unknown1" ;;
     sleep:group)                 TG_WANT="rc=3 roots=123 kids=123 asked=1 said=silent" ;;
-    failrows:group)              TG_WANT="rc=3 roots=123 kids=123 asked=0 said=silent" ;;
-    sleep:residue|sleep:start)   TG_WANT="rc=0 roots=123 kids=123 asked=1 said=unknown1" ;;
+    lastfail:group)              TG_WANT="rc=3 roots=123 kids=123 asked=0 said=silent" ;;
+    sleep:residue)               TG_WANT="rc=0 roots=123 kids=123 asked=1 said=unknown1" ;;
     sleep:live|sleep:worker)     TG_WANT="rc=1 roots=123 kids=123 asked=1 said=unknown1" ;;
     sleep:clean)                 TG_WANT="rc=1 roots=23 kids=23 asked=1 said=unknown1" ;;
-    failrows:clean)              TG_WANT="rc=1 roots=23 kids=23 asked=0 said=unknown1" ;;
+    lastfail:clean)              TG_WANT="rc=1 roots=23 kids=23 asked=0 said=unknown1" ;;
     sleep:teardown|sleep:wall)   TG_WANT="rc=0 roots=none kids=123 asked=1 said=unknown3" ;;
     steady:group)                TG_WANT="rc=0 roots=123 kids=123 asked=0 said=listed" ;;
     steady:live|steady:worker)   TG_WANT="rc=1 roots=123 kids=123 asked=0 said=listed" ;;
     steady:teardown|steady:wall) TG_WANT="rc=0 roots=none kids=none asked=0 said=silent" ;;
-    steady:start)                TG_WANT="rc=0 roots=123 kids=123 asked=0 said=$tg_start" ;;
     *)                           TG_WANT="rc=0 roots=23 kids=23 asked=0 said=silent" ;;
   esac
 }
@@ -1617,6 +1619,74 @@ for tg_k in $tg_all; do
   for tg_f in "$tg_d"/pid "$tg_d"/root.* "$tg_d"/kid.* "$tg_d"/self; do [ -s "$tg_f" ] && kill -9 $(<"$tg_f") 2>/dev/null; done
 done
 [ -s "$tmp/ps-sleep.pids" ] && kill -9 $(<"$tmp/ps-sleep.pids") 2>/dev/null
+
+# --- TOOL-aLeashedReaper-1 AC1: the runner's own listings answer beside a `ps` that never returns ----
+# The process helpers, SLICED out of the runner, over a tree this arm starts, with the hanging `ps` first
+# on the path. A host whose `/proc` names no group lists through `ps` by design, so it is a counted skip.
+awk '/^(read_ps_table|print_process_rows|read_process_rows|scan_descendants|remove_descendants|scan_group|check_residue_gone)\(\) \{/,/^}/' "$RUNNER" > "$tmp/lr-fns.sh"
+if [ -r "/proc/$$/pgid" ] && timeout -k 1s 10 true >/dev/null 2>&1; then
+  timeout 120 bash -c 'echo $$ > "$1"; sleep 100; :' _ "$tmp/lr-kid" & lr_g=$!
+  for ((lr_i = 0; lr_i < 100; lr_i++)); do [ -s "$tmp/lr-kid" ] && break; sleep 0.1; done
+  read -r lr_kid < "$tmp/lr-kid"
+  mkdir -p "$tmp/lr-work"; printf '%s' "$lr_g" > "$tmp/lr-work/0.pid"
+  PATH="$cn_pd/ps-sleep:$PATH" WORK="$tmp/lr-work" timeout -k 1s 20 bash -c '. "$1"; check_residue_gone 0; echo "$RESIDUE" > "$2"' _ "$tmp/lr-fns.sh" "$tmp/lr-out"; lr_rc=$?
+  lr_got=" $(<"$tmp/lr-out") "
+  [ "$lr_rc" = 0 ] && [[ $lr_got == *" $lr_g "* && $lr_got == *" $lr_kid "* ]] \
+    && ok "aLR1-AC1 ...and check_residue_gone returns with the live worker and its child" \
+    || nope "aLR1-AC1 check_residue_gone exited $lr_rc (124: it hung) and named '$lr_got', want $lr_g and $lr_kid"
+  PATH="$cn_pd/ps-sleep:$PATH" timeout -k 1s 20 bash -c '. "$1"; scan_group "$2" > "$3"; remove_descendants "$2"' _ "$tmp/lr-fns.sh" "$lr_g" "$tmp/lr-out"; lr_rc=$?
+  lr_got=" $(<"$tmp/lr-out")"; sleep 1
+  [ "$lr_rc" = 0 ] && [[ $lr_got == *" $lr_g "* && $lr_got == *" $lr_kid "* ]] \
+    && ok "aLR1-AC1 with a ps that never returns, scan_group lists the group and the walk returns" \
+    || nope "aLR1-AC1 the sliced listings exited $lr_rc (124: they hung) and listed '$lr_got', want $lr_g and $lr_kid"
+  kill -0 "$lr_kid" 2>/dev/null \
+    && { nope "aLR1-AC1 the walked tree still holds $lr_kid"; kill -9 "$lr_kid" 2>/dev/null; } \
+    || ok "aLR1-AC1 ...and the walked tree is gone"
+  wait "$lr_g" 2>/dev/null
+else
+  skipped "aLR1-AC1 this /proc names no process group, or no timeout runs, so the listings were not run beside a hanging ps"
+  skipped "aLR1-AC1 ...nor was the walked tree looked at"
+  skipped "aLR1-AC1 ...nor was check_residue_gone"
+fi
+# --- TOOL-aLeashedReaper-1 AC2: one start record per leg start, written before an unbounded leg runs ---
+# `free` declares no ceiling and exits 0 only where its own record is already there.
+rec_repo
+printf '#!/usr/bin/env bash\nread -r id < .git/gate-run/current || [ -n "$id" ]\n[ -s ".git/gate-run/$id/1.start" ]\n' > "$REC_T/fx/free.sh"
+rec_legs '[ {"name": "bound", "argv": ["bash", "fx/a.sh"], "ceiling": 20}, {"name": "free", "argv": ["bash", "fx/free.sh"]} ]'
+rc=$(rec_run GATE_FULL=1 CLAUDE_CODE_SESSION_ID=lr-ses)
+d=$(rec_dir); lr_0=""; lr_1=""; IFS= read -r lr_0 < "$d/0.start"; IFS= read -r lr_1 < "$d/1.start"
+if timeout -k 1s 10 true >/dev/null 2>&1; then
+  [[ $lr_0 =~ ^[0-9]+$'\t'[0-9]{10}$'\t'20$'\t'lr-ses$'\t'attended$ ]] \
+    && ok "aLR1-AC2 a bounded leg's start record holds its group, start, limit, session and cause" \
+    || nope "aLR1-AC2 the bounded leg's start record reads '$lr_0'"
+else
+  skipped "aLR1-AC2 no timeout runs here, so no leg leads a group"
+fi
+[ "$rc" = 0 ] && [[ $lr_1 =~ ^-$'\t'[0-9]{10}$'\t'0$'\t'lr-ses$'\t'attended$ ]] \
+  && ok "aLR1-AC2 an unbounded leg finds its own record, group '-' and limit 0, while it runs" \
+  || nope "aLR1-AC2 rc=$rc, and the unbounded leg's start record reads '$lr_1'"
+rec_done
+# --- TOOL-aLeashedReaper-1 AC6: the residue call is bounded, and a verb that hangs is one NOTE -------
+# `run_own_residue`, SLICED out with its bound lowered, over a verb whose own child holds its output open, one
+# that exits 1, and none.
+awk '/^run_own_residue\(\) \{/,/^}/' "$RUNNER" | sed 's/-k 5s 30 /-k 1s 2 /' > "$tmp/lr-block.sh"
+run_lr_residue() { # -> lr_rc, lr_got
+  ( WORK=$tmp; PROCMON_REAP="$tmp/lr-pm/reap.py"; CEILINGS_LIVE=1; PYBIN=$DC_PY; RUN_CAUSE=attended; . "$tmp/lr-block.sh"; run_own_residue ) > "$tmp/lr-out" 2>&1; lr_rc=$?
+  lr_got=$(<"$tmp/lr-out")
+}
+mkdir -p "$tmp/lr-pm"
+printf 'import subprocess, sys, time\nsubprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])\ntime.sleep(30)\n' > "$tmp/lr-pm/tether.py"
+lr_t=$SECONDS; run_lr_residue; lr_t=$((SECONDS - lr_t))
+[ "$lr_rc" = 0 ] && [ "$lr_t" -lt 15 ] && [[ $lr_got == "run-gates: NOTE - "*"did not finish"* && $lr_got != *$'\n'* ]] \
+  && ok "aLR1-AC6 a residue verb that hangs is ended at its bound, one NOTE, and the bar goes on" \
+  || nope "aLR1-AC6 the call exited $lr_rc after ${lr_t}s and printed '$lr_got'"
+printf 'raise SystemExit(1)\n' > "$tmp/lr-pm/tether.py"; run_lr_residue
+[ "$lr_rc" = 0 ] && [[ $lr_got == "run-gates: NOTE - "*"did not finish (exit 1)"* && $lr_got != *$'\n'* ]] \
+  && ok "aLR1-AC6 a residue verb that refuses is one NOTE naming its exit" \
+  || nope "aLR1-AC6 a verb that exits 1 gave $lr_rc and printed '$lr_got'"
+rm -f "$tmp/lr-pm/tether.py"; run_lr_residue
+[ "$lr_rc:$lr_got" = 0: ] && ok "aLR1-AC6 a kit with no tether.py prints nothing" \
+  || nope "aLR1-AC6 an absent verb gave $lr_rc and printed '$lr_got'"
 
 # --- AC14: neither the turnstile ticker nor the census sampler outlives the bar --------------------
 # The DEFAULT TTL on purpose: its ticker sleeps a sixth of it, so a ticker the exit does not stop is

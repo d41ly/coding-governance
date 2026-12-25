@@ -70,7 +70,19 @@ shape = "set"
 widens = "add"
 
 [[field]]
+name = "verifies"
+shape = "set"
+
+[[field]]
+name = "subject-reads"
+shape = "set"
+
+[[field]]
 name = "rules"
+shape = "set"
+
+[[field]]
+name = "slices"
 shape = "set"
 
 [[field]]

@@ -347,6 +347,12 @@
 <!-- slot: row -->
 <!-- slot: floor -->
 
+## hooks.scratch-guard.frame-caller
+
+<!-- units: message.hooks.scratch-guard.frame-caller -->
+<!-- slot: caller -->
+<!-- slot: command -->
+
 ## hooks.scratch-guard.role-gate.no-root
 
 <!-- units: message.hooks.scratch-guard.role-gate.no-root -->
@@ -651,6 +657,15 @@
 <!-- slot: path -->
 <!-- slot: prompt -->
 <!-- slot: file -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.pointer-line
+
+<!-- units: message.hooks.spawn-guard.role-handoff.pointer-line -->
+<!-- slot: count -->
+<!-- slot: read -->
+<!-- slot: want -->
 <!-- slot: route -->
 <!-- slot: author -->
 
@@ -1152,6 +1167,13 @@
 
 <!-- units: message.hooks.spawn-guard.spec-audit-pack.threw -->
 <!-- slot: error -->
+
+## hooks.answered-calls.answered-call
+
+<!-- units: message.hooks.answered-calls.answered-call -->
+<!-- slot: call -->
+<!-- slot: block -->
+<!-- slot: key -->
 
 ## hooks.return-check.return-shape
 

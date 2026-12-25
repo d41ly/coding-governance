@@ -1,6 +1,6 @@
 # runtime — the one act launcher, and the spike that measured what it launches
 
-<!-- gov:kit runtime@1.5 -->
+<!-- gov:kit runtime@1.7 -->
 
 The runtime kit starts a role agent for one act of the loop. It holds `launch.py`, the one launcher
 every act goes through; `spike.py`, the platform spike that measured how a headless act session
@@ -381,6 +381,20 @@ POSIX, one crontab line (the trailing comment names it the way the Windows task 
 bound run and does nothing else — no kill, no launch, no attempt line, no login probe. The two knobs
 it reads, `RESUME_ATTEMPTS` and `RESUME_TURNS`, are the root `.unattended.conf`'s and are announced
 on stderr when absent.
+
+`resume-tick.sh --repo <root> --build <slug>` serves that build's lease alone: `run_supervisors` starts its
+supervisor or finds it live, and no other step runs, not the worktree walk, the owner items, the waits, the
+cadence items, the mirror, the pick or the prune. It composes with `--dry-run`. A value that is no slug is
+refused, exit 2, and a slug this node holds no live or held build lease of prints one `not started` line,
+exit 0. `run.py <slug>` passes it, so starting a build never starts another's supervisor; the registered task
+passes none (`TOOL-aNarrowedTick-1`).
+
+For each run it reads `LIVE` or `STALE`, before that verdict's own row, the tick calls `owner_items.py stopped <slug>
+<transcript>` (`TOOL-aNarrowedTick-2`): a transcript whose last main-chain reply is a login or usage-limit API error
+raises one owner item `session-stopped`, one per unbroken run of errors, with one `session-stopped` health event. The
+post carries `GOV_MAIL_SENDER=node`, so a tick with no session id posts as this node (`TOOL-dMendedMail-9`). A failed call prints one line on standard error and, where it posted nothing, leaves
+`session-stop-unreported` with its exit and none of its text. The report is
+inert until the owner registers the tick, and pushed nowhere until a row is at `point.notification-adapters`.
 
 A HELD run is the tick's too (`TOOL-dWellOiledMachine-28` S6): once the `resume-owed` fire instant the hold
 recorded has passed, it launches one fresh session with the three lines `unattended.sh --restart-prompt

@@ -5,6 +5,7 @@
     python loop_items.py check [--selftest]
     python loop_items.py new <name> --step <step> --actor <actor> --witness-by <text> --owner <build>
                          [--input <layer:what>]... [--allowance <text>] [--returns <record>]
+    python loop_items.py matrix [--role <slot>] [--json]
     python loop_items.py --fixture --plant <case>
 
 THE KIND. The kinds register's `kind.item` row names this module's `new` as its factory, `item-schema.toml`
@@ -56,6 +57,14 @@ counts, 1, never the count itself, which gov's own rows move (TOOL-dMendedMail-5
 line per run, and exits 0 where every run answers as owed, whatever the scratch's `check` would answer;
 `declaration-join` resolves every composed row instead, and counts the rows resolved beside the rows composed.
 
+`matrix` prints who acts in which item (TOOL-dFurnishedOrders-9): `derive_role_matrix` over the composed items
+and the role catalogue composed in the repository the kit sits in, as a table, one row per role and per other
+actor kind and one column per step, then one `loop: undeclared` line per item whose role the catalogue does not
+hold; with `--json`, that matrix beside `items`, the `inputs` and `returns` of each item a role acts in. With
+`--role <slot>` it prints that role's row alone, each item with its inputs and its return. It is computed at each
+call and written nowhere. Exit 0; 1 where the definition or a composition refuses; 2 where no role catalogue
+reads, one `loop: matrix unarmed` line, or where `<slot>` names no role of it.
+
 `read_composed_items` is the composition's rows as `position.py` and `upstream.py` read them: gov's own
 rows where the composition is unarmed, ValueError where it refuses; given a revision, it reads the
 composition at that pin through `composition.py`'s `read_composition_at`, as `position.py` does.
@@ -82,9 +91,10 @@ sys.dont_write_bytecode = True
 KIT = pathlib.Path(__file__).absolute().parent
 if str(KIT) not in sys.path:
     sys.path.insert(0, str(KIT))
-from loop_lib import (DEFINITION, SEG, STEP_TAGS, LoopError, check_item_declarations, check_loop,  # noqa: E402
+from loop_lib import (ACTOR_KINDS, DEFINITION, SEG, STEP_TAGS, LoopError, check_item_declarations, check_loop,  # noqa: E402
                       check_program, check_witness_classes, read_definition, read_item_rows, read_layer_tags,
-                      read_memory_tree, read_role_defaults, resolve_kit_dir, run_selftest_cases)
+                      read_memory_tree, read_role_defaults, resolve_item_declaration, resolve_kit_dir,
+                      run_selftest_cases)
 
 SAY = "loop"
 KIND = "item"
@@ -136,6 +146,8 @@ PLANTS = {
     "role-layer": "gov items acting as role:gov-deployer and role:gov-prompt-writer, and the repository item "
                   "item.build.adopter.ship acting as role:gov-deployer",
     "role-core": "the same three items, each acting as role:gov-builder",
+    "ghost-actor": "the repository item item.build.adopter.ghost acting as role:gov-ghost, which the role catalogue "
+                   "does not hold, so the matrix lists it undeclared and its declaration line reads pending",
     "declaration-repo": "the declaration of the repository item item.build.adopter.ship, acting as role:gov-builder",
     "declaration-inputs": "the declaration of item.test.select under an amends adding one input",
     "declaration-actor": "the declaration of item.build.unit-pass, its actor patched to role:adopter.triager beside "
@@ -176,6 +188,7 @@ CASES = (("check", 0, "loop: items composed", "row(s)"),
          ("definition-uncommitted", 2, "loop: fixture · render after the commit", "gov:item"),
          ("role-layer", 1, "loop: refused", "layer.distribution"),
          ("role-core", 0, "loop: item roles", "role item(s) graded"),
+         ("ghost-actor", 0, "loop: fixture · matrix", "item.build.adopter.ghost · role:gov-ghost"),
          ("declaration-repo", 0, "loop: fixture · declaration · exit 0",
           "item.build.adopter.ship · role:gov-builder · allowance product from role:gov-builder · outcomes done"),
          ("declaration-inputs", 0, "loop: fixture · declaration · exit 0", "layer.flow:the fixture's added input"),
@@ -206,11 +219,13 @@ else:
 #: What the `declaration-` plants of TOOL-dBoundRoles-91 write: the repository item, the item whose actor the
 #: composed catalogue holds under gov's tag, the input an amends adds, and the repository role an actor patch names.
 SHIP_ITEM, CLASH_ITEM = "item.build.%s.ship" % ADOPTER, "item.build.%s.clash" % ADOPTER
+#: The `ghost-actor` plant's item and the actor no role catalogue holds (TOOL-dFurnishedOrders-9).
+GHOST_ITEM, GHOST_ACTOR = "item.build.%s.ghost" % ADOPTER, "role:gov-ghost"
 ADDED_INPUT = "layer.flow:the fixture's added input"
 TRIAGER = {"tag": "role.%s.triager" % ADOPTER, "name": "triager", "description": "Triages a request.",
            "tools": ["Read"], "model": "inherit", "workflow": "triage", "layer": "layer.roles", "acts-as": "item",
-           "shapes": ["single"], "reads": ["field.input.spec"], "writes": ["none"], "rules": ["verify"],
-           "mandatory": "no", "output": "a triage line in its return", "agent": "true", "effort": "medium",
+           "shapes": ["single"], "reads": ["field.input.spec"], "writes": ["none"], "verifies": ["none"],
+           "subject-reads": ["none"], "rules": ["verify"], "mandatory": "no", "output": "a triage line in its return", "agent": "true", "effort": "medium",
            "budget": "4000", "return": "outcome:done|returned, why:text?",
            "never": ["edits a file \u2014 unenforced \u2014 the role writes nothing"]}
 #: The join probe `declaration-join` runs in its scratch, argv[1] the scratch's loop kit: the tag of each composed
@@ -387,6 +402,86 @@ def check_item_roles(items, roles, layers):
         if keys.get("acts-as") == "cycle":
             refusals.append("item %s names role.%s, a cycle role, which acts in no item" % (tag, slot))
     return refusals
+
+
+def derive_role_matrix(items, roles):
+    """`{"steps", "roles", "kinds", "undeclared"}`, who acts in which item (TOOL-dFurnishedOrders-9 S1), of the
+    composed `[[item]]` rows `items` and the role catalogue `roles`, `read_role_defaults`': `steps` the step
+    segment of each tag, in the order the rows open them; `roles` each slot's `{step: [item tags]}`, empty for
+    a role acting in no item; `kinds` the same per other actor kind; `undeclared` one `{"item", "actor"}` per
+    item whose actor names no slot of the catalogue, or no actor kind. Each item lands in exactly one place. An
+    actor `role:adopter.<name>` is the slot `<name>`, as `loop_lib.derive_composed_declaration` reads it, and is
+    undeclared where that slot is another tag's."""
+    held, kinds = {slot: {} for slot in roles}, {k: {} for k in ACTOR_KINDS if k != "role"}
+    steps, undeclared = [], []
+    for row in items:
+        tag, actor = row["tag"], str(row.get("actor"))
+        step, (kind, _, name) = tag.split(".")[1], actor.partition(":")
+        if step not in steps:
+            steps.append(step)
+        cells = kinds.get(kind)
+        if kind == "role":
+            slot = derive_actor_slot(actor)
+            if slot in roles and (slot == name or roles[slot].get("tag") == "role." + name):
+                cells = held[slot]
+        if cells is None:
+            undeclared.append({"item": tag, "actor": actor})
+        else:
+            cells.setdefault(step, []).append(tag)
+    return {"steps": steps, "roles": held, "kinds": kinds, "undeclared": undeclared}
+
+
+def derive_actor_slot(actor):
+    """The catalogue slot a `role:` actor names, a repository role's `adopter.` taken off."""
+    return actor[len(REPO_ROLE if actor.startswith(REPO_ROLE) else "role:"):]
+
+
+def run_matrix(argv):
+    """The `matrix` verb: -> its exit."""
+    import argparse
+    ap = argparse.ArgumentParser(prog="loop_items.py matrix")
+    ap.add_argument("--role")
+    ap.add_argument("--json", action="store_true")
+    a = ap.parse_args(argv)
+    root = next((d for d in (KIT, *KIT.parents) if (d / ".git").exists()), KIT)
+    try:
+        roles, why = read_role_defaults(KIT, root)
+        rows = read_composed_items(root)
+    except (LoopError, ValueError) as e:
+        print("%s: refused · %s" % (SAY, e))
+        return 1
+    if roles is None:
+        print("%s: matrix unarmed · %s" % (SAY, why))
+        return 2
+    matrix = derive_role_matrix(rows, roles)
+    if a.role is not None:
+        if a.role not in roles:
+            print("%s: refused · matrix --role %s · no role of the catalogue: %s" % (SAY, a.role, " ".join(sorted(roles))))
+            return 2
+        matrix = {"steps": matrix["steps"], "roles": {a.role: matrix["roles"][a.role]}}
+    acting = {t for cells in matrix["roles"].values() for tags in cells.values() for t in tags}
+    items = {}
+    for row in rows:
+        if row["tag"] in acting:
+            got = resolve_item_declaration(dict(row, actor="role:" + derive_actor_slot(row["actor"])), roles)
+            items[row["tag"]] = {"inputs": got["inputs"], "returns": got["returns"]}
+    if a.json:
+        print(json.dumps(dict(matrix, items=items), ensure_ascii=False))
+        return 0
+    if a.role is not None:
+        for tag, item in items.items():
+            print("- %s\n  - inputs: %s\n  - return: %s" % (tag, ", ".join(item["inputs"] or ()), item["returns"]))
+        if not items:
+            print("%s: matrix · role %s acts in no item" % (SAY, a.role))
+        return 0
+    print("| actor | %s |" % " | ".join(matrix["steps"]))
+    print("|---%s|" % ("|---" * len(matrix["steps"])))
+    for actor, cells in (*(("role:" + s, c) for s, c in matrix["roles"].items()), *matrix["kinds"].items()):
+        print("| %s | %s |" % (actor, " | ".join(
+            ", ".join(t.split(".", 2)[2] for t in cells.get(step, ())) or "-" for step in matrix["steps"])))
+    for row in matrix["undeclared"]:
+        print("%s: undeclared · %s · %s" % (SAY, row["item"], row["actor"]))
+    return 0
 
 
 def run_actor_patch_check(item, original, root):
@@ -886,6 +981,7 @@ def write_fixture_plant(top, case, pins, bad):
         "repo-cycle": [derive_repo_item("cycle-a", ["item.test.adopter.cycle-b"]),
                        derive_repo_item("cycle-b", ["item.test.adopter.cycle-a"])],
         "repo-unresolved-need": [derive_repo_item("needy", ["item.test.adopter.nosuch"])],
+        "ghost-actor": [derive_role_item(GHOST_ITEM, GHOST_ACTOR)],
         "repo-input-unproduced": [derive_repo_item("reader", [], [reader])],
         "repo-input-produced": [produced],
         "repo-input-produced-gov-row": [produced],
@@ -996,6 +1092,24 @@ def run_fixture(case, base):
         return int(found[0].group(1)) if len(found) == 1 else None
 
     defn = derive_definition_rel()
+    if case == "ghost-actor":
+        # TOOL-dFurnishedOrders-9 AC3: the matrix lists the item undeclared and in no role's row, every item once,
+        # and the declaration check prints it pending and refuses nothing
+        rc, payload, said = run_scratch_check(top, compose=True)
+        rows, roles = payload["rows"] if rc == 0 else [], read_role_defaults(KIT)[0] or {}
+        got = derive_role_matrix(rows, roles)
+        for row in got["undeclared"]:
+            print("%s: fixture · matrix · undeclared · %s · %s" % (SAY, row["item"], row["actor"]))
+        placed = [t for cells in (*got["roles"].values(), *got["kinds"].values()) for tags in cells.values() for t in tags]
+        if got["undeclared"] != [{"item": GHOST_ITEM, "actor": GHOST_ACTOR}] or GHOST_ITEM in placed or sorted(
+                placed + [r["item"] for r in got["undeclared"]]) != sorted(r["tag"] for r in rows):
+            bad.append("the matrix placed %d of %d item(s) and listed undeclared %s" % (
+                len(placed), len(rows), got["undeclared"]))
+        lines, refusals = check_item_declarations(rows, roles, "")
+        line = next((ln for ln in lines if " %s " % GHOST_ITEM in ln), "no line")
+        print("%s: fixture · declaration · %s" % (SAY, line))
+        if refusals or "pending" not in line or GHOST_ACTOR[len("role:"):] not in line:
+            bad.append("the declaration check owed one pending line naming gov-ghost and no refusal: %s" % refusals)
     if case in JOIN_PLANTS:
         (top / OVERLAY).unlink()
         run_fixture_git(top, "add", "-A")
@@ -1060,6 +1174,8 @@ def main(argv):
         return run_selftest()
     if argv[:1] == ["new"]:
         return run_new(argv[1:])
+    if argv[:1] == ["matrix"]:
+        return run_matrix(argv[1:])
     if len(argv) == 3 and argv[:2] == ["--fixture", "--plant"] and argv[2] in PLANTS:
         from loop_witness import remove_tree
         try:
@@ -1073,7 +1189,7 @@ def main(argv):
             remove_tree(base[0])
     print("usage: python loop_items.py check [--selftest] | new <name> --step <step> --actor <actor> --witness-by "
           "<text> --owner <build> [--input <layer:what>]... [--allowance <text>] [--returns <record>] | "
-          "--fixture --plant <%s>" % "|".join(PLANTS), file=sys.stderr)
+          "matrix [--role <slot>] [--json] | --fixture --plant <%s>" % "|".join(PLANTS), file=sys.stderr)
     return 2
 
 

@@ -43,7 +43,7 @@
 # config only inside it, and never writes into the real tree. Execution order is a scheduling detail;
 # REPORTING is always manifest order, so the output is byte-stable whatever the width.
 set -u
-KIT_RUN_GATES_VERSION=1.81   # gov:kit run-gates@1.81
+KIT_RUN_GATES_VERSION=1.83   # gov:kit run-gates@1.83
 # 1.53 -> 1.54: the canary's one key set, `LEG_KEYS`, admits `level`, govkit's `LEG_KEY_FLOORS["level"]`, and `product_tests.py` grades it (TOOL-dWitnessedBar-9).
 # 1.52 -> 1.53: the canary's one key set, `LEG_KEYS`, admits `precommit`, govkit's `LEG_KEY_FLOORS["precommit"]`, and `--precommit` runs it (TOOL-dWitnessedBar-10).
 # 1.51 -> 1.52: the canary's one key set, `LEG_KEYS`, admits `purpose`, govkit's `LEG_KEY_FLOORS["purpose"]` (TOOL-dWitnessedBar-19).
@@ -1273,9 +1273,8 @@ WALL=${GATE_WALL:-$PROF_WALL}
 case "$WALL" in ''|*[!0-9]*) WALL=0 ;; esac
 WALL_ARMED=0; WALL_PID=""
 
-# read_ps_table <file> <ps argument...> — the one process-table read of this runner, bounded, into
-# <file>. rc 0: the table was read. rc 1: `ps` failed. rc 3: it never answered. On 1 and 3 the file is
-# EMPTY, so no caller reads half a table as a whole one, and an empty table says "nothing is running"
+# read_ps_table <file> <ps argument...> — the one `ps` read of this runner, bounded, into <file>. rc 0:
+# the table was read. rc 1: `ps` failed. rc 3: it never answered. On 1 and 3 the file is EMPTY, so no caller reads half a table as a whole one, and an empty table says "nothing is running"
 # to every caller, so each one asks the rc and says unknown (TOOL-dTimedGlance-1).
 #
 # The table is written to a file, never a pipe, because a killed `ps` whose child holds the pipe holds
@@ -1332,12 +1331,34 @@ scan_descendants() {
   printf '%s' "$out"
 }
 
+# print_process_rows — a header, `UID PID PPID PGID`, then one row per process, read from `/proc` by
+# builtins alone (TOOL-aLeashedReaper-1), so a process that hangs whoever reads its environment hangs no
+# listing the bar waits on. It opens `ppid` and `pgid` and never `environ`, `cmdline` or `status`. The first
+# column is a constant 0: `scan_group` takes a row opening with a word for one with a state column. An entry
+# that goes away mid-read is skipped.
+print_process_rows() {
+  local d pp pg
+  printf 'UID PID PPID PGID\n'
+  for d in /proc/[0-9]*; do
+    { read -r pp < "$d/ppid" && read -r pg < "$d/pgid"; } 2>/dev/null || continue
+    printf '0 %s %s %s\n' "${d#/proc/}" "$pp" "$pg"
+  done
+}
+
+# read_process_rows <file> — that table into <file>, for every caller that walks a tree or a group. A
+# `/proc` with no `pgid` file, Linux's, or no `/proc` at all is `ps`'s to answer, through `read_ps_table`'s
+# bound and with its rc: anything but 0 leaves <file> empty and means unknown, never "nothing is running".
+read_process_rows() {
+  if [ -r "/proc/$$/pgid" ]; then print_process_rows > "$1" 2>/dev/null
+  else read_ps_table "$1" -e -o uid,pid,ppid,pgid; fi
+}
+
 # A TABLE IT COULD NOT READ still sends KILL to the pid it was given. The line says what that kill did,
 # from its own status, and that the descendants are unknown, because silence here means the tree is
 # gone. A snapshot file that cannot be made is the same case.
 remove_descendants() {
   local snap="" p left=""
-  if ! { snap=$(mktemp 2>/dev/null) && read_ps_table "$snap" -ef; }; then
+  if ! { snap=$(mktemp 2>/dev/null) && read_process_rows "$snap"; }; then
     case "$1" in
       ''|*[!0-9]*) left="nothing was killed, since '$1' is not a pid" ;;
       *) if kill -9 "$1" 2>/dev/null; then left="only $1 was sent KILL"
@@ -1388,46 +1409,43 @@ remove_descendants() {
 # Nothing in this runner can see one of those once its parent is gone, and the retry pass that asserts
 # the group is empty says nothing about it either.
 #
-# scan_group <pgid> — the pids in that process group, from ONE `ps` snapshot. The HEADER names the
-# columns, so procps' `-o pid,pgid` and cygwin's default table (PID PPID PGID ...) both parse. A cygwin
-# row may lead with a one-letter state column its header does not name, and a row whose PID field is
-# not a number is the continuation of a multi-line argv, which is skipped for the reason
-# `scan_descendants` gives. A PROBE THAT CANNOT MOVE SAYS SO: rc 2 when neither form yields a header
-# naming both columns, so a host whose `ps` cannot show a group is never read as a group that emptied.
-# rc 3 when no form gave a table at all: a `ps` that never answered, after which the second form is not
-# tried because it would hang as well, or two forms that failed, or no file to write to.
+# scan_group <pgid> — the pids in that process group, from ONE `read_process_rows` snapshot, its columns
+# found by the header's names. A row whose PID field is not a number is skipped, for the reason
+# `scan_descendants` gives. A PROBE THAT CANNOT MOVE SAYS SO: rc 2 when no header names both columns, so a
+# host whose table cannot show a group is never read as a group that emptied, and rc 3 when there was no
+# table at all: a `ps` that failed or never answered, or no file to write to.
 scan_group() {
-  local snap hdr="" rc
+  local snap rc=3
   snap=$(mktemp 2>/dev/null) || return 3
-  read_ps_table "$snap" -e -o pid,pgid; rc=$?
-  { IFS= read -r hdr < "$snap"; } 2>/dev/null
-  case "$rc:$hdr" in 3:*|0:*PGID*) ;; *) read_ps_table "$snap" -e; rc=$? ;; esac
-  if [ "$rc" = 0 ]; then
+  if read_process_rows "$snap"; then
     awk -v g="$1" '
       NR == 1 { for (k = 1; k <= NF; k++) { if ($k == "PID") p = k; if ($k == "PGID") q = k }; next }
       p && q { o = ($1 ~ /^[0-9]+$/) ? 0 : 1
                if ($(p + o) ~ /^[0-9]+$/ && $(q + o) ~ /^[0-9]+$/ && $(q + o) == g) printf "%s ", $(p + o) }
       END     { if (!p || !q) exit 2 }' "$snap"; rc=$?
-  else rc=3; fi
+  fi
   rm -f "$snap" 2>/dev/null
   return "$rc"
 }
 
 # remove_group_residue <pgid> — kills every process still in that group, snapshot then kill, up to
-# three rounds because a loop in the group can spawn between a snapshot and its kill. Prints the pids
-# it still found after the last round, and nothing when the group emptied. This shell and its parent
-# are skipped by name: neither is in the group, and the guard is a belt over that fact. A group it could
-# not read stops it with the word `unscannable`, and an unread table says so on stderr too, because the
-# worker sends this function's stdout to /dev/null.
+# three rounds because a loop in the group can spawn between a snapshot and its kill. RESIDUE_ENDED is how
+# many processes it sent an end to; RESIDUE_LEFT the pids still there after the last round, empty when the
+# group emptied and `unscannable` when the group could not be read, which for a table that did not answer
+# is said on stderr too. It sends no end by a bare Windows pid, which another process can hold by then:
+# `run_own_residue` pins one. This shell and its parent are skipped by name: neither is in the group, and
+# the guard is a belt over that fact.
 remove_group_residue() {
-  local g=$1 p round=0 left members rc
+  local g=$1 p round=0 left members rc seen=" "
+  RESIDUE_ENDED=0; RESIDUE_LEFT=""
   case "$g" in ''|*[!0-9]*) return 0 ;; esac
   while :; do
     left=""
     members=$(scan_group "$g"); rc=$?
     if [ "$rc" != 0 ]; then
+      RESIDUE_LEFT=unscannable
       [ "$rc" = 3 ] && printf 'run-gates: the process table did not answer, so what is left in process group %s is unknown\n' "$g" >&2
-      printf 'unscannable'; return 0
+      return 0
     fi
     for p in $members; do
       [ "$p" = "$$" ] && continue
@@ -1435,10 +1453,27 @@ remove_group_residue() {
       left="$left $p"
     done
     [ -n "$left" ] || return 0
-    [ "$round" -lt 3 ] || { printf '%s' "${left# }"; return 0; }
-    for p in $left; do kill -9 "$p" 2>/dev/null || true; done
+    [ "$round" -lt 3 ] || { RESIDUE_LEFT=${left# }; return 0; }
+    for p in $left; do
+      case "$seen" in *" $p "*) ;; *) seen="$seen$p "; RESIDUE_ENDED=$((RESIDUE_ENDED + 1)) ;; esac
+      kill -9 "$p" 2>/dev/null || true
+    done
     round=$((round + 1))
   done
+}
+
+# run_own_residue — ends this run's own leftovers by `tether.py residue`, which holds the proof and pins each
+# process it ends (TOOL-aLeashedReaper-1). Asked at the bar's start and where a timed-out leg's group kept a
+# member. The call is bounded, its output goes through a file, since a bound on a captured call is no bound,
+# and nothing it answers moves the verdict. Without the process-monitor kit it does nothing.
+run_own_residue() {
+  local verb=${PROCMON_REAP%/*}/tether.py out=$WORK/residue.$BASHPID rc="no working timeout"
+  [ -n "$PROCMON_REAP" ] && [ -f "$verb" ] || return 0
+  if [ "$CEILINGS_LIVE" = 1 ]; then
+    timeout -k 5s 30 "$PYBIN" -B "$verb" residue --root "$ROOT" --cause "$RUN_CAUSE" </dev/null > "$out" 2>&1
+    rc="exit $?"; cat "$out"
+  fi
+  [ "$rc" = "exit 0" ] || echo "run-gates: NOTE - the search for this run's own leftovers did not finish ($rc), so one may stand; the bar goes on" >&2
 }
 
 # THERE IS NO STARTUP LIVENESS PROBE, and its removal is the single most load-bearing correction in
@@ -2668,28 +2703,6 @@ run_outstanding_reap() {
   return 0
 }
 
-# resolve_procmon_scope — PROCMON_OK and PROCMON_WHY for an installed monitor: does its declared scope
-# admit this runner, by the runner's winpid from `ps -W`. A `ps` that never answered has its own line,
-# since that winpid exists and is unknown. A `ps` that FAILED reads as no resolvable winpid, because a
-# Linux `ps` has no `-W` and its runner has no winpid to find.
-resolve_procmon_scope() {
-  local win rc
-  read_ps_table "$WORK/winpid.ps" -W; rc=$?
-  win=$(awk -v p="$$" '$1==p {print $4}' "$WORK/winpid.ps" 2>/dev/null)
-  { : > "$WORK/winpid.ps"; } 2>/dev/null
-  if [ "$rc" = 3 ]; then
-    PROCMON_WHY="installed, but ps did not answer, so this runner's winpid is unknown; tree kills fall back"
-  elif [ -z "$win" ]; then
-    PROCMON_WHY="installed, but this runner has no resolvable winpid; tree kills fall back"
-  elif PROCMON_ROOT="$ROOT" "$PYBIN" -B "$PROCMON_SCOPE" --explain "$win" 2>/dev/null \
-       | grep -q "IN SCOPE"; then
-    PROCMON_OK=1
-    PROCMON_WHY="delegating tree kills to process-monitor"
-  else
-    PROCMON_WHY="installed, but its declared roots do not admit this runner; tree kills fall back"
-  fi
-}
-
 # ---- the run log (TOOL-dLoggedFlight-3) ------------------------------------------------------------
 # ONE LINE PER BAR, appended to `gates.log` under `runlog/` in the git COMMON dir, in the runlog kit's
 # grammar, from the one seam every exit below this point passes through: `cleanup`, the EXIT trap. The
@@ -3449,8 +3462,20 @@ if [ -n "$PROCMON_LINE" ] || [ "$PROCMON_CONF" = 1 ]; then
     *) PROCMON_WHY="adopted, but the kit is not found ($_pm_dir); tree kills use the runner's own depth-8 walk" ;;
   esac
 fi
+# THIS RUN'S OWN LEFTOVER IS ENDED FIRST (TOOL-aLeashedReaper-1), before the scope probe, the census and the
+# legs, each of which it could slow.
+run_own_residue
 if [ -f "$PROCMON_REAP" ] && [ -f "$PROCMON_SCOPE" ]; then
-  resolve_procmon_scope
+  _pm_win=""; { read -r _pm_win < "/proc/$$/winpid"; } 2>/dev/null
+  if [ -z "$_pm_win" ]; then
+    PROCMON_WHY="installed, but this runner has no resolvable winpid; tree kills fall back"
+  elif PROCMON_ROOT="$ROOT" "$PYBIN" -B "$PROCMON_SCOPE" --explain "$_pm_win" 2>/dev/null \
+       | grep -q "IN SCOPE"; then
+    PROCMON_OK=1
+    PROCMON_WHY="delegating tree kills to process-monitor"
+  else
+    PROCMON_WHY="installed, but its declared roots do not admit this runner; tree kills fall back"
+  fi
 fi
 echo "run-gates: process-monitor: $PROCMON_WHY"
 
@@ -4609,6 +4634,19 @@ if [ "$_sf_bounded" = 1 ]; then
 fi
 unset _sf_bounded
 
+# write_start_record <leg index and suffix> <group> <start in ns> <limit> — `<i><sfx>.start` in the run
+# directory, one TAB-separated line: the group the leg's `timeout` leads or `-`, whole epoch seconds, the
+# bound or 0, the session or `-`, the run cause (TOOL-aLeashedReaper-1). It is what proves, at a later
+# bar, that a leftover is this run's, and that a leg started. A reader sees a whole line or no file.
+write_start_record() {
+  local ses=${CLAUDE_CODE_SESSION_ID:-} _tp
+  [ -n "$RUNDIR" ] || return 0
+  case "$ses" in ''|*[!A-Za-z0-9._-]*) ses=- ;; esac
+  derive_temp_path _tp "$RUNDIR/$1.start"
+  printf '%s\t%s\t%s\t%s\t%s\n' "$2" "$(($3 / 1000000000))" "$4" "$ses" "$RUN_CAUSE" > "$_tp" 2>/dev/null \
+    && mv -f "$_tp" "$RUNDIR/$1.start" 2>/dev/null || true
+}
+
 runleg() { # leg index · attempt suffix — writes .out, then .sec, then ATOMICALLY .rc (the completion signal)
   # The suffix is empty on a leg's first attempt and `.retry` on its serial retry (TOOL-dDerivedDocket-26
   # S2), so every file a retry writes sits BESIDE the first attempt's and the red attribution still
@@ -4661,8 +4699,10 @@ runleg() { # leg index · attempt suffix — writes .out, then .sec, then ATOMIC
     timeout -k 5s "$bound" "${argv[@]}" </dev/null >"$WORK/$i$sfx.raw" 2>&1 &
     tpid=$!
     printf '%s' "$tpid" > "$WORK/$i$sfx.tpid" 2>/dev/null || true
+    write_start_record "$i$sfx" "$tpid" "$s" "$bound"
     wait "$tpid" 2>/dev/null; rc=$?
-  else "${argv[@]}" </dev/null >"$WORK/$i$sfx.raw" 2>&1; rc=$?; fi
+  else write_start_record "$i$sfx" - "$s" 0
+    "${argv[@]}" </dev/null >"$WORK/$i$sfx.raw" 2>&1; rc=$?; fi
   # THE OUTPUT, READ BY BUILTINS (TOOL-aSparedSpawn-4 S2), byte for byte what `$(cat …)` captured:
   # `mapfile -d ''` splits at each NUL, which a bash string cannot hold and the capture dropped too,
   # the chunks are joined, and the trailing newlines the capture stripped are stripped. An absent file
@@ -4687,7 +4727,12 @@ runleg() { # leg index · attempt suffix — writes .out, then .sec, then ATOMIC
   local fired=0
   if [ -n "$tpid" ] && check_ceiling_fired "$rc" "$bound" "$secs"; then
     fired=1
-    remove_group_residue "$tpid" >/dev/null
+    remove_group_residue "$tpid"
+    [ "$RESIDUE_ENDED" = 0 ] || add_health_event "$RG_HEALTH_LOG" run-gates tree-killed \
+      "leg $i group $tpid ended $RESIDUE_ENDED left ${RESIDUE_LEFT:-none}"
+    # What no signal ended is the verb's to prove and end. The start record is written again, unchanged, for
+    # its time alone: before the `.leg` row exists, the run's last write is what shows it still held the group.
+    [ -z "$RESIDUE_LEFT" ] || { write_start_record "$i$sfx" "$tpid" "$s" "$bound"; run_own_residue; }
   fi
   # TOOL-dNomadicAtlas-1, ported into the worker: persist EVERY leg, not only the failing one — a
   # passing leg's output is what a later bisect reads, and the bytes are already in memory. Redacted,
@@ -5283,7 +5328,7 @@ check_residue_gone() {
   RESIDUE=""
   p=$(cat "$WORK/$i$sfx.pid" 2>/dev/null) || p=""
   if [ -n "$p" ] && kill -0 "$p" 2>/dev/null; then
-    if snap=$(mktemp 2>/dev/null) && read_ps_table "$snap" -ef; then
+    if snap=$(mktemp 2>/dev/null) && read_process_rows "$snap"; then
       RESIDUE=$(scan_descendants "$p" "$snap")
     else
       RESIDUE="$p (the process table did not answer, so its descendants are unknown)"

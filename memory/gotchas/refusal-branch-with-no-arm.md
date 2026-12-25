@@ -6,7 +6,7 @@ universal: false
 cause: method
 language: none
 platform: any
-from: 2026-11-14-review-TOOL-aLightenedLoop-1-5-implementation-diff-round1#L1, 2026-11-14-review-TOOL-aLightenedLoop-1-5-implementation-diff-round1#M6
+from: 2026-11-14-review-TOOL-aLightenedLoop-1-5-implementation-diff-round1#L1, 2026-11-14-review-TOOL-aLightenedLoop-1-5-implementation-diff-round1#M6, 2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1#M5, 2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1#L2
 ---
 
 # A refusal branch with no arm
@@ -30,6 +30,12 @@ The closing diff review of build `aLightenedLoop`, round 1, items L1 and M6
 `run_spec_token_check` in `tools/unattended/unattended.sh` had three not-recorded lines and the driver
 suite `tools/unattended/unattended.test.sh` asserted two. `print_wake` had FULL reasons for an absent,
 LANDING or terminal phase, a dead clock probe and a dead task probe, none of them armed.
+
+The closing review of dFurnishedOrders found whole verbs in that state
+(`memory/builds/dFurnishedOrders/reviews/2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md`, M5 and L2). The driver's `--repaired`, which files asks
+in another build's backlog, had been observed by hand in its own pass and had no arm, and neither had any refusal of
+`cmd_render` in `tools/memory-tree/backlog.py`. A hand run recorded in a ledger is an observation of one day and
+no arm: nothing repeats it.
 
 ## The fix
 
