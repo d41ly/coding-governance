@@ -1,7 +1,7 @@
 ---
 slug: aSingleRefusal
 opened: 2026-12-23
-ids: TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4 TOOL-aSingleRefusal-5 TOOL-aSingleRefusal-6
+ids: TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4 TOOL-aSingleRefusal-5 TOOL-aSingleRefusal-6 TOOL-aSingleRefusal-7
 ---
 
 # aSingleRefusal — a commit is refused once, and the red-fix limits come before the push
@@ -25,9 +25,10 @@ override, because the push graded its own pushed fixes by a rule the close had n
 ## Build-level rules
 
 - The units are built one after the other, in number order. TOOL-aSingleRefusal-3 and TOOL-aSingleRefusal-4 are what the
-  closing review of the first two promoted, and TOOL-aSingleRefusal-5 is what its second round promoted.
+  closing review of the first two promoted, and TOOL-aSingleRefusal-5 is what its second round promoted. The owner asked for TOOL-aSingleRefusal-7 on
+  2026-12-25, after the first five were on the remote.
 - The owner declared no spec audit. Round 1 of the closing diff review covers the first two units, round 2 the next
-  two, and round 3 the last.
+  two, round 3 the fifth, and round 4 the last.
 - The build is attended. It does not merge and does not push: the owner decides the landing.
 - No change here may weaken what a hook refuses.
 
@@ -43,11 +44,12 @@ none
 | `TOOL-aSingleRefusal-3` | 2 | the index generator and its readers list the index git handed the hook, so a commit's rendered index names only what the commit holds; answers H1 of the closing review |
 | `TOOL-aSingleRefusal-4` | 2 | a crashed limits check no longer reads as a breach, and the arms and texts of the closing review's other ten findings; answers M1 to M5 and L1 to L5 |
 | `TOOL-aSingleRefusal-5` | 2 | a render never writes into a foreign index, and a limits check that crashes refuses the push instead of admitting it; answers H1 and H2 of the closing review's second round |
+| `TOOL-aSingleRefusal-7` | 1 | `tools/check-wiring.sh` moves each refreshed hook whole over the shared copy, so a push or a commit that is running ends with the hook it began with |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 5 unit(s) · node a · opened 2026-12-23 · streams tooling
-ids TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4 TOOL-aSingleRefusal-5 TOOL-aSingleRefusal-6
+**Build status:** INPROGRESS · 6 unit(s) · node a · opened 2026-12-23 · streams tooling
+ids TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4 TOOL-aSingleRefusal-5 TOOL-aSingleRefusal-6 TOOL-aSingleRefusal-7
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -57,15 +59,16 @@ ids TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSing
 | [TOOL-aSingleRefusal-3 — the build index is graded and rendered from the index git hands the hook](spec/2026-12-24-spec-TOOL-aSingleRefusal-3.md) | 3 | 2 | CLOSED | rev-2 | 2026-12-24 |
 | [TOOL-aSingleRefusal-4 — a crashed limits check is not read as a breach, and each rule of the two hooks has an arm that can fail](spec/2026-12-24-spec-TOOL-aSingleRefusal-4.md) | 4 | 2 | CLOSED | rev-3 | 2026-12-24 |
 | [TOOL-aSingleRefusal-5 — a render never writes into a foreign index, and a limits check that crashes refuses the push](spec/2026-12-24-spec-TOOL-aSingleRefusal-5.md) | 5 | 2 | CLOSED | rev-2 | 2026-12-24 |
+| [TOOL-aSingleRefusal-7 — the refresh of the shared hooks never changes a hook that is running](spec/2026-12-25-spec-TOOL-aSingleRefusal-7.md) | 6 | 1 | INPROGRESS | rev-1 | 2026-12-25 |
 <!-- /gen:build-units -->
 
 Records: 35 bound to this build, across 4 record folder(s).
 
-Ids no record names: none — every unit id is named by a record.
+Ids no record names: TOOL-aSingleRefusal-7.
 
-Ids no `spec-audit` record has ever named: TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4 TOOL-aSingleRefusal-5.
+Ids no `spec-audit` record has ever named: TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4 TOOL-aSingleRefusal-5 TOOL-aSingleRefusal-7.
 
-Ids whose spec moved past its audited revision: none — 0 of 5 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 6 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -77,6 +80,7 @@ Ids whose spec moved past its audited revision: none — 0 of 5 unit id(s) carry
 | 3 | `TOOL-aSingleRefusal-3` | no |
 | 4 | `TOOL-aSingleRefusal-4` | no |
 | 5 | `TOOL-aSingleRefusal-5` | no |
+| 6 | `TOOL-aSingleRefusal-7` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
