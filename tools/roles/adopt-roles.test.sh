@@ -5133,7 +5133,7 @@ check_arm "arm 66 AC5 with no loop kit the render writes no block and leaves one
 # ---- arm 9's session in a fixture whose git dir holds a planted answered-call record, two refused calls and one
 # ---- failed hook of the direct agent and one refused call of another. The slice prints `<case> <0|1>`:
 # ----   held     without `--write` the build folder gains nothing and one note counts the held rows and names --write
-# ----   rows     after two runs with `--write` the one metrics file holds the header and the agent's four answered
+# ----   rows     after two `--write` runs the one metrics file holds its two binding lines, the header and the agent's four answered
 # ----            rows once each, a zero included, under its role, `-` and the marker's task-sha, no row of the other agent
 # ----            and none of a source this fixture has no run-log kit to read, and the second run's note adds 0
 # ----   two      with a second metrics file beside it the verb exits 1 naming both
@@ -5168,7 +5168,7 @@ record.write_text("".join(json.dumps(dict(utc="t", agent_id=who, role="gov-build
 rc, err = run()
 say("held", rc == 0 and not folder.exists() and "4 metric row(s) held" in err and "--write" in err, (rc, err))
 first, second = run("--write"), run("--write")
-want = "".join("\t".join(row) + "\n" for row in [("role", "item", "task-sha", "agent", "class", "count"),
+want = "# **Serves:** log TOOL-tFix-1\n# **Caused-by:** TOOL-tFix-1\n" + "".join("\t".join(row) + "\n" for row in [("role", "item", "task-sha", "agent", "class", "count"),
     *(("gov-builder", "-", "1" * 12, me, cls, n) for cls, n in (("answered-refused", "2"), ("answered-warned", "0"),
                                                                ("answered-recorded", "0"), ("hook-failed", "1")))])
 got = [p.read_bytes().decode("utf-8") for p in read_files()]

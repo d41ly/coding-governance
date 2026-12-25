@@ -11153,6 +11153,11 @@
       "file": "tools/roles/handoff.py"
     },
     {
+      "id": "check_metrics_file_arm",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
+    },
+    {
       "id": "check_mint_authority",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
@@ -61946,6 +61951,11 @@
       "id": "set_binding",
       "kind": "function",
       "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "set_binding_lines",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "set_blind_reader",

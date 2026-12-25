@@ -512,7 +512,9 @@ unchanged from `handoff.py agents --handoff <path>` for an agent it spawned itse
   when no pass is running.
 - **The metrics file.** The same run adds each returned agent's counts to
   `<memory root>/builds/<slug>/build/<date>-build-<unit id>-role-metrics.tsv`, a tab-separated table you can open
-  in a spreadsheet and sum by role or by item. Its classes say what the agent's calls were spent on: `state`,
+  in a spreadsheet and sum by role or by item. The file opens with two `#` lines, `Serves` and `Caused-by`, naming
+  the units it serves, which the memory check reads, so commit it as written. Skip those two lines when you open it
+  in a spreadsheet. Its classes say what the agent's calls were spent on: `state`,
   reading git's state; `locate`, finding a record; `method`, reading a method document; `content`, everything
   else. They also say how often the answered-call hook refused, warned on or recorded a call, or failed, and
   how many `security` and `failure` notices the agent's return carried. A count of 0 means it was measured
