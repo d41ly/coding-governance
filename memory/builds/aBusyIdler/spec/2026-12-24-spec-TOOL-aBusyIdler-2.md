@@ -14,6 +14,9 @@
 | [2026-12-24-build-TOOL-aBusyIdler-2-widen-2.md](../build/2026-12-24-build-TOOL-aBusyIdler-2-widen-2.md) | widen | — |
 | [2026-12-24-build-TOOL-aBusyIdler-2-widen-3.md](../build/2026-12-24-build-TOOL-aBusyIdler-2-widen-3.md) | widen | — |
 | [2026-12-25-build-TOOL-aBusyIdler-1-agent-ledger.md](../build/2026-12-25-build-TOOL-aBusyIdler-1-agent-ledger.md) | log | TOOL-aBusyIdler-1 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 |
+| [2026-12-25-build-TOOL-aBusyIdler-2-2-acceptance-ledger.md](../build/2026-12-25-build-TOOL-aBusyIdler-2-2-acceptance-ledger.md) | log | — |
+| [2026-12-25-build-TOOL-aBusyIdler-2-deviation-2.md](../build/2026-12-25-build-TOOL-aBusyIdler-2-deviation-2.md) | deviation | — |
+| [2026-12-25-build-TOOL-aBusyIdler-2-deviation-3.md](../build/2026-12-25-build-TOOL-aBusyIdler-2-deviation-3.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md) | research | TOOL-aBusyIdler-1 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 |
 | [2026-12-23-prompt-TOOL-aBusyIdler-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-2-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aBusyIdler-2-2-researcher.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-2-2-researcher.md) | log | — |
