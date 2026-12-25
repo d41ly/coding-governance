@@ -66,14 +66,17 @@ stage = 2
 # The harness's two concurrency settings in `.claude/settings.json`, rendered from the agent limit
 # `runtime.agents-in-flight` resolves at HEAD (TOOL-dGroundRules-10), so a policy write and its render
 # land in one landing. Both argvs name the tracked file, so an exported GOV_SETTINGS_JSON cannot steer
-# the landing's render away from it (TOOL-dGroundRules-25 S32). Stage 1: it reads no other generated output.
+# the landing's render away from it (TOOL-dGroundRules-25 S32). The same render sets `attribution.commit`, the
+# line the harness ends an agent's commit message with, to the trailer the root AGENTS.md of the worktree
+# names (TOOL-aLighterUnit-4). Stage 2: the playbook kit writes that charter in stage 1, and the items of one
+# stage run at once.
 [[generated]]
 path = ".claude/settings.json"
 generator = "policy.py"
-why = "the harness's concurrency settings, rendered from runtime.agents-in-flight at each landing (TOOL-dGroundRules-10)"
+why = "the harness's concurrency settings, rendered from runtime.agents-in-flight, and its commit line, rendered from the charter's commit trailer, at each landing (TOOL-dGroundRules-10, TOOL-aLighterUnit-4)"
 write = ["python", "{kit}/policy.py", "settings", "--write", ".claude/settings.json"]
 check = ["python", "{kit}/policy.py", "settings", "--check", ".claude/settings.json"]
-stage = 1
+stage = 2
 
 [[outcome]]
 code = 0
@@ -93,7 +96,7 @@ subject = "repo"
 purpose = "checks the repository's own policy file"
 argv = ["python", "{kit}/check_policy.py"]
 guard = []
-ceiling = 120
+ceiling = 342
 stage = ["step.test"]
 
 [gate_leg.gov]

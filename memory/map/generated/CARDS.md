@@ -14,10 +14,10 @@ PreToolUse guards — fan-out bounded across Workflow+Agent, scratch bounded acr
 - kits 1: `hooks`
 - harness-hooks 4: `PreToolUse tools/hooks/scratch-guard.js`, `SubagentStart tools/hooks/scratch-guard.js`, `UserPromptSubmit tools/hooks/scratch-guard.js`, `Stop tools/hooks/format-guard.js`
 - workflow-scripts 1: `check-verifier-fanout.js`
-- gotcha-classes 10: `bash-c-multiline-flattens-under-msys.md`, `held-suite-guard-misses-a-sibling-kit.md`
+- gotcha-classes 12: `bash-c-multiline-flattens-under-msys.md`, `held-suite-guard-misses-a-sibling-kit.md`
 - guides 1
 - globs 11
-- cut 20 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 22 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## annotation-style
 
@@ -49,10 +49,10 @@ The build method: how to spec, review and build, rendered from the memory-tree k
 - status `shipped` · streams `tooling` · dossier `memory/map/features/build-method.md`
 - decisions 1: `TOOL-aWrittenMethod-1`
 - gate-legs 3: `method carriers (every pointer declared)`, `method-carriers self-test`, `build-method size`
-- gotcha-classes 31: `fold-text-is-unreviewed-surface.md`, `amendment-leaves-its-other-half-standing.md`, `a-cmd-percent-var-in-a-bash-criterion-stays-literal.md`, `a-folded-field-leaves-its-row-shape-docs-behind.md`, `one-value-field-records-a-mixed-outcome.md`, `criterion-asserts-what-its-own-command-cannot-show.md`, `observation-before-the-last-fold-of-the-same-commit.md`, `hand-named-gate-list-green-while-the-bar-reds.md`, `route-names-an-output-its-actor-never-emits.md`, `owner-item-without-its-reject-outcome.md`, `policy-value-with-no-route.md`
+- gotcha-classes 34: `fold-text-is-unreviewed-surface.md`, `comment-claims-a-complete-list.md`, `procedure-omits-a-step-its-gate-demands.md`, `restated-rule-drops-its-other-arms.md`, `amendment-leaves-its-other-half-standing.md`, `a-cmd-percent-var-in-a-bash-criterion-stays-literal.md`, `a-folded-field-leaves-its-row-shape-docs-behind.md`, `one-value-field-records-a-mixed-outcome.md`, `criterion-asserts-what-its-own-command-cannot-show.md`, `observation-before-the-last-fold-of-the-same-commit.md`, `hand-named-gate-list-green-while-the-bar-reds.md`
 - guides 1: `BUILD-METHOD.md`
 - globs 2
-- cut 22 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 25 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## build-readme-surface
 
@@ -184,9 +184,9 @@ check-memory-hygiene.sh: the memory tree's structural gate, its per-class size c
 - gate-legs 29: `memory hygiene`, `memory hygiene (the pass checks)`, `memory-hygiene self-test`, `verdict epoch (kit version dates the engine)`, `verdict-epoch self-test`, `kit version markers`, `kit/dogfood doc parity`, `transition-audit arms`, `backlog migration selftest`, `straggler-guard arms`, `routed commits name a specced unit`, `routed-commits selftest`, `ratchet (never gains)`, `ratchet (both ways)`, `ratchet (unarmed)`, `ratchet (populated)`, `ratchet (seed laundering)`, `ratchet (rename)`, `ratchet (keys, not a scalar)`, `ratchet (key shape)`
 - kits 1
 - git-hooks 2
-- gotcha-classes 28
+- gotcha-classes 31
 - globs 11
-- cut 51 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 54 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## memory-tree-merge-driver
 
@@ -251,7 +251,7 @@ the lander that reconciles, gates and pushes the default branch, and the pre-pus
 - decisions 4: `TOOL-aLeasedGauntlet-1`, `TOOL-dLoggedFlight-4`, `TOOL-dDerivedDocket-26`, `TOOL-aSignalledHook-1`
 - gate-legs 2: `pre-push self-test`, `push-main self-test`
 - git-hooks 1: `pre-push`
-- gotcha-classes 2: `signal-killed-hook-reads-as-success.md`, `failed-stage-reads-as-nothing-staged.md`
+- gotcha-classes 8: `signal-killed-hook-reads-as-success.md`, `failed-stage-reads-as-nothing-staged.md`, `a-combined-diff-read-as-what-a-merge-changed.md`, `local-identity-written-to-a-published-ref.md`, `one-failed-poll-ends-a-bounded-wait.md`, `held-now-read-as-held-throughout.md`, `remembered-state-used-past-its-own-expiry.md`, `verdict-reads-unpinned-git-settings.md`
 - globs 4: `tools/push-main.sh`, `tools/push-main.test.sh`, `.githooks/pre-push`, `.githooks/pre-push.test.sh`
 
 ## review-harnesses
@@ -277,9 +277,9 @@ The role catalogue: one owner-editable agent definition per role with an empty h
 - kits 1: `roles`
 - harness-hooks 3: `PreToolUse tools/roles/answered-calls.js`, `PreToolUse tools/roles/spawn-guard.js`
 - rendered-skills 1: `build`
-- gotcha-classes 3
+- gotcha-classes 4
 - globs 1
-- cut 5 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 6 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## row-grammar
 
@@ -385,10 +385,10 @@ Unattended runs — a mandate on disk, not a block of chat
 - workflow-scripts 3: `unattended-build.js`, `unattended-unit.js`, `unit-harness-probe.js`
 - skill-engines 1: `session-kickoff`
 - rendered-skills 1: `unattended`
-- gotcha-classes 32: `reflowed-prompt-string-reads-as-a-deleted-stop.md`, `text-mode-read-eats-a-bare-cr.md`, `assertion-between-two-derived-values.md`, `second-implementation-is-not-a-second-opinion.md`, `inputs-inside-the-subjects-reach.md`
+- gotcha-classes 35: `reflowed-prompt-string-reads-as-a-deleted-stop.md`, `text-mode-read-eats-a-bare-cr.md`, `path-identity-compared-by-its-spelling.md`, `remedy-rewrites-the-sha-a-record-is-keyed-on.md`, `new-record-overwrites-the-one-of-its-name.md`
 - guides 4
-- globs 3: `tools/unattended/*`
-- cut 33 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- globs 3
+- cut 37 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## unattended-mandate
 

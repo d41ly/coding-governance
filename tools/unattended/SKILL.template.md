@@ -2,7 +2,7 @@
 name: unattended
 description: Start, resume, or close a run that will merge and push with NO owner turn between start and finish. Use when the owner wants a committed build carried to landing unattended, when a previous unattended run needs resuming after compaction or process death, or when one needs closing. Do NOT use for ordinary work where the explicit ask before a merge and a push still applies — that is the default, and this skill is the narrow exception to it.
 ---
-<!-- gov:kit unattended@1.159 -->
+<!-- gov:kit unattended@1.162 -->
 [.claude/skills/unattended/SKILL.md · Level 4 · A Skill, followed when its trigger holds; yields to levels 0 to 3]
 
 # Unattended runs
@@ -104,8 +104,8 @@ Not a run: the record verbs, slug `-`, `--records-root <root>`.
 
 ## While it runs
 
-- **A process not in the ledger is never killed**, whatever its command line says: it is reported
-  and left to a person, never killed by name, age or spin rate (`UNATTENDED-STOPS.md` §14).
+- **A process not in the ledger is never killed** by name, age or spin rate: it is reported and left
+  to a person. The one exception, the bar's own leftover, is `UNATTENDED-STOPS.md` §14's.
 - No merge bar or self-test suite in a pass.
 - An `owner question — asked live` line: ask the owner with `AskUserQuestion` now, never answer it.
 

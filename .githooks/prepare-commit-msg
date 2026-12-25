@@ -10,7 +10,8 @@
 # WHAT IT NEVER DOES. It never edits a message that already carries a `Gov-*` trailer, so a commit the queue
 # or the lander trailered is left byte for byte; it never runs for a merge or a squash source; and an act's
 # session, whose binding names the act, is the commit queue's to trailer. With no binding, no kit or no python
-# it says so on one line and lets the commit through: this hook appends, it never refuses. git runs it under
+# it says so on one line and lets the commit through: this hook appends, it never refuses, with one exception:
+# WSL's bash over a Windows checkout stops the commit, exit 2, naming the shell to use. git runs it under
 # `--no-verify` too.
 #
 # EVERY PATH HERE IS DERIVED, as in .githooks/commit-msg: the tool root and the kit name are values, probed
@@ -49,6 +50,8 @@ done
 [ -n "$resolver" ] || print_skip "the python-launcher resolver is not beside this tree"
 # shellcheck source=/dev/null
 . "$resolver"
+. "${resolver%/*}/refuse-wrong-shell.sh"
+refuse_wrong_shell || exit 2
 py=$(resolve_python) || print_skip "no usable python launcher"
 
 err=$(mktemp)

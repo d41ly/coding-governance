@@ -60,7 +60,12 @@ GIT_PIN_GRAFTADV=advice.graftFileDeprecated=false
 # The lesson the measurement actually supports: fill tables ONCE in the main shell before the
 # loops, which is what `is_published` now does, rather than caching a wrapper that is mostly
 # called from subshells.
-GIT() { git -c "$GIT_PIN_REPLACE" -c "$GIT_PIN_GRAFTADV" "$@"; }
+#
+# `log.showSignature` IS PINNED OFF HERE (TOOL-aBusyIdler-4): set, it prints the signature text of a
+# signed commit into the stdout this wrapper's callers parse, and a log fed that text on `--stdin` dies on
+# it. No reader of this kit wants the text. It is spelled on this line and not named beside the two
+# above, because the bounded remote observation reads no log and so has no use for it.
+GIT() { git -c "$GIT_PIN_REPLACE" -c "$GIT_PIN_GRAFTADV" -c log.showSignature=false "$@"; }
 
 # >>> health_log_sh — canonical copy: health-log.sh in gov's lib dir (byte-identical; gated)
 # I3, THE HEALTH LOG (TOOL-aGraftedHelix-8), folded into the journal grammar (TOOL-dWellOiledMachine-34
@@ -1342,6 +1347,65 @@ check_generated_output() { # path · generated-indexes (`index:generator` pairs,
   for _cgo_q in $2; do covers "${_cgo_q%%:*}" "$1" && return 0; done
   return 1
 }
+# THE GENERATOR KEYS BY WHERE IT IS, as well as by how it is spelled (TOOL-aRepatriatedFork-24 S4,
+# the owner's F2 (a)). A conf seeded before the adopter stamped paths names the AUTHORING repo's
+# prefix, and it is adopter-owned after that first write. At any other prefix that spelling names no
+# file, the real generator never matched it, and this refusal could not fire. When the declared path
+# names nothing, the ONE tracked file ending in its `<dir>/<file>` keys too. The declared spelling
+# still keys, so nothing that refused before can stop refusing; two tracked candidates key neither.
+resolve_generator() { # declared generator -> its spelling, then the tracked file it resolves to when that differs
+  local _g _t _hit
+  normpath "$1" >/dev/null; _g=$_np; printf '%s\n' "$_g"
+  [ -e "$ROOT/$_g" ] && return 0
+  case "$_g" in */*) _t=${_g%/*}; _t="${_t##*/}/${_g##*/}" ;; *) return 0 ;; esac
+  _hit=$(git -C "$ROOT" ls-files -- "$_t" "*/$_t" 2>/dev/null)
+  case "$_hit" in *"
+"*|"") ;; *) printf '%s\n' "$_hit" ;; esac
+}
+# IS AN UNDECLARED PATH HELD, AND BY WHAT (TOOL-aCountedHours-38). `--check-commit`, `pass-tree.sh --merge`
+# and check 23 ask this one function, so the commit, the merge and the close cannot answer three ways.
+# Three holders, asked in this order: a shared record; another open unit, by a declared path no generated
+# index covers; and a generator of an index an open unit declares, the pairing `--dispatch` refuses.
+# `overlaps` and never `covers`, as `--dispatch` compares, so a containment holds in either direction.
+# CALL IT AS A PLAIN COMMAND: a `$(...)` around it would lose `_ph` and the generators it remembers.
+# It works over strings. Only the third test spawns, once per generator of an index an open unit
+# declared, whatever number of paths the caller asks about.
+# WHAT IT DOES NOT CHECK: whether the rows are the open passes. Each caller derives those.
+# Where `core.ignorecase` is true two letter cases name one file, so `check_held_overlap` folds both sides.
+# The setting is read once per process, and one git cannot read folds, since holding a path is the safe side.
+# ponytail: `,,` folds what the shell's locale folds, so ASCII alone under LC_ALL=C.
+declare -gA _PH_GENS=(); _PH_FOLD=""
+check_held_overlap() { # path · path -> 0 where either covers the other, in the letter case this clone tells apart
+  if [ -z "$_PH_FOLD" ]; then
+    _PH_FOLD=$(git -C "${ROOT:-.}" config --type=bool --get core.ignorecase 2>/dev/null)
+    case "$?:$_PH_FOLD" in 1:|0:false) _PH_FOLD=false ;; *) _PH_FOLD=true ;; esac
+  fi
+  if [ "$_PH_FOLD" = true ]; then overlaps "${1,,}" "${2,,}"; else overlaps "$1" "$2"; fi
+}
+check_path_held() { # path · rows `<unit> <declared paths>`, one per line · shared records · index pairs -> 0 held with the holder's phrase in _ph, 1 free
+  local _h_q _h_r _h_g _h_idx _h_gen
+  _ph=""
+  for _h_q in $3; do check_held_overlap "$_h_q" "$1" && { _ph="a shared record"; return 0; }; done
+  while IFS= read -r _h_r; do
+    for _h_q in ${_h_r#* }; do
+      check_generated_output "$_h_q" "$4" && continue
+      check_held_overlap "$_h_q" "$1" && { _ph="declared by ${_h_r%% *}"; return 0; }
+    done
+  done <<<"$2"
+  while IFS= read -r _h_r; do
+    for _h_q in ${_h_r#* }; do
+      for _h_g in $4; do
+        _h_idx=${_h_g%%:*}; _h_gen=${_h_g#*:}
+        [ "$_h_idx" != "$_h_g" ] && check_held_overlap "$_h_idx" "$_h_q" || continue
+        [ -n "${_PH_GENS[$_h_gen]:-}" ] || _PH_GENS[$_h_gen]=$(resolve_generator "$_h_gen")
+        for _h_gen in ${_PH_GENS[$_h_gen]}; do  # the declared spelling, then the file it resolves to
+          check_held_overlap "$_h_gen" "$1" && { _ph="the generator of $_h_idx, which ${_h_r%% *} declares"; return 0; }
+        done
+      done
+    done
+  done <<<"$2"
+  return 1
+}
 # The whole-repository spellings, which normalise to something no containment test can express: `.`
 # covers everything and is under nothing, and an empty path is not a path. Named here so the driver
 # and any later reader refuse the same set.
@@ -1434,12 +1498,16 @@ derive_self_rel() {
 # `regen.py` and govkit selfcheck refuse it. A false conf `when`, and an `exists:` path absent from
 # the tree, is a silent skip: the row does not apply, which is no reader failure.
 #
+# A `<segment>/..` PAIR IN A ROW'S PATH IS FOLDED (TOOL-aCountedHours-38), so `{kit}/../gate-legs.json`
+# names the file it is and not a spelling no path has. A `..` with no segment before it stays. The fold is
+# here and not in `normpath`, because `--dispatch` relies on that one to see a `..` and refuse it.
+#
 # WHAT IT DOES NOT CHECK: that a declared generator really writes the declared path — govkit selfcheck
 # grades the row's shape and that the generator ships, and no reader here runs a generator. A row whose
 # path holds another token is named on stderr and skipped, never guessed.
 resolve_generated_indexes() { # repo root · declared GENERATED_INDEXES · memory root -> the effective pairs
   local _rg_root=$1 _rg_decl=$2 _rg_mem=$3 _rg_here _rg_kitrel _rg_tool _rg_map _rg_d _rg_krel _rg_rows
-  local _rg_out="" _rg_p _rg_g _rg_w _rg_kv _rg_seen=" "
+  local _rg_out="" _rg_p _rg_g _rg_w _rg_kv _rg_seen=" " _rg_rest _rg_s
   _rg_here=$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd) || _rg_here=""
   # The walk above, not git: a hook's inherited GIT_DIR emptied git's answer (TOOL-aGraftedHelix-27).
   # No .git above this library is the one state with no tool root to cut, so it is SAID, then read as
@@ -1524,7 +1592,21 @@ resolve_generated_indexes() { # repo root · declared GENERATED_INDEXES · memor
       case "$_rg_p" in
         *"{"*|*"}"*) printf 'lib-unattended: %s declares a [[generated]] path with a token this reader cannot resolve, so it is skipped: %s\n' "$_rg_d" "$_rg_p" >&2; continue ;;
       esac
-      normpath "$_rg_p" >/dev/null; _rg_p=$_np; normpath "$_rg_krel/$_rg_g" >/dev/null; _rg_g=$_np
+      normpath "$_rg_p" >/dev/null; _rg_p=$_np
+      case "/$_rg_p/" in */../*)
+        _rg_rest=$_rg_p/; _rg_p=""
+        while [ -n "$_rg_rest" ]; do
+          _rg_s=${_rg_rest%%/*}; _rg_rest=${_rg_rest#*/}
+          case "$_rg_s:$_rg_p" in
+            ..:|..:..|..:*/..) _rg_p="${_rg_p:+$_rg_p/}.." ;;
+            ..:*/*) _rg_p=${_rg_p%/*} ;;
+            ..:*) _rg_p="" ;;
+            *) _rg_p="${_rg_p:+$_rg_p/}$_rg_s" ;;
+          esac
+        done
+        _rg_p=${_rg_p:-.} ;;
+      esac
+      normpath "$_rg_krel/$_rg_g" >/dev/null; _rg_g=$_np
       case "$_rg_seen" in *" $_rg_p:$_rg_g "*) continue ;; esac
       _rg_seen="$_rg_seen$_rg_p:$_rg_g "; _rg_out="$_rg_out $_rg_p:$_rg_g"
     done <"$_rg_rf"
@@ -2445,12 +2527,26 @@ read_landing_commit() { # run-state file · [hand-off codes] -> the commit that 
 # shares more than half its lines, and date by that one's add. On a real history the source is the
 # older file, so the error is again toward grandfathering.
 #
+# THE WALK STARTS AT every commit that adds the path, and not at HEAD (TOOL-aBusyIdler-4). Git cannot
+# prune a `--follow` walk, so from HEAD it compares every commit with its parent, and the ones above
+# the newest add print nothing. The adds come from a pruned read. ALL of them are handed over, because
+# one alone loses an answer HEAD gives. Added, removed, then added again as a copy of an older file: the
+# oldest touch and the oldest add both read the path's own first add, not the older file's date. First
+# entered inside a merge commit, removed, then added again: the oldest touch is that merge, which is no
+# add, and it reads nothing, which a caller takes for NEW. With no add at all, `--stdin` is empty and
+# git starts at HEAD.
+# IT IS NOT THE WALK FROM HEAD, and the two CAN DIFFER wherever the path has more than one add, or where
+# a merge joins a line of history that lacks the path. This walk's date can then be earlier or later than
+# HEAD's, and no caller is promised either. Three shapes were seen to differ: a merge joining a line that
+# lacks the path and holds a similar file, which this walk never enters; a merge of two lines that both
+# add the path; and a path removed and added again with commit dates out of order.
+#
 # NOTHING PRINTED is "this path has no committed history", which a caller reads as NEW - the one
 # thing a record with no first commit certainly is.
 read_first_commit_date() { # record path · [nofloor|tenancy] -> YYYY-MM-DD, or nothing
   local _fd_p="${1:-}" _fd_d _fd_s _fd_h _fd_t _fd_own="" _fd_floor=""
   [ -n "$_fd_p" ] || return 0
-  _fd_d=$(GIT log --follow --diff-filter=A --format=%cs -- "$_fd_p" 2>/dev/null | tail -1)
+  _fd_d=$(GIT log --full-history --diff-filter=A --format=%H -- "$_fd_p" 2>/dev/null | GIT log --stdin --follow --diff-filter=A --format=%cs -- "$_fd_p" 2>/dev/null | tail -1)
   if [ "${_fd_p##*/}" != RUN.md ] && [ "${2:-}" = tenancy ]; then
     _fd_own=$(GIT log --full-history --format=%H -- "$_fd_p" 2>/dev/null | tail -1)
   fi

@@ -368,7 +368,19 @@ bad=0
 # two helpers every arm routes through -- so it can never drift from the arms the way a hardcoded
 # literal does. That drift is the recorded failure this leg exists for: a suite printed a fixed
 # `PASS (130 assertions)` for its whole life with no counter behind it.
-FLOOR_ASSERTIONS=410
+FLOOR_ASSERTIONS=426
+# 418 and 418 -> 426 at the merge of the two builds below: each raised 410 by its own eight.
+# RAISED 412 -> 418 by TOOL-dSteadyBar-12 on 2026-12-24: the AC3 loop's `failrows` case, one, the check
+# that a breached `ps` is gone in its two sleep cases, and the three stopped callers. Counted one per
+# executed `ok … || nope` pair; this pass runs no suite.
+# RAISED 410 -> 412 by TOOL-dSteadyBar-10 on 2026-12-24: the AC3 loop's `sleep-notimeout` case, its
+# shared assertion and its wall-seconds bound. Counted one per executed `ok … || nope` pair; this pass
+# runs no suite.
+# RAISED 415 -> 418 by TOOL-aLeashedReaper-1's review fold on 2026-12-23: `check_residue_gone` beside a hanging
+# `ps`, its skip counted the same, and a residue verb that refuses and one that is absent. Counted as below.
+# RAISED 410 -> 415 by TOOL-aLeashedReaper-1 on 2026-12-23: the listings beside a hanging `ps`, two, the start
+# records, two, and the bounded residue call, one. Counted one per executed `ok … || nope` pair, each skip
+# counted the same; this pass runs no suite.
 # RAISED 409 -> 410 by TOOL-cFencedWalk-10 on 2026-12-22: a conf naming the runner is the default bar.
 # RAISED 405 -> 409 by TOOL-cFencedWalk-7 on 2026-12-22: three refused GATE_CMD shapes and one commented
 # declaration. Counted one per executed `ok … || nope` pair; this pass runs no suite.
@@ -881,11 +893,13 @@ rm -f "$sl_sel"; rec_done
 # One red leg printing 100 numbered lines and a credential-shaped URL, beside a leg printing whether it
 # sees GATE_CAUSE. The verdict carries `run_id` (the header's), `cause` (the export, `attended` unset or
 # refused) and `tail.1`; the tail file is the redacted copy's last 60 lines, named by its blob hash; and
-# the sweep past GATE_RUN_KEEP removes a tail only a swept run named.
+# the sweep past GATE_RUN_KEEP removes a tail only a swept run named. The leg prints one labelled line,
+# `cause_seen <n>`, and the arm reads that line: the run record's copy opens with the runner's own
+# `# run-gates | leg` header, so the whole file never equals the leg's answer (TOOL-dSteadyBar-3).
 rec_repo
 printf '%s\n' '#!/usr/bin/env bash' 'for i in $(seq 1 100); do echo "line $i"; done' \
   'echo "see https://user:secret@example.com/x"' 'exit 1' > "$REC_T/fx/hundred.sh"
-printf '%s\n' '#!/usr/bin/env bash' 'env | grep -c "^GATE_CAUSE=" || true' 'exit 0' > "$REC_T/fx/cause.sh"
+printf '%s\n' '#!/usr/bin/env bash' 'echo "cause_seen $(env | grep -c "^GATE_CAUSE=")"' 'exit 0' > "$REC_T/fx/cause.sh"
 printf '%s\n' '#!/usr/bin/env bash' 'echo "varied ${FX_N:-0}"' 'exit 1' > "$REC_T/fx/varied.sh"
 rec_legs '[ {"name": "hundred", "argv": ["bash", "fx/hundred.sh"]}, {"name": "cause", "argv": ["bash", "fx/cause.sh"]} ]'
 tl_sha=$(git -C "$REC_T" rev-parse HEAD); tl_tree=$(git -C "$REC_T" rev-parse 'HEAD^{tree}')
@@ -898,7 +912,7 @@ tl_id=$(awk -F'\t' '$1=="run_id"{print $2}' "$tl_d/header" 2>/dev/null)
 [ "$(awk -F'\t' '$1=="cause"{print $2}' "$tl_v" 2>/dev/null)|$(awk -F'\t' '$1=="cause"{print $2}' "$REC_GD/gate-verdict/$tl_tree" 2>/dev/null)" = "push:$tl_sha|push:$tl_sha" ] \
   && ok "AC2 the verdict and the per-tree verdict both read cause push:<sha>" \
   || { nope "AC2 the verdict or the per-tree verdict does not read the exported cause"; sed 's/^/      /' "$tl_v" 2>/dev/null; }
-[ "$(tr -d '\r\n ' < "$tl_d/1.out" 2>/dev/null)" = 0 ] \
+grep -q '^cause_seen 0$' "$tl_d/1.out" 2>/dev/null \
   && ok "AC2 a leg's own environment holds no GATE_CAUSE" \
   || nope "AC2 a leg inherited GATE_CAUSE, or the cause leg wrote no output: $(cat "$tl_d/1.out" 2>/dev/null)"
 tl_h=$(awk -F'\t' '$1=="tail.1"{split($2, a, " "); print a[1]; exit}' "$tl_v" 2>/dev/null)
@@ -1219,6 +1233,18 @@ read_foreign_field() { awk -F'\t' 'NR == 1 { print $8 }' "$1" 2>/dev/null; }
 # scratch dir (`C:/...`, which `mktemp` returns under a Windows-spelled TMPDIR) would split the stub
 # dir in two and put no stub first.
 cn_pd=$(cygpath -u "$tmp" 2>/dev/null) || cn_pd=$tmp
+# check_ps_gone <pid log> — rc 0 when the log names a stub ps and none is alive, polled for up to 5 s.
+# CN_LEFT says what was found otherwise: the live pids, or that none was logged.
+check_ps_gone() {
+  local p i=0
+  CN_LEFT="none was logged"; [ -s "$1" ] || return 1
+  while :; do
+    CN_LEFT=""; while read -r p; do kill -0 "$p" 2>/dev/null && CN_LEFT="$CN_LEFT $p"; done < "$1"
+    [ -n "$CN_LEFT" ] || return 0
+    [ "$i" -lt 50 ] || return 1
+    sleep 0.1; i=$((i + 1))
+  done
+}
 
 # --- AC1: an outside run of the leg's own script, alive beside the bar, is a foreign root ----------
 # STARTED THROUGH `exec`, so the pid the arm holds is the process the census sees: a subshell that
@@ -1273,16 +1299,28 @@ cn_v0=$(grep '^gates ' "$REC_OUT")
 [ "$(grep -c . "$REC_GD/gate-ledger.tsv" 2>/dev/null)" = 2 ] && [ -z "$(awk -F'\t' 'NF != 9' "$REC_GD/gate-ledger.tsv" 2>/dev/null)" ] \
   && ok "AC6 every gate-ledger row stays nine fields, so no key absorbed the eighth" \
   || { nope "AC6 the ledger lost its nine-field shape"; cat -A "$REC_GD/gate-ledger.tsv" 2>/dev/null | sed 's/^/      /'; }
-mkdir -p "$tmp/ps-fail" "$tmp/ps-nocol" "$tmp/ps-noself" "$tmp/ps-sleep"
+mkdir -p "$tmp/ps-fail" "$tmp/ps-failrows" "$tmp/ps-nocol" "$tmp/ps-noself" "$tmp/ps-sleep" "$tmp/ps-sleep-notimeout"
 printf '#!/bin/sh\nexit 1\n' > "$tmp/ps-fail/ps"
+# TOOL-dSteadyBar-12 M3: a `ps` that prints this host's rows, this runner's among them, and THEN fails.
+# `ps-fail` prints nothing, so awk answers `unknown` over it whether or not the exit code is read; over
+# these rows a function that ignores the code prints a number.
+printf '#!/bin/sh\n"%s" "$@"\nexit 1\n' "$(command -v ps)" > "$tmp/ps-failrows/ps"
 # TOOL-aNamedWedge-2: a `ps -ef` that never answers, its `sleep` child holding the descriptor the way a
 # killed `ps`'s child does. Every pid it starts is logged, and killed after the run. It prints a header
 # and one row first, so a `census.ps` the `unknown` path does not truncate is non-empty, which V3 reads.
-printf '#!/bin/sh\ncase "$1" in -ef) echo "  UID   PID  PPID  TTY  STIME COMMAND"; echo "  u       7     1  ?    10:00 bash fx/a.sh"\n  sleep 300 & echo $! >> "%s/ps-sleep.pids"; wait ;; *) exit 1 ;; esac\n' "$cn_pd" > "$tmp/ps-sleep/ps"
+# TOOL-dSteadyBar-12: it logs its OWN pid before that, to CN_PS_SELF where an arm names one, so an arm
+# can ask whether the breach killed it. CN_PS_DEAF makes it ignore TERM, and its `sleep` inherits that,
+# which is why every cleanup kill of `ps-sleep.pids` is a `kill -9`.
+printf '#!/bin/sh\ncase "$1" in -ef) [ -z "${CN_PS_DEAF:-}" ] || trap "" TERM\n  echo $$ >> "${CN_PS_SELF:-%s/ps-sleep.self}"\n  echo "  UID   PID  PPID  TTY  STIME COMMAND"; echo "  u       7     1  ?    10:00 bash fx/a.sh"\n  sleep 300 & echo $! >> "%s/ps-sleep.pids"; wait ;; *) exit 1 ;; esac\n' "$cn_pd" "$cn_pd" > "$tmp/ps-sleep/ps"
 printf '#!/bin/sh\necho "  UID  TTY  STIME COMMAND"\necho "  u    ?    10:00 bash fx/a.sh"\n' > "$tmp/ps-nocol/ps"
 printf '#!/bin/sh\necho "  UID   PID  PPID  TTY  STIME COMMAND"\necho "  u       7     1  ?    10:00 bash fx/a.sh"\n' > "$tmp/ps-noself/ps"
-chmod +x "$tmp/ps-fail/ps" "$tmp/ps-nocol/ps" "$tmp/ps-noself/ps" "$tmp/ps-sleep/ps"
-for cn_s in fail nocol noself sleep; do
+# TOOL-dSteadyBar-10: the same `ps` on a host whose `timeout` does not run, the one place a bound
+# spelled through `timeout -k` is off. The runner's own probe of it reads the stub's 127.
+cp "$tmp/ps-sleep/ps" "$tmp/ps-sleep-notimeout/ps"
+printf '#!/bin/sh\nexit 127\n' > "$tmp/ps-sleep-notimeout/timeout"
+chmod +x "$tmp/ps-fail/ps" "$tmp/ps-failrows/ps" "$tmp/ps-nocol/ps" "$tmp/ps-noself/ps" "$tmp/ps-sleep/ps" "$tmp/ps-sleep-notimeout"/*
+for cn_s in fail failrows nocol noself sleep sleep-notimeout; do
+  rm -f "$tmp/ps-sleep.self"
   cn_t0=$(date +%s)
   rc=$(rec_run GATE_FULL=1 PATH="$cn_pd/ps-$cn_s:$PATH")
   cn_took=$(( $(date +%s) - cn_t0 ))
@@ -1296,11 +1334,16 @@ for cn_s in fail nocol noself sleep; do
       && ok "AC3 every census line reads unknown, and stderr carries one NOTE naming the census" \
       || { nope "AC3 the census lines or the NOTE are wrong under a failing ps"; sed 's/^/      /' "$d/census" "$REC_OUT" 2>/dev/null; }
   fi
-  if [ "$cn_s" = sleep ]; then
+  if [ "$cn_s" = sleep ] || [ "$cn_s" = sleep-notimeout ]; then
     [ "$cn_took" -lt 120 ] \
-      && ok "AC3 with a ps that never answers, the run took ${cn_took}s, under 120, so the census's bound held it" \
-      || nope "AC3 with a ps that never answers the run took ${cn_took}s, so the census's ps held the bar"
-    [ -s "$tmp/ps-sleep.pids" ] && kill $(<"$tmp/ps-sleep.pids") 2>/dev/null
+      && ok "AC3 with a ps that never answers ($cn_s), the run took ${cn_took}s, under 120, so the census's bound held it" \
+      || nope "AC3 with a ps that never answers ($cn_s) the run took ${cn_took}s, so the census's ps held the bar"
+    # TOOL-dSteadyBar-12 M4: the bound is a KILL, not a caller that stopped waiting. Asked before the
+    # cleanup below, which would end a `ps` the runner left behind.
+    check_ps_gone "$tmp/ps-sleep.self" \
+      && ok "AC3 with a ps that never answers ($cn_s), the breached ps was logged and none is left" \
+      || nope "AC3 with a ps that never answers ($cn_s) the breach left its ps running: $CN_LEFT"
+    [ -s "$tmp/ps-sleep.pids" ] && kill -9 $(<"$tmp/ps-sleep.pids") 2>/dev/null
   fi
 done
 rec_done
@@ -1440,13 +1483,109 @@ awk '/^measure_foreign\(\) \{/,/^}/' "$RUNNER" > "$tmp/cn-measure.sh"
 mkdir -p "$tmp/cn-work"; printf 'fx/none.sh\n' > "$tmp/cn-work/tokens"
 for cn_s in real sleep; do
   rm -f "$tmp/cn-work/census.ps"
-  cn_got=$( WORK="$tmp/cn-work"; CENSUS_TOKENS="$tmp/cn-work/tokens"; CEILINGS_LIVE=1
+  cn_got=$( WORK="$tmp/cn-work"; CENSUS_TOKENS="$tmp/cn-work/tokens"
     [ "$cn_s" = sleep ] && PATH="$cn_pd/ps-sleep:$PATH"; . "$tmp/cn-measure.sh"; measure_foreign )
-  [ "$cn_s" = sleep ] && [ -s "$tmp/ps-sleep.pids" ] && kill $(<"$tmp/ps-sleep.pids") 2>/dev/null
+  [ "$cn_s" = sleep ] && [ -s "$tmp/ps-sleep.pids" ] && kill -9 $(<"$tmp/ps-sleep.pids") 2>/dev/null
   [ -f "$tmp/cn-work/census.ps" ] && [ ! -s "$tmp/cn-work/census.ps" ] \
     && ok "V3 with a ps that is $cn_s, measure_foreign leaves census.ps present and empty" \
     || nope "V3 with a ps that is $cn_s, census.ps after the read is '$(wc -c < "$tmp/cn-work/census.ps" 2>&1)' bytes, its line '$cn_got'"
 done
+# TOOL-dSteadyBar-12 M2: the bound on `ps` outlives the shell that waits on it. Three callers at once,
+# each stopped inside the bound: TERM and KILL to its pid alone, as `remove_census_watcher` and an
+# operator stop one, and TERM to its whole group, as `timeout` stops a bar. The group case's stub
+# ignores TERM, since the signal would otherwise end the stub itself and the arm would pass over a
+# function that lost its `trap` line. Each caller must have died of its signal while its `ps` lived.
+for cn_s in TERM KILL group; do
+  mkdir -p "$tmp/cn-stop-$cn_s"
+  cn_deaf=""; [ "$cn_s" = group ] && { cn_deaf=1; set -m; }
+  env WORK="$tmp/cn-stop-$cn_s" CENSUS_TOKENS="$tmp/cn-work/tokens" CN_PS_SELF="$cn_pd/cn-stop-$cn_s/self" CN_PS_DEAF="$cn_deaf" PATH="$cn_pd/ps-sleep:$PATH" \
+    bash -c '. "$1"; measure_foreign' _ "$tmp/cn-measure.sh" >/dev/null 2>&1 &
+  printf '%s\n' "$!" > "$tmp/cn-stop-$cn_s/caller"
+  set +m
+done
+for cn_s in TERM KILL group; do
+  i=0; while [ ! -s "$tmp/cn-stop-$cn_s/self" ] && [ "$i" -lt 80 ]; do sleep 0.1; i=$((i + 1)); done
+  cn_p=$(<"$tmp/cn-stop-$cn_s/caller")
+  kill -0 "$(<"$tmp/cn-stop-$cn_s/self")" 2>/dev/null && : > "$tmp/cn-stop-$cn_s/was-alive"
+  case "$cn_s" in group) kill -TERM -- "-$cn_p" ;; *) kill "-$cn_s" "$cn_p" ;; esac 2>/dev/null
+  wait "$cn_p" 2>/dev/null; printf '%s\n' "$?" > "$tmp/cn-stop-$cn_s/rc"
+done
+sleep 11
+for cn_s in TERM KILL group; do
+  cn_rc=$(<"$tmp/cn-stop-$cn_s/rc")
+  [ "$cn_rc" -gt 128 ] && [ -f "$tmp/cn-stop-$cn_s/was-alive" ] && check_ps_gone "$tmp/cn-stop-$cn_s/self" \
+    && ok "the census's ps is gone after its bound though its caller was stopped ($cn_s)" \
+    || nope "the census's ps outlived a caller stopped inside the bound ($cn_s, rc=$cn_rc): $CN_LEFT"
+done
+[ -s "$tmp/ps-sleep.pids" ] && kill -9 $(<"$tmp/ps-sleep.pids") 2>/dev/null
+
+# --- TOOL-aLeashedReaper-1 AC1: the runner's own listings answer beside a `ps` that never returns ----
+# The process helpers, SLICED out of the runner, over a tree this arm starts, with the hanging `ps` first
+# on the path. A host whose `/proc` names no group lists through `ps` by design, so it is a counted skip.
+awk '/^(print_process_rows|scan_descendants|remove_descendants|scan_group|check_residue_gone)\(\) \{/,/^}/' "$RUNNER" > "$tmp/lr-fns.sh"
+if [ -r "/proc/$$/pgid" ] && timeout -k 1s 10 true >/dev/null 2>&1; then
+  timeout 120 bash -c 'echo $$ > "$1"; sleep 100; :' _ "$tmp/lr-kid" & lr_g=$!
+  for ((lr_i = 0; lr_i < 100; lr_i++)); do [ -s "$tmp/lr-kid" ] && break; sleep 0.1; done
+  read -r lr_kid < "$tmp/lr-kid"
+  mkdir -p "$tmp/lr-work"; printf '%s' "$lr_g" > "$tmp/lr-work/0.pid"
+  PATH="$cn_pd/ps-sleep:$PATH" WORK="$tmp/lr-work" timeout -k 1s 20 bash -c '. "$1"; check_residue_gone 0; echo "$RESIDUE" > "$2"' _ "$tmp/lr-fns.sh" "$tmp/lr-out"; lr_rc=$?
+  lr_got=" $(<"$tmp/lr-out") "
+  [ "$lr_rc" = 0 ] && [[ $lr_got == *" $lr_g "* && $lr_got == *" $lr_kid "* ]] \
+    && ok "aLR1-AC1 ...and check_residue_gone returns with the live worker and its child" \
+    || nope "aLR1-AC1 check_residue_gone exited $lr_rc (124: it hung) and named '$lr_got', want $lr_g and $lr_kid"
+  PATH="$cn_pd/ps-sleep:$PATH" timeout -k 1s 20 bash -c '. "$1"; scan_group "$2" > "$3"; remove_descendants "$2"' _ "$tmp/lr-fns.sh" "$lr_g" "$tmp/lr-out"; lr_rc=$?
+  lr_got=" $(<"$tmp/lr-out")"; sleep 1
+  [ "$lr_rc" = 0 ] && [[ $lr_got == *" $lr_g "* && $lr_got == *" $lr_kid "* ]] \
+    && ok "aLR1-AC1 with a ps that never returns, scan_group lists the group and the walk returns" \
+    || nope "aLR1-AC1 the sliced listings exited $lr_rc (124: they hung) and listed '$lr_got', want $lr_g and $lr_kid"
+  kill -0 "$lr_kid" 2>/dev/null \
+    && { nope "aLR1-AC1 the walked tree still holds $lr_kid"; kill -9 "$lr_kid" 2>/dev/null; } \
+    || ok "aLR1-AC1 ...and the walked tree is gone"
+  wait "$lr_g" 2>/dev/null
+else
+  skipped "aLR1-AC1 this /proc names no process group, or no timeout runs, so the listings were not run beside a hanging ps"
+  skipped "aLR1-AC1 ...nor was the walked tree looked at"
+  skipped "aLR1-AC1 ...nor was check_residue_gone"
+fi
+# --- TOOL-aLeashedReaper-1 AC2: one start record per leg start, written before an unbounded leg runs ---
+# `free` declares no ceiling and exits 0 only where its own record is already there.
+rec_repo
+printf '#!/usr/bin/env bash\nread -r id < .git/gate-run/current || [ -n "$id" ]\n[ -s ".git/gate-run/$id/1.start" ]\n' > "$REC_T/fx/free.sh"
+rec_legs '[ {"name": "bound", "argv": ["bash", "fx/a.sh"], "ceiling": 20}, {"name": "free", "argv": ["bash", "fx/free.sh"]} ]'
+rc=$(rec_run GATE_FULL=1 CLAUDE_CODE_SESSION_ID=lr-ses)
+d=$(rec_dir); lr_0=""; lr_1=""; IFS= read -r lr_0 < "$d/0.start"; IFS= read -r lr_1 < "$d/1.start"
+if timeout -k 1s 10 true >/dev/null 2>&1; then
+  [[ $lr_0 =~ ^[0-9]+$'\t'[0-9]{10}$'\t'20$'\t'lr-ses$'\t'attended$ ]] \
+    && ok "aLR1-AC2 a bounded leg's start record holds its group, start, limit, session and cause" \
+    || nope "aLR1-AC2 the bounded leg's start record reads '$lr_0'"
+else
+  skipped "aLR1-AC2 no timeout runs here, so no leg leads a group"
+fi
+[ "$rc" = 0 ] && [[ $lr_1 =~ ^-$'\t'[0-9]{10}$'\t'0$'\t'lr-ses$'\t'attended$ ]] \
+  && ok "aLR1-AC2 an unbounded leg finds its own record, group '-' and limit 0, while it runs" \
+  || nope "aLR1-AC2 rc=$rc, and the unbounded leg's start record reads '$lr_1'"
+rec_done
+# --- TOOL-aLeashedReaper-1 AC6: the residue call is bounded, and a verb that hangs is one NOTE -------
+# `run_own_residue`, SLICED out with its bound lowered, over a verb whose own child holds its output open, one
+# that exits 1, and none.
+awk '/^run_own_residue\(\) \{/,/^}/' "$RUNNER" | sed 's/-k 5s 30 /-k 1s 2 /' > "$tmp/lr-block.sh"
+run_lr_residue() { # -> lr_rc, lr_got
+  ( WORK=$tmp; PROCMON_REAP="$tmp/lr-pm/reap.py"; CEILINGS_LIVE=1; PYBIN=$DC_PY; RUN_CAUSE=attended; . "$tmp/lr-block.sh"; run_own_residue ) > "$tmp/lr-out" 2>&1; lr_rc=$?
+  lr_got=$(<"$tmp/lr-out")
+}
+mkdir -p "$tmp/lr-pm"
+printf 'import subprocess, sys, time\nsubprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])\ntime.sleep(30)\n' > "$tmp/lr-pm/tether.py"
+lr_t=$SECONDS; run_lr_residue; lr_t=$((SECONDS - lr_t))
+[ "$lr_rc" = 0 ] && [ "$lr_t" -lt 15 ] && [[ $lr_got == "run-gates: NOTE - "*"did not finish"* && $lr_got != *$'\n'* ]] \
+  && ok "aLR1-AC6 a residue verb that hangs is ended at its bound, one NOTE, and the bar goes on" \
+  || nope "aLR1-AC6 the call exited $lr_rc after ${lr_t}s and printed '$lr_got'"
+printf 'raise SystemExit(1)\n' > "$tmp/lr-pm/tether.py"; run_lr_residue
+[ "$lr_rc" = 0 ] && [[ $lr_got == "run-gates: NOTE - "*"did not finish (exit 1)"* && $lr_got != *$'\n'* ]] \
+  && ok "aLR1-AC6 a residue verb that refuses is one NOTE naming its exit" \
+  || nope "aLR1-AC6 a verb that exits 1 gave $lr_rc and printed '$lr_got'"
+rm -f "$tmp/lr-pm/tether.py"; run_lr_residue
+[ "$lr_rc:$lr_got" = 0: ] && ok "aLR1-AC6 a kit with no tether.py prints nothing" \
+  || nope "aLR1-AC6 an absent verb gave $lr_rc and printed '$lr_got'"
 
 # --- AC14: neither the turnstile ticker nor the census sampler outlives the bar --------------------
 # The DEFAULT TTL on purpose: its ticker sleeps a sixth of it, so a ticker the exit does not stop is
@@ -1506,7 +1645,7 @@ ru_repo() {   # -> RU_T, RU_GD, RU_E (an empty-tree base), RU_C2 (a second base 
   printf '#!/usr/bin/env bash\necho a\nexit 0\n' > "$RU_T/fx/a.sh"
   printf '#!/usr/bin/env bash\necho b\nexit 0\n' > "$RU_T/fx/b.sh"
   echo x > "$RU_T/ga/f"; echo y > "$RU_T/gb/f"; echo o > "$RU_T/other"
-  printf '__pycache__/\n' > "$RU_T/.gitignore"   # the bar imports pass_legs.py, and its bytecode is no dirt
+  printf '__pycache__/\n' > "$RU_T/.gitignore"   # the proof verbs some arms run here write bytecode, which is no dirt
   printf '%s\n' '[' \
     '  {"name": "pa", "argv": ["bash", "fx/a.sh"], "guard": ["ga/"]},' \
     '  {"name": "pb", "argv": ["bash", "fx/b.sh"], "guard": ["gb/"]}' \

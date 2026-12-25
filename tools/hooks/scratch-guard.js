@@ -183,10 +183,54 @@
  * `sleep` under a shorter `timeout`, a file named like a follow option without `--`, or PowerShell's
  * own wait cmdlets, and they refuse a backgrounded poll too, and a short `sleep` beside a PowerShell loop
  * keyword spelled in a comment. Of PowerShell's blocks (TOOL-dBoundRoles-93) no arm reads as a block a brace
- * with no partner, a block inside quotes, or one a here-string holds. It stops forgetting, not evasion, and
+ * with no partner, a block inside quotes, or one a here-string holds. In PowerShell every row reads the command a
+ * leading assignment runs, `$o = <command>`, stepped under `opts.assigned` (TOOL-aSharpLatch-1), and not where the
+ * value opens as an expression, which runs nothing: with a quote, `$`, `,`, `!`, `+`, `-`, `@{` or a number and a comma.
+ * Not stepped, so admitted: a left side holding a parenthesis, `$h[(Get-X)] = ...`, or opening with no `$`,
+ * `[Console]::Title = ...` and the key of `@{ k = ... }`; an index over three brackets deep or holding an escaped quote
+ * or bracket; a property that is a block, `$h.{k}`, a braced variable, `$h.${k}`, or stands after a space or a `?`; a
+ * `::` after a property, an index or `${x}`; and a name with a letter outside ASCII. Refused in error: `$p="<gate path>"`
+ * with no space around the `=`, as before, `@("<gate path>")`, as before, and a gate path glued by an operator to a
+ * number, `1+"<gate path>"`, or to a type's member, `[T]::P+"<gate path>"`. It stops forgetting, not evasion, and
  * the push-boundary bar is still the guarantee. Directly after this arm, on a Bash payload of any
  * caller, `leak-rows.js` beside this file refuses the two idioms that must leave a process behind
  * them, and a fault in that check admits (TOOL-aTetheredBrood-4).
+ *
+ * THE FRAME CALLER (TOOL-aCountedHours-26, TOOL-aCountedHours-29). Between the role-gate arm and the fifth check,
+ * on a Bash or PowerShell payload of ANY caller, `checkFrameCaller` refuses a command that runs the roles kit's
+ * `handoff.py frame` unless its `agent_type` is `gov-prompt-writer`: the script cannot see who runs it, and a
+ * framing is the prompt writer's own. The main session's payload carries no type, so it is refused too. A prompt
+ * writer is admitted only on the work order its own transcript opens with, path and marker line both
+ * (`checkFrameOrder`), and is refused where that transcript or file cannot be read; `handoff.py render` is refused
+ * to it alone, since `render --framed-by` would mint a work order its driver never recorded. `scanHandoffCalls`
+ * finds each call behind a prefix, a launcher held in a variable, `uv run`, `xargs`, `python -m handoff`, a
+ * PowerShell assignment, a shell `-c` body at any depth, and in a quoted word only after a program that runs its
+ * argument, a name of `COMMAND_RUNNERS` such as `eval`, `env` or `bash` (TOOL-aCountedHours-31). Such a name counts
+ * where it heads the command, or where a `COMMAND_OPTION`, `-c`, `-Command` or `/c`, follows it, and a PowerShell
+ * runner's argument in parentheses is read too (TOOL-aCountedHours-33). It reads no call in
+ * any other quoted word, nor in the arguments of a launched script. `buildLexedView` settles comments, escapes,
+ * here-strings, heredocs and quotes in one pass, for this check alone. Where a `#` may open a comment or be text the
+ * command is read both ways, and a call in either reading is refused. A throw refuses every caller. WHAT ESCAPES
+ * IT: the module imported by a script; a renamed copy; a verb or a script name assembled at run time or split by
+ * quotes; a call inside a quoted `$( )` or backticks; a quoted command given to a script as its argument, or built
+ * inside a `-c` or `-e` program; a command piped to a shell, or handed to one as a heredoc, and a substitution
+ * inside a heredoc's body; a program off `COMMAND_RUNNERS` that runs its argument, such as
+ * `git -c alias.x='!...'` or `parallel`, and a shell held in a variable, `"$SH" -c "..."`; a runner behind another
+ * program with no command option after it, `sudo ssh host "..."` or `xargs env -S "..."`; a runner's quoted text
+ * holding a quote of the other shell's kind, since it is read by the rules of the tool that holds it; a command
+ * holding two unclear `#`, one a comment and one text, where neither reading alone shows the call,
+ * `echo ${x}#y; <call>; $z = "a"#don't`; in PowerShell, a call between typographic quotes that each hold an ASCII
+ * quote, `echo ‘a"b’; <call>; echo ‘c"d’`; in PowerShell, a runner's second parenthesis, `iex ($a) ("...")`, and a
+ * script block inside its parenthesis; `-mhandoff`
+ * with no space, and a PowerShell argument array joined by commas; and a `cd` into another checkout in the same
+ * command, since the work order is read under the payload's `cwd`. WHAT IS REFUSED IN ERROR: an unquoted
+ * `handoff.py frame` among the words of any command, `echo` and `grep` included, quoting it being the remedy; the
+ * quoted words after a runner that only prints or searches them; the quoted words after a word that spells a runner
+ * and a command option, `rg -t sh -c "..."`; in PowerShell, the quoted words of another command in the parentheses
+ * after a runner, or in those of an `if` or an assignment whose first command is one, `iex ((gc x) + (rg "..."))`; a
+ * call named in a comment that opens straight after a parenthesis, `(# handoff.py frame x`, a space being the remedy;
+ * a command naming the script and either verb that ends inside a quote or a heredoc; and, in PowerShell, one naming
+ * both whose typographic quotes hold an odd ASCII quote, `“it's”`.
  *
  * THE FIFTH CHECK: THE SHELL-WRITE ARM (TOOL-dBoundRoles-7). On a Bash or PowerShell payload
  * carrying an `agent_type`, AFTER the role-gate arm, `checkShellWrites` takes each target the one
@@ -200,8 +244,8 @@
  * (TOOL-dBoundRoles-93) — places it against the
  * payload `cwd`, and judges one in the session's repository with checkRouted on a synthetic `Write` of it, so the route arm, the role arm
  * and step 6b class it exactly as they class an `Edit`. Where the agent's work order, the first
- * `user` record of its transcript, hands an `### allowance` block in its `## Task` section
- * (readWorkOrderAllowance), a target the class admits must also lie under one of its entries
+ * `user` record of its transcript or the prompt file a pointer prompt there names, hands an
+ * `### allowance` block in its `## Task` section (readWorkOrderAllowance), a target the class admits must also lie under one of its entries
  * (checkRoutedEntry, the matcher the product class reads); a `none` allowance admits no repository
  * write. No transcript, no readable first record or no block holds the write to its class alone,
  * with one witness line. `checkShellWrites` is the predicate and its comment is the ONE evaluation
@@ -280,10 +324,10 @@
 // The one module-wide `path`: loadMessages, a byte copy of run-lease.js's, reads it at the top level.
 const path = require('path')
 
-const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.64 — ships inside the hooks kit entry
+const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.65 — ships inside the hooks kit entry
 // TOOL-dBoundRoles-25 S8: the hooks kit's version, which the retired hook file carried until TOOL-dBoundRoles-25; the kit keeps its
 // registry id `agent-cap` (§8 F5), and its `version_from` reads this constant.
-const KIT_AGENT_CAP_VERSION = '1.64' // gov:kit agent-cap@1.64 — engine identity (this file is deployed verbatim; the constant is the deployer's version marker)
+const KIT_AGENT_CAP_VERSION = '1.65' // gov:kit agent-cap@1.65 — engine identity (this file is deployed verbatim; the constant is the deployer's version marker)
 
 const TOOLS = ['Bash', 'PowerShell']
 const MAX_FINDINGS = 6
@@ -461,6 +505,132 @@ function buildCommandView(cmd, tool) {
   return out.replace(/<#[\s\S]*?#>/g, buildBlank)
     .replace(/(^|[\s;&|()<>])#[^\n]*/g, (w, p) => p + ' '.repeat(w.length - p.length))
     .replace(/`\r?\n/g, buildBlank)
+}
+
+/**
+ * What buildLexedView reads by, one row for the shell and one for PowerShell: the escape sign, the characters after
+ * which a `#` may open a comment or be text, and the forms one of the two alone holds: `$'...'`, a heredoc opener with
+ * its tag, and the two words that open and end a `case`; a block comment and a here-string's opening line.
+ */
+const LEX_RULES = {
+  shell: { escape: '\\', unclear: /[()]/, ansi: true, cases: /(?:case|esac)(?![^\s;|&()<>])/y, heredoc: /<<(-?)[ \t]*((?:'[^'\n]*'|"[^"\n]*"|\\.|[^\s;|&()<>'"\\])+)/y },
+  PowerShell: { escape: '`', unclear: /[^]/, block: /<#[\s\S]*?#>/y, here: /@(['"])[ \t]*\r?\n/y },
+}
+
+/**
+ * The view buildCommandView gives, read in ONE left-to-right pass as the tool itself reads quotes (TOOL-aCountedHours-31
+ * S2): `{ view, open }`, <view> as long as <cmd>. A comment, a line continuation, the text of a quoted run and of a
+ * here-string, and a heredoc's body with its last line are blank; an escape sign outside quotes stays and the character
+ * after it reads `_`. A `$(` in double quotes is command text again up to its own `)`, so a heredoc or a quote inside
+ * it is paired there. `open` is true where the text ends inside a quote, inside such a `$(`, or before a heredoc's last
+ * line. The frame caller alone reads it, through `opts.words`: every other arm keeps buildCommandView's answers.
+ * A `#` outside quotes is a comment at the start or after whitespace, `;`, `|` or `&`. After a character of the row's
+ * `unclear`, or inside an unquoted `${ }`, the tool alone knows, so it is a comment without <hashText> and text with
+ * it, and the caller reads both (TOOL-aCountedHours-33 S1). After any other it is text. In the shell a `)` that ends a
+ * `case` pattern closes nothing (S2).
+ * What it does not see: a quote inside `${ }` in double quotes is paired as any other; a heredoc whose tag is
+ * followed by its `)` on the last line reads as open; and PowerShell's typographic quotes are plain characters.
+ */
+function buildLexedView(cmd, tool, hashText) {
+  const rule = LEX_RULES[tool === 'PowerShell' ? 'PowerShell' : 'shell']
+  const out = cmd.split('')
+  const end = cmd.length
+  let open = false
+  // blanks <from> up to <to>, and answers <to>
+  const setBlank = (from, to) => { out.fill(' ', from, to); return to }
+  // the match of the sticky <rx> at <i>, or null, a tool without that form included
+  const readAt = (rx, i) => { if (!rx) return null; rx.lastIndex = i; return rx.exec(cmd) }
+  // where <sign> next stands from <i>, or the end
+  const scanSign = (sign, i) => { const at = cmd.indexOf(sign, i); return at === -1 ? end : at }
+  // the same for a quote's closing <sign>, each <escape> taking the character after it
+  const scanClose = (sign, i, escape) => { while (i < end && cmd[i] !== sign) i += cmd[i] === escape ? 2 : 1; return Math.min(i, end) }
+  // past the bodies of <tags>, the first opening at <i>: the end of the last one's last line
+  const scanBodies = (tags, i) => {
+    let at = i
+    for (const { tag, tabs } of tags) {
+      for (let line = null; line !== tag;) {
+        if (at >= end) { open = true; return end }
+        const to = scanSign('\n', at)
+        line = cmd.slice(at, to).replace(/\r$/, '')
+        if (tabs) line = line.replace(/^\t+/, '')
+        at = to + 1
+      }
+    }
+    return setBlank(i, at - 1)
+  }
+  // past the double-quoted run whose text starts at <i>
+  const scanDouble = (i) => {
+    for (let at = i; at < end;) {
+      const c = cmd[at]
+      if (c === '"') { setBlank(i, at); return at + 1 }
+      if (c === rule.escape) at += 2
+      else if (c === '$' && cmd[at + 1] === '(') at = scanCode(at + 2, true)
+      else at = c === '`' ? scanClose('`', at + 1, '\\') + 1 : at + 1
+    }
+    open = true
+    return end
+  }
+  // whether a command may start at <i>: only reserved words stand since the last separator, of 200 characters read
+  const checkHeadAt = (i) => out.slice(Math.max(0, i - 200), i).join('').split(/[;|&()\n]/).pop().split(/\s+/).every((w) => !w || SHELL_RESERVED_WORDS.includes(w))
+  // past the command text from <i>: to the end, or where <nested> to the `)` that closes it
+  const scanCode = (i, nested) => {
+    let prev = '\n'   // the last character that counts; a continuation and a comment do not
+    let depth = 0
+    let params = 0   // the unquoted `${` still open
+    let arith = null   // the depth of a `((`, inside which `<<` is a shift
+    const cases = []   // the depth each open `case` stands at
+    let tags = []
+    while (i < end) {
+      const c = cmd[i]
+      let m
+      if (c === rule.escape) {
+        if ((m = readAt(/\r?\n/y, i + 1))) { i = setBlank(i, i + 1 + m[0].length); continue }
+        if (i + 1 < end) out[i + 1] = '_'
+        i += 2
+        prev = '_'
+        continue
+      }
+      if ((m = readAt(rule.block, i))) { i = setBlank(i, i + m[0].length); continue }
+      const clear = /[\s;|&]/.test(prev)
+      if (c === '#' && ((clear && !params) || (!hashText && (clear || rule.unclear.test(prev))))) { i = setBlank(i, scanSign('\n', i)); continue }
+      if ((m = readAt(rule.here, i))) {
+        const to = scanSign(`\n${m[1]}@`, i + m[0].length - 1)
+        if (to === end) { open = true; return end }
+        i = setBlank(i + 2, to + 1) + 2
+      } else if (c === "'") {
+        const to = scanClose("'", i + 1, rule.ansi && prev === '$' ? '\\' : null)
+        if (to === end) { open = true; return end }
+        i = setBlank(i + 1, to) + 1
+      } else if (c === '"') i = scanDouble(i + 1)
+      else if (c === '\n' && tags.length) {
+        i = scanBodies(tags, i + 1)
+        tags = []
+      } else if (rule.heredoc && arith === null && cmd.startsWith('<<', i)) {
+        m = readAt(rule.heredoc, i)
+        if (m) tags.push({ tag: m[2].replace(/['"\\]/g, ''), tabs: m[1] })
+        i += m ? 2 + m[1].length : 2
+      } else {
+        if (c === '(') {
+          depth++
+          if (cmd[i - 1] === '(' && arith === null) arith = depth
+        } else if (c === ')' && cases[cases.length - 1] !== depth) {
+          if (nested && depth === 0) return i + 1
+          if (depth === arith) arith = null
+          depth--
+        } else if (c === '{' && prev === '$') params++
+        else if (c === '}' && params) params--
+        else if ((m = readAt(rule.cases, i)) && checkHeadAt(i)) {
+          if (m[0] === 'case') cases.push(depth)
+          else cases.pop()
+        }
+        i++
+      }
+      prev = c
+    }
+    return end
+  }
+  scanCode(0, false)
+  return { view: out.join(''), open }
 }
 
 /** Read the whitespace-delimited token starting at `from` in the ORIGINAL text, unquoted. */
@@ -1954,7 +2124,7 @@ function renderRoleDeny(cls, index, writers, w) {
         : renderMessage('hooks.scratch-guard.role-writer.role', { role: w.agentType, writes: r.writes }, __dirname)
   return renderRefusal('hooks.scratch-guard.role-writer.writer', {
     tool: w.tool, target: w.target, class: cls, writer, index: index.shown,
-    routes: writers.map((n) => `${n}: handoff.py render --role ${n} --build ${w.slug || '<slug>'} --part task`).join('\n'),
+    routes: writers.map((n) => `${n}: handoff.py render --role ${n} --build ${w.slug || '<slug>'} --part pointer`).join('\n'),
     flip: cls === 'spec' ? renderMessage('hooks.scratch-guard.role-writer.spec-flip', {}, __dirname) : '',
   }, __dirname)
 }
@@ -2423,17 +2593,57 @@ const DEVICE_NAME = /^(?:[Nn][Uu][Ll]|[Cc][Oo][Nn]|\/dev\/(?:null|stdout|stderr|
 const TRANSCRIPT_READ_BOUND = 8 * 1024 * 1024
 
 /**
- * The text of the work order a role agent was spawned with, read from its transcript: the one locator of
- * readWorkOrderAllowance and the roles kit's answered-call hook (TOOL-dFurnishedOrders-6 S2). The transcript is
+ * The `## Task` section: from the first line that is exactly `## Task` to the end of the text, CRLF
+ * folded to LF, or null. The renderer's span (`handoff.py`'s `check` hashes the same bytes). Walked
+ * by line, not by a multiline `$`, which in JS also matches before a lone CR and in Python does not.
+ */
+function extractTaskSection(text) {
+  const t = String(text).replace(/\r\n/g, '\n')
+  let at = 0
+  for (const line of t.split('\n')) {
+    if (line === '## Task') return t.slice(at)
+    at += line.length + 1
+  }
+  return null
+}
+
+/** The first twelve lowercase hex digits of the SHA-256 of a section's UTF-8 bytes. */
+function buildTaskDigest(section) {
+  return require('crypto').createHash('sha256').update(String(section), 'utf8').digest('hex').slice(0, 12)
+}
+
+/**
+ * TOOL-aCountedHours-25 S3: the `## Task` section a pointer prompt's marker names, `{ section, from }`, `from` the
+ * prompt file, read under the checkout above each of <starts> in turn; the first whose digest is the marker's
+ * `task-sha`, so a file edited after the spawn answers nothing. null where none does. Never throws.
+ */
+function readPointedTask(marker, starts) {
+  const path = require('path')
+  for (const start of starts) {
+    const hit = typeof start === 'string' && start ? resolveToplevel(path.resolve(buildNativePath(start))) : null
+    if (!hit) continue
+    const file = path.join(hit.toplevel, marker.path)
+    let section = null
+    try { section = extractTaskSection(require('fs').readFileSync(file, 'utf8')) } catch { section = null }
+    if (section !== null && buildTaskDigest(section) === marker.taskSha) return { section, from: buildComparablePath(file) }
+  }
+  return null
+}
+
+/**
+ * The prompt an agent was started with, read from its transcript, where spawn-guard.js's rule 6 verified it
+ * against its prompt file byte for byte (TOOL-aCountedHours-29, one reader for readWorkOrderAllowance,
+ * checkFrameOrder and readWorkOrderText). The transcript is
  * `<session dir>/subagents/agent-<agent_id>.jsonl`, else `<session dir>/subagents/workflows/<run id>/
  * agent-<agent_id>.jsonl` for the first run id in name order holding one, the session dir being
  * resolveSessionDir's; `agent_id` and each run id reach a path only in RUN_ID_RE's shape. Its first JSONL
  * line is read whole, up to TRANSCRIPT_READ_BOUND bytes, and must parse as a `user` record, whose content is
- * the prompt (TOOL-dBoundRoles-43 S39). `{ text, from }` when found, `from` the transcript; `{ why }` when there
- * is no transcript or no user first record; `{ broken }` for a first record past the bound or one that does not
- * parse. Each reason is one line, and no missing file throws.
+ * the prompt (TOOL-dBoundRoles-43 S39). `{ prompt, first, from }`, `first` its first line by the expression of
+ * spawn-guard.js's checkHandoffSpawn, CRLF folded, the ends trimmed and the line's trailing whitespace dropped, and
+ * `from` the transcript; `{ deny }` for a first record past the bound or one that does not parse (S39); `{ why }` for
+ * no transcript or no user first record. Never throws on a missing file.
  */
-function readWorkOrderText(data) {
+function readAgentPrompt(data) {
   const fs = require('fs')
   const path = require('path')
   const tp = typeof data.transcript_path === 'string' ? data.transcript_path : ''
@@ -2467,36 +2677,74 @@ function readWorkOrderText(data) {
   } finally {
     if (fd !== null) fs.closeSync(fd)
   }
-  if (!whole || read > TRANSCRIPT_READ_BOUND) return { broken: `the first record of the agent transcript ${from} runs past ${TRANSCRIPT_READ_BOUND} bytes` }
+  if (!whole || read > TRANSCRIPT_READ_BOUND) return { deny: `the first record of the agent transcript ${from} runs past ${TRANSCRIPT_READ_BOUND} bytes, so the work order's allowance is not read and no write of this typed agent is admitted on its class verdict alone` }
   let d
   try { d = JSON.parse(Buffer.concat(parts).toString('utf8')) } catch { d = undefined }
-  if (d === undefined) return { broken: `the first record of the agent transcript ${from} does not parse` }
+  if (d === undefined) return { deny: `the first record of the agent transcript ${from} does not parse, so the work order's allowance is not read and no write of this typed agent is admitted on its class verdict alone` }
   if (!d || d.type !== 'user') return { why: `the first record of the agent transcript ${from} is no user record` }
   const c = d.message && d.message.content
-  const text = typeof c === 'string' ? c
+  const prompt = typeof c === 'string' ? c
     : Array.isArray(c) ? c.filter((b) => b && b.type === 'text' && typeof b.text === 'string').map((b) => b.text).join('\n') : ''
-  return { text, from }
+  return { prompt, first: prompt.replace(/\r\n/g, '\n').trim().split('\n')[0].trimEnd(), from }
 }
 
 /**
- * S4: the allowance of the work order a role agent was spawned with, readWorkOrderText's prompt, which
- * spawn-guard.js's rule 6 verified against its prompt file byte for byte. The allowance is the one
- * `### allowance` heading of the prompt's `## Task` section, both read outside every fence by readUnfencedLines, so
- * a heading quoted in a handed block's fence is content (S35): its block runs up to the next heading, each
- * `- <prefix>` bullet one entry, a backtick pair around it stripped, and a body reading `none` the empty list.
- * `{ entries, from, marker }` when found, `from` the transcript and `marker` the prompt's first line
- * where it is the `gov:handoff` marker; `{ deny }` for a typed agent's work order that cannot be trusted to
- * narrow, rather than fall back to the class verdict: a first record past the bound or one that does not
- * parse (S39), and two or more `### allowance` headings outside every fence, naming the count (S35);
- * `{ why }` when no transcript, no user first record, no `## Task` section or no block is found. Reads no
+ * The text of the work order a role agent was spawned with, for the roles kit's answered-call hook
+ * (TOOL-dFurnishedOrders-6 S2): `{ text, from }`, the prompt itself, or, for a pointer prompt, its marker line and the
+ * `## Task` section of the file it names, since the two lines alone hand no block. `{ why }` when there is no prompt or
+ * the file no longer holds the section the marker hashes; `{ broken }` for a prompt that cannot be trusted. Never throws.
+ */
+function readWorkOrderText(data, env = process.env) {
+  const read = readAgentPrompt(data)
+  if (read.why) return { why: read.why }
+  if (read.deny) return { broken: read.deny }
+  const mark = extractPointerMarker(read.prompt)
+  if (!mark) return { text: read.prompt, from: read.from }
+  const pointed = readPointedTask(mark, [env.CLAUDE_PROJECT_DIR, data.cwd])
+  return pointed ? { text: `${mark.line}\n\n${pointed.section}`, from: pointed.from }
+    : { why: `the prompt in ${read.from} points at ${mark.path}, and no file there holds a ## Task section hashing to ${mark.taskSha}` }
+}
+
+/**
+ * The marker of a pointer prompt (TOOL-aCountedHours-25 S3), one marker outside every fence with no `## Task` line and
+ * no open fence; null for any other prompt.
+ */
+function extractPointerMarker(prompt) {
+  const marks = extractHandoffMarker(prompt)
+  const whole = [...readUnfencedLines(prompt)].every(([, l]) => l !== null && l.replace(/\r$/, '') !== '## Task')
+  return marks.length === 1 && whole ? marks[0] : null
+}
+
+/**
+ * S4: the allowance of the work order a role agent was spawned with, read from the prompt readAgentPrompt finds.
+ * The allowance is the one `### allowance` heading of the prompt's
+ * `## Task` section, both read outside every fence by readUnfencedLines, so a heading quoted in a handed
+ * block's fence is content (S35): its block runs up to the next heading, each `- <prefix>` bullet one entry,
+ * a backtick pair around it stripped, and a body reading `none` the empty list.
+ * A pointer prompt (TOOL-aCountedHours-25 S3), one marker outside every fence, wherever it stands, with no `## Task`
+ * line and no open fence (TOOL-aCountedHours-29 S5), hands no section itself: readPointedTask reads the section of the
+ * marker's file, under the checkout of `CLAUDE_PROJECT_DIR` and then of the payload `cwd`, and the walk above runs over it.
+ * `{ entries, from, marker }` when found, `from` the transcript, or a pointer prompt's prompt file, and `marker`
+ * the prompt's first line where it is the `gov:handoff` marker; `{ deny }` for a typed agent's work order that cannot be trusted to
+ * narrow, rather than fall back to the class verdict: readAgentPrompt's own, two or more `### allowance` headings outside
+ * every fence, naming the count (S35), and a pointer
+ * prompt no file of whose path holds a section of the marker's `task-sha`, naming both;
+ * `{ why }` when readAgentPrompt finds no prompt, or no `## Task` section or no block is found. Reads no
  * other file and never throws on a missing one.
  */
-function readWorkOrderAllowance(data) {
-  const order = readWorkOrderText(data)
-  if (order.broken) return { deny: `${order.broken}, so the work order's allowance is not read and no write of this typed agent is admitted on its class verdict alone` }
-  if (order.why) return { why: order.why }
-  const { text: prompt, from } = order
-  const walked = [...readUnfencedLines(prompt)]
+function readWorkOrderAllowance(data, env = process.env) {
+  const read = readAgentPrompt(data)
+  if (read.why || read.deny) return read
+  const { prompt, first } = read
+  let from = read.from
+  let walked = [...readUnfencedLines(prompt)]
+  const mark = extractPointerMarker(prompt)
+  if (mark) {
+    const pointed = readPointedTask(mark, [env.CLAUDE_PROJECT_DIR, data.cwd])
+    if (!pointed) return { deny: `the prompt in ${from} points at ${mark.path}, and no file there holds a ## Task section hashing to ${mark.taskSha}, the marker's task-sha, so the work order's allowance is not read and no write of this typed agent is admitted on its class verdict alone` }
+    from = pointed.from
+    walked = [...readUnfencedLines(pointed.section)]
+  }
   // TOOL-dBoundRoles-50 S17: a prompt the walk ends inside a fence holds no allowance anyone can read
   const open = walked.find(([, l]) => l === null)
   if (open) return { deny: `a fence opened at line ${open[0]} of the prompt in ${from} is never closed, so its allowance block cannot be read outside a fence and no write of this typed agent is admitted` }
@@ -2514,7 +2762,6 @@ function readWorkOrderAllowance(data) {
     const b = /^- (.+)$/.exec(l)
     if (b) entries.push(b[1].trim().replace(/^`(.*)`$/, '$1'))
   }
-  const first = prompt.split(/\r?\n/)[0]
   return { entries, from, marker: first.startsWith('<!-- gov:handoff') ? first.trim() : '' }
 }
 
@@ -2534,9 +2781,9 @@ function readWorkOrderAllowance(data) {
  *     b. checkRouted on a synthetic `Write` payload carrying the target as `tool_input.file_path` and
  *        the payload's `cwd`, `session_id` and `agent_type`: a deny → deny, the
  *        `shell-write.write-gate` refusal around it; a witness is kept
- *     c. readWorkOrderAllowance(data), read once per call: its `deny` (a first record past the bound or
- *        not parsing, two allowance headings outside every fence) → deny naming it (TOOL-dBoundRoles-43
- *        S35, S39); found, and checkRoutedEntry places the target's repo-relative path under none of
+ *     c. readWorkOrderAllowance(data, env), read once per call: its `deny` (a first record past the bound or
+ *        not parsing, two allowance headings outside every fence, a pointer prompt whose file is gone or
+ *        edited) → deny naming it (TOOL-dBoundRoles-43 S35, S39, TOOL-aCountedHours-25 S3); found, and checkRoutedEntry places the target's repo-relative path under none of
  *        its entries → deny naming the allowance and the work order; an empty list admits no target
  *  4. the witnesses step 3b kept, and, where step 3c read no allowance, one naming why, joined on one
  *     line → witness; else null
@@ -2575,7 +2822,7 @@ function checkShellWrites(cmd, data, env) {
       return { deny: renderRefusal('hooks.scratch-guard.shell-write.write-gate', { ...at, refusal: extractRuleLine(verdict.deny)[0].trimEnd() }, __dirname) }
     }
     if (verdict && verdict.witness && !witnesses.includes(verdict.witness)) witnesses.push(verdict.witness)
-    if (allowance === null) allowance = readWorkOrderAllowance(data)
+    if (allowance === null) allowance = readWorkOrderAllowance(data, env)
     if (allowance.deny) return { deny: renderRefusal('hooks.scratch-guard.shell-write.allowance-unread', { ...at, reason: allowance.deny }, __dirname) }
     if (!allowance.entries) continue
     const rel = shown.slice(buildComparablePath(mine.hit.toplevel).length + 1)
@@ -2631,6 +2878,20 @@ const SHELL_RESERVED_WORDS = ['!', '{', 'do', 'then', 'else', 'elif', 'if', 'whi
 const NAMED_COPROC = ['{', 'if', 'while', 'until']
 /** P3's floor in seconds: a flat `sleep` this long or longer is a poll. */
 const POLL_SLEEP_FLOOR_S = 5
+/**
+ * The leading assignments scanCommandHeads steps under `opts.assigned` (TOOL-aSharpLatch-1): one or a chain, each a
+ * list of targets, a target being a run of casts, the variable, then any index, three brackets deep at most, and any
+ * property, a word, a `$name` or a quoted text. Not stepped where the last value opens, past a run of casts, with a
+ * quote, `$`, `,`, `!`, `+`, `-`, `@{` or a number and a comma: that is an expression, and PowerShell runs no command
+ * there. A number alone is no such opener, since `3rd/<script>` runs. A run of casts is one character class and a name
+ * holds no dot, so a text matches one way and a long one does not backtrack. The header names the forms this misses.
+ */
+const ASSIGN_CASTS = String.raw`(?:\[[\w.,+\x60[\]\s]*\]\s*)?`
+const ASSIGN_QUOTED = String.raw`'[^']*'|"[^"]*"`
+const ASSIGN_INNER = String.raw`${ASSIGN_QUOTED}|[^\[\]'"]`
+const ASSIGN_INDEX = String.raw`\[(?:${ASSIGN_INNER}|\[(?:${ASSIGN_INNER}|\[(?:${ASSIGN_INNER})*\])*\])*\]`
+const ASSIGN_TARGET = String.raw`${ASSIGN_CASTS}\$(?:\{[^}]*\}|[\w:]+)(?:${ASSIGN_INDEX}|\.(?:\$?\w+|${ASSIGN_QUOTED}))*`
+const ASSIGN_LEAD = new RegExp(String.raw`^(?:\s*${ASSIGN_TARGET}(?:\s*,\s*${ASSIGN_TARGET})*\s*[-+*/%?]*=(?!=))+(?!\s*${ASSIGN_CASTS}(?:[-+!,"'$]|@\{|\.?\d[\w.]*\s*,))`)
 
 /** The last segment of a word, either slash, lower-cased, `.exe` dropped. */
 function buildBaseName(w) {
@@ -2655,10 +2916,12 @@ function buildGateWord(w, base, topC) {
  * where the `ends` option at index <j> ended it (TOOL-dBoundRoles-7 S1), else -1. A cluster takes one
  * word per `clusterTakes` letter it carries. A body option scans the word after those ONCE through
  * scanCommandHeads into <out>, with <opts> but their `tool`, a shell's body being shell text whatever
- * tool ran it, at depth 0 only, then ends it. A `--` is stepped past and ends the options.
+ * tool ran it, at depth 0 only, then ends it; deeper, `opts.words` pushes the launcher and its words as an
+ * entry (TOOL-aCountedHours-29), so its reader still meets the body. A `--` is stepped past and ends the options.
  */
 function scanLauncherOptions(a, k, rule, depth, out, opts) {
   const r = rule || {}
+  const at = k - 1
   for (; k < a.length; k++) {
     const w = a[k]
     if (w === '--') return k + 1
@@ -2668,6 +2931,7 @@ function scanLauncherOptions(a, k, rule, depth, out, opts) {
     const j = r.clusterTakes && /^[-+][A-Za-z]+$/.test(w) ? (w.match(r.clusterTakes) || []).length : 0
     if (r.body && r.body.test(w)) {
       if (depth === 0 && a[k + 1 + j] !== undefined) out.push(...scanCommandHeads(a[k + 1 + j], depth + 1, { ...opts, tool: undefined }))
+      else if (opts.words) out.push({ text: a.slice(at).join(' '), head: a[at], argv: a.slice(at), launched: false, reserved: [] })
       return -1
     }
     k += j
@@ -2704,12 +2968,24 @@ function scanLauncherOptions(a, k, rule, depth, out, opts) {
  * (TOOL-dBoundRoles-93), the inside of each block of scanScriptBlocks is scanned as a command of its own at
  * the same depth and the block is blanked out of the command that holds it, so a redirect word, an operand
  * and a head each stop at a block; a substitution inside one is read by the block's scan alone.
+ * With `opts.words` too (TOOL-aCountedHours-29, scanHandoffCalls alone) a PowerShell segment's leading assignment,
+ * `$name =` or `$name=` with any type cast before it, is stepped before its head; a Python launcher ended by
+ * an option other than a `-c` cluster yields an entry whose head is the launcher, `launched` true, its later words
+ * being the module's own; and so does, `launched` false, a body option below the first level, whose body no scan reads.
+ * There too the view is buildLexedView's (TOOL-aCountedHours-31), and a text it answers `open` for yields the one entry
+ * `{ text, open: true }`, `text` being <cmd> whole. `opts.hashText` is the reading buildLexedView takes, at every depth
+ * the same (TOOL-aCountedHours-33 S1). There too, in PowerShell, the words from a `(` that ends a segment to its
+ * matching `)`, or to the end, join the segment's own (S4), the inside still being scanned as commands of its own.
+ * With `opts.assigned` (TOOL-aSharpLatch-1, checkRoleGate and its checkPollWait call alone) a PowerShell segment's
+ * leading assignments are stepped by ASSIGN_LEAD, and nothing else changes.
  */
 function scanCommandHeads(cmd, depth = 0, opts = {}) {
   const ps = opts.tool === 'PowerShell'
   const buildBlank = (w) => ' '.repeat(w.length)
-  let view = buildCommandView(cmd, opts.tool)
-  if (!ps) {
+  const lexed = opts.words ? buildLexedView(cmd, opts.tool, opts.hashText) : null
+  if (lexed && lexed.open) return [{ text: cmd, open: true }]
+  let view = lexed ? lexed.view : buildCommandView(cmd, opts.tool)
+  if (!ps && !lexed) {
     view = view.replace(/(^|[\s;&|()<>])#[^\n]*/g, (w, p) => p + ' '.repeat(w.length - p.length))
       .replace(/\\(?:\r?\n|[\s\S])/g, (w) => (w.endsWith('\n') ? buildBlank(w) : w))
   }
@@ -2740,9 +3016,20 @@ function scanCommandHeads(cmd, depth = 0, opts = {}) {
     const here = opened ? cmd.slice(opened.from, Math.max(opened.from, opened.to)) : undefined
     // a quote left open takes the rest: `cp a "C:\x\"` from PowerShell, read as Bash, leaves one
     const tok = new RegExp(opts.inline ? `${VIEW_TOKEN}|["'][\\s\\S]*` : VIEW_TOKEN, 'g')
+    const step = opts.assigned ? ASSIGN_LEAD : opts.words ? /^\s*(?:\[[\w.[\]]+\]\s*)*\$(?:\{[^}]*\}|[\w:.]+)\s*[-+]?=(?!=)/ : null
+    const lead = ps && step ? step.exec(m[0]) : null
+    if (lead) tok.lastIndex = lead[0].length
     const raw = []
     let t
     while ((t = tok.exec(m[0])) !== null) raw.push(cmd.slice(m.index + t.index, m.index + t.index + t[0].length))
+    const paren = m.index + m[0].length
+    if (opts.words && ps && view[paren] === '(') {
+      let to = paren
+      for (let depth = 0; to < view.length; to++) if (view[to] === '(') depth++; else if (view[to] === ')' && --depth === 0) break
+      const inside = view.slice(paren, to).replace(/[()]/g, ' ')
+      tok.lastIndex = 0
+      while ((t = tok.exec(inside)) !== null) raw.push(cmd.slice(paren + t.index, paren + t.index + t[0].length))
+    }
     const a = raw.map(readWordText)
     let k = 0
     const reserved = []
@@ -2780,6 +3067,7 @@ function scanCommandHeads(cmd, depth = 0, opts = {}) {
         const inline = (family === 'python' ? /c$/.test(e) : /^(?:-e|--eval|-p|--print)$/.test(e)) ? a[-1 - k]
           : k >= a.length || (family === 'python' && a[k] === '-') ? here : undefined
         if (inline !== undefined) out.push({ text, head: a[at], argv: a.slice(at), launched: false, reserved, here, inline })
+        else if (opts.words && family === 'python' && k <= -2) out.push({ text, head: a[at], argv: a.slice(at), launched: true, reserved })
       }
       if (k < 0 || k >= a.length) continue
       launched = true
@@ -2872,10 +3160,11 @@ function deriveSleepSeconds(words) {
  * a `while` or `until` loop, or P3 a `sleep` of POLL_SLEEP_FLOOR_S or more, or of a duration that
  * does not read; else null. <tool>, the tool's name, is scanCommandHeads' `opts.tool`. A PowerShell block
  * is scanned apart from its loop, so there a `while`, `until`, `for` or `foreach` before a parenthesis, in
- * any case, is a loop too, read from the view (TOOL-dBoundRoles-93).
+ * any case, is a loop too, read from the view (TOOL-dBoundRoles-93). <assigned> is scanCommandHeads'
+ * `opts.assigned`, which checkRoleGate alone passes.
  */
-function checkPollWait(cmd, tool) {
-  const cs = scanCommandHeads(cmd, 0, { reserved: true, tool })
+function checkPollWait(cmd, tool, assigned) {
+  const cs = scanCommandHeads(cmd, 0, { reserved: true, tool, assigned })
   const loop = cs.some((c) => c.reserved.includes('while') || c.reserved.includes('until')) ||
     (tool === 'PowerShell' && /(?:^|[\s;&|(){}])(?:while|until|for|foreach)\s*\(/i.test(buildCommandView(cmd, tool)))
   for (const c of cs) {
@@ -2991,8 +3280,8 @@ function checkRoleGate(cmd, data, env) {
   const path = require('path')
   const type = typeof data.agent_type === 'string' ? data.agent_type : ''
   if (!type) return null
-  const cands = scanCommandHeads(cmd, 0, { tool: data.tool_name }).filter((c) => c.launched || /[\\/]/.test(c.head) || checkGateRunner(c) || checkGateSuite(c))
-  const poll = checkPollWait(cmd, data.tool_name)
+  const cands = scanCommandHeads(cmd, 0, { tool: data.tool_name, assigned: true }).filter((c) => c.launched || /[\\/]/.test(c.head) || checkGateRunner(c) || checkGateSuite(c))
+  const poll = checkPollWait(cmd, data.tool_name, true)
   if (cands.length === 0 && !poll) return null
   const raw = typeof data.cwd === 'string' ? data.cwd : ''
   const project = env && env.CLAUDE_PROJECT_DIR
@@ -3025,6 +3314,130 @@ function checkRoleGate(cmd, data, env) {
   }
   if (poll) return { deny: renderPollDeny(type, poll.c, poll.row) }
   return g.legs ? null : { witness: `role-gate row G1 leg unarmed — ${g.why}; rows G2 runner and G3 suite still bind` }
+}
+
+// ---- the frame caller (TOOL-aCountedHours-26) ----------------------------------------------------
+
+/** The one agent type that may run the roles kit's `handoff.py frame`. */
+const FRAME_CALLER = 'gov-prompt-writer'
+
+/** The refusal of a `frame` call: who ran it, the command, and the route the message states. */
+function renderFrameDeny(data, command) {
+  return loadMessages().renderRefusal('hooks.scratch-guard.frame-caller', { caller: data.agent_type || 'the main session', command: `\`${command}\`` }, __dirname)
+}
+
+/**
+ * The programs that run a word of theirs as a command, by basename: scanHandoffReading walks a quoted word only after
+ * one. `xargs` stays off it, since `xargs grep '...'` only searches and `xargs bash -c '...'` holds `bash`.
+ */
+const COMMAND_RUNNERS = ['eval', 'iex', 'invoke-expression', 'start-process', 'trap', 'env', 'watch', 'ssh', 'su', 'sg', 'bash', 'sh', 'dash', 'zsh', 'ksh', 'pwsh', 'powershell', 'cmd']
+/**
+ * The option by which a runner that does not head its command shows that it runs its argument (TOOL-aCountedHours-33
+ * S3): a `-c` cluster, `-Command`, or `cmd`'s `/c`, which Git Bash spells `//c`.
+ */
+const COMMAND_OPTION = /^(?:-[a-z]*c|-command|\/\/?c)$/i
+
+/** Whether <text> names the roles kit's `handoff` script and one of the two verbs the frame caller judges. */
+function checkHandoffText(text) {
+  return /\bhandoff\b/i.test(text) && /\b(?:frame|render)\b/.test(text)
+}
+
+/**
+ * Every call of the roles kit's `handoff.py` in <cmd>, by scanHandoffReading. A command holding a `#` is read twice,
+ * every unclear one a comment and every unclear one text, so a call either reading finds is answered; one `open` entry
+ * follows them only where each reading holds one, since a reading that ends closed shows the text can be told
+ * (TOOL-aCountedHours-33 S1). What neither reading sees is the list of escapes in this file's header.
+ */
+function scanHandoffCalls(cmd, tool) {
+  const readings = (cmd.includes('#') ? [false, true] : [false]).map((hashText) => scanHandoffReading(cmd, tool, hashText))
+  const opens = readings.map((r) => r.find((c) => c.open))
+  return [...readings.flat().filter((c) => !c.open), ...(opens.every(Boolean) ? [opens[0]] : [])]
+}
+
+/**
+ * The calls of `handoff.py` in one reading of <cmd>, each `{ text, verb, file }` (TOOL-aCountedHours-29 S3), read
+ * from scanCommandHeads' entries under `opts.words`, so a prefix, a launcher held in a variable, `uv run`, `xargs`
+ * and a PowerShell assignment are each read:
+ *  1. an `open` entry, a text ending inside a quote or a heredoc, is answered as it stands where checkHandoffText
+ *     admits its own text (TOOL-aCountedHours-31 S3), and dropped elsewhere
+ *  2. the script is any word whose basename is `handoff.py`, or the module `handoff`, dotted or not, after a
+ *     `-m` cluster; the first word after it opening with no `-` is `verb`, the next one `file`
+ *  3. a launched script's arguments and the words of an interpreter's `-c` or `-e` program are walked no further
+ *  4. where a word of COMMAND_RUNNERS, compared by basename, heads the entry, each later word holding whitespace is
+ *     walked as a command of its own (`eval "<command>"`); where one stands later, those after the first
+ *     COMMAND_OPTION that follows it (`xargs bash -c "<command>"`); with neither none is (TOOL-aCountedHours-33 S3)
+ * A walked word stands after another, so it is shorter than <cmd> and the walk ends. An unquoted substitution after a
+ * runner is read once by scanCommandHeads and once here, so each level of `eval $(eval $(...))` doubles the walk.
+ */
+function scanHandoffReading(cmd, tool, hashText) {
+  const out = []
+  for (const c of scanCommandHeads(cmd, 0, { inline: true, reserved: true, words: true, tool, hashText })) {
+    if (c.open && checkHandoffText(c.text)) out.push(c)
+    if (!c.argv) continue
+    const a = c.argv
+    a.forEach((w, i) => {
+      if (buildBaseName(w) !== 'handoff.py' && !(i > 0 && /^-[A-Za-z]*m$/.test(a[i - 1]) && /(?:^|\.)handoff$/.test(w))) return
+      const [verb, file] = a.slice(i + 1).filter((v) => !v.startsWith('-'))
+      out.push({ text: c.text, verb, file })
+    })
+    if (c.launched || c.inline !== undefined) continue
+    const runner = a.findIndex((w) => COMMAND_RUNNERS.includes(buildBaseName(w)))
+    const from = runner > 0 ? a.findIndex((w, i) => i > runner && COMMAND_OPTION.test(w)) : runner
+    if (from === -1) continue
+    for (const w of a.slice(from + 1)) if (/\s/.test(w)) out.push(...scanHandoffReading(w, tool, hashText))
+  }
+  return out
+}
+
+/**
+ * Whether a prompt writer's `frame` call is on its own work order (TOOL-aCountedHours-29 S1): null to admit, else the
+ * reason to refuse. THE ONE EVALUATION ORDER:
+ *  1. readAgentPrompt finds no prompt, or none it can trust → its reason
+ *  2. the prompt holds other than one `gov:handoff` marker, that marker is not its first line, or its role is not
+ *     FRAME_CALLER → refused
+ *  3. the command names no file → refused
+ *  4. no checkout root by resolveRoleRoot, or the file, placed under that root as `handoff.py frame` places it, is
+ *     not the marker's `path` there → refused, naming the path
+ *  5. the file there does not read, or does not hold exactly one marker equal to the prompt's → refused: a file
+ *     rendered again after the spawn carries another task-sha
+ * It hashes nothing: `check_handoff` re-derives the file's two hashes inside `frame`.
+ */
+function checkFrameOrder(call, data, env) {
+  const path = require('path')
+  const read = readAgentPrompt(data)
+  if (read.why || read.deny) return `its own work order is not known: ${read.why || read.deny}`
+  const marks = extractHandoffMarker(read.prompt)
+  if (marks.length !== 1 || marks[0].line !== read.first || marks[0].role !== FRAME_CALLER) return `the prompt in ${read.from} does not open with the one marker of a ${FRAME_CALLER} work order`
+  const own = marks[0]
+  if (!call.file) return `the command names no work order, and its own is ${own.path}`
+  const root = resolveRoleRoot(data.cwd, env)
+  if (!root) return `no checkout root was found, so ${call.file} cannot be compared with its own work order ${own.path}`
+  const file = path.resolve(root, buildNativePath(own.path))
+  if (buildComparablePath(path.resolve(root, buildNativePath(call.file))) !== buildComparablePath(file)) return `its own work order is ${own.path}`
+  let text
+  try { text = require('fs').readFileSync(file, 'utf8') } catch (e) { return `${own.path} cannot be read under ${buildComparablePath(root)} (${(e && e.code) || e})` }
+  const held = extractHandoffMarker(text)
+  return held.length === 1 && held[0].line === own.line ? null : `${own.path} no longer holds the marker its prompt opens with, so it was rendered again after the spawn`
+}
+
+/**
+ * `{ deny }` where <cmd> runs `handoff.py frame` and the payload's `agent_type` is not FRAME_CALLER, the main
+ * session's absent one included; where a FRAME_CALLER runs `frame` on a file checkFrameOrder refuses, or runs
+ * `render`, whose `--framed-by` would mint a work order its driver never recorded; and, for every caller, where
+ * scanHandoffCalls answers an `open` entry, since a call after an open quote cannot be told from text; else null.
+ * Every call scanHandoffCalls finds is judged, and the first refused one is shown. A command checkHandoffText does
+ * not admit is never walked, so a fault in the walk cannot hold other work.
+ */
+function checkFrameCaller(cmd, data, env = process.env) {
+  if (!checkHandoffText(cmd)) return null
+  const writer = data.agent_type === FRAME_CALLER
+  for (const c of scanHandoffCalls(cmd, data.tool_name)) {
+    if (c.open) return { deny: renderFrameDeny(data, `${c.text} (a quote or a heredoc in it is left open, so its calls cannot be told from its text)`) }
+    if (c.verb !== 'frame' && !(writer && c.verb === 'render')) continue
+    const why = !writer ? '' : c.verb === 'render' ? `a ${FRAME_CALLER} never runs render` : checkFrameOrder(c, data, env)
+    if (why !== null) return { deny: renderFrameDeny(data, why ? `${c.text} (${why})` : c.text) }
+  }
+  return null
 }
 
 // ---- the subagent context (TOOL-aRoutedQuill-4) ------------------------------------------------
@@ -3878,6 +4291,18 @@ function main() {
     process.exit(2)
   }
   if (gate && gate.witness) process.stderr.write(`scratch-guard: ${gate.witness}\n`)
+  // The frame caller (TOOL-aCountedHours-26), for every caller, and it FAILS CLOSED for every caller: only a command
+  // naming both of its words reaches the walk, so a defect in it holds nothing else.
+  let frame = null
+  try {
+    frame = checkFrameCaller(cmd, data)
+  } catch (e) {
+    frame = { deny: renderFrameDeny(data, `${cmd} (the check threw: ${(e && e.message) || e})`) }
+  }
+  if (frame && frame.deny) {
+    process.stderr.write(frame.deny)
+    process.exit(2)
+  }
   // The shell-write arm (TOOL-dBoundRoles-7), after the role-gate arm, and it FAILS CLOSED for a role
   // agent as that arm does (S6). The main loop is never judged by it, and never refused by its throw.
   let shell = null
@@ -4047,4 +4472,4 @@ function loadMessages() {
 }
 
 if (require.main === module) main()
-module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, readHeredocBodies, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, checkRoleGoverned, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkWriteClass, checkRoleClass, checkPollWait, SHELL_RESERVED_WORDS, scanCommandHeads, SHELL_READERS, scanShellReads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane, readUnfencedLines, scanWriteTargets, checkShellWrites, readWorkOrderAllowance, readWorkOrderText, checkRoutedEntry, checkDriverRead, RUN_ID_RE, WORKFLOW_RUNS_DIR, resolveSessionDir, KIT_AGENT_CAP_VERSION, extractBuildSlug, extractWorkflowArgs, HANDOFF_MARK_RE, extractHandoffMarker, resolvePolicyHelper, resolveKitDir, checkItemBoundary, deriveActClass, readItemPointer, checkFreeAction, buildGitShaped, readPolicyValue, readCardPreconditions, renderCardPreconditions, loadMessages, buildNativePath }
+module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, readHeredocBodies, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, checkRoleGoverned, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkFrameCaller, checkWriteClass, checkRoleClass, checkPollWait, SHELL_RESERVED_WORDS, scanCommandHeads, SHELL_READERS, scanShellReads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane, readUnfencedLines, scanWriteTargets, checkShellWrites, extractTaskSection, buildTaskDigest, readWorkOrderAllowance, readWorkOrderText, checkRoutedEntry, checkDriverRead, RUN_ID_RE, WORKFLOW_RUNS_DIR, resolveSessionDir, KIT_AGENT_CAP_VERSION, extractBuildSlug, extractWorkflowArgs, HANDOFF_MARK_RE, extractHandoffMarker, resolvePolicyHelper, resolveKitDir, checkItemBoundary, deriveActClass, readItemPointer, checkFreeAction, buildGitShaped, readPolicyValue, readCardPreconditions, renderCardPreconditions, loadMessages, buildNativePath }

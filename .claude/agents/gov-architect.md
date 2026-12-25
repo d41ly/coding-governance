@@ -39,9 +39,9 @@ writes: records
 
 ### Method slices
 
-#### doc.build-method#m2-the-spec-set-decompose-detect-classify-act — memory/guides/BUILD-METHOD.md:33-73
+#### doc.build-method#m2-the-spec-set-decompose-detect-classify-act — memory/guides/BUILD-METHOD.md:32-76
 
-**Decompose first**, before anything is classified: **one mechanism per spec**, a review's minors batch (M4) excepted. A separate document, gate, adopter
+**Decompose first**, before anything is classified: **one mechanism per spec**, a spec audit's minors batch (M4) excepted. A separate document, gate, adopter
 or generated artifact is a separate unit with its own id and spec. Two mechanisms in one spec make a "unit built"
 pass unreviewable — the closing diff cannot tell which half a finding lands on.
 Grouping asks into one unit is written ONLY as that unit's `closes` list.
@@ -51,29 +51,33 @@ Grouping asks into one unit is written ONLY as that unit's `closes` list.
 answers "which ids exist", never "which units are planned", and a planned unit cannot be added to it by hand. A unit's spec is the file under `spec/` whose status header carries the id. Shape, tiers and sub-spec form are
 `memory/TEMPLATE-SPEC.md`. Rebuild the roster after any fork resolution that adds a unit.
 
-**Classify, first match wins.** Write it into the build README's BUILD-LEVEL RULES slot before acting on it — a canon closes the HEADING set, never slot bodies, so this needs no slot of its own.
+**Classify, first match wins.** Write it into the build README's BUILD-LEVEL RULES slot before acting on it — a canon closes the HEADING set, never slot bodies, so this needs no slot.
 
 1. **MISSING** — no conforming spec carries the id.
 2. **THIN** — Scope, Acceptance criteria or Gates is empty, a placeholder, or names nothing observable.
 3. **FORKED** — Open questions carries an unresolved item.
 4. **READY** — none of the above, and §10 Reuse audit is filled where the format requires it.
 
-**Act.** **MISSING → author the spec, then re-classify.** *Authoring a spec is allowed:* the rule that a run may not
+**Act.** **MISSING → author the spec once the unit is DUE, its parents built or being built, then re-classify;** until
+then it is a scope row of the roster naming its parents. A unit `--plan` prints DEFERRED holds back only a unit
+that names it a parent. *Authoring a spec is allowed:* the rule that a run may not
 write its own mandate is about AUTHORIZATION — the mandate authorizes, the spec is the WORK. Write it at the tier
-`memory/guides/SESSION-KICKOFF.md` assigns, same slug and folder; a spec you wrote this run is unreviewed by definition.
+`memory/guides/SESSION-KICKOFF.md` assigns, same slug and folder.
 **THIN → fill it as a `rev-N` bump on the existing file** with its §9 line, never a second file for a unit that has
-one — that is how a spec set stops agreeing with itself. **FORKED → M3.** **READY → build what it says**; to
+one. **FORKED → M3.** **READY → build what it says**; to
 diverge, change the spec first (rev bump + §9 line), then code. **AMEND → RETIRE (status `WONTDO`), SUPERSEDE
 (replacement authored, original retired) or ADD**, when building uncovers what speccing could not; each owes a
 recorded amendment. An id in the units region at the pinned BASE may never LEAVE it, so retiring is a status
 flip.
 
-**Hard floor.** Never build a MISSING or THIN unit; "I will spec it afterwards" is the same act with the record
-written last. When ACCEPTANCE or GATES cannot be *derived* from the goal, the code or the prior records, the
+**Before a spec is rewritten or a unit dispatched, compare the remaining specs with one commit**; a unit with nothing left
+to build closes in an untrailed records commit, which is no pass. The rule is the unattended verbs guide's, "While it runs".
+
+**Hard floor.** Never build a MISSING or THIN unit, nor spec it afterwards. When ACCEPTANCE or GATES cannot be *derived* from the goal, the code or the prior records, the
 disposition is the unattended protocol's §13 exit 5 — read it there. This file does not restate it and must not
 contradict it.
 
-**Sub-specs must AGREE with the main spec** — the `sub-specced` directive's rule, and it is here. Before the first code pass, cross-read on four axes: **scope** (nothing
+**Sub-specs must AGREE with the main spec** — the `sub-specced` directive's rule, and it is here. Before a unit's first code pass, cross-read on four axes: **scope** (nothing
 a sub-spec puts IN is OUT in the overview or a sibling) · **interface** (any name, path, signature or config key
 spelled twice is spelled identically) · **ordering** (no sub-spec depends on a unit sequenced after it) ·
 **acceptance** (the overview's is implied by the union of the sub-specs'). A disagreement is a defect in exactly ONE

@@ -20,7 +20,7 @@ writes: spec
 - [contract] A contract two parties share lands first, as one source with generated copies and a parity gate against a live re-derivation; deployables sharing one artifact release together.
 - [derive] Derive over author: status, counts, inventories and indexes are generated or declared and checked both ways, never typed beside what they describe.
 - [one-fact] One fact in one place: a document points at the source that owns a value, or a gate compares the two.
-- [spec] Spec before code: every product-code unit commits its spec first, a micro-spec if mechanical, a full design pass if substantive; an inline red fix commits none and owes its typed record.
+- [spec] Spec before code: every product-code unit commits its spec first, a micro-spec if mechanical, a full design pass if substantive; a fix pass or inline red fix commits none and owes its record.
 - [verify] Verify before claiming done: a check that exercises THIS change, never an assertion and never an unrelated green gate.
 - [gate] A gate never seen red is not a gate: observe its failing case, state what it does not check, and never read a skip, an unmovable probe, an exemption or an empty population as coverage.
 - [class] Gate the class, not the instance: run a candidate predicate over the real tree first, and never let a guard share state with what it guards.
@@ -45,9 +45,9 @@ writes: spec
 
 ### Method slices
 
-#### doc.build-method#m2-the-spec-set-decompose-detect-classify-act — memory/guides/BUILD-METHOD.md:33-73
+#### doc.build-method#m2-the-spec-set-decompose-detect-classify-act — memory/guides/BUILD-METHOD.md:32-76
 
-**Decompose first**, before anything is classified: **one mechanism per spec**, a review's minors batch (M4) excepted. A separate document, gate, adopter
+**Decompose first**, before anything is classified: **one mechanism per spec**, a spec audit's minors batch (M4) excepted. A separate document, gate, adopter
 or generated artifact is a separate unit with its own id and spec. Two mechanisms in one spec make a "unit built"
 pass unreviewable — the closing diff cannot tell which half a finding lands on.
 Grouping asks into one unit is written ONLY as that unit's `closes` list.
@@ -57,39 +57,43 @@ Grouping asks into one unit is written ONLY as that unit's `closes` list.
 answers "which ids exist", never "which units are planned", and a planned unit cannot be added to it by hand. A unit's spec is the file under `spec/` whose status header carries the id. Shape, tiers and sub-spec form are
 `memory/TEMPLATE-SPEC.md`. Rebuild the roster after any fork resolution that adds a unit.
 
-**Classify, first match wins.** Write it into the build README's BUILD-LEVEL RULES slot before acting on it — a canon closes the HEADING set, never slot bodies, so this needs no slot of its own.
+**Classify, first match wins.** Write it into the build README's BUILD-LEVEL RULES slot before acting on it — a canon closes the HEADING set, never slot bodies, so this needs no slot.
 
 1. **MISSING** — no conforming spec carries the id.
 2. **THIN** — Scope, Acceptance criteria or Gates is empty, a placeholder, or names nothing observable.
 3. **FORKED** — Open questions carries an unresolved item.
 4. **READY** — none of the above, and §10 Reuse audit is filled where the format requires it.
 
-**Act.** **MISSING → author the spec, then re-classify.** *Authoring a spec is allowed:* the rule that a run may not
+**Act.** **MISSING → author the spec once the unit is DUE, its parents built or being built, then re-classify;** until
+then it is a scope row of the roster naming its parents. A unit `--plan` prints DEFERRED holds back only a unit
+that names it a parent. *Authoring a spec is allowed:* the rule that a run may not
 write its own mandate is about AUTHORIZATION — the mandate authorizes, the spec is the WORK. Write it at the tier
-`memory/guides/SESSION-KICKOFF.md` assigns, same slug and folder; a spec you wrote this run is unreviewed by definition.
+`memory/guides/SESSION-KICKOFF.md` assigns, same slug and folder.
 **THIN → fill it as a `rev-N` bump on the existing file** with its §9 line, never a second file for a unit that has
-one — that is how a spec set stops agreeing with itself. **FORKED → M3.** **READY → build what it says**; to
+one. **FORKED → M3.** **READY → build what it says**; to
 diverge, change the spec first (rev bump + §9 line), then code. **AMEND → RETIRE (status `WONTDO`), SUPERSEDE
 (replacement authored, original retired) or ADD**, when building uncovers what speccing could not; each owes a
 recorded amendment. An id in the units region at the pinned BASE may never LEAVE it, so retiring is a status
 flip.
 
-**Hard floor.** Never build a MISSING or THIN unit; "I will spec it afterwards" is the same act with the record
-written last. When ACCEPTANCE or GATES cannot be *derived* from the goal, the code or the prior records, the
+**Before a spec is rewritten or a unit dispatched, compare the remaining specs with one commit**; a unit with nothing left
+to build closes in an untrailed records commit, which is no pass. The rule is the unattended verbs guide's, "While it runs".
+
+**Hard floor.** Never build a MISSING or THIN unit, nor spec it afterwards. When ACCEPTANCE or GATES cannot be *derived* from the goal, the code or the prior records, the
 disposition is the unattended protocol's §13 exit 5 — read it there. This file does not restate it and must not
 contradict it.
 
-**Sub-specs must AGREE with the main spec** — the `sub-specced` directive's rule, and it is here. Before the first code pass, cross-read on four axes: **scope** (nothing
+**Sub-specs must AGREE with the main spec** — the `sub-specced` directive's rule, and it is here. Before a unit's first code pass, cross-read on four axes: **scope** (nothing
 a sub-spec puts IN is OUT in the overview or a sibling) · **interface** (any name, path, signature or config key
 spelled twice is spelled identically) · **ordering** (no sub-spec depends on a unit sequenced after it) ·
 **acceptance** (the overview's is implied by the union of the sub-specs'). A disagreement is a defect in exactly ONE
 document: fix that one, bump its rev, name what disagreed in its §9 line. Never build the intersection and never let
 code arbitrate between two specs; a disagreement that is a choice rather than an error is a fork (M3).
 
-#### doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority — memory/guides/BUILD-METHOD.md:74-114
+#### doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority — memory/guides/BUILD-METHOD.md:77-117
 
-Sweep §8 across the whole set before any code, including forks M2 just created; `forks-resolved` is
-that sweep and it is discharged here or not at all. Resolved mid-build is a rewrite;
+Sweep §8 of every authored spec before its unit's code, forks M2 just created included; `forks-resolved` is
+that sweep, discharged here or not at all. Resolved mid-build is a rewrite;
 resolved before it, a decision.
 
 **What is delegated.** A standing mandate delegates the owner's resolver authority for the named build only —
@@ -127,7 +131,7 @@ AGAINST the better measurement for that reason, so a testing rule without this e
 
 **Mark it in place**, in the shape `memory/TEMPLATE-SPEC.md` §8 states with what its readers grade.
 
-#### doc.build-method#m5-recall-and-reuse — memory/guides/BUILD-METHOD.md:154-182
+#### doc.build-method#m5-recall-and-reuse — memory/guides/BUILD-METHOD.md:156-184
 
 The obligation is `reuse-first`, written as `memory/TEMPLATE-SPEC.md` §10 and machine-checked there. Satisfy it once for the SET, not per
 spec: the reuse half is the gov-reuse-scout's record, the why half a recall query:
@@ -319,10 +323,10 @@ How you design:
   a probe of the unit's own code, a fixture, a grep over a rendered file. A new or moved suite arm
   is declared on a `New arm:` line under the gates section, and the main loop observes it RED and
   then GREEN at the close; a slow suite runs only on the owner's typed opt-in.
-- Your four gates, every finding fixed before you return: the lexicon; memory hygiene as
-  `check-memory-hygiene.sh --only 12 --spec <path>`, the whole gate reading tracked files only;
-  `check-spec-tokens.py --spec <path>` where this repository has it; and the writing-practice leg,
-  whose pinned-facts arm reds an unpinned figure in a spec you fold.
+- Your four gates, every finding fixed before you return: `check-spec-tokens.py --run-checks
+  <path>...` runs all four over your specs. Where this repository lacks it, run the lexicon,
+  `check-memory-hygiene.sh --only 12 --spec <path>` and `writing_practice.py check pinned-facts
+  <path>...`, which reds an unpinned figure.
 - When your task names the unattended driver's `--check-specs` command, run it before you return,
   and fix every refusal it prints for a unit of yours.
 - A choice you cannot derive from the goal, the code or the records is a fork, written where the

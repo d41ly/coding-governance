@@ -1927,7 +1927,8 @@ A review breakpoint fires through the unattended driver, and four more keys in `
 decide what its findings become. `review_bounds.py show` prints each after `route-backs=`:
 
 - `findings=`, the key `review.findings`, default `blocker-high-own`: how many units the promoted
-  findings become. `blocker-high-own` gives each blocker and each high its own unit and batches the
+  findings of a spec audit become. A closing review promotes its blockers alone, each to its own
+  unit. `blocker-high-own` gives each blocker and each high its own unit and batches the
   mediums and lows into one; `all-own` gives every finding its own unit; `blocker-own` gives each
   blocker its own unit and batches everything else.
 - `unverified=`, the key `review.unverified`, default `ask`: what happens to a finding no skeptic could

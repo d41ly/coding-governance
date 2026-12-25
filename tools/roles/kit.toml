@@ -218,7 +218,7 @@ when = "only when the owner asks to attend a build"
 [[drive]]
 stage = "start"
 role = "main"
-command = "python <prefix>/roles/handoff.py render --role gov-prompt-writer --build <slug> --for <role> --input question=<the message body>"
+command = "python <prefix>/roles/handoff.py render --role gov-prompt-writer --build <slug> --for <role> --input question=<the message body> --part pointer"
 when = "an `intake` message read at an item boundary, framed for the role its `for:` line names"
 
 [[drive]]
@@ -230,7 +230,7 @@ when = "work leaving this session for another; a unit's work is offered with uni
 [[drive]]
 stage = "build"
 role = "gov-builder"
-command = "python <prefix>/roles/handoff.py render --role gov-builder --build <slug> --unit <id>"
+command = "python <prefix>/roles/handoff.py render --role gov-builder --build <slug> --unit <id> --part pointer"
 when = "a unit whose spec is READY"
 
 # TOOL-dBoundRoles-18: TOOL-dBoundRoles-1 merged gov-spec-reviewer and gov-diff-reviewer into

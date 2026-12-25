@@ -1,4 +1,4 @@
-<!-- gov:kit roles@1.37 -->
+<!-- gov:kit roles@1.39 -->
 # roles — the role catalogue: one agent definition per role, the workflow table, and the checker
 
 A governed session runs its LLM work through twelve declared WORKFLOWS — `orient`, `research`, `reuse`,
@@ -221,7 +221,7 @@ suite, `answered-calls.test.sh`, is withheld from adopters and runs as the leg `
 ## The handoff renderer
 
 `python handoff.py render --role <name> --build <slug> [--unit <id>] [--card <path>]
-[--input <key>=<value>]... [--upstream <rows file>] [--out <path> | --stdout | --stand-in] [--part full|task]`
+[--input <key>=<value>]... [--upstream <rows file>] [--out <path> | --stdout | --stand-in] [--part full|task|pointer]`
 turns a role and one task
 into the prompt its agent is handed (TOOL-aOrientedCast-2). The file holds the role as `render_role`
 renders it under `## Role`, then `## Task`: one block per key of the role's `reads`, in declared
@@ -411,7 +411,10 @@ example key belongs in a fence, and so the upstream rows, inside their fence, ar
 closing backtick is not on its line.
 
 The file is written under the build's `prompts/` folder as
-`<date>-prompt-<id>-<n>-<role without gov->.md`, and its `gov:handoff` marker line carries a hash of
+`<date>-prompt-<id>-<n>-<role without gov->.md`, `<n>` one above the highest that date and id use there. The file is
+created only where none stands: when another render took the name first, `render` and `frame` render again under the
+next number, so two started together leave two files (TOOL-aSharpLatch-2, `handoff.write_prompt_file`). A path given
+with `--out` is overwritten. The file's `gov:handoff` marker line carries a hash of
 each section: `<!-- gov:handoff role=<slot> build=<slug> unit=<id|-> item=<item.step.name|-> path=<rel>
 role-sha=<12hex> task-sha=<12hex> -->`. `item=` names the item the work order was cut for, the
 `--item <tag>` flag's value or `-` without it; a tag outside `item.<step>.<name>` refuses with exit 1
@@ -450,8 +453,22 @@ dWellOiledMachine's. `python handoff.py check <file>` refuses a work order with 
 any of the five blocks of `WORK_ORDER_BLOCKS`, naming it; one lacking `### script` or `### allow`, as every work
 order rendered before them does, passes. The record kind is `roles_lib.WORK_ORDER_KIND`: its folder, its name
 grammar, its door, its parts and its readers, `check_handoff`, rule 6 and R16.
-THE PROMPT WRITER'S CYCLE (TOOL-dBoundRoles-4): three calls, render the prompt writer with `--for`, spawn it,
-render the destination with `--framed-by`. `render --role gov-prompt-writer --for <role>` fills the `reads` key
+THE PROMPT WRITER'S CYCLE (TOOL-dBoundRoles-4, TOOL-aCountedHours-26): render the prompt writer with `--for`,
+spawn it, and spawn the destination with the two lines and the description it returns. A written `--for` render's
+last material block is `### destination`, a block of its own: the destination's arguments as one JSON object, and the
+`frame` call over the order's own path. `handoff.derive_destination_args` records them under the keys of
+`handoff.DESTINATION_KEYS`: `role`, then `input`, a map of `prompt`, `code` and every other `--input` the destination
+reads, so `question` is kept for a destination that reads `input:question` and dropped for any other; `item`;
+`allowance`, only beside an `item`; `card`; `upstream`, only where the destination reads `upstream:rows`; and `read`.
+Each is present only where given.
+`python handoff.py frame <own handoff>` reads the framing on standard input as one JSON object, grades the file by
+`check_handoff`, reads the arguments, grades the framing with `handoff.check_framing_return`, the one rule
+`--framed-by` applies too, renders the destination and prints its two pointer lines, the description on stderr
+(`handoff.print_framed_spawn`). It exits 1 on a refusal with nothing written, and 2 on a refused `--read`. The
+session hook's `checkFrameCaller` holds it to the prompt writer (the hooks kit's README). Its return carries `spawn`
+and `description`; one carrying `job` and `nostop` instead is the fallback, taken up by `--framed-by`. NOT CHECKED
+by `frame`: who called it, that the arguments still suit the build, or that the prompt writer returns the lines it
+printed, which the spawn guard's line-2 rule sees. `render --role gov-prompt-writer --for <role>` fills the `reads` key
 `input:work-order`, which `READ_FAMILIES` lists and `INPUT_NAMES` leaves out, so `--input work-order=` is
 refused and the key unsupplied names `--for`: its content, `handoff.render_for_work_order`'s, is the
 destination's own `## Role` and `## Task` sections as `render_handoff` renders them, unranked, from the same
@@ -473,15 +490,38 @@ earlier text and a later text over an earlier hand-back, and a non-string messag
 (TOOL-dQuickFold-3): a prompt writer spawned in the background returns that way. `agent-return --agent <id>`
 prints the same `last` as its `text`, so the loop kit's `placement.py place --agent` binds a hand-back return
 too. The destination's `reads`
-fill then closes with `handoff.render_framing_blocks`: `### framing:job`, `### framing:population`,
-`### framing:added` and `### framing:no-stop`, one per field the return carries, `job`, `population`, `added`
-and `nostop`, each verbatim, authored text checked by the fence walk, and `### framing:job` closing with
+fill then closes with `handoff.render_framing_blocks`: `### framing:job`, `### framing:open`,
+`### framing:population`, `### framing:added` and `### framing:no-stop`, one per field the return carries, `job`,
+`open`, `population`, `added` and `nostop`, each verbatim, authored text checked by the fence walk, and `### framing:job` closing with
 `Framed by: <prompt path> task-sha=<12hex>`, all inside the bytes the task-sha covers. `--framed-by` on the
 prompt writer, and `--for` naming it, refuse: its own task is the driver's details, unframed. While the policy
 key `prompts.author` is `prompt-writer`, this kit's spawn guard admits a spawn of any other role only
 with that framing (its `checkFraming`). WHAT THIS DOES NOT CHECK: that the framing says anything the work
 order supports, of which TOOL-dBoundRoles-24's anchor check grades only that each anchor resolves to a handed fact,
 nor that a line following a field was meant for it.
+THE ENTRY POINTS (TOOL-aCountedHours-27): the framing's `open` lists what the destination opens first, `- <path>` or
+`- <path>#<symbol>` a line, placed as `### framing:open` after the handed inputs. `handoff.check_entry_points`, at the
+one site both routes place a framing, refuses with exit 1 a path git does not track or the working tree lacks, a
+symbol the playbook kit's `positional.read_symbol_defs` does not find defined in the file, a symbol on a file that is
+no py, sh or js, any other line, and none or more than `roles_lib.FRAME_LIST_BOUND` entries; each refusal names the
+entry or the count. With no playbook kit the paths are graded and one note says the symbols were not. `frame` refuses
+a framing with no `open` where the recorded arguments hold a `spec`; `--framed-by` renders one without it.
+THE DRIFT BLOCK (TOOL-aCountedHours-27, TOOL-aCountedHours-30): a `--for` render given `--input spec=` fills, where
+the destination's `writes` is `product` and for no other, so that `gov-spec-writer` sent to repair a stale spec is not
+refused for its drift, the prompt writer's `input:spec-drift`, which `INPUT_NAMES` leaves out as it does `input:work-order`, keyed `cmd:` over the argv
+`--spec-drift`, NUL, the spec's path. `handoff.render_spec_drift` finds the commit that minted the spec's current
+`rev-<N>` (`handoff.read_spec_commit`: a status flip or a re-rendered records region is no new start), then lists the
+paths under `### Files touched` gone since, those absent then and now, and the commits since that touch one, newest
+first, at most twelve under a whole count. A commit whose subject names one unit id, the first the spec's first line
+names, is the unit's own: it stands under `this unit's own commits`, and a path whose newest deletion it is under
+`gone by this unit's own commits`, neither of them staleness; where that line names no id, one `not told apart` line
+says so and every commit is listed as drift. A state it cannot measure is one line, `unarmed — ` with no memory-tree kit,
+else `unmeasured — ` and why, and never a refused render. The prompt writer judges the block: a spec that no longer
+matches the tree comes back as the refusal arm with `actor` `producer`, before any destination prompt exists, and
+`route-refusal` prints `route driver`, since no upstream row names an item: the driver spawns `gov-spec-writer` on the
+spec the `remedy` names. NOT CHECKED: that an entry point is useful or was opened, that the prompt writer judged the
+block well, a path the spec cites outside `### Files touched`, an own commit whose subject names no id or several, which is listed
+as drift, and in a shallow clone the true minting commit.
 THE BATCH (TOOL-dFurnishedOrders-2): the policy key `prompts.batch` says how many tasks one prompt-writer call frames,
 `per-batch`, its default, one step's tasks of one role, or `per-task`, one. Under `per-batch`, `render --role
 gov-prompt-writer --for <role> --item <tag>` with `--unit` given once per unit writes one batch work order: a
@@ -505,7 +545,7 @@ THE FRAME (TOOL-dBoundRoles-23): the work-order template's `reads` fill is one f
 skeleton. `roles_lib.FRAME_SLOTS` names its nine slots in order, `role`, `material`, `boundaries`,
 `population`, `upstream`, `contract`, `added`, `no-stop` and `return`; every block the render adds carries
 one, `handoff.FRAME_BLOCK_SLOTS` naming each fixed block's (`### item` and `### framing:job` in `role`, each
-`reads` block and `### inputs` in `material`, `### upstream:rows` in `upstream`, `### allowance`, `### script` and
+`reads` block, `### inputs` and `### framing:open` in `material`, `### upstream:rows` in `upstream`, `### allowance`, `### script` and
 `### allow` in `boundaries` with `### bug-classes` and `### instructions`, `### return-schema` in `contract`, `### return` and `### witness` in `return`), and `roles_lib.derive_frame` sorts the fill by
 slot, stably, so blocks of one slot keep their arrival order and the return contract is last. A block with
 no slot, or one outside `FRAME_SLOTS`, is a RolesError naming it; a slot with no block renders nothing. The
@@ -618,8 +658,12 @@ item, which carries no `### return` block, nor a lister an item declares, which 
 grades the envelopes: every one opened closes, and their levels never decrease down the `## Role` part
 or the `## Task` part, each failure naming the envelope; it prints each part's levels in order, and a
 file holding no envelope, a prompt record rendered before them, reads `unranked` and passes;
-`--part task` prints the marker and the task section alone, which is what a typed agent spawn
-carries. Outside `--stand-in`, `render` also prints one stderr line, `handoff: description — <name>`,
+`--part pointer` prints the two lines a typed agent spawn carries, the marker and the line sending the agent to the
+written file from its `## Task` line on (TOOL-aCountedHours-25); with `--stdout`, which writes no file, it is a usage
+error. `--part task` prints the marker and the task section alone, which the spawn guard admits too and which an
+agent started in another worktree needs, since that checkout does not hold the file. A pointer leaves one gap a full
+prompt does not: the agent reads the file after the spawn, so an edit between the two reaches it unchecked, and
+nothing checks that it read the file. Outside `--stand-in`, `render` also prints one stderr line, `handoff: description — <name>`,
 after its notes: the spawn's name, `<build> · <unit> · <workflow>` with the role's catalogue
 `workflow`, or `<build> · <workflow>` with no `--unit`. The `Agent` call passes it as `description`,
 and this kit's spawn guard derives the same name from the marker and the role index and refuses
@@ -1353,7 +1397,7 @@ key holds.
 | `gov-builder` | build | product | field.input.spec, field.card.route?, field.brief.non-goals?, field.brief.limitations?, field.upstream.rows? | yagni, reuse, core, derive, verify, gate, docs, security, portable, tools | true | outcome:committed\|returned, commit:sha?, why:text?, checks:list, deviations:list? |
 | `gov-orienter` | orient | none | field.input.question, field.input.prompt? | small, ids, memory, tokens, tools | true | outcome:oriented\|placed, card:text?, disposition:text?, build:text?, breakpoint:text?, playbook:text?, reason:text?, evidence:text?, observations:text?, scenarios:text?, facts:text? |
 | `gov-planner` | plan | records | field.input.question, field.brief.goal?, field.brief.non-goals?, field.brief.limitations?, field.card.route? | yagni, reuse, derive, verify, memory | true | outcome:select\|defer\|retire\|refuse\|drafted\|research\|owner-question\|review\|no-review\|grouped, record:path?, reason:text |
-| `gov-prompt-writer` | handoff | none | field.input.question, field.input.work-order | small, ids, tokens | true | outcome:framed, job:text?, population:text?, added:text?, nostop:text?, tasks:list? |
+| `gov-prompt-writer` | handoff | none | field.input.question, field.input.work-order, field.input.spec-drift? | small, ids, tokens | true | outcome:framed, job:text?, open:text?, population:text?, added:text?, nostop:text?, spawn:text?, description:text?, tasks:list? |
 | `gov-researcher` | research | none | field.input.question, field.brief.goal?, field.brief.non-goals?, field.brief.limitations? | reuse, verify, class, memory | true | outcome:picked\|none, candidates:list, pick:text?, reason:text |
 | `gov-reuse-scout` | reuse | none | field.input.question, field.task.in?, field.card.reuse? | reuse | true | outcome:seam\|none-fits, matches:text, index:text, seam:path?, evidence:text |
 | `gov-reviewer` | closing-review | none | field.input.spec?, field.input.diff?, field.brief.goal?, field.brief.non-goals?, field.brief.limitations? | spec?, verify, gate, class, docs, left-shift, security, risk, portable | true | outcome:findings\|clean, findings:list |

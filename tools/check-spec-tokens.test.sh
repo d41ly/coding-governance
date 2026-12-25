@@ -162,7 +162,15 @@ PFX="${KIT_REL:+$KIT_REL/}"
 # top-level. Counted by reading; OWED: observed at the close.
 # RAISED 289 -> 296 by TOOL-dLightToll-5: its seven packet-scope arms after the input-record arms, each
 # top-level. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=296
+# RAISED 296 -> 299 by TOOL-aScopedCheck-3: its three arms after the --pass-spec arms, --help, the
+# --run-checks refusal and its verdict line, each top-level. Counted by reading; OWED: observed at the close.
+# RAISED 299 -> 302 by TOOL-aScopedCheck-1's fix pass: its three --run-checks verdict arms, the clean spec, the
+# missing checkers and the two faults, each top-level. Counted by reading; OWED: observed at the close.
+# RAISED 302 -> 303 by TOOL-aUntrackedPacket-1: its one packet-join arm, the absent chain registry's
+# refusal, top-level. Counted by reading; OWED: observed at the close.
+# RAISED 303 -> 304 by TOOL-aUntrackedPacket-1's fix pass: its one packet-join arm, the registry that
+# names no chain build, top-level. Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=304
 # RAISED 132 -> 168 at TOOL-dTrueNorth-2, by its 36 carries-join `arm` calls: the clean line, each
 # plant's red arm and its green-once-restored arm, the composite waiver, its --list row, the
 # bare-path row, the blank key, the non-ISO key, the blank design key, the WONTDO pair and the moved pair.
@@ -1308,12 +1316,12 @@ else echo "arm FAIL  parity: graded $popn + exempt $skipn != the manifest's $leg
 #      of the flag and a glued variable prefix. The `bash -c` entry is the arm of the flat read.
 WRAPPER_SPELLINGS=(
   '"$PY" t/over.py --selftest'
-  'cd t && python over.py --selftest'
+  'cd t && python over.py --selftest'   # gov:literal-python — a spelling the checker grades, never run
   'python ./over.py --selftest'
   'python t/over.py --selftest>x.log'
-  'x=$(python t/over.py --selftest)'
-  '(cd t && python over.py --selftest)'
-  '`python t/over.py --selftest`'
+  'x=$(python t/over.py --selftest)'   # gov:literal-python — a spelling the checker grades, never run
+  '(cd t && python over.py --selftest)'   # gov:literal-python — a spelling the checker grades, never run
+  '`python t/over.py --selftest`'   # gov:literal-python — a spelling the checker grades, never run
   'python t/over.py --selftest & wait'
   'python "t/over.py" --selftest'
   'bash -c "python t/over.py --selftest"'
@@ -1371,7 +1379,7 @@ else echo "arm FAIL  direct-check: the option pair did not read hit, miss, miss:
 d=$base/slow; scratch "$d"
 mkdir -p "$d/${PFX}x"; : > "$d/${PFX}x/slow.py"
 printf 'SPEC_DIRECT_CUTOFF="2026-09-01"\n' > "$d/.memory-tree.conf"
-sed -i 's|`'"${PFX}gate-legs.json"'` exists|`python '"${PFX}x/slow.py"' --selftest` answers|' "$d/memory/builds/tOne/spec/2026-09-02-spec-TOOL-tOne-1.md"
+sed -i 's|`'"${PFX}gate-legs.json"'` exists|`python '"${PFX}x/slow.py"' --selftest` answers|' "$d/memory/builds/tOne/spec/2026-09-02-spec-TOOL-tOne-1.md"   # gov:literal-python — a fixture TOKEN the checker grades, never run
 printf '[{"name":"real leg"},\n {"name":"slow suite","chunk":"selftests","ceiling":%s,"argv":["python","{prefix}/x/slow.py","--selftest"]}]\n' 301 > "$d/${PFX}gate-legs.json"
 git -C "$d" add -A >/dev/null
 arm "a §6 bullet spelling a manifest leg above the bound REDS as [bar], naming the leg and its ceiling" 1 "$d" 'this spells the manifest leg `slow suite`, a suite by its declared ceiling of 301 s'
@@ -2251,16 +2259,25 @@ printf -v _tick -- '- When \140. helper.sh; f\140 runs, it prints \1400\140.'; s
 arm "TOOL-dGroundRules-46 a bullet whose code span opens on a bare-name source REDS as [source]" 1 "$d" '[source] `helper.sh`'
 
 # TOOL-dGroundRules-63: the packet join. A stub at the packet instrument's path exits 1 printing a
-# finding, and one chain build holds a packet and a RUN.md; its last phase BUILDING reds the join
-# naming the build and the stub's summary line, and a later LANDED line takes the run out of it.
+# finding, and one chain build holds a registry row and a RUN.md and no packet, since no commit holds
+# one (TOOL-aUntrackedPacket-1); its last phase BUILDING reds the join on that RUN.md, naming the build
+# and the stub's summary line, and a later LANDED line takes the run out of it.
 d=$base/packet; scratch "$d"
-mkdir -p "$d/memory/builds/dClosedLoop/build" "$d/memory/builds/tChain/prompts"
+mkdir -p "$d/memory/builds/dClosedLoop/build" "$d/memory/builds/tChain"
 printf 'import sys\nprint("packet: tChain - stub - byte compare red")\nsys.exit(1)\n' \
   > "$d/memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-packet.py"
-printf '# packet\n' > "$d/memory/builds/tChain/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md"
+printf '[[build]]\nslug = "tChain"\n' > "$d/memory/project/chain.toml"
 printf '# tChain - run state\n\nphase: BUILDING\n' > "$d/memory/builds/tChain/RUN.md"
 git -C "$d" add -A >/dev/null; git -C "$d" commit -qm packet --no-verify
-arm "TOOL-dGroundRules-63 a live chain run whose packet check exits 1 REDS as [packet] naming the build" 1 "$d" '[packet] `tChain` — packet.py --check exited 1: packet: tChain - stub - byte compare red'
+arm "TOOL-dGroundRules-63 a live chain run whose packet check exits 1 REDS as [packet] naming the build" 1 "$d" 'memory/builds/tChain/RUN.md [packet] `tChain` — packet.py --check exited 1: packet: tChain - stub - byte compare red'
+# TOOL-aUntrackedPacket-1: the same live run with the registry gone refuses naming it. RED-first, staged
+# at the close: an absent registry read as no builds, which counts no live run and exits 0.
+rm -f "$d/memory/project/chain.toml"
+arm "TOOL-aUntrackedPacket-1 a live run whose instrument is tracked and whose chain registry is absent REFUSES" 1 "$d" 'REFUSING — the packet join cannot name its instrument, or its builds from memory/project/chain.toml: the registry does not exist' '[packet]'
+# The registry present and naming no build refuses too. RED-first: the raise guarded on the file's absence alone.
+printf '# no build\n' > "$d/memory/project/chain.toml"
+arm "TOOL-aUntrackedPacket-1 a live run whose chain registry names no build REFUSES" 1 "$d" 'the registry names no chain build' '[packet]'
+git -C "$d" checkout -q -- memory/project/chain.toml
 # TOOL-aBatchedPacket-1: the arm above prints the stub's line whichever way the join ran, since the
 # front door beside the checker sends a stub down its fallback; the marker arm below is what shows
 # the route. This one runs a copy of the checker in a tool root holding the memory-tree kit and no
@@ -2466,6 +2483,44 @@ GATE_BASE=$ps_base arm "NM4 AC5 --pass-spec with no operand reads the inherited 
 GATE_BASE= arm "NM4 AC5 --pass-spec with no operand and a blank GATE_BASE reads the last commit" 0 "$d" "--pass-spec · HEAD~1..HEAD · TOOL-tOne-1"
 ARM_ARGS=()
 
+# TOOL-aScopedCheck-3 — --help, and --run-checks, the four checks of a spec writer over the named specs.
+# The scratch repo declares no spec format and no facts list, so the hygiene and pinned-facts children
+# refuse with 2 there: the AC2 arm's exit is that highest status, and its verdict line the hit's own 1.
+d=$base/runchecks; scratch "$d"
+ARM_ARGS=(--help)
+arm "SC3 AC5 --help prints the usage and grades nothing" 0 "$d" "check-spec-tokens.py --run-checks <path>..." "live spec(s)"
+ARM_ARGS=(--run-checks "${PFX}gate.sh")
+arm "SC3 AC4 --run-checks REFUSES an operand that is not a spec before any child starts" 2 "$d" "REFUSING — --spec ${PFX}gate.sh is not a spec" "== "
+sed -i 's|^`real leg`\.|`imaginary leg`.|' "$d/$SPECDIR/$HCUT-spec-TOOL-tOne-1.md"
+ARM_ARGS=(--run-checks "$SPECDIR/$HCUT-spec-TOOL-tOne-1.md")
+arm "SC3 AC2 --run-checks gives the spec tokens child's own status on its verdict line" 2 "$d" "spec-tokens: run-checks · spec tokens · exit 1"
+ARM_ARGS=()
+# TOOL-aScopedCheck-1's fix pass — a repo that declares both, so each child grades: a clean spec, one holding a
+# fault of the hygiene check and one of the number arm, and a checker with no other checker beside it, whose
+# rows say `not run` and move no status. The staged break is an argument dropped from a row of the checker's plan.
+# check_run_verdicts: --run-checks over the scratch spec of a repo, held to its exit and to every verdict line.
+check_run_verdicts() {   # $1 label · $2 dir · $3 rc · $4..$7 the hygiene, spec tokens, lexicon and practice words
+  local spec="$SPECDIR/$HCUT-spec-TOOL-tOne-1.md" out rc want
+  want="memory hygiene · $spec · $4"$'\n'"spec tokens · $5"$'\n'"lexicon · $6"$'\n'"writing practice · $7"
+  out=$(cd "$2" && "$PY" "$LINT" --run-checks "$spec" 2>&1); rc=$?
+  out=$(sed -n 's/\r$//; s/ · not run · no .* kit holding .*/ · not run/; s/^spec-tokens: run-checks · //p' <<<"$out")
+  if [ "$rc" = "$3" ] && [ "$out" = "$want" ]; then echo "arm ok    $1"; pass=$((pass+1)); return; fi
+  echo "arm FAIL  $1 — expected rc $3, got $rc, and these verdicts:"; echo "$out"; fail=$((fail+1))
+}
+d=$base/runverdicts; scratch "$d"
+printf 'DISCIPLINES="tooling"\nFAMILIES="tooling:TOOL"\nSPEC_FORMAT_CUTOFF="%s"\n' "$HCUT" > "$d/.memory-tree.conf"
+: > "$d/memory/project/unpinned-facts.txt"
+printf '\n## 9. Revision log\n\n- rev-1 · %s · initial draft.\n' "$HCUT" >> "$d/$SPECDIR/$HCUT-spec-TOOL-tOne-1.md"
+# A sibling spec with a leg hit, which only a child that lost its operands reads.
+sed 's|`real leg`|`imaginary leg`|; s|tOne-1|tOne-2|' "$d/$SPECDIR/$HCUT-spec-TOOL-tOne-1.md" > "$d/$SPECDIR/$HCUT-spec-TOOL-tOne-2.md"
+git -C "$d" add -A >/dev/null; git -C "$d" commit -qm declared --no-verify
+check_run_verdicts "SC3 --run-checks over a clean spec gives every check exit 0" "$d" 0 "exit 0" "exit 0" "exit 0" "exit 0"
+door_lint=$LINT; LINT="$nd/check-spec-tokens.py"; rm "${nd:?}"/*/check-memory-hygiene.sh
+check_run_verdicts "SC3 --run-checks names each missing checker as not run, and no status moves" "$d" 0 "not run" "exit 0" "not run" "not run"
+LINT=$door_lint
+sed -i 's|^- rev-1 .*|The bar runs 142 legs.|' "$d/$SPECDIR/$HCUT-spec-TOOL-tOne-1.md"
+check_run_verdicts "SC3 --run-checks reds an unlogged rev and an unpinned figure, each on its own row" "$d" 1 "exit 1" "exit 0" "exit 0" "exit 1"
+
 # TOOL-aLightenedLoop-3 AC5 AC6 AC7: THE INPUT RECORD. A run with SPEC_TOKENS_INPUTS naming a file
 # prints the same bytes and exits as the run without it, and its record names the fixture's spec and
 # leg manifest as reads and its `git ls-files` as a run; `--input-key` over that record prints one
@@ -2500,7 +2555,7 @@ check_input_arm "LL3 AC7 --input-key over a record holding a popen line prints n
 # seconds, so `met` shows the two ran side by side. Staged RED at the close: a pool of one worker, the
 # scope test dropped, the unchecked slugs kept out of `seen_waived`, and the `packet` line dropped.
 d=$base/scope; scratch "$d"
-mkdir -p "$d/memory/builds/dClosedLoop/build" "$d/memory/builds/tA/prompts" "$d/memory/builds/tB/prompts"
+mkdir -p "$d/memory/builds/dClosedLoop/build" "$d/memory/builds/tA" "$d/memory/builds/tB"
 cat > "$d/memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-packet.py" <<'STUB'
 import pathlib, sys, time
 slug, g = sys.argv[2], pathlib.Path(".git/pk")
@@ -2518,7 +2573,7 @@ print(f"packet: {slug} {'met' if met else 'alone'}")
 sys.exit(0 if (pathlib.Path(".git") / f"green.{slug}").exists() else 1)
 STUB
 for sc_b in tA tB; do
-  printf '# packet\n' > "$d/memory/builds/$sc_b/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md"
+  printf '[[build]]\nslug = "%s"\n' "$sc_b" >> "$d/memory/project/chain.toml"
   printf '# run state\n\nphase: BUILDING\n' > "$d/memory/builds/$sc_b/RUN.md"
 done
 git -C "$d" add -A >/dev/null; git -C "$d" commit -qm scope --no-verify
@@ -2572,7 +2627,7 @@ git init -q "$pd"; git -C "$pd" symbolic-ref HEAD refs/heads/main
 git -C "$pd" config user.email t@t.test; git -C "$pd" config user.name t
 printf '%s\n' "${PFX}check-spec-tokens.py" "${PFX}memory-tree/" .memory-tree.conf >> "$pd/.git/info/exclude"
 mkdir -p "$pd/${PFX}" "$pd/memory/project" "$pd/memory/builds/tOne/spec" "$pd/memory/builds/tTwo/spec" \
-  "$pd/memory/builds/dAlpha/spec" "$pd/memory/builds/dAlpha/prompts" "$pd/memory/builds/dClosedLoop/build" "$pd/memory/design"
+  "$pd/memory/builds/dAlpha/spec" "$pd/memory/builds/dClosedLoop/build" "$pd/memory/design"
 cp "$LINT" "$pd/${PFX}check-spec-tokens.py"; cp -r "$MEMORY_TREE" "$pd/${PFX}memory-tree"
 printf '[{"name":"real leg"}]\n' > "$pd/${PFX}gate-legs.json"
 printf '#!/bin/sh\n' > "$pd/${PFX}gate.sh"
@@ -2596,7 +2651,7 @@ printf 'OWNED = ("item",)\n\n\ndef derive():\n    return None, {"item": [{"key":
 printf '# TOOL-dAlpha-1 — a unit\n\n**Status:** CLOSED · rev-1 · 2026-09-02 · node t · Tier-2 · base 0123abcd · streams tooling\n\n**Carries:** cl-dAlpha-0001@%s whole\n**Carries:** node:item.alpha-node\n\n%s\n' \
   "$(derive_carries_pin "$pg_ca")" "$pg_ca" > "$pd/$pg_x"
 printf 'import sys\nprint("packet: stub - byte compare red")\nsys.exit(1)\n' > "$pd/memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-packet.py"
-printf '# packet\n' > "$pd/memory/builds/dAlpha/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md"
+printf '[[build]]\nslug = "dAlpha"\n' > "$pd/memory/project/chain.toml"
 git -C "$pd" add -A >/dev/null; git -C "$pd" commit -qm seed --no-verify
 printf 'SPEC_DIRECT_CUTOFF="2026-09-03"\nSPEC_CARRIES_CUTOFF="2026-09-02"\nDESIGN_RECORD="memory/design/record.md"\nDESIGN_BASELINE="%s"\nDESIGN_VIEW="memory/design/view.md"\nDESIGN_NODES="memory/design/nodes.py"\n' \
   "$(git -C "$pd" rev-parse HEAD)" > "$pd/.memory-tree.conf"
@@ -2629,7 +2684,7 @@ sed -i 's/^\*\*Status:\*\* OPEN/**Status:** CLOSED/' "$pd/$pg_b"; check_grade_st
 sed -i "s|\`${PFX}nope2.sh\` exists|\`${PFX}gate.sh\` exists|" "$pd/$pg_s"; check_grade_step retired retired "step retired moved 1 same 1"
 sed -i '/^The checker reads/d' "$pd/$pg_x"; check_grade_step carries carries "step carries moved 1 same 1"
 printf '# dAlpha - run state\n\nphase: BUILDING\n' > "$pd/memory/builds/dAlpha/RUN.md"; check_grade_step packet packet "step packet moved 1 same 1"
-mkdir -p "$pd/memory/builds/dGamma/prompts"; printf '# packet\n' > "$pd/memory/builds/dGamma/prompts/2026-10-22-prompt-PLAY-dClosedLoop-1-packet.md"
+mkdir -p "$pd/memory/builds/dGamma"; printf '[[build]]\nslug = "dGamma"\n' >> "$pd/memory/project/chain.toml"
 printf '# dGamma - run state\n\nphase: BUILDING\n' > "$pd/memory/builds/dGamma/RUN.md"; check_grade_step isfile isfile "step isfile moved 1 same 1"
 printf 'one\ntwo\n' > "$pd/${PFX}cited.txt"; check_grade_step cited cited "step cited moved 1 same 1"
 printf '\n\ndef read_spec_writes(text, *a, **kw):\n    return None\n' >> "$pd/${PFX}${MEMORY_TREE_DIR##*/}/design_lib.py"; check_grade_step kit - "step kit moved 1 same 1"

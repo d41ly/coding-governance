@@ -149,7 +149,7 @@ ids TOOL-dTendedCadence-74
 | [TOOL-dTendedCadence-74 — the round-1 spec audit of units 49 to 59, its 26 minors batched: the hold's readers renamed, staleness and security claims that hold, criteria scoped to what they claim, and the population rules that can reach their fallback](spec/2026-11-01-spec-TOOL-dTendedCadence-74.md) | 24 | 2 | DEFERRED | rev-1 | 2026-11-01 |
 <!-- /gen:build-units -->
 
-Records: 111 bound to this build, across 4 record folder(s).
+Records: 110 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -232,7 +232,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-04-prompt-TOOL-dTendedCadence-1-askfold-brief.md`, `2026-12-04-prompt-TOOL-dTendedCadence-1-2-spec-writer.md` and 21 more under prompts/ |
+| briefs | `2026-12-04-prompt-TOOL-dTendedCadence-1-askfold-brief.md`, `2026-12-04-prompt-TOOL-dTendedCadence-1-2-spec-writer.md` and 20 more under prompts/ |
 | reviews | `2026-11-01-review-TOOL-dTendedCadence-49-to-59-spec-audit-round1.md` (CLEAN WITH FIXES), `2026-11-01-review-TOOL-dTendedCadence-35-to-48-spec-audit-round1.md` (BLOCKED) and 1 more under reviews/ |
 | deviation | `2026-11-01-build-TOOL-dTendedCadence-9-deviation-91.md`, `2026-11-01-build-TOOL-dTendedCadence-8-deviation-82.md` and 73 more under build/ |
 | research | `2026-12-04-build-TOOL-dTendedCadence-1-askfold.md`, `2026-11-03-build-TOOL-dTendedCadence-1-parents-crosscheck.md` and 6 more under build/ |

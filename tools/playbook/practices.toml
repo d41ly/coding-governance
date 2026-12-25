@@ -106,7 +106,7 @@ review = "a value stated twice with no gate is a finding"
 
 [[practice]]
 tag = "practice.spec"
-line = "Spec before code: every product-code unit commits its spec first, a micro-spec if mechanical, a full design pass if substantive; an inline red fix commits none and owes its typed record."
+line = "Spec before code: every product-code unit commits its spec first, a micro-spec if mechanical, a full design pass if substantive; a fix pass or inline red fix commits none and owes its record."
 [practice.reach]
 plan = "size the spec to the change: a micro-spec or a full design pass"
 build = "no product code before its spec is committed"

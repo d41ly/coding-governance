@@ -1568,6 +1568,9 @@
   {
     "name": "record origin (stored origin against history)",
     "tag": "leg.memory-tree.record-origin-stored-origin-against-history",
+    "tests": [
+      "feature.memory-tree-hygiene"
+    ],
     "purpose": "requires each record's stored origin to match its history",
     "argv": [
       "python",
@@ -1590,6 +1593,9 @@
   {
     "name": "record origin selftest",
     "tag": "leg.memory-tree.record-origin-selftest",
+    "tests": [
+      "feature.memory-tree-hygiene"
+    ],
     "purpose": "self-tests the origin check over planted histories",
     "argv": [
       "python",
@@ -1618,6 +1624,9 @@
   {
     "name": "adopt program selftest",
     "tag": "leg.memory-tree.adopt-program-selftest",
+    "tests": [
+      "feature.memory-tree-hygiene"
+    ],
     "purpose": "runs the adopt program's plants, each in a scratch adopter",
     "argv": [
       "python3",
@@ -1817,7 +1826,7 @@
     },
     "chunk": "declarations",
     "subject": "repo",
-    "ceiling": 120,
+    "ceiling": 342,
     "enforces": [
       "principle.p16"
     ],
@@ -2826,6 +2835,9 @@
     "guard": [
       ".githooks/",
       "{prefix}/memory-tree/check-memory-hygiene.sh",
+      "{prefix}/memory-tree/tree_lib.py",
+      "{prefix}/memory-tree/gen_build_index.py",
+      "{prefix}/codebase-map/test_codebase_map.py",
       "{prefix}/lib/"
     ],
     "chunk": "selftests",

@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.159 -->
+<!-- gov:kit unattended@1.162 -->
 [memory/guides/UNATTENDED-PROTOCOL.md · Level 3 · Binding for a run that merges and pushes with no owner turn; yields to levels 0 to 2]
 # Unattended runs — the protocol
 
@@ -497,7 +497,7 @@ In the repo-root `.unattended.conf`. Blank or absent turns the corresponding ass
 | `HALT_FLOOR` | the shrink-only SIZE of the kit's core halt-code set. MANDATORY, for the reason `CORE_FLOOR` is |
 | `HOLD_CODES_EXTRA` | project hold codes, appended to the core set |
 | `HOLD_FLOOR` | the shrink-only SIZE of the kit's core hold-code set. MANDATORY, for the reason `CORE_FLOOR` is |
-| `UNDECLARED_WRITE_BUDGET` | the per-build BUDGET on COUNTED writes, by a dispatched pass that overlapped a sibling's window, outside the set it declared: check 23 fails the run this branch drives over it. MANDATORY: undeclared or malformed is a refusal, for the reason `CORE_FLOOR` is. A pass whose commit is on the advertised tip, while the run has commits that tip lacks, is not graded again. Other runs, and the fleet total on a `check 23 fleet` line, are printed and fail nothing |
+| `UNDECLARED_WRITE_BUDGET` | the per-build BUDGET on COUNTED writes: a dispatched pass's, outside the set it declared, to a path held as it landed: check 23 fails the run this branch drives over it. MANDATORY: undeclared or malformed is a refusal, for the reason `CORE_FLOOR` is. A pass whose commit is on the advertised tip, while the run has commits that tip lacks, is not graded again. Other runs, and the fleet total on a `check 23 fleet` line, are printed and fail nothing |
 | `UNDECLARED_WRITE_CEILING` | RETIRED (`TOOL-aWindowedPass-5`), replaced by `UNDECLARED_WRITE_BUDGET`: check 22 reports a conf that still sets it, check 23 needs the new key, and `--emit-ceiling` exits 2 |
 | `LANDER_MARKER` | a bare NAME, resolved by the lander and by `--landed` against `git rev-parse --git-common-dir` — never a tree-relative path, which names a different file in each half and is unwritable in a linked worktree. BLANK asks for no observation |
 | `DIRECTIVES_EXTRA_TABLE` | a repo-relative file carrying Skill-shaped rows for whatever `DIRECTIVES_EXTRA` declares. Undeclared is the empty set |
@@ -697,17 +697,18 @@ orientation, preflight, the owner turn, closing, landing or the keepalive: those
 and the run-state file joins the two halves.
 
 **A build pass owes a recorded BRIEF** (`--brief`), so "which instructions produced this diff" has an
-answer on disk, **and is DECLARED through `--dispatch`**, which makes the refusal reachable on a
-sequential pass and not only a concurrent one — a rule enforced only where two passes race misses
-every ordinary build.
+answer on disk, **and is DECLARED through `--dispatch`**, so a sequential pass can be refused too.
 
-**Two switches act BETWEEN passes, each a policy key that defaults on.** Under `pass.fast-legs` the
-unit harness's return carries a `nextAction`, and the MAIN LOOP runs it before the next dispatch:
-the declared pass legs over that pass's diff. A role agent's pass stays gate-free. Under
+**Two policy keys act BETWEEN passes, both on by default.** Under `pass.fast-legs` the
+unit harness's return carries a `nextAction`: the MAIN LOOP starts the pass legs over the pass commit
+in the background in the run's own tree and goes on. While a pass is built in that tree, a red is fixed
+after it returns. A pass worktree is merged back unwaited. A unit that consumes from the checked one, or
+shares a declared file, waits for the verdict and a red's fix: an instruction, no refusal, lest a killed
+check wedge a run. One with no verdict restarts; all return before the closing bar. A role agent's pass stays gate-free. Under
 `bar.inline-red-fixes` a leg the gate ledger records red, the bar's or a pass leg's, may be fixed
 with NO spec: the commit names the leg in a `Red-fix:` trailer beside `Pass: none`, the fix's typed
-record is the next commit, because it names the fix commit's sha and so cannot ride that commit,
-and the commit grader holds the fix to its limits. Every other product write keeps the route above;
+record is the next commit, as it names the fix's sha, and the commit grader holds the fix to its
+limits. Every other product write keeps the route above;
 either key `off` restores it for that mechanism.
 
 ## 13. The kickoff engine's interactive exits

@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.159 -->
+<!-- gov:kit unattended@1.162 -->
 [memory/guides/UNATTENDED-VERBS.md · Level 3 · Binding with the unattended protocol, the verbs a run calls; yields to levels 0 to 2]
 # Unattended runs — the verbs
 
@@ -133,7 +133,10 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   skips any line with fewer than four fields. The `roster:` and `next:` lines are unchanged, which is
   what makes one `--paths` invocation the resume path's single source for both "which unit is next" and
   "where is its spec". A `spec-disposal:` line sits between those two, carries no TAB and holds the value
-  a caller copies as `disposal`. The `next:` line is the loop kit's position engine's, `position.py
+  a caller copies as `disposal`. A build with a live run gets one more line there, above `next:`, with no
+  TAB either: `start:` names the units a run may start now, at most two in flight, then the ones in
+  flight, then `held:`, the first ready unit kept out and why. It names and does not decide: `--dispatch`
+  runs every refusal of its own. The `next:` line is the loop kit's position engine's, `position.py
   <slug> --next-line`, handed this verb's rows, the first undecided ask, each `parents:` or `depends-on:`
   build's derived phase, `RESUME_STALE_BOUND` and the owed park sets in `GOV_POSITION_STATES`. It names the
   LEAST-ADVANCED unit, a unit's step read from witnesses — its pass commit and acceptance record, the
@@ -159,7 +162,10 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   `--dispatch` calls and in the same words, under check 49. It needs no run-state file and writes
   nothing in the worktree. It grades each named unit and then the build's edges once, printing every
   refusal it finds rather than the first, and exits 1; clean, it prints one line naming the units and
-  exits 0. No unit given is check 14, and an unreadable fork cutoff, check 86, stops it. It is what the
+  exits 0. Two kinds of spec that may be committed are named on a line of their own, in place of that
+  clean line and with the exit unmoved: one that grades FORKED, which `--dispatch` holds until each open
+  fork is resolved, and one that reads DEFERRED, which `--dispatch` refuses until it is set back to
+  INPROGRESS. No unit given is check 14, and an unreadable fork cutoff, check 86, stops it. It is what the
   spec stage runs before the spec commit, so a spec defect is refused while its author can fix it. It
   does not make a refusal `--dispatch` reads from run state, the README or the whole tree.
 - `--status` — ONE status line, then the position engine's `position —`, `unit —`, `next —` and
@@ -206,8 +212,10 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
 - `--wake` — `--wake <slug> --keepalive-id <id>`, the tick's first act, one line, exit 0:
   `unattended-wake: <slug> · HEALTHY|FULL · [<reason> · ]tasks <n> open · cadence <c>`. The
   reason, first to hold: the phase, then `--resume`'s (`abandoned`, `asks moved`,
-  `worktree`, `holder`, `lease`, `claims unread`, `claim`, `orphans`), then `--audit`'s
-  (`clock probe`, `tree idle`, `task probe`, `task stalled`); each sufficient, not necessary.
+  `worktree`, `holder`, `lease`, `claims unread`, `claim` where another session holds it,
+  `orphans`), then `--audit`'s (`clock probe`, `tree idle`, `task probe`, `task stalled`), and last
+  `claim` where a due claim did not renew; each sufficient, not necessary. Where a due claim is the
+  only thing left, it renews that claim through `--beat`'s write and reads `HEALTHY` once it lands.
   `<c>`: `KEEPALIVE_INTERVAL`, or `undeclared` when it is blank.
 - `--register-task` — `--register-task <slug> --task <name> --heartbeat <absolute path>`, run by
   the STARTER of a background task BEFORE it starts it: the main loop for an `Agent` or a background
@@ -332,7 +340,14 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   REFUSES is overlap with a SIBLING pass still open, the disjointness question it exists for and the
   one thing here that is unchanged; a unit's own rows are never siblings of each other.
   A declared path that an effective generated output covers, a kit's `[[generated]]` row or a `GENERATED_INDEXES` pair, is left out of that comparison on either side, because every pass may rewrite one and `--check-commit` admits it undeclared; the call names its own such paths in one stderr note, and its row still records them and the generator pairing still reads them.
+  A `--writes` path in a spelling git does not use, with a backslash or differing from a tracked path in letter case alone, is refused with git's spelling named.
   A pass of a unit whose spec is CLOSED or WONTDO is not a sibling: it reserves nothing, and a later pass for such a unit reserves its paths only once its spec is set back to INPROGRESS. A pass of a deferred unit, whose spec reads DEFERRED and whose latest rescope defer row follows every dispatch row naming it, is not a sibling either, until the unit is dispatched again.
+  A unit whose own spec reads DEFERRED is refused under check 49, with a defer row or without one, before any slow check and before anything is written, because the write gate would deny its builder: set the spec back to INPROGRESS, then dispatch it again.
+  Once its row is staged it gives the orientation card this build's route, once for each build: where this
+  session's card does not route the build, it runs the kickoff check script's `--card --append` with this unit,
+  its spec and the build's README as the brief. A route that cannot be written costs one stderr line with the
+  reason, and the dispatch stands. A later unit is admitted by its dispatch row and needs no append, except where
+  a spawn's marker names an `item=` tag, whose unit must stand on the card.
   A unit whose spec grades FORKED is refused at check 49, `run.on-owner-question` naming the next act. While the
   owner attends, by `handoff.py owner-question` asked with the run's session and lease start,
   that act is theirs whatever the key reads: each open F-item is
@@ -341,8 +356,8 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   now, write their answer in the F-item as its mark, `RESOLVED (owner, <date>)`, and dispatch again.
   A pass's COMMIT is the one whose `Pass: <unit-id>` trailer names it; a commit with no trailer falls back to
   its subject, and `Pass: none` names no unit. After every cheap refusal and before the claim read it runs the DECLARED spec-token checker, `SPEC_TOKENS_CLI`, over the
-  live tree: the checker's bar join grades LIVE specs, an unattended build closes each unit spec in its
-  own build commit, and this verb is the one point that sees a spec before its unit builds.
+  live tree: the checker's bar join grades LIVE specs, an unattended build closes each unit spec in the
+  records commit after its pass, and this verb is the one point that sees a spec before its unit builds.
   Its packet join checks this build's packet alone, because a red in another build's never refuses here.
   It is started just before the open-pass reader and read after condition 1, because it costs a tree-wide
   scan: it runs beside the reader, a refusal between the two waits for it and discards its answer,
@@ -396,11 +411,13 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   subject, spec subjects included, the round REQUIRES `--highs <n>` and `--minors <n>`, the confirmed
   HIGH and MEDIUM-plus-LOW findings standing at the exit, and writes them before the disposition.
   The build slug, and a spec subject before `SPEC_FOLD_CUTOFF` or under a blank one, write
-  `blockers <b> · <EXIT> · highs <h> · minors <m>[ · disposition promote]`. Owner rulings of
-  2026-10-04 for the closing diff review, the build-slug subject, and of 2026-10-05 for a spec
-  subject before that cutoff: every finding such an exit confirms is promoted, one unit per BLOCKER
-  and HIGH and the MEDIUMs and LOWs batched into one unit, two only across disjoint write sets. So
-  `promote` is the ONLY value such an exit can record. It is REQUIRED whenever anything stood,
+  `blockers <b> · <EXIT> · highs <h> · minors <m>[ · disposition promote]`. On the closing diff
+  review, the build-slug subject, a BLOCKER alone is promoted (owner, 2026-12-22): one fix pass
+  repairs everything below it, or the run files it as an ask, before this call, so what stands is
+  `--highs 0 --minors 0`. On a spec subject before that cutoff every finding is promoted (owner,
+  2026-10-05), one unit per BLOCKER and HIGH and the MEDIUMs and LOWs batched into one unit, two
+  only across disjoint write sets. `promote` is the ONLY value either exit can record. It is
+  REQUIRED whenever anything stood,
   "because every confirmed finding there is promoted", and refused when nothing did, since it
   "promotes nothing, and the gate would read the row as owing a unit". `fold` is refused there, which
   "folds nothing: every confirmed finding is promoted, the MEDIUMs and LOWs batched into one unit or
@@ -569,13 +586,16 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
 - `--check-commit` — `--check-commit <message file>`, run by the `commit-msg` hook on EVERY commit.
   It binds the run whose branch this worktree has checked out and is silent when there is none. A
   `Pass: <unit-id>` trailer must name an open dispatched pass, and the staged paths, less the
-  run-state file, the unit's brief rows, the generated outputs and gen-region-only changes, must sit
-  inside that pass's declarations; otherwise it refuses, naming each path and printing the
-  `--dispatch` that widens the declaration while widening is still legal. No trailer on a subject
+  run-state file, the unit's brief rows, the generated outputs and gen-region-only changes, are read
+  against that pass's declarations. A path outside them that nothing holds is ADMITTED, with one line
+  naming it. A HELD one is refused, naming its holder: a shared record, a path another open pass
+  declared, or the generator of an index another open pass declared. Leave it out of the commit, or
+  commit it once its holder has closed. `pass-tree.sh --merge` asks the same of a pass's branch, and
+  refuses too an undeclared path the run's branch changed since the fork. No trailer on a subject
   naming an open pass is refused too, asking for `Pass: <unit-id>` or `Pass: none`. It also refuses a
   `Decided:` line outside the message's final trailer block, where git reads no trailer. It writes
   nothing; a `--no-verify` commit skips it, and check 23 still grades that pass at the close. An
-  AMEND of a pass commit is graded too, but an undeclared path in it is refused with no widening:
+  AMEND of a pass commit is graded too, and every undeclared path in it is refused, held or not:
   a `--dispatch` would anchor at the commit the amend replaces, which check 23 never grades.
 - `--claims` — every run claim and lease on the remote, one TAB-separated row each: name, node or
   fleet tag, status, beat age in seconds and verdict, `live`, `stale`, `held`, `terminal` or
@@ -1077,7 +1097,9 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   last refusal it makes `--park`'s refresh and records `refreshed-at` with its writes.
 - `--settle` — writes what git proves onto a slug's live record. `--settle <slug>`. A hand-off its
   owner landed, which every deriving reader already reads `LANDED (attended)`, becomes `phase:
-  LANDED` with `landed-by: attended` and `landed-derived`. An `ABORTED` record first committed before
+  LANDED` with `landed-by: attended` and `landed-derived`. So does one whose own commit is not on the
+  advertised tip while its product is, by the test `UNATTENDED-STOPS.md` §12 states.
+  An `ABORTED` record first committed before
   `HANDOFF_CUTOFF`, and a working record whose `--liveness` verdict is `STALE` or `UNBOUND`, gain
   `work-landed-at: <witness> <tip>` when the content predicate reads the run's own commits on the
   advertised tip and none reverted; the working one gains `abandoned` too and keeps its phase. It
@@ -1248,6 +1270,16 @@ one are two acts with two authorizations.
    owner asking for the audit (owner, 2026-10-05). `not owed` names the owner's cue, two or more
    units or a FORKED spec: carry it to the wrap-up and decide nothing. Keep the line: the harness
    call needs it, and after a compaction `--status` carries it as `· spec-audit <date>`.
+   The lines after it list the owner-only writes, read in one call out of the build's live specs, or out of
+   its `DEFERRED` ones where none is live, as after a spec run:
+   `unattended: preflight — owner-only write: <unit> declares .governance/policy.toml and names <key> <key>`,
+   one for each unit whose Files touched holds that file, with the keys its Scope section names. They refuse
+   nothing. You never commit that file, unless `policy-file.guard` as landed opens it to a run: name each
+   key at the wrap-up as the owner's to set, and build so that nothing waits for the value. `none of <n>
+   live spec(s)` says no spec declares it, `none of <n> DEFERRED spec(s), none being live,` says so of the
+   `DEFERRED` ones, and `unreadable:` says the list was not made. A unit with no spec yet and a spec that
+   leaves the file undeclared are not seen; `policy check` reds the unit that adds a key with no reader
+   (`TOOL-aPunctualDriver-4`).
 4. **`/session-kickoff`, if the project ships it — after preflight, never before.** Its unattended
    hand-back fires only when a non-terminal run-state file exists, which only `--preflight` creates;
    invoked first it halts at its READY card for a confirmation nobody is present to give. It buys the
@@ -1467,6 +1499,9 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   and survives M3's vetoes joins this build now through `--rescope --act add`. One failing the first
   two clauses, or tripping a veto, is an ask filed in this build, and the run goes on. A BLOCKER
   between you and your own landing is a discovery.
+  Scope that lands on the default branch during the build, an ask or a ruling, is no discovery: it
+  joins a later build. A repair of a unit this build has just built is a fix pass of that unit, not
+  a new one (M4).
 - **A playbook you FOLLOW is not one you may edit**: `--propose <slug> --item "<amendment>" --step
   "<step>" --reason "<what provoked it>"`. Nothing blocks on a proposal, `--status` counts them
   apart, and one amendment against two steps is two rows.
@@ -1484,6 +1519,36 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   successor or reason, because the authorization compares BASE against HEAD as a subset. `retire`,
   `supersede` and `defer` are surfaced-class rows your `parked-decisions-surfaced` attestation must
   cover; `add` stays history.
+- **Before a spec is rewritten or a unit dispatched, COMPARE the remaining specs with one commit** (M2).
+  One read-only role agent, `gov-researcher` where the roles kit is installed, reads every unit that is
+  neither CLOSED nor WONTDO against one sha. It makes each criterion's observation there, or probes the
+  landed function that took its place, and tests the `Red when:`. The main loop makes the observations
+  that need a gate or a leg's command, at the same sha. The return is one research record, committed
+  with `Pass: none`. One comparison takes the whole remaining set. A later one reads again only the units
+  that were corrected, or whose named paths moved, since the last compared sha; with none of either, the
+  earlier record stands. Each unit gets one sort, and a unit that fits neither of the first two is a real
+  build:
+  - **nothing left** — every criterion is observed and every scope item is there, at most under another
+    name. Close it, as the next bullet says.
+  - **small edit** — a criterion is false as written, or a scope item was settled another way. Correct
+    the spec first, with a rev bump, then compare that unit again.
+  - **real build** — a behaviour or an arm the spec asks for is absent, or any product path must change.
+    Dispatch it.
+- **Close a unit with nothing left in a records commit of its own.** It is no pass. It is legal only
+  where every unit its spec consumes from is CLOSED, the unit has no open dispatch, and no path its spec
+  names has moved since that sha; where one has, compare the unit again. The commit holds the acceptance
+  ledger, whose head names the observer and the sha, one deviation record per changed name, the spec's
+  CLOSED header and the rendered indexes. Where it holds a deviation record, the same commit FOLDS it: the
+  spec's header moves one rev, and its revision log gains a line naming the record. Run
+  `build_records.py fold` ONCE over all the commit's records: it takes only `spec-revised` ones, the spec's
+  text already moved and the `Risk` editorial or additive. Where it declines any, it folds none, and the
+  spec writer folds ALL in one rev bump and one revision-log line. An unfolded `spec-to-code` record reds the
+  `routed commits name a specced unit` leg at the closing bar and the push, in a build opened on or after
+  `DEVIATION_BUILDS_CUTOFF`, and no check names an unfolded `spec-revised` one. The commit holds no path
+  outside the record surface: the build's folder, the shared records and the generated indexes. Its
+  subject names that unit and no other, and it carries NO `Pass:` trailer: `Pass: <unit-id>` is refused
+  without an open dispatch, and `Pass: none` makes `next:` offer the closed unit again. No check reads
+  the observer, the sha or the producers.
 - **Before dispatching a pass, DECLARE its write set** (M6): `--dispatch <slug> --pass <unit-id>
   --writes <path> <path>`. `--writes` takes every path up to the next flag: a whitespace-joined
   value splits into its paths, and the flag may repeat. It refuses two passes claiming one file other than a generated output
@@ -1491,13 +1556,17 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   WITH its generator is refused. A `--writes` naming the run's own run-state file is removed from
   the declaration with a note, because every pass commit carries that file, and a path containing it
   is still refused. Whether a file is a contract the sibling reads is a judgement no verb makes. A
-  pass needing another file declares again BEFORE the commit, naming only the paths it adds: every
-  row at one anchor stands and the pass may write their union, which `--dispatch` prints
-  as `dispatch effective`. A narrower row is accepted and frees nothing, and a row at a LATER anchor
-  is a new pass, graded on its own. **End the pass commit's message with a `Pass: <unit-id>` trailer**,
-  and a commit naming a unit but no pass with `Pass: none`. Where the `commit-msg` hook runs
-  `--check-commit`, a pass commit staging an undeclared path is refused with the `--dispatch` that
-  widens it: run it, then commit again.
+  path the pass finds it needs while building takes no second declaration: `--check-commit` decides
+  it. Declaring again BEFORE the commit still reserves a path against a sibling: every row at one
+  anchor stands and the pass may write their union, which `--dispatch` prints as `dispatch effective`.
+  A narrower row is accepted and frees nothing, and a row at a LATER anchor is a new pass, graded on
+  its own. **End the pass commit's message with a `Pass: <unit-id>` trailer**,
+  and a commit naming a unit but no pass with `Pass: none`,
+  except the records commit that closes a unit with nothing left. Where the `commit-msg` hook runs
+  `--check-commit`, a pass commit staging an undeclared path another open pass holds is refused, naming
+  the holder, and any other undeclared path goes through with a line naming it. Two passes in trees of
+  their own that hold each other's paths would both wait: defer one with `--rescope --act defer`, which
+  frees its paths, merge the other, then set the first one's spec back to INPROGRESS and dispatch it again.
 - **Drive the build as ONE program** (M6 `passes-harnessed`, protocol §12): the build harness runs
   SPEC, then — only where the build or its project declares the audit — AUDIT and DISPOSAL, and hands
   back the ordered roster on a terminal `--review` verdict, or at SPEC completion when the audit is
@@ -1513,11 +1582,26 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   `by-nature` every `units[]` entry also carries its `planState` and `rev` from
   `--plan <slug> --paths`, because a disposal naming a unit with no `planState` is refused and its
   hand-out carries no roster, and a fold into a unit no audit read compares against that `rev`.
-  The unit harness then builds ONE unit per call from its brief and its spec. A group the build order
-  marks parallel may build at once, each pass on a branch of its own: `--dispatch` and `--brief` for
+  The harness writes a spec only for a unit that is DUE: each of its parents is terminal or in flight. A
+  unit's parents are the ids its scope row names, passed as `units[].parents`, else every unit of a lower
+  order. Pass `inFlight`, the ids after `in flight:` on the `start:` line, and `deferred`, the ids whose
+  status column in that `--plan` reads DEFERRED: a deferred unit does not hold back a unit whose parents
+  come from `order`, and one that names it in `parents` stays held. The hand-out's `later` names
+  each unit held back and what it waits for. Call the harness again, fresh, once a unit is dispatched or
+  terminal and nothing is being built in the run's own tree. Under a declared audit that call also passes
+  as `round` the next round no call of this build has used, and as `auditIds` the due units that get their
+  specs in it. Where no spec audit is declared, pass
+  `commitSpecs: false` too: the harness then leaves the specs it orders to the next records commit, and
+  its `nextAction` says so. It refuses that value beside `specAudit`.
+  The unit harness then builds ONE unit per call from its brief and its spec. The units the `start:` line
+  names build at once, at most two, each pass on a branch of its own: `--dispatch` and `--brief` for
   each unit, one records commit, then one harness call per unit carrying that commit as `passBase`
-  and `writes`, run concurrently, then `pass-tree.sh --merge` per committed pass in turn and
-  `--remove` per uncommitted one, as that tool's header states. Every call is made by
+  and `writes`, and `pass-tree.sh --merge` for each committed pass when it returns, or `--remove` for an
+  uncommitted one, as that tool's header states. The second may start while the first runs. A unit named
+  alone with none in flight may be built in the run's own tree, and then nothing starts beside it, since
+  the merge needs that tree clean. A pass does not declare the build's own README, even where its spec
+  names it. A supervised build passes over the `start:` line and launches the one unit `next:` names.
+  Every call is made by
   `scriptPath`, never by `name`: the fan-out guard's read-window narrowing is conditional on
   `scriptPath`. **Every harness call also carries `roles`**: the JSON the roles kit's
   `handoff.py harness-args <harness>` prints, `<harness>` being `unattended-build`, `unattended-unit`
@@ -1555,23 +1639,67 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
     on a second `deferred-platform`, hold — `--code platform-limit --until "after <reset UTC>"` when
     the Workflow result names a usage or session limit, `--code platform-unavailable --until "probe
     api"` otherwise — each with `--pending-run <runId>`.
-  - **Between dispatches re-read `--plan <slug> --paths`** and branch on every shape:
+  - **Between dispatches re-read `--plan <slug> --paths`**, start what its `start:` line names, and branch
+    on every shape: `start: <id> <id> · in flight: none` starts both; `start: <id> · in flight: <id>` starts
+    the first beside the second; `start: none` with none in flight means `next:` says what is owed;
+    `start: none · unreadable: <why>` goes on one unit at a time by `next:`, which can name a unit already in
+    flight. `held: <id> (<why>)` is told, not acted on. In flight means dispatched with no pass commit on the
+    run's branch yet, so wait only for a unit with a running call in this session. For any other unit in
+    flight, look at its pass branch first: where it holds a commit, bring it back with `pass-tree.sh --merge`,
+    then start its pass legs in the background with `pass-legs.sh --base <its fork point> --at <that commit>`,
+    since no return carries them; where it holds none, take it away with `--remove`; where there is no
+    branch, because the pass was built in the run's own tree or never started, read that tree and settle what
+    it left. Once it is taken away or settled, then dispatch the unit again or defer it with
+    `--rescope --act defer`. For every pass commit already on the run's branch, one built in the run's own
+    tree included, where this session cannot show a verdict, because its check was never started or left
+    none, start its pass legs with
+    `pass-legs.sh --base <the commit the pass started from> --at <the pass commit>`, before any unit that
+    consumes from it or shares a declared file with it. Then
     `next: <id> (READY - build it)` dispatches; `(MISSING - spec it first)`, `(THIN)` and `(FORKED)`
-    do NOT; `(UNDECIDED - plan a unit that closes it, or dispose it)` is oriented, never dispatched
+    do NOT. `(MISSING - spec it first)` on a unit of `later` that is not due yet waits: go on with what
+    `start:` names. `(UNDECIDED - plan a unit that closes it, or dispose it)` is oriented, never dispatched
     (`UNATTENDED-ASKS.md` §3); `next: none - every tracked spec is terminal` ends the loop;
     `next: none - no tracked spec grades as a unit` does NOT — halt and read the NOT A UNIT rows, the
     verb still exits 0. A child returning `diverged: true` stopped before its code on the spec
     section its `why` names: have that spec revised by the spec-writer role through a rendered
     handoff, as the `/build` Skill's stage 5 does, then dispatch the unit again.
-    A child return carrying `nextAction` is acted on first, before that re-read and the next dispatch.
+    A child return carrying `nextAction` is started first, in the background, and not waited for: the next
+    dispatch, and the merge back of a pass worktree, go on beside it. A unit that consumes from the unit
+    under check, or declares a file that unit declared, waits for the verdict, and a red is fixed before it
+    starts. That wait is an instruction and no refusal, because a check killed half way must never wedge a
+    run. While a pass is being built in the run's own tree, a red is fixed after that pass returns. Start a
+    check that returned no verdict again; every one has returned before `--close`.
     A child returning `exit: 'deferred-platform'` returned nothing, its builder dead or limited: dispatch
     it again ONCE with identical args, and on a second `deferred-platform` hold as a deferred review
     holds above.
-    A child return carrying `fold` is acted on as it says, beside the next dispatch, or before `--close`
+    A child return carrying `fold` is acted on as it says, in the next records commit, or before `--close`
     where no dispatch follows: launching the spec writer is the act, and waiting on it is not, except
-    before `--close`, where the fold commit lands first.
+    before `--close`, where the commit carrying the fold lands first.
+    A child returning `committed:false` with a `why` that opens `WONTDO:` found that its unit should be
+    dropped: set that spec's status to WONTDO with the reason and its tail pointer in the next records
+    commit, record it with `--rescope --act retire`, go on to the next unit, and do not dispatch this one
+    again. The spec-writer role writes the tail where the write guard admits only a status edit. The route
+    is closed to a unit promoted from a review finding, added for a closing-review BLOCKER or reopened for
+    a fix pass: its return is any other `committed:false`, and its spec keeps its status.
     Any other `committed:false` stops the loop. Nothing refuses the next dispatch for you: the one refusal of an early stop is `build-complete` at `--close`, and its
     escapes are a unit carried forward against an open ask or a recorded `--override build-complete`.
+- **A unit takes two commits**, fix passes aside. The PASS commit, `Pass: <unit-id>`, holds the code, the
+  docs, the unit's own deviation, widen and acceptance records, and the kickoff stamp. One RECORDS commit
+  between two passes, `Pass: none`, holds the last unit's fold and CLOSED status, its late records and agent
+  ledger lines, then the next unit's spec, INPROGRESS status, dispatch row, brief row and prompt files, and
+  the rendered indexes. Its subject is `records(<unit>): folded and closed; <next unit> dispatched`. Stage
+  its changes before the next `--plan` and `--dispatch`, which read tracked files. Commit it before the next
+  pass starts and before the next `pass-tree.sh --merge`, while no pass is being built in the run's own
+  tree. Cut a direct spawn's framed prompt after this commit, never before it: the commit re-renders the
+  spec's record table, and the spawn guard then refuses the older frame. Five cases stand beside it:
+  - a pass in a worktree of its own also gets the merge commit `pass-tree.sh --merge` makes;
+  - where a spec audit is declared, the build harness commits the specs itself, because the audit reads
+    them at `HEAD`;
+  - two units started together share one records commit, and each is folded and closed in the next one;
+  - the last unit's fold and status ride the build's closing records commit, which lands before `--close`;
+  - a unit with nothing left to build takes one records commit with no `Pass:` trailer, and no pass commit.
+- **The builder checks the bug classes its spec names before its pass commit**, from its work order's `### bug-classes`
+  block, and fixes a class already violated in that commit.
 - **Check yourself** with `--status <slug>`, the units with `--audit <slug>` and what is left with
   `--plan <slug>`, which joins the README's roster against the tracked specs so a planned unit nobody
   specced reads MISSING. Out-of-session readers share `--liveness <slug>`. `--version` prints which
@@ -1588,17 +1716,19 @@ is `CLEAN`, `CLEAN WITH FIXES` or `BLOCKED`; `--blockers` is THIS round's confir
 state it answers (the rule is M4 and M8; the verb entry above states the recording):
 
 - **CONVERGING** — strictly smaller than the round before. Fold and go again: on a SPEC subject the
-  fold fixes what that round confirmed and only the exit promotes; on the closing diff review it
-  fixes BLOCKERS only, and the rest carries to the exit (M8).
-- **CONVERGED** — zero blockers; its confirmed highs, mediums and lows are still disposed, by
-  severity on the closing diff review and a spec subject before `SPEC_FOLD_CUTOFF`, and by nature
-  past it, as **BOUNDED** states. The round records `--highs` and `--minors` on every subject, and
-  `--disposition promote` whenever anything stood, a spec subject past the cutoff recording the
-  disposition its `--folded` and `--promoted` derive instead.
-- **NON-CONVERGENT** — the count did not shrink. The loop STOPS and every CONFIRMED finding is
-  DISPOSED BY SEVERITY: a BLOCKER or HIGH becomes a UNIT whose mechanism closes it, specced, audited
-  as a SPEC, built and closed; a MEDIUM or LOW is PROMOTED too, batched as the
-  paragraph below states. Never folded, parked, waived, RETIRED or re-reviewed — a promoted unit
+  fold fixes what that round confirmed and only the exit promotes; on the closing diff review
+  one fix pass repairs everything below a BLOCKER before the round is recorded, each BLOCKER is
+  built as a unit of its own, and the next round reads both (M8).
+- **CONVERGED** — zero blockers. On the closing diff review its highs, mediums and lows are already
+  repaired or filed. On a spec subject they are still disposed, by severity before
+  `SPEC_FOLD_CUTOFF` and by nature past it, as **BOUNDED** states. The round records `--highs` and
+  `--minors` on every subject, and `--disposition promote` whenever anything stood, a spec subject
+  past the cutoff recording the disposition its `--folded` and `--promoted` derive instead.
+- **NON-CONVERGENT** — the count did not shrink, and the loop STOPS. On the closing diff review each
+  BLOCKER still standing becomes a UNIT whose mechanism closes it, specced, built and closed. On a
+  spec subject before `SPEC_FOLD_CUTOFF` every CONFIRMED finding is DISPOSED BY SEVERITY: a BLOCKER
+  or HIGH becomes such a UNIT, audited as a SPEC; a MEDIUM or LOW is PROMOTED too, batched. A
+  promoted finding is never parked, waived, RETIRED or re-reviewed — a promoted unit
   flipped to `WONTDO` would satisfy both the promotion count and `build-complete` — and never
   DEFERRED to be carried forward, except once by a spec run: `build-complete` carries a unit the
   run added only from a spec run whose `--rescope --act add` row stands, and the build run after it
@@ -1619,17 +1749,21 @@ state it answers (the rule is M4 and M8; the verb entry above states the recordi
   record it in the build README. A chain's `review.spec-audit.chain-ceiling` is another bound, which
   HOLDs a chain of subjects for the owner and is a `--chain-verdict` word, never this state.
 
-**The closing diff review's exit promotes EVERY confirmed finding, and COUNTS them** (owner ruling of
-2026-10-04, and of 2026-10-05 for a spec subject before `SPEC_FOLD_CUTOFF`): a unit per BLOCKER and
-HIGH, the MEDIUMs and LOWs batched into ONE unit, TWO only across disjoint write sets by M6. The
-terminal round carries `--highs <H> --minors <M> --disposition promote`, refused on
-a round that is not one. On a spec subject the build harness records them itself. Otherwise derive
-both from the harness returns, never the report: on the closing diff review, per round, `<H>` adds
-that round's `highs` and `<M>` adds `confirmed - blockers - highs`, summed over every round; on a
-spec subject recorded by hand they are that exit round's `highs`, and its `confirmed - blockers -
-highs` plus every UNVERIFIED finding the disposal promoted, with no summing, because a spec round's
-fold fixes everything that round confirmed. Strictly smaller, never merely different: 2, 1, 2
-changes forever. A subject whose loop ended takes no further round.
+**The closing diff review's exit promotes its BLOCKERS alone, and COUNTS what stands** (owner,
+2026-12-22). Below a BLOCKER, one fix pass repairs the round's findings before the round is
+recorded: a pass of the unit most of them land in, two only across disjoint write sets by M6. Set
+that unit back to INPROGRESS and dispatch it with a brief naming each finding. One that needs a
+mechanism no unit's Scope names is filed as an ask in the build's `BACKLOG.md`, with its severity.
+Record every round with what it CONFIRMED: `--round-highs` its `highs`, `--round-minors` its
+`confirmed - blockers - highs`. The terminal round carries `--highs 0 --minors 0`, and
+`--disposition promote` where a BLOCKER stands, each then a unit added with `--rescope --act add`.
+Where a round with no BLOCKER is refused as a flat, bounded or ceiling exit that requires
+`--disposition promote`, record it again without `--round-highs`, and under a `review.follow-up` of
+`while-finding` without `--round-minors` too: it reads CONVERGED, and the review report keeps the
+count. On a spec subject before `SPEC_FOLD_CUTOFF` the rule of 2026-10-05 stands: a unit per BLOCKER
+and HIGH, the rest batched into ONE, TWO only across disjoint write sets. There `<H>` is that exit round's `highs`, and `<M>` its `confirmed - blockers - highs` plus every
+UNVERIFIED finding the disposal promoted, with no summing. Strictly smaller, never merely
+different: 2, 1, 2 changes forever. A subject whose loop ended takes no further round.
 
 **The count is blockers plus the round's highs, and each subject has a target** (TOOL-dDeclaredLoop-32).
 Every state above reads `blockers + round-highs` where it says blockers, and `CONVERGED` is the
@@ -1681,6 +1815,28 @@ Read the run-state file before anything else (`UNATTENDED-STOPS.md` §8 and §9 
 6. **Then `/session-kickoff`, if the project ships it**, after a `--resume` that neither refused nor
    printed `still held`, before the first pass: a resumed session has no card, or a replay-written
    one, and its first commit would otherwise be a durable act nobody oriented.
+7. **Then settle each unit in flight, before any dispatch**: the ones the `start:` line of
+   `--plan <slug> --paths` names after `in flight:`. In flight means dispatched with no pass commit on the
+   run's branch yet, and only a unit with a running call in this session is waited for, so after a session
+   death none is. Look at the unit's pass branch first, in `git worktree list`: where it holds a commit,
+   bring it back with `pass-tree.sh --merge`, since dispatching again would rebuild finished work, then start
+   its pass legs in the background with `pass-legs.sh --base <its fork point> --at <that commit>`, since no
+   return carries them. Where it holds none, take it away with `--remove`. Where there is no branch, because
+   the pass was built in the run's own tree or never started, read that tree and settle what it left. Once
+   it is taken away or settled, then dispatch the unit again or defer it with `--rescope --act defer`.
+   **Then give every pass commit already on the run's branch its check**, one built in the run's own tree
+   included: where this session cannot show a verdict, because its check was never started or left none,
+   start its pass legs with `pass-legs.sh --base <the commit the pass started from> --at <the pass commit>`,
+   before any unit that consumes from it or shares a declared file with it.
+8. **Then read what main changed under this build's folder.** A `--resume` that goes on to work fetches the
+   default branch once and prints `main changed <n> path(s) under <folder>`, each path with the commit that
+   changed it, and nothing where the branch already holds main's content. Read each path's diff, by the
+   command the last line prints, before the next pass. Then merge main where the branch can take all of it,
+   and run `--authorization <slug>` after the merge; where it cannot, amend the spec the diff changes. A path
+   is named at every such resume until the branch holds main's content or main is merged. A merge that changes
+   the README's `asks:` line makes every later resume refuse at check 73. At phase `LANDING` merge nothing by
+   hand: the lander's reconcile brings main in. A `was not fetched` line says the list is as of the last
+   fetch, and an `is unknown` line says why there is none.
 
 ### Close
 

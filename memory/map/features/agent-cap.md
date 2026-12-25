@@ -35,6 +35,8 @@ gotcha-classes = ["bash-c-multiline-flattens-under-msys.md", "held-suite-guard-m
   "settings-edit-takes-effect-mid-session.md",
   "conf-value-interpolated-into-a-regex.md",
   "carried-forward-row-read-as-current.md",
+  "caller-checked-but-not-its-argument.md",
+  "command-guard-reads-one-spelling.md",
 ]
 guides = ["REVIEW-PROTOCOL.md"]
 backlog-shards = []
