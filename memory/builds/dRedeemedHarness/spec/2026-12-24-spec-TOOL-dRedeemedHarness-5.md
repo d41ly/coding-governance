@@ -1,11 +1,14 @@
 # TOOL-dRedeemedHarness-5 — a pass-tree merge leaves no python bytecode, so the next merge finds a clean tree
 
-**Status:** INPROGRESS · rev-1 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 5 · closes TOOL-dTrackedAtlas-17
+**Status:** CLOSED · rev-1 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 5 · closes TOOL-dTrackedAtlas-17
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-dRedeemedHarness-5-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dRedeemedHarness-5-acceptance-ledger.md) | journal | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-5-deviation-17.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-5-deviation-17.md) | deviation | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-5-widen-3.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-5-widen-3.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 
 <!-- /gen:spec-records -->

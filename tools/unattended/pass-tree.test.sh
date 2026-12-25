@@ -42,7 +42,8 @@ TOOL="$HERE/pass-tree.sh"
 . "$HERE/unattended.sh" || { echo "FAIL the driver did not source"; exit 2; }
 # The driver exports its graft pin for its own reads; this suite's plain `git` would print git's
 # graft-file deprecation hint under it, so it is dropped here. The tool sources the driver again.
-unset GIT_GRAFT_FILE
+# The two python names go too: a host that sets either would hide a bytecode file the tool writes.
+unset GIT_GRAFT_FILE PYTHONDONTWRITEBYTECODE PYTHONPYCACHEPREFIX
 KIT_REL=$(derive_self_rel "$HERE") || { echo "FAIL this suite is not inside a git repository"; exit 2; }
 case "$KIT_REL" in */*) TOOL_REL="${KIT_REL%/*}" ;; *) TOOL_REL="" ;; esac
 REPO=${HERE%/"$KIT_REL"}
@@ -202,6 +203,9 @@ M2=$out
 check_same "T1 pass 2's merge prints one sha alone on stdout (AC1)" "$M2" "$(git rev-parse HEAD)"
 check_same "T1 pass 2's merge has the pre-merge HEAD as its first parent" "$(git rev-parse "$M2^1")" "$h0"
 check_same "T1 pass 2's merge has pass 2's commit as its second parent (AC1)" "$(git rev-parse "$M2^2")" "$P2"
+# Read before pass 3's merge, whose clean-tree refusal names only the effect (TOOL-dRedeemedHarness-5).
+# Staged break: the tool's bytecode export removed leaves the run-gates kit's `__pycache__/` here.
+check_same "T1 pass 2's merge leaves the tree clean, no python bytecode in it" "$(git status --porcelain)" ""
 run_tool --merge tRun --pass TOOL-tRun-3 --branch worktree-agent-p3 --from "$C"
 check_same "T1 --merge of pass 3, whose output and region conflict, exits 0 (AC1)" "$rc" 0
 M3=$out

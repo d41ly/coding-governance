@@ -1458,7 +1458,6 @@ tools/unattended/lib-unattended.sh	e1aa4713	17	9bca85ec571a85496a4f7f8645670849e
 tools/unattended/lib-unattended.sh	ebbaec25	13	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/lib-unattended.sh	f38fb5d8	21	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/lib-unattended.sh	fcd79985	14	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
-tools/unattended/pass-tree.sh	4189f864	80	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/pass-tree.test.sh	4189f864	35	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/resume-tick.sh	4189f864	105	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/resume-tick.sh	5c68a3f7	13	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded

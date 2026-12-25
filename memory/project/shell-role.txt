@@ -132,8 +132,8 @@ tools/unattended/check-unattended.test.sh	4514	e5ee497d69742061b34d3fd6cf4e0f44b
 tools/unattended/cross-component.test.sh	190	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/runtime/gate-guard.test.sh	826	b264004e43504305095783cd1b412bc84568d9d7	widened:2026-12-21-build-TOOL-dWellOiledMachine-1-widen-110
 tools/unattended/lib-unattended.sh	1798	e5ee497d69742061b34d3fd6cf4e0f44b308ba17	widened:2026-12-25-build-TOOL-dRedeemedHarness-3-widen-1
-tools/unattended/pass-tree.sh	257	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
-tools/unattended/pass-tree.test.sh	363	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
+tools/unattended/pass-tree.sh	258	5daeab0b9a1dd71e2c66f21ba3888eb6849a5854	widened:2026-12-25-build-TOOL-dRedeemedHarness-5-widen-3
+tools/unattended/pass-tree.test.sh	364	5daeab0b9a1dd71e2c66f21ba3888eb6849a5854	widened:2026-12-25-build-TOOL-dRedeemedHarness-5-widen-3
 tools/unattended/resume-tick.sh	184	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/runtime/resume-tick.test.sh	773	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/unattended/run-unattended-gates.sh	381	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
