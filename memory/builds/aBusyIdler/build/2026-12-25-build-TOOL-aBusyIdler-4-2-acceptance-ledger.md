@@ -10,8 +10,8 @@ AC2 is not read again: this pass changes no walk. The first ledger holds its rea
 
 - AC1 — `cmp` — each library, the one of `f21855a5a1` and the built one, was sourced whole in its own process, because the
   pin sits in the wrapper that the program of section 4 would share between both readers. Each tracked
-  `RUN.md` and archive was read in both of its modes. `cmp` printed nothing, and the run printed `same date: 157 records,
-  314 reads, 60 distinct dates, 0 empty` (PINNED 2026-12-25).
+  `RUN.md` and archive was read in both of its modes. `cmp` printed nothing, and the run printed
+  `same date: 157 records, 314 reads, 60 distinct dates, 0 empty` (PINNED 2026-12-25).
 - AC3 — `read_first_commit_date` — in a scratch repository the built reader gave the answer of the walk from HEAD on all
   four paths, `2026-01-01`, `2026-01-01`, `2026-04-01` and nothing, and exited 0 each time under `set -u`.
 - AC4 — `grep -n "every commit that adds the path" tools/unattended/lib-unattended.sh` — it finds line 2530, in the comment
