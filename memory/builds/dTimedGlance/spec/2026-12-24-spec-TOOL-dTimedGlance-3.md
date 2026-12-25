@@ -9,6 +9,7 @@
 | [2026-12-24-build-TOOL-dTimedGlance-1-agent-ledger.md](../build/2026-12-24-build-TOOL-dTimedGlance-1-agent-ledger.md) | log | TOOL-dTimedGlance-1 |
 | [2026-12-24-build-TOOL-dTimedGlance-3-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dTimedGlance-3-acceptance-ledger.md) | log | — |
 | [2026-12-24-build-TOOL-dTimedGlance-3-widen-2.md](../build/2026-12-24-build-TOOL-dTimedGlance-3-widen-2.md) | widen | — |
+| [2026-12-25-build-TOOL-dTimedGlance-3-red-fix-1.md](../build/2026-12-25-build-TOOL-dTimedGlance-3-red-fix-1.md) | red-fix | — |
 | [2026-12-24-prompt-TOOL-dTimedGlance-3-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dTimedGlance-3-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dTimedGlance-3-2-builder.md](../prompts/2026-12-24-prompt-TOOL-dTimedGlance-3-2-builder.md) | log | — |
 | [2026-12-24-prompt-TOOL-dTimedGlance-3-3-builder.md](../prompts/2026-12-24-prompt-TOOL-dTimedGlance-3-3-builder.md) | log | — |
