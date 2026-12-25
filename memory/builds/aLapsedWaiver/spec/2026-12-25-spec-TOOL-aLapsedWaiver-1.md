@@ -13,6 +13,7 @@
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-3-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-4-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-4-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-brief.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-brief.md) | research | TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 |
+| [2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round1.md](../reviews/2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round1.md) | spec-audit | TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 |
 
 <!-- /gen:spec-records -->
 
