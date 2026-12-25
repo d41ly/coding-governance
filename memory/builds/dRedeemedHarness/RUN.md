@@ -121,3 +121,5 @@ base: ecaffd7ab0f6f4b01e22275fc01065fc13c91bee
 2026-12-25T02:08:51Z dispatch · item bf8756c9 TOOL-dRedeemedHarness-10 · reason tools/unattended/unattended.sh tools/unattended/unattended.test.sh memory/builds/dRedeemedHarness/spec/2026-12-24-spec-TOOL-dRedeemedHarness-10.md memory/builds/dRedeemedHarness/build/2026-12-25-build-TOOL-dRedeemedHarness-10-acceptance-ledger.md memory/project/shell-role.txt memory/project/untouched-long-blocks.txt memory/project/spawn-idiom-sites.txt
 
 2026-12-25T02:31:45Z brief · item TOOL-dRedeemedHarness-11 · reason 0f7d1cf6d332 memory/builds/dRedeemedHarness/prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md
+
+2026-12-25T02:33:07Z dispatch · item bd0d8a73 TOOL-dRedeemedHarness-11 · reason tools/unattended/unattended.test.sh tools/unattended/unattended.sh memory/builds/dRedeemedHarness/spec/2026-12-24-spec-TOOL-dRedeemedHarness-11.md memory/builds/dRedeemedHarness/build/2026-12-25-build-TOOL-dRedeemedHarness-11-acceptance-ledger.md memory/project/shell-role.txt memory/project/untouched-long-blocks.txt memory/project/spawn-idiom-sites.txt

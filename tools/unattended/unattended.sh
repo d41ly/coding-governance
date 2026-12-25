@@ -11947,10 +11947,10 @@ run_settle() { # slug
   esac
   stage_or_fail "$rel" || return 1
   # TOOL-aGraftedHelix-31 - THE STATUS WRITE, after the record is staged, as the other terminal verbs
-  # write it: a landed hand-off's `held` claim reads `landed`, and a dead lease's `live` one `aborted`.
-  # Handed the record's own keepalive and session, the claim `run_hold` or the dead holder wrote reads
-  # `mine` whoever settles. The legacy branch writes none: `--abort` wrote that claim when it ended the
-  # run, and the settle adds no phase (spec F1). Announced and never failing the verb.
+  # write it: a landed hand-off's `held` claim and a dead lease's `live` one each read `released`. The
+  # record door admits two writers: the run's own session, and a shell with no session id on the host the
+  # record names. Another session's write is refused and announced, never failing the verb. The legacy
+  # branch writes none: `--abort` wrote that claim when it ended the run (spec F1).
   case "$br" in handed) st_claim=landed ;; lease-dead) st_claim=aborted ;; *) st_claim="" ;; esac
   write_settle_claim "$slug" "$rel" "$st_claim" first
   case "$br" in

@@ -14357,7 +14357,8 @@ SUR
 su_unit=$(git -C "$su_dir" rev-parse unit)
 su_base=$(git -C "$su_dir" rev-parse main)
 SU_R=memory/builds/tRun/RUN.md
-run_su() { ( cd "$su_dir" && unset GATE_SELFTESTS && export GOV_DEFAULT_BRANCH=main && run_main_at_head run_driver "$@" 2>&1 ); }
+# The user is this block's own, as `run_ln`'s is: the record door wants the writer's fleet tag.
+run_su() { ( cd "$su_dir" && unset GATE_SELFTESTS && export GOV_DEFAULT_BRANCH=main USERNAME=daily-agent && run_main_at_head run_driver "$@" 2>&1 ); }
 run_su_git() { git -C "$su_dir" "$@"; }
 run_su_leg() { ( cd "$su_dir" && GOV_UNATTENDED_REPORT=1 bash "$HERE/check-unattended.sh" --skip 28 2>&1 ); }
 read_su_sum() { run_su_git hash-object "${1:-$SU_R}"; }
@@ -14376,6 +14377,9 @@ init_su_fixture() {
     rm -f "$(run_su_git rev-parse --path-format=absolute --git-common-dir)/gov-feed.log" "$(run_su_git rev-parse --path-format=absolute --git-common-dir)/gov-feed.seq"
     printf 'RUN_CLAIMS="on"\n' >> "$su_dir/.unattended.conf"
     run_su_git commit -qam "conf: the run claim on" --no-verify
+    # The two sessions that write a claim here, bound under the git directory, where no reset or clean reaches
+    # (TOOL-dRedeemedHarness-11): the run's own, and the one whose settle the door refuses.
+    ( cd "$su_dir" && write_writer_binding "$CLAUDE_CODE_SESSION_ID" daily-agent && write_writer_binding owner-session daily-agent )
   fi
 }
 # A PREFLIGHTED, COMMITTED record handed off under <code> over a GREEN bar, the hand-off itself
@@ -14431,14 +14435,17 @@ write_su_aborted() {
   run_su_git push -q -f origin HEAD:main
   SU_REC=$(run_su_git rev-parse HEAD)
 }
-# A claim SEEDED into this block's own origin as a real gov-claim commit over the empty tree, the shape
-# the run-claim block's seed_claim writes into the suite's origin, which this block does not use.
+# A claim SEEDED into this block's own origin as a real gov-claim commit over the empty tree, another
+# node's. It goes where the driver reads the slug's claim (TOOL-dRedeemedHarness-11): the build lease where
+# one exists, with the lease's own keys, and the legacy claim ref otherwise.
 seed_su_claim() { # slug · session · keepalive · status · beat-utc
-  local t c
-  t=$(git --git-dir="$su_origin" mktree </dev/null)
-  c=$(git --git-dir="$su_origin" commit-tree "$t" -m "$(printf 'gov-claim %s\n\nslug: %s\nnode: other\nhost: otherhost\nsession: %s\nkeepalive: %s\nstatus: %s\nlease-utc: %s\nbeat-utc: %s' "$1" "$1" "$2" "$3" "$4" "$5" "$5")")
-  git --git-dir="$su_origin" update-ref "refs/gov/runs/$1" "$c"
-  add_claim_sighting "$su_dir" "refs/gov/runs/$1" "$t" "$c" "$5"
+  local t c m r="refs/gov/leases/$1/build" h="$1/build"
+  git --git-dir="$su_origin" rev-parse -q --verify "$r" >/dev/null 2>&1 || { r="refs/gov/runs/$1"; h=$1; }
+  m=$(printf 'gov-claim %s\n\nslug: %s\nnode: other\nhost: otherhost\nsession: %s\nkeepalive: %s\nstatus: %s\nlease-utc: %s\nbeat-utc: %s' "$h" "$1" "$2" "$3" "$4" "$5" "$5")
+  [ "$h" = "$1" ] || m=$(printf '%s\nepoch: 2\nkind: build\nfleet-tag: b\nrenews: no\nwitness: -\noffer: -\noffer-deadline: -\nlast-fetch: -' "$m")
+  t=$(git --git-dir="$su_origin" mktree </dev/null); c=$(git --git-dir="$su_origin" commit-tree "$t" -m "$m")
+  git --git-dir="$su_origin" update-ref "$r" "$c"
+  add_claim_sighting "$su_dir" "$r" "$t" "$c" "$5"
 }
 read_su_ref() { git --git-dir="$su_origin" rev-parse -q --verify "refs/gov/leases/$1/build" 2>/dev/null || git --git-dir="$su_origin" rev-parse -q --verify "refs/gov/runs/$1" 2>/dev/null; }
 read_su_claim() { local r="refs/gov/leases/$1/build"; git --git-dir="$su_origin" rev-parse -q --verify "$r" >/dev/null 2>&1 || r="refs/gov/runs/$1"; git --git-dir="$su_origin" log -1 --format=%B "$r" -- 2>/dev/null | sed -n "s/^$2: //p"; }
@@ -14805,10 +14812,12 @@ hit  "$out" "unattended: settled memory/builds/tRun/RUN.md as a landed hand-off"
 same "GH31 AC5 the switched-off settle created no claim" "$(git --git-dir="$su_origin" for-each-ref refs/gov)" ""
 # ---- AC1: the handed settle writes the hand-off's `held` claim `released` (TOOL-dPlacedRequest-16 S2),
 # ---- under the run's identity and never the settler's, and --claims reads it released. RED against the parent's driver: `held`.
+# ---- EVERY SETTLE FROM HERE DOWN has no session id, as an owner's terminal has none, so the record door
+# ---- admits it as the node writer (TOOL-dRedeemedHarness-11). GH36 AC5's first is the one exception.
 SU_CLAIMS=on write_su_handoff owner-landing
 same "GH31 AC1 the hand-off left the claim held" "$(read_su_claim tRun status)" "held"
 run_su_git push -q origin HEAD:main
-out=$(CLAUDE_CODE_SESSION_ID=owner-session run_su --settle tRun); su_rc=$?
+out=$(CLAUDE_CODE_SESSION_ID= run_su --settle tRun); su_rc=$?
 same "GH31 AC1 the settle exits 0" "$su_rc" "0"
 same "GH31 AC1 the settle wrote LANDED" "$(read_su_fact "$SU_R" phase)" "LANDED"
 same "GH31 AC1 the settle staged the record" "$(run_su_git diff --cached --name-only)" "$SU_R"
@@ -14817,14 +14826,15 @@ same "GH31 AC1 the claim keeps the record's keepalive" "$(read_su_claim tRun kee
 same "GH31 AC1 the claim keeps the record's session, never the settler's" "$(read_su_claim tRun session)" "$(read_su_fact "$SU_R" session)"
 same "GH31 AC1 --claims reads it released" "$(run_su --claims | awk -F'\t' '$1 == "tRun" { print $3, $5 }')" "released released"
 # ---- AC2: the lease-dead settle writes the dead holder's `live` claim `released`. RED against the
-# ---- parent's driver: it stays `live`, to age to stale and be announced at every other preflight.
+# ---- parent's driver: it stays `live`, to age to stale and be announced at every other preflight. The
+# ---- record names this host, since the door admits the node writer only for a run this host holds.
 SU_CLAIMS=on write_su_aborted
-add_facts "$su_dir/memory/builds/tAwork/RUN.md" "$(printf 'keepalive: k1\nsession: absent\npid: absent\nlease-utc: 2000-01-01T00:00:00Z')"
+add_facts "$su_dir/memory/builds/tAwork/RUN.md" "$(printf 'keepalive: k1\nsession: absent\npid: absent\nhost: %s\nlease-utc: 2000-01-01T00:00:00Z' "$(read_host_name)")"
 GIT_AUTHOR_DATE="2000-01-01T00:00:00Z" GIT_COMMITTER_DATE="2000-01-01T00:00:00Z" \
   run_su_git commit -qam "records(tAwork): an old lease with no session" --no-verify
 su_gd=$(run_su_git rev-parse --absolute-git-dir); rm -rf "$su_gd/gate-logs" "$su_gd/gate-queue-heartbeat"
 seed_su_claim tAwork absent k1 live 2000-01-01T00:00:00Z
-out=$(run_su --settle tAwork)
+out=$(CLAUDE_CODE_SESSION_ID= run_su --settle tAwork)
 hit  "$out" "unattended: settled memory/builds/tAwork/RUN.md as abandoned at phase BUILDING with its work landed"
 same "GH31 AC2 the dead holder's claim reads released" "$(read_su_claim tAwork status)" "released"
 # ---- AC3: the legacy settle writes no claim (spec F1). A claim this harness's session holds for the
@@ -14833,7 +14843,7 @@ same "GH31 AC2 the dead holder's claim reads released" "$(read_su_claim tAwork s
 SU_CLAIMS=on write_su_aborted
 seed_su_claim tAkept 00000000-0000-4000-8000-000000000016 k1 aborted "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 su_cr=$(read_su_ref tAkept)
-out=$(run_su --settle tAkept)
+out=$(CLAUDE_CODE_SESSION_ID= run_su --settle tAkept)
 hit  "$out" "unattended: settled memory/builds/tAkept/RUN.md as ABORTED with its work landed - work-landed-at $SU_W_tAkept $SU_REC"
 same "GH31 AC3 the legacy settle left the claim unmoved" "$(read_su_ref tAkept)" "$su_cr"
 # ---- AC4: a fresh `live` claim another session holds is announced and left, and the settle still
@@ -14842,7 +14852,7 @@ SU_CLAIMS=on write_su_handoff owner-landing
 run_su_git push -q origin HEAD:main
 seed_su_claim tRun other-session k9 live "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 su_cr=$(read_su_ref tRun)
-out=$(CLAUDE_CODE_SESSION_ID=owner-session run_su --settle tRun); su_rc=$?
+out=$(CLAUDE_CODE_SESSION_ID= run_su --settle tRun); su_rc=$?
 same "GH31 AC4 the settle exits 0 over a foreign claim" "$su_rc" "0"
 same "GH31 AC4 the settle wrote LANDED" "$(read_su_fact "$SU_R" phase)" "LANDED"
 same "GH31 AC4 the settle staged the record" "$(run_su_git diff --cached --name-only)" "$SU_R"
@@ -14858,36 +14868,35 @@ su_c=$(git --git-dir="$su_origin" commit-tree "$su_t" -m "$(printf 'gov-claim tR
   "$(read_su_fact "$SU_R" session)" "$(read_su_fact "$SU_R" keepalive)" "$su_now" "$su_now")")
 git --git-dir="$su_origin" update-ref refs/gov/leases/tRun/build "$su_c"
 add_claim_sighting "$su_dir" refs/gov/leases/tRun/build "$su_t" "$su_c" "$su_now"
-out=$(CLAUDE_CODE_SESSION_ID=owner-session run_su --settle tRun); su_rc=$?
+out=$(CLAUDE_CODE_SESSION_ID= run_su --settle tRun); su_rc=$?
 same "DPR16 AC16 the settle over the run's own tombstone exits 0" "$su_rc" "0"
 same "DPR16 AC16 ...printing one line carrying tombstone" "$(printf '%s\n' "$out" | grep -c 'tombstone')" "1"
 same "DPR16 AC16 ...and the lease is unchanged" "$(read_su_ref tRun)" "$su_c"
 # ---- TOOL-aGraftedHelix-36 S4: a re-run of --settle retries the claim write. AC5: a first write
-# ---- that does not complete, push-main holding its marker in this git dir, names the re-run; the
-# ---- re-run over the settled record writes the claim `landed`; a third re-run pushes nothing. RED
+# ---- that does not complete, the door refusing a settler that is another session, names the re-run; the
+# ---- re-run with no session writes the claim `released`; a third re-run pushes nothing. RED
 # ---- against the parent's driver, whose already-settled exit wrote nothing, so the claim stayed held.
 SU_CLAIMS=on write_su_handoff owner-landing
 run_su_git push -q origin HEAD:main
-su_gd=$(run_su_git rev-parse --absolute-git-dir); : > "$su_gd/push-main-active"
 out=$(CLAUDE_CODE_SESSION_ID=owner-session run_su --settle tRun); su_rc=$?
 same "GH36 AC5 the settle exits 0 with its claim write refused" "$su_rc" "0"
 same "GH36 AC5 ...and wrote LANDED" "$(read_su_fact "$SU_R" phase)" "LANDED"
+same "GH36 AC5 ...the door refusing the other session by name" "$(printf '%s\n' "$out" | grep -c 'claim not written.*cross-session$')" "1"
 hit  "$out" "unattended: the settle's claim write did not complete; re-run --settle tRun to retry it"
 same "GH36 AC5 ...and --claims reads the claim held" "$(run_su --claims | awk -F'\t' '$1 == "tRun" { print $3 }')" "held"
-rm -f "$su_gd/push-main-active"
-out=$(CLAUDE_CODE_SESSION_ID=owner-session run_su --settle tRun)
+out=$(CLAUDE_CODE_SESSION_ID= run_su --settle tRun)
 hit  "$out" "unattended: already settled - memory/builds/tRun/RUN.md reads LANDED; the record was not rewritten"
 hit  "$out" "unattended: claim retried — tRun now reads released on the remote"
 same "GH36 AC5 the re-run's claim reads released" "$(run_su --claims | awk -F'\t' '$1 == "tRun" { print $3, $5 }')" "released released"
 su_cr=$(read_su_ref tRun)
-out=$(CLAUDE_CODE_SESSION_ID=owner-session run_su --settle tRun)
+out=$(CLAUDE_CODE_SESSION_ID= run_su --settle tRun)
 hit  "$out" "unattended: already settled - memory/builds/tRun/RUN.md reads LANDED; the record was not rewritten"
 miss "$out" "claim retried"
 same "GH36 AC5 a third re-run leaves the claim ref unmoved" "$(read_su_ref tRun)" "$su_cr"
 # ---- AC6: a fresh `live` claim another session holds over the settled record is announced and left.
 seed_su_claim tRun other-session k9 live "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 su_cr=$(read_su_ref tRun)
-out=$(CLAUDE_CODE_SESSION_ID=owner-session run_su --settle tRun)
+out=$(CLAUDE_CODE_SESSION_ID= run_su --settle tRun)
 hit  "$out" "unattended: claim not written — tRun is held live by session other-session"
 same "GH36 AC6 the re-run leaves another session's claim unmoved" "$(read_su_ref tRun)" "$su_cr"
 # ---- ...and a STALE one, which the status column would write: the retry writes only a `mine` claim.
@@ -14895,7 +14904,7 @@ seed_su_claim tRun other-session k9 live 2000-01-01T00:00:00Z
 su_cr=$(read_su_ref tRun)
 # ---- Each unmoved ref rides beside a positive read of the same run, so a verb that refused before
 # ---- the retry could not pass these arms by writing nothing (fixture-passes-by-finding-nothing).
-out=$(CLAUDE_CODE_SESSION_ID=owner-session run_su --settle tRun)
+out=$(CLAUDE_CODE_SESSION_ID= run_su --settle tRun)
 hit  "$out" "unattended: already settled - memory/builds/tRun/RUN.md reads LANDED; the record was not rewritten"
 same "GH36 AC6 the re-run leaves another session's stale claim unmoved" "$(read_su_ref tRun)" "$su_cr"
 rm -rf "$su_dir" "$su_oroot" "$su_out"
@@ -28003,7 +28012,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # beat in the GH11 arm. Counted by reading; its observation inside the suite is the close's.
 
 # JOINED at 4881 when dRedeemedHarness merged main: 4868 and that build's 13 over the shared 4676.
-FLOOR_ASSERTIONS=4881
+
+# RAISED 4881 -> 4882 by TOOL-dRedeemedHarness-11: 1 region-six assertion, the door's `cross-session` refusal of a
+# settle by another session, in the GH36 AC5 arm. Counted by reading; its observation inside the suite is the close's.
+FLOOR_ASSERTIONS=4882
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -28285,7 +28297,8 @@ FLOOR_SHARD_5=331
 # RAISED 130 -> 144 by TOOL-dSettledFork-8: the same 14 region-six open-decision reader assertions, see FLOOR_ASSERTIONS.
 # RAISED 144 -> 166 by TOOL-aPunctualDriver-5: the same 22 region-six assertions, see FLOOR_ASSERTIONS.
 # RAISED 166 -> 178 by TOOL-aPunctualDriver-4's fix pass: the same 12 region-six assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_6=178
+# RAISED 178 -> 179 by TOOL-dRedeemedHarness-11: the same 1 region-six assertion, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_6=179
 # LOWERED 311 -> 296 by TOOL-dWellOiledMachine-28: the same 15, all in region 7
 # RAISED 296 -> 302 by TOOL-dMendedMail-16: the same 6 region-seven in-place lap assertions, see FLOOR_ASSERTIONS.
 # RAISED 302 -> 304 by TOOL-aSingleRefusal-2: the same 2 region-seven push-base assertions, see FLOOR_ASSERTIONS.
