@@ -1,6 +1,6 @@
 # TOOL-dRedeemedHarness-7 — the driver can be sourced twice, and the driver suite's leftover arms read the driver as it is
 
-**Status:** INPROGRESS · rev-2 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 11 · closes TOOL-dTrueNorth-106 TOOL-aLevelledCopy-20 TOOL-dTrueNorth-104 TOOL-dCalibratedLens-54 TOOL-aBriskPreflight-16 TOOL-aPairedSlots-19 TOOL-aPrimedIndex-14 TOOL-dWitnessedBar-1000 TOOL-aBriskPreflight-17 TOOL-aPairedSlots-20 TOOL-aPrimedIndex-15 TOOL-aLevelledCopy-21
+**Status:** CLOSED · rev-2 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 11 · closes TOOL-dTrueNorth-106 TOOL-aLevelledCopy-20 TOOL-dTrueNorth-104 TOOL-dCalibratedLens-54 TOOL-aBriskPreflight-16 TOOL-aPairedSlots-19 TOOL-aPrimedIndex-14 TOOL-dWitnessedBar-1000 TOOL-aBriskPreflight-17 TOOL-aPairedSlots-20 TOOL-aPrimedIndex-15 TOOL-aLevelledCopy-21
 
 <!-- gen:spec-records -->
 

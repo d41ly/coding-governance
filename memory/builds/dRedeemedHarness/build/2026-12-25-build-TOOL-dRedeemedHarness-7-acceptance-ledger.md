@@ -27,7 +27,7 @@ Scratch and driver sat on one drive, through a clone of this tree holding the ch
 - AC10 — `--close tModeOk`, `--close tDispF`, `--close tDispN`, two of `tCarry` and one of `tSpec` with the overrides —
   four skips, the two `asks-disposed` skips, and the carried lines, each at `phase LANDING`. Without them, the close
   prints `refused before the merge bar`.
-- AC11 — the three scans over the shipped driver — each names nothing. Over planted copies the launcher scan names the
+- AC11 — the three scans over the shipped `unattended.sh` — each names nothing. Over planted copies the launcher scan names the
   bare `python x.py`, the `ls-remote` scan each of four calls, and the guard rule `verb_propose` and `run_fix_pass`.
 - AC12 — a pinned copy run with `WSL_DISTRO_NAME=fx` — exit 2 and the wrong-shell line. The exit scan is clean, and names
   the line without the new row.
@@ -40,7 +40,7 @@ Scratch and driver sat on one drive, through a clone of this tree holding the ch
   `expired`, `mail — none`, `renews: no` and a renewal on the question's commit; `grep -cF 'KIT_DIR=\"$HERE\"'` — 2.
 - AC17 — the copy with no policy kit posts — `72`, `ack`, one NOTE naming `flow.wait-ceiling`. Without memory-tree the
   slug is refused, and without runtime the door reads no binding.
-- AC18 — the legacy settle over the shipped driver — the claim unmoved. Over a driver that writes it, the claim reads
+- AC18 — the legacy `--settle` over the shipped driver — the claim unmoved. Over a driver that writes it, the claim reads
   `released` with the three facts, and stays with a `cross-session` refusal without them.
 - AC19 — `grep -c '|| exit 1'` over the seeder — 0. Two calls leave one `__pycache__/` line; with `git init` failing, exit
   1 and one line ending `could not be prepared`.
