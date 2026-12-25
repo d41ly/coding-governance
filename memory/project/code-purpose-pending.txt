@@ -3034,6 +3034,7 @@ tools/playbook/gov_tag.py::run_plant	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc3
 tools/playbook/gov_tag.py::run_plant.check_refused	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.check_step	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.derive_texts	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/playbook/gov_tag.py::run_plant.measure_build	none	1	2671fc073a23dafb69099d1cfd1bb6361d5f6796	seeded
 tools/playbook/gov_tag.py::run_plant.measure_full_sweep	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.measure_rows	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.measure_version	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
