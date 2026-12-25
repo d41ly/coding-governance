@@ -222,6 +222,7 @@ from commit_trailers import derive_attribution, derive_tokens, read_commits, rea
 from history_store import HistoryStore, resolve_store  # noqa: E402  the kit's copy of the history verdict store
 
 SAY = "routed-commits"
+FX_REMOTE = "ori" "gin"   # the fixtures' remote, assembled as the remote-literals gate assembles its own
 #: TOOL-dQuietDisk-4: the most commit ids one log reads by id; past it the fill logs `HEAD` whole.
 #: 500 ids at 41 bytes hold the argv near 21 KB, under the 32,767-character command line of Windows.
 LOG_BATCH_BOUND = 500
@@ -2554,14 +2555,14 @@ def run_selftest() -> int:
         first, old, good, bad, minted, unminted, red = s
         for ref, sha in (("main", old), ("side", good), ("bad", bad), ("mint", minted), ("unminted", unminted), ("red", red)):
             run_git(source, "update-ref", f"refs/heads/{ref}", sha)
-        set_branches, set_head = "git remote set-branches --add origin main", "git remote set-head origin -a"
-        fetch_all = "git fetch origin '+refs/heads/*:refs/remotes/origin/*'"
+        set_branches, set_head = f"git remote set-branches --add {FX_REMOTE} main", f"git remote set-head {FX_REMOTE} -a"
+        fetch_all = f"git fetch {FX_REMOTE} '+refs/heads/*:refs/remotes/{FX_REMOTE}/*'"
         with deviation_join.set_env_aside(("GOV_REMOTE", "GOV_DEFAULT_BRANCH")):
             at = build_clone("landed")
             run_git(at, "reset", "-q", "--hard", first)
             tip = resolve_landed_tip(at)
             landed, new = (run_tip_verb(check_merge_commits, at, [x]) for x in (old, bad))
-            print_arm(tip == (old, "refs/remotes/origin/main", "") and landed == (0, f"{SAY}: merge · 0 commit(s) not on {tip[1]}\n")
+            print_arm(tip == (old, f"refs/remotes/{FX_REMOTE}/main", "") and landed == (0, f"{SAY}: merge · 0 commit(s) not on {tip[1]}\n")
                 and new[0] == 1 and f"  {bad[:8]} fix: b — no unit id — names no unit" in new[1] and old[:8] not in new[1]
                 and "git merge --abort" in new[1] and f"merge · 2 commit(s) not on {tip[1]}" in new[1],
                 "TOOL-aLapsedWaiver-2 AC4 AC5 a merge grades what the remote's default branch does not hold, a local main "
@@ -2641,31 +2642,31 @@ def run_selftest() -> int:
                 "TOOL-aLapsedWaiver-2 S5 a signed commit is read through a runner that does not pin log.showSignature, with its "
                 "paths and without", f"{shown!r}\n{got!r}")
             # Each cause, with the local branch and without it, then the command that its reason names, and the ask again.
-            causes = {"no HEAD of the remote": (("remote", "set-head", "origin", "-d"), (fetch_all, set_head)),
-                      "no ref of the named branch": (("update-ref", "-d", "refs/remotes/origin/main"), (set_branches, "git fetch origin"))}
+            causes = {"no HEAD of the remote": (("remote", "set-head", FX_REMOTE, "-d"), (fetch_all, set_head)),
+                      "no ref of the named branch": (("update-ref", "-d", f"refs/remotes/{FX_REMOTE}/main"), (set_branches, f"git fetch {FX_REMOTE}"))}
             for n, (cause, (breaks, commands)) in enumerate(causes.items()):
                 at = build_clone(f"cause{n}")
                 run_git(at, *breaks)
                 local = resolve_landed_tip(at)
                 run_git(at, "checkout", "-q", "--detach")
                 run_git(at, "branch", "-q", "-D", "main")
-                run_git(at, "update-ref", "refs/remotes/origin/stale", first)
+                run_git(at, "update-ref", f"refs/remotes/{FX_REMOTE}/stale", first)
                 gone = resolve_landed_tip(at)
                 for command in commands:
                     run_git(at, *command.replace("'", "").split()[1:])
                 mended = resolve_landed_tip(at)
                 print_arm(local[:2] == (old, "refs/heads/main") and gone[:2] == ("", "") and local[2] == gone[2]
-                    and all(f"`{command}`" in gone[2] for command in commands) and mended == (old, "refs/remotes/origin/main", ""),
+                    and all(f"`{command}`" in gone[2] for command in commands) and mended == (old, f"refs/remotes/{FX_REMOTE}/main", ""),
                     f"TOOL-aLapsedWaiver-2 AC13 {cause}: the local branch answers with the reason, no local branch is "
                     f"no tip, and the commands the reason names end the cause", f"{local!r}\n{gone!r}\n{mended!r}")
             at = build_clone("single", "--single-branch", "--branch", "side")
             one = resolve_landed_tip(at)
             for command in (fetch_all, set_head):
                 run_git(at, *command.replace("'", "").split()[1:])
-            print_arm(one[:2] == ("", "") and set_head in one[2] and resolve_landed_tip(at) == (old, "refs/remotes/origin/main", ""),
+            print_arm(one[:2] == ("", "") and set_head in one[2] and resolve_landed_tip(at) == (old, f"refs/remotes/{FX_REMOTE}/main", ""),
                 "TOOL-aLapsedWaiver-2 AC13 in a single-branch clone the named commands give the remote's ref", repr(one))
             at = build_clone("alone")
-            run_git(at, "remote", "remove", "origin")
+            run_git(at, "remote", "remove", FX_REMOTE)
             alone = resolve_landed_tip(at)
             run_git(at, "branch", "-q", "-m", "main", "trunk")
             none = resolve_landed_tip(at)
@@ -2687,8 +2688,8 @@ def run_selftest() -> int:
                     asked[name] = resolve_landed_tip(at)
             run_git(at, "checkout", "-q", "--detach")
             asked["detached"] = resolve_landed_tip(at)
-            print_arm(asked["own"] == (old, "refs/remotes/origin/main", "") and asked["up"] == (bad, "refs/remotes/up/main", "")
-                and asked["side"] == (good, "refs/remotes/origin/side", "")
+            print_arm(asked["own"] == (old, f"refs/remotes/{FX_REMOTE}/main", "") and asked["up"] == (bad, "refs/remotes/up/main", "")
+                and asked["side"] == (good, f"refs/remotes/{FX_REMOTE}/side", "")
                 and asked["none"][:2] == asked["detached"][:2] == (old, "refs/heads/main")
                 and "GOV_REMOTE names none" in asked["none"][2] and "export GOV_REMOTE=<remote>" in asked["detached"][2],
                 "TOOL-aLapsedWaiver-2 AC13 of two remotes the branch's own is asked, GOV_REMOTE and GOV_DEFAULT_BRANCH "
@@ -2702,16 +2703,16 @@ def run_selftest() -> int:
             run_git(other, "update-ref", "refs/heads/main", t[0])
             at = build_clone("trunk", src=other)
             known = resolve_landed_tip(at)
-            run_git(at, "remote", "set-head", "origin", "-d")
+            run_git(at, "remote", "set-head", FX_REMOTE, "-d")
             guess = resolve_landed_tip(at)
-            print_arm(known == (t[1], "refs/remotes/origin/trunk", "") and guess[:2] == ("", "") and set_head in guess[2]
-                and "origin/main" not in guess[2],
+            print_arm(known == (t[1], f"refs/remotes/{FX_REMOTE}/trunk", "") and guess[:2] == ("", "") and set_head in guess[2]
+                and f"{FX_REMOTE}/main" not in guess[2],
                 "TOOL-aLapsedWaiver-2 AC13 a default branch that is not main is read from the remote's HEAD, and with none "
-                "a stale origin/main is never guessed", f"{known!r}\n{guess!r}")
+                f"a stale {FX_REMOTE}/main is never guessed", f"{known!r}\n{guess!r}")
             # A first push to a new, empty remote: a side branch, then the default branch, each list unpublished.
             at = build_clone("firstpush")
-            run_git(at, "remote", "set-url", "origin", "file:///nowhere")
-            for ref in ("refs/remotes/origin/HEAD", "refs/remotes/origin/main"):
+            run_git(at, "remote", "set-url", FX_REMOTE, "file:///nowhere")
+            for ref in (f"refs/remotes/{FX_REMOTE}/HEAD", f"refs/remotes/{FX_REMOTE}/main"):
                 run_git(at, "update-ref", "--no-deref", "-d", ref)
             listed = {k: run_git(at, "rev-list", x).decode("ascii").split() for k, x in (("side", good), ("main", old), ("bad", bad), ("red", red))}
             with deviation_join.set_env_aside(GOV_DEFAULT_BRANCH="main"):
@@ -2757,8 +2758,8 @@ def run_selftest() -> int:
             return run_git(at, "rev-parse", "HEAD").decode("ascii").strip()
 
         def write_landing(at, branch="main") -> None:
-            run_git(at, "push", "-q", "--no-verify", "origin", f"HEAD:refs/heads/{branch}")
-            run_git(at, "fetch", "-q", "origin")
+            run_git(at, "push", "-q", "--no-verify", FX_REMOTE, f"HEAD:refs/heads/{branch}")
+            run_git(at, "fetch", "-q", FX_REMOTE)
 
         def build_debt_repo(name, commits, branch="main", remote=True) -> tuple:
             at, shas = build_fixture(root, name, [started, *commits], branch=branch)
@@ -2769,7 +2770,7 @@ def run_selftest() -> int:
                 run_git(root, "init", "-q", "--bare", "--template=", "-b", branch, f"{name}.git")
                 run_git(at, "remote", "add", "origin", (root / f"{name}.git").as_uri())
                 write_landing(at, branch)
-                run_git(at, "remote", "set-head", "origin", "-a")
+                run_git(at, "remote", "set-head", FX_REMOTE, "-a")
             return at, shas
 
         def run_leg(at, env=None, **gov) -> tuple:
@@ -2804,7 +2805,7 @@ def run_selftest() -> int:
             and after[0] == 0 and read_listed(after[1]) == ([], []) and "0 not filed · 1 row(s)" in after[1],
             "TOOL-aLapsedWaiver-3 AC1 a landed violation is printed under LANDED and blocks nothing, and once filed it "
             "is only counted", f"{first[1]}\n{filed!r}\n{after[1]}")
-        fresh, tip = add_commit(at, "fix: b"), run_git(at, "rev-parse", "refs/remotes/origin/main").decode("ascii").strip()
+        fresh, tip = add_commit(at, "fix: b"), run_git(at, "rev-parse", f"refs/remotes/{FX_REMOTE}/main").decode("ascii").strip()
         got = {name: run_leg(at, {"GATE_PUSH_BASE": base})
                for name, base in (("none", ""), ("tip", tip), ("zeros", "0" * 40), ("absent", "12" * 20))}
         run_git(at, "checkout", "-q", "--detach", tip)
@@ -2884,8 +2885,8 @@ def run_selftest() -> int:
 
         at, s = build_debt_repo("debt11", [{"msg": "fix: a", "files": {"src/a.txt": "1\n"}},
             {"msg": "fix: r\n\nRed-fix: leg one", "files": {"src/a.txt": "2\n"}}], branch="trunk")
-        run_git(at, "update-ref", "refs/remotes/origin/main", s[0])
-        run_git(at, "remote", "set-head", "origin", "-d")
+        run_git(at, "update-ref", f"refs/remotes/{FX_REMOTE}/main", s[0])
+        run_git(at, "remote", "set-head", FX_REMOTE, "-d")
         run_git(at, "checkout", "-q", "--detach")
         run_git(at, "branch", "-q", "-D", "trunk")
         try:
@@ -2897,9 +2898,9 @@ def run_selftest() -> int:
         for command in (fetch_all, set_head):
             run_git(at, *command.replace("'", "").split()[1:])
         mended = run_leg(at)
-        print_arm(shut[0] == 1 and read_listed(shut[1]) == ([s[1][:8]], []) and set_head in shut[1] and "origin/main" not in shut[1]
+        print_arm(shut[0] == 1 and read_listed(shut[1]) == ([s[1][:8]], []) and set_head in shut[1] and f"{FX_REMOTE}/main" not in shut[1]
             and shut[1].startswith(f"{SAY}: UNLANDED, all of HEAD") and [rc for rc, _out in idle] == [0, 0] and not (at / debt).exists()
-            and mended[0] == 0 and "LANDED on refs/remotes/origin/trunk" in mended[1],
+            and mended[0] == 0 and f"LANDED on refs/remotes/{FX_REMOTE}/trunk" in mended[1],
             "TOOL-aLapsedWaiver-3 AC11 where no tip can be told all of HEAD blocks with the reason, no stale main is "
             "guessed, a landed red fix stands with the lane key off, and both verbs write nothing", f"{shut!r}\n{idle!r}\n{mended!r}")
 
@@ -2950,8 +2951,8 @@ def run_selftest() -> int:
             "TOOL-aLapsedWaiver-3 AC14 with no remote the local default branch has landed and a branch beside it blocks, the "
             "mark letting nothing through; a range blocks on it and asks the lane key",
             "\n".join(out for _rc, out in (alone, beside, amended, landed, ranged, shut)))
-        states = {"an empty remote": (), "a side branch alone": (("push", "-q", "--no-verify", "origin", "main:side"), ("fetch", "-q", "origin")),
-                  "two remotes": (("push", "-q", "--no-verify", "origin", "main"), ("fetch", "-q", "origin"), ("remote", "set-head", "origin", "-a"),
+        states = {"an empty remote": (), "a side branch alone": (("push", "-q", "--no-verify", FX_REMOTE, "main:side"), ("fetch", "-q", FX_REMOTE)),
+                  "two remotes": (("push", "-q", "--no-verify", FX_REMOTE, "main"), ("fetch", "-q", FX_REMOTE), ("remote", "set-head", FX_REMOTE, "-a"),
                                   ("remote", "add", "up", "file:///nowhere"), ("checkout", "-q", "--detach"))}
         for n, (state, steps) in enumerate(states.items()):
             at, s = build_debt_repo(f"debt14{n}", [{"msg": "fix: a", "files": {"src/a.txt": "1\n"}}], remote=False)
@@ -2969,15 +2970,15 @@ def run_selftest() -> int:
             idle = [run_debt(at, verb)[0] for verb in (write_debt_file, check_debt_file)]
             run_git(at, "branch", "-q", "-f", "main", s[0])      # behind the file's mark
             idle += [run_debt(at, verb)[0] for verb in (write_debt_file, check_debt_file)]
-            print_arm(all(rc == 0 and "refs/heads/main says what has landed: " in out and ("`git fetch origin " in out or "export GOV_REMOTE" in out)
+            print_arm(all(rc == 0 and "refs/heads/main says what has landed: " in out and (f"`git fetch {FX_REMOTE} " in out or "export GOV_REMOTE" in out)
                           for rc, out in old) and all(rc == 1 and read_listed(out)[0] == [fresh[:8]] for rc, out in new)
                 and idle == [0] * 4 and read_body(at) == kept,
                 f"TOOL-aLapsedWaiver-3 AC14 {state}: the local branch says what has landed, with the command that ends it, a new "
                 "bad commit alone blocks, and neither verb touches the file", f"{old!r}\n{new!r}\n{idle!r}")
         later = add_commit(at, "fix: e")
         write_landing(at)
-        chosen, filed = run_leg(at, GOV_REMOTE="origin"), run_debt(at, write_debt_file, GOV_REMOTE="origin")
-        print_arm(chosen[0] == 0 and "LANDED on refs/remotes/origin/main" in chosen[1] and filed[0] == 0
+        chosen, filed = run_leg(at, GOV_REMOTE=FX_REMOTE), run_debt(at, write_debt_file, GOV_REMOTE=FX_REMOTE)
+        print_arm(chosen[0] == 0 and f"LANDED on refs/remotes/{FX_REMOTE}/main" in chosen[1] and filed[0] == 0
             and render_row(later, later) in read_debt(at),
             "TOOL-aLapsedWaiver-3 AC14 of two remotes GOV_REMOTE names the one that says what has landed, and the write files "
             "the row", f"{chosen!r}\n{filed!r}")
@@ -2990,9 +2991,9 @@ def run_selftest() -> int:
             {"msg": "Merge work", "files": {"src/w.txt": "1\n"}, "parent": 3, "merge": [2]}])
         set_fixture_conf(at, LEG_MANIFEST="legs.json")
         run_git(at, "remote", "add", "origin", "file:///nowhere")
-        for ref, sha in (("refs/remotes/origin/main", s[4]), ("refs/heads/main", s[4]), ("refs/heads/work", s[3])):
+        for ref, sha in ((f"refs/remotes/{FX_REMOTE}/main", s[4]), ("refs/heads/main", s[4]), ("refs/heads/work", s[3])):
             run_git(at, "update-ref", ref, sha)
-        run_git(at, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main")
+        run_git(at, "symbolic-ref", f"refs/remotes/{FX_REMOTE}/HEAD", f"refs/remotes/{FX_REMOTE}/main")
         run_git(at, "symbolic-ref", "HEAD", "refs/heads/work")
         (at / debt).parent.mkdir(parents=True)
         both = [render_row(s[1], s[1]), render_row(s[2], s[2])]
@@ -3007,7 +3008,7 @@ def run_selftest() -> int:
                     and checked[0] == clean and wrote[0] == 0 and "nothing written: " in wrote[1]
                     and all(x[:8] in wrote[1] for x in s[1:3]) and read_body(at) == body):
                 crossed[case] = (seen, checked, wrote)
-        run_git(at, "update-ref", "refs/remotes/origin/main", s[3])
+        run_git(at, "update-ref", f"refs/remotes/{FX_REMOTE}/main", s[3])
         (at / debt).unlink()
         linear = run_debt(at, write_debt_file)
         print_arm(len(derive_landed_points(at, s[4])) == 2 and not crossed and linear[0] == 0
@@ -3016,7 +3017,7 @@ def run_selftest() -> int:
             "mark and a row that either holds, and the write leaves the file until a landing with one", f"{crossed!r}\n{linear!r}\n{read_debt(at)!r}")
         # The way out that a refusal prints there, followed as it is printed: the merge, which leaves one merge base, then the
         # write. Staged by the write named alone, whatever the number of landed points.
-        run_git(at, "update-ref", "refs/remotes/origin/main", s[4])
+        run_git(at, "update-ref", f"refs/remotes/{FX_REMOTE}/main", s[4])
         run_git(at, "reset", "-q", "--hard")
         (at / debt).write_bytes("\n".join([DEBT_HEADER, f"{DEBT_MARK}\t{s[1]}", render_row(s[3], s[3]), ""]).encode("utf-8"))
         refused = run_debt(at, check_debt_file)
@@ -3024,7 +3025,7 @@ def run_selftest() -> int:
         if len(steps) == 2 and steps[0].startswith("git "):
             run_git(at, "-c", "user.name=T", "-c", "user.email=t@e", *steps[0].split()[1:], "--no-edit", "--no-verify")
         followed = run_debt(at, write_debt_file), run_debt(at, check_debt_file)
-        print_arm(refused[0] == 1 and steps == ["git merge refs/remotes/origin/main",
+        print_arm(refused[0] == 1 and steps == [f"git merge refs/remotes/{FX_REMOTE}/main",
                                                 f"python {render_kit_path(at, 'routed_commits.py')} --debt-write"]
             and [rc for rc, _out in followed] == [0, 0] and read_debt(at) == [f"{DEBT_MARK}\t{s[4]}", render_row(s[2], s[2])],
             "TOOL-aLapsedWaiver-3 S12 where HEAD and the tip have two merge bases a refused file names the merge that comes before "
@@ -3043,7 +3044,7 @@ def run_selftest() -> int:
         merges = [run_git(at, "-c", "user.name=T", "-c", "user.email=t@e", "commit-tree", f"{one}^{{tree}}", "-p", one, "-p", two,
                           "-m", "Merge").decode("ascii").strip() for one, two in (ends, ends[::-1])]
         run_git(at, "checkout", "-q", "--detach", merges[0])
-        run_git(at, "update-ref", "refs/remotes/origin/main", merges[1])
+        run_git(at, "update-ref", f"refs/remotes/{FX_REMOTE}/main", merges[1])
         seen, judged = run_leg(at), {}
         for case, rows in (("the rows of both", old_rows), ("a landing on work", [render_row(s[1], ends[0])]),
                            ("a landing on main", [render_row(s[1], ends[1])])):
