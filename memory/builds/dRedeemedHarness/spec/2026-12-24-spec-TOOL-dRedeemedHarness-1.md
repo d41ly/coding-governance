@@ -13,6 +13,7 @@
 | [2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-4.md](../build/2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-4.md) | deviation | — |
 | [2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-5.md](../build/2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-5.md) | deviation | — |
 | [2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-6.md](../build/2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-6.md) | deviation | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-1-agent-ledger.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-1-agent-ledger.md) | log | TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 | [2026-12-25-build-TOOL-dRedeemedHarness-1-widen-11.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-1-widen-11.md) | widen | — |
 | [2026-12-23-prompt-TOOL-dRedeemedHarness-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dRedeemedHarness-1-brief.md) | research | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |

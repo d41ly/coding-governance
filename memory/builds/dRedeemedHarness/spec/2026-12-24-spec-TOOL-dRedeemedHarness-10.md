@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-25-build-TOOL-dRedeemedHarness-1-agent-ledger.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-1-agent-ledger.md) | log | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-11 |
 | [2026-12-25-build-TOOL-dRedeemedHarness-10-acceptance-ledger.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-10-acceptance-ledger.md) | journal | — |
 | [2026-12-25-build-TOOL-dRedeemedHarness-10-deviation-25.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-10-deviation-25.md) | deviation | — |
 | [2026-12-25-build-TOOL-dRedeemedHarness-10-widen-7.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-10-widen-7.md) | widen | — |
