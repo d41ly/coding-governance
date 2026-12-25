@@ -48,7 +48,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 6 unit(s) · node a · opened 2026-12-23 · streams tooling
+**Build status:** CLOSED · 6 unit(s) · node a · opened 2026-12-23 · streams tooling
 ids TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4 TOOL-aSingleRefusal-5 TOOL-aSingleRefusal-6 TOOL-aSingleRefusal-7
 
 <!-- gen:build-units -->
@@ -59,10 +59,10 @@ ids TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSing
 | [TOOL-aSingleRefusal-3 — the build index is graded and rendered from the index git hands the hook](spec/2026-12-24-spec-TOOL-aSingleRefusal-3.md) | 3 | 2 | CLOSED | rev-2 | 2026-12-24 |
 | [TOOL-aSingleRefusal-4 — a crashed limits check is not read as a breach, and each rule of the two hooks has an arm that can fail](spec/2026-12-24-spec-TOOL-aSingleRefusal-4.md) | 4 | 2 | CLOSED | rev-3 | 2026-12-24 |
 | [TOOL-aSingleRefusal-5 — a render never writes into a foreign index, and a limits check that crashes refuses the push](spec/2026-12-24-spec-TOOL-aSingleRefusal-5.md) | 5 | 2 | CLOSED | rev-2 | 2026-12-24 |
-| [TOOL-aSingleRefusal-7 — the refresh of the shared hooks never changes a hook that is running](spec/2026-12-25-spec-TOOL-aSingleRefusal-7.md) | 6 | 1 | INPROGRESS | rev-1 | 2026-12-25 |
+| [TOOL-aSingleRefusal-7 — the refresh of the shared hooks never changes a hook that is running](spec/2026-12-25-spec-TOOL-aSingleRefusal-7.md) | 6 | 1 | CLOSED | rev-2 | 2026-12-25 |
 <!-- /gen:build-units -->
 
-Records: 38 bound to this build, across 4 record folder(s).
+Records: 42 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -95,8 +95,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-aSingleRefusal-5-2-builder.md`, `2026-12-24-prompt-TOOL-aSingleRefusal-5-1-prompt-writer.md` and 13 more under prompts/ |
-| reviews | `2026-12-24-review-TOOL-aSingleRefusal-5-closing-diff-round3.md` (CLEAN WITH FIXES), `2026-12-24-review-TOOL-aSingleRefusal-3-closing-diff-round2.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
+| briefs | `2026-12-25-prompt-TOOL-aSingleRefusal-7-3-builder.md`, `2026-12-25-prompt-TOOL-aSingleRefusal-7-2-prompt-writer.md` and 16 more under prompts/ |
+| reviews | `2026-12-25-review-TOOL-aSingleRefusal-7-closing-diff-round4.md` (CLEAN WITH FIXES), `2026-12-24-review-TOOL-aSingleRefusal-5-closing-diff-round3.md` (CLEAN WITH FIXES) and 2 more under reviews/ |
 | deviation | `2026-12-25-build-TOOL-aSingleRefusal-7-deviation-3.md`, `2026-12-24-build-TOOL-aSingleRefusal-5-deviation-2.md` and 7 more under build/ |
 | widen | `2026-12-25-build-TOOL-aSingleRefusal-7-widen-7.md`, `2026-12-25-build-TOOL-aSingleRefusal-7-widen-6.md` and 5 more under build/ |
 | research | `2026-12-23-build-TOOL-aSingleRefusal-1-research-concept-tests.md`, `2026-12-23-build-TOOL-aSingleRefusal-1-concept-tests-instruments.md` |

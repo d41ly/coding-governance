@@ -1,14 +1,20 @@
 # TOOL-aSingleRefusal-7 — the refresh of the shared hooks never changes a hook that is running
 
-**Status:** INPROGRESS · rev-1 · 2026-12-25 · node a · Tier-1 · base 0561beeb · streams tooling · order 6
+**Status:** CLOSED · rev-2 · 2026-12-25 · node a · Tier-1 · base 0561beeb · streams tooling · order 6
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-aSingleRefusal-1-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-aSingleRefusal-1-1-acceptance-ledger.md) | log | TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4 TOOL-aSingleRefusal-5 |
+| [2026-12-24-build-TOOL-aSingleRefusal-1-agent-ledger.md](../build/2026-12-24-build-TOOL-aSingleRefusal-1-agent-ledger.md) | log | TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4 TOOL-aSingleRefusal-5 |
 | [2026-12-25-build-TOOL-aSingleRefusal-7-deviation-3.md](../build/2026-12-25-build-TOOL-aSingleRefusal-7-deviation-3.md) | deviation | — |
 | [2026-12-25-build-TOOL-aSingleRefusal-7-widen-6.md](../build/2026-12-25-build-TOOL-aSingleRefusal-7-widen-6.md) | widen | — |
 | [2026-12-25-build-TOOL-aSingleRefusal-7-widen-7.md](../build/2026-12-25-build-TOOL-aSingleRefusal-7-widen-7.md) | widen | — |
+| [2026-12-25-prompt-TOOL-aSingleRefusal-7-1-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aSingleRefusal-7-1-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aSingleRefusal-7-2-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aSingleRefusal-7-2-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aSingleRefusal-7-3-builder.md](../prompts/2026-12-25-prompt-TOOL-aSingleRefusal-7-3-builder.md) | log | — |
+| [2026-12-25-review-TOOL-aSingleRefusal-7-closing-diff-round4.md](../reviews/2026-12-25-review-TOOL-aSingleRefusal-7-closing-diff-round4.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 
@@ -60,8 +66,9 @@ Today each hook is written by `git cat-file blob` straight into the file the hoo
   that is not executable.
 - The comment above the loop, on `ls-tree` and `cat-file`, stays.
 
-Two limits are left. A move that fails halfway leaves some hooks new and some old, each of them whole, and the next refresh
-mends it. A refresh that is killed can leave its folder behind, which nothing reads.
+Three limits are left. A move that fails halfway leaves some hooks new and some old, each of them whole, and the next refresh
+mends it. A refresh that is killed can leave its folder behind, which nothing reads. The
+branch for a default ref that tracks no hook has no arm. It is as it was before this unit, but for taking the folder away.
 
 A prototype ran on 2026-12-25 on Windows, in a scratch repository. Both arms below passed with it and failed with the present
 function. A script overwritten in place while it slept ended with 0 and ran lines of the new file. The same script moved over
@@ -75,18 +82,24 @@ ended with its own exit, 7, and ran none.
 - `memory/project/shell-role.txt`
 
 `memory/project/shell-role.txt` takes the grown rows of the two shell files through `ratchet.py widen`, and the commit carries
-the widen record. No file here is on the kickoff manifest's watch line.
+the widen record. It also carries the deviation record that section 8 names, and the index files the generator renders over
+the two records. No file here is on the kickoff manifest's watch line.
 
 ## 5. Acceptance criteria
 
 - **AC1** — When a hard link is taken to the copy's `pre-commit`, the default branch changes that hook, and
   `check-wiring.sh --fix` runs in the fixture's primary tree, the link still holds the old bytes. The copy holds the default
-  branch's, is executable, and has no folder beside it that opens with its name and a dot.
+  branch's, is executable, and has no folder beside it that opens with its name and a dot. On Windows
+  the test for executable shows nothing, because bash calls any file with a shebang executable. There only the refused `chmod`
+  of AC2 shows a lost mode.
   Red when: a hook is written in place.
 - **AC2** — When the default branch changes `pre-commit` and adds `.githooks/zz-last`, and the loose object of that last blob
   is taken out of the fixture, `check-wiring.sh --fix` prints `the trusted copy was NOT refreshed` with `cannot write`.
   `diff -r` against a copy made before finds no difference, and no folder is left beside it.
-  Red when: a hook reaches the copy before the last one is read, or the new folder stays.
+  With the object back, and a stub first on `PATH` that exits 1 in place of `chmod` and then of `mv`, the note prints
+  `cannot write` for the first and `cannot move` for the second. The copy is again unchanged, with no folder left.
+  Red when: a hook reaches the copy before the last one is read, a refused `chmod` or a refused `mv` passes for a refresh, or
+  the new folder stays.
 - **AC3** — When `grep -n "replaces each hook whole" help/runtime.md` runs, it prints one line, in the paragraph on the
   trusted copy. That paragraph says that a running push or commit finishes with the hook it started with.
   Red when: the page still leaves a reader to guess what a refresh does to a running hook.
@@ -100,7 +113,7 @@ selftest and recall floor arms. The straggler-guard arms and the transition-audi
 
 `memory hygiene` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `docs` · `check-wiring self-test` · `govkit selftest` · `straggler-guard arms` · `transition-audit arms` · `recall floor` · `recall floor arms`
 
-New arm: tools/check-wiring.test.sh · covers AC1 AC2 · in the DW10 AC13 block, after its first `--fix`: the hard link across a refresh, and the blob that cannot be read, last in name order and written back afterwards by `git hash-object -w`; staged by the present function put back · none
+New arm: tools/check-wiring.test.sh · covers AC1 AC2 · in the DW10 AC13 block, after its first `--fix`: the hard link across a refresh, and the blob that cannot be read, last in name order and written back afterwards by `git hash-object -w`, then a refused `chmod` and a refused `mv`, each by a stub first on `PATH`; staged by the present function put back, and by the test of each of the two commands cut · none
 
 ## 7. Open questions
 
@@ -109,3 +122,6 @@ none
 ## 8. Revision log
 
 - rev-1 · 2026-12-25 · initial draft, on the owner's request of that day.
+- rev-2 · 2026-12-25 · §4 · AC1 · AC2 · §6 · fold: the records the commit also carries, per
+  `2026-12-25-build-TOOL-aSingleRefusal-7-deviation-3`, and the arms and limits that
+  `2026-12-25-review-TOOL-aSingleRefusal-7-closing-diff-round4` added; no design change.
