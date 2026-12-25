@@ -184,7 +184,6 @@ Cite ids, never line numbers.
 | [TOOL-aLighterUnit-6](../builds/aLighterUnit/BACKLOG.md) | OPEN | MED | — | 2026-12-24 | AN ATTENDED BUILD STOPS ON A DEFERRED UNIT, OR HANDS IT OUT. The build… |
 | [TOOL-aLighterUnit-7](../builds/aLighterUnit/BACKLOG.md) | OPEN | MED | — | 2026-12-24 | SEVEN ITEMS OF THE SECOND DIFF REVIEW WAIT FOR AFTER THE PUSH: M1, a… |
 | [TOOL-aLoweredFloor-11](../builds/aLoweredFloor/BACKLOG.md) | OPEN | MED | — | 2026-12-03 | Decide which further git forms the path-set trace admits as proof, then… |
-| [TOOL-aMeasuredDrag-13](../builds/aMeasuredDrag/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dRedeemedHarness-3 | 2026-11-15 | held red: suite unattended kit gate red at 846d51d3 on the daily held… |
 | [TOOL-aMeasuredDrag-14](../builds/aMeasuredDrag/BACKLOG.md) | DEFERRED | MED | TOOL-aMeasuredDrag-2 | 2026-11-15 | the stop-guard spawns the driver's --liveness on every Stop of a bound… |
 | [TOOL-aMendedFleet-95](../builds/aMendedFleet/BACKLOG.md) | OPEN | LOW | — | 2026-10-04 | WIRE-INTO-PROJECT.md tells an adopter that the charter's node registry… |
 | [TOOL-aMendedFleet-96](../builds/aMendedFleet/BACKLOG.md) | OPEN | LOW | — | 2026-10-05 | tools/drift-audit/drift_report.py keeps its own _read_defs_at_sha, a… |
@@ -760,6 +759,13 @@ Cite ids, never line numbers.
 | [TOOL-dReboundCard-8](../builds/dReboundCard/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | tools/memory-tree/check-memory-hygiene.sh check 23, the… |
 | [TOOL-dReboundCard-9](../builds/dReboundCard/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | push-main.sh --prepare's regeneration stages the whole tree, so a card… |
 | [TOOL-dReboundCard-10](../builds/dReboundCard/BACKLOG.md) | OPEN | MED | — | 2026-12-19 | the close's flake release, write_ask_closing in the unattended driver,… |
+| [TOOL-dRedeemedHarness-12](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | HIGH | — | 2026-12-25 | on MSYS a read of the change feed's last-fetch stamp during the… |
+| [TOOL-dRedeemedHarness-13](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | MED | — | 2026-12-25 | --restart-prompt on a record that is not HELD prints its refusal and… |
+| [TOOL-dRedeemedHarness-14](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | MED | — | 2026-12-25 | a --close whose repository and kit sit on two drives stops at check… |
+| [TOOL-dRedeemedHarness-15](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | MED | — | 2026-12-25 | the supersession arm of check 24, and two carry-forward tests of the… |
+| [TOOL-dRedeemedHarness-16](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | MED | — | 2026-12-25 | the runner of the tier2-review suite strips the input print of a spawn… |
+| [TOOL-dRedeemedHarness-17](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | MED | — | 2026-12-25 | the commit-msg hook calls load_python in its refusal exit before the… |
+| [TOOL-dRedeemedHarness-18](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | LOW | — | 2026-12-25 | the long-block ledger disagrees with the tree on many keys of the… |
 | [TOOL-dRemeasuredRender-2](../builds/dRemeasuredRender/BACKLOG.md) | OPEN | LOW | — | 2026-10-11 | the location-probe scanner does not see a probe whose cd <dir> carries… |
 | [TOOL-dRetiredFork-22](../builds/dRetiredFork/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-02 | THE BUILD HARNESS'S AUDIT STAGE CANNOT EVER COMPLETE, so BUILD is… |
 | [TOOL-dRetiredFork-23](../builds/dRetiredFork/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-03 | THE GIT-ENV LEAK LIST NOW EXISTS IN THREE COPIES AND NOTHING COMPARES… |

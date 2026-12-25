@@ -5296,6 +5296,7 @@ tools/unattended/lib-unattended.sh::check_feed	none	1	2a8455a8a737cd33be6609fe77
 tools/unattended/lib-unattended.sh::check_gate_wall	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/lib-unattended.sh::check_held_overlap	none	1	d50cf7459399c50ea932f80b35ba1b771edaa6f6	seeded
 tools/unattended/lib-unattended.sh::check_path_held	none	1	e4c95185f8e77df3e79cd2e969f3bee47d9da190	seeded
+tools/unattended/lib-unattended.sh::check_stop_path	none	1	54e521225ac750bbf148ebec4b46a4fc4861f54a	seeded
 tools/unattended/lib-unattended.sh::check_work_landed	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/lib-unattended.sh::check_work_landed_fact	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/lib-unattended.sh::derive_feed_events	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded

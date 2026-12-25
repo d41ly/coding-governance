@@ -122,14 +122,14 @@ tools/unattended/adopt-unattended.test.sh	469	f4840bca37d39819a63ec41e4bdf9e15e9
 tools/unattended/check-arms-groups.sh	137	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/unattended/check-arms-groups.test.sh	108	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/unattended/check-brief-recorded.sh	593	ae3ba28ea51052e9e1bd07e5bf00619bd68071a2	widened:2026-12-03-build-TOOL-aMendedHold-25-widen-4
-tools/unattended/check-brief-recorded.test.sh	759	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
+tools/unattended/check-brief-recorded.test.sh	764	54e521225ac750bbf148ebec4b46a4fc4861f54a	widened:2026-12-25-build-TOOL-dRedeemedHarness-1-widen-11
 tools/unattended/check-pass-order.sh	639	ae3ba28ea51052e9e1bd07e5bf00619bd68071a2	widened:2026-12-03-build-TOOL-aMendedHold-25-widen-4
-tools/unattended/check-pass-order.test.sh	833	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-aIndexedAnchor-2-widen-1
+tools/unattended/check-pass-order.test.sh	838	54e521225ac750bbf148ebec4b46a4fc4861f54a	widened:2026-12-25-build-TOOL-dRedeemedHarness-1-widen-11
 tools/unattended/check-playbook.sh	332	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/unattended/check-playbook.test.sh	553	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/unattended/check-unattended.sh	3874	da96a93f027544c6b3cba7048326cd0478444b42	widened:2026-12-23-build-TOOL-aCountedHours-38-widen-17
 tools/unattended/check-unattended.test.sh	4736	0d0e1e5b89bbc10124408fd4484a76e9b07973f4	widened:2026-12-25-build-TOOL-dRedeemedHarness-3-widen-10
-tools/unattended/cross-component.test.sh	190	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
+tools/unattended/cross-component.test.sh	189	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/runtime/gate-guard.test.sh	826	b264004e43504305095783cd1b412bc84568d9d7	widened:2026-12-21-build-TOOL-dWellOiledMachine-1-widen-110
 tools/unattended/lib-unattended.sh	1866	0d0e1e5b89bbc10124408fd4484a76e9b07973f4	widened:2026-12-25-build-TOOL-dRedeemedHarness-3-widen-10
 tools/unattended/pass-tree.sh	278	48604304245642b49686dedcbfddd46672777889	widened:2026-12-23-build-TOOL-aCountedHours-38-widen-14
