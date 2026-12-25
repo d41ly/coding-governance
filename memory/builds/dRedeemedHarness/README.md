@@ -120,6 +120,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | deviation | `2026-12-25-build-TOOL-dRedeemedHarness-9-deviation-24.md`, `2026-12-25-build-TOOL-dRedeemedHarness-9-deviation-23.md` and 30 more under build/ |
 | widen | `2026-12-25-build-TOOL-dRedeemedHarness-9-widen-6.md`, `2026-12-25-build-TOOL-dRedeemedHarness-8-widen-5.md` and 9 more under build/ |
 | logs | `2026-12-25-build-TOOL-dRedeemedHarness-9-acceptance-ledger.md`, `2026-12-25-build-TOOL-dRedeemedHarness-8-acceptance-ledger.md` and 9 more under build/ |
-| open asks | `BACKLOG.md`, 7 open |
+| open asks | `BACKLOG.md`, 6 open |
 | card ref | `refs/gov/builds/dRedeemedHarness/card` |
 <!-- /gen:build-routes -->

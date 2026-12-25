@@ -751,8 +751,7 @@ Cite ids, never line numbers.
 | [TOOL-dRedeemedHarness-13](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | MED | — | 2026-12-25 | --restart-prompt on a record that is not HELD prints its refusal and… |
 | [TOOL-dRedeemedHarness-14](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | MED | — | 2026-12-25 | a --close whose repository and kit sit on two drives stops at check… |
 | [TOOL-dRedeemedHarness-15](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | MED | — | 2026-12-25 | the supersession arm of check 24, and two carry-forward tests of the… |
-| [TOOL-dRedeemedHarness-16](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | MED | — | 2026-12-25 | the runner of the tier2-review suite strips the input print of a spawn… |
-| [TOOL-dRedeemedHarness-17](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | MED | — | 2026-12-25 | the commit-msg hook calls load_python in its refusal exit before the… |
+| [TOOL-dRedeemedHarness-16](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | MED | — | 2026-12-25 | the runner of the tier2-review suite strips a spawn label's input print… |
 | [TOOL-dRedeemedHarness-18](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | LOW | — | 2026-12-25 | the long-block ledger disagrees with the tree on many keys of the… |
 | [TOOL-dRemeasuredRender-2](../builds/dRemeasuredRender/BACKLOG.md) | OPEN | LOW | — | 2026-10-11 | the location-probe scanner does not see a probe whose cd <dir> carries… |
 | [TOOL-dRetiredFork-22](../builds/dRetiredFork/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-02 | THE BUILD HARNESS'S AUDIT STAGE CANNOT EVER COMPLETE, so BUILD is… |
