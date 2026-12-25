@@ -445,8 +445,8 @@ splice()   { awk -v o="$2" -v c="$3" -v pf="$4" '
 read_argv_flags() {
   local _raf
   _raf=$(region "$1" '# gov:argv-begin' '# gov:argv-end' 2>/dev/null) || return 0
-  printf '%s\n' "$_raf" | grep -vE '^[[:space:]]*#' | sed -E 's/(^|[^A-Za-z0-9_])GIT[[:space:]][^;|&]*/\1/g' \
-    | grep -oE -- '--[a-z][a-z0-9-]*' | sort -u
+  printf '%s\n' "$_raf" | awk '/^[[:space:]]*#/ { next } { gsub(/(^|[^A-Za-z0-9_])GIT[[:space:]][^;|&]*/, " ")
+      while (match($0, /--[a-z][a-z0-9-]*/)) { print substr($0, RSTART, RLENGTH); $0 = substr($0, RSTART + RLENGTH) } }' | sort -u
   return 0
 }
 
@@ -4343,8 +4343,8 @@ if [ -f "$proto" ]; then
   # Read from the table under the `Item`, `Checked by`, `Asserts` head and no other: the protocol's
   # table of withheld classes has rows of the same shape, and its five classes read as items. A
   # reworded head leaves the block empty, which the refusal below names.
-  pdod=$(tr -d '\r' < "$proto" | awk '/^\| Item \| Checked by \| Asserts \|$/ { f = 1; next } f && !/^\|/ { exit } f' \
-    | sed -n 's/^| `\([a-z][a-z-]*\)` |.*/\1/p' | sort -u)
+  pdod=$(awk '{ sub(/\r$/, "") } /^\| Item \| Checked by \| Asserts \|$/ { f = 1; next } f && !/^\|/ { exit }
+    f && match($0, /^\| `[a-z][a-z-]*` \|/) { print substr($0, 4, RLENGTH - 6) }' "$proto" | sort -u)
   if [ -z "$pdod" ]; then
     fail 16 "the protocol's Definition-of-Done table yields no item row, so the DoD join would compare the driver's set against nothing and pass by finding nothing"
   else
