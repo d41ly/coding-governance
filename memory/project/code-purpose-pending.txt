@@ -1,5 +1,7 @@
 # ledger · code-purpose-pending · key key definition,reason · direction declared-set · drain none
+.githooks/pre-commit.test.sh::check_reason_line	none	1	e71493d07501e41ee27a8a26e1721a2dcf51de36	seeded
 .githooks/pre-commit.test.sh::ck	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+.githooks/pre-commit.test.sh::run_form_commit	none	1	e71493d07501e41ee27a8a26e1721a2dcf51de36	seeded
 .githooks/pre-commit.test.sh::run_prefix_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre-commit.test.sh::run_render_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre-push.runlog.test.sh::add_seen	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -603,10 +605,7 @@ memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-packet.py::r
 memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-packet.py::read_head_blob	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-packet.py::resolve_instrument	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-packet.py::run_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-packet.py::run_fixture.read_forbidden_answer	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-packet.py::run_git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-packet.py::scan_packets	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-packet.py::write_packet	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-schedule.py::chain	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-schedule.py::float_of.visit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-schedule.py::git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1799,6 +1798,7 @@ tools/hooks/scratch-guard.test.sh::run_grant_tool	none	1	a052fc6b1c3de8f630a8aa8
 tools/hooks/scratch-guard.test.sh::run_table_bash	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/hooks/scratch-guard.test.sh::write_card_store	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/hooks/scratch-guard.test.sh::write_conf	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/hooks/scratch-guard.test.sh::write_sw7_pointer	none	1	d00e7eaf1a0b1da74564f4d9f0c40bb89844153e	seeded
 tools/hooks/scratch-guard.test.sh::write_sw7_transcript	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lexicon/adopt-lexicon.sh::check_skill	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lexicon/adopt-lexicon.sh::read_conf_scalar	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3275,7 +3275,6 @@ tools/playbook/writing_practice.py::derive_facts_path	none	1	a052fc6b1c3de8f630a
 tools/playbook/writing_practice.py::derive_text_lines	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/writing_practice.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/writing_practice.py::read_doors	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/playbook/writing_practice.py::read_fact_rows	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/writing_practice.py::remove_tree.set_writable	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/writing_practice.py::run_arm	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/writing_practice.py::run_check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3321,6 +3320,8 @@ tools/policy/check_policy.py::run_guard_run_policy.write_record	none	1	a052fc6b1
 tools/policy/check_policy.py::run_guard_run_policy.write_staged	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/policy/check_policy.py::run_limit_case.check_case	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/policy/check_policy.py::run_lists_population.run_lists	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/policy/check_policy.py::run_mirror_landed.check_fresh	none	1	dfb008621a890ef0a0f3f5e4fbad9d90622e1d5e	seeded
+tools/policy/check_policy.py::run_mirror_landed.check_reader	none	1	dfb008621a890ef0a0f3f5e4fbad9d90622e1d5e	seeded
 tools/policy/check_policy.py::run_on_invalid_classes.build_fallback	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/policy/check_policy.py::run_preset_every_key.read_outcome	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/policy/check_policy.py::run_presets_core_only.derive_load_check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3518,6 +3519,7 @@ tools/process-monitor/selftest.py::test_prefix_is_separator_anchored	none	1	a052
 tools/process-monitor/selftest.py::test_rate_boundary_and_unknown	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/process-monitor/selftest.py::test_read_roots_is_last_wins	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/process-monitor/selftest.py::test_recycled_parent_edge_is_dropped_and_counted	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/process-monitor/selftest.py::test_residue_needs_every_condition.derive_fault	none	1	3f7ae5a3c230b4c5d402b3af2b22988c72830a09	seeded
 tools/process-monitor/selftest.py::test_root_that_claims_everything_refuses	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/process-monitor/selftest.py::test_row_contract_is_complete	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/process-monitor/selftest.py::test_scope_over_the_frozen_corpus_is_exact	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3544,6 +3546,7 @@ tools/process-monitor/tether.py::WindowsPin.run_terminate	none	1	a052fc6b1c3de8f
 tools/process-monitor/tether.py::build_readers.read_verdicts	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/process-monitor/tether.py::check_git_image	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/process-monitor/tether.py::cmd_register	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/process-monitor/tether.py::cmd_residue	none	1	3f7ae5a3c230b4c5d402b3af2b22988c72830a09	seeded
 tools/process-monitor/tether.py::cmd_status	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/process-monitor/tether.py::cmd_sweep	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/process-monitor/tether.py::cmd_watch	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3651,13 +3654,21 @@ tools/roles/handoff.py::read_git_stdout	none	1	a052fc6b1c3de8f630a8aa83d1662f22b
 tools/roles/handoff.py::read_order_problems.render_absent	none	1	48052e761ec434dd579b82591bee8f823538321f	seeded
 tools/roles/handoff.py::render_order_instructions.render_absent	none	1	f64c917c92b6e85b0557e5239b0f430d7fb17d87	seeded
 tools/roles/handoff.py::render_shape_line.render_field	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/roles/handoff.py::render_spec_drift.check_own_subject	none	1	1fd9b201bc746eaa44ee2550cbf2d0b3b5e11e6f	seeded
+tools/roles/handoff.py::render_spec_drift.read_drift_log	none	1	1fd9b201bc746eaa44ee2550cbf2d0b3b5e11e6f	seeded
+tools/roles/handoff.py::render_spec_drift.render_commit_list	none	1	1fd9b201bc746eaa44ee2550cbf2d0b3b5e11e6f	seeded
 tools/roles/handoff.py::scan_bash.check_candidate	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/handoff.py::scan_bash.run_probe	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/handoff.py::write_agent_ledger.derive_key	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/roles/render_agents.py::check_frame_cases.run_noted	none	1	1fd9b201bc746eaa44ee2550cbf2d0b3b5e11e6f	seeded
 tools/roles/render_agents.py::check_framing_arm.run_render	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/roles/render_agents.py::check_orienting_arm.resolve_real_kit	none	1	d308cf4c21b297f60f3bc46a06a3b42cd3c6af81	seeded
+tools/roles/render_agents.py::check_orienting_arm.run_git	none	1	d308cf4c21b297f60f3bc46a06a3b42cd3c6af81	seeded
+tools/roles/render_agents.py::check_orienting_arm.write_commit	none	1	d308cf4c21b297f60f3bc46a06a3b42cd3c6af81	seeded
 tools/roles/render_agents.py::check_return_arm.run_git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/render_agents.py::check_return_arm.run_verb	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/render_agents.py::check_return_arm.write_transcript	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/roles/render_agents.py::check_spawn_commands_arm.scan_unflagged	none	1	1fd9b201bc746eaa44ee2550cbf2d0b3b5e11e6f	seeded
 tools/roles/render_agents.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/return-check.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/roles/roles_lib.py::RegionError.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3906,6 +3917,7 @@ tools/run-gates/run-gates.evidence.test.sh::refuse_wrong_shell	none	1	a052fc6b1c
 tools/run-gates/run-gates.evidence.test.sh::ru_done	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.evidence.test.sh::ru_repo	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.evidence.test.sh::ru_run	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/run-gates/run-gates.evidence.test.sh::run_lr_residue	none	1	3f7ae5a3c230b4c5d402b3af2b22988c72830a09	seeded
 tools/run-gates/run-gates.evidence.test.sh::run_pm	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.evidence.test.sh::run_pp_prove	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.evidence.test.sh::run_pw	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3985,12 +3997,14 @@ tools/run-gates/run-gates.test.sh::check_mp_value	none	1	a052fc6b1c3de8f630a8aa8
 tools/run-gates/run-gates.test.sh::check_pl_refused	none	1	915170f0140833c6e007fb5a73ad4a202dabd67c	seeded
 tools/run-gates/run-gates.test.sh::check_pl_value	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::check_pp_value	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/run-gates/run-gates.test.sh::check_runner_job	none	1	124e39a08572d71fbbcd41a1689fcbffa6c537ba	seeded
 tools/run-gates/run-gates.test.sh::check_sc_line	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::check_sc_value	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::check_sp_value	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::keyset_probe	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::measure_ex_overlaps	none	1	824d4b8aab37fef4a4235ab8156e87651fee58c7	seeded
 tools/run-gates/run-gates.test.sh::npeaks_now	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/run-gates/run-gates.test.sh::print_finding	none	1	124e39a08572d71fbbcd41a1689fcbffa6c537ba	seeded
 tools/run-gates/run-gates.test.sh::profline	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::profname	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::read_health_detail	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
@@ -4000,9 +4014,11 @@ tools/run-gates/run-gates.test.sh::read_mp_ends	none	1	a052fc6b1c3de8f630a8aa83d
 tools/run-gates/run-gates.test.sh::read_mp_key	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::read_mp_leg	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::read_owned_entries	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/run-gates/run-gates.test.sh::read_pl_copies	none	1	c0522da08c79618c061012dfbfd020115a12bbf9	seeded
 tools/run-gates/run-gates.test.sh::read_pl_key	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::read_pl_leg	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::read_pl_marks	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/run-gates/run-gates.test.sh::read_pl_row	none	1	c0522da08c79618c061012dfbfd020115a12bbf9	seeded
 tools/run-gates/run-gates.test.sh::read_pp_key	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::read_sc_key	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::read_sp_key	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -4013,9 +4029,12 @@ tools/run-gates/run-gates.test.sh::run_attr_bar	none	1	a052fc6b1c3de8f630a8aa83d
 tools/run-gates/run-gates.test.sh::run_cache_case	none	1	915170f0140833c6e007fb5a73ad4a202dabd67c	seeded
 tools/run-gates/run-gates.test.sh::run_hv_bar	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::run_mp_bar	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/run-gates/run-gates.test.sh::run_own_residue	none	1	3f7ae5a3c230b4c5d402b3af2b22988c72830a09	seeded
+tools/run-gates/run-gates.test.sh::run_pl_killed	none	1	c0522da08c79618c061012dfbfd020115a12bbf9	seeded
 tools/run-gates/run-gates.test.sh::run_pl_legs	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::run_regen_bar	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::run_sc_bar	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/run-gates/run-gates.test.sh::run_signal	none	1	124e39a08572d71fbbcd41a1689fcbffa6c537ba	seeded
 tools/run-gates/run-gates.test.sh::run_sp_bar	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::run_sp_verb	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::run_warn_once	none	1	c628af340e44f84a18b80628f8ebd7928d3ffa95	seeded
@@ -4029,9 +4048,11 @@ tools/run-gates/run-gates.test.sh::write_mp_meminfo	none	1	a052fc6b1c3de8f630a8a
 tools/run-gates/run-gates.test.sh::write_pl_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::write_pl_figures	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::write_pl_legs	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/run-gates/run-gates.test.sh::write_pl_verdict	none	1	c0522da08c79618c061012dfbfd020115a12bbf9	seeded
 tools/run-gates/run-gates.test.sh::write_sc_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::write_sc_legs	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.test.sh::write_so_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/run-gates/run-gates.test.sh::write_start_record	none	1	3f7ae5a3c230b4c5d402b3af2b22988c72830a09	seeded
 tools/run-gates/run-gates.turnstile.test.sh::_build_mk_repo	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.turnstile.test.sh::add_health_event	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/run-gates.turnstile.test.sh::legs	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -4663,6 +4684,7 @@ tools/runtime/owner_fixture.py::World.write_binding	none	1	2a8455a8a737cd33be660
 tools/runtime/owner_fixture.py::build_world	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/owner_fixture.py::main	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/owner_fixture.py::run_case_question_no_policy.resolve_hidden_kit	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/runtime/owner_fixture.py::run_case_stopped_cleared.read_over	none	1	dfb008621a890ef0a0f3f5e4fbad9d90622e1d5e	seeded
 tools/runtime/owner_fixture.py::run_fixture	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/owner_fixture.py::set_plant	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/owner_fixture.py::set_plant.run_uncut_verb	none	1	7472e071f8e4942cdfd95c7ad14c37f19b0acb62	seeded
@@ -5150,6 +5172,7 @@ tools/unattended/check-unattended.sh::report	none	1	a052fc6b1c3de8f630a8aa83d166
 tools/unattended/check-unattended.sh::resolve_full_sha	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.sh::run_ask_query	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.sh::scan_foreign_anchors	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/check-unattended.sh::scan_held_writes	none	1	d50cf7459399c50ea932f80b35ba1b771edaa6f6	seeded
 tools/unattended/check-unattended.sh::splice	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.test.sh::_bm31	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.test.sh::_bm_sections	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5204,6 +5227,7 @@ tools/unattended/check-unattended.test.sh::ric_want	none	1	a052fc6b1c3de8f630a8a
 tools/unattended/check-unattended.test.sh::rrow	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.test.sh::run	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.test.sh::run_ak_leg	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/check-unattended.test.sh::run_failing_git	none	1	db3d5ad2dd2b606ee84641842b4f92284d0a2d74	seeded
 tools/unattended/check-unattended.test.sh::run_lg_leg	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.test.sh::run_skip_leg	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.test.sh::run_touching_probe	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5228,6 +5252,7 @@ tools/unattended/check-unattended.test.sh::write_rot_stub	none	1	a052fc6b1c3de8f
 tools/unattended/check-unattended.test.sh::write_round_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.test.sh::write_rounds_line	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.test.sh::write_run_branch	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/check-unattended.test.sh::write_unit_status	none	1	d50cf7459399c50ea932f80b35ba1b771edaa6f6	seeded
 tools/unattended/commit_trailers.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/commit_trailers.py::remove_tree.set_writable	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/cross-component.test.sh::drive	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5270,6 +5295,8 @@ tools/unattended/lib-unattended.sh::baseline_units	none	1	a052fc6b1c3de8f630a8aa
 tools/unattended/lib-unattended.sh::check_dir_lock_stale	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/unattended/lib-unattended.sh::check_feed	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/unattended/lib-unattended.sh::check_gate_wall	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/lib-unattended.sh::check_held_overlap	none	1	d50cf7459399c50ea932f80b35ba1b771edaa6f6	seeded
+tools/unattended/lib-unattended.sh::check_path_held	none	1	e4c95185f8e77df3e79cd2e969f3bee47d9da190	seeded
 tools/unattended/lib-unattended.sh::check_work_landed	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/lib-unattended.sh::check_work_landed_fact	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/lib-unattended.sh::derive_feed_events	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
@@ -5312,6 +5339,7 @@ tools/unattended/pass-tree.test.sh::check_lacks	none	1	a052fc6b1c3de8f630a8aa83d
 tools/unattended/pass-tree.test.sh::check_merge_refused	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/pass-tree.test.sh::check_same	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/pass-tree.test.sh::measure_refusals	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/pass-tree.test.sh::run_failing_diff	none	1	d50cf7459399c50ea932f80b35ba1b771edaa6f6	seeded
 tools/unattended/pass-tree.test.sh::write_fixture_pass	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/replay.py::build_fixture_repo.write_commit	none	1	915170f0140833c6e007fb5a73ad4a202dabd67c	seeded
 tools/unattended/replay.py::main	none	1	915170f0140833c6e007fb5a73ad4a202dabd67c	seeded
@@ -5406,6 +5434,7 @@ tools/unattended/unattended.sh::print_chain_verdict	none	1	a052fc6b1c3de8f630a8a
 tools/unattended/unattended.sh::print_mailbox	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/unattended/unattended.sh::print_progress	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::print_spec_audit_line	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.sh::print_start_line	none	1	444bc8c353685d8b6602735f8e0a1c43908fa563	seeded
 tools/unattended/unattended.sh::print_task_audit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::read_advertised_tip	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::read_ask_back	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5424,6 +5453,7 @@ tools/unattended/unattended.sh::read_procs_alive	none	1	a052fc6b1c3de8f630a8aa83
 tools/unattended/unattended.sh::read_recorded_phase	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::read_red_fixes_seen	none	1	4979df695ad98fd204a0026db3f04bbe8ad68bfe	seeded
 tools/unattended/unattended.sh::read_roster_family	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.sh::read_start_writes	none	1	444bc8c353685d8b6602735f8e0a1c43908fa563	seeded
 tools/unattended/unattended.sh::read_stderr_tail	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::read_tree_clocks	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::readme_of	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5500,6 +5530,7 @@ tools/unattended/unattended.test.sh::bcopen	none	1	a052fc6b1c3de8f630a8aa83d1662
 tools/unattended/unattended.test.sh::bcreset	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::build_ask_stub	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::build_brief_run	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::build_card_run	none	1	0b52a4d282738e802577820f192430b0dd9e58a2	seeded
 tools/unattended/unattended.test.sh::build_claim_held	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::build_claim_landing	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::build_dd_landing	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5509,6 +5540,7 @@ tools/unattended/unattended.test.sh::build_ih_policy	none	1	a052fc6b1c3de8f630a8
 tools/unattended/unattended.test.sh::build_ll_fixture	none	1	30ea1d197e7f168ce35fb24ba5a8fd2aefd1a210	seeded
 tools/unattended/unattended.test.sh::build_ln_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::build_mail_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::build_main_run	none	1	0b52a4d282738e802577820f192430b0dd9e58a2	seeded
 tools/unattended/unattended.test.sh::build_pf_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::build_prior_base	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::build_rv_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5519,7 +5551,9 @@ tools/unattended/unattended.test.sh::check_fold_refused	none	1	a052fc6b1c3de8f63
 tools/unattended/unattended.test.sh::check_gate_admits	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::check_gate_refused	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::check_gate_unknown	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::check_main_unchanged	none	1	0b52a4d282738e802577820f192430b0dd9e58a2	seeded
 tools/unattended/unattended.test.sh::check_park_refused	none	1	4979df695ad98fd204a0026db3f04bbe8ad68bfe	seeded
+tools/unattended/unattended.test.sh::check_pass_open	none	1	d2493712ebdaec7378e270cdc072b90c5ff22eaa	seeded
 tools/unattended/unattended.test.sh::crbase	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::cropen	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::derive_ask_seq	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5574,6 +5608,7 @@ tools/unattended/unattended.test.sh::read_ll_starts	none	1	30ea1d197e7f168ce35fb
 tools/unattended/unattended.test.sh::read_ln_fact	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_mail_refs	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_offer_tip	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::read_owner_lines	none	1	0b52a4d282738e802577820f192430b0dd9e58a2	seeded
 tools/unattended/unattended.test.sh::read_pf_at	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_pf_pid	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_pf_rows	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5585,16 +5620,19 @@ tools/unattended/unattended.test.sh::read_pl_token	none	1	a052fc6b1c3de8f630a8aa
 tools/unattended/unattended.test.sh::read_roster_family	none	1	2c97cf8dc77e74b56665c3b0e49700ceae6354c5	seeded
 tools/unattended/unattended.test.sh::read_rr_field	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_run_fact	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::read_run_state	none	1	0b52a4d282738e802577820f192430b0dd9e58a2	seeded
 tools/unattended/unattended.test.sh::read_rx_fact	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_sf4_picks	none	1	4979df695ad98fd204a0026db3f04bbe8ad68bfe	seeded
 tools/unattended/unattended.test.sh::read_sf5_reds	none	1	4979df695ad98fd204a0026db3f04bbe8ad68bfe	seeded
 tools/unattended/unattended.test.sh::read_sf5_seen	none	1	4979df695ad98fd204a0026db3f04bbe8ad68bfe	seeded
 tools/unattended/unattended.test.sh::read_sf5_state	none	1	4979df695ad98fd204a0026db3f04bbe8ad68bfe	seeded
 tools/unattended/unattended.test.sh::read_sr_close	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::read_start_line	none	1	444bc8c353685d8b6602735f8e0a1c43908fa563	seeded
 tools/unattended/unattended.test.sh::read_su_claim	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_su_fact	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_su_ref	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_su_sum	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::read_wake_ref	none	1	0b52a4d282738e802577820f192430b0dd9e58a2	seeded
 tools/unattended/unattended.test.sh::readme	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::readme_of	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5603,6 +5641,7 @@ tools/unattended/unattended.test.sh::remove_clock_refs	none	1	a052fc6b1c3de8f630
 tools/unattended/unattended.test.sh::remove_ih_tip	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::remove_landed_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::remove_wave_worktree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::render_card_append	none	1	0b52a4d282738e802577820f192430b0dd9e58a2	seeded
 tools/unattended/unattended.test.sh::resolve_health_log	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::resolve_index_generator	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::resolve_kit_dir	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5624,6 +5663,7 @@ tools/unattended/unattended.test.sh::run_dm_strict.read_claims	none	1	a052fc6b1c
 tools/unattended/unattended.test.sh::run_draw_arm	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_draw_arm.run_loop_verb	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_f4_filer	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::run_failing_git	none	1	db3d5ad2dd2b606ee84641842b4f92284d0a2d74	seeded
 tools/unattended/unattended.test.sh::run_fd_git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_ff3_filer	none	1	2c97cf8dc77e74b56665c3b0e49700ceae6354c5	seeded
 tools/unattended/unattended.test.sh::run_fold	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5693,7 +5733,10 @@ tools/unattended/unattended.test.sh::set_cf_tree	none	1	a052fc6b1c3de8f630a8aa83
 tools/unattended/unattended.test.sh::set_lease_fact	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::set_sr_landed	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::set_wake_age	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::set_wake_claim_due	none	1	0b52a4d282738e802577820f192430b0dd9e58a2	seeded
 tools/unattended/unattended.test.sh::set_wake_claims_off	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::set_wake_idle_due	none	1	0b52a4d282738e802577820f192430b0dd9e58a2	seeded
+tools/unattended/unattended.test.sh::set_wake_push_refused	none	1	0b52a4d282738e802577820f192430b0dd9e58a2	seeded
 tools/unattended/unattended.test.sh::set_wake_stale	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::slice_fn	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::sum	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5725,6 +5768,7 @@ tools/unattended/unattended.test.sh::write_lease_fixture	none	1	a052fc6b1c3de8f6
 tools/unattended/unattended.test.sh::write_lease_policy	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_ll_attestation	none	1	30ea1d197e7f168ce35fb24ba5a8fd2aefd1a210	seeded
 tools/unattended/unattended.test.sh::write_ln_dod_records	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::write_main_change	none	1	0b52a4d282738e802577820f192430b0dd9e58a2	seeded
 tools/unattended/unattended.test.sh::write_moved_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_pg6_lock	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_pg6_pid	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5739,6 +5783,9 @@ tools/unattended/unattended.test.sh::write_sf5_case	none	1	4979df695ad98fd204a00
 tools/unattended/unattended.test.sh::write_sr_backlog	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_sr_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_sr_units	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::write_start_row	none	1	444bc8c353685d8b6602735f8e0a1c43908fa563	seeded
+tools/unattended/unattended.test.sh::write_start_tree	none	1	444bc8c353685d8b6602735f8e0a1c43908fa563	seeded
+tools/unattended/unattended.test.sh::write_start_unit	none	1	444bc8c353685d8b6602735f8e0a1c43908fa563	seeded
 tools/unattended/unattended.test.sh::write_stop_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_stop_row	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_switch_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5874,6 +5921,7 @@ tools/workflows/tier2-review.template.js::renderVerifyPrompt	none	1	2a8455a8a737
 tools/workflows/tier2-review.test.sh::build_bd_record	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/tier2-review.test.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.template.js::chunk	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/workflows/unattended-build.template.js::deriveLaterUnits.checkWaiting	none	1	0ca4624f5cbc9dc208f39c8372ddd80268e35f6a	seeded
 tools/workflows/unattended-build.template.js::deriveRepoPath	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.template.js::readKeptReturn	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/workflows/unattended-build.template.js::renderChecklistUnion	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5887,11 +5935,13 @@ tools/workflows/unattended-build.test.sh::build_gh35_repo	none	1	a052fc6b1c3de8f
 tools/workflows/unattended-build.test.sh::build_layout	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.test.sh::build_spec_commit_repo	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.test.sh::check_layout	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/workflows/unattended-build.test.sh::check_refused_lu2	none	1	0ca4624f5cbc9dc208f39c8372ddd80268e35f6a	seeded
 tools/workflows/unattended-build.test.sh::has	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.test.sh::hasnt_	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.test.sh::read_field	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.test.sh::read_fold	none	1	2c97cf8dc77e74b56665c3b0e49700ceae6354c5	seeded
 tools/workflows/unattended-build.test.sh::read_next_action	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/workflows/unattended-build.test.sh::read_writers_lu2	none	1	0ca4624f5cbc9dc208f39c8372ddd80268e35f6a	seeded
 tools/workflows/unattended-build.test.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.test.sh::render_pass_returns	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.test.sh::run_attended_fa15	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
