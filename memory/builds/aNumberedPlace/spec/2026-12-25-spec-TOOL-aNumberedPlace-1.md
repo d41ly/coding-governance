@@ -14,6 +14,7 @@
 | [2026-12-25-prompt-TOOL-aNumberedPlace-1-2-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aNumberedPlace-1-2-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aNumberedPlace-1-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aNumberedPlace-1-3-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aNumberedPlace-1-4-builder.md](../prompts/2026-12-25-prompt-TOOL-aNumberedPlace-1-4-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-aNumberedPlace-1-5-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aNumberedPlace-1-5-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aNumberedPlace-1-brief.md](../prompts/2026-12-25-prompt-TOOL-aNumberedPlace-1-brief.md) | research | — |
 | [2026-12-25-prompt-TOOL-aNumberedPlace-1-fix.md](../prompts/2026-12-25-prompt-TOOL-aNumberedPlace-1-fix.md) | research | — |
 | [2026-12-25-review-TOOL-aNumberedPlace-1-diff-review-round1.md](../reviews/2026-12-25-review-TOOL-aNumberedPlace-1-diff-review-round1.md) | diff-review | — |
