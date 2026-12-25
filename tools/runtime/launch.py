@@ -33,7 +33,7 @@ import re
 import subprocess
 import sys
 
-KIT_RUNTIME_VERSION = "1.4"
+KIT_RUNTIME_VERSION = "1.6"
 HARNESSES = ("claude-code",)
 GET_BOUND = 60  # seconds `policy.py get` may take before the launch is refused
 

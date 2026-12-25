@@ -2522,12 +2522,24 @@ read_landing_commit() { # run-state file · [hand-off codes] -> the commit that 
 # shares more than half its lines, and date by that one's add. On a real history the source is the
 # older file, so the error is again toward grandfathering.
 #
+# THE WALK STARTS AT every commit that adds the path, and not at HEAD (TOOL-aBusyIdler-4). Git cannot
+# prune a `--follow` walk, so from HEAD it compares every commit with its parent, and the ones above
+# the newest add print nothing. The adds come from a pruned read. ALL of them are handed over, because
+# one alone loses an answer HEAD gives. Added, removed, then added again as a copy of an older file: the
+# oldest touch and the oldest add both read the path's own first add, not the older file's date. First
+# entered inside a merge commit, removed, then added again: the oldest touch is that merge, which is no
+# add, and it reads nothing, which a caller takes for NEW. With no add at all, `--stdin` is empty and
+# git starts at HEAD.
+# THE DIFFERENCE THAT IS LEFT is a merge that joins a line of history lacking the path. Where that line
+# holds a similar file, a walk from HEAD follows it too and can print its date, earlier or later; this
+# walk never enters a line that no add of the path descends from.
+#
 # NOTHING PRINTED is "this path has no committed history", which a caller reads as NEW - the one
 # thing a record with no first commit certainly is.
 read_first_commit_date() { # record path · [nofloor|tenancy] -> YYYY-MM-DD, or nothing
   local _fd_p="${1:-}" _fd_d _fd_s _fd_h _fd_t _fd_own="" _fd_floor=""
   [ -n "$_fd_p" ] || return 0
-  _fd_d=$(GIT log --follow --diff-filter=A --format=%cs -- "$_fd_p" 2>/dev/null | tail -1)
+  _fd_d=$(GIT log --full-history --diff-filter=A --format=%H -- "$_fd_p" 2>/dev/null | GIT log --stdin --follow --diff-filter=A --format=%cs -- "$_fd_p" 2>/dev/null | tail -1)
   if [ "${_fd_p##*/}" != RUN.md ] && [ "${2:-}" = tenancy ]; then
     _fd_own=$(GIT log --full-history --format=%H -- "$_fd_p" 2>/dev/null | tail -1)
   fi

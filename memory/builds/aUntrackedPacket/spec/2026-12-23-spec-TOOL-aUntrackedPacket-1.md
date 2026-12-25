@@ -1,6 +1,6 @@
 # TOOL-aUntrackedPacket-1 — the chain packet is rendered where it is read, and a re-pin is judged by its output
 
-**Status:** CLOSED · rev-2 · 2026-12-23 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-18
+**Status:** CLOSED · rev-3 · 2026-12-24 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-18
 
 <!-- gen:spec-records -->
 
@@ -15,6 +15,8 @@
 | [2026-12-23-build-TOOL-aUntrackedPacket-1-deviation-5.md](../build/2026-12-23-build-TOOL-aUntrackedPacket-1-deviation-5.md) | deviation | — |
 | [2026-12-23-build-TOOL-aUntrackedPacket-1-research-repin-check.md](../build/2026-12-23-build-TOOL-aUntrackedPacket-1-research-repin-check.md) | research | — |
 | [2026-12-23-build-TOOL-aUntrackedPacket-1-widen-1.md](../build/2026-12-23-build-TOOL-aUntrackedPacket-1-widen-1.md) | widen | — |
+| [2026-12-24-build-TOOL-aUntrackedPacket-1-deviation-6.md](../build/2026-12-24-build-TOOL-aUntrackedPacket-1-deviation-6.md) | deviation | — |
+| [2026-12-24-build-TOOL-aUntrackedPacket-1-widen-2.md](../build/2026-12-24-build-TOOL-aUntrackedPacket-1-widen-2.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-10-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-10-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-2-researcher.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-2-researcher.md) | log | — |
@@ -28,7 +30,16 @@
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-brief.md) | research | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-fix-brief.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-fix-brief.md) | research | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-fold.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-fold.md) | research | — |
+| [2026-12-24-prompt-TOOL-aUntrackedPacket-1-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aUntrackedPacket-1-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aUntrackedPacket-1-2-builder.md](../prompts/2026-12-24-prompt-TOOL-aUntrackedPacket-1-2-builder.md) | log | — |
+| [2026-12-24-prompt-TOOL-aUntrackedPacket-1-3-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aUntrackedPacket-1-3-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aUntrackedPacket-1-4-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aUntrackedPacket-1-4-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aUntrackedPacket-1-5-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aUntrackedPacket-1-5-spec-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-aUntrackedPacket-1-fix-brief-2.md](../prompts/2026-12-24-prompt-TOOL-aUntrackedPacket-1-fix-brief-2.md) | research | — |
+| [2026-12-24-prompt-TOOL-aUntrackedPacket-1-fold-2.md](../prompts/2026-12-24-prompt-TOOL-aUntrackedPacket-1-fold-2.md) | research | — |
 | [2026-12-23-review-TOOL-aUntrackedPacket-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aUntrackedPacket-1-diff-review-round1.md) | diff-review | — |
+| [2026-12-24-review-TOOL-aUntrackedPacket-1-diff-review-round2.md](../reviews/2026-12-24-review-TOOL-aUntrackedPacket-1-diff-review-round2.md) | diff-review | — |
+| [2026-12-24-review-TOOL-aUntrackedPacket-1-diff-review-round3.md](../reviews/2026-12-24-review-TOOL-aUntrackedPacket-1-diff-review-round3.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 
@@ -158,10 +169,10 @@ Inside a live run it compares first:
 
 1. Make a temporary folder and add one detached worktree of HEAD in it. One tree serves both phases, so any path an
    output prints is equal.
-2. Phase one runs the graded commands on HEAD's version, in two batches. The packet checks run first, as a batch of
-   their own, and each packet is read as its check ends. The packets are deleted once that batch has ended, and then
-   the other commands run. A packet deleted while a departures report lists its folder would end that report in a
-   traceback.
+2. Phase one runs the graded commands on HEAD's version, in two batches. The commands that write a file, a packet or
+   the as-built view, run first, as a batch of their own, and each file is read as its command ends. Those files are
+   deleted once that batch has ended, and then the other commands run. A packet deleted while a departures report lists
+   its folder would end that report in a traceback.
 3. Write the pinned blob's bytes, from `git cat-file blob`, over the instrument. Phase two runs the same commands, in
    the same two batches.
 4. Remove the worktree and the folder, on every path out.
@@ -170,17 +181,21 @@ Inside a live run it compares first:
 those of every instrument that loads it, directly or through another. A change to `read_asks` of `bare-ids.py` alters
 the departures report while every packet stays byte-identical, so the moved instrument's outputs alone would read a
 changed grader as the same. `packet.py` is itself a loader, and the table leaves it out because its checks are graded
-for every move.
+for every move. `schedule.py` loads `deviations.py`, and through it `carries.py` and `bare-ids.py`, inside a function of
+dTrackedAtlas's build-state helper, so the table names it as a loader of all three.
 
 | Instrument moved | Its own outputs | Other instruments that load it, whose own outputs are graded too |
 |---|---|---|
-| `carries.py` | `--report <slug>` and `--build <slug> --exit`, for each live build | `deviations.py`, `asbuilt.py`, `open.py` |
-| `deviations.py` | `--report <slug>`, for each live build | `asbuilt.py`, `open.py` |
-| `asbuilt.py` | `--check` | `open.py` |
+| `carries.py` | `--report <slug>` and `--build <slug> --exit`, for each live build | `deviations.py`, `asbuilt.py`, `schedule.py`, `open.py` |
+| `deviations.py` | `--report <slug>`, for each live build | `asbuilt.py`, `schedule.py`, `open.py` |
+| `asbuilt.py` | `--check`, and `--write --out` to a file beside the worktree | `open.py` |
 | `schedule.py` | its default table | `open.py` |
-| `bare-ids.py` | its plain run and `--opened` | `deviations.py`, `asbuilt.py`, `open.py` |
+| `bare-ids.py` | its plain run and `--opened` | `deviations.py`, `asbuilt.py`, `schedule.py`, `open.py` |
 | `packet.py` | the packet checks alone | `open.py` |
-| `open.py` | `--check` and `--summary` | none |
+| `open.py` | `--check`, `--summary`, and the path and whole text of every file `derive_opening` renders, with its contract rows | none |
+
+`asbuilt.py` and `open.py` are graded by their whole renders because the `--check` of a stale file prints only the first
+line that differs, so a changed render below that line would read as the same.
 
 At most four commands run at once, and each has at most 1200 seconds (PINNED, the constant `COMPARE_SECONDS`). The
 design record chose half that. In a scratch clone at base, on a loaded node, two graded commands came too near it, and
@@ -193,16 +208,17 @@ phase two from running phase one's compiled module. Its stdout and stderr go to 
 a pipe, because a grandchild holding a pipe outlives the limit. At the limit the child's whole process tree is ended
 by `run_tree_kill`, loaded from `tools/lib/run_tree_kill.py`.
 
-An outcome is the exit code, stdout, stderr and, for `packet.py --check`, the bytes of the packet it wrote. Each graded
-command declares the exits that mean it measured something, and the opening of what it then prints. `open.py` and
-`schedule.py` print a refusal on stdout and exit 1, so only a declared answer tells a refusal from a report. A pair is
-UNMEASURED when either side has any of these, and never reads as the same:
+An outcome is the exit code, stdout, stderr and the bytes of the file its command writes: the packet of a
+`packet.py --check`, or the view of an `asbuilt.py --write`. Each graded command declares the exits that mean it
+measured something, and the opening of what it then prints. `open.py` and `schedule.py` print a refusal on stdout and
+exit 1, so only a declared answer tells a refusal from a report. A pair is UNMEASURED when either side has any of
+these, and never reads as the same:
 
 - the time limit reached, or a traceback on stderr;
 - an exit the command does not declare, which exit 2 always is;
 - a nonzero exit with an empty stdout;
 - a stdout that does not start with the declared opening;
-- a `packet.py --check` that left no packet file, so two equal refusals are not a match.
+- a command that writes a file and left none, so two equal refusals are not a match.
 
 A worktree that will not add, or a pinned blob the object store lacks, leaves every pair unmeasured.
 
@@ -313,8 +329,8 @@ To reverse it, revert the commit: the packets return as they stood, and `--repin
   bar. That red is the pin arm working. A branch that rewrote a packet meets a modify and delete conflict, resolved by
   the deletion.
 - testing — §6, the three `repin-*` plants, and the arms in §7. Not checked: a compare weakened inside `packet.py`
-  itself, since the judge is the version at hand; a hand edit of the pins file; and a change the graded commands do
-  not print.
+  itself, since the judge is the version at hand; a hand edit of the pins file; and a change the graded commands
+  neither print nor write.
 - migration — §4 Migration. Reversible by one revert.
 - user docs — No page under `help/` names the packet or the re-pin. The docstrings of `packet.py`, `open.py` and
   `tools/chain-packet.py` are their documentation and move here.
@@ -426,6 +442,10 @@ New arm: tools/unattended/unattended.test.sh · covers none · the packet-scope 
   `2026-12-23-build-TOOL-aUntrackedPacket-1-deviation-3`; The re-pin, from
   `2026-12-23-build-TOOL-aUntrackedPacket-1-deviation-4` and
   `2026-12-23-build-TOOL-aUntrackedPacket-1-deviation-5`.
+- rev-3 · 2026-12-24 · §4 · §5 · folded the deviation record of the second fix pass,
+  `2026-12-24-build-TOOL-aUntrackedPacket-1-deviation-6`, with no change to a scope item or a criterion. The re-pin
+  grades the schedule for the three instruments it loads, and compares whole renders and every written file. The
+  testing line of §5 follows it.
 
 ## 10. Reuse audit
 

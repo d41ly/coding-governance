@@ -23,6 +23,7 @@
 | [2026-12-23-prompt-TOOL-aNarrowedTick-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-1-brief.md) | research | TOOL-aNarrowedTick-2 |
 | [2026-12-23-prompt-TOOL-aNarrowedTick-1-fold.md](../prompts/2026-12-23-prompt-TOOL-aNarrowedTick-1-fold.md) | research | — |
 | [2026-12-23-review-TOOL-aNarrowedTick-1-closing-diff-round1.md](../reviews/2026-12-23-review-TOOL-aNarrowedTick-1-closing-diff-round1.md) | diff-review | TOOL-aNarrowedTick-2 |
+| [2026-12-24-review-TOOL-aNarrowedTick-1-closing-diff-round2.md](../reviews/2026-12-24-review-TOOL-aNarrowedTick-1-closing-diff-round2.md) | diff-review | TOOL-aNarrowedTick-2 |
 
 <!-- /gen:spec-records -->
 

@@ -128,8 +128,8 @@ key, read across their line wraps.
          parser, the view, the withdrawn ids and the owned nodes are the memory-tree kit's
          `design_lib.py`, loaded by path from the kit beside this file, so this join parses nothing
          itself. ITS POPULATION IS NOT THE LIVE SPECS: every status carries but WONTDO, which is set
-         apart and counted, because under the unattended harness each unit's spec closes in its own
-         build commit and a live-only join would lose each carrier as its unit closed.
+         apart and counted, because each unit's spec closes in the records commit after its pass
+         and a live-only join would lose each carrier as its unit closed.
          The carries join reads each status through the generator's header grammar, a header it
          cannot parse set apart and counted as unparsed, and each history through
          `read_carried_tallies`, how many revisions a spec has and how many carried each clause, read
@@ -231,8 +231,8 @@ key, read across their line wraps.
          arm labels` declares, outside fenced blocks, in every tracked spec at any status but WONTDO
          -> a hit unless a suite a `New arm:` line of that spec names under a `covers` field holding
          its `AC<m>` spells the label, `FH1 AC1` not met by `FH1 AC10` (TOOL-dFairHearing-48 S9). Its
-         population is not the live specs, because each carrier closes in its own build commit; a hit
-         on a frozen spec is repaired in the suite or takes a waiver row. TWO LIMITS: it proves a label
+         population is not the live specs, because each carrier closes in the records commit after its
+         pass; a hit on a frozen spec is repaired in the suite or takes a waiver row. TWO LIMITS: it proves a label
          is spelled in a suite, never that the arm under it runs, and it reads no label outside the
          bullet. Its line prints on every run, and a zero carrier count is an adopter's normal state,
          printed and not refused.

@@ -35,6 +35,24 @@ and then calls the unit harness with that commit as `passBase` and the declared 
 pass comes back through `pass-tree.sh --merge` when it returns, or is taken away with `--remove`. Then
 the run reads the line again.
 
+That records commit is one of the two commits a unit takes, apart from its fix passes. The other is its pass
+commit. The records commit, `Pass: none`, holds the fold and the CLOSED status of each unit finished before
+it, and the spec, the INPROGRESS status, the dispatch row, the brief row and the prompt files of each unit
+it starts. It is made while no pass is being built in the run's own tree, and before the next
+`pass-tree.sh --merge`, which wants a clean tree. Four cases stand beside the two commits:
+
+- A pass in a worktree of its own also gets the merge commit `pass-tree.sh --merge` makes.
+- Where a spec audit is declared, the build harness commits the specs itself, because the audit reads them
+  at `HEAD`. Where none is, the run passes `commitSpecs: false`, and the specs ride the records commit.
+- Two units started together share one records commit. Each is folded and closed in the next one.
+- The last unit's fold and status ride the build's closing records commit, which lands before `--close`.
+
+The first `--dispatch` of a build also writes the build's route on the orientation card, which the write
+gate reads. It does that once for each build, where the session's card does not route it yet. If the route
+cannot be written, the dispatch still stands and one line says why. No append by hand is needed for a later
+unit, because the gate admits it by its dispatch row. A spawn whose marker names an `item=` tag still needs
+its unit on the card. An attended build has no run-state file, so it still appends for each unit.
+
 **In flight** means dispatched with no pass commit on the run's branch yet. A pass that died, or came back
 with no commit, still counts, and so does one that committed on its own branch and was never merged. So the
 run waits only for a unit with a running call in this session. For any other unit in flight, a resumed
@@ -61,6 +79,34 @@ a check that still runs over a finished pass, so a unit that depends on that pas
 **A supervised build** reads `next:` and launches one unit at a time. It passes over the `start:` line. An
 attended build has no run-state file, so it gets no such line.
 
+## When a unit's spec is written
+
+A build does not write every spec before its first line of code, because the later ones would go stale. A
+unit's spec is written once the unit is due: each of its parents is finished or being built. Until then the
+unit is one row of scope in the authored table of the build's README, between the `roster:units` markers:
+
+```
+| Order | Unit | Parents | Scope |
+|---|---|---|---|
+| 3 | TOOL-x-3 | TOOL-x-1 | the report reads the new field |
+```
+
+The build harness holds back a unit that is not due. A deferred unit does not hold back a unit whose parents
+come from the order. Three optional arguments tell the harness what is due:
+
+| Argument | What to pass |
+|---|---|
+| `inFlight` | the ids after `in flight:` on the `start:` line. In an attended build, the units whose spec reads INPROGRESS |
+| `deferred` | the ids whose status column in `--plan` reads DEFERRED. A unit that names one in its `Parents` cell still waits |
+| `units[].parents` | the ids in the unit's `Parents` cell. Left out, every unit of a lower order is a parent. An empty list makes the unit due at once |
+
+What the harness returns names each unit it held in `later`, with the units it waits for. Call the harness
+again, fresh, once a unit is dispatched or finished and nothing is being built in the run's own tree. In a
+build that declares a spec audit, that call also passes `round`, the next round no call has used, and
+`auditIds`, the due units that get their specs in it. Until then `next:` can show a held unit as
+`(MISSING - spec it first)`. That is no reason to stop: go on with what `start:` names. A held
+unit is not forgotten, because a run cannot close while a planned unit has no spec.
+
 ## What a pass may write
 
 A pass may write the paths it declared, and any other path that nothing holds. A path is held by:
@@ -72,12 +118,12 @@ A pass may write the paths it declared, and any other path that nothing holds. A
 | A generated index another open pass declared | the script that generates the index |
 
 A pass stops holding its paths once it has committed, once its unit's spec reads CLOSED or WONTDO, or
-once its unit is deferred, until that unit is dispatched again. CLOSED and WONTDO count for a unit
-dispatched again too. All of it is read as the pass commit itself holds it, or for a pass built in a
-worktree of its own, where its merge joins the run's own line. So a deferral staged into the pass commit
-counts, and a deferred unit dispatched again after that write does not hold it. A shared record is always
-held. Generated outputs, the run-state file, the unit's own brief and the unit's own deviation records need
-no declaration at all.
+once its unit is deferred, until that unit is dispatched again, which needs its spec set back to
+INPROGRESS first. CLOSED and WONTDO count for a unit dispatched again too. All of it is read as the pass
+commit itself holds it, or for a pass built in a worktree of its own, where its merge joins the run's own
+line. So a deferral staged into the pass commit counts, and a deferred unit dispatched again after that
+write does not hold it. A shared record is always held. Generated outputs, the run-state file, the unit's
+own brief and the unit's own deviation records need no declaration at all.
 
 One function in the unattended kit's library, `check_path_held`, gives the answer in all three places
 below, so a write that the commit admits is not counted against the run at its close. Where git ignores
@@ -127,8 +173,9 @@ This is where a commit made with `--no-verify`, which skips the hook, is caught.
 ## When two passes wait for each other
 
 Two passes built side by side can each write a path the other declared, and then neither merges first.
-Defer one unit with `--rescope --act defer`, which frees its paths. Merge the other, then dispatch the
-first again.
+Defer one unit with `--rescope --act defer`, which frees its paths. Merge the other, then set the first
+one's spec back to INPROGRESS and dispatch it again: `--dispatch` refuses a unit whose spec reads DEFERRED,
+because the write gate would deny its builder.
 
 ## What it does not check
 

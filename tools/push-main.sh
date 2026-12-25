@@ -117,7 +117,7 @@
 # The no-argument invocation keeps BASE's codes, its own exit 2 included, and adds the 6.
 set -u
 # The lander's version, read by its descriptor's `version_from` (TOOL-dWellOiledMachine-10 S14).
-PUSH_MAIN_VERSION=1.3   # gov:kit push-main@1.3 — the deployer's read
+PUSH_MAIN_VERSION=1.4   # gov:kit push-main@1.4 — the deployer's read
 
 # ---- ARGUMENTS, parsed before the first git call ------------------------------------------------
 # BASE accepted no arguments and IGNORED any it was given, so a mistyped `--land` ran the attended

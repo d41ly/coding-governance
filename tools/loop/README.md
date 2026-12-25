@@ -1,4 +1,4 @@
-<!-- gov:kit loop@1.22 -->
+<!-- gov:kit loop@1.24 -->
 # loop — the loop's definition: the gov steps, and where each workflow sits in them
 
 A governed build runs one loop: Plan, Design, Build, Test, Deploy. This kit is where that loop is
@@ -94,9 +94,9 @@ after the probe lines. `read_attendance` returns `{value: adds}` once the rows h
 `confirm-before-act` one before each item whose actor is a role, cause `attendance`, a position
 `autonomy` already gates keeping its gate, and a value no row declares refuses the list. Each gate is
 held until the owner's disposition record of its tag, as every owner gate is. Under an attended value
-`list` ends with `breakpoints: attendance · <value> · adds <members>`, naming `ask-live` a stand-in for
-dFurnishedOrders, whose build changes its entry in `ATTENDANCE_INTERACTIONS` when it lands the
-mechanism; `announce` answers `step.py`, the runtime kit's `step —` announcement (TOOL-dWellOiledMachine-26). The plants `attendance-actor`,
+`list` ends with `breakpoints: attendance · <value> · adds <members>`, a member whose mechanism is unbuilt named a
+stand-in for the build that owes it; none is one now. `ask-live` answers the unattended driver's `write_owner_hold`,
+which holds an owner question raised while the owner attends and asks it live (TOOL-dFurnishedOrders-16); `announce` answers `step.py`, the runtime kit's `step —` announcement (TOOL-dWellOiledMachine-26). The plants `attendance-actor`,
 `attendance-member` and `attendance-twice` of `loop_lib.py`, and `attendance-values`,
 `attendance-missing` and `attendance-plan` of `breakpoints.py`, hold both halves.
 
@@ -126,7 +126,8 @@ row. `derive_composed_declaration` passes both to the roles kit, whose work orde
 `### allow`; `position.py`'s `derive_frontier` puts each on the item's entry where the row declares it, `next`
 included, which the runtime kit hands the act's named call, the one place they are enforced. No gov row carries
 either, so every act's shell list is empty. `check_item_declarations` grades their shape alone: that a script
-exists is the named call's, and how far a rule reaches is nobody's.
+exists is the named call's, and how far a rule reaches is nobody's. The same object carries the row's `map` and
+`unfolds`, null where it has none, which the roles kit reads for the order's `### map` slot (TOOL-dFurnishedOrders-12).
 
 **The actor and the role defaults** (TOOL-dDeclaredLoop-9). `check_item_declarations(items, roles,
 why)` grades each row's actor: one string fullmatching `ACTOR_FORM`, `<kind>:<name>`, its kind in

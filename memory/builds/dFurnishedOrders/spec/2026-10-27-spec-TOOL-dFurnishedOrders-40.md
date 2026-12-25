@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-40 — a receipt target's kit home is the kit's declared home under the target's prefix, never the directory of a receipt row, so a merged or seed row at the repo root widens nothing
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node d · Tier-2 · base 08e30fef · streams tooling · order 7 · advances TOOL-dFurnishedOrders-21
+**Status:** CLOSED · rev-3 · 2026-12-22 · node d · Tier-2 · base 08e30fef · streams tooling · order 7 · advances TOOL-dFurnishedOrders-21
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -11,8 +11,20 @@
 | [2026-10-27-build-TOOL-dFurnishedOrders-38-round3-fix-return.md](../build/2026-10-27-build-TOOL-dFurnishedOrders-38-round3-fix-return.md) | research | TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 |
 | [2026-10-27-build-TOOL-dFurnishedOrders-40-deviation-401.md](../build/2026-10-27-build-TOOL-dFurnishedOrders-40-deviation-401.md) | deviation | — |
 | [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
+| [2026-12-22-build-TOOL-dFurnishedOrders-40-1-acceptance-ledger.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-40-1-acceptance-ledger.md) | journal | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-40-deviation-686.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-40-deviation-686.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-40-deviation-687.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-40-deviation-687.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-40-deviation-688.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-40-deviation-688.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-40-deviation-689.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-40-deviation-689.md) | deviation | — |
+| [2026-12-22-build-TOOL-dFurnishedOrders-40-deviation-690.md](../build/2026-12-22-build-TOOL-dFurnishedOrders-40-deviation-690.md) | deviation | — |
+| [2026-12-24-build-TOOL-dFurnishedOrders-1-runlog-f4d57a71.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-1-runlog-f4d57a71.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 TOOL-dFurnishedOrders-63 TOOL-dFurnishedOrders-72 TOOL-dFurnishedOrders-73 |
+| [2026-12-24-build-TOOL-dFurnishedOrders-40-deviation-921.md](../build/2026-12-24-build-TOOL-dFurnishedOrders-40-deviation-921.md) | deviation | — |
 | [2026-10-27-prompt-TOOL-dFurnishedOrders-38-round3-fix-brief.md](../prompts/2026-10-27-prompt-TOOL-dFurnishedOrders-38-round3-fix-brief.md) | research | TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-40-1-prompt-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-40-1-prompt-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-40-2-spec-writer.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-40-2-spec-writer.md) | log | — |
+| [2026-12-22-prompt-TOOL-dFurnishedOrders-40-fold.md](../prompts/2026-12-22-prompt-TOOL-dFurnishedOrders-40-fold.md) | research | — |
 | [2026-10-27-review-TOOL-dFurnishedOrders-38-spec-audit-round1.md](../reviews/2026-10-27-review-TOOL-dFurnishedOrders-38-spec-audit-round1.md) | spec-audit | TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 |
+| [2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md) | diff-review | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-18 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 TOOL-dFurnishedOrders-63 |
 
 <!-- /gen:spec-records -->
 
@@ -23,48 +35,60 @@ The spec audit of the round-2 promotions
 confirmed finding **id 28 at HIGH**, report item **H3**. Id 15 reports the flat-row form of the same
 widening at MEDIUM as item M13 and takes `TOOL-dFurnishedOrders-41`.
 
-`TOOL-dFurnishedOrders-36` S1 defines a receipt target's kit home as "the directory of each receipt
-row whose `source` sits under that kit's home", and subtracts every tracked `*.test.sh` under it.
-Merged and seed rows land at the repo root: `apply` writes a merged row with `path` set to its
-destination (`tools/govkit/govkit.py:7787-7794`), pytest-parallel-guardrails' merged rule lands
-`pyproject.toml` (`tools/pytest-parallel-guardrails/kit.toml:35-38`), and process-monitor's seed rule
-lands `.process-monitor.conf` (`tools/process-monitor/kit.toml:39-42`). The directory of either row
-is the root, so the root becomes a kit home, and on an adopter that applied either kit every
-`*.test.sh` and every file matching a `project-owned` include anywhere in the tree leaves the scan.
-An adopter's own suite, a run.test.sh under its scripts directory passing `checklist:`, is never
-named, and `witness` and `up` exit 0 over a live call site, against unit 36 §3's "an adopter's own
-suite outside every kit home ... the walk scans it". Unit 36 AC1's fixture holds only an engine row
-under `tools/workflows`, so it cannot see this.
+The finding is against `TOOL-dFurnishedOrders-36` S1 at its rev-2, which defined a receipt target's
+kit home as "the directory of each receipt row whose `source` sits under that kit's home", and
+subtracted every tracked `*.test.sh` under it. Merged and seed rows land at the repo root: `apply`
+writes a merged row with `path` set to its destination (`tools/govkit/govkit.py#_cmd_apply`),
+pytest-parallel-guardrails' merged rule lands `pyproject.toml`
+(`tools/pytest-parallel-guardrails/kit.toml:35-38`), and process-monitor's seed rule lands
+`.process-monitor.conf` (`tools/process-monitor/kit.toml:39-42`). Under that rule the root became a
+kit home, and an adopter's own suite anywhere in the tree left the scan.
 
-This unit derives a receipt target's kit homes from what each kit declares, never from where a row
-landed. It repairs `TOOL-dFurnishedOrders-36` and builds one step after it (order 7).
+Unit 36 closed that root widening when it was built, before this unit: its deviation 682 refuses a
+row landed at the target's root as a home. So AC1 already passes on the tree this unit starts from,
+and it fails only on the row-directory rule with no root exception. Two failures were still live
+there:
+
+- Every other row's directory was still a home. An adopter's suite beside a kit row landed under
+  `.claude/workflows/` was never named, and `witness` and `up` exited 0 over a live call site. AC3
+  fails there.
+- No prefix was read, so one the engine refuses did not refuse the step. AC2's second case fails
+  there.
+
+This unit replaces the whole row-directory rule: it derives a receipt target's kit homes from what
+each kit declares, never from where a row landed. It repairs `TOOL-dFurnishedOrders-36` and builds
+one step after it (order 7).
 
 ## 2. Scope (IN)
 
 - **S1** — The home is declared. On a target holding `.governance/install.json`, `derive_call_sites`
   (`tools/govkit/steps/retired_dispatch_args.py`) takes the kit homes of unit 36 S1 as follows: for
   each distinct `kit` value of the receipt's `files` rows, gov's descriptor of that entry id, read
-  through `read_shipped_descriptors` (`tools/govkit/govkit.py:13283`) on the step's by-path
-  `gov_govkit` load (`TOOL-dFurnishedOrders-35` S1); its `home` resolved under that entry's prefix
-  on the target by `resolve_prefix_token` (`:180-191`). The prefix is the one `target_context`
-  (`:1436-1477`) answers for the entry, given the target's `.governance/deploy.toml` when present,
-  else a descriptor holding only the receipt's top-level `prefix` (written at `:7982`), else `tools`
-  as `target_context` defaults. Observed by AC1 and AC3.
+  through `read_shipped_descriptors` (`tools/govkit/govkit.py#read_shipped_descriptors`) on the
+  step's by-path `gov_govkit` load (`TOOL-dFurnishedOrders-35` S1). That read answers each entry as a
+  pair, the descriptor first, whose `home` is already joined to gov's own tool root. The step takes
+  that tool root off `home`, then resolves the rest under the entry's prefix on the target by
+  `resolve_prefix_token` (`tools/govkit/govkit.py#resolve_prefix_token`). The prefix is the one
+  `target_context` (`tools/govkit/upgrade_steps.py#target_context`, bound back onto govkit) answers
+  for the entry, given the target's `.governance/deploy.toml` when present, else a descriptor holding
+  only the receipt's top-level `prefix` (written by `tools/govkit/govkit.py#_cmd_apply`), else
+  `tools` as `target_context` defaults. Observed by AC1 and AC3.
 - **S2** — No row's directory is a home. The parent directory of a receipt row's `path` takes no
   part in the home set: a merged, seed or engine row landing outside its kit's declared home, at
   the repo root or under `.claude/`, adds nothing to it. Observed by AC1 and AC3.
-- **S3** — The target root is never a home. A resolved home that is the target root, which a
-  root install (`prefix` `.`) of an entry whose descriptor `home` is `.` resolves to, and a resolved
-  home naming no directory on the target, add no directory to the home set; the kit's receipt rows
-  stay subtracted by unit 35's receipt rule. Observed by AC2.
+- **S3** — A flat entry has no home. An entry whose descriptor declares `kind` `flat` adds no
+  directory to the home set at any prefix: its home would be the prefix directory itself, which is
+  the target root on a root install (`prefix` `.`), and a home there would hide every suite the
+  adopter keeps in it. A resolved home naming no directory on the target adds none either. The kit's
+  receipt rows stay subtracted by unit 35's receipt rule. Observed by AC2 at the root; the arm of §7
+  also stages a flat entry at another prefix.
 - **S4** — A refused prefix refuses the step. A per-entry prefix `target_context` refuses raises its
   `Refusal`, and the step exits 1 naming it before any scan, as unit 36 §5 refuses a descriptor
-  that does not parse. Observed by AC2.
+  that does not parse. A flat entry's prefix is graded too, before S3 leaves the entry out. Observed
+  by AC2.
 
 ## 3. Non-goals (OUT)
 
-- A flat entry's home at a prefix other than the root, a `{prefix}/` row landing at the prefix root:
-  the minors batch `TOOL-dFurnishedOrders-41`, for id 15, which builds on S1 and S3.
 - The `project-owned` rows' derivation and their mapping onto the target, and a home gov has no
   descriptor for: `TOOL-dFurnishedOrders-41`, for ids 17, 24, 33 and 8.
 - The kit-file subtraction on each target kind: `TOOL-dFurnishedOrders-35`, unchanged.
@@ -75,7 +99,7 @@ landed. It repairs `TOOL-dFurnishedOrders-36` and builds one step after it (orde
 
 - **consumes-from** `TOOL-dFurnishedOrders-36` — S1's kit home on a receipt target, which S1 to S3 define from the kit's declaration (id 28)
 - **consumes-from** `TOOL-dFurnishedOrders-35` — the step's by-path `gov_govkit` load, through which S1 reads gov's descriptors (id 28)
-- **hands-off** `TOOL-dFurnishedOrders-41` — the declared-home derivation and its target-root guard, which unit 41 extends to flat entries at the prefix root, maps `project-owned` rows through, and gives an outcome for a kit gov has no descriptor for (ids 15, 17, 24, 33, 8)
+- **hands-off** `TOOL-dFurnishedOrders-41` — the declared-home derivation, whose S3 already leaves a flat entry out at every prefix, the outcome id 15 asks of unit 41, and which unit 41 maps `project-owned` rows through and gives an outcome for a kit gov has no descriptor for (ids 15, 17, 24, 33, 8)
 - **hands-off** `TOOL-dFurnishedOrders-43` — S1's receipt-home branch and AC1's fixture, which unit 43 S1 to S3 derive from `apply`'s own rules (id 1 of the fourth audit)
 - **hands-off** `TOOL-dFurnishedOrders-45` — S1's home sketch, S4's prefix read, §5 and AC2 and AC3's fixtures, which unit 45 S1, S5, S6 and S8 settle (ids 25, 5, 13, 27 of the fourth audit)
 - **hands-off** `TOOL-dFurnishedOrders-46` — the govkit selftest arm whose sibling reads unit 46 S8 guards (id 22 of the fourth audit)
@@ -85,14 +109,21 @@ landed. It repairs `TOOL-dFurnishedOrders-36` and builds one step after it (orde
 ### The home set on a receipt target, after this unit
 
 ```
-for eid in {row["kit"] for row in receipt["files"]}:
-    desc  = read_shipped_descriptors(gov_root)[eid]          # absent: no home (unit 41 names it)
-    pfx   = target_context(target, deploy_or_receipt, eid, desc)["prefix"]
-    home  = resolve_prefix_token("{prefix}/" + desc["home"], pfx), normalised
-    home == "." (the target root)        -> no home
+gov_tools = derive_tool_root(gov_root)
+descs     = read_shipped_descriptors(gov_root)               # eid -> (descriptor, its path)
+for eid in {row["kit"] for row in receipt["files"]}:         # not in descs: no home (unit 41 names it)
+    desc, _ = descs[eid]
+    pfx   = target_context(target, deploy_or_receipt, eid, desc)["prefix"]    # refused: the step exits 1
+    desc["kind"] == "flat"               -> no home, at any prefix
+    name  = desc["home"] with its leading gov_tools + "/" removed
+    home  = resolve_prefix_token("{prefix}/" + name, pfx), normalised
     home names no directory on target    -> no home
     else                                 -> home   (unit 36 subtracts its *.test.sh and project-owned files)
 ```
+
+The descriptor read joins each `home` to gov's tool root
+(`tools/govkit/govkit.py#resolve_descriptor_paths`), so putting the target's prefix on `home` as read
+would name a directory one tool root too deep.
 
 ### Why the declaration and not the rows
 
@@ -103,8 +134,9 @@ that home sits on a target. Reading both from gov keeps the step agreeing with `
 
 ### Inventory
 
-Minted: nothing. S1 to S3 are a branch of `derive_call_sites`, and every function they call exists in
-`govkit.py`.
+Minted: nothing. S1 to S3 are a branch of `derive_call_sites`, and every engine function they call is
+reached by name through the by-path govkit load; `target_context` is defined in `upgrade_steps.py`
+and bound back onto govkit.
 
 ### Migration
 
@@ -118,6 +150,10 @@ Live at landing, at order 7, after units 35 and 36.
 
 - `tools/govkit/steps/retired_dispatch_args.py`
 - `tools/govkit/selftest.py`
+- the unit's own records, written by the pass: its acceptance ledger and its deviation records under
+  `memory/builds/dFurnishedOrders/build/`
+
+This spec's status header and the generated lists are the main loop's to write.
 
 ### Alternatives rejected
 
@@ -171,7 +207,7 @@ Live at landing, at order 7, after units 35 and 36.
 
 ## 7. Gates
 
-`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
 New arm: tools/govkit/selftest.py · covers AC1 AC2 AC3 · receipts carrying root-landing merged and seed rows, a root-install flat entry and a row outside its kit's home, each beside an adopter suite, staged by restoring the row-directory rule · none
 
@@ -196,13 +232,17 @@ New arm: tools/govkit/selftest.py · covers AC1 AC2 AC3 · receipts carrying roo
 - rev-1 · 2026-10-27 · initial draft, promoted from the spec audit of the round-2 promotions, id 28
   (HIGH, item H3, related to id 15 at MEDIUM).
 - rev-2 · 2026-10-27 · §3 · the Edges block gains the **hands-off** bullets mirroring TOOL-dFurnishedOrders-43, TOOL-dFurnishedOrders-45, TOOL-dFurnishedOrders-46, promoted from the spec audit of the round-3 promotions (`memory/builds/dFurnishedOrders/reviews/2026-10-27-review-TOOL-dFurnishedOrders-38-spec-audit-round1.md`); nothing else moved.
+- rev-3 · 2026-12-22 · §1, §2 S1 S3 S4, §3, §4 The home set, Inventory and Files touched, §7, §10 · folds five deviation records of the built unit: `2026-12-22-build-TOOL-dFurnishedOrders-40-deviation-686` (gov's tool root taken off the declared home before the target's prefix goes on), `2026-12-22-build-TOOL-dFurnishedOrders-40-deviation-687` (a flat entry has no home at any prefix), `2026-12-22-build-TOOL-dFurnishedOrders-40-deviation-688` (the root widening already closed by unit 36), `2026-12-22-build-TOOL-dFurnishedOrders-40-deviation-689` (the engine seams cited by symbol, the prefix reader in `upgrade_steps.py`) and `2026-12-22-build-TOOL-dFurnishedOrders-40-deviation-690` (the records the pass writes, whose folder trips the leg `recall floor`, now in §7).
 
 ## 10. Reuse audit
 
-The seams extended: `read_shipped_descriptors` (`tools/govkit/govkit.py:13283`), the registry's one
-descriptor reader; `target_context` (`:1436-1477`), the one reader of an entry's prefix on a target;
-`resolve_prefix_token` (`:180-191`), the `{prefix}` resolution; and the receipt's top-level `prefix`
-(`:7982`). `python tools/codebase-map/reuse_lookup.py "the directory a kit homes on a target that
+The seams extended, each reached by name through the step's by-path govkit load:
+`read_shipped_descriptors` (`tools/govkit/govkit.py#read_shipped_descriptors`), the registry's one
+descriptor reader; `target_context`, the one reader of an entry's prefix on a target, defined at
+`tools/govkit/upgrade_steps.py#target_context` and bound back onto govkit; `resolve_prefix_token`
+(`tools/govkit/govkit.py#resolve_prefix_token`), the `{prefix}` resolution; and the receipt's
+top-level `prefix`, which `tools/govkit/govkit.py#_cmd_apply` writes.
+`python tools/codebase-map/reuse_lookup.py "the directory a kit homes on a target that
 holds an install receipt"` ranked `resolve_kit_dir`, `kit_rel`, `kit_dir` and `ask_home_of`;
 `resolve_kit_dir` finds one kit file through a receipt row or a probe and lists no home, and the
 others resolve gov's own kit directories, so no seam beyond the four named derives a home on a

@@ -324,10 +324,10 @@
 // The one module-wide `path`: loadMessages, a byte copy of run-lease.js's, reads it at the top level.
 const path = require('path')
 
-const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.64 — ships inside the hooks kit entry
+const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.65 — ships inside the hooks kit entry
 // TOOL-dBoundRoles-25 S8: the hooks kit's version, which the retired hook file carried until TOOL-dBoundRoles-25; the kit keeps its
 // registry id `agent-cap` (§8 F5), and its `version_from` reads this constant.
-const KIT_AGENT_CAP_VERSION = '1.64' // gov:kit agent-cap@1.64 — engine identity (this file is deployed verbatim; the constant is the deployer's version marker)
+const KIT_AGENT_CAP_VERSION = '1.65' // gov:kit agent-cap@1.65 — engine identity (this file is deployed verbatim; the constant is the deployer's version marker)
 
 const TOOLS = ['Bash', 'PowerShell']
 const MAX_FINDINGS = 6
@@ -1918,7 +1918,7 @@ const ROLE_INDEX = '.claude/roles.json'
  * `{ state: 'ok', shown, roles, harnesses, gates, effort }` otherwise. Only the shape is checked: the value set of
  * `writes` belongs to the index's generator, and a value outside it simply admits no class here.
  * TOOL-aOrientedCast-11 adds two OPTIONAL keys, graded only when present: a role's `gates`, a list of
- * strings, and the top-level `gates`, `{ manifest: <string|null> }`; `gates` is null when absent.
+ * strings, as a role's `subject-reads` is (TOOL-dFurnishedOrders-37 S35), and the top-level `gates`, `{ manifest: <string|null> }`; `gates` is null when absent.
  * TOOL-aGuardedEffort-1 adds a third: the top-level `effort`, a plain object whose `default`,
  * `profiles`, `harnesses` and `unset` are plain objects; `effort` is null when absent.
  * TOOL-dBoundRoles-6 S5 adds a fourth: a role's `role-sha`, 12 lowercase hex digits, the hash of the
@@ -1951,9 +1951,12 @@ function loadRoleIndex(top) {
     if (!r || typeof r !== 'object' || Array.isArray(r) || typeof r.writes !== 'string' || typeof r.agent !== 'boolean') {
       return { state: 'broken', shown, why: `${shape}: role ${n} is not` }
     }
-    // TOOL-aOrientedCast-11 S3: a role's `gates`, when present, is a list of leg names.
-    if (r.gates !== undefined && (!Array.isArray(r.gates) || !r.gates.every((g) => typeof g === 'string'))) {
-      return { state: 'broken', shown, why: `${shape}: role ${n}'s gates is not a list of strings` }
+    // TOOL-aOrientedCast-11 S3: a role's `gates`, when present, is a list of leg names; so is its `subject-reads`,
+    // the `input:` slots its subject arrives in (TOOL-dFurnishedOrders-37 S35). Absent reads as no subject slot.
+    for (const key of ['gates', 'subject-reads']) {
+      if (r[key] !== undefined && (!Array.isArray(r[key]) || !r[key].every((g) => typeof g === 'string'))) {
+        return { state: 'broken', shown, why: `${shape}: role ${n}'s ${key} is not a list of strings` }
+      }
     }
     // TOOL-dBoundRoles-6 S5: a role's `role-sha`, when present, is 12 lowercase hex digits.
     if (r['role-sha'] !== undefined && !(typeof r['role-sha'] === 'string' && /^[0-9a-f]{12}$/.test(r['role-sha']))) {
@@ -2629,8 +2632,8 @@ function readPointedTask(marker, starts) {
 
 /**
  * The prompt an agent was started with, read from its transcript, where spawn-guard.js's rule 6 verified it
- * against its prompt file byte for byte (TOOL-aCountedHours-29, one reader for readWorkOrderAllowance and
- * checkFrameOrder). The transcript is
+ * against its prompt file byte for byte (TOOL-aCountedHours-29, one reader for readWorkOrderAllowance,
+ * checkFrameOrder and readWorkOrderText). The transcript is
  * `<session dir>/subagents/agent-<agent_id>.jsonl`, else `<session dir>/subagents/workflows/<run id>/
  * agent-<agent_id>.jsonl` for the first run id in name order holding one, the session dir being
  * resolveSessionDir's; `agent_id` and each run id reach a path only in RUN_ID_RE's shape. Its first JSONL
@@ -2686,6 +2689,33 @@ function readAgentPrompt(data) {
 }
 
 /**
+ * The text of the work order a role agent was spawned with, for the roles kit's answered-call hook
+ * (TOOL-dFurnishedOrders-6 S2): `{ text, from }`, the prompt itself, or, for a pointer prompt, its marker line and the
+ * `## Task` section of the file it names, since the two lines alone hand no block. `{ why }` when there is no prompt or
+ * the file no longer holds the section the marker hashes; `{ broken }` for a prompt that cannot be trusted. Never throws.
+ */
+function readWorkOrderText(data, env = process.env) {
+  const read = readAgentPrompt(data)
+  if (read.why) return { why: read.why }
+  if (read.deny) return { broken: read.deny }
+  const mark = extractPointerMarker(read.prompt)
+  if (!mark) return { text: read.prompt, from: read.from }
+  const pointed = readPointedTask(mark, [env.CLAUDE_PROJECT_DIR, data.cwd])
+  return pointed ? { text: `${mark.line}\n\n${pointed.section}`, from: pointed.from }
+    : { why: `the prompt in ${read.from} points at ${mark.path}, and no file there holds a ## Task section hashing to ${mark.taskSha}` }
+}
+
+/**
+ * The marker of a pointer prompt (TOOL-aCountedHours-25 S3), one marker outside every fence with no `## Task` line and
+ * no open fence; null for any other prompt.
+ */
+function extractPointerMarker(prompt) {
+  const marks = extractHandoffMarker(prompt)
+  const whole = [...readUnfencedLines(prompt)].every(([, l]) => l !== null && l.replace(/\r$/, '') !== '## Task')
+  return marks.length === 1 && whole ? marks[0] : null
+}
+
+/**
  * S4: the allowance of the work order a role agent was spawned with, read from the prompt readAgentPrompt finds.
  * The allowance is the one `### allowance` heading of the prompt's
  * `## Task` section, both read outside every fence by readUnfencedLines, so a heading quoted in a handed
@@ -2708,10 +2738,10 @@ function readWorkOrderAllowance(data, env = process.env) {
   const { prompt, first } = read
   let from = read.from
   let walked = [...readUnfencedLines(prompt)]
-  const marks = extractHandoffMarker(prompt)
-  if (marks.length === 1 && walked.every(([, l]) => l !== null && l.replace(/\r$/, '') !== '## Task')) {
-    const pointed = readPointedTask(marks[0], [env.CLAUDE_PROJECT_DIR, data.cwd])
-    if (!pointed) return { deny: `the prompt in ${from} points at ${marks[0].path}, and no file there holds a ## Task section hashing to ${marks[0].taskSha}, the marker's task-sha, so the work order's allowance is not read and no write of this typed agent is admitted on its class verdict alone` }
+  const mark = extractPointerMarker(prompt)
+  if (mark) {
+    const pointed = readPointedTask(mark, [env.CLAUDE_PROJECT_DIR, data.cwd])
+    if (!pointed) return { deny: `the prompt in ${from} points at ${mark.path}, and no file there holds a ## Task section hashing to ${mark.taskSha}, the marker's task-sha, so the work order's allowance is not read and no write of this typed agent is admitted on its class verdict alone` }
     from = pointed.from
     walked = [...readUnfencedLines(pointed.section)]
   }
@@ -3045,6 +3075,54 @@ function scanCommandHeads(cmd, depth = 0, opts = {}) {
     out.push(Object.assign({ text, head: a[k], argv: a.slice(k), launched, reserved }, opts.inline ? { here, raw: raw.slice(k) } : {}))
   }
   return out
+}
+
+// ---- the shell-read scan (TOOL-dFurnishedOrders-14) ----------------------------------------------
+
+/** `[count, file]` of `head`'s or `tail`'s <words>: one file after at most one `-n <k>` or `-<k>`, 10 when absent; else null. */
+function parseCountedRead(words) {
+  const w = words[0] === '-n' ? words.slice(1) : /^-\d+$/.test(words[0]) ? [words[0].slice(1), ...words.slice(1)] : ['10', ...words]
+  return w.length === 2 ? w : null
+}
+
+/**
+ * The shell programs whose read of one file has a derivable line range (TOOL-dFurnishedOrders-14 S3), each a function
+ * of the words after its name: `{ file, span }`, `span(n)` the `[lo, hi]` it prints of a file of <n> lines, 1-based and
+ * inclusive, or null for any other shape. `grep` prints lines from anywhere, so its span is the whole file. No entry
+ * writes: a `sed` carrying `-i` is scanWriteTargets' shape and null here, so no command is both a read and a write.
+ */
+const SHELL_READERS = {
+  cat: (w) => (w.length === 1 ? { file: w[0], span: (n) => [1, n] } : null),
+  head: (w) => {
+    const c = parseCountedRead(w)
+    return c && /^\d+$/.test(c[0]) ? { file: c[1], span: (n) => [1, Math.min(Number(c[0]), n)] } : null
+  },
+  tail: (w) => {
+    const c = parseCountedRead(w)
+    const m = c && /^(\+?)(\d+)$/.exec(c[0])
+    return m ? { file: c[1], span: (n) => [Math.max(1, m[1] ? Number(m[2]) : n - Number(m[2]) + 1), n] } : null
+  },
+  sed: (w) => {
+    const m = w.length === 3 && w[0] === '-n' ? /^(\d+)(?:,(\d+))?p$/.exec(w[1]) : null
+    return m ? { file: w[2], span: (n) => [Number(m[1]), Math.min(Number(m[2] || m[1]), n)] } : null
+  },
+  grep: (w) => (w.length === 2 && !w[0].startsWith('-') ? { file: w[1], span: (n) => [1, n] } : null),
+}
+
+/**
+ * The one file read of the Bash command <cmd>, a SHELL_READERS answer, or null. It walks scanCommandHeads' inline,
+ * reserved answer, the walk scanWriteTargets makes, so a pipe, a list, an output redirect and an unquoted
+ * substitution are each more than one entry and no read. A script a launcher runs, a command behind a reserved
+ * word, one that changes its directory (`env -C`) and an operand opening `-` are no read either. The operand is the
+ * word as typed: a glob, a variable or a `~` is not expanded, and names no file.
+ */
+function scanShellReads(cmd) {
+  const cs = scanCommandHeads(cmd, 0, { inline: true, reserved: true })
+  if (cs.length !== 1 || !cs[0].head || cs[0].launched || cs[0].reserved.length || cs[0].inline !== undefined) return null
+  if (/(?:^|\s)(?:-C|--chdir)/.test(cmd)) return null
+  const name = buildBaseName(cs[0].head)
+  const read = Object.prototype.hasOwnProperty.call(SHELL_READERS, name) ? SHELL_READERS[name](cs[0].argv.slice(1)) : null
+  return read && !read.file.startsWith('-') ? read : null
 }
 
 /** G2: the head's basename is a runner. */
@@ -4394,4 +4472,4 @@ function loadMessages() {
 }
 
 if (require.main === module) main()
-module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, readHeredocBodies, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, checkRoleGoverned, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkFrameCaller, checkWriteClass, checkRoleClass, checkPollWait, SHELL_RESERVED_WORDS, scanCommandHeads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane, readUnfencedLines, scanWriteTargets, checkShellWrites, extractTaskSection, buildTaskDigest, readWorkOrderAllowance,checkRoutedEntry, checkDriverRead, RUN_ID_RE, WORKFLOW_RUNS_DIR, resolveSessionDir, KIT_AGENT_CAP_VERSION, extractBuildSlug, extractWorkflowArgs, HANDOFF_MARK_RE, extractHandoffMarker, resolvePolicyHelper, resolveKitDir, checkItemBoundary, deriveActClass, readItemPointer, checkFreeAction, buildGitShaped, readPolicyValue, readCardPreconditions, renderCardPreconditions, loadMessages, buildNativePath }
+module.exports = { resolveToplevel, resolveCommonDir, checkCommand, buildCommandView, readHeredocBodies, buildComparablePath, resolveAllowedRoots, readFrontMatterKey, ANCHOR_MODES, KIT_SCRATCH_GUARD_VERSION, checkRouted, checkBuildable, extractRouteUnits, readConfKey, checkUnarmed, readCard, WRITE_TOOLS, ROUTE_CONF, renderRouteContext, ROUTE_CONTEXT_CAP, loadRoleIndex, checkRoleGoverned, ROLE_INDEX, checkStatusOnlyEdit, buildEditResult, checkRoleGate, checkFrameCaller, checkWriteClass, checkRoleClass, checkPollWait, SHELL_RESERVED_WORDS, scanCommandHeads, SHELL_READERS, scanShellReads, resolveRoleRoot, RUN_STATE_FILE, readDispatchedUnits, readOpenReds, checkRedLane, readUnfencedLines, scanWriteTargets, checkShellWrites, extractTaskSection, buildTaskDigest, readWorkOrderAllowance, readWorkOrderText, checkRoutedEntry, checkDriverRead, RUN_ID_RE, WORKFLOW_RUNS_DIR, resolveSessionDir, KIT_AGENT_CAP_VERSION, extractBuildSlug, extractWorkflowArgs, HANDOFF_MARK_RE, extractHandoffMarker, resolvePolicyHelper, resolveKitDir, checkItemBoundary, deriveActClass, readItemPointer, checkFreeAction, buildGitShaped, readPolicyValue, readCardPreconditions, renderCardPreconditions, loadMessages, buildNativePath }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""record.py — one run's committed record: a closed-schema report and its JSON twin. gov:kit runlog@1.24
+"""record.py — one run's committed record: a closed-schema report and its JSON twin. gov:kit runlog@1.27
 
 A run's model is machine-local, and most runs are made on some other node. This renders the model into
 ONE tracked record in the build folder, under the declared memory root, that every node can read. The
@@ -201,7 +201,7 @@ RECORD_SCHEMA = {
     # where every slot of one of these may be filled from, and `scan_time_slots` reads those slots
     # off this schema rather than from a list typed beside it, so a fact or column added here is
     # declared or refused rather than quietly rendered.
-    "time_classes": ("utc", "duration"),
+    "time_classes": ("utc", "duration", "wall"),
     "headings": ("Summary", "Timeline", "Units", "Decisions", "Conformance", "Anomalies", "Coverage",
                  "Data"),
     "shaped": {
@@ -428,6 +428,9 @@ RECORD_SCHEMA = {
         ("Timeline", "events", "merge", "UTC"): _GIT,
         ("Timeline", "events", "dispatch", "UTC"): _RUN_STATE,
         ("Timeline", "events", "brief", "UTC"): _RUN_STATE,
+        # An act's wall is copied off its COMMITTED act record (TOOL-dSteadyHold-6), never off the
+        # session's JSON result, so git already shows a reader the value.
+        ("Units", "acts", "wall"): _GIT,
         # A review round is a row of the committed run-state file, and that row's own time is what
         # the record renders beside its verdict.
         ("Decisions", "rounds", "UTC"): _RUN_STATE,
@@ -1589,8 +1592,8 @@ def check_table_row(ln, section, cells, table, checks) -> list:
     absent value.
 
     WHAT THE SOURCE RULE DOES NOT CHECK: a time in a table with no `source` column — the Decisions
-    rounds — and every fact's time, neither of which states a source in the record's bytes at all.
-    `check_time_sources` grades those on the declaration, and this rule cannot reach them.
+    rounds, the Units acts — and every fact's time, neither of which states a source in the record's
+    bytes at all. `check_time_sources` grades those on the declaration, and this rule cannot reach them.
     """
     header = table["header"]
     if len(cells) != len(header):

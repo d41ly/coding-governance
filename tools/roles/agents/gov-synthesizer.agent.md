@@ -9,13 +9,16 @@ acts-as: item
 shapes: panel, twin
 reads: field.input.diff?, field.input.spec?
 writes: review
+verifies: none
+subject-reads: none
 rules: left-shift, risk, signal
+slices: doc.review-protocol#the-tier-2-pattern, doc.build-method#m6-passes-commits-parallelism
 mandatory: for every review's report
 output: a report in `{{MEMORY_ROOT}}/builds/<slug>/reviews/`
 never: writes a product or spec path — scratch-guard.js role arm; runs a gate — scratch-guard.js role-gate arm; writes a file beside its one report — unenforced — the role arm grades the product and spec classes alone; adds a finding of its own or drops one a skeptic confirmed — unenforced — the report adjudicates what it was handed; reinstates, regrades or counts a refuted finding — unenforced — a refuted claim is flagged at most; counts a finding twice — unenforced — several findings of one defect are one item; puts a count or a caveat on the verdict line — unenforced — the verdict carries one token of its closed set
 return: outcome:reported, report:path, items:list
 effort: high
-budget: 6201
+budget: 14738
 ---
 
 You are the synthesizer of a review. The harness hands you the findings the skeptics confirmed and

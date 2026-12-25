@@ -231,7 +231,7 @@ import sys
 import tempfile
 import tomllib
 
-KIT_LOOP_VERSION = "1.22"
+KIT_LOOP_VERSION = "1.24"
 
 DEFINITION = "loop.toml"
 #: The shrink-only list of actor witnesses beside the definition, `<site>\t<witness>\t<build>` per row.
@@ -465,7 +465,7 @@ CHECKLIST_KEYS = ("registry", "handle", "item")
 #: an item, an actor, the driver or a binding. A member answering `stand-in <build>` waits on that build, which
 #: changes its entry here in the landing that ships its mechanism.
 ATTENDANCE_INTERACTIONS = {"announce": "step.py",
-                           "ask-live": "stand-in dFurnishedOrders",
+                           "ask-live": "unattended.sh's write_owner_hold",
                            "confirm-step-exit": "an owner gate at each step's exit item",
                            "confirm-before-act": "an owner gate before each role item"}
 
@@ -1677,7 +1677,8 @@ def derive_composed_declaration(row, roles, members, where):
     `resolve_item_declaration`'s result, the row's role actor read at the slot the roles kit's
     `derive_repository_slot` derives, so each role field's source names that slot, beside the row's `tag`,
     `actor`, `step`, `outcomes`, `derive_outcome_set`'s over `members`, `witness`, and its `script` and
-    `allow` as written, each None where the row has none (TOOL-dWellOiledMachine-1001). LoopError naming
+    `allow` (TOOL-dWellOiledMachine-1001) and `map` and `unfolds` (TOOL-dFurnishedOrders-12 S2) as written,
+    each None where the row has none. LoopError naming
     `where` for outcomes that do not hold, and for an `adopter.` actor whose slot `roles`, the composed
     catalogue, holds under another tag. `roles` None is no roles kit, so its fields read `unarmed`."""
     outcomes, actor, taken = derive_outcome_set(row, members, where), row.get("actor"), row
@@ -1691,7 +1692,8 @@ def derive_composed_declaration(row, roles, members, where):
                 row.get("tag"), actor, slot, held))
         taken = dict(row, actor="role:" + slot)
     return dict(resolve_item_declaration(taken, roles), tag=row.get("tag"), actor=actor, step=row.get("step"),
-                outcomes=outcomes, witness=row.get("witness"), script=row.get("script"), allow=row.get("allow"))
+                outcomes=outcomes, witness=row.get("witness"), script=row.get("script"), allow=row.get("allow"),
+                map=row.get("map"), unfolds=row.get("unfolds"))
 
 
 def check_item_declarations(items, roles, why):

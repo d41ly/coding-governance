@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.157 -->
+<!-- gov:kit unattended@1.160 -->
 # The unattended-run kit
 
 The binding contract is not here. It is `UNATTENDED-PROTOCOL.md` together with
@@ -95,13 +95,13 @@ rule that would not fit. The sentence lived in the protocol itself until `TOOL-d
 needed the bytes; it is the kit's own history rather than a rule any run follows, so it belongs
 here, where nothing is capped.
 
-**One Skill placeholder is probed rather than read.** The Skill tells a run to execute the
-memory-tree kit's bug-class checklist, so it names that kit's `gotchas.py` by path. An adopter may
-install the memory-tree kit flat in its tool root, so the adopter takes the first TRACKED of the
+**One Skill placeholder is probed rather than read.** The Skill names the memory-tree kit's
+`migrate_backlog.py` by path, and the conf stamp that kit's index generator, so the adopter needs the
+directory that kit sits in, found by its `gotchas.py`. An adopter may install the memory-tree kit flat in its tool root, so the adopter takes the first TRACKED of the
 nested and the flat spelling, and refuses when git tracks neither. Nothing is written in that case.
 `MEMORY_TREE_DIR=<dir>` in the environment overrides the probe, and it must name a directory whose
-`gotchas.py` is tracked. The review-harness kit's build harness carries the same command and fills
-it the same way.
+`gotchas.py` is tracked. The review-harness kit's build harness probes for the same directory the
+same way.
 
 **The Skill's harness citations resolve through the install receipt first** (`TOOL-dRenderedAnchor-6`).
 Its `{{TOOL_ROOT}}<home>/<file>` citations name the review-harness kit's build harness and the child
@@ -411,8 +411,8 @@ line reads `loosening` or `breaking` with one `git grep`, and reads each candida
 memory-tree kit's `build_records.py read`, which decides. For each it files one HIGH ask through the
 leg-ask factory `write_leg_ask`, naming the unit, the record's file stem and `git revert --no-edit
 <sha>` of the oldest commit adding the record; a second close reuses the OPEN ask and writes nothing.
-Its lines open `deviations:`, the prefix `ASK_SAY` hands `write_ask_rows` and `write_leg_ask`, which
-print `gates-green:` for every other caller. One line per candidate and one count line,
+Its lines open `deviations:`, the prefix `ASK_SAY` hands `write_ask_rows`, `write_leg_ask` and
+`write_ask_views`, which print `gates-green:` for a caller that sets none; `--repaired` sets `repaired:`. One line per candidate and one count line,
 `deviations: <n> record(s) of <slug>, <c> loosening or breaking, <f> filed or reused`, then the close
 goes on. It never refuses the close: an unresolved kit, a blank `ASKS_CMD`, a record in no commit and
 a risk outside the set each print one line and file nothing. The asks are staged, so under `in-place`
@@ -598,7 +598,8 @@ check-playbook.sh                # playbook validity, including the fixture
 check-pass-order.sh              # refuses a unit built before it was specced
 check-brief-recorded.sh          # refuses a closed unit whose build commit records no brief
                                  # both grade only the run's commits past the remote's tip, else all
-check-driver-populations.sh      # every driver verb has a parity row, every free-text verb a matrix run, every conf key a default
+check-driver-populations.sh      # every driver verb has a parity row, every free-text verb a matrix run, every conf key a default;
+                                 # a usage placeholder in neither class, free text nor closed form, reds
 run-unattended-gates.sh --serial # the kit's self-tests, only on the owner's typed opt-in; the mode
                                  # is declared, --pooled withholds every cost verdict, bare REFUSES
 run-unattended-gates.sh --pooled # the verdict work touching this kit owes: parity against the calibrated
