@@ -31,6 +31,8 @@
 # without a python launcher or without the kit, and in both cases it SAYS SO and lets the commit
 # through — a commit-time carrier that blocks work because an interpreter is missing gets disabled,
 # and the same audit binds again at the push boundary, where check 26 runs over the whole history.
+# A wrong shell is no missing launcher: under WSL's bash over a Windows checkout every arm that needs
+# python stops the commit, exit 2, naming the shell to use.
 #
 # ONE QUESTION RUNS ON EVERY COMMIT, AHEAD OF THE MERGE-ONLY EXIT (TOOL-aWindowedPass-3): the
 # unattended kit's `--check-commit`, which refuses an open dispatched pass's commit that stages a path
@@ -78,7 +80,7 @@ finish_ok() { write_commit_witness commit-msg "$1"; exit 0; }
 # gov-side only — an adopter wires its own carrier, which is what the runbook's switch section says.
 # Loaded once, by whichever arm below needs it first.
 py=""
-load_python() {  # -> 0 with py set · 1 no resolver · 2 the wrong shell · 3 no usable launcher
+load_python() {  # -> 0 with py set · 1 no resolver · 3 no usable launcher
   [ -n "$py" ] && return 0
   local base resolver=""
   for base in "$top/$tool_root/lib" "$top/lib"; do
@@ -88,7 +90,7 @@ load_python() {  # -> 0 with py set · 1 no resolver · 2 the wrong shell · 3 n
   # shellcheck source=/dev/null
   . "$resolver"
   . "${resolver%/*}/refuse-wrong-shell.sh"
-  refuse_wrong_shell || return 2
+  refuse_wrong_shell || exit 2
   py=$(resolve_python) || { py=""; return 3; }
 }
 
@@ -101,9 +103,10 @@ write_refusal_exit() { # rule · exit status -> the journal line where a kit and
     local base
     for base in "$top/$tool_root/runtime" "$top/runtime"; do
       if [ -f "$base/breaker.py" ]; then
-        load_python && "$py" "$base/breaker.py" refusal --pack git:commit-msg --rule "$1" --actor self \
+        # A subshell, so a wrong shell's own exit leaves the refusing check's status standing.
+        ( load_python && "$py" "$base/breaker.py" refusal --pack git:commit-msg --rule "$1" --actor self \
           --remedy "fix what the refusing check names and commit again" \
-          ${CLAUDE_CODE_SESSION_ID:+--session "$CLAUDE_CODE_SESSION_ID"}
+          ${CLAUDE_CODE_SESSION_ID:+--session "$CLAUDE_CODE_SESSION_ID"} )
         break
       fi
     done
@@ -205,7 +208,6 @@ case "$rc" in
   1) echo "commit-msg: the python-launcher resolver is not beside this tree, so the transition audit"
      echo "commit-msg: did NOT run over this merge. Check 26 still binds at the push boundary."
      finish_ok "$1" ;;
-  2) exit 2 ;;
   3) echo "commit-msg: no usable python launcher, so the transition audit did NOT run over this merge."
      echo "commit-msg: Check 26 still binds at the push boundary."
      finish_ok "$1" ;;
