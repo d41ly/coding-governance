@@ -26,12 +26,21 @@ dReboundCard's closing diff review, round 1, item M2, review id 9
 brief sits under the build's `prompts/` or is its `README.md`. An untracked brief outside that
 folder was offered `git add -- <brief>`, and once added it was refused by the folder test.
 
+A second instance is the ask door, found by aQueuedLanding's closing review, round 2, item M3
+(`2026-12-24-review-TOOL-aQueuedLanding-1-diff-review-round2`). `write_new_ask` in `tools/memory-tree/gov_record.py`
+refused a replayed ask whose severity or `KEEP` row was not held, and told the caller to write that row by hand.
+The ask already had a row of that class, and the backlog check refuses two of one class on one ask, verdict V4. The
+fixture asserted the printed text, so it held the wrong advice in place.
+
 ## The fix
 
 Offer a remedy only for input that clears every later check, testing those checks' conditions
 where the remedy is decided, without reordering the chain's verdicts. KICK-dReboundCard-5 S1 sets
 R5's remedy candidate only where the folder condition already holds, so the order of R5's two
 refusals, from KICK-aRoutedQuill-1, is unchanged.
+
+The checklist line: a plant that asserts a remedy's text also applies the remedy, and asserts that the checks the
+input meets next hold.
 
 ## Related
 
@@ -43,5 +52,7 @@ where this record is about which input it may be offered for.
 
 The instance is gated by the M2 R5 arm in `skills/session-kickoff/manifest-check.test.sh`, an
 untracked file in the build folder outside `prompts/` that gets the bare refusal with no `git add`.
+The second is gated by the `ask-door` plant of `tools/memory-tree/build_records.py`, whose replay cases each apply
+the remedy as printed and parse the backlog again; the memory-hygiene self-test runs it.
 The class has no machine gate: no line predicate tells a remedy's guard from the later checks it
 must clear, since which checks come later is the program's control flow, not its spelling.
