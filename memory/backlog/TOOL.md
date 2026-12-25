@@ -690,7 +690,7 @@ Cite ids, never line numbers.
 | [TOOL-dLinkedLibrary-110](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | THE MAP README HAS TWO CONTRACTS. TOOL-dLinkedLibrary-25 AC2 has… |
 | [TOOL-dLinkedLibrary-111](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | SEEN-RED OWES A RETIRED SPEC'S ARMS. seen_red.py --build reads every… |
 | [TOOL-dLinkedLibrary-119](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | A BUILDER MOVES A PIN ITS SPEC NEVER NAMES. TOOL-dLinkedLibrary-43 and… |
-| [TOOL-dLinkedLibrary-120](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | EIGHT RED-FIXES RAN OVER THE INLINE LANE, WAIVED UNATTENDED. a28c8c61,… |
+| [TOOL-dLinkedLibrary-120](../builds/dLinkedLibrary/BACKLOG.md) | SPECCED | MED | TOOL-aLapsedWaiver-3 | 2026-12-15 | EIGHT RED-FIXES RAN OVER THE INLINE LANE, WAIVED UNATTENDED. a28c8c61,… |
 | [TOOL-dLinkedLibrary-121](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | BUILDERS COMMIT TOOLS CODE WITHOUT CODE_ENRICH. Several dLinkedLibrary… |
 | [TOOL-dLinkedLibrary-122](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | THE POSITION READ IS SLOW AND LAGS. Through this run the card's forks… |
 | [TOOL-dLinkedLibrary-123](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | RECORD-ORIGIN IS UNARMED ON THE REAL TREE. TOOL-dLinkedLibrary-37's… |

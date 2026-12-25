@@ -1,6 +1,6 @@
 # TOOL-aLapsedWaiver-2 — a commit that breaks a rule is refused when it is made, when it is merged and when it is pushed
 
-**Status:** SPECCED · rev-2 · 2026-12-25 · node a · Tier-2 · base 0639f35227d4b73ccf257317ddffa299c9d5b0c5 · streams tooling · order 2
+**Status:** SPECCED · rev-3 · 2026-12-25 · node a · Tier-2 · base 80f4952025d434d73ffba1311f3482753e5f217a · streams tooling · order 2 · ratified 2026-12-25
 
 <!-- gen:spec-records -->
 
@@ -10,9 +10,11 @@
 | [2026-12-25-build-TOOL-aLapsedWaiver-1-research-history-replay.md](../build/2026-12-25-build-TOOL-aLapsedWaiver-1-research-history-replay.md) | research | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-3 |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-1-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-1-prompt-writer.md) | log | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-3 |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-5-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-5-prompt-writer.md) | log | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-3 |
+| [2026-12-25-prompt-TOOL-aLapsedWaiver-1-7-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-7-prompt-writer.md) | log | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-3 |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-brief.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-brief.md) | research | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-3 |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-2-1-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-2-1-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-2-2-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-2-2-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aLapsedWaiver-2-3-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-2-3-spec-writer.md) | log | — |
 | [2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round1.md](../reviews/2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round1.md) | spec-audit | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-3 |
 | [2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round2.md](../reviews/2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round2.md) | spec-audit | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-3 |
 
@@ -33,35 +35,33 @@ landing.
   Observed by AC2 and AC12.
 - **S3** — A red fix gets the same answer at the commit as in the pushed range, the lane key `bar.inline-red-fixes` included.
   Observed by AC3.
-- **S4** — At a merge the hook grades the commits that the merge brings in and that are not on the remote default branch.
-  Observed by AC4, AC5 and AC13.
-- **S5** — The `_rl_` block of `.githooks/pre-push` grades every commit that the push publishes for the first time, on every
-  ref and before any bar. No second block is added. Observed by AC6 and AC7.
-- **S6** — A push check that crashes refuses the push. One that cannot run prints one line and lets it go on. Observed by AC8.
+- **S4** — At a merge the hook grades the commits that the merge brings in and that have not landed. Landed is the remote
+  default branch, or the local default branch where the clone holds no ref for that one. Observed by AC4, AC5 and AC13.
+- **S5** — The `_rl_` block of `.githooks/pre-push` grades every commit that the push publishes for the first time and that has not
+  landed, on every ref and before any bar. No second block is added. Observed by AC6 and AC7.
+- **S6** — A push check that crashes refuses the push. At the commit and at a merge a crash is let through, with a line that the
+  check did NOT run. A check that cannot run prints one line at each place, and the work goes on. Observed by AC8.
 - **S7** — The lander's `Gov-Mint:` commit is admitted at the merge and at the push, as in the leg. Observed by AC9.
 - **S8** — The two refusal names of the push block say what they now cover: `routed-commits` replaces `red-fix-limits`, and
   `routed-commits-unjudged` replaces `red-fix-limits-unjudged`. The journal rule `red-fix-trailer` of the commit hook becomes
   `routed-commits`. Observed by AC6, AC8 and AC10.
-  **Readers:** by name: the `exits.tsv` rows of `.githooks/pre-push.runlog.test.sh` and the `rl` block of
-  `.githooks/pre-push.test.sh`; by value: NO VALUE READERS, because the lander prints any name it reads and compares
-  it to no list. This unit rewrites each.
+  **Readers:** by name: the `exits.tsv` rows of `.githooks/pre-push.runlog.test.sh`, the `rl` block of
+  `.githooks/pre-push.test.sh`, and the list of journal rules in `help/runtime.md`, which never had the old one; by value:
+  NO VALUE READERS, because the lander prints any name it reads and compares it to no list. This unit rewrites each.
 - **S9** — The help pages, the kit README, the module's docstring and the comments of both hooks say where a commit is
   refused, and what is not seen there. No page or comment still says that a hook does not read the lane key. Observed by
   AC10.
-- **S10** — Where no remote-tracking ref can say what has landed, the commits at or before the mark of the debt file count as
-  landed, at the merge and in `--grade-commits`. Every refusal there names the one command that makes the file. Observed by
-  AC5 and AC11.
+- **S11** — `tools/push-main.sh --prepare` tells a merge that failed with no conflict from one that conflicts, and prints what
+  git and the hook said. Observed by AC14.
 
 ## 3. Non-goals (OUT)
 
 - What the limits count, and the text of a refusal over a limit. That is TOOL-aLapsedWaiver-1.
-- What the leg grades, what a landed commit costs, the waiver key and remote CI. That is TOOL-aLapsedWaiver-3, and so are the
-  debt file itself, its rows and `--debt-write`. This unit reads the mark line and writes nothing.
+- What the leg grades, what a landed commit costs, the debt file, the waiver key and remote CI. That is TOOL-aLapsedWaiver-3.
 - An edit of the canonical block `resolve_compare_base`, or of its copies (section 10).
 - A key that names further landed refs, such as the upstream branch of a fork.
-- `tools/push-main.sh`, which another branch holds. Section 8, F1 says what that leaves.
+- Any other edit of `tools/push-main.sh`. The merge of its attended path already prints what git and the hook say.
 - The content of a merge itself, such as a conflict resolution that adds product code. It is not graded today either.
-- A commit hook for a rebase, a cherry-pick, a revert or `git am`. The push sees those commits.
 - `.githooks/commit-msg` for other repositories. It is used in this repository alone.
 - The deviation join, which stays in the leg, and a self-test suite run whole.
 
@@ -70,13 +70,7 @@ landing.
 - **consumes-from** `TOOL-aLapsedWaiver-1` — `check_red_fix_limits`, `load_spec_paths` with its revision and index,
   `render_limits_remedy` and the exits of both red-fix verbs. Without them a fresh generated file is refused at the commit
 - **hands-off** `TOOL-aLapsedWaiver-3` — `check_commit_rules`, whose `landed` switch tells the history from new commits;
-  `resolve_landed_tip` with its three outcomes; and the one reader of the debt file's mark line. That unit writes the file, reads
-  its rows and adds `--debt-write`, the command that a refusal here names
-
-The reader of the mark line is `parse_debt_mark`. It stands here because no spec may rest on a unit ordered after it (M2), and
-`--grade-commits` reads the mark. The `parse_debt_file` of TOOL-aLapsedWaiver-3 calls it for that one line, so the line keeps
-one parser. The criteria here write the file by hand. The three units land together, so no landed refusal names a command that
-is not there.
+  `resolve_landed_tip` with the table that states its answers; and the verb `--grade-commits`
 
 ## 4. Design
 
@@ -94,21 +88,21 @@ Read at the base commit.
 | The block refuses on exit 1 with a finding, goes on at exit 2, and refuses as unjudged on any other exit | `.githooks/pre-push` |
 | The kit holds the remote ladder, and `deviation_join.py` already calls it for the default branch | `tools/memory-tree/deviation_join.py#read_decision_ref` |
 | Both hooks run from a copy of the default branch's files, over the kit of the tree they stand in | `.githooks/pre-push`, its drift note |
+| `--prepare` throws the output of its merge away, aborts it, and reads every failure as a conflict | `tools/push-main.sh#write_prepared_merge` |
 
 Probed on 2026-12-25 with git 2.56.1: a merge that makes a commit and a commit after `git merge --squash` run `commit-msg`.
 A fast-forward, a clean cherry-pick, a revert, a rebase and `git am` do not.
 
 ### One predicate
 
-Five functions of `routed_commits.py`:
+Four functions of `routed_commits.py`:
 
 | Name | What it does |
 |---|---|
 | `read_commit_rules(repo)` | reads the conf, the tracked paths, the leg manifest's path and the id pattern once, and holds the two caches of a run: the guarded list and the lane key |
 | `check_commit_rules(repo, rules, commits, id_map, landed)` | grades a list of commit records and returns the violations, the limit findings and the counts. It prints nothing and reads no waiver |
 | `load_named_specs(repo, rules, commits, rev="HEAD", index=None)` | the id map for the ids that `commits` name, read by `load_spec_paths` from the `spec/` folders of those builds alone |
-| `resolve_landed_tip(repo)` | `(sha, ref, reason)`: the remote default tip, or why there is none, by the table below |
-| `parse_debt_mark(text)` | the sha of the one line `judged-through`, a tab and 40 hex digits; empty where there is no such line or more than one |
+| `resolve_landed_tip(repo)` | `(sha, ref, reason)`: the landed tip, the ref it was read from, and why that is not the remote's own ref, by the table below |
 
 `check_commit_rules` holds the code that `check_routed_commits` holds today: the merge, cutoff and path tests, the ids, the
 spec at the first parent, the trailer, the lander's mint and the limits. `landed=True` admits a red fix whatever the lane key
@@ -122,39 +116,34 @@ repository lies in the folder of its own build, 3500 of 3500 (PINNED 2026-12-25)
 
 ### What has landed
 
-`resolve_landed_tip` has three outcomes. This table is the one place that states them.
+`resolve_landed_tip` answers with one triple, and this table is the one place that states it. The remote and `<branch>` are those
+of the ladder, `row_grammar.resolve_remote`, with git's own variables held aside. The ladder takes the branch from
+`GOV_DEFAULT_BRANCH`, else from the remote's `HEAD`. Where it names none, the local branch is the one that
+`GOV_DEFAULT_BRANCH` names, else `main`, as `derive_landed_revision` of the policy kit has it.
 
 | Outcome | `sha` | `ref` | `reason` | When |
 |---|---|---|---|---|
-| the tip is known | the tip | `refs/remotes/<remote>/<branch>` | empty | the remote's `HEAD` names a branch and its ref is there |
-| the tip cannot be told | empty | empty | the ladder's own text, which names `export GOV_REMOTE=<remote>` | the remote ladder refuses |
-| the same | empty | `refs/remotes/<remote>/HEAD` | names `git remote set-head <remote> -a` | the remote has tracking refs and its `HEAD` names no branch |
-| the same | empty | `refs/remotes/<remote>/<branch>` | names `git fetch <remote>` | the remote has other tracking refs and not this one |
-| no ref says what has landed | empty | empty | empty | there is no remote, or the remote has no tracking ref at all |
+| the remote's ref | the tip | `refs/remotes/<remote>/<branch>` | empty | the ladder names both, and the ref is there |
+| the local branch, no remote | the tip | `refs/heads/<branch>` | empty | there is no remote |
+| the local branch, with a remote | the tip | `refs/heads/<branch>` | the cause and its command | the clone holds no ref for the remote's default branch |
+| the tip cannot be told | empty | empty | the cause and its command | that local branch is missing too |
 
-A caller tells the outcomes by `sha` and `reason`. In the second one `ref` tells a refusal of the ladder, which has none, from a
-ref that is not there. A remote with no tracking ref yet takes the third outcome and not the second: nothing was ever fetched
-from it or pushed to it, so to this clone it is the same as no remote.
+| Cause | The command that the reason names |
+|---|---|
+| the ladder refuses: several remotes and none chosen, or a name that is no remote | the ladder's own text, with `export GOV_REMOTE=<remote>` |
+| the ladder names no branch | `git fetch <remote> '+refs/heads/*:refs/remotes/<remote>/*'`, then `git remote set-head <remote> -a` |
+| the ref of the named branch is not there | `git remote set-branches --add <remote> <branch>`, then `git fetch <remote>` |
+| no remote and no such local branch | `export GOV_DEFAULT_BRANCH=<branch>` |
 
-The remote is the ladder's, `row_grammar.resolve_remote`, with git's own variables held aside. The branch is the one that the
-remote's `HEAD` names, and it is never guessed: with no such `HEAD`, a stale `origin/main` would otherwise pass for the tip.
-`GOV_DEFAULT_BRANCH` is not read. `GOV_REMOTE` is, because it is the ladder's own remedy where several remotes exist, so the
-environment can choose which configured remote is asked. The branch and the sha still come from that remote's own refs, and
-the output names the ref.
+Each line of output names the ref, and the reason follows where there is one. Probed on 2026-12-25: the commands of the second row
+give the remote's ref in a single-branch clone and in a clone that never fetched, where `set-head` alone fails. On a remote with
+no default branch yet no command can. The local branch answers there, until the first push of the default branch.
 
-**The third outcome.** The commits at or before the mark of `<MEMORY_ROOT>/project/routed-debt.txt` count as landed and are
-not graded: those that `git rev-list <graded tip> ^<mark>` leaves out. The merge takes this rule as the push does; without it a
-merge of the default branch would list every old violation. A file that is absent, or whose mark names no commit of the clone,
-gives no mark, and every commit is graded. What is left is graded with `landed=True`, since the lane key is read at the landed
-revision and a remote with no ref has none. **The mark is trusted here**: it comes from the tree that is being graded, and
-nothing can check it. Where a tip is known the mark must be its ancestor, so it could exempt nothing that has not landed, and
-neither the merge nor `--grade-commits` reads it. Each refusal in this state ends with this line:
+**The switch.** `landed` is False wherever a tip is known, at the merge and in `--grade-commits`. Where none can be told it is
+True: old history is then in the list, and a lane key turned off would refuse each red fix made while it was on.
 
-```text
-routed-commits: no remote-tracking ref says what has landed. Fetch the remote if it holds the default branch already. Else one run of `python tools/memory-tree/routed_commits.py --debt-write` makes memory/project/routed-debt.txt where there is none, and the commits up to its mark count as landed
-```
-
-The leg takes the same rule over all of `HEAD`, in TOOL-aLapsedWaiver-3.
+**A remote's `main` is never guessed.** With no `HEAD` of the remote, a stale `origin/main` would pass for its tip. The environment
+can choose which configured remote and which branch are asked, as for every reader of the ladder.
 
 ### At the commit
 
@@ -188,8 +177,8 @@ The reasons are the leg's own: `names no unit`, `no spec defines it at HEAD`, `n
 texts, which now say `at that commit` where the verb said `at the index`. A limit finding keeps its line and its way out.
 A spec that is staged in the same commit as the code is no earlier spec, so the commit is refused, as the leg refuses it.
 
-**An amend.** No hook is told of one, so the verb judges every commit with `HEAD` as its parent. Two amends pass here, and the
-push refuses both:
+**An amend.** No hook is told of one, so the verb judges every commit with `HEAD` as its parent. Three amends pass here, and the
+push refuses each:
 
 - One that only changes the message. The path test of step 1 reads the index alone for a message with no trailer. Reading
   `HEAD`'s own change as well would refuse good commits. Of the last 600 commits, 319 change no product path (PINNED 2026-12-25).
@@ -197,21 +186,23 @@ push refuses both:
 - One that adds product code to the commit that holds the spec. The verb finds that spec at `HEAD`. The amended commit then holds
   the spec and the code together, with no spec at its first parent. Refusing on `HEAD`'s own change would also refuse the
   normal case, the first product commit after the spec commit.
+- One that grows a red fix past a limit, or puts a trailer on an oversized commit. The verb counts the lines that the index adds
+  to `HEAD`, and not those of the amended commit.
 
 `memory/gotchas/commit-time-diff-blind-to-amend.md` asks for `HEAD`'s change every time. It gets this check as a stated exception,
-with these two reasons.
+with the three amends and the reasons.
 
 ### At a merge
 
 With `MERGE_HEAD` present the same verb takes the merge arm and does not read the message. Step 1 on the conf stands first here
 too, so a conf with no product path prints nothing.
 
-1. Ask `resolve_landed_tip`. Where the tip cannot be told, exit 2 with the reason, and the hook lets the merge through
+1. Ask `resolve_landed_tip`. Where the tip cannot be told, print the reason and exit 2, and the hook lets the merge through
    (section 8, F2).
-2. `git rev-list --no-merges` over every line of `MERGE_HEAD`, less `HEAD` and less the tip. In the third outcome less the
-   mark, read from the index, which holds the merged tree.
-3. Print one line with the count and the ref. An empty list exits 0. A merge of the remote default branch ends here.
-4. Read the commits, load the map from the index, and call `check_commit_rules`, with `landed=False` where the tip is known.
+2. `git rev-list --no-merges` over every line of `MERGE_HEAD`, less `HEAD` and less the tip.
+3. Print one line with the count and the ref, and the reason where there is one. An empty list exits 0. A merge of the default
+   branch ends here.
+4. Read the commits, load the map from the index, and call `check_commit_rules` with `landed=False`.
 5. Any finding exits 1. The hook then refuses the merge, and the transition audit does not start.
 
 ```text
@@ -221,7 +212,20 @@ routed-commits FAILED — a commit that is not on refs/remotes/origin/main break
 routed-commits: this merge was not made. Leave it with `git merge --abort`, change the commit on its branch, and merge again
 ```
 
-In the third outcome both lines say `that no remote-tracking ref shows as landed` in the place of the ref.
+### The exits at the commit and at a merge
+
+The hook prints the output of the verb, and then acts on its exit:
+
+| Exit | When | What the hook does |
+|---|---|---|
+| 0 | no finding | nothing |
+| 1, with a line that opens `routed-commits FAILED` | a finding | refuses as `routed-commits` |
+| 2 | the check cannot run, or the tip cannot be told | prints one line, `the routed-commits check did NOT run`, and goes on |
+| any other, or 1 with no such line | a crash or a signal | prints that line with the exit, and goes on |
+
+A traceback exits 1 too, so the hook reads the line and not the exit alone. The crash is let through by choice: the push refuses it
+as `routed-commits-unjudged`, and a half-updated kit does not stop all work in a tree. The transition audit of a merge still runs
+after it. A missing kit and a missing python print the same line.
 
 ### At the push
 
@@ -237,15 +241,17 @@ The path `:/` leaves out a commit that changes no file, such as a run's claim, s
 `--full-history` git also leaves out a commit whose change a later merge dropped, as a probe showed.
 
 `--grade-commits <rev>` is new. It reads shas, at most 500 to one log call, loads the map from the tree of `<rev>`, and
-calls `check_commit_rules` with `landed=False`. `<rev>` is the pushed tip, because an id is defined where the commits go and
-not in the tree that happens to be checked out.
+calls `check_commit_rules` with `landed` as "What has landed" says. `<rev>` is the pushed tip, because an id is defined where the
+commits go and not in the tree that happens to be checked out.
 
 **The first push to a remote.** With no tracking ref, `--not --remotes` takes nothing off the list. The verb asks
-`resolve_landed_tip`, and in its third outcome leaves out the commits at or before the mark of the file in `<rev>`. That is what
-a project meets when it adds its first remote or moves to another host. The hook starts the verb with `GOV_REMOTE` set to
-`$push_remote`, which it already holds, so the question is asked of the remote that the push goes to. A push to a URL names
-none, and the ladder answers there. Where the tip cannot be told, every commit on the list is graded, and a refusal prints
-the reason under its findings.
+`resolve_landed_tip`. Where the answer is the local branch, it leaves out the commits that `git rev-list <rev> ^<tip>` does not list,
+and prints their count and the ref. So old violations stop no push to a new remote, whichever branch goes first. Under the
+remote's own ref the whole list is graded, since a caller such as remote CI names a range that has landed. Where the tip cannot
+be told the whole list is graded too, and a refusal prints the reason under its findings.
+
+The hook starts the verb with `GOV_REMOTE` set to `$push_remote`, so the remote that the push goes to is asked. A push to a URL
+names none, and the ladder answers there.
 
 | Exit | When | What the hook does |
 |---|---|---|
@@ -271,17 +277,18 @@ with `git rebase` in the place of `git merge --abort` in its last line.
 ### What the check does not catch
 
 - `--no-verify`, at any of the three places. Such a commit is caught at the next one, and in the end by the leg.
-- An amend that only changes the message, an amend that adds product code to the commit of its spec, a fast-forward merge, a
-  rebase, a cherry-pick, a revert and `git am`. The push catches each.
+- The three amends of "At the commit", a fast-forward merge, a rebase, a cherry-pick, a revert and `git am`. The push catches each.
 - A message typed in an editor with no blank line above git's own comment lines. The copy that keeps them can find a unit id
   there, such as the one in the branch's name, and the commit passes. The push catches it.
 - A bad commit that a branch published before this unit. The push of another ref does not list it again. A merge refuses it,
   and the leg refuses it at the landing.
-- A merge where the remote default branch cannot be told. The push is then the first to grade.
-- A merge under a `GOV_REMOTE` that names another configured remote. The default branch of that remote is then what has landed,
-  and a bad commit on it is let in. The output names the ref. A value that names no remote is a refusal of the ladder.
-- A mark that was moved by hand, where no remote-tracking ref says what has landed. The commits up to it are not graded.
-- The lane key where no ref says what has landed. A red fix is admitted at the merge and at the push whatever the key says.
+- A merge where the tip cannot be told, and a commit or a merge where the check crashes. The push is then the first to grade.
+- A merge under a `GOV_REMOTE` or a `GOV_DEFAULT_BRANCH` that names another ref. A bad commit on that ref is then let in, and the
+  output names it.
+- A bad commit made on the local default branch, where the clone holds no ref for the remote's. The commit hook still refuses it,
+  but one that passed the hook counts as landed at the merge and at the push. With no remote it is only recorded, by
+  TOOL-aLapsedWaiver-3.
+- The lane key where the tip cannot be told. A red fix is admitted at the push whatever the key says.
 - A push from a tree whose kit is older than this unit. The hook is newer than the kit there, the verb is unknown, and one
   line says so. Until that branch takes the default branch in, the push grades its red-fix limits no longer. The commit still
   does.
@@ -296,11 +303,13 @@ What it did not see before stays unseen: whether the unit's scope covers the cha
 - **A fork.** What has landed is the default branch of one remote. A merge of `upstream/main` into a fork that tracks `origin`
   grades each upstream commit that `origin/main` does not hold, and nobody in the fork can change one. `GOV_REMOTE=upstream`
   for that one merge lets it through. The push does not list a commit that `upstream/main` holds. The leg grades the pushed
-  range as it does today. No key names a second landed ref.
-- **A push of several branches to an empty remote.** Each tip is graded by the file in its own tree, so a branch older than the
-  file is refused. Push the default branch first; the others then list only what is new.
-- **A red fix at the commit while the remote has no tracking ref.** The policy reader finds no landed revision, so the lane
-  reads as off, and the reader's line is printed. The first push ends that state.
+  range as today.
+- **A local default branch that is behind, in a clone with no ref for the remote's.** A merge of `origin/main` then grades what the
+  local branch does not hold, and an old violation there refuses it. The output names the commands that end this.
+- **A red fix in such a clone.** The policy reader finds no landed revision, so the lane can read as off, and the reader's line
+  is printed. The same commands end it, or the first push of the default branch to a new remote.
+- **WSL's bash over a Windows checkout.** `load_python` ends the hook there with exit 2 and the line that names the shell to use.
+  The check starts for every commit, so every commit is refused.
 
 ### What this supersedes
 
@@ -314,11 +323,25 @@ What it did not see before stays unseen: whether the unit's scope covers the cha
 - TOOL-aSingleRefusal-5, S3 and S4 in the names alone, and AC5 in its last case: a commit whose `Red-fix:` line stands in the
   body is graded as a commit with no trailer, and refused where it changes a product path and names no unit.
 
+### The lander's message
+
+In `write_prepared_merge` the output of the merge is kept in a variable. After a failure `git ls-files -u` is read before
+`git merge --abort`. Where it lists a path, the lander prints today's `CONFLICTS` text. Else it prints the kept output and this:
+
+```text
+push-main: the merge of '<branch>' onto <remote>/<def> at <sha8> was REFUSED, and not by a conflict: git or a hook said why above. Nothing was changed: '<branch>' is still <sha8> and is checked out.
+  Repair what is named there on '<branch>', then run --prepare again.
+```
+
+The branch keeps its one `return 1`, which stands above the `run_gov_first` call and so outside the count of `PREPARE_REFUSALS`.
+`--land` takes the same function under `build-tip`, so it prints the same. Probed on 2026-12-25: after a refusal by
+`commit-msg` no path is unmerged, and the abort leaves a clean tree.
+
 ### Inventory
 
 | Minted | Where | Cell |
 |---|---|---|
-| `read_commit_rules`, `check_commit_rules`, `load_named_specs`, `resolve_landed_tip`, `parse_debt_mark` | `tools/memory-tree/routed_commits.py` | the verb table of `.lexicon.conf` |
+| `read_commit_rules`, `check_commit_rules`, `load_named_specs`, `resolve_landed_tip` | `tools/memory-tree/routed_commits.py` | the verb table of `.lexicon.conf` |
 | the verb `--grade-commits` | `tools/memory-tree/routed_commits.py` | none declared |
 | the refusal names `routed-commits` and `routed-commits-unjudged` | `.githooks/pre-push` | none declared |
 
@@ -328,10 +351,8 @@ The shell variables of the block keep the prefix `_rl_`.
 
 Live at the merge, with no switch. A node takes the new hooks when `check-wiring.sh` next writes its trusted copy from the
 default branch. A new hook over an older kit works at the commit, since the verb there has the same name: it grades red fixes
-as before. A local branch that holds an unpublished bad commit is refused at its next push, and its author changes the
-commit. `.githooks/pre-push` ships to other repositories. One with no memory-tree kit, or with `ROUTED_PATHS` blank, gets one
-printed line on a push that publishes a commit. One with old violations that pushes to an empty remote runs `--debt-write` once
-and commits the file, as the refusal says. The lander mints the kit versions.
+as before. `.githooks/pre-push` ships to other repositories. One with no memory-tree kit, or with `ROUTED_PATHS` blank, gets one
+printed line on a push that publishes a commit. The lander mints the kit versions.
 
 ### Files touched (estimate)
 
@@ -343,8 +364,12 @@ and commits the file, as the refusal says. The lander mints the kit versions.
 - `.githooks/pre-push.test.sh`
 - `.githooks/pre-push.runlog.test.sh`
 - `.githooks/straggler-guard.test.sh`
+- `tools/push-main.sh`
+- `tools/push-main.test.sh`
 - `help/commit-checks.md`
 - `help/red-fix-lane.md`
+- `help/runtime.md`
+- `help/landing.md`
 - `help/README.md`
 - `memory/gotchas/commit-time-diff-blind-to-amend.md`
 - `memory/project/shell-role.txt`
@@ -356,7 +381,7 @@ The last three are ledgers and renders that follow the code. A shell file that g
 
 ### Bug classes
 
-- `commit-time-diff-blind-to-amend` — the verb judges with `HEAD` as the parent, by choice, and both amends are named
+- `commit-time-diff-blind-to-amend` — the verb judges with `HEAD` as the parent, by choice, and the three amends are named
 - `two-answers-to-one-question` — four places ask one question, and the listing must not become a second rule
 - `decision-re-derived-by-a-second-process` — the push hook lists the commits, and the verb must grade that list and no other
 - `inherited-git-dir-pins-the-work-tree-to-the-cwd` — the verb runs inside a hook, where git exports its own variables
@@ -369,38 +394,33 @@ The last three are ledgers and renders that follow the code. A shell file that g
 - **`--red-fix-limits` once for each commit, as today.** One commit took 2 s (PINNED 2026-12-25), and one call
   read 50 commits in 0.24 s (PINNED 2026-12-25).
 - **The hook reads `ROUTED_PATHS` itself, to start no python for a records commit.** It would be a second reader of the key.
-- **The old refusal names.** A commit that names no unit would be refused under the name of the red-fix limits.
 - **The merge arm grades what no remote branch holds, as the push does.** A bad commit on a pushed branch would then reach
   the landing unseen.
-- **`main` where the remote's `HEAD` names no branch.** It would grade against a stale branch, and the one command that repairs the
-  clone would never be printed.
-- **A first push with no debt file prints the violations and goes on.** A bad commit would leave the node unfiled, and the file
-  that one command makes answers the same case.
-- **Holding `GOV_REMOTE` aside.** On a detached `HEAD` with several remotes it is the only remedy.
 
 ## 5. Production-readiness checklist
 
-- security — The unit adds refusals and removes none, apart from the older-kit case of section 4. The branch and the sha that a merge
-  leaves out come from the remote's own tracking refs. `GOV_DEFAULT_BRANCH` is not read, and `GOV_REMOTE` can choose which
-  configured remote is asked. With no tracking ref at all the mark in the graded tree is trusted.
+- security — The unit adds refusals and removes none, apart from the older-kit case of section 4. The sha that a merge leaves out
+  comes from a ref of the clone, the remote's own where there is one. `GOV_REMOTE` and `GOV_DEFAULT_BRANCH` can choose which.
 - perf / scale — The verb took 0.65 s where it graded nothing, which every records commit now pays. A product commit adds the
   specs of one build at 2.26 s, a merge the remote ladder at 1.43 s, and a red fix the lane key at 3.27 s (PINNED 2026-12-25,
   node a under load). A push starts one process for each ref, one after another, and each asks the ladder once. A red fix over
   a limit can add the checkout of TOOL-aLapsedWaiver-1.
 - error / empty / loading states — An unborn `HEAD` exits 2 as before. A blank conf, an empty list, a deletion, a missing kit, a
-  missing ref, a missing debt file and a crash are each named in section 4.
+  missing ref and a crash are each named in section 4.
 - observability — Every finding names the commit, its ids and the rule, and one line names the way out. Both refusal names
   reach the lander and the run log, and the commit hook's reaches the refusal journal.
 - risks — An error in the shared function shows at the commit, the merge, the push and the leg at once. AC1 compares the
   leg's output before and after the move.
-- testing — Direct runs in a small fixture and in a scratch clone, and arms in five suites. Each is seen to fail at the commit
+- testing — Direct runs in a small fixture and in a scratch clone, and arms in six suites. Each is seen to fail at the commit
   before this unit.
 - migration — N/A: no stored shape changes, and reverting the commit restores the old answers.
-- user docs — A section "A product commit names a specced unit" in `help/commit-checks.md`, with both amends, the first push and
-  the fork, and its line in `help/README.md`. In `help/red-fix-lane.md` the part "Where a fix over a limit is refused", the last
+- user docs — A section "A product commit names a specced unit" in `help/commit-checks.md`, with the three amends, the first push,
+  what counts as landed and the fork, and its line in `help/README.md`. In `help/red-fix-lane.md` the part that begins "The trailer
+  is graded at the commit that writes it, too", with its sample, the part "Where a fix over a limit is refused", the last
   paragraph of "The switch", which says of both hooks that they do not read the key, and the bullet of "What it does not check"
-  that says it of the `commit-msg` hook. The `routed_commits.py` row of `tools/memory-tree/README.md` and the comment above the
-  block in `.githooks/commit-msg` say the same and change too.
+  that says it of the `commit-msg` hook. `help/runtime.md` gains the rule name, and `help/landing.md` the lander's new line. The
+  `routed_commits.py` row of `tools/memory-tree/README.md`, the header of `.githooks/commit-msg` and the comment above its block
+  change too.
 
 ## 6. Acceptance criteria
 
@@ -429,11 +449,12 @@ repository at one `HEAD`, the old one written over the new one at its own path. 
   another branch is refused in the hook fixture. The output names that commit and `git merge --abort`, and `HEAD` is as it was;
   before, the merge lands. The same holds when that branch was pushed with `--no-verify`. A branch whose commits all hold merges.
   Red when: only the tip is graded, or what a remote branch holds is left out.
-- **AC5** — When a commit `fix: a` is on the remote default branch, a merge of `origin/main` into a branch lands and names no
-  commit. After `git remote set-head origin -d`, the merge of AC4 lands with one line that names
-  `git remote set-head origin -a`. With the remote removed that merge is refused, and the output names `--debt-write`. It lands
-  once the debt file in the merged tree holds a mark at or after the bad commit.
-  Red when: a landed commit stops a merge, a tip that cannot be told passes in silence, or the mark is not read.
+- **AC5** — When a commit `fix: a` is on the remote default branch and the local `main` is behind it, a merge of `origin/main` into a
+  branch lands and names no commit. After `git remote set-head origin -d` that merge is refused, and the output names
+  `refs/heads/main` and both commands of section 4. Once they have run it lands. With the remote removed and the local `main`
+  moved to the bad commit, a merge of `main` lands, and the merge of AC4 is refused naming `refs/heads/main`. With the local
+  `main` deleted as well, the merge of AC4 lands with one line that holds `did NOT run`.
+  Red when: a landed commit stops a merge, the fallback names no command, or a tip that cannot be told passes in silence.
 - **AC6** — When a branch with the commit of AC4 below its tip is pushed, `git push` is refused, the output names the commit,
   `git ls-remote` shows no branch, and `pre-push-refusal` in the git folder holds `routed-commits`; before, the push lands. The
   same holds for the commit after `git commit --amend -m "fix: a"` of a good one, for one whose change a later merge dropped,
@@ -445,16 +466,18 @@ repository at one `HEAD`, the old one written over the new one at its own path. 
   deletion show no start.
   Red when: the verb runs once for each commit, or before the listing.
 - **AC8** — When `routed_commits.py` only raises `ImportError('x')`, the push of a new product commit is refused with
-  `could not judge`, and the file holds `routed-commits-unjudged`. When it exits 2, and when the kit is gone, the push lands
-  with one line that holds `did NOT run`.
-  Red when: a crash lets the push go on, or a missing kit stops it.
+  `could not judge`, and the file holds `routed-commits-unjudged`. A commit under `memory/` and a merge land there, each with a
+  line that holds `did NOT run (exit 1)` and none that holds `FAILED`. When it exits 2, and when the kit is gone, the push, the
+  commit and the merge land, each with a line that holds `did NOT run`.
+  Red when: a crash lets the push go on or stops a commit, or a missing kit stops either.
 - **AC9** — When a commit in the scratch clone changes a product file and has the subject
   `mint: kit versions onto origin/main at <sha8>`, `Pass: none` and a `Gov-Mint:` trailer with that full sha, `--grade-commits HEAD` with it on standard input exits 0, and a merge that brings it in lands. With the
   trailer taken out both refuse it with `names no unit`. The clone holds the playbook kit, whose key table registers the trailer.
   Red when: the mint is admitted by the leg's own code and not by the shared function.
 - **AC10** — When `grep -rn "red-fix-limits-unjudged\|write_refusal red-fix\|red-fix-trailer" .githooks help` runs, it prints
-  nothing. `help/commit-checks.md` holds the first refusal line of section 4 and names the cases that only the push catches, both
-  amends among them. `help/red-fix-lane.md` no longer says that a message with no `Red-fix:` line starts no python.
+  nothing. `help/commit-checks.md` holds the first refusal line of section 4 and names the cases that only the push catches, the
+  three amends among them. `help/red-fix-lane.md` no longer says that a message with no `Red-fix:` line starts no python, and
+  `grep -c "at the index" help/red-fix-lane.md` prints 0. `grep -A2 "commit-msg. names" help/runtime.md` holds `routed-commits`.
   `grep -rn "write_refusal routed-commits" .githooks` prints both names for the hook and both for the table of exits.
   `grep -rnE "does not read the key either|limits does not read the key|grading does not read the switch|does not read the lane key|NOT CHECK: the lane key" help tools/memory-tree/README.md tools/memory-tree/routed_commits.py .githooks`
   prints nothing. `grep -c "line starts no python" .githooks/commit-msg` and `grep -c "THE RED-FIX LIMITS" .githooks/pre-push`
@@ -462,60 +485,61 @@ repository at one `HEAD`, the old one written over the new one at its own path. 
   `sed -n '1,/^import /p' tools/memory-tree/routed_commits.py` prints. `grep -c "stated exception"` over the gotcha of section 4
   prints 1.
   Red when: a page or a comment keeps the old answer, or a refusal has no row. Each grep fails on the tree before.
-- **AC11** — When the hook fixture holds an old `fix: a` and `origin` is replaced by a new, empty bare remote, a push of a branch
-  with `GOV_DEFAULT_BRANCH=main` exported, as the hook demands there, is refused. The output names that commit and `--debt-write`.
-  With a commit on top that adds the debt file, its mark at or after the old commit, the push lands. With a
-  `fix: b` above that it is refused and names `fix: b` alone. With a second remote that has tracking refs, and the branch's own
-  remote set to it, a push to the empty one gives the same three answers for commits that no remote-tracking ref holds.
-  With a tip known and a mark set by hand past `fix: b`, `--grade-commits HEAD` still names `fix: b`.
-  Red when: the mark is read where a tip is known, a refusal does not name the command, or the ladder's remote is asked in the
-  place of the pushed one.
+- **AC11** — When the local `main` of the hook fixture holds an old `fix: a`, and `origin` is replaced by a new, empty bare remote
+  with `GOV_DEFAULT_BRANCH=main` exported, as the hook demands there, the push of a branch `side` lands and prints
+  `refs/heads/main`. After it `--grade-commits main`, with `git rev-list main` on standard input, exits 0. With a `fix: b` on
+  `side` the next push is refused and names `fix: b` alone. The same holds for an empty second remote, while the branch's own remote is
+  `origin`. With `read_lane_state` replaced from `python -c` to answer off, `--grade-commits` refuses a red fix with a valid
+  trailer and no unit id under the remote's ref and under the local one, and admits it where the tip cannot be told.
+  Red when: a side branch pushed first blocks the default branch, the ladder's remote is asked in the place of the pushed one, or
+  `landed=True` is handed in where a tip is known.
 - **AC12** — When `git commit -m "#12 TOOL-tFix-1: a"` changes a product file in the hook fixture, it lands, and
   `git commit -m "#12 fix: a"` is refused. With `ROUTED_PATHS` blank in the conf, and with `ROUTED_COMMIT_CUTOFF` blank, a commit and
   a merge of a good branch land and print no line of this check. A red fix whose subject names `TOOL-tFix-9` prints `which no spec defines`, then
-  the verdict line, and lands. An amend of the message of a good product commit to `fix: a` lands, and so does an amend that adds a
-  product file to the commit that holds the spec of the unit it names; over each `--grade-commits HEAD` on its own sha exits 1.
+  the verdict line, and lands. Three amends land: one of the message of a good product commit to `fix: a`, one that adds a product
+  file to the commit that holds the spec of the unit it names, and one that takes a red fix from 60 changed lines to 80. Over
+  each, `--grade-commits HEAD` on its own sha exits 1.
   Red when: only the message without comments is graded, a blank key prints, or the lines on the trailer are gone.
 - **AC13** — When the hook fixture has a second remote whose `main` holds the bad commit of AC4, and the branch's own remote is
   `origin`, a merge of that commit is refused and names `refs/remotes/origin/main`. With `GOV_REMOTE` set to the second remote it
-  lands and names that remote's ref, and `GOV_DEFAULT_BRANCH=other` changes neither answer. With `GOV_REMOTE=none` it lands with the
-  ladder's line. In a fixture whose default branch is `trunk`, with no `refs/remotes/origin/HEAD` and an old `origin/main` present,
-  the output names `git remote set-head origin -a` and grades nothing against `origin/main`. From `python -c`,
-  `resolve_landed_tip` gives the row of section 4 for each of these states, for no remote, and for a remote never fetched.
-  Red when: `main` is guessed, the environment names the branch, or two outcomes give one answer.
+  lands and names that remote's ref. With `GOV_REMOTE=none` it is refused, and the output names `refs/heads/main` and the ladder's
+  text. With `GOV_DEFAULT_BRANCH=side`, a branch that `origin` holds, the output names `refs/remotes/origin/side`. In a fixture
+  whose default branch is `trunk`, with no `refs/remotes/origin/HEAD`, no local `main` and an old `origin/main`, the merge lands,
+  and the output names `git remote set-head origin -a` and not `origin/main`. From `python -c`, `resolve_landed_tip` gives the
+  row of section 4 for each cause, with the local branch and without it. In a single-branch clone the named commands, once run,
+  turn its answer into the remote's ref.
+  Red when: `origin/main` is guessed, two outcomes give one answer, or a named command does not end its cause.
+- **AC14** — When `tools/push-main.sh --prepare` runs in the lander's fixture with a `commit-msg` hook that prints `no unit id` and
+  exits 1, it exits 1 and its output holds `no unit id` and `was REFUSED`, and no `CONFLICTS`; before, it holds `CONFLICTS` alone.
+  The branch is unmoved and checked out, and `git status --porcelain` is empty. With two lines that conflict it still prints
+  `CONFLICTS` and no `was REFUSED`. `grep -c "was REFUSED" help/landing.md` prints 1 or more.
+  Red when: the unmerged paths are read after the abort, or what the hook said is lost.
 
 ## 7. Gates
 
 The quick checks, `tools/run-gates/pass-legs.sh`, run after this unit. No suite runs whole.
 
-`memory hygiene` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `routed commits name a specced unit` · `routed-commits selftest` · `transition-audit arms` · `pre-push self-test` · `pre-push run-log line` · `pre-push bar self-test` · `straggler-guard arms` · `branch-guard self-test` · `push-main self-test` · `govkit selftest` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `kit/dogfood doc parity` · `commit-keys selftest` · `recall floor` · `recall floor arms` · `docs`
+`memory hygiene` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `routed commits name a specced unit` · `routed-commits selftest` · `transition-audit arms` · `pre-push self-test` · `pre-push run-log line` · `pre-push bar self-test` · `straggler-guard arms` · `branch-guard self-test` · `push-main self-test` · `record door fixtures` · `govkit selftest` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `kit/dogfood doc parity` · `commit-keys selftest` · `recall floor` · `recall floor arms` · `docs`
 
-New arm: tools/memory-tree/routed_commits.py · covers AC3 AC9 AC11 AC13 · in `--selftest`: the message verb over a commit with no unit, an unknown one, a spec staged with the code and a good one, the lane key off, the merge arm with a landed and a new commit, `--grade-commits` with a mint, one arm for each row of the table "What has landed", two remotes with `GOV_REMOTE` and `GOV_DEFAULT_BRANCH`, a default branch that is not `main`, and a first push with no file, with a mark and with a bad commit after it; staged by the early return for a named unit put back, by `landed=True` handed in, by `main` guessed, and by the mark not read · none
-New arm: tools/memory-tree/transition-audit.test.sh · covers AC2 AC4 AC5 AC12 · in block F12: the arm on a message with no trailer and the arm on a merge turn round, and a refused commit, a refused merge, a merge of the default branch, a merge with no ref to read, a `-m` subject that opens with `#`, and the two amends join them, each amend passed by the hook and refused by `--grade-commits`. Block F10 keeps its conf with no `ROUTED_PATHS` and its demand for no output, and gains the same demand with a blank cutoff; staged by the two conditions put back into the hook, by `HEAD`'s own change read, and by the exit for a blank key cut · FLOOR_ASSERTIONS, up by the added assertions
+New arm: tools/memory-tree/routed_commits.py · covers AC3 AC9 AC11 AC13 · in `--selftest`: the message verb over a commit with no unit, an unknown one, a spec staged with the code and a good one, the lane key off, the merge arm with a landed and a new commit, `--grade-commits` with a mint, one arm for each outcome and each cause of "What has landed" that runs the named command and asks again, two remotes with `GOV_REMOTE` and `GOV_DEFAULT_BRANCH`, a default branch that is not `main`, and a first push of a side branch and then of the default branch; staged by the early return for a named unit put back, by `landed=True` handed in, by `origin/main` guessed, and by the local fallback cut · none
+New arm: tools/memory-tree/transition-audit.test.sh · covers AC2 AC4 AC5 AC8 AC12 · in block F12: the arm on a message with no trailer and the arm on a merge turn round, and a refused commit, a refused merge, a merge of the default branch, a merge where the tip cannot be told, a crash at a commit and at a merge, a `-m` subject that opens with `#`, and the three amends join them, each amend passed by the hook and refused by `--grade-commits`. Block F10 keeps its conf with no `ROUTED_PATHS` and its demand for no output, and gains the same demand with a blank cutoff; staged by the two conditions put back into the hook, by a refusal on exit 1 alone, by `HEAD`'s own change read, and by the exit for a blank key cut · FLOOR_ASSERTIONS, up by the added assertions
 New arm: .githooks/pre-push.test.sh · covers AC6 AC7 AC8 · the `rl` block takes the new names, a commit with no unit, one a merge dropped, a claim, the count of starts, and a body `Red-fix:` line that is now refused; staged by the `Red-fix:` filter put back, and by `--full-history` cut · none
 New arm: .githooks/straggler-guard.test.sh · covers AC8 · the `nolib` block admits the line `the routed-commits check did NOT run` beside the secret scan's, and demands it once; staged by the old filter, which the new hook fails. The build runs the commands of that block by hand and not the suite · FLOOR_ASSERTIONS, up by one
 New arm: .githooks/pre-push.runlog.test.sh · covers AC10 · the two rows of `exits.tsv` take the new names; staged by the old rows · none
+New arm: tools/push-main.test.sh · covers AC14 · beside arm 68, on its clones: a `commit-msg` in the trusted hook folder that prints a line and exits 1, taken away after; arm 68 keeps its demand for `CONFLICTS`; staged by the old branch, which prints `CONFLICTS`. The build runs the commands by hand and not the suite · FLOOR_ASSERTIONS, up by one
 
 ## 8. Open questions
 
-- **F1 — What does the lander say when the merge hook refuses its merge?** `tools/push-main.sh --prepare` merges the branch
-  with its output thrown away, and reads any failure as a conflict. If the hook refuses that merge, the lander prints
-  `CONFLICTS` and tells the author to reconcile, which does not help. That file is not edited here.
-  - (a) The hook grades that merge like any other. It is what the brief says. Only a branch with a bad commit that was never
-    pushed, or that was pushed past the hook or before this unit, meets the wrong message. The transition audit has the same effect today.
-    An ask against `tools/push-main.sh` records the text to repair once that file is free.
-  - (b) The hook passes over a merge made with `HEAD` detached at the remote default tip. The push then refuses the same
-    commits by name, after the merge was prepared. One exception stands in the hook, and a commit pushed before this unit is
-    found by the leg and not by the push.
-  - Recommendation: (a). The refusal comes at the earliest place, no exception is added, and the case is rare.
-- **F2 — What does a merge do where the remote default branch cannot be told?** This is the second outcome of section 4. It
-  happens with several remotes and none chosen, where the remote's `HEAD` names no branch, or where the ref of that branch is not
-  there. The brief does not say. A remote with no tracking ref at all is not this case, since the mark answers it.
-  - (a) One printed line with the reason and the command that repairs it, and the merge goes on. The push grades the same commits.
-  - (b) Grade everything the merge brings in. Merging the default branch would then list the commits that landed long ago, and
-    nobody could merge.
-  - (c) Refuse the merge until the remote is named. It stops work for a cause that has nothing to do with the commits.
-  - Recommendation: (a). It is how both hooks already treat a check that cannot run.
+- **F1 — What does the lander say when the merge hook refuses its merge?** `--prepare` reads any failure of its merge as a
+  conflict, and tells the author to reconcile, which does not help.
+  - (a) The hook grades that merge like any other, and the lander's message is repaired.
+  - (b) The hook passes over a merge made with `HEAD` detached at the remote default tip, and the push refuses it later.
+  - RESOLVED (owner, 2026-12-25): (a), with the message repaired in this unit, "Yes, fix it here". No ask is filed.
+- **F2 — What does a merge do where the tip cannot be told?**
+  - (a) One printed line with the reason and its command, and the merge goes on. The push grades the same commits.
+  - (b) Grade everything the merge brings in. Commits that landed long ago would then stop it.
+  - (c) Refuse the merge. It stops work for a cause that has nothing to do with the commits.
+  - RESOLVED (owner, 2026-12-25): (a), "print a line and let the merge through".
 
 ## 9. Revision log
 
@@ -524,6 +548,10 @@ New arm: .githooks/pre-push.runlog.test.sh · covers AC10 · the two rows of `ex
   M15, M16, M18, L1, L2, L3, L4 and L6, and this unit's half of H3. Section 4 gains "What has landed", with the three outcomes and
   the mark, and "Where it refuses more than it should". S10, AC11, AC12 and AC13 are new. S2, S4, S9, AC1, AC5, AC10 and
   sections 3, 5, 7 and 10 change, and F2 gains two causes. F1 and F2 stay open.
+- rev-3 · 2026-12-25 · folds `2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round2`, its items M10 and L1 to L4, and answers H1,
+  H2, M1, M2, M3, M5 and M8 by the owner's rule: with no ref for the remote's default branch, the local one says what has
+  landed. The mark, S10 and `parse_debt_mark` go. The lander's message comes in (S11, AC14). S4, S6, S8, AC5, AC8 and AC10 to
+  AC13 change, F1 and F2 are resolved, and the base moves to the merge of local main.
 
 ## 10. Reuse audit
 
@@ -537,13 +565,14 @@ No scout record of this build names the unit. The seams were read in the code, a
 - The block of `.githooks/commit-msg` from TOOL-dEarlyVerdict-1, with `load_python` and `write_refusal_exit`.
 - `resolve_remote` in `tools/memory-tree/row_grammar.py`, called with git's variables held aside, as `read_decision_ref` in
   `tools/memory-tree/deviation_join.py` calls it.
+- `write_prepared_merge` in `tools/push-main.sh`, in the branch where its `git merge` fails.
 
-For the tip itself no existing seam fits. `resolve_compare_base` is the nearest: a canonical block of `tools/lib/compare_base.py`,
-carried in `tools/memory-tree/coverage_join.py`. It is left untouched, for three reasons. It answers with the merge base of
-`HEAD`, or with the tip where `HEAD` is an ancestor of it, and a merge needs the tip. It takes `main` where the remote's `HEAD` names no
-branch, which this unit must not. It gives one empty answer for no remote and for a refusal. To share its remote half, those rules
-would have to change for every kit that carries the block. Both call the one ladder, `resolve_remote`, so what is written
-twice is the lookup of one ref. `read_decision_ref` answers with a name that `GOV_DEFAULT_BRANCH` can move.
+For the tip itself no existing seam fits. `resolve_default_tip` in `tools/memory-tree/migrate_backlog.py` is the nearest, in the
+same kit and over the same ladder. It takes the local branch before the remote's, where a merge needs the remote's first, and it
+raises for every cause, where this one falls back and says why. It could later take its remote half from `resolve_landed_tip`.
+`derive_landed_revision` in `tools/policy/policy.py` gives the rule for the local branch, but it raises where a remote exists
+without the ref, and an adopter can lack that kit. `resolve_compare_base` in `tools/lib/compare_base.py` answers with a merge base,
+and with one empty answer for no remote and for a refusal. All of them call the one ladder.
 
 Recall returned TOOL-dEarlyVerdict-1, TOOL-aSingleRefusal-2, TOOL-dWellOiledMachine-1014, TOOL-dLinkedLibrary-128 and
 TOOL-dDerivedDocket-9, whose probe chose `commit-msg` as the hook that sees every concluded merge.
