@@ -1,6 +1,6 @@
 # TOOL-aBusyIdler-4 — the first-commit reader starts its rename walk at the commits that add the path, not at HEAD
 
-**Status:** INPROGRESS · rev-5 · 2026-12-25 · node a · Tier-1 · base c98353bda3 · streams tooling · order 3 · ratified 2026-12-24
+**Status:** CLOSED · rev-6 · 2026-12-25 · node a · Tier-1 · base c98353bda3 · streams tooling · order 3 · ratified 2026-12-24
 
 <!-- gen:spec-records -->
 
@@ -30,6 +30,10 @@
 | [2026-12-25-prompt-TOOL-aBusyIdler-4-2-builder.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-2-builder.md) | log | — |
 | [2026-12-25-prompt-TOOL-aBusyIdler-4-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-3-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aBusyIdler-4-4-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-4-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-4-5-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-5-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-4-6-builder.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-6-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-4-7-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-7-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-4-8-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-8-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aBusyIdler-4-fix-brief-2.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-fix-brief-2.md) | research | — |
 | [2026-12-25-prompt-TOOL-aBusyIdler-4-fix-brief.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-fix-brief.md) | research | — |
 | [2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1.md](../reviews/2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1.md) | diff-review | TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 |
@@ -203,8 +207,9 @@ pin covers both logs and the kit's other reads through the wrapper.
 
 In the library each changed code line replaces one, so its row in the shell-line ledger stays as it is. The
 new arms add lines to `tools/unattended/check-unattended.test.sh`, so the row of that suite is widened, by
-the record `2026-12-25-build-TOOL-aBusyIdler-4-widen-4.md`. Each pass commit also carries the unit's own
-records and the indexes the pre-commit hook asks for.
+the record `2026-12-25-build-TOOL-aBusyIdler-4-widen-4.md` and after it by
+`2026-12-25-build-TOOL-aBusyIdler-4-widen-5.md`. Each pass commit also carries the unit's own records and
+the indexes the pre-commit hook asks for.
 
 ### Alternatives rejected
 
@@ -255,12 +260,14 @@ The bar runs once, at the close. No pass runs a suite.
 
 `memory hygiene` · `unattended kit gate` · `routed-commits selftest` · `portability (shell lines only shrink)` · `shell hygiene (a fork spent on builtin work)` · `drift-audit selftest` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `recall floor` · `recall floor arms`
 
-The suite `tools/unattended/check-unattended.test.sh` gains four assertions beside its tFloor arm: the two
-histories of AC3, a signed add, and the probe that its signature prints. The arm of
-`tools/unattended/unattended.test.sh` that matches the whole `GIT` line moves with that line.
+The suite `tools/unattended/check-unattended.test.sh` gains five assertions beside its tFloor arm: the two
+histories of AC3, a third history whose path two parallel lines each add, a signed add, and the probe that
+its signature prints. The arm of `tools/unattended/unattended.test.sh` that matches the whole `GIT` line
+moves with that line.
 
-New arm: `tools/unattended/check-unattended.test.sh` · covers AC3 · the walk started at the oldest touch, which fails both histories, and `tail -1` after the list of adds, which fails the first · `FLOOR_ASSERTIONS` and `FLOOR_SHARD_1`, each up by two
+New arm: `tools/unattended/check-unattended.test.sh` · covers AC3 · the walk started at the oldest touch, which fails both histories of AC3, and `tail -1` after the list of adds, which fails the first · `FLOOR_ASSERTIONS` and `FLOOR_SHARD_1`, each up by two
 New arm: `tools/unattended/check-unattended.test.sh` · covers none · the wrapper without its `log.showSignature` pin, over a signed add · `FLOOR_ASSERTIONS` and `FLOOR_SHARD_1`, each up by two more
+New arm: `tools/unattended/check-unattended.test.sh` · covers none · `head -1` after the list of adds, a walk from the newest add alone, over a path that two parallel lines each add · `FLOOR_ASSERTIONS` and `FLOOR_SHARD_1`, each up by one more
 New arm: `tools/unattended/unattended.test.sh` · covers none · the library of `f21855a5a1`, whose `GIT` line has no such pin · none
 
 The older arms date a renamed archive, a rotated live record and a twice-rotated folder, and
@@ -296,6 +303,9 @@ criterion observes the pin. No gate checks the speed after this unit lands.
   `2026-12-25-build-TOOL-aBusyIdler-4-deviation-9`,
   `2026-12-25-build-TOOL-aBusyIdler-4-deviation-10`, `2026-12-25-build-TOOL-aBusyIdler-4-deviation-11` and
   `2026-12-25-build-TOOL-aBusyIdler-4-deviation-12`.
+- rev-6 · 2026-12-25 · section 4 and section 6 · item 2 of round 2 of the closing review found that no arm refused a
+  walk from the newest add alone, so a third history joins the arms, with its floors and its widen record.
+  Folds `2026-12-25-build-TOOL-aBusyIdler-4-deviation-13`.
 
 ## 9. Reuse audit
 

@@ -6,7 +6,7 @@ universal: false
 cause: method
 language: none
 platform: any
-from: 2026-10-01-review-TOOL-aSightedSkeptic-1-closing-diff-round1#13, 2026-10-01-review-TOOL-aSightedSkeptic-1-closing-diff-round1#14, 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1#9
+from: 2026-10-01-review-TOOL-aSightedSkeptic-1-closing-diff-round1#13, 2026-10-01-review-TOOL-aSightedSkeptic-1-closing-diff-round1#14, 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1#9, 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round2#3
 ---
 
 # The scope item's "Observed by" names an arm that never reads its surface

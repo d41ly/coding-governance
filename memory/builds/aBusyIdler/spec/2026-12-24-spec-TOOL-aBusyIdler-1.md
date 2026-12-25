@@ -1,6 +1,6 @@
 # TOOL-aBusyIdler-1 — the remaining specs are compared with one commit, and a satisfied unit closes in a records commit
 
-**Status:** INPROGRESS · rev-4 · 2026-12-25 · node a · Tier-2 · base c98353bda3 · streams tooling · order 1
+**Status:** CLOSED · rev-5 · 2026-12-25 · node a · Tier-2 · base c98353bda3 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -27,6 +27,9 @@
 | [2026-12-24-prompt-TOOL-aBusyIdler-1-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-1-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aBusyIdler-1-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-1-2-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aBusyIdler-1-1-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-1-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-1-10-builder.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-10-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-1-11-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-11-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-1-12-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-12-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aBusyIdler-1-2-builder.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-2-builder.md) | log | — |
 | [2026-12-25-prompt-TOOL-aBusyIdler-1-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-3-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aBusyIdler-1-4-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-4-spec-writer.md) | log | — |
@@ -34,6 +37,7 @@
 | [2026-12-25-prompt-TOOL-aBusyIdler-1-6-builder.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-6-builder.md) | log | — |
 | [2026-12-25-prompt-TOOL-aBusyIdler-1-7-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-7-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aBusyIdler-1-8-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-8-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-1-9-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-9-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aBusyIdler-1-fix-brief-2.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-fix-brief-2.md) | research | — |
 | [2026-12-25-prompt-TOOL-aBusyIdler-1-fix-brief.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-fix-brief.md) | research | — |
 | [2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1.md](../reviews/2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1.md) | diff-review | TOOL-aBusyIdler-2 TOOL-aBusyIdler-4 |
@@ -109,10 +113,10 @@ The two bullets go before the bullet that opens "Before dispatching a pass, DECL
   names has moved since that sha; where one has, compare the unit again. The commit holds the acceptance
   ledger, whose head names the observer and the sha, one deviation record per changed name, the spec's
   CLOSED header and the rendered indexes. Where it holds a deviation record, the same commit FOLDS it: the
-  spec's header moves one rev, and its revision log gains a line naming the record. A record whose
-  `Hand-off:` is `spec-to-code`, the spec still holding the old name, is folded by the spec writer. One that
-  reads `spec-revised`, the spec's text already moved and the `Risk` editorial or additive, is folded by
-  `build_records.py fold`, which declines every other. An unfolded `spec-to-code` record reds the
+  spec's header moves one rev, and its revision log gains a line naming the record. Run
+  `build_records.py fold` ONCE over all the commit's records: it takes only `spec-revised` ones, the spec's
+  text already moved and the `Risk` editorial or additive. Where it declines any, it folds none, and the
+  spec writer folds ALL in one rev bump and one revision-log line. An unfolded `spec-to-code` record reds the
   `routed commits name a specced unit` leg at the closing bar and the push, in a build opened on or after
   `DEVIATION_BUILDS_CUTOFF`, and no check names an unfolded `spec-revised` one. The commit holds no path
   outside the record surface: the build's folder, the shared records and the generated indexes. Its
@@ -330,6 +334,9 @@ none
   Folds `2026-12-25-build-TOOL-aBusyIdler-1-deviation-4`, `2026-12-25-build-TOOL-aBusyIdler-1-deviation-5`,
   `2026-12-25-build-TOOL-aBusyIdler-1-deviation-6`, `2026-12-25-build-TOOL-aBusyIdler-1-deviation-7` and
   `2026-12-25-build-TOOL-aBusyIdler-1-deviation-8`.
+- rev-5 · 2026-12-25 · section 4, The rule · item 1 of round 2 of the closing review: one close folds all
+  its deviation records in one act, so none is passed over because another moved the header first. Folds
+  `2026-12-25-build-TOOL-aBusyIdler-1-deviation-9`.
 
 ## 10. Reuse audit
 

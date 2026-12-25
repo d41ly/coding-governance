@@ -1,6 +1,6 @@
 # TOOL-aBusyIdler-2 — the policy reader keeps each successful read for the life of its process
 
-**Status:** INPROGRESS · rev-5 · 2026-12-25 · node a · Tier-1 · base c98353bda3 · streams tooling · order 4
+**Status:** CLOSED · rev-5 · 2026-12-25 · node a · Tier-1 · base c98353bda3 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
@@ -29,6 +29,8 @@
 | [2026-12-25-prompt-TOOL-aBusyIdler-2-2-builder.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-2-2-builder.md) | log | — |
 | [2026-12-25-prompt-TOOL-aBusyIdler-2-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-2-3-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aBusyIdler-2-4-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-2-4-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-2-5-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-2-5-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-2-6-builder.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-2-6-builder.md) | log | — |
 | [2026-12-25-prompt-TOOL-aBusyIdler-2-fix-brief-2.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-2-fix-brief-2.md) | research | — |
 | [2026-12-25-prompt-TOOL-aBusyIdler-2-fix-brief.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-2-fix-brief.md) | research | — |
 | [2026-12-24-review-TOOL-aBusyIdler-2-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-aBusyIdler-2-diff-review-round1.md) | diff-review | — |

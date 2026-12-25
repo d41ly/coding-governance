@@ -6,7 +6,7 @@ universal: false
 cause: method
 language: none
 platform: any
-from: 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1#12
+from: 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1#12, 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round2#1
 ---
 
 # A restated rule drops its other arms
