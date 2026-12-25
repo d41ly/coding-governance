@@ -1,6 +1,6 @@
 # TOOL-dRedeemedHarness-9 — a fixture spec meant READY carries a resolved section 8, from one writer, so `--dispatch` reaches the refusal its arm names
 
-**Status:** SPECCED · rev-1 · 2026-12-24 · node d · Tier-2 · base ecaffd7a · streams tooling · order 8 · advances TOOL-dCalibratedLens-54 TOOL-dTrueNorth-106 TOOL-aBriskPreflight-17 TOOL-aPairedSlots-20 TOOL-aPrimedIndex-15
+**Status:** INPROGRESS · rev-1 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 8 · advances TOOL-dCalibratedLens-54 TOOL-dTrueNorth-106 TOOL-aBriskPreflight-17 TOOL-aPairedSlots-20 TOOL-aPrimedIndex-15
 
 <!-- gen:spec-records -->
 

@@ -108,3 +108,5 @@ base: ecaffd7ab0f6f4b01e22275fc01065fc13c91bee
 2026-12-25T01:17:45Z draw · re-dispatch · TOOL-dRedeemedHarness-8 · 13/26 · 20261225T011745Z-c06d96
 
 2026-12-25T01:17:45Z dispatch · item e7c46530 TOOL-dRedeemedHarness-8 · reason memory/builds/dRedeemedHarness/build/2026-12-25-build-TOOL-dRedeemedHarness-8-widen-5.md memory/builds/dRedeemedHarness/README.md
+
+2026-12-25T01:36:05Z brief · item TOOL-dRedeemedHarness-9 · reason 0f7d1cf6d332 memory/builds/dRedeemedHarness/prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md
