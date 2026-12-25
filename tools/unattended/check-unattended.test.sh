@@ -248,8 +248,7 @@ mkdir -p "$MT_REL" && printf '# fixture stub: the probe target of derive_index_r
 # and this kit's own commit reader. The tree is made a repository here when it is none yet, because the helper
 # would otherwise make one of the tool root alone.
 . "$HERE/fixture-kits.sh"
-LOOP_REL=${MT_REL%memory-tree}loop
-POLICY_KIT_REL=${MT_REL%memory-tree}policy
+LOOP_REL=${MT_REL%memory-tree}loop POLICY_KIT_REL=${MT_REL%memory-tree}policy
 seed_loop_kit() { # tree -> the loop and memory-tree files the kit's reads load, beside <tree>/$KIT_REL
   git -C "$1" rev-parse --git-dir >/dev/null 2>&1 || git init -q -b main "$1" || exit 2
   seed_fixture_kits "$1/$KIT_REL" memory-tree loop || exit 2
