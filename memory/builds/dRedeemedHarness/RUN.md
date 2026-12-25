@@ -10,8 +10,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: ecaffd7ab0f6f4b01e22275fc01065fc13c91bee
-phase: RUNNING
+witness: 39264f8d2d5c2834b1dfc2df00f89f8cf80af8c8
+phase: VERIFYING
 asks-ready: TOOL-aBriskPreflight-16=yes TOOL-aBriskPreflight-17=yes TOOL-aLevelledCopy-20=yes TOOL-aLevelledCopy-21=yes TOOL-aLevelledCopy-22=yes TOOL-aLevelledCopy-23=no TOOL-aMeasuredDrag-13=no TOOL-aPairedSlots-19=yes TOOL-aPairedSlots-20=yes TOOL-aPrimedIndex-14=yes TOOL-aPrimedIndex-15=yes TOOL-dCalibratedLens-54=yes TOOL-dCalibratedLens-55=yes TOOL-dGroundRules-102=yes TOOL-dGroundRules-103=yes TOOL-dGroundRules-104=yes TOOL-dGroundRules-105=yes TOOL-dGroundRules-106=yes TOOL-dGroundRules-107=yes TOOL-dHomedResolver-6=yes TOOL-dHomedResolver-7=yes TOOL-dTrackedAtlas-15=yes TOOL-dTrackedAtlas-16=yes TOOL-dTrackedAtlas-17=yes TOOL-dTrueNorth-104=yes TOOL-dTrueNorth-106=yes TOOL-dWitnessedBar-1000=yes
 asks: TOOL-aBriskPreflight-16..17 TOOL-aLevelledCopy-20..23 TOOL-aMeasuredDrag-13 TOOL-aPairedSlots-19..20 TOOL-aPrimedIndex-14..15 TOOL-dCalibratedLens-54..55 TOOL-dGroundRules-102..107 TOOL-dHomedResolver-6..7 TOOL-dTrackedAtlas-15..17 TOOL-dTrueNorth-104 TOOL-dTrueNorth-106 TOOL-dWitnessedBar-1000
 m-base: ecaffd7ab0f6f4b01e22275fc01065fc13c91bee
