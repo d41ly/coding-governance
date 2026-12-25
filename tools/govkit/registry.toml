@@ -1408,6 +1408,11 @@ guard = [
   "{prefix}/run-gates/held_halves.py",
   "{prefix}/run-gates/measure_legs.py",
   "{prefix}/run-gates/profile_bar.py",
+  "{prefix}/memory-tree/id_grammar.py",
+  "{prefix}/memory-tree/import_walk.py",
+  "{prefix}/run-gates/pass_legs.py",
+  "{prefix}/run-gates/py_reads.py",
+  "{prefix}/run-gates/regen.py",
 ]
 chunk = "selftests"
 subject = "kit"
@@ -1748,6 +1753,11 @@ guard = [
   "{prefix}/process-monitor/reap.py",
   "{prefix}/process-monitor/scope.py",
   "{prefix}/process-monitor/classify.py",
+  "{prefix}/memory-tree/backlog.py",
+  "{prefix}/memory-tree/coverage_join.py",
+  "{prefix}/memory-tree/id_grammar.py",
+  "{prefix}/memory-tree/import_walk.py",
+  "{prefix}/memory-tree/legacy_ledger.py",
 ]
 chunk = "selftests"
 subject = "kit"
