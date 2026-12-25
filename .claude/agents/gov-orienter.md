@@ -38,7 +38,7 @@ writes: none
 
 ### Method slices
 
-#### doc.build-method#m5-recall-and-reuse — memory/guides/BUILD-METHOD.md:153-181
+#### doc.build-method#m5-recall-and-reuse — memory/guides/BUILD-METHOD.md:156-184
 
 The obligation is `reuse-first`, written as `memory/TEMPLATE-SPEC.md` §10 and machine-checked there. Satisfy it once for the SET, not per
 spec: the reuse half is the gov-reuse-scout's record, the why half a recall query:
