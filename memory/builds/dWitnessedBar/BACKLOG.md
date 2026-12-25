@@ -55,9 +55,9 @@
 - SEV · TOOL-dWitnessedBar-102 · MED · one refused overlay row would withhold every composed leg once unit 28 lands; nothing composes them today
 - SEV · TOOL-dWitnessedBar-103 · MED · unit 28's `schema` key would refuse the playbook render until the pass-over lands; the key is not written today
 - SEV · TOOL-dWitnessedBar-104 · LOW · a charter-only change does not select the gov canary, whose arms grep `AGENTS.md`, so a retired timing or width formula written into the charter lands green until another selected path runs the leg
-- KEEP · TOOL-dWitnessedBar-104 · the aScoutedSeam specs it waited on were retired WONTDO at d4abca2bc0c75d349b78dc876dbb616c4ba11081, so the first half of the accept is met; the guard edit is still owed
+- KEEP · TOOL-dWitnessedBar-104 · the aScoutedSeam specs it waited on were retired WONTDO at cd2d3d61d9d731a5929fb0072f25ce8ff7b19bd8, so the first half of the accept is met; the guard edit is still owed
 - SEV · TOOL-dWitnessedBar-105 · LOW · a change to `skills/session-kickoff/manifest-check.sh` or its test alone does not select the gov canary, whose reverse shard-contract block opens both, so a `SHARD_ARITY=` edit there reuses a stale green until another selected path runs the leg
-- KEEP · TOOL-dWitnessedBar-105 · the aScoutedSeam specs it waited on were retired WONTDO at d4abca2bc0c75d349b78dc876dbb616c4ba11081, so the first half of the accept is met; the guard edit is still owed
+- KEEP · TOOL-dWitnessedBar-105 · the aScoutedSeam specs it waited on were retired WONTDO at cd2d3d61d9d731a5929fb0072f25ce8ff7b19bd8, so the first half of the accept is met; the guard edit is still owed
 - SEV · TOOL-dWitnessedBar-111 · MED · dWitnessedBar cannot land: the lander's gov-first check refuses every prepare
 - SEV · TOOL-dWitnessedBar-112 · MED · the close bar reds on `step-rows-frozen`, so the build cannot close
 - SEV · TOOL-dWitnessedBar-113 · LOW · the card reader can pick a PATH bash before Git's where the canonical would not

@@ -29,6 +29,6 @@
 - DEFERRED · TOOL-dScopedBuild-19 · until TOOL-dScopedBuild-10 · TOOL-dScopedBuild-10's build run gates a reported bug's fix on a reproduction, which a placed patch build reaches only once it files its report as an ask
 - DEFERRED · TOOL-dScopedBuild-20 · until TOOL-dScopedBuild-3 · TOOL-dScopedBuild-3's build run lands `design_lib.py --kit-dir`, the one kit-directory rule dPlacedRequest's reduction then reads
 - DEFERRED · TOOL-dScopedBuild-21 · until TOOL-dScopedBuild-8 · TOOL-dScopedBuild-8's build run reads each site's line through `--sites`, so dWitnessedBar's ledger convention must state it by then
-- DEFERRED · TOOL-dScopedBuild-22 · until TOOL-dScopedBuild-12 · TOOL-aScoutedSeam-3 was retired WONTDO at d4abca2bc0c75d349b78dc876dbb616c4ba11081, so half the accept is met; the one diff-check route it also asks for lands with TOOL-dScopedBuild-12's build run
+- DEFERRED · TOOL-dScopedBuild-22 · until TOOL-dScopedBuild-12 · TOOL-aScoutedSeam-3 was retired WONTDO at cd2d3d61d9d731a5929fb0072f25ce8ff7b19bd8, so half the accept is met; the one diff-check route it also asks for lands with TOOL-dScopedBuild-12's build run
 - DEFERRED · TOOL-dScopedBuild-23 · until TOOL-dScopedBuild-13 · TOOL-dScopedBuild-13's build run records the closing review's row answers through dDeclaredLoop's upstream writer, which must take caller-supplied rows by then
 - DEFERRED · TOOL-dScopedBuild-24 · until TOOL-dScopedBuild-14 · TOOL-dScopedBuild-14's build run reads `deviation.gate` at the landed revision, so gov's policy file must declare `report` before it lands
