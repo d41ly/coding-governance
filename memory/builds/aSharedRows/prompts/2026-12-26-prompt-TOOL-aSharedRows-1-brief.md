@@ -55,7 +55,7 @@ tags`, and what `python tools/check-spec-tokens.py --list` names for the files t
 - memory-recall keeps its own `fts_*` tables and memory-tree its `leg_row` table on the same file.
 - `path_row` holds names that an extractor's own function gives a path, so two versions can name one path differently
   while their blob rows are equal.
-- Collection reads every live worktree's modules, which took 22 s over 32 worktrees on node `a`. It runs only when a build
+- Collection reads every live worktree's modules, which took 22 s over 32 worktrees on node `a` (PINNED, 2026-12-26). It runs only when a build
   adds a version, and never while the write lock is held.
 - The live index is written by other sessions all day. No code of this build opens it for writing until the build lands.
 

@@ -13,8 +13,8 @@ Node `a`, 2026-12-26, against its live index and 32 worktrees. The scripts are i
 - The file went from 688 MB to 19 GB between 2026-12-24 and 2026-12-25. (PINNED, 2026-12-26)
 - The 32 worktrees derived 15 distinct version sets, and 19 about half an hour later. All were live, so `--gc` could
   collect none of them. (PINNED, 2026-12-26)
-- The extractors of `tag_index`, `record_extract` and `instruction_units` share one import closure of 53 files, so an
-  edit to any of the 53 gives every extractor a new version. The files that differ most between the worktrees are
+- The extractors of `tag_index`, `record_extract` and `instruction_units` share one import closure,
+  53 files (PINNED, 2026-12-26), so an edit to any one of them gives every extractor a new version. The files that differ most between the worktrees are
   `render_playbook.py` (10 variants), `gov_tag.py` (7) and `positional.py` (5). (PINNED, 2026-12-26)
 - Three stored versions were compared blob by blob, tag, kind, lines and text: 274,903 pairs identical, 0 different. The
   identical pairs held 2,182,322 rows. (PINNED, 2026-12-26)
@@ -54,6 +54,6 @@ the comparison reported a difference, so it can fail.
 
 ## 5. What dropping a version cost under the old layout
 
-Deleting one version's rows from a private copy took 41 to 48 s, and the freed pages were used again by the next version
+Deleting one version's rows from a private copy took 41 to 48 s (PINNED, 2026-12-26), and the freed pages were used again by the next version
 stored: the file stayed at 1345 to 1347 MB over two rounds with no VACUUM. (PINNED, 2026-12-26) `read_live_versions` over
 the 32 worktrees took 22 s. (PINNED, 2026-12-26)
