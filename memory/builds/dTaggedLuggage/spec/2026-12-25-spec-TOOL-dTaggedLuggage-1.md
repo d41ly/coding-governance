@@ -1,6 +1,6 @@
 # TOOL-dTaggedLuggage-1 — the role metrics file opens with its own Serves and Caused-by lines
 
-**Status:** CLOSED · rev-1 · 2026-12-25 · node d · Tier-2 · base 0561beeb · streams tooling · order 1 · closes TOOL-dFurnishedOrders-125
+**Status:** CLOSED · rev-2 · 2026-12-25 · node d · Tier-2 · base 0561beeb · streams tooling · order 1 · closes TOOL-dFurnishedOrders-125
 
 <!-- gen:spec-records -->
 
@@ -17,8 +17,11 @@
 | [2026-12-25-prompt-TOOL-dTaggedLuggage-1-4-builder.md](../prompts/2026-12-25-prompt-TOOL-dTaggedLuggage-1-4-builder.md) | log | — |
 | [2026-12-25-prompt-TOOL-dTaggedLuggage-1-5-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-dTaggedLuggage-1-5-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-dTaggedLuggage-1-6-builder.md](../prompts/2026-12-25-prompt-TOOL-dTaggedLuggage-1-6-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-dTaggedLuggage-1-7-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-dTaggedLuggage-1-7-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-dTaggedLuggage-1-8-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-dTaggedLuggage-1-8-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-dTaggedLuggage-1-brief.md](../prompts/2026-12-25-prompt-TOOL-dTaggedLuggage-1-brief.md) | research | — |
 | [2026-12-25-prompt-TOOL-dTaggedLuggage-1-fix-brief.md](../prompts/2026-12-25-prompt-TOOL-dTaggedLuggage-1-fix-brief.md) | research | — |
+| [2026-12-25-prompt-TOOL-dTaggedLuggage-1-fold.md](../prompts/2026-12-25-prompt-TOOL-dTaggedLuggage-1-fold.md) | research | — |
 | [2026-12-25-review-TOOL-dTaggedLuggage-1-diff-review-round1.md](../reviews/2026-12-25-review-TOOL-dTaggedLuggage-1-diff-review-round1.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
@@ -187,6 +190,8 @@ row. No metrics file is tracked at base.
 - `help/roles.md`
 - `memory/map/generated/symbols.json` (regenerated: the two added functions stale it)
 - `memory/builds/dTaggedLuggage/README.md` (the index generator's regions)
+- `memory/builds/dTaggedLuggage/spec/2026-12-25-spec-TOOL-dTaggedLuggage-1.md` (its rendered `gen:spec-records` region alone)
+- `memory/LIVE.md` (the index generator's live view)
 
 The unit's acceptance ledger and seen-red record are added under the build's `build/` folder. No path
 here is in the kickoff manifest's `watch:` line, so no re-stamp is owed.
@@ -397,6 +402,9 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC4 · arm 67 as changed, its
 ## 9. Revision log
 
 - rev-1 · 2026-12-25 · initial draft.
+- rev-2 · 2026-12-25 · §4 Files touched (estimate) · folds `2026-12-25-build-TOOL-dTaggedLuggage-1-deviation-1`
+  by the fold record `2026-12-25-prompt-TOOL-dTaggedLuggage-1-fold`: the list gains the two rendered files
+  the build also moved, this spec's records region and the live view. No scope item, criterion or fork moves.
 
 ## 10. Reuse audit
 
