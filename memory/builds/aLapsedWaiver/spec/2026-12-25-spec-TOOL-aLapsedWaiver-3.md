@@ -1,11 +1,12 @@
 # TOOL-aLapsedWaiver-3 — a landed commit that breaks a rule is filed once in a debt file, and blocks nobody
 
-**Status:** INPROGRESS · rev-3 · 2026-12-25 · node a · Tier-2 · base 80f4952025d434d73ffba1311f3482753e5f217a · streams tooling · order 3 · closes TOOL-dLinkedLibrary-128 TOOL-dLinkedLibrary-120 · ratified 2026-12-25
+**Status:** CLOSED · rev-4 · 2026-12-25 · node a · Tier-2 · base 80f4952025d434d73ffba1311f3482753e5f217a · streams tooling · order 3 · closes TOOL-dLinkedLibrary-128 TOOL-dLinkedLibrary-120 · ratified 2026-12-25
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-25-build-TOOL-aLapsedWaiver-1-1-acceptance-ledger.md](../build/2026-12-25-build-TOOL-aLapsedWaiver-1-1-acceptance-ledger.md) | log | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 |
 | [2026-12-25-build-TOOL-aLapsedWaiver-1-history-replay-instruments.md](../build/2026-12-25-build-TOOL-aLapsedWaiver-1-history-replay-instruments.md) | research | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 |
 | [2026-12-25-build-TOOL-aLapsedWaiver-1-research-history-replay.md](../build/2026-12-25-build-TOOL-aLapsedWaiver-1-research-history-replay.md) | research | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 |
 | [2026-12-25-build-TOOL-aLapsedWaiver-3-deviation-13.md](../build/2026-12-25-build-TOOL-aLapsedWaiver-3-deviation-13.md) | deviation | — |
@@ -26,6 +27,7 @@
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-3-4-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-3-4-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-3-5-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-3-5-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-3-6-builder.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-3-6-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-aLapsedWaiver-3-7-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-3-7-spec-writer.md) | log | — |
 | [2026-12-25-review-TOOL-aLapsedWaiver-1-diff-review-round1.md](../reviews/2026-12-25-review-TOOL-aLapsedWaiver-1-diff-review-round1.md) | diff-review | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 |
 | [2026-12-25-review-TOOL-aLapsedWaiver-1-diff-review-round2.md](../reviews/2026-12-25-review-TOOL-aLapsedWaiver-1-diff-review-round2.md) | diff-review | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 |
 | [2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round1.md](../reviews/2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round1.md) | spec-audit | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 |
@@ -66,7 +68,10 @@ through.
 - **S9** — The deviation join gets the two populations it gets today. Observed by AC12.
 - **S10** — The help pages, the kit README, the runbook, the hygiene rules, the leg's descriptor and the module's docstring say
   what a landed commit costs and what is no longer caught. Observed by AC13.
-- **S12** — `--debt-write` repairs whatever `--debt-check` refuses, a line that does not parse included. Observed by AC15.
+- **S12** — With one landed point `--debt-write` repairs whatever `--debt-check` refuses, a line that does not parse included.
+  With several it writes nothing, and the last line of the refusing check names two steps: commit the merge `git merge <ref>`,
+  whose tip is then the one landed point, and then run `--debt-write`. Observed by AC15, and the two steps by the S12 arm of
+  `--selftest` over the fixture `cross`.
 
 ## 3. Non-goals (OUT)
 
@@ -143,10 +148,10 @@ of one commit are joined by ` ; `. New rows go under the old ones, oldest commit
 
 The mark says up to which commit the history was judged, and nothing else. It never lets a commit through.
 
-The **landing** is the oldest commit on the first-parent line of the landed point that holds the commit. It is the merge that
-brought the commit in, or the commit itself where it was made on that line. `derive_landing` finds it for every row with one
-git call, `git rev-list --parents <landed point>`: it walks the first-parent chain oldest first, and a commit that a link of
-the chain reaches for the first time has that link as its landing.
+The **landing** is read on the first-parent line of the first landed point that holds the commit: the oldest one there that holds
+it. It is the merge that brought the commit in, or the commit itself where it was made on that line. `derive_landing` finds it for every row
+with one git call, `git rev-list --parents <landed points>`: it walks the first-parent chain of each point in turn, oldest
+first, and a commit that a link of a chain reaches for the first time has that link as its landing.
 
 ### Which commits are landed
 
@@ -158,8 +163,9 @@ each answer and the command that goes with it. In short:
   command that repairs it where a remote exists, and is empty where there is none.
 - **The tip cannot be told.** An empty sha and a reason, where that local branch is missing too.
 
-So a caller tells a known tip by its sha. The **landed point** is the merge base of `HEAD` and the tip, so a branch that is behind
-is judged on what it holds. `derive_landed_point(repo, tip)` returns that one sha. It is empty where the two share no commit:
+So a caller tells a known tip by its sha. A **landed point** is a best merge base of `HEAD` and the tip, so a branch that is behind
+is judged on what it holds. `derive_landed_points(repo, tip)` returns every one. There is one, but where two branches merged each
+other there are several, and a commit has landed where any of them holds it. The list is empty where the two share no commit:
 nothing in `HEAD` has landed then.
 
 | `GATE_PUSH_BASE` | Tip | Blocks | `landed` | Reported beside it |
@@ -184,11 +190,11 @@ landed while it was on.
 
 `check_routed_commits` reads the conf, the specs and the records of the whole history as it does today. It then calls
 `check_commit_rules` for the commits that block, with `landed` as the table says, and with `landed=True` for the landed ones
-after the mark. The mark comes from the file in the working tree. A file that is absent, or whose mark is no ancestor of the
-landed point, gives no mark, and the landed commits are judged from the cutoff. A violation whose sha has a row is counted, any
-other is printed.
+after the mark. The mark comes from the file in the working tree. A file that is absent, or whose mark no landed point holds,
+gives no mark, and the landed commits are judged from the cutoff. A violation whose sha has a row is counted, any other is
+printed.
 
-Neither the file nor its content reaches the exit. The leg also reads the file at the landed point, and prints each line there
+Neither the file nor its content reaches the exit. The leg also reads the file at each landed point, and prints each line there
 that does not parse, because `regen.py` shows what a write printed only when it fails.
 
 ```text
@@ -201,7 +207,9 @@ routed-commits: LANDED — a line of memory/project/routed-debt.txt does not par
 
 Each line names the ref that was read. Where the local branch stands in for a remote's, those lines name `refs/heads/<branch>`, and
 one more line prints the reason with its command. Where the tip cannot be told there is no `LANDED` line, the first line opens
-with `UNLANDED, all of HEAD`, and the reason follows it.
+with `UNLANDED, all of HEAD`, and the reason follows it. With no usable mark the line reads `LANDED on <ref> up to <sha8>`, and
+where `HEAD` shares no commit with the tip it says so. Several landed points are named with ` and ` between them. A base of zeros,
+or one that names no commit, prints one more line that says it.
 
 The first line keeps `RANGE <base8>..<head8>` wherever a base names a commit. The `waived` counts leave both summary lines, and the
 half named `WHOLE beside RANGE` goes. The limits line of each population stays. An unarmed conf, a shallow clone, an empty id
@@ -211,26 +219,31 @@ The deviation join is handed what it is handed today: the range where a base nam
 
 ### The two verbs
 
-Both take no argument. The first state that holds decides:
+Both take no argument. Each ends with one `routed-commits: debt` line, but for a refusal. The first state that holds decides:
 
 | State | Both verbs |
 |---|---|
-| `ROUTED_PATHS` or `ROUTED_COMMIT_CUTOFF` is blank | exit 0 with one line, nothing written |
+| there is no `.memory-tree.conf`, or `ROUTED_PATHS` or `ROUTED_COMMIT_CUTOFF` is blank | exit 0 with one line, nothing written |
 | the clone is shallow, specs are tracked and none of them defines an id, or a log holds fewer commits than git counts | exit 2 with the leg's own text, nothing written |
 | the tip has a reason, or `HEAD` holds nothing landed | exit 0 with one line that says why, nothing written |
+| there are several landed points | the write exits 0 with a `nothing written` line that names them, and leaves the file; the check works, as below |
 | any other | work, as below |
 
 **The second state** is one of the history. A write there would file good commits for good. Both verbs read the specs with
 `load_spec_paths`, as the leg does, and ask the question of all of them. A landing whose commits name no id is not this state.
 The check refuses too, because `regen.py` reads a write that fails beside a check that passes as declined, and goes on. So a
-landing stops with `FAILED`, and a bar stops at its freshness check. The leg refuses the same three states.
+landing stops with `FAILED`, and a bar stops at its freshness check. The leg refuses the same three states. With several landed
+points the write reads no log, so there the check alone refuses a cut one.
 
 **The third state** holds where the local branch stands in for a remote's. That branch can be behind the remote's or ahead of it.
 A file written from it could lose rows that have landed, and a check against it would refuse a mark that came in with a merge.
 So the file is left alone, and no bar and no landing stops. A landing that reads the remote's ref files
 the rows later.
 
-**The settled copy** is the file at the landed point. Its rows are not judged again.
+**The fourth state** has no one landed copy to start from and no one commit to end at. A later landing with one landed point
+writes the file.
+
+**The settled copy** is the file at a landed point. Its rows are not judged again.
 
 `--debt-write`:
 
@@ -247,13 +260,14 @@ the rows later.
 A commit is its own ancestor here and in the check. `--debt-check` exits 1 and names the line for each of these:
 
 - a line that does not parse, or a file with no mark line or with two;
-- a mark that is no ancestor of the landed point;
-- a row that the settled copy does not hold byte for byte, unless its commit is landed, its landing is landed and holds it, and
+- a mark that no landed point holds;
+- a row that no settled copy holds byte for byte, unless its commit is landed, its landing is landed and holds it, and
   today's rules give the commit exactly that finding.
 
-Only the commits of rows that are not in the settled copy are judged, so the check of an unchanged file costs a few git
-calls and one read of the specs. An absent file, a missing row and an older mark exit 0. After a refusal it prints the write as
-the remedy, and steps 3 and 4 repair each case.
+Only the commits of rows that no settled copy holds are judged. The check also reads the log past the mark on each run, and the
+whole landed one where there is no valid mark, so it refuses a cut log whatever the file holds. An absent file, a missing row
+and an older mark exit 0. The last line of a refusal is the remedy. With one landed point it is the write, whose steps 3 and 4
+repair each case. With several it names the merge ahead of the write (S12).
 
 ```toml
 [[generated]]
@@ -362,8 +376,9 @@ runs after a red bar too. It does not change the remote verdict, which reads the
 
 | Minted | Where | Cell |
 |---|---|---|
-| `derive_landed_point`, `parse_debt_mark`, `parse_debt_file`, `derive_landing`, `write_debt_file`, `check_debt_file` | `tools/memory-tree/routed_commits.py` | the verb table of `.lexicon.conf` |
-| the verbs `--debt-write` and `--debt-check` | `tools/memory-tree/routed_commits.py` | none declared |
+| `derive_landed_points`, `parse_debt_mark`, `parse_debt_file`, `derive_landing`, `write_debt_file`, `check_debt_file` | `tools/memory-tree/routed_commits.py` | the verb table of `.lexicon.conf` |
+| what the leg, the write and the check share: `read_history_rules`, `read_whole_range`, `derive_debt_path`, `read_debt_copy`, `check_ancestor`, `render_debt_findings`, `read_debt_state`, `render_kit_path`, `render_points`, `derive_valid_mark`, `read_landed_range`, and the nested `render_counts` and `read_records` | `tools/memory-tree/routed_commits.py` | the verb table of `.lexicon.conf` |
+| the verbs `--debt-write` and `--debt-check` | `tools/memory-tree/routed_commits.py`, and its usage row in `tools/govkit/usage.toml` | none declared |
 | the file `routed-debt.txt` | the project folder of the memory tree | the name list of check 3 |
 | the step `memory-tree/routed-commit-waivers-retired` | `tools/memory-tree/kit.toml` | none declared |
 | `cmd_up`, `cmd_down`, `cmd_witness` and `main` of `routed_waivers.py` | `tools/govkit/steps/` | the siblings' names |
@@ -392,6 +407,7 @@ nothing until the printed command has run.
 - `tools/govkit/steps/routed_waivers.py` (new)
 - `tools/govkit/selftest.py`
 - `tools/govkit/usage.toml`
+- `tools/govkit/fixtures/release-0/plants.toml`
 - `tools/gate-legs.json`
 - `.github/workflows/remote-ci.yml`
 - `.memory-tree.conf`
@@ -414,7 +430,8 @@ nothing until the printed command has run.
 `tools/gate-legs.json` is rendered from the descriptor, whose `reads` reason names the landed tip. In
 `memory/guides/SESSION-KICKOFF.md` the entry on the waiver key goes, and the `last-audit` stamp moves.
 `legacy-homes.txt` loses its row through `policy.py lists --write`. The hygiene template lists the
-file, and `memory/HYGIENE.md` is its render. The last three are ledgers and renders that follow the code.
+file, and `memory/HYGIENE.md` is its render. The usage row moves its fingerprint in `help/red-fix-lane.md`. The last three are
+ledgers and renders that follow the code.
 
 ### Bug classes
 
@@ -444,7 +461,7 @@ file, and `memory/HYGIENE.md` is its render. The last three are ledgers and rend
   from the local default branch where there is none. `GOV_REMOTE` and `GOV_DEFAULT_BRANCH` can move that answer, and the output
   names the ref. The push hook's base does not depend on it. No code admits a commit because of a row or the mark.
 - perf / scale — The leg judges fewer commits than today and reads the same history for the join. The write and the check read
-  one file at the landed point and the commits after the mark. The first write judges all from the cutoff.
+  the file at each landed point and the commits after the mark. The first write judges all from the cutoff.
 - error / empty / loading states — Each answer of the tip, a shallow clone, specs that define no id, a cut log, an absent file, a
   line that does not parse and a blank key are named in section 4.
 - observability — Each run prints how many landed commits are not filed, and names them. Each row names its landing.
@@ -500,8 +517,8 @@ that differs. `whole.py` is the script of `2026-12-25-build-TOOL-aLapsedWaiver-1
   Red when: a waived violation has no row, or a commit that broke no rule has one.
   figure: thirty is PINNED 2026-12-25; a violation that another build lands before the write adds its own row.
 - **AC8** — When `git grep -l ROUTED_COMMIT_WAIVED -- ':!memory/builds'` runs, it lists the step's program, its row in
-  `tools/memory-tree/kit.toml`, the step's arm in the deployer's self-test, `help/upgrade-steps.md` and no other file. With the key put back in
-  the conf of the debt fixture and naming a bad unlanded commit, `routed_commits.py` exits 1 as without it.
+  `tools/memory-tree/kit.toml`, the step's arm in the deployer's self-test, `help/upgrade-steps.md`, the upgrade walk's plant in
+  `tools/govkit/fixtures/release-0/plants.toml` and no other file. With the key put back in the conf of the debt fixture and naming a bad unlanded commit, `routed_commits.py` exits 1 as without it.
   Red when: a reader of the key is left, or the key still excuses.
 - **AC9** — When `routed_waivers.py up <repo>` runs on a repository whose conf assigns the key twice among other lines, it exits 0,
   the other lines are unchanged, and `witness` goes from 1 to 0. `down` restores the bytes and `witness` prints 1 again. A conf
@@ -568,6 +585,10 @@ The quick checks, `tools/run-gates/pass-legs.sh`, run after this unit. No suite 
 
 `memory hygiene` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `routed commits name a specced unit` · `routed-commits selftest` · `memory-hygiene self-test` · `transition-audit arms` · `straggler-guard arms` · `kit/dogfood doc parity` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `branch-guard self-test` · `recall floor` · `recall floor arms` · `docs`
 
+The `[gate_leg.gov]` guard of the leg `routed-commits selftest` in `tools/memory-tree/kit.toml` also lists `regen.py`,
+`held_halves.py` and `profile_bar.py` of the run-gates kit. The arms of TOOL-aLapsedWaiver-1 start those three, so a change to one
+of them selects the leg.
+
 New arm: tools/memory-tree/routed_commits.py · covers AC1 AC2 AC3 AC4 AC5 AC11 AC12 AC14 AC15 AC16 · in `--selftest`, over a scratch repository with a bare remote: the landed, unlanded and filed commit, each row of the table of bases, two remotes with `GOV_REMOTE`, a default branch that is not `main`, no remote, an empty remote, one that holds a side branch alone, a stale local branch, the lane key off over old history and over a range, the lines a check refuses and the write that repairs each, the three histories that both verbs refuse, and the git calls of `derive_landing`; the arms on the waiver key go; staged by the landed half put back into the exit, by the mark ignored, by the mark read as landed, by the local branch not asked, by `landed=False` over all of `HEAD`, and by a line that does not parse dropped with its mark kept · none
 New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC6 · the fixture's project folder holds the file and check 3 passes, and the exemption list loses the key; staged by the name cut from the list · none
 New arm: tools/govkit/selftest.py · covers AC9 · `check_routed_waivers_step`, beside the round-bound step's; staged by an up that drops the line below the key · none
@@ -614,6 +635,12 @@ New arm: tools/memory-tree/transition-audit.test.sh · covers none · the fixtur
   as landed where the remote gives no ref, and the mark lets no commit through (S1, S5, AC11, AC14). S11 is gone. M4 is a named
   limit. M9: both verbs refuse a cut history (AC16, new). AC9, AC13 and sections 1, 3, 4, 5, 7, 8 and 10 change with them. The
   header closes TOOL-dLinkedLibrary-120 too, and the base is new.
+- rev-4 · 2026-12-25 · folds the built code's records `2026-12-25-build-TOOL-aLapsedWaiver-3-deviation-7` (the guard, section 7),
+  `2026-12-25-build-TOOL-aLapsedWaiver-3-deviation-8` (the lines of the leg and the verbs, and a missing conf, section 4),
+  `2026-12-25-build-TOOL-aLapsedWaiver-3-deviation-9` (the inventory and the usage row),
+  `2026-12-25-build-TOOL-aLapsedWaiver-3-deviation-13` (every best merge base is a landed point, and the check reads the log,
+  sections 4, 5 and 10) and `2026-12-25-build-TOOL-aLapsedWaiver-3-deviation-14` (the merge ahead of the write, S12), and item L1
+  of `2026-12-25-review-TOOL-aLapsedWaiver-1-diff-review-round1` (the plant, AC8 and Files touched).
 
 ## 10. Reuse audit
 
@@ -632,8 +659,8 @@ No scout record of this build names the unit. The seams were read in the code, a
   drift-audit kit.
 
 For the tip this unit calls `resolve_landed_tip`, and section 10 of TOOL-aLapsedWaiver-2 names the seams nearest to that. The landed
-point is one `git merge-base` over its answer. `resolve_compare_base` of `tools/lib/compare_base.py` does not serve: it answers with
-the remote tip where `HEAD` is an ancestor of it, and the landed point must be `HEAD` there.
+points are one `git merge-base --all` over its answer. `resolve_compare_base` of `tools/lib/compare_base.py` does not serve: it answers with
+the remote tip where `HEAD` is an ancestor of it, and the one landed point must be `HEAD` there.
 
 For the mark no existing seam fits. `memory/project/transition-audit.txt` lists landed merges and is written by hand, and
 `tools/memory-tree/history_store.py` keeps its last filled tip in one clone and shares it with nobody.

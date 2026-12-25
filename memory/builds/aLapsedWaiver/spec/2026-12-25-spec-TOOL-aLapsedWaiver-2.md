@@ -1,11 +1,12 @@
 # TOOL-aLapsedWaiver-2 — a commit that breaks a rule is refused when it is made, when it is merged and when it is pushed
 
-**Status:** INPROGRESS · rev-3 · 2026-12-25 · node a · Tier-2 · base 80f4952025d434d73ffba1311f3482753e5f217a · streams tooling · order 2 · ratified 2026-12-25
+**Status:** CLOSED · rev-4 · 2026-12-25 · node a · Tier-2 · base 80f4952025d434d73ffba1311f3482753e5f217a · streams tooling · order 2 · ratified 2026-12-25
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-25-build-TOOL-aLapsedWaiver-1-1-acceptance-ledger.md](../build/2026-12-25-build-TOOL-aLapsedWaiver-1-1-acceptance-ledger.md) | log | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-3 |
 | [2026-12-25-build-TOOL-aLapsedWaiver-1-history-replay-instruments.md](../build/2026-12-25-build-TOOL-aLapsedWaiver-1-history-replay-instruments.md) | research | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-3 |
 | [2026-12-25-build-TOOL-aLapsedWaiver-1-research-history-replay.md](../build/2026-12-25-build-TOOL-aLapsedWaiver-1-research-history-replay.md) | research | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-3 |
 | [2026-12-25-build-TOOL-aLapsedWaiver-2-deviation-10.md](../build/2026-12-25-build-TOOL-aLapsedWaiver-2-deviation-10.md) | deviation | — |
@@ -24,6 +25,7 @@
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-7-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-7-prompt-writer.md) | log | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-3 |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-brief.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-brief.md) | research | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-3 |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-2-1-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-2-1-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aLapsedWaiver-2-10-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-2-10-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-2-2-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-2-2-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-2-3-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-2-3-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-2-4-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-2-4-prompt-writer.md) | log | — |
@@ -60,8 +62,9 @@ landing.
   default branch, or the local default branch where the clone holds no ref for that one. Observed by AC4, AC5 and AC13.
 - **S5** — The `_rl_` block of `.githooks/pre-push` grades every commit that the push publishes for the first time and that has not
   landed, on every ref and before any bar. No second block is added. Observed by AC6 and AC7.
-- **S6** — A push check that crashes refuses the push. At the commit and at a merge a crash is let through, with a line that the
-  check did NOT run. A check that cannot run prints one line at each place, and the work goes on. Observed by AC8.
+- **S6** — A push check that crashes, or that cannot read a listed commit, refuses the push. At the commit and at a merge
+  a crash is let through, with a line that the check did NOT run. A check that cannot run prints one line at each place, and the work
+  goes on. Observed by AC8.
 - **S7** — The lander's `Gov-Mint:` commit is admitted at the merge and at the push, as in the leg. Observed by AC9.
 - **S8** — The two refusal names of the push block say what they now cover: `routed-commits` replaces `red-fix-limits`, and
   `routed-commits-unjudged` replaces `red-fix-limits-unjudged`. The journal rule `red-fix-trailer` of the commit hook becomes
@@ -81,7 +84,9 @@ landing.
 - What the leg grades, what a landed commit costs, the debt file, the waiver key and remote CI. That is TOOL-aLapsedWaiver-3.
 - An edit of the canonical block `resolve_compare_base`, or of its copies (section 10).
 - A key that names further landed refs, such as the upstream branch of a fork.
-- Any other edit of `tools/push-main.sh`. The merge of its attended path already prints what git and the hook say.
+- Any edit of `tools/push-main.sh` beyond the message of S11 and the `GOV_REMOTE` of "The lander's message". The merge of its
+  attended path already prints what git and the hook say. The gov-first walk of `run_gov_first` stays as it was: with two remotes
+  and a govkit deployer it refuses the whole prepare, a fault older than this unit, filed as TOOL-aLapsedWaiver-4.
 - The content of a merge itself, such as a conflict resolution that adds product code. It is not graded today either.
 - `.githooks/commit-msg` for other repositories. It is used in this repository alone.
 - The deviation join, which stays in the leg, and a self-test suite run whole.
@@ -185,8 +190,8 @@ Its steps, with no merge pending:
    messages fail, with the findings of the one without comments.
 5. Print the lines on the trailer that the verb prints today and after TOOL-aLapsedWaiver-1: `which no spec defines, so its
    trailer is read`, `so its trailer is not read`, `<n> value(s), each a leg of <manifest> in the index`, and the one that says
-   that no path under `ROUTED_PATHS` is written. Then print every finding and the way out, and exit 1. With no finding print
-   the last line below and exit 0.
+   that no path under `ROUTED_PATHS` is written. Then print every finding and the way out, and exit 1. Over a limit that is the
+   limit's way out alone, which names a unit too. With no finding print the last line below and exit 0.
 
 ```text
 routed-commits FAILED — this commit changes a path under ROUTED_PATHS: no unit id — names no unit
@@ -209,6 +214,11 @@ push refuses each:
   normal case, the first product commit after the spec commit.
 - One that grows a red fix past a limit, or puts a trailer on an oversized commit. The verb counts the lines that the index adds
   to `HEAD`, and not those of the amended commit.
+
+**An amend of a merge.** It has two parents and no rule grades it, but the verb reads it with one. Where `HEAD` is a merge and the
+message has no `Red-fix:` trailer, a message that keeps `HEAD`'s subject passes, with one line that says why. Under another subject
+the commit is refused, and one more line names the two steps that amend the merge: `git commit --amend --no-edit`, then
+`git commit --amend` for the message alone. A new commit that repeats the subject passes too, and the push grades it.
 
 `memory/gotchas/commit-time-diff-blind-to-amend.md` asks for `HEAD`'s change every time. It gets this check as a stated exception,
 with the three amends and the reasons.
@@ -259,11 +269,13 @@ pushed ref that is no deletion:
 3. Hand the list to `routed_commits.py --grade-commits <tip>`, one process for the ref, on its standard input.
 
 The path `:/` leaves out a commit that changes no file, such as a run's claim, so a claim push starts no python. Without
-`--full-history` git also leaves out a commit whose change a later merge dropped, as a probe showed.
+`--full-history` git also leaves out a commit whose change a later merge dropped, as a probe showed. The hook's `unset` also names
+git's four pathspec modes: under a literal one `:/` names a file, and the listing would be empty with no message.
 
 `--grade-commits <rev>` is new. It reads shas, at most 500 to one log call, loads the map from the tree of `<rev>`, and
-calls `check_commit_rules` with `landed` as "What has landed" says. `<rev>` is the pushed tip, because an id is defined where the
-commits go and not in the tree that happens to be checked out.
+calls `check_commit_rules` with `landed` as "What has landed" says. The log is framed on NUL bytes, in the four copies of the
+trailer reader, so no byte of a subject breaks a record. The verb always prints one line with its counts. `<rev>` is the
+pushed tip, because an id is defined where the commits go and not in the tree that happens to be checked out.
 
 **The first push to a remote.** With no tracking ref, `--not --remotes` takes nothing off the list. The verb asks
 `resolve_landed_tip`. Where the answer is the local branch, it leaves out the commits that `git rev-list <rev> ^<tip>` does not list,
@@ -276,10 +288,14 @@ names none, and the ladder answers there.
 
 | Exit | When | What the hook does |
 |---|---|---|
-| 0 | no finding | nothing |
+| 0 | no finding | nothing, or prints the line of counts where it says what the local default branch left out |
 | 1, with a line that opens `routed-commits FAILED` | a finding | prints it, and refuses as `routed-commits` once every ref is graded |
-| 2 | the conf is unarmed, a sha names no commit, or the kit is older than the verb | prints its output and one line, and goes on |
-| any other | a crash or a signal | prints its output, and refuses as `routed-commits-unjudged` |
+| 2 | the conf is unarmed, or the kit is older than the verb | prints its output and one line, and goes on |
+| 3 | any refusal once the rules are read: a sha names no commit, or a log does not read | prints its output, and refuses as `routed-commits-unjudged` |
+| any other | a crash or a signal | the same as at 3 |
+
+Exit 3 refuses because one commit that cannot be read leaves every other of the ref ungraded, and a published commit is never
+listed again.
 
 A missing kit, a missing python and a listing that fails each print one line, and the push goes on. Today only a push with a
 `Red-fix:` commit can print the first; now every push that publishes a file change can, and the `nolib` arm of
@@ -289,16 +305,18 @@ crash prints both reasons and takes the name `routed-commits`.
 
 ```text
 pre-push: REFUSING — this push would publish a commit that breaks a rule of routed_commits.py. It is named above and can still be changed (TOOL-aLapsedWaiver-2).
-pre-push: REFUSING — the routed-commits check could not judge <tip8> (exit <n>), which this push would publish. Its output is above: repair the memory-tree kit and push again (TOOL-aSingleRefusal-5).
+pre-push: REFUSING — the routed-commits check could not judge <tip8> (exit <n>), which this push would publish. Its output is above: repair the memory-tree kit, or the commit it names, and push again (TOOL-aSingleRefusal-5).
 ```
 
-The python and the kit are looked up once, on the first list that is not empty. The verb prints the list of the merge arm,
-with `git rebase` in the place of `git merge --abort` in its last line.
+The python and the kit are looked up once, on the first list that is not empty. The verb lists its findings as the merge arm does,
+under the header `routed-commits FAILED — a listed commit breaks a rule:`, which is also true of a commit that has landed. Its last
+line says to change the commit on its branch with `git rebase`, and push again.
 
 ### What the check does not catch
 
 - `--no-verify`, at any of the three places. Such a commit is caught at the next one, and in the end by the leg.
-- The three amends of "At the commit", a fast-forward merge, a rebase, a cherry-pick, a revert and `git am`. The push catches each.
+- The three amends of "At the commit", a new commit that repeats the subject of a merge at `HEAD`, a fast-forward merge, a rebase, a
+  cherry-pick, a revert and `git am`. The push catches each.
 - A message typed in an editor with no blank line above git's own comment lines. The copy that keeps them can find a unit id
   there, such as the one in the branch's name, and the commit passes. The push catches it.
 - A bad commit that a branch published before this unit. The push of another ref does not list it again. A merge refuses it,
@@ -329,11 +347,14 @@ What it did not see before stays unseen: whether the unit's scope covers the cha
   local branch does not hold, and an old violation there refuses it. The output names the commands that end this.
 - **A red fix in such a clone.** The policy reader finds no landed revision, so the lane can read as off, and the reader's line
   is printed. The same commands end it, or the first push of the default branch to a new remote.
+- **An amend of a merge under another subject.** The output names the two steps that do it.
 - **WSL's bash over a Windows checkout.** `load_python` ends the hook there with exit 2 and the line that names the shell to use.
   The check starts for every commit, so every commit is refused.
 
 ### What this supersedes
 
+- TOOL-aLapsedWaiver-1, AC9 in its case of `leg nine`: the message verb prints `which no spec defines, so its trailer is read`, and
+  then refuses by the leg's own line, `no spec defines it at HEAD`, and not by `names no leg`. Its arm in `--selftest` is rewritten.
 - TOOL-dEarlyVerdict-1, AC8 and AC9: a message with no `Red-fix:` line starts python now, and a merge is graded. AC3 and AC6 in
   their text alone: a value that names no leg is refused `at that commit`. AC4 in its message `m4`: a `Red-fix:` line above the
   final block is no trailer, so that commit names no unit and is refused. AC5 in its message `m5`: a commit that names a unit
@@ -358,6 +379,9 @@ The branch keeps its one `return 1`, which stands above the `run_gov_first` call
 `--land` takes the same function under `build-tip`, so it prints the same. Probed on 2026-12-25: after a refusal by
 `commit-msg` no path is unmerged, and the abort leaves a clean tree.
 
+That merge, and the `regen.py --write` of `run_regen`, start with `GOV_REMOTE` set to the remote that the lander resolved on the
+branch. Both run with `HEAD` detached, where the ladder has no branch to read and chooses none of two remotes.
+
 ### Inventory
 
 | Minted | Where | Cell |
@@ -380,6 +404,10 @@ printed line on a push that publishes a commit. The lander mints the kit version
 - `tools/memory-tree/routed_commits.py`
 - `tools/memory-tree/README.md`
 - `tools/memory-tree/transition-audit.test.sh`
+- `tools/lib/commit_trailers.py`
+- `tools/memory-tree/commit_trailers.py`
+- `tools/unattended/commit_trailers.py`
+- `tools/runtime/bindings.py`
 - `.githooks/commit-msg`
 - `.githooks/pre-push`
 - `.githooks/pre-push.test.sh`
@@ -397,8 +425,10 @@ printed line on a push that publishes a commit. The lander mints the kit version
 - `memory/project/code-purpose-pending.txt`
 - `memory/map/generated/symbols.json`
 
-The last three are ledgers and renders that follow the code. A shell file that grows takes its new count through
-`ratchet.py widen`, and the commit carries that record.
+The last three are ledgers and renders that follow the code. `code-purpose-pending.txt` does not move in the pass commit: each of its
+rows names the commit that adds the function, so the unit's next commit renders it. A shell file that grows takes its new count
+through `ratchet.py widen`. The commit carries that record, `2026-12-25-build-TOOL-aLapsedWaiver-2-widen-2`, the deviation records of
+the pass and the index rows that they add.
 
 ### Bug classes
 
@@ -540,7 +570,7 @@ repository at one `HEAD`, the old one written over the new one at its own path. 
 
 The quick checks, `tools/run-gates/pass-legs.sh`, run after this unit. No suite runs whole.
 
-`memory hygiene` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `routed commits name a specced unit` · `routed-commits selftest` · `transition-audit arms` · `pre-push self-test` · `pre-push run-log line` · `pre-push bar self-test` · `straggler-guard arms` · `branch-guard self-test` · `push-main self-test` · `record door fixtures` · `govkit selftest` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `kit/dogfood doc parity` · `commit-keys selftest` · `recall floor` · `recall floor arms` · `docs`
+`memory hygiene` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `routed commits name a specced unit` · `routed-commits selftest` · `transition-audit arms` · `pre-push self-test` · `pre-push run-log line` · `pre-push bar self-test` · `straggler-guard arms` · `branch-guard self-test` · `push-main self-test` · `record door fixtures` · `govkit selftest` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `kit/dogfood doc parity` · `commit-keys selftest` · `runtime bindings fixtures` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `recall floor` · `recall floor arms` · `docs`
 
 New arm: tools/memory-tree/routed_commits.py · covers AC3 AC9 AC11 AC13 · in `--selftest`: the message verb over a commit with no unit, an unknown one, a spec staged with the code and a good one, the lane key off, the merge arm with a landed and a new commit, `--grade-commits` with a mint, one arm for each outcome and each cause of "What has landed" that runs the named command and asks again, two remotes with `GOV_REMOTE` and `GOV_DEFAULT_BRANCH`, a default branch that is not `main`, and a first push of a side branch and then of the default branch; staged by the early return for a named unit put back, by `landed=True` handed in, by `origin/main` guessed, and by the local fallback cut · none
 New arm: tools/memory-tree/transition-audit.test.sh · covers AC2 AC4 AC5 AC8 AC12 · in block F12: the arm on a message with no trailer and the arm on a merge turn round, and a refused commit, a refused merge, a merge of the default branch, a merge where the tip cannot be told, a crash at a commit and at a merge, a `-m` subject that opens with `#`, and the three amends join them, each amend passed by the hook and refused by `--grade-commits`. Block F10 keeps its conf with no `ROUTED_PATHS` and its demand for no output, and gains the same demand with a blank cutoff; staged by the two conditions put back into the hook, by a refusal on exit 1 alone, by `HEAD`'s own change read, and by the exit for a blank key cut · FLOOR_ASSERTIONS, up by the added assertions
@@ -573,6 +603,11 @@ New arm: tools/push-main.test.sh · covers AC14 · beside arm 68, on its clones:
   H2, M1, M2, M3, M5 and M8 by the owner's rule: with no ref for the remote's default branch, the local one says what has
   landed. The mark, S10 and `parse_debt_mark` go. The lander's message comes in (S11, AC14). S4, S6, S8, AC5, AC8 and AC10 to
   AC13 change, F1 and F2 are resolved, and the base moves to the merge of local main.
+- rev-4 · 2026-12-25 · §2 S6 · §3 · §4 · §7 · folds `2026-12-25-build-TOOL-aLapsedWaiver-2-deviation-3`,
+  `2026-12-25-build-TOOL-aLapsedWaiver-2-deviation-4`,
+  `2026-12-25-build-TOOL-aLapsedWaiver-2-deviation-5`, `2026-12-25-build-TOOL-aLapsedWaiver-2-deviation-6`,
+  `2026-12-25-build-TOOL-aLapsedWaiver-2-deviation-10`, `2026-12-25-build-TOOL-aLapsedWaiver-2-deviation-11` and
+  `2026-12-25-build-TOOL-aLapsedWaiver-2-deviation-12`. No status, criterion label or criterion number moves.
 
 ## 10. Reuse audit
 

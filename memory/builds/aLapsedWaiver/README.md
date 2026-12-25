@@ -30,8 +30,8 @@ have complied: the render check demands a generated file that the red-fix lane f
 - The units are built one after the other, in number order.
 - The owner declared the spec audit on 2026-12-25, and approves the specs before any code is written.
 - The build is attended. It does not merge and does not push: the owner decides the landing.
-- `tools/push-main.sh` changes in one message alone, by the owner's word of 2026-12-25. So the branch carries local main and
-  cannot land before it.
+- `tools/push-main.sh` changes in one message, by the owner's word of 2026-12-25, and hands the remote it chose to the two steps
+  that it runs with `HEAD` detached, which the closing review asked for.
 
 ## Parked decisions
 
@@ -46,24 +46,24 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 3 unit(s) · node a · opened 2026-12-25 · streams tooling
+**Build status:** CLOSED · 3 unit(s) · node a · opened 2026-12-25 · streams tooling
 ids TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 TOOL-aLapsedWaiver-4
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aLapsedWaiver-1 — the red-fix limits count changed lines, leave a fresh generated file out, and name the way out](spec/2026-12-25-spec-TOOL-aLapsedWaiver-1.md) | 1 | 2 | INPROGRESS | rev-4 | 2026-12-25 |
-| [TOOL-aLapsedWaiver-2 — a commit that breaks a rule is refused when it is made, when it is merged and when it is pushed](spec/2026-12-25-spec-TOOL-aLapsedWaiver-2.md) | 2 | 2 | INPROGRESS | rev-3 | 2026-12-25 |
-| [TOOL-aLapsedWaiver-3 — a landed commit that breaks a rule is filed once in a debt file, and blocks nobody](spec/2026-12-25-spec-TOOL-aLapsedWaiver-3.md) | 3 | 2 | INPROGRESS | rev-3 | 2026-12-25 |
+| [TOOL-aLapsedWaiver-1 — the red-fix limits count changed lines, leave a fresh generated file out, and name the way out](spec/2026-12-25-spec-TOOL-aLapsedWaiver-1.md) | 1 | 2 | CLOSED | rev-5 | 2026-12-25 |
+| [TOOL-aLapsedWaiver-2 — a commit that breaks a rule is refused when it is made, when it is merged and when it is pushed](spec/2026-12-25-spec-TOOL-aLapsedWaiver-2.md) | 2 | 2 | CLOSED | rev-4 | 2026-12-25 |
+| [TOOL-aLapsedWaiver-3 — a landed commit that breaks a rule is filed once in a debt file, and blocks nobody](spec/2026-12-25-spec-TOOL-aLapsedWaiver-3.md) | 3 | 2 | CLOSED | rev-4 | 2026-12-25 |
 <!-- /gen:build-units -->
 
-Records: 53 bound to this build, across 4 record folder(s).
+Records: 57 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
 Ids no `spec-audit` record has ever named: none — every unit id has one.
 
-Ids whose spec moved past its audited revision: none — 3 of 3 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: TOOL-aLapsedWaiver-1@rev-3 TOOL-aLapsedWaiver-2@rev-2 TOOL-aLapsedWaiver-3@rev-2.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -87,11 +87,12 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-25-prompt-TOOL-aLapsedWaiver-3-6-builder.md`, `2026-12-25-prompt-TOOL-aLapsedWaiver-3-5-prompt-writer.md` and 27 more under prompts/ |
+| briefs | `2026-12-25-prompt-TOOL-aLapsedWaiver-3-7-spec-writer.md`, `2026-12-25-prompt-TOOL-aLapsedWaiver-3-6-builder.md` and 30 more under prompts/ |
 | reviews | `2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round2.md`, `2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round1.md` and 2 more under reviews/ |
 | deviation | `2026-12-25-build-TOOL-aLapsedWaiver-3-deviation-9.md`, `2026-12-25-build-TOOL-aLapsedWaiver-3-deviation-8.md` and 12 more under build/ |
 | widen | `2026-12-25-build-TOOL-aLapsedWaiver-2-widen-4.md`, `2026-12-25-build-TOOL-aLapsedWaiver-2-widen-3.md` and 2 more under build/ |
 | research | `2026-12-25-build-TOOL-aLapsedWaiver-1-research-history-replay.md`, `2026-12-25-build-TOOL-aLapsedWaiver-1-history-replay-instruments.md` |
+| logs | `2026-12-25-build-TOOL-aLapsedWaiver-1-1-acceptance-ledger.md` |
 | open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/aLapsedWaiver/card` |
 <!-- /gen:build-routes -->

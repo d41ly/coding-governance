@@ -1,11 +1,12 @@
 # TOOL-aLapsedWaiver-1 — the red-fix limits count changed lines, leave a fresh generated file out, and name the way out
 
-**Status:** INPROGRESS · rev-4 · 2026-12-25 · node a · Tier-2 · base 80f4952025d434d73ffba1311f3482753e5f217a · streams tooling · order 1
+**Status:** CLOSED · rev-5 · 2026-12-25 · node a · Tier-2 · base 80f4952025d434d73ffba1311f3482753e5f217a · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-25-build-TOOL-aLapsedWaiver-1-1-acceptance-ledger.md](../build/2026-12-25-build-TOOL-aLapsedWaiver-1-1-acceptance-ledger.md) | log | TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 |
 | [2026-12-25-build-TOOL-aLapsedWaiver-1-deviation-1.md](../build/2026-12-25-build-TOOL-aLapsedWaiver-1-deviation-1.md) | deviation | — |
 | [2026-12-25-build-TOOL-aLapsedWaiver-1-deviation-2.md](../build/2026-12-25-build-TOOL-aLapsedWaiver-1-deviation-2.md) | deviation | — |
 | [2026-12-25-build-TOOL-aLapsedWaiver-1-history-replay-instruments.md](../build/2026-12-25-build-TOOL-aLapsedWaiver-1-history-replay-instruments.md) | research | TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 |
@@ -14,6 +15,7 @@
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-1-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-1-prompt-writer.md) | log | TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-10-builder.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-10-builder.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-11-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-11-prompt-writer.md) | log | TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 |
+| [2026-12-25-prompt-TOOL-aLapsedWaiver-1-12-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-12-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-2-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-2-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-3-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-4-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-4-spec-writer.md) | log | — |
@@ -282,11 +284,16 @@ The lander mints the kit versions.
 - `memory/guides/SESSION-KICKOFF.md`
 - `help/red-fix-lane.md`
 - `memory/project/shell-role.txt`
-- `memory/project/code-purpose-pending.txt`
 - `memory/map/generated/symbols.json`
+- `memory/builds/aLapsedWaiver/build/2026-12-25-build-TOOL-aLapsedWaiver-1-widen-1.md`
+- `memory/builds/aLapsedWaiver/build/2026-12-25-build-TOOL-aLapsedWaiver-1-deviation-1.md`
+- `memory/builds/aLapsedWaiver/build/2026-12-25-build-TOOL-aLapsedWaiver-1-deviation-2.md`
 
 `memory/guides/SESSION-KICKOFF.md` moves in its `last-audit` stamp alone, because its `watch:` line names
-`.memory-tree.conf`. The last three files are ledgers and renders that follow the code.
+`.memory-tree.conf`. `memory/project/shell-role.txt` and `memory/map/generated/symbols.json` are a ledger and a render that
+follow the code. The last three files are the widen record of the canary's line count and the two deviation records of the
+pass, and the commit carries the index rows they add. `memory/project/code-purpose-pending.txt` does not move, since each new
+function states its purpose.
 
 ### Bug classes
 
@@ -420,6 +427,12 @@ The quick checks, `tools/run-gates/pass-legs.sh`, run after this unit. No suite 
 AC15 is a direct run and has no arm. Inside a bar every folder a suite makes lies under the bar's own root, so the verb makes
 no root of its own there.
 
+The arms of `routed_commits.py --selftest` start the real `regen.py`, `held_halves.py` and `profile_bar.py` of the run-gates
+kit. This unit leaves the guard of the leg `routed-commits selftest` as it is. At this unit's commit it names none of the
+three, so a change to those files alone does not select the leg. The arms 1t-f to 1t-j of the run-gates canary grade
+the same verb and are selected. TOOL-aLapsedWaiver-3 holds the descriptor that declares the guard, and can add the three
+files there.
+
 New arm: tools/memory-tree/routed_commits.py · covers AC1 AC6 AC8 AC9 AC10 AC13 · in `--selftest`: four files inside the bound, one line over it, a binary file, the counter for the question, the unknown id with a valid, an invalid and no trailer, the way out in all three outputs, and the three self-declared exemptions; staged by the file count put back, by the lane test reading the ids, and by the rows read at the graded commit · none
 New arm: tools/run-gates/run-gates.test.sh · covers AC2 AC3 AC13 AC14 · beside the `1t` arms: a fixture kit with a row that has a check, a row that takes the kit's `[check]`, and a row with neither, the checkout count of a declared and of an undeclared path, a commit with no parent, and an exported `GIT_DIR`; staged by the join cut, by a check that exits 1, by the rows read at the graded commit, and by the git variables kept · none
 New arm: .githooks/pre-push.test.sh · covers none · the commit of the `rl` block grows past the line bound, since four files with eight lines are no longer over; staged by the old commit, which now lands · none
@@ -450,6 +463,8 @@ New arm: .githooks/pre-push.test.sh · covers none · the commit of the `rl` blo
 - rev-4 · 2026-12-25 · folds M6 and M7 of `2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round2` and records the owner's
   answer to F1. M6: `--fresh` imports the owned temporary folder from `held_halves.py`, and section 7 names
   `measure-legs selftest`. M7: AC15 is a direct run with no arm. The base is local main merged in, so AC4 counts 605 red fixes.
+- rev-5 · 2026-12-25 · §4 Files touched (estimate) · §7 · folds `2026-12-25-build-TOOL-aLapsedWaiver-1-deviation-1` and
+  `2026-12-25-build-TOOL-aLapsedWaiver-1-deviation-2`.
 
 ## 10. Reuse audit
 
