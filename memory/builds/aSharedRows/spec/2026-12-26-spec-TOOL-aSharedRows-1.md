@@ -13,6 +13,8 @@
 | [2026-12-26-build-TOOL-aSharedRows-1-research-concept-test.md](../build/2026-12-26-build-TOOL-aSharedRows-1-research-concept-test.md) | research | — |
 | [2026-12-26-prompt-TOOL-aSharedRows-1-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aSharedRows-1-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aSharedRows-1-2-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-aSharedRows-1-2-spec-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-aSharedRows-1-3-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aSharedRows-1-3-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-aSharedRows-1-4-builder.md](../prompts/2026-12-26-prompt-TOOL-aSharedRows-1-4-builder.md) | log | — |
 | [2026-12-26-prompt-TOOL-aSharedRows-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aSharedRows-1-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
