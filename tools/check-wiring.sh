@@ -969,17 +969,20 @@ resolve_default_ref() { # -> the default branch's ref the copy is taken from; rc
   echo "no default branch resolves (${remote:+$remote/}$branch); set GOV_DEFAULT_BRANCH"; return 1
 }
 write_trusted_hooks() { # $1 = the trusted directory -> every hook tracked under .githooks/ at the default ref; rc 1 + a reason
-  local ref mode type oid path n=0
+  local ref mode type oid path tmp files=()
   ref=$(resolve_default_ref) || { printf '%s\n' "$ref"; return 1; }
-  mkdir -p "$1" 2>/dev/null || { echo "cannot create $1"; return 1; }
+  mkdir -p "$1" 2>/dev/null && tmp=$(mktemp -d "$1.XXXXXX" 2>/dev/null) || { echo "cannot create $1"; return 1; }
   # `ls-tree` and `cat-file` by blob id, never `<rev>:.dotpath`, which a POSIX-emulation shell can mangle.
   while read -r mode type oid path; do
     [ "$type" = blob ] || continue
-    git cat-file blob "$oid" > "$1/${path#.githooks/}" 2>/dev/null || { echo "cannot write $1/${path#.githooks/}"; return 1; }
-    chmod +x "$1/${path#.githooks/}" 2>/dev/null
-    n=$((n+1))
+    path=${path#.githooks/}
+    git cat-file blob "$oid" > "$tmp/$path" 2>/dev/null && chmod +x "$tmp/$path" 2>/dev/null ||
+      { rm -rf "$tmp"; echo "cannot write $1/$path"; return 1; }
+    files+=("$tmp/$path")
   done < <(git ls-tree "$ref" -- .githooks/ 2>/dev/null)
-  [ "$n" -gt 0 ] || { echo "$ref tracks no file under .githooks/"; return 1; }
+  [ "${#files[@]}" -gt 0 ] || { rm -rf "$tmp"; echo "$ref tracks no file under .githooks/"; return 1; }
+  mv -f "${files[@]}" "$1/" 2>/dev/null || { rm -rf "$tmp"; echo "cannot move the new hooks into $1"; return 1; }
+  rm -rf "$tmp"
   printf '%s\n' "$ref"
 }
 check_into_checkout() { # $1 = a directory -> the work tree it sits inside (outside any .git), rc 1 when none

@@ -6,8 +6,8 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-12-24-build-TOOL-aSingleRefusal-1-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-aSingleRefusal-1-1-acceptance-ledger.md) | log | TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4 |
-| [2026-12-24-build-TOOL-aSingleRefusal-1-agent-ledger.md](../build/2026-12-24-build-TOOL-aSingleRefusal-1-agent-ledger.md) | log | TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4 |
+| [2026-12-24-build-TOOL-aSingleRefusal-1-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-aSingleRefusal-1-1-acceptance-ledger.md) | log | TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4 TOOL-aSingleRefusal-7 |
+| [2026-12-24-build-TOOL-aSingleRefusal-1-agent-ledger.md](../build/2026-12-24-build-TOOL-aSingleRefusal-1-agent-ledger.md) | log | TOOL-aSingleRefusal-1 TOOL-aSingleRefusal-2 TOOL-aSingleRefusal-3 TOOL-aSingleRefusal-4 TOOL-aSingleRefusal-7 |
 | [2026-12-24-build-TOOL-aSingleRefusal-5-deviation-1.md](../build/2026-12-24-build-TOOL-aSingleRefusal-5-deviation-1.md) | deviation | — |
 | [2026-12-24-build-TOOL-aSingleRefusal-5-deviation-2.md](../build/2026-12-24-build-TOOL-aSingleRefusal-5-deviation-2.md) | deviation | — |
 | [2026-12-24-build-TOOL-aSingleRefusal-5-widen-5.md](../build/2026-12-24-build-TOOL-aSingleRefusal-5-widen-5.md) | widen | — |
