@@ -65,6 +65,7 @@ Cite ids, never line numbers.
 | [TOOL-aCountedHours-15](../builds/aCountedHours/BACKLOG.md) | OPEN | HIGH | — | 2026-12-22 | SWEEP OPEN ROSTERS FOR OLD AUDIT UNITS before their runs start. Fold… |
 | [TOOL-aCountedHours-20](../builds/aCountedHours/BACKLOG.md) | OPEN | LOW | — | 2026-12-22 | SMALL TEXT AND GUARD FIXES. The JSON answer in each role's Return… |
 | [TOOL-aDatedDelegate-3](../builds/aDatedDelegate/BACKLOG.md) | OPEN | LOW | — | 2026-12-24 | FOUR TEXTS STILL SAY THE VERSION-BUMP RULE READS SHIPPED BYTES ALONE.… |
+| [TOOL-aDatedDelegate-4](../builds/aDatedDelegate/BACKLOG.md) | OPEN | MED | — | 2026-12-25 | THE ROLE METRICS FILE IS WRITTEN WITHOUT ITS BINDING LINES.… |
 | [TOOL-aDeclaredBound-6](../builds/aDeclaredBound/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-18 | tools/workflows/tier2-review.js describes its own find phase twice and… |
 | [TOOL-aDeferredBar-4](../builds/aDeferredBar/BACKLOG.md) | OPEN | — | — | 2026-09-14 | A *.test.sh UNDER A KIT DIRECTORY WITH A BUDGET ROW AND NO… |
 | [TOOL-aDeferredBar-5](../builds/aDeferredBar/BACKLOG.md) | OPEN | — | — | 2026-09-14 | HYGIENE CHECK 12'S ACCEPTANCE-WITNESS ARM ACCEPTS A *.test.sh-SHAPED… |
