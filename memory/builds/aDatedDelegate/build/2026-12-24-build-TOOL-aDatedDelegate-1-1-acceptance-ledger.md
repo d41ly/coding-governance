@@ -27,6 +27,7 @@ call it; no whole suite ran.
 - seen-red — `govkit selftest` — red `a40611aaa1` — green `a40611aaa1` — the reader of 04aeaa1041 put back: the `&&` and `export` forms red
 - seen-red — `govkit selftest` — red `a40611aaa1` — green `a40611aaa1` — the `except` branch answering no fault: the absent file and the undecodable byte red
 - seen-red — `govkit selftest` — red `a40611aaa1` — green `a40611aaa1` — the rule for a path above the repository removed: the AC2 lines red
+- seen-red — `govkit selftest` — red `6a77a7787b` — green `7bf3a18dfe` — the checker's row in the guard, over the merge of origin/main: the arm that plants the checker as the missing entry red
 
 The whole landing case, in a scratch clone of `a40611aaa1`: one commit moved `tools/check-spec-tokens.py` alone. The gate, with
 `GATE_PUSH_BASE` set, exited 1. `govkit.py mint` wrote memory-tree 2.207 -> 2.208 and its carriers, where the base's minter had
@@ -35,5 +36,8 @@ printed `clean`. With that committed, the gate exited 0.
 In the same clone the kickoff manifest's check went red after the mint, because the mint writes
 `tools/memory-tree/check-memory-hygiene.sh`, which that manifest watches. That is `TOOL-aMendedFleet-108`, and it stands.
 
-OWED at the landing: the `govkit selftest` and `verdict-epoch self-test` legs whole, which are held. The first is red at BASE on
-its guard arm, and stays red until `TOOL-aDatedDelegate-2` is answered.
+On 2026-12-25 the branch took origin/main at `0561beeb0b`. Over that merge the arms of `check_mint_verb`, `check_own_delegates` and
+`check_selftest_guard_inputs` held, each called alone. The gate printed 36 scanned paths, the five that main had added among them,
+and `read_delegates` and the shipped sources held them all with no edit here.
+
+OWED at the landing: the `govkit selftest` and `verdict-epoch self-test` legs whole, which are held.

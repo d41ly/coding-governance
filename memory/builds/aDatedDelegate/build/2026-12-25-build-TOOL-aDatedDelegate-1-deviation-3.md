@@ -10,7 +10,7 @@
 - **Reason:** an arm that TOOL-dFurnishedOrders-48 landed on origin/main plants the checker as the one descriptor the guard lacks, so the row the fix pass `a40611aaa1` added turned that arm red over the merge `6a77a7787b`. The arm of this unit asks only that the checker is a file and a word of the list. A change to the checker alone, its removal among them, no longer selects the leg.
 - **Evidence:** `check_selftest_guard_inputs` of `tools/govkit/selftest.py`, called alone after the leg factory is loaded, printed one red line before the change, "the guard under a registry with one more entry names the one path it lacks", and none after it. `check_own_delegates` printed none either time.
 - **Risk:** loosening
-- **Approver:** author, the gov-builder fix pass of aDatedDelegate under build.divergence proceed-recorded
+- **Approver:** owner, 2026-12-25, in answer to a question of the landing session, quoted in `memory/builds/aDatedDelegate/prompts/2026-12-25-prompt-TOOL-aDatedDelegate-1-fold.md`
 - **Follow-through:** usage spec-revised
 - **Caused-by:** TOOL-aDatedDelegate-1
 - **Made-by:** owner
