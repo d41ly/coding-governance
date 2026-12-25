@@ -82,7 +82,13 @@ KIT_REL=$(derive_self_rel "$HERE") || { echo "resolve-python.test: not inside a 
 case "$KIT_REL" in */*) PFX="${KIT_REL%/*}/" ;; *) PFX="" ;; esac
 ROOT=$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)
 CANON="$HERE/resolve-python.sh"
+# A runner whose TEMP is spelled in 8.3 form hands `mktemp -d` the short name, while `os.getcwd()` and git
+# answer the long one, so the scratch directory is spelled long once, here (TOOL-dSteadyBar-8 S9).
+derive_long_dir() { # <dir> -> the directory in its long spelling, or as given where cygpath is absent
+  if command -v cygpath >/dev/null 2>&1; then cygpath -u "$(cygpath -ml "$1")"; else printf '%s\n' "$1"; fi
+}
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+TMP=$(derive_long_dir "$TMP")
 st=0; n=0
 ok()  { n=$((n+1)); }
 bad() { echo "FAIL $1"; st=1; n=$((n+1)); }
@@ -731,7 +737,9 @@ done <<<"$PARITY_ROWS"
 # whose canonical is `*.py` is read too, each block as its own host, `builtins` its only other binder
 # (TOOL-dLinkedLibrary-86 S24, S25): such a block binds every name it reads itself, and the program
 # around it, a heredoc, a `-c` argument or a fenced block, is not read. A host with a star import is
-# named, never passed, and a read of no block is its own red. WHAT THIS DOES NOT CHECK: a name bound at
+# named, never passed, and a read of no block is its own red. IMPLICIT is the names the compiler itself
+# makes for a module holding an annotated assignment, read from a one-line probe module at every run, so
+# no name is typed here (TOOL-dSteadyBar-8 S1). WHAT THIS DOES NOT CHECK: a name bound at
 # run time through `globals()` or `setattr`, nor that the name the host binds is the one the block means.
 fn_out=$(cd "$ROOT" && "$REALPY" -I -c 'import ast, builtins, symtable, sys
 def read_bindings(t):
@@ -754,6 +762,8 @@ def extract_blocks(text, stem):
         elif cur is not None:
             cur.append(ln)
     return res
+_t = symtable.symtable("_x: _y = 0\n", "probe", "exec")
+IMPLICIT = derive_free_names(_t, _t) - read_bindings(_t) - {"_y"}
 n = 0
 for row in sys.stdin.read().splitlines():
     if not row:
@@ -761,7 +771,7 @@ for row in sys.stdin.read().splitlines():
     stem, path = row.split("|", 1)
     with open(path, encoding="utf-8") as fh:
         text = fh.read()
-    have, by = set(dir(builtins)), "the block nor builtins"   # a host outside *.py: the block is its own host
+    have, by = set(dir(builtins)) | IMPLICIT, "the block nor builtins"   # a host outside *.py: the block is its own host
     if path.endswith(".py"):
         try:
             host = symtable.symtable(text, path, "exec")
@@ -2427,8 +2437,8 @@ fw_got=$(cd "$ROOT" && . "$HERE/gov-feed.sh" && FEED_WRITER_HELPER_FNS="$FEED_WR
   || bad "the census passed a stale helper entry: ${fw_got//$'\n'/ | }"; ok
 blk gov_feed_sh "$HERE/gov-feed.sh" | grep -q scan_feed_writers && bad "the census ships inside the gov_feed_sh block every carrier copies"; ok
 # TOOL-dTotalRecall-24 AC6 — THE LANDING ARM. Its lines end ` landing`, and its list grades name
-# FEED_LANDING_PUSH_FNS, so they read apart from the limb-2 hit the lander's candidate-ref push already
-# prints (TOOL-dWitnessedBar-6). The population's landing lines each sit in a scope calling
+# FEED_LANDING_PUSH_FNS, so they read apart from a limb-1 or limb-2 hit; the census over the tree is
+# clean, the lander's candidate-ref push included. The population's landing lines each sit in a scope calling
 # `add_record_events`; a planted default-branch push with no such call prints its line; a list entry
 # naming no function, or one whose body runs no `git push`, prints its name; and a population holding
 # no landing line says so rather than passing.
@@ -2740,7 +2750,8 @@ nsh2=$(cd "$ROOT" && git ls-files -- '*.sh' | grep -cv '^'"$KIT_REL/resolve-pyth
 # ---- 3c. THE {prefix} RESOLUTION BAN ------------------------------------------------------------
 # §2 grades the MARKED copies of the `{prefix}` resolution; this is what stops an UNMARKED one, which
 # is how eleven of them came to exist unseen (TOOL-aRepatriatedFork-47 S7). Outside a
-# `resolve_prefix_token` or `resolve_prefix_sh` block, no tracked `*.sh` or `*.py` line and no line
+# `resolve_prefix_token` or `resolve_prefix_sh` block, no tracked `*.sh` or `*.py` line outside the memory
+# tree, whose scripts are records of past runs, and no line
 # of the runbook may resolve the token by hand. The forms matched are a Python `.replace(` whose
 # first argument opens with the token, in either quote style; a shell `#"{prefix}/"` prefix strip;
 # and a `sed` substitution whose pattern begins with the token and its slash.
@@ -2763,7 +2774,7 @@ scan_prefix_token() {  # file paths on stdin -> "file:line:text" per hand-writte
       }
       close(f) }'
 }
-pfx_pop=$(cd "$ROOT" && git ls-files -- '*.sh' '*.py' WIRE-INTO-PROJECT.md)
+pfx_pop=$(cd "$ROOT" && git ls-files -- '*.sh' '*.py' WIRE-INTO-PROJECT.md ':!memory/')
 pfx_hits=$(cd "$ROOT" && printf '%s\n' "$pfx_pop" | scan_prefix_token)
 [ -z "$pfx_hits" ] || { echo "FAIL a {prefix} token is resolved by hand outside a marked block:"; printf '%s\n' "$pfx_hits" | sed 's/^/    /'; st=1; }
 ok

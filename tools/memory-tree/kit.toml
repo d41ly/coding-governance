@@ -1255,6 +1255,7 @@ ceiling = 600
 [[gate_leg]]
 name = "record origin (stored origin against history)"
 tag = "leg.memory-tree.record-origin-stored-origin-against-history"
+tests = ["feature.memory-tree-hygiene"]
 purpose = "requires each record's stored origin to match its history"
 argv = ["python", "{kit}/record_origin.py", "--check"]
 subject = "repo"
@@ -1269,6 +1270,7 @@ ceiling = 180
 [[gate_leg]]
 name = "record origin selftest"
 tag = "leg.memory-tree.record-origin-selftest"
+tests = ["feature.memory-tree-hygiene"]
 purpose = "self-tests the origin check over planted histories"
 argv = ["python", "{kit}/record_origin.py", "--selftest"]
 guard = ["{kit}/", "{prefix}/loop/", "{prefix}/memory-recall/", "{prefix}/playbook/", "{prefix}/policy/", "{prefix}/roles/", "{prefix}/runlog/"]
@@ -1283,6 +1285,7 @@ ceiling = 600
 [[gate_leg]]
 name = "adopt program selftest"
 tag = "leg.memory-tree.adopt-program-selftest"
+tests = ["feature.memory-tree-hygiene"]
 purpose = "runs the adopt program's plants, each in a scratch adopter"
 argv = ["python3", "{kit}/adopt_program.py", "--selftest"]
 guard = [

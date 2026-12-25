@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.160 -->
+<!-- gov:kit unattended@1.162 -->
 [memory/guides/UNATTENDED-VERBS.md · Level 3 · Binding with the unattended protocol, the verbs a run calls; yields to levels 0 to 2]
 # Unattended runs — the verbs
 
@@ -1517,6 +1517,36 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   successor or reason, because the authorization compares BASE against HEAD as a subset. `retire`,
   `supersede` and `defer` are surfaced-class rows your `parked-decisions-surfaced` attestation must
   cover; `add` stays history.
+- **Before a spec is rewritten or a unit dispatched, COMPARE the remaining specs with one commit** (M2).
+  One read-only role agent, `gov-researcher` where the roles kit is installed, reads every unit that is
+  neither CLOSED nor WONTDO against one sha. It makes each criterion's observation there, or probes the
+  landed function that took its place, and tests the `Red when:`. The main loop makes the observations
+  that need a gate or a leg's command, at the same sha. The return is one research record, committed
+  with `Pass: none`. One comparison takes the whole remaining set. A later one reads again only the units
+  that were corrected, or whose named paths moved, since the last compared sha; with none of either, the
+  earlier record stands. Each unit gets one sort, and a unit that fits neither of the first two is a real
+  build:
+  - **nothing left** — every criterion is observed and every scope item is there, at most under another
+    name. Close it, as the next bullet says.
+  - **small edit** — a criterion is false as written, or a scope item was settled another way. Correct
+    the spec first, with a rev bump, then compare that unit again.
+  - **real build** — a behaviour or an arm the spec asks for is absent, or any product path must change.
+    Dispatch it.
+- **Close a unit with nothing left in a records commit of its own.** It is no pass. It is legal only
+  where every unit its spec consumes from is CLOSED, the unit has no open dispatch, and no path its spec
+  names has moved since that sha; where one has, compare the unit again. The commit holds the acceptance
+  ledger, whose head names the observer and the sha, one deviation record per changed name, the spec's
+  CLOSED header and the rendered indexes. Where it holds a deviation record, the same commit FOLDS it: the
+  spec's header moves one rev, and its revision log gains a line naming the record. Run
+  `build_records.py fold` ONCE over all the commit's records: it takes only `spec-revised` ones, the spec's
+  text already moved and the `Risk` editorial or additive. Where it declines any, it folds none, and the
+  spec writer folds ALL in one rev bump and one revision-log line. An unfolded `spec-to-code` record reds the
+  `routed commits name a specced unit` leg at the closing bar and the push, in a build opened on or after
+  `DEVIATION_BUILDS_CUTOFF`, and no check names an unfolded `spec-revised` one. The commit holds no path
+  outside the record surface: the build's folder, the shared records and the generated indexes. Its
+  subject names that unit and no other, and it carries NO `Pass:` trailer: `Pass: <unit-id>` is refused
+  without an open dispatch, and `Pass: none` makes `next:` offer the closed unit again. No check reads
+  the observer, the sha or the producers.
 - **Before dispatching a pass, DECLARE its write set** (M6): `--dispatch <slug> --pass <unit-id>
   --writes <path> <path>`. `--writes` takes every path up to the next flag: a whitespace-joined
   value splits into its paths, and the flag may repeat. It refuses two passes claiming one file other than a generated output
@@ -1529,7 +1559,8 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   anchor stands and the pass may write their union, which `--dispatch` prints as `dispatch effective`.
   A narrower row is accepted and frees nothing, and a row at a LATER anchor is a new pass, graded on
   its own. **End the pass commit's message with a `Pass: <unit-id>` trailer**,
-  and a commit naming a unit but no pass with `Pass: none`. Where the `commit-msg` hook runs
+  and a commit naming a unit but no pass with `Pass: none`,
+  except the records commit that closes a unit with nothing left. Where the `commit-msg` hook runs
   `--check-commit`, a pass commit staging an undeclared path another open pass holds is refused, naming
   the holder, and any other undeclared path goes through with a line naming it. Two passes in trees of
   their own that hold each other's paths would both wait: defer one with `--rescope --act defer`, which
@@ -1658,12 +1689,13 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   its changes before the next `--plan` and `--dispatch`, which read tracked files. Commit it before the next
   pass starts and before the next `pass-tree.sh --merge`, while no pass is being built in the run's own
   tree. Cut a direct spawn's framed prompt after this commit, never before it: the commit re-renders the
-  spec's record table, and the spawn guard then refuses the older frame. Four cases stand beside it:
+  spec's record table, and the spawn guard then refuses the older frame. Five cases stand beside it:
   - a pass in a worktree of its own also gets the merge commit `pass-tree.sh --merge` makes;
   - where a spec audit is declared, the build harness commits the specs itself, because the audit reads
     them at `HEAD`;
   - two units started together share one records commit, and each is folded and closed in the next one;
-  - the last unit's fold and status ride the build's closing records commit, which lands before `--close`.
+  - the last unit's fold and status ride the build's closing records commit, which lands before `--close`;
+  - a unit with nothing left to build takes one records commit with no `Pass:` trailer, and no pass commit.
 - **The builder checks the bug classes its spec names before its pass commit**, from its work order's `### bug-classes`
   block, and fixes a class already violated in that commit.
 - **Check yourself** with `--status <slug>`, the units with `--audit <slug>` and what is left with

@@ -1,6 +1,6 @@
 # TOOL-aBusyIdler-2 — the policy reader keeps each successful read for the life of its process
 
-**Status:** CLOSED · rev-4 · 2026-12-24 · node a · Tier-1 · base c98353bda3 · streams tooling · order 4
+**Status:** CLOSED · rev-5 · 2026-12-25 · node a · Tier-1 · base c98353bda3 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
@@ -13,6 +13,11 @@
 | [2026-12-24-build-TOOL-aBusyIdler-2-widen-1.md](../build/2026-12-24-build-TOOL-aBusyIdler-2-widen-1.md) | widen | — |
 | [2026-12-24-build-TOOL-aBusyIdler-2-widen-2.md](../build/2026-12-24-build-TOOL-aBusyIdler-2-widen-2.md) | widen | — |
 | [2026-12-24-build-TOOL-aBusyIdler-2-widen-3.md](../build/2026-12-24-build-TOOL-aBusyIdler-2-widen-3.md) | widen | — |
+| [2026-12-25-build-TOOL-aBusyIdler-1-agent-ledger.md](../build/2026-12-25-build-TOOL-aBusyIdler-1-agent-ledger.md) | log | TOOL-aBusyIdler-1 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 |
+| [2026-12-25-build-TOOL-aBusyIdler-2-2-acceptance-ledger.md](../build/2026-12-25-build-TOOL-aBusyIdler-2-2-acceptance-ledger.md) | log | — |
+| [2026-12-25-build-TOOL-aBusyIdler-2-3-acceptance-ledger.md](../build/2026-12-25-build-TOOL-aBusyIdler-2-3-acceptance-ledger.md) | log | — |
+| [2026-12-25-build-TOOL-aBusyIdler-2-deviation-2.md](../build/2026-12-25-build-TOOL-aBusyIdler-2-deviation-2.md) | deviation | — |
+| [2026-12-25-build-TOOL-aBusyIdler-2-deviation-3.md](../build/2026-12-25-build-TOOL-aBusyIdler-2-deviation-3.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md) | research | TOOL-aBusyIdler-1 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 |
 | [2026-12-23-prompt-TOOL-aBusyIdler-2-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-2-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aBusyIdler-2-2-researcher.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-2-2-researcher.md) | log | — |
@@ -20,7 +25,17 @@
 | [2026-12-24-prompt-TOOL-aBusyIdler-2-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-2-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aBusyIdler-2-3-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-2-3-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aBusyIdler-2-4-builder.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-2-4-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-2-1-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-2-1-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-2-2-builder.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-2-2-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-2-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-2-3-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-2-4-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-2-4-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-2-5-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-2-5-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-2-6-builder.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-2-6-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-2-fix-brief-2.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-2-fix-brief-2.md) | research | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-2-fix-brief.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-2-fix-brief.md) | research | — |
 | [2026-12-24-review-TOOL-aBusyIdler-2-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-aBusyIdler-2-diff-review-round1.md) | diff-review | — |
+| [2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1.md](../reviews/2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1.md) | diff-review | TOOL-aBusyIdler-1 TOOL-aBusyIdler-4 |
+| [2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round2.md](../reviews/2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round2.md) | diff-review | TOOL-aBusyIdler-1 TOOL-aBusyIdler-4 |
 
 <!-- /gen:spec-records -->
 
@@ -210,18 +225,26 @@ The builder keeps both files in the session scratchpad. They are not committed.
 
 ### The case
 
-`mirror-landed-once` already wraps `spawnSync` and counts the `landed` starts per top. It gains three
+`mirror-landed-once` already wraps `spawnSync` and counts the `landed` starts per top. It gains five
 things, and its name stays:
 
 1. The wrapper counts the `rev-parse`, `cat-file blob` and `cat-file --batch-check` starts over the
    repository. It counts a `rev-parse` in any directory but the three tops for the kit's own directory.
 2. It answers the first `--batch-check` over the repository with exit 128 and no output.
 3. The script reads a third key, `prompts.author`, over the repository, whose mirror is stale throughout.
+4. The wrapper counts the clone's `cat-file blob` and `cat-file --batch-check` starts apart from the
+   repository's, and answers the clone's id reads with exit 0.
+5. The script reads a second key over the clone, whose landed revision carries no mirror.
 
-The first read then fails and is not kept, the second is kept, and the third starts nothing. The repository
-and the kit's directory each have one `rev-parse` start, and the two `cat-file` forms have two each. The
-check that both reasons open with `mirror stale at` now covers all three. The function's docstring and the
-README's sentence on the case say so.
+Over the repository the first read then fails and is not kept, the second is kept, and the third starts
+nothing. The repository and the kit's directory each have one `rev-parse` start, and the two `cat-file`
+forms have two each over the repository. The check that both reasons open with `mirror stale at` now covers
+all three. The function's docstring and the README's sentence on the case say so.
+
+Over the clone neither read is kept, because the mirror is absent, and the case asserts two starts of each
+`cat-file` form there. The exit 0 is planted because the reader's kit lies outside the clone, and git
+refuses such a path with exit 128. That failure alone would keep the counts at two on a reader whose
+`whole` no longer asks that the mirror parsed. The docstring says this too.
 
 No arm stages a landing during the process, or a checkout read that fails once. AC2 observes the second.
 
@@ -274,7 +297,8 @@ so this unit need not wait for it.
   lines show one `rev-parse` start for the repository and one for the kit's directory, and two starts of
   each `cat-file` form over the repository. The lines TOOL-aSharedAnswer-1 wrote stay right.
   Red when: a read is asked three times, or the planted failure is kept and the count is one. The builder
-  writes the case first and sees its new lines WRONG on the unedited reader.
+  writes the case first and sees the four count lines over the repository and the kit's directory WRONG on
+  the unedited reader, and the two over the clone WRONG on a reader whose `whole` is `ids.status === 0`.
   cost: one to five minutes for this one case on a busy node.
 - **AC4** — When `grep -c "TOOL-aBusyIdler-2" tools/policy/policy-mirror.js tools/policy/README.md` runs,
   each file prints at least 1. `grep -c "Each read spawns git" tools/policy/policy-mirror.js` prints 0,
@@ -290,7 +314,9 @@ The bar runs once, at the close. No pass runs a suite.
 
 `policy check` · `policy fixtures` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `code record` · `recall floor` · `recall floor arms` · `spawn-guard self-test` · `scratch-guard self-test` · `runtime selftest`
 
-New arm: tools/policy/check_policy.py · covers AC3 · the reader before the edit under the extended `mirror-landed-once`, its new count lines WRONG · none
+New arm: tools/policy/check_policy.py · covers AC3 · the extended `mirror-landed-once` under two readers: the one before the edit, the four count lines over the repository and the kit's directory WRONG, and one whose `whole` is `ids.status === 0`, the two count lines over the clone WRONG · none
+
+The two lines over the clone hold on the reader before the edit, since it keeps no mirror read.
 
 The mirror cases of `policy fixtures` hold the stale, absent and refusing answers. The two guard self-tests
 and `runtime selftest` hold the rules that read through this file. These suites are slow, so their runs are
@@ -316,6 +342,9 @@ owed until the owner types `slow suites:`. AC1 to AC3 observe the change directl
 - rev-2 · 2026-12-24 · section 9 · the recall query's answer, which came after the draft was returned.
 - rev-3 · 2026-12-24 · section 7, F1 · the owner picked (a) by answering that all units are built.
 - rev-4 · 2026-12-24 · section 4 · the measurement row of TOOL-aSharedAnswer-1 no longer opens with its id, which the id check read as a claim.
+- rev-5 · 2026-12-25 · section 4, The case, section 5, AC3, and section 6, the New arm line · item M1 of round 1
+  of this unit's diff review: no committed test noticed an absent mirror that starts being kept. Folds
+  `2026-12-25-build-TOOL-aBusyIdler-2-deviation-2` and `2026-12-25-build-TOOL-aBusyIdler-2-deviation-3`.
 
 ## 9. Reuse audit
 

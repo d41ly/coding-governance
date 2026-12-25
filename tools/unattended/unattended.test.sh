@@ -4618,7 +4618,7 @@ LIBSH="$(dirname "$SCRIPT")/lib-unattended.sh"
 n=$((n+1)); [ -f "$LIBSH" ] || { echo "FAIL the kit library is not beside the driver, so the three pin arms below would grade a file that does not exist"; st=1; }
 n=$((n+1)); grep -q '^GIT_PIN_REPLACE=core\.useReplaceRefs=false$' "$LIBSH"   || { echo "FAIL the kit library does not bind the replace-refs pin to a constant with the value that suppresses it"; st=1; }
 n=$((n+1)); grep -q '^GIT_PIN_GRAFTADV=advice\.graftFileDeprecated=false$' "$LIBSH"   || { echo "FAIL the kit library does not bind the graft-advice pin to a constant with the value that suppresses it"; st=1; }
-n=$((n+1)); grep -q '^GIT() { git -c "\$GIT_PIN_REPLACE" -c "\$GIT_PIN_GRAFTADV" "\$@"; }$' "$LIBSH"   || { echo "FAIL the kit library defines no GIT() wrapper expanding both pin constants"; st=1; }
+n=$((n+1)); grep -q '^GIT() { git -c "\$GIT_PIN_REPLACE" -c "\$GIT_PIN_GRAFTADV" -c log\.showSignature=false "\$@"; }$' "$LIBSH"   || { echo "FAIL the kit library defines no GIT() wrapper expanding both pin constants and pinning log.showSignature off"; st=1; }
 # TWO, not three: GIT() moved to the kit library, so what remains in the driver is the bounded
 # remote helper's own pair of call sites - which is exactly what this arm is for.
 n=$((n+1)); [ "$(grep -c 'git -c "\$GIT_PIN_REPLACE" -c "\$GIT_PIN_GRAFTADV"' "$SCRIPT")" -ge 2 ]   || { echo "FAIL the bounded remote helper does not expand both pin constants, so a remote observation dereferences unpinned"; st=1; }
@@ -18885,7 +18885,7 @@ slice_fn read_policy_key; slice_fn read_gate_policy; slice_fn read_gate_blocks; 
 eval "$(sed -n '/^resolve_kit_dir() {/,/^}/p' "$HERE/lib-unattended.sh")"
 IH_PK=policy  # the policy kit, named once
 _ih_top=$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)
-_w=$( cd "$_ih_top" && python "$HERE/../$IH_PK/policy.py" get verdict.blocks --rev HEAD 2>/dev/null ); _w=${_w%$'\r'}
+_w=$( cd "$_ih_top" && "$_rkd_py" "$HERE/../$IH_PK/policy.py" get verdict.blocks --rev HEAD 2>/dev/null ); _w=${_w%$'\r'}
 _o=$( cd "$_ih_top" && CONF=".unattended.conf" KIT_DIR="$HERE" \
       && read_gate_policy "$(git rev-parse HEAD)" && printf '%s %s' "$GP_POLICY" "$GP_MAX_AGE" )
 same "AC11 this repository at HEAD reads its own verdict.blocks with a bound of 10" "$_o" "${_w:-own-only} 10"

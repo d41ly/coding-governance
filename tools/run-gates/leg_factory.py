@@ -631,6 +631,7 @@ def check_declarations(decls, rows):
     # the row's guard is the one the runner reads: each element is PLAIN by the runner's
     # `check_plain_guard` rule, since the key slices by plain prefix, and the row carries no guard,
     # since a guarded leg is keyed on its guard.
+    from precommit import resolve_prefix_token  # noqa: PLC0415 - fixtures copy this module without that sibling
     for row in rows:
         rd = row.get("reads")
         ps = rd.get("paths") if isinstance(rd, dict) else None
@@ -638,7 +639,7 @@ def check_declarations(decls, rows):
             continue
         nm = row.get("name")
         for p in ps:
-            q = p.replace("{prefix}", "p") if isinstance(p, str) else ""
+            q = resolve_prefix_token(p, "p") if isinstance(p, str) else ""
             if isinstance(p, str) and (q in ("", ".", "./") or q[0] in "/:" or ".." in q or "//" in q
                                        or not PLAIN_PATH_RX.fullmatch(q)):
                 found.append(("reads", nm, f"leg {nm!r} declares the reads.paths element {p!r}, which is not "
@@ -731,7 +732,8 @@ def check_fixture_population(root, tool_rel, rows):
         raise Refusal(f"`{' '.join(cmd)}` exited {got.returncode}, so the tracked fixtures are unread: "
                       f"{got.stderr.decode('utf-8', 'replace').strip()}")
     tracked = [p for p in got.stdout.decode("utf-8", "surrogateescape").split("\0") if p]
-    argvs = {a.replace("{prefix}/", f"{tool_rel}/" if tool_rel else "") for r in rows
+    from precommit import resolve_prefix_token  # noqa: PLC0415 - fixtures copy this module without that sibling
+    argvs = {resolve_prefix_token(a, tool_rel) for r in rows
              for a in r.get("argv") or [] if isinstance(a, str)}
     found = [("fixture population", p, f"{p} is a tracked fixture no leg's argv names: declare a leg that runs it")
              for p in tracked if p not in argvs]
