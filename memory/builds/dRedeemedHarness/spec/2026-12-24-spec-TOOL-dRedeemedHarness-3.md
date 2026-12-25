@@ -1,6 +1,6 @@
 # TOOL-dRedeemedHarness-3 — the kit gate reads each landed record as the run that wrote it left it
 
-**Status:** INPROGRESS · rev-2 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 3 · closes TOOL-aMeasuredDrag-13 · ratified 2026-12-24
+**Status:** INPROGRESS · rev-3 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 3 · closes TOOL-aMeasuredDrag-13 · ratified 2026-12-24
 
 <!-- gen:spec-records -->
 
@@ -14,6 +14,7 @@
 | [2026-12-25-build-TOOL-dRedeemedHarness-3-widen-1.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-3-widen-1.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 | [2026-12-25-prompt-TOOL-dRedeemedHarness-3-review-fixes.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-3-review-fixes.md) | research | — |
+| [2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold-2.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold-2.md) | research | TOOL-dRedeemedHarness-7 |
 | [2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md) | research | TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 | [2026-12-25-review-TOOL-dRedeemedHarness-1-diff-review-round1.md](../reviews/2026-12-25-review-TOOL-dRedeemedHarness-1-diff-review-round1.md) | diff-review | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 
@@ -274,7 +275,7 @@ their `name() {` and closing `}` lines.
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `writing practice (records and units)` · `lexicon naming predicates` · `harness arms (fail branches armed or pinned)` · `shell hygiene (a loop fed by a command substitution)` · `shell hygiene (a fork spent on builtin work)` · `shell hygiene (a quoting hazard)` · `portability (shell lines only shrink)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `routed-commits selftest` · `scratch-guard self-test` · `tier2-review self-test` · `recall floor` · `recall floor arms` · `unattended kit gate`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `writing practice (records and units)` · `lexicon naming predicates` · `harness arms (fail branches armed or pinned)` · `shell hygiene (a loop fed by a command substitution)` · `shell hygiene (a fork spent on builtin work)` · `shell hygiene (a quoting hazard)` · `portability (shell lines only shrink)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `routed-commits selftest` · `scratch-guard self-test` · `tier2-review self-test` · `recall floor` · `recall floor arms` · `straggler-guard arms` · `govkit acceptance matrix` · `unattended kit gate`
 
 `unattended kit gate` is held and slow, so it runs only on the owner's typed opt-in and is named owed
 otherwise. This unit owes these suites a run: the kit gate, gate selftest shards 1, 2 and 8, and the
@@ -310,6 +311,9 @@ Each floor is raised from the value found, since units 1 and 2 build first and m
   `2026-12-25-build-TOOL-dRedeemedHarness-3-deviation-14`: the own-id reader has five call sites, the
   driver's `--rescope --act add` reads the starting roster by own id with an arm over it, three more paths
   are written, and the counts fault names the answering row. No status, criterion label or criterion number
+  moves.
+- rev-3 · 2026-12-25 · §7 · the leg line names `straggler-guard arms` and `govkit acceptance matrix`, whose
+  guards cover `.lexicon.conf`, a path §4 names since rev-2. No status, criterion label or criterion number
   moves.
 
 ## 10. Reuse audit

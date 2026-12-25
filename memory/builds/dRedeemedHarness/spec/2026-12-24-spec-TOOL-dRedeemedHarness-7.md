@@ -1,6 +1,6 @@
 # TOOL-dRedeemedHarness-7 — the driver can be sourced twice, and the driver suite's leftover arms read the driver as it is
 
-**Status:** CLOSED · rev-2 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 11 · closes TOOL-dTrueNorth-106 TOOL-aLevelledCopy-20 TOOL-dTrueNorth-104 TOOL-dCalibratedLens-54 TOOL-aBriskPreflight-16 TOOL-aPairedSlots-19 TOOL-aPrimedIndex-14 TOOL-dWitnessedBar-1000 TOOL-aBriskPreflight-17 TOOL-aPairedSlots-20 TOOL-aPrimedIndex-15 TOOL-aLevelledCopy-21
+**Status:** CLOSED · rev-3 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 11 · closes TOOL-dTrueNorth-106 TOOL-aLevelledCopy-20 TOOL-dTrueNorth-104 TOOL-dCalibratedLens-54 TOOL-aBriskPreflight-16 TOOL-aPairedSlots-19 TOOL-aPrimedIndex-14 TOOL-dWitnessedBar-1000 TOOL-aBriskPreflight-17 TOOL-aPairedSlots-20 TOOL-aPrimedIndex-15 TOOL-aLevelledCopy-21
 
 <!-- gen:spec-records -->
 
@@ -14,6 +14,9 @@
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 | [2026-12-25-prompt-TOOL-dRedeemedHarness-7-1-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-7-1-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-dRedeemedHarness-7-2-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-7-2-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-dRedeemedHarness-7-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-7-3-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-dRedeemedHarness-7-4-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-7-4-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold-2.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold-2.md) | research | TOOL-dRedeemedHarness-3 |
 | [2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 | [2026-12-25-review-TOOL-dRedeemedHarness-1-diff-review-round1.md](../reviews/2026-12-25-review-TOOL-dRedeemedHarness-1-diff-review-round1.md) | diff-review | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 
@@ -25,7 +28,8 @@ With the fixtures of units 1, 8, 9, 10 and 11 right, the driver suite still hold
 defect of the driver: a subshell that sources it a second time dies at a read-only assignment, and runs
 nothing after that line. The rest are arms that lift, call, copy, seed or quote the driver as it was, and one
 arm that passes over the defect it names. This unit mends the driver line, each arm, and three exits of the
-kit seeder that no arm reaches. It drops no property an arm graded.
+kit seeder that no arm reaches. It drops no property an arm graded except the one recorded in deviation 28:
+a failed open of the fetch stamp under MSYS and Cygwin.
 
 ## 2. Scope (IN)
 
@@ -39,7 +43,8 @@ S1 is in `tools/unattended/unattended.sh` and S19 in `tools/unattended/fixture-k
 - **S3** — The `GH37` block extracts the three lock functions from `lib-unattended.sh`, where they live,
   and its first staged break names the line as that file spells it. Observed by AC3.
 - **S4** — The `DPR16` AC13 arm lifts the whole `if` block that writes the stamp, and asserts that the
-  writer moved the stamp. Observed by AC4.
+  writer moved the stamp. A stamp opened and found torn counts on every host; an open that failed counts
+  only outside MSYS and Cygwin. Observed by AC4.
 - **S5** — `write_landed_dependent` hands `render_edges` the keys it reads, and the `WOM60` block calls
   that function in place of its own copy. Observed by AC5.
 - **S6** — `run_offer_arm` is defined beside `run_lease_arm`, above its first caller. Observed by AC6.
@@ -308,10 +313,15 @@ arm that means a lease goes on calling it.
 - `tools/unattended/fixture-kits.sh`
 - `memory/project/shell-role.txt`
 - `memory/map/generated/symbols.json`
+- `memory/project/spawn-idiom-sites.txt`
+- `memory/project/untouched-long-blocks.txt`
 
 Each shell file is held at its recorded count of code lines, so a file that grows owes one widen record, which
 its door dates and numbers. A comment block a change touches may hold twelve lines, so a longer one is split,
-its words kept. The symbol map lists every function and is rendered again.
+its words kept. The symbol map lists every function and is rendered again. The rewritten status and plan arms
+drop two variable-into-pipe sites, and the spawn-idiom ledger reds a count that fell, so its `var-pipe` row for
+the driver suite reads 17 (PINNED 2026-12-25). S8 rewrites the comment above `check_status_one_line` to twelve
+lines or fewer, so the long-block ledger loses that suite's row `4bfb4cd2`.
 
 ### Alternatives rejected
 
@@ -358,7 +368,9 @@ one drive: on two, the runtime kit's spend check cannot read the act records, an
   Red when: the extraction reads `unattended.sh`, where three `could not extract` lines print.
 - **AC4** — When the lifted `DPR16` AC13 arm runs over a scratch directory whose `gov-last-fetch` reads
   `2026-11-19T00:00:00Z`, it reads `read 0`, prints no `syntax error`, and the file no longer holds that
-  stamp.
+  stamp. The count takes a stamp opened and found torn on every host, and an open that failed only outside
+  MSYS and Cygwin: those two replace a file in two steps, and a read between them finds none. The reader's
+  own stderr tells the two causes apart.
   Red when: the block is cut by a line count, where the stamp stands still.
 - **AC5** — When the lifted `write_landed_dependent` runs in a scratch build with the claim fixture's
   helper stubbed, the README of `tRun` gains a `gen:build-edges` region naming `tDep` and no `Traceback`
@@ -455,6 +467,13 @@ none
   scratch copies with no kit beside them; S18, the legacy record of `GH31` AC3; S19, the seeder's three
   exits, rewritten and not pinned; S20, a claim seeded over a held lease, which the reading found; and AC16
   to AC20 with their arms. §7 names the harness-arms leg and the two recall-floor legs the ledger path trips.
+- rev-3 · 2026-12-25 · §1 · §2 S4 · §4 Files touched (estimate) · §6 AC4 · folds
+  `2026-12-25-build-TOOL-dRedeemedHarness-7-deviation-28`,
+  `2026-12-25-build-TOOL-dRedeemedHarness-7-deviation-29` and
+  `2026-12-25-build-TOOL-dRedeemedHarness-7-deviation-30`, per item L2 of
+  `2026-12-25-review-TOOL-dRedeemedHarness-1-diff-review-round1`: a failed open of the fetch stamp counts
+  only outside MSYS and Cygwin, which §1 names as the one property dropped, and two ledgers join the paths.
+  No status, criterion label or criterion number moves.
 
 ## 10. Reuse audit
 
