@@ -23,16 +23,17 @@ Every `os.path.relpath` call under `tools/` that can meet two Windows drives ans
 1. `tools/playbook/tag_index.py#derive_context` answers where the registry and the root sit on different drives, its `kit` and `registry` fields holding the absolute path.
 2. One block in `tools/lib/`, carried inline by each kit that needs it, derives a path relative to a root: the relative path, or the absolute one where none exists.
 3. Every other caller that can meet two drives takes the block, and each unguarded caller has a recorded verdict.
-4. `tools/lib/resolve-python.test.sh` holds the block's copies to one text, runs it over a table with two drives in it, and reds a bare call outside the block.
+4. `tools/lib/resolve-python.test.sh` holds the block's copies to one text, runs it over a table with two drives in it, and plants a bare call the ban must red.
+5. The ban over the tree is a leg of its own with `subject = "repo"`, declared as the leg `portability (the interpreter floor, run for real)` is, so every bar runs it. The suite of item 4 is a held leg, `subject = "kit"`, and no ordinary bar runs it.
 
 ### Acceptance
-Item 1: from a `C:` worktree with the temp folder on `D:`, `python tools/runtime/spend.py --fixture` prints no mount error; at the base four cases print it. Item 2: the table's two-drive row reads the absolute path, and is red with the guard taken out. Item 3: each changed caller answers under a `relpath` that raises. Item 4: a planted bare call reds the ban naming its file and line, and the tree is clean without it.
+Item 1: from a `C:` worktree with the temp folder on `D:`, `python tools/runtime/spend.py --fixture` prints no mount error; at the base four cases print it. Item 2: the table's two-drive row reads the absolute path, and is red with the guard taken out. Item 3: each changed caller answers under a `relpath` that raises. Item 4: a planted bare call reds the ban naming its file and line, and the tree is clean without it. Item 5: the new leg runs green on the bar, and reds on a bare call planted in a tracked file.
 
 ### Gates
-The full bar, whose leg `python resolver (behaviour + inline parity + idiom ban)` carries the new check.
+The full bar, with the new leg on it. The leg `python resolver (behaviour + inline parity + idiom ban)` is held, so its new arms are run from the suite's own lines and the suite's run is named owed.
 
 ### Non-goals
-The callers that already answer across drives, unless the block replaces one with no change of answer; `posixpath.relpath`; the cap case of `spend.py --fixture`, which `dWaggedTail` fixes; `tools/unattended/`; a new leg; landing on main.
+The callers that already answer across drives, unless the block replaces one with no change of answer; `posixpath.relpath`; the cap case of `spend.py --fixture`, which `dWaggedTail` fixes; `tools/unattended/`; the region census's own site in that held suite, red before this build; landing on main.
 
 ### Limitations
 - The kits ship separately, so no kit imports `tools/lib/`: the block is carried inline.

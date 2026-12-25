@@ -3,7 +3,6 @@ slug: dBridgedDrive
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-25
 ids: TOOL-dBridgedDrive-1
-status: OPEN
 authorized-by: prompt
 caused-by: 5aef20dd-7641-42b6-b325-558b6e0cc2b4
 ---
@@ -16,7 +15,7 @@ On Windows `os.path.relpath` raises `ValueError` when its two paths sit on diffe
 ## Expected improvements
 - The tag index answers over a repository on any drive, so a fixture in the temp folder grades the rule it names.
 - Each kit derives such a path through one block, with one answer across drives.
-- The next bare call that can meet two drives reds the bar at once.
+- The next bare call that can meet two drives reds a leg of its own, which every bar runs.
 
 ## Detriments if this is not built
 - A fixture on a node whose temp folder is on another drive fails for a reason of its own, and hides a real break.
@@ -41,20 +40,22 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node d · opened 2026-12-25 · streams tooling
+**Build status:** INPROGRESS · 1 unit(s) · node d · opened 2026-12-25 · streams tooling
 ids TOOL-dBridgedDrive-1
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-dBridgedDrive-1 — a path spelled relative to a root answers when the two sit on different drives](spec/2026-12-25-spec-TOOL-dBridgedDrive-1.md) | — | 2 | INPROGRESS | rev-2 | 2026-12-25 |
 <!-- /gen:build-units -->
 
-Records: 1 bound to this build, across 1 record folder(s).
+Records: 3 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-dBridgedDrive-1.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -71,6 +72,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
-| briefs | `2026-12-25-prompt-TOOL-dBridgedDrive-1-brief.md` |
+| the units | the units table above |
+| briefs | `2026-12-25-prompt-TOOL-dBridgedDrive-1-brief.md`, `2026-12-25-prompt-TOOL-dBridgedDrive-1-2-spec-writer.md` and 1 more under prompts/ |
 | card ref | `refs/gov/builds/dBridgedDrive/card` |
 <!-- /gen:build-routes -->
