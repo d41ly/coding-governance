@@ -1443,6 +1443,14 @@ def run_plant(root, top, plant, sets) -> int:
         say(f"kit paths {'as' if all(shapes) else 'NOT as'} staged;",
             f"the keys --gc derives {'equal' if same else 'DIFFER from'} the inside build's")
         ok = all(shapes) and same
+
+        def measure_build(ctx):  # [the path rows under `ctx`'s conf key, the built trees under its digest]
+            con = ti.load_index(root)
+            try:
+                return [con.execute(f"SELECT COUNT(*) FROM {t} WHERE {c}=?", (key,)).fetchone()[0]
+                        for t, c, key in (("path_row", "conf", ctx["conf"]), ("tree_built", "versions", ctx["digest"]))]
+            finally:
+                con.close()
         for name, ctx in (("an absolute", far), ("a `..`-led", beside)):
             remove_index(root)
             con, found = ti.load_index(root), []
@@ -1452,17 +1460,13 @@ def run_plant(root, top, plant, sets) -> int:
                     found.append(len(ti.resolve_address(con, tag)))
             finally:
                 con.close()
-            before, rc = read_dump(root), run_gc(root, FIXTURE_KIT)
-            con = ti.load_index(root)
-            try:
-                left = con.execute("SELECT COUNT(*) FROM path_row WHERE conf=?", (ctx["conf"],)).fetchone()[0]
-            finally:
-                con.close()
+            before, stored = read_dump(root), measure_build(ctx)  # none stored, and a zero after proves nothing
+            rc, left = run_gc(root, FIXTURE_KIT), measure_build(ctx)
             kept = read_dump(root) == before
-            held = found == [0, 1] and rc == 0 and left == 0 and kept
+            held = found == [0, 1] and min(stored) > 0 and rc == 0 and left == [0, 0] and kept
             say(f"{name} kit built first: {tag} resolves to {found[0]} rows for it and {found[1]} for the kit inside;",
-                f"--gc left {left} of its rows, the inside build {'unchanged' if kept else 'CHANGED'};",
-                "held" if held else "FAILED")
+                f"--gc left {left[0]} of its {stored[0]} path rows and {left[1]} of its {stored[1]} built trees,",
+                f"the inside build {'unchanged' if kept else 'CHANGED'};", "held" if held else "FAILED")
             ok = ok and held
         if ok:
             say("each kit served its own build")
