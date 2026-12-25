@@ -264,7 +264,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +1 for arm 75's interrupt case (TOOL-dFurnishedOrders-46).
 # +1 for arm 70's command case, +1 for arm 68's twohomes case and -1 for arm 65's excerpt case (TOOL-dFurnishedOrders-73).
 # +3 for arm 77 (TOOL-dUncutBrief-1).
-FLOOR_ASSERTIONS=443
+# +1 for arm 6's check of its copy of the policy kit (TOOL-dFullSatchel-3).
+FLOOR_ASSERTIONS=444
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -436,9 +437,9 @@ try:
 except LookupError:
     pass' "$HERE"); HK=${HK%$'\r'}
 if [ -z "$HK" ]; then
-  echo "SKIP arm 6 — no hooks kit holding scratch-guard.js was found from $KREL"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-9))
+  echo "SKIP arm 6 — no hooks kit holding scratch-guard.js was found from $KREL"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-10))
 elif ! command -v node >/dev/null 2>&1; then
-  echo "SKIP arm 6 — no node on PATH to run $HERE/spawn-guard.js"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-9))
+  echo "SKIP arm 6 — no node on PATH to run $HERE/spawn-guard.js"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-10))
 else
   build_fixture
   # TOOL-aGuardedEffort-1: the rendered index carries `effort`, so the hook's rule 8 grades this
@@ -562,7 +563,9 @@ sys.stdout.buffer.write(("build · %s · " % sorted(roles)[0]).encode("utf-8"))
 sys.path.insert(0, sys.argv[1])
 import roles_lib
 print(roles_lib.resolve_kit_dir("policy", "policy.py", sys.argv[1]).as_posix())' "$HERE" 2>/dev/null); A6PK=${A6PK%$'\r'}
-  for f in policy.py budgets.py caps.toml catalogue.toml policy-mirror.js policy-shim.sh; do [ -n "$A6PK" ] && cp "$A6PK/$f" "$TMP_ROOT/pack-landed/policy/"; done
+  [ -z "$A6PK" ] || { cp "$A6PK"/*.py "$A6PK"/*.toml "$A6PK"/policy-* "$TMP_ROOT/pack-landed/policy/" && rm -f "$TMP_ROOT/pack-landed/policy"/kit.toml; }
+  _v=0; [ -f "$TMP_ROOT/pack-landed/policy"/presets.py ] && [ ! -e "$TMP_ROOT/pack-landed/policy"/kit.toml ] && _v=1
+  check_arm "arm 6 the policy kit's copy holds presets.py and no kit.toml" "$_v"
   printf '{"env":{"CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS":"1","CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS":"1"}}\n' > "$FX/.claude/settings.local.json"
   ( cd "$FX" && git add -- "$(<"$TMP_ROOT/a6.harness")" && git -c user.email=t@t.test -c user.name=t commit -qm "the build harness, landed" --no-verify ) >/dev/null 2>&1
   A6BR=$(git -C "$FX" symbolic-ref --short HEAD 2>/dev/null)
@@ -1844,7 +1847,9 @@ check_arm "arm 30 with the house file deleted and no key set, stage-efforts prin
 
 # ---- arm 31 (TOOL-dBoundRoles-16 AC2 AC3 AC4 AC6): the workflow shapes graded as R9. The fixture gains the
 # ---- playbook kit whole over its layer register, so the unit join reads this kit's instructions.toml through
-# ---- `read_units`; the workflows kit's replay_scorer.py at the home `workflows`; and the policy kit, the limit
+# ---- `read_units`; the workflows kit's replay_scorer.py at the home `workflows`; the memory-tree kit's design_lib.py
+# ---- and the tree_lib.py it imports at the home `memory-tree`, which the unit reader loads (TOOL-dMendedShelf-9
+# ---- S1, after PLAY-dOrderedCharter-12), so the join reads armed; and the policy kit, the limit
 # ---- 6 committed on `main` as arm 30 commits it, beside a tracked case file and a tracked label-key file. Each
 # ---- plant is one R9 line, the file restored after it: the `panel` [[kind]] row's cap raised to 9 (ac2); the
 # ---- `reuse` entry made an experiment naming both scorer and judge, neither, and a reruns key `ghost.medium`
@@ -1879,7 +1884,7 @@ homes = {}
 for home in ("policy", "playbook"):
     homes[home] = tool_root / home
     shutil.copytree(src / home, homes[home], dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
-for home, name in (("workflows", "replay_scorer.py"),):
+for home, name in (("workflows", "replay_scorer.py"), ("memory-tree", "design_lib.py"), ("memory-tree", "tree_lib.py")):
     (tool_root / home).mkdir(exist_ok=True)
     shutil.copy(src / home / name, tool_root / home / name)
 (fx / "fx-cases.json").write_text("[]\n", encoding="utf-8")
@@ -2319,7 +2324,8 @@ mv "$TMP_ROOT/a35-loop" "$FX/$FXL"
 # ---- holds a brief record. The scratch spec quotes, inside a three-backtick fence, a `### input:spec` heading and a
 # ---- fact line keyed to a record that does not exist, then a heading-then-fact pair and a whole marker line of
 # ---- its own. `handoff.py render --stdout` exits 0; the fact lines `read_unfenced_lines` yields are one per handed
-# ---- block, none the spec's; `extract_prompt_marker` reads the render's own marker; and the playbook kit's
+# ---- block, none the spec's: the `reads:` line's seven, and the `### task:reuse` block TOOL-dLinkedLibrary-2 S8
+# ---- hands every role a named unit is rendered for, its fact a `cmd:` key (TOOL-dMendedShelf-9 S2); `extract_prompt_marker` reads the render's own marker; and the playbook kit's
 # ---- `read_handoff_edges` reads one edge, that marker's. `render_handed_fence` sizes its fence one past the
 # ---- longest run, and the walker yields nothing from inside a four-backtick fence holding a three-backtick line.
 # ---- A card whose route opens a fence nothing closes makes the researcher's render exit 1 naming `## Card` and
@@ -2354,8 +2360,8 @@ text = pathlib.Path(sys.argv[1]).read_bytes().decode("utf-8")
 task = text[text.index("\n## Task\n") + 1:]
 lines = [l for _n, l in lib.read_unfenced_lines(task) if l is not None]
 facts = [l for l in lines if lib.FACT_RE.fullmatch(l)]
-heads = [l for l in lines if l.startswith("### ") and l[4:].split(":")[0] in ("brief", "input")]
-print("facts %d" % (len(facts) == len(heads) == 7 and not any("nothing.md" in f for f in facts)))
+heads = [l for l in lines if l.startswith("### ") and l[4:].split(":")[0] in ("brief", "input", "task")]
+print("facts %d" % (len(facts) == len(heads) == 8 and "### task:reuse" in heads and not any("nothing.md" in f for f in facts)))
 own = lib.MARKER_RE.search(text)
 hit = lib.extract_prompt_marker(own.group(0) + "\n\n" + task)
 print("marker %d" % bool(hit and hit.group(0) == own.group(0) and "/prompts/2026-" in hit.group("path")))
@@ -5127,7 +5133,7 @@ check_arm "arm 66 AC5 with no loop kit the render writes no block and leaves one
 # ---- arm 9's session in a fixture whose git dir holds a planted answered-call record, two refused calls and one
 # ---- failed hook of the direct agent and one refused call of another. The slice prints `<case> <0|1>`:
 # ----   held     without `--write` the build folder gains nothing and one note counts the held rows and names --write
-# ----   rows     after two runs with `--write` the one metrics file holds the header and the agent's four answered
+# ----   rows     after two `--write` runs the one metrics file holds its two binding lines, the header and the agent's four answered
 # ----            rows once each, a zero included, under its role, `-` and the marker's task-sha, no row of the other agent
 # ----            and none of a source this fixture has no run-log kit to read, and the second run's note adds 0
 # ----   two      with a second metrics file beside it the verb exits 1 naming both
@@ -5162,7 +5168,7 @@ record.write_text("".join(json.dumps(dict(utc="t", agent_id=who, role="gov-build
 rc, err = run()
 say("held", rc == 0 and not folder.exists() and "4 metric row(s) held" in err and "--write" in err, (rc, err))
 first, second = run("--write"), run("--write")
-want = "".join("\t".join(row) + "\n" for row in [("role", "item", "task-sha", "agent", "class", "count"),
+want = "# **Serves:** log TOOL-tFix-1\n# **Caused-by:** TOOL-tFix-1\n" + "".join("\t".join(row) + "\n" for row in [("role", "item", "task-sha", "agent", "class", "count"),
     *(("gov-builder", "-", "1" * 12, me, cls, n) for cls, n in (("answered-refused", "2"), ("answered-warned", "0"),
                                                                ("answered-recorded", "0"), ("hook-failed", "1")))])
 got = [p.read_bytes().decode("utf-8") for p in read_files()]

@@ -1,11 +1,17 @@
 # TOOL-bConvergentLodestar-1 — reuse-convergence layer for codebase-map
 
-**Status:** SPECCED · rev-3 · 2026-11-22 · node b · Tier-2 · base 7b01979ad7 · review wf_69de6d2e-926
+**Status:** CLOSED · rev-4 · 2026-12-24 · node b · Tier-2 · base 7b01979ad7 · review wf_69de6d2e-926
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-review-TOOL-aMendedLedger-1-diff-review-round1.md](../../aMendedLedger/reviews/2026-12-24-review-TOOL-aMendedLedger-1-diff-review-round1.md) | diff-review | TOOL-aMendedLedger-1 TOOL-aMendedLedger-2 TOOL-aMendedLedger-3 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-6 TOOL-aMendedLedger-7 TOOL-aMendedLedger-8 TOOL-aScoutedSeam-1 TOOL-aScoutedSeam-2 TOOL-aScoutedSeam-3 KICK-aScoutedSeam-1 DEPL-aScoutedSeam-1 DEPL-aDeployScout-1 TOOL-aPortableWarden-1 |
+| [2026-12-24-build-TOOL-bConvergentLodestar-1-widen-1.md](../build/2026-12-24-build-TOOL-bConvergentLodestar-1-widen-1.md) | widen | — |
+| [2026-12-24-build-TOOL-bConvergentLodestar-1-widen-2.md](../build/2026-12-24-build-TOOL-bConvergentLodestar-1-widen-2.md) | widen | — |
+| [2026-12-24-prompt-TOOL-bConvergentLodestar-1-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-bConvergentLodestar-1-1-prompt-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-bConvergentLodestar-1-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-bConvergentLodestar-1-2-spec-writer.md) | log | — |
+| [2026-12-24-prompt-TOOL-bConvergentLodestar-1-brief.md](../prompts/2026-12-24-prompt-TOOL-bConvergentLodestar-1-brief.md) | log | — |
 | [2026-07-22-review-TOOL-bConvergentLodestar-1-1.md](../reviews/2026-07-22-review-TOOL-bConvergentLodestar-1-1.md) | spec-audit | — |
 
 <!-- /gen:spec-records -->
@@ -237,25 +243,37 @@ metric that hard-fails false-fails on legitimate churn.
 
 ## 8. Open questions
 
-- **F1 — symbol extractor backing.** (a) real parser per language (tree-sitter/tsc/`ast`); (b) fail-closed
+- **F1 — symbol extractor backing.** RESOLVED (build, 2026-07-22): as recommended,
+  (a) `ast` for Python and (b) the fail-closed export enumeration elsewhere.
+  (a) real parser per language (tree-sitter/tsc/`ast`); (b) fail-closed
   enumeration of all export forms, no external parser. Recommendation: (a) where a stdlib/available parser
   exists (`ast` for Python), (b) as the fail-closed floor elsewhere — never a silent-skip regex.
-- **F2 — affordance enforcement.** (a) graced presence (separate `AFFORDANCE_HEADING` + exempt list); (b)
+- **F2 — affordance enforcement.** RESOLVED (build, 2026-07-22): as recommended, (a).
+  (a) graced presence (separate `AFFORDANCE_HEADING` + exempt list); (b)
   advisory, ungated. Recommendation: (a) — presence forces the decision; grace + `--seed-affordance-baseline`
   prevent retro-red.
-- **F3 — lookup form.** (a) CLI corpus + agent-instruction; (b) bundled Workflow (not portable); (c)
+- **F3 — lookup form.** RESOLVED (build, 2026-07-22): as recommended, (a).
+  (a) CLI corpus + agent-instruction; (b) bundled Workflow (not portable); (c)
   pure-CLI lexical. Recommendation: (a) — harness-agnostic, keeps the semantic leg.
-- **F4 — big-bang scope.** (a) top-N by fan-in; (b) full sweep; (c) touch-only. Recommendation: (a).
-- **F5 — convergence-metric home.** (a) `map_diff --converge` report + WARN; (b) a gate leg that fails on
+- **F4 — big-bang scope.** RESOLVED (build, 2026-07-22): as recommended, (a).
+  (a) top-N by fan-in; (b) full sweep; (c) touch-only. Recommendation: (a).
+- **F5 — convergence-metric home.** RESOLVED (build, 2026-07-22): as recommended, (a).
+  (a) `map_diff --converge` report + WARN; (b) a gate leg that fails on
   regression. Recommendation: (a) — a metric-as-gate false-fails on legitimate feature churn.
-- **F6 — reuse-decision record.** (a) a DoD line + optional per-repo spec section; (b) force `## 10` into
+- **F6 — reuse-decision record.** RESOLVED (build, 2026-07-22): as recommended,
+  (a) DoR and DoD lines in `WIRE-INTO-PROJECT.md`, the shared `TEMPLATE-SPEC` untouched.
+  (a) a DoD line + optional per-repo spec section; (b) force `## 10` into
   the shared `TEMPLATE-SPEC`. Recommendation: (a) — (b) retro-reds the spec fleet.
-- **F7 (rev-2) — collision-WARN / backlog home.** Where each `collision_flag` lands: (a) appended to the
+- **F7 (rev-2) — collision-WARN / backlog home.** RESOLVED (build, 2026-07-22): as recommended,
+  (a) a backlog row, deduped by `{new, resembles}`.
+  Where each `collision_flag` lands: (a) appended to the
   project's reinvention backlog file at `map_diff --converge` time (durable, reviewable); (b) emitted to
   stdout only (ephemeral); (c) a per-node sharded log (in-flight-ledger style, no merge conflict).
   Recommendation: (a) — a backlog row is the consolidation worklist; dedupe by `{new, resembles}` so a
   re-run does not pile duplicates.
-- **F8 (rev-2) — collision precision knobs.** How to define "collides with a seam" to keep WARN precision
+- **F8 (rev-2) — collision precision knobs.** RESOLVED (build, 2026-07-22): as recommended,
+  (b) with (c) raising confidence; the structural signal built is same kind only, not arity or shape.
+  How to define "collides with a seam" to keep WARN precision
   usable: (a) shared token stem + fan-in ≥ threshold; (b) + a structural signal (same kind + arity/shape);
   (c) + an affordance cross-check (S resembles a seam that DECLARES an affordance → stronger signal).
   Recommendation: (b), with (c) boosting confidence; expose the threshold in `.codebase-map.conf` and report
@@ -276,3 +294,4 @@ metric that hard-fails false-fails on legitimate churn.
   demoted off the convergence claim; ACs rebased on a fixture; +F7 (collision-WARN home) +F8 (collision
   precision).
 - rev-3 · 2026-11-22 · S4 · the **Readers:** by name: half re-pointed from `memory/map/affordance-exempt.toml` to `memory/map/affordance-exempt.txt`, where the `codebase-map/affordance-exempt-to-ledger` step moved it; nothing else moves. From the brief `2026-11-22-prompt-TOOL-dWitnessedBar-1-check25-brief`.
+- rev-4 · 2026-12-24 · §8 · closed at what was built: F1 to F8 marked. S3 was later retired by TOOL-dLinkedLibrary-3 and S5 deleted by TOOL-aMendedFleet-38; S1, S2 and S4 are live.

@@ -258,6 +258,7 @@ memory/builds/dSummedRow/README.md	bound	1	e424d79c0863b9c7a3fa2fb87a9a1f449471a
 memory/builds/dOwnedPocket/README.md	bound	1	f2236caf4556826f7fb86fa936693bb5442ce288	seeded
 memory/builds/aCountedHours/README.md	bound	1	e6e9a7ae6e1c8d86fe989305747b16c6dd5f1b67	seeded
 memory/builds/cFencedWalk/README.md	bound	1	31a5a0f7477ed368564e784a9276dabd2d1e27f9	seeded
+memory/builds/dMendedShelf/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
 memory/builds/dSteadyBar/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
 memory/builds/aLighterUnit/README.md	bound	1	75958e1a3df43cee95d04445aa0f9d45f25a70d5	seeded
 memory/builds/aLeashedReaper/README.md	bound	1	7a1e11525490ca1207434b994368599dfaae93b9	seeded
@@ -269,6 +270,9 @@ memory/builds/dMendedMail/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf9
 memory/builds/dSettledAccounts/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
 memory/builds/aKindredCheckout/README.md	bound	1	a9998ae55a6bbd2e199a9b2dfb7c299a020cfed5	seeded
 memory/builds/dPinnedCorpus/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
+memory/builds/dFullSatchel/README.md	bound	1	5ec880778920204dac08dcbcbe084d85adcdb128	seeded
+memory/builds/dWaggedTail/README.md	bound	1	1142b3cb2645352decd1a9bf27e5d00dfee6af5c	seeded
+memory/builds/dTimedGlance/README.md	bound	1	3ee136935d04ec8441d2520310f8af82a9e52af8	seeded
 memory/builds/aScopedCheck/README.md	bound	1	2199c446a025c1c1743a60dfb45e5780cb695556	seeded
 memory/builds/aUntrackedPacket/README.md	bound	1	36c4a2ea8026c6604eb5d2b62de3635baf98c62a	seeded
 memory/builds/aSharpLatch/README.md	bound	1	54ffc280fea324050e97be4dc00691d08bd9f978	seeded
@@ -277,4 +281,9 @@ memory/builds/aQueuedLanding/README.md	bound	1	3579b083a93e3102fcb6b38cf43d51992
 memory/builds/aProvenMerge/README.md	bound	1	68cdde8da787915e3fdad40a408d5f6d7623167a	seeded
 memory/builds/aBusyIdler/README.md	bound	1	d936222f8b94ae3f5571fc97b5978756af7c5b5a	seeded
 memory/builds/dUncutBrief/README.md	bound	1	de682d1fd09700229b22b59c4d6bcc3cd567607b	seeded
+memory/builds/dTwinnedHeads/README.md	bound	1	ab31937ab6436d42534aca1afa5e553ac4f06638	seeded
 memory/builds/dRedeemedHarness/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
+memory/builds/dKeyedImage/README.md	bound	1	8674b893e0c109e6716d4f60b7da71702578b54d	seeded
+memory/builds/dTaggedLuggage/README.md	bound	1	0561beeb0b4496b55b97662859e754a6f701c355	seeded
+memory/builds/dBridgedDrive/README.md	bound	1	0561beeb0b4496b55b97662859e754a6f701c355	seeded
+memory/builds/dPlumbTally/README.md	bound	1	1142b3cb2645352decd1a9bf27e5d00dfee6af5c	seeded

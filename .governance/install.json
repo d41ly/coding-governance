@@ -1997,6 +1997,12 @@
       "source": "tools/unattended/fix_keeps.py"
     },
     {
+      "path": "tools/unattended/fixture-kits.sh",
+      "kit": "unattended",
+      "role": "engine",
+      "source": "tools/unattended/fixture-kits.sh"
+    },
+    {
       "path": "tools/unattended/fixture-pieces/one/piece.md",
       "kit": "unattended",
       "role": "engine",
@@ -2344,6 +2350,24 @@
     },
     {
       "id": "kickoff-manifest/card-into-binding",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "memory-tree/row-duplicate-pin-to-ledger-2",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "memory-tree/record-unbound-pin-to-ledger-2",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "codebase-map/dossier-decisions-empty-pin-to-ledger-2",
       "introduced": null,
       "state": "applied",
       "via": "witness"

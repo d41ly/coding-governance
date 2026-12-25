@@ -426,7 +426,9 @@ fail=0
 # 677 -> 679, the third review's M1 and M2: arm 14h4's two, a git dir that is gone and an end at the limit. None gated.
 # 679 -> 684, TOOL-dSteadyBar-12: 13b's bytecode assertion, one; section 17's four, its two scope-probe
 # checks counted on a host whose `/proc` has no `winpid` as well. Counted by reading; this pass runs no suite.
-FLOOR_ASSERTIONS=684
+# 684 -> 686, TOOL-dPlumbTally-2: section 7's `cmpmoved` leg, one `n=$((n+1))` line on the fixture's own
+# diff and one `check_attr_line` call. Not gated. Counted by reading; this pass runs no suite.
+FLOOR_ASSERTIONS=686
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -2863,7 +2865,7 @@ n=$((n+1))
   # PYBIN is inherited from the enclosing suite scope.
   WORK="$_tdw"
   # shellcheck disable=SC1090
-  eval "$(sed -n '/^print_process_rows() {/,/^}/p;/^scan_descendants() {/,/^}/p;/^remove_descendants() {/,/^}/p;/^run_leg_reap() {/,/^}/p;/^GATE_REAP_BOUND=/p;/^run_outstanding_reap() {/,/^}/p' "$KITDIR/run-gates.sh")"
+  eval "$(sed -n '/^read_ps_table() {/,/^}/p;/^print_process_rows() {/,/^}/p;/^read_process_rows() {/,/^}/p;/^scan_descendants() {/,/^}/p;/^remove_descendants() {/,/^}/p;/^run_leg_reap() {/,/^}/p;/^GATE_REAP_BOUND=/p;/^run_outstanding_reap() {/,/^}/p' "$KITDIR/run-gates.sh")"
   bash -c "bash -c 'sleep 300 # $_tdm-gc' & sleep 300 # $_tdm-leg" &
   _tdleg=$!
   sleep 2
@@ -2897,10 +2899,12 @@ build_attr_fixture() { # dir — R committed, L in the working tree
   local d=$1 k
   mkdir -p "$d/$KIT_REL" "$d/alt" "$d/chk2" "$d/data" "$d/other"
   for k in off c f; do mkdir -p "$d/sig-$k"; done
-  for k in 2 3 5 6 8 9 10 11 12 13 14 15 16; do mkdir -p "$d/fx$k"; done
+  for k in 2 3 5 6 8 9 10 11 12 13 14 15 16 17; do mkdir -p "$d/fx$k"; done
   cp "$KITDIR/run-gates.sh" "$KITDIR/lib-attribute.sh" "$KITDIR/lib-verdict.sh" "$KITDIR/gate-profiles.txt" "$d/$KIT_REL/" 2>/dev/null
   cp "$KITDIR/gate-fingerprint.sh" "$d/$KIT_REL/" 2>/dev/null || true
   ( cd "$d" && git init -q --template= -b main . ) >/dev/null 2>&1
+  # Rename detection ON whatever the host's config says: off, `cmpmoved` would pass on any read.
+  git -C "$d" config diff.renames true
   # THREE SIGNATURE LEGS, each in a directory of its own with its data OUTSIDE it: a checker's
   # directory is its comparator, so a data file beside it would read every change to it as OWN.
   for k in off c f; do
@@ -2931,6 +2935,10 @@ build_attr_fixture() { # dir — R committed, L in the working tree
   printf '#!/usr/bin/env bash\necho "FAIL $(cat rootconf.txt)"\nexit 1\n' > "$d/fx15/r.sh"; printf 'one\n' > "$d/rootconf.txt"
   # TWO lines, so the byte rule (offenders 2) and a wrongly-run L signature (offenders 1) differ.
   printf '#!/usr/bin/env bash\necho "FAIL lonely"\necho "second line"\nexit 1\n' > "$d/fx16/l.sh"
+  # A constant red whose helper L moves out of its directory (TOOL-dPlumbTally-2 S2). The helper's text
+  # is in no other file, so git pairs the move and porcelain names its new path alone.
+  printf '#!/usr/bin/env bash\necho "FAIL seventeen"\nexit 1\n' > "$d/fx17/c.sh"
+  printf 'the helper only the moved-comparator leg has\n' > "$d/fx17/helper.txt"
   # THE HOST DECIDES WHICH CEILING LEGS EXIST. Without a runnable `timeout` no ceiling fires, and
   # the three legs whose verdict IS a fired ceiling would grade the box rather than the rule.
   {
@@ -2948,6 +2956,7 @@ build_attr_fixture() { # dir — R committed, L in the working tree
     printf '%s\n' '  {"name": "cmp", "argv": ["bash", "fx8/c.sh"]},'
     printf '%s\n' '  {"name": "cmpself", "argv": ["bash", "fx14/c.sh"]},'
     printf '%s\n' '  {"name": "rootconf", "argv": ["bash", "fx15/r.sh"]},'
+    printf '%s\n' '  {"name": "cmpmoved", "argv": ["bash", "fx17/c.sh"]},'
     printf '%s\n' '  {"name": "empty", "argv": ["bash", "fx9/e.sh"]},'
     if [ "$HAVE_TIMEOUT" = 1 ]; then
       printf '%s\n' '  {"name": "timed", "argv": ["bash", "fx10/t.sh"], "ceiling": 2},'
@@ -2968,6 +2977,7 @@ build_attr_fixture() { # dir — R committed, L in the working tree
   printf 'two\n' > "$d/fx8/helper.txt"
   printf '#!/usr/bin/env bash\necho "FAIL self"\necho "edited"\nexit 1\n' > "$d/fx14/c.sh"
   printf 'two\n' > "$d/rootconf.txt"
+  mv "$d/fx17/helper.txt" "$d/other/moved.txt"
   : > "$d/data/nine.txt"
   printf 'fail\n' > "$d/data/eleven.txt"
   # L's manifest: a changed argv, a row R never had, and three signature REWRITES that must not run.
@@ -3029,6 +3039,13 @@ check_attr_line "$a1out" "gained" "MIXED" "AC4 one gained line with its FAIL lin
 check_attr_line "$a1out" "cmpself" "OWN · the diff against R touches its comparator: fx14/c.sh" "AC2 the checker itself edited"
 check_attr_line "$a1out" "cmp" "OWN · the diff against R touches its comparator: fx8/helper.txt" "AC11 a helper beside the checker"
 check_attr_line "$a1out" "rootconf" "OWN · the diff against R touches its comparator: rootconf.txt" "AC11 a root conf the checker names"
+# TOOL-dPlumbTally-2 — a helper moved OUT of the checker's directory. The first check is the fixture's
+# own: git must pair the move, or the second would pass on a read that follows renames.
+n=$((n+1))
+_a1chg=$'\n'$(git -C "$A1" diff --name-only HEAD --)$'\n'
+[[ $_a1chg == *$'\nother/moved.txt\n'* && $_a1chg != *$'\nfx17/helper.txt\n'* ]] \
+  || { echo "canary: attribution — the cmpmoved fixture staged no move git reads as a rename, so its arm proves nothing"; fail=1; }
+check_attr_line "$a1out" "cmpmoved" "OWN · the diff against R touches its comparator: fx17/helper.txt" "TOOL-dPlumbTally-2 a helper moved out of the checker's directory"
 # AC3 — an argv file absent at R and an L output that normalises to nothing are both DEAD PROBE.
 check_attr_line "$a1out" "absent" "DEAD PROBE · R's argv file" "AC3 an argv file absent at R"
 check_attr_line "$a1out" "empty" "DEAD PROBE" "AC3 an empty L output with a non-zero exit"
@@ -4100,7 +4117,7 @@ check_hv_value "S18 an unmeasurable key is named once on a reusing bar" \
 # 9e. AC11's second arm — THE WALK DIES ON A DEAD ROOT. `run_leg_reap`, sliced out of the runner, run
 #     against a root that has ALREADY exited leaves its orphan ALIVE; the same reap against a LIVE root
 #     reaches it. This is the measurement that rules out placing the reap after the pool drains.
-awk '/^(print_process_rows|scan_descendants|remove_descendants|run_leg_reap)\(\) \{/,/^}/' \
+awk '/^(read_ps_table|print_process_rows|read_process_rows|scan_descendants|remove_descendants|run_leg_reap)\(\) \{/,/^}/' \
   "$KITDIR/run-gates.sh" > "$HV/reap.sh"
 bash -c '( trap "" TERM; while :; do sleep 1; done ) & echo $! > "$1"; exit 0' _ "$HV/gc.dead" &
 _hvroot=$!; wait "$_hvroot" 2>/dev/null
@@ -4124,7 +4141,7 @@ check_hv_value "AC11 the same reap rooted at a LIVE pid reaches it" "$(kill -0 "
 #      process-monitor kit's self-test covers the end. Red when the second call is cut. With no runnable timeout
 #      no leg leads a group: a counted skip.
 if [ "$HAVE_TIMEOUT" = 1 ]; then
-  awk '/^(print_process_rows|scan_group|remove_group_residue|add_health_event)\(\) \{/,/^}/; /^HEALTH_LOG_CAP_LINES=/' "$KITDIR/run-gates.sh" \
+  awk '/^(read_ps_table|print_process_rows|read_process_rows|scan_group|remove_group_residue|add_health_event)\(\) \{/,/^}/; /^HEALTH_LOG_CAP_LINES=/' "$KITDIR/run-gates.sh" \
     | sed 's/kill -9 /: /' > "$HV/residue.sh"
   sed -n '/^    \[ "\$RESIDUE_ENDED" = 0 \]/,/run_own_residue/p' "$KITDIR/run-gates.sh" > "$HV/residue-log.sh"
   timeout 120 bash -c 'trap "" TERM; echo $$ > "$1"; while :; do sleep 1; done' _ "$HV/residue.pid" & _hvroot=$!
@@ -5780,7 +5797,7 @@ if [ -r "/proc/$$/winpid" ]; then
 else
   echo "canary: SKIP the process-monitor scope probe — this host's /proc names no Windows pid, so the runner never spawns it"; n=$((n+2))
 fi
-awk '/^print_process_rows\(\) \{/,/^}/; /^scan_descendants\(\) \{/,/^}/; /^remove_descendants\(\) \{/,/^}/; /^run_leg_reap\(\) \{/,/^}/' "$KITDIR/run-gates.sh" > "$PM/reap.sh"; _pmb=$(cygpath -u "$PM" 2>/dev/null) || _pmb=$PM
+awk '/^read_ps_table\(\) \{/,/^}/; /^print_process_rows\(\) \{/,/^}/; /^read_process_rows\(\) \{/,/^}/; /^scan_descendants\(\) \{/,/^}/; /^remove_descendants\(\) \{/,/^}/; /^run_leg_reap\(\) \{/,/^}/' "$KITDIR/run-gates.sh" > "$PM/reap.sh"; _pmb=$(cygpath -u "$PM" 2>/dev/null) || _pmb=$PM
 for _pml in 1 0; do
   sleep 60 & _pmp=$!
   _pmo=$( PROCMON_OK=1; CEILINGS_LIVE=$_pml; ROOT="$PM/r"; PROCMON_REAP="$PMK/reap.py"

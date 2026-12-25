@@ -133,6 +133,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | red-fix | `2026-11-15-build-TOOL-aMeasuredDrag-5-red-fix-2.md`, `2026-11-15-build-TOOL-aMeasuredDrag-3-red-fix-1.md` and 4 more under build/ |
 | research | `2026-11-15-build-TOOL-aMeasuredDrag-1-verdicts.md`, `2026-11-15-build-TOOL-aMeasuredDrag-1-synthesis-brief.md` and 8 more under build/ |
 | logs | `2026-11-15-build-TOOL-aMeasuredDrag-9-1-acceptance-ledger.md`, `2026-11-15-build-TOOL-aMeasuredDrag-8-1-acceptance-ledger.md` and 10 more under build/ |
-| open asks | `BACKLOG.md`, 1 open |
+| open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/aMeasuredDrag/card` |
 <!-- /gen:build-routes -->

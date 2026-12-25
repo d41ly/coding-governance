@@ -190,6 +190,8 @@ FIXTURE_FILES = {"plant": "plants.toml", "gov_plant": "plants.toml", "condition"
 CASES = ("up", "down", "reup", "plants", "skip", "kill", "fail", "shims", "isolation")
 PER_STEP = ("skip", "kill", "fail", "isolation")
 SCHEMA_STEP = "govkit/receipt-schema-4"
+# TOOL-dKeyedImage-1 S7: the step whose before-image and listed paths the up and down cases find staged
+STAGED_STEP = "memory-tree/row-duplicate-pin-to-ledger-2"
 RECEIPT, SUMS, OUTBOX = ".governance/install.json", ".governance/install.sums", ".governance/outbox"
 # S4: the keys a record re-derives on every run, so a compare reads them as their owners declare.
 CARRY_KEY = "carry"  # DEPL-dCarriedReceipt-9 S2
@@ -218,6 +220,24 @@ def run_git(cwd, *args: str, check: bool = True) -> str:
     if check and p.returncode:
         raise Stop(f"git {' '.join(args)} in {pathlib.Path(cwd).as_posix()}: {p.stderr.strip()}")
     return p.stdout.strip()
+
+
+def read_staged_paths(tree) -> dict[str, str]:
+    """Every path `git status` names at `tree`, untracked and ignored ones included, as `{path: XY}`, its
+    index status then its working-tree status: read before a run's commit (TOOL-dKeyedImage-1 S7). A
+    path is staged where it carries an index status and its `Y` is a space; one written and left
+    unstaged reads ` M`, ` D`, `??` or `!!`, and one whose staged bytes equal HEAD's is not named.
+    Read as porcelain v2, whose unmodified mark is `.`, so no leading space is lost to `run_git`'s strip."""
+    out = run_git(tree, "status", "--porcelain=v2", "-z", "--untracked-files=all", "--ignored=matching",
+                  "--no-renames")
+    got = {}
+    for e in out.split("\0"):
+        if e[:2] in ("? ", "! "):
+            got[e[2:]] = e[0] * 2
+        elif e[:2] in ("1 ", "u "):
+            f = e.split(" ", 10 if e[0] == "u" else 8)
+            got[f[-1]] = f[1].replace(".", " ")
+    return got
 
 
 def write_commit(tree, msg: str) -> None:
@@ -808,6 +828,7 @@ def run_walk_case(ctx: dict, case: str, steps: list | None = None, inject: tuple
             gc = json.loads((t / RECEIPT).read_text(encoding="utf-8")).get("gov_commit")
             if rc and gc != ctx["pin"]:
                 raise Stop(f"up · the walk held a kit and gov_commit reads {gc}, not the pin")
+            ctx.setdefault("staged", {})[key] = read_staged_paths(t)  # S7: what update left staged
             write_commit(t, "up")
             ctx["cache"][key] = (t, derive_digest(t))
         return ctx["cache"][key]
@@ -829,13 +850,37 @@ def run_walk_case(ctx: dict, case: str, steps: list | None = None, inject: tuple
                 add_red(line.split("up · ", 1)[1])
             else:
                 print_line(line)
+        # TOOL-dKeyedImage-1 S7: the step's image, and every path it lists, staged by the walk
+        rec = st.get(STAGED_STEP, {})
+        image = us.derive_image_path(t, STAGED_STEP).relative_to(t).as_posix()
+        if rec.get("state") != "applied" or "via" in rec or not (t / image).is_file():
+            add_red(f"{STAGED_STEP} · {rec.get('state') or 'not recorded'} · via {rec.get('via')} · "
+                    f"image {image} {'present' if (t / image).is_file() else 'absent'}")
+        else:
+            staged = ctx["staged"][("up", inject)]
+            missed = [p for p in us.read_image_paths(t, STAGED_STEP) if staged.get(p, "  ")[1] != " "
+                      or p == image and staged.get(p, "  ")[0] in " ?!"]
+            for p in missed:
+                add_red(f"{STAGED_STEP} · {p} unstaged after the walk · {staged.get(p, 'not named')!r}")
+            if not missed:
+                print_line(f"up · {STAGED_STEP} · its image and every path it lists staged")
     elif case == "down":
         up_t, _d = run_up_walk()
+        listed = us.read_image_paths(up_t, STAGED_STEP)  # S7: read from the up tree, before the rollback
+        if not listed:
+            add_red(f"{STAGED_STEP} · the up tree holds no image at its id, so the rollback's staging is unread")
         t = build_case_tree("down", up_t)
         rc, out = run_child_walk(ctx, t, back, inject=inj_rows)
         bad = check_walk_exit(rc, out, ctx["ordered"])
         if bad:
             add_red("the rollback to the pin did not return: " + " | ".join(bad))
+        staged = read_staged_paths(t)
+        missed = [p for p in listed if staged.get(p, "  ")[1] != " "
+                  or p == listed[-1] and staged.get(p, "  ")[0] in " ?!"]
+        for p in missed:
+            add_red(f"{STAGED_STEP} · {p} unstaged after the rollback · {staged.get(p, 'not named')!r}")
+        if listed and not missed:
+            print_line(f"down · {STAGED_STEP} · its image and every path it lists staged again")
         write_commit(t, "down")
         if check_digest("rollback to the pin", t, ctx["d_r0"]):
             print_line("down · the rollback's digest equals release-0's")

@@ -94,9 +94,10 @@ same() { n=$((n+1)); [ "$2" = "$3" ] || { echo "FAIL $1: expected [$3], got [$2]
 # suites share no sourced helper, so a new announcement shape in the leg is owed to both.
 # Check 23's FLEET line is one too, printed on every run that grades a pass and never failing the
 # leg; arm 3b redded on it from its landing until TOOL-aGraftedHelix-34 S4 added it here and asserted
-# it in that arm instead.
-remove_announcements() { # leg output -> the same output without the check-23/45/46 announcement lines
-  printf '%s\n' "$1" | grep -v -E '^unattended: (LANDER_MODE [^ ]+ \((declared|defaulted)\) — |SELFTESTS_OWED_PATHS is blank — |SELFTESTS_OWED_PATHS entry [^ ]+ — resolves to tracked paths$|check 23 fleet — )'
+# it in that arm instead. Check 2's bounds line, which names the source the review bounds came from on
+# every run, is one more (TOOL-dRedeemedHarness-2 S10).
+remove_announcements() { # leg output -> the same output without the check-2/23/45/46 announcement lines
+  printf '%s\n' "$1" | grep -v -E '^unattended: (LANDER_MODE [^ ]+ \((declared|defaulted)\) — |SELFTESTS_OWED_PATHS is blank — |SELFTESTS_OWED_PATHS entry [^ ]+ — resolves to tracked paths$|check 23 fleet — |check 2 grades each subject.s review rounds against )'
 }
 
 # ---- THE KIT RUNNER'S PARSER, before the fixture because it needs none: --checks takes no mode,
@@ -146,12 +147,11 @@ cp "$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/mem
 cp "$HERE/VERBS.template.md" memory/guides/UNATTENDED-VERBS.md
 cp "$HERE/ASKS.template.md" "${PFX}unattended/"
 cp "$HERE/ASKS.template.md" memory/guides/UNATTENDED-ASKS.md
-# THE LOOP KIT'S THREE FILES, beside the unattended kit where check 53 resolves it (TOOL-dDeclaredLoop-5):
-# without them the leg reds on a missing kit in every arm below. Found by the file only that kit holds.
-_lk_rel=$(git -C "$HERE" ls-files --full-name -- ':(top)*loop_lib.py' | head -n 1)
-_lk_src="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/${_lk_rel%/*}"
-mkdir -p "${PFX}${_lk_src##*/}" \
-  && cp "$_lk_src/loop_lib.py" "$_lk_src/loop.toml" "$_lk_src/actor-witnesses.txt" "${PFX}${_lk_src##*/}/"
+# THE LOOP, MEMORY-TREE AND POLICY KITS, WHOLE, beside the unattended kit where its resolver probes
+# (TOOL-dRedeemedHarness-1). Whole and not the short list the other suites take: a second dispatch draws on the
+# loop kit's rework budget, whose `budget.py` reaches across the loop and memory-tree kits.
+. "$HERE/fixture-kits.sh"
+seed_fixture_kits "${PFX}unattended" --whole loop memory-tree policy || exit 1
 sed -e 's|{{MEMORY_ROOT}}|memory|g' -e 's|{{KIT_DIR}}|'"${PFX}unattended"'|g' \
     -e 's|{{KEEPALIVE_CREATE}}|CronCreate|g' -e 's|{{KEEPALIVE_DELETE}}|CronDelete|g' \
     -e 's|{{KEEPALIVE_INTERVAL}}|every 10 minutes|g' -e 's|{{LANDER}}|bash '"${PFX}push-main.sh"'|g' \
@@ -180,10 +180,13 @@ fi
 # every output an arm reads. The in-place probes are the driver suite's, over a stub lander.
 # The two brief cutoffs are BLANKED: this suite's prompt-mode READMEs carry no prompt record, and the
 # brief rules have their own arms in the driver suite (held job, 2026-10-10: check 115, then 117).
+# RUN_CLAIMS OFF, for LANDER_MODE's reason: the real conf turns it on, this tree wires no record door, and check 109
+# then refuses every preflight below. The claim arms are the driver suite's.
 sed -e 's/^ANCHOR_SCOPE=.*/ANCHOR_SCOPE="published"/' -e 's|^GATE_CMD=.*|GATE_CMD="true"|' \
     -e 's|^WIRING_CHECK=.*|WIRING_CHECK="true"|' -e 's|^KICKOFF_ENGINE=.*|KICKOFF_ENGINE=""|' \
     -e 's|^SPEC_TOKENS_CLI=.*|SPEC_TOKENS_CLI=""|' \
     -e 's/^LANDER_MODE=.*/LANDER_MODE="primary"/' -e 's|^GATE_PROFILE_CMD=.*|GATE_PROFILE_CMD=""|' \
+    -e 's|^RUN_CLAIMS=.*|RUN_CLAIMS="off"|' \
     -e 's|^UNDECLARED_WRITE_BUDGET=.*|UNDECLARED_WRITE_BUDGET="0"|' \
     -e 's|^PROMPT_BRIEF_CUTOFF=.*|PROMPT_BRIEF_CUTOFF=""|' -e 's|^PROMPT_BRIEF_SKELETON_CUTOFF=.*|PROMPT_BRIEF_SKELETON_CUTOFF=""|' \
     "$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/.unattended.conf" > .unattended.conf
