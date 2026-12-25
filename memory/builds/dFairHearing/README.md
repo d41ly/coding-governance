@@ -134,7 +134,7 @@ ids TOOL-dFairHearing-43 TOOL-dFairHearing-44 TOOL-dFairHearing-45 TOOL-dFairHea
 | [TOOL-dFairHearing-50 — the reds of the close's first suite baseline](spec/2026-11-05-spec-TOOL-dFairHearing-50.md) | 33 | 2 | CLOSED | rev-3 | 2026-11-08 |
 <!-- /gen:build-units -->
 
-Records: 382 bound to this build, across 4 record folder(s).
+Records: 381 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -220,7 +220,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-11-08-prompt-TOOL-dFairHearing-1-arms-brief.md`, `2026-11-08-prompt-TOOL-dFairHearing-1-1-researcher.md` and 190 more under prompts/ |
+| briefs | `2026-11-08-prompt-TOOL-dFairHearing-1-arms-brief.md`, `2026-11-08-prompt-TOOL-dFairHearing-1-1-researcher.md` and 189 more under prompts/ |
 | reviews | `2026-11-05-review-TOOL-dFairHearing-43-47-diff-review.md` (CLEAN WITH FIXES), `2026-11-04-review-TOOL-dFairHearing-1-40-diff-review.md` (CLEAN WITH FIXES) and 5 more under reviews/ |
 | deviation | `2026-11-05-build-TOOL-dFairHearing-50-deviation-502.md`, `2026-11-05-build-TOOL-dFairHearing-50-deviation-501.md` and 43 more under build/ |
 | research | `2026-11-04-build-TOOL-dFairHearing-30-ungated.py`, `2026-11-04-build-TOOL-dFairHearing-30-replay-verdict.md` and 21 more under build/ |

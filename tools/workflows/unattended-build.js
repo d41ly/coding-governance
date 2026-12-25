@@ -4,7 +4,7 @@ export const meta = {
   description:
     'Runs a build SPEC -> AUDIT -> DISPOSAL as ordered stages of ONE program, then hands the caller an ordered roster and stops. Stage order is a property of control flow rather than of an agent recollection across a context that compacts, and the roster is unreachable unless the audit verdict is terminal. The SPEC stage ends in ONE commit of the specs its writers authored, so the audit pins them at HEAD in the same call. AUDIT is opt-in: with no `specAudit` arg the stage announces itself OFF by declaration and the roster follows SPEC completion.',
   phases: [
-    { title: 'Spec', detail: 'author every missing spec, in the declared order, no code; then ONE agent commits the authored specs' },
+    { title: 'Spec', detail: 'author the missing spec of every DUE unit, one whose parents are built or being built, in the declared order, no code; then ONE agent commits the authored specs' },
     { title: 'Audit', detail: 'delegate to tier2-review.js as a spec-audit, passing `context` (the build README and run mandate), `specs` (the spec format and every sibling spec), `checklist` (a caller\'s, else the resolver\'s gotchas.py --for-paths output, merged with the spec commit\'s checklist items, its by-design block left out; that checklist reads its invariants at the pinned `base` when one is passed, else at the spec commit\'s parent, which is the block the audit-OFF hand-out carries) and `scratch`, plus `priorFindings` and a per-subject `prevBlob` on a fold re-invoke; record the round, after the disposal at zero blockers so the disposition field is what was promoted, and under a declared `disposal` after it at every exit so the row counts what the disposal did. Only when `specAudit` is declared: absent, the stage logs OFF by declaration and delegates nothing' },
     { title: 'Disposal', detail: 'dispose every confirmed and unverified finding over the whole spec set, by nature under `disposal: by-nature` and by severity under `promote-all` or with no `disposal`, join each finding to a unit and a rev under either declared value, then hand out the roster, withheld on a clean round until its spec-audit record exists' },
   ],
@@ -75,11 +75,13 @@ export const meta = {
 // are main-loop acts by construction: the scheduling store is in-memory and session-scoped, and
 // `--close` and `--landed` run after this returns.
 //
-// DISPATCH IS STRICTLY SEQUENTIAL, including within a shared `order` value. `TOOL-cBriefedPilot-21`
-// ratified `parallelism route: none`; the Workflow-sidechain route is that hunt's R2, which cleared
-// E1 and E2 and FAILED E3 and E4 — E4 being that two passes can commit without racing one index.
-// `TOOL-cBriefedPilot-28` is open and names those two experiments as never run. A shared order value
-// is therefore RECORDED and not acted on, which keeps the declaration for whoever re-opens it.
+// AT MOST TWO UNITS BUILD AT ONCE, AND THE `start:` LINE OF `--plan <slug> --paths` NAMES THEM
+// (TOOL-aCountedHours-39). It reads two declared facts, no shared declared file and no consumes-from
+// edge either way; a shared `order` value does not decide it. `TOOL-cBriefedPilot-21` ratified
+// `parallelism route: none` because two passes could not commit without racing one index. They no
+// longer do: each commits on a branch of its own, in a worktree of its own, and the main loop merges
+// them one at a time. This program still starts no builder: the caller makes one call for each unit,
+// told how by the hand-out's `dispatch.startGroup`, which attended mode, with no run-state file, lacks.
 //
 // ---------------------------------------------------------------------------------------------
 // TWO SHAPES HERE ARE FORCED RATHER THAN CHOSEN, and both come from one denial.
@@ -90,7 +92,7 @@ export const meta = {
 // stage order is structural either way, and a convergence loop's iteration count is data-dependent,
 // so it has no bounded receiver to name and the marker cannot reach it. The shapes it admitted were
 // a bounded
-// PARALLEL fan — which the ratified verdict above forbids — and a SINGLE call. Measured by running
+// PARALLEL fan — which the ratified verdict above forbade for passes that commit — and a SINGLE call. Measured by running
 // the hook's own predicate over two earlier drafts of this file; it denied every loop site, calling
 // a strictly sequential `await agent(...)` "a loop-built thunk array". The conflict is PARKED for
 // the owner rather than worked around, because restructuring a call into a helper the loop invokes
@@ -107,7 +109,7 @@ export const meta = {
 //      slices. That does not contradict the ratified `parallelism route:
 //      none` above: the verdict failed on E4, two passes COMMITTING without racing one index, and
 //      the spec writers author and never commit — one commit stage commits once after they return,
-//      or the caller does when it pinned `subjects` (TOOL-aGraftedHelix-15).
+//      or the caller does when it pinned `subjects` (TOOL-aGraftedHelix-15) or passed `commitSpecs: false`.
 //      Leaving this claim unscoped would have left the file's own header describing a shape it no
 //      longer has, which is the drift class this repository gates for.
 //
@@ -637,7 +639,7 @@ const PROMPTS = {
     "slots": []
   },
   "harness.unattended-build.spec-each": {
-    "text": "For each: if a conforming spec already carries that id, leave it alone and count it in alreadyPresent. Otherwise author it{template}, and give its status header the `order` verb this roster names. {criteria}AUTHOR ONLY — DO NOT COMMIT, and do not run the build-index generator. You are one of several writers running at once: one committer commits once after all of you return and regenerates the index once: this program's commit stage, or the caller when it pinned `subjects`.\nA writer that commits contends with its siblings on one git index, which is the experiment this repository has NOT run. Before you return, run `{driver} --check-specs {slug} {ids}` in {repo}. It prints each refusal `--dispatch` would make from your specs, in its own words; fix every one naming a unit of yours, and name any other in your summary. NAME every unit you could not spec, in `refused`, with the reason in your summary. Name every unit in `authored`, `alreadyPresent` and `refused` by its unit id, exactly as this roster spells it, never by a path.\n{template}\n{criteria}\n{driver}\n{slug}\n{ids}\n{repo}",
+    "text": "For each: if a conforming spec already carries that id, leave it alone and count it in alreadyPresent. Otherwise author it{template}, and give its status header the `order` verb this roster names. {criteria}AUTHOR ONLY — DO NOT COMMIT, and do not run the build-index generator. You are one of several writers running at once: one committer commits once after all of you return and regenerates the index once: this program's commit stage, or the caller when it pinned `subjects` or passed `commitSpecs: false`.\nA writer that commits contends with its siblings on one git index, which is the experiment this repository has NOT run. Before you return, run `{driver} --check-specs {slug} {ids}` in {repo}. It prints each refusal `--dispatch` would make from your specs, in its own words; fix every one naming a unit of yours, and name any other in your summary. NAME every unit you could not spec, in `refused`, with the reason in your summary. Name every unit in `authored`, `alreadyPresent` and `refused` by its unit id, exactly as this roster spells it, never by a path.\n{template}\n{criteria}\n{driver}\n{slug}\n{ids}\n{repo}",
     "slots": [
       "template",
       "criteria",
@@ -746,6 +748,15 @@ function renderHarnessPrompt(key, slots) {
 //   checklist: "<the checker's stdout>",            // optional: the spec audit's checklist, winning over
 //                                                   //   the resolver's `--for-paths` run; used only when
 //                                                   //   it carries a `- ` item, and announced otherwise
+//   commitSpecs: <bool>,                            // optional (TOOL-aLighterUnit-3): `false` leaves the
+//                                                   //   authored specs to the caller, whose records commit
+//                                                   //   carries them. Refused beside `specAudit`, which
+//                                                   //   reads them at HEAD. ABSENT = this program commits
+//   inFlight: [<unit id>],                          // optional (TOOL-aLighterUnit-2): the units being built,
+//                                                   //   which hold no later unit back. ABSENT = none
+//   deferred: [<unit id>],                          // optional (TOOL-aLighterUnit-4): the units whose status
+//                                                   //   `--plan` prints DEFERRED, left out of the parents a
+//                                                   //   unit takes from `order`. ABSENT = none
 //   roles: { <stage key>: "<agent type>" }          // optional (TOOL-aOrientedCast-4): the catalogue's
 //                                                   //   harness arguments. Keys: specWriter, committer,
 //                                                   //   disposal (spawned here as that type), builder
@@ -906,6 +917,7 @@ const TYPED = [
   ['specAudit', typeof a.specAudit === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.specAudit), 'a YYYY-MM-DD date string'],
   ['disposal', a.disposal === 'by-nature' || a.disposal === 'promote-all', 'one of by-nature, promote-all'],
   ['specTarget', ['blockers', 'highs', 'all'].indexOf(a.specTarget) !== -1, 'one of blockers, highs, all'],
+  ['commitSpecs', typeof a.commitSpecs === 'boolean', 'true or false'],
 ]
 for (const t of TYPED) {
   if (a[t[0]] !== undefined && !t[1]) {
@@ -936,6 +948,8 @@ const roundNo = a.round === undefined ? 1 : a.round
 const subjectRound = a.subjectRound === undefined ? roundNo : a.subjectRound
 const subject = slug + '-spec-set-r' + subjectRound
 const auditIds = a.auditIds === undefined ? [] : a.auditIds
+const inFlight = a.inFlight === undefined ? [] : a.inFlight // graded beside `deriveLaterUnits`
+const deferred = a.deferred === undefined ? [] : a.deferred // graded there too
 // TOOL-dFoldedAudit-3 S1 - THREE STATES, and absent is today's path byte for byte, because a run
 // preflighted before SPEC_FOLD_CUTOFF finishes under the old rule and a caller that predates this arg
 // composes none. That default fails loud the right way round: a post-cutoff run that forgets the arg
@@ -997,6 +1011,11 @@ if (specAudit && !/^[0-9a-f]{7,40}$/.test(base)) {
     JSON.stringify(a.base) + '). The audit reads its by-design block at that base, and read at none ' +
     'an invariant this build added stands as by design on its own audit. Pass the run-state file\'s ' +
     '`base` fact under a mandate, else the sha the build branched from.')
+}
+// TOOL-aLighterUnit-3 S3 - THE AUDIT READS EACH SPEC AT `HEAD`, so an audited build keeps this program's commit.
+if (specAudit && a.commitSpecs === false) {
+  throw new Error('unattended-build: `commitSpecs: false` is present beside `specAudit`. The audit reads each spec ' +
+    'at `HEAD`, so under a declared audit this program commits the specs itself. Drop `commitSpecs`.')
 }
 if (subjectRound > roundNo) {
   throw new Error(
@@ -1274,11 +1293,8 @@ if (attended && a.runStateExists === true) {
 }
 
 const DRIVER = 'bash tools/unattended/unattended.sh'
-// THE BUG-CLASS CHECKLIST TRAVELS IN `dispatch.args`. It used to be spelled inside the BUILD prompt
-// this unit deletes, and the child cannot carry it: a shipped kit file names nothing outside itself
-// by literal, so it lives in the parent, whose install paths are filled in when it is rendered.
-const CHECKLIST = 'python tools/memory-tree/gotchas.py --for-diff HEAD~1..HEAD'
-// TOOL-aNimbleMend-7 - THE PASS LEGS TRAVEL THE SAME WAY, always: the runner asks `pass.fast-legs`
+// TOOL-aNimbleMend-7 - THE PASS LEGS TRAVEL IN `dispatch.args`, always: a shipped kit file names nothing outside
+// itself by literal, so the child cannot spell them and the rendered parent does. The runner asks `pass.fast-legs`
 // itself, so no caller can switch it off by forgetting an arg. It carries NO base (TOOL-aNimbleMend-15):
 // a pass can make more than one commit, so the child appends the commit its builder started from.
 const PASS_LEGS = 'bash tools/run-gates/pass-legs.sh'
@@ -1317,19 +1333,88 @@ const auditBase = /^[0-9a-f]{7,40}$/.test(base) ? base : ''
 // TOOL-aGraftedHelix-35 S3 - THE SPEC COMMIT'S CHECKLIST, ONE constant read by the commit stage's step 6,
 // the union's label and the `checklist from` line. With `auditBase` set it is the resolver's verb pinned
 // at that base over the paths the spec commit wrote, so an invariant an earlier pass of this build added
-// is an item, never by design; with none it is `CHECKLIST`, whose block is read at the spec commit's
+// is an item, never by design; with none it is the spec commit's own `--for-diff` (TOOL-dFurnishedOrders-4 F1),
+// a review of what the writers committed and no pass's checklist, whose block is read at that commit's
 // parent, inside the build, and the audit-OFF route warns where `specCommit` is stored. `--no-renames`
 // lists a renamed path's source too. The command substitution splits on whitespace, so a path carrying
 // a space is split, which the commit block's own `for f in $changed` loop already assumes away.
 const SPEC_COMMIT_CHECKLIST = auditBase
   ? AUDIT_CHECKLIST + ' --base ' + auditBase + ' $(git diff --no-renames --name-only HEAD~1..HEAD)'
-  : CHECKLIST
-const ordered = units.slice().sort(function (x, y) {
+  : 'python tools/memory-tree/gotchas.py --for-diff HEAD~1..HEAD'
+const allUnits = units.slice().sort(function (x, y) {
   const ox = Number.isInteger(x.order) ? x.order : 1e9
   const oy = Number.isInteger(y.order) ? y.order : 1e9
   if (ox !== oy) return ox - oy
   return String(x.id) < String(y.id) ? -1 : 1
 })
+// TOOL-aLighterUnit-2 - A SPEC IS WRITTEN WHEN ITS UNIT IS DUE, so it never rests on code that changes under
+// it. A unit is started when its `planState` opens with DONE or its id stands in `inFlight`; a unit with a
+// spec, or a started one, is never held; any other is due once each of its parents is started. Its parents
+// are its own `parents` list, an empty one included, else every unit of a lower integer `order`, else none.
+// TOOL-aLighterUnit-4 - `setAside`, the caller's `deferred`, is left out of the parents taken from `order`, as the
+// driver's order gate skips a deferred sibling. A `parents` list naming one still holds its unit back.
+// One `{ id, order, waitsFor }` per held unit, `waitsFor` naming the parents not started yet.
+// WHAT IT CANNOT SEE: a caller that leaves `inFlight` or `deferred` out holds a unit longer than needed, never too short.
+function deriveLaterUnits(list, started, setAside) {
+  const checkWaiting = function (id) { return started.indexOf(id) === -1 }
+  return list
+    .filter(function (u) { return !u.specPath && checkWaiting(u.id) })
+    .map(function (u) {
+      const parents = u.parents !== undefined ? u.parents : list
+        .filter(function (p) { return Number.isInteger(p.order) && Number.isInteger(u.order) && p.order < u.order })
+        .map(function (p) { return p.id })
+        .filter(function (id) { return setAside.indexOf(id) === -1 })
+      return { id: u.id, order: u.order, waitsFor: parents.filter(checkWaiting) }
+    })
+    .filter(function (l) { return l.waitsFor.length })
+}
+// The three arguments, refused by name before any agent: a list of ids, and of ids this roster holds.
+for (const [what, ids] of [['`inFlight`', inFlight], ['`deferred`', deferred]].concat(allUnits
+  .filter(function (u) { return u.parents !== undefined })
+  .map(function (u) { return ['the `parents` of ' + u.id, u.parents] }))) {
+  if (!Array.isArray(ids) || !ids.every(function (id) { return typeof id === 'string' && /^\S+$/.test(id) })) {
+    throw new Error('unattended-build: ' + what + ' must be an array of unit ids, got ' + JSON.stringify(ids) + '.')
+  }
+  const strays = ids.filter(function (id) { return !allUnits.some(function (u) { return u.id === id }) })
+  if (strays.length) {
+    throw new Error('unattended-build: ' + what + ' names ' + strays.join(', ') + ', which `units` does not carry. ' +
+      'Re-read `--plan <slug> --paths` and pass every unit.')
+  }
+}
+const laterUnits = deriveLaterUnits(allUnits, inFlight.concat(allUnits
+  .filter(function (u) { return typeof u.planState === 'string' && checkPlanDone(u.planState) })
+  .map(function (u) { return u.id })), deferred)
+const laterIds = laterUnits.map(function (l) { return l.id })
+const laterText = laterUnits.map(function (l) { return l.id + ' waits for ' + l.waitsFor.join(', ') }).join('; ')
+// A CYCLE OF PARENTS NEVER BECOMES DUE. Units are dropped until every one left waits on another one left; a
+// roster on which no unit is due always leaves some, since only a cycle can produce it.
+let stuck = laterUnits
+for (let size = -1; size !== stuck.length;) {
+  size = stuck.length
+  const left = stuck.map(function (l) { return l.id })
+  stuck = stuck.filter(function (l) { return l.waitsFor.some(function (id) { return left.indexOf(id) !== -1 }) })
+}
+if (stuck.length) {
+  throw new Error('unattended-build: ' + stuck.map(function (l) { return l.id }).join(', ') + ' can never be due, ' +
+    'because their parents form a cycle (' + laterText + '). Correct the `parents` of those units.')
+}
+const heldAudit = auditIds.filter(function (id) { return laterIds.indexOf(id) !== -1 })
+if (heldAudit.length) {
+  throw new Error('unattended-build: `auditIds` names ' + heldAudit.join(', ') + ', held back with no spec to audit (' +
+    laterText + '). Pass it once its spec is written.')
+}
+if (laterUnits.length) log('later: ' + laterUnits.length + ' unit(s) held back with no spec yet — ' + laterText)
+// EVERY STAGE BELOW READS `ordered`, the roster without the held units. The check of a disposal's placement
+// alone reads `allUnits`, because a repair must not be placed on a held unit's order.
+const ordered = allUnits.filter(function (u) { return laterIds.indexOf(u.id) === -1 })
+// An audited build's call owes a round of its own: `round` 1 again would re-audit a subject already ended, over
+// every unit of the roster.
+const laterAction = !laterUnits.length ? '' :
+  ' Then, each time a unit is dispatched or becomes terminal and nothing is being built in the run\'s own tree, read `' +
+  DRIVER + ' --plan ' + slug + ' --paths` again and call this harness fresh with `inFlight` and `deferred`, so the ' +
+  'units of `later` that are due get their specs.' + (!specAudit ? '' :
+    ' That call passes as `round` the next round no call of this build has used, as `auditIds` the units of ' +
+    '`later` that are due and get their specs in it, and no `subjectRound` and no `subjects`.')
 // A TOP-LEVEL FUNCTION, and not only for tidiness: the codebase map's `kit-js` layer RAISES on a JS
 // file yielding no top-level definition rather than indexing less of it, which is how that layer
 // once went 30-to-3 unseen. Named with `render` from the declared lexicon table; `produce` and
@@ -1705,13 +1790,14 @@ const GROUND = renderHarnessPrompt('harness.unattended-build.ground', {
 // intersect. (2) No writer reads another's output and no spec is a contract input to a sibling.
 // (3) No writer touches a shared mutable record — which needs BOTH the generator prohibition in
 // each prompt AND the rule that writers AUTHOR and never COMMIT, since every writer is told to
-// read BUILD-METHOD whole and M6 orders a commit at the end of every pass. N writers committing
+// read BUILD-METHOD whole and M6 puts the specs in a commit. N writers committing
 // would contend on one git index, which is the recorded experiment E4 that
 // `TOOL-cBriefedPilot-21` ratified `parallelism route: none` on and `TOOL-cBriefedPilot-28`
 // records as never actually run. Authoring-only keeps this stage clear of that verdict instead of
 // contradicting it unremarked: the ONE commit is the commit stage's below, after the fan has
-// returned, when no writer is left to contend with it (TOOL-aGraftedHelix-15). PER-UNIT DISPATCH IS STRICTLY SEQUENTIAL and is the caller's, made
-// one main-loop `Workflow` call at a time off the roster this program returns.
+// returned, when no writer is left to contend with it (TOOL-aGraftedHelix-15). PER-UNIT DISPATCH is the caller's, one
+// main-loop `Workflow` call for each unit of the roster this program returns, at most two at once and
+// each of two in a worktree of its own, as the `start:` line names them.
 //
 // SLICES COME FROM THE CALLER, grouped by the declared `order` verb — this runtime has no
 // filesystem and cannot derive a grouping. The caller's slice count bounds NOTHING, so the slices
@@ -1918,6 +2004,9 @@ if (!authoredIds.length) {
   log('spec stage: no commit — the writers authored no unit of this roster')
 } else if (Array.isArray(a.subjects)) {
   log('spec stage: no commit — the caller pinned `subjects`, so ' + authoredIds.join(', ') + ' is left to the caller to commit')
+} else if (a.commitSpecs === false) {
+  // TOOL-aLighterUnit-3 S3 - the specs ride the caller's records commit, which `nextAction` orders below.
+  log('spec stage: no commit — the caller passed `commitSpecs: false`, so ' + authoredIds.join(', ') + ' is left to the caller to commit')
 } else {
   // TOOL-aGraftedHelix-16 — THE GIT SEQUENCE IS ONE FENCED BLOCK, and the prose around it names each
   // line's PURPOSE without spelling a command of it a second time: the block is the one copy an agent
@@ -2015,7 +2104,7 @@ if (!authoredIds.length) {
   log('spec stage: committed ' + committedSpecs.length + ' spec(s) at ' + sc.sha)
   // TOOL-aGraftedHelix-35 S4 - the audit-OFF hand-out carries this checklist whole, so an unpinned one is
   // said out loud; on the audit route the union leaves its block out and the resolver warns instead.
-  if (!specAudit && SPEC_COMMIT_CHECKLIST === CHECKLIST) {
+  if (!specAudit && !auditBase) {
     log('WARNING: the spec commit\'s checklist reads invariants at its parent — no pinned `base` was passed, ' +
       'so an invariant this build added in an earlier pass can stand as by design in `specCommit.checklist`')
   }
@@ -2324,16 +2413,15 @@ for (const u of ordered) {
   if (typeof u.specPath === 'string' && u.specPath && subjectPaths.indexOf(u.specPath) === -1 &&
       auditSpecs.indexOf(u.specPath) === -1) auditSpecs.push(u.specPath)
 }
-// TOOL-aGraftedHelix-15 S10 — THE SPEC COMMIT'S CHECKLIST REACHES THE AUDIT. BUILD-METHOD M6 owes the
-// checklist over every pass's commit, acted on before the next pass, and the next pass here is this
-// audit. Merged after the caller's or the resolver's, never appended (`renderChecklistUnion` says why),
+// TOOL-aGraftedHelix-15 S10 — THE SPEC COMMIT'S CHECKLIST REACHES THE AUDIT, the review that reads what the
+// writers committed. Merged after the caller's or the resolver's, never appended (`renderChecklistUnion` says why),
 // and held to the same `- ` item rule: a union with no item is not passed, and the absence says so.
 // TOOL-aGraftedHelix-35 - its ITEMS join the audit and its by-design block is left out, so the audit's
 // block is the first input's alone; the `checklist from` line says so and names where it was read.
 // Off the audit route the hand-out carries it instead, as `specCommit`, block and all.
 if (specAudit && specCommit && specCommit.checklist) {
   const commitFrom = 'the spec commit ' + specCommit.sha.slice(0, 12) +
-    (SPEC_COMMIT_CHECKLIST === CHECKLIST ? '\'s --for-diff' : '\'s --for-paths at base ' + auditBase.slice(0, 12)) +
+    (auditBase ? '\'s --for-paths at base ' + auditBase.slice(0, 12) : '\'s --for-diff') +
     ' (its by-design block left out)'
   const merged = renderChecklistUnion(checklist || '',
     'the spec commit ' + specCommit.sha + ' — ' + SPEC_COMMIT_CHECKLIST, specCommit.checklist)
@@ -2756,6 +2844,28 @@ const audit = { ran: specAudit, verdict: verdict, blockers: au.blockers, highs: 
 // hand-out, and each of them first passes M4's disposal, which is the DISPOSAL STAGE below rather
 // than a claim asserted here and runs on the confirmed count rather than on the verdict. An earlier
 // revision of this comment claimed the promotion happened and no line of the program did it.
+//
+// THE SKIP HAS TO REACH EVERY ROSTER, SO IT IS DERIVED HERE, AHEAD OF BOTH HAND-OUTS (TOOL-aLighterUnit-2 S3):
+// the one a `CONVERGING` round gives under `reviewPolicy.blocks` `no`, and the terminal one. `skippedDone`
+// was once computed, logged as SKIPPING and returned in `skippedTerminal` while the agent was handed the
+// UNFILTERED roster. A handed-out roster maps `buildUnits` and never `ordered`, or that defect returns one
+// layer over, in a per-unit dispatch loop. The skip runs in EITHER mode, because calling again is routine
+// once units are held in `later`. The full prose roster stays with the subject resolver, which wants every spec.
+//
+// THE ENTRY-TIME VALUE IS STALE BY CONSTRUCTION for the units stage 1 authors: a fresh build
+// reports MISSING for every one of them. So a unit this invocation SPECCED is treated as READY
+// whatever it reported at entry — otherwise the stage refuses the build it just specced.
+// `authored` ALONE, and the distinction is the whole point of the exemption. Only the units THIS
+// invocation wrote have a stale entry-time state; a unit the stage reported as `alreadyPresent` is
+// one it did NOT touch, so its entry-time grade is current and exempting it would bypass the
+// THIN/FORKED refusal on an agent's say-so. The list holds unit ids: the merge resolved a path-named
+// entry to its unit (TOOL-aGraftedHelix-33 S3), so a path entry is exempted like an id.
+const speccedNow = Array.isArray(specced.authored) ? specced.authored : []
+const skippedDone = ordered
+  .filter(function (u) { return speccedNow.indexOf(u.id) === -1 && typeof u.planState === 'string' && checkPlanDone(u.planState) })
+  .map(function (u) { return u.id })
+const buildUnits = ordered.filter(function (u) { return skippedDone.indexOf(u.id) === -1 })
+if (skippedDone.length) log(mode + ' mode: SKIPPING ' + skippedDone.length + ' terminal unit(s) — ' + skippedDone.join(', '))
 if (verdict === 'CONVERGING') {
   // TOOL-dDeclaredLoop-20 S7 - UNDER `reviewPolicy.blocks` `no` THE ROSTER RIDES THIS RETURN, the one the terminal
   // hand-out renders over the units the spec stage committed, and the review runs alongside; the fold is still ordered.
@@ -2789,7 +2899,8 @@ if (verdict === 'CONVERGING') {
     blockers: au.blockers,
     unverified: au.unverified,
     lastReport: lastReport,
-    skippedTerminal: [],
+    skippedTerminal: alongside ? skippedDone : [],
+    later: laterUnits,
     // THE SUBJECT KEY TRAVELS BACK, so the fold re-invoke lands on the SAME driver subject and the
     // sequence keeps its predecessor to shrink against; `auditIds` rides with it for the same reason.
     subjectRound: subjectRound,
@@ -2801,7 +2912,7 @@ if (verdict === 'CONVERGING') {
     // empty roster is the refusal — a caller reading `roster.length` read a property of `undefined`
     // and threw. `built` and `unbuilt` left with the stage that produced them.
     roster: alongside
-      ? ordered.map(function (u) { return { id: u.id, order: u.order, specPath: u.specPath || '', briefPath: u.briefPath || '' } })
+      ? buildUnits.map(function (u) { return { id: u.id, order: u.order, specPath: u.specPath || '', briefPath: u.briefPath || '' } })
       : [],
     nextAction:
       'FOLD the confirmed findings in ' + lastReport + ' as rev-N bumps with their section 9 lines, ' +
@@ -2814,7 +2925,7 @@ if (verdict === 'CONVERGING') {
       // TOOL-dDeclaredLoop-20 S8 - the fold is the item `item.review.fold`, and a spec subject takes `no-fall`, so
       // its loop ends at its target or its bound and its terminal states are these two.
       ' The fold is `item.review.fold`; this spec subject ends at its target or its bound, BOUNDED or CEILING.' +
-      (alongside ? ' The review runs alongside: dispatch the roster below while the fold and its rounds go on.' : ''),
+      (alongside ? ' The review runs alongside: dispatch the roster below while the fold and its rounds go on.' + laterAction : ''),
     note: (alongside ? 'CONVERGING ALONGSIDE — the review loop has not ended, and under reviewPolicy.blocks no the roster is handed out'
       : 'HELD AT AUDIT — the review loop has not ended, so no unit was built') +
       (attended ? ' · ATTENDED, so no driver-side check ran' : ''),
@@ -3260,7 +3371,7 @@ if (!specAudit) {
   // `auditIds` stray this file refuses at entry, arriving one stage later.
   const orderById = {}
   let maxOrder = null
-  ordered.forEach(function (u) {
+  allUnits.forEach(function (u) { // the held units too: a repair never lands on an order one of them holds
     if (!Number.isInteger(u.order)) return
     orderById[u.id] = u.order
     if (maxOrder === null || u.order > maxOrder) maxOrder = u.order
@@ -3277,7 +3388,7 @@ if (!specAudit) {
     // worse than the defect this closes. A roster with no integer order anywhere has no end to be
     // past, so there is nothing to compare and the entry stands.
     if (p.repairs === 'none') return maxOrder !== null && p.order <= maxOrder
-    if (!ordered.some(function (u) { return u.id === p.repairs })) return true
+    if (!allUnits.some(function (u) { return u.id === p.repairs })) return true
     if (!Object.prototype.hasOwnProperty.call(orderById, p.repairs)) return false
     return p.order !== orderById[p.repairs] + 1
   }).map(function (p) {
@@ -3430,8 +3541,11 @@ if (!specAudit) {
                 renderChainStep(renderChainRecord(subject, auditedIds, [], []) +
                   ' --finding <id>/<severity>/<nature>/<spec>[,<spec>]/<unit>/<rev>') +
                 'One `--finding` per finding you disposed, and one `--sibling <unit>@rev-<n>` per sibling edit. ' +
-                renderChainRoute('dispatch every unit `' + DRIVER + ' --plan ' + slug + ' --paths` lists as READY, ' +
-                  'one main-loop Workflow call each')
+                // This return carries no `dispatch`, so the start rule stands whole. An attended run has no `start:` line.
+                renderChainRoute(attended
+                  ? 'dispatch every unit `' + DRIVER + ' --plan ' + slug + ' --paths` lists as READY, one main-loop Workflow call each'
+                  : 'before each start, run `' + DRIVER + ' --plan ' + slug + ' --paths` and start only the units its ' +
+                    '`start:` line names, at most two in flight, one main-loop Workflow call each')
               : ' — and dispatch from `' + DRIVER + ' --plan ' + slug + ' --paths`, the resume route.')
           : ''),
     }
@@ -3499,19 +3613,11 @@ function renderChainAction(stopClause) {
 // for a terminal unit whose underlying grade is not READY, so the live vocabulary includes
 // `DONE (THIN)` and `DONE (FORKED)`. A five-token allow-list halts on the first such unit.
 //
-// AND THE ENTRY-TIME VALUE IS STALE BY CONSTRUCTION for the units stage 1 authors: a fresh build
-// reports MISSING for every one of them. So a unit this invocation SPECCED is treated as READY
-// whatever it reported at entry — otherwise the stage refuses the build it just specced.
-// `authored` ALONE, and the distinction is the whole point of the exemption. Only the units THIS
-// invocation wrote have a stale entry-time state; a unit the stage reported as `alreadyPresent` is
-// one it did NOT touch, so its entry-time grade is current and exempting it would bypass the
-// THIN/FORKED refusal on an agent's say-so. The list holds unit ids: the merge resolved a path-named
-// entry to its unit (TOOL-aGraftedHelix-33 S3), so a path entry is exempted like an id.
-const speccedNow =Array.isArray(specced.authored) ? specced.authored : []
+// The terminal units are already out: `buildUnits`, above the gate, dropped them in either mode, and
+// `speccedNow` there says why a unit this invocation authored is exempt.
 let planRefusal = ''
-const skippedDone = []
 if (attended) {
-  for (const u of ordered) {
+  for (const u of buildUnits) {
     if (speccedNow.indexOf(u.id) !== -1) continue
     const st = u.planState
     if (typeof st !== 'string' || !st) {
@@ -3522,7 +3628,6 @@ if (attended) {
         'value nobody supplied.'
       break
     }
-    if (checkPlanDone(st)) { skippedDone.push(u.id); continue }
     if (st === 'READY') continue
     if (st === 'MISSING' || st === 'THIN' || st === 'FORKED') {
       planRefusal =
@@ -3538,7 +3643,6 @@ if (attended) {
     break
   }
   if (planRefusal) throw new Error(planRefusal)
-  if (skippedDone.length) log('attended mode: SKIPPING ' + skippedDone.length + ' terminal unit(s) — ' + skippedDone.join(', '))
 }
 // `driverSteps` IS RE-HOMED IN THE CHILD, both branches. This comment used to say its ATTENDED
 // branch — write down the paths you will touch, because the recording verbs are unavailable with no
@@ -3546,22 +3650,18 @@ if (attended) {
 // handed the UNATTENDED branch in both modes, so an attended run was ordered to call two verbs that
 // `fail 49` without a run-state file, under a prompt saying a refusal is binding. What this file owes
 // the child is the MODE, which now travels in `dispatch.args` below; the two texts are the child's.
-//
-// THE SKIP HAS TO REACH THE ROSTER. `skippedDone` was computed, logged as SKIPPING and returned in
-// `skippedTerminal`, and then the BUILD agent was handed the UNFILTERED roster — so an attended run
-// told its operator it had skipped the terminal units and told its agent to build them. The handed-
-// out roster maps THIS array and never `ordered`, or the same defect returns one layer over, in a
-// per-unit dispatch loop. The full prose roster stays with the subject resolver, which legitimately
-// wants every spec.
-const buildUnits = ordered.filter(function (u) { return skippedDone.indexOf(u.id) === -1 })
-if (attended && !buildUnits.length) {
-  log('attended mode: every unit is already terminal — nothing to build')
+// TOOL-aLighterUnit-2 S3 - EITHER MODE TAKES THE RETURN FOR NOTHING TO BUILD, but never over an act an
+// unattended run still owes: the audit of a promoted spec, or the record a clean round left unwritten. The
+// hand-out below orders both, over an empty roster. `later` is empty here, since a unit held while every
+// other one is terminal waits on a held one, which the entry refused as a cycle.
+if (!buildUnits.length && (attended || !(promotedIds.length || cleanRound))) {
+  log(mode + ' mode: every unit is already terminal — nothing to build')
   return {
     identity: identity,
     slug: slug, mode: mode, base: base, round: roundNo, units: ordered.length,
     specced: speccedCount, specRefused: specRefused, verdict: verdict, audit: audit, blockers: au.blockers,
     unverified: au.unverified,
-    lastReport: lastReport, skippedTerminal: skippedDone, roster: [],
+    lastReport: lastReport, skippedTerminal: skippedDone, later: laterUnits, roster: [],
     // POST-DISPOSAL, so `stood` is in scope and the key belongs here for the same reason it belongs
     // on the DEGRADED return: every non-throwing exit past the stage says what stood, out loud —
     // and what it promoted and folded, as stated zeros rather than missing keys.
@@ -3583,7 +3683,7 @@ if (attended && !buildUnits.length) {
       (specRefused.length
         ? 'DEGRADED — ' + specRefused.length + ' spec(s) refused. '
         : '') +
-      'complete for ATTENDED mode — every unit was already terminal, so the roster is empty by ' +
+      'complete for ' + mode.toUpperCase() + ' mode — every unit was already terminal, so the roster is empty by ' +
       'FILTERING rather than by this program finding nothing',
   }
 }
@@ -3591,9 +3691,9 @@ if (attended && !buildUnits.length) {
 // pipeline computes how badly its own run degraded and then fails to say so where it matters. Every
 // count below is carried OUT of this harness rather than left in a log nobody reads.
 //
-// `units` COUNTS `ordered` AND `roster` MAPS `buildUnits`, on purpose. The first is the SET SIZE and
-// the second is the WORK LIST, and they differ exactly when attended mode has some-but-not-all
-// terminal units.
+// `units` COUNTS `ordered` AND `roster` MAPS `buildUnits`, on purpose. The first is the SET SIZE, the
+// units of `later` left out, and the second is the WORK LIST; they differ exactly when some but not all
+// units are terminal.
 //
 // THE COMMIT STAGE FILLS `specPath` for every unit the SPEC stage authored (TOOL-aGraftedHelix-15 S2),
 // so it stays empty only on a call whose commit stage did not run — caller `subjects`, or nothing
@@ -3601,6 +3701,9 @@ if (attended && !buildUnits.length) {
 // resolves those. A run that dispatches straight off this array hands such a child an empty spec path.
 // `specCommit` rides the audit-OFF hand-out only: on the audit route the spec commit's checklist items
 // went to the audit, which is the pass M6 says acts on them, and its by-design block was left out.
+// `nextAction` dispatches the roster below, and `dispatch.startGroup` rules its order and number (closing review M7).
+// Attended mode carries no such key, so its sentence names none.
+const startOrder = attended ? '' : ' in the order and number `dispatch.startGroup` says'
 const handOut = {
   identity: identity,
   slug: slug,
@@ -3616,6 +3719,7 @@ const handOut = {
   unverified: au.unverified,
   lastReport: lastReport,
   skippedTerminal: skippedDone,
+  later: laterUnits,
   // WHAT STOOD, and it is REQUIRED rather than conditional. The guard above means this is always
   // empty by the time the hand-out is reached — that is the point: an empty list said out loud is a
   // different fact from a missing key, which is indistinguishable from a disposal stage that never
@@ -3636,16 +3740,21 @@ const handOut = {
   siblingEdits: siblingEdits,
   ...(chainRecord ? { chainRecord: chainRecord } : {}),
   nextAction: chainRecord
-    ? renderChainAction('dispatch the roster below, one main-loop Workflow call per unit')
+    ? renderChainAction('dispatch the roster below' + startOrder + ', one main-loop Workflow call per unit')
     : promotedIds.length
     ? 'AUDIT the promoted specs before any of them is dispatched: re-invoke this harness with round: ' +
       (roundNo + 1) + ', auditIds: ' + JSON.stringify(promotedIds) + ' and no subjectRound and no ' +
       '`subjects`, so they take a fresh subject and the resolver scopes to them; dispatch the roster ' +
-      'below for every unit that is not one of them.'
+      'below' + (startOrder && startOrder + ',') + ' for every unit that is not one of them.'
     : (!specAudit && specCommit && specCommit.checklist
         ? 'ACT on `specCommit.checklist`, the bug-class checklist over the spec commit ' + specCommit.sha +
           ', before the first --dispatch; then '
-        : '') + 'dispatch the roster below, one main-loop Workflow call per unit',
+        // TOOL-aLighterUnit-3 S3 - legal with the audit off alone, so no route above can owe it.
+        : a.commitSpecs === false && authoredIds.length
+        ? 'Stage the authored specs, run the bug-class checklist over them, and commit them with the records ' +
+          'commit that dispatches the first of their units; read their paths with `dispatch.resolvePathsWith` ' +
+          'once they are staged. Then '
+        : '') + 'dispatch the roster below' + startOrder + ', one main-loop Workflow call per unit',
   roster: buildUnits.map(function (u) {
     return { id: u.id, order: u.order, specPath: u.specPath || '', briefPath: u.briefPath || '' }
   }),
@@ -3670,7 +3779,7 @@ const handOut = {
     // TOOL-dWellOiledMachine-969 - `ground` ends on a line break, where it ended on a space: GROUND now closes on its
     // value lines (spec 968 R3), so the child's next sentence opens a line of its own rather than joining the last.
     args: {
-      repo: repo, slug: slug, scratch: scratch, mode: mode, driver: DRIVER, ground: GROUND + '\n', checklist: CHECKLIST,
+      repo: repo, slug: slug, scratch: scratch, mode: mode, driver: DRIVER, ground: GROUND + '\n',
       passLegs: PASS_LEGS,
       ...(roles.builder ? { roles: { builder: roles.builder } } : {}),
       // TOOL-aOrientedCast-10 S7 - `efforts.builder` travels the same way, and alone.
@@ -3687,8 +3796,30 @@ const handOut = {
     ...(mode === 'unattended' ? {
       declare: "Before each unit's Workflow call, run `" + DRIVER + ' --dispatch ' + slug +
         ' --pass <unitId> --writes <path>` with one --writes per backticked path under that unit ' +
-        "spec's `### Files touched (estimate)`, in the foreground with the tool's timeout at 600000 ms. " +
+        "spec's `### Files touched (estimate)` and per suite its `New arm:` lines name, the build's own " +
+        "README left out even where the spec names it, in the foreground with the tool's timeout at 600000 ms. " +
         'A refusal is binding: make no Workflow call for that unit, and act on what the refusal names.',
+      // TOOL-aCountedHours-39 S3 - WHICH UNITS START, read from the driver before each start. It stands in
+      // unattended mode alone, as `declare` does: the line needs a run-state file, and so does the merge back.
+      startGroup: 'Before each start, run `' + DRIVER + ' --plan ' + slug + ' --paths` and start every unit its ' +
+        '`start:` line names, at most two in flight. Where it names two, or names one while another is in flight, ' +
+        'build each in a worktree of its own: `declare` and `--brief` for each, one records commit ending ' +
+        "`Pass: none`, then one Workflow call per unit carrying that commit as `passBase` and the paths declared " +
+        'for it, space-separated, as `writes`. A unit named alone with none in flight may be built in the run\'s own tree instead, ' +
+        "and then nothing starts beside it. A pass does not declare the build's own README. A unit that consumes " +
+        'from a unit still under check, or shares a declared file with it, waits for that verdict, which the line ' +
+        'cannot see. When a call returns, bring its worktree back with `bash tools/unattended/pass-tree.sh --merge`, or take ' +
+        'it away with `--remove`, start its pass legs, and read the line again. `start: none` with none in ' +
+        'flight means `next:` says what is owed. In flight means dispatched with no pass commit on the run\'s branch yet, so ' +
+        'wait only for a unit with a running call in this session. For any other unit in flight, look at its pass ' +
+        'branch first: where it holds a commit, bring it back with `--merge`, then start its pass legs in the background with `' +
+        PASS_LEGS + ' --base <its fork point> --at <that commit>`, since no return carries them; where it holds none, take ' +
+        'it away with `--remove`; where there is no branch, because the pass was built in the run\'s own tree or never ' +
+        'started, read that tree and settle what it left. Once it is taken away or settled, then dispatch the unit again or ' +
+        'defer it with `--rescope --act defer`. For every pass commit already on the run\'s branch, one built in the run\'s ' +
+        'own tree included, where this session cannot show a verdict, because its check was never started or left none, start its ' +
+        'pass legs with `' + PASS_LEGS + ' --base <the commit the pass started from> --at <the pass commit>`, before any unit ' +
+        'that consumes from it or shares a declared file with it.',
     } : {}),
     // TOOL-dBoundRoles-13 S6 - THE CUT IS THE UNIT'S ACT LAUNCH: run immediately before each call, after
     // `declare`'s --dispatch where it applies, so the brief and the spec are handed as they stand then.
@@ -3697,6 +3828,14 @@ const handOut = {
         ' run `python tools/roles/handoff.py facts --build ' + slug + ' --unit <unitId> --input prompt=<briefPath> ' +
         '--input spec=<specPath>` in the foreground and pass the one JSON list it prints as that call\'s `facts`. ' +
         'A refusal is binding: make no Workflow call for that unit, and act on what the refusal names.',
+    } : {}),
+    // TOOL-dFurnishedOrders-19 S8 - THE ROWS FIELDS OF THE CHILD'S SCHEMA, cut by the kit that renders them: the
+    // child reads no file, and a call without `returnRows` holds the return to no upstream row.
+    ...(roles.builder ? {
+      cutRows: "Beside `cutFacts`, run `python tools/roles/handoff.py return-schema --role " + roles.builder +
+        ' --part rows` in the foreground, with `--upstream <rows file>` where the unit is handed upstream rows, and ' +
+        'pass the one JSON object it prints as that call\'s `returnRows`. A refusal is binding: make no Workflow ' +
+        'call for that unit, and act on what the refusal names.',
     } : {}),
     // TOOL-dFreeFlow-2 S4 - THE KEY IS READ ONCE, BY THE MAIN LOOP: a workflow script reads no file, and the
     // child refuses a typed call without `divergence`, so the read travels as an instruction beside `cutFacts`.
@@ -3767,8 +3906,7 @@ if (cleanRound && !attended) {
     const s = subjects.find(function (x) { return x.path === u.specPath })
     return id + '@rev-' + s.rev
   }).join(' ')
-  const cleanDispatch = 'dispatch every unit `' + DRIVER + ' --plan ' + slug + ' --paths` lists as READY, ' +
-    'one main-loop Workflow call each, with `dispatch` below'
+  const cleanDispatch = 'start the units as `dispatch.startGroup` says, one main-loop Workflow call each, with `dispatch` below'
   handOut.roster = []
   handOut.nextAction =
     'WRITE the spec-audit record this clean round left unwritten, BEFORE any unit is dispatched: the ' +
@@ -3799,4 +3937,6 @@ if (cleanRound && !attended) {
 } else {
   log('hand-out: ' + buildUnits.length + ' unit(s) to dispatch, one main-loop Workflow call each')
 }
+// TOOL-aLighterUnit-2 S2 - whichever action was composed above, it ends on when to call again.
+if (laterAction) handOut.nextAction = handOut.nextAction.replace(/\.?$/, '.') + laterAction
 return handOut

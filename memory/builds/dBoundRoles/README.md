@@ -181,7 +181,7 @@ ids TOOL-dBoundRoles-114 TOOL-dBoundRoles-115 TOOL-dBoundRoles-116
 | [TOOL-dBoundRoles-111 — the reading roles scoped by a roles-kit orientation unit](spec/2026-11-30-spec-TOOL-dBoundRoles-111.md) | 51 | 1 | CLOSED | rev-1 | 2026-12-01 |
 <!-- /gen:build-units -->
 
-Records: 710 bound to this build, across 4 record folder(s).
+Records: 709 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -294,7 +294,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-11-30-prompt-TOOL-dBoundRoles-111-spec-brief.md`, `2026-11-30-prompt-TOOL-dBoundRoles-111-4-builder.md` and 220 more under prompts/ |
+| briefs | `2026-11-30-prompt-TOOL-dBoundRoles-111-spec-brief.md`, `2026-11-30-prompt-TOOL-dBoundRoles-111-4-builder.md` and 219 more under prompts/ |
 | reviews | `2026-11-29-review-TOOL-dBoundRoles-96-reconcile2-diff-review-round1.md` (CLEAN WITH FIXES), `2026-11-25-review-TOOL-dBoundRoles-95-security-diff-review-round1.md` and 10 more under reviews/ |
 | deviation | `2026-11-25-build-TOOL-dBoundRoles-96-deviation-961.md`, `2026-11-25-build-TOOL-dBoundRoles-95-deviation-951.md` and 176 more under build/ |
 | override | `2026-12-01-build-TOOL-dBoundRoles-111-override-6.md`, `2026-11-30-build-TOOL-dBoundRoles-96-override-4.md` and 4 more under build/ |
@@ -304,6 +304,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | widen | `2026-12-01-build-TOOL-dBoundRoles-111-widen-59.md`, `2026-11-30-build-TOOL-dBoundRoles-96-widen-58.md` and 58 more under build/ |
 | research | `2026-10-26-build-TOOL-dBoundRoles-65-round7-fix-return.md`, `2026-10-26-build-TOOL-dBoundRoles-64-round6-fix-return.md` and 14 more under build/ |
 | logs | `2026-11-29-build-TOOL-dBoundRoles-96-3-main-loop-state.md`, `2026-11-29-build-TOOL-dBoundRoles-1-runlog-062906ff.md` and 111 more under build/ |
-| open asks | `BACKLOG.md`, 17 open |
+| open asks | `BACKLOG.md`, 16 open |
 | card ref | `refs/gov/builds/dBoundRoles/card` |
 <!-- /gen:build-routes -->

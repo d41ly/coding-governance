@@ -18,9 +18,12 @@ carrier of its charter, so the policy key `instructions.task-charter` keeps it o
 block holds `roles_lib.render_role`'s output, which closes the role with its
 `## Never`, `## Ceiling` and `## Return` sections, the gate legs the merged grant gives it, its
 `gates` field else the house file's `[gates]` row (TOOL-dBoundRoles-21 S6), handed in
-(TOOL-dBoundRoles-2 S6), and, under `## Charter`,
+(TOOL-dBoundRoles-2 S6), and its `## Trust` block under the policy keys `roles.trust` and
+`roles.verifier-context`, read once per render (TOOL-dFurnishedOrders-5), and, under `## Charter`,
 `roles_lib.render_charter_blocks` for the role: the practice lines its `rules` key cites, then
-the charter's carried sections whole (TOOL-aOrientedCast-16). Where the playbook kit's document registry
+the charter's carried section, `## Facts`, whole (TOOL-aOrientedCast-16), then, under `### Method slices`,
+the protocol sections its `slices` key names, their text or one pointer line each as the policy key
+`instructions.slices` says, read once per render (TOOL-dFurnishedOrders-8). Where the playbook kit's document registry
 reads, the body is ranked (PLAY-dOrderedCharter-5 S1): `## Charter` first, in the envelope of the charter's
 registry row, level 0, then the role, all in the agent file's own level-5 envelope; with no playbook kit the
 role comes first and the charter after it, unenveloped, and one `envelope — unarmed` note prints; a registry
@@ -29,7 +32,10 @@ that does not read refuses, naming it. A pre-tag charter renders no
 index `.claude/roles.json`: every role with its `workflow`, `writes`, `agent` and `gates`, the gate legs
 the merged grant lets it run (empty where neither home names any), its `layer` and `acts-as`, which
 the playbook kit's layer check reads as data (TOOL-dBoundRoles-1 S6), its `shapes`, the list of workflow
-kinds it runs in (TOOL-dBoundRoles-16 S5), its `role-sha`, `roles_lib.derive_section_sha` of the `## Role`
+kinds it runs in (TOOL-dBoundRoles-16 S5), its `verifies`, the list of input classes it re-checks, empty for a
+role that verifies nothing (TOOL-dFurnishedOrders-5), its `subject-reads`, the `input:` slots its subject arrives in,
+empty for the same role (TOOL-dFurnishedOrders-22), a group one string as the role file spells it
+(TOOL-dFurnishedOrders-32 S2), its `role-sha`, `roles_lib.derive_section_sha` of the `## Role`
 section `roles_lib.render_role_section` composes, the hash a handoff's marker carries and the hooks kit's
 spawn guard compares (TOOL-dBoundRoles-6 S5), `harnesses`, the repo-relative
 scripts of every workflow whose `driver` is `workflow` that this install holds, an unheld one printed and
@@ -87,7 +93,9 @@ directly inside a directory under the tool root beside its template or a `kit.to
 home, which the misplaced scan does not count, nor whether a marked copy holds the kit's bytes.
 """
 import argparse
+import ast
 import contextlib
+import inspect
 import io
 import json
 import os
@@ -97,6 +105,8 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+import traceback
+import unittest.mock as mock
 
 KIT_DIR = pathlib.Path(__file__).absolute().parent
 sys.path.insert(0, str(KIT_DIR))
@@ -145,8 +155,8 @@ def derive_tool_root(script_dir):
     """
     answers = []
     for args, cwd in ((["--show-toplevel", "--show-prefix"], script_dir), (["--show-toplevel"], os.getcwd())):
-        g = subprocess.run(["git", "rev-parse"] + args, cwd=str(cwd), capture_output=True, encoding="utf-8")
-        answers += (g.stdout.split("\n") + ["", ""])[:len(args)] if g.returncode == 0 else [""] * len(args)
+        text, why = lib.run_slot_reader(["rev-parse", *args], cwd, lib.CODE_BOUND_S, program="git")
+        answers += [""] * len(args) if why else (text.split("\n") + ["", ""])[:len(args)]
     kit_top, prefix, top = (x.strip() for x in answers)
     prefix = prefix.strip("/")
     if not kit_top or not prefix or not top:
@@ -186,7 +196,8 @@ def load_catalogue(kit_dir, target_root):
 
 
 def render_agent_file(kit_dir, slot, role, memory_root, charter, notes, effort, missing=(), rows=None,
-                      charter_doc="", gates=(), model=None):
+                      charter_doc="", gates=(), model=None, slices=(), mode=lib.SLICE_MODES[0],
+                      posture=lib.ROLE_POSTURE):
     """One agent type's text: Claude keys, its effort, the trim, gov's two keys, then the body. `model`,
     where given, is the `model:` line's value, `roles_lib.resolve_role_model`'s for `claude-code`
     (TOOL-dBoundRoles-21 S5); else the role's declared one. The body is `roles_lib.render_static_block`'s,
@@ -194,13 +205,15 @@ def render_agent_file(kit_dir, slot, role, memory_root, charter, notes, effort, 
     document registry, ranked, `## Charter` first in the charter row's envelope, then the rendered role and
     each `Missing required unit:` line of `missing`, all in the agent file's own envelope; with `rows`
     None, the role first and the charter after it, unenveloped. `gates` is the role's granted gate legs,
-    which its `## Ceiling` names."""
+    which its `## Ceiling` names. `slices` are the role's resolved protocol sections, `lib.resolve_slices`', and
+    `mode` how they render, `lib.read_slice_mode`'s; `posture` the pair its `## Trust` block states,
+    `lib.read_role_posture`'s."""
     keys = dict(role["keys"], **({"model": model} if model is not None else {}))
     head = ["---"] + ["%s: %s" % (k, keys[k]) for k in CLAUDE_KEYS if k in keys]
     head += ["effort: %s" % effort, "omitClaudeMd: true", "workflow: %s" % keys.get("workflow", ""),
              "writes: %s" % keys.get("writes", ""), "---"]
     return "\n".join(head) + "\n" + lib.render_static_block(kit_dir, slot, role, memory_root, charter, notes,
-                                                            gates, missing, rows, charter_doc)
+                                                            gates, missing, rows, charter_doc, slices, mode, posture)
 
 
 def derive_harness_paths(workflows, tool_root, target_root):
@@ -286,9 +299,11 @@ def derive_effort_index(policy, roles, workflows, tool_root, target_root):
 
 def render_roles_index(roles, harnesses, policy, manifest, effort, role_shas):
     """The index bytes: every role's `workflow`, `writes`, `agent`, `gates`, `layer` and `acts-as`
-    (TOOL-dBoundRoles-1 S6), `shapes`, the kinds it runs in, a list (TOOL-dBoundRoles-16 S5), and
-    `role-sha`, its value in `role_shas` (TOOL-dBoundRoles-6 S5), the harness list, the gate manifest's
-    path, `derive_effort_index`'s `effort`, and `classes`, each write class's folder as the library's
+    (TOOL-dBoundRoles-1 S6), `shapes`, the kinds it runs in, a list (TOOL-dBoundRoles-16 S5), `verifies`,
+    the input classes it re-checks, a list empty for `none` (TOOL-dFurnishedOrders-5 S4), `subject-reads`, the
+    `input:` slots its subject arrives in, a list empty for `none` (TOOL-dFurnishedOrders-22 S3), a group one string,
+    `input:diff|input:spec` (TOOL-dFurnishedOrders-32 S2), and `role-sha`, its value in `role_shas`
+    (TOOL-dBoundRoles-6 S5), the harness list, the gate manifest's path, `derive_effort_index`'s `effort`, and `classes`, each write class's folder as the library's
     `WRITE_FOLDERS` spells it, token and placeholder kept (TOOL-dBoundRoles-9 S2). A repository or scenario
     row of the composition carries `origin` beside them, `repository` or `scenario`, and an empty `role-sha`,
     since it renders no `## Role` section; gov's carry no `origin` (TOOL-dBoundRoles-20 S3)."""
@@ -301,6 +316,8 @@ def render_roles_index(roles, harnesses, policy, manifest, effort, role_shas):
                                  "layer": r["keys"].get("layer", ""),
                                  "role-sha": role_shas[slot],
                                  "shapes": lib.parse_role_shapes(r["keys"].get("shapes")),
+                                 "subject-reads": lib.parse_role_verifies(r["keys"].get("subject-reads")),
+                                 "verifies": lib.parse_role_verifies(r["keys"].get("verifies")),
                                  "workflow": r["keys"].get("workflow", ""),
                                  "writes": r["keys"].get("writes", "")},
                                 **({"origin": r["origin"]} if r.get("origin", "gov") != "gov" else {}))
@@ -371,12 +388,17 @@ def run_mode(mode, kit_dir, tool_root, target_root):
         except LookupError as exc:   # no playbook kit: the roles kit does not require it (F4)
             rows = None
             cat["notes"].append(lib.UNRANKED_NOTE % exc)
+        # TOOL-dFurnishedOrders-8 S4: the key once per render, and each role's slices, one its resolver cannot
+        # place refusing the render before any file is written
+        slice_mode = lib.read_slice_mode(target_root)
+        posture = lib.read_role_posture(target_root)   # TOOL-dFurnishedOrders-5 S3: the two trust keys, once too
+        slices = lib.resolve_role_slices(target_root, {s: cat["roles"][s] for s in agents}, kit_dir, cat["notes"])
         # PLAY-dOrderedCharter-11 S4: every agent type's load set and static block, ONE check before writing;
         # the block is the whole one its `budget` prices, charter included (TOOL-dBoundRoles-15 §8 F7)
         refused, gate = lib.check_load_set(target_root, kit_dir, [
             (slot, len(lib.render_static_block(kit_dir, slot, cat["roles"][slot], cat["memory_root"],
                                                cat["charter"], None, granted.get(slot, ()), (), rows,
-                                               cat["charter_doc"]).encode("utf-8")))
+                                               cat["charter_doc"], slices[slot], slice_mode, posture).encode("utf-8")))
             for slot in agents])
         if refused:
             raise lib.RolesError("\n".join(gate))
@@ -389,13 +411,14 @@ def run_mode(mode, kit_dir, tool_root, target_root):
                 kit_dir, slot, cat["roles"][slot], cat["memory_root"], cat["charter"], cat["notes"],
                 lib.resolve_effort(cat["policy"], slot, None, target_root), missing[slot], rows,
                 cat["charter_doc"], granted.get(slot, ()),
-                lib.resolve_role_model(slot, "claude-code", target_root, kit_dir))
+                lib.resolve_role_model(slot, "claude-code", target_root, kit_dir), slices[slot], slice_mode,
+                posture)
         harnesses, absent = derive_harness_paths(cat["workflows"], tool_root, target_root)
         manifest = resolve_gate_manifest(tool_root, target_root)
         # TOOL-dBoundRoles-6 S5: each role's `role-sha`, the hash of the `## Role` section a handoff of it
         # carries, so the spawn guard compares a handoff with the role text its agent type was rendered from
         role_shas = {slot: lib.derive_section_sha(lib.render_role_section(
-            kit_dir, slot, cat["memory_root"], cat["charter_text"], granted.get(slot, ()), rows))
+            kit_dir, slot, cat["memory_root"], cat["charter_text"], granted.get(slot, ()), rows, posture))
             if r.get("origin", "gov") == "gov" else "" for slot, r in cat["roles"].items()}
         rendered[INDEX_REL] = render_roles_index(
             cat["roles"], harnesses, cat["policy"], manifest,
@@ -591,8 +614,8 @@ FIELDS_ROLE = ("workflow: w1\nreads: input:spec\nwrites: product\nrules: one\n"
 
 def check_fields_arm(state):
     """Arm 21 (TOOL-dBoundRoles-2 AC5): the rendered role closes with exactly one `## Never` holding its
-    two entries, one `## Ceiling` naming its write class's folder and its one granted leg, and one
-    `## Return`, in that order after the body and before the unranked `## Charter`."""
+    two entries, one `## Ceiling` naming its write class's folder and its one granted leg, one
+    `## Return` and one `## Trust` (TOOL-dFurnishedOrders-5 S2), in that order after the body and before the unranked `## Charter`."""
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)
         kit, tool_root = build_fixture(root, {"r-one": (FIELDS_ROLE, "")},
@@ -603,14 +626,16 @@ def check_fields_arm(state):
             rc = run_mode("write", kit, tool_root, root)
         agent = root / AGENTS_REL / "r-one.md"
         text = agent.read_text(encoding="utf-8") if agent.is_file() else ""
-        heads = [ln for ln in text.split("\n") if ln in ("## Never", "## Ceiling", "## Return", "## Charter")]
-        check_arm(state, 21, rc == 0 and heads == ["## Never", "## Ceiling", "## Return", "## Charter"]
+        heads = [ln for ln in text.split("\n") if ln in ("## Never", "## Ceiling", "## Return", "## Trust",
+                                                          "## Charter")]
+        check_arm(state, 21, rc == 0 and heads == ["## Never", "## Ceiling", "## Return", "## Trust",
+                                                      "## Charter"]
                   and text.index("Body of r-one") < text.index("## Never"),
-                  "the role's sections are %r, not one Never, Ceiling and Return after the body, before "
-                  "the Charter" % heads)
+                  "the role's sections are %r, not one Never, Ceiling, Return and Trust after the body, "
+                  "before the Charter" % heads)
         check_arm(state, 21, "\n- edits the spec — unenforced: a fixture limit\n- writes elsewhere — enforced by "
                   "a.js stub arm\n" in text and "\n- writes: product, in ROUTED_PATHS\n- gate legs: leg a\n" in text
-                  and "outcome (one of done, failed); note (text, optional)." in text,
+                  and "outcome (one of done, failed); note (text, optional); establishes (a list of rows, " in text,
                   "the three sections do not carry the two entries, the ceiling and the template: %r" % text)
 
 
@@ -624,9 +649,15 @@ def check_return_arm(state):
     `harness-typed-stop` and `unmarked-stop` (TOOL-dBoundRoles-39 AC1, AC2) pass the route test's two
     misses silent with no record; `stop-retry`, a marked direct spawn, blocks three stops under the
     catalogue default of `roles.retries`, the record counting them; `stop-exhausted` then passes with a
-    stderr witness. The verb runs as a subprocess, so its policy reader is the real one. WHAT IT DOES NOT
-    CHECK: a policy file's value (the adopter's git fixtures read one), that the platform continues a
-    blocked subagent, nor where a live runtime writes a harness stage's transcript."""
+    stderr witness. The verb runs as a subprocess, so its policy reader is the real one. `return-one-line`
+    (TOOL-dUncutBrief-2 AC3): returns with no continuation line, lines and JSON, each read to a literal object, a
+    repeated field's first line winning; staged against a reader that joins a repeated field's line to the open
+    value, its third reads `a` and that line. TOOL-dUncutBrief-3 S1, two prompt writer returns of lines read
+    against a work order: `answers-other-order`, naming another task-sha, gives the one `answers` defect, and reds
+    with `answers` out of `check_return`'s first read; `answers-one-line`, a refusal with prose after its `answers`
+    line, gives none, and reds where the reader joins that prose to `answers`. WHAT IT DOES NOT CHECK: a policy
+    file's value (the adopter's git fixtures read one), that the platform continues a blocked subagent, nor where
+    a live runtime writes a harness stage's transcript."""
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env["GOV_DEFAULT_BRANCH"] = "main"
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
@@ -642,12 +673,14 @@ def check_return_arm(state):
         order = ("memory/builds/xFix/prompts/p.md", "aaaaaaaaaaaa")
         fence = "```json\n%s\n```"
         plants = {
-            "return-valid": fence % json.dumps({"outcome": "committed", "commit": head, "checks": []}),
+            "return-valid": fence % json.dumps({"outcome": "committed", "commit": head, "checks": [], "establishes": []}),
             "return-no-object": "Committed it; the checks ran.",
-            "return-unknown-field": fence % json.dumps({"outcome": "returned", "checks": [], "extra": 1}),
-            "return-outside-set": fence % json.dumps({"outcome": "maybe", "checks": []}),
-            "return-bad-sha": fence % json.dumps({"outcome": "committed", "commit": "deadbeef", "checks": []}),
-            "return-answers-mismatch": fence % json.dumps({"outcome": "returned", "checks": [],
+            "return-unknown-field": fence % json.dumps({"outcome": "returned", "checks": [], "establishes": [],
+                                                        "extra": 1}),
+            "return-outside-set": fence % json.dumps({"outcome": "maybe", "checks": [], "establishes": []}),
+            "return-bad-sha": fence % json.dumps({"outcome": "committed", "commit": "deadbeef", "checks": [],
+                                                  "establishes": []}),
+            "return-answers-mismatch": fence % json.dumps({"outcome": "returned", "checks": [], "establishes": [],
                                                            "answers": order[0] + " task-sha=" + "b" * 12}),
         }
         want = {"return-valid": None, "return-no-object": "return object", "return-unknown-field": "extra",
@@ -660,8 +693,27 @@ def check_return_arm(state):
             ok = got == [] if want[plant] is None else len(got) == 1 and got[0].startswith(want[plant] + " — ")
             check_arm(state, 22, ok, "%s read %r, not %s" % (plant, got, "no defect" if want[plant] is None
                                                               else "one defect naming %s" % want[plant]))
-        got = lib.check_return("gov-orienter", "outcome: oriented\ncard: the card\nreason: a reason", root)
+        got = lib.check_return("gov-orienter", "outcome: oriented\ncard: the card\nreason: a reason\n\n## Establishes\n", root)
         check_arm(state, 22, got == [], "an orientation return of key: value lines read %r, not no defect" % got)
+        shape = lib.parse_return_template("outcome:seam|none, matches:text, seam:path?, n:int?, evidence:text?")
+        for text, obj in (("outcome: seam\nmatches: a b\nseam: x/y.md\nn: 12\nevidence: c",
+                           {"outcome": "seam", "matches": "a b", "seam": "x/y.md", "n": 12, "evidence": "c"}),
+                          ("Hello.\n\n  outcome: none  \nmatches:\n", {"outcome": "none", "matches": ""}),
+                          ("outcome: seam\nmatches: a\nmatches: again", {"outcome": "seam", "matches": "a"}),
+                          ('{"outcome": "seam"}', {"outcome": "seam"}),
+                          ("matches: z\n" + fence % '{"outcome": "seam"}' + "\nmore", {"outcome": "seam"})):
+            got = lib.extract_return_object(text, shape)[0]
+            check_arm(state, 22, got == obj, "return-one-line read %r to %r, not %r" % (text, got, obj))
+        # TOOL-dUncutBrief-3 S1: `gov-builder`'s template holds a `list` field, so lines are read for another role
+        for plant, text, opens in (
+                ("answers-other-order", "outcome: framed\njob: Build it.\nnostop: Stop.\nanswers: %s\n\n## Establishes\n"
+                 % lib.derive_answers_value(order[0], "b" * 12), "answers — "),
+                ("answers-one-line", "outcome: refused\nanswers: %s\nProse of no field.\nrule: r\nremedy: do x\n"
+                 "actor: driver" % lib.derive_answers_value(*order), None)):
+            got = lib.check_return("gov-prompt-writer", text, root, order)
+            ok = got == [] if opens is None else len(got) == 1 and got[0].startswith(opens)
+            check_arm(state, 22, ok, "%s read %r, not %s" % (plant, got, "no defect" if opens is None
+                                                              else "one defect opening %r" % opens))
 
         def run_verb(payload):
             p = subprocess.run([sys.executable, str(KIT_DIR / "handoff.py"), "check-return"], cwd=str(root),
@@ -712,7 +764,7 @@ def check_return_arm(state):
                       "%s exited %d printing %r and %r with %r under %s, not 0, nothing and no record"
                       % (plant, rc, out, err, left, read_return_dir()))
         record = record_dir / "a1.json"
-        stop = {"agent_type": "gov-builder", "agent_id": "a1", "last_assistant_message": fence % '{"checks": []}',
+        stop = {"agent_type": "gov-builder", "agent_id": "a1", "last_assistant_message": fence % '{"checks": [], "establishes": []}',
                 "agent_transcript_path": write_transcript(subagents / "agent-a1.jsonl", marker + "\n\nBuild it.")}
         for n in (1, 2, 3):  # stop-retry: blocked while the attempts are fewer than the default of 3
             rc, out, _err = run_verb(stop)
@@ -800,14 +852,23 @@ def check_no_spawn_arm(state, roles):
 
 
 def run_handoff_render(handoff, args):
-    """`(rc, stdout, stderr)` of `handoff.py render --build fxFix --unit PLAY-fxFix-1 <args>` run in process through
-    the imported module `handoff`, its two streams captured as UTF-8 bytes."""
+    """`run_handoff_verb` of `handoff.py render --build fxFix --unit PLAY-fxFix-1 <args>`."""
+    return run_handoff_verb(handoff, ["render", "--build", "fxFix", "--unit", "PLAY-fxFix-1"] + list(args))
+
+
+def run_handoff_verb(handoff, argv, stdin=""):
+    """`(rc, stdout, stderr)` of `handoff.py <argv>` run in process through the imported module `handoff`, `stdin`
+    its standard input and its two output streams captured as UTF-8 bytes."""
     out = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
     err = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
-    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-        rc = handoff.main(["render", "--build", "fxFix", "--unit", "PLAY-fxFix-1"] + list(args))
-        sys.stdout.flush()
-        sys.stderr.flush()
+    saved, sys.stdin = sys.stdin, io.TextIOWrapper(io.BytesIO(stdin.encode("utf-8")), encoding="utf-8")
+    try:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = handoff.main(list(argv))
+            sys.stdout.flush()
+            sys.stderr.flush()
+    finally:
+        sys.stdin = saved
     return rc, out.buffer.getvalue().decode("utf-8"), err.buffer.getvalue().decode("utf-8")
 
 
@@ -843,6 +904,26 @@ def write_agent_transcript(sub, aid, kind, task, ret, before=None, handback=None
     (sub / ("agent-%s.meta.json" % aid)).write_text(json.dumps({"agentType": kind}), encoding="utf-8")
 
 
+def run_frame_routes(handoff, root, sub, writer, aid, framing, options):
+    """One `framing` placed by both routes: `frame` over the prompt writer's handoff file `writer`, then the same
+    framing as agent `aid`'s return under `sub`, rendered with `options` and `--framed-by`. `(first, second, made,
+    tasks)`: each route's `(rc, stdout, stderr)`, the files `frame` wrote, and the `## Task` section of every file
+    written, its own name replaced, so equal sections are one task."""
+    order = lib.load_text(writer)
+    marker = lib.extract_unfenced_marker(order)
+    before = set(writer.parent.iterdir())
+    # `frame` takes a draft, so it is handed none of the rows a return establishes
+    first = run_handoff_verb(handoff, ["frame", marker.group("path")],
+                             json.dumps({k: v for k, v in framing.items() if k != lib.ESTABLISHES_FIELD}))
+    made = sorted(set(writer.parent.iterdir()) - before)
+    write_agent_transcript(sub, aid, handoff.PROMPT_WRITER,
+                           marker.group(0) + "\n\n" + order[handoff.TASK_HEAD_RE.search(order).start():], framing)
+    second = run_handoff_render(handoff, (*options, "--framed-by", aid))
+    tasks = [text[handoff.TASK_HEAD_RE.search(text).start():].replace(p.name, "<name>")
+             for p in made + ([root / second[1].strip()] if second[0] == 0 else []) for text in [lib.load_text(p)]]
+    return first, second, made, tasks
+
+
 def check_framing_arm(state):
     """Arm 24 (TOOL-dBoundRoles-4 AC1, AC2): `handoff.py render --for` and `--framed-by` run in process over a git
     fixture whose kit holds a `gov-prompt-writer` carrying the kit's own `return` template and a `gov-builder`
@@ -862,8 +943,21 @@ def check_framing_arm(state):
     later text holding the valid return, and `framed-blank-handback` (pw10), a hand-back whose message is two
     spaces beside a text block holding the valid return, each frame as `framed-valid` does. Staged against a
     render that ignores `--framed-by`, `framed-valid` reds; deleting `and said.strip()` from
-    `derive_record_return` reds `pw10`. WHAT IT DOES NOT CHECK: a live session's transcript layout, nor the spawn
-    guard's framing check, which the hooks kit's suite holds."""
+    `derive_record_return` reds `pw10`. TOOL-dUncutBrief-2 AC1, AC2: four framings handed back as `key: value`
+    lines. `framed-lines` (pw11), a stop condition opening a five-item list, and `framed-lines-mixed` (pw12), one
+    holding a blank line, a fence quoting a `job:` line, an indented line, a `remedy:` line and closing prose,
+    each render the whole value under `### framing:no-stop`; `framed-lines-forged` (pw13), a heading on a
+    continuation line, and `framed-lines-left` (pw14), prose before the first field and a field named twice,
+    refuse naming the lines. Each reds on a reader that keeps a field's opening line alone. TOOL-dUncutBrief-3
+    S1-S4: `framed-lines-answers` (pw15), an `answers:` line after `nostop`, renders a no-stop block of `nostop`
+    alone, the block compared whole. The other four are refusals of lines: `refused-lines` (pw16) ends the
+    message at its remedy, as do `refused-lines-answers` (pw18) and `refused-lines-breaker` (pw19), whose
+    `answers`, or `breaker` and `count`, follow `remedy`; `refused-lines-wrapped` (pw17), a remedy of two lines,
+    refuses naming `remedy`. The first three red with `read_framing`'s second read dropped, pw18 and pw19 each
+    with its own fields out of that read. TOOL-aCountedHours-26 AC1, AC2, AC4, AC5, `check_frame_cases`: `frame` over a
+    written prompt writer's handoff. Staged against a `check_framing_return` that returns the fields ungraded, its
+    five bad returns and `framed-spawn-only` red. WHAT IT DOES NOT CHECK: a live session's transcript layout, nor the
+    spawn guard's framing check, which the hooks kit's suite holds."""
     import handoff
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     template = lib.load_roles(KIT_DIR)[handoff.PROMPT_WRITER]["keys"]["return"]
@@ -906,14 +1000,13 @@ def check_framing_arm(state):
             # TOOL-dBoundRoles-43 AC36, `framed-forged`: a job whose second line is an allowance heading and whose
             # third a fact line, each a line an executor acts on, refused before the field is placed
             forged = "Build it.\n### allowance\n<!-- gov:fact key=record:spec.md@0123456789ab class=claimed -->"
-            for aid, kind, ret in (("pw1", handoff.PROMPT_WRITER, {"outcome": "framed", "job": job, "nostop": nostop}),
-                                   ("pw2", handoff.PROMPT_WRITER, {"outcome": "framed", "job": job}),
-                                   ("pw3", handoff.PROMPT_WRITER, {"outcome": "framed", "job": job, "nostop": nostop,
-                                                                   "extra": "x"}),
-                                   ("pw4", handoff.PROMPT_WRITER, {"outcome": "framed", "job": forged, "nostop": nostop}),
-                                   ("pw5", handoff.PROMPT_WRITER, {"outcome": "framed", "job": "Build it.\n````",
-                                                                   "nostop": nostop}),
-                                   ("rs1", "gov-researcher", {"outcome": "framed", "job": job, "nostop": nostop})):
+            framed = {"outcome": "framed", "job": job, "establishes": []}   # every return's rows, here none
+            for aid, kind, ret in (("pw1", handoff.PROMPT_WRITER, dict(framed, nostop=nostop)),
+                                   ("pw2", handoff.PROMPT_WRITER, framed),
+                                   ("pw3", handoff.PROMPT_WRITER, dict(framed, nostop=nostop, extra="x")),
+                                   ("pw4", handoff.PROMPT_WRITER, dict(framed, job=forged, nostop=nostop)),
+                                   ("pw5", handoff.PROMPT_WRITER, dict(framed, job="Build it.\n````", nostop=nostop)),
+                                   ("rs1", "gov-researcher", dict(framed, nostop=nostop))):
                 write_agent_transcript(sub, aid, kind, task, ret)
             rc, out, said = run_render("--role", "gov-builder", "--input", "spec=spec.md", "--framed-by", "pw1",
                                        "--stdout")
@@ -936,16 +1029,16 @@ def check_framing_arm(state):
                           "%s (%s) exited %d with %r, not 1 naming %r" % (plant, aid, rc, said, want))
             # TOOL-dQuickFold-3 S4: a background agent returns through the harness's hand-back tool, its message
             # the walk's `last`; a later hand-back wins over an earlier text, and a non-string message adds nothing
-            fenced = "```json\n%s\n```" % json.dumps({"outcome": "framed", "job": job, "nostop": nostop})
+            fenced = "```json\n%s\n```" % json.dumps(dict(framed, nostop=nostop))
             write_agent_transcript(sub, "pw6", handoff.PROMPT_WRITER, task, None, handback=fenced)
             write_agent_transcript(sub, "pw7", handoff.PROMPT_WRITER, task, None, handback=fenced,
-                                   before="```json\n%s\n```" % json.dumps({"outcome": "framed", "job": job}))
+                                   before="```json\n%s\n```" % json.dumps(framed))
             write_agent_transcript(sub, "pw8", handoff.PROMPT_WRITER, task, None,
-                                   handback={"outcome": "framed", "job": job, "nostop": nostop})
+                                   handback=dict(framed, nostop=nostop))
             # TOOL-dQuickFold-5 S9: a later text wins over an earlier hand-back (pw9), and a blank hand-back
             # falls back to its record's own text (pw10)
             write_agent_transcript(sub, "pw9", handoff.PROMPT_WRITER, task, None,
-                                   handback="```json\n%s\n```" % json.dumps({"outcome": "framed", "job": job}),
+                                   handback="```json\n%s\n```" % json.dumps(framed),
                                    after=fenced)
             write_agent_transcript(sub, "pw10", handoff.PROMPT_WRITER, task, None, handback="  ", beside=fenced)
             for plant, aid in (("framed-handback", "pw6"), ("framed-handback-later", "pw7"),
@@ -962,6 +1055,46 @@ def check_framing_arm(state):
             check_arm(state, 24, rc == 1 and "left no return text" in said and not out,
                       "framed-handback-nonstring (pw8) exited %d with %r, not 1 naming 'left no return text'"
                       % (rc, said))
+            # TOOL-dUncutBrief-2: a framing written as `key: value` lines renders each field whole, or refuses naming
+            # the line it would lose
+            opening = "outcome: framed\njob: %s\nnostop: " % job
+            five = "Stop once all of these hold:\n" + "\n".join("- item %d holds" % n for n in range(1, 6))
+            mixed = "Stop once:\n\n```\njob: quoted\n```\n  note: kept\nremedy: none is owed\nThat is all."
+            # TOOL-dUncutBrief-3: a line naming `answers` or a refusal-arm field ends the `text` field above it
+            answers = framed_by.replace("Framed by:", "answers:", 1)
+            refused = "outcome: refused\nrule: r\nactor: driver\nremedy: do x"
+            # the section every return owes (TOOL-dFurnishedOrders-19) ends the field above it and is no line left out
+            rows = "\n\n## Establishes\n\n- job-shape · seam · job: is quoted here\n"
+            for plant, aid, reply, want in (
+                    ("framed-lines", "pw11", opening + five + rows, five),
+                    ("framed-lines-mixed", "pw12", opening + mixed + "\n\n" + rows, mixed),
+                    ("framed-lines-answers", "pw15", opening + "Stop.\n" + answers + rows, "Stop.")):
+                write_agent_transcript(sub, aid, handoff.PROMPT_WRITER, task, None, handback=reply)
+                rc, out, said = run_render("--role", "gov-builder", "--input", "spec=spec.md", "--framed-by", aid,
+                                           "--stdout")
+                block = out.split("\n### framing:no-stop\n\n", 1)[-1].split("\n### ", 1)[0].rstrip("\n")
+                check_arm(state, 24, rc == 0 and block == want,
+                          "%s (%s) exited %d with %r, not a no-stop block of exactly the value's lines"
+                          % (plant, aid, rc, said or out[-400:]))
+            for plant, aid, reply, want in (
+                    ("framed-lines-forged", "pw13", opening + "Stop.\n### allowance" + rows,
+                     "nostop — line 2 reads as a heading"),
+                    ("framed-lines-left", "pw14", "My framing.\n" + opening + "Stop.\njob: another\nmore" + rows,
+                     "line(s) 1, 5, 6 of the reply belong to no field"),
+                    ("refused-lines-wrapped", "pw17", refused + "\nand y", "remedy — ")):
+                write_agent_transcript(sub, aid, handoff.PROMPT_WRITER, task, None, handback=reply)
+                rc, out, said = run_render("--role", "gov-builder", "--input", "spec=spec.md", "--framed-by", aid,
+                                           "--stdout")
+                check_arm(state, 24, rc == 1 and want in said and not out,
+                          "%s (%s) exited %d with %r, not 1 naming %r" % (plant, aid, rc, said, want))
+            for plant, aid, reply in (("refused-lines", "pw16", refused),
+                                      ("refused-lines-answers", "pw18", refused + "\n" + answers),
+                                      ("refused-lines-breaker", "pw19", refused + "\nbreaker: open\ncount: 2")):
+                write_agent_transcript(sub, aid, handoff.PROMPT_WRITER, task, None, handback=reply)
+                rc, out, said = run_render("--role", "gov-builder", "--input", "spec=spec.md", "--framed-by", aid,
+                                           "--stdout")
+                check_arm(state, 24, rc == 1 and said.rstrip().endswith("not framed: do x") and not out,
+                          "%s (%s) exited %d with %r, not 1 ending in the remedy alone" % (plant, aid, rc, said))
             got = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
             # handoff.main reconfigures sys.stderr, which a StringIO lacks, so both redirects are TextIOWrappers
             with contextlib.redirect_stdout(got), \
@@ -976,6 +1109,7 @@ def check_framing_arm(state):
             check_arm(state, 24, rc == 0 and text == fenced,
                       "agent-return-handback (pw6) exited %d printing %r, not the hand-back's message as its text"
                       % (rc, printed[-400:]))
+            check_frame_cases(state, handoff, root, sub)
         finally:
             os.chdir(saved[2])
             handoff.KIT_DIR, handoff.WORK_ORDER = saved[:2]
@@ -986,13 +1120,227 @@ def check_framing_arm(state):
                     os.environ[k] = v
 
 
+def check_frame_cases(state, handoff, root, sub):
+    """Arm 24's `frame` cases (TOOL-aCountedHours-26) over `check_framing_arm`'s fixture at `root`, its transcripts in
+    `sub`. `destination-args`: the prompt writer's written handoff holds one unfenced `### destination` whose JSON is
+    the builder's own arguments, with no `question` and, no `--item` given, no `item`; `check` passes it. `frame-valid`: `frame` exits 0 printing two lines and the description, and the builder's
+    `## Task` section equals the one `--framed-by` renders over the same framing, the file's own name aside.
+    `frame-refused`: each bad framing, an edited handoff, a builder's handoff and a prompt writer's with no
+    `### destination`, one outside `prompts/` and one recording a role the catalogue lacks (TOOL-aCountedHours-30 S9)
+    exits 1 naming the fault, the `prompts/` folder unchanged; and every `raise` of `print_framed_spawn` was reached
+    by one of them, so a refusal added with no case reds. `framed-spawn-only`: a return
+    holding `spawn` and `description` alone is refused by `--framed-by`, naming `job` and `nostop`. TOOL-aSharpLatch-2:
+    `rival-name`: a file planted at the first name derived keeps its bytes, and `render` and `frame` each write the next
+    number; opening with `w` in place of `x` at either caller reds that caller's row. `rival-case`: a name
+    taken under another letter case counts, so the next number is derived; listing with `glob` reds it where that minds
+    the case, on Linux and macOS and not on Windows. `out-overwrites`:
+    `--out` twice leaves the second task. NOT CHECKED: two processes at once, which the plant stands in for."""
+    prompts = root / "mem" / "builds" / "fxFix" / "prompts"
+    rc, rel, said = run_handoff_render(handoff, ("--role", handoff.PROMPT_WRITER, "--for", "gov-builder", "--input",
+                                                 "question=q", "--input", "spec=spec.md"))
+    writer = root / rel.strip()
+    order = lib.load_text(writer) if rc == 0 else ""
+    marker = lib.extract_unfenced_marker(order)
+    if marker is None:
+        check_arm(state, 24, False, "destination-args exited %d with %r and wrote no prompt writer's handoff" % (rc, said))
+        return
+    rel, task = marker.group("path"), order[handoff.TASK_HEAD_RE.search(order).start():]
+    heads = [line for _n, line in lib.read_unfenced_lines(task) if line == handoff.DESTINATION_HEAD]
+    try:
+        args = handoff.read_destination_args(task)
+    except lib.RolesError as e:
+        args = str(e)
+    checked = run_handoff_verb(handoff, ["check", rel])
+    check_arm(state, 24, len(heads) == 1 and args == {"role": "gov-builder", "input": {"spec": "spec.md"}}
+              and "handoff.py frame %s\n" % rel in task and checked[0] == 0,
+              "destination-args: %d heading(s) recording %r, check exiting %d, not the builder's role and spec alone"
+              % (len(heads), args, checked[0]))
+    # TOOL-aCountedHours-27 S3: a destination handed a spec owes an entry point, a file git tracks
+    subprocess.run(["git", "-C", str(root), "add", "spec.md"], capture_output=True, stdin=subprocess.DEVNULL,
+                   env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
+    good = {"outcome": "framed", "job": "Build PLAY-fxFix-1 as the spec says.", "open": "- spec.md",
+            "nostop": "Stop once it is committed.", "establishes": []}   # every return's rows, here none
+    (rc, out, said), (rc2, _other, said2), made, tasks = run_frame_routes(
+        handoff, root, sub, writer, "pw11", good, ("--role", "gov-builder", "--input", "spec=spec.md"))
+    check_arm(state, 24, rc == 0 and out.count("\n") == 2 and out.startswith("<!-- gov:handoff role=gov-builder ")
+              and "handoff: description — " in said and len(made) == 1 and len(tasks) == 2 and tasks[0] == tasks[1],
+              "frame-valid exited %d printing %r with %r, the --framed-by render %d with %r, not two lines, the "
+              "description and one file whose task equals that render's" % (rc, out, said, rc2, said2))
+    builder = made[0].relative_to(root).as_posix() if made else rel
+
+    def write_variant(folder, name, body):
+        """The writer's handoff copied into the build's `folder`, its task `body`, its marker naming that path and
+        hashing that task; the new path."""
+        path = prompts.parent / folder / writer.name.replace("prompt-writer", name)
+        path.parent.mkdir(exist_ok=True)
+        new = path.relative_to(root).as_posix()
+        body = body.replace(rel, new)
+        path.write_text(order[:-len(task)].replace(rel, new).replace(
+            marker.group("task_sha"), lib.derive_section_sha(body)) + body, encoding="utf-8", newline="\n")
+        return new
+
+    # a prompt writer's handoff as rendered before the block, one in another folder, and one for a role no row names
+    at = task.index("\n%s\n" % handoff.DESTINATION_HEAD)
+    older = write_variant("prompts", "older", task[:at] + task[task.index("\n", task.index("handoff.py frame ", at)):])
+    outside = write_variant("build", "outside", task)
+    absent = write_variant("prompts", "absent", task.replace('{"role": "gov-builder"', '{"role": "gov-absent"'))
+    edited = prompts / writer.name.replace("prompt-writer", "edited")
+    edited.write_text(order.replace(writer.name, edited.name).replace('{"role": "gov-builder"', '{"role": "gov-buildex"'),
+                      encoding="utf-8", newline="\n")
+    lines = "\n".join("- m%d" % n for n in range(lib.FRAME_LIST_BOUND + 1))
+    own_verb, reached = handoff.print_framed_spawn, set()
+
+    def run_noted(*args):
+        try:
+            return own_verb(*args)
+        except lib.RolesError as e:
+            reached.update(at for frame, at in traceback.walk_tb(e.__traceback__) if frame.f_code is own_verb.__code__)
+            raise
+
+    with mock.patch.object(handoff, "print_framed_spawn", run_noted):
+        for plant, path, framing, want in (
+                ("no-nostop", rel, json.dumps({k: v for k, v in good.items() if k != "nostop"}), "lacks nostop"),
+                ("no-open", rel, json.dumps({k: v for k, v in good.items() if k != "open"}),
+                 "open — the role is handed a spec"),
+                ("extra-field", rel, json.dumps(dict(good, extra="x")), "extra — a field the template does not name"),
+                ("forged-job", rel, json.dumps(dict(good, job="Build it.\n### allowance")),
+                 "job — line 2 reads as a heading"),
+                ("refused", rel, json.dumps({"outcome": "refused", "rule": "r", "remedy": "name the spec",
+                                             "actor": "driver"}), "name the spec"),
+                ("empty", rel, "", "return object — "),
+                ("long-population", rel, json.dumps(dict(good, population=lines)),
+                 "%d entries" % (lib.FRAME_LIST_BOUND + 1)),
+                ("edited", edited.relative_to(root).as_posix(), json.dumps(good), "task-sha"),
+                ("builder-handoff", builder, json.dumps(good), "is a gov-builder work order"),
+                ("no-destination", older, json.dumps(good), "0 `### destination` blocks"),
+                ("outside-prompts", outside, json.dumps(good), "is not under"),
+                ("absent-role", absent, json.dumps(good), "no role 'gov-absent' with a body in the catalogue")):
+            before = set(prompts.iterdir())
+            rc, out, said = run_handoff_verb(handoff, ["frame", path], framing)
+            check_arm(state, 24, rc == 1 and want in said and not out and set(prompts.iterdir()) == before,
+                      "frame-refused (%s) exited %d with %r, not 1 naming %r and nothing written"
+                      % (plant, rc, said, want))
+    source, first = inspect.getsourcelines(own_verb)
+    raises = [(n.lineno + first - 1, n.end_lineno + first - 1) for n in ast.walk(ast.parse("".join(source)))
+              if isinstance(n, ast.Raise)]
+    missed = [at for at, end in raises if not any(at <= n <= end for n in reached)]
+    check_arm(state, 24, raises and not missed, "frame-refused reached %d of the %d raises of print_framed_spawn, none "
+              "at line(s) %s of handoff.py" % (len(raises) - len(missed), len(raises), missed))
+    write_agent_transcript(sub, "pw12", handoff.PROMPT_WRITER, marker.group(0) + "\n\n" + task,
+                           {"outcome": "framed", "spawn": "a\nb", "description": "c", "establishes": []})
+    rc, out, said = run_handoff_render(handoff, ("--role", "gov-builder", "--input", "spec=spec.md",
+                                                 "--framed-by", "pw12", "--stdout"))
+    check_arm(state, 24, rc == 1 and "lacks job and nostop" in said and not out,
+              "framed-spawn-only (pw12) exited %d with %r, not 1 naming job and nostop" % (rc, said))
+    # TOOL-aSharpLatch-2 AC2: another render takes the derived name between this one's derivation and its open
+    own_name, own_render = handoff.derive_prompt_name, handoff.render_handoff
+    for plant, argv, framing in (
+            ("render", ["render", "--build", "fxFix", "--unit", "PLAY-fxFix-1", "--role", "gov-builder", "--input",
+                        "spec=spec.md"], ""),
+            ("frame", ["frame", rel], json.dumps(good))):
+        rivals, before = [], set(prompts.iterdir())
+
+        def run_rivalled(folder, *args):
+            """The name derived, a rival's file planted under the first one before it is answered."""
+            name = own_name(folder, *args)
+            if not rivals:
+                rivals.append(folder / name)
+                rivals[0].write_bytes(b"rival\n")
+            return name
+
+        with mock.patch.object(handoff, "derive_prompt_name", run_rivalled):
+            rc, out, said = run_handoff_verb(handoff, argv, framing)
+        made = [p.relative_to(root).as_posix() for p in set(prompts.iterdir()) - before - set(rivals)]
+        number = [int(p.rsplit("-", 2)[1]) for p in made + [r.name for r in rivals]]
+        checked = run_handoff_verb(handoff, ["check", made[0]])[0] if len(made) == 1 else None
+        check_arm(state, 24, rc == 0 and checked == 0 and made[0] in out and number[0] == number[1] + 1
+                  and rivals[0].read_bytes() == b"rival\n" and said.count("handoff: description — ") == 1,
+                  "rival-name (%s) exited %d with %r, wrote %r beside the rival and check exited %s, not one file under "
+                  "the next number, the rival's bytes kept and one description" % (plant, rc, said, made, checked))
+    # an id in another letter case names the same file on Windows and macOS, so its number counts, or the retry never ends
+    folder = root / "case"
+    folder.mkdir()
+    (folder / own_name(folder, "2026-01-01", "PLAY-fxFix-1", "gov-builder")).write_text("x", encoding="utf-8")
+    name = own_name(folder, "2026-01-01", "PLAY-fxfix-1", "gov-builder")
+    check_arm(state, 24, name == "2026-01-01-prompt-PLAY-fxfix-1-2-builder.md",
+              "rival-case derived %s, not number 2, the first being taken in another letter case" % name)
+    # TOOL-aSharpLatch-2 AC3: `--out` overwrites, its render bounded at one, since `x` there would never end
+    out_rel = "mem/builds/fxFix/prompts/named.md"
+    specs = ("asked-1.md", "asked-2.md")
+    for spec in specs:
+        (root / spec).write_text("The fixture spec.\n", encoding="utf-8")
+        renders = []
+
+        def run_bounded(*args, **kwargs):
+            """The render once, a second call refused, so a retry under `--out` reds in place of hanging."""
+            renders.append(1)
+            if len(renders) > 1:
+                raise lib.RolesError("--out rendered twice")
+            return own_render(*args, **kwargs)
+
+        with mock.patch.object(handoff, "render_handoff", run_bounded):
+            rc, out, said = run_handoff_render(handoff, ("--role", "gov-builder", "--input", "spec=" + spec, "--out",
+                                                         out_rel))
+        held = lib.load_text(root / out_rel) if rc == 0 else ""
+        check_arm(state, 24, out.strip() == out_rel and [s for s in specs if s in held] == [spec],
+                  "out-overwrites (%s) exited %d with %r, not 0 with that task alone in %s" % (spec, rc, said, out_rel))
+
+
 #: Arm 25's frame (TOOL-dBoundRoles-23 AC1): the headings after the task's opening line, in skeleton order, of a
 #: framed item's work order handed inputs, an allowance and upstream rows; the `### inputs` block's own sub-heading
 #: is left out of the comparison. `### task:reuse` is the slot block every named unit's order carries
-#: (TOOL-dLinkedLibrary-2 S8); `### script` and `### allow` follow the allowance (TOOL-dWellOiledMachine-1001).
-FRAME_ORDER = ("### item", "### framing:job", "### input:spec", "### task:reuse", "### inputs", "### allowance",
-               "### script", "### allow", "### framing:population", "### upstream:rows", "### row contract",
-               "### framing:added", "### framing:no-stop", "### return", "### witness")
+#: (TOOL-dLinkedLibrary-2 S8); `### script` and `### allow` follow the allowance (TOOL-dWellOiledMachine-1001), and
+#: `### bug-classes`, every named unit's too, comes next (TOOL-dFurnishedOrders-4), and `### instructions`, every item's
+#: order's, closes the boundaries (TOOL-dFurnishedOrders-18). `### return-schema`, every
+#: order's, closes the contract (TOOL-dFurnishedOrders-19). `### memory` and `### code-notes`, every order's, and
+#: `### legacy`, a product role's, follow the inputs (TOOL-dFurnishedOrders-11), then `### code`, which the default of
+#: `memory.code-roles` gives the builder (TOOL-dFurnishedOrders-17), then `### problems`, every item's order's
+#: (TOOL-dFurnishedOrders-20).
+FRAME_ORDER = ("### item", "### framing:job", "### input:spec", "### task:reuse", "### inputs", "### memory",
+               "### code-notes", "### legacy", "### code", "### problems", "### allowance", "### script", "### allow",
+               "### bug-classes", "### instructions", "### framing:population", "### upstream:rows", "### row contract",
+               "### return-schema", "### framing:added", "### framing:no-stop", "### return", "### witness")
+
+
+def check_recorded_arguments(state, handoff, root, sub, roles, declaration):
+    """Arm 25's `recorded-arguments` (TOOL-aCountedHours-30 S7), last over `check_frame_arm`'s fixture at `root`: its
+    builder also reads `card:route?`, its item writes `product`, and the conf routes `src/`. The prompt writer is
+    rendered for that builder with every option a render takes, so `### destination` records each key of
+    `handoff.DESTINATION_KEYS` in order, and the task `frame` renders from them equals the one the same options and
+    `--framed-by` render. `roles.handoff-inputs` is bound to `content`, since under `reference` no block is cut from
+    the card. Staged against a `print_framed_spawn` that drops one `args.get`, it reds."""
+    reads = "upstream:rows?"
+    roles = {**roles, "gov-builder": (roles["gov-builder"][0].replace(reads, reads + ", card:route?"), "")}
+    build_fixture(root, roles)
+    with open(root / ".memory-tree.conf", "a", encoding="utf-8") as fh:
+        fh.write('ROUTED_PATHS="src/"\n')
+    (root / "card.md").write_text("# card\n\n## route\n- build: fxFix\n- unit: PLAY-fxFix-1\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(root), "add", "spec.md"], capture_output=True, stdin=subprocess.DEVNULL,
+                   env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
+    options = ("--input", "spec=spec.md", "--item", declaration["tag"], "--allowance", "src/moved.py", "--upstream",
+               "rows.txt", "--read", "record:fx#section.goal", "--card", "card.md")
+    framing = {"outcome": "framed", "job": "Build it.", "open": "- spec.md", "population": "- m1\n- m2",
+               "nostop": "Stop once committed.", "establishes": []}
+    with mock.patch.multiple(handoff, read_item_declaration=lambda *_a: dict(declaration, allowance="product"),
+                             check_memory_reads=lambda _root, _role, keys: (["%s 12 B" % k for k in keys], [])), \
+            mock.patch.object(lib, "read_policy_setting", lambda key, root, with_default=False:
+                              "content" if key == handoff.HANDOFF_INPUTS_KEY else None):
+        rc, rel, said = run_handoff_render(handoff, ("--role", handoff.PROMPT_WRITER, "--for", "gov-builder", "--input",
+                                                     "question=q", *options))
+        if rc != 0:
+            check_arm(state, 25, False, "recorded-arguments: the prompt writer's render exited %d with %r" % (rc, said))
+            return
+        writer = root / rel.strip()
+        order = lib.load_text(writer)
+        args = handoff.read_destination_args(order[handoff.TASK_HEAD_RE.search(order).start():])
+        first, second, _made, tasks = run_frame_routes(handoff, root, sub, writer, "pw3", framing,
+                                                       ("--role", "gov-builder", *options))
+    check_arm(state, 25, tuple(args) == handoff.DESTINATION_KEYS,
+              "recorded-arguments: the block records the keys %r, not every one of %r" % (tuple(args),
+                                                                                          handoff.DESTINATION_KEYS))
+    check_arm(state, 25, first[0] == second[0] == 0 and len(tasks) == 2 and tasks[0] == tasks[1],
+              "recorded-arguments: frame exited %d with %r and --framed-by %d with %r, their tasks not one text"
+              % (first[0], first[2][-300:], second[0], second[2][-300:]))
 
 
 def check_frame_arm(state):
@@ -1000,7 +1348,8 @@ def check_frame_arm(state):
     over a git fixture whose `gov-builder` reads `upstream:rows?` and returns a `checks` list, its item's declaration
     bound in place of the loop kit's verb, and a prompt writer's session as arm 24 writes it. `frame-order`: a
     render with `--item`, `--upstream` and `--framed-by` runs `FRAME_ORDER`, the return contract last.
-    Arm 27: the same render with `--read`, the budget read bound, places the `reads:` block in the material slot.
+    Arm 27: the same render with `--read`, the budget read bound, places the `reads:` list, under its `### reads`
+    heading, in the material slot. `recorded-arguments` is `check_recorded_arguments`.
     `frame-no-slot`: `roles_lib.derive_frame` over a block of slot `misc` raises naming it. `frame-no-population`:
     `--item` framed by a return with no `population` exits 1 naming `framing:population`, writing nothing.
     `population-over-bound`: thirty members render twelve and `… and 18 more`, and the return states `at most 30
@@ -1020,7 +1369,7 @@ def check_frame_arm(state):
     returns = "outcome:committed|returned, checks:list"
     roles = {handoff.PROMPT_WRITER: ("workflow: w4\nreads: input:question, input:work-order\nwrites: none\n"
                                      "return: %s\n" % template, ""),
-             "gov-builder": ("workflow: w1\nreads: input:spec, upstream:rows?\nwrites: product\n"
+             "gov-builder": ("workflow: w1\nacts-as: item\nreads: input:spec, upstream:rows?\nwrites: product\n"
                              "return: %s\n" % returns, "")}
     declaration = {"tag": "item.build.unit", "actor": "role:gov-builder", "step": "build", "inputs": ["input:spec"],
                    "outcomes": ["committed", "returned"], "allowance": "spec", "returns": returns,
@@ -1032,7 +1381,7 @@ def check_frame_arm(state):
                        env=env, stdin=subprocess.DEVNULL)
         kit, _tool_root = build_fixture(root, roles)
         (root / "spec.md").write_text("The fixture spec.\n", encoding="utf-8")
-        (root / "rows.txt").write_text("- row-1 · keep the seam\n- row-2 · one sort\n", encoding="utf-8")
+        (root / "rows.txt").write_text("item.design.seams#row-1 · seam · keep the seam\nitem.design.seams#row-2 · seam · one sort\n", encoding="utf-8")
         prompts = root / "mem" / "builds" / "fxFix" / "prompts"
         prompts.mkdir(parents=True)
         saved = (handoff.KIT_DIR, handoff.WORK_ORDER, handoff.read_item_declaration, os.getcwd(),
@@ -1049,8 +1398,9 @@ def check_frame_arm(state):
             sub = build_session_fixture(root, sid)
             members = "".join("- m%d\n" % n for n in range(1, 31))
             for aid, ret in (("pw1", {"outcome": "framed", "job": "Build it.", "population": "The members.\n" + members,
-                                      "added": "Hunt one more.", "nostop": "Stop once committed."}),
-                             ("pw2", {"outcome": "framed", "job": "Build it.", "nostop": "Stop once committed."})):
+                                      "added": "Hunt one more.", "nostop": "Stop once committed.", "establishes": []}),
+                             ("pw2", {"outcome": "framed", "job": "Build it.", "nostop": "Stop once committed.",
+                                      "establishes": []})):
                 write_agent_transcript(sub, aid, handoff.PROMPT_WRITER, task, ret)
             rc, out, said = run_handoff_render(handoff, item + ("--upstream", "rows.txt", "--framed-by", "pw1",
                                                                 "--stdout"))
@@ -1104,11 +1454,12 @@ def check_frame_arm(state):
             marker = lib.extract_prompt_marker(text[text.find("<!-- gov:handoff"):]) if text else None
             order = (marker.group("path"), marker.group("task_sha")) if marker else (rel, "0" * 12)
             got = [lib.check_return("gov-builder", "```json\n%s\n```" % json.dumps(
-                {"outcome": "returned", "checks": ["c"] * n}), root, order) for n in (12, 13)]
+                {"outcome": "returned", "checks": ["c"] * n, "establishes": []}), root, order) for n in (12, 13)]
             check_arm(state, 25, "\nchecks: at most 12 entries\n" in text and got[0] == [] and len(got[1]) == 1
                       and got[1][0].startswith("checks — 13 entries") and "bound of 12" in got[1][0],
                       "return-over-bound stated %r and check_return read %r, not 12 entries and one refusal naming "
                       "checks and the bound" % (text[text.rfind("### return"):][:200], got))
+            check_recorded_arguments(state, handoff, root, sub, roles, declaration)
         finally:
             os.chdir(saved[3])
             handoff.KIT_DIR, handoff.WORK_ORDER, handoff.read_item_declaration = saved[:3]
@@ -1167,6 +1518,263 @@ def check_frame_arm(state):
                 check_arm(state, 25, ok, "policy-low-owner under %s read %r, not %r" % (guard, got, want))
         finally:
             lib.read_policy_setting = reader
+
+
+def check_orienting_arm(state):
+    """Arm 28 (TOOL-aCountedHours-27 AC1-AC5): the entry points a framing lists and the drift block its writer judges,
+    `handoff.main` run in process over a git fixture, the policy reader bound to answer None and the playbook and
+    memory-tree kits found at this install's own. The fixture spec, PLAY-aFixture-1 at rev-2, declares `src/moved.py`,
+    changed since, `src/old.py`, deleted since, `src/own.py`, deleted since by a commit naming that unit alone, and
+    `src/new.py`, never made; a later commit names PLAY-aFixture-12, and the last rewrites its records region alone.
+    `open-placed`: `frame` puts both lines of `open` in one `### framing:open` block between the spec and the no-stop
+    line. `open-refused`: each bad `open`, and none at all, exits 1 naming the entry, the count or the field, the
+    `prompts/` folder unchanged; `src/planted.py` is on disk and never added, `src/lost.py` tracked and unlinked, so
+    each half of the entry-point condition alone refuses one of them. `open-framed-by`: that route refuses the
+    untracked path too, and renders a return with no `open` and no block. `open-unarmed`: with no playbook kit a symbol
+    goes ungraded under one note, and an untracked path is still refused. `drift`: the block names the deletion as
+    gone, the last path as absent then and now and the three commits newest first, one naming two units and one a unit
+    whose id opens with this one's among them, then the unit's two own commits, the second one touching `src/moved.py`
+    (TOOL-aCountedHours-31 S6), and the path the first deleted under their own headings, the same before and after the
+    records commit, and cuts each of the two lists at the bound under a whole count, each with its own tail.
+    `drift-no-unit`: a first line naming no id lists all five commits as drift and says the own ones are not told
+    apart. `drift-destination` (TOOL-aCountedHours-30 S1): a render for each role of the real catalogue that reads
+    `input:spec` carries the block where that role's `writes` is `product` and nowhere else, with a role on each side.
+    `drift-unmeasured`: a spec with no rev token, an uncommitted rev or no declared path, a refused git read and no
+    memory-tree kit each answer their one line, the render exiting 0, and `--input spec-drift=x` exits 2. Staged
+    against a `check_entry_points` returning `[]`, `open-refused` and `open-framed-by` red; against a
+    `read_spec_commit` answering the spec's last commit, `drift` reds; with the `writes` condition cut from
+    `render_handoff`, `drift-destination` does. WHAT IT DOES NOT CHECK: what a prompt writer makes of either."""
+    import handoff
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    catalogue = {slot: role["keys"] for slot, role in lib.load_roles(KIT_DIR).items()}
+    keys = catalogue[handoff.PROMPT_WRITER]
+    readers = {slot: held["writes"] for slot, held in catalogue.items()
+               if "input:spec" in [lib.parse_read_key(k)[0] for k in held["reads"].split(",") if k.strip()]}
+    roles = {handoff.PROMPT_WRITER: ("workflow: w4\nreads: %s\nwrites: none\nreturn: %s\n"
+                                     % (keys["reads"], keys["return"]), ""),
+             **{slot: ("workflow: w1\nreads: input:spec\nwrites: %s\n"
+                       "return: outcome:committed|returned, checks:list\n" % writes, "")
+                for slot, writes in readers.items()}}
+    sid = "0123abcd-0000-4000-8000-00000000f4f6"
+    own_resolver, absent = lib.resolve_kit_dir, set()
+
+    def resolve_real_kit(home, anchor, here):
+        if anchor in absent:
+            raise LookupError("no %s kit in this fixture" % home)
+        return own_resolver(home, anchor, KIT_DIR if anchor in ("positional.py", "design_lib.py") else here)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+
+        def run_git(*args):
+            return subprocess.run(["git", "-C", str(root), "-c", "user.name=fx", "-c", "user.email=fx@example.invalid",
+                                   "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false", *args], env=env, check=True,
+                                  capture_output=True, encoding="utf-8", stdin=subprocess.DEVNULL).stdout.strip()
+
+        def write_commit(subject, **files):
+            for name, text in files.items():
+                path = root / {"spec": "spec.md", "doc": "src/note.md"}.get(name, "src/%s.py" % name)
+                path.parent.mkdir(exist_ok=True)
+                path.write_text(text, encoding="utf-8", newline="\n")
+            run_git("add", "spec.md", "src")
+            run_git("commit", "-q", "-m", subject)
+            return run_git("rev-parse", "--short", "HEAD")
+
+        run_git("init", "-q")
+        kit, _tool_root = build_fixture(root, roles)
+        prompts = root / "mem" / "builds" / "fxFix" / "prompts"
+        prompts.mkdir(parents=True)
+        spec = ("# PLAY-aFixture-1 — the fixture's unit\n\n**Status:** SPECCED · rev-2 · 2026-01-02 · node a\n\n"
+                "<!-- records -->\n\n### Files touched (estimate)\n\n- `src/moved.py`\n- `src/old.py`\n- `src/own.py`\n- `src/new.py`, "
+                "and `tools/` at large\n")
+        write_commit("spec at rev-1", spec=spec.replace("rev-2", "rev-1"), moved="A = 1\n", old="B = 1\n", own="C = 1\n",
+                     lost="D = 1\n", doc="note\n")
+        write_commit("spec at rev-2", spec=spec)
+        two, own, again, later = ("PLAY-aFixture-1 PLAY-aFixture-3 — the reader moved", "build(aFixture): PLAY-aFixture-1 "
+                                  "— its own pass", "build(aFixture): PLAY-aFixture-1 — its own pass, mended",
+                                  "build(aFixture): PLAY-aFixture-12 — a later unit's pass")
+        moved = write_commit(two, moved="def read_it():\n    return 1\n")
+        (root / "src" / "old.py").unlink()
+        gone = write_commit("the old file goes")
+        (root / "src" / "own.py").unlink()
+        passed = write_commit(own)
+        mended = write_commit(again, moved="def read_it():\n    return 3\n")
+        after = write_commit(later, moved="def read_it():\n    return 2\n")
+        writer = ("--role", handoff.PROMPT_WRITER, "--for", "gov-builder", "--input", "question=q", "--input", "spec=spec.md")
+        builder = ("--role", "gov-builder", "--input", "spec=spec.md", "--framed-by")
+        with contextlib.chdir(root), mock.patch.object(lib, "resolve_kit_dir", resolve_real_kit), \
+                mock.patch.object(lib, "read_policy_setting", lambda key, root, with_default=False: None), \
+                mock.patch.multiple(handoff, KIT_DIR=kit, WORK_ORDER=KIT_DIR / lib.WORK_ORDER_REL), \
+                mock.patch.dict(os.environ, CLAUDE_CONFIG_DIR=str(root / "cfg"), CLAUDE_CODE_SESSION_ID=sid):
+            first = handoff.render_spec_drift(root, "spec.md")
+            write_commit("the records region re-rendered", spec=spec.replace("records -->", "records -->\n\n| a row |"))
+            (root / "src" / "planted.py").write_text("E = 1\n", encoding="utf-8")   # never added
+            (root / "src" / "lost.py").unlink()   # tracked, and gone from the working tree alone
+            rc, rel, said = run_handoff_render(handoff, writer)
+            order = lib.load_text(root / rel.strip()) if rc == 0 else ""
+            marker = lib.extract_unfenced_marker(order)
+            want = ("gone since: 1\n- src/old.py\nabsent then and now: 1\n- src/new.py\ncommits since on a declared path: "
+                    "3, newest first\n- %s %s\n- %s the old file goes\n- %s %s\nthis unit's own commits, "
+                    "PLAY-aFixture-1: 2, newest first\n- %s %s\n- %s %s\ngone by this unit's own commits: 1\n- src/own.py"
+                    % (after, later, gone, moved, two, mended, again, passed, own))
+            drift = handoff.render_spec_drift(root, "spec.md")
+            check_arm(state, 28, marker is not None and drift.split("\n", 1)[1:] == [want] and first == drift
+                      and "4 declared path(s)" in drift and "\n%s\n" % drift in order
+                      and order.count("\n### %s\n" % handoff.SPEC_DRIFT_KEY) == 1,
+                      "drift: the render exited %d with %r, its block %r after %r, not the lines %r"
+                      % (rc, said[-300:], drift, first, want))
+            if marker is None:
+                return
+            with mock.patch.object(lib, "FRAME_LIST_BOUND", 1):
+                cut = handoff.render_spec_drift(root, "spec.md").split("\n")
+            check_arm(state, 28, cut[5].endswith(": 3, newest first") and len(cut) == 13 and cut[7].startswith(
+                "… and 2 more; git log --oneline ") and cut[7].endswith(", this unit's own commits too")
+                and cut[8].endswith(": 2, newest first") and cut[10].startswith("… and 1 more; git log --oneline ")
+                and cut[10].endswith(", the others too"),
+                "drift: past a bound of 1 the two lists read %r" % cut[5:])
+            (root / "spec.md").write_text(spec.replace("PLAY-aFixture-1", "A title"), encoding="utf-8", newline="\n")
+            got = handoff.render_spec_drift(root, "spec.md").split("\n", 1)[1]
+            want = ("gone since: 2\n- src/old.py\n- src/own.py\nabsent then and now: 1\n- src/new.py\ncommits since on a "
+                    "declared path: 5, newest first\n- %s %s\n- %s %s\n- %s %s\n- %s the old file goes\n- %s %s\nthis unit's own "
+                    "commits: not told apart — spec.md names no unit id in its first line"
+                    % (after, later, mended, again, passed, own, gone, moved, two))
+            check_arm(state, 28, got == want, "drift-no-unit read %r, not %r" % (got, want))
+            (root / "spec.md").write_text(spec, encoding="utf-8", newline="\n")
+            handed = {}
+            for slot in readers:
+                rc, out, said = run_handoff_render(handoff, ("--role", handoff.PROMPT_WRITER, "--for", slot, "--input",
+                                                             "question=q", "--input", "spec=spec.md", "--stdout"))
+                handed[slot] = out.count("\n### %s\n" % handoff.SPEC_DRIFT_KEY) if rc == 0 else said[-300:]
+            product = {slot for slot, writes in readers.items() if writes == "product"}
+            check_arm(state, 28, 0 < len(product) < len(readers)
+                      and handed == {slot: int(slot in product) for slot in readers},
+                      "drift-destination: the blocks per role read %r, not one for each of %r alone, or no role is on "
+                      "one side" % (handed, sorted(product)))
+            for plant, text, said_at in (
+                    ("no rev", spec.replace("rev-2 · ", ""), "unmeasured — spec.md carries no status header with a rev"),
+                    ("uncommitted rev", spec.replace("rev-2", "rev-3"),
+                     "unmeasured — no commit in this clone minted rev-3 of spec.md"),
+                    ("no declared path", spec.replace("### Files touched", "### Files"),
+                     "unmeasured — spec.md declares no path under Files touched")):
+                (root / "spec.md").write_text(text, encoding="utf-8", newline="\n")
+                rc, out, said = run_handoff_render(handoff, writer + ("--stdout",))
+                check_arm(state, 28, rc == 0 and "\n%s\n" % said_at in out,
+                          "drift-unmeasured (%s) exited %d with %r, not 0 handing %r" % (plant, rc, said[-300:], said_at))
+            (root / "spec.md").write_text(spec, encoding="utf-8", newline="\n")
+            refused = subprocess.CalledProcessError(128, ["git", "-C", "x", "log"], stderr="fatal: planted\nmore\n")
+            with mock.patch.object(handoff, "read_spec_commit", side_effect=refused):
+                got = handoff.render_spec_drift(root, "spec.md")
+            absent.add("design_lib.py")
+            got = (got, handoff.render_spec_drift(root, "spec.md"))
+            absent.clear()
+            check_arm(state, 28, got == ("unmeasured — git log: fatal: planted", "unarmed — no memory-tree kit holds "
+                                         "design_lib.py, so nothing was measured"),
+                      "drift-unmeasured: a refused git read and no memory-tree kit read %r" % (got,))
+            try:
+                rc = run_handoff_render(handoff, writer + ("--input", "spec-drift=x"))[0]
+            except SystemExit as e:
+                rc = e.code
+            check_arm(state, 28, rc == 2, "--input spec-drift=x exited %r, not 2" % rc)
+
+            good = {"outcome": "framed", "job": "Build it.", "nostop": "Stop once committed.", "establishes": [],
+                    "open": "- src/moved.py#read_it\n- src/moved.py"}
+            path = marker.group("path")
+            before = set(prompts.iterdir())
+            rc, _out, said = run_handoff_verb(handoff, ["frame", path], json.dumps(good))
+            made = "".join(lib.load_text(p) for p in set(prompts.iterdir()) - before)
+            heads = [line for _n, line in lib.read_unfenced_lines(made) if line and line.startswith("### ")]
+            at = [heads.index(h) if heads.count(h) == 1 else -1
+                  for h in ("### input:spec", "### framing:open", "### framing:no-stop")]
+            check_arm(state, 28, rc == 0 and -1 < at[0] < at[1] < at[2]
+                      and at[1] > max(n for n, h in enumerate(heads) if h.startswith("### input:"))
+                      and "\n### framing:open\n\n%s\n\n" % good["open"] in made,
+                      "open-placed exited %d with %r, the headings %r" % (rc, said[-300:], heads))
+            count = lib.FRAME_LIST_BOUND + 1
+            for text, naming in (("- src/planted.py", "`src/planted.py`"), ("- src/lost.py", "`src/lost.py`"),
+                                 ("- src", "`src`"),
+                                 ("- src/moved.py#read_that", "`src/moved.py#read_that`"),
+                                 ("- src/note.md#note", "`src/note.md#note`"), ("src/moved.py", "`src/moved.py`"),
+                                 ("", "open — "), ("- src/moved.py\n" * count, "%d entries" % count),
+                                 ("- ../out.py", "../out.py"), (None, "open — the role is handed a spec")):
+                framing = {k: v for k, v in dict(good, open=text).items() if v is not None}
+                before = set(prompts.iterdir())
+                rc, out, said = run_handoff_verb(handoff, ["frame", path], json.dumps(framing))
+                check_arm(state, 28, rc == 1 and naming in said and not out and set(prompts.iterdir()) == before,
+                          "open-refused (%r) exited %d with %r, not 1 naming %r and nothing written"
+                          % (text, rc, said[-300:], naming))
+            check_arm(state, 28, len(handoff.check_entry_points(root, " \n", None)) == 1,
+                      "open-refused: a text of no entry met no refusal of check_entry_points' own")
+            sub = build_session_fixture(root, sid)
+            task = marker.group(0) + "\n\n" + order[handoff.TASK_HEAD_RE.search(order).start():]
+            write_agent_transcript(sub, "pw1", handoff.PROMPT_WRITER, task, dict(good, open="- src/planted.py"))
+            write_agent_transcript(sub, "pw2", handoff.PROMPT_WRITER, task,
+                                   {k: v for k, v in good.items() if k != "open"})
+            rc, out, said = run_handoff_render(handoff, builder + ("pw1", "--stdout"))
+            check_arm(state, 28, rc == 1 and "`src/planted.py`" in said and not out,
+                      "open-framed-by exited %d with %r, not 1 naming the untracked path" % (rc, said[-300:]))
+            rc, out, said = run_handoff_render(handoff, builder + ("pw2", "--stdout"))
+            check_arm(state, 28, rc == 0 and "\n### framing:job\n" in out and "### framing:open" not in out,
+                      "open-framed-by with no open exited %d with %r, not 0 with no framing:open block" % (rc, said[-300:]))
+            absent.add("positional.py")
+            notes = []
+            got = handoff.check_entry_points(root, "- src/moved.py#read_that\n- src/planted.py", notes)
+            check_arm(state, 28, len(got) == 1 and "`src/planted.py`" in got[0] and len(notes) == 1
+                      and notes[0].startswith("open — unarmed: "),
+                      "open-unarmed read %r with the notes %r, not the untracked path and one note" % (got, notes))
+
+
+def scan_spawn_commands(text, to_line_end=False):
+    """`(line number, command)` of each `handoff.py` render command in `text` that a session is told to run, its
+    wrapped lines joined (TOOL-aCountedHours-30 S5). A command opens at the verb with its `--role` and ends at the
+    first closing backtick, closing quote at a line's end, blank line or next `handoff.py`, or with `to_line_end`,
+    for a `.js` template literal, which nests backticks, at the line's end. It is a spawn command where it carries
+    `--build` or `--framed-by` and no `--stand-in`, which leaves out a bare mention and a synopsis."""
+    end_re = re.compile(r"$" if to_line_end else r'`|"[ \t]*$|\n[ \t]*\n|handoff\.py', re.M)
+    out = []
+    for m in re.finditer(r"handoff\.py render --role ", text):
+        end = end_re.search(text, m.end())
+        command = " ".join(text[m.start():end.start() if end else len(text)].split())
+        if ("--build" in command or "--framed-by" in command) and "--stand-in" not in command:
+            out.append((text.count("\n", 0, m.start()) + 1, command))
+    return out
+
+
+def check_spawn_commands_arm(state):
+    """Arm 29 (TOOL-aCountedHours-30 AC6): every spawn command this kit prints and every one `help/` documents carries
+    `--part pointer`, without which the render prints a path no spawn guard admits as a prompt. It reads each text
+    file of the kit but a `*.test.sh`, and each page under the checkout's `help/` where that holds `roles.md`. Each
+    known carrier must yield a command, so an empty read reds; a planted flagless command must be reported and a
+    planted bare mention not. The plants are composed here, so this file holds none. Staged by the flag cut from one
+    `[[drive]]` row. WHAT IT DOES NOT CHECK: a command a program assembles in pieces, another kit's texts, or a
+    rendered copy, which its own render leg holds to its source."""
+    def scan_unflagged(text, to_line_end=False):
+        return [n for n, command in scan_spawn_commands(text, to_line_end) if "--part pointer" not in command]
+
+    files = {p.relative_to(KIT_DIR).as_posix(): p for p in KIT_DIR.rglob("*")
+             if p.suffix in (".md", ".toml", ".js", ".json", ".py", ".sh") and not p.name.endswith(".test.sh")}
+    carriers = ["kit.toml", "SKILL.template.md", "spawn-guard.js"]
+    try:
+        with contextlib.chdir(KIT_DIR):
+            pages = derive_tool_root(KIT_DIR)[2] / "help"
+    except lib.RolesError:   # a kit outside any repository, which has no help pages beside it
+        pages = None
+    if pages is not None and (pages / "roles.md").is_file():
+        files.update({"help/" + p.relative_to(pages).as_posix(): p for p in pages.rglob("*.md")})
+        carriers.append("help/roles.md")
+    counts, bad = {}, []
+    for name, path in sorted(files.items()):
+        text = lib.load_text(path)
+        counts[name] = len(scan_spawn_commands(text, path.suffix == ".js"))
+        bad += ["%s:%d" % (name, n) for n in scan_unflagged(text, path.suffix == ".js")]
+    check_arm(state, 29, not bad, "%d of %d spawn command(s) carry no --part pointer: %s"
+              % (len(bad), sum(counts.values()), ", ".join(bad)))
+    empty = [name for name in carriers if not counts.get(name)]
+    check_arm(state, 29, not empty, "%d spawn command(s) read, and none from %s" % (sum(counts.values()), ", ".join(empty)))
+    verb = "handoff.py " + "render --role gov-builder"
+    got = scan_unflagged("Bare: `%s`, then\n`%s --build <slug>\n  --unit <id>`, then `%s --build <slug>\n"
+                         "  --part pointer`.\n" % (verb, verb, verb)), scan_unflagged("a: `%s ${x ? `y` : ''} --framed-by z`,\n" % verb, True)
+    check_arm(state, 29, got == ([2], [1]), "the planted flagless commands were read at the lines %r, not 2, and 1 of the "
+              "script" % (got,))
 
 
 def read_return_dir():
@@ -1228,6 +1836,63 @@ def check_agent_root_arms(state, roles):
             sys.path[:] = saved[5]
 
 
+#: Arm 4's guide (TOOL-dFurnishedOrders-8 S7): two `##` sections, the first holding a fenced `## ` line and a
+#: heading of its own, so a cut at every heading line ends the first early.
+FIXTURE_GUIDE = ("# Guide\n\n## One\n\nFirst line.\n\n### Inner\n\n```\n## not a heading\n```\n\nLast line.\n\n"
+                 "## Two\n\nThe second section.\n")
+#: Its stand-in for the playbook kit's resolver: `show <tag> --json` over the guide's two sections, their extents
+#: typed here as the tag index derives them, one `section` row each as `gov_tag.py` prints it, exit 1 on any other tag.
+FIXTURE_RESOLVER = ('import json, sys\ntag, path = sys.argv[2], "mem/guides/GUIDE.md"\n'
+                    'lo, hi = {"doc.guide#one": (3, 14), "doc.guide#two": (15, 17)}.get(tag, (0, 0))\n'
+                    'text = "\\n".join(open(path, encoding="utf-8").read().split("\\n")[lo - 1:hi])\n'
+                    'print(json.dumps([{"tag": tag, "kind": "section", "path": path, "line": lo, "end_line": hi, '
+                    '"text": text}] if lo else []))\n'
+                    'sys.exit(0 if lo else 1)\n')
+
+
+def check_slices_arm(state, roles):
+    """Arm 4's slice half (TOOL-dFurnishedOrders-8 S7, AC1, AC2, AC8): `r-one` declares the guide's first section.
+    Under `handed` the file closes with `### Facts` then `### Method slices`, the section the resolver's row holds
+    whole, its own heading demoted and its fenced line untouched; under `pointer`, with the one line naming tag,
+    path and lines; `r-two`, declaring none, carries no such heading; and a tag no section answers refuses the
+    render naming the role and the tag. Staged by re-cutting the row at every heading line, the `handed` half reds. The
+    resolver is a stand-in; the real one is observed by the adopter self-test's arm 56."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        extra = roles["r-one"][0] + "slices: doc.guide#one\n"
+        kit, tool_root = build_fixture(root, {"r-one": (extra, ""), "r-two": roles["r-two"]})
+        pb_home = "playbook"   # joined through this one name, as arm 20's is
+        (tool_root / pb_home).mkdir()
+        (tool_root / pb_home / "gov_tag.py").write_text(FIXTURE_RESOLVER, encoding="utf-8")
+        (root / "mem" / "guides").mkdir(parents=True)
+        (root / "mem" / "guides" / "GUIDE.md").write_text(FIXTURE_GUIDE, encoding="utf-8")
+        facts = "### Facts\n\n- **Fact:** one.\n"
+        reader = lib.read_policy_setting
+        try:
+            for mode, want in (("handed", "\n### Method slices\n\n#### doc.guide#one — mem/guides/GUIDE.md:3-14\n\n"
+                                          "First line.\n\n##### Inner\n\n```\n## not a heading\n```\n\nLast line.\n"),
+                               ("pointer", "\n### Method slices\n\n- `doc.guide#one` — `mem/guides/GUIDE.md` lines 3-14\n")):
+                lib.read_policy_setting = (lambda key, at, with_default=False, v=mode:
+                                           v if key == "instructions.slices" else None)
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    rc = run_mode("write", kit, tool_root, root)
+                texts = {p.stem: p.read_text(encoding="utf-8") for p in (root / AGENTS_REL).glob("*.md")}
+                check_arm(state, 4, rc == 0 and texts.get("r-one", "").endswith(facts + want),
+                          "under %s the declared slice is not carried after the Facts as %r: %r"
+                          % (mode, want, texts.get("r-one", "")[-400:]))
+                check_arm(state, 4, "### Method slices" not in texts.get("r-two", "### Method slices"),
+                          "a role declaring no slice carries the heading under %s" % mode)
+        finally:
+            lib.read_policy_setting = reader
+        p = kit / "agents" / "r-one.agent.md"
+        p.write_text(p.read_text(encoding="utf-8").replace("doc.guide#one", "doc.guide#none"), encoding="utf-8")
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            rc = run_mode("write", kit, tool_root, root)
+        check_arm(state, 4, rc == 2 and "r-one.agent.md: R3" in err.getvalue() and "doc.guide#none" in err.getvalue(),
+                  "a slice no section answers exited %d without naming the role and the tag: %s" % (rc, err.getvalue()))
+
+
 def run_selftest():
     """The arms over fixture catalogues; prints PASS or FAIL with the assertion count. Each fixture is a
     non-git temporary directory, where the policy kit's reader names no commit, so the run binds
@@ -1268,14 +1933,13 @@ def run_selftest():
                   "a leftover house text file reached the type")
         check_arm(state, 3, bool(texts) and not any("<!-- gov:repo -->" in t for t in texts.values()),
                   "a tree with no overlay rendered a marked part")
-        carried = ("### Protocols — read the one whose trigger holds\n\n- A pass: `mem/P.md`.\n\n"
-                   "### Facts\n\n- **Fact:** one.\n")
+        carried = "### Facts\n\n- **Fact:** one.\n"
         check_arm(state, 4, texts.get("r-one", "").endswith(
             "\n## Charter\n\n### Charter rules\n\n- [one] Rule one.\n- [two] Rule two.\n\n" + carried),
             "two rule tags were not carried in charter order before the carried sections")
         check_arm(state, 4, texts.get("r-two", "").endswith("\n## Charter\n\n" + carried)
                   and "### Charter rules" not in texts.get("r-two", ""),
-                  "an empty rules list did not carry the two sections alone")
+                  "an empty rules list did not carry the Facts section alone")
         check_arm(state, 4, not any("after the region" in t for t in texts.values()),
                   "a type carries text from outside the playbook region")
         check_arm(state, 5, index["harnesses"] == [FIXTURE_HARNESS.format(prefix=FIXTURE_ROOT)],
@@ -1564,6 +2228,7 @@ def run_selftest():
                           and not any(ln.startswith("render_agents: misplaced") for ln in lines),
                           "%s: a namesake at %s beside no mark of its kit exited %d under --check, or "
                           "did not read as the note alone" % (case, namesake, rc))
+    check_slices_arm(state, roles)
     check_charter_shape_arms(state, roles)
     check_ranked_arms(state, roles)
     check_agent_root_arms(state, roles)
@@ -1656,6 +2321,8 @@ def run_selftest():
     check_no_spawn_arm(state, roles)
     check_framing_arm(state)
     check_frame_arm(state)
+    check_orienting_arm(state)
+    check_spawn_commands_arm(state)
     lib.read_policy_setting = own_reader
     for line in state["fail"]:
         print("render_agents selftest: FAIL %s" % line)

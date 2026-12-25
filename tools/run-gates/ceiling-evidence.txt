@@ -102,7 +102,7 @@ lexicon wiring	9.4	1	d	2026-11-22	runner
 line length	8.9	1	a	2026-09-06	runner
 line-length gate selftest	86.2	2	a	2026-09-24	runner
 loop budget fixtures	669.0	1	a	2026-12-20	the gate sweep ran this leg alone on node a 2026-12-19 over ce47cf6a0, before TOOL-dWellOiledMachine-1011 repaired its request plants
-loop placement fixtures	79.2	1	d	2026-11-21	direct CLI, each of its 29 plants alone, base 57513c1df, node d, TOOL-dPlacedRequest-99 S5
+loop placement fixtures	206.1	1	d	2026-12-24	direct CLI, the sum of its 34 plants each run alone, every plant held, base e0f261ed plus the TOOL-dMendedMail-8 fixes on a scratch copy, node d 2026-12-23, box load not measured, not a whole run of the suite, TOOL-dMendedMail-17
 manifest-check self-test	3240.0	1	d	2026-11-21	PINNED proxy, not a run: the row worst reading 2547s plus 34 card-store plants by direct CLI, base 57513c1df, node d, TOOL-dPlacedRequest-99 S1
 marker contracts	93.7	1	a	2026-09-06	runner
 memory hygiene	86.8	1	a	2026-09-24	runner
@@ -125,6 +125,7 @@ playbook render selftest	1.5	2	a	2026-09-24	runner
 playbook render wiring	8.1	1	a	2026-11-13	runner
 playbook render wiring	4.1	1	d	2026-11-22	runner
 playbook validity gate	231.1	1	a	2026-09-06	runner
+policy check	171.0	1	a	2026-12-24	direct run of the leg's own argv at c2f460779a, exit 0, the slowest of 25 completed runs that took 46.8 to 171.0 s, on a node loaded by other sessions; a loaded upper bound, no quiet reading exists; runs under a bar were killed at the 180 s ceiling
 policy fixtures	1210.0	1	a	2026-11-13	the leg's own argv alone on a scratch clone of 2ba17e9d6 on node a, one whole run, timed by date arithmetic, close of TOOL-aNimbleMend-15
 positional (the citation check alone)	52.1	1	a	2026-11-13	runner
 positional (the citation check alone)	27.3	1	d	2026-11-22	runner

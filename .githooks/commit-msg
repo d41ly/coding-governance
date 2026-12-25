@@ -12,7 +12,8 @@
 # business; the two steps that grade an ordinary commit are the unattended one described below and
 # THE RED-FIX TRAILER block (TOOL-dEarlyVerdict-1), which, only where the message holds a `Red-fix:`
 # line, runs the memory-tree kit's `routed_commits.py --red-fix-message` and refuses a value naming no
-# leg of the manifest the index holds, as the push's RANGE half would. With one, it hands the pending merge to the memory-tree kit's transition audit,
+# leg of the manifest the index holds, as the push's RANGE half would, and a commit over one of the lane's
+# four limits (TOOL-aSingleRefusal-2). With one, it hands the pending merge to the memory-tree kit's transition audit,
 # which parents it on HEAD and every `MERGE_HEAD` line and trees it on the INDEX, and refuses the
 # commit when a row change crosses the mode boundary with no `RELOCATED` provenance row.
 #
@@ -30,10 +31,12 @@
 # without a python launcher or without the kit, and in both cases it SAYS SO and lets the commit
 # through — a commit-time carrier that blocks work because an interpreter is missing gets disabled,
 # and the same audit binds again at the push boundary, where check 26 runs over the whole history.
+# A wrong shell is no missing launcher: under WSL's bash over a Windows checkout every arm that needs
+# python stops the commit, exit 2, naming the shell to use.
 #
 # ONE QUESTION RUNS ON EVERY COMMIT, AHEAD OF THE MERGE-ONLY EXIT (TOOL-aWindowedPass-3): the
 # unattended kit's `--check-commit`, which refuses an open dispatched pass's commit that stages a path
-# its declaration does not cover, while `--dispatch` can still widen it. It answers silently when no
+# its declaration does not cover and another open pass holds. It answers silently when no
 # run is bound to this worktree's branch. Its refusal and the red-fix block's exit 1 are the only
 # things here that block an ordinary commit; an absent kit or conf skips it, and check 23 still grades
 # the pass at the close.
@@ -72,6 +75,25 @@ write_commit_witness() { # hook name · message file or "" -> the one witness li
 top=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 # The ONE success exit: every path below that admits the commit leaves through it.
 finish_ok() { write_commit_witness commit-msg "$1"; exit 0; }
+# The python launcher, through the repo's ONE resolver. Sourced from a DERIVED path rather than
+# carried inline: an inline copy is a second set of bytes to keep byte-identical, and this file is
+# gov-side only — an adopter wires its own carrier, which is what the runbook's switch section says.
+# Loaded once, by whichever arm below needs it first.
+py=""
+load_python() {  # -> 0 with py set · 1 no resolver · 3 no usable launcher
+  [ -n "$py" ] && return 0
+  local base resolver=""
+  for base in "$top/$tool_root/lib" "$top/lib"; do
+    if [ -f "$base/resolve-python.sh" ]; then resolver="$base/resolve-python.sh"; break; fi
+  done
+  [ -n "$resolver" ] || return 1
+  # shellcheck source=/dev/null
+  . "$resolver"
+  . "${resolver%/*}/refuse-wrong-shell.sh"
+  refuse_wrong_shell || exit 2
+  py=$(resolve_python) || { py=""; return 3; }
+}
+
 # THE REFUSAL JOURNAL (TOOL-dWellOiledMachine-49 S3): each refusing exit below runs the runtime kit's `breaker.py
 # refusal` once, `--pack git:commit-msg --actor self`, naming the check that refused, through the python
 # `load_python` resolves, then exits with that check's status. With neither GOV_ACT nor CLAUDE_CODE_SESSION_ID
@@ -81,9 +103,10 @@ write_refusal_exit() { # rule · exit status -> the journal line where a kit and
     local base
     for base in "$top/$tool_root/runtime" "$top/runtime"; do
       if [ -f "$base/breaker.py" ]; then
-        load_python && "$py" "$base/breaker.py" refusal --pack git:commit-msg --rule "$1" --actor self \
+        # A subshell, so a wrong shell's own exit leaves the refusing check's status standing.
+        ( load_python && "$py" "$base/breaker.py" refusal --pack git:commit-msg --rule "$1" --actor self \
           --remedy "fix what the refusing check names and commit again" \
-          ${CLAUDE_CODE_SESSION_ID:+--session "$CLAUDE_CODE_SESSION_ID"}
+          ${CLAUDE_CODE_SESSION_ID:+--session "$CLAUDE_CODE_SESSION_ID"} )
         break
       fi
     done
@@ -122,25 +145,6 @@ if [ -z "$un_ran" ] && [ -f "$top/.unattended.conf" ]; then
   echo "commit-msg: .unattended.conf is here but the unattended kit is not, so the commit-time check did NOT run; check 23 still grades this commit at the close."
 fi
 
-# The python launcher, through the repo's ONE resolver. Sourced from a DERIVED path rather than
-# carried inline: an inline copy is a second set of bytes to keep byte-identical, and this file is
-# gov-side only — an adopter wires its own carrier, which is what the runbook's switch section says.
-# Loaded once, by whichever arm below needs it first.
-py=""
-load_python() {  # -> 0 with py set · 1 no resolver · 2 the wrong shell · 3 no usable launcher
-  [ -n "$py" ] && return 0
-  local base resolver=""
-  for base in "$top/$tool_root/lib" "$top/lib"; do
-    if [ -f "$base/resolve-python.sh" ]; then resolver="$base/resolve-python.sh"; break; fi
-  done
-  [ -n "$resolver" ] || return 1
-  # shellcheck source=/dev/null
-  . "$resolver"
-  . "${resolver%/*}/refuse-wrong-shell.sh"
-  refuse_wrong_shell || return 2
-  py=$(resolve_python) || { py=""; return 3; }
-}
-
 # THE COMMIT-KEY ARM (TOOL-dWellOiledMachine-33 S9), on every commit ahead of the merge-only exit: where
 # `commits.edge-check` reads `commit-msg`, strict's cell, the runtime kit's `commit_keys.py --message` grades
 # the commit being made and a finding refuses it; `push-leg` and `off` answer 0 there. The policy file is
@@ -167,8 +171,10 @@ fi
 git_dir=$(git rev-parse --git-dir 2>/dev/null) || finish_ok "$1"
 
 # THE RED-FIX TRAILER, at the commit that writes it (TOOL-dEarlyVerdict-1). The RANGE half's own
-# predicate over this message and the index. No `Red-fix:` line starts no python.
-# WHAT IT DOES NOT CHECK: the lane key, the four limits, and a merge's message; the push grades those.
+# predicate over this message and the index, and the lane's four limits over what this commit adds to HEAD
+# (TOOL-aSingleRefusal-2). No `Red-fix:` line starts no python.
+# WHAT IT DOES NOT CHECK: the lane key, an amend against the commit it replaces, and a merge's message;
+# the push grades those.
 if [ ! -f "$git_dir/MERGE_HEAD" ] && grep -qiE '^red-fix[[:space:]]*:' "$1" 2>/dev/null; then
   rf_module=""
   for base in "$top/$tool_root/$kit_name" "$top/$kit_name"; do
@@ -202,7 +208,6 @@ case "$rc" in
   1) echo "commit-msg: the python-launcher resolver is not beside this tree, so the transition audit"
      echo "commit-msg: did NOT run over this merge. Check 26 still binds at the push boundary."
      finish_ok "$1" ;;
-  2) exit 2 ;;
   3) echo "commit-msg: no usable python launcher, so the transition audit did NOT run over this merge."
      echo "commit-msg: Check 26 still binds at the push boundary."
      finish_ok "$1" ;;

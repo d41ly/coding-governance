@@ -1,0 +1,131 @@
+# aCountedHours — asks
+
+## Asks
+- TOOL-aCountedHours-1 · filed 2026-12-22 · FIND WHERE THE HOURS OF dWellOiledMachine AND dLinkedLibrary WENT, and say what is fixed and what still costs. Both runs opened on 2026-12-04 and landed on 2026-12-18 and 2026-12-22 · accept a research record under this folder accounts for the wall-clock of each run, names every bottleneck with its measured cost and its state on origin/main, and proposes a fix for each
+- TOOL-aCountedHours-2 · filed 2026-12-22 · TIME THE REPAIRED DISPATCH AND PASS LEGS ON A LARGE BUILD, and give the open-pass reader one history walk for all units. read_open_passes still runs inside --dispatch and --audit and grew the audit from 4 s to over 200 s, PINNED 2026-12-22 · accept one dispatch, one audit and one pass-leg run on a build of 100 or more dispatched units are timed, and the first two finish in under a minute
+- TOOL-aCountedHours-3 · filed 2026-12-22 · OWNER DECISION. LET THE NEXT DISJOINT UNIT START WHILE THE PASS LEGS RUN. The unattended protocol section 12 and `doc.build-method#m6-passes-commits-parallelism` make the build wait · accept the owner rules on the wait, and the protocol, the method and the harness say the same thing
+- TOOL-aCountedHours-4 · filed 2026-12-22 · DERIVE THE COMPANION FILES INTO A WRITE SET AT DISPATCH, the stamp, manifest, map, ledger and generated outputs, and let a builder with no open sibling widen its own set · accept a builder whose commit needs only a derived companion commits without a second dispatch
+- TOOL-aCountedHours-5 · filed 2026-12-22 · ONE PREFLIGHT THAT PRINTS EVERY COMMIT REFUSAL AT ONCE and renders the map and the index. It also covers a commit given paths, which switches off the index render · accept a commit with three planted faults is refused once, naming all three
+- TOOL-aCountedHours-6 · filed 2026-12-22 · ONE RECORDS COMMIT PER UNIT. L made 5.7 commits per unit and W 2.9, each paying the hooks and an index write · accept a unit of the next build makes at most two commits outside its fix passes
+- TOOL-aCountedHours-7 · filed 2026-12-22 · LET --dispatch WRITE THE ORIENTATION CARD for the unit it admits · accept a unit is dispatched and built with no separate card append
+- TOOL-aCountedHours-8 · filed 2026-12-22 · RENEW THE CLAIM INSIDE --wake when the claim is the only reason a tick reads FULL · accept a tick whose claim alone is due answers HEALTHY after renewing it, and a stalled run still reads FULL
+- TOOL-aCountedHours-9 · filed 2026-12-22 · RUN THE TEXT CHECKS OVER THE PASS'S OWN FILES BEFORE THE COMMIT. positional.py check accepts a file name and ignores it, so it must honour the name first · accept positional.py check on one file reads that file alone, and the builder runs it before committing
+- TOOL-aCountedHours-10 · filed 2026-12-22 · OWNER DECISION. RUN ONE BACKGROUND BAR AT INTERVALS DURING A LONG BUILD. `doc.build-method#m6-passes-commits-parallelism` runs the bar once, after the last unit · accept the owner rules on the interval, and a build of more than one interval shows a bar before its last unit
+- TOOL-aCountedHours-11 · filed 2026-12-22 · CHECK THE RED-FIX LIMITS BEFORE THE COMMIT IS PUSHED, and give the close's bar the push base, so a green close means what the push means · accept a red-fix commit over a limit is refused before it is pushed, and the close reds on one that was
+- TOOL-aCountedHours-12 · filed 2026-12-22 · SETTLE A RUN ON ITS PRODUCT MERGE, grade a new policy key at its own unit, and list every owner-only write before the run starts · accept a build that adds an owner-only key learns of it at that unit's pass, and its landing does not wait for the value
+- TOOL-aCountedHours-13 · filed 2026-12-22 · OWNER DECISION. LET A RUN END A PARENTLESS PROCESS THAT RUNS THIS REPOSITORY'S OWN SCRIPT past its ceiling, and fail a pass-leg run in which no leg starts · accept the owner rules on the kill, and a planted wedged process neither hangs nor reds a bar
+- TOOL-aCountedHours-14 · filed 2026-12-22 · A LANDING TICKET HELD FROM PREPARE TO PUSH, and a list of owed reds filed with each override against the build that skipped the bar · accept two builds that prepare together land one after the other with no prepared merge voided
+- TOOL-aCountedHours-15 · filed 2026-12-22 · SWEEP OPEN ROSTERS FOR OLD AUDIT UNITS before their runs start. Fold local ones into the target spec, retire units that only amend specs, and merge units that name one module · accept every non-terminal build's roster holds no unit whose write set is another unit's spec alone
+- TOOL-aCountedHours-16 · filed 2026-12-22 · OWNER DECISION. SPEC ONLY THE NEXT FEW UNITS IN FULL and keep later ones as scope until their parents are built · accept the owner rules on the horizon, and the method and the harness follow it
+- TOOL-aCountedHours-17 · filed 2026-12-22 · OWNER DECISION. A REPAIR OF A JUST-BUILT UNIT OR A FINDING BELOW A BLOCKER IS A FIX PASS, not a unit, and scope landed on main later joins a later build · accept the owner rules on it, and the charter's spec practice and `doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it` say the same thing
+- TOOL-aCountedHours-18 · filed 2026-12-22 · OWNER DECISION. STOP COMMITTING THE CHAIN PACKET AND THE DEPARTURES REPORT, and drop the console-only re-pin where the output is byte-identical. No gate or driver reads the report · accept the owner rules on each of the three
+- TOOL-aCountedHours-19 · filed 2026-12-22 · SHOW WHAT MAIN CHANGED UNDER A RUNNING BUILD'S OWN FOLDER on each full resume · accept a spec amended on main is named by the next full resume
+- TOOL-aCountedHours-20 · filed 2026-12-22 · SMALL TEXT AND GUARD FIXES. The JSON answer in each role's Return section, one co-author line, the refused status change in the builder prompt, the sequential comment in unattended-build.js, the worktree route in the kickoff note, a check-spec-tokens --help that prints usage, and forked or deferred specs named by --check-specs · accept each named text is corrected and the refusal it caused does not recur in the next build
+- TOOL-aCountedHours-21 · filed 2026-12-22 · ONE COMMAND FOR THE FOUR SPEC CHECKS a spec writer runs · accept one call answers all four over a list of specs
+- TOOL-aCountedHours-22 · filed 2026-12-22 · TELL THE OWNER WHEN A RUN'S LAST EVENT IS A LOGIN OR LIMIT ERROR, from outside the session · accept a planted authentication error reaches the owner within one tick
+- TOOL-aCountedHours-23 · filed 2026-12-22 · PRINT THE NEXT READY DISJOINT GROUP in --plan and the next open item in --wake · accept --plan names two disjoint ready units of a fixture build
+- TOOL-aCountedHours-24 · filed 2026-12-22 · OWNER DECISION. DROP THE PROMPT-WRITER STEP through prompts.author, and stop grading frozen prompt logs for pins · accept the owner rules on both
+- TOOL-aCountedHours-25 · filed 2026-12-22 · unit · START AN AGENT WITH ITS MARKER LINE AND ONE POINTER LINE. The spawn guard admits only a prompt that repeats the rendered task word for word, so the main session types each prompt out at 3 s per 1,000 characters, PINNED 2026-12-22 · accept a direct spawn whose prompt is the marker line and the pointer line is admitted after every check the full prompt meets, and one changed character refuses it
+- TOOL-aCountedHours-26 · filed 2026-12-22 · unit · THE PROMPT WRITER RENDERS THE NEXT ROLE'S PROMPT ITSELF from its own work order, and returns the two lines that start that role · accept the main session makes one render and two short spawns per framed role, and a framing the renderer refuses is corrected by the prompt writer
+- TOOL-aCountedHours-27 · filed 2026-12-22 · unit · THE PROMPT WRITER ORIENTS THE PROMPT. It reads the spec, the brief and the previous return it is handed by path, names what to open first, and sends a stale spec back before a builder starts · accept a framing names entry points the renderer has checked to exist, and a spec whose cited path is gone is refused before a builder is spawned
+- TOOL-aCountedHours-28 · filed 2026-12-22 · STARTING ONE BUILD MUST NOT WALK OR DRIVE THE OTHERS. run.py runs the whole node tick, which took 24 min over 23 worktrees against its own 10 min limit, and the tick starts a supervisor for every live lease of the node, another session's build among them · accept run.py on a node with a second live build starts only the named build's driver, and answers in under a minute → tools/runtime/run.py#run_tick
+- TOOL-aCountedHours-29 · filed 2026-12-22 · unit · THE FRAME COMMAND BELONGS TO ONE CALLER AND ONE WORK ORDER. The hook that reserves handoff.py frame grades who runs it, not which work order is named, and it reads one spelling of the command · accept a prompt writer is refused every work order but the one it was started with, and each launch form the review lists is refused to every other caller → tools/hooks/scratch-guard.js#checkFrameCaller
+- TOOL-aCountedHours-30 · filed 2026-12-22 · unit · A STALE SPEC IS REFUSED TO THE BUILDER ALONE, and the review's texts and tests that could not fail are repaired. The drift block reaches the role sent to repair the spec, and counts a unit's own commits · accept a framing for gov-spec-writer over a drifted spec carries no drift block, a unit's own commits are never listed as drift, and each new row is seen red on its staged break → tools/roles/handoff.py#render_spec_drift
+- TOOL-aCountedHours-31 · filed 2026-12-22 · unit · THE FRAME GUARD WALKS A QUOTED WORD ONLY WHERE SOMETHING RUNS IT, and settles comments, escapes and quotes in one pass. Unit 29 walked every quoted word but those of a few readers, so it refuses ordinary searches, and an apostrophe in a comment still hides a call · accept each search, comparison and record command round 2 lists is admitted, each launch form stays refused, and an apostrophe before a call no longer hides it → tools/hooks/scratch-guard.js#scanHandoffCalls
+- TOOL-aCountedHours-32 · filed 2026-12-22 · THE ROLE GATE READS A POWERSHELL ASSIGNMENT AS A COMMAND NAME. A role agent that saves the bar's output in a variable runs a bar the gate refuses it · accept $o = bash tools/run-gates/run-gates.sh is refused to a role agent in PowerShell as the bare command is → tools/hooks/scratch-guard.js#checkRoleGate
+- TOOL-aCountedHours-33 · filed 2026-12-22 · unit · THE FRAME GUARD REFUSES WHERE ANY READING OF AN UNCLEAR COMMAND HOLDS A CALL, and a runner's name counts only where a command can stand. Unit 31's one reading takes a hash inside a word for a comment and misses a parenthesised runner, so a call still passes · accept each form round 3 lists as hidden is refused, each it lists as refused in error is admitted, and the replay of recorded commands gains no refusal → tools/hooks/scratch-guard.js#buildLexedView
+- TOOL-aCountedHours-34 · filed 2026-12-22 · TWO PROMPT WRITERS AT ONCE MUST NOT WRITE ONE FILE. derive_prompt_name takes the highest number in the folder plus one and the write that follows overwrites, so two frames in the same moment share a name and one prompt is lost · accept two renders started together leave two files, each holding its own task → tools/roles/handoff.py#derive_prompt_name
+- TOOL-aCountedHours-35 · filed 2026-12-22 · THE LEG MANIFEST IS DECLARED GENERATED AND IS NOT ADMITTED AS SUCH. Its row resolves to tools/run-gates/../gate-legs.json and normpath keeps the dots, so covers never matches the real path · accept a pass that stages tools/gate-legs.json undeclared is admitted as every other generated output is → tools/unattended/lib-unattended.sh#resolve_generated_indexes
+- TOOL-aCountedHours-36 · filed 2026-12-23 · unit · READ A UNIT'S STATUS BEFORE ITS HISTORY. The open-pass reader walks the history once per dispatched unit and only then drops the finished ones, so every dispatch and audit slows as a build grows · accept the audit prints the same units as before at the replayed points of both builds, and its time no longer grows with the finished units → tools/unattended/unattended.sh#read_open_passes
+- TOOL-aCountedHours-37 · filed 2026-12-23 · unit · CHECK A FINISHED UNIT IN A COPY OF ITS OWN, so the next unit starts at once. A check run in the run's own tree reads the next unit's half-written work as a failure of the finished one · accept a pass-leg run over a named commit gives the verdicts of a quiet run while the calling tree changes, and a red found there is an open red in the calling tree → tools/run-gates/pass-legs.sh
+- TOOL-aCountedHours-38 · filed 2026-12-23 · unit · A BUILDER ADDS A FILE ITS UNIT DID NOT DECLARE, refused only where another open unit holds it. Finished work was handed back over a path nobody else wanted · accept a pass commit with an undeclared path is admitted where no other open unit declares it and refused where one does, at the commit, at the merge of a pass tree and at the close → tools/unattended/unattended.sh#check_commit_message
+- TOOL-aCountedHours-39 · filed 2026-12-23 · unit · START TWO UNITS AT ONCE where they share no declared file and neither consumes the other. The tools to run and merge them exist and the harness text says dispatch is strictly sequential · accept --plan names two such ready units of a fixture build and no pair that shares a file or an edge, and the method, the verbs and the harness tell a run to start both → tools/unattended/unattended.sh#verb_plan
+- TOOL-aCountedHours-40 · filed 2026-12-23 · THE QUICK CHECK'S FORK COUNT READS LOW. It scans the touched shell files alone, so a function a file takes from a library it sources is not seen, and its remedy says to lower a row the full scan then fails on · accept the quick check and the bar count the same sites of tools/unattended/unattended.sh whether or not its library was touched → tools/run-gates/pass_shell.py#run_scan
+- TOOL-aCountedHours-41 · filed 2026-12-23 · A NEW BUG CLASS CAN OVERWRITE AN OLD ONE. The review compares a `new:` class name only with the names handed to that run, so a class that exists and was not handed passes as new, and the record written from it replaces the old text · accept a review whose `new:` name already has a file under memory/gotchas/ is refused and told to add an instance to that file → tools/workflows/tier2-review.js#checkDisposition
+
+## Dispositions
+- SEV · TOOL-aCountedHours-1 · MED · the next large build repeats the cost
+- SEV · TOOL-aCountedHours-2 · HIGH · rows 1 and 2 are the largest waits and their repairs are untimed here
+- SEV · TOOL-aCountedHours-3 · HIGH · the pass-leg wait held W for 40 h and L for 16 h
+- SEV · TOOL-aCountedHours-4 · HIGH · finished work was handed back 39 times over a path a tool generates
+- SEV · TOOL-aCountedHours-5 · HIGH · 582 commit attempts failed, 12.2 h in the failed attempts
+- SEV · TOOL-aCountedHours-6 · MED · records work took 22 h in W and 19 h in L
+- SEV · TOOL-aCountedHours-7 · MED · the card took 6 to 11 h in W and about 4 h in L
+- SEV · TOOL-aCountedHours-8 · MED · it adds a full resume and audit to a third of W's ticks
+- SEV · TOOL-aCountedHours-9 · MED · pass legs were red in 153 of 208 runs, half of W's on record wording
+- SEV · TOOL-aCountedHours-10 · HIGH · late reds cost W 11.8 h and L up to 20.6 h
+- SEV · TOOL-aCountedHours-11 · HIGH · L waited 13.7 h for an override of its own pushed fixes
+- SEV · TOOL-aCountedHours-12 · HIGH · L waited 24.3 h after its product was on main
+- SEV · TOOL-aCountedHours-13 · MED · one wedged process cost L 10.5 h and the hang recurred on 21 December
+- SEV · TOOL-aCountedHours-14 · MED · main moved 12 times under W's landing
+- SEV · TOOL-aCountedHours-15 · HIGH · audit units took about 64 h of W's slots and 59 h of L's
+- SEV · TOOL-aCountedHours-16 · MED · W spent 8.4 h and L 13.6 h of agent time realigning specs
+- SEV · TOOL-aCountedHours-17 · MED · new units took 62.7 h of W's slots and review fixes 5.9 to 9.7 h
+- SEV · TOOL-aCountedHours-18 · LOW · the speed is fixed, the duty is what remains
+- SEV · TOOL-aCountedHours-19 · MED · ten approved items reached W 15 days late, 8.6 h
+- SEV · TOOL-aCountedHours-20 · LOW · each costs an hour or two and most are one line
+- SEV · TOOL-aCountedHours-21 · LOW · about 7.6 h of agent time over both builds
+- SEV · TOOL-aCountedHours-22 · LOW · an expired login stopped W for 5.7 h unseen
+- SEV · TOOL-aCountedHours-23 · LOW · the runs never tried before the owner objected
+- SEV · TOOL-aCountedHours-24 · LOW · only part of 11.7 h is avoidable
+- SCOPE · TOOL-aCountedHours-3 · accept the owner ruled on 2026-12-22 that a build does not wait for pass legs, and the protocol, the method and the harness start the next disjoint unit at once and fix a red before anything builds on that unit
+- WONTDO · TOOL-aCountedHours-10 · the owner, 2026-12-22: the full bar runs only at the end
+- SCOPE · TOOL-aCountedHours-13 · accept the owner ruled on 2026-12-22 that a run ends a parentless process only when it runs this repository's own script, is past its declared limit and was started by that same run, and a planted one is ended and logged while another run's is left alone
+- SCOPE · TOOL-aCountedHours-16 · accept the owner ruled on 2026-12-22 that only units whose parents are built or being built are specced in full, and the method and the harness follow it
+- SCOPE · TOOL-aCountedHours-17 · accept the owner ruled on 2026-12-22 that a repair of a just-built unit or a finding below a blocker is a fix pass with a record and no spec, and the charter's spec practice and `doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it` say the same thing
+- SCOPE · TOOL-aCountedHours-18 · accept the owner ruled on 2026-12-22 that the chain packet is generated and not committed, that the departures report and the re-pin stay, and that an agent completes both during a live chain run with no owner turn and no typed command
+- SCOPE · TOOL-aCountedHours-24 · accept the owner ruled on 2026-12-22 that the prompt writer stays and is repaired, a spawn carries the marker line alone, the writer reads its named sources, renders the next role's prompt and returns its marker line, and no pin check grades a saved prompt log
+- SEV · TOOL-aCountedHours-25 · HIGH · typing prompts cost 2.4 h in W and 5.7 h in L
+- SEV · TOOL-aCountedHours-26 · MED · each framed spawn costs the main session a second render and a turn
+- SEV · TOOL-aCountedHours-27 · MED · one wrong spec line sent a whole unit back in 31 h of W and 17 h of L
+- SEV · TOOL-aCountedHours-28 · HIGH · a dry run on 2026-12-22 would have started drivers for four builds, one of them being built by another session
+- KEEP · TOOL-aCountedHours-1 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-2 · answered by TOOL-aCountedHours-36, built on 2026-12-23; it waits for the merge
+- KEEP · TOOL-aCountedHours-3 · answered by TOOL-aCountedHours-37, built on 2026-12-23; it waits for the merge
+- KEEP · TOOL-aCountedHours-4 · answered by TOOL-aCountedHours-38, built on 2026-12-23; it waits for the merge
+- KEEP · TOOL-aCountedHours-5 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-6 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-7 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-8 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-9 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-11 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-12 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-13 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-14 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-15 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-16 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-17 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-18 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-19 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-20 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-21 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-22 · still open when the build's three units closed; no unit of it answers this ask
+- KEEP · TOOL-aCountedHours-23 · answered by TOOL-aCountedHours-39, built on 2026-12-23; it waits for the merge
+- KEEP · TOOL-aCountedHours-24 · units 25 to 27 build its prompt-writer half, and no unit answers its other half, the pins of frozen prompt logs
+- KEEP · TOOL-aCountedHours-28 · still open when the build's three units closed; no unit of it answers this ask
+- SEV · TOOL-aCountedHours-29 · HIGH · review round 1, H1 H2 M1 M5 L3
+- SEV · TOOL-aCountedHours-30 · HIGH · review round 1, H3 M2 M3 M4 M6 L1 L2
+- KEEP · TOOL-aCountedHours-29 · its spec is being written; it repairs the hook side of the closing review
+- KEEP · TOOL-aCountedHours-30 · its spec is being written; it repairs the renderer side of the closing review
+- SEV · TOOL-aCountedHours-31 · HIGH · review round 2, H1 M1 M2 L1 L2
+- SEV · TOOL-aCountedHours-32 · MED · seen by probe on 2026-12-22, in no review's scope
+- KEEP · TOOL-aCountedHours-31 · its spec is being written; it repairs the second review round
+- KEEP · TOOL-aCountedHours-32 · found by a probe while unit 29 was specced; outside this build's fix
+- SEV · TOOL-aCountedHours-33 · HIGH · review round 3, H1 H2 M1 to M5 L1 to L3
+- KEEP · TOOL-aCountedHours-33 · its spec is being written; it closes the third review round
+- SEV · TOOL-aCountedHours-34 · MED · seen once on 2026-12-22, when two skeptics were framed together
+- KEEP · TOOL-aCountedHours-34 · found by the concept tests; the owner has opened no build for it
+- SEV · TOOL-aCountedHours-35 · MED · found by the missing-files test and confirmed by its skeptic
+- KEEP · TOOL-aCountedHours-35 · answered by TOOL-aCountedHours-38, built on 2026-12-23; it waits for the merge
+- SEV · TOOL-aCountedHours-36 · HIGH · the audit fell from 190 to 7 s in the replay, PINNED 2026-12-22
+- SEV · TOOL-aCountedHours-37 · HIGH · the wait on the quick checks held W for 40 h and L for 16 h, PINNED 2026-12-22
+- SEV · TOOL-aCountedHours-38 · HIGH · 89 of 255 units needed a path outside their first declaration, PINNED 2026-12-22
+- SEV · TOOL-aCountedHours-39 · HIGH · the replay ran up to 1.31x faster on W and 1.42x on L, PINNED 2026-12-22
+- KEEP · TOOL-aCountedHours-36 · built on 2026-12-23 and answers ask 2; it waits for the merge
+- KEEP · TOOL-aCountedHours-37 · built on 2026-12-23 and answers ask 3; it waits for the merge
+- KEEP · TOOL-aCountedHours-38 · built on 2026-12-23 and answers asks 4 and 35; it waits for the merge
+- KEEP · TOOL-aCountedHours-39 · built on 2026-12-23 and answers ask 23; it waits for the merge
+- SEV · TOOL-aCountedHours-40 · MED · it said 41 where the bar counts 42, and commit 025d7c1caa followed it
+- KEEP · TOOL-aCountedHours-40 · found while unit 38 was built; the owner has opened no build for it
+- SEV · TOOL-aCountedHours-41 · MED · commit da96a93f02 replaced two records, and two files stopped selecting their classes
+- KEEP · TOOL-aCountedHours-41 · found by round 3 of the closing review; the owner has opened no build for it

@@ -8,9 +8,19 @@ the close, and a pass itself still runs no gate.
 
 Under the unit harness, `tools/workflows/unattended-unit.js`, the return of a pass that committed
 carries a `nextAction` when its caller handed it a `passLegs` command. It orders the main loop to
-run that command before the next dispatch and before any later commit.
-When the pass was built in its own worktree, the harness's `passBase` argument, the `nextAction`
-names that worktree as the command's working directory and the merge back as its deadline.
+start that command in the background, over the pass commit, and to go on with the build:
+
+- The check runs from the run's own tree with `--at <commit>`, so it reads a copy of the finished commit
+  and never the next unit's half-written work.
+- A pass built in its own worktree, the harness's `passBase` argument, is merged back without waiting.
+- A unit that consumes from the unit under check, or declares a file that unit declared, waits for the
+  verdict. A red is fixed before such a unit starts.
+- While a pass is being built in the run's own tree, a red is fixed after that pass returns. A fix made
+  sooner could commit the files that pass has staged.
+- Every check has returned before the closing bar. One that returned no verdict is started again.
+
+Holding the dependent unit back is an instruction and no refusal: a check killed half way must never
+wedge a run.
 
 The runner is `<prefix>/run-gates/pass-legs.sh` and the declaration is
 `<prefix>/run-gates/pass_legs.py`, which are under `tools/run-gates/` in this repository. The
@@ -18,7 +28,7 @@ run-gates kit README's sections "The pass legs" and "The pass-leg runner" are th
 
 ## How to run it
 
-Run `bash tools/run-gates/pass-legs.sh --base <rev>`, where `<rev>` is the commit the pass started <!-- usage: script:tools/run-gates/pass-legs.sh c6221f63 -->
+Run `bash tools/run-gates/pass-legs.sh --base <rev>`, where `<rev>` is the commit the pass started <!-- usage: script:tools/run-gates/pass-legs.sh 4cf7c2f6 -->
 from. The runner filters the leg manifest to the declared rows, writes them to
 `<git-dir>/gate-pass-legs.json` and starts `run-gates.sh` once over that list, with `<rev>` as the
 base each leg's own guard decides against. Every leg's command runs behind the held tier's leg shim,
@@ -27,9 +37,11 @@ and never the filtered list.
 
 - **Exit code:** the bar runner's own where it is red. Where the runner is green or did not start,
   1 when the shell scans below found a shell file grown past its row or refused, else 0. It is 0 too
-  when the switch below is `off`.
+  when the switch below is `off`. It is 1 when no leg started in time, and 130, 143 or 129 when you
+  interrupt, terminate or hang up the run, which ends its bar runner first.
 - **Exit 2, nothing run:** `--base` is absent or names no commit. The bar runner reads an
-  unresolvable base as empty and runs every leg, so the adapter stops first.
+  unresolvable base as empty and runs every leg, so the adapter stops first. With `--at`, also when that
+  value names no commit, when its tree holds no `pass-legs.sh`, or when no copy could be made.
 - **The record:** `<git-dir>/gate-pass-legs.txt`, one `key TAB value` per line, replaced on every
   run that got as far as reading the manifest.
 
@@ -39,7 +51,7 @@ and never the filtered list.
 | `base`, `head` | the resolved base, and `HEAD` when the run started, as full shas |
 | `started` | UTC, to the second |
 | `exit` | the runner's exit code, or `-` when no runner started |
-| `verdict` | the runner's verdict; `EMPTY` when no row is declared; `NO-VERDICT` when it wrote none |
+| `verdict` | the runner's verdict; `EMPTY` when no row is declared; `NO-VERDICT` when it wrote none; `NOT-STARTED` when no leg started in time |
 | `declared` | how many rows carried the field |
 | `wall_s`, `budget_s`, `limit_s` | whole seconds around the runner call, and the two declared figures |
 | `over` | `none`, `tolerance` or `limit` |
@@ -50,20 +62,51 @@ and never the filtered list.
 A leg's status is `ok`, `fail` or `timeout`. A declared leg the run did not start reads `not-run`:
 its guard skipped it for this diff, or the runner held it.
 
+### Checking a finished commit in a copy
+
+`bash tools/run-gates/pass-legs.sh --base <rev> --at <rev>` checks the commit `--at` names in a tree of
+its own. You can edit, commit and dispatch in your tree while it runs. `--at` comes after `--base`.
+
+The runner makes a detached worktree of that commit under the git common dir, as `gate-pass.<pid>`, and
+runs the copy's own `pass-legs.sh` there. So the legs, the manifest and the kits are those of the checked
+commit. The output passes through, and the exit code is that run's.
+
+When it ends, three things are brought back to your git dir, and the copy is removed:
+
+- the record, whose `head` is the checked commit;
+- the run directory its `run_id` names, which holds each leg's full output;
+- the legs' rows of the gate ledger. A red row is written unless yours is at a later commit that descends
+  from the checked one. A green row is written only over a red of yours at the checked commit or an
+  ancestor of it. So a red closes once its fix is seen green, and a green of one branch closes no red of
+  another. [The red-fix lane](red-fix-lane.md) reads these rows.
+
+The copy is removed after a green, a red and an interrupt. A run killed outright leaves its copy, and the
+next run with `--at` removes it. It does so only where the copy's owner line, the file `gate-owner` in the
+copy's git dir, names the same shell install, machine and user. For any other shell a check that still runs
+looks dead. So a copy with another owner line, or with none, stays. A `pass-legs: NOTE` line names it, and
+names a copy git cannot remove. Remove either by hand, once no check runs in it.
+
 ## What it prints
 
 The bar runner's output passes through uncaptured. Besides the shell scans' lines below, the
-adapter adds at most these lines, and none of them moves the exit code:
+adapter adds at most these lines. Only the first moves the exit code:
 
 ```text
+pass-legs: FINDING no leg started: <n>s passed and the runner waits on <name> (pid <pid>), so the run was ended
 pass-legs: FINDING overrun: the run took <wall>s, over the <limit>s limit (budget <budget>s)
 pass-legs: FINDING held: <n> declared leg(s) did not run, held as a self-test or a kit-subject leg
 pass-legs: NOTE the run took <wall>s, inside the tolerance above the <budget>s budget
 pass-legs: 0 legs declared, nothing ran
 ```
 
-The first two are findings to act on. The `NOTE` line is a run over the budget and inside the
+The first three are findings to act on. The `NOTE` line is a run over the budget and inside the
 limit, which is no finding. The last line is a manifest in which no row carries the field.
+
+**No leg started.** A run whose first leg has not started five minutes after its bar runner did is
+stuck, on a wedged process or on a host too slow to use. The adapter then names the innermost process
+the runner waits on, ends the runner and everything under it, and exits 1 with the verdict
+`NOT-STARTED`. Look at the named process before you run the check again. A process that would not end is
+named in a `NOTE` line. A run whose every leg is skipped by its guard ends by itself and is not failed.
 
 ## The shell scans
 
@@ -73,10 +116,10 @@ waits for the full bar at the close.
 
 After the bar runner, and whether or not a leg was declared, the adapter runs
 `<prefix>/run-gates/pass_shell.py` once. It runs two bar legs from their own manifest rows,
-`portability (shell lines only shrink)` and `shell hygiene (a fork spent on builtin work)`. It runs them
-over only the shell files the pass's diff from `--base` adds or changes: a `*.sh`, or a file whose
-name holds no dot. Both stay bar legs, unchanged, and the full bar still runs them over the whole
-tree at the close. Each finding on a file the pass touched is two lines:
+`portability (shell lines only shrink)` and `shell hygiene (a fork spent on builtin work)`. It runs
+each once over the same files as the full bar, so the two counts agree. It keeps each finding that names
+a shell file the pass's diff from `--base` adds or changes: a `*.sh`, or a file whose name holds no dot.
+Both stay bar legs, unchanged. Each kept finding is two lines:
 
 ```text
 pass-legs: FINDING shell: portability (shell lines only shrink): tools/run-gates/lib-attribute.sh: 31 code line(s), above its row's 28 — …
@@ -111,6 +154,7 @@ the widen door for a shrink.
 | Line | What it means |
 |---|---|
 | `pass-legs: NOTE shell scan — no shell file touched since <base>` | the pass touched no shell file, so nothing was scanned |
+| `pass-legs: NOTE shell scan — <leg>: <n> finding(s) name no touched file, and the bar reds on them; the first: <finding>` | another file or the ledger itself is at fault, such as a row that does not parse; this run does not fail on it, and the full bar will |
 | `pass-legs: NOTE shell scan unarmed — the manifest holds no <mode> row` | the leg manifest has no row for that scan |
 | `pass-legs: NOTE shell scan unarmed — no pass_shell.py beside the kit` | the scan module is not installed beside the runner |
 | `pass-legs: FINDING shell refused: <leg>: <why>` | a scan ran past its row's ceiling or refused, and the run exits 1 |
@@ -138,7 +182,8 @@ The field is re-applied at every landing, and each bar's preflight proves it fre
 
 ## The budget
 
-The declared list is held to three figures, which are constants of `pass_legs.py`.
+The declared list is held to three figures, which are constants of `pass_legs.py`. A fourth constant
+there, `PASS_START_LIMIT_SECONDS`, is the five minutes a run has to start its first leg.
 `python tools/run-gates/pass_legs.py --figures` prints them as budget, limit and cap, in seconds:
 
 ```text
@@ -260,6 +305,9 @@ A pass-leg run goes through the bar runner, so it writes what a bar writes:
 - The run adds its legs' rows to the gate ledger, `gate-ledger.tsv`, and leaves every other row
   standing. A row it writes is keyed on the command behind the shim.
 
+With `--at`, the failure file and the stamp are the copy's and go with it, and the ledger follows the rule
+[above](#checking-a-finished-commit-in-a-copy).
+
 ## Example
 
 <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
@@ -270,9 +318,10 @@ cat "$(git rev-parse --absolute-git-dir)/gate-pass-legs.txt"
 
 ## What it does not check
 
-- For the shell scans: growth in a shell file the pass did not touch, a deleted shell file whose row
-  stays, a malformed ledger row, whether a raised row has its deviation record, and every other
-  shell-hygiene check. The full bar checks all of these.
+- For the shell scans: a finding that names no file the pass touched is counted in a `NOTE`, which quotes
+  only the first, and does not fail the run; the full bar does. A library you change can move the count
+  of a file you did not touch, and that is such a finding. Whether a raised row has its deviation record,
+  and every other shell-hygiene check, are not checked here.
 - Whether the declared list is the rule's own output or inside its budget. Those are
   `pass_legs.py --check` and `pass_legs.py --budget`.
 - Whether a leg its guard skipped should have run: a guard too narrow for the diff is not seen.
@@ -281,4 +330,9 @@ cat "$(git rev-parse --absolute-git-dir)/gate-pass-legs.txt"
 - The budget gate reads cost rows, and a cost row is the worst reading on record on one node: a leg
   never re-measured can sit under its true cost. Its sum is the legs run one after another, and a
   leg its guard skips counts in full.
+- With `--at`: a file the commit does not hold, since an ignored or untracked file of your tree is absent
+  from the copy; two checks that end at the same moment, where one ledger row can be lost until the closing
+  bar grades that leg again; a dead run whose process id another process took, whose copy stays until that
+  process ends; whether the check in a copy it keeps for its owner line is over; two shells with the same
+  owner line that cannot see each other's processes; and that a dependent unit waited.
 - Anything the bar checks and the list leaves out. A green pass-leg run is not a green bar.

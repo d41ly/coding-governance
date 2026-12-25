@@ -4,6 +4,7 @@
     python placement.py place --request <key> --return <file> [--agent <agent id>] [--reenters <unit id>#<F-id>]
     python placement.py place --request <key> --declared <word> [<build>] [--return <file>] [--reenters <item>]
     python placement.py place --request <key> --owner <disposition record> [--return <file>]
+    python placement.py place --late <disposition record>
     python placement.py check --request <key>
     python placement.py record --request <key>
     python placement.py breakpoint --request <key>
@@ -46,7 +47,9 @@ no return is ever read unchecked. A return is `key: value` lines or one JSON obj
 return check is the JSON (TOOL-dBoundRoles-89): where it is JSON the verb prints the object it graded, the one
 `place` reads, each value a string on one line, and where it is lines it prints nothing and `place` reads them.
 The return's `outcome`, which must read `placed`, and its `answers` are then admitted beside its block keys and
-written to no block.
+written to no block. So are the rows every role's return declares and answers (TOOL-dFurnishedOrders-19): the
+`establishes` and `upstream` lists of a JSON return, and the `## Establishes` and `## Upstream` sections of one written
+in lines, which the verb graded.
 
 THE AGENT BINDING (TOOL-dBoundRoles-43 S43). `--agent <agent id>` binds the `--return` file to the scout that
 wrote it: before the typed channel, `place` runs the roles kit's `handoff.py agent-return --agent <id>`, found
@@ -54,6 +57,14 @@ by `resolve_kit_dir` and run as a subprocess, and refuses, exit 1 and no block w
 `.meta.json` names `gov-orienter` and the file equals its last assistant text, CRLF folded and the edge
 newlines cut, naming the byte mismatch; with no roles kit `--agent` exits 2 naming it, and `--agent` with no
 `--return` is a usage error. Without `--agent` the file is read as the driver hands it.
+
+THE LATE ANSWER (TOOL-dFurnishedOrders-16). `place --late <record>` places the owner's answer to a fork that was
+decided at raise, whatever `placement` reads: the record is the one `--owner` admits, its `Disposition` `amend` and
+its `Reason` opening `<unit id>#<F-id>`. `check_late_answer` holds that opening and asks the unattended driver's
+`--fork-state <build> <item>`: `agent` alone is late. The block is `amend` onto the record's build, `reenters` the
+item, placer `owner`, under the content key of the record's own text, and one `route-back` lap of the build's rework
+budget is drawn on the unit id first. A spent budget names `flow.on-exhausted` and exits 3. Any other record or
+state is refused, exit 1, naming its cause: no block is written and nothing is drawn.
 
 CHECK. `check` re-evaluates the newest block's facts from their sources, never from the scout's text, and
 writes its verdict into that block's `check:` line: `continue` and `amend` a build that exists, is not
@@ -160,7 +171,7 @@ from loop_lib import (SEG, LoopError, read_dispositions, read_memory_tree, read_
 from loop_parents import read_policy_kit  # noqa: E402
 from loop_witness import FIXTURE_REMOTE, read_clean_env, remove_tree, resolve_bash, run_fixture_git, write_fixture_files  # noqa: E402
 from probe import ProbeRefused, read_build_records, resolve_git_paths  # noqa: E402
-from request import KEY_HEX, derive_request_content_key  # noqa: E402
+from request import KEY_HEX, derive_request_content_key, read_request_text  # noqa: E402
 
 SAY = "placement"
 PLACEMENT_KEY = "placement"  # the two keys, passed by name so the policy check's reader scan sees each read
@@ -181,6 +192,9 @@ RETURN_KEYS = ("disposition", "build", "breakpoint", "playbook", "reason", "evid
 SCOUT_ROLE = "gov-orienter"
 TYPED_RETURN_KEYS = ("outcome", "answers")
 PLACED_OUTCOME = "placed"
+#: The two fields of rows a graded return carries that no block holds, each a list in JSON and a `## <heading>` section of
+#: `- ` lines beside `key: value` lines (TOOL-dFurnishedOrders-19).
+RETURN_ROW_FIELDS = {"establishes": "## Establishes", "upstream": "## Upstream"}
 OUTCOME_REFUSED = "the return's outcome is %s, not %s, so it carries no placement"
 #: The outcome of a typed refusal, and what `place` says of one (TOOL-dBoundRoles-92 S18): the roles kit's verb
 #: routes it to the actor it names, and no placement key of it is read.
@@ -240,6 +254,12 @@ PLANTS = {"each-disposition": "one request placed per member of the set, each wi
           "refusals": "each refusal branch the other plants do not reach: a bad key, an unreadable return, a bad "
                       "slug or path, a mismatched mode, each disposition's failing fact and a bad owner record",
           "late-answer": "a re-entering amend kept by check and printed after disposition; a malformed item refused",
+          "late-placed": "place --late over a fork an agent mark decided: the amend block, its reenters line kept by "
+                         "check and printed by record, one route-back lap drawn on the unit id; a spent budget exit 3; "
+                         "--request or --reenters beside --late a usage error",
+          "late-refused": "place --late over an absent and an open fork, an owner-decided one, a record with no Item, "
+                          "another word and a Reason naming no fork: each refused exit 1 naming its cause, no block "
+                          "and no draw",
           "predicate-fails": "a new placement naming scenario.patch refused scenario-predicate; naming scenario.feature "
                              "it passes",
           "scenario-missing": "a design-only new placement naming scenario.feature alone refused scenario-missing; "
@@ -284,6 +304,8 @@ FX_SESSION = "s-fx"
 #: admits, and a researcher's, whose return it refuses; and the task-sha their markers and the returns carry.
 FX_ORDER_ROLES = (SCOUT_ROLE, "gov-researcher")
 FX_TASK_SHA = "0f1e2d3c4b5a"
+#: The one row a fixture return establishes, in the row grammar the roles kit's return check holds.
+FX_ROW = "placed · finding · the scout placed the request"
 
 
 class PlacementRefused(ValueError):
@@ -543,7 +565,8 @@ def read_scout_return(path, graded=None):
     """`{key: value}` of the scout's return, its keys among `RETURN_KEYS`: the JSON object `graded`,
     `check_scout_return`'s answer (TOOL-dBoundRoles-89 S4), or, where it is None, the `key: value` lines of the
     file at `path`. The typed channel's two fields, `TYPED_RETURN_KEYS`, are admitted once each and left out of
-    the result, `outcome` only where it reads `placed` (TOOL-dBoundRoles-12 §8 F5). PlacementRefused by
+    the result, `outcome` only where it reads `placed` (TOOL-dBoundRoles-12 §8 F5), and the rows of
+    `RETURN_ROW_FIELDS`, in either shape, are passed over. PlacementRefused by
     `check_refused_return` for a refusal, in either shape, before any key is compared; for another
     `outcome` or a key outside them; for a JSON value that is no string on one line; and for an unreadable file,
     a line that is no `key: value` or a key given twice."""
@@ -552,6 +575,8 @@ def read_scout_return(path, graded=None):
         why = OUTCOME_REFUSED % (graded["outcome"], PLACED_OUTCOME) \
             if graded.get("outcome", PLACED_OUTCOME) != PLACED_OUTCOME else None
         for key, value in graded.items():
+            if key in RETURN_ROW_FIELDS:
+                continue
             if why is None and key not in RETURN_KEYS + TYPED_RETURN_KEYS:
                 why = "the return's key %s is none of %s" % (key, " ".join(RETURN_KEYS + TYPED_RETURN_KEYS))
             if why is None and (not isinstance(value, str) or "\n" in value or "\r" in value):
@@ -569,9 +594,12 @@ def read_scout_return(path, graded=None):
         if sep:
             said.setdefault(key.strip(), value.strip())
     check_refused_return(path, said)
-    fields, typed = {}, {}
+    fields, typed, rows = {}, {}, False
     for n, line in enumerate(text.split("\n"), 1):
         if not line.strip():
+            continue
+        rows = line.rstrip() in RETURN_ROW_FIELDS.values() or rows and line.startswith("- ")
+        if rows:   # a row section's heading, or a row under one
             continue
         key, sep, value = line.partition(":")
         key = key.strip()
@@ -588,7 +616,7 @@ def read_scout_return(path, graded=None):
 
 
 def read_owner_record(path):
-    """`(disposition, build, record id)` of the owner's disposition record at `path`, which must name
+    """`(disposition, build, record id, reason)` of the owner's disposition record at `path`, which must name
     `OWNER_ITEM` with a member of the set as written. PlacementRefused otherwise."""
     br = read_build_records()
     p = pathlib.Path(path)
@@ -602,7 +630,7 @@ def read_owner_record(path):
         raise PlacementRefused("%s is no well-formed disposition record naming %s" % (path, OWNER_ITEM))
     if word not in read_dispositions(KIT):
         raise PlacementRefused("the owner's record disposes %s, no member of the set" % word)
-    return word, rec.get("build") or NO_VALUE, rec["id"]
+    return word, rec.get("build") or NO_VALUE, rec["id"], rec.get("Reason", "")
 
 
 def read_placement_policy(root, *keys):
@@ -677,7 +705,7 @@ def write_placement(args, root, store):
                       reason=fields.get("reason") or "the request declares %s" % args.declared[0])
         placer = "declared"
     else:
-        word, build, rid = read_owner_record(args.owner)
+        word, build, rid, _reason = read_owner_record(args.owner)
         fields = dict(fields, disposition=word, build=build, reason="the owner's disposition record %s" % rid,
                       evidence="; ".join(x for x in (rid, fields.get("evidence")) if x))
         placer = "owner"
@@ -691,6 +719,59 @@ def write_placement(args, root, store):
     block = add_placement(store, args.request, fields, placer, args.reenters, draw)
     print("%s: placed — %s %s · %s · placer %s · check pending" % (
         SAY, block["disposition"], block["build"], args.request, placer))
+    return 0
+
+
+def check_late_answer(record, root):
+    """`(build, item, record id)` of the owner's late answer at `record` (TOOL-dFurnishedOrders-16 S9): a record
+    `read_owner_record` admits disposing `amend`, its `Reason` opening `<unit id>#<F-id>`, whose fork the unattended
+    driver's `--fork-state` answers `agent`, decided at raise. PlacementRefused naming the cause for any other record
+    or state, exit 2 where the driver answered no state; LookupError where the driver or a bash does not resolve."""
+    word, build, rid, reason = read_owner_record(record)
+    if word != "amend":
+        raise PlacementRefused("the owner's record %s disposes %s, and a late answer is an amend" % (rid, word))
+    head = (reason.split() or [""])[0].strip("`").rstrip(".,;:").strip("`")
+    try:
+        item = check_reenters_item(head)
+    except ValueError as e:
+        raise PlacementRefused("the owner's record %s re-enters nothing, its Reason not opening with its fork: %s" % (
+            rid, e)) from None
+    try:
+        rc, lines, err = run_unattended_verb(root, VERB_BOUND, "--fork-state", build, item)
+    except subprocess.TimeoutExpired:
+        raise PlacementRefused("--fork-state %s %s did not answer within %d s" % (build, item, VERB_BOUND), 2) from None
+    state = lines[-1] if lines else ""
+    if rc != 0 or state not in ("agent", "owner", "open", "absent"):
+        raise PlacementRefused("--fork-state %s %s answered no state: %s" % (build, item, state or err or "exit %d" % rc), 2)
+    if state != "agent":
+        raise PlacementRefused("%s re-enters nothing, its fork reading %s: %s" % (item, state, {
+            "absent": "no spec of build %s holds that F-item under per-item reading" % build,
+            "open": "it was not decided at raise, so the owner's mark in its F-item releases it",
+            "owner": "the owner already decided it"}[state]))
+    return build, item, rid
+
+
+def write_late_placement(record, root, store):
+    """`place --late` (TOOL-dFurnishedOrders-16 S8): one amend block re-entering the fork the owner's late answer names,
+    after one `route-back` lap drawn on its unit; exit 3 and no block where that budget is spent."""
+    build, item, rid = check_late_answer(record, root)
+    key = derive_request_content_key(read_request_text(record))
+
+    def run_late_draw():
+        from budget import ENDING_KEY, record_draw   # it imports this module's fixtures, so here and only for the draw
+        try:
+            answer, said = record_draw(build, "route-back", item.split("#")[0], root)
+        except ValueError as e:
+            raise PlacementRefused("the draw on %s drew nothing, so no block is written: %s" % (build, e), 2) from None
+        if answer != "drawn":
+            raise PlacementRefused("the rework budget is spent, %s, so %s ends the build and no block is written" % (
+                said, ENDING_KEY), 3)
+        print(said)
+
+    block = add_placement(store, key, {"disposition": "amend", "build": build, "evidence": rid, "reason":
+                                       "the owner's late answer to %s, disposition record %s" % (item, rid)},
+                          "owner", item, run_late_draw)
+    print("%s: placed — %s %s · %s · placer owner · check pending" % (SAY, block["disposition"], build, key))
     return 0
 
 
@@ -1233,11 +1314,18 @@ def render_fixture_work_order(role):
 def render_fixture_return(fields, outcome=PLACED_OUTCOME, role=SCOUT_ROLE):
     """An orientation return's text (TOOL-dBoundRoles-12): `outcome: <outcome>` unless `outcome` is None, an
     `answers` line naming the fixture's work order of `role` unless `role` is None, then each of `fields` as a
-    `key: value` line, in its order."""
+    `key: value` line, in its order, and one row under `## Establishes` (TOOL-dFurnishedOrders-19)."""
     head = [("outcome", outcome)] if outcome is not None else []
     if role is not None:
         head.append(("answers", "%s task-sha=%s" % (render_fixture_work_order(role)[0], FX_TASK_SHA)))
-    return "".join("%s: %s\n" % kv for kv in head + list(fields.items()))
+    return "".join("%s: %s\n" % kv for kv in head + list(fields.items())) + "\n%s\n%s" % (
+        RETURN_ROW_FIELDS["establishes"], "- %s\n" % FX_ROW)
+
+
+def read_fixture_fields(text):
+    """The JSON object holding what `render_fixture_return`'s `text` says: its `key: value` lines, and its one row as
+    the `establishes` list."""
+    return dict([ln.split(": ", 1) for ln in text.split("\n\n")[0].splitlines()], establishes=[FX_ROW])
 
 
 def write_foreign_lease(root, build, fields=(), remote=FIXTURE_REMOTE):
@@ -1436,8 +1524,8 @@ def check_placement_plant(case, top, seen, bad):
     policy = {"agent-places": '', "declared-checked": 'placement = "declared-checked"\n',
               "owner-places": 'placement = "owner-places"\n'}.get(case, "")
     # predicate-fails places again after a refused check, a lap its pre-claim draw takes over the remote
-    driver = case in ("amend-leased", "late-answer", "prompt-continue", "continue-with-scenario", "no-admit",
-                      "predicate-fails", "relayed", "declare", "declare-held", "past-position")
+    driver = case in ("amend-leased", "late-answer", "late-placed", "late-refused", "prompt-continue",
+                      "continue-with-scenario", "no-admit", "predicate-fails", "relayed", "declare", "declare-held", "past-position")
     scenarios = {"predicate-fails": (), "scenario-missing": (), "entry-mismatch": (), "continue-with-scenario": (),
                  "no-admit": ("scenario.amendment",), "claim-lines": (),
                  "scenario-refusals": ("scenario.amendment",)}.get(case)
@@ -1694,6 +1782,69 @@ def check_placement_plant(case, top, seen, bad):
         check_case("record plain", got, 0, "disposition: amend", "reason: a plain amend")
         if "reenters:" in got[1]:
             bad.append("a block without the line printed one: %s" % got[1])
+    elif case in ("late-placed", "late-refused"):   # TOOL-dFurnishedOrders-16 AC8, AC9
+        spec, runmd = ("memory/builds/%s/%s" % (FX_LIVE, n) for n in ("spec/2026-11-01-spec-%s.md" % FX_UNIT, "RUN.md"))
+        mark = "RESOLVED (%s, 2026-11-01%s): a.\n"
+        text = (root / spec).read_text(encoding="utf-8") + "\n## 8. Open questions\n\n" + "".join(
+            "- **F%d — which way?** Options: a or b. %s" % row for row in (
+                (1, mark % ("agent", ", delegated")), (2, "\n"), (3, mark % ("owner", "")),
+                (4, 'A mark is spelled "%s".\n' % (mark % ("agent", "")).strip())))
+        conf = (root / ".memory-tree.conf").read_text(encoding="utf-8")
+        write_fixture_files(root, {spec: text, runmd: "# %s\n\n## Parked decisions\n" % FX_LIVE, ".memory-tree.conf":
+                                   conf + 'FORK_ITEM_CUTOFF="2026-01-01"\nFORK_RECORD_CUTOFF=""\n'})
+        run_fixture_git(root, "add", "-A")
+        run_fixture_git(root, "commit", "-q", "-m", "a unit with four forks")
+
+        def write_answer(reason, word="amend", item=True):
+            """The owner's record by the memory-tree kit's own door, its `Item` line then cut where `item` is false."""
+            path = root / read_build_records().write_disposition(root, FX_LIVE, FX_UNIT, OWNER_ITEM, word, "prompt", reason)
+            if not item:
+                write_fixture_files(root, {path.relative_to(root).as_posix(): "".join(
+                    ln for ln in path.read_text(encoding="utf-8").splitlines(True) if "**Item:**" not in ln)})
+            return str(path)
+
+        def read_draws():
+            return [ln for ln in (root / runmd).read_text(encoding="utf-8").splitlines() if " draw · " in ln]
+
+        fork = "%s#F%%d" % FX_UNIT
+        if case == "late-placed":
+            record = write_answer("`%s`: take b, not a" % (fork % 1))
+            key = derive_request_content_key(read_request_text(record))
+            check_case("--request beside --late", run_placement_command(root, "place", "--late", record, "--request", key), 2)
+            check_case("--reenters beside --late", run_placement_command(root, "place", "--late", record, "--reenters",
+                                                                         fork % 1), 2, "takes the owner's record alone")
+            check_case("late", run_placement_command(root, "place", "--late", record), 0,
+                       "placed — amend %s · %s · placer owner" % (FX_LIVE, key))
+            block = read_newest_block(key)
+            if (block.get("disposition"), block.get("reenters")) != ("amend", fork % 1):
+                bad.append("the late block reads %s" % block)
+            if len(read_draws()) != 1 or " draw · route-back · %s · 1/" % FX_UNIT not in read_draws()[0]:
+                bad.append("one placement drew %s" % read_draws())
+            check_case("check", run_placement_command(root, "check", "--request", key), 0, "— amend %s" % FX_LIVE)
+            check_case("record", run_placement_command(root, "record", "--request", key), 0,
+                       "disposition: amend\nreenters: %s" % (fork % 1))
+            total = int(read_draws()[0].split("/", 1)[1].split()[0]) if read_draws() else 0
+            from budget import record_draw
+            for _n in range(total - 1):
+                record_draw(FX_LIVE, "route-back", FX_UNIT, root)
+            before = (store / ("%s.placement" % key)).read_bytes()
+            check_case("late over a spent budget", run_placement_command(root, "place", "--late", record), 3,
+                       "flow.on-exhausted")
+            if (store / ("%s.placement" % key)).read_bytes() != before or len(read_draws()) != total:
+                bad.append("a spent budget wrote a block or a draw")
+        else:
+            for what, needle, args in (
+                    ("absent F-item", "reading absent", (fork % 9,)),
+                    ("absent unit", "reading absent", ("TOOL-%s-7#F1: b" % FX_LIVE,)),
+                    ("open", "reading open", (fork % 2,)),
+                    ("quoted mark", "reading open", (fork % 4,)),
+                    ("owner-decided", "reading owner", (fork % 3,)),
+                    ("no Item", "no well-formed disposition record", (fork % 1, "amend", False)),
+                    ("another word", "a late answer is an amend", (fork % 1, "new")),
+                    ("no fork", "its Reason not opening with its fork", ("take b for F1",))):
+                check_case(what, run_placement_command(root, "place", "--late", write_answer(*args)), 1, needle)
+            if list(store.glob("*.placement")) or read_draws():
+                bad.append("a refused late answer wrote a block or a draw: %s" % read_draws())
     elif case in ("predicate-fails", "scenario-missing", "entry-mismatch"):   # TOOL-dPlacedRequest-10 AC1 to AC3
         write_request_text()
         named, facts, owed = {"predicate-fails": ("scenario.patch", "none", "scenario-predicate scenario.patch"),
@@ -1873,7 +2024,7 @@ def check_placement_plant(case, top, seen, bad):
         lines = render_fixture_return(refusal, REFUSED_OUTCOME)
         shapes = {"lines": lines, "malformed": render_fixture_return(dict(refusal, actor="nobody"), REFUSED_OUTCOME),
                   "json": "The refusal:\n\n```json\n%s\n```\n" % json.dumps(
-                      dict(ln.split(": ", 1) for ln in lines.splitlines()), indent=1)}
+                      read_fixture_fields(lines), indent=1)}
         for what, text in shapes.items():
             ret = rets / ("refused-%s.md" % what)
             ret.write_text(text, encoding="utf-8", newline="\n")
@@ -1888,7 +2039,7 @@ def check_placement_plant(case, top, seen, bad):
             bad.append("a refused return wrote a block")
     elif case in ("return-json", "return-sent-back"):   # TOOL-dBoundRoles-89 AC1, AC2, AC4, AC5
         fields = {"disposition": "new", "build": FX_NEW, "reason": "the scout read it as new"}
-        typed = dict(ln.split(": ", 1) for ln in render_fixture_return(fields).splitlines())
+        typed = read_fixture_fields(render_fixture_return(fields))
         fenced = "The placement:\n\n```json\n%s\n```\n"
         ret = rets / "sent.md"
 
@@ -1934,6 +2085,75 @@ def check_placement_plant(case, top, seen, bad):
             bad.append("the return line's fields %s, less outcome and card, are not %s" % (names, list(RETURN_KEYS)))
 
 
+# >>> suite_grant_py — canonical copy: suite_grant.py in gov's lib dir (byte-identical; gated)
+def check_suite_grant(name, covers):
+    """Return when this launch may run the suite <name>; else print the refusal and exit 77."""
+    import os
+    import re
+    import sys
+    import time
+    if not os.environ.get("CLAUDECODE"):
+        return
+    life = 43200
+    sid = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", sid):
+        sid = ""
+    now = int(time.time())
+    common = ""
+    if sid:
+        # walk up from the suite's own directory to the nearest .git; a FILE means a linked
+        # worktree: its gitdir line, then the commondir file beside it, relative to the file's dir
+        d = os.path.abspath(os.path.dirname(sys.argv[0]) or ".")
+        while True:
+            dot = os.path.join(d, ".git")
+            if os.path.isdir(dot):
+                common = dot
+                break
+            if os.path.isfile(dot):
+                try:
+                    with open(dot, encoding="utf-8", errors="replace") as fh:
+                        line = fh.readline().rstrip("\n").rstrip("\r")
+                except OSError:
+                    line = ""
+                if not line.startswith("gitdir: ") or len(line) == len("gitdir: "):
+                    break
+                g = line[len("gitdir: "):]
+                if not re.match(r"/|[A-Za-z]:", g):
+                    g = os.path.join(d, g)
+                try:
+                    with open(os.path.join(g, "commondir"), encoding="utf-8", errors="replace") as fh:
+                        line = fh.readline().rstrip("\n").rstrip("\r")
+                except OSError:
+                    line = ""
+                common = g if not line else line if re.match(r"/|[A-Za-z]:", line) else os.path.join(g, line)
+                break
+            up = os.path.dirname(d)
+            if up == d:
+                break
+            d = up
+    if common:
+        try:
+            with open(os.path.join(common, "suite-grants", sid + ".tsv"), encoding="utf-8",
+                      errors="replace", newline="") as fh:
+                for raw in fh:
+                    at, s, names = (re.split(r"\t+", raw.rstrip("\n").strip("\t"), maxsplit=2) + ["", ""])[:3]
+                    names = names.rstrip("\r")
+                    if not at.isdigit() or not at.isascii():
+                        continue
+                    if s == sid and 0 <= now - int(at) <= life:
+                        if (" %s " % name) in (" %s " % names) or " all " in (" %s " % names):
+                            return
+        except OSError:
+            pass
+    sys.stdout.flush()
+    sys.stdout.buffer.write(("skipped — %s · owner opt-in absent\n  %s covers %s. To let an agent run it "
+                             "in this session, the owner types this line in chat: slow suites: %s\n"
+                             % (name, name, covers, name)).encode("utf-8"))
+    sys.stdout.buffer.flush()
+    sys.exit(77)
+# <<< suite_grant_py
+
+
 def main(argv):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -1942,7 +2162,9 @@ def main(argv):
     ap.add_argument("--plant", choices=list(PLANTS))
     sub = ap.add_subparsers(dest="verb")
     pl = sub.add_parser("place", help="write one placement block")
-    pl.add_argument("--request", required=True)
+    keyed = pl.add_mutually_exclusive_group(required=True)
+    keyed.add_argument("--request")
+    keyed.add_argument("--late", help="the owner's disposition record answering a fork already decided")
     pl.add_argument("--return", dest="ret")
     pl.add_argument("--agent")
     pl.add_argument("--declared", nargs="+")
@@ -1957,16 +2179,23 @@ def main(argv):
             ap.error("--fixture takes no verb")
         if args.plant:
             return run_placement_plant(args.plant)
+        check_suite_grant(os.path.basename(sys.argv[0]), "the loop placement fixtures leg")
+        os.environ.pop("CLAUDECODE", None)   # a child this suite starts is not asked again
         cases = [(p, ["--fixture", "--plant", p], 0, "%s: %s · " % (SAY, p), "· held") for p in PLANTS]
         return run_selftest_cases(main, cases, "%s: fixtures" % SAY)
     if args.plant or args.verb is None:
         ap.error("a verb, place, check, record or breakpoint, or --fixture [--plant <case>]")
-    if not REQUEST_KEY.fullmatch(args.request):
+    late = args.verb == "place" and args.late is not None
+    if late and any(v is not None for v in (args.ret, args.agent, args.declared, args.owner, args.reenters)):
+        ap.error("place --late takes the owner's record alone, which names the build and the item")
+    if not late and not REQUEST_KEY.fullmatch(args.request):
         print("%s — refused · --request %r is no content key of %d hex digits" % (SAY, args.request, KEY_HEX))
         return 2
     try:
         root, common = resolve_git_paths()
         store = common / "requests"
+        if late:
+            return write_late_placement(args.late, root, store)
         if args.verb == "place":
             return write_placement(args, root, store)
         if args.verb == "check":

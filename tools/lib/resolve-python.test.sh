@@ -82,7 +82,13 @@ KIT_REL=$(derive_self_rel "$HERE") || { echo "resolve-python.test: not inside a 
 case "$KIT_REL" in */*) PFX="${KIT_REL%/*}/" ;; *) PFX="" ;; esac
 ROOT=$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)
 CANON="$HERE/resolve-python.sh"
+# A runner whose TEMP is spelled in 8.3 form hands `mktemp -d` the short name, while `os.getcwd()` and git
+# answer the long one, so the scratch directory is spelled long once, here (TOOL-dSteadyBar-8 S9).
+derive_long_dir() { # <dir> -> the directory in its long spelling, or as given where cygpath is absent
+  if command -v cygpath >/dev/null 2>&1; then cygpath -u "$(cygpath -ml "$1")"; else printf '%s\n' "$1"; fi
+}
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+TMP=$(derive_long_dir "$TMP")
 st=0; n=0
 ok()  { n=$((n+1)); }
 bad() { echo "FAIL $1"; st=1; n=$((n+1)); }
@@ -492,6 +498,7 @@ retired_kits|$ROOT/$KIT_REL/retired_kits.py|$KIT_REL/retired_kits
 commit_trailers_py|$ROOT/$KIT_REL/commit_trailers.py|$KIT_REL/commit_trailers
 needs_graph_py|$ROOT/$KIT_REL/needs_graph.py|$KIT_REL/needs_graph
 run_tree_kill_py|$ROOT/$KIT_REL/run_tree_kill.py|$KIT_REL/run_tree_kill
+run_bounded_py|$ROOT/$KIT_REL/run_bounded.py|$KIT_REL/run_bounded
 guarded_write_py|$ROOT/$KIT_REL/guarded_write.py|$KIT_REL/guarded_write
 read_open_py|$ROOT/$KIT_REL/read_open.py|$KIT_REL/read_open
 refuse_wrong_shell|$ROOT/$KIT_REL/refuse-wrong-shell.sh|$KIT_REL/refuse-wrong-shell
@@ -596,7 +603,12 @@ scan_words_py|$ROOT/$KIT_REL/scan_words.py|$KIT_REL/scan_words
 # item programs each carry it inline, and the runtime kit's wait_graph.py carries it for the cycles of
 # builds waiting on each other (TOOL-dWellOiledMachine-50 S3), the same row reading its copy.
 # run_tree_kill_py (TOOL-dDeclaredLoop-42 S4) is the run-gates kit's kill of a timed-out child's tree
-# and its reap; the run-gates regenerator and the loop kit's witness re-run each carry it inline.
+# and its reap; the run-gates regenerator, the loop kit's witness re-run and the process-monitor kit's
+# census.py are among the files that carry it inline.
+# run_bounded_py (TOOL-dFurnishedOrders-39 S1) is the file-backed runner a descendant holding stdout cannot
+# outlast, which kills its child on any exception out of its wait (TOOL-dFurnishedOrders-46 S17): the run-gates
+# kit's regen.py, the roles kit's roles_lib.py and the process-monitor kit's census.py each carry it inline,
+# beside the run_tree_kill_py block whose function it calls.
 # guarded_write_py (TOOL-dDeclaredLoop-2 S5) is the guarded write, extracted at its second instance:
 # the owner's terminal proof, standard error a terminal, and the write-then-record that puts a target's
 # prior bytes back when its record is refused; the playbook kit's instruction command and the loop kit's
@@ -725,7 +737,9 @@ done <<<"$PARITY_ROWS"
 # whose canonical is `*.py` is read too, each block as its own host, `builtins` its only other binder
 # (TOOL-dLinkedLibrary-86 S24, S25): such a block binds every name it reads itself, and the program
 # around it, a heredoc, a `-c` argument or a fenced block, is not read. A host with a star import is
-# named, never passed, and a read of no block is its own red. WHAT THIS DOES NOT CHECK: a name bound at
+# named, never passed, and a read of no block is its own red. IMPLICIT is the names the compiler itself
+# makes for a module holding an annotated assignment, read from a one-line probe module at every run, so
+# no name is typed here (TOOL-dSteadyBar-8 S1). WHAT THIS DOES NOT CHECK: a name bound at
 # run time through `globals()` or `setattr`, nor that the name the host binds is the one the block means.
 fn_out=$(cd "$ROOT" && "$REALPY" -I -c 'import ast, builtins, symtable, sys
 def read_bindings(t):
@@ -748,6 +762,8 @@ def extract_blocks(text, stem):
         elif cur is not None:
             cur.append(ln)
     return res
+_t = symtable.symtable("_x: _y = 0\n", "probe", "exec")
+IMPLICIT = derive_free_names(_t, _t) - read_bindings(_t) - {"_y"}
 n = 0
 for row in sys.stdin.read().splitlines():
     if not row:
@@ -755,7 +771,7 @@ for row in sys.stdin.read().splitlines():
     stem, path = row.split("|", 1)
     with open(path, encoding="utf-8") as fh:
         text = fh.read()
-    have, by = set(dir(builtins)), "the block nor builtins"   # a host outside *.py: the block is its own host
+    have, by = set(dir(builtins)) | IMPLICIT, "the block nor builtins"   # a host outside *.py: the block is its own host
     if path.endswith(".py"):
         try:
             host = symtable.symtable(text, path, "exec")
@@ -1634,8 +1650,15 @@ build_ll_ledger() { # population key fields-csv direction -> the header the fact
   printf '# ledger · %s · key %s %s · direction %s · drain none\n' "$1" "$2" "$3" "$4"
 }
 run_ll() { # verb population [--measured path] -> the CLI's stdout and stderr, then rc=<exit>
-  (cd "$LLR" && env -u GOV_REMOTE -u GOV_DEFAULT_BRANCH "$REALPY" -B "$HERE/legacy_ledger.py" "$@") 2>&1 | tr -d '\r'
+  (cd "$LLR" && env -u GOV_REMOTE -u GOV_DEFAULT_BRANCH "$REALPY" -B "${LL_PY:-$HERE/legacy_ledger.py}" "$@") 2>&1 | tr -d '\r'
   echo "rc=${PIPESTATUS[0]}"
+}
+read_ll_registrations() { # copy of the CLI -> rc=<exit>, then `<population> <home> <fields> <seeded>` per registration
+  LL_PY=$1 run_ll registrations --json | "$REALPY" -c 'import json, sys
+said, rc = sys.stdin.read().split("\n")[:2]
+print(rc)
+for r in sorted(json.loads(said), key=lambda r: r["population"]):
+    print(r["population"], r["home"], ",".join(r["fields"]), r["seeded"])' 2>&1 | tr -d '\r'
 }
 run_ll_reset() { git -C "$LLR" reset -q --hard && git -C "$LLR" clean -qfd; }
 git init -q --bare -b main "$LL/remote.git"
@@ -1752,6 +1775,28 @@ build_ll_table fx-keys key '"ref"' declared-set memory/project/fx-keys.txt '"nop
 out=$(run_ll read fx-keys); run_ll_reset
 { [ "${out##*$'\n'}" = rc=2 ] && grep -q "tools/$LL_DEPLOYER/registry.toml: \[\[ledger\]\] 'fx-keys': verbatim names nope, not in its fields" <<<"$out"; } \
   || bad "2o AC10: a verbatim entry outside the fields was accepted: ${out//$'\n'/ | }"; ok
+# The verb a work order's legacy slot is read from (TOOL-dFurnishedOrders-73 S5), whose own suite stands a stub in for
+# it: the canonical and the memory-tree kit's copy each run over the fixture's registrations and two more, one whose
+# home is unarmed and one whose home is absent, print the same list, `seeded` for an armed home alone; and the kit's
+# copy reads the armed population the slot then asks for. RED against the `seeded` test inverted in the canonical block.
+{ build_ll_table fx-unarmed key '"name"' append-only memory/project/fx-unarmed.txt
+  build_ll_table fx-absent key '"name"' append-only memory/project/fx-absent.txt; } >> "$LLR/tools/fx/kit.toml"
+{ build_ll_ledger fx-unarmed key name append-only; printf '# unarmed · the seed failed · abcdef12\n'; } > "$LLR/memory/project/fx-unarmed.txt"
+ll_want="rc=0
+fx-absent memory/project/fx-absent.txt name False
+fx-keys memory/project/fx-keys.txt ref True
+fx-merged memory/project/fx-merged.txt path,section,check True
+fx-recall memory/project/fx-recall.txt name True
+fx-refs memory/project/fx-refs.txt ref,note True
+fx-sites memory/project/fx-sites.txt path,delimiter True
+fx-unarmed memory/project/fx-unarmed.txt name False"
+for ll_copy in "$HERE/legacy_ledger.py" "$ROOT/$MEMTREE_DIR/legacy_ledger.py"; do
+  out=$(read_ll_registrations "$ll_copy")
+  [ "$out" = "$ll_want" ] || bad "2o registrations: $ll_copy did not list each registration with its home, fields and seeded: ${out//$'\n'/ | }"; ok
+done
+out=$(LL_PY="$ROOT/$MEMTREE_DIR/legacy_ledger.py" run_ll read fx-recall); run_ll_reset
+[ "$out" = "alpha${T}1${T}abcdef12${T}seeded"$'\n'rc=0 ] \
+  || bad "2o registrations: the memory-tree kit's copy did not read fx-recall's one row and exit 0: ${out//$'\n'/ | }"; ok
 # AC7 — the parity cut sees one byte changed in the gate-lint copy.
 sed 's/^KEY_KINDS = /KEY_KINDZ = /' "$ROOT/${PFX}$LL_GATE_LINT/legacy_ledger.py" > "$TMP/ll-drift.py"
 { [ "$(blk legacy_ledger_py "$ROOT/${PFX}$LL_GATE_LINT/legacy_ledger.py")" = "$(blk legacy_ledger_py "$HERE/legacy_ledger.py")" ] \
@@ -2392,8 +2437,8 @@ fw_got=$(cd "$ROOT" && . "$HERE/gov-feed.sh" && FEED_WRITER_HELPER_FNS="$FEED_WR
   || bad "the census passed a stale helper entry: ${fw_got//$'\n'/ | }"; ok
 blk gov_feed_sh "$HERE/gov-feed.sh" | grep -q scan_feed_writers && bad "the census ships inside the gov_feed_sh block every carrier copies"; ok
 # TOOL-dTotalRecall-24 AC6 — THE LANDING ARM. Its lines end ` landing`, and its list grades name
-# FEED_LANDING_PUSH_FNS, so they read apart from the limb-2 hit the lander's candidate-ref push already
-# prints (TOOL-dWitnessedBar-6). The population's landing lines each sit in a scope calling
+# FEED_LANDING_PUSH_FNS, so they read apart from a limb-1 or limb-2 hit; the census over the tree is
+# clean, the lander's candidate-ref push included. The population's landing lines each sit in a scope calling
 # `add_record_events`; a planted default-branch push with no such call prints its line; a list entry
 # naming no function, or one whose body runs no `git push`, prints its name; and a population holding
 # no landing line says so rather than passing.
@@ -2705,7 +2750,8 @@ nsh2=$(cd "$ROOT" && git ls-files -- '*.sh' | grep -cv '^'"$KIT_REL/resolve-pyth
 # ---- 3c. THE {prefix} RESOLUTION BAN ------------------------------------------------------------
 # §2 grades the MARKED copies of the `{prefix}` resolution; this is what stops an UNMARKED one, which
 # is how eleven of them came to exist unseen (TOOL-aRepatriatedFork-47 S7). Outside a
-# `resolve_prefix_token` or `resolve_prefix_sh` block, no tracked `*.sh` or `*.py` line and no line
+# `resolve_prefix_token` or `resolve_prefix_sh` block, no tracked `*.sh` or `*.py` line outside the memory
+# tree, whose scripts are records of past runs, and no line
 # of the runbook may resolve the token by hand. The forms matched are a Python `.replace(` whose
 # first argument opens with the token, in either quote style; a shell `#"{prefix}/"` prefix strip;
 # and a `sed` substitution whose pattern begins with the token and its slash.
@@ -2728,7 +2774,7 @@ scan_prefix_token() {  # file paths on stdin -> "file:line:text" per hand-writte
       }
       close(f) }'
 }
-pfx_pop=$(cd "$ROOT" && git ls-files -- '*.sh' '*.py' WIRE-INTO-PROJECT.md)
+pfx_pop=$(cd "$ROOT" && git ls-files -- '*.sh' '*.py' WIRE-INTO-PROJECT.md ':!memory/')
 pfx_hits=$(cd "$ROOT" && printf '%s\n' "$pfx_pop" | scan_prefix_token)
 [ -z "$pfx_hits" ] || { echo "FAIL a {prefix} token is resolved by hand outside a marked block:"; printf '%s\n' "$pfx_hits" | sed 's/^/    /'; st=1; }
 ok

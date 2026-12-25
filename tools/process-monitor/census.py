@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """census.py — one bounded read of the process table, or a refusal.
 
-gov:kit process-monitor@0.30
+gov:kit process-monitor@0.32
 
 Contract: memory/builds/aReapedSpinner/spec/2026-09-08-spec-TOOL-aReapedSpinner-1.md
 
@@ -45,8 +45,10 @@ nothing running on it, and every unit downstream would report a clean tree.
 """
 import os
 import re
+import signal
 import subprocess
 import sys
+import tempfile
 
 # The bit MSYS sets on the PID it reports for a process it did not spawn. Measured: 306 of 332 rows
 # carry it, and `msys_pid & ~BIT == winpid` for every one. A PID carrying it is a SYNTHETIC id that
@@ -54,8 +56,8 @@ import sys
 # forgotten.
 MSYS_SYNTHETIC_BIT = 0x400000
 
-# Applied to the CHILD, never through a pipe: `subprocess.run(timeout=)` kills the child and raises.
-# A bound wrapped around a pipeline bounds the verdict and not the clock.
+# Applied to the CHILD through `run_bounded`, whose output goes to files and never through a pipe: past it
+# the child and what it started are killed. A bound around a pipeline bounds the verdict and not the clock.
 BACKEND_TIMEOUT_S = 90
 
 _PS_W_ROW = re.compile(r"^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+")
@@ -75,21 +77,74 @@ class CensusRefused(RuntimeError):
     """A backend could not answer. Never swallowed into an empty table."""
 
 
-def run_bounded(argv, timeout=BACKEND_TIMEOUT_S):
-    """Run argv, return its stdout decoded with errors='replace'.
+# >>> run_tree_kill_py -- canonical copy: run_tree_kill.py in the gov lib dir (byte-identical; gated)
+def run_tree_kill(proc):
+    """Kill a timed-out child and what it started, then reap it: `taskkill /T` on Windows, the child's
+    own process group on POSIX. Each step is best-effort, because the child may already be gone."""
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=30)
+        else:
+            os.killpg(proc.pid, signal.SIGKILL)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        proc.kill()
+    except OSError:
+        pass
+    try:
+        proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        pass
+# <<< run_tree_kill_py
+
+
+# >>> run_bounded_py -- canonical copy: run_bounded.py in the gov lib dir (byte-identical; gated)
+def run_bounded(argv, cwd, bound, env=None, merge=False, stdin=None, text=True):
+    """`(status, out, err)` of `argv` run in `cwd` for at most `bound` seconds: status the exit code, or
+    'TIMEOUT' for a run cut off, its tree killed. Output goes to files, so a descendant holding it never
+    holds the call. `merge` puts stderr in `out`, `stdin` is a text to hand over, `text=False` gives bytes.
+    A start that fails raises OSError."""
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err, tempfile.TemporaryFile() as sent:
+        if stdin is not None:
+            sent.write(stdin.encode("utf-8", "replace"))
+            sent.seek(0)
+        proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL if stdin is None else sent,
+                                stdout=out, stderr=subprocess.STDOUT if merge else err,
+                                **({} if os.name == "nt" else {"start_new_session": True}))
+        try:
+            status = proc.wait(timeout=bound)
+        except subprocess.TimeoutExpired:
+            run_tree_kill(proc)
+            status = "TIMEOUT"
+        except BaseException:   # an interrupt or any other exit: no child outlives the caller
+            run_tree_kill(proc)
+            raise
+        said = []
+        for sink in (out, err):
+            sink.seek(0)
+            data = sink.read()
+            said.append(data.decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n") if text else data)
+    return status, said[0], said[1]
+# <<< run_bounded_py
+
+
+def run_backend(argv, timeout=BACKEND_TIMEOUT_S):
+    """Run argv under a bound, return its stdout decoded with errors='replace', or raise CensusRefused.
 
     BYTES, not text=True. Measured: PowerShell writes the console codepage, and a single 0xe7 in
-    some process's command line killed a text=True read with a UnicodeDecodeError raised on a
-    READER THREAD — after which `.stdout` is None and the caller sees an AttributeError far from
-    the cause.
+    some process's command line killed a text=True read. The bytes also keep a lone carriage return,
+    which the parsers drop: the runner's own decode turns one into a line end, and the tail of that
+    command line would become a census row of its own.
     """
     try:
-        done = subprocess.run(argv, capture_output=True, timeout=timeout)
-    except FileNotFoundError as exc:
+        status, out, _err = run_bounded(argv, None, timeout, text=False)
+    except OSError as exc:
         raise CensusRefused("%s: not runnable (%s)" % (argv[0], exc))
-    except subprocess.TimeoutExpired:
+    if status == "TIMEOUT":
         raise CensusRefused("%s: did not answer within %ds" % (argv[0], timeout))
-    return (done.stdout or b"").decode("utf-8", "replace")
+    return out.decode("utf-8", "replace")
 
 
 def parse_cim_bytes(text, scale):
@@ -262,16 +317,16 @@ def scan_processes(forced_backend="", timeout=BACKEND_TIMEOUT_S):
     backend = resolve_backend(forced_backend)
     if backend == "windows-join":
         cim_rows, cim_rejected = parse_cim(
-            run_bounded(["powershell", "-NoProfile", "-Command", _CIM_QUERY], timeout))
+            run_backend(["powershell", "-NoProfile", "-Command", _CIM_QUERY], timeout))
         if not cim_rows:
             raise CensusRefused(
                 "the CIM read returned no usable rows, so the process table was not read. "
                 "Refusing rather than reporting an empty table.")
-        psw_rows, psw_rejected = parse_ps_w(run_bounded(["ps", "-W"], timeout))
+        psw_rows, psw_rejected = parse_ps_w(run_backend(["ps", "-W"], timeout))
         rows = build_windows_rows(cim_rows, psw_rows)
         rejected = cim_rejected + psw_rejected
     else:
-        rows, rejected = parse_posix(run_bounded(
+        rows, rejected = parse_posix(run_backend(
             ["ps", "-eo", "pid,ppid,etimes,times,args"], timeout))
         if not rows:
             raise CensusRefused(

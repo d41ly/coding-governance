@@ -24,7 +24,7 @@ consumers today, each family documented on its own page:
 - `pass.fast-legs`, which the pass-leg runner reads ([the pass legs](pass-legs.md));
 - `bar.inline-red-fixes`, which the write gate and the commit grader read
   ([the red-fix lane](red-fix-lane.md));
-- `memory.staged-render`, which the build-index generator's `--write-staged` reads
+- `memory.staged-render`, which the pre-commit hook and the build-index generator's `--write-staged` read
   ([the commit render](commit-render.md));
 - `build.divergence`, which the main loop reads before it dispatches a typed builder, deciding
   whether that builder records a spec mismatch and keeps building or hands back
@@ -321,10 +321,10 @@ and when its `arm_schema` check finds a problem, a value outside its key's allow
 exits 2 printing that check's findings and no deferral line. Fix the file, then re-run `--scaffold`.
 Any other refusal of the mirror stops it, exit 1, with the refusal's own line.
 
-## Every key whose build has landed has a reader
+## Every key whose build has landed, or that your branch adds, has a reader
 
-Each catalogue row names the build that owns the key. Once that build has landed, a key no code
-reads is a setting you can change to no effect, so `python tools/policy/check_policy.py` reds it:
+Each catalogue row names the build that owns the key. Once that build has landed, or as soon as your
+branch adds the key, a key no code reads is a setting you can change to no effect, so `python tools/policy/check_policy.py` reds it:
 
 ```
 reader coverage: budgets.enforce (owner dGroundRules, landed at 3708a705) has no reader
@@ -399,6 +399,31 @@ reader coverage: budgets.enforce (owner dGroundRules, landed at 3708a705) has no
   `reader coverage: graded 0, so this arm checked nothing at <commit>`, which passes. A git read
   the check makes that fails stops it with one finding naming the read:
   `git <arguments> failed, so reader coverage cannot read the tree`.
+- **A key your branch adds** is checked before its build lands, so you hear of a missing reader in the
+  change that adds the key, not after the merge. It is a key the catalogue holds now and did not hold
+  where your branch left the default branch, and its `owner` is a build with a spec in this repository.
+  A kit update brings keys owned by builds you do not have, and those are not checked. Every run prints
+  how many it saw: `reader coverage: <n> key(s) added since <commit>`, or
+  `reader coverage: no added key was graded: <why>`. The finding names the ways out:
+
+  ```
+  reader coverage: <key> (owner <owner>, added since <commit>) has no reader: ship its reader in this unit, or leave the row out and file an ask, or let a DEFERRED unit alone carry the key
+  ```
+
+  1. Ship the reader in the same change as the key.
+  2. Leave the row out of the catalogue and file an ask for it.
+  3. Let a `DEFERRED` unit alone carry the key, as **A deferred key** above says.
+
+  Where another unit of the build will add the reader, let its spec carry the key on a
+  `**Carries:** node:policy-key.<key>` line and list its files under `### Files touched`. While that unit is
+  `OPEN`, `SPECCED`, `INPROGRESS` or `BLOCKED` the run prints this line, and it is no finding:
+
+  ```
+  reader coverage: <key> (owner <owner>, added since <commit>) has no reader yet, and a live unit carries it: <paths>
+  ```
+
+  A spec that lists the catalogue among its files is taken for the one that adds the key, so it never
+  answers for it. A spec that lists no file does not either.
 - **What it does not see:** a reader in another language, or one that builds the key's name at run
   time from pieces, reds as unread. So does a key passed through a constant from another file, a
   variable set inside a function, a constant in JavaScript or shell, a name inside a tuple or a loop

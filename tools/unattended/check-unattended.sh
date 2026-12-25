@@ -30,6 +30,8 @@
 # check 24's `check 24 EXCLUDED` and `check 24 exclusion UNAVAILABLE`, over the same predicate
 # (TOOL-dFinishedRecord-1), and check 23's `check 23 SOLO` line with its run's graded-and-overlapped count, an undeclared write the
 # check found and did not count because its pass overlapped no sibling (TOOL-aWindowedPass-1), its
+# `check 23 UNHELD` line, one it did not count because no pass open beside it held the path
+# (TOOL-aCountedHours-38), its
 # `check 23 OTHER RUN` and `check 23 UNBOUND` lines, counted writes of a run this tree does not drive
 # (TOOL-aWindowedPass-5), and its `check 23 fleet` line, which reports the whole fleet's
 # undeclared-write count and never fails the leg (TOOL-dUnstuckLanding-17, TOOL-aMendedFleet-92). They are not skips. An exclusion is a positive
@@ -60,7 +62,7 @@
 # THE CORE SETS ARE READ FROM THE DRIVER, never restated here. A second spelling of `PHASES_CORE` one
 # file away from the thing that enforces it is the drift this leg exists to catch.
 set -u
-KIT_UNATTENDED_VERSION=1.157 # gov:kit unattended@1.157 — must match unattended.sh; check-kit-versions.sh pairs them
+KIT_UNATTENDED_VERSION=1.162 # gov:kit unattended@1.162 — must match unattended.sh; check-kit-versions.sh pairs them
 # THE OWNER'S OPT-IN (TOOL-aWarnedSuite-2), INLINED byte-identically from the canonical copy named
 # on its marker line and gated by the resolve-python self-test. Under an agent this suite starts
 # only on the owner's typed grant, and an admitted run clears CLAUDECODE so what it nests runs too.
@@ -4547,6 +4549,91 @@ check_generated_render() { # commit · path -> 0, printing what generated it, wh
   check_gen_region_only "$1^:$2" "$1:$2" || return 1
   printf 'a change inside its gen regions only'
 }
+# ---- WAS AN UNDECLARED WRITE HELD WHEN IT LANDED (TOOL-aCountedHours-38). The commit check and the pass
+# ---- tree's merge admit such a path where nothing holds it, so counting it here on the overlap alone
+# ---- would red a run nothing could then repair. This asks what those two asked, at the same moment: the
+# ---- LANDING, where the pass commit joined the run's own line, and P, its first parent, which
+# ---- `resolve_landing_parent` finds. Then:
+# ----   - the siblings still open are the rows whose window end is not in P's history and which the status rule of
+# ----     `read_open_passes` keeps: the spec reads neither CLOSED nor WONTDO, and `check_unit_deferred` over the
+# ----     run-state file does not release the unit. Both files are read at ONE commit, the content the first check
+# ----     read: the pass commit itself where it was made on the run's own line, since the commit check reads what
+# ----     that commit is about to record, and P where the pass came in from a tree of its own;
+# ----   - `check_path_held`, the predicate the other two ask, answers over those rows;
+# ----   - a path P's side changed since the two lines forked was written side by side, which the merge refuses.
+# ---- A READ GIT CANNOT ANSWER HOLDS EVERY PATH: an empty answer taken for a failed one would call each free.
+# ---- WHAT THIS DOES NOT SEE: a spec status or a run-state row that was on disk at the commit and not staged. And
+# ---- of two specs of one unit it reads the first by path, as the commit check does, but the release lookup that
+# ---- ends a sibling's window reads any row of the README's units region, so the second spec's row can end it.
+
+# The commit is on the run's own line, or on a tree merged into it, or below merges the run did not make.
+# So the walk follows first parents from HEAD through the pass commit's descendants to the first commit whose
+# first parent is not one. Where that parent is not the run's line, the merge is `push-main.sh --prepare`'s,
+# whose first parent is the default branch, and the walk goes on from the parent that holds the pass. One sign
+# tells the two apart, and it needs no remote: the run's line holds this pass's own dispatch row in its run-state
+# file. The advertised tip can be unread here, and the dispatch anchor can be the fork point, which both hold.
+# WHAT IT DOES NOT SEE: a default branch that took the dispatch row, and not the pass, from an earlier landing
+# of the same run; it reads as the run's line.
+resolve_landing_parent() { # pass commit · dispatch anchor · unit · run-state file -> P in _lp, the commit to read the siblings' state at in _ls · 1 a git read failed
+  local _at="" _r _list; local -a _ln=(); local -A _up=()
+  _lp="$1^"; _ls=$1
+  _list=$(GIT rev-list --ancestry-path --parents "$1..HEAD" 2>/dev/null) || return 1
+  [ -n "$_list" ] || return 0
+  mapfile -t _ln <<<"$_list"
+  for _r in "${_ln[@]}"; do _up[${_r%% *}]=${_r#* }; done
+  _at=${_ln[0]%% *}
+  while :; do
+    _r=${_up[$_at]%% *}
+    while [ -n "${_up[$_r]:-}" ]; do _at=$_r; _r=${_up[$_at]%% *}; done
+    [ "$_r" != "$1" ] || return 0
+    # 1 is no such row, a tree with no such file included; anything above it is a read that failed.
+    GIT grep -qF -e " dispatch · item $2 $3 · reason " "$_r" -- "$4" 2>/dev/null
+    case $? in 0) _lp=$_r; _ls=$_r; return 0 ;; 1) ;; *) return 1 ;; esac
+    for _r in ${_up[$_at]#* }; do
+      [ "$_r" != "$1" ] || return 0
+      [ -z "${_up[$_r]:-}" ] || { _at=$_r; continue 2; }
+    done
+    return 1
+  done
+}
+# The patterns are the driver's `spec_facts`' own, and check 30 refuses a driver that moves from them. A unit is printed
+# once, from its first spec by path, as `load_spec_facts` takes it, with an empty status where that spec has none.
+read_unit_statuses() { # commit · run-state file -> `<unit>=<status>` for each unit of that build there, a space after each · 1 the read failed
+  local _list
+  _list=$(GIT -c color.ui=false grep --heading --no-line-number -E '^# [A-Za-z0-9][A-Za-z0-9-]* |^\*\*Status:\*\* [A-Z]+ ' "$1" -- "${2%/RUN.md}/spec/*.md" 2>/dev/null)
+  case $? in 0|1) ;; *) return 1 ;; esac
+  awk '/^# / { if (id == "") id = $2; next }
+       /^\*\*Status:\*\* / { if (st == "") st = $2; next }
+       { if (id != "" && !seen[id]++) printf "%s=%s ", id, st; id = ""; st = "" }
+       END { if (id != "" && !seen[id]++) printf "%s=%s ", id, st }' <<<"$_list"
+}
+scan_held_writes() { # pass commit · range base · rows `<window end> <unit> <declared paths>` · paths · dispatch anchor · run-state file · unit -> _sh_held, each path with its holder, and _sh_free
+  local _p _r _u _open="" _hist _side _st _run=""
+  _sh_held=""; _sh_free=""
+  if ! resolve_landing_parent "$1" "$5" "$7" "$6" || ! _hist=$(GIT rev-list "$2..$_lp" 2>/dev/null) || ! _st=$(read_unit_statuses "$_ls" "$6") \
+     || { [[ $_st == *"=DEFERRED "* ]] && ! _run=$(GIT show "$_ls:$6" 2>/dev/null); } \
+     || ! _side=$(GIT -c core.quotePath=false diff --name-only --no-renames "$1...$_lp" 2>/dev/null); then
+    for _p in $4; do _sh_held="$_sh_held $_p (history could not be read)"; done
+    return 0
+  fi
+  _hist=$'\n'$_hist; _side=$'\n'$_side$'\n'
+  while IFS= read -r _r; do
+    [ -n "$_r" ] || continue
+    _u=${_r#* }
+    case " $_st" in
+      *" ${_u%% *}=CLOSED "*|*" ${_u%% *}=WONTDO "*) continue ;;
+      *" ${_u%% *}=DEFERRED "*) check_unit_deferred - "${_u%% *}" DEFERRED <<<"$_run" && continue ;;  # `-` is awk's stdin
+    esac
+    case "$_hist" in *$'\n'"${_r%% *}"*) ;; *) _open="$_open$_u"$'\n' ;; esac
+  done <<<"$3"
+  for _p in $4; do
+    if check_path_held "$_p" "${_open%$'\n'}" "${SHARED_RECORDS:-}" "${GENERATED_INDEXES:-}"; then _sh_held="$_sh_held $_p ($_ph)"
+    else case "$_side" in
+      *$'\n'"$_p"$'\n'*) _sh_held="$_sh_held $_p (changed on the run's branch while the pass ran)" ;;
+      *) _sh_free="$_sh_free $_p" ;;
+    esac; fi
+  done
+}
 ds_fleet_n=0; ds_graded=0; ds_unavail=0; ds_records=0; ds_fleet_over=""
 # DS_HEAD_REF, the run this tree drives, is read once beside ADV_HEAD_OK above.
 # ---- THE BUDGET IS READ BEFORE THE LOOP (TOOL-dUnstuckLanding-17 S7/S8), because the run this tree
@@ -4616,6 +4703,7 @@ for f in $RUNS; do
   # THIS RECORD'S TWO COUNTS: every over-declared pass, for the fleet line, and the ones the budget
   # grades, which in RANGE mode leaves out a pass whose pass commit is on the advertised tip.
   ds_records=$((ds_records + 1)); ds_rec_all=0; ds_rec_n=0; ds_rec_lines=""
+  unset ds_decls; declare -A ds_decls=()
   while IFS= read -r dsrow; do
     [ -n "$dsrow" ] || continue
     dsitem=${dsrow#* dispatch · item }; dsitem=${dsitem%% · reason *}
@@ -4689,7 +4777,7 @@ for f in $RUNS; do
     # next anchor, else open. Recorded for EVERY row that reaches here, graded or not, because a pass
     # that never committed was still running beside whatever was dispatched after it.
     dsend=${dshit:-$dstop}; [ "$dsend" = HEAD ] && dsend=-
-    ds_win="$ds_win$dsgrp $dsend $dsunit"$'\n'
+    ds_win="$ds_win$dsgrp $dsend $dsunit"$'\n'; ds_decls["$dsgrp $dsunit"]=$dsdecl
     # ABSORB commits inside this window, each reported ONCE per run however many windows hold it.
     while IFS=$'\t' read -r dsah dsas; do
       [ -n "$dsah" ] || continue
@@ -4808,6 +4896,9 @@ DSROWS
   # ---- total order on a partial one, which can only widen a window. A run whose base does not resolve
   # ---- cannot be placed, and then every graded pass counts as overlapped, the verdict before this unit
   # ---- — even a single-unit run, so an unplaceable record is graded exactly as it was.
+  # ---- AND OF THOSE, ONLY A WRITE TO A PATH THAT WAS HELD (TOOL-aCountedHours-38), which
+  # ---- `scan_held_writes` answers over every overlapping sibling; the rest is reported as UNHELD. A
+  # ---- record whose base does not resolve is not asked, and every undeclared write of it is counted.
   unset dspos; declare -A dspos=(); dsposok=0
   fact_of "$f" base >/dev/null; dsbase=$_fact_of
   if [ -z "$dsbase" ] || ! check_rev "$dsbase"; then
@@ -4826,7 +4917,7 @@ DSROWS
   ds_run_over=0; ds_run_solo=0
   while read -r dpa dpe dpu dpout; do
     [ -n "$dpa" ] || continue
-    dsov=1
+    dsov=1; dssibs=""
     if [ "$dsposok" = 2 ]; then
       dsov=0
     elif [ "$dsposok" = 1 ]; then
@@ -4837,7 +4928,9 @@ DSROWS
         dsb=${dspos[${dwa:0:8}]:-0}
         if [ "$dwe" = - ]; then dsg=999999999; else dsg=${dspos[${dwe:0:8}]:-999999999}; fi
         if { [ "$dsa" -le "$dsb" ] && [ "$dsb" -lt "$dse" ]; } || { [ "$dsb" -le "$dsa" ] && [ "$dsa" -lt "$dsg" ]; }; then
-          dsov=1; break
+          dsov=1
+          [ -n "$dpout" ] || break
+          dssibs="$dssibs$dwe $dwu ${ds_decls["$dwa $dwu"]:-}"$'\n'
         fi
       done <<DSWIN
 $ds_win
@@ -4845,6 +4938,14 @@ DSWIN
     fi
     [ "$dsov" = 1 ] && ds_run_over=$((ds_run_over + 1))
     [ -n "$dpout" ] || continue
+    if [ -n "$dssibs" ]; then
+      # A PLAIN COMMAND: its two answers are globals, and the predicate remembers the generators it resolved.
+      scan_held_writes "$dpe" "$dsbase" "${dssibs%$'\n'}" "$dpout" "$dpa" "$f" "$dpu"
+      # DEFAULT CHANNEL, for SOLO's reason below: an uncounted write changed the verdict.
+      [ -z "$_sh_free" ] || printf 'unattended: check 23 UNHELD %s at %s wrote%s in %s — outside its declaration, and no pass open beside it held them, so the write is reported, not counted\n' "$dpu" "$dpe" "$_sh_free" "$f"
+      [ -n "$_sh_held" ] || continue
+      dpout=${_sh_held# }
+    fi
     ds_line="$dpu at $dpe wrote $dpout in $f"
     if [ "$dsov" = 1 ]; then
       # THE FINDING NO LONGER PRINTS ITSELF ON STDOUT. It is COUNTED, and the budget below decides

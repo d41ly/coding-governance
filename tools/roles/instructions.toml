@@ -56,8 +56,8 @@ text = "MUST act on the handed task alone, re-verify what it is handed against t
 owner = "dBoundRoles"
 help = "A role that acts past the task it was handed, takes a handed fact without the tree, or returns more than its return names changes the work it only serves."
 
-# THE HOOK MESSAGES (TOOL-dWellOiledMachine-965): the fixed text of spawn-guard.js's refusals and of the return
-# check's send-back in handoff.py, each scoped to the `message.<key>` section of the playbook kit's hook-message
+# THE HOOK MESSAGES (TOOL-dWellOiledMachine-965): the fixed text of spawn-guard.js's and answered-calls.js's refusals
+# and of the return check's send-back in handoff.py, each scoped to the `message.<key>` section of the playbook kit's hook-message
 # template that selects it; `render_playbook.py --render-scope messages` renders them into messages.json beside this
 # file. Edit a unit here, then re-render; never edit messages.json.
 
@@ -203,6 +203,17 @@ budget = "block"
 text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: a prompt line differs from the `## Task` section of the marker's file; resend the file's bytes. Below, in order: the line number, the file, what the prompt reads, what the file reads, `(end)` past the last line, the route that passes, and the `prompts.author` line."
 enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
 help = "Small retypings of a rendered task change its meaning without anyone deciding to, so the first differing line is shown from both sides."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.pointer-line.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.pointer-line"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aCountedHours-25) refused this Agent call: the prompt holds no `## Task` section, so it must be exactly the two lines `--part pointer` prints, and it is not. Resend those lines, or re-render a file changed since. Below, in order: how many lines the prompt holds, what its line 2 reads, what line 2 must read, the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+help = "Two lines carry no task of their own, so a word added beside them would be an order no record holds."
 owner = "dWellOiledMachine"
 
 [[unit]]
@@ -439,7 +450,7 @@ level = 3
 type = "constraint"
 scope = ["message.hooks.spawn-guard.role-handoff.route-agent"]
 budget = "block"
-text = "The agent-true roles are listed below (rule 6). Render the handoff with `handoff.py render --role <name> --build <slug> --part task`, then pass its output unchanged as `prompt`, with `subagent_type` that role and `description` the name it prints on stderr."
+text = "The agent-true roles are listed below (rule 6). Render the handoff with `handoff.py render --role <name> --build <slug> --part pointer`, then pass its output unchanged as `prompt`, with `subagent_type` that role and `description` the name it prints on stderr."
 enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
 help = "Most refusals here come from a caller that did not know a renderer exists, so each one ends with the working route."
 owner = "dWellOiledMachine"
@@ -491,7 +502,7 @@ level = 3
 type = "constraint"
 scope = ["message.hooks.spawn-guard.role-handoff.author-framed"]
 budget = "block"
-text = "prompts.author is the value below (TOOL-dBoundRoles-10): every worker's task is framed by the prompt writer, a handoff rendered with `handoff.py render --framed-by`, whose framing rule 6 checks on every spawn but the prompt writer's own (TOOL-dBoundRoles-4). The driver renders the handoff the value requires; the owner may set another value of prompts.author through the policy file's one door, the loop kit's `policy_edit.py`."
+text = "prompts.author is the value below (TOOL-dBoundRoles-10): every worker's task is framed by the prompt writer, a handoff it renders with `handoff.py frame` or the driver with `handoff.py render --framed-by`, whose framing rule 6 checks on every spawn but the prompt writer's own (TOOL-dBoundRoles-4). The driver renders the handoff the value requires; the owner may set another value of prompts.author through the policy file's one door, the loop kit's `policy_edit.py`."
 enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
 help = "This value adds a second spawn ahead of every worker, which looks like a fault to a driver who has not been told."
 owner = "dWellOiledMachine"
@@ -681,9 +692,9 @@ level = 3
 type = "constraint"
 scope = ["message.hooks.spawn-guard.role-handoff.framing-route"]
 budget = "block"
-text = "`prompts.author` is prompt-writer, so a task of the role below carries the prompt writer's framing: render the prompt writer with the first command below, spawn it, then render this task with the second, its `--framed-by` the prompt writer's agent id, and spawn that."
+text = "`prompts.author` is prompt-writer, so a task of the role below carries the prompt writer's framing: render the prompt writer with the first command below, spawn it, and spawn the role with the two lines and the description it returns. Where it returns `job` and no `spawn`, render the role with the second command, its `--framed-by` the prompt writer's agent id, and spawn that."
 enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
-help = "The framing takes two renders and a spawn in a fixed order, which no caller would guess from a bare refusal."
+help = "The framing takes a render and a spawn before the role's own, in a fixed order, which no caller would guess from a bare refusal."
 owner = "dWellOiledMachine"
 
 [[unit]]
@@ -1076,7 +1087,7 @@ enforced-by = ["spawn-guard.js refuses a spec-audit Workflow call while the spec
 help = "An audit fans out to many paid agents, so doubt about the opt-in is settled against running it."
 owner = "dWellOiledMachine"
 
-# ---- return-shape --------------------------------------------------------------------------------------------------
+# ---- answered-call -------------------------------------------------------------------------------------------------
 
 [[unit]]
 tag = "unit.hooks.return-check.return-shape.refused"
@@ -1088,3 +1099,27 @@ text = "The return check refused this reply: it does not match the `return` temp
 enforced-by = ["return-check.sh sends back a direct spawn's reply that does not match its role's return template"]
 help = "The caller parses this reply by field, so a near miss is sent back while the agent still holds its context."
 owner = "dWellOiledMachine"
+[[unit]]
+tag = "unit.checklist.named"
+level = 5
+type = "directive"
+scope = ["role.gov-builder"]
+trigger = "Before a builder returns its commit"
+budget = "line"
+text = "MUST check the change against each bug class the work order's `### bug-classes` block carries."
+help = "The classes are the ones the unit's spec names, since the paths a change touches seldom select the class it goes on to hit."
+owner = "dFurnishedOrders"
+
+[[unit]]
+tag = "unit.hooks.answered-calls.answered-call.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.answered-calls.answered-call"]
+budget = "block"
+text = "BLOCKED by answered-calls: this call is answered in your work order (P29). Use the text or value handed there. A read of lines the work order does not hold runs, and `roles.answered-calls` decides this refusal. Below, in order: the call, the work order's block that answers it, and the fact key or slice tag it is handed under."
+enforced-by = ["answered-calls.js refuses a role agent's call its work order already answers, under roles.answered-calls = refuse"]
+help = "A fact fetched again costs the agent a turn and its context, and the handed copy is the one its sender vouched for."
+owner = "dFurnishedOrders"
+
+# ---- return-shape --------------------------------------------------------------------------------------------------
+

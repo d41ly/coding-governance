@@ -1,4 +1,4 @@
-<!-- gov:kit memory-tree@2.205 -->
+<!-- gov:kit memory-tree@2.211 -->
 [memory/guides/BUILD-METHOD.md · Level 3 · Read whole before a build of more than one pass; yields to levels 0 to 2]
 # The build method — how a multi-pass build runs
 
@@ -24,15 +24,14 @@ line figure does, so part of that figure is headroom the bytes do not grant.
 stated anywhere else in this repo — every generic obligation is POINTED AT via M11, and a rule appearing both here
 and in an M11 carrier is a defect HERE. Drift resolves by deletion, not adjudication.
 
-**The loop.** Decompose and classify the spec set (M2) → ground it with the two probes (M5) → author MISSING,
-thicken THIN, resolve every fork (M2, M3) → audit the set when `spec-audit:` is declared (M4) → build in passes, committing and
-regrounding at each boundary (M6, M7) → review the cumulative diff (M8) → derive the wrap-up (M9). Everything
-before "build in passes" precedes the first line of code, and a reground never re-runs it: re-running re-opens
-closed forks.
+**The loop.** Decompose and classify the spec set (M2) → ground it with the two probes (M5) → author each DUE unit,
+thicken THIN, resolve its forks (M2, M3) → audit what was authored when `spec-audit:` is declared (M4) → build in passes, committing and
+regrounding at each boundary (M6, M7) → review the cumulative diff (M8) → derive the wrap-up (M9). A unit's
+steps before "build in passes" precede its first code; a reground re-runs none: that re-opens closed forks.
 
 ## M2 — The spec set — decompose, detect, classify, act
 
-**Decompose first**, before anything is classified: **one mechanism per spec**, a review's minors batch (M4) excepted. A separate document, gate, adopter
+**Decompose first**, before anything is classified: **one mechanism per spec**, a spec audit's minors batch (M4) excepted. A separate document, gate, adopter
 or generated artifact is a separate unit with its own id and spec. Two mechanisms in one spec make a "unit built"
 pass unreviewable — the closing diff cannot tell which half a finding lands on.
 Grouping asks into one unit is written ONLY as that unit's `closes` list.
@@ -42,29 +41,33 @@ Grouping asks into one unit is written ONLY as that unit's `closes` list.
 answers "which ids exist", never "which units are planned", and a planned unit cannot be added to it by hand. A unit's spec is the file under `spec/` whose status header carries the id. Shape, tiers and sub-spec form are
 `memory/TEMPLATE-SPEC.md`. Rebuild the roster after any fork resolution that adds a unit.
 
-**Classify, first match wins.** Write it into the build README's BUILD-LEVEL RULES slot before acting on it — a canon closes the HEADING set, never slot bodies, so this needs no slot of its own.
+**Classify, first match wins.** Write it into the build README's BUILD-LEVEL RULES slot before acting on it — a canon closes the HEADING set, never slot bodies, so this needs no slot.
 
 1. **MISSING** — no conforming spec carries the id.
 2. **THIN** — Scope, Acceptance criteria or Gates is empty, a placeholder, or names nothing observable.
 3. **FORKED** — Open questions carries an unresolved item.
 4. **READY** — none of the above, and §10 Reuse audit is filled where the format requires it.
 
-**Act.** **MISSING → author the spec, then re-classify.** *Authoring a spec is allowed:* the rule that a run may not
+**Act.** **MISSING → author the spec once the unit is DUE, its parents built or being built, then re-classify;** until
+then it is a scope row of the roster naming its parents. A unit `--plan` prints DEFERRED holds back only a unit
+that names it a parent. *Authoring a spec is allowed:* the rule that a run may not
 write its own mandate is about AUTHORIZATION — the mandate authorizes, the spec is the WORK. Write it at the tier
-`memory/guides/SESSION-KICKOFF.md` assigns, same slug and folder; a spec you wrote this run is unreviewed by definition.
+`memory/guides/SESSION-KICKOFF.md` assigns, same slug and folder.
 **THIN → fill it as a `rev-N` bump on the existing file** with its §9 line, never a second file for a unit that has
-one — that is how a spec set stops agreeing with itself. **FORKED → M3.** **READY → build what it says**; to
+one. **FORKED → M3.** **READY → build what it says**; to
 diverge, change the spec first (rev bump + §9 line), then code. **AMEND → RETIRE (status `WONTDO`), SUPERSEDE
 (replacement authored, original retired) or ADD**, when building uncovers what speccing could not; each owes a
 recorded amendment. An id in the units region at the pinned BASE may never LEAVE it, so retiring is a status
 flip.
 
-**Hard floor.** Never build a MISSING or THIN unit; "I will spec it afterwards" is the same act with the record
-written last. When ACCEPTANCE or GATES cannot be *derived* from the goal, the code or the prior records, the
+**Before a spec is rewritten or a unit dispatched, compare the remaining specs with one commit**; a unit with nothing left
+to build closes in an untrailed records commit, which is no pass. The rule is the unattended verbs guide's, "While it runs".
+
+**Hard floor.** Never build a MISSING or THIN unit, nor spec it afterwards. When ACCEPTANCE or GATES cannot be *derived* from the goal, the code or the prior records, the
 disposition is the unattended protocol's §13 exit 5 — read it there. This file does not restate it and must not
 contradict it.
 
-**Sub-specs must AGREE with the main spec** — the `sub-specced` directive's rule, and it is here. Before the first code pass, cross-read on four axes: **scope** (nothing
+**Sub-specs must AGREE with the main spec** — the `sub-specced` directive's rule, and it is here. Before a unit's first code pass, cross-read on four axes: **scope** (nothing
 a sub-spec puts IN is OUT in the overview or a sibling) · **interface** (any name, path, signature or config key
 spelled twice is spelled identically) · **ordering** (no sub-spec depends on a unit sequenced after it) ·
 **acceptance** (the overview's is implied by the union of the sub-specs'). A disagreement is a defect in exactly ONE
@@ -73,8 +76,8 @@ code arbitrate between two specs; a disagreement that is a choice rather than an
 
 ## M3 — Forks — the decision rule, and the limit of your authority
 
-Sweep §8 across the whole set before any code, including forks M2 just created; `forks-resolved` is
-that sweep and it is discharged here or not at all. Resolved mid-build is a rewrite;
+Sweep §8 of every authored spec before its unit's code, forks M2 just created included; `forks-resolved` is
+that sweep, discharged here or not at all. Resolved mid-build is a rewrite;
 resolved before it, a decision.
 
 **What is delegated.** A standing mandate delegates the owner's resolver authority for the named build only —
@@ -122,33 +125,32 @@ seems owed goes to the wrap-up. **Which**, once declared: every spec with no rev
 by anything but that review's own fold or its disposal's sibling edit — or that you authored this run, is unreviewed.
 
 **The harness needs a DECLARED subject.** `tier2-review.js` audits a spec only when the call names the spec kind,
-spelled in its own `args` header. Undeclared, it acquires a diff and primes code-shaped lenses, so calling a spec
-reviewed by that run is false.
+spelled in its own `args` header. Undeclared, it acquires a diff and primes code-shaped lenses, so no spec
+is reviewed by it.
 
 **Run it as a `Workflow` script, not as direct `Agent` spawns.** The direct-spawn budget is keyed per PROMPT TURN
-and an unattended run has no next prompt to reset it: three specs audited directly exhaust it mid-set and the rest
-are refused with nobody reading. Agents inside a `Workflow` sidechain are not counted. Shape and caps:
-`memory/guides/REVIEW-PROTOCOL.md`, **read there.**
+and an unattended run has no next prompt to reset it: three direct audits exhaust it mid-set. Agents
+inside a `Workflow` sidechain are not counted. Shape and caps: `memory/guides/REVIEW-PROTOCOL.md`.
 
 **Lenses: 3–5, primed with the mandate, the overview and the spec format.** The catalogue is `SPEC_LENSES` in
 `tools/workflows/tier2-review.js`.
 Lenses probe read-only: no write under the repo, temp files in the run's scratch, commands bounded, no bar or suite.
 
 **Record it** under `memory/builds/<slug>/reviews/` per `memory/HYGIENE.md` check 5's filename grammar, opening with
-the literal line `## Verdict: CLEAN` — or `CLEAN WITH FIXES`, or `BLOCKED`. Older records lack it; write it, M9
+the literal line `## Verdict: CLEAN` — or `CLEAN WITH FIXES`, or `BLOCKED`. M9
 derives from it. **Carry the binding line** check 21 requires —
 `**Serves:** spec-audit <each id you reviewed>@rev-<the revision you read>` — what makes "unreviewed" answerable from the tree.
 Grammar: `memory/HYGIENE.md`, "Record bindings". **Fold fixes into the spec** (rev bump + §9 line) on a round that is not an exit, then
 re-invoke; **STOP** once a synthesis pass calls the design clean; the exit disposes what stands.
 
-**A BLOCKED verdict has a disposition.** A SPEC subject takes `review.design.rounds` rounds (protocol §8) and exits BOUNDED; the DIFF review converges: a round re-arms only on a count STRICTLY SMALLER than the round before, never merely "changed" (2, 1, 2 satisfies that forever). **At a DIFF exit every CONFIRMED finding is DISPOSED BY SEVERITY, on CONVERGED too**: a BLOCKER or HIGH is PROMOTED to a unit whose mechanism closes it, audited as a SPEC; a MEDIUM or LOW is PROMOTED too, batched into ONE unit naming them all — TWO only when they split into two disjoint write sets by M6, so both build concurrently; never one per minor (`review.findings` can change that count; `review.unverified` routes an unverified finding). None is parked, waived, retired, re-reviewed or **folded** (owner: DIFF 2026-10-04). That batch is the one unit M2's one-mechanism rule admits; its exit records the counts the unattended verbs name. **Folding a round's own fixes does not re-arm the loop** — the fold is what the next round measures.
+**A BLOCKED verdict has a disposition.** A SPEC subject takes `review.design.rounds` rounds (protocol §8) and exits BOUNDED; the DIFF review converges: a round re-arms only on a count STRICTLY SMALLER than the round before, never merely "changed" (2, 1, 2 satisfies that forever). **At a DIFF exit every CONFIRMED finding is DISPOSED BY SEVERITY, on CONVERGED too**: a BLOCKER is PROMOTED to a unit whose mechanism closes it; everything below it is repaired in ONE fix pass before the round is recorded (owner, 2026-12-22). **A FIX PASS**, also the route of any repair of a just-built unit, takes no spec: a brief naming each finding, the unit back at INPROGRESS, a commit with its `Pass:` trailer, a deviation record where the repair departs from the spec. What it cannot repair is an ask in the build's `BACKLOG.md`; `review.unverified` routes an unverified finding. None is parked, waived or retired; the verbs guide states the counts. Scope that lands on main later joins a later build. **A fix does not re-arm the loop** — the next round measures it.
 
-**A SPEC exit disposes by NATURE, severity apart** (owner, 2026-11-01), on the outstanding count and never the verdict word. A finding NEEDS A NEW MECHANISM when its fix adds a document, gate, adopter, generated artifact, verb or write path no unit's Scope names; every other finding is LOCAL. A LOCAL finding, a BLOCKER too, folds at the disposal into each spec it touches: rev bump and a revision-log line naming the record and the finding. A NEW MECHANISM finding is PROMOTED as at a DIFF exit. A repair unit corrects an UNBUILT sibling's spec itself, rev bump and revision-log line naming the repair and the record; a CLOSED spec stays frozen, and its correction is a new unit on top.
+**A SPEC exit disposes by NATURE, severity apart** (owner, 2026-11-01), on the outstanding count and never the verdict word. A finding NEEDS A NEW MECHANISM when its fix adds a document, gate, adopter, generated artifact, verb or write path no unit's Scope names; every other finding is LOCAL. A LOCAL finding, a BLOCKER too, folds at the disposal into each spec it touches: rev bump and a revision-log line naming the record and the finding. A NEW MECHANISM finding is PROMOTED: a BLOCKER or HIGH to its own unit, the rest batched into ONE, TWO over disjoint write sets (`review.findings` can change that count). A repair unit corrects an UNBUILT sibling's spec itself, rev bump and revision-log line naming the repair and the record; a CLOSED spec stays frozen, and its correction is a new unit on top.
 
 **The CHAIN stops on a derived verdict.** Each generation is a FRESH subject, so no round bound bounds a chain. `--chain-verdict`, reading only what `--record-round` recorded and the roster, answers in this order: a live roster spec no round audited and this round did not promote, or one of the previous round's promotions and BLOCKER-or-HIGH folds this round did not audit, audit it with the last step's set; no BLOCKER or HIGH and nothing promoted, STOP; from round 2, every BLOCKER's and HIGH's specs inside the previous round's promotions and BLOCKER-or-HIGH folds, STOP, this round's disposal still running, its promotions built from their specs as written and, where `specs-audited` is owed, closed under a recorded override of it; at `review.spec-audit.chain-ceiling` rounds, HOLD for the owner; otherwise audit what this round promoted or folded for a BLOCKER or HIGH.
 
-**CONVERGED is terminal for its subject, rev bumps included**: a blocker confirmed on it afterwards — in the
-fold text, say — takes the severity rule's disposition on the DIFF review, the nature rule's through the chain on a SPEC subject, and never another round; `--review`
+**CONVERGED is terminal for its subject, rev bumps included**: a blocker confirmed on it afterwards
+takes the severity rule's disposition on the DIFF review, the nature rule's through the chain on a SPEC subject, and never another round; `--review`
 refuses the round and names this route.
 
 ## M5 — Recall and reuse
@@ -165,18 +167,17 @@ The recall CLI is offline and cannot coin terms — you write them, 8–14, or i
 spec's §10** the seam you will extend, cited by its scout record or path, or an explicit "no existing seam fits" with the evidence —
 **and the recall terms you used**, because composing them is the expensive half and M7 re-runs the query.
 
-**The context for a path set** — kickoff's entrypoints, a spec's Files touched — is two more
-commands, and the kickoff engine points here rather than spelling them:
+**The context for a path set**, kickoff's entrypoints or, for the asks, a spec's Files touched:
 
 ```bash
-python tools/memory-tree/gotchas.py --for-paths <paths>            # the bug classes those paths can hit
+python tools/memory-tree/gotchas.py --for-paths <paths>            # entrypoints only; a spec names its own, `### Bug classes`
 python tools/memory-tree/gen_build_index.py --asks --path <paths>  # the open asks targeting them, ranked and capped
 ```
 
-Two rules you cannot afford to look up: **a probe exits 0 on a miss**, so "nothing found" is an ANSWER to record,
-never a failure to retry with softer words; and **a hit can be STALE**, so verify any claim about current code
-against source before building on it and say in §10 where the two disagreed. The rest of the probe-failure
-taxonomy — blind layers, absent tools, which phrasing to try next — is in `tools/memory-tree/README.md`.
+**A probe exits 0 on a miss**, so "nothing found" is an ANSWER to record,
+never a failure to retry with softer words; and **a hit can be STALE**, so verify a claim about current code
+against source first and say in §10 where the two disagreed. The rest of the probe-failure
+taxonomy is in `tools/memory-tree/README.md`.
 
 **"No existing seam fits" is where M12 begins.** A build whose solution is already chosen stops here; one
 started from an owner's prose has not chosen yet, and M12 is how it does.
@@ -186,25 +187,25 @@ started from an owner's prose has not chosen yet, and M12 is how it does.
 **A PASS is exactly one of:** a spec authored · a spec reviewed · a review's fixes folded in · a unit built · the
 closing diff review. Nothing else is a pass.
 
-**Commit at the end of every pass**, on the run's branch, with the unit id in the subject —
-`passes-committed`, and the subject line is what joins the pass to its unit. Then run the bug-class
-checklist over what you just committed, and act on it before the next pass begins:
-
-```bash
-python tools/memory-tree/gotchas.py --for-diff HEAD~1..HEAD
-```
-
-**It takes a COMMITTED range, exits 0 whenever it prints a checklist, and 1 with a `HYGIENE gotchas:` line when it refuses the range**: the trap and the reading are beside its row in `tools/memory-tree/README.md`.
+**A unit takes two commits**, fix passes and a unit with nothing left to build (M2) aside: its pass commit,
+the unit id in the subject (`passes-committed`), and one RECORDS commit between passes, `Pass: none`,
+holding the last unit's fold and CLOSED status and the next one's specs, dispatch and briefs. Before the
+pass commit the builder checks its change against the classes its spec names, its work order's
+`### bug-classes` block, and fixes what it finds in that commit.
 
 **A pass runs no merge bar, no self-test suite and no gate beyond its role's allowlist**, which a
 hook enforces on every role agent. An agent pass verifies with a fixture or a probe of its own code
 and returns any need for a gate or suite verdict to the main loop; a new arm's RED-first observation
-is the main loop's, at the close (M8). After a unit pass's commit the main loop runs the pass legs,
-and a red leg may be fixed inline: protocol §12. The
+is the main loop's, at the close (M8). After a unit pass's commit the main loop starts the pass legs over
+it in the background, in the run's own tree, and goes on; a pass worktree is merged back unwaited. A unit
+that consumes from the checked one, or declares a file it declared, waits for the verdict: an instruction,
+no refusal, since a killed check must never wedge a run. One with no verdict is started again; all return
+before the closing bar. A red leg may be fixed inline: protocol §12. While a pass is being built in the
+run's own tree, a red is fixed after that pass returns. The
 bar runs ONCE, after the last unit is terminal: at the close under a mandate, at the push boundary
 otherwise. Where a pass touched files a leg guards and the MAIN LOOP judges a bar necessary, the
 plain bar with no flag is the scoped form, never in a child. A pass whose check
-is red is not followed by another: fix it, or defer its unit against an ask. A pass that produced no
+is red is not followed by one that depends on it: fix it, or defer its unit against an ask. A pass that produced no
 change commits nothing and says so.
 
 **Parking, at any point.** Write the *question*, the *reason* and the *pick*, or the class that withholds it, into the
@@ -212,13 +213,13 @@ build's authored record, and go on. A unit an open row still holds is deferred a
 rest lands. M9 is where the owner reads every pick.
 
 **`parallel-when-disjoint`: two DELEGATED passes MUST run concurrently (an inline author may
-sequence its own and says so in the unit's brief) when, and only when: (1) their WRITE sets —
-actual paths, written down before dispatch — do
-not intersect; (2) neither writes a file the other reads as a contract (conf, template, interface, generator
-input) or as an acceptance input, and neither depends on the other's output either way; (3) neither touches a
+sequence its own and says so in the unit's brief) when the two facts `--plan`'s `start:` line reads hold: (1)
+their WRITE sets, actual paths, do not intersect; (2) no `consumes-from` edge either way, owed where one
+reads the other's file as a contract (conf, template, interface, generator input) or an acceptance input,
+or needs its output. (3) Neither touches a
 shared mutable record — `memory/DECISIONS.md`, an authored backlog shard, the run-state file, or a generated index
-TOGETHER WITH its generator. If you cannot write both path lists down, the work is not known to be disjoint —
-sequence it. Both lists are RECORDED, not merely written: the unattended kit's `--dispatch`.
+TOGETHER WITH its generator. If you cannot write both path lists down, the work is not known
+to be disjoint: sequence it. Both lists are RECORDED, not merely written: the unattended kit's `--dispatch`.
 
 The fan-out and concurrency CEILINGS are the review protocol's; this is about WHICH work is parallel, never HOW
 MUCH. Why clause 3 is worded as it is, and the vacuous form it replaced, is in the memory-tree README.
@@ -255,13 +256,13 @@ the review records outrank your recollection. Keep passes small: a compaction la
 
 ## M8 — Closing the build
 
-Bug classes FIRST — the M6 checklist over `<BASE>..HEAD`, ALWAYS that full range and on EVERY round: a class a
-fold REINTRODUCES stays selected even where the fold's own files would not select it, and the probe costs seconds.
+Bug classes FIRST — `python tools/memory-tree/gotchas.py --for-diff <BASE>..HEAD`, ALWAYS that full range, on EVERY round:
+a class a fold REINTRODUCES stays selected where its own files would not select it.
 Its output is a lens brief, not a report filed after. Then ONE adversarial review, which is `diff-reviewed` — round 1 from the run's pinned
 BASE (an immutable sha, never a moving ref) to the tip; round N>1 from round N-1's RECORDED TIP, so it reads the
 FOLD that round introduced instead of re-reading fixes, and passes the blockers that fold fixed as `priorFindings`.
 The harness refuses a base that is not a sha once the round is above 1. Per-pass reviews do not substitute: they
-re-scan overlapping code and never see the seam between two passes.
+never see the seam between two passes.
 
 ```
 Workflow { scriptPath: 'tools/workflows/tier2-review.js',
@@ -276,7 +277,7 @@ recording grammar before the next gate run**, or check 5 reds on a free-named fi
 `diff-review`, not a `spec-audit`: give it `**Serves:** diff-review <every id in the diff>` and do not let it stand
 in for the per-spec pass M4 owns — the two answer different questions and only one of them is about a design.
 
-Fix every blocker, and ONLY blockers: highs, mediums and lows carry to the exit, where M4 promotes them. Then re-review the FIX, not the diff again. A blocker unfixable inside the mandate's scope defers
+Below a blocker, fix in one pass, then record the round; a blocker is a unit, built where M4 promotes them. Then re-review the FIX, not the diff again. A blocker unfixable inside the mandate's scope defers
 its unit against an ask, never a waiver, and the unit does not close. Left-shift every confirmed finding — a regression gate, or a
 `memory/gotchas/` class when the class cannot be gated; a finding fixed and not left-shifted returns.
 

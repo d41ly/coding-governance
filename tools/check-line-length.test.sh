@@ -382,8 +382,10 @@ build_repo() {
   printf '#!/usr/bin/env bash\nfor a in "$@"; do [ "$a" = "-c" ] && exec %q "$@"; done\nexit 4\n' "$_rkd_py" > deadpy
   chmod +x deadpy
   # The policy kit's reader and a policy file at `warn`, staged aside: only the switch arm moves them in.
+  # The copy names no file: the reader refuses when a module it imports is missing beside it, and the
+  # gate reads a refusal as `refuse`, so a list one import short reds the switch arm.
   mkdir -p P/kit P/gov || return 2
-  for f in budgets.py policy.py caps.toml catalogue.toml; do cp "$ROOT/$POLICY_DIR/$f" P/kit/ || return 2; done
+  cp "$ROOT/$POLICY_DIR"/*.py "$ROOT/$POLICY_DIR"/*.toml P/kit/ || return 2
   printf '[budgets]\nenforce = "warn"\n' > P/gov/policy.toml
 }
 build_fixture build_repo || exit 2

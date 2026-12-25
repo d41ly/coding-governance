@@ -267,7 +267,8 @@ init_plant_rows
 
 # THE SIBLING KITS EACH PLANT BLOCK REACHES (PLAY-dOrderedCharter-77 S11). A block's arms reach a kit this
 # one does not carry: the layer and tag blocks `memory-tree`, the edge block `roles`, the load-set block
-# `roles` and `policy`, the policy-namespace block `memory-tree` and `policy`. Where one does not resolve, as at a `playbook-render` install without it, the
+# `roles` and `policy`, the policy-namespace block `memory-tree` and `policy`, the number-arm block
+# `memory-tree`, `roles` and `govkit`. Where one does not resolve, as at a `playbook-render` install without it, the
 # block prints `UNARMED — the <block> plants: no <home> kit in this install` and runs none of its arms;
 # at gov every kit resolves and every arm runs. What this does not check: a block whose arms reach a kit
 # only on some plants is unarmed whole where that kit is absent.
@@ -465,6 +466,31 @@ layer-point $_tk|1|tags: plant layer-point · with its row added: rc=0
 hook-filename $_tk|0|1 file names not graded|\`hook.sh\` names no row
 hook-filename $_tk|0|tags: green · 0 red
 PLANTS
+# THE NAMESPACES VERB (TOOL-dFurnishedOrders-73 S6), outside the plant rows since it takes no fixture. The roles kit
+# reads it by subprocess and its own suite stands a stub in for it, so the real verb's output shape is held here: run
+# in the scratch directory, which no repository holds, it prints each registry row's `ns` in order and exits 0, and
+# without `--json` it exits 2 naming the flag. What this does not check: any other key of a row.
+(cd "$_pd" && "$PY_BIN" - "$HERE") <<'NAMESPACES' || _tf=$((_tf+1))
+import json, pathlib, subprocess, sys, tomllib
+sys.stdout.reconfigure(encoding="utf-8")
+kit = pathlib.Path(sys.argv[1])
+def ask(*flags):
+    return subprocess.run([sys.executable, "-B", str(kit / "gov_tag.py"), "namespaces", *flags], capture_output=True,
+                          text=True, encoding="utf-8", errors="replace", timeout=120)
+said, bare = ask("--json"), ask()
+want = [r["ns"] for r in tomllib.loads((kit / "namespaces.toml").read_text(encoding="utf-8"))["namespace"]]
+try:
+    got = [r["ns"] for r in json.loads(said.stdout)]
+except (ValueError, KeyError, TypeError) as e:
+    got = "no list of ns rows, %s %s" % (type(e).__name__, e)
+bad = []
+if said.returncode != 0 or got != want or not want:
+    bad.append("--json exited %d with %s, wanted %s %s" % (said.returncode, got, want, said.stderr.strip()[-300:]))
+if bare.returncode != 2 or "--json" not in bare.stderr.splitlines()[-1]:
+    bad.append("without --json it exited %d saying %s" % (bare.returncode, bare.stderr.strip()[-300:]))
+print("\n".join("arm FAIL  tags namespaces — " + b for b in bad) or "arm ok    tags namespaces")
+sys.exit(1 if bad else 0)
+NAMESPACES
 if [ "$_tf" != 0 ]; then echo "FAIL — $_tf tag-resolver arm(s) failed"; exit 1; fi
 echo "PASS — the tag resolver's plants"
 fi
@@ -483,6 +509,23 @@ policy-family $_tk|1|\`policy.review.build.nope\` is cited and undeclared in pol
 PLANTS
 if [ "$_tf" != 0 ]; then echo "FAIL — $_tf policy-namespace arm(s) failed"; exit 1; fi
 echo "PASS — the policy namespace's plants"
+fi
+
+# THE NUMBER ARM'S ARMS (TOOL-aScopedCheck-1, its closing review's M3). Two plants of `writing_practice.py`, each
+# its own judge: a run over named files, and one figure beside and inside a saved prompt log. Their fixture reads
+# gov's `[[ledger]]` tables, so an install without the deployer runs neither. What this does not check: the
+# module's other plants, which no row runs.
+_uk=; check_sibling_kit memory-tree tree_lib.py || _uk=memory-tree
+check_sibling_kit roles roles_lib.py || _uk=${_uk:-roles}
+check_sibling_kit govkit registry.toml || _uk=${_uk:-govkit}
+if [ -n "$_uk" ]; then echo "UNARMED — the number arm's plants: no $_uk kit in this install"; else
+_tf=0
+run_plant_rows writing-practice "$HERE/writing_practice.py" <<'PLANTS'
+named-files|0|the untracked record: rc=1, its figure red
+log-fact|0|the red files are the 5 beside the log, the log counted as passed over
+PLANTS
+if [ "$_tf" != 0 ]; then echo "FAIL — $_tf number-arm arm(s) failed"; exit 1; fi
+echo "PASS — the number arm's plants"
 fi
 
 # THE ROLE AND FIELD NAMESPACES' ARMS (TOOL-dBoundRoles-14 S8). Three tag-resolver plants that reach the roles
@@ -634,7 +677,8 @@ fi
 # skeptic refused under `refuse`, the builder's handoff writing no prompt file, `budgets.enforce`'s `warn`
 # leaving that refusal standing, and the gap printed under `warn` and `record`; a unit scoped
 # `role.gov-builder` selected only once a `role` row selects, and one scoped `feature.roles` only once a
-# `feature` row does, each unregistered part printed `unarmed`; a 40000-byte charter under a 50000 cap
+# `feature` row does, each unregistered part printed `unarmed`, and once registered the feature part's one line
+# per unit it adds, none for a unit `reader.every` also selects (TOOL-dFurnishedOrders-18); a 40000-byte charter under a 50000 cap
 # refused on CODEX_MAX under `warn`; a role block ten bytes past its ceiling warned under `warn` and
 # refused under `refuse`. PLAY-dOrderedCharter-27's rows: every role's set lists its `code` slot, a stand-in
 # budget prices it, a malformed one and a committed value the catalogue row refuses each refuse naming
@@ -653,6 +697,7 @@ role-unregistered|0|item — unarmed|unit.skeptic
 role-registered|0|  unit.builder|unit.skeptic
 feature-unregistered|0|feature — unarmed — feature.*|selected: unit.roles
 feature-registered|0|selected: unit.roles|unarmed — feature.*
+feature-registered|0|feature · unit.roles · Read the role file first.|feature · unit.shared
 charter-over --budgets-enforce warn|1|over CODEX_MAX 32768
 role-block-over --budgets-enforce warn|0|BUDGET WARN · role.gov-builder
 role-block-over --budgets-enforce refuse|1|BUDGET REFUSE · role.gov-builder

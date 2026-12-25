@@ -348,7 +348,7 @@ def repo_root() -> pathlib.Path:
     return tool_root.parent
 
 
-def derive_tool_root(root: pathlib.Path | str) -> str:
+def derive_tool_root(root: pathlib.Path | str, *, tracked: bool = False) -> str | None:
     """TOOL-aRepatriatedFork-29 S1 — the repo-relative directory the kits sit under, for `root`.
 
     For gov's own checkout that is this file's grandparent, relative to `root`, and `""` when the
@@ -358,17 +358,30 @@ def derive_tool_root(root: pathlib.Path | str) -> str:
     broken install look like a working one. The answer is not memoised, because a caller may move
     the tree under one root between two calls, as the upgrade walk's clone does
     (TOOL-dSafePassage-89).
+
+    With `tracked` the candidates are the copies `root`'s git index lists at those depths, whether or
+    not this file sits under `root`: `None` where it lists none, and the same refusal on more than one
+    (TOOL-dFurnishedOrders-41 S5). A copy deeper than two directories is not seen. The refusal names each
+    copy it counted, relative to `root` (TOOL-dFurnishedOrders-48 S4).
     """
     root = pathlib.Path(root).resolve()
-    own = GOVKIT_DIR.parent
-    if own == root or root in own.parents:
-        rel = own.relative_to(root).as_posix()
-        return "" if rel == "." else rel
-    found = sorted({p.parent.parent for pat in ("", "*/", "*/*/")
-                    for p in root.glob(f"{pat}{GOVKIT_DIR.name}/{REGISTRY_NAME}")})
+    spots = [f"{pat}{GOVKIT_DIR.name}/{REGISTRY_NAME}" for pat in ("", "*/", "*/*/")]
+    if tracked:  # this keyword shadows the module's `tracked`, so git is called directly
+        listed = git(root, "ls-files", "-z", "--", *(f":(glob){s}" for s in spots))
+        found = sorted({(root / p).parent.parent for p in listed.split("\0") if p})
+        if not found:
+            return None
+    else:
+        own = GOVKIT_DIR.parent
+        if own == root or root in own.parents:
+            rel = own.relative_to(root).as_posix()
+            return "" if rel == "." else rel
+        found = sorted({p.parent.parent for s in spots for p in root.glob(s)})
     if len(found) != 1:
+        copies = ", ".join((d / GOVKIT_DIR.name / REGISTRY_NAME).relative_to(root).as_posix() for d in found)
         raise Refusal(f"cannot derive the tool root under {root.as_posix()}: "
-                      f"{len(found)} {GOVKIT_DIR.name}/{REGISTRY_NAME} candidate(s) found")
+                      f"{len(found)} {GOVKIT_DIR.name}/{REGISTRY_NAME} candidate(s) found"
+                      + (f": {copies}" if copies else ""))
     rel = found[0].relative_to(root).as_posix()
     return "" if rel == "." else rel
 
@@ -533,6 +546,7 @@ def tracked(root: pathlib.Path, at: str | None = None) -> list[str]:
 
 # ------------------------------------------------------------------------------------- the model
 def load_toml(path: pathlib.Path) -> dict:
+    """The parsed file, or a Refusal naming it: absent, unreadable, not UTF-8, or not valid TOML."""
     try:
         with path.open("rb") as fh:
             return tomllib.load(fh)
@@ -540,6 +554,8 @@ def load_toml(path: pathlib.Path) -> dict:
         raise Refusal(f"no such descriptor: {path.as_posix()}") from e
     except tomllib.TOMLDecodeError as e:
         raise Refusal(f"{path.as_posix()} is not valid TOML: {e}") from e
+    except (UnicodeDecodeError, OSError) as e:  # TOOL-dFurnishedOrders-48 S25: the bare error names no file
+        raise Refusal(f"{path.as_posix()} cannot be read as UTF-8 text: {e}") from e
 
 
 def derive_withheld_names(kit_dir: pathlib.Path) -> list[str]:
@@ -1639,6 +1655,38 @@ def resolve_adopter_argv(target: pathlib.Path, deploy: dict, eid: str,
             in scan_entry_argv(descs, [eid], target, deploy, ("[adopt]",))]
 
 
+def check_deploy_shapes(deploy: dict, path: pathlib.Path) -> None:
+    """TOOL-dFurnishedOrders-60 S15. Refuse, naming `path` and the key, a top-level key of a target's
+    descriptor that is present in a shape its readers dereference blind. `load_deploy` calls this over
+    what it read, so a verb stops before it writes a file. A table is a `dict` and an array a `list`,
+    never whatever iterates, so `inert = "x"` is refused rather than read as one-letter ids.
+
+    IT DOES NOT CHECK `prefix`, `kit`, `answers`, `kits` or `own`, each refused where a verb first reads
+    it, nor any key inside a table.
+
+    TOOL-dFurnishedOrders-61 S13: each field of a `[[decline]]` row that is present is graded too, since
+    `apply` runs over a row it never reads. A field that is absent, or a value that names nothing, is
+    `decline_findings`' to report.
+    """
+    for key in ("gate_runner", "policy", "charter"):
+        if not isinstance(deploy.get(key, {}), dict):
+            raise Refusal(f"{path.as_posix()}: '{key}' is not a table. "
+                          f"Its answers go under `[{key}]`; write that table or remove the key")
+    for key, form in (("inert", 'inert = ["<entry>"]'), ("decline", "[[decline]]")):
+        if not isinstance(deploy.get(key, []), list):
+            raise Refusal(f"{path.as_posix()}: '{key}' is not an array. Write `{form}` or remove the key")
+    for i, row in enumerate(deploy.get("decline", []), 1):
+        if not isinstance(row, dict):
+            raise Refusal(f"{path.as_posix()}: 'decline[{i}]' is not a table. "
+                          f"Write each declined file as its own `[[decline]]` table, or remove the row")
+        for field in ("kit", "dest", "why", "taken_as", "consumed_into"):
+            if not isinstance(row.get(field, ""), str):
+                raise Refusal(f"{path.as_posix()}: 'decline[{i}].{field}' is not a string. Quote it or remove the key")
+        if not isinstance(row.get("discharge", {}), dict):
+            raise Refusal(f"{path.as_posix()}: 'decline[{i}].discharge' is not a table. "
+                          f"Write `discharge = {{ command = [...] }}` or remove the key")
+
+
 def load_deploy(target: pathlib.Path) -> dict:
     p = target / ".governance" / "deploy.toml"
     if not p.is_file():
@@ -1647,7 +1695,9 @@ def load_deploy(target: pathlib.Path) -> dict:
             f"reads every answer from it. Refusing to guess: an answer this tool invents is one the "
             f"operator never made and cannot audit"
         )
-    return load_toml(p)
+    deploy = load_toml(p)
+    check_deploy_shapes(deploy, p)
+    return deploy
 
 
 def resolve_owned_rows(root: pathlib.Path, target: pathlib.Path, deploy: dict,

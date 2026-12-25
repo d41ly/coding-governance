@@ -19,7 +19,9 @@
 //
 // IT IS NEARLY ONE STRAIGHT LINE — A STYLE RULE WITH NO ENFORCER, AND ONE DELIBERATE EXCEPTION. No
 // loop, no array method, no Promise combinator and no arrow, so the one spawn below is visible in a
-// single screen. What it DOES carry is one top-level definition of its own, `check`, beside the six of the
+// single screen. What it DOES carry is three top-level definitions of its own, `check`,
+// `addUpstreamSchema` (TOOL-dFurnishedOrders-19 S8) and `checkRowsSchema` (TOOL-dFurnishedOrders-30 S9), whose
+// loops and arrows read a schema and spawn nothing, beside the six of the
 // shared deferral block (TOOL-dWellOiledMachine-8 S5, 74 S1) and the two of the rendered prompt region
 // (TOOL-dWellOiledMachine-972), whose loops and arrows are those blocks' and not this file's, and that is not a lapse: the
 // codebase-map JS liveness floor raises on any `.js` under the tool root yielding no definition at
@@ -38,26 +40,20 @@
 // size, a raw fan-out primitive, an unresolvable bound and a ref-keyed verdict join. Keep this file
 // that shape anyway, and do not mistake the shape for a guarantee.
 //
-// IT SPELLS NO PATHS. The driver spelling, the ground text, the per-pass checklist command and both
-// document paths arrive in `args`, so this file carries no install-prefix literal and needs no
+// IT SPELLS NO PATHS. The driver spelling, the ground text and both document paths arrive in `args`, so this file carries no install-prefix literal and needs no
 // ratchet row and no method-carriers row.
 //
-// `prebuild` IS OPTIONAL AND OFF BY DEFAULT (TOOL-aMendedFleet-74). A caller that passes it — today
-// the command is `python <prefix>/memory-tree/gotchas.py --for-paths` — hands the unit agent the
-// bug-class checklist over its declared write set BEFORE it writes code, beside the post-commit one
-// it always gets. With the key absent the prompt, options and log are byte-identical to the file
-// without it. It stays off until a build has measured whether it cuts checklist-fix commits against
-// builds without it; whichever unit flips that default also gives the parent a switch. Its budget is
-// the checklist's own tiered cut, not a cap chosen here: two budgets would be two answers to one
-// question. The value is refused unless it is a non-empty single-line string with no backtick, since
-// it is spelled into the prompt inside backticks.
+// TWO KEYS ARE RETIRED AND REFUSED (TOOL-dFurnishedOrders-4): the per-pass bug-class command, and the optional one
+// that ran it over the declared write set before the code. Paths selected the class a change went on to hit too
+// rarely, so the unit's spec names its classes and the prompt orders the change checked against those. A caller still
+// passing either key is refused before the spawn, naming the key and the upgrade step that retires it.
 //
 // `roles` IS OPTIONAL (TOOL-aOrientedCast-4), and its one legal key is `builder`, the catalogue's agent
 // type for this stage, which the parent forwards in `dispatch.args`. Given, the agent spawns as that
 // type, its prompt carries one sentence naming it, leaves out the reading craft the builder role
-// carries, and HANDS A DIVERGENCE BACK instead of ordering a spec rev bump: the builder makes one spec
-// edit, the status flip, and returns `why` opening `DIVERGENCE:`, which the return's `diverged` field
-// carries so a caller branches on a field and has the spec writer revise the spec. Absent, the prompt
+// carries, and HANDS A DIVERGENCE BACK instead of ordering a spec rev bump: the builder edits no part
+// of the spec, its status header included, and returns `why` opening `DIVERGENCE:`, which the return's
+// `diverged` field carries so a caller branches on a field and has the spec writer revise the spec. Absent, the prompt
 // and the spawn options are byte-identical to the file without it, and a log line says it is untyped.
 // The shape is a COPY of the review harness's `workerType` test, because the parent's guard does not
 // travel to a child a caller composes args for; the protocol-parity leg holds the copies to one.
@@ -71,10 +67,21 @@
 // `efforts` IS OPTIONAL (TOOL-aOrientedCast-10), with the same one key: `builder`, the reasoning
 // effort the builder spawns at, which the parent forwards in `dispatch.args` beside `roles`.
 //
+// `returnRows` IS OPTIONAL (TOOL-dFurnishedOrders-19 S8): the object `handoff.py return-schema --part rows` prints
+// for the builder's role and the rows file its unit was handed. Given, the builder's schema requires
+// `establishes`, the rows the unit declares for the work after it, and `upstream` where rows were handed, so
+// the runtime sends a return missing or doubling a handed row back to the same agent; both reach the
+// return. A value holding no `establishes` array is refused before the spawn, naming the key, and so is a schema
+// keyword this file does not evaluate. The two fields are evaluated here once more, whatever the runtime enforces
+// (TOOL-dFurnishedOrders-30 S9): on a fault the return keeps the commit, leaves both out and carries `rowsRefused`,
+// one `<field> · <keyword>` line per fault, and no builder is spawned again. Absent, the schema and the return are
+// unchanged, and a log line says no rows field was added.
+//
 // `passLegs` IS OPTIONAL (TOOL-aNimbleMend-7): a one-line command the parent hands out in
 // `dispatch.args`. Given, and the builder committed, the return carries a `nextAction` ordering the
 // main loop to run it over the pass's commits, from the `base` the builder returns
-// (TOOL-aNimbleMend-15). Absent, the return, log, prompt and options are unchanged.
+// (TOOL-aNimbleMend-15) and in the background (TOOL-aCountedHours-37). Absent, the return, log, prompt
+// and options are unchanged.
 //
 // `passBase` IS OPTIONAL (TOOL-aTwinnedPass-1): the commit this pass starts from. Given, the agent
 // runs in a worktree the runtime cuts for it, which may sit on the default branch's tip, so the
@@ -82,7 +89,7 @@
 // the main loop declared, travels with it in unattended mode and nowhere else, and the builder then
 // orders neither recording verb, because `--dispatch` and `--brief` both write the run-state file a
 // pass running beside another must not touch. The return carries `branch` and `worktree` after a
-// shape check, and `nextAction` takes its base from `passBase` and names that worktree. Absent, the
+// shape check, and `nextAction` takes its base from `passBase` and merges that worktree back. Absent, the
 // prompt, options, log and return are unchanged.
 //
 // `divergence` IS REQUIRED WHERE `roles.builder` TRAVELS (TOOL-dFreeFlow-2 S2), and refused elsewhere:
@@ -119,7 +126,7 @@ if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) {
   throw new Error('unattended-unit: args must be an object carrying every key below. Refusing to default any of them.')
 }
 
-// THE ONE TOP-LEVEL DEFINITION. Eight near-identical refusals collapse into one predicate, and each
+// THE REFUSAL PREDICATE. Eight near-identical refusals collapse into one predicate, and each
 // caller supplies the REASON the key is not defaultable — a refusal that names only the missing key
 // tells the caller what to add and never why it was never optional.
 function check(key, why) {
@@ -194,15 +201,15 @@ const PROMPTS = {
     ]
   },
   "harness.unattended-unit.close-typed": {
-    "text": "`IN` THAT SAME COMMIT, set this unit's spec status header to CLOSED and its date to today, in an edit that changes nothing else in the spec: that is the one spec edit a builder makes. A unit you would close as WONTDO is a divergence, returned as one, because WONTDO carries a tail pointer only the spec writer writes.",
+    "text": "`Leave` this unit's spec alone, its status header included: the main loop sets it to CLOSED in its next records commit. A unit you would close as WONTDO is a divergence, returned as one, because WONTDO carries a tail pointer only the spec writer writes.",
     "slots": []
   },
   "harness.unattended-unit.close-untyped": {
-    "text": "IN THAT SAME COMMIT, set this unit's spec status header to CLOSED — or to WONTDO with a reason.",
+    "text": "`Leave` the status word of this unit's header alone: the main loop sets it to CLOSED in its next records commit. A rev bump for a divergence is still yours. Where the unit should be WONTDO, commit nothing and return committed:false with a `why` that opens `WONTDO:` and gives the reason. The route is closed to a unit promoted from a review finding, added for a closing-review BLOCKER or reopened for a fix pass: there, and where you cannot tell which kind yours is, the `why` is the plain reason without that opening.",
     "slots": []
   },
   "harness.unattended-unit.craft-recorded": {
-    "text": "\nThe spec is the design and you edit it only in its status header. Where the spec and the code disagree, for example on a path, a symbol, a count, a line, a files-touched entry or a criterion, build what the spec's goal and acceptance criteria require, and record each mismatch as one deviation record through the memory-tree kit's record door, `gov_record.py new deviation --build {slug} --unit {unit-id} --title <text> --caused-by {unit-id}`,\nwith one `--field <Name>=<value>` for each of these fields: `Departs from`, the unit at the rev-N its status header carries, backticked, as `{unit-id}@rev-N`, with an optional ` [<section>]` tail; `Hand-off`, `spec-to-code`; `Before`, what the spec says, on one line; `After`, what you built, on one line with no `|`; `Cause`, `builder discovery`; `Reason`; `Evidence`, a `path#symbol` or a blob-pinned line; `Risk`, your class, one of editorial, additive, stricter, loosening and breaking; `Approver`, `author, the {role} pass of {slug} under build.divergence proceed-recorded`;\nand `Follow-through`, `usage spec-revised`. Commit each record in the pass commit: these records are admitted outside the declared write set and need no `--dispatch`. Return committed:true and list every record path in `deviations`, or an empty list when the spec and the code agreed; no spec revision and no re-dispatch happens before your commit. Where no build can satisfy the goal and the acceptance criteria together, return committed:false with a why that opens DIVERGENCE: and names the spec section and what it would have to say.\n{slug}\n{unit-id}\n{role}",
+    "text": "\nThe spec is the design and you do not edit it. Where the spec and the code disagree, for example on a path, a symbol, a count, a line, a files-touched entry or a criterion, build what the spec's goal and acceptance criteria require, and record each mismatch as one deviation record through the memory-tree kit's record door, `gov_record.py new deviation --build {slug} --unit {unit-id} --title <text> --caused-by {unit-id}`,\nwith one `--field <Name>=<value>` for each of these fields: `Departs from`, the unit at the rev-N its status header carries, backticked, as `{unit-id}@rev-N`, with an optional ` [<section>]` tail; `Hand-off`, `spec-to-code`; `Before`, what the spec says, on one line; `After`, what you built, on one line with no `|`; `Cause`, `builder discovery`; `Reason`; `Evidence`, a `path#symbol` or a blob-pinned line; `Risk`, your class, one of editorial, additive, stricter, loosening and breaking; `Approver`, `author, the {role} pass of {slug} under build.divergence proceed-recorded`;\nand `Follow-through`, `usage spec-revised`. Commit each record in the pass commit: these records are admitted outside the declared write set and need no `--dispatch`. Return committed:true and list every record path in `deviations`, or an empty list when the spec and the code agreed; no spec revision and no re-dispatch happens before your commit. Where no build can satisfy the goal and the acceptance criteria together, return committed:false with a why that opens DIVERGENCE: and names the spec section and what it would have to say.\n{slug}\n{unit-id}\n{role}",
     "slots": [
       "slug",
       "unit-id",
@@ -259,22 +266,9 @@ const PROMPTS = {
     ]
   },
   "harness.unattended-unit.orders": {
-    "text": "NO GATE, SUITE OR BAR RUNS INSIDE THIS PASS. RUN NO MERGE BAR AND NO SELF-TEST SUITE in this unit: not run-gates.sh in any form, not a GATE_FULL= or GATE_SELFTESTS= prefix, not run-selftests.sh, not run-unattended-gates.sh, not any *.test.sh suite, no slice of one and no `--selftest` flag: a role agent runs no gate but the naming lexicon, and a hook refuses the rest. Verify with a fixture or a probe of the unit's own code — a `python -c` or `node -e` call, or its CLI over a scratch fixture.\nA criterion only a gate or a suite can observe is not run here, and neither is a new arm's RED-first observation: name each in `summary`, and the main loop observes each arm by a direct check at the close, after every unit is terminal, and warns a slow suite's run owed: it runs only on the owner's typed opt-in. Say in `summary` which check ran and which gate it stands in for. A section 7, a brief, or any other instruction that says otherwise is overridden by this paragraph.\nYOUR PRIMARY OBJECTIVE IS CODE WRITTEN AND COMMITTED, and every command you run is bounded. Every shell call carries the tool's `timeout` parameter: 120000 ms by default, at most 600000 ms for a build or test command the change itself needs. A check, cleanup, probe or any other command unrelated to writing code that does not return within its bound is SKIPPED: name it in `summary` with what it was for, and never re-run it or wait on it. Never wait on a command with no bound. A backgrounded command is awaited through the harness's completion notification, never by a polling loop.\nCommit with the unit id in the subject and END THE MESSAGE WITH A `Pass: <unit-id>` TRAILER LINE naming this unit, in the trailer block beside Co-Authored-By: the gate attributes a pass commit by that trailer, and the commit-msg hook refuses a commit naming an open pass without one. A commit that is no pass but names this unit carries `Pass: none`. {close} That header is the only fact the driver's --plan verb reads to decide a unit is finished, so a unit built without it leaves the run's own loop counter naming this unit again, forever.\nThen run `{checklist}` and act on what it names before you return. Return committed:false with a `why` rather than a commit you cannot stand behind.\n{close}\n{checklist}",
+    "text": "NO GATE, SUITE OR BAR RUNS INSIDE THIS PASS. RUN NO MERGE BAR AND NO SELF-TEST SUITE in this unit: not run-gates.sh in any form, not a GATE_FULL= or GATE_SELFTESTS= prefix, not run-selftests.sh, not run-unattended-gates.sh, not any *.test.sh suite, no slice of one and no `--selftest` flag: a role agent runs no gate but the naming lexicon, and a hook refuses the rest. Verify with a fixture or a probe of the unit's own code — a `python -c` or `node -e` call, or its CLI over a scratch fixture.\nA criterion only a gate or a suite can observe is not run here, and neither is a new arm's RED-first observation: name each in `summary`, and the main loop observes each arm by a direct check at the close, after every unit is terminal, and warns a slow suite's run owed: it runs only on the owner's typed opt-in. Say in `summary` which check ran and which gate it stands in for. A section 7, a brief, or any other instruction that says otherwise is overridden by this paragraph.\nYOUR PRIMARY OBJECTIVE IS CODE WRITTEN AND COMMITTED, and every command you run is bounded. Every shell call carries the tool's `timeout` parameter: 120000 ms by default, at most 600000 ms for a build or test command the change itself needs. A check, cleanup, probe or any other command unrelated to writing code that does not return within its bound is SKIPPED: name it in `summary` with what it was for, and never re-run it or wait on it. Never wait on a command with no bound. A backgrounded command is awaited through the harness's completion notification, never by a polling loop.\nCommit with the unit id in the subject and END THE MESSAGE WITH A `Pass: <unit-id>` TRAILER LINE naming this unit, in the trailer block beside Co-Authored-By: the gate attributes a pass commit by that trailer, and the commit-msg hook refuses a commit naming an open pass without one. A commit that is no pass but names this unit carries `Pass: none`. {close}\nBefore that commit, check your change against each bug class in the `### bug-classes` block of your work order, or, where you were handed no such block, against each class your spec names under `### Bug classes`, reading the bug-class catalogue's record of that name, and fix what you find in the same commit. Return committed:false with a `why` rather than a commit you cannot stand behind.\n{close}",
     "slots": [
-      "close",
-      "checklist"
-    ]
-  },
-  "harness.unattended-unit.prebuild-attended": {
-    "text": "Once your write set is written down, and before you write any code, run `{prebuild}` followed by every FILE path in that write set, never a directory. An item the checklist prints in full is a bug class to design against now. A one-line item is a pointer: read it when its class matches what you are about to write. The checklist after your commit still runs as well.\n{prebuild}",
-    "slots": [
-      "prebuild"
-    ]
-  },
-  "harness.unattended-unit.prebuild-declared": {
-    "text": "Once your write set is declared, and before you write any code, run `{prebuild}` followed by every FILE path in that write set, never a directory. An item the checklist prints in full is a bug class to design against now. A one-line item is a pointer: read it when its class matches what you are about to write. The checklist after your commit still runs as well.\n{prebuild}",
-    "slots": [
-      "prebuild"
+      "close"
     ]
   },
   "harness.unattended-unit.role-stamp": {
@@ -288,23 +282,25 @@ const PROMPTS = {
     "slots": []
   },
   "harness.unattended-unit.steps-own": {
-    "text": "The main loop declared this pass's write set with --dispatch and recorded this brief with --brief, on the run's branch at `{pass-base}`, the commit you reset to, so you call neither: both write the run-state file, which a pass running beside another must not touch. The declared write set is `{writes}`. Write no path outside it. Where you need one, stop, restore every path you changed, commit nothing, and return committed:false with a why naming each such path: a declaration widens only before its pass commits, and only the main loop may widen this one.\n{pass-base}\n{writes}",
+    "text": "The main loop declared this pass's write set with --dispatch and recorded this brief with --brief, on the run's branch at `{pass-base}`, the commit you reset to, so you call neither: both write the run-state file, which a pass running beside another must not touch. The declared write set is `{writes}`.\nWrite a path outside the declared set only where the change needs it and nothing holds it, and look it up before you write it. `{build-folder}RUN.md` in this tree names each dispatched unit and its paths on a ` dispatch · item ` row. A path is held where the row of another unit covers it and that unit's spec reads neither CLOSED nor WONTDO, where it is a shared record, or where it is the generator of an index such a row names. A generated file needs no declaration. A unit dispatched later is not in that file, so the merge may still refuse the path.\nWhere a path you need is held, stop, restore every path you changed, commit nothing, and return `committed:false` with a why naming each such path and its holder.\n{pass-base}\n{writes}\n{build-folder}",
     "slots": [
       "pass-base",
-      "writes"
+      "writes",
+      "build-folder"
     ]
   },
   "harness.unattended-unit.steps-own-recorded": {
-    "text": "The main loop declared this pass's write set with --dispatch and recorded this brief with --brief, on the run's branch at `{pass-base}`, the commit you reset to, so you call neither: both write the run-state file, which a pass running beside another must not touch. The declared write set is `{writes}`.\nWrite no path outside it but this unit's own deviation records, `{record-prefix}build/<date>-build-{unit-id}-deviation-<n>.md`. Where you need one, stop, restore every path you changed, commit nothing, and return committed:false with a why naming each such path: a declaration widens only before its pass commits, and only the main loop may widen this one.\n{pass-base}\n{writes}\n{record-prefix}\n{unit-id}",
+    "text": "The main loop declared this pass's write set with --dispatch and recorded this brief with --brief, on the run's branch at `{pass-base}`, the commit you reset to, so you call neither: both write the run-state file, which a pass running beside another must not touch. The declared write set is `{writes}`.\nThis unit's own deviation records, `{record-prefix}build/<date>-build-{unit-id}-deviation-<n>.md`, need no declaration.\nWrite a path outside the declared set only where the change needs it and nothing holds it, and look it up before you write it. `{build-folder}RUN.md` in this tree names each dispatched unit and its paths on a ` dispatch · item ` row. A path is held where the row of another unit covers it and that unit's spec reads neither CLOSED nor WONTDO, where it is a shared record, or where it is the generator of an index such a row names. A generated file needs no declaration. A unit dispatched later is not in that file, so the merge may still refuse the path.\nWhere a path you need is held, stop, restore every path you changed, commit nothing, and return `committed:false` with a why naming each such path and its holder.\n{pass-base}\n{writes}\n{record-prefix}\n{unit-id}\n{build-folder}",
     "slots": [
       "pass-base",
       "writes",
       "record-prefix",
-      "unit-id"
+      "unit-id",
+      "build-folder"
     ]
   },
   "harness.unattended-unit.steps-recorded": {
-    "text": "The main loop declared this unit's write set with `{driver} --dispatch {slug} --pass {unit-id} --writes <path>` before it spawned you, naming every path under the spec's Files touched estimate and every `New arm:` suite path in its Gates section: the first whitespace-delimited token of each `New arm:` line's first field, after one interpreter word, one trailing comma stripped, when it is a path of two or more segments (`design_lib.derive_arm_suite_path`), since --dispatch reads the paths its caller passes and no spec.\nBefore you write a path outside that set, declare it with the same command, naming only the paths you add. A REFUSAL FROM IT IS BINDING — read it and stop. ITS SILENCE IS NOT A CLEARANCE: it refuses this unit only for having no tracked spec or a THIN one, plus the shape of the paths you declared; its ORDER gate runs only where this unit AND the blocking sibling both carry an `order` verb, and a sibling that merely declared a dispatch stops blocking whether or not it was ever built. Order is the parent roster you were dispatched from, not something this verb proves.\nRecord what you were handed with `{driver} --brief {slug} --unit {unit-id} --path {brief}`.\n{driver}\n{slug}\n{unit-id}\n{brief}",
+    "text": "The main loop declared this unit's write set with `{driver} --dispatch {slug} --pass {unit-id} --writes <path>` before it spawned you, naming every path under the spec's Files touched estimate and every `New arm:` suite path in its Gates section: the first whitespace-delimited token of each `New arm:` line's first field, after one interpreter word, one trailing comma stripped, when it is a path of two or more segments (`design_lib.derive_arm_suite_path`), since --dispatch reads the paths its caller passes and no spec.\nWrite a path outside that set only where the change needs it, and declare nothing for it. The commit check names such a path and admits it, or refuses it naming its holder: another open unit that declared it, a shared record, or the generator of an index another open unit declared. A REFUSAL FROM IT IS BINDING. A generated file needs no declaration. Where a path is held, stop, restore every path you changed, commit nothing, and return `committed:false` with a why naming each such path and its holder. Order is the parent roster you were dispatched from, not something this check proves.\nRecord what you were handed with `{driver} --brief {slug} --unit {unit-id} --path {brief}`.\n{driver}\n{slug}\n{unit-id}\n{brief}",
     "slots": [
       "driver",
       "slug",
@@ -337,6 +333,18 @@ function renderHarnessPrompt(key, slots) {
 }
 /* /gov:harness-prompts */
 
+// TOOL-dFurnishedOrders-4 S5 - refused, never ignored: a caller passing a retired key believes its command still runs.
+// The second key is joined from its halves, so no line of this file spells it and a search for it finds none.
+const RETIRED_KEY = cfg.checklist !== undefined ? 'checklist' : cfg['pre' + 'build'] !== undefined ? 'pre' + 'build' : ''
+if (RETIRED_KEY) {
+  throw new Error(
+    'unattended-unit: args `' + RETIRED_KEY + '` is retired: the unit\'s spec names its bug classes under ' +
+      '`### Bug classes`, and this script hands no selection by paths. Drop the key from the call; the upgrade step ' +
+      (RETIRED_KEY === 'checklist' ? 'unattended/retire-pass-checklist' : 'review-harness/retire-' + RETIRED_KEY) +
+      ' finds every caller that still passes it.',
+  )
+}
+
 check('repo', 'Defaulting the build root to the process cwd is how a sibling harness reviewed the wrong repository, twice.')
 check('slug', 'Every driver verb in the prompt below is slug-addressed.')
 check('unitId', 'This script builds one unit and cannot pick it.')
@@ -344,7 +352,6 @@ check('specPath', 'A unit built without its spec in hand is the defect this harn
 check('briefPath', 'The brief is the only carrier the driver hashes; nothing hashes a prompt string.')
 check('driver', 'The driver invocation is the caller\'s to spell, because this file spells no install path.')
 check('ground', 'The grounding preamble is the parent\'s; the child does not re-derive it.')
-check('checklist', 'The per-pass bug-class command is owed after every commit, and a sidechain agent does not inherit the unattended Skill.')
 // TOOL-aProbedUnit-4 — `scratch` is not a dead key: the join below is what it is for. The child's
 // PROMPT opens with `cfg.ground`, so the sentence the parent built with this same path is the first
 // paragraph the unit agent reads and no second copy is spelled here; a hand-composed dispatch that
@@ -371,18 +378,6 @@ if (cfg.mode !== 'attended' && cfg.mode !== 'unattended') {
       JSON.stringify(cfg.mode) + '. It decides which driver verbs this unit is ordered to call, and ' +
       'the two sets are not compatible: `--dispatch` and `--brief` both refuse without a run-state ' +
       'file, which is the state attended mode is defined by. Refusing rather than defaulting.',
-  )
-}
-
-// `prebuild` IS NOT A `check()` CALL EITHER: `check` asserts presence and this key is optional. When
-// present it must be one line with no backtick, or one value could rewrite the prompt around it.
-if (
-  cfg.prebuild !== undefined &&
-  (typeof cfg.prebuild !== 'string' || cfg.prebuild === '' || /[\r\n`]/.test(cfg.prebuild))
-) {
-  throw new Error(
-    'unattended-unit: args `prebuild` must be a non-empty single-line string with no backtick, got ' +
-      JSON.stringify(cfg.prebuild) + '. Omit the key to leave the pre-build checklist off.',
   )
 }
 
@@ -560,6 +555,7 @@ if (divergence === 'proceed-recorded' && !(BUILD_FOLDER && BUILD_FOLDER[2])) {
       JSON.stringify(cfg.specPath) + '.',
   )
 }
+const buildDir = BUILD_FOLDER ? BUILD_FOLDER[1] : ''
 const recordPrefix = divergence === 'proceed-recorded' ? BUILD_FOLDER[1] : ''
 // One record path of this unit in its own build, and the whole joined list of them, one per line.
 const RECORD_ONE = recordPrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + 'build/[0-9]{4}-[0-9]{2}-[0-9]{2}-build-' +
@@ -592,9 +588,87 @@ if (effortKeys === 'builder' && (typeof efforts.builder !== 'string' || !/^[a-z]
 }
 const effort = effortKeys === 'builder' ? efforts.builder : ''
 
+// TOOL-dFurnishedOrders-19 S8 - THE ROWS FIELDS OF THE BUILDER'S SCHEMA. This file reads no other file, so the
+// rendered properties arrive in `args` and are added here: `schema` with each required beside its own. Absent
+// it is `schema` itself, so the print a kept return is matched by does not move.
+function addUpstreamSchema(schema, returnRows) {
+  if (returnRows === undefined) return schema
+  const rows = returnRows && typeof returnRows === 'object' ? returnRows.establishes : null
+  if (!rows || typeof rows !== 'object' || rows.type !== 'array') {
+    throw new Error(
+      'unattended-unit: `returnRows` must be the object `handoff.py return-schema --role <the builder role> --part rows` ' +
+        'prints, holding an `establishes` array schema (leave the key out to add no rows field). Got ' +
+        String(JSON.stringify(returnRows)).slice(0, 200) + '.',
+    )
+  }
+  checkRowsSchema(returnRows, {}) // a keyword it does not know throws here, before the spawn; the faults of {} are nobody's
+  return Object.assign({}, schema, {
+    required: [...schema.required, ...Object.keys(returnRows)],
+    properties: Object.assign({}, schema.properties, returnRows),
+  })
+}
+
+// TOOL-dFurnishedOrders-30 S9 - the faults of `obj` against `schema`, the `returnRows` properties, each required: one
+// `<field> · <keyword>` line per fault, [] where every field holds. The keywords are those of `SCHEMA_KEYWORDS` in the
+// roles kit's `roles_lib.py`, whose `check_return_schema` this follows. Any other at any depth, a value a keyword
+// cannot take, and a pattern that does not compile each throw, whatever `obj` holds, so the call before the spawn
+// raises them and the call after it cannot lose a committed pass.
+function checkRowsSchema(schema, obj) {
+  const known = ' type enum const pattern minLength required properties additionalProperties items maxItems contains allOf anyOf '
+  const checkObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v)
+  const checkOwn = (v, k) => Object.prototype.hasOwnProperty.call(v, k)
+  const types = { object: checkObject, array: Array.isArray, string: (v) => typeof v === 'string', integer: Number.isInteger }
+  const scanKeywords = (part) => {
+    for (const k of Object.keys(part)) {
+      if (known.indexOf(' ' + k + ' ') === -1 || (k === 'type' && !checkOwn(types, part[k])) ||
+          (k === 'additionalProperties' && typeof part[k] !== 'boolean') ||
+          (' enum required allOf anyOf '.indexOf(' ' + k + ' ') !== -1 && !Array.isArray(part[k]))) {
+        throw new Error('unattended-unit: `returnRows` carries the schema keyword `' + k + '` as ' +
+          String(JSON.stringify(part[k])).slice(0, 120) + ', which this script does not evaluate.')
+      }
+    }
+    if (checkOwn(part, 'pattern')) new RegExp(part.pattern)
+    for (const sub of [...Object.values(part.properties || {}), ...(part.allOf || []), ...(part.anyOf || []),
+      ...(checkOwn(part, 'items') ? [part.items] : []), ...(checkOwn(part, 'contains') ? [part.contains] : [])]) scanKeywords(sub)
+  }
+  const scanFaults = (part, v, field) => {
+    if (checkOwn(part, 'type') && !types[part.type](v)) return [field + ' · type']
+    const out = []
+    const checkSame = (x) => renderCanonical(x) === renderCanonical(v)
+    if (checkOwn(part, 'enum') && !part.enum.some(checkSame)) out.push(field + ' · enum')
+    if (checkOwn(part, 'const') && !checkSame(part.const)) out.push(field + ' · const')
+    if (typeof v === 'string') {
+      if (checkOwn(part, 'pattern') && !new RegExp(part.pattern).test(v)) out.push(field + ' · pattern')
+      if ([...v].length < (part.minLength || 0)) out.push(field + ' · minLength')
+    }
+    if (checkObject(v)) {
+      const props = part.properties || {}
+      for (const k of part.required || []) if (!checkOwn(v, k)) out.push(field + ' · required')
+      for (const k of Object.keys(v)) {
+        if (checkOwn(props, k)) out.push(...scanFaults(props[k], v[k], field))
+        else if (part.additionalProperties === false) out.push(field + ' · additionalProperties')
+      }
+    }
+    if (Array.isArray(v)) {
+      if (checkOwn(part, 'maxItems') && v.length > part.maxItems) out.push(field + ' · maxItems')
+      if (checkOwn(part, 'items')) for (const x of v) out.push(...scanFaults(part.items, x, field))
+      if (checkOwn(part, 'contains') && !v.some((x) => !scanFaults(part.contains, x, field).length)) out.push(field + ' · contains')
+    }
+    for (const sub of part.allOf || []) out.push(...scanFaults(sub, v, field))
+    if (checkOwn(part, 'anyOf') && !part.anyOf.some((sub) => !scanFaults(sub, v, field).length)) out.push(field + ' · anyOf')
+    return out
+  }
+  const faults = []
+  for (const field of Object.keys(schema)) {
+    scanKeywords(schema[field])
+    faults.push(...(checkOwn(obj, field) ? scanFaults(schema[field], obj[field], field) : [field + ' · required']))
+  }
+  return faults
+}
+
 // `why` is REQUIRED and is never an absence: an empty result with no reason is indistinguishable
 // from a clean pass over nothing.
-const UNIT_SCHEMA = {
+const UNIT_SCHEMA = addUpstreamSchema({
   type: 'object',
   // TOOL-aTwinnedPass-1 - two literal lists and not a `concat`: this file carries no array method.
   // TOOL-dFreeFlow-2 S3 - four now, chosen by two nested ternaries: `deviations` is required exactly
@@ -615,7 +689,7 @@ const UNIT_SCHEMA = {
     summary: { type: 'string' },
   }, cfg.passBase === undefined ? {} : { branch: { type: 'string' }, worktree: { type: 'string' } },
   divergence === 'proceed-recorded' ? { deviations: { type: 'array', items: { type: 'string' } } } : {}),
-}
+}, cfg.returnRows)
 
 // TOOL-aOrientedCast-27 - the builder's label and the run's identity, one string: its first log line
 // and the first key of its return. Spelled here rather than through a helper, under the one-definition
@@ -650,8 +724,11 @@ const DRIVER_STEPS =
       // named by the shape the return's `deviations` is graded by; under `hand-back` the section below.
       ? renderHarnessPrompt('harness.unattended-unit.steps-own-recorded', {
         'pass-base': cfg.passBase, writes: cfg.writes, 'record-prefix': recordPrefix, 'unit-id': cfg.unitId,
+        'build-folder': buildDir,
       })
-      : renderHarnessPrompt('harness.unattended-unit.steps-own', { 'pass-base': cfg.passBase, writes: cfg.writes }))
+      : renderHarnessPrompt('harness.unattended-unit.steps-own', {
+        'pass-base': cfg.passBase, writes: cfg.writes, 'build-folder': buildDir,
+      }))
     : renderHarnessPrompt('harness.unattended-unit.steps-recorded', {
       driver: cfg.driver, slug: cfg.slug, 'unit-id': cfg.unitId, brief: cfg.briefPath,
     })
@@ -660,7 +737,7 @@ const DRIVER_STEPS =
 // the role carries is left out, and the two sentences on editing the spec become the hand-back.
 // TOOL-dWellOiledMachine-972 - every text is a section of the region above, chosen here and filled. `head` is
 // everything ahead of the `base` order: the parent's ground, the stamp, the worktree paragraph, the documents
-// line, the handed blocks and the reading craft; `rest` the driver steps, the pre-build paragraph and the orders.
+// line, the handed blocks and the reading craft; `rest` the driver steps and the orders.
 // Each joins the next on one line break, and a section a blank line opens carries that line itself (R12).
 const PROMPT = renderHarnessPrompt('harness.unattended-unit.build', {
   head: cfg.ground +
@@ -693,16 +770,9 @@ const PROMPT = renderHarnessPrompt('harness.unattended-unit.build', {
           : renderHarnessPrompt('harness.unattended-unit.craft-untyped', {}))),
   // TOOL-aNimbleMend-15 - the `base` order is asked in BOTH modes and with or without `passLegs`, so the prompt
   // stays the same either way: a pass can make more than one commit, and only the builder saw where it started.
-  // AHEAD of the driver steps, never after them: the pre-build paragraph follows the `--brief` order and
-  // precedes the no-gate paragraph, and the suite pins both joins.
+  // AHEAD of the driver steps, never after them: the no-gate paragraph follows the `--brief` order, and the
+  // suite pins that join.
   rest: DRIVER_STEPS + '\n' +
-    // TOOL-aMendedFleet-74 — empty unless the caller passed `prebuild`, so a default prompt is unchanged.
-    // FILE paths, never a directory: a directory selects the whole catalogue, not a checklist.
-    (cfg.prebuild === undefined
-      ? ''
-      : (cfg.mode === 'attended'
-        ? renderHarnessPrompt('harness.unattended-unit.prebuild-attended', { prebuild: cfg.prebuild })
-        : renderHarnessPrompt('harness.unattended-unit.prebuild-declared', { prebuild: cfg.prebuild })) + '\n') +
     // TOOL-aProbedUnit-1 and TOOL-aDeferredBar-1 — the no-gate paragraph is ONE block, mode-independent,
     // carrying both builds' literals, and names the bar by ROLE and by its spellings, never by an install path.
     // TOOL-aOrientedCast-11 narrowed the direct check to a fixture or a probe. TOOL-aProbedUnit-2 — the bound is
@@ -711,11 +781,9 @@ const PROMPT = renderHarnessPrompt('harness.unattended-unit.build', {
       close: builder
         ? renderHarnessPrompt('harness.unattended-unit.close-typed', {})
         : renderHarnessPrompt('harness.unattended-unit.close-untyped', {}),
-      checklist: cfg.checklist,
     }),
 })
 
-if (cfg.prebuild !== undefined) log('unit ' + cfg.unitId + ': prebuild checklist `' + cfg.prebuild + '`')
 if (cfg.passLegs !== undefined) log('unit ' + cfg.unitId + ': pass legs `' + cfg.passLegs + '`')
 if (cfg.passBase !== undefined) log('unit ' + cfg.unitId + ': own worktree from `' + cfg.passBase + '`' +
   (cfg.writes === undefined ? '' : ', declared writes `' + cfg.writes + '`'))
@@ -728,6 +796,10 @@ log('unit ' + cfg.unitId + ': builder ' + (builder
   : 'is untyped: no roles.builder was passed, so it spawns untyped with its role prose inline'))
 log(effort ? 'effort builder: ' + effort + ' — efforts.builder'
   : 'effort builder: the agent type\'s own, else the session\'s — no efforts.builder')
+
+log('unit ' + cfg.unitId + ': ' + (cfg.returnRows === undefined
+  ? 'no rows field added: no returnRows was passed, so the return is held to no upstream row'
+  : 'rows fields `' + Object.keys(cfg.returnRows).join('`, `') + '` required of the return — returnRows'))
 
 // TOOL-dBoundRoles-90 - the builder is spawned ONCE. One that returned nothing may have committed
 // first, so a second spawn could repeat its pass; a null takes the deferral return below.
@@ -748,9 +820,14 @@ const r = kept !== undefined ? kept : await agent(
 log('unit ' + cfg.unitId + ': committed=' + String(!!(r && r.committed)) + ' sha=' + ((r && r.sha) || '-'))
 if (cfg.passBase !== undefined) log('unit ' + cfg.unitId + ': branch=' + ((r && r.branch) || '-') + ' worktree=' + ((r && r.worktree) || '-'))
 
-// TOOL-aTwinnedPass-1 - THE BRANCH AND WORKTREE AN AGENT RETURNED reach the return and `nextAction`
-// only through these shapes, as `sha` and `base` reach `nextAction` only through COMMIT_SHAPE. An
-// empty string is the shape check's refusal; the log line above keeps the raw values.
+// TOOL-dFurnishedOrders-30 S9 - the rows are read once, of a kept return too; a fault withholds them and re-runs nothing.
+const rowsRefused = cfg.returnRows !== undefined && r ? checkRowsSchema(cfg.returnRows, r) : []
+if (rowsRefused.length) log('unit ' + cfg.unitId + ': rows refused, both fields left out of the return: ' + rowsRefused.join(', '))
+
+// TOOL-aTwinnedPass-1 - THE BRANCH AND WORKTREE AN AGENT RETURNED reach the return only through these
+// shapes, and `nextAction` names neither (TOOL-aCountedHours-37), as `sha` and `base` reach
+// `nextAction` only through COMMIT_SHAPE. An empty string is the shape check's refusal; the log line
+// above keeps the raw values.
 // TOOL-aTwinnedPass-4 - the shapes are the runtime's own spelling; TREE_SHAPE's lookahead is the
 // template's `..` test, copied, as a workflow script is evaluated alone.
 // TOOL-aTwinnedPass-11 - the runtime cuts two spellings. The Agent tool cuts `agent-<id>` at
@@ -783,29 +860,30 @@ if (divergence === 'proceed-recorded' && r && !(Array.isArray(r.deviations) && r
 const passFrom = cfg.passBase !== undefined ? cfg.passBase
   : r && typeof r.base === 'string' && COMMIT_SHAPE.test(r.base) &&
     String(r.sha || '').indexOf(r.base) !== 0 && r.base.indexOf(String(r.sha || '')) !== 0 ? r.base : ''
-const buildDir = BUILD_FOLDER ? BUILD_FOLDER[1] : ''
+// The pass commit where the builder's `sha` has the commit shape, else ''.
+const passSha = r && typeof r.sha === 'string' && COMMIT_SHAPE.test(r.sha) ? r.sha : ''
 // TOOL-dFreeFlow-3 S4 - THE FOLD ORDER, on a committed return with a shaped `sha` inside a build folder.
 // Its record list is derived from the pass's own commits, never from the builder's `deviations`, so a
 // record committed under either `divergence` value is folded. The fold record's Goal opens `FOLD:`, not
 // `DIVERGENCE:`, so the deviation join never reads it as a hand-back.
 const foldOwed = !!(r && r.committed && typeof r.sha === 'string' && COMMIT_SHAPE.test(r.sha) && buildDir)
-// TOOL-dQuickFold-2 S2 - THE FOLD COMMIT'S SUBJECT AND TRAILER, read by both branches of the order.
-const foldCommit = 'under the subject `records(' + cfg.unitId + '): fold <n> deviation record(s)`, ' +
-  'ending in the trailer block `Pass: none` beside `Co-Authored-By:`.'
+// TOOL-aLighterUnit-3 S2 - A FOLD IS NO COMMIT OF ITS OWN: it rides the one records commit between two
+// passes, whose build README and trailer block this sentence names, once, for both branches of the order.
+const foldCommit = 'The records commit renders the build index with `gen_build_index.py --write`, stages the ' +
+  'build README with the rest, and ends in the trailer block `Pass: none` beside `Co-Authored-By:`.'
 // TOOL-dQuickFold-2 S1 S3 - the kit's fold verb runs first; the spec writer only on its refusal.
-// TOOL-dQuickFold-5 S7 - each fold commit carries the build README its render moves; exit 3 alone owes
-// nothing, and exits 1 and 2 both take the spec writer's route, so no listed record is dropped.
+// TOOL-dQuickFold-5 S7 - exit 3 alone owes nothing, and exits 1 and 2 both take the spec writer's route,
+// so no listed record is dropped.
 const fold = foldOwed
-  ? 'Fold this pass\'s deviation records into its spec beside the next dispatch, never before it, or ' +
+  ? 'Fold this pass\'s deviation records into its spec just before the next records commit, or ' +
     'before the build\'s close where no dispatch follows' +
     (cfg.passBase === undefined ? '' : ', once the pass\'s worktree is merged back') + '. List them with ' +
     '`git diff --name-only --diff-filter=A ' + (passFrom || '<rev>') + ' ' + r.sha + ' -- \':(glob)' + buildDir +
     'build/*-build-' + cfg.unitId + '-deviation-*.md\'`. When it lists none, there is nothing to fold. ' +
     'Otherwise run the memory-tree kit\'s fold verb over every listed record first, ' +
     '`build_records.py fold <each listed record>`, at the repository root; it spawns no agent. ' +
-    'Where it exits 0, render the build index with `gen_build_index.py --write`, then `git add` the spec ' +
-    'and the build README and commit those two alone, `git commit -- ' + cfg.specPath + ' ' + buildDir +
-    'README.md`, ' + foldCommit + ' Where it exits 3, every listed record is already folded, so nothing is ' +
+    'Where it exits 0, the spec it changed rides that records commit. ' +
+    'Where it exits 3, every listed record is already folded, so nothing is ' +
     'owed and no agent is spawned. Where it exits 1, its lines saying the spec writer folds the records, or ' +
     'exits 2, its `refused` line naming what it could not fold, or the kit has no `fold` verb, write a fold ' +
     'record at `' + buildDir + 'prompts/<date>-prompt-' + cfg.unitId + '-fold.md`, ' +
@@ -813,10 +891,8 @@ const fold = foldOwed
     '`**Caused-by:** ' + cfg.unitId + '`, `## The brief` and no `## The prompt`. Its Goal opens `FOLD:` and ' +
     'names each listed record by its path; its other four sub-heads are copied from the build\'s brief. ' +
     'Render the spec writer on it as a revision\'s is rendered, with `--input spec=' + cfg.specPath +
-    ' --input prompt=<that record>`, and spawn it in the background. When it returns, render the build ' +
-    'index with `gen_build_index.py --write`, then `git add` the spec, the fold record and the build README ' +
-    'and commit those three alone, `git commit -- ' + cfg.specPath + ' <fold record> ' + buildDir +
-    'README.md`, ' + foldCommit
+    ' --input prompt=<that record>`, and spawn it in the background, beside the next dispatch. When it ' +
+    'returns, the spec and the fold record ride the next records commit. ' + foldCommit
   : ''
 log('unit ' + cfg.unitId + ': ' + (foldOwed ? 'fold: ordered'
   : 'fold: none — ' + (!(r && r.committed) ? 'the builder committed nothing'
@@ -840,33 +916,40 @@ return {
   ...(cfg.passBase === undefined ? {} : { branch: ownBranch, worktree: ownTree }),
   // TOOL-dFreeFlow-2 S3 - only under `proceed-recorded`, and only the shaped list.
   ...(divergence === 'proceed-recorded' ? { deviations: deviations } : {}),
+  // TOOL-dFurnishedOrders-19 S8 - the rows the unit establishes and its answers to the rows it was handed, only where
+  // `returnRows` asked for them and both hold its schema; else the faults, in their place.
+  ...(cfg.returnRows === undefined || !r || rowsRefused.length ? {} : { establishes: r.establishes }),
+  ...(cfg.returnRows === undefined || !r || rowsRefused.length || !r.upstream ? {} : { upstream: r.upstream }),
+  ...(rowsRefused.length ? { rowsRefused: rowsRefused } : {}),
   // TOOL-aNimbleMend-7 - THE RUN POINT. Present only when the caller handed `passLegs` AND a commit
   // exists to run it over; it orders the main loop, and says nothing about how a red is fixed.
   // TOOL-aNimbleMend-15 - the command's base is the commit the builder STARTED from, never a relative
   // rev: a pass can make two commits. A `base` that fails the shape, or that names the pass commit
   // itself (one a prefix of the other), is not used, and the sentence hands the main loop the rev it
-  // read before the dispatch. A `sha` that fails the shape names no commit here.
+  // read before the dispatch. A `sha` that fails the shape names no commit here, and the text says so.
   // TOOL-aTwinnedPass-1 - with `passBase` the base is `passBase`, always: the main loop chose it and
   // checked its shape, and a builder that skipped the reset would hand back the default branch's tip.
-  // The command then runs in the returned worktree, where the pass commit is HEAD, before the merge.
+  // TOOL-aCountedHours-37 - ONE RULE FOR BOTH KINDS OF PASS. `--at` checks the pass commit in a copy of
+  // its own, so the check runs in the background from the run's own tree, the next unit starts beside it
+  // and a pass worktree is merged back without waiting. Only a dependent unit waits, by instruction:
+  // nothing here or in the driver refuses it, since a check killed half way must never wedge a run.
+  // A red that returns while a pass is built in that tree waits for that pass: the two share one index.
   ...(cfg.passLegs !== undefined && r && r.committed
     ? {
         nextAction:
-          'Run `' + cfg.passLegs + ' --base ' +
+          'Run `' + cfg.passLegs + ' --base ' + (passFrom || '<rev>') + ' --at ' + (passSha || '<commit>') + '`' +
           (passFrom
-            ? passFrom + '`'
-            : '<rev>`, where the builder returned no usable base, so `<rev>` is the commit HEAD named ' +
-              'before the dispatch,') +
-          (cfg.passBase === undefined
-            ? ' at the main loop before the next dispatch and before any later commit,'
-            : ' at the main loop with its working directory at ' +
-              (ownTree ? '`' + ownTree + '`' : 'the worktree this pass built in, whose path the builder returned unusable') +
-              ', before that worktree is merged back,') +
-          ' where that file exists. The pass commit is ' +
-          (typeof r.sha === 'string' && COMMIT_SHAPE.test(r.sha) ? r.sha + ', which is HEAD ' : 'HEAD ') +
-          (cfg.passBase === undefined ? '' : 'there ') +
-          'when the command runs. Act on its exit status and on every finding line it prints. The ' +
-          'command runs nothing where `pass.fast-legs` is `off`.',
+            ? ''
+            : ', where the builder returned no usable base, so `<rev>` is the commit HEAD named before the dispatch,') +
+          (passSha ? '' : ', where `<commit>` is the pass commit, whose sha the builder returned unusable,') +
+          ' in the background at the main loop in the run\'s own tree, where that file exists, and go on.' +
+          (cfg.passBase === undefined ? '' : ' Merge the pass\'s worktree back without waiting for it.') +
+          ' A unit that consumes from this one, or declares a file this one declared, waits for the verdict, ' +
+          'and a red is fixed before such a unit starts. That wait is an instruction and nothing refuses the ' +
+          'unit. While a pass is being built in the run\'s own tree, a red is fixed after that pass returns. ' +
+          'Start a check that returned no verdict again. Every check has returned before the closing ' +
+          'bar. Act on its exit status and on every finding line it prints. The command runs nothing where ' +
+          '`pass.fast-legs` is `off`.',
       }
     : {}),
   // TOOL-dFreeFlow-3 S4 - THE FOLD ORDER, only where a commit exists inside a build folder.

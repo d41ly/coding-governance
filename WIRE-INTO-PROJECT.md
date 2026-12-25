@@ -23,9 +23,10 @@ ownership, tier policy, which optional kits to adopt). Keep it tight — this is
 
 **Definitions:** `<gov>` = the `coding-governance` checkout (the repo this file lives in); `<project>` =
 the target repo root. `<prefix>` = the one directory a tree keeps its kits in: under `<project>` it
-is the one you choose, once, for every kit (empty for a root install), and the `prefix` key of
-`govkit`'s `deploy.toml` takes the same value; under `<gov>` it is whatever gov's checkout uses
-(`ls <gov>`). Commands are bash (git-bash on Windows). If `<gov>` is unknown, ask.
+is the one you choose, once, for every kit (empty for a root install); under `<gov>` it is whatever
+gov's checkout uses (`ls <gov>`). The `prefix` key of `govkit`'s `deploy.toml` names it for a prefixed
+install. An empty or absent `prefix` there means `tools`, so `deploy.toml` cannot express a root install.
+Commands are bash (git-bash on Windows). If `<gov>` is unknown, ask.
 
 ---
 
@@ -539,10 +540,11 @@ its first run of the new gate. Skip this whole section if you are scaffolding fr
    it can rot.
 3. **Front matter is the prerequisite, and it is per build.** `slug` · `node` · `opened` · `streams` ·
    `roster` · `ids` are ALL REQUIRED on every `builds/<slug>/README.md`. `status:` is required *only*
-   when no spec under that build carries a parseable `**Status:**` header; a `status:` key alongside a
-   spec that does carry one is a HARD ERROR, because that is two answers to one question. A build with
-   no README front matter is invisible to the index — it does not fail loudly, it simply does not
-   appear.
+   when no spec under that build carries a parseable `**Status:**` header. Once one does,
+   `gen_build_index.py --write` takes the scaffold's `status: OPEN` out, and `--check` names the README
+   as drift until it has. Any other `status:` value beside such a spec is refused, because that is two
+   answers to one question. A build with no README front matter is invisible to the index — it does not
+   fail loudly, it simply does not appear.
 4. **Budget it as its own unit.** Measured on the one adopter on this node (`swydee`): kit 1.4, a
    pre-flatten tree, three live ledger rows, no `LIVE.md`, no `ledger/`, and **zero** build READMEs
    carrying front matter. For that repo the migration is a flatten plus a front-matter backfill across
@@ -758,7 +760,7 @@ a tree whose receipt predates it, printing `default-gained`.
    harness. Add `review-harness` to `kits` in `.governance/deploy.toml` to use `/build`.
 
 The roles need the governing doc `.memory-tree.conf` names by `CHARTER` to carry every section 1
-rule tag a role's `rules` key cites bare, and its `## Protocols` and `## Facts` sections;
+rule tag a role's `rules` key cites bare, and its `## Facts` section;
 `roles catalogue` reds naming the missing one, and a tag cited with a trailing `?` is a note. A
 pre-tag (v3.x) charter renders every agent type with no charter text and prints one note: reseed
 the charter template from gov, then re-render. With no file at

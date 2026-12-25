@@ -293,6 +293,7 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 st=0; n=0
 hit()  { n=$((n+1)); grep -qF -- "$2" <<<"$1" || { echo "FAIL missing: $2"; st=1; }; }
+miss() { n=$((n+1)); if grep -qF -- "$2" <<<"$1"; then echo "FAIL unexpected: $2"; st=1; fi; }
 same() { n=$((n+1)); [ "$2" = "$3" ] || { echo "FAIL $1: expected [$3], got [$2]"; st=1; }; }
 absent() { n=$((n+1)); [ ! -e "$1" ] || { echo "FAIL $2: $1 exists and should not"; st=1; }; }
 present() { n=$((n+1)); [ -e "$1" ] || { echo "FAIL $2: $1 is missing"; st=1; }; }
@@ -305,8 +306,8 @@ seed() { # dir  -> a git repo carrying the kit, a conf, and a TRACKED memory-tre
   mkdir -p "$1/$KIT_REL"
   ( cd "$1" && git init -q -b main . && git config user.email t@t.test && git config user.name t \
       && git config core.autocrlf false )
-  # The Skill's bug-class checklist names the memory-tree kit's `gotchas.py`, and the adopter PROBES
-  # the tracked tree for it and refuses when it finds none. Seeded NESTED, the default layout; the
+  # The Skill names the memory-tree kit's `migrate_backlog.py`, and the adopter PROBES the tracked tree
+  # for that kit's `gotchas.py` to place it and refuses when it finds none. Seeded NESTED, the default layout; the
   # flat, absent and override arms below each move it deliberately.
   # The memory-tree kit's name in THIS install. stall-recorder and stop-guard borrow this function
   # by eval and never run the prologue that sets MT_KIT, so under `set -u` the seed died silently.
@@ -386,7 +387,10 @@ hit "$(cat "$A/memory/guides/PLAYBOOK-TEMPLATE.md")" "PROHIBITED OUTPUT unless i
 hit "$(cat "$A/.claude/skills/unattended/SKILL.md")" "TheCreateCall"
 hit "$(cat "$A/.claude/skills/unattended/SKILL.md")" "bash bin/land.sh"
 hit "$(cat "$A/.claude/skills/unattended/SKILL.md")" "bash "$KIT_REL"/unattended.sh --preflight"
-hit "$(cat "$A/.claude/skills/unattended/SKILL.md")" "python ${TR_T}${MT_KIT}/gotchas.py --for-diff HEAD~1..HEAD"
+hit "$(cat "$A/.claude/skills/unattended/SKILL.md")" "\`${TR_T}${MT_KIT}/migrate_backlog.py --recipe\`"
+# TOOL-dFurnishedOrders-30 S4: no Skill orders the per-pass bug-class command, retired by TOOL-dFurnishedOrders-4, here
+# and in arms 7 and 9. Staged red by a template line carrying it.
+miss "$(cat "$A/.claude/skills/unattended/SKILL.md")" "for-diff HEAD~1"
 same "arm 1 left no placeholder" \
   "$(grep -cE '\{\{[A-Z_]+\}\}' "$A/.claude/skills/unattended/SKILL.md" || true)" "0"
 ( cd "$A" && bash "$KIT_REL"/adopt-unattended.sh --check >/dev/null 2>&1 )
@@ -618,7 +622,7 @@ same "arm 6 refuses" "$rc" "1"
 absent "$G/.claude/skills/unattended/SKILL.md" "arm 6 wrote despite a missing template"
 
 # ---- ARM 7: the memory-tree kit installed FLAT, which is how both adopters measured when this arm
-# ---- was written install it. The Skill's checklist line used to spell the nested path as a literal,
+# ---- was written install it. The Skill's memory-tree path used to be spelled nested as a literal,
 # ---- so every flat adopter received a command naming a file their tree does not have, and the
 # ---- nested seed above passed by coincidence because it IS this repo's layout.
 H7="$TMP/flatmt"; seed "$H7"
@@ -626,16 +630,17 @@ H7="$TMP/flatmt"; seed "$H7"
 printf '# a stub checklist\n' > "$H7/${TR_T}gotchas.py" && ( cd "$H7" && git add -- "${TR_T}gotchas.py" )
 out=$( cd "$H7" && bash "$KIT_REL"/adopt-unattended.sh 2>&1 ); rc=$?
 same "arm 7 a flat memory-tree adopts" "$rc" "0"
-# At a root install the flat checklist's directory is `.`, which the adopter renders as `./`
+# At a root install the flat kit's directory is `.`, which the adopter renders as `./`
 # (VERIFYING repair: an empty head left nothing to tell the flat render from a bare word).
-hit "$(cat "$H7/.claude/skills/unattended/SKILL.md")" "python ${TR_T:-./}gotchas.py --for-diff HEAD~1..HEAD"
-same "arm 7 the flat Skill names no nested checklist path" \
-  "$(grep -c "${ROOTPFX}${MT_KIT}/gotchas.py" "$H7/.claude/skills/unattended/SKILL.md" || true)" "0"   # the nested spelling the flat render must NOT contain
+hit "$(cat "$H7/.claude/skills/unattended/SKILL.md")" "\`${TR_T:-./}migrate_backlog.py --recipe\`"
+same "arm 7 the flat Skill names no nested memory-tree path" \
+  "$(grep -c "${ROOTPFX}${MT_KIT}/migrate_backlog.py" "$H7/.claude/skills/unattended/SKILL.md" || true)" "0"   # the nested spelling the flat render must NOT contain
+miss "$(cat "$H7/.claude/skills/unattended/SKILL.md")" "for-diff HEAD~1"
 ( cd "$H7" && bash "$KIT_REL"/adopt-unattended.sh --check >/dev/null 2>&1 )
 same "arm 7 --check agrees with the flat render" "$?" "0"
 
 # ---- ARM 8: NO checklist script anywhere the probe looks. A REFUSAL naming the override, and no
-# ---- Skill: a guessed path renders a command that runs nothing and reads as a clean checklist.
+# ---- Skill: a guessed path renders a command that runs nothing.
 H8="$TMP/nomt"; seed "$H8"
 ( cd "$H8" && git rm -q --cached -- "${TR_T}${MT_KIT}/gotchas.py" ) && rm -rf "$H8/${TR_T}memory-tree"
 out=$( cd "$H8" && bash "$KIT_REL"/adopt-unattended.sh 2>&1 ); rc=$?
@@ -650,7 +655,8 @@ H9="$TMP/overridemt"; seed "$H9"
 mkdir -p "$H9/vendor/mt" && printf '# a stub checklist\n' > "$H9/vendor/mt/gotchas.py" && ( cd "$H9" && git add -- vendor/mt/gotchas.py )
 out=$( cd "$H9" && MEMORY_TREE_DIR=vendor/mt bash "$KIT_REL"/adopt-unattended.sh 2>&1 ); rc=$?
 same "arm 9 the override adopts" "$rc" "0"
-hit "$(cat "$H9/.claude/skills/unattended/SKILL.md")" "python vendor/mt/gotchas.py --for-diff HEAD~1..HEAD"
+hit "$(cat "$H9/.claude/skills/unattended/SKILL.md")" "\`vendor/mt/migrate_backlog.py --recipe\`"
+miss "$(cat "$H9/.claude/skills/unattended/SKILL.md")" "for-diff HEAD~1"
 ( cd "$H9" && MEMORY_TREE_DIR=vendor/mt bash "$KIT_REL"/adopt-unattended.sh --check >/dev/null 2>&1 )
 same "arm 9 --check agrees under the same override" "$?" "0"
 H9b="$TMP/overridebad"; seed "$H9b"
@@ -707,7 +713,9 @@ hit "$out" "{{KEEPALIVE_INTERVAL}}"
 # LOWERED 78 -> 31 by TOOL-dWellOiledMachine-28: arm 1a's hook-wiring assertions (37) left with the block they
 # graded, since the kit ships no fragment, and arm 11's restart-schedule assertions (10) with the retired keys; both
 # counts DERIVED off the deleted lines' assertion sites.
-FLOOR_ASSERTIONS=31
+# RAISED 31 -> 34 by TOOL-dFurnishedOrders-30: the three absence rows over arm 1's, arm 7's and arm 9's Skill. Counted by
+# reading, not measured by a run: the pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=34
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING EXECUTABLE MAY FOLLOW THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): an arm appended after it
 # is dead while every static signal says it is fine, and a numeric floor with headroom hides exactly

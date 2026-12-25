@@ -6,7 +6,7 @@
 # --preflight report that as a WARNING that refuses nothing, because an adopter who has not
 # registered it has a working kit, not a broken one.
 #
-#   resume-tick.sh [--repo <root>] [--dry-run]
+#   resume-tick.sh [--repo <root>] [--dry-run] [--build <slug>]
 #
 # WHY IT EXISTS. Every recorded resume of a stalled run was a human starting a session. The two
 # hooks beside this file (stop-guard, stall-recorder) act INSIDE the session, so a session that is
@@ -35,6 +35,9 @@
 #                                            act launched with the driver's `--restart-prompt` lines as its prompt
 #     resume-owed unreadable                 skip · HELD · resume-owed unreadable
 #   verdict ELSEWHERE                     -> skip · ELSEWHERE · the run's branch is <ref>, and this worktree is not on it ...
+#   verdict LIVE or STALE, before its row -> `run_session_stop` (TOOL-aNarrowedTick-2): where the run's transcript ends
+#                                            in a login or usage-limit error, `session stop — <slug> · <error> · since
+#                                            <utc>` and one owner item `session-stopped`, once per stop; else no line
 #   verdict LIVE                          -> beat · <the driver's `--beat` line>, run in the worktree; a run
 #     waiting on one long Workflow gets no idle-wake, so this is what keeps its remote claim fresh
 #   verdict not STALE, and not            -> skip · verdict <V>
@@ -112,9 +115,10 @@
 #
 # WHAT THIS FILE DOES NOT DO, said where it is read: it defines no `fail()` helper and has no
 # numbered checks, so it joins no population the harness meta-gate discovers — its refusal lines are
-# its own suite's to assert. It notifies nobody: `ATTEMPTS EXHAUSTED` is the line a notification
-# would key on. It never re-derives liveness: `pid-alive` for the RECORDED pid is `--liveness`'s,
-# and the one probe it runs itself, on the pid it launched, is the library's `check_pid_alive`, the
+# its own suite's to assert. It notifies nobody itself: `ATTEMPTS EXHAUSTED` is the line a notification
+# would key on, and a session stop reaches the owner through its owner item alone, pushed only where a
+# row is registered at `point.notification-adapters`. It never re-derives liveness: `pid-alive` for
+# the RECORDED pid is `--liveness`'s, and the one probe it runs itself, on the pid it launched, is the library's `check_pid_alive`, the
 # same function `--liveness` calls. And it spells no path outside its own directory: the kit dir is
 # derived from `$0`, the driver's from `driver.sh --dir` beside it, the repo root from `--repo` or
 # git, and the sidecar root from the library's one derivation.
@@ -327,12 +331,15 @@ refuse_wrong_shell || exit 2
 RESUME_ATTEMPTS_DEFAULT=6
 RESUME_TURNS_DEFAULT=40
 
-ROOT=""; DRY_RUN=0
+ROOT=""; DRY_RUN=0; ONLY_BUILD=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --repo) [ $# -ge 2 ] || { echo "resume-tick: REFUSED — --repo takes a path" >&2; exit 2; }; ROOT="$2"; shift 2 ;;
     --dry-run) DRY_RUN=1; shift ;;
-    *) echo "resume-tick: REFUSED — unknown argument '$1'; this script takes [--repo <root>] [--dry-run]" >&2; exit 2 ;;
+    --build) [[ ${2:-} =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] \
+      || { echo "resume-tick: REFUSED — --build takes a build slug, not '${2:-}'" >&2; exit 2; }
+      ONLY_BUILD="$2"; shift 2 ;;
+    *) echo "resume-tick: REFUSED — unknown argument '$1'; this script takes [--repo <root>] [--dry-run] [--build <slug>]" >&2; exit 2 ;;
   esac
 done
 # THE ROOT: `--repo` when given, else the checkout this runs inside. A root that is not a git
@@ -461,7 +468,9 @@ derive_attempts() { # log · seconds since the last witness
 # driver older than the key names no branch, which is the side that acts nowhere
 # (TOOL-dDerivedDocket-62 S3). Which worktree holds the slug is `--liveness`'s ELSEWHERE, never
 # re-derived here from the worktree list this file walks.
-RL_RC=0; RL_FIRST=""; RL_VERDICT=""; RL_PID=""; RL_ALIVE=""; RL_MOVE=""; RL_STALE=""; RL_BOUND=""; RL_HOLDER=""
+# RL_TRANSCRIPT is the driver's `transcript`, the run session's own file or `absent`, which
+# `run_session_stop` reads the end of (TOOL-aNarrowedTick-2).
+RL_RC=0; RL_FIRST=""; RL_VERDICT=""; RL_PID=""; RL_ALIVE=""; RL_MOVE=""; RL_STALE=""; RL_BOUND=""; RL_HOLDER=""; RL_TRANSCRIPT=""
 read_liveness() { # worktree · slug
   local out
   out=$(cd "$1" && bash "$DRIVER" --liveness "$2" 2>&1 </dev/null); RL_RC=$?
@@ -474,6 +483,7 @@ read_liveness() { # worktree · slug
   RL_MOVE=$(printf '%s\n' "$out" | sed -n 's/^last-move: //p' | head -n 1)
   RL_STALE=$(printf '%s\n' "$out" | sed -n 's/^stale: //p' | head -n 1)
   RL_BOUND=$(printf '%s\n' "$out" | sed -n 's/^stale-bound: //p' | head -n 1)
+  RL_TRANSCRIPT=$(printf '%s\n' "$out" | sed -n 's/^transcript: //p' | head -n 1)
   RL_HOLDER=$(printf '%s\n' "$out" | sed -n 's/^holder-ref: //p' | head -n 1); [ -n "$RL_HOLDER" ] || RL_HOLDER=absent
   [ "$RL_RC" = 0 ] && [ -n "$RL_VERDICT" ] || { [ "$RL_RC" = 0 ] && RL_RC=1; return 1; }
   case "$RL_BOUND" in ""|*[!0-9]*) RL_RC=1; RL_FIRST="the driver printed a verdict and no stale-bound line, so the in-flight read cannot be bounded"; return 1 ;; esac
@@ -544,6 +554,9 @@ run_tick() { # worktree · slug · session · host · record
   if [ "$RL_VERDICT" = ELSEWHERE ]; then
     print_decision "$slug" "$wt" "skip · ELSEWHERE · the run's branch is $RL_HOLDER, and this worktree is not on it, so nothing is killed or launched from this copy"; return 0
   fi
+  # A STOP ON A LOGIN OR A LIMIT IS REPORTED before either verdict's own row acts (TOOL-aNarrowedTick-2 S4):
+  # the idle wake keeps a stopped run LIVE, and a STALE one may be killed and relaunched below.
+  case "$RL_VERDICT" in LIVE|STALE) run_session_stop "$slug" ;; esac
   # LIVE RENEWS THE RUN'S CLAIM (TOOL-aGraftedHelix-1 S11): the driver's `--beat`, run in the run's
   # worktree, decides whether the claim is this run's and due and prints its one `beat —` line, which
   # is quoted whole; this tick re-derives nothing. `--dry-run` names the row and runs nothing.
@@ -867,14 +880,44 @@ run_journal_prune() {
 # stderr and leaves the tick's exit as it was, as the journal prune's does.
 # THE MAIL SENDER (TOOL-dMendedMail-9 S2): the tick holds no session, and the driver refuses a sessionless mail
 # post nobody declared, so each process this tick starts that posts mail is handed GOV_MAIL_SENDER=node and
-# posts as this node: this decision, the waits sweep, the `restarts` raise and the supervisor's launcher. It is
-# never exported here, since a resumed session's launcher would inherit it.
+# posts as this node: this decision, the session stop, the waits sweep, the `restarts` raise and the
+# supervisor's launcher. It is never exported here, since a resumed session's launcher would inherit it.
 run_owner_items() {
   local rc
   resolve_runtime_kit owner_items.py || { echo "resume-tick: owner items — not decided · $RK_WHY" >&2; return 0; }
   if [ "$DRY_RUN" = 1 ]; then echo "owner items — would decide · $ROOT (dry-run)"; return 0; fi
   (cd "$ROOT" && GOV_MAIL_SENDER=node "$RK_PY" "$RK_DIR/owner_items.py" decide </dev/null); rc=$?
   [ "$rc" = 0 ] || echo "resume-tick: owner items — decide exited $rc; the tick's exit is unchanged" >&2
+  return 0
+}
+
+# THE SESSION STOP (TOOL-aNarrowedTick-2), once per LIVE or STALE run, called by `run_tick`: the runtime kit's
+# `owner_items.py stopped <slug> <transcript>`, run in the root, raises one owner item `session-stopped` for a run
+# whose transcript ends in an expired login or a usage limit, and prints nothing for any other. It posts
+# as this node, by the mail sender `run_owner_items` states. The output goes to a scratch file, for the reason
+# `scan_worktrees` gives, and is then printed. A newly posted item leaves the health event `session-stopped`, whatever the call's exit; a failed call prints ONE line on stderr, and with nothing posted leaves
+# `session-stop-unreported`, its exit and none of its text, which can hold the remote's URL; a duplicate leaves
+# neither. `--dry-run` passes on and leaves no event. Every path returns 0: the decision and the tick's exit are unchanged.
+run_session_stop() { # slug
+  local f rc said="" why="" args=(stopped "$1" "$RL_TRANSCRIPT")
+  case "$RL_TRANSCRIPT" in ""|absent) why="the driver names no transcript of its session on this node" ;; esac
+  [ -n "$why" ] || resolve_runtime_kit owner_items.py || why=$RK_WHY
+  [ -n "$why" ] || f=$(mktemp) || why="no scratch file"
+  [ -z "$why" ] || { echo "resume-tick: $1 · session stop — not read · $why" >&2; return 0; }
+  [ "$DRY_RUN" != 1 ] || args+=(--dry-run)
+  (cd "$ROOT" && GOV_MAIL_SENDER=node "$RK_PY" "$RK_DIR/owner_items.py" "${args[@]}" </dev/null >"$f"); rc=$?
+  IFS= read -r -d '' said <"$f" || :
+  rm -f -- "$f"
+  said=${said//$'\r'/}; printf '%s' "$said"
+  [ "$rc" = 0 ] || echo "resume-tick: $1 · session stop — exited $rc; the decision and the tick's exit are unchanged" >&2
+  [ "$DRY_RUN" != 1 ] || return 0
+  TICK_HEALTH_LOG=${TICK_HEALTH_LOG:-$(resolve_health_log "$ROOT")}
+  case $'\n'"$said" in
+    *$'\n'"mail — posted "*)
+      said=${said#*"session stop — "}
+      add_health_event "$TICK_HEALTH_LOG" resume-tick session-stopped "${said%%$'\n'*}" ;;
+    *) [ "$rc" = 0 ] || add_health_event "$TICK_HEALTH_LOG" resume-tick session-stop-unreported "$1 · exited $rc" ;;
+  esac
   return 0
 }
 
@@ -946,6 +989,9 @@ run_mirror_catchup() {
 # A claim with no whole pid and stamp older than two beats is reaped, printing `supervisor — <slug> ·
 # claim reaped · incomplete, <age>s old` (TOOL-dWellOiledMachine-80). `--dry-run` names the row and starts nothing. Every line goes to stdout; a node holding no build
 # lease prints none. How many restarts an hour allows is `check_supervisor_restarts`'s (TOOL-dWellOiledMachine-47 S7).
+# Under `--build` one `--lease status build <slug>` stands in for `--claims`, and the epoch of its row is the one the
+# supervisor starts under: a lease that moves after that read has a higher epoch, on which the supervisor's first
+# beat ends it, `run_fence` of supervise.py, so no second read is made (TOOL-aNarrowedTick-1).
 RS_COMMON=""
 # THE TICK'S OWN PID, IMAGE AND START, for its claim (TOOL-dWellOiledMachine-90 S19): under MSYS the Windows pid,
 # `/proc/$$/winpid`, which the library's `check_pid_alive` reads through `tasklist`, and `$$` elsewhere; its image
@@ -960,23 +1006,28 @@ read_tick_self() {
   TS_IMG=$(read_pid_image "$TS_PID") || TS_IMG=absent
 }
 run_supervisors() {
-  local claimsf leasef me="" name fleet status _rest pidf claim tok err
+  local claimsf leasef me="" name fleet status epoch _rest pidf claim tok err seen="" ask=(--claims)
   resolve_runtime_kit supervise.py || { echo "resume-tick: supervisor — not checked · $RK_WHY" >&2; return 0; }
   RS_COMMON=$(unset GIT_DIR GIT_WORK_TREE; git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || RS_COMMON=""
   [ -n "$RS_COMMON" ] || { echo "resume-tick: supervisor — not checked · the git common dir is unread" >&2; return 0; }
+  [ -z "$ONLY_BUILD" ] || ask=(--lease status build "$ONLY_BUILD")
   claimsf=$(mktemp) && leasef=$(mktemp) || { echo "resume-tick: supervisor — not checked · no scratch file" >&2; return 0; }
-  if ! (cd "$ROOT" && bash "$DRIVER" --claims </dev/null >"$claimsf" 2>/dev/null); then
-    echo "resume-tick: supervisor — not checked · --claims did not answer" >&2; rm -f "$claimsf" "$leasef"; return 0
+  if ! (cd "$ROOT" && bash "$DRIVER" "${ask[@]}" </dev/null >"$claimsf" 2>/dev/null); then
+    echo "resume-tick: supervisor — not checked · ${ask[*]} did not answer" >&2; rm -f "$claimsf" "$leasef"; return 0
   fi
   while IFS= read -r -u 7 _rest; do
-    IFS=$'\x1f' read -r name fleet status _ <<<"${_rest//$'\t'/$'\x1f'}"
+    epoch=""
+    if [ -z "$ONLY_BUILD" ]; then IFS=$'\x1f' read -r name fleet status _ <<<"${_rest//$'\t'/$'\x1f'}"
+    else IFS=$'\x1f' read -r name fleet _ status _ epoch <<<"${_rest//$'\t'/$'\x1f'}"; name=${name%/build}; fi
     name=${name%$'\r'}; status=${status%$'\r'}
     case "$name" in ""|*/*|*:*|*" "*) continue ;; esac
+    [ -z "$ONLY_BUILD" ] || [ "$name" = "$ONLY_BUILD" ] || continue
     case "$status" in live|held) ;; *) continue ;; esac
     if [ -z "$me" ]; then
-      me=$(resolve_fleet_tag) || { echo "supervisor — $name · not started: this node's fleet tag is unread · $me"; me=""; continue; }
+      me=$(resolve_fleet_tag) || { echo "supervisor — $name · not started: this node's fleet tag is unread · $me"; me=""; seen=1; continue; }
     fi
     [ "$fleet" = "$me" ] || continue
+    seen=1
     pidf="$RS_COMMON/gov/supervisors/$name.pid"; claim="${pidf%.pid}.starting"
     [ ! -f "${pidf%.pid}.hosted" ] || { echo "supervisor — $name · hosted in session"; continue; }
     check_supervisor_live "$name" "$pidf" && continue
@@ -992,9 +1043,11 @@ run_supervisors() {
     fi
     [ -z "$CS_AGE" ] || echo "supervisor — $name · claim reaped · $CS_CAUSE, ${CS_AGE}s old"
     printf '%s\n' "$tok" > "$claim/tick"
-    check_supervisor_live "$name" "$pidf" || run_supervisor_start "$name" "$pidf" "$leasef"
+    check_supervisor_live "$name" "$pidf" || run_supervisor_start "$name" "$pidf" "$leasef" "${epoch%$'\r'}"
     remove_dir_lock "$claim" "$tok"
   done 7<"$claimsf"
+  [ -z "$ONLY_BUILD" ] || [ -n "$seen" ] \
+    || echo "supervisor — $ONLY_BUILD · not started: this node holds no live or held build lease of it"
   rm -f "$claimsf" "$leasef"
   return 0
 }
@@ -1050,12 +1103,14 @@ check_supervisor_claim_stale() { # claim directory
 # THE START, under the tick's claim (78 S3): run.host, the lease's epoch, the reconcile, the launcher
 # through `run_detached`, and the pid file written with the launcher's pid before the claim is removed,
 # so the next tick to win the claim reads it live.
-run_supervisor_start() { # slug · pid file · lease scratch file
-  local epoch launcher log
+run_supervisor_start() { # slug · pid file · lease scratch file · under `--build`, the epoch already read
+  local epoch=$4 launcher log
   check_supervisor_restarts "$1" "${2%.pid}.starts" || return 0
   check_run_host "$1" || return 0
-  (cd "$ROOT" && bash "$DRIVER" --lease status build "$1" </dev/null >"$3" 2>/dev/null)
-  epoch=$(awk -F'\t' 'NR == 1 { print $6 }' "$3" | tr -d '\r')
+  if [ -z "$ONLY_BUILD" ]; then
+    (cd "$ROOT" && bash "$DRIVER" --lease status build "$1" </dev/null >"$3" 2>/dev/null)
+    epoch=$(awk -F'\t' 'NR == 1 { print $6 }' "$3" | tr -d '\r')
+  fi
   case "$epoch" in ""|*[!0-9]*) echo "supervisor — $1 · not started: the lease's epoch is unread"; return 0 ;; esac
   run_reconcile "$1" "$epoch"
   launcher="${2%.pid}.sh"; log="${2%.pid}.log"
@@ -1206,6 +1261,9 @@ run_pick() {
   return 0
 }
 
+# ONE BUILD (TOOL-aNarrowedTick-1): `--build <slug>` serves that build's lease alone and runs no other step, so a
+# start by the runtime kit's `run.py` reads and starts nothing of another build. The scheduled tick passes none.
+if [ -n "$ONLY_BUILD" ]; then run_supervisors; exit 0; fi
 scan_worktrees
 run_owner_items
 run_waits

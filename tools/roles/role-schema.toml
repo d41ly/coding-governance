@@ -80,6 +80,28 @@ owner = "gov"
 shape = "class"
 required = "every"
 
+# `verifies` (TOOL-dFurnishedOrders-5 S1): the input classes the role re-checks, comma-separated, each one of
+# roles_lib.py's VERIFY_CLASSES, or `none` alone; a role with a class is a verifier. Declared, never derived:
+# `gov-reviewer` and `gov-researcher` both write nothing, and only the first verifies. Read through
+# roles_lib.parse_role_verifies, graded by R2 by its key, and stated by the role's `## Trust` block.
+[[field]]
+key = "verifies"
+owner = "gov"
+shape = "list"
+required = "every"
+
+# `subject-reads` (TOOL-dFurnishedOrders-22 S1): the `input:` slots a verifier's subject arrives in, comma-separated,
+# each one its `reads` lists, or `none` for a role that verifies nothing. Spelled `input:<slot>` and no other way,
+# since the index carries the entry as written and the hooks compare it with a work order's `### input:<slot>` heading.
+# An entry may be a group, `input:diff|input:spec`: one subject, the first member the work order hands
+# (TOOL-dFurnishedOrders-32 S1).
+# Graded by R3 through roles_lib.check_role_subject.
+[[field]]
+key = "subject-reads"
+owner = "gov"
+shape = "list"
+required = "every"
+
 [[field]]
 key = "rules"
 owner = "gov"
@@ -143,6 +165,16 @@ owner = "gov"
 shape = "int"
 required = "every"
 
+# `slices` (TOOL-dFurnishedOrders-8 S1): the protocol sections the role is handed, comma-separated, each the
+# section tag `doc.<name>#<seg>` of one `##` section of a document, which the playbook kit's `gov_tag.py show`
+# resolves. Declared by the sections the body cites by name; `instructions.slices` says whether their text or a
+# pointer renders. Read through roles_lib.parse_role_slices, graded by R3.
+[[field]]
+key = "slices"
+owner = "gov"
+shape = "list"
+required = "optional"
+
 # `hardware` (TOOL-dWellOiledMachine-54 S5): what the role's work needs of a node, `cpus=<n>, memory-gb=<n>`,
 # each a positive integer, read through roles_lib.parse_role_hardware; absent means no need. The pick sets a
 # unit aside on a node whose profile `[hardware]` holds less.
@@ -152,7 +184,21 @@ owner = "gov"
 shape = "text"
 required = "optional"
 
-# THE REFUSAL ARM (TOOL-dBoundRoles-26 S1), read through roles_lib.load_refusal_arm only: the typed refusal
+# THE FIELD EVERY RETURN CARRIES (TOOL-dFurnishedOrders-19 S1): a `[return.<name>]` table declaring no `outcome` is no
+# arm but a table of fields, each entry of its `fields` in the grammar of a role's own `return`, composed after every
+# role's own template by roles_lib.load_return_template, so a role naming one itself is refused by R2. `establishes` is
+# what the return establishes for the work orders after it, one `<row id> · <kind> · <text>` per member, its grammar
+# and its kinds roles_lib.ROW_PATTERN's.
+[return.establishes]
+fields = ["establishes:list"]
+
+# THE ARMS (TOOL-dFurnishedOrders-15 S1): each `[return.<arm>]` table declaring an `outcome` is one more shape every
+# role's `return` carries beside its own template, composed by roles_lib.derive_return_arms in file order, so a new
+# arm is one table here. `lead` opens its sentence under `## Return`, `Or <lead>, returning outcome: <outcome>`;
+# `fields` names what it carries, each a line of text, or one value of the table's `<field>s` list where it has one.
+# A role whose own `outcome` set holds an arm's `outcome` is refused by check_roles.py's R2.
+#
+# THE REFUSAL ARM (TOOL-dBoundRoles-26 S1), its own rules read through roles_lib.load_refusal_arm: the typed refusal
 # every role's `return` carries beside its own template, declared once here and rendered under each
 # role's `## Return`. `actors` names who can perform the remedy, `build:<slug>` another build by its slug,
 # and roles_lib.REFUSAL_ROUTES routes each; a role whose own `outcome` set holds the arm's `outcome` value
@@ -160,7 +206,29 @@ required = "optional"
 # role's own `return`, is what the runtime kit's refusal breaker adds to the refusal it writes
 # (TOOL-dWellOiledMachine-1006 S1): no role writes it, so no agent file names it.
 [return.refusal]
+lead = "refuse"
 outcome = "refused"
 fields = ["rule", "remedy", "actor"]
 optional = "breaker:open?, count:int?"
 actors = ["self", "producer", "driver", "owner", "build:<slug>"]
+
+# THE PROBE ARM (TOOL-dFurnishedOrders-15 S2): a role asks for a test it was not handed. The driver opens it with the
+# loop kit's `probe.py trigger --cause raised`, `subject` its subject, and pins it with `question` and `kind`, one of
+# that kit's probe kinds; the policy key `probe.raise` says whether a role may.
+[return.probe]
+lead = "raise a probe"
+outcome = "probe"
+fields = ["subject", "question", "kind"]
+kinds = ["verification", "reproduction", "experiment"]
+
+# THE REPAIR ARM (TOOL-dFurnishedOrders-7 S2): what a role does with a handed fact it finds false. It either stops with
+# `contradicted`, or finishes and declares the repair as an `establishes` row of the kind `row-kind`, its text
+# `row-text`, whose one reader is roles_lib.parse_repair_line; the policy key `roles.on-contradiction` routes both,
+# by roles_lib.derive_repair_route. `note` is the arm's bounds. Both render on the one line under the arm's own.
+[return.repair]
+lead = "stop on a false handed fact"
+outcome = "contradicted"
+fields = ["handed", "found", "read"]
+row-kind = "repair"
+row-text = "handed=<key> · found=<one line> · read=<key>"
+note = "A repair whose correction would change what you were asked to produce is a divergence: return diverged. A repair changes no record but your own return."

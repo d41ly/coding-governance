@@ -66,6 +66,25 @@ case "${1:-}" in
 esac
 case " ${PLANTS//$'\n'/ } " in *" $PLANT "*) ;; *) echo "card-store: no case '$PLANT'; --list names them"; exit 2 ;; esac
 
+# >>> refuse_wrong_shell — canonical copy: refuse-wrong-shell.sh in gov's lib dir (byte-identical; gated)
+wrong_shell_at() {   # <abs path> <wsl 0|1>; returns 0 when the path is a Windows checkout under WSL
+  [ "$2" = 1 ] || return 1
+  case "$1" in /mnt/[a-z]/*) return 0 ;; esac
+  return 1
+}
+refuse_wrong_shell() {
+  _rws_wsl=0
+  { [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ]; } && _rws_wsl=1
+  _rws_p=${BASH_SOURCE[0]:-$0}
+  case "$_rws_p" in /*) ;; *) _rws_p=$PWD/$_rws_p ;; esac
+  wrong_shell_at "$_rws_p" "$_rws_wsl" || return 0
+  echo "refuse_wrong_shell: WSL's bash is running $_rws_p from a Windows checkout under /mnt/;" >&2
+  echo "refuse_wrong_shell: run it with Git's bash (C:/Program Files/Git/bin/bash.exe)." >&2
+  return 1
+}
+# <<< refuse_wrong_shell
+refuse_wrong_shell || exit 2
+
 # The engine's own resolvers, read out of it, so no kit's path is spelled here.
 eval "$(sed -n '/^# >>> resolve_python /,/^# <<< resolve_python$/p' "$CHECK")"
 eval "$(awk '/^resolve_kit_dir\(\) \{$/,/^}$/' "$CHECK")"
@@ -129,14 +148,16 @@ set_card_verdict() {
   mkdir -p "$R/.git/orientation" \
     && printf 'card-fixture — %s · fixture %s · cli %s · %s\n' "$1" "$2" "$3" "$at" > "$R/.git/orientation/card-fixture.verdict"
 }
+# render_path_entry <dir> — that directory as one PATH entry, in the POSIX spelling: a drive-letter one's colon splits
+# PATH, and the node's own command answers instead of the stub.
+render_path_entry() { if command -v cygpath >/dev/null 2>&1; then cygpath -u "$1"; else printf '%s\n' "$1"; fi; }
 # write_claude_stub <script body> — a stub `claude` at $S/clibin, that dir first on PATH, whose version
-# the fixture's verdict records (KICK-dKeptSession-37 S2). The PATH entry is the POSIX spelling: a
-# drive-letter one's colon splits PATH, and the node's own `claude` answers instead of the stub.
+# the fixture's verdict records (KICK-dKeptSession-37 S2).
 write_claude_stub() {
   local d="$S/clibin"
   { mkdir -p "$d" && printf '#!/usr/bin/env bash\n%s\n' "$1" > "$d/claude" && chmod +x "$d/claude"; } \
     || { echo "card-store: no stub claude could be written under $d"; exit 2; }
-  command -v cygpath >/dev/null 2>&1 && d=$(cygpath -u "$d")
+  d=$(render_path_entry "$d")
   case ":$PATH:" in *":$d:"*) ;; *) export PATH="$d:$PATH" ;; esac
 }
 
@@ -249,7 +270,7 @@ write_card_body() {
     [ "$2" = 0 ] || printf 'READY — tFix · node a · main · base %s · Tier-1 · gates none\n' "$(git -C "$R" rev-parse --short=12 HEAD)"
   } > "$1"
 }
-# write_card_records — AC1's build: two journal records a day apart, one spec-audit record and a second
+# write_card_records — AC1's build: two records under the retired `journal` token, read as `log`, a day apart, one spec-audit record and a second
 # spec, TOOL-tFix-2, the unit the stub engine grades FORKED, committed; and the memory root's LIVE.md, which
 # the session card's `live —` cell names absent, so `--card --check` finds that path tracked.
 write_card_records() {
@@ -746,7 +767,7 @@ case "$PLANT" in
             && [ "$(read_card_section "$(read_card_copy "$R" t1)")" = "$(read_card_section "$S/card")" ]; echo $?)" ;;
     esac ;;
   pointers-render)
-    # KICK-dKeptSession-13 AC1, AC11: `--card --pointers` over two journal records, one spec-audit record
+    # KICK-dKeptSession-13 AC1, AC11: `--card --pointers` over two `journal` records, one spec-audit record
     # and a FORKED unit, the stub answering K1. Staged against an older record of a kind winning, the
     # resolved spec listed, or the section after the READY line, a row reds; AC11's second row is the
     # failing case, a section missing a POINTER_LINES line passing the check.
@@ -754,8 +775,8 @@ case "$PLANT" in
     run_card_append
     run_card_engine "$R" --card --pointers --build tFix --session t1
     read_ref_card "$O" > "$S/card"; read_card_section "$S/card" > "$S/sec"; h8=$(git -C "$R" rev-parse --short=8 HEAD)
-    print_card_held "AC1 records — names the newer journal and the review, never the older journal" \
-      "$(grep -q '^records — .*journal memory/builds/tFix/build/2026-01-02-build-TOOL-tFix-1-agent-ledger\.md' "$S/sec" \
+    print_card_held "AC1 records — names the newer journal as its kind log and the review, never the older journal" \
+      "$(grep -q '^records — .*log memory/builds/tFix/build/2026-01-02-build-TOOL-tFix-1-agent-ledger\.md' "$S/sec" \
         && grep -q '^records — .*spec-audit memory/builds/tFix/reviews/2026-01-01-review-TOOL-tFix-1-spec-audit\.md' "$S/sec" \
         && ! grep -q '2026-01-01-build-TOOL-tFix-1-agent-ledger' "$S/sec"; echo $?)"
     print_card_held "AC1 forks — names the FORKED spec's §8 alone" "$(grep -qx 'forks — memory/builds/tFix/spec/2026-01-01-spec-TOOL-tFix-2\.md §8' "$S/sec"; echo $?)"
@@ -930,7 +951,8 @@ print("|".join(k for k in t.RECORD_KIND_TOKENS if k not in t.TYPED_RECORD_KINDS)
   position-skips)
     # KICK-dKeptSession-15 AC3: the session card as the fixture wrote it routes no build; then routed, the
     # copied loop kit's position.py moved aside, then the stub sleeping past a lowered bound, timed against
-    # a control replay whose stub answers at once, as lookup-hung measures; then a usage line exiting 2.
+    # a control replay whose stub answers at once, as lookup-hung measures, CARD_NEXT_BOUND lowered too since
+    # the replay's `next —` verb imports the same stub; then a usage line exiting 2.
     run_card_replay
     print_card_held "AC3 an unrouted card prints position — skipped: the card routes no build, and the card" \
       "$(tr -d '\r' < "$OUT" | grep -qx 'position — skipped: the card routes no build' && grep -q '^orientation — t1 · ' "$OUT" && grep -q '^READY — none yet' "$OUT"; echo $?)"
@@ -943,7 +965,7 @@ print("|".join(k for k in t.RECORD_KIND_TOKENS if k not in t.TYPED_RECORD_KINDS)
     cp -p "$t" "$f" || { echo "card-store: $f could not be restored"; exit 2; }
     t0=$EPOCHSECONDS; run_card_replay; t1=$EPOCHSECONDS
     set_card_position delay 30
-    t2=$EPOCHSECONDS; CARD_POSITION_BOUND=2 run_card_replay; t3=$EPOCHSECONDS
+    t2=$EPOCHSECONDS; CARD_POSITION_BOUND=2 CARD_NEXT_BOUND=2 run_card_replay; t3=$EPOCHSECONDS
     set_card_position delay 0
     print_card_held "AC3 a stub past CARD_POSITION_BOUND=2 prints did not answer within 2s, and the card" \
       "$(tr -d '\r' < "$OUT" | grep -qx 'position — skipped: position.py did not answer within 2s' && grep -q '^READY — tFix' "$OUT"; echo $?)"
@@ -1027,15 +1049,15 @@ print("|".join(k for k in t.RECORD_KIND_TOKENS if k not in t.TYPED_RECORD_KINDS)
     set_card_position fill-delay 30
     t2=$EPOCHSECONDS; CARD_CONTEXT_BOUND=2 run_card_replay "" "$tx"; t3=$EPOCHSECONDS
     set_card_position fill-delay 0
-    print_card_held "AC10 a stub past CARD_CONTEXT_BOUND=2 prints did not answer within 2s, and the replay still ends with its now — line" \
-      "$(tr -d '\r' < "$OUT" | grep -qx 'context — skipped: runlog.py did not answer within 2s' && tr -d '\r' < "$OUT" | tail -n 1 | grep -q '^now — '; echo $?)"
+    print_card_held "AC10 a stub past CARD_CONTEXT_BOUND=2 prints did not answer within 2s, and the replay still ends with its now — and next — lines" \
+      "$(tr -d '\r' < "$OUT" | grep -qx 'context — skipped: runlog.py did not answer within 2s' && [ "$(tr -d '\r' < "$OUT" | tail -n 2 | cut -d' ' -f1 | tr '\n' ' ')" = 'now next ' ]; echo $?)"
     print_card_held "AC10 the slow replay took $((t3 - t2 - t1 + t0))s over the control, within the bound plus 5s" "$([ $((t3 - t2 - t1 + t0)) -le 7 ]; echo $?)" ;;
   mail-open|mail-none|mail-off)
-    # KICK-dKeptSession-5 AC8: fy's question to build:tFix on the remote; mail-none adds tFix's ack of it,
+    # KICK-dKeptSession-5 AC8: fYard's question to build:tFix on the remote; mail-none adds tFix's ack of it,
     # mail-off turns RUN_CLAIMS off in the repository's conf. Staged against a pointers writer omitting the
     # `mail —` line, or reading the mailbox without --open, the row reds.
-    write_card_mail refs/gov/mail/fy/z/s-other fy a1b2c3d4e5f6 build:tFix question none
-    [ "$PLANT" != mail-none ] || write_card_mail refs/gov/mail/tFix/z/s-fx tFix 0f1e2d3c4b5a build:fy ack a1b2c3d4e5f6
+    write_card_mail refs/gov/mail/fYard/z/s-other fYard a1b2c3d4e5f6 build:tFix question none
+    [ "$PLANT" != mail-none ] || write_card_mail refs/gov/mail/tFix/z/s-fx tFix 0f1e2d3c4b5a build:fYard ack a1b2c3d4e5f6
     if [ "$PLANT" = mail-off ]; then
       sed -i 's/^RUN_CLAIMS="on"$/RUN_CLAIMS="off"/' "$R/.unattended.conf" && git -C "$R" commit -q -am "fixture: RUN_CLAIMS off" \
         || { echo "card-store: RUN_CLAIMS could not be turned off in $R"; exit 2; }
@@ -1052,7 +1074,7 @@ print("|".join(k for k in t.RECORD_KIND_TOKENS if k not in t.TYPED_RECORD_KINDS)
     # the second row reds; against a crossing that reads no mail, the first.
     run_card_append; set_card_position key "$K1"
     run_card_engine "$R" --card --boundary --build tFix --session t1
-    mail='interrupt — mailbox · m1 question from fy'
+    mail='interrupt — mailbox · m1 question from fYard'
     set_card_position key "$K2"; set_card_position mail "$mail"
     run_card_engine "$R" --card --boundary --build tFix --session t1
     at=$(tr -d '\r' < "$OUT" | awk -v b="boundary — $K1 → $K2" -v m="$mail" '$0 == b && !x { x = NR } $0 == m && !y { y = NR }
@@ -1071,7 +1093,7 @@ print("|".join(k for k in t.RECORD_KIND_TOKENS if k not in t.TYPED_RECORD_KINDS)
     print_card_held "AC2 a crossing past CARD_CLAIMS_BOUND=2 prints the read passed its 2s bound" \
       "$(grep -qxF "boundary — $K2 → $K1" "$OUT" && tr -d '\r' < "$OUT" | grep -qxF 'interrupt — mailbox · unarmed · the read passed its 2s bound'; echo $?)" ;;
   mail-notice-boundary)
-    # KICK-dKeptSession-21 AC3: the card moved to K1 by a first crossing, then fy's question to build:tFix
+    # KICK-dKeptSession-21 AC3: the card moved to K1 by a first crossing, then fYard's question to build:tFix
     # set on the bare remote and a crossing to K2, the stub engine answering its planted `mail` line; the
     # copied driver's `--mail notice` reads `mailbox.notice` as its default, since the stub policy kit
     # refuses an unplanted key. Then the key held, no crossing; then `mailbox.notice` planted `off` and a
@@ -1079,8 +1101,8 @@ print("|".join(k for k in t.RECORD_KIND_TOKENS if k not in t.TYPED_RECORD_KINDS)
     # against unit 10's read fetching after a fetched notice, the second.
     run_card_append; set_card_position key "$K1"
     run_card_engine "$R" --card --boundary --build tFix --session t1
-    write_card_mail refs/gov/mail/fy/z/s-other fy a1b2c3d4e5f6 build:tFix question none
-    mail='interrupt — mailbox · a1b2c3d4e5f6 question from fy'
+    write_card_mail refs/gov/mail/fYard/z/s-other fYard a1b2c3d4e5f6 build:tFix question none
+    mail='interrupt — mailbox · a1b2c3d4e5f6 question from fYard'
     set_card_position key "$K2"; set_card_position mail "$mail"
     run_card_engine "$R" --card --boundary --build tFix --session t1
     at=$(tr -d '\r' < "$OUT" | awk -v n="notice — mail — 1 unread for tFix · a1b2c3d4e5f6 · fetched · item $K2" -v m="$mail" \
@@ -1232,7 +1254,7 @@ print("|".join(k for k in t.RECORD_KIND_TOKENS if k not in t.TYPED_RECORD_KINDS)
       write_card_view "$R" t1 < "$S/door.card"; : > "$gs/git.log"
       mkdir "$lk" && printf 'another-writer\n' > "$lk/owner" && printf '%s\n' "$((EPOCHSECONDS + 600))" > "$lk/until" \
         || { echo "card-store: no lock could be planted at $lk"; exit 2; }
-      (cd "$R" && PATH="$gs:$PATH" CARD_LOCK_WAIT=60 bash "$CHECK" --card --rebind --session t1 </dev/null) > "$OUT" 2>&1 &
+      (cd "$R" && PATH="$(render_path_entry "$gs"):$PATH" CARD_LOCK_WAIT=60 bash "$CHECK" --card --rebind --session t1 </dev/null) > "$OUT" 2>&1 &
       bp=$!; opened=1; t0=$EPOCHSECONDS
       while [ $((EPOCHSECONDS - t0)) -lt 20 ]; do
         if grep -q ' status --porcelain$' "$gs/git.log" 2>/dev/null; then opened=0; break; fi

@@ -174,6 +174,9 @@
 ## harness.tier2-review.intent-no-spec
 <!-- units: message.harness.tier2-review.intent-no-spec -->
 
+## harness.tier2-review.verifier-cold
+<!-- units: message.harness.tier2-review.verifier-cold -->
+
 ## harness.tier2-review.probe-policy
 <!-- units: message.harness.tier2-review.probe-policy -->
 <!-- slot: repo -->
@@ -993,6 +996,9 @@
 <!-- slot: slugs -->
 <!-- slot: manifest -->
 
+## harness.tier2-review.synth-classes-none
+<!-- units: message.harness.tier2-review.synth-classes-none -->
+
 ## harness.tier2-review.synth-dispositions
 <!-- units: message.harness.tier2-review.synth-dispositions -->
 <!-- slot: unclassed-line -->
@@ -1772,6 +1778,7 @@
 <!-- units: message.harness.unattended-unit.steps-own -->
 <!-- slot: pass-base -->
 <!-- slot: writes -->
+<!-- slot: build-folder -->
 
 ## harness.unattended-unit.steps-own-recorded
 <!-- units: message.harness.unattended-unit.steps-own-recorded -->
@@ -1779,6 +1786,7 @@
 <!-- slot: writes -->
 <!-- slot: record-prefix -->
 <!-- slot: unit-id -->
+<!-- slot: build-folder -->
 
 ## harness.unattended-unit.steps-recorded
 <!-- units: message.harness.unattended-unit.steps-recorded -->
@@ -1787,18 +1795,9 @@
 <!-- slot: unit-id -->
 <!-- slot: brief -->
 
-## harness.unattended-unit.prebuild-attended
-<!-- units: message.harness.unattended-unit.prebuild-attended -->
-<!-- slot: prebuild -->
-
-## harness.unattended-unit.prebuild-declared
-<!-- units: message.harness.unattended-unit.prebuild-declared -->
-<!-- slot: prebuild -->
-
 ## harness.unattended-unit.orders
 <!-- units: message.harness.unattended-unit.orders -->
 <!-- slot: close -->
-<!-- slot: checklist -->
 
 ## harness.unattended-unit.close-typed
 <!-- units: message.harness.unattended-unit.close-typed -->

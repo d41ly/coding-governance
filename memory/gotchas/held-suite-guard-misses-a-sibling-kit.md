@@ -6,7 +6,7 @@ universal: false
 cause: method
 language: none
 platform: any
-from: 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#3, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#7, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#12, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#16
+from: 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#3, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#7, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#12, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#16, 2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1#M3, 2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1#M8
 gate: python reads (a name never bound, an import outside its guard)
 planted: memory/gotchas/held-suite-guard-misses-a-sibling-kit.patch
 ---
@@ -28,6 +28,12 @@ aHeardState's `format-guard self-test` (`tools/hooks/format-guard.test.sh`) gain
 Closing review round 1 ids 2, 10, 14 and 25 found it from three lenses. The same shape stands in
 `tools/hooks/scratch-guard.test.sh`, which resolves the run-gates kit through `resolve_kit_dir` while
 its guard names none of it.
+
+The closing review of dFurnishedOrders found two more shell suites
+(`memory/builds/dFurnishedOrders/reviews/2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1.md`, M3 and M8). `tools/roles/answered-calls.test.sh`
+gained rows built from the role files and the rendered role index, and `skills/session-kickoff/manifest-check.test.sh`
+an arm that runs the codebase-map kit's `map_diff.py`; neither leg's guard moved. A suite that gains an arm gains
+the files that arm reads in its guard, in the same commit.
 
 ## The fix
 

@@ -34,12 +34,13 @@
 # purpose, and no line anywhere named the file. Creating a live copy is an install decision, so it
 # stays with the hand `--render` a fresh install runs; `--tracked-only` refreshes and skips out loud.
 #
-# FIVE TOKENS, and each one is DERIVED here rather than typed:
+# SIX TOKENS, and each one is DERIVED here rather than typed:
 #   KIT_DIR          this kit's directory, repo-relative — the harness's own siblings live in it
 #   TOOL_ROOT        the directory the kits sit in, with a trailing slash; empty at a root install
 #   MEMORY_TREE_DIR  the directory holding the memory-tree kit's `gotchas.py`
 #   FANOUT_CAP       the agent limit, runtime.agents-in-flight, as the policy reader answers it at HEAD
 #   LENS_SLOTS       a marked lens literal's body, the rows of `lenses.toml` render_lenses.py fills
+#   VERIFIER_CONTEXT the policy key roles.verifier-context, read as FANOUT_CAP is (TOOL-dFurnishedOrders-5)
 # The third is NOT derivable from the second. Both adopters measured when this was written install
 # the memory-tree kit FLAT, directly in their tool root, so `TOOL_ROOT` plus `memory-tree/` names a
 # file neither of them has. It is PROBED instead: the first TRACKED of the nested and the flat
@@ -674,6 +675,7 @@ render() { # template -> stdout
     esac
   fi
   out=${out//\{\{FANOUT_CAP\}\}/"$FANOUT_CAP"}
+  out=${out//\{\{VERIFIER_CONTEXT\}\}/"$VERIFIER_CONTEXT"}
   # THE LENS SLOTS (TOOL-dFairHearing-13): each `{{LENS_SLOTS}}` line under a lens-slots marker is
   # filled from this kit's lens catalogue, `lenses.toml`, by `render_lenses.py`, both beside this
   # script, which refuses by name on a catalogue or marker fault. Last, so a brief is never read as a
@@ -742,15 +744,26 @@ if ! _pk_dir=$(resolve_kit_dir "$_cite_py" policy policy.py "$HERE" 2>&1); then
   echo "  Nothing was rendered or graded."
   exit 2
 fi
-if ! FANOUT_CAP=$("$_cite_py" -B "$_pk_dir/policy.py" get runtime.agents-in-flight --rev HEAD 2>&1); then
-  echo "protocol-parity: the policy reader would not answer runtime.agents-in-flight at HEAD:"
-  printf '%s\n' "$FANOUT_CAP" | sed 's/^/  /'
-  echo "  Nothing was rendered or graded."
-  exit 2
-fi
-FANOUT_CAP=${FANOUT_CAP%$'\r'}
+read_policy_token() { # <variable> <policy key> -> the variable set to the key's value at HEAD, or exit 2 naming the key
+  local _rpt
+  if ! _rpt=$("$_cite_py" -B "$_pk_dir/policy.py" get "$2" --rev HEAD 2>&1); then
+    echo "protocol-parity: the policy reader would not answer $2 at HEAD:"
+    printf '%s\n' "$_rpt" | sed 's/^/  /'
+    echo "  Nothing was rendered or graded."
+    exit 2
+  fi
+  printf -v "$1" '%s' "${_rpt%$'\r'}"
+}
+read_policy_token FANOUT_CAP runtime.agents-in-flight
 case "$FANOUT_CAP" in
   ''|0*|*[!0-9]*) echo "protocol-parity: the policy reader answered '$FANOUT_CAP' for runtime.agents-in-flight, not a positive integer. Nothing was rendered or graded."; exit 2 ;;
+esac
+# VERIFIER_CONTEXT, THE SIXTH TOKEN (TOOL-dFurnishedOrders-5 S5): `roles.verifier-context` by the same read and the same
+# refusal. The value lands inside a JS string literal, so anything but one lower-case word refuses; which words are legal
+# is the harness's own check at load.
+read_policy_token VERIFIER_CONTEXT roles.verifier-context
+case "$VERIFIER_CONTEXT" in
+  ''|*[!a-z]*) echo "protocol-parity: the policy reader answered '$VERIFIER_CONTEXT' for roles.verifier-context, not one lower-case word. Nothing was rendered or graded."; exit 2 ;;
 esac
 
 TMPD=$(mktemp -d) || exit 2
@@ -954,6 +967,21 @@ else
   _bd_py=$(resolve_python) || exit 2
   "$_bd_py" "$HERE/check_by_design_parity.py" "$MTD" || exit $?
 fi
+
+# THE VERIFIER CONTEXT ARM (TOOL-dFurnishedOrders-5 AC7). The pair loop holds the live review harness to its render, and
+# a template whose context is TYPED renders the typed value on both sides and passes it. So the template must carry the
+# token in the constant the harness branches on, and the live copy the value the policy reader answered. The failing
+# case, owed at the close: the substitution dropped from `render`, which the pair loop's surviving-placeholder check
+# reds first. WHAT IT DOES NOT CHECK: that the harness acts on the value, which `tier2-review.test.sh` observes.
+_vc_tpl="$KITREL/tier2-review.template.js"; _vc_live="$KITREL/tier2-review.js"
+case "$skipped_live" in
+  *" $_vc_live "*) echo "protocol-parity: the verifier context arm over $_vc_live did NOT run — that pair was skipped above" ;;
+  *)
+    grep -qF "const VERIFIER_CONTEXT = '{{VERIFIER_CONTEXT}}'" "$_vc_tpl" \
+      || { echo "protocol-parity: $_vc_tpl does not take its verifier context from the VERIFIER_CONTEXT token, so roles.verifier-context reaches no review"; exit 1; }
+    grep -qF "const VERIFIER_CONTEXT = '$VERIFIER_CONTEXT'" "$_vc_live" \
+      || { echo "protocol-parity: $_vc_live does not carry the verifier context the policy reader answered, '$VERIFIER_CONTEXT'"; exit 1; } ;;
+esac
 
 # THE AGENT-TYPE SHAPE ARM (TOOL-aOrientedCast-4). A workflow script cannot import, so every script of
 # this kit that tests an agent type name carries its own copy of the shape, and the build and unit

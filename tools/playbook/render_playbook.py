@@ -4414,7 +4414,9 @@ def load_reference_reader(root: Path, spelled: str, at: str):
     path_s, _sep, fn = str(spelled).rpartition(':')
     if not path_s or not fn:
         raise Refusal(f"{at}: '{spelled}' is not `<path>:<function>`")
-    path = (root / path_s.replace('{prefix}', load_units_module().derive_kit_prefix() or '.')).resolve()
+    prefix = load_units_module().derive_kit_prefix()   # puts this engine's directory on the path
+    from tag_index import resolve_prefix_token
+    path = (root / resolve_prefix_token(path_s, prefix)).resolve()
     try:
         if path == Path(__file__).resolve():
             mod = sys.modules[__name__]
@@ -4434,6 +4436,8 @@ def render_reference_page(decl_rel: str, ref: dict, rows: dict, fps: dict, polic
     """One reference page: a section per row, its tag, its `summary`, its `usage` in a `text` fence under the
     docs leg's anchor; a member another page anchors is a link there. A row lacking a field refuses, but on the
     policy schema's page, which lists those by name under one counted heading."""
+    load_units_module()   # puts this engine's directory on the path
+    from tag_index import resolve_prefix_token
     page = ref['page']
     out = [f"<!-- gov:rendered from {decl_rel} {ref['registry']}; edit the registry, not this page -->"]
     out += [f"<!-- unit: {ref['unit']} -->"] if ref.get('unit') else []
@@ -4456,7 +4460,7 @@ def render_reference_page(decl_rel: str, ref: dict, rows: dict, fps: dict, polic
         if elsewhere:
             out += [f'Documented on [{elsewhere[0]}]({derive_page_link(elsewhere[0], page)}).', '']
             continue
-        usage = str(row['usage']).replace('{prefix}/', '<prefix>/')
+        usage = resolve_prefix_token(row['usage'], '<prefix>')
         # PLAY-dOrderedCharter-76 F6: a summary's `<`, `>` and `&` escaped, so `<prefix>` shows rather than reading as a tag
         summary = str(row['summary']).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
         out += [f'<!-- usage: {mid} {fp} -->', summary, '', '```text', usage, '```', '']
@@ -4747,4 +4751,4 @@ def run_charter_scope(engine_dir: Path, gov_root: Path, target: Path, charter_pa
 if __name__ == '__main__':
     raise SystemExit(main(sys.argv[1:]))
 
-KIT_PLAYBOOK_RENDER_VERSION = "1.69"  # gov:kit playbook-render@1.69
+KIT_PLAYBOOK_RENDER_VERSION = "1.74"  # gov:kit playbook-render@1.74

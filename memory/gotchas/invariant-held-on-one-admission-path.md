@@ -39,6 +39,10 @@ TOOL-dRenderedAnchor-2 named the one reader that gives the verdict in `help/role
 check-wiring's note at `adopt-roles.sh --check`, rather than adding a shell twin of the marker test.
 No gate here holds the two readers to one verdict.
 
+It bit in the recovery texts of an unattended run, 2026-12-23 (aCountedHours closing review of units 36 to 39, round 2,
+M3). Every finished pass owes its checks, and the order to start them rode on the builder's return. A pass brought back
+after a session died has no return, so `tools/unattended/VERBS.template.md` merged it and started no check.
+
 ## The remedy
 
 When an invariant is added, list every admission path, the claim, the docs key, nesting and any

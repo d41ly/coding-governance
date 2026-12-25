@@ -1,6 +1,6 @@
 # run-gates kit
 
-`gov:kit run-gates@1.80` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
+`gov:kit run-gates@1.83` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
 `run-gates.sh` and asserted EQUAL by `<prefix>/check-kit-versions.sh`. Presence of a marker is not
 agreement between a marker and a constant, and this repo has twice had a half-bumped pair pass a
 presence-only check.
@@ -34,7 +34,9 @@ moved exits 1, and its RED line ends `(the tree moved while the bar ran)`. A mov
 the `gate-full-green` stamp, and its run record says `verdict TREE MOVED`. Every caller that reads
 any non-zero exit as "not green" — the pre-push hook is one — reads exit 3 correctly without
 learning it. What to do about a moved tree, such as re-running once on a tree that has stopped
-moving, is the caller's decision and not the runner's.
+moving, is the caller's decision and not the runner's. From its start fingerprint on, the runner writes
+no bytecode into the tree, so a repository that does not ignore `__pycache__/` gets no exit 3 from it.
+A leg that writes bytecode, or any other file git does not ignore, still moves the tree.
 
 ## A leg killed by its own ceiling gets one serial retry
 
@@ -262,7 +264,7 @@ file that had one, byte-identically, under the markers `<prefix>/lib/resolve-pyt
 | `windows-only-legs.txt` | gov's declaration of the held legs that run natively, one `<leg> TAB <reason>` row each; withheld from the payload |
 | `regen.py` | the generated-output verb behind `--regen`, `--regen-check` and `--regen-list`: it reads the staged `[[generated]]` and `[[regenerate]]` rows of every tracked kit descriptor and regenerates them in stage order, or proves each fresh without writing; see "Generated outputs" below |
 | `pass_legs.py` | the pass-leg declaration: derives which legs a unit pass runs from recorded reds per evidenced second and writes `pass_leg` onto their manifest rows; see "The pass legs" below |
-| `pass-legs.sh` | the pass-leg runner: runs the declared pass legs over one pass's diff through `run-gates.sh`, writes a run record and prints an overrun or a held leg as a finding; see "The pass-leg runner" below |
+| `pass-legs.sh` | the pass-leg runner: runs the declared pass legs over one pass's diff through `run-gates.sh`, in this tree or with `--at` in a copy of a finished commit, writes a run record and prints an overrun or a held leg as a finding; see "The pass-leg runner" below |
 | `pass-leg-evidence.txt` | gov's recorded reds per leg, written by `pass_legs.py --write`; withheld from the payload |
 | `scope-cases.json` | gov's authored cases per `scope_of` child, what `pass_legs.py --scope-prove` plants and expects; withheld from the payload |
 | `scope-proof.txt` | gov's proven `scope_of` pairs, one row per pair with its digest, written by `pass_legs.py --scope-prove`; withheld from the payload |
@@ -941,7 +943,13 @@ python <prefix>/run-gates/measure_legs.py --selftest      # its arms, over fixtu
 **What each reading comes from.** Each leg's root starts suspended inside its own Windows Job
 Object, so the kernel counts every process the leg starts, with its CPU, peak commit and I/O,
 short-lived processes included. The process-monitor census is polled every `--census-every` seconds
-(default 5) for per-process rows, and the job's count minus the census rows is recorded as `unseen`.
+(default 5) for per-process rows. A leg's tree is the census walk from its root joined with the job's
+process list, so a process whose parents have exited after an `exec` still counts as the leg's and
+never as foreign gate work. The list is read just before and just after each scan and either read's
+ids count, so a process that ends or starts during the scan is the leg's too, and one an earlier scan
+put in the tree stays in it while its start time holds. When either read is refused, the run prints
+`measure-legs: JOB LIST UNREAD  <leg>  (<error>)` once for the leg and uses what the other read
+returned. The job's count minus the census rows is recorded as `unseen`.
 The runner's own `measure_spawn_cost` is sampled at each census tick. Host CPU and memory are read
 every second with calls that spawn nothing. The runner's foreign-census predicate counts gate work
 beside a leg, and the host turnstile's queue and slot beacons are read but never written.
@@ -1040,6 +1048,16 @@ row and one redacted `<i>.out` copy land per leg; the `verdict` is written last,
 the crash signal. `GATE_RUN_KEEP` run directories are kept, swept after the verdict and never before
 dispatch, so a crashed run's record survives the next few ordinary runs.
 
+A leg's start leaves `<i>.start`, or `<i>.retry.start` for a retry, one line of five TAB-separated
+fields: the process group its `timeout` leads or `-`, the start in whole epoch seconds, its bound in
+seconds or `0`, the session id or `-`, and the run cause. It is written before an unbounded leg starts
+and right after a bounded one does. With the process-monitor kit adopted, a bar's start hands these to
+`tether.py residue`, which ends a leftover they prove is this run's own, for at most 30 s. A refusal or a
+timeout there is one `run-gates: NOTE` line and moves no verdict. A timed-out leg's group is ended by
+signal when its ceiling fires, and each group that needed it is one `tree-killed` line of source
+`run-gates` in the health log. Where a member outlives that, the same call to `tether.py residue` is made
+again. The runner itself ends nothing by a Windows process id.
+
 A `<i>.leg` row, and a `<i>.retry.leg` row beside it for a leg retried alone, holds eight TAB-separated
 fields: `name · status · rc · seconds · started · ended · key · foreign`. `started` and `ended` are
 epoch nanoseconds. `foreign` is the run's census of foreign gate work over that attempt: the largest
@@ -1049,8 +1067,10 @@ the record's `census` file, one line each: epoch second, count or `unknown`, and
 `<pid>:<token>`, never its command line, which can carry a credential. The first sample is taken
 before the first leg dispatches, then one every 60 s, which `GATE_CENSUS_EVERY` overrides with a
 positive integer; the header records the period as `census_every`. Each sample's `ps -ef` is written
-to `census.ps` in the run's private work directory, bounded at 10 s where `timeout -k` runs, read by
-awk and truncated after it, so a `ps` that hangs or fails records `unknown` instead of holding the bar.
+to `census.ps` in the run's private work directory, bounded at 10 s by the shell itself on every host,
+read by awk and truncated after it, so a `ps` that hangs or fails records `unknown` instead of holding
+the bar. The shell that starts the `ps` holds that bound and does the kill, so a hung `ps` is gone when
+the bound has passed, however its caller is stopped: the sampler at the bar's exit, or the whole bar.
 A first sample reading `unknown` prints one `run-gates: NOTE` line on stderr.
 
 **What the census counts, and what it cannot see.** One `ps -ef` snapshot per sample: a row is gate
@@ -1517,8 +1537,9 @@ carrying `precommit`, in manifest order, prints `pre-commit: <name> not tripped`
 `pre-commit: <name> FAILED (rc <n>)`. A row
 with no `guard` runs at every commit. A row whose argv names a script absent from the tree prints the
 hook's announced skip and is not a failure. It exits 1 when any run failed; `--list` prints each row's
-name, argv and trigger and runs nothing. The pre-commit hook calls it once, after its memory hygiene
-block, which stays hand-named because its commit-time form is a grade, a check-9 render and a regrade
+name, argv and trigger and runs nothing. The pre-commit hook calls it under the index git handed it,
+before its memory hygiene block, and once more where it rendered a stale codebase map into the commit.
+That block stays hand-named because its commit-time form is a grade, a check-9 render and a regrade
 that no one argv states; the hygiene leg declares no `precommit`. WHAT IT DOES NOT CHECK: a trigger
 narrower than the bar's `guard` — the commit-time trigger IS the guard, so an unguarded leg costs its
 run at every commit.
@@ -1686,7 +1707,7 @@ What the gate does not check: a cost row is the worst reading on record on one n
 never re-measured can sit under its true cost. The sum is the legs run one after another, and a leg
 its guard skips counts in full.
 
-## The pass-leg runner — `pass-legs.sh --base <rev>`
+## The pass-leg runner — `pass-legs.sh --base <rev> [--at <rev>]`
 
 `bash <prefix>/run-gates/pass-legs.sh --base <rev>` runs the declared pass legs over one pass's
 diff (TOOL-aNimbleMend-5). It holds no leg command and no verdict logic: it filters the manifest to
@@ -1705,7 +1726,9 @@ empty and runs every leg.
 | `GATE_TURNSTILE=0` | the run starts beside a queued bar: one that waits out another worktree's bar cannot be held to a budget |
 
 The exit code is the runner's where it is red; a green or absent runner exits 1 when the shell scans
-below find or refuse. The runner's output is passed through and never captured.
+below find or refuse. A run that starts no leg in time exits 1, below. On INT, TERM or HUP the adapter
+ends the runner and its descendants by the bounded steps below and exits 130, 143 or 129. The runner's output is passed through
+and never captured.
 Before it starts anything the adapter asks the policy key `pass.fast-legs` once, under the policy
 kit's ask contract: `off`, a refused read and a value outside the pair each end the run with exit 0,
 no runner and no file, and where no policy kit resolves it runs under one NOTE line on stderr. When
@@ -1721,7 +1744,7 @@ that got as far as reading the manifest:
 | `base`, `head` | the resolved base and `HEAD` when the run started, full shas |
 | `started` | UTC, to the second |
 | `exit` | the runner's exit code, or `-` when no runner started |
-| `verdict` | the runner's own verdict, `EMPTY` when no row carries the field, `NO-VERDICT` when the runner wrote none |
+| `verdict` | the runner's own verdict, `EMPTY` when no row carries the field, `NO-VERDICT` when the runner wrote none, `NOT-STARTED` when no leg started in time |
 | `declared` | how many rows carried the field |
 | `wall_s`, `budget_s`, `limit_s` | whole seconds around the runner call, and the two declared figures |
 | `over` | `none`, `tolerance` or `limit` |
@@ -1744,6 +1767,16 @@ held it. `head` is what tells a record earned at another commit from one earned 
 Both figures are read from `pass_legs.py` at each run. The wall time is the shell's clock around
 the runner call, so it includes the runner's own start, which no cost row holds.
 
+**A third finding fails the run** (TOOL-aLeashedReaper-1). The runner runs in the background and the
+adapter looks once a second for the first `*.start` file of its run directory, "The run record" above.
+With none `PASS_START_LIMIT_SECONDS` after the runner's start, a constant of `pass_legs.py`, it prints
+`pass-legs: FINDING no leg started: <n>s passed and the runner waits on <name> (pid <pid>), so the run was ended`,
+naming the deepest process under the runner. It sends TERM to the runner and KILL to its descendants,
+gives the runner ten seconds, records the verdict `NOT-STARTED` and exits 1. A pid that is still there is
+named in a `pass-legs: NOTE` line. A runner that ends by itself with no leg started keeps its own code
+and verdict. A wedged process of another run is not ended here and can slow a run to this limit; the
+finding then says what it waited on.
+
 **What a pass-leg run costs the bar's records**, each because it runs through the bar runner:
 
 - A red run replaces `gate-last-failure.txt`, exactly as the next red bar would.
@@ -1760,23 +1793,67 @@ What it does not check: whether the declared list is the rule's own output or in
 which are `pass_legs.py --check` and `--budget`, and whether a skipped leg's guard is too narrow. It
 scrubs no runner knob beyond the two flags above.
 
+### A finished commit, checked in a copy — `--at <rev>`
+
+`pass-legs.sh --base <rev> --at <rev>` checks a commit in a tree of its own, so the next unit is built in
+this one meanwhile (TOOL-aCountedHours-37). The order of the two is fixed. After the policy switch it:
+
+1. resolves the commit, and exits 2 with nothing run where it names none, or where its tree holds no
+   `pass-legs.sh` at this kit's path;
+2. removes the copies of dead runs, each `<git common dir>/gate-pass.<pid>` whose owner line is this
+   shell's and whose process is gone;
+3. cuts its own copy there, a detached worktree, writes its owner line, and exits 2 where that fails or
+   where a copy it did not make already stands under its process id;
+4. starts the COPY'S `pass-legs.sh --base <base>` with `GATE_LEGS` unset, so the legs, the manifest and
+   the kits are the checked commit's, and passes its output through;
+5. brings the records back, removes the copy and exits with that run's code.
+
+**What comes back** to the caller's git dir, each by a temporary name and a rename: `gate-pass-legs.txt`
+whole, its `head` the checked commit; the run directory its `run_id` names; and this run's ledger rows by
+this rule. A run that wrote no record leaves the caller's as it was and says so.
+
+| The copy's row | Written over the caller's row for that leg |
+|---|---|
+| `fail` or `timeout` | when there is none, or it is at the checked commit, or not at a descendant of it |
+| `ok` or `retried` | only when it is red, at the checked commit or an ancestor of it |
+
+So a red closes when its fix is seen green in a later copy, and a green of one pass branch closes no red of
+another. `gate-last-failure.txt` and the `gate-full-green` stamp are the copy's and go with it.
+
+**The copy is removed** after a green, a red, and an INT, TERM or HUP: the run in it is its own process
+group, which gets TERM and ten seconds to empty. A KILL runs no trap, so step 2 of the next `--at` run
+removes that copy. One that git cannot remove is a `pass-legs: NOTE` line and moves no exit code.
+
+**The owner line** is the file `gate-owner` in the copy's git dir: the host, the system, the user and the
+mount at `/`, which tells one Windows shell install or container from another. A failed `kill -0` also
+means a live process this shell cannot see, so step 2 compares that line before it asks the process id. A
+copy with another line, or with none, stays and is named in a `pass-legs: NOTE` line.
+
+What `--at` does not check: a file the commit does not hold, since an ignored or untracked file of the
+caller's tree is absent from the copy; two checks that end at the same moment, where the later rename wins
+and one ledger row can be lost until the closing bar; a dead run whose process id another process took,
+whose copy stays until that one ends; whether the check in a copy kept for its owner line is over; two
+shells with one owner line that cannot see each other's processes, as two process namespaces with one host
+name, user and root mount, where the process id alone decides; and that a unit depending on the checked one waited.
+
 ### The shell scans — `pass_shell.py --base <rev>`
 
 After the runner, and whether or not a leg was declared, the adapter runs
 `pass_shell.py --base <base>` beside it once (TOOL-dEarlyRed-1). It runs the shell-role leg
-(`sh_hygiene.py --shell-role`) and the spawn-idiom leg (`sh_hygiene.py --spawn-idioms`) over only the
-shell files the diff from the base adds or changes: a `*.sh`, or a file whose basename holds no dot.
+(`sh_hygiene.py --shell-role`) and the spawn-idiom leg (`sh_hygiene.py --spawn-idioms`) over the bar's
+own files, and keeps the findings that name a shell file the diff from the base adds or changes: a
+`*.sh`, or a file whose basename holds no dot.
 Both stay bar legs with their names, guards and ceilings, and neither carries `pass_leg`.
 
 1. **The rows.** Each is found in the manifest by its argv, the word after `sh_hygiene.py`, never
    by its name, and read from the manifest beside the kit or the one `.governance/deploy.toml`
    declares, never from `GATE_LEGS`, which under this adapter is the filtered list.
-2. **The run.** The row's own argv, its first word this interpreter, with the touched paths
-   appended, under the row's `ceiling`. The row's `:!` exclusions still apply. The spawn scan adds
-   the tracked suites to its population only behind a product source, so a pass touching only a
-   `*.test.sh` runs that row once more over the bar's own population, a few seconds.
-3. **The filter.** A scan with pathspecs still compares against every ledger row, so each untouched
-   row would read `unmeasured row`. Only a finding that opens with a touched path is kept.
+2. **The run.** The row's own argv, its first word this interpreter, once, under the row's
+   `ceiling`. No path is added, so its counts are the bar's: a function a touched file takes from an
+   untouched library counts (TOOL-aLeashedReaper-2).
+3. **The filter.** A finding is kept when a touched path stands anywhere in it as a whole path, so
+   `a/b.sh` is not found in `x/a/b.sh`. The others are one line, which moves no exit:
+   `pass-legs: NOTE shell scan — <leg>: <n> finding(s) name no touched file, and the bar reds on them; the first: <finding>`.
 
 Each kept finding is one line in the scanner's own words and figures, then its remedy:
 
@@ -1797,11 +1874,11 @@ no raise and no deviation record`. Only growth and an undeclared site print the 
 
 | Module exit | Record `shell` | When |
 |---|---|---|
-| 0 | `clean` | every touched file is at its rows |
-| 1 | `red` | a finding on a touched file was kept |
-| 2 | `refused` | a scan ran past its ceiling, exited 2 for any reason but grading nothing, or outside 0 to 2; or the module's sibling import failed, or an exception escaped it, one `FINDING shell refused:` line naming it |
+| 0 | `clean` | no finding names a touched file |
+| 1 | `red` | a finding that names a touched file was kept |
+| 2 | `refused` | a scan ran past its ceiling or exited outside 0 and 1; or the module's sibling import failed, or an exception escaped it, one `FINDING shell refused:` line naming it |
 | 0 | `unarmed` | the manifest holds no row for a mode, one `NOTE shell scan unarmed` line each |
-| 0 | `none` | no shell file was touched, or the touched paths held no shell source, one `NOTE` line |
+| 0 | `none` | no shell file was touched, one `NOTE` line |
 
 The adapter calls the module with `--verdict-exit`, which spells the word as the code (10 to 14 in the
 order `clean`, `red`, `refused`, `unarmed`, `none`: 10 `clean`, 11 `red`, 12 `refused`, 13 `unarmed`,
@@ -1811,9 +1888,11 @@ a crashed scan never records `red` (TOOL-dEarlyRed-13). No module beside the kit
 beside the kit` and records `unarmed`. The adapter's exit is the runner's where it is red; otherwise
 1 where the record reads `red` or `refused`, else 0.
 
-What the scans do not check: growth in a shell file the pass did not touch, a deleted shell file
-whose row stays (the bar's `unmeasured row` finding catches it), a malformed ledger row, which names
-no file, a raised row's matching deviation record, and every other `sh_hygiene.py` mode.
+What the scans do not check: a finding that names no touched file reds nothing here, and the `NOTE`
+quotes only the first. That is growth another pass left, a deleted shell file's row, a malformed ledger
+row, and an untouched file whose count moved because it sources a library this pass changed. The bar
+reds on each. Nor do they check a raised row's matching deviation record or any other `sh_hygiene.py`
+mode.
 
 ## The gov-only harness
 

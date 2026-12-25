@@ -176,7 +176,7 @@ FX = "fx"
 FX_REASON = "unit TOOL-fx-1 is designed and unbuilt"
 FX_LINE = f"step — fx · step.build · item.build.unit · gov-builder · {FX_REASON} · writes product"
 FX_DECLARATION = {"tag": "item.build.unit", "actor": "role:gov-builder", "step": "step.build", "allowance": "product"}
-FX_ANNOUNCE = "breakpoints: attendance · announce · adds announce ask-live · ask-live: stand-in dFurnishedOrders\n"
+FX_ANNOUNCE = "breakpoints: attendance · announce · adds announce ask-live\n"
 FX_STEP_SHAPE = "- `step — <build> · <step> · <item> · <role> · <why> · writes <set>`\n"
 FX_DOC = ("# fixture charter\n\n<!-- microformats -->\n"
           "- `next — <item tag|none>[ · unit <unit> · actor <actor> · key <instance key>][ · <answer> · <reason>]`\n"
