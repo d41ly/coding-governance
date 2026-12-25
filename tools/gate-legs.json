@@ -1826,7 +1826,7 @@
     },
     "chunk": "declarations",
     "subject": "repo",
-    "ceiling": 120,
+    "ceiling": 342,
     "enforces": [
       "principle.p16"
     ],
@@ -2835,6 +2835,9 @@
     "guard": [
       ".githooks/",
       "{prefix}/memory-tree/check-memory-hygiene.sh",
+      "{prefix}/memory-tree/tree_lib.py",
+      "{prefix}/memory-tree/gen_build_index.py",
+      "{prefix}/codebase-map/test_codebase_map.py",
       "{prefix}/lib/"
     ],
     "chunk": "selftests",
@@ -3300,10 +3303,88 @@
       "{prefix}/codebase-map/map_extractors.py",
       "{prefix}/hooks/scratch-guard.js",
       "{prefix}/memory-recall/recall-opened.js",
+      "{prefix}/branch-reconcile/kit.toml",
+      "{prefix}/gate-lint/kit.toml",
+      "{prefix}/lexicon/kit.toml",
+      "{prefix}/loop/kit.toml",
+      "{prefix}/memory-recall/kit.toml",
+      "{prefix}/runlog/kit.toml",
+      "{prefix}/runtime/kit.toml",
+      "{prefix}/runtime/dispatch.js",
+      "{prefix}/runtime/harnesses/claude-code.toml",
+      "{prefix}/unattended/resume-tick.sh",
       "AGENTS.md",
       "WIRE-INTO-PROJECT.md",
       ".governance/deploy.toml",
-      ".githooks/pre-push"
+      ".githooks/pre-push",
+      ".githooks/pre-push.runlog.test.sh",
+      ".githooks/pre-commit",
+      ".githooks/pre-push.test.sh",
+      ".githooks/pre_push_bar_selftest.py",
+      "skills/session-kickoff/MANIFEST-TEMPLATE.md",
+      "skills/session-kickoff/RESUME.md",
+      "skills/session-kickoff/SKILL.md",
+      "skills/session-kickoff/manifest-check.sh",
+      "skills/session-kickoff/manifest-check.test.sh",
+      "skills/session-kickoff/orientation-card.fragment.json",
+      "skills/session-kickoff/orientation-replay.fragment.json",
+      "{prefix}/agent-cap-restatement-waivers.txt",
+      "{prefix}/branch-reconcile/",
+      "{prefix}/check-agent-cap-restatement.sh",
+      "{prefix}/check-agent-cap-restatement.test.sh",
+      "{prefix}/check-kit-versions.sh",
+      "{prefix}/check-microformats.sh",
+      "{prefix}/check-microformats.test.sh",
+      "{prefix}/check-testsuite-counts.sh",
+      "{prefix}/check-testsuite-counts.test.sh",
+      "{prefix}/check-wiring.fragment.json",
+      "{prefix}/check-wiring.sh",
+      "{prefix}/check-wiring.test.sh",
+      "{prefix}/codebase-map/",
+      "{prefix}/drift-audit/",
+      "{prefix}/lexicon/",
+      "{prefix}/loop/",
+      "{prefix}/memory-recall/",
+      "{prefix}/memory-tree/",
+      "{prefix}/playbook/",
+      "{prefix}/process-monitor/",
+      "{prefix}/push-main.sh",
+      "{prefix}/push-main.test.sh",
+      "{prefix}/run-gates/",
+      "{prefix}/runlog/",
+      "{prefix}/runtime/",
+      "{prefix}/unattended/",
+      "{prefix}/workflows/README.md",
+      "{prefix}/workflows/REVIEW-PROTOCOL.template.md",
+      "{prefix}/workflows/check-review-join.js",
+      "{prefix}/workflows/check-review-join.sh",
+      "{prefix}/workflows/check-review-join.test.sh",
+      "{prefix}/workflows/check-verifier-fanout.js",
+      "{prefix}/workflows/check-verifier-fanout.test.sh",
+      "{prefix}/workflows/check-workflow-syntax.js",
+      "{prefix}/workflows/drift-audit-code.template.js",
+      "{prefix}/workflows/drift-audit-state.template.js",
+      "{prefix}/workflows/instructions.toml",
+      "{prefix}/workflows/lenses.toml",
+      "{prefix}/workflows/messages.json",
+      "{prefix}/workflows/orient-counterfactual.js",
+      "{prefix}/workflows/orient.agent.md",
+      "{prefix}/workflows/render_lenses.py",
+      "{prefix}/workflows/replay_scorer.py",
+      "{prefix}/workflows/reuse-bench.js",
+      "{prefix}/workflows/review_dispose.py",
+      "{prefix}/workflows/review_pin.py",
+      "{prefix}/workflows/review_replay.py",
+      "{prefix}/workflows/script-views.js",
+      "{prefix}/workflows/spec-audit-optin.fragment.json",
+      "{prefix}/workflows/spec-audit-optin.js",
+      "{prefix}/workflows/spec-audit-optin.test.sh",
+      "{prefix}/workflows/tier2-review.template.js",
+      "{prefix}/workflows/tier2-review.test.sh",
+      "{prefix}/workflows/unattended-build.template.js",
+      "{prefix}/workflows/unattended-build.test.sh",
+      "{prefix}/workflows/unattended-unit.js",
+      "{prefix}/workflows/unit-harness-probe.js"
     ],
     "chunk": "selftests",
     "subject": "kit",
@@ -3326,11 +3407,17 @@
     "guard": [
       "skills/session-kickoff/",
       "{prefix}/lib/",
-      "{prefix}/runtime/session_binding.py"
+      "{prefix}/runtime/session_binding.py",
+      "{prefix}/codebase-map/map_diff.py",
+      "{prefix}/codebase-map/map_lib.py",
+      "{prefix}/codebase-map/extract_code.py",
+      "{prefix}/memory-tree/coverage_join.py",
+      "{prefix}/memory-tree/legacy_ledger.py",
+      "{prefix}/memory-tree/backlog.py"
     ],
     "chunk": "selftests",
     "subject": "kit",
-    "ceiling": 6480,
+    "ceiling": 9860,
     "stage": [
       "step.test"
     ]
@@ -4661,7 +4748,7 @@
     ],
     "chunk": "selftests",
     "subject": "kit",
-    "ceiling": 300,
+    "ceiling": 1310,
     "stage": [
       "step.test"
     ]
@@ -6635,6 +6722,43 @@
     "ceiling": 300,
     "enforces": [
       "practice.gate"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "answered-calls self-test",
+    "tag": "leg.gov.answered-calls-self-test",
+    "tests": [
+      "feature.roles"
+    ],
+    "purpose": "tests the hook judging a role's call its work order answers",
+    "argv": [
+      "bash",
+      "{prefix}/roles/answered-calls.test.sh"
+    ],
+    "guard": [
+      ".claude/roles.json",
+      "{prefix}/roles/answered-calls.js",
+      "{prefix}/roles/answered-calls.test.sh",
+      "{prefix}/roles/spawn-guard.js",
+      "{prefix}/roles/messages.json",
+      "{prefix}/roles/agents/",
+      "{prefix}/roles/handoff.py",
+      "{prefix}/roles/roles_lib.py",
+      "{prefix}/roles/role-schema.toml",
+      "{prefix}/roles/role-row-schema.toml",
+      "{prefix}/hooks/scratch-guard.js",
+      "{prefix}/hooks/render-message.js",
+      "{prefix}/policy/",
+      "{prefix}/lib/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 300,
+    "enforces": [
+      "principle.p29"
     ],
     "stage": [
       "step.test"

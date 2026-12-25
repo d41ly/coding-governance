@@ -56,7 +56,8 @@ esac
 # RAISED 58 -> 62 with AC9b's four arms: the delta cache keyed by the declared inputs (review F10).
 # RAISED 62 -> 64 with F11's two checkout-landed assertions.
 # RAISED 64 -> 69 with F12's five red-fix block assertions (TOOL-dEarlyVerdict-1).
-FLOOR_ASSERTIONS=69
+# RAISED 69 -> 71 with F12's two driver-refusal assertions (TOOL-dFurnishedOrders-63).
+FLOOR_ASSERTIONS=71
 
 TMP=$(mktemp -d) || exit 2
 trap 'rm -rf "$TMP"' EXIT
@@ -619,6 +620,22 @@ if [ -f "$HOOK" ]; then
   trm=$( cd "$F12" && bash -x .ghooks/commit-msg "$TMP/f12-m1" 2>&1 )
   rm -f "$f12_git/MERGE_HEAD"
   ! has "$trm" "--red-fix-message" || bad "TOOL-dEarlyVerdict-1 AC9: a merge's message was graded"; ok
+  # A REFUSAL BY THE DRIVER'S CHECK, the hook's first refusing exit, reaches the refusal journal
+  # (TOOL-dFurnishedOrders-63). Both kits are stand-ins: the driver only exits 1, and `breaker.py` writes its
+  # arguments beside itself. Against the hook with `load_python` defined below that check, the last
+  # assertion reads RED. NOT CHECKED: the real driver, or the journal line the real breaker writes.
+  un=unattended; rk=runtime
+  mkdir -p "$F12/$TOOL_ROOT/$un" "$F12/$TOOL_ROOT/$rk" "$F12/memory/builds/aRun"
+  : > "$F12/.unattended.conf"
+  printf 'echo "the stand-in driver refuses"\nexit 1\n' > "$F12/$TOOL_ROOT/$un/unattended.sh"
+  printf 'import sys\nopen(sys.argv[0] + ".args", "a").write(" ".join(sys.argv[1:]))\n' > "$F12/$TOOL_ROOT/$rk/breaker.py"
+  printf 'run-branch: refs/heads/main\n' > "$F12/memory/builds/aRun/RUN.md"
+  git -C "$F12" add memory/builds/aRun/RUN.md; was=$(git -C "$F12" rev-parse HEAD)
+  dout=$( cd "$F12" && CLAUDE_CODE_SESSION_ID=arms git commit -F "$TMP/f12-m0" 2>&1 ); drc=$?
+  { [ "$drc" != 0 ] && has "$dout" "the stand-in driver refuses" && [ "$(git -C "$F12" rev-parse HEAD)" = "$was" ]; } \
+    || bad "TOOL-dFurnishedOrders-63 AC1: the hook did not refuse a commit the driver refuses (rc $drc): $dout"; ok
+  grep -qsF -- "--pack git:commit-msg --rule check-commit" "$F12/$TOOL_ROOT/$rk/breaker.py.args" \
+    || bad "TOOL-dFurnishedOrders-63 AC1: the driver's refusal did not reach the refusal journal: $dout"; ok
 fi
 
 # ==================================================== the REAL tree: this repo's own declarations

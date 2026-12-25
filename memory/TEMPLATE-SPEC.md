@@ -1,4 +1,4 @@
-<!-- gov:kit memory-tree@2.208 -->
+<!-- gov:kit memory-tree@2.210 -->
 [memory/TEMPLATE-SPEC.md · Level 3 · The spec format, read before writing a spec or adding a write path; yields to levels 0 to 2]
 # TEMPLATE-SPEC — the canonical spec / design-pass format (memory-tree kit)
 
@@ -104,9 +104,10 @@ an absent region cannot be told from a spec nobody has recorded against.
   can cite them stably — and JOIN them: each scope item names the criterion that observes it, or says
   `NOT OBSERVED` and why. See the §2 body below; machine-checked from `SCOPE_JOIN_CUTOFF`.
 - No narration, no restating the heading as its first sentence, no marketing adjectives.
-- Verify every claim about existing code against source at writing time, and cite where you read
-  it: `path#symbol` for a definition, else the blob-pinned line `<path>@<oid>:<n>`. A bare line
-  number drifts as the file is edited, and neither form does. Mark the rest `UNVERIFIED`.
+- A claim about existing code counts as verified when this unit's author read that code at writing
+  time, or was handed it with its key. Cite it as `path#symbol` for a definition, as the blob-pinned
+  line `<path>@<oid>:<n>`, or by that key, and mark the rest `UNVERIFIED`. A bare line number drifts
+  as the file is edited, and none of those forms does.
 - A measured number a spec pins says whether it is PINNED or DERIVED. The rule above verifies at
   WRITING time, so a number true when written goes stale in place and nothing re-checks it: a pinned
   one names when it was measured, a derived one names what re-derives it. This binds every section,
@@ -154,7 +155,10 @@ an absent region cannot be told from a spec nobody has recorded against.
 - **Recurring §4 sub-heads** — use these names, don't invent synonyms: `### Data model` ·
   `### Inventory` (name every identifier the unit will MINT, and where this repo declares naming
   cells, name each one beside the cell that grades it) · `### Migration` · `### Rollout` ·
-  `### Files touched (estimate)` · `### Alternatives rejected`.
+  `### Files touched (estimate)` · `### Bug classes` · `### Alternatives rejected`. `### Bug classes` holds one
+  bullet per class, `` - `<name>` — <why this unit can hit it> ``, `<name>` the `name` key of a `kind: class`
+  record chosen from `memory/gotchas/INDEX.md`; the builder's work order carries exactly those, and a name
+  with no such record refuses its render. A unit that names none leaves the sub-head out.
 - **A watched path brings its manifest.** Where the project keeps a kickoff manifest, a unit that
   edits a path the manifest's `watch:` line names lists the manifest under
   `### Files touched (estimate)` as well, with its `last-audit` re-stamp named beside it. The
@@ -311,7 +315,7 @@ predicate necessarily contains the words that satisfy it.
   retired lookup's name counts only on a spec dated before the commit that deleted it.
 - **The recall terms you used**, on a line naming them (`Recall terms used: ...`, or the `--terms`
   invocation). Composing 8-14 terms in this corpus's own jargon is the expensive half of the probe,
-  and BUILD-METHOD M7's regrounding step 5 re-runs the query FROM that line — a §10 without it makes
+  and step 5 of `doc.build-method#m7-regrounding` re-runs the query FROM that line — a §10 without it makes
   that step resolve to nothing.
 
 **RECORD THE PROBE RESULT BEFORE THE TERMS.** That order is the rule, not a style note: the probe

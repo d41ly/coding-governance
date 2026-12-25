@@ -27,8 +27,10 @@
  * (TOOL-dBoundRoles-6 S3); broken refuses both tools; no `agent`-true role refuses every `Agent` call, and
  * an empty `harnesses` list every `Workflow` call, as UNARMED. An `Agent` call is admitted only when
  * its `subagent_type` is an `agent`-true role and its `prompt` is, line endings folded and its ends
- * trimmed, exactly one `gov:handoff` marker line naming that role, blank lines, and the `## Task`
- * section of the file the marker's `path` names under `builds/<build>/prompts/`, that file holding the
+ * trimmed, exactly one `gov:handoff` marker line naming that role, then either blank lines and the `## Task`
+ * section of the file the marker's `path` names under `builds/<build>/prompts/`, or, with no `## Task` line, the
+ * one pointer line `handoff.py render --part pointer` prints, naming that file and the line its section starts at
+ * (TOOL-aCountedHours-25, `renderPointerLine`), every check below reading the file either way; that file holding the
  * same single marker and a section whose SHA-256 prefix is the marker's `task-sha` and whose walk ends
  * outside every fence (TOOL-dBoundRoles-38 S5: a marker or fact line inside a fence is handed content,
  * counted and re-cut by no step, every line read through the hooks kit's `readUnfencedLines`), no typed
@@ -62,13 +64,14 @@
  * step above admits it, is admitted only when its task carries exactly one `### framing:job` block and exactly
  * one `Framed by: <path> task-sha=<12hex>` line inside it, outside every fence, the path a file under
  * `builds/<build>/prompts/` holding exactly one marker, of role `gov-prompt-writer` and that task-sha
- * (TOOL-dBoundRoles-4 S4, `checkFraming`); the refusal names the three-call route: render the prompt writer with
- * `--for`, spawn it, render the destination with `--framed-by`.
+ * (TOOL-dBoundRoles-4 S4, `checkFraming`); the refusal names the route: render the prompt writer with
+ * `--for`, spawn it, spawn the destination with the lines it returns, `--framed-by` the fallback.
  * CEILING, said rather than implied: it stops forgetting, not evasion. A hook-less or `--bare` run,
  * the agents a running harness spawns through its own `agent()`, a nested harness call the text scan cannot
  * see (NESTED CEILING below), a session-to-session message, a self-consistent hand-written prompt file whose
  * marker copies the index's `role-sha`, and an index edited by shell, which the write gate's step 5a refuses
- * only to a tool write, all pass it.
+ * only to a tool write, all pass it. So does a prompt file edited between a pointer prompt's admission and the
+ * agent's read of it, and nothing checks that the agent read it.
  *
  * RULE 8 (TOOL-aGuardedEffort-1) — the level a call runs at is the one the effort policy gives its
  * model. Armed by the index's `effort` key, which the roles kit's renderer writes with every level
@@ -219,28 +222,18 @@ function resolveCheckoutRoot(start) {
 // written; the renderer is named by its bare file name in every message.
 const HANDOFF_MARK = 'gov:handoff'
 
-// The `## Task` section: from the first line that is exactly `## Task` to the end of the text, CRLF
-// folded to LF, or null. The renderer's span (`handoff.py`'s `check` hashes the same bytes). Walked
-// by line, not by a multiline `$`, which in JS also matches before a lone CR and in Python does not.
-function extractTaskSection(text) {
-  const t = String(text).replace(/\r\n/g, '\n')
-  let at = 0
-  for (const line of t.split('\n')) {
-    if (line === '## Task') return t.slice(at)
-    at += line.length + 1
-  }
-  return null
-}
-
-// The first twelve lowercase hex digits of the SHA-256 of a section's UTF-8 bytes.
-function buildTaskDigest(section) {
-  return require('crypto').createHash('sha256').update(String(section), 'utf8').digest('hex').slice(0, 12)
+// The second line of a pointer prompt (TOOL-aCountedHours-25), for the marker's `path` and the line of the file its
+// `## Task` starts at. `handoff.py`'s `render_pointer_prompt` prints the same line; a drift refuses the spawn.
+function renderPointerLine(rel, line) {
+  return `Your task is in ${rel}, from line ${line}, its "## Task" line, to the end of the file. Read all of it, in as many reads as it takes, before you act.`
 }
 
 // TOOL-dBoundRoles-13 S4 - a handed fact's line, the roles kit's `FACT_RE` spelled again with the same
 // named groups, since a kit imports no sibling kit: the key `derive_fact_key` cut and the class
-// `derive_fact_class` gave it, written atop each `reads` block of the `## Task` section.
-const FACT_RE = /^<!-- gov:fact key=(?<key>\S+) class=(?<class>witnessed|decided|claimed) -->$/
+// `derive_fact_class` gave it, written atop each `reads` block of the `## Task` section. The optional `stale=`
+// names the moved source of a claimed record (TOOL-dFurnishedOrders-1 S6), or reads `unchecked` where nothing
+// checked it (TOOL-dFurnishedOrders-29 S23); the re-cut compares the key alone.
+const FACT_RE = /^<!-- gov:fact key=(?<key>\S+) class=(?<class>witnessed|decided|claimed)(?: stale=(?<stale>.+@(?:[0-9a-f]{12}|absent)|unchecked))? -->$/
 const FACT_SOURCE_RE = /^(?<form>blob|record):(?<ref>.+)@(?<sha>[0-9a-f]{12})(?::[0-9]+-[0-9]+)?$/
 // TOOL-dBoundRoles-46 S1 - the typed inputs: `handoff.py`'s `INPUT_NAMES` less its `PATH_INPUTS`, which this
 // set equals, spelled again since a kit imports no sibling kit. A typed value is authored text, not handed
@@ -364,6 +357,9 @@ function deriveBlobId(buf) {
 // repo-relative path from the checkout root; a `cmd:` key is covered by the task-sha and not re-run.
 // null when every key holds, else the refusal naming the key, both blobs and the re-render. Only the lines
 // `readUnfencedLines` yields are read, so a fact line quoted inside handed content is content (TOOL-dBoundRoles-38 S4).
+// A fact whose `stale=` names its own source, which only a carried repair's does (TOOL-dFurnishedOrders-14 S6), moved
+// before the render and says so: it is held to the blob that mark names, `absent` where no source reads, so an open
+// repair does not refuse every spawn and a source that moved again after the render still does.
 function checkFactKeys(section, root) {
   const fs = require('fs')
   const { renderMessage } = loadMessages()
@@ -384,7 +380,9 @@ function checkFactKeys(section, root) {
     } else {
       try { now = deriveBlobId(fs.readFileSync(path.join(root, ...g.ref.split('/')))) } catch { now = renderMessage('hooks.spawn-guard.role-handoff.fact-no-file', {}, __dirname) }
     }
-    if (now !== g.sha) return renderMessage('hooks.spawn-guard.role-handoff.fact-cut', { key: f.groups.key, sha: g.sha, now }, __dirname)
+    const mark = /^(.+)@([^@]+)$/.exec(f.groups.stale || '')
+    const sha = mark && mark[1] === g.ref ? mark[2] : g.sha
+    if ((/^[0-9a-f]{12}$/.test(now) ? now : 'absent') !== sha) return renderMessage('hooks.spawn-guard.role-handoff.fact-cut', { key: f.groups.key, sha, now }, __dirname)
   }
   return null
 }
@@ -465,6 +463,7 @@ function renderAuthorNote(root) {
 function checkHandoffSpawn(data, index, root) {
   const fs = require('fs')
   const { renderRefusal } = loadMessages()
+  const { extractTaskSection, buildTaskDigest } = loadScratchGuard()
   // TOOL-dBoundRoles-10 S3 - prompts.author, read once per Agent call here, at the rule's start; every rule-6
   // refusal of the call carries the line this read composed as its `author` slot.
   renderAuthorNote(root)
@@ -509,20 +508,30 @@ function checkHandoffSpawn(data, index, root) {
     return renderRefusal('hooks.spawn-guard.role-handoff.file-marker', { path: m.path, count: fileMarks.length, ...deriveSlots() }, __dirname)
   }
   if (section === null) return renderRefusal('hooks.spawn-guard.role-handoff.no-task', { path: m.path, ...deriveSlots() }, __dirname)
-  // F4 (a): the whole prompt is the marker, blank lines and the section — line endings folded, the two
-  // ends trimmed, and each line's trailing whitespace aside. Anything else is a freeform prompt.
+  // F4 (a): the whole prompt is the marker, blank lines and the section, or, holding no `## Task` line, the
+  // marker and the pointer line (TOOL-aCountedHours-25) — line endings folded, the two ends trimmed, and each
+  // line's trailing whitespace aside. Anything else is a freeform prompt.
   const got = ti.prompt.replace(/\r\n/g, '\n').trim().split('\n').map((l) => l.trimEnd())
   const want = section.replace(/\s+$/, '').split('\n').map((l) => l.trimEnd())
   let k = 1
   while (k < got.length && got[k] === '') k++
   if (got[0] !== m.line) return renderRefusal('hooks.spawn-guard.role-handoff.first-line', { read: JSON.stringify(got[0].slice(0, 120)), ...deriveSlots() }, __dirname)
-  for (let j = 0; j <= want.length; j++) {
-    const g = got[k + j]
-    if (j === want.length ? g === undefined : g === want[j]) continue
-    return renderRefusal('hooks.spawn-guard.role-handoff.prompt-line', {
-      line: k + j + 1, path: m.path, prompt: JSON.stringify(g === undefined ? '(end)' : g.slice(0, 120)),
-      file: JSON.stringify(j === want.length ? '(end)' : want[j].slice(0, 120)), ...deriveSlots(),
-    }, __dirname)
+  if (sent === null) {
+    const pointer = renderPointerLine(m.path, lead + 1)
+    if (got.length !== 2 || got[1] !== pointer) {
+      return renderRefusal('hooks.spawn-guard.role-handoff.pointer-line', {
+        count: got.length, read: JSON.stringify(got.length < 2 ? '(end)' : got[1].slice(0, 120)), want: pointer, ...deriveSlots(),
+      }, __dirname)
+    }
+  } else {
+    for (let j = 0; j <= want.length; j++) {
+      const g = got[k + j]
+      if (j === want.length ? g === undefined : g === want[j]) continue
+      return renderRefusal('hooks.spawn-guard.role-handoff.prompt-line', {
+        line: k + j + 1, path: m.path, prompt: JSON.stringify(g === undefined ? '(end)' : g.slice(0, 120)),
+        file: JSON.stringify(j === want.length ? '(end)' : want[j].slice(0, 120)), ...deriveSlots(),
+      }, __dirname)
+    }
   }
   const digest = buildTaskDigest(section)
   if (digest !== m.taskSha) return renderRefusal('hooks.spawn-guard.role-handoff.task-sha', { path: m.path, digest, sha: m.taskSha, ...deriveSlots() }, __dirname)
@@ -583,7 +592,7 @@ function checkPromptPath(p, build) {
 // the next `### ` or `## ` heading), spelled `Framed by: <path> task-sha=<12hex>`, its path a file under
 // `builds/<the marker's build>/prompts/` (`checkPromptPath`) holding exactly one marker, read by
 // `extractHandoffMarker`, whose role is the prompt writer and whose task-sha is the line's. null to admit, else
-// the refusal naming the key, its value and the three-call route. The task-sha binds the framing's bytes to the
+// the refusal naming the key, its value and the prompt writer's route. The task-sha binds the framing's bytes to the
 // prompt writer's work order; WHAT IT DOES NOT CHECK: that the framing is that agent's return, which the
 // renderer read, nor that the named work order was spawned at all.
 const PROMPT_WRITER = 'gov-prompt-writer'
@@ -595,8 +604,8 @@ function checkFraming(type, m, section, root) {
   if (author !== 'prompt-writer' || type === PROMPT_WRITER) return null
   const route = renderMessage('hooks.spawn-guard.role-handoff.framing-route', {
     type,
-    writer: `handoff.py render --role ${PROMPT_WRITER} --for ${type} --build ${m.build}${m.unit === '-' ? '' : ` --unit ${m.unit}`} --input question=<your details> ...`,
-    task: `handoff.py render --role ${type} ... --framed-by <the prompt writer's agent id>`,
+    writer: `handoff.py render --role ${PROMPT_WRITER} --for ${type} --build ${m.build}${m.unit === '-' ? '' : ` --unit ${m.unit}`} --input question=<your details> ... --part pointer`,
+    task: `handoff.py render --role ${type} ... --framed-by <the prompt writer's agent id> --part pointer`,
   }, __dirname)
   const lines = []
   for (const [n, raw] of loadScratchGuard().readUnfencedLines(section)) if (raw !== null) lines.push([n, raw.replace(/\r/g, '')])
@@ -1108,8 +1117,10 @@ function main() {
 }
 // TOOL-dBoundRoles-25 S4 - THE PACK'S EXPORTS, each read by the roles kit alone: rule 8's resolver and check, for
 // that kit's adopter suite (arm 20) and a probe of the rule alone, and rule 6's typed inputs and prompts.author
-// reader, for this kit's suite. `main()` runs only when this file is the entry point, so requiring it judges nothing.
-module.exports = { resolveModelProfile, checkEffortLevel, TYPED_INPUTS, resolvePromptsAuthor, checkHarnessLanded, readHarnessBlobs }
+// reader, for this kit's suite. TOOL-dFurnishedOrders-14 S5: the blob derivation, the fact grammar and the hooks kit's
+// loader, for `answered-calls.js` beside this file, and the re-cut, for the adopter suite's arm over a carried repair.
+// `main()` runs only when this file is the entry point, so requiring it judges nothing.
+module.exports = { resolveModelProfile, checkEffortLevel, TYPED_INPUTS, resolvePromptsAuthor, checkHarnessLanded, readHarnessBlobs, deriveBlobId, FACT_RE, loadScratchGuard, checkFactKeys }
 if (require.main === module) main()
 
 // TOOL-dGroundRules-61 S1 — the settings layers rule 7 reads, highest precedence first: the local file

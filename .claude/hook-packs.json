@@ -150,6 +150,11 @@
             "remedy-call": "none"
           },
           {
+            "rule": "frame-caller",
+            "remedy": "render the prompt writer with --for, spawn it, and spawn the role with the lines it returns",
+            "actor": "driver"
+          },
+          {
             "rule": "driver-read",
             "remedy": "dispatch a scout, the gov-researcher role, through a rendered handoff, and read what it returns",
             "actor": "driver"
@@ -178,6 +183,25 @@
           }
         ],
         "fragment": "tools/hooks/scratch-guard.fragment.json"
+      },
+      {
+        "name": "answered-calls",
+        "matcher": "Read|Grep|Bash",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/roles/answered-calls.js\"",
+        "owner": "roles",
+        "class": "refuse",
+        "failure": "open",
+        "budget-ms": 15000,
+        "key": "roles.answered-calls",
+        "refusal": [
+          {
+            "rule": "answered-call",
+            "remedy": "use the handed text or value the refusal names, or read lines the work order does not hold",
+            "actor": "self",
+            "remedy-call": "none"
+          }
+        ],
+        "fragment": "tools/roles/answered-calls.fragment.json"
       },
       {
         "name": "spawn-guard",

@@ -1537,13 +1537,14 @@ def write_position_plant(top, case, root, policy=None):
     return repo, definition, handover
 
 
-def run_driver(repo, *argv):
-    """`(output, exit)` of the unattended driver for `argv` in `repo`, with no hand-over inherited."""
+def run_driver(repo, *argv, env=None):
+    """`(output, exit)` of the unattended driver for `argv` in `repo`, with no hand-over inherited and `env`, where
+    given, set over this process's environment."""
     driver = resolve_kit_dir("unattended", "unattended.sh", KIT) / "unattended.sh"
     bash = resolve_bash(driver)
     if bash is None:
         raise LookupError("no bash can run %s" % driver.as_posix())
-    env = {k: v for k, v in os.environ.items() if k not in (HANDOVER, "GOV_DEFAULT_BRANCH")}
+    env = {**{k: v for k, v in os.environ.items() if k not in (HANDOVER, "GOV_DEFAULT_BRANCH")}, **(env or {})}
     p = subprocess.run([bash, str(driver), *argv], cwd=str(repo), capture_output=True, text=True, encoding="utf-8",
                        errors="replace", env=env, timeout=900)
     return p.stdout + p.stderr, p.returncode
@@ -1922,17 +1923,31 @@ def run_parked_plant(case, repo, definition, handover):
     return misses
 
 
+def write_away_transcript(config):
+    """A session transcript under the Claude config directory `config` whose newest turn is a keepalive fire, so the
+    `owner-question` door reads its owner away (TOOL-dFurnishedOrders-16); the two variables naming it."""
+    sid = "00000000-0000-4000-8000-000000000016"
+    rows = [{"type": "assistant", "uuid": "a1", "timestamp": "2026-01-01T00:00:00.000Z", "message": {
+                "id": "m1", "role": "assistant", "content": [{"type": "tool_use", "id": "t1", "name": "CronCreate",
+                                                             "input": {"cron": "*/5 * * * *", "prompt": "wake"}}]}},
+            {"type": "user", "uuid": "u1", "timestamp": "2026-01-01T00:05:00.000Z",
+             "message": {"role": "user", "content": "wake"}}]
+    write_fixture_files(config, {"projects/away/%s.jsonl" % sid: "".join(json.dumps(r) + "\n" for r in rows)})
+    return {"CLAUDE_CONFIG_DIR": str(config), "CLAUDE_CODE_SESSION_ID": sid}
+
+
 def run_park_plant(case, repo, definition, handover):
     """The misses of the two plants that run the driver's `--park` (TOOL-dSettledFork-1 AC5 AC6 AC7): each call
     printed, a written row read back from the run-state file with its timestamp cut, and a refused call held to
     a non-zero exit, the one malformed-row message and the file's bytes unchanged."""
     run_path = repo / ("memory/builds/%s/RUN.md" % FX_SLUG)
     row, misses = "decision · item which-way · reason because", []
+    away = write_away_transcript(repo.parent / "claude")
 
     def check_park(label, argv, written=None, says=""):
         """One `--park` call: `written` the rows it owes after their timestamp, None where it is refused."""
         before = run_path.read_bytes()
-        out, rc = run_driver(repo, "--park", FX_SLUG, "--item", "which-way", *argv)
+        out, rc = run_driver(repo, "--park", FX_SLUG, "--item", "which-way", *argv, env=away)
         rows = [[ln.split(" ", 1)[1] for ln in b.decode("utf-8").splitlines() if " decision · item " in ln]
                 for b in (before, run_path.read_bytes())]
         rows = rows[1][len(rows[0]):]

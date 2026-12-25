@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """tether.py — end what an ended owner left behind, through handles that cannot name another process.
 
-gov:kit process-monitor@0.30
+gov:kit process-monitor@0.32
 
 Contract: memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-3.md
 
@@ -10,12 +10,21 @@ Contract: memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-
     python <this kit>/tether.py sweep [--dry-run] [--session <id>]
     python <this kit>/tether.py watch (--session <id> | --launcher <kind>-<pid>-<start>)
     python <this kit>/tether.py status [--check-conf]
+    python <this kit>/tether.py residue [--cause <cause>]   # a bar's own leftover, asked at a bar's start
 
 Every verb takes `--root <dir>`, by default `PROCMON_ROOT` and then the current directory. EXIT 0 or 1.
 
 THE REGISTRY is `<git-common-dir>/procmon/`: one record per registered session and launcher, one
-heartbeat per watcher, and `sweeps.log`. This module is its one writer, `owner.py#read_registry` its one
-reader of records. No command line and no environment value is written, logged or printed.
+heartbeat per watcher, `sweeps.log`, `scan.json` and the empty `scan.lock`. This module is its one writer,
+`owner.py#read_registry` its one reader of records. `scan.json` holds, for each Git Bash process of the
+machine, its ids, its hangup mask, the size of its environment, the values of the three owner names
+(`owner.py#OWNER_NAMES`) and the paths its output goes to. No other environment value and no command line
+is written, logged or printed.
+
+THE WATCHERS OF ONE REPOSITORY SHARE ONE GIT BASH SCAN PER TICK (TOOL-aLeashedReaper-3), since that walk is
+the cost of a tick. On Windows one watcher takes it under `scan.lock` and leaves it in `scan.json`; each
+other one judges over it for itself, once and only while it is fresh, or else scans for itself. The read
+right before an end is always the watcher's own, and so is its last tick.
 
 WHOSE PROCESS IT IS, AND WHETHER IT IS LEFT OVER, IS `owner.py`'s ANSWER and never decided here. What is
 decided here is whose leftovers this caller may act on (`check_authority`), that two reads a grace apart
@@ -28,15 +37,36 @@ A FAILED READ IS BLIND: nothing is ended, the figures are null and not zero, and
 
 Every module is imported when this one starts, so a running watcher survives the loss of its worktree.
 
+`residue` JUDGES ANOTHER WAY (TOOL-aLeashedReaper-1), since a wedged process gives up no environment. It ends
+a Git Bash process only when all four hold: no live parent; it runs a script of this repository; it is past
+its leg's limit, with the `timeout` that led the leg gone too; and the start records the bars write prove that
+this same run started it. It names each candidate it leaves, and it does not reach:
+- a wedge of another run, which still stands and can still slow this bar;
+- a process that a killed bar's leg started after that bar's last write;
+- a leftover started through `bash -c`, and one that left the leg's group;
+- a run whose session id is not the earlier bar's, unless both have the same `run:<slug>` cause;
+- a script that was deleted, but from a scratch copy `<git-common-dir>/<name>.<digits>/`, which counts;
+- a Windows `python` or `node` that Git Bash started, while the `bash.exe` it was forked from stands: msys lists
+  no such process, and it is a live Windows parent.
+
 LIMITS.
 - A process one harness walk of Windows parents can reach is not this kit's to keep alive: the watcher's
   own parent has ended, and whether a harness job ends a watcher that could not leave it is UNVERIFIED.
 - No POSIX end was exercised where this was written. Without `os.pidfd_open` the start time is read
-  again immediately before the signal and the end is reported `unpinned`.
+  again immediately before the signal and the end is reported `unpinned`. No scan is shared there, since
+  that read walks no shell.
+- A hang of the machine's file locks. The lock call is a try that returns at once, and nothing bounds it if
+  it does not.
+- A step of the wall clock. A step back makes shared scans and earlier reads count for less, so an end can
+  come later. A step forward can bring two scans closer than a grace; the watcher's own clock and its own
+  read before an end still hold.
+- An end inside `PROCMON_OWNER_BOUND_S`. The bound is the target. A shared scan up to two ticks old, or a wait
+  for a slow scanner, can make an end later than it, and `read_owner_conf` leaves no room for either.
 """
 import argparse
 import ctypes
 import datetime
+import glob
 import json
 import os
 import re
@@ -60,6 +90,9 @@ FALLBACK = {"mode": None, "bound": 120, "tick": 20, "grace": 40, "keep": ()}
 # Two bursts of the size this kit was built over. PINNED as a choice.
 SWEEP_LOG_CAP_LINES = 2000
 RENAME_BOUND_S = 1.0
+# How old a shared scan may be, and how long the watcher that scans is waited for. PINNED as choices.
+SCAN_AGE_TICKS = 2
+SCAN_WAIT_TICKS = 1.5
 NO_FIGURES = {"found": None, "ended": None, "kept": None, "unsure": None, "unsure_names": []}
 # Rule 2 of owner.py: the harness, an owner process and the caller's own chain are nobody's leftovers.
 PROTECTED_REASON = re.compile(r"(?:8 its native child [0-9]+: )?(?:step 3 under leftover [0-9]+, )?2 ")
@@ -67,6 +100,10 @@ PROTECTED_REASON = re.compile(r"(?:8 its native child [0-9]+: )?(?:step 3 under 
 
 class TetherRefused(RuntimeError):
     """The call may not proceed. Nothing was written and nothing was ended."""
+
+
+class OwnerUndeclared(TetherRefused):
+    """The conf assigns no PROCMON_OWNER_ key, by the adopter's own test: it predates the owner cleanup."""
 
 
 # ------------------------------------------------------------------ the conf
@@ -79,6 +116,8 @@ def read_owner_conf(root):
             text = fh.read()
     except OSError as exc:
         raise TetherRefused("no .process-monitor.conf could be read at %s (%s)" % (root, exc.strerror))
+    if not re.search(r"(?m)^\s*PROCMON_OWNER_[A-Z_]*=", text):
+        raise OwnerUndeclared("PROCMON_OWNER_MODE is not declared, and it has no default")
     try:
         got = {key: scope.read_conf_value(text, "PROCMON_" + key)
                for key in ("OWNER_MODE", "OWNER_BOUND_S", "OWNER_TICK_S", "OWNER_GRACE_S", "KEEP")}
@@ -263,12 +302,18 @@ def check_authority(who, authority, rows, registry):
     return check_gone(rows, who)
 
 
+def check_aged(first, now, grace):
+    """Are two reads a grace apart, by the watcher's own clock and by the times of their scans?"""
+    return all(b - a >= grace for a, b in zip(first, now))
+
+
 def derive_targets(verdicts, rows, registry, authority, seen, now, grace):
     """`(targets, seen)`: winpid to `(start, owner)` for each leftover two reads a grace apart agree on.
 
     `rows` is the table keyed on winpid. `registry["blind"]` holds every blind line of the read. `seen`
     maps `(winpid, start)` to the owner and the time of the first read; an `UNSURE` row nobody owns is
-    in it for the counts, under the owner None, and is never a target.
+    in it for the counts, under the owner None, and is never a target. The time of a read, `now`, is the
+    pair `check_aged` compares.
     """
     targets, kept = {}, {}
     if registry["blind"]:
@@ -280,7 +325,7 @@ def derive_targets(verdicts, rows, registry, authority, seen, now, grace):
         key = (pid, rows[pid]["start"])
         first = seen[key][1] if key in seen and seen[key][0] == who else now
         kept[key] = (who, first)
-        if who is not None and now - first >= grace:
+        if who is not None and check_aged(first, now, grace):
             targets[pid] = (rows[pid]["start"], who)
     return targets, kept
 
@@ -294,7 +339,7 @@ def derive_counts(verdicts, rows, registry, authority, seen, now, grace, outcome
     names = []
     for pid, (verdict, who, why) in sorted(verdicts.items()):
         key = (pid, rows[pid]["start"])
-        aged = key in seen and seen[key][0] == who and now - seen[key][1] >= grace
+        aged = key in seen and seen[key][0] == who and check_aged(seen[key][1], now, grace)
         if who is None:
             if verdict != owner.UNSURE or not aged:
                 continue
@@ -319,6 +364,7 @@ def derive_counts(verdicts, rows, registry, authority, seen, now, grace, outcome
 # ------------------------------------------------------------------ the end
 
 if os.name == "nt":
+    import msvcrt
     from ctypes import wintypes
 
     owner.K32.TerminateProcess.argtypes = [wintypes.HANDLE, wintypes.UINT]
@@ -535,10 +581,71 @@ def write_outcomes(home, log, targets, table, report):
 
 # ------------------------------------------------------------------ the watcher
 
+def read_scan(path, me, used, limit):
+    """The scan left at `path`, as `(taken, starts, listed)`, or None where this watcher may not use it: it
+    does not parse whole, it is no newer than `used`, the last one this watcher took in, it is from the
+    future or over `limit` seconds old, or it did not see this watcher, `me`, running."""
+    try:
+        record = read_record(path) or {}
+        taken, starts = record["taken"], {int(pid): start for pid, start in record["starts"].items()}
+        if used < taken <= time.time() <= taken + limit and starts.get(me[0]) == me[1]:
+            return taken, starts, owner.parse_msys_identities(record["text"], record["kept"])
+    except Exception:  # a damaged file means an own scan, whatever reading it raises
+        pass
+    return None
+
+
+def add_scan(path, clock):
+    """`(at, rows, starts, listed)`: a scan taken now and, once it parsed whole, left at `path` for the other
+    watchers. `at` and the process table `rows` are read right before it, and `starts` holds each process
+    that ran before it and still ran after it. Raises OwnerRefused, and then nothing is left."""
+    at, rows = (clock(), time.time()), owner.read_process_table()
+    text, kept = owner.read_msys_text()
+    listed = owner.parse_msys_identities(text, kept)
+    after = {r["winpid"]: r["start"] for r in owner.read_process_table()}
+    starts = {r["winpid"]: r["start"] for r in rows
+              if r["start"] is not None and after.get(r["winpid"]) == r["start"]}
+    write_record(path, {"taken": at[1], "starts": starts, "text": text, "kept": kept})
+    return at, rows, starts, listed
+
+
+def read_shared(watch, conf, clock):
+    """`(at, rows, scan, own)`: when this tick read, by its own clock and by the time of its scan; the table
+    its own scan began with, else None; what `owner.read_identities` takes as `scan`; and whether this
+    watcher took the scan. One watcher scans at a time. The lock ends with its process, and a scanner that
+    holds it for `SCAN_WAIT_TICKS` is waited for no longer. Raises OSError when no lock file opens."""
+    path, limit = os.path.join(watch["home"], "scan.json"), time.monotonic() + SCAN_WAIT_TICKS * conf["tick"]
+    with open(os.path.join(watch["home"], "scan.lock"), "ab") as lock:
+        while True:
+            try:
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                held = True
+            except OSError:
+                held = False
+            got = read_scan(path, watch["me"], watch["used"], SCAN_AGE_TICKS * conf["tick"])
+            if got or held or time.monotonic() >= limit:
+                break
+            time.sleep(0.5)
+        if got:
+            watch["used"] = got[0]
+            return (clock(), got[0]), None, lambda: got[1:], False
+        try:
+            at, rows, starts, listed = add_scan(path, clock)
+        except owner.OwnerRefused as exc:
+            fault = exc
+
+            def scan():
+                """The refusal, handed on, so that this tick is blind."""
+                raise fault
+            return (clock(), time.time()), None, scan, True
+    watch["used"] = at[1]
+    return at, rows, lambda: (starts, listed), True
+
+
 def build_readers(root, common):
     """The reads of one pass, injected so a probe can drive a tick over tables of its own."""
-    def read_verdicts(rows, conf):
-        identities, blind = owner.read_identities(rows)
+    def read_verdicts(rows, conf, scan=None):
+        identities, blind = owner.read_identities(rows, scan)
         registry = owner.read_registry(common)
         registry["blind"] = blind + registry["blind"]
         verdicts = owner.derive_ownership(rows, identities, registry, {
@@ -546,7 +653,8 @@ def build_readers(root, common):
         return verdicts, registry, owner.build_owner_edges(rows, identities)
 
     return types.SimpleNamespace(conf=lambda: read_owner_conf(root), clock=time.monotonic,
-                                 table=lambda: owner.read_process_table(), judge=read_verdicts)
+                                 table=lambda: owner.read_process_table(), judge=read_verdicts,
+                                 share=read_shared if os.name == "nt" else None)
 
 
 def run_judged_end(read, conf, targets):
@@ -612,21 +720,32 @@ def run_tick(watch, read):
     if conf and conf["mode"] == "off":
         status = 0
     else:
+        # A wait for a scanner can pass between `now` and the table. What is first seen in the table is stamped
+        # with its clock, `at[0]`; the bound is compared on `now`, so a tick that borrowed is never the last.
+        at, rows, scan, own = (now, now), None, None, True
+        if conf and read.share:
+            lent = None
+            if now - watch["gone"].get(who, now) < conf["bound"]:
+                try:
+                    lent = read.share(watch, conf, read.clock)
+                except Exception:  # no lock file, or anything else: this tick scans for itself
+                    pass
+            at, rows, scan, own = lent or ((read.clock(), time.time()), None, None, True)
         try:
-            table = {r["winpid"]: r for r in read.table()}
+            table = {r["winpid"]: r for r in rows or read.table()}
             watch["unread"] = None
         except Exception as exc:
             blind.append(render_fault("process-table", exc))
-            watch["unread"] = now if watch["unread"] is None else watch["unread"]
+            watch["unread"] = at[0] if watch["unread"] is None else watch["unread"]
             status = 1 if now - watch["unread"] >= last["bound"] else None
         else:
             if not check_gone(table, who):
                 watch["gone"].pop(who, None)
-            elif now - watch["gone"].setdefault(who, now) >= last["bound"]:
+            elif now - watch["gone"].setdefault(who, at[0]) >= last["bound"]:
                 status = 0
             if conf:
                 try:
-                    figures = run_pass(watch, read, conf, table, now, blind)
+                    figures = run_pass(watch, read, conf, table, now, blind, at, scan, own)
                 except Exception as exc:
                     blind.append(render_fault("tick", exc))
     if blind:
@@ -640,12 +759,13 @@ def run_tick(watch, read):
     return status if write_heartbeat(watch, beat, table) else 0
 
 
-def run_pass(watch, read, conf, table, now, blind):
-    """Judge, end under `reap`, prune. Returns the figures and adds each blind line to `blind`."""
-    verdicts, registry, _edges = read.judge(list(table.values()), conf)
+def run_pass(watch, read, conf, table, now, blind, at, scan, own):
+    """Judge, end under `reap`, prune. Returns the figures and adds each blind line to `blind`. `at`, `scan`
+    and `own` are `read_shared`'s, and a watcher prunes only on a scan of its own."""
+    verdicts, registry, _edges = read.judge(list(table.values()), conf, scan)
     blind.extend(registry["blind"])
     seen = watch["seen"]
-    targets, watch["seen"] = derive_targets(verdicts, table, registry, watch["authority"], seen, now,
+    targets, watch["seen"] = derive_targets(verdicts, table, registry, watch["authority"], seen, at,
                                             conf["grace"])
     outcomes = {}
     if targets and conf["mode"] == "reap":
@@ -659,9 +779,9 @@ def run_pass(watch, read, conf, table, now, blind):
     for one in {derive_owner(r) for r in registry["sessions"] + registry["launchers"]}:
         if not check_gone(table, one):
             watch["gone"].pop(one, None)
-        elif now - watch["gone"].setdefault(one, now) >= conf["bound"] and one not in named:
+        elif now - watch["gone"].setdefault(one, at[0]) >= conf["bound"] and one not in named and own:
             remove_spent(watch["home"], one)
-    return derive_counts(verdicts, table, registry, watch["authority"], watch["seen"], now,
+    return derive_counts(verdicts, table, registry, watch["authority"], watch["seen"], at,
                          conf["grace"], outcomes, "report mode")
 
 
@@ -795,7 +915,7 @@ def cmd_sweep(args):
     for turn in range(1 if args.dry_run else 2):
         if turn:
             time.sleep(conf["grace"])
-        now = read.clock()
+        now = (read.clock(),) * 2
         table = {r["winpid"]: r for r in read.table()}
         verdicts, registry, _edges = read.judge(list(table.values()), conf)
         if registry["blind"]:
@@ -834,7 +954,7 @@ def cmd_watch(args):
         raise TetherRefused("%s is not registered" % name)
     _table, mine = read_live_row(str(os.getpid()))
     watch = {"owner": who, "record": path, "home": home, "log": log, "conf": None, "seen": {},
-             "gone": {}, "unread": None, "ended_total": 0, "me": (os.getpid(), mine["start"]),
+             "gone": {}, "unread": None, "ended_total": 0, "used": 0, "me": (os.getpid(), mine["start"]),
              "authority": {"own": who[2:] if args.session else None, "session": None}}
     return run_watch(watch, build_readers(args.root, common))
 
@@ -907,12 +1027,190 @@ def cmd_status(args):
     return code
 
 
+# ------------------------------------------------------------------ a bar's own leftover
+
+MSYS_ROWS = r"""
+trap '' HUP
+for d in /proc/[0-9]*; do
+  p= g= w=
+  read -r p <"$d/ppid"; read -r g <"$d/pgid"; read -r w <"$d/winpid"
+  printf '%s %s %s %s\n' "${d#/proc/}" "$p" "$g" "$w"
+done 2>/dev/null
+echo end
+"""
+
+
+def read_msys_rows():
+    """`(rows, listed)`, by builtins that open no environment: winpid -> `{"msys_pid", "msys_ppid", "group"}`
+    for each Git Bash process whose row is whole, and the msys pid of every one listed, a partial row's too.
+    Raises when the listing did not reach its end."""
+    bash, refusal = owner.resolve_shell()
+    if not bash:
+        raise owner.OwnerRefused(refusal)
+    lines = [line.split() for line in owner.run_shell([bash, "-c", MSYS_ROWS], owner.SHELL_BOUND_S).splitlines()]
+    if not lines or lines[-1] != ["end"]:
+        raise owner.OwnerRefused("the shell's process rows have no end line")
+    return ({int(w): {"msys_pid": int(p), "msys_ppid": int(pp), "group": int(g)}
+             for p, pp, g, w in (line for line in lines if len(line) == 4)},
+            {int(line[0]) for line in lines[:-1]})
+
+
+def read_script(row, common):
+    """`(common dir, path in its worktree)` of the script the process `row` runs, or None. The first word
+    after the image that is no option must name a file; `-c`, `-m` or `-e` ahead of it means no script. A
+    file that is gone still counts in a scratch copy under `common`, `<common>/<name>.<digits>/`: a pass-leg
+    run at a commit runs its legs from one and then removes it."""
+    words = re.findall(r'(?:[^\s"]|"[^"]*")+', owner.read_command(row["winpid"], row["start"]))
+    word = next((w for w in words[1:] if not w.startswith("-") or re.match("-[^-]*[cme]", w)), "-")
+    word = word.replace('"', "")
+    if word.startswith("-"):
+        return None
+    path = re.sub("^/([A-Za-z])/", r"\1:/", word)
+    if not os.path.isabs(path):
+        cwd = owner.read_windows_identity(row["winpid"], row["start"])[2]
+        if not cwd:
+            return None
+        path = os.path.join(cwd, path)
+    if not os.path.isfile(path):
+        path = os.path.realpath(path)
+        copy = re.match(r"[^\\/]+\.[0-9]+[\\/](.+)", path[len(common) + 1:])
+        return (common, copy[1].replace("\\", "/")) \
+            if copy and os.path.normcase(path).startswith(common + os.sep) else None
+    top = path = os.path.abspath(path)
+    while not os.path.lexists(os.path.join(top, ".git")):
+        if top == os.path.dirname(top):
+            return None
+        top = os.path.dirname(top)
+    return owner.derive_repo_common(path), os.path.relpath(path, top).replace("\\", "/")
+
+
+def read_start_records(common):
+    """Every start record under `common`, of the main worktree and each linked one: its group, start, limit,
+    session, cause and `window`. A line that is not five fields with three numbers is no record."""
+    out = []
+    for path in glob.glob(os.path.join(glob.escape(common), "gate-run", "*", "*.start")) \
+            + glob.glob(os.path.join(glob.escape(common), "worktrees", "*", "gate-run", "*", "*.start")):
+        try:
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                field = fh.read().rstrip("\r\n").split("\t")
+            if len(field) != 5 or not all(re.fullmatch("[0-9]{1,12}", f) for f in field[:3]):
+                continue
+            group, start, limit = map(int, field[:3])
+            out.append({"group": group, "start": start, "limit": limit, "session": field[3],
+                        "cause": field[4], "window": derive_leg_window(path, start, limit)})
+        except OSError:
+            continue  # pruned under the read, and what is not proved is left alone
+    return out
+
+
+def derive_leg_window(path, start, limit):
+    """`(from, to)` in epoch seconds: when a process of the leg whose start record is `path` can have begun.
+    With no `.leg` row the bar was killed or still runs, and its last write is the last sign that it held
+    the group id."""
+    try:
+        with open(path[:-len("start")] + "leg", encoding="utf-8", errors="replace") as fh:
+            return start, int(fh.read().split("\t")[5]) / 1e9
+    except (OSError, ValueError, IndexError):
+        last = max(entry.stat().st_mtime for entry in os.scandir(os.path.dirname(path)))
+        return start, min(last, start + limit)
+
+
+def check_own_record(record, session, cause):
+    """Did the run that asks write this record?"""
+    return record["session"] == session != "-" or record["cause"] == cause and cause.startswith("run:")
+
+
+def derive_residue_fault(group, born, records, session, cause, now):
+    """The condition a candidate does not meet, or "". `born` is its start in epoch seconds. EVERY record
+    that fits must be this run's, which asks nothing of the order of two runs."""
+    fit = [r for r in records if r["group"] == group and r["window"][0] <= born <= r["window"][1]]
+    if not fit:
+        return "no start record holds its group and its start"
+    if not all(check_own_record(r, session, cause) for r in fit):
+        return "a start record of another run fits it"
+    if not all(r["limit"] for r in fit):
+        return "its leg has no limit"
+    return "" if all(now > r["start"] + r["limit"] for r in fit) else "its limit has not passed"
+
+
+def run_residue_end(winpid, start):
+    """End one process through a handle that pins it: the outcome's word, and whether an end was sent."""
+    pin = WindowsPin(winpid)
+    try:
+        if pin.failure:
+            return pin.failure, False
+        if start is None or pin.read_start() != start:
+            return "reused", False
+        if not pin.run_terminate():
+            return ("already gone" if pin.check_exited() else "denied"), False
+        return ("ended" if pin.check_exited(reap.SETTLE_S) else "survivor"), True
+    finally:
+        pin.remove()
+
+
+def cmd_residue(args):
+    if os.name != "nt":
+        print("tether: residue: nothing to do on this host, only on Windows")
+        return 0
+    try:
+        conf, common = read_owner_conf(args.root), owner.derive_repo_common(args.root)
+    except OwnerUndeclared:
+        print("tether: residue: the conf declares no PROCMON_OWNER_ key, so nothing was read or ended")
+        return 0
+    if not common:
+        raise TetherRefused("%s is in no git repository" % args.root)
+    if conf["mode"] == "off":
+        print("tether: residue: PROCMON_OWNER_MODE is off, so nothing was read or ended")
+        return 0
+    session = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    session = session if re.fullmatch("[A-Za-z0-9._-]+", session) else "-"
+    if session == "-" and not args.cause.startswith("run:"):
+        print("tether: residue: no session and no run cause, so no process can be proved this run's")
+        return 0
+    (msys, listed), rows = read_msys_rows(), owner.read_process_table()
+    edges = owner.build_owner_edges(rows, msys)
+    chain, found = {os.getpid(), *owner.scan_kin(os.getpid(), edges)}, []
+    # A LISTED msys parent is a live one, whatever its start: a parent that called `exec` is younger than its
+    # child, so the edges drop it. Parent 1 is msys's own word for none.
+    live = listed - {1}
+    for row in rows:
+        if row["winpid"] in msys and row["winpid"] not in chain and not edges[row["winpid"]] \
+                and msys[row["winpid"]]["msys_ppid"] not in live \
+                and re.fullmatch(r"(bash|sh|python3?|node)(\.exe)?", row["image"].lower()):
+            script = read_script(row, common)
+            if script and script[0] == common:
+                found.append((row, script[1]))
+    records, ended = read_start_records(common) if found else [], 0
+    for row, script in found:
+        winpid, group = row["winpid"], msys[row["winpid"]]["group"]
+        born = row["start"] / 1e7 - 11644473600  # a FILETIME counts from 1601
+        why = derive_residue_fault(group, born, records, session, args.cause, time.time())
+        # `timeout` leads the leg's group, starts after the recorded start and grants a grace: while it is listed,
+        # a passed limit does not show that the leg has ended.
+        if not why and group in listed:
+            why = "its leg still runs"
+        if not why and row["image"].lower() in {name.lower() for name in conf["keep"]}:
+            why = "PROCMON_KEEP names its image"
+        if not why and conf["mode"] == "report":
+            why = "report mode, else it would be ended"
+        if not why:
+            why, sent = run_residue_end(winpid, row["start"])
+            if sent:
+                reap.add_health_event(reap.derive_health_log(common), "tether", "tree-killed",
+                                      "residue winpid %d group %d %s" % (winpid, group, why))
+        ended += why == "ended"
+        print("tether: residue ended %d %s group %d" % (winpid, script, group) if why == "ended"
+              else "tether: residue left %d %s: %s" % (winpid, script, why))
+    print("tether: residue: %d candidate(s), %d ended, %d left" % (len(found), ended, len(found) - ended))
+    return 0
+
+
 def main(argv):
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="replace", newline="\n")
     parser = argparse.ArgumentParser(prog="tether.py", description="end what an ended owner left behind")
     verbs = parser.add_subparsers(dest="verb", required=True)
-    parts = {name: verbs.add_parser(name) for name in ("register", "sweep", "watch", "status")}
+    parts = {name: verbs.add_parser(name) for name in ("register", "sweep", "watch", "status", "residue")}
     for part in parts.values():
         part.add_argument("--root", default=os.environ.get("PROCMON_ROOT") or os.getcwd())
     for name in ("register", "sweep", "watch"):
@@ -924,6 +1222,7 @@ def main(argv):
         parts[name].add_argument("--launcher")
     parts["sweep"].add_argument("--dry-run", action="store_true")
     parts["status"].add_argument("--check-conf", action="store_true")
+    parts["residue"].add_argument("--cause", default="")
     try:
         args = parser.parse_args(argv)
     except SystemExit as exc:
@@ -931,7 +1230,7 @@ def main(argv):
     args.root = os.path.abspath(args.root)
     try:
         return {"register": cmd_register, "sweep": cmd_sweep, "watch": cmd_watch,
-                "status": cmd_status}[args.verb](args)
+                "status": cmd_status, "residue": cmd_residue}[args.verb](args)
     except (TetherRefused, owner.OwnerRefused, OSError) as exc:
         sys.stderr.write("tether: REFUSED: %s\n" % exc)
         return 1

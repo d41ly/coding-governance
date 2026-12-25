@@ -79,6 +79,15 @@ project specifics live in exactly two files the adopting repo owns.
   dossier fresh. Every other claimed path stays on commit ancestry, so its move still stales the
   dossier. A key HEAD does not define exits 1 naming it.
 
+  `--stale-records <record>...` asks the same question of a memory record: is it older than the
+  sources it cites (TOOL-dFurnishedOrders-1)? A record's sources are the tracked paths its code spans
+  name, a `:<line>` or `#<symbol>` tail cut off. One line per record: `<record> fresh`, `<record>
+  stale=<source>@<blob12>`, or `@absent` for a source gone from HEAD, or `<record> unmeasured: <why>`
+  for a record untracked or never committed, or a shallow clone. Both modes read one rule,
+  `map_lib.measure_claim_staleness`. It reads no map, so it runs with no conf. The kickoff kit's
+  `--card --append` and the roles kit's `handoff.py render` read it by subprocess. A path a record only
+  mentions counts as cited, so the line is evidence, never a refusal.
+
   A `<git-common-dir>/codebase-map/reinvention-backlog.md` left in any clone is obsolete: the
   closing-loop mode that appended to it ran on no gate or hook and was deleted, so no tool writes
   or reads that untracked local file again; remove it by hand.

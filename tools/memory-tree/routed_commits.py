@@ -10,7 +10,8 @@ must name a unit id whose spec existed at that commit's first parent.
     python routed_commits.py --newest-unit <range> [<path>]  # the newest unit id <range>'s commits
                                                       # attribute, those touching <path> alone if named
     python routed_commits.py --red-fix-limits <rev>   # one `Red-fix:` commit against the lane's limits
-    python routed_commits.py --red-fix-message <file> # a message's `Red-fix:` values, at the commit-msg hook
+    python routed_commits.py --red-fix-message <file> # a message's `Red-fix:` values and its commit's size,
+                                                      # at the commit-msg hook
     python routed_commits.py --selftest               # the arms, over scratch repositories
 
 THE RANGE. `$GATE_PUSH_BASE..HEAD` (RANGE) when that variable is set, not all zeros, and names a
@@ -44,9 +45,12 @@ a message not yet committed (TOOL-dEarlyVerdict-1): only where it names no unit 
 own change, `read_head_change`, writes a path under `ROUTED_PATHS`, against the manifest the index
 holds. No hook is told an amend, so HEAD's change is read every time (TOOL-dEarlyVerdict-10 S4): a
 message-only amend of a routed commit is graded, and so is a fresh commit over a routed HEAD, which the
-push would not grade; the remedy is a trailer naming a leg. Exit 0 admitted or not graded, 1 a value
-naming no leg or a manifest that does not read, 2 a refusal. It reads neither the lane key nor the
-limits, which the push grades.
+push would not grade; the remedy is a trailer naming a leg. Whether or not the message names a unit, it
+also grades the four limits below over the commit being made, the index's tree on HEAD
+(TOOL-aSingleRefusal-2), and prints every finding in one run. An amend is graded by what it adds to HEAD:
+one that adds a little to an oversized commit passes here and is refused at the push, and one that takes
+much away can be refused here, the remedy printed. Exit 0 admitted or not graded, 1 a value naming no leg,
+a manifest that does not read or a limit, 2 a refusal. It does not read the lane key, which the push grades.
 
 THE LANDER'S MINT (TOOL-dEarlyVerdict-8). A graded commit that names no unit and is no lane candidate
 is admitted when `check_lander_mint` holds: its subject is `mint: kit versions onto <remote>/<branch>
@@ -75,7 +79,9 @@ of the parents' lists where a fix commit has a parent and the list lies inside t
 one read of spec blobs where a fix commit plainly modifies a spec: three calls at most, whatever the
 count of fix commits. `--red-fix-limits <rev>` grades the one commit `<rev>` names,
 merge or not, with no waiver: exit 0 inside the limits, 1 over one, 2 when the rev names no commit
-or the commit carries no trailer. NOT checked: whether the change is a fix, a new surface made
+or the commit carries no trailer. The pre-push hook runs it over each fix commit a push publishes for
+the first time, on every ref, since no waiver excuses one afterwards.
+NOT checked: whether the change is a fix, a new surface made
 inside an existing file, a deleted path, and any record outside `spec/`. L2 does not check a path the
 list gained after the commit or in it, whenever the commit lands; nor a path an earlier commit took
 off the list, so a path unlisted in one commit, fixed in the next and relisted later passes; nor an
@@ -1636,6 +1642,34 @@ def run_selftest() -> int:
             "TOOL-dEarlyVerdict-10 AC5 a message-only amend of a routed commit is graded by HEAD's own change, "
             "read against its first parent", f"amend: rc {amend[0]} · {amend[1].strip()}")
 
+        # ---- TOOL-aSingleRefusal-2 AC1 AC2: the four limits at the commit. HEAD's real index stages one routed
+        # path and `rflim-index` four, so the four are seen only through the index GIT_INDEX_FILE names. Red
+        # with the limits cut from the arm, and with its tree written with no `index`.
+        repo, s = build_fixture(root, "rflim", [
+            {"msg": "init", "files": {"README.md": "x\n", "legs.json": '[{"name": "leg one"}]\n',
+                                      **{f"src/{k}.txt": "0\n" for k in "abcd"}}}])
+        set_fixture_conf(repo, LEG_MANIFEST="legs.json")
+        index, four = repo / ".git" / "index", root / "rflim-index"
+        (repo / "src").mkdir()
+        for k in "abcd":
+            (repo / "src" / f"{k}.txt").write_bytes(b"1\n")
+        for at, paths in ((index, "a"), (four, "abcd")):
+            run_git(repo, "read-tree", "HEAD", index=at)
+            run_git(repo, "add", *(f"src/{k}.txt" for k in paths), index=at)
+        got = {k: run_message_verb(repo, rf_msgs[k], four) for k in ("m1", "m2", "m5")}
+        clean = {k: run_message_verb(repo, rf_msgs[k], index) for k in ("m2", "m5")}
+        said = "\n".join(f"{k}: rc {rc} · {out.strip()}" for k, (rc, out) in [*got.items(), *clean.items()])
+        over = "limits: L1 size: 4 path(s), 8 line(s)"
+        print_arm(all(rc == 1 and over in out and "git reset --soft HEAD~1" in out for rc, out in got.values())
+            and "names no leg of legs.json" in got["m1"][1] and "names TOOL-tFix-1" in got["m5"][1],
+            "TOOL-aSingleRefusal-2 AC1 four routed paths are refused whether or not the message names a unit, "
+            "with the way out and the trailer's own finding in the same run", said)
+        print_arm(clean["m2"] == (0, f"{SAY}: red-fix message · 1 value(s), each a leg of legs.json in the index\n")
+            and clean["m5"] == (0, f"{SAY}: red-fix message · names TOOL-tFix-1, so its trailer is not read, as the "
+                                   f"RANGE half reads it\n"),
+            "TOOL-aSingleRefusal-2 AC2 a fix inside the limits reads as before, over the index the environment "
+            "names and never the real one", said)
+
         # ---- TOOL-aNimbleMend-10 AC1-AC5 AC7: the inline lane's limits. One history, c1 before the cutoff
         # and trailer-free, c2 inside every limit, c3 to c7 one commit per limit; each fix names the unit,
         # so the routing half is green and every red below is the limits pass's. Graded through the verb,
@@ -2337,6 +2371,8 @@ def main(argv: list) -> int:
             # TOOL-dEarlyVerdict-1 S3: the RANGE half's own question of a message not yet committed, at
             # the commit-msg hook: its `Red-fix:` values, graded only where it names no unit and stages a
             # routed path, against the manifest the index holds. Each exit is the first that applies.
+            # TOOL-aSingleRefusal-2: a trailer in the block is graded against the four limits first, whatever
+            # the message names, and a finding makes each exit 0 below it 1, so one run prints every finding.
             index = os.environ.get("GIT_INDEX_FILE") or None
             if index and not os.path.isabs(index):
                 index = str(repo / index)       # git starts a hook at the repository top
@@ -2352,14 +2388,25 @@ def main(argv: list) -> int:
                 return 0
             conf = load_conf(repo)
             tracked = [p for p in run_git(repo, "ls-tree", "-r", "-z", "--name-only", "HEAD").decode("utf-8", "replace").split("\0") if p]
-            entries, _cutoff, families, _memory_root, _waived = check_conf(conf, tracked)
+            entries, _cutoff, families, memory_root, _waived = check_conf(conf, tracked)
+            # The commit this one would be, held by no ref: the index's tree on HEAD, as no hook is told an amend.
+            # Its identity is typed, so a clone that names none is graded too.
+            tree = run_git(repo, "write-tree", index=index).decode("utf-8").strip()
+            made = run_git(repo, "-c", "user.name=gov", "-c", "user.email=gov@invalid", "commit-tree", tree, "-p", "HEAD",
+                           "-m", "red-fix limits").decode("utf-8").strip()
+            over = check_red_fix_limits(repo, [{"sha": made, "parents": ["HEAD"]}], entries, memory_root, []).get(made, [])
+            for found in over:
+                print(f"{SAY} FAILED — this {RED_FIX_TRAILER} commit is outside the inline lane's limits: {found}")
+            if over:
+                print(f"{SAY}: the limits read what this commit adds to HEAD; to make an earlier commit smaller, "
+                      f"run `git reset --soft HEAD~1` and commit again")
             kept = run_git(repo, "stripspace", "--strip-comments", stdin=raw).decode("utf-8", "replace")
             subject = " ".join(ln.strip() for ln in kept.replace("\r\n", "\n").split("\n\n", 1)[0].split("\n") if ln.strip())
             passes = [m.group(1).strip() for ln in said if (m := re.match(r"(?i)^pass[ \t]*:[ \t]*(.*)$", ln.rstrip("\r")))]
             ids = derive_attribution({"subject": subject, "trailers": {"Pass": passes}}, "union", build_id_re(families))
             if ids:
                 print(f"{SAY}: red-fix message · names {' '.join(ids)}, so its trailer is not read, as the RANGE half reads it")
-                return 0
+                return 1 if over else 0
             # TOOL-dEarlyVerdict-10 S4: no hook is told an amend, so the routed test reads the index's names and
             # every path HEAD's own change wrote, and a message-only amend of a routed commit is graded.
             staged = run_git(repo, "diff", "--cached", "--name-only", "--no-renames", "-z", index=index)
@@ -2367,7 +2414,7 @@ def main(argv: list) -> int:
             if not any(test_routed_path(p, entries) for p in written):
                 print(f"{SAY}: red-fix message · neither the index nor HEAD's own change writes a path under "
                       f"ROUTED_PATHS, so its trailer is not graded")
-                return 0
+                return 1 if over else 0
             manifest = resolve_leg_manifest(repo, conf)
             body = read_blob_batch(repo, [":" + manifest], index=index)[":" + manifest] if manifest else None
             why = check_red_fix_legs(values, body, manifest, "the index")
@@ -2375,7 +2422,7 @@ def main(argv: list) -> int:
                 print(f"{SAY} FAILED — {why}")
                 return 1
             print(f"{SAY}: red-fix message · {len(values)} value(s), each a leg of {manifest} in the index")
-            return 0
+            return 1 if over else 0
         if args:
             print(f"{SAY}: unknown arguments {' '.join(args)}; the verbs are none, --newest-unit <range> [<path>], "
                   f"--red-fix-limits <rev>, --red-fix-message <file> and --selftest")

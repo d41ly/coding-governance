@@ -1,6 +1,14 @@
 {
   "schema": 1,
   "messages": {
+    "hooks.answered-calls.answered-call": {
+      "text": "BLOCKED by answered-calls: this call is answered in your work order (P29). Use the text or value handed there. A read of lines the work order does not hold runs, and `roles.answered-calls` decides this refusal. Below, in order: the call, the work order's block that answers it, and the fact key or slice tag it is handed under.\n{call}\n{block}\n{key}",
+      "slots": [
+        "call",
+        "block",
+        "key"
+      ]
+    },
     "hooks.return-check.return-shape": {
       "text": "The return check refused this reply: it does not match the `return` template of its role. Return ONE corrected ```json block holding every required field of that template, each value of its type, a closed set's value as the template spells it, and no field it does not name. Below, in order: the role, its template, the number of defects, the defects, this send-back's number, the send-backs allowed, and the policy key that sets them.\n{role}\n{template}\n{count}\n{defects}\n{attempt}\n{retries}\n{key}",
       "slots": [
@@ -87,7 +95,7 @@
       ]
     },
     "hooks.spawn-guard.role-handoff.author-framed": {
-      "text": "prompts.author is the value below (TOOL-dBoundRoles-10): every worker's task is framed by the prompt writer, a handoff rendered with `handoff.py render --framed-by`, whose framing rule 6 checks on every spawn but the prompt writer's own (TOOL-dBoundRoles-4). The driver renders the handoff the value requires; the owner may set another value of prompts.author through the policy file's one door, the loop kit's `policy_edit.py`.\n{value}",
+      "text": "prompts.author is the value below (TOOL-dBoundRoles-10): every worker's task is framed by the prompt writer, a handoff it renders with `handoff.py frame` or the driver with `handoff.py render --framed-by`, whose framing rule 6 checks on every spawn but the prompt writer's own (TOOL-dBoundRoles-4). The driver renders the handoff the value requires; the owner may set another value of prompts.author through the policy file's one door, the loop kit's `policy_edit.py`.\n{value}",
       "slots": [
         "value"
       ]
@@ -280,7 +288,7 @@
       ]
     },
     "hooks.spawn-guard.role-handoff.framing-route": {
-      "text": "`prompts.author` is prompt-writer, so a task of the role below carries the prompt writer's framing: render the prompt writer with the first command below, spawn it, then render this task with the second, its `--framed-by` the prompt writer's agent id, and spawn that.\n{type}\n{writer}\n{task}",
+      "text": "`prompts.author` is prompt-writer, so a task of the role below carries the prompt writer's framing: render the prompt writer with the first command below, spawn it, and spawn the role with the two lines and the description it returns. Where it returns `job` and no `spawn`, render the role with the second command, its `--framed-by` the prompt writer's agent id, and spawn that.\n{type}\n{writer}\n{task}",
       "slots": [
         "type",
         "writer",
@@ -519,6 +527,16 @@
         "author"
       ]
     },
+    "hooks.spawn-guard.role-handoff.pointer-line": {
+      "text": "BLOCKED by spawn-guard: rule 6 (TOOL-aCountedHours-25) refused this Agent call: the prompt holds no `## Task` section, so it must be exactly the two lines `--part pointer` prints, and it is not. Resend those lines, or re-render a file changed since. Below, in order: how many lines the prompt holds, what its line 2 reads, what line 2 must read, the route that passes, and the `prompts.author` line.\n{count}\n{read}\n{want}\n{route}\n{author}",
+      "slots": [
+        "count",
+        "read",
+        "want",
+        "route",
+        "author"
+      ]
+    },
     "hooks.spawn-guard.role-handoff.prompt-line": {
       "text": "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: a prompt line differs from the `## Task` section of the marker's file; resend the file's bytes. Below, in order: the line number, the file, what the prompt reads, what the file reads, `(end)` past the last line, the route that passes, and the `prompts.author` line.\n{line}\n{path}\n{prompt}\n{file}\n{route}\n{author}",
       "slots": [
@@ -547,7 +565,7 @@
       ]
     },
     "hooks.spawn-guard.role-handoff.route-agent": {
-      "text": "The agent-true roles are listed below (rule 6). Render the handoff with `handoff.py render --role <name> --build <slug> --part task`, then pass its output unchanged as `prompt`, with `subagent_type` that role and `description` the name it prints on stderr.\n{roles}",
+      "text": "The agent-true roles are listed below (rule 6). Render the handoff with `handoff.py render --role <name> --build <slug> --part pointer`, then pass its output unchanged as `prompt`, with `subagent_type` that role and `description` the name it prints on stderr.\n{roles}",
       "slots": [
         "roles"
       ]

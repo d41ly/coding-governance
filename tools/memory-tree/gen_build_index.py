@@ -1396,10 +1396,13 @@ def check_staged_write(root: str, conf: dict) -> tuple:
     env = _build_git_env()
     hook_index = os.environ.get("GIT_INDEX_FILE")
     if hook_index:
+        # Asked with no GIT_INDEX_FILE: git answers this question with that very path when it is set, and the
+        # kit keeps it where GOV_HOOK_INDEX names it, so the index would be compared with itself
+        # (TOOL-aSingleRefusal-5 S1).
         try:
             own = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-path", "index"],
                                  cwd=root, capture_output=True, text=True, encoding="utf-8", check=True,
-                                 env=env).stdout.strip()
+                                 env={k: v for k, v in env.items() if k != "GIT_INDEX_FILE"}).stdout.strip()
         except (OSError, subprocess.CalledProcessError) as exc:
             return False, f"git could not name this repository's index ({exc})"
         # "The same file", so `realpath` over `abspath`: git prints the long form of a path a Windows
@@ -1458,11 +1461,11 @@ def check_staged_render(root: str, conf: dict, here: str | None = None) -> tuple
     """
     m = conf["MEMORY_ROOT"]
     kit, carries = resolve_render_inputs(root, conf, here)
-    # THE INDEX THE HOOK WAS HANDED (TOOL-aTrimmedHook-4). `_build_git_env()` drops GIT_INDEX_FILE for
-    # every other caller, because an inherited pointer names a different tree. Here the staged set IS
-    # that index: under `git commit -a`, `commit <paths>` or `commit -i` git hands the hook a temporary
-    # one, and the hygiene shell that decides this function runs at all reads it through its own
-    # `git diff --cached`. Carrying it keeps the two readers on one index.
+    # THE INDEX THE HOOK WAS HANDED (TOOL-aTrimmedHook-4). `_build_git_env()` drops GIT_INDEX_FILE,
+    # because an inherited pointer names a different tree, unless GOV_HOOK_INDEX names the same path.
+    # Here the staged set IS that index: under `git commit -a`, `commit <paths>` or `commit -i` git
+    # hands the hook a temporary one, and the hygiene shell that decides this function runs at all reads
+    # it through its own `git diff --cached`. Carrying it keeps the two readers on one index.
     env = _build_git_env()
     if os.environ.get("GIT_INDEX_FILE"):
         env["GIT_INDEX_FILE"] = os.environ["GIT_INDEX_FILE"]
@@ -4152,8 +4155,9 @@ def cmd_check_coverage(root: str, conf: dict, staged: bool = False, resolve=None
 
     TOOL-dTrueNorth-15 S1: every armed run, refused or green, ends on one count line — the INPROGRESS
     chain specs graded, the chain builds holding one, and every chain build of the view — and at a
-    count of zero the line names the empty population and why. The harness takes each spec OPEN to
-    CLOSED in its build commit, so a silent green there would read as a refusal never applied.
+    count of zero the line names the empty population and why. A spec reads INPROGRESS only from the
+    records commit that dispatches its unit to the records commit after its pass, so outside that window
+    a silent green would read as a refusal never applied.
 
     TOOL-dTrueNorth-16 S21: under `staged` its trigger is the render's. It runs when any staged path
     is a build-index input by `check_index_input`, the carries checker beside the kit included while
@@ -4190,8 +4194,8 @@ def cmd_check_coverage(root: str, conf: dict, staged: bool = False, resolve=None
     count = (f"build-index: coverage — check 29 graded {graded} INPROGRESS chain spec(s) in {holding} of "
              f"{len(value['builds'])} chain build(s) at or after {CARRIES_KEY} {value['cutoff']}")
     if not graded:
-        count += (" — nothing graded: no chain spec is INPROGRESS, and under the unattended harness a spec "
-                  "goes OPEN to CLOSED in its build commit, so this check grades attended builds only")
+        count += (" — nothing graded: no chain spec is INPROGRESS; a spec reads INPROGRESS only from the "
+                  "records commit that dispatches its unit to the records commit after its pass")
     print(count)
     return 1 if refused else 0
 
@@ -4507,7 +4511,8 @@ def cmd_write(root: str, conf: dict, staged: bool = False) -> int:
             print(f"build-index: WARNING unmanaged file under ledger/ left in place: {p}")
         print(f"build-index: wrote {len(artifacts)} artifact(s), {rendered - len(artifacts)} unchanged")
         if staged:
-            # `run()` drops GIT_INDEX_FILE; under `git commit -a` only an add through the hook's index lands.
+            # `run()` drops GIT_INDEX_FILE unless GOV_HOOK_INDEX names the same path; under `git commit -a`
+            # only an add through the hook's index lands.
             env = _build_git_env()
             if os.environ.get("GIT_INDEX_FILE"):
                 env["GIT_INDEX_FILE"] = os.environ["GIT_INDEX_FILE"]
@@ -4693,8 +4698,12 @@ def build_ask_row(ask, fold, evidence: dict) -> dict:
 
     `pointer` and `summary` were ADDED by TOOL-aMendedFleet-10, so a reader of one row no longer
     has to open the BACKLOG.md it names; every consumer reads by name, so the addition moves none.
+    `data` is the ask row's own `data` clause values in order, `[]` for none, ADDED the same way by
+    TOOL-dFurnishedOrders-7: a repair ask carries the fact it repairs there. A SCOPE row's `data` is
+    not in it.
     """
     return {
+        "data": backlog.read_clause_values(ask.clauses, "data"),
         "pointer": ask.pointer,
         "summary": backlog.render_summary_cell(ask.text, ASK_SUMMARY_BYTES, by_bytes=True),
         "id": ask.id,
@@ -6865,10 +6874,18 @@ def test_staged_write(arm) -> None:
         foreign = os.path.join(base, "other-index")
         shutil.copyfile(os.path.join(t, ".git", "index"), foreign)
         before = read_porcelain()
-        rc, out = run_write_staged(t, GIT_INDEX_FILE=foreign)
-        arm("TOOL-aTrimmedWait-3 AC3 — a foreign GIT_INDEX_FILE is declined by name", "ARM-PASS",
-            lambda: build_arm_result(rc == 1 and "render NOT staged" in out and "other-index" in out
-                                     and read_porcelain() == before, rc, out))
+        # The second run is the commit hook's: GOV_HOOK_INDEX names the handed index, so the kit keeps
+        # GIT_INDEX_FILE in git's environment (TOOL-aSingleRefusal-5 AC1). Red with the guard's
+        # `rev-parse` back under `env`.
+        for label, extra in (("TOOL-aTrimmedWait-3 AC3 — a foreign GIT_INDEX_FILE is declined by name", {}),
+                             ("TOOL-aSingleRefusal-5 AC1 — and so is one GOV_HOOK_INDEX names too, no file moved",
+                              {"GOV_HOOK_INDEX": foreign})):
+            held = pathlib.Path(foreign).read_bytes()
+            rc, out = run_write_staged(t, GIT_INDEX_FILE=foreign, **extra)
+            arm(label, "ARM-PASS",
+                lambda: build_arm_result(rc == 1 and "render NOT staged" in out and "other-index" in out
+                                         and read_porcelain() == before
+                                         and pathlib.Path(foreign).read_bytes() == held, rc, out))
         rc, out = run_write_staged(t, GIT_INDEX_FILE=os.path.join(t, ".git", "index"))
         arm("TOOL-aTrimmedWait-3 AC3 — the repository's own index under an absolute path proceeds", "ARM-PASS",
             lambda: build_arm_result(rc == 0 and f"build-index: staged {readme}" in out, rc, out))
@@ -10084,7 +10101,8 @@ def cmd_selftest() -> int:
             foo_asks=[
                 backlog.render_ask_row("EXMP-aFoo-1", "2026-09-01", "dir pointer", pointer="`tools/x/`"),
                 backlog.render_ask_row("EXMP-aFoo-2", "2026-09-02", "pinned seen",
-                                       clauses=(("seen", "`tools/x/run.sh`@abc1234:7"),)),
+                                       clauses=(("seen", "`tools/x/run.sh`@abc1234:7"),
+                                                ("data", "handed=k1 read=k2"))),
                 backlog.render_ask_row("EXMP-aFoo-3", "2026-09-03", _pf_long,
                                        clauses=(("seen", "`tools/x/run.sh` matching `foo`"),)),
                 backlog.render_ask_row("EXMP-aFoo-4", "2026-09-04", "rooted pointer",
@@ -10119,6 +10137,10 @@ def cmd_selftest() -> int:
                     f"text={len(_pf_long.encode('utf-8'))}")
         arm("every row carries its pointer", "`tools/x/`",
             lambda: [r for r in json.loads(_sopf)["asks"] if r["id"] == "EXMP-aFoo-1"][0]["pointer"])
+        # TOOL-dFurnishedOrders-7 AC9 — `data`, the field the repair door and the carry read by name.
+        arm("every row carries its own data clauses, and one with none an empty list",
+            "[('EXMP-aFoo-1', []), ('EXMP-aFoo-2', ['handed=k1 read=k2']), ('EXMP-aFoo-3', [])]",
+            lambda: str(sorted((r["id"], r.get("data")) for r in json.loads(_sopf)["asks"])))
 
         # AC1's second half — the misread `out` value REACHES `--check` as V13, on the real tree.
         _c1 = _build_backlog_fixture(et, _build_env_tree(foo_asks=[_ac1_collide]))

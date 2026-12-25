@@ -1757,6 +1757,18 @@
       "source": "tools/roles/agents/gov-tester.agent.md"
     },
     {
+      "path": "tools/roles/answered-calls.fragment.json",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/answered-calls.fragment.json"
+    },
+    {
+      "path": "tools/roles/answered-calls.js",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/answered-calls.js"
+    },
+    {
       "path": "tools/roles/check_roles.py",
       "kit": "roles",
       "role": "engine",
@@ -2332,6 +2344,18 @@
     },
     {
       "id": "kickoff-manifest/card-into-binding",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "unattended/retire-pass-checklist",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "review-harness/retire-prebuild",
       "introduced": null,
       "state": "applied",
       "via": "witness"

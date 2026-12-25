@@ -2,22 +2,33 @@
 # pass-legs.sh — the declared pass legs, run over ONE pass's diff through the bar runner.
 # TOOL-aNimbleMend-5.
 #
-#   bash <this kit>/pass-legs.sh --base <rev>
+#   bash <this kit>/pass-legs.sh --base <rev> [--at <rev>]
 #
-# Exit: the runner's own code where it is red. Where the runner is green or did not start, 1 when the
-# shell scans below found or refused, else 0. 0 too when `pass.fast-legs` is off or cannot be read.
-# 2 when --base is absent or resolves to no commit, with nothing run.
+# Exit: the runner's own code where it is red, and 1 where no leg started in time, below. Where the runner
+# is green or did not start, 1 when the shell scans below found or refused, else 0. 0 too when
+# `pass.fast-legs` is off or cannot be read. 130, 143 or 129 on INT, TERM or HUP, its runner ended first.
+# 2 when --base is absent or resolves to no commit, with nothing run; with `--at`, also when that value
+# names no commit, its tree holds no copy of this script at this path, or no copy of it could be made.
+#
+# WITH `--at <rev>` (TOOL-aCountedHours-37) a finished commit is checked in a copy of its own, so the
+# next unit is built in this tree meanwhile. The copy is a detached worktree at
+# `<git common dir>/gate-pass.<pid>`. The COPY'S OWN script runs there with `--base` alone, so the legs,
+# the manifest and the kits are the checked commit's. Its record, its run directory and its ledger rows
+# then come back to this tree's git dir (`write_copy_records` holds the row rule) and its exit code is
+# this one's. The copy goes on every exit but a KILL, and the next `--at` run removes a killed run's, where
+# the copy's owner line names this shell install, machine and user. Any other copy stays and is named.
 #
 # THE SHELL SCANS (TOOL-dEarlyRed-1). After the runner, whether or not a leg was declared, it runs
 # `pass_shell.py --base <base>` beside it ONCE: the shell-role and spawn-idiom legs' own manifest rows,
-# over only the shell files the diff from the base touches, each finding on a touched file one
+# each run once over the bar's own files, and each finding that names a shell file the diff touches one
 # `pass-legs: FINDING shell:` line in the scanner's own words and figures, followed by its
 # `pass-legs: remedy:` line: for growth, raise the row through the ratchet's widen door to the measured
 # figure and record growth the unit's spec does not name as a deviation record of risk `additive`; for
 # a shrink, lower or delete the row (TOOL-dEarlyRed-13). A scan that crashed reads refused. Those two legs
 # stay bar legs with their ceilings; neither carries `pass_leg`. No module beside the kit is a NOTE and
-# reads unarmed. The scans do not check growth in a file the pass did not touch, a deleted file whose
-# row stays, a raised row's deviation record, or any other scanner mode: the bar does.
+# reads unarmed. A finding that names no touched file, a ledger row that does not parse included, is
+# counted in one NOTE line per scan and reds nothing here: the bar does. The scans do not check a raised
+# row's deviation record or any other scanner mode.
 #
 # WHAT IT DOES. It holds no leg command and no verdict logic. It filters the leg manifest to the
 # rows whose `pass_leg` is true (`pass_legs.py` derives that field), writes them to
@@ -45,11 +56,26 @@
 # declared leg. Over `PASS_BUDGET_SECONDS` and inside the limit is a `pass-legs: NOTE` line. Both
 # figures are constants of `pass_legs.py`, read from it at each run and typed nowhere here.
 #
+# A THIRD FINDING FAILS THE RUN (TOOL-aLeashedReaper-1): no leg started within `PASS_START_LIMIT_SECONDS` of
+# the runner's start. The runner runs in the background and this script watches for the first `*.start` file
+# of its run directory. At the limit it names the innermost process the runner waits on, ends the runner and
+# that tree, records the verdict `NOT-STARTED` and exits 1. A runner that ends by itself with no leg started
+# keeps its own code and verdict. A process of another run that is wedged is not ended, and can slow the
+# runner to that limit; the finding then says what it waited on.
+#
 # WHAT IT DOES NOT CHECK. Whether the declared list is the rule's own output or inside its budget:
 # those are `pass_legs.py --check` and `--budget`. Which legs a guard skipped for a good reason. And
 # it scrubs no runner knob beyond the two named above: an inherited `GATE_DOCS_BASE` or `GATE_REUSE`
 # reaches the runner as the caller set it. A caller's own `GATE_LEGS` is the manifest filtered, and
-# its legs still grade the one beside the kit.
+# its legs still grade the one beside the kit. With `--at`, six more things:
+#   - files the commit does not hold: an ignored or untracked file of the caller's tree is absent there;
+#   - two checks that end at the same moment: each replaces the ledger whole, so the later rename wins
+#     and one row can be lost, and the closing bar grades that leg again;
+#   - a process id used again by another process: the dead run's copy stays until that process ends;
+#   - whether the run of a copy it keeps for its owner line is over: a person removes that copy by hand;
+#   - two shells that share host, system, user and root mount and still cannot see each other's processes, as
+#     two process namespaces of one container host can: their owner lines are equal, so only `kill -0` decides;
+#   - that a unit depending on the checked one waited: that is an instruction, and nothing refuses it.
 #
 # WHAT A RUN COSTS THE BAR'S RECORDS is in this kit's README, under the pass-leg runner.
 set -u
@@ -286,18 +312,178 @@ def resolve_kit_dir(home, anchor, here):
 # <<< resolve_kit_dir
 RKD
 
-# ---- 1. the one argument -------------------------------------------------------------------------
+# ---- 0. the copy `--at` checks in (TOOL-aCountedHours-37) ------------------------------------------
+PL_COPY=""; PL_CHILD=""; PL_OWNER=""
+
+# remove_dead_copies <git common dir> — a run killed outright ran no trap, so its copy is removed here.
+# `kill -0` fails for a dead process and also for a live one of another shell install, container or user.
+# So the copy's OWNER LINE is compared first, and the process id is asked only where it is PL_OWNER. A copy
+# of our own under this process's id is a dead run's: this run has made none yet.
+remove_dead_copies() {
+  local d p gd own
+  for d in "$1"/gate-pass.*; do
+    p=${d##*.}
+    case "$p" in ''|*[!0-9]*) continue ;; esac
+    gd=""; own=""
+    { read -r _ gd < "$d/.git"; } 2>/dev/null
+    case "$gd" in /*|[A-Za-z]:*) ;; *) gd="$d/$gd" ;; esac
+    { IFS= read -r own < "$gd/gate-owner"; } 2>/dev/null
+    if [ "$own" != "$PL_OWNER" ]; then
+      echo "pass-legs: NOTE the copy at $d is kept: it has no owner line, or one of another shell install, machine or user, so its check may be running — remove it by hand once none is"
+      continue
+    fi
+    [ "$p" = "$$" ] || ! kill -0 "$p" 2>/dev/null || continue
+    remove_scratch_worktree "$d" \
+      || echo "pass-legs: NOTE the copy of a dead run at $d could not be removed — remove it by hand"
+  done
+}
+
+# remove_copy_check — the EXIT trap's body. A child still running was interrupted: its group gets TERM
+# and ten seconds to empty, in which the runner reaps its own legs, and then the copy goes.
+remove_copy_check() {
+  local stop=$((SECONDS + 10))
+  trap '' INT TERM HUP
+  if [ -n "$PL_CHILD" ] && kill -TERM -- "-$PL_CHILD" 2>/dev/null; then
+    while kill -0 -- "-$PL_CHILD" 2>/dev/null && [ "$SECONDS" -lt "$stop" ]; do sleep 0.2; done
+  fi
+  [ ! -e "$PL_COPY" ] || remove_scratch_worktree "$PL_COPY" \
+    || echo "pass-legs: NOTE the copy at $PL_COPY could not be removed — remove it by hand"
+}
+
+# write_copy_records <the copy's git dir> <the checked commit> — the record, the run directory it names
+# and this run's ledger rows, written to the caller's git dir, each by a temporary name and a rename.
+# THE ROW RULE. A red row is written unless ours is at a descendant of the checked commit, which knows
+# more. A green row is written only over a red of ours at that commit or an ancestor of it: so a red
+# brought back closes once its fix is seen green, and a green of one branch closes no red of another.
+write_copy_records() {
+  "$PYBIN" -B -c '
+import os, re, shutil, subprocess, sys
+src, dst, sha = sys.argv[1:4]
+sys.stdout.reconfigure(encoding="utf-8", errors="replace", newline="\n")
+
+def read_text(path):
+    try:
+        with open(path, encoding="utf-8", errors="surrogateescape", newline="") as f:
+            return f.read()
+    except FileNotFoundError:
+        return ""
+
+def write_text(path, text):
+    tmp = "%s.%d.tmp" % (path, os.getpid())
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8", errors="surrogateescape", newline="") as f:
+        f.write(text)
+    os.replace(tmp, path)
+
+def check_ancestor(old, new):
+    if not all(re.fullmatch("[0-9a-f]{40,64}", s) for s in (old, new)):
+        return False
+    return old == new or subprocess.run(["git", "merge-base", "--is-ancestor", old, new],
+                                        stderr=subprocess.DEVNULL).returncode == 0
+
+record = read_text(os.path.join(src, "gate-pass-legs.txt"))
+if not record:
+    print("pass-legs: the check of %s wrote no run record, so the one in %s stands as it was" % (sha[:8], dst))
+    sys.exit(0)
+run_id = dict(l.split("\t", 1) for l in record.splitlines() if "\t" in l).get("run_id", "-")
+run = os.path.join(src, "gate-run", run_id)
+if re.fullmatch("pass-[0-9TZ]+-[0-9]+", run_id) and os.path.isdir(run):
+    tmp = os.path.join(dst, "gate-pass-run.%d.tmp" % os.getpid())
+    try:
+        os.makedirs(os.path.join(dst, "gate-run"), exist_ok=True)
+        shutil.copytree(run, tmp)
+        os.rename(tmp, os.path.join(dst, "gate-run", run_id))
+    except OSError as e:
+        shutil.rmtree(tmp, ignore_errors=True)
+        print("pass-legs: NOTE the run directory %s could not be brought back: %s" % (run_id, e))
+
+RED, GREEN = ("fail", "timeout"), ("ok", "retried")
+ledger = os.path.join(dst, "gate-ledger.tsv")
+ours = [l.split("\t") for l in read_text(ledger).split("\n") if l]
+at = {}
+for i, f in enumerate(ours):
+    at.setdefault(f[0], i)
+moved = 0
+for line in read_text(os.path.join(src, "gate-ledger.tsv")).split("\n"):
+    new = line.rstrip("\r").split("\t")
+    if len(new) != 9 or new[5] != run_id:
+        continue
+    i = at.get(new[0])
+    old = ours[i] if i is not None else None
+    head = old[8].rstrip("\r") if old and len(old) >= 9 else ""
+    if new[2] in RED:
+        take = old is None or head == sha or not check_ancestor(sha, head)
+    else:
+        take = (new[2] in GREEN and old is not None and len(old) >= 9 and old[2] in RED
+                and check_ancestor(head, sha))
+    if not take:
+        continue
+    moved += 1
+    if old is None:
+        ours.append(new)
+    else:
+        ours[i] = new
+if moved:
+    write_text(ledger, "".join("\t".join(f) + "\n" for f in ours))
+write_text(os.path.join(dst, "gate-pass-legs.txt"), record)
+print("pass-legs: checked %s in a copy; its record, its run directory %s and %d ledger row(s) are in %s"
+      % (sha[:8], run_id, moved, dst))
+' "$1" "$PL_GD" "$2"
+}
+
+# run_copy_check — the whole of a `--at` run, from the root of the caller's tree. It returns the exit code.
+# The child starts under `set -m`, so it leads a group of its own, and is WAITED for: a signal is then
+# answered at once, where a foreground child would hold the trap until it ended.
+run_copy_check() {
+  local sha rel cdir cgd rc root
+  # An inherited GIT_DIR would point the copy's git calls at the caller, and GATE_LEGS names its manifest.
+  unset GATE_LEGS GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+  sha=$(git rev-parse --verify -q "$PL_AT^{commit}" 2>/dev/null) \
+    || { echo "pass-legs: --at '$PL_AT' resolves to no commit, so nothing ran" >&2; return 2; }
+  rel=$(unset GIT_DIR GIT_WORK_TREE; git -C "$KITDIR" rev-parse --show-prefix 2>/dev/null) || rel=""
+  git cat-file -e "$sha:${rel}pass-legs.sh" 2>/dev/null \
+    || { echo "pass-legs: ${sha:0:8} holds no ${rel}pass-legs.sh, so nothing ran" >&2; return 2; }
+  . "$KITDIR/lib-attribute.sh" 2>/dev/null && declare -F remove_scratch_worktree >/dev/null \
+    || { echo "pass-legs: lib-attribute.sh beside this script did not load, so nothing ran" >&2; return 2; }
+  cdir=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) \
+    || { echo "pass-legs: no git common dir resolves, so nothing ran" >&2; return 2; }
+  # The owner line: the host, the system, the user, and the mount at `/`, which tells one Windows shell
+  # install from another and one container from another. Builtins alone, so it costs no process.
+  [ ! -r /proc/mounts ] || while IFS= read -r root; do
+    case "$root" in *" / "*) break ;; esac
+  done < /proc/mounts
+  PL_OWNER="${HOSTNAME:-} ${OSTYPE:-} $EUID ${root:-}"
+  remove_dead_copies "$cdir"
+  # Before the trap is set: the trap removes PL_COPY, and this one is another run's.
+  [ ! -e "$cdir/gate-pass.$$" ] \
+    || { echo "pass-legs: the copy at $cdir/gate-pass.$$ is not this run's, so nothing ran" >&2; return 2; }
+  PL_COPY="$cdir/gate-pass.$$"
+  trap remove_copy_check EXIT
+  trap 'exit 130' INT; trap 'exit 143' TERM; trap 'exit 129' HUP
+  add_scratch_worktree "$PL_COPY" "$sha" && cgd=$(git -C "$PL_COPY" rev-parse --absolute-git-dir 2>/dev/null) \
+    && printf '%s\n' "$PL_OWNER" > "$cgd/gate-owner" \
+    || { echo "pass-legs: a copy of ${sha:0:8} could not be made at $PL_COPY, so nothing ran" >&2; return 2; }
+  set -m
+  ( cd "$PL_COPY" || exit 2; exec "${BASH:-bash}" "${rel}pass-legs.sh" --base "$PL_BASE" ) </dev/null &
+  PL_CHILD=$!
+  set +m
+  wait "$PL_CHILD"; rc=$?
+  PL_CHILD=""
+  write_copy_records "$cgd" "$sha" \
+    || echo "pass-legs: the records of the copy were not all brought back to $PL_GD" >&2
+  return "$rc"
+}
+
+# ---- 1. the arguments ----------------------------------------------------------------------------
 # A value opening with `-` is refused here, so nothing git could read as an option reaches it.
-case "$#:${1:-}:${2:-}" in
-  2:--base:-*|2:--base:) _pl_usage=1 ;;
-  2:--base:*) _pl_usage=0 ;;
-  *) _pl_usage=1 ;;
-esac
+PL_ASK=${2:-}; PL_AT=${4:-}; _pl_usage=1
+case "$#:${1:-}:${3:-}" in 2:--base:|4:--base:--at) _pl_usage=0 ;; esac
+case "$PL_ASK" in ''|-*) _pl_usage=1 ;; esac
+[ "$#" != 4 ] || case "$PL_AT" in ''|-*) _pl_usage=1 ;; esac
 if [ "$_pl_usage" = 1 ]; then
-  echo "pass-legs: usage: bash pass-legs.sh --base <rev> — --base is required and names the commit the pass started from; nothing ran" >&2
+  echo "pass-legs: usage: bash pass-legs.sh --base <rev> [--at <rev>] — --base is required and names the commit the pass started from; nothing ran" >&2
   exit 2
 fi
-PL_ASK=$2
 
 # ---- 2. the git dir and the base -----------------------------------------------------------------
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "pass-legs: not a git repo" >&2; exit 2; }
@@ -337,7 +523,57 @@ else
   esac
 fi
 
-# ---- 4. the list and the two figures, one python call --------------------------------------------
+# ---- 3b. a finished commit, checked in its copy --------------------------------------------------
+# One compound command, read whole: bash reads a script as it runs, and the build beside this check may
+# rewrite this file. Nothing below it is read.
+if [ -n "$PL_AT" ]; then run_copy_check; exit; fi
+
+# check_runner_job — is the runner still a running job of this shell? Once bash has reaped it, its pid can name
+# any process, which `kill -0` cannot tell. Each ask is one fork: an answer kept in a file fails with the file, or
+# outlives the runner. `jobs -pr` prints one pid a line, and each is compared whole.
+check_runner_job() {
+  local p
+  for p in $(jobs -pr); do [ "$p" != "$PL_RUNNER" ] || return 0; done
+  return 1
+}
+
+# remove_runner_tree [seconds] — ends the runner and its descendants, each step bounded. With the seconds a run
+# took to start no leg, the finding names what the runner waits on first, the deepest descendant. TERM goes to
+# the runner, then KILL to the descendants, the deepest first, so its trap runs once nothing holds it; after ten
+# seconds it gets KILL. `/proc` is read by builtins; `ps`, where it has no `ppid` file, is bounded, through a file.
+# The runner is signalled only while it is this shell's job, and a runner that has ended is a 1 with nothing sent.
+remove_runner_tree() {
+  local d p n i left="" stop tree=("$PL_RUNNER")
+  local -a par=() name=()
+  check_runner_job || return 1
+  if [ -r "/proc/$$/ppid" ]; then
+    for d in /proc/[0-9]*; do
+      n=""; { read -r p < "$d/ppid" || continue; IFS= read -r n < "$d/exename"; } 2>/dev/null  # no newline ends it
+      par[${d#/proc/}]=$p; name[${d#/proc/}]=${n##*[/\\]}
+    done
+  else
+    timeout -k 1 10 ps -e -o pid= -o ppid= -o comm= > "$PL_GD/gate-pass-legs.ps" 2>/dev/null
+    while read -r d p n; do par[d]=$p; name[d]=${n##*/}; done < "$PL_GD/gate-pass-legs.ps"
+    rm -f "$PL_GD/gate-pass-legs.ps"
+  fi
+  unset "par[PL_RUNNER]"
+  for ((i=0; i<${#tree[@]}; i++)); do
+    for p in "${!par[@]}"; do
+      [ "${par[p]}" != "${tree[i]}" ] || { tree+=("$p"); unset "par[p]"; }
+    done
+  done
+  p=${tree[-1]}
+  [ -z "${1:-}" ] || echo "pass-legs: FINDING no leg started: ${1}s passed and the runner waits on ${name[p]:-a process} (pid $p), so the run was ended"
+  ! check_runner_job || kill -TERM "$PL_RUNNER" 2>/dev/null
+  for ((i=${#tree[@]}-1; i>0; i--)); do kill -9 "${tree[i]}" 2>/dev/null; done
+  stop=$((SECONDS + 10))
+  while kill -0 "${tree[@]}" 2>/dev/null && [ "$SECONDS" -lt "$stop" ]; do sleep 0.2; done
+  ! check_runner_job || ! kill -9 "$PL_RUNNER" 2>/dev/null || sleep 1
+  for p in "${tree[@]}"; do ! kill -0 "$p" 2>/dev/null || left="$left $p"; done
+  [ -z "$left" ] || echo "pass-legs: NOTE still running after the run was ended:$left"
+}
+
+# ---- 4. the list and the three figures, one python call --------------------------------------------
 # `read_manifest` is the declaration module's own reader, so `GATE_LEGS` outranks the kit dir's
 # sibling here exactly as it does there. Each selected row is copied in manifest order with its
 # `argv` behind the leg shim (TOOL-aNimbleMend-13): the runner exports `GATE_LEGS` to every leg, and
@@ -361,27 +597,42 @@ with open(tmp, "w", encoding="utf-8", newline="\n") as f:
     f.write("\n")
 os.replace(tmp, sys.argv[2])
 sys.stdout.reconfigure(newline="\n")
-print("%d %d %d" % (len(rows), pass_legs.PASS_BUDGET_SECONDS, pass_legs.PASS_LIMIT_SECONDS))
+print("%d %d %d %d" % (len(rows), pass_legs.PASS_BUDGET_SECONDS, pass_legs.PASS_LIMIT_SECONDS,
+                       pass_legs.PASS_START_LIMIT_SECONDS))
 ' "$KITDIR" "$PL_GD/gate-pass-legs.json") || exit 2
-read -r PL_DECLARED PL_BUDGET PL_LIMIT <<<"${PL_FIGURES%$'\r'}"
-case "$PL_DECLARED:$PL_BUDGET:$PL_LIMIT" in
-  *[!0-9:]*|:*|*::*|*:) echo "pass-legs: the declaration module answered '$PL_FIGURES', which is not three integers, so nothing ran" >&2; exit 2 ;;
+read -r PL_DECLARED PL_BUDGET PL_LIMIT PL_START <<<"${PL_FIGURES%$'\r'}"
+case "$PL_DECLARED:$PL_BUDGET:$PL_LIMIT:$PL_START" in
+  *[!0-9:]*|:*|*::*|*:) echo "pass-legs: the declaration module answered '$PL_FIGURES', which is not four integers, so nothing ran" >&2; exit 2 ;;
 esac
 
 # ---- 5 to 7. the runner, once, timed by the shell's own clock ------------------------------------
 TZ=UTC0 printf -v PL_STARTED '%(%Y-%m-%dT%H:%M:%SZ)T' -1
-PL_RUN="-"; PL_RC="-"; PL_WALL=0
+PL_RUN="-"; PL_RC="-"; PL_WALL=0; PL_RUNNER=""; PL_VERDICT=""
 if [ "$PL_DECLARED" -gt 0 ]; then
   TZ=UTC0 printf -v PL_RUN 'pass-%(%Y%m%dT%H%M%SZ)T-%s' -1 "$$"
+  # A background child ignores INT, so whatever ends this script is passed to the runner as TERM.
+  _pl_end='trap "" INT TERM HUP; remove_runner_tree; exit'
+  trap "$_pl_end 130" INT; trap "$_pl_end 143" TERM; trap "$_pl_end 129" HUP
   _pl_t0=$SECONDS
   # `GATE_CAUSE` names this pass's head in the runner's verdict (TOOL-dWitnessedBar-25 S2).
   GATE_LEGS="$PL_GD/gate-pass-legs.json" GATE_BASE="$PL_BASE" GATE_RUN_ID="$PL_RUN" GATE_CAUSE="pass:$PL_HEAD" \
-    GATE_FULL= GATE_SELFTESTS= GATE_TURNSTILE=0 "${BASH:-bash}" "$KITDIR/run-gates.sh"
-  PL_RC=$?
+    GATE_FULL= GATE_SELFTESTS= GATE_TURNSTILE=0 "${BASH:-bash}" "$KITDIR/run-gates.sh" &
+  PL_RUNNER=$!
+  while check_runner_job; do
+    for _pl_f in "$PL_GD/gate-run/$PL_RUN"/*.start; do [ ! -e "$_pl_f" ] || break 2; done
+    if [ $((SECONDS - _pl_t0)) -ge "$PL_START" ]; then
+      remove_runner_tree $((SECONDS - _pl_t0)) || break  # it ended by itself, so its own code stands
+      PL_RC=1; PL_VERDICT=NOT-STARTED
+      break
+    fi
+    sleep 1
+  done
+  [ -n "$PL_VERDICT" ] || { wait "$PL_RUNNER"; PL_RC=$?; }
+  trap - INT TERM HUP
   PL_WALL=$((SECONDS - _pl_t0))
 fi
 
-# ---- 7b. the shell scans over the pass's own shell files, whether or not a leg was declared --------
+# ---- 7b. the shell scans for the pass's own shell files, whether or not a leg was declared --------
 # TOOL-dEarlyRed-1. The module's output passes through uncaptured; its exit spells the record's word.
 # The words sit on 10 to 14 and every other code reads refused, so a traceback's exit 1 is never a red
 # scan (TOOL-dEarlyRed-13).
@@ -424,7 +675,7 @@ for fn in sorted(os.listdir(run) if os.path.isdir(run) else [], key=lambda n: n.
     if len(fields) >= 4:
         rows[fields[0]] = (fields[1], fields[3])
 held = keys.get("held", "0")
-verdict = "EMPTY" if not names else keys.get("verdict") or "NO-VERDICT"
+verdict = sys.argv[11] or ("EMPTY" if not names else keys.get("verdict") or "NO-VERDICT")
 over = "limit" if wall > limit else "tolerance" if wall > budget else "none"
 out = [("run_id", run_id), ("base", base), ("head", head), ("started", started), ("exit", rc),
        ("verdict", verdict), ("declared", len(names)), ("wall_s", wall), ("budget_s", budget),
@@ -447,7 +698,7 @@ elif over == "tolerance":
 if held.isdigit() and int(held) > 0:
     print("pass-legs: FINDING held: %s declared leg(s) did not run, held as a self-test or a kit-subject leg" % held)
 ' "$PL_GD" "$PL_RUN" "$PL_BASE" "$PL_HEAD" "$PL_STARTED" "$PL_RC" "$PL_WALL" "$PL_BUDGET" "$PL_LIMIT" \
-  "$PL_SHELL" || echo "pass-legs: the run record at $PL_GD/gate-pass-legs.txt was not written" >&2
+  "$PL_SHELL" "$PL_VERDICT" || echo "pass-legs: the run record at $PL_GD/gate-pass-legs.txt was not written" >&2
 
 # A red runner keeps its own code; a green or absent runner with a red or refused scan exits 1.
 case "$PL_RC" in -|0) ;; *) exit "$PL_RC" ;; esac

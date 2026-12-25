@@ -66,6 +66,13 @@ role = "project-owned"
 include = ["spawn-guard.test.sh"]
 role = "project-owned"
 
+# THE ANSWERED-CALL HOOK'S SUITE IS WITHHELD the same way (TOOL-dFurnishedOrders-6 S9): it runs copies of
+# `answered-calls.js` in fixture repositories, and its leg `answered-calls self-test` is an [[exempt_leg]] row in the
+# deployer's registry.
+[[files]]
+include = ["answered-calls.test.sh"]
+role = "project-owned"
+
 # The fragment `settings-merge.py` wires by default, read with sed by check-wiring.sh as the hooks kit's are.
 [[lf_pin]]
 pattern = "spawn-guard.fragment.json"
@@ -177,7 +184,7 @@ chunk = "selftests"
 [[generated]]
 path = ".claude/agents"
 generator = "render_agents.py"
-why = "one agent type per role whose agent key is true, re-rendered whenever a role file, an overlay, the conf or the governing doc moves"
+why = "one agent type per role whose agent key is true, re-rendered whenever a role file, an overlay, the conf, the governing doc or the loop kit's definition moves, since each file lists the items its role acts in"
 
 [[generated]]
 path = ".claude/roles.json"
@@ -211,7 +218,7 @@ when = "only when the owner asks to attend a build"
 [[drive]]
 stage = "start"
 role = "main"
-command = "python <prefix>/roles/handoff.py render --role gov-prompt-writer --build <slug> --for <role> --input question=<the message body>"
+command = "python <prefix>/roles/handoff.py render --role gov-prompt-writer --build <slug> --for <role> --input question=<the message body> --part pointer"
 when = "an `intake` message read at an item boundary, framed for the role its `for:` line names"
 
 [[drive]]
@@ -223,7 +230,7 @@ when = "work leaving this session for another; a unit's work is offered with uni
 [[drive]]
 stage = "build"
 role = "gov-builder"
-command = "python <prefix>/roles/handoff.py render --role gov-builder --build <slug> --unit <id>"
+command = "python <prefix>/roles/handoff.py render --role gov-builder --build <slug> --unit <id> --part pointer"
 when = "a unit whose spec is READY"
 
 # TOOL-dBoundRoles-18: TOOL-dBoundRoles-1 merged gov-spec-reviewer and gov-diff-reviewer into

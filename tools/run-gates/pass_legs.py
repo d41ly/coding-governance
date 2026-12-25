@@ -86,6 +86,10 @@ PASS_LEG_CAP_SECONDS = 120
 # Where the budget gate reds. A declared list summing above the budget and at or under this is a
 # warning: the band a cost row that rose after the last apply lands in.
 PASS_LIMIT_SECONDS = 690
+# How long a pass-leg run may go before its first leg starts, else pass-legs.sh ends it. The owner's answer
+# of 2026-12-23, five minutes (TOOL-aLeashedReaper-1): two, the first ruling, stopped healthy runs, which had
+# needed up to 162 s (PINNED 2026-12-23, node a).
+PASS_START_LIMIT_SECONDS = 300
 
 # The unattended kit gate is found by its SCRIPT, so a renamed row stays excluded.
 UNATTENDED_GATE = "check-unattended.sh"

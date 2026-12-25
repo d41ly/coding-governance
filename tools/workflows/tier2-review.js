@@ -1,6 +1,6 @@
 export const meta = {
   name: 'tier2-review',
-  version: '1.80', // gov:kit tier2-review@1.80 // gov:kit review-harness@1.80 — BOTH ids: the
+  version: '1.84', // gov:kit tier2-review@1.84 // gov:kit review-harness@1.84 — BOTH ids: the
   // second is this entry's REGISTRY id, and without it a deployer grepping the id the
   // registry uses finds nothing. DEPL-dGaugedVintage-5. — engine identity (deployed verbatim; this field is the deployer's version marker)
   description:
@@ -26,6 +26,13 @@ function chunk(a, n) {
   for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n))
   return out
 }
+
+// --- TOOL-dFurnishedOrders-5 S5 — the policy key `roles.verifier-context`, rendered as FANOUT_CAP is. `cold`
+// withholds the range's commit messages from a diff review's finders and skeptics, `warm` hands them. Any other
+// value stops the run here, before an agent is spawned, rather than running as one of the two.
+const VERIFIER_CONTEXT = 'cold'
+if (VERIFIER_CONTEXT !== 'cold' && VERIFIER_CONTEXT !== 'warm')
+  throw new Error(`tier2-review: VERIFIER_CONTEXT is '${VERIFIER_CONTEXT}', not cold or warm. It is rendered from the policy key roles.verifier-context: set the key and re-render this harness.`)
 
 // --- TOOL-dWellOiledMachine-968 — every text this script hands an agent, as `PROMPTS` ------------------------
 // One `harness.tier2-review.<name>` section of the playbook kit's harness-prompt template per text and per
@@ -632,7 +639,7 @@ const PROMPTS = {
     ]
   },
   "harness.tier2-review.probe-rest": {
-    "text": "4. Otherwise Read every file in it named find-<lens>.json or verify-batch-<n>.json. Return each find file's JSON in finds and each verify file's JSON in verifies, EXACTLY as it is on disk plus a name field holding its file name. Do not repair, complete or re-judge anything: a file that does not parse, or lacks a field the schema requires, is left out and its name listed in skipped.\n5. Whatever steps 3 and 4 found, Read {repo}/{manifest}, the leg manifest. When it parses as JSON whose top level is an array, return legs: the name field of every object in that array, in file order, and legCount: the number of elements of that array. When it is absent, does not parse, or its top level is not an array, leave both out.\nReturn JSON {commonDir, {shape}finds:[...], verifies:[...], skipped:[...], legs:[...], legCount}.\n{repo}\n{manifest}\n{shape}",
+    "text": "4. Otherwise Read every file in it named find-<lens>.json or verify-batch-<n>.json. Return each find file's JSON in finds and each verify file's JSON in verifies, EXACTLY as it is on disk plus a name field holding its file name. Do not repair, complete or re-judge anything: a file that does not parse, or lacks a field the schema requires, is left out and its name listed in skipped.\n5. Whatever steps 3 and 4 found, Read {repo}/{manifest}, the leg manifest. When it parses as JSON whose top level is an array, return legs: the name field of every object in that array, in file order, and legCount: the number of elements of that array. When it is absent, does not parse, or its top level is not an array, leave both out.\n6. Read the MEMORY_ROOT value in {repo}/.memory-tree.conf, without its quotes, and run `git -C \"{repo}\" ls-files -- \"<that value>/gotchas/\"`. Return classes: the file name without `.md` of every line ending in .md but INDEX.md, in order, and classCount: the number of those lines. No such line is classes: [] and classCount: 0. When the file or the value is missing, or the command fails, leave both out.\nReturn JSON {commonDir, {shape}finds:[...], verifies:[...], skipped:[...], legs:[...], legCount, classes:[...], classCount}.\n{repo}\n{manifest}\n{shape}",
     "slots": [
       "repo",
       "manifest",
@@ -788,6 +795,10 @@ const PROMPTS = {
     "slots": [
       "absence"
     ]
+  },
+  "harness.tier2-review.synth-classes-none": {
+    "text": "`Bug-class` records: the list of names on file did not arrive whole, so every new: disposition is refused.",
+    "slots": []
   },
   "harness.tier2-review.synth-confirmed": {
     "text": "`CONFIRMED` findings (survived an adversarial skeptic; the bracketed grade is BINDING):\n{confirmed-items}\n{unverified-block}",
@@ -1289,6 +1300,10 @@ const PROMPTS = {
   },
   "harness.tier2-review.unclassed-refuse": {
     "text": "`none` is refused: home every confirmed finding as class:, gate: or new:.",
+    "slots": []
+  },
+  "harness.tier2-review.verifier-cold": {
+    "text": "VERIFIER CONTEXT: cold — the artifact, the criterion and the claim; the author's commit messages are withheld (roles.verifier-context)",
     "slots": []
   },
   "harness.tier2-review.verify": {
@@ -2773,7 +2788,7 @@ const DIFF_LENSES = [ // gov:lens-slots diff-review
   deriveSlotLens('diff-review', {
     key: 'intent',
     brief:
-      'Intent: does the diff do what its stated intent says? Read the range\'s commit messages and any spec or design document the diff touches or those messages name, then report an acceptance criterion with no code behind it, a stated mechanism that is not the one built, and scope beyond what was asked.',
+      'Intent: does the diff do what its stated intent says? Read what the INTENT block above names and any spec or design document the diff touches, then report an acceptance criterion with no code behind it, a stated mechanism that is not the one built, and scope beyond what was asked.',
   }),
 ]
 // TOOL-aSightedSkeptic-7 S3 - a LIGHT diff review's lenses, as KEYS (spec F1: 70 of the 76 classed
@@ -2978,11 +2993,12 @@ const notedLenses = Object.keys(runNotes)
 if (!notedLenses.length)
   log('WARNING: no `lensNotes` supplied — every lens runs on the kit\'s generic brief, with no project addendum')
 // TOOL-aSightedSkeptic-3 S4 - a run told nothing about what its subject is FOR is announced, on both
-// kinds: here before the first agent, and in the synthesis's RUN INTEGRITY block on every run.
+// kinds: here before the first agent, and in the synthesis's RUN INTEGRITY block on every run. Under a cold verifier
+// context the lenses had no commit messages, so neither this line nor `intentWhose` says they did (TOOL-dFurnishedOrders-30).
 const intentAbsent = !a.context && !SPECS.length
 if (intentAbsent)
   log('WARNING: neither `specs` nor `context` was supplied — the lenses were told nothing about what this ' +
-    (isSpec ? 'spec set' : 'change') + ' is for' + (isSpec ? '' : ', beyond the range\'s commit messages') +
+    (isSpec ? 'spec set' : 'change') + ' is for' + (isSpec || VERIFIER_CONTEXT === 'cold' ? '' : ', beyond the range\'s commit messages') +
     '; pass the intent documents as `specs` or describe the change in `context`')
 // TOOL-aSightedSkeptic-7 S4/S6 - the lenses a light run SKIPS, in LENSES order; [] on a spec audit and
 // on a full run. Derived once, announced here before the first agent, and read by the Find thunk, the
@@ -3154,7 +3170,9 @@ else if (checklistWhy === null) log(`WARNING: \`checklist\` was ${checklistAbsen
 // re-run texts differ from both sides' prompts, so neither side's lens files may answer the merge.
 // TOOL-dFairHearing-5 S5 - r4, ONE bump for the whole dFairHearing build: the diff skeptic's prompt
 // gains the `duplicate of id=<n>` form, so no verify file judged under the old prompt is reused.
-const REVIEW_SHAPE = 'lenses5-r4'
+// TOOL-dFurnishedOrders-5 S5 - r5: the intent lens's brief defers to the INTENT block, so no lens file written under
+// the brief that ordered the commit messages read answers this one.
+const REVIEW_SHAPE = 'lenses5-r5'
 // TOOL-aSightedSkeptic-3 S5 - `specs` is interpolated by renderIntent(), so it joins the print too.
 // TOOL-aSightedSkeptic-4 S7 - so does the PARSED checklist: a CRLF string and its LF twin are one key,
 // and a lens swept under one checklist is never reused under another.
@@ -3172,6 +3190,8 @@ const REVIEW_SHAPE = 'lenses5-r4'
 // role cannot make one stale, and the other finder key is never read.
 // TOOL-dFairHearing-2 S4 - and `preset`, ONLY off its `unit-spec` default, so a design-audit run never
 // reuses a unit-spec run's lens files on the same subjects and every key a run without it derives holds.
+// TOOL-dFurnishedOrders-5 S5 - and `verifierContext`, ONLY on a cold diff run, so a cold run and a warm one never
+// share a lens file; a spec audit's prompts are the same under either.
 // TOOL-dFairHearing-3 S5 - and `optIn`, ONLY when not empty, so a swapped run never resumes an unswapped
 // one's lens files and every key a run without it derives holds.
 // TOOL-dFairHearing-9 S4 - the notes print as the run's own, `runNotes`, so a flat-form caller and a
@@ -3183,7 +3203,7 @@ const REVIEW_SHAPE = 'lenses5-r4'
 const inputPrint = deriveFnv1a(renderCanonical(Object.assign({ shape: REVIEW_SHAPE, context: context, byDesign: byDesign, priorFindings: priorFindings, lensNotes: runNotes, specs: SPECS, checklist: checklist, intensity: intensity, ...(isSpec ? { probeRules: PROMPTS['harness.tier2-review.probe-policy'].text } : {}),
   ...(prevBlobCount ? { prevBlobs: subjects.map((x) => (x && typeof x === 'object' && x.prevBlob !== undefined ? x.prevBlob : null)) } : {}) }, workerType ? { workerType: workerType } : {},
   roledJudges ? { roles: { find: roles[finderKey] || null, verify: roles.skeptic || null } } : {}, preset !== 'unit-spec' ? { preset: preset } : {},
-  optInKeys.length ? { optIn: optIn } : {}, twinned ? { twin: true } : {}, fixJudge === 'class' ? { fixJudge: fixJudge } : {},
+  optInKeys.length ? { optIn: optIn } : {}, !isSpec && VERIFIER_CONTEXT === 'cold' ? { verifierContext: VERIFIER_CONTEXT } : {}, twinned ? { twin: true } : {}, fixJudge === 'class' ? { fixJudge: fixJudge } : {},
   // TOOL-dFairHearing-18 S1 - and the checked `walk` with the walk rules on a whole-design run alone, since the walker
   // prompts carry both, so every other run's key holds and each run of a walk keys apart; the rules are the text of
   // the section `harness.tier2-review.walk-brief`, read from PROMPTS (TOOL-dWellOiledMachine-968 S5).
@@ -3236,6 +3256,9 @@ const probe = await runWithRetries(
         // S31 - its members are untyped, so the harness's check below, not the schema, judges a non-string.
         legs: { type: 'array' },
         legCount: { type: 'integer' },
+        // TOOL-aSharpLatch-3 S1 - optional and untyped as `legs` is: the name of every tracked bug-class record.
+        classes: { type: 'array' },
+        classCount: { type: 'integer' },
         // Optional (spec F2): a probe that omits it reads as every subject UNCHECKED, never as none moved.
         ...(isSpec ? { blobs: { type: 'array', items: { type: 'object', required: ['path', 'now'], properties: { path: { type: 'string' }, now: { type: 'string' } } } } } : {}),
       },
@@ -3260,11 +3283,21 @@ if (!probeLive) log('WARNING: the resume probe died — nothing could be reused,
 // `legs` read no manifest, and then every `gate:` disposition is refused and the log and RUN INTEGRITY say so.
 // TOOL-dFairHearing-23 S31 - and the list is used WHOLE or not at all: empty, a length other than the probe's `legCount`,
 // a non-string, an empty string or a duplicate reads as no leg manifest, so a truncated list never stands as one.
-const probeLegs = probeLive && Array.isArray(probe.legs) ? probe.legs : []
-const legs = probeLegs.length && probeLegs.length === probe.legCount &&
-  probeLegs.every((x, i) => typeof x === 'string' && x && probeLegs.indexOf(x) === i) ? probeLegs.slice() : null
+// TOOL-aSharpLatch-3 S2 - the rule as one function, since the bug-class names below are judged by it too. It answers an
+// empty list as whole; a leg manifest with no leg is none, so `legs` alone reads that as null.
+function readWholeList(list, count) {
+  return Array.isArray(list) && list.length === count &&
+    list.every((x, i) => typeof x === 'string' && x && list.indexOf(x) === i) ? list.slice() : null
+}
+const wholeLegs = probeLive ? readWholeList(probe.legs, probe.legCount) : null
+const legs = wholeLegs && wholeLegs.length ? wholeLegs : null
 log(legs ? `leg manifest: ${legs.length} leg name(s) read from ${gateManifest}`
   : `WARNING: no leg manifest was read from ${gateManifest} — every gate: disposition is refused`)
+// TOOL-aSharpLatch-3 S2/S5 - the name of every bug-class record on file, or null where the list did not arrive whole. An
+// empty list is a folder with no record. HONEST LIMIT: a list and a count that are wrong together pass.
+const classesOnFile = probeLive ? readWholeList(probe.classes, probe.classCount) : null
+log(classesOnFile ? `bug-class records: ${classesOnFile.length} name(s) on file`
+  : 'WARNING: the list of bug-class names on file did not arrive whole — every new: disposition is refused')
 // TOOL-aEvidencedLens-4 S4/S6 - the move check's judging half. A subject is MOVED when the probe read a
 // 40-hex hash that does not begin with the pinned blob, and UNCHECKED when no usable hash came back: a
 // dead probe, a missing `blobs` key or row, or an empty `now` never reads as "none moved".
@@ -3324,8 +3357,9 @@ for (const run of FINDER_RUNS)
 // needs the shas the resume probe resolved. Two lines are worded by role, and a diff skeptic gets
 // one more, SCOPE; a spec audit has no range, so nothing in it is older than the review (spec F2).
 // TOOL-aSightedSkeptic-3 S2/S3 - THE INTENT BLOCK, inside the brief so finders and skeptics share it.
-// The diff kind ALWAYS names the range's commit log over the RESOLVED shas (two dots: `log a..b`
-// lists the commits `diff a...b` introduces), with or without `specs` (spec F2). The harness has no
+// Under a warm verifier context the diff kind names the range's commit log over the RESOLVED shas (two dots:
+// `log a..b` lists the commits `diff a...b` introduces), with or without `specs` (spec F2); under cold, one line
+// saying the author's messages are withheld stands in its place (TOOL-dFurnishedOrders-5 S5). The harness has no
 // filesystem, so a listed document that is missing is the lens's to report. A spec audit has no
 // range: its `specs` are sibling context, read for agreement and never reported against.
 function renderIntent() {
@@ -3334,7 +3368,8 @@ function renderIntent() {
     return SPECS.length
       ? renderHarnessPrompt('harness.tier2-review.intent-sibling', { listed: listed })
       : renderHarnessPrompt('harness.tier2-review.intent-sibling-none', {})
-  const commits = renderHarnessPrompt('harness.tier2-review.intent-commits', { repo: repo, base: baseSha, head: headSha,
+  const commits = VERIFIER_CONTEXT === 'cold' ? renderHarnessPrompt('harness.tier2-review.verifier-cold', {})
+    : renderHarnessPrompt('harness.tier2-review.intent-commits', { repo: repo, base: baseSha, head: headSha,
     'no-spec': SPECS.length ? '' : renderHarnessPrompt('harness.tier2-review.intent-no-spec', {}) })
   return renderHarnessPrompt('harness.tier2-review.intent', { 'intent-rest': SPECS.length
     ? renderHarnessPrompt('harness.tier2-review.intent-named', { listed: listed,
@@ -3976,8 +4011,10 @@ function extractFindingClasses(claim, items) {
   }
   return names
 }
-// The class slugs the disposition check hands over: each slug-led item's, once, in item order. A `C<n>` is no class.
-const classSlugs = CHECKLIST_ITEMS.map(extractItemSlug).filter((s, i, all) => s && all.indexOf(s) === i)
+// The class slugs the disposition check hands over: each slug-led item's in item order, then every bug-class name on file
+// (TOOL-aSharpLatch-3 S3), each once. A `C<n>` is no class. RUN INTEGRITY counts the first group alone as handed.
+const handedSlugs = CHECKLIST_ITEMS.map(extractItemSlug).filter((s, i, all) => s && all.indexOf(s) === i)
+const classSlugs = handedSlugs.concat((classesOnFile || []).filter((s) => handedSlugs.indexOf(s) === -1))
 
 // TOOL-aSightedSkeptic-8 S3 - THE LEDGER, every finding and its verdict in id order, refuted ones
 // included: the only place a refuted finding reaches a record. Read through verdictById by the
@@ -4211,6 +4248,7 @@ const integrityLine = fixJudge === 'class'
       : integrityVariant === 'read-unread' ? renderHarnessPrompt('harness.tier2-review.integrity-read-unread', integrityValues)
         : renderHarnessPrompt('harness.tier2-review.integrity-read', integrityValues))
 const intentWhose = isSpec ? (SPECS.length ? renderHarnessPrompt('harness.tier2-review.intent-whose-spec', {}) : '')
+  : VERIFIER_CONTEXT === 'cold' ? ''
   : SPECS.length || a.context ? renderHarnessPrompt('harness.tier2-review.intent-whose-diff', {})
     : renderHarnessPrompt('harness.tier2-review.intent-whose-none-diff', {})
 const facts = [
@@ -4259,15 +4297,17 @@ const facts = [
     // TOOL-dFairHearing-7 S3 - what the twin blocks held, so a run that flagged nothing is told from one handed nothing.
     addressTwins === 'shown' ? renderHarnessPrompt('harness.tier2-review.synth-shown', { refuted: refuted.length, pairs: twinPairs.length }) : null,
     // TOOL-dFairHearing-8 S4-S6 - what the disposition check below is handed, on every run.
-    legs ? renderHarnessPrompt('harness.tier2-review.synth-legs-line', { unclassed: unclassed, slugs: classSlugs.length, legs: legs.length, manifest: gateManifest })
-      : renderHarnessPrompt('harness.tier2-review.synth-legs-line-none', { unclassed: unclassed, slugs: classSlugs.length, manifest: gateManifest }),
+    legs ? renderHarnessPrompt('harness.tier2-review.synth-legs-line', { unclassed: unclassed, slugs: handedSlugs.length, legs: legs.length, manifest: gateManifest })
+      : renderHarnessPrompt('harness.tier2-review.synth-legs-line-none', { unclassed: unclassed, slugs: handedSlugs.length, manifest: gateManifest }),
+    // TOOL-aSharpLatch-3 S5 - no whole list of names on file, so no `new:` is legal.
+    classesOnFile ? null : renderHarnessPrompt('harness.tier2-review.synth-classes-none', {}),
     // TOOL-dFairHearing-8 S6 - THE DISPOSITIONS, `review.report`'s grammar, the report step's to assign (spec section 8
     // F1). The harness checks what comes back against exactly what this block names.
     renderHarnessPrompt('harness.tier2-review.synth-dispositions', { 'class-slug': CLASS_SLUG,
       'unclassed-line': renderHarnessPrompt('harness.tier2-review.synth-unclassed', { unclassed: unclassed, rule: unclassed === 'refuse'
         ? renderHarnessPrompt('harness.tier2-review.unclassed-refuse', {}) : unclassed === 'reason'
           ? renderHarnessPrompt('harness.tier2-review.unclassed-reason', {}) : renderHarnessPrompt('harness.tier2-review.unclassed-owner', {}) }),
-      'slugs-line': classSlugs.length ? renderHarnessPrompt('harness.tier2-review.synth-slugs', { count: classSlugs.length, slugs: classSlugs.join(', ') })
+      'slugs-line': classSlugs.length ? renderHarnessPrompt('harness.tier2-review.synth-slugs', { count: classSlugs.length, slugs: classSlugs.map(renderPromptLine).join(', ') })
         : renderHarnessPrompt('harness.tier2-review.synth-slugs-none', {}),
       'legs-block': legs ? renderHarnessPrompt('harness.tier2-review.synth-legs', { count: legs.length, 'leg-lines': legs.map((x) => `  - ${renderPromptLine(x)}`).join('\n') })
         : renderHarnessPrompt('harness.tier2-review.synth-legs-none', { manifest: gateManifest }),
@@ -4483,8 +4523,9 @@ if (synth) {
 }
 
 // TOOL-dFairHearing-8 S7 - THE DISPOSITION CHECK, after the tally, over confirmed ids only. One disposition's fault,
-// '' when it is legal: `class:` a handed slug, `gate:` a handed leg name, `new:` a slug in the grammar that is no handed
-// slug, or `none` where `unclassed` admits it, with a non-empty reason.
+// '' when it is legal: `class:` a handed slug, `gate:` a handed leg name, `new:` a slug in the grammar that names no
+// bug-class record on file and no handed slug (TOOL-aSharpLatch-3 S4), or `none` where `unclassed` admits it, with a
+// non-empty reason.
 const NEW_SLUG = new RegExp('^' + CLASS_SLUG + '$')
 function checkDisposition(d) {
   const s = typeof d.disposition === 'string' ? d.disposition : ''
@@ -4500,6 +4541,8 @@ function checkDisposition(d) {
   if (form === 'gate') return !legs ? `is ${said}, and no leg manifest was read, so no gate: disposition is legal`
     : legs.indexOf(name) !== -1 ? '' : `is ${said}, and ${JSON.stringify(name)} is no leg of ${gateManifest}`
   if (form === 'new') return !NEW_SLUG.test(name) ? `is ${said}, and ${JSON.stringify(name)} is no slug matching ${CLASS_SLUG}`
+    : !classesOnFile ? `is ${said}, and the bug-class names on file did not arrive whole, so no new: disposition is legal`
+    : classesOnFile.indexOf(name) !== -1 ? `is ${said}, and the record ${name}.md exists, so the finding is an instance to add to that file: dispose it as class:${name}`
     : classSlugs.indexOf(name) !== -1 ? `is ${said}, a handed class slug, so it is class:${name}` : ''
   return `is ${said}, outside the forms class:<slug> | gate:<leg> | new:<slug> | none`
 }

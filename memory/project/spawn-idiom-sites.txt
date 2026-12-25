@@ -212,7 +212,7 @@ tools/runlog/adopt-runlog.sh	path-subst	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d
 tools/runlog/adopt-runlog.sh	var-pipe	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/adopt-unattended.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/adopt-unattended.sh	var-pipe	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/adopt-unattended.test.sh	cat-file	16	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
+tools/unattended/adopt-unattended.test.sh	cat-file	19	f4840bca37d39819a63ec41e4bdf9e15e9a7a33d	widened:2026-12-23-build-TOOL-dFurnishedOrders-38-widen-58
 tools/unattended/adopt-unattended.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-arms-groups.sh	path-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-arms-groups.test.sh	path-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -271,7 +271,7 @@ tools/unattended/unattended.sh	cat-file	6	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d
 tools/unattended/unattended.sh	date-fmt	7	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/unattended.sh	path-subst	12	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/unattended.sh	printf-subst	7	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/unattended.sh	pure-fn-subst	42	f7bca325221202d9005ab33d2158960d66408c0a	widened:2026-12-21-build-TOOL-dSettledFork-8-widen-18
+tools/unattended/unattended.sh	pure-fn-subst	42	4e4acaa11ca0be70e9fe729dcb0ebadd9482da8f	widened:2026-12-24-build-TOOL-dFurnishedOrders-72-widen-73
 tools/unattended/unattended.sh	var-pipe	62	ee37d2433ae0c6ebfa7617c9bf5cc251413fa310	widened:2026-12-23-build-TOOL-dMendedMail-15-widen-2
 tools/unattended/unattended.test.sh	cat-file	17	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/unattended.test.sh	date-fmt	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -292,10 +292,10 @@ tools/workflows/tier2-review.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2f
 tools/workflows/tier2-review.test.sh	var-pipe	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/workflows/unattended-build.test.sh	cat-file	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/workflows/unattended-build.test.sh	path-subst	5	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/workflows/unattended-build.test.sh	printf-subst	95	c5902af2ee989d4554a8b8f98487a513f62387e0	widened:2026-12-14-build-TOOL-dFreeFlow-14-widen-8
+tools/workflows/unattended-build.test.sh	printf-subst	92	c5902af2ee989d4554a8b8f98487a513f62387e0	widened:2026-12-14-build-TOOL-dFreeFlow-14-widen-8
 tools/workflows/unattended-build.test.sh	pure-fn-subst	36	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/workflows/unattended-build.test.sh	var-pipe	71	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-92-widen-38
-tools/roles/spawn-guard.test.sh	cat-file	18	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-92-widen-38
+tools/roles/spawn-guard.test.sh	cat-file	19	1fd9b201bc746eaa44ee2550cbf2d0b3b5e11e6f	widened:2026-12-22-build-TOOL-aCountedHours-30-widen-6
 tools/roles/spawn-guard.test.sh	path-subst	5	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-92-widen-38
 tools/memory-tree/gov-claim.sh	var-pipe	3	08a895a66feb42430e5d6ec87f1571c34d3a9a59	widened:2026-11-25-build-TOOL-dTotalRecall-114-widen-17
 tools/roles/adopt-roles.sh	var-pipe	1	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-17-widen-40

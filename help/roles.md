@@ -12,8 +12,19 @@ reference; this page is the short version.
 
 ## How a task reaches an agent
 
-1. **Kickoff writes the card.** Its `## task` block carries the goal, scope, cut-line, To-do, Reuse,
-   acceptance check and gates.
+1. **The orientation scout writes the card.** At session start `/session-kickoff` spawns
+   `gov-orienter` once, in a sidechain, from a rendered work order whose `question` is your message and
+   the session id. The scout runs the kickoff's steps, appends the card and returns it; the main session
+   puts the card's `## open` rows to you. Where the kit ships no scout, or no build folder exists yet to
+   render its work order under, the main session runs the steps itself. The card's `## task` block carries
+   the goal, scope, cut-line, To-do, Reuse, acceptance check and gates. Each record under `## records` is
+   re-checked once, as the card is appended: a record older than a source it cites gets a
+   `RECALL — stale <record> stale=<source>@<blob>` line beneath its row, so re-read that source before you
+   act on the record. A `RECALL — unchecked: <why>` line means the check could not answer, not that the
+   records are fresh. Above those sections the card holds a `project-map —` cell, the project map's header
+   and the build's neighbourhood in it: its layer, its chain build's line, its features, its gap areas and
+   the live builds its write set overlaps. The scout composes it and the append checks the header's shape,
+   never the rows. It reads `project-map — not-installed: …` where the tree holds no map renderer.
 2. **The orientation scout places a request; you record its placement and check it.** Handed a request
    to place, the orientation scout, `gov-orienter`, returns `outcome: placed`, the `disposition`,
    `reason`, `evidence` and `observations` lines of its placement, and an `answers` line naming the
@@ -25,7 +36,7 @@ reference; this page is the short version.
    one JSON object, and refuses a file that is not that text byte for byte, or an agent that is not
    `gov-orienter`, so text you typed is never recorded as the scout's placement. Before it reads
    a line, `place` runs the roles kit's `handoff.py check-return-file --role gov-orienter --file <file>`:
-   a return missing a field its template requires, `outcome` among them, naming no work order, or
+   a return missing a field its template requires, `outcome` and `establishes` among them, naming no work order, or
    answering a work order whose marker names another role is refused, one
    `placement: refused — return — <defect>` line each, and nothing is recorded. The return is `key:
    value` lines or one JSON object, and a return the return check sent back is the JSON; `place` reads
@@ -39,9 +50,12 @@ reference; this page is the short version.
    practices it needs, under `rules`. It also says when the role is mandatory, under `mandatory`, and
    where its output goes, under `output`. Its limits are under `never`, each paired with the hook,
    gate leg or stated absence that enforces it, and what it hands back is the typed template under
-   `return`, which always holds a closed `outcome`. Its agent carries those rule lines and the
-   charter's Protocols and Facts sections whole, and its role text closes with `## Never`,
-   `## Ceiling` (its tools, its write class and the gate legs it may run) and `## Return`.
+   `return`, which always holds a closed `outcome`. Every role also returns `establishes`: the rows its work
+   settles for whatever follows, each `<row id> · <kind> · <text>`, or an empty list. Its agent carries those rule lines, the
+   charter's Facts section whole and the protocol sections it names under `slices`, and its role text
+   closes with `## Never`,
+   `## Ceiling` (its tools, its write class and the gate legs it may run), `## Return` and
+   `## Trust`, what it may act on without checking again (see "What each agent line tells you").
 4. **The handoff renderer joins them.** `handoff.py render` writes one prompt file under the build's
    `prompts/` folder, with `## Role` and then `## Task`, filled from the card, the build's brief and
    any `--input` values. A spec writer's task also carries the brief's `## The prompt`, the owner's
@@ -52,8 +66,76 @@ reference; this page is the short version.
    `--input`, the rows file `--upstream` names: the commitments its upstream items established, which
    the loop kit's `upstream.py rows` prints, then the line telling the agent to answer each row
    `used`, `bypassed` or `not-applicable` in its return. Without `--upstream` the task names the key as
-   not supplied; for a role not reading it, `--upstream` is refused. A required input that is missing
-   or still a placeholder refuses by name. The prompt carries no charter text: the charter rides once, in the agent file.
+   not supplied; for a role not reading it, `--upstream` is refused, and so is a file with a line that is no
+   such row. Every task also carries a `### return-schema` block, the JSON Schema of that one order's return: with
+   rows handed, a return that leaves a row out, answers one twice or answers a row nobody handed fails it and is
+   sent back naming the row. For the unit harness, `handoff.py return-schema --role gov-builder --part rows` prints
+   the part you pass as `returnRows`. A required input that is missing
+   or still a placeholder refuses by name. Every prompt rendered for a unit carries a `### bug-classes` block: the bug
+   classes the unit's spec lists under `### Bug classes`, each with its description and its record's path, after the
+   universal ones. Its `slot bug-classes ·` line reads `filled`, `searched-empty` where the spec names none, or
+   `not-installed` where no memory-tree kit can look them up, and a class the catalogue does not hold refuses the
+   render. A build's agent checks its change against exactly those, where it once ran a checklist chosen by the
+   files it touched; only a review still does that. The prompt carries no charter text: the charter rides once, in the agent file.
+   Eight more blocks hand material in the same shape, each with a line `slot <name> · <state>`:
+   - `### memory`, in every prompt: the records and sections you name with `--read`, each with its bytes, under
+     `memory.item-budget`. It reads `searched-empty` where you name none.
+   - `### code-notes`, in every prompt: notes on the code of the features the task touches, at most 2 KB. One policy key
+     says how `### code-notes` arrives, `annotations.delivery`: `work-order` (the default), `on-demand` or `off`. The first
+     puts the notes in the block, the second only the commands that print them, and `off` leaves the block out. No reader
+     hands a prompt its feature tags yet, so the block reads `not-installed`.
+   - `### instructions`, in every prompt for an item of the loop: the instructions scoped to those same features that the
+     role does not already carry, each as its text or, where `instructions.slices` is `pointer`, as the command that shows
+     it. It too reads `not-installed` until a reader hands a prompt its feature tags.
+   - `### legacy`, for a role that writes product code: the findings your baseline ledgers still tolerate in the files the
+     item may write, one line per file with each ledger's name and count. The policy key `retrofit.slot-bytes` limits it to
+     `512`, `1024` (the default) or `2048` bytes; past that, one line says how many files were left out and where they are read.
+   - `### house-index`, for the reuse scout alone, ahead of its other material. The policy key
+     `roles.orientation.house-index` chooses `handed` (the default), the whole index, which can take a minute or more to
+     generate, so give that render a timeout above three minutes; `pointer`, the command that prints it; or `off`, no block.
+   - `### map`, the project map: one line per part of the project, for the roles one policy key names:
+     `memory.project-map`: `structural-roles` (the default), `every-role` or `owner-only`.
+     The structural roles are the orientation scout, the planner, the architect, the spec writer, the reviewer and the
+     researcher, and for an item of the loop they get it only where its row says `map = "base"`. A role you left out with
+     `instructions.exclude` is left out of the set too, and the render prints one line naming it. A role in the set whose
+     file is gone and that you did not exclude also fails `check_roles.py`. `every-role` is every
+     role that acts as an item, so all but the prompt writer, and `owner-only` is no role. A second key says which
+     namespaces are unfolded after the map, written out part by part:
+     `memory.map-unfold`: `item-declared` (the default), `none` or `all`.
+     `item-declared` takes the ones the item's `unfolds` lists, and `all` every registered one. Until the tree holds a map
+     renderer, `gov_map.py`, the block reads `not-installed` and names the unfolds that role would get.
+     `memory.map-budget` and `memory.map-overflow` are the renderer's own limit, and a map it refuses refuses the render,
+     naming `memory.map-budget`.
+   - `### code`, the code around the files the item is about to touch: each definition in them, then what calls it, what it
+     calls, what tests it and the other files of its kit, one line each, a path with its line range and a name and never
+     the code itself. A file your commit does not hold yet has nothing to list. One policy key names the roles:
+     `memory.code-roles`: `every-role` (the default), `working-roles` or `structural-roles`.
+     The working roles are the spec writer, the builder, the tester, the researcher, the architect and the reviewer. A
+     second key is the most it may take, counted in units of 1,024 bytes:
+     `memory.code-budget`: `<n>k`, `16k` by default, so 16,384 bytes.
+     Past it, a line says how many rows were left out and gives the `code_record.py neighbourhood` command that lists them,
+     ready to run from the repository root; where the files are too many for the line, ` (and <n> more seed path(s))` after
+     the command counts the ones it leaves out.
+     It reads `not-installed` with the reason where the prompt names no item, the item names no files, or git or
+     `code_record.py` does not answer, and `searched-empty` where those files define nothing.
+   - `### problems`, in every prompt cut for an item with `--item`: the problems other sessions filed on the remote
+     with `--register problem` whose path is one of the files the item may write, holds one or sits inside one. Each is a
+     row, `problem#<id> · finding · <path> — <the first line of its text>`, and the agent's answer must say `used`,
+     `bypassed` or `not-applicable` for each, or it goes back to be corrected. The remote is read again at each render,
+     so a problem filed a minute ago is there. The same read by hand is
+     `bash tools/unattended/unattended.sh --problems-for <item>`, the files on stdin, one per line. <!-- usage: verb:unattended.sh:--problems-for 2cef379e -->
+     It reads `not-installed` with the reason where `RUN_CLAIMS` is not on, the remote did not answer, the item names no
+     files or the unattended kit is not installed, and `searched-empty` where the problems were read and none is about
+     those files. Nothing marks a problem as solved yet, so a solved one still shows, and a problem filed about something
+     other than a path is left out.
+
+   The prompt writer gets no `### map` and no `### code` of its own: the prompt it frames, rendered with `--for`, carries the
+   ones of the role it frames.
+
+   A state is `filled`; `searched-empty`, looked and found nothing; `not-installed`, with the reason nothing could be
+   looked up; or, for `### legacy`, `not-seeded`, naming each ledger that was never filled, so an empty answer from it
+   would prove nothing.
+
    What a render hands for the spec, the brief and the session card is the policy key
    `roles.handoff-inputs`. Under `reference`, the default in every preset, `--input spec=<path>` and
    `--input prompt=<path>` are each handed as the fact line pinning the file's blob and one line
@@ -70,7 +152,10 @@ reference; this page is the short version.
    `<!-- gov:fact key=<key> class=<class> -->`. The key names what the value was cut from:
    `record:<path>@<12 hex>` for a record or the card, `blob:<path>@<12 hex>:1-<n>` for `input:code`,
    `cmd:` for a typed argument. The class, `witnessed`, `decided` or `claimed`, is derived from the key
-   and its source, never typed. The content follows its fact line inside a fence of backticks one
+   and its source, never typed. A `claimed` record older than a source it cites is still handed, its line
+   closing `class=claimed stale=<source>@<12 hex> -->`, or `@absent` where the source is gone. `stale=unchecked`
+   means nothing looked, because the codebase-map kit is missing or could not answer, so do not take that record as
+   fresh; the render prints one `recall unchecked: <why>` line. The content follows its fact line inside a fence of backticks one
    longer than any backtick run it holds, so a fact line or `gov:handoff` marker line the content
    quotes, as a spec often does, is read as text, never as a fact or a marker. A typed input,
    `--input question=` or `--input diff=`, is your own text and is written without a fence. A line
@@ -113,36 +198,73 @@ reference; this page is the short version.
    marker. `check_roles.py`'s R16 refuses a work order whose marker carries no `item=`, and a return
    with no such line, one naming another work order or one whose `task-sha` differs. The paths
    `work-order-legacy.txt` lists, the records written before the rule armed, are not refused.
-5. **The prompt writer frames the task: render it with `--for`, spawn it, render the role with `--framed-by`.**
+5. **The prompt writer frames the task: render it with `--for`, spawn it, spawn the role with what it returns.**
    While the policy key `prompts.author` is `prompt-writer`, its default, a direct spawn of any role
-   takes these three calls. First `handoff.py render --role gov-prompt-writer --for <role> --build <slug>
-   --unit <id> --input question=<your details>`, adding the `--input` values the role reads, and spawn
-   the prompt writer with that task and the name it prints. `--for` hands it your details under
+   takes these three steps. First `handoff.py render --role gov-prompt-writer --for <role> --build <slug>
+   --unit <id> --input question=<your details> --part pointer`, adding the `--input` values the role reads and any
+   `--item`, `--allowance` or `--read` it needs, and
+   spawn the prompt writer with the two lines and the name it prints. `--for` hands it your details under
    `input:question` and the role's whole work order under `input:work-order`: its role text, every input
    it reads, its allowance and its return template. Only `--for` fills that input, and
-   `--input work-order=` is refused. The prompt writer writes nothing. It returns `framed` with `job` and
-   `nostop`, and `population` and `added` where it has them, or a refusal (see "When a role refuses
-   its item"). Then
-   `handoff.py render --role <role> ... --framed-by <the prompt writer's agent id>` reads that return
-   from the prompt writer's own transcript in your session, so you retype none of it, and you spawn the
-   role with that task. The agent must be typed `gov-prompt-writer`, its first message a prompt writer's
+   `--input work-order=` is refused. The order's last block, `### destination`,
+   records the arguments you gave. The prompt writer runs `handoff.py frame <its own prompt file>` with its
+   framing, `job`, `open` and `nostop`, and `population` and `added` where it has them, as one JSON object on
+   standard input. `open` lists what the role opens first, at most twelve lines of `- <path>` or
+   `- <path>#<symbol>`; a path git does not track or a symbol the file does not define is refused, and so is a
+   framing with no `open` when you gave a `spec`. That checks the framing, renders the role's prompt file from
+   the recorded arguments and prints the role's two lines and its name. The prompt writer returns `framed` with those lines as `spawn` and the name as
+   `description`, and you spawn the role with them. It may return a refusal instead (see "When a role refuses
+   its item").
+
+   Give the prompt writer what it needs to read: `--input spec=` and `--input prompt=` name the spec and the brief,
+   and your details name any previous return by its path. With a spec, and only for a role that writes
+   product paths, as `gov-builder` does, its order also carries `input:spec-drift`: the paths under the spec's
+   `### Files touched` that are gone since the spec's revision was committed, and the commits since that touched one.
+   The commits of the spec's own unit, and the paths they deleted, stand apart in it under `this unit's own commits`,
+   and are never a reason to refuse. Only the render fills it, so `--input spec-drift=` is refused. Where the spec no
+   longer matches the tree, the prompt writer returns a refusal with `actor` `producer` and renders nothing. Its
+   `remedy` names the spec and what no longer holds: spawn `gov-spec-writer` on that spec, then start this step again.
+   The framing of `gov-spec-writer` carries no drift block, so that spawn is not refused for the same drift.
+
+   Several tasks of one role at one item take one prompt-writer call while `prompts.batch` is `per-batch`, its default:
+   render the prompt writer once with `--item <tag>`, one `--unit <id>` per unit and no `--input spec=`. It returns
+   `tasks`, one framing per unit, and renders nothing; run the `--framed-by` line below once per unit with that one agent id.
+
+   Where the prompt writer cannot render, it returns the framing itself, `job` and `nostop` with no `spawn`. Then
+   `handoff.py render --role <role> ... --framed-by <the prompt writer's agent id> --part pointer` reads that
+   return from the prompt writer's own transcript in your session, so you retype none of it, and you spawn the
+   role with the two lines it prints. The agent must be typed `gov-prompt-writer`, its first message a prompt writer's
    work order of the same build, and its return must pass the return check with `outcome` `framed`,
-   `job` and `nostop`; anything else is refused, naming what failed. Where that return is `key: value`
+   `job` and `nostop`; anything else is refused, naming what failed. Where either return is `key: value`
    lines, each framing field runs on to the next line naming a field, so a stop list arrives with all
    its items, and a framing holding lines that belong to no field is refused with those lines named.
-   The role's task then ends with one block per field, `### framing:job`, `### framing:population`,
-   `### framing:added` and `### framing:no-stop`, each holding the field as the prompt writer wrote it, and the job block closes
+   The role's task then ends with one
+   block per field, `### framing:job`, `### framing:open`, `### framing:population`, `### framing:added` and
+   `### framing:no-stop`, each holding the field as the prompt writer wrote it, and the job block closes
    with `Framed by: <the prompt writer's prompt path> task-sha=<12hex>`. The blocks sit inside the bytes
    the task-sha covers. The prompt writer's own task is your details as you gave them, and is never
    framed. Under `requesting-worker-rendered` you render the role's task yourself, with no
    `--framed-by`. Work handed to another session is framed there: see "How work passes to another session".
 
+   Several tasks of one role at one item, such as five spec writers, need one prompt-writer call and not
+   five. The policy key `prompts.batch` decides: `per-batch`, its default, frames them together, and
+   `per-task` frames each alone. For a batch, give the first render `--item <tag>` and one `--unit <id>`
+   per task, and leave `--input spec=` out, because each unit's spec is found in the build's `spec/`
+   folder by the id on its first line. The batch work order holds one `### input:work-order:<unit id>`
+   block per unit, and the prompt writer returns `tasks`, one entry per unit. Then render the role once
+   per unit, each with that one agent id in `--framed-by`: the render splits the return and hands each
+   agent its own entry. The batch is refused, naming the cause, when the role does not act at that item,
+   when it holds more units than `runtime.agents-in-flight`, or when either cannot be read. A return that
+   leaves a unit out, adds one, repeats one or holds a badly formed entry goes back to the prompt writer to be
+   corrected, each fault named as `tasks · dropped · <unit>`, `doubled` or `invented`. One that still fails is
+   refused for every unit, and you render the prompt writer again. With no policy kit each unit takes its own three calls.
+
    After the opening line, the task's blocks always run in one order, the frame, whatever order the
    render met them in: the role and its job (`### item`, `### framing:job`), the material (each input
-   block, then `### inputs`), the boundaries (`### allowance`), the population
+   block, then `### inputs`, then `### framing:open`), the boundaries (`### allowance`), the population
    (`### framing:population`), the upstream rows (`### upstream:rows`), the row contract
    (`### row contract`, one row per member: id, evidence of search, a verdict from the role's
-   `outcome` set or `undecided`, and a reason), the added hunts (`### framing:added`), the no-stop
+   `outcome` set or `undecided`, and a reason) and the return's schema (`### return-schema`), the added hunts (`### framing:added`), the no-stop
    line (`### framing:no-stop`, which then defines "incomplete" against the population), and the
    return contract last (`### return`, `### witness`). A part with no block is left out. Every list
    is bounded: a population lists at most twelve entries, its lines opening with `- `, and closes with
@@ -159,7 +281,14 @@ reference; this page is the short version.
 6. **The agent runs as a native type.** Each role is rendered into `.claude/agents/gov-<role>.md`,
    which starts without the full charter and at the reasoning effort the policy file sets, held to
    the floor `medium` that only your own policy key goes below (see "The effort floor" below). It
-   carries the practices its role cites and the charter's Protocols and Facts sections, first.
+   carries the practices its role cites, the charter's Facts section and its method slices, first.
+   A method slice is one section of a protocol document, the build method's M6 for the builder say,
+   that the role declares under `slices`. The policy key `instructions.slices` says how it travels:
+   `handed`, the default, puts the section's text in the agent file, and `pointer` puts one line there
+   naming its file and its lines. When you edit a protocol section a role carries, or move it down
+   its file, the role files that carry it go stale, and `render_agents.py --check` names them until you
+   run `render_agents.py --write`. A section whose document your install does not hold is one line
+   saying so, never a refusal.
    The dispatcher passes the level for the model in use: a harness call carries `efforts`, the JSON
    `handoff.py stage-efforts <workflow> --model <id>` prints, where `<id>` is the session's own
    model id as its environment states it. `handoff.py stage-rows <harness>` prints, for every
@@ -227,6 +356,9 @@ as the role block does: `BUDGET WARN · code · <bytes> bytes over code-slot <bu
 refused render under `refuse` or with `code-slot` in `budgets.pinned`. A value that is not `<n>k`
 refuses the render, naming the key.
 
+This is the text you pass yourself. The `### code` block the renderer fills on its own is measured apart from it, against the
+same key read as 1,024 bytes a `k`; see "How a task reaches an agent".
+
 ## How to use it
 
 - **Run an attended build:** after kickoff's READY card and the owner's go, invoke `/build`. It walks
@@ -235,16 +367,23 @@ refuses the render, naming the key.
 - **Check a spec before it is committed:** a spec writer runs
   `unattended.sh --check-specs <slug> <unit>` before returning, and the spec commit refuses on it. <!-- usage: verb:unattended.sh:--check-specs 131e24bd -->
   It prints each refusal `--dispatch` would make from the spec files, in its words, so a defect is
-  fixed before the spec commit rather than after a builder was dispatched.
+  fixed before the spec commit rather than after a builder was dispatched. It also names each spec that
+  is forked, with a fork in its section 8 still open, and each whose status reads `DEFERRED`. Both may be
+  committed, so neither changes its exit, but `--dispatch` holds the first until its forks are resolved
+  and refuses the second until its spec is set back to `INPROGRESS`.
 - **Hand one task to one agent:**
 
   <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter, and placeholders -->
   ```bash
-  python tools/roles/handoff.py render --role gov-builder --build <slug> --unit <unit-id> --part task
+  python tools/roles/handoff.py render --role gov-builder --build <slug> --unit <unit-id> --part pointer
   ```
 
-  Pass that output, unchanged, as the prompt of an `Agent` call whose `subagent_type` is <!-- usage: script:tools/roles/handoff.py#render 6d672651 -->
-  `gov-builder`. An edited prompt is refused. Pass the name it prints on stderr after
+  It writes the prompt file and prints two lines: the marker line, and a line telling the agent to read
+  its task from that file. Pass those two lines, unchanged, as the prompt of an `Agent` call whose `subagent_type` is <!-- usage: script:tools/roles/handoff.py#render 6d672651 -->
+  `gov-builder`. An edited line, or a word beside the two, is refused. The agent reads the file after the
+  spawn, so leave it alone until the agent is done: an edit before that read reaches the agent unchecked, and
+  one after the spawn refuses the agent's shell writes. For an agent started in another worktree, which does
+  not hold the file, use `--part task`: it prints the whole task, still works, and is passed the same way. Pass the name it prints on stderr after
   `handoff: description — ` as the call's `description`; any other name is refused.
   That `Agent` call also carries `effort`: the role's value in the JSON
   `handoff.py role-efforts --model <id>` prints. A spawn at another level is refused, and the
@@ -298,10 +437,11 @@ refuses the render, naming the key.
 - **Change the gates a role may run:** a role's `gates` field lists the only gate legs its agent may
   run, and a `[gates]` row of the house file applies only to a role carrying no such field.
   `gov-spec-writer` and `gov-builder` carry theirs as fields, so a house row does not change them.
-  The spec writer's grants include the leg `writing practice (records and units)`, run whole by its
-  own argv, so its pinned-facts arm reds a figure with no PINNED, DERIVED or id mark that a fold
-  leaves in a spec. The leg reads tracked files only: it grades a fold of a committed spec, never
-  a spec the writer has just created and not yet committed.
+  The spec writer runs its four gates with one command, `check-spec-tokens.py --run-checks <spec>...`,
+  where the repository has that checker: memory hygiene's check 12, the spec tokens, the lexicon and
+  the pinned-facts arm of `writing practice (records and units)`, side by side, with one verdict line
+  each. That arm reds a figure with no PINNED, DERIVED or id mark, and it reads the specs it is
+  handed, so it grades a spec the writer has just created and not yet committed.
 - **Give a model its own levels:** add one `[effort.profiles.<name>]` table to the same file, with
   `match`, the words of the model id it answers, and `default`; `roles` and `stages.<workflow>`
   tables under it are optional. No code changes. The seeded `[effort.profiles.fable]` runs every
@@ -344,7 +484,12 @@ unchanged from `handoff.py agents --handoff <path>` for an agent it spawned itse
   harness.
 - **The `returned` line** appears once the agent has finished. It says what the agent produced:
   `committed <sha>`, `not committed`, `failed`, or how many files it wrote. It then gives the wall
-  time, the output tokens and the same run and agent id.
+  time, the output tokens and the same run and agent id. When the policy key `notices.record` asks for
+  them, what the agent produced is followed by ` + notice <class> <names>` for each kind of warning the
+  harness attached to the return: `security` when the agent's answer matched its prompt-injection
+  patterns, `failure` when an MCP server did not connect, and `other` for anything else. Read a return
+  marked `security` before you act on it. The key's default, `none`, adds nothing, and a run-log kit that
+  is missing or cannot answer leaves the line without them and says so in one `notices unread` note.
 - **`unknown`** means nothing has recorded that field yet: for example, a model the agent has not
   replied with and its call did not report. Such a line is not added to the ledger until a later
   run fills the field.
@@ -365,28 +510,83 @@ unchanged from `handoff.py agents --handoff <path>` for an agent it spawned itse
   holds every agent of that build, in the order the lines were added. A run without it writes
   nothing, so a mid-pass call leaves your tree clean; pass `--write` only at a bookkeeping step,
   when no pass is running.
+- **The metrics file.** The same run adds each returned agent's counts to
+  `<memory root>/builds/<slug>/build/<date>-build-<unit id>-role-metrics.tsv`, a tab-separated table you can open
+  in a spreadsheet and sum by role or by item. Its classes say what the agent's calls were spent on: `state`,
+  reading git's state; `locate`, finding a record; `method`, reading a method document; `content`, everything
+  else. They also say how often the answered-call hook refused, warned on or recorded a call, or failed, and
+  how many `security` and `failure` notices the agent's return carried. A count of 0 means it was measured
+  and there were none; a missing row means it was not measured. A note on the run says why, except in two
+  cases: notices are not counted while `notices.record` is `none`, and an agent whose transcript file is gone
+  has no counts of its calls or notices. A note of `off-matrix` names a role
+  that worked on an item it is not declared to act in.
 - **The record.** So that a call reads only what the session added since the last one, the verb
   keeps one record per session file in `handoff-calls/` under the repository's git common dir, the
   `.git` folder every worktree shares. The folder may be deleted at any time: the next call reads
   the whole session again and prints the same lines. A record from another version of the verb, or
   for a session file that was edited, is never used.
 
-The `gov-tester` role judges a red the bar attributed to this build: the Test step hands it an OWN or
-blocking MIXED red, and it answers whether the code missed or the spec was wrong, with an outcome of
-`code-miss` or `spec-wrong`. It writes nothing. <!-- usage: agent:gov-tester -->
+An agent's own text says what it trusts. Its role file's `verifies` names the inputs its job is to
+check again: `subject`, the artifact a reviewer reads; `claim`, a finding a skeptic judges or a claimed
+probe verdict a tester judges; `verdict`, a red a tester judges; or `none`, for a role that acts on what
+it is handed. Beside it, `subject-reads` names the slots a verifier re-checks, `input:diff` for one, or
+`none`: these, and the code handed under `input:code`, are the only reads the answered-call hook never refuses it. Every
+role that verifies something may read its `input:code` again with nothing to declare, and a role that verifies nothing is
+refused it. No prompt hands a `subject-reads` slot by line range today, so that half waits until one does. Slots joined by `|`, as the
+reviewer's `input:diff|input:spec`, are a group and name one subject, the first slot the work order hands:
+a diff review checks its diff again and takes the spec as given, and a spec review checks its spec. The `## Trust` block at the end of its role text states that, and two policy keys word it:
+
+- **`roles.trust`** is `keyed` by default: an agent acts on every keyed fact its work order hands it.
+  Under `witnessed-only` it first re-checks a fact another agent claimed.
+- **`roles.verifier-context`** is `cold` by default: a reviewer or skeptic is not handed the author's
+  reasoning, and a diff review does not tell its readers to read the commit messages. Under `warm` it may be.
+
+Commit the key, then run `render_agents.py --write` for the agent files and
+`check-protocol-parity.test.sh --render` for the review harness, and start a new session.
+
+The `gov-tester` role plays four acts, and its task names which: <!-- usage: agent:gov-tester -->
+
+- **Attribute a red.** The Test step hands it an OWN or blocking MIXED red, and it answers whether the code
+  missed or the spec was wrong: `code-miss` or `spec-wrong`.
+- **Answer the Test step's question.** It returns `answered`, with the answer and its evidence.
+- **Design a probe.** For a pinned probe it writes the method and the outcome that would make the probe
+  lose, before anything runs, and returns `designed`.
+- **Judge a claimed probe verdict.** It reads the recorded outputs and returns `judged`.
+
+It writes an experiment's files under the scratch path its task names, and nothing in the repository. A visual
+check needs a browser tool, which no harness grants it yet, so it designs one as unrunnable and says so.
 
 The `gov-reviewer` role reviews a spec set or a diff through one lens, read-only; it replaced the
 separate spec and diff reviewer roles, and both review stages spawn it. It writes nothing.
 <!-- usage: agent:gov-reviewer -->
 
 The `gov-prompt-writer` role frames the task a role agent is handed. It is a cycle role: the
-driver calls it around an item, and no checklist item names it as its actor. It writes nothing: the
-prompt writer's route, `--for`, its spawn, then `--framed-by`, is step 5 of "How a task reaches an agent".
+driver calls it around an item, and no checklist item names it as its actor. The one file it writes is the
+next role's prompt, through `handoff.py frame`. Its route, `--for`, its spawn, then the role's spawn with the lines
+it returns, is step 5 of "How a task reaches an agent".
 <!-- usage: agent:gov-prompt-writer -->
 
 The `gov-planner` role drafts and judges a build's plan, and the `gov-architect` role inventories a
 build's scope and decomposes it into units. Both write records only, under the build's folder.
 <!-- usage: agent:gov-planner --> <!-- usage: agent:gov-architect -->
+
+## Which items a role acts in
+
+Run `python tools/loop/loop_items.py matrix` to see who acts where. <!-- usage: script:tools/loop/loop_items.py#matrix fa8887f6 -->
+It prints one row per role, then one per other kind of actor (`command`, `executor`, `hook`, `owner`), and one
+column per step, each cell naming the items. The table is worked out from the loop's items each time you run it,
+your overlay's items and roles included, and is stored nowhere.
+
+- **One role:** add `--role gov-builder` to print that role's items alone, each with its inputs and its return.
+- **For a script:** add `--json`.
+- **A role with an empty row** acts in no item. `gov-reviewer`, `gov-skeptic` and `gov-synthesizer` are spawned by
+  the review workflows instead, and `gov-prompt-writer` works around an item. A role that acts nowhere at all
+  fails `check_roles.py`.
+- **A line opening `loop: undeclared`** names an item whose role your install does not hold.
+
+Each agent file carries its own role's items under `## Items`, and no other role's. An edit to an item therefore
+makes the agent files out of date: run `python tools/roles/render_agents.py --write`, then start a new session.
+Without the loop kit the files carry no such block, and the render says `items unresolved: no loop kit`.
 
 ## When no role agent can be spawned
 
@@ -410,7 +610,11 @@ the waiver row decides, as before the key. A waiver never admits a write the hoo
 row grammar, read the roles README's "Standing in for a role" section; no tree holds the registry
 until an owner writes its first row.
 
-A fork a role meets while you are away is answered by the policy key `run.on-owner-question`, which `handoff.py owner-question --kind fork` prints: under the default, `best-effort-recorded`, it prints `resolve`, and the role resolves the fork by `principle.p18` and writes its record in the spec's open-questions item, `options: <o1> > <o2> · pick: <o1> · admitted-by: principle.<tag>`; `park-item`, `park-build` and `stop-run` print themselves. `--kind owner-gate` and `--kind refusal`, an `owner` refusal's, read the same key, while `--kind ratification`, `--kind owner-write` and `--attended` always print `owner`, and an unknown kind exits 2. `unattended.sh --dispatch` refuses a FORKED unit with check 49 under every answer: `resolve` names the record each open fork owes, `park-item` parks the unit as a decision row naming its open forks, `park-build` parks the build as one decision row naming every FORKED unit, and `stop-run` names `--abort` as the next verb. <!-- usage: policy:run.on-owner-question c89d20e3 -->
+A fork a role meets while you are away is answered by the policy key `run.on-owner-question`, which `handoff.py owner-question --kind fork` prints: under the default, `best-effort-recorded`, it prints `resolve`, and the role resolves the fork by `principle.p18` and writes its record in the spec's open-questions item, `options: <o1> > <o2> · pick: <o1> · admitted-by: principle.<tag>`; `park-item`, `park-build` and `stop-run` print themselves. `--kind owner-gate` and `--kind refusal`, an `owner` refusal's, read the same key, while `--kind ratification` and `--kind owner-write` always print `owner`, and an unknown kind exits 2. `unattended.sh --dispatch` refuses a FORKED unit with check 49 under every answer: `resolve` names the record each open fork owes, `park-item` parks the unit as a decision row naming its open forks, `park-build` parks the build as one decision row naming every FORKED unit, and `stop-run` names `--abort` as the next verb. <!-- usage: policy:run.on-owner-question c89d20e3 -->
+
+While you attend, every question is yours whatever that key reads, so the door prints `owner`. It prints one line, `<answer> · <source>`, and the source says why you count as attending or away. No flag says it: one function, `derive_attended` of the roles kit, reads it for every caller. You attend where the `attendance` value in force adds `ask-live`, which `announce`, `confirm-steps` and `confirm-acts` do, or where you opened the session's newest turn; you are away where its newest turn is a scheduled wake. `handoff.py owner-question --kind fork --build <slug>` reads that build's own attendance override, and the policy value without `--build`; `--session <sid>` names the session whose turns are read, this one by default. Inside a run, whose start `--since <utc>` hands the door, you attend by a turn only where you typed it after the run started: the prompt that launched the run never counts, nor does a turn typed in the very second it started, so type again if you did. The source then names your newest turn's time, or `no owner turn since` the start, and `--since` takes `YYYY-MM-DDTHH:MM:SSZ` alone, exiting 2 on any other value. Outside a run, where the attendance value or the turns cannot be read, the source opens `unread:` with the reason, and you count as attending, so the question is held rather than decided for you. Inside a run, a posture the run cannot read, such as an attendance value with no loop kit or policy kit to answer it, leaves the turns to decide: you are away unless you typed after the run started. Turns that cannot be read there count you as away too. In short, presence the run cannot read is away, unless it reads that you typed after the run started. In each case the source opens `away: unread since` the start with the reason, such as a missing kit or transcript, or both reasons where neither can be read, and `run.on-owner-question` then decides, because a question held there would wait for nobody. With no policy kit nothing answers that key, so the door exits 2 naming the kit. To be asked live whatever the transcript says, set an `attendance` value that adds `ask-live`.
+
+A held question is asked at once: `--dispatch` of a FORKED unit prints `owner question — asked live · <unit>#<F-id> · fork` for each open fork, writes each as a decision row and refuses, until your answer stands in the fork as `RESOLVED (owner, <date>)`. An answer that comes after the run decided the fork itself is placed as an amendment, as [the loop page](loop.md#placing-a-request-a-disposition-its-reason-and-its-check) says.
 
 ## When a builder's spec and the code disagree
 
@@ -472,14 +676,55 @@ revision, reds the routed-commits leg at the close. The join does not see:
 - a build opened before the cutoff, which reads as it did, and whether a README's `opened:` date is
   true.
 
+## When a role asks for a probe
+
+Any role can ask for a test it was not handed. It returns `outcome: probe` with three fields: `subject`, what
+the probe is about; `question`, what it should settle; and `kind`, one of `verification`, `reproduction` or
+`experiment`. Every agent file shows this shape under `## Return`, after the refusal. The return check
+refuses one with an empty field or another kind, naming the field, and the catalogue checker refuses a role
+file whose own `outcome` set holds `probe`.
+
+The driver then opens the probe with `probe.py trigger --cause raised --asker <the item> --subject <subject>`
+and pins it with the return's question and kind. The policy key `probe.raise` says whether a role may ask:
+where it refuses, no probe opens and the item goes on without one.
+
+## When a handed fact is wrong
+
+A work order hands a role facts with a key each, and a fact can be wrong: the record it came from was mistaken, or
+its source moved. The role then works from what it read, never from the false fact, and declares the repair in its
+return. Where it finishes its item, the repair is one `establishes` row of the kind `repair`, holding the key of the
+fact it was handed, what it found and the key of what it read. Where it cannot finish, it returns
+`outcome: contradicted` with the same three fields, `handed`, `found` and `read`. A repair changes no record but
+the role's own return, and one that would change what the role was asked to produce is a divergence instead. The
+return check refuses a repair whose key is no fact key or whose `found` is empty, naming the field.
+
+The policy key `roles.on-contradiction` decides where a repair goes.
+
+- `repair-and-record`, the default: the build whose record holds the fact is asked to fix it, with one low ask in
+  that build's backlog.
+- `return`: the item goes back to the one that produced the fact, and is not offered again. Where the work order
+  names no such item, the driver takes it.
+- `ask`: the owner is asked.
+
+The key is applied when the return is routed. Nothing hands its value to the role, so a role may finish with a
+`repair` row under any of the three.
+
+File and route the repairs of one return with the unattended driver's `--repaired <slug> --return <file>`, the slug the
+build whose role returned it. <!-- usage: verb:unattended.sh:--repaired 9507c7ae --> It prints one route line per
+repair. An ask is filed in the producing build's backlog only where `ASKS_CMD` is declared in `.unattended.conf`;
+otherwise the verb prints the rows and writes nothing. A second repair of the same fact with the same finding
+prints `reused` and the ask's id. One with a different finding files one ask holding both, and prints
+`route route-back` naming the producing build, since two roles disagree about its record. To see the routes and file
+nothing, run `handoff.py route-repair --return <file> --build <slug>`.
+
 ## When a role refuses its item
 
-Every role's return carries one more shape beside its own: the refusal. An agent that cannot do its
+Every role's return also carries the refusal. An agent that cannot do its
 item returns `outcome: refused` with three fields: `rule`, the name of the rule that refused; `remedy`,
 one line saying what would let the item go on; and `actor`, who can perform that remedy: `self`, the
 agent itself; `producer`, the item whose output it was handed; `driver`; `owner`; or `build:<slug>`,
 another build. The shape is declared once, in the roles kit's `role-schema.toml`, and every agent file
-shows it at the end of `## Return`. A role file whose own `outcome` set holds `refused` is refused by
+shows it under `## Return`, after the role's own fields. A role file whose own `outcome` set holds `refused` is refused by
 the catalogue checker. The return check refuses a refusal whose actor is none of the five, whose
 `build:` slug is not letters alone, or whose rule or remedy is empty, naming the field. Two more fields,
 `breaker` and `count`, are optional: the refusal breaker writes them and no role does.
@@ -537,9 +782,9 @@ No role writes a prose prompt for another session. Work leaves your session in o
 
 **The receiving session renders the work order.** When its driver reads an `intake` message at an item
 boundary, it frames the message through the prompt writer:
-`handoff.py render --role gov-prompt-writer --build <slug> --for <role> --input question=<the message body>`,
+`handoff.py render --role gov-prompt-writer --build <slug> --for <role> --input question=<the message body> --part pointer`,
 `<role>` being the one its `for:` line names. It spawns
-the prompt writer with that task, then renders the role with `--framed-by <its agent id>`, as step 5 of
+the prompt writer with that task, then spawns the role with the lines it returns, as step 5 of
 "How a task reaches an agent" says. A role the receiving catalogue does not hold is refused by that
 render's `--for`, and nothing is spawned.
 
@@ -558,7 +803,15 @@ keeps it and names it.
   task carries no single `### framing:job` block, no single `Framed by:` line inside it, or a
   `Framed by:` line naming anything but a prompt writer's work order under the build's `prompts/`
   folder whose marker holds that task-sha. The refusal names the key, its value and the prompt
-  writer's three calls: render it with `--for`, spawn it, render the role with `--framed-by`.
+  writer's route: render it with `--for`, spawn it, spawn the role with the lines it returns, with
+  `--framed-by` for a prompt writer that could not render.
+- A framing by anyone else: `handoff.py frame` from any caller but a `gov-prompt-writer` agent, your own session
+  among them. The refusal shows the caller and the command. Render the prompt writer with `--for` and spawn it.
+  A prompt writer is held to its own work order: `frame` on any other file is refused, as is one on its own file
+  after you rendered that file again, and so is every `handoff.py render` it runs. That refusal adds the reason.
+- A changed pointer: an `Agent` call whose prompt holds no `## Task` section and is not exactly the two lines
+  `handoff.py render --part pointer` prints. The refusal shows the line 2 it wanted. Resend those lines, or
+  render again if the prompt file changed.
 - A misnamed spawn: an `Agent` call whose `description` is not the name `handoff.py render` printed.
 - A stale handoff: an `Agent` call whose handoff was rendered from role text other than the text its
   agent type was rendered from. The marker's `role-sha` must equal the `role-sha` the role index
@@ -606,6 +859,17 @@ keeps it and names it.
   harness takes; a larger value is an invalid policy file); after that the stop goes ahead and the
   record under `.git/return-check/` says the return stayed invalid. A failed check never blocks a stop.
   <!-- usage: hook:return-check 2329c48d -->
+- A role agent's `Read`, `Grep` or one-command shell read whose answer its work order already holds: lines
+  inside a file range handed there, while the file is unchanged; a whole method document whose slice is
+  handed; or a `git rev-parse`, `git branch --show-current`, `git merge-base` or `git ls-files` whose handed
+  value still holds. The refusal names the call, the block and the key it is handed under: use the text
+  there. The policy key `roles.answered-calls` decides it: `refuse`, the default; `warn`, which runs the call;
+  or `record`, which runs it and says nothing. Under each, one line goes to the session's file under
+  `.git/gov/answered-calls/`. Never counted: a read of any line the work order does not hold, a file that changed, a
+  verifier's read of what it verifies or of the code handed under `input:code`, an agent holding no rendered work order, and the main session. If the
+  hook itself fails it records that, and the call runs on Claude Code below 2.1.295. With no hooks kit installed it
+  checks nothing, prints one line naming the kit, and the call runs.
+  <!-- usage: hook:answered-calls 6869b5bd -->
 - A spec write from anything but the spec writer, and a product write from anything but the builder
   on a specced unit. The main loop may still flip a spec's `**Status:**` line.
 - Any file write from a role declaring `writes = none`: such a role writes nothing in the repository.
@@ -728,7 +992,7 @@ Run `python tools/roles/check_roles.py` to grade the composition. <!-- usage: sc
 
 - **Your own role** is a `[[role]]` row tagged `role.adopter.<name>`, its `name` that `<name>`. It
   carries every key a role file's front matter carries, each a TOML value: `tools`, `shapes`, `reads`,
-  `rules`, `writes` and `never` as lists, the rest as strings, `budget` among them. The catalogue
+  `rules`, `writes`, `verifies`, `subject-reads` and `never` as lists, the rest as strings, `budget` among them. The catalogue
   checker grades it by every field rule gov's roles meet, the shape kinds of `shapes` included, and the
   role index lists it with `origin: repository`. A row holds no body, so no agent type renders for it,
   no handoff renders it, and R5's body and static-block arms pass it over with one note; a role that
