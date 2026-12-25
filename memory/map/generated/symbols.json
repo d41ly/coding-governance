@@ -67358,6 +67358,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "write_generator_stub",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "write_gov_files",
       "kind": "function",
       "file": "tools/govkit/fixtures/retired_edits.py"

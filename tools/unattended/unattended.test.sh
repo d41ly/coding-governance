@@ -854,6 +854,17 @@ run_proc() { printf . >>"$DRV_PROC_TALLY"; run_main_at_head bash "$SCRIPT" "$@" 
 write_ready_spec() { # <path> <unit id> [header tail, joined to the status line after ` · `]
   printf '# %s — u\n\n**Status:** SPECCED · rev-1 · 2026-08-20 · node a · Tier-2 · base 0123abcd%s\n\n## 2. Scope (IN)\n\n- s\n\n## 6. Acceptance criteria\n\n- AC1 observable.\n\n## 7. Gates\n\n- g\n\n## 8. Open questions\n\nnone\n' "$2" "${3:+ · $3}" > "$1"
 }
+# A STAND-IN INDEX GENERATOR at the path the resolver names (TOOL-dRedeemedHarness-10 S2). The close asks the
+# generator for the build's roster family before it files an ask, so a fixture holding none files nothing. On
+# `--print-front-matter` this one prints that family; on any other argument it runs the lines it was given.
+# WHAT IT DOES NOT CHECK: the real generator's answer or its render.
+write_generator_stub() { # <repository root> <family> [python line]... -> the stub, unstaged
+  local f="$1/$MT_KIT_DIR/gen_build_index.py" fam=$2
+  shift 2
+  mkdir -p "${f%/*}"
+  { printf 'import sys\nif "--print-front-matter" in sys.argv:\n    print("roster: %s")\n    sys.exit(0)\n' "$fam"
+    [ $# = 0 ] || printf '%s\n' "$@"; } > "$f"
+}
 
 # ---- EVERY `--dispatch` ARM NEEDS A COMMITTED, READY SPEC for the unit it names. The driver refuses
 # ---- a pass for a unit no tracked spec under the build defines (M2's MISSING, check 49) and one
@@ -15899,7 +15910,7 @@ init_declared_merge() { # $1 = the gate-env line committed at R
 # The close's record checks (AC1's kind full, AC2's scoped slot) left with its writer (TOOL-dWitnessedBar-4
 # S4), amended under the build README's rule that waives this kit's suites for dWitnessedBar's landing.
 init_declared_merge "GATE_POST_MERGE=local"; ft9_h=$(ipgit rev-parse HEAD)
-out=$(FT9_DECISION="full stale$ft9_b"STUB_PREPARED=0 STUB_CARRY=0 iprun --close tRun $IPOVR)
+out=$(FT9_DECISION="full stale$ft9_b" STUB_PREPARED=0 STUB_CARRY=0 iprun --close tRun $IPOVR)
 same "TOOL-aFrugalTurnstile-9 AC1 the hook is asked --decide <HEAD> <R>" "$(tr '\n' ' ' < "$ip_out/argv.txt" 2>/dev/null)" "--decide $ft9_h $ip_base "
 same "TOOL-aFrugalTurnstile-9 AC1 a full answer runs the bar with GATE_FULL=1" "$(grep -c '^GATE_FULL=1$' "$ip_out/barenv.txt" 2>/dev/null)" "1"
 hit "$out" "pre-push --decide answered 'full stale'"
@@ -15907,15 +15918,15 @@ hit "$out" "pre-push --decide answered 'full stale'"
 # ---- THE BAR whose green is recorded as the whole bar's. RED against the driver at d4e5927f: the stub
 # ---- sees all three.
 init_declared_merge "GATE_POST_MERGE=local"
-out=$(GATE_LEGS=one-leg.json GATE_REUSE=1 GATE_DOCS_BASE=deadbeef FT9_DECISION="full stale$ft9_b"STUB_PREPARED=0 STUB_CARRY=0 iprun --close tRun $IPOVR)
+out=$(GATE_LEGS=one-leg.json GATE_REUSE=1 GATE_DOCS_BASE=deadbeef FT9_DECISION="full stale$ft9_b" STUB_PREPARED=0 STUB_CARRY=0 iprun --close tRun $IPOVR)
 same "TOOL-aFrugalTurnstile-12 AC1 AC2 the bar sees GATE_LEGS, GATE_REUSE and GATE_DOCS_BASE unset" \
   "$(sed -n 's/^KNOBS=//p' "$ip_out/barenv.txt" 2>/dev/null)" "<unset> <unset> <unset>"
 hit "$out" "not honoured from the environment by this bar: GATE_LEGS GATE_REUSE GATE_DOCS_BASE"
 init_declared_merge "GATE_POST_MERGE=local"
-out=$(FT9_DECISION="scoped $ip_base$ft9_b"STUB_PREPARED=0 STUB_CARRY=0 iprun --close tRun $IPOVR)
+out=$(FT9_DECISION="scoped $ip_base $ip_base$ft9_b" STUB_PREPARED=0 STUB_CARRY=0 iprun --close tRun $IPOVR)
 same "TOOL-aFrugalTurnstile-9 AC2 a scoped answer runs the bar with GATE_FULL unset" "$(grep -c '^GATE_FULL=<unset>$' "$ip_out/barenv.txt" 2>/dev/null)" "1"
 init_declared_merge "GATE_POST_MERGE=local"; ft9_gr=$(grep '^gates-run:' "$ip_dir/memory/builds/tRun/RUN.md")
-out=$(FT9_DECISION="covered gate-bar-green@1234abcd$ft9_b"STUB_PREPARED=0 STUB_CARRY=0 iprun --close tRun $IPOVR)
+out=$(FT9_DECISION="covered gate-bar-green@1234abcd$ft9_b" STUB_PREPARED=0 STUB_CARRY=0 iprun --close tRun $IPOVR)
 same "TOOL-aFrugalTurnstile-9 AC3 a covered answer runs no bar" "$([ -e "$ip_out/barenv.txt" ] && echo ran || echo absent)" "absent"
 same "TOOL-aFrugalTurnstile-9 AC3 a covered close writes no gates-run fact" "$(grep '^gates-run:' "$ip_dir/memory/builds/tRun/RUN.md")" "$ft9_gr"
 hit "$out" "met without a bar: the boundary reads this tree as covered by gate-bar-green@1234abcd"
@@ -17679,7 +17690,12 @@ ih_dir=$(mktemp -d); ih_oroot=$(mktemp -d); ih_origin="$ih_oroot/origin.git"; ih
   git --git-dir="$ih_origin" symbolic-ref HEAD refs/heads/main
   git remote add origin "$ih_origin"
   mkdir -p bin fx .githooks memory/guides memory/builds/tRun "$TOOL_REL"
+  # The kit copies the lap arms add write bytecode; committed with a close's records it would move the
+  # product state and restart the lap count.
+  printf '__pycache__/\n' >> .git/info/exclude
   printf '# build method\n' > memory/guides/BUILD-METHOD.md
+  # The family an ask is minted in, from a generator whose render always fails.
+  write_generator_stub . ARCH 'sys.exit(1)'
   # RED ONLY ONCE `fx/red` EXISTS, which only AC19's commit adds: that arm ages the leg against
   # this fixture's first-parent line, and a leg red since the root would read aged there.
   printf '#!/usr/bin/env bash\n[ -f fx/red ] || exit 0\necho "FAIL x"\nexit 1\n' > fx/x.sh
@@ -17874,7 +17890,7 @@ hit  "$out" "hold · inherited-red · until probe gate · x leg red at ${IH_R:0:
 # starts no bar and names the leg; a product commit starts a new count, and the bar runs again. The
 # stub bar writes barenv.txt whenever it runs. RED with the `check_gate_laps` calls removed, whose bar runs.
 # The two kits the route reads are copied into the fixture, where the driver looks for them, repo-relative.
-# NOT CHECKED HERE: that the leg's ask is filed, since this fixture's build names no roster family.
+# NOT CHECKED HERE: that the leg's ask is filed, since these closes declare no ASKS_CMD and only print it.
 build_ih_laps() { # -> lap_s, the product state of a fresh unit branch under every-red holding both kits
   build_ih_policy "$IH_PARK"; cp -R "$HERE/../$IH_RGK" "$HERE/../policy" "$ih_dir/$TOOL_REL/"; run_ih_repo add -A >/dev/null
   run_ih_repo commit -q -m "the kits the route reads" --no-verify
@@ -18134,10 +18150,9 @@ hit  "$(cat "$ih_dir/memory/builds/tRun/BACKLOG.md")" " · seen \`fx/x.sh\`@${IH
 hit  "$(cat "$ih_dir/memory/builds/tRun/BACKLOG.md")" "- SEV · ARCH-tRun-2 · HIGH · a merge-bar leg is red on the default branch"
 hit  "$(tail -1 "$ih_out/asks-calls.txt")" "--tsv --ready ARCH-tRun-2 --target tRun"
 miss "$(tail -1 "$ih_out/asks-calls.txt")" "--at"
-# TOOL-dMendedRecall-2 S4: this fixture holds no generator where the resolver looks, because the
-# driver runs from a kit outside it, so the views are NAMED as not re-rendered, the repair rides the
-# line, and the MET verdict above stands. Which of the two `why`s prints depends on whether this
-# install holds a memory-tree kit at all, so the arm reads the head they share and the repair.
+# TOOL-dMendedRecall-2 S4: this fixture's generator is a stub that answers the roster family and exits 1
+# on a render, so the views are NAMED as not re-rendered, the repair rides the line, and the MET
+# verdict above stands. The arm reads the line's head and the repair, which every such miss shares.
 hit  "$out" "gates-green: the 1 filed ask(s) are staged, but the generated views were not re-rendered: "
 hit  "$out" "; until they are, a records commit meets a stale index — repair: the --write mode of "
 build_ih_policy "$IH_LAND"; write_ih_asks
@@ -18661,6 +18676,10 @@ h9_dir=$(mktemp -d)
     && git config core.autocrlf false && mkdir -p memory/builds/tRun \
     && printf -- '---\nslug: tRun\nroster: ARCH\n---\n' > memory/builds/tRun/README.md \
     && printf 'HELD_CI_WORKFLOW=""\n' > .unattended.conf && git add -A && git commit -q -m blank --no-verify ) >/dev/null 2>&1
+# The slug grammar is read through `resolve_kit_dir`, whose double below answers for one file alone, so
+# the grammar is loaded first, off the library's own resolver.
+. "$HERE/lib-unattended.sh"
+load_slug_class >/dev/null 2>&1 || :
 slice_fn write_held_asks; slice_fn read_policy_key; slice_fn read_roster_family
 readme_of() { _readme="$M/builds/$1/README.md"; printf '%s' "$_readme"; }
 # TOOL-dTotalRecall-4 S3: the roster family is the generator's `--print-front-matter` answer, so the
@@ -26923,8 +26942,8 @@ same "TOOL-dUnstuckLanding-20 L2 a %20-escaped user lands" "$(read_ln_fact landi
 # ---- excluded the record alone: fail 83, `the bar it names ran at`. AC5: a spec under the build folder
 # ---- edited after the bar is outside the recorded set, so the same hand-off still fails 83.
 # ---- Implementation review round 2, M2 and L1: the set is `path@blob` lines in the bar's own run
-# ---- record, `staged`, never a run-state fact. `[fail|delete]` adds a stub generator at the path the
-# ---- resolver names: `fail` writes a view and exits 1 (M4), `delete` removes a tracked view (L1).
+# ---- record, `staged`, never a run-state fact. A stub generator answers the roster family; its render
+# ---- moves nothing by default, `fail` writes a view and exits 1 (M4), `delete` removes a tracked one (L1).
 build_ln_inherited() { # [fail|delete] -> a hand-off node's run, preflighted and attested, whose bar reds INHERITED
   build_ln_fixture "$LN_VALUE" -
   (
@@ -26956,10 +26975,11 @@ printf 'examined\t%s\n' "$c"
 LNA
     printf 'ASKS_CMD="bash bin/asks.sh"\n' >> .unattended.conf
     case "${1:-}" in
-      fail) mkdir -p "$MT_KIT_DIR"
-            printf 'import pathlib, sys\npathlib.Path("memory/LIVE.md").write_text("views\\n")\nsys.exit(1)\n' > "$MT_KIT_DIR/gen_build_index.py" ;;
-      delete) mkdir -p "$MT_KIT_DIR"; printf 'an old view\n' > memory/OLD.md
-              printf 'import os\nos.remove("memory/OLD.md")\n' > "$MT_KIT_DIR/gen_build_index.py" ;;
+      fail)   write_generator_stub . ARCH 'import pathlib' \
+                'pathlib.Path("memory/LIVE.md").write_text("views\n")' 'sys.exit(1)' ;;
+      delete) printf 'an old view\n' > memory/OLD.md
+              write_generator_stub . ARCH 'import os' 'os.remove("memory/OLD.md")' ;;
+      *)      write_generator_stub . ARCH ;;
     esac
     git add -A && git commit -q -m "an inherited red, its manifest and the ask generator" --no-verify
     git push -q origin main

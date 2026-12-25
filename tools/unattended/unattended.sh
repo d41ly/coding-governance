@@ -139,6 +139,11 @@ export GIT_GRAFT_FILE=/dev/null
 # this pass committed yet". Sourced by absolute path derived from THIS file's location, because the
 # `cd` to the repo root happens below and a relative source would resolve against the caller's cwd.
 KIT_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# THE ROOT OF THE REPOSITORY THIS KIT SITS IN (TOOL-dRedeemedHarness-10 S1), walked up from `KIT_DIR` with
+# no process started. `resolve_kit_dir` prints a path relative to THAT repository, and the driver works in
+# the one it closes, so a reader whose printed path names no file here is looked for under this root.
+KIT_ROOT=$KIT_DIR
+while [ -n "$KIT_ROOT" ] && [ ! -e "$KIT_ROOT/.git" ]; do KIT_ROOT=${KIT_ROOT%/*}; done
 [ -f "$KIT_DIR/lib-unattended.sh" ] || {
   echo "unattended: the kit library is missing beside this script, so the predicates it shares with its own gate leg are unavailable and no answer here would be trustworthy: $KIT_DIR/lib-unattended.sh" >&2
   exit 2
@@ -14505,6 +14510,7 @@ read_gate_blocks() { # R -> GP_POLICY (own-only|own-mixed-contended|every-red) a
     GP_POLICY=own-only; GP_WHY="no policy kit resolves beside this kit, so the catalogue default own-only applies"
     return 0
   fi
+  [ -f "$d/policy.py" ] || d=$KIT_ROOT/$d
   out=$("$py" "$d/policy.py" get verdict.blocks --rev "$r" 2>/dev/null) || rc=$?
   out=${out%$'\r'}
   case "$rc:$out" in
@@ -14531,6 +14537,7 @@ run_verdict_route() { # run dir · slug
     echo "unattended: gates-green — no run-gates kit holding verdict_flow.py resolves beside this kit, so the reds are not routed"
     return 0
   fi
+  [ -f "$k/verdict_flow.py" ] || k=$KIT_ROOT/$k
   out=$("$py" "$k/verdict_flow.py" route --run "$d" 2>&1) || rc=$?
   [ -z "$out" ] || printf '%s\n' "$out" | sed 's/^/unattended: gates-green — /'
   if [ "$rc" != 0 ]; then
@@ -15495,6 +15502,7 @@ write_flake_releases() { # R -> one line per release: closed or refused
     echo "gates-green: releases — no run-gates kit holding verdict_flow.py resolves beside this kit, so no quarantined leg is released"
     return 0
   fi
+  [ -f "$k/verdict_flow.py" ] || k=$KIT_ROOT/$k
   tmp=$(mktemp) || { echo "gates-green: releases — no scratch file for the selection, so no quarantined leg is released"; return 0; }
   "$py" "$k/verdict_flow.py" select --rev "$r" --out "$tmp" >"$tmp.lines" 2>&1 || rc=$?
   rm -f -- "$tmp" "$tmp.tmp"
@@ -15543,6 +15551,7 @@ write_held_asks() { # slug · R · bar run dir -> one line per red held suite: f
     echo "gates-green: held reader: DEAD PROBE — no python launcher, or no run-gates kit holding remote_verdict.py beside this kit, so nothing was read"
     return 0
   fi
+  [ -f "$k/remote_verdict.py" ] || k=$KIT_ROOT/$k
   while IFS= read -r line; do
     line=${line%$'\r'}
     case "$line" in
@@ -15600,6 +15609,7 @@ write_pin_ask() { # slug · R -> at most one line: the slot's state, or the ask 
     echo "gates-green: verdict slot — no run-gates kit holding verdict_backends.py resolves beside this kit, so no pin is read"
     return 0
   fi
+  [ -f "$k/verdict_backends.py" ] || k=$KIT_ROOT/$k
   out=$("$py" "$k/verdict_backends.py" read --sha "$r" 2>&1) || rc=$?
   out=${out//$'\r'/}
   case "$out" in
