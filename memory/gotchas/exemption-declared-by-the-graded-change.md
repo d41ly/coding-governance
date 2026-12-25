@@ -33,3 +33,6 @@ The AC13 arm of `tools/memory-tree/routed_commits.py` holds this instance. For t
 ## What this does NOT say
 
 It narrows `inputs-inside-the-subjects-reach` to one input, the exemption. Two commits can still do in two steps what one may not.
+
+- It coexists-with `check-grades-one-layer-of-a-layered-config`: there the check never reads the layer that holds the value; here it reads the
+  right list, but from the change it grades.
