@@ -73,8 +73,8 @@ The brief forbade a real `--repin`, any self-test suite, the full bar and a full
 
 - **Where:** `memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-packet.py@babd7d9a:145`, in `OPENING_DRIVER`. The arm that should catch it is `tools/chain-packet.test.sh@538912f5:900`.
 - **What is wrong:** `add_owed_rows` in `open.py` adds the opening rows that a backlog lacks and promises to keep every other line. The driver no longer tests that promise.
-  - Before this commit, the driver fed it the committed `memory/builds/dClosedLoop/BACKLOG.md` with two rows cut. That file has 67 lines, about 41 of them later than the opening.
-  - Now the driver feeds it the text of `render_owed_backlog` with two rows cut. That text has 26 lines and holds only the opening's own rows, so there is no later line to lose or misplace.
+  - Before this commit, the driver fed it the committed `memory/builds/dClosedLoop/BACKLOG.md` with two rows cut. That file has 67 lines (PINNED 2026-12-25), about 41 of them later than the opening.
+  - Now the driver feeds it the text of `render_owed_backlog` with two rows cut. That text has 26 lines (PINNED 2026-12-25) and holds only the opening's own rows, so there is no later line to lose or misplace.
   - No other graded command calls `add_owed_rows`. Its only caller in `open.py` is `cmd_write` (`2026-10-20-build-PLAY-dClosedLoop-1-open.py@2ff8826e:380`), and no graded command runs that mode.
   - The docstring of `packet.py` still says the owed rows are graded (line 84).
 - **Why CP13 misses it:** the arm builds its expected text from the same reduced input, with the instrument's own function. Its one altered `add_owed_rows` only appends a line, `planted`.

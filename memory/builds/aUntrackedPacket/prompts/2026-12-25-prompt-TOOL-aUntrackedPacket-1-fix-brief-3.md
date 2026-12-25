@@ -36,7 +36,7 @@ whether a re-pin can still read `same`, then R3-M1 and R3-L1.
 3. R3-L1: the `why` of the `chain-packet self-test` row in `tools/govkit/registry.toml` says, as the suite's header does, that CP13 runs
    every graded command, so the scratch tree also reads what those read, each build's deviation records and the chain builds'
    `BACKLOG.md` files among them.
-4. `COMPARE_SECONDS` goes from 1200 to 1800, twice the slowest command that ends: the plain run of `deviations.py` took 850 s
+4. `COMPARE_SECONDS` goes from 1200 to 1800, twice the slowest command that ends: the plain run of `deviations.py` took 850 s (PINNED 2026-12-25)
    alone on this node (MEASURED 2026-12-25).
 5. The docstring of the packet instrument, the comments on `COMPARE_SECONDS` and `OPENING_DRIVER`, and the suite's header stay true of
    the new table.
@@ -61,7 +61,7 @@ whether a re-pin can still read `same`, then R3-M1 and R3-L1.
 ### Limitations
 - `tools/chain-packet.py` holds the packet instrument's blob, so its constant follows the edited file.
 - The pin of the packet instrument is stale from this commit until the main loop's re-pin, so the spec-tokens leg is red on it alone.
-- The new row of `deviations.py` cannot run to its end inside CP13, whose suite has a ceiling of 900 s. CP13 runs it over its short
+- The new row of `deviations.py` cannot run to its end inside CP13, whose suite has a ceiling of 900 s (DERIVED from its registry row). CP13 runs it over its short
   limit, as it does `bare-ids.py`, and the suite's header says so.
 - A re-pin of `carries.py`, `deviations.py` or `bare-ids.py` gets slower by that row, twice. No other instrument's does.
 - The spec's table of graded commands is corrected by a new deviation record, since it is not the builder's to rewrite.
