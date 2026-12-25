@@ -879,7 +879,8 @@ grade it. `check-wiring.sh --check` reds a `core.hooksPath` that points into a c
 `core.hooksPath` names something else. A clone with no trusted copy yet lands with one line,
 `hooks-path — no trusted copy yet · run check-wiring.sh --fix in the primary tree`: run that once
 the change carrying the copy is on the default branch. A change to a hook takes effect once it has
-landed and the next session in the primary tree has refreshed the copy.
+landed and the next session in the primary tree has refreshed the copy. A refresh
+replaces each hook whole, so a running push or commit finishes with the hook it started with.
 
 The pre-commit, commit-msg and pre-rebase hooks refuse when they are killed by a signal (exit 128
 plus its number), and pre-commit and commit-msg append one line to

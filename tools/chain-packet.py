@@ -113,7 +113,7 @@ INSTRUMENT_BLOBS = {
     # `[sys.executable, "<prefix>/memory-tree/gen_build_index.py", "--asks", "--build", "dClosedLoop",
     # "--json"]`, run from the worktree root with `capture_output=True, text=True, encoding="utf-8"`
     # and `env=UTF8`, the module's own mapping, which `set_reads` starts early and answers once.
-    "packet": "56e2e6c66642553d55929c3e5886046b38dd288c",
+    "packet": "a172d151fe0ae78bd95a5438ac945e207c0c57de",
     # `design()` returning `(builds, nodes, retired)`; `join(builds, nodes, retired, specs, only)`,
     # whose second result is the carriers and whose one read of a revision list sits under
     # `if revs:` and feeds findings alone; `report(b, builds, nodes, specs, carriers)`;

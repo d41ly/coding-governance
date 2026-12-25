@@ -813,7 +813,7 @@ enforces = ["practice.gate"]
 name = "chain-packet self-test"
 why = """
 gov's own red/green proof of the chain packet's front door, a registry exemption; it travels with a script that does not travel. TOOL-aBatchedPacket-1.
-Its guard is the tool root and the instrument folder, so the leg is not selected under changed mode by a change that moves only records. The records its fixture T reads are the tracked specs of dGroundRules and dTrueNorth, the first line and front matter of the README of every build `memory/project/chain.toml` names, that registry itself, the instrument pins file beside the instruments, whose blobs fixture T sets to its own HEAD's, the v2 design file the instruments name, and `memory/DECISIONS.md`. After a change to any of them the route is the bar with `GATE_FULL=1`. TOOL-aBatchedPacket-2.
+Its guard is the tool root and the instrument folder, so the leg is not selected under changed mode by a change that moves only records. The records its fixture T reads are the tracked specs of dGroundRules and dTrueNorth, the first line and front matter of the README of every build `memory/project/chain.toml` names, that registry itself, the instrument pins file beside the instruments, whose blobs fixture T sets to its own HEAD's, the v2 design file the instruments name, `memory/DECISIONS.md`, and, since arm CP13 runs every graded command, what those read too, each build's deviation records and the `BACKLOG.md` files of the chain builds and of dClosedLoop among them. After a change to any of them the route is the bar with `GATE_FULL=1`. TOOL-aBatchedPacket-2.
 """
 tag = "leg.gov.chain-packet-self-test"
 tests = ["feature.spec-tokens"]
