@@ -22,7 +22,7 @@
 - SEV · TOOL-dFairHearing-42 · MED · design records keep the unit-spec preset, which the replay measured below the baseline's bar; no switch moves until the owner rules
 - KEEP · TOOL-dFairHearing-42 · filed by TOOL-dFairHearing-25's verdict pass; the ruling on R-1 is the owner's, outside every unit's writes, and the close surfaces it as a parked decision
 - SEV · TOOL-dFairHearing-49 · LOW · one waiver row holds one [guards] hit on another build's live spec; no verdict moves
-- KEEP · TOOL-dFairHearing-49 · filed at the close by unit 47's guard widening; the cure is a revision of another build's spec, outside this build's writes (README, Build-level rules)
+- CLOSED · TOOL-dFairHearing-49 · by d4abca2bc0c75d349b78dc876dbb616c4ba11081 · TOOL-aScoutedSeam-1 was retired WONTDO and the waiver row left, both in that commit
 - SEV · TOOL-dFairHearing-51 · LOW · three keys stay ungraded until dDeclaredLoop lands; no verdict moves
 - KEEP · TOOL-dFairHearing-51 · filed at the close by unit 50's owner move; the cure is a revision of another build's spec, outside this build's writes (README, Build-level rules)
 - SEV · TOOL-dFairHearing-52 · LOW · a session's render can die again the same way; no verdict moves

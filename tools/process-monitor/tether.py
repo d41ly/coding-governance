@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """tether.py — end what an ended owner left behind, through handles that cannot name another process.
 
-gov:kit process-monitor@0.32
+gov:kit process-monitor@0.33
 
 Contract: memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-3.md
 
@@ -1081,7 +1081,7 @@ def read_script(row, common):
         if top == os.path.dirname(top):
             return None
         top = os.path.dirname(top)
-    return owner.derive_repo_common(path), os.path.relpath(path, top).replace("\\", "/")
+    return owner.derive_repo_common(path), os.path.relpath(path, top).replace("\\", "/")  # gov:one-root — a walk up from the script
 
 
 def read_start_records(common):

@@ -67,6 +67,12 @@ scratch-harness observation, with no arm in `skills/session-kickoff/manifest-che
 card-store fixture to red when the behaviour broke. KICK-dReboundCard-5 added an arm for each, the
 door's two through the `rebind-door` plant.
 
+It bit again in `TOOL-dTimedGlance-1`, whose S5 named AC1 and AC3 as the observers of `check_residue_gone` in
+`tools/run-gates/run-gates.sh`. That function judges a worker by its pid and then a group by its id, and the
+one case with a live worker planted both from the same process, so the second half gave the expected answer
+with the first half taken out (the closing review, round 1, M1). `TOOL-dTimedGlance-3` owns the missing case.
+The check: a function with two halves needs one fixture per half, where only that half can give the answer.
+
 ## The fix
 
 Stage the break of the scope item's OWN surface and watch the cited arm go red. Never read the arm

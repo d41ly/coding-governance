@@ -5,3 +5,4 @@
 
 ## Dispositions
 - SEV · TOOL-aScoutedSeam-4 · LOW · filed by TOOL-dLinkedLibrary-52 S44 at its merge; outside this unit's write set
+- CLOSED · TOOL-aScoutedSeam-4 · by TOOL-dLinkedLibrary-52 · the house index reads both policy keys, and the spec this ask wanted corrected is retired unbuilt

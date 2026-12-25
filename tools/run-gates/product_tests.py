@@ -360,7 +360,7 @@ def derive_product_rows(repo, value, runners=None, rows=None, detected=None):
 
 def derive_tool_rel(repo):
     """This kit's tool root relative to `repo`: "" where the kits sit at its top."""
-    rel = pathlib.Path(os.path.relpath(HERE.parent, repo)).as_posix()
+    rel = pathlib.Path(os.path.relpath(HERE.parent, repo)).as_posix()  # gov:one-root — run_check passes the walk up from this kit
     return "" if rel == "." else rel
 
 

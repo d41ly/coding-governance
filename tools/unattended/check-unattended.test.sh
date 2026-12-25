@@ -243,26 +243,22 @@ cp "$HERE/ASKS.template.md" memory/guides/UNATTENDED-ASKS.md
 # probe tests only that the FILE exists, so a stub at the sibling home is the whole dependency.
 MT_REL=$(dirname "$KIT_REL")/memory-tree; MT_REL=${MT_REL#./}
 mkdir -p "$MT_REL" && printf '# fixture stub: the probe target of derive_index_repair\n' > "$MT_REL/gen_build_index.py"
-# THE LOOP KIT, BESIDE THIS KIT WHERE CHECK 53'S SIBLING-KIT RESOLVER PROBES (TOOL-dDeclaredLoop-5): its
-# reader, its definition and its actor-witness list, the three files `--grade-site` reads. FOUND by the
-# file only that kit holds, never by a typed kit directory, as the ask block finds the id grammar. Every
-# tree below that runs the leg is seeded the same way, or check 53 reds there on a missing kit.
-_lk_rel=$(git -C "$HERE" ls-files --full-name -- ':(top)*loop_lib.py' | head -n 1)
-_lk_src="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/${_lk_rel%/*}"
-LOOP_REL=$(dirname "$KIT_REL")/${_lk_src##*/}; LOOP_REL=${LOOP_REL#./}
-seed_loop_kit() { # tree -> the loop kit's three files copied into <tree>/$LOOP_REL
-  mkdir -p "$1/$LOOP_REL" && cp "$_lk_src/loop_lib.py" "$_lk_src/loop.toml" "$_lk_src/actor-witnesses.txt" "$1/$LOOP_REL/"
+# THE SIBLING KITS EVERY TREE BELOW NEEDS, from the one helper (TOOL-dRedeemedHarness-1): the loop kit check 53
+# grades entries through (TOOL-dDeclaredLoop-5), the memory-tree kit whose slug grammar every id reader asks,
+# and this kit's own commit reader. The tree is made a repository here when it is none yet, because the helper
+# would otherwise make one of the tool root alone.
+. "$HERE/fixture-kits.sh"
+LOOP_REL=${MT_REL%memory-tree}loop
+POLICY_KIT_REL=${MT_REL%memory-tree}policy
+seed_loop_kit() { # tree -> the loop and memory-tree files the kit's reads load, beside <tree>/$KIT_REL
+  git -C "$1" rev-parse --git-dir >/dev/null 2>&1 || git init -q -b main "$1" || exit 2
+  seed_fixture_kits "$1/$KIT_REL" memory-tree loop || exit 2
 }
-# TOOL-dDeclaredLoop-21 S6: THE REVIEW BOUNDS' MODULE AND THE POLICY KIT IT READS, for the trees whose
-# check 19 reads a raise in the policy file: the loop kit's review_bounds.py beside the three files above,
-# and the policy kit's policy.py, budgets.py and catalogue.toml at their sibling home, the kit found by
-# budgets.py, the file only it holds. Every other tree holds neither, so its leg reads the driver's kit defaults.
-_pk_rel=$(git -C "$HERE" ls-files --full-name -- ':(top)*budgets.py' | head -n 1)
-_pk_src="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/${_pk_rel%/*}"
-POLICY_KIT_REL=$(dirname "$KIT_REL")/${_pk_src##*/}; POLICY_KIT_REL=${POLICY_KIT_REL#./}
-seed_bound_kits() { # tree -> review_bounds.py beside the loop kit's files, and the policy kit's three
-  mkdir -p "$1/$LOOP_REL" "$1/$POLICY_KIT_REL" && cp "$_lk_src/review_bounds.py" "$1/$LOOP_REL/" \
-    && cp "$_pk_src/policy.py" "$_pk_src/budgets.py" "$_pk_src/catalogue.toml" "$1/$POLICY_KIT_REL/"
+# TOOL-dDeclaredLoop-21 S6: THE POLICY KIT, for the trees whose check 19 reads a raise in the policy file
+# through the loop kit's review_bounds.py. Every other tree holds no policy kit, so its leg reads the driver's
+# kit defaults.
+seed_bound_kits() { # tree -> the policy kit's files beside <tree>/$KIT_REL
+  seed_fixture_kits "$1/$KIT_REL" policy || exit 2
 }
 seed_loop_kit .
 SCRIPT="$TMP/$KIT_REL/check-unattended.sh"
@@ -482,9 +478,10 @@ run_scoped() { # selection
 # Check 23's FLEET line is the same kind (header exception TWO: it reports and never fails the leg),
 # printed on every run that grades a pass, so it is removed too (TOOL-aGraftedHelix-34 S4); the arms
 # that are about it read it off the whole output. The cross-component suite carries a byte-identical
-# copy, and a new announcement shape is owed to both.
-remove_announcements() { # leg output -> the same output without the check-23/45/46 announcement lines
-  printf '%s\n' "$1" | grep -v -E '^unattended: (LANDER_MODE [^ ]+ \((declared|defaulted)\) — |SELFTESTS_OWED_PATHS is blank — |SELFTESTS_OWED_PATHS entry [^ ]+ — resolves to tracked paths$|check 23 fleet — )'
+# copy, and a new announcement shape is owed to both. Check 2's bounds line is printed on every run and
+# says which source the bounds came from, so it is one too (TOOL-dRedeemedHarness-2 S10).
+remove_announcements() { # leg output -> the same output without the check-2/23/45/46 announcement lines
+  printf '%s\n' "$1" | grep -v -E '^unattended: (LANDER_MODE [^ ]+ \((declared|defaulted)\) — |SELFTESTS_OWED_PATHS is blank — |SELFTESTS_OWED_PATHS entry [^ ]+ — resolves to tracked paths$|check 23 fleet — |check 2 grades each subject.s review rounds against )'
 }
 # A scratch dir for STUBBED BINARIES, prepended to PATH by the arms that need one. Used to fire a
 # code path whose real trigger is a network partition, which no fixture can arrange.
@@ -623,9 +620,23 @@ write_round_fixture() { # run rows · the binding line, or nothing · the flags 
   reset_tree; dispconf 2000-01-01; set_fold_conf 2026-11-01
   DISPDATE="$FR_DATED" mkdisp "$D_ONE" "$D_ONE" "$_cr_rows"
   if [ -n "$_cr_bind" ]; then mkdir -p "${CR_REC%/*}"; printf '%s\n' "$_cr_bind" > "$CR_REC"; fi
-  env -u GOV_REMOTE -u GOV_DEFAULT_BRANCH bash "$TMP/$KIT_REL/unattended.sh" --record-round tDisp --subject S1 "$@" >/dev/null 2>&1 \
+  add_chain_row 2026-11-02 --subject S1 "$@"
+}
+add_chain_row() { # the row's commit date · the flags --record-round takes
+  local _ac_day=$1; shift
+  env -u GOV_REMOTE -u GOV_DEFAULT_BRANCH bash "$TMP/$KIT_REL/unattended.sh" --record-round tDisp "$@" >/dev/null 2>&1 \
     || { echo "FAIL the fixture round refused: $*"; st=1; }
-  write_rot_commit 2026-11-02 round
+  write_rot_commit "$_ac_day" round
+}
+# ---- TOOL-dRedeemedHarness-3: ONE SUBJECT, TWO RUNS. `FR_DATED`, `D_ONE` and the `CR_*` names are the calling
+# ---- block's.
+write_second_run_round() { # the flags after --subject S1 --audited
+  reset_tree; dispconf 2000-01-01; set_fold_conf 2026-11-01
+  DISPPHASE=LANDED DISPDATE="$FR_DATED" mkdisp "$D_ONE" "$D_ONE" "${ROT_FILLER}2026-11-02T01:00:00Z $CR_ROW3\n"
+  write_rot_archive LANDED RUNNING second 2026-11-20 rotate
+  printf '%b' "${CR_ROW1/2026-11-02T/2026-11-21T}" >> "$ROT_R"
+  mkdir -p "${CR_REC%/*}"; printf '%s\n' "$CR_BIND" > "$CR_REC"; write_rot_commit 2026-11-21 row
+  add_chain_row 2026-11-22 --subject S1 --audited "$CR_ONE" "$@"
 }
 # ---- TOOL-dFoldedAudit-9: ONE FOLD ROW IN A RECORD WHOSE KEY A RUN COMMIT MOVED ABOVE BASE. `FR_DATED`,
 # ---- `D_ONE` and `FR_FOLD` are the calling block's.
@@ -1177,88 +1188,32 @@ reset_tree
 
 
 
-# ---- EVERY DISPATCHED VERB IS DOCUMENTED, joined from the driver's own `case "$VERB"` arms to the
-# ---- three synopsis strings and the Skill template. `--review` shipped reachable and named NOWHERE:
-# ---- not in the Skill, not in the protocol's verb list, and missing from all three driver strings —
-# ---- directly under a comment claiming "THE SAME SET, in all three places". A verb no procedure
-# ---- mentions is a verb no run uses, and its gate check then grades a population nothing creates.
+# ---- EVERY DOCUMENTED VERB IS DECLARED, DISPATCHED AND IN THE SKILL. `--review` shipped reachable and
+# ---- named NOWHERE an agent reads, and `--quiesce` and `--unlease` shipped with a header line, a carrier
+# ---- entry and a dispatch arm and in no verb declaration, so refusal 14 never listed them and check 26,
+# ---- which joins the declarations, never asked the Skill for them.
 D="$HERE/unattended.sh"
-# THE POPULATION IS BOTH DISPATCH SITES, not one. The first cut scanned only `case "$VERB" in` for
-# 2-space-indented arms and found nine verbs; `--plan` and `--phase` are dispatched from the ARGV
-# loop at a different indent and were invisible to it. An arm that grades nine of eleven verbs
-# reports full coverage of a set it never saw - the same could-not-fail shape one level up, and the
-# reason this derives the set from every `--verb)` case arm in the file rather than from one block.
-verbs=$(grep -oE '^ +--[a-z]+\)' "$D" | tr -d ' )' | sort -u)
-# ...minus the FLAGS, which are arguments rather than verbs and are documented by the verb they
-# belong to. Named explicitly, because a flag silently treated as a verb would demand a Skill
-# section nobody should write.
-# `--witness` is NOT here: it is read inside the --phase handler rather than dispatched as its own
-# case arm, so it never enters the derived population and exempting it removed nothing. The
-# assertion below caught that on its first run, which is the entire reason it exists.
-# `--framed` and `--paths` are flags of `--plan`: each selects an output MODE and dispatches
-# nothing, so demanding either a Skill section would demand a section nobody should write.
-# TOOL-aQuenchedHarness-10.
-#
-# BOTH ARE HERE BECAUSE THAT UNIT PUT THEM IN THE POPULATION. Rewriting `--plan`'s argument
-# loop turned `[ "${1:-}" = "--paths" ]` into a `--paths)` case arm, and this population is
-# derived from case arms - so a refactor that changed no behaviour added a verb to a set it
-# never meant to touch. I first recorded `--paths` as a pre-existing red on the strength of it
-# appearing equally in both trees; a baseline run of this suite against main named only
-# `--disposition` and `--unit`, which is what settled it. Counting occurrences of a flag is not
-# the same question as whether it is DISPATCHED.
-#
-# FIXED 2026-09-22, at the aBatchedArm landing, on the owner's instruction to clear the
-# pre-existing reds: `--unit` is a flag of `--brief` and `--disposition` one of `--review`, both
-# dispatched as case arms and both documented by the verb they belong to, so both are denied and
-# the floor below is re-derived over the population they were inflating.
-#
-# FIVE MORE FLAGS, from dDerivedDocket, each a case arm that assigns and documented on its verb's
-# header line: `--asks` is an output mode of `--plan` as `--paths` is (TOOL-dDerivedDocket-16 S8);
-# `--until` and `--reaped` are arguments of `--hold` (TOOL-dDerivedDocket-4 S2); `--replaces` and
-# `--scheduled` are arguments of `--resume` (TOOL-dDerivedDocket-4 S6, TOOL-dDerivedDocket-5 S6).
-# Undenied, each demanded a Skill section, a synopsis line and a VERBS_ entry of its own.
-# TWO MORE, found red at aWindowedPass's VERIFYING and already red at its base: `--task` and
-# `--heartbeat` are arguments of `--register-task`/`--release-task`, documented on their header lines.
-# TWO MORE, `--highs` and `--minors`, arguments of `--review` as `--disposition` is, case arms since
-# the review verb took its severity counts; red from then until TOOL-aGraftedHelix-34 S3 denied them.
-_denied='--keepalive-id --item --value --override --waive --reason --code --subject --verdict --blockers --act --pass --successor --writes --leg --path --step --records-root --playbook-sha --run --set --framed --paths --unit --disposition --asks --until --reaped --replaces --scheduled --task --heartbeat --highs --minors'
-for _f in $_denied; do
-  verbs=$(printf '%s
-' "$verbs" | grep -vxF -- "$_f" || true)
-done
+# THE POPULATION IS THE DRIVER'S OWN HEADER: the first flag of each `#   unattended.sh --<verb>` line, less
+# `--help`, which lists the verbs and is none. It was every `--x)` case arm less a list of flags typed here,
+# and that list fell more than twenty flags behind the driver, so the arm named flags as verbs and the two
+# undeclared verbs hid among them (TOOL-dRedeemedHarness-2 S11). A flag needs no list: check 26 joins every
+# parsed flag to a header line, and a verb with no header line reds there through the declarations.
+verbs=$(sed -n 's/^#   unattended[.]sh \(--[a-z][a-z-]*\).*/\1/p' "$D" | grep -vxF -- --help | sort -u)
 # A FLOOR, NOT A NON-EMPTINESS TEST. The old guard refused only an EMPTY population, which is exactly
 # how a nine-of-eleven population passed while reporting full coverage. The floor is shrink-only and
-# is the number of verbs this kit dispatches; adding one and forgetting to document it now reds here
-# rather than widening the set the join grades.
-_nverbs=$(printf '%s
-' "$verbs" | grep -c .)
-# EIGHTEEN, the verbs this kit actually dispatches, DERIVED at the aBatchedArm landing by running
-# this file's own derivation over the driver and counting: 20 case arms less `--unit` and
-# `--disposition`, the two flags the line above now denies. It was 14 against a polluted population
-# of 20, so six verbs could have stopped being dispatched with the floor still green. A floor set
-# against a polluted population pins nothing.
-# NINETEEN since dDerivedDocket, re-derived the same way: `--hold` is a verb it added
-# (TOOL-dDerivedDocket-4 S2), and the five flags it added are denied above. The assertion count is
-# unchanged; only the number it compares against moved.
-n=$((n+1)); [ "$_nverbs" -ge 19 ] || { echo "FAIL the dispatched-verb population read $_nverbs verbs against a floor of 19, so the documentation join below would grade a set smaller than the kit actually ships"; st=1; }
-# ...and every DENYLIST entry must really be a flag, or a stale exemption silently narrows the
-# population the join covers. A name is a flag when it is dispatched but assigns rather than acting;
-# the cheap proxy is that it must still appear as a case arm in the driver.
-for _f in $_denied; do
-  n=$((n+1)); grep -qE "^ +\Q$_f\E\)" "$D" 2>/dev/null || grep -qE "^ +$_f\)" "$D" || { echo "FAIL the flag denylist exempts $_f, which the driver no longer dispatches - a stale exemption narrows the verb set this join grades and nothing else would notice"; st=1; }
-done
+# is the number of verbs the header documents, counted on 2026-12-24 by this same derivation.
+_nverbs=$(grep -c . <<<"$verbs")
+n=$((n+1)); [ "$_nverbs" -ge 58 ] || { echo "FAIL the documented-verb population read $_nverbs verbs against a floor of 58, so the join below would grade a set smaller than the kit actually ships"; st=1; }
 undoc=""
 for v in $verbs; do
-  grep -q -- "$v" "$HERE/SKILL.template.md" 2>/dev/null || undoc="$undoc $v(skill)"
-  # THE USAGE SURFACE is the driver's own header block, which `usage()` self-reads and prints; the
-  # REFUSAL SURFACE is the verb DECLARATION, which `verb_list()` renders into the refusal text. Both
-  # used to be greps for a literal single-line `echo` and a typed `the verbs are --a, --b` string -
-  # exactly the two hand-maintained lists this kit replaced with derivations, so an arm pinned to
-  # their spelling calls a driver that fixed the drift broken.
-  grep -qE "^#   unattended[.]sh $v( |\$)" "$D" || undoc="$undoc $v(usage)"
-  grep -qE "^VERBS_(SLUG|INLINE)=.*$v( |\")" "$D" || undoc="$undoc $v(refusal)"
+  # THE SKILL'S INVOCATION, with the space after the verb, so `--request` is not read off `--request-draw`.
+  grep -qF -- "unattended.sh $v " "$HERE/SKILL.template.md" 2>/dev/null || undoc="$undoc $v(skill)"
+  # THE REFUSAL SURFACE is the verb DECLARATION, which `verb_list()` renders into the refusal text.
+  grep -qE "^VERBS_(SLUG|INLINE)=.*[\" ]$v[\" ]" "$D" || undoc="$undoc $v(refusal)"
+  # THE DISPATCH: a `case` arm of the argument loop or of the verb table, at either indent.
+  grep -qE "^ +$v\)" "$D" || undoc="$undoc $v(dispatch)"
 done
-n=$((n+1)); [ -z "$undoc" ] || { echo "FAIL a dispatched verb is absent from a surface an agent reads, so no run can learn it exists:$undoc"; st=1; }
+n=$((n+1)); [ -z "$undoc" ] || { echo "FAIL a documented verb is absent from a surface an agent reads or from the dispatch, so no run can learn it exists or none can call it:$undoc"; st=1; }
 
 
 # ---- THE REVIEW-LOOP CHECK. Its three clauses cannot be exercised by the corpus, which is exactly why
@@ -1973,7 +1928,7 @@ CR_LOST="audited FIX-tFix-3 named by no tracked spec-audit record"
 write_round_fixture "$CR_ROW1" "$CR_BIND" --audited "$CR_ONE" --blockers 0 --highs 0
 out=$(run)
 hit "$out" "UNATTENDED check 2 FAILED"
-hit "$out" "$(git ls-files '*-chain-rounds.md') (round 1, subject S1: its first terminal review row $CR_COUNTS, so a confirmed finding reached no row the chain verdict reads)"
+hit "$out" "$(git ls-files '*-chain-rounds.md') (round 1, subject S1: its answering terminal review row $CR_COUNTS, so a confirmed finding reached no row the chain verdict reads)"
 # AC2: the blockers half, and one HIGH id on two rows counts once, as the verb counts it.
 write_round_fixture '2026-11-02T01:00:00Z review · item S1 · reason verdict BLOCKED · blockers 2 · BOUNDED · highs 0 · minors 0 · folded 2 · promoted 0 · disposition fold\n' "$CR_BIND" \
   --audited "$CR_ONE" --blockers 1 --highs 0 --finding 5/BLOCKER/new-mechanism/FIX-tFix-1/FIX-tFix-4/1
@@ -2016,7 +1971,8 @@ sed '/ review · item /d' "${ROT_R%/*}/RUN.LANDED.0bd0bd00.md" > "$ROT_R"
 write_rot_commit 2026-11-03 rotate
 hit "$(run)" "$CR_COUNTS"
 # AC7: an honest rotation, because a stub would red check 2 by name, and a later row for one subject. The
-# earlier stamp answers either way round, wherever it sits, so a run after the rotation cannot red a chain.
+# row stamped before the round's commit answers either way round, wherever it sits, so a run after the
+# rotation cannot red a chain.
 CR_ROW3='review · item S1 · reason verdict CLEAN WITH FIXES · blockers 0 · CONVERGED · highs 3 · minors 0 · folded 3 · promoted 0 · disposition fold'
 write_round_fixture "$CR_ROW1" "$CR_BIND" --audited "$CR_ONE" --blockers 0 --highs 1 --finding "$CR_H4"
 sed -i 's/^phase: .*/phase: LANDED/' "$ROT_R"; write_rot_commit 2026-11-03 landed
@@ -2028,6 +1984,49 @@ sed -i 's/^phase: .*/phase: LANDED/' "$ROT_R"; write_rot_commit 2026-11-03 lande
 write_rot_archive LANDED RUNNING second 2026-11-20 rotate
 printf '2026-11-02T01:00:00Z %s\n' "$CR_ROW3" >> "$ROT_R"; write_rot_commit 2026-11-20 row
 hit "$(run)" "counts 0 blocker(s) and 3 high(s), and the round disposes 0 and 1"
+# A ROUND RECORDED BEFORE ITS ROW, so every row is stamped after the round's commit. The earliest answers, and the
+# round disposing none is named. RED with `scan_chain_rounds`' `if (k == 0) k = e` line cut: nothing is named.
+write_round_fixture "${CR_ROW1/2026-11-02T/2026-11-20T}" "$CR_BIND" --audited "$CR_ONE" --blockers 0 --highs 0
+hit "$(run)" "$CR_COUNTS"
+reset_tree
+
+# ---- TOOL-dRedeemedHarness-3 AC5 and AC6: A SUBJECT TWO RUNS USED, AND A CHAIN ITS OWNER STOPPED. The first
+# ---- run's row, 3 highs, is in an honest archive; the second run's row, 1 high, is live, and the round is
+# ---- committed after both. A round disposing one is the second run's and passes; a round disposing none is
+# ---- named with the 1 the second row counts. The failing case, observed at the close and not by the pass
+# ---- that wrote this: the first row by timestamp answering reds the first arm and names 3 in the second.
+write_second_run_round --blockers 0 --highs 1 --finding "$CR_H4"
+miss "$(run)" "UNATTENDED check 2 FAILED"
+write_second_run_round --blockers 0 --highs 0
+hit "$(run)" "counts 0 blocker(s) and 1 high(s), and the round disposes 0 and 0"
+# The stopped chain claims an id no record names. It is set aside while the stop is its last row, and the
+# claim is faulted again once a round follows the stop. The failing cases: at the base the stopped claim
+# reds the `miss`; a stop read from anywhere in the record silences the last `hit`.
+CR_STOP=memory/builds/tDisp/prompts/2026-11-03-prompt-FIX-tFix-1-owner-stop.md
+write_round_fixture "$CR_ROW0" "$CR_BIND" --audited "FIX-tFix-1 FIX-tFix-3" --blockers 0 --highs 0
+mkdir -p "${CR_STOP%/*}"; printf 'Stop the chain.\n' > "$CR_STOP"; write_rot_commit 2026-11-03 ruling
+add_chain_row 2026-11-03 --owner-stop "$CR_STOP"
+out=$(run)
+miss "$out" "UNATTENDED check 2 FAILED"
+hit "$out" "check 2 set aside the audited ids of 1 round(s) in $(git ls-files '*-chain-rounds.md') — the owner stopped this chain, $CR_STOP, so no verdict reads them"
+# The stop cites a file git no longer tracks: the claim is faulted and nothing is set aside. RED with the leg's
+# `ls-files` test of the stop cut. The file is tracked again before the next arm, which grades the round alone.
+git rm -q "$CR_STOP" && write_rot_commit 2026-11-03 "ruling gone"
+out=$(run)
+hit  "$out" "$CR_LOST"
+miss "$out" "set aside the audited ids"
+mkdir -p "${CR_STOP%/*}"; printf 'Stop the chain.\n' > "$CR_STOP"; write_rot_commit 2026-11-03 ruling
+add_chain_row 2026-11-04 --subject S2 --audited FIX-tFix-1 --blockers 0 --highs 0
+hit "$(run)" "$CR_LOST"
+# TWO STOPS BY HAND THAT THE VERDICT OR THE VERB WOULD NOT TAKE, each the record's last row and each citing a
+# tracked file. The first names round 1 below round 3: RED with `w[2] + 0 == last &&` cut from
+# `read_owner_stop`. The second is the highest round and cites the run record: RED with `check_stop_path` cut.
+printf 'round 1 · owner-stop · record %s\n' "$CR_STOP" >> "$(git ls-files '*-chain-rounds.md')"
+write_rot_commit 2026-11-05 "a stop of an earlier round"
+hit "$(run)" "$CR_LOST"
+printf 'round 4 · owner-stop · record %s\n' "$ROT_R" >> "$(git ls-files '*-chain-rounds.md')"
+write_rot_commit 2026-11-05 "a stop citing no prompt"
+hit "$(run)" "$CR_LOST"
 reset_tree
 
 # ---- TOOL-dFoldedAudit-15 AC7: A CHAIN RECORD EXTENDS EVERY EARLIER COMMITTED STATE OF ITSELF. An appended
@@ -4193,8 +4192,10 @@ reset_tree; mutate $KIT_REL/unattended.sh 's@^export GIT_GRAFT_FILE=/dev/null@ex
 hit "$(run)" "a sha is dereferenced without the replace-ref pin, so a replace ref this run may install at any moment substitutes the committed bytes the census grades - and the run then supplies the playbook it is measured against, on an item no waiver can move. Site and read follow"
 
 # ...and the raw arm reaching NO graded candidate, which must not look like a pass. Routing the kit's
-# last bare dereference through the wrapper leaves only exempt candidates behind.
-reset_tree; mutate $KIT_REL/check-playbook.sh 's@^GITSHOW() { git -c core.useReplaceRefs=false -c advice.graftFileDeprecated=false show@GITSHOW() { GIT show@'
+# last bare dereferences through the wrapper leaves only exempt candidates behind: the census reader's, and
+# the change feed block's pinned reads in the library, which count in the same population.
+reset_tree; mutate $KIT_REL/lib-unattended.sh 's@git -c core[.]useReplaceRefs=false @GIT @'
+mutate $KIT_REL/check-playbook.sh 's@^GITSHOW() { git -c core.useReplaceRefs=false -c advice.graftFileDeprecated=false show@GITSHOW() { GIT show@'
 # ---- 28c's three liveness statements. The wrapper DEFINITION going missing, the bare spelling going
 # ---- missing, and the wrapped spelling going missing are three different blindnesses, and round 5's
 # ---- cut reported a clean nothing for two of them.
@@ -4319,6 +4320,28 @@ miss "$(run)" "check 24 FAILED"
 # the loop selected nothing rather than because the exemption fired.
 same "the already-WONTDO fixture carries the row the exemption reads" \
   "$(grep -c '| WONTDO |' memory/builds/tRos/README.md)" "1"
+
+# ---- TOOL-dRedeemedHarness-3 AC2: EACH ARM READS A ROW'S OWN ID, and a title may name any other. The
+# ---- failing case, observed at the close and not by the pass that wrote this: at the base all three read
+# ---- the title, so the first arm reds on ARCH-tZed-24 and the other two print nothing.
+# A retired unit WITH its row, whose title names another build's unit, owes nothing for that unit.
+URO='| [ARCH-tRos-1 — reads what ARCH-tZed-24 owns](spec/one.md) | OPEN | rev-1 | 2026-08-01 |' seed_ros
+sed -i 's#(spec/one.md) | OPEN |#(spec/one.md) | WONTDO |#' memory/builds/tRos/README.md
+rrow "retire ARCH-tRos-1" "the probe cannot see this tree"
+git add -A && git commit -q -m "retired on the record, its title naming another unit" --no-verify
+miss "$(run)" "check 24 FAILED"
+# A unit dropped with NO row, while a unit retired before the run names it in its title.
+URO="$URO"'\n| [ARCH-tRos-8 — replaced by ARCH-tRos-1](spec/eight.md) | WONTDO | rev-1 | 2026-08-01 |' seed_ros
+sed -i 's#(spec/one.md) | OPEN |#(spec/one.md) | WONTDO |#' memory/builds/tRos/README.md
+git add -A && git commit -q -m "dropped behind a title" --no-verify
+hit "$(run)" "so declared scope was dropped with nothing on the record saying so: ARCH-tRos-1 in memory/builds/tRos/RUN.md"
+# A unit added with NO row, while a unit of the baseline names it in its title, and the driver records the
+# row the leg asks for: refusing it as already in the baseline would leave the run no legal move.
+URO='| [ARCH-tRos-1 — comes before ARCH-tRos-7](spec/one.md) | OPEN | rev-1 | 2026-08-01 |' seed_ros
+add_u7
+git add -A && git commit -q -m "added behind a title" --no-verify
+hit "$(run)" "so the scope moved with nothing on the record saying so: ARCH-tRos-7 in memory/builds/tRos/RUN.md"
+hit "$(drive --rescope tRos --act add --item ARCH-tRos-7 --reason "the build needed it")" "LATE record — ARCH-tRos-7 entered the roster"
 
 # ---- A RE-RUN BUILD's ADD baseline is THIS run's, not the finished run's (TOOL-aRepatriatedFork-50).
 # ---- The run-state path keeps the first run's history, so a walk over all of it stopped at that run's
@@ -6143,14 +6166,7 @@ cp "$TMP/$KIT_REL/PROTOCOL.template.md" "$ak/memory/guides/UNATTENDED-PROTOCOL.m
 cp "$TMP/$KIT_REL/VERBS.template.md" "$ak/memory/guides/UNATTENDED-VERBS.md"
 cp "$TMP/$KIT_REL/ASKS.template.md" "$ak/$KIT_REL/"
 cp "$TMP/$KIT_REL/ASKS.template.md" "$ak/memory/guides/UNATTENDED-ASKS.md"
-# the memory-tree kit's id grammar, beside this kit where the leg's sibling-kit resolver probes
-# (PLAY-dOrderedCharter-18, amended under dOrderedCharter's README rule 8). FOUND by the file only
-# that kit holds, never by a typed kit directory (the carried-prefix ban).
-_ig_rel=$(git -C "$HERE" ls-files --full-name -- ':(top)*id_grammar.py' | head -n 1)
-_ig_src="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/${_ig_rel%/*}"
-_ig_dst="$ak/$_b1tr${_ig_src##*/}"
-mkdir -p "$_ig_dst" && cp "$_ig_src/id_grammar.py" "$_ig_dst/"
-n=$((n+1)); [ -f "$_ig_dst/id_grammar.py" ] || { echo "FAIL the ask block could not copy the memory-tree kit's id grammar, so every S3 arm below would grade a missing grammar"; st=1; }
+n=$((n+1)); [ -f "$ak/$MT_REL/id_grammar.py" ] || { echo "FAIL the ask block holds no memory-tree id grammar, so every S3 arm below would grade a missing grammar"; st=1; }
 printf 'MEMORY_ROOT=memory\nFAMILIES="example:EXMP tooling:TOOL"\n' > "$ak/.memory-tree.conf"
 cat > "$ak/.unattended.conf" <<AKCONF
 MEMORY_ROOT=memory
@@ -6311,7 +6327,7 @@ hit  "$out" "ANCHORS a record id belonging to another build"
 
 # PLAY-dOrderedCharter-70 S14: with the id grammar gone the check SKIPS, naming why, and claims no scan;
 # set_ak_pristine's reset restores the file for every arm below
-set_ak_pristine; rm -f "$_ig_dst/id_grammar.py"; out=$(run_ak_leg)
+set_ak_pristine; rm -f "$ak/$MT_REL/id_grammar.py"; out=$(run_ak_leg)
 hit  "$out" "check 37 SKIPPED for memory/builds/tRun"
 hit  "$out" "resolved through neither"
 miss "$out" "found no foreign anchor"
@@ -6817,6 +6833,8 @@ miss "$out" "$MA_OWN_RD"
 MA_ROUNDS="a commit among a run's own commits changes the effective spec bound the policy file .governance/policy.toml sets, and the round bound is the owner's, set by an owner commit outside any run (run mandate memory/builds/aEvidencedLens/prompts/2026-10-05-prompt-TOOL-aEvidencedLens-1-0-run-mandate.md, decision 4) - commit and bound follow:"
 # ---- R1: a live record whose own commit raises the bound
 MA_BOUND_KITS=1 ma_init gr1; mar="$ma_root/gr1"
+_v=0; [ -f "$mar/$POLICY_KIT_REL/presets.py" ] && [ ! -e "$mar/$POLICY_KIT_REL/kit.toml" ] && _v=1
+same "fixture: the policy kit's copy holds presets.py and no kit.toml" "$_v" "1"
 write_rounds_line "$mar" 2; ma_commit "$mar" "run raises rounds"; MA_RR=$(ma_sha "$mar" HEAD)
 hit "$(ma_leg "$mar")" "$MA_ROUNDS $MA_RR 1 -> 2, run memory/builds/tRun/RUN.md"
 # ---- R2: the owner raises it on main and the run branch merges main. The merge's FIRST-parent diff
@@ -6913,6 +6931,30 @@ out=$(run)
 hit  "$out" "check 7 EXCLUDED memory/builds/tLand/RUN.md — derived LANDED: its landing commit $(git rev-parse HEAD)"
 miss "$out" "concurrent unattended run(s)"
 git push -q -f origin "$ANCHOR0":main
+
+# ---- TOOL-dRedeemedHarness-3 AC7: A WITNESS THAT RESOLVES TO NOTHING, on a LANDING record. Unpushed, the
+# ---- record is a live run's and check 6 reds it; with its landing commit on the default branch it is
+# ---- derived LANDED and named instead. The failing case, observed at the close and not by the pass that
+# ---- wrote this: at the base both runs red.
+reset_tree
+c6_dead=dead0dead0dead0dead0dead0dead0dead0dead0
+write_lg_record tDead LANDING "$c6_dead"
+git add -A >/dev/null && write_lg_commit "tDead closes"
+hit  "$(run)" "a witness looks like a sha and resolves to no commit in this history: $c6_dead in memory/builds/tDead/RUN.md"
+git push -q -f origin HEAD:main
+out=$(run)
+hit  "$out" "check 6 EXCLUDED memory/builds/tDead/RUN.md — derived LANDED: its landing commit $(git rev-parse HEAD)"
+miss "$out" "resolves to no commit in this history: $c6_dead"
+git push -q -f origin "$ANCHOR0":main
+# No advertised tip resolves, over TWO such records: the line prints once, and the witness is still named. With one
+# record the count is 1 with or without the guard. RED with `check_witness_sha` answering 0 on the predicate's 2.
+write_lg_record tDeadToo LANDING "$c6_dead"
+git add -A >/dev/null && write_lg_commit "tDeadToo closes"
+git --git-dir="$ORIGIN" symbolic-ref HEAD refs/heads/nothing-here
+out=$(run)
+same "check 6 exclusion UNAVAILABLE prints once" "$(grep -c 'check 6 exclusion UNAVAILABLE' <<<"$out")" "1"
+hit  "$out" "a witness looks like a sha and resolves to no commit in this history: $c6_dead in memory/builds/tDead/RUN.md"
+git --git-dir="$ORIGIN" symbolic-ref HEAD refs/heads/main
 
 # ---- AC18: a rotated record's `landed-derived` is TESTED, not trusted. The witness is pinned on the
 # ---- advertised tip, so the witness ancestry test cannot red the record in this arm's place.
@@ -7449,6 +7491,11 @@ hit  "$(bash "$SCRIPT" --only 52 2>&1)" "claim mode scratch (an arm at line "
 reset_tree
 mutate $KIT_REL/unattended.sh 's/^  case "\$mode:\$cls" in$/&\n    holder:foreign-scratch) CW_ACT=take ;;/'
 hit  "$(bash "$SCRIPT" --only 52 2>&1)" "claim class foreign-scratch (an arm at line "
+# ...and an arm AFTER the table's nested `case` is read too: the nested `esac` once ended the read, so
+# every arm below it went ungraded (TOOL-dRedeemedHarness-2 S9).
+reset_tree
+mutate $KIT_REL/unattended.sh 's/^    lease:foreign-terminal) .*$/&\n    scratch:same) CW_ACT=renew ;;/'
+hit  "$(bash "$SCRIPT" --only 52 2>&1)" "claim mode scratch (an arm at line "
 # ---- LIVENESS: a driver with no VERB_REQUIRES row has nothing to join, and says so rather than
 # ---- passing over the empty set.
 reset_tree
@@ -7840,19 +7887,38 @@ fi   # ---- end of the region-8 span, re-cut across the eight regions by TOOL-aG
 # ---- running that block alone, cut from this file, over the kit library.
 # ---- RAISED 1219 -> 1220 by exactly the arm, TOOL-aBusyIdler-4's second fix pass: the tTwice `same` in the same
 # ---- block, so FLOOR_SHARD_1 carries the same +1 and the other seven are untouched. COUNTED as the pass before.
-FLOOR_ASSERTIONS=1220
+# ---- LOWERED 1143 -> 1111 by TOOL-dRedeemedHarness-2: the verb-population arm's 34 denied-flag assertions
+# ---- go with the typed list, region 1, so FLOOR_SHARD_1 carries -34, and check 52's arm after the nested
+# ---- `case` arrives, one `mutate` and one `hit`, region 7, so FLOOR_SHARD_7 carries +2. COUNTED off the
+# ---- blocks' own lines; this pass runs no suite, and their observation inside the suite is the close's.
+# ---- RAISED 1111 -> 1123 by exactly the arms, TOOL-dRedeemedHarness-3: a subject two runs used and a chain
+# ---- its owner stopped, three `hit` and two `miss` in region 2; a landed record's dead witness, two `hit`
+# ---- and one `miss` in region 1; a title naming another unit, three `hit` and one `miss` in region 8. So
+# ---- FLOOR_SHARD_2 carries +5, FLOOR_SHARD_1 +3 and FLOOR_SHARD_8 +4. COUNTED off the blocks' own lines;
+# ---- this pass runs no suite, and their RED-first observation is the close's.
+
+# ---- JOINED at 1195 when dRedeemedHarness merged main: 1215 less that build's net 20 over the shared 1143.
+# ---- RAISED 1195 -> 1202 by exactly the arms, TOOL-dRedeemedHarness-3's fix pass: a round before its row and three
+# ---- stops the check must not honour, 5 in region 2; the line for no advertised tip, 2 in region 1. FLOOR_SHARD_2
+# ---- and FLOOR_SHARD_1 carry the same. COUNTED by a probe that ran the new lines alone; no suite ran.
+# ---- JOINED at 1207 when dRedeemedHarness merged aBusyIdler's landing: 1202 and that build's 5, all in region 1, so
+# ---- FLOOR_SHARD_1 reads 131 and 5.
+# ---- RAISED 1207 -> 1208 by exactly the arm, TOOL-dFullSatchel-3: the check of the policy kit's copy at R1 in region
+# ---- 6, one `same`, so FLOOR_SHARD_6 carries the same +1 and the other seven are untouched. COUNTED off the diff;
+# ---- this pass runs no suite, and its RED-first observation is the close's.
+FLOOR_ASSERTIONS=1208
 # THE FLOOR IS MODE-SELECTED, or every shard leg reds forever against the unsharded floor. The
 # per-shard floors carry the SAME proportional discount the unsharded pin does rather than pinning
 # at 100 % of observation, which would red on the first arm anyone legitimately removes. The
 # figure every floor reads is the FLOOR-GRADED count — `$n` at the grade below — never the PASS line.
-FLOOR_SHARD_1=165
-FLOOR_SHARD_2=150
+FLOOR_SHARD_1=136
+FLOOR_SHARD_2=160
 FLOOR_SHARD_3=127
 FLOOR_SHARD_4=101
 FLOOR_SHARD_5=133
-FLOOR_SHARD_6=147
-FLOOR_SHARD_7=301
-FLOOR_SHARD_8=301
+FLOOR_SHARD_6=148
+FLOOR_SHARD_7=303
+FLOOR_SHARD_8=305
 case "$SH_I" in
   0) FLOOR=$FLOOR_ASSERTIONS; MODE="unsharded" ;;
   *) _fv="FLOOR_SHARD_$SH_I"; FLOOR=${!_fv}; MODE="shard $SH_I/$SHARD_ARITY" ;;
