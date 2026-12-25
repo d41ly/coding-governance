@@ -2254,6 +2254,8 @@ tools/memory-tree/build_records.py::check_node_writer_plant.check_case	none	1	2a
 tools/memory-tree/build_records.py::check_node_writer_plant.run_deviation	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/memory-tree/build_records.py::check_node_writer_plant.run_git	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/memory-tree/build_records.py::check_node_writer_plant.write_lease	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/memory-tree/build_records.py::check_owed_plant.run_git	none	1	f5aabdbc4bb461de7045cf85f46ff94811188f88	seeded
+tools/memory-tree/build_records.py::check_owed_plant.write_ledger	none	1	f5aabdbc4bb461de7045cf85f46ff94811188f88	seeded
 tools/memory-tree/build_records.py::check_red_fix_rerun_plant.write_commit	none	1	d5d557a749d2909025379b67452ce5a8a5e8b7c9	seeded
 tools/memory-tree/build_records.py::check_red_fix_seen.check_after	none	1	442aecb11773c02846b9b2b20bc1e248c39c5e78	seeded
 tools/memory-tree/build_records.py::check_red_fix_seen.check_ancestor	none	1	442aecb11773c02846b9b2b20bc1e248c39c5e78	seeded
@@ -3587,6 +3589,7 @@ tools/push-main.sh::write_lander_marker	none	1	a052fc6b1c3de8f630a8aa83d1662f22b
 tools/push-main.test.sh::bad	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::build_feat	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::build_main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/push-main.test.sh::build_own	none	1	f5aabdbc4bb461de7045cf85f46ff94811188f88	seeded
 tools/push-main.test.sh::build_regen_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::check_keys_landing	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/push-main.test.sh::ok	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
