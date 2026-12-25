@@ -249,6 +249,7 @@ mkdir -p "$MT_REL" && printf '# fixture stub: the probe target of derive_index_r
 # would otherwise make one of the tool root alone.
 . "$HERE/fixture-kits.sh"
 LOOP_REL=${MT_REL%memory-tree}loop
+POLICY_KIT_REL=${MT_REL%memory-tree}policy
 seed_loop_kit() { # tree -> the loop and memory-tree files the kit's reads load, beside <tree>/$KIT_REL
   git -C "$1" rev-parse --git-dir >/dev/null 2>&1 || git init -q -b main "$1" || exit 2
   seed_fixture_kits "$1/$KIT_REL" memory-tree loop || exit 2
@@ -6832,6 +6833,8 @@ miss "$out" "$MA_OWN_RD"
 MA_ROUNDS="a commit among a run's own commits changes the effective spec bound the policy file .governance/policy.toml sets, and the round bound is the owner's, set by an owner commit outside any run (run mandate memory/builds/aEvidencedLens/prompts/2026-10-05-prompt-TOOL-aEvidencedLens-1-0-run-mandate.md, decision 4) - commit and bound follow:"
 # ---- R1: a live record whose own commit raises the bound
 MA_BOUND_KITS=1 ma_init gr1; mar="$ma_root/gr1"
+_v=0; [ -f "$mar/$POLICY_KIT_REL/presets.py" ] && [ ! -e "$mar/$POLICY_KIT_REL/kit.toml" ] && _v=1
+same "fixture: the policy kit's copy holds presets.py and no kit.toml" "$_v" "1"
 write_rounds_line "$mar" 2; ma_commit "$mar" "run raises rounds"; MA_RR=$(ma_sha "$mar" HEAD)
 hit "$(ma_leg "$mar")" "$MA_ROUNDS $MA_RR 1 -> 2, run memory/builds/tRun/RUN.md"
 # ---- R2: the owner raises it on main and the run branch merges main. The merge's FIRST-parent diff
@@ -7900,7 +7903,10 @@ fi   # ---- end of the region-8 span, re-cut across the eight regions by TOOL-aG
 # ---- and FLOOR_SHARD_1 carry the same. COUNTED by a probe that ran the new lines alone; no suite ran.
 # ---- JOINED at 1207 when dRedeemedHarness merged aBusyIdler's landing: 1202 and that build's 5, all in region 1, so
 # ---- FLOOR_SHARD_1 reads 131 and 5.
-FLOOR_ASSERTIONS=1207
+# ---- RAISED 1207 -> 1208 by exactly the arm, TOOL-dFullSatchel-3: the check of the policy kit's copy at R1 in region
+# ---- 6, one `same`, so FLOOR_SHARD_6 carries the same +1 and the other seven are untouched. COUNTED off the diff;
+# ---- this pass runs no suite, and its RED-first observation is the close's.
+FLOOR_ASSERTIONS=1208
 # THE FLOOR IS MODE-SELECTED, or every shard leg reds forever against the unsharded floor. The
 # per-shard floors carry the SAME proportional discount the unsharded pin does rather than pinning
 # at 100 % of observation, which would red on the first arm anyone legitimately removes. The
@@ -7910,7 +7916,7 @@ FLOOR_SHARD_2=160
 FLOOR_SHARD_3=127
 FLOOR_SHARD_4=101
 FLOOR_SHARD_5=133
-FLOOR_SHARD_6=147
+FLOOR_SHARD_6=148
 FLOOR_SHARD_7=303
 FLOOR_SHARD_8=305
 case "$SH_I" in

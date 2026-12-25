@@ -2393,6 +2393,11 @@
       "file": "tools/playbook/core.py"
     },
     {
+      "id": "arm_kit_copies",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
       "id": "arm_landing",
       "kind": "function",
       "file": "tools/branch-reconcile/selftest.py"
@@ -21038,6 +21043,11 @@
       "file": "tools/runlog/extract.py"
     },
     {
+      "id": "derive_reader_modules",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
       "id": "derive_readme_cause",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -33566,6 +33576,11 @@
       "id": "read_claim_tip",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "read_claimed_files",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
     },
     {
       "id": "read_claims",
@@ -55408,6 +55423,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "run_kit_copies",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
       "id": "run_kit_tool",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
@@ -61151,6 +61171,11 @@
       "id": "scan_stand_in_declarations",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "scan_statements",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
     },
     {
       "id": "scan_static_names",
@@ -68806,6 +68831,11 @@
       "id": "write_policy_kit",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
+    },
+    {
+      "id": "write_policy_kit",
+      "kind": "function",
+      "file": "tools/roles/spawn-guard.test.sh"
     },
     {
       "id": "write_policy_plant",

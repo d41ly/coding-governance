@@ -264,7 +264,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +1 for arm 75's interrupt case (TOOL-dFurnishedOrders-46).
 # +1 for arm 70's command case, +1 for arm 68's twohomes case and -1 for arm 65's excerpt case (TOOL-dFurnishedOrders-73).
 # +3 for arm 77 (TOOL-dUncutBrief-1).
-FLOOR_ASSERTIONS=443
+# +1 for arm 6's check of its copy of the policy kit (TOOL-dFullSatchel-3).
+FLOOR_ASSERTIONS=444
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -436,9 +437,9 @@ try:
 except LookupError:
     pass' "$HERE"); HK=${HK%$'\r'}
 if [ -z "$HK" ]; then
-  echo "SKIP arm 6 — no hooks kit holding scratch-guard.js was found from $KREL"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-9))
+  echo "SKIP arm 6 — no hooks kit holding scratch-guard.js was found from $KREL"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-10))
 elif ! command -v node >/dev/null 2>&1; then
-  echo "SKIP arm 6 — no node on PATH to run $HERE/spawn-guard.js"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-9))
+  echo "SKIP arm 6 — no node on PATH to run $HERE/spawn-guard.js"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-10))
 else
   build_fixture
   # TOOL-aGuardedEffort-1: the rendered index carries `effort`, so the hook's rule 8 grades this
@@ -562,7 +563,9 @@ sys.stdout.buffer.write(("build · %s · " % sorted(roles)[0]).encode("utf-8"))
 sys.path.insert(0, sys.argv[1])
 import roles_lib
 print(roles_lib.resolve_kit_dir("policy", "policy.py", sys.argv[1]).as_posix())' "$HERE" 2>/dev/null); A6PK=${A6PK%$'\r'}
-  for f in policy.py budgets.py caps.toml catalogue.toml policy-mirror.js policy-shim.sh; do [ -n "$A6PK" ] && cp "$A6PK/$f" "$TMP_ROOT/pack-landed/policy/"; done
+  [ -z "$A6PK" ] || { cp "$A6PK"/*.py "$A6PK"/*.toml "$A6PK"/policy-* "$TMP_ROOT/pack-landed/policy/" && rm -f "$TMP_ROOT/pack-landed/policy"/kit.toml; }
+  _v=0; [ -f "$TMP_ROOT/pack-landed/policy"/presets.py ] && [ ! -e "$TMP_ROOT/pack-landed/policy"/kit.toml ] && _v=1
+  check_arm "arm 6 the policy kit's copy holds presets.py and no kit.toml" "$_v"
   printf '{"env":{"CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS":"1","CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS":"1"}}\n' > "$FX/.claude/settings.local.json"
   ( cd "$FX" && git add -- "$(<"$TMP_ROOT/a6.harness")" && git -c user.email=t@t.test -c user.name=t commit -qm "the build harness, landed" --no-verify ) >/dev/null 2>&1
   A6BR=$(git -C "$FX" symbolic-ref --short HEAD 2>/dev/null)

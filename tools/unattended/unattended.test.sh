@@ -2791,12 +2791,14 @@ hit "$out" "disposal"
 hit "$out" "chain-stop"
 hit "$out" "chain-ceiling"
 if [ -z "$_sw_rel" ]; then
-  n=$((n+24))   # COUNTED EITHER WAY, so the floor grades this suite and not which kits sit beside it
-  echo "  SKIP the spec-audit switch arms over a policy kit: no policy kit resolves beside this one, so nothing answers them; their 24 assertions are counted, not run"
+  n=$((n+25))   # COUNTED EITHER WAY, so the floor grades this suite and not which kits sit beside it
+  echo "  SKIP the spec-audit switch arms over a policy kit: no policy kit resolves beside this one, so nothing answers them; their 25 assertions are counted, not run"
 else
   # AC1 and AC5: with no policy file the reader answers the catalogue's defaults, and those are the
   # constants an install with no policy kit answers. A gate over the two, because the driver repeats them.
   write_switch_fixture "$_sw_tmp/k" 1 ""
+  _v=0; [ -f "$_sw_tmp/k/$_sw_home/presets.py" ] && [ ! -e "$_sw_tmp/k/$_sw_home/kit.toml" ] && _v=1
+  same "fixture: the policy kit's copy holds presets.py and no kit.toml" "$_v" "1"
   _sw_answers=""
   for _sw_row in disposal:by-nature chain-stop:own-work chain-ceiling:4; do
     out=$(run_switch_probe "$_sw_tmp/k" "${_sw_row%%:*}"); rc=$?
@@ -28143,7 +28145,9 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # every shard pays. Counted off the diff's own lines; no suite ran.
 # RAISED 4898 -> 4902 by TOOL-dRedeemedHarness-3's fix pass: 4 region-eight assertions, the three readers called
 # from another repository (h9c). COUNTED by a probe that ran the block alone; no suite ran.
-FLOOR_ASSERTIONS=4902
+# RAISED 4902 -> 4903 by TOOL-dFullSatchel-3: its 1 region-one check of the policy kit's copy, counted either way by
+# the skip branch above it. Counted by reading; no suite ran, and the arm's RED-first observation is the close's.
+FLOOR_ASSERTIONS=4903
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -28303,7 +28307,8 @@ PROLOGUE_ARMS=20
 # RAISED 755 -> 757 by TOOL-dRedeemedHarness-2: the same 2 region-one `--any-status` assertions, see FLOOR_ASSERTIONS.
 
 # RAISED 757 -> 765 by TOOL-dRedeemedHarness-7: the same 7 region-one assertions and the tail's 1, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_1=765
+# RAISED 765 -> 766 by TOOL-dFullSatchel-3: the same 1 region-one policy-kit copy assertion, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_1=766
 # RAISED 738 -> 739 by TOOL-dEarlyRed-12: the same 1 region-one grant-authority `same`, see FLOOR_ASSERTIONS.
 # +6 for the run_bounded and verb arms, which sit above the REGION TWO terminator and are therefore
 # paid by shard 2 as well as by an unsharded run.
