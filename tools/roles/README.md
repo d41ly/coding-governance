@@ -758,7 +758,10 @@ specced id writes nothing and says why.
 
 **The metrics** (TOOL-dFurnishedOrders-10). At the same step `write_role_metrics` adds each returned agent whose
 role the role index holds to the build's one `<date>-build-<id>-role-metrics.tsv` beside the ledger, found and
-named by the ledger's rule, `resolve_build_ledger`. After a header line, one tab-separated row reads
+named by the ledger's rule, `resolve_build_ledger`. The file opens with `# **Serves:** log <ids>`, re-derived on
+every write, and `# **Caused-by:** <first id>`, then the column line, then the rows. Commit it as written: the
+memory hygiene gate reads those two lines, so re-render the build index with the file, as for the ledger. A `#` line
+is never a row, and a file without the two lines gains them on its next write. One tab-separated row reads
 `role · item · task-sha · agent · class · count`, `item` and `task-sha` from the handoff's marker, each `-` where it
 carries none, as for a harness agent. A row is added once per `agent · class` and never edited. The classes are
 closed, `METRIC_CLASSES`, and come from three sources:

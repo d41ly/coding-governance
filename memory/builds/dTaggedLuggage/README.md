@@ -53,7 +53,7 @@ ids TOOL-dTaggedLuggage-1
 | [TOOL-dTaggedLuggage-1 — the role metrics file opens with its own Serves and Caused-by lines](spec/2026-12-25-spec-TOOL-dTaggedLuggage-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-25 |
 <!-- /gen:build-units -->
 
-Records: 3 bound to this build, across 2 record folder(s).
+Records: 5 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -82,5 +82,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-25-prompt-TOOL-dTaggedLuggage-1-brief.md`, `2026-12-25-prompt-TOOL-dTaggedLuggage-1-2-spec-writer.md` and 1 more under prompts/ |
+| deviation | `2026-12-25-build-TOOL-dTaggedLuggage-1-deviation-1.md` |
+| logs | `2026-12-25-build-TOOL-dTaggedLuggage-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/dTaggedLuggage/card` |
 <!-- /gen:build-routes -->

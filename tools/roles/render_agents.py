@@ -1777,6 +1777,47 @@ def check_spawn_commands_arm(state):
               "script" % (got,))
 
 
+def check_metrics_file_arm(state):
+    """Arm 30 (TOOL-dTaggedLuggage-1 AC2): the bytes and the note `handoff.write_role_metrics` gives, called in process
+    over a build of one or two specs, for each state a metrics file can be in. `fresh`: no file. `rerun`: the
+    writer's own file, which a rerun leaves byte for byte. `older`: a file with no binding lines. `no-columns`: rows
+    with no column line. `empty`: an empty file. `grown`: the build has gained a unit, so the Serves line names both
+    and the cause line stays. `aside`: a commented-out row on each side of the column line, kept and not held.
+    `no-row`: nothing to add and no file, so none is made. The two lines are spelled here and never taken from
+    `set_binding_lines`, so the arm shares nothing with what it grades. Staged by the writer of 0561beeb, under which
+    all but `rerun` and `no-row` red. WHAT IT DOES NOT CHECK: that the memory hygiene gate accepts the lines, since a
+    kit imports no sibling kit, and that `handoff.py agents` calls the writer, which the adopter suite's arm 67 does."""
+    import handoff
+    serves, cause = "# **Serves:** log TOOL-tFix-1", "# **Caused-by:** TOOL-tFix-1\n"
+    head, columns = serves + "\n" + cause, "role\titem\ttask-sha\tagent\tclass\tcount\n"
+    one, two = ("gov-builder", "-", "-", "a1", "state", 3), ("gov-builder", "-", "-", "a2", "state", 5)
+    row1, row2 = "gov-builder\t-\t-\ta1\tstate\t3\n", "gov-builder\t-\t-\ta2\tstate\t5\n"
+    aside, own = "# gov-builder\t-\t-\ta1\tstate\t9\n", head + columns + row1
+    for case, units, before, rows, want, added in (
+            ("fresh", 1, None, [one], own, 1),
+            ("rerun", 1, own, [one], own, 0),
+            ("older", 1, columns + row1, [one], own, 0),
+            ("no-columns", 1, row1, [two], own + row2, 1),
+            ("empty", 1, "", [one], own, 1),
+            ("grown", 2, own, [one], serves + " TOOL-tFix-2\n" + cause + columns + row1, 0),
+            ("aside", 1, head + aside + columns + aside, [one], head + aside + columns + aside + row1, 1),
+            ("no-row", 1, None, [], None, 0)):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp).resolve()
+            spec, build = root / "mem/builds/tFix/spec", root / "mem/builds/tFix/build"
+            spec.mkdir(parents=True)
+            for n in range(1, units + 1):
+                (spec / ("%d.md" % n)).write_text("# TOOL-tFix-%d — t\n" % n, encoding="utf-8")
+            if before is not None:
+                build.mkdir()
+                (build / "2026-01-01-build-TOOL-tFix-1-role-metrics.tsv").write_bytes(before.encode("utf-8"))
+            note = handoff.write_role_metrics(root, "mem", "tFix", rows)
+            got = [p.read_bytes().decode("utf-8") for p in build.glob("*")]
+            check_arm(state, 30, got == ([] if want is None else [want]) and build.exists() == (want is not None)
+                      and note.endswith("-role-metrics.tsv: %d row(s) added" % added),
+                      "%s: the build folder holds %r under the note %r" % (case, got, note))
+
+
 def read_return_dir():
     """The record folder `handoff.py check-return` writes under the git common dir, read from that file so
     the arm names no second literal of it."""
@@ -2323,6 +2364,7 @@ def run_selftest():
     check_frame_arm(state)
     check_orienting_arm(state)
     check_spawn_commands_arm(state)
+    check_metrics_file_arm(state)
     lib.read_policy_setting = own_reader
     for line in state["fail"]:
         print("render_agents selftest: FAIL %s" % line)
