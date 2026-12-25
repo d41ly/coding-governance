@@ -6994,9 +6994,12 @@ hit  "$out" "population landed, missing [landed-anchor units-at-landing] in memo
 miss "$out" "names no anchor kind while its own first commit is at or after the declared cutoff, so which history was meant to bless its witness cannot be read at all: memory/builds/tFloor/RUN.md"
 
 # ---- TOOL-aBusyIdler-4: the reader's rename walk starts at EVERY commit that adds the path, and these are
-# ---- the two histories where one start alone answers wrong. The oldest add alone, or the oldest touch, reads
-# ---- 2026-02-01 for tAgain; the oldest touch reads nothing for tMerged, whose first entry is a merge commit
-# ---- and no add. `nofloor`, so the floor cannot hide the walk.
+# ---- three histories where one start alone answers wrong. tAgain refuses the oldest add alone and the oldest
+# ---- touch, which both read 2026-02-01. tMerged refuses the oldest touch, which reads nothing, because its
+# ---- first entry is a merge commit and no add. tTwice refuses the newest add alone, which reads 2026-03-01:
+# ---- two parallel lines each add it, and a merge joins them. The library names such a merge among the shapes
+# ---- where the walk from HEAD can differ; here neither add has a rename source, so that walk agrees.
+# ---- `nofloor`, so the floor cannot hide the walk.
 reset_tree
 mkdir -p memory/builds/tOlder memory/builds/tAgain memory/builds/tMerged
 write_lg_filler tOlder; git add -A >/dev/null && write_lg_commit "the older file" 2026-01-01
@@ -7011,6 +7014,16 @@ same "a path added again as a copy is dated by the older file it copies" \
   "$( . "$TMP/$KIT_REL/lib-unattended.sh"; read_first_commit_date memory/builds/tAgain/RUN.md nofloor )" "2026-01-01"
 same "a path that entered inside a merge is dated by its one real add" \
   "$( . "$TMP/$KIT_REL/lib-unattended.sh"; read_first_commit_date memory/builds/tMerged/RUN.md nofloor )" "2026-04-01"
+mkdir -p memory/builds/tTwice; write_lg_filler tTwice
+git add -A >/dev/null && write_lg_commit "one line adds the path" 2026-02-01
+lg_side=$(git rev-parse HEAD); git reset -q --hard HEAD^
+mkdir -p memory/builds/tTwice; write_lg_filler tTwice; sed -i 's/filler/other filler/' memory/builds/tTwice/RUN.md
+git add -A >/dev/null && write_lg_commit "a parallel line adds it too" 2026-03-01
+git merge -q --no-ff --no-commit "$lg_side" >/dev/null 2>&1   # an add/add conflict, resolved to both sides' lines
+sed -i '/^[<=>|]\{7\}/d' memory/builds/tTwice/RUN.md
+git add -A >/dev/null && write_lg_commit "the two lines merged" 2026-04-01
+same "a path two parallel lines add is dated by the older of the two adds" \
+  "$( . "$TMP/$KIT_REL/lib-unattended.sh"; read_first_commit_date memory/builds/tTwice/RUN.md nofloor )" "2026-02-01"
 # ---- ...and a SIGNED add under `log.showSignature`, whose signature text the reader's first log would hand
 # ---- to its second as revisions. The signature is real, by a key made here; the configuration is one file in
 # ---- this fixture, named by GIT_CONFIG_GLOBAL, so no key or setting of the user's is read or written.
@@ -7825,12 +7838,14 @@ fi   # ---- end of the region-8 span, re-cut across the eight regions by TOOL-aG
 # ---- RAISED 1215 -> 1219 by exactly the arms, TOOL-aBusyIdler-4's fix pass: three `same` and one `hit` after the
 # ---- tFloor arm in region 1, so FLOOR_SHARD_1 carries the same +4 and the other seven are untouched. COUNTED by
 # ---- running that block alone, cut from this file, over the kit library.
-FLOOR_ASSERTIONS=1219
+# ---- RAISED 1219 -> 1220 by exactly the arm, TOOL-aBusyIdler-4's second fix pass: the tTwice `same` in the same
+# ---- block, so FLOOR_SHARD_1 carries the same +1 and the other seven are untouched. COUNTED as the pass before.
+FLOOR_ASSERTIONS=1220
 # THE FLOOR IS MODE-SELECTED, or every shard leg reds forever against the unsharded floor. The
 # per-shard floors carry the SAME proportional discount the unsharded pin does rather than pinning
 # at 100 % of observation, which would red on the first arm anyone legitimately removes. The
 # figure every floor reads is the FLOOR-GRADED count — `$n` at the grade below — never the PASS line.
-FLOOR_SHARD_1=164
+FLOOR_SHARD_1=165
 FLOOR_SHARD_2=150
 FLOOR_SHARD_3=127
 FLOOR_SHARD_4=101

@@ -65,7 +65,7 @@ ids TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL
 | [TOOL-aBusyIdler-5 — retired: sibling pass trees are not merged under one run of the hooks](spec/2026-12-24-spec-TOOL-aBusyIdler-5.md) | 5 | 1 | WONTDO | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 84 bound to this build, across 4 record folder(s).
+Records: 87 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -99,9 +99,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-25-prompt-TOOL-aBusyIdler-4-fix-brief.md`, `2026-12-25-prompt-TOOL-aBusyIdler-4-fix-brief-2.md` and 45 more under prompts/ |
 | reviews | `2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round2.md` (CLEAN WITH FIXES), `2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
-| deviation | `2026-12-25-build-TOOL-aBusyIdler-4-deviation-9.md`, `2026-12-25-build-TOOL-aBusyIdler-4-deviation-12.md` and 13 more under build/ |
-| widen | `2026-12-25-build-TOOL-aBusyIdler-4-widen-4.md`, `2026-12-24-build-TOOL-aBusyIdler-2-widen-3.md` and 2 more under build/ |
+| deviation | `2026-12-25-build-TOOL-aBusyIdler-4-deviation-9.md`, `2026-12-25-build-TOOL-aBusyIdler-4-deviation-13.md` and 14 more under build/ |
+| widen | `2026-12-25-build-TOOL-aBusyIdler-4-widen-5.md`, `2026-12-25-build-TOOL-aBusyIdler-4-widen-4.md` and 3 more under build/ |
 | research | `2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md`, `2026-12-23-build-TOOL-aBusyIdler-5-research-merges-and-load.md` and 4 more under build/ |
-| logs | `2026-12-25-build-TOOL-aBusyIdler-4-2-acceptance-ledger.md`, `2026-12-25-build-TOOL-aBusyIdler-2-3-acceptance-ledger.md` and 7 more under build/ |
+| logs | `2026-12-25-build-TOOL-aBusyIdler-4-3-acceptance-ledger.md`, `2026-12-25-build-TOOL-aBusyIdler-4-2-acceptance-ledger.md` and 8 more under build/ |
 | card ref | `refs/gov/builds/aBusyIdler/card` |
 <!-- /gen:build-routes -->
