@@ -23,8 +23,10 @@
 | [2026-12-25-prompt-TOOL-aNumberedPlace-1-5-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aNumberedPlace-1-5-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aNumberedPlace-1-6-builder.md](../prompts/2026-12-25-prompt-TOOL-aNumberedPlace-1-6-builder.md) | log | — |
 | [2026-12-25-prompt-TOOL-aNumberedPlace-1-brief.md](../prompts/2026-12-25-prompt-TOOL-aNumberedPlace-1-brief.md) | research | — |
+| [2026-12-25-prompt-TOOL-aNumberedPlace-1-fix-2.md](../prompts/2026-12-25-prompt-TOOL-aNumberedPlace-1-fix-2.md) | research | — |
 | [2026-12-25-prompt-TOOL-aNumberedPlace-1-fix.md](../prompts/2026-12-25-prompt-TOOL-aNumberedPlace-1-fix.md) | research | — |
 | [2026-12-25-review-TOOL-aNumberedPlace-1-diff-review-round1.md](../reviews/2026-12-25-review-TOOL-aNumberedPlace-1-diff-review-round1.md) | diff-review | — |
+| [2026-12-25-review-TOOL-aNumberedPlace-1-diff-review-round2.md](../reviews/2026-12-25-review-TOOL-aNumberedPlace-1-diff-review-round2.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 
