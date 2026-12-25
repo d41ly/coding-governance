@@ -53,7 +53,8 @@ Usage (from the worktree root):
       pinned one, and compares exit code, stdout, stderr and the bytes of each file written, a packet or the as-built
       view. The same output moves the pin and records it. An output that differs, or that nothing measured, moves
       nothing and exits 1 naming it; with --reason it moves, and the record holds the verdict, the outputs and the
-      reason. It takes minutes, so a caller runs it in the background. The commit is the caller's.
+      reason. It takes minutes, or half an hour and more for `carries.py`, `deviations.py` and `bare-ids.py`, which
+      grade the plain run of `deviations.py`, so a caller runs it in the background. The commit is the caller's.
   python packet.py --fixture [--build <slug>] [--plant <case>] [--control no-pin-arm|repin]
       the checks over a packet rendered in memory from the tree (default dTrueNorth), every arm's population seeded
       where the tree holds none, damaged one way: clause, gap, parent, owed, roster or ask (that item dropped from
@@ -77,8 +78,11 @@ read; a source-reading defect the renderer and the arms share, since both read t
 and not committed, since the pin arm reads HEAD; whether v2's `Baseline:` line agrees with the pin, which
 `deviations.py` lists as a member and `asbuilt.py --check` reports; a hand edit of the pins file or of this file, which
 the tracked diff shows its reviewer until a chain unit's merge-bar check (the execution plan's `[cannot]`); whether a
---reason is a good one, which that reviewer reads too; a change the graded commands neither print nor write; and a
-compare weakened inside this file, since the judge is the version at hand.
+--reason is a good one, which that reviewer reads too; a change the graded commands neither print nor write, among them
+what only an instrument's --fixture, --plant and --control modes print, what `deviations.py --report <slug>` prints or
+writes with --write or --check, what `carries.py` prints without --exit, but for its --report, and what `open.py
+--write` writes and stages past the renders and the owed rows graded here; and a compare weakened inside this file,
+since the judge is the version at hand.
 """
 import argparse
 import concurrent.futures
@@ -119,23 +123,45 @@ STANDIN = r"stand(s|ing)?[- ]in|until {o}|before {o}|{o}'s [\w-]+ (lands|land)" 
 PIN = re.compile(r"^- instrument: `([^`]+)` blob `([0-9a-f]{40,64})`$", re.M)
 REPIN = re.compile(r"^- repinned inside a live chain run: `([^`]+)` blob `([0-9a-f]{40,64})` at `[0-9a-f]{40,64}` "
                    r"by (?:an owner at a console|the output compare), over .+$", re.M)
-# One graded command's limit: twice the slowest, on a loaded node, of those that end inside it. A run of `bare-ids.py`
-# over the whole tree does not end inside it, so it reads as unmeasured.
-COMPARE_SECONDS = 1200
+# One graded command's limit: twice the slowest of those that end, the plain run of `deviations.py`, which took 850 s
+# alone on node a (MEASURED 2026-12-25). A run of `bare-ids.py` over the whole tree does not end inside it, so it reads
+# as unmeasured.
+COMPARE_SECONDS = 1800
 COMPARE_WORKERS = 4        # graded commands at once
 VIEW_COPY = "../as-built.md"       # the graded as-built view, beside the scratch tree a graded command runs in
-# `open.py`'s renders whole, since its --check prints only the first line where an opened file differs from its render.
-OPENING_DRIVER = """import importlib.util, sys
-spec = importlib.util.spec_from_file_location("opening", sys.argv[1])
-opening = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(opening)
-date = opening.read_opening_date(opening.derive_chain())
-_chain, files, contract = opening.derive_opening(date)
+# The head of each driver below, which loads the instrument its first argument names as `module`.
+DRIVER_HEAD = """import functools, importlib.util, sys
+spec = importlib.util.spec_from_file_location("module", sys.argv[1])
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+"""
+# `open.py`'s renders whole, since its --check prints only the first line where an opened file differs from its render,
+# then the rows only its --write adds to the owed backlog. They are added to the rendered backlog with a line the
+# opening never wrote in place of its last row of each kind: `add_owed_rows` keeps every such line, adds nothing to a
+# backlog that holds all the opening's rows, and refuses the committed one once an older opening row in it is edited.
+OPENING_DRIVER = DRIVER_HEAD + """date = module.read_opening_date(module.derive_chain())
+chain, files, contract = module.derive_opening(date)
+later = dict(zip([rows[-1] for rows in module.render_owed_rows(chain, date)], ("- a later ask", "- a later SEV row")))
+held = [later.get(line, line) for line in module.render_owed_backlog(chain, date).split("\\n")]
 print(f"open: renders of the opening of {date}")
 for path, text in files.items():
     print(path, text, sep="\\n")
+print("owed backlog, its last rows added", module.add_owed_rows("\\n".join(held), chain, date), sep="\\n")
 print("contract rows", *contract, sep="\\n")
 """
+# `deviations.py` run plain under both policies, the slow read of the population made once. Its exit is the higher of
+# the two, so a run that measured nothing, exit 2, is no answer. The decision rows it reads at `origin/main` are read at
+# HEAD, which the compare's detached tree fixes, since a fetch by another session moves that ref between the two sides.
+POPULATION_DRIVER = DRIVER_HEAD + """module.read_population = functools.lru_cache(module.read_population)
+read_rows = module.read_decision_rows
+module.read_decision_rows = lambda root, ref, conf: read_rows(root, "HEAD" if ref == "origin/main" else ref, conf)
+codes = []
+for argv in ([], ["--policy", "refuse"]):
+    codes.append(module.main(argv))
+    print("exit", codes[-1])
+sys.exit(max(codes))
+"""
+DRIVERS = {"derive_opening": OPENING_DRIVER, "print_population": POPULATION_DRIVER}     # by the function each prints
 PLANTS = ("clause", "gap", "parent", "owed", "roster", "ask", "pin", "run-live", "run-landed", "run-pushed",
           "run-unpushed", "run-dirty", "repin-same", "repin-different", "repin-unmeasured")
 CONTROLS = ("no-pin-arm", "repin")
@@ -613,18 +639,24 @@ def derive_graded_commands(inst, live):
     another or through a helper module. `written` is the path, from the tree the command runs in, of the file it writes,
     a packet or the as-built view, whose bytes are compared too: a `--check` of a stale file prints only the first line
     that differs. `codes` are the exits that measured something, and `head` matches the start of what such a run prints,
-    so a refusal printed on stdout is no answer."""
+    so a refusal printed on stdout is no answer. Arguments that name a key of `DRIVERS` run that driver over the
+    instrument."""
     carries_py, deviations_py, asbuilt_py, _self, schedule_py, open_py, bare_ids_py = INSTRUMENTS
     outputs = {
         carries_py: [row for s in live for row in (
             (["--report", s], None, (0,), rb"Coverage of "),
             (["--build", s, "--exit"], None, (0, 1), rb"carries: chain builds "))],
-        deviations_py: [(["--report", s], None, (0, 1), rb"# Departures: ") for s in live],
+        deviations_py: [*((["--report", s], None, (0, 1), rb"# Departures: ") for s in live),
+                        (["print_population"], None, (0, 1), rb"deviations: baseline ")],
         asbuilt_py: [(["--check"], None, (0, 1), rb"asbuilt: findings "),
                      (["--write", "--out", VIEW_COPY], VIEW_COPY, (0, 1), rb"asbuilt: wrote ")],
         schedule_py: [([], None, (0,), rb"read at ")],
         open_py: [(["--check"], None, (0, 1), rb"open: check of "), (["--summary"], None, (0,), rb"open: summary of "),
-                  (["derive_opening"], None, (0,), rb"open: renders of ")],       # run by OPENING_DRIVER
+                  (["derive_opening"], None, (0,), rb"open: renders of "),
+                  (["--families"], None, (0,), rb"\| Build \| Stage \| "),
+                  (["--driver-builds"], None, (0,), rb"The predicate "),
+                  (["--carriers"], None, (0,), rb"Governance carriers at "),
+                  (["--carriers", "--check"], None, (0, 1), rb"open: carriers at HEAD ")],
         bare_ids_py: [(args, None, (0, 1), rb"memory/|\Z") for args in ([], ["--opened"])]}     # no hit prints nothing
     # `schedule.py` loads `deviations.py`, and so the two it loads, inside a function of its build-state helper.
     loaders = {carries_py: (deviations_py, asbuilt_py, schedule_py, open_py),
@@ -634,7 +666,7 @@ def derive_graded_commands(inst, live):
               f"memory/builds/{s}/prompts/{PACKET_NAME}", (0, 1), rb"packet: " + re.escape(s.encode()) + rb" ")
              for s in live]
             + [(" ".join([path.split(f"{SERVES}-")[1], *args]),
-                [sys.executable, *(["-c", OPENING_DRIVER, path] if args == ["derive_opening"] else [path, *args])],
+                [sys.executable, *(["-c", DRIVERS[args[0]], path] if DRIVERS.keys() & args else [path, *args])],
                 written, codes, head)
                for path in (inst, *loaders[inst]) for args, written, codes, head in outputs.get(path, [])])
 

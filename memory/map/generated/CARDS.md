@@ -361,7 +361,7 @@ The joins that resolve a live spec's leg names, witness paths and line citations
 - status `shipped` · streams `tooling` · dossier `memory/map/features/spec-tokens.md`
 - decisions 0
 - gate-legs 4: `spec tokens (a spec's own names resolve)`, `spec tokens (the pass's own spec)`, `spec-tokens self-test`, `chain-packet self-test`
-- gotcha-classes 2: `a-terminal-spec-named-by-a-pass-splits-the-waiver-joins.md`, `hot-path-reads-its-input-twice.md`
+- gotcha-classes 3: `a-terminal-spec-named-by-a-pass-splits-the-waiver-joins.md`, `compare-sides-read-a-moving-ref.md`, `hot-path-reads-its-input-twice.md`
 - globs 5: `tools/check-spec-tokens.py`, `tools/check-spec-tokens.test.sh`, `tools/chain-packet.py`, `tools/chain-packet.test.sh`, `memory/project/spec-token-waivers.txt`
 
 ## testsuite-counts

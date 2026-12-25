@@ -65,6 +65,7 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [comment-claims-a-check-the-case-does-not-run](comment-claims-a-check-the-case-does-not-run.md) | class | 2 |  | a comment credits a test case with checks it does not run, so a reader takes a rule for exercised there and a later edit that drops the real arm looks covered |
 | [comment-claims-a-complete-list](comment-claims-a-complete-list.md) | class | 2 |  | a comment or a spec calls the cases it names the only ones left, from the cases its author happened to try, so a reader stops looking where another case exists |
 | [commit-time-diff-blind-to-amend](commit-time-diff-blind-to-amend.md) | class | 5 |  | a commit-time check reads only the index against HEAD, so a message-only `git commit --amend` of the commit that made the change stages nothing and the check passes what the push refuses |
+| [compare-sides-read-a-moving-ref](compare-sides-read-a-moving-ref.md) | class | 4 |  | a compare that runs its two sides one after the other lets each side resolve a ref such as origin/main for itself, so a fetch between them changes the input and the difference is blamed on the subject |
 | [concurrency-is-not-a-budget](concurrency-is-not-a-budget.md) | class | 6 |  | a per-item verify fan-out passes a concurrency cap and still spawns one agent per finding |
 | [concurrent-runs-are-announced-not-refused](concurrent-runs-are-announced-not-refused.md) | invariant | 2 |  | two live unattended runs of different builds are announced at preflight and never refused, and that is the ruling, not a gap |
 | [conf-value-interpolated-into-a-regex](conf-value-interpolated-into-a-regex.md) | class | 10 |  | a config value spliced into a regex must be VALIDATED as a plain path, not escaped — a quoted value matches nothing and a value with a pipe swallows a subtree, both silently |
@@ -201,7 +202,7 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [sourced-conf-blank-overrides-the-default](sourced-conf-blank-overrides-the-default.md) | class | 3 |  | an engine that presets its keys and then SOURCES the conf over them lets a blank line override a default with blank, and blank is what every measured pin uses to mean skip |
 | [spec-names-code-its-base-lacks](spec-names-code-its-base-lacks.md) | class | 2 |  | a spec written from review records instead of from the code names machinery a commit ancestral to its own base already deleted |
 | [splitlines-cuts-a-record-at-a-unicode-break](splitlines-cuts-a-record-at-a-unicode-break.md) | class | 8 |  | a reader splits a tool's line-based output with `str.splitlines`, which also breaks at U+2028, U+0085, a form feed and a lone carriage return, so one record arrives as two and the second has no fields |
-| [staged-break-runs-stale-bytecode](staged-break-runs-stale-bytecode.md) | class | 2 |  | a harness that edits a Python module and re-runs its arm can execute the previous edit's cached bytecode, because two same-size edits inside one second pass the cache's check |
+| [staged-break-runs-stale-bytecode](staged-break-runs-stale-bytecode.md) | class | 4 |  | a harness that edits a Python module and re-runs its arm can execute the previous edit's cached bytecode, because two same-size edits inside one second pass the cache's check |
 | [staged-break-substitutes-a-synthetic-value](staged-break-substitutes-a-synthetic-value.md) | class | 1 | yes | an arm that proves a mechanism by replacing the shipped value with a simpler one proves the mechanism for the simpler value |
 | [status-set-in-a-subshell](status-set-in-a-subshell.md) | class | 2 |  | a gate that prints FAILED from inside a pipeline sets a status the parent never sees, so it reports the violation and exits 0 |
 | [step-depends-on-a-later-build](step-depends-on-a-later-build.md) | class | 9 |  | a step's item, a route into a shared mechanism or an expansion's registration needs a node only a later build in the chain builds, so the step cannot run between the two landings, and a check that reads only backticked citations never sees it |
@@ -239,6 +240,6 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [worktree-crlf-outside-the-gated-population](worktree-crlf-outside-the-gated-population.md) | class | 3 |  | a worktree checkout lands CRLF on eol-pinned files, no wiring gate sees it, and the reader that breaks is a consumer no gate byte-compares |
 | [zero-witness-over-an-unnamed-population](zero-witness-over-an-unnamed-population.md) | class | 5 |  | a scan whose zero is the witness names no population, so a skipped scan and a scan over less than the guarded boundary publishes both read as clean |
 
-223 record(s): 220 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
+224 record(s): 221 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
 
 <!-- END GENERATED -->
