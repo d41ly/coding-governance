@@ -1,6 +1,6 @@
 # TOOL-dRedeemedHarness-6 — the build-harness suite reads the harness as it is, and the unit harness's failed return leads with its identity
 
-**Status:** SPECCED · rev-2 · 2026-12-24 · node d · Tier-2 · base ecaffd7a · streams tooling · order 6 · closes TOOL-aLevelledCopy-23
+**Status:** INPROGRESS · rev-2 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 6 · closes TOOL-aLevelledCopy-23
 
 <!-- gen:spec-records -->
 
