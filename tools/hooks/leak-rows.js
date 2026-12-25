@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * leak-rows — the two Bash idioms that must leave a process behind them, read as text
- * (TOOL-aTetheredBrood-4). gov:kit agent-cap@1.64 — ships inside the hooks kit entry.
+ * (TOOL-aTetheredBrood-4). gov:kit agent-cap@1.65 — ships inside the hooks kit entry.
  *
  * R1, a process substitution whose command does not end by itself: a `tail` with a follow option and
  * neither `--pid` nor an enclosing `timeout` inside the substitution; a `sleep` that is the
@@ -33,9 +33,9 @@
 /** The longest command text a refusal repeats. */
 const SHOWN_TEXT_CAP = 200
 
-/** The quoted-text view with comments blanked, length kept; the expression is scanCommandHeads' own. */
+/** The quoted-text view, length kept; its walk blanks a comment where it stands, as scanCommandHeads reads it (TOOL-dMendedShelf-1). */
 function buildLeakView(text, sg) {
-  return sg.buildCommandView(text).replace(/(^|[\s;&|()<>])#[^\n]*/g, (w, p) => p + ' '.repeat(w.length - p.length))
+  return sg.buildCommandView(text)
 }
 
 /** The segments of <text> as scanCommandHeads splits them, `{ text, view, at }`, the blank ones dropped. */

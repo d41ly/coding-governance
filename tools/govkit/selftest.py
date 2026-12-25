@@ -3595,10 +3595,11 @@ def check_fragment_wiring(tmp: pathlib.Path) -> None:
     stale entry the step REWRITES is never claimed as one it added."""
     gk = govkit_module()
     t = tmp / "frag"
-    shutil.copy(HERE.parent / "settings-merge.py", t / PFX / "settings-merge.py")
     # The render names the runtime kit's dispatcher in every entry and refuses without one
     # (TOOL-dWellOiledMachine-10 S3), so the scratch target holds it beside settings-merge.py.
+    # This one mkdir makes `t / PFX` too, so it runs before either copy (TOOL-dMendedShelf-4).
     (t / PFX / KIT_NAMES["runtime"]).mkdir(parents=True)
+    shutil.copy(HERE.parent / "settings-merge.py", t / PFX / "settings-merge.py")
     shutil.copy(KIT_DIRS["runtime"] / "dispatch.js", t / PFX / KIT_NAMES["runtime"] / "dispatch.js")
     # The three fragments are the runtime kit's since the unattended kit dissolved (TOOL-dWellOiledMachine-28 S1).
     names = ["gate-guard", "stall-recorder", "stop-guard"]
@@ -6767,7 +6768,8 @@ STEP_RUN_EXEMPT = tuple((prog, verb, _UNRUN, "2026-12-14", "TOOL-dLinkedLibrary-
     ("kickoff_facts_to_overlay.py", "up"), ("kickoff_facts_to_overlay.py", "down"),
     ("kickoff_facts_to_overlay.py", "witness"),
     ("python_floor.py", "down"),
-))
+)) + (("conf_pins_home_dir.py", "up", "its counted pins' `-2` up runs the frozen conf_pins_to_ledger.py up, which "
+       "no arm of this suite spawns; the upgrade walk's up case runs it", "2026-12-23", "TOOL-dMendedShelf-5"),)
 
 
 def derive_unrun_steps(phases, seen, exempt) -> list[str]:

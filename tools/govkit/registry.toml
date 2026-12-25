@@ -257,6 +257,25 @@ id = "agent-cap/spawn-guard-to-roles-pack"
 successor = "agent-cap/spawn-guard-to-roles-pack-2"
 surfaces = []
 
+# TOOL-dMendedShelf-5: a counted pin's landed step seeded into a home whose directory a release older than
+# `memory/project` lacks, and the seed refuses such a home and never makes one. Seven landed rows name the
+# frozen `conf_pins_to_ledger.py`, so each counted pin's successor runs `conf_pins_home_dir.py` as its up,
+# which creates the directory and then runs the predecessor's up; its down and witness are the predecessor's.
+[[retired]]
+id = "memory-tree/row-duplicate-pin-to-ledger"
+successor = "memory-tree/row-duplicate-pin-to-ledger-2"
+surfaces = []
+
+[[retired]]
+id = "memory-tree/record-unbound-pin-to-ledger"
+successor = "memory-tree/record-unbound-pin-to-ledger-2"
+surfaces = []
+
+[[retired]]
+id = "codebase-map/dossier-decisions-empty-pin-to-ledger"
+successor = "codebase-map/dossier-decisions-empty-pin-to-ledger-2"
+surfaces = []
+
 # TOOL-dTotalRecall-18 S12: the record kind `journal` became `log`, its old token a read-only alias, so the
 # `record-kind-schema` member `journal.Serves` left the registry with the row's name. No adopter's file
 # moves: every record keeps its bytes. TOOL-dTotalRecall-20 ships the adopter's upgrade step for the alias

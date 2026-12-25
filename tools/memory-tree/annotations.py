@@ -1096,7 +1096,7 @@ def build_scratch_tree(base, name, files) -> str:
         p = root / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(text.encode("utf-8"))
-    tree_lib.read_git_output(str(root), ["init", "-q"])
+    tree_lib.read_git_output(str(root), ["init", "-q", "-b", "main"])   # never the machine's init.defaultBranch
     tree_lib.read_git_output(str(root), ["add", "-A"])
     return str(root)
 

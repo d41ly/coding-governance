@@ -873,6 +873,14 @@ role's write class alone. The refusal names the file, the shell shape and the al
 the remedy to whoever dispatched the agent: re-scope the work order, or route the write to a role
 whose class covers it.
 
+The command is read the way the shell reads it: a comment, an escape and a here-string are read before quotes pair.
+So an apostrophe inside a `#` comment, an escaped quote such as `it\'s`, a PowerShell backtick, block
+comment or `@' '@` here-string, and a shift such as `(( n = 1<<k ))` do not hide a write on a later line.
+The same holds inside a quoted `"$( )"` or backtick pair: a heredoc holding a quote, as in
+`git commit -m "$(cat <<EOF ... EOF)"`, hides no later write. A command whose quoted `$( )` is never
+closed is refused for a role agent, since the hook cannot tell where it ends; the shell would refuse to
+run it anyway.
+
 The hooks do not see the main session's shell writes, its `grep`, `find` or `cat` run through
 Bash, a write made from inside a script file a command runs, a path built at run time (a variable
 or a joined path), `rm`, `git checkout`, `git restore`, `git stash`, a patch piped into
