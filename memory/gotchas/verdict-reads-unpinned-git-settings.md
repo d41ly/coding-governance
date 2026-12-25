@@ -47,6 +47,11 @@ Name the source of every setting that can move the answer.
 
 A git too old for an option exits with an error. Read that as a refusal, never as an empty answer.
 
+## Related
+
+- It coexists-with `read-allowlist-admits-a-writing-option`: there an option written in the call makes a reading program
+  write, and here a setting written nowhere in the call changes what a program that does read answers.
+
 ## Gate
 
 No machine gate covers the class. The instances are held by arms of `tools/push-main.test.sh`: F7aa and F7ab for the
