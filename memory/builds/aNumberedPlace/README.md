@@ -49,7 +49,7 @@ ids TOOL-aNumberedPlace-1
 | [TOOL-aNumberedPlace-1 — waiting landings take the ticket in the order of their numbered places](spec/2026-12-25-spec-TOOL-aNumberedPlace-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-25 |
 <!-- /gen:build-units -->
 
-Records: 27 bound to this build, across 4 record folder(s).
+Records: 29 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -77,8 +77,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-25-prompt-TOOL-aNumberedPlace-1-fix.md`, `2026-12-25-prompt-TOOL-aNumberedPlace-1-fix-2.md` and 9 more under prompts/ |
-| reviews | `2026-12-25-review-TOOL-aNumberedPlace-1-diff-review-round2.md` (CLEAN WITH FIXES), `2026-12-25-review-TOOL-aNumberedPlace-1-diff-review-round1.md` (CLEAN WITH FIXES) |
+| briefs | `2026-12-25-prompt-TOOL-aNumberedPlace-1-fix.md`, `2026-12-25-prompt-TOOL-aNumberedPlace-1-fix-3.md` and 10 more under prompts/ |
+| reviews | `2026-12-25-review-TOOL-aNumberedPlace-1-diff-review-round3.md` (CLEAN WITH FIXES), `2026-12-25-review-TOOL-aNumberedPlace-1-diff-review-round2.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
 | deviation | `2026-12-25-build-TOOL-aNumberedPlace-1-deviation-9.md`, `2026-12-25-build-TOOL-aNumberedPlace-1-deviation-8.md` and 8 more under build/ |
 | widen | `2026-12-25-build-TOOL-aNumberedPlace-1-widen-3.md`, `2026-12-25-build-TOOL-aNumberedPlace-1-widen-2.md` and 1 more under build/ |
 | logs | `2026-12-25-build-TOOL-aNumberedPlace-1-agent-ledger.md` |
