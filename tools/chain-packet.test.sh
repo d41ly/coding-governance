@@ -40,10 +40,11 @@
 #              opening with it, against a literal one and against the instruments each command really
 #              executes over $SLUG in T, recorded by an audit hook that reaches its children; the whole
 #              text the `open.py` render command prints, against what `open.py` itself returns, over an
-#              owed backlog with an older opening row edited; a second version of `asbuilt.py` and two of
-#              `open.py`, one whose render alone differs, below a stale file's first differing line, and
-#              one that adds other rows to the owed backlog; the driver of the plain `deviations.py` run,
-#              over a stub that shows the ref it reads; each rule of the compare, a packet two
+#              owed backlog with an older opening row edited; a second version of `asbuilt.py` and three
+#              of `open.py`, one whose render alone differs, below a stale file's first differing line,
+#              one that adds other rows to the owed backlog, and one that drops the rows filed there
+#              after the opening; the driver of the plain `deviations.py` run, over a stub that shows
+#              the ref it reads; each rule of the compare, a packet two
 #              commands share a folder with, `cmd_repin`'s refusal and pins write over a copy of the
 #              pins file, and both scratch fixtures under a foreign `GIT_DIR` and a signing config.
 #
@@ -845,8 +846,9 @@ for name, got in rows.items():
 # the plain run of `deviations.py` reads every chain build's history, so both run over a short one. The view and one
 # opened file are made stale first, and then each of `asbuilt.py` and `open.py` is run again with a render that differs
 # in its last line alone, below where the stale file differs, so its `--check` prints the same bytes and only the whole
-# render tells the two apart. Then `open.py` is run with an `add_owed_rows` that differs only where it adds a row. An
-# older opening row of the owed backlog is edited too, which `add_owed_rows` refuses over that file and no render reads.
+# render tells the two apart. Then `open.py` is run with an `add_owed_rows` that differs only where it adds a row, and
+# with one that drops each row filed after the opening. An older opening row of the owed backlog is edited too, which
+# `add_owed_rows` refuses over that file and no render reads.
 RECORDER = f"""import os, sys
 if "graded" in sys._xoptions:       # the graded command itself, and through its environment each child
     os.environ["GRADED_LOADS"] = sys._xoptions["graded"]
@@ -862,7 +864,9 @@ LATER = {"asbuilt.py": "\nfirst = render\n\n\ndef render(*args):\n    body, find
          "open.py": "\nfirst = render_readme\n\n\ndef render_readme(b, date):\n    return first(b, date) + 'planted\\n' * (b['slug'] == "
                     f"{sys.argv[2]!r})\n",
          "open.py derive_opening": "\nfirst = add_owed_rows\n\n\ndef add_owed_rows(text, chain, date):\n    out = first(text, chain, date)"
-                                   "\n    return out if out == text else out + 'planted\\n'\n"}
+                                   "\n    return out if out == text else out + 'planted\\n'\n",
+         "open.py derive_opening, less the later rows": "\n\ndef add_owed_rows(text, chain, date):"
+                                                        "\n    return render_owed_backlog(chain, date)\n"}
 real, main = {n: packet.derive_graded_commands(p, [sys.argv[2]]) for n, p in instruments.items()}, "\n\nif __name__ =="
 for stale, mark in ((packet.asbuilt.OUT, "# As built"), (f"memory/builds/{sys.argv[2]}/README.md", f"\n# {sys.argv[2]} ")):
     text = pathlib.Path(stale).read_bytes()
@@ -896,16 +900,18 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             check(f"{c} as it runs, against itself", packet.check_outcomes([each[c]], [outs[c]], [outs[c]]), ("same", [], []))
     check("the commands that execute an instrument and are not in its row", missing, {})
     # The render command of `open.py` prints every byte `open.py` renders, in this order, and nothing else.
-    last = [kind[-1] for kind in opening.render_owed_rows(chain, date)]
-    cut = [ln for ln in opening.render_owed_backlog(chain, date).split("\n") if ln not in last]
+    later = dict(zip([kind[-1] for kind in opening.render_owed_rows(chain, date)], ("- a later ask", "- a later SEV row")))
+    held = [later.get(ln, ln) for ln in opening.render_owed_backlog(chain, date).split("\n")]
     want = "\n".join([f"open: renders of the opening of {date}", *itertools.chain(*files.items()), "owed backlog, its last rows added",
-                      opening.add_owed_rows("\n".join(cut), chain, date), "contract rows", *contract, ""])
+                      opening.add_owed_rows("\n".join(held), chain, date), "contract rows", *contract, ""])
+    check("each later row kept, below the opening row added", [f"\n{row}\n{ln}\n" in want for row, ln in later.items()], [True] * 2)
     got = outs["open.py derive_opening"]["stdout"].decode("utf-8").replace("\r\n", "\n")
     check("the first line where the text of open.py derive_opening is not what open.py renders", next(
         (pair for pair in itertools.zip_longest(got.split("\n"), want.split("\n")) if pair[0] != pair[1]), None), None)
     for name, only in (("asbuilt.py", "asbuilt.py --write --out ../as-built.md"), ("open.py", "open.py derive_opening"),
-                       ("open.py derive_opening", "open.py derive_opening")):
-        own, spot = [r for c, r in each.items() if c.startswith(name)], pathlib.Path(instruments[name.split()[0]])
+                       ("open.py derive_opening", "open.py derive_opening"),
+                       ("open.py derive_opening, less the later rows", "open.py derive_opening")):
+        own, spot = [r for c, r in each.items() if c.startswith(name.split(",")[0])], pathlib.Path(instruments[name.split()[0]])
         text = spot.read_text(encoding="utf-8")
         spot.write_text(text.replace(main, LATER[name] + main), encoding="utf-8", newline="\n")
         got = packet.check_outcomes(own, packet.run_graded(os.getcwd(), own), [outs[r[0]] for r in own])

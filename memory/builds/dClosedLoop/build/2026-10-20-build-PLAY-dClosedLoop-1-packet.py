@@ -136,17 +136,17 @@ module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 """
 # `open.py`'s renders whole, since its --check prints only the first line where an opened file differs from its render,
-# then the rows only its --write adds to the owed backlog. They are added to the rendered backlog less the opening's
-# last row of each kind: `add_owed_rows` adds nothing to one that holds them all, and refuses the committed one once an
-# older opening row in it is edited.
+# then the rows only its --write adds to the owed backlog. They are added to the rendered backlog with a line the
+# opening never wrote in place of its last row of each kind: `add_owed_rows` keeps every such line, adds nothing to a
+# backlog that holds all the opening's rows, and refuses the committed one once an older opening row in it is edited.
 OPENING_DRIVER = DRIVER_HEAD + """date = module.read_opening_date(module.derive_chain())
 chain, files, contract = module.derive_opening(date)
-last = [rows[-1] for rows in module.render_owed_rows(chain, date)]
-cut = [line for line in module.render_owed_backlog(chain, date).split("\\n") if line not in last]
+later = dict(zip([rows[-1] for rows in module.render_owed_rows(chain, date)], ("- a later ask", "- a later SEV row")))
+held = [later.get(line, line) for line in module.render_owed_backlog(chain, date).split("\\n")]
 print(f"open: renders of the opening of {date}")
 for path, text in files.items():
     print(path, text, sep="\\n")
-print("owed backlog, its last rows added", module.add_owed_rows("\\n".join(cut), chain, date), sep="\\n")
+print("owed backlog, its last rows added", module.add_owed_rows("\\n".join(held), chain, date), sep="\\n")
 print("contract rows", *contract, sep="\\n")
 """
 # `deviations.py` run plain under both policies, the slow read of the population made once. Its exit is the higher of
