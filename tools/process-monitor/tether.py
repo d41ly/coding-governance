@@ -1081,7 +1081,7 @@ def read_script(row, common):
         if top == os.path.dirname(top):
             return None
         top = os.path.dirname(top)
-    return owner.derive_repo_common(path), os.path.relpath(path, top).replace("\\", "/")
+    return owner.derive_repo_common(path), os.path.relpath(path, top).replace("\\", "/")  # gov:one-root — a walk up from the script
 
 
 def read_start_records(common):

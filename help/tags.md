@@ -88,7 +88,12 @@ again; past that wait it exits 2 saying the index is locked.
   worktree carries any more, and the rows of old uncommitted edits a build leaves, printing `tag-index — collected: <n> rows of <m> versions`. It skips a
   worktree that predates the tag registry, one with no `namespaces.toml` on disk or in its last commit,
   printing `tag-index — skipped: worktree <path> predates <kit>/namespaces.toml`, and refuses when any
-  other worktree's registry or `.memory-tree.conf` cannot be read, or when no worktree holds a registry; `python tools/playbook/gov_tag.py --list-positional`
+  other worktree's registry or `.memory-tree.conf` cannot be read, or when no worktree holds a registry.
+  `--gc` also refuses, exit 2 and nothing collected, when its own kit sits outside the repository, as one reached
+  through a link to another drive does: that one kit would be read for every worktree, and the others' rows
+  would be deleted. Every other command of such a kit answers from rows it builds for itself, which hold none of the
+  kit's own files; no kit inside the repository is served them, and its `--gc` deletes them.
+  `python tools/playbook/gov_tag.py --list-positional`
   prints one `<path>` TAB `<ref>` row per positional reference, the keys
   `memory/project/positional-refs.txt` keeps as ledger rows; and
   `python tools/playbook/gov_tag.py --fixture --plant scope` runs one planted case in a scratch
@@ -345,6 +350,8 @@ id's section (`PLAY-dOrderedCharter-24#goal`) stays `unarmed`.
   `From`, `To` and `Pin`, then `edges: 28 types, 27 declared, 1 derived` and the trailer keys.
 - **Check a file:** `python tools/playbook/edge_grammar.py --parse memory/guides/BUILD-METHOD.md`
   prints each edge and each red, then the derived inverses or the red count. It exits 1 on a red.
+  `--parse` refuses, exit 2, a file whose path sits outside the repository, as one spelled through a link does,
+  because no line of the index names it.
 - **Check the tree:** `python tools/playbook/edge_grammar.py --check` reads every site and the commit
   trailers since the compare base (`--base <rev>` names another), resolves every target, and prints one
   line per red, then the edges by type and by site. The `edges` leg of the `tags` pack runs it.

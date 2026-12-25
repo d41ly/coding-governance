@@ -1241,7 +1241,7 @@ def build_rows(inv):
     for w in inv["worktrees"]:
         name = w["path"].replace("\\", "/")
         if check_under(w["path"], inv["primary"]):
-            name = os.path.relpath(w["path"], inv["primary"]).replace("\\", "/")
+            name = os.path.relpath(w["path"], inv["primary"]).replace("\\", "/")  # gov:one-root — check_under found one a prefix of the other
         flags = list(w["flags"]) + (["invoking"] if w["invoking"] else [])
         if w["dirt"] is None and "bare" not in w["flags"]:
             flags.append("status not read")

@@ -410,7 +410,7 @@ PY_VERB_NAMES = r"""    _shim_rel = _shim_os.path.basename(_SHIM_HERE)
     _shim_anc = _SHIM_HERE
     while True:
         if _shim_os.path.exists(_shim_os.path.join(_shim_anc, ".git")):
-            _shim_rel = _shim_os.path.relpath(_SHIM_HERE, _shim_anc).replace(_shim_os.sep, "/")
+            _shim_rel = _shim_os.path.relpath(_SHIM_HERE, _shim_anc).replace(_shim_os.sep, "/")  # gov:one-root — a walk up its own ancestors
             break
         _shim_up = _shim_os.path.dirname(_shim_anc)
         if _shim_up == _shim_anc:

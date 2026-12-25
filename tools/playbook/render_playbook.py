@@ -1261,8 +1261,9 @@ def write_charter_lock(gov_root: Path, target: Path, charter_path: Path, units=(
     marker = TEMPLATE_MARKER_RE.search(read_input(template, 'the charter template'))
     base = target if template.is_relative_to(target) else gov_root.resolve()
     iu = load_units_module()
+    from tag_index import derive_rel_path
     iu.write_lock_row(
-        target, Path(os.path.relpath(charter_path, target)).as_posix(), derive_renderer_label(),
+        target, derive_rel_path(charter_path, target), derive_renderer_label(),
         f'{template.relative_to(base).as_posix()}@v{marker.group(1)}.{marker.group(2)}' if marker else '', units)
     attrs, line = target / '.gitattributes', f'{iu.LOCK} merge=ours'
     held = attrs.read_text(encoding='utf-8') if attrs.is_file() else ''
@@ -2147,9 +2148,10 @@ def check_charter_budget(target: Path, charter_path: Path, body: str, parts: dic
     line names the load point's own cap by its key and the largest contributors by origin, each with its
     bytes (PLAY-dOrderedCharter-34 S3); a refusal leads with its refusing lines, and nothing is written."""
     import load_sets
+    from tag_index import derive_rel_path
     cur = charter_path.read_text(encoding='utf-8') if charter_path.is_file() else None
     size = len(build_region(cur, body).replace('\r', '').encode('utf-8'))
-    rel = Path(os.path.relpath(charter_path, target)).as_posix()
+    rel = derive_rel_path(charter_path, target)
     refused, lines = load_sets.run_budget_check(target, [(rel, size)])
     largest = ' · '.join(f'{o} {n}' for o, n in measure_contributors(size, parts or {}))
     # A warned line carries its runner marker after a newline (TOOL-dWitnessedBar-29 S2): the tail goes
@@ -2168,7 +2170,8 @@ def render_charter_envelope(target: Path, charter_path: Path | None, text: str) 
     iu = load_units_module()
     if charter_path is None or not iu.derive_kit_file(target, iu.DOCUMENTS).is_file():
         return text
-    rel = Path(os.path.relpath(charter_path, target)).as_posix()
+    from tag_index import derive_rel_path
+    rel = derive_rel_path(charter_path, target)
     try:
         rows = iu.read_document_registry(target)
     except iu.DocumentRefused as e:
@@ -4067,7 +4070,7 @@ def read_message_sections(template: Path, lead: str, target: Path) -> list[tuple
     exactly), a key twice, and a line that is neither a heading, blank, a units line nor a slot line refuse."""
     if not template.is_file():
         return []
-    rel = Path(os.path.relpath(template, target)).as_posix()
+    rel = Path(os.path.relpath(template, target)).as_posix()  # gov:one-root — the caller joins the template onto the target
     iu, out = load_units_module(), []
     for n, line in enumerate(template.read_text(encoding='utf-8').splitlines(), 1):
         line = line.rstrip()
@@ -4480,7 +4483,7 @@ def render_reference_pages(engine_dir: Path, root: Path, check: bool, fps: dict 
     `root` and written, or with `check` compared, exit 1 naming each page that differs. An orphan page under
     `help/reference/`, a declared registry with no rows and a reader that will not load refuse first."""
     decl = engine_dir / REFERENCES_TABLE
-    decl_rel = Path(os.path.relpath(decl, root)).as_posix()
+    decl_rel = Path(os.path.relpath(decl, root)).as_posix()  # gov:one-root — the root is git's top level of the resolved engine directory
     try:
         refs = tomllib.loads(read_input(decl, 'the reference declaration')).get('reference', [])
     except tomllib.TOMLDecodeError as e:
