@@ -2789,7 +2789,9 @@ def test_foreign_parity(tmp):
     # the caller's or an unset one, which would put the file at the bash root (TOOL-aNamedWedge-2 S1).
     work = os.path.join(tmp, "work")
     os.mkdir(work)
-    fn = extract_runner_function(read_runner_text(), "measure_foreign")
+    # Its bounded read is a function of its own (TOOL-dTimedGlance-1), so the slice takes both.
+    runner = read_runner_text()
+    fn = "\n".join(extract_runner_function(runner, name) for name in ("read_ps_table", "measure_foreign"))
     script = ('SNAPFILE=$1; CENSUS_TOKENS=$2; WORK=$3\n'
               'ps() { while IFS= read -r l; do printf "%s\\n" "${l//@ME@/$$}"; done < "$SNAPFILE"; }\n'
               + fn + '\nprintf "%s\\n" "$$"\nmeasure_foreign\n')
