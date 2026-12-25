@@ -24,6 +24,7 @@
 | [2026-12-25-build-TOOL-dRedeemedHarness-1-red-fix-1.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-1-red-fix-1.md) | red-fix | — |
 | [2026-12-25-build-TOOL-dRedeemedHarness-1-reuse-scout.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-1-reuse-scout.md) | research | TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 | [2026-12-25-build-TOOL-dRedeemedHarness-1-role-metrics.tsv](../build/2026-12-25-build-TOOL-dRedeemedHarness-1-role-metrics.tsv) | log | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-1-runlog-b6580b5c.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-1-runlog-b6580b5c.md) | log | TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 | [2026-12-25-build-TOOL-dRedeemedHarness-1-widen-11.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-1-widen-11.md) | widen | — |
 | [2026-12-25-build-TOOL-dRedeemedHarness-1-widen-12.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-1-widen-12.md) | widen | — |
 | [2026-12-23-prompt-TOOL-dRedeemedHarness-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dRedeemedHarness-1-brief.md) | research | — |

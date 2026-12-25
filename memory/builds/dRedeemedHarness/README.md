@@ -79,7 +79,7 @@ ids TOOL-dRedeemedHarness-57
 | [TOOL-dRedeemedHarness-7 — the driver can be sourced twice, and the driver suite's leftover arms read the driver as it is](spec/2026-12-24-spec-TOOL-dRedeemedHarness-7.md) | 11 | 2 | CLOSED | rev-3 | 2026-12-25 |
 <!-- /gen:build-units -->
 
-Records: 91 bound to this build, across 4 record folder(s).
+Records: 92 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -127,7 +127,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | leg-tail | `2026-12-25-build-TOOL-dRedeemedHarness-1-leg-tail-5.md`, `2026-12-25-build-TOOL-dRedeemedHarness-1-leg-tail-4.md` and 3 more under build/ |
 | flake | `2026-12-25-build-TOOL-dRedeemedHarness-1-flake-2.md`, `2026-12-25-build-TOOL-dRedeemedHarness-1-flake-1.md` |
 | research | `2026-12-25-build-TOOL-dRedeemedHarness-1-reuse-scout.md` |
-| logs | `2026-12-25-build-TOOL-dRedeemedHarness-9-acceptance-ledger.md`, `2026-12-25-build-TOOL-dRedeemedHarness-8-acceptance-ledger.md` and 11 more under build/ |
+| logs | `2026-12-25-build-TOOL-dRedeemedHarness-9-acceptance-ledger.md`, `2026-12-25-build-TOOL-dRedeemedHarness-8-acceptance-ledger.md` and 12 more under build/ |
 | open asks | `BACKLOG.md`, 45 open |
 | card ref | `refs/gov/builds/dRedeemedHarness/card` |
 <!-- /gen:build-routes -->
