@@ -3230,7 +3230,7 @@
     "tests": [
       "feature.govkit"
     ],
-    "purpose": "requires a kit's version to move when its shipped or delegate bytes do",
+    "purpose": "requires a version move when shipped or delegate bytes move",
     "argv": [
       "python",
       "{prefix}/govkit/govkit.py",
