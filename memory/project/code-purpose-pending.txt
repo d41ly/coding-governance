@@ -1789,8 +1789,8 @@ tools/hooks/scratch-guard.js::resolveKitDir.renderPosix	none	1	a052fc6b1c3de8f63
 tools/hooks/scratch-guard.js::resolveToplevel	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::scanCommandHeads.buildBlank	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::scanCommitShape.buildTreeKey	none	1	4979df695ad98fd204a0026db3f04bbe8ad68bfe	seeded
-tools/hooks/scratch-guard.js::scanScriptBlocks	none	1	6a242d2483cd62cadc34a506d42838c07e5d9925	seeded
-tools/hooks/scratch-guard.js::scanSubstitutions	none	1	6a242d2483cd62cadc34a506d42838c07e5d9925	seeded
+tools/hooks/scratch-guard.js::scanScriptBlocks	none	1	3cf8c57999aa1ae9b043f16c06233a73faccd930	seeded
+tools/hooks/scratch-guard.js::scanSubstitutions	none	1	3cf8c57999aa1ae9b043f16c06233a73faccd930	seeded
 tools/hooks/scratch-guard.js::scanWriteTargets.addTarget	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/hooks/scratch-guard.js::sed	none	1	b6693b1ef93f6580aa9c06342ab18e0ac52d753b	seeded
 tools/hooks/scratch-guard.js::tail	none	1	b6693b1ef93f6580aa9c06342ab18e0ac52d753b	seeded
