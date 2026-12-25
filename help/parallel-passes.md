@@ -133,12 +133,10 @@ the generated indexes. A product path in it makes the unit a built one, and the 
 fails, because the unit has no brief.
 
 Where the closing commit holds a deviation record, the same commit folds it: the spec's header moves one rev,
-and its revision log gains a line that names the record. The record's `Hand-off` says who does that:
-
-| `Hand-off` | What it says | Who folds it |
-|---|---|---|
-| `spec-to-code` | the spec still holds the old name | the spec writer, because the fold verb declines the record |
-| `spec-revised`, with `Risk` editorial or additive | the spec's text already moved | `build_records.py fold` |
+and its revision log gains a line that names the record. The run calls `build_records.py fold` once, over all
+the commit's records. It takes only `spec-revised` ones, whose text the spec already holds, with `Risk`
+editorial or additive. Where it declines any, such as a `spec-to-code` one, it folds none, and the spec
+writer folds them all in one rev bump and one revision-log line.
 
 In a build opened on or after `DEVIATION_BUILDS_CUTOFF`, an unfolded `spec-to-code` record passes at the
 commit and fails the `routed commits name a specced unit` leg at the closing bar and the push. No check names

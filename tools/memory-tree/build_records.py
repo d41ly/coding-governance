@@ -2809,13 +2809,14 @@ def check_fold_plant():
     spec 3 at rev-4 and deviation 15, read from the repository holding this kit, folded with fold-3's clause
     and committed (`replay`, equal to the rev-5 blob outside the generated region), its diff (`body`), a
     second fold over it (`retry`) and a fold with no `--says` (`default`); then, against small specs and
-    records written from one template each (TOOL-dQuickFold-5 S5), two records the spec writer folds, the
-    four address routes and the retry of a routed one, the digit-boundary rule, the section-number fallback
-    with its date and wrap rules, a mixed-ending spec, and one case per `FOLD_REFUSALS` key, every case
-    but the three that write comparing every spec's bytes before and after. The key cross-check last: the
-    table's keys, the keys staged, and the key literals `write_spec_fold` passes its refusal helper, with
-    one `return 2` in its source. NOT CHECKED: a key passed through a variable, which the literal scan
-    cannot read, and a refusal written without returning.
+    records written from one template each (TOOL-dQuickFold-5 S5), two records the spec writer folds, one
+    record of each hand-off in one call (TOOL-aBusyIdler-1), the four address routes and the retry of a
+    routed one, the digit-boundary rule, the section-number fallback with its date and wrap rules, a
+    mixed-ending spec, and one case per `FOLD_REFUSALS` key, every case but the three that write comparing
+    every spec's bytes before and after. The key cross-check last: the table's keys, the keys staged, and
+    the key literals `write_spec_fold` passes its refusal helper, with one `return 2` in its source. NOT
+    CHECKED: a key passed through a variable, which the literal scan cannot read, and a refusal written
+    without returning.
     -> `(failures, refusal case names, skipped)`, `skipped` the why where the replay's blobs are absent."""
     import ast
     import contextlib
@@ -3006,6 +3007,8 @@ def check_fold_plant():
         for case, argv, rc, needles in (
                 ("spec-writer, spec-to-code", [recs["to-code"]], 1, [FOLD_KEY, recs["to-code"]]),
                 ("spec-writer, loosening", [recs["loosening"]], 1, [FOLD_KEY, recs["loosening"]]),
+                # one record of each hand-off in one call: the one the verb admits alone is not folded past the other
+                ("spec-writer, one of each hand-off", [recs["one"], recs["to-code"]], 1, [FOLD_KEY, recs["to-code"]]),
                 ("cross-unit", [recs["cross-unit"]], 1, [FOLD_KEY, "TOOL-tFold-2@rev-4", "TOOL-tFold-1@rev-<N>"]),
                 ("foreign-build", [recs["foreign-build"]], 1, [FOLD_KEY, "TOOL-dOther-3@rev-4"]),
                 ("slug", [recs["slug"]], 1, [FOLD_KEY, "Departs from dFoldPlant [§4]"]),

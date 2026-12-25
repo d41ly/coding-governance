@@ -1537,10 +1537,10 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   names has moved since that sha; where one has, compare the unit again. The commit holds the acceptance
   ledger, whose head names the observer and the sha, one deviation record per changed name, the spec's
   CLOSED header and the rendered indexes. Where it holds a deviation record, the same commit FOLDS it: the
-  spec's header moves one rev, and its revision log gains a line naming the record. A record whose
-  `Hand-off:` is `spec-to-code`, the spec still holding the old name, is folded by the spec writer. One that
-  reads `spec-revised`, the spec's text already moved and the `Risk` editorial or additive, is folded by
-  `build_records.py fold`, which declines every other. An unfolded `spec-to-code` record reds the
+  spec's header moves one rev, and its revision log gains a line naming the record. Run
+  `build_records.py fold` ONCE over all the commit's records: it takes only `spec-revised` ones, the spec's
+  text already moved and the `Risk` editorial or additive. Where it declines any, it folds none, and the
+  spec writer folds ALL in one rev bump and one revision-log line. An unfolded `spec-to-code` record reds the
   `routed commits name a specced unit` leg at the closing bar and the push, in a build opened on or after
   `DEVIATION_BUILDS_CUTOFF`, and no check names an unfolded `spec-revised` one. The commit holds no path
   outside the record surface: the build's folder, the shared records and the generated indexes. Its
