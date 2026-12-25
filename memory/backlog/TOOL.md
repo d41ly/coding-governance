@@ -753,6 +753,9 @@ Cite ids, never line numbers.
 | [TOOL-dRedeemedHarness-15](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | MED | — | 2026-12-25 | the supersession arm of check 24, and two carry-forward tests of the… |
 | [TOOL-dRedeemedHarness-16](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | MED | — | 2026-12-25 | the runner of the tier2-review suite strips a spawn label's input print… |
 | [TOOL-dRedeemedHarness-18](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | LOW | — | 2026-12-25 | the long-block ledger disagrees with the tree on many keys of the… |
+| [TOOL-dRedeemedHarness-19](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | LOW | — | 2026-12-25 | derive_kit_files of the fixture seeder hand-writes the rule for which… |
+| [TOOL-dRedeemedHarness-20](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | LOW | — | 2026-12-25 | two helpers repeat part of an older one: the seeder's --whole copy of a… |
+| [TOOL-dRedeemedHarness-21](../builds/dRedeemedHarness/BACKLOG.md) | OPEN | LOW | — | 2026-12-25 | write_ready_spec of the driver suite says it is the one writer of a… |
 | [TOOL-dRemeasuredRender-2](../builds/dRemeasuredRender/BACKLOG.md) | OPEN | LOW | — | 2026-10-11 | the location-probe scanner does not see a probe whose cd <dir> carries… |
 | [TOOL-dRetiredFork-22](../builds/dRetiredFork/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-02 | THE BUILD HARNESS'S AUDIT STAGE CANNOT EVER COMPLETE, so BUILD is… |
 | [TOOL-dRetiredFork-23](../builds/dRetiredFork/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-03 | THE GIT-ENV LEAK LIST NOW EXISTS IN THREE COPIES AND NOTHING COMPARES… |

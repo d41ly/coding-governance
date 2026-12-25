@@ -2,7 +2,7 @@
 slug: dRedeemedHarness
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-23
-ids: TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 TOOL-dRedeemedHarness-12 TOOL-dRedeemedHarness-13 TOOL-dRedeemedHarness-14 TOOL-dRedeemedHarness-15 TOOL-dRedeemedHarness-16 TOOL-dRedeemedHarness-17 TOOL-dRedeemedHarness-18
+ids: TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 TOOL-dRedeemedHarness-12 TOOL-dRedeemedHarness-13 TOOL-dRedeemedHarness-14 TOOL-dRedeemedHarness-15 TOOL-dRedeemedHarness-16 TOOL-dRedeemedHarness-17 TOOL-dRedeemedHarness-18 TOOL-dRedeemedHarness-19 TOOL-dRedeemedHarness-20 TOOL-dRedeemedHarness-21
 authorized-by: slug
 asks: TOOL-aBriskPreflight-16..17 TOOL-aLevelledCopy-20..23 TOOL-aMeasuredDrag-13 TOOL-aPairedSlots-19..20 TOOL-aPrimedIndex-14..15 TOOL-dCalibratedLens-54..55 TOOL-dGroundRules-102..107 TOOL-dHomedResolver-6..7 TOOL-dTrackedAtlas-15..17 TOOL-dTrueNorth-104 TOOL-dTrueNorth-106 TOOL-dWitnessedBar-1000
 caused-by: 013270d9-531d-479d-9712-b423297b7552
@@ -57,7 +57,7 @@ TOOL-dHomedResolver-6 TOOL-dHomedResolver-7 TOOL-dTrackedAtlas-15 TOOL-dTrackedA
 <!-- gen:build-index -->
 **Build status:** CLOSED · 11 unit(s) · node d · opened 2026-12-23 · streams tooling
 ids TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 TOOL-dRedeemedHarness-12
-ids TOOL-dRedeemedHarness-13 TOOL-dRedeemedHarness-14 TOOL-dRedeemedHarness-15 TOOL-dRedeemedHarness-16 TOOL-dRedeemedHarness-17 TOOL-dRedeemedHarness-18
+ids TOOL-dRedeemedHarness-13 TOOL-dRedeemedHarness-14 TOOL-dRedeemedHarness-15 TOOL-dRedeemedHarness-16 TOOL-dRedeemedHarness-17 TOOL-dRedeemedHarness-18 TOOL-dRedeemedHarness-19 TOOL-dRedeemedHarness-20 TOOL-dRedeemedHarness-21
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -75,7 +75,7 @@ ids TOOL-dRedeemedHarness-13 TOOL-dRedeemedHarness-14 TOOL-dRedeemedHarness-15 T
 | [TOOL-dRedeemedHarness-7 — the driver can be sourced twice, and the driver suite's leftover arms read the driver as it is](spec/2026-12-24-spec-TOOL-dRedeemedHarness-7.md) | 11 | 2 | CLOSED | rev-3 | 2026-12-25 |
 <!-- /gen:build-units -->
 
-Records: 71 bound to this build, across 4 record folder(s).
+Records: 75 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -115,11 +115,13 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md`, `2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold-2.md` and 13 more under prompts/ |
+| briefs | `2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md`, `2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold-2.md` and 15 more under prompts/ |
 | reviews | `2026-12-25-review-TOOL-dRedeemedHarness-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-25-build-TOOL-dRedeemedHarness-9-deviation-24.md`, `2026-12-25-build-TOOL-dRedeemedHarness-9-deviation-23.md` and 30 more under build/ |
+| red-fix | `2026-12-25-build-TOOL-dRedeemedHarness-1-red-fix-1.md` |
 | widen | `2026-12-25-build-TOOL-dRedeemedHarness-9-widen-6.md`, `2026-12-25-build-TOOL-dRedeemedHarness-8-widen-5.md` and 9 more under build/ |
+| research | `2026-12-25-build-TOOL-dRedeemedHarness-1-reuse-scout.md` |
 | logs | `2026-12-25-build-TOOL-dRedeemedHarness-9-acceptance-ledger.md`, `2026-12-25-build-TOOL-dRedeemedHarness-8-acceptance-ledger.md` and 10 more under build/ |
-| open asks | `BACKLOG.md`, 6 open |
+| open asks | `BACKLOG.md`, 9 open |
 | card ref | `refs/gov/builds/dRedeemedHarness/card` |
 <!-- /gen:build-routes -->

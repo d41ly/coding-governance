@@ -7,6 +7,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-25-build-TOOL-dRedeemedHarness-1-agent-ledger.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-1-agent-ledger.md) | log | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
+| [2026-12-25-build-TOOL-dRedeemedHarness-1-reuse-scout.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-1-reuse-scout.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 | [2026-12-25-build-TOOL-dRedeemedHarness-8-acceptance-ledger.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-8-acceptance-ledger.md) | journal | — |
 | [2026-12-25-build-TOOL-dRedeemedHarness-8-deviation-19.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-8-deviation-19.md) | deviation | — |
 | [2026-12-25-build-TOOL-dRedeemedHarness-8-deviation-20.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-8-deviation-20.md) | deviation | — |

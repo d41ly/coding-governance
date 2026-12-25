@@ -147,3 +147,11 @@ gov-prompt-writer	-	2bf6f30ec969	affab07504ae86753	state	0
 gov-prompt-writer	-	2bf6f30ec969	affab07504ae86753	locate	0
 gov-prompt-writer	-	2bf6f30ec969	affab07504ae86753	method	0
 gov-prompt-writer	-	2bf6f30ec969	affab07504ae86753	content	10
+gov-prompt-writer	-	141b81ba1584	a89dd38ca04229cf8	state	2
+gov-prompt-writer	-	141b81ba1584	a89dd38ca04229cf8	locate	0
+gov-prompt-writer	-	141b81ba1584	a89dd38ca04229cf8	method	0
+gov-prompt-writer	-	141b81ba1584	a89dd38ca04229cf8	content	6
+gov-reuse-scout	-	1e32d62ffd60	a80385349e0a4198e	state	4
+gov-reuse-scout	-	1e32d62ffd60	a80385349e0a4198e	locate	1
+gov-reuse-scout	-	1e32d62ffd60	a80385349e0a4198e	method	0
+gov-reuse-scout	-	1e32d62ffd60	a80385349e0a4198e	content	17
