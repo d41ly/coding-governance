@@ -1,6 +1,6 @@
 # TOOL-aLapsedWaiver-1 — the red-fix limits count changed lines, leave a fresh generated file out, and name the way out
 
-**Status:** SPECCED · rev-2 · 2026-12-25 · node a · Tier-2 · base 0639f35227d4b73ccf257317ddffa299c9d5b0c5 · streams tooling · order 1
+**Status:** SPECCED · rev-3 · 2026-12-25 · node a · Tier-2 · base 0639f35227d4b73ccf257317ddffa299c9d5b0c5 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -12,6 +12,8 @@
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-2-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-2-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-3-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-4-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-4-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aLapsedWaiver-1-5-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-5-prompt-writer.md) | log | TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 |
+| [2026-12-25-prompt-TOOL-aLapsedWaiver-1-6-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-6-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-1-brief.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-1-brief.md) | research | TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 |
 | [2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round1.md](../reviews/2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round1.md) | spec-audit | TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 |
 
@@ -31,8 +33,9 @@ trailer, and a refusal over a limit names both ways out.
   text in the self-test of `tools/memory-tree/routed_commits.py`, the `L1 size: 4 path(s)` text in
   `.githooks/pre-push.test.sh`, the limits table and samples of `help/red-fix-lane.md`, and the `routed_commits.py` row of
   `tools/memory-tree/README.md`. This unit rewrites each.
-- **S2** — `regen.py --fresh <rev>` reads paths on its standard input and says which of them are declared `[[generated]]`
-  outputs whose check passes in a checkout of `<rev>`. Observed by AC2 and AC3.
+- **S2** — `regen.py --fresh <rev>` reads paths on its standard input and says which of them are fresh: the first parent of
+  `<rev>` declares the path as a `[[generated]]` output, `<rev>` does not change the `kit.toml` that declares it, and the
+  check declared there passes in a checkout of `<rev>`. Observed by AC2, AC3 and AC13.
 - **S3** — `check_red_fix_limits` leaves such a path out of L1 and L2. A path in any other case counts. L3 and L4 do not
   change. Observed by AC4, AC5 and AC6.
 - **S4** — The question of S2 is asked only for a commit that is over L1 or L2 without it, and the checkout is made only
@@ -45,7 +48,9 @@ trailer, and a refusal over a limit names both ways out.
 - **S9** — The waiver key `ROUTED_COMMIT_WAIVED` holds thirty rows and not 42 (PINNED 2026-12-25). The twelve that section 4
   lists are no violations any more, and the leg refuses a stale row. Observed by AC11.
 - **S10** — The help page, the two kit READMEs and the docstrings of both modules say what the limits count and what they do
-  not see. Observed by AC12.
+  not see. Observed by AC1 for the `routed_commits.py` docstring, and by AC12 for the rest.
+- **S11** — `--fresh` is safe to start from a hook. It runs git and every check without git's inherited variables, whoever
+  starts it, and its scratch folder is an owned one, so the next run sweeps what a killed run left. Observed by AC14 and AC15.
 
 ## 3. Non-goals (OUT)
 
@@ -81,6 +86,8 @@ Read at the base commit.
 | A row with no `write`, `check` and `stage` is no item, so the two roles rows are not checked by `regen.py --check` | `tools/run-gates/regen.py#build_items` |
 | The descriptor reader lists tracked `kit.toml` files through the index of the tree it is given | `tools/run-gates/regen.py#read_descriptors` |
 | A check runs under a bound, its output in a file, `python` and `bash` resolved | `tools/run-gates/regen.py#run_command` |
+| `regen.py` removes no git variable, so its git calls and its checks inherit a `GIT_DIR` | `tools/run-gates/regen.py#read_toplevel`, `tools/run-gates/regen.py#run_command` |
+| A Python program gets an owned temporary root, and the next one sweeps a dead owner's | `tools/lib/owned_scratch.py#init_owned_tempdir` |
 | The mirror check renders at `HEAD` of its repository | `tools/policy/policy.py#cmd_mirror` |
 | The roles render reads some policy keys at the landed revision, not at `HEAD` | `tools/roles/roles_lib.py#read_policy_setting` |
 
@@ -90,26 +97,43 @@ The reader of `[[generated]]` rows lives in the run-gates kit, so the new questi
 mode beside `--list`, `--check` and `--write`. `<rev>` names a commit of the repository the caller stands in. The paths come
 on standard input, one per line, relative to the repository root.
 
-1. Make a scratch repository in a temporary folder: `git init` with an empty template and the branch `main`, its
-   `objects/info/alternates` naming the caller's object store, and `refs/heads/main` set to the commit. It has no remote
-   (section 8, F1).
-2. Load the commit's index, and write out only its `kit.toml` descriptors, `.memory-tree.conf` and `.codebase-map.conf`.
-   `read_descriptors` then answers for the commit and not for the working tree.
-3. Join the asked paths to the `[[generated]]` rows. A row covers a path that equals its `path`, tokens resolved and
-   normalised, or that lies under it. With no asked path covered, print the summary and stop. No checkout is made.
-4. Check the commit out whole, with `core.longpaths` on, since the clone's own setting does not reach the scratch
-   repository. A row whose `when` does not hold there covers nothing.
-5. Take each covering row's check: its own `check`, else the `[check]` argv of its kit. A row with neither has no check.
-6. Run each distinct check once, by `run_command`, at most `GATE_REGEN_JOBS` at a time and each under `GATE_REGEN_BOUND`.
-7. A path is fresh when it has a covering row and the check of every covering row exits 0. Remove the scratch folder.
+The rows, their `when` and `check`, and the `[check]` argv of their kit are read at the commit's first parent, and never at
+the commit itself. A fix could otherwise declare its own hand edit as generated, with a check that always passes.
+
+1. Resolve three things from the caller's repository: its root, its object store, and the commit with its first parent. Call
+   `init_owned_tempdir`, then drop every variable of `GIT_ENV_LEAKS` from the process. Each later git call and each check
+   inherits that environment. Then make a scratch repository in a folder of `build_scratch_dir`: `git init` with an empty
+   template and the branch `main`, its `objects/info/alternates` naming the caller's object store, and `refs/heads/main` set
+   to the commit. It has no remote (section 8, F1).
+2. Load the index of the first parent, and write out only its `kit.toml` descriptors, `.memory-tree.conf` and
+   `.codebase-map.conf`. `read_descriptors` then answers for the parent, and not for the commit or the working tree. A commit
+   with no parent declares nothing: print the summary and stop.
+3. Join the asked paths to the parent's `[[generated]]` rows. A row covers a path that equals its `path`, tokens resolved
+   and normalised, or that lies under it. A covered path is counted at once where the commit changes or removes the
+   `kit.toml` of a covering row, and where a covering row has no check. With no covered path left, print the lines and the
+   summary and stop. No checkout is made.
+4. Check the commit out whole over that folder with `git checkout -f main`, with `core.longpaths` on, since the clone's own
+   setting does not reach the scratch repository. The conf or the path that a row's `when` names is read there, and a row
+   whose `when` does not hold covers nothing.
+5. Take each covering row's check as the parent declares it: its own `check`, else the `[check]` argv of its kit.
+6. Run each distinct check once in the checkout, by `run_command`, at most `GATE_REGEN_JOBS` at a time and each under
+   `GATE_REGEN_BOUND`.
+7. A path is fresh when it has a covering row, the commit leaves the `kit.toml` of every covering row alone, and the check of
+   every covering row exits 0. `build_scratch_dir` removes the folder on every end but a kill. After a kill, the owner line
+   stays with the folder, and the next owned program of this repository, `--fresh` included, sweeps it.
+
+`regen.py` carries four blocks inline, as `held_halves.py` carries the first three: `remove_tree_py`, `owned_work_py` and
+`owned_tempdir_py` from `tools/lib/owned_scratch.py`, and `git_env_leaks_py` from `tools/lib/git_env_leaks.py`. Only `--fresh`
+calls them. Under a bar the owned root is the bar's own, and the scratch folder lies inside it.
 
 The checks run with `GOV_DEFAULT_BRANCH=main`, and without `GOV_REMOTE`, `GOV_SETTINGS_JSON` and `GATE_LEGS`, so an
-inherited variable cannot point a check at another file or branch. The caller removes git's own variables.
+inherited variable cannot point a check at another file or branch.
 
 ```text
 regen: fresh · tools/gate-legs.json
 regen: counted · .claude/roles.json · check: bash tools/roles/adopt-roles.sh --check (exit 1, 30s)
-regen: --fresh d1df0f2d · 3 asked · 2 declared · 1 fresh
+regen: counted · .governance/policy.json · the commit changes tools/policy/kit.toml
+regen: --fresh d1df0f2d · 4 asked · 3 declared · 1 fresh
 ```
 
 | Exit | When |
@@ -117,8 +141,8 @@ regen: --fresh d1df0f2d · 3 asked · 2 declared · 1 fresh
 | 0 | the question was answered, whatever the answer |
 | 2 | refused: no such commit, a descriptor that does not parse, a malformed row, no bash that can see the tree, or a git call that fails |
 
-An asked path that no row covers gets no line. The verb writes nothing in the caller's repository: no ref, no worktree entry
-and no file.
+An asked path that no row covers gets no line. The verb writes nothing in the caller's repository: no ref, no config value, no
+worktree entry and no file. That holds whatever git variables it was started with.
 
 ### What L1 and L2 count
 
@@ -132,19 +156,21 @@ Per commit it now does this:
 4. Take the fresh paths out of both sets, and grade L1 and L2 on what is left.
 
 `read_fresh_outputs` is new in `routed_commits.py`. It finds `regen.py` with `resolve_kit_dir`, runs the verb from the
-repository with the environment of `run_git`, and returns the fresh paths and the counted ones. With no run-gates kit, with
-exit 2, which an older kit also gives, or with a run that cannot start, no path is fresh. The commit is then graded on every
-path, and one line says that the generated files were not checked and why.
+repository with the environment of `run_git`, and returns the fresh paths, and the counted ones with their reasons. With no
+run-gates kit, with exit 2, which an older kit also gives, or with a run that cannot start, no path is fresh. The commit is
+then graded on every path, and one line says that the generated files were not checked and why.
 
 ```text
 L1 size: 92 line(s) over 2 path(s); the bound is 69 line(s)
 L1 size: 12 line(s) over 3 path(s), a binary one; the bound is 69 line(s)
 L2 guarded policy file: .claude/agents/gov-planner.md · counted, its check did not pass: .claude/agents/gov-planner.md
+L2 guarded policy file: .governance/policy.json · counted, this commit changes tools/policy/kit.toml: .governance/policy.json
 routed-commits: red-fix limits · graded <n> · bound 69 line(s) · <w> waived
 routed-commits: red-fix limits · <sha8> is inside all four · bound 69 line(s)
 ```
 
-The part after `counted` stands only where a declared output was counted. It tells the author to render the file again.
+The part after `counted` stands only where a declared output was counted, once per reason. The first form tells the author to
+render the file again. The second says why the check was not run.
 
 ### An id that no spec defines
 
@@ -193,6 +219,10 @@ the key. The counts are PINNED 2026-12-25; the leg re-derives them.
 - A change of any size to a generated file whose check passes. Its source still counts, where the source lies under
   `ROUTED_PATHS` or is a guarded file.
 - A fix that changes the generator and the file to match. The generator of the graded commit renders the fresh copy.
+- A hand edit beside a change to the check's own program, or to a conf it reads, that makes the check pass. The parent gives
+  the command, and the graded commit gives the program. The changed program counts where it lies under `ROUTED_PATHS`.
+- A row that an earlier commit added. One red fix can declare a path as generated, and a later one can then edit the file. L2
+  has the same limit today for a path that an earlier commit took off the guarded list.
 - A hand edit that the declared check does not compare. `policy.py settings --check` reads a few values of
   `.claude/settings.json` and not the rest. That file is neither guarded nor under `ROUTED_PATHS` today.
 - A hand-made file inside a declared folder that its check does not own, such as an adopter's own file under
@@ -217,7 +247,7 @@ What it did not see before stays unseen: whether the change is a fix, and whethe
 | Minted | Where | Cell |
 |---|---|---|
 | `read_fresh_outputs`, `render_limits_remedy` | `tools/memory-tree/routed_commits.py` | the verb table of `.lexicon.conf` |
-| `run_fresh`, and `build_scratch_tree` for steps 1 and 2 | `tools/run-gates/regen.py` | the verb table of `.lexicon.conf` |
+| `run_fresh`, and `build_scratch_tree` for the scratch repository of steps 1 and 2 | `tools/run-gates/regen.py` | the verb table of `.lexicon.conf` |
 | the mode `--fresh` | `tools/run-gates/regen.py` | none declared |
 
 ### Rollout
@@ -246,13 +276,16 @@ The lander mints the kit versions.
 
 ### Bug classes
 
-- `inherited-env-retargets-a-check` — the checks start under a hook or a bar that exports overrides
+- `inherited-env-retargets-a-check` — the verb and its checks start under a hook or a bar that exports overrides, and an
+  inherited `GIT_DIR` turns `git init` on the caller's repository
 - `two-answers-to-one-question` — the message verb and the pushed range both decide whether an id is defined
-- `fixture-passes-by-finding-nothing` — a fixture with no declared row never asks the new question
+- `fixture-passes-by-finding-nothing` — a fixture with no declared row never asks the new question, and an observer that
+  cannot see a checkout reads as no checkout
 - `commit-time-diff-blind-to-amend` — the message verb grades what the commit adds to `HEAD`
 
 ### Alternatives rejected
 
+- **The rows read at the graded commit.** A red fix could add a row for its own hand edit, with a check that always passes.
 - **Six or seven files as the bound.** The replay refuses nine and five commits at six files, without and with generated
   files left out (PINNED 2026-12-25). The owner chose no file count.
 - **The rows read inside `routed_commits.py`.** The memory-tree kit would hold a second reader of the descriptor tokens and
@@ -264,14 +297,16 @@ The lander mints the kit versions.
 
 ## 5. Production-readiness checklist
 
-- security — A guarded file is left out only when its own check passes. Every failure, an absent kit included, counts the
-  path. The checks are the commit's own code, which a bar on that commit runs anyway.
+- security — A guarded file is left out only when the first parent already declares it as generated, the commit leaves that
+  descriptor alone, and the declared check passes. A commit cannot exempt itself by a declaration. Every failure, an absent
+  kit and an absent parent included, counts the path. The check programs are the commit's own code, which a bar on that
+  commit runs anyway. The verb drops git's inherited variables, so it cannot write in the caller's repository.
 - perf / scale — A commit inside the limits costs nothing new. One over them costs one `regen.py` process, and a checkout
   with its checks only where a declared output is counted. Commits are asked one after another. Until TOOL-aLapsedWaiver-3
   lands, each run of the leg makes the checkouts of the five landed commits that need one. A checkout took
   13 s, and a roles check 27 s to 185 s (PINNED 2026-12-25, the replay record).
-- error / empty / loading states — A missing kit, exit 2, a timeout, a row with no check and an empty path list are each
-  named in section 4.
+- error / empty / loading states — A missing kit, exit 2, a timeout, a commit with no parent, a row with no check, an empty
+  path list and a killed run are each named in section 4.
 - observability — A finding says which generated file was counted. The verb prints one line per declared path.
 - risks — A check that passes on one machine and fails on another gives two answers for one commit. Each run of the leg
   asks about the landed commits again, so a failure in any run reds it until TOOL-aLapsedWaiver-3 lands. The three units
@@ -286,16 +321,21 @@ The scratch clone is a clone of this repository with the change committed. `fixe
 `2026-12-25-build-TOOL-aLapsedWaiver-1-history-replay-instruments`. The small fixture is a scratch repository with the conf of
 `set_fixture_conf`, one spec that defines `TOOL-tFix-1`, and a manifest with the leg `leg one`.
 
+The checkout count of a run is what `grep -c '"event":"cmd_name".*"name":"checkout"'` prints over the file that
+`GIT_TRACE2_EVENT` named for it, a new file at an absolute path outside the repository. Git itself writes that file, so it
+sees a git that Python starts.
+
 - **AC1** — When `routed_commits.py --red-fix-limits <sha>` runs in the small fixture, it exits 0 for a fix that changes one
   line in each of four product files, and for one of exactly 69 lines (PINNED, `RED_FIX_MAX_LINES`). It exits 1 naming `L1`
   for one line more than that and for a changed binary file. `grep -c RED_FIX_MAX_PATHS tools/memory-tree/routed_commits.py` prints 0.
   Red when: a file count still stands, or the binary test went with it.
 - **AC2** — When `printf '%s\n' tools/gate-legs.json tools/memory-tree/kit.toml | python tools/run-gates/regen.py --fresh d1df0f2d9e`
   runs, it exits 0 and prints `regen: fresh · tools/gate-legs.json` and no line for the other path. `git for-each-ref`,
-  `git worktree list` and `git status --porcelain` print what they printed before. A revision that names no commit exits 2.
-  Red when: the descriptors are read from the working tree, or the checkout is a linked worktree.
+  `git worktree list` and `git status --porcelain` print what they printed before. The checkout count is 1. A revision that
+  names no commit exits 2.
+  Red when: the descriptors are read from the working tree, the checkout is a linked worktree, or the observer sees nothing.
 - **AC3** — When the same `--fresh` verb is asked about `tools/memory-tree/adopt_program.py` at `a1c58755fb`, it prints
-  `0 declared` and makes no checkout: a `git` wrapper first on `PATH` logs none.
+  `0 declared` and its checkout count is 0. The same observer reads 1 for the call of AC2.
   Red when: the checkout stands before the join.
 - **AC4** — When `limits.py` runs over the 600 red-fix commits that `fixes.py` lists, it prints four commits over a limit:
   `a1c58755fb`, `9ddbe4f73e`, `a36f7e939f` and `2257751bb1`. At the base commit it prints fifteen.
@@ -327,19 +367,42 @@ The scratch clone is a clone of this repository with the change committed. `fixe
   `stale waiver`.
   Red when: a row stays that is no violation, or a row went that still is one.
   figure: 30 is PINNED 2026-12-25, 42 rows less the 12 of section 4.
-- **AC12** — When `grep -n "3 product paths\|bound 3 path" help/red-fix-lane.md tools/memory-tree/README.md` runs, it prints
-  nothing. `help/red-fix-lane.md` holds the line of section 4 that names both ways out, and says that a generated file counts
-  unless its check passes. `tools/run-gates/README.md` names `--fresh`.
-  Red when: a page still states the file count.
+- **AC12** — When `grep -n "3 product paths\|bound 3 path\|at most 3 paths" help/red-fix-lane.md tools/memory-tree/README.md`
+  runs, it prints nothing. `help/red-fix-lane.md` holds the line of section 4 that names both ways out, and says that a
+  generated file counts unless its check passes. `tools/run-gates/README.md` names `--fresh`.
+  `grep '^| .routed_commits.py. |' tools/memory-tree/README.md | grep -c 'regen.py --fresh'` prints 1, and
+  `grep -c 'run-gates/regen.py --fresh' tools/run-gates/regen.py`, the usage line of its docstring, prints at least 1. Both
+  print 0 at the base commit.
+  Red when: a page still states the file count, or one of the two texts does not name the new question.
+- **AC13** — When `routed_commits.py --red-fix-limits` runs in the scratch clone over each of these red-fix commits, it exits 1.
+  Each added row carries `write`, `check` and `stage`, and its check is `["python", "-c", "pass"]`.
+  - One edits `.governance/policy.toml` and adds a `[[generated]]` row for that path to `tools/policy/kit.toml`. The output
+    names `L2` and the path.
+  - One changes product files past the line bound and adds a row over `tools` to `tools/policy/kit.toml`. The output names `L1`.
+  - One changes `.claude/roles.json` by hand and puts that check in the `[check]` table of `tools/roles/kit.toml`. The output
+    names `L2` and `this commit changes tools/roles/kit.toml`.
+
+  In a scratch repository whose only commit declares `out.txt` with a check that passes, `--fresh HEAD` asked about `out.txt`
+  prints `0 declared`.
+  Red when: the rows or the `[check]` argv are read at the graded commit. The build sees each case fail first in that form,
+  with no rule on a changed `kit.toml`.
+- **AC14** — When the command of AC2 runs at the root of the scratch clone with `GIT_DIR` exported as that clone's own `.git`, it
+  prints what AC2 prints. `git for-each-ref` and `git config core.bare` print what they printed before, and `main` is not at
+  `d1df0f2d9e`.
+  Red when: the verb leaves an inherited git variable to its caller.
+- **AC15** — When the command of AC2 runs with `TMPDIR`, `TEMP` and `TMP` naming one empty folder outside any owned
+  root, and the verb and the git it started are killed during the checkout, a `gate-work.*` folder stays there. The same
+  command run again exits 0, and then the folder holds no `gate-work.*` entry.
+  Red when: the scratch folder is a plain temporary one, or its owner line is not written before the checkout.
 
 ## 7. Gates
 
 The quick checks, `tools/run-gates/pass-legs.sh`, run after this unit. No suite runs whole.
 
-`memory hygiene` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `routed commits name a specced unit` · `routed-commits selftest` · `run-gates canary` · `pre-push self-test` · `govkit selftest` · `policy fixtures` · `kit/dogfood doc parity` · `straggler-guard arms` · `transition-audit arms` · `recall floor` · `recall floor arms` · `docs`
+`memory hygiene` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `routed commits name a specced unit` · `routed-commits selftest` · `python resolver (behaviour + inline parity + idiom ban)` · `run-gates canary` · `pre-push self-test` · `govkit selftest` · `policy fixtures` · `kit/dogfood doc parity` · `straggler-guard arms` · `transition-audit arms` · `recall floor` · `recall floor arms` · `docs`
 
-New arm: tools/memory-tree/routed_commits.py · covers AC1 AC6 AC8 AC9 AC10 · in `--selftest`: four files inside the bound, one line over it, a binary file, the counter for the question, the unknown id with a valid, an invalid and no trailer, and the way out in all three outputs; staged by the file count put back, and by the lane test reading the ids · none
-New arm: tools/run-gates/run-gates.test.sh · covers AC2 AC3 · beside the `1t` arms: a fixture kit with a row that has a check, a row that takes the kit's `[check]`, and a row with neither; staged by the join cut, and by a check that exits 1 · none
+New arm: tools/memory-tree/routed_commits.py · covers AC1 AC6 AC8 AC9 AC10 AC13 · in `--selftest`: four files inside the bound, one line over it, a binary file, the counter for the question, the unknown id with a valid, an invalid and no trailer, the way out in all three outputs, and the three self-declared exemptions; staged by the file count put back, by the lane test reading the ids, and by the rows read at the graded commit · none
+New arm: tools/run-gates/run-gates.test.sh · covers AC2 AC3 AC13 AC14 AC15 · beside the `1t` arms: a fixture kit with a row that has a check, a row that takes the kit's `[check]`, and a row with neither, the checkout count of a declared and of an undeclared path, a commit with no parent, an exported `GIT_DIR`, and a kill during the checkout; staged by the join cut, by a check that exits 1, by the rows read at the graded commit, by the git variables kept, and by a plain temporary folder · none
 New arm: .githooks/pre-push.test.sh · covers none · the commit of the `rl` block grows past the line bound, since four files with eight lines are no longer over; staged by the old commit, which now lands · none
 
 ## 8. Open questions
@@ -361,6 +424,11 @@ New arm: .githooks/pre-push.test.sh · covers none · the commit of the `rl` blo
   the part "The stored answer", the inventory row `red-fix-fresh` and the `history_store.py` line of section 10. The perf and
   risks lines say what each run costs without it. The other S and AC numbers stay. AC9 commits its spec first in the last
   case, since TOOL-aLapsedWaiver-2 refuses one that is only staged.
+- rev-3 · 2026-12-25 · folds H1, H2, M5, M6 and this unit's part of L3 of
+  `2026-12-25-review-TOOL-aLapsedWaiver-1-spec-audit-round1`. H1: the rows and their checks are read at the first parent, and
+  a changed `kit.toml` counts its paths (S2, section 4, AC13). H2: the verb drops git's variables itself (S11, AC14). M5: AC2
+  and AC3 count checkouts through git's own trace. M6: the scratch folder is an owned one (S11, AC15). L3: AC12 reads the
+  README row and the `regen.py` docstring.
 
 ## 10. Reuse audit
 
@@ -371,6 +439,9 @@ No scout record of this build names the unit. The seams were read in the code, a
 - `read_descriptors`, `resolve_argv`, `check_when`, `resolve_bash` and `run_command` in `tools/run-gates/regen.py`. Its
   `build_items` is left alone, since it drops a row with no `check`.
 - `resolve_kit_dir` in `tools/memory-tree/backlog.py`, by which the leg already finds the run-gates and policy kits.
+- The blocks `owned_tempdir_py`, `owned_work_py` and `remove_tree_py` of `tools/lib/owned_scratch.py`, carried inline as
+  `held_halves.py` and `leg_factory.py` of the same kit do, and the block `git_env_leaks_py` of `tools/lib/git_env_leaks.py`.
+  `pass-legs.sh --at` also owns and sweeps a copy of one commit. It is a linked worktree, which section 4 rejects here.
 
 For the freshness of one commit's file no existing seam fits. `regen.py --check` answers for a working tree and for every
 kit. `tools/policy/guard.py` answers for the staged change alone. `run_witness_commands` in `tools/loop/loop_witness.py` runs
