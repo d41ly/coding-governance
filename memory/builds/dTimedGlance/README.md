@@ -43,17 +43,17 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 2 unit(s) · node d · opened 2026-12-24 · streams tooling
+**Build status:** CLOSED · 2 unit(s) · node d · opened 2026-12-24 · streams tooling
 ids TOOL-dTimedGlance-1 TOOL-dTimedGlance-2 TOOL-dTimedGlance-3
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dTimedGlance-1 — every ps read of the bar runner goes through one bounded read, and an unanswered one is reported as unknown](spec/2026-12-24-spec-TOOL-dTimedGlance-1.md) | 1 | 2 | INPROGRESS | rev-4 | 2026-12-25 |
+| [TOOL-dTimedGlance-1 — every ps read of the bar runner goes through one bounded read, and an unanswered one is reported as unknown](spec/2026-12-24-spec-TOOL-dTimedGlance-1.md) | 1 | 2 | CLOSED | rev-4 | 2026-12-25 |
 | [TOOL-dTimedGlance-3 — the tree kill words its line from its own kill, and each half of the bounded read has an arm of its own](spec/2026-12-24-spec-TOOL-dTimedGlance-3.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 26 bound to this build, across 4 record folder(s).
+Records: 29 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -82,7 +82,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-25-prompt-TOOL-dTimedGlance-1-restore.md`, `2026-12-25-prompt-TOOL-dTimedGlance-1-fold.md` and 12 more under prompts/ |
+| briefs | `2026-12-25-prompt-TOOL-dTimedGlance-1-restore.md`, `2026-12-25-prompt-TOOL-dTimedGlance-1-fold.md` and 15 more under prompts/ |
 | reviews | `2026-12-24-review-TOOL-dTimedGlance-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-25-build-TOOL-dTimedGlance-1-deviation-4.md`, `2026-12-24-build-TOOL-dTimedGlance-1-deviation-3.md` and 2 more under build/ |
 | red-fix | `2026-12-25-build-TOOL-dTimedGlance-3-red-fix-1.md` |

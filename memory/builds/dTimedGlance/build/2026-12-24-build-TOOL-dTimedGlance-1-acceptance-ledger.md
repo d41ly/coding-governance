@@ -24,13 +24,15 @@ is a scratch copy of the runner, never an edit of the tree.
   present and empty under the real `ps` and under one that hangs, which it gave up on after 10 s (PINNED, 2026-12-24).
 - AC6 — `test_foreign_parity` — both lines printed `ok`. With `measure_foreign` sliced alone both printed `FAIL`, the
   count reading `unknown`.
-- AC7 — `grep -c 'read_ps_table' tools/run-gates/run-gates.test.sh` — printed 3.
+- AC7 — `grep -c 'read_ps_table' tools/run-gates/run-gates.test.sh` — printed 4 at `2b062de3`.
 - AC8 — `read_ps_table` — the grep printed one line, inside that function. Over the base's runner it printed six.
 - AC9 — `left processes running` — the runner counts 0. The README counts `did not answer` 2 times, and the floor reads
-  437.
+  447, all at `2b062de3`.
 - AC10 — `same` — the lookup probe over the runner of `0747fceb97` and the changed one printed `in 1`, `out 0` and
   `absent 0`, each with main's own text, and then `same` (PINNED, 2026-12-25). With the function's `PROCMON_OK=1` out,
   and with the block's call out, it printed `differ` and no `same`. AC8's grep still prints one line there.
+  `losses=0` — the merge-loss check over `0561beeb0b..2b062de3` exited 0 and printed it, with `restored=1`. Over
+  the range ending at `0747fceb97` it named `resolve_procmon_scope` and printed `losses=1`.
 
 What stays uncertain: in 21 runs of the block beside a loop that ran `ps` without a pause, most of them three at once,
 2 cases of 399 read red (PINNED, 2026-12-24), a `steady:residue` and a `steady:teardown`. In both the caller answered

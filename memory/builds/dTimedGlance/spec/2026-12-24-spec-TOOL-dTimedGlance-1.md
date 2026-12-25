@@ -1,6 +1,6 @@
 # TOOL-dTimedGlance-1 — every ps read of the bar runner goes through one bounded read, and an unanswered one is reported as unknown
 
-**Status:** INPROGRESS · rev-4 · 2026-12-25 · node d · Tier-2 · base 3ee13693 · streams tooling · order 1 · closes TOOL-dLinkedLibrary-133
+**Status:** CLOSED · rev-4 · 2026-12-25 · node d · Tier-2 · base 3ee13693 · streams tooling · order 1 · closes TOOL-dLinkedLibrary-133
 
 <!-- gen:spec-records -->
 
@@ -22,6 +22,9 @@
 | [2026-12-25-prompt-TOOL-dTimedGlance-1-2-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-dTimedGlance-1-2-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-dTimedGlance-1-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-dTimedGlance-1-3-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-dTimedGlance-1-4-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-dTimedGlance-1-4-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-dTimedGlance-1-5-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-dTimedGlance-1-5-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-dTimedGlance-1-6-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-dTimedGlance-1-6-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-dTimedGlance-1-7-builder.md](../prompts/2026-12-25-prompt-TOOL-dTimedGlance-1-7-builder.md) | log | — |
 | [2026-12-25-prompt-TOOL-dTimedGlance-1-fold.md](../prompts/2026-12-25-prompt-TOOL-dTimedGlance-1-fold.md) | research | — |
 | [2026-12-25-prompt-TOOL-dTimedGlance-1-restore.md](../prompts/2026-12-25-prompt-TOOL-dTimedGlance-1-restore.md) | research | — |
 | [2026-12-24-review-TOOL-dTimedGlance-1-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-dTimedGlance-1-diff-review-round1.md) | diff-review | — |
