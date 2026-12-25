@@ -12,6 +12,8 @@
 | [2026-12-25-build-TOOL-dBridgedDrive-1-deviation-2.md](../build/2026-12-25-build-TOOL-dBridgedDrive-1-deviation-2.md) | deviation | — |
 | [2026-12-25-build-TOOL-dBridgedDrive-1-deviation-3.md](../build/2026-12-25-build-TOOL-dBridgedDrive-1-deviation-3.md) | deviation | — |
 | [2026-12-25-build-TOOL-dBridgedDrive-1-deviation-4.md](../build/2026-12-25-build-TOOL-dBridgedDrive-1-deviation-4.md) | deviation | — |
+| [2026-12-25-build-TOOL-dBridgedDrive-1-red-fix-1.md](../build/2026-12-25-build-TOOL-dBridgedDrive-1-red-fix-1.md) | red-fix | — |
+| [2026-12-25-build-TOOL-dBridgedDrive-1-role-metrics.tsv](../build/2026-12-25-build-TOOL-dBridgedDrive-1-role-metrics.tsv) | journal | — |
 | [2026-12-25-build-TOOL-dBridgedDrive-1-widen-1.md](../build/2026-12-25-build-TOOL-dBridgedDrive-1-widen-1.md) | widen | — |
 | [2026-12-25-build-TOOL-dBridgedDrive-1-widen-2.md](../build/2026-12-25-build-TOOL-dBridgedDrive-1-widen-2.md) | widen | — |
 | [2026-12-25-prompt-TOOL-dBridgedDrive-1-1-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-dBridgedDrive-1-1-prompt-writer.md) | log | — |
