@@ -54,7 +54,7 @@ ids TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3 TOOL-aLapsedW
 |---|---|---|---|---|---|
 | [TOOL-aLapsedWaiver-1 — the red-fix limits count changed lines, leave a fresh generated file out, and name the way out](spec/2026-12-25-spec-TOOL-aLapsedWaiver-1.md) | 1 | 2 | CLOSED | rev-5 | 2026-12-25 |
 | [TOOL-aLapsedWaiver-2 — a commit that breaks a rule is refused when it is made, when it is merged and when it is pushed](spec/2026-12-25-spec-TOOL-aLapsedWaiver-2.md) | 2 | 2 | CLOSED | rev-4 | 2026-12-25 |
-| [TOOL-aLapsedWaiver-3 — a landed commit that breaks a rule is filed once in a debt file, and blocks nobody](spec/2026-12-25-spec-TOOL-aLapsedWaiver-3.md) | 3 | 2 | CLOSED | rev-4 | 2026-12-25 |
+| [TOOL-aLapsedWaiver-3 — a landed commit that breaks a rule is filed once in a debt file, and blocks nobody](spec/2026-12-25-spec-TOOL-aLapsedWaiver-3.md) | 3 | 2 | CLOSED | rev-5 | 2026-12-25 |
 <!-- /gen:build-units -->
 
 Records: 57 bound to this build, across 4 record folder(s).

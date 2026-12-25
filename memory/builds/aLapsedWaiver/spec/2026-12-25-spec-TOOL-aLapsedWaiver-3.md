@@ -1,6 +1,6 @@
 # TOOL-aLapsedWaiver-3 — a landed commit that breaks a rule is filed once in a debt file, and blocks nobody
 
-**Status:** CLOSED · rev-4 · 2026-12-25 · node a · Tier-2 · base 80f4952025d434d73ffba1311f3482753e5f217a · streams tooling · order 3 · closes TOOL-dLinkedLibrary-128 TOOL-dLinkedLibrary-120 · ratified 2026-12-25
+**Status:** CLOSED · rev-5 · 2026-12-25 · node a · Tier-2 · base 80f4952025d434d73ffba1311f3482753e5f217a · streams tooling · order 3 · closes TOOL-dLinkedLibrary-128 TOOL-dLinkedLibrary-120 · ratified 2026-12-25
 
 <!-- gen:spec-records -->
 
@@ -363,14 +363,14 @@ runs after a red bar too. It does not change the remote verdict, which reads the
 
 ### What this supersedes
 
-- TOOL-aRoutedQuill-10: the history beside the pushed range no longer blocks the push. That unit did it because remote CI
-  graded the whole history, and remote CI does not any more.
+- TOOL-aRoutedQuill-10, in what blocks a push: the history beside the pushed range no longer does. That unit did it because
+  remote CI graded the whole history, and remote CI does not any more.
 - TOOL-aNimbleMend-10 in what excuses a finding in the history: nothing does, and nothing needs to.
 - TOOL-dLinkedLibrary-120, whose accept line lets the owner keep eight commits in the key that goes here. The owner answered that
   all eight stay as they are (F3), so this unit closes the ask. Seven of them are inside the new limits, and `a1c58755fb` is a
   debt row.
-- TOOL-dLinkedLibrary-128: the lander's mint is admitted as a class since TOOL-dEarlyVerdict-8, and both commits it names are
-  debt rows.
+- TOOL-dLinkedLibrary-128, which this unit closes: the lander's mint is admitted as a class since TOOL-dEarlyVerdict-8, and
+  both commits it names are debt rows.
 
 ### Inventory
 
@@ -641,6 +641,8 @@ New arm: tools/memory-tree/transition-audit.test.sh · covers none · the fixtur
   `2026-12-25-build-TOOL-aLapsedWaiver-3-deviation-13` (every best merge base is a landed point, and the check reads the log,
   sections 4, 5 and 10) and `2026-12-25-build-TOOL-aLapsedWaiver-3-deviation-14` (the merge ahead of the write, S12), and item L1
   of `2026-12-25-review-TOOL-aLapsedWaiver-1-diff-review-round1` (the plant, AC8 and Files touched).
+- rev-5 · 2026-12-25 · section 4, two bullets of what this supersedes: a bullet that opened on another build's id and a colon
+  read as claiming that id. No behaviour changes.
 
 ## 10. Reuse audit
 
