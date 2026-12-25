@@ -1,0 +1,82 @@
+---
+slug: aLapsedWaiver
+opened: 2026-12-25
+ids: TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3
+status: OPEN
+spec-audit: 2026-12-25
+---
+
+# aLapsedWaiver — a commit is judged while it can still be fixed, and no commit needs a waiver
+
+## The problem this build exists to solve
+
+`ROUTED_COMMIT_WAIVED` holds 42 commits (PINNED 2026-12-25). Each was already on the remote default branch when the check
+refused it, so nobody could fix it and every later push was blocked until the owner waived it. Some of them could never
+have complied: the render check demands a generated file that the red-fix lane forbids.
+
+## Expected improvements
+
+- A commit is refused when it is made, when it is merged and when it is pushed, with no waiver at any of the three.
+- A commit on the remote default branch never blocks a later push. It is reported once and kept in one debt file.
+- A generated file that equals its fresh render does not count against the red-fix lane, and a hand edit still does.
+- A refusal names the way out: make the fix smaller, or open a micro-spec unit.
+
+## Detriments if this is not built
+
+- One bad landing stops every build queued behind it until the owner edits a list by hand.
+- The list grows, and each row is a rule that was enforced too late to matter.
+
+## Build-level rules
+
+- The units are built one after the other, in number order.
+- The owner declared the spec audit on 2026-12-25, and approves the specs before any code is written.
+- The build is attended. It does not merge and does not push: the owner decides the landing.
+- `tools/push-main.sh` is not edited. `branch/fix-landing-b9d878` holds it.
+
+## Parked decisions
+
+none
+
+<!-- roster:units -->
+| Unit | Tier | Mechanism |
+|---|---|---|
+| `TOOL-aLapsedWaiver-1` | 2 | what the red-fix limits count: no file count, a fresh generated file left out, an id no spec defines hides no trailer, and a refusal that names the micro-spec |
+| `TOOL-aLapsedWaiver-2` | 2 | where a commit is refused: at the commit, at the merge that brings it in, and at the push, for every rule of the check |
+| `TOOL-aLapsedWaiver-3` | 2 | what a landed commit costs: a row in the debt file and no refusal, with the waiver key retired and remote CI grading each landing once |
+<!-- /roster:units -->
+
+<!-- gen:build-index -->
+**Build status:** OPEN · 0 unit(s) · node a · opened 2026-12-25 · streams tooling
+ids TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3
+
+<!-- gen:build-units -->
+*No spec under this build carries a status header; the status above is declared in the front matter.*
+<!-- /gen:build-units -->
+
+Records: 3 bound to this build, across 2 record folder(s).
+
+Ids no record names: none — every unit id is named by a record.
+
+Ids no `spec-audit` record has ever named: none — every unit id has one.
+
+Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+<!-- /gen:build-index -->
+
+<!-- gen:build-order -->
+
+*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+<!-- /gen:build-order -->
+
+<!-- gen:build-edges -->
+
+*This build declares no parent and no build declares it as one.*
+<!-- /gen:build-edges -->
+
+<!-- gen:build-routes -->
+
+| Purpose | Read |
+|---|---|
+| briefs | `2026-12-25-prompt-TOOL-aLapsedWaiver-1-brief.md` |
+| research | `2026-12-25-build-TOOL-aLapsedWaiver-1-research-history-replay.md`, `2026-12-25-build-TOOL-aLapsedWaiver-1-history-replay-instruments.md` |
+| card ref | `refs/gov/builds/aLapsedWaiver/card` |
+<!-- /gen:build-routes -->
