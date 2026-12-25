@@ -2632,6 +2632,25 @@ open(p,"w",encoding="utf-8").write(s[:a]+s[b:])' "./${KP}${RT_KIT}/witnesses.tom
   ck "DW10 AC13 --fix in the primary tree copies the default branch's hook, never the branch's, and points core.hooksPath at it" \
      "$([ "$hp" = "$(git rev-parse --path-format=absolute --git-common-dir)/gov/hooks" ] \
         && cmp -s "$hp/pre-commit" .githooks/pre-commit && ! grep -q BRANCH "$hp/pre-commit" && echo 1 || echo 0)"
+  # TOOL-aSingleRefusal-7 AC1 AC2: a refresh moves whole new files over the copy, so a hook that is running keeps
+  # the file it opened, which the hard link stands for. The fixture is put back afterwards for the arms below.
+  _base=$(git rev-parse HEAD); _held=${hp%/*}/held; _was=${hp%/*}/was
+  ln "$hp/pre-commit" "$_held"
+  printf '#!/bin/sh\n# second\nexit 0\n' > .githooks/pre-commit; git commit -qam "the hook changes"
+  bash "./${KP}check-wiring.sh" --fix >/dev/null 2>&1
+  ck "ASR7 AC1 a refresh replaces a hook whole: a hard link keeps the old bytes, the copy is the new file, executable, no folder left" \
+     "$(printf '#!/bin/sh\nexit 0\n' | cmp -s - "$_held" && cmp -s "$hp/pre-commit" .githooks/pre-commit \
+        && [ -x "$hp/pre-commit" ] && ! compgen -G "$hp.*" >/dev/null && echo 1 || echo 0)"
+  cp -R "$hp" "$_was"
+  printf '#!/bin/sh\n# third\nexit 0\n' > .githooks/pre-commit; printf '#!/bin/sh\n# last\n' > .githooks/zz-last
+  git add .githooks; git commit -qm "a hook that will not read"
+  _oid=$(git hash-object .githooks/zz-last); rm -f ".git/objects/${_oid:0:2}/${_oid:2}"
+  out=$(bash "./${KP}check-wiring.sh" --fix 2>/dev/null)
+  ck "ASR7 AC2 a hook that cannot be read refreshes nothing: the note says so, the copy is as it was, no folder left" \
+     "$(grep -q 'the trusted copy was NOT refreshed: cannot write' <<<"$out" && diff -r "$_was" "$hp" >/dev/null \
+        && ! compgen -G "$hp.*" >/dev/null && echo 1 || echo 0)"
+  git hash-object -w .githooks/zz-last >/dev/null
+  git reset -q --hard "$_base"; mv -f "$_held" "$hp/pre-commit"; rm -rf "$_was"
   git config --unset core.hooksPath; printf '# planted\n' >> "$hp/pre-commit"
   ( cd "$OOT/wt" && bash "./${KP}check-wiring.sh" --session >/dev/null 2>&1 )
   ck "DW10 AC13 --session in a linked worktree writes neither core.hooksPath nor the copy" \
