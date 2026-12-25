@@ -4,7 +4,7 @@
 Derived, never authored: a build leaves this file when every one of its units reaches a
 terminal status. Nothing here is edited by hand.
 
-Dormant: no record dated within 21 days of 2026-12-25, the newest record date in this tree (dFurnishedOrders).
+Dormant: no record dated within 21 days of 2026-12-25, the newest record date in this tree (aUntrackedPacket).
 
 Landed-unclosed: the build's non-terminal units whose id tracked product source cites, by drift-audit's non_terminal_specs_cited_by_product_source join. A candidate to close, not a verdict.
 
@@ -13,6 +13,7 @@ Landed-unclosed: the build's non-terminal units whose id tracked product source 
 | [aBusyIdler](builds/aBusyIdler/README.md) | OPEN | a | 2026-12-23 | tooling | 6 | 2026-12-24 | active | 0 |
 | [aDietedBar](builds/aDietedBar/README.md) | OPEN | a | 2026-12-02 | tooling | 4 | 2026-12-20 | active | 0 |
 | [aScoutedSeam](builds/aScoutedSeam/README.md) | SPECCED | a | 2026-10-11 | deployer+kickoff+tooling | 6 | 2026-12-13 | active | 0 |
+| [aUntrackedPacket](builds/aUntrackedPacket/README.md) | INPROGRESS | a | 2026-12-23 | tooling | 1 | 2026-12-25 | active | 1 |
 | [dCalibratedLens](builds/dCalibratedLens/README.md) | DEFERRED | d | 2026-10-21 | tooling | 57 | 2026-12-04 | active | 0 |
 | [dClosedLoop](builds/dClosedLoop/README.md) | INPROGRESS | d | 2026-10-14 | playbook+tooling | 47 | 2026-12-23 | active | 0 |
 | [dConvergedCharter](builds/dConvergedCharter/README.md) | DEFERRED | d | 2026-10-21 | playbook | 45 | 2026-12-04 | active | 0 |

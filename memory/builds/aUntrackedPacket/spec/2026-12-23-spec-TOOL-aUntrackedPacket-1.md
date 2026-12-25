@@ -1,6 +1,6 @@
 # TOOL-aUntrackedPacket-1 — the chain packet is rendered where it is read, and a re-pin is judged by its output
 
-**Status:** CLOSED · rev-3 · 2026-12-24 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-18
+**Status:** INPROGRESS · rev-3 · 2026-12-25 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-18
 
 <!-- gen:spec-records -->
 
@@ -17,6 +17,8 @@
 | [2026-12-23-build-TOOL-aUntrackedPacket-1-widen-1.md](../build/2026-12-23-build-TOOL-aUntrackedPacket-1-widen-1.md) | widen | — |
 | [2026-12-24-build-TOOL-aUntrackedPacket-1-deviation-6.md](../build/2026-12-24-build-TOOL-aUntrackedPacket-1-deviation-6.md) | deviation | — |
 | [2026-12-24-build-TOOL-aUntrackedPacket-1-widen-2.md](../build/2026-12-24-build-TOOL-aUntrackedPacket-1-widen-2.md) | widen | — |
+| [2026-12-25-build-TOOL-aUntrackedPacket-1-deviation-7.md](../build/2026-12-25-build-TOOL-aUntrackedPacket-1-deviation-7.md) | deviation | — |
+| [2026-12-25-build-TOOL-aUntrackedPacket-1-widen-3.md](../build/2026-12-25-build-TOOL-aUntrackedPacket-1-widen-3.md) | widen | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-10-spec-writer.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-10-spec-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aUntrackedPacket-1-2-researcher.md](../prompts/2026-12-23-prompt-TOOL-aUntrackedPacket-1-2-researcher.md) | log | — |

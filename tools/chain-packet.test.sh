@@ -38,11 +38,13 @@
 #              nothing, which must never read as the same.
 #   CP13       the rest of the re-pin, in one probe: the graded command table, each row's exits and
 #              opening with it, against a literal one and against the instruments each command really
-#              executes over $SLUG in T, recorded by an audit hook that reaches its children; a second
-#              version of `asbuilt.py` and of `open.py` whose render alone differs, below a stale
-#              file's first differing line; each rule of the compare, a packet two commands share a
-#              folder with, `cmd_repin`'s refusal and pins write over a copy of the pins file, and
-#              both scratch fixtures under a foreign `GIT_DIR` and a signing config.
+#              executes over $SLUG in T, recorded by an audit hook that reaches its children; the whole
+#              text the `open.py` render command prints, against what `open.py` itself returns; a second
+#              version of `asbuilt.py` and two of `open.py`, one whose render alone differs, below a stale
+#              file's first differing line, and one that adds other rows to the owed backlog; the driver
+#              of the plain `deviations.py` run, over a stub; each rule of the compare, a packet two
+#              commands share a folder with, `cmd_repin`'s refusal and pins write over a copy of the
+#              pins file, and both scratch fixtures under a foreign `GIT_DIR` and a signing config.
 #
 # CP3, CP4 and CP5 also assert that the door's stderr holds no `chain-packet:` line at all, so a
 # run that fell back cannot pass as a fast one: that covers the shortcuts-off line, the in-process
@@ -56,8 +58,9 @@
 #
 # What it does not check: the full tree, speed, the door's `--fixture` route, a real `--repin` over a
 # live run (CP12 and CP13 grade its compare over a stub, and its command table as a list and as run in T
-# over one build), the end of a `bare-ids.py` run, which no limit reaches, so CP13 records it over 30
-# seconds and sees no instrument it would execute later, a load CP13's one build does not cause or a
+# over one build), the end of a `bare-ids.py` run, which no limit reaches, or of the plain run of
+# `deviations.py`, which takes longer than this leg's ceiling allows, so CP13 records both over 30
+# seconds and sees no instrument they would execute later, a load CP13's one build does not cause or a
 # child python started with `-E`, `-I` or `-S` makes, which its recorder never enters, and a moved
 # `carries` or `packet` role on real bytes, which CP6 shows for the schedule role only. Nor
 # (TOOL-aBatchedPacket-2): a git variable outside `tree_lib.GIT_ENV_LEAKS`, a graft file among
@@ -78,8 +81,8 @@
 # reads are the tracked specs of $SLUG and $PARENT, the chain registry `memory/project/chain.toml`,
 # the first line and front matter of the README of every build it names, the instrument pins file,
 # the v2 design file the instruments name, `memory/DECISIONS.md`, and, since CP13 runs every graded
-# command, what those read too, each build's deviation records and the chain builds' `BACKLOG.md` files
-# among them. After a change to any of them the route is the bar with `GATE_FULL=1`.
+# command, what those read too, each build's deviation records and the `BACKLOG.md` files of the chain
+# builds and of dClosedLoop among them. After a change to any of them the route is the bar with `GATE_FULL=1`.
 set -u
 # THE OWNER'S OPT-IN (TOOL-aWarnedSuite-2), INLINED byte-identically from the canonical copy named
 # on its marker line and gated by the resolve-python self-test. Under an agent this suite starts
@@ -772,11 +775,12 @@ else
 fi
 
 # CP13 — what CP12's three plants do not reach, in one probe over the real instruments: the graded command
-# table against a literal one and against what each command executes, a render that alone differs, each rule of
+# table against a literal one and against what each command executes, the whole text of the `open.py` renders, a
+# render that alone differs, the driver of the plain `deviations.py` run over a stub, each rule of
 # `check_outcomes`, `run_compare`'s own returns and packets over a scratch repository, both scratch
 # fixtures under a foreign GIT_DIR, and `cmd_repin`'s refusal and its write to a copy of the pins file.
 IFS= read -r -d '' CP13_PROBE <<'PROBE' || :
-import contextlib, importlib.util, io, os, pathlib, re, subprocess, sys, tempfile
+import contextlib, importlib.util, io, itertools, os, pathlib, re, subprocess, sys, tempfile
 sys.stdout.reconfigure(encoding="utf-8")
 LOAD = """import importlib.util, sys
 spec = importlib.util.spec_from_file_location("packet", sys.argv[1])
@@ -805,14 +809,18 @@ ANSWERS = {"packet.py --check tOne": ((0, 1), rb"packet: tOne "), "carries.py --
            "deviations.py --report tOne": ((0, 1), rb"# Departures: "), "asbuilt.py --check": ((0, 1), rb"asbuilt: findings "),
            "asbuilt.py --write --out ../as-built.md": ((0, 1), rb"asbuilt: wrote "), "schedule.py": ((0,), rb"read at "),
            "open.py --check": ((0, 1), rb"open: check of "), "open.py --summary": ((0,), rb"open: summary of "),
-           "open.py derive_opening": ((0,), rb"open: renders of "), "bare-ids.py": ((0, 1), rb"memory/|\Z"),
+           "open.py derive_opening": ((0,), rb"open: renders of "), "open.py --families": ((0,), rb"\| Build \| Stage \| "),
+           "open.py --driver-builds": ((0,), rb"The predicate "), "open.py --carriers": ((0,), rb"Governance carriers at "),
+           "open.py --carriers --check": ((0, 1), rb"open: carriers at HEAD "),
+           "deviations.py print_population": ((0, 1), rb"deviations: baseline "), "bare-ids.py": ((0, 1), rb"memory/|\Z"),
            "bare-ids.py --opened": ((0, 1), rb"memory/|\Z")}
 ANSWERS.update({c.replace("tOne", "tTwo"): (codes, head.replace(b"tOne", b"tTwo")) for c, (codes, head) in ANSWERS.items()})
 WRITTEN = {"asbuilt.py --write --out ../as-built.md": "../as-built.md",
            **{f"packet.py --check {s}": f"memory/builds/{s}/prompts/{packet.PACKET_NAME}" for s in slugs}}
-reports = ["deviations.py --report tOne", "deviations.py --report tTwo"]
+reports = ["deviations.py --report tOne", "deviations.py --report tTwo", "deviations.py print_population"]
 view, table = ["asbuilt.py --check", "asbuilt.py --write --out ../as-built.md"], ["schedule.py"]
-opened = ["open.py --check", "open.py --summary", "open.py derive_opening"]
+opened = ["open.py --check", "open.py --summary", "open.py derive_opening", "open.py --families", "open.py --driver-builds",
+          "open.py --carriers", "open.py --carriers --check"]
 TABLE = {"carries.py": ["carries.py --report tOne", "carries.py --build tOne --exit", "carries.py --report tTwo",
                         "carries.py --build tTwo --exit", *reports, *view, *table, *opened],
          "deviations.py": [*reports, *view, *table, *opened], "asbuilt.py": [*view, *opened], "packet.py": opened,
@@ -821,8 +829,9 @@ TABLE = {"carries.py": ["carries.py --report tOne", "carries.py --build tOne --e
 check("the instruments", sorted(instruments), sorted(TABLE))
 rows = {name: packet.derive_graded_commands(path, slugs) for name, path in instruments.items()}
 for name, got in rows.items():
-    # The label is what the argument list runs; the driver over open.py is named by the function it prints.
-    ran = [" ".join([short(r[1][3]), "derive_opening"] if r[1][1] == "-c" else [short(r[1][1]), *r[1][2:]])
+    # The label is what the argument list runs; a driver over an instrument is named by the function it prints.
+    ran = [" ".join([short(r[1][3]), {"open.py": "derive_opening", "deviations.py": "print_population"}[short(r[1][3])]]
+                    if r[1][1] == "-c" else [short(r[1][1]), *r[1][2:]])
            for r in got if r[1][0] == sys.executable and {r[1][1], r[1][-1]} & set(packet.INSTRUMENTS)]
     want = ["packet.py --check tOne", "packet.py --check tTwo", *TABLE.get(name, [])]
     check(f"{name}'s commands", ran, want)
@@ -831,10 +840,11 @@ for name, got in rows.items():
 
 # What each command really executes, for one real build: a `sitecustomize.py` on PYTHONPATH adds an audit hook on `exec`,
 # so a load made inside a function, through a helper module or in a child process is seen as one at the top is. Every
-# instrument a command executes must hold that command in its row. `bare-ids.py` reads the whole tree past any limit, so
-# it runs over a short one. The view and one opened file are made stale first, and then each of `asbuilt.py` and
-# `open.py` is run again with a render that differs in its last line alone, below where the stale file differs, so its
-# `--check` prints the same bytes and only the whole render tells the two apart.
+# instrument a command executes must hold that command in its row. `bare-ids.py` reads the whole tree past any limit, and
+# the plain run of `deviations.py` reads every chain build's history, so both run over a short one. The view and one
+# opened file are made stale first, and then each of `asbuilt.py` and `open.py` is run again with a render that differs
+# in its last line alone, below where the stale file differs, so its `--check` prints the same bytes and only the whole
+# render tells the two apart. Then `open.py` is run with an `add_owed_rows` that differs only where it adds a row.
 RECORDER = f"""import os, sys
 if "graded" in sys._xoptions:       # the graded command itself, and through its environment each child
     os.environ["GRADED_LOADS"] = sys._xoptions["graded"]
@@ -848,13 +858,15 @@ if "GRADED_LOADS" in os.environ:
 """
 LATER = {"asbuilt.py": "\nfirst = render\n\n\ndef render(*args):\n    body, findings = first(*args)\n    return body + 'planted\\n', findings\n",
          "open.py": "\nfirst = render_readme\n\n\ndef render_readme(b, date):\n    return first(b, date) + 'planted\\n' * (b['slug'] == "
-                    f"{sys.argv[2]!r})\n"}
+                    f"{sys.argv[2]!r})\n",
+         "open.py derive_opening": "\nfirst = add_owed_rows\n\n\ndef add_owed_rows(text, chain, date):\n    out = first(text, chain, date)"
+                                   "\n    return out if out == text else out + 'planted\\n'\n"}
 real, main = {n: packet.derive_graded_commands(p, [sys.argv[2]]) for n, p in instruments.items()}, "\n\nif __name__ =="
 for stale, mark in ((packet.asbuilt.OUT, "# As built"), (f"memory/builds/{sys.argv[2]}/README.md", f"\n# {sys.argv[2]} ")):
     text = pathlib.Path(stale).read_bytes()
     at = text.index(b"\n", text.index(mark.encode()) + len(mark)) + 1
     pathlib.Path(stale).write_bytes(text[:at] + b"\nplanted\n" + text[at:])
-limit, clean = packet.COMPARE_SECONDS, packet.SCRATCH_ENV
+limit, clean, slow = packet.COMPARE_SECONDS, packet.SCRATCH_ENV, ("bare-ids.py", "bare-ids.py --opened", "deviations.py print_population")
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     pathlib.Path(tmp, "sitecustomize.py").write_text(RECORDER, encoding="utf-8")
     packet.SCRATCH_ENV = dict(clean, PYTHONPATH=tmp)
@@ -863,8 +875,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     for n in range(len(each)):
         pathlib.Path(tmp, str(n)).mkdir()
     outs = {}
-    for packet.COMPARE_SECONDS, some in ((limit, [c for c in each if not c.startswith("bare-ids.py")]),
-                                         (30, [c for c in each if c.startswith("bare-ids.py")])):
+    for packet.COMPARE_SECONDS, some in ((limit, [c for c in each if c not in slow]), (30, [c for c in each if c in slow])):
         outs.update(zip(some, packet.run_graded(os.getcwd(), [each[c] for c in some])))
     packet.COMPARE_SECONDS, missing = limit, {}
     for n, c in enumerate(each):
@@ -873,18 +884,49 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         for name in sorted(seen):
             if c not in [r[0] for r in real[name]]:
                 missing.setdefault(name, []).append(c)
-        if outs[c]["code"] is not None or not c.startswith("bare-ids.py"):
+        if outs[c]["code"] is not None or c not in slow:
             check(f"{c} as it runs, against itself", packet.check_outcomes([each[c]], [outs[c]], [outs[c]]), ("same", [], []))
     check("the commands that execute an instrument and are not in its row", missing, {})
-    for name, only in (("asbuilt.py", "asbuilt.py --write --out ../as-built.md"), ("open.py", "open.py derive_opening")):
-        own, spot = [r for c, r in each.items() if c.startswith(name)], pathlib.Path(instruments[name])
+    # The render command of `open.py` prints every byte `open.py` renders, in this order, and nothing else.
+    opening = packet.load_instrument("opening", instruments["open.py"])
+    date = opening.read_opening_date(opening.derive_chain())
+    chain, files, contract = opening.derive_opening(date)
+    owed = opening.read_file(opening.OWED_BACKLOG).split("\n")
+    cut = [ln for ln in owed if ln not in [kind[-1] for kind in opening.render_owed_rows(chain, date)]]
+    check("the rows cut from the owed backlog", len(owed) - len(cut), 2)
+    want = "\n".join([f"open: renders of the opening of {date}", *itertools.chain(*files.items()), "owed backlog, its last rows added",
+                      opening.add_owed_rows("\n".join(cut), chain, date), "contract rows", *contract, ""])
+    got = outs["open.py derive_opening"]["stdout"].decode("utf-8").replace("\r\n", "\n")
+    check("the first line where the text of open.py derive_opening is not what open.py renders", next(
+        (pair for pair in itertools.zip_longest(got.split("\n"), want.split("\n")) if pair[0] != pair[1]), None), None)
+    for name, only in (("asbuilt.py", "asbuilt.py --write --out ../as-built.md"), ("open.py", "open.py derive_opening"),
+                       ("open.py derive_opening", "open.py derive_opening")):
+        own, spot = [r for c, r in each.items() if c.startswith(name)], pathlib.Path(instruments[name.split()[0]])
         text = spot.read_text(encoding="utf-8")
         spot.write_text(text.replace(main, LATER[name] + main), encoding="utf-8", newline="\n")
         got = packet.check_outcomes(own, packet.run_graded(os.getcwd(), own), [outs[r[0]] for r in own])
         spot.write_text(text, encoding="utf-8", newline="\n")
-        check(f"two versions of {name} whose renders differ below a stale file's first line",
+        check(f"two versions of {name} that differ below a stale file's first line, or in the owed rows added",
               (got[0], [c for c, _what in got[1]], got[2]), ("different", [only], []))
 packet.SCRATCH_ENV = clean
+
+# The driver of the plain `deviations.py` run, over a stub: both policies, one read, each exit printed, the higher one kept.
+STUB = """reads = []
+def read_population(root):
+    reads.append(root)
+    return len(reads)
+def main(argv):
+    print("deviations: baseline", argv, read_population("."))
+    return %d if argv else 0
+"""
+driver = next((r[1] for r in rows["deviations.py"] if r[0] == "deviations.py print_population"), [sys.executable, "-c", ""])
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+    for code in (0, 1, 2):
+        stub = pathlib.Path(tmp, "stub.py")
+        stub.write_text(STUB % code, encoding="utf-8")
+        done = subprocess.run([*driver[:3], str(stub)], capture_output=True, text=True, encoding="utf-8")
+        check(f"the plain run whose refusing policy exits {code}", (done.returncode, done.stdout, done.stderr), (
+            code, f"deviations: baseline [] 1\nexit 0\ndeviations: baseline ['--policy', 'refuse'] 1\nexit {code}\n", ""))
 
 
 # Each rule of the compare, over equal pairs, then over pairs that differ.
@@ -919,7 +961,8 @@ check("a differing pair beside an unmeasured one", packet.check_outcomes([plain,
        [("c", "HEAD: the time limit was reached; pinned: the time limit was reached")]))
 check("no command at all", packet.check_outcomes([], [], [])[0], "unmeasured")
 for row in {r[0]: r for got in rows.values() for r in got}.values():
-    head = row[4].split(b"|")[0]        # what a real run prints first, on exit 2
+    head = row[4].removesuffix(rb"|\Z").replace(b"\\", b"")        # what a real run prints first, on exit 2
+    check(f"the opening of {row[0]}", bool(re.match(row[4], head)), True)
     for bad in [answer(2, head, packed=b"p"), *(answer(code, text, packed=b"p") for code in {1, *row[3]} for text in (
             b"open: refused: x", b"schedule: x", b"packet: refused: x"))]:
         check(f"two equal runs of {row[0]} that measured nothing, {bad}", packet.check_outcomes([row], [bad], [bad])[0], "unmeasured")
