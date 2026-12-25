@@ -47,7 +47,7 @@ import subprocess
 import tempfile
 import tomllib
 
-KIT_ROLES_VERSION = "1.39"
+KIT_ROLES_VERSION = "1.40"
 
 #: The closed `reads` vocabulary, one literal: each family and its field names. A key is
 #: `<family>:<field>`, its tag `field.<family>.<field>` (TOOL-dBoundRoles-14), either spelling legal in a
@@ -64,6 +64,9 @@ READ_FAMILIES = {"task": ("title", "goal", "in", "out", "todo", "reuse", "accept
                  # legal only optional since only an item naming upstream items has them (TOOL-dDeclaredLoop-29)
                  "upstream": ("rows",)}
 READ_KEYS = frozenset("%s:%s" % (f, n) for f, names in READ_FAMILIES.items() for n in names)
+#: The brief sub-heads no role is handed, each with its reason: `check_roles.py`'s R18 refuses a sub-head
+#: that is neither here nor a `brief` key above (TOOL-dTwinnedHeads-1).
+UNHANDED_BRIEF_HEADS = {"Reuse": "the reuse slot hands the same matter to every role given a unit, as `task:reuse`"}
 
 #: The reasoning-effort levels a role or a stage may take (TOOL-aOrientedCast-10). Read from Claude
 #: Code 2.1.292, whose agent loader and `Workflow` `agent()` options both take these five names; the
