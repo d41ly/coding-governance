@@ -1603,7 +1603,7 @@ run_ticket_take() { # -> 0 go on, TICKET_STATE set; 6 another landing holds the 
         # The holder is remote text, so it enters a command line only as a slug.
         hint="An attended landing's ticket has no release verb; it expires"
         # An expiry clears no place that cannot be read. PLACE_TRIES polls pass it, and they sleep 14 s in all.
-        if [ -z "$block" ]; then hint="Its object did not come from $remote; a wait of 30 s or more goes on without it"; text="$text,"
+        if [ -z "$block" ]; then hint="The object of place ${lost// / and } did not come from $remote; a wait of 30 s or more goes on without it"; text="$text,"
         elif [ "$spot" != 0 ]; then hint="A place has no release verb; it expires"; text="$text,"
         elif [[ $who =~ ^build:[A-Za-z][A-Za-z0-9-]*$ ]]; then hint="If that landing was abandoned, drop its ticket first: push-main.sh --release --slug ${who#build:}"; fi
         [ -z "$TICKET_UNREAD" ] || hint="$hint. The last read failed: $TICKET_WHY"
