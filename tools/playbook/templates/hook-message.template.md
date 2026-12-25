@@ -347,6 +347,12 @@
 <!-- slot: row -->
 <!-- slot: floor -->
 
+## hooks.scratch-guard.frame-caller
+
+<!-- units: message.hooks.scratch-guard.frame-caller -->
+<!-- slot: caller -->
+<!-- slot: command -->
+
 ## hooks.scratch-guard.role-gate.no-root
 
 <!-- units: message.hooks.scratch-guard.role-gate.no-root -->
@@ -651,6 +657,15 @@
 <!-- slot: path -->
 <!-- slot: prompt -->
 <!-- slot: file -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.pointer-line
+
+<!-- units: message.hooks.spawn-guard.role-handoff.pointer-line -->
+<!-- slot: count -->
+<!-- slot: read -->
+<!-- slot: want -->
 <!-- slot: route -->
 <!-- slot: author -->
 

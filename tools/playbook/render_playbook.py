@@ -4751,4 +4751,4 @@ def run_charter_scope(engine_dir: Path, gov_root: Path, target: Path, charter_pa
 if __name__ == '__main__':
     raise SystemExit(main(sys.argv[1:]))
 
-KIT_PLAYBOOK_RENDER_VERSION = "1.71"  # gov:kit playbook-render@1.71
+KIT_PLAYBOOK_RENDER_VERSION = "1.72"  # gov:kit playbook-render@1.72

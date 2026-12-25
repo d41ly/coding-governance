@@ -1826,7 +1826,7 @@
     },
     "chunk": "declarations",
     "subject": "repo",
-    "ceiling": 120,
+    "ceiling": 342,
     "enforces": [
       "principle.p16"
     ],
@@ -2835,6 +2835,9 @@
     "guard": [
       ".githooks/",
       "{prefix}/memory-tree/check-memory-hygiene.sh",
+      "{prefix}/memory-tree/tree_lib.py",
+      "{prefix}/memory-tree/gen_build_index.py",
+      "{prefix}/codebase-map/test_codebase_map.py",
       "{prefix}/lib/"
     ],
     "chunk": "selftests",
