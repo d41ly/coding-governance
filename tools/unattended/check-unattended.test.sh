@@ -7028,7 +7028,7 @@ same "a path two parallel lines add is dated by the older of the two adds" \
 # ---- to its second as revisions. The signature is real, by a key made here; the configuration is one file in
 # ---- this fixture, named by GIT_CONFIG_GLOBAL, so no key or setting of the user's is read or written.
 ssh-keygen -q -t ed25519 -N '' -C t@t.test -f .git/lg-sign </dev/null
-printf 't@t.test %s\n' "$(cat .git/lg-sign.pub)" > .git/lg-sign.signers
+printf 't@t.test %s\n' "$(<.git/lg-sign.pub)" > .git/lg-sign.signers
 printf '[gpg]\n\tformat = ssh\n[gpg "ssh"]\n\tallowedSignersFile = .git/lg-sign.signers\n[user]\n\tsigningKey = .git/lg-sign\n[commit]\n\tgpgSign = true\n[log]\n\tshowSignature = true\n' > .git/lg-sign.conf
 mkdir -p memory/builds/tSigned; write_lg_filler tSigned; git add -A >/dev/null
 GIT_CONFIG_GLOBAL=.git/lg-sign.conf write_lg_commit "a signed add" 2026-05-01
