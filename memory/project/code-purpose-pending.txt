@@ -3582,7 +3582,10 @@ tools/push-main.sh::write_dir_lock_pid	none	1	a052fc6b1c3de8f630a8aa83d1662f22bf
 tools/push-main.sh::write_dir_lock_wait	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.sh::write_feed	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.sh::write_feed_lines	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/push-main.sh::write_hold_commit	none	1	2f2e70435daf23edeed29b3cbf6d7b120c1f2fc4	seeded
 tools/push-main.sh::write_lander_marker	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/push-main.sh::write_landing_place	none	1	2f2e70435daf23edeed29b3cbf6d7b120c1f2fc4	seeded
+tools/push-main.sh::write_landing_ticket	none	1	2f2e70435daf23edeed29b3cbf6d7b120c1f2fc4	seeded
 tools/push-main.test.sh::bad	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::build_feat	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::build_main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
