@@ -1,6 +1,6 @@
 # TOOL-dTimedGlance-1 — every ps read of the bar runner goes through one bounded read, and an unanswered one is reported as unknown
 
-**Status:** CLOSED · rev-3 · 2026-12-25 · node d · Tier-2 · base 3ee13693 · streams tooling · order 1 · closes TOOL-dLinkedLibrary-133
+**Status:** INPROGRESS · rev-4 · 2026-12-25 · node d · Tier-2 · base 3ee13693 · streams tooling · order 1 · closes TOOL-dLinkedLibrary-133
 
 <!-- gen:spec-records -->
 
@@ -19,7 +19,10 @@
 | [2026-12-24-prompt-TOOL-dTimedGlance-1-fold.md](../prompts/2026-12-24-prompt-TOOL-dTimedGlance-1-fold.md) | research | — |
 | [2026-12-25-prompt-TOOL-dTimedGlance-1-1-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-dTimedGlance-1-1-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-dTimedGlance-1-2-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-dTimedGlance-1-2-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-dTimedGlance-1-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-dTimedGlance-1-3-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-dTimedGlance-1-4-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-dTimedGlance-1-4-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-dTimedGlance-1-fold.md](../prompts/2026-12-25-prompt-TOOL-dTimedGlance-1-fold.md) | research | — |
+| [2026-12-25-prompt-TOOL-dTimedGlance-1-restore.md](../prompts/2026-12-25-prompt-TOOL-dTimedGlance-1-restore.md) | research | — |
 | [2026-12-24-review-TOOL-dTimedGlance-1-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-dTimedGlance-1-diff-review-round1.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
@@ -48,9 +51,11 @@ as unknown, never as an empty one, because an empty table says nothing is runnin
 - **S5** — `check_residue_gone` reads through `read_process_rows` too. An unread table leaves `RESIDUE` non-empty, with
   words that say the process table did not answer. The five callers' lines that say an attempt "left processes
   running" say it "is not verified clear of processes", which is true of both cases. Observed by AC1, AC3 and AC9.
-- **S6** — The start-up lookup is main's. TOOL-aLeashedReaper-1 reads the runner's winpid from `/proc` by a builtin,
-  so no `ps -W` is left to bound. The function `resolve_procmon_scope`, its process-monitor line and its two cases,
-  which this unit built, are gone. Observed by AC8, which finds no second `ps`.
+- **S6** — The function `resolve_procmon_scope` holds main's start-up lookup whole: the builtin read of the runner's
+  winpid from `/proc/$$/winpid`, by TOOL-aLeashedReaper-1, then the scope question to `scope.py`. It sets `PROCMON_OK`
+  and `PROCMON_WHY`, with main's three texts. It starts no `ps`, so it bounds nothing and has no unanswered read to
+  report, and the two cases this unit once built for it stay gone. Observed by AC8, which finds no second `ps`, and
+  AC10.
 - **S7** — One pass that reads for many legs pays for one breach. The wall's kill pass, the teardown reap and
   one `check_residue_gone` call each remember a breach until they end. Observed by AC4.
 - **S8** — The evidence suite gains one block of arms, whose text §4 holds, and its `ps-sleep` stub also hangs
@@ -99,7 +104,8 @@ Each row is `tools/run-gates/run-gates.sh` at blob `20bc7330e6`, by line.
 
 TOOL-aLeashedReaper-1 reached main before this unit. It took `ps` out of the walk, the group scan, the residue check
 and the start-up lookup, and listed `/proc` in its place. A host whose `/proc` names no process group kept an
-unbounded `ps`. The rest of this section is the runner after main's merge, at `c4df6069`.
+unbounded `ps`. The rest of this section is the runner after main's merge, at `c4df6069`, but for the
+start-up lookup, which rev-4 puts back under its function's name.
 
 ### The one read
 
@@ -265,9 +271,61 @@ check_residue_gone() {
 }
 ```
 
-**The start-up lookup is gone from this unit.** The block that starts `if [ -f "$PROCMON_REAP" ]` reads the winpid
-with `read -r _pm_win < "/proc/$$/winpid"`. That starts no process, so there is nothing to bound and no unanswered
-read to report. The helper `resolve_procmon_scope` that held a bounded `ps -W` was removed at the merge.
+**The start-up lookup is main's, under a name.** At `0747fceb97` it stands inline in the block that tests
+`PROCMON_REAP` and `PROCMON_SCOPE`. The merge `09e0c227` had dropped the definition `resolve_procmon_scope`, which its
+first parent carried, and the lander refuses a branch that loses one. The function stands after `run_outstanding_reap`,
+above the run log's heading:
+
+```bash
+# resolve_procmon_scope — PROCMON_OK and PROCMON_WHY for an installed monitor: does its declared scope admit
+# this runner, by the runner's winpid, read from `/proc` by a builtin. A host without that file has no winpid.
+resolve_procmon_scope() {
+  local win=""
+  { read -r win < "/proc/$$/winpid"; } 2>/dev/null
+  if [ -z "$win" ]; then
+    PROCMON_WHY="installed, but this runner has no resolvable winpid; tree kills fall back"
+  elif PROCMON_ROOT="$ROOT" "$PYBIN" -B "$PROCMON_SCOPE" --explain "$win" 2>/dev/null \
+       | grep -q "IN SCOPE"; then
+    PROCMON_OK=1
+    PROCMON_WHY="delegating tree kills to process-monitor"
+  else
+    PROCMON_WHY="installed, but its declared roots do not admit this runner; tree kills fall back"
+  fi
+}
+```
+
+The block keeps its test and its place after `run_own_residue`, and its body is the call:
+
+```bash
+if [ -f "$PROCMON_REAP" ] && [ -f "$PROCMON_SCOPE" ]; then
+  resolve_procmon_scope
+fi
+```
+
+The read starts no process, so there is nothing to bound and no unanswered read to report. `win` is a `local`, set
+empty before the read, since `set -u` is on and an absent file leaves it as it was. The `echo` of `PROCMON_WHY` after
+the block does not move, so what the runner does and prints is unchanged.
+
+**The lookup probe** runs that block, with its function where the runner has one, over three inputs. It is saved to
+scratch and run as `bash <probe> <old runner> <new runner>`, the old one from
+`git show 0747fceb97:tools/run-gates/run-gates.sh`:
+
+```bash
+d=$(mktemp -d); : > "$d/reap.py"
+for r in "$1" "$2"; do
+  awk '/^resolve_procmon_scope\(\) \{/,/^}/; /^if \[ -f "\$PROCMON_REAP" \]/,/^fi/' "$r" > "$d/fns"
+  for c in in out absent; do
+    say="IN SCOPE"; [ "$c" = out ] && say=no
+    printf 'print("%s")\n' "$say" > "$d/scope.py"
+    cp "$d/fns" "$d/run"; [ "$c" = absent ] && sed -i 's#/proc/$$/winpid#/proc/none/winpid#' "$d/run"
+    ROOT=$d PYBIN=${PYBIN:-python} PROCMON_REAP=$d/reap.py PROCMON_SCOPE=$d/scope.py PROCMON_OK=0 PROCMON_WHY=unset \
+      bash -c '. "$1"; echo "$2 $PROCMON_OK $PROCMON_WHY"' _ "$d/run" "$c"
+  done > "$d/got.$((n += 1))"
+done
+cat "$d/got.1"; cmp "$d/got.1" "$d/got.2" && echo same; rm -rf "$d"
+```
+
+It needs a host whose `/proc` has a `winpid` file, which is MSYS. On any other host all three inputs read as absent.
 
 `measure_foreign` loses its `bound`, `pid` and `rc` and the block that used them. In their place, before the
 unchanged awk:
@@ -478,6 +536,7 @@ included, are in `memory/builds/dTimedGlance/build/2026-12-24-build-TOOL-dTimedG
 |---|---|---|
 | `read_ps_table` | function, the runner | `sh.function` (`--suggest`: OK) |
 | `read_process_rows` | function, the runner, minted at the merge of main | `sh.function` (`--suggest`: OK) |
+| `resolve_procmon_scope` | function, the runner, back at rev-4 | `sh.function` (`--suggest`: OK) |
 | `PS_BREACHED` | shell variable, the runner, never an environment knob | none grades it |
 | `run_tg_case` | function, the evidence suite | `sh.function` (`--suggest`: OK) |
 | `check_alive` | function, the evidence suite, inside `run_tg_case` | `sh.function` |
@@ -500,8 +559,8 @@ included, are in `memory/builds/dTimedGlance/build/2026-12-24-build-TOOL-dTimedG
 
 ### Rollout
 
-One commit and no switch. The generated code-purpose list reads HEAD, so its render follows in a commit of its
-own.
+One commit and no switch, and one more for the start-up function of rev-4. The generated code-purpose list reads
+HEAD, so its render follows in a commit of its own.
 
 ### Alternatives rejected
 
@@ -525,7 +584,8 @@ own.
 - error / empty / loading states — a breach, a failure and an uncreatable file each read as unknown, in words.
   An empty answer now means only that the table was read and named nobody.
 - observability — two new stderr lines and two new notes inside `RESIDUE`, each with "did not answer". The
-  process-monitor line of rev-2 is gone with the start-up `ps`.
+  process-monitor line of rev-2 that said `ps` did not answer is gone with the start-up `ps`. The line still prints
+  one of main's three texts where the monitor is found.
 - risks — a `ps` slower than 10 s (PINNED, the bound) now reads as unknown where it was waited for, so on a host
   whose `/proc` names no group a reap can leave descendants it would have found. It says so. On node d the real
   `ps -ef` ended with exit 139 in 2 of the 176 reads of 22 probe runs (PINNED, 2026-12-24). An edit to the runner
@@ -538,7 +598,8 @@ own.
 
 "The changed runner" is this tree's and "the base's" is the file at `3ee13693`. "The table probe" is §4's driver
 over §4's block, both saved to scratch. No criterion runs a suite. The merge of main took the `start` cases out of
-the block, so what AC1 and AC2 observed of the start-up lookup is no longer observed: that lookup runs no `ps`.
+the block, so AC1 and AC2 observe nothing of the start-up lookup, which runs no `ps`. AC10 observes it, by §4's
+lookup probe.
 
 - **AC1** — When the table probe runs over the changed runner, each of the eight lines whose stub is `sleep`
   prints `ok`: the read was given up, the caller's answer or words say unknown, and no stub `ps` is left alive.
@@ -574,6 +635,13 @@ the block, so what AC1 and AC2 observed of the start-up lookup is no longer obse
   `grep '^FLOOR_ASSERTIONS=' tools/run-gates/run-gates.evidence.test.sh` prints 447.
   Red when: a text or the floor is left as the base has it: 5, 0 and 418.
   - figure: PINNED at `c4df6069` for the floor and at `3ee13693` for the base's three.
+- **AC10** — When `python tools/lexicon/lexicon.py --merge-losses 0561beeb0b..HEAD` runs with the runner's edit
+  committed, it exits 0 and its summary line reads `losses=0`. When the lookup probe runs over the runner of
+  `0747fceb97` and the changed one, it prints a line for each of `in`, `out` and `absent`, reading `1`, `0` and `0`
+  with main's three texts, and then `same`.
+  Red when: the range ends at `0747fceb97`, where the command exits 1 and names `resolve_procmon_scope`; or the
+  function's `PROCMON_OK=1` or the block's call is taken out, where the probe prints `differ` and no `same`.
+  - cost: about 45 s for the merge-loss check (PINNED, 2026-12-25).
 
 ## 7. Gates
 
@@ -583,7 +651,7 @@ New arm: tools/run-gates/run-gates.evidence.test.sh · covers AC1 AC2 AC3 AC4 ·
 
 What the block does not check: a `ps` that `kill -9` cannot end; a snapshot file that cannot be made, which
 takes the same branch as a failed read; the listing from `/proc`, which its slice hides and the arm of
-TOOL-aLeashedReaper-1's AC1 holds; and the five callers' lines, which AC9 reads by text. AC5 to AC9 are observed by
+TOOL-aLeashedReaper-1's AC1 holds; and the five callers' lines, which AC9 reads by text. AC5 to AC10 are observed by
 hand, and the moved slices run in their own suites. Those suites are slow, so their runs are owed until the owner's
 typed opt-in. The block adds about 12 s (PINNED, 2026-12-25) to the evidence suite, inside its budget row's
 margin.
@@ -606,6 +674,11 @@ none
   the residue check read through `read_process_rows`, and the start-up helper is gone with its two cases. The code
   and the block read as the runner and the evidence suite hold them at `c4df6069`, TOOL-dTimedGlance-3's wording and
   arms included. Asked for by `2026-12-25-prompt-TOOL-dTimedGlance-1-fold`.
+- rev-4 · 2026-12-25 · reopened, INPROGRESS · §2 S6 · §4 What the code did before this unit, The callers, Inventory
+  and Rollout · §5 observability · §6 opening and AC10 · §7 · §10 · `resolve_procmon_scope` is back, and holds main's
+  start-up lookup with no change in what it does or prints, because the merge-loss check refuses its loss at the
+  landing. Its code and AC10's probe were prototyped on node d. Asked for by
+  `2026-12-25-prompt-TOOL-dTimedGlance-1-restore`.
 
 ## 10. Reuse audit
 
@@ -613,7 +686,9 @@ The seam is `measure_foreign` in `tools/run-gates/run-gates.sh`, whose bounded r
 `read_ps_table` and which becomes its first caller. For the shared read itself no existing seam fits: `git grep`
 for `read -t` and `read -rt` over `tools/`, `skills/` and `.githooks/` finds that block and the scratch guard's
 test inputs, and no other shell function bounds a `ps`. At main's merge `read_process_rows` joins that read to
-`print_process_rows`, the listing TOOL-aLeashedReaper-1 built. The arms extend the evidence suite's `ps-sleep` stub
+`print_process_rows`, the listing TOOL-aLeashedReaper-1 built. At rev-4 `resolve_procmon_scope` adds no logic: it is
+main's inline block, at the place and under the name the function had at `74f1df2dda`.
+The arms extend the evidence suite's `ps-sleep` stub
 and its `check_ps_gone`, and add `ps-steady` and `ps-lastfail`. No reuse scout record names this unit.
 
 `gotchas.py --for-paths` over the four code files selects `fixture-passes-by-finding-nothing`, which the
