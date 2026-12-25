@@ -99,8 +99,8 @@ re-run it once, and hold on a second.
 **A PASS is exactly one of:** a spec authored · a spec reviewed · a review's fixes folded in · a unit built · the
 closing diff review. Nothing else is a pass.
 
-**A unit takes two commits**, fix passes aside: its pass commit, the unit id in the subject
-(`passes-committed`), and one RECORDS commit between passes, `Pass: none`,
+**A unit takes two commits**, fix passes and a unit with nothing left to build (M2) aside: its pass commit,
+the unit id in the subject (`passes-committed`), and one RECORDS commit between passes, `Pass: none`,
 holding the last unit's fold and CLOSED status and the next one's specs, dispatch and briefs. Before the
 pass commit the builder checks its change against the classes its spec names, its work order's
 `### bug-classes` block, and fixes what it finds in that commit.

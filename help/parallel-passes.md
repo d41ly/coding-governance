@@ -114,8 +114,11 @@ unit is not forgotten, because a run cannot close while a planned unit has no sp
 Not every unit is built by a pass. Code that lands while a build runs can satisfy a later unit's spec, and
 such a unit needs no dispatch, builder, worktree or merge. So before the run rewrites a spec or dispatches a
 unit, one read-only agent compares every unit that is still open with one commit. It makes each criterion's
-observation there, and the main loop makes those that need a gate. The result is one research record, which
-gives each unit one of three sorts:
+observation there, and the main loop makes those that need a gate. The result is one research record.
+
+One comparison takes the whole remaining set. A later one reads again only the units that were corrected, or
+whose named paths moved, since the last compared commit. With none of either, the earlier record stands. The
+record gives each unit one of three sorts:
 
 | Sort | What the run does |
 |---|---|
@@ -123,13 +126,26 @@ gives each unit one of three sorts:
 | small edit | corrects the spec, with a rev bump, and compares that unit again |
 | real build | dispatches the unit as usual. A unit that fits neither other sort is one too |
 
-The closing commit holds the unit's acceptance ledger, whose first lines name who observed and at which
-commit. It also holds a deviation record for each name that changed, the spec's CLOSED status and the
-rendered indexes. Every path in it is in the record surface: the build's folder, the shared records and the
-generated indexes. A product path in it makes the unit a built one, and the brief check at the bar then
+The closing commit carries no `Pass:` trailer. It holds the unit's acceptance ledger, whose first lines name
+who observed and at which commit, a deviation record for each name that changed, the spec's CLOSED status and
+the rendered indexes. Every path in it is in the record surface: the build's folder, the shared records and
+the generated indexes. A product path in it makes the unit a built one, and the brief check at the bar then
 fails, because the unit has no brief.
 
-The subject names that unit and no other, and the message carries no `Pass:` trailer. Neither form of it works:
+Where the closing commit holds a deviation record, the same commit folds it: the spec's header moves one rev,
+and its revision log gains a line that names the record. The record's `Hand-off` says who does that:
+
+| `Hand-off` | What it says | Who folds it |
+|---|---|---|
+| `spec-to-code` | the spec still holds the old name | the spec writer, because the fold verb declines the record |
+| `spec-revised`, with `Risk` editorial or additive | the spec's text already moved | `build_records.py fold` |
+
+In a build opened on or after `DEVIATION_BUILDS_CUTOFF`, an unfolded `spec-to-code` record passes at the
+commit and fails the `routed commits name a specced unit` leg at the closing bar and the push. No check names
+an unfolded `spec-revised` one.
+[Deviation records at the close](deviation-close.md#a-record-the-fold-never-reached) shows the line it prints.
+
+The subject names that unit and no other. Neither form of the trailer works:
 
 | Trailer | What happens |
 |---|---|

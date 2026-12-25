@@ -1522,7 +1522,9 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   neither CLOSED nor WONTDO against one sha. It makes each criterion's observation there, or probes the
   landed function that took its place, and tests the `Red when:`. The main loop makes the observations
   that need a gate or a leg's command, at the same sha. The return is one research record, committed
-  with `Pass: none`. Each unit gets one sort, and a unit that fits neither of the first two is a real
+  with `Pass: none`. One comparison takes the whole remaining set. A later one reads again only the units
+  that were corrected, or whose named paths moved, since the last compared sha; with none of either, the
+  earlier record stands. Each unit gets one sort, and a unit that fits neither of the first two is a real
   build:
   - **nothing left** — every criterion is observed and every scope item is there, at most under another
     name. Close it, as the next bullet says.
@@ -1534,10 +1536,17 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   where every unit its spec consumes from is CLOSED, the unit has no open dispatch, and no path its spec
   names has moved since that sha; where one has, compare the unit again. The commit holds the acceptance
   ledger, whose head names the observer and the sha, one deviation record per changed name, the spec's
-  CLOSED header and the rendered indexes. It holds no path outside the record surface: the build's
-  folder, the shared records and the generated indexes. Its subject names that unit and no other, and it
-  carries NO `Pass:` trailer: `Pass: <unit-id>` is refused without an open dispatch, and `Pass: none`
-  makes `next:` offer the closed unit again. No check reads the observer, the sha or the producers.
+  CLOSED header and the rendered indexes. Where it holds a deviation record, the same commit FOLDS it: the
+  spec's header moves one rev, and its revision log gains a line naming the record. A record whose
+  `Hand-off:` is `spec-to-code`, the spec still holding the old name, is folded by the spec writer. One that
+  reads `spec-revised`, the spec's text already moved and the `Risk` editorial or additive, is folded by
+  `build_records.py fold`, which declines every other. An unfolded `spec-to-code` record reds the
+  `routed commits name a specced unit` leg at the closing bar and the push, in a build opened on or after
+  `DEVIATION_BUILDS_CUTOFF`, and no check names an unfolded `spec-revised` one. The commit holds no path
+  outside the record surface: the build's folder, the shared records and the generated indexes. Its
+  subject names that unit and no other, and it carries NO `Pass:` trailer: `Pass: <unit-id>` is refused
+  without an open dispatch, and `Pass: none` makes `next:` offer the closed unit again. No check reads
+  the observer, the sha or the producers.
 - **Before dispatching a pass, DECLARE its write set** (M6): `--dispatch <slug> --pass <unit-id>
   --writes <path> <path>`. `--writes` takes every path up to the next flag: a whitespace-joined
   value splits into its paths, and the flag may repeat. It refuses two passes claiming one file other than a generated output
@@ -1680,12 +1689,13 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   its changes before the next `--plan` and `--dispatch`, which read tracked files. Commit it before the next
   pass starts and before the next `pass-tree.sh --merge`, while no pass is being built in the run's own
   tree. Cut a direct spawn's framed prompt after this commit, never before it: the commit re-renders the
-  spec's record table, and the spawn guard then refuses the older frame. Four cases stand beside it:
+  spec's record table, and the spawn guard then refuses the older frame. Five cases stand beside it:
   - a pass in a worktree of its own also gets the merge commit `pass-tree.sh --merge` makes;
   - where a spec audit is declared, the build harness commits the specs itself, because the audit reads
     them at `HEAD`;
   - two units started together share one records commit, and each is folded and closed in the next one;
-  - the last unit's fold and status ride the build's closing records commit, which lands before `--close`.
+  - the last unit's fold and status ride the build's closing records commit, which lands before `--close`;
+  - a unit with nothing left to build takes one records commit with no `Pass:` trailer, and no pass commit.
 - **The builder checks the bug classes its spec names before its pass commit**, from its work order's `### bug-classes`
   block, and fixes a class already violated in that commit.
 - **Check yourself** with `--status <slug>`, the units with `--audit <slug>` and what is left with
