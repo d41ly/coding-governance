@@ -60,7 +60,12 @@ GIT_PIN_GRAFTADV=advice.graftFileDeprecated=false
 # The lesson the measurement actually supports: fill tables ONCE in the main shell before the
 # loops, which is what `is_published` now does, rather than caching a wrapper that is mostly
 # called from subshells.
-GIT() { git -c "$GIT_PIN_REPLACE" -c "$GIT_PIN_GRAFTADV" "$@"; }
+#
+# `log.showSignature` IS PINNED OFF HERE (TOOL-aBusyIdler-4): set, it prints the signature text of a
+# signed commit into the stdout this wrapper's callers parse, and a log fed that text on `--stdin` dies on
+# it. No reader of this kit wants the text. It is spelled on this line and not named beside the two
+# above, because the bounded remote observation reads no log and so has no use for it.
+GIT() { git -c "$GIT_PIN_REPLACE" -c "$GIT_PIN_GRAFTADV" -c log.showSignature=false "$@"; }
 
 # >>> health_log_sh — canonical copy: health-log.sh in gov's lib dir (byte-identical; gated)
 # I3, THE HEALTH LOG (TOOL-aGraftedHelix-8), folded into the journal grammar (TOOL-dWellOiledMachine-34
@@ -2530,9 +2535,11 @@ read_landing_commit() { # run-state file · [hand-off codes] -> the commit that 
 # entered inside a merge commit, removed, then added again: the oldest touch is that merge, which is no
 # add, and it reads nothing, which a caller takes for NEW. With no add at all, `--stdin` is empty and
 # git starts at HEAD.
-# THE DIFFERENCE THAT IS LEFT is a merge that joins a line of history lacking the path. Where that line
-# holds a similar file, a walk from HEAD follows it too and can print its date, earlier or later; this
-# walk never enters a line that no add of the path descends from.
+# IT IS NOT THE WALK FROM HEAD, and the two CAN DIFFER wherever the path has more than one add, or where
+# a merge joins a line of history that lacks the path. This walk's date can then be earlier or later than
+# HEAD's, and no caller is promised either. Three shapes were seen to differ: a merge joining a line that
+# lacks the path and holds a similar file, which this walk never enters; a merge of two lines that both
+# add the path; and a path removed and added again with commit dates out of order.
 #
 # NOTHING PRINTED is "this path has no committed history", which a caller reads as NEW - the one
 # thing a record with no first commit certainly is.

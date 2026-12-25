@@ -117,7 +117,7 @@
 # The no-argument invocation keeps BASE's codes, its own exit 2 included, and adds the 6.
 set -u
 # The lander's version, read by its descriptor's `version_from` (TOOL-dWellOiledMachine-10 S14).
-PUSH_MAIN_VERSION=1.5   # gov:kit push-main@1.5 — the deployer's read
+PUSH_MAIN_VERSION=1.6   # gov:kit push-main@1.6 — the deployer's read
 
 # ---- ARGUMENTS, parsed before the first git call ------------------------------------------------
 # BASE accepted no arguments and IGNORED any it was given, so a mistyped `--land` ran the attended
@@ -2432,7 +2432,8 @@ check_landing_verdict() {  # sha -> 0 lands; 1 refused, the state or the refusal
     return 1
   fi
   if [ "$v" = peer-node ]; then
-    if git push --porcelain "$remote" "$sha:refs/gov/candidate/$sha" >/dev/null 2>&1; then
+    if git push --porcelain "--force-with-lease=refs/gov/candidate/$sha:" "$remote" "$sha:refs/gov/candidate/$sha" >/dev/null 2>&1; then
+      write_feed_success "refs/gov/candidate/$sha" "$sha"
       echo "push-main: published refs/gov/candidate/$sha on $remote, for a peer node's verify-peer" >&2
     else
       echo "push-main: refs/gov/candidate/$sha could not be published on $remote" >&2

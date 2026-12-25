@@ -45,7 +45,7 @@ writes: spec
 
 ### Method slices
 
-#### doc.build-method#m2-the-spec-set-decompose-detect-classify-act — memory/guides/BUILD-METHOD.md:32-73
+#### doc.build-method#m2-the-spec-set-decompose-detect-classify-act — memory/guides/BUILD-METHOD.md:32-76
 
 **Decompose first**, before anything is classified: **one mechanism per spec**, a spec audit's minors batch (M4) excepted. A separate document, gate, adopter
 or generated artifact is a separate unit with its own id and spec. Two mechanisms in one spec make a "unit built"
@@ -76,6 +76,9 @@ diverge, change the spec first (rev bump + §9 line), then code. **AMEND → RET
 recorded amendment. An id in the units region at the pinned BASE may never LEAVE it, so retiring is a status
 flip.
 
+**Before a spec is rewritten or a unit dispatched, compare the remaining specs with one commit**; a unit with nothing left
+to build closes in an untrailed records commit, which is no pass. The rule is the unattended verbs guide's, "While it runs".
+
 **Hard floor.** Never build a MISSING or THIN unit, nor spec it afterwards. When ACCEPTANCE or GATES cannot be *derived* from the goal, the code or the prior records, the
 disposition is the unattended protocol's §13 exit 5 — read it there. This file does not restate it and must not
 contradict it.
@@ -87,7 +90,7 @@ spelled twice is spelled identically) · **ordering** (no sub-spec depends on a 
 document: fix that one, bump its rev, name what disagreed in its §9 line. Never build the intersection and never let
 code arbitrate between two specs; a disagreement that is a choice rather than an error is a fork (M3).
 
-#### doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority — memory/guides/BUILD-METHOD.md:74-114
+#### doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority — memory/guides/BUILD-METHOD.md:77-117
 
 Sweep §8 of every authored spec before its unit's code, forks M2 just created included; `forks-resolved` is
 that sweep, discharged here or not at all. Resolved mid-build is a rewrite;
@@ -128,7 +131,7 @@ AGAINST the better measurement for that reason, so a testing rule without this e
 
 **Mark it in place**, in the shape `memory/TEMPLATE-SPEC.md` §8 states with what its readers grade.
 
-#### doc.build-method#m5-recall-and-reuse — memory/guides/BUILD-METHOD.md:153-181
+#### doc.build-method#m5-recall-and-reuse — memory/guides/BUILD-METHOD.md:156-184
 
 The obligation is `reuse-first`, written as `memory/TEMPLATE-SPEC.md` §10 and machine-checked there. Satisfy it once for the SET, not per
 spec: the reuse half is the gov-reuse-scout's record, the why half a recall query:

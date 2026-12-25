@@ -107,9 +107,9 @@ def derive_part_claims(parts, loop):
     import coverage_join  # the memory-tree kit's factory, put on the path by read_stage_parts
     tags = [s["tag"] for s in loop["step"]]
     steps = {w["name"]: w["step"] for w in loop["workflow"]}
-    hooks = {}
+    hooks, troot = {}, parts["prefix"].rstrip("/")
     for row in parts["hook_rows"]:
-        hooks[str(row.get("key")).replace("{prefix}/", parts["prefix"])] = row.get("stage")
+        hooks[coverage_join.resolve_prefix_token(row.get("key"), troot)] = row.get("stage")
     values = {"dossier": parts["dossier"], "leg": parts["leg"], "hook": hooks,
               "role": {s: w for s, w in parts["role"].items() if w is not None}}
     inventories = {"dossier": list(parts["dossier"]), "leg": list(parts["leg"]), "workflow": parts["workflow"],
@@ -152,13 +152,14 @@ def derive_stage_witnesses(data, where):
 
 def write_stage_plant(case, parts):
     """`parts`, as read, with the break `case` names made in them, in place."""
+    import coverage_join  # the memory-tree kit's factory, put on the path by read_stage_parts
     data = parts["definition"][0]
     if case == "unclaimed-leg":
         parts["leg"][next(iter(parts["leg"]))] = None
     elif case == "unclaimed-hook":
-        first = next(k for k in parts["hook"] if " " in k)
+        first, troot = next(k for k in parts["hook"] if " " in k), parts["prefix"].rstrip("/")
         parts["hook_rows"] = [r for r in parts["hook_rows"]
-                              if str(r.get("key")).replace("{prefix}/", parts["prefix"]) != first]
+                              if coverage_join.resolve_prefix_token(r.get("key"), troot) != first]
     elif case == "stale-hook":
         parts["hook_rows"] = parts["hook_rows"] + [{"key": "PreToolUse {prefix}/hooks/no-such-hook.js",
                                                     "stage": ["step.build"]}]

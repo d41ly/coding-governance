@@ -71,7 +71,7 @@ commit and rides it. A unit takes two commits, apart from its fix passes:
 The subject of the second is `records(<unit>): folded and closed; <next unit> dispatched`. Stage its changes
 before the next `--plan` and `--dispatch`, which read tracked files, and commit it before the next pass starts.
 
-Four cases stand beside the two commits:
+Five cases stand beside the two commits:
 
 - A pass in a worktree of its own also gets the merge commit `pass-tree.sh --merge` makes.
 - Where a spec audit is declared, the build harness commits the specs itself, because the audit reads them
@@ -79,6 +79,9 @@ Four cases stand beside the two commits:
 - Two units started together share one records commit. Each is folded and closed in the next one.
 - The build's last unit has no next dispatch. Its fold and status ride the build's closing records commit,
   which lands before `--close` runs.
+- A unit with nothing left to build takes one records commit with no `Pass:` trailer, and no pass commit. That
+  commit also folds each deviation record it holds. See
+  [A unit with nothing left to build](parallel-passes.md#a-unit-with-nothing-left-to-build).
 
 The main loop first runs the fold verb (below) over every listed record, at the repository root,
 with no agent:

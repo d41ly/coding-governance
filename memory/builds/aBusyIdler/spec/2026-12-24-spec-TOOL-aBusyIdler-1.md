@@ -1,6 +1,6 @@
 # TOOL-aBusyIdler-1 — the remaining specs are compared with one commit, and a satisfied unit closes in a records commit
 
-**Status:** OPEN · rev-2 · 2026-12-24 · node a · Tier-2 · base c98353bda3 · streams tooling · order 1
+**Status:** CLOSED · rev-5 · 2026-12-25 · node a · Tier-2 · base c98353bda3 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -9,11 +9,39 @@
 | [2026-12-23-build-TOOL-aBusyIdler-1-research-triage.md](../build/2026-12-23-build-TOOL-aBusyIdler-1-research-triage.md) | research | — |
 | [2026-12-23-build-TOOL-aBusyIdler-1-verb-times.py](../build/2026-12-23-build-TOOL-aBusyIdler-1-verb-times.py) | research | — |
 | [2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md](../build/2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md) | research | TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 |
+| [2026-12-25-build-TOOL-aBusyIdler-1-1-acceptance-ledger.md](../build/2026-12-25-build-TOOL-aBusyIdler-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-25-build-TOOL-aBusyIdler-1-2-acceptance-ledger.md](../build/2026-12-25-build-TOOL-aBusyIdler-1-2-acceptance-ledger.md) | log | — |
+| [2026-12-25-build-TOOL-aBusyIdler-1-3-acceptance-ledger.md](../build/2026-12-25-build-TOOL-aBusyIdler-1-3-acceptance-ledger.md) | log | — |
+| [2026-12-25-build-TOOL-aBusyIdler-1-agent-ledger.md](../build/2026-12-25-build-TOOL-aBusyIdler-1-agent-ledger.md) | log | TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 |
+| [2026-12-25-build-TOOL-aBusyIdler-1-deviation-2.md](../build/2026-12-25-build-TOOL-aBusyIdler-1-deviation-2.md) | deviation | — |
+| [2026-12-25-build-TOOL-aBusyIdler-1-deviation-3.md](../build/2026-12-25-build-TOOL-aBusyIdler-1-deviation-3.md) | deviation | — |
+| [2026-12-25-build-TOOL-aBusyIdler-1-deviation-4.md](../build/2026-12-25-build-TOOL-aBusyIdler-1-deviation-4.md) | deviation | — |
+| [2026-12-25-build-TOOL-aBusyIdler-1-deviation-5.md](../build/2026-12-25-build-TOOL-aBusyIdler-1-deviation-5.md) | deviation | — |
+| [2026-12-25-build-TOOL-aBusyIdler-1-deviation-6.md](../build/2026-12-25-build-TOOL-aBusyIdler-1-deviation-6.md) | deviation | — |
+| [2026-12-25-build-TOOL-aBusyIdler-1-deviation-7.md](../build/2026-12-25-build-TOOL-aBusyIdler-1-deviation-7.md) | deviation | — |
+| [2026-12-25-build-TOOL-aBusyIdler-1-deviation-8.md](../build/2026-12-25-build-TOOL-aBusyIdler-1-deviation-8.md) | deviation | — |
+| [2026-12-25-build-TOOL-aBusyIdler-1-deviation-9.md](../build/2026-12-25-build-TOOL-aBusyIdler-1-deviation-9.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-aBusyIdler-1-1-prompt-writer.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-1-1-prompt-writer.md) | log | — |
 | [2026-12-23-prompt-TOOL-aBusyIdler-1-2-researcher.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-1-2-researcher.md) | log | — |
 | [2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md](../prompts/2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md) | research | TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 |
 | [2026-12-24-prompt-TOOL-aBusyIdler-1-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-1-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aBusyIdler-1-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-1-2-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-1-1-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-1-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-1-10-builder.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-10-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-1-11-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-11-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-1-12-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-12-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-1-2-builder.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-2-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-1-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-3-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-1-4-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-4-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-1-5-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-5-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-1-6-builder.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-6-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-1-7-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-7-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-1-8-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-8-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-1-9-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-9-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-1-fix-brief-2.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-fix-brief-2.md) | research | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-1-fix-brief.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-fix-brief.md) | research | — |
+| [2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1.md](../reviews/2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1.md) | diff-review | TOOL-aBusyIdler-2 TOOL-aBusyIdler-4 |
+| [2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round2.md](../reviews/2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round2.md) | diff-review | TOOL-aBusyIdler-2 TOOL-aBusyIdler-4 |
 
 <!-- /gen:spec-records -->
 
@@ -70,7 +98,9 @@ The two bullets go before the bullet that opens "Before dispatching a pass, DECL
   neither CLOSED nor WONTDO against one sha. It makes each criterion's observation there, or probes the
   landed function that took its place, and tests the `Red when:`. The main loop makes the observations
   that need a gate or a leg's command, at the same sha. The return is one research record, committed
-  with `Pass: none`. Each unit gets one sort, and a unit that fits neither of the first two is a real
+  with `Pass: none`. One comparison takes the whole remaining set. A later one reads again only the units
+  that were corrected, or whose named paths moved, since the last compared sha; with none of either, the
+  earlier record stands. Each unit gets one sort, and a unit that fits neither of the first two is a real
   build:
   - **nothing left** — every criterion is observed and every scope item is there, at most under another
     name. Close it, as the next bullet says.
@@ -82,14 +112,22 @@ The two bullets go before the bullet that opens "Before dispatching a pass, DECL
   where every unit its spec consumes from is CLOSED, the unit has no open dispatch, and no path its spec
   names has moved since that sha; where one has, compare the unit again. The commit holds the acceptance
   ledger, whose head names the observer and the sha, one deviation record per changed name, the spec's
-  CLOSED header and the rendered indexes. It holds no path outside the record surface: the build's
-  folder, the shared records and the generated indexes. Its subject names that unit and no other, and it
-  carries NO `Pass:` trailer: `Pass: <unit-id>` is refused without an open dispatch, and `Pass: none`
-  makes `next:` offer the closed unit again. No check reads the observer, the sha or the producers.
+  CLOSED header and the rendered indexes. Where it holds a deviation record, the same commit FOLDS it: the
+  spec's header moves one rev, and its revision log gains a line naming the record. Run
+  `build_records.py fold` ONCE over all the commit's records: it takes only `spec-revised` ones, the spec's
+  text already moved and the `Risk` editorial or additive. Where it declines any, it folds none, and the
+  spec writer folds ALL in one rev bump and one revision-log line. An unfolded `spec-to-code` record reds the
+  `routed commits name a specced unit` leg at the closing bar and the push, in a build opened on or after
+  `DEVIATION_BUILDS_CUTOFF`, and no check names an unfolded `spec-revised` one. The commit holds no path
+  outside the record surface: the build's folder, the shared records and the generated indexes. Its
+  subject names that unit and no other, and it carries NO `Pass:` trailer: `Pass: <unit-id>` is refused
+  without an open dispatch, and `Pass: none` makes `next:` offer the closed unit again. No check reads
+  the observer, the sha or the producers.
 ```
 
 The later sentence "and a commit naming a unit but no pass with `Pass: none`" gains the words "except the
-records commit that closes a unit with nothing left".
+records commit that closes a unit with nothing left". The bullet "A unit takes two commits" of the same
+section counts this close as its fifth case: one records commit with no `Pass:` trailer, and no pass commit.
 
 ### The pointer, as M2 will state it
 
@@ -97,13 +135,14 @@ It stands before the paragraph that opens "**Hard floor.**":
 
 ```markdown
 **Before a spec is rewritten or a unit dispatched, compare the remaining specs with one commit**; a unit with nothing left
-to build closes in a records commit, which is no pass. The rule is the unattended verbs guide's, "While it runs".
+to build closes in an untrailed records commit, which is no pass. The rule is the unattended verbs guide's, "While it runs".
 ```
 
-It adds 237 bytes (PINNED 2026-12-24). The render of `memory/guides/BUILD-METHOD.md` holds 31649 bytes at
-the base and 30713 on the unlanded branch (PINNED 2026-12-24), against a cap of 31744. So the pointer
-fits only after that branch lands, and the rule itself fits in neither. M6 needs no edit: its list of
-passes is closed, and this commit is not one.
+It adds 249 bytes, its blank line included (PINNED 2026-12-25). The render of
+`memory/guides/BUILD-METHOD.md` held 31320 bytes when the unit was built (PINNED 2026-12-25). It holds
+31612 with the pointer and the M6 edit (PINNED 2026-12-25), against a cap of 31744. The rule itself does
+not fit there. The list of passes in M6 stays as it is, because this commit is not one. The sentence of M6
+on the two commits of a unit now excepts a unit with nothing left to build beside the fix passes.
 
 ### Why the comparison can run again
 
@@ -120,6 +159,7 @@ whole remaining set, and only a unit that was corrected, or whose paths moved, i
 | acceptance ledger, check 23 | accepts when each criterion has its answer | `tools/memory-tree/check-memory-hygiene.sh` |
 | pass-order and brief legs | count the unit as unbuilt, since no commit naming it leaves the record surface | `tools/unattended/lib-unattended.sh#build_commit` |
 | hook-bypass walk | does not list it: the walk reads commits whose `Pass:` trailer names a unit | `.githooks/pre-push` |
+| `routed commits name a specced unit`, at the closing bar and the push | accepts the close that folds its record; refuses a `spec-to-code` record whose spec has not moved past the revision it departs from; does not read a `spec-revised` one | `tools/memory-tree/deviation_join.py#read_unfolded_records` |
 | `next:` | goes on to the next unit, because an untrailed subject counts as the unit's commit | `tools/loop/position.py#derive_unit_step` |
 
 Two traps follow from the last row. `Pass: none` attributes the commit to no unit, so the closed unit
@@ -176,6 +216,13 @@ count are read again there first. Undoing the unit is one revert, and units clos
 - `memory/guides/BUILD-METHOD.md`
 - `memory/guides/SESSION-KICKOFF.md`
 - `help/parallel-passes.md`
+- `help/deviation-close.md`, whose list of cases beside the two commits holds this close and links to the
+  section of `help/parallel-passes.md`
+- `.claude/agents/gov-*.md`, ten files, written by `render_agents.py --write` and by nothing else
+
+Two agent types carry the M2 slice of the build method and the others carry line ranges of it, so the M2
+edit makes all ten renders stale. The pass commits them too. `gov-prompt-writer.md` and
+`gov-reuse-scout.md` match the pattern and do not change.
 
 The kickoff manifest watches `memory/guides/BUILD-METHOD.md`, so its `last-audit` stamp moves in the same
 commit. `TOOL-aBusyIdler-3` edits the verbs template too and follows by its order.
@@ -199,7 +246,7 @@ commit. `TOOL-aBusyIdler-3` edits the verbs template too and follows by its orde
   and the closing bar stand against it, and no check does so at the commit.
 - testing — The fixture run of section 6. The unit has no code to test.
 - migration — N/A: no stored shape changes.
-- user docs — `help/parallel-passes.md` and the two guides.
+- user docs — `help/parallel-passes.md`, `help/deviation-close.md` and the two guides.
 
 ## 6. Acceptance criteria
 
@@ -278,6 +325,18 @@ none
 
 - rev-1 · 2026-12-24 · initial draft.
 - rev-2 · 2026-12-24 · AC9 · the timing instrument's file is renamed to the dated form; nothing else moves.
+- rev-3 · 2026-12-25 · section 4, Files touched and The pointer · the M2 edit makes ten rendered agent types
+  stale, and the pointer's bytes are counted again on the guide as it was when the unit was built. Folds
+  `2026-12-25-build-TOOL-aBusyIdler-1-deviation-2` and `2026-12-25-build-TOOL-aBusyIdler-1-deviation-3`.
+- rev-4 · 2026-12-25 · section 4, The rule, The pointer, What each check answers and Files touched, and
+  section 5, user docs · round 1 of the closing review: the rule gains its bound and the fold, the pointer
+  and M6 name the exception, the table gains the leg that reads the fold, and a second help page is touched.
+  Folds `2026-12-25-build-TOOL-aBusyIdler-1-deviation-4`, `2026-12-25-build-TOOL-aBusyIdler-1-deviation-5`,
+  `2026-12-25-build-TOOL-aBusyIdler-1-deviation-6`, `2026-12-25-build-TOOL-aBusyIdler-1-deviation-7` and
+  `2026-12-25-build-TOOL-aBusyIdler-1-deviation-8`.
+- rev-5 · 2026-12-25 · section 4, The rule · item 1 of round 2 of the closing review: one close folds all
+  its deviation records in one act, so none is passed over because another moved the header first. Folds
+  `2026-12-25-build-TOOL-aBusyIdler-1-deviation-9`.
 
 ## 10. Reuse audit
 

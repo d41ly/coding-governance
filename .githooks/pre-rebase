@@ -86,6 +86,8 @@ if [ -n "${GOV_ACT:-}${CLAUDE_CODE_SESSION_ID:-}" ]; then
   for base in "$top/$tool_root" "$top"; do
     if [ -f "$base/$rt_kit/breaker.py" ] && [ -f "$base/$lib_kit/resolve-python.sh" ]; then
       # shellcheck source=/dev/null
+      . "$base/$lib_kit/refuse-wrong-shell.sh"
+      refuse_wrong_shell || exit 2
       . "$base/$lib_kit/resolve-python.sh" && py=$(resolve_python) \
         && "$py" "$base/$rt_kit/breaker.py" refusal --pack git:pre-rebase --rule straggler-rebase --actor self \
              --remedy "merge the default branch instead of rebasing onto it, as the recipe above prints" \

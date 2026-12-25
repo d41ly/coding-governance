@@ -261,14 +261,15 @@ def derive_guard_gaps(legs, tool_root):
     """-> `[(leg, closure, gaps)]`, root-relative, for each row with a non-empty `guard`, a Python
     `argv[0]` and a `.py` word in its argv. A guard path is covered exactly, or under a guard ending
     `/`, with `{prefix}` expanded. An entry no file holds is a refusal, never a closure of nothing."""
+    from measure_legs import resolve_prefix_token  # noqa: PLC0415 - as `--prove-paths` reads it
     root, prefix = tool_root.parent, tool_root.name
     rows, read = [], {}
     for leg in legs:
-        argv, guard = leg.get("argv") or [], [g.replace("{prefix}", prefix) for g in leg.get("guard") or []]
+        argv, guard = leg.get("argv") or [], [resolve_prefix_token(g, prefix) for g in leg.get("guard") or []]
         word = next((w for w in argv if w.endswith(".py")), None)
         if not (guard and word and argv[0].startswith("python")):
             continue
-        entry = root / word.replace("{prefix}", prefix)
+        entry = root / resolve_prefix_token(word, prefix)
         if not entry.is_file():
             raise Refused(f"leg {leg['name']!r} runs {entry.as_posix()}, which no file holds")
         closure = [p.relative_to(root).as_posix() for p in derive_closure(entry, tool_root, read)]
