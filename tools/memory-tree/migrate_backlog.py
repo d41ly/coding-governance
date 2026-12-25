@@ -1067,7 +1067,7 @@ def build_plan(root: str, design_named=(), signed=None) -> Plan:
     specs: dict = {}
     for build in builds:
         for unit in build["units"]:
-            rel = os.path.relpath(unit["path"], root).replace("\\", "/")
+            rel = os.path.relpath(unit["path"], root).replace("\\", "/")  # gov:one-root — collect joins each unit's path onto this root
             specs[unit["id"]] = {"path": rel, "status": unit["status"], "title": unit["title"]}
     build_status = {b["slug"]: b["status"] for b in builds}
 
@@ -1581,7 +1581,7 @@ def read_target_specs(root: str, conf: dict) -> tuple:
     specs = {}
     for build in builds:
         for unit in build["units"]:
-            rel = os.path.relpath(unit["path"], root).replace("\\", "/")
+            rel = os.path.relpath(unit["path"], root).replace("\\", "/")  # gov:one-root — collect joins each unit's path onto this root
             specs[unit["id"]] = backlog.Spec(unit["id"], rel, unit["status"], (), ())
     return specs, {b["slug"]: b["status"] for b in builds}
 

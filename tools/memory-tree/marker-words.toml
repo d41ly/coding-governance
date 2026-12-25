@@ -72,6 +72,13 @@ kind = "waiver"
 owner = "TOOL-dLinkedLibrary-12"
 
 [[marker]]
+word = "one-root"
+reader = "{prefix}/lib/rel_path.py"
+reads = "MARKED_RE: a relative-path call whose two paths share a root by construction, its reason after the dash"
+kind = "waiver"
+owner = "TOOL-dBridgedDrive-1"
+
+[[marker]]
 word = "fixed-writers"
 reader = "{prefix}/workflows/check-verifier-fanout.js"
 reads = "WRITER_MARK: a writer split's claim"

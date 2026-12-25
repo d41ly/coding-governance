@@ -226,6 +226,23 @@ def scan_family(text, families):
 # <<< region_py
 
 
+# >>> derive_rel_path -- canonical copy: rel_path.py in the gov lib dir (byte-identical; gated)
+def derive_rel_path(path, root):
+    """<path> relative to <root>, joined with "/"; the absolute path where no relative one exists, as
+    between two Windows drives.
+
+    An answer that is absolute, or whose first segment is "..", names nothing under <root>: a caller that
+    keeps only the paths under it tests both.
+    """
+    import os
+    try:
+        rel = os.path.relpath(path, root)
+    except ValueError:
+        rel = os.path.abspath(path)
+    return rel.replace(os.sep, "/")
+# <<< derive_rel_path
+
+
 # The one bash rule, carried inline once for the kit (TOOL-dWitnessedBar-57 S7): `row_grammar.py`'s
 # `resolve_shell_ere` and `corpus_ids.py`'s `resolve_bash` import its `scan_bash` from here, and
 # `resolve-python.test.sh` in the gov lib dir reds this copy once it drifts.

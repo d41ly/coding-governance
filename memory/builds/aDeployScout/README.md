@@ -5,14 +5,16 @@ opened: 2026-07-12
 streams: deployer
 roster: DEPL
 ids: DEPL-aDeployScout-1
-status: SPECCED
+status: CLOSED
 ---
 
 # DEPL-aDeployScout — the governance deployer (govkit) research (2026-07-12)
 
 A 12-agent study recommending `govkit`: one ratchet to deploy any/all kits into one or more repos.
 
-- [spec/governance-deployer-research.md](spec/governance-deployer-research.md) — inventories, 3 candidates, prior art, judge verdicts, 4-phase plan. Status: awaiting owner approval.
+- [spec/governance-deployer-research.md](spec/governance-deployer-research.md) — inventories, 3 candidates, prior art, judge verdicts, 4-phase plan.
+- Closed 2026-12-24, delivered: `tools/govkit/` ships the recommended deployer, first landed at a4caea91c4, and
+  dShippedRelease extends it.
 
 <!-- roster:units -->
 
@@ -21,7 +23,7 @@ A 12-agent study recommending `govkit`: one ratchet to deploy any/all kits into 
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 0 unit(s) · node a · opened 2026-07-12 · streams deployer
+**Build status:** CLOSED · 0 unit(s) · node a · opened 2026-07-12 · streams deployer
 ids DEPL-aDeployScout-1
 
 <!-- gen:build-units -->

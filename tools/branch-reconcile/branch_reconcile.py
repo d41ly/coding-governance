@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""branch_reconcile.py — every worktree, branch and stash entry, with one verdict each. gov:kit branch-reconcile@1.10
+"""branch_reconcile.py — every worktree, branch and stash entry, with one verdict each. gov:kit branch-reconcile@1.11
 
     python <this kit>/branch_reconcile.py [--root <path>] [--fresh-hours <n>] [--write [--remote]]
 
@@ -108,7 +108,7 @@ def derive_slug_pattern(build, flags=0):
         return re.compile(build(SLUG_LEGACY % "a-z"), flags)
     return _SLUG_GRAMMAR.SlugPattern(lambda g: build(g.slug_class), flags)
 
-KIT_BRANCH_RECONCILE_VERSION = "1.10"
+KIT_BRANCH_RECONCILE_VERSION = "1.11"
 
 MERGED = "MERGED"
 EQUIVALENT = "EQUIVALENT"
@@ -1241,7 +1241,7 @@ def build_rows(inv):
     for w in inv["worktrees"]:
         name = w["path"].replace("\\", "/")
         if check_under(w["path"], inv["primary"]):
-            name = os.path.relpath(w["path"], inv["primary"]).replace("\\", "/")
+            name = os.path.relpath(w["path"], inv["primary"]).replace("\\", "/")  # gov:one-root — check_under found one a prefix of the other
         flags = list(w["flags"]) + (["invoking"] if w["invoking"] else [])
         if w["dirt"] is None and "bare" not in w["flags"]:
             flags.append("status not read")

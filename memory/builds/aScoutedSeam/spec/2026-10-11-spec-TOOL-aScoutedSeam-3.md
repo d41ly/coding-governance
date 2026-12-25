@@ -1,11 +1,12 @@
 # TOOL-aScoutedSeam-3 — the scout's diff mode: a landed diff checked against the tree and the `## reuse` seams
 
-**Status:** SPECCED · rev-5 · 2026-10-18 · node a · Tier-2 · base ebce889c · streams tooling · order 3 · ratified 2026-10-18
+**Status:** WONTDO · rev-6 · 2026-12-24 · node a · Tier-2 · base ebce889c · streams tooling · order 3 · ratified 2026-10-18 · superseded by TOOL-dScopedBuild-12 (the reuse check over a unit's commits)
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-review-TOOL-aMendedLedger-1-diff-review-round1.md](../../aMendedLedger/reviews/2026-12-24-review-TOOL-aMendedLedger-1-diff-review-round1.md) | diff-review | TOOL-aMendedLedger-1 TOOL-aMendedLedger-2 TOOL-aMendedLedger-3 TOOL-aMendedLedger-4 TOOL-aMendedLedger-5 TOOL-aMendedLedger-6 TOOL-aMendedLedger-7 TOOL-aMendedLedger-8 TOOL-bConvergentLodestar-1 TOOL-aScoutedSeam-1 TOOL-aScoutedSeam-2 KICK-aScoutedSeam-1 DEPL-aScoutedSeam-1 DEPL-aDeployScout-1 TOOL-aPortableWarden-1 |
 | [2026-10-11-build-TOOL-aScoutedSeam-1-1-failure-analysis.md](../build/2026-10-11-build-TOOL-aScoutedSeam-1-1-failure-analysis.md) | research | TOOL-aScoutedSeam-1 TOOL-aScoutedSeam-2 KICK-aScoutedSeam-1 DEPL-aScoutedSeam-1 |
 | [2026-10-11-build-TOOL-aScoutedSeam-1-2-benchmark.md](../build/2026-10-11-build-TOOL-aScoutedSeam-1-2-benchmark.md) | research | TOOL-aScoutedSeam-1 |
 | [2026-10-18-build-TOOL-aScoutedSeam-1-10-d1v2-trial.md](../build/2026-10-18-build-TOOL-aScoutedSeam-1-10-d1v2-trial.md) | research | TOOL-aScoutedSeam-1 |
@@ -24,6 +25,7 @@
 | [2026-10-18-prompt-TOOL-aScoutedSeam-3-brief-2.md](../prompts/2026-10-18-prompt-TOOL-aScoutedSeam-3-brief-2.md) | research | TOOL-aScoutedSeam-1 |
 | [2026-10-18-prompt-TOOL-aScoutedSeam-3-brief.md](../prompts/2026-10-18-prompt-TOOL-aScoutedSeam-3-brief.md) | research | — |
 | [2026-10-19-prompt-TOOL-aScoutedSeam-3-brief-3.md](../prompts/2026-10-19-prompt-TOOL-aScoutedSeam-3-brief-3.md) | research | — |
+| [2026-12-24-prompt-TOOL-aScoutedSeam-1-brief-3.md](../prompts/2026-12-24-prompt-TOOL-aScoutedSeam-1-brief-3.md) | log | TOOL-aScoutedSeam-1 TOOL-aScoutedSeam-2 KICK-aScoutedSeam-1 DEPL-aScoutedSeam-1 |
 
 <!-- /gen:spec-records -->
 
@@ -399,6 +401,7 @@ New arm: tools/codebase-map/selftest.py · covers AC6 · a fixture diff staged i
   `STAGE_KEYS`. AC1 and AC2 grow, AC3 runs at `medium`, AC5 needs no override, and AC6 is new. §4
   gains the args, the return, the inventory, the files and three rejected arms; §5 takes the T1 cost
   and precision; §7 a second arm; the DEPL edge now hands off a line to withdraw.
+- rev-6 · 2026-12-24 · header · §9 · retired unbuilt on the owner's request of 2026-12-24; it is superseded by TOOL-dScopedBuild-12 (the reuse check over a unit's commits).
 
 ## 10. Reuse audit
 

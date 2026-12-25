@@ -7,31 +7,36 @@
 # from an EXIT trap, into `runlog/driver.log` under the git common dir. Every arm below drives a COPY
 # of the driver in a scratch clone and reads what it wrote; nothing here reads or writes the journal
 # of the clone this file lives in.
-#
+
 # APPROVED BY THE OWNER 2026-09-13, AND NOT A GATE LEG. This kit's self-tests stay off the merge bar
 # (the 2026-08-23 ruling recorded in kit.toml) and out of adopters' trees (TOOL-aQuenchedHarness-3),
 # so this suite is withheld by kit.toml's project-owned list and budgeted as a NON-held row of the
 # self-test budget file. The kit's own on-demand runner picks it up from that row with every sibling
 # suite; run it ALONE, directly, wherever the siblings are held back, since the runner cannot run one.
-#
+
 # ONE ARM PER ACCEPTANCE CRITERION of the unit's spec, named by it:
 #   AC1  a START and an END per call; `rc`, `checks` and `phase_to` from the driver and the file
 #   AC2  every exit SHAPE ends `exit=clean` with its real status, a conf EXIT trap changes nothing,
-#        and every `exit` in the driver and its library carries the clean-exit marker
-#   AC3  TERM mid-`--close` ends `exit=unclean` without waiting for the bar; KILL leaves START alone
+#        and every `exit` that can end the driver carries the clean-exit marker; one in a subshell
+#        ends that subshell alone and owes none
+#   AC3  TERM mid-`--close` ends `exit=unclean` without waiting for the bar; KILL leaves START alone.
+#        `build_closable_run`'s record meets the items the close does not override, so the bar starts
 #   AC4  `oob=1` after an outside edit, and never on a first call
 #   AC5  session values are shape-checked before they reach a line
 #   AC6  `--version`, `--plan` and GOV_RUNLOG=0 write nothing
+
 #   AC7  the writer adds no process to a call whose journal directory exists
 #   AC8  a failed append changes neither rc nor stdout, and says so once on stderr
-#   AC9  this suite's own declarations: withheld, budgeted, never a manifest leg
+#   AC9  this suite's own declarations: withheld, budgeted, and no manifest leg's `argv` runs a suite
+#        of this kit; a `guard` naming one runs nothing
 #   AC10 the protocol paragraph, the key row, the example line and the verbs sentence
 #   AC11 a linked worktree writes the COMMON journal, not its own git dir
 #   AC13 the unit field comes from the verb's own unit argument, free text never reaches a line, and
-#        the writer's unit shape agrees with `_ids_of`'s grammar on a fixed probe set
+#        the writer's unit shape agrees with the library's unit-id grammar, which `_ids_of` greps, on
+#        a fixed probe set
 #   CAP  a line over 2048 bytes is cut exactly as the runlog kit's `render_line` cuts it
 # AC12 is `gotchas.py --for-paths` over the driver, a command of its own, and is not repeated here.
-#
+
 # WHAT THIS DOES NOT CHECK. Whether a line MEANS anything past the fields named here: the run model
 # is a later unit. Wall time, except in AC3, where the verdict is "the stub is still alive after the
 # driver died" and not a threshold. The pairing duty is asserted over the journal THIS suite writes,
@@ -55,7 +60,7 @@ KIT_REL=$(derive_self_rel "$HERE") || { echo "runlog-writer.test: not inside a g
 # at a root install: every fixture and host path below is spelled through it, never through a
 # literal prefix (TOOL-aRepatriatedFork-28).
 case "$KIT_REL" in */*) PFX="${KIT_REL%/*}/" ;; *) PFX="" ;; esac
-FLOOR_ASSERTIONS=163
+FLOOR_ASSERTIONS=166
 SLUG=sLug
 # Where the scratch clone installs the kit: a FIXTURE-INTERNAL path, bound once, never gov's prefix.
 KR=${PFX}unattended
@@ -374,6 +379,7 @@ elif mode == "render":
         print(fields["ev"], len(raw.encode("utf-8")), "SAME" if same else "DIFF")
 PY
 
+. "$HERE/fixture-kits.sh"
 build_sandbox() {
   mkdir -p "$WORK/nohooks"
   git init -q --bare "$WORK/origin.git" || return 1
@@ -387,11 +393,13 @@ build_sandbox() {
   git checkout -q -b main
   mkdir -p "$KR" "memory/builds/$SLUG/spec"
   cp "$HERE/unattended.sh" "$HERE/lib-unattended.sh" "$KR/"
+  seed_fixture_kits "$KR" memory-tree || return 1
   # THE CONF IS A FIXTURE WITH SWITCHES. Each arm that needs a hostile or a particular conf sets an
   # RLW_ variable for one call; the conf itself never changes, so no arm inherits another's.
   cat > .unattended.conf <<'CONF'
 GATE_BOUND="3600"
 GATE_CMD="${RLW_GATE_CMD:-true}"
+LANDER="${RLW_LANDER:-}"
 RUNLOG_SESSION_VARS="${RLW_SESS_VARS:-}"
 if [ -n "${RLW_CONF_TRAP:-}" ]; then trap 'exit 0' EXIT; fi
 if [ -n "${RLW_CONF_TRAPFN:-}" ]; then trap() { :; }; fi
@@ -415,6 +423,18 @@ CONF
   git add -A >/dev/null && git commit -qm run-state || return 1
   git remote add origin "$WORK/origin.git" && git push -q origin main 2>/dev/null
   return 0
+}
+
+# A record whose Definition of Done is met but for the bar and what a close may override, committed, so
+# HEAD stands past its base. A close judges every other item first and starts no bar while one is unmet.
+build_closable_run() { # -> the slug's RUN.md rewritten and committed on the scratch clone's branch
+  local at runmd="memory/builds/$SLUG/RUN.md"
+  at=$(git rev-parse origin/main) || return 1
+  { printf '# %s - run state\n\n<!-- run:generated -->\n<!-- /run:generated -->\n\n## Run facts\n' "$SLUG"
+    printf '%s\n' "witness: $at" 'phase: VERIFYING' "base: $at" "anchor-sha: $at" 'anchor-kind: default-branch' \
+      'anchor-ref: refs/heads/main' 'mode: slug' 'keepalive-reaped: yes' 'parked-surfaced: yes'
+    printf '\n## Parked\n'; } > "$runmd"
+  git commit -qm 'a closable run' -- "$runmd"
 }
 
 run_driver() { # argv... -> OUT (stdout), ERR (stderr), RC; the driver runs from the scratch clone
@@ -492,14 +512,27 @@ check_ac1_calls() {
 # THE EXIT-SITE ENUMERATION. A small lexer, because every cheaper predicate read something else:
 # `exit` appears in awk programs, refusal messages and comments throughout the driver. It tracks
 # single, double and ANSI-C quotes and skips comments and here-document bodies, then reports each
-# `exit` word in command position as `<file> <line> <marked> <text>`. MARKED means the code before it
-# on its line ends `RUNLOG_CLEAN=1;`, or it opens its line and the previous code line ends so.
+# `exit` word in command position as `<file> <line> <marked> <text>`. MARKED is `1` where the code
+# before it on its line ends `RUNLOG_CLEAN=1;`, or it opens its line and the previous code line ends so,
+# and `0` elsewhere. It is `s` for an exit inside `( )` or `$( )`: that ends the subshell, which has an
+# EXIT trap of its own, and never the driver.
+
+# THE STACK holds one entry per open parenthesis, `1` for a subshell and `0` for arithmetic, an array, a
+# function's `()` and the rest, and a `c` per open `case`, whose pattern's `)` closes nothing. It is no
+# shell parser: a parenthesis it misreads reads an exit as unmarked, which reds the arm, but for a
+# subshell left open, which could hide a later exit. A line that starts with `}` empties the stack, so
+# that error ends with the function it is in.
 scan_exit_sites() { # file... -> one TAB-separated row per shell exit
   awk '
-    FNR == 1 { st = "N"; hd = ""; prevcode = "" }
+    function starts_command(pre) {
+      sub(/[ \t]+$/, "", pre)
+      return pre == "" || pre ~ /([;&|{()!]|(^|[ \t])(then|else|do|if|elif|while|until))$/
+    }
+    FNR == 1 { st = "N"; hd = ""; prevcode = ""; depth = 0 }
     {
       line = $0; sub(/\r$/, "", line)
       if (hd != "") { t = line; sub(/^\t+/, "", t); if (t == hd) hd = ""; next }
+      if (line ~ /^}/) depth = 0
       nl = length(line); i = 1; pend = ""
       while (i <= nl) {
         c = substr(line, i, 1)
@@ -517,14 +550,26 @@ scan_exit_sites() { # file... -> one TAB-separated row per shell exit
           if (match(rest, /^["\047]?[A-Za-z_][A-Za-z0-9_]*/)) { w = substr(rest, RSTART, RLENGTH); gsub(/["\047]/, "", w); pend = w }
           i += 2; continue
         }
+        if (c == "(") {
+          if (substr(line, i + 1, 1) == "(") { stack[++depth] = "0"; stack[++depth] = "0"; i += 2; continue }
+          stack[++depth] = (b == "$" || starts_command(substr(line, 1, i - 1))) ? "1" : "0"
+          i++; continue
+        }
+        if (c == ")") { if (depth > 0 && stack[depth] != "c") depth--; i++; continue }
+        if (b ~ /[ \t;&|({!)]/ && substr(line, i, 5) ~ /^(case[ \t]|esac([ \t;&|)}]|$))/ && starts_command(substr(line, 1, i - 1))) {
+          if (c == "c") stack[++depth] = "c"
+          else { for (k = depth; k > 0 && stack[k] != "c"; k--) { }; if (k > 0) depth = k - 1 }
+          i += 4; continue
+        }
         if (substr(line, i, 4) == "exit" && b ~ /[ \t;&|({!]/ && (i + 4 > nl || substr(line, i + 4, 1) ~ /[ \t;)}]/)) {
           pre = substr(line, 1, i - 1); sub(/[ \t]+$/, "", pre)
           # COMMAND POSITION, not merely a word: `f+=(rc "$rc" exit "$ex")` names a key.
           if (pre != "" && pre !~ /(;|&&|\|\||\||[{()!]|(^|[ \t])(then|else|do))$/) { i += 4; continue }
           marked = (pre ~ /RUNLOG_CLEAN=1;$/) ? 1 : 0
           if (!marked && pre ~ /^[ \t]*(\{|then|else|do)?$/ && prevcode ~ /RUNLOG_CLEAN=1;?$/) marked = 1
+          for (k = 1; k <= depth; k++) if (stack[k] == "1") marked = "s"
           text = line; sub(/^[ \t]+/, "", text); sub(/[ \t]+$/, "", text)
-          printf "%s\t%d\t%d\t%s\n", FILENAME, FNR, marked, text
+          printf "%s\t%d\t%s\t%s\n", FILENAME, FNR, marked, text
           i += 4; continue
         }
         i++
@@ -536,12 +581,13 @@ scan_exit_sites() { # file... -> one TAB-separated row per shell exit
 }
 
 # The exits that run BEFORE the trap exists, named by their TEXT: this unit's own insertions moved
-# their line numbers, and a text that matches twice is a second exit nobody exempted. A sixth, the
-# conf-load round-bound refusal, left this list with TOOL-dDeclaredLoop-21, which retired it into the
+# their line numbers, and a text that matches twice is a second exit nobody exempted. The conf-load
+# round-bound refusal left this list with TOOL-dDeclaredLoop-21, which retired it into the
 # loop kit's review bounds. `read_bound_key`'s refusal (`exit 2 ;;`) left this list
 # at the aWokenSentinel reconcile (2026-09-21): that build moved the function into the library, where
 # its two exits carry the marker and no exemption reaches.
 EXEMPT_EXITS='exit 2
+refuse_wrong_shell || exit 2
 ROOT="$(GIT rev-parse --show-toplevel 2>/dev/null)" || { echo "unattended: not a GIT repo"; exit 2; }
 cd "$ROOT" || exit 2
 echo "unattended: project-specific value from there and restates none of them."; exit 2; }'
@@ -562,7 +608,7 @@ check_exit_rows() { # label · driver · library -> UNMARKED (unexempted unmarke
   while IFS= read -r row; do
     [ -n "$row" ] || continue
     IFS=$'\t' read -r f ln mk tx <<<"$row"
-    [ "$mk" = 1 ] && continue
+    case "$mk" in 1|s) continue ;; esac
     ex=0
     if [ "$f" = "$drv" ] && [ -n "$install" ] && [ "$ln" -lt "$install" ]; then
       while IFS= read -r e; do [ "$tx" = "$e" ] && ex=1; done <<<"$EXEMPT_EXITS"
@@ -627,9 +673,12 @@ check_ac2_exits() {
   # ABOVE the install, one in the library, and a marked one as the control. A checker only ever seen
   # passing is an assertion about nothing.
   awk '{ print } /^verb_park\(\) \{/ { print "  exit 3" }' "$HERE/unattended.sh" > "$WORK/mut.sh"
-  cp "$HERE/lib-unattended.sh" "$WORK/mutlib.sh"
+  # The library copy gains an exit INSIDE A SUBSHELL, after a `case` whose pattern's `)` must not close it.
+  { cat "$HERE/lib-unattended.sh"
+    printf '%s\n' 'planted_subshell() {' '  ( case x in (q) : ;; r) : ;; esac' '    exit 4 )' '}'; } > "$WORK/mutlib.sh"
   check_exit_rows staged "$WORK/mut.sh" "$WORK/mutlib.sh"
   check "AC2 staged: an unmarked exit in a verb body is caught" "$(printf '%s' "$UNMARKED" | grep -c 'mut.sh:')" 1
+  check "AC2 staged: and it alone, not the subshell's exit beside it" "${UNMARKED//[0-9]/}" " mut.sh:"
   printf 'stray_exit() { exit 4; }\n' >> "$WORK/mutlib.sh"
   check_exit_rows staged "$HERE/unattended.sh" "$WORK/mutlib.sh"
   check "AC2 staged: an unmarked exit in the library is caught" "$(printf '%s' "$UNMARKED" | grep -c 'mutlib.sh:')" 1
@@ -646,15 +695,23 @@ check_ac2_exits() {
 # THE SIGNAL IS SENT ONLY ONCE THE CHILD IS PROVABLY RUNNING. The stub writes its pid as its FIRST act
 # and then becomes the sleep, so the poll below proves the driver is inside the bar before any signal
 # is sent, and the pid it reads is the process to check is still alive. A fixed sleep instead would
-# place the signal wherever the scheduler happened to be.
+# place the signal wherever the scheduler happened to be. The poll also ends when the driver has exited:
+# a close that refuses starts no bar, and waiting out the limit would only delay that failure.
+#
+# THE CLOSE WRITES NOTHING BEFORE ITS BAR ANSWERS, so the TERM pass leaves the tree the KILL pass needs.
 check_ac3_signals() {
-  local ready="$WORK/ready" dp spid i l0 l verbs
+  local ready="$WORK/ready" runmd="memory/builds/$SLUG/RUN.md" keep="$WORK/run.keep3" dp spid i l0 l verbs
+  cp "$runmd" "$keep"
+  build_closable_run
   printf '#!/usr/bin/env bash\necho $$ > "%s.tmp" && mv "%s.tmp" "%s"\nexec sleep 20\n' "$ready" "$ready" "$ready" > "$WORK/stub.sh"
   for sig in TERM KILL; do
     rm -f "$ready"; l0=$(measure_lines)
-    RLW_GATE_CMD="bash $WORK/stub.sh" bash "$KR/unattended.sh" --close "$SLUG" >"$WORK/out" 2>&1 &
+    # `lander.sh` is a name and no file: a close prints the lander and never runs it.
+    RLW_LANDER="bash lander.sh" RLW_GATE_CMD="bash $WORK/stub.sh" bash "$KR/unattended.sh" --close "$SLUG" \
+      --override build-complete --reason r --override closing-review-recorded --reason r \
+      --override specs-audited --reason r >"$WORK/out" 2>&1 &
     dp=$!
-    i=0; while [ ! -s "$ready" ] && [ "$i" -lt 600 ]; do sleep 0.1; i=$((i + 1)); done
+    i=0; while [ ! -s "$ready" ] && [ "$i" -lt 600 ] && kill -0 "$dp" 2>/dev/null; do sleep 0.1; i=$((i + 1)); done
     spid=$(cat "$ready" 2>/dev/null); STUB_PIDS="$STUB_PIDS $spid"
     check "AC3 $sig: the stub reported ready" "$([ -n "$spid" ] && echo yes)" yes
     check "AC3 $sig: the stub is running when the signal is sent" "$(kill -0 "$spid" 2>/dev/null && echo alive)" alive
@@ -674,6 +731,8 @@ check_ac3_signals() {
   done
   verbs=$("$PY" "$WORK/jl.py" "$RUNLOG_KIT" open-verbs "$JOURNAL")
   check "AC3 exactly one call has no END, the killed --close" "$verbs" --close
+  # The former record comes back, committed: later arms read its phase.
+  cp "$keep" "$runmd"; git commit -qm 'the former run' -- "$runmd"
   check_pairs AC3
 }
 
@@ -811,10 +870,24 @@ check_ac8_write_failure() {
 }
 
 # ------------------------------------------------------------------------------------------ AC9
+# What a leg RUNS is its `argv`. Its `guard` names files whose change re-runs it, and may name a suite.
+measure_suite_legs() { # manifest -> the legs whose argv holds a suite of this kit; nothing where it holds no leg or does not parse
+  "$PY" -c '
+import json, re, sys
+argvs = [leg["argv"] for leg in json.load(open(sys.argv[1], encoding="utf-8"))]
+if argvs:
+    print(sum(any(re.search(r"unattended/[A-Za-z-]+\.test\.sh", word) for word in argv) for argv in argvs), end="")' "$1" 2>/dev/null
+}
+
 check_ac9_declarations() {
-  local budgets="$RUN_GATES_DIR/selftest-budgets.txt"
-  check "AC9 no manifest leg runs a kit suite of this directory" \
-    "$(grep -cE 'unattended/[A-Za-z-]+\.test\.sh' "$HERE/../gate-legs.json")" 0
+  local budgets="$RUN_GATES_DIR/selftest-budgets.txt" manifest="$HERE/../gate-legs.json"
+  check "AC9 no manifest leg runs a kit suite of this directory" "$(measure_suite_legs "$manifest")" 0
+  "$PY" -c '
+import json, sys
+legs = json.load(open(sys.argv[1], encoding="utf-8"))
+legs.append({"name": "planted", "argv": ["bash", "{prefix}/unattended/pass-tree.test.sh"]})
+json.dump(legs, open(sys.argv[2], "w", encoding="utf-8"))' "$manifest" "$WORK/legs.json"
+  check "AC9 staged: a leg whose argv runs one is counted" "$(measure_suite_legs "$WORK/legs.json")" 1
   check "AC9 this suite is withheld by the kit's project-owned list" \
     "$(awk '/^\[\[files\]\]/ { inc = "" } /^include = \[/ { inc = $0 } /^role = "project-owned"/ && inc ~ /"runlog-writer\.test\.sh"/ { print "withheld" }' "$HERE/kit.toml")" withheld
   check "AC9 this suite has a budget row" \
@@ -878,18 +951,22 @@ check_ac13_units() {
   check "AC13 and not written" "$(read_field $l unit)" "<absent>"
   run_driver --dispatch "$SLUG" --pass "X-$SLUG-1-2" --writes work/one
   check "AC13 a unit with a dash too many is flagged" "$(read_field $(measure_lines) unit_bad)" 1
-  # ONE GRAMMAR, TWO SPELLINGS, JOINED HERE. The writer tests the unit shape in pure bash because
-  # `_ids_of` forks a grep, and a second spelling of one grammar drifts unless something compares
-  # them. The ERE is read from `_ids_of`'s own line, and each probe must get the same verdict from it
-  # as from the writer. A missing ERE is a failure, never a skip.
-  local ere probe want got
-  ere=$(sed -n "s/^_ids_of() { grep -oE '\\([^']*\\)'.*/\\1/p" "$KR/unattended.sh")
-  check "AC13 the unit-id grammar is read from _ids_of" "$([ -n "$ere" ] && echo read)" read
+  # ONE GRAMMAR, TWO READERS, JOINED HERE. The writer tests the unit shape with `[[ =~ ]]` because
+  # `_ids_of` forks a grep, and two readings of one grammar drift unless something compares them. The
+  # ERE is the library's own, asked of the clone's copy, and each probe must get the same verdict from
+  # grep as from the writer. An empty ERE is a failure, never a skip.
+  local ere probe want got uses
+  ere=$(. "$KR/lib-unattended.sh"; load_slug_class && printf '%s\n' "$UNIT_ID_ERE")
+  check "AC13 the unit-id grammar is read from the library" "$([ -n "$ere" ] && echo read)" read
+  # And `_ids_of` greps that name: a copy that spells a literal there is staged beside the clone's own.
+  sed '/^_ids_of() /s/"\$UNIT_ID_ERE"/"[A-Z]+-[a-z]+-[0-9]+"/' "$KR/unattended.sh" > "$WORK/mut.sh"
+  uses=$(grep -hc '^_ids_of() .*grep -oE "\$UNIT_ID_ERE"' "$KR/unattended.sh" "$WORK/mut.sh" | paste -sd' ' -)
+  check "AC13 _ids_of greps the library's grammar, and a literal spelled there is seen" "$uses" "1 0"
   for probe in TOOL-dLoggedFlight-2 X-a1-7 x-Lower-1 TOOL-a-b-2 TOOL--2 TOOL-a-2x "TOOL-é-1" -a-1; do
     want=$(printf '%s\n' "$probe" | grep -cxE "$ere")
     run_driver --brief "$SLUG" --unit "$probe" --path nofile
     got=0; [ "$(read_field $(measure_lines) unit)" = "$probe" ] && got=1
-    check "AC13 the writer and _ids_of agree on [$probe]" "$got" "$want"
+    check "AC13 the writer and the grammar agree on [$probe]" "$got" "$want"
   done
   check_pairs AC13
 }

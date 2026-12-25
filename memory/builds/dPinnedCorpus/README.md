@@ -47,7 +47,7 @@ ids TOOL-dPinnedCorpus-1 TOOL-dPinnedCorpus-2 TOOL-dPinnedCorpus-3 TOOL-dPinnedC
 | [TOOL-dPinnedCorpus-4 — the round-1 diff review's two minors: the docstring's stale arm count, and the three asks' filed reds attributed](spec/2026-12-23-spec-TOOL-dPinnedCorpus-4.md) | — | 1 | CLOSED | rev-2 | 2026-12-23 |
 <!-- /gen:build-units -->
 
-Records: 37 bound to this build, across 4 record folder(s).
+Records: 38 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -74,6 +74,7 @@ Ids whose spec moved past its audited revision: none — 0 of 4 unit id(s) carry
 | briefs | `2026-12-23-prompt-TOOL-dPinnedCorpus-4-6-spec-writer.md`, `2026-12-23-prompt-TOOL-dPinnedCorpus-4-5-prompt-writer.md` and 23 more under prompts/ |
 | reviews | `2026-12-23-review-TOOL-dPinnedCorpus-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-23-build-TOOL-dPinnedCorpus-4-deviation-3.md`, `2026-12-23-build-TOOL-dPinnedCorpus-3-deviation-5.md` and 3 more under build/ |
+| override | `2026-12-23-build-TOOL-dPinnedCorpus-4-override-1.md` |
 | research | `2026-12-23-build-TOOL-dPinnedCorpus-2-baseline-probe.md` |
 | logs | `2026-12-23-build-TOOL-dPinnedCorpus-4-1-acceptance-ledger.md`, `2026-12-23-build-TOOL-dPinnedCorpus-3-1-acceptance-ledger.md` and 3 more under build/ |
 | open asks | `BACKLOG.md`, 1 open |

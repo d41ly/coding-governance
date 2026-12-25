@@ -2863,7 +2863,7 @@ n=$((n+1))
   # PYBIN is inherited from the enclosing suite scope.
   WORK="$_tdw"
   # shellcheck disable=SC1090
-  eval "$(sed -n '/^print_process_rows() {/,/^}/p;/^scan_descendants() {/,/^}/p;/^remove_descendants() {/,/^}/p;/^run_leg_reap() {/,/^}/p;/^GATE_REAP_BOUND=/p;/^run_outstanding_reap() {/,/^}/p' "$KITDIR/run-gates.sh")"
+  eval "$(sed -n '/^read_ps_table() {/,/^}/p;/^print_process_rows() {/,/^}/p;/^read_process_rows() {/,/^}/p;/^scan_descendants() {/,/^}/p;/^remove_descendants() {/,/^}/p;/^run_leg_reap() {/,/^}/p;/^GATE_REAP_BOUND=/p;/^run_outstanding_reap() {/,/^}/p' "$KITDIR/run-gates.sh")"
   bash -c "bash -c 'sleep 300 # $_tdm-gc' & sleep 300 # $_tdm-leg" &
   _tdleg=$!
   sleep 2
@@ -4100,7 +4100,7 @@ check_hv_value "S18 an unmeasurable key is named once on a reusing bar" \
 # 9e. AC11's second arm — THE WALK DIES ON A DEAD ROOT. `run_leg_reap`, sliced out of the runner, run
 #     against a root that has ALREADY exited leaves its orphan ALIVE; the same reap against a LIVE root
 #     reaches it. This is the measurement that rules out placing the reap after the pool drains.
-awk '/^(print_process_rows|scan_descendants|remove_descendants|run_leg_reap)\(\) \{/,/^}/' \
+awk '/^(read_ps_table|print_process_rows|read_process_rows|scan_descendants|remove_descendants|run_leg_reap)\(\) \{/,/^}/' \
   "$KITDIR/run-gates.sh" > "$HV/reap.sh"
 bash -c '( trap "" TERM; while :; do sleep 1; done ) & echo $! > "$1"; exit 0' _ "$HV/gc.dead" &
 _hvroot=$!; wait "$_hvroot" 2>/dev/null
@@ -4124,7 +4124,7 @@ check_hv_value "AC11 the same reap rooted at a LIVE pid reaches it" "$(kill -0 "
 #      process-monitor kit's self-test covers the end. Red when the second call is cut. With no runnable timeout
 #      no leg leads a group: a counted skip.
 if [ "$HAVE_TIMEOUT" = 1 ]; then
-  awk '/^(print_process_rows|scan_group|remove_group_residue|add_health_event)\(\) \{/,/^}/; /^HEALTH_LOG_CAP_LINES=/' "$KITDIR/run-gates.sh" \
+  awk '/^(read_ps_table|print_process_rows|read_process_rows|scan_group|remove_group_residue|add_health_event)\(\) \{/,/^}/; /^HEALTH_LOG_CAP_LINES=/' "$KITDIR/run-gates.sh" \
     | sed 's/kill -9 /: /' > "$HV/residue.sh"
   sed -n '/^    \[ "\$RESIDUE_ENDED" = 0 \]/,/run_own_residue/p' "$KITDIR/run-gates.sh" > "$HV/residue-log.sh"
   timeout 120 bash -c 'trap "" TERM; echo $$ > "$1"; while :; do sleep 1; done' _ "$HV/residue.pid" & _hvroot=$!
@@ -5780,7 +5780,7 @@ if [ -r "/proc/$$/winpid" ]; then
 else
   echo "canary: SKIP the process-monitor scope probe — this host's /proc names no Windows pid, so the runner never spawns it"; n=$((n+2))
 fi
-awk '/^print_process_rows\(\) \{/,/^}/; /^scan_descendants\(\) \{/,/^}/; /^remove_descendants\(\) \{/,/^}/; /^run_leg_reap\(\) \{/,/^}/' "$KITDIR/run-gates.sh" > "$PM/reap.sh"; _pmb=$(cygpath -u "$PM" 2>/dev/null) || _pmb=$PM
+awk '/^read_ps_table\(\) \{/,/^}/; /^print_process_rows\(\) \{/,/^}/; /^read_process_rows\(\) \{/,/^}/; /^scan_descendants\(\) \{/,/^}/; /^remove_descendants\(\) \{/,/^}/; /^run_leg_reap\(\) \{/,/^}/' "$KITDIR/run-gates.sh" > "$PM/reap.sh"; _pmb=$(cygpath -u "$PM" 2>/dev/null) || _pmb=$PM
 for _pml in 1 0; do
   sleep 60 & _pmp=$!
   _pmo=$( PROCMON_OK=1; CEILINGS_LIVE=$_pml; ROOT="$PM/r"; PROCMON_REAP="$PMK/reap.py"
