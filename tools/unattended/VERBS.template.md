@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.162 -->
+<!-- gov:kit unattended@1.163 -->
 [memory/guides/UNATTENDED-VERBS.md · Level 3 · Binding with the unattended protocol, the verbs a run calls; yields to levels 0 to 2]
 # Unattended runs — the verbs
 
@@ -603,7 +603,8 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   key over its ref, `refs/gov/leases/<tail>` or the legacy one, and its run
   record's blob at the default branch's tracking ref (`k1:?` where that record is absent or the lease
   is a cadence run's; `-` where python or the loop kit does not resolve), and only that form spends
-  the key's one python spawn; a driver released before the flag ignores it and prints five;
+  the key's one python spawn; a driver released before the flag ignores it and prints five.
+  Any other second word prints `claims — not read`, naming it, and exits 2, having read nothing.
   `claims: none` when there is none, and exit 2 with check 109 when the remote does not answer, never
   an empty list. Where `RUN_CLAIMS` is not `on` it prints the single line `claims: off`, exits 0
   and reads nothing, since no verb writes or reads a claim then; `git ls-remote <remote>
@@ -1081,6 +1082,12 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   refused with the rest. Where `RUN_CLAIMS` is `on` it writes `held` into the run's claim once the
   record is staged, announcing on one line a claim it may not write. The contract is
   `UNATTENDED-STOPS.md`.
+- `--restart-prompt` — `--restart-prompt <slug>`, the three prompt lines a HELD run's restart is launched
+  with, printed for the node tick, which launches it once the fire instant has passed: the build and its
+  worktree, the `--resume <slug> --scheduled <held-at>` call to make, and what to do where the driver
+  refuses. Read-only and offline, so it reads the phase as RECORDED. The hold's reason is free text and
+  is never in the prompt. A record that is not `HELD`, or that carries no `held-at`, prints nothing on
+  stdout and one line on stderr, so the tick, which reads the lines, launches nothing.
 - `--handoff` — the exit for a run whose work is sound and which an owner must land, or decide
   first. `--handoff <slug> --code owner-landing|owner-decision --reason <text>` plus exactly one of
   `--reaped <id>` and `--keepalive-unreachable <node>`. It is `--hold` with the condition fixed at

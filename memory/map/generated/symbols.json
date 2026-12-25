@@ -1348,6 +1348,11 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "add_chain_row",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.test.sh"
+    },
+    {
       "id": "add_claim_key",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -3911,6 +3916,11 @@
       "id": "build_class_model",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "build_closable_run",
+      "kind": "function",
+      "file": "tools/unattended/runlog-writer.test.sh"
     },
     {
       "id": "build_clusters",
@@ -13973,6 +13983,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_stop_path",
+      "kind": "function",
+      "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
       "id": "check_stop_replay",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -15226,6 +15241,11 @@
       "id": "check_witness_classes",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
+    },
+    {
+      "id": "check_witness_sha",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.sh"
     },
     {
       "id": "check_work_landed",
@@ -19546,6 +19566,11 @@
       "id": "derive_kit_file",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "derive_kit_files",
+      "kind": "function",
+      "file": "tools/unattended/fixture-kits.sh"
     },
     {
       "id": "derive_kit_glob",
@@ -25528,6 +25553,11 @@
       "file": "tools/run-gates/keep_tails.py"
     },
     {
+      "id": "load_fixture_home",
+      "kind": "function",
+      "file": "tools/unattended/fixture-kits.sh"
+    },
+    {
       "id": "load_fixture_report",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
@@ -28393,6 +28423,11 @@
       "file": "tools/runtime/conformance.py"
     },
     {
+      "id": "measure_suite_legs",
+      "kind": "function",
+      "file": "tools/unattended/runlog-writer.test.sh"
+    },
+    {
       "id": "measure_timeline_events",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -30316,6 +30351,11 @@
       "id": "print_fixture_log",
       "kind": "function",
       "file": "tools/hooks/actions-free.fixture.sh"
+    },
+    {
+      "id": "print_fixture_refusal",
+      "kind": "function",
+      "file": "tools/unattended/fixture-kits.sh"
     },
     {
       "id": "print_follow_fixture",
@@ -33428,11 +33468,6 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
-      "id": "read_claim_ref",
-      "kind": "function",
-      "file": "tools/unattended/unattended.test.sh"
-    },
-    {
       "id": "read_claim_replay",
       "kind": "function",
       "file": "tools/memory-tree/gov-claim.sh"
@@ -33446,6 +33481,11 @@
       "id": "read_claim_slugs",
       "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
+    },
+    {
+      "id": "read_claim_tip",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "read_claims",
@@ -37923,6 +37963,11 @@
       "file": "tools/loop/placement.py"
     },
     {
+      "id": "read_owner_stop",
+      "kind": "function",
+      "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
       "id": "read_pack_lines",
       "kind": "function",
       "file": "tools/check-wiring.test.sh"
@@ -40013,6 +40058,11 @@
       "file": "tools/memory-tree/adopt_program.py"
     },
     {
+      "id": "read_round_dates",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.sh"
+    },
+    {
       "id": "read_rounds_of",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
@@ -40071,6 +40121,11 @@
       "id": "read_row_hold",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "read_row_ids",
+      "kind": "function",
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "read_row_kinds",
@@ -51393,11 +51448,6 @@
       "file": "tools/memory-tree/merge-rows.py"
     },
     {
-      "id": "row_ids_of",
-      "kind": "function",
-      "file": "tools/unattended/unattended.sh"
-    },
-    {
       "id": "rownorm",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.test.sh"
@@ -59883,6 +59933,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "scan_chain_rounds",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.sh"
+    },
+    {
       "id": "scan_chain_specs",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
@@ -60763,6 +60818,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "scan_rescope_gaps",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.sh"
+    },
+    {
       "id": "scan_retired_args",
       "kind": "function",
       "file": "tools/govkit/steps/retired_dispatch_args.py"
@@ -61386,6 +61446,11 @@
       "id": "seed_fixture_commit",
       "kind": "function",
       "file": "tools/hooks/format-guard.test.sh"
+    },
+    {
+      "id": "seed_fixture_kits",
+      "kind": "function",
+      "file": "tools/unattended/fixture-kits.sh"
     },
     {
       "id": "seed_gates_run",
@@ -67463,6 +67528,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "write_generator_stub",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "write_gov_files",
       "kind": "function",
       "file": "tools/govkit/fixtures/retired_edits.py"
@@ -68468,6 +68538,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "write_pinned_driver",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "write_pins",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
@@ -68821,6 +68896,11 @@
       "id": "write_readers_spec",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
+      "id": "write_ready_spec",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "write_recall_card",
@@ -69356,6 +69436,11 @@
       "id": "write_scratch_unit",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
+    },
+    {
+      "id": "write_second_run_round",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.test.sh"
     },
     {
       "id": "write_second_spec",
