@@ -2840,6 +2840,7 @@ tools/memory-tree/routed_commits.py::run_selftest.run_leg	none	1	11b9fec34c6bb17
 tools/memory-tree/routed_commits.py::run_selftest.run_limits_verb	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/routed_commits.py::run_selftest.run_log_stub	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/routed_commits.py::run_selftest.run_message_verb	none	1	818cebdf0d8e5027cdb9c358c3dde2f32c39dced	seeded
+tools/memory-tree/routed_commits.py::run_selftest.run_plain_git	none	1	5e8a2b1a798421b37eab6b1371f81e8a91da9f4b	seeded
 tools/memory-tree/routed_commits.py::run_selftest.run_tip_verb	none	1	cc56aed070c26230b31137ed97ece3c27ea79475	seeded
 tools/memory-tree/routed_commits.py::run_selftest.write_landing	none	1	11b9fec34c6bb1770e6570d575f6f61f4bc97c5f	seeded
 tools/memory-tree/row_grammar.py::ParsedRow.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

@@ -29,6 +29,8 @@
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-2-5-builder.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-2-5-builder.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-2-6-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-2-6-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-2-7-builder.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-2-7-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-aLapsedWaiver-2-8-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-2-8-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aLapsedWaiver-2-9-builder.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-2-9-builder.md) | log | — |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-2-fix-round-1.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-2-fix-round-1.md) | research | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-3 |
 | [2026-12-25-prompt-TOOL-aLapsedWaiver-2-fix-round-2.md](../prompts/2026-12-25-prompt-TOOL-aLapsedWaiver-2-fix-round-2.md) | research | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-3 |
 | [2026-12-25-review-TOOL-aLapsedWaiver-1-diff-review-round1.md](../reviews/2026-12-25-review-TOOL-aLapsedWaiver-1-diff-review-round1.md) | diff-review | TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-3 |
