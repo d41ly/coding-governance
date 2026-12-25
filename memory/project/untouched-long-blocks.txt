@@ -1469,7 +1469,6 @@ tools/unattended/run-unattended-gates.sh	38b7c995	44	9bca85ec571a85496a4f7f86456
 tools/unattended/run-unattended-gates.sh	4189f864	51	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/run-unattended-gates.sh	6783fac0	15	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/unattended/run-unattended-gates.sh	f57b66b6	15	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
-tools/unattended/runlog-writer.test.sh	4189f864	38	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/runtime/stall-recorder.test.sh	4189f864	22	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/runtime/stop-guard.js	4faa93e6	13	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/runtime/stop-guard.test.sh	4189f864	23	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded

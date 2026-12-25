@@ -3878,6 +3878,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "build_closable_run",
+      "kind": "function",
+      "file": "tools/unattended/runlog-writer.test.sh"
+    },
+    {
       "id": "build_clusters",
       "kind": "function",
       "file": "tools/lexicon/canon.py"
@@ -28111,6 +28116,11 @@
       "id": "measure_start_context",
       "kind": "function",
       "file": "tools/runtime/conformance.py"
+    },
+    {
+      "id": "measure_suite_legs",
+      "kind": "function",
+      "file": "tools/unattended/runlog-writer.test.sh"
     },
     {
       "id": "measure_timeline_events",

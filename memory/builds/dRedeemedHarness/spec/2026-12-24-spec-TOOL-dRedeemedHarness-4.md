@@ -1,11 +1,15 @@
 # TOOL-dRedeemedHarness-4 — the run-log writer's suite reads the driver's exits, close, id grammar and legs as they are
 
-**Status:** INPROGRESS · rev-1 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 4 · closes TOOL-dCalibratedLens-55 · ratified 2026-12-24
+**Status:** CLOSED · rev-1 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 4 · closes TOOL-dCalibratedLens-55 · ratified 2026-12-24
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-24-build-TOOL-dRedeemedHarness-4-1-acceptance-ledger.md](../build/2026-12-24-build-TOOL-dRedeemedHarness-4-1-acceptance-ledger.md) | journal | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-4-deviation-15.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-4-deviation-15.md) | deviation | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-4-deviation-16.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-4-deviation-16.md) | deviation | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-4-widen-2.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-4-widen-2.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 
 <!-- /gen:spec-records -->
