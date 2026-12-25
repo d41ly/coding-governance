@@ -2,7 +2,7 @@
 name: build
 description: Start an ATTENDED code build with `run`, which hands it to the node's supervisor - spec writers, the spec audit where the owner declared one, one builder per unit, the closing review and one bar - and follow it from this session; where `run` says the build is hosted in session, drive the harness pipeline here with every call bound to its act. Use after /session-kickoff's READY card and the owner's go, for a build that writes product code. Do NOT use for a run that merges and pushes with no owner turn, which is /unattended, or for a change that writes no product code.
 ---
-<!-- gov:kit roles@1.37 -->
+<!-- gov:kit roles@1.39 -->
 [.claude/skills/build/SKILL.md · Level 4 · A Skill, followed when its trigger holds; yields to levels 0 to 3]
 
 # Attended builds
@@ -64,8 +64,8 @@ raises reaches you as an owner item, answered through its command.
 
 ## Stage 6 — closing-review
 
-The supervisor runs the closing review as M8 composes it, and each blocker's fix as a pass of the unit
-it lands in; this session shows `run.py <slug> --follow`.
+The supervisor runs the closing review as M8 composes it, one fix pass for everything below a
+blocker, and a unit for each blocker; this session shows `run.py <slug> --follow`.
 
 ## Stage 7 — gate-bar
 
@@ -91,17 +91,24 @@ follow it instead.
   hand-out's `nextAction` orders them.
 - A fork goes to the owner through `AskUserQuestion`, never to a park: no mandate delegates it (M3).
 - You write no freeform agent prompt. A direct spawn is an `Agent` call whose `subagent_type` is the
-  role rendered, whose `prompt` is the render's output, unchanged, and whose `description` is the name
+  role rendered, whose `prompt` is the two lines the render prints, unchanged, and whose `description` is the name
   the render prints on stderr after `handoff: description — `; the spawn guard refuses any other.
-  While `prompts.author` is `prompt-writer`, its default, a direct spawn is the prompt writer's three
-  calls: render the prompt writer with `--for`, spawn it, render the role with `--framed-by` and spawn that:
-  `python {{KIT_DIR}}/handoff.py render --role gov-prompt-writer --for <role> --build <slug> --unit <id> --input question=<your details> --input <key>=<value> --part task`
-  `python {{KIT_DIR}}/handoff.py render --role <role> --build <slug> --unit <id> --input <key>=<value> --framed-by <the prompt writer's agent id> --part task`
-  The second render reads the prompt writer's return from its transcript, so you retype none of it.
+  While `prompts.author` is `prompt-writer`, its default, a direct spawn takes one render and two spawns: render
+  the prompt writer with `--for`, spawn it, and spawn the role with the `spawn` lines as `prompt` and the
+  `description` it returned:
+  `python {{KIT_DIR}}/handoff.py render --role gov-prompt-writer --for <role> --build <slug> --unit <id> --input question=<your details> --input <key>=<value> --part pointer`
+  Give that render every `--input`, `--item`, `--allowance` and `--read` the role needs: the prompt writer's own
+  `handoff.py frame` renders the role from them, and a hook refuses that verb to you. Name any previous return
+  the task builds on by its path in `input:question`, and the prompt writer reads it. A refusal whose `actor` is
+  `producer` says the spec no longer matches the tree: spawn `gov-spec-writer` on it, then frame again. The framing of
+  `gov-spec-writer` carries no drift block, so that spawn is not refused for the same drift. Where its return holds
+  `job` and no `spawn`, render the role yourself and spawn that:
+  `python {{KIT_DIR}}/handoff.py render --role <role> --build <slug> --unit <id> --input <key>=<value> --framed-by <the prompt writer's agent id> --part pointer`
+  This render reads the prompt writer's return from its transcript, so you retype none of it.
   Several tasks of one role at one item take one prompt-writer call while `prompts.batch` is `per-batch`, its
   default: give the first line `--item <tag>`, one `--unit <id>` per unit and no `--input spec=`, spawn it once, then
-  run the second line once per unit with that one agent id. Under `per-task` each unit takes its own three calls.
-  Under `requesting-worker-rendered` the second line alone, with no `--framed-by`, is the spawn.
+  run the second line once per unit with that one agent id. Under `per-task` each unit takes its own calls.
+  Under `requesting-worker-rendered` that line alone, with no `--framed-by`, is the spawn.
   Each `Agent` call also carries `effort`: its role's value in the JSON
   `handoff.py role-efforts --model <id>` prints, on every direct spawn and for any model.
   Every harness call carries `roles`, the JSON `handoff.py harness-args <harness>` prints, and
@@ -126,7 +133,9 @@ READY line's; `roles` from `handoff.py harness-args unattended-build`; `efforts`
 `handoff.py stage-efforts spec-write --model <id>`;
 beside `efforts`, `retries` from `policy.py get roles.retries`; `specAudit` only where the build
 README declares `spec-audit:`; `disposal` beside it, the value on that read's
-`spec-disposal:` line, omitted on `absent`. Act on its `nextAction`. Its AUDIT stage is the spec
+`spec-disposal:` line, omitted on `absent`; `inFlight` is the units whose spec reads INPROGRESS, and
+`deferred` those whose status column in that read is DEFERRED, which hold back no unit whose parents come
+from `order`; call the harness again as the hand-out's `later` says. Act on its `nextAction`. Its AUDIT stage is the spec
 review, and runs only where `specAudit` was passed (M4).
 
 ### Hosted build
@@ -134,7 +143,9 @@ review, and runs only where `specAudit` was passed (M4).
 Until `python {{TOOL_ROOT}}runtime/next.py <slug>` ends with `next — none · terminal`, for the next READY unit:
 
 1. set its spec's status to INPROGRESS and its date to today, an edit touching nothing else: the
-   owner's go is the approval INPROGRESS records;
+   owner's go is the approval INPROGRESS records. One records commit carries this edit, the fold and CLOSED
+   status of the unit before it, and the prompt files, under `Pass: none`. A direct spawn's framed prompt is
+   cut after this commit, which re-renders the spec's record table: the spawn guard refuses an older frame;
 2. append a `## route` naming the unit, as the brief skeleton's route lines say, through the kickoff
    check script's `--card --append`;
 3. call the hand-out's `dispatch.scriptPath` with `dispatch.args` plus `unitId`, `specPath`,
@@ -144,25 +155,37 @@ Until `python {{TOOL_ROOT}}runtime/next.py <slug>` ends with `next — none · t
    --unit <id> --input prompt=<briefPath> --input spec=<specPath>`, cut just before the call, on every
    dispatch, and `divergence` from `policy.py get build.divergence`, read once before the first
    dispatch, as the hand-out's `dispatch.readDivergence` orders;
-4. act on the return's `nextAction`, where it carries one, before the next dispatch;
-5. on a return carrying `fold`, act on it as it says, beside the next dispatch and never before it, or before the
-   build's close where no dispatch follows;
+4. start the return's `nextAction`, where it carries one, in the background, and go on. A unit that consumes
+   from this one, or declares a file it declared, waits for the verdict, and a red is fixed before such a unit
+   starts. While a pass is being built in the run's own tree, a red is fixed after that pass returns. A pass
+   worktree is merged back without waiting. Holding the unit back is an instruction and no refusal, because
+   a check killed half way must never wedge a run. Start a check that returned no verdict again, and have every
+   one back before the closing bar;
+5. on `committed: true`, set the returned unit's spec to CLOSED and its date to today, an edit touching
+   nothing else, and act on a `fold` the return carries as it says. Both go in the next records commit, or in
+   the build's closing one where no dispatch follows;
 6. on `diverged: true`, write a revision record under the build's `prompts/` holding `## The brief`
    and no `## The prompt`, its Goal the builder's `why` verbatim and its other four sub-heads copied
    from the build's brief; spawn `gov-spec-writer` on it with `--input spec=<path> --input
    prompt=<that record>`; then dispatch the unit again. On `exit: 'deferred-platform'` the builder
    returned nothing: dispatch the unit again ONCE with identical args, and on a second
-   `deferred-platform` hold, as a deferred review is held. On any other `committed: false`, stop and
-   bring the `why` to the owner.
+   `deferred-platform` hold, as a deferred review is held. On a `why` that opens `WONTDO:`, set the spec to
+   WONTDO with that reason and its tail pointer in the next records commit, go on to the next unit, and do
+   not dispatch this one again; `gov-spec-writer` writes the tail where the write guard admits only a
+   status edit. The route is closed to a unit promoted from a review finding, added for a closing-review
+   BLOCKER or reopened for a fix pass: its spec keeps its status. There, and on any other
+   `committed: false`, stop and bring the `why` to the owner.
 
 ### Hosted closing review and bar
 
 Call `{{TOOL_ROOT}}workflows/tier2-review.js` as M8 composes it, adding `roles` from
 `handoff.py harness-args tier2-review`, `efforts` from
 `handoff.py stage-efforts closing-review --model <id>`,
-and beside `efforts`, `retries` from `policy.py get roles.retries`. Each blocker's fix is a pass of the unit it lands in: write
-the finding into a fix record under `prompts/`, set that unit back to INPROGRESS by the same
-status-only edit, and dispatch it with that record as `briefPath`. Then re-review the fix (M8).
+and beside `efforts`, `retries` from `policy.py get roles.retries`. One fix pass repairs everything
+below a blocker: write the findings into a fix record under `prompts/`, set the unit most of them land in back to
+INPROGRESS by the same status-only edit, and dispatch it with that record as `briefPath`. Once it returns
+committed, close that unit again as step 5 of the build says. Each blocker
+becomes a unit of its own, specced and built as any other. Then re-review the fix (M8).
 Then `bash {{TOOL_ROOT}}run-gates/run-gates.sh`, once, after the last unit is terminal; the governing
 doc's merge-bar section decides its flags.
 

@@ -29,9 +29,10 @@ gotcha-classes = ["a-grep-for-a-word-is-a-presence-probe.md",
   "unvalidated-arg-reaches-an-agent-shell-line.md", "helper-whose-only-caller-is-its-selftest.md",
   "doc-names-an-argument-the-code-never-reads.md", "comment-claims-a-check-the-case-does-not-run.md",
   "forwarded-arg-opens-an-unhandled-return-shape.md", "fixture-plants-a-state-no-writer-makes.md",
+  "advisory-line-no-caller-relays.md",
   "filter-term-no-fixture-reaches.md", "record-address-trusted-over-its-file-name.md",
   "one-crlf-line-sets-the-whole-file-ending.md", "one-raising-case-ends-the-whole-run.md",
-  "commit-time-diff-blind-to-amend.md"]
+  "commit-time-diff-blind-to-amend.md", "stray-spacing-edit-rides-along.md"]
 guides = []
 backlog-shards = []
 lexicon-verbs = []

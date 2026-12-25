@@ -173,7 +173,7 @@ rows, each a `stage`, a `role`, a `command` and a `when`:
 [[drive]]
 stage = "build"
 role = "gov-builder"
-command = "python <prefix>/roles/handoff.py render --role gov-builder --build <slug> --unit <id>"
+command = "python <prefix>/roles/handoff.py render --role gov-builder --build <slug> --unit <id> --part pointer"
 when = "a unit whose spec is READY"
 ```
 

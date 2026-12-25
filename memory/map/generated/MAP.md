@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 205 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 213 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -400,6 +400,7 @@ Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `absence-assertion-over-whole-file-text.md` | baseline |
 | `absence-read-from-one-of-several-homes.md` | build-method |
 | `adopter-migration-sweep.md` | review-harnesses |
+| `advisory-line-no-caller-relays.md` | memory-tree-hygiene |
 | `agent-output-interpolated-into-an-instruction.md` | unattended |
 | `allocation-knob-without-a-ceiling.md` | run-gates-turnstile |
 | `allowlist-narrower-than-the-root-it-guards.md` | agent-cap |
@@ -418,11 +419,13 @@ Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `boundary-arm-sits-past-its-margin.md` | unattended-stops |
 | `bounded-through-a-pipe-is-unbounded.md` | run-gates, unattended |
 | `budget-row-not-remeasured-after-added-arms.md` | policy |
+| `caller-checked-but-not-its-argument.md` | agent-cap |
 | `canary-waits-on-a-rendezvous-not-a-clock.md` | run-gates |
 | `carried-forward-row-read-as-current.md` | agent-cap |
 | `changed-mode-selection-ignores-doc-reads.md` | run-gates |
 | `check-format-grades-two-populations.md` | build-readme-surface |
 | `check-grades-one-layer-of-a-layered-config.md` | policy |
+| `command-guard-reads-one-spelling.md` | agent-cap |
 | `comment-claims-a-check-the-case-does-not-run.md` | memory-tree-hygiene |
 | `commit-time-diff-blind-to-amend.md` | memory-tree-hygiene |
 | `concurrency-is-not-a-budget.md` | baseline |
@@ -495,6 +498,7 @@ Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `msys-grep-counts-cr-on-every-line.md` | session-kickoff |
 | `name-search-resolves-a-namesake.md` | memory-tree-hygiene |
 | `naming-leg-grades-what-python-named.md` | lexicon |
+| `new-record-overwrites-the-one-of-its-name.md` | unattended |
 | `node-check-is-not-a-syntax-gate.md` | review-harnesses |
 | `nt-against-a-missing-file-is-true.md` | runlog |
 | `observation-before-the-last-fold-of-the-same-commit.md` | build-method |
@@ -506,8 +510,10 @@ Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `one-value-field-records-a-mixed-outcome.md` | build-method |
 | `orchestrator-hand-off-owed-a-disposition.md` | unattended-stops |
 | `overlap-judged-from-the-invocation-interval.md` | run-gates-turnstile |
+| `own-commit-read-as-drift.md` | roles |
 | `owner-item-without-its-reject-outcome.md` | build-method |
 | `parser-drops-rows-it-cannot-place.md` | memory-tree-hygiene |
+| `path-identity-compared-by-its-spelling.md` | unattended |
 | `path-keyed-row-strands-on-a-rename.md` | build-method |
 | `path-list-input-read-as-options.md` | playbook |
 | `pin-copied-from-another-corpus.md` | baseline |
@@ -535,6 +541,7 @@ Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `refusal-message-prints-a-figure-its-check-does-not-compare.md` | process-monitor |
 | `remedy-offered-before-the-check-that-refuses-it.md` | session-kickoff |
 | `remedy-probe-opens-an-unchecked-path.md` | session-kickoff |
+| `remedy-rewrites-the-sha-a-record-is-keyed-on.md` | unattended |
 | `remote-write-without-an-unreachable-outcome.md` | build-method |
 | `reseed-at-a-later-sha-launders-the-base.md` | build-method |
 | `retired-name-reintroduced-by-a-fix-pass.md` | unattended |
@@ -554,6 +561,7 @@ Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `staged-break-substitutes-a-synthetic-value.md` | unattended |
 | `status-set-in-a-subshell.md` | unattended |
 | `step-depends-on-a-later-build.md` | build-method |
+| `stray-spacing-edit-rides-along.md` | memory-tree-hygiene |
 | `structured-record-split-on-whitespace.md` | unattended |
 | `subagent-scratch-overwrites-the-parents-files.md` | build-method |
 | `subprocess-resolves-a-different-shell.md` | baseline |

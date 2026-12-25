@@ -517,5 +517,283 @@ for ex in 1 0 2; do
 done
 cd "$tmp" || exit 2
 
+# ---- one list, last, and a render in every form of the commit, TOOL-aSingleRefusal-1 -------------------------
+# Stand-ins at a root install, each reading the index GIT_INDEX_FILE names, so an arm grades what the COMMIT holds.
+# Under memory/, `map.txt` is stale while it is not `src/app.txt`, and `LIVE.md` while it is not `live ` and
+# the map, so it can be right only after the map is; a staged record named `bad-name` fails check 5. The derived runner also
+# prints the tracked `.say`, when it is not empty, and fails. The renderers read the work tree, as the real ones do;
+# `gen_map.py` creates `made.txt` beside the map and exits as `.map-rc` says, and the index generator refuses
+# a build README that types a `status:` with the real one's line on stdout. `.switch` is the policy value. Each leg's
+# stand-in adds its letter to `.git/runs` at every run.
+# The derived leg's refusal line is its producer's, as `fail_tpl` is: a function renamed there, or a reworded print, ends
+# the suite here instead of leaving every arm below green over a line nothing prints (TOOL-aSingleRefusal-4 S4).
+map_src=$repo_src/$(cd "$repo_src" && git ls-files -- '*test_codebase_map.py' | head -n 1)
+map_fn=test_generated_artifacts_are_fresh; map_slot='{fn.__name__}'
+map_tpl=$(grep -o 'print(f"FAIL {fn.__name__}' "$map_src" | head -n 1)
+[ -n "$map_tpl" ] && grep -q "^def $map_fn(" "$map_src" || { echo "FAIL $map_src holds no $map_fn, or no FAIL line of its name — the render arms cannot run"; exit 2; }
+map_tpl=${map_tpl#*\"}; map_entry=${map_tpl/"$map_slot"/$map_fn}
+# /map line
+init_refusal_repo() { # <name> -> cwd in a fresh repository at $tmp/<name>, everything committed and nothing stale
+  rm -rf "${tmp:?}/$1"; mkdir -p "$tmp/$1"; cd "$tmp/$1" || exit 2
+  git init -q --template= -b main
+  cm=codebase-map; mkdir -p hk "$mt" "$rg_kit" "$cm" "$pk" vendor memory/builds/tB src
+  cp "$HOOK" hk/pre-commit; chmod +x hk/pre-commit; git config core.hooksPath hk; cp "$repo_src/$resolver" vendor/
+  printf '%s\n' \
+    '#!/usr/bin/env bash' \
+    'echo "progress: grading"; rc=0; echo d >> .git/runs' \
+    '[ ! -s .say ] || { cat .say; rc=1; }' \
+    '[ "$(git show :memory/map.txt)" = "$(git show :src/app.txt)" ] || { echo "'"$map_entry"'"; echo "    memory/map.txt is stale"; rc=1; }' \
+    'echo "ok   test_other"' \
+    'if [ "$rc" = 0 ]; then echo "pre-commit: map ok"; else echo "pre-commit: map FAILED (rc 1)"; fi' \
+    'exit "$rc"' \
+    > "$rg_kit/$rg_kit.sh"
+  cat > "$mt/$hy" <<'EOF'
+#!/usr/bin/env bash
+echo "memory-hygiene: grading"; rc=0; echo h >> .git/runs
+bad=$(git diff --cached --name-only -- memory | grep bad-name) && { echo "HYGIENE check 5 FAILED — recording-file names not matching:"; echo "$bad"; rc=1; }
+[ "$(git show :memory/LIVE.md)" = "live $(git show :memory/map.txt)" ] || { echo "HYGIENE check 9 FAILED — generated build index differs:"; echo "memory/LIVE.md (stale)"; rc=1; }
+echo "memory-hygiene: check 31: held"
+exit "$rc"
+EOF
+  printf '%s\n' \
+    'import sys' \
+    'for path in ("memory/map.txt", "memory/made.txt"):' \
+    '    open(path, "w", newline="\n").write(open("src/app.txt").read())' \
+    'print("map: half written")' \
+    'sys.exit(int(open(".map-rc").read()))' \
+    > "$cm/gen_map.py"
+  printf '%s\n' \
+    'import subprocess, sys' \
+    'print("build-index: slot filled")' \
+    'if "status:" in open("memory/builds/tB/README.md").read():' \
+    '    print("build-index: memory/builds/tB/README.md types a status its specs carry")' \
+    '    sys.exit(1)' \
+    'open("memory/LIVE.md", "w", newline="\n").write("live " + open("memory/map.txt").read())' \
+    'if sys.argv[1] == "--write-staged":' \
+    '    subprocess.run(["git", "add", "memory/LIVE.md"], check=True)' \
+    > "$mt/gen_build_index.py"
+  echo 'print(open(".switch").read().strip())' > "$pk/policy.py"
+  echo on > .switch; echo 0 > .map-rc; : > .say; echo base > other.txt; echo "# tB" > memory/builds/tB/README.md
+  echo v0 > src/app.txt; echo v0 > memory/map.txt; echo "live v0" > memory/LIVE.md
+  git add -A; git commit -q --no-verify -m fixture
+}
+run_form_commit() { # <plain|all|paths> <path...> -> out, rc: one `git commit` of the paths in that form
+  local form=$1; shift
+  case $form in
+    plain) git add -- "$@"; out=$(git commit -qm "$form" 2>&1); rc=$? ;;
+    all) out=$(git commit -qam "$form" 2>&1); rc=$? ;;
+    paths) git add -N -- "$@"; out=$(git commit -qm "$form" -- "$@" 2>&1); rc=$? ;;
+  esac
+}
+check_reason_line() { # <entry text> <text> -> 0 when the line under that entry of `out`'s list holds the text
+  grep -A1 -E "^  [0-9]+\. .*$1" <<< "$out" | tail -n 1 | grep -E '^     render NOT staged — ' | grep -qF -- "$2"
+}
+
+# AC1: three refusal lines of the two shapes, from two legs, among progress lines. The last four lines are the count
+# and the three entries. Red with the list cut from the hook's exit.
+init_refusal_repo one-list
+printf '%s\n' "FAIL test_dossier_holds_no_prose" "    a.md:3 prose" "progress: next" "FAIL test_dossier_prose_carries_no_typed_count" "    a.md:9 3 files" > .say
+echo x > memory/bad-name.md
+run_form_commit plain .say memory/bad-name.md
+want=("REFUSED — 3 fault(s)" "1. FAIL test_dossier_holds_no_prose · a.md:3 prose" "2. FAIL test_dossier_prose_carries_no_typed_count · a.md:9 3 files" "3. HYGIENE check 5 FAILED — recording-file names not matching: · memory/bad-name.md")
+mapfile -t got < <(tail -n 4 <<< "$out"); r=$rc
+for i in 0 1 2 3; do case ${got[i]:-} in *"${want[i]}"*) ;; *) r=0 ;; esac; done
+ck "aSR-1 AC1 three faults of two legs are the hook's last lines, counted and numbered" "$r" 1
+# /AC1
+
+# TOOL-aSingleRefusal-4 AC6: the shapes of an entry, compared whole. A leg that prints no refusal line is listed by the
+# runner's own line for it; an entry joins three lines and not the fourth, stops at a passing test's line, and is cut at
+# 300 characters. Each red with its own branch of `add_refused_gate` cut.
+init_refusal_repo entry-shapes; printf -v long 'x%.0s' {1..400}; long="FAIL test_long $long"
+printf '%s\n' "pre-commit: other FAILED (rc 1)" "FAIL test_four" "    one" "    two" "    three" "    four" \
+  "FAIL test_one" "    one" "ok   test_between" "$long" > .say
+run_form_commit plain .say; mapfile -t got < <(tail -n 5 <<< "$out")
+case ${got[0]:-} in *"REFUSED — 4 fault(s)"*) r=$rc ;; *) r=0 ;; esac; ck "aSR-4 AC6 four faults are counted" "$r" 1
+names=("a leg with no refusal line is listed by the runner's line" "an entry joins three lines and not the fourth" \
+  "a passing test's line ends an entry" "an entry is cut at 300 characters")
+want=("other FAILED (rc 1)" "FAIL test_four · one · two · three" "FAIL test_one · one" "${long:0:300}")
+for i in 0 1 2 3; do [ "${got[i+1]:-}" = "  $((i+1)). ${want[i]}" ]; ck "aSR-4 AC6 ${names[i]}" $? 0; done
+# /AC6 shapes
+
+# AC2, AC3: a stale map and index land in one try, both renders in HEAD and the status clean, in every form. A bad
+# record added by name alone, given by path or under -a, is refused. Red with the add into `index.lock` cut, and with
+# the hygiene leg, or the staged read, taken outside the handed index.
+init_refusal_repo every-form; n=0
+for form in plain all paths; do
+  n=$((n+1)); echo "v$n" > src/app.txt; run_form_commit "$form" src/app.txt; r=$rc
+  [ "$(git show HEAD:memory/map.txt)" = "v$n" ] && [ "$(git show HEAD:memory/made.txt)" = "v$n" ] && [ "$(git show HEAD:memory/LIVE.md)" = "live v$n" ] || r=1
+  [ -z "$(git status --short)" ] || r=1
+  ck "aSR-1 AC2 $form: a stale map and index land in one try, both inside the commit, and the status is clean" "$r" 0
+done
+echo x > memory/bad-name.md; run_form_commit paths memory/bad-name.md
+case "$out" in *"HYGIENE check 5 FAILED"*) r=$rc ;; *) r=0 ;; esac
+ck "aSR-1 AC3 a record under a bad name, given by path, is refused by check 5" "$r" 1
+git reset -q; git add -N memory/bad-name.md; run_form_commit all
+case "$out" in *"HYGIENE check 5 FAILED"*) r=$rc ;; *) r=0 ;; esac
+ck "aSR-1 AC3 ...and under git commit -a, added and never committed, so is it" "$r" 1
+# /AC2
+
+# TOOL-aSingleRefusal-5 AC2, AC3: under the user's own GIT_INDEX_FILE a stale map is refused, not rendered, and the reason
+# names the index git handed over. Both indexes, the map and HEAD stay as they were, and no `index.lock` is left behind.
+# Red with the comparison cut from `write_commit_render`: plain by its second half, given paths by its first.
+init_refusal_repo foreign-index; alt=$tmp/alt.index; at=$(git rev-parse HEAD)
+for form in plain paths; do
+  git reset -q --hard "$at"; git clean -qfd; cp .git/index "$alt"; echo v1 > src/app.txt; needle=next-index-
+  [ "$form" = paths ] || { needle=alt.index; GIT_INDEX_FILE=$alt git add src/app.txt; }
+  before=$(git ls-files -s; GIT_INDEX_FILE=$alt git ls-files -s)
+  GIT_INDEX_FILE=$alt run_form_commit "$form" src/app.txt; r=$rc; check_reason_line "$map_entry" "$needle" || r=0
+  [ "$(git ls-files -s; GIT_INDEX_FILE=$alt git ls-files -s)" = "$before" ] && [ "$(git rev-parse HEAD)" = "$at" ] || r=0
+  [ "$(<memory/map.txt)" = v0 ] && [ ! -e memory/made.txt ] && [ ! -e .git/index.lock ] || r=0
+  ck "aSR-5 $form: under a foreign index a stale map is refused by name, and neither index, the map nor HEAD moves" "$r" 1
+done
+# /aSR-5
+
+# TOOL-aSingleRefusal-4 AC8: each leg runs once on a clean commit, and once more after a render. Red with the second
+# grading of either leg made unconditional.
+init_refusal_repo run-count; echo x > memory/note.md; run_form_commit plain memory/note.md
+[ "$rc" = 0 ] && [ "$(tr -d '\n' < .git/runs)" = dh ]; ck "aSR-4 AC8 a clean commit runs each leg once" $? 0
+rm .git/runs; echo v1 > src/app.txt; run_form_commit plain src/app.txt
+[ "$rc" = 0 ] && [ "$(tr -d '\n' < .git/runs)" = ddhh ]; ck "aSR-4 AC8 a commit that renders the map and the index runs each twice" $? 0
+# /AC8 runs
+
+# AC4: each state in which a render does not happen refuses, its reason on the line under the stale check's entry, and
+# nothing rendered is left staged or changed. Red with the reason dropped from the list, with the untracked listing
+# read under the real index, and with the staged mode's reason read off its `render NOT staged` line alone.
+# The states from plain-changed on are TOOL-aSingleRefusal-4 AC5: the first two red with the work tree's check skipped
+# where the commit is given no paths, and each of the other five with its branch's reason replaced by another's.
+init_refusal_repo declined; base=$(git rev-parse HEAD)
+for state in switch changed staged exit readme plain-changed plain-new nothing no-map-renderer no-index-renderer no-python add-refused; do
+  rm -f .git/index.lock.lock; git reset -q --hard "$base"; git clean -qfd; form=paths; entry=$map_entry; paths=(src/app.txt); gone=""
+  echo v1 > src/app.txt
+  case $state in
+    switch) echo off > .switch; git commit -qm off --no-verify .switch; needle="memory.staged-render" ;;
+    changed) echo x > other.txt; needle=other.txt ;;
+    staged) echo x > fresh.txt; git add fresh.txt; needle=fresh.txt ;;
+    exit) echo 1 > .map-rc; git commit -qm one --no-verify .map-rc; needle="exit 1: map: half written" ;;
+    readme) needle="exit 1: build-index: memory/builds/tB/README.md types a status"
+      printf 'status: OPEN\n' > memory/builds/tB/README.md ;;
+    plain-changed) form=plain; echo x > other.txt; needle=other.txt ;;
+    plain-new) form=plain; echo x > fresh.txt; needle=fresh.txt ;;
+    nothing) echo 'print("map: nothing")' > "$cm/gen_map.py"; git commit -qm quiet --no-verify "$cm"; needle="the renderer moved nothing under memory/" ;;
+    no-map-renderer) gone=$cm/gen_map.py; needle="no gen_map.py resolves" ;;
+    no-index-renderer) gone=$mt/gen_build_index.py; needle="no gen_build_index.py resolves" ;;
+    no-python) gone=vendor/${resolver##*/}; needle="no python launcher resolves" ;;
+    add-refused) : > .git/index.lock.lock; needle="exit 128" ;;
+  esac
+  [ -z "$gone" ] || { git rm -q "$gone"; git commit -qm gone --no-verify; }
+  case $state in
+    readme|no-index-renderer) form=plain; entry="HYGIENE check 9 FAILED"; echo v0 > src/app.txt; echo stale > memory/LIVE.md; paths=(memory) ;;
+    no-python) echo stale > memory/LIVE.md; paths+=(memory/LIVE.md) ;;
+  esac
+  run_form_commit "$form" "${paths[@]}"
+  r=$rc; check_reason_line "$entry" "$needle" || r=0
+  [ "$state" != no-python ] || check_reason_line "HYGIENE check 9 FAILED" "$needle" || r=0
+  [ "$(<memory/map.txt)" = v0 ] && [ "$(git show :memory/map.txt)" = v0 ] && [ ! -e memory/made.txt ] || r=0
+  ck "aSR-1 AC4 $state: refused, the reason under the stale check's entry, nothing rendered left behind" "$r" 1
+done
+# /AC4
+
+# AC5: a refused commit given paths puts the rendered files back, removes the one the render created and names the
+# bytes it put aside; the same commit without the fault then lands in one try. Red with the put-back cut.
+init_refusal_repo put-back; echo v1 > src/app.txt; echo x > memory/bad-name.md
+run_form_commit paths src/app.txt memory/bad-name.md; r=$rc
+case "$out" in *"REFUSED — 1 fault(s)"*) ;; *) r=0 ;; esac
+[ "$(cat memory/map.txt memory/LIVE.md)" = $'v0\nlive v0' ] && [ ! -e memory/made.txt ] || r=0
+id=$(sed -n 's/.*the render out of memory\/LIVE.md; its bytes are kept as git blob //p' <<< "$out")
+[ "$(git cat-file -p "$id" 2>/dev/null)" = "live v1" ] || r=0
+ck "aSR-1 AC5 a refused commit given paths: one fault, the files as they were, the rendered bytes kept" "$r" 1
+git rm -q -f --cached memory/bad-name.md; rm memory/bad-name.md; run_form_commit paths src/app.txt; r=$rc
+[ "$(git show HEAD:memory/LIVE.md)" = "live v1" ] && [ -z "$(git status --short)" ] || r=1
+ck "aSR-1 AC5 ...and without the fault it lands in one try" "$r" 0
+# /AC5
+
+# AC6: a renderer that rewrites one file, creates another and exits 1 leaves the status as it was, plain and given
+# paths. Red with the put-back limited to the form given paths.
+init_refusal_repo half-render; echo 1 > .map-rc; git commit -qam one --no-verify
+for form in plain paths; do
+  git reset -q --hard; git clean -qfd; echo v1 > src/app.txt; [ "$form" = paths ] || git add src/app.txt
+  before=$(git status --short); run_form_commit "$form" src/app.txt; r=$rc
+  case "$out" in *"map: half written"*) ;; *) r=0 ;; esac
+  [ "$(git status --short)" = "$before" ] || r=0
+  ck "aSR-1 AC6 $form: a renderer that fails halfway refuses and leaves the status as it was" "$r" 1
+done
+# /AC6
+
+# AC8: the frozen-spec, cutoff-dates and lexicon blocks each refuse by name in the list, and exit 2 still lands with
+# each block's line. Red with one block's refusal put back to a bare `rc=1`.
+init_refusal_repo three-blocks; mkdir -p "$lx" "$bi" "${sp%/*}" "${dc%/*}"; echo 1 > .block-rc
+for f in "$mt/$dj" "$mt/$rt" "$lx/$lx.py"; do echo 'raise SystemExit(int(open(".block-rc").read()))' > "$f"; done
+echo a > "$sp"; echo a > "$dc"; git add -A; git commit -q --no-verify -m blocks
+for ex in 1 2; do
+  echo "$ex" > .block-rc; echo "$ex" >> "$sp"; echo "$ex" >> "$dc"; echo "x = $ex" > "$bi/zz-probe.py"
+  run_form_commit plain .block-rc "$sp" "$dc" "$bi/zz-probe.py"
+  if [ "$ex" = 1 ]; then
+    r=$rc; for f in deviation_join ratchet lexicon; do case "$out" in *"  "[0-9]". $f refused"*) ;; *) r=0 ;; esac; done
+    ck "aSR-1 AC8 three blocks exiting 1: the list names each" "$r" 1
+  else
+    r=$rc; [ "$(grep -c 'could not run (exit 2)' <<< "$out")" = 3 ] || r=1
+    ck "aSR-1 AC8 three blocks exiting 2: the commit lands and prints each could-not-run line" "$r" 0
+  fi
+done
+# /AC8
+
+# TOOL-aSingleRefusal-3 AC1, AC2, AC3: the build index holds what the COMMIT holds, asked of the kit's own generator over
+# one build with one prompt record. A record taken out with plain rm leaves the README, under -a and by path; a staged
+# record the commit does not name is refused where the README names it, and does not refuse a commit whose README is right.
+# AC1 and AC3 red with the two lines under GIT_ENV_LEAKS in tree_lib.py cut, AC2 with the hygiene leg's prefix cut.
+# Each later arm starts from the state the one before it left, so the generator starts nine times (TOOL-aSingleRefusal-4
+# S14): AC2 stages the record and the README that names it from the commit before, and AC3 takes that name out again.
+# The join arm (TOOL-aSingleRefusal-4 AC10) stages the record of a Red-fix commit and commits another file by path: the
+# commit's index holds no record, so J1 refuses. Red with the prefix and `with_hook_index` cut from the join's line.
+# The last arm (TOOL-aSingleRefusal-5 AC2) commits a new record under a foreign index, with two more starts: the generator
+# declines by name and moves nothing. Red with its guard's `rev-parse` back under `env`.
+init_refusal_repo real-index
+mt_src=$(cd "$repo_src" && git ls-files -- "*$mt/gen_build_index.py" | head -n 1)
+( cd "$repo_src" && cp $(git ls-files -- ":(glob)${mt_src%/*}/*.py") "$tmp/real-index/$mt/" ) || exit 2  # split on purpose, as $rg_py is
+. ./vendor/resolve-python.sh; py=$(resolve_python)
+printf '%s\n' \
+  '#!/usr/bin/env bash' \
+  '. ./vendor/resolve-python.sh; py=$(resolve_python); cd "$(git rev-parse --show-toplevel)" || exit 2' \
+  'out=$("$py" "${0%/*}/gen_build_index.py" --check --staged 2>&1) && { echo "memory-hygiene: held"; exit 0; }' \
+  'echo "HYGIENE check 9 FAILED — generated build index differs:"; printf "%s\n" "$out"; exit 1' \
+  > "$mt/$hy"
+echo 'import sys; print({"memory.staged-render": "on", "tests.history-verdicts": "stored"}.get(sys.argv[2], ""))' > "$pk/policy.py"
+tb=memory/builds/tOne; rec=$tb/prompts/2026-08-02-prompt-ARCH-tOne-1-brief.md
+rm -r memory/builds memory/LIVE.md; mkdir -p "$tb/spec" "$tb/prompts" memory/project
+printf '%s\n' MEMORY_ROOT=memory 'DISCIPLINES="arch"' 'FAMILIES="arch:ARCH"' > .memory-tree.conf
+echo "# empty" > memory/project/stale-header-waiver.txt; echo "# notes" > memory/notes.md
+printf '%s\n' '# ARCH-tOne-1 — a unit' '' '**Status:** INPROGRESS · rev-1 · 2026-08-01 · node a · Tier-2 · base 0123abcd' > "$tb/spec/2026-08-01-spec-tOne-1.md"
+printf '%s\n' --- 'slug: tOne' 'node: a' 'opened: 2026-08-01' 'streams: arch' 'roster: ARCH' 'ids: ARCH-tOne-1' --- '' '# tOne' '' \
+  '<!-- gen:build-index -->' '<!-- /gen:build-index -->' > "$tb/README.md"
+printf '%s\n' '**Serves:** research ARCH-tOne-1' '' '# A brief' > "$rec"
+git add -A; "$py" "$mt/gen_build_index.py" --write > /dev/null 2>&1; git add -A; git commit -q --no-verify -m real; base=$(git rev-parse HEAD)
+git show "HEAD:$tb/README.md" | grep -qF "${rec##*/}" || { echo "FAIL the real-index fixture's README names no record, so its arms would pass over nothing"; fail=$((fail+1)); }
+for form in all paths; do
+  rm "$rec"; echo more >> memory/notes.md
+  if [ "$form" = all ]; then run_form_commit all; else out=$(git commit -qm paths -- "$rec" memory/notes.md 2>&1); rc=$?; fi
+  r=$rc; [ "$(git rev-parse HEAD)" != "$base" ] && ! git show "HEAD:$tb/README.md" | grep -qF "${rec##*/}" && [ -z "$(git status --short)" ] || r=1
+  ck "aSR-3 AC1 $form: a record taken out with plain rm is in neither the commit nor its README, and the status is clean" "$r" 0
+  [ "$form" = paths ] || git reset -q --hard "$base"
+done
+at=$(git rev-parse HEAD); git checkout -q "$base" -- "$rec" "$tb/README.md"; run_form_commit paths "$tb/README.md"; r=$rc
+[ "$(git rev-parse HEAD)" = "$at" ] && check_reason_line "HYGIENE check 9 FAILED" "$rec" || r=0
+ck "aSR-3 AC2 a README that names a staged record the commit leaves out is refused, the record named" "$r" 1
+git show "$at:$tb/README.md" > "$tb/README.md"; echo "A line of prose." >> "$tb/README.md"; run_form_commit paths "$tb/README.md"; r=$rc
+[ "$(git rev-parse HEAD)" != "$at" ] && [ "$(git status --short)" = "A  $rec" ] || r=1
+ck "aSR-3 AC3 ...and beside the same staged record a commit whose README is right lands, the record still staged" "$r" 0
+echo fix >> other.txt; git commit -q --no-verify -m "fix: other" -m "Red-fix: leg one" -- other.txt; at=$(git rev-parse HEAD)
+"$py" "$mt/build_records.py" new red-fix --build tOne --unit ARCH-tOne-1 --leg "leg one" --red-line FAIL --commit HEAD > /dev/null 2>&1; git add memory
+git diff --cached --name-only | grep -q red-fix || { echo "FAIL no red-fix record was staged, so the join arm would pass over nothing"; fail=$((fail+1)); }
+echo next >> other.txt; run_form_commit paths other.txt; r=$rc
+case "$out" in *"J1 · ${at:0:8} · leg one"*) [ "$(git rev-parse HEAD)" = "$at" ] || r=0 ;; *) r=0 ;; esac
+ck "aSR-4 AC10 a staged red-fix record the commit leaves out does not answer the join, and the commit is refused by J1" "$r" 1
+git reset -q --hard "$at"; cp .git/index "$alt"; mkdir -p "${rec%/*}"; git show "$base:$rec" > "$rec"; GIT_INDEX_FILE=$alt git add "$rec"
+before=$(git ls-files -s; GIT_INDEX_FILE=$alt git ls-files -s; cat "$tb/README.md")
+GIT_INDEX_FILE=$alt run_form_commit plain "$rec"; r=$rc; check_reason_line "HYGIENE check 9 FAILED" alt.index || r=0
+[ "$(git ls-files -s; GIT_INDEX_FILE=$alt git ls-files -s; cat "$tb/README.md")" = "$before" ] && [ "$(git rev-parse HEAD)" = "$at" ] || r=0
+ck "aSR-5 AC2 under a foreign index a stale build index is refused by name, and neither index, the README nor HEAD moves" "$r" 1
+# /aSR-3
+cd "$tmp" || exit 2
+
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ]

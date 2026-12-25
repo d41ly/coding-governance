@@ -93,7 +93,7 @@
 - [contract] A contract two parties share lands first, as one source with generated copies and a parity gate against a live re-derivation; deployables sharing one artifact release together.
 - [derive] Derive over author: status, counts, inventories and indexes are generated or declared and checked both ways, never typed beside what they describe.
 - [one-fact] One fact in one place: a document points at the source that owns a value, or a gate compares the two.
-- [spec] Spec before code: every product-code unit commits its spec first, a micro-spec if mechanical, a full design pass if substantive; an inline red fix commits none and owes its typed record.
+- [spec] Spec before code: every product-code unit commits its spec first, a micro-spec if mechanical, a full design pass if substantive; a fix pass or inline red fix commits none and owes its record.
 - [verify] Verify before claiming done: a check that exercises THIS change, never an assertion and never an unrelated green gate.
 - [gate] A gate never seen red is not a gate: observe its failing case, state what it does not check, and never read a skip, an unmovable probe, an exemption or an empty population as coverage.
 - [class] Gate the class, not the instance: run a candidate predicate over the real tree first, and never let a guard share state with what it guards.
@@ -205,7 +205,7 @@
 - start · main — another harness without gov's hooks, which writes no card, so the kickoff runs by hand: `/session-kickoff`
 - start · main — a build is requested: it runs unattended by default, its committed README at BASE being the mandate: `/unattended <slug>`
 - start · main — only when the owner asks to attend a build: `/build`
-- start · main — an `intake` message read at an item boundary, framed for the role its `for:` line names: `python <prefix>/roles/handoff.py render --role gov-prompt-writer --build <slug> --for <role> --input question=<the message body>`
+- start · main — an `intake` message read at an item boundary, framed for the role its `for:` line names: `python <prefix>/roles/handoff.py render --role gov-prompt-writer --build <slug> --for <role> --input question=<the message body> --part pointer`
 - bookkeeping · main — a record, an index or the run state changed: `python <prefix>/memory-tree/gen_build_index.py --write`
 - research · gov-researcher — a design choosing between candidates no seam decides: `python <prefix>/memory-recall/query.py "<question>" --terms "<8-14 words>"`
 - handoff · main — work leaving this session for another; a unit's work is offered with unit_holder.py offer instead: `python <prefix>/roles/handoff.py send --to build:<slug> --build <slug> --for <role> --input question=<file>`
@@ -214,7 +214,7 @@
 - spec-write · gov-spec-writer — a build whose units lack a spec or hold a thin one: `Workflow <prefix>/workflows/unattended-build.js`
 - spec-review · gov-reviewer — a spec audit the build or its project declares: `Workflow <prefix>/workflows/tier2-review.js`
 - spec-review · gov-skeptic — a finding handed on to refute: `Workflow <prefix>/workflows/tier2-review.js`
-- build · gov-builder — a unit whose spec is READY: `python <prefix>/roles/handoff.py render --role gov-builder --build <slug> --unit <id>`
+- build · gov-builder — a unit whose spec is READY: `python <prefix>/roles/handoff.py render --role gov-builder --build <slug> --unit <id> --part pointer`
 - closing-review · main — before any review, for the bug classes a diff can hit: `python <prefix>/memory-tree/gotchas.py --for-diff <base>..<head>`
 - closing-review · gov-reviewer — the last unit terminal, over the cumulative diff: `Workflow <prefix>/workflows/tier2-review.js`
 - closing-review · gov-synthesizer — the verified findings, merged into one report: `Workflow <prefix>/workflows/tier2-review.js`

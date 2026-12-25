@@ -289,15 +289,19 @@ both when `CLAUDE_PROJECT_DIR` is set. Once read, the index is:
   list** — every `Workflow` call is refused as UNARMED.
 
 An `Agent` call passes only when `subagent_type` is an `agent`-true role (a built-in type such as
-`Explore` or `general-purpose` never is), and `prompt`, line endings folded and its ends trimmed, is
-exactly the output of `handoff.py render --role <name> --build <slug> --part task`: ONE
-`gov:handoff` marker line naming that role, blank lines, then the `## Task` section of the file the
-marker's `path` names. The marker is `<!-- gov:handoff role=<slot> build=<slug> unit=<id|->
+`Explore` or `general-purpose` never is), and `prompt`, line endings folded and its ends trimmed, is one of
+the two forms `handoff.py render --role <name> --build <slug>` prints. Under `--part pointer` it is TWO lines:
+the one `gov:handoff` marker line naming that role, and the pointer line, which sends the agent to the file the
+marker's `path` names, from the line its `## Task` starts at (TOOL-aCountedHours-25). Under `--part task` it is
+the marker line, blank lines, then that `## Task` section itself. A prompt holding a `## Task` line is judged as the
+second form, any other as the first, and every check below reads the file under both. The marker is `<!-- gov:handoff role=<slot> build=<slug> unit=<id|->
 item=<item.step.name|-> path=<rel> role-sha=<12hex> task-sha=<12hex> -->`, its fields read by name;
 `item=` is optional, so a marker written before the renderer wrote it is admitted too
 (TOOL-dBoundRoles-17). That path is repo-relative under `builds/<build>/prompts/`; the file must hold
 the same single marker, and its section must hash to the marker's `task-sha`, so a file edited after
-rendering is refused too. A refusal names the first prompt line that differs; resend the file's bytes.
+rendering is refused too. A refusal names the first prompt line that differs, or the pointer line it wanted; resend
+the printed bytes. A pointer is read after the spawn, so a file edited between the admission and the agent's read
+reaches the agent unchecked, and nothing checks that the agent read it.
 Then the role text (TOOL-dBoundRoles-6 S6): the marker's `role-sha` is compared with the `role-sha`
 the index holds for that role, the hash `render_agents.py` writes of the `## Role` section the roles
 kit's `render_role_section` composes, the same section a handoff carries. An index holding no
@@ -641,7 +645,7 @@ strings, refuses every spec and product write, naming the file. Both verdicts al
 agent's write outside the spec and product classes, at step 6b. An index naming no `agent`-true role for a class refuses that class as UNARMED.
 Each refusal names the target, its class, the writer, the roles the index admits, the index, and the
 route to such a role: render its handoff with `handoff.py render --role <name> --build <slug> --part
-task` and pass the output as the prompt of an `Agent` call whose `subagent_type` is that role, or
+pointer` and pass the output as the prompt of an `Agent` call whose `subagent_type` is that role, or
 name the role in its harness's `roles` argument. A spec refusal also names the status flip.
 
 **Its ceiling**, beside the gate's: the main loop's Bash or PowerShell write is never seen, the
@@ -807,7 +811,12 @@ wait, read by `checkPollWait` over the same simple commands with the shell's res
 exit notification is the wait. A gate row refusing the same command wins. In PowerShell the inside of a
 block is read as a command of its own (`TOOL-dBoundRoles-93`), so a gate or a `sleep` in a glued
 `{...}` is seen, and a loop is told by `while`, `until`, `for` or `foreach` before a parenthesis, in
-any case.
+any case. There too a leading assignment is stepped (`TOOL-aSharpLatch-1`), so `$o = bash <suite>` is
+read as `bash <suite>`: past type casts, generic and array ones among them, with `$env:X`, `${x}`, a compound
+operator such as `+=`, an index up to three brackets deep, a property that is a word, a `$name` or a quoted
+text, a list `$a, $b =` and a chain `$a = $b =`. It is not stepped where the value opens as an expression,
+which runs nothing: past any casts, with a quote, `$`, `,`, `!`, `+`, `-`, `@{` or a number and a comma. So
+`$p = "<gate path>"` and `$p = 1,"<gate path>"` are admitted.
 `checkRoleGate` reads the role index at the checkout root of three starts in turn: the payload `cwd`,
 `CLAUDE_PROJECT_DIR`, then the directory of each candidate's launched script resolved against the
 payload `cwd` (`TOOL-dBoundRoles-8`), so a gate run by absolute path from outside every checkout reads the
@@ -841,8 +850,15 @@ alias, a `sleep` under 5 s in a Bash `for` loop, a `sleep` under a shorter `time
 duration), a file named like a follow option without `--`, or PowerShell's own wait cmdlets; they do
 not read `run_in_background`, so a backgrounded poll is refused too, and a PowerShell loop keyword
 spelled in a comment refuses a short `sleep` beside it. No PowerShell brace without a partner, block inside
-quotes or block a here-string holds is read as a block. It stops forgetting, not evasion, and the push-boundary bar
-is still the guarantee. The main loop, which carries no `agent_type`, is never refused.
+quotes or block a here-string holds is read as a block. Some PowerShell assignments are not stepped, so what
+they run is admitted: a left side holding a parenthesis, `$h[(Get-X)] = ...`, or opening with no `$`,
+`[Console]::Title = ...` and the key of `@{ k = ... }`; an index over three brackets deep or holding an escaped
+quote or bracket; a property that is a block, `$h.{k}`, a braced variable, `$h.${k}`, or stands after a space or
+a `?`; a `::` after a property, an index or `${x}`; and a name with a letter outside ASCII. Some values that run
+nothing are refused in error: `$p="<gate path>"` with no space around the `=`, `@("<gate path>")`, and a gate
+path glued by an operator to a number, `1+"<gate path>"`, or to a type's member, `[T]::P+"<gate path>"`. It
+stops forgetting, not evasion, and the push-boundary bar
+is still the guarantee. The main loop, which carries no `agent_type`, is never refused by this arm.
 
 **What the field measurement found** (`TOOL-dBoundRoles-8`, gap-orient-09). A field count of typed
 gate runs the arm let through was a count of commands that only NAME a gate script: a suite path
@@ -859,6 +875,68 @@ following `tail`, a lone `sleep` or an endless loop with no way out, and R2, a f
 neither `--pid` nor an enclosing `timeout`. Each always leaves a process behind it, and the refusal
 names the process-monitor kit's `wait.py` in its place. It fails open on a fault of its own. Its
 ceiling is the header of `leak-rows.js`; `help/process-cleanup.md` is the page for a person.
+
+**The frame caller binds every caller too** (`TOOL-aCountedHours-26`, `TOOL-aCountedHours-29`). After the role-gate
+arm and before the fifth check, `checkFrameCaller` refuses a command running the roles kit's `handoff.py frame` unless
+the payload's `agent_type` is `gov-prompt-writer`, the main loop refused with the rest: the script cannot see who runs
+it. A prompt writer is held to its own work order. `checkFrameOrder` reads the marker its transcript opens with and
+refuses any other file, a file rendered again since the spawn, a command naming no file, and a transcript or file that
+cannot be read. `handoff.py render` is refused to a prompt writer alone, because `render --framed-by` would mint a work
+order its driver never recorded; `check` and `facts` stay admitted.
+
+`scanHandoffCalls` finds the calls. It reads the script behind a prefix word, a launcher held in a variable, `uv run`,
+`xargs`, `python -m handoff`, a PowerShell assignment, an unquoted `$( )` and a shell `-c` body at any depth. It reads a
+quoted word as a command only where the word stands after a program that runs its argument (`TOOL-aCountedHours-31`), a
+name of `COMMAND_RUNNERS` compared without its path: `eval`, `iex`, `invoke-expression`, `start-process`, `trap`, `env`,
+`watch`, `ssh`, `su`, `sg`, `bash`, `sh`, `dash`, `zsh`, `ksh`, `pwsh`, `powershell` and `cmd`. The name counts where it
+heads its command, or where a command option stands after it (`TOOL-aCountedHours-33`): `COMMAND_OPTION` admits a `-c`
+cluster, `-Command`, `/c` and `//c`. So `rg -t sh '...'` passes. In PowerShell a runner's argument in parentheses is
+read too, as in `iex ($p + "...")`. Every other quoted word is
+text, so a search, a comparison, a commit message or a record that quotes the words passes, and so do the arguments of a
+launched script. `xargs` is not on the list: `xargs grep '...'` passes, and `xargs bash -c '...'` is caught by `bash`.
+
+Quotes are read by `buildLexedView`, one left-to-right pass per tool that settles comments, escapes, here-strings,
+heredocs and quotes together, so an apostrophe in a comment hides no later call and a framing handed on a heredoc or a
+here-string is text. A `#` after whitespace, `;`, `|` or `&` opens a comment. Where the character before it does not
+settle that, after a parenthesis in Bash, after any other character in PowerShell, or inside an unquoted `${ }`, the
+command is read twice, once with each such `#` a comment and once with each one text. A call in either reading is
+refused, and the command counts as left open only where both readings end open. No other arm reads that view. A throw
+refuses every caller, and only a command naming `handoff` and one of the two verbs reaches the walk.
+
+What is refused in error, and the remedy:
+
+- an unquoted `handoff.py frame` among the words of any command, `echo` and `grep` included: quote it;
+- the quoted words after a runner that only prints or searches them, such as `ssh host "grep handoff.py frame x"`: quote
+  the words again inside, `ssh host "grep 'handoff.py frame' x"`;
+- the quoted words after a word that spells a runner and a command option, as in `rg -t sh -c "handoff.py frame"`: put the
+  pattern first;
+- in PowerShell, the quoted words of another command in the parentheses after a runner, or in those of an `if` or an
+  assignment whose first command is one, `iex ((gc x) + (rg "handoff.py frame x"))`: run that command on a line of its own;
+- a call named in a comment that opens straight after a parenthesis, `(# handoff.py frame x`: put a space before the `#`;
+- a command naming the script and either verb that ends inside a quote or a heredoc, for every caller, since a call after
+  the open quote cannot be told from text: close it;
+- in PowerShell, a command naming both whose typographic quotes hold an odd ASCII quote, `“it's”`: use ASCII quotes.
+
+What escapes it:
+
+- the module imported by a script;
+- a renamed copy;
+- a verb or a script name assembled at run time or split by quotes;
+- a call inside a quoted `$( )` or backticks;
+- a quoted command given to a script as its argument, or built inside a `-c` or `-e` program;
+- a command piped to a shell, or handed to one as a heredoc, and a substitution inside a heredoc's body;
+- a program off `COMMAND_RUNNERS` that runs its argument, such as `git -c alias.x='!...'` or `parallel`, and a shell held
+  in a variable, `"$SH" -c "..."`;
+- a runner behind another program with no command option after it, `sudo ssh host "..."` or `xargs env -S "..."`;
+- a runner's quoted text holding a quote of the other shell's kind, since it is read by the rules of the tool that holds it;
+- a command holding two unclear `#`, one a comment and one text, where neither reading alone shows the call,
+  `echo ${x}#y; <call>; $z = "a"#don't`;
+- in PowerShell, a call between typographic quotes that each hold an ASCII quote, `echo ‘a"b’; <call>; echo ‘c"d’`;
+- in PowerShell, a runner's second parenthesis, `iex ($a) ("...")`, and a script block inside its parenthesis;
+- `-mhandoff` with no space, and a PowerShell argument array joined by commas;
+- a `cd` into another checkout in the same command, since the work order is read under the payload's `cwd`.
+
+A machine without the hook has no such check.
 
 ## scratch-guard's fifth check: a role agent's shell write
 
@@ -919,12 +997,15 @@ payload's `transcript_path` without `.jsonl` and each id admitted only in the sh
 prompt's `## Task` section, one repo-relative prefix per `- ` bullet, is the allowance: a target
 the class verdict admits is admitted only under one of its entries, matched by `checkRoutedEntry`,
 the one matcher of the `ROUTED_PATHS` grammar the product class reads too. A block reading `none`
-admits no repository write. Only an allowance narrows: a target the class refuses is refused
-whatever the block says. No transcript, no readable first record or no block holds the write to its
+admits no repository write. A pointer prompt holds no section, so `readPointedTask` reads the one in the file its
+marker names, under the checkout of `CLAUDE_PROJECT_DIR` and then of the payload `cwd`, and takes it only where it
+hashes to the marker's `task-sha`: a file edited or gone since the spawn denies the write, naming the path and the
+digest, so an agent cannot widen its own allowance (TOOL-aCountedHours-25). Only an allowance narrows: a target the
+class refuses is refused whatever the block says. No transcript, no readable first record or no block holds the write to its
 class alone, with one witness line naming `allowance not located` and why.
 
 **The refusal** names the target, the shape that wrote it, the write gate's verdict or the
-allowance it fell outside with the transcript and the work order's marker line, and the remedy's
+allowance it fell outside with the file it was read from and the work order's marker line, and the remedy's
 actor: the driver, which re-scopes the work order or routes the write to a role whose class covers
 it. A throw inside the check refuses a role agent; the main loop, which carries no `agent_type`, is
 never judged by it and meets only the write-target guard and the orientation check.

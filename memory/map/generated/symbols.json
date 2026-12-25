@@ -558,6 +558,11 @@
       "file": "tools/process-monitor/owner.py"
     },
     {
+      "id": "OwnerUndeclared",
+      "kind": "class",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "ParsedRow",
       "kind": "class",
       "file": "tools/memory-tree/row_grammar.py"
@@ -981,6 +986,11 @@
       "id": "SessionTree",
       "kind": "class",
       "file": "tools/runlog/extract.py"
+    },
+    {
+      "id": "ShareFixture",
+      "kind": "class",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "Skipped",
@@ -1761,6 +1771,11 @@
       "id": "add_runstate_row",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "add_scan",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "add_scratch_worktree",
@@ -3508,6 +3523,11 @@
       "file": "tools/workflows/tier2-review.template.js"
     },
     {
+      "id": "buildLexedView",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "buildNativePath",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -3560,7 +3580,7 @@
     {
       "id": "buildTaskDigest",
       "kind": "function",
-      "file": "tools/roles/spawn-guard.js"
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "buildTreeKey",
@@ -3639,6 +3659,11 @@
     },
     {
       "id": "build_args_fa4",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
+      "id": "build_args_lu2",
       "kind": "function",
       "file": "tools/workflows/unattended-build.test.sh"
     },
@@ -3836,6 +3861,11 @@
       "id": "build_card_clone",
       "kind": "function",
       "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "build_card_run",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "build_carried_repo",
@@ -4946,6 +4976,11 @@
       "id": "build_main",
       "kind": "function",
       "file": "tools/push-main.test.sh"
+    },
+    {
+      "id": "build_main_run",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "build_manifest",
@@ -6223,6 +6258,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "build_stop_record",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
       "id": "build_store_commit",
       "kind": "function",
       "file": "tools/runtime/lease_store.py"
@@ -6933,6 +6973,16 @@
       "file": "tools/hooks/leak-rows.js"
     },
     {
+      "id": "checkFrameCaller",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "checkFrameOrder",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "checkFraming",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
@@ -6978,6 +7028,11 @@
       "file": "tools/roles/spawn-guard.js"
     },
     {
+      "id": "checkHandoffText",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "checkHarnessCall",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
@@ -6991,6 +7046,11 @@
       "id": "checkHarnessLanded",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
+    },
+    {
+      "id": "checkHeadAt",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "checkHeartbeat",
@@ -7308,6 +7368,16 @@
       "file": "tools/hooks/annotations-read.js"
     },
     {
+      "id": "checkWaiting",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.js"
+    },
+    {
+      "id": "checkWaiting",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.template.js"
+    },
+    {
       "id": "checkWalk",
       "kind": "function",
       "file": "tools/workflows/tier2-review.js"
@@ -7596,6 +7666,11 @@
       "id": "check_adv_reaches",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
+    },
+    {
+      "id": "check_aged",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "check_agent_default",
@@ -8363,6 +8438,11 @@
       "file": "tools/run-gates/run-gates.evidence.test.sh"
     },
     {
+      "id": "check_ch39_recovery",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
       "id": "check_chain_dispatch",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -8493,6 +8573,11 @@
       "file": "tools/runtime/lifecycle.py"
     },
     {
+      "id": "check_closed_arms",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
       "id": "check_closing_writer",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -8531,6 +8616,11 @@
       "id": "check_command_adapter_row",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "check_command_runners",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
       "id": "check_commands",
@@ -9103,6 +9193,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "check_entry_points",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "check_entry_producer",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -9523,9 +9618,19 @@
       "file": "tools/roles/render_agents.py"
     },
     {
+      "id": "check_frame_cases",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
+    },
+    {
       "id": "check_framing_arm",
       "kind": "function",
       "file": "tools/roles/render_agents.py"
+    },
+    {
+      "id": "check_framing_return",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "check_free_line",
@@ -9828,6 +9933,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_handoff_product",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "check_handoffs",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
@@ -9886,6 +9996,11 @@
       "id": "check_held_out_frozen",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "check_held_overlap",
+      "kind": "function",
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "check_helpers_hoisted",
@@ -10738,6 +10853,11 @@
       "file": "tools/gate-lint/encoding_posture.py"
     },
     {
+      "id": "check_main_unchanged",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "check_malformed_only_block",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -11273,6 +11393,16 @@
       "file": "tools/workflows/unattended-build.test.sh"
     },
     {
+      "id": "check_order_verb",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_orienting_arm",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
+    },
+    {
       "id": "check_origin",
       "kind": "function",
       "file": "tools/memory-tree/record_origin.py"
@@ -11336,6 +11466,11 @@
       "id": "check_owed_plant",
       "kind": "function",
       "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
+      "id": "check_own_record",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "check_owned",
@@ -11503,6 +11638,16 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_pass_open",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "check_pass_paths",
+      "kind": "function",
+      "file": "tools/unattended/pass-tree.sh"
+    },
+    {
       "id": "check_pass_tree_run",
       "kind": "function",
       "file": "tools/unattended/pass-tree.sh"
@@ -11516,6 +11661,11 @@
       "id": "check_patch_ratified",
       "kind": "function",
       "file": "tools/loop/claim.py"
+    },
+    {
+      "id": "check_path_held",
+      "kind": "function",
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "check_path_inside",
@@ -12233,6 +12383,11 @@
       "file": "tools/runtime/slots.py"
     },
     {
+      "id": "check_reason_line",
+      "kind": "function",
+      "file": ".githooks/pre-commit.test.sh"
+    },
+    {
       "id": "check_rebased_copy",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
@@ -12346,6 +12501,11 @@
       "id": "check_record_versions",
       "kind": "function",
       "file": "tools/loop/loop_items.py"
+    },
+    {
+      "id": "check_recorded_arguments",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
     },
     {
       "id": "check_recorded_move",
@@ -12484,6 +12644,11 @@
     },
     {
       "id": "check_refused_fa3",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
+      "id": "check_refused_lu2",
       "kind": "function",
       "file": "tools/workflows/unattended-build.test.sh"
     },
@@ -13043,9 +13208,24 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "check_run_verdicts",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.test.sh"
+    },
+    {
       "id": "check_runner",
       "kind": "function",
       "file": "tools/run-gates/product_tests.py"
+    },
+    {
+      "id": "check_runner_job",
+      "kind": "function",
+      "file": "tools/run-gates/pass-legs.sh"
+    },
+    {
+      "id": "check_runner_job",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
     },
     {
       "id": "check_rv_commit",
@@ -13511,6 +13691,11 @@
       "id": "check_spawn_ceiling",
       "kind": "function",
       "file": "tools/run-gates/run-gates.runlog.test.sh"
+    },
+    {
+      "id": "check_spawn_commands_arm",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
     },
     {
       "id": "check_spawn_guard",
@@ -15893,6 +16078,11 @@
       "file": "tools/run-gates/pass_legs.py"
     },
     {
+      "id": "cmd_residue",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "cmd_route",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
@@ -16746,6 +16936,16 @@
       "id": "deriveInputPrint",
       "kind": "function",
       "file": "tools/workflows/unattended-unit.js"
+    },
+    {
+      "id": "deriveLaterUnits",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.js"
+    },
+    {
+      "id": "deriveLaterUnits",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.template.js"
     },
     {
       "id": "deriveLensYield",
@@ -17953,6 +18153,11 @@
       "file": "tools/policy/presets.py"
     },
     {
+      "id": "derive_destination_args",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "derive_digest",
       "kind": "function",
       "file": "tools/runtime/secret_scan.py"
@@ -18758,22 +18963,7 @@
       "file": "tools/runtime/waits.py"
     },
     {
-      "id": "derive_handed_block",
-      "kind": "function",
-      "file": "tools/playbook/gov_tag.py"
-    },
-    {
-      "id": "derive_handed_lines",
-      "kind": "function",
-      "file": "tools/playbook/positional.py"
-    },
-    {
       "id": "derive_handoff_files",
-      "kind": "function",
-      "file": "tools/playbook/gov_tag.py"
-    },
-    {
-      "id": "derive_handoff_head",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
     },
@@ -19553,6 +19743,11 @@
       "file": "tools/memory-tree/tree_lib.py"
     },
     {
+      "id": "derive_leg_window",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "derive_legacy_home",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -19641,6 +19836,11 @@
       "id": "derive_literal_map",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
+    },
+    {
+      "id": "derive_live_readers",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
     },
     {
       "id": "derive_liveness",
@@ -19901,6 +20101,11 @@
       "id": "derive_named_paths",
       "kind": "function",
       "file": "tools/playbook/practice_census.py"
+    },
+    {
+      "id": "derive_named_rows",
+      "kind": "function",
+      "file": "tools/playbook/positional.py"
     },
     {
       "id": "derive_names",
@@ -21151,6 +21356,11 @@
       "id": "derive_reservation",
       "kind": "function",
       "file": "tools/runtime/admission.py"
+    },
+    {
+      "id": "derive_residue_fault",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "derive_resolve_sites",
@@ -22468,6 +22678,11 @@
       "file": "tools/memory-tree/annotations.py"
     },
     {
+      "id": "derive_touched_pairs",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "derive_trace_rows",
       "kind": "function",
       "file": "tools/run-gates/py_reads.py"
@@ -23248,6 +23463,11 @@
       "file": "tools/runtime/stall-recorder.js"
     },
     {
+      "id": "extractPointerMarker",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "extractResetUtc",
       "kind": "function",
       "file": "tools/runtime/stall-recorder.js"
@@ -23280,7 +23500,7 @@
     {
       "id": "extractTaskSection",
       "kind": "function",
-      "file": "tools/roles/spawn-guard.js"
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "extractTurnAgents",
@@ -24623,6 +24843,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "init_refusal_repo",
+      "kind": "function",
+      "file": ".githooks/pre-commit.test.sh"
+    },
+    {
       "id": "init_repo",
       "kind": "function",
       "file": ".githooks/straggler-guard.test.sh"
@@ -24659,6 +24884,11 @@
     },
     {
       "id": "init_su_fixture",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "init_su_split",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
     },
@@ -30033,6 +30263,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "print_finding",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "print_fixture_log",
       "kind": "function",
       "file": "tools/hooks/actions-free.fixture.sh"
@@ -30046,6 +30281,11 @@
       "id": "print_fork_state",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "print_framed_spawn",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "print_gap_keys",
@@ -30183,6 +30423,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "print_main_changes",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "print_map",
       "kind": "function",
       "file": "tools/playbook/gov_code.py"
@@ -30288,6 +30533,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "print_owner_writes",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "print_pass",
       "kind": "function",
       "file": "tools/chain-packet.test.sh"
@@ -30361,6 +30611,11 @@
       "id": "print_probe_populations",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
+    },
+    {
+      "id": "print_process_rows",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.sh"
     },
     {
       "id": "print_progress",
@@ -30608,6 +30863,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "print_start_line",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "print_status",
       "kind": "function",
       "file": "tools/runtime/admission.py"
@@ -30676,6 +30936,11 @@
       "id": "print_unattributed",
       "kind": "function",
       "file": "tools/run-gates/check-receipt.py"
+    },
+    {
+      "id": "print_usage",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.py"
     },
     {
       "id": "print_usage",
@@ -30903,9 +31168,19 @@
       "file": "tools/runtime/stop-guard.js"
     },
     {
+      "id": "readAgentPrompt",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "readAnsweredPolicy",
       "kind": "function",
       "file": "tools/roles/answered-calls.js"
+    },
+    {
+      "id": "readAt",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "readBoundKey",
@@ -30956,6 +31231,11 @@
       "id": "readChecker",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "readCheckout",
+      "kind": "function",
+      "file": "tools/policy/policy-mirror.js"
     },
     {
       "id": "readCommandWalk",
@@ -31223,6 +31503,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "readOnce",
+      "kind": "function",
+      "file": "tools/policy/policy-mirror.js"
+    },
+    {
       "id": "readOpenReds",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -31249,6 +31534,11 @@
     },
     {
       "id": "readPaths",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "readPointedTask",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
     },
@@ -31468,6 +31758,16 @@
       "file": "tools/runtime/dispatch.js"
     },
     {
+      "id": "readWholeList",
+      "kind": "function",
+      "file": "tools/workflows/tier2-review.js"
+    },
+    {
+      "id": "readWholeList",
+      "kind": "function",
+      "file": "tools/workflows/tier2-review.template.js"
+    },
+    {
       "id": "readWordText",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -31636,6 +31936,11 @@
       "id": "read_adapter_table",
       "kind": "function",
       "file": "tools/runtime/harness.py"
+    },
+    {
+      "id": "read_added_keys",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
     },
     {
       "id": "read_added_times",
@@ -33228,6 +33533,11 @@
       "file": "tools/playbook/load_sets.py"
     },
     {
+      "id": "read_command",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "read_command_members",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"
@@ -33776,6 +34086,11 @@
       "id": "read_design_view",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
+    },
+    {
+      "id": "read_destination_args",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "read_detected",
@@ -35006,11 +35321,6 @@
       "id": "read_handed_file",
       "kind": "function",
       "file": "tools/runtime/admission.py"
-    },
-    {
-      "id": "read_handed_lines",
-      "kind": "function",
-      "file": "tools/playbook/positional.py"
     },
     {
       "id": "read_handed_rows",
@@ -37088,6 +37398,16 @@
       "file": "tools/process-monitor/owner.py"
     },
     {
+      "id": "read_msys_rows",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
+      "id": "read_msys_text",
+      "kind": "function",
+      "file": "tools/process-monitor/owner.py"
+    },
+    {
       "id": "read_named_call",
       "kind": "function",
       "file": "tools/runtime/act_binding.py"
@@ -37438,6 +37758,11 @@
       "file": "tools/check-slow-suites.py"
     },
     {
+      "id": "read_outside_write_rule",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
       "id": "read_over_cap_findings",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -37511,6 +37836,11 @@
       "id": "read_owner_line",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
+      "id": "read_owner_lines",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "read_owner_question",
@@ -37923,6 +38253,11 @@
       "file": "tools/memory-tree/record_causes.py"
     },
     {
+      "id": "read_pl_copies",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "read_pl_exec_token",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -37949,6 +38284,11 @@
     },
     {
       "id": "read_pl_marks",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "read_pl_row",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
     },
@@ -38501,6 +38841,11 @@
       "id": "read_progress",
       "kind": "function",
       "file": "tools/runtime/progress.py"
+    },
+    {
+      "id": "read_prompt_logs",
+      "kind": "function",
+      "file": "tools/playbook/positional.py"
     },
     {
       "id": "read_proof_tree",
@@ -39818,6 +40163,11 @@
       "file": "tools/runtime/lifecycle.py"
     },
     {
+      "id": "read_run_state",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "read_run_tails",
       "kind": "function",
       "file": "tools/run-gates/keep_tails.py"
@@ -39866,6 +40216,11 @@
       "id": "read_scan",
       "kind": "function",
       "file": "tools/memory-tree/annotations.py"
+    },
+    {
+      "id": "read_scan",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "read_scan_overlaps",
@@ -39946,6 +40301,11 @@
       "id": "read_scratch_file",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "read_script",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
     },
     {
       "id": "read_seam_finding",
@@ -40163,6 +40523,11 @@
       "file": "tools/loop/placement.py"
     },
     {
+      "id": "read_session_stop",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
+    },
+    {
       "id": "read_set",
       "kind": "function",
       "file": "tools/memory-tree/corpus_ids.py"
@@ -40243,6 +40608,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "read_shared",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
       "id": "read_shared_libraries",
       "kind": "function",
       "file": "tools/codebase-map/house_index.py"
@@ -40321,6 +40691,11 @@
       "id": "read_shrink_registration",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "read_sibling_declarations",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "read_side",
@@ -40593,6 +40968,11 @@
       "file": "tools/check-spec-tokens.py"
     },
     {
+      "id": "read_spec_commit",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "read_spec_disposal",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -40806,6 +41186,21 @@
       "id": "read_start_line",
       "kind": "function",
       "file": "tools/memory-tree/marker-contract.test.sh"
+    },
+    {
+      "id": "read_start_line",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "read_start_records",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
+      "id": "read_start_writes",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "read_stash",
@@ -41893,6 +42288,11 @@
       "file": "tools/unattended/commit_trailers.py"
     },
     {
+      "id": "read_undeclared_paths",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "read_unfenced_lines",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -41956,6 +42356,11 @@
       "id": "read_unit_spec",
       "kind": "function",
       "file": "tools/runtime/workspace.py"
+    },
+    {
+      "id": "read_unit_statuses",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.sh"
     },
     {
       "id": "read_unit_tags",
@@ -42203,6 +42608,11 @@
       "file": "tools/check-spec-tokens.py"
     },
     {
+      "id": "read_wake_ref",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "read_where",
       "kind": "function",
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
@@ -42411,6 +42821,11 @@
       "id": "read_writer_fns",
       "kind": "function",
       "file": ".githooks/pre-push.runlog.test.sh"
+    },
+    {
+      "id": "read_writers_lu2",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.test.sh"
     },
     {
       "id": "read_written_kinds",
@@ -43143,6 +43558,16 @@
       "file": "tools/push-main.test.sh"
     },
     {
+      "id": "remove_copy_check",
+      "kind": "function",
+      "file": "tools/run-gates/pass-legs.sh"
+    },
+    {
+      "id": "remove_dead_copies",
+      "kind": "function",
+      "file": "tools/run-gates/pass-legs.sh"
+    },
+    {
       "id": "remove_dead_holders",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
@@ -43401,6 +43826,11 @@
       "id": "remove_run_state_writes",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "remove_runner_tree",
+      "kind": "function",
+      "file": "tools/run-gates/pass-legs.sh"
     },
     {
       "id": "remove_saved_runs",
@@ -44183,6 +44613,11 @@
       "file": "tools/workflows/tier2-review.template.js"
     },
     {
+      "id": "renderFrameDeny",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "renderGateDeny",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -44406,6 +44841,11 @@
       "id": "renderPerLineBlanked",
       "kind": "function",
       "file": "tools/workflows/check-review-join.js"
+    },
+    {
+      "id": "renderPointerLine",
+      "kind": "function",
+      "file": "tools/roles/spawn-guard.js"
     },
     {
       "id": "renderPollDeny",
@@ -44913,6 +45353,11 @@
       "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
+      "id": "render_card_append",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "render_card_block",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -45121,6 +45566,11 @@
       "id": "render_deploy_tail",
       "kind": "function",
       "file": "tools/govkit/fixture_target.py"
+    },
+    {
+      "id": "render_destination_block",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "render_dirt",
@@ -46073,6 +46523,11 @@
       "file": "tools/memory-recall/query.py"
     },
     {
+      "id": "render_pointer_prompt",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "render_pointer_row",
       "kind": "function",
       "file": "tools/memory-tree/decision_rubric.py"
@@ -46761,6 +47216,11 @@
       "id": "render_spec",
       "kind": "function",
       "file": "tools/unattended/landing_run.py"
+    },
+    {
+      "id": "render_spec_drift",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "render_spec_records",
@@ -48080,7 +48540,7 @@
     {
       "id": "resolve_generator",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "resolve_git_dir",
@@ -48953,6 +49413,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "resolve_landing_parent",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.sh"
+    },
+    {
       "id": "resolve_landing_tag",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -49106,6 +49571,11 @@
       "id": "resolve_named_build",
       "kind": "function",
       "file": "tools/runtime/wait_graph.py"
+    },
+    {
+      "id": "resolve_named_files",
+      "kind": "function",
+      "file": "tools/playbook/positional.py"
     },
     {
       "id": "resolve_named_path",
@@ -51518,6 +51988,11 @@
       "file": "tools/run-gates/py_reads.py"
     },
     {
+      "id": "run_both_checks",
+      "kind": "function",
+      "file": "tools/chain-packet.test.sh"
+    },
+    {
       "id": "run_both_ways",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -52223,6 +52698,31 @@
       "file": "tools/runtime/admission.py"
     },
     {
+      "id": "run_case_stopped_cleared",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "run_case_stopped_dry",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "run_case_stopped_refused",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "run_case_stopped_tick",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "run_case_stopped_turn_end",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
       "id": "run_case_supersede",
       "kind": "function",
       "file": "tools/runtime/lifecycle_fixture.py"
@@ -52703,6 +53203,11 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "run_copy_check",
+      "kind": "function",
+      "file": "tools/run-gates/pass-legs.sh"
+    },
+    {
       "id": "run_core_new",
       "kind": "function",
       "file": "tools/loop/factories.py"
@@ -53056,6 +53561,21 @@
       "id": "run_factory_case",
       "kind": "function",
       "file": "tools/loop/splice.py"
+    },
+    {
+      "id": "run_failing_diff",
+      "kind": "function",
+      "file": "tools/unattended/pass-tree.test.sh"
+    },
+    {
+      "id": "run_failing_git",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.test.sh"
+    },
+    {
+      "id": "run_failing_git",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "run_fan",
@@ -53748,6 +54268,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "run_form_commit",
+      "kind": "function",
+      "file": ".githooks/pre-commit.test.sh"
+    },
+    {
       "id": "run_format",
       "kind": "function",
       "file": "tools/workflows/check_by_design_parity.py"
@@ -53761,6 +54286,11 @@
       "id": "run_fragment_merges",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "run_frame_routes",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
     },
     {
       "id": "run_fresh_target",
@@ -54344,6 +54874,11 @@
     },
     {
       "id": "run_handoff_render",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
+    },
+    {
+      "id": "run_handoff_verb",
       "kind": "function",
       "file": "tools/roles/render_agents.py"
     },
@@ -54983,6 +55518,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "run_lr_residue",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
       "id": "run_mail_arm",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -55323,6 +55863,16 @@
       "file": "tools/memory-tree/reuse_entries.py"
     },
     {
+      "id": "run_own_residue",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.sh"
+    },
+    {
+      "id": "run_own_residue",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "run_owned_bar",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
@@ -55501,6 +56051,11 @@
       "id": "run_pl_kill",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_pl_killed",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
     },
     {
       "id": "run_pl_legs",
@@ -55973,6 +56528,11 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "run_plant_one_build",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
+    },
+    {
       "id": "run_plant_open_handle",
       "kind": "function",
       "file": "tools/runtime/slots.py"
@@ -56338,6 +56898,11 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "run_plant_whole_tick",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
+    },
+    {
       "id": "run_plant_widen_measured",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -56486,6 +57051,11 @@
       "id": "run_preflight",
       "kind": "function",
       "file": "tools/runtime/conformance.py"
+    },
+    {
+      "id": "run_prepared_leg",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.test.sh"
     },
     {
       "id": "run_preset_derived_cap",
@@ -56768,6 +57338,11 @@
       "file": "tools/memory-tree/gov_record.py"
     },
     {
+      "id": "run_reader_added",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
       "id": "run_reader_carried",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -56886,6 +57461,11 @@
       "id": "run_refusal_plant",
       "kind": "function",
       "file": "tools/loop/position.py"
+    },
+    {
+      "id": "run_refused_lock",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "run_regen",
@@ -57036,6 +57616,16 @@
       "id": "run_rerun",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
+    },
+    {
+      "id": "run_residue_end",
+      "kind": "function",
+      "file": "tools/process-monitor/tether.py"
+    },
+    {
+      "id": "run_residue_stubbed",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
     },
     {
       "id": "run_resolution_order",
@@ -57648,6 +58238,11 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "run_session_stop",
+      "kind": "function",
+      "file": "tools/runtime/resume-tick.sh"
+    },
+    {
       "id": "run_set",
       "kind": "function",
       "file": "tools/loop/policy_edit.py"
@@ -57656,6 +58251,11 @@
       "id": "run_set",
       "kind": "function",
       "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "run_settings_stage",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
     },
     {
       "id": "run_settle",
@@ -57763,6 +58363,11 @@
       "file": "tools/runtime/step.py"
     },
     {
+      "id": "run_signal",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "run_site_scan",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
@@ -57866,6 +58471,11 @@
       "id": "run_spec",
       "kind": "function",
       "file": "tools/memory-tree/gov_record.py"
+    },
+    {
+      "id": "run_spec_checks",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.py"
     },
     {
       "id": "run_spec_commit_block",
@@ -57991,6 +58601,11 @@
       "id": "run_stop",
       "kind": "function",
       "file": "tools/runtime/returns.py"
+    },
+    {
+      "id": "run_stopped",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
     },
     {
       "id": "run_store_git",
@@ -58560,6 +59175,11 @@
     {
       "id": "run_writer",
       "kind": "function",
+      "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "run_writer",
+      "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
@@ -58753,9 +59373,24 @@
       "file": "tools/runtime/stop-guard.js"
     },
     {
+      "id": "scanBodies",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "scanClose",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "scanCode",
       "kind": "function",
       "file": "tools/hooks/leak-rows.js"
+    },
+    {
+      "id": "scanCode",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "scanCommandHeads",
@@ -58771,6 +59406,11 @@
       "id": "scanDenyHits",
       "kind": "function",
       "file": "tools/runtime/gate-guard.js"
+    },
+    {
+      "id": "scanDouble",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "scanEndlessLoop",
@@ -58791,6 +59431,16 @@
       "id": "scanFaults",
       "kind": "function",
       "file": "tools/workflows/unattended-unit.js"
+    },
+    {
+      "id": "scanHandoffCalls",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "scanHandoffReading",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "scanInPlaceOperands",
@@ -58884,6 +59534,11 @@
     },
     {
       "id": "scanShellReads",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "scanSign",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
     },
@@ -59583,6 +60238,11 @@
       "file": "tools/runlog/model.py"
     },
     {
+      "id": "scan_held_writes",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.sh"
+    },
+    {
       "id": "scan_history",
       "kind": "function",
       "file": "tools/memory-tree/transition_audit.py"
@@ -59811,6 +60471,11 @@
       "id": "scan_path_literal_file",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
+    },
+    {
+      "id": "scan_path_spelling",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "scan_payload",
@@ -60073,6 +60738,16 @@
       "file": "tools/runtime/secret_scan.py"
     },
     {
+      "id": "scan_share_faults",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "scan_share_tick_faults",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "scan_shared_index_overlaps",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -60171,6 +60846,11 @@
       "id": "scan_snapshot",
       "kind": "function",
       "file": "tools/process-monitor/owner.py"
+    },
+    {
+      "id": "scan_spawn_commands",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
     },
     {
       "id": "scan_spawn_file",
@@ -60938,6 +61618,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "setBlank",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "set_ad_field",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
@@ -61343,6 +62028,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "set_wake_claim_due",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "set_wake_claims_off",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -61353,7 +62043,22 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "set_wake_idle_due",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "set_wake_push_refused",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "set_wake_stale",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "set_wake_stale_due",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
     },
@@ -63833,6 +64538,31 @@
       "file": "tools/codebase-map/selftest.py"
     },
     {
+      "id": "test_residue_end_spares_a_reused_pid",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_residue_ends_its_own_leftover",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_residue_guards_keep_the_verb_off",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_residue_needs_every_condition",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_residue_reads_the_start_records",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "test_resolution_disabled",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -64363,6 +65093,11 @@
       "file": "tools/process-monitor/selftest.py"
     },
     {
+      "id": "test_tether_shares_one_scan",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
       "id": "test_tether_starts_its_watcher_detached",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
@@ -64374,6 +65109,11 @@
     },
     {
       "id": "test_tether_targets_need_two_reads_a_grace_apart",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_tether_ticks_over_a_shared_scan",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },
@@ -65143,6 +65883,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "write_bare_pass",
+      "kind": "function",
+      "file": "tools/unattended/pass-tree.test.sh"
+    },
+    {
       "id": "write_base_spec",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
@@ -65384,6 +66129,11 @@
     },
     {
       "id": "write_card_ref",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_card_route",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
     },
@@ -65651,6 +66401,11 @@
       "id": "write_content_plant",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"
+    },
+    {
+      "id": "write_copy_records",
+      "kind": "function",
+      "file": "tools/run-gates/pass-legs.sh"
     },
     {
       "id": "write_cov29_spec",
@@ -66216,6 +66971,11 @@
       "id": "write_fixture_card",
       "kind": "function",
       "file": "tools/hooks/actions-free.fixture.sh"
+    },
+    {
+      "id": "write_fixture_card",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "write_fixture_claim",
@@ -67328,6 +68088,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "write_main_change",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "write_manifest",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
@@ -67513,6 +68278,11 @@
       "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
+      "id": "write_owner_spec",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "write_pack_table",
       "kind": "function",
       "file": "tools/settings-merge.py"
@@ -67619,6 +68389,11 @@
     },
     {
       "id": "write_pl_scan_row",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "write_pl_verdict",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
     },
@@ -67846,6 +68621,11 @@
       "id": "write_promoted_to",
       "kind": "function",
       "file": "tools/playbook/memory_index.py"
+    },
+    {
+      "id": "write_prompt_file",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "write_prose_scenario",
@@ -68758,6 +69538,31 @@
       "file": "tools/playbook/pins.py"
     },
     {
+      "id": "write_start_record",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.sh"
+    },
+    {
+      "id": "write_start_record",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "write_start_row",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_start_tree",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_start_unit",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "write_stdout_bytes",
       "kind": "function",
       "file": "tools/memory-tree/annotations.py"
@@ -68806,6 +69611,11 @@
       "id": "write_su_record",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_sw7_pointer",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
       "id": "write_sw7_prompt",
@@ -68941,6 +69751,11 @@
       "id": "write_unit_spec",
       "kind": "function",
       "file": "tools/push-main.test.sh"
+    },
+    {
+      "id": "write_unit_status",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.test.sh"
     },
     {
       "id": "write_unit_usage_plant",

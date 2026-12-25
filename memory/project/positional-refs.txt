@@ -4383,7 +4383,6 @@ memory/builds/aOrientedCast/prompts/2026-10-13-prompt-TOOL-aOrientedCast-16-1-sp
 memory/builds/aOrientedCast/prompts/2026-10-13-prompt-TOOL-aOrientedCast-16-1-spec-brief.md	render_playbook.py:126	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/aOrientedCast/prompts/2026-10-13-prompt-TOOL-aOrientedCast-16-1-spec-brief.md	tools/playbook/render_playbook.py:528	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/aOrientedCast/prompts/2026-10-13-prompt-TOOL-aOrientedCast-25-2-fold-brief.md	tools/hooks/format-guard.js:429	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/aOrientedCast/prompts/2026-10-13-prompt-TOOL-aOrientedCast-25-3-spec-writer.md	tools/hooks/format-guard.js:429	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/aOrientedCast/reviews/2026-10-12-review-TOOL-aOrientedCast-1-closing-diff-round1.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/aOrientedCast/reviews/2026-10-12-review-TOOL-aOrientedCast-1-closing-diff-round1.md	agent-cap.test.sh:2219-2240	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/aOrientedCast/reviews/2026-10-12-review-TOOL-aOrientedCast-1-closing-diff-round1.md	check_roles.py:268	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -12529,28 +12528,9 @@ memory/builds/dBoundRoles/build/2026-11-22-build-TOOL-dBoundRoles-14-widen-4.md	
 memory/builds/dBoundRoles/build/2026-11-22-build-TOOL-dBoundRoles-54-widen-6.md	BUILD-METHOD M4	1	611257969e81bd87945994a10b64a667391cb8a3	widened:2026-11-22-build-TOOL-dBoundRoles-54-widen-7
 memory/builds/dBoundRoles/build/2026-11-22-build-TOOL-dBoundRoles-54-widen-7.md	BUILD-METHOD M4	1	611257969e81bd87945994a10b64a667391cb8a3	widened:2026-11-22-build-TOOL-dBoundRoles-54-widen-7
 memory/builds/dBoundRoles/prompts/2026-10-25-prompt-TOOL-dBoundRoles-1-spec-brief.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dBoundRoles/prompts/2026-10-26-prompt-TOOL-dBoundRoles-1-11-spec-writer.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dBoundRoles/prompts/2026-10-26-prompt-TOOL-dBoundRoles-1-owner-review-stop.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dBoundRoles/prompts/2026-10-26-prompt-TOOL-dBoundRoles-1-parents-reground.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dBoundRoles/prompts/2026-10-26-prompt-TOOL-dBoundRoles-21-1-spec-writer.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dBoundRoles/prompts/2026-10-26-prompt-TOOL-dBoundRoles-37-round1-fix-brief.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dBoundRoles/prompts/2026-10-26-prompt-TOOL-dBoundRoles-6-1-spec-writer.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dBoundRoles/prompts/2026-11-22-prompt-TOOL-dBoundRoles-14-reground-a-spec-writer.md	tools/hooks/agent-cap.js:2157	1	09e06346622e0341193272288a28ab45d245bfdd	widened:2026-11-22-build-TOOL-dBoundRoles-14-widen-1
-memory/builds/dBoundRoles/prompts/2026-11-22-prompt-TOOL-dBoundRoles-14-reground-a-spec-writer.md	tools/hooks/agent-cap.js:2179	1	09e06346622e0341193272288a28ab45d245bfdd	widened:2026-11-22-build-TOOL-dBoundRoles-14-widen-1
-memory/builds/dBoundRoles/prompts/2026-11-22-prompt-TOOL-dBoundRoles-17-reground-b-spec-writer.md	tools/hooks/agent-cap.js:2044	1	09e06346622e0341193272288a28ab45d245bfdd	widened:2026-11-22-build-TOOL-dBoundRoles-14-widen-1
-memory/builds/dBoundRoles/prompts/2026-11-22-prompt-TOOL-dBoundRoles-17-reground-b-spec-writer.md	tools/hooks/agent-cap.js:2048	1	09e06346622e0341193272288a28ab45d245bfdd	widened:2026-11-22-build-TOOL-dBoundRoles-14-widen-1
-memory/builds/dBoundRoles/prompts/2026-11-22-prompt-TOOL-dBoundRoles-17-reground-b-spec-writer.md	tools/hooks/agent-cap.js:2049	1	09e06346622e0341193272288a28ab45d245bfdd	widened:2026-11-22-build-TOOL-dBoundRoles-14-widen-1
-memory/builds/dBoundRoles/prompts/2026-11-22-prompt-TOOL-dBoundRoles-17-reground-b-spec-writer.md	tools/hooks/agent-cap.js:2089	1	09e06346622e0341193272288a28ab45d245bfdd	widened:2026-11-22-build-TOOL-dBoundRoles-14-widen-1
-memory/builds/dBoundRoles/prompts/2026-11-22-prompt-TOOL-dBoundRoles-17-reground-b-spec-writer.md	tools/hooks/agent-cap.js:2278	1	09e06346622e0341193272288a28ab45d245bfdd	widened:2026-11-22-build-TOOL-dBoundRoles-14-widen-1
-memory/builds/dBoundRoles/prompts/2026-11-22-prompt-TOOL-dBoundRoles-17-reground-b-spec-writer.md	tools/hooks/agent-cap.js:2282	1	09e06346622e0341193272288a28ab45d245bfdd	widened:2026-11-22-build-TOOL-dBoundRoles-14-widen-1
-memory/builds/dBoundRoles/prompts/2026-11-22-prompt-TOOL-dBoundRoles-20-reground-d-spec-writer.md	tools/hooks/agent-cap.js:2051	1	09e06346622e0341193272288a28ab45d245bfdd	widened:2026-11-22-build-TOOL-dBoundRoles-14-widen-1
-memory/builds/dBoundRoles/prompts/2026-11-22-prompt-TOOL-dBoundRoles-20-reground-d-spec-writer.md	tools/hooks/agent-cap.js:2089	1	09e06346622e0341193272288a28ab45d245bfdd	widened:2026-11-22-build-TOOL-dBoundRoles-14-widen-1
-memory/builds/dBoundRoles/prompts/2026-11-22-prompt-TOOL-dBoundRoles-20-reground-d-spec-writer.md	tools/hooks/agent-cap.js:2157	1	09e06346622e0341193272288a28ab45d245bfdd	widened:2026-11-22-build-TOOL-dBoundRoles-14-widen-1
-memory/builds/dBoundRoles/prompts/2026-11-22-prompt-TOOL-dBoundRoles-5-reground-c-spec-writer.md	tools/hooks/agent-cap.js:2077	1	09e06346622e0341193272288a28ab45d245bfdd	widened:2026-11-22-build-TOOL-dBoundRoles-14-widen-1
-memory/builds/dBoundRoles/prompts/2026-11-22-prompt-TOOL-dBoundRoles-5-reground-c-spec-writer.md	tools/hooks/agent-cap.js:2089	1	09e06346622e0341193272288a28ab45d245bfdd	widened:2026-11-22-build-TOOL-dBoundRoles-14-widen-1
-memory/builds/dBoundRoles/prompts/2026-11-22-prompt-TOOL-dBoundRoles-5-reground-c-spec-writer.md	tools/hooks/agent-cap.js:2102	1	09e06346622e0341193272288a28ab45d245bfdd	widened:2026-11-22-build-TOOL-dBoundRoles-14-widen-1
-memory/builds/dBoundRoles/prompts/2026-11-22-prompt-TOOL-dBoundRoles-5-reground-c-spec-writer.md	tools/hooks/agent-cap.js:2135	1	09e06346622e0341193272288a28ab45d245bfdd	widened:2026-11-22-build-TOOL-dBoundRoles-14-widen-1
-memory/builds/dBoundRoles/prompts/2026-11-22-prompt-TOOL-dBoundRoles-54-fix-2-spec-writer.md	BUILD-METHOD M4	1	1a50cffcc8fd5e0f61a09d237d71024701550af9	widened:2026-11-22-build-TOOL-dBoundRoles-54-widen-6
 memory/builds/dBoundRoles/prompts/2026-11-22-prompt-TOOL-dBoundRoles-54-spec-fix-2-brief.md	BUILD-METHOD M4	1	1a50cffcc8fd5e0f61a09d237d71024701550af9	widened:2026-11-22-build-TOOL-dBoundRoles-54-widen-6
 memory/builds/dBoundRoles/reviews/2026-10-26-review-TOOL-dBoundRoles-1-spec-audit-round1.md	BUILD-METHOD M7	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dBoundRoles/reviews/2026-10-26-review-TOOL-dBoundRoles-1-spec-audit-round1.md	adopt-memory-tree.sh:649-662	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -13014,12 +12994,7 @@ memory/builds/dCalibratedLens/prompts/2026-11-02-prompt-TOOL-dCalibratedLens-1-e
 memory/builds/dCalibratedLens/prompts/2026-11-02-prompt-TOOL-dCalibratedLens-1-spec-brief.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dCalibratedLens/prompts/2026-11-02-prompt-TOOL-dCalibratedLens-19-promoted-fix-brief.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dCalibratedLens/prompts/2026-11-02-prompt-TOOL-dCalibratedLens-31-promoted-fix-brief.md	HYGIENE check 25	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dCalibratedLens/prompts/2026-11-04-prompt-TOOL-dCalibratedLens-1-1-spec-writer.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dCalibratedLens/prompts/2026-11-04-prompt-TOOL-dCalibratedLens-1-crosscheck-audit-disposal.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dCalibratedLens/prompts/2026-11-04-prompt-TOOL-dCalibratedLens-14-1-spec-writer.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dCalibratedLens/prompts/2026-11-04-prompt-TOOL-dCalibratedLens-16-1-spec-writer.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dCalibratedLens/prompts/2026-11-04-prompt-TOOL-dCalibratedLens-3-1-spec-writer.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dCalibratedLens/prompts/2026-11-04-prompt-TOOL-dCalibratedLens-9-1-spec-writer.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dCalibratedLens/reviews/2026-11-03-review-TOOL-dCalibratedLens-31-spec-audit.md	BUILD-METHOD M7	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dCalibratedLens/reviews/2026-11-04-review-TOOL-dCalibratedLens-1-crosscheck-spec-audit.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dCalibratedLens/spec/2026-11-02-spec-TOOL-dCalibratedLens-41.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -15327,27 +15302,6 @@ memory/builds/dClosedLoop/build/2026-10-21-build-PLAY-dClosedLoop-1-phase0-brief
 memory/builds/dClosedLoop/build/2026-10-21-build-PLAY-dClosedLoop-1-phase0-decisions.md	lib-unattended.sh:1688	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dClosedLoop/build/2026-10-21-build-PLAY-dClosedLoop-1-phase0-decisions.md	tools/unattended/lib-unattended.sh:1455-1458	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dClosedLoop/build/2026-10-21-build-PLAY-dClosedLoop-1-phase0-decisions.md	unattended.sh:1440	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dClosedLoop/prompts/2026-10-14-prompt-PLAY-dClosedLoop-1-10-researcher.md	tools/unattended/unattended.sh:2070-2186	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dClosedLoop/prompts/2026-10-14-prompt-PLAY-dClosedLoop-1-3-researcher.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dClosedLoop/prompts/2026-10-15-prompt-PLAY-dClosedLoop-1-10-researcher.md	tools/codebase-map/map_extractors.py:306	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dClosedLoop/prompts/2026-10-15-prompt-PLAY-dClosedLoop-1-10-researcher.md	tools/gate-legs.json:1414-1435	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dClosedLoop/prompts/2026-10-15-prompt-PLAY-dClosedLoop-1-11-researcher.md	tools/roles/workflows.toml:13-90	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dClosedLoop/prompts/2026-10-15-prompt-PLAY-dClosedLoop-1-11-researcher.md	tools/unattended/unattended.sh:14308-14327	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dClosedLoop/prompts/2026-10-15-prompt-PLAY-dClosedLoop-1-11-researcher.md	unattended.sh:5745-5783	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dClosedLoop/prompts/2026-10-15-prompt-PLAY-dClosedLoop-1-12-researcher.md	tools/roles/workflows.toml:13-90	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dClosedLoop/prompts/2026-10-15-prompt-PLAY-dClosedLoop-1-12-researcher.md	tools/unattended/unattended.sh:14308-14327	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dClosedLoop/prompts/2026-10-15-prompt-PLAY-dClosedLoop-1-12-researcher.md	unattended.sh:5745-5783	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dClosedLoop/prompts/2026-10-15-prompt-PLAY-dClosedLoop-1-13-researcher.md	tools/roles/workflows.toml:13-90	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dClosedLoop/prompts/2026-10-15-prompt-PLAY-dClosedLoop-1-13-researcher.md	tools/unattended/unattended.sh:14308-14327	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dClosedLoop/prompts/2026-10-15-prompt-PLAY-dClosedLoop-1-13-researcher.md	unattended.sh:5745-5783	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dClosedLoop/prompts/2026-10-15-prompt-PLAY-dClosedLoop-1-14-researcher.md	tools/roles/workflows.toml:13-90	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dClosedLoop/prompts/2026-10-15-prompt-PLAY-dClosedLoop-1-14-researcher.md	tools/unattended/unattended.sh:14308-14327	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dClosedLoop/prompts/2026-10-15-prompt-PLAY-dClosedLoop-1-14-researcher.md	unattended.sh:5745-5783	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dClosedLoop/prompts/2026-10-15-prompt-PLAY-dClosedLoop-1-8-researcher.md	tools/codebase-map/map_extractors.py:306	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dClosedLoop/prompts/2026-10-15-prompt-PLAY-dClosedLoop-1-8-researcher.md	tools/gate-legs.json:1414-1435	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dClosedLoop/prompts/2026-10-15-prompt-PLAY-dClosedLoop-1-9-researcher.md	tools/codebase-map/map_extractors.py:306	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dClosedLoop/prompts/2026-10-15-prompt-PLAY-dClosedLoop-1-9-researcher.md	tools/gate-legs.json:1414-1435	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dClosedLoop/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-2-spec-writer.md	tools/roles/handoff.py:763	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dClosedLoop/reviews/2026-10-15-review-PLAY-dClosedLoop-1-flow-a.md	push-main.sh:17	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dClosedLoop/reviews/2026-10-15-review-PLAY-dClosedLoop-1-flow-a.md	push-main.sh:35-39	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dClosedLoop/reviews/2026-10-15-review-PLAY-dClosedLoop-1-flow-a.md	push-main.sh:392	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -16185,7 +16139,6 @@ memory/builds/dConvergedCharter/build/2026-11-04-build-PLAY-dConvergedCharter-1-
 memory/builds/dConvergedCharter/build/2026-11-04-build-PLAY-dConvergedCharter-38-deviation-381.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dConvergedCharter/build/2026-11-04-build-PLAY-dConvergedCharter-39-deviation-391.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dConvergedCharter/build/2026-11-04-build-PLAY-dConvergedCharter-40-deviation-401.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dConvergedCharter/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	tools/unattended/unattended.sh:111	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dConvergedCharter/prompts/2026-11-03-prompt-PLAY-dConvergedCharter-1-spec-brief.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dConvergedCharter/prompts/2026-11-04-prompt-PLAY-dConvergedCharter-11-fold-brief.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dConvergedCharter/prompts/2026-11-04-prompt-PLAY-dConvergedCharter-11-r4-fold-brief.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -16420,16 +16373,9 @@ memory/builds/dDeclaredLoop/prompts/2026-10-24-prompt-TOOL-dDeclaredLoop-1-spec-
 memory/builds/dDeclaredLoop/prompts/2026-10-24-prompt-TOOL-dDeclaredLoop-1-spec-brief.md	unattended.sh:852	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dDeclaredLoop/prompts/2026-10-24-prompt-TOOL-dDeclaredLoop-1-spec-brief.md	unattended.sh:868	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dDeclaredLoop/prompts/2026-10-24-prompt-TOOL-dDeclaredLoop-1-spec-brief.md	unattended.sh:999	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dDeclaredLoop/prompts/2026-10-25-prompt-TOOL-dDeclaredLoop-1-2-spec-writer.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dDeclaredLoop/prompts/2026-10-25-prompt-TOOL-dDeclaredLoop-1-dorderedcharter-reground.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dDeclaredLoop/prompts/2026-10-25-prompt-TOOL-dDeclaredLoop-12-2-spec-writer.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dDeclaredLoop/prompts/2026-10-25-prompt-TOOL-dDeclaredLoop-26-1-spec-writer.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dDeclaredLoop/prompts/2026-11-05-prompt-TOOL-dDeclaredLoop-1-parents-crosscheck.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dDeclaredLoop/prompts/2026-11-05-prompt-TOOL-dDeclaredLoop-1-parents-reground.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dDeclaredLoop/prompts/2026-11-05-prompt-TOOL-dDeclaredLoop-21-1-spec-reviewer.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dDeclaredLoop/prompts/2026-11-05-prompt-TOOL-dDeclaredLoop-30-1-spec-reviewer.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dDeclaredLoop/prompts/2026-11-05-prompt-TOOL-dDeclaredLoop-30-2-spec-writer.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dDeclaredLoop/prompts/2026-11-05-prompt-TOOL-dDeclaredLoop-32-1-spec-writer.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dDeclaredLoop/reviews/2026-10-24-review-TOOL-dDeclaredLoop-1-spec-audit.md	adopt-roles.sh:142-148	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dDeclaredLoop/reviews/2026-10-24-review-TOOL-dDeclaredLoop-1-spec-audit.md	adopt-roles.test.sh:96-100	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dDeclaredLoop/reviews/2026-10-24-review-TOOL-dDeclaredLoop-1-spec-audit.md	check-brief-recorded.sh:304-306	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -17868,17 +17814,12 @@ memory/builds/dFoldedAudit/build/2026-11-02-build-TOOL-dFoldedAudit-13-ledger.md
 memory/builds/dFoldedAudit/build/2026-11-02-build-TOOL-dFoldedAudit-16-2-spec-return.md	unattended.sh:13026-13027	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFoldedAudit/build/2026-11-02-build-TOOL-dFoldedAudit-16-2-spec-return.md	unattended.sh:1414-1421	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFoldedAudit/build/2026-11-02-build-TOOL-dFoldedAudit-9-2-spec-stage-returns.md	tools/unattended/unattended.test.sh:3267	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFoldedAudit/prompts/2026-11-01-prompt-TOOL-dFoldedAudit-5-1-spec-writer.md	tools/unattended/unattended.sh:1009-1012	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFoldedAudit/prompts/2026-11-01-prompt-TOOL-dFoldedAudit-5-fix-brief.md	tools/unattended/unattended.sh:1009-1012	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFoldedAudit/prompts/2026-11-01-prompt-TOOL-dFoldedAudit-6-build-brief.md	gen_build_index.py:5877	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFoldedAudit/prompts/2026-11-01-prompt-TOOL-dFoldedAudit-6-build-brief.md	tools/memory-tree/kit.toml:460-464	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFoldedAudit/prompts/2026-11-01-prompt-TOOL-dFoldedAudit-7-1-spec-writer.md	tools/unattended/unattended.test.sh:2361-2366	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFoldedAudit/prompts/2026-11-01-prompt-TOOL-dFoldedAudit-7-2-spec-writer.md	tools/policy/policy.py:599	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFoldedAudit/prompts/2026-11-01-prompt-TOOL-dFoldedAudit-7-fix-brief.md	tools/policy/policy.py:599	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFoldedAudit/prompts/2026-11-02-prompt-TOOL-dFoldedAudit-1-3-fix-brief.md	tools/check-install-prefix.sh:266	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFoldedAudit/prompts/2026-11-02-prompt-TOOL-dFoldedAudit-1-3-fix-brief.md	tools/memory-tree/kit.toml:246-249	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFoldedAudit/prompts/2026-11-02-prompt-TOOL-dFoldedAudit-1-5-spec-writer.md	tools/check-install-prefix.sh:266	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFoldedAudit/prompts/2026-11-02-prompt-TOOL-dFoldedAudit-1-5-spec-writer.md	tools/memory-tree/kit.toml:246-249	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFoldedAudit/prompts/2026-11-02-prompt-TOOL-dFoldedAudit-15-build-brief.md	tools/unattended/check-unattended.sh:1093	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFoldedAudit/prompts/2026-11-02-prompt-TOOL-dFoldedAudit-15-build-brief.md	tools/unattended/unattended.sh:1297	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFoldedAudit/reviews/2026-11-02-review-TOOL-dFoldedAudit-1-2-3-4-5-6-7-8-closing-diff-round1.md	check-unattended.sh:1594	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -19010,14 +18951,6 @@ memory/builds/dFurnishedOrders/prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1
 memory/builds/dFurnishedOrders/prompts/2026-10-27-prompt-TOOL-dFurnishedOrders-1-owner-review-stop.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md	tools/govkit/registry.toml:439	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md	tools/roles/kit.toml:19	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-17-2-spec-writer.md	tools/govkit/registry.toml:439	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-17-2-spec-writer.md	tools/roles/kit.toml:19	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-2-1-spec-writer.md	tools/govkit/registry.toml:439	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-2-1-spec-writer.md	tools/roles/kit.toml:19	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-29-1-spec-writer.md	tools/govkit/registry.toml:439	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-29-1-spec-writer.md	tools/roles/kit.toml:19	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-46-1-spec-writer.md	tools/govkit/registry.toml:439	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dFurnishedOrders/prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-46-1-spec-writer.md	tools/roles/kit.toml:19	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md	agent-cap.js:465-469	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md	check-testsuite-counts.sh:81-121	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dFurnishedOrders/reviews/2026-10-26-review-TOOL-dFurnishedOrders-1-spec-audit-round1.md	extract.py:185-198	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -19820,11 +19753,6 @@ memory/builds/dGroundRules/build/2026-10-26-build-TOOL-dGroundRules-1-departures
 memory/builds/dGroundRules/build/2026-10-26-build-TOOL-dGroundRules-1-departures-build.md	check_policy.py:3777	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/prompts/2026-10-23-prompt-TOOL-dGroundRules-1-spec-brief.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/prompts/2026-10-23-prompt-TOOL-dGroundRules-2-divergence-brief.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dGroundRules/prompts/2026-10-23-prompt-TOOL-dGroundRules-21-1-spec-writer.md	tools/unattended/unattended.sh:9517	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dGroundRules/prompts/2026-10-23-prompt-TOOL-dGroundRules-23-1-spec-writer.md	tools/unattended/unattended.sh:9517	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dGroundRules/prompts/2026-10-23-prompt-TOOL-dGroundRules-53-1-spec-writer.md	tools/unattended/unattended.sh:9517	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dGroundRules/prompts/2026-10-23-prompt-TOOL-dGroundRules-58-1-spec-writer.md	tools/unattended/unattended.sh:9517	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dGroundRules/prompts/2026-10-23-prompt-TOOL-dGroundRules-61-1-spec-writer.md	tools/unattended/unattended.sh:9517	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/prompts/2026-10-24-prompt-TOOL-dGroundRules-21-divergence-brief.md	tools/policy/budgets.py:42	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/prompts/2026-10-24-prompt-TOOL-dGroundRules-21-divergence-brief.md	unattended/unattended.sh:9517	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/prompts/2026-10-24-prompt-TOOL-dGroundRules-27-divergence-brief.md	tools/policy/check_policy.py:1067	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -19839,13 +19767,9 @@ memory/builds/dGroundRules/prompts/2026-10-24-prompt-TOOL-dGroundRules-4-diverge
 memory/builds/dGroundRules/prompts/2026-10-24-prompt-TOOL-dGroundRules-40-probe-fix-brief.md	lib-unattended.sh:741-750	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/prompts/2026-10-24-prompt-TOOL-dGroundRules-7-divergence-brief.md	BUILD-METHOD M3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-1-close-arms-brief.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-1-close-arms-researcher.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-21-close-arms-brief.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-21-close-arms-researcher.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-25-arm-breaks-brief.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-32-close-arms-brief.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-32-close-arms-researcher.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-70-1-spec-writer.md	tools/unattended/unattended.test.sh:7591	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-70-spec-brief.md	tools/unattended/unattended.test.sh:7588	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-70-spec-brief.md	tools/unattended/unattended.test.sh:7591	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-70-spec-brief.md	unattended.sh:13448	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -19883,7 +19807,6 @@ memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-81-spec-b
 memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-81-spec-brief.md	tools/policy/policy-mirror.js:63-66	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-81-spec-brief.md	tools/policy/policy-mirror.js:66	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-82-spec-brief.md	tools/policy/policy-mirror.js:66	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-84-1-spec-writer.md	tools/policy/caps.toml:87	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-84-bar-triage.md	tools/check-template-size.sh:92-93	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-84-spec-brief.md	adopt-branch-reconcile.sh:25	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-84-spec-brief.md	tools/policy/caps.toml:87	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -19892,7 +19815,6 @@ memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-85-spec-b
 memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-86-spec-brief.md	tools/policy/caps.toml:63	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-86-spec-brief.md	tools/policy/check_policy.py:3488	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-9-close-arms-brief.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dGroundRules/prompts/2026-10-25-prompt-TOOL-dGroundRules-9-close-arms-researcher.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/reviews/2026-10-23-review-TOOL-dGroundRules-1-11-spec-audit-round1.md	agent-cap.js:104	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/reviews/2026-10-23-review-TOOL-dGroundRules-1-11-spec-audit-round1.md	agent-cap.js:2427	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dGroundRules/reviews/2026-10-23-review-TOOL-dGroundRules-1-11-spec-audit-round1.md	agent-cap.js:492	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -21033,9 +20955,6 @@ memory/builds/dIndexedDesign/build/2026-10-28-build-TOOL-dIndexedDesign-52-devia
 memory/builds/dIndexedDesign/build/2026-10-28-build-TOOL-dIndexedDesign-53-deviation-531.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/build/2026-11-05-build-TOOL-dIndexedDesign-1-crosscheck-returns.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/build/2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dIndexedDesign/prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-1-reuse-scout.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dIndexedDesign/prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-2-reuse-scout.md	BUILD-METHOD M5	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dIndexedDesign/prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-3-reuse-scout.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md	check-playbook.sh:668	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md	gen_build_index.py:1621	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -21047,10 +20966,7 @@ memory/builds/dIndexedDesign/prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spe
 memory/builds/dIndexedDesign/prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md	tree_lib.py:429-432	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md	unattended.sh:3975	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md	unattended.sh:4458	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dIndexedDesign/prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-1-spec-reviewer.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dIndexedDesign/prompts/2026-11-05-prompt-TOOL-dIndexedDesign-16-1-spec-reviewer.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dIndexedDesign/prompts/2026-11-05-prompt-TOOL-dIndexedDesign-9-1-spec-reviewer.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/reviews/2026-10-28-review-TOOL-dIndexedDesign-35-spec-audit-round1.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/reviews/2026-10-28-review-TOOL-dIndexedDesign-35-spec-audit-round1.md	agent-cap.js:1409	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/reviews/2026-10-28-review-TOOL-dIndexedDesign-35-spec-audit-round1.md	agent-cap.js:1566	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -21592,9 +21508,6 @@ memory/builds/dKeptSession/build/2026-10-26-build-KICK-dKeptSession-64-deviation
 memory/builds/dKeptSession/build/2026-10-26-build-KICK-dKeptSession-64-promoted-fix-return.md	check-spec-tokens.py:1520	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dKeptSession/build/2026-10-26-build-KICK-dKeptSession-65-deviation-651.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dKeptSession/build/2026-10-26-build-KICK-dKeptSession-65-promoted-fix-return.md	tools/check-spec-tokens.py:1139	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dKeptSession/prompts/2026-10-26-prompt-KICK-dKeptSession-1-7-spec-writer.md	agent-cap.js:465-469	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dKeptSession/prompts/2026-10-26-prompt-KICK-dKeptSession-1-7-spec-writer.md	tools/lib/resolve_kit_dir.py:23	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dKeptSession/prompts/2026-10-26-prompt-KICK-dKeptSession-1-7-spec-writer.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dKeptSession/prompts/2026-10-26-prompt-KICK-dKeptSession-1-parents-reground.md	agent-cap.js:465-469	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dKeptSession/prompts/2026-10-26-prompt-KICK-dKeptSession-1-parents-reground.md	tools/lib/resolve_kit_dir.py:23	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dKeptSession/prompts/2026-10-26-prompt-KICK-dKeptSession-1-parents-reground.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -21603,12 +21516,6 @@ memory/builds/dKeptSession/prompts/2026-10-26-prompt-KICK-dKeptSession-1-spec-br
 memory/builds/dKeptSession/prompts/2026-10-26-prompt-KICK-dKeptSession-1-spec-brief.md	policy.py:991-1031	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dKeptSession/prompts/2026-10-26-prompt-KICK-dKeptSession-1-spec-brief.md	preset-check.py:30-72	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dKeptSession/prompts/2026-10-26-prompt-KICK-dKeptSession-1-spec-brief.md	tools/runlog/extract.py:1231	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dKeptSession/prompts/2026-10-26-prompt-KICK-dKeptSession-12-1-spec-writer.md	agent-cap.js:465-469	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dKeptSession/prompts/2026-10-26-prompt-KICK-dKeptSession-12-1-spec-writer.md	tools/lib/resolve_kit_dir.py:23	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dKeptSession/prompts/2026-10-26-prompt-KICK-dKeptSession-12-1-spec-writer.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dKeptSession/prompts/2026-10-26-prompt-KICK-dKeptSession-7-1-spec-writer.md	agent-cap.js:465-469	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dKeptSession/prompts/2026-10-26-prompt-KICK-dKeptSession-7-1-spec-writer.md	tools/lib/resolve_kit_dir.py:23	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dKeptSession/prompts/2026-10-26-prompt-KICK-dKeptSession-7-1-spec-writer.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dKeptSession/reviews/2026-10-26-review-KICK-dKeptSession-1-spec-audit.md	catalogue.toml:223	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dKeptSession/reviews/2026-10-26-review-KICK-dKeptSession-1-spec-audit.md	catalogue.toml:223-226	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dKeptSession/reviews/2026-10-26-review-KICK-dKeptSession-1-spec-audit.md	catalogue.toml:543-546	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -21750,7 +21657,6 @@ memory/builds/dKeptSession/spec/2026-10-26-spec-KICK-dKeptSession-62.md	BUILD-ME
 memory/builds/dKeptSession/spec/2026-10-26-spec-KICK-dKeptSession-63.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dKeptSession/spec/2026-10-26-spec-KICK-dKeptSession-64.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dKeptSession/spec/2026-10-26-spec-KICK-dKeptSession-65.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLandedOwners/prompts/2026-11-19-prompt-TOOL-dLandedOwners-4-3-spec-writer.md	tools/policy/check_policy.py:20-21	1	c2a407b0390f3d57a118b58e376c326aeb207c13	seeded
 memory/builds/dLandedVerdict/README.md	drift_report.py:298-303	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLandedVerdict/build/2026-08-19-build-TOOL-dLandedVerdict-1-design-pass.md	drift_report.py:298-303	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLandedVerdict/spec/2026-08-19-spec-TOOL-dLandedVerdict-2.md	HYGIENE check 8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -22115,8 +22021,6 @@ memory/builds/dLinkedLibrary/build/2026-12-15-build-TOOL-dLinkedLibrary-7-red-fi
 memory/builds/dLinkedLibrary/build/2026-12-15-build-TOOL-dLinkedLibrary-7-red-fix-53.md	HYGIENE check 31	1	06d56e3dbec3272bfada1600d7565cefb28055d4	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-36
 memory/builds/dLinkedLibrary/build/2026-12-15-build-TOOL-dLinkedLibrary-7-red-fix-54.md	HYGIENE check 31	1	06d56e3dbec3272bfada1600d7565cefb28055d4	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-36
 memory/builds/dLinkedLibrary/build/2026-12-15-build-TOOL-dLinkedLibrary-7-red-fix-55.md	HYGIENE check 31	1	06d56e3dbec3272bfada1600d7565cefb28055d4	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-36
-memory/builds/dLinkedLibrary/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	HYGIENE check 19	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-1-reuse-scout.md	BUILD-METHOD M5	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md	HYGIENE check 3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md	check-unattended.sh:211	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -22134,11 +22038,7 @@ memory/builds/dLinkedLibrary/prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-spe
 memory/builds/dLinkedLibrary/prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md	tools/policy/policy.py:752	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md	tools/runlog/model.py:592	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md	unattended.sh:10557	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-1-2-spec-writer.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-reground.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-2-1-spec-writer.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-7-1-spec-writer.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-1-1-spec-reviewer.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md	adopt-agent-instructions.sh:136	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md	adopter-ic-2cff5855.receipt.json:64-69	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -23647,35 +23547,9 @@ memory/builds/dOrderedCharter/build/2026-11-02-build-PLAY-dOrderedCharter-61-led
 memory/builds/dOrderedCharter/build/2026-11-02-build-PLAY-dOrderedCharter-61-ledger.md	tools/unattended/unattended.test.sh:1540	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-10-23-prompt-PLAY-dOrderedCharter-1-owner-review-cap.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-10-23-prompt-PLAY-dOrderedCharter-1-spec-brief.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-24-prompt-PLAY-dOrderedCharter-1-1-spec-writer.md	.governance/deploy.toml:28	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-24-prompt-PLAY-dOrderedCharter-1-1-spec-writer.md	tools/govkit/govkit.py:10760	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-24-prompt-PLAY-dOrderedCharter-1-1-spec-writer.md	tools/playbook/render_playbook.py:78-79	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-10-24-prompt-PLAY-dOrderedCharter-1-parents-reground.md	.governance/deploy.toml:28	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-10-24-prompt-PLAY-dOrderedCharter-1-parents-reground.md	tools/govkit/govkit.py:10760	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-10-24-prompt-PLAY-dOrderedCharter-1-parents-reground.md	tools/playbook/render_playbook.py:78-79	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-24-prompt-PLAY-dOrderedCharter-11-1-spec-writer.md	.governance/deploy.toml:28	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-24-prompt-PLAY-dOrderedCharter-11-1-spec-writer.md	tools/govkit/govkit.py:10760	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-24-prompt-PLAY-dOrderedCharter-11-1-spec-writer.md	tools/playbook/render_playbook.py:78-79	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-24-prompt-PLAY-dOrderedCharter-31-1-spec-writer.md	.governance/deploy.toml:28	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-24-prompt-PLAY-dOrderedCharter-31-1-spec-writer.md	tools/govkit/govkit.py:10760	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-24-prompt-PLAY-dOrderedCharter-31-1-spec-writer.md	tools/playbook/render_playbook.py:78-79	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-24-prompt-PLAY-dOrderedCharter-32-1-spec-writer.md	.governance/deploy.toml:28	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-24-prompt-PLAY-dOrderedCharter-32-1-spec-writer.md	tools/govkit/govkit.py:10760	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-24-prompt-PLAY-dOrderedCharter-32-1-spec-writer.md	tools/playbook/render_playbook.py:78-79	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-24-prompt-PLAY-dOrderedCharter-37-1-spec-writer.md	.governance/deploy.toml:28	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-24-prompt-PLAY-dOrderedCharter-37-1-spec-writer.md	tools/govkit/govkit.py:10760	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-10-24-prompt-PLAY-dOrderedCharter-37-1-spec-writer.md	tools/playbook/render_playbook.py:78-79	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-02-prompt-PLAY-dOrderedCharter-61-1-spec-writer.md	.githooks/pre-push.test.sh:2279	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-02-prompt-PLAY-dOrderedCharter-61-1-spec-writer.md	.githooks/pre_push_bar_selftest.py:180	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-02-prompt-PLAY-dOrderedCharter-61-1-spec-writer.md	.test.sh:260	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-02-prompt-PLAY-dOrderedCharter-61-1-spec-writer.md	check_layers.py:118	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-02-prompt-PLAY-dOrderedCharter-61-1-spec-writer.md	skills/session-kickoff/manifest-check.test.sh:1918	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-02-prompt-PLAY-dOrderedCharter-61-1-spec-writer.md	tools/check-kit-versions.sh:243-252	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-02-prompt-PLAY-dOrderedCharter-61-1-spec-writer.md	tools/check-wiring.sh:700	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-02-prompt-PLAY-dOrderedCharter-61-1-spec-writer.md	tools/memory-tree/check-memory-hygiene.sh:1288	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-02-prompt-PLAY-dOrderedCharter-61-1-spec-writer.md	tools/push-main.test.sh:1270	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-02-prompt-PLAY-dOrderedCharter-61-1-spec-writer.md	tools/settings-merge.py:620	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-02-prompt-PLAY-dOrderedCharter-61-1-spec-writer.md	tools/unattended/unattended.test.sh:1540	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-02-prompt-PLAY-dOrderedCharter-61-spec-brief.md	.githooks/pre-push.test.sh:2279	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-02-prompt-PLAY-dOrderedCharter-61-spec-brief.md	.githooks/pre_push_bar_selftest.py:180	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-02-prompt-PLAY-dOrderedCharter-61-spec-brief.md	.test.sh:260	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -23690,35 +23564,13 @@ memory/builds/dOrderedCharter/prompts/2026-11-02-prompt-PLAY-dOrderedCharter-61-
 memory/builds/dOrderedCharter/prompts/2026-11-02-prompt-PLAY-dOrderedCharter-61-spec-brief.md	tools/unattended/unattended.test.sh:1540	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-10-divergence-brief.md	tag_index.py:646	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-10-divergence-brief.md	tools/playbook/tag_index.py:568	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-19-1-spec-writer.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-19-1-spec-writer.md	map_lib.py:214	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-19-1-spec-writer.md	run-gates.test.sh:364	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-19-2-spec-writer.md	tools/hooks/agent-cap.js:2414	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-19-2-spec-writer.md	tools/memory-tree/merge-rows.py:1538	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-19-divergence-brief.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-19-divergence-brief.md	map_lib.py:214	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-19-divergence-brief.md	run-gates.test.sh:364	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-19-latent-hits-brief.md	tools/hooks/agent-cap.js:2414	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-19-latent-hits-brief.md	tools/memory-tree/merge-rows.py:1538	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-26-2-spec-writer.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-26-divergence-brief.md	BUILD-METHOD M5	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-26-dossier-brief.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-47-1-spec-writer.md	adopt-playbook.sh:258	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-47-1-spec-writer.md	edge_grammar.py:396	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-47-1-spec-writer.md	edge_grammar.py:411-413	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-47-1-spec-writer.md	edge_grammar.py:560	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-47-1-spec-writer.md	edges.toml:54-58	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-47-1-spec-writer.md	edges.toml:63-70	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-47-1-spec-writer.md	gov_tag.py:317	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-47-1-spec-writer.md	gov_tag.py:448	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-47-1-spec-writer.md	gov_tag.py:98-106	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-47-1-spec-writer.md	map_lib.py:1404	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-47-1-spec-writer.md	tag_index.py:984	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-47-1-spec-writer.md	tools/lib/coverage_join.py:46	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-47-1-spec-writer.md	tools/lib/resolve-python.test.sh:370	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-47-1-spec-writer.md	tools/memory-tree/coverage_join.py:49	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-47-1-spec-writer.md	tools/workflows/check-review-join.test.sh:159	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-47-1-spec-writer.md	tree_lib.py:303	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-47-drift-fold-brief.md	adopt-playbook.sh:258	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-47-drift-fold-brief.md	edge_grammar.py:396	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-47-drift-fold-brief.md	edge_grammar.py:411-413	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -23735,18 +23587,6 @@ memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-47-
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-47-drift-fold-brief.md	tools/memory-tree/coverage_join.py:49	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-47-drift-fold-brief.md	tools/workflows/check-review-join.test.sh:159	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-47-drift-fold-brief.md	tree_lib.py:303	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-53-1-spec-writer.md	deviation_join.py:238-240	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-53-1-spec-writer.md	edges.toml:63-70	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-53-1-spec-writer.md	gov_tag.py:317	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-53-1-spec-writer.md	namespaces.toml:54-60	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-53-1-spec-writer.md	registry.toml:711	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-53-1-spec-writer.md	render_playbook.py:1024	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-53-1-spec-writer.md	render_playbook.py:1887	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-53-1-spec-writer.md	tag_index.py:347-364	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-53-1-spec-writer.md	tag_index.py:65	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-53-1-spec-writer.md	tools/memory-tree/design_lib.py:173	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-53-1-spec-writer.md	tree_lib.py:491	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-53-1-spec-writer.md	x.py:3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-53-drift-fold-brief.md	deviation_join.py:238-240	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-53-drift-fold-brief.md	edges.toml:63-70	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-53-drift-fold-brief.md	gov_tag.py:317	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -23759,42 +23599,12 @@ memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-53-
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-53-drift-fold-brief.md	tools/memory-tree/design_lib.py:173	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-53-drift-fold-brief.md	tree_lib.py:491	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-53-drift-fold-brief.md	x.py:3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-62-1-spec-writer.md	tools/check-install-prefix.sh:321	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-62-1-spec-writer.md	tools/check-wiring.test.sh:280	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-62-1-spec-writer.md	tools/push-main.test.sh:1372	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-62-spec-brief.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-62-spec-brief.md	tools/check-install-prefix.sh:321	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-62-spec-brief.md	tools/check-wiring.test.sh:280	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-62-spec-brief.md	tools/playbook/check_layers.py:321-323	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-62-spec-brief.md	tools/push-main.test.sh:1372	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-63-spec-brief.md	tools/check-spec-tokens.py:356	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	adopt-agent-instructions.sh:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	edge_grammar.py:220	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	edge_grammar.py:415-417	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	edge_grammar.py:430-437	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	edge_grammar.py:562	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	edge_grammar.py:85	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	edges.toml:237-244	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	edges.toml:61	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	gov_tag.py:77-86	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	layers.toml:9-14	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	namespaces.toml:28	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	readers.toml:7	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	render_playbook.py:78-79	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	render_playbook.py:979	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	tag_index.py:136	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	tag_index.py:275-289	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	tag_index.py:292-298	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	tag_index.py:72-85	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	tools/govkit/registry.toml:707	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	tools/memory-tree/design_lib.py:173	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	tools/memory-tree/merge-rows.py:271	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	tools/playbook/edge_grammar.py:308-333	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	tools/playbook/kit.toml:7	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	tools/playbook/policy_value.py:72	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	tools/policy/caps.toml:82-90	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	tools/roles/check_roles.py:92	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-1-spec-writer.md	tools/roles/roles_lib.py:339	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-drift-fold-brief.md	adopt-agent-instructions.sh:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-drift-fold-brief.md	edge_grammar.py:220	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dOrderedCharter/prompts/2026-11-03-prompt-PLAY-dOrderedCharter-9-drift-fold-brief.md	edge_grammar.py:415-417	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -24454,26 +24264,12 @@ memory/builds/dOwnedPocket/build/2026-12-22-build-TOOL-dOwnedPocket-2-widen-3.md
 memory/builds/dOwnedPocket/build/2026-12-22-build-TOOL-dOwnedPocket-2-widen-3.md	tools/memory-tree/record_kinds.py:2717	1	88e364bb9d8c8defe8f90a2a2bb8f56874705568	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-3
 memory/builds/dOwnedPocket/build/2026-12-22-build-TOOL-dOwnedPocket-2-widen-3.md	tools/memory-tree/record_kinds.py:372	1	88e364bb9d8c8defe8f90a2a2bb8f56874705568	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-3
 memory/builds/dOwnedPocket/build/2026-12-22-build-TOOL-dOwnedPocket-2-widen-3.md	tools/workflows/unattended-unit.js:205	1	88e364bb9d8c8defe8f90a2a2bb8f56874705568	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-3
-memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-5-prompt-writer.md	record_kinds.py:288	1	5259c4567b1ebcb9cf84b1a58d0b7dd4f1938d3e	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-1
-memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-5-prompt-writer.md	tools/branch-reconcile/branch_reconcile.py:407	1	5259c4567b1ebcb9cf84b1a58d0b7dd4f1938d3e	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-1
-memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-5-prompt-writer.md	tools/drift-audit/drift_report.py:743	1	5259c4567b1ebcb9cf84b1a58d0b7dd4f1938d3e	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-1
-memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-5-prompt-writer.md	tools/lib/compare_base.py:16	1	5259c4567b1ebcb9cf84b1a58d0b7dd4f1938d3e	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-1
-memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-5-prompt-writer.md	tools/memory-tree/annotations.py:611	1	5259c4567b1ebcb9cf84b1a58d0b7dd4f1938d3e	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-1
-memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-5-prompt-writer.md	tools/memory-tree/coverage_join.py:136	1	5259c4567b1ebcb9cf84b1a58d0b7dd4f1938d3e	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-1
-memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-5-prompt-writer.md	tools/memory-tree/design_lib.py:342	1	5259c4567b1ebcb9cf84b1a58d0b7dd4f1938d3e	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-1
-memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-5-prompt-writer.md	tools/memory-tree/legacy_ledger.py:34	1	5259c4567b1ebcb9cf84b1a58d0b7dd4f1938d3e	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-1
-memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-5-prompt-writer.md	tools/memory-tree/record_kinds.py:1204	1	5259c4567b1ebcb9cf84b1a58d0b7dd4f1938d3e	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-1
-memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-5-prompt-writer.md	tools/memory-tree/record_kinds.py:372	1	5259c4567b1ebcb9cf84b1a58d0b7dd4f1938d3e	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-1
-memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-6-spec-writer.md	record_kinds.py:288	1	5259c4567b1ebcb9cf84b1a58d0b7dd4f1938d3e	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-1
-memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-6-spec-writer.md	tools/branch-reconcile/branch_reconcile.py:407	1	5259c4567b1ebcb9cf84b1a58d0b7dd4f1938d3e	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-1
-memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-6-spec-writer.md	tools/drift-audit/drift_report.py:743	1	5259c4567b1ebcb9cf84b1a58d0b7dd4f1938d3e	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-1
-memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-6-spec-writer.md	tools/lib/compare_base.py:16	1	5259c4567b1ebcb9cf84b1a58d0b7dd4f1938d3e	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-1
-memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-6-spec-writer.md	tools/memory-tree/annotations.py:611	1	5259c4567b1ebcb9cf84b1a58d0b7dd4f1938d3e	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-1
-memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-6-spec-writer.md	tools/memory-tree/coverage_join.py:136	1	5259c4567b1ebcb9cf84b1a58d0b7dd4f1938d3e	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-1
-memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-6-spec-writer.md	tools/memory-tree/design_lib.py:342	1	5259c4567b1ebcb9cf84b1a58d0b7dd4f1938d3e	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-1
-memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-6-spec-writer.md	tools/memory-tree/legacy_ledger.py:34	1	5259c4567b1ebcb9cf84b1a58d0b7dd4f1938d3e	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-1
-memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-6-spec-writer.md	tools/memory-tree/record_kinds.py:1204	1	5259c4567b1ebcb9cf84b1a58d0b7dd4f1938d3e	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-1
-memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-6-spec-writer.md	tools/memory-tree/record_kinds.py:372	1	5259c4567b1ebcb9cf84b1a58d0b7dd4f1938d3e	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-1
+memory/builds/aBusyIdler/prompts/2026-12-23-prompt-TOOL-aBusyIdler-1-brief.md	BUILD-METHOD M2	1	d936222f8b94ae3f5571fc97b5978756af7c5b5a	widened:2026-12-24-build-TOOL-aBusyIdler-2-widen-2
+memory/builds/aBusyIdler/prompts/2026-12-23-prompt-TOOL-aBusyIdler-5-2-researcher.md	tools/run-gates/run-gates.sh:1685-1692	1	d936222f8b94ae3f5571fc97b5978756af7c5b5a	widened:2026-12-24-build-TOOL-aBusyIdler-2-widen-2
+memory/builds/aBusyIdler/build/2026-12-24-build-TOOL-aBusyIdler-2-widen-2.md	BUILD-METHOD M2	1	33717d248f4661ed9de74fd191bad1f7638c72a1	widened:2026-12-24-build-TOOL-aBusyIdler-2-widen-3
+memory/builds/aBusyIdler/build/2026-12-24-build-TOOL-aBusyIdler-2-widen-2.md	tools/run-gates/run-gates.sh:1685-1692	1	33717d248f4661ed9de74fd191bad1f7638c72a1	widened:2026-12-24-build-TOOL-aBusyIdler-2-widen-3
+memory/builds/aBusyIdler/build/2026-12-24-build-TOOL-aBusyIdler-2-widen-3.md	BUILD-METHOD M2	1	33717d248f4661ed9de74fd191bad1f7638c72a1	widened:2026-12-24-build-TOOL-aBusyIdler-2-widen-3
+memory/builds/aBusyIdler/build/2026-12-24-build-TOOL-aBusyIdler-2-widen-3.md	tools/run-gates/run-gates.sh:1685-1692	1	33717d248f4661ed9de74fd191bad1f7638c72a1	widened:2026-12-24-build-TOOL-aBusyIdler-2-widen-3
 memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-brief.md	tools/gate-legs.json:5921	1	5259c4567b1ebcb9cf84b1a58d0b7dd4f1938d3e	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-1
 memory/builds/dOwnedPocket/prompts/2026-12-22-prompt-TOOL-dOwnedPocket-1-brief.md	tools/memory-tree/record_kinds.py:1204-1207	1	5259c4567b1ebcb9cf84b1a58d0b7dd4f1938d3e	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-1
 memory/builds/dOwnedPocket/reviews/2026-12-22-review-TOOL-dOwnedPocket-1-diff-review-round1.md	instructions.toml:4439	1	5259c4567b1ebcb9cf84b1a58d0b7dd4f1938d3e	widened:2026-12-22-build-TOOL-dOwnedPocket-2-widen-1
@@ -24607,8 +24403,6 @@ memory/builds/dPlacedRequest/build/2026-10-25-build-TOOL-dPlacedRequest-64-devia
 memory/builds/dPlacedRequest/build/2026-11-05-build-TOOL-dPlacedRequest-1-crosscheck-returns.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dPlacedRequest/build/2026-11-05-build-TOOL-dPlacedRequest-1-parents-crosscheck.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dPlacedRequest/build/2026-11-21-build-TOOL-dPlacedRequest-1-departures-build.md	BUILD-METHOD M4	1	c2a407b0390f3d57a118b58e376c326aeb207c13	seeded
-memory/builds/dPlacedRequest/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	tools/unattended/unattended.sh:852	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dPlacedRequest/prompts/2026-10-25-prompt-TOOL-dPlacedRequest-1-3-reuse-scout.md	BUILD-METHOD M3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dPlacedRequest/prompts/2026-10-25-prompt-TOOL-dPlacedRequest-1-fix-brief.md	HYGIENE check 12	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dPlacedRequest/prompts/2026-10-25-prompt-TOOL-dPlacedRequest-1-fix-brief.md	HYGIENE check 25	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dPlacedRequest/prompts/2026-10-25-prompt-TOOL-dPlacedRequest-1-spec-brief.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -24633,7 +24427,6 @@ memory/builds/dPlacedRequest/prompts/2026-10-25-prompt-TOOL-dPlacedRequest-50-pr
 memory/builds/dPlacedRequest/prompts/2026-10-25-prompt-TOOL-dPlacedRequest-57-promoted-fix-brief.md	HYGIENE check 25	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dPlacedRequest/prompts/2026-10-25-prompt-TOOL-dPlacedRequest-64-promoted-fix-brief.md	HYGIENE check 25	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dPlacedRequest/prompts/2026-11-05-prompt-TOOL-dPlacedRequest-1-parents-crosscheck.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dPlacedRequest/prompts/2026-11-05-prompt-TOOL-dPlacedRequest-3-1-spec-reviewer.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dPlacedRequest/reviews/2026-10-25-review-TOOL-dPlacedRequest-1-spec-audit.md	check-kit-versions.sh:296-325	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dPlacedRequest/reviews/2026-10-25-review-TOOL-dPlacedRequest-1-spec-audit.md	derive-ceilings.py:695-698	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dPlacedRequest/reviews/2026-10-25-review-TOOL-dPlacedRequest-1-spec-audit.md	fleet.toml:13	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -25162,12 +24955,9 @@ memory/builds/dRankedPlan/build/2026-11-05-build-TOOL-dRankedPlan-1-parents-cros
 memory/builds/dRankedPlan/prompts/2026-10-26-prompt-TOOL-dRankedPlan-1-spec-brief.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/prompts/2026-10-26-prompt-TOOL-dRankedPlan-1-spec-brief.md	tools/policy/catalogue.toml:204	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/prompts/2026-10-26-prompt-TOOL-dRankedPlan-1-spec-brief.md	tools/policy/policy.py:752	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRankedPlan/prompts/2026-10-28-prompt-TOOL-dRankedPlan-1-2-spec-writer.md	tools/memory-tree/gen_build_index.py:2293-2296	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/prompts/2026-10-28-prompt-TOOL-dRankedPlan-1-parents-reground.md	tools/memory-tree/gen_build_index.py:2293-2296	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRankedPlan/prompts/2026-10-28-prompt-TOOL-dRankedPlan-13-1-spec-writer.md	tools/memory-tree/gen_build_index.py:2293-2296	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/prompts/2026-10-28-prompt-TOOL-dRankedPlan-83-spec-brief.md	tools/gate-legs.json:1096-1099	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/prompts/2026-11-05-prompt-TOOL-dRankedPlan-1-parents-crosscheck.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRankedPlan/prompts/2026-11-05-prompt-TOOL-dRankedPlan-3-1-spec-reviewer.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/reviews/2026-10-26-review-TOOL-dRankedPlan-1-spec-audit.md	adopt-memory-tree.sh:519	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/reviews/2026-10-26-review-TOOL-dRankedPlan-1-spec-audit.md	catalogue.toml:84-86	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRankedPlan/reviews/2026-10-26-review-TOOL-dRankedPlan-1-spec-audit.md	check_roles.py:114	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -25947,83 +25737,36 @@ memory/builds/dRedressedBar/prompts/2026-10-13-prompt-TOOL-dRedressedBar-1-brief
 memory/builds/dRedressedBar/prompts/2026-10-13-prompt-TOOL-dRedressedBar-1-brief.md	tools/run-gates/run-gates.turnstile.test.sh:1499	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-13-prompt-TOOL-dRedressedBar-1-brief.md	tools/unattended/gate-guard.js:689	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-13-prompt-TOOL-dRedressedBar-1-brief.md	tools/workflows/tier2-review.test.sh:70-78	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-10-3-spec-writer.md	run-gates.turnstile.test.sh:1499	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-11-1-spec-writer.md	govkit.py:11104-11126	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-11-1-spec-writer.md	govkit.py:6313-6324	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-11-1-spec-writer.md	govkit.py:7740-7764	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-11-1-spec-writer.md	run-gates.turnstile.test.sh:1499	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-11-1-spec-writer.md	settings-merge.py:78-108	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-11-brief.md	govkit.py:11104-11126	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-11-brief.md	govkit.py:6313-6324	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-11-brief.md	govkit.py:7740-7764	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-11-brief.md	settings-merge.py:78-108	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-12-1-spec-writer.md	BUILD-METHOD M12	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-12-1-spec-writer.md	run-gates.turnstile.test.sh:1499	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-12-1-spec-writer.md	tools/settings-merge.py:192	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-12-2-revision.md	tools/hooks/scratch-guard.js:91-99	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-12-3-spec-writer.md	tools/hooks/scratch-guard.js:91-99	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-13-2-revision.md	HYGIENE check 25	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-13-3-spec-writer.md	HYGIENE check 25	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-13-3-spec-writer.md	run-gates.turnstile.test.sh:1499	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-14-3-spec-writer.md	run-gates.turnstile.test.sh:1499	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-14-brief.md	BUILD-METHOD M12	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-14-brief.md	tools/settings-merge.py:192	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-15-1-spec-writer.md	BUILD-METHOD M12	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-15-1-spec-writer.md	run-gates.turnstile.test.sh:1499	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-15-1-spec-writer.md	tools/hooks/kit.toml:108	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-15-2-revision.md	tools/govkit/govkit.py:7811-7815	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-15-3-spec-writer.md	tools/govkit/govkit.py:7811-7815	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-15-brief.md	BUILD-METHOD M12	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-15-brief.md	tools/hooks/kit.toml:108	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-17-6-revision.md	tools/govkit/govkit.py:3296	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-17-7-spec-writer.md	tools/govkit/govkit.py:3296	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-18-1-spec-writer.md	BUILD-METHOD M12	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-18-1-spec-writer.md	run-gates.turnstile.test.sh:1499	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-18-3-spec-writer.md	run-gates.turnstile.test.sh:1499	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-18-brief.md	BUILD-METHOD M12	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-19-2-revision.md	HYGIENE check 12	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-19-2-revision.md	HYGIENE check 7	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-19-3-spec-writer.md	HYGIENE check 12	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-19-3-spec-writer.md	HYGIENE check 7	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-19-3-spec-writer.md	run-gates.turnstile.test.sh:1499	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-20-1-spec-writer.md	govkit.py:862-869	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-20-1-spec-writer.md	render_playbook.py:1646	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-20-1-spec-writer.md	tools/govkit/entries/playbook.kit.toml:6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-20-1-spec-writer.md	tools/govkit/govkit.py:798	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-20-1-spec-writer.md	tools/playbook/render_playbook.py:1646	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-20-2-revision.md	render_playbook.py:1397	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-20-2-revision.md	tools/playbook/render_playbook.py:1397	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-20-3-spec-writer.md	render_playbook.py:1397	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-20-3-spec-writer.md	tools/playbook/render_playbook.py:1397	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-20-brief.md	govkit.py:862-869	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-20-brief.md	render_playbook.py:1646	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-20-brief.md	tools/govkit/entries/playbook.kit.toml:6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-20-brief.md	tools/govkit/govkit.py:798	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-20-brief.md	tools/playbook/render_playbook.py:1646	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-3-3-spec-writer.md	run-gates.turnstile.test.sh:1499	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-5-4-revision.md	tools/gate-lint/sh_hygiene.py:314-322	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-5-5-spec-writer.md	tools/gate-lint/sh_hygiene.py:314-322	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-5-6-revision.md	check-arms.py:867-871	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-5-6-revision.md	tools/branch-reconcile/adopt-branch-reconcile.sh:142	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-5-6-revision.md	tools/memory-tree/check-arms.py:551	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-5-7-spec-writer.md	check-arms.py:867-871	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-5-7-spec-writer.md	tools/branch-reconcile/adopt-branch-reconcile.sh:142	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-5-7-spec-writer.md	tools/memory-tree/check-arms.py:551	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-7-2-revision.md	tools/govkit/govkit.py:798	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-7-2-revision.md	tools/playbook/render_playbook.py:1646	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-7-3-spec-writer.md	tools/govkit/govkit.py:798	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-7-3-spec-writer.md	tools/playbook/render_playbook.py:1646	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-8-1-spec-writer.md	run-gates.test.sh:3568-3627	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-8-1-spec-writer.md	run-gates.test.sh:3590	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-8-1-spec-writer.md	run-gates.turnstile.test.sh:1499	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-8-brief.md	run-gates.test.sh:3568-3627	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-8-brief.md	run-gates.test.sh:3590	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-9-1-spec-writer.md	BUILD-METHOD M12	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-9-1-spec-writer.md	run-gates.turnstile.test.sh:1499	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-9-1-spec-writer.md	tools/govkit/govkit.py:8863-8879	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-9-1-spec-writer.md	tools/hooks/kit.toml:102-108	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-9-1-spec-writer.md	tools/hooks/kit.toml:9	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-9-1-spec-writer.md	tools/settings-merge.py:1040-1052	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-9-brief.md	BUILD-METHOD M12	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-9-brief.md	tools/govkit/govkit.py:8863-8879	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-14-prompt-TOOL-dRedressedBar-9-brief.md	tools/hooks/kit.toml:102-108	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -26033,20 +25776,10 @@ memory/builds/dRedressedBar/prompts/2026-10-15-prompt-TOOL-dRedressedBar-19-6-re
 memory/builds/dRedressedBar/prompts/2026-10-15-prompt-TOOL-dRedressedBar-19-6-revision.md	tools/govkit/govkit.py:318-334	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-15-prompt-TOOL-dRedressedBar-19-6-revision.md	tools/runlog/kit.toml:30-34	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-15-prompt-TOOL-dRedressedBar-19-6-revision.md	tools/runlog/kit.toml:35-38	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-15-prompt-TOOL-dRedressedBar-19-7-spec-writer.md	skills/session-kickoff/manifest-check.sh:1582-1593	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-15-prompt-TOOL-dRedressedBar-19-7-spec-writer.md	tools/govkit/govkit.py:318-334	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-15-prompt-TOOL-dRedressedBar-19-7-spec-writer.md	tools/runlog/kit.toml:30-34	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-15-prompt-TOOL-dRedressedBar-19-7-spec-writer.md	tools/runlog/kit.toml:35-38	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-15-prompt-TOOL-dRedressedBar-21-4-revision.md	held_halves.py:322	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-15-prompt-TOOL-dRedressedBar-21-4-revision.md	tools/run-gates/held_halves.py:322	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-15-prompt-TOOL-dRedressedBar-21-4-revision.md	tools/run-gates/measure_legs.py:777	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-15-prompt-TOOL-dRedressedBar-21-5-spec-writer.md	held_halves.py:322	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-15-prompt-TOOL-dRedressedBar-21-5-spec-writer.md	tools/run-gates/held_halves.py:322	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-15-prompt-TOOL-dRedressedBar-21-5-spec-writer.md	tools/run-gates/measure_legs.py:777	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-16-prompt-TOOL-dRedressedBar-27-2-revision.md	tools/hooks/agent-cap.test.sh:72	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-16-prompt-TOOL-dRedressedBar-27-3-spec-writer.md	tools/hooks/agent-cap.test.sh:72	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-16-prompt-TOOL-dRedressedBar-28-1-spec-writer.md	tools/govkit/entries/settings-merge.kit.toml:48	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRedressedBar/prompts/2026-10-16-prompt-TOOL-dRedressedBar-28-1-spec-writer.md	tools/govkit/govkit.py:7950	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-16-prompt-TOOL-dRedressedBar-28-brief.md	tools/govkit/entries/settings-merge.kit.toml:48	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/prompts/2026-10-16-prompt-TOOL-dRedressedBar-28-brief.md	tools/govkit/govkit.py:7950	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRedressedBar/reviews/2026-10-14-review-TOOL-dRedressedBar-1-9-spec-audit-round1.md	gate-legs.json:187-195	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -26917,7 +26650,6 @@ memory/builds/dRenderedAnchor/build/2026-10-19-build-TOOL-dRenderedAnchor-4-1-ac
 memory/builds/dRenderedAnchor/build/2026-10-19-build-TOOL-dRenderedAnchor-4-1-acceptance-ledger.md	tools/roles/roles_lib.py:611	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRenderedAnchor/build/2026-10-19-build-TOOL-dRenderedAnchor-4-1-acceptance-ledger.md	tools/roles/roles_lib.py:626	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRenderedAnchor/prompts/2026-10-19-prompt-TOOL-dRenderedAnchor-3-1-revision.md	tools/lib/resolve_kit_dir.py:39	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dRenderedAnchor/prompts/2026-10-19-prompt-TOOL-dRenderedAnchor-3-2-spec-writer.md	tools/lib/resolve_kit_dir.py:39	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRenderedAnchor/prompts/2026-10-19-prompt-TOOL-dRenderedAnchor-3-brief.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRenderedAnchor/prompts/2026-10-19-prompt-TOOL-dRenderedAnchor-6-brief.md	tools/unattended/adopt-unattended.sh:452	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dRenderedAnchor/prompts/2026-10-19-prompt-TOOL-dRenderedAnchor-6-brief.md	tools/workflows/check-protocol-parity.test.sh:259	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -27445,16 +27177,12 @@ memory/builds/dSafePassage/prompts/2026-10-23-prompt-TOOL-dSafePassage-49-hygien
 memory/builds/dSafePassage/prompts/2026-10-23-prompt-TOOL-dSafePassage-5-phantom-label-fix.md	HYGIENE check 12	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-23-prompt-TOOL-dSafePassage-51-title-fix.md	HYGIENE check 7	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-23-prompt-TOOL-dSafePassage-59-hygiene-fix.md	HYGIENE check 25	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-25-prompt-TOOL-dSafePassage-1-1-spec-writer.md	tools/govkit/govkit.py:9988-10000	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-25-prompt-TOOL-dSafePassage-1-parent-fixes.md	tools/govkit/govkit.py:9988-10000	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-26-prompt-TOOL-dSafePassage-19-3-spec-writer.md	tools/govkit/govkit.py:12688-12689	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-26-prompt-TOOL-dSafePassage-19-3-spec-writer.md	tools/govkit/upgrade_steps.py:985-989	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-26-prompt-TOOL-dSafePassage-19-4-spec-writer.md	tools/govkit/govkit.py:12688-12689	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-26-prompt-TOOL-dSafePassage-19-4-spec-writer.md	tools/govkit/upgrade_steps.py:985-989	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-26-prompt-TOOL-dSafePassage-19-build-brief.md	tools/govkit/upgrade_steps.py:985-989	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-26-prompt-TOOL-dSafePassage-3-1-spec-writer.md	tools/govkit/govkit.py:13114-13136	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-26-prompt-TOOL-dSafePassage-3-1-spec-writer.md	tools/govkit/govkit.py:7570	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-26-prompt-TOOL-dSafePassage-3-2-spec-writer.md	tools/govkit/govkit.py:7570	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-26-prompt-TOOL-dSafePassage-3-build-brief.md	tools/govkit/matrix.py:484-486	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-26-prompt-TOOL-dSafePassage-4-build-brief.md	tools/govkit/upgrade_steps.py:48-49	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-26-prompt-TOOL-dSafePassage-49-build-brief.md	upgrade_steps.py:4405	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -27463,53 +27191,29 @@ memory/builds/dSafePassage/prompts/2026-10-26-prompt-TOOL-dSafePassage-5-build-b
 memory/builds/dSafePassage/prompts/2026-10-26-prompt-TOOL-dSafePassage-8-build-brief.md	tools/govkit/upgrade_steps.py:2864	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-26-prompt-TOOL-dSafePassage-8-build-brief.md	tools/memory-recall/check-recall.py:394	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-28-1-spec-writer.md	tools/push-main.sh:1098	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-28-2-spec-writer.md	tools/push-main.sh:1098	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-34-1-spec-writer.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-34-1-spec-writer.md	tools/unattended/unattended.sh:14004	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-34-2-spec-writer.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-34-2-spec-writer.md	tools/unattended/unattended.sh:14004	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-5-1-spec-writer.md	tools/playbook/render_playbook.py:967	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-5-10-spec-writer.md	tools/govkit/upgrade_steps.py:57	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-5-2-spec-writer.md	tools/playbook/render_playbook.py:967	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-5-5-spec-writer.md	govkit.py:8162	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-5-5-spec-writer.md	tools/govkit/govkit.py:9382-9393	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-5-6-spec-writer.md	govkit.py:8162	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-5-6-spec-writer.md	tools/govkit/govkit.py:9382-9393	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-5-7-spec-writer.md	tools/govkit/fixtures/retired_edits.py:152	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-5-7-spec-writer.md	tools/govkit/govkit.py:9521	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-5-7-spec-writer.md	tools/govkit/selftest.py:1252	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-5-7-spec-writer.md	tools/govkit/upgrade_steps.py:2419	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-5-8-spec-writer.md	tools/govkit/fixtures/retired_edits.py:152	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-5-8-spec-writer.md	tools/govkit/govkit.py:9521	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-5-8-spec-writer.md	tools/govkit/selftest.py:1252	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-5-8-spec-writer.md	tools/govkit/upgrade_steps.py:2419	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-5-9-spec-writer.md	tools/govkit/upgrade_steps.py:57	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-67-1-spec-writer.md	tools/govkit/fixture_target.py:27-34	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-67-2-spec-writer.md	tools/govkit/fixture_target.py:27-34	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-68-1-spec-writer.md	tools/govkit/upgrade_steps.py:1298	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-68-2-spec-writer.md	tools/govkit/upgrade_steps.py:1298	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-69-1-spec-writer.md	tools/govkit/steps.toml:34	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-69-1-spec-writer.md	tools/lib/python_floor.py:403-418	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-69-1-spec-writer.md	tools/memory-recall/check-recall.py:394	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-69-2-spec-writer.md	tools/govkit/steps.toml:34	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-69-2-spec-writer.md	tools/lib/python_floor.py:403-418	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-27-prompt-TOOL-dSafePassage-69-2-spec-writer.md	tools/memory-recall/check-recall.py:394	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-28-prompt-TOOL-dSafePassage-1-close-arms-b-brief.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-28-prompt-TOOL-dSafePassage-1-close-arms-b-researcher.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-28-prompt-TOOL-dSafePassage-35-3-spec-writer.md	selftest.py:17330	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-28-prompt-TOOL-dSafePassage-35-4-spec-writer.md	selftest.py:17330	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-28-prompt-TOOL-dSafePassage-37-close-arms-c-brief.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-28-prompt-TOOL-dSafePassage-37-close-arms-c-researcher.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-28-prompt-TOOL-dSafePassage-41-1-spec-writer.md	tools/check-spec-tokens.py:331	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-28-prompt-TOOL-dSafePassage-41-2-spec-writer.md	tools/check-spec-tokens.py:331	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-28-prompt-TOOL-dSafePassage-49-1-spec-writer.md	upgrade_steps.py:4405	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-28-prompt-TOOL-dSafePassage-49-2-spec-writer.md	upgrade_steps.py:4405	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-28-prompt-TOOL-dSafePassage-5-close-arms-a-brief.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-28-prompt-TOOL-dSafePassage-5-close-arms-a-researcher.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-28-prompt-TOOL-dSafePassage-55-1-spec-writer.md	tools/unattended/unattended.sh:13857-13926	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-28-prompt-TOOL-dSafePassage-55-2-spec-writer.md	tools/unattended/unattended.sh:13857-13926	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-28-prompt-TOOL-dSafePassage-71-1-spec-writer.md	tools/govkit/selftest.py:3630-3642	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-28-prompt-TOOL-dSafePassage-71-2-spec-writer.md	tools/govkit/selftest.py:3630-3642	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-28-prompt-TOOL-dSafePassage-72-spec-brief.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-28-prompt-TOOL-dSafePassage-76-spec-brief.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-28-prompt-TOOL-dSafePassage-78-spec-brief.md	BUILD-METHOD M10	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -27517,53 +27221,32 @@ memory/builds/dSafePassage/prompts/2026-10-28-prompt-TOOL-dSafePassage-80-spec-b
 memory/builds/dSafePassage/prompts/2026-10-28-prompt-TOOL-dSafePassage-81-spec-brief.md	BUILD-METHOD M10	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-28-prompt-TOOL-dSafePassage-82-spec-brief.md	BUILD-METHOD M10	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-29-prompt-TOOL-dSafePassage-72-close-arms-d-brief.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-29-prompt-TOOL-dSafePassage-72-close-arms-d-researcher.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-29-prompt-TOOL-dSafePassage-77-close-arms-e-brief.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-29-prompt-TOOL-dSafePassage-77-close-arms-e-researcher.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-29-prompt-TOOL-dSafePassage-84-spec-brief.md	BUILD-METHOD M10	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-29-prompt-TOOL-dSafePassage-86-spec-brief.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-29-prompt-TOOL-dSafePassage-88-1-spec-writer.md	tools/govkit/upgrade_steps.py:756-760	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-29-prompt-TOOL-dSafePassage-88-1-spec-writer.md	tools/govkit/upgrade_walk.py:1095	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-10-29-prompt-TOOL-dSafePassage-88-1-spec-writer.md	tools/govkit/upgrade_walk.py:197	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-29-prompt-TOOL-dSafePassage-88-spec-brief.md	BUILD-METHOD M10	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-29-prompt-TOOL-dSafePassage-88-spec-brief.md	tools/govkit/upgrade_steps.py:756-760	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-29-prompt-TOOL-dSafePassage-88-spec-brief.md	tools/govkit/upgrade_walk.py:1095	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-29-prompt-TOOL-dSafePassage-88-spec-brief.md	tools/govkit/upgrade_walk.py:197	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-29-prompt-TOOL-dSafePassage-88-third-stop-spec-brief.md	BUILD-METHOD M10	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-10-29-prompt-TOOL-dSafePassage-90-spec-brief.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-100-1-spec-writer.md	tools/push-main.test.sh:1408	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-100-1-spec-writer.md	tools/push-main.test.sh:1409	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-100-spec-brief.md	tools/gate-legs.json:323	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-100-spec-brief.md	tools/push-main.test.sh:1408	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-100-spec-brief.md	tools/push-main.test.sh:1409	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-101-1-spec-writer.md	tools/govkit/selftest.py:4572	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-101-1-spec-writer.md	tools/govkit/upgrade_walk.py:1086	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-101-spec-brief.md	tools/govkit/selftest.py:4572	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-101-spec-brief.md	tools/govkit/upgrade_walk.py:1086	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-103-spec-brief.md	tools/policy/policy.py:1043	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-86-1-researcher.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-86-close-arms-f-brief.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-91-1-researcher.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-91-close-arms-g-brief.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-92-spec-brief.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-94-1-spec-writer.md	python_floor.py:36	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-94-spec-brief.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-94-spec-brief.md	python_floor.py:36	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-95-1-spec-writer.md	selftest.py:4527	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-95-spec-brief.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-95-spec-brief.md	selftest.py:4527	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-96-1-spec-writer.md	selftest.py:4495	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-96-spec-brief.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-96-spec-brief.md	selftest.py:4495	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-97-spec-brief.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-98-spec-brief.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-99-1-spec-writer.md	selftest.py:150	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-99-1-spec-writer.md	selftest.py:3179-3182	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-99-1-spec-writer.md	selftest.py:3198	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-99-1-spec-writer.md	selftest.py:4208	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-99-1-spec-writer.md	upgrade_steps.py:2675	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-99-1-spec-writer.md	upgrade_steps.py:2690	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-99-2-spec-writer.md	selftest.py:9764-9766	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-99-audit-fold-brief.md	selftest.py:9764-9766	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-99-spec-brief.md	selftest.py:150	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSafePassage/prompts/2026-11-01-prompt-TOOL-dSafePassage-99-spec-brief.md	selftest.py:3097	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -30586,7 +30269,6 @@ memory/builds/dShippedRelease/build/2026-11-01-build-DEPL-dShippedRelease-1-depa
 memory/builds/dShippedRelease/build/2026-11-01-build-DEPL-dShippedRelease-144-token-fix-return.md	tools/check-spec-tokens.py:1104	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/build/2026-11-01-build-DEPL-dShippedRelease-144-token-fix-return.md	tools/check-spec-tokens.py:1500	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/build/2026-11-01-build-DEPL-dShippedRelease-49-round2-disposal-brief.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dShippedRelease/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	tools/govkit/govkit.py:2162	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md	check-unattended.sh:4415	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md	drift_report.py:3197	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -30595,7 +30277,6 @@ memory/builds/dShippedRelease/prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-s
 memory/builds/dShippedRelease/prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md	push-main.sh:217	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md	registry.toml:199	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md	unattended.sh:6381-6384	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dShippedRelease/prompts/2026-11-01-prompt-DEPL-dShippedRelease-1-1-spec-writer.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md	catalogue.toml:1052-1055	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md	catalogue.toml:1085	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md	catalogue.toml:1102	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -32452,8 +32133,6 @@ memory/builds/dTotalRecall/build/2026-11-25-build-TOOL-dTotalRecall-8-widen-39.m
 memory/builds/dTotalRecall/build/2026-11-25-build-TOOL-dTotalRecall-8-widen-40.md	a.py:1-2	1	9090bbb766e0c80a23d7546133333a415fd7cd9a	widened:2026-11-25-build-TOOL-dTotalRecall-8-widen-40
 memory/builds/dTotalRecall/build/2026-11-25-build-TOOL-dTotalRecall-8-widen-40.md	b.py:4-5	1	9090bbb766e0c80a23d7546133333a415fd7cd9a	widened:2026-11-25-build-TOOL-dTotalRecall-8-widen-40
 memory/builds/dTotalRecall/build/2026-11-25-build-TOOL-dTotalRecall-8-widen-40.md	test_a.py:4-5	1	9090bbb766e0c80a23d7546133333a415fd7cd9a	widened:2026-11-25-build-TOOL-dTotalRecall-8-widen-40
-memory/builds/dTotalRecall/prompts/2026-10-26-prompt-TOOL-dTotalRecall-1-6-spec-writer.md	tools/govkit/registry.toml:380	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTotalRecall/prompts/2026-10-26-prompt-TOOL-dTotalRecall-1-6-spec-writer.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTotalRecall/prompts/2026-10-26-prompt-TOOL-dTotalRecall-1-owner-review-stop.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTotalRecall/prompts/2026-10-26-prompt-TOOL-dTotalRecall-1-parents-reground.md	tools/govkit/registry.toml:380	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTotalRecall/prompts/2026-10-26-prompt-TOOL-dTotalRecall-1-parents-reground.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -32463,14 +32142,8 @@ memory/builds/dTotalRecall/prompts/2026-10-26-prompt-TOOL-dTotalRecall-1-spec-br
 memory/builds/dTotalRecall/prompts/2026-10-26-prompt-TOOL-dTotalRecall-1-spec-brief.md	tools/runlog/extract.py:95	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTotalRecall/prompts/2026-10-26-prompt-TOOL-dTotalRecall-1-spec-brief.md	tools/unattended/unattended.sh:2411	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTotalRecall/prompts/2026-10-26-prompt-TOOL-dTotalRecall-1-spec-brief.md	unattended.sh:2396	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTotalRecall/prompts/2026-10-26-prompt-TOOL-dTotalRecall-18-1-spec-writer.md	tools/govkit/registry.toml:380	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTotalRecall/prompts/2026-10-26-prompt-TOOL-dTotalRecall-18-1-spec-writer.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTotalRecall/prompts/2026-10-26-prompt-TOOL-dTotalRecall-8-1-spec-writer.md	tools/govkit/registry.toml:380	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTotalRecall/prompts/2026-10-26-prompt-TOOL-dTotalRecall-8-1-spec-writer.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTotalRecall/prompts/2026-11-05-prompt-TOOL-dTotalRecall-1-parents-crosscheck.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTotalRecall/prompts/2026-11-05-prompt-TOOL-dTotalRecall-11-1-spec-reviewer.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTotalRecall/prompts/2026-11-22-prompt-TOOL-dTotalRecall-7-cite-brief.md	.governance/policy.toml:1	1	4993aec724ec91248c3dfa0837c952fb5bad2dd3	widened:2026-11-22-build-TOOL-dTotalRecall-7-widen-3
-memory/builds/dTotalRecall/prompts/2026-11-22-prompt-TOOL-dTotalRecall-7-cite-spec-writer.md	.governance/policy.toml:1	1	4993aec724ec91248c3dfa0837c952fb5bad2dd3	widened:2026-11-22-build-TOOL-dTotalRecall-7-widen-3
 memory/builds/dTotalRecall/reviews/2026-10-26-review-TOOL-dTotalRecall-1-spec-audit-round1.md	backlog.py:1042	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTotalRecall/reviews/2026-10-26-review-TOOL-dTotalRecall-1-spec-audit-round1.md	check-memory-hygiene.sh:1806	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTotalRecall/reviews/2026-10-26-review-TOOL-dTotalRecall-1-spec-audit-round1.md	check-recall.py:511	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -32998,8 +32671,6 @@ memory/builds/dTracedLattice/spec/2026-09-05-spec-TOOL-dTracedLattice-6.md	tools
 memory/builds/dTracedLattice/spec/2026-09-05-spec-TOOL-dTracedLattice-7.md	tools/memory-recall/bench.py:182-190	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTracedLattice/spec/2026-09-05-spec-TOOL-dTracedLattice-7.md	tools/memory-recall/bench.py:308-330	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTracedLattice/spec/2026-09-05-spec-TOOL-dTracedLattice-7.md	tools/memory-recall/check-recall.py:203	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTrackedAtlas/prompts/2026-11-19-prompt-TOOL-dTrackedAtlas-1-1-spec-writer.md	BUILD-METHOD M3	1	c2a407b0390f3d57a118b58e376c326aeb207c13	seeded
-memory/builds/dTrackedAtlas/prompts/2026-11-19-prompt-TOOL-dTrackedAtlas-1-2-spec-writer.md	BUILD-METHOD M3	1	c2a407b0390f3d57a118b58e376c326aeb207c13	seeded
 memory/builds/dTrueNorth/build/2026-10-21-build-TOOL-dTrueNorth-10-deviation-9.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTrueNorth/build/2026-10-21-build-TOOL-dTrueNorth-11-deviation-10.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTrueNorth/build/2026-10-21-build-TOOL-dTrueNorth-12-deviation-11.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -33251,19 +32922,12 @@ memory/builds/dTrueNorth/prompts/2026-10-21-prompt-TOOL-dTrueNorth-1-spec-brief.
 memory/builds/dTrueNorth/prompts/2026-10-22-prompt-TOOL-dTrueNorth-1-owner-no-more-rounds.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTrueNorth/prompts/2026-10-22-prompt-TOOL-dTrueNorth-23-spec-brief.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTrueNorth/prompts/2026-10-22-prompt-TOOL-dTrueNorth-26-spec-brief.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTrueNorth/prompts/2026-10-22-prompt-TOOL-dTrueNorth-27-1-spec-writer.md	deviation_join.py:62	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTrueNorth/prompts/2026-10-22-prompt-TOOL-dTrueNorth-27-1-spec-writer.md	tools/check-spec-tokens.py:357	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTrueNorth/prompts/2026-10-22-prompt-TOOL-dTrueNorth-27-1-spec-writer.md	tools/check-spec-tokens.test.sh:1633	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTrueNorth/prompts/2026-10-22-prompt-TOOL-dTrueNorth-27-1-spec-writer.md	tools/memory-tree/deviation_join.py:1068	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTrueNorth/prompts/2026-10-22-prompt-TOOL-dTrueNorth-27-1-spec-writer.md	tools/memory-tree/gen_build_index.py:6122-6206	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTrueNorth/prompts/2026-10-22-prompt-TOOL-dTrueNorth-27-spec-brief.md	deviation_join.py:62	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTrueNorth/prompts/2026-10-22-prompt-TOOL-dTrueNorth-27-spec-brief.md	tools/check-spec-tokens.py:357	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTrueNorth/prompts/2026-10-22-prompt-TOOL-dTrueNorth-27-spec-brief.md	tools/check-spec-tokens.test.sh:1633	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTrueNorth/prompts/2026-10-22-prompt-TOOL-dTrueNorth-27-spec-brief.md	tools/memory-tree/deviation_join.py:1068	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTrueNorth/prompts/2026-10-22-prompt-TOOL-dTrueNorth-27-spec-brief.md	tools/memory-tree/gen_build_index.py:6122-6206	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTrueNorth/prompts/2026-10-22-prompt-TOOL-dTrueNorth-29-1-spec-writer.md	deviation_join.py:473	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTrueNorth/prompts/2026-10-22-prompt-TOOL-dTrueNorth-29-spec-brief.md	deviation_join.py:473	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dTrueNorth/prompts/2026-10-22-prompt-TOOL-dTrueNorth-30-1-spec-writer.md	HYGIENE check 21	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTrueNorth/prompts/2026-10-22-prompt-TOOL-dTrueNorth-30-spec-brief.md	HYGIENE check 21	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTrueNorth/reviews/2026-10-21-review-TOOL-dTrueNorth-1-spec-audit.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dTrueNorth/reviews/2026-10-21-review-TOOL-dTrueNorth-1-spec-audit.md	asbuilt.py:33	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -35144,8 +34808,6 @@ memory/builds/dWellOiledMachine/build/2026-12-21-build-TOOL-dWellOiledMachine-10
 memory/builds/dWellOiledMachine/build/2026-12-21-build-TOOL-dWellOiledMachine-1015-widen-109.md	lib-unattended.sh:1186	1	ddd5c5bdad0cbb93c336ef81e28ed952b3ccc53c	widened:2026-12-21-build-TOOL-dWellOiledMachine-1015-widen-109
 memory/builds/dWellOiledMachine/build/2026-12-21-build-TOOL-dWellOiledMachine-1015-widen-109.md	tools/policy/catalogue.toml:491	1	ddd5c5bdad0cbb93c336ef81e28ed952b3ccc53c	widened:2026-12-21-build-TOOL-dWellOiledMachine-1015-widen-109
 memory/builds/dWellOiledMachine/build/2026-12-21-build-TOOL-dWellOiledMachine-1015-widen-109.md	unattended.sh:13413	1	ddd5c5bdad0cbb93c336ef81e28ed952b3ccc53c	widened:2026-12-21-build-TOOL-dWellOiledMachine-1015-widen-109
-memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	resume-tick.sh:385	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	tools/workflows/unattended-build.js:49-61	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md	.claude/roles.json:43	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md	check_policy.py:4289-4304	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -35173,27 +34835,14 @@ memory/builds/dWellOiledMachine/prompts/2026-10-26-prompt-TOOL-dWellOiledMachine
 memory/builds/dWellOiledMachine/prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md	unattended-unit.js:333-348	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md	unattended.sh:2077-2087	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md	unattended.sh:5882-5920	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-2-spec-writer.md	unattended.sh:2204	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md	unattended.sh:2204	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-10-1-spec-writer.md	unattended.sh:2204	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-25-1-spec-writer.md	unattended.sh:2204	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-41-1-spec-writer.md	unattended.sh:2204	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-50-1-spec-writer.md	unattended.sh:2204	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md	BUILD-METHOD M3	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-2
 memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-default-move-brief.md	tools/policy/presets.toml:81	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-2
 memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-divergence-brief.md	tools/lib/resolve_kit_dir.py:18	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-2
 memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-divergence-brief.md	tools/policy/catalogue.toml:465-468	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-2
 memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-divergence-brief.md	tools/policy/check_policy.py:6777	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-2
 memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-divergence-brief.md	tools/policy/policy.py:1984	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-2
-memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-16-1-prompt-writer.md	BUILD-METHOD M3	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-2
-memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-16-2-spec-writer.md	BUILD-METHOD M3	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-2
 memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.md	BUILD-METHOD M3	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-2
-memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-39-1-prompt-writer.md	BUILD-METHOD M3	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-2
-memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-39-2-spec-writer.md	BUILD-METHOD M3	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-2
-memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-41-1-prompt-writer.md	BUILD-METHOD M3	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-2
-memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-41-2-spec-writer.md	BUILD-METHOD M3	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-2
-memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-43-1-prompt-writer.md	BUILD-METHOD M3	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-2
-memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-43-2-spec-writer.md	BUILD-METHOD M3	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-2
 memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-20-divergence-brief.md	BUILD-METHOD M3	1	9da7ad78bb95588600e227b24a9284cb4cf5d7b7	widened:2026-12-05-build-TOOL-dWellOiledMachine-20-widen-5
 memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-22-built-base-brief.md	BUILD-METHOD M3	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-14
 memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-22-built-base-brief.md	tools/settings-merge.py:252	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-14
@@ -35970,17 +35619,12 @@ memory/builds/dWitnessedBar/build/2026-11-22-build-TOOL-dWitnessedBar-1-widen-31
 memory/builds/dWitnessedBar/build/2026-11-22-build-TOOL-dWitnessedBar-1-widen-31.md	HYGIENE check 15	1	c99ffb318f0140622dd779af68bc9edde1a0a2dd	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-32
 memory/builds/dWitnessedBar/build/2026-11-22-build-TOOL-dWitnessedBar-1-widen-32.md	HYGIENE check 13	1	c99ffb318f0140622dd779af68bc9edde1a0a2dd	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-32
 memory/builds/dWitnessedBar/build/2026-11-22-build-TOOL-dWitnessedBar-1-widen-32.md	HYGIENE check 15	1	c99ffb318f0140622dd779af68bc9edde1a0a2dd	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-32
-memory/builds/dWitnessedBar/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	tools/unattended/stop-guard.js:111	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWitnessedBar/prompts/2026-10-25-prompt-TOOL-dWitnessedBar-1-owner-review-stop.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWitnessedBar/prompts/2026-10-25-prompt-TOOL-dWitnessedBar-1-spec-brief.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWitnessedBar/prompts/2026-10-25-prompt-TOOL-dWitnessedBar-1-spec-brief.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWitnessedBar/prompts/2026-10-25-prompt-TOOL-dWitnessedBar-1-spec-fix-brief.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWitnessedBar/prompts/2026-10-26-prompt-TOOL-dWitnessedBar-1-1-spec-writer.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWitnessedBar/prompts/2026-10-26-prompt-TOOL-dWitnessedBar-1-parents-reground.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWitnessedBar/prompts/2026-10-26-prompt-TOOL-dWitnessedBar-28-1-spec-writer.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWitnessedBar/prompts/2026-10-26-prompt-TOOL-dWitnessedBar-3-2-spec-writer.md	tools/memory-tree/kit.toml:8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWitnessedBar/prompts/2026-11-05-prompt-TOOL-dWitnessedBar-1-parents-crosscheck.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWitnessedBar/prompts/2026-11-05-prompt-TOOL-dWitnessedBar-21-1-spec-reviewer.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWitnessedBar/reviews/2026-10-25-review-TOOL-dWitnessedBar-1-spec-audit-round1.md	.governance/deploy.toml:66	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWitnessedBar/reviews/2026-10-25-review-TOOL-dWitnessedBar-1-spec-audit-round1.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWitnessedBar/reviews/2026-10-25-review-TOOL-dWitnessedBar-1-spec-audit-round1.md	adopt-codebase-map.sh:190-200	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded

@@ -233,6 +233,7 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +13 for arm 55's cases (TOOL-dGradedGrowth-1).
 # +4 for arm 54's wrapped, unarmed, overlay and excluded cases (TOOL-dGradedGrowth-2).
 # +4 for arm 55's owned, unattributed, pinned and git-dir cases (TOOL-dGradedGrowth-11).
+# +3 for arm 6's pointer lines, their admission and their --stdout refusal (TOOL-aCountedHours-25).
 # +5 for arm 56 (TOOL-dFurnishedOrders-8).
 # +7 for arm 57 (TOOL-dFurnishedOrders-5).
 # +5 for arm 58 (TOOL-dFurnishedOrders-15).
@@ -263,7 +264,7 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +1 for arm 75's interrupt case (TOOL-dFurnishedOrders-46).
 # +1 for arm 70's command case, +1 for arm 68's twohomes case and -1 for arm 65's excerpt case (TOOL-dFurnishedOrders-73).
 # +3 for arm 77 (TOOL-dUncutBrief-1).
-FLOOR_ASSERTIONS=440
+FLOOR_ASSERTIONS=443
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -435,9 +436,9 @@ try:
 except LookupError:
     pass' "$HERE"); HK=${HK%$'\r'}
 if [ -z "$HK" ]; then
-  echo "SKIP arm 6 — no hooks kit holding scratch-guard.js was found from $KREL"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-6))
+  echo "SKIP arm 6 — no hooks kit holding scratch-guard.js was found from $KREL"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-9))
 elif ! command -v node >/dev/null 2>&1; then
-  echo "SKIP arm 6 — no node on PATH to run $HERE/spawn-guard.js"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-6))
+  echo "SKIP arm 6 — no node on PATH to run $HERE/spawn-guard.js"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-9))
 else
   build_fixture
   # TOOL-aGuardedEffort-1: the rendered index carries `effort`, so the hook's rule 8 grades this
@@ -499,6 +500,29 @@ with open(sys.argv[3], "w", encoding="utf-8") as fh:
   (cd "$TMP_ROOT" && env -u CLAUDE_PROJECT_DIR node "$PK" < "$TMP_ROOT/a6s.json" >/dev/null 2>"$TMP_ROOT/a6s.hook"); hrc=$?
   check_arm "arm 6 ...and named by the role's slot it is refused, naming the rendered name" \
      "$([ "$hrc" = 2 ] && [ "$(<"$TMP_ROOT/a6.name")" != null ] && grep -qF -- "$(<"$TMP_ROOT/a6.name")" "$TMP_ROOT/a6s.hook" && echo 1 || echo 0)"
+  # TOOL-aCountedHours-25: the same handoff rendered with `--part pointer`. Its stdout is the file's marker line and the
+  # pointer line, numbered by the first `## Task` line grep finds; the guard, which spells that line itself, admits it, so
+  # one word changed in either spelling reds the second row; and `--stdout`, which writes no file, is the usage refusal.
+  (cd "$FX" && "$PY" -B "$KREL/handoff.py" render --role gov-researcher --build bxFix --unit TOOL-bxFix-1 \
+     --input "question=which mechanism fits" --out "$A6P" --part pointer) > "$TMP_ROOT/a6.ptr" 2>/dev/null; rc=$?
+  _a6l=$(grep -n '^## Task$' "$FX/$A6P" | head -n 1); _a6l=${_a6l%%:*}
+  check_arm "arm 6 --part pointer prints two lines, the file's marker and the line naming the file and where its ## Task starts" \
+     "$([ "$rc" = 0 ] && [ -n "$_a6l" ] && [ "$(wc -l < "$TMP_ROOT/a6.ptr" | tr -d ' ')" = 2 ] \
+        && [ "$(sed -n 1p "$TMP_ROOT/a6.ptr")" = "$(grep -m1 '^<!-- gov:handoff ' "$FX/$A6P")" ] \
+        && [[ "$(sed -n 2p "$TMP_ROOT/a6.ptr")" == "Your task is in $A6P, from line $_a6l, "* ]] && echo 1 || echo 0)"
+  "$PY" -c 'import json, sys
+with open(sys.argv[1], encoding="utf-8") as fh:
+    d = json.load(fh)
+d["tool_input"]["prompt"] = open(sys.argv[2], newline="", encoding="utf-8").read()
+with open(sys.argv[3], "w", encoding="utf-8") as fh:
+    json.dump(d, fh)' "$TMP_ROOT/a6.json" "$TMP_ROOT/a6.ptr" "$TMP_ROOT/a6p.json"
+  (cd "$TMP_ROOT" && env -u CLAUDE_PROJECT_DIR -u CLAUDE_CODE_EFFORT_LEVEL node "$PK" < "$TMP_ROOT/a6p.json" >/dev/null 2>"$TMP_ROOT/a6p.hook"); hrc=$?
+  _a6ok=0; [ "$hrc" = 0 ] && [ "$(tr -d '\r' < "$TMP_ROOT/a6p.hook")" = "$A6_NOTE" ] && _a6ok=1
+  check_arm "arm 6 ...and those two lines, sent as the prompt, are admitted by the spawn guard" "$_a6ok"
+  [ "$_a6ok" = 1 ] || sed 's/^/    /' "$TMP_ROOT/a6p.hook"
+  out=$(cd "$FX" && "$PY" -B "$KREL/handoff.py" render --role gov-researcher --build bxFix --unit TOOL-bxFix-1 \
+     --input "question=which mechanism fits" --stdout --part pointer 2>/dev/null); rc=$?
+  check_arm "arm 6 ...and with --stdout it is the usage refusal, exit 2, printing no line" "$([ "$rc" = 2 ] && [ -z "$out" ] && echo 1 || echo 0)"
   # TOOL-aGuardedEffort-2 S6: the `Workflow` half of rule 8 over the RENDERED index. The harness is
   # the one the index's `effort.harnesses` maps to `build`, spelled as the index spells it, and its
   # file is created where the fixture holds none, so the hook resolves it; `roles` is what

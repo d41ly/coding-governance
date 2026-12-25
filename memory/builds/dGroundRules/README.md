@@ -229,7 +229,7 @@ ids TOOL-dGroundRules-109 TOOL-dGroundRules-110 TOOL-dGroundRules-111 TOOL-dGrou
 | [TOOL-dGroundRules-88 — packet.py's `--repin` guard admits an owner at a console inside a live chain run, refuses every agent and unattended caller, and records the admitted repin in each packet's Pins](spec/2026-10-25-spec-TOOL-dGroundRules-88.md) | 34 | 2 | CLOSED | rev-1 | 2026-10-25 |
 <!-- /gen:build-units -->
 
-Records: 435 bound to this build, across 4 record folder(s).
+Records: 434 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -329,7 +329,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-10-25-prompt-TOOL-dGroundRules-9-close-arms-researcher.md`, `2026-10-25-prompt-TOOL-dGroundRules-9-close-arms-brief.md` and 271 more under prompts/ |
+| briefs | `2026-10-25-prompt-TOOL-dGroundRules-9-close-arms-researcher.md`, `2026-10-25-prompt-TOOL-dGroundRules-9-close-arms-brief.md` and 270 more under prompts/ |
 | reviews | `2026-10-25-review-TOOL-dGroundRules-72-79-closing-diff-round2.md`, `2026-10-25-review-TOOL-dGroundRules-1-71-closing-diff-round1.md` (BLOCKED) and 7 more under reviews/ |
 | deviation | `2026-10-25-build-TOOL-dGroundRules-67-deviation-79.md`, `2026-10-24-build-TOOL-dGroundRules-66-deviation-71.md` and 77 more under build/ |
 | research | `2026-10-25-build-TOOL-dGroundRules-84-research-bar-triage.md` |

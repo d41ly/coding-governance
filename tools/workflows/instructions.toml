@@ -321,7 +321,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.tier2-review.probe-rest"]
 budget = "block"
-text = "5. Whatever steps 3 and 4 found, Read {repo}/{manifest}, the leg manifest. When it parses as JSON whose top level is an array, return legs: the name field of every object in that array, in file order, and legCount: the number of elements of that array. When it is absent, does not parse, or its top level is not an array, leave both out.\nReturn JSON {commonDir, {shape}finds:[...], verifies:[...], skipped:[...], legs:[...], legCount}."
+text = "5. Whatever steps 3 and 4 found, Read {repo}/{manifest}, the leg manifest. When it parses as JSON whose top level is an array, return legs: the name field of every object in that array, in file order, and legCount: the number of elements of that array. When it is absent, does not parse, or its top level is not an array, leave both out."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "The leg names are what later lets a finding be assigned to a real gate, so they are read once from the manifest and never from memory."
 owner = "dWellOiledMachine"
@@ -2706,7 +2706,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-build.spec-each"]
 budget = "block"
-text = "For each: if a conforming spec already carries that id, leave it alone and count it in alreadyPresent. Otherwise author it{template}, and give its status header the `order` verb this roster names. {criteria}AUTHOR ONLY — DO NOT COMMIT, and do not run the build-index generator. You are one of several writers running at once: one committer commits once after all of you return and regenerates the index once: this program's commit stage, or the caller when it pinned `subjects`."
+text = "For each: if a conforming spec already carries that id, leave it alone and count it in alreadyPresent. Otherwise author it{template}, and give its status header the `order` verb this roster names. {criteria}AUTHOR ONLY — DO NOT COMMIT, and do not run the build-index generator. You are one of several writers running at once: one committer commits once after all of you return and regenerates the index once: this program's commit stage, or the caller when it pinned `subjects` or passed `commitSpecs: false`."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "The index is one shared file, so a writer that regenerates or commits it fights with every other writer."
 owner = "dWellOiledMachine"
@@ -4370,7 +4370,7 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-unit.craft-recorded"]
 budget = "block"
-text = "\nThe spec is the design and you edit it only in its status header. Where the spec and the code disagree, for example on a path, a symbol, a count, a line, a files-touched entry or a criterion, build what the spec's goal and acceptance criteria require, and record each mismatch as one deviation record through the memory-tree kit's record door, `gov_record.py new deviation --build {slug} --unit {unit-id} --title <text> --caused-by {unit-id}`,"
+text = "\nThe spec is the design and you do not edit it. Where the spec and the code disagree, for example on a path, a symbol, a count, a line, a files-touched entry or a criterion, build what the spec's goal and acceptance criteria require, and record each mismatch as one deviation record through the memory-tree kit's record door, `gov_record.py new deviation --build {slug} --unit {unit-id} --title <text> --caused-by {unit-id}`,"
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "Under proceed-recorded a builder builds past a mismatch, so it is told to record each one, and through which verb."
 owner = "dWellOiledMachine"
@@ -4422,22 +4422,11 @@ owner = "dWellOiledMachine"
 tag = "unit.harness.unattended-unit.steps-own.p1"
 level = 6
 type = "constraint"
-scope = ["message.harness.unattended-unit.steps-own"]
-budget = "block"
-text = "The main loop declared this pass's write set with --dispatch and recorded this brief with --brief, on the run's branch at `{pass-base}`, the commit you reset to, so you call neither: both write the run-state file, which a pass running beside another must not touch. The declared write set is `{writes}`. Write no path outside it. Where you need one, stop, restore every path you changed, commit nothing, and return committed:false with a why naming each such path: a declaration widens only before its pass commits, and only the main loop may widen this one."
-enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
-help = "The run file is shared by every pass, so one written from two worktrees ends in a conflict that nobody can resolve."
-owner = "dWellOiledMachine"
-
-[[unit]]
-tag = "unit.harness.unattended-unit.steps-own-recorded.p1"
-level = 6
-type = "constraint"
-scope = ["message.harness.unattended-unit.steps-own-recorded"]
+scope = ["message.harness.unattended-unit.steps-own", "message.harness.unattended-unit.steps-own-recorded"]
 budget = "block"
 text = "The main loop declared this pass's write set with --dispatch and recorded this brief with --brief, on the run's branch at `{pass-base}`, the commit you reset to, so you call neither: both write the run-state file, which a pass running beside another must not touch. The declared write set is `{writes}`."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
-help = "A pass in its own worktree learns that its declaration and brief are already recorded, so it writes no run-state file another pass shares."
+help = "The run file is shared by every pass, so one written from two worktrees ends in a conflict that nobody can resolve."
 owner = "dWellOiledMachine"
 
 [[unit]]
@@ -4446,9 +4435,9 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-unit.steps-own-recorded"]
 budget = "block"
-text = "Write no path outside it but this unit's own deviation records, `{record-prefix}build/<date>-build-{unit-id}-deviation-<n>.md`. Where you need one, stop, restore every path you changed, commit nothing, and return committed:false with a why naming each such path: a declaration widens only before its pass commits, and only the main loop may widen this one."
+text = "This unit's own deviation records, `{record-prefix}build/<date>-build-{unit-id}-deviation-<n>.md`, need no declaration."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
-help = "A pass under proceed-recorded may write its own deviation records beside its declared paths, and hands back any other path it turns out to need."
+help = "A pass under proceed-recorded may write its own deviation records beside its declared paths."
 owner = "dWellOiledMachine"
 
 [[unit]]
@@ -4468,9 +4457,9 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-unit.steps-recorded"]
 budget = "block"
-text = "Before you write a path outside that set, declare it with the same command, naming only the paths you add. A REFUSAL FROM IT IS BINDING — read it and stop. ITS SILENCE IS NOT A CLEARANCE: it refuses this unit only for having no tracked spec or a THIN one, plus the shape of the paths you declared; its ORDER gate runs only where this unit AND the blocking sibling both carry an `order` verb, and a sibling that merely declared a dispatch stops blocking whether or not it was ever built. Order is the parent roster you were dispatched from, not something this verb proves."
+text = "Write a path outside that set only where the change needs it, and declare nothing for it. The commit check names such a path and admits it, or refuses it naming its holder: another open unit that declared it, a shared record, or the generator of an index another open unit declared. A REFUSAL FROM IT IS BINDING. A generated file needs no declaration. Where a path is held, stop, restore every path you changed, commit nothing, and return `committed:false` with a why naming each such path and its holder. Order is the parent roster you were dispatched from, not something this check proves."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
-help = "The driver says nothing when all is well and also when it did not look, so its silence is explained."
+help = "Finished work is no longer handed back over a file nobody else wanted, and a file another unit holds is still refused."
 owner = "dWellOiledMachine"
 
 [[unit]]
@@ -4523,9 +4512,9 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-unit.orders"]
 budget = "block"
-text = "Commit with the unit id in the subject and END THE MESSAGE WITH A `Pass: <unit-id>` TRAILER LINE naming this unit, in the trailer block beside Co-Authored-By: the gate attributes a pass commit by that trailer, and the commit-msg hook refuses a commit naming an open pass without one. A commit that is no pass but names this unit carries `Pass: none`. {close} That header is the only fact the driver's --plan verb reads to decide a unit is finished, so a unit built without it leaves the run's own loop counter naming this unit again, forever."
+text = "Commit with the unit id in the subject and END THE MESSAGE WITH A `Pass: <unit-id>` TRAILER LINE naming this unit, in the trailer block beside Co-Authored-By: the gate attributes a pass commit by that trailer, and the commit-msg hook refuses a commit naming an open pass without one. A commit that is no pass but names this unit carries `Pass: none`. {close}"
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
-help = "Passes are told apart by this trailer, and without it a commit belongs to no unit and the count of work never ends."
+help = "Passes are told apart by this trailer, and without it a commit belongs to no unit."
 owner = "dWellOiledMachine"
 
 [[unit]]
@@ -4534,9 +4523,9 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-unit.orders"]
 budget = "block"
-text = "Before you return, check your change against each bug class in the `### bug-classes` block of your work order, or, where you were handed no such block, against each class your spec names under `### Bug classes`, reading the bug-class catalogue's record of that name, and act on what you find. Return committed:false with a `why` rather than a commit you cannot stand behind."
+text = "Before that commit, check your change against each bug class in the `### bug-classes` block of your work order, or, where you were handed no such block, against each class your spec names under `### Bug classes`, reading the bug-class catalogue's record of that name, and fix what you find in the same commit. Return committed:false with a `why` rather than a commit you cannot stand behind."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
-help = "Whoever wrote the spec already named the traps this change can fall into, so the builder checks for exactly those."
+help = "Whoever wrote the spec already named the traps this change can fall into, and the files are not yet committed, so what the check finds is fixed without a second commit."
 owner = "dWellOiledMachine"
 
 [[unit]]
@@ -4545,18 +4534,19 @@ level = 6
 type = "constraint"
 scope = ["message.harness.unattended-unit.close-typed"]
 budget = "block"
-text = "`IN` THAT SAME COMMIT, set this unit's spec status header to CLOSED and its date to today, in an edit that changes nothing else in the spec: that is the one spec edit a builder makes. A unit you would close as WONTDO is a divergence, returned as one, because WONTDO carries a tail pointer only the spec writer writes."
+text = "`Leave` this unit's spec alone, its status header included: the main loop sets it to CLOSED in its next records commit. A unit you would close as WONTDO is a divergence, returned as one, because WONTDO carries a tail pointer only the spec writer writes."
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
-help = "The driver finds its next unit by reading statuses, so one left open is handed out a second time."
+help = "The main loop reads what the builder returned before it calls the unit finished, so the builder never judges its own work done."
 owner = "dWellOiledMachine"
 
 [[unit]]
 tag = "unit.harness.unattended-unit.close-untyped.p1"
 level = 6
-type = "definition"
+type = "constraint"
 scope = ["message.harness.unattended-unit.close-untyped"]
-budget = "line"
-text = "IN THAT SAME COMMIT, set this unit's spec status header to CLOSED — or to WONTDO with a reason."
+budget = "block"
+text = "`Leave` the status word of this unit's header alone: the main loop sets it to CLOSED in its next records commit. A rev bump for a divergence is still yours. Where the unit should be WONTDO, commit nothing and return committed:false with a `why` that opens `WONTDO:` and gives the reason. The route is closed to a unit promoted from a review finding, added for a closing-review BLOCKER or reopened for a fix pass: there, and where you cannot tell which kind yours is, the `why` is the plain reason without that opening."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "A unit that was dropped needs its reason on record, or the next reader takes it for one that was forgotten."
 owner = "dWellOiledMachine"
 
@@ -4651,4 +4641,48 @@ budget = "line"
 text = "VERIFIER CONTEXT: cold — the artifact, the criterion and the claim; the author's commit messages are withheld (roles.verifier-context)"
 help = "Under a cold verifier context a diff review hands no reader the range's commit messages, and the line says so rather than leaving the reader to look for them."
 owner = "dFurnishedOrders"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.steps-own.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.steps-own", "message.harness.unattended-unit.steps-own-recorded"]
+budget = "block"
+text = "Write a path outside the declared set only where the change needs it and nothing holds it, and look it up before you write it. `{build-folder}RUN.md` in this tree names each dispatched unit and its paths on a ` dispatch · item ` row. A path is held where the row of another unit covers it and that unit's spec reads neither CLOSED nor WONTDO, where it is a shared record, or where it is the generator of an index such a row names. A generated file needs no declaration. A unit dispatched later is not in that file, so the merge may still refuse the path."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "No commit check runs in a pass's own worktree, so the builder reads which paths other units hold before it writes one."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.harness.unattended-unit.steps-own.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.unattended-unit.steps-own", "message.harness.unattended-unit.steps-own-recorded"]
+budget = "block"
+text = "Where a path you need is held, stop, restore every path you changed, commit nothing, and return `committed:false` with a why naming each such path and its holder."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "Only the main loop can settle who writes a file two units need, so the builder hands the question back."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.harness.tier2-review.probe-rest.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.probe-rest"]
+budget = "block"
+text = "6. Read the MEMORY_ROOT value in {repo}/.memory-tree.conf, without its quotes, and run `git -C \"{repo}\" ls-files -- \"<that value>/gotchas/\"`. Return classes: the file name without `.md` of every line ending in .md but INDEX.md, in order, and classCount: the number of those lines. No such line is classes: [] and classCount: 0. When the file or the value is missing, or the command fails, leave both out.\nReturn JSON {commonDir, {shape}finds:[...], verifies:[...], skipped:[...], legs:[...], legCount, classes:[...], classCount}."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "A review told only the classes it was handed would name an existing one as new, and the record written from it would replace the old one."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-classes-none.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-classes-none"]
+budget = "line"
+text = "`Bug-class` records: the list of names on file did not arrive whole, so every new: disposition is refused."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "Without the names on file nobody can tell a new class from an old one, so the writer is told the form is closed for this run."
+owner = "dWellOiledMachine"
 

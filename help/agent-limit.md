@@ -26,7 +26,7 @@ agent-cap hook's `MAX_VERIFIERS`, unchanged by this key: see the review protocol
   <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
   ```sh
   python tools/policy/policy.py settings --write   # both variables at the limit HEAD resolves
-  python tools/policy/policy.py settings --check   # exit 1 naming each variable that differs
+  python tools/policy/policy.py settings --check   # exit 1 naming each key that differs
   ```
 
   `--write` keeps every other key of the file and its order, adds `env` when it is absent, writes
@@ -35,6 +35,12 @@ agent-cap hook's `MAX_VERIFIERS`, unchanged by this key: see the review protocol
   one `GOV_SETTINGS_JSON` names, else `.claude/settings.json`, the order `check-wiring.sh` reads them
   in. Every landing re-runs `--write`, so the landed settings always carry the landed limit, and the
   policy kit's adopter, `adopt-policy.sh --scaffold`, runs it too wherever the repository has a commit.
+  The same two commands keep a third key, `attribution.commit`: the line the harness ends an agent's
+  commit message with. `--write` sets it to the trailer the charter's `- **Commit trailer:**` line in
+  `AGENTS.md` names, so a commit carries that line and not a second one of the harness's own, and
+  `--check` exits 1 where the two differ. Every other key under `attribution` is kept. Where the charter
+  names no trailer, or the memory-tree kit is not installed, the key is left alone and one line says so.
+  UNVERIFIED: that the harness reads the key from this file.
   UNVERIFIED: that a session keeps the settings it started with until it restarts. Hook settings are
   live on the next tool call (memory/gotchas/settings-edit-takes-effect-mid-session.md), and whether
   the two concurrency variables are too is undecided until the two-halves probe that record names is
