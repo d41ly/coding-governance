@@ -1,6 +1,6 @@
 # TOOL-dRedeemedHarness-8 — the driver suite's coordination fixtures state their whole writer, so the record door judges the write the arm means
 
-**Status:** CLOSED · rev-1 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 7 · advances TOOL-aLevelledCopy-21
+**Status:** CLOSED · rev-2 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 7 · advances TOOL-aLevelledCopy-21
 
 <!-- gen:spec-records -->
 
@@ -12,6 +12,7 @@
 | [2026-12-25-build-TOOL-dRedeemedHarness-8-deviation-21.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-8-deviation-21.md) | deviation | — |
 | [2026-12-25-build-TOOL-dRedeemedHarness-8-widen-5.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-8-widen-5.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
+| [2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md) | research | TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 
 <!-- /gen:spec-records -->
 
@@ -94,15 +95,15 @@ The other causes, each read off the log of the held run 51577803004 and probed t
 | `DPR12` | `no-node`: a decision needs the fleet tag and no session | `--register` lands once the user has a row |
 | The request arms, `DPR19` to `DPR48` | `no-binding` | `--request` bound prints `recorded` |
 | `GH11` | the child's session does not hold the lease | exit 0, `claim not written … cross-session`, the beat unmoved |
-| The feed arms, `TOOL-dPlacedRequest-13` | no `GOVREF_DOOR` is set, so every write is `door — not wired` | read in `tools/unattended/lib-unattended.sh#write_gov_ref` |
+| The feed arms, `TOOL-dPlacedRequest-13` | no `GOVREF_DOOR` is set, so every write is `door — not wired` | read in `tools/unattended/unattended.sh#write_gov_ref`, the one writer, which the suite has sourced with the driver before the feed subshell runs |
 
 ### The sessions
 
 One `for` loop calls `write_writer_binding <session> daily-agent` in the main clone, directly after
-`arm_claim_fixture` is defined. Its list is `fixture-session`, `s1`, `s2`, `s3`, `s-new`, `s-other`,
-`s-child`, `T`, `t1` to `t4`, `u2` and `u3`. One pass is enough: `reset_tree` cleans the work tree, and
-a binding sits under the clone's git directory. `s-child` is bound so that GH11 reads the door's
-judgement of a bound child, and not `no-binding`.
+`arm_claim_fixture` is defined. Its list is `"$CLAUDE_CODE_SESSION_ID"`, the id the prologue exports, `s1`,
+`s2`, `s3`, `s-new`, `s-other`, `s-child`, `T`, `t1` to `t4`, `u2` and `u3`. One pass is enough: `reset_tree`
+cleans the work tree, and a binding sits under the clone's git directory. `s-child` is bound so that GH11
+reads the door's judgement of a bound child, and not `no-binding`.
 
 An arm that later writes under a session outside the list is refused `no-binding`, by name.
 
@@ -118,7 +119,8 @@ An arm that later writes under a session outside the list is refused `no-binding
 | the second clone's `--lease` loop of `DPR16` AC7 | `s9`, `daily-agent` |
 | the recorder subshell of `KDS6` AC2 | `r4`, `daily-agent` |
 
-The binding call sits after the `cd` into the clone, since the store is the clone's own.
+The binding call sits after the `cd` into the clone, since the store is the clone's own. `run_deadline_arm`
+now binds `d6` itself, so the binding `TOOL-dRedeemedHarness-2` wrote by hand for that session goes.
 
 ### The slugs
 
@@ -155,7 +157,13 @@ The unit mints no function, file, key or verb.
 
 ### Files touched (estimate)
 
-`tools/unattended/unattended.test.sh`
+`tools/unattended/unattended.test.sh` · `memory/project/shell-role.txt` ·
+`memory/builds/dRedeemedHarness/build/2026-12-25-build-TOOL-dRedeemedHarness-8-widen-5.md`
+
+Each shell file is held at its recorded count of code lines, and the suite already stood 32 over its row at
+the base, so the widen record raises the row from 18792 to 18828 (PINNED 2026-12-25). A comment block a change
+touches may hold twelve lines, so the eleven block headers the rename touches are split into blocks of at most
+that, their words kept.
 
 ### Alternatives rejected
 
@@ -186,7 +194,8 @@ The unit mints no function, file, key or verb.
   Red when: either is absent, where the runner's user resolves no tag.
 - **AC2** — When a scratch repository with `RUN_CLAIMS="on"` runs the loop of S2 lifted out of the
   suite under `USERNAME=runneradmin` with the prologue's pin applied, `--preflight tFresh` prints
-  `preflight OK` and the lease on its origin names `fixture-session`.
+  `preflight OK` and the lease on its origin names `00000000-0000-4000-8000-000000000016`, the id the
+  prologue exports as `CLAUDE_CODE_SESSION_ID`.
   Red when: the loop or the pin is dropped, where the call is check 109 with `no-binding` or
   `cross-session`.
   fixture: a repository built under the short temporary path, its conf and README shaped as the
@@ -234,6 +243,13 @@ New arm: tools/unattended/unattended.test.sh · covers AC6 · the GH11 due-beat 
 ## 9. Revision log
 
 - rev-1 · 2026-12-24 · initial draft.
+- rev-2 · 2026-12-25 · §4 Evidence, The sessions, The wrappers, Files touched (estimate) · §6 AC2 · folds
+  `2026-12-25-build-TOOL-dRedeemedHarness-8-deviation-19`,
+  `2026-12-25-build-TOOL-dRedeemedHarness-8-deviation-20` and
+  `2026-12-25-build-TOOL-dRedeemedHarness-8-deviation-21`: the suite's shell-role row is widened, eleven block
+  headers are split and one hand-written binding leaves, the one writer of a coordination ref is the driver's,
+  and the suite's own session is the id its prologue exports. No status, criterion label or criterion number
+  moves.
 
 ## 10. Reuse audit
 

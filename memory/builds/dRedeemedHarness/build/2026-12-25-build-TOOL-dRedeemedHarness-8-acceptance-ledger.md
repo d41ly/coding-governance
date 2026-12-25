@@ -20,7 +20,7 @@ under `USERNAME=runneradmin`. "The base" is the same script over the suite at e7
   the seed prints a sha and the take-over writes `epoch: 2`. Over the base the seed prints nothing and the epoch is 1.
 - AC5 — `grep -nwE 'fx|fy|fz|fxy'` from the `KICK-dKeptSession-28` header to the end of the `KICK-dKeptSession-6`
   block — one hit, the `nf_f` line; both question-witness arms of `DPR1` name `tFy`. A probe that ran those two
-  arms' lines did not return in its 140 seconds and was not run again.
+  arms' lines did not return in its 140 seconds (PINNED at cd25cd6411) and was not run again.
 - AC6 — `--dispatch` under `s-child` over a claim of the holder whose beat is due — exit 0, `dispatch declared`, one
   `claim not written` line ending `cross-session`, and the claim and its `beat-utc` unmoved. The needle of the new
   assertion is in that output. The same call under the holder's own session moves the claim. The arm's own run in

@@ -1,6 +1,6 @@
 # TOOL-dRedeemedHarness-5 — a pass-tree merge leaves no python bytecode, so the next merge finds a clean tree
 
-**Status:** CLOSED · rev-1 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 5 · closes TOOL-dTrackedAtlas-17
+**Status:** CLOSED · rev-2 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 5 · closes TOOL-dTrackedAtlas-17
 
 <!-- gen:spec-records -->
 
@@ -10,6 +10,7 @@
 | [2026-12-25-build-TOOL-dRedeemedHarness-5-deviation-17.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-5-deviation-17.md) | deviation | — |
 | [2026-12-25-build-TOOL-dRedeemedHarness-5-widen-3.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-5-widen-3.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
+| [2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md) | research | TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 
 <!-- /gen:spec-records -->
 
@@ -95,7 +96,14 @@ The unit mints no function, file or key. The environment variable is python's ow
 
 ### Files touched (estimate)
 
-`tools/unattended/pass-tree.sh` · `tools/unattended/pass-tree.test.sh` · `tools/unattended/README.md`
+`tools/unattended/pass-tree.sh` · `tools/unattended/pass-tree.test.sh` · `tools/unattended/README.md` ·
+`memory/project/untouched-long-blocks.txt` · `memory/project/shell-role.txt` ·
+`memory/builds/dRedeemedHarness/build/2026-12-25-build-TOOL-dRedeemedHarness-5-widen-3.md`
+
+A comment block a change touches may hold twelve lines, and S4 edits the tool's header, so the header becomes
+eleven blocks of at most that and its row leaves the long-block ledger. Each shell file is held at its
+recorded count of code lines, and S1 and S3 each add one, so the widen record raises the rows of the tool and
+of its suite by one each.
 
 ### Alternatives rejected
 
@@ -151,6 +159,9 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-24 · initial draft.
+- rev-2 · 2026-12-25 · §4 Files touched (estimate) · folds
+  `2026-12-25-build-TOOL-dRedeemedHarness-5-deviation-17`: the tool's header is split into short comment
+  blocks, and three more paths are written. No status, criterion label or criterion number moves.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dRedeemedHarness-9 — a fixture spec meant READY carries a resolved section 8, from one writer, so `--dispatch` reaches the refusal its arm names
 
-**Status:** CLOSED · rev-1 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 8 · advances TOOL-dCalibratedLens-54 TOOL-dTrueNorth-106 TOOL-aBriskPreflight-17 TOOL-aPairedSlots-20 TOOL-aPrimedIndex-15
+**Status:** CLOSED · rev-2 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 8 · advances TOOL-dCalibratedLens-54 TOOL-dTrueNorth-106 TOOL-aBriskPreflight-17 TOOL-aPairedSlots-20 TOOL-aPrimedIndex-15
 
 <!-- gen:spec-records -->
 
@@ -12,15 +12,16 @@
 | [2026-12-25-build-TOOL-dRedeemedHarness-9-deviation-24.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-9-deviation-24.md) | deviation | — |
 | [2026-12-25-build-TOOL-dRedeemedHarness-9-widen-6.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-9-widen-6.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
+| [2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md) | research | TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 
 <!-- /gen:spec-records -->
 
 ## 1. Goal
 
 `plan_state` grades a spec with an empty or absent section 8 FORKED, and `--dispatch` holds a FORKED
-unit. The driver suite's `build_specced_tree` and nine more fixture specs meant READY carry no section 8,
-so their dispatch arms all stop at that one hold. This unit writes every such spec through one function
-whose body is READY.
+unit. Nine fixture specs of the driver suite meant READY carry no section 8, so their dispatch arms stop at
+that one hold. `build_specced_tree` carried none either until the merge of the default branch at 719f94720d
+brought one into its body. This unit writes every such spec through one function whose body is READY.
 
 ## 2. Scope (IN)
 
@@ -29,7 +30,8 @@ All of it is in `tools/unattended/unattended.test.sh`.
 - **S1** — A prologue function `write_ready_spec <path> <unit id> [header tail]` writes the smallest spec
   that grades READY: a SPECCED header, sections 2, 6 and 7, and a section 8 reading `none`. Observed by
   AC1.
-- **S2** — `build_specced_tree` writes its four specs through it. Observed by AC2.
+- **S2** — `build_specced_tree` writes its four specs through it, a move of its body and no repair. Observed
+  by AC2.
 - **S3** — The nine other sites that print the same body without a section 8 call it instead. §4 "The
   sites" lists them. Observed by AC3 and AC4.
 
@@ -74,7 +76,7 @@ first line opens with `none` or `n/a`, and an absent section has no first line.
 ### The function
 
 `write_ready_spec` sits directly above `build_specced_tree` in the prologue, so every shard has it. It
-writes the bytes `build_specced_tree` prints today, with the section added and the third argument, when
+writes the bytes `build_specced_tree` prints today, section 8 included, with the third argument, when
 given, appended to the status header after ` · `. It writes the file only. The caller makes the
 directory, stages and commits, because each site does those three differently.
 
@@ -88,8 +90,11 @@ directory, stages and commits, because each site does those three differently.
 | the review-convergence arm with a budget of one | none; the same body, meant READY |
 | the never-greening fix-pass arm | the refusal of a unit whose loop ended |
 | the spent-budget arm that follows it | none; the same body, meant READY |
-| the unborn-repository arm, outside the work tree | the unresolved-HEAD refusal |
+| the unborn-repository arm, outside the work tree | the unresolved-HEAD refusal, once the run-state file it writes also opens with its Run facts heading |
 | the arm of an ask held on a mandated ask, on `ARCH-tAskA-1` | the held-ask refusal and its green control, shard 7 |
+
+Without that heading no reader finds the unborn arm's `base:` line, so the chain check, 118, refused its
+dispatch before the grade was read, with or without a section 8.
 
 The held-ask site passes `streams architecture · closes EXMP-aFoo-3` as its header tail. The sites no
 arm dispatches move too, so no copy of the unready body is left to be taken for a READY one.
@@ -101,7 +106,11 @@ suite's other fixture writers use.
 
 ### Files touched (estimate)
 
-`tools/unattended/unattended.test.sh`
+`tools/unattended/unattended.test.sh` · `memory/project/shell-role.txt` ·
+`memory/builds/dRedeemedHarness/build/2026-12-25-build-TOOL-dRedeemedHarness-9-widen-6.md`
+
+Each shell file is held at its recorded count of code lines, and the new function takes three where one
+continuation line left, so the widen record raises the suite's row from 19280 to 19282 (PINNED 2026-12-25).
 
 ### Alternatives rejected
 
@@ -138,7 +147,7 @@ suite's other fixture writers use.
   call in `build_specced_tree` and one at each of the nine sites.
   Red when: a site keeps its own body.
 - **AC4** — When `grep -nE '## 7\. Gates.{0,12}- g.n. '` reads the driver suite, it prints nothing, so no
-  fixture body ends at section 7 with the `- g` bullet. At the base it prints nine lines.
+  fixture body ends at section 7 with the `- g` bullet. At this pass's base, fd261969ba, it found eight.
   Red when: a copy of the unready body remains.
 
 ## 7. Gates
@@ -156,6 +165,12 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-24 · initial draft.
+- rev-2 · 2026-12-25 · §1 · §2 S2 · §4 The function, The sites, Files touched (estimate) · §6 AC4 · folds
+  `2026-12-25-build-TOOL-dRedeemedHarness-9-deviation-22`,
+  `2026-12-25-build-TOOL-dRedeemedHarness-9-deviation-23` and
+  `2026-12-25-build-TOOL-dRedeemedHarness-9-deviation-24`: the shared fixture's body carried a section 8
+  before the pass, the unborn-repository arm's record needed its Run facts heading, and the suite's shell-role
+  row is widened. No status, criterion label or criterion number moves.
 
 ## 10. Reuse audit
 

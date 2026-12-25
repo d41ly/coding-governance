@@ -1,6 +1,6 @@
 # TOOL-dRedeemedHarness-6 — the build-harness suite reads the harness as it is, and the unit harness's failed return leads with its identity
 
-**Status:** CLOSED · rev-2 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 6 · closes TOOL-aLevelledCopy-23
+**Status:** CLOSED · rev-3 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 6 · closes TOOL-aLevelledCopy-23
 
 <!-- gen:spec-records -->
 
@@ -11,6 +11,7 @@
 | [2026-12-25-build-TOOL-dRedeemedHarness-6-widen-4.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-6-widen-4.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-2-leg-line-revision.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-2-leg-line-revision.md) | research | TOOL-dRedeemedHarness-2 |
+| [2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md) | research | TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 
 <!-- /gen:spec-records -->
 
@@ -174,7 +175,14 @@ All of it is suite-local, in `tools/workflows/unattended-build.test.sh`.
 
 ### Files touched (estimate)
 
-`tools/workflows/unattended-build.test.sh` · `tools/workflows/unattended-unit.js`
+`tools/workflows/unattended-build.test.sh` · `tools/workflows/unattended-unit.js` ·
+`memory/project/shell-role.txt` ·
+`memory/builds/dRedeemedHarness/build/2026-12-25-build-TOOL-dRedeemedHarness-6-widen-4.md`
+
+Each shell file is held at its recorded count of code lines, and the S6 checker, quoted inside the suite, adds
+more lines than the settings loop S5 removes. So the widen record raises the suite's row from 3153 to 3183
+(PINNED 2026-12-25). The comments that named the fragments, the nine receipt rows and the cited line numbers
+are rewritten with the arms they describe.
 
 ### Alternatives rejected
 
@@ -249,6 +257,10 @@ none
 - rev-2 · 2026-12-24 · §7 names the leg `govkit selftest`, whose guard covers
   `tools/workflows/unattended-build.test.sh`, per
   `2026-12-24-prompt-TOOL-dRedeemedHarness-2-leg-line-revision`.
+- rev-3 · 2026-12-25 · §4 Files touched (estimate) · folds
+  `2026-12-25-build-TOOL-dRedeemedHarness-6-deviation-18`: the suite's shell-role row is widened, and the
+  comments beside the moved arms are rewritten with them. No status, criterion label or criterion number
+  moves.
 
 ## 10. Reuse audit
 

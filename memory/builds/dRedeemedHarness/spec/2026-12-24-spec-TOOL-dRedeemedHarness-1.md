@@ -1,6 +1,6 @@
 # TOOL-dRedeemedHarness-1 — every suite fixture that copies this kit gets the files its reads load, from one helper
 
-**Status:** CLOSED · rev-1 · 2026-12-24 · node d · Tier-2 · base ecaffd7a · streams tooling · order 1 · closes TOOL-dTrackedAtlas-15 TOOL-dTrackedAtlas-16
+**Status:** CLOSED · rev-2 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 1 · closes TOOL-dTrackedAtlas-15 TOOL-dTrackedAtlas-16
 
 <!-- gen:spec-records -->
 
@@ -15,6 +15,7 @@
 | [2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-6.md](../build/2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-6.md) | deviation | — |
 | [2026-12-23-prompt-TOOL-dRedeemedHarness-1-brief.md](../prompts/2026-12-23-prompt-TOOL-dRedeemedHarness-1-brief.md) | research | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
+| [2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md) | research | TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 
 <!-- /gen:spec-records -->
 
@@ -105,15 +106,19 @@ bash fixture-kits.sh <kit dir in the fixture> [--whole] <home>...  # the same, f
    `resolve_kit_dir` probes for it.
 2. Where no repository holds the tool root, it runs `git init -q -b main` there. The resolver answers
    relative to a repository, so a copy outside one never resolves; a probe showed 2 before the `init` and
-   0 after it.
+   0 after it. `seed_loop_kit` makes its tree a repository first, so the helper finds one there and makes
+   none: three trees of the gate suite are seeded before their own `git init`, and a repository made at the
+   tool root alone would nest inside the tree and commit as a gitlink.
 3. It adds `__pycache__/` to the repository's `info/exclude`, as
    `tools/unattended/landing_run.py#build_landing_repo` does. `read_record_keys` runs `python -I`, which
    ignores the bytecode switch, and a probe found the directory left untracked, which `--preflight` calls
    a dirty tree.
 4. It copies `commit_trailers.py` into `<kit dir>`. The driver and the library stay the caller's to copy,
    because several callers write a mutated one.
-5. For each `<home>` it finds the installed kit through the library's `resolve_kit_dir`, called in a
-   subshell, with the interpreter the driver's own `resolve_python` answers. It spells no kit path.
+5. For each `<home>` it sources the driver in a shell of its own, takes the interpreter, `PE_PY`, from
+   `resolve_position_engine loop_lib.py`, and finds the installed kit there through the library's
+   `resolve_kit_dir`. So it needs the loop kit this kit requires, it resolves no python itself, and the
+   sourced driver's wrong-shell refusal stands for this file too. It spells no kit path.
 6. It copies the files `derive_kit_files` names, then reads the copy the same way once per home and
    process. A second fixture of the same home reuses the list and skips both reads.
 
@@ -123,7 +128,7 @@ prints the kit's own files among the modules the process loaded, with the data f
 | Home | The read | Data files named | Prints today (DERIVED by the read) |
 |---|---|---|---|
 | `memory-tree` | `id_grammar.derive_slug_grammar()`, and an import of `legacy_ledger` and `design_lib` | none | `backlog`, `coverage_join`, `design_lib`, `id_grammar`, `legacy_ledger`, `tree_lib` |
-| `policy` | `policy.validate("")` reports nothing | `catalogue.toml`, `presets.toml` | `budgets`, `policy`, `presets` |
+| `policy` | `policy.validate("")` reports nothing, then `policy.read_kit_presets()`, which opens `presets.toml` | `catalogue.toml`, `presets.toml` | `budgets`, `policy`, `presets` |
 | `loop` | `loop_lib.read_definition` and `read_actor_rows`, and an import of `review_bounds` | `loop.toml`, `actor-witnesses.txt` | `loop_lib`, `review_bounds` |
 
 A home outside the table is refused without `--whole`. The list keeps `gov_record.py`, `build_records.py`
@@ -139,14 +144,14 @@ dispatch`; with the whole kits both dispatches were declared.
 
 | Suite | Site | Homes |
 |---|---|---|
-| `check-brief-recorded.test.sh`, `check-pass-order.test.sh` | `mkfixture`, after its `git init` | `memory-tree` |
-| `check-unattended.test.sh` | `seed_loop_kit` | `memory-tree loop` |
+| `check-brief-recorded.test.sh`, `check-pass-order.test.sh` | `mkfixture`, after its `git init`; and one throwaway tree at the suite's own level, before the first `mkfixture` | `memory-tree` |
+| `check-unattended.test.sh` | `seed_loop_kit`, which makes the tree a repository first | `memory-tree loop` |
 | the same | `seed_bound_kits` | `policy` |
 | `cross-component.test.sh` | the setup, in place of its loop copy | `--whole loop memory-tree policy` |
 | `runlog-writer.test.sh` | `build_sandbox`, before its first commit | `memory-tree` |
 | `unattended.test.sh` | `write_switch_fixture`, its `git init` moved above the copies | `memory-tree`, and `policy` when its second argument is 1 |
 | the same | the spec-token checker block, in place of its five-module `cp` | `memory-tree` |
-| the same | the stub-reader copy `$_fk_c/u`, and the no-policy-kit copy `$_rc_kc/u` | `memory-tree` |
+| the same | the stub-reader copy `$_fk_c/u`, in place of the every-module copy `TOOL-dFurnishedOrders-27` added there, and the no-policy-kit copy `$_rc_kc/u` | `memory-tree` |
 | the same | the ceiling copies `dk/u`, `dk/v` and `dk/w`, and the drift-delta copy `dk/u` | `memory-tree` |
 | the same | the commit-msg hook's `./$KIT_REL` copy, removed with it afterwards | `memory-tree` |
 
@@ -183,7 +188,9 @@ No switch. No product behaviour moves; a revert of the commit restores the old c
 - `tools/unattended/unattended.test.sh`
 - `tools/unattended/fix_keeps.py`
 
-No path here is in the kickoff manifest's `watch:` line, so no re-stamp is owed.
+No path here is in the kickoff manifest's `watch:` line, so no re-stamp is owed. The shell-role ledger,
+memory/project/shell-role.txt, is not written either: the new file has no row in it, and the rows of the
+changed shell files are stale until the main loop writes them.
 
 ### Alternatives rejected
 
@@ -198,8 +205,9 @@ No path here is in the kickoff manifest's `watch:` line, so no re-stamp is owed.
 
 - security — N/A — the helper writes only under the fixture its caller names, from tracked files.
 - perf / scale — two Python starts per home and process, about 0.15 s each on node d (PINNED
-  2026-12-24), then plain copies. The pass-order suite's held bound is 340 s, and its fixtures gain seven
-  small files each.
+  2026-12-24), then plain copies. The brief-recorded and pass-order suites seed one throwaway tree at their
+  own level, before the first `mkfixture`: each `mkfixture` runs in a command substitution, where the kept
+  list is lost, so without it every fixture would pay both reads. Each fixture gains seven small files.
 - error / empty / loading states — an unknown home, an unresolved kit, no interpreter and a copy that does
   not answer are each one `FAIL fixture-kits:` line and status 1, and the caller stops.
 - observability — that line names the home and the first line of the cause.
@@ -265,6 +273,17 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-24 · initial draft.
+- rev-2 · 2026-12-25 · §4 The helper · §4 Call sites · §4 Files touched (estimate) · §5 perf · folds
+  `2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-1`,
+  `2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-2`,
+  `2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-3`,
+  `2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-4`,
+  `2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-5` and
+  `2026-12-24-build-TOOL-dRedeemedHarness-1-deviation-6`: the policy read opens the presets by name, the
+  interpreter comes through the driver's engine resolver, the gate suite makes its trees repositories first,
+  one call site replaces a copy another build had added, two suites prime the list once, and the ledger is
+  the main loop's. §5 also loses the pass-order suite's held bound, a figure nothing here pinned. No status,
+  criterion label or criterion number moves.
 
 ## 10. Reuse audit
 

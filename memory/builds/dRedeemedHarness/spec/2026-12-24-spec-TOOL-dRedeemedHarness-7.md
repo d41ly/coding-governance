@@ -1,26 +1,30 @@
 # TOOL-dRedeemedHarness-7 — the driver can be sourced twice, and the driver suite's leftover arms read the driver as it is
 
-**Status:** SPECCED · rev-1 · 2026-12-24 · node d · Tier-2 · base ecaffd7a · streams tooling · order 11 · closes TOOL-dTrueNorth-106 TOOL-aLevelledCopy-20 TOOL-dTrueNorth-104 TOOL-dCalibratedLens-54 TOOL-aBriskPreflight-16 TOOL-aPairedSlots-19 TOOL-aPrimedIndex-14 TOOL-dWitnessedBar-1000 TOOL-aBriskPreflight-17 TOOL-aPairedSlots-20 TOOL-aPrimedIndex-15 TOOL-aLevelledCopy-21
+**Status:** SPECCED · rev-2 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 11 · closes TOOL-dTrueNorth-106 TOOL-aLevelledCopy-20 TOOL-dTrueNorth-104 TOOL-dCalibratedLens-54 TOOL-aBriskPreflight-16 TOOL-aPairedSlots-19 TOOL-aPrimedIndex-14 TOOL-dWitnessedBar-1000 TOOL-aBriskPreflight-17 TOOL-aPairedSlots-20 TOOL-aPrimedIndex-15 TOOL-aLevelledCopy-21
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
+| [2026-12-25-prompt-TOOL-dRedeemedHarness-7-1-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-7-1-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-dRedeemedHarness-7-2-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-7-2-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 
 <!-- /gen:spec-records -->
 
 ## 1. Goal
 
-Once the fixtures of units 1, 8, 9, 10 and 11 are right, the driver suite still holds reds of its own.
-One is a defect of the driver: a subshell that sources it a second time dies at a read-only assignment,
-so 38 lines of shard 8, a count DERIVED by `grep`, run nothing. The rest are arms that lift, call or
-quote the driver as it was. This unit mends the driver line and each arm, and drops no property an arm
-graded.
+With the fixtures of units 1, 8, 9, 10 and 11 right, the driver suite still holds reds of its own. One is a
+defect of the driver: a subshell that sources it a second time dies at a read-only assignment, and runs
+nothing after that line. The rest are arms that lift, call, copy, seed or quote the driver as it was, and one
+arm that passes over the defect it names. This unit mends the driver line, each arm, and three exits of the
+kit seeder that no arm reaches. It drops no property an arm graded.
 
 ## 2. Scope (IN)
 
-S1 is in `tools/unattended/unattended.sh`. Everything else is in `tools/unattended/unattended.test.sh`.
+S1 is in `tools/unattended/unattended.sh` and S19 in `tools/unattended/fixture-kits.sh`. Everything else is in
+`tools/unattended/unattended.test.sh`.
 
 - **S1** — The driver stamps `DRIVER_T0_US` only where the shell does not already hold it read-only, so
   a second sourcing keeps the first stamp and goes on. Observed by AC1.
@@ -54,22 +58,35 @@ S1 is in `tools/unattended/unattended.sh`. Everything else is in `tools/unattend
   sides, and `render_stable` normalises the `last-move:` age. Observed by AC14.
 - **S15** — The dead-ticket take-over arm dates its planted ticket in the past, and the spec-token block
   starts from a run-state file with no `dispatch` and no `draw` row. Observed by AC15.
+- **S16** — A prologue helper, `write_pinned_driver`, writes a copy of the driver whose `KIT_DIR` names this
+  checkout's kit. The scratch copies of the `DPR23`, `KDS24` AC3, `KDS21` AC1 and `KDS25` arms, which stand
+  beside a library and no sibling kit, are cut from one, and so are the copies of the three blocks that pin
+  that line by hand. Observed by AC16.
+- **S17** — The `KDS24` AC5 copy, whose subject is an absent policy kit, gets the memory-tree and runtime
+  kits beside the two it has. Observed by AC17.
+- **S18** — The legacy record of the `GH31` AC3 arm names its session, its keepalive and this host, so the
+  record door would admit the claim write the arm says never happens. Observed by AC18.
+- **S19** — `seed_fixture_kits` prepares the fixture's repository in one `&&` chain with no `exit` in it.
+  Observed by AC19.
+- **S20** — `seed_claim` clears the slug's build lease before it plants a legacy claim, so the driver reads
+  the claim an arm seeded. Observed by AC20.
 
 ## 3. Non-goals (OUT)
 
 - No other driver change. `check_dod_items`, the position engine, the rework budget, the record door and
   every refusal text stay as they are; the arms follow them.
 - `write_mail_post` and `derive_message_id` stay as they are.
-- The other causes in the same shards: kit copies are `TOOL-dRedeemedHarness-1`'s, writer bindings and
-  identities `TOOL-dRedeemedHarness-8`'s, READY specs `TOOL-dRedeemedHarness-9`'s, the gates-green and
-  held-ask arms `TOOL-dRedeemedHarness-10`'s, and the settle arms `TOOL-dRedeemedHarness-11`'s.
-- An arm that an earlier unit has already moved is left as that unit wrote it. The builder says so.
+- What units 1, 8, 9, 10 and 11 built stands: the kit seeder's homes and reads, the writer bindings, the
+  READY specs, the gates-green and held-ask arms, and the settle arms but for the one record of S18.
+- No new home in `seed_fixture_kits`, and no change to what it copies or refuses.
+- No kit beside a scratch copy that answers without one: the copies `--claims` and `--problems-for` read, and
+  the ones that grade the driver's text, its usage line or its missing library.
 - No kit version bump; the lander mints it.
 
 ### Edges
 
-- **consumes-from** external — the fixtures of units 1, 8, 9, 10 and 11 of this build. This unit's own
-  criteria hold without them, but no shard goes green without them.
+- **consumes-from** external — the fixtures of units 1, 8, 9, 10 and 11 of this build, all built before this
+  one. S16 to S20 rest on their seeder, their bindings and their settle fixture.
 - **hands-off** external — the twelve asks close when driver shards 1 to 8 are green on the daily held
   job at the default branch's tip. That run comes after the landing.
 
@@ -91,6 +108,26 @@ a scratch repository. Results are PINNED to that day.
 | no `skipped —` line | the close refused before the bar, where a met item is silent; with the four overrides the count is 4 |
 | the dead-ticket take-over | the ticket is an untracked file of the work tree, so `--liveness` read `last-move-source: write` |
 | `loop: budget · exhausted` | the sixth dispatch of one unit is refused; the draws are rows of the run-state file |
+
+The spec was read again at af9bdf224a on 2026-12-25, after the merge 719f94720d and units 1 to 11. S1 to S15
+stand: no unit had done one, and every name they cite is still there. The probes below ran that day in
+scratch repositories, against the shipped driver and copies of it.
+
+| Read or driven on 2026-12-25 | What it showed |
+|---|---|
+| the second sourcing, with S1's branch in a copy | `after` prints; at af9bdf224a the subshell still dies there |
+| the `DPR23` copy, `warn.sh` | check 1 refuses `tOff`: the slug grammar did not answer |
+| the `KDS24` AC3 copy, `red/` | `mail — not read`: `tFix` is no build's slug, for the same cause |
+| the `KDS21` AC1 copy, `sc/` | the same refusal |
+| the `KDS25` copies, `skip/` and `store/` | neither beat writes, so both RED arms fail |
+| those five with `KIT_DIR` naming the real kit | each does what its arm wants |
+| the `KDS24` AC5 copy | the slug is refused; with memory-tree beside it the door finds no runtime kit; with both it posts `72` and `ack` under one NOTE |
+| the copies `--claims` reads, `DPR17` to `DPR56` | the grammar does not answer them either, and their rows need none: `beat-utc.sh` reads `stale` pinned or not |
+| the problem-register copy, `prefix.sh` | the same two rows, pinned or not |
+| the `GH31` AC3 arm over a driver that writes the legacy claim | passes, by the door's `cross-session`; with S18's three facts the claim moves to `released` and the arm reds |
+| the first beat of `KDS25`, over a claim seeded on a held lease | not due: the row the driver reads is the lease's; with the lease cleared it renews |
+| the seeded arms of the run-claim block, `AC7`, `AC8`, `AC10` and `AC19` | red: the due beat is not renewed, the holder resumes over another session's live claim, the stale claim is not taken over, and neither `--close` nor `--dispatch` meets check 108 |
+| the same arms with the lease cleared at each seed, from `AC7` to the refused dispatch of `AC19`, and the `GH11` AC2 arms | no `FAIL` |
 
 ### The driver's stamp
 
@@ -185,31 +222,111 @@ removes that file. The `release-task` setup removes it and registers the task, s
 
 The spec-token block removes the `dispatch` and `draw` rows from the fixture's run-state file at its head.
 
+### The copies with no kit beside them
+
+A copy finds its kits from `KIT_DIR`, the directory it sits in. The suite already has the way round that:
+`DPR41`, `DPR49` and `KDS64` each replace the copy's `KIT_DIR` line with this checkout's. That is now one
+helper in the prologue, beside `mutate`:
+
+```
+write_pinned_driver() { # <file> -> a copy of the driver there, whose KIT_DIR names this checkout's kit
+  cp "$SCRIPT" "$1" && mutate "$1" "s|^KIT_DIR=.*|KIT_DIR=\"$HERE\"|"
+}
+```
+
+`mutate` fails by name when the line it edits is gone. The library comes from `KIT_DIR` too, so the
+`cp` of `lib-unattended.sh` beside each of these copies goes.
+
+| Site | Cut from the pinned copy |
+|---|---|
+| `DPR23` | `warn.sh` |
+| `KDS24` AC3 | `red/unattended.sh` |
+| `KDS21` AC1 | `sc/unattended.sh`; its one-line `diff` compares with the pinned copy |
+| `KDS25` | `skip/` and `store/`, from one pinned copy, which their two `diff` counts compare with |
+| `DPR41`, `DPR49`, `KDS64` | their copies, in place of the hand-written `KIT_DIR` cut; `KDS65` is cut from `KDS64`'s |
+
+The `KDS24` AC5 copy cannot be pinned, because its subject is a tool root with no policy kit. Its loop over
+kit directories gains `memory-tree gov_record.py` and `runtime session_binding.py`. The door needs both: the
+first holds it, the second reads the writer's binding.
+
+`seed_fixture_kits` serves neither. The memory-tree files it derives leave `gov_record.py` out on purpose,
+its `--whole` form refuses the runtime and playbook kits for their sub-directories, and it fails on a home
+that is not installed, where the loop skips one an adopter does not have.
+
+### The legacy settle's record
+
+The arm says a legacy settle writes no claim. `write_su_aborted` writes a record that names no session,
+keepalive or host, so the door takes the settling shell for a stranger, and a driver that did write would be
+refused and leave the claim where it was. After `SU_CLAIMS=on write_su_aborted` the arm adds three facts to
+the record of `tAkept` with `add_facts`, as the `GH31` AC2 arm does for `tAwork`, and commits it: `keepalive: k1`,
+`session:` the seeded claim's, and `host:` as `read_host_name` answers it.
+
+### The seeder's three exits
+
+The three `|| exit 1` sit in the subshell that makes the fixture's repository. They become one chain:
+
+```
+&& ( unset GIT_DIR GIT_WORK_TREE; cd -- "$root" \
+  && { git rev-parse --git-dir >/dev/null 2>&1 || git init -q -b main .; } \
+  && ex=$(git rev-parse --git-path info/exclude) && mkdir -p -- "${ex%/*}" \
+  && { grep -qxF '__pycache__/' "$ex" 2>/dev/null || printf '__pycache__/\n' >> "$ex"; } ) \
+```
+
+A subshell's status is its last command's, so the caller sees what it saw, and the `||` arm after it still
+prints the one `FAIL` line. The other way was the pin the leg's message names. A pin says that a refusal has no
+arm and is to stay so. These three print nothing and refuse nothing of their own: the reason is the caller's
+line. A row for each would fill a list that may only shrink with sites that need not exist.
+
+### A claim seeded over a held lease
+
+`seed_claim` plants `refs/gov/runs/<slug>`. The driver reads that ref only while the slug has no build lease,
+since a legacy row loses to a lease. `build_claim_held` runs a real `--preflight`, which since
+`TOOL-dRedeemedHarness-8` does write the lease. So every arm that seeds a claim after it, or after
+`build_prior_base`, now grades the lease and not its seed. Before that unit the door refused the write and no
+lease stood. `TOOL-dRedeemedHarness-11` met the same cause in the settle block and mended that block's seeder.
+
+`seed_claim` first deletes the slug's build lease from the suite's origin, and that ref's lines from the
+clone's feed, so the driver's next write creates the lease on the seeded tip. `seed_lease` is unchanged, and an
+arm that means a lease goes on calling it.
+
 ### Inventory
 
-- `read_claim_tip`, a shell function. `lexicon.py --suggest` answers `OK` for it.
+- `read_claim_tip` and `write_pinned_driver`, shell functions. `lexicon.py --suggest` answers `OK` for each
+  as `sh.function`.
 - `CARRY_OVR`, a suite variable beside `BAR_OVR`.
 
 ### Files touched (estimate)
 
 - `tools/unattended/unattended.sh`
 - `tools/unattended/unattended.test.sh`
+- `tools/unattended/fixture-kits.sh`
+- `memory/project/shell-role.txt`
+- `memory/map/generated/symbols.json`
+
+Each shell file is held at its recorded count of code lines, so a file that grows owes one widen record, which
+its door dates and numbers. A comment block a change touches may hold twelve lines, so a longer one is split,
+its words kept. The symbol map lists every function and is rendered again.
 
 ### Alternatives rejected
 
-- **Restoring from the suite's saved definitions, with no second sourcing.** It would leave the 38
+- **Restoring from the suite's saved definitions, with no second sourcing.** It would leave the
   subshell sourcings broken, and any other caller that sources the driver twice.
 - **Dropping `readonly`.** The conf could then move the stamp the preflight ceiling is measured from.
 - **A spec for `ARCH-tRun-1` in the suite's base commit.** Every arm that writes its own spec, or grades a
   build with none, would change.
 - **One `ROOT` for the whole suite.** It would hide the next function that reads `ROOT` unset.
+- **The kits copied beside each scratch copy.** Two whole kits per copy, for what one pinned line gives.
+- **`seed_claim` writing the lease itself where one stands**, as `seed_su_claim` does. The `KDS25` arm wants
+  the first beat to create the lease at epoch 1, and a planted lease has an epoch already.
 
 ## 5. Production-readiness checklist
 
-- security — no guard loosens. The bypass rule still reds an unguarded free-text park.
+- security — no guard loosens. The bypass rule still reds an unguarded free-text park, and S18 makes one arm
+  able to fail.
 - perf / scale — one test per sourcing. Shard 8 now runs the subshells that used to die, and the closes
   of S10 run their stub bar, so both walls rise. The daily run shows by how much against each bound.
-- error / empty / loading states — each extraction still fails by name when it finds nothing.
+- error / empty / loading states — each extraction still fails by name when it finds nothing, and the seeder
+  prints the same `FAIL` line when the repository cannot be made.
 - observability — the held logs lose the `readonly variable` lines, which hid the lines that matter.
 - risks — an arm that now runs can meet a further cause. The daily run is what shows it.
 - testing — the probes of §6 at the pass, and driver shards 1 to 8 on the daily held job.
@@ -219,7 +336,9 @@ The spec-token block removes the `dispatch` and `draw` rows from the fixture's r
 ## 6. Acceptance criteria
 
 Every probe runs in the run's scratch folder and starts no suite. A lifted block is cut out of the suite
-by its own marker lines, after the fixture prologue it reads.
+by its own marker lines, after the fixture prologue it reads. The prologue ends at the line before the first
+`if in_shard 1`, and a lift leaves out the opt-in check at its head. The scratch folder and the driver sit on
+one drive: on two, the runtime kit's spend check cannot read the act records, and every `--close` is check 121.
 
 - **AC1** — When a shell sources the driver as `$SCRIPT` and then runs
   `a=$( . "$SCRIPT" >/dev/null 2>&1; echo after )`, `a` is `after` and nothing is printed about
@@ -277,18 +396,45 @@ by its own marker lines, after the fixture prologue it reads.
   and its `dispatch` rows removed, the next `--dispatch` prints `dispatch declared`.
   Red when: the ticket keeps its own time, where the resume is check 58, or the rows stay, where the
   dispatch is refused as `exhausted`.
+- **AC16** — When the lifted `DPR23`, `KDS24` AC3, `KDS21` AC1 and `KDS25` arms run with their copies cut from
+  `write_pinned_driver`, the `warn.sh` preflight queues one line, the `red/` copy reads the question
+  `expired`, the `sc/` notice prints `mail — none`, and both `KDS25` RED arms and both its `diff` counts print
+  no `FAIL`. `grep -cF 'KIT_DIR=\"$HERE\"' tools/unattended/unattended.test.sh` prints 2, the helper's own
+  line and the `DPR41` check that greps for it, where it prints 4 today.
+  Red when: a copy keeps its own directory as `KIT_DIR`, where it refuses the slug.
+- **AC17** — When the lifted `KDS24` AC5 copy posts, the message records `deadline: 72` and `default: ack`, and
+  the output holds one `NOTE - no policy kit resolves beside this kit` line, naming `flow.wait-ceiling`.
+  Red when: either added kit is left out, where the post is refused by the slug grammar or by the door.
+- **AC18** — When the lifted `GH31` AC3 arm runs over the shipped driver, the claim keeps its sha and the
+  settle prints its `ABORTED with its work landed` line. Over a copy of the driver whose `run_settle` gives
+  the legacy branch the status `aborted`, the claim reads `released` and the arm prints `FAIL`.
+  Red when: the record lacks one of the three facts, where the door refuses that copy and the arm passes.
+- **AC19** — When `grep -c '|| exit 1'` reads `tools/unattended/fixture-kits.sh`, it prints 0. The helper run as
+  a command on a directory no repository holds exits 0 and leaves one `__pycache__/` line in its
+  `info/exclude`, and a second call leaves one still. With a `git` first on `PATH` whose `init` exits 1, it
+  exits 1 and prints one `FAIL fixture-kits:` line ending `could not be prepared`.
+  Red when: a step of the chain fails and the call still answers 0.
+- **AC20** — When a claim fixture runs `build_claim_held` and then the lifted `seed_claim` for `tRun`, with a
+  beat a third of `RESUME_STALE_BOUND` old, the origin holds `refs/gov/runs/tRun` and no
+  `refs/gov/leases/tRun/build`, `--beat tRun` prints `renewed`, and the lease it writes is at epoch 1. When
+  the seed is another session's live claim, the holder's `--resume` exits non-zero and names `claim-lost`.
+  Red when: the held lease stays, where the beat prints `skipped: the beat is not yet due` and the resume
+  exits 0.
 
 ## 7. Gates
 
 Driver shards 1 to 8 are owed their run. It runs on the daily held job, or at the close where the owner's
 typed opt-in covers it. No pass runs them. An arm not listed below is red at the base, which is its
-failing case.
+failing case. S19 turns the first leg below green: it is red on the three exits today.
 
-`driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `lexicon naming predicates` · `memory hygiene` · `scratch-guard self-test` · `tier2-review self-test`
+`harness arms (fail branches armed or pinned)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `lexicon naming predicates` · `memory hygiene` · `recall floor` · `recall floor arms` · `scratch-guard self-test` · `tier2-review self-test`
 
 New arm: `tools/unattended/unattended.test.sh` · covers AC1 · the first branch of the stamp cut from a scratch copy, whose second sourcing in a subshell then prints nothing · shard 1's assertion floor, by the arm's assertions
 New arm: `tools/unattended/unattended.test.sh` · covers AC4 · the stamp writer cut, so the file keeps its planted stamp · shard 8's assertion floor, by one
 New arm: `tools/unattended/unattended.test.sh` · covers AC7 · a planted helper under a driver function's name, in a copy of the suite · every shard's assertion floor, by the tail arm's assertions
+New arm: `tools/unattended/unattended.test.sh` · covers AC16 AC17 · the scratch copies as they stand, which refuse the slug; the arms are not new, and the helper's `mutate` asserts once per call · shard 8's assertion floor, by the helper's calls
+New arm: `tools/unattended/unattended.test.sh` · covers AC18 · a driver copy whose legacy settle writes the claim, over which the arm must red · none
+New arm: `tools/unattended/unattended.test.sh` · covers AC20 · the lease left standing under a seeded claim, which the driver then reads in its place · none
 New arm: `tools/unattended/unattended.test.sh` · covers AC12 · a driver copy pinned to a `/mnt/c` path under `WSL_DISTRO_NAME` · shard 1's assertion floor, by the arm's assertions and the row's
 
 ## 8. Open questions
@@ -298,6 +444,11 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-24 · initial draft.
+- rev-2 · 2026-12-25 · read again at af9bdf224a, per `2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold`. S1 to
+  S15 and AC1 to AC15 stand, since no unit had done one; §1 loses a count that moved. Added: S16 and S17, the
+  scratch copies with no kit beside them; S18, the legacy record of `GH31` AC3; S19, the seeder's three
+  exits, rewritten and not pinned; S20, a claim seeded over a held lease, which the reading found; and AC16
+  to AC20 with their arms. §7 names the harness-arms leg and the two recall-floor legs the ledger path trips.
 
 ## 10. Reuse audit
 
@@ -308,5 +459,11 @@ place, and `write_ready_spec` is unit 9's. No existing seam fits the shadowed he
 compares the driver's definitions, and its own comment says a static scan cannot judge a double, which is
 why the new arm asks only that each one be ended or declared.
 
+No reuse scout record names this unit. For S16 the seam is the `KIT_DIR` cut of the `DPR41` block, made by hand
+at three sites and now one helper over `mutate`. `seed_fixture_kits` was read first and does not fit, for the
+reasons in §4 "The copies with no kit beside them". S18 repeats the `GH31` AC2 arm's use of `add_facts`, S19
+edits the kit seeder in place, and S20 edits `seed_claim`, through which the claim arms plant a legacy claim.
+
 Recall terms used: slice_fn unattended.test.sh DRIVER_T0_US readonly re-source subshell namespace arm
-status one line position engine breakpoint BAR_OVR held red
+status one line position engine breakpoint BAR_OVR held red; for the second revision, scratch copy driver
+KIT_DIR sibling kit slug grammar door not wired session binding seed_fixture_kits lib-unattended mutated

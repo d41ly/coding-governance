@@ -1,6 +1,6 @@
 # TOOL-dRedeemedHarness-11 — the settle arms' claims are written by a writer the record door admits
 
-**Status:** INPROGRESS · rev-1 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 10 · ratified 2026-12-24 · closes TOOL-dWitnessedBar-1000
+**Status:** CLOSED · rev-2 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 10 · ratified 2026-12-24 · closes TOOL-dWitnessedBar-1000
 
 <!-- gen:spec-records -->
 
@@ -11,6 +11,7 @@
 | [2026-12-25-build-TOOL-dRedeemedHarness-11-deviation-27.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-11-deviation-27.md) | deviation | — |
 | [2026-12-25-build-TOOL-dRedeemedHarness-11-widen-8.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-11-widen-8.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 |
+| [2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md) | research | TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 |
 
 <!-- /gen:spec-records -->
 
@@ -25,8 +26,9 @@ reads them.
 
 All of it is in the `TOOL-dUnstuckLanding-14` block of `tools/unattended/unattended.test.sh`, except S6.
 
-- **S1** — `run_su` sets `USERNAME=daily-agent`, and `init_su_fixture` binds `fixture-session` and
-  `owner-session` through `write_writer_binding` when it turns the claim on. Observed by AC1.
+- **S1** — `run_su` sets `USERNAME=daily-agent`, and `init_su_fixture` binds the session the suite exports as
+  `CLAUDE_CODE_SESSION_ID`, and `owner-session`, through `write_writer_binding` when it turns the claim on.
+  Observed by AC1.
 - **S2** — Every settle of a claim-on arm runs with `CLAUDE_CODE_SESSION_ID` empty, as an owner's
   terminal does. The one exception is S5's first settle. Observed by AC1, AC2 and AC3.
 - **S3** — `seed_su_claim` writes the slug's build lease where one exists, with the lease's own keys, and
@@ -108,10 +110,12 @@ states its own user, as `run_ln` does.
 In `init_su_fixture`, inside the branch that turns the claim on:
 
 ```bash
-( cd "$su_dir" && write_writer_binding fixture-session daily-agent && write_writer_binding owner-session daily-agent )
+( cd "$su_dir" && write_writer_binding "$CLAUDE_CODE_SESSION_ID" daily-agent && write_writer_binding owner-session daily-agent )
 ```
 
-The binding sits under the clone's git directory, so no reset or clean removes it.
+No driver call of the suite runs under a session named `fixture-session`, so binding that name would leave the
+preflight refused `no-binding`. The binding sits under the clone's git directory, so no reset or clean removes
+it.
 
 `seed_su_claim` keeps its five arguments. When `refs/gov/leases/<slug>/build` exists in the block's origin,
 it writes there and adds the keys `epoch`, `kind`, `fleet-tag`, `renews`, `witness`, `offer`,
@@ -127,7 +131,11 @@ The unit mints no function, file, key or verb.
 
 ### Files touched (estimate)
 
-`tools/unattended/unattended.test.sh` · `tools/unattended/unattended.sh`
+`tools/unattended/unattended.test.sh` · `tools/unattended/unattended.sh` · `memory/project/shell-role.txt` ·
+`memory/builds/dRedeemedHarness/build/2026-12-25-build-TOOL-dRedeemedHarness-11-widen-8.md`
+
+Each shell file is held at its recorded count of code lines, and S1, S3 and S5 add two net to the suite, so the
+widen record raises its row from 19294 to 19296 (PINNED 2026-12-25).
 
 ### Alternatives rejected
 
@@ -196,6 +204,10 @@ New arm: tools/unattended/unattended.test.sh · covers AC4 · the first settle o
 ## 9. Revision log
 
 - rev-1 · 2026-12-24 · initial draft.
+- rev-2 · 2026-12-25 · §2 S1 · §4 The changes, Files touched (estimate) · folds
+  `2026-12-25-build-TOOL-dRedeemedHarness-11-deviation-26` and
+  `2026-12-25-build-TOOL-dRedeemedHarness-11-deviation-27`: the fixture binds the session id the suite exports,
+  and the suite's shell-role row is widened. No status, criterion label or criterion number moves.
 
 ## 10. Reuse audit
 

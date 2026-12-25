@@ -1,6 +1,6 @@
 # TOOL-dRedeemedHarness-4 — the run-log writer's suite reads the driver's exits, close, id grammar and legs as they are
 
-**Status:** CLOSED · rev-1 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 4 · closes TOOL-dCalibratedLens-55 · ratified 2026-12-24
+**Status:** CLOSED · rev-2 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 4 · closes TOOL-dCalibratedLens-55 · ratified 2026-12-24
 
 <!-- gen:spec-records -->
 
@@ -11,6 +11,7 @@
 | [2026-12-25-build-TOOL-dRedeemedHarness-4-deviation-16.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-4-deviation-16.md) | deviation | — |
 | [2026-12-25-build-TOOL-dRedeemedHarness-4-widen-2.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-4-widen-2.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
+| [2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md) | research | TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 
 <!-- /gen:spec-records -->
 
@@ -135,7 +136,7 @@ manifest, and 1 over a scratch copy with one leg planted.
 The arm sources the clone's `lib-unattended.sh` in a subshell, where the suite's own `resolve_python` is
 visible, calls `load_slug_class` and prints `UNIT_ID_ERE`. An empty answer stays a failure. A second
 check reads that `_ids_of`'s line in the clone's driver greps `"$UNIT_ID_ERE"`, so a literal spelled
-there again reds. The probe loop keeps its nine values and compares grep with the writer's `[[ =~ ]]`.
+there again reds. The probe loop keeps the eight values it held at base and compares grep with the writer's `[[ =~ ]]`.
 
 ### Inventory
 
@@ -149,12 +150,17 @@ there again reds. The probe loop keeps its nine values and compares grep with th
 - `tools/unattended/runlog-writer.test.sh`
 - `memory/gotchas/trapped-signal-waits-for-the-foreground-child.md`
 - `memory/project/shell-role.txt`
-- `memory/builds/dRedeemedHarness/build/2026-12-24-build-TOOL-dRedeemedHarness-4-widen-1.md`
+- `memory/project/untouched-long-blocks.txt`
+- `memory/map/generated/symbols.json`
+- `memory/builds/dRedeemedHarness/build/2026-12-25-build-TOOL-dRedeemedHarness-4-widen-2.md`
 - `memory/builds/dRedeemedHarness/build/2026-12-24-build-TOOL-dRedeemedHarness-4-1-acceptance-ledger.md`
 - `memory/builds/dRedeemedHarness/README.md`
 
-The ledger row and its widen record move only if the suite's count rises above its row. No path here is
-in the kickoff manifest's `watch:` line.
+The ledger row and its widen record move only if the suite's count rises above its row, and the widen door
+dates and numbers its own record. A comment block a change touches may hold twelve lines, and S6 edits the
+suite's header, so the header becomes five blocks of at most that and its row leaves the long-block ledger.
+The symbol map lists every function and is rendered again. No path here is in the kickoff manifest's
+`watch:` line.
 
 ### Alternatives rejected
 
@@ -200,7 +206,7 @@ closing `}` lines and runs it from a scratch script.
   with one planted leg whose `argv` runs the kit's pass-tree suite, it prints 1.
   Red when: a `guard` counts as a command, or a planted leg does not.
 - **AC6** — When the lifted AC13 lines read the grammar from the clone, the value is not empty, and grep
-  and `[[ =~ ]]` give one verdict on each of the arm's nine probe values, `1` for
+  and `[[ =~ ]]` give one verdict on each of the arm's eight probe values, `1` for
   `TOOL-dLoggedFlight-2`; over a driver copy whose `_ids_of` spells a literal, the second check fails.
   Red when: the arm reads no grammar, or every probe reads 0 and the join agrees about nothing.
 - **AC7** — When `grep -n 'subshell' tools/unattended/runlog-writer.test.sh` runs, it names the AC2 line
@@ -236,6 +242,11 @@ The floor is raised from the value found, 163 at base, since unit 1 edits this s
 ## 9. Revision log
 
 - rev-1 · 2026-12-24 · initial draft.
+- rev-2 · 2026-12-25 · §4 AC13, Files touched (estimate) · §6 AC6 · folds
+  `2026-12-25-build-TOOL-dRedeemedHarness-4-deviation-15` and
+  `2026-12-25-build-TOOL-dRedeemedHarness-4-deviation-16`: the grammar arm probes eight values, the suite's
+  header is split into short comment blocks, and three more paths are written. No status, criterion label or
+  criterion number moves.
 
 ## 10. Reuse audit
 

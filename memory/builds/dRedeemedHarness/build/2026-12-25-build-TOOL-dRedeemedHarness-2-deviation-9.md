@@ -4,7 +4,7 @@
 
 - **Departs from:** `TOOL-dRedeemedHarness-2@rev-2` [4. Design, The Skill's size row]
 - **Hand-off:** spec-to-code
-- **Before:** The render measures 11480 bytes against a row of 11495
+- **Before:** The render measures 11480 bytes (PINNED at 96b4f31baf) against a row of 11495
 - **After:** the render measured 11490 before the four lines and 11628 after them, and the row is 11628
 - **Cause:** builder discovery
 - **Reason:** the figure was read at the spec's base ecaffd7a, and the merge the run started from moved the Skill by ten bytes; the four lines add the 138 the spec counted

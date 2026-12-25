@@ -1,6 +1,6 @@
 # TOOL-dRedeemedHarness-3 — the kit gate reads each landed record as the run that wrote it left it
 
-**Status:** CLOSED · rev-1 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 3 · closes TOOL-aMeasuredDrag-13 · ratified 2026-12-24
+**Status:** CLOSED · rev-2 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 3 · closes TOOL-aMeasuredDrag-13 · ratified 2026-12-24
 
 <!-- gen:spec-records -->
 
@@ -13,6 +13,7 @@
 | [2026-12-25-build-TOOL-dRedeemedHarness-3-deviation-14.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-3-deviation-14.md) | deviation | — |
 | [2026-12-25-build-TOOL-dRedeemedHarness-3-widen-1.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-3-widen-1.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
+| [2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md) | research | TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 
 <!-- /gen:spec-records -->
 
@@ -35,7 +36,9 @@ record does.
 - **S4** — Check 24 reads a unit row by the row's own id, the first on the line, in both of its arms and
   on both of its baselines. Observed by AC1, AC2 and AC3.
 - **S5** — The driver's own-id reader moves into the library as `read_row_ids`, with no process per
-  row, and the driver's four callers use it. Observed by AC1.
+  row. The driver's five call sites use it, three in `check_carry_forward`, one in the build-complete term
+  and one in the specs-audited item, and so does the already-in-the-roster test of `--rescope --act add`.
+  Observed by AC1.
 - **S6** — The comments of the three checks and the leg's header say the new reading and what it does
   not check. Observed by AC8.
 - **S7** — The gate suite gains the arms §7 lists. Their red and green runs are the main loop's.
@@ -87,7 +90,8 @@ Two functions in `tools/unattended/check-unattended.sh`, beside the loop that ca
   review row's stamp has, so the two compare as strings. An uncommitted line prints no pair.
 - `scan_chain_rounds <chain record> <spec-audit ids> <round dates> <owner stop, or empty> <run-state file>…`
   is today's inline awk, moved. Its first line becomes `<attended> <set aside>`; the faults follow with
-  today's bytes.
+  today's bytes but one: the counts fault reads `its answering terminal review row counts` where it read
+  `its first terminal review row counts`, and the one suite arm that quotes it reads the same.
 
 Per subject the answering row is the latest terminal row whose stamp is at or before the round's date.
 A round with no date has no limit, because an uncommitted round is the live run's. Where every row is
@@ -136,8 +140,13 @@ never derived, so it still owes a witness that resolves, and check 15 still read
 `read_row_ids` in `tools/unattended/lib-unattended.sh`, beside `id_rows`, reads rows on stdin and prints
 the first match of `UNIT_ID_ERE` on each, sorted and unique. It uses `[[ =~ ]]`, which takes the leftmost
 match as `grep -o | head -1` did, and spawns one `sort`. It replaces
-`tools/unattended/unattended.sh#row_ids_of`, whose four callers change name. The old name leads with a
+`tools/unattended/unattended.sh#row_ids_of`, whose five call sites change name. The old name leads with a
 word the lexicon's verb table does not carry, so it does not move as it is.
+
+`tools/unattended/unattended.sh#verb_rescope` moves with the check. Its already-in-the-roster test of
+`--rescope --act add` reads `read_row_ids` in place of `id_in`. A unit added late, and named by a title of the
+starting roster, owes an `add` row to this check's new reading, and the old test refused that row as a
+transition that did not happen, which left the run no legal move.
 
 `scan_rescope_gaps <executing rows> <baseline rows> <pinned rows> <rescope rows>` in the leg prints
 `add <id>` and `retire <id>` lines, and the loops turn each into today's `fail 24` line:
@@ -180,12 +189,16 @@ that day; AC3 and AC4 re-derive them.
 - `tools/unattended/unattended.sh`
 - `tools/unattended/check-unattended.test.sh`
 - `memory/project/shell-role.txt`
-- `memory/builds/dRedeemedHarness/build/2026-12-24-build-TOOL-dRedeemedHarness-3-widen-1.md`
+- `memory/map/generated/symbols.json`
+- `.lexicon.conf`
+- `memory/builds/dRedeemedHarness/build/2026-12-25-build-TOOL-dRedeemedHarness-3-widen-1.md`
 - `memory/builds/dRedeemedHarness/build/2026-12-24-build-TOOL-dRedeemedHarness-3-1-acceptance-ledger.md`
 - `memory/builds/dRedeemedHarness/README.md`
 
-The ledger row and its widen record move only if a file's count rises above its row. No path here is in
-the kickoff manifest's `watch:` line.
+The ledger row and its widen record move only if a file's count rises above its row, and the widen door
+dates its own record. The removed driver function was a pinned verb offender, and that pin is an equality, so
+`VERB_OFFENDER_PIN` reads 1489 (PINNED 2026-12-25). The symbol map lists every function and is rendered
+again. No path here is in the kickoff manifest's `watch:` line.
 
 ### Alternatives rejected
 
@@ -205,8 +218,9 @@ the kickoff manifest's `watch:` line.
   empty argument with its `report` line, and no advertised tip grades strictly and says so.
 - observability — Each record left alone prints one line on the default channel.
 - risks — `tools/unattended/unattended.sh` is shared with most units of this build. The edit there is
-  one removed function and four call sites. A rebase after a round moves its committer date later; the
-  row can then change only if a later run wrote one for that subject before the rebase.
+  one removed function, five call sites and the `--rescope --act add` test, which now admits the `add` row
+  of a unit that only a title of the starting roster names. A rebase after a round moves its committer date
+  later; the row can then change only if a later run wrote one for that subject before the rebase.
 - testing — AC1 to AC8 by probe. The arms of §7 run at the close or on the owner's typed opt-in.
 - migration — N/A: no stored shape changes, and an adopter's records are read by the same rules.
 - user docs — N/A: no page under `help/` describes these three checks, and no command changes.
@@ -266,7 +280,7 @@ driver selftest shards, whose closing checks call `read_row_ids`.
 
 New arm: tools/unattended/check-unattended.test.sh · covers AC4 AC5 AC6 · region 2, after the arms of TOOL-dFoldedAudit-10: a subject used by two runs, and a chain the owner stopped, then took up again; at base the first row answers and the stopped claim faults · FLOOR_ASSERTIONS and FLOOR_SHARD_2, plus 5
 New arm: tools/unattended/check-unattended.test.sh · covers AC7 · region 1, beside the tLand arms: a LANDING record with a dead witness, red before its landing commit is pushed and excluded after; at base both red · FLOOR_ASSERTIONS and FLOOR_SHARD_1, plus 3
-New arm: tools/unattended/check-unattended.test.sh · covers AC2 · region 8, beside the tRos arms: a foreign id in a retired unit's title, a dropped unit and an added unit each masked by a title; at base all three read wrong · FLOOR_ASSERTIONS and FLOOR_SHARD_8, plus 3
+New arm: tools/unattended/check-unattended.test.sh · covers AC2 · region 8, beside the tRos arms: a foreign id in a retired unit's title, a dropped unit and an added unit each masked by a title, and the driver's `--rescope --act add` recording that added unit; at base all four read wrong · FLOOR_ASSERTIONS and FLOOR_SHARD_8, plus 4
 
 Each floor is raised from the value found, since units 1 and 2 build first and may move it.
 
@@ -287,6 +301,14 @@ Each floor is raised from the value found, since units 1 and 2 build first and m
 ## 9. Revision log
 
 - rev-1 · 2026-12-24 · initial draft.
+- rev-2 · 2026-12-25 · §2 S5 · §4 Check 2, Check 24, Files touched (estimate) · §5 risks · §7 · folds
+  `2026-12-25-build-TOOL-dRedeemedHarness-3-deviation-11`,
+  `2026-12-25-build-TOOL-dRedeemedHarness-3-deviation-12`,
+  `2026-12-25-build-TOOL-dRedeemedHarness-3-deviation-13` and
+  `2026-12-25-build-TOOL-dRedeemedHarness-3-deviation-14`: the own-id reader has five call sites, the
+  driver's `--rescope --act add` reads the starting roster by own id with an arm over it, three more paths
+  are written, and the counts fault names the answering row. No status, criterion label or criterion number
+  moves.
 
 ## 10. Reuse audit
 

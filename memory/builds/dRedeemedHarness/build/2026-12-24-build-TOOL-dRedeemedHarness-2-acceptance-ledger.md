@@ -18,7 +18,7 @@ lines cut from the base script gave the held log's findings for checks 16, 26, 2
   2; `--claims --with-key` exited 0. The base driver was not run.
 - AC4 — each of the 58 declared verbs has its `unattended.sh <verb> ` line in the Skill template and its carrier
   entry, and the 58 are the first flags of the header lines less `--help`. `cmp` found the rendered carrier equal
-  to its template, and the rendered Skill measured 11628 bytes, the row's value. Both parity rows gave the same
+  to its template, and the rendered Skill measured 11628 bytes (PINNED at 96b4f31baf), the row's value. Both parity rows gave the same
   output and exit 2 as a process and in process.
 - AC5 — check 28's read scan over the fixture's `lib-unattended.sh`, driver, playbook leg and gate — no finding.
   With one pin out of the library it named that line. With every pinned read routed through `GIT` by the suite's own two

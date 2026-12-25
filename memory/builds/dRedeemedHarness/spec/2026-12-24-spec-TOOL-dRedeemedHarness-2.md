@@ -1,6 +1,6 @@
 # TOOL-dRedeemedHarness-2 — the shipped unattended kit passes its own gate's code checks
 
-**Status:** CLOSED · rev-2 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 2 · closes TOOL-aLevelledCopy-22 TOOL-dGroundRules-102 TOOL-dGroundRules-103 TOOL-dGroundRules-104 TOOL-dGroundRules-105 TOOL-dGroundRules-106 TOOL-dGroundRules-107 TOOL-dHomedResolver-6 TOOL-dHomedResolver-7
+**Status:** CLOSED · rev-3 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 2 · closes TOOL-aLevelledCopy-22 TOOL-dGroundRules-102 TOOL-dGroundRules-103 TOOL-dGroundRules-104 TOOL-dGroundRules-105 TOOL-dGroundRules-106 TOOL-dGroundRules-107 TOOL-dHomedResolver-6 TOOL-dHomedResolver-7
 
 <!-- gen:spec-records -->
 
@@ -15,6 +15,7 @@
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-2-1-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-2-1-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-2-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-2-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-2-leg-line-revision.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-2-leg-line-revision.md) | research | TOOL-dRedeemedHarness-6 |
+| [2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md) | research | TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 
 <!-- /gen:spec-records -->
 
@@ -40,7 +41,7 @@ that misread the source read it right, and the driver, the library and the carri
 - **S6** — The Skill's size row rises to the new render's measure, on the terms its file states. Observed
   by AC4.
 - **S7** — The four reads of a commit in the change feed's block carry the replace-ref pin, in the
-  canonical copy and its five inline copies. The driver's one message that check 28 reads as a git call is
+  canonical copy and its six inline copies. The driver's one message that check 28 reads as a git call is
   reworded. Observed by AC5.
 - **S8** — `print_restart_prompt` joins check 39's allow-list, with its reason beside it. Observed by AC6.
 - **S9** — Check 52 grades the arms of the claim table alone, and all of them: a `case` nested in an arm
@@ -135,17 +136,19 @@ passes another word. The verb carrier's `--claims` entry says so.
 
 The four pinned lines are in `add_feed_event`, `derive_record_events`, `add_record_events` and
 `derive_feed_events` of `tools/lib/gov-feed.sh`, each a bare `git` that names a commit. Each gains
-`-c core.useReplaceRefs=false` directly after `git`. The block is byte-identical in five other files, and
-the resolver leg's parity table reds a copy that drifts, so all six move in one commit. The library's `GIT`
-wrapper cannot be used there, because the other carriers do not define it.
+`-c core.useReplaceRefs=false` directly after `git`. The block is byte-identical in six other files, the
+kickoff engine's `skills/session-kickoff/manifest-check.sh` among them, and the resolver leg's parity table
+reds a copy that drifts, so all seven move in one commit and hash alike. The library's `GIT` wrapper cannot
+be used there, because the other carriers do not define it.
 
 The message becomes `holds a change: git diff --cached exited <n>, so no commit was attempted`, and the
 driver suite's assertion of the old bracket moves with it.
 
 ### The Skill's size row
 
-The render measures 11480 bytes against a row of 11495 (PINNED 2026-12-24). The four lines add 138 bytes
-(PINNED, counted from the text below), so the render passes the row.
+The render measured 11490 bytes before the four lines and 11628 after them (PINNED 2026-12-25), against a
+row of 11495. The four lines add 138 bytes (PINNED, counted from the text below), so the render passes the
+row, and the row becomes 11628.
 
 ```
 unattended.sh --restart-prompt <slug>
@@ -189,8 +192,11 @@ join an existing declaration.
 - `tools/run-gates/post-merge.sh`
 - `tools/runtime/bindings.sh`
 - `tools/template-size-limits.txt`
+- `skills/session-kickoff/manifest-check.sh`
+- `memory/guides/SESSION-KICKOFF.md`
 
-No path here is in the kickoff manifest's `watch:` line, so no re-stamp is owed.
+The seventh carrier is on the kickoff manifest's `watch:` line, so the pass commit re-stamps `last-audit` in
+`memory/guides/SESSION-KICKOFF.md`, delta none.
 
 ### Alternatives rejected
 
@@ -212,7 +218,7 @@ No path here is in the kickoff manifest's `watch:` line, so no re-stamp is owed.
 - error / empty / loading states — a reworded table header and a claim table that is not found each keep
   their existing named refusal.
 - observability — check 52's report line prints the arms it graded, so the wider reading is visible.
-- risks — the feed's block has six carriers, one of them the lander. The change is one option per line and
+- risks — the feed's block has seven carriers, one of them the lander. The change is one option per line and
   the parity leg compares the copies. A session building mail fixes in the driver may touch near lines;
   they are reconciled at landing.
 - testing — the arms of §7 and the probes of §6. The gate shards, the cross-component suite and driver
@@ -224,8 +230,10 @@ No path here is in the kickoff manifest's `watch:` line, so no re-stamp is owed.
 ## 6. Acceptance criteria
 
 Below, the fixture is the scratch tree TOOL-dRedeemedHarness-1's AC6 builds from the cross-component
-suite's setup, holding this unit's files. The kit gate's script runs only over
-that copy, never over this repository, and no suite is started.
+suite's setup, holding this unit's files. The kit gate's script answers exit 77 to an agent with no opt-in
+typed by the owner, in the fixture too, so no pass can start it. In AC1, AC2, AC5, AC6, AC7 and AC8 each
+check's own lines are therefore cut from the changed script and run over the fixture's kit copy, with every
+staged break, and AC8's whole run is owed. No suite is started.
 
 - **AC1** — When `check-unattended.sh --only core` runs in the fixture, no line holds `names an item the
   driver does not carry`. When a row for `invented-item` is added to the item table of both protocol
@@ -250,7 +258,7 @@ that copy, never over this repository, and no suite is started.
 - **AC5** — When `check-unattended.sh --only 28` runs in the fixture it exits 0. When one pin is taken out
   of the copied `lib-unattended.sh`, it reds and names that line. When every pinned read of the copied
   library and of `check-playbook.sh` is routed through `GIT`, it prints that the raw arm graded nothing.
-  The block between the `gov_feed_sh` markers is identical by `cmp` in all six carriers.
+  The block between the `gov_feed_sh` markers is identical by `cmp` in all seven carriers.
   Red when: a carrier keeps the old line, or the library's reads still count after the last step.
 - **AC6** — When `check-unattended.sh --only 39` runs in the fixture it exits 0. When
   `print_restart_prompt` is taken off the copied allow-list, it names that function.
@@ -284,6 +292,9 @@ driver shards 1, 2 and 8.
 
 `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `unattended skill wiring` · `unattended skill size` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `install-prefix (shipped surface)` · `check-wiring self-test` · `routed-commits selftest` · `runtime bindings fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `recall floor` · `recall floor arms` · `scratch-guard self-test` · `tier2-review self-test` · `policy fixtures` · `record door fixtures` · `govkit selftest`
 
+The legs that guard `skills/session-kickoff/manifest-check.sh`, the feed block's seventh carrier, are owed at
+the close beside these.
+
 New arm: `tools/unattended/check-unattended.test.sh` · covers AC7 · a `scratch:same)` arm added after the nested `case` of the fixture's driver · shard 7's assertion floor, by two
 New arm: `tools/unattended/check-unattended.test.sh` · covers AC5 · the empty raw population, moved: it also routes the library's pinned reads through the wrapper · none
 New arm: `tools/unattended/check-unattended.test.sh` · covers AC9 · the verb population, moved to the header lines; red at the base on `--quiesce` and `--unlease` · shard 1's assertion floor, by the denied-flag assertions that go
@@ -302,6 +313,14 @@ none
 - rev-2 · 2026-12-24 · §7 names the leg `govkit selftest`, whose guard covers
   `tools/push-main.sh`, per
   `2026-12-24-prompt-TOOL-dRedeemedHarness-2-leg-line-revision`.
+- rev-3 · 2026-12-25 · §2 S7 · §4 The driver and the library, The Skill's size row, Files touched (estimate)
+  · §5 risks · §6 · §7 · folds
+  `2026-12-25-build-TOOL-dRedeemedHarness-2-deviation-7`,
+  `2026-12-25-build-TOOL-dRedeemedHarness-2-deviation-8`,
+  `2026-12-25-build-TOOL-dRedeemedHarness-2-deviation-9` and
+  `2026-12-25-build-TOOL-dRedeemedHarness-2-deviation-10`: the feed block has a seventh carrier, whose watch
+  line owes a re-stamp, the Skill's render is the size measured at the pass, and the kit gate's checks are
+  observed on their own lines. No status, criterion label or criterion number moves.
 
 ## 10. Reuse audit
 

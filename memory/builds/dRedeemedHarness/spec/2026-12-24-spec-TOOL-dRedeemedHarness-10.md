@@ -1,6 +1,6 @@
 # TOOL-dRedeemedHarness-10 — a close reads its sibling kits from the tree its driver sits in, and the gates-green fixtures answer what it asks
 
-**Status:** CLOSED · rev-1 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 9 · ratified 2026-12-24 · advances TOOL-aLevelledCopy-21 TOOL-aBriskPreflight-17 TOOL-aPairedSlots-20 TOOL-aPrimedIndex-15
+**Status:** CLOSED · rev-2 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 9 · ratified 2026-12-24 · advances TOOL-aLevelledCopy-21 TOOL-aBriskPreflight-17 TOOL-aPairedSlots-20 TOOL-aPrimedIndex-15
 
 <!-- gen:spec-records -->
 
@@ -10,6 +10,7 @@
 | [2026-12-25-build-TOOL-dRedeemedHarness-10-deviation-25.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-10-deviation-25.md) | deviation | — |
 | [2026-12-25-build-TOOL-dRedeemedHarness-10-widen-7.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-10-widen-7.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-11 |
+| [2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md) | research | TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-11 |
 
 <!-- /gen:spec-records -->
 
@@ -141,7 +142,11 @@ The held-ask block runs `. "$HERE/lib-unattended.sh"` and `load_slug_class` abov
 
 ### Files touched (estimate)
 
-`tools/unattended/unattended.sh` · `tools/unattended/unattended.test.sh`
+`tools/unattended/unattended.sh` · `tools/unattended/unattended.test.sh` · `memory/project/shell-role.txt` ·
+`memory/builds/dRedeemedHarness/build/2026-12-25-build-TOOL-dRedeemedHarness-10-widen-7.md`
+
+Each shell file is held at its recorded count of code lines, and S1 and S2 add to both. So the widen record
+raises the driver's row from 13677 to 13681 and the suite's from 19282 to 19294 (PINNED 2026-12-25).
 
 ### Alternatives rejected
 
@@ -223,6 +228,9 @@ New arm: tools/unattended/unattended.test.sh · covers AC6 AC7 · the `tLn` hand
 ## 9. Revision log
 
 - rev-1 · 2026-12-24 · initial draft.
+- rev-2 · 2026-12-25 · §4 Files touched (estimate) · folds
+  `2026-12-25-build-TOOL-dRedeemedHarness-10-deviation-25`: the shell-role rows of the driver and of its suite
+  are widened. No status, criterion label or criterion number moves.
 
 ## 10. Reuse audit
 
