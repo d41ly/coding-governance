@@ -50028,6 +50028,11 @@
       "file": "tools/loop/probe.py"
     },
     {
+      "id": "resolve_procmon_scope",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.sh"
+    },
+    {
       "id": "resolve_procs_path",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"

@@ -2703,6 +2703,22 @@ run_outstanding_reap() {
   return 0
 }
 
+# resolve_procmon_scope — PROCMON_OK and PROCMON_WHY for an installed monitor: does its declared scope admit
+# this runner, by the runner's winpid, read from `/proc` by a builtin. A host without that file has no winpid.
+resolve_procmon_scope() {
+  local win=""
+  { read -r win < "/proc/$$/winpid"; } 2>/dev/null
+  if [ -z "$win" ]; then
+    PROCMON_WHY="installed, but this runner has no resolvable winpid; tree kills fall back"
+  elif PROCMON_ROOT="$ROOT" "$PYBIN" -B "$PROCMON_SCOPE" --explain "$win" 2>/dev/null \
+       | grep -q "IN SCOPE"; then
+    PROCMON_OK=1
+    PROCMON_WHY="delegating tree kills to process-monitor"
+  else
+    PROCMON_WHY="installed, but its declared roots do not admit this runner; tree kills fall back"
+  fi
+}
+
 # ---- the run log (TOOL-dLoggedFlight-3) ------------------------------------------------------------
 # ONE LINE PER BAR, appended to `gates.log` under `runlog/` in the git COMMON dir, in the runlog kit's
 # grammar, from the one seam every exit below this point passes through: `cleanup`, the EXIT trap. The
@@ -3466,16 +3482,7 @@ fi
 # legs, each of which it could slow.
 run_own_residue
 if [ -f "$PROCMON_REAP" ] && [ -f "$PROCMON_SCOPE" ]; then
-  _pm_win=""; { read -r _pm_win < "/proc/$$/winpid"; } 2>/dev/null
-  if [ -z "$_pm_win" ]; then
-    PROCMON_WHY="installed, but this runner has no resolvable winpid; tree kills fall back"
-  elif PROCMON_ROOT="$ROOT" "$PYBIN" -B "$PROCMON_SCOPE" --explain "$_pm_win" 2>/dev/null \
-       | grep -q "IN SCOPE"; then
-    PROCMON_OK=1
-    PROCMON_WHY="delegating tree kills to process-monitor"
-  else
-    PROCMON_WHY="installed, but its declared roots do not admit this runner; tree kills fall back"
-  fi
+  resolve_procmon_scope
 fi
 echo "run-gates: process-monitor: $PROCMON_WHY"
 

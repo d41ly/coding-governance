@@ -28,6 +28,9 @@ is a scratch copy of the runner, never an edit of the tree.
 - AC8 — `read_ps_table` — the grep printed one line, inside that function. Over the base's runner it printed six.
 - AC9 — `left processes running` — the runner counts 0. The README counts `did not answer` 2 times, and the floor reads
   437.
+- AC10 — `same` — the lookup probe over the runner of `0747fceb97` and the changed one printed `in 1`, `out 0` and
+  `absent 0`, each with main's own text, and then `same` (PINNED, 2026-12-25). With the function's `PROCMON_OK=1` out,
+  and with the block's call out, it printed `differ` and no `same`. AC8's grep still prints one line there.
 
 What stays uncertain: in 21 runs of the block beside a loop that ran `ps` without a pause, most of them three at once,
 2 cases of 399 read red (PINNED, 2026-12-24), a `steady:residue` and a `steady:teardown`. In both the caller answered
