@@ -47,7 +47,7 @@ ids TOOL-aUntrackedPacket-1
 | [TOOL-aUntrackedPacket-1 — the chain packet is rendered where it is read, and a re-pin is judged by its output](spec/2026-12-23-spec-TOOL-aUntrackedPacket-1.md) | 1 | 2 | INPROGRESS | rev-3 | 2026-12-25 |
 <!-- /gen:build-units -->
 
-Records: 38 bound to this build, across 4 record folder(s).
+Records: 48 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -75,8 +75,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-aUntrackedPacket-1-fold-2.md`, `2026-12-24-prompt-TOOL-aUntrackedPacket-1-fix-brief-2.md` and 18 more under prompts/ |
-| reviews | `2026-12-24-review-TOOL-aUntrackedPacket-1-diff-review-round3.md` (CLEAN WITH FIXES), `2026-12-24-review-TOOL-aUntrackedPacket-1-diff-review-round2.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
+| briefs | `2026-12-25-prompt-TOOL-aUntrackedPacket-1-fold-3.md`, `2026-12-25-prompt-TOOL-aUntrackedPacket-1-fix-brief-5.md` and 26 more under prompts/ |
+| reviews | `2026-12-25-review-TOOL-aUntrackedPacket-1-diff-review-round5.md` (CLEAN WITH FIXES), `2026-12-25-review-TOOL-aUntrackedPacket-1-diff-review-round4.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-25-build-TOOL-aUntrackedPacket-1-deviation-8.md`, `2026-12-25-build-TOOL-aUntrackedPacket-1-deviation-7.md` and 6 more under build/ |
 | widen | `2026-12-25-build-TOOL-aUntrackedPacket-1-widen-4.md`, `2026-12-25-build-TOOL-aUntrackedPacket-1-widen-3.md` and 2 more under build/ |
 | research | `2026-12-23-build-TOOL-aUntrackedPacket-1-research-repin-check.md` |

@@ -41,9 +41,19 @@
 | [2026-12-24-prompt-TOOL-aUntrackedPacket-1-5-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aUntrackedPacket-1-5-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aUntrackedPacket-1-fix-brief-2.md](../prompts/2026-12-24-prompt-TOOL-aUntrackedPacket-1-fix-brief-2.md) | research | — |
 | [2026-12-24-prompt-TOOL-aUntrackedPacket-1-fold-2.md](../prompts/2026-12-24-prompt-TOOL-aUntrackedPacket-1-fold-2.md) | research | — |
+| [2026-12-25-prompt-TOOL-aUntrackedPacket-1-1-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aUntrackedPacket-1-1-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aUntrackedPacket-1-2-builder.md](../prompts/2026-12-25-prompt-TOOL-aUntrackedPacket-1-2-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-aUntrackedPacket-1-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aUntrackedPacket-1-3-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aUntrackedPacket-1-4-builder.md](../prompts/2026-12-25-prompt-TOOL-aUntrackedPacket-1-4-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-aUntrackedPacket-1-fix-brief-3.md](../prompts/2026-12-25-prompt-TOOL-aUntrackedPacket-1-fix-brief-3.md) | research | — |
+| [2026-12-25-prompt-TOOL-aUntrackedPacket-1-fix-brief-4.md](../prompts/2026-12-25-prompt-TOOL-aUntrackedPacket-1-fix-brief-4.md) | research | — |
+| [2026-12-25-prompt-TOOL-aUntrackedPacket-1-fix-brief-5.md](../prompts/2026-12-25-prompt-TOOL-aUntrackedPacket-1-fix-brief-5.md) | research | — |
+| [2026-12-25-prompt-TOOL-aUntrackedPacket-1-fold-3.md](../prompts/2026-12-25-prompt-TOOL-aUntrackedPacket-1-fold-3.md) | research | — |
 | [2026-12-23-review-TOOL-aUntrackedPacket-1-diff-review-round1.md](../reviews/2026-12-23-review-TOOL-aUntrackedPacket-1-diff-review-round1.md) | diff-review | — |
 | [2026-12-24-review-TOOL-aUntrackedPacket-1-diff-review-round2.md](../reviews/2026-12-24-review-TOOL-aUntrackedPacket-1-diff-review-round2.md) | diff-review | — |
 | [2026-12-24-review-TOOL-aUntrackedPacket-1-diff-review-round3.md](../reviews/2026-12-24-review-TOOL-aUntrackedPacket-1-diff-review-round3.md) | diff-review | — |
+| [2026-12-25-review-TOOL-aUntrackedPacket-1-diff-review-round4.md](../reviews/2026-12-25-review-TOOL-aUntrackedPacket-1-diff-review-round4.md) | diff-review | — |
+| [2026-12-25-review-TOOL-aUntrackedPacket-1-diff-review-round5.md](../reviews/2026-12-25-review-TOOL-aUntrackedPacket-1-diff-review-round5.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 

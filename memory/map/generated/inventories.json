@@ -400,6 +400,7 @@
       "command-guard-reads-one-spelling.md",
       "comment-claims-a-check-the-case-does-not-run.md",
       "commit-time-diff-blind-to-amend.md",
+      "compare-sides-read-a-moving-ref.md",
       "concurrency-is-not-a-budget.md",
       "concurrent-runs-are-announced-not-refused.md",
       "conf-value-interpolated-into-a-regex.md",
