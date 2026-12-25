@@ -198,25 +198,49 @@ reference; this page is the short version.
    marker. `check_roles.py`'s R16 refuses a work order whose marker carries no `item=`, and a return
    with no such line, one naming another work order or one whose `task-sha` differs. The paths
    `work-order-legacy.txt` lists, the records written before the rule armed, are not refused.
-5. **The prompt writer frames the task: render it with `--for`, spawn it, render the role with `--framed-by`.**
+5. **The prompt writer frames the task: render it with `--for`, spawn it, spawn the role with what it returns.**
    While the policy key `prompts.author` is `prompt-writer`, its default, a direct spawn of any role
-   takes these three calls. First `handoff.py render --role gov-prompt-writer --for <role> --build <slug>
-   --unit <id> --input question=<your details>`, adding the `--input` values the role reads, and spawn
-   the prompt writer with that task and the name it prints. `--for` hands it your details under
+   takes these three steps. First `handoff.py render --role gov-prompt-writer --for <role> --build <slug>
+   --unit <id> --input question=<your details> --part pointer`, adding the `--input` values the role reads and any
+   `--item`, `--allowance` or `--read` it needs, and
+   spawn the prompt writer with the two lines and the name it prints. `--for` hands it your details under
    `input:question` and the role's whole work order under `input:work-order`: its role text, every input
    it reads, its allowance and its return template. Only `--for` fills that input, and
-   `--input work-order=` is refused. The prompt writer writes nothing. It returns JSON: `framed` with `job` and
-   `nostop`, and `population` and `added` where it has them, or a refusal (see "When a role refuses
-   its item"). Then
-   `handoff.py render --role <role> ... --framed-by <the prompt writer's agent id>` reads that return
-   from the prompt writer's own transcript in your session, so you retype none of it, and you spawn the
-   role with that task. The agent must be typed `gov-prompt-writer`, its first message a prompt writer's
+   `--input work-order=` is refused. The order's last block, `### destination`,
+   records the arguments you gave. The prompt writer runs `handoff.py frame <its own prompt file>` with its
+   framing, `job`, `open` and `nostop`, and `population` and `added` where it has them, as one JSON object on
+   standard input. `open` lists what the role opens first, at most twelve lines of `- <path>` or
+   `- <path>#<symbol>`; a path git does not track or a symbol the file does not define is refused, and so is a
+   framing with no `open` when you gave a `spec`. That checks the framing, renders the role's prompt file from
+   the recorded arguments and prints the role's two lines and its name. The prompt writer returns `framed` with those lines as `spawn` and the name as
+   `description`, and you spawn the role with them. It may return a refusal instead (see "When a role refuses
+   its item").
+
+   Give the prompt writer what it needs to read: `--input spec=` and `--input prompt=` name the spec and the brief,
+   and your details name any previous return by its path. With a spec, and only for a role that writes
+   product paths, as `gov-builder` does, its order also carries `input:spec-drift`: the paths under the spec's
+   `### Files touched` that are gone since the spec's revision was committed, and the commits since that touched one.
+   The commits of the spec's own unit, and the paths they deleted, stand apart in it under `this unit's own commits`,
+   and are never a reason to refuse. Only the render fills it, so `--input spec-drift=` is refused. Where the spec no
+   longer matches the tree, the prompt writer returns a refusal with `actor` `producer` and renders nothing. Its
+   `remedy` names the spec and what no longer holds: spawn `gov-spec-writer` on that spec, then start this step again.
+   The framing of `gov-spec-writer` carries no drift block, so that spawn is not refused for the same drift.
+
+   Several tasks of one role at one item take one prompt-writer call while `prompts.batch` is `per-batch`, its default:
+   render the prompt writer once with `--item <tag>`, one `--unit <id>` per unit and no `--input spec=`. It returns
+   `tasks`, one framing per unit, and renders nothing; run the `--framed-by` line below once per unit with that one agent id.
+
+   Where the prompt writer cannot render, it returns the framing itself, `job` and `nostop` with no `spawn`. Then
+   `handoff.py render --role <role> ... --framed-by <the prompt writer's agent id> --part pointer` reads that
+   return from the prompt writer's own transcript in your session, so you retype none of it, and you spawn the
+   role with the two lines it prints. The agent must be typed `gov-prompt-writer`, its first message a prompt writer's
    work order of the same build, and its return must pass the return check with `outcome` `framed`,
-   `job` and `nostop`; anything else is refused, naming what failed. Where that return is `key: value`
+   `job` and `nostop`; anything else is refused, naming what failed. Where either return is `key: value`
    lines, each framing field runs on to the next line naming a field, so a stop list arrives with all
    its items, and a framing holding lines that belong to no field is refused with those lines named.
-   The role's task then ends with one block per field, `### framing:job`, `### framing:population`,
-   `### framing:added` and `### framing:no-stop`, each holding the field as the prompt writer wrote it, and the job block closes
+   The role's task then ends with one
+   block per field, `### framing:job`, `### framing:open`, `### framing:population`, `### framing:added` and
+   `### framing:no-stop`, each holding the field as the prompt writer wrote it, and the job block closes
    with `Framed by: <the prompt writer's prompt path> task-sha=<12hex>`. The blocks sit inside the bytes
    the task-sha covers. The prompt writer's own task is your details as you gave them, and is never
    framed. Under `requesting-worker-rendered` you render the role's task yourself, with no
@@ -237,7 +261,7 @@ reference; this page is the short version.
 
    After the opening line, the task's blocks always run in one order, the frame, whatever order the
    render met them in: the role and its job (`### item`, `### framing:job`), the material (each input
-   block, then `### inputs`), the boundaries (`### allowance`), the population
+   block, then `### inputs`, then `### framing:open`), the boundaries (`### allowance`), the population
    (`### framing:population`), the upstream rows (`### upstream:rows`), the row contract
    (`### row contract`, one row per member: id, evidence of search, a verdict from the role's
    `outcome` set or `undecided`, and a reason) and the return's schema (`### return-schema`), the added hunts (`### framing:added`), the no-stop
@@ -343,16 +367,23 @@ same key read as 1,024 bytes a `k`; see "How a task reaches an agent".
 - **Check a spec before it is committed:** a spec writer runs
   `unattended.sh --check-specs <slug> <unit>` before returning, and the spec commit refuses on it. <!-- usage: verb:unattended.sh:--check-specs 131e24bd -->
   It prints each refusal `--dispatch` would make from the spec files, in its words, so a defect is
-  fixed before the spec commit rather than after a builder was dispatched.
+  fixed before the spec commit rather than after a builder was dispatched. It also names each spec that
+  is forked, with a fork in its section 8 still open, and each whose status reads `DEFERRED`. Both may be
+  committed, so neither changes its exit, but `--dispatch` holds the first until its forks are resolved
+  and refuses the second until its spec is set back to `INPROGRESS`.
 - **Hand one task to one agent:**
 
   <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter, and placeholders -->
   ```bash
-  python tools/roles/handoff.py render --role gov-builder --build <slug> --unit <unit-id> --part task
+  python tools/roles/handoff.py render --role gov-builder --build <slug> --unit <unit-id> --part pointer
   ```
 
-  Pass that output, unchanged, as the prompt of an `Agent` call whose `subagent_type` is <!-- usage: script:tools/roles/handoff.py#render 6d672651 -->
-  `gov-builder`. An edited prompt is refused. Pass the name it prints on stderr after
+  It writes the prompt file and prints two lines: the marker line, and a line telling the agent to read
+  its task from that file. Pass those two lines, unchanged, as the prompt of an `Agent` call whose `subagent_type` is <!-- usage: script:tools/roles/handoff.py#render 6d672651 -->
+  `gov-builder`. An edited line, or a word beside the two, is refused. The agent reads the file after the
+  spawn, so leave it alone until the agent is done: an edit before that read reaches the agent unchecked, and
+  one after the spawn refuses the agent's shell writes. For an agent started in another worktree, which does
+  not hold the file, use `--part task`: it prints the whole task, still works, and is passed the same way. Pass the name it prints on stderr after
   `handoff: description — ` as the call's `description`; any other name is refused.
   That `Agent` call also carries `effort`: the role's value in the JSON
   `handoff.py role-efforts --model <id>` prints. A spawn at another level is refused, and the
@@ -406,10 +437,11 @@ same key read as 1,024 bytes a `k`; see "How a task reaches an agent".
 - **Change the gates a role may run:** a role's `gates` field lists the only gate legs its agent may
   run, and a `[gates]` row of the house file applies only to a role carrying no such field.
   `gov-spec-writer` and `gov-builder` carry theirs as fields, so a house row does not change them.
-  The spec writer's grants include the leg `writing practice (records and units)`, run whole by its
-  own argv, so its pinned-facts arm reds a figure with no PINNED, DERIVED or id mark that a fold
-  leaves in a spec. The leg reads tracked files only: it grades a fold of a committed spec, never
-  a spec the writer has just created and not yet committed.
+  The spec writer runs its four gates with one command, `check-spec-tokens.py --run-checks <spec>...`,
+  where the repository has that checker: memory hygiene's check 12, the spec tokens, the lexicon and
+  the pinned-facts arm of `writing practice (records and units)`, side by side, with one verdict line
+  each. That arm reds a figure with no PINNED, DERIVED or id mark, and it reads the specs it is
+  handed, so it grades a spec the writer has just created and not yet committed.
 - **Give a model its own levels:** add one `[effort.profiles.<name>]` table to the same file, with
   `match`, the words of the model id it answers, and `default`; `roles` and `stages.<workflow>`
   tables under it are optional. No code changes. The seeded `[effort.profiles.fable]` runs every
@@ -529,8 +561,9 @@ separate spec and diff reviewer roles, and both review stages spawn it. It write
 <!-- usage: agent:gov-reviewer -->
 
 The `gov-prompt-writer` role frames the task a role agent is handed. It is a cycle role: the
-driver calls it around an item, and no checklist item names it as its actor. It writes nothing: the
-prompt writer's route, `--for`, its spawn, then `--framed-by`, is step 5 of "How a task reaches an agent".
+driver calls it around an item, and no checklist item names it as its actor. The one file it writes is the
+next role's prompt, through `handoff.py frame`. Its route, `--for`, its spawn, then the role's spawn with the lines
+it returns, is step 5 of "How a task reaches an agent".
 <!-- usage: agent:gov-prompt-writer -->
 
 The `gov-planner` role drafts and judges a build's plan, and the `gov-architect` role inventories a
@@ -749,9 +782,9 @@ No role writes a prose prompt for another session. Work leaves your session in o
 
 **The receiving session renders the work order.** When its driver reads an `intake` message at an item
 boundary, it frames the message through the prompt writer:
-`handoff.py render --role gov-prompt-writer --build <slug> --for <role> --input question=<the message body>`,
+`handoff.py render --role gov-prompt-writer --build <slug> --for <role> --input question=<the message body> --part pointer`,
 `<role>` being the one its `for:` line names. It spawns
-the prompt writer with that task, then renders the role with `--framed-by <its agent id>`, as step 5 of
+the prompt writer with that task, then spawns the role with the lines it returns, as step 5 of
 "How a task reaches an agent" says. A role the receiving catalogue does not hold is refused by that
 render's `--for`, and nothing is spawned.
 
@@ -770,7 +803,15 @@ keeps it and names it.
   task carries no single `### framing:job` block, no single `Framed by:` line inside it, or a
   `Framed by:` line naming anything but a prompt writer's work order under the build's `prompts/`
   folder whose marker holds that task-sha. The refusal names the key, its value and the prompt
-  writer's three calls: render it with `--for`, spawn it, render the role with `--framed-by`.
+  writer's route: render it with `--for`, spawn it, spawn the role with the lines it returns, with
+  `--framed-by` for a prompt writer that could not render.
+- A framing by anyone else: `handoff.py frame` from any caller but a `gov-prompt-writer` agent, your own session
+  among them. The refusal shows the caller and the command. Render the prompt writer with `--for` and spawn it.
+  A prompt writer is held to its own work order: `frame` on any other file is refused, as is one on its own file
+  after you rendered that file again, and so is every `handoff.py render` it runs. That refusal adds the reason.
+- A changed pointer: an `Agent` call whose prompt holds no `## Task` section and is not exactly the two lines
+  `handoff.py render --part pointer` prints. The refusal shows the line 2 it wanted. Resend those lines, or
+  render again if the prompt file changed.
 - A misnamed spawn: an `Agent` call whose `description` is not the name `handoff.py render` printed.
 - A stale handoff: an `Agent` call whose handoff was rendered from role text other than the text its
   agent type was rendered from. The marker's `role-sha` must equal the `role-sha` the role index

@@ -10,13 +10,13 @@ What `--write` writes, per chain build:
       driver-changing build), and the authored `roster:units` pair. `gen_build_index.py --write` fills `ids:` and
       the generated regions afterwards.
   memory/builds/<slug>/BACKLOG.md  the one carry-forward ask and its SEV row, for every build but a whole-run one.
-  memory/builds/<slug>/prompts/<date>-prompt-PLAY-dClosedLoop-1-packet.md   through the packet instrument's
-      `render_packet`, imported by path, so the name claims the id the packet's Serves line lists.
 and once: the 22 bound rows of `memory/project/readme-contract.txt`, through the generator's `add_contract_row`; and
 dClosedLoop's own `BACKLOG.md` with one clean-reading ask, and its SEV row, per driver-changing build, written whole
 when the file is absent; when it is present, each row it lacks is added after the opening's last row of its kind, and
 a lacked row before a held one is refused, since the opening adds the ids it mints and never re-files one. It stages
 every file it writes, because the index generator reads `git ls-files` and a packet reads the open asks through it.
+It writes no packet and asks for none: no commit holds one, and each reader renders its own copy with
+`packet.py --check <slug>` (TOOL-aUntrackedPacket-1).
 
 Ids, fixed for Phase 0 (dispatch 239's brief, item 3), every one built from its parts here, so this file cites none:
   a chain build's roster ids are `<FAMILY>-<slug>-1` to `-<n>`, in clause order, then its extra units;
@@ -42,7 +42,7 @@ skill directory or a file, so a new file inside an entry stays covered and a new
 Usage (from the worktree root):
   python open.py --write [--date YYYY-MM-DD]   write and stage every file of the opening (the date defaults to today)
   python open.py --check     red on any byte of an opened file the derivation does not render (a README's authored
-                             half, a chain build's BACKLOG.md, a packet), a missing contract row or clean-reading ask
+                             half, a chain build's BACKLOG.md), a missing contract row or clean-reading ask
                              row, a roster that does not carry every clause of its row in exactly one row, and a
                              summary row that disagrees with the files it summarises
   python open.py --summary   P0.5's per-build summary, read from the files the opening wrote, or would write
@@ -54,16 +54,14 @@ Usage (from the worktree root):
 Exit 0 green, 1 on a finding or a refusal, 2 when there is nothing to check.
 
 What it does not check: the generated regions and `ids:` (`gen_build_index.py --check`), the slot contract and its
-budgets (`--check-format`), a packet's own arms (`packet.py --check`), whether a rule's or a slot's words say what the
+budgets (`--check-format`), any packet (`packet.py --check`), whether a rule's or a slot's words say what the
 plan means, the contract file's and dClosedLoop's `BACKLOG.md`'s other rows, which later builds write, and whether a
 clause's re-point has the kit key it names for its object, since the arm reads the two in one clause.
 """
 import argparse
-import contextlib
 import datetime
 import functools
 import importlib.util
-import io
 import re
 import sys
 from pathlib import Path
@@ -348,7 +346,7 @@ def add_owed_rows(text, chain, date):
 
 
 def derive_opening(date):
-    """{path: text} of every file the opening writes but the packets, and the 22 contract rows."""
+    """{path: text} of every file the opening writes, and the 22 contract rows."""
     chain = derive_chain()
     files = {}
     for b in chain:
@@ -389,15 +387,8 @@ def cmd_write(date):
         genindex.add_contract_row(".", conf, rel)
     registry = f"{conf['MEMORY_ROOT']}/{genindex.CONTRACT_REGISTRY}"
     add_paths(list(files) + [registry])
-    written = []
-    for b in chain:
-        path, text = packet.render_packet(b["slug"])
-        if read_file(path) != text:
-            packet.write_packet(path, text)
-        written.append(path)
-    add_paths(written)
-    print(f"open: wrote and staged {len(files)} files, {len(contract)} contract rows in {registry} and "
-          f"{len(written)} packets, opened {date}; run `gen_build_index.py --write` next")
+    print(f"open: wrote and staged {len(files)} files and {len(contract)} contract rows in {registry}, opened {date}; "
+          "run `gen_build_index.py --write` next")
     return 0
 
 
@@ -432,23 +423,8 @@ def read_opening_date(chain):
     return date
 
 
-def check_packet(slug):
-    """(exit, line) of `packet.py --check <slug>`, run in this process."""
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf):
-        try:
-            code = packet.cmd_check(slug)
-        except packet.Refusal as e:
-            print(f"packet: refused: {e}")
-            code = 1
-        except packet.Unmeasured as e:
-            print(f"packet: {e}")
-            code = 2
-    return code, buf.getvalue().strip()
-
-
-def derive_summary(b, readme, backlog, pkt, contract):
-    """One summary row read from texts: the README, BACKLOG.md, the packet (size, check exit) and the contract row."""
+def derive_summary(b, readme, backlog, contract):
+    """One summary row read from texts: the README, BACKLOG.md and the contract row."""
     fm = read_front(readme or "")
     h1 = re.search(r"^# (\S+) — the (.+) build of the " + OWN + r" chain$", readme or "", re.M)
     units = packet.read_roster(readme or "", b["slug"])
@@ -459,18 +435,18 @@ def derive_summary(b, readme, backlog, pkt, contract):
     return {"stage": h1.group(2) if h1 else "no H1", "parents": fm.get("parents", "absent"), "units": str(len(units)),
             "family": f"{fm.get('roster', 'absent')} · {fm.get('streams', 'absent')}",
             "ask": ", ".join(asks) if asks else "none: whole run" if backlog is None else "none",
-            "packet": pkt, "may": f"may: {fm['may']}" if "may" in fm else "absent",
+            "may": f"may: {fm['may']}" if "may" in fm else "absent",
             "spec-audit": fm.get("spec-audit", "absent"),
             "rule 8": f"yes · {rule8.group(1)}" if rule8 else "no", "contract": contract}
 
 
 def read_contract(path):
-    bound, exempt, _pin = genindex.read_contract_rows(".", read_conf())
+    bound, exempt = genindex.read_contract_rows(".", read_conf())
     return "present, bound" if path in bound else "present, exempt" if path in exempt else "absent"
 
 
 COLUMNS = (("stage", "Stage"), ("parents", "`parents:`"), ("units", "Units"), ("family", "Family · `streams:`"),
-           ("ask", "Carry-forward ask"), ("packet", "Packet"), ("may", "`may:` line"), ("spec-audit", "`spec-audit:`"),
+           ("ask", "Carry-forward ask"), ("may", "`may:` line"), ("spec-audit", "`spec-audit:`"),
            ("rule 8", "Rule 8 · clean-reading ask"), ("contract", "Contract row"))
 
 
@@ -490,15 +466,9 @@ def cmd_summary():
     rows = []
     for b in chain:
         rp, bp = f"memory/builds/{b['slug']}/README.md", f"memory/builds/{b['slug']}/BACKLOG.md"
-        found = packet.scan_packets(b["slug"])
-        if len(found) == 1:
-            code, _line = check_packet(b["slug"])
-            pkt = f"{found[0].stat().st_size} B · `packet.py --check` exit {code}"
-        else:
-            pkt = f"{len(found)} packets" if found else "not written"
         on_disk = read_file(rp) is not None
         rows.append((b["slug"], derive_summary(b, read_file(rp) if on_disk else files[rp],
-                                               read_file(bp) if on_disk else files.get(bp), pkt,
+                                               read_file(bp) if on_disk else files.get(bp),
                                                read_contract(rp))))
     print(f"open: summary of the {len(chain)} chain builds, read from {source}, opened {date}")
     print("\n".join(render_summary(rows)))
@@ -552,25 +522,10 @@ def check_opening():
     for b, rp in zip(chain, contract):
         readme = read_file(rp)
         if readme is None:
-            continue                     # the byte compare above already names it; no roster, so no packet renders
+            continue                     # the byte compare above already names it
         findings += check_roster(b, readme)
-        found = packet.scan_packets(b["slug"])
-        path, text = packet.render_packet(b["slug"])
-        compared += 1
-        if len(found) != 1 or found[0].as_posix() != path:
-            findings.append(f"byte compare: {b['slug']} holds {len(found)} packets, and the opening writes {path}")
-            pkt = f"{len(found)} packets"
-        else:
-            if read_file(path) != text:
-                findings.append(f"byte compare: {path} differs from its render")
-            code, line = check_packet(b["slug"])
-            if code:
-                said = line.splitlines() or ["no output"]
-                findings += [f"packet arm: {b['slug']}: {x.strip()}" for x in said[1:] or said]
-            pkt = f"{found[0].stat().st_size} B · `packet.py --check` exit {code}"
-        want = f"{len(text.encode('utf-8'))} B · `packet.py --check` exit 0"
-        got = derive_summary(b, readme, read_file(f"memory/builds/{b['slug']}/BACKLOG.md"), pkt, read_contract(rp))
-        exp = derive_summary(b, files[rp], files.get(f"memory/builds/{b['slug']}/BACKLOG.md"), want, "present, bound")
+        got = derive_summary(b, readme, read_file(f"memory/builds/{b['slug']}/BACKLOG.md"), read_contract(rp))
+        exp = derive_summary(b, files[rp], files.get(f"memory/builds/{b['slug']}/BACKLOG.md"), "present, bound")
         for k, h in COLUMNS:
             if got[k] != exp[k]:
                 mismatch += 1

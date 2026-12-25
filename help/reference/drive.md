@@ -3,14 +3,14 @@
 # Drive
 
 ## `drive.start.main`
-<!-- usage: drive:drive.start.main 264862f2 -->
+<!-- usage: drive:drive.start.main e30d9df2 -->
 a new task from the owner; a resumed or compacted session, which re-reads its card before it acts; another harness without gov's hooks, which writes no card, so the kickoff runs by hand; a build is requested: it runs unattended by default, its committed README at BASE being the mandate; only when the owner asks to attend a build; an `intake` message read at an item boundary, framed for the role its `for:` line names
 
 ```text
 /session-kickoff
 /unattended <slug>
 /build
-python <prefix>/roles/handoff.py render --role gov-prompt-writer --build <slug> --for <role> --input question=<the message body>
+python <prefix>/roles/handoff.py render --role gov-prompt-writer --build <slug> --for <role> --input question=<the message body> --part pointer
 ```
 
 ## `drive.bookkeeping.main`
@@ -78,11 +78,11 @@ Workflow <prefix>/workflows/tier2-review.js
 ```
 
 ## `drive.build.gov-builder`
-<!-- usage: drive:drive.build.gov-builder ed424782 -->
+<!-- usage: drive:drive.build.gov-builder 34b53236 -->
 a unit whose spec is READY
 
 ```text
-python <prefix>/roles/handoff.py render --role gov-builder --build <slug> --unit <id>
+python <prefix>/roles/handoff.py render --role gov-builder --build <slug> --unit <id> --part pointer
 ```
 
 ## `drive.closing-review.main`

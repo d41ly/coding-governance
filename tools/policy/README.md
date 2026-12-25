@@ -1,4 +1,4 @@
-<!-- gov:kit policy@1.26 -->
+<!-- gov:kit policy@1.28 -->
 # policy — one file for a repository's policy, and the catalogue that is its schema
 
 A repository's policy lives in ONE file, `.governance/policy.toml`, TOML 1.0, read through `tomllib`
@@ -124,7 +124,10 @@ owner-silence rule that declines a raise is a later build's reader.
   rule 7 of the hooks kit grades the same file (TOOL-dGroundRules-21 S34). `--check`, the default,
   exits 1 printing one line per variable that is absent or differs; `--write` writes only when one
   does, the two `env` keys alone, every other key kept in order, through a temporary file beside it
-  and `os.replace`, so no reader meets half a file (S40). `kit.toml`'s stage-1 `[[generated]]` row
+  and `os.replace`, so no reader meets half a file (S40). Both treat a third key the same way:
+  `attribution.commit`, the line the harness ends an agent's commit message with, against the commit
+  trailer the root `AGENTS.md` names. Where that file names none, or the memory-tree kit whose reader
+  finds it is absent, the key is left alone and one line says why (TOOL-aLighterUnit-4). `kit.toml`'s stage-2 `[[generated]]` row
   runs both at every landing and before a bar, naming `.claude/settings.json` in its argv: the
   variable steers only a call naming no file, so an exported `GOV_SETTINGS_JSON` never moves the
   landing's render off the tracked file, while an operator's own `settings --write` with it exported
@@ -435,11 +438,17 @@ update unless `GOVKIT_RERENDER=0` is exported; with it exported the mirror stays
 
 **Read from the landed blob only.** `policy-mirror.js`'s `readPolicy(key, { repo })` finds the
 landed revision L through `policy-shim.sh landed`, reads the mirror's blob at L and the two blob ids
-there, and takes a key from the mirror only while both ids match, each `{rev}` in its reason filled
+there, the catalogue's by the kit's place, which is the kit's path in the reader's own checkout where
+that checkout and `repo` share one git common dir, as two worktrees of one repository do, and its path
+relative to `repo`'s top otherwise (TOOL-aKindredCheckout-1). It takes a key from the mirror only while both ids match, each `{rev}` in its reason filled
 with `<L8>, the landed revision`. A stale or absent mirror, or a key
 it does not hold, is read through the reader by `policy-shim.sh get <key>`; a mirror failure first
 reads `policy-file.on-invalid`, and any value but `last-valid` refuses naming the mirror. A fallback's
-reason opens `mirror absent at <L8>` or `mirror stale at <L8>`. The working-tree mirror is never
+reason opens `mirror absent at <L8>` or `mirror stale at <L8>`. The checkout, L and
+the mirror with its blob ids are each read once per process for the same arguments, L for each
+repository top (TOOL-aSharedAnswer-1, TOOL-aBusyIdler-2). A refusal or a failed read is not kept, so
+the next read asks again, and a landing during the process is seen by the next process. The answer of
+`policy-shim.sh get` is never kept. The working-tree mirror is never
 opened. The shim carries the remote ladder and the python resolver inline, byte-identical to their
 canonicals, and runs under the bash `readPolicy` finds once per process by running each candidate,
 `GOV_BASH`, each bash PATH names in PATH order, then Git for Windows' two and the bare name, the first
@@ -605,7 +614,7 @@ change. The push-time bar does not re-judge authorship. The block is gov's own; 
 | `arm_mirror_landed` | `node policy-mirror.js get <key>` against the reader's `resolve`, for each key the policy file at the landed revision sets | a value the two answer differently, or one refusing where the other answers |
 | `arm_mirror_readers` | the tracked `*.js`, `*.mjs`, `*.cjs`, `*.py`, `*.sh` and `.githooks/*` outside this kit, the memory root, `help/` and the self-tests | a file READING `policy.json`: a line, not a comment or a Python docstring, spelling `readFileSync`, `open(`, `cat` or `git show` followed on the line by the name, `arm_single_reader`'s row for the mirror (TOOL-dGroundRules-21 S18, S20) |
 | `arm_legacy_homes` | the kit confs, the gate file and the house file, the `legacy-homes` ledger row at `memory/project/legacy-homes.txt` its govkit registration names, the list at the compare base | each `lists --check` report on the legacy homes, graded by the ledger factory; a refused read or registration. Where `check_legacy_graded` answers false, the census not `source`, no registration or no file at its home, it is not graded and says so |
-| `arm_reader_coverage` | the catalogue's `owner` fields, each owner's build folder at the landed revision and, for an owner whose specs are not all terminal, its run records, their bases and the landing merges, read with the memory-tree kit's `tree_lib`, `gen_build_index`, `backlog` and `row_grammar` (`derive_landed_builds`), the tracked `*.py`, `*.js`, `*.mjs`, `*.cjs`, `*.sh` and `.githooks/*` outside the memory root, `help/`, tests and this checker (`derive_scanned_files`), and `unscanned-readers.txt` with `git ls-files` over its paths, and, for an owner with an unread, undeclared key, the status headers and `**Carries:** node:policy-key.<key>` lines of its tracked specs in the working tree, read with the memory-tree kit's `design_lib` (`read_key_carriers`) | each key whose owner build has landed that no call reads, no row of the list declares, and that no tracked spec of its owner carries or that has a carrier whose status is not `DEFERRED`, a key whose every carrier is `DEFERRED` printing a disposition line holding `every spec carrying it is DEFERRED`, not a finding (TOOL-aDeferredReader-1); a declared row the tree no longer supports, and a list line that is not a row, names no catalogue key or repeats one (TOOL-dLandedOwners-3); a refused landed revision, or a memory-tree kit that does not resolve, naming where the resolver looked (TOOL-dGroundRules-21 S26); a git read of reader coverage that fails, a Refusal naming the read (TOOL-dLandedOwners-4) |
+| `arm_reader_coverage` | the catalogue's `owner` fields, each owner's build folder at the landed revision and, for an owner whose specs are not all terminal, its run records, their bases and the landing merges, read with the memory-tree kit's `tree_lib`, `gen_build_index`, `backlog` and `row_grammar` (`derive_landed_builds`), the tracked `*.py`, `*.js`, `*.mjs`, `*.cjs`, `*.sh` and `.githooks/*` outside the memory root, `help/`, tests and this checker (`derive_scanned_files`), and `unscanned-readers.txt` with `git ls-files` over its paths, and, for an owner with an unread, undeclared key, the status headers and `**Carries:** node:policy-key.<key>` lines of its tracked specs in the working tree, read with the memory-tree kit's `design_lib` (`read_key_carriers`) | each key whose owner build has landed, or that the branch adds over the compare base for an owner with a spec here (`read_added_keys`, TOOL-aPunctualDriver-4), that no call reads, no row of the list declares, and that no tracked spec of its owner carries or that has a carrier whose status is not `DEFERRED`, a key whose every carrier is `DEFERRED` printing a disposition line holding `every spec carrying it is DEFERRED`, not a finding (TOOL-aDeferredReader-1), and an added key a live unit carries printing `has no reader yet`, not a finding; a declared row the tree no longer supports, and a list line that is not a row, names no catalogue key or repeats one (TOOL-dLandedOwners-3); a refused landed revision, or a memory-tree kit that does not resolve, naming where the resolver looked (TOOL-dGroundRules-21 S26); a git read of reader coverage that fails, a Refusal naming the read (TOOL-dLandedOwners-4) |
 | `arm_reader_join` | the catalogue's `owner` fields, the design view `load_design` reads from the repository's `DESIGN_*` keys, the `unnamed-keys` population at `memory/project/unnamed-keys.txt`, the list at the compare base | each `lists --check` finding on the population; a memory-tree kit that does not resolve, or a design refusal other than every `DESIGN_*` key blank. With every key blank, or where `check_legacy_graded` does not hold for the population, it is not graded and says so (KICK-dKeptSession-19, KICK-dKeptSession-69) |
 | `arm_limits_readers` | the same tracked code files outside this kit, the memory root, `help/` and the self-tests | a file READING the template-size limits file by the same read shape, or naming `LIMITS_NAME`, `arm_single_reader`'s row for that file: `budgets.py` is its one reader (TOOL-dGroundRules-21 S20, S29) |
 | `arm_cap_census` | `caps.toml`, each row's enforcer, the requests the same tracked code makes, the limits file in the tree | a row whose enforcer is absent where it is graded (its `enforcer` path on the source tree, which holds the deployer's registry, its `installed` path in an adopter whose receipt names its `kit`, and nowhere in a tree holding neither, which announces it), asks the policy kit nothing, or never names it (a `limits:` row names it by subject), an outside row its enforcer requests a mode for, a row with no `budgets-cap-` case or a case with no row, a request naming no row, a limits row no census row names |
@@ -736,6 +745,26 @@ out of `DEFERRED` reds until it adds the reader. Carriers in another build are n
 (`carrier-other-build`), and an owner with no unread key is never read. Each name in parentheses is the
 `reader-coverage-deferred` sub-case that reds when its rule is dropped (TOOL-aDeferredReader-2 S5).
 
+A key the branch ADDS is graded before its owner lands (TOOL-aPunctualDriver-4), so the pass that adds it
+hears what the bar would say after the merge. `read_added_keys` takes the catalogue's rows whose key the
+catalogue at `resolve_compare_base` lacks (`added-on-main`), and whose owner has a tracked spec here
+(`added-foreign-owner`). An adopter's kit update adds keys whose owners are gov's builds, so it grades
+none of them. A key whose owner is misspelled is not graded either. Every run prints
+`reader coverage: <n> key(s) added since <base8>` after the summary line, or
+`reader coverage: no added key was graded: <why>` where no base answers, or the catalogue is absent there or
+does not parse (`added-no-remote`, `added-no-catalogue`, `added-not-toml`, `added-not-utf8`). An added key
+that is read, declared or deferred is answered as a landed one is
+(`added-read`, `added-deferred`). One that a live unit will read is announced and is no finding
+(`added-live-reader`): `derive_live_readers` keeps a carrier that is `OPEN`, `SPECCED`, `INPROGRESS` or
+`BLOCKED`, and whose Files touched declares a path (`added-no-path`) and neither the catalogue nor a
+directory above it. A pass that adds a key declares the catalogue, so its own spec never answers for its
+key (`added-by-own-spec`, `added-under-own-directory`, `added-under-own-glob`). The line is
+`reader coverage: <key> (owner <owner>, added since <base8>) has no reader yet, and a live unit carries it: <paths>`.
+Anything else is a finding (`added-unread`, `added-closed-beside-deferred`), which names the three ways out:
+`reader coverage: <key> (owner <owner>, added since <base8>) has no reader: ship its reader in this unit, or leave the row out and file an ask, or let a DEFERRED unit alone carry the key`.
+A landed key keeps its own text, whether or not the branch added it. Each name in parentheses is a
+`reader-coverage-added` sub-case.
+
 `arm_on_invalid` is how an invalid file with no fallback reaches the push and landing gates: the
 `policy check` leg carries no guard, so the pre-push bar and every landing run it on a push that
 changes only the policy file.
@@ -791,7 +820,17 @@ the working-tree mirror to 8, where a four-line fixture hook asked for 3 must re
 print `2`; `mirror-stale-last-valid` lands 3 with the mirror rendered at 2, read as `3` from `file`
 with a reason opening `mirror stale at`; `mirror-stale-refuse` lands the same under `refuse`, which
 must refuse naming `.governance/policy.json:0` and red `arm_mirror_landed`; `mirror-absent-refuse`
-lands no mirror, refused under `refuse` and read as the reader reads it under `last-valid`. Every
+lands no mirror, refused under `refuse` and read as the reader reads it under `last-valid`;
+`mirror-linked-worktree` reads one fresh mirror from the primary checkout over a linked worktree and
+from the worktree over the primary, both fresh, then from a separate clone, `mirror stale at`, from
+the primary over a link outside the repository to its kit directory, fresh, and from the primary once
+the preset store alone has landed a change, `mirror stale at` (TOOL-aKindredCheckout-1);
+`mirror-landed-once` reads three keys and calls `readLandedRevision` in one process over a stale L, then
+calls it over a linked worktree of the same repository, then reads a clone holding an earlier L whose
+first lookup is refused: the shim's `landed` must start once for the first, once for the worktree's own
+top and again after the refusal, each answer naming its own L (TOOL-aSharedAnswer-1). The first read of
+the blob ids fails, so each `git cat-file` form must start twice over the repository, and `git rev-parse`
+once for it and once for the kit's own directory (TOOL-aBusyIdler-2). Every
 other outcome case must leave `arm_mirror_landed` green. `mirror-landed-parity` runs the shim's
 `landed` beside `derive_landed_revision` in six states, with two remotes and `GOV_REMOTE`, two
 without, one, none, none on `master`, and one on `master` with no remote HEAD: the same sha, or both
@@ -873,6 +912,9 @@ case is what reds a list deleted or unregistered on gov's tree. The second reads
 `ships = false` disagrees either way with the registry's `[[exempt]]` paths, an exempt directory
 covering every enforcer under it, and a registry that exempts no census enforcer.
 
+`settings-after-charter` (TOOL-aLighterUnit-4) reads this kit's descriptor and the playbook kit's, and reds a
+settings row whose stage is not later than that of the row writing `AGENTS.md`.
+
 `census-adopter-receipt` (TOOL-dGroundRules-22) is an outcome case over one scratch repository: a
 planted receipt whose `kits` names `policy`, `memory-tree` and `kickoff-manifest` and whose `prefix`
 is not gov's tool root, each of those kits' census enforcers at its `installed` path, and no
@@ -951,6 +993,13 @@ the landing merge itself while the only merge touching `RUN.md` carries B, grade
 reds it; `disposed-ask-landed` (an ask and the `WONTDO` row disposing of it at B, unit 2 unspecced,
 both units `DEFERRED` on `run`) and `roster-specced-landed` (an open ask at B with every roster unit
 specced) each grade 1 key and red it.
+
+`reader-coverage-added` (TOOL-aPunctualDriver-4) is one outcome case over one repository per sub-case of
+`RC_ADDED`: `reader-coverage`'s repository, its owner build not landed, then a branch whose commit adds
+`fixture.planted` to the catalogue with the sub-case's carriers. It judges the count graded, the count the
+added line prints, the finding with its three ways out, and the announcement or the disposition. Each
+sub-case of `RC_UNCOMPARED` adds the key over a main no catalogue is read from, and is judged by 0 keys
+graded, no finding and the one line that gives its reason. A kit in no repository has no sub-case.
 
 The minors batch's cases (TOOL-dGroundRules-21), each an outcome case: `adopter-suite` runs
 `adopt-policy.test.sh`, a pass only at exit 0 with its closing count naming an arm passed and none
@@ -1065,7 +1114,7 @@ and the case reds a row whose opening word differs from it (TOOL-dGroundRules-25
 | `arm_mirror_landed` | the installed helper against the reader, for each key the target's policy file sets at its landed revision | announce: a landed revision that does not resolve, as before a first landing or on a target whose first branch is not `main`, or one whose policy file sets no key, is a legal state, so it prints `not graded` (TOOL-dGroundRules-25 S26) |
 | `arm_mirror_readers` | the target's tracked code outside the installed kit, its memory root, `help/` and the self-tests, for a read of the mirror | announce: a target with no tracked code is a population of 0, a legal state, so it prints `not graded` (TOOL-dGroundRules-21 S5) |
 | `arm_legacy_homes` | nothing: `legacy-homes.txt` is gov's own list, a ledger row under gov's memory tree that gov's govkit registry registers and no descriptor ships (TOOL-dWitnessedBar-20) | finding: a list that derives no row is a zero population; with no list at its home, no registration, or wherever the tree holds an adopter's install receipt, any but gov's source-mode one (TOOL-dSafePassage-103), a receipt `derive_census_tree` answers `invalid` included (TOOL-dGroundRules-32 S11), it is announced: `policy-check: arm_legacy_homes · not graded · the list is gov's own and is withheld from installs; …`, and `lists --write` never creates it. `govkit plan` shows no row for the list, and the list is not the adopter's to author (TOOL-dGroundRules-25 S11) |
-| `arm_reader_coverage` | each installed catalogue key whose owner build has landed in the target, against the target's tracked code | announce: before any owner build lands it grades 0 keys and prints `not graded` (TOOL-dGroundRules-21 S5), and a landed revision that does not resolve is announced too (TOOL-dGroundRules-25 S26); a memory-tree kit that does not resolve is a finding naming why |
+| `arm_reader_coverage` | each installed catalogue key whose owner build has landed in the target, or that the target's branch adds for a build with a spec there, against the target's tracked code | announce: before any owner build lands it grades 0 keys and prints `not graded` (TOOL-dGroundRules-21 S5), and a landed revision that does not resolve is announced too (TOOL-dGroundRules-25 S26); a memory-tree kit that does not resolve is a finding naming why |
 | `arm_reader_join` | nothing: the `unnamed-keys` population, the catalogue keys no clause on their owner build's row of the design view names (KICK-dKeptSession-19), is gov's own ledger, which no kit ships, and an adopter's conf leaves every `DESIGN_*` key blank | announce: with every `DESIGN_*` key blank, or in any tree but gov's source tree, it prints `policy-check: arm_reader_join · not graded · <why>`. In gov's tree it grades the population as `policy.py lists --check` does and prints `<n> of <m> catalogue key(s) named on their owner's row · population unnamed-keys · <note>` |
 | `arm_limits_readers` | the target's tracked code outside the installed kit, its memory root, `help/` and the self-tests, for a second reader of the template-size limits file | announce: a target with no tracked code is a population of 0, a legal state, so it prints `not graded` (TOOL-dGroundRules-25 S26) |
 | `arm_cap_census` | the installed cap census against the target, by one of four answers (TOOL-dGroundRules-29, TOOL-dGroundRules-32 S11): the target's `.governance/install.json` makes it an adopter, and each shipped row whose `kit` its `kits` names is graded at its `installed` path, `{prefix}` read as its `prefix`; a source-mode receipt, gov's own, its top-level `mode` being `source`, reads as no receipt does, and with no registry beside it is the one finding, naming the receipt (TOOL-dSafePassage-103); with no receipt, exactly one `<tool-root>/govkit/registry.toml` with the tool root 0 to 2 deep makes it gov's source tree, each row graded at its `enforcer`, `{prefix}` read as that tool root, since no install carries the deployer's registry; neither receipt nor registry makes it unadopted, every row announced and none graded; a receipt whose `kits` is not a list of strings, or whose `prefix` opens with `/` or `\`, names a drive or holds a `..` segment, makes it `invalid`, no row graded; the requests its tracked code makes, and the limits file's rows | finding: a census that reads no row is a zero population; two or more `<tool-root>/govkit/registry.toml` with no receipt is a finding naming each, never a guessed root; the rows are graded by what ships (TOOL-dGroundRules-17, TOOL-dGroundRules-22): a `ships = false` row is announced, `cap census: <name> · enforcer not shipped`; a row whose `kit` the receipt's `kits` lacks, or any shipped row of an unadopted tree, is announced, `cap census: <name> · kit <kit> not installed`; an installed kit's enforcer absent at `installed` is a finding naming that path; a receipt that does not parse is a finding naming it; under `invalid` the one finding is `.governance/install.json: its <field> is not of the shape the deployer writes` |

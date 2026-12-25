@@ -362,7 +362,7 @@ flags = ["--hold", "--regen", "--regen-check", "--regen-list", "--precommit", "-
 id = "script:{prefix}/run-gates/pass-legs.sh"
 shape = "verb"
 entry = "{prefix}/run-gates/pass-legs.sh"
-flags = ["--base="]
+flags = ["--base=", "--at="]
 
 [[usage]]
 id = "script:{prefix}/run-gates/pass_legs.py"
@@ -1099,6 +1099,13 @@ verb = "status"
 flags = ["--check-conf", "--root="]
 
 [[usage]]
+id = "script:{prefix}/process-monitor/tether.py#residue"
+shape = "verb"
+entry = "{prefix}/process-monitor/tether.py"
+verb = "residue"
+flags = ["--cause=", "--root="]
+
+[[usage]]
 id = "script:{prefix}/process-monitor/wait.py"
 shape = "verb"
 entry = "{prefix}/process-monitor/wait.py"
@@ -1149,3 +1156,17 @@ id = "script:{prefix}/check-wiring.sh"
 shape = "verb"
 entry = "{prefix}/check-wiring.sh"
 flags = ["--check", "--fix", "--session", "--resolve-fragment="]
+
+[[usage]]
+id = "script:{prefix}/playbook/positional.py#check"
+shape = "verb"
+entry = "{prefix}/playbook/positional.py"
+verb = "check"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/playbook/writing_practice.py#check"
+shape = "verb"
+entry = "{prefix}/playbook/writing_practice.py"
+verb = "check"
+flags = ["--explain", "--seed", "--shrink", "--list"]

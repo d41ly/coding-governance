@@ -180,8 +180,8 @@ MAP_CLI=""
 # not resolve. BLANK means no such checker is carried, and the verb ANNOUNCES the skip on stdout
 # rather than passing silently. The checker this repo declares is gov-internal, at its tool root,
 # and no kit ships it: fill the key only where the project carries its own spec-token checker. Declared here because the bar's own run of the
-# checker grades LIVE specs and an unattended build closes every unit spec in its build commit,
-# so the dispatch is the one point that sees a spec while it can still be changed.
+# checker grades LIVE specs and an unattended build closes every unit spec in the records commit after
+# its pass, so the dispatch is the one point that sees a spec while it can still be changed.
 SPEC_TOKENS_CLI=""
 
 # OPTIONAL. The repo-relative GATE POLICY FILE `gates-green` reads the age bound
@@ -362,8 +362,8 @@ HOLD_FLOOR="7"
 # outside their declarations more times than this budget admits. Undeclared or malformed is a
 # refusal, not a defaulted value, for the reason the floor above gives.
 #
-# 0 is the value a repo adopting this kit wants, and it means what it says: a pass that writes
-# outside its declaration while a sibling ran beside it reds its own build's close. Other builds'
+# 0 is the value a repo adopting this kit wants, and it means what it says: a pass that writes a path
+# another open pass holds, outside its own declaration, reds its own build's close. Other builds'
 # records never count against it: their counts are printed, their total on a `check 23 fleet` line
 # that never fails a run, and the drift report's `fleet_over_budget` signal lists the builds over
 # budget. When the remote's tip resolves and the run has commits it lacks, a pass already on that

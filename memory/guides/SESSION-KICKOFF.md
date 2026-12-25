@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-24T23:47:14+02:00 @ b86aafbb77c33b8535ef5b7a9abd07d61e3fa1b4
+last-audit: 2026-12-25T02:17:11+02:00 @ 5b43d7bfffe5486d7f20c42d72bfe2a7a9ca88b4
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: d3c093d9c659d5882d9187cd049ccdb1e4a150d4
+last-body-change: 5b43d7bfffe5486d7f20c42d72bfe2a7a9ca88b4
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -70,7 +70,7 @@ GATE_FULL=1 bash tools/run-gates/run-gates.sh   # ignore every leg GUARD and the
 GATE_SELFTESTS=1 bash tools/run-gates/run-gates.sh   # also run EVERY self-test — `subject = kit` OR `chunk = selftests`, both held by default (owner ruling 2026-08-26). GATE_FULL does NOT unlock them. Only on the owner's typed opt-in, `slow suites:` in chat (help/slow-suites.md); the §B correction dated 2026-11-17 says so. A leg the selection record GATE_SELECTION names (`verdict_flow.py select`, by `quarantine` or `level`) stays held under it; `verdict.held` says when held legs run. TOOL-dWitnessedBar-5
 # Per profile row: a whole-RUN wall (GATE_WALL; a breach kills the legs, TOOL-aQuenchedHarness-1), and mempause holding dispatch while used memory is above it (TOOL-aGraftedHelix-7)
 GATE_ATTRIBUTE=<rev> bash tools/run-gates/run-gates.sh   # grade each RED leg against <rev>, from a clean bar's cached verdict for that sha (TOOL-dEarlyRed-5) or a re-run there, and print whose red it is: OWN, INHERITED, ENVIRONMENT (green in a clean checkout of HEAD, TOOL-cFencedWalk-1), MIXED, CONTENDED or DEAD PROBE. The exit never moves; each red carries `blocks` under GATE_VERDICT_BLOCKS (verdict.blocks at R), and a red bar lands only when every red passes. TOOL-dDerivedDocket-23, TOOL-dWitnessedBar-3
-bash tools/run-gates/pass-legs.sh --base <rev>   # the declared FAST legs over one pass's diff, at the main loop after a unit pass's commit; `pass.fast-legs` off runs nothing; a role agent's hook refuses it. Its record is `gate-pass-legs.txt` in the git dir. TOOL-aNimbleMend-5, -7
+bash tools/run-gates/pass-legs.sh --base <rev> [--at <rev>]   # the declared FAST legs over one pass's diff, at the main loop after a unit pass's commit; `--at` checks a finished commit in a copy of its own; `pass.fast-legs` off runs nothing; a role agent's hook refuses it. Its record is `gate-pass-legs.txt` in the git dir. TOOL-aNimbleMend-5, -7
 bash tools/run-gates/run-selftests.sh --serial  # the HELD population, only on the owner's typed opt-in, budget-timed; --pooled withholds cost verdicts and REFUSES an uncalibrated row until --pooled --calibrate; bare REFUSES; GOV_NODE must be a registry tag; a pooled red keeps each row's output under <git-dir>/gate-logs/selftests/. TOOL-aBatchedArm-4, -5
 bash tools/unattended/run-unattended-gates.sh --pooled   # the verdict tools/unattended/ work owes, run only on the owner's typed opt-in and else named OWED: pooled PARITY against tools/run-gates/selftest-pooled-evidence.txt, or `--selftests --serial --attribute <BASE>` reading `verdict clean`. TOOL-dDerivedDocket-1
 python tools/memory-tree/gotchas.py --for-diff <base>..<head>   # bug-class checklist + by-design block for THIS diff; the review harness acquires it on the diff kind
@@ -189,9 +189,9 @@ probe under a hook's `GIT_DIR`; a leg bans it now). The 2026-09-14 eviction is `
   across repos. `both expired ... unproven either way` means contention, and now SKIPS that arm
   loudly rather than redding — re-run quiet before believing a latency claim.
   `TOOL-aPacedTurnstile-2`.
-- The pre-commit hook renders a check 9 refusal's index only where `memory.staged-render` reads
-  `on` at the landed revision, so a branch never arms its own switch: there, clear the refusal
-  with `gen_build_index.py --write` and stage it by hand. `TOOL-aTrimmedWait-10`.
+- The pre-commit hook renders a stale codebase map or build index, in every commit form, only where
+  `memory.staged-render` reads `on` at the landed revision, so a branch never arms its own switch:
+  there, run the generator's `--write` and stage it by hand (`help/commit-render.md`).
 - The memory-hygiene gate grades TRACKED files only, so running it on a new build folder BEFORE
   `git add` returns a clean exit that proves nothing. Stage first, then run it: checks
   5, 9 and 21 all fired only once the folder was staged.
