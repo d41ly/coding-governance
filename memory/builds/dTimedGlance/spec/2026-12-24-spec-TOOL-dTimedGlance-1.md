@@ -1,6 +1,6 @@
 # TOOL-dTimedGlance-1 — every ps read of the bar runner goes through one bounded read, and an unanswered one is reported as unknown
 
-**Status:** CLOSED · rev-2 · 2026-12-24 · node d · Tier-2 · base 3ee13693 · streams tooling · order 1 · closes TOOL-dLinkedLibrary-133
+**Status:** CLOSED · rev-3 · 2026-12-25 · node d · Tier-2 · base 3ee13693 · streams tooling · order 1 · closes TOOL-dLinkedLibrary-133
 
 <!-- gen:spec-records -->
 
@@ -17,6 +17,9 @@
 | [2026-12-24-prompt-TOOL-dTimedGlance-1-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-dTimedGlance-1-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-dTimedGlance-1-brief.md](../prompts/2026-12-24-prompt-TOOL-dTimedGlance-1-brief.md) | research | — |
 | [2026-12-24-prompt-TOOL-dTimedGlance-1-fold.md](../prompts/2026-12-24-prompt-TOOL-dTimedGlance-1-fold.md) | research | — |
+| [2026-12-25-prompt-TOOL-dTimedGlance-1-1-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-dTimedGlance-1-1-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-dTimedGlance-1-2-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-dTimedGlance-1-2-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-dTimedGlance-1-fold.md](../prompts/2026-12-25-prompt-TOOL-dTimedGlance-1-fold.md) | research | — |
 | [2026-12-24-review-TOOL-dTimedGlance-1-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-dTimedGlance-1-diff-review-round1.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
@@ -29,29 +32,35 @@ as unknown, never as an empty one, because an empty table says nothing is runnin
 
 ## 2. Scope (IN)
 
-- **S1** — `read_ps_table`, one function that holds the bound the way `measure_foreign` holds it today. It
+- **S1** — `read_ps_table`, one function that holds the bound the way `measure_foreign` held it before. It
   answers 0 for a table that was read, 1 for a `ps` that failed and 3 for one that never answered. Observed by
   AC1, AC3 and AC8.
 - **S2** — `measure_foreign` reads through it. Its census line, its `unknown`,
   its 10 s bound (PINNED, the shipped value) and the truncation of its file stay as they are. Observed by AC5 and AC6.
-- **S3** — `remove_descendants`: on a table it could not read, an uncreatable snapshot file included, it kills
-  the pid it was given and says on stderr that the descendants are unknown. Observed by AC1 and AC3.
-- **S4** — `scan_group`: rc 3 for a table it could not read, apart from rc 2 for a table with no group column.
-  After a breach it does not try the second `ps` form. `remove_group_residue` stops on it and says so on stderr.
+- **S3** — `remove_descendants` reads its table through `read_process_rows`. Where `/proc` names process groups that
+  function lists it by builtins and starts no `ps`. Everywhere else it asks `read_ps_table` once, for four
+  columns, and passes its answer on. On a table it could not read, an uncreatable snapshot file included,
+  `remove_descendants` sends KILL to the pid it was given and says on stderr that the descendants are unknown.
   Observed by AC1 and AC3.
-- **S5** — `check_residue_gone`: an unread table leaves `RESIDUE` non-empty, with words that say the process
-  table did not answer. The five callers' lines that say an attempt "left processes running" say it "is not
-  verified clear of processes", which is true of both cases. Observed by AC1, AC3 and AC9.
-- **S6** — The start-up `ps -W` lookup and its verdict become the function `resolve_procmon_scope`. When `ps`
-  does not answer, the process-monitor line says that. Observed by AC1 and AC2.
+- **S4** — `scan_group` reads through `read_process_rows` too, once, and tries no second form of `ps`. It answers rc 3
+  for a table it could not read, apart from rc 2 for a table with no group column. `remove_group_residue` stops on
+  rc 3 and says so on stderr. Observed by AC1 and AC3.
+- **S5** — `check_residue_gone` reads through `read_process_rows` too. An unread table leaves `RESIDUE` non-empty, with
+  words that say the process table did not answer. The five callers' lines that say an attempt "left processes
+  running" say it "is not verified clear of processes", which is true of both cases. Observed by AC1, AC3 and AC9.
+- **S6** — The start-up lookup is main's. TOOL-aLeashedReaper-1 reads the runner's winpid from `/proc` by a builtin,
+  so no `ps -W` is left to bound. The function `resolve_procmon_scope`, its process-monitor line and its two cases,
+  which this unit built, are gone. Observed by AC8, which finds no second `ps`.
 - **S7** — One pass that reads for many legs pays for one breach. The wall's kill pass, the teardown reap and
   one `check_residue_gone` call each remember a breach until they end. Observed by AC4.
 - **S8** — The evidence suite gains one block of arms, whose text §4 holds, and its `ps-sleep` stub also hangs
-  on `-e` and `-W`. `FLOOR_ASSERTIONS` there goes from
-  418 to 437 (PINNED at `ba6c705f7d`, plus the 19 assertions of the block). Observed by AC1, AC2, AC3 and AC9.
-- **S9** — Every existing slice of these functions also takes `read_ps_table`: V3's in the evidence suite, three
-  in `tools/run-gates/run-gates.test.sh`, and `test_foreign_parity` in `tools/run-gates/measure_legs.py`.
-  Observed by AC5, AC6 and AC7.
+  on `-e` and `-W`. The block has 21 cases (PINNED at `c4df6069`): the 19 this unit built, four more by
+  TOOL-dTimedGlance-3, less the two start-up cases. `FLOOR_ASSERTIONS` there is 447 (PINNED at `c4df6069`), main's
+  426 plus the block's 21. Observed by AC1, AC2, AC3 and AC9.
+- **S9** — Every slice of these functions also takes `read_ps_table`, and one that walks or scans takes
+  `print_process_rows` and `read_process_rows` with it: V3's and the one of TOOL-aLeashedReaper-1's AC1 in the evidence
+  suite, four in `tools/run-gates/run-gates.test.sh`, and `test_foreign_parity` in
+  `tools/run-gates/measure_legs.py`. Observed by AC5, AC6 and AC7.
 - **S10** — The comments beside the moved code and two paragraphs of `tools/run-gates/README.md` move with it.
   Observed by AC9.
 
@@ -61,23 +70,25 @@ as unknown, never as an empty one, because an empty table says nothing is runnin
   included.
 - What the reap kills when `ps` answers, and the census's meaning, period, line and `NOTE`.
 - A second try of a `ps` that failed. The MSYS `ps -ef` crashes now and then under load; §5 has the figure.
-  Today that reads as an empty table in silence. After this unit it is reported, and nothing more.
+  Before this unit that read as an empty table in silence. Now it is reported, and nothing more.
 - The turnstile, any conf key or `GATE_` knob, and the bound of the monitor's own reap call.
 - The kit's version line. The lander mints it at the landing, and a branch does not.
 - Landing on main, and a run of a slow suite without the owner's typed opt-in.
 
 ### Edges
 
-- **consumes-from** external — the bounded census read TOOL-dSteadyBar-10 and TOOL-dSteadyBar-12 built. It is on
-  this branch and not on main, so this unit cannot land before that build does.
+- **consumes-from** external — the bounded census read TOOL-dSteadyBar-10 and TOOL-dSteadyBar-12 built, which
+  `read_ps_table` moves. It is on main, and main at `1416e63c` is merged into this branch.
+- **consumes-from** external — `print_process_rows` and the builtin read of the winpid, both by TOOL-aLeashedReaper-1 on
+  main. Without the first, every walk and scan would ask `ps` on every host.
 
 ## 4. Design
 
-### What the code does today
+### What the code did before this unit
 
 Each row is `tools/run-gates/run-gates.sh` at blob `20bc7330e6`, by line.
 
-| Read | Where | What a `ps` that fails or hangs means today |
+| Read | Where | What a `ps` that failed or hung meant there |
 |---|---|---|
 | `remove_descendants`, `ps -ef` | `tools/run-gates/run-gates.sh@20bc7330e6:1297` | a failure empties the table, so the pid alone is killed and nothing is said; a hang holds the wall's kill pass or the EXIT trap |
 | `scan_group`, two forms | `tools/run-gates/run-gates.sh@20bc7330e6:1347` | a failure of both reads as rc 2, "no group column"; a hang holds the worker or the retry pass |
@@ -85,6 +96,10 @@ Each row is `tools/run-gates/run-gates.sh` at blob `20bc7330e6`, by line.
 | `check_residue_gone`, `ps -ef` | `tools/run-gates/run-gates.sh@20bc7330e6:5223` | a failure names the worker's pid alone |
 | the start-up `ps -W` | `tools/run-gates/run-gates.sh@20bc7330e6:3363` | a failure reads "no resolvable winpid"; a hang holds the bar before its first leg |
 | `measure_foreign` | `tools/run-gates/run-gates.sh@20bc7330e6:5001` | bounded, and reads `unknown` |
+
+TOOL-aLeashedReaper-1 reached main before this unit. It took `ps` out of the walk, the group scan, the residue check
+and the start-up lookup, and listed `/proc` in its place. A host whose `/proc` names no process group kept an
+unbounded `ps`. The rest of this section is the runner after main's merge, at `c4df6069`.
 
 ### The one read
 
@@ -116,23 +131,43 @@ unset PS_BREACHED
   comment moves here with it, and `measure_foreign` keeps a pointer. A breach is heard at
   10 s (PINNED, the shipped value), and the caller's own read ends at 15 s (PINNED, the shipped value) whatever
   the inner shell does.
-- **Three answers.** `scan_group` needs a failure apart from a breach: MSYS `ps` refuses `-o pid,pgid` with exit
-  1, and the second form must then be tried.
+- **Three answers.** Every caller treats 1 and 3 alike, as a table it could not read. The function itself keeps them
+  apart: only a `ps` that never answered is remembered by a pass, so one that failed is asked again.
 - **An unread table is an empty file**, emptied by the function itself. No caller can read half a table as a
   whole one, and no command line, which can carry a credential, stays behind.
 - **`PS_BREACHED` is a pass's memory.** A pass that reads for many legs declares it empty. The function then
-  answers 3 at once after the first breach. Where no pass declared it the function never sets it, so the census,
-  the worker's reap and the start-up read each ask for themselves.
+  answers 3 at once after the first breach. Where no pass declared it the function never sets it, so the census
+  and the worker's reap each ask for themselves.
+
+### The table of every walk and scan
+
+```bash
+read_process_rows() {
+  if [ -r "/proc/$$/pgid" ]; then print_process_rows > "$1" 2>/dev/null
+  else read_ps_table "$1" -e -o uid,pid,ppid,pgid; fi
+}
+```
+
+- **`print_process_rows` is main's.** It prints a header, `UID PID PPID PGID`, and one row per process, read from
+  `/proc` by builtins. It starts no process, so it needs no bound.
+- **The test is the runner's own `pgid` file.** MSYS has one. Linux has a `/proc` without it, and another host may
+  have no `/proc`; both ask `ps`, once, for the same four columns.
+- **An unread table keeps its rc.** The function returns what `read_ps_table` answered, and the file is then empty.
 
 ### The callers
 
 ```bash
 remove_descendants() {
   local snap="" p left=""
-  if ! { snap=$(mktemp 2>/dev/null) && read_ps_table "$snap" -ef; }; then
-    case "$1" in ''|*[!0-9]*) ;; *) kill -9 "$1" 2>/dev/null || true ;; esac
+  if ! { snap=$(mktemp 2>/dev/null) && read_process_rows "$snap"; }; then
+    case "$1" in
+      ''|*[!0-9]*) left="nothing was killed, since '$1' is not a pid" ;;
+      *) if kill -9 "$1" 2>/dev/null; then left="only $1 was sent KILL"
+         elif kill -0 "$1" 2>/dev/null; then left="$1 could not be killed"
+         else left="$1 was already gone or cannot be signalled"; fi ;;
+    esac
     [ -z "$snap" ] || rm -f "$snap" 2>/dev/null || true
-    printf 'run-gates: the process table did not answer, so only %s was killed and its descendants are unknown\n' "$1" >&2
+    printf 'run-gates: the process table did not answer: %s, and its descendants are unknown\n' "$left" >&2
     return 0
   fi
   for p in $(scan_descendants "$1" "$snap"); do
@@ -149,40 +184,39 @@ remove_descendants() {
 }
 ```
 
-The comment between the two loops stays where it is.
+The comment between the two loops stays where it is. The four forms of the unread line are TOOL-dTimedGlance-3's.
 
 ```bash
 scan_group() {
-  local snap hdr="" rc
+  local snap rc=3
   snap=$(mktemp 2>/dev/null) || return 3
-  read_ps_table "$snap" -e -o pid,pgid; rc=$?
-  { IFS= read -r hdr < "$snap"; } 2>/dev/null
-  case "$rc:$hdr" in 3:*|0:*PGID*) ;; *) read_ps_table "$snap" -e; rc=$? ;; esac
-  if [ "$rc" = 0 ]; then
+  if read_process_rows "$snap"; then
     awk -v g="$1" '
       NR == 1 { for (k = 1; k <= NF; k++) { if ($k == "PID") p = k; if ($k == "PGID") q = k }; next }
       p && q { o = ($1 ~ /^[0-9]+$/) ? 0 : 1
                if ($(p + o) ~ /^[0-9]+$/ && $(q + o) ~ /^[0-9]+$/ && $(q + o) == g) printf "%s ", $(p + o) }
       END     { if (!p || !q) exit 2 }' "$snap"; rc=$?
-  else rc=3; fi
+  fi
   rm -f "$snap" 2>/dev/null
   return "$rc"
 }
 ```
 
-Rc 3 covers both a breach and two failed forms, since neither gave a table. Rc 2 is left for a table that names
-no group.
+Rc 3 covers a `ps` that failed, one that never answered and a snapshot file that could not be made, since none of
+them gave a table. Rc 2 is left for a table that names no group.
 
 ```bash
 remove_group_residue() {
-  local g=$1 p round=0 left members rc
+  local g=$1 p round=0 left members rc seen=" "
+  RESIDUE_ENDED=0; RESIDUE_LEFT=""
   case "$g" in ''|*[!0-9]*) return 0 ;; esac
   while :; do
     left=""
     members=$(scan_group "$g"); rc=$?
     if [ "$rc" != 0 ]; then
+      RESIDUE_LEFT=unscannable
       [ "$rc" = 3 ] && printf 'run-gates: the process table did not answer, so what is left in process group %s is unknown\n' "$g" >&2
-      printf 'unscannable'; return 0
+      return 0
     fi
     for p in $members; do
       [ "$p" = "$$" ] && continue
@@ -190,12 +224,18 @@ remove_group_residue() {
       left="$left $p"
     done
     [ -n "$left" ] || return 0
-    [ "$round" -lt 3 ] || { printf '%s' "${left# }"; return 0; }
-    for p in $left; do kill -9 "$p" 2>/dev/null || true; done
+    [ "$round" -lt 3 ] || { RESIDUE_LEFT=${left# }; return 0; }
+    for p in $left; do
+      case "$seen" in *" $p "*) ;; *) seen="$seen$p "; RESIDUE_ENDED=$((RESIDUE_ENDED + 1)) ;; esac
+      kill -9 "$p" 2>/dev/null || true
+    done
     round=$((round + 1))
   done
 }
 ```
+
+This unit's part is the line on rc 3. `RESIDUE_LEFT` and `RESIDUE_ENDED` are main's: the worker reads them for its
+health event and for `run_own_residue`, and `unscannable` is what an unread group leaves there.
 
 ```bash
 check_residue_gone() {
@@ -203,7 +243,7 @@ check_residue_gone() {
   RESIDUE=""
   p=$(cat "$WORK/$i$sfx.pid" 2>/dev/null) || p=""
   if [ -n "$p" ] && kill -0 "$p" 2>/dev/null; then
-    if snap=$(mktemp 2>/dev/null) && read_ps_table "$snap" -ef; then
+    if snap=$(mktemp 2>/dev/null) && read_process_rows "$snap"; then
       RESIDUE=$(scan_descendants "$p" "$snap")
     else
       RESIDUE="$p (the process table did not answer, so its descendants are unknown)"
@@ -225,29 +265,9 @@ check_residue_gone() {
 }
 ```
 
-```bash
-resolve_procmon_scope() {
-  local win rc
-  read_ps_table "$WORK/winpid.ps" -W; rc=$?
-  win=$(awk -v p="$$" '$1==p {print $4}' "$WORK/winpid.ps" 2>/dev/null)
-  { : > "$WORK/winpid.ps"; } 2>/dev/null
-  if [ "$rc" = 3 ]; then
-    PROCMON_WHY="installed, but ps did not answer, so this runner's winpid is unknown; tree kills fall back"
-  elif [ -z "$win" ]; then
-    PROCMON_WHY="installed, but this runner has no resolvable winpid; tree kills fall back"
-  elif PROCMON_ROOT="$ROOT" "$PYBIN" -B "$PROCMON_SCOPE" --explain "$win" 2>/dev/null \
-       | grep -q "IN SCOPE"; then
-    PROCMON_OK=1
-    PROCMON_WHY="delegating tree kills to process-monitor"
-  else
-    PROCMON_WHY="installed, but its declared roots do not admit this runner; tree kills fall back"
-  fi
-}
-```
-
-It stands beside the other tree-kill functions. The block that starts `if [ -f "$PROCMON_REAP" ]` keeps its `if`
-line and its `fi` at column 0, with the call as its one body line. A `ps` that fails keeps today's line, because
-a Linux `ps` has no `-W` and its runner has no winpid to find.
+**The start-up lookup is gone from this unit.** The block that starts `if [ -f "$PROCMON_REAP" ]` reads the winpid
+with `read -r _pm_win < "/proc/$$/winpid"`. That starts no process, so there is nothing to bound and no unanswered
+read to report. The helper `resolve_procmon_scope` that held a bounded `ps -W` was removed at the merge.
 
 `measure_foreign` loses its `bound`, `pid` and `rc` and the block that used them. In their place, before the
 unchanged awk:
@@ -275,6 +295,7 @@ reader parses it.
 
 ### What a breach can cost
 
+On a host whose `/proc` names process groups only the last row applies, since only the census asks `ps` there.
 Every figure is DERIVED from the 15 s cap of one read (PINNED), `GATE_REAP_BOUND` at its
 120 s default (PINNED at `20bc7330e6`) and the 65 s bound of one monitor call (PINNED at `20bc7330e6`).
 
@@ -284,7 +305,7 @@ Every figure is DERIVED from the 15 s cap of one read (PINNED), `GATE_REAP_BOUND
 | a deferred leg in the retry pass | 4: the tail check, the first check, the retry's reap, the retry's check | 60 s (DERIVED), inside the run's wall, which is armed until the pass ends |
 | the wall's kill pass | 1 for the whole pass | 15 s (DERIVED), beside the monitor's own time per leg |
 | the EXIT trap | 1 for the whole pass | 15 s (DERIVED) inside the 120 s bound (PINNED); a last leg begun at the bound can pass it by 80 s (DERIVED) |
-| the start of a bar | 1, and the census's first sample 1 more | 30 s (DERIVED), of which the census's half is today's |
+| the start of a bar | 1, the census's first sample | 15 s (DERIVED), which the census cost before this unit |
 
 - The wall's pass and the teardown are the two loops over legs that no wall bounds. They pay once. Without the
   memory the shipped width of 8 (PINNED at `4501769035`) would cost the wall's pass eight breaches.
@@ -296,17 +317,22 @@ Every figure is DERIVED from the 15 s cap of one read (PINNED), `GATE_REAP_BOUND
 
 ### The arms, and the table probe
 
-This block goes into the evidence suite after the three caller-stopped arms and before AC14. It drives eight
-callers, each on functions cut out of `$RUNNER`, under a stub that never answers and under the real `ps`, and
-three under one that fails after its rows. All the cases run at once.
+This block stands in the evidence suite after the three caller-stopped arms and before the arm of
+TOOL-aLeashedReaper-1's AC1. Each case drives one caller, on functions cut out of `$RUNNER`. Eight run under a
+stub that never answers and again under the real `ps`, and five under one that fails after its rows, all 21 at
+once. The text is the suite's at `c4df6069`, with TOOL-dTimedGlance-3's arms in it.
 
 ```bash
 # TOOL-dTimedGlance-1: every other `ps` read of the runner, by its caller, under a `ps` that never answers,
-# one that fails after its rows, and the real one. All cases run at once, each over process groups of its own.
-awk '/^(read_ps_table|scan_descendants|remove_descendants|scan_group|remove_group_residue|run_leg_reap|run_outstanding_reap|arm_wall|check_residue_gone|resolve_procmon_scope)\(\) \{/,/^}/; /^GATE_REAP_BOUND=/' "$RUNNER" > "$tmp/tg-fns.sh"
-awk '/^if \[ -f "\$PROCMON_REAP" \]/,/^fi$/' "$RUNNER" > "$tmp/tg-start.sh"
-cat > "$tmp/tg-case.sh" <<'TG'
-d=$3 WORK=$3/work CEILINGS_LIVE=0 PROCMON_OK=0 PROCMON_WHY="" WALL=1 WALL_ARMED=0 GATE_REAP_BOUND=120 ROOT=$3
+# one that fails after its rows, and the real one. The `/proc` table is hidden from the slice, because a host
+# that has one never asks `ps`; the block after this one holds that path. All cases run at once, each over process groups of its own.
+# The `unset` is taken only from the line under its function's closing brace, so a deleted one and a moved
+# one are both missing here, and the steady cases, which start with PS_BREACHED exported, then red.
+awk '/^(read_ps_table|scan_descendants|remove_descendants|scan_group|remove_group_residue|run_leg_reap|run_outstanding_reap|arm_wall|check_residue_gone|print_process_rows|read_process_rows)\(\) \{/,/^}/; /^GATE_REAP_BOUND=/
+  /^read_ps_table\(\) \{/ {b=1} b && /^}/ {e=NR; b=0} e && NR==e+1 && /^unset PS_BREACHED$/' "$RUNNER" | sed 's#"/proc/$$/pgid"#"/proc/none/pgid"#' > "$tmp/tg-fns.sh"
+# Runs one caller over three live process groups and writes what it answered to <dir>/got, in a bash of its own.
+run_tg_case() { # <functions> <case> <dir>
+d=$3 WORK=$3/work CEILINGS_LIVE=0 PROCMON_OK=0 WALL=1 WALL_ARMED=0 GATE_REAP_BOUND=120 ROOT=$3
 export TMPDIR="$d"; mkdir -p "$WORK"; . "$1"; set -m
 for n in 1 2 3; do bash -c 'sleep 90 & echo $! > "$1"; wait' _ "$d/kid.$n" & echo $! > "$d/root.$n"; done
 set +m; disown -a
@@ -316,65 +342,69 @@ for n in 1 2 3; do
   until a0=""; [ -s "$d/kid.$n" ] && { [ ! -r "/proc/$$/cmdline" ] || { read -rd '' a0 < "/proc/$(<"$d/kid.$n")/cmdline"; [ "${a0##*/}" = sleep ]; }; } 2>/dev/null; do sleep 0.1; done
 done
 r=$(<"$d/root.1")
+# Prints the numbers of the named processes still alive, or none.
 check_alive() { local f a=""; for f in "$d/$1".*; do kill -0 "$(<"$f")" 2>/dev/null && a="$a${f##*.}"; done; printf '%s' "${a:-none}"; }
 case "$2" in
   walk)     remove_descendants "$r" 2> "$d/said" ;;
+  dead)     kill -9 "$r"; while kill -0 "$r" 2>/dev/null; do sleep 0.1; done; remove_descendants "$r" 2> "$d/said" ;;
   group)    scan_group "$r" > "$d/said"; rc=$? ;;
   residue)  remove_group_residue "$r" 2> "$d/said" >/dev/null ;;
   live)     echo "$r" > "$WORK/1.pid"; echo "$r" > "$WORK/1.tpid"; check_residue_gone 1 ""; rc=$?; echo "$RESIDUE" > "$d/said" ;;
+  worker)   echo "$r" > "$WORK/1.pid"; check_residue_gone 1 ""; rc=$?; echo "$RESIDUE" > "$d/said" ;;
   clean)    echo "$r" > "$WORK/1.tpid"; kill -9 "$r" "$(<"$d/kid.1")"; sleep 0.3
             check_residue_gone 1 ""; rc=$?; echo "$RESIDUE" > "$d/said" ;;
   teardown) for n in 1 2 3; do cp "$d/root.$n" "$WORK/$n.pid"; done; run_outstanding_reap 2> "$d/said" ;;
   wall)     for n in 1 2 3; do cp "$d/root.$n" "$WORK/$n.pid"; done; arm_wall 2> "$d/said"
-            while [ "$(check_alive root)" != none ]; do sleep 0.1; done ;;
-  start)    PROCMON_REAP=$d/reap.py PROCMON_SCOPE=$d/scope.py PYBIN=$d/py; : > "$PROCMON_REAP"; : > "$PROCMON_SCOPE"
-            printf '#!/bin/sh\necho "IN SCOPE"\n' > "$PYBIN"; chmod +x "$PYBIN"; . "$4"; echo "$PROCMON_WHY" > "$d/said" ;;
+            while kill -0 "$WALL_PID" 2>/dev/null; do sleep 0.1; done ;;
 esac
 sleep 0.3
 said=other; read -r line < "$d/said"
 case " $line " in
   "  ") said=silent ;;
+  *"did not answer"*" already gone "*"its descendants are unknown"*) said=gone ;;
   *"did not answer"*) said=unknown$(grep -c 'did not answer' "$d/said") ;;
-  *" delegating "*) said=delegating ;;
   *" $(<"$d/kid.1") "*) said=listed ;;
 esac
 asked=0; [ -s "$CN_PS_SELF" ] && asked=$(grep -c . "$CN_PS_SELF")
 echo "rc=${rc:-0} roots=$(check_alive root) kids=$(check_alive kid) asked=$asked said=$said" > "$d/got"
-TG
-# `ps-steady` is the real `ps`, asked again when a signal ended it. The MSYS `ps -ef` can abort on every try
-# for seconds at a time while its `ps -e` answers, so after three tries the same live table is read from that.
-mkdir -p "$tmp/ps-steady"
+}; export -f run_tg_case
+# `ps-steady` is the real `ps`, asked again when a signal ended it. The MSYS `ps` has no `-o`, so there the same
+# four columns come from its `-e`, whose row may open with a state letter. `ps-lastfail` prints that and fails.
+mkdir -p "$tmp/ps-steady" "$tmp/ps-lastfail"
 { printf '#!/bin/sh\np="%s"\n' "$(command -v ps)"; cat <<'PS'
-for t in 1 2 3; do "$p" "$@" > "$CN_PS_SELF.out" 2>/dev/null; rc=$?; [ "$rc" -gt 127 ] || break; done
-if [ "$rc" -gt 127 ] && [ "$1" = -ef ] && "$p" -e > "$CN_PS_SELF.out" 2>/dev/null; then
-  rc=0; awk 'NR == 1 { print "UID PID PPID"; next } { o = ($1 ~ /^[0-9]+$/) ? 0 : 1; print "u", $(1 + o), $(2 + o) }' "$CN_PS_SELF.out"
-else cat "$CN_PS_SELF.out"; fi
-exit "$rc"
+"$p" "$@" > "$CN_PS_SELF.out" 2>/dev/null || {
+  for t in 1 2 3; do "$p" -e > "$CN_PS_SELF.out" 2>/dev/null; rc=$?; [ "$rc" -gt 127 ] || break; done
+  [ "$rc" = 0 ] || exit "$rc"
+  exec awk 'NR == 1 { print "UID PID PPID PGID"; next } { o = ($1 ~ /^[0-9]+$/) ? 0 : 1; print 0, $(1 + o), $(2 + o), $(3 + o) }' "$CN_PS_SELF.out"
+}
+cat "$CN_PS_SELF.out"
 PS
 } > "$tmp/ps-steady/ps"
-chmod +x "$tmp/ps-steady/ps"
-tg_all="failrows:walk failrows:group failrows:clean"
-for tg_c in walk group residue live clean teardown wall start; do tg_all="sleep:$tg_c steady:$tg_c $tg_all"; done
+printf '#!/bin/sh\n"%s" "$@"\nexit 1\n' "$cn_pd/ps-steady/ps" > "$tmp/ps-lastfail/ps"
+chmod +x "$tmp/ps-steady/ps" "$tmp/ps-lastfail/ps"
+tg_all="lastfail:walk lastfail:dead lastfail:group lastfail:worker lastfail:clean"
+for tg_c in walk group residue live worker clean teardown wall; do tg_all="sleep:$tg_c steady:$tg_c $tg_all"; done
 for tg_k in $tg_all; do
   tg_d="$cn_pd/tg-${tg_k/:/-}"; mkdir -p "$tg_d"
-  CN_PS_SELF="$tg_d/self" PATH="$cn_pd/ps-${tg_k%:*}:$PATH" bash "$tmp/tg-case.sh" "$tmp/tg-fns.sh" "${tg_k#*:}" "$tg_d" "$tmp/tg-start.sh" >/dev/null 2>&1 & echo "$!" > "$tg_d/pid"
-done
-tg_start=delegating; ps -W >/dev/null 2>&1 || tg_start=other   # only an MSYS ps has -W
+  tg_b=""; [ "${tg_k%:*}" = steady ] && tg_b=PS_BREACHED=1   # which the runner's own `unset` must undo
+  env $tg_b CN_PS_SELF="$tg_d/self" PATH="$cn_pd/ps-${tg_k%:*}:$PATH" bash -c 'run_tg_case "$@"' _ "$tmp/tg-fns.sh" "${tg_k#*:}" "$tg_d" >/dev/null 2>&1 & echo "$!" > "$tg_d/pid"
+done; export -nf run_tg_case
 read_tg_want() { # <stub>:<case> -> TG_WANT, what that caller answers
   case "$1" in
     sleep:walk)                  TG_WANT="rc=0 roots=23 kids=123 asked=1 said=unknown1" ;;
-    failrows:walk)               TG_WANT="rc=0 roots=23 kids=123 asked=0 said=unknown1" ;;
+    lastfail:walk)               TG_WANT="rc=0 roots=23 kids=123 asked=0 said=unknown1" ;;
+    lastfail:dead)               TG_WANT="rc=0 roots=23 kids=123 asked=0 said=gone" ;;
+    lastfail:worker)             TG_WANT="rc=1 roots=123 kids=123 asked=0 said=unknown1" ;;
     sleep:group)                 TG_WANT="rc=3 roots=123 kids=123 asked=1 said=silent" ;;
-    failrows:group)              TG_WANT="rc=3 roots=123 kids=123 asked=0 said=silent" ;;
-    sleep:residue|sleep:start)   TG_WANT="rc=0 roots=123 kids=123 asked=1 said=unknown1" ;;
-    sleep:live)                  TG_WANT="rc=1 roots=123 kids=123 asked=1 said=unknown1" ;;
+    lastfail:group)              TG_WANT="rc=3 roots=123 kids=123 asked=0 said=silent" ;;
+    sleep:residue)               TG_WANT="rc=0 roots=123 kids=123 asked=1 said=unknown1" ;;
+    sleep:live|sleep:worker)     TG_WANT="rc=1 roots=123 kids=123 asked=1 said=unknown1" ;;
     sleep:clean)                 TG_WANT="rc=1 roots=23 kids=23 asked=1 said=unknown1" ;;
-    failrows:clean)              TG_WANT="rc=1 roots=23 kids=23 asked=0 said=unknown1" ;;
+    lastfail:clean)              TG_WANT="rc=1 roots=23 kids=23 asked=0 said=unknown1" ;;
     sleep:teardown|sleep:wall)   TG_WANT="rc=0 roots=none kids=123 asked=1 said=unknown3" ;;
     steady:group)                TG_WANT="rc=0 roots=123 kids=123 asked=0 said=listed" ;;
-    steady:live)                 TG_WANT="rc=1 roots=123 kids=123 asked=0 said=listed" ;;
+    steady:live|steady:worker)   TG_WANT="rc=1 roots=123 kids=123 asked=0 said=listed" ;;
     steady:teardown|steady:wall) TG_WANT="rc=0 roots=none kids=none asked=0 said=silent" ;;
-    steady:start)                TG_WANT="rc=0 roots=123 kids=123 asked=0 said=$tg_start" ;;
     *)                           TG_WANT="rc=0 roots=23 kids=23 asked=0 said=silent" ;;
   esac
 }
@@ -393,24 +423,23 @@ done
 ```
 
 - Each case has three process groups of its own, each a root with one child. `roots=` and `kids=` name those
-  still alive. `asked=` counts the times the stub was started.
+  still alive. `asked=` counts the times the `ps-sleep` stub was started.
+- **The slice hides `/proc`'s groups.** Its `sed` points the test in `read_process_rows` at a file that does not
+  exist, so every case takes the `ps` path on any host. The listing from `/proc` is held by the arm after the block.
 - **A case starts once each child runs its `sleep`**, read as the first word of the child's `/proc` cmdline. MSYS
   neither lists nor kills a pid between its fork and its exec, so a pid file alone let a child outlive the kill
   on a loaded host and red a case over a correct runner. A host with no `/proc` waits for the pid files alone.
-- **`ps-steady` is the real `ps`**, run again, up to three tries in all, when a signal ended it. When `ps -ef`
-  died of a signal on all three, the stub prints the PID and PPID columns of `ps -e` and exits 0, because the
-  MSYS `ps -ef` can abort on every try for seconds at a time while `ps -e` answers. Any other call exits with its
-  last code.
-  Without the stub a crash of the MSYS `ps` reds a control.
-- The runs under "What was observed" used the block as rev-1 held it, without the wait for `sleep` and
-  the `ps -e` read.
+- **`ps-steady` is the real `ps`**, asked with the arguments it was given. The MSYS `ps` has no `-o`, so there the
+  same four columns come from its `-e`, run up to three times in all while a signal ends it. Without that, a crash
+  of the MSYS `ps` reds a control.
+- **`ps-lastfail`** prints what `ps-steady` prints and exits 1.
 - A case that hangs is waited for once, 60 s for the whole block (PINNED, a declared wait), and then killed with
   what it started.
-- The stub's edit is its pattern, `-ef)` to `-ef|-e|-W)`. `ps-failrows` and `check_ps_gone` are used as they
-  are.
+- The `ps-sleep` stub's edit is its pattern, `-ef)` to `-ef|-e|-W)`. The walks ask with `-e`, and nothing in the
+  runner asks with `-W` since the merge. `check_ps_gone` is used as it is.
 
-**The probe** is that same block, saved to a scratch file, and run by this driver as
-`bash <driver> <runner> <block>`:
+**The probe** is that same block, cut out to a scratch file from its first comment line to the line before
+`# --- TOOL-aLeashedReaper-1 AC1`, and run by this driver as `bash <driver> <runner> <block>`:
 
 ```bash
 RUNNER=$1; tmp=$(cygpath -u "$TEMP")/tg2; rm -rf "$tmp"; mkdir -p "$tmp/ps-sleep"; cn_pd=$tmp
@@ -419,50 +448,51 @@ check_ps_gone() { local p i=0; CN_LEFT="none was logged"; [ -s "$1" ] || return 
   while :; do CN_LEFT=""; while read -r p; do kill -0 "$p" 2>/dev/null && CN_LEFT="$CN_LEFT $p"; done < "$1"
     [ -n "$CN_LEFT" ] || return 0; [ "$i" -lt 50 ] || return 1; sleep 0.1; i=$((i + 1)); done; }
 printf '#!/bin/sh\ncase "$1" in -ef|-e|-W) [ -z "${CN_PS_DEAF:-}" ] || trap "" TERM\n  echo $$ >> "${CN_PS_SELF:-%s/ps-sleep.self}"\n  echo "  UID   PID  PPID  TTY  STIME COMMAND"; echo "  u       7     1  ?    10:00 bash fx/a.sh"\n  sleep 300 & echo $! >> "%s/ps-sleep.pids"; wait ;; *) exit 1 ;; esac\n' "$cn_pd" "$cn_pd" > "$tmp/ps-sleep/ps"; chmod +x "$tmp/ps-sleep/ps"
-mkdir -p "$tmp/ps-failrows"; printf '#!/bin/sh\n"%s" "$@"\nexit 1\n' "$(command -v ps)" > "$tmp/ps-failrows/ps"; chmod +x "$tmp/ps-failrows/ps"
 t=$SECONDS; . "$2"; echo "took $((SECONDS-t))s"; rm -rf "$tmp"
 ```
 
 ### What was observed
 
-All on node d on 2026-12-24 (PINNED), over scratch copies of the runner that carry the functions above.
+All on node d on 2026-12-25 (PINNED), the block above over scratch copies of the runner at `c4df6069`. The base's is
+the runner at `3ee13693`.
 
 | Runner | Cases that print `FAIL` |
 |---|---|
-| this unit's | none, in 20 runs of 12 s to 13 s each (PINNED, 2026-12-24) |
-| the base's | all eight `sleep` cases and all three `failrows` cases; no `steady` case |
+| this tree's | none, in 10 runs of 12 s each (PINNED, 2026-12-25) |
+| the base's | all eight `sleep` cases and all five `lastfail` cases; no `steady` case |
 | the kill line taken out | all eight `sleep` cases, each naming a live pid |
 | the line that sets `PS_BREACHED` taken out | `sleep:live`, `sleep:teardown`, `sleep:wall` |
 | one pass's declaration taken out | that pass's own `sleep` case alone, for each of the three |
 | every read answered as a breach | all eight `sleep` cases and all eight `steady` cases |
+| `read_process_rows` made to drop the answer of `read_ps_table` | all eight `sleep` cases and all five `lastfail` cases |
 | a breach returned as 0 | all eight `sleep` cases |
-| a failure returned as 0 with its rows kept | all three `failrows` cases |
-| the second `ps` form tried after a breach | `sleep:group`, `sleep:residue` |
+| a failure returned as 0 with its rows kept | all five `lastfail` cases |
 
-The stop probe of AC5 printed `ps gone` for each of its three signals. An EXIT trap that reaped two roots
-through a hung `ps`, after a TERM, started one `ps` and ended with rc 143. `test_foreign_parity` passed with the
-helper in its slice and failed without it.
+The stop probe of AC5 printed `ps gone` for each of its three signals, with a caller rc of 143, 137 and 143, and both
+lines of `test_foreign_parity` printed `ok`, over the same tree. The runs of the earlier block, its `start` cases
+included, are in `memory/builds/dTimedGlance/build/2026-12-24-build-TOOL-dTimedGlance-1-acceptance-ledger.md`.
 
 ### Inventory
 
 | Name | Kind | Cell |
 |---|---|---|
 | `read_ps_table` | function, the runner | `sh.function` (`--suggest`: OK) |
-| `resolve_procmon_scope` | function, the runner | `sh.function` (`--suggest`: OK) |
+| `read_process_rows` | function, the runner, minted at the merge of main | `sh.function` (`--suggest`: OK) |
 | `PS_BREACHED` | shell variable, the runner, never an environment knob | none grades it |
-| `check_alive` | function, the evidence suite's case script | `sh.function` |
+| `run_tg_case` | function, the evidence suite | `sh.function` (`--suggest`: OK) |
+| `check_alive` | function, the evidence suite, inside `run_tg_case` | `sh.function` |
 | `read_tg_want` | function, the evidence suite | `sh.function` |
 
 ### Files touched (estimate)
 
 - `tools/run-gates/run-gates.sh`
 - `tools/run-gates/run-gates.evidence.test.sh`, the block, the stub's pattern, V3's slice and the floor
-- `tools/run-gates/run-gates.test.sh`, its three slices
+- `tools/run-gates/run-gates.test.sh`, its four slices
 - `tools/run-gates/measure_legs.py`, `test_foreign_parity`, which joins the two extracted functions
 - `tools/run-gates/README.md`, the paragraph on HOST and the one on the census's `ps`
 - `memory/guides/SESSION-KICKOFF.md`, its `last-audit` re-stamp: the manifest watches the runner
 - `memory/project/shell-role.txt`, the rows of the runner and the evidence suite, by the ledger's widen verb, and
-  that verb's record under `memory/builds/dTimedGlance/build/`. The canary's row stays: its three slices change
+  that verb's record under `memory/builds/dTimedGlance/build/`. The canary's row stays: its slices change
   within their lines, so its measured count does not rise and the verb refuses a widen that raises nothing
 - `memory/project/code-purpose-pending.txt` and `memory/map/generated/symbols.json`, both generated
 - `memory/LIVE.md`, `memory/backlog/TOOL.md` and `memory/builds/dTimedGlance/README.md`, the index generator's
@@ -489,16 +519,17 @@ own.
 - security — no new write path. A snapshot can carry a credential. It stays in a file `mktemp` makes or in the
   run's private directory, and an unread one is emptied. The kill names only the `ps` this shell started and the
   shell waiting on it.
-- perf / scale — one more fork per read for the shell that holds the bound, and a `mktemp` and an `rm` per group
-  scan, which runs only after a ceiling fired. A leg that ends on its own costs nothing new.
+- perf / scale — one more fork per `ps` read for the shell that holds the bound, and none for a listing from
+  `/proc`. A group scan costs a `mktemp` and an `rm`, and runs only after a ceiling fired. A leg that ends on its
+  own costs nothing new.
 - error / empty / loading states — a breach, a failure and an uncreatable file each read as unknown, in words.
   An empty answer now means only that the table was read and named nobody.
-- observability — two new stderr lines, two new notes inside `RESIDUE` and one new process-monitor line, each
-  with "did not answer".
-- risks — a `ps` slower than 10 s (PINNED, the bound) on a loaded host now reads as unknown where today it is
-  waited for, so a reap can leave descendants it would have found. It says so. On node d the real `ps -ef` ended
-  with exit 139 in 2 of the 176 reads of 22 probe runs (PINNED, 2026-12-24). An edit to the runner reads every
-  red OWN at the bar, so the landing is the owner's.
+- observability — two new stderr lines and two new notes inside `RESIDUE`, each with "did not answer". The
+  process-monitor line of rev-2 is gone with the start-up `ps`.
+- risks — a `ps` slower than 10 s (PINNED, the bound) now reads as unknown where it was waited for, so on a host
+  whose `/proc` names no group a reap can leave descendants it would have found. It says so. On node d the real
+  `ps -ef` ended with exit 139 in 2 of the 176 reads of 22 probe runs (PINNED, 2026-12-24). An edit to the runner
+  reads every red OWN at the bar, so the landing is the owner's.
 - testing — §6 by probe, and the block of §4 at the close.
 - migration — N/A — no file, key or record changes shape.
 - user docs — the kit README, by S10. No page under `help/` describes the reap or the serial retry.
@@ -506,20 +537,20 @@ own.
 ## 6. Acceptance criteria
 
 "The changed runner" is this tree's and "the base's" is the file at `3ee13693`. "The table probe" is §4's driver
-over §4's block, both saved to scratch. No criterion runs a suite.
+over §4's block, both saved to scratch. No criterion runs a suite. The merge of main took the `start` cases out of
+the block, so what AC1 and AC2 observed of the start-up lookup is no longer observed: that lookup runs no `ps`.
 
 - **AC1** — When the table probe runs over the changed runner, each of the eight lines whose stub is `sleep`
   prints `ok`: the read was given up, the caller's answer or words say unknown, and no stub `ps` is left alive.
-  Red when: the runner is the base's; all eight print `FAIL`, seven of them with `nothing inside the wait`.
-  - cost: about 13 s, and about 125 s over the base's (PINNED, 2026-12-24).
-- **AC2** — When the same run ends, each of the eight lines whose stub is `steady` prints `ok`: the tree is
-  dead, the members are listed, a cleared attempt reads clean, and the monitor is delegated to.
+  Red when: the runner is the base's; all eight print `FAIL` with `nothing inside the wait`.
+  - cost: about 12 s, and about 115 s over the base's (PINNED, 2026-12-25).
+- **AC2** — When the same run ends, each of the eight lines whose stub is `steady` prints `ok`: the tree is dead,
+  the members are listed and a cleared attempt reads clean.
   Red when: `read_ps_table` returns 3 before it asks; all eight print `FAIL`.
-  - fixture: `steady:start` reads `delegating` only where `ps` has `-W`, which node d has. Elsewhere the block
-    expects `other`.
-- **AC3** — When the same run ends, the three lines whose stub is `failrows` print `ok`, so rows from a `ps`
+  - removed: the merge of main took out the observation that the monitor is delegated to, with its `start` case.
+- **AC3** — When the same run ends, the five lines whose stub is `lastfail` print `ok`, so rows from a `ps`
   that failed are not read as a table.
-  Red when: the function returns 0 for a non-zero exit and keeps the rows; all three print `FAIL`.
+  Red when: the function returns 0 for a non-zero exit and keeps the rows; all five print `FAIL`.
 - **AC4** — When the same run ends, `sleep:wall`, `sleep:teardown` and `sleep:live` read `asked=1`, over three
   legs for the first two and two reads for the third.
   Red when: the line that sets `PS_BREACHED` is taken out; the three print `FAIL`.
@@ -532,28 +563,30 @@ over §4's block, both saved to scratch. No criterion runs a suite.
 - **AC6** — When a driver imports `measure_legs` and calls `test_foreign_parity` with a scratch folder, both of
   its lines print `ok`.
   Red when: the slice takes `measure_foreign` alone; both print `FAIL`, the count reading `unknown`.
-- **AC7** — When `grep -c 'read_ps_table' tools/run-gates/run-gates.test.sh` runs, it prints 3, one per slice.
+- **AC7** — When `grep -c 'read_ps_table' tools/run-gates/run-gates.test.sh` runs, it prints 4, one per slice.
   Red when: a slice is left as it is; its reap finds no such function and leaves the child alive.
-  - figure: PINNED, three slices at `4136b5b07b`.
+  - figure: PINNED, four slices at `c4df6069`; the fourth came with main.
 - **AC8** — When `grep -nE '[ (]ps (-[eW][^>|]*[>|]|"[$]@")' tools/run-gates/run-gates.sh | grep -v NOTE` runs,
   it prints one line, inside `read_ps_table`.
   Red when: the runner is the base's, where it prints six, or a caller keeps a `ps` of its own.
 - **AC9** — When `grep -c 'left processes running' tools/run-gates/run-gates.sh` runs, it prints 0.
   `grep -c 'did not answer' tools/run-gates/README.md` prints at least 1, and
-  `grep '^FLOOR_ASSERTIONS=' tools/run-gates/run-gates.evidence.test.sh` prints 437.
+  `grep '^FLOOR_ASSERTIONS=' tools/run-gates/run-gates.evidence.test.sh` prints 447.
   Red when: a text or the floor is left as the base has it: 5, 0 and 418.
+  - figure: PINNED at `c4df6069` for the floor and at `3ee13693` for the base's three.
 
 ## 7. Gates
 
 `run-gates canary` · `run-gates evidence` · `measure-legs selftest` · `govkit selftest` · `process-monitor census selftest` · `lexicon naming predicates` · `memory hygiene` · `recall floor` · `recall floor arms`
 
-New arm: tools/run-gates/run-gates.evidence.test.sh · covers AC1 AC2 AC3 AC4 · the 19 cases of §4's block; staged by the base's runner for `sleep` and `failrows`, by a helper that always returns 3 for `steady`, and by each pass's declaration taken out in turn · FLOOR_ASSERTIONS up by 19
+New arm: tools/run-gates/run-gates.evidence.test.sh · covers AC1 AC2 AC3 AC4 · the 21 cases of §4's block; staged by the base's runner for `sleep` and `lastfail`, by a helper that always returns 3 for `steady`, and by each pass's declaration taken out in turn · FLOOR_ASSERTIONS up by 21 over main's 426
 
 What the block does not check: a `ps` that `kill -9` cannot end; a snapshot file that cannot be made, which
-takes the same branch as a failed read; and the five callers' lines, which AC9 reads by text. AC5 to AC9 are
-observed by hand, and the moved slices run in their own suites. Those suites are slow, so their runs are owed
-until the owner's typed opt-in. The block adds about 13 s (PINNED, 2026-12-24) to the evidence suite, inside its
-budget row's margin.
+takes the same branch as a failed read; the listing from `/proc`, which its slice hides and the arm of
+TOOL-aLeashedReaper-1's AC1 holds; and the five callers' lines, which AC9 reads by text. AC5 to AC9 are observed by
+hand, and the moved slices run in their own suites. Those suites are slow, so their runs are owed until the owner's
+typed opt-in. The block adds about 12 s (PINNED, 2026-12-25) to the evidence suite, inside its budget row's
+margin.
 
 ## 8. Open questions
 
@@ -568,14 +601,20 @@ none
   three times; and `2026-12-24-build-TOOL-dTimedGlance-1-deviation-3`: the canary's shell-role row does not move.
   The block reads as the evidence suite holds it at `a8e0631e`. Asked for by
   `2026-12-24-prompt-TOOL-dTimedGlance-1-fold`.
+- rev-3 · 2026-12-25 · §2 S3 to S6, S8 and S9 · §3 Edges · §4 from The one read to Files touched · §5 · §6 AC1, AC2,
+  AC3, AC7 and AC9 · §7 · §10 · folds `2026-12-25-build-TOOL-dTimedGlance-1-deviation-4`: the walk, the group scan and
+  the residue check read through `read_process_rows`, and the start-up helper is gone with its two cases. The code
+  and the block read as the runner and the evidence suite hold them at `c4df6069`, TOOL-dTimedGlance-3's wording and
+  arms included. Asked for by `2026-12-25-prompt-TOOL-dTimedGlance-1-fold`.
 
 ## 10. Reuse audit
 
 The seam is `measure_foreign` in `tools/run-gates/run-gates.sh`, whose bounded read moves out into
 `read_ps_table` and which becomes its first caller. For the shared read itself no existing seam fits: `git grep`
 for `read -t` and `read -rt` over `tools/`, `skills/` and `.githooks/` finds that block and the scratch guard's
-test inputs, and no other shell function bounds a `ps`. The arms extend the evidence suite's `ps-sleep` and
-`ps-failrows` stubs and its `check_ps_gone`. No reuse scout record names this unit.
+test inputs, and no other shell function bounds a `ps`. At main's merge `read_process_rows` joins that read to
+`print_process_rows`, the listing TOOL-aLeashedReaper-1 built. The arms extend the evidence suite's `ps-sleep` stub
+and its `check_ps_gone`, and add `ps-steady` and `ps-lastfail`. No reuse scout record names this unit.
 
 `gotchas.py --for-paths` over the four code files selects `fixture-passes-by-finding-nothing`, which the
 `steady` controls answer, `bounded-through-a-pipe-is-unbounded`, which is why the table goes to a file, and

@@ -49,11 +49,11 @@ ids TOOL-dTimedGlance-1 TOOL-dTimedGlance-2 TOOL-dTimedGlance-3
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dTimedGlance-1 — every ps read of the bar runner goes through one bounded read, and an unanswered one is reported as unknown](spec/2026-12-24-spec-TOOL-dTimedGlance-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-24 |
+| [TOOL-dTimedGlance-1 — every ps read of the bar runner goes through one bounded read, and an unanswered one is reported as unknown](spec/2026-12-24-spec-TOOL-dTimedGlance-1.md) | 1 | 2 | CLOSED | rev-3 | 2026-12-25 |
 | [TOOL-dTimedGlance-3 — the tree kill words its line from its own kill, and each half of the bounded read has an arm of its own](spec/2026-12-24-spec-TOOL-dTimedGlance-3.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 19 bound to this build, across 4 record folder(s).
+Records: 22 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -82,7 +82,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-dTimedGlance-3-brief.md`, `2026-12-24-prompt-TOOL-dTimedGlance-3-3-builder.md` and 6 more under prompts/ |
+| briefs | `2026-12-25-prompt-TOOL-dTimedGlance-1-fold.md`, `2026-12-25-prompt-TOOL-dTimedGlance-1-2-spec-writer.md` and 9 more under prompts/ |
 | reviews | `2026-12-24-review-TOOL-dTimedGlance-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-25-build-TOOL-dTimedGlance-1-deviation-4.md`, `2026-12-24-build-TOOL-dTimedGlance-1-deviation-3.md` and 2 more under build/ |
 | red-fix | `2026-12-25-build-TOOL-dTimedGlance-3-red-fix-1.md` |
