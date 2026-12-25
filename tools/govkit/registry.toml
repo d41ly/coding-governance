@@ -306,6 +306,13 @@ surfaces = [
   "record-kind-schema:shape-run.High", "record-kind-schema:shape-run.Medium", "record-kind-schema:shape-run.Low",
 ]
 
+# TOOL-aCountedHours-38: two scopes of the unit harness held one text in two units. The unit
+# `unit.harness.unattended-unit.steps-own.p1` now names both scopes, and the rendered prompt keeps the text.
+[[retired]]
+id = "workflows/steps-own-recorded-text"
+successor = "none"
+surfaces = ["unit:unit.harness.unattended-unit.steps-own-recorded.p1"]
+
 # ------------------------------------------------------------------------------------- exemptions
 # Each carries a non-empty reason. `selfcheck` reds on an exemption whose path no longer exists, so
 # a stale exemption cannot quietly widen the surface.
@@ -618,7 +625,7 @@ gov's own red/green proof of the reference branch-guard block. The runbook presc
 tag = "leg.gov.branch-guard-self-test"
 purpose = "tests the pre-commit branch guard in a throwaway repo"
 argv = ["bash", ".githooks/pre-commit.test.sh"]
-guard = [".githooks/", "{prefix}/memory-tree/check-memory-hygiene.sh", "{prefix}/lib/"]
+guard = [".githooks/", "{prefix}/memory-tree/check-memory-hygiene.sh", "{prefix}/memory-tree/tree_lib.py", "{prefix}/memory-tree/gen_build_index.py", "{prefix}/codebase-map/test_codebase_map.py", "{prefix}/lib/"]
 chunk = "selftests"
 subject = "repo"
 ceiling = 300
@@ -806,7 +813,7 @@ enforces = ["practice.gate"]
 name = "chain-packet self-test"
 why = """
 gov's own red/green proof of the chain packet's front door, a registry exemption; it travels with a script that does not travel. TOOL-aBatchedPacket-1.
-Its guard is the tool root and the instrument folder, so the leg is not selected under changed mode by a change that moves only records. The records its fixture T reads are the tracked specs of dGroundRules and dTrueNorth, the first line and front matter of every packet-holding build's README, the tracked packets under `memory/builds/*/prompts/`, the v2 design file the instruments name, and `memory/DECISIONS.md`. After a change to any of them the route is the bar with `GATE_FULL=1`. TOOL-aBatchedPacket-2.
+Its guard is the tool root and the instrument folder, so the leg is not selected under changed mode by a change that moves only records. The records its fixture T reads are the tracked specs of dGroundRules and dTrueNorth, the first line and front matter of the README of every build `memory/project/chain.toml` names, that registry itself, the instrument pins file beside the instruments, whose blobs fixture T sets to its own HEAD's, the v2 design file the instruments name, and `memory/DECISIONS.md`. After a change to any of them the route is the bar with `GATE_FULL=1`. TOOL-aBatchedPacket-2.
 """
 tag = "leg.gov.chain-packet-self-test"
 tests = ["feature.spec-tokens"]

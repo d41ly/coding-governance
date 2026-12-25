@@ -6,8 +6,6 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md](../../dBoundRoles/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md) | research | — |
-| [2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md](../../dCalibratedLens/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md) | research | — |
 | [2026-10-14-build-PLAY-dClosedLoop-1-architecture-v0.md](../build/2026-10-14-build-PLAY-dClosedLoop-1-architecture-v0.md) | research | — |
 | [2026-10-14-build-PLAY-dClosedLoop-1-architecture-v1.md](../build/2026-10-14-build-PLAY-dClosedLoop-1-architecture-v1.md) | research | — |
 | [2026-10-14-build-PLAY-dClosedLoop-1-architecture-v2.md](../build/2026-10-14-build-PLAY-dClosedLoop-1-architecture-v2.md) | research | — |
@@ -382,6 +380,7 @@
 | [2026-12-04-build-PLAY-dClosedLoop-1-askfold.md](../build/2026-12-04-build-PLAY-dClosedLoop-1-askfold.md) | research | — |
 | [2026-12-04-build-PLAY-dClosedLoop-1-override-2.md](../build/2026-12-04-build-PLAY-dClosedLoop-1-override-2.md) | override | — |
 | [2026-12-04-build-PLAY-dClosedLoop-1-override-3.md](../build/2026-12-04-build-PLAY-dClosedLoop-1-override-3.md) | override | — |
+| [2026-12-23-build-PLAY-dClosedLoop-1-instrument-pins.md](../build/2026-12-23-build-PLAY-dClosedLoop-1-instrument-pins.md) | research | — |
 | [2026-10-14-prompt-PLAY-dClosedLoop-1-1-researcher.md](../prompts/2026-10-14-prompt-PLAY-dClosedLoop-1-1-researcher.md) | journal | — |
 | [2026-10-14-prompt-PLAY-dClosedLoop-1-10-researcher.md](../prompts/2026-10-14-prompt-PLAY-dClosedLoop-1-10-researcher.md) | journal | — |
 | [2026-10-14-prompt-PLAY-dClosedLoop-1-11-researcher.md](../prompts/2026-10-14-prompt-PLAY-dClosedLoop-1-11-researcher.md) | journal | — |
@@ -622,26 +621,6 @@
 | [2026-10-20-review-PLAY-dClosedLoop-1-whole-walk-a.md](../reviews/2026-10-20-review-PLAY-dClosedLoop-1-whole-walk-a.md) | spec-audit | — |
 | [2026-10-20-review-PLAY-dClosedLoop-1-whole-walk-b.md](../reviews/2026-10-20-review-PLAY-dClosedLoop-1-whole-walk-b.md) | spec-audit | — |
 | [2026-10-20-review-PLAY-dClosedLoop-1-whole-walk-c.md](../reviews/2026-10-20-review-PLAY-dClosedLoop-1-whole-walk-c.md) | spec-audit | — |
-| [2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md](../../dConvergedCharter/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md) | research | — |
-| [2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md](../../dDeclaredLoop/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md) | research | — |
-| [2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md](../../dFairHearing/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md) | research | — |
-| [2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md](../../dFurnishedOrders/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md) | research | — |
-| [2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md](../../dGroundRules/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md) | research | — |
-| [2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md](../../dIndexedDesign/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md) | research | — |
-| [2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md](../../dKeptSession/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md) | research | — |
-| [2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md](../../dLinkedLibrary/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md) | research | — |
-| [2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md](../../dMindYourWords/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md) | research | — |
-| [2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md](../../dOrderedCharter/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md) | research | — |
-| [2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md](../../dPlacedRequest/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md) | research | — |
-| [2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md](../../dRankedPlan/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md) | research | — |
-| [2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md](../../dSafePassage/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md) | research | — |
-| [2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md](../../dScopedBuild/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md) | research | — |
-| [2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md](../../dShippedRelease/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md) | research | — |
-| [2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md](../../dTendedCadence/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md) | research | — |
-| [2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md](../../dTotalRecall/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md) | research | — |
-| [2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md](../../dTrueNorth/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md) | research | — |
-| [2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md](../../dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md) | research | — |
-| [2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md](../../dWitnessedBar/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md) | research | — |
 
 <!-- /gen:spec-records -->
 

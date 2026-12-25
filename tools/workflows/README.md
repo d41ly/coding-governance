@@ -362,6 +362,31 @@ the run, and a unit placed by path whose committed spec, found by its H1, is ano
 after the commit. Every refusal that asks for a commit names a fresh
 re-invoke, never a `resumeFromRunId` resume, because a resume replays the cached answer that refused.
 
+`commitSpecs: false` (TOOL-aLighterUnit-3) leaves that commit to the caller, so the specs ride the records
+commit between two passes. The stage then logs that the caller commits, and `nextAction` opens with the
+order to stage the authored specs, check them for bug classes and commit them there. The roster's authored
+units keep an empty `specPath` until `dispatch.resolvePathsWith` reads the staged files. The argument is a
+boolean, refused as any other value, and `false` is refused beside `specAudit`, which reads each spec at
+`HEAD`. Absent, the stage commits as above.
+
+It writes a spec only for a unit that is DUE (TOOL-aLighterUnit-2). A unit with a spec is never held back;
+one without is due once each of its parents is started, that is, its `planState` opens with `DONE` or its
+id stands in `inFlight`. A deferred unit does not hold back a unit whose parents come from `order`. Three
+optional arguments say so:
+
+| Argument | What it is | Absent |
+|---|---|---|
+| `inFlight` | the ids of the units being built: the `in flight:` part of the `start:` line, or in attended mode the units whose status is INPROGRESS | no unit is in flight, so a unit may be held longer than needed |
+| `deferred` | the ids of the units whose status column in `--plan` reads DEFERRED; a `units[].parents` list naming one still holds its unit back | no unit is set aside, so one ordered after a deferred unit stays held |
+| `units[].parents` | the ids the unit's scope row in the build README names; an empty list makes it due at once | every unit of a lower integer `order`, and none for a unit with no `order` |
+
+The hand-out's `later` holds one `{ id, order, waitsFor }` per held unit, and `nextAction` then ends on when
+to call again. Under a declared audit that call passes as `round` the next round no call of the build has
+used, and as `auditIds` the due units that get their specs in it, and `nextAction` says so. A list
+of another shape, an id the roster lacks, an `auditIds` entry naming a held unit, and parents that form a
+cycle are each refused by name before any agent. A unit whose `planState` opens with `DONE` stands in
+`skippedTerminal` and never in `roster`, in either mode.
+
 Under a declared `disposal`, every hand-out past the disposal carries `chainRecord`, the one command
 that records the round through the driver's `--record-round`. The harness renders it and never runs
 it, because the round is recorded after the caller commits the folds it joins to. A dead disposal
@@ -442,9 +467,19 @@ key from then on, and no lens or verify file an earlier default run wrote is reu
 `'instance'` for the skeptic prompts and the key of before.
 
 Every confirmed finding is given one DISPOSITION from the report step's grammar: `class:<slug>`, a
-class this run was handed; `gate:<leg>`, a leg of the leg manifest; `new:<slug>`, a slug matching
-`[a-z][a-z0-9]*(-[a-z0-9]+)*` that is no handed slug; or `none`. The handed class slugs are the
+class this run was handed or one on file; `gate:<leg>`, a leg of the leg manifest; `new:<slug>`, a slug
+matching `[a-z][a-z0-9]*(-[a-z0-9]+)*` that is neither; or `none`. The handed class slugs are the
 checklist items' slugs, read by the rule `classes` reads, so a `C<n>` label with no slug is no class.
+The names on file come from the resume probe (TOOL-aSharpLatch-3): it reads `MEMORY_ROOT` from
+`.memory-tree.conf` at the top of the reviewed repository, lists the tracked records of that root's
+`gotchas/` folder, and returns `classes`, every file name without `.md` but `INDEX.md`, beside
+`classCount`, their count. A missing file or value leaves both out, and no default root is tried. The
+list is used whole or not at all, by the rule below for `legs`, but an empty one is whole: a folder with
+no record. The names join the class slugs the synthesis is handed. A `new:` name on file is refused, and
+the refusal names the record `<name>.md`: the finding is an instance to add to that file, disposed as
+`class:<name>`. Without a whole list every `new:` is refused, and the log and RUN INTEGRITY say so. What
+this does not check: a list and a count that are wrong together, a record not tracked or added on another
+branch, and what kind a record is, since the folder also holds invariants.
 The leg names come from `gateManifest`, the name drift-audit-state's harness gives the same input
 (TOOL-dFairHearing-23), a repo-relative path refused on the `specs` rule, defaulting to the kit root's
 `gate-legs.json` as rendered at install: the resume probe reads it and returns `legs`, the `name` of
@@ -818,10 +853,10 @@ Each harness refuses, before any agent spawns: a `roles` that is not a plain obj
 own set, a value not matching `^[A-Za-z][A-Za-z0-9_-]{0,63}$`, and the value `none`, which is the review
 harness's reserved untyped literal; an untyped stage is spelled by leaving its key out.
 
-- **The builder's hand-back.** With `roles.builder` the unit agent does not edit its spec. It sets the
-  status header to CLOSED with today's date, an edit changing nothing else, and on a divergence it
-  commits nothing and returns `why` opening `DIVERGENCE:`. The unit harness returns `diverged: true`
-  exactly then, so the caller branches on a field: it has the spec-writer role revise the spec and
+- **The builder's hand-back.** With `roles.builder` the unit agent does not edit its spec. It leaves
+  the status header alone too, which the main loop sets to CLOSED in its records commit, and on a
+  divergence it commits nothing and returns `why` opening `DIVERGENCE:`. The unit harness returns
+  `diverged: true` exactly then, so the caller branches on a field: it has the spec-writer role revise the spec and
   dispatches the unit again. Untyped, the builder keeps today's order to change the spec first.
 - **The builder's divergence rule** (TOOL-dFreeFlow-2). Wherever `roles.builder` travels, the unit
   harness requires `divergence`, the value of the policy key `build.divergence`, which the main loop
@@ -840,22 +875,26 @@ harness's reserved untyped literal; an untyped stage is spelled by leaving its k
   harness's hand-out names the read in `dispatch.readDivergence`, beside `cutFacts`, only where it
   carries a builder role. It does not check whether a builder recorded every mismatch it met, nor
   whether a record's `Risk` class is honest.
+- **The start order** (TOOL-aCountedHours-39). In unattended mode the build harness's hand-out carries
+  `dispatch.startGroup` beside `declare`: read `--plan <slug> --paths` before each start, start every unit
+  its `start:` line names, at most two in flight, and build each of two in a worktree of its own through
+  `passBase` and `writes`. Both keys say that a pass does not declare the build's own README. Attended
+  mode carries neither, since it has no run-state file. The harness starts no builder itself, and it does not check that
+  the caller read the line.
 - **The fold order** (TOOL-dFreeFlow-3). On every committed return whose `sha` passes the commit
   shape and whose `specPath` lies in a build folder of its slug, the unit harness returns `fold`: a sentence
   ordering the main loop to list the deviation records the pass added, with `git diff --name-only
   --diff-filter=A <from> <sha>` over the build's `build/` folder, and, where it lists any, to run the
-  memory-tree kit's fold verb first, `build_records.py fold <each listed record>`, and on its exit 0
-  render the build index with `gen_build_index.py --write` and commit the spec with the build README
-  its render moved, `git commit -- <spec> <build>README.md`, under `Pass: none`, with no fold record
-  and no agent (TOOL-dQuickFold-2, TOOL-dQuickFold-5 S7). Its exit 3, every listed record already
+  memory-tree kit's fold verb first, `build_records.py fold <each listed record>`, just before the next
+  records commit, or before the build's close where no dispatch follows, the last unit's route
+  (TOOL-dFreeFlow-14 S2). On its exit 0 the spec it changed rides that records commit, with no fold record
+  and no agent (TOOL-dQuickFold-2, TOOL-aLighterUnit-3 S2). Its exit 3, every listed record already
   folded, owes nothing and spawns no agent. Its exit 1, the lines saying the spec writer folds the
   records, its exit 2, a `refused` line naming what it could not fold, and a kit with no `fold` verb
   each send the order on to write a fold record under `prompts/` whose Goal opens `FOLD:`,
-  render the spec writer on it, spawn that in the background beside the next dispatch, or before the
-  build's close where no dispatch follows, the last unit's route (TOOL-dFreeFlow-14 S2), render the
-  build index again, and commit the spec, the record and the build README alone under `Pass: none`,
-  so no listed record is dropped. Both commits carry one subject and trailer block, spelled once in
-  `foldCommit`.
+  render the spec writer on it and spawn that in the background, beside the next dispatch; the spec and
+  the record then ride the next records commit, so no listed record is dropped. That commit's render of
+  the build index, its README and its `Pass: none` trailer block are spelled once, in `foldCommit`.
   `<from>` is `passFrom`, the base `nextAction` reads too: `passBase` where given, else the builder's
   shaped `base`, else `<rev>`. The list comes from the pass's own commits, never from the builder's
   `deviations`, so it holds under either `divergence` value. One log line says `fold: ordered` or

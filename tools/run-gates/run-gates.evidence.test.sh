@@ -368,7 +368,12 @@ bad=0
 # two helpers every arm routes through -- so it can never drift from the arms the way a hardcoded
 # literal does. That drift is the recorded failure this leg exists for: a suite printed a fixed
 # `PASS (130 assertions)` for its whole life with no counter behind it.
-FLOOR_ASSERTIONS=410
+FLOOR_ASSERTIONS=418
+# RAISED 415 -> 418 by TOOL-aLeashedReaper-1's review fold on 2026-12-23: `check_residue_gone` beside a hanging
+# `ps`, its skip counted the same, and a residue verb that refuses and one that is absent. Counted as below.
+# RAISED 410 -> 415 by TOOL-aLeashedReaper-1 on 2026-12-23: the listings beside a hanging `ps`, two, the start
+# records, two, and the bounded residue call, one. Counted one per executed `ok … || nope` pair, each skip
+# counted the same; this pass runs no suite.
 # RAISED 409 -> 410 by TOOL-cFencedWalk-10 on 2026-12-22: a conf naming the runner is the default bar.
 # RAISED 405 -> 409 by TOOL-cFencedWalk-7 on 2026-12-22: three refused GATE_CMD shapes and one commented
 # declaration. Counted one per executed `ok … || nope` pair; this pass runs no suite.
@@ -1447,6 +1452,74 @@ for cn_s in real sleep; do
     && ok "V3 with a ps that is $cn_s, measure_foreign leaves census.ps present and empty" \
     || nope "V3 with a ps that is $cn_s, census.ps after the read is '$(wc -c < "$tmp/cn-work/census.ps" 2>&1)' bytes, its line '$cn_got'"
 done
+
+# --- TOOL-aLeashedReaper-1 AC1: the runner's own listings answer beside a `ps` that never returns ----
+# The process helpers, SLICED out of the runner, over a tree this arm starts, with the hanging `ps` first
+# on the path. A host whose `/proc` names no group lists through `ps` by design, so it is a counted skip.
+awk '/^(print_process_rows|scan_descendants|remove_descendants|scan_group|check_residue_gone)\(\) \{/,/^}/' "$RUNNER" > "$tmp/lr-fns.sh"
+if [ -r "/proc/$$/pgid" ] && timeout -k 1s 10 true >/dev/null 2>&1; then
+  timeout 120 bash -c 'echo $$ > "$1"; sleep 100; :' _ "$tmp/lr-kid" & lr_g=$!
+  for ((lr_i = 0; lr_i < 100; lr_i++)); do [ -s "$tmp/lr-kid" ] && break; sleep 0.1; done
+  read -r lr_kid < "$tmp/lr-kid"
+  mkdir -p "$tmp/lr-work"; printf '%s' "$lr_g" > "$tmp/lr-work/0.pid"
+  PATH="$cn_pd/ps-sleep:$PATH" WORK="$tmp/lr-work" timeout -k 1s 20 bash -c '. "$1"; check_residue_gone 0; echo "$RESIDUE" > "$2"' _ "$tmp/lr-fns.sh" "$tmp/lr-out"; lr_rc=$?
+  lr_got=" $(<"$tmp/lr-out") "
+  [ "$lr_rc" = 0 ] && [[ $lr_got == *" $lr_g "* && $lr_got == *" $lr_kid "* ]] \
+    && ok "aLR1-AC1 ...and check_residue_gone returns with the live worker and its child" \
+    || nope "aLR1-AC1 check_residue_gone exited $lr_rc (124: it hung) and named '$lr_got', want $lr_g and $lr_kid"
+  PATH="$cn_pd/ps-sleep:$PATH" timeout -k 1s 20 bash -c '. "$1"; scan_group "$2" > "$3"; remove_descendants "$2"' _ "$tmp/lr-fns.sh" "$lr_g" "$tmp/lr-out"; lr_rc=$?
+  lr_got=" $(<"$tmp/lr-out")"; sleep 1
+  [ "$lr_rc" = 0 ] && [[ $lr_got == *" $lr_g "* && $lr_got == *" $lr_kid "* ]] \
+    && ok "aLR1-AC1 with a ps that never returns, scan_group lists the group and the walk returns" \
+    || nope "aLR1-AC1 the sliced listings exited $lr_rc (124: they hung) and listed '$lr_got', want $lr_g and $lr_kid"
+  kill -0 "$lr_kid" 2>/dev/null \
+    && { nope "aLR1-AC1 the walked tree still holds $lr_kid"; kill -9 "$lr_kid" 2>/dev/null; } \
+    || ok "aLR1-AC1 ...and the walked tree is gone"
+  wait "$lr_g" 2>/dev/null
+else
+  skipped "aLR1-AC1 this /proc names no process group, or no timeout runs, so the listings were not run beside a hanging ps"
+  skipped "aLR1-AC1 ...nor was the walked tree looked at"
+  skipped "aLR1-AC1 ...nor was check_residue_gone"
+fi
+# --- TOOL-aLeashedReaper-1 AC2: one start record per leg start, written before an unbounded leg runs ---
+# `free` declares no ceiling and exits 0 only where its own record is already there.
+rec_repo
+printf '#!/usr/bin/env bash\nread -r id < .git/gate-run/current || [ -n "$id" ]\n[ -s ".git/gate-run/$id/1.start" ]\n' > "$REC_T/fx/free.sh"
+rec_legs '[ {"name": "bound", "argv": ["bash", "fx/a.sh"], "ceiling": 20}, {"name": "free", "argv": ["bash", "fx/free.sh"]} ]'
+rc=$(rec_run GATE_FULL=1 CLAUDE_CODE_SESSION_ID=lr-ses)
+d=$(rec_dir); lr_0=""; lr_1=""; IFS= read -r lr_0 < "$d/0.start"; IFS= read -r lr_1 < "$d/1.start"
+if timeout -k 1s 10 true >/dev/null 2>&1; then
+  [[ $lr_0 =~ ^[0-9]+$'\t'[0-9]{10}$'\t'20$'\t'lr-ses$'\t'attended$ ]] \
+    && ok "aLR1-AC2 a bounded leg's start record holds its group, start, limit, session and cause" \
+    || nope "aLR1-AC2 the bounded leg's start record reads '$lr_0'"
+else
+  skipped "aLR1-AC2 no timeout runs here, so no leg leads a group"
+fi
+[ "$rc" = 0 ] && [[ $lr_1 =~ ^-$'\t'[0-9]{10}$'\t'0$'\t'lr-ses$'\t'attended$ ]] \
+  && ok "aLR1-AC2 an unbounded leg finds its own record, group '-' and limit 0, while it runs" \
+  || nope "aLR1-AC2 rc=$rc, and the unbounded leg's start record reads '$lr_1'"
+rec_done
+# --- TOOL-aLeashedReaper-1 AC6: the residue call is bounded, and a verb that hangs is one NOTE -------
+# `run_own_residue`, SLICED out with its bound lowered, over a verb whose own child holds its output open, one
+# that exits 1, and none.
+awk '/^run_own_residue\(\) \{/,/^}/' "$RUNNER" | sed 's/-k 5s 30 /-k 1s 2 /' > "$tmp/lr-block.sh"
+run_lr_residue() { # -> lr_rc, lr_got
+  ( WORK=$tmp; PROCMON_REAP="$tmp/lr-pm/reap.py"; CEILINGS_LIVE=1; PYBIN=$DC_PY; RUN_CAUSE=attended; . "$tmp/lr-block.sh"; run_own_residue ) > "$tmp/lr-out" 2>&1; lr_rc=$?
+  lr_got=$(<"$tmp/lr-out")
+}
+mkdir -p "$tmp/lr-pm"
+printf 'import subprocess, sys, time\nsubprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])\ntime.sleep(30)\n' > "$tmp/lr-pm/tether.py"
+lr_t=$SECONDS; run_lr_residue; lr_t=$((SECONDS - lr_t))
+[ "$lr_rc" = 0 ] && [ "$lr_t" -lt 15 ] && [[ $lr_got == "run-gates: NOTE - "*"did not finish"* && $lr_got != *$'\n'* ]] \
+  && ok "aLR1-AC6 a residue verb that hangs is ended at its bound, one NOTE, and the bar goes on" \
+  || nope "aLR1-AC6 the call exited $lr_rc after ${lr_t}s and printed '$lr_got'"
+printf 'raise SystemExit(1)\n' > "$tmp/lr-pm/tether.py"; run_lr_residue
+[ "$lr_rc" = 0 ] && [[ $lr_got == "run-gates: NOTE - "*"did not finish (exit 1)"* && $lr_got != *$'\n'* ]] \
+  && ok "aLR1-AC6 a residue verb that refuses is one NOTE naming its exit" \
+  || nope "aLR1-AC6 a verb that exits 1 gave $lr_rc and printed '$lr_got'"
+rm -f "$tmp/lr-pm/tether.py"; run_lr_residue
+[ "$lr_rc:$lr_got" = 0: ] && ok "aLR1-AC6 a kit with no tether.py prints nothing" \
+  || nope "aLR1-AC6 an absent verb gave $lr_rc and printed '$lr_got'"
 
 # --- AC14: neither the turnstile ticker nor the census sampler outlives the bar --------------------
 # The DEFAULT TTL on purpose: its ticker sleeps a sixth of it, so a ticker the exit does not stop is

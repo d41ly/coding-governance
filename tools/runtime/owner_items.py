@@ -9,6 +9,7 @@ the silence rule past it, and the push to an owner with no session open.
     python owner_items.py answer <id> <option>
     python owner_items.py channel
     python owner_items.py notify-dependents <slug> withdrawn|superseded [--by <slug>]
+    python owner_items.py stopped <build> <transcript> [--dry-run]
 
 THE ITEM is one mailbox `question` from `<build>` to the recipient `project`, posted through the unattended kit's
 `--mail post` with `--item owner.<kind>`, `--default <recommended>` and `--deadline <utc>`, the subject `owner item
@@ -42,6 +43,19 @@ printing its line; then each `[[adapter]]` row at `point.notification-adapters` 
 point.notification-adapters` once. `check_owner_present` answers `yes` when a session binding with `owner: yes`
 names a transcript file modified within OWNER_PRESENT_SECONDS.
 
+A kind of `PUSHED_WHILE_PRESENT` is pushed whatever `check_owner_present` answers, under every value but
+`turn-end-only`.
+
+A STOPPED SESSION, `run_stopped` (TOOL-aNarrowedTick-2), asked by `resume-tick.sh` of each run it reads LIVE or STALE:
+`read_session_stop` reads the last STOP_TAIL_BYTES of the run's transcript, and further back only for the first error
+of a stop that fills them, and a stop is a newest main-chain `assistant` record that is an API error of a class in
+`STOP_ERRORS`. It prints `session stop — <build> · <error> ·
+since <utc>[ · resets <utc>]` and raises the item `session-stopped`, offering `resume` and `withdraw`, `resume`
+recommended, keyed by the stamp of the first error of the unbroken run of them, so a later tick over the same stop is a
+duplicate. No stop prints nothing; a transcript that shows neither prints `session stop — <build> · not read · <why>`,
+exit 0. The answer to the item runs nothing. `--dry-run` prints the line and raises nothing. A node reports nothing
+until its owner registers the tick, `gov-resume-tick`, and pushes nothing until a row is at `point.notification-adapters`.
+
 `answer` posts `owner <option>` as the owner's answer only with the terminal proof `profile.check_terminal_proof`
 gives; without it it prints the proposal, exit 2. `notify-dependents` posts one `withdrawn` or `superseded` mail
 to each build `loop_transition.py dependents` lists, the duplicate check making a re-run post nothing.
@@ -49,8 +63,9 @@ to each build `loop_transition.py dependents` lists, the duplicate check making 
 Exit 0 done; 1 a driver verb's own exit 1 passed on; 2 a refusal, printed on one line.
 
 WHAT IT DOES NOT CHECK: that the owner read a pushed item; a raiser's clock offset from the deciding node's, which
-moves an item's expiry by that offset; and a reminder lost between a push and the park's ack, which a later tick
-sends again.
+moves an item's expiry by that offset; a reminder lost between a push and the park's ack, which a later tick
+sends again; and, of a stopped session, one that began and ended between two ticks, one inside a sub-agent, and one
+with over STOP_TAIL_BYTES of other records behind its newest error, which reads `not read`.
 """
 from __future__ import annotations
 
@@ -79,9 +94,17 @@ SAY = "owner item"
 #: past `runtime.restarts` in an hour, and a position answering `invalid-input`; and a cycle of builds waiting on each
 #: other, which the wait graph raises (TOOL-dWellOiledMachine-50 S4).
 OWNER_ITEM_KINDS = ("fork", "owner-gate", "ratification", "owner-write", "refusal", "approval", "wait-deadline",
-                    "hold-ceiling", "restarts", "invalid-input", "cycle")
+                    "hold-ceiling", "restarts", "invalid-input", "cycle", "session-stopped")
 #: The kinds silence never decides (S5).
 OWNER_ONLY_KINDS = ("ratification", "owner-write")
+#: The kinds pushed while an owner session reads as open (TOOL-aNarrowedTick-2 S3): the stopped run has just written
+#: its own transcript, so under an `owner: yes` binding the presence test would skip the one push its item gets.
+PUSHED_WHILE_PRESENT = ("session-stopped",)
+#: The `error` words of a login or usage-limit stop, a closed set, so the word an item carries is never free text of
+#: the transcript. The first and the last were seen on node a (PINNED 2026-12-23); the other three are UNVERIFIED.
+STOP_ERRORS = ("authentication_failed", "oauth_org_not_allowed", "account_on_hold", "billing_error", "rate_limit")
+#: How much of a transcript's end is read for a stop. An idle wake wrote 295 KB behind one error (PINNED 2026-12-23).
+STOP_TAIL_BYTES = 1024 * 1024
 #: How recently an owner's transcript moved for the owner to read present: the node tick's period.
 OWNER_PRESENT_SECONDS = 600
 NOTIFY_POINT = "point.notification-adapters"
@@ -217,16 +240,18 @@ def check_owner_present(repo):
     return "no"
 
 
-def check_push_due(repo, park=False):
-    """Whether `notify.owner-items` pushes a raised item, or with `park` a park, to the owner now."""
+def check_push_due(repo, kind=None, park=False):
+    """Whether `notify.owner-items` pushes a raised item of `kind`, or with `park` a park, to the owner now."""
     rule = read_push_rule(repo)
     if rule == "turn-end-only" or (park and rule != "push-items-and-parks"):
         return False
+    if kind in PUSHED_WHILE_PRESENT:
+        return True
     return check_owner_present(repo) == "no"
 
 
 def check_push_text(text, repo):
-    """None where `secret_scan.py payload adapter` passes `text`, else the line it printed."""
+    """None where `secret_scan.py payload adapter` passes `text`, else the line it printed, or one naming its timeout."""
     fd, path = tempfile.mkstemp(prefix="owner-item-", suffix=".txt")
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
@@ -234,6 +259,8 @@ def check_push_text(text, repo):
         p = subprocess.run([sys.executable, str(HERE / "secret_scan.py"), "payload", "adapter", path], cwd=str(repo),
                            capture_output=True, encoding="utf-8", errors="replace", timeout=READ_TIMEOUT_S,
                            stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired:
+        return f"scan — refused · adapter · no answer within {READ_TIMEOUT_S} s"
     finally:
         os.unlink(path)
     return None if p.returncode == 0 else read_last_line(p.stdout, f"scan — refused · adapter · exit {p.returncode}")
@@ -260,11 +287,11 @@ def print_no_channel(rule):
         print(f"notify — terminal · {rule}: no push channel registered at {NOTIFY_POINT}")
 
 
-def push_owner_item(item, repo):
-    """Push the text `item` through the channel (S7): the adapter scan first, a refusal pushing nothing and printing
-    its line; then each row `read_channel_rows` returns, its `run` argv given the text on stdin. -> how many rows
+def push_owner_item(item, repo, scanned=False):
+    """Push the text `item` through the channel (S7): the adapter scan first, unless the caller `scanned` this text, a
+    refusal pushing nothing and printing its line; then each row `read_channel_rows` returns, its `run` argv given the text on stdin. -> how many rows
     took it."""
-    why = check_push_text(item, repo)
+    why = None if scanned else check_push_text(item, repo)
     if why is not None:
         print(why)
         return 0
@@ -316,7 +343,7 @@ def raise_owner_item(kind, build, options, recommended, change=None, flow_change
     hours, why = read_policy_value("run.owner-deadline", repo)
     if hours is None:
         raise Refused(f"run.owner-deadline is unread · {why}")
-    due = check_push_due(repo)
+    due = check_push_due(repo, kind)
     utc = derive_owner_deadline(hours)   # the raise's time: taken after every read, just before the scan and the post
     line = f"{SAY} — {kind} · {build} · deadline {utc}"
     body = render_item_body(kind, build, options, recommended, loosens, change, attended, hours, note)
@@ -325,8 +352,7 @@ def raise_owner_item(kind, build, options, recommended, change=None, flow_change
     if due:
         why = check_push_text(text, repo)
         if why is not None:
-            print(why)
-            raise Refused("the item's text holds a token shape, so it is neither pushed nor posted")
+            raise Refused(f"the item is neither pushed nor posted · {why}")
     path = write_body_file(body)
     try:
         rc, out = run_driver(repo, "--mail", "post", build, "--to", "project", "--kind", "question", "--subject",
@@ -345,8 +371,77 @@ def raise_owner_item(kind, build, options, recommended, change=None, flow_change
     print(posted[0])
     print(line)
     if due:
-        push_owner_item(text, repo)
+        push_owner_item(text, repo, scanned=True)
     return 0
+
+
+def read_session_stop(path):
+    """(stop, why) of the transcript at `path` (TOOL-aNarrowedTick-2): `stop` is `(error, since, resets or None)` where
+    the newest main-chain assistant record in the last STOP_TAIL_BYTES is an API error of a class in STOP_ERRORS, else
+    None; `why` says what kept the file from showing either. Where that window holds errors and no normal reply, it reads
+    further back, to the reply or the file's start, since `since` is the item's key and may not move. User, queue and untimed records decide nothing, since an
+    idle wake keeps writing them behind the error. Refused where the first error of the episode carries no UTC stamp,
+    since no key could then tell two episodes apart."""
+    size = STOP_TAIL_BYTES
+    while True:
+        try:
+            with open(path, "rb") as fh:
+                start = max(0, fh.seek(0, os.SEEK_END) - size)
+                fh.seek(start)
+                lines = fh.read(size).split(b"\n")
+        except OSError as exc:
+            return None, f"the transcript does not read: {exc.strerror}"
+        newest = oldest = None
+        for raw in reversed(lines[1:] if start else lines):   # a cut window opens on a fragment
+            try:
+                rec = json.loads(raw)
+            except (ValueError, RecursionError):
+                continue
+            if not isinstance(rec, dict) or rec.get("type") != "assistant" or rec.get("isSidechain"):
+                continue
+            if rec.get("isApiErrorMessage") is not True:
+                if newest is None:
+                    return None, None
+                break
+            if newest is None:
+                if rec.get("error") not in STOP_ERRORS:
+                    return None, None
+                newest = rec
+            oldest = rec
+        else:
+            if newest is not None and start:   # errors alone up to the cut: the first of them may lie before it
+                size *= 2
+                continue
+        break
+    if newest is None:
+        return None, f"no assistant record in its last {STOP_TAIL_BYTES} bytes"
+    since = re.sub(r"\.[0-9]+Z$", "Z", str(oldest.get("timestamp")))
+    if not STAMP_RE.fullmatch(since):
+        raise Refused("the first error record of the session stop carries no UTC timestamp, so no key names it")
+    quota = newest.get("quotaLimits")
+    at = quota.get("resetsAt") if isinstance(quota, dict) else None
+    try:
+        resets = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(at)) if type(at) is int else ""
+    except (ValueError, OverflowError, OSError):
+        resets = ""
+    return (newest["error"], since, resets if STAMP_RE.fullmatch(resets) else None), None
+
+
+def run_stopped(build, transcript, dry_run):
+    """TOOL-aNarrowedTick-2 S1, S2: the stop at the end of `transcript` raised as one item of `build` -> the exit."""
+    stop, why = read_session_stop(transcript)
+    if why is not None:
+        print(f"session stop — {build} · not read · {why}")
+        return 0
+    if stop is None:
+        return 0
+    error, since, resets = stop
+    facts = f"{error} · since {since}" + (f" · resets {resets}" if resets else "")
+    print(f"session stop — {build} · {facts}" + (" · would raise session-stopped (dry-run)" if dry_run else ""))
+    if dry_run:
+        return 0
+    return raise_owner_item("session-stopped", build, ["resume", "withdraw"], "resume", key=since,
+                            note=f"stopped: {facts}")
 
 
 def read_item_rows(repo, state=None):
@@ -492,6 +587,10 @@ def build_parser():
     p.add_argument("slug")
     p.add_argument("notice")
     p.add_argument("--by")
+    p = sub.add_parser("stopped")
+    p.add_argument("build")
+    p.add_argument("transcript")
+    p.add_argument("--dry-run", action="store_true")
     return ap
 
 
@@ -517,6 +616,8 @@ def main(argv) -> int:
             return run_answer(args.item, args.option, repo)
         if args.verb == "channel":
             return print_channel(repo)
+        if args.verb == "stopped":
+            return run_stopped(args.build, args.transcript, args.dry_run)
         return notify_dependents(args.slug, args.notice, args.by)
     except Refused as exc:
         print(f"{SAY} — refused · {exc}")

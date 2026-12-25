@@ -996,6 +996,9 @@
 <!-- slot: slugs -->
 <!-- slot: manifest -->
 
+## harness.tier2-review.synth-classes-none
+<!-- units: message.harness.tier2-review.synth-classes-none -->
+
 ## harness.tier2-review.synth-dispositions
 <!-- units: message.harness.tier2-review.synth-dispositions -->
 <!-- slot: unclassed-line -->
@@ -1775,6 +1778,7 @@
 <!-- units: message.harness.unattended-unit.steps-own -->
 <!-- slot: pass-base -->
 <!-- slot: writes -->
+<!-- slot: build-folder -->
 
 ## harness.unattended-unit.steps-own-recorded
 <!-- units: message.harness.unattended-unit.steps-own-recorded -->
@@ -1782,6 +1786,7 @@
 <!-- slot: writes -->
 <!-- slot: record-prefix -->
 <!-- slot: unit-id -->
+<!-- slot: build-folder -->
 
 ## harness.unattended-unit.steps-recorded
 <!-- units: message.harness.unattended-unit.steps-recorded -->

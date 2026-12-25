@@ -130,7 +130,7 @@ tag-shaped word that is not a citation, quote it another way, with doubled backt
   not graded for it` and is never red; at a repository that installed the kit, which holds no chain
   registry of its own, that is every owner. See "Where a purpose is read" below.
 - **positional** — a positional reference the list `memory/project/positional-refs.txt` does not
-  hold, or a row the tree no longer cites, save a listed copy (below); an absent list is red, and so is a
+  hold, or a row the tree no longer cites, save one for a saved prompt log (below); an absent list is red, and so is a
   `git grep` that fails, which exits 2 with git's words. The list is a ledger population,
   `positional-refs`: a header line naming it, then one row per reference, its key fields (the citing
   path and the reference) then the count, the SHA it was seeded at and its disposition, TAB-separated.
@@ -142,17 +142,20 @@ tag-shaped word that is not a citation, quote it another way, with doubled backt
   `instructions-legacy.txt` (keyed by path), both under `memory/project/`, are ledger rows too. Where the list's folder,
   `<MEMORY_ROOT>/project/`, is absent too, as at a repository with no memory tree adopted, the arm
   prints `tags: positional · unarmed: <MEMORY_ROOT>/project is absent, so no memory tree is adopted
-  here` and is never red. A rendered handoff (a file directly under a build's `prompts/` folder that
-  carries its own `gov:handoff` marker) cannot be edited once it is sent, so a citation inside a
-  block it was handed from a record, the fenced lines under a `record:` fact line, is a copy: it is
-  printed `positional — handed: <path>:<line> <ref> (copied from <record>)`, never red and never a
-  list row, and the summary counts `handed copies`. The record it was copied from is still graded,
-  so fix the citation there. A row the list already holds whose reference is now only such a copy prints
-  `positional — listed copy: <path> <ref> is now a copy handed from <record>`. It is not red and not
-  counted as stale, and the positional check's `shrink` verb drops the row. The skip does not check that the
-  copy matches its source, and a copy of a
-  record the repository does not hold, such as the orientation card's (`record:card/<session id>`),
-  is graded nowhere. A citation the handoff itself writes, outside every handed block, is graded.
+  here` and is never red. A saved prompt log (a Markdown file directly under a build's `prompts/` folder that
+  carries its own `gov:handoff` marker) cannot be edited once it is sent, so nothing in it is graded: no
+  line citation, section citation, pinned line or symbol citation, and no unpinned figure. The summary
+  counts `saved prompt logs passed over`. The other files of that folder, such as a brief or a file that only
+  quotes a marker inside a fence, are graded as any record is. A row the list already holds for a log prints
+  `positional — listed log: <path> <ref> is in a saved prompt log, which no pin check grades`. It is not red
+  and not counted as stale, and the positional check's `shrink` verb drops the row. The check tells a log by
+  its place and its marker, not by who wrote it. A repository that holds a log and no roles kit is refused, exit 2.
+  To check your own files before you commit, name them: `python tools/playbook/positional.py check <file>...` <!-- usage: script:tools/playbook/positional.py#check c4964c7b -->
+  reads those files alone, a file git does not track yet too, and prints for them what the whole run prints.
+  A name that is no file git lists, a directory or an ignored file, exits 2.
+  `python tools/playbook/writing_practice.py check pinned-facts <file>...` <!-- usage: script:tools/playbook/writing_practice.py#check 6b7b6154 -->
+  does the same for unpinned figures.
+  A run over a named file does not see a citation in another file that your change breaks, such as one of a symbol you renamed: the whole run does.
 - **unclosed fence** — a Markdown file that opens a code fence and never closes it, printed as
   `<path>:<line> · unclosed fence ·` at the line the fence opens. Every line after it is inside the
   fence, so a citation there goes unread; close the fence. Under `memory/builds/` the file is a frozen
