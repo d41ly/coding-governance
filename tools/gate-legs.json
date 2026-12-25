@@ -1393,7 +1393,7 @@
       "{prefix}/memory-tree/routed_commits.py"
     ],
     "reads": {
-      "base": "it grades the commits past the GATE_PUSH_BASE the pre-push hook exports, so a verdict cached against one base says nothing about another (TOOL-aRoutedQuill-3).",
+      "base": "it grades the commits past the GATE_PUSH_BASE the pre-push hook exports, and past the landed tip where none is exported, so a verdict cached against one base or tip says nothing about another (TOOL-aRoutedQuill-3, TOOL-aLapsedWaiver-3).",
       "history": "its verdict is a function of the commit GRAPH, not of the tree alone: two commits with one tree and different messages grade differently (TOOL-aRoutedQuill-3)."
     },
     "guard": [],
@@ -1430,7 +1430,10 @@
       "{prefix}/roles/",
       "{prefix}/workflows/replay_scorer.py",
       "{prefix}/workflows/review_replay.py",
-      "{prefix}/runlog/"
+      "{prefix}/runlog/",
+      "{prefix}/run-gates/regen.py",
+      "{prefix}/run-gates/held_halves.py",
+      "{prefix}/run-gates/profile_bar.py"
     ],
     "chunk": "selftests",
     "subject": "kit",

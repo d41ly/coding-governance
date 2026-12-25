@@ -246,6 +246,9 @@ def read_commits(repo, revs, keys, files=False, run=None) -> list:
     (committer, ISO), `subject` (the first paragraph joined) and `trailers`, each requested key mapped
     to the list of its values, by git's own trailer parse. `files` adds `paths`, renames read as a
     deletion plus an addition. `run(repo, argv)` is the consumer's git runner, returning stdout bytes.
+    Every field and record ends at a NUL, the one byte no commit and no path can hold, so a subject holding a
+    control character is read like any other (TOOL-aLapsedWaiver-2). The call itself switches off the text that git
+    prints ahead of a signed commit under `log.showSignature`, so a runner that pins no setting reads one too.
 
     ValueError names a requested key the table does not register, or outside the floor where no table
     registers one, and a stream that ends mid-record."""
@@ -254,21 +257,25 @@ def read_commits(repo, revs, keys, files=False, run=None) -> list:
         if key not in registered:
             where = table.as_posix() if table else "the floor keys, no trailer key table registering any"
             raise ValueError(f"the trailer key '{key}' is not registered in {where}, so no commit is read for it")
-    fmt = "%x1e%H%x1f%P%x1f%cI%x1f%s" + "".join(
-        f"%x1f%(trailers:key={k},valueonly,unfold,separator=%x1d)" for k in keys) + "%x1f"
-    argv = ["log", *(("-z", "--root", "--no-renames", "--name-only") if files else ()), "--no-color",
-            f"--format={fmt}", *revs, "--"]
-    raw = (run or run_git)(repo, argv).decode("utf-8", "replace")
+    fmt = "%x00%H%x00%P%x00%cI%x00%s" + "".join(
+        f"%x00%(trailers:key={k},valueonly,unfold,separator=%x1d)" for k in keys) + "%x00"
+    argv = ["log", "-z", *(("--root", "--no-renames", "--name-only") if files else ()), "--no-color",
+            "--no-show-signature", f"--format={fmt}", *revs, "--"]
+    # One record: an empty token, the fields, an empty token, then with `files` the paths, the first behind a
+    # line end. A path is never empty, so the next empty token opens the next record or ends the stream.
+    tokens, width, at = (run or run_git)(repo, argv).decode("utf-8", "replace").split("\0"), 4 + len(keys), 0
     commits = []
-    for rec in raw.split("\x1e")[1:]:
-        fields = rec.split("\x1f", 4 + len(keys))
-        if len(fields) != 5 + len(keys):
+    while at < len(tokens) - 1:
+        fields, end = tokens[at + 1:at + 1 + width], at + 1 + width
+        after = next((i for i in range(end + 1, len(tokens)) if not tokens[i]), 0)
+        if tokens[at] or tokens[end:end + 1] != [""] or not after:
             raise ValueError("the log stream ends inside a commit record; a truncated stream is not a clean one")
         commit = {"sha": fields[0], "parents": fields[1].split(), "date": fields[2], "subject": fields[3],
                   "trailers": {k: [v.strip() for v in fields[4 + i].split("\x1d")] if fields[4 + i] else []
                                for i, k in enumerate(keys)}}
         if files:
-            commit["paths"] = [p for p in re.split(r"[\0\n]", fields[-1]) if p]
+            commit["paths"] = [p.removeprefix("\n") for p in tokens[end + 1:after]]
+        at = after
         commits.append(commit)
     return commits
 

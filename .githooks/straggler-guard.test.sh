@@ -90,7 +90,7 @@ PY=$(resolve_python) || { echo "FAIL no usable python launcher"; exit 2; }
 
 # 57, then 83: the F6 fold of the closing diff review round 1 added exactly 26 executed assertions —
 # 21 conf-table agreement rows, the finding's two spellings read as builds, and 2 x 2 end to end.
-FLOOR_ASSERTIONS=84
+FLOOR_ASSERTIONS=85
 
 TMP=$(mktemp -d) || exit 2
 trap 'rm -rf "$TMP"' EXIT
@@ -488,12 +488,15 @@ printf -- '- TOOL-xFix-9 - a feature row\n' >> "$N/memory/backlog/TOOL.md"
 git -C "$N" commit -q --no-verify -am "a feature commit"
 out=$(run_in "$N" git push origin featn); rc=$?
 [ "$rc" = 0 ] || print_failure "AC7: with no straggler-guard.sh beside it the shipped pre-push refused a feature push — every push-main adopter (rc=$rc): $out"; add_arm
-# The one line allowed is the secret scan's, which says aloud that no runtime kit is installed here
-# (TOOL-dWellOiledMachine-17): every `pre-push:` line of this push is that one, and one is there.
-printf '%s\n' "$out" | grep 'pre-push:' | grep -vq 'the secret scan did NOT run' \
+# The two lines allowed are the secret scan's and the routed-commits check's, which say aloud that no runtime kit
+# (TOOL-dWellOiledMachine-17) and no memory-tree kit (TOOL-aLapsedWaiver-2) is installed here: every `pre-push:` line
+# of this push is one of them, and each is there.
+printf '%s\n' "$out" | grep 'pre-push:' | grep -vq -e 'the secret scan did NOT run' -e 'the routed-commits check did NOT run' \
   && print_failure "AC7: the library-absent block printed a line: $out"; add_arm
 check_contains "$out" "the secret scan did NOT run" \
   || print_failure "AC7: the library-absent push did not say that no secret scan ran: $out"; add_arm
+[ "$(grep -c 'the routed-commits check did NOT run' <<< "$out")" = 1 ] \
+  || print_failure "TOOL-aLapsedWaiver-2 AC8: the library-absent push did not say once that no routed-commits check ran: $out"; add_arm
 git -C "$N.git" rev-parse --verify --quiet refs/heads/featn >/dev/null \
   || print_failure "AC7: the library-absent feature push did not reach the remote"; add_arm
 

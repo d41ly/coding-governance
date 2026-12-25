@@ -49,10 +49,10 @@ The build method: how to spec, review and build, rendered from the memory-tree k
 - status `shipped` · streams `tooling` · dossier `memory/map/features/build-method.md`
 - decisions 1: `TOOL-aWrittenMethod-1`
 - gate-legs 3: `method carriers (every pointer declared)`, `method-carriers self-test`, `build-method size`
-- gotcha-classes 34: `fold-text-is-unreviewed-surface.md`, `comment-claims-a-complete-list.md`, `procedure-omits-a-step-its-gate-demands.md`, `restated-rule-drops-its-other-arms.md`, `amendment-leaves-its-other-half-standing.md`, `a-cmd-percent-var-in-a-bash-criterion-stays-literal.md`, `a-folded-field-leaves-its-row-shape-docs-behind.md`, `one-value-field-records-a-mixed-outcome.md`, `criterion-asserts-what-its-own-command-cannot-show.md`, `observation-before-the-last-fold-of-the-same-commit.md`, `hand-named-gate-list-green-while-the-bar-reds.md`
-- guides 1: `BUILD-METHOD.md`
+- gotcha-classes 38: `fold-text-is-unreviewed-surface.md`, `comment-claims-a-complete-list.md`, `exemption-declared-by-the-graded-change.md`, `one-merge-base-read-as-the-only-one.md`, `one-unreadable-item-voids-the-batch-verdict.md`, `retired-escape-leaves-a-state-with-no-remedy.md`, `procedure-omits-a-step-its-gate-demands.md`, `restated-rule-drops-its-other-arms.md`, `amendment-leaves-its-other-half-standing.md`, `a-cmd-percent-var-in-a-bash-criterion-stays-literal.md`, `a-folded-field-leaves-its-row-shape-docs-behind.md`, `one-value-field-records-a-mixed-outcome.md`
+- guides 1
 - globs 2
-- cut 25 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 29 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## build-readme-surface
 

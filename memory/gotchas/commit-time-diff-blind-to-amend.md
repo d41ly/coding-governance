@@ -59,6 +59,25 @@ Gated by the two message-only-amend arms and the hook selector's arm:
 
 A new commit-time check owes the same arm: a message-only amend of the commit that made the change.
 
+One check is a stated exception: since `TOOL-aLapsedWaiver-2` the `commit-msg` hook asks
+`tools/memory-tree/routed_commits.py` of every commit, and that verb reads HEAD's own change for a red fix
+that names no specced unit and for no other message. Three amends pass it, and the push refuses each:
+
+- one of the message alone, which drops the unit id. Reading HEAD's change as well would refuse every records
+  commit that names no unit and stands on a product commit;
+- one that adds product code to the commit that holds the spec. Refusing on HEAD's change would refuse the first
+  product commit after a spec commit, the normal case;
+- one that grows a red fix past a limit, since the verb counts what the index adds to HEAD.
+
+Block F12 of `tools/memory-tree/transition-audit.test.sh` holds the three, each passed by the hook and refused by
+`--grade-commits`.
+
+The same blindness can refuse too much. An amend of a merge reads as a commit with one parent, so its message was
+refused for naming no unit, where no rule grades a merge. The verb now reads a message that keeps the subject of a merge
+at HEAD as that amend, and a refusal under another subject names the two steps that do it. The `mergeamend` arm of
+`tools/memory-tree/routed_commits.py --selftest` holds both. A new commit-time check that grades messages owes it too: an
+amend of a merge, with a change staged that the check grades.
+
 ## Related
 
 [[failed-stage-reads-as-nothing-staged]] — another early verdict that reads an empty staged set as

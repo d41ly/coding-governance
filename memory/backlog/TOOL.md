@@ -164,6 +164,7 @@ Cite ids, never line numbers.
 | [TOOL-aKeyedAnnotation-11](../builds/aKeyedAnnotation/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | A LIVE SPEC OF THE aMendedLedger BUILD CITES THE CODEBASE-MAP CONF BY… |
 | [TOOL-aKeyedAnnotation-12](../builds/aKeyedAnnotation/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | NO ARM ASSERTS THE LIVENESS OF A SIGNAL WHOSE DECLARATION IS A GLOB… |
 | [TOOL-aKeyedAnnotation-13](../builds/aKeyedAnnotation/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | NOTHING STOPS A SECOND MODULE BINDING THE RECALL EXTRACTOR'S… |
+| [TOOL-aLapsedWaiver-4](../builds/aLapsedWaiver/BACKLOG.md) | OPEN | LOW | — | 2026-12-25 | HAND THE REMOTE TO THE GOV-FIRST WALK. In a clone with two remotes, no… |
 | [TOOL-aLeakedHandle-4](../builds/aLeakedHandle/BACKLOG.md) | OPEN | — | — | 2026-09-10 | THE CARRIED SITES IN memory/project/substitution-fed-loops.txt ARE A… |
 | [TOOL-aLeakedHandle-5](../builds/aLeakedHandle/BACKLOG.md) | OPEN | — | — | 2026-09-10 | A LEG KILLED WITH **NO DECLARED CEILING** STILL NAMES ONLY AN EXIT… |
 | [TOOL-aLevelledCopy-4](../builds/aLevelledCopy/BACKLOG.md) | OPEN | LOW | — | 2026-10-09 | tools/push-main.sh sets GIT_SSH_COMMAND whenever the environment has… |
@@ -690,14 +691,12 @@ Cite ids, never line numbers.
 | [TOOL-dLinkedLibrary-110](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | THE MAP README HAS TWO CONTRACTS. TOOL-dLinkedLibrary-25 AC2 has… |
 | [TOOL-dLinkedLibrary-111](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | SEEN-RED OWES A RETIRED SPEC'S ARMS. seen_red.py --build reads every… |
 | [TOOL-dLinkedLibrary-119](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | A BUILDER MOVES A PIN ITS SPEC NEVER NAMES. TOOL-dLinkedLibrary-43 and… |
-| [TOOL-dLinkedLibrary-120](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | EIGHT RED-FIXES RAN OVER THE INLINE LANE, WAIVED UNATTENDED. a28c8c61,… |
 | [TOOL-dLinkedLibrary-121](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | BUILDERS COMMIT TOOLS CODE WITHOUT CODE_ENRICH. Several dLinkedLibrary… |
 | [TOOL-dLinkedLibrary-122](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | THE POSITION READ IS SLOW AND LAGS. Through this run the card's forks… |
 | [TOOL-dLinkedLibrary-123](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | RECORD-ORIGIN IS UNARMED ON THE REAL TREE. TOOL-dLinkedLibrary-37's… |
 | [TOOL-dLinkedLibrary-124](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | UNIT 116'S TWO NEW ARMS ARE UNSEEN RED. TOOL-dLinkedLibrary-116's… |
 | [TOOL-dLinkedLibrary-126](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | THE ASKS_CMD WITNESS IS A DEAD PROBE. At VERIFYING the phase verb… |
 | [TOOL-dLinkedLibrary-127](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | DISPATCHED BRIEFS CARRY NO --BRIEF ROW. Sixteen units were dispatched… |
-| [TOOL-dLinkedLibrary-128](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | MAIN CARRIES TWO COMMITS ROUTED-COMMITS REDS. Graded whole,… |
 | [TOOL-dLinkedLibrary-129](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | A STOPPED BACKGROUND BAR LEAVES ITS PROCESS TREE ALIVE. Stopping a… |
 | [TOOL-dLinkedLibrary-130](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | GATES-GREEN ROUTES A WEDGED HOST'S TIMEOUTS AS OWN. The close's bar at… |
 | [TOOL-dLinkedLibrary-132](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-16 | A RED-FIX TRAILER IS GRADED ONLY AT THE BAR. A Red-fix: trailer must… |

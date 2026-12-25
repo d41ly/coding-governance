@@ -121,6 +121,17 @@ text = "\n[charter]\nadopter_rules = \"\"\"\n- Name the upgrade-walk plant adopt
 expect = "carried"
 contains = "[charter]"
 
+# TOOL-aLapsedWaiver-3: one waived commit, so `memory-tree/routed-commit-waivers-retired` has a key to take
+# out and its skip case reads the step load-bearing. `contains` reads the note beside the key, which the step
+# keeps; it does not check that the key went, which the step's own witness does.
+[[plant]]
+id = "routed-waiver"
+path = ".memory-tree.conf"
+edit = "append"
+text = "\n# upgrade-walk plant routed-waiver: an adopter's own note\nROUTED_COMMIT_WAIVED=\"0123456789ab\"\n"
+expect = "carried"
+contains = "# upgrade-walk plant routed-waiver: an adopter's own note"
+
 [[gov_plant]]
 id = "withdraw-one"
 what = "the hooks README dropped from its descriptor's [[files]], so gov no longer ships an installed file"

@@ -304,7 +304,9 @@ fail=0
 # block; no suite ran in the pass.
 # 198 = 138 + the 60 rows of the other side, its 181 less the 121 both sides started from, added at the merge of
 # origin/main at 1416e63c45; no suite ran in the pass.
-FLOOR_ASSERTIONS=198
+# 199 = 198 + TOOL-aLapsedWaiver-2's one row, 68b, counted off the block; no suite ran in the pass.
+# 200 = 199 + its closing review's one row, 28b, counted off the block; no suite ran in the pass.
+FLOOR_ASSERTIONS=200
 # An arm that meets another landing's ticket fails at once instead of waiting for it (TOOL-aQueuedLanding-1).
 # The life is the lander's default: one inherited from the machine would red arms 65 and 66.
 export GOV_LANDING_TICKET_WAIT=0; unset GOV_LANDING_TICKET_LIFE
@@ -1609,6 +1611,34 @@ if [ -n "$_rg_k" ]; then
     *) bad "28 the prepared merge carries the stale bug-class index, or the tree was left dirty: $out28" ;;
   esac
 
+  # 28b — TOOL-aLapsedWaiver-2, its closing review's M4: with two remotes and no GOV_REMOTE, --prepare hands the remote it
+  #      chose on the branch to what it starts with HEAD detached. The regeneration files a landed bad commit in the
+  #      debt file of the prepared merge, and the merge's commit-msg hook reads the name. Staged by each hand-over cut.
+  #      The clone drops the deployer, as an adopter has none: beside one the gov-first walk asks for the remote itself,
+  #      and refuses. WHAT THIS DOES NOT CHECK: that walk, and the attended path, whose HEAD is on the branch.
+  _rw28=$(cd "$HERE" && for d in */; do [ -f "$d/routed_commits.py" ] && { printf '%s' "${d%/}"; break; }; done)
+  if [ -z "$_rw28" ] || [ -z "$_py_arms" ]; then
+    skipped=1; echo "  skip — 28b no memory-tree kit beside this lander, or no python launcher, so the two-remote arm did not run"
+  else
+    out28b=$(
+      unset GOV_REMOTE GATE_PUSH_BASE; build_regen_fixture "$tmp/remote28b.git" "$tmp/work28b" || exit 1
+      p28=$(sed -n 's/^ROUTED_PATHS=//p' .memory-tree.conf | tr -d "\"'" | cut -d' ' -f1); echo x > "${p28%/}/fix-28b.txt"
+      [ -z "$_mt_gk" ] || git rm -q -- "${KIT_REL}$_mt_gk/govkit.py"
+      git add -A && git commit -q --no-verify -m "fix: landed with no unit" && git push -q --no-verify origin main || exit 1
+      B28=$(git rev-parse HEAD); git remote add up "$tmp/remote28b.git"
+      git checkout -q -b feat; git config branch.feat.remote origin; git commit -q --no-verify --allow-empty -m "TOOL-tFix-28: work"
+      printf '#!/usr/bin/env bash\necho "$GOV_REMOTE" > "%s/seen28b"\n' "$tmp" > "$(git config core.hooksPath)/commit-msg"
+      chmod +x "$(git config core.hooksPath)/commit-msg"
+      bash "$lander" --prepare --slug tTwoRemotes 2>&1; echo "rc=$?"
+      git show "HEAD:${_mr:-memory}/project/routed-debt.txt" 2>/dev/null | grep -q "^$B28"$'\t' && echo filed=1
+      echo "hook=$([ ! -f "$tmp/seen28b" ] || echo "$(<"$tmp/seen28b")")"
+    )
+    case "$out28b" in
+      *rc=0*filed=1*hook=origin*) ok "28b ALW2 M4 of two remotes --prepare hands the one it chose to the regeneration, which files a landed bad commit, and to the merge" ;;
+      *) bad "28b ALW2 M4 a detached step of --prepare did not learn the remote: $out28b" ;;
+    esac
+  fi
+
   # 29 (AC2) — the attended landing commits the regeneration as `regen: …` with `Pass: none`, and lands it.
   out29=$(
     build_regen_fixture "$tmp/remote9.git" "$tmp/work9" || exit 1
@@ -2770,6 +2800,15 @@ else
   [[ $g68 =~ ^1\ 1\ \|\ 1\ [0-9a-f]+\ build:tOne$ && $out68 == *CONFLICTS* && $out68b == *CONFLICTS* ]] \
     && ok "68 AQL1 AC5 a --prepare that conflicts gives back the ticket it took and keeps the one an earlier call took" \
     || bad "68 AQL1 AC5 a failed --prepare kept what it took, or dropped what it found: [$g68] $out68 | $out68b"
+  # 68b — TOOL-aLapsedWaiver-2 AC14: a merge that a commit-msg hook refuses is no conflict. The lander says what the hook
+  #      said, and leaves the branch where it was, checked out over a clean tree. Red with every failure read as a conflict.
+  git -C "$FX/a" checkout -q one; m68=$(git -C "$FX/a" rev-parse one); h68=$(git -C "$FX/a" config core.hooksPath)/commit-msg
+  printf '#!/usr/bin/env bash\necho "the stub: no unit id"\nexit 1\n' > "$h68"; chmod +x "$h68"
+  out68c=$(run_ticket_land a --prepare --slug tOne); g68c="$? $(git -C "$FX/a" symbolic-ref --short HEAD) $(git -C "$FX/a" status --porcelain | grep -c .)"
+  rm -f "$h68"
+  [[ $g68c == "1 one 0" && $(git -C "$FX/a" rev-parse one) == "$m68" && $out68c == *"the stub: no unit id"*"was REFUSED"* && $out68c != *CONFLICTS* && $out68 != *"was REFUSED"* ]] \
+    && ok "68b ALW2 AC14 a merge a hook refuses prints what the hook said and names no conflict, and the branch is unmoved" \
+    || bad "68b ALW2 AC14 a merge a hook refused was not told from a conflict: [$g68c] $out68c"
   # 69 — AC6: a --land the hook refuses keeps the ticket for the retry.
   git -C "$FX/a" checkout -q one; run_ticket_land a --prepare --slug tOne >/dev/null; : > "$FX/hook-red"
   out69=$(run_ticket_land a --land --slug tOne); g69="$? $(read_ticket_line)"; rm -f "$FX/hook-red"

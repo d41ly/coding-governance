@@ -990,7 +990,7 @@ rm -f "$_gd30/gate-full-green" "$_gd30/gate-full-green.shared"
 # --- harness could not previously see. Every fixture above is `git init` plus `git init --bare`, and
 # --- neither exports GIT_DIR into a hook — which is exactly why this class went unobserved here
 # --- while an adopter hit it head-on. The fixture had to change for the RED to be observable.
-SCRUB="GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_COMMON_DIR GIT_NAMESPACE GIT_PREFIX"
+SCRUB="GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_COMMON_DIR GIT_NAMESPACE GIT_PREFIX GIT_LITERAL_PATHSPECS GIT_GLOB_PATHSPECS GIT_NOGLOB_PATHSPECS GIT_ICASE_PATHSPECS"
 
 # 16 — the hook still CARRIES the scrub. Asserted against the hook's own bytes so that deleting the
 # unset line reds this arm, rather than the arm silently testing its own inlined copy.
@@ -3789,7 +3789,7 @@ case "$ss_seen|$(grep -c 'scan\.1=secret-scan — pre-push' "$ss_log" 2>/dev/nul
   *) bad "TOOL-dWellOiledMachine-17 AC7 the value or an encoding of it appeared $ss_seen time(s) in the output or the run log" ;;
 esac
 
-# ---- TOOL-aSingleRefusal-2 AC4 AC5: THE RED-FIX LIMITS AT THE PUSH ---------------------------------------
+# ---- TOOL-aSingleRefusal-2 AC4 AC5: THE ROUTED COMMITS AT THE PUSH ---------------------------------------
 # A fixture carrying the memory-tree kit's python and four routed files on a landed main, pushed with the
 # block above's `run_ss_push`. The first `python3` on PATH is a wrapper that answers the resolver's probe with
 # its own path and logs each start's last arguments, so a clean push is read as having started no grader, and
@@ -3800,8 +3800,14 @@ esac
 # under log.showSignature is one sha to grade (AC7); red with the pin cut.
 # TOOL-aSingleRefusal-5: a script that crashes refuses the push under its own name, and beside a breach under the
 # breach's with both reasons (AC4); red with the crash sent to the branch that goes on, and with the breach's name
-# dropped. Exit 2, from a stub and from the real script over a `Red-fix:` line in the body, a missing kit and a failed
-# listing each land with one line that promises no bar (AC5); red with exit 2 sent to the refusal.
+# dropped. Exit 2 from a stub, a missing kit and a failed listing each land with one line that promises no bar
+# (AC5); red with exit 2 sent to the refusal.
+# TOOL-aLapsedWaiver-2 AC6 AC7 AC8: every commit that changes a file is graded, whatever its message says, by one start
+# for the ref. A commit with no unit and a `Red-fix:` line in its body are refused, red with the `Red-fix:` filter back on
+# the listing; one whose change a merge dropped is, red with `--full-history` cut; a claim and a commit that
+# changes nothing start no grader. A subject holding 0x1e hides no other commit, red with the log split on that byte
+# and its refusal at exit 2; a pathspec mode of git's hides none, red with the four taken out of the hook's `unset`; the
+# pushed remote is asked, red with the `env` prefix cut; and what a local main left out is said, red with its case arm cut.
 rl_mt=$(resolve_kit_dir "$_rkd_py" memory-tree routed_commits.py "$SRC/$KIT_REL") || exit 2
 rl="$tmp/rl"
 git init -q --template= --bare "$rl/remote.git"
@@ -3812,35 +3818,89 @@ mkdir -p .githooks "$KIT_REL/${rl_mt##*/}" src
 cp "$SRC/$rl_mt"/*.py "$KIT_REL/${rl_mt##*/}/"
 printf 'GOV_KITROOT=%s\n' "$KIT_REL" > .githooks/gate-env.sh
 printf 'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\nROUTED_PATHS="src/"\nROUTED_COMMIT_CUTOFF="2026-01-01"\n' > .memory-tree.conf
+# Twenty lines a file: four of them pass the line bound together, and the one a later arm fixes does not
+# (TOOL-aLapsedWaiver-1, which dropped the file count this fixture used to break with one line each).
 for rl_f in a b c d; do echo 0 > "src/$rl_f.txt"; done
+mkdir -p memory/builds/tFix/spec; printf '# TOOL-tFix-1 — one\n' > memory/builds/tFix/spec/2026-01-01-spec-TOOL-tFix-1.md
+echo '[{"name": "leg one"}]' > legs.json; echo 'LEG_MANIFEST="legs.json"' >> .memory-tree.conf
 git add -A >/dev/null 2>&1; git commit -q -m base; git branch -M main
-for rl_f in a b c d; do echo landed > "src/$rl_f.txt"; done; git commit -q -a -m "fix: landed" -m "Red-fix: leg one"
+for rl_f in a b c d; do printf 'landed\n%.0s' {1..20} > "src/$rl_f.txt"; done; git commit -q -a -m "fix: landed" -m "Red-fix: leg one"
 git remote add origin "$rl/remote.git"; git push -q --no-verify origin main
 rl_b=$(git rev-parse HEAD)
 mkdir "$rl/bin"; printf '#!/usr/bin/env bash\ncase "$*" in *sys.executable*) echo "9.9 $0"; exit ;; esac\nprintf "%%s\\n" "${@: -2}" >> "%s/starts"\nexec "%s" "$@"\n' \
   "$rl" "$_rkd_py" > "$rl/bin/python3"; chmod +x "$rl/bin/python3"
-for rl_f in a b c d; do echo 1 > "src/$rl_f.txt"; done
+for rl_f in a b c d; do printf '1\n%.0s' {1..20} > "src/$rl_f.txt"; done
 git commit -q -a -m "fix: four" -m "Red-fix: leg one"; rl_over=$(git rev-parse HEAD)
 git commit -q --allow-empty -m "a commit over it"
 for rl_ref in "$rl_over:refs/heads/over" HEAD:refs/heads/below; do
   : > "$rl/starts"
   run_ss_push "$rl_ref" PATH="$rl/bin:$PATH"
   case "$SS_RC|$SS_TOK|$(git ls-remote origin "${rl_ref#*:}")|$(grep -c 'routed_commits\.py' "$rl/starts")|$SS_OUT" in
-    [1-9]*"|red-fix-limits||"[1-9]*"L1 size: 4 path(s), 8 line(s)"*)
-      ok "TOOL-aSingleRefusal-2 AC4 a fix over a limit is refused on ${rl_ref#*:} as red-fix-limits, and the branch is absent" ;;
-    *) bad "TOOL-aSingleRefusal-2 AC4 expected ${rl_ref#*:} refused as red-fix-limits, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
+    [1-9]*"|routed-commits||"[1-9]*"L1 size: 160 line(s) over 4 path(s)"*)
+      ok "TOOL-aSingleRefusal-2 AC4 a fix over a limit is refused on ${rl_ref#*:} as routed-commits, and the branch is absent" ;;
+    *) bad "TOOL-aSingleRefusal-2 AC4 expected ${rl_ref#*:} refused as routed-commits, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
   esac
 done
 git checkout -q --detach "$rl_b"; git commit -q --allow-empty -m "clean"
-for rl_ref in HEAD:refs/heads/clean :refs/heads/clean; do
+rl_claim=$(git commit-tree "$(git mktree < /dev/null)" -m "a claim" < /dev/null)
+for rl_ref in HEAD:refs/heads/clean :refs/heads/clean "$rl_claim:refs/heads/claim"; do
   : > "$rl/starts"
   run_ss_push "$rl_ref" PATH="$rl/bin:$PATH"
   case "$SS_RC|$(grep -c 'routed_commits\.py' "$rl/starts")|$SS_OUT" in
-    *"red-fix limits"*) bad "TOOL-aSingleRefusal-2 AC5 the push of $rl_ref printed a line of the limits check: $SS_OUT" ;;
-    "0|0|"*) ok "TOOL-aSingleRefusal-2 AC5 the push of $rl_ref, with no fix in it, lands and starts no grader" ;;
+    *"routed-commits"*) bad "TOOL-aSingleRefusal-2 AC5 the push of $rl_ref printed a line of the check: $SS_OUT" ;;
+    "0|0|"*) ok "TOOL-aSingleRefusal-2 AC5 the push of $rl_ref, with no file change in it, lands and starts no grader" ;;
     *) bad "TOOL-aSingleRefusal-2 AC5 expected $rl_ref to land with no grader started, got rc $SS_RC: $(<"$rl/starts") $SS_OUT" ;;
   esac
 done
+# TOOL-aLapsedWaiver-2: a commit naming no unit, below a tip that is good; the same one with its change dropped by a
+# merge; and three good commits, graded by one start.
+git checkout -q --detach "$rl_b"; echo 1 > src/a.txt; git commit -q -a -m "fix: a"; rl_none=$(git rev-parse HEAD)
+echo 2 > src/a.txt; git commit -q -a -m "TOOL-tFix-1: a good tip"; rl_tip=$(git rev-parse HEAD)
+git checkout -q --detach "$rl_b"; git merge -q -s ours --no-ff -m "its change dropped" "$rl_none"; rl_drop=$(git rev-parse HEAD)
+for rl_ref in "$rl_tip:refs/heads/none" "$rl_drop:refs/heads/drop"; do
+  run_ss_push "$rl_ref" PATH="$rl/bin:$PATH"
+  case "$SS_RC|$SS_TOK|$(git ls-remote origin "${rl_ref#*:}")|$SS_OUT" in
+    [1-9]*"|routed-commits||"*"${rl_none:0:8} fix: a — no unit id — names no unit"*"gov_record.py new spec"*)
+      ok "TOOL-aLapsedWaiver-2 AC6 a commit naming no unit is refused on ${rl_ref#*:}, named with its way out, and the branch is absent" ;;
+    *) bad "TOOL-aLapsedWaiver-2 AC6 expected ${rl_ref#*:} refused over ${rl_none:0:8}, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
+  esac
+done
+git checkout -q --detach "$rl_b"; for rl_f in 1 2 3; do echo "$rl_f" > src/a.txt; git commit -q -a -m "TOOL-tFix-1: $rl_f"; done
+: > "$rl/starts"
+run_ss_push HEAD:refs/heads/good PATH="$rl/bin:$PATH"
+case "$SS_RC|$(git ls-remote origin refs/heads/good | cut -f1)|$(grep -c -e '--grade-commits' "$rl/starts")" in
+  "0|$(git rev-parse HEAD)|1") ok "TOOL-aLapsedWaiver-2 AC7 three good commits are graded by one start, and the push lands" ;;
+  *) bad "TOOL-aLapsedWaiver-2 AC7 expected three good commits to land by one start, got rc $SS_RC: $(<"$rl/starts") $SS_OUT" ;;
+esac
+# A subject holding the byte 0x1e above the fix over a limit, and a pathspec mode of git's own handed to the hook.
+git checkout -q --detach "$rl_over"; echo 1 > note.txt; git add note.txt; git commit -q -m $'docs: a \036 b'
+run_ss_push HEAD:refs/heads/odd PATH="$rl/bin:$PATH"
+case "$SS_RC|$SS_TOK|$(git ls-remote origin refs/heads/odd)|$SS_OUT" in
+  [1-9]*"|routed-commits||"*"${rl_over:0:8} fix: four — L1 size: "*) ok "TOOL-aLapsedWaiver-2 S5 a subject holding 0x1e does not switch the check off for the bad commit beside it" ;;
+  *) bad "TOOL-aLapsedWaiver-2 S5 expected ${rl_over:0:8} refused beside a subject holding 0x1e, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
+esac
+run_ss_push "$rl_none:refs/heads/literal" PATH="$rl/bin:$PATH" GIT_LITERAL_PATHSPECS=1
+case "$SS_RC|$SS_TOK|$(git ls-remote origin refs/heads/literal)|$SS_OUT" in
+  [1-9]*"|routed-commits||"*"${rl_none:0:8} fix: a — no unit id"*) ok "TOOL-aLapsedWaiver-2 S5 under GIT_LITERAL_PATHSPECS=1 a bad commit is listed and refused" ;;
+  *) bad "TOOL-aLapsedWaiver-2 S5 expected ${rl_none:0:8} refused under GIT_LITERAL_PATHSPECS=1, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
+esac
+# The remote the push goes to is the one asked: with two of them and HEAD detached the ladder alone chooses none, and
+# the local main, which holds the bad commit here, would leave it out. Then the line that says what a local main left out.
+git remote add up "$rl/remote.git"; git branch -q -f main "$rl_none"; git checkout -q --detach "$rl_none"
+run_ss_push HEAD:refs/heads/asked PATH="$rl/bin:$PATH"
+case "$SS_RC|$SS_TOK|$(git ls-remote origin refs/heads/asked)|$SS_OUT" in
+  [1-9]*"|routed-commits||"*"${rl_none:0:8} fix: a — no unit id"*) ok "TOOL-aLapsedWaiver-2 S5 of two remotes the one the push goes to says what has landed" ;;
+  *) bad "TOOL-aLapsedWaiver-2 S5 expected ${rl_none:0:8} refused with two remotes and HEAD detached, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
+esac
+git remote remove up; git for-each-ref --format='delete %(refname)' refs/remotes | git update-ref --stdin
+echo 7 > src/a.txt; git commit -q -a -m "TOOL-tFix-1: on it"
+run_ss_push HEAD:refs/heads/left PATH="$rl/bin:$PATH"
+case "$SS_RC|$(git ls-remote origin refs/heads/left | cut -f1)|$SS_OUT" in
+  "0|$(git rev-parse HEAD)|"*"push · 1 commit(s) graded · 3 left out, on refs/heads/main"*) ok "TOOL-aLapsedWaiver-2 AC11 a push that leaves out what the local main holds says how many and why" ;;
+  *) bad "TOOL-aLapsedWaiver-2 AC11 expected the push to land and say what it left out, got rc $SS_RC: $SS_OUT" ;;
+esac
+git push -q --no-verify origin :refs/heads/left; git branch -q -f main "$rl_b"; git fetch -q origin
+git checkout -q --detach "$rl_b"
 # The signer is a stub that prints one line, so no arm starts a real one or makes a key ring.
 printf '#!/usr/bin/env bash\necho "signed by nobody" >&2\n' > "$rl/bin/signer"; chmod +x "$rl/bin/signer"
 git config gpg.program "$rl/bin/signer"; git config log.showSignature true
@@ -3848,35 +3908,44 @@ echo 3 > src/a.txt; git commit -q -a -m "fix: one" -m "Red-fix: leg one"
 rl_signed=$(git cat-file commit HEAD | sed 's/^committer .*/&\ngpgsig -----BEGIN PGP SIGNATURE-----\n \n iQstub\n -----END PGP SIGNATURE-----/' | git hash-object -t commit -w --stdin)
 : > "$rl/starts"
 run_ss_push "$rl_signed:refs/heads/signed" PATH="$rl/bin:$PATH"
-case "$SS_RC|$(git ls-remote origin refs/heads/signed | cut -f1)|$(grep -c -e '--red-fix-limits' "$rl/starts")|$(git log -1 --format=%H "$rl_signed" 2>&1 | grep -c 'signed by nobody')|$SS_OUT" in
-  *"NOT checked for"*) bad "TOOL-aSingleRefusal-4 AC7 a word of the signer was graded as a commit: $SS_OUT" ;;
+case "$SS_RC|$(git ls-remote origin refs/heads/signed | cut -f1)|$(grep -c -e '--grade-commits' "$rl/starts")|$(git log -1 --format=%H "$rl_signed" 2>&1 | grep -c 'signed by nobody')|$SS_OUT" in
+  *"did NOT run for"*) bad "TOOL-aSingleRefusal-4 AC7 a word of the signer was graded as a commit: $SS_OUT" ;;
   "0|$rl_signed|1|1|"*) ok "TOOL-aSingleRefusal-4 AC7 under log.showSignature a signed fix inside the limits is graded once, and the push lands" ;;
   *) bad "TOOL-aSingleRefusal-4 AC7 expected the signed fix graded once and the push landed, got rc $SS_RC: $(<"$rl/starts") $SS_OUT" ;;
 esac
 git config --unset log.showSignature
-rl_line="red-fix limits were NOT checked.*; a bar grades it only on a push to the default branch, and on any other it goes out ungraded\.$"
-git commit -q --allow-empty -m "fix: in the body" -m "Red-fix: leg one" -m "The last paragraph."; rl_body=$(git rev-parse HEAD)
+rl_line="the routed-commits check did NOT run.*; a bar grades it only on a push to the default branch, and on any other it goes out ungraded\.$"
+echo 4 > src/a.txt; git commit -q -a -m "fix: in the body" -m "Red-fix: leg one" -m "The last paragraph."; rl_body=$(git rev-parse HEAD)
 run_ss_push "$rl_body:refs/heads/body" PATH="$rl/bin:$PATH"
-case "$SS_RC|$(git ls-remote origin refs/heads/body | cut -f1)|$(grep -c "$rl_line" <<< "$SS_OUT")" in
-  "0|$rl_body|1") ok "TOOL-aSingleRefusal-5 AC5 a Red-fix: line in the body, over the real script, is one line, and the push lands" ;;
-  *) bad "TOOL-aSingleRefusal-5 AC5 expected the push to land over a Red-fix: line in the body, got rc $SS_RC: $SS_OUT" ;;
+case "$SS_RC|$SS_TOK|$(git ls-remote origin refs/heads/body)|$SS_OUT" in
+  [1-9]*"|routed-commits||"*"${rl_body:0:8} fix: in the body — no unit id — names no unit"*) ok "TOOL-aLapsedWaiver-2 AC6 a Red-fix: line in the body is no trailer, so its commit names no unit and the push is refused" ;;
+  *) bad "TOOL-aLapsedWaiver-2 AC6 expected a Red-fix: line in the body to be refused, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
 esac
 echo "raise ImportError('x')" > "$KIT_REL/${rl_mt##*/}/routed_commits.py"
 git checkout -q --detach "$rl_over"; git commit -q --amend -m "fix: four, crashed" -m "Red-fix: leg one"; rl_crash=$(git rev-parse HEAD)
 run_ss_push HEAD:refs/heads/crash PATH="$rl/bin:$PATH"
 case "$SS_RC|$SS_TOK|$(git ls-remote origin refs/heads/crash)|$SS_OUT" in
-  *"over the inline lane's limits"*) bad "TOOL-aSingleRefusal-5 AC4 a crash was read as a breach: $SS_OUT" ;;
-  [1-9]*"|red-fix-limits-unjudged||"*"ImportError: x"*"could not judge ${rl_crash:0:8} (exit 1)"*)
-    ok "TOOL-aSingleRefusal-5 AC4 a check that crashes prints its traceback and refuses the push as red-fix-limits-unjudged" ;;
+  *"breaks a rule of routed_commits.py"*) bad "TOOL-aSingleRefusal-5 AC4 a crash was read as a breach: $SS_OUT" ;;
+  [1-9]*"|routed-commits-unjudged||"*"ImportError: x"*"could not judge ${rl_crash:0:8} (exit 1)"*)
+    ok "TOOL-aSingleRefusal-5 AC4 a check that crashes prints its traceback and refuses the push as routed-commits-unjudged" ;;
   *) bad "TOOL-aSingleRefusal-5 AC4 expected a crashed check to refuse the push, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
 esac
 printf "import sys\nif sys.argv[-1] == '%s': raise ImportError('x')\nprint('routed-commits FAILED')\nsys.exit(1)\n" "$rl_crash" > "$KIT_REL/${rl_mt##*/}/routed_commits.py"
-git commit -q --allow-empty -m "fix: beside it" -m "Red-fix: leg one"
-run_ss_push HEAD:refs/heads/crash PATH="$rl/bin:$PATH"
-case "$SS_RC|$SS_TOK|$(git ls-remote origin refs/heads/crash)|$SS_OUT" in
-  [1-9]*"|red-fix-limits||"*"could not judge ${rl_crash:0:8} (exit 1), which"*"over the inline lane's limits"*)
-    ok "TOOL-aSingleRefusal-5 AC4 a crash beside a breach prints both reasons and refuses the push as red-fix-limits" ;;
-  *) bad "TOOL-aSingleRefusal-5 AC4 expected both reasons and red-fix-limits, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
+echo 5 > src/a.txt; git commit -q -m "fix: beside it" -m "Red-fix: leg one" -- src/a.txt   # the stubbed kit stays out of it
+git branch -q rl-beside; git branch -q rl-crash "$rl_crash"   # two refs of one push: a finding on one, a crash on the other
+run_ss_push 'refs/heads/rl-*:refs/heads/rl-*' PATH="$rl/bin:$PATH"
+case "$SS_RC|$SS_TOK|$(git ls-remote origin 'refs/heads/rl-*')|$SS_OUT" in
+  [1-9]*"|routed-commits||"*"could not judge ${rl_crash:0:8} (exit 1), which"*"breaks a rule of routed_commits.py"*)
+    ok "TOOL-aSingleRefusal-5 AC4 a crash beside a breach prints both reasons and refuses the push as routed-commits" ;;
+  *) bad "TOOL-aSingleRefusal-5 AC4 expected both reasons and routed-commits, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
+esac
+# The exit 3 of a listed commit that cannot be read refuses the push; red with the hook's `2:*` widened to `[23]:*`.
+echo 'import sys; print("a commit does not read"); sys.exit(3)' > "$KIT_REL/${rl_mt##*/}/routed_commits.py"
+run_ss_push "$rl_none:refs/heads/unread" PATH="$rl/bin:$PATH"
+case "$SS_RC|$SS_TOK|$(git ls-remote origin refs/heads/unread)|$SS_OUT" in
+  [1-9]*"|routed-commits-unjudged||"*"a commit does not read"*"could not judge ${rl_none:0:8} (exit 3)"*"or the commit it names"*)
+    ok "TOOL-aLapsedWaiver-2 S5 a verb that exits 3 refuses the push as routed-commits-unjudged, and the branch is absent" ;;
+  *) bad "TOOL-aLapsedWaiver-2 S5 expected the exit 3 to refuse the push, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
 esac
 echo 'import sys; sys.exit(2)' > "$KIT_REL/${rl_mt##*/}/routed_commits.py"
 run_ss_push "$rl_over:refs/heads/over" PATH="$rl/bin:$PATH"

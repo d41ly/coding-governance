@@ -426,7 +426,9 @@ fail=0
 # 677 -> 679, the third review's M1 and M2: arm 14h4's two, a git dir that is gone and an end at the limit. None gated.
 # 679 -> 684, TOOL-dSteadyBar-12: 13b's bytecode assertion, one; section 17's four, its two scope-probe
 # checks counted on a host whose `/proc` has no `winpid` as well. Counted by reading; this pass runs no suite.
-FLOOR_ASSERTIONS=684
+# 684 -> 689, TOOL-aLapsedWaiver-1: arms 1t-f to 1t-j, one each. None gated. The block, cut from here, ran alone.
+# 689 -> 691, TOOL-aLapsedWaiver-1's closing review, M10: arms 1t-k and 1t-l. None gated. The block ran alone.
+FLOOR_ASSERTIONS=691
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -940,6 +942,81 @@ case "$_re_brc:$_re_bar" in
   *) echo "canary: 1t-e the runner did not refuse a refused declaration with its own line (rc $_re_brc)"; fail=1 ;;
 esac
 rm -rf "$_rt" 2>/dev/null || true
+
+# ---- 1t-f to 1t-l. THE FRESH QUESTION. TOOL-aLapsedWaiver-1 ----------------------------------------
+#     A scratch repo of three fixture kits at THIS kit's tool root: `own` declares own.txt with a check of
+#     its own, `kitwide` a row that takes the kit's `[check]`, `bare` a row with neither. A fourth, `when`, has a
+#     row whose `when` does not hold and two rows for one path, the second one's check failing. Its second commit
+#     makes every file `fresh`; its third edits both checked files by hand and swaps `own`'s check for one that passes.
+#     1t-f: over the second commit both checked files are fresh, the one with no check is counted, and one
+#     checkout is made. 1t-g: an undeclared path makes none, by the same observer. 1t-h: over the third the
+#     self-exempting row counts as a changed kit.toml and the other by its failed check. 1t-i: a commit with
+#     no parent declares nothing. 1t-j: under an exported GIT_DIR the answer is 1t-f's and the repo is as it was.
+#     1t-k: a row whose `when` does not hold covers nothing. 1t-l: of two rows for one path each check must pass.
+#     Staged red by the join cut (1t-g), a check that exits 1 (1t-f), the rows read at the graded commit
+#     (1t-h, 1t-i), git's variables kept (1t-j), the `when` filter dropped (1t-k) and the first check alone (1t-l).
+#     The checkouts are counted by git's own trace, which sees a git that python starts.
+_rq=$(mktemp -d); _rqt=$(mktemp -d)
+mkdir -p "$_rq/${PFX}own" "$_rq/${PFX}kitwide" "$_rq/${PFX}bare" "$_rq/${PFX}when"
+printf '%s\n' 'id = "when"' '[[generated]]' 'path = "off.txt"' 'when = "exists:gone.txt"' 'write = ["bash", "-c", "exit 0"]' \
+  'check = ["bash", "-c", "exit 0"]' 'stage = 1' '[[generated]]' 'path = "two.txt"' 'write = ["bash", "-c", "exit 0"]' \
+  'check = ["bash", "-c", "exit 0"]' 'stage = 1' '[[generated]]' 'path = "two.txt"' 'write = ["bash", "-c", "exit 0"]' \
+  'check = ["bash", "-c", "exit 3"]' 'stage = 1' > "$_rq/${PFX}when/kit.toml"
+printf '%s\n' 'id = "own"' '[[generated]]' 'path = "own.txt"' 'write = ["bash", "-c", "exit 0"]' \
+  'check = ["bash", "-c", "grep -qx fresh own.txt"]' 'stage = 1' > "$_rq/${PFX}own/kit.toml"
+printf '%s\n' 'id = "kitwide"' '[check]' 'argv = ["bash", "-c", "grep -qx fresh kitwide.txt"]' \
+  '[[generated]]' 'path = "kitwide.txt"' > "$_rq/${PFX}kitwide/kit.toml"
+printf '%s\n' 'id = "bare"' '[[generated]]' 'path = "bare.txt"' > "$_rq/${PFX}bare/kit.toml"
+( cd "$_rq" && git init -q . && for f in own kitwide bare other; do echo old > "$f.txt"; done && git add -A && git commit -q -m base \
+  && for f in own kitwide bare other; do echo fresh > "$f.txt"; done && git commit -q -am fresh \
+  && echo hand > own.txt && echo hand > kitwide.txt && sed -i 's/grep -qx fresh own.txt/exit 0/' "${PFX}own/kit.toml" \
+  && git commit -q -am hand ) >/dev/null 2>&1
+_rq_all=$'own.txt\nkitwide.txt\nbare.txt\nother.txt'
+_rf_out=$(cd "$_rq" && GIT_TRACE2_EVENT="$_rqt/f" "$PYBIN" "$KITDIR/regen.py" --fresh HEAD~1 <<< "$_rq_all" 2>&1); _rf_rc=$?
+n=$((n+1))
+case "$_rf_rc:$_rf_out" in
+  0:*"regen: fresh · own.txt"*"regen: fresh · kitwide.txt"*"regen: counted · bare.txt · ${PFX}bare/kit.toml declares no check for it"*" · 4 asked · 3 declared · 2 fresh"*) ;;
+  *) echo "canary: 1t-f the fresh question did not leave out two fresh outputs and count the one with no check (rc $_rf_rc): $_rf_out"; fail=1 ;;
+esac
+_rg_out=$(cd "$_rq" && GIT_TRACE2_EVENT="$_rqt/g" "$PYBIN" "$KITDIR/regen.py" --fresh HEAD~1 <<< other.txt 2>&1)
+_rq_seen="$(grep -c '"event":"cmd_name".*"name":"checkout"' "$_rqt/f" 2>/dev/null)/$(grep -c '"event":"cmd_name".*"name":"checkout"' "$_rqt/g" 2>/dev/null)"
+n=$((n+1))
+case "$_rq_seen:$_rg_out" in
+  1/0:*" · 1 asked · 0 declared · 0 fresh"*) ;;
+  *) echo "canary: 1t-g expected one checkout for a declared path and none for an undeclared one, read $_rq_seen: $_rg_out"; fail=1 ;;
+esac
+_rh_out=$(cd "$_rq" && "$PYBIN" "$KITDIR/regen.py" --fresh HEAD <<< "$_rq_all" 2>&1); _rh_rc=$?
+n=$((n+1))
+case "$_rh_rc:$_rh_out" in
+  0:*"regen: counted · own.txt · the commit changes ${PFX}own/kit.toml"*"regen: counted · kitwide.txt · check: bash -c "*"(exit 1, "*" · 0 fresh"*) ;;
+  *) echo "canary: 1t-h a hand edit beside a check of its own, or one a kit's check fails, was not counted (rc $_rh_rc): $_rh_out"; fail=1 ;;
+esac
+_ri_out=$(cd "$_rq" && "$PYBIN" "$KITDIR/regen.py" --fresh HEAD~2 <<< "$_rq_all" 2>&1); _ri_rc=$?
+n=$((n+1))
+case "$_ri_rc:$_ri_out" in
+  0:*" · 4 asked · 0 declared · 0 fresh"*) ;;
+  *) echo "canary: 1t-i a commit with no parent declared a generated output (rc $_ri_rc): $_ri_out"; fail=1 ;;
+esac
+_rj_was=$(cd "$_rq" && git for-each-ref && git config core.bare && git status --porcelain)
+_rj_out=$(cd "$_rq" && GIT_DIR="$_rq/.git" "$PYBIN" "$KITDIR/regen.py" --fresh HEAD~1 <<< "$_rq_all" 2>&1)
+_rj_now=$(cd "$_rq" && git for-each-ref && git config core.bare && git status --porcelain)
+n=$((n+1))
+if [ "${_rj_out##* · }" != "2 fresh" ] || [ "$_rj_out" != "$_rf_out" ] || [ "$_rj_now" != "$_rj_was" ]; then
+  echo "canary: 1t-j under an exported GIT_DIR the fresh question answered otherwise or moved the caller's repository: $_rj_out / $_rj_now"; fail=1
+fi
+_rk_out=$(cd "$_rq" && "$PYBIN" "$KITDIR/regen.py" --fresh HEAD~1 <<< $'off.txt\ntwo.txt' 2>&1); _rk_rc=$?
+n=$((n+1))
+case "$_rk_rc:$_rk_out" in
+  *"off.txt"*) echo "canary: 1t-k a row whose when does not hold gave its path a verdict: $_rk_out"; fail=1 ;;
+  0:*" · 2 asked · 1 declared · "*) ;;
+  *) echo "canary: 1t-k the fresh question over a row whose when does not hold failed (rc $_rk_rc): $_rk_out"; fail=1 ;;
+esac
+n=$((n+1))
+case "$_rk_out" in
+  *"regen: counted · two.txt · check: bash -c "*"(exit 3, "*" · 0 fresh"*) ;;
+  *) echo "canary: 1t-l of two rows for one path the second one's failing check did not count it: $_rk_out"; fail=1 ;;
+esac
+rm -rf "$_rq" "$_rqt" 2>/dev/null || true
 
 # 1a-control: the same predicate over a manifest with NO `impure` key must PASS, and over one with
 #     a near-miss spelling must FAIL. Both halves, because the arm above is a negative search and a

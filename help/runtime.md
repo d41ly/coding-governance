@@ -2113,7 +2113,7 @@ counts refusals by their rule and ends the act once one rule has refused it too 
 common dir. The line carries `rule=<pack>/<rule>` and `actor=<actor>`, and `act=<act id>` when the session is an
 act, else `session=<id>`. The git hooks do the same at their refusing exit: `pre-commit` names each gate that
 refused by its file's base name (or `branch-guard`, `straggler-guard`, `policy-guard`), `commit-msg` names
-`check-commit`, `commit-keys` or `transition-audit`, and `pre-rebase` names `straggler-rebase`, each under the pack
+`check-commit`, `commit-keys`, `routed-commits` or `transition-audit`, and `pre-rebase` names `straggler-rebase`, each under the pack
 `git:<hook>` with actor `self`. A commit or rebase typed at your terminal, with neither `GOV_ACT` nor
 `CLAUDE_CODE_SESSION_ID` set, writes no line and is refused exactly as before. When the journal cannot be written
 the call is still refused, and `breaker — not recorded · <why>` is said.
