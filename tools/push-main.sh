@@ -1376,7 +1376,7 @@ PLACE_REF="refs/gov/landing-place/$def"
 PLACE_LIFE=900; PLACE_TRIES=3                          # seconds a place lives after a write; refused writes in a row before a call stops, and polls spent on a place that does not come
 PLACE_N=0; PLACE_TIP=""; PLACE_UNTIL=0                 # this landing's own place; 0 for none
 PLACE_NEXT=1; PLACE_DEAD=""                            # one more than the highest number listed; `<n> <tip>` of a long-dead place
-PLACE_LOST=""                                          # the numbers whose object did not come, a blank between two
+PLACE_LOST=""                                          # the numbers whose object did not come, none behind this landing's own, a blank between two
 AHEAD_N=0; AHEAD_HOLDER=""; AHEAD_UNTIL=0              # the lowest live place of another holder ahead of this landing; 0 for none
 # Emptied before the conf is sourced, so a value this process inherited decides nothing.
 case "$MODE" in
@@ -1458,9 +1458,10 @@ write_hold_commit() { # message -> the commit on stdout, over the empty tree wit
 
 # Reads the places out of the ticket's own listing, so a poll stays one listing. A place's object is fetched
 # once for each write of it. This landing's own place is the lowest live one that names it, so a run started
-# again finds the number an earlier run left.
-read_landing_places() { # now -> 0 with the PLACE_ and AHEAD_ names set; 1 where a place's object did not come, that place left out
-  local rows row tip n
+# again finds the number an earlier run left. A place behind that one is never ahead of this landing, so it is no
+# loss where its object did not come.
+read_landing_places() { # now -> 0 with the PLACE_ and AHEAD_ names set; 1 where a place that may be ahead, or this landing's own, did not come, PLACE_LOST naming it
+  local rows row tip n lost
   PLACE_N=0; PLACE_TIP=""; PLACE_UNTIL=0; PLACE_NEXT=1; PLACE_DEAD=""; PLACE_LOST=""; AHEAD_N=0; AHEAD_HOLDER=""; AHEAD_UNTIL=0
   mapfile -t rows <<<"$TICKET_LIST"
   for row in "${rows[@]}"; do
@@ -1478,7 +1479,11 @@ read_landing_places() { # now -> 0 with the PLACE_ and AHEAD_ names set; 1 where
       elif [ "$AHEAD_N" = 0 ] || [ "$n" -lt "$AHEAD_N" ]; then AHEAD_N=$n; AHEAD_HOLDER=$HOLD_HOLDER; AHEAD_UNTIL=$HOLD_UNTIL; fi
     elif [ "$HOLD_UNTIL" -lt $(($1 - PLACE_LIFE)) ]; then PLACE_DEAD="$n $tip"; fi
   done
-  [ "$PLACE_N" = 0 ] || [ "$AHEAD_N" -lt "$PLACE_N" ] || AHEAD_N=0
+  if [ "$PLACE_N" != 0 ]; then
+    [ "$AHEAD_N" -lt "$PLACE_N" ] || AHEAD_N=0
+    lost=$PLACE_LOST; PLACE_LOST=""
+    for n in $lost; do [ "$n" -gt "$PLACE_N" ] || PLACE_LOST="${PLACE_LOST:+$PLACE_LOST }$n"; done
+  fi
   [ -z "$PLACE_LOST" ]
 }
 
@@ -1543,8 +1548,9 @@ remove_landing_ticket() { # -> 0 dropped, or, in silence, none of this landing's
 # and the place stays until its expiry. ONE FAILED POLL DOES NOT END IT: the blocker last seen counts until its
 # own expiry, and past that a failed read takes the exit a failed first read does. A write that lost has just read
 # the ticket, so that read is judged here as a poll's is: its holder is recorded, and its failure reaches the sleep.
-# A PLACE THAT CANNOT BE FETCHED LEAVES THE TURN OPEN: it may be a landing ahead or this landing's own, so for
-# PLACE_TRIES sleeping polls no free ticket is taken and no place is created, and after them it counts for nobody.
+# A PLACE THAT CANNOT BE FETCHED LEAVES THE TURN OPEN, unless this landing has a live place before it: it may be
+# a landing ahead or this landing's own, so for PLACE_TRIES sleeping polls no free ticket is taken and no place is
+# created, and after them it counts for nobody.
 run_ticket_take() { # -> 0 go on, TICKET_STATE set; 6 another landing holds the ticket, or waits ahead for it, past the wait, its line printed
   local now end left live block open c state since base hint text utc nap=2
   local rc=""                  # the last write's answer; set where that write has already read the ticket again
@@ -1596,7 +1602,9 @@ run_ticket_take() { # -> 0 go on, TICKET_STATE set; 6 another landing holds the 
       if [ "$left" -le 0 ]; then
         # The holder is remote text, so it enters a command line only as a slug.
         hint="An attended landing's ticket has no release verb; it expires"
-        if [ "${block:+$spot}" != 0 ]; then hint="A place has no release verb; it expires"; text="$text,"
+        # An expiry clears no place that cannot be read. PLACE_TRIES polls pass it, and they sleep 14 s in all.
+        if [ -z "$block" ]; then hint="Its object did not come from $remote; a wait of 30 s or more goes on without it"; text="$text,"
+        elif [ "$spot" != 0 ]; then hint="A place has no release verb; it expires"; text="$text,"
         elif [[ $who =~ ^build:[A-Za-z][A-Za-z0-9-]*$ ]]; then hint="If that landing was abandoned, drop its ticket first: push-main.sh --release --slug ${who#build:}"; fi
         [ -z "$TICKET_UNREAD" ] || hint="$hint. The last read failed: $TICKET_WHY"
         # The own place is renewed for the run that comes back, and the line gives the expiry it really has.

@@ -36,7 +36,8 @@ runs out, the lander exits 6 and nothing was pushed: run the same command again.
 
 While it waits, a failed read of the remote is only one more poll. The wait goes on as if the holder were still
 there, until a read answers, the wait runs out or the holder's ticket reaches its own expiry. If reads still fail
-after that expiry, the lander goes on without a ticket and says so.
+after that expiry, the lander goes on without a ticket and says so. If the last read that answered also listed a place
+that could not be read, the lander first makes up to three more polls.
 
 ### Who is next
 
@@ -149,6 +150,13 @@ Both are environment variables, one to six digits of seconds. Any other value st
   nobody waits behind it.
 - `landing ticket — no place kept: <why>; waiting on without one` — the remote refused the place three times. The
   landing still waits for the ticket, behind every landing that has a place.
+- `landing ticket — it is free, but place <n> could not be read; waiting up to <s>s more for it` — the remote lists that
+  place but did not send it. A landing that is ahead of yours may wait there, so the lander asks again, and after three
+  more polls it goes on without the place.
+- `landing ticket — it is free, but place <n> could not be read, and the wait of <s>s is over` — the same, but your wait
+  ended first: the lander exits 6 and nothing was pushed. The place's expiry does not help here. With
+  `GOV_LANDING_TICKET_WAIT=0` the lander exits 6 each time until the remote sends the place;
+  a wait of 30 s or more goes on without it.
 - `landing ticket — place <n> could not be read; going on without it` — the remote lists that place but did not send it,
   in several tries. The landing held back while it tried. From here on it ignores that place, so it may go ahead of the
   landing that waits there.

@@ -8,20 +8,26 @@
 |---|---|---|
 | [2026-12-25-build-TOOL-aNumberedPlace-1-agent-ledger.md](../build/2026-12-25-build-TOOL-aNumberedPlace-1-agent-ledger.md) | log | — |
 | [2026-12-25-build-TOOL-aNumberedPlace-1-deviation-1.md](../build/2026-12-25-build-TOOL-aNumberedPlace-1-deviation-1.md) | deviation | — |
+| [2026-12-25-build-TOOL-aNumberedPlace-1-deviation-10.md](../build/2026-12-25-build-TOOL-aNumberedPlace-1-deviation-10.md) | deviation | — |
 | [2026-12-25-build-TOOL-aNumberedPlace-1-deviation-2.md](../build/2026-12-25-build-TOOL-aNumberedPlace-1-deviation-2.md) | deviation | — |
 | [2026-12-25-build-TOOL-aNumberedPlace-1-deviation-3.md](../build/2026-12-25-build-TOOL-aNumberedPlace-1-deviation-3.md) | deviation | — |
 | [2026-12-25-build-TOOL-aNumberedPlace-1-deviation-4.md](../build/2026-12-25-build-TOOL-aNumberedPlace-1-deviation-4.md) | deviation | — |
 | [2026-12-25-build-TOOL-aNumberedPlace-1-deviation-5.md](../build/2026-12-25-build-TOOL-aNumberedPlace-1-deviation-5.md) | deviation | — |
 | [2026-12-25-build-TOOL-aNumberedPlace-1-deviation-6.md](../build/2026-12-25-build-TOOL-aNumberedPlace-1-deviation-6.md) | deviation | — |
 | [2026-12-25-build-TOOL-aNumberedPlace-1-deviation-7.md](../build/2026-12-25-build-TOOL-aNumberedPlace-1-deviation-7.md) | deviation | — |
+| [2026-12-25-build-TOOL-aNumberedPlace-1-deviation-8.md](../build/2026-12-25-build-TOOL-aNumberedPlace-1-deviation-8.md) | deviation | — |
+| [2026-12-25-build-TOOL-aNumberedPlace-1-deviation-9.md](../build/2026-12-25-build-TOOL-aNumberedPlace-1-deviation-9.md) | deviation | — |
 | [2026-12-25-build-TOOL-aNumberedPlace-1-widen-1.md](../build/2026-12-25-build-TOOL-aNumberedPlace-1-widen-1.md) | widen | — |
 | [2026-12-25-build-TOOL-aNumberedPlace-1-widen-2.md](../build/2026-12-25-build-TOOL-aNumberedPlace-1-widen-2.md) | widen | — |
+| [2026-12-25-build-TOOL-aNumberedPlace-1-widen-3.md](../build/2026-12-25-build-TOOL-aNumberedPlace-1-widen-3.md) | widen | — |
 | [2026-12-25-prompt-TOOL-aNumberedPlace-1-1-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aNumberedPlace-1-1-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aNumberedPlace-1-2-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aNumberedPlace-1-2-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aNumberedPlace-1-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aNumberedPlace-1-3-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aNumberedPlace-1-4-builder.md](../prompts/2026-12-25-prompt-TOOL-aNumberedPlace-1-4-builder.md) | log | — |
 | [2026-12-25-prompt-TOOL-aNumberedPlace-1-5-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aNumberedPlace-1-5-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aNumberedPlace-1-6-builder.md](../prompts/2026-12-25-prompt-TOOL-aNumberedPlace-1-6-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-aNumberedPlace-1-7-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aNumberedPlace-1-7-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aNumberedPlace-1-8-builder.md](../prompts/2026-12-25-prompt-TOOL-aNumberedPlace-1-8-builder.md) | log | — |
 | [2026-12-25-prompt-TOOL-aNumberedPlace-1-brief.md](../prompts/2026-12-25-prompt-TOOL-aNumberedPlace-1-brief.md) | research | — |
 | [2026-12-25-prompt-TOOL-aNumberedPlace-1-fix-2.md](../prompts/2026-12-25-prompt-TOOL-aNumberedPlace-1-fix-2.md) | research | — |
 | [2026-12-25-prompt-TOOL-aNumberedPlace-1-fix.md](../prompts/2026-12-25-prompt-TOOL-aNumberedPlace-1-fix.md) | research | — |
