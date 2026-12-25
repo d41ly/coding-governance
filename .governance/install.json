@@ -2355,6 +2355,24 @@
       "via": "witness"
     },
     {
+      "id": "memory-tree/row-duplicate-pin-to-ledger-2",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "memory-tree/record-unbound-pin-to-ledger-2",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
+      "id": "codebase-map/dossier-decisions-empty-pin-to-ledger-2",
+      "introduced": null,
+      "state": "applied",
+      "via": "witness"
+    },
+    {
       "id": "unattended/retire-pass-checklist",
       "introduced": null,
       "state": "applied",

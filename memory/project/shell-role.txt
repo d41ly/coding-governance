@@ -40,15 +40,15 @@ tools/check-template-size.sh	336	99c65d5e352d061e856a81d01d00f3454294071c	widene
 tools/check-template-size.test.sh	297	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/check-testsuite-counts.sh	85	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/check-testsuite-counts.test.sh	348	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
-tools/check-wiring.sh	1643	b0504d43232ade53dcb7f2d5baec6ba0b756c900	widened:2026-12-22-build-TOOL-dFurnishedOrders-6-widen-20
-tools/check-wiring.test.sh	1909	b0504d43232ade53dcb7f2d5baec6ba0b756c900	widened:2026-12-22-build-TOOL-dFurnishedOrders-6-widen-20
+tools/check-wiring.sh	1647	c09f684174a23cd3bea242ad88ce378bb3a47344	widened:2026-12-23-build-TOOL-dMendedShelf-3-widen-5
+tools/check-wiring.test.sh	1920	c09f684174a23cd3bea242ad88ce378bb3a47344	widened:2026-12-23-build-TOOL-dMendedShelf-3-widen-6
 tools/codebase-map/adopt-codebase-map.sh	277	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/codebase-map/adopt-codebase-map.test.sh	394	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/drift-audit/adopt-drift-audit.sh	262	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/gate-lint/fork-count.sh	352	7ecd44a64181908faf1516b03239ef729e0fa08c	widened:2026-12-03-build-TOOL-aLoweredFloor-12-widen-4
 tools/govkit/census.test.sh	241	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/hooks/format-guard.test.sh	621	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
-tools/hooks/scratch-guard.test.sh	2908	e418c7eb7900d8faa25035393e714eb5913e646f	widened:2026-12-23-build-TOOL-aSharpLatch-1-widen-3
+tools/hooks/scratch-guard.test.sh	2989	e418c7eb7900d8faa25035393e714eb5913e646f	widened:2026-12-23-build-TOOL-aSharpLatch-1-widen-3
 tools/lexicon/adopt-lexicon.sh	473	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/lib/envelope.sh	12	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/lib/extract-arms.sh	57	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
@@ -100,7 +100,7 @@ tools/run-gates/fixtures/measure-legs/forks.sh	9	85a1c45076fd9093f1b9a08a2d720c8
 tools/run-gates/fixtures/measure-legs/orphan.sh	7	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/run-gates/fixtures/measure-legs/queued.sh	3	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/run-gates/fixtures/measure-legs/stall.sh	12	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/run-gates/foreign-prefix.gov.test.sh	569	b7c771e600ac892c85b6977500c7783fdd96d80f	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-27
+tools/run-gates/foreign-prefix.gov.test.sh	595	6139cee4a30a73bee823f3dade411e77df86ab9a	widened:2026-12-23-build-TOOL-dMendedShelf-11-widen-3
 tools/run-gates/gate-fingerprint.sh	24	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/run-gates/lib-attribute.sh	63	1fd4d6318f9c26209df455f6504b19fd298afc37	widened:2026-12-23-build-TOOL-dMendedMail-16-widen-3
 tools/run-gates/lib-verdict.sh	10	99c65d5e352d061e856a81d01d00f3454294071c	widened:2026-11-20-build-TOOL-dWitnessedBar-51-widen-1

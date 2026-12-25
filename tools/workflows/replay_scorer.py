@@ -1886,7 +1886,7 @@ def check_code_plant(case):
     with tempfile.TemporaryDirectory(prefix="k16") as tmp:
         repo, projects = pathlib.Path(tmp, "r"), pathlib.Path(tmp, "projects", "k16")
         projects.mkdir(parents=True)
-        subprocess.run(["git", "init", "-q", str(repo)], capture_output=True, check=True)
+        subprocess.run(["git", "init", "-q", "-b", "main", str(repo)], capture_output=True, check=True)
         subprocess.run(["git", "-C", str(repo), "config", "core.autocrlf", "false"], capture_output=True, check=True)
 
         def write_commit(changes, n, unit=None):
@@ -2249,7 +2249,7 @@ def run_selftest():
         for rel, text in files.items():
             pathlib.Path(root, rel).parent.mkdir(parents=True, exist_ok=True)
             pathlib.Path(root, rel).write_text(text, encoding="utf-8")
-        for argv in (["init", "-q"], ["add", "-A"]):
+        for argv in (["init", "-q", "-b", "main"], ["add", "-A"]):
             subprocess.run(["git", "-C", str(root), *argv], capture_output=True, check=True)
         return pathlib.Path(root)
 
@@ -2313,7 +2313,7 @@ def run_selftest():
         def run_git(*argv):
             return subprocess.run(["git", "-C", tmp, "-c", "user.name=selftest", "-c", "user.email=selftest@invalid",
                                    "-c", "commit.gpgsign=false", *argv], capture_output=True, text=True, encoding="utf-8", errors="replace", check=True).stdout.strip()
-        run_git("init", "-q")
+        run_git("init", "-q", "-b", "main")
         held = pathlib.Path(tmp, "held.json")
         held.write_text(json.dumps(EXPERIMENT_HELD), encoding="utf-8")
         run_git("add", "held.json")

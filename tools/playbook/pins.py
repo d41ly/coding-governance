@@ -382,7 +382,8 @@ def read_change_successors(root) -> set:
 
 # ------------------------------------------------------------------------------------------ the fixture
 
-FX_MANIFEST = "tools/alpha/instructions.toml"
+FX_KIT = iu.derive_tool_rel("alpha")   # the fixture's kit at this install's prefix, never a literal `tools/`
+FX_MANIFEST, FX_KIT_TOML = f"{FX_KIT}/instructions.toml", f"{FX_KIT}/kit.toml"
 FX_BUILD, FX_UNIT, FX_TAG, FX_REPO = "tFx", "PLAY-tFx-1", "unit.push", "repo.push"
 
 
@@ -408,7 +409,7 @@ def build_drift_gov(c, texts, edge="amends", repo_text="MUST also tell the team.
     later text is a commit of gov's manifest with an `editorial` or `semantic` record, `(text, mark)`."""
     c.write_file(".memory-tree.conf", 'MEMORY_ROOT=memory\nFAMILIES="play:PLAY"\n')
     c.write_file(f"memory/builds/{FX_BUILD}/README.md", "# the fixture build\n")
-    c.write_file("tools/alpha/kit.toml", 'id = "alpha"\n')
+    c.write_file(FX_KIT_TOML, 'id = "alpha"\n')
     c.write_file(FX_MANIFEST, render_gov_row(FX_TAG, texts[0]))
     if overlay:
         pin = iu.derive_unit_pin(texts[0])
@@ -562,7 +563,7 @@ def arm_retire(c):
 
 def arm_new_beside(c):
     c.write_file(".memory-tree.conf", 'MEMORY_ROOT=memory\nFAMILIES="play:PLAY"\n')
-    c.write_file("tools/alpha/kit.toml", 'id = "alpha"\n')
+    c.write_file(FX_KIT_TOML, 'id = "alpha"\n')
     c.write_file(FX_MANIFEST, render_gov_row(FX_TAG, "MUST tell the team."))
     c.write_file(iu.OVERLAY, ov.render_fx_row("repo.ships-charter", 0, "MUST ship the charter."))
     iu.run_commit(c.top, "release 1")

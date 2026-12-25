@@ -111,6 +111,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | reviews | `2026-10-09-review-TOOL-aLevelledCopy-1-closing-diff-round1.md` |
 | research | `2026-10-09-build-TOOL-aLevelledCopy-1-m12-probe.md` |
 | logs | `2026-10-10-build-DEPL-aLevelledCopy-1-runlog-9380159b.md`, `2026-10-09-build-TOOL-aLevelledCopy-9-1-acceptance-ledger.md` and 6 more under build/ |
-| open asks | `BACKLOG.md`, 7 open |
+| open asks | `BACKLOG.md`, 5 open |
 | card ref | `refs/gov/builds/aLevelledCopy/card` |
 <!-- /gen:build-routes -->

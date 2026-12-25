@@ -214,6 +214,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | deviation | `2026-12-04-build-TOOL-dCalibratedLens-3-deviation-482.md`, `2026-11-04-build-TOOL-dCalibratedLens-9-deviation-95.md` and 124 more under build/ |
 | research | `2026-12-04-build-TOOL-dCalibratedLens-1-askfold.md`, `2026-11-04-build-TOOL-dCalibratedLens-1-audit-disposal-returns.md` and 6 more under build/ |
 | logs | `2026-11-03-build-TOOL-dCalibratedLens-1-departures-spec.md`, `2026-11-03-build-TOOL-dCalibratedLens-1-agent-ledger.md` and 1 more under build/ |
-| open asks | `BACKLOG.md`, 5 open |
+| open asks | `BACKLOG.md`, 4 open |
 | card ref | `refs/gov/builds/dCalibratedLens/card` |
 <!-- /gen:build-routes -->
