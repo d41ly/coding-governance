@@ -3288,7 +3288,6 @@
       "{prefix}/memory-tree/kit-dogfood-parity.test.sh",
       "{prefix}/memory-tree/check-verdict-epoch.sh",
       "{prefix}/memory-tree/check-verdict-epoch.test.sh",
-      "{prefix}/check-spec-tokens.py",
       "{prefix}/memory-tree/.memory-tree.conf.example",
       "{prefix}/drift-audit/kit.toml",
       "{prefix}/drift-audit/drift_signals.py",
