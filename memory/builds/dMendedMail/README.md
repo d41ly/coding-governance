@@ -2,7 +2,7 @@
 slug: dMendedMail
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-23
-ids: TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 TOOL-dMendedMail-15 TOOL-dMendedMail-16
+ids: TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 TOOL-dMendedMail-15 TOOL-dMendedMail-16 TOOL-dMendedMail-17
 authorized-by: slug
 asks: TOOL-aTetheredBrood-27..28 TOOL-aTetheredBrood-30..31 TOOL-dBoundRoles-98..99 TOOL-dBoundRoles-101..102 KICK-dKeptSession-92 TOOL-dPlacedRequest-110 TOOL-dQuietDisk-45..46 TOOL-dTrackedAtlas-14 TOOL-dWellOiledMachine-131 TOOL-dWellOiledMachine-1018
 caused-by: 996a34a3-bb3a-4da3-95fb-d3892aca78f1
@@ -32,9 +32,9 @@ TOOL-dBoundRoles-101 TOOL-dBoundRoles-102 KICK-dKeptSession-92 TOOL-dPlacedReque
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 16 unit(s) · node d · opened 2026-12-23 · streams tooling
+**Build status:** CLOSED · 17 unit(s) · node d · opened 2026-12-23 · streams tooling
 ids TOOL-dMendedMail-1 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6 TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-10 TOOL-dMendedMail-11 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 TOOL-dMendedMail-15
-ids TOOL-dMendedMail-16
+ids TOOL-dMendedMail-16 TOOL-dMendedMail-17
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -55,16 +55,17 @@ ids TOOL-dMendedMail-16
 | [TOOL-dMendedMail-15 — the test step's four contention cycles each name the limit that code enforces, and none draws the rework budget](spec/2026-12-23-spec-TOOL-dMendedMail-15.md) | 4 | 2 | CLOSED | rev-4 | 2026-12-23 |
 | [TOOL-dMendedMail-6 — the termination pending list loses the seven rows its landed builds name, once units 12 to 15 bound what each row parks](spec/2026-12-23-spec-TOOL-dMendedMail-6.md) | 5 | 1 | CLOSED | rev-3 | 2026-12-23 |
 | [TOOL-dMendedMail-16 — the lap limit counts every contended bar, restarts on a merged grader fix, and has each of its rules planted](spec/2026-12-23-spec-TOOL-dMendedMail-16.md) | 6 | 2 | CLOSED | rev-2 | 2026-12-23 |
+| [TOOL-dMendedMail-17 — the placement leg's ceiling rises to 524 over a 206.1 second reading, and the suite takes the opt-in block that ceiling owes](spec/2026-12-24-spec-TOOL-dMendedMail-17.md) | 7 | 1 | CLOSED | rev-2 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 108 bound to this build, across 4 record folder(s).
+Records: 116 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
 Ids no `spec-audit` record has ever named: TOOL-dMendedMail-1 TOOL-dMendedMail-10 TOOL-dMendedMail-11 TOOL-dMendedMail-12 TOOL-dMendedMail-13 TOOL-dMendedMail-14 TOOL-dMendedMail-15 TOOL-dMendedMail-16 TOOL-dMendedMail-2 TOOL-dMendedMail-3 TOOL-dMendedMail-4 TOOL-dMendedMail-5 TOOL-dMendedMail-6
-TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9.
+TOOL-dMendedMail-7 TOOL-dMendedMail-8 TOOL-dMendedMail-9 TOOL-dMendedMail-17.
 
-Ids whose spec moved past its audited revision: none — 0 of 16 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 17 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -77,6 +78,7 @@ Ids whose spec moved past its audited revision: none — 0 of 16 unit id(s) carr
 | 4 | `TOOL-dMendedMail-15` | no |
 | 5 | `TOOL-dMendedMail-6` | no |
 | 6 | `TOOL-dMendedMail-16` | no |
+| 7 | `TOOL-dMendedMail-17` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
@@ -91,11 +93,11 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-23-prompt-TOOL-dMendedMail-9-4-builder.md`, `2026-12-23-prompt-TOOL-dMendedMail-9-3-prompt-writer.md` and 81 more under prompts/ |
+| briefs | `2026-12-24-prompt-TOOL-dMendedMail-17-6-spec-writer.md`, `2026-12-24-prompt-TOOL-dMendedMail-17-5-prompt-writer.md` and 87 more under prompts/ |
 | reviews | `2026-12-23-review-TOOL-dMendedMail-1-diff-review-round1.md` (CLEAN WITH FIXES) |
-| deviation | `2026-12-23-build-TOOL-dMendedMail-7-deviation-2.md`, `2026-12-23-build-TOOL-dMendedMail-7-deviation-1.md` and 12 more under build/ |
+| deviation | `2026-12-24-build-TOOL-dMendedMail-17-deviation-15.md`, `2026-12-23-build-TOOL-dMendedMail-7-deviation-2.md` and 13 more under build/ |
 | red-fix | `2026-12-23-build-TOOL-dMendedMail-5-red-fix-1.md` |
-| widen | `2026-12-23-build-TOOL-dMendedMail-16-widen-3.md`, `2026-12-23-build-TOOL-dMendedMail-15-widen-2.md` and 1 more under build/ |
+| widen | `2026-12-24-build-TOOL-dMendedMail-17-widen-4.md`, `2026-12-23-build-TOOL-dMendedMail-16-widen-3.md` and 2 more under build/ |
 | logs | `2026-12-23-build-TOOL-dMendedMail-9-acceptance-ledger.md`, `2026-12-23-build-TOOL-dMendedMail-16-acceptance-ledger.md` and 4 more under build/ |
 | card ref | `refs/gov/builds/dMendedMail/card` |
 <!-- /gen:build-routes -->
