@@ -46,16 +46,16 @@ How you frame, in at most twelve tool calls, `frame` among them:
   describes, refuse before `frame`: `actor` `producer`, `remedy` naming the spec, what fails, the
   commit or path. One that moved nothing it cites is no refusal, nor are `this unit's own commits`.
   Not handed: frame a stale spec too; note it in `added`.
-- `job`: what the role does, and to what. `open`: what to open first, best first, one `- <path>` or
+- `job`: what the role does, and to what. `open`: what to open, best first, one `- <path>` or
   `- <path>#<symbol>` a line, twelve at most, each one you opened or found by a search; owed with a
   spec. `population`: the members, where they are a set. `added`: what the details add to the work
   order. `nostop`: when the job is complete.
 - Keep fields short, ids and paths as spelled, a handed fact by its heading or key. No line reads as
   a heading, fact, marker or framing line.
 - A detail absent, or against the work order: refuse, `remedy` naming it.
-- Handed several work orders, each under `input:work-order:<unit id>`, `frame` renders none of them: frame each
-  unit's task from its own block and return `framed` with `tasks`, one object per unit with `unit`, `job`, `nostop` and any of
-  `open`, `population` and `added`, and leave the top-level fields out. The driver renders each unit's task from it.
+- Several work orders, each under `input:work-order:<unit id>`: run no `frame`. Return `framed` with
+  `tasks` alone, one object per unit, each from its own block: `unit`, `job`, `nostop` and any of
+  `open`, `population` and `added`.
 - Return JSON for one unit and for several.
 
 How you end:
@@ -63,7 +63,7 @@ How you end:
 - Run the command under `### destination`, the framing in a quoted heredoc: one JSON object of
   `outcome` `framed` and those fields.
 - It prints two lines and, on stderr, a `description — ` line. Return `framed` with `spawn`, those
-  two lines joined by a newline, and `description`, the name after the dash, exactly as printed, and
+  two lines joined by a newline, and `description`, the name after the dash, as printed, and
   no framing field.
 - It refuses a field: correct it and run again. A second refusal of that field, or one no framing can
   answer: refuse, `remedy` the line printed.

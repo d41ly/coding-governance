@@ -3626,7 +3626,6 @@ lu4_x='The route is closed to a unit promoted from a review finding, added for a
 has "LU4 H1 the untyped prompt closes the route to a unit that answers a finding" "$childU" "that opens \`WONTDO:\` and gives the reason. ${lu4_x}there, and where you cannot tell which kind yours is, the \`why\` is the plain reason"
 has "LU4 H1 ...and so does the verbs guide" "$lu4_v" "${lu4_x}its return is any other \`committed:false\`, and its spec keeps its status."
 has "LU4 H1 ...and so does the build Skill" "$lu4_s" "${lu4_x}its spec keeps its status. There, and on any other \`committed: false\`, stop and bring the \`why\`"
-_ff2n=${OC_CT/'"divergence":"hand-back",'/}
 _p=$(run_wf "$OC_CT" '{}' "$C" | grep '^prompt:')
 has    "FF2 AC3 hand-back: the typed prompt carries the hand-back sentence" "$_p" "The caller has the spec revised by the spec-writer role and dispatches this unit again"
 hasnt_ "FF2 AC3 ...and orders no deviation record" "$_p" "gov_record.py new deviation"
@@ -3635,8 +3634,10 @@ _ff2r='{"build":{"committed":true,"sha":"abc1234","why":"","summary":"s"}}'
 has    "FF2 AC3 ...and a return lacking \`deviations\` passes the hand-back schema" \
   "$(RUN_WF_SCHEMA=strict run_wf "$OC_CT" "$_ff2r" "$C" | grep '^RESULT')" '"committed":true,"sha":"abc1234"'
 _ff2pb='"slug":"tBFix","passBase":"abc1234","writes":"P1",'
-has    "FF2 AC3 ...and with passBase the hand-back write rule stands" \
-  "$(run_wf "${OC_CT/'"slug":"tBFix",'/$_ff2pb}" '{}' "$C" | grep '^prompt:')" "Write no path outside it. Where you need one, stop"
+# a trace's prompt, one prompt line each, without the worktree's own lines, the write-set rule's and the bare tokens
+read_outside_write_rule() { grep '^promptjson:' | sed 's/\\n/\n/g' | grep ' ' | grep -vE '^(THIS PASS BUILDS|Run every shell command|The main loop declared|Write a path outside|Where a path you need|Record what you were handed|bash drv)'; }
+same   "FF2 AC3 ...and passBase moves no line but the worktree's and the write-set rule's" \
+  "$(run_wf "${OC_CT/'"slug":"tBFix",'/$_ff2pb}" '{}' "$C" | read_outside_write_rule)" "$(run_wf "$OC_CT" '{}' "$C" | read_outside_write_rule)"
 # TOOL-dFreeFlow-14 AC15 - the passBase paragraph's proceed-recorded value, the row the hand-back one above
 # lacked a twin of: the prompt admits the unit's own deviation records under the fixture build's build/
 # folder. RED with the ternary collapsed to the hand-back text.
@@ -3659,7 +3660,7 @@ o=$(run_wf "$_ff14r" '{"build":{"committed":true,"sha":"abc1234","why":"","summa
 has    "FF14 AC16 a root-level spec path folds over builds/tBFix/" "$(printf '%s\n' "$o" | grep '^RESULT')" \
   "':(glob)builds/tBFix/build/*-build-A-tBFix-1-deviation-*.md'"
 has    "FF14 AC16 ...and the log says the fold is ordered" "$o" 'log:unit A-tBFix-1: fold: ordered'
-o=$(run_wf "$_ff2n" '{}' "$C")
+o=$(run_wf "${OC_CT/'"divergence":"hand-back",'/}" '{}' "$C")
 has    "FF2 AC4 a typed call with no divergence throws naming the read that fills it" "$o" 'THROW unattended-unit: args must carry `divergence` where `roles.builder` travels: the value `policy.py get build.divergence`'
 hasnt_ "FF2 AC4 ...before any spawn" "$o" "agent:"
 o=$(run_wf "${OC_CT/'"divergence":"hand-back"'/'"divergence":"later"'}" '{}' "$C")
