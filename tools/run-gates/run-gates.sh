@@ -43,7 +43,7 @@
 # config only inside it, and never writes into the real tree. Execution order is a scheduling detail;
 # REPORTING is always manifest order, so the output is byte-stable whatever the width.
 set -u
-KIT_RUN_GATES_VERSION=1.82   # gov:kit run-gates@1.82
+KIT_RUN_GATES_VERSION=1.83   # gov:kit run-gates@1.83
 # 1.53 -> 1.54: the canary's one key set, `LEG_KEYS`, admits `level`, govkit's `LEG_KEY_FLOORS["level"]`, and `product_tests.py` grades it (TOOL-dWitnessedBar-9).
 # 1.52 -> 1.53: the canary's one key set, `LEG_KEYS`, admits `precommit`, govkit's `LEG_KEY_FLOORS["precommit"]`, and `--precommit` runs it (TOOL-dWitnessedBar-10).
 # 1.51 -> 1.52: the canary's one key set, `LEG_KEYS`, admits `purpose`, govkit's `LEG_KEY_FLOORS["purpose"]` (TOOL-dWitnessedBar-19).
@@ -1399,7 +1399,7 @@ run_own_residue() {
   local verb=${PROCMON_REAP%/*}/tether.py out=$WORK/residue.$BASHPID rc="no working timeout"
   [ -n "$PROCMON_REAP" ] && [ -f "$verb" ] || return 0
   if [ "$CEILINGS_LIVE" = 1 ]; then
-    timeout -k 5s 30 "$PYBIN" "$verb" residue --root "$ROOT" --cause "$RUN_CAUSE" </dev/null > "$out" 2>&1
+    timeout -k 5s 30 "$PYBIN" -B "$verb" residue --root "$ROOT" --cause "$RUN_CAUSE" </dev/null > "$out" 2>&1
     rc="exit $?"; cat "$out"
   fi
   [ "$rc" = "exit 0" ] || echo "run-gates: NOTE - the search for this run's own leftovers did not finish ($rc), so one may stand; the bar goes on" >&2
@@ -2599,10 +2599,10 @@ run_leg_reap() {
     # it does not -- the same CEILINGS_LIVE gate every other ceiling in this file respects,
     # rather than a second opinion about the host.
     if [ "${CEILINGS_LIVE:-0}" = 1 ]; then
-      _rlt_out=$(PROCMON_ROOT="$ROOT" timeout -k 5s 60 "$PYBIN" "$PROCMON_REAP" \
+      _rlt_out=$(PROCMON_ROOT="$ROOT" timeout -k 5s 60 "$PYBIN" -B "$PROCMON_REAP" \
                    --kill-msys "$_rlt_pid" 2>&1) || true
     else
-      _rlt_out=$(PROCMON_ROOT="$ROOT" "$PYBIN" "$PROCMON_REAP" --kill-msys "$_rlt_pid" 2>&1) || true
+      _rlt_out=$(PROCMON_ROOT="$ROOT" "$PYBIN" -B "$PROCMON_REAP" --kill-msys "$_rlt_pid" 2>&1) || true
     fi
     printf '%s\n' "$_rlt_out" | sed 's/^/run-gates: /' >&2
   fi
@@ -3036,9 +3036,14 @@ RUN_TREE=-
 # exists it takes three more arguments and prints ONE LEADING LINE before line 1: `0`, RS and the kit
 # dir, or `1`, RS and the resolver refusal. The reader strips that line before anything below reads
 # line 1, so the dispatch order and every row keep their bytes (TOOL-aSparedSpawn-4 S10).
+# IT STARTS WITH `-B` (TOOL-dSteadyBar-1): it imports modules of this kit after the start fingerprint is
+# taken, and the bytecode Python would write beside them is an untracked file where `__pycache__/` is not
+# ignored, so the runner would move the tree it grades and exit 3. The process-monitor spawns take it for
+# the same reason. Not an exported variable: each leg would inherit that, and a leg's own write is a move
+# the fingerprint must still see.
 _pm_args=()
 [ "$PROCMON_CONF" = 1 ] && _pm_args=(process-monitor reap.py "$KITDIR")
-legs=$("$PYBIN" -c "$RKD_PROGRAM"'
+legs=$("$PYBIN" -B -c "$RKD_PROGRAM"'
 import hashlib, json, os, statistics, sys
 # THE DECLARATIVE KEYS the row hash leaves out (TOOL-dWitnessedBar-51 S48), imported from the sibling
 # held_halves.py in the kit dir argv[4] sits in, as measure_legs.py imports it: one tuple, one home.
@@ -3391,7 +3396,7 @@ if [ -f "$PROCMON_REAP" ] && [ -f "$PROCMON_SCOPE" ]; then
   _pm_win=""; { read -r _pm_win < "/proc/$$/winpid"; } 2>/dev/null
   if [ -z "$_pm_win" ]; then
     PROCMON_WHY="installed, but this runner has no resolvable winpid; tree kills fall back"
-  elif PROCMON_ROOT="$ROOT" "$PYBIN" "$PROCMON_SCOPE" --explain "$_pm_win" 2>/dev/null \
+  elif PROCMON_ROOT="$ROOT" "$PYBIN" -B "$PROCMON_SCOPE" --explain "$_pm_win" 2>/dev/null \
        | grep -q "IN SCOPE"; then
     PROCMON_OK=1
     PROCMON_WHY="delegating tree kills to process-monitor"
@@ -3516,7 +3521,7 @@ if [ "${GATE_SELFTESTS:-}" = changed ]; then
   # The rows go to a scratch file the loop below reads, never through a substitution: a loop fed by
   # one is the class the shell-hygiene leg counts (TOOL-aSweptBar-4).
   printf '%s' "$_sel_in" | "$PYBIN" -c "$RKD_PROGRAM"'
-import subprocess, sys
+import os, subprocess, sys
 here, rdir, head, bound = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
 base, base_moved = sys.argv[5], sys.argv[6]
 legs = [r.split("\x1e") for r in sys.stdin.buffer.read().decode("utf-8").split("\n") if r]
@@ -3535,6 +3540,8 @@ def check_hit(path, specs):
 # The two govkit questions, asked once each. Any refusal or nonzero exit is "cannot be reached".
 # The deployer is a declared slot (PLAY-dOrderedCharter-17 S7): one that does not resolve adds the
 # `slot point.flow.version · not-installed` line, and one that answered prints `filled` on stderr.
+# The child takes PYTHONDONTWRITEBYTECODE in its own environment, so neither it nor a program it
+# starts writes bytecode into the tree this bar grades. No leg inherits it (TOOL-dSteadyBar-10).
 owners, epoch, why, absent = None, {}, "", False
 try:
     try:
@@ -3545,7 +3552,8 @@ try:
     rows = []
     for extra in ([], ["--epoch"]):
         p = subprocess.run([sys.executable, gk, "shipped", *extra], capture_output=True, text=True,
-                           encoding="utf-8", errors="replace")
+                           encoding="utf-8", errors="replace",
+                           env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
         if p.returncode != 0:
             raise LookupError("govkit.py shipped %s exited %d" % (" ".join(extra), p.returncode))
         rows.append([r.split("\t") for r in p.stdout.splitlines() if r.count("\t") == 2])
@@ -5024,16 +5032,31 @@ remove_wall_watcher() {
 # the observer's host. The columns are found by the header's own names, so procps and MSYS `ps -ef`
 # both parse, and the WHOLE row is matched, because a start time printed with a space shifts every
 # later column. `$$` is the RUNNER's pid in the detached sampler too, which is the point. Two spawns,
-# three where ceilings are live: `ps -ef` is written to `$WORK/census.ps` through `timeout -k 1s 10`
-# there, never a pipe, because a killed `ps` whose child holds the pipe holds the bar with it
-# (TOOL-aNamedWedge-2). Any non-zero exit reads `unknown`. The file is truncated by a builtin after
-# each read, since a command line can carry a credential, and `cleanup` removes it with `$WORK`.
+# `ps` and `awk`. `ps -ef` is written to `$WORK/census.ps`, never a pipe, because a killed `ps` whose
+# child holds the pipe holds the bar with it (TOOL-aNamedWedge-2). THE BOUND IS THE SHELL'S OWN, one
+# path on every host, whether or not `timeout -k` runs there (TOOL-dSteadyBar-10). THE SHELL THAT
+# STARTS `ps` HOLDS THE BOUND, so a hung `ps` ends however its caller is stopped (TOOL-dSteadyBar-12):
+# the outer process substitution awaits the pid of `ps` and then its exit code, each with `read -t 10`,
+# which returns at its bound whoever still holds the pipe, and on a breach kills the `ps` and the shell
+# waiting on it, waiting for neither. A signal to the caller alone does not reach that shell, and it
+# ignores HUP, INT and TERM because `timeout` and a closing terminal stop the whole process group it is
+# in. The `ps` inherits that, so it ends by itself or by the `kill -9`, at the bound at the latest. The
+# caller's own read is 5 s longer, so on a breach it hears after the kill, and it returns whatever the
+# shell inside does. An empty code is a breach, and a breach and any non-zero exit read `unknown`. The
+# file is truncated by a builtin on both paths, since a command line can carry a credential, and
+# `cleanup` removes it with `$WORK`.
 measure_foreign() {
-  local snap="$WORK/census.ps" ts=$EPOCHSECONDS
+  local snap="$WORK/census.ps" ts=$EPOCHSECONDS bound=10 pid="" rc=""
   [ -n "${CENSUS_TOKENS:-}" ] || { printf '%s\tunknown\t\n' "$ts"; return 0; }
-  if [ "${CEILINGS_LIVE:-0}" = 1 ]; then timeout -k 1s 10 ps -ef > "$snap" 2>/dev/null
-  else ps -ef > "$snap" 2>/dev/null; fi \
-    || { printf '%s\tunknown\t\n' "$ts"; : > "$snap" 2>/dev/null; return 0; }
+  read -rt $((bound + 5)) rc < <(
+    trap '' HUP INT TERM
+    { read -rt "$bound" pid && read -rt "$bound" rc; } \
+      < <(ps -ef > "$snap" 2>/dev/null & printf '%s\n' "$!"; wait "$!"; printf '%s\n' "$?")
+    [ -n "$rc" ] || kill -9 "$!" ${pid:+"$pid"} 2>/dev/null
+    printf '%s\n' "$rc")
+  if [ "$rc" != 0 ]; then
+    printf '%s\tunknown\t\n' "$ts"; : > "$snap" 2>/dev/null; return 0
+  fi
   awk -v me="$$" -v ts="$ts" '
     FILENAME == ARGV[1] { if ($0 != "") tok[++nt] = $0; next }
     !hdr { hdr = 1; for (k = 1; k <= NF; k++) { if ($k == "PID") pc = k; if ($k == "PPID") qc = k }; next }

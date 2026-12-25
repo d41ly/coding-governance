@@ -284,7 +284,12 @@ fail=0
 # 115 = 113 + TOOL-dWellOiledMachine-33's two rows of 58, the owner's landing and the act's, counted off the
 # block; no suite ran in the pass.
 # 120 = 115 + TOOL-dWellOiledMachine-60's five rows, 59 to 63, counted off the block; no suite ran in the pass.
-# 121 = 120 + TOOL-dMendedMail-15's row 20b, counted off the block; no suite ran in the pass.
+# 137 = 126 + 10 + 1 (TOOL-dSteadyBar-6), PINNED 2026-12-23: the 126 `ok` rows and the ten `FAIL` rows, each one row
+# that should have passed, of the held job's run 51049694464 at dcfa9270, and arm 37's `fold before regeneration`
+# row. It is the first MEASURED reading, the one the text above says was owed; the counts before it were taken off
+# the source and read low.
+# 138 = 137 + TOOL-dMendedMail-15's row 20b, counted off the block; no suite ran in the pass. The two counts
+# met at the merge of origin/main.
 # 132 = 120 + TOOL-aQueuedLanding-1's twelve rows, 64 to 75, counted off the block; no suite ran in the pass.
 # 140 = 132 + TOOL-aQueuedLanding-3's eight rows, F7h to F7o, counted off the block; no suite ran in the pass.
 # 143 = 140 + its closing review's three rows, F7p to F7r, counted off the block; no suite ran in the pass.
@@ -297,7 +302,9 @@ fail=0
 # 176 = 172 + TOOL-aProvenMerge-2's four rows, F7ag to F7aj, counted off the block; no suite ran in the pass.
 # 181 = 176 + the second round of TOOL-aQueuedLanding-1's closing review, five rows, 87 to 91, counted off the
 # block; no suite ran in the pass.
-FLOOR_ASSERTIONS=181
+# 198 = 138 + the 60 rows of the other side, its 181 less the 121 both sides started from, added at the merge of
+# origin/main at 1416e63c45; no suite ran in the pass.
+FLOOR_ASSERTIONS=198
 # An arm that meets another landing's ticket fails at once instead of waiting for it (TOOL-aQueuedLanding-1).
 # The life is the lander's default: one inherited from the machine would red arms 65 and 66.
 export GOV_LANDING_TICKET_WAIT=0; unset GOV_LANDING_TICKET_LIFE
@@ -335,8 +342,11 @@ set_trusted_hooks() { # a hooks directory -> copied into this repository's trust
   rm -rf "$c" && mkdir -p "$c" && cp -R "$1"/. "$c"/ && git config core.hooksPath "$c"
 }
 
+# NO TWO ARMS SHARE A FIXTURE DIRECTORY (TOOL-dSteadyBar-6 S6): `git init` in an earlier arm's clone is a no-op, so
+# the later arm would run on that clone's files and hooks. Both builders refuse a directory that exists, by name.
 setup_repo() {  # $1 = repo dir · $2 = remote name (origin) · $3 = remote path ($tmp/remote.git)
   local r=$1 name=${2:-origin} url=${3:-$tmp/remote.git}
+  [ ! -e "$r" ] || { echo "setup_repo: $r exists already, so an earlier arm's fixture would be reused" >&2; exit 2; }
   git init -q --template= "$r"; cd "$r" || exit 2
   mkdir -p "./$KIT_REL" .githooks
   cp "$HERE/push-main.sh" "$lander"
@@ -1551,7 +1561,11 @@ printf '%s\n' "$out27" | grep -qx 'refused=\[\]' && printf '%s\n' "$out27" | gre
 _rg_k=$(cd "$HERE" && for d in */; do [ -f "$d/regen.py" ] && { printf '%s' "${d%/}"; break; }; done)
 # The one interpreter arms 33, 34, 37 and 40 run under, resolved once; empty when no launcher runs.
 _py_arms=$(resolve_python 2>/dev/null) || _py_arms=""
-build_regen_fixture() { # remote dir · work dir -> a clone at SRC's HEAD on main, pushed, with origin/HEAD at main
+build_regen_fixture() { # remote dir · work dir -> a clone at SRC's HEAD on main, pushed, with origin/HEAD at main; 1 where either exists
+  local d
+  for d in "$1" "$2"; do
+    [ ! -e "$d" ] || { echo "build_regen_fixture: $d exists already, so an earlier arm's fixture would be reused" >&2; return 1; }
+  done
   git clone -q --bare "$SRC" "$1"
   git clone -q "$1" "$2"
   cd "$2" || return 1
@@ -1570,6 +1584,12 @@ write_stale_index() { # -> one table row of the bug-class index removed and comm
   [ -n "$n" ] || return 1
   sed -i "${n}d" "$_gi"
   git commit -q --no-verify -am "TOOL-tFix-$1: a stale bug-class index"
+}
+# THE PLANTED UPGRADE STEP (TOOL-dSteadyBar-6 S8): the one spelling of the row the gov-first arms plant. The row is
+# left uncommitted, and the caller commits it. Each python is one line holding no double quote and no backslash.
+add_planted_step() { # slug · witness python · [up python, `pass`] -> `govkit/<slug>` appended to the fixture's steps file
+  printf '\n[[upgrade]]\nid = "govkit/%s"\nup = ["python", "-c", "%s"]\ndown = ["python", "-c", "pass"]\nwitness = ["python", "-c", "%s"]\nsurfaces = []\nneeds-target = false\n' \
+    "$1" "${3:-pass}" "$2" >> "${KIT_REL}$_mt_gk/steps.toml"
 }
 if [ -n "$_rg_k" ]; then
   # 28 (AC1) — --prepare folds the regenerated index into the prepared merge, and the tree is clean.
@@ -1669,7 +1689,7 @@ if [ -n "$_rg_k" ]; then
   #      stages nothing, and the lander skips the empty regen commit and reaches the bar. The liveness
   #      echoes first prove this git still produces the shape. Red at the base lander 12764ec2.
   out42=$(
-    build_regen_fixture "$tmp/remote42.git" "$tmp/work42" || exit 1
+    build_regen_fixture "$tmp/remote42e.git" "$tmp/work42e" || exit 1
     R42=$(git rev-parse HEAD)
     printf 'one\ntwo\n' > eol-only.txt
     printf 'import pathlib\npathlib.Path("eol-only.txt").write_bytes(b"one\\ntwo\\n")\n' > "${KIT_REL}$_rg_k/regen.py"
@@ -1769,13 +1789,14 @@ fi
 # 34 — TOOL-dSafePassage-8 AC5: --prepare walks every declared upgrade step on gov's own tree first,
 #      into the prepared merge. A clone of this repository at its committed HEAD, pushed to a bare
 #      remote as main: a branch with one unit commit prepares a merge whose tree holds gov's
-#      source-mode receipt, every declared step applied; a branch whose steps file carries a planted
+#      source-mode receipt, every declared step applied, and no row but a live step's or one the registry
+#      retires (TOOL-dSteadyBar-6 S1); a branch whose steps file carries a planted
 #      row with a failing witness is refused naming it, the branch unmoved. Needs gov's deployer
 #      beside the lander; an install without one says so. Staged red by dropping the call to
 #      `run_gov_first` from cmd_prepare.
 if [ -n "$_mt_gk" ] && [ -n "$_py_arms" ]; then
   out34=$(
-    build_regen_fixture "$tmp/remote14.git" "$tmp/work14" || exit 1
+    build_regen_fixture "$tmp/remote34.git" "$tmp/work34" || exit 1
     git checkout -q -b feat
     git commit -q --no-verify --allow-empty -m "TOOL-tFix-34: a unit"
     unset GATE_PUSH_BASE; bash "$lander" --prepare --slug tGovFirst >/dev/null 2>&1; echo "clean-rc=$?"
@@ -1784,12 +1805,15 @@ import json, pathlib, sys
 sys.path.insert(0, sys.argv[1])
 import upgrade_steps as u
 r = json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))
-want = {x.id for x in u.read_steps(".", "HEAD", None)}
-got = {x["id"] for x in r.get("steps") or [] if x.get("state") == "applied"}
-sys.exit(0 if r.get("mode") == "source" and want and got == want and len(r["steps"]) == len(want) else 1)
+live = {x.id for x in u.read_steps(".", "HEAD", None)}
+retired = {x.id for x in u.read_retired(".", "HEAD", None)}
+rows = r.get("steps") or []
+got = {x["id"] for x in rows if x.get("state") == "applied"}
+held = live and live <= got and got - live <= retired and all(x.get("state") == "applied" for x in rows)
+sys.exit(0 if r.get("mode") == "source" and held else 1)
 PY
     git checkout -q -b plant main
-    printf '\n[[upgrade]]\nid = "govkit/planted-witness-fails"\nup = ["python", "-c", "pass"]\ndown = ["python", "-c", "pass"]\nwitness = ["python", "-c", "raise SystemExit(1)"]\nsurfaces = []\nneeds-target = false\n' >> "${KIT_REL}$_mt_gk/steps.toml"
+    add_planted_step planted-witness-fails "raise SystemExit(1)"
     git commit -q --no-verify -am "TOOL-tFix-34: a planted step whose witness never holds"
     B34=$(git rev-parse HEAD)
     bash "$lander" --prepare --slug tGovFirstPlant 2>&1 >/dev/null; echo "plant-rc=$?"
@@ -1813,13 +1837,16 @@ PY
   #      regeneration's refusal cleans against the snapshot taken BEFORE the walk, so the tree is
   #      clean after it, and the retry with the regen.py reverted prepares (exit 0) a merge holding no
   #      leftover of the refused run. Staged red by a lander copy whose regeneration refusal cleans
-  #      against a snapshot taken after the walk. Needs regen.py beside the lander too.
+  #      against a snapshot taken after the walk. Needs regen.py beside the lander too. The receipt is a
+  #      tracked file, so the walk's liveness is the row of `planted-walk` in it, never its presence
+  #      (TOOL-dSteadyBar-6 S4).
   if [ -n "$_rg_k" ]; then
     out36=$(
       build_regen_fixture "$tmp/remote16.git" "$tmp/work16" || exit 1
       git checkout -q -b feat
       printf 'import sys\nsys.exit(1)\n' > "${KIT_REL}$_rg_k/regen.py"
-      git commit -q --no-verify -am "TOOL-tFix-36: a failing regeneration"
+      add_planted_step planted-walk pass
+      git commit -q --no-verify -am "TOOL-tFix-36: a failing regeneration, and a passing step for the walk to record"
       B36=$(git rev-parse HEAD)
       unset GATE_PUSH_BASE; bash "$lander" --prepare --slug tRegenAfterWalk 2>&1 >/dev/null; echo "fail-rc=$?"
       [ "$(git rev-parse refs/heads/feat)" = "$B36" ] && echo unmoved=1
@@ -1828,8 +1855,8 @@ PY
       git commit -q --no-verify -m "TOOL-tFix-36: the failing regeneration reverted"
       bash "$lander" --prepare --slug tRegenAfterWalkRetry >/dev/null 2>&1; echo "retry-rc=$?"
       git rev-parse -q --verify 'HEAD^2' >/dev/null && echo merge=1
-      # the walk makes a file the refusal had to clean, or fail-clean=1 proves nothing
-      [ -n "$(git ls-tree --name-only HEAD -- .governance/install.json)" ] && echo walk-receipt=1
+      # the walk records the planted step, or fail-clean=1 proves nothing
+      git show HEAD:.governance/install.json 2>/dev/null | grep -q 'govkit/planted-walk' && echo walk-receipt=1
       printf 'steps-outbox=[%s]\n' "$(git ls-tree -r --name-only HEAD -- .governance/steps .governance/outbox | tr '\n' ' ')"
     )
     case "$out36" in
@@ -1842,35 +1869,38 @@ PY
   fi
   # 39 — TOOL-dSafePassage-35 AC10: a snapshot that cannot be written refuses before the walk. With
   #      TMPDIR naming a file, `mktemp` fails, so --prepare exits 1 with the gov-first stage's own
-  #      snapshot refusal, the branch unmoved, and the walk never ran: no receipt and no before-image
-  #      in the fixture. Staged red by a lander copy whose snapshot site keeps its inline line, which
-  #      falls through to the walk.
+  #      snapshot refusal, the branch unmoved, and the walk never ran: the receipt, a tracked file, names
+  #      no `planted-walk`, the passing step main plants for either landing to record
+  #      (TOOL-dSteadyBar-6 S3), and no untracked before-image stands. Staged red by a lander copy whose
+  #      snapshot site keeps its inline line, which falls through to the walk: --prepare then lacks the
+  #      refusal's text, its receipt reset by a later refusal, and the attended receipt names the step.
   out39=$(
     build_regen_fixture "$tmp/remote39.git" "$tmp/work39" || exit 1
+    add_planted_step planted-walk pass
+    git commit -q --no-verify -am "TOOL-tFix-39: a passing step for the walk to record"
     git checkout -q -b feat
     git commit -q --no-verify --allow-empty -m "TOOL-tFix-39: a unit"
     B39=$(git rev-parse HEAD)
     : > "$tmp/tmpdir39"
     unset GATE_PUSH_BASE; TMPDIR="$tmp/tmpdir39" bash "$lander" --prepare --slug fxFix 2>&1 >/dev/null; echo "rc=$?"
     [ "$(git rev-parse refs/heads/feat)" = "$B39" ] && echo unmoved=1
-    { [ -e .governance/install.json ] || [ -n "$(git ls-tree -r --name-only HEAD -- .governance/install.json)" ]; } \
-      && echo receipt=present || echo receipt=absent
-    [ -z "$(find .governance -name '*.before.json' 2>/dev/null)" ] && echo images=absent
+    grep -q 'govkit/planted-walk' .governance/install.json && echo receipt=walked || echo receipt=unwalked
+    [ -z "$(git ls-files --others -- '.governance/*.before.json')" ] && echo images=absent
     # TOOL-dSafePassage-82 S4: the ATTENDED landing's own snapshot refusal, from main, the same file
-    # as TMPDIR: it exits 1 with its full message, main unmoved and no receipt walked.
+    # as TMPDIR: it exits 1 with its full message, main unmoved and the planted step not recorded.
     git checkout -q main
     M39=$(git rev-parse HEAD)
     TMPDIR="$tmp/tmpdir39" bash "$lander" 2>&1 >/dev/null; echo "land-rc=$?"
     [ "$(git rev-parse HEAD)" = "$M39" ] && echo land-unmoved=1
-    [ -e .governance/install.json ] && echo land-receipt=present || echo land-receipt=absent
+    grep -q 'govkit/planted-walk' .governance/install.json && echo land-receipt=walked || echo land-receipt=unwalked
   )
   case "$out39" in
-    *"gov first could not snapshot the untracked files"*"rc=1"*"unmoved=1"*"receipt=absent"*"images=absent"*)
-      ok "39 --prepare whose snapshot cannot be written refuses at gov first before the walk, leaving no receipt or before-image" ;;
+    *"gov first could not snapshot the untracked files"*"rc=1"*"unmoved=1"*"receipt=unwalked"*"images=absent"*)
+      ok "39 --prepare whose snapshot cannot be written refuses at gov first before the walk, recording no step and leaving no before-image" ;;
     *) bad "39 an unwritable snapshot fell through to the walk, or the refusal did not name gov first's snapshot: $out39" ;;
   esac
   case "$out39" in
-    *"push-main: gov first could not snapshot the untracked files before its walk, so the walk did not run. Aborted (no push)."*"land-rc=1"*"land-unmoved=1"*"land-receipt=absent"*)
+    *"push-main: gov first could not snapshot the untracked files before its walk, so the walk did not run. Aborted (no push)."*"land-rc=1"*"land-unmoved=1"*"land-receipt=unwalked"*)
       ok "39 the attended landing whose snapshot cannot be written refuses at gov first before the walk, main unmoved" ;;
     *) bad "39 the attended landing's unwritable snapshot fell through to the walk, or its refusal is not the full message: $out39" ;;
   esac
@@ -1920,6 +1950,7 @@ esac
 #      walk, and by the compare-and-swap row's expect set to `old`.
 PREPARE_REFUSALS=(
   "gov-first|planted-witness-fails|old"
+  "fold before regeneration|step-writes-unstageable|old"
   "regeneration|regen-exits-1|old"
   "commit-tree|unplantable: no fixture fails git commit-tree or git update-ref without a lander switch|-"
   "merge-loss|merge-loses-definition|old"
@@ -1984,9 +2015,18 @@ for _row37 in "${PREPARE_REFUSALS[@]}"; do
     git checkout -q -b feat
     case "$pl37" in
       planted-witness-fails)
-        printf '\n[[upgrade]]\nid = "govkit/planted-witness-fails"\nup = ["python", "-c", "pass"]\ndown = ["python", "-c", "pass"]\nwitness = ["python", "-c", "raise SystemExit(1)"]\nsurfaces = []\nneeds-target = false\n' >> "${KIT_REL}$_mt_gk/steps.toml"
+        add_planted_step planted-witness-fails "raise SystemExit(1)"
         git commit -q --no-verify -am "TOOL-tFix-37: a planted step whose witness never holds"
         want37="did not hold on gov first" ;;
+      step-writes-unstageable)
+        # The step's `up` writes a CRLF line into a .toml file, which .gitattributes pins to LF, and
+        # core.safecrlf=true makes `git add` refuse it, so the fold's stage fails. The witness is the
+        # file itself: one that held before the `up` would be recorded with the `up` never run.
+        git config core.safecrlf true
+        add_planted_step planted-unstageable "import os; raise SystemExit(not os.path.exists('fx37.toml'))" \
+          "import pathlib; pathlib.Path('fx37.toml').write_bytes(b'a = 1' + bytes([13, 10]))"
+        git commit -q --no-verify -am "TOOL-tFix-37: a planted step writing a file git will not stage"
+        want37="could not fold the upgrade steps' output" ;;
       regen-exits-1)
         printf 'import pathlib, sys\npathlib.Path("regen-litter.txt").write_text("x", encoding="utf-8")\nsys.exit(1)\n' > "${KIT_REL}$_rg_k/regen.py"
         git commit -q --no-verify -am "TOOL-tFix-37: a failing regeneration"
@@ -2096,19 +2136,23 @@ s38=$(for f in run_post_merge check_merge_losses run_regen run_minter run_gov_fi
 #      whose witness never holds, and the attended lander exits 1 with `git status --porcelain`
 #      empty. The retry without the plant exits 0, and its mint, steps and regeneration commits name
 #      no file of the refused run: no `.governance/steps` or `.governance/outbox` path of the planted
-#      step, and a receipt that records no row of it. Staged red by a lander copy whose attended
+#      step, and a receipt that records no row of it. The retry plants `planted-retry`, a passing step,
+#      so its walk owes a `steps:` commit to read: every live step is applied in the committed receipt
+#      (TOOL-dSteadyBar-6 S3). Staged red by a lander copy whose attended
 #      gov-first refusal does not clean against its snapshot.
 if [ -n "$_mt_gk" ] && [ -n "$_py_arms" ]; then
   out40=$(
     build_regen_fixture "$tmp/remote40.git" "$tmp/work40" || exit 1
     R40=$(git rev-parse HEAD)
-    printf '\n[[upgrade]]\nid = "govkit/planted-witness-fails"\nup = ["python", "-c", "pass"]\ndown = ["python", "-c", "pass"]\nwitness = ["python", "-c", "raise SystemExit(1)"]\nsurfaces = []\nneeds-target = false\n' >> "${KIT_REL}$_mt_gk/steps.toml"
+    add_planted_step planted-witness-fails "raise SystemExit(1)"
     git commit -q --no-verify -am "TOOL-tFix-40: a planted step whose witness never holds"
     unset GATE_PUSH_BASE; e40=$(bash "$lander" 2>&1 >/dev/null); echo "plant-rc=$?"
     case "$e40" in *"push-main: the upgrade steps this landing declares did not hold on gov first (named above). Aborted (no push)."*) echo stage=gov-first ;; *) echo "stage-missing=[$e40]" ;; esac
     st40=$(git status --porcelain); [ -z "$st40" ] && echo plant-clean=1 || echo "plant-left=[$st40]"
     git checkout -q "$R40" -- "${KIT_REL}$_mt_gk/steps.toml"
-    git commit -q --no-verify -m "TOOL-tFix-40: the planted step removed"
+    add_planted_step planted-retry pass
+    # -a, because the row is written after the checkout staged the file, and a dirty tree is refused
+    git commit -q --no-verify -am "TOOL-tFix-40: the planted step removed, and a passing one planted"
     bash "$lander" >/dev/null 2>&1; echo "retry-rc=$?"
     n40=0
     for c40 in $(git log --format=%H -E --grep='^(mint: kit versions|steps: gov first|regen: generated outputs) onto' "$R40..HEAD"); do
@@ -2141,7 +2185,7 @@ if [ -n "$_mt_gk" ] && [ -n "$_rg_k" ] && [ -n "$_py_arms" ]; then
     build_regen_fixture "$tmp/remote41.git" "$tmp/work41" || exit 1
     R41=$(git rev-parse HEAD)
     git checkout -q -b feat
-    printf '\n[[upgrade]]\nid = "govkit/planted-fold"\nup = ["python", "-c", "pass"]\ndown = ["python", "-c", "pass"]\nwitness = ["python", "-c", "pass"]\nsurfaces = []\nneeds-target = false\n' >> "${KIT_REL}$_mt_gk/steps.toml"
+    add_planted_step planted-fold pass
     printf 'import subprocess, sys\ns = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True).stdout\nsys.stderr.write(s)\nsys.exit(1 if s.strip() else 0)\n' > "${KIT_REL}$_rg_k/regen.py"
     git commit -q --no-verify -am "TOOL-tFix-41: a planted passing step and a regen.py refusing an uncommitted change"
     B41=$(git rev-parse HEAD)
@@ -2160,8 +2204,9 @@ else
 fi
 
 # 42 — TOOL-dWitnessedBar-4 AC7: `verdict.tree` planted as `build-tip`, through a policy reader
-#      committed beside the lander that prints FIX_VERDICT_TREE. --prepare leaves HEAD where it was and
-#      its witness line names build-tip, the tip and its tree; under `prepared-merge` it names the merge
+#      committed beside the lander that prints FIX_VERDICT_TREE for that key, answers `verdict` and
+#      `hooks.bypass`, which check_landing_verdict asks before a push, and refuses any other. --prepare
+#      leaves HEAD where it was and its witness line names build-tip, the tip and its tree; under `prepared-merge` it names the merge
 #      it made. --land on the pinned branch under build-tip then makes the landing merge itself, so the
 #      fixture remote's main is a merge whose first parent is the advertised tip and second the pinned
 #      tip. Its own remote, so the planted reader never reaches another case's branch. Red at the base
@@ -2174,7 +2219,7 @@ out42=$(
   git checkout -q -b feat
   pk=policy  # the planted reader's kit directory and file stem, named once
   mkdir -p "./${KIT_REL}$pk"
-  printf 'import os, sys\nif sys.argv[1:] != ["get", "verdict.tree"]:\n    sys.exit(2)\nprint(os.environ.get("FIX_VERDICT_TREE", "prepared-merge"))\n' > "./${KIT_REL}$pk/$pk.py"
+  printf 'import os, sys\nanswers = {"verdict.tree": os.environ.get("FIX_VERDICT_TREE", "prepared-merge"), "verdict": "local-hook", "hooks.bypass": "allowed"}\nif len(sys.argv) != 3 or sys.argv[1] != "get" or sys.argv[2] not in answers:\n    sys.exit(2)\nprint(answers[sys.argv[2]])\n' > "./${KIT_REL}$pk/$pk.py"
   echo "u42" > src-u42.txt
   git add -A && git commit -q -m "TOOL-tFix-42: a unit and the planted verdict.tree reader"
   T42=$(git rev-parse HEAD)
@@ -3227,9 +3272,8 @@ act.write_act_pending({"act": a, "item": "item.fx.unit", "work-order": "k", "har
   git checkout -q main
   write_unit_spec TOOL-tFix-58 || return 1
   printf '# a comment line, push-main.test case 58\n' >> "${KIT_REL}$_mt_rl/extract.py"
-  printf '\n[[upgrade]]\nid = "govkit/planted-keys"\nup = ["python", "-c", "pass"]\ndown = ["python", "-c", "pass"]\nwitness = ["python", "-c", "pass"]\nsurfaces = []\nneeds-target = false\n' >> "${KIT_REL}$_mt_gk/steps.toml"
-  write_stale_index || return 1
-  git add -A && git commit -q --no-verify -m "TOOL-tFix-58: a mint, a step and a regeneration owed"
+  add_planted_step planted-keys pass
+  write_stale_index 58 || return 1   # its commit takes the moved kit file and the planted row too
   git clone -q "$1" "$2-o" && git -C "$2-o" -c user.email=t@e -c user.name=t commit -q --no-verify --allow-empty \
     -m "TOOL-tFix-58: the remote moves" && git -C "$2-o" push -q --no-verify origin main || return 1
   bash "$lander" >/dev/null 2>&1 || echo "land-rc=$?"

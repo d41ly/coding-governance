@@ -57,6 +57,11 @@ later run names it again until someone removes it.
 Per leg, `procs_total` is the job's exact process count, and `unseen` is how many of those the census
 never saw. `ts_wait_s` is the time the leg's own bars waited in the host turnstile queue, and
 `work_s` is the rest of its wall time. `foreign` counts gate work from someone else beside the leg.
+A leg's processes are found by walking down from its root and by reading its job's process list,
+just before and just after each scan. A process seen in the leg before stays in it while its start
+time holds. If a read of that list fails, the run prints
+`measure-legs: JOB LIST UNREAD  <leg>  (<error>)` once for the leg, and a process that lost its
+parents may then read as foreign.
 
 ## Substituted runs are not the bar's
 
