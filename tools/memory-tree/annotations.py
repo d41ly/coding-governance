@@ -475,8 +475,9 @@ def read_command_paths(root, command) -> list:
     top, out = os.path.realpath(root), []
     for word in p.stdout.splitlines():
         at = os.path.realpath(os.path.join(os.getcwd(), word))
-        rel = os.path.relpath(at, top).replace(os.sep, "/")
-        if not rel.startswith("..") and os.path.exists(at) and rel not in out:
+        rel = tree_lib.derive_rel_path(at, top)
+        outside = os.path.isabs(rel) or rel.split("/")[0] == ".."
+        if not outside and os.path.exists(at) and rel not in out:
             out.append(rel)
     return out
 
@@ -1096,7 +1097,7 @@ def build_scratch_tree(base, name, files) -> str:
         p = root / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(text.encode("utf-8"))
-    tree_lib.read_git_output(str(root), ["init", "-q"])
+    tree_lib.read_git_output(str(root), ["init", "-q", "-b", "main"])   # never the machine's init.defaultBranch
     tree_lib.read_git_output(str(root), ["add", "-A"])
     return str(root)
 

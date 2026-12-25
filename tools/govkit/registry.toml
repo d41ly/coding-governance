@@ -257,6 +257,27 @@ id = "agent-cap/spawn-guard-to-roles-pack"
 successor = "agent-cap/spawn-guard-to-roles-pack-2"
 surfaces = []
 
+# TOOL-dMendedShelf-5: a counted pin's landed step seeded into a home whose directory a release older than
+# `memory/project` lacks, and the seed refuses such a home and never makes one. Seven landed rows name the
+# frozen `conf_pins_to_ledger.py`, so each counted pin's successor runs `conf_pins_home_dir.py` as its up,
+# which creates the directory and then runs the predecessor's up. TOOL-dKeyedImage-1: its up writes the
+# before-image at the `-2` id and its down, also `conf_pins_home_dir.py`'s, restores only that image; its
+# witness is the predecessor's.
+[[retired]]
+id = "memory-tree/row-duplicate-pin-to-ledger"
+successor = "memory-tree/row-duplicate-pin-to-ledger-2"
+surfaces = []
+
+[[retired]]
+id = "memory-tree/record-unbound-pin-to-ledger"
+successor = "memory-tree/record-unbound-pin-to-ledger-2"
+surfaces = []
+
+[[retired]]
+id = "codebase-map/dossier-decisions-empty-pin-to-ledger"
+successor = "codebase-map/dossier-decisions-empty-pin-to-ledger-2"
+surfaces = []
+
 # TOOL-dTotalRecall-18 S12: the record kind `journal` became `log`, its old token a read-only alias, so the
 # `record-kind-schema` member `journal.Serves` left the registry with the row's name. No adopter's file
 # moves: every record keeps its bytes. TOOL-dTotalRecall-20 ships the adopter's upgrade step for the alias
@@ -1411,6 +1432,11 @@ guard = [
   "{prefix}/run-gates/held_halves.py",
   "{prefix}/run-gates/measure_legs.py",
   "{prefix}/run-gates/profile_bar.py",
+  "{prefix}/memory-tree/id_grammar.py",
+  "{prefix}/memory-tree/import_walk.py",
+  "{prefix}/run-gates/pass_legs.py",
+  "{prefix}/run-gates/py_reads.py",
+  "{prefix}/run-gates/regen.py",
 ]
 chunk = "selftests"
 subject = "kit"
@@ -1751,6 +1777,11 @@ guard = [
   "{prefix}/process-monitor/reap.py",
   "{prefix}/process-monitor/scope.py",
   "{prefix}/process-monitor/classify.py",
+  "{prefix}/memory-tree/backlog.py",
+  "{prefix}/memory-tree/coverage_join.py",
+  "{prefix}/memory-tree/id_grammar.py",
+  "{prefix}/memory-tree/import_walk.py",
+  "{prefix}/memory-tree/legacy_ledger.py",
 ]
 chunk = "selftests"
 subject = "kit"
@@ -2004,6 +2035,20 @@ subject = "repo"
 ceiling = 300
 pack = "portability"
 enforces = ["practice.portable.launch"]
+stage = ["step.test"]
+
+[[exempt_leg]]
+name = "portability (a relative path across drives)"
+why = "it runs the `--census` verb of the relative-path module, which lives in gov's `<prefix>/lib/` and ships nothing. It grades every call against the `derive_rel_path` block gov's kits carry and the `one-root` marker gov's calls carry; an adopter's own code need use neither, so a shipped leg would red every adopter that calls `relpath`. TOOL-dBridgedDrive-1 S9."
+tag = "leg.gov.portability-a-relative-path-across-drives"
+tests = ["feature.gate-lint"]
+purpose = "catches a relative path that raises across two drives"
+argv = ["python3", "{prefix}/lib/rel_path.py", "--census"]
+chunk = "product"
+subject = "repo"
+ceiling = 300
+pack = "portability"
+enforces = ["practice.portable.paths"]
 stage = ["step.test"]
 
 [[exempt_leg]]

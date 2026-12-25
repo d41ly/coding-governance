@@ -34,7 +34,7 @@ gotcha-classes = ["fold-text-is-unreviewed-surface.md", "comment-claims-a-comple
   "instrument-recorded-into-the-corpus-it-scans.md", "task-handed-as-the-spec-is-reviewed-not-done.md",
   "subagent-scratch-overwrites-the-parents-files.md", "step-depends-on-a-later-build.md",
   "move-inventory-misses-readers-by-path.md", "remote-write-without-an-unreachable-outcome.md",
-  "fallback-drain-strands-its-witnesses.md"]
+  "fallback-drain-strands-its-witnesses.md", "cited-successor-does-not-hold-the-work.md"]
 guides = ["BUILD-METHOD.md"]
 backlog-shards = []
 lexicon-verbs = []

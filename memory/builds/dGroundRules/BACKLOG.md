@@ -47,7 +47,7 @@
 - SEV · TOOL-dGroundRules-109 · LOW · one waiver row holds one [guards] hit on another build's live spec; no verdict moves
 - KEEP · TOOL-dGroundRules-109 · filed by TOOL-dGroundRules-18's build pass; the cure is another build's spec, outside this build's writes (README, Build-level rules)
 - SEV · TOOL-dGroundRules-110 · LOW · four waiver rows hold six [guards] hits on another build's live specs; no verdict moves
-- KEEP · TOOL-dGroundRules-110 · filed by TOOL-dGroundRules-20's build pass; the cure is another build's spec, outside this build's writes (README, Build-level rules)
+- CLOSED · TOOL-dGroundRules-110 · by cd2d3d61d9d731a5929fb0072f25ce8ff7b19bd8 · the five aScoutedSeam specs were retired WONTDO and the three waiver rows this ask names left, all in that commit; the row TOOL-dPinnedHandoff-1 still hits stays with TOOL-dGroundRules-111
 - SEV · TOOL-dGroundRules-111 · LOW · two waiver rows hold three [guards] hits on another build's live specs; no verdict moves
 - KEEP · TOOL-dGroundRules-111 · filed by TOOL-dGroundRules-20's build pass; the cure is another build's spec, outside this build's writes (README, Build-level rules)
 - SEV · TOOL-dGroundRules-112 · MED · every chain build's close pays the packet join's spawn cost on the spec tokens leg, which TOOL-dGroundRules-87 raised the ceiling of

@@ -16,8 +16,7 @@ Cite ids, never line numbers.
 
 | Ask | Status | Sev | Decided by | Filed | Summary |
 |---|---|---|---|---|---|
-| [DEPL-aFerriedDossier-2](../builds/aFerriedDossier/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-16 | Widen unit 3 S5's fixture family with a non-default-prefix entry and… |
-| [DEPL-aFerriedDossier-3](../builds/aFerriedDossier/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-16 | 13 defects inCMS measured in this tree with line numbers: the discarded… |
+| [DEPL-aFerriedDossier-4](../builds/aFerriedDossier/BACKLOG.md) | OPEN | LOW | — | 2026-12-24 | govkit intake WRITES ONE MACHINE'S ABSOLUTE PATH INTO A COMMITTED FILE.… |
 | [DEPL-aHoistedPass-2](../builds/aHoistedPass/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | THE ADOPTER GAP IS NARROWED, NOT CLOSED — three clauses left: an… |
 | [DEPL-aHoistedPass-5](../builds/aHoistedPass/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | A MIS-SPELLED KEY IS INVISIBLE TO BOTH ARMS. requires and requires_if… |
 | [DEPL-aHoistedPass-6](../builds/aHoistedPass/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | cmd_apply's installed-set arm has no standing BEHAVIOURAL reader: its… |
@@ -29,8 +28,6 @@ Cite ids, never line numbers.
 | [DEPL-aRepatriatedFork-23](../builds/aRepatriatedFork/BACKLOG.md) | OPEN | — | — | 2026-09-26 | nc runs its own recall hook outside the kit, beside a copy gov now… |
 | [DEPL-aSealedCaravan-3](../builds/aSealedCaravan/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-11 | WIRE-INTO-PROJECT.md sends the reader to a section 2a for the… |
 | [DEPL-aTetheredConvoy-9](../builds/aTetheredConvoy/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-17 | apply over the DEFAULT selection ran needs unit 5's [[outcome]]… |
-| [DEPL-dBlankedReceipt-7](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | HIGH | — | 2026-12-19 | held red: suite review-replay selftest red at 16191ff7 on the daily… |
-| [DEPL-dBlankedReceipt-11](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | HIGH | — | 2026-12-19 | held red: suite annotations selftest red at 16191ff7 on the daily held… |
 | [DEPL-dBlankedReceipt-12](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | LOW | — | 2026-12-19 | DESCRIPTOR_KEYS RETYPES OBSERVED_KEYS IN THE SAME FILE.… |
 | [DEPL-dBlankedReceipt-13](../builds/dBlankedReceipt/BACKLOG.md) | OPEN | HIGH | — | 2026-12-19 | loosening deviation: record… |
 | [DEPL-dCarriedReceipt-16](../builds/dCarriedReceipt/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-24 | memory-tree renders a record's whole Serves id list into one… |

@@ -356,7 +356,8 @@ starts from that name's own index (TOOL-aPrunedIndex-1). A build finds a path al
 the partial SQL index `path_row_named` over the `parsed` rows, one seek however many versions are stored,
 and a build or overlay with no blob reads no `blob_parsed` (TOOL-aPrunedIndex-2). A tree is fresh under `tree_built(tree, versions)`, `versions` the first 12 hex of the SHA-256 of that map's
 sorted `extractor=version` lines and a `conf=<key>` line. The key is the conf's `MEMORY_ROOT` and `CHARTER`
-hashed, since they decide which path is the charter and which are guides: every `path_row` carries it, every
+and the kit's path from the repository's root hashed, since they decide which path is the charter, which are
+guides and which files are the kit's own: every `path_row` carries it, every
 read joins the reading worktree's own key, and a conf edit, committed or not, is served its own names
 (PLAY-dOrderedCharter-70). `blob_row` is keyed by text alone. `gov_tag.py --gc` deletes the rows of every version and every conf key no worktree
 `git worktree list` names derives, each read from that worktree's own registry and modules. It skips a

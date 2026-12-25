@@ -51,6 +51,7 @@ KIT = pathlib.Path(__file__).resolve().parent
 if str(KIT) not in sys.path:
     sys.path.insert(0, str(KIT))
 import legacy_ledger as LL  # noqa: E402  the ledger factory, this kit's copy
+from tree_lib import derive_rel_path  # noqa: E402  this kit's copy of the two-drive path block
 import contextlib
 
 
@@ -451,7 +452,9 @@ def main(argv):
     try:
         if args == ["convert"] and home:
             root = resolve_root(os.getcwd())
-            rel = pathlib.Path(os.path.relpath(pathlib.Path(os.getcwd(), home), root)).as_posix()
+            rel = derive_rel_path(pathlib.Path(os.getcwd(), home), root)
+            if os.path.isabs(rel) or rel.split("/")[0] == "..":
+                raise Refusal("the home %s sits outside the repository %s; nothing written" % (rel, root))
             return cmd_convert(root, rel)
         if len(args) == 2 and args[0] == "read-back" and home is None:
             return cmd_read_back(resolve_root(os.getcwd()), args[1])

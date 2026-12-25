@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.163 -->
+<!-- gov:kit unattended@1.164 -->
 # The unattended-run kit
 
 The binding contract is not here. It is `UNATTENDED-PROTOCOL.md` together with
@@ -85,8 +85,10 @@ only a conflict on an effective generated output or a gen-region-only change, re
 pass did not declare before it starts, re-renders the outputs
 over the merge as it will be committed, so a renderer that reads the committed revision, as the policy
 mirror does, reads the pass's inputs, and takes the pass's worktree and branch away; `--remove <slug> --branch <branch>` takes away those of
-a pass that committed nothing. It finds `regen.py` beside the run-gates kit, and without it announces
-the skip and merges what the resolution left. Its header states the order the main loop runs it in.
+a pass that committed nothing. The tool writes no python bytecode, so a merge leaves no `__pycache__/`
+for the next one's clean-tree check to refuse. It finds `regen.py` beside the run-gates kit, and
+without it announces the skip and merges what the resolution left. Its header states the order the
+main loop runs it in.
 
 **Why the verb entries are not in the protocol.** The move was a BYTE decision and is recorded as
 one. That document had reached its cap EXACTLY, and a contract with no room left to state its next

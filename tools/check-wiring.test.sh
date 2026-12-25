@@ -533,7 +533,9 @@ cleanup
 # AC7 — the spawn guard adopted but unwired -> --check UNWIRED (exit 1); --session still exits 0
 # (TOOL-dBoundRoles-25 AC10: the pack's fragment is graded, and an unwired pack is UNWIRED naming it).
 if [ -f "$SMERGE" ]; then
-  newrepo; mkdir -p .claude/hooks; cp "$SMERGE" ${KP}settings-merge.py; seed_runtime_kit "./${KIT_REL:-.}"
+  # The kit directory is made before the merger is copied into it, as the AC13 block makes its own
+  # (TOOL-dMendedShelf-3 S1): at a prefixed install the copy otherwise lands in no directory.
+  newrepo; mkdir -p .claude/hooks "./${KIT_REL:-.}"; cp "$SMERGE" ${KP}settings-merge.py; seed_runtime_kit "./${KIT_REL:-.}"
   # The stub goes where the FRAGMENT declares the hook, beside it in the roles kit.
   seed_spawn_guard "${KP}${ROLES}"
   git config core.hooksPath .git/gov/hooks     # isolate: hooks wired, so only the pack can be unwired
@@ -598,8 +600,10 @@ JSON
   # BP12 AC7 — AN INHERITED VIEW IS NOT A SETTINGS READ (TOOL-aBriskPreflight-12 S5). The view is
   # captured from matchers_of's OWN flatten over this correctly wired file, lifted alone as
   # settings-merge.py's arm 17 lifts it, so state (a) injects exactly what a real read would build.
-  _bpv=$(cd "$D" && bash -c 'settings_json() { printf "%s\n" "$PWD/.claude/settings.json"; }
-    eval "$(awk "/^matchers_of\\(\\) \\{/{on=1} on{print} on && /^}/{exit}" "$1")"; matchers_of; printf "%s" "$_SJ_VIEW"' _ "$SCRIPT")
+  # The view reads the pack table through `resolve_pack_table` (TOOL-dWellOiledMachine-993), so that
+  # function is lifted beside it, with ROOT at the fixture (TOOL-dMendedShelf-3 S2).
+  _bpv=$(cd "$D" && bash -c 'settings_json() { printf "%s\n" "$PWD/.claude/settings.json"; }; ROOT=$PWD
+    eval "$(awk "/^(matchers_of|resolve_pack_table)\\(\\) \\{/{on=1} on{print} on && /^}/{on=0}" "$1")"; matchers_of; printf "%s" "$_SJ_VIEW"' _ "$SCRIPT")
   [ -n "$_bpv" ] || ck "BP12 AC7 fixture: matchers_of's flatten built no view to inject" 0
   # (a) the injected view over a STALE Workflow-only file: the checker must read the file, not the
   # inheritance. Not over a missing file (spec rev-3): the arm re-reads the file for the shipped path,
@@ -692,6 +696,15 @@ JSON
   # TOOL-aRoutedQuill-11: the routed arm takes its armed verdict from the gate file itself, so the
   # stub gives way to the shipped gate; a stub exports no checkUnarmed and the arm would skip.
   cp "$ROOT_ABS/$HOOKS_DIR/scratch-guard.js" $KIT_REL/${HOOKS}/scratch-guard.js
+  # TOOL-dWellOiledMachine-31 grades the pack's refusal rules against the TRACKED sources beside its
+  # script, so the gate goes in staged, with every shipped source that spells one of its refusal keys
+  # (TOOL-dMendedShelf-3): a rule spelled outside scratch-guard.js otherwise reads as declared by none.
+  for _sgsrc in "$ROOT_ABS/$HOOKS_DIR"/*.js; do
+    case "${_sgsrc##*/}" in *.test.*|scratch-guard.js) continue ;; esac
+    grep -qE "(renderRefusal|render_refusal)\(\s*['\"\`]hooks\.scratch-guard\." "$_sgsrc" \
+      && cp "$_sgsrc" $KIT_REL/${HOOKS}/
+  done
+  git add $KIT_REL/${HOOKS}/*.js
   printf 'MEMORY_ROOT=memory\nROUTED_PATHS=".githooks/"\nROUTED_COMMIT_CUTOFF="2026-10-10"\n' > .memory-tree.conf
   SGHOME=$(mktemp -d); mkdir -p "$SGHOME/.claude/skills/session-kickoff"
   out=$(HOME="$SGHOME" chk --check); rc=$?
@@ -770,7 +783,9 @@ JSON
      "$(HOME="$_nohome" chk --check | grep -q '^UNWIRED  skill     — .*WIRE-INTO-PROJECT.md §1' && echo 1 || echo 0)"
   # TOOL-aRoutedQuill-12 AC3 — the marker on the Bash-only command guard and the SubagentStart context
   # gates no write: neither the routed nor the skill arm may call that the wired write gate.
-  cp .claude/settings.json "$_nohome/settings.keep"
+  # The pack table settings-merge rendered is part of the view (TOOL-dWellOiledMachine-10 S3), so it
+  # is set aside with the settings file, or its row still wires the full matcher (TOOL-dMendedShelf-3).
+  cp .claude/settings.json "$_nohome/settings.keep"; mv .claude/hook-packs.json "$_nohome/packs.keep"
   printf '{"hooks": {"PreToolUse": [{"matcher": "Bash|PowerShell", "hooks": [{"type": "command", "command": "node \\"${CLAUDE_PROJECT_DIR}/%s%s/scratch-guard.js\\""}]}], "SubagentStart": [{"matcher": "*", "hooks": [{"type": "command", "command": "node \\"${CLAUDE_PROJECT_DIR}/%s%s/scratch-guard.js\\""}]}]}}\n' \
     "$KP" "$HOOKS" "$KP" "$HOOKS" > .claude/settings.json
   out=$(HOME="$_nohome" chk --check)
@@ -778,7 +793,7 @@ JSON
      "$(printf '%s' "$out" | grep -q '^UNWIRED  \(routed\|skill\) ' && echo 0 || echo 1)"
   ck "RQ12 AC3 LIVENESS ...and the routed arm still ran, reading a skip" \
      "$(printf '%s' "$out" | grep -q '^skip     routed ' && echo 1 || echo 0)"
-  cp "$_nohome/settings.keep" .claude/settings.json
+  cp "$_nohome/settings.keep" .claude/settings.json; mv "$_nohome/packs.keep" .claude/hook-packs.json
   rm -rf "$_nohome"
 
   # TOOL-aRoutedQuill-5 AC8 — EVERY fragment the hooks kit ships, each on its own event. The second
@@ -791,6 +806,9 @@ JSON
        "$(printf '%s' "$out" | grep -q '^UNWIRED  scratch   — .*SubagentStart entry' && echo 1 || echo 0)"
     ck "RQ5 AC8 LIVENESS ...while the wired PreToolUse fragment still reads ok" \
        "$(printf '%s' "$out" | grep -q '^ok       scratch   — PreToolUse entry' && echo 1 || echo 0)"
+    # The rendered pack table goes with the settings it is replaced beside, or its PreToolUse row is
+    # read as the entry this state takes away (TOOL-dWellOiledMachine-10 S3; TOOL-dMendedShelf-3).
+    rm -f .claude/hook-packs.json
     printf '{"hooks": {"SubagentStart": [{"matcher": "%s", "hooks": [{"type": "command", "command": "node \\"${CLAUDE_PROJECT_DIR}/%s%s/scratch-guard.js\\""}]}]}}\n' \
       "$(sed -n 's/.*"matcher": *"\([^"]*\)".*/\1/p' "$SGFRAG")" "$KP" "$HOOKS" > .claude/settings.json
     out=$(HOME="$SGHOME" chk --check)
@@ -826,6 +844,13 @@ fi
 # a skip: mirroring the spawn arm literally would print a permanent false UNWIRED in the repo
 # that runs check-wiring.sh as its own SessionStart hook. The fragment is resolved the way the arm
 # itself resolves it, so this test works in both layouts (adopter: <root>/memory-recall/).
+# A tree whose only packs refuse nothing reads `unarmed`, never green (TOOL-dWellOiledMachine-31 S4),
+# so an arm wiring a context pack alone exits 1 on that line. `check_unarmed_only <output>` holds that
+# line to be the run's one UNWIRED line, so the exit still moves on nothing but the arm (TOOL-dMendedShelf-3).
+check_unarmed_only() {
+  [ "$(printf '%s\n' "$1" | grep -c '^UNWIRED ')" = 1 ] \
+    && printf '%s\n' "$1" | grep -q '^UNWIRED  packs     — unarmed · 0 refusal rule(s) over 0 refusing pack(s)'
+}
 FRAG=""; for c in "$ROOT_ABS/$MEMORY_RECALL_DIR/recall-opened.fragment.json"; do
   [ -n "$MEMORY_RECALL_DIR" ] && [ -f "$c" ] && { FRAG="$c"; break; }
 done
@@ -873,7 +898,7 @@ if [ -f "$SMERGE" ] && [ -n "$FRAG" ]; then
   # state 4 — merged into settings.json -> ok, exit 0
   "$py" ${KP}settings-merge.py --fragment "$rk/recall-opened.fragment.json" >/dev/null 2>&1
   out=$(chk --check); rc=$?
-  { [ "$rc" = 0 ] && [[ $out == *'ok       recall'* ]]; } \
+  { [ "$rc" = 1 ] && check_unarmed_only "$out" && [[ $out == *'ok       recall'* ]]; } \
     && ck "AC8 recall merged -> ok, exit 0" 1 || ck "AC8 recall merged -> ok, exit 0" 0
 
   # state 5 — settings still dispatch the hook, the script is gone: UNWIRED, exit 1. Reachable from
@@ -907,8 +932,10 @@ if [ -f "$SMERGE" ] && [ -n "$FRAG" ]; then
   # ...and one merge REWRITES that entry in place to the owned copy, after which the arm is ok.
   "$py" ${KP}settings-merge.py --fragment "$rk/recall-opened.fragment.json" >/dev/null 2>&1
   out=$(chk --check); rc=$?
-  { [ "$rc" = 0 ] && printf '%s' "$out" | grep -q 'ok       recall' \
-      && [ "$(grep -c 'recall-opened.js' .claude/settings.json)" = 1 ]; } \
+  # One entry over the whole view: the pack row lives in the table the merger renders beside the
+  # settings file (TOOL-dWellOiledMachine-10 S3), which carries the dispatcher entry alone.
+  { [ "$rc" = 1 ] && check_unarmed_only "$out" && printf '%s' "$out" | grep -q 'ok       recall' \
+      && [ "$(cat .claude/settings.json .claude/hook-packs.json 2>/dev/null | grep -c 'recall-opened.js')" = 1 ]; } \
     && ck "AC8 recall hook kept elsewhere and declared owned -> ok, exit 0, one entry" 1 || ck "AC8 recall hook kept elsewhere and declared owned -> ok, exit 0, one entry" 0
   # I1, BOTH COPIES PRESENT: gov's copy lands beside the kit, settings.json runs the out-of-kit one,
   # and nothing declares it. The retired marker join printed `ok` here, and kept printing it after
@@ -987,7 +1014,9 @@ if [ -f "$SMERGE" ] && [ -n "$CARDFRAG" ] && [ -f "$REPLAYFRAG" ]; then
   # no hook_path is a non-zero answer rather than an empty line that reads as a root path.
   got=$(bash "$SCRIPT" --resolve-fragment $KIT_REL/orientation-card.fragment.json 2>/dev/null)
   ck "AC14 --resolve-fragment expands {here} to the fragment's directory" "$([ "$got" = "$KIT_REL/manifest-check.sh" ] && echo 1 || echo 0)"
-  mkdir -p $KIT_REL/${HOOKS}; printf '{"hook_path": "{kit}/hooks/x.js", "marker": "x.js", "matcher": "M", "event": "E", "name": "x"}\n' > $KIT_REL/${HOOKS}/x.fragment.json
+  # A whole pack declaration: the keys are read through the merger's --resolve-pack
+  # (TOOL-dWellOiledMachine-10), which refuses a fragment missing a pack field (TOOL-dMendedShelf-3).
+  mkdir -p $KIT_REL/${HOOKS}; printf '{"hook_path": "{kit}/hooks/x.js", "marker": "x.js", "matcher": "M", "event": "E", "name": "x", "owner": "agent-cap", "class": "record", "failure": "open", "budget-ms": 1000, "key": "none"}\n' > $KIT_REL/${HOOKS}/x.fragment.json
   got=$(bash "$SCRIPT" --resolve-fragment $KIT_REL/${HOOKS}/x.fragment.json 2>/dev/null)
   ck "AC14 --resolve-fragment expands {kit} two directories up" "$([ "$got" = "$KIT_REL/${HOOKS}/x.js" ] && echo 1 || echo 0)"
   printf '{"marker": "x.js"}\n' > $KIT_REL/${HOOKS}/nohook.fragment.json
@@ -1045,12 +1074,14 @@ JSON
   "$py" $KIT_REL/settings-merge.py --fragment $KIT_REL/orientation-card.fragment.json >/dev/null 2>&1
   "$py" $KIT_REL/settings-merge.py --fragment $KIT_REL/orientation-replay.fragment.json >/dev/null 2>&1
   out=$(chk --check); rc=$?
-  { [ "$rc" = 0 ] && printf '%s' "$out" | grep -q 'ok       card' \
+  { [ "$rc" = 1 ] && check_unarmed_only "$out" && printf '%s' "$out" | grep -q 'ok       card' \
       && printf '%s' "$out" | grep -q -- "--write at 'startup|clear', --replay at 'resume|compact|fork'"; } \
     && ck "AC14 both merged -> ok naming both matchers, exit 0" 1 || ck "AC14 both merged -> ok naming both matchers, exit 0" 0
 
   # state 6 — the writer alone merged: half a wiring is UNWIRED naming the half that is missing.
-  rm -f .claude/settings.json
+  # The pack table goes with the settings file, or state 5's replay row still reads as wired
+  # (TOOL-dWellOiledMachine-10 S3; TOOL-dMendedShelf-3).
+  rm -f .claude/settings.json .claude/hook-packs.json
   "$py" $KIT_REL/settings-merge.py --fragment $KIT_REL/orientation-card.fragment.json >/dev/null 2>&1
   out=$(chk --check); rc=$?
   { [ "$rc" = 1 ] && printf '%s' "$out" | grep -q 'orientation-replay entry (--replay) is not in settings.json'; } \
@@ -1985,15 +2016,16 @@ if [ -f "$SMERGE" ] && [ -f "$SGFRAG" ] && [ -n "$FRAG" ]; then
      "$(printf '%s' "$out" | grep -q '^ok       recall' && echo 1 || echo 0)"
 
   # S5 parity — the awk rung and the canonical Python reader answer one receipt identically. The
-  # Python side is the `resolve_kit_dir` the merge driver itself carries, so this compares against
-  # the reader that ships rather than a third spelling of it. Each answer must be NON-EMPTY: two
-  # readers agreeing on nothing is the vacuous pass this repo refuses.
+  # Python side is the `resolve_kit_dir` the memory-tree kit carries inline, in `backlog.py` since
+  # PLAY-dOrderedCharter-18 took it out of the merge driver (TOOL-dMendedShelf-3), so this compares
+  # against the reader that ships rather than a third spelling of it. Each answer must be NON-EMPTY:
+  # two readers agreeing on nothing is the vacuous pass this repo refuses.
   eval "$(sed -n '/^resolve_receipt_path() {/,/^}/p' "$SCRIPT")"
   for pair in memory-tree:merge-rows.py hooks:scratch-guard.fragment.json memory-recall:recall-opened.fragment.json; do
     h=${pair%%:*}; a=${pair#*:}
     sh_ans=$(resolve_receipt_path "$h" "$a"); sh_ans=${sh_ans%/*}
     py_ans=$("$py" -c 'import importlib.util, pathlib, sys
-spec = importlib.util.spec_from_file_location("merge_rows", "scripts/merge-rows.py")
+spec = importlib.util.spec_from_file_location("backlog", "scripts/backlog.py")
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 print(m.resolve_kit_dir(sys.argv[1], sys.argv[2], ".").relative_to(pathlib.Path(".").resolve()).as_posix())' "$h" "$a" 2>/dev/null | tr -d '\r')
     ck "U19 S5 resolve_receipt_path and resolve_kit_dir agree on $h/$a ($sh_ans)" \
@@ -2460,9 +2492,10 @@ if [ -n "$ROLES_DIR" ]; then
   mv .claude/roles.json.good .claude/roles.json
   # TOOL-dBoundRoles-92 AC17 - the return check's fragment, graded by the arm's last branch. With that branch cut,
   # or its fragment filter misspelled, both rows red: neither line is printed.
-  # The merger is the arm's one fragment reader, so without it every fragment reads as declaring nothing.
-  cp "$SMERGE" "./${KP}settings-merge.py"
+  # The fragment's keys are read through the merger's --resolve-pack (TOOL-dWellOiledMachine-10), so the
+  # merger goes beside the copied checker, or the ok half reads nothing (TOOL-dMendedShelf-3).
   cp "$REPO/$ROLES_DIR/return-check.fragment.json" "$REPO/$ROLES_DIR/return-check.sh" "./${KP}$RL/"
+  cp "$SMERGE" "./${KP}settings-merge.py"
   out=$(bash "./${KP}check-wiring.sh" --check 2>/dev/null); rc=$?
   ck "BR92 AC17 the return check present with no SubagentStop entry -> UNWIRED roles naming its fragment, exit 1" \
      "$([ "$rc" = 1 ] && printf '%s\n' "$out" | grep '^UNWIRED  roles ' | grep -qF "${KP}$RL/return-check.fragment.json" && echo 1 || echo 0)"
@@ -2483,7 +2516,7 @@ if [ -n "$ROLES_DIR" ]; then
   out=$(bash "./${KP}check-wiring.sh" --check 2>/dev/null); rc=$?
   ck "FO6 AC9 ...and ok naming the entry once the settings hold it" \
      "$(re=$'\n''ok       roles [^'$'\n'']*PreToolUse entry wired'; [ "$rc" = 0 ] && [[ $'\n'"$out" =~ $re ]] && echo 1 || echo 0)"
-  rm -f .claude/settings.json "./${KP}$RL/answered-calls.fragment.json" "./${KP}$RL/answered-calls.js"
+  rm -f .claude/settings.json "./${KP}$RL/answered-calls.fragment.json" "./${KP}$RL/answered-calls.js" "./${KP}settings-merge.py"
   printf '.claude/agents/*.md eol=lf\n.claude/roles.json eol=lf\n' > .gitattributes
   git add -A; git commit -q -m rendered
   for _a in .claude/agents/*.md; do break; done
@@ -2673,11 +2706,14 @@ open(p,"w",encoding="utf-8").write(s[:a]+s[b:])' "./${KP}${RT_KIT}/witnesses.tom
   # moves that one value to the copy, and never the shared key, the copy, a deliberate value, or ahead of the copy.
   _prim=$(pwd); git config core.hooksPath "$hp"; git config extensions.worktreeConfig true
   read_wt_hooks_path() { git -C "$OOT/wt" config --worktree --get core.hooksPath; }
-  git -C "$OOT/wt" config --worktree core.hooksPath "$_prim/.githooks"
+  # Each "kept" value is compared as git read it back once set, never as the shell spelled it: an MSYS
+  # git stores `/tmp/...` as `D:/tmp/...`, and the spelling then differs from a value nothing moved
+  # (TOOL-dMendedShelf-3).
+  git -C "$OOT/wt" config --worktree core.hooksPath "$_prim/.githooks"; _dw_set=$(read_wt_hooks_path)
   mv "$hp" "$hp.away"
   ( cd "$OOT/wt" && bash "./${KP}check-wiring.sh" --session >/dev/null 2>&1 )
   ck "DW69 AC4 with no trusted copy yet, --session in a linked worktree moves nothing and writes no copy" \
-     "$([ "$(read_wt_hooks_path)" = "$_prim/.githooks" ] && [ ! -d "$hp" ] && echo 1 || echo 0)"
+     "$([ -n "$_dw_set" ] && [ "$(read_wt_hooks_path)" = "$_dw_set" ] && [ ! -d "$hp" ] && echo 1 || echo 0)"
   mv "$hp.away" "$hp"
   ( cd "$OOT/wt" && bash "./${KP}check-wiring.sh" --session >/dev/null 2>&1 )
   ck "DW69 AC1 --session in a linked worktree moves its config.worktree value to the copy, the shared key and the copy untouched" \
@@ -2685,14 +2721,14 @@ open(p,"w",encoding="utf-8").write(s[:a]+s[b:])' "./${KP}${RT_KIT}/witnesses.tom
         && [ "$(git config --file "$(git rev-parse --git-common-dir)/config" core.hooksPath)" = "$hp" ] \
         && grep -q '^# planted' "$hp/pre-commit" && echo 1 || echo 0)"
   mkdir -p "$OOT/deliberate"; cp "$hp/pre-commit" "$OOT/deliberate/"
-  git -C "$OOT/wt" config --worktree core.hooksPath "$OOT/deliberate"
+  git -C "$OOT/wt" config --worktree core.hooksPath "$OOT/deliberate"; _dw_set=$(read_wt_hooks_path)
   ( cd "$OOT/wt" && bash "./${KP}check-wiring.sh" --session >/dev/null 2>&1 )
   ck "DW69 AC3 a config.worktree value naming a directory outside every checkout is kept" \
-     "$([ "$(read_wt_hooks_path)" = "$OOT/deliberate" ] && echo 1 || echo 0)"
-  git config --unset extensions.worktreeConfig; git config core.hooksPath "$_prim/.githooks"
+     "$([ -n "$_dw_set" ] && [ "$(read_wt_hooks_path)" = "$_dw_set" ] && echo 1 || echo 0)"
+  git config --unset extensions.worktreeConfig; git config core.hooksPath "$_prim/.githooks"; _dw_set=$(git config core.hooksPath)
   out=$(cd "$OOT/wt" && bash "./${KP}check-wiring.sh" --session 2>/dev/null)
   ck "DW69 AC2 with extensions.worktreeConfig unset, --session in a linked worktree leaves the shared key and prints the note" \
-     "$([ "$(git config core.hooksPath)" = "$_prim/.githooks" ] \
+     "$([ -n "$_dw_set" ] && [ "$(git config core.hooksPath)" = "$_dw_set" ] \
         && grep -q '^note     hooks     — a linked worktree' <<<"$out" && echo 1 || echo 0)"
   git worktree remove --force "$OOT/wt" 2>/dev/null
   cleanup

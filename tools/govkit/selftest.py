@@ -3667,10 +3667,11 @@ def check_fragment_wiring(tmp: pathlib.Path) -> None:
     stale entry the step REWRITES is never claimed as one it added."""
     gk = govkit_module()
     t = tmp / "frag"
-    shutil.copy(HERE.parent / "settings-merge.py", t / PFX / "settings-merge.py")
     # The render names the runtime kit's dispatcher in every entry and refuses without one
     # (TOOL-dWellOiledMachine-10 S3), so the scratch target holds it beside settings-merge.py.
+    # This one mkdir makes `t / PFX` too, so it runs before either copy (TOOL-dMendedShelf-4).
     (t / PFX / KIT_NAMES["runtime"]).mkdir(parents=True)
+    shutil.copy(HERE.parent / "settings-merge.py", t / PFX / "settings-merge.py")
     shutil.copy(KIT_DIRS["runtime"] / "dispatch.js", t / PFX / KIT_NAMES["runtime"] / "dispatch.js")
     # The three fragments are the runtime kit's since the unattended kit dissolved (TOOL-dWellOiledMachine-28 S1).
     names = ["gate-guard", "stall-recorder", "stop-guard"]
@@ -6832,7 +6833,7 @@ _UNRUN = "pre-existing and unrun by any arm of this suite when the step census l
 STEP_RUN_EXEMPT = tuple((prog, verb, _UNRUN, "2026-12-14", "TOOL-dLinkedLibrary-115") for prog, verb in (
     ("adopter_rules_to_overlay.py", "up"), ("adopter_rules_to_overlay.py", "down"),
     ("adopter_rules_witness.py", "witness"),
-    ("conf_pins_to_ledger.py", "up"), ("conf_pins_to_ledger.py", "down"), ("conf_pins_to_ledger.py", "witness"),
+    ("conf_pins_to_ledger.py", "down"),
     ("registry_to_ledger.py", "up"), ("registry_to_ledger.py", "down"), ("registry_to_ledger.py", "witness"),
     # check_memory_tree_steps runs these two programs' up, and their witness over gov's own root
     ("memory_journal_alias.py", "down"), ("memory_front_matter.py", "down"),
@@ -8906,6 +8907,192 @@ def check_step_rollback() -> None:
                   needle in refused if needle else refused == "", refused or "passed")
 
 
+# ============ TOOL-dKeyedImage-1 — A COUNTED PIN'S `-2` STEP KEYS ITS BEFORE-IMAGE TO ITS OWN ID ============
+# The finding (dMendedShelf round-2 H1): `conf_pins_home_dir.py`'s up ended in the frozen predecessor's,
+# which wrote the image under the predecessor's id, so the walk, reading by the row's id, staged none of
+# what the step wrote and restored. The arms share one clone of gov's committed tree; each case resets
+# it to its own commit, and each arm leaves it at the commit it found. WHAT THEY DO NOT CHECK: the two
+# other counted pins' rows, which name the same program and argv shape, run here only by their census.
+PIN_SUCCESSOR_KEY = "ROW_DUPLICATE_PIN"
+PIN_SUCCESSOR_STEP = "memory-tree/row-duplicate-pin-to-ledger-2"
+PIN_SUCCESSOR_PROGRAM, PIN_PREDECESSOR_PROGRAM = "conf_pins_home_dir.py", "conf_pins_to_ledger.py"
+
+
+def check_pin_successor_phases(tmp: pathlib.Path) -> None:
+    """TOOL-dKeyedImage-1 S5 AC1 to AC3: `conf_pins_home_dir.py up` and `down` over a clone of gov,
+    spawned from `HERE`. The up, over a tree with the key assigned and `memory/project` removed, seeds
+    the home and writes the image at the `-2` id and none at the predecessor's; the down restores the
+    conf and takes the image away; over a tree only the predecessor's up ran, the down restores
+    nothing; a folded key is a usage error for both verbs; and a conf assigning no pin writes nothing.
+    Its failing case: the up at `8674b893`, which wrote the image at the predecessor's id, and a copy
+    with the `mkdir` moved after the predecessor's up."""
+    us = govkit_module().upgrade_steps
+    tmp.mkdir(parents=True, exist_ok=True)
+    clone = tmp / "clone"
+    us.run_fixture_git(tmp, "clone", "-q", str(GOV_ROOT), str(clone))
+    held = (clone / ".memory-tree.conf").is_file()
+    check("[dKI-1] LIVENESS the scratch clone of gov holds .memory-tree.conf", held, str(clone))
+    if not held:
+        return
+    images = clone / ".governance" / "steps" / "memory-tree"
+    own, old = images / "row-duplicate-pin-to-ledger-2.before.json", images / "row-duplicate-pin-to-ledger.before.json"
+    conf, home = clone / ".memory-tree.conf", clone / "memory" / "project" / "row-duplicates.txt"
+
+    def run_clone_git(*args):
+        return us.run_fixture_git(clone, *args)
+
+    def run_step_program(prog, verb, target, key=PIN_SUCCESSOR_KEY):
+        return subprocess.run([sys.executable, str(HERE / "steps" / prog), verb, str(target), "--key", key],
+                              capture_output=True, text=True, encoding="utf-8", errors="replace",
+                              stdin=subprocess.DEVNULL, timeout=300)
+
+    def run_clone_reset(rev):
+        run_clone_git("reset", "--hard", "-q", rev)
+        run_clone_git("clean", "-fdxq")
+
+    base = run_clone_git("rev-parse", "HEAD")
+    try:
+        conf.write_bytes(conf.read_bytes() + f'{PIN_SUCCESSOR_KEY}="3"\n'.encode())
+        run_clone_git("commit", "-q", "-am", "dKI-1: the pin assigned")
+        assigned = run_clone_git("rev-parse", "HEAD")
+        run_clone_git("rm", "-r", "-q", "memory/project")
+        run_clone_git("commit", "-q", "-m", "dKI-1: memory/project removed")
+        conf_was = conf.read_bytes()
+        p = run_step_program(PIN_SUCCESSOR_PROGRAM, "up", clone)
+        check("[dKI-1 AC1 AC3] the -2 up over the key assigned and no memory/project exits 0, seeds the home, "
+              "writes the image at the -2 id and none at the predecessor's, and no `no directory`",
+              p.returncode == 0 and home.is_file() and own.is_file() and not old.exists()
+              and "no directory" not in p.stderr,
+              f"exit {p.returncode} · home {home.is_file()} · -2 image {own.is_file()} · predecessor image "
+              f"{old.exists()} · {(p.stdout + p.stderr)[-800:]}")
+        p = run_step_program(PIN_SUCCESSOR_PROGRAM, "down", clone)
+        check("[dKI-1 AC2] the -2 down after it exits 0, the conf its commit's bytes, the -2 image gone",
+              p.returncode == 0 and conf.read_bytes() == conf_was and not own.exists(),
+              f"exit {p.returncode} · conf equal {conf.read_bytes() == conf_was} · -2 image {own.exists()} · "
+              f"{(p.stdout + p.stderr)[-800:]}")
+
+        run_clone_reset(assigned)
+        q = run_step_program(PIN_PREDECESSOR_PROGRAM, "up", clone)
+        st0 = run_clone_git("status", "--porcelain")
+        p = run_step_program(PIN_SUCCESSOR_PROGRAM, "down", clone)
+        check("[dKI-1 AC2] the -2 down over a tree only the predecessor's up ran exits 0, prints `restored "
+              "nothing` and moves nothing, the predecessor's image kept",
+              q.returncode == 0 and old.is_file() and p.returncode == 0 and "restored nothing" in p.stdout
+              and run_clone_git("status", "--porcelain") == st0,
+              f"predecessor up exit {q.returncode} · image {old.is_file()} · down exit {p.returncode} · "
+              f"{(p.stdout + p.stderr)[-800:]}")
+
+        got = {verb: run_step_program(PIN_SUCCESSOR_PROGRAM, verb, clone, "ORPHAN_ID_PIN").returncode
+               for verb in ("up", "down")}
+        check("[dKI-1 AC3] a folded key is a usage error for the up and the down, exit 2 each",
+              got == {"up": 2, "down": 2}, str(got))
+    finally:
+        run_clone_reset(base)
+
+    nk = tmp / "nokey"
+    nk.mkdir(parents=True, exist_ok=True)
+    us.run_fixture_git(nk, "init", "-q")
+    (nk / ".memory-tree.conf").write_text("MEMORY_ROOT=memory\n", encoding="utf-8", newline="\n")
+    p = run_step_program(PIN_SUCCESSOR_PROGRAM, "up", nk)
+    check("[dKI-1 AC3] the -2 up over a conf assigning no pin exits 0 and creates no memory/ and no .governance/",
+          p.returncode == 0 and not (nk / "memory").exists() and not (nk / ".governance").exists(),
+          f"exit {p.returncode} · {(p.stdout + p.stderr)[-800:]}")
+
+
+def check_pin_successor_staging(clone: pathlib.Path) -> None:
+    """TOOL-dKeyedImage-1 S6 AC5: the real `memory-tree/row-duplicate-pin-to-ledger-2` row through
+    `run_step_walk`, a commit, then `run_reverse_walk`, over the clone `check_pin_successor_phases`
+    made, once with a fresh receipt and once with one recording the predecessor `applied` over a tree
+    its up ran. The walk stages the conf and the image and leaves no path the `-2` image lists with an
+    unstaged change, read by the `upgrade-walk` leg's `read_staged_paths`: a listed path whose staged
+    bytes equal HEAD's, as the seeded home's do over gov, is named by no status. The rollback stages
+    the conf's restore and the image's removal; the predecessor's image never moves. Its failing case:
+    both staged sets empty at `8674b893`, the image at the predecessor's id."""
+    us = govkit_module().upgrade_steps
+    from upgrade_walk import read_staged_paths  # noqa: E402 — the leg's own reader of the staged state
+    rows = [r for r in us.read_steps(GOV_ROOT, None, None) if r.id == PIN_SUCCESSOR_STEP]
+    held = (clone / ".memory-tree.conf").is_file() and len(rows) == 1
+    check(f"[dKI-1 AC5] LIVENESS the pin-successor clone is there and read_steps holds {PIN_SUCCESSOR_STEP} once",
+          held, f"{clone} · {len(rows)} row(s)")
+    if not held:
+        return
+    image = us.derive_image_path(clone, PIN_SUCCESSOR_STEP).relative_to(clone).as_posix()
+    old = clone / ".governance" / "steps" / "memory-tree" / "row-duplicate-pin-to-ledger.before.json"
+    conf, rp = clone / ".memory-tree.conf", clone / ".governance" / "pin-successor-receipt.json"
+
+    def run_clone_git(*args):
+        return us.run_fixture_git(clone, *args)
+
+    def run_walk_record(fn):
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            fn(GOV_ROOT, clone, rp, json.loads(rp.read_text(encoding="utf-8")), rows)
+        state = {r["id"]: r for r in us.read_step_states(json.loads(rp.read_text(encoding="utf-8")))}
+        return state.get(PIN_SUCCESSOR_STEP) or {}, said.getvalue().strip()
+
+    base = run_clone_git("rev-parse", "HEAD")
+    try:
+        for label, recorded in (("a fresh receipt", []), ("the predecessor recorded applied",
+                                                         [{"id": PIN_SUCCESSOR_STEP[:-2], "introduced": None,
+                                                           "state": "applied"}])):
+            run_clone_git("reset", "--hard", "-q", base)
+            run_clone_git("clean", "-fdxq")
+            conf.write_bytes(conf.read_bytes() + f'{PIN_SUCCESSOR_KEY}="3"\n'.encode())
+            if recorded:
+                subprocess.run([sys.executable, str(HERE / "steps" / PIN_PREDECESSOR_PROGRAM), "up", str(clone),
+                                "--key", PIN_SUCCESSOR_KEY], capture_output=True, stdin=subprocess.DEVNULL, timeout=300)
+                conf.write_bytes(conf.read_bytes() + f'{PIN_SUCCESSOR_KEY}="3"\n'.encode())
+            run_clone_git("add", "-A")
+            run_clone_git("commit", "-q", "-m", f"dKI-1: before the walk, {label}")
+            conf_was, old_was = conf.read_bytes(), old.read_bytes() if old.is_file() else None
+            rp.write_text(json.dumps({"schema": 4, "steps": recorded}), encoding="utf-8", newline="\n")
+            rec, said = run_walk_record(us.run_step_walk)
+            status, listed = read_staged_paths(clone), us.read_image_paths(clone, PIN_SUCCESSOR_STEP)
+            check(f"[dKI-1 AC5] {label}: the walk records the -2 step applied, stages the conf and the image, and "
+                  f"leaves no path the image lists unstaged, the predecessor's image unmoved",
+                  rec.get("state") == "applied" and {".memory-tree.conf", image} <= set(listed)
+                  and status.get(".memory-tree.conf") == "M " and status.get(image) == "A "
+                  and not [p for p in listed if status.get(p, "  ")[1] != " "]
+                  and (old.read_bytes() if old.is_file() else None) == old_was,
+                  f"{rec} · listed {listed} · status {status} · {said[-600:]}")
+            run_clone_git("add", "-A")
+            run_clone_git("commit", "-q", "--allow-empty", "-m", f"dKI-1: the walk, {label}")
+            rec, said = run_walk_record(us.run_reverse_walk)
+            status = read_staged_paths(clone)
+            check(f"[dKI-1 AC5] {label}: the rollback records it rolled-back, stages the conf's restore and the "
+                  f"image's removal, the conf its pre-walk bytes and the predecessor's image unmoved",
+                  rec.get("state") == "rolled-back" and status.get(".memory-tree.conf") == "M "
+                  and status.get(image) == "D " and not [p for p in listed if status.get(p, "  ")[1] != " "]
+                  and conf.read_bytes() == conf_was and (old.read_bytes() if old.is_file() else None) == old_was,
+                  f"{rec} · status {status} · {said[-600:]}")
+    finally:
+        run_clone_git("reset", "--hard", "-q", base)
+        run_clone_git("clean", "-fdxq")
+
+
+def check_retired_pin_rollback() -> None:
+    """TOOL-dKeyedImage-1 S8 AC6: `derive_reverse_steps` over gov, `--to` the release-0 pin, refuses a
+    receipt recording the retired `memory-tree/row-duplicate-pin-to-ledger` `applied`, naming the id,
+    `[[retired]]` and the owed down, and passes its twin recording it `rolled-back`. Its failing case:
+    the refusal assertion run over the `rolled-back` twin."""
+    us = govkit_module().upgrade_steps
+    pin = (HERE / "fixtures" / "release-0" / "pin.txt").read_text(encoding="utf-8").strip()
+    sid = PIN_SUCCESSOR_STEP[:-2]
+    said = {}
+    for state in ("applied", "rolled-back"):
+        try:
+            us.derive_reverse_steps(GOV_ROOT, {"schema": 4, "steps": [{"id": sid, "introduced": None,
+                                                                       "state": state}]}, pin)
+            said[state] = ""
+        except us.Refusal as e:
+            said[state] = str(e)
+    check(f"[dKI-1 AC6] a rollback to the release-0 pin over {sid} recorded applied is refused, naming it, "
+          f"[[retired]] and its owed down",
+          sid in said["applied"] and "[[retired]]" in said["applied"] and "its down is owed" in said["applied"],
+          said["applied"] or "returned")
+    check(f"[dKI-1 AC6] the twin receipt recording {sid} rolled-back is not refused",
+          said["rolled-back"] == "", said["rolled-back"])
+
+
 def check_kit_attestations(tmp: pathlib.Path) -> None:
     """TOOL-dQuietDisk-37 S1, the review's M1: `derive_kit_attestations` against a record the RUNNER
     wrote. One scratch gov holds `demo`, whose `kit` leg requires `dep`, `dep`, and a `run-gates`
@@ -9781,6 +9968,9 @@ def main() -> int:
         check_step_walk()
         check_staged_copies(tmp / "dst")
         check_step_rollback()
+        check_pin_successor_phases(tmp / "dki")
+        check_pin_successor_staging(tmp / "dki" / "clone")
+        check_retired_pin_rollback()
         check_source_mode(tmp / "dgf")
         check_step_gate_fixture()
         check_fixture_target()

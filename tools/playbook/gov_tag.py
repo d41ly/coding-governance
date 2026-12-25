@@ -96,7 +96,7 @@ def resolve_repo_root() -> pathlib.Path:
 
 
 def derive_kit_rel(root: pathlib.Path) -> str:
-    return pathlib.Path(os.path.relpath(KIT_DIR, root)).as_posix()
+    return ti.derive_rel_path(KIT_DIR, root)
 
 
 def read_key(key, root, sets, reader):
@@ -227,7 +227,12 @@ def run_kit_verb(root, verb, address, *, sets, as_json=False, base=None, kit_rel
 def run_gc(root, kit_rel) -> int:
     """`--gc`: the rows of every extractor version no live worktree derives leave the index, one line
     saying how many, after one line naming each worktree skipped as predating the registry; a worktree whose
-    registry cannot be read refuses it, a TagError (exit 2), and so does a set no worktree yields a version to."""
+    registry cannot be read refuses it, a TagError (exit 2), and so does a set no worktree yields a version to.
+    A kit outside `root` refuses before the index is opened: its absolute path joined onto each worktree is
+    one file every time, so every other worktree's versions would read as dead."""
+    if os.path.isabs(kit_rel) or kit_rel.split("/")[0] == "..":
+        raise ti.TagError(f"--gc refused: this kit sits at {kit_rel}, outside the repository {root}, so no other "
+                          "worktree's registry can be found through it; nothing was collected")
     con = ti.load_index(root)
     try:
         rows, versions, skipped = ti.remove_dead_versions(con, root, kit_rel)
@@ -518,7 +523,7 @@ PLANTS = ("none", "rebuild", "two-paths", "dirty", "one-commit", "slice", "retir
           "workflow-rows", "role-rows-adopter", "dead-versions", "named-probe", "released-rows",
           "released-cost", "gc-predates", "held-key", "repeat-heading",
           "memory-records", "hook-member", "point-member", "layer-point", "hook-filename",
-          "edges-annotation", "edges-class-from", "edges-dossier", "edges-decision-row")
+          "edges-annotation", "edges-class-from", "edges-dossier", "edges-decision-row", "outside-kit")
 #: TOOL-aPrunedIndex-17 S3: the plants `run_fixture` runs inside `set_git_held`; every other asks git each time
 HELD_PLANTS = ("dead-versions", "named-probe", "released-rows", "released-cost", "gc-predates")
 #: S1: the one full object id a held read names, alone or naming its tree, and every flag it may carry before its paths
@@ -1001,6 +1006,10 @@ def build_tags_fixture(top: pathlib.Path, plant: str) -> pathlib.Path:
         files[f"{kit}/namespaces.toml"] += (f'\n[[native]]\nclass = "family-id"\nowner = "{NATIVE_OWNERS[plant]}"\n'
                                             'pattern = "id_grammar:grammar_for"\n'
                                             'resolver = "corpus_ids:--print-defined-ids"\n')
+    if plant == "outside-kit":  # TOOL-dBridgedDrive-1: `practice` read from the kit's own file, by its path
+        files[f"{kit}/namespaces.toml"] = files[f"{kit}/namespaces.toml"].replace(
+            "fixture_tags:extract_declared", "tag_index:extract_practice", 1)
+        files[f"{kit}/practices.toml"] = '[[practice]]\ntag = "practice.portable"\nline = "a"\n'
     if plant == "tagless":  # a blob the extractor reads and takes no row from
         files["tools/corekit/none.tags"] = "# declares nothing\n"
     if plant == "queued-writers":  # TOOL-aQueuedIndex-1 S5: a blob holding `pause` parses for 3 s
@@ -1419,6 +1428,49 @@ def run_plant(root, top, plant, sets) -> int:
         say(f"two parsed {parsed[0]} blobs on the tree one built; served {served[0]} rows of one's version,",
             f"and one serves {served[1]}")
         return 0 if parsed[0] and not served[0] and served[1] else 1
+    # TOOL-dBridgedDrive-1: what a kit outside the repository builds is served to no kit inside it, and `--gc`
+    # collects it and leaves the inside build whole. The absolute kit path comes from a `relpath` that raises, as
+    # between two drives, and the `..`-led one from a copy of the kit beside the repository
+    if plant == "outside-kit":
+        tag, reg = "practice.portable", f"{FIXTURE_KIT}/namespaces.toml"
+        shutil.copytree(root / FIXTURE_KIT, top / FIXTURE_KIT)
+        with unittest.mock.patch.object(os.path, "relpath", side_effect=ValueError("path is on mount 'C:'")):
+            far = ti.derive_context(root, root / reg)
+        beside, own = ti.derive_context(root, top / reg), ti.derive_context(root, root / reg)
+        shapes = [os.path.isabs(far["kit"]), beside["kit"].split("/")[0] == "..", own["kit"] == FIXTURE_KIT]
+        _pairs, digests, keys, _skipped = ti.read_live_versions(root, FIXTURE_KIT)
+        same = (digests, keys) == ({own["digest"]}, {own["conf"]})
+        say(f"kit paths {'as' if all(shapes) else 'NOT as'} staged;",
+            f"the keys --gc derives {'equal' if same else 'DIFFER from'} the inside build's")
+        ok = all(shapes) and same
+
+        def measure_build(ctx):  # [the path rows under `ctx`'s conf key, the built trees under its digest]
+            con = ti.load_index(root)
+            try:
+                return [con.execute(f"SELECT COUNT(*) FROM {t} WHERE {c}=?", (key,)).fetchone()[0]
+                        for t, c, key in (("path_row", "conf", ctx["conf"]), ("tree_built", "versions", ctx["digest"]))]
+            finally:
+                con.close()
+        for name, ctx in (("an absolute", far), ("a `..`-led", beside)):
+            remove_index(root)
+            con, found = ti.load_index(root), []
+            try:
+                for view in (ctx, own):
+                    ti.load_view(con, root, view)
+                    found.append(len(ti.resolve_address(con, tag)))
+            finally:
+                con.close()
+            before, stored = read_dump(root), measure_build(ctx)  # none stored, and a zero after proves nothing
+            rc, left = run_gc(root, FIXTURE_KIT), measure_build(ctx)
+            kept = read_dump(root) == before
+            held = found == [0, 1] and min(stored) > 0 and rc == 0 and left == [0, 0] and kept
+            say(f"{name} kit built first: {tag} resolves to {found[0]} rows for it and {found[1]} for the kit inside;",
+                f"--gc left {left[0]} of its {stored[0]} path rows and {left[1]} of its {stored[1]} built trees,",
+                f"the inside build {'unchanged' if kept else 'CHANGED'};", "held" if held else "FAILED")
+            ok = ok and held
+        if ok:
+            say("each kit served its own build")
+        return 0 if ok else 1
     # TOOL-aPrunedIndex-4: `--gc` skips a worktree that predates the registry, naming it, and refuses a registry or
     # conf that should be there and cannot be read, and a set no worktree yields a version to
     if plant == "gc-predates":

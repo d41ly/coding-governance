@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # adopt-runtime.sh — report the runtime kit wired, and check that its one sibling resolves.
-# gov:kit runtime@1.8
+# gov:kit runtime@1.9
 #
 #   bash <this kit>/adopt-runtime.sh --scaffold    # writes nothing: reports the kit wired
 #   bash <this kit>/adopt-runtime.sh --check       # exit 2 naming policy when policy.py does not resolve

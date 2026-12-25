@@ -3755,7 +3755,7 @@ def render_spec_records(spec_id: str, recs: list, spec_rel: str) -> str:
             # cross-build record — which a markdown reader resolves against the SPEC's directory, so
             # every one of the 17 cross-build edges rendered a link to nothing. Hygiene check 2 caught
             # it; `os.path.relpath` is what should have been there from the start.
-            rel = os.path.relpath(r["path"], spec_rel.rsplit("/", 1)[0]).replace(os.sep, "/")
+            rel = os.path.relpath(r["path"], spec_rel.rsplit("/", 1)[0]).replace(os.sep, "/")  # gov:one-root — two repo-relative names
             label = r["path"].rsplit("/", 1)[-1]
             others = [i for i in r.get("ids", []) if i != spec_id]
             out.append(f"| [{label}]({rel}) | {r.get('kind') or '—'} | "
@@ -11843,7 +11843,7 @@ def run_shim_new_build_to_record(argv):
     _shim_anc = _SHIM_HERE
     while True:
         if _shim_os.path.exists(_shim_os.path.join(_shim_anc, ".git")):
-            _shim_rel = _shim_os.path.relpath(_SHIM_HERE, _shim_anc).replace(_shim_os.sep, "/")
+            _shim_rel = _shim_os.path.relpath(_SHIM_HERE, _shim_anc).replace(_shim_os.sep, "/")  # gov:one-root — a walk up its own ancestors
             break
         _shim_up = _shim_os.path.dirname(_shim_anc)
         if _shim_up == _shim_anc:
@@ -11902,7 +11902,7 @@ def run_shim_new_spec_to_record(argv):
     _shim_anc = _SHIM_HERE
     while True:
         if _shim_os.path.exists(_shim_os.path.join(_shim_anc, ".git")):
-            _shim_rel = _shim_os.path.relpath(_SHIM_HERE, _shim_anc).replace(_shim_os.sep, "/")
+            _shim_rel = _shim_os.path.relpath(_SHIM_HERE, _shim_anc).replace(_shim_os.sep, "/")  # gov:one-root — a walk up its own ancestors
             break
         _shim_up = _shim_os.path.dirname(_shim_anc)
         if _shim_up == _shim_anc:

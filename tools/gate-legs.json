@@ -3837,7 +3837,12 @@
       "{prefix}/gate-lint/sh_hygiene.py",
       "{prefix}/run-gates/held_halves.py",
       "{prefix}/run-gates/measure_legs.py",
-      "{prefix}/run-gates/profile_bar.py"
+      "{prefix}/run-gates/profile_bar.py",
+      "{prefix}/memory-tree/id_grammar.py",
+      "{prefix}/memory-tree/import_walk.py",
+      "{prefix}/run-gates/pass_legs.py",
+      "{prefix}/run-gates/py_reads.py",
+      "{prefix}/run-gates/regen.py"
     ],
     "chunk": "selftests",
     "subject": "kit",
@@ -4378,7 +4383,12 @@
       "{prefix}/process-monitor/census.py",
       "{prefix}/process-monitor/reap.py",
       "{prefix}/process-monitor/scope.py",
-      "{prefix}/process-monitor/classify.py"
+      "{prefix}/process-monitor/classify.py",
+      "{prefix}/memory-tree/backlog.py",
+      "{prefix}/memory-tree/coverage_join.py",
+      "{prefix}/memory-tree/id_grammar.py",
+      "{prefix}/memory-tree/import_walk.py",
+      "{prefix}/memory-tree/legacy_ledger.py"
     ],
     "chunk": "selftests",
     "subject": "kit",
@@ -4799,6 +4809,29 @@
     "pack": "portability",
     "enforces": [
       "practice.portable.launch"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "portability (a relative path across drives)",
+    "tag": "leg.gov.portability-a-relative-path-across-drives",
+    "tests": [
+      "feature.gate-lint"
+    ],
+    "purpose": "catches a relative path that raises across two drives",
+    "argv": [
+      "python3",
+      "{prefix}/lib/rel_path.py",
+      "--census"
+    ],
+    "chunk": "product",
+    "subject": "repo",
+    "ceiling": 300,
+    "pack": "portability",
+    "enforces": [
+      "practice.portable.paths"
     ],
     "stage": [
       "step.test"

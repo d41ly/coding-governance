@@ -512,7 +512,9 @@ unchanged from `handoff.py agents --handoff <path>` for an agent it spawned itse
   when no pass is running.
 - **The metrics file.** The same run adds each returned agent's counts to
   `<memory root>/builds/<slug>/build/<date>-build-<unit id>-role-metrics.tsv`, a tab-separated table you can open
-  in a spreadsheet and sum by role or by item. Its classes say what the agent's calls were spent on: `state`,
+  in a spreadsheet and sum by role or by item. The file opens with two `#` lines, `Serves` and `Caused-by`, naming
+  the units it serves, which the memory check reads, so commit it as written. Skip those two lines when you open it
+  in a spreadsheet. Its classes say what the agent's calls were spent on: `state`,
   reading git's state; `locate`, finding a record; `method`, reading a method document; `content`, everything
   else. They also say how often the answered-call hook refused, warned on or recorded a call, or failed, and
   how many `security` and `failure` notices the agent's return carried. A count of 0 means it was measured
@@ -914,6 +916,14 @@ role's write class alone. The refusal names the file, the shell shape and the al
 the remedy to whoever dispatched the agent: re-scope the work order, or route the write to a role
 whose class covers it.
 
+The command is read the way the shell reads it: a comment, an escape and a here-string are read before quotes pair.
+So an apostrophe inside a `#` comment, an escaped quote such as `it\'s`, a PowerShell backtick, block
+comment or `@' '@` here-string, and a shift such as `(( n = 1<<k ))` do not hide a write on a later line.
+The same holds inside a quoted `"$( )"` or backtick pair: a heredoc holding a quote, as in
+`git commit -m "$(cat <<EOF ... EOF)"`, hides no later write. A command whose quoted `$( )` is never
+closed is refused for a role agent, since the hook cannot tell where it ends; the shell would refuse to
+run it anyway.
+
 The hooks do not see the main session's shell writes, its `grep`, `find` or `cat` run through
 Bash, a write made from inside a script file a command runs, a path built at run time (a variable
 or a joined path), `rm`, `git checkout`, `git restore`, `git stash`, a patch piped into
@@ -956,6 +966,14 @@ needs the kickoff and memory-tree kits.
   template the renderer kit ships beside its engine, so an update brings them; a copy seeded earlier
   at `playbook_path` is no longer read. Without the playbook renderer,
   fill `{{ROLE_ROSTER}}` from `python <prefix>/roles/handoff.py roster`. <!-- usage: script:tools/roles/handoff.py#roster 739c5825 -->
+- A line of `check_roles.py` carrying `R18` means the kickoff kit's brief and the roles kit's list of what
+  a role can be handed no longer agree, and it names the sub-head or the key. In the repository that
+  develops the kits there are two remedies for a new sub-head: add its key to the `brief` family of
+  `READ_FAMILIES` in `roles_lib.py` and to the `reads` of each role that needs it, or declare it with its
+  reason in `UNHANDED_BRIEF_HEADS` beside that list. Neither works for a `### Prompt` sub-head, whose
+  matter belongs under `## The prompt`: remove the sub-head. In your repository both files belong to the kits
+  and an update brings them together, so a red means one was edited or left behind: restore that file.
+  With no kickoff checker, or no bash to run it, the check prints `R18 unarmed` and grades no sub-head.
 - The upgrade step `roles/reviewers-to-gov-reviewer` renames the `gov-spec-reviewer` and `gov-diff-reviewer` agents to `gov-reviewer`, and stops writing nothing where the two reviewers differ.
   `govkit update` reaches it in an install older than the merge of the two reviewers. It needs the
   repository's own roles kit, so the update stops before it and leaves an order under

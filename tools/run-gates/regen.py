@@ -658,7 +658,7 @@ def main(argv):
         return 2
     try:
         kit_dir = Path(os.path.abspath(os.path.dirname(__file__)))
-        tool_rel = Path(os.path.relpath(kit_dir.parent, derive_repo_root(kit_dir))).as_posix()
+        tool_rel = Path(os.path.relpath(kit_dir.parent, derive_repo_root(kit_dir))).as_posix()  # gov:one-root — a walk up from the kit directory
         tool_rel = "" if tool_rel == "." else tool_rel
         if fresh:
             try:

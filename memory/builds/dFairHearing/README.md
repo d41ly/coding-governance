@@ -225,6 +225,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | deviation | `2026-11-05-build-TOOL-dFairHearing-50-deviation-502.md`, `2026-11-05-build-TOOL-dFairHearing-50-deviation-501.md` and 43 more under build/ |
 | research | `2026-11-04-build-TOOL-dFairHearing-30-ungated.py`, `2026-11-04-build-TOOL-dFairHearing-30-replay-verdict.md` and 21 more under build/ |
 | logs | `2026-11-08-build-TOOL-dFairHearing-50-1-builder-return.md`, `2026-11-08-build-TOOL-dFairHearing-1-runlog-70b3ac3f.md` and 113 more under build/ |
-| open asks | `BACKLOG.md`, 8 open |
+| open asks | `BACKLOG.md`, 7 open |
 | card ref | `refs/gov/builds/dFairHearing/card` |
 <!-- /gen:build-routes -->

@@ -298,6 +298,17 @@ python tools/govkit/govkit.py update --target <repo> --rollback --to <rev> --wri
   the receipt's commit with no step to undo are each refused, naming why. Without `--to`,
   `--rollback` does nothing. A receipt recording a step id a `[[retired]]` row names is refused
   only where that step was introduced after `<rev>`, since its down is owed and no row declares one.
+- **A retired counted pin's step.** Three steps were retired to `-2` successors:
+  `memory-tree/row-duplicate-pin-to-ledger`, `memory-tree/record-unbound-pin-to-ledger` and
+  `codebase-map/dossier-decisions-empty-pin-to-ledger`. Say your receipt records one of them
+  `applied` and `<rev>` is older than the commit that introduced that step. The rollback is then
+  refused before any down, with exit 2 and nothing rolled back:
+  `... its down is owed and no row declares one; nothing was rolled back`. No live row declares the
+  predecessor's down, and the `-2` down does not stand in for it, since a `-2` down restores only
+  what a `-2` up wrote, from `.governance/steps/<entry>/<pin>-pin-to-ledger-2.before.json`. The
+  remedy is a `--to` at or after the commit that introduced the retired step. That rollback passes
+  for this step, and the `-2` row's down there leaves the predecessor's work in place, as that
+  commit's tree expects. A rollback further back stays refused, and your working tree never moves.
 - **What runs, in what order.** Every step introduced after `<rev>` that the receipt records
   `applied` or `failed`, or records nowhere, runs its `down`, newest first, so
   `govkit/receipt-schema-4` comes last. A step recorded nowhere runs its witness first and is
@@ -596,8 +607,12 @@ python tools/govkit/upgrade_walk.py --case down --inject lossy-down   # watch a 
 
 Each case starts from a fresh copy of release-0, and each prints one line per step:
 
-- `up` — every step reads `applied` in the receipt and its witness exits 0 afterwards.
-- `down` — after `up`, `update --rollback --to <pin> --write` leaves a tree equal to release-0.
+- `up` — every step reads `applied` in the receipt and its witness exits 0 afterwards. The
+  `memory-tree/row-duplicate-pin-to-ledger-2` step's before-image and every path it lists are staged
+  after the walk, none left with an unstaged change.
+- `down` — after `up`, `update --rollback --to <pin> --write` leaves a tree equal to release-0. The
+  paths that step's image listed in the up tree, the image among them, are staged again after the
+  rollback.
 - `reup` — walking up again from that rolled-back tree equals the first walk.
 - `plants` — each adopter edit is carried (still there, or read back through the policy reader) or
   ordered: an order of its kind names it, the file gov writes under `.governance/outbox/` for that

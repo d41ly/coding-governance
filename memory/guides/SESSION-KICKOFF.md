@@ -3,7 +3,7 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-25T20:16:31+02:00 @ de99e718a3680e699784926da20a424a43ba0e2b
+last-audit: 2026-12-25T23:30:03+02:00 @ d05c6e3fbaf4b62a85b74aeff1f54207903b7d0f
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
 last-body-change: 60cb99eff6d2b010b1fa550bba4652293395effa
@@ -185,6 +185,9 @@ probe under a hook's `GIT_DIR`; a leg bans it now). The 2026-09-14 eviction is `
   across repos. `both expired ... unproven either way` means contention, and now SKIPS that arm
   loudly rather than redding — re-run quiet before believing a latency claim.
   `TOOL-aPacedTurnstile-2`.
+- Landings take turns: `push-main.sh` holds one ticket on the remote (`--release --slug <slug>` drops yours).
+  Never wait for it inside `run-gates.sh --hold`: that holds the machine's one bar slot, which the
+  ticket's holder needs, so neither finishes (seen 2026-12-25). `TOOL-aQueuedLanding-1`.
 - The pre-commit hook renders a stale codebase map or build index, in every commit form, only where
   `memory.staged-render` reads `on` at the landed revision, so a branch never arms its own switch:
   there, run the generator's `--write` and stage it by hand (`help/commit-render.md`).

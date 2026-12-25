@@ -742,6 +742,11 @@ the table, sets those rows and re-renders every entry from the whole table. Each
 `fragment` path, and the table lists each event's packs by that path, then by name, so the same
 fragments render the same table whatever order they were wired in.
 
+`check-wiring.sh` reads each fragment's keys through `settings-merge.py --resolve-pack`. A fragment
+missing a pack key reads `UNWIRED <arm> — <fragment> declares no marker/matcher/event/hook_path`;
+with no merger installed, or no python to run it, the fragment is not read at all, and the line says
+`was not read` and names the merger to install at the install's own prefix.
+
 The dispatcher runs the packs whose matcher takes the call, in fragment-path order. The first refusal from a
 `refuse` pack ends the run and is the answer; the contexts the packs add are joined. On `UserPromptSubmit` a
 refusal is emitted as the pack gave it, and its context joined; `PostToolUse` packs record and add context
@@ -1102,8 +1107,9 @@ spend-cap = 90000
   under `none` the check prints `spend — not recorded · trace.cost none` and the close goes on.
 - The cap's ending: once `build.spend-cap` holds a count, each act record written checks the build's spend, and at
   or past the cap it prints `spend — cap reached · <slug> · <tokens> of <cap>` and ends the build with
-  `unattended.sh --exhausted <slug> --by spend-cap`, which parks the ending `flow.on-exhausted` names, its row
-  ending ` · cause spend-cap`, while rework budget remains. The cap is checked after the act that crosses it, so a
+  `unattended.sh --exhausted <slug> --by spend-cap`, which parks the ending `flow.on-exhausted` names
+  while rework budget remains. Its row ends ` · cause spend-cap · pick <ending>`, or
+  ` · cause spend-cap · withheld policy` under `park-for-owner`. The cap is checked after the act that crosses it, so a
   build overruns its `build.spend-cap` by at most one act.
 
 ## Map reads outside a slice: `memory.project-map` and the count

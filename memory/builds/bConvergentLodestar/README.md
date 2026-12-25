@@ -9,7 +9,9 @@ ids: TOOL-bConvergentLodestar-1
 
 # TOOL-bConvergentLodestar-1 — reuse-convergence layer for codebase-map
 
-**Status:** SPECCED · rev-2 · awaiting owner scope approval · node b · 2026-07-22 · base 7b01979ad7 · adversarial review `wf_69de6d2e-926` folded
+Closed 2026-12-24: S1, S2 and S4 are live in the codebase-map kit. S3 was built and then retired by
+TOOL-dLinkedLibrary-3 in favour of the house index, and S5 was built at 4b1e782288 and deleted by
+TOOL-aMendedFleet-38. Building the recommended options settled the forks below.
 
 The convergence half of the reuse-discovery line: `codebase-map` gives identity coverage (what exists,
 who owns it); this layer makes a repo *converge* — new work discovers and wires through existing seams
@@ -17,7 +19,7 @@ instead of reinventing. Extends `codebase-map`'s engine/project-layer split; ext
 by inCMS (ARCH-bThriftyCompass-1, which shipped the prevention-forward half).
 
 - **Spec:** [`spec/2026-07-22-spec-bConvergentLodestar-1.md`](spec/2026-07-22-spec-bConvergentLodestar-1.md) — Tier-2, five scope items S1–S5.
-- **Reviews:** `reviews/` (adversarial review pending).
+- **Reviews:** adversarial review `wf_69de6d2e-926`, folded at rev-2.
 
 ## Scope at a glance
 
@@ -29,7 +31,9 @@ by inCMS (ARCH-bThriftyCompass-1, which shipped the prevention-forward half).
 
 rev-2 reframed S5 around the shipped-reinvention closing loop (rev-1's metric was not falsifiable and the design had no force on the reinvention rate — the review's two blockers).
 
-## Owner scope-approval menu (the §8 forks — decide before build)
+## The §8 forks, settled at the build of 2026-07-22
+
+The menu as it stood before the build. Section 8 of the spec holds each resolution.
 
 - **F1** symbol recall depth: (a) grep-`fanin` heuristic *(rec)* · (b) resolved import graph.
 - **F2** affordance enforcement: (a) presence-gated + shrink-only grace + parsed first line *(rec)* · (b) advisory · (c) strict grammar gate.
@@ -49,16 +53,16 @@ rev-2 reframed S5 around the shipped-reinvention closing loop (rev-1's metric wa
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 1 unit(s) · node b · opened 2026-07-22 · streams tooling
+**Build status:** CLOSED · 1 unit(s) · node b · opened 2026-07-22 · streams tooling
 ids TOOL-bConvergentLodestar-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-bConvergentLodestar-1 — reuse-convergence layer for codebase-map](spec/2026-07-22-spec-bConvergentLodestar-1.md) | — | 2 | SPECCED | rev-3 | 2026-11-22 |
+| [TOOL-bConvergentLodestar-1 — reuse-convergence layer for codebase-map](spec/2026-07-22-spec-bConvergentLodestar-1.md) | — | 2 | CLOSED | rev-4 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 1 bound to this build, across 2 record folder(s).
+Records: 6 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -82,6 +86,8 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
+| briefs | `2026-12-24-prompt-TOOL-bConvergentLodestar-1-brief.md`, `2026-12-24-prompt-TOOL-bConvergentLodestar-1-2-spec-writer.md` and 1 more under prompts/ |
 | reviews | `2026-07-22-review-TOOL-bConvergentLodestar-1-1.md` |
+| widen | `2026-12-24-build-TOOL-bConvergentLodestar-1-widen-2.md`, `2026-12-24-build-TOOL-bConvergentLodestar-1-widen-1.md` |
 | card ref | `refs/gov/builds/bConvergentLodestar/card` |
 <!-- /gen:build-routes -->

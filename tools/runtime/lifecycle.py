@@ -428,7 +428,7 @@ def run_snapshot(repo, slug, state):
         if step != state:
             print(f"snapshot — not written · {slug} · {state} · {said}")
             return 2
-    print(f"snapshot — {slug} · {state} · {pathlib.Path(os.path.relpath(path, repo)).as_posix()}")
+    print(f"snapshot — {slug} · {state} · {pathlib.Path(os.path.relpath(path, repo)).as_posix()}")  # gov:one-root — the path is a glob under this repository
     return 0
 
 
