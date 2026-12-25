@@ -25,6 +25,10 @@ The closing diff review of the dFairHearing build,
 writer-split case runs. That case ran the fan-out checker alone, and the same edit had flipped the
 ref-keyed join row to an admission.
 
+It bit again in the closing diff review of units 36 to 39 of the aCountedHours build, round 2, L2. A comment in
+`tools/unattended/check-unattended.test.sh` said every history of its block is asked on the run's branch and on the
+prepared merge. Two histories were asked on the branch alone.
+
 ## The fix
 
 Turn the claim into an executed check, a row of the case that runs the named checker and wants its

@@ -128,7 +128,7 @@ ids TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dI
 | [TOOL-dIndexedDesign-53 — the round-1 audit of units 39 to 46: its 20 minors batched, one home for each record number, one reader per opt-in, and every criterion made to observe](spec/2026-10-28-spec-TOOL-dIndexedDesign-53.md) | 21 | 2 | DEFERRED | rev-2 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 113 bound to this build, across 4 record folder(s).
+Records: 112 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -201,7 +201,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief.md`, `2026-12-04-prompt-TOOL-dIndexedDesign-1-2-spec-writer.md` and 37 more under prompts/ |
+| briefs | `2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief.md`, `2026-12-04-prompt-TOOL-dIndexedDesign-1-2-spec-writer.md` and 36 more under prompts/ |
 | reviews | `2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md` (BLOCKED), `2026-10-28-review-TOOL-dIndexedDesign-39-spec-audit-round1.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
 | deviation | `2026-12-04-build-TOOL-dIndexedDesign-14-deviation-532.md`, `2026-11-05-build-TOOL-dIndexedDesign-9-deviation-91.md` and 54 more under build/ |
 | research | `2026-12-04-build-TOOL-dIndexedDesign-1-askfold.md`, `2026-11-05-build-TOOL-dIndexedDesign-1-reground-returns.md` and 11 more under build/ |

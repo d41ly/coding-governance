@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""pass_shell.py — the shell-role and spawn-idiom scans over ONE pass's own shell files. TOOL-dEarlyRed-1.
+"""pass_shell.py — the shell-role and spawn-idiom scans, read for ONE pass's own shell files. TOOL-dEarlyRed-1.
 
     python <this kit>/pass_shell.py --base <rev> [--verdict-exit]
 
@@ -15,30 +15,28 @@ shell-role row, or adds a spawn idiom past its registry count, reds at the pass 
    which carries neither row. A row is found by its argv, the word after the `sh_hygiene.py` word being
    `--shell-role` or `--spawn-idioms`, never by its name. A mode with no row is a NOTE, unarmed.
 3. THE RUN (`run_scan`). The row's own argv, `{prefix}` resolved against the tool root, its first word
-   this interpreter (the manifest's `python3` may be the Microsoft Store stub), and the touched paths
-   appended, so a positive pathspec narrows the population while the row's own `:!` exclusions still
-   apply. It runs in the root under the row's `ceiling`. The spawn scan adds the tracked suites to its
-   population only behind a product source, so where the touched paths hold a `*.test.sh` and grade
-   NOTHING, the row runs once more over the bar's own population, a few seconds, and is filtered alike.
+   this interpreter (the manifest's `python3` may be the Microsoft Store stub), run ONCE in the root
+   under the row's `ceiling`. No path is added, so the bar's own files are scanned and its counts are
+   these: a function a touched file takes from an untouched library counts (TOOL-aLeashedReaper-2).
 4. THE FILTER. A finding is a line two spaces in under the scanner's `sh-hygiene: <n> ... finding(s).`
-   header, and is kept only when it opens with a touched path and `:`. Each kept one prints
+   header, and is kept when a touched path stands anywhere in it as a whole path. Each kept one prints
    `pass-legs: FINDING shell: <leg name>: <finding>`, the scanner's own words and figures, then one
    `pass-legs: remedy:` line picked by the finding's kind (`derive_remedy`): a shrink or a gone site
    is told to lower or delete its row, and only growth or an undeclared site is named the widen door
-   of the ledger the row grades.
+   of the ledger the row grades. The others are one `pass-legs: NOTE shell scan` line, their number and
+   the first of them, which moves neither the word nor the exit.
 5. THE EXITS (`main`). 0 clean, unarmed, or no shell file touched; 1 a kept finding; 2 a refusal: a
-   scan that ran past its ceiling, exited 2 for any reason but grading nothing, or exited outside 0
-   to 2, each one `pass-legs: FINDING shell refused:` line. A scan that exits 1 with no kept finding is
-   clean: every finding it printed names a file this pass did not touch. A failed import of the two
-   siblings, or any exception escaping `main`, is one `pass-legs: FINDING shell refused:` line naming
-   it, and a refusal (TOOL-dEarlyRed-13): a crash never reads as a red scan.
+   scan that ran past its ceiling or exited outside 0 and 1, each one `pass-legs: FINDING shell
+   refused:` line. A scan that exits 1 with no kept finding is clean, under its NOTE. A failed import
+   of the two siblings, or any exception escaping `main`, is one `pass-legs: FINDING shell refused:`
+   line naming it, and a refusal (TOOL-dEarlyRed-13): a crash never reads as a red scan.
    `--verdict-exit` is the runner's, and spells the word its record keeps as the code: 10 clean, 11
    red, 12 refused, 13 unarmed, 14 none. None of them is 1, the exit of an uncaught traceback.
 
-WHAT IT DOES NOT CHECK. A deleted shell file whose row stays, which the bar's `unmeasured row` finding
-still catches. Growth in a shell file the pass did not touch. A malformed ledger row, which names a
-line and no file. A raised row's matching deviation record. Any scanner mode but the two. A pathspec
-the scanner does not resolve as git does, which reads as no source and a NOTE.
+WHAT IT DOES NOT CHECK. A finding that names no touched file reds nothing here, and only the first is
+quoted: growth another pass left, a deleted file's row, a malformed ledger row, and an untouched file
+whose count moved because a library this pass changed is one it sources. The bar reds on each. A raised
+row's matching deviation record. Any scanner mode but the two.
 """
 import json
 import os
@@ -64,7 +62,6 @@ SCANNER = "sh_hygiene.py"
 # ledger's own header line does not name one.
 MODES = (("--shell-role", "shell-role"), ("--spawn-idioms", "spawn-idiom-sites"))
 FINDINGS_HEADER = re.compile(r"^sh-hygiene: \d+ .*finding\(s\)\.")
-GRADED_NOTHING = "graded NOTHING"
 LEDGER_HEADER = re.compile(r"^# ledger · ([^ ]+) · ")
 REMEDY = ("pass-legs: remedy: raise the row with `ratchet.py widen %s --key <key> --reason <text> --unit <id>` "
           "and set its count to the measured figure; growth the unit's spec does not name is also a deviation "
@@ -108,30 +105,19 @@ def read_scan_rows() -> dict:
 
 
 def run_scan(leg: dict, mode: str, touched: list, troot: str) -> tuple:
-    """Steps 3 and 4 for one row: (its word, the lines to print). The word is clean, red, refused or none."""
+    """Steps 3 and 4 for one row: (its word, the lines to print). The word is clean, red or refused."""
     name = str(leg.get("name") or mode)
     argv = [resolve_prefix_token(a, troot) for a in leg["argv"]]
     argv[0] = sys.executable
     ceiling = leg.get("ceiling")
     bound = ceiling if isinstance(ceiling, (int, float)) and not isinstance(ceiling, bool) and ceiling > 0 \
         else pass_legs.PASS_LEG_CAP_SECONDS
-    # A path git could read as an option is spelled from the root; git lists it bare either way.
-    paths = ["./" + p if p.startswith("-") else p for p in touched]
-    tries = [paths]
-    if mode == "--spawn-idioms" and any(p.endswith(".test.sh") for p in touched):
-        tries.append([])
-    for extra in tries:
-        try:
-            done = subprocess.run(argv + extra, capture_output=True, text=True, encoding="utf-8",
-                                  errors="replace", timeout=bound)
-        except subprocess.TimeoutExpired:
-            return "refused", ["%s: FINDING shell refused: %s: ran past its ceiling of %ss" % (SAY, name, bound)]
-        except OSError as e:
-            return "refused", ["%s: FINDING shell refused: %s: %s" % (SAY, name, e)]
-        if not (done.returncode == 2 and GRADED_NOTHING in done.stderr):
-            break
-    else:
-        return "none", ["%s: NOTE shell scan — %s: no shell source among the touched paths" % (SAY, name)]
+    try:
+        done = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=bound)
+    except subprocess.TimeoutExpired:
+        return "refused", ["%s: FINDING shell refused: %s: ran past its ceiling of %ss" % (SAY, name, bound)]
+    except OSError as e:
+        return "refused", ["%s: FINDING shell refused: %s: %s" % (SAY, name, e)]
     if done.returncode not in (0, 1):
         said = [l for l in (done.stderr or done.stdout).splitlines() if l.strip()]
         return "refused", ["%s: FINDING shell refused: %s: %s" % (
@@ -144,13 +130,22 @@ def run_scan(leg: dict, mode: str, touched: list, troot: str) -> tuple:
         population = named.group(1) if named else population
     except (OSError, ValueError):
         pass
-    lines, under = [], False
+    # A touched path as a WHOLE path: `a/b.sh` is in neither `x/a/b.sh` nor `a/b.sh.bak`; a `.` may end a sentence.
+    names = re.compile(r"(?<![\w./-])(?:%s)(?![\w/-]|\.(?!\s|$))" % "|".join(map(re.escape, touched)))
+    lines, others, under = [], [], False
     for line in done.stdout.splitlines():
         if FINDINGS_HEADER.match(line):
             under = True
-        elif under and line.startswith("  ") and any(line[2:].startswith(p + ":") for p in touched):
-            lines += ["%s: FINDING shell: %s: %s" % (SAY, name, line[2:]), derive_remedy(line[2:], population)]
-    return ("red" if lines else "clean"), lines
+        elif under and line.startswith("  "):
+            if names.search(line[2:]):
+                lines += ["%s: FINDING shell: %s: %s" % (SAY, name, line[2:]), derive_remedy(line[2:], population)]
+            else:
+                others.append(line[2:])
+    word = "red" if lines else "clean"
+    if others:
+        lines.append("%s: NOTE shell scan — %s: %d finding(s) name no touched file, and the bar reds on them; "
+                     "the first: %s" % (SAY, name, len(others), others[0]))
+    return word, lines
 
 
 def derive_remedy(finding: str, population: str) -> str:

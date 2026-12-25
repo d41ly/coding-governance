@@ -3541,6 +3541,8 @@ _pyparity() {  # $1 module directory · $2 example conf · $3 exemption names
 #   GOV_INDEX_SET_STDIN — environment: check-memory-hygiene.sh sets it on its own launch of
 #     corpus_ids.py --check, or of gotchas.py --check-with-ids on an unscoped run, never in a conf,
 #     to hand check 16 its index set (TOOL-aHastenedSweep-3).
+#   GOV_HOOK_INDEX — environment: .githooks/pre-commit sets it to the index git handed it, and
+#     tree_lib.py keeps GIT_INDEX_FILE only where the two name one path (TOOL-aSingleRefusal-3).
 #   GRAMMAR_DIR GRAMMAR_WHERE READ_PATH_RULES_GATE — module-level constants, reached through
 #     globals() by selftest arms that save and restore them. GRAMMAR_WHERE is swapped beside
 #     GRAMMAR_DIR in corpus_ids.py (TOOL-aRepatriatedFork-46 S4).
@@ -3563,7 +3565,7 @@ _pyparity() {  # $1 module directory · $2 example conf · $3 exemption names
 #     dict, and a workflow secret written into a fixture file.
 #   HEAD — a revision name: seen_red.py keys the leg manifest's blobs by rev.
 #   MEMO_PROBE — a fixture conf key corpus_ids.py's selftest plants to prove the walk memo keys on conf.
-_pyexempt="CLAUDECODE CLAUDE_CODE_SESSION_ID CODEOWNERS COMPUTERNAME EXMP FOREIGN_PREFIX_PROBE GATE_PUSH_BASE GIT_AUTHOR_DATE GIT_COMMITTER_DATE GIT_DIR GIT_GRAFT_FILE GIT_INDEX_FILE GOV_BASH GOV_DEFAULT_BRANCH GOV_DOOR_VERB GOV_INDEX_SET_STDIN GOV_REMOTE GRAMMAR_DIR GRAMMAR_WHERE HEAD HS_RESOLVED MAP_ROOT MEMO_PROBE NPM_TOKEN PATH READ_PATH_RULES_GATE ROUTED_COMMIT_CUTOFF ROUTED_COMMIT_WAIVED ROUTED_PATHS TEMP WSL_DISTRO_NAME"
+_pyexempt="CLAUDECODE CLAUDE_CODE_SESSION_ID CODEOWNERS COMPUTERNAME EXMP FOREIGN_PREFIX_PROBE GATE_PUSH_BASE GIT_AUTHOR_DATE GIT_COMMITTER_DATE GIT_DIR GIT_GRAFT_FILE GIT_INDEX_FILE GOV_BASH GOV_DEFAULT_BRANCH GOV_DOOR_VERB GOV_HOOK_INDEX GOV_INDEX_SET_STDIN GOV_REMOTE GRAMMAR_DIR GRAMMAR_WHERE HEAD HS_RESOLVED MAP_ROOT MEMO_PROBE NPM_TOKEN PATH READ_PATH_RULES_GATE ROUTED_COMMIT_CUTOFF ROUTED_COMMIT_WAIVED ROUTED_PATHS TEMP WSL_DISTRO_NAME"
 _pk_real=$(_pykeys "$HERE")
 n=$((n+1))
 [ -n "$_pk_real" ] || { echo "FAIL could not derive a single conf key from $HERE/*.py; the python example-conf arms below would pass by finding nothing"; st=1; }
@@ -5913,14 +5915,14 @@ if [ -f "$HERE/../check-spec-tokens.py" ]; then
   out=$(run_cov29_gate --only 29); r29rc=$?
   n=$((n+1)); case "$r29rc:$out" in 0:*"HYGIENE --only 29 ran checks 29"*) ;; *) echo "FAIL check 29 through the engine: the clean INPROGRESS chain spec exited $r29rc, or check 29 never ran:"; printf '      %s\n' "${out//$'\n'/$'\n'      }"; st=1 ;; esac
   cnot 29 "is INPROGRESS while"
-  # TOOL-dTrueNorth-15 AC1 AC3 — the coverage clean and no chain spec INPROGRESS, the harness's state:
+  # TOOL-dTrueNorth-15 AC1 AC3 — the coverage clean and no chain spec INPROGRESS, as between two units:
   # check 29 grades nothing, and its green run carries the verb's count line saying so. Red against a
   # verb that prints nothing on a green run. LC_ALL=C and `.+` over each dash: the line is the
   # generator's, so its dashes are whatever bytes that Python's stdout encoding wrote.
   write_cov29_spec OPEN
   out=$(run_cov29_gate --only 29); r29rc=$?
   n=$((n+1)); [ "$r29rc" = 0 ] || { echo "FAIL check 29 through the engine: a clean chain build with no INPROGRESS spec exited $r29rc, not 0"; st=1; }
-  n=$((n+1)); LC_ALL=C grep -qE '^memory-hygiene: check 29: coverage .+ check 29 graded 0 INPROGRESS chain spec\(s\) in 0 of 1 chain build\(s\) .+ nothing graded: no chain spec is INPROGRESS, and under the unattended harness a spec goes OPEN to CLOSED in its build commit, so this check grades attended builds only' <<<"$out" \
+  n=$((n+1)); LC_ALL=C grep -qE '^memory-hygiene: check 29: coverage .+ check 29 graded 0 INPROGRESS chain spec\(s\) in 0 of 1 chain build\(s\) .+ nothing graded: no chain spec is INPROGRESS; a spec reads INPROGRESS only from the records commit that dispatches its unit to the records commit after its pass' <<<"$out" \
     || { echo "FAIL check 29 through the engine: a green run grading no INPROGRESS chain spec printed no count line naming the empty population:"; printf '      %s\n' "${out//$'\n'/$'\n'      }"; st=1; }
   # AC7 — the plant standing and the spec OPEN, before its Design exit: not refused.
   write_cov29_view '| dAlpha | `cl-dAlpha-0599` | a planted clause | baseline |\n'

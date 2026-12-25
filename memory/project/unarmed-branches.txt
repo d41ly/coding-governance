@@ -170,3 +170,4 @@ tools/push-main.sh	exit	push-main: could not stage the minted versions. Aborted 
 tools/playbook/adopt-playbook.sh	exit	role and field namespace arm(s) failed	1	09e06346622e0341193272288a28ab45d245bfdd	widened:2026-11-22-build-TOOL-dBoundRoles-14-widen-3
 tools/memory-recall/adopt-memory-recall.sh	exit	/memory-recall/SKILL.md has DRIFTED from .memory-tree.conf.	1	11dd22e85b77fac48523aeaf9c427488192eaba9	widened:2026-12-05-build-TOOL-dWellOiledMachine-14-widen-21
 tools/playbook/adopt-playbook.sh	exit	typed-edge site arm(s) failed	1	6eceed2a860334f04cd2eb320a9c06e6d9f02a4f	widened:2026-12-07-build-TOOL-dLinkedLibrary-17-widen-14
+tools/playbook/adopt-playbook.sh	exit	number-arm arm(s) failed	1	5b8aca1627a75265cfc31f375135ab5b58ba282a	widened:2026-12-23-build-TOOL-aScopedCheck-1-widen-3

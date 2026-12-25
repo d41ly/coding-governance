@@ -36,7 +36,7 @@ writes: none
 
 ### Method slices
 
-#### doc.build-method#m12-research-test-choose-when-the-solution-is-not-given — memory/guides/BUILD-METHOD.md:335-363
+#### doc.build-method#m12-research-test-choose-when-the-solution-is-not-given — memory/guides/BUILD-METHOD.md:340-368
 
 Reached from M5's "no existing seam fits", and only there. A build whose specs already name a solution passes
 through unchanged; one started from an owner's prose does not, because nobody has chosen yet.
@@ -65,7 +65,7 @@ authority holds here too, and M3 is the one place it is stated.
 to it — for each candidate tested and rejected, the test that rejected it. A rejected candidate with no recorded
 test is indistinguishable from one nobody tried, and the next build pays to re-run it.
 
-#### doc.build-method#m5-recall-and-reuse — memory/guides/BUILD-METHOD.md:154-182
+#### doc.build-method#m5-recall-and-reuse — memory/guides/BUILD-METHOD.md:153-181
 
 The obligation is `reuse-first`, written as `memory/TEMPLATE-SPEC.md` §10 and machine-checked there. Satisfy it once for the SET, not per
 spec: the reuse half is the gov-reuse-scout's record, the why half a recall query:

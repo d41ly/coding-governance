@@ -47,7 +47,7 @@ import subprocess
 import tempfile
 import tomllib
 
-KIT_ROLES_VERSION = "1.36"
+KIT_ROLES_VERSION = "1.39"
 
 #: The closed `reads` vocabulary, one literal: each family and its field names. A key is
 #: `<family>:<field>`, its tag `field.<family>.<field>` (TOOL-dBoundRoles-14), either spelling legal in a
@@ -57,8 +57,9 @@ READ_FAMILIES = {"task": ("title", "goal", "in", "out", "todo", "reuse", "accept
                  "card": ("route", "records", "classes", "read", "open", "reuse"),
                  "brief": ("prompt", "goal", "items", "acceptance", "gates", "non-goals", "limitations"),
                  # `work-order`, the destination's resolved work order, is filled only by `handoff.py render
-                 # --for <role>`, never by an `--input` (TOOL-dBoundRoles-4 S1)
-                 "input": ("spec", "diff", "question", "prompt", "work-order"),
+                 # --for <role>`, never by an `--input` (TOOL-dBoundRoles-4 S1); so is `spec-drift`, what moved
+                 # under the destination's spec (TOOL-aCountedHours-27)
+                 "input": ("spec", "diff", "question", "prompt", "work-order", "spec-drift"),
                  # the rows an item's upstream items established, handed on by `handoff.py render --upstream`,
                  # legal only optional since only an item naming upstream items has them (TOOL-dDeclaredLoop-29)
                  "upstream": ("rows",)}
@@ -500,8 +501,8 @@ UPSTREAM_FIELD, UPSTREAM_HEAD = "upstream", "Upstream"
 #: framing fields its return carries, each `(return field, block key)`; and the field a batch's return answers its
 #: units in (TOOL-dFurnishedOrders-2 S4), which `render_return_schema` shapes over the units.
 WORK_ORDER_KEY = "input:work-order"
-FRAMING_FIELDS = (("job", "framing:job"), ("population", "framing:population"), ("added", "framing:added"),
-                  ("nostop", "framing:no-stop"))
+FRAMING_FIELDS = (("job", "framing:job"), ("open", "framing:open"), ("population", "framing:population"),
+                  ("added", "framing:added"), ("nostop", "framing:no-stop"))
 TASKS_FIELD = "tasks"
 ESTABLISH_KINDS = ("seam", "criterion", "interface", "fork", "finding", "repair")
 UPSTREAM_ANSWERS = ("used", "bypassed", "not-applicable")
@@ -828,8 +829,8 @@ def check_role_subject(keys):
 def read_role_posture(root):
     """`(roles.trust, roles.verifier-context)` in the repository at `root`, each its catalogue default where
     unset; with no policy kit, which `read_policy_setting` notes, ROLE_POSTURE (TOOL-dFurnishedOrders-5 S3)."""
-    return tuple(read_policy_setting(key, root, with_default=True) or fallback
-                 for key, fallback in zip(("roles.trust", "roles.verifier-context"), ROLE_POSTURE))
+    return (read_policy_setting("roles.trust", root, with_default=True) or ROLE_POSTURE[0],
+            read_policy_setting("roles.verifier-context", root, with_default=True) or ROLE_POSTURE[1])
 
 
 def render_trust_block(keys, trust, context):

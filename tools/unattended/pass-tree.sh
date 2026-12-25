@@ -13,10 +13,12 @@
 #    for the run readers and calls `load_driver_conf`, so it answers "which tree drives this run" and
 #    "which paths are generated outputs" exactly as the driver does; it never calls the driver's `main`.
 
-# 2. THE ORDER, for a group the build order marks parallel:
+# 2. THE ORDER, for the units the `start:` line of `unattended.sh --plan <slug> --paths` names, at most two
+#    in flight. The second may start while the first runs: it then takes steps a to c for itself, over a
+#    records commit of its own, and step d comes for each pass when it returns.
 #    a. `--dispatch` and `--brief` for each unit, on the run's branch;
 #    b. one records commit carrying their rows and brief files, ending `Pass: none`;
-#    c. one `unattended-unit.js` call per unit, concurrently, each with the commit key `passBase` set to
+#    c. one `unattended-unit.js` call per unit, side by side, each with the commit key `passBase` set to
 #       that records commit's sha and `writes` set to the paths that unit's `--dispatch` declared,
 #       space-separated;
 #    d. then, in turn, `--merge` for each pass that returned `committed: true`, with `--branch` the
@@ -31,44 +33,52 @@
 #    line's history in. Both verbs refuse a branch outside the runtime's two spellings,
 #    `worktree-agent-<id>` and `worktree-wf_<run id>-<n>`, and a worktree holding it anywhere but
 #    `<primary tree>/.claude/worktrees/<name>` for that branch's own `<name>`, the branch less
-#    `worktree-`, so neither ever removes a tree it did not cut. It merges `--no-ff --no-commit`, and
-#    resolves to this side ONLY a conflicted path an effective generated output covers or one the pass
-#    changed inside gen regions alone; any other conflict is two passes that were not disjoint, so the
-#    merge is aborted and refused naming every such path.
+#    `worktree-`, so neither ever removes a tree it did not cut.
 
-#    It then runs the run-gates kit's `regen.py --write`, found as the lander finds it and announced
-#    and skipped where it is not installed. The regeneration runs with HEAD on a provisional commit of
-#    the merge, the index written as a tree with the merge's two parents and its message, so a renderer
-#    that reads the committed revision, as the policy mirror does, reads the pass's inputs; HEAD goes
-#    back on the run's branch after it, whatever its exit, as the lander's `--prepare` regenerates
-#    detached on its merge. The tool writes no python bytecode, so a merge leaves no `__pycache__/` for
-#    the next one to refuse.
+#    It then refuses a path the pass wrote
+#    outside its declaration where another open pass holds it, by the predicate the commit check asks,
+#    or where the run's branch changed it since `--from` (`check_pass_paths`). The remedy it prints is a
+#    rebase, which makes a new commit: the pass legs run again over that one, `--base <new fork point>
+#    --at <rebased commit>`, and the verdict on the old commit is disregarded. It
+#    merges `--no-ff --no-commit`, and resolves to this side ONLY a conflicted
+#    path an effective generated output covers or one the pass changed inside gen regions alone; any
+#    other conflict is two passes that were not disjoint, so the merge is aborted and refused naming
+#    every such path.
 
-#    It then stages, and commits a merge whose second parent is the builder's own pass commit, hooks
-#    running and never `--no-verify`. A failure after the merge started and before its commit landed
-#    restores the pre-merge HEAD with nothing staged, no merge in progress and no new file: the
-#    clean-tree refusal up front is what makes that exact. The merge carries a `Pass: none`
-#    trailer, so `pass_commit` and check 23 skip it and read the builder's commit on the second parent
-#    as the pass commit. Then the pass's worktree and branch go. `--remove` takes away those of a pass
-#    that committed nothing, and refuses a branch holding a commit no other branch, remote-tracking ref
-#    or tag holds, naming `--merge`.
+#    It then runs the run-gates kit's `regen.py --write`, found as the lander finds
+#    it and announced and skipped where it is not installed. The regeneration runs with HEAD on a
+#    provisional commit of the merge, the index written as a tree with the merge's two parents and its
+#    message, so a renderer that reads the committed revision, as the policy mirror does, reads the
+#    pass's inputs; HEAD goes back on the run's branch after it, whatever its exit, as the lander's
+#    `--prepare` regenerates detached on its merge. The tool writes no python bytecode, so a merge
+#    leaves no `__pycache__/` for the next one to refuse.
+
+#    It then stages, and commits a merge whose second
+#    parent is the builder's own pass commit, hooks running and never `--no-verify`. A failure after
+#    the merge started and before its commit landed restores the pre-merge HEAD with nothing staged,
+#    no merge in progress and no new file: the clean-tree refusal up front is what makes that exact.
+#    The merge carries a `Pass: none` trailer, so `pass_commit` and check 23 skip it and read the
+#    builder's commit on the second parent as the pass commit. Then the pass's worktree and branch go.
+#    `--remove` takes away those of a pass that committed nothing, and refuses a branch holding a
+#    commit no other branch, remote-tracking ref or tag holds, naming `--merge`.
 
 # 5. WHAT IT DOES NOT CHECK.
-#    - A pass's own commits: in its worktree `--check-commit` finds no run, so check 23 grades them at
-#      the close. `--merge` refuses only the run-state file, a foreign fork point and an unresolvable
-#      conflict.
+#    - A pass's own commits one by one: in its worktree `--check-commit` finds no run. `--merge` grades
+#      the paths they changed together, and check 23 grades the pass commit again at the close. An
+#      undeclared path nothing holds is merged with no line here; check 23 names it.
 #    - That `--branch` is the branch the harness returned for `--pass`: the main loop's word is taken.
 #    - A builder that reset to the right commit and then merged or rebased other content in.
 #    - A generated output no staged `[[generated]]` or `[[regenerate]]` row renders is resolved to
 #      this side and not re-rendered; so is a gen region no staged item renders. A hand edit inside a
 #      gen region is not told from a render.
 
-#    - Two passes that changed one path compatibly merge with no conflict and are not looked at.
+#    - Two passes that changed one path compatibly, where this pass DECLARED it: they merge with no
+#      conflict and are not looked at. Where it did not, the merge is refused.
 #    - A path the `merge=ours` attribute takes keeps this side's bytes without a conflict.
 #    - A worktree a Windows process holds open: its removal fails, the note names it, and the branch
 #      stays, since git will not delete a branch a worktree has checked out.
 #    - A pass whose return carried no branch: nothing here can find its worktree.
-#    - How many passes run at once.
+#    - How many passes run at once, which the `start:` line counts.
 
 #    - The holder comparison is textual: a worktree registered under another spelling of the same path,
 #      by drive-letter case, an 8.3 short name or a link, is refused, which is the safe direction.
@@ -231,6 +241,31 @@ remove_pass_tree() { # (PT_BRANCH, PT_WHERE) -> 0 both gone · 1 with what is le
   fi
 }
 
+# WHAT THE PASS WROTE OUTSIDE ITS DECLARATION (TOOL-aCountedHours-38), asked before the merge starts, over
+# every path its branch changed since the fork point. Two answers refuse: `check_path_held`, the question
+# `--check-commit` asks of a pass built in the run's tree, and a change to the same path on the run's
+# branch since the fork, which a merge with no conflict would hide. Each diff goes to the scratch file with its
+# status read, so one git cannot answer refuses, where an empty list would say that nothing is held.
+check_pass_paths() { # unit · run-state file · fork point · scratch file -> 0 nothing held · 1 with its refusal printed
+  local decl undecl sibs side p held="" unread="git could not list the paths $PT_BRANCH or the run's branch changed since ${3:0:8}, so nothing says whether another pass holds one; nothing was written. Run the same command again"
+  decl=$(read_pass_declarations "$2" current | awk -v u="$1" '
+    { k = $0; sub(/^.* dispatch · item [^ ]* /, "", k); sub(/ · reason .*$/, "", k); if (k == u) { sub(/^.* · reason /, ""); print } }')
+  GIT -c core.quotePath=false diff --name-only --no-renames -z "$3" "refs/heads/$PT_BRANCH" >"$4" || { print_pass_tree_refusal "$unread"; return 1; }
+  undecl=$(tr '\0' '\n' <"$4" | read_undeclared_paths "$1" "$2" "$decl" "$3:" "refs/heads/$PT_BRANCH:")
+  [ -n "$undecl" ] || return 0
+  sibs=$(read_sibling_declarations "$2" "$1")
+  GIT -c core.quotePath=false diff --name-only --no-renames -z "$3" HEAD >"$4" || { print_pass_tree_refusal "$unread"; return 1; }
+  side=$'\n'$(tr '\0' '\n' <"$4")$'\n'
+  printf '%s\n' "$undecl" >"$4"
+  while IFS= read -r p; do
+    if check_path_held "$p" "$sibs" "$SHARED_RECORDS" "$GENERATED_INDEXES"; then held="$held $p ($_ph)"
+    else case "$side" in *$'\n'"$p"$'\n'*) held="$held $p (changed on the run's branch since ${3:0:8})" ;; esac; fi
+  done <"$4"
+  [ -n "$held" ] || return 0
+  print_pass_tree_refusal "$1's branch $PT_BRANCH wrote outside the set it declared, and each of these is held:$held; nothing was written. Once the holder has closed, rebase $PT_BRANCH on the run's branch in its own worktree and merge again with --from the new fork point. The rebase makes a new commit, so start the pass legs again with --base <new fork point> --at <rebased commit>, and disregard the verdict on the old one"
+  return 1
+}
+
 cmd_merge_tree() { # slug · unit · branch · from -> 0 merged, its sha printed · 1 refused
   local slug=$1 unit=$2 rel st head mb tip f msg p bad="" left="" rc kd
   check_pass_tree_run "$slug" || return 1
@@ -270,6 +305,7 @@ cmd_merge_tree() { # slug · unit · branch · from -> 0 merged, its sha printed
     return 1
   fi
   f=$(mktemp) && msg=$(mktemp) || { print_pass_tree_refusal "cannot create a scratch file; nothing was written"; return 1; }
+  check_pass_paths "$unit" "$rel" "$mb" "$f" || { rm -f "$f" "$msg"; return 1; }
   # Git's lines go to the scratch file, not to stderr: `-q` still prints `CONFLICT ... in <path>` for
   # a path the resolution then admits, and the refusal below must name only the paths it refused.
   GIT merge --no-ff --no-commit -q "refs/heads/$PT_BRANCH" >"$f" 2>&1; rc=$?

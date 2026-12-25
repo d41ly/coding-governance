@@ -43,8 +43,9 @@ line after a lone carriage return was off by one.
 
 ## Gated by
 
-`tools/playbook/positional.py`, whose `positional-line-break` plant holds a U+2028, a lone carriage return between
-two citations, and a handoff with carriage returns above its handed block. It covers the positional readers alone.
+`tools/playbook/positional.py`, by two plants. `positional-line-break` holds a U+2028 between two citations and a lone
+carriage return between two more. `positional-forked-return` holds a lone carriage return above a line whose number is
+joined with git's. They cover the positional readers alone.
 Ungated: the readers of JSON lines in `tools/playbook/tag_index.py`, `tools/playbook/record_extract.py`,
 `tools/playbook/edge_grammar.py` and `tools/playbook/code_record.py`, which TOOL-dGradedGrowth-3 §4 "What the sweep
 found" names.

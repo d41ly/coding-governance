@@ -180,8 +180,9 @@ git checkout -q -b run
 mkdir -p memory/builds/tRun
 {
   printf '# tRun — run state\n\n## Run facts\nphase: BUILDING\nrun-branch: refs/heads/run\n\n## Log\n'
-  for u in 2 3 4 7; do
-    printf '2026-11-15T00:00:0%sZ dispatch · item %s TOOL-tRun-%s · reason p%s.txt\n' "$u" "$BASE" "$u" "$u"
+  # pass 4 declares pass 2's file too, so T2 reaches the merge's own refusal and not the held-path one
+  for u in 2 3 "4 p2.txt" 7; do
+    printf '2026-11-15T00:00:0%sZ dispatch · item %s TOOL-tRun-%s · reason p%s.txt%s\n' "${u%% *}" "$BASE" "${u%% *}" "${u%% *}" "${u#"${u%% *}"}"
   done
 } > memory/builds/tRun/RUN.md
 git add -A && git commit -q -m "records" -m "Pass: none" || { echo "FAIL records commit"; exit 2; }
@@ -433,7 +434,7 @@ rm -f fx-stray.txt
 # ---- TP11 (TOOL-aTwinnedPass-11 AC4, AC5): the Workflow runtime's spelling, `worktree-wf_<run id>-<n>` --
 # Each tree is cut by hand at C, as TP4's are. Pass 12 conflicts on fx-out.txt and the README region as
 # T1's second merge does, and the tool resolves both; unit 12 has no dispatch row, as unit 11 has none
-# in T7, since `--merge` reads no row. The two refused branches hold no commit no other ref holds, so
+# in T7, and `--merge` admits an undeclared path nothing holds. The two refused branches hold no commit no other ref holds, so
 # only the new refusals stand between `--remove` and a forced removal. Staged breaks: check_pass_branch's
 # test put back to `^worktree-agent-[A-Za-z0-9]+$` reds the merge arm; check_pass_holder's comparison
 # widened to a `$primary/.claude/worktrees/` prefix reds the other-wf_-name arm; the tool's wf_
@@ -486,6 +487,55 @@ check_same "K67 pass 14's merge prints one sha alone on stdout (AC2)" "$out" "$(
 [ "$(git show HEAD:fx-rev.txt)" != "$R14" ]; check_same "K67 the merge's fx-rev.txt differs from pass 14's stale bytes (AC2)" "$?" 0
 check_same "K67 fx-rev.txt lists in-14.txt at its blob in the merge (AC2)" "$(grep -c "^in-14.txt $(git rev-parse HEAD:in-14.txt)\$" fx-rev.txt)" 1
 bash "$FX_REL/rev.sh" --check; check_same "K67 rev.sh --check reads pass 14's merge fresh (AC2)" "$?" 0
+
+# ---- CH38 (TOOL-aCountedHours-38 AC4): an undeclared path is refused before the merge where it is held ----
+# Pass 15 writes `p7.txt`, which open pass 7 declared: refused, then landed once unit 7 has closed. Pass 16
+# writes `side.txt`, which nobody declared and the run's branch gained since C: refused, then landed from
+# its new fork point after a rebase. Neither renders, so no generated file conflicts. Staged break: the
+# `check_pass_paths` call cut from `cmd_merge_tree` lands both at once and reds the two refusals. Not
+# checked: a held path beside a free one, and a merge refused for a shared record, which the commit check's
+# own arms in the driver's suite grade through the same predicate.
+write_bare_pass() { # n · file · content -> one pass commit in that worktree, nothing rendered
+  ( cd "$R/.claude/worktrees/agent-p$1" && printf '%s\n' "$3" > "$2" && git add -- "$2" \
+      && git commit -q -m "build TOOL-tRun-$1" -m "Pass: TOOL-tRun-$1" )
+}
+add_fixture_pass 15 && write_bare_pass 15 p7.txt fifteen || { echo "FAIL pass 15"; exit 2; }
+add_fixture_pass 16 && write_bare_pass 16 side.txt side && write_bare_pass 16 s16.txt sixteen || { echo "FAIL pass 16"; exit 2; }
+h0=$(git rev-parse HEAD)
+run_tool --merge tRun --pass TOOL-tRun-15 --branch worktree-agent-p15 --from "$C"
+check_same "CH38 --merge of an undeclared path another open pass declared exits 1 (AC4)" "$rc" 1
+check_has "CH38 the refusal names the path and its holder (AC4)" "$err" "p7.txt (declared by TOOL-tRun-7)"
+check_has "CH38 the refusal says the rebased commit is checked again (review M6)" "$err" "start the pass legs again with --base <new fork point> --at <rebased commit>"
+check_same "CH38 HEAD is unchanged by the held-path refusal (AC4)" "$(git rev-parse HEAD)" "$h0"
+check_same "CH38 the tree is clean after the held-path refusal (AC4)" "$(git status --porcelain)" ""
+# A diff git cannot answer refuses, for the branch's paths here and for the run's side below. RED-first against the
+# two piped reads, where the first merges the held path and the second the path both sides wrote.
+CH38_GIT=$(command -v git); mkdir -p "$T/bin"
+run_failing_diff() { # the diff's last argument · tool arguments -> run_tool with that one diff exiting 128
+  printf '#!/bin/sh\ncase " $* " in *" diff --name-only --no-renames -z "*" %s ") exit 128 ;; esac\nexec "%s" "$@"\n' "$1" "$CH38_GIT" > "$T/bin/git"
+  chmod +x "$T/bin/git"; shift; PATH="$T/bin:$PATH" run_tool "$@"
+}
+run_failing_diff refs/heads/worktree-agent-p15 --merge tRun --pass TOOL-tRun-15 --branch worktree-agent-p15 --from "$C"
+check_same "CH38 --merge exits 1 where the branch's changed paths cannot be read (review M2)" "$rc" 1
+check_has "CH38 ...and says which read failed (review M2)" "$err" "git could not list the paths worktree-agent-p15 or the run's branch changed since ${C:0:8}"
+check_same "CH38 HEAD is unchanged by the failed read (review M2)" "$(git rev-parse HEAD)" "$h0"
+mkdir -p memory/builds/tRun/spec
+printf '# TOOL-tRun-7 — u\n\n**Status:** CLOSED · rev-1 · 2026-11-15 · node a\n' > memory/builds/tRun/spec/2026-11-15-spec-TOOL-tRun-7.md
+printf 'side\n' > side.txt
+git add -A && git commit -q -m "records: unit 7 closed" -m "Pass: none" || { echo "FAIL the closing commit"; exit 2; }
+run_tool --merge tRun --pass TOOL-tRun-15 --branch worktree-agent-p15 --from "$C"
+check_same "CH38 the same branch merges once the holder has closed (AC4)" "$rc" 0
+check_same "CH38 ...carrying its undeclared path (AC4)" "$(git show HEAD:p7.txt)" "fifteen"
+run_failing_diff HEAD --merge tRun --pass TOOL-tRun-16 --branch worktree-agent-p16 --from "$C"
+check_same "CH38 --merge exits 1 where the run's side cannot be read (review M2)" "$rc" 1
+check_has "CH38 ...and says so (review M2)" "$err" "git could not list the paths worktree-agent-p16 or the run's branch changed since ${C:0:8}"
+run_tool --merge tRun --pass TOOL-tRun-16 --branch worktree-agent-p16 --from "$C"
+check_same "CH38 --merge of a path the run's branch changed since the fork exits 1 (AC4)" "$rc" 1
+check_has "CH38 the refusal says where the path changed (AC4)" "$err" "side.txt (changed on the run's branch since ${C:0:8})"
+F16=$(git rev-parse HEAD)
+git -C "$R/.claude/worktrees/agent-p16" rebase -q run >/dev/null 2>&1 || { echo "FAIL pass 16's rebase"; exit 2; }
+run_tool --merge tRun --pass TOOL-tRun-16 --branch worktree-agent-p16 --from "$F16"
+check_same "CH38 the rebased branch merges from its new fork point (AC4)" "$rc" 0
 
 [ "$st" = 0 ] && { echo "PASS ($n assertions)"; exit 0; }
 echo "FAIL ($n assertions)"; exit 1

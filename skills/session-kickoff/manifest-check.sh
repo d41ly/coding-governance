@@ -69,7 +69,7 @@
 #          READY line pins a BASE that is not HEAD, an id reader that could not answer, or a route
 #          the tree cannot check: no MEMORY_ROOT, or no defined-id set).
 set -u
-KIT_MANIFEST_VERSION="1.52"   # gov:kit kickoff-manifest@1.52 — the registry id
+KIT_MANIFEST_VERSION="1.53"   # gov:kit kickoff-manifest@1.53 — the registry id
 # TWO NUMBERS, not one (TOOL-aRepatriatedFork-15 S4). KIT_MANIFEST_VERSION above is the kit's
 # VINTAGE: it bumps whenever a shipped byte of this kit moves, which is what `govkit.py epoch` grades.
 # MANIFEST_FORMAT is the manifest FORMAT, the only number an adopter's `kickoff-manifest: v<N>`
@@ -185,7 +185,7 @@ read -r -d '' BRIEF_SKELETON <<'KICKOFF_BRIEF_SKELETON' || true
 Asked: <the hand-back question, verbatim>
 Answer: <the owner's reply, verbatim>
 
-<!-- the card's route: once every spec it names is tracked, pipe from the heading down to --card --append --session <sid>; append again when that set changes -->
+<!-- the card's route: once every spec it names is tracked, pipe from the heading down to --card --append --session <sid>; append again when the build changes, or, in a build with no run-state file, when that set changes -->
 ## route
 - build: <build>
 - unit: <FAMILY-slug-seq> · spec <repo-relative path>
