@@ -1,6 +1,6 @@
 # TOOL-aUntrackedPacket-1 — the chain packet is rendered where it is read, and a re-pin is judged by its output
 
-**Status:** INPROGRESS · rev-3 · 2026-12-25 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-18
+**Status:** CLOSED · rev-4 · 2026-12-25 · node a · Tier-2 · base 2199c446 · streams tooling · order 1 · closes TOOL-aCountedHours-18
 
 <!-- gen:spec-records -->
 
@@ -47,6 +47,10 @@
 | [2026-12-25-prompt-TOOL-aUntrackedPacket-1-2-builder.md](../prompts/2026-12-25-prompt-TOOL-aUntrackedPacket-1-2-builder.md) | log | — |
 | [2026-12-25-prompt-TOOL-aUntrackedPacket-1-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aUntrackedPacket-1-3-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aUntrackedPacket-1-4-builder.md](../prompts/2026-12-25-prompt-TOOL-aUntrackedPacket-1-4-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-aUntrackedPacket-1-5-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aUntrackedPacket-1-5-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aUntrackedPacket-1-6-builder.md](../prompts/2026-12-25-prompt-TOOL-aUntrackedPacket-1-6-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-aUntrackedPacket-1-7-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aUntrackedPacket-1-7-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aUntrackedPacket-1-8-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aUntrackedPacket-1-8-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aUntrackedPacket-1-fix-brief-3.md](../prompts/2026-12-25-prompt-TOOL-aUntrackedPacket-1-fix-brief-3.md) | research | — |
 | [2026-12-25-prompt-TOOL-aUntrackedPacket-1-fix-brief-4.md](../prompts/2026-12-25-prompt-TOOL-aUntrackedPacket-1-fix-brief-4.md) | research | — |
 | [2026-12-25-prompt-TOOL-aUntrackedPacket-1-fix-brief-5.md](../prompts/2026-12-25-prompt-TOOL-aUntrackedPacket-1-fix-brief-5.md) | research | — |
@@ -203,20 +207,32 @@ dTrackedAtlas's build-state helper, so the table names it as a loader of all thr
 | Instrument moved | Its own outputs | Other instruments that load it, whose own outputs are graded too |
 |---|---|---|
 | `carries.py` | `--report <slug>` and `--build <slug> --exit`, for each live build | `deviations.py`, `asbuilt.py`, `schedule.py`, `open.py` |
-| `deviations.py` | `--report <slug>`, for each live build | `asbuilt.py`, `schedule.py`, `open.py` |
+| `deviations.py` | `--report <slug>`, for each live build, and its plain run under both policies | `asbuilt.py`, `schedule.py`, `open.py` |
 | `asbuilt.py` | `--check`, and `--write --out` to a file beside the worktree | `open.py` |
 | `schedule.py` | its default table | `open.py` |
 | `bare-ids.py` | its plain run and `--opened` | `deviations.py`, `asbuilt.py`, `schedule.py`, `open.py` |
 | `packet.py` | the packet checks alone | `open.py` |
-| `open.py` | `--check`, `--summary`, and the path and whole text of every file `derive_opening` renders, with its contract rows | none |
+| `open.py` | `--check`, `--summary`, `--families`, `--driver-builds`, `--carriers`, `--carriers --check`, and one render command | none |
 
 `asbuilt.py` and `open.py` are graded by their whole renders because the `--check` of a stale file prints only the first
 line that differs, so a changed render below that line would read as the same.
 
-At most four commands run at once, and each has at most 1200 seconds (PINNED, the constant `COMPARE_SECONDS`). The
-design record chose half that. In a scratch clone at base, on a loaded node, two graded commands came too near it, and
-a false timeout costs a re-pin its verdict: `deviations.py --report dTotalRecall` took 472 s (PINNED 2026-12-23), and
-`carries.py --build dTotalRecall --exit` took 476 s (PINNED 2026-12-23).
+The render command of `open.py` prints the path and whole text of every file `derive_opening` renders, with its
+contract rows, and what `add_owed_rows` makes of an owed backlog. That backlog is the text `render_owed_backlog`
+renders, with the fixed line `- a later ask` where the last ask row is cut and `- a later SEV row` where the last SEV
+row is cut. The cut rows show what `add_owed_rows` adds. The fixed lines stand for rows others filed after the opening,
+so a version that drops or moves such rows reads as different. The command reads no committed backlog, because
+`add_owed_rows` refuses one once an older opening row in it is edited, and every re-pin inside a live run would then
+read as unmeasured.
+
+The plain run of `deviations.py` is one command, wherever its rows go. It reads the population once, runs under each
+policy and prints each exit. Where the instrument asks for `memory/DECISIONS.md` at `origin/main` it reads the file at
+HEAD, and at any other ref it reads as the instrument asks. The worktree shares `origin/main` with every session, so a
+fetch between the two phases could make equal versions read as different. The detached HEAD is one commit for both.
+
+At most four commands run at once, and each has at most 1800 seconds (PINNED, the constant `COMPARE_SECONDS`). That
+follows the slowest graded command that ends, at about twice its time. The plain run of `deviations.py`, alone, took
+850 s (PINNED 2026-12-25, node a). A false timeout costs a re-pin its verdict.
 
 A child runs in the worktree with stdin closed,
 `PYTHONDONTWRITEBYTECODE=1`, `GIT_OPTIONAL_LOCKS=0` and no name of `tree_lib.GIT_ENV_LEAKS`. The bytecode switch stops
@@ -462,6 +478,11 @@ New arm: tools/unattended/unattended.test.sh · covers none · the packet-scope 
   `2026-12-24-build-TOOL-aUntrackedPacket-1-deviation-6`, with no change to a scope item or a criterion. The re-pin
   grades the schedule for the three instruments it loads, and compares whole renders and every written file. The
   testing line of §5 follows it.
+- rev-4 · 2026-12-25 · §4 · folded the deviation records of the third, fourth and fifth fix passes, with no change to a
+  scope item or a criterion. The re-pin, from `2026-12-25-build-TOOL-aUntrackedPacket-1-deviation-7`,
+  `2026-12-25-build-TOOL-aUntrackedPacket-1-deviation-8` and `2026-12-25-build-TOOL-aUntrackedPacket-1-deviation-9`,
+  the later one standing where two differ. It grades the modes of `deviations.py` and `open.py` that no row held, and
+  the time limit follows the slowest of them.
 
 ## 10. Reuse audit
 

@@ -1,7 +1,7 @@
 **Serves:** research TOOL-aUntrackedPacket-1
 **Caused-by:** TOOL-aUntrackedPacket-1
 
-# Fold brief 3: deviation records 7 and 8 of unit 1 become part of its spec
+# Fold brief 3: deviation records 7, 8 and 9 of unit 1 become part of its spec
 
 ## The prompt
 
@@ -11,17 +11,18 @@
 
 ### Goal
 
-FOLD: the unit's third and fourth fix passes are built and reviewed, and two records say where the built work departs from the
-spec's rev-3. Fold both into the section they name, so the spec states what was built:
+FOLD: the unit's third, fourth and fifth fix passes are built and reviewed, and three records say where the built work departs
+from the spec's rev-3. Fold them into the section they name, the later one standing where two differ, so the spec states what was built:
 
 - `memory/builds/aUntrackedPacket/build/2026-12-25-build-TOOL-aUntrackedPacket-1-deviation-7.md`
 - `memory/builds/aUntrackedPacket/build/2026-12-25-build-TOOL-aUntrackedPacket-1-deviation-8.md`, which corrects one clause of the first
+- `memory/builds/aUntrackedPacket/build/2026-12-25-build-TOOL-aUntrackedPacket-1-deviation-9.md`, which corrects one clause of the second
 
 ### Items
 
-1. Rewrite the re-pin section of the design, its table of graded commands and its time limit included, from each record's `Before` to
-   its `After`. Where another sentence of the spec states the same replaced fact, correct it too.
-2. Take a rev bump to rev-4, dated 2026-12-25, keeping the status word CLOSED, with a revision-log line that names both records.
+1. Rewrite the re-pin section of the design, its table of graded commands and its time limit included, from what the
+   records replace to what they leave standing. Where another sentence of the spec states the same replaced fact, correct it too.
+2. Take a rev bump to rev-4, dated 2026-12-25, keeping the status word CLOSED, with a revision-log line that names the three records.
 
 ### Acceptance
 
