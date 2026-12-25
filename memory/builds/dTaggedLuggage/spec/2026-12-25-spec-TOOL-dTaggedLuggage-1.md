@@ -1,15 +1,20 @@
 # TOOL-dTaggedLuggage-1 — the role metrics file opens with its own Serves and Caused-by lines
 
-**Status:** INPROGRESS · rev-1 · 2026-12-25 · node d · Tier-2 · base 0561beeb · streams tooling · order 1 · closes TOOL-dFurnishedOrders-125
+**Status:** CLOSED · rev-1 · 2026-12-25 · node d · Tier-2 · base 0561beeb · streams tooling · order 1 · closes TOOL-dFurnishedOrders-125
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-25-build-TOOL-dTaggedLuggage-1-1-acceptance-ledger.md](../build/2026-12-25-build-TOOL-dTaggedLuggage-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-25-build-TOOL-dTaggedLuggage-1-agent-ledger.md](../build/2026-12-25-build-TOOL-dTaggedLuggage-1-agent-ledger.md) | log | — |
 | [2026-12-25-build-TOOL-dTaggedLuggage-1-deviation-1.md](../build/2026-12-25-build-TOOL-dTaggedLuggage-1-deviation-1.md) | deviation | — |
+| [2026-12-25-build-TOOL-dTaggedLuggage-1-role-metrics.tsv](../build/2026-12-25-build-TOOL-dTaggedLuggage-1-role-metrics.tsv) | log | — |
+| [2026-12-25-build-TOOL-dTaggedLuggage-1-seen-red.md](../build/2026-12-25-build-TOOL-dTaggedLuggage-1-seen-red.md) | log | — |
 | [2026-12-25-prompt-TOOL-dTaggedLuggage-1-1-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-dTaggedLuggage-1-1-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-dTaggedLuggage-1-2-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-dTaggedLuggage-1-2-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-dTaggedLuggage-1-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-dTaggedLuggage-1-3-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-dTaggedLuggage-1-4-builder.md](../prompts/2026-12-25-prompt-TOOL-dTaggedLuggage-1-4-builder.md) | log | — |
 | [2026-12-25-prompt-TOOL-dTaggedLuggage-1-brief.md](../prompts/2026-12-25-prompt-TOOL-dTaggedLuggage-1-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
