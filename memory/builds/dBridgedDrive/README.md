@@ -40,16 +40,16 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 1 unit(s) · node d · opened 2026-12-25 · streams tooling
+**Build status:** CLOSED · 1 unit(s) · node d · opened 2026-12-25 · streams tooling
 ids TOOL-dBridgedDrive-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dBridgedDrive-1 — a path spelled relative to a root answers when the two sit on different drives](spec/2026-12-25-spec-TOOL-dBridgedDrive-1.md) | — | 2 | INPROGRESS | rev-2 | 2026-12-25 |
+| [TOOL-dBridgedDrive-1 — a path spelled relative to a root answers when the two sit on different drives](spec/2026-12-25-spec-TOOL-dBridgedDrive-1.md) | — | 2 | CLOSED | rev-2 | 2026-12-25 |
 <!-- /gen:build-units -->
 
-Records: 18 bound to this build, across 4 record folder(s).
+Records: 19 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -77,6 +77,6 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 | reviews | `2026-12-25-review-TOOL-dBridgedDrive-1-diff-review-round2.md` (CLEAN WITH FIXES), `2026-12-25-review-TOOL-dBridgedDrive-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-25-build-TOOL-dBridgedDrive-1-deviation-4.md`, `2026-12-25-build-TOOL-dBridgedDrive-1-deviation-3.md` and 2 more under build/ |
 | widen | `2026-12-25-build-TOOL-dBridgedDrive-1-widen-2.md`, `2026-12-25-build-TOOL-dBridgedDrive-1-widen-1.md` |
-| logs | `2026-12-25-build-TOOL-dBridgedDrive-1-1-acceptance-ledger.md` |
+| logs | `2026-12-25-build-TOOL-dBridgedDrive-1-agent-ledger.md`, `2026-12-25-build-TOOL-dBridgedDrive-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/dBridgedDrive/card` |
 <!-- /gen:build-routes -->

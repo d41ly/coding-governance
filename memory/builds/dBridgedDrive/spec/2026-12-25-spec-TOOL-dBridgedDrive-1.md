@@ -1,12 +1,13 @@
 # TOOL-dBridgedDrive-1 — a path spelled relative to a root answers when the two sit on different drives
 
-**Status:** INPROGRESS · rev-2 · 2026-12-25 · node d · Tier-2 · base 0561beeb0b · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-25 · node d · Tier-2 · base 0561beeb0b · streams tooling
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-25-build-TOOL-dBridgedDrive-1-1-acceptance-ledger.md](../build/2026-12-25-build-TOOL-dBridgedDrive-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-25-build-TOOL-dBridgedDrive-1-agent-ledger.md](../build/2026-12-25-build-TOOL-dBridgedDrive-1-agent-ledger.md) | log | — |
 | [2026-12-25-build-TOOL-dBridgedDrive-1-deviation-1.md](../build/2026-12-25-build-TOOL-dBridgedDrive-1-deviation-1.md) | deviation | — |
 | [2026-12-25-build-TOOL-dBridgedDrive-1-deviation-2.md](../build/2026-12-25-build-TOOL-dBridgedDrive-1-deviation-2.md) | deviation | — |
 | [2026-12-25-build-TOOL-dBridgedDrive-1-deviation-3.md](../build/2026-12-25-build-TOOL-dBridgedDrive-1-deviation-3.md) | deviation | — |
@@ -485,10 +486,9 @@ The bar runs once, at the close. The builder runs no suite. The resolver suite i
 starts it only on the owner's typed `slow suites:` line. Its new arms are observed red and green from the
 suite's own lines, and its whole run is named owed.
 
-`python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `memory hygiene` · `runtime bindings fixtures` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `branch-guard self-test` · `recall floor` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `process-monitor census selftest` · `drift-audit selftest` · `spawn-guard self-test` · `branch-reconcile selftest` · `tier2-review self-test` · `unattended-build self-test` · `policy fixtures` · `annotations-read self-test` · `shell-hygiene selftest` · `adopt instructions selftest` · `run-gates gov canary` · `measure-legs selftest` · `run-gates canary`
+`python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `memory hygiene` · `runtime bindings fixtures` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `branch-guard self-test` · `recall floor` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `process-monitor census selftest` · `drift-audit selftest` · `spawn-guard self-test` · `branch-reconcile selftest` · `tier2-review self-test` · `unattended-build self-test` · `policy fixtures` · `annotations-read self-test` · `shell-hygiene selftest` · `adopt instructions selftest` · `run-gates gov canary` · `measure-legs selftest` · `run-gates canary` · `portability (a relative path across drives)`
 
-This unit adds the leg portability (a relative path across drives), observed by AC10. The leg line above cannot
-name it before `tools/gate-legs.json` holds it. The name moves onto that line once the build's commit renders it.
+This unit adds the last leg of that line, observed by AC10.
 
 New arm: tools/lib/resolve-python.test.sh · covers AC5 · the `derive_rel_path` row of `PARITY_ROWS`, staged by one byte changed in a scratch copy · none
 New arm: tools/lib/resolve-python.test.sh · covers AC2 · a new part 2u, the block over the table of AC2, its last row on a real second drive letter where the host is Windows, staged by the block with its `try` removed · none

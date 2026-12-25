@@ -57,7 +57,13 @@ leg that runs the rows of `adopt-playbook.sh`, and the bar.
 - AC8 — `grep -c "gov:one-root" tools/memory-tree/gen_build_index.py` — it prints 3 after `shims.py --write`, and
   `tools/memory-tree/marker-words.toml` holds one row whose word is `one-root`.
 - AC9 — `grep -n "outside the repository" help/tags.md` — it prints two lines, one on `--gc` and one on `--parse`.
-- AC10 — `tools/gate-legs.json` — OWED to the main loop, since the role guard refuses a leg's argv to the builder. The row is
-  rendered there. The same census, called through `scan_bare_calls` over the tree, finds no hit.
+- AC10 — `tools/gate-legs.json` — its row's argv, run by the main loop in a scratch clone, exits 0 over the tree and 1
+  with a bare call appended to `tools/runtime/spend.py`, naming that file and line. It also exits 1 with one byte
+  changed in the block `tools/runtime/launch.py` carries.
 - AC11 — `git grep -c "portability (a relative path across drives)"` — it counts the name in the six files listed. The
   manifest row holds `"subject": "repo"` and `"chunk": "product"`, and the pin row reads `repo` and `product`.
+- seen-red — `portability (a relative path across drives)` — red `a01a755b28` — green `a01a755b28` — one byte changed in the block `tools/runtime/launch.py` carries, and, over 65ad04c7b2, a bare call appended to `tools/runtime/spend.py`
+- seen-red — `python resolver (behaviour + inline parity + idiom ban)` — red `65ad04c7b2` — green `65ad04c7b2` — the tools of f8b48c9747 under part 2u and part 3e: the census row and three plants red; the arms' own lines run alone, the suite itself not run
+- seen-red — `python resolver (behaviour + inline parity + idiom ban)` — red `65ad04c7b2` — green `65ad04c7b2` — the two-dot half of the outside test taken out of `convert_registry.py`; the arms' own lines run alone, the suite itself not run
+- seen-red — `python resolver (behaviour + inline parity + idiom ban)` — red `f8b48c9747` — green `f8b48c9747` — the block with its `try` taken out, the callers of the base, one byte changed in a carried block, and a census pattern that matches nothing; the arms' own lines run alone, the suite itself not run
+- seen-red — `playbook render selftest` — red `a01a755b28` — green `a01a755b28` — the `tree_built` delete of `remove_dead_versions` taken out, and, over 65ad04c7b2, the `tag_index.py` of f8b48c9747; the plant `outside-kit` run alone
