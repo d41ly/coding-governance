@@ -519,8 +519,9 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   It reads `budget.py ending`, whose ending `flow.on-exhausted` names: `best-effort-ending`, the
   default, reads `land-green` where every unit not `WONTDO` is `CLOSED`, `descope` where some unit is,
   else `close-incomplete`; `park-for-owner` and `close-incomplete` read themselves. It parks ONE
-  `decision · item flow.on-exhausted · reason ending <e> · spent <s>/<t> · open <ids>` row, owed at the
-  wrap-up, stages it, and prints the act that ending owes: `close-incomplete` files each open unit with
+  `decision · item flow.on-exhausted · reason ending <e> · spent <s>/<t> · open <ids> · pick <e>` row,
+  owed at the wrap-up, with ` · withheld policy` in the pick's place under `park-for-owner`. It stages
+  the row and prints the act that ending owes: `close-incomplete` files each open unit with
   `--rescope --act defer`, then `--abort --code budget-exhausted`; `park-for-owner` reaps the keepalive,
   then `--handoff --code owner-decision`, the row its parked decision; `land-green` and `descope` go on
   to `--close`, a descope first deferring each open unit against an ask. It prints that only the owner
@@ -528,7 +529,8 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   budget that is not spent, or a module that does not answer, is refused writing nothing.
   `--exhausted <slug> --by spend-cap` ends the build while rework budget remains
   (TOOL-dWellOiledMachine-990): it reads `budget.py ending --any-state`, skips the spent test, and
-  parks the same row with a last field ` · cause spend-cap`, the cause the spend-cap check named; a
+  parks the same row with the cause, which the spend-cap check named, before its tail: the row ends
+  ` · cause spend-cap · pick <e>`, or ` · cause spend-cap · withheld policy` under `park-for-owner`; a
   `--by` that is empty or outside the closed set `spend-cap` is refused in fail 37 writing nothing. Once the
   budget is spent, a refused round or dispatch names `--exhausted <slug>`, or the recorded ending once
   the row stands. A hold under `owner-decision` whose exhaustion row reads `park-for-owner` is refused

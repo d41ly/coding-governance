@@ -1106,8 +1106,9 @@ spend-cap = 90000
   under `none` the check prints `spend — not recorded · trace.cost none` and the close goes on.
 - The cap's ending: once `build.spend-cap` holds a count, each act record written checks the build's spend, and at
   or past the cap it prints `spend — cap reached · <slug> · <tokens> of <cap>` and ends the build with
-  `unattended.sh --exhausted <slug> --by spend-cap`, which parks the ending `flow.on-exhausted` names, its row
-  ending ` · cause spend-cap`, while rework budget remains. The cap is checked after the act that crosses it, so a
+  `unattended.sh --exhausted <slug> --by spend-cap`, which parks the ending `flow.on-exhausted` names
+  while rework budget remains. Its row ends ` · cause spend-cap · pick <ending>`, or
+  ` · cause spend-cap · withheld policy` under `park-for-owner`. The cap is checked after the act that crosses it, so a
   build overruns its `build.spend-cap` by at most one act.
 
 ## Map reads outside a slice: `memory.project-map` and the count
