@@ -6,6 +6,9 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-25-build-TOOL-dBridgedDrive-1-1-acceptance-ledger.md](../build/2026-12-25-build-TOOL-dBridgedDrive-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-25-build-TOOL-dBridgedDrive-1-deviation-1.md](../build/2026-12-25-build-TOOL-dBridgedDrive-1-deviation-1.md) | deviation | — |
+| [2026-12-25-build-TOOL-dBridgedDrive-1-widen-1.md](../build/2026-12-25-build-TOOL-dBridgedDrive-1-widen-1.md) | widen | — |
 | [2026-12-25-prompt-TOOL-dBridgedDrive-1-1-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-dBridgedDrive-1-1-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-dBridgedDrive-1-2-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-dBridgedDrive-1-2-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-dBridgedDrive-1-brief.md](../prompts/2026-12-25-prompt-TOOL-dBridgedDrive-1-brief.md) | research | — |

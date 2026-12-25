@@ -4151,7 +4151,7 @@ def print_agent_lines(root, memory_root, charter_path, session, handoff_arg, run
                              "ledger" % (run, aid, ", ".join(dict.fromkeys(missing)), head, UNKNOWN))
                 continue
             folder = root / memory_root / "builds" / str(build) / "build"
-            rooted = dict(fields, path=os.path.relpath(root / path, folder).replace("\\", "/")) \
+            rooted = dict(fields, path=lib.derive_rel_path(root / path, folder)) \
                 if fields["path"] != UNKNOWN else fields
             ledger.append(render_shape_line(shapes[head], rooted))
     answered = None

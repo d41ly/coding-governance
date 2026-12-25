@@ -145,6 +145,7 @@
       "policy check",
       "policy fixtures",
       "portability (a bare shell name launched)",
+      "portability (a relative path across drives)",
       "portability (execution-sensitive files are LF by class)",
       "portability (shell lines only shrink)",
       "portability (the interpreter floor, run for real)",

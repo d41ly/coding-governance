@@ -924,6 +924,23 @@ def resolve_kit_dir(home, anchor, here):
 # <<< resolve_kit_dir
 
 
+# >>> derive_rel_path -- canonical copy: rel_path.py in the gov lib dir (byte-identical; gated)
+def derive_rel_path(path, root):
+    """<path> relative to <root>, joined with "/"; the absolute path where no relative one exists, as
+    between two Windows drives.
+
+    An answer that is absolute, or whose first segment is "..", names nothing under <root>: a caller that
+    keeps only the paths under it tests both.
+    """
+    import os
+    try:
+        rel = os.path.relpath(path, root)
+    except ValueError:
+        rel = os.path.abspath(path)
+    return rel.replace(os.sep, "/")
+# <<< derive_rel_path
+
+
 def load_slug_pattern(build, flags=0):
     """A pattern whose slug is the memory-tree kit's slug grammar's (TOOL-dTotalRecall-5 S7), `build`
     taking that grammar: found through the resolver above, which this kit requires, and bound at first

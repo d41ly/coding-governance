@@ -182,7 +182,7 @@ def load_catalogue(kit_dir, target_root):
     if not memory_root:
         raise lib.RolesError("%s declares no MEMORY_ROOT, or is absent" % conf.as_posix())
     charter_path = lib.resolve_charter_path(target_root)
-    doc = pathlib.Path(os.path.relpath(str(charter_path), str(target_root))).as_posix()
+    doc = lib.derive_rel_path(charter_path, target_root)
     charter_text = lib.load_text(charter_path)
     charter = lib.parse_charter(charter_text, doc)
     notes = ([lib.LEGACY_NOTE % doc] if charter["shape"] == "legacy" else []) + said + wsaid
@@ -224,7 +224,7 @@ def derive_harness_paths(workflows, tool_root, target_root):
     found, absent = set(), set()
     for harness in lib.extract_workflow_harnesses(workflows):
         path, held = lib.resolve_harness_path(tool_root, harness)
-        rel = pathlib.Path(os.path.relpath(str(path), str(target_root))).as_posix()
+        rel = lib.derive_rel_path(path, target_root)
         (found if held else absent).add(rel)
     return sorted(found), sorted(absent)
 
@@ -251,7 +251,7 @@ def scan_misplaced_harnesses(absent, tool_root, target_root):
     for rel in absent:
         listed = pathlib.PurePosixPath(rel)
         template = listed.stem + ".template" + listed.suffix
-        hits = [pathlib.Path(os.path.relpath(str(d / listed.name), str(target_root))).as_posix()
+        hits = [lib.derive_rel_path(d / listed.name, target_root)
                 for d in sorted(pathlib.Path(tool_root).iterdir())
                 if d.is_dir() and (d / listed.name).is_file()
                 and ((d / template).is_file() or read_kit_home(d / "kit.toml") == listed.parent.name)]
@@ -263,7 +263,7 @@ def scan_misplaced_harnesses(absent, tool_root, target_root):
 def resolve_gate_manifest(tool_root, target_root):
     """The tool root's gate manifest, repo-relative, or None when no file is there."""
     p = pathlib.Path(tool_root) / lib.GATE_MANIFEST
-    return pathlib.Path(os.path.relpath(str(p), str(target_root))).as_posix() if p.is_file() else None
+    return lib.derive_rel_path(p, target_root) if p.is_file() else None
 
 
 def derive_effort_index(policy, roles, workflows, tool_root, target_root):
@@ -288,7 +288,7 @@ def derive_effort_index(policy, roles, workflows, tool_root, target_root):
     runs = {}
     for w in driven:
         path, _held = lib.resolve_harness_path(tool_root, w.get("harness"))
-        rel = pathlib.Path(os.path.relpath(str(path), str(target_root))).as_posix()
+        rel = lib.derive_rel_path(path, target_root)
         runs.setdefault(rel, set()).add(w["name"])
     return {"default": tables[None],
             "profiles": {n: dict(tables[n], match=list(p["match"])) for n, p in profiles.items()},
@@ -434,7 +434,7 @@ def run_mode(mode, kit_dir, tool_root, target_root):
     for line in cat["notes"]:
         print("render_agents: note — %s" % line)
     types = len(rendered) - 1
-    kit_rel = pathlib.Path(os.path.relpath(str(kit_dir), str(target_root))).as_posix()
+    kit_rel = lib.derive_rel_path(kit_dir, target_root)
     remedy = "python %s/render_agents.py --write" % kit_rel
     offenders = check_rendered(target_root, rendered)
     if mode == "check":

@@ -2004,6 +2004,20 @@ enforces = ["practice.portable.launch"]
 stage = ["step.test"]
 
 [[exempt_leg]]
+name = "portability (a relative path across drives)"
+why = "it runs the `--census` verb of the relative-path module, which lives in gov's `<prefix>/lib/` and ships nothing. It grades every call against the `derive_rel_path` block gov's kits carry and the `one-root` marker gov's calls carry; an adopter's own code need use neither, so a shipped leg would red every adopter that calls `relpath`. TOOL-dBridgedDrive-1 S9."
+tag = "leg.gov.portability-a-relative-path-across-drives"
+tests = ["feature.gate-lint"]
+purpose = "catches a relative path that raises across two drives"
+argv = ["python3", "{prefix}/lib/rel_path.py", "--census"]
+chunk = "product"
+subject = "repo"
+ceiling = 300
+pack = "portability"
+enforces = ["practice.portable.paths"]
+stage = ["step.test"]
+
+[[exempt_leg]]
 name = "policy fixtures"
 why = "it runs `check_policy.py --fixture`, which plants each red case of the policy kit's arms into a scratch repository and asserts it red as planted and green without, so its subject is the arms and the catalogue in `<prefix>/policy/` and it has a job only when that source changes -- and none at all in a tree that copy-installs the kit and never edits it. The file ships, because the same script is the `policy check` leg every adopter runs; the LEG is gov's, held on GOV's bar like every other self-test. NOT a [[gate_leg]] in the descriptor, for the reason recorded beside `run-gates.gov.test.sh`: a descriptor row naming a leg the target cannot carry is what reds the deployer. TOOL-dGroundRules-1."
 tag = "leg.gov.policy-fixtures"

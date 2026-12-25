@@ -1916,7 +1916,8 @@ def derive_kit_rel(top):
     """This kit dir relative to the top level <top>, forward-slashed, or the absolute kit dir when it
     lies outside <top>. Its dirname is the tool root `{prefix}` resolves to, so `run_profile` and
     `read_guard_misses` read one tool root (TOOL-dRedressedBar-25 S23)."""
-    kitrel = os.path.relpath(KITDIR, top).replace("\\", "/")
+    from pass_legs import derive_rel_path  # here: a fixture copies this file without that sibling
+    kitrel = derive_rel_path(KITDIR, top)
     if kitrel.startswith(".."):
         kitrel = KITDIR.replace("\\", "/")
     return kitrel
@@ -3986,7 +3987,7 @@ def test_write_atomic_temp(tmp):
                 continue
             path = os.path.join(folder, f)
             walked.append(path)
-            rel = os.path.relpath(path, KITDIR).replace("\\", "/")
+            rel = os.path.relpath(path, KITDIR).replace("\\", "/")  # gov:one-root — os.walk of the kit directory
             try:
                 with open(path, encoding="utf-8") as fh:
                     tree = ast.parse(fh.read(), filename=path)
@@ -4075,7 +4076,7 @@ def test_fixtures_withheld(_tmp):
     on_disk = set()
     for base, dirs, files in os.walk(FIXTURES):
         dirs[:] = [d for d in dirs if d != "__pycache__"]  # bytecode is never tracked, so never shipped
-        on_disk.update(os.path.relpath(os.path.join(base, f), KITDIR).replace("\\", "/") for f in files)
+        on_disk.update(os.path.relpath(os.path.join(base, f), KITDIR).replace("\\", "/") for f in files)  # gov:one-root — os.walk of a folder under it
     check_arm("AC29 the fixture population is non-empty, so the comparison below can fail",
               bool(on_disk), FIXTURES)
     check_arm("AC29 every fixture, and only fixtures, is named project-owned",

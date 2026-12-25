@@ -8433,6 +8433,11 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "check_census",
+      "kind": "function",
+      "file": "tools/lib/resolve-python.test.sh"
+    },
+    {
       "id": "check_census_floor",
       "kind": "function",
       "file": "tools/memory-tree/row_grammar.py"
@@ -21253,6 +21258,41 @@
       "file": "tools/runlog/follow_through.py"
     },
     {
+      "id": "derive_rel_path",
+      "kind": "function",
+      "file": "tools/lib/rel_path.py"
+    },
+    {
+      "id": "derive_rel_path",
+      "kind": "function",
+      "file": "tools/loop/loop_lib.py"
+    },
+    {
+      "id": "derive_rel_path",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
+      "id": "derive_rel_path",
+      "kind": "function",
+      "file": "tools/playbook/tag_index.py"
+    },
+    {
+      "id": "derive_rel_path",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "derive_rel_path",
+      "kind": "function",
+      "file": "tools/run-gates/pass_legs.py"
+    },
+    {
+      "id": "derive_rel_path",
+      "kind": "function",
+      "file": "tools/runtime/launch.py"
+    },
+    {
       "id": "derive_relation_base",
       "kind": "function",
       "file": "tools/memory-tree/row_grammar.py"
@@ -26551,6 +26591,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/lib/region.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/lib/rel_path.py"
     },
     {
       "id": "main",
@@ -35326,6 +35371,11 @@
       "id": "read_guard_value",
       "kind": "function",
       "file": "tools/policy/guard.py"
+    },
+    {
+      "id": "read_guarded_lines",
+      "kind": "function",
+      "file": "tools/lib/rel_path.py"
     },
     {
       "id": "read_guarded_paths",
@@ -59731,6 +59781,11 @@
       "id": "scan_bare_bash",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "scan_bare_calls",
+      "kind": "function",
+      "file": "tools/lib/rel_path.py"
     },
     {
       "id": "scan_bare_sources",

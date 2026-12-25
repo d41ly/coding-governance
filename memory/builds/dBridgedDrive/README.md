@@ -49,7 +49,7 @@ ids TOOL-dBridgedDrive-1
 | [TOOL-dBridgedDrive-1 — a path spelled relative to a root answers when the two sit on different drives](spec/2026-12-25-spec-TOOL-dBridgedDrive-1.md) | — | 2 | INPROGRESS | rev-2 | 2026-12-25 |
 <!-- /gen:build-units -->
 
-Records: 3 bound to this build, across 2 record folder(s).
+Records: 6 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -74,5 +74,8 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-25-prompt-TOOL-dBridgedDrive-1-brief.md`, `2026-12-25-prompt-TOOL-dBridgedDrive-1-2-spec-writer.md` and 1 more under prompts/ |
+| deviation | `2026-12-25-build-TOOL-dBridgedDrive-1-deviation-1.md` |
+| widen | `2026-12-25-build-TOOL-dBridgedDrive-1-widen-1.md` |
+| logs | `2026-12-25-build-TOOL-dBridgedDrive-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/dBridgedDrive/card` |
 <!-- /gen:build-routes -->

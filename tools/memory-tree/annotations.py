@@ -475,8 +475,9 @@ def read_command_paths(root, command) -> list:
     top, out = os.path.realpath(root), []
     for word in p.stdout.splitlines():
         at = os.path.realpath(os.path.join(os.getcwd(), word))
-        rel = os.path.relpath(at, top).replace(os.sep, "/")
-        if not rel.startswith("..") and os.path.exists(at) and rel not in out:
+        rel = tree_lib.derive_rel_path(at, top)
+        outside = os.path.isabs(rel) or rel.split("/")[0] == ".."
+        if not outside and os.path.exists(at) and rel not in out:
             out.append(rel)
     return out
 

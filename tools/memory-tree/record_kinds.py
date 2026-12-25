@@ -1428,7 +1428,7 @@ def check_serves_aliases(root, kit_rel: str, tool_rel: str) -> tuple[str, list[s
         kit = resolve_kit_dir("runlog", "record.py", pathlib.Path(root, kit_rel))
     except LookupError:
         return f"alias · {UNARMED} — no runlog kit in this tree, so its SERVES_ALIASES is joined to nothing", []
-    rel = pathlib.Path(os.path.relpath(kit / "record.py", pathlib.Path(root).absolute())).as_posix()
+    rel = pathlib.Path(os.path.relpath(kit / "record.py", pathlib.Path(root).absolute())).as_posix()  # gov:one-root — the kit was resolved from this root
     try:
         got = read_schema_source(root, f"{rel}:SERVES_ALIASES", tool_rel)
     except RecordKindsError as e:
@@ -1952,7 +1952,7 @@ def read_chain_rows(root, kit_rel: str) -> tuple[list[dict] | None, str, str]:
         kit = resolve_kit_dir("playbook", "tag_index.py", pathlib.Path(root, kit_rel))
     except LookupError as e:
         return None, "", f"no playbook kit in this tree: {e}"
-    rel = pathlib.Path(os.path.relpath(kit / "tag_index.py", pathlib.Path(root).absolute())).as_posix()
+    rel = pathlib.Path(os.path.relpath(kit / "tag_index.py", pathlib.Path(root).absolute())).as_posix()  # gov:one-root — the kit was resolved from this root
     try:
         held = read_schema_source(root, f"{rel}:CHAIN_REGISTRY", "")
     except RecordKindsError as e:

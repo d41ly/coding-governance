@@ -4801,6 +4801,29 @@
     ]
   },
   {
+    "name": "portability (a relative path across drives)",
+    "tag": "leg.gov.portability-a-relative-path-across-drives",
+    "tests": [
+      "feature.gate-lint"
+    ],
+    "purpose": "catches a relative path that raises across two drives",
+    "argv": [
+      "python3",
+      "{prefix}/lib/rel_path.py",
+      "--census"
+    ],
+    "chunk": "product",
+    "subject": "repo",
+    "ceiling": 300,
+    "pack": "portability",
+    "enforces": [
+      "practice.portable.paths"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
     "name": "policy fixtures",
     "tag": "leg.gov.policy-fixtures",
     "tests": [

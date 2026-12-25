@@ -96,7 +96,7 @@ def resolve_repo_root() -> pathlib.Path:
 
 
 def derive_kit_rel(root: pathlib.Path) -> str:
-    return pathlib.Path(os.path.relpath(KIT_DIR, root)).as_posix()
+    return ti.derive_rel_path(KIT_DIR, root)
 
 
 def read_key(key, root, sets, reader):
@@ -227,7 +227,12 @@ def run_kit_verb(root, verb, address, *, sets, as_json=False, base=None, kit_rel
 def run_gc(root, kit_rel) -> int:
     """`--gc`: the rows of every extractor version no live worktree derives leave the index, one line
     saying how many, after one line naming each worktree skipped as predating the registry; a worktree whose
-    registry cannot be read refuses it, a TagError (exit 2), and so does a set no worktree yields a version to."""
+    registry cannot be read refuses it, a TagError (exit 2), and so does a set no worktree yields a version to.
+    A kit outside `root` refuses before the index is opened: its absolute path joined onto each worktree is
+    one file every time, so every other worktree's versions would read as dead."""
+    if os.path.isabs(kit_rel) or kit_rel.split("/")[0] == "..":
+        raise ti.TagError(f"--gc refused: this kit sits at {kit_rel}, outside the repository {root}, so no other "
+                          "worktree's registry can be found through it; nothing was collected")
     con = ti.load_index(root)
     try:
         rows, versions, skipped = ti.remove_dead_versions(con, root, kit_rel)

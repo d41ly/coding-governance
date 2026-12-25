@@ -100,6 +100,23 @@ def resolve_prefix_token(spelled, troot):
 # <<< resolve_prefix_token
 
 
+# >>> derive_rel_path -- canonical copy: rel_path.py in the gov lib dir (byte-identical; gated)
+def derive_rel_path(path, root):
+    """<path> relative to <root>, joined with "/"; the absolute path where no relative one exists, as
+    between two Windows drives.
+
+    An answer that is absolute, or whose first segment is "..", names nothing under <root>: a caller that
+    keeps only the paths under it tests both.
+    """
+    import os
+    try:
+        rel = os.path.relpath(path, root)
+    except ValueError:
+        rel = os.path.abspath(path)
+    return rel.replace(os.sep, "/")
+# <<< derive_rel_path
+
+
 # >>> tag_re -- canonical copy: tag_re.py in the gov lib dir (byte-identical; gated)
 TAG_MAX_BYTES = 64
 SEG = r"[a-z0-9][a-z0-9-]*"
@@ -942,7 +959,8 @@ def load_index(root, reset=False) -> sqlite3.Connection:
 
 def derive_context(root, registry) -> dict:
     """What every extractor and check reads: the conf's MEMORY_ROOT and CHARTER, the registry and its
-    extractors, and the worktree's own top-level path."""
+    extractors, and the worktree's own top-level path. `kit` and `registry` are relative to `root`, and
+    absolute where the two sit on two drives, so no path of that tree matches them."""
     _tree_lib, id_grammar = load_memory_tree()
     conf = id_grammar.load_conf(pathlib.Path(root))
     rows = read_namespaces(registry)
@@ -956,8 +974,8 @@ def derive_context(root, registry) -> dict:
         "memory_root": memory_root,
         "charter": charter,
         "conf": key,
-        "kit": pathlib.Path(os.path.relpath(pathlib.Path(registry).parent, root)).as_posix(),
-        "registry": pathlib.Path(os.path.relpath(registry, root)).as_posix(),
+        "kit": derive_rel_path(pathlib.Path(registry).parent, root),
+        "registry": derive_rel_path(registry, root),
         "malformed": [r["ns"] for r in rows if not SEG_RE.fullmatch(r["ns"])],
         "namespaces": namespaces,
         "versions": versions,
