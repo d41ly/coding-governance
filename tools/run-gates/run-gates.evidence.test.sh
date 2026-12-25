@@ -1524,7 +1524,8 @@ done
 awk '/^(read_ps_table|scan_descendants|remove_descendants|scan_group|remove_group_residue|run_leg_reap|run_outstanding_reap|arm_wall|check_residue_gone|resolve_procmon_scope)\(\) \{/,/^}/; /^GATE_REAP_BOUND=/
   /^read_ps_table\(\) \{/ {b=1} b && /^}/ {e=NR; b=0} e && NR==e+1 && /^unset PS_BREACHED$/' "$RUNNER" > "$tmp/tg-fns.sh"
 awk '/^if \[ -f "\$PROCMON_REAP" \]/,/^fi$/' "$RUNNER" > "$tmp/tg-start.sh"
-cat > "$tmp/tg-case.sh" <<'TG'
+# Runs one caller over three live process groups and writes what it answered to <dir>/got, in a bash of its own.
+run_tg_case() { # <functions> <case> <dir> <start-up slice>
 d=$3 WORK=$3/work CEILINGS_LIVE=0 PROCMON_OK=0 PROCMON_WHY="" WALL=1 WALL_ARMED=0 GATE_REAP_BOUND=120 ROOT=$3
 export TMPDIR="$d"; mkdir -p "$WORK"; . "$1"; set -m
 for n in 1 2 3; do bash -c 'sleep 90 & echo $! > "$1"; wait' _ "$d/kid.$n" & echo $! > "$d/root.$n"; done
@@ -1535,6 +1536,7 @@ for n in 1 2 3; do
   until a0=""; [ -s "$d/kid.$n" ] && { [ ! -r "/proc/$$/cmdline" ] || { read -rd '' a0 < "/proc/$(<"$d/kid.$n")/cmdline"; [ "${a0##*/}" = sleep ]; }; } 2>/dev/null; do sleep 0.1; done
 done
 r=$(<"$d/root.1")
+# Prints the numbers of the named processes still alive, or none.
 check_alive() { local f a=""; for f in "$d/$1".*; do kill -0 "$(<"$f")" 2>/dev/null && a="$a${f##*.}"; done; printf '%s' "${a:-none}"; }
 case "$2" in
   walk)     remove_descendants "$r" 2> "$d/said" ;;
@@ -1562,7 +1564,7 @@ case " $line " in
 esac
 asked=0; [ -s "$CN_PS_SELF" ] && asked=$(grep -c . "$CN_PS_SELF")
 echo "rc=${rc:-0} roots=$(check_alive root) kids=$(check_alive kid) asked=$asked said=$said" > "$d/got"
-TG
+}; export -f run_tg_case
 # `ps-steady` is the real `ps`, asked again when a signal ended it. The MSYS `ps -ef` can abort on every try
 # for seconds at a time while its `ps -e` answers, so after three tries the same live table is read from that.
 mkdir -p "$tmp/ps-steady"
@@ -1580,8 +1582,8 @@ for tg_c in walk group residue live worker clean teardown wall start; do tg_all=
 for tg_k in $tg_all; do
   tg_d="$cn_pd/tg-${tg_k/:/-}"; mkdir -p "$tg_d"
   tg_b=""; [ "${tg_k%:*}" = steady ] && tg_b=PS_BREACHED=1   # which the runner's own `unset` must undo
-  env $tg_b CN_PS_SELF="$tg_d/self" PATH="$cn_pd/ps-${tg_k%:*}:$PATH" bash "$tmp/tg-case.sh" "$tmp/tg-fns.sh" "${tg_k#*:}" "$tg_d" "$tmp/tg-start.sh" >/dev/null 2>&1 & echo "$!" > "$tg_d/pid"
-done
+  env $tg_b CN_PS_SELF="$tg_d/self" PATH="$cn_pd/ps-${tg_k%:*}:$PATH" bash -c 'run_tg_case "$@"' _ "$tmp/tg-fns.sh" "${tg_k#*:}" "$tg_d" "$tmp/tg-start.sh" >/dev/null 2>&1 & echo "$!" > "$tg_d/pid"
+done; export -nf run_tg_case
 tg_start=delegating; ps -W >/dev/null 2>&1 || tg_start=other   # only an MSYS ps has -W
 read_tg_want() { # <stub>:<case> -> TG_WANT, what that caller answers
   case "$1" in

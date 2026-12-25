@@ -7575,6 +7575,11 @@
     {
       "id": "check_alive",
       "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
+      "id": "check_alive",
+      "kind": "function",
       "file": "tools/runtime/act.py"
     },
     {
@@ -57191,6 +57196,11 @@
       "id": "run_tether",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "run_tg_case",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
     },
     {
       "id": "run_tick",
