@@ -1,6 +1,6 @@
 # TOOL-dRedeemedHarness-10 — a close reads its sibling kits from the tree its driver sits in, and the gates-green fixtures answer what it asks
 
-**Status:** CLOSED · rev-2 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 9 · ratified 2026-12-24 · advances TOOL-aLevelledCopy-21 TOOL-aBriskPreflight-17 TOOL-aPairedSlots-20 TOOL-aPrimedIndex-15
+**Status:** CLOSED · rev-3 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 9 · ratified 2026-12-24 · advances TOOL-aLevelledCopy-21 TOOL-aBriskPreflight-17 TOOL-aPairedSlots-20 TOOL-aPrimedIndex-15
 
 <!-- gen:spec-records -->
 
@@ -10,9 +10,12 @@
 | [2026-12-25-build-TOOL-dRedeemedHarness-1-reuse-scout.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-1-reuse-scout.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-11 |
 | [2026-12-25-build-TOOL-dRedeemedHarness-10-acceptance-ledger.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-10-acceptance-ledger.md) | journal | — |
 | [2026-12-25-build-TOOL-dRedeemedHarness-10-deviation-25.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-10-deviation-25.md) | deviation | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-10-deviation-34.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-10-deviation-34.md) | deviation | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-10-deviation-35.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-10-deviation-35.md) | deviation | — |
 | [2026-12-25-build-TOOL-dRedeemedHarness-10-widen-7.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-10-widen-7.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-11 |
 | [2026-12-25-prompt-TOOL-dRedeemedHarness-10-1-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-10-1-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-dRedeemedHarness-10-2-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-10-2-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-dRedeemedHarness-10-fold.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-10-fold.md) | research | — |
 | [2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md) | research | TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-11 |
 | [2026-12-25-review-TOOL-dRedeemedHarness-1-diff-review-round1.md](../reviews/2026-12-25-review-TOOL-dRedeemedHarness-1-diff-review-round1.md) | diff-review | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-11 |
@@ -92,7 +95,7 @@ were each probed the same way.
 |---|---|---|
 | Every auto-filed ask of the inherited-red and `tLn` fixtures | `read_roster_family` asks the index generator since `TOOL-dTotalRecall-4`, and the fixture holds none; the `tLn` stubs ignored their arguments, so the family read ran the render | `ARCH-tRun-2` and `ARCH-tLn-2` are filed at the SEV owed, and the staged set names them |
 | The lap-limit arms | the fixture's kit copies write `__pycache__/`; the arm commits it with the records, so the product state moves and the count restarts at 0 | `laps  4 of 3`, and no bar starts |
-| `TOOL-aFrugalTurnstile-9` AC1 to AC3 | `$ft9_b"STUB_PREPARED=0` is one word, so the answer names the bar `bash bin/bar.shSTUB_PREPARED=0` | the answers are honoured |
+| AC1 to AC3 of `TOOL-aFrugalTurnstile-9` | `$ft9_b"STUB_PREPARED=0` is one word, so the answer names the bar `bash bin/bar.shSTUB_PREPARED=0` | the answers are honoured |
 | The `scoped` arm among them | the driver wants `scoped <base> <full-base>` since `TOOL-aFrugalTurnstile-16`; the arm gives one sha | `GATE_FULL` reads unset at the bar |
 | The held-suite ask | the arm's `resolve_kit_dir` double answers for one file alone, so `load_slug_class` fails inside it | the three rows print |
 
@@ -215,7 +218,7 @@ Driver shards 7 and 8 are owed their runs. They run on the daily held job, or at
 owner's typed opt-in covers them. No pass runs them. The arms below are red at the base, so the base is
 each one's failing case.
 
-`driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `memory hygiene`
+`driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `memory hygiene` · `recall floor` · `recall floor arms`
 
 New arm: tools/unattended/unattended.test.sh · covers AC1 AC3 AC4 · the inherited-red block's arms as they stand, over the driver without the `KIT_ROOT` fallbacks · none
 New arm: tools/unattended/unattended.test.sh · covers AC5 · the four `--decide` arms, whose answers name another bar at the base · none
@@ -236,6 +239,10 @@ New arm: tools/unattended/unattended.test.sh · covers AC6 AC7 · the `tLn` hand
 - rev-2 · 2026-12-25 · §4 Files touched (estimate) · folds
   `2026-12-25-build-TOOL-dRedeemedHarness-10-deviation-25`: the shell-role rows of the driver and of its suite
   are widened. No status, criterion label or criterion number moves.
+- rev-3 · 2026-12-25 · §4 Evidence · §7 · folds `2026-12-25-build-TOOL-dRedeemedHarness-10-deviation-34`:
+  the row on AC1 to AC3 of `TOOL-aFrugalTurnstile-9` now cites that id rather than claiming it. The leg line
+  gains the two recall legs that the shell-role row of rev-2 trips. No status, criterion label or criterion
+  number moves.
 
 ## 10. Reuse audit
 

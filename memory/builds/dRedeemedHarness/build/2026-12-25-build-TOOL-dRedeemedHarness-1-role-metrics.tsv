@@ -157,3 +157,15 @@ gov-reuse-scout	-	1e32d62ffd60	a80385349e0a4198e	state	4
 gov-reuse-scout	-	1e32d62ffd60	a80385349e0a4198e	locate	1
 gov-reuse-scout	-	1e32d62ffd60	a80385349e0a4198e	method	0
 gov-reuse-scout	-	1e32d62ffd60	a80385349e0a4198e	content	17
+gov-prompt-writer	-	10cddbc10832	a181875818fb9c3b7	state	1
+gov-prompt-writer	-	10cddbc10832	a181875818fb9c3b7	locate	0
+gov-prompt-writer	-	10cddbc10832	a181875818fb9c3b7	method	0
+gov-prompt-writer	-	10cddbc10832	a181875818fb9c3b7	content	8
+gov-prompt-writer	-	10cddbc10832	aec4e05826db7f27a	state	0
+gov-prompt-writer	-	10cddbc10832	aec4e05826db7f27a	locate	0
+gov-prompt-writer	-	10cddbc10832	aec4e05826db7f27a	method	0
+gov-prompt-writer	-	10cddbc10832	aec4e05826db7f27a	content	8
+gov-spec-writer	-	a9728b13a75c	a61e104b73c1dee4e	state	5
+gov-spec-writer	-	a9728b13a75c	a61e104b73c1dee4e	locate	0
+gov-spec-writer	-	a9728b13a75c	a61e104b73c1dee4e	method	0
+gov-spec-writer	-	a9728b13a75c	a61e104b73c1dee4e	content	4

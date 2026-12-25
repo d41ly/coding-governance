@@ -2,7 +2,7 @@
 slug: dRedeemedHarness
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-23
-ids: TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 TOOL-dRedeemedHarness-12 TOOL-dRedeemedHarness-13 TOOL-dRedeemedHarness-14 TOOL-dRedeemedHarness-15 TOOL-dRedeemedHarness-16 TOOL-dRedeemedHarness-17 TOOL-dRedeemedHarness-18 TOOL-dRedeemedHarness-19 TOOL-dRedeemedHarness-20 TOOL-dRedeemedHarness-21 TOOL-dRedeemedHarness-22 TOOL-dRedeemedHarness-23 TOOL-dRedeemedHarness-24 TOOL-dRedeemedHarness-25 TOOL-dRedeemedHarness-26 TOOL-dRedeemedHarness-27 TOOL-dRedeemedHarness-28 TOOL-dRedeemedHarness-29 TOOL-dRedeemedHarness-30 TOOL-dRedeemedHarness-31 TOOL-dRedeemedHarness-32 TOOL-dRedeemedHarness-33 TOOL-dRedeemedHarness-34 TOOL-dRedeemedHarness-35 TOOL-dRedeemedHarness-36 TOOL-dRedeemedHarness-37 TOOL-dRedeemedHarness-38 TOOL-dRedeemedHarness-39 TOOL-dRedeemedHarness-40 TOOL-dRedeemedHarness-41 TOOL-dRedeemedHarness-42 TOOL-dRedeemedHarness-43 TOOL-dRedeemedHarness-44 TOOL-dRedeemedHarness-45 TOOL-dRedeemedHarness-46 TOOL-dRedeemedHarness-47 TOOL-dRedeemedHarness-48 TOOL-dRedeemedHarness-49 TOOL-dRedeemedHarness-50 TOOL-dRedeemedHarness-51 TOOL-dRedeemedHarness-52 TOOL-dRedeemedHarness-53
+ids: TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 TOOL-dRedeemedHarness-12 TOOL-dRedeemedHarness-13 TOOL-dRedeemedHarness-14 TOOL-dRedeemedHarness-15 TOOL-dRedeemedHarness-16 TOOL-dRedeemedHarness-17 TOOL-dRedeemedHarness-18 TOOL-dRedeemedHarness-19 TOOL-dRedeemedHarness-20 TOOL-dRedeemedHarness-21 TOOL-dRedeemedHarness-22 TOOL-dRedeemedHarness-23 TOOL-dRedeemedHarness-24 TOOL-dRedeemedHarness-25 TOOL-dRedeemedHarness-26 TOOL-dRedeemedHarness-27 TOOL-dRedeemedHarness-28 TOOL-dRedeemedHarness-29 TOOL-dRedeemedHarness-30 TOOL-dRedeemedHarness-31 TOOL-dRedeemedHarness-32 TOOL-dRedeemedHarness-33 TOOL-dRedeemedHarness-34 TOOL-dRedeemedHarness-35 TOOL-dRedeemedHarness-36 TOOL-dRedeemedHarness-37 TOOL-dRedeemedHarness-38 TOOL-dRedeemedHarness-39 TOOL-dRedeemedHarness-40 TOOL-dRedeemedHarness-41 TOOL-dRedeemedHarness-42 TOOL-dRedeemedHarness-43 TOOL-dRedeemedHarness-44 TOOL-dRedeemedHarness-45 TOOL-dRedeemedHarness-46 TOOL-dRedeemedHarness-47 TOOL-dRedeemedHarness-48 TOOL-dRedeemedHarness-49 TOOL-dRedeemedHarness-50 TOOL-dRedeemedHarness-51 TOOL-dRedeemedHarness-52 TOOL-dRedeemedHarness-53 TOOL-dRedeemedHarness-54 TOOL-dRedeemedHarness-55
 authorized-by: slug
 asks: TOOL-aBriskPreflight-16..17 TOOL-aLevelledCopy-20..23 TOOL-aMeasuredDrag-13 TOOL-aPairedSlots-19..20 TOOL-aPrimedIndex-14..15 TOOL-dCalibratedLens-54..55 TOOL-dGroundRules-102..107 TOOL-dHomedResolver-6..7 TOOL-dTrackedAtlas-15..17 TOOL-dTrueNorth-104 TOOL-dTrueNorth-106 TOOL-dWitnessedBar-1000
 caused-by: 013270d9-531d-479d-9712-b423297b7552
@@ -60,7 +60,7 @@ ids TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL
 ids TOOL-dRedeemedHarness-13 TOOL-dRedeemedHarness-14 TOOL-dRedeemedHarness-15 TOOL-dRedeemedHarness-16 TOOL-dRedeemedHarness-17 TOOL-dRedeemedHarness-18 TOOL-dRedeemedHarness-19 TOOL-dRedeemedHarness-20 TOOL-dRedeemedHarness-21 TOOL-dRedeemedHarness-22 TOOL-dRedeemedHarness-23
 ids TOOL-dRedeemedHarness-24 TOOL-dRedeemedHarness-25 TOOL-dRedeemedHarness-26 TOOL-dRedeemedHarness-27 TOOL-dRedeemedHarness-28 TOOL-dRedeemedHarness-29 TOOL-dRedeemedHarness-30 TOOL-dRedeemedHarness-31 TOOL-dRedeemedHarness-32 TOOL-dRedeemedHarness-33 TOOL-dRedeemedHarness-34
 ids TOOL-dRedeemedHarness-35 TOOL-dRedeemedHarness-36 TOOL-dRedeemedHarness-37 TOOL-dRedeemedHarness-38 TOOL-dRedeemedHarness-39 TOOL-dRedeemedHarness-40 TOOL-dRedeemedHarness-41 TOOL-dRedeemedHarness-42 TOOL-dRedeemedHarness-43 TOOL-dRedeemedHarness-44 TOOL-dRedeemedHarness-45
-ids TOOL-dRedeemedHarness-46 TOOL-dRedeemedHarness-47 TOOL-dRedeemedHarness-48 TOOL-dRedeemedHarness-49 TOOL-dRedeemedHarness-50 TOOL-dRedeemedHarness-51 TOOL-dRedeemedHarness-52 TOOL-dRedeemedHarness-53
+ids TOOL-dRedeemedHarness-46 TOOL-dRedeemedHarness-47 TOOL-dRedeemedHarness-48 TOOL-dRedeemedHarness-49 TOOL-dRedeemedHarness-50 TOOL-dRedeemedHarness-51 TOOL-dRedeemedHarness-52 TOOL-dRedeemedHarness-53 TOOL-dRedeemedHarness-54 TOOL-dRedeemedHarness-55
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -73,12 +73,12 @@ ids TOOL-dRedeemedHarness-46 TOOL-dRedeemedHarness-47 TOOL-dRedeemedHarness-48 T
 | [TOOL-dRedeemedHarness-6 — the build-harness suite reads the harness as it is, and the unit harness's failed return leads with its identity](spec/2026-12-24-spec-TOOL-dRedeemedHarness-6.md) | 6 | 2 | CLOSED | rev-3 | 2026-12-25 |
 | [TOOL-dRedeemedHarness-8 — the driver suite's coordination fixtures state their whole writer, so the record door judges the write the arm means](spec/2026-12-24-spec-TOOL-dRedeemedHarness-8.md) | 7 | 2 | CLOSED | rev-2 | 2026-12-25 |
 | [TOOL-dRedeemedHarness-9 — a fixture spec meant READY carries a resolved section 8, from one writer, so `--dispatch` reaches the refusal its arm names](spec/2026-12-24-spec-TOOL-dRedeemedHarness-9.md) | 8 | 2 | CLOSED | rev-2 | 2026-12-25 |
-| [TOOL-dRedeemedHarness-10 — a close reads its sibling kits from the tree its driver sits in, and the gates-green fixtures answer what it asks](spec/2026-12-24-spec-TOOL-dRedeemedHarness-10.md) | 9 | 2 | CLOSED | rev-2 | 2026-12-25 |
+| [TOOL-dRedeemedHarness-10 — a close reads its sibling kits from the tree its driver sits in, and the gates-green fixtures answer what it asks](spec/2026-12-24-spec-TOOL-dRedeemedHarness-10.md) | 9 | 2 | CLOSED | rev-3 | 2026-12-25 |
 | [TOOL-dRedeemedHarness-11 — the settle arms' claims are written by a writer the record door admits](spec/2026-12-24-spec-TOOL-dRedeemedHarness-11.md) | 10 | 2 | CLOSED | rev-2 | 2026-12-25 |
 | [TOOL-dRedeemedHarness-7 — the driver can be sourced twice, and the driver suite's leftover arms read the driver as it is](spec/2026-12-24-spec-TOOL-dRedeemedHarness-7.md) | 11 | 2 | CLOSED | rev-3 | 2026-12-25 |
 <!-- /gen:build-units -->
 
-Records: 86 bound to this build, across 4 record folder(s).
+Records: 89 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -118,15 +118,15 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md`, `2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold-2.md` and 17 more under prompts/ |
+| briefs | `2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md`, `2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold-2.md` and 18 more under prompts/ |
 | reviews | `2026-12-25-review-TOOL-dRedeemedHarness-1-diff-review-round1.md` (CLEAN WITH FIXES) |
-| deviation | `2026-12-25-build-TOOL-dRedeemedHarness-9-deviation-24.md`, `2026-12-25-build-TOOL-dRedeemedHarness-9-deviation-23.md` and 31 more under build/ |
+| deviation | `2026-12-25-build-TOOL-dRedeemedHarness-9-deviation-24.md`, `2026-12-25-build-TOOL-dRedeemedHarness-9-deviation-23.md` and 33 more under build/ |
 | red-fix | `2026-12-25-build-TOOL-dRedeemedHarness-3-red-fix-2.md`, `2026-12-25-build-TOOL-dRedeemedHarness-1-red-fix-1.md` |
 | widen | `2026-12-25-build-TOOL-dRedeemedHarness-9-widen-6.md`, `2026-12-25-build-TOOL-dRedeemedHarness-8-widen-5.md` and 9 more under build/ |
 | leg-tail | `2026-12-25-build-TOOL-dRedeemedHarness-1-leg-tail-5.md`, `2026-12-25-build-TOOL-dRedeemedHarness-1-leg-tail-4.md` and 3 more under build/ |
 | flake | `2026-12-25-build-TOOL-dRedeemedHarness-1-flake-1.md` |
 | research | `2026-12-25-build-TOOL-dRedeemedHarness-1-reuse-scout.md` |
 | logs | `2026-12-25-build-TOOL-dRedeemedHarness-9-acceptance-ledger.md`, `2026-12-25-build-TOOL-dRedeemedHarness-8-acceptance-ledger.md` and 11 more under build/ |
-| open asks | `BACKLOG.md`, 41 open |
+| open asks | `BACKLOG.md`, 43 open |
 | card ref | `refs/gov/builds/dRedeemedHarness/card` |
 <!-- /gen:build-routes -->

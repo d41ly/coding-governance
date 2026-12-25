@@ -43,6 +43,8 @@
 - TOOL-dRedeemedHarness-51 · filed 2026-12-25 · held red: suite unattended runlog-writer selftest red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
 - TOOL-dRedeemedHarness-52 · filed 2026-12-25 · held red: suite unattended-build self-test red at 1142b3cb on the daily held job, run 51577803004 · seen `{prefix}/workflows/unattended-build.test.sh`@1142b3cb run `bash {prefix}/workflows/unattended-build.test.sh` · accept the suite is green on the daily held job at the default branch's tip
 - TOOL-dRedeemedHarness-53 · filed 2026-12-25 · held red: suite unattended gate selftest shard 8/8 red at 1142b3cb on the daily held job, run 51577803004 · seen `.github/workflows/remote-ci.yml`@1142b3cb · accept the suite is green on the daily held job at the default branch's tip
+- TOOL-dRedeemedHarness-54 · filed 2026-12-25 · `write_role_metrics` starts a build's role-metrics file with its header row and no Serves line, and hygiene check 21 refuses that file, so the first build to run `handoff.py agents` over returned agents reds its own bar · seen `tools/roles/handoff.py`@d750b1dd run `grep -n METRIC_FIELDS tools/roles/handoff.py` · accept a file the writer creates passes hygiene check 21 with no hand edit
+- TOOL-dRedeemedHarness-55 · filed 2026-12-25 · the scratch guard refuses `handoff.py frame` to a rightly spawned prompt writer whose transcript opens with a queued-command attachment, because it reads only the first record, so the driver must render the handoff instead · seen `tools/hooks/scratch-guard.js`@27b1bebf run `grep -n 'is no user record' tools/hooks/scratch-guard.js` · accept a transcript whose first user record carries the work order's marker is read past leading attachment records
 
 ## Dispositions
 - SEV · TOOL-dRedeemedHarness-12 · HIGH · the driver can refuse a sound write on Windows, and unit 7's arm no longer counts the case there
@@ -129,3 +131,7 @@
 - KEEP · TOOL-dRedeemedHarness-52 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
 - SEV · TOOL-dRedeemedHarness-53 · HIGH · a held self-test is red on the default branch's daily job
 - KEEP · TOOL-dRedeemedHarness-53 · this build carries the fix; the daily held job has not yet run over it at the default branch's tip
+- SEV · TOOL-dRedeemedHarness-54 · MED · a build meets it only at its first bar after the file is written
+- SEV · TOOL-dRedeemedHarness-55 · LOW · the driver's own render is the working route
+- KEEP · TOOL-dRedeemedHarness-54 · filed by this build's unattended run for a later build; outside this build's goal, which is the held suites its asks name
+- KEEP · TOOL-dRedeemedHarness-55 · filed by this build's unattended run for a later build; outside this build's goal, which is the held suites its asks name
