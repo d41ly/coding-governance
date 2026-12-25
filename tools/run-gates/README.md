@@ -1946,7 +1946,8 @@ names — a run that edited its grader cannot vouch for any verdict. **CONTENDED
 ceiling fired (124 under a positive bound, or 137 under one whose seconds reached it); it is not
 re-run. **OWN** when `R` has no row for the leg, its argv differs from `R`'s, the diff touches its
 COMPARATOR — every tracked file under the directory of a tracked file in its argv or in `R`'s
-`signature`, plus each tracked root-level file those files' bytes name — or it is green at `R` and
+`signature`, plus each tracked root-level file those files' bytes name; a file
+moved out of that set counts too, under the path it had at `R` — or it is green at `R` and
 the CONTROL does not clear it. The control runs the leg once more at L's own commit, on L's
 own branch where it has one, in the `R` worktree moved there and cleaned: green there too is
 **ENVIRONMENT**, a red only content the commit does not hold causes (an adopter's nested worktrees, a

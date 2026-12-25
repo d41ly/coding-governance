@@ -286,3 +286,4 @@ memory/builds/dRedeemedHarness/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c
 memory/builds/dKeyedImage/README.md	bound	1	8674b893e0c109e6716d4f60b7da71702578b54d	seeded
 memory/builds/dTaggedLuggage/README.md	bound	1	0561beeb0b4496b55b97662859e754a6f701c355	seeded
 memory/builds/dBridgedDrive/README.md	bound	1	0561beeb0b4496b55b97662859e754a6f701c355	seeded
+memory/builds/dPlumbTally/README.md	bound	1	1142b3cb2645352decd1a9bf27e5d00dfee6af5c	seeded
