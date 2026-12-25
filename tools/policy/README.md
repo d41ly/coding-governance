@@ -830,7 +830,9 @@ calls it over a linked worktree of the same repository, then reads a clone holdi
 first lookup is refused: the shim's `landed` must start once for the first, once for the worktree's own
 top and again after the refusal, each answer naming its own L (TOOL-aSharedAnswer-1). The first read of
 the blob ids fails, so each `git cat-file` form must start twice over the repository, and `git rev-parse`
-once for it and once for the kit's own directory (TOOL-aBusyIdler-2). Every
+once for it and once for the kit's own directory. Two keys are read over the clone, whose landed revision
+carries no mirror, and each `git cat-file` form must start twice there too, with the clone's id reads
+answered with exit 0: an absent mirror is never kept (TOOL-aBusyIdler-2). Every
 other outcome case must leave `arm_mirror_landed` green. `mirror-landed-parity` runs the shim's
 `landed` beside `derive_landed_revision` in six states, with two remotes and `GOV_REMOTE`, two
 without, one, none, none on `master`, and one on `master` with no remote HEAD: the same sha, or both
