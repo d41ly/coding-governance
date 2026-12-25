@@ -2248,6 +2248,8 @@ tools/memory-tree/build_records.py::check_node_writer_plant.check_case	none	1	2a
 tools/memory-tree/build_records.py::check_node_writer_plant.run_deviation	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/memory-tree/build_records.py::check_node_writer_plant.run_git	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/memory-tree/build_records.py::check_node_writer_plant.write_lease	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/memory-tree/build_records.py::check_owed_plant.run_git	none	1	f5aabdbc4bb461de7045cf85f46ff94811188f88	seeded
+tools/memory-tree/build_records.py::check_owed_plant.write_ledger	none	1	f5aabdbc4bb461de7045cf85f46ff94811188f88	seeded
 tools/memory-tree/build_records.py::check_red_fix_rerun_plant.write_commit	none	1	d5d557a749d2909025379b67452ce5a8a5e8b7c9	seeded
 tools/memory-tree/build_records.py::check_red_fix_seen.check_after	none	1	442aecb11773c02846b9b2b20bc1e248c39c5e78	seeded
 tools/memory-tree/build_records.py::check_red_fix_seen.check_ancestor	none	1	442aecb11773c02846b9b2b20bc1e248c39c5e78	seeded
@@ -3317,8 +3319,8 @@ tools/policy/check_policy.py::run_guard_run_policy.write_record	none	1	a052fc6b1
 tools/policy/check_policy.py::run_guard_run_policy.write_staged	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/policy/check_policy.py::run_limit_case.check_case	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/policy/check_policy.py::run_lists_population.run_lists	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
-tools/policy/check_policy.py::run_mirror_landed.check_fresh	none	1	dfb008621a890ef0a0f3f5e4fbad9d90622e1d5e	seeded
-tools/policy/check_policy.py::run_mirror_landed.check_reader	none	1	dfb008621a890ef0a0f3f5e4fbad9d90622e1d5e	seeded
+tools/policy/check_policy.py::run_mirror_landed.check_fresh	none	1	c15b0eade3965ee225b3df980ab530a34f43f10d	seeded
+tools/policy/check_policy.py::run_mirror_landed.check_reader	none	1	c15b0eade3965ee225b3df980ab530a34f43f10d	seeded
 tools/policy/check_policy.py::run_on_invalid_classes.build_fallback	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/policy/check_policy.py::run_preset_every_key.read_outcome	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/policy/check_policy.py::run_presets_core_only.derive_load_check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3581,6 +3583,7 @@ tools/push-main.sh::write_lander_marker	none	1	a052fc6b1c3de8f630a8aa83d1662f22b
 tools/push-main.test.sh::bad	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::build_feat	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::build_main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/push-main.test.sh::build_own	none	1	f5aabdbc4bb461de7045cf85f46ff94811188f88	seeded
 tools/push-main.test.sh::build_regen_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::check_keys_landing	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/push-main.test.sh::ok	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -4681,7 +4684,7 @@ tools/runtime/owner_fixture.py::World.write_binding	none	1	2a8455a8a737cd33be660
 tools/runtime/owner_fixture.py::build_world	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/owner_fixture.py::main	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/owner_fixture.py::run_case_question_no_policy.resolve_hidden_kit	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
-tools/runtime/owner_fixture.py::run_case_stopped_cleared.read_over	none	1	dfb008621a890ef0a0f3f5e4fbad9d90622e1d5e	seeded
+tools/runtime/owner_fixture.py::run_case_stopped_cleared.read_over	none	1	ab1459fe99f82f9369f75d8b8fec996765bc08d6	seeded
 tools/runtime/owner_fixture.py::run_fixture	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/owner_fixture.py::set_plant	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/owner_fixture.py::set_plant.run_uncut_verb	none	1	7472e071f8e4942cdfd95c7ad14c37f19b0acb62	seeded
