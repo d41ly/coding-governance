@@ -9,11 +9,11 @@
 # `pre-commit`, where a clean merge would sail past it.
 #
 # WHAT IT DOES. With no `MERGE_HEAD` the audit below is skipped — an ordinary commit is not ITS
-# business; the two steps that grade an ordinary commit are the unattended one described below and
-# THE RED-FIX TRAILER block (TOOL-dEarlyVerdict-1), which, only where the message holds a `Red-fix:`
-# line, runs the memory-tree kit's `routed_commits.py --red-fix-message` and refuses a value naming no
-# leg of the manifest the index holds, as the push's RANGE half would, and a commit over one of the lane's
-# four limits (TOOL-aSingleRefusal-2). With one, it hands the pending merge to the memory-tree kit's transition audit,
+# business; the steps that grade an ordinary commit are the unattended one described below, the commit keys and
+# THE ROUTED-COMMITS CHECK (TOOL-aLapsedWaiver-2), which refuses a commit that breaks a rule of the memory-tree
+# kit's `routed_commits.py`: a product path with no unit specced before it, a `Red-fix:` value naming no leg, or
+# a red fix over one of the lane's four limits. With one, that check grades the commits the merge brings in, and
+# the hook then hands the pending merge to the memory-tree kit's transition audit,
 # which parents it on HEAD and every `MERGE_HEAD` line and trees it on the INDEX, and refuses the
 # commit when a row change crosses the mode boundary with no `RELOCATED` provenance row.
 #
@@ -37,8 +37,8 @@
 # ONE QUESTION RUNS ON EVERY COMMIT, AHEAD OF THE MERGE-ONLY EXIT (TOOL-aWindowedPass-3): the
 # unattended kit's `--check-commit`, which refuses an open dispatched pass's commit that stages a path
 # its declaration does not cover and another open pass holds. It answers silently when no
-# run is bound to this worktree's branch. Its refusal and the red-fix block's exit 1 are the only
-# things here that block an ordinary commit; an absent kit or conf skips it, and check 23 still grades
+# run is bound to this worktree's branch. Its refusal, the commit keys' and the routed-commits check's are the
+# only things here that block an ordinary commit; an absent kit or conf skips it, and check 23 still grades
 # the pass at the close.
 set -u
 # SIGNALS END THIS HOOK REFUSED (TOOL-dWellOiledMachine-10 S12), as .githooks/pre-push's five traps do: a
@@ -170,25 +170,30 @@ fi
 
 git_dir=$(git rev-parse --git-dir 2>/dev/null) || finish_ok "$1"
 
-# THE RED-FIX TRAILER, at the commit that writes it (TOOL-dEarlyVerdict-1). The RANGE half's own
-# predicate over this message and the index, and the lane's four limits over what this commit adds to HEAD
-# (TOOL-aSingleRefusal-2). No `Red-fix:` line starts no python.
-# WHAT IT DOES NOT CHECK: the lane key, an amend against the commit it replaces, and a merge's message;
-# the push grades those.
-if [ ! -f "$git_dir/MERGE_HEAD" ] && grep -qiE '^red-fix[[:space:]]*:' "$1" 2>/dev/null; then
-  rf_module=""
-  for base in "$top/$tool_root/$kit_name" "$top/$kit_name"; do
-    if [ -f "$base/routed_commits.py" ]; then rf_module="$base/routed_commits.py"; break; fi
-  done
-  if [ -z "$rf_module" ]; then
-    echo "commit-msg: the memory-tree kit is not under '$top', so the Red-fix: trailer was not graded here; the push still grades it."
-  elif ! load_python; then
-    echo "commit-msg: no python launcher resolves, so the Red-fix: trailer was not graded here; the push still grades it."
-  else
-    "$py" "$rf_module" --red-fix-message "$1"; rc=$?
-    [ "$rc" = 1 ] && write_refusal_exit red-fix-trailer 1
-    [ "$rc" = 0 ] || echo "commit-msg: the Red-fix: trailer check could not run (exit $rc); the push still grades it."
-  fi
+# THE ROUTED-COMMITS CHECK (TOOL-aLapsedWaiver-2), on every commit and every merge, ahead of the merge-only exit:
+# the memory-tree kit's `routed_commits.py --red-fix-message` asks the rules the push and the leg ask, of the
+# commit this one would be, or with a `MERGE_HEAD` of the commits the merge brings in that have not landed.
+# Exit 1 beside a line opening `routed-commits FAILED` refuses. Any other exit but 0 is a check that did not
+# run, a traceback's 1 included: it is said and let through, since the push refuses what it cannot judge.
+# WHAT IT DOES NOT CHECK: an amend against the commit it replaces, a merge's own content, and a commit no
+# hook sees, such as a rebase, a cherry-pick or one made with --no-verify; the push grades those.
+rc_module=""
+for base in "$top/$tool_root/$kit_name" "$top/$kit_name"; do
+  if [ -f "$base/routed_commits.py" ]; then rc_module="$base/routed_commits.py"; break; fi
+done
+if [ -z "$rc_module" ]; then
+  echo "commit-msg: the memory-tree kit is not under '$top', so the routed-commits check did NOT run; the push still grades this commit."
+elif ! load_python; then
+  echo "commit-msg: no python launcher resolves, so the routed-commits check did NOT run; the push still grades this commit."
+else
+  rc_out=$("$py" "$rc_module" --red-fix-message "$1" 2>&1); rc=$?
+  rc_out=${rc_out//$'\r'/}
+  [ -z "$rc_out" ] || printf '%s\n' "$rc_out"
+  case $rc:$'\n'$rc_out in
+    0:*) ;;
+    1:*$'\n''routed-commits FAILED'*) write_refusal_exit routed-commits 1 ;;
+    *) echo "commit-msg: the routed-commits check did NOT run (exit $rc); the push still grades this commit." ;;
+  esac
 fi
 
 [ -f "$git_dir/MERGE_HEAD" ] || finish_ok "$1"

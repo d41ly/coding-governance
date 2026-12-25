@@ -304,7 +304,8 @@ fail=0
 # block; no suite ran in the pass.
 # 198 = 138 + the 60 rows of the other side, its 181 less the 121 both sides started from, added at the merge of
 # origin/main at 1416e63c45; no suite ran in the pass.
-FLOOR_ASSERTIONS=198
+# 199 = 198 + TOOL-aLapsedWaiver-2's one row, 68b, counted off the block; no suite ran in the pass.
+FLOOR_ASSERTIONS=199
 # An arm that meets another landing's ticket fails at once instead of waiting for it (TOOL-aQueuedLanding-1).
 # The life is the lander's default: one inherited from the machine would red arms 65 and 66.
 export GOV_LANDING_TICKET_WAIT=0; unset GOV_LANDING_TICKET_LIFE
@@ -2770,6 +2771,15 @@ else
   [[ $g68 =~ ^1\ 1\ \|\ 1\ [0-9a-f]+\ build:tOne$ && $out68 == *CONFLICTS* && $out68b == *CONFLICTS* ]] \
     && ok "68 AQL1 AC5 a --prepare that conflicts gives back the ticket it took and keeps the one an earlier call took" \
     || bad "68 AQL1 AC5 a failed --prepare kept what it took, or dropped what it found: [$g68] $out68 | $out68b"
+  # 68b — TOOL-aLapsedWaiver-2 AC14: a merge that a commit-msg hook refuses is no conflict. The lander says what the hook
+  #      said, and leaves the branch where it was, checked out over a clean tree. Red with every failure read as a conflict.
+  git -C "$FX/a" checkout -q one; m68=$(git -C "$FX/a" rev-parse one); h68=$(git -C "$FX/a" config core.hooksPath)/commit-msg
+  printf '#!/usr/bin/env bash\necho "the stub: no unit id"\nexit 1\n' > "$h68"; chmod +x "$h68"
+  out68c=$(run_ticket_land a --prepare --slug tOne); g68c="$? $(git -C "$FX/a" symbolic-ref --short HEAD) $(git -C "$FX/a" status --porcelain | grep -c .)"
+  rm -f "$h68"
+  [[ $g68c == "1 one 0" && $(git -C "$FX/a" rev-parse one) == "$m68" && $out68c == *"the stub: no unit id"*"was REFUSED"* && $out68c != *CONFLICTS* && $out68 != *"was REFUSED"* ]] \
+    && ok "68b ALW2 AC14 a merge a hook refuses prints what the hook said and names no conflict, and the branch is unmoved" \
+    || bad "68b ALW2 AC14 a merge a hook refused was not told from a conflict: [$g68c] $out68c"
   # 69 — AC6: a --land the hook refuses keeps the ticket for the retry.
   git -C "$FX/a" checkout -q one; run_ticket_land a --prepare --slug tOne >/dev/null; : > "$FX/hook-red"
   out69=$(run_ticket_land a --land --slug tOne); g69="$? $(read_ticket_line)"; rm -f "$FX/hook-red"

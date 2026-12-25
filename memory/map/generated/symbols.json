@@ -8660,7 +8660,17 @@
     {
       "id": "check_commit_message",
       "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
+      "id": "check_commit_message",
+      "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_commit_rules",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "check_commit_witnessed",
@@ -9376,6 +9386,11 @@
       "id": "check_extract_covers",
       "kind": "function",
       "file": "tools/runlog/model.py"
+    },
+    {
+      "id": "check_f12",
+      "kind": "function",
+      "file": "tools/memory-tree/transition-audit.test.sh"
     },
     {
       "id": "check_fact_row",
@@ -11033,6 +11048,11 @@
       "file": "tools/branch-reconcile/branch_reconcile.py"
     },
     {
+      "id": "check_merge_commits",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
       "id": "check_merge_content",
       "kind": "function",
       "file": "tools/push-main.sh"
@@ -12246,6 +12266,11 @@
       "id": "check_publish",
       "kind": "function",
       "file": "tools/runtime/secret_scan.py"
+    },
+    {
+      "id": "check_published_commits",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "check_pure_body",
@@ -25728,6 +25753,11 @@
       "file": "tools/govkit/steps/retired_dispatch_args.py"
     },
     {
+      "id": "load_named_specs",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
       "id": "load_namespaces",
       "kind": "function",
       "file": "tools/policy/policy.py"
@@ -33613,6 +33643,11 @@
       "file": "tools/codebase-map/map_diff.py"
     },
     {
+      "id": "read_commit_rules",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
       "id": "read_commit_time",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
@@ -36876,6 +36911,11 @@
       "id": "read_listed_attrs",
       "kind": "function",
       "file": "tools/check-wiring.sh"
+    },
+    {
+      "id": "read_listed_commits",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "read_listener_pids",
@@ -47083,6 +47123,11 @@
       "file": "tools/run-gates/verdict_backends.py"
     },
     {
+      "id": "render_rule_findings",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
       "id": "render_rx_literal",
       "kind": "function",
       "file": "tools/run-gates/lib-attribute.sh"
@@ -47311,6 +47356,11 @@
       "id": "render_spec",
       "kind": "function",
       "file": "tools/unattended/landing_run.py"
+    },
+    {
+      "id": "render_spec_door",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "render_spec_drift",
@@ -47566,6 +47616,11 @@
       "id": "render_unit",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "render_unit_remedy",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "render_unit_slots",
@@ -48788,6 +48843,11 @@
       "file": "tools/runtime/preflight.py"
     },
     {
+      "id": "resolve_hook_index",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
       "id": "resolve_hook_path",
       "kind": "function",
       "file": "tools/settings-merge.py"
@@ -49486,6 +49546,11 @@
       "id": "resolve_landed_time",
       "kind": "function",
       "file": "tools/runlog/memory_measure.py"
+    },
+    {
+      "id": "resolve_landed_tip",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "resolve_lander_kit",
@@ -53636,6 +53701,11 @@
       "id": "run_expansion_verb",
       "kind": "function",
       "file": "tools/policy/presets.py"
+    },
+    {
+      "id": "run_f12",
+      "kind": "function",
+      "file": "tools/memory-tree/transition-audit.test.sh"
     },
     {
       "id": "run_f4_filer",
@@ -66826,6 +66896,11 @@
       "id": "write_extract",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "write_f12",
+      "kind": "function",
+      "file": "tools/memory-tree/transition-audit.test.sh"
     },
     {
       "id": "write_facts_list",

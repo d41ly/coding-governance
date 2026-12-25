@@ -57,7 +57,8 @@ esac
 # RAISED 62 -> 64 with F11's two checkout-landed assertions.
 # RAISED 64 -> 69 with F12's five red-fix block assertions (TOOL-dEarlyVerdict-1).
 # RAISED 69 -> 71 with F12's two driver-refusal assertions (TOOL-dFurnishedOrders-63).
-FLOOR_ASSERTIONS=71
+# RAISED 71 -> 82 with F10's blank-cutoff assertion and F12's ten routed-commits ones (TOOL-aLapsedWaiver-2).
+FLOOR_ASSERTIONS=82
 
 TMP=$(mktemp -d) || exit 2
 trap 'rm -rf "$TMP"' EXIT
@@ -559,6 +560,15 @@ else
   hout=$( cd "$F10" && GIT_GRAFT_FILE=/dev/null git -c advice.graftFileDeprecated=false \
     commit -qam "an ordinary commit" 2>&1 )
   [ -z "$hout" ] || bad "AC8: the hook printed something on an ordinary non-merge commit: $hout"; ok
+  # The same demand under a conf that names a product path and leaves the cutoff blank (TOOL-aLapsedWaiver-2 AC12):
+  # the commit changes that path with no unit id. Red with the verb's exit for a blank key cut.
+  cp "$F10/.memory-tree.conf" "$TMP/f10-conf"
+  printf 'ROUTED_PATHS="memory/builds/aSeed/README.md"\nROUTED_COMMIT_CUTOFF=""\n' >> "$F10/.memory-tree.conf"
+  printf 'another note\n' > "$F10/memory/builds/aSeed/README.md"
+  hout=$( cd "$F10" && GIT_GRAFT_FILE=/dev/null git -c advice.graftFileDeprecated=false \
+    commit -qm "an ordinary commit" -- memory/builds/aSeed/README.md 2>&1 )
+  [ -z "$hout" ] || bad "TOOL-aLapsedWaiver-2 AC12: the hook printed something under a blank ROUTED_COMMIT_CUTOFF: $hout"; ok
+  cp "$TMP/f10-conf" "$F10/.memory-tree.conf"
   # The CLEAN merge, which fires pre-merge-commit with no MERGE_HEAD and then this hook with one.
   mout=$( cd "$F10" && git merge --no-ff -m "merge the straggler" strag 2>&1 ); mrc=$?
   { [ "$mrc" != 0 ] && has "$mout" "refuses this merge"; } \
@@ -575,12 +585,15 @@ else
     || bad "AC8: the commit-msg hook did not refuse a conflicted merge concluded by git commit"; ok
 fi
 
-# ================================= F12 — the commit-msg red-fix block, at the commit that writes it
-# TOOL-dEarlyVerdict-1 AC7 AC8 AC9. A routed fixture whose conf names a one-leg manifest, this kit and
+# ================================= F12 — the commit-msg routed-commits check, at the commit and at a merge
+# TOOL-dEarlyVerdict-1 AC7. A routed fixture whose conf names a one-leg manifest, this kit and
 # the lib copied in UNTRACKED, the hook copied beside it. A `Red-fix:` value with a parenthesised
-# detail is refused at the commit and leaves HEAD where it was; a bare leg name commits. A message with
-# no `Red-fix:` line starts no python, and a merge's message is not graded. Against the hook with the
-# block deleted, the first arm reads RED.
+# detail is refused at the commit and leaves HEAD where it was; a bare leg name commits. Against the hook with
+# the block deleted, the first arm reads RED.
+# TOOL-aLapsedWaiver-2 AC2 AC4 AC5 AC8 AC12: a message with no `Red-fix:` line is graded too, and with a merge pending
+# the commits it brings in are, and not its message. Red with either of the two old conditions back on the block.
+# A crash is let through at both, red with a refusal on exit 1 alone. Each of the three amends the hook cannot
+# see passes it and is refused by `--grade-commits`; red with HEAD's own change read for every commit.
 if [ -f "$HOOK" ]; then
   F12="$TMP/f12"; mkdir -p "$F12/src" "$F12/.ghooks" "$F12/$TOOL_ROOT"
   git init -q -b main "$F12"
@@ -611,15 +624,63 @@ if [ -f "$HOOK" ]; then
     || bad "TOOL-dEarlyVerdict-1 AC7: the hook did not admit a Red-fix: value naming a leg (rc $grc): $gout"; ok
   printf 'c\n' > "$F12/src/a.txt"; git -C "$F12" add src/a.txt
   tr0=$( cd "$F12" && bash -x .ghooks/commit-msg "$TMP/f12-m0" 2>&1 ); trc=$?
-  { [ "$trc" = 0 ] && ! has "$tr0" "routed_commits" && ! has "$tr0" "resolve_python"; } \
-    || bad "TOOL-dEarlyVerdict-1 AC8: a message with no Red-fix: line started python (rc $trc)"; ok
+  { [ "$trc" = 1 ] && has "$tr0" "--red-fix-message" && has "$tr0" "no unit id — names no unit"; } \
+    || bad "TOOL-aLapsedWaiver-2 AC2: a message with no Red-fix: line was not graded (rc $trc): $tr0"; ok
   tr2=$( cd "$F12" && bash -x .ghooks/commit-msg "$TMP/f12-m2" 2>&1 )
   has "$tr2" "--red-fix-message" || bad "TOOL-dEarlyVerdict-1 AC8: a Red-fix: line did not reach the verb: $tr2"; ok
   f12_git=$(git -C "$F12" rev-parse --absolute-git-dir)
   git -C "$F12" rev-parse HEAD > "$f12_git/MERGE_HEAD"
   trm=$( cd "$F12" && bash -x .ghooks/commit-msg "$TMP/f12-m1" 2>&1 )
   rm -f "$f12_git/MERGE_HEAD"
-  ! has "$trm" "--red-fix-message" || bad "TOOL-dEarlyVerdict-1 AC9: a merge's message was graded"; ok
+  { has "$trm" "routed-commits: merge · 0 commit(s) not on refs/heads/main" && ! has "$trm" "names no leg"; } \
+    || bad "TOOL-aLapsedWaiver-2 AC4: a merge was not graded by its commits, or its message was: $trm"; ok
+  # The commits a merge brings in, over a spec that landed. `run_f12` runs one git command in the fixture and
+  # leaves its output, its status and whether HEAD moved; `check_f12` is the push's own question of HEAD alone.
+  run_f12() { was=$(git -C "$F12" rev-parse HEAD); fout=$( cd "$F12" && git "$@" 2>&1 ); frc=$?; [ "$(git -C "$F12" rev-parse HEAD)" = "$was" ] && fmv=stayed || fmv=moved; }
+  check_f12() { gout=$( cd "$F12" && git rev-parse HEAD | "$PY" "$KIT_MT/routed_commits.py" --grade-commits HEAD 2>&1 ); grc=$?; }
+  write_f12() { printf '%s\n' "$1" > "$F12/src/a.txt"; git -C "$F12" add src/a.txt; }
+  f12_spec=memory/builds/tFix/spec/2026-01-01-spec-TOOL-tFix; mkdir -p "$F12/${f12_spec%/*}"
+  printf '# TOOL-tFix-1 — one\n' > "$F12/$f12_spec-1.md"
+  git -C "$F12" reset -q --hard; git -C "$F12" add memory; git -C "$F12" commit -q --no-verify -m "spec TOOL-tFix-1"
+  f12_base=$(git -C "$F12" rev-parse HEAD)
+  write_f12 1; run_f12 commit -m "fix: a"
+  { [ "$frc$fmv" = 1stayed ] && has "$fout" "no unit id — names no unit" && has "$fout" "gov_record.py new spec"; } \
+    || bad "TOOL-aLapsedWaiver-2 AC2: a commit naming no unit was not refused with its way out ($frc $fmv): $fout"; ok
+  run_f12 commit -m "#12 TOOL-tFix-1: a"
+  [ "$frc$fmv" = 0moved ] || bad "TOOL-aLapsedWaiver-2 AC12: a -m subject opening with # lost its unit id ($frc $fmv): $fout"; ok
+  git -C "$F12" checkout -q -b bad "$f12_base"; write_f12 2; git -C "$F12" commit -q --no-verify -m "fix: a"
+  f12_bad=$(git -C "$F12" rev-parse HEAD); write_f12 3; git -C "$F12" commit -q --no-verify -m "TOOL-tFix-1: a good tip"
+  git -C "$F12" checkout -q -b work "$f12_base"; git -C "$F12" commit -q --no-verify --allow-empty -m work
+  run_f12 merge --no-ff -m "take it in" bad; git -C "$F12" merge --abort 2>/dev/null
+  { [ "$frc$fmv" = 1stayed ] && has "$fout" "${f12_bad:0:8} fix: a — no unit id — names no unit" && has "$fout" 'git merge --abort'; } \
+    || bad "TOOL-aLapsedWaiver-2 AC4: a merge bringing in a bad commit below a good tip was not refused ($frc $fmv): $fout"; ok
+  git -C "$F12" branch -q -f main bad; run_f12 merge --no-ff -m "take main in" main
+  { [ "$frc$fmv" = 0moved ] && ! has "$fout" "${f12_bad:0:8}"; } \
+    || bad "TOOL-aLapsedWaiver-2 AC5: a merge of what landed was refused ($frc $fmv): $fout"; ok
+  git -C "$F12" reset -q --hard HEAD~1; git -C "$F12" branch -q -D main; run_f12 merge --no-ff -m "take it in" bad
+  { [ "$frc$fmv" = 0moved ] && has "$fout" "routed-commits check did NOT run (exit 2)" && has "$fout" "GOV_DEFAULT_BRANCH=<branch>"; } \
+    || bad "TOOL-aLapsedWaiver-2 AC5: a merge where no landed tip can be told did not go on with a line ($frc $fmv): $fout"; ok
+  git -C "$F12" branch -q main "$f12_base"; git -C "$F12" reset -q --hard HEAD~1
+  cp "$F12/$KIT_MT/routed_commits.py" "$TMP/f12-kit"; printf "raise ImportError('x')\n" > "$F12/$KIT_MT/routed_commits.py"
+  write_f12 4; run_f12 commit -m "TOOL-tFix-1: a"
+  { [ "$frc$fmv" = 0moved ] && has "$fout" "routed-commits check did NOT run (exit 1)" && ! has "$fout" FAILED; } \
+    || bad "TOOL-aLapsedWaiver-2 AC8: a crash at a commit was not one line ($frc $fmv): $fout"; ok
+  run_f12 merge --no-ff -s ours -m "take it in" bad
+  { [ "$frc$fmv" = 0moved ] && has "$fout" "routed-commits check did NOT run (exit 1)" && ! has "$fout" FAILED; } \
+    || bad "TOOL-aLapsedWaiver-2 AC8: a crash at a merge was not one line ($frc $fmv): $fout"; ok
+  cp "$TMP/f12-kit" "$F12/$KIT_MT/routed_commits.py"; git -C "$F12" reset -q --hard "$f12_base"
+  write_f12 5; git -C "$F12" commit -q -m "TOOL-tFix-1: a" >/dev/null 2>&1; run_f12 commit --amend -m "fix: a"; check_f12
+  { [ "$frc$fmv$grc" = 0moved1 ] && has "$gout" "names no unit"; } \
+    || bad "TOOL-aLapsedWaiver-2 AC12: an amend of the message alone was not passed here and refused at the push ($frc $fmv $grc): $fout $gout"; ok
+  git -C "$F12" reset -q --hard "$f12_base"; printf '# TOOL-tFix-2 — two\n' > "$F12/$f12_spec-2.md"
+  git -C "$F12" add memory; git -C "$F12" commit -q --no-verify -m "TOOL-tFix-2: spec"; write_f12 6; run_f12 commit --amend -m "TOOL-tFix-2: a"; check_f12
+  { [ "$frc$fmv$grc" = 0moved1 ] && has "$gout" "no spec at its first parent"; } \
+    || bad "TOOL-aLapsedWaiver-2 AC12: an amend adding code to its spec's commit was not passed here and refused at the push ($frc $fmv $grc): $fout $gout"; ok
+  git -C "$F12" reset -q --hard "$f12_base"; write_f12 "$(seq 1 59)"; git -C "$F12" commit -q -F "$TMP/f12-m2" >/dev/null 2>&1
+  write_f12 "$(seq 1 79)"; run_f12 commit --amend --no-edit; check_f12
+  { [ "$frc$fmv$grc" = 0moved1 ] && has "$gout" "L1 size: 80 line(s)"; } \
+    || bad "TOOL-aLapsedWaiver-2 AC12: an amend growing a red fix past the bound was not passed here and refused at the push ($frc $fmv $grc): $fout $gout"; ok
+  git -C "$F12" reset -q --hard "$f12_base"; git -C "$F12" checkout -q main
   # A REFUSAL BY THE DRIVER'S CHECK, the hook's first refusing exit, reaches the refusal journal
   # (TOOL-dFurnishedOrders-63). Both kits are stand-ins: the driver only exits 1, and `breaker.py` writes its
   # arguments beside itself. Against the hook with `load_python` defined below that check, the last

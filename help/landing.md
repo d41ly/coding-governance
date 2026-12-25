@@ -129,6 +129,10 @@ Both are environment variables, one to six digits of seconds. Any other value st
   instance because the remote refuses the ref. The landing goes on without it.
 - `landing ticket — not dropped: <why>` — the landing is over and its ticket may still be there: the remote
   refused to drop it, or could not be read. The ticket expires, or `--release` drops a build's.
+- `the merge of '<branch>' onto <remote>/<default> at <sha8> was REFUSED, and not by a conflict` — git or a hook refused
+  the merge that `--prepare` makes, and said why in the lines above. A hook does so when the branch holds a
+  [commit that breaks a rule](commit-checks.md#a-product-commit-names-a-specced-unit). The branch is unmoved and
+  checked out: repair what is named there on it, then run `--prepare` again. A merge that conflicts says `CONFLICTS`.
 - `<remote>/<branch> moved while <holder> held the ticket` — a push did not wait for the ticket, by
   `git push --no-verify` or from a lander older than the ticket. The commits listed below the line reached the
   branch after the ticket was taken. Run `--prepare` again.

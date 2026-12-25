@@ -2507,7 +2507,7 @@ cmd_prepare() {  # -> 0 prepared (or already was) · 1 refused · 3 nothing coul
 # walk and regenerate into the merge, and move the branch to it: `--prepare`'s merge path, which
 # `--land` takes too under `build-tip` (F4).
 write_prepared_merge() {  # -> 0 prepared (or already was) · 1 refused
-  local branch=$1 R=$2 oldb t msg gfsnap
+  local branch=$1 R=$2 oldb t msg gfsnap said unmerged
   oldb=$(git rev-parse --verify HEAD)
   # IDEMPOTENT. A branch whose tip is already a merge onto this very tip is already prepared, and
   # preparing it again would stack a second merge that `--land` then refuses.
@@ -2523,11 +2523,20 @@ write_prepared_merge() {  # -> 0 prepared (or already was) · 1 refused
   fi
   msg="merge: $SLUG — land onto $remote/$def at ${R:0:8}"
   [ -z "$GOV_TRAILERS" ] || msg="$msg"$'\n\n'"$GOV_TRAILERS"
-  if ! git merge --no-ff "$oldb" -m "$msg" >/dev/null 2>&1; then
+  if ! said=$(git merge --no-ff "$oldb" -m "$msg" 2>&1); then
+    # READ BEFORE THE ABORT, which clears it: a merge with no unmerged path was refused by git or by a hook,
+    # and reconciling would not help its author (TOOL-aLapsedWaiver-2 S11).
+    unmerged=$(git ls-files -u 2>/dev/null) || unmerged=""
     git merge --abort >/dev/null 2>&1 || true
     git checkout "$branch" >/dev/null 2>&1 || true
-    echo "push-main: merging '$branch' onto $remote/$def at ${R:0:8} CONFLICTS. Nothing was changed: '$branch' is still ${oldb:0:8} and is checked out." >&2
-    echo "  Reconcile on the branch first — 'git merge $remote/$def' on '$branch', resolve, commit — then run --prepare again." >&2
+    if [ -n "$unmerged" ]; then
+      echo "push-main: merging '$branch' onto $remote/$def at ${R:0:8} CONFLICTS. Nothing was changed: '$branch' is still ${oldb:0:8} and is checked out." >&2
+      echo "  Reconcile on the branch first — 'git merge $remote/$def' on '$branch', resolve, commit — then run --prepare again." >&2
+    else
+      printf '%s\n' "$said" >&2
+      echo "push-main: the merge of '$branch' onto $remote/$def at ${R:0:8} was REFUSED, and not by a conflict: git or a hook said why above. Nothing was changed: '$branch' is still ${oldb:0:8} and is checked out." >&2
+      echo "  Repair what is named there on '$branch', then run --prepare again." >&2
+    fi
     return 1
   fi
   t=$(git rev-parse --verify HEAD)
