@@ -96,3 +96,8 @@ base: ecaffd7ab0f6f4b01e22275fc01065fc13c91bee
 2026-12-25T00:09:51Z dispatch · item 5daeab0b TOOL-dRedeemedHarness-5 · reason tools/unattended/pass-tree.sh tools/unattended/pass-tree.test.sh tools/unattended/README.md memory/project/shell-role.txt memory/project/untouched-long-blocks.txt memory/builds/dRedeemedHarness/build/2026-12-25-build-TOOL-dRedeemedHarness-5-widen-3.md memory/builds/dRedeemedHarness/build/2026-12-24-build-TOOL-dRedeemedHarness-5-acceptance-ledger.md memory/builds/dRedeemedHarness/README.md memory/builds/dRedeemedHarness/spec/2026-12-24-spec-TOOL-dRedeemedHarness-5.md
 
 2026-12-25T00:18:35Z brief · item TOOL-dRedeemedHarness-6 · reason 0f7d1cf6d332 memory/builds/dRedeemedHarness/prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md
+
+2026-12-25T00:20:12Z dispatch · item 2b2840fa TOOL-dRedeemedHarness-6 · reason tools/workflows/unattended-build.test.sh tools/workflows/unattended-unit.js memory/builds/dRedeemedHarness/spec/2026-12-24-spec-TOOL-dRedeemedHarness-6.md memory/builds/dRedeemedHarness/build/2026-12-25-build-TOOL-dRedeemedHarness-6-acceptance-ledger.md memory/project/shell-role.txt memory/project/untouched-long-blocks.txt memory/project/spawn-idiom-sites.txt
+2026-12-25T00:28:42Z draw · re-dispatch · TOOL-dRedeemedHarness-6 · 12/26 · 20261225T002842Z-da8a5c
+
+2026-12-25T00:28:42Z dispatch · item 2b2840fa TOOL-dRedeemedHarness-6 · reason memory/builds/dRedeemedHarness/build/2026-12-25-build-TOOL-dRedeemedHarness-6-widen-4.md memory/builds/dRedeemedHarness/README.md

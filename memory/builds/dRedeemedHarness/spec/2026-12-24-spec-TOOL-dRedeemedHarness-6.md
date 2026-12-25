@@ -1,11 +1,14 @@
 # TOOL-dRedeemedHarness-6 — the build-harness suite reads the harness as it is, and the unit harness's failed return leads with its identity
 
-**Status:** INPROGRESS · rev-2 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 6 · closes TOOL-aLevelledCopy-23
+**Status:** CLOSED · rev-2 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 6 · closes TOOL-aLevelledCopy-23
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-25-build-TOOL-dRedeemedHarness-6-acceptance-ledger.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-6-acceptance-ledger.md) | journal | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-6-deviation-18.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-6-deviation-18.md) | deviation | — |
+| [2026-12-25-build-TOOL-dRedeemedHarness-6-widen-4.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-6-widen-4.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-2-leg-line-revision.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-2-leg-line-revision.md) | research | TOOL-dRedeemedHarness-2 |
 
