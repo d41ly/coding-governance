@@ -65,7 +65,7 @@ KIT_DIR = pathlib.Path(os.path.abspath(__file__)).parent
 if str(KIT_DIR) not in sys.path:
     sys.path.insert(0, str(KIT_DIR))
 from policy_value import PolicyRefused, read_policy_value, resolve_kit_dir  # noqa: E402
-from tag_index import SEG_RE  # noqa: E402  the tag grammar's one segment rule
+from tag_index import SEG_RE, resolve_prefix_token  # noqa: E402  the tag grammar's one segment rule, the token's one resolution
 
 SAY = "core"
 CORE = "principle.p16"                 # the principle every structural red of the core is a red of
@@ -362,7 +362,7 @@ def run_meta_check(root=None):
 # -------------------------------------------------------------------------------------------- kinds
 def derive_command_file(root, prefix, command):
     """The repo-relative script a factory command runs, its `{prefix}` resolved, or None."""
-    words = shlex.split(command.replace("{prefix}", prefix))
+    words = shlex.split(resolve_prefix_token(command, prefix))
     return next((w for w in words if w.endswith((".py", ".sh", ".js"))), None)
 
 
@@ -476,7 +476,7 @@ def run_skills(root=None):
         return [f"{SAY}: red · {exc}"], 1
     if row is None:
         return [f"{SAY}: red · kinds.toml holds no kind.skill row, so no Skill is graded"], 1
-    glob = row.get("population", "").replace("{prefix}", prefix)
+    glob = resolve_prefix_token(row.get("population", ""), prefix)
     paths = read_skill_paths(root, glob)
     if paths is None:
         return [f"{SAY}: red · git ls-files refused the population {glob}, so no Skill is graded"], 1
@@ -514,7 +514,7 @@ def run_practices(root=None):
         row = read_kind_row(root, kit_rel, "charter-practice")
         if row is None:
             return [f"{SAY}: red · kinds.toml holds no kind.charter-practice row, so no practice is graded"], 1
-        rel = row.get("population", "").replace("{prefix}", prefix)
+        rel = resolve_prefix_token(row.get("population", ""), prefix)
         rows = read_toml_rows(pathlib.Path(root, rel), "practice")
     except CoreRefused as exc:
         return [f"{SAY}: red · {exc}"], 1
@@ -622,19 +622,19 @@ def run_new(argv, root=None):
             flags = dict(zip(rest[::2], rest[1::2]))
             if set(flags) != {"--description"} or len(rest) != 2:
                 raise ValueError("new skill <name> --description <text>")
-            home = row.get("population", "").replace("{prefix}", prefix).split("/*")[0].lstrip("*")
+            home = resolve_prefix_token(row.get("population", ""), prefix).split("/*")[0].lstrip("*")
             return [f"{SAY}: new · wrote {write_skill(root, home, name, flags['--description'])}"], 0
         if own and own.group("kind") == "charter-practice":
             flags = dict(zip(rest[::2], rest[1::2]))
             if set(flags) != {"--line"} or len(rest) != 2:
                 raise ValueError("new charter-practice <name> --line <text>")
-            rel = row.get("population", "").replace("{prefix}", prefix)
+            rel = resolve_prefix_token(row.get("population", ""), prefix)
             return [f"{SAY}: new · appended practice.{name} to {write_practice(root, rel, name, flags['--line'])}"], 0
         if own and own.group("kind") == "instruction-unit":
             return derive_instruction_row(root, prefix, name, rest)
     except ValueError as exc:
         return [f"{SAY}: refused · {exc}"], 2
-    words = shlex.split(row["factory"].replace("{prefix}", prefix))
+    words = shlex.split(resolve_prefix_token(row["factory"], prefix))
     argv_ = [sys.executable if w in ("python", "python3") else w for w in words] + [name, *rest]
     p = subprocess.run(argv_, cwd=str(root), stdin=subprocess.DEVNULL)
     return [], p.returncode

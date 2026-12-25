@@ -1678,6 +1678,11 @@
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
+      "id": "add_planted_step",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
       "id": "add_problem",
       "kind": "function",
       "file": "tools/process-monitor/adopt-process-monitor.sh"
@@ -12028,6 +12033,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "check_private_rename",
+      "kind": "function",
+      "file": "tools/run-gates/measure_legs.py"
+    },
+    {
       "id": "check_probe_command",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -12181,6 +12191,11 @@
       "id": "check_pruned_head",
       "kind": "function",
       "file": "tools/runlog/record.py"
+    },
+    {
+      "id": "check_ps_gone",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.evidence.test.sh"
     },
     {
       "id": "check_publish",
@@ -19851,6 +19866,11 @@
       "id": "derive_long_blocks",
       "kind": "function",
       "file": "tools/memory-tree/annotations.py"
+    },
+    {
+      "id": "derive_long_dir",
+      "kind": "function",
+      "file": "tools/lib/resolve-python.test.sh"
     },
     {
       "id": "derive_low_waters",
@@ -35898,6 +35918,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "read_job_pids",
+      "kind": "function",
+      "file": "tools/run-gates/measure_legs.py"
+    },
+    {
       "id": "read_job_total",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
@@ -37411,6 +37436,11 @@
       "id": "read_native_classes",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "read_native_dir",
+      "kind": "function",
+      "file": ".githooks/pre-push.test.sh"
     },
     {
       "id": "read_native_dir",
@@ -39406,6 +39436,11 @@
       "id": "read_remote_verdict",
       "kind": "function",
       "file": "tools/run-gates/remote_verdict.py"
+    },
+    {
+      "id": "read_rename_faults",
+      "kind": "function",
+      "file": "tools/run-gates/measure_legs.py"
     },
     {
       "id": "read_rename_sources",
@@ -41598,6 +41633,11 @@
       "file": "tools/runtime/secret_scan.py"
     },
     {
+      "id": "read_tick_members",
+      "kind": "function",
+      "file": "tools/run-gates/measure_legs.py"
+    },
+    {
       "id": "read_tick_registration",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -42925,6 +42965,11 @@
     {
       "id": "refuse_wrong_shell",
       "kind": "function",
+      "file": "skills/session-kickoff/card-store.fixture.sh"
+    },
+    {
+      "id": "refuse_wrong_shell",
+      "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
@@ -43255,6 +43300,11 @@
     {
       "id": "refuse_wrong_shell",
       "kind": "function",
+      "file": "tools/runtime/driver.sh"
+    },
+    {
+      "id": "refuse_wrong_shell",
+      "kind": "function",
       "file": "tools/runtime/gate-guard.test.sh"
     },
     {
@@ -43320,6 +43370,11 @@
     {
       "id": "refuse_wrong_shell",
       "kind": "function",
+      "file": "tools/unattended/resume-tick.sh"
+    },
+    {
+      "id": "refuse_wrong_shell",
+      "kind": "function",
       "file": "tools/unattended/run-unattended-gates.sh"
     },
     {
@@ -43341,11 +43396,6 @@
       "id": "refuse_wrong_shell",
       "kind": "function",
       "file": "tools/workflows/check-protocol-parity.test.sh"
-    },
-    {
-      "id": "refuse_wrong_shell",
-      "kind": "function",
-      "file": "tools/workflows/check-review-join.sh"
     },
     {
       "id": "refuse_wrong_shell",
@@ -49786,11 +49836,6 @@
       "id": "resolve_practices",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
-    },
-    {
-      "id": "resolve_prefix",
-      "kind": "function",
-      "file": "tools/memory-tree/record_kinds.py"
     },
     {
       "id": "resolve_prefix_sh",
@@ -60323,6 +60368,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "scan_open_calls",
+      "kind": "function",
+      "file": "tools/run-gates/measure_legs.py"
+    },
+    {
       "id": "scan_own_calls",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -60421,6 +60471,11 @@
       "id": "scan_payload",
       "kind": "function",
       "file": "tools/runtime/secret_scan.py"
+    },
+    {
+      "id": "scan_pm_bytecode",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
     },
     {
       "id": "scan_practices",
@@ -63583,6 +63638,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "test_leg_trees",
+      "kind": "function",
+      "file": "tools/run-gates/measure_legs.py"
+    },
+    {
       "id": "test_legs_retried_after_timeout",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
@@ -65081,6 +65141,11 @@
       "id": "test_the_selftest_pin_carries_an_unbroken_provenance_chain",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
+    },
+    {
+      "id": "test_tick_members",
+      "kind": "function",
+      "file": "tools/run-gates/measure_legs.py"
     },
     {
       "id": "test_tick_prune",
@@ -68438,6 +68503,11 @@
       "file": "tools/loop/factories.py"
     },
     {
+      "id": "write_policy_kit",
+      "kind": "function",
+      "file": ".githooks/pre-push.test.sh"
+    },
+    {
       "id": "write_policy_plant",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"
@@ -68826,6 +68896,11 @@
       "id": "write_replaced",
       "kind": "function",
       "file": "tools/run-gates/attr_cache.py"
+    },
+    {
+      "id": "write_replaced",
+      "kind": "function",
+      "file": "tools/run-gates/verdict_flow.py"
     },
     {
       "id": "write_replay_record",
@@ -69845,6 +69920,11 @@
     {
       "id": "wrong_shell_at",
       "kind": "function",
+      "file": "skills/session-kickoff/card-store.fixture.sh"
+    },
+    {
+      "id": "wrong_shell_at",
+      "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
@@ -70265,6 +70345,11 @@
     {
       "id": "wrong_shell_at",
       "kind": "function",
+      "file": "tools/runtime/driver.sh"
+    },
+    {
+      "id": "wrong_shell_at",
+      "kind": "function",
       "file": "tools/runtime/gate-guard.test.sh"
     },
     {
@@ -70345,6 +70430,11 @@
     {
       "id": "wrong_shell_at",
       "kind": "function",
+      "file": "tools/unattended/resume-tick.sh"
+    },
+    {
+      "id": "wrong_shell_at",
+      "kind": "function",
       "file": "tools/unattended/run-unattended-gates.sh"
     },
     {
@@ -70366,11 +70456,6 @@
       "id": "wrong_shell_at",
       "kind": "function",
       "file": "tools/workflows/check-protocol-parity.test.sh"
-    },
-    {
-      "id": "wrong_shell_at",
-      "kind": "function",
-      "file": "tools/workflows/check-review-join.sh"
     },
     {
       "id": "wrong_shell_at",
